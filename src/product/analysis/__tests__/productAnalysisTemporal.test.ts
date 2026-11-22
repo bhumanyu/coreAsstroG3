@@ -12,6 +12,21 @@ import { createAnalysisContext } from '../../../core/analysis/analysisContextFac
 import { calculateHoroscope } from '../../../engine/astroEngine';
 import { runLifeAnalysisProduct } from '../../life-analysis/lifeAnalysisProductService';
 
+// requestId is generated per invocation via crypto.randomUUID(); normalize it
+// before deep-equality comparisons across runs.
+function normalizeRequestIds(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(normalizeRequestIds);
+  if (value !== null && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>).map(([key, child]) => [
+        key,
+        key === 'requestId' ? 'normalized' : normalizeRequestIds(child)
+      ])
+    );
+  }
+  return value;
+}
+
 describe('ProductAnalysis Temporal Determinism Regression (Invariants 3, 4, 5, 7, 8)', () => {
   const sampleBirth: BirthDetails = {
     name: 'Temporal Test Subject',
@@ -64,7 +79,7 @@ describe('ProductAnalysis Temporal Determinism Regression (Invariants 3, 4, 5, 7
       expect((run1 as any).generatedAt).toBeUndefined();
 
       // Deep equality across runs with different wall clocks
-      expect(run1).toEqual(run2);
+      expect(normalizeRequestIds(run1)).toEqual(normalizeRequestIds(run2));
     } finally {
       vi.useRealTimers();
     }

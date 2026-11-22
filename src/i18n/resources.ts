@@ -1139,6 +1139,9 @@ export const resources = {
       }
     },
     reports: {
+      selectedPeriodReport: {
+        aiTask: 'AI task'
+      },
       ai: {
         unavailable: 'AI Explanation Unavailable',
         notReady: 'Canonical analysis artifacts are not yet ready or failed to compute.',
@@ -3969,6 +3972,9 @@ export const resources = {
       }
     },
     reports: {
+      selectedPeriodReport: {
+        aiTask: 'AI कार्य'
+      },
       ai: {
         unavailable: 'AI व्याख्या उपलब्ध नहीं है',
         notReady: 'प्रामाणिक विश्लेषण सामग्री अभी तैयार नहीं है या उसकी गणना विफल हुई।',
