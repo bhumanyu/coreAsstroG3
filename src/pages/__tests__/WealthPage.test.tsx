@@ -171,6 +171,9 @@ describe('WealthPage (P-UI-05)', () => {
     expect(within(journey).getByRole('link', { name: /Accumulation/ })).toHaveAttribute('href', '#wealth-accumulation');
     expect(within(journey).getByRole('link', { name: /Financial facts/ })).toHaveAttribute('href', '#wealth-financial-facts');
     expect(within(journey).getByRole('link', { name: /D2 qualification/ })).toHaveTextContent('Unavailable');
+    // Chart propensity is an indication, not a completed risk/suitability assessment.
+    expect(within(journey).getByRole('link', { name: /Risk/ })).toHaveTextContent('Partial');
+    expect(within(journey).getByRole('link', { name: /Risk/ })).not.toHaveTextContent('Available');
     expect(screen.getByRole('region', { name: 'Accumulation detail' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Gains & Inflow detail' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Fortune & Luck detail' })).toBeInTheDocument();
