@@ -523,7 +523,41 @@ describe('Wealth Section Components Suite (P-UI-05)', () => {
       expect(screen.queryByText('Integrated Wealth Synthesis')).not.toBeInTheDocument();
     });
 
-    it('omits the assessment region for assessment-absent and partial/unavailable models', () => {
+    it('renders the assessment region for partial coverage and omits it when assessment is absent', () => {
+      const partialAssessment = buildUserFacingAssessment({
+        overallStatus: 'MIXED',
+        natalStrength: 'STRONG',
+        dashaDirection: 'SUPPORT',
+        timingStatus: 'PARTIALLY_ACTIVE',
+        confidence: 'LOW',
+        details: [
+          { label: 'ACCUMULATION', status: 'INSUFFICIENT_DATA' },
+          { label: 'GAINS', status: 'SUPPORTED' }
+        ],
+        copy: ENGLISH_USER_FACING_COPY
+      });
+      const partial: WealthConclusionViewModel = {
+        headline: 'PARTIAL Wealth Reading',
+        statement: partialAssessment.summary,
+        assessment: partialAssessment,
+        confidence: 'LOW',
+        integratedSynthesisAvailable: true,
+        primaryEvidenceCount: 0,
+        supportingEvidenceCount: 0,
+        challengingEvidenceCount: 0,
+        primaryDriverCount: 0,
+        supportingFactorCount: 0,
+        challengingFactorCount: 0
+      };
+
+      const { unmount: unmountPartial } = render(<WealthConclusionSection conclusion={partial} />);
+      expect(
+        screen.getByRole('region', { name: partialAssessment.detailsLabel })
+      ).toBeInTheDocument();
+      expect(screen.getByText(partialAssessment.timing.label)).toBeInTheDocument();
+      expect(screen.getByText(partialAssessment.timing.explanation)).toBeInTheDocument();
+      unmountPartial();
+
       const absent: WealthConclusionViewModel = {
         headline: 'Legacy Wealth Reading',
         statement: 'Legacy persisted view model.',
@@ -541,18 +575,15 @@ describe('Wealth Section Components Suite (P-UI-05)', () => {
       expect(screen.queryByRole('region')).not.toBeInTheDocument();
       unmount();
 
-      for (const coverage of ['PARTIAL', 'UNAVAILABLE'] as const) {
-        const unavailable: WealthConclusionViewModel = {
-          ...absent,
-          headline: `${coverage} Wealth Reading`,
-          assessment: coverage === 'PARTIAL'
-            ? undefined
-            : undefined
-        };
-        const { unmount: unmountCoverage } = render(<WealthConclusionSection conclusion={unavailable} />);
-        expect(screen.queryByRole('region')).not.toBeInTheDocument();
-        unmountCoverage();
-      }
+      const unavailable: WealthConclusionViewModel = {
+        ...absent,
+        headline: 'UNAVAILABLE Wealth Reading'
+      };
+      const { unmount: unmountUnavailable } = render(
+        <WealthConclusionSection conclusion={unavailable} />
+      );
+      expect(screen.queryByRole('region')).not.toBeInTheDocument();
+      unmountUnavailable();
     });
 
     it('invokes onOpenReasoning when "Trace Full Evidential Reasoning" is clicked', () => {

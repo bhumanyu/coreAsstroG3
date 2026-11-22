@@ -31,16 +31,22 @@ const limitations = [
 async function loadBundledTypeScriptModule(relativeEntry) {
   mkdirSync(outputDirectory, { recursive: true });
   const outfile = resolve(outputDirectory, `.bundled-${randomUUID()}.mjs`);
-  await esbuildBuild({
-    entryPoints: [resolve(root, relativeEntry)],
-    outfile,
-    bundle: true,
-    platform: 'node',
-    format: 'esm',
-    target: 'node22',
-    packages: 'bundle'
-  });
-  return import(pathToFileURL(outfile).href);
+  try {
+    await esbuildBuild({
+      entryPoints: [resolve(root, relativeEntry)],
+      outfile,
+      bundle: true,
+      platform: 'node',
+      format: 'esm',
+      target: 'node22',
+      packages: 'bundle'
+    });
+    return await import(pathToFileURL(outfile).href);
+  } finally {
+    try {
+      unlinkSync(outfile);
+    } catch {}
+  }
 }
 const commands = [];
 const skippedTests = [];

@@ -24,6 +24,10 @@ dist/
 coverage/
 .nyc_output/
 
+# Test run output
+test-results/
+playwright-report/
+
 # Build artifacts
 *.tsbuildinfo
 artifacts/
