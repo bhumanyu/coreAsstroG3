@@ -1634,6 +1634,8 @@ export const resources = {
         emptyMessage: 'Product analysis has not been computed or is unavailable for the current chart.',
         recalculateAnalysis: 'Recalculate Analysis',
         snapshotDescription: 'This report is a presentation of the attached canonical analysis snapshot. It does not recalculate chart placements, Dasha, Career or Wealth conclusions.',
+        aiAuthorityTitle: 'AI explanation — subordinate to deterministic analysis',
+        aiAuthorityMessage: 'This optional explanation describes the canonical Career (C11), Wealth (CW-05), Dasha and selected-period results shown above. It cannot change their conclusions, status, confidence, timing or evidence classification. Unresolved evidence and missing inputs remain unresolved.',
         wealthDisclaimer: 'Astrological indications are not actual income, assets, debt, liquidity, inheritance, realized gains or investment suitability. D2 and unvalidated lifecycle event rules remain unavailable.',
         noFinancialFacts: 'No validated financial facts are attached. No financial values have been inferred.',
         qualifiedProfessionCandidates: 'Qualified profession candidates',
