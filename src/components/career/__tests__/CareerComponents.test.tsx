@@ -501,15 +501,15 @@ describe('Career Section Components Suite (P-UI-04)', () => {
 
       expect(screen.getByText('Mahadasha (MD)')).toBeInTheDocument();
       expect(screen.getByText('Jupiter')).toBeInTheDocument();
-      expect(screen.getByText('Primary Driver')).toBeInTheDocument();
+      expect(screen.getByText('Main factor')).toBeInTheDocument();
 
       expect(screen.getByText('Antardasha (AD)')).toBeInTheDocument();
       expect(screen.getByText('Saturn')).toBeInTheDocument();
-      expect(screen.getByText('Modifier')).toBeInTheDocument();
+      expect(screen.getByText('Modifying factor')).toBeInTheDocument();
 
       expect(screen.getByText('Pratyantardasha (PD)')).toBeInTheDocument();
       expect(screen.getByText('Mercury')).toBeInTheDocument();
-      expect(screen.getByText('Refinement')).toBeInTheDocument();
+      expect(screen.getByText('Refining factor')).toBeInTheDocument();
     });
 
     it('shows a partial-assessment badge for every partially assessed period', () => {
@@ -809,7 +809,7 @@ describe('Career Section Components Suite (P-UI-04)', () => {
           roleLabel: 'Primary factor',
           directionLabel: 'Supportive',
           explanation: 'Mars exalted in 1st house.',
-          sourceLabel: 'CAREER_ENGINE',
+          sourceLabel: 'Chart analysis',
           role: 'PRIMARY',
           direction: 'SUPPORT',
           ruleId: 'RULE_RUCHAKA',
@@ -832,8 +832,8 @@ describe('Career Section Components Suite (P-UI-04)', () => {
 
       expect(screen.getByText('Evidential Reasoning Provenance')).toBeInTheDocument();
       expect(screen.getByText('10th Lord Exaltation')).toBeInTheDocument();
-      expect(screen.getByText('Primary Driver')).toBeInTheDocument();
-      expect(screen.getByText('Supporting')).toBeInTheDocument();
+      expect(screen.getByText('Main factor')).toBeInTheDocument();
+      expect(screen.getByText('Supportive')).toBeInTheDocument();
       expect(screen.getByText('Source: CAREER_ENGINE')).toBeInTheDocument();
       expect(screen.getByText('RULE_RUCHAKA')).toBeInTheDocument();
       expect(screen.getByText('ev_mars_exalted')).toBeInTheDocument();
@@ -851,7 +851,7 @@ describe('Career Section Components Suite (P-UI-04)', () => {
         roleLabel: 'Primary factor',
         directionLabel: 'Supportive',
         explanation: 'Mars exalted in 1st house.',
-        sourceLabel: 'CAREER_ENGINE',
+        sourceLabel: 'Chart analysis',
         role: 'PRIMARY',
         direction: 'SUPPORT',
         derivedFromIds: [],
@@ -866,8 +866,8 @@ describe('Career Section Components Suite (P-UI-04)', () => {
 
       render(<CareerEvidenceSection evidence={evidence} />);
 
-      expect(screen.getByText('प्रमुख कारक')).toBeInTheDocument();
-      expect(screen.getByText('समर्थक')).toBeInTheDocument();
+      expect(screen.getByText('मुख्य कारक')).toBeInTheDocument();
+      expect(screen.getByText('सहायक')).toBeInTheDocument();
       expect(screen.queryByText('PRIMARY', { selector: 'span' })).not.toBeInTheDocument();
       expect(screen.queryByText('SUPPORT', { selector: 'span' })).not.toBeInTheDocument();
     });
