@@ -30,6 +30,14 @@ describe('ProductAnalysisReportView', () => {
     expect(screen.getByText('CW-05 confidence')).toBeInTheDocument();
     expect(screen.getByText(/Event-specific forecasts remain unavailable/)).toBeInTheDocument();
     expect(screen.getByText(/D2 and unvalidated lifecycle event rules remain unavailable/)).toBeInTheDocument();
+    const authorityBoundary = screen.getByTestId('deterministic-ai-authority-boundary');
+    expect(authorityBoundary).toHaveTextContent('AI explanation — subordinate to deterministic analysis');
+    expect(authorityBoundary).toHaveTextContent('Career (C11)');
+    expect(authorityBoundary).toHaveTextContent('Wealth (CW-05)');
+    expect(authorityBoundary).toHaveTextContent('cannot change their conclusions, status, confidence, timing or evidence classification');
+    expect(screen.getByRole('region', { name: 'Career — C11 conclusion' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Wealth — CW-05 conclusion' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Vimshottari Dasha and selected period' })).toBeInTheDocument();
   });
 
   it('shows LOADING while the canonical report is being prepared', () => {
