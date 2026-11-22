@@ -187,7 +187,10 @@ function mapRoutingResultToViewModel(
   // A provider that declares STRUCTURED output must satisfy the complete
   // product schema. Never downgrade malformed structured output into a
   // free-form narrative success: that would bypass evidence resolution.
-  if (result.response.format === 'STRUCTURED' && !structured) {
+  if (
+    (result.response.format === 'STRUCTURED' && !structured) ||
+    (structuredOutputWasProvided && !structured)
+  ) {
     return Object.freeze({
       kind: 'ERROR',
       requestId: result.requestId,
