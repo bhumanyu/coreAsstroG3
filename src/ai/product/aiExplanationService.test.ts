@@ -493,6 +493,31 @@ describe('runAiExplanation', () => {
     }
   });
 
+  it('rejects malformed structured payload when provider omits the format marker', async () => {
+    const options = createTestOptions({ task: 'CHART_SYNTHESIS' });
+    const mockRouter = {
+      route: async (request: AiRequest) => ({
+        requestId: request.requestId,
+        response: {
+          content: 'Unvalidated free-form fallback.',
+          structuredOutput: { invalidField: 'wrong schema' },
+          warnings: []
+        },
+        providerId: 'mock-provider',
+        providerName: 'Mock Provider',
+        providerKind: 'LOCAL_RULES' as const,
+        routingMode: 'LOCAL_ONLY' as const,
+        fallbackUsed: false,
+        selectionReason: 'TASK_MATCH' as const
+      })
+    };
+    const result = await runAiExplanation({
+      ...options,
+      router: mockRouter as unknown as AiRouter
+    });
+    expect(result.kind).toBe('ERROR');
+  });
+
   it('adds fallback warning when structured output is provided but malformed', async () => {
     const mockRouter: any = {
       route: async () => ({
