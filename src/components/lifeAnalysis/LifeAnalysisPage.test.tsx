@@ -1,7 +1,8 @@
 import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { LifeAnalysisPage } from './LifeAnalysisPage';
+import i18n from '../../i18n/i18n';
 import type {
   LifeAnalysisProductState,
   LifeAnalysisViewModel
@@ -9,6 +10,14 @@ import type {
 import type { AiExplanationViewModel } from '../../ai/browser';
 
 describe('LifeAnalysisPage', () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('en');
+  });
+
+  afterEach(async () => {
+    await i18n.changeLanguage('en');
+  });
+
   const mockReadyAnalysis: LifeAnalysisViewModel = {
     status: 'READY',
     overall: {
@@ -532,9 +541,24 @@ describe('LifeAnalysisPage', () => {
     expect(screen.getByText('Sustainable Capital Growth via Long-Term Holdings')).toBeInTheDocument();
     expect(screen.getByText('Scope & limitations')).toBeInTheDocument();
     expect(screen.getByText('Actual financial or trading exposure is not inferred from the chart.')).toBeInTheDocument();
-    expect(screen.getByText('Scope & limitations')).toBeInTheDocument();
-    expect(screen.getByText('Actual financial or trading exposure is not inferred from the chart.')).toBeInTheDocument();
     expect(screen.getByText('Actual financial or trading history is not verified.')).toBeInTheDocument();
+    expect(screen.getByText('Financial capacity and suitability are not assessed.')).toBeInTheDocument();
+    expect(screen.getByText('No profit/loss probability or financial recommendation is provided.')).toBeInTheDocument();
+  });
+
+  it('renders all scope limitations in Hindi', async () => {
+    await i18n.changeLanguage('hi');
+
+    render(<LifeAnalysisPage state={{
+      status: 'READY',
+      analysis: mockReadyAnalysis
+    }} />);
+
+    expect(screen.getByText('दायरा और सीमाएँ')).toBeInTheDocument();
+    expect(screen.getByText('कुंडली से वास्तविक वित्तीय या ट्रेडिंग स्थिति का अनुमान नहीं लगाया जाता।')).toBeInTheDocument();
+    expect(screen.getByText('वास्तविक वित्तीय या ट्रेडिंग इतिहास सत्यापित नहीं है।')).toBeInTheDocument();
+    expect(screen.getByText('वित्तीय क्षमता और उपयुक्तता का आकलन नहीं किया जाता।')).toBeInTheDocument();
+    expect(screen.getByText('लाभ/हानि की संभावना या कोई वित्तीय अनुशंसा नहीं दी जाती।')).toBeInTheDocument();
   });
 
   it('PARTIAL shows the partial notice and is NOT treated as an error', () => {
@@ -562,6 +586,8 @@ describe('LifeAnalysisPage', () => {
     expect(
       screen.getByText(/Partial life domain analysis rendered/i)
     ).toBeInTheDocument();
+    expect(screen.getByText('Scope & limitations')).toBeInTheDocument();
+    expect(screen.getByText('Actual financial or trading exposure is not inferred from the chart.')).toBeInTheDocument();
   });
 
   it('ERROR with no analysis shows the retry action and clicking calls onRetry', () => {
