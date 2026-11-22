@@ -42,6 +42,8 @@ export interface ProductAnalysisReportAcceptanceAdapter {
   readonly expected?: ProductAnalysisReportAcceptanceProjection;
 }
 
+// Acceptance projection: English-canonical and locale-independent. User-facing
+// report localization is owned by ProductAnalysisReportView and its i18n hooks.
 export function createProductAnalysisReportAcceptanceAdapter(
   analysis: ProductAnalysis | undefined
 ): ProductAnalysisReportAcceptanceAdapter {

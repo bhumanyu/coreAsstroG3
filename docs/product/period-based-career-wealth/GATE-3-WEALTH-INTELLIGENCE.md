@@ -40,6 +40,13 @@ Gate 3 applies the user-facing interpretation and production-path validation sta
 
 `src/acceptance/goldenAcceptanceRendererAdapters.test.tsx` now builds a dedicated `WEALTH` production pipeline for the Wealth renderer acceptance test. It no longer reuses the Wealth projection attached to the Career pipeline run. The assertion ties the rendered Wealth view to the production Wealth result and confirms the CW-05 version is present.
 
+### Locale ownership decision
+
+- `src/components/fullNatalReport/ProductAnalysisReportView.tsx` is user-facing and resolves the active i18n language through `resolveUserFacingCopy`; it must not remain English-only.
+- `src/acceptance/productAnalysisReportAcceptanceAdapter.tsx` is an acceptance projection and keeps an English-canonical expected-output contract.
+- `src/acceptance/goldenAcceptanceProductionHarness.ts` uses `ENGLISH_USER_FACING_COPY` intentionally for deterministic acceptance baselines.
+- These acceptance/harness decisions are separate from the user-facing report surface and are not evidence of missing localization.
+
 ## Validation contract
 
 The following are required before Gate 3 can be approved:
@@ -73,6 +80,15 @@ The Wealth production acceptance suite must continue to cover:
 - English and Hindi user-facing copy remain classification-safe; unknown classifications fail closed to “not assessed”/localized equivalent.
 
 Existing domain/product suites and the golden production harness provide much of this coverage. Gate 3 adds focused assertions for the Wealth narrative projection, renderer pipeline ownership, and risk-journey completeness state; it does not claim that blocked D2/C04 capabilities have been completed.
+
+### Wealth scenario matrix
+
+- Missing evidence: `INSUFFICIENT_DATA`, no negative/negative-facts inference.
+- Dimension isolation: four independent Accumulation/Gains/Fortune/Speculation statuses.
+- Dasha: linked support, challenge, partial and unavailable states; Dasha-only never creates natal promise.
+- Transit: timing-only input, never a natal-promise upgrade.
+- D2: C02A/C02B boundary remains unavailable; no canonical availability upgrade.
+- C04: lifecycle remains blocked, with no candidate windows.
 
 ## Files changed in this implementation
 

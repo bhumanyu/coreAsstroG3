@@ -364,7 +364,9 @@ describe('WealthViewModel pure projection selectors (P-UI-05)', () => {
       'Fortune',
       'Speculation'
     ]);
-    expect(vm.conclusion.assessment?.details.map(item => item.explanation)).not.toContain('MIXED (');
+    for (const detail of vm.conclusion.assessment?.details ?? []) {
+      expect(detail.explanation).not.toMatch(/MIXED \(/);
+    }
   });
 
   it('9. accumulation != speculation regression test: accumulation and speculation are not conflated', () => {

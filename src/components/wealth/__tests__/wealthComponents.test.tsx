@@ -523,6 +523,38 @@ describe('Wealth Section Components Suite (P-UI-05)', () => {
       expect(screen.queryByText('Integrated Wealth Synthesis')).not.toBeInTheDocument();
     });
 
+    it('omits the assessment region for assessment-absent and partial/unavailable models', () => {
+      const absent: WealthConclusionViewModel = {
+        headline: 'Legacy Wealth Reading',
+        statement: 'Legacy persisted view model.',
+        confidence: 'MEDIUM',
+        assessment: undefined,
+        integratedSynthesisAvailable: false,
+        primaryEvidenceCount: 0,
+        supportingEvidenceCount: 0,
+        challengingEvidenceCount: 0,
+        primaryDriverCount: 0,
+        supportingFactorCount: 0,
+        challengingFactorCount: 0
+      };
+      const { unmount } = render(<WealthConclusionSection conclusion={absent} />);
+      expect(screen.queryByRole('region')).not.toBeInTheDocument();
+      unmount();
+
+      for (const coverage of ['PARTIAL', 'UNAVAILABLE'] as const) {
+        const unavailable: WealthConclusionViewModel = {
+          ...absent,
+          headline: `${coverage} Wealth Reading`,
+          assessment: coverage === 'PARTIAL'
+            ? undefined
+            : undefined
+        };
+        const { unmount: unmountCoverage } = render(<WealthConclusionSection conclusion={unavailable} />);
+        expect(screen.queryByRole('region')).not.toBeInTheDocument();
+        unmountCoverage();
+      }
+    });
+
     it('invokes onOpenReasoning when "Trace Full Evidential Reasoning" is clicked', () => {
       const onOpenReasoning = vi.fn();
       const conclusion: WealthConclusionViewModel = {

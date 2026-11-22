@@ -9,7 +9,8 @@ import {
   writeFileSync
 } from 'node:fs';
 import { dirname, resolve, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { build as esbuildBuild } from 'esbuild';
 import { calculateMissingCalculationCoverage } from './calculationCoverage.mjs';
 import { computeHarnessImportGraph as computeRevisionImportGraph } from './harnessImportGraph.mjs';
 
@@ -27,6 +28,20 @@ const limitations = [
   'Independent Swiss Ephemeris / JPL Horizons reference parity is BLOCKED.',
   'Owner-gated non-dusthana mechanism families are BLOCKED.',
 ];
+async function loadBundledTypeScriptModule(relativeEntry) {
+  mkdirSync(outputDirectory, { recursive: true });
+  const outfile = resolve(outputDirectory, `.bundled-${randomUUID()}.mjs`);
+  await esbuildBuild({
+    entryPoints: [resolve(root, relativeEntry)],
+    outfile,
+    bundle: true,
+    platform: 'node',
+    format: 'esm',
+    target: 'node22',
+    packages: 'bundle'
+  });
+  return import(pathToFileURL(outfile).href);
+}
 const commands = [];
 const skippedTests = [];
 
@@ -467,7 +482,7 @@ if (tagName) {
 }
 
 try {
-  const fixtureModule = await import('../../src/engine/validation/calculationReferenceFixtures.ts');
+  const fixtureModule = await loadBundledTypeScriptModule('src/engine/validation/calculationReferenceFixtures.ts');
   calculationFixtures = fixtureModule.CALCULATION_REFERENCE_FIXTURES;
   if (!Array.isArray(calculationFixtures)) {
     preflightErrors.push('CALCULATION_REFERENCE_FIXTURES is not an array.');
@@ -491,13 +506,13 @@ try {
   preflightErrors.push(`Calculation fixture inventory could not be loaded: ${error.message}`);
 }
 try {
-  releaseTypesModule = await import('../../src/release/releaseGateTypes.ts');
+  releaseTypesModule = await loadBundledTypeScriptModule('src/release/releaseGateTypes.ts');
   requiredGateIds = releaseTypesModule.REQUIRED_RELEASE_GATE_IDS;
 } catch (error) {
   preflightErrors.push(`Required release-gate inventory could not be loaded: ${error.message}`);
 }
 try {
-  releaseReportModule = await import('../../src/release/releaseGateReport.ts');
+  releaseReportModule = await loadBundledTypeScriptModule('src/release/releaseGateReport.ts');
 } catch (error) {
   preflightErrors.push(`Release report validation could not be loaded: ${error.message}`);
 }

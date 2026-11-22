@@ -5,6 +5,7 @@ import { selectWealthViewModel } from '../../product/analysis/wealthViewModel';
 import { selectDashaViewModel } from '../../product/analysis/dashaViewModel';
 import { useTranslation } from 'react-i18next';
 import { enumLabel, enumLabelWithFallback } from '../../i18n/enumLabels';
+import { resolveUserFacingCopy } from '../../product/life-analysis/userFacingInterpretation';
 
 function StateLabel({ value }: { value?: string }) {
   const { t } = useTranslation('enums');
@@ -52,6 +53,7 @@ export const ProductAnalysisReportView: React.FC<ProductAnalysisReportViewProps>
   const { t: errorT } = useTranslation('errors');
   const { t } = useTranslation('reports');
   const { t: tEnum } = useTranslation('enums');
+  const { i18n } = useTranslation();
   if (analysisStatus === 'LOADING') {
     return (
       <section aria-label={errorT('productReport')} role="status" className="rounded-xl border border-slate-700 bg-slate-900/60 p-5 print:border-slate-300 print:bg-white">
@@ -84,7 +86,7 @@ export const ProductAnalysisReportView: React.FC<ProductAnalysisReportViewProps>
 
   // These selectors are pure projections. They do not calculate astrology or replace C11/CW-05.
   const career = selectCareerViewModel(analysis);
-  const wealth = selectWealthViewModel(analysis);
+  const wealth = selectWealthViewModel(analysis, resolveUserFacingCopy(i18n.language));
   const dasha = selectDashaViewModel(analysis);
   const careerTimeline = analysis.career.eventTimeline;
   const selectedPeriod = analysis.selectedPeriod;

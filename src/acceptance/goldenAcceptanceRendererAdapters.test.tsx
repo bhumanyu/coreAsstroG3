@@ -75,7 +75,13 @@ describe('acceptance adapters for rendered report consumers', () => {
 
     expect(projection.status).toBe(GOLDEN_ACCEPTANCE_SURFACE_STATUS_BASELINES.WEALTH['wealth-ui']);
     expect(projection.evidenceIds).toEqual(wealthProductionResult.wealthView.evidence.map(item => item.id));
-    expect(wealthProductionResult.wealth.conclusionData?.wealthFinalSynthesis?.reasoningVersion).toBe('CW-05');
+    const cw05 = wealthProductionResult.wealth.conclusionData?.wealthFinalSynthesis;
+    expect(cw05?.reasoningVersion).toBe('CW-05');
+    expect(cw05?.domain).toBe('WEALTH');
+    expect(cw05?.d2AvailabilityReason).toContain('independent validation');
+    expect(cw05?.divisionalStatus).toBe('UNAVAILABLE');
+    expect(Object.keys(cw05?.dimensions ?? {}).sort()).toEqual(['ACCUMULATION', 'FORTUNE', 'GAINS', 'SPECULATION']);
+    expect(cw05?.speculativePropensity).toBeDefined();
     expect(wealthProductionResult.wealthView.conclusion.assessment).toBeDefined();
     expect(screen.getByText('Primary Drivers')).toBeInTheDocument();
   });

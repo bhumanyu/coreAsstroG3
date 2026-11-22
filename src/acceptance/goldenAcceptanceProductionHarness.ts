@@ -13,6 +13,7 @@ import { buildLifeAnalysisViewModel } from '../product/life-analysis/lifeAnalysi
 import { resolveLifeAnalysisEvidence } from '../product/life-analysis/lifeAnalysisEvidence';
 import { buildProductSelectedPeriodSynthesis } from '../product/analysis/selectedPeriodProductService';
 import { buildSelectedPeriodViewModel } from '../product/analysis/selectedPeriodViewModel';
+import { ENGLISH_USER_FACING_COPY } from '../product/life-analysis/userFacingInterpretation';
 import {
   mapEvidenceItems,
   mapProductAnalysis,
@@ -835,7 +836,8 @@ function buildProductionRun(
     wealth,
     productAnalysis,
     careerView: selectCareerViewModel(productAnalysis),
-    wealthView: selectWealthViewModel(productAnalysis),
+    // Harness/acceptance projection is intentionally English-canonical.
+    wealthView: selectWealthViewModel(productAnalysis, ENGLISH_USER_FACING_COPY),
     aiContext: aiContextWithPeriod,
     productAiContext: productAiContextWithPeriod,
     selectedPeriodView,

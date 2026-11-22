@@ -4,6 +4,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { vi } from 'vitest';
 import { ProductAnalysisReportView } from './ProductAnalysisReportView';
 import { createProductAnalysis } from '../../product/analysis/__tests__/testHelpers';
+import i18n from '../../i18n/i18n';
 
 describe('ProductAnalysisReportView', () => {
   it('renders canonical Career, Wealth, Dasha and provenance sections', () => {
@@ -64,5 +65,17 @@ describe('ProductAnalysisReportView', () => {
     render(<ProductAnalysisReportView analysis={analysis} />);
     expect(screen.getByRole('region', { name: 'Career — C11 conclusion' })).toHaveTextContent('Unavailable');
     expect(screen.getByRole('region', { name: 'Wealth — CW-05 conclusion' })).toHaveTextContent('Partial');
+  });
+
+  it('resolves Wealth report copy in Hindi from the active locale', async () => {
+    await i18n.changeLanguage('hi');
+    try {
+      const analysis = createProductAnalysis();
+      render(<ProductAnalysisReportView analysis={analysis} />);
+      expect(screen.getByRole('heading', { name: 'करियर और धन विश्लेषण' })).toBeInTheDocument();
+      expect(screen.getByRole('region', { name: 'धन — CW-05 निष्कर्ष' })).toBeInTheDocument();
+    } finally {
+      await i18n.changeLanguage('en');
+    }
   });
 });

@@ -1,10 +1,18 @@
 import React from 'react';
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { WealthPage } from '../WealthPage';
 import { createProductAnalysis } from '../../product/analysis/__tests__/testHelpers';
+import i18n from '../../i18n/i18n';
 
 describe('WealthPage (P-UI-05)', () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('en');
+  });
+  afterEach(async () => {
+    await i18n.changeLanguage('en');
+  });
+
   it('1. Loading state: renders WealthLoadingState when status is LOADING', () => {
     render(
       <WealthPage
@@ -240,6 +248,42 @@ describe('WealthPage (P-UI-05)', () => {
     expect(screen.getByText(/Astrological indication only\. Actual financial or trading exposure is not inferred/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Risk and confidence are separate' })).toBeInTheDocument();
     expect(screen.getByText(/No risk score, capacity, suitability, financial result, or financial recommendation is calculated/)).toBeInTheDocument();
+  });
+
+  it('renders the D06 risk copy in Hindi', async () => {
+    await i18n.changeLanguage('hi');
+    render(<WealthPage productAnalysisState={{ status: 'READY', analysis: createProductAnalysis() }} />);
+
+    expect(screen.getByText(/केवल ज्योतिषीय संकेत/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'जोखिम और विश्वास अलग-अलग हैं' })).toBeInTheDocument();
+  });
+
+  it('renders fully unavailable risk and suitability when propensity and facts are absent', () => {
+    const base = createProductAnalysis();
+    const analysis = {
+      ...base,
+      wealth: {
+        ...base.wealth,
+        speculativePropensity: {
+          source: 'ASTROLOGICAL_INDICATION',
+          status: 'INSUFFICIENT_DATA',
+          evidenceIds: [],
+          adviceAvailable: false
+        },
+        riskAndSuitability: {
+          actualExposure: 'UNAVAILABLE',
+          tradingHistory: 'UNAVAILABLE',
+          suitability: 'UNAVAILABLE',
+          suitabilityReason: 'No separately governed suitability model is approved.'
+        }
+      }
+    } as typeof base;
+    render(<WealthPage productAnalysisState={{ status: 'READY', analysis }} />);
+
+    expect(screen.getByText('Unavailable')).toBeInTheDocument();
+    expect(screen.getByText(/Actual exposure:/)).toBeInTheDocument();
+    expect(screen.getByText(/Trading history:/)).toBeInTheDocument();
+    expect(screen.getByText(/Suitability:/)).toBeInTheDocument();
   });
 
   it('6. Navigation to reasoning: invokes onNavigate with "reasoning" from evidence and conclusion buttons', () => {
