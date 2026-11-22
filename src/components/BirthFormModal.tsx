@@ -261,6 +261,12 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
     }
   };
 
+  useEffect(() => {
+    if (isOpen || !profileSaveWarning) return;
+    const timeout = window.setTimeout(() => setProfileSaveWarning(''), PROFILE_SAVE_WARNING_CLOSE_DELAY_MS);
+    return () => window.clearTimeout(timeout);
+  }, [isOpen, profileSaveWarning]);
+
   const handleSelectPlace = (place: PlaceResult) => {
     const parts = [place.name, place.admin1, place.country].filter(Boolean);
     const label = parts.join(', ');
@@ -322,6 +328,16 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
   };
 
   return (
+    <>
+      {!isOpen && profileSaveWarning && (
+        <div
+          role="alert"
+          aria-live="polite"
+          className="fixed inset-x-4 bottom-4 z-[70] mx-auto max-w-md rounded-xl border border-amber-500/40 bg-slate-900/95 px-4 py-3 text-sm text-amber-200 shadow-2xl light:bg-white light:text-amber-700"
+        >
+          {tBirth('profileSaveWarning', { message: tProfiles(`errors.${profileSaveWarning}`) })}
+        </div>
+      )}
     <AnimatePresence>
       {isOpen && (
         <div
@@ -660,5 +676,6 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
         </div>
       )}
     </AnimatePresence>
+    </>
   );
 };

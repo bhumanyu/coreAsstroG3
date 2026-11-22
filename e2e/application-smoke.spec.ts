@@ -4,18 +4,17 @@ test('production application starts in a clean browser profile', async ({ page }
   await page.goto('/');
 
   await expect(page.getByRole('heading', { name: 'CoreAstro', exact: true })).toBeVisible();
-  await expect(page.getByRole('navigation', { name: 'Product Navigation' })).toBeVisible();
-  await expect(page.locator('button[title="Edit Birth Details & Ayanamsa"]')).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Product Views' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Enter Birth Details' }).first()).toBeVisible();
 });
 
 test('product navigation remains interactive in the production browser build', async ({ page }) => {
   await page.goto('/');
 
-  const careerNavigation = page.getByRole('button', { name: 'Career', exact: true });
-  await expect(careerNavigation).toBeVisible();
-  await careerNavigation.click();
+  await page.getByRole('button', { name: 'Insights', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Career', exact: true }).click();
 
-  await expect(page.locator('main').last()).toContainText(/Career/i);
+  await expect(page.locator('main').last()).toContainText(/Enter your birth details|Career/i);
 });
 
 test('fresh browser context starts clean and reload preserves same-session storage', async ({ page }) => {

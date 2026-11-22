@@ -1586,6 +1586,75 @@ describe('ProductAnalysisService integration (PBA-07)', () => {
         aiExplanationSpy.mockRestore();
       }
     });
+
+    it('uses one canonical pipeline snapshot for life-analysis and selected-period AI requests', async () => {
+      const baseline = await service.analyze(CANONICAL_BIRTH_DETAILS, {
+        includeAiExplanation: false,
+        asOf: new Date('2024-01-01T00:00:00Z')
+      });
+      const report = service.lastPipelineState?.temporalState?.dashaInterpretation;
+      expect(report).toBeDefined();
+      const selectablePeriods = listSelectableMdAdPeriods(report!);
+      const validMd = selectablePeriods.mahadashas.find((md: any) => md.valid);
+      const validAd = selectablePeriods.antardashas.find((ad: any) => ad.valid && ad.mahadashaId === validMd!.id);
+      expect(validMd).toBeDefined();
+      expect(validAd).toBeDefined();
+
+      const aiExplanationModule = await import('../../ai/product/aiExplanationService');
+      const aiExplanationSpy = vi.spyOn(aiExplanationModule, 'runAiExplanation').mockImplementation(async (options) => ({
+        kind: 'SUCCESS' as const,
+        requestId: `snapshot-${options.task}`,
+        task: options.task,
+        status: 'SUCCESS' as const,
+        conclusion: 'Canonical snapshot explanation.',
+        supportingEvidence: [],
+        challengingEvidence: [],
+        unresolvedQuestions: [],
+        warnings: [],
+        triggeredRuleIds: [],
+        providerId: 'snapshot-test-provider',
+        providerName: 'Snapshot test provider',
+        providerKind: 'LOCAL_RULES' as const,
+        routingMode: 'LOCAL_ONLY' as const,
+        fallbackUsed: false,
+        selectionReason: 'DEFAULT' as const,
+        generatedAt: new Date().toISOString()
+      }));
+
+      try {
+        const analysis = await service.analyze(CANONICAL_BIRTH_DETAILS, {
+          includeAiExplanation: true,
+          asOf: new Date('2024-01-01T00:00:00Z'),
+          selectedPeriod: {
+            mahadashaId: validMd!.id,
+            antardashaId: validAd!.id
+          },
+          includeSelectedPeriodAiExplanation: true
+        });
+
+        expect(aiExplanationSpy).toHaveBeenCalledTimes(2);
+        const calls = aiExplanationSpy.mock.calls.map((call) => call[0]);
+        expect(calls.map((call) => call.task)).toEqual([
+          'LIFE_ANALYSIS_EXPLANATION',
+          'SELECTED_PERIOD_ANALYSIS'
+        ]);
+        const [lifeAnalysisCall, selectedPeriodCall] = calls;
+        expect(selectedPeriodCall.horoscope).toBe(lifeAnalysisCall.horoscope);
+        expect(selectedPeriodCall.domainInterpretations).toBe(lifeAnalysisCall.domainInterpretations);
+        expect(selectedPeriodCall.lifeAnalysis).toBe(lifeAnalysisCall.lifeAnalysis);
+        expect(selectedPeriodCall.temporalState).toBe(lifeAnalysisCall.temporalState);
+        expect(selectedPeriodCall.selectedPeriod).toBeDefined();
+        expect(selectedPeriodCall.selectedPeriodEvidence).toBeDefined();
+        expect(analysis.ai.status).toBe('AVAILABLE');
+        expect(analysis.ai.explanation).toBe('Canonical snapshot explanation.');
+        expect(analysis.selectedPeriod?.status).toBe('OK');
+        if (analysis.selectedPeriod?.status === 'OK') {
+          expect(analysis.selectedPeriod.synthesis.aiExplanationStatus).toBe('OK');
+        }
+      } finally {
+        aiExplanationSpy.mockRestore();
+      }
+    });
   });
 });
 

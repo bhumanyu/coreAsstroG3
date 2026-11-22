@@ -1141,7 +1141,8 @@ export const resources = {
         unavailable: 'AI Explanation Unavailable',
         notReady: 'Canonical analysis artifacts are not yet ready or failed to compute.',
         retry: 'Retry Analysis',
-        unresolvedEvidenceWarning: 'One or more evidence references could not be resolved; those references were omitted.'
+        unresolvedEvidenceWarning: 'One or more evidence references could not be resolved; those references were omitted.',
+        unresolvedEvidenceDetails: 'The following evidence IDs could not be resolved'
       },
       reasoning: {
         explorationLinks: 'Exploration Links:',
@@ -1730,6 +1731,12 @@ export const resources = {
         aiError: 'Deterministic life domain analysis is fully computed and available above. AI natural language explanation could not be generated: {{message}}',
         aiTitle: 'AI Synthesis Explanation',
         aiDescription: 'AI explanation based on the verified deterministic analysis.',
+        aiProvider: 'AI provider: {{provider}}',
+        aiStatus: 'Explanation status: {{status}}',
+        aiMode: 'Routing: {{mode}}',
+        aiPromptVersion: 'Prompt: {{version}}',
+        aiUnresolvedReferences: 'Unresolved evidence references',
+        aiWarnings: 'AI warnings',
         synthesizedInterpretation: 'Synthesized Interpretation',
         supportingFactors: 'Supporting Synthesis Factors',
         challengingFactors: 'Challenging Synthesis Factors'
@@ -3920,7 +3927,8 @@ export const resources = {
         unavailable: 'AI व्याख्या उपलब्ध नहीं है',
         notReady: 'प्रामाणिक विश्लेषण सामग्री अभी तैयार नहीं है या उसकी गणना विफल हुई।',
         retry: 'विश्लेषण फिर से करें',
-        unresolvedEvidenceWarning: 'एक या अधिक साक्ष्य संदर्भों का समाधान नहीं हो सका; उन संदर्भों को हटा दिया गया।'
+        unresolvedEvidenceWarning: 'एक या अधिक साक्ष्य संदर्भों का समाधान नहीं हो सका; उन संदर्भों को हटा दिया गया।',
+        unresolvedEvidenceDetails: 'निम्नलिखित साक्ष्य आईडी का समाधान नहीं हो सका'
       },
       reasoning: {
         explorationLinks: 'अन्वेषण लिंक:',
@@ -4509,6 +4517,12 @@ export const resources = {
         aiError: 'नियतात्मक जीवन क्षेत्र विश्लेषण की गणना पूरी हो गई है और ऊपर उपलब्ध है। AI प्राकृतिक भाषा व्याख्या तैयार नहीं हो सकी: {{message}}',
         aiTitle: 'AI संश्लेषण व्याख्या',
         aiDescription: 'सत्यापित नियतात्मक विश्लेषण पर आधारित AI व्याख्या।',
+        aiProvider: 'AI प्रदाता: {{provider}}',
+        aiStatus: 'व्याख्या स्थिति: {{status}}',
+        aiMode: 'रूटिंग: {{mode}}',
+        aiPromptVersion: 'प्रॉम्प्ट: {{version}}',
+        aiUnresolvedReferences: 'अनसुलझे साक्ष्य संदर्भ',
+        aiWarnings: 'AI चेतावनियाँ',
         synthesizedInterpretation: 'संश्लेषित व्याख्या',
         supportingFactors: 'संश्लेषण के सहायक कारक',
         challengingFactors: 'संश्लेषण के चुनौतीपूर्ण कारक'

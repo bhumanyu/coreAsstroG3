@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import { act, render, screen, fireEvent, within } from '@testing-library/react';
 import { LifeAnalysisPage } from './LifeAnalysisPage';
 import i18n from '../../i18n/i18n';
 import type {
@@ -8,6 +8,7 @@ import type {
   LifeAnalysisViewModel
 } from '../../product/life-analysis/lifeAnalysisTypes';
 import type { AiExplanationViewModel } from '../../ai/browser';
+import { AI_UNRESOLVED_EVIDENCE_WARNING } from '../../ai/product/aiExplanationTypes';
 
 describe('LifeAnalysisPage', () => {
   beforeEach(async () => {
@@ -493,8 +494,8 @@ describe('LifeAnalysisPage', () => {
         role: 'CHALLENGING'
       }
     ],
-    unresolvedQuestions: [],
-    warnings: [],
+    unresolvedQuestions: ['The following evidence IDs could not be resolved: UNKNOWN_GATE4_ID'],
+    warnings: [AI_UNRESOLVED_EVIDENCE_WARNING],
     triggeredRuleIds: ['RULE-01', 'RULE-02'],
     providerId: 'local-vedic-rules',
     providerName: 'Local Vedic Rules Provider',
@@ -559,6 +560,26 @@ describe('LifeAnalysisPage', () => {
     expect(screen.getByText('वास्तविक वित्तीय या ट्रेडिंग इतिहास सत्यापित नहीं है।')).toBeInTheDocument();
     expect(screen.getByText('वित्तीय क्षमता और उपयुक्तता का आकलन नहीं किया जाता।')).toBeInTheDocument();
     expect(screen.getByText('लाभ/हानि की संभावना या कोई वित्तीय अनुशंसा नहीं दी जाती।')).toBeInTheDocument();
+  });
+
+  it('localizes unresolved AI evidence details and warnings in Hindi', async () => {
+    await act(async () => {
+      await i18n.changeLanguage('hi');
+    });
+
+    render(<LifeAnalysisPage state={{
+      status: 'READY',
+      analysis: mockReadyAnalysis,
+      aiExplanation: { ...mockAiExplanation, status: 'PARTIAL' }
+    }} />);
+
+    expect(screen.getByText('अनसुलझे साक्ष्य संदर्भ')).toBeInTheDocument();
+    expect(screen.getByText(
+      'निम्नलिखित साक्ष्य आईडी का समाधान नहीं हो सका: UNKNOWN_GATE4_ID'
+    )).toBeInTheDocument();
+    expect(screen.getByText(
+      'एक या अधिक साक्ष्य संदर्भों का समाधान नहीं हो सका; उन संदर्भों को हटा दिया गया।'
+    )).toBeInTheDocument();
   });
 
   it('PARTIAL shows the partial notice and is NOT treated as an error', () => {
@@ -684,6 +705,12 @@ describe('LifeAnalysisPage', () => {
     expect(
       screen.getByText(/AI synthesized reading: The native shows profound executive career capability/i)
     ).toBeInTheDocument();
+    expect(screen.getByText('AI provider: Local Vedic Rules Provider')).toBeInTheDocument();
+    expect(screen.getByText('Explanation status: Success')).toBeInTheDocument();
+    expect(screen.getByText('Routing: LOCAL_ONLY')).toBeInTheDocument();
+    expect(screen.getByText('Unresolved evidence references')).toBeInTheDocument();
+    expect(screen.getAllByText(/UNKNOWN_GATE4_ID/).length).toBeGreaterThan(0);
+    expect(screen.getByText('AI warnings')).toBeInTheDocument();
 
     // Verify ordering: AI explanation section comes after deterministic domain-specific sections
     const headings = container.querySelectorAll('h2, h3');

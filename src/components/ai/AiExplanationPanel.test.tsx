@@ -227,44 +227,6 @@ describe('AiExplanationPanel', () => {
       expect(screen.getByText('CoreAstro Explanation')).toBeInTheDocument();
     });
 
-    it('localizes the unresolved-evidence warning in Hindi', async () => {
-      await i18n.changeLanguage('hi');
-      vi.mocked(aiModule.runAiExplanation).mockResolvedValueOnce({
-        kind: 'SUCCESS',
-        requestId: 'hi-warning-test',
-        task: 'CAREER_ANALYSIS',
-        status: 'PARTIAL',
-        conclusion: 'Partial explanation.',
-        supportingEvidence: [],
-        challengingEvidence: [],
-        unresolvedQuestions: [],
-        warnings: [AI_UNRESOLVED_EVIDENCE_WARNING],
-        triggeredRuleIds: [],
-        providerId: 'local-vedic-rules',
-        providerName: 'Local Vedic Rules Provider',
-        providerKind: 'LOCAL_RULES',
-        routingMode: 'LOCAL_ONLY',
-        fallbackUsed: false,
-        selectionReason: 'ONLY_ELIGIBLE_PROVIDER',
-        generatedAt: '2026-01-01T00:00:00.000Z'
-      });
-
-      render(
-        <AiExplanationPanel
-          horoscope={horoscope}
-          career={mockCareer}
-          wealth={mockWealth}
-          lifeAnalysis={mockLifeAnalysis}
-          temporalState={mockTemporalState}
-        />
-      );
-
-      fireEvent.click(screen.getByRole('button', { name: /generate explanation/i }));
-      expect(await screen.findByText(
-        'एक या अधिक साक्ष्य संदर्भों का समाधान नहीं हो सका; उन संदर्भों को हटा दिया गया।'
-      )).toBeInTheDocument();
-    });
-
     expect(aiModule.runAiExplanation).toHaveBeenCalledTimes(1);
     expect(contextSpy).toHaveBeenCalledTimes(1);
     const options = vi.mocked(aiModule.runAiExplanation).mock.calls[0][0];
@@ -280,6 +242,44 @@ describe('AiExplanationPanel', () => {
       expect(screen.getByText(/Provider: Local Vedic Rules/)).toBeInTheDocument();
       expect(screen.getByText(/Mode: LOCAL_ONLY/)).toBeInTheDocument();
     });
+  });
+
+  it('localizes the unresolved-evidence warning in Hindi', async () => {
+    await i18n.changeLanguage('hi');
+    vi.mocked(aiModule.runAiExplanation).mockResolvedValueOnce({
+      kind: 'SUCCESS',
+      requestId: 'hi-warning-test',
+      task: 'CAREER_ANALYSIS',
+      status: 'PARTIAL',
+      conclusion: 'Partial explanation.',
+      supportingEvidence: [],
+      challengingEvidence: [],
+      unresolvedQuestions: [],
+      warnings: [AI_UNRESOLVED_EVIDENCE_WARNING],
+      triggeredRuleIds: [],
+      providerId: 'local-vedic-rules',
+      providerName: 'Local Vedic Rules Provider',
+      providerKind: 'LOCAL_RULES',
+      routingMode: 'LOCAL_ONLY',
+      fallbackUsed: false,
+      selectionReason: 'ONLY_ELIGIBLE_PROVIDER',
+      generatedAt: '2026-01-01T00:00:00.000Z'
+    });
+
+    render(
+      <AiExplanationPanel
+        horoscope={horoscope}
+        career={mockCareer}
+        wealth={mockWealth}
+        lifeAnalysis={mockLifeAnalysis}
+        temporalState={mockTemporalState}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /generate explanation/i }));
+    expect(await screen.findByText(
+      'एक या अधिक साक्ष्य संदर्भों का समाधान नहीं हो सका; उन संदर्भों को हटा दिया गया।'
+    )).toBeInTheDocument();
   });
 
   it('handles loading state during explanation generation', async () => {

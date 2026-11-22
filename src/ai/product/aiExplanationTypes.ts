@@ -9,6 +9,9 @@ import type {
 export const AI_UNRESOLVED_EVIDENCE_WARNING =
   'One or more evidence references could not be resolved; those references were omitted.';
 
+export const AI_UNRESOLVED_EVIDENCE_QUESTION_PREFIX =
+  'The following evidence IDs could not be resolved:';
+
 export interface AiExplanationEvidence {
   readonly evidence: AiEvidence;
   readonly role: 'SUPPORTING' | 'CHALLENGING';

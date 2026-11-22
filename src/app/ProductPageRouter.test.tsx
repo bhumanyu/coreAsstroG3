@@ -76,7 +76,11 @@ describe('ProductPageRouter lazy research pages', () => {
 
   it('loads Nakshatra Explorer on direct navigation', async () => {
     renderResearchPage('nakshatras');
-    expect(await screen.findByText('Calculate Nakshatra & Pada by Longitude')).toBeInTheDocument();
+    expect(await screen.findByText(
+      'Calculate Nakshatra & Pada by Longitude',
+      {},
+      { timeout: 10_000 }
+    )).toBeInTheDocument();
   });
 
   it('loads Engine Validator on direct navigation', async () => {

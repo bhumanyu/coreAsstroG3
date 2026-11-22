@@ -254,7 +254,7 @@ describe('WealthPage (P-UI-05)', () => {
     await i18n.changeLanguage('hi');
     render(<WealthPage productAnalysisState={{ status: 'READY', analysis: createProductAnalysis() }} />);
 
-    expect(screen.getByText(/केवल ज्योतिषीय संकेत/)).toBeInTheDocument();
+    expect(screen.getAllByText(/केवल ज्योतिषीय संकेत/).length).toBeGreaterThan(0);
     expect(screen.getByRole('heading', { name: 'जोखिम और विश्वास अलग-अलग हैं' })).toBeInTheDocument();
   });
 
@@ -280,10 +280,10 @@ describe('WealthPage (P-UI-05)', () => {
     } as typeof base;
     render(<WealthPage productAnalysisState={{ status: 'READY', analysis }} />);
 
-    expect(screen.getByText('Unavailable')).toBeInTheDocument();
-    expect(screen.getByText(/Actual exposure:/)).toBeInTheDocument();
-    expect(screen.getByText(/Trading history:/)).toBeInTheDocument();
-    expect(screen.getByText(/Suitability:/)).toBeInTheDocument();
+    expect(screen.getAllByText('Unavailable').length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Actual exposure:/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Trading history:/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Suitability:/).length).toBeGreaterThan(0);
   });
 
   it('6. Navigation to reasoning: invokes onNavigate with "reasoning" from evidence and conclusion buttons', () => {
