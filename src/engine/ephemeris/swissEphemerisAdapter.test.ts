@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Planet, AyanamsaType } from '../../types';
+import { generatePlanetaryPositions } from '../astroEngine';
 import {
   loadBrowserEphemerisFiles,
-  swissEphemerisAdapter
+  swissEphemerisAdapter,
+  withAyanamsaMode
 } from './swissEphemerisAdapter';
 
 const TEST_JD = 2461065.837117963;
@@ -31,17 +33,6 @@ describe('Swiss Ephemeris adapter', () => {
     expect(((ketu.longitude - rahu.longitude + 360) % 360)).toBeCloseTo(180, 10);
     expect(ketu.latitude).toBeCloseTo(-rahu.latitude, 10);
     expect(ketu.longitudeSpeed).toBeCloseTo(rahu.longitudeSpeed, 10);
-  });
-
-  it('classifies motion directly from longitudeSpeed', () => {
-    const positions = swissEphemerisAdapter.tropicalPositions(TEST_JD);
-    for (const planet of [Planet.SUN, Planet.MOON, Planet.MARS, Planet.MERCURY, Planet.JUPITER, Planet.VENUS, Planet.SATURN]) {
-      const speed = positions[planet].longitudeSpeed;
-      const retrograde = speed < 0;
-      const stationary = Math.abs(speed) < 0.005;
-      expect(retrograde).toBe(speed < 0);
-      expect(stationary).toBe(Math.abs(speed) < 0.005);
-    }
   });
 
   it('isolates ayanamsa modes across alternating calls', () => {
@@ -81,12 +72,40 @@ describe('Swiss Ephemeris adapter', () => {
     }
   });
 
-  it('classifies a genuine retrograde Jupiter and near-stationary Mercury', () => {
-    const retrograde = swissEphemerisAdapter.tropicalPositions(2460645.499201289)[Planet.JUPITER];
-    expect(retrograde.longitudeSpeed).toBeLessThan(0);
-    const stationary = swissEphemerisAdapter.tropicalPositions(2461468)[Planet.MERCURY];
-    expect(stationary.longitudeSpeed).toBeLessThan(0);
-    expect(Math.abs(stationary.longitudeSpeed)).toBeLessThan(0.005);
+  it('restores Lahiri after an ayanamsa calculation throws', () => {
+    let activeMode = AyanamsaType.RAMAN;
+    expect(() => withAyanamsaMode(
+      AyanamsaType.KRISHNAMURTI,
+      mode => { activeMode = mode; },
+      () => { throw new Error('forced Swiss ayanamsa failure'); }
+    )).toThrow('forced Swiss ayanamsa failure');
+    expect(activeMode).toBe(AyanamsaType.LAHIRI);
+  });
+
+  it('validates production motion classification for retrograde, direct, and stationary cases', () => {
+    const positionAt = (dateTimeStr: string, planet: Planet) => generatePlanetaryPositions({
+      dateTimeStr,
+      latitude: 0,
+      longitude: 0,
+      timeZone: 'UTC',
+      ayanamsa: AyanamsaType.LAHIRI
+    })[planet];
+
+    const retrogradeJupiter = positionAt('2024-12-01T00:00:00Z', Planet.JUPITER);
+    expect(retrogradeJupiter.motion.speed).toBeLessThan(0);
+    expect(retrogradeJupiter.motion.retrograde).toBe(true);
+    expect(retrogradeJupiter.motion.stationary).toBe(false);
+
+    const directJupiter = positionAt('2024-06-01T00:00:00Z', Planet.JUPITER);
+    expect(directJupiter.motion.speed).toBeGreaterThan(0);
+    expect(directJupiter.motion.retrograde).toBe(false);
+    expect(directJupiter.motion.stationary).toBe(false);
+
+    const nearStationaryMercury = positionAt('2027-03-03T12:00:00Z', Planet.MERCURY);
+    expect(nearStationaryMercury.motion.speed).toBeLessThan(0);
+    expect(Math.abs(nearStationaryMercury.motion.speed)).toBeLessThan(0.005);
+    expect(nearStationaryMercury.motion.retrograde).toBe(true);
+    expect(nearStationaryMercury.motion.stationary).toBe(true);
   });
 
   it('fails closed for missing browser ephemeris assets', async () => {

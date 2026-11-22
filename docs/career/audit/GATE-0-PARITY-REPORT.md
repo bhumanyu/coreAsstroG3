@@ -1,9 +1,9 @@
 # G0-A Parity Report — RG-09 Calculation Reference Fixtures
 
-reportGeneratedAt: 2026-11-21T08:29:59.166Z
-testedEngineSha: `eb649c03ed909c598d866488324340bd76ea5601`
-reportCommitSha: `eb649c03ed909c598d866488324340bd76ea5601`
-dashaArtifactSha: `7de2bb069db2b06f869b7f3cdc40dd4d23e29a62a1199ed8b7b807f0c7a96796`
+reportGeneratedAt: 2026-11-22T05:23:37.096Z
+testedEngineSha: `46523867a2de4cf45eff6e50182737a465ea0cac`
+reportCommitSha: `46523867a2de4cf45eff6e50182737a465ea0cac`
+dashaArtifactSha: `1f6cba7cc580bacf244a136aca385c635ee93fa4653017b263c083ec3f43fc47`
 - Report and artifact may lag the tested implementation by documentation-only commits; that is expected and does not invalidate the measured testedEngineSha.
 Fixture count: 2015
 RG-09 coverage: **READY** (coverageComplete=true)
@@ -77,9 +77,8 @@ per cohort artifact). Engine output appears only as the measured side.
 | PD | R→E vs E→E (Moon-input delta) | 67/67 | 48910 | 97820 | 0 (E 0, A 0) | 0 | 0.000e+0 | 0.000e+0 |
 | PD | R→E vs E→E — same starting nakshatra | 67/67 | 48910 | 97820 | 0 (E 0, A 0) | 0 | 0.000e+0 | 0.000e+0 |
 | PD | R→E vs E→E — flipped nakshatra | 0/0 | 0 | 0 | 0 (E 0, A 0) | 0 | n/a | n/a |
-- Interpretation: the flipped-nakshatra partition carries all structural mismatches and the dominant cycle-scale (~1e12 ms, decades) boundary shifts — an anchor-nakshatra flip changes the starting MD lord and re-anchors the entire timeline, the mathematically expected consequence of the measured Moon longitude delta near a nakshatra boundary, not a dasha-arithmetic defect. The same-nakshatra partition isolates the residual pure Moon-input timing effect.
+The flipped-nakshatra partition was not exercised in this run (0 cases); no claim is made about its error behavior. The same-nakshatra partition isolates the residual pure Moon-input timing effect.
 - Sequence-difference score is `|expected count − actual count| + positional lord-path mismatches`; it is a severity heuristic, not a count of unique failed periods. Unmatched expected/actual totals above are the precise exclusion counts.
-- The flipped-nakshatra partition has 0 cases: all 67 post-Swiss Dasha cases share the starting nakshatra, so this partition currently exercises no independent cases.
 
 
 ## 3. Independent accuracy
@@ -122,7 +121,7 @@ G0-08 is resolved in commit `953cd218`; the 27 exact pada-boundary defects now p
 
 ## Nakshatra/pada boundary defect diagnosis
 
-- 0 categorical failures across 0 boundary triplets; 0 occur outside EXACT. The exact-only finding is confirmed.
+- No current categorical failures; exact-only classification is not applicable because no failing triplets remain.
 - These constructed vectors pass reference longitudes directly to `calculateNakshatra`; no ephemeris result participates. A failed category with the same input longitude is a categorical assignment discrepancy, not an upstream longitude error.
 - See [the defect report](./NAKSHATRA-BOUNDARY-DEFECT-REPORT.md) for all three positions of every failing triplet and the classification evidence.
 
@@ -155,14 +154,14 @@ All measured fixture tracks, ascendant measurements, and grid agreement checks p
 - G0-08 resolved the 27 exact pada-boundary defects. Commit `953cd218` changed the half-open classification in `nakshatraUtils.ts`; the 405/405 boundary-vector track now passes.
 - **Approved:** fixture integrity and measured engine integration parity.
 - **Open:** Swiss Ephemeris licensing/distribution remains BLOCKED pending license resolution; independent-accuracy caveats remain because the engine and reference share the Swiss ephemeris authority.
-- Reproducibility: engine commit `eb649c03ed909c598d866488324340bd76ea5601`; fixture-set SHA-256 recomputed locally from `CALCULATION_REFERENCE_FIXTURES` = `6b9b935e1850b790db4f0be8d442e17778bde967b8a49d4fd6ccc16c287b130f` (matches the approved manifest). Verified command sequence: `npm run audit:cohort`, `npm run generate:fixtures`, `npm run parity`, `npm test`, `npm run check:imports` (tools/gate0) and `npm test` (repository root). Caveat: `generate:fixtures` stamps the current HEAD into each fixture's `provenance.capture.engineCommitSha`, which is covered by the fixture-set SHA-256 — regenerating at a different commit produces a new SHA and requires fresh human approval; the approved module is the committed generated file.
+- Reproducibility: engine commit `46523867a2de4cf45eff6e50182737a465ea0cac`; fixture-set SHA-256 recomputed locally from `CALCULATION_REFERENCE_FIXTURES` = `6b9b935e1850b790db4f0be8d442e17778bde967b8a49d4fd6ccc16c287b130f` (matches the approved manifest). Verified command sequence: `npm run audit:cohort`, `npm run generate:fixtures`, `npm run parity`, `npm test`, `npm run check:imports` (tools/gate0) and `npm test` (repository root). Caveat: `generate:fixtures` stamps the current HEAD into each fixture's `provenance.capture.engineCommitSha`, which is covered by the fixture-set SHA-256 — regenerating at a different commit produces a new SHA and requires fresh human approval; the approved module is the committed generated file.
 
 ## Provenance & reproducibility
 
 ## Open-item status
 
-- Solar ingress: **PASS** for adapter-delegated ingress and equation-of-time-adjacent solar-time tests backed by the existing solarTime suite.
-- Ayanamsa isolation: **PASS** — exception-safe `try/finally` restoration is implemented; binding calls are synchronous and shared state is restored to Lahiri after each call.
+- Solar-time/equation-of-time suite: **PASS**. Dedicated solar-ingress instant parity (Sun sign-boundary crossings vs independent expected instants): **NOT MEASURED** — no dedicated ingress fixtures exist.
+- Ayanamsa isolation: **PASS (sequential)** — `try/finally` restores Lahiri after each call; verified for sequential interleaving only. Concurrent safety is not demonstrated (binding calls are synchronous; re-entrant shared-instance use is not exercised).
 - License/distribution: **BLOCKED** — Swiss Ephemeris AGPL-3.0-or-later or an Astrodienst Professional License is required before production distribution.
 
 - Captures: `tools/gate0/captures/` (cohort/*.json + boundary-vectors.v1.json + manifest.json with SHA-256 per artifact).

@@ -544,8 +544,8 @@ export async function runParity(): Promise<void> {
   lines.push('');
   lines.push('## Open-item status');
   lines.push('');
-  lines.push('- Solar ingress: **PASS** for adapter-delegated ingress and equation-of-time-adjacent solar-time tests backed by the existing solarTime suite.');
-  lines.push('- Ayanamsa isolation: **PASS** — exception-safe `try/finally` restoration is implemented; binding calls are synchronous and shared state is restored to Lahiri after each call.');
+  lines.push('- Solar-time/equation-of-time suite: **PASS**. Dedicated solar-ingress instant parity (Sun sign-boundary crossings vs independent expected instants): **NOT MEASURED** — no dedicated ingress fixtures exist.');
+  lines.push('- Ayanamsa isolation: **PASS (sequential)** — `try/finally` restores Lahiri after each call; verified for sequential interleaving only. Concurrent safety is not demonstrated (binding calls are synchronous; re-entrant shared-instance use is not exercised).');
   lines.push('- License/distribution: **BLOCKED** — Swiss Ephemeris AGPL-3.0-or-later or an Astrodienst Professional License is required before production distribution.');
   lines.push('');
   lines.push('- Captures: `tools/gate0/captures/` (cohort/*.json + boundary-vectors.v1.json + manifest.json with SHA-256 per artifact).');
@@ -643,8 +643,12 @@ function renderNakshatraBoundaryDiagnosis(lines: string[]): readonly NakshatraBo
   ).length;
   lines.push('## Nakshatra/pada boundary defect diagnosis');
   lines.push('');
-  lines.push(`- ${failingCount} categorical failures across ${failingGroups.length} boundary triplets; ` +
-    `${outsideExactFailures} occur outside EXACT. The exact-only finding is ${exactOnly ? 'confirmed' : 'not confirmed'}.`);
+  if (failingCount === 0) {
+    lines.push('- No current categorical failures; exact-only classification is not applicable because no failing triplets remain.');
+  } else {
+    lines.push(`- ${failingCount} categorical failures across ${failingGroups.length} boundary triplets; ` +
+      `${outsideExactFailures} occur outside EXACT. The exact-only finding is ${exactOnly ? 'confirmed' : 'not confirmed'}.`);
+  }
   lines.push('- These constructed vectors pass reference longitudes directly to `calculateNakshatra`; no ephemeris result participates. A failed category with the same input longitude is a categorical assignment discrepancy, not an upstream longitude error.');
   lines.push('- See [the defect report](./NAKSHATRA-BOUNDARY-DEFECT-REPORT.md) for all three positions of every failing triplet and the classification evidence.');
   lines.push('');
@@ -655,6 +659,12 @@ function writeNakshatraBoundaryDefectReport(
   root: string,
   failingGroups: readonly NakshatraBoundaryObservation[][]
 ): void {
+  const totalObservations = nakshatraBoundaryObservations.length;
+  const failingCount = failingGroups.reduce(
+    (count, group) => count + group.filter(observation => !observation.pass).length,
+    0
+  );
+  const passingCount = totalObservations - failingCount;
   const lines = [
     '# Gate-0 Nakshatra Pada Boundary Defect — Resolved',
     '',
@@ -662,7 +672,7 @@ function writeNakshatraBoundaryDefectReport(
     '',
     '**Resolved in commit `953cd218`.** G0-08 replaced the production',
     'nakshatra/pada lookup with a global half-open longitude grid. Gate-0 now',
-    'records 405/405 nakshatra/pada boundary vectors passing.',
+    `records ${passingCount}/${totalObservations} nakshatra/pada boundary vectors passing.`,
     '',
     'No planetary position, fixture expected value, `vimshottari.ts`, or',
     '`chartMath.ts` logic was changed.',
@@ -682,7 +692,7 @@ function writeNakshatraBoundaryDefectReport(
     '',
     '## Historical 27 failure cases',
     '',
-    'These are preserved as historical evidence. They are not current failures.',
+    'These are preserved pre-fix evidence, not regenerated current observations. They are not current failures.',
     '',
     '| Boundary ID | Original exact boundary longitude (approx. degrees) |',
     '|---|---:|'
@@ -712,6 +722,7 @@ function renderDashaDecomposition(lines: string[]): void {
   const moonErrors = dashaCaseMeasurements.map(item => item.moonDeltaArcsec);
   const moonStats = stats(moonErrors);
   const anchorMatches = dashaCaseMeasurements.filter(item => item.anchorPass).length;
+  const flippedCount = dashaCaseMeasurements.filter(item => !item.sameStartingNakshatra).length;
   lines.push('## Dasha error decomposition');
   lines.push('');
   lines.push('> **Evidence limitation:** these 67 cases provide consistency evidence between the production engine and the Gate-0 reference model, not full independent MD/AD/PD ground truth. The reference implementation shares convention definitions with the engine, and later periods are derived rather than independently captured.');
@@ -752,9 +763,12 @@ function renderDashaDecomposition(lines: string[]): void {
       moonInputEntries.filter(entry => !entry.sameStartingNakshatra)
     );
   }
-  lines.push('- Interpretation: the flipped-nakshatra partition carries all structural mismatches and the dominant cycle-scale (~1e12 ms, decades) boundary shifts — an anchor-nakshatra flip changes the starting MD lord and re-anchors the entire timeline, the mathematically expected consequence of the measured Moon longitude delta near a nakshatra boundary, not a dasha-arithmetic defect. The same-nakshatra partition isolates the residual pure Moon-input timing effect.');
+  if (flippedCount > 0) {
+    lines.push('- Interpretation: the flipped-nakshatra partition carries all structural mismatches and the dominant cycle-scale (~1e12 ms, decades) boundary shifts — an anchor-nakshatra flip changes the starting MD lord and re-anchors the entire timeline, the mathematically expected consequence of the measured Moon longitude delta near a nakshatra boundary, not a dasha-arithmetic defect. The same-nakshatra partition isolates the residual pure Moon-input timing effect.');
+  } else {
+    lines.push('The flipped-nakshatra partition was not exercised in this run (0 cases); no claim is made about its error behavior. The same-nakshatra partition isolates the residual pure Moon-input timing effect.');
+  }
   lines.push('- Sequence-difference score is `|expected count − actual count| + positional lord-path mismatches`; it is a severity heuristic, not a count of unique failed periods. Unmatched expected/actual totals above are the precise exclusion counts.');
-  lines.push('- The flipped-nakshatra partition has 0 cases: all 67 post-Swiss Dasha cases share the starting nakshatra, so this partition currently exercises no independent cases.');
   lines.push('');
 }
 

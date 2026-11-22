@@ -24,7 +24,7 @@ representation noise.
 
 ## Historical 27 failure cases
 
-These are preserved as historical evidence. They are not current failures.
+These are preserved pre-fix evidence, not regenerated current observations. They are not current failures.
 
 | Boundary ID | Original exact boundary longitude (approx. degrees) |
 |---|---:|

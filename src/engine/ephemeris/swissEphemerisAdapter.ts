@@ -26,6 +26,19 @@ export interface SwissEphemerisAdapter {
   readonly ephemerisVersion: string;
 }
 
+export function withAyanamsaMode<T>(
+  mode: AyanamsaType,
+  setMode: (mode: AyanamsaType) => void,
+  calculate: () => T
+): T {
+  setMode(mode);
+  try {
+    return calculate();
+  } finally {
+    setMode(AyanamsaType.LAHIRI);
+  }
+}
+
 const bodyMap: Readonly<Record<Exclude<Planet, Planet.RAHU | Planet.KETU>, number>> = {
   [Planet.SUN]: Body.Sun,
   [Planet.MOON]: Body.Moon,
@@ -225,29 +238,15 @@ async function createAdapter(): Promise<SwissEphemerisAdapter> {
     },
     ayanamsa(jdUt: number): number {
       assertSupportedDate(jdUt);
-      setAyanamsaMode(AyanamsaType.LAHIRI);
-      try {
-        return swe.ayanamsa(jdUt);
-      } finally {
-        setAyanamsaMode(AyanamsaType.LAHIRI);
-      }
+      return withAyanamsaMode(AyanamsaType.LAHIRI, setAyanamsaMode, () => swe.ayanamsa(jdUt));
     },
     ayanamsaFor(jdUt: number, ayanamsaType: AyanamsaType): number {
       assertSupportedDate(jdUt);
-      if (ayanamsaType === AyanamsaType.TROPICAL) {
-        setAyanamsaMode(AyanamsaType.LAHIRI);
-        try {
-          return 0;
-        } finally {
-          setAyanamsaMode(AyanamsaType.LAHIRI);
-        }
-      }
-      setAyanamsaMode(ayanamsaType);
-      try {
-        return swe.ayanamsa(jdUt);
-      } finally {
-        setAyanamsaMode(AyanamsaType.LAHIRI);
-      }
+      return withAyanamsaMode(
+        ayanamsaType === AyanamsaType.TROPICAL ? AyanamsaType.LAHIRI : ayanamsaType,
+        setAyanamsaMode,
+        () => ayanamsaType === AyanamsaType.TROPICAL ? 0 : swe.ayanamsa(jdUt)
+      );
     }
   };
 }
