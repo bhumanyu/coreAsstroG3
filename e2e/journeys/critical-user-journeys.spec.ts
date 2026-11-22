@@ -18,7 +18,12 @@ async function openHome(page: Page): Promise<void> {
 async function openApp(page: Page): Promise<void> {
   await openHome(page);
   const analysisHeading = page.getByRole('heading', { name: 'Unified Life Domain Analysis' });
-  if (await analysisHeading.count() === 0) {
+  const firstRunButton = page.getByRole('button', { name: 'Enter Birth Details' }).first();
+  await analysisHeading.or(firstRunButton).waitFor({
+    state: 'visible',
+    timeout: 120_000
+  });
+  if (!(await analysisHeading.isVisible())) {
     await submitBirthDetails(page);
   }
   await expect(analysisHeading).toBeVisible({ timeout: 120_000 });
@@ -26,10 +31,15 @@ async function openApp(page: Page): Promise<void> {
 
 async function openBirthDialog(page: Page): Promise<void> {
   const editButton = page.locator('button[title="Edit Birth Details & Ayanamsa"]');
-  if (await editButton.count() > 0) {
+  const firstRunButton = page.getByRole('button', { name: 'Enter Birth Details' }).first();
+  await editButton.or(firstRunButton).waitFor({
+    state: 'visible',
+    timeout: 120_000
+  });
+  if (await editButton.isVisible()) {
     await editButton.click();
   } else {
-    await page.getByRole('button', { name: 'Enter Birth Details' }).first().click();
+    await firstRunButton.click();
   }
   await expect(page.getByRole('dialog', { name: 'Calculate Horoscope & Positions' })).toBeVisible();
 }

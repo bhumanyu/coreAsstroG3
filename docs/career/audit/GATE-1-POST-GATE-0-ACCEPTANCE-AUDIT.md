@@ -9,10 +9,20 @@
 ## Review basis and evidence provenance
 
 - Current candidate base revision: `d8a00ea7c47e305c2c2a58eef72bd29c9bb2e591`; remediation worktree is uncommitted. No remote result can be attributed to this candidate worktree.
-- Current targeted golden/C10 verification: PASS — 2 test files, 128 tests. The golden summary asserts 14 acceptance PASS, 1 unit PASS, 6 BLOCKED, and 0 FAIL.
+- Current targeted golden/C10 verification: PASS — 2 test files, 129 tests. The golden summary asserts 14 acceptance PASS, 1 unit PASS, 6 BLOCKED, and 0 FAIL.
+- Targeted current-candidate Playwright `E08-S06` was attempted after a production build. The first-run/restored-state wait reached chart setup, but chart calculation did not produce `Unified Life Domain Analysis` within the journey timeout; Career-page browser acceptance remains unverified rather than silently marked PASS.
 - Full `tsc --noEmit`, root `npm test`, Gate-0 suite, `check:imports`, production build, and browser suite have not yet been rerun on this candidate.
 - Earlier local results and remote runs below are historical evidence for earlier revisions only. The exact-SHA [CI run](https://github.com/bhumanyu/coreAsstroG3/actions/runs/44997693262) and [browser acceptance run](https://github.com/bhumanyu/coreAsstroG3/actions/runs/44997693400) predate the first-run E2E helper correction; their failures are not current-candidate results.
 - The 67 dasha cases are consistency evidence against the Gate-0 reference model, not independent full MD/AD/PD ground truth. The reference shares convention definitions with the engine, and later-level periods are derived. All 67 post-Swiss cases start in the same nakshatra; the flipped-nakshatra partition has zero cases and establishes no error claim for that partition.
+
+### Commit-message traceability correction
+
+Commit `69657703` is the Gate-1 remediation commit; its subject/message does not
+describe its actual cohort-validation change. The cohort-validation implementation
+is present in commit `80ad48e` (verified in the current history as a distinct
+ancestor commit). This audit record supersedes the misleading commit association;
+the repository is not rewritten with a rebase/amend, and no commit hash is
+retroactively changed.
 
 ## P2-11G documentation reconciliation
 
@@ -44,8 +54,8 @@ Evidence source for the G matrix is [`goldenCareerAcceptance.test.ts`](../../src
 | G06 | **BLOCKED** | Production enables dispositor contexts, but the canonical chart emits no mechanism candidate or refinement to accept. This is independent of G07 authorization. |
 | G07 | **BLOCKED** | Owner bhuma authorized non-dusthana mechanism qualification on 2026-11-22. No production qualified-mechanism output or acceptance fixture exists yet. |
 | G08 | **BLOCKED** | The test asserts a specific Moon-linked semantic identity and its related identity, but no Lagna identity or explicit source/root lineage is exposed by production evidence. |
-| G09 | **PASS** | The test injects a duplicate occurrence with the same semantic identity and asserts canonical dedup/merge without priority inflation. |
-| G10 | **PASS** | A conflicting semantic root is injected; the production root-link validator leaves it unresolved. |
+| G09 | **PASS (helper-level)** | The test injects a duplicate occurrence with the same semantic identity and asserts helper-level canonical dedup/merge without priority inflation. Production-orchestration dedup acceptance remains open; this case does not claim `interpretCareerV2` drives duplicate identities through its active evidence pipeline. |
+| G10 | **PASS (two layers)** | Narrow namespace PASS: an occurrence ID is rejected as a root semantic reference. Semantic PASS: two distinct valid `identityKey` records form a cyclic/conflicting root arrangement and the root-link validator returns unresolved `ROOT_EVIDENCE_CYCLE` diagnostics. |
 | G11 | **BLOCKED** | The Varun 2050 Saturn period does not activate career, but C9 still marks an active level career-relevant; unrelatedness is not established. |
 | G12 | **PASS (projection contract)** | The production path exercises profession analysis and ProductAnalysis/Career view-model projection; candidates are checked for provenance while typed failure remains allowed. |
 | G13 | **PASS** | The scenario removes D10 before calling `interpretCareerV2` and asserts the specific C10 D10 status is `UNAVAILABLE`. |

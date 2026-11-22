@@ -476,6 +476,13 @@ function evaluateModifierEvidence(
  * Resolves the helper-level relationship table. The NEUTRAL natal-direction
  * branches are unreachable from the production resolver: hasNatalCareerPromise
  * rejects NEUTRAL before this helper is called.
+ *
+ * Owner decision (bhuma, 2026-11-22; consistent with G07 provenance):
+ * `resolveD10Effect('NEUTRAL', 'SUPPORT') -> QUALIFIES` is retained as
+ * helper-level behavior only. `resolveCareerD10Qualification` rejects
+ * NEUTRAL natal direction earlier via `hasNatalCareerPromise`, so this result
+ * is not reachable through the production C10 resolver and does not change
+ * canonical C10 conclusions.
  */
 export function resolveD10Effect(
   natalDirection: CareerStructuralDirection,

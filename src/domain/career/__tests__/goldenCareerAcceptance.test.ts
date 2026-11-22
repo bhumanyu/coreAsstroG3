@@ -1139,9 +1139,9 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
   });
 
   /**
-   * G09: Duplicate evidence handled by identityKey dedup, no double count
+   * G09: Helper-level identityKey deduplication, no double count
    */
-  it('G09: Duplicate evidence handled by identityKey dedup, no double count', () => {
+  it('G09: Duplicate evidence handled by helper-level identityKey dedup, no double count', () => {
     const scenario = GOLDEN_SCENARIOS.find((s: GoldenScenarioMetadata) => s.scenarioId === 'G09')!;
     const result = runGoldenScenario(scenario);
     const { evidence, canonicalC11 } = result;
@@ -1189,9 +1189,9 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
   });
 
   /**
-   * G10: Identity mismatch stays unresolved
+   * G10: Occurrence ID rejected as a root semantic reference
    */
-  it('G10: Conflicting occurrence/semantic identity is left unresolved by the production validator', () => {
+  it('G10: occurrence ID rejected as root reference', () => {
     const scenario = GOLDEN_SCENARIOS.find((s: GoldenScenarioMetadata) => s.scenarioId === 'G10')!;
     const result = runGoldenScenario(scenario);
     const source = result.evidence.find(item => item.identityKey);
@@ -1225,6 +1225,53 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
       expected: scenario.expectedC11Fields,
       traceCheck: true
     });
+  });
+
+  /**
+   * G10: A conflicting two-record semantic root arrangement stays unresolved.
+   */
+  it('G10: distinct semantic identities in a conflicting root arrangement remain unresolved', () => {
+    const scenario = GOLDEN_SCENARIOS.find((s: GoldenScenarioMetadata) => s.scenarioId === 'G10')!;
+    const result = runGoldenScenario(scenario);
+    const source = result.evidence.find(item => item.identityKey);
+    expect(source).toBeDefined();
+    if (!source) {
+      throw new Error('G10 semantic conflict requires a production evidence record');
+    }
+
+    const identityA = 'G10:SEMANTIC:A';
+    const identityB = 'G10:SEMANTIC:B';
+    const occurrenceA = 'G10_OCCURRENCE_A';
+    const occurrenceB = 'G10_OCCURRENCE_B';
+    const recordA = createDomainEvidence({
+      ...source,
+      id: occurrenceA,
+      identityKey: identityA,
+      rootEvidenceIds: [identityB],
+      provenance: source.provenance
+        ? { ...source.provenance, evidenceId: occurrenceA }
+        : undefined
+    });
+    const recordB = createDomainEvidence({
+      ...source,
+      id: occurrenceB,
+      identityKey: identityB,
+      rootEvidenceIds: [identityA],
+      provenance: source.provenance
+        ? { ...source.provenance, evidenceId: occurrenceB }
+        : undefined
+    });
+
+    const validation = validateRootEvidenceLinks([recordA, recordB]);
+
+    expect(validation.isValid).toBe(false);
+    expect(recordA.identityKey).not.toBe(recordB.identityKey);
+    expect(validation.unresolved).toHaveLength(1);
+    expect(validation.unresolved[0]).toEqual(expect.objectContaining({
+      sourceOccurrenceId: occurrenceB,
+      rootIdentityKey: identityA,
+      code: 'ROOT_EVIDENCE_CYCLE'
+    }));
   });
 
   /**
