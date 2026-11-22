@@ -81,12 +81,12 @@ export const WealthPage: React.FC<WealthPageProps> = ({
     : viewModel.dasha.status === 'PARTIAL' || viewModel.lifecycle.status === 'PARTIAL'
       ? 'PARTIAL' as const
       : 'UNAVAILABLE' as const;
-  const riskState = viewModel.riskAndSuitability.actualExposure === 'AVAILABLE'
+  // Suitability is deliberately unavailable in this product. Even when chart-derived
+  // propensity or factual exposure exists, the risk section is therefore only partial.
+  const hasRiskInputs = viewModel.riskAndSuitability.actualExposure === 'AVAILABLE'
     || viewModel.riskAndSuitability.tradingHistory === 'AVAILABLE'
-    ? 'PARTIAL' as const
-    : viewModel.speculativePropensity.status === 'INSUFFICIENT_DATA'
-      ? 'UNAVAILABLE' as const
-      : 'AVAILABLE' as const;
+    || viewModel.speculativePropensity.status !== 'INSUFFICIENT_DATA';
+  const riskState = hasRiskInputs ? 'PARTIAL' as const : 'UNAVAILABLE' as const;
 
   const steps = [
     { id: 'wealth-overview', title: t('journey.overview'), description: t('journey.overviewDescription'), state: 'AVAILABLE' as const },
