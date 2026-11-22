@@ -34,3 +34,17 @@ This value is public configuration, not a secret. It must be set at build time f
 - **Date Arithmetic**: Fractional years added via deterministic date arithmetic (`addFractionalYears`).
 - **Tiling Guarantees**: Continuous MD → AD → PD tiling with zero cumulative drift or gap.
 - **Integration**: `getActiveDasha` state maps directly to PR-039 `DashaState` for transit correlation.
+
+## Swiss Ephemeris initialization
+The public astronomy engine APIs are synchronous. Before their first use,
+callers must await `ensureSwissEphemerisAdapter()` from
+`src/engine/ephemeris/swissEphemerisAdapter.ts`. This applies to
+`calculateHoroscope`, `generatePlanetaryPositions`, `calculateAscendant`,
+`calculateSiderealLuminaries`, solar-time/ayanamsa functions, Panchang,
+transit-position, and dependent strength calculations.
+
+Calling one of these APIs before initialization resolves throws the
+documented readiness error. Initialization failures reject all awaiters and
+are retained; later synchronous calls throw the initialization error rather
+than using partial data. The application analysis service awaits readiness
+before invoking the synchronous engine.

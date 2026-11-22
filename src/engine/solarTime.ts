@@ -3,6 +3,12 @@ import { AyanamsaType } from '../types';
 import { swissEphemerisAdapter } from './ephemeris/swissEphemerisAdapter';
 
 /**
+ * Synchronous solar-time APIs that query Swiss Ephemeris require callers to
+ * await `ensureSwissEphemerisAdapter()` before first use. Calls made before
+ * adapter readiness throw.
+ */
+
+/**
  * Normalizes an angle in degrees into [-180, 180).
  */
 export function normalize180(deg: number): number {
@@ -72,6 +78,9 @@ export function parseUtcDate(dateTimeStr: string): Date {
 }
 /**
  * Gets ayanamsa offset in degrees relative to Lahiri baseline.
+ *
+ * @remarks Callers must await `ensureSwissEphemerisAdapter()` before requesting
+ * a non-tropical offset.
  */
 export function getAyanamsaOffset(ayanamsa: AyanamsaType, date?: Date): number {
   if (!date) {
@@ -86,6 +95,8 @@ export function getAyanamsaOffset(ayanamsa: AyanamsaType, date?: Date): number {
 
 /**
  * Calculates Sun's tropical ecliptic longitude for a given Julian Day.
+ *
+ * @remarks Callers must await `ensureSwissEphemerisAdapter()` before first use.
  */
 export function getSunTropicalLongitude(jd: number): number {
   return swissEphemerisAdapter.sunTropical(jd);

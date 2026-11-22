@@ -32,6 +32,11 @@ import { calculateVimshottari } from '../../src/engine/dasha/vimshottari.ts';
 import { AyanamsaType, Planet, ChartType } from '../../src/types.ts';
 import type { BirthDetails, PlanetaryPositions } from '../../src/types.ts';
 import { gitCommitSha, repoRoot, normDeg, GATE0_ROOT } from './lib/util.ts';
+import {
+  assertHistoricalBoundaryTableIntegrity,
+  HISTORICAL_BOUNDARY_TABLE,
+  HISTORICAL_BOUNDARY_TABLE_SHA256
+} from './lib/historicalBoundaryTable.ts';
 import { signAt, nakshatraAt, padaAt, vargaD9, vargaD10 } from './lib/grid.ts';
 import { loadCohortCaptures, auditCohort, renderCohortAudit, type CohortCapture } from './audit-cohort.ts';
 import { openSwissEph } from './lib/se.ts';
@@ -696,26 +701,14 @@ function writeNakshatraBoundaryDefectReport(
     '',
     'These are preserved pre-fix evidence, not regenerated current observations. They are not current failures.',
     'Provenance: the pre-fix parity run recorded in `boundary-vectors.v1.json` and the defect-report record at commit `9958df5e`; IDs derive from fixture vectors `PADA-BOUNDARY-10` through `PADA-BOUNDARY-108`.',
+    `Frozen table SHA-256: \`${HISTORICAL_BOUNDARY_TABLE_SHA256}\` (UTF-8 \`JSON.stringify\` of the ordered [ID, longitude] pairs).`,
     '',
     '| Boundary ID | Original exact boundary longitude (approx. degrees) |',
     '|---|---:|'
   ];
-  // Frozen historical evidence from boundary-vectors.v1.json; do not regenerate or edit.
-  const historical = [
-    ['PADA-BOUNDARY-10', '30'], ['PADA-BOUNDARY-11', '33.333333'], ['PADA-BOUNDARY-12', '36.666667'],
-    ['PADA-BOUNDARY-22', '70'], ['PADA-BOUNDARY-23', '73.333333'], ['PADA-BOUNDARY-24', '76.666667'],
-    ['PADA-BOUNDARY-34', '110'], ['PADA-BOUNDARY-35', '113.333333'], ['PADA-BOUNDARY-36', '116.666667'],
-    ['PADA-BOUNDARY-46', '150'], ['PADA-BOUNDARY-47', '153.333333'], ['PADA-BOUNDARY-48', '156.666667'],
-    ['PADA-BOUNDARY-58', '190'], ['PADA-BOUNDARY-59', '193.333333'], ['PADA-BOUNDARY-60', '196.666667'],
-    ['PADA-BOUNDARY-70', '230'], ['PADA-BOUNDARY-71', '233.333333'], ['PADA-BOUNDARY-72', '236.666667'],
-    ['PADA-BOUNDARY-82', '270'], ['PADA-BOUNDARY-83', '273.333333'], ['PADA-BOUNDARY-84', '276.666667'],
-    ['PADA-BOUNDARY-94', '310'], ['PADA-BOUNDARY-95', '313.333333'], ['PADA-BOUNDARY-96', '316.666667'],
-    ['PADA-BOUNDARY-106', '350'], ['PADA-BOUNDARY-107', '353.333333'], ['PADA-BOUNDARY-108', '356.666667']
-  ] as const;
-  if (historical.length !== 27 || historical.some(([boundaryId]) => !/^PADA-BOUNDARY-\d+$/.test(boundaryId))) {
-    throw new Error('The frozen historical boundary list must contain exactly 27 PADA-BOUNDARY IDs.');
-  }
-  for (const [boundaryId, longitude] of historical) {
+  // Frozen source records are emitted unchanged; the table integrity check prevents edits.
+  assertHistoricalBoundaryTableIntegrity(HISTORICAL_BOUNDARY_TABLE);
+  for (const [boundaryId, longitude] of HISTORICAL_BOUNDARY_TABLE) {
     lines.push(`| ${boundaryId} | ${longitude} |`);
   }
   lines.push('');

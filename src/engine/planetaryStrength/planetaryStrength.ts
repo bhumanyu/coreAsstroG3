@@ -32,6 +32,11 @@ import { calculateShadbala } from './shadbala';
 import { calculateYuddhaBala } from './yuddhaBala';
 import { parseUtcDate } from '../solarTime';
 
+/**
+ * Synchronous strength exports reach Swiss Ephemeris through Kala Bala;
+ * callers must await `ensureSwissEphemerisAdapter()` before first use.
+ */
+
 export function compoundRelationship(
   naturalRel: Relationship,
   isTemporalFriend: boolean

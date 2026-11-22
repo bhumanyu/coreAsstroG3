@@ -82,6 +82,22 @@ describe('Swiss Ephemeris adapter', () => {
     expect(activeMode).toBe(AyanamsaType.LAHIRI);
   });
 
+  it('attempts Lahiri restoration when the initial mode switch throws', () => {
+    const originalError = new Error('forced initial mode-switch failure');
+    const attemptedModes: AyanamsaType[] = [];
+    const setMode = (mode: AyanamsaType) => {
+      attemptedModes.push(mode);
+      if (attemptedModes.length === 1) throw originalError;
+    };
+
+    expect(() => withAyanamsaMode(
+      AyanamsaType.RAMAN,
+      setMode,
+      () => 'calculated'
+    )).toThrow(originalError);
+    expect(attemptedModes).toEqual([AyanamsaType.RAMAN, AyanamsaType.LAHIRI]);
+  });
+
   it('validates production motion classification for retrograde, direct, and stationary cases', () => {
     const positionAt = (dateTimeStr: string, planet: Planet) => generatePlanetaryPositions({
       dateTimeStr,

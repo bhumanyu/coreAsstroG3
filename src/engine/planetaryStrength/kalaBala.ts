@@ -24,6 +24,11 @@ import {
   parseUtcDate
 } from '../solarTime';
 
+/**
+ * Synchronous strength calculations that derive solar ingress or ayanamsa
+ * require `await ensureSwissEphemerisAdapter()` before first use.
+ */
+
 export { getTimezoneOffsetMinutes };
 
 export const DIURNAL_PLANETS: readonly Planet[] = Object.freeze([

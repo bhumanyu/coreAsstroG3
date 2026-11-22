@@ -8,6 +8,7 @@ import {
 } from '@kuntay/swisseph';
 import { Planet, AyanamsaType } from '../../types';
 import { normalizeDegree } from '../nakshatraUtils';
+import { createAdapterLifecycle } from './adapterLifecycle';
 
 export interface SwissTropicalPosition {
   longitude: number;
@@ -31,8 +32,8 @@ export function withAyanamsaMode<T>(
   setMode: (mode: AyanamsaType) => void,
   calculate: () => T
 ): T {
-  setMode(mode);
   try {
+    setMode(mode);
     return calculate();
   } finally {
     setMode(AyanamsaType.LAHIRI);
@@ -253,10 +254,10 @@ async function createAdapter(): Promise<SwissEphemerisAdapter> {
   };
 }
 
-let adapterPromise: Promise<SwissEphemerisAdapter> | undefined;
-let resolvedAdapter: SwissEphemerisAdapter | undefined;
-let initializationFailed = false;
-let initializationError: unknown;
+const adapterLifecycle = createAdapterLifecycle(
+  createAdapter,
+  'Swiss Ephemeris has not finished initializing. Await ensureSwissEphemerisAdapter() first.'
+);
 
 /**
  * Starts (or joins) ephemeris initialization and resolves with the ready
@@ -264,35 +265,16 @@ let initializationError: unknown;
  * the same rejection is rethrown by the synchronous facade afterwards.
  */
 export function ensureSwissEphemerisAdapter(): Promise<SwissEphemerisAdapter> {
-  if (!adapterPromise) {
-    adapterPromise = createAdapter().then(
-      (adapter) => {
-        resolvedAdapter = adapter;
-        return adapter;
-      },
-      (error: unknown) => {
-        initializationFailed = true;
-        initializationError = error;
-        throw error;
-      }
-    );
-  }
-  return adapterPromise;
+  return adapterLifecycle.ensure();
 }
 
 /** Returns true once initialization has resolved and the adapter is usable. */
 export function isSwissEphemerisAdapterReady(): boolean {
-  return resolvedAdapter !== undefined;
+  return adapterLifecycle.isReady();
 }
 
 function requireSwissEphemerisAdapter(): SwissEphemerisAdapter {
-  if (resolvedAdapter) return resolvedAdapter;
-  if (initializationFailed) {
-    throw initializationError instanceof Error
-      ? initializationError
-      : new Error(`Swiss Ephemeris initialization failed: ${String(initializationError)}`);
-  }
-  throw new Error('Swiss Ephemeris has not finished initializing. Await ensureSwissEphemerisAdapter() first.');
+  return adapterLifecycle.require();
 }
 
 /**

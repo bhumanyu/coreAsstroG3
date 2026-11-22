@@ -4,6 +4,12 @@ import { calculateSiderealLuminaries } from './astroEngine';
 import { calculateSunriseSunsetForLocalDate, type LocalCivilDate } from './solarTime';
 import { normalizeDegree } from './nakshatraUtils';
 
+/**
+ * `computePanchang` is synchronous and reaches the Swiss Ephemeris through
+ * `calculateSiderealLuminaries`; await `ensureSwissEphemerisAdapter()` before
+ * its first call. A call before readiness throws.
+ */
+
 export interface PanchangLocation {
   readonly latitude: number;
   readonly longitude: number;

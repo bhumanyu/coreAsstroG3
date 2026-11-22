@@ -4,6 +4,11 @@ import type { PlanetPosition } from '../../types';
 import { resolveFutureDasha } from './resolveFutureDasha';
 import { getAyanamsaOffset } from '../../engine/astroEngine';
 
+/**
+ * Synchronous forecast-window exports query Swiss Ephemeris for ayanamsa;
+ * callers must await `ensureSwissEphemerisAdapter()` before first use.
+ */
+
 export const TRANSIT_LONGITUDE_TOLERANCE_DEG = 0.01;
 
 export interface TransitCalculationContext {

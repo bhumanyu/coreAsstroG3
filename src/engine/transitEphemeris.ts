@@ -2,6 +2,12 @@ import { Planet, AyanamsaType, BirthDetails, PlanetPosition } from '../types';
 import { generatePlanetaryPositions } from './astroEngine';
 
 /**
+ * Synchronous transit-position exports use the initialized Swiss Ephemeris
+ * adapter through `generatePlanetaryPositions`; await
+ * `ensureSwissEphemerisAdapter()` before first use.
+ */
+
+/**
  * Computes current transit planetary positions (including canonical motion) for a given date and ayanamsa.
  * Decoupled from the pure Gochara calculation engine.
  */

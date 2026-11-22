@@ -71,6 +71,11 @@ import {
   getSunTropicalLongitude
 } from './solarTime';
 
+/**
+ * Synchronous horoscope-position APIs require
+ * `await ensureSwissEphemerisAdapter()` before first use. Calls made while the
+ * adapter is not ready throw instead of returning partial results.
+ */
 export {
   calculateNakshatra,
   normalizeDegree,
@@ -154,6 +159,12 @@ function computeTropicalPositions(jd: number): Record<Planet, { long: number }> 
   return result;
 }
 
+/**
+ * Calculates sidereal Sun and Moon longitudes for a timestamp.
+ *
+ * @remarks Callers must await `ensureSwissEphemerisAdapter()` before first use.
+ * A synchronous call before adapter readiness throws.
+ */
 export function calculateSiderealLuminaries(
   date: Date,
   ayanamsa: AyanamsaType = AyanamsaType.LAHIRI
@@ -169,6 +180,9 @@ export function calculateSiderealLuminaries(
 
 /**
  * Generates astronomical positions for the 9 Vedic planets based on birth details.
+ *
+ * @remarks Callers must await `ensureSwissEphemerisAdapter()` before first use.
+ * A synchronous call before adapter readiness throws.
  */
 export function generatePlanetaryPositions(birthDetails: BirthDetails): Record<Planet, PlanetPosition> {
   const date = parseUtcDate(birthDetails.dateTimeStr);
@@ -210,6 +224,9 @@ export function generatePlanetaryPositions(birthDetails: BirthDetails): Record<P
 
 /**
  * Calculates Lagna (Ascendant) longitude using Local Sidereal Time and Geographic Latitude.
+ *
+ * @remarks Callers must await `ensureSwissEphemerisAdapter()` before first use.
+ * A synchronous call before adapter readiness throws.
  */
 export function calculateAscendant(birthDetails: BirthDetails): number {
   const date = parseUtcDate(birthDetails.dateTimeStr);
@@ -253,6 +270,9 @@ export interface CalculateHoroscopeOptions {
 
 /**
  * Constructs a complete Horoscope object with all derived facts and vargas.
+ *
+ * @remarks Callers must await `ensureSwissEphemerisAdapter()` before first use.
+ * A synchronous call before adapter readiness throws.
  */
 export function calculateHoroscope(
   birthDetails: BirthDetails,

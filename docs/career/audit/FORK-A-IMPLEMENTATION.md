@@ -53,3 +53,44 @@ DE441-derived data, coverage 1800-2399 CE.
 | `seas_18.se1` | 223004 | `a2cd8fc33807c78ca9a700c91c2e042258b12fc4796519e00781440b5ad8b2e2` |
 | `sefstars.txt` | 136618 | `18b0dcafbe5b7240773daba2c038a325f5b3fc4163f61e0a7f4e92abd4f517c6` |
 | `seorbel.txt` | 6063 | `97b454ff78f4f4716b5cc987a93ca8f33e44ef4b524a165a155a8a4885fd2e18` |
+
+## Runtime initialization contract
+
+The public engine calculation APIs are synchronous. Callers must await
+`ensureSwissEphemerisAdapter()` from
+`src/engine/ephemeris/swissEphemerisAdapter.ts` before first use. This
+precondition applies to `calculateHoroscope`, `generatePlanetaryPositions`,
+`calculateAscendant`, `calculateSiderealLuminaries`, solar-time and ayanamsa
+functions, Panchang, transit-position helpers, and dependent strength
+calculations. A call before readiness throws a clear error; initialization
+failure rejects all awaiters and subsequent synchronous calls fail closed.
+
+### Production call-site audit
+
+- `src/product/analysis/productAnalysisService.ts` (`analyzeRun`) checks
+  `isSwissEphemerisAdapterReady()` and awaits
+  `ensureSwissEphemerisAdapter()` before invoking its synchronous horoscope
+  dependency or the downstream analysis pipeline. This covers the pipeline's
+  solar/ayanamsa-dependent forecast and strength calculations.
+- `src/app/AppShell.tsx` reaches that service through `AppController.analyze`;
+  its background warm-up is an optimization, not the readiness guard.
+- `src/components/home/HomePage.tsx` awaits adapter readiness before calling
+  `computePanchang` and renders its error state if initialization fails.
+- `src/components/GocharaTransitView.tsx` calls
+  `calculateCurrentTransitLongitudes` synchronously, but
+  `src/app/ProductPageRouter.tsx` renders this component only when a horoscope
+  exists; that horoscope is produced by `ProductAnalysisService.analyzeRun`
+  after its readiness await.
+- `src/core/analysis/resolveFutureDasha.ts` and
+  `src/core/analysis/forecastWindows.ts` use transit/ayanamsa calculations
+  inside the analysis pipeline, after the `ProductAnalysisService.analyzeRun`
+  guard.
+- No other production application callers of
+  `calculateHoroscope`, `generatePlanetaryPositions`,
+  `calculateCurrentTransitPositions`, `calculateCurrentTransitLongitudes`, or
+  `computePanchang` were found.
+- `src/acceptance/goldenAcceptanceProductionHarness.ts`,
+  `src/integration/stage1/stage1IntegrationHarness.ts`, and
+  `src/integration/stage1/stage1GoldenFixture.ts` are validation/test
+  harnesses, not runtime call sites. Root Vitest setup awaits adapter
+  initialization in `src/test/setupTests.ts`.
