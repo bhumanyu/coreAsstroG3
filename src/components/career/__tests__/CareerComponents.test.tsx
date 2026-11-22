@@ -646,12 +646,22 @@ describe('Career Section Components Suite (P-UI-04)', () => {
           ['PD', 'REFINEMENT']
         ] as const).map(([level, role]) => ({
           level, role, planet: 'Jupiter', direction: 'SUPPORT',
-          effect: 'ACTIVATES', evidenceIds: [], evidence: []
+          effect: 'ACTIVATES', evidenceIds: [], evidence: [],
+          ...(level === 'MD' ? {
+            conditionAssessment: 'PARTIAL' as const,
+            diagnostics: ['C9_PRIMARY_FALLBACK_EXPRESSION_ANALYSIS_UNAVAILABLE' as const]
+          } : {}),
+          ...(level === 'PD' ? {
+            evidenceTally: { supportingCount: 2, challengingCount: 0, neutralCount: 1 }
+          } : {})
         }))
       }} />);
       expect(screen.getByText('महादशा (MD)')).toBeInTheDocument();
       expect(screen.getByText('अंतर्दशा (AD)')).toBeInTheDocument();
       expect(screen.getByText('प्रत्यंतरदशा (PD)')).toBeInTheDocument();
+      expect(screen.getByText('आंशिक रूप से आकलित')).toBeInTheDocument();
+      expect(screen.getByText('अभिव्यक्ति विश्लेषण उपलब्ध नहीं था; इस अवधि को आकलित तटस्थ नहीं माना गया है।')).toBeInTheDocument();
+      expect(screen.getByText('2 समर्थक · 1 तटस्थ साक्ष्य कारक')).toBeInTheDocument();
       expect(screen.queryByText('ui.dasha.mahadasha')).not.toBeInTheDocument();
     });
 
