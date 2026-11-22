@@ -1551,6 +1551,64 @@ describe('A06 — AI execution independence and grounding', () => {
     expect(timedOut.kind).toBe('ERROR');
   });
 
+  it('rejects malformed successful structured content and preserves canonical deterministic inputs', async () => {
+    const options = createTestOptions({ task: 'WEALTH_ANALYSIS' });
+    const originalCareer = JSON.parse(JSON.stringify(options.domainInterpretations));
+    const originalLifeAnalysis = JSON.parse(JSON.stringify(options.lifeAnalysis));
+    const router = {
+      route: async (request: AiRequest) => ({
+        requestId: request.requestId,
+        response: {
+          format: 'STRUCTURED' as const,
+          content: '',
+          structuredOutput: {
+            status: 'SUCCESS',
+            conclusion: 'This must not be accepted.',
+            supportingEvidenceIds: ['UNKNOWN_GATE4_ID'],
+            challengingEvidenceIds: [],
+            unresolvedQuestions: [],
+            warnings: []
+          }
+        },
+        providerId: 'gate4-test',
+        providerName: 'Gate 4 malformed-output test',
+        providerKind: 'LOCAL_RULES' as const,
+        routingMode: 'LOCAL_ONLY' as const,
+        fallbackUsed: false,
+        selectionReason: 'TASK_MATCH' as const
+      })
+    };
+    const result = await runAiExplanation({
+      ...options,
+      router: router as unknown as AiRouter
+    });
+
+    expect(result.kind).toBe('ERROR');
+    if (result.kind === 'ERROR') {
+      expect(result.message).toBe('AI explanation returned an invalid structured response.');
+    }
+    expect(options.domainInterpretations).toEqual(originalCareer);
+    expect(options.lifeAnalysis).toEqual(originalLifeAnalysis);
+  });
+
+  it('does not allow AI explanation failure to affect canonical Wealth and Dasha source objects', async () => {
+    const options = createTestOptions({ task: 'WEALTH_ANALYSIS' });
+    const canonicalWealth = options.domainInterpretations.find(item => item.domain === 'WEALTH');
+    const originalWealth = JSON.parse(JSON.stringify(canonicalWealth));
+    const originalTemporalState = JSON.parse(JSON.stringify(options.temporalState));
+    const router = {
+      route: async () => { throw new Error('controlled provider failure'); }
+    };
+    const result = await runAiExplanation({
+      ...options,
+      router: router as unknown as AiRouter
+    });
+
+    expect(result.kind).toBe('ERROR');
+    expect(JSON.parse(JSON.stringify(canonicalWealth))).toEqual(originalWealth);
+    expect(JSON.parse(JSON.stringify(options.temporalState))).toEqual(originalTemporalState);
+  });
+
   it('returns an error when the only provider is unavailable', async () => {
     const options = createTestOptions({ task: 'LIFE_ANALYSIS_EXPLANATION' });
     const router = createA06Router(async (request) => createA06Response(request), 'UNAVAILABLE');
