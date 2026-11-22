@@ -1,30 +1,74 @@
 import { test, expect } from '../fixtures/test';
 import type { Page } from '@playwright/test';
 
-async function openApp(page: Page): Promise<void> {
+const DEFAULT_BIRTH_DETAILS = {
+  name: 'E2E Seed Chart',
+  placeOfBirth: 'Vaishali, Bihar',
+  dateTime: '1988-05-08T09:30',
+  timeZone: 'Asia/Kolkata',
+  latitude: '25.98',
+  longitude: '85.21'
+};
+
+async function openHome(page: Page): Promise<void> {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Unified Life Domain Analysis' })).toBeVisible({ timeout: 120_000 });
+  await expect(page.getByRole('heading', { name: 'Daily Snapshot' })).toBeVisible({ timeout: 120_000 });
+}
+
+async function openApp(page: Page): Promise<void> {
+  await openHome(page);
+  const analysisHeading = page.getByRole('heading', { name: 'Unified Life Domain Analysis' });
+  if (await analysisHeading.count() === 0) {
+    await submitBirthDetails(page);
+  }
+  await expect(analysisHeading).toBeVisible({ timeout: 120_000 });
 }
 
 async function openBirthDialog(page: Page): Promise<void> {
-  await page.locator('button[title="Edit Birth Details & Ayanamsa"]').click();
+  const editButton = page.locator('button[title="Edit Birth Details & Ayanamsa"]');
+  if (await editButton.count() > 0) {
+    await editButton.click();
+  } else {
+    await page.getByRole('button', { name: 'Enter Birth Details' }).first().click();
+  }
   await expect(page.getByRole('dialog', { name: 'Calculate Horoscope & Positions' })).toBeVisible();
 }
 
+async function fillBirthDetails(
+  page: Page,
+  options: {
+    dateTime?: string;
+    timeZone?: string;
+    name?: string;
+    placeOfBirth?: string;
+    latitude?: string;
+    longitude?: string;
+  } = {}
+): Promise<void> {
+  await page.getByPlaceholder('e.g. CoreAstro Test Vector 1').fill(options.name ?? DEFAULT_BIRTH_DETAILS.name);
+  await page.getByLabel('Birth date and time').fill(options.dateTime ?? DEFAULT_BIRTH_DETAILS.dateTime);
+  await page.locator('#birth-time-zone').fill(options.timeZone ?? DEFAULT_BIRTH_DETAILS.timeZone);
+  await page.getByPlaceholder('e.g. 23.1793').fill(options.latitude ?? DEFAULT_BIRTH_DETAILS.latitude);
+  await page.getByPlaceholder('e.g. 75.7849').fill(options.longitude ?? DEFAULT_BIRTH_DETAILS.longitude);
+  await page.getByRole('dialog').locator('select').selectOption('LAHIRI');
+  await page.getByPlaceholder('e.g. Ujjain, Muzaffarpur, London...').fill(
+    options.placeOfBirth ?? DEFAULT_BIRTH_DETAILS.placeOfBirth
+  );
+}
+
 async function submitBirthDetails(
-  page: any,
-  options: { dateTime?: string; timeZone?: string; name?: string } = {}
+  page: Page,
+  options: {
+    dateTime?: string;
+    timeZone?: string;
+    name?: string;
+    placeOfBirth?: string;
+    latitude?: string;
+    longitude?: string;
+  } = {}
 ): Promise<void> {
   await openBirthDialog(page);
-  if (options.name !== undefined) {
-    await page.getByPlaceholder('e.g. CoreAstro Test Vector 1').fill(options.name);
-  }
-  if (options.dateTime !== undefined) {
-    await page.getByLabel('Birth date and time').fill(options.dateTime);
-  }
-  if (options.timeZone !== undefined) {
-    await page.locator('#birth-time-zone').fill(options.timeZone);
-  }
+  await fillBirthDetails(page, options);
   await page.getByRole('button', { name: 'Calculate Chart' }).click();
   await expect(page.getByRole('heading', { name: 'Unified Life Domain Analysis' })).toBeVisible({ timeout: 120_000 });
 }
@@ -56,7 +100,7 @@ async function selectPeriodByRelation(page: any, relation: 'Past' | 'Current' | 
 }
 
 test('E08-S01 first-time user enters exact birth details and reaches the canonical overview', async ({ page }) => {
-  await openApp(page);
+  await openHome(page);
   await submitBirthDetails(page, {
     name: 'First Time Browser Chart',
     dateTime: '1990-05-15T10:30',
@@ -66,7 +110,7 @@ test('E08-S01 first-time user enters exact birth details and reaches the canonic
 });
 
 test('E08-S02 editing birth details recalculates rather than retaining the previous chart', async ({ page }) => {
-  await openApp(page);
+  await openHome(page);
   await submitBirthDetails(page, { name: 'Chart A', dateTime: '1990-05-15T10:30', timeZone: 'Asia/Kolkata' });
   await openBirthDialog(page);
   await page.getByPlaceholder('e.g. CoreAstro Test Vector 1').fill('Chart B');
@@ -77,8 +121,9 @@ test('E08-S02 editing birth details recalculates rather than retaining the previ
 });
 
 test('E08-S03 manual IANA timezone resolution is explicit before chart calculation', async ({ page }) => {
-  await openApp(page);
+  await openHome(page);
   await openBirthDialog(page);
+  await fillBirthDetails(page, { timeZone: '' });
   await page.locator('#birth-time-zone').fill('');
   await expect(page.getByText(/Timezone is unresolved/)).toBeVisible();
   await page.locator('#birth-time-zone').fill('Asia/Kolkata');
@@ -88,8 +133,9 @@ test('E08-S03 manual IANA timezone resolution is explicit before chart calculati
 });
 
 test('E08-S04 invalid birth date is blocked before analysis', async ({ page }) => {
-  await openApp(page);
+  await openHome(page);
   await openBirthDialog(page);
+  await fillBirthDetails(page);
   const dateTime = page.getByLabel('Birth date and time');
   await dateTime.fill('');
   await page.getByRole('button', { name: 'Calculate Chart' }).click();
@@ -98,8 +144,12 @@ test('E08-S04 invalid birth date is blocked before analysis', async ({ page }) =
 });
 
 test('E08-S05 ambiguous daylight-saving birth time requires the user to select the recorded offset', async ({ page }) => {
-  await openApp(page);
+  await openHome(page);
   await openBirthDialog(page);
+  await fillBirthDetails(page, {
+    dateTime: '2025-11-02T01:30',
+    timeZone: 'America/New_York'
+  });
   await page.getByLabel('Birth date and time').fill('2025-11-02T01:30');
   await page.locator('#birth-time-zone').fill('America/New_York');
   await expect(page.getByText(/This local time occurs twice/)).toBeVisible();

@@ -25,8 +25,8 @@
  * - Trajectory and events are downstream consumers; none of these producers rewrites C11.
  *
  * BLOCKER SUMMARY:
- * - G06: BLOCKED until a real-chart candidate→context→refinement fixture passes.
- * - G07: BLOCKED by owner-gated mechanism qualification.
+ * - G06: BLOCKED because the existing chart produces no non-vacuous refinement candidate.
+ * - G07: BLOCKED because owner authorization exists but production qualification acceptance does not.
  * - G12/G19 exercise the existing real production producers; G06's refinement
  *   acceptance fixture is intentionally deferred and no REFINED result is assumed.
  */
@@ -42,7 +42,9 @@ import { interpretCareerV2 } from '../CareerDomainInterpreterV2';
 import type { DomainInterpretation } from '../../../domain/interpretation';
 import type { CareerFinalSynthesisResult } from '../careerFinalSynthesis/careerFinalSynthesisTypes';
 import type { DomainEvidence } from '../../../domain/interpretation/DomainEvidence';
-import { validateRelationshipMappings } from '../orchestration/canonicalCareerValidation';
+import {
+  validateRelationshipMappings
+} from '../orchestration/canonicalCareerValidation';
 import type { CareerProfessionAnalysis } from '../careerProfession/careerProfessionTypes';
 import { buildLifeAnalysis } from '../../../domain/synthesis';
 import { interpretWealthV2 } from '../../wealth/WealthDomainInterpreterV2';
@@ -65,6 +67,12 @@ import {
   SCENARIO_BIRTH_DETAILS,
   type ScenarioResult
 } from './golden/goldenCareerFixtures';
+import {
+  deduplicateCanonicalEvidence,
+  validateRootEvidenceLinks
+} from '../canonicalCareerEvidenceMapper';
+import { createDomainEvidence } from '../../../domain/interpretation/DomainEvidence';
+import { Planet } from '../../../types';
 import {
   LIVE_C9_DIAGNOSTIC_FIXTURE,
   resolveLiveC9DiagnosticAsOf
@@ -95,7 +103,7 @@ interface GoldenScenarioResult {
 
 function runGoldenScenario(
   scenario: GoldenScenarioMetadata,
-  options: { readonly omitDasha?: boolean } = {}
+  options: { readonly omitDasha?: boolean; readonly omitD10?: boolean } = {}
 ): GoldenScenarioResult {
   // Load birth details (use override if specified, otherwise canonical)
   const birthDetails: BirthDetails = {
@@ -114,9 +122,18 @@ function runGoldenScenario(
 
   // Resolve temporal state
   const resolvedTemporalState = resolveAnalysisTemporalState(horoscope, context);
-  const scenarioHoroscope: Horoscope = options.omitDasha
-    ? { ...horoscope, dashaInterpretation: undefined }
+  const withoutD10: Horoscope = options.omitD10
+    ? {
+        ...horoscope,
+        divisionalInterpretation: {
+          ...(horoscope.divisionalInterpretation ?? {}),
+          d10: undefined
+        }
+      }
     : horoscope;
+  const scenarioHoroscope: Horoscope = options.omitDasha
+    ? { ...withoutD10, dashaInterpretation: undefined }
+    : withoutD10;
   const temporalState = options.omitDasha
     ? Object.freeze({ ...resolvedTemporalState, dashaInterpretation: undefined })
     : resolvedTemporalState;
@@ -782,37 +799,24 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
   /**
    * G01: Strong natal support reflected in C11
    */
-  it('G01: Strong natal support reflected in C11 final synthesis', () => {
+  it('G01: Positive strong-natal C11 contract is blocked by the available distinct chart', () => {
     const scenario = GOLDEN_SCENARIOS.find((s: GoldenScenarioMetadata) => s.scenarioId === 'G01')!;
     const result = runGoldenScenario(scenario);
     const { canonicalC11 } = result;
+    expect(result.birthDetails).toMatchObject({
+      dateTimeStr: '1988-05-08T09:30:00+05:30',
+      latitude: 25.98,
+      longitude: 85.21
+    });
 
-    // Assert expected C11 fields
-    if (scenario.expectedC11Fields.finalDirection) {
-      expect(canonicalC11.finalDirection).toBe(scenario.expectedC11Fields.finalDirection);
-    }
-    if (scenario.expectedC11Fields.finalStrength) {
-      expect(['MIXED', 'MODERATE', 'STRONG', 'VERY_STRONG'].includes(canonicalC11.finalStrength)).toBe(true);
-    }
-    if (scenario.expectedC11Fields.natalDirection) {
-      expect(canonicalC11.natalDirection).toBe(scenario.expectedC11Fields.natalDirection);
-    }
-    if (scenario.expectedC11Fields.natalStrength) {
-      expect(['VERY_STRONG', 'STRONG'].includes(canonicalC11.natalStrength)).toBe(true);
-    }
-    if (scenario.expectedC11Fields.confidence) {
-      expect(canonicalC11.confidence).toBe(scenario.expectedC11Fields.confidence);
-    }
-
-    // Assert evidence/provenance distinctions
-    assertEvidenceProvenanceDistinctions(result.evidence, canonicalC11);
-
-    // Assert evidence continuity report is valid (Gate D)
-    assertEvidenceContinuityValid(result.interpretation);
+    expect(canonicalC11.natalDirection).toBe('MIXED');
+    expect(canonicalC11.natalStrength).toBe('STRONG');
+    expect(canonicalC11.finalDirection).toBe('MIXED');
+    expect(canonicalC11.finalStrength).toBe('MIXED');
 
     scenarioResults.push({
       scenarioId: scenario.scenarioId,
-      status: 'PASS',
+      status: 'BLOCKED',
       productionEntryPoint: 'interpretCareerV2',
       expected: scenario.expectedC11Fields,
       actual: {
@@ -822,7 +826,9 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         natalStrength: canonicalC11.natalStrength,
         confidence: canonicalC11.confidence
       },
-      traceCheck: true
+      traceCheck: true,
+      reason: 'The available Vaishali chart is MIXED/STRONG natal and MIXED/MIXED final; it does not exercise the required SUPPORT/STRONG promise.',
+      blockedDependency: 'Approved positive strong-natal chart fixture'
     });
   });
 
@@ -834,18 +840,44 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     const result = runGoldenScenario(scenario);
     const { canonicalC11 } = result;
 
-    // Natal promise preserved (C11-INV-01)
+    // This is a distinct chart with a fixed, discriminating Dasha hierarchy.
     expect(canonicalC11.natalDirection).toBe('MIXED');
-    expect(['VERY_STRONG', 'STRONG', 'MIXED', 'MODERATE'].includes(canonicalC11.natalStrength)).toBe(true);
-
-    // Dasha challenges (C11-INV-07)
-    expect(['CHALLENGES', 'DOES_NOT_ACTIVATE', 'INSUFFICIENT_DATA', 'UNKNOWN'].includes(canonicalC11.dashaEffect)).toBe(true);
-
-    // Timing status reflects challenge
-    expect(['CHALLENGED', 'NOT_ACTIVE', 'UNKNOWN'].includes(canonicalC11.timingStatus)).toBe(true);
-
-    // Final direction still support (natal preserved, C11-INV-04)
+    expect(canonicalC11.natalStrength).toBe('MIXED');
+    expect(canonicalC11.dashaEffect).toBe('CHALLENGES');
+    expect(canonicalC11.timingStatus).toBe('CHALLENGED');
     expect(canonicalC11.finalDirection).toBe('MIXED');
+    expect(canonicalC11.finalStrength).toBe('MIXED');
+
+    const activeDasha = result.domainOptions.temporalState.dashaInterpretation?.current;
+    expect(activeDasha?.mahadasha.planet).toBe('MERCURY');
+    expect(activeDasha?.antardasha.planet).toBe('SATURN');
+    expect(activeDasha?.pratyantardasha.planet).toBe('JUPITER');
+
+    const c9Trace = result.interpretation.conclusionData?.internalArtifacts
+      ?.careerAvailabilityDiagnosticTrace?.c9LevelResultsBeforeHierarchy;
+    expect(c9Trace).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        level: 'MD',
+        planet: 'MERCURY',
+        direction: 'CHALLENGE',
+        effect: 'CHALLENGES'
+      })
+    ]));
+    const dashaSource = result.interpretation.conclusionData?.internalArtifacts?.careerDashaEvidence
+      ?.find((item: {
+        readonly level: string;
+        readonly planet?: string;
+      }) => item.level === 'MD' && item.planet === 'MERCURY');
+    expect(dashaSource).toMatchObject({
+      level: 'MD',
+      planet: 'MERCURY',
+      role: 'PRIMARY_DRIVER',
+      direction: 'CHALLENGE',
+      effect: 'CHALLENGES',
+      provenance: { source: 'C9_DASHA' }
+    });
+    expect(dashaSource?.sourceIds.length).toBeGreaterThan(0);
+    expect(dashaSource?.provenance.natalRootIds.length).toBeGreaterThan(0);
 
     // Assert evidence continuity report is valid (Gate D)
     assertEvidenceContinuityValid(result.interpretation);
@@ -905,25 +937,20 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
   /**
    * G03: Conflicting D10 qualifies but does not erase strong natal
    */
-  it('G03: Conflicting D10 qualifies but does not erase strong natal (C11-INV-04)', () => {
+  it('G03: Approved conflicting-D10 acceptance remains blocked without its fixture', () => {
     const scenario = GOLDEN_SCENARIOS.find((s: GoldenScenarioMetadata) => s.scenarioId === 'G03')!;
     const result = runGoldenScenario(scenario);
     const { canonicalC11 } = result;
-
-    // Natal preserved (C11-INV-04, C11-INV-10)
-    expect(['SUPPORT', 'MIXED'].includes(canonicalC11.natalDirection)).toBe(true);
-    expect(['VERY_STRONG', 'STRONG', 'MIXED', 'MODERATE'].includes(canonicalC11.natalStrength)).toBe(true);
-
-    // D10 may conflict or be unavailable
-    // Don't assert specific d10Effect - just check that natal is preserved
+    expect(canonicalC11.natalDirection).toBe('MIXED');
+    expect(canonicalC11.natalStrength).toBe('MIXED');
+    expect(canonicalC11.d10Direction).toBe('MIXED');
+    expect(canonicalC11.d10Effect).toBe('INSUFFICIENT_DATA');
     expect(canonicalC11.finalDirection).toBe('MIXED');
-
-    // Assert evidence continuity report is valid (Gate D)
-    assertEvidenceContinuityValid(result.interpretation);
+    expect(canonicalC11.finalStrength).toBe('MIXED');
 
     scenarioResults.push({
       scenarioId: scenario.scenarioId,
-      status: 'PASS',
+      status: 'BLOCKED',
       productionEntryPoint: 'interpretCareerV2',
       expected: scenario.expectedC11Fields,
       actual: {
@@ -933,7 +960,9 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         d10Effect: canonicalC11.d10Effect,
         finalDirection: canonicalC11.finalDirection
       },
-      traceCheck: true
+      traceCheck: true,
+      reason: 'The available Bokaro chart yields MIXED/INSUFFICIENT_DATA D10 and MIXED natal direction; it is not the required approved conflicting-D10 fixture.',
+      blockedDependency: 'Approved conflicting-D10 chart fixture'
     });
   });
 
@@ -945,15 +974,17 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     const result = runGoldenScenario(scenario);
     const { evidence, canonicalC11 } = result;
 
-    // Evidence should have both polarities
     const supporting = evidence.filter((e) => e.polarity === 'SUPPORTING');
     const challenging = evidence.filter((e) => e.polarity === 'CHALLENGING');
 
-    // At least some evidence present
+    expect(supporting.length).toBeGreaterThan(0);
+    expect(challenging.length).toBeGreaterThan(0);
     expect(evidence.length).toBeGreaterThanOrEqual(scenario.expectedC11Fields.evidenceIdsCount ?? 0);
-
-    // C11 final direction may be MIXED or CONDITIONAL
-    expect(['MIXED', 'CONDITIONAL', 'SUPPORT', 'CHALLENGE'].includes(canonicalC11.finalDirection)).toBe(true);
+    expect(canonicalC11.finalDirection).toBe('MIXED');
+    expect(canonicalC11.finalStrength).toBe('MIXED');
+    expect(canonicalC11.evidenceIds.length).toBeGreaterThan(0);
+    expect(supporting.some(item => canonicalC11.evidenceIds.includes(item.identityKey ?? ''))).toBe(true);
+    expect(challenging.some(item => canonicalC11.evidenceIds.includes(item.identityKey ?? ''))).toBe(true);
 
     scenarioResults.push({
       scenarioId: scenario.scenarioId,
@@ -1005,14 +1036,16 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
   });
 
   /**
-   * G06: Refinement remains explicitly unavailable until the real-chart gate exists.
+   * G06: Refinement acceptance remains blocked when the chart produces no candidate.
    */
-  it('G06: Mechanism refinements stay UNRESOLVED/UNAVAILABLE while activation is disabled', () => {
+  it('G06: Mechanism refinement acceptance is non-vacuous only with a real candidate', () => {
     const scenario = GOLDEN_SCENARIOS.find((s: GoldenScenarioMetadata) => s.scenarioId === 'G06')!;
     const result = runGoldenScenario(scenario);
     const foundation = result.interpretation.conclusionData?.canonicalCareerFoundation;
 
     expect(foundation).toBeDefined();
+    expect(foundation!.resolvedMechanisms).toHaveLength(0);
+    expect(foundation!.mechanismRefinements).toHaveLength(0);
     expect(foundation!.mechanismRefinements).toHaveLength(foundation!.resolvedMechanisms.length);
     for (const refinement of foundation!.mechanismRefinements) {
       expect(refinement.resolution).toBe('UNRESOLVED');
@@ -1029,15 +1062,15 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
       productionEntryPoint: 'interpretCareerV2',
       expected: scenario.expectedC11Fields,
       traceCheck: true,
-      reason: 'Production keeps dispositor contexts disabled; the real-chart candidate→context→refinement acceptance fixture is still required.',
-      blockedDependency: 'P2-11G refinement activation gate'
+      reason: 'Production enables dispositor contexts, but this canonical chart emits no mechanism candidate or refinement to accept.',
+      blockedDependency: 'Non-vacuous real-chart candidate→context→refinement fixture'
     });
   });
 
   /**
-   * G07: Owner-gated qualified mechanism output remains explicitly absent.
+   * G07: Authorized qualified-mechanism output remains absent from production.
    */
-  it('G07: Qualified-mechanism output stays unavailable without changing C11', () => {
+  it('G07: Qualified-mechanism output remains unavailable after owner authorization', () => {
     const scenario = GOLDEN_SCENARIOS.find((s: GoldenScenarioMetadata) => s.scenarioId === 'G07')!;
     const result = runGoldenScenario(scenario);
     const conclusionData = result.interpretation.conclusionData as Record<string, unknown>;
@@ -1053,35 +1086,55 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
       productionEntryPoint: 'interpretCareerV2',
       expected: scenario.expectedC11Fields,
       traceCheck: true,
-      reason: 'No owner-authorized qualified-mechanism product output exists; absence is not treated as a negative conclusion.',
-      blockedDependency: 'Owner-gated mechanism qualification acceptance'
+      reason: 'Bhuma authorized non-dusthana mechanism qualification on 2026-11-22; no production qualified-mechanism output or acceptance fixture exists yet.',
+      blockedDependency: 'Production qualified-mechanism implementation and golden acceptance'
     });
   });
 
   /**
    * G08: Lagna/Moon source rules
    */
-  it('G08: Lagna/Moon source rules correctly identified in evidence', () => {
+  it('G08: Lagna/Moon source identity and lineage remain blocked when production omits them', () => {
     const scenario = GOLDEN_SCENARIOS.find((s: GoldenScenarioMetadata) => s.scenarioId === 'G08')!;
     const result = runGoldenScenario(scenario);
     const { evidence } = result;
 
-    // Evidence should have provenance information
-    const evidenceWithProvenance = evidence.filter((e) => e.provenance);
-    expect(evidenceWithProvenance.length).toBeGreaterThan(0);
-
-    // Assert evidence/provenance distinctions
-    assertEvidenceProvenanceDistinctions(evidence, result.canonicalC11);
+    expect(result.horoscope.rasiChart?.ascendantLongitude).toBeDefined();
+    expect(result.horoscope.planetFacts[Planet.MOON]).toBeDefined();
+    const moonEvidence = evidence.filter(item => item.identityKey?.includes('MOON'));
+    const exactMoonSource = evidence.find(item =>
+      item.identityKey === 'CAREER_STRUCTURAL_EXCHANGE_10_11_MERCURY_MOON_11_10_PRIMARY_SUPPORT_STRONG_false'
+    );
+    const lagnaEvidence = evidence.filter(item =>
+      /LAGNA|ASCENDANT/i.test([
+        item.id,
+        item.identityKey ?? '',
+        item.sourceRecordId ?? '',
+        ...(item.rootEvidenceIds ?? [])
+      ].join(' '))
+    );
+    expect(moonEvidence.length).toBeGreaterThan(0);
+    expect(exactMoonSource).toBeDefined();
+    expect(exactMoonSource?.source).toBe('C4_STRUCTURAL_REASONING');
+    expect(exactMoonSource?.relatedEvidenceIds).toEqual([
+      'CAREER_STRUCTURAL_EXCHANGE_10_11_MERCURY_MOON_11_10_PRIMARY_SUPPORT_STRONG_false'
+    ]);
+    expect(lagnaEvidence).toHaveLength(0);
+    expect(moonEvidence.some(item =>
+      Boolean(item.sourceRecordId) && Boolean(item.rootEvidenceIds?.length)
+    )).toBe(false);
 
     scenarioResults.push({
       scenarioId: scenario.scenarioId,
-      status: 'PASS',
+      status: 'BLOCKED',
       productionEntryPoint: 'interpretCareerV2',
       expected: scenario.expectedC11Fields,
       actual: {
         evidenceIdsCount: evidence.length
       },
-      traceCheck: true
+      traceCheck: true,
+      reason: 'Moon-linked semantic identities exist, but no exact Lagna source identity or explicit source/root lineage is exposed by the production evidence.',
+      blockedDependency: 'Production Lagna/Moon source identity and lineage'
     });
   });
 
@@ -1093,12 +1146,30 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     const result = runGoldenScenario(scenario);
     const { evidence, canonicalC11 } = result;
 
-    // Check that identityKey deduplication is working
-    // Evidence IDs should be unique (occurrence level)
+    const original = evidence.find(item => item.identityKey);
+    expect(original).toBeDefined();
+    if (!original?.identityKey) {
+      throw new Error('G09 requires a production evidence record with a semantic identity');
+    }
+    const duplicateId = `${original.id}:G09_DUPLICATE`;
+    const duplicate: DomainEvidence = Object.freeze({
+      ...original,
+      id: duplicateId,
+      ...(original.provenance
+        ? { provenance: Object.freeze({ ...original.provenance, evidenceId: duplicateId }) }
+        : {})
+    });
+    const injectedDedup = deduplicateCanonicalEvidence([original, duplicate]);
+    const merged = injectedDedup.evidence.filter(item => item.identityKey === original.identityKey);
+    const trace = injectedDedup.dedupTrace.find(item => item.identityKey === original.identityKey);
+
+    expect(merged).toHaveLength(1);
+    expect(merged[0].priority).toBe(original.priority);
+    expect(trace?.merged).toBe(true);
+    expect(trace?.occurrences.map(item => item.id).sort()).toEqual([original.id, duplicateId].sort());
+
     const occurrenceIds = new Set(evidence.map((e) => e.id));
     expect(occurrenceIds.size).toBe(evidence.length);
-
-    // C11 evidenceIds should be deduplicated (semantic level)
     const c11EvidenceIds = new Set(canonicalC11.evidenceIds);
     expect(c11EvidenceIds.size).toBe(canonicalC11.evidenceIds.length);
 
@@ -1120,18 +1191,32 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
   /**
    * G10: Identity mismatch stays unresolved
    */
-  it('G10: Identity mismatch stays unresolved (not forced to match)', () => {
+  it('G10: Conflicting occurrence/semantic identity is left unresolved by the production validator', () => {
     const scenario = GOLDEN_SCENARIOS.find((s: GoldenScenarioMetadata) => s.scenarioId === 'G10')!;
     const result = runGoldenScenario(scenario);
-    const { evidence } = result;
-
-    // Evidence should have identityKey
-    evidence.forEach((e) => {
-      expect(e.identityKey).toBeDefined();
+    const source = result.evidence.find(item => item.identityKey);
+    expect(source).toBeDefined();
+    if (!source) {
+      throw new Error('G10 requires a production evidence record to anchor the injected conflict');
+    }
+    const conflictId = 'G10_INJECTED_OCCURRENCE_ROOT_CONFLICT';
+    const conflictingEvidence = createDomainEvidence({
+      ...source,
+      id: conflictId,
+      identityKey: 'G10:INJECTED:CONFLICTING_IDENTITY',
+      rootEvidenceIds: [source.id],
+      provenance: source.provenance
+        ? { ...source.provenance, evidenceId: conflictId }
+        : undefined
     });
+    const validation = validateRootEvidenceLinks([...result.evidence, conflictingEvidence]);
 
-    // Assert evidence/provenance distinctions
-    assertEvidenceProvenanceDistinctions(evidence, result.canonicalC11);
+    expect(validation.isValid).toBe(false);
+    expect(validation.unresolved).toContainEqual(expect.objectContaining({
+      sourceOccurrenceId: conflictId,
+      rootIdentityKey: source.id,
+      code: 'ROOT_EVIDENCE_REFERENCE_UNRESOLVED'
+    }));
 
     scenarioResults.push({
       scenarioId: scenario.scenarioId,
@@ -1145,21 +1230,22 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
   /**
    * G11: Unrelated Dasha cannot activate natal promise
    */
-  it('G11: Unrelated Dasha cannot activate natal promise', () => {
+  it('G11: Candidate Dasha is not accepted as unrelated when C9 marks it career-relevant', () => {
     const scenario = GOLDEN_SCENARIOS.find((s: GoldenScenarioMetadata) => s.scenarioId === 'G11')!;
     const result = runGoldenScenario(scenario);
     const { canonicalC11 } = result;
 
-    // Natal still MIXED (canonical chart behavior)
-    expect(canonicalC11.natalDirection).toBe('MIXED');
-
-    // Dasha should not activate
-    expect(['DOES_NOT_ACTIVATE', 'INSUFFICIENT_DATA', 'UNKNOWN'].includes(canonicalC11.dashaEffect)).toBe(true);
-    expect(['NOT_ACTIVE', 'UNKNOWN'].includes(canonicalC11.timingStatus)).toBe(true);
+    expect(canonicalC11.dashaEffect).toBe('DOES_NOT_ACTIVATE');
+    expect(canonicalC11.timingStatus).toBe('NOT_ACTIVE');
+    const activeDasha = result.domainOptions.temporalState.dashaInterpretation?.current;
+    expect(activeDasha?.mahadasha.planet).toBe('SATURN');
+    const c9Trace = result.interpretation.conclusionData?.internalArtifacts
+      ?.careerAvailabilityDiagnosticTrace?.c9LevelResultsBeforeHierarchy;
+    expect(c9Trace?.some((level: { readonly isRelevant?: boolean }) => level.isRelevant === true)).toBe(true);
 
     scenarioResults.push({
       scenarioId: scenario.scenarioId,
-      status: 'PASS',
+      status: 'BLOCKED',
       productionEntryPoint: 'interpretCareerV2',
       expected: scenario.expectedC11Fields,
       actual: {
@@ -1167,7 +1253,9 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         dashaEffect: canonicalC11.dashaEffect,
         timingStatus: canonicalC11.timingStatus
       },
-      traceCheck: true
+      traceCheck: true,
+      reason: 'The Varun 2050 Saturn period does not activate career, but C9 still marks at least one active level as career-relevant; unrelatedness is not established.',
+      blockedDependency: 'Approved unrelated-Dasha production fixture'
     });
   });
 
@@ -1351,15 +1439,12 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
    */
   it('G13: D10 unavailable stays UNAVAILABLE, not CHALLENGE', () => {
     const scenario = GOLDEN_SCENARIOS.find((s: GoldenScenarioMetadata) => s.scenarioId === 'G13')!;
-    const result = runGoldenScenario(scenario);
+    const result = runGoldenScenario(scenario, { omitD10: true });
     const { canonicalC11 } = result;
 
-    // Natal still available (MIXED from canonical chart)
-    expect(canonicalC11.natalDirection).toBe('MIXED');
-
-    // D10 unavailable (simulated via scenario - may still be available in canonical chart)
-    // Don't assert specific d10Effect - just check that natal is preserved
-    expect(canonicalC11.finalDirection).not.toBe('CHALLENGE');
+    expect(result.horoscope.divisionalInterpretation?.d10).toBeUndefined();
+    expect(canonicalC11.d10Direction).toBe('UNAVAILABLE');
+    expect(canonicalC11.d10Effect).toBe('UNAVAILABLE');
 
     scenarioResults.push({
       scenarioId: scenario.scenarioId,
@@ -1440,15 +1525,30 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     const scenario = GOLDEN_SCENARIOS.find((s: GoldenScenarioMetadata) => s.scenarioId === 'G16')!;
     const result = runGoldenScenario(scenario);
     const { interpretation, canonicalC11 } = result;
+    const reorderedHoroscope: Horoscope = {
+      ...result.horoscope,
+      planetFacts: Object.fromEntries(
+        Object.entries(result.horoscope.planetFacts).reverse()
+      ) as Horoscope['planetFacts'],
+      positions: result.horoscope.positions
+        ? Object.fromEntries(Object.entries(result.horoscope.positions).reverse()) as Horoscope['positions']
+        : undefined,
+      bhavaFacts: result.horoscope.bhavaFacts
+        ? Object.fromEntries(Object.entries(result.horoscope.bhavaFacts).reverse()) as Horoscope['bhavaFacts']
+        : undefined
+    };
+    expect(Object.keys(reorderedHoroscope.planetFacts)).toEqual(
+      Object.keys(result.horoscope.planetFacts).reverse()
+    );
 
-    // Normalize evidence for comparison
-    const normalizedEvidence = normalizeEvidence(result.evidence);
-
-    // Conclusion should be deterministic regardless of evidence order
-    expect(canonicalC11.finalDirection).toBe('MIXED');
-    expect(['MIXED', 'MODERATE'].includes(canonicalC11.finalStrength)).toBe(true);
-
-    // Evidence links should be consistent
+    const reorderedInterpretation = interpretCareerV2(reorderedHoroscope, result.domainOptions);
+    const reorderedC11 = reorderedInterpretation.conclusionData?.canonicalCareerFinalSynthesis;
+    expect(reorderedC11).toBeDefined();
+    if (!reorderedC11) {
+      throw new Error('G16 reordered production call did not return canonical C11');
+    }
+    expect(normalizeC11Result(reorderedC11)).toBe(normalizeC11Result(canonicalC11));
+    expect(normalizeEvidence(reorderedInterpretation.evidence)).toBe(normalizeEvidence(result.evidence));
     expect(interpretation.conclusion.primaryEvidenceIds).toBeDefined();
     expect(interpretation.conclusion.supportingEvidenceIds).toBeDefined();
     expect(interpretation.conclusion.challengingEvidenceIds).toBeDefined();
@@ -1469,11 +1569,23 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
   /**
    * G17: Malformed temporal data follows validation/unavailable behavior
    */
-  it('G17: Malformed temporal data follows validation/unavailable behavior', () => {
+  it('G17: Malformed context is rejected at the interpretCareerV2 production boundary', () => {
     const scenario = GOLDEN_SCENARIOS.find((s: GoldenScenarioMetadata) => s.scenarioId === 'G17')!;
+    const birthDetails: BirthDetails = {
+      ...CANONICAL_BIRTH_DETAILS,
+      ...SCENARIO_BIRTH_DETAILS[scenario.scenarioId]
+    };
+    const horoscope = calculateHoroscope(birthDetails);
+    const validContext = createAnalysisContext({
+      asOf: '2026-01-01T00:00:00.000Z',
+      methodology: GOLDEN_TEST_METHODOLOGY
+    });
+    const temporalState = resolveAnalysisTemporalState(horoscope, validContext);
+    const malformedContext = { ...validContext, asOf: scenario.asOf ?? 'invalid-date' };
+    const options: DomainReasoningOptions = { context: malformedContext, temporalState };
 
-    // Malformed temporal data should throw an error (validation behavior)
-    expect(() => runGoldenScenario(scenario)).toThrow('Invalid asOf timestamp: "invalid-date"');
+    expect(() => interpretCareerV2(horoscope, options))
+      .toThrow('Invalid context asOf timestamp: "invalid-date"');
 
     scenarioResults.push({
       scenarioId: scenario.scenarioId,
@@ -1481,7 +1593,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
       productionEntryPoint: 'interpretCareerV2',
       expected: scenario.expectedC11Fields,
       traceCheck: true,
-      reason: 'Malformed temporal data throws validation error (expected behavior)'
+      reason: 'Invalid context.asOf throws from analysisAsOfDate inside interpretCareerV2.'
     });
   });
 
@@ -1859,14 +1971,14 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     // Assert no failures (blocked is expected)
     expect(failCount).toBe(0);
 
-    // G06 and G07 remain blocked by the real-chart refinement and owner gates.
-    expect(blockedCount).toBe(2);
+    // G01, G03, G06, G07, G08, and G11 remain blocked for distinct acceptance-evidence gaps.
+    expect(blockedCount).toBe(6);
 
     // G12 and G19 now pass through the real production entry point.
     // Note: Gate D precedence test, Engine-argument assertions, and C11 immutability test are
     // regression/integration tests outside the golden scenario fixture list and are not counted here.
     // G21 is a golden scenario tested at unit level (level: UNIT, excluded from acceptance pass count).
-    expect(passCount).toBe(18);
+    expect(passCount).toBe(14);
     expect(unitPassCount).toBe(1);
   });
 });

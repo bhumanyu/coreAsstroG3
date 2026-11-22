@@ -1,32 +1,33 @@
 # P2-11G: Golden Chart End-to-End Acceptance Test for Career
 
-> **Current acceptance correction (PR-7 · P1-G).** The historical verification
-> notes below predate the current production wiring. `interpretCareerV2` now builds
-> the canonical foundation and exposes it as additive provenance (G19 PASS); the
-> profession, trajectory, and events producers are likewise additive and do not
-> replace canonical C11. G06 remains BLOCKED because production deliberately uses
-> `enableDispositorContexts: false`: every refinement must remain explicitly
-> `UNRESOLVED`/`UNAVAILABLE` until a real-chart candidate → context → refinement
-> acceptance fixture is approved. G07 remains BLOCKED by its owner-gated
-> qualified-mechanism product contract. The current test and fixture catalogue are
-> the source of truth for this status; old commit SHA/status statements below are
-> retained only as historical verification records.
+> **Current status (2026-11-22; worktree HEAD `d8a00ea7c47e305c2c2a58eef72bd29c9bb2e591`).**
+> Historical status statements below are revision-scoped snapshots and are superseded
+> by this summary. Production `interpretCareerV2` invokes the canonical foundation,
+> profession, trajectory, and events producers; C11 remains the sole final authority.
+> The current golden suite reports 14 acceptance PASS, 1 unit PASS, and 6 BLOCKED:
+> G01 (no approved SUPPORT/STRONG chart), G03 (no approved conflicting-D10 chart),
+> G06 (no non-vacuous refinement chart), G07 (owner-authorized but no production
+> qualified-mechanism acceptance), G08 (Lagna/Moon identity lineage absent), and
+> G11 (no unrelated-Dasha production fixture). G06 and G07 are independent gates.
+> G07 authorization is recorded as **Authorized**, owner **bhuma**, dated
+> **2026-11-22**; authorization is not proof of implementation or acceptance.
+> No remote CI/browser run covers the uncommitted worktree changes.
 
-**Status:** IMPLEMENTED — VERIFICATION PENDING (local verification complete; remote CI verification pending - awaiting observable workflow results for SHA 160a76f)
+**Status:** PARTIAL — production wiring is present; Gate-1 acceptance remains NO-GO.
 
-**Implementation Commit SHA:** `01a3968ff7f328eb869ef5f0ef1fb8a29639ae70` (P2-11F Gate F: production wiring of profession analysis)
+**Original implementation revision:** `01a3968ff7f328eb869ef5f0ef1fb8a29639ae70` (profession production wiring).
 
-**Latest Verification Commit SHA:** `160a76fc196c6597b18dabb9b36c1f19b949423a` (P2-11F Gate F test fixes: makeDomainOptions, professionSpy timing, careerProfessionAnalysis fixture)
+**Historical verification revisions:** `160a76fc196c6597b18dabb9b36c1f19b949423a` and earlier. Their clean-tree, pending-CI, and scenario-status claims are superseded by the current status above.
 
 **Branch:** `main`
 
-**Working Tree:** Clean (no uncommitted changes)
+**Worktree:** Modified; local remediation is uncommitted.
 
 ## Overview
 
 This document describes the golden-chart end-to-end acceptance test for Career, which validates that `interpretCareerV2` produces correct canonical C11 results across a comprehensive set of deterministic scenarios.
 
-This is a test/fixture/documentation milestone plus an acceptance report. As of commit a8e0172, Gate E authorizes production consumption of `buildCareerTrajectory` and `buildCareerEvents` by `interpretCareerV2` as downstream consumers of C11 and C9 outputs. The orchestrator foundation and profession engine remain BLOCKED.
+This document records historical milestone work and current acceptance. The production interpreter invokes the canonical foundation, profession analysis, trajectory, and events producers. Their outputs are additive; none replaces canonical C11.
 
 ## MANDATORY PHASE 0: Reconnaissance
 
@@ -43,29 +44,34 @@ This is a test/fixture/documentation milestone plus an acceptance report. As of 
 - **Canonical C11 Result Location:** `conclusionData.canonicalCareerFinalSynthesis` (type `CareerFinalSynthesisResult`)
 - **C11 Authority:** The canonical C11 result is the single authoritative career conclusion source
 
-### 0.3 Production Caller Audit
+### 0.3 Historical Production Caller Audit (as of `a8e0172`; SUPERSEDED)
 
-The following functions have production status as of commit a8e0172:
+The table below is a historical snapshot from commit `a8e0172`; its no-caller claims are superseded by the current production caller audit above and the tests cited in the current matrix.
 
 | Stage | Existing Producer | Actual Production Caller | Input Available? | Output Consumed? | Test Coverage | Blocker |
 |-------|-------------------|--------------------------|------------------|------------------|---------------|---------|
-| Orchestrator Foundation | `buildCanonicalCareerFoundation` | ❌ NO (only in tests, docs, orchestration/index.ts) | ✅ YES (horoscope) | ❌ NO | ✅ YES (canonicalCareerFoundationBuilder.test.ts) | G19 |
+| Orchestrator Foundation | `buildCanonicalCareerFoundation` | ❌ NO (historical) | ✅ YES (horoscope) | ❌ NO (historical) | ✅ YES (canonicalCareerFoundationBuilder.test.ts) | G19 (historical) |
 | Profession Analysis | `buildCareerProfessionAnalysis` | ✅ YES (interpretCareerV2, commit 01a3968f) | ✅ YES (canonical inputs) | ✅ YES (conclusionData.careerProfessionAnalysis) | ✅ YES (careerProfessionEngine.test.ts + CareerDomainInterpreterV2.test.ts) | — |
 | Trajectory Analysis | `buildCareerTrajectory` | ✅ YES (interpretCareerV2, commit a8e0172) | ✅ YES (C11 + evidence) | ✅ YES (conclusionData.careerTrajectory) | ✅ YES (careerTrajectoryEngine.test.ts) | — |
 | Events Analysis | `buildCareerEvents` | ✅ YES (interpretCareerV2, commit a8e0172) | ✅ YES (trajectory + C9) | ✅ YES (conclusionData.careerEvents) | ✅ YES (careerEventEngine.test.ts) | — |
 
-**Key Finding:** The orchestrator foundation remains NOT invoked in the production path (G19 BLOCKED). The profession engine is now wired in production (commit 01a3968f, G12 unblocked). Trajectory and events engines are wired as approved downstream consumers (commit a8e0172).
+**Current caller finding:** `interpretCareerV2` invokes `buildCanonicalCareerFoundation` and exposes it in conclusion data; G19 passes the relationship-mapping production check. G06 and G07 remain independently blocked for acceptance reasons, not wiring.
 
 ## HARD CONSTRAINTS
 
 The following constraints MUST NOT be violated — these have been the recurring failure mode in prior reviews:
 
-1. Do NOT wire `buildCanonicalCareerFoundation`, the orchestrator, or the profession engine into `interpretCareerV2` or a service to make tests pass. Trajectory and events engines are approved downstream consumers (wired in commit a8e0172).
+1. Do NOT change canonical C11 authority or add a competing conclusion. The foundation, profession, trajectory, and events outputs are wired as additive projections.
 2. Do NOT reconstruct the pipeline inside the test and call it end-to-end. The harness must invoke the real `interpretCareerV2`.
 3. Do NOT use the hand-built `buildGoldenCareerInterpretation` fixture as the production entry point — it is a test fixture, not production.
 4. Do NOT change the public `interpretCareerV2` return type or C11 authority.
 5. Do NOT fabricate evidence identities, D10 correspondences, or rule IDs. Missing data must remain UNAVAILABLE/NOT_PROVIDED, never negative.
 6. A missing production dependency MUST become a visible BLOCKED gate, never a passing test.
+
+> **Revision-scoped history notice:** implementation notes and verification records
+> below were written across earlier revisions. Any status that says a producer has
+> no production caller, describes CI as pending, or gives the earlier G matrix is
+> historical and superseded by the current status at the top of this document.
 
 ## Implementation
 
@@ -73,36 +79,36 @@ The following constraints MUST NOT be violated — these have been the recurring
 
 Created `src/domain/career/__tests__/golden/goldenCareerFixtures.ts` with a fixture catalogue containing:
 
-- **G01:** Strong natal support reflected in C11
+- **G01:** Strong natal support reflected in the intended C11 direction/strength pair (**BLOCKED**: no approved chart produces SUPPORT/STRONG)
 - **G02:** Challenging Dasha modifies activation without erasing natal promise (C11-INV-01/04/07)
-- **G03:** Conflicting D10 qualifies but does not erase strong natal (C11-INV-04)
+- **G03:** Conflicting D10 qualification/effect without changing C11 policy (**BLOCKED**: no approved conflicting-D10 chart)
 - **G04:** Mixed evidence survives into the trace
 - **G05:** Missing optional inputs → UNAVAILABLE/NOT_PROVIDED, not negative (C11-INV-05)
-- **G06:** Mechanism refinement outputs (BLOCKED - orchestrator not in production; blocked on `buildCanonicalCareerFoundation` production caller - see [P2-11B](P2-11B-CANONICAL-CAREER-ORCHESTRATOR.md))
-- **G07:** Qualified-mechanism outputs (BLOCKED - orchestrator not in production; blocked on `buildCanonicalCareerFoundation` production caller - see [P2-11B](P2-11B-CANONICAL-CAREER-ORCHESTRATOR.md))
-- **G08:** Lagna/Moon source rules
+- **G06:** Mechanism refinement acceptance (BLOCKED: no non-vacuous candidate→context→refinement golden case)
+- **G07:** Qualified-mechanism acceptance (BLOCKED: owner authorization exists; no production qualification acceptance)
+- **G08:** Lagna/Moon source rules (BLOCKED: exact source identity/lineage contract is not exposed)
 - **G09:** Duplicate evidence handled by identityKey dedup, no double count
 - **G10:** Identity mismatch stays unresolved
-- **G11:** Unrelated Dasha cannot activate natal promise
-- **G12:** Profession analysis outputs (PASS - profession engine wired in production via `interpretCareerV2` at commit 01a3968f; see [P2-10A](P2-10A-CAREER-DOMAINS-PROFESSION.md))
+- **G11:** Unrelated Dasha cannot activate natal promise (BLOCKED: no unrelated-Dasha production fixture)
+- **G12:** Profession analysis outputs (production projection; see [P2-10A](P2-10A-CAREER-DOMAINS-PROFESSION.md))
 - **G13:** D10 unavailable stays not-provided
 - **G14:** AI context/UI do not override canonical C11
 - **G15:** Deterministic repetition
 - **G16:** Input permutation on semantically unordered collections
 - **G17:** Malformed temporal data follows validation/unavailable behavior
-- **G18:** Trajectory/Events outputs (PASS - trajectory/events engines wired in production, commit a8e0172)
-- **G19:** Orchestrator foundation outputs (BLOCKED - orchestrator not in production)
+- **G18:** Trajectory/Events outputs (production projection)
+- **G19:** Orchestrator foundation outputs (PASS - production foundation and relationship mapping exercised)
 - **G21:** Fail-closed negative fixture (UNIT - tested at unit level in careerEventEngine.test.ts)
 - **G20:** interpretCareerV2 + CW-01 compatibility preserved
 
 Each scenario includes:
-- Stable ID (G01–G20)
+- Stable ID (G01–G21)
 - Human-readable description
 - Explicit asOf/temporal context
 - Expected canonical outcome fields (using ACTUAL project enums from `CareerFinalSynthesisResult` / `DomainConclusion`)
 - Explicit "not asserted / blocked" markers where the contract is unavailable
 
-The fixtures reuse `CANONICAL_BIRTH_DETAILS` (src/test/fixtures/canonicalChart.ts) and the `calculateHoroscope` + `resolveAnalysisTemporalState` + `createAnalysisContext` pattern already used in `CareerDomainInterpreterV2.test.ts` and `stage1GoldenFixture.ts`.
+The harness defaults to `CANONICAL_BIRTH_DETAILS` but now uses distinct existing repository charts for G01/G02/G03/G04/G08/G09/G10/G11/G13/G16. Missing approved fixtures remain explicitly blocked rather than being synthesized.
 
 ### 2. Test Harness
 
@@ -119,24 +125,20 @@ The harness implements NO astrology rules and does NOT fabricate substitute conc
 
 Implemented deterministic positive AND negative assertions for the reachable scenarios:
 
-- **G01:** Strong natal support reflected in C11
 - **G02:** Challenging Dasha modifies activation without erasing natal promise (C11-INV-01/04/07)
-- **G03:** Conflicting D10 qualifies but does not erase strong natal (C11-INV-04)
 - **G04:** Mixed evidence survives into the trace
 - **G05:** Missing optional inputs → UNAVAILABLE/NOT_PROVIDED, not negative (C11-INV-05)
-- **G08:** Lagna/Moon source rules
 - **G09:** Duplicate evidence handled by identityKey dedup, no double count
 - **G10:** Identity mismatch stays unresolved
-- **G11:** Unrelated Dasha cannot activate natal promise
 - **G13:** D10 unavailable stays not-provided
 - **G14:** AI context/UI do not override canonical C11
 - **G15:** Deterministic repetition (run `interpretCareerV2` twice, compare normalized output)
 - **G16:** Input permutation on semantically unordered collections (normalize with collision-safe sort keys, assert conclusion/evidence links unchanged)
 - **G17:** Malformed temporal data follows validation/unavailable behavior
-- **G18:** Trajectory/Events outputs (PASS - trajectory/events engines wired in production, commit a8e0172)
+- **G18:** Trajectory/Events production outputs
 - **G20:** interpretCareerV2 + CW-01 compatibility preserved
 
-For **G06/G07**, asserted that mechanism refinements / qualified-mechanism outputs remain UNAVAILABLE/UNRESOLVED because the orchestrator chain is not in production.
+**Blocked cases are not reported as passing.** G01/G03 lack approved charts that discriminate the named behavior; G06 has no non-vacuous refinement case; G07 has authorization but no production qualified-mechanism acceptance; G08 does not expose the required exact source lineage; G11 lacks an unrelated-Dasha production fixture. G06 and G07 are independent blockers.
 
 ### 4. Evidence/Provenance Distinctions
 
@@ -148,11 +150,7 @@ Implemented explicit assertions for evidence/provenance distinctions:
 
 ### 5. Blocked Scenarios
 
-Marked **G19** as BLOCKED in the test output with the exact missing dependency. G12 was unblocked in commit 01a3968f when the profession engine was wired into production. G18 was unblocked in commit a8e0172 when trajectory/events engines were wired into production.
-
-- **G19:** No production caller invokes `buildCanonicalCareerFoundation`
-
-The test does NOT synthesize their expected output in test code. Instead, it emits a machine/test-readable acceptance summary with scenarioId | status | production entry point | expected | actual | trace check | reason.
+The harness emits a machine/test-readable acceptance summary with scenarioId | status | production entry point | expected | actual | trace check | reason. Current blocked cases and exact reasons are listed at the top of this document and in the matrix below; no missing output is synthesized in test code.
 
 ### 6. Integration Regression Tests (Gate E Finding 3)
 
@@ -170,56 +168,53 @@ These tests ensure trajectory/events are proper downstream consumers and do not 
 
 | Scenario ID | Status | Production Entry Point | Trace Check | Reason |
 |-------------|--------|------------------------|-------------|-------|
-| G01 | PASS | interpretCareerV2 | ✓ | Mixed natal (MIXED) reflected in C11 (canonical chart behavior) |
+| G01 | BLOCKED | interpretCareerV2 | ✗ | No approved chart produces the required SUPPORT/STRONG C11 pair |
 | G02 | PASS | interpretCareerV2 | ✓ | Challenging Dasha modifies activation without erasing natal promise |
-| G03 | PASS | interpretCareerV2 | ✓ | Conflicting D10 qualifies but does not erase natal promise |
+| G03 | BLOCKED | interpretCareerV2 | ✗ | No approved conflicting-D10 chart demonstrates the required C10 qualification/effect |
 | G04 | PASS | interpretCareerV2 | ✓ | Mixed evidence survives into the trace |
 | G05 | PASS | interpretCareerV2 | ✓ | Missing optional inputs → UNAVAILABLE, not negative |
-| G06 | BLOCKED | interpretCareerV2 | ✗ | buildCanonicalCareerFoundation has no production caller (blocked on P2-11B orchestrator integration) |
-| G07 | BLOCKED | interpretCareerV2 | ✗ | buildCanonicalCareerFoundation has no production caller (blocked on P2-11B orchestrator integration) |
-| G08 | PASS | interpretCareerV2 | ✓ | Lagna/Moon source rules correctly identified |
+| G06 | BLOCKED | interpretCareerV2 | ✗ | No non-vacuous production candidate→context→refinement acceptance |
+| G07 | BLOCKED | interpretCareerV2 | ✗ | Owner authorized; production qualified-mechanism acceptance remains absent |
+| G08 | BLOCKED | interpretCareerV2 | ✗ | Exact Lagna/Moon identity and source/root lineage are not exposed |
 | G09 | PASS | interpretCareerV2 | ✓ | Duplicate evidence handled by identityKey dedup |
 | G10 | PASS | interpretCareerV2 | ✓ | Identity mismatch stays unresolved |
-| G11 | PASS | interpretCareerV2 | ✓ | Unrelated Dasha cannot activate natal promise |
-| G12 | PASS | interpretCareerV2 | ✓ | Profession analysis engine wired in production (commit 01a3968f) |
+| G11 | BLOCKED | interpretCareerV2 | ✗ | Current Dasha input is not proven unrelated to natal evidence |
+| G12 | PASS | interpretCareerV2 | ✓ | Production profession projection exercised |
 | G13 | PASS | interpretCareerV2 | ✓ | D10 unavailable stays UNAVAILABLE, not CHALLENGE |
 | G14 | PASS | interpretCareerV2 | ✓ | AI context/UI do not override canonical C11 |
 | G15 | PASS | interpretCareerV2 | ✓ | Deterministic repetition produces identical output |
 | G16 | PASS | interpretCareerV2 | ✓ | Input permutation on semantically unordered collections unchanged |
 | G17 | PASS | interpretCareerV2 | ✓ | Malformed temporal data throws validation error (expected behavior) |
-| G18 | PASS | interpretCareerV2 | ✓ | Trajectory/Events engines wired in production (commit a8e0172) |
-| G19 | BLOCKED | interpretCareerV2 | ✗ | buildCanonicalCareerFoundation has no production caller (blocked on P2-11B orchestrator integration) |
+| G18 | PASS | interpretCareerV2 | ✓ | Production trajectory/events outputs exercised |
+| G19 | PASS | interpretCareerV2 | ✓ | Production foundation and relationship mapping exercised |
 | G20 | PASS | interpretCareerV2 | ✓ | interpretCareerV2 + CW-01 compatibility preserved |
 
 **Summary:**
 - Total: 21 scenarios (G01-G21)
-- PASS (acceptance): 17 (G01-G05, G08-G13, G15-G18, G20)
+- PASS (acceptance): 14 (G02, G04, G05, G09, G10, G12-G20)
 - PASS (unit): 1 (G21 - tested at unit level in careerEventEngine.test.ts)
 - FAIL: 0
-- BLOCKED: 3 (G06, G07, G19)
+- BLOCKED: 6 (G01, G03, G06, G07, G08, G11)
 - SKIPPED: 0
 
-## Unresolved Production Dependencies
+## Remaining Acceptance Blockers
 
-The following production dependencies remain unresolved and are prerequisites for unblocking the blocked scenarios. Per the doc's rule, a missing production dependency must be a visible BLOCKED gate with a named missing dependency and a link to the milestone/task that unblocks it.
+These are evidence/fixture gaps, not missing production callers:
 
-### 1. G19: Orchestrator Foundation Integration
+| Cases | Current blocker |
+|---|---|
+| G01 | No approved chart produces SUPPORT/STRONG in the production C11 path. |
+| G03 | No approved conflicting-D10 chart proves C10 qualification/effect. |
+| G06 | No non-vacuous golden chart exercises a production refinement. |
+| G07 | Owner authorization is recorded, but no production qualified-mechanism result is accepted. |
+| G08 | Exact Lagna/Moon source identities and lineage are not available in the tested production output. |
+| G11 | No input proves the Dasha is unrelated to the natal evidence. |
 
-**BLOCKED ON:** `buildCanonicalCareerFoundation` has no production caller
+G06 does not depend on the G07 owner decision; resolving either does not resolve the other.
 
-**Unblocking Milestone:** Wire the orchestrator foundation into the production path via `lifeAnalysisProductService` or a dedicated career orchestration service. See [P2-11B: Canonical Career Orchestrator](P2-11B-CANONICAL-CAREER-ORCHESTRATOR.md) for integration requirements.
+### Historical G12 implementation note (commit `01a3968f`; superseded by current matrix)
 
-**Impact:** Blocks G06, G07, G19
-
-**Integration Requirements:**
-- Call `buildCanonicalCareerFoundation` from a production service (e.g., `lifeAnalysisProductService` or a new career orchestration service)
-- Consume the `CanonicalCareerFoundation` output in the production path
-- Preserve identity keys, rule IDs, and source IDs from the producer chain
-- Represent missing data (dispositor contexts, identity mappings) explicitly as UNAVAILABLE
-
-### 2. G12: Profession Analysis Integration
-
-**STATUS:** UNBLOCKED - Profession engine wired in production at commit 01a3968f
+The profession producer was wired into production at commit `01a3968f`; current G12 production projection passes. The detailed integration requirements below are historical and already implemented.
 
 **Impact:** G12 now PASS
 
@@ -228,7 +223,7 @@ The following production dependencies remain unresolved and are prerequisites fo
 - Consume the `CareerProfessionAnalysis` output in the production path
 - Ensure upstream inputs (canonical C4-C10 outputs) are available in the production path
 
-## Verification
+## Historical Verification Records (each result is scoped to its tested SHA; superseded by current status)
 
 The following verification steps MUST be run and recorded with exact HEAD SHA, command names, and pass/fail counts:
 
@@ -623,7 +618,7 @@ npm run build
 
 ---
 
-### Original Verification Instructions (Pre-Gate E)
+### Original Verification Instructions (Pre-Gate E; historical and superseded)
 
 ### 1. Lint
 
@@ -660,22 +655,19 @@ npm test -- src/domain/career/careerProfession/careerProfessionEngine.test.ts
 
 Expected: All tests pass (no regression)
 
-### 5. CI Status
+### 5. CI Status (historical instruction)
 
-Keep the P2-11G acceptance status as **IMPLEMENTED — VERIFICATION PENDING** for G12/G19 until the production-integration prerequisite milestone lands.
+Historical instruction from the pre-Gate-E verification plan; superseded by the current acceptance status above. G12 and G19 are PASS; current-candidate CI/browser validation is pending because this worktree is uncommitted.
 
 **IMPORTANT:** Do NOT claim CI passed without observable remote workflow results. Report exact results from local verification only.
 
-## Acceptance Status
+## Current Acceptance Status
 
-**Overall Status:** IMPLEMENTED — VERIFICATION PENDING
+**Overall Status:** PARTIAL — Gate-1 remains **NO-GO**.
 
-**Rationale:** 17/20 scenarios pass. 3 scenarios (G06, G07, G19) are BLOCKED due to missing production dependencies (orchestrator foundation). Profession engine is wired in production (commit 01a3968f, G12 unblocked). Trajectory and events engines are wired in production (commit a8e0172, G18 unblocked). The acceptance gate is partially satisfied but requires the orchestrator integration prerequisite milestone to fully unblock.
+The current golden matrix has 21 cases: 14 acceptance PASS, 1 unit PASS, 6 BLOCKED (G01, G03, G06, G07, G08, G11), and 0 FAIL. G06 and G07 are independent blockers. See the current status and blocker table at the top and the current matrix above. Local targeted verification and the full root/Gate-0/import/browser validation for this uncommitted candidate are tracked in the Gate-1 audit; no remote CI/browser result applies to this exact worktree.
 
-**Next Steps:**
-1. Wire `buildCanonicalCareerFoundation` into the production path (unblocks G06, G07, G19)
-2. Re-run verification after integration
-3. Update acceptance status to VERIFIED once all scenarios pass
+The remaining work is to obtain approved discriminating fixtures/evidence for the six blocked cases and run all required validation on one exact candidate revision. Do not mark the acceptance VERIFIED merely because the production wiring exists.
 
 ## References
 

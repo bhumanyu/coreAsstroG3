@@ -472,6 +472,11 @@ function evaluateModifierEvidence(
   );
 }
 
+/**
+ * Resolves the helper-level relationship table. The NEUTRAL natal-direction
+ * branches are unreachable from the production resolver: hasNatalCareerPromise
+ * rejects NEUTRAL before this helper is called.
+ */
 export function resolveD10Effect(
   natalDirection: CareerStructuralDirection,
   d10Direction: CareerD10QualificationDirection,

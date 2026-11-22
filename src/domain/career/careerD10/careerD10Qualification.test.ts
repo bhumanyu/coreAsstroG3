@@ -906,7 +906,7 @@ describe('careerD10QualificationRules', () => {
       expect(resolveD10Effect('CHALLENGE', 'CHALLENGE', context)).toBe('CONFLICTS');
     });
 
-    it('returns QUALIFIES when natal NEUTRAL and D10 SUPPORT', () => {
+    it('helper-only: returns QUALIFIES for NEUTRAL and D10 SUPPORT', () => {
       const context: CareerD10Context = {
         natalDirection: 'NEUTRAL',
         natalStrength: 'MODERATE',
@@ -1208,10 +1208,10 @@ describe('careerD10QualificationRules', () => {
 
 describe('resolveCareerD10Qualification', () => {
   describe('golden scenarios', () => {
-    it('scenario 1: no natal promise returns INSUFFICIENT_DATA/UNAVAILABLE', () => {
+    it('scenario 1: NEUTRAL with strong D10 is rejected by the production no-promise gate', () => {
       const context: CareerD10Context = {
         natalDirection: 'NEUTRAL',
-        natalStrength: 'MODERATE',
+        natalStrength: 'STRONG',
         natalPrimarySupport: 3,
         natalPrimaryChallenge: 3,
         d10Available: true,
@@ -1222,10 +1222,16 @@ describe('resolveCareerD10Qualification', () => {
 
       const result = resolveCareerD10Qualification(context);
 
+      expect(resolveD10Effect('NEUTRAL', 'SUPPORT', context)).toBe('QUALIFIES');
       expect(result.d10Effect).toBe('INSUFFICIENT_DATA');
+      expect(result.d10Direction).toBe('UNDETERMINED');
+      expect(result.d10Strength).toBe('UNDETERMINED');
       expect(result.qualifiedDirection).toBe('UNDETERMINED');
       expect(result.qualifiedStrength).toBe('UNDETERMINED');
       expect(result.natalPromisePreserved).toBe(true);
+      expect(result.evidence).toContainEqual(expect.objectContaining({
+        source: 'C10_D10_NATAL_PROMISE_CHECK'
+      }));
     });
 
     it('scenario 2: natal CHALLENGE + D10 SUPPORT preserves CHALLENGE', () => {
@@ -1425,7 +1431,7 @@ describe('resolveCareerD10Qualification', () => {
     it('C10-INV-03: D10 cannot create promise where none exists', () => {
       const context: CareerD10Context = {
         natalDirection: 'NEUTRAL',
-        natalStrength: 'MODERATE',
+        natalStrength: 'STRONG',
         natalPrimarySupport: 3,
         natalPrimaryChallenge: 3,
         d10Available: true,
@@ -1437,6 +1443,7 @@ describe('resolveCareerD10Qualification', () => {
       const result = resolveCareerD10Qualification(context);
 
       expect(result.d10Effect).toBe('INSUFFICIENT_DATA');
+      expect(result.d10Direction).toBe('UNDETERMINED');
       expect(result.qualifiedDirection).toBe('UNDETERMINED');
     });
   });

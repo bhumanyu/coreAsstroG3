@@ -2,15 +2,14 @@
  * P2-11G Golden Chart Acceptance Fixtures for Career
  *
  * Deterministic fixture catalogue for end-to-end acceptance testing of interpretCareerV2.
- * Each scenario has a stable ID (G01-G20), human-readable description, explicit asOf/temporal context,
+ * Each scenario has a stable ID (G01-G21), human-readable description, explicit asOf/temporal context,
  * expected canonical outcome fields (using actual project enums), and explicit "not asserted / blocked" markers.
  *
- * Fixtures reuse CANONICAL_BIRTH_DETAILS and the calculateHoroscope + resolveAnalysisTemporalState +
- * createAnalysisContext pattern from CareerDomainInterpreterV2.test.ts and stage1GoldenFixture.ts.
+ * Scenarios use the canonical chart unless a distinct repository chart is explicitly required.
  *
  * HARD CONSTRAINTS:
  * - Do NOT add producers or change the authority of canonical C11
- * - Dispositor-context refinement remains disabled until its real-chart acceptance gate passes
+ * - Production may enable dispositor contexts; do not treat configuration as refinement acceptance
  * - Do NOT reconstruct the pipeline inside the test; harness must invoke real interpretCareerV2
  * - Do NOT use buildGoldenCareerInterpretation as production entry point (it's a test fixture)
  * - Do NOT change public interpretCareerV2 return type or C11 authority
@@ -20,7 +19,11 @@
  */
 
 import type { BirthDetails } from '../../../../types';
-import { CANONICAL_BIRTH_DETAILS } from '../../../../test/fixtures/canonicalChart';
+import {
+  BOKARO_BIRTH_DETAILS,
+  VAISHALI_BIRTH_DETAILS,
+  VARUN_BIRTH_DETAILS
+} from '../../../../test/fixtures/canonicalChart';
 import { ProductMethodology } from '../../../../core/analysis/AnalysisContext';
 
 /**
@@ -66,23 +69,23 @@ export const GOLDEN_TEST_METHODOLOGY: ProductMethodology = Object.freeze({
 /**
  * G01: Strong natal support reflected in C11
  *
- * Canonical chart with strong 10th house/lord. Validates that strong natal promise
- * surfaces in canonical C11 finalStrength and finalDirection.
+ * The intended acceptance contract requires a positive, strong natal promise.
+ * The existing Vaishali repository chart is a distinct input, but its observed
+ * natal direction is MIXED; it is not an accepted positive-promise fixture.
  */
 export const G01_STRONG_NATAL: GoldenScenarioMetadata = Object.freeze({
   scenarioId: 'G01',
   description: 'Strong natal support reflected in C11 final synthesis',
   asOf: '2026-01-01T00:00:00.000Z',
-  temporalContext: 'Standard canonical chart with asOf date in 2026',
+  temporalContext: 'Vaishali repository chart at 2026-01-01',
   expectedC11Fields: Object.freeze({
-    finalDirection: 'MIXED', // Canonical chart produces MIXED (actual behavior)
-    finalStrength: 'MIXED', // or MODERATE
-    natalDirection: 'MIXED', // Canonical chart produces MIXED (actual behavior)
-    natalStrength: 'MIXED', // or MODERATE
-    confidence: 'MEDIUM'
+    finalDirection: 'SUPPORT',
+    finalStrength: 'STRONG',
+    natalDirection: 'SUPPORT',
+    natalStrength: 'STRONG'
   }),
   blockedFields: Object.freeze([]),
-  notes: 'Uses CANONICAL_BIRTH_DETAILS (1988-05-08). C11 confidence is MEDIUM because EXPRESSION is unavailable; complete provenance does not replace supporting-layer coverage. Validates C11-INV-01 (natal promise authoritative).'
+  notes: 'BLOCKED: the existing Vaishali chart produces MIXED/STRONG natal and MIXED/MIXED final output, not the required SUPPORT/STRONG pair. No approved positive strong-natal fixture is present.'
 });
 
 /**
@@ -94,21 +97,22 @@ export const G01_STRONG_NATAL: GoldenScenarioMetadata = Object.freeze({
 export const G02_CHALLENGING_DASHA: GoldenScenarioMetadata = Object.freeze({
   scenarioId: 'G02',
   description: 'Challenging Dasha modifies activation without erasing natal promise (C11-INV-01/04/07)',
-  asOf: '2040-01-01T00:00:00.000Z', // Antardasha period for challenging planet
-  temporalContext: 'AsOf date set to challenging antardasha period (e.g., Saturn)',
+  asOf: '2040-01-01T00:00:00.000Z',
+  temporalContext: 'Bokaro chart; Mercury MD, Saturn AD, Jupiter PD; C9 MD result is challenging',
   expectedC11Fields: Object.freeze({
-    natalDirection: 'MIXED', // Canonical chart produces MIXED (actual behavior)
-    natalStrength: 'MIXED', // or MODERATE
-    dashaEffect: 'CHALLENGES', // Dasha challenges
-    timingStatus: 'CHALLENGED', // Timing status reflects challenge
-    finalDirection: 'MIXED' // Final direction MIXED (actual behavior)
+    natalDirection: 'MIXED',
+    natalStrength: 'MIXED',
+    dashaEffect: 'CHALLENGES',
+    timingStatus: 'CHALLENGED',
+    finalDirection: 'MIXED',
+    finalStrength: 'MIXED'
   }),
   blockedFields: Object.freeze([]),
-  notes: 'Canonical chart produces MIXED (actual behavior). Validates C11-INV-07: Dasha challenge modifies timingStatus, not natalDirection.'
+  notes: 'Uses the distinct Bokaro repository chart and asserts the exact active Dasha level, challenge effect, and source evidence.'
 });
 
 /**
- * G03: Conflicting D10 qualifies but does not erase strong natal
+ * G03: Conflicting D10 does not erase strong natal
  *
  * Per C11-INV-04: D10 challenge cannot override strong natal support to produce negative final direction.
  * C11-INV-10: Strong natal support (VERY_STRONG/STRONG) cannot be erased by D10 challenge alone.
@@ -117,16 +121,17 @@ export const G03_CONFLICTING_D10: GoldenScenarioMetadata = Object.freeze({
   scenarioId: 'G03',
   description: 'Conflicting D10 qualifies but does not erase strong natal (C11-INV-04)',
   asOf: '2026-01-01T00:00:00.000Z',
-  temporalContext: 'Standard canonical chart with conflicting D10 placement',
+  temporalContext: 'Requires an approved chart with SUPPORT/STRONG natal and conflicting D10',
   expectedC11Fields: Object.freeze({
-    natalDirection: 'MIXED', // Canonical chart produces MIXED (actual behavior)
-    natalStrength: 'MIXED', // or MODERATE
-    d10Direction: 'CHALLENGE', // D10 conflicts
-    d10Effect: 'CONFLICTS', // or WEAKENS
-    finalDirection: 'MIXED' // Final direction MIXED (actual behavior)
+    natalDirection: 'SUPPORT',
+    natalStrength: 'STRONG',
+    d10Direction: 'CHALLENGE',
+    d10Effect: 'CONFLICTS',
+    finalDirection: 'SUPPORT',
+    finalStrength: 'STRONG'
   }),
   blockedFields: Object.freeze([]),
-  notes: 'Canonical chart produces MIXED (actual behavior). Validates C11-INV-04 and C11-INV-10: Natal preserved despite D10 challenge.'
+  notes: 'BLOCKED: no approved conflicting-D10 chart is present. The existing Bokaro chart produces MIXED/INSUFFICIENT_DATA D10, not the required conflict.'
 });
 
 /**
@@ -139,14 +144,14 @@ export const G04_MIXED_EVIDENCE: GoldenScenarioMetadata = Object.freeze({
   scenarioId: 'G04',
   description: 'Mixed evidence (supporting + challenging) survives into trace',
   asOf: '2026-01-01T00:00:00.000Z',
-  temporalContext: 'Chart with mixed supporting/challenging factors',
+  temporalContext: 'Bokaro repository chart with supporting and challenging evidence',
   expectedC11Fields: Object.freeze({
-    finalDirection: 'MIXED', // or CONDITIONAL depending on balance
-    finalStrength: 'MIXED', // or MODERATE
+    finalDirection: 'MIXED',
+    finalStrength: 'MIXED',
     evidenceIdsCount: 5 // Minimum: at least some evidence present
   }),
   blockedFields: Object.freeze([]),
-  notes: 'Validates that both supporting and challenging evidence are preserved in trace.'
+  notes: 'Asserts non-empty support and challenge groups and their linkage to the exact MIXED/MIXED C11 result.'
 });
 
 /**
@@ -171,16 +176,14 @@ export const G05_MISSING_OPTIONAL_INPUTS: GoldenScenarioMetadata = Object.freeze
 });
 
 /**
- * G06: Mechanism refinement outputs (BLOCKED - refinement activation is disabled)
+ * G06: Mechanism refinement outputs (BLOCKED - non-vacuous acceptance missing)
  *
- * The foundation is available in production, but the production call deliberately
- * does not enable dispositor contexts.  The refinement result must therefore stay
- * explicitly UNRESOLVED/UNAVAILABLE; it must never be represented as a negative
- * career signal or a guessed REFINED result.
+ * Production enables dispositor contexts, but this chart has no non-vacuous
+ * candidate-to-context-to-refinement acceptance evidence.
  */
 export const G06_MECHANISM_REFINEMENT: GoldenScenarioMetadata = Object.freeze({
   scenarioId: 'G06',
-  description: 'Mechanism refinement outputs (BLOCKED - real-chart refinement gate not accepted)',
+  description: 'Mechanism refinement outputs (BLOCKED - non-vacuous real-chart acceptance missing)',
   asOf: '2026-01-01T00:00:00.000Z',
   temporalContext: 'Standard canonical chart',
   expectedC11Fields: Object.freeze({
@@ -191,18 +194,18 @@ export const G06_MECHANISM_REFINEMENT: GoldenScenarioMetadata = Object.freeze({
     'resolvedMechanism',
     'orchestratorOutput'
   ]),
-  notes: 'BLOCKED: production keeps dispositor contexts disabled pending a real-chart candidate→context→refinement acceptance fixture.'
+  notes: 'BLOCKED: production enables dispositor contexts; the current chart does not establish a non-vacuous candidate→context→refinement result.'
 });
 
 /**
- * G07: Qualified-mechanism outputs (BLOCKED - owner-gated qualification)
+ * G07: Qualified-mechanism outputs (BLOCKED - production acceptance missing)
  *
- * No owner-authorized qualified-mechanism output is exposed through the C11
- * product contract yet.  Its absence must remain explicit and must not alter C11.
+ * Owner authorization was granted by bhuma on 2026-11-22. Authorization does not
+ * itself establish a production qualified-mechanism output or acceptance fixture.
  */
 export const G07_QUALIFIED_MECHANISM: GoldenScenarioMetadata = Object.freeze({
   scenarioId: 'G07',
-  description: 'Qualified-mechanism outputs (BLOCKED - owner-gated qualification)',
+  description: 'Qualified-mechanism outputs (BLOCKED - production acceptance missing)',
   asOf: '2026-01-01T00:00:00.000Z',
   temporalContext: 'Standard canonical chart',
   expectedC11Fields: Object.freeze({
@@ -213,7 +216,7 @@ export const G07_QUALIFIED_MECHANISM: GoldenScenarioMetadata = Object.freeze({
     'patternQualification',
     'orchestratorOutput'
   ]),
-  notes: 'BLOCKED: qualified-mechanism acceptance is owner-gated; no output is inferred from foundation internals.'
+  notes: 'BLOCKED: owner authorization is recorded; no production qualified-mechanism output or golden acceptance case is present.'
 });
 
 /**
@@ -231,7 +234,7 @@ export const G08_LAGNA_MOON_SOURCES: GoldenScenarioMetadata = Object.freeze({
     evidenceIdsCount: 5 // Minimum evidence present
   }),
   blockedFields: Object.freeze([]),
-  notes: 'Validates source rule distinction (Lagna vs Moon) in evidence.provenance.'
+  notes: 'BLOCKED: production evidence includes Moon-linked identities but does not expose an exact Lagna source identity and root lineage.'
 });
 
 /**
@@ -249,7 +252,7 @@ export const G09_DUPLICATE_DEDUP: GoldenScenarioMetadata = Object.freeze({
     evidenceIdsCount: 5 // Deduplicated count
   }),
   blockedFields: Object.freeze([]),
-  notes: 'Validates identityKey deduplication (P2-09A). Occurrence IDs distinct, identityKey same.'
+  notes: 'Injects a second occurrence with the same semantic identity into the production deduplicator and checks the merged trace.'
 });
 
 /**
@@ -267,7 +270,7 @@ export const G10_IDENTITY_MISMATCH: GoldenScenarioMetadata = Object.freeze({
     // No specific C11 fields; this is about internal evidence handling
   }),
   blockedFields: Object.freeze([]),
-  notes: 'Validates that identity mismatches are not silently resolved.'
+  notes: 'Injects an occurrence-ID-as-semantic-root mismatch into the production root-link validator and expects unresolved handling.'
 });
 
 /**
@@ -280,14 +283,14 @@ export const G11_UNRELATED_DASHA: GoldenScenarioMetadata = Object.freeze({
   scenarioId: 'G11',
   description: 'Unrelated Dasha cannot activate natal promise',
   asOf: '2050-01-01T00:00:00.000Z', // Period with unrelated planet
-  temporalContext: 'AsOf date set to unrelated Dasha period (e.g., planet with no 10H connection)',
+  temporalContext: 'Varun repository chart at 2050-01-01; candidate period is inspected for relevance',
   expectedC11Fields: Object.freeze({
     natalDirection: 'MIXED', // Canonical chart produces MIXED (actual behavior)
     dashaEffect: 'DOES_NOT_ACTIVATE', // or INSUFFICIENT_DATA
     timingStatus: 'NOT_ACTIVE' // or UNKNOWN
   }),
   blockedFields: Object.freeze([]),
-  notes: 'Validates that unrelated Dasha does not fabricate activation.'
+  notes: 'BLOCKED: the available Varun 2050 period is marked career-relevant by C9; no unrelated-Dasha golden input is established.'
 });
 
 /**
@@ -318,13 +321,13 @@ export const G13_D10_UNAVAILABLE: GoldenScenarioMetadata = Object.freeze({
   scenarioId: 'G13',
   description: 'D10 unavailable stays UNAVAILABLE, not CHALLENGE',
   asOf: '2026-01-01T00:00:00.000Z',
-  temporalContext: 'Chart with D10 unavailable (simulated via incomplete data)',
+  temporalContext: 'Bokaro repository chart with its D10 input explicitly omitted before interpretCareerV2',
   expectedC11Fields: Object.freeze({
-    natalDirection: 'MIXED', // Canonical chart produces MIXED (actual behavior)
-    d10Direction: 'UNAVAILABLE' // D10 unavailable
+    d10Direction: 'UNAVAILABLE',
+    d10Effect: 'UNAVAILABLE'
   }),
   blockedFields: Object.freeze([]),
-  notes: 'Validates C11-INV-05: Missing D10 ≠ negative evidence.'
+  notes: 'Validates C11-INV-05: omitted D10 is UNAVAILABLE, not negative evidence.'
 });
 
 /**
@@ -337,7 +340,7 @@ export const G14_AI_UI_OVERRIDE: GoldenScenarioMetadata = Object.freeze({
   scenarioId: 'G14',
   description: 'AI context/UI do not override canonical C11 (C11 remains authoritative)',
   asOf: '2026-01-01T00:00:00.000Z',
-  temporalContext: 'Standard canonical chart',
+  temporalContext: 'Varun repository chart with planetary fact and position records reordered before the production call',
   expectedC11Fields: Object.freeze({
     finalDirection: 'MIXED', // Canonical chart produces MIXED (actual behavior)
     finalStrength: 'MIXED', // or MODERATE
@@ -384,7 +387,7 @@ export const G16_INPUT_PERMUTATION: GoldenScenarioMetadata = Object.freeze({
     confidence: 'MEDIUM'
   }),
   blockedFields: Object.freeze([]),
-  notes: 'Validates that unordered collection order does not affect conclusion.'
+  notes: 'Runs interpretCareerV2 twice with a real reversed record order and compares normalized C11 and evidence outputs.'
 });
 
 /**
@@ -398,13 +401,9 @@ export const G17_MALFORMED_TEMPORAL: GoldenScenarioMetadata = Object.freeze({
   description: 'Malformed temporal data follows validation/unavailable behavior',
   asOf: 'invalid-date', // Malformed date string
   temporalContext: 'Invalid asOf date string',
-  expectedC11Fields: Object.freeze({
-    natalDirection: 'SUPPORT', // Natal still available
-    dashaEffect: 'INSUFFICIENT_DATA', // Dasha unavailable due to invalid temporal
-    timingStatus: 'UNKNOWN'
-  }),
+  expectedC11Fields: Object.freeze({}),
   blockedFields: Object.freeze([]),
-  notes: 'Validates that malformed temporal data does not fabricate timing results.'
+  notes: 'Passes malformed context.asOf directly to interpretCareerV2 after valid context setup and asserts the production boundary throws.'
 });
 
 /**
@@ -517,12 +516,19 @@ export const GOLDEN_SCENARIOS: readonly GoldenScenarioMetadata[] = Object.freeze
 ]);
 
 /**
- * Birth detail overrides for specific scenarios
+ * Distinct repository chart inputs for golden scenarios.
  */
 export const SCENARIO_BIRTH_DETAILS: Record<string, Partial<BirthDetails>> = Object.freeze({
-  // Most scenarios use CANONICAL_BIRTH_DETAILS
-  // G17 uses malformed temporal context via asOf, not birth details
-  // Additional scenarios can add overrides here if needed
+  G01: VAISHALI_BIRTH_DETAILS,
+  G02: BOKARO_BIRTH_DETAILS,
+  G03: BOKARO_BIRTH_DETAILS,
+  G04: BOKARO_BIRTH_DETAILS,
+  G08: BOKARO_BIRTH_DETAILS,
+  G09: BOKARO_BIRTH_DETAILS,
+  G10: VARUN_BIRTH_DETAILS,
+  G11: VARUN_BIRTH_DETAILS,
+  G13: BOKARO_BIRTH_DETAILS,
+  G16: VARUN_BIRTH_DETAILS
 });
 
 /**

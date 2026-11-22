@@ -1,10 +1,17 @@
 # P2-11G: Production Integration Boundary for Canonical Career Orchestration
 
-**Status:** IMPLEMENTED — VERIFICATION PENDING (local verification complete, remote CI pending for exact SHA 655887ee83bc78b79ad879a4bc0b68be666cb67e)
+**Current status (2026-11-22; worktree HEAD `d8a00ea7c47e305c2c2a58eef72bd29c9bb2e591`):** Production wiring is present; Gate-1 remains **NO-GO** because golden acceptance is incomplete. The worktree contains uncommitted remediation, so no remote CI/browser result applies to this exact candidate state.
 
-**Note:** The `buildCanonicalCareerFoundation` builder is now wired into the production path via `interpretCareerV2`. The foundation is exposed on `conclusionData.canonicalCareerFoundation` as a composition artifact. The canonical C4–C11 chain remains the authoritative conclusion; the foundation is not a competing authority.
+**Current production contract:** `interpretCareerV2` invokes `buildCanonicalCareerFoundation` and exposes it on `conclusionData.canonicalCareerFoundation`. It also invokes the profession analysis producer; this does not establish that the foundation's `resolvedMechanisms` are consumed by that producer. The foundation is additive, and the canonical C4–C11 chain remains authoritative.
 
-**Latest Changes (Gate 1-5 - Commit a4eda30bcf563f6f7c6986b5a6c26f0cbbe997ee):**
+> **Revision-scoped history notice:** The design/progress notes below include earlier
+> snapshots. Statements that the foundation has no production caller, production
+> dispositor contexts are disabled, the profession producer is not wired, or CI is
+> currently pending are historical and superseded by this current status. The
+> original design milestones are retained for traceability, not as the current
+> implementation description.
+
+**Historical Gate 1-5 snapshot (commit `a4eda30bcf563f6f7c6986b5a6c26f0cbbe997ee`; superseded by current status above):**
 - Gate 1: Audited duplicate derivation - identified that `buildCareerStructuralReasoning`, `buildCareerPlanetaryRelevance`, and `buildCareerPlanetaryCondition` were being called twice (once in `buildCareerNatalAnalysis`, once in `buildCanonicalCareerFoundation`)
 - Gate 2: Added `preComputedInputs` parameter to `CanonicalCareerFoundationBuilderInput` to accept structural, relevance, and condition from the C4-C11 chain, eliminating duplicate derivation. Foundation builder now computes only foundation-exclusive outputs (graph, networks, patterns) internally.
 - Gate 3: Verified identity-mapping honesty - confirmed no fabricated identity keys (no `CANDIDATE_`/`REFINEMENT_`/participantId fallbacks). `ORCHESTRATION_IDENTITY_MAPPINGS_PARTIAL` diagnostic accurately names unmapped participant-role linkage.
@@ -31,7 +38,7 @@
   - Participant role assignments lack explicit stage linkage (documented in diagnostic)
   - Diagnostic: `ORCHESTRATION_IDENTITY_MAPPINGS_PARTIAL` with specific unresolved-mapping diagnostics
   - No fabricated identity keys (CANDIDATE_, REFINEMENT_, participantIds) - only real semantic identityKey values are used
-- ❌ Profession-producer consumption: Deferred to a future milestone
+- ✅ Profession producer: `buildCareerProfessionAnalysis` is called by `interpretCareerV2`; direct use of `foundation.resolvedMechanisms` by that producer is not established
 
 **WIRED FEATURES (current milestone):**
 - 10H: `resolveCareer10HFoundation({ horoscope })` - passed when status is COMPLETE
@@ -39,9 +46,9 @@
 - Dispositor contexts: Production explicitly enables two-pass orchestration; standalone builder default is false
 - Identity mappings: Populated from explicit linkage (partial coverage)
 
-**DEFERRED FEATURES (documented in P2-11G):**
+**CURRENT PARTIAL/DEFERRED DATA-FLOW ITEMS:**
 - Full identity mappings: Participant role assignments lack explicit stage linkage
-- Profession-producer consumption: Deferred to a future milestone
+- Direct foundation-mechanism consumption by profession analysis is not established
 
 ## Review Findings Addressed (P2-11B Review against commit 663086fae8daa1019cb064776e53c870955cba6c)
 
@@ -249,11 +256,17 @@ From `src/domain/career/orchestration/canonicalCareerPortsAdapter.ts`, the `defa
 ### 1.5 Summary
 
 - **Canonical C4–C11 chain:** ✅ Fully wired in production via `interpretCareerV2`
-- **Orchestrator upstream chain:** ❌ NOT wired in production (structural → graph → networks → patterns → relevance → condition)
+- **Orchestrator upstream chain:** ✅ Wired through `buildCanonicalCareerFoundation` using precomputed canonical producer outputs
 - **Orchestrator ports:** ✅ Already wired to real engines via `defaultCareerOrchestrationPorts`
 - **Composition boundary:** ✅ `buildCanonicalCareerFoundation` created at `src/domain/career/orchestration/canonicalCareerFoundationBuilder.ts`
-- **Production wiring:** ❌ NOT wired into production — no production caller invokes `buildCanonicalCareerFoundation` yet
-- **Profession-producer consumption:** ❌ Deferred — foundation output not consumed by profession engine yet
+- **Production wiring:** ✅ `interpretCareerV2` invokes the foundation builder
+- **Profession producer:** ✅ `interpretCareerV2` invokes `buildCareerProfessionAnalysis` and carries its result or typed failure; direct consumption of foundation `resolvedMechanisms` by that producer is not established by this wiring
+
+> **Historical design snapshot:** Steps 2–4 below describe the initial proposal
+> before the production integration recorded under “Production Wiring
+> Implementation.” Future-tense decisions, non-goals, and code examples in those
+> steps are not the current implementation where they conflict with the current
+> status above or the later implementation record.
 
 ## Step 2: Integration Boundary Design
 
@@ -292,7 +305,7 @@ From `src/domain/career/orchestration/canonicalCareerPortsAdapter.ts`, the `defa
 
 ### 2.3 Foundation Output Consumption
 
-**Decision:** The `CanonicalCareerFoundation` output (specifically `resolvedMechanisms[].candidate` as `CareerMechanismCandidate[]`) will later feed P2-08A `DefaultCareerExpressionResolver.resolve` and the profession engine.
+**Historical decision:** The `CanonicalCareerFoundation` output (specifically `resolvedMechanisms[].candidate` as `CareerMechanismCandidate[]`) was intended to feed P2-08A `DefaultCareerExpressionResolver.resolve` and the profession engine. The current interpreter invokes the profession producer, but this alone does not establish direct consumption of the foundation mechanisms.
 
 **Contract and Identity/Provenance Preservation Rules:**
 - The foundation output must preserve all identity keys, rule IDs, and source IDs from the producer chain
@@ -300,7 +313,7 @@ From `src/domain/career/orchestration/canonicalCareerPortsAdapter.ts`, the `defa
 - Identity mappings remain empty (`[]`) with diagnostic `ORCHESTRATION_IDENTITY_MAPPINGS_DEFERRED`
 - Dispositor contexts remain unavailable unless explicitly enabled via configuration
 
-**NOT implemented in this milestone:** The consumption of foundation output by P2-08A and the profession engine is deferred to a future milestone. This milestone only defines the contract and preservation rules.
+**Historical status:** Direct consumption of foundation output by P2-08A and the profession engine was deferred in the original milestone. Do not confuse that specific data-flow gap with the now-wired profession producer call.
 
 ### 2.4 D10 Namespace Reconciliation
 
@@ -310,11 +323,11 @@ From `src/domain/career/orchestration/canonicalCareerPortsAdapter.ts`, the `defa
 - Never infer disqualification from missing data
 - Cross-stage identity mappings remain empty with diagnostic
 
-### 2.5 Dispositor Contexts
+### 2.5 Dispositor Contexts (Historical Configuration Proposal; Superseded)
 
 **Decision:** Dispositor contexts implemented via two-pass orchestration (feature flag `enableDispositorContexts`).
 
-- Default `false` in production to preserve current behavior
+- Standalone builder default `false`; production explicitly opts in with `enableDispositorContexts: true`
 - When `enableDispositorContexts=true`, builder runs two-pass orchestration:
   - Pass 1: orchestrate without contexts to get resolved mechanisms
   - Build dispositor contexts from resolved mechanisms via `defaultCareerDispositorContextFactory.create`
@@ -377,7 +390,7 @@ Create `src/domain/career/orchestration/canonicalCareerFoundationBuilder.test.ts
 - Asserts: patterns/qualifications/mechanisms are populated, identities/provenance are preserved, missing data is represented explicitly
 - Regression test asserting that `interpretCareerV2`'s existing C4–C11 conclusion, `conclusionData`, reasoning trace, and evidence set are UNCHANGED
 
-## Step 4: Verification
+## Step 4: Verification (Historical Milestone Instructions)
 
 ### 4.1 Lint
 
@@ -396,9 +409,9 @@ Report exact pass/fail counts and the tested commit SHA.
 
 ### 4.3 CI Status
 
-Keep the P2-11G doc status as `IMPLEMENTED — VERIFICATION PENDING` until CI is observable via remote workflow results.
+The pending status below describes the earlier milestone revision only. Current candidate changes are uncommitted and have no exact-SHA remote CI/browser result; see the current status at the top and the Gate-1 audit.
 
-## Explicit Non-Goals
+## Explicit Non-Goals (Original Milestone Scope; Historical)
 
 This milestone does NOT:
 - Implement `buildCareerProfessionAnalysis` wiring
@@ -453,9 +466,9 @@ The following changes were made to wire the canonical career foundation builder 
 6. **career-v2-golden.fixture.ts**:
    - Updated `buildCareerConclusionData` call to pass `undefined` for `canonicalCareerFoundation` (golden fixture doesn't include foundation)
 
-### Dispositor Contexts Blocker
+### Dispositor Contexts Blocker (Historical; Superseded by Two-Pass Wiring)
 
-Dispositor contexts remain deferred with documented blocker:
+The following blocker was recorded before the two-pass implementation:
 - Dispositor contexts depend on resolved mechanisms from the orchestrator
 - The builder currently invokes the orchestrator once, producing mechanisms
 - To build dispositor contexts, we would need mechanisms first
