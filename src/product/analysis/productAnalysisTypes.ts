@@ -861,6 +861,7 @@ export interface AiProductState {
   readonly status: 'AVAILABLE' | 'UNAVAILABLE' | 'GENERATING' | 'FAILED';
   readonly explanation?: string;
   readonly conclusion?: string;
+  readonly explanationResult?: import('../../ai/browser').AiExplanationResult;
   readonly providerInfo?: {
     readonly name?: string;
     readonly mode?: string;

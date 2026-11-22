@@ -14,13 +14,25 @@ import {
   type RemoteRetryPolicy
 } from './RemoteRetryPolicy';
 
-function sleep(delayMs: number): Promise<void> {
+function sleep(delayMs: number, signal?: AbortSignal): Promise<void> {
   if (delayMs <= 0) {
     return Promise.resolve();
   }
 
-  return new Promise((resolve) => {
-    setTimeout(resolve, delayMs);
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(signal.reason ?? new Error('AI request was cancelled.'));
+      return;
+    }
+    const timeout = setTimeout(() => {
+      signal?.removeEventListener('abort', abort);
+      resolve();
+    }, delayMs);
+    const abort = () => {
+      clearTimeout(timeout);
+      reject(signal?.reason ?? new Error('AI request was cancelled.'));
+    };
+    signal?.addEventListener('abort', abort, { once: true });
   });
 }
 
@@ -56,13 +68,17 @@ export class ReliableAiProvider implements AiProvider {
     return this.provider.getStatus();
   }
 
-  async generate(request: AiRequest): Promise<AiResponse> {
+  async generate(request: AiRequest, signal?: AbortSignal): Promise<AiResponse> {
     let attempt = 1;
 
     while (true) {
       try {
-        return await this.provider.generate(request);
+        if (signal?.aborted) {
+          throw signal.reason ?? new Error('AI request was cancelled.');
+        }
+        return await this.provider.generate(request, signal);
       } catch (error) {
+        if (signal?.aborted) throw signal.reason ?? error;
         const decision = classifyRemoteRetry(
           error,
           attempt,
@@ -74,7 +90,7 @@ export class ReliableAiProvider implements AiProvider {
         }
 
         const delayMs = calculateRetryDelayMs(attempt, this.policy);
-        await sleep(delayMs);
+        await sleep(delayMs, signal);
 
         attempt += 1;
       }

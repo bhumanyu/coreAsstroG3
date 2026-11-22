@@ -25,6 +25,12 @@ import {
   PBA10_TEMPORAL_GOLDENS
 } from '../../test/fixtures/pba10SelectedPeriodFixtures';
 
+const successfulExplanationOutcome = {
+  providerExecutionOutcome: 'SUCCESS' as const,
+  evidenceResolutionOutcome: 'SUCCESS' as const,
+  unresolvedEvidenceCount: 0
+};
+
 describe('ProductAnalysisService integration (PBA-07)', () => {
   let service: ProductAnalysisService;
 
@@ -1068,6 +1074,7 @@ describe('ProductAnalysisService integration (PBA-07)', () => {
       // Stub runAiExplanation with a known success result
       const mockSuccessResult = {
         kind: 'SUCCESS' as const,
+        ...successfulExplanationOutcome,
         requestId: 'test-request-id',
         task: 'SELECTED_PERIOD_ANALYSIS' as const,
         status: 'SUCCESS' as const,
@@ -1212,6 +1219,7 @@ describe('ProductAnalysisService integration (PBA-07)', () => {
         // Return a mock successful response
         return {
           kind: 'SUCCESS' as const,
+          ...successfulExplanationOutcome,
           requestId: 'test-request-id',
           task: 'SELECTED_PERIOD_ANALYSIS' as const,
           status: 'SUCCESS' as const,
@@ -1433,6 +1441,7 @@ describe('ProductAnalysisService integration (PBA-07)', () => {
         // Return a mock successful response
         return {
           kind: 'SUCCESS' as const,
+          ...successfulExplanationOutcome,
           requestId: 'test-request-id',
           task: 'SELECTED_PERIOD_ANALYSIS' as const,
           status: 'SUCCESS' as const,
@@ -1550,6 +1559,7 @@ describe('ProductAnalysisService integration (PBA-07)', () => {
         // Return a mock successful response
         return {
           kind: 'SUCCESS' as const,
+          ...successfulExplanationOutcome,
           requestId: 'test-request-id',
           task: 'SELECTED_PERIOD_ANALYSIS' as const,
           status: 'SUCCESS' as const,
@@ -1603,6 +1613,7 @@ describe('ProductAnalysisService integration (PBA-07)', () => {
       const aiExplanationModule = await import('../../ai/product/aiExplanationService');
       const aiExplanationSpy = vi.spyOn(aiExplanationModule, 'runAiExplanation').mockImplementation(async (options) => ({
         kind: 'SUCCESS' as const,
+        ...successfulExplanationOutcome,
         requestId: `snapshot-${options.task}`,
         task: options.task,
         status: 'SUCCESS' as const,

@@ -35,8 +35,13 @@ export class AiRouter {
    */
   async route(
     request: AiRequest,
-    options: AiRoutingOptions = {}
+    options: AiRoutingOptions = {},
+    signal?: AbortSignal
   ): Promise<AiRoutingResult> {
+    if (signal?.aborted) {
+      throw signal.reason ?? new Error('AI request was cancelled.');
+    }
+
     const allProviders = this.registry.list();
     if (allProviders.length === 0) {
       throw new AiRoutingError(
@@ -75,7 +80,7 @@ export class AiRouter {
       const selectionReason: AiProviderSelectionReason = selection.reason;
 
       try {
-        const rawResponse = await provider.generate(request);
+        const rawResponse = await provider.generate(request, signal);
 
         const decoratedResponse = decorateAiResponse(rawResponse, {
           providerId: provider.identity.id,
@@ -99,6 +104,9 @@ export class AiRouter {
           response: decoratedResponse
         });
       } catch (error) {
+        if (signal?.aborted) {
+          throw signal.reason ?? error;
+        }
         executionErrors.push({ providerId: candidate.providerId, error });
 
         if (!allowFallback) {

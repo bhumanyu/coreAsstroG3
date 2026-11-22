@@ -75,6 +75,49 @@ describe('ProductAnalysisReportView', () => {
     expect(screen.getByRole('region', { name: 'Wealth — CW-05 conclusion' })).toHaveTextContent('Partial');
   });
 
+  it('keeps canonical report available when its downstream AI explanation fails', () => {
+    const base = createProductAnalysis();
+    const explanationResult = {
+      kind: 'ERROR' as const,
+      requestId: 'ai-error-1',
+      task: 'LIFE_ANALYSIS_EXPLANATION' as const,
+      status: 'ERROR' as const,
+      message: 'Provider unavailable',
+      providerExecutionOutcome: 'ERROR' as const,
+      evidenceResolutionOutcome: 'NOT_AVAILABLE' as const,
+      unresolvedEvidenceCount: 0,
+      providerId: 'test-provider',
+      providerName: 'Test Provider',
+      providerKind: 'LOCAL_RULES' as const,
+      routingMode: 'LOCAL_ONLY' as const,
+      promptVersion: 'test-prompt',
+      warnings: []
+    };
+    const analysis = {
+      ...base,
+      ai: {
+        ...base.ai,
+        status: 'FAILED' as const,
+        explanationResult
+      }
+    };
+
+    render(<ProductAnalysisReportView analysis={analysis} />);
+
+    const report = screen.getByTestId('product-analysis-report');
+    const aiExplanation = screen.getByTestId('product-ai-explanation');
+    expect(aiExplanation).toHaveAttribute('data-analysis-id', report.getAttribute('data-analysis-id'));
+    expect(screen.getByRole('region', { name: 'Career — C11 conclusion' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Wealth — CW-05 conclusion' })).toBeInTheDocument();
+    expect(within(aiExplanation).getByTestId('ai-explanation-status-axes'))
+      .toHaveAttribute('data-task', 'LIFE_ANALYSIS_EXPLANATION');
+    expect(within(aiExplanation).getByTestId('ai-explanation-status-axes')).toHaveTextContent('Error');
+    expect(within(aiExplanation).getByTestId('ai-explanation-status-axes')).toHaveTextContent('Available');
+    expect(aiExplanation).toHaveTextContent('AI provider: Test Provider (LOCAL_RULES)');
+    expect(aiExplanation).toHaveTextContent('Routing: LOCAL_ONLY');
+    expect(aiExplanation).toHaveTextContent('LIFE_ANALYSIS_EXPLANATION');
+  });
+
   it('resolves Wealth report copy in Hindi from the active locale', async () => {
     await i18n.changeLanguage('hi');
     try {

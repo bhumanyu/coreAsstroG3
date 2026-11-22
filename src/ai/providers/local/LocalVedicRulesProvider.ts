@@ -44,7 +44,8 @@ export class LocalVedicRulesProvider implements AiProvider {
   }
 
   /**
-   * Asynchronously generates an AiResponse conforming to the AiProvider interface.
+   * Synchronous rule evaluation cannot be interrupted mid-call; the router
+   * still stops waiting for this provider after its request timeout.
    */
   async generate(request: AiRequest): Promise<AiResponse> {
     const reasoning = this.reason(request);

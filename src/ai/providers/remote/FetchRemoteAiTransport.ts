@@ -8,13 +8,17 @@ import type {
 export class FetchRemoteAiTransport implements RemoteAiTransport {
   async send(
     request: RemoteAiHttpRequest,
-    timeoutMs: number
+    timeoutMs: number,
+    signal?: AbortSignal
   ): Promise<RemoteAiHttpResponse> {
     if (timeoutMs <= 0) {
       throw new RemoteAiError(
         'INVALID_CONFIGURATION',
         'Remote AI timeout must be greater than zero.'
       );
+    }
+    if (signal?.aborted) {
+      throw signal.reason ?? new Error('Remote AI request was cancelled.');
     }
 
     let serializedBody: string;
@@ -28,7 +32,17 @@ export class FetchRemoteAiTransport implements RemoteAiTransport {
     }
 
     const controller = new AbortController();
-    const timeoutHandle = setTimeout(() => controller.abort(), timeoutMs);
+    let timedOut = false;
+    const abortFromCaller = () => controller.abort(signal?.reason);
+    if (signal?.aborted) {
+      abortFromCaller();
+    } else {
+      signal?.addEventListener('abort', abortFromCaller, { once: true });
+    }
+    const timeoutHandle = setTimeout(() => {
+      timedOut = true;
+      controller.abort(new Error('Remote AI request timed out.'));
+    }, timeoutMs);
 
     try {
       const response = await fetch(request.url, {
@@ -84,13 +98,24 @@ export class FetchRemoteAiTransport implements RemoteAiTransport {
         throw error;
       }
 
+      if (signal?.aborted) {
+        throw signal.reason ?? error;
+      }
+
+      if (timedOut) {
+        throw new RemoteAiError(
+          'TIMEOUT',
+          `Remote AI request timed out after ${timeoutMs}ms.`
+        );
+      }
+
       if (
         (error instanceof DOMException && error.name === 'AbortError') ||
         (error instanceof Error && error.name === 'AbortError')
       ) {
         throw new RemoteAiError(
           'TIMEOUT',
-          `Remote AI request timed out after ${timeoutMs}ms.`
+          'Remote AI request was cancelled.'
         );
       }
 
@@ -103,6 +128,7 @@ export class FetchRemoteAiTransport implements RemoteAiTransport {
       );
     } finally {
       clearTimeout(timeoutHandle);
+      signal?.removeEventListener('abort', abortFromCaller);
     }
   }
 }

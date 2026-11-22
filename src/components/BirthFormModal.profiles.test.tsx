@@ -1,10 +1,11 @@
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { BirthFormModal } from './BirthFormModal';
 import { ChartProfileService } from '../features/chart-profiles/chartProfileService';
 import { DEFAULT_BIRTH_DETAILS } from '../app/AppState';
 import { AyanamsaType, type BirthDetails } from '../types';
+import type { ChartProfile } from '../features/chart-profiles/chartProfileSchema';
 
 const currentDetails = DEFAULT_BIRTH_DETAILS;
 
@@ -24,6 +25,7 @@ function renderModal(service?: ChartProfileService) {
 }
 
 afterEach(() => {
+  vi.useRealTimers();
   window.localStorage.clear();
 });
 
@@ -124,5 +126,99 @@ describe('BirthFormModal saved chart profiles', () => {
     expect(onSave).toHaveBeenCalledTimes(1);
     expect(await screen.findByRole('alert')).toHaveTextContent('Profile limit reached');
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1), { timeout: 4000 });
+  });
+
+  it('clears a profile-save warning when a saved chart profile is selected', () => {
+    const savedProfile: ChartProfile = {
+      id: 'existing-profile',
+      label: 'Existing chart',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+      birthDetails: currentDetails
+    };
+    const service = {
+      listProfiles: () => ({ ok: true as const, value: [savedProfile] }),
+      migrateProfileStore: () => ({ ok: true as const, value: [savedProfile] }),
+      saveProfile: () => ({ ok: false as const, error: 'LIMIT_REACHED' as const }),
+      deleteProfile: () => ({ ok: true as const, value: undefined })
+    } as unknown as ChartProfileService;
+    renderModal(service);
+
+    fireEvent.click(screen.getByRole('checkbox', { name: /save as chart profile/i }));
+    fireEvent.click(screen.getByRole('button', { name: /calculate chart/i }));
+    expect(screen.getByText(/Profile limit reached/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Existing chart' }));
+    expect(screen.queryByText(/Profile limit reached/)).not.toBeInTheDocument();
+  });
+
+  it('clears a prior profile-save warning after the next successful save', () => {
+    const savedProfile: ChartProfile = {
+      id: 'successful-profile',
+      label: 'CoreAstro Test Chart',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+      birthDetails: currentDetails
+    };
+    const saveProfile = vi.fn()
+      .mockReturnValueOnce({ ok: false as const, error: 'LIMIT_REACHED' as const })
+      .mockReturnValueOnce({ ok: true as const, value: savedProfile });
+    const service = {
+      listProfiles: () => ({ ok: true as const, value: [] }),
+      migrateProfileStore: () => ({ ok: true as const, value: [] }),
+      saveProfile,
+      deleteProfile: () => ({ ok: true as const, value: undefined })
+    } as unknown as ChartProfileService;
+    renderModal(service);
+
+    fireEvent.click(screen.getByRole('checkbox', { name: /save as chart profile/i }));
+    fireEvent.click(screen.getByRole('button', { name: /calculate chart/i }));
+    expect(screen.getByText(/Profile limit reached/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /calculate chart/i }));
+    expect(screen.queryByText(/Profile limit reached/)).not.toBeInTheDocument();
+  });
+
+  it('ignores stale warning-close timers and announces the active warning after dialog close', () => {
+    vi.useFakeTimers();
+    const service = {
+      listProfiles: () => ({ ok: true as const, value: [] }),
+      migrateProfileStore: () => ({ ok: true as const, value: [] }),
+      saveProfile: () => ({ ok: false as const, error: 'LIMIT_REACHED' as const }),
+      deleteProfile: () => ({ ok: true as const, value: undefined })
+    } as unknown as ChartProfileService;
+    const onSave = vi.fn();
+    const onClose = vi.fn();
+    const Harness: React.FC = () => {
+      const [isOpen, setIsOpen] = React.useState(true);
+      return (
+        <BirthFormModal
+          isOpen={isOpen}
+          onClose={() => {
+            onClose();
+            setIsOpen(false);
+          }}
+          currentDetails={currentDetails}
+          onSave={onSave}
+          service={service}
+        />
+      );
+    };
+    const view = render(<Harness />);
+
+    fireEvent.click(screen.getByRole('checkbox', { name: /save as chart profile/i }));
+    fireEvent.click(screen.getByRole('button', { name: /calculate chart/i }));
+    act(() => vi.advanceTimersByTime(800));
+    fireEvent.click(screen.getByRole('button', { name: /calculate chart/i }));
+    act(() => vi.advanceTimersByTime(800));
+
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    act(() => vi.advanceTimersByTime(800));
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('Profile limit reached');
+    view.unmount();
   });
 });

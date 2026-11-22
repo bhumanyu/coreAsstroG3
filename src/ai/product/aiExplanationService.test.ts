@@ -86,6 +86,31 @@ describe('runAiExplanation', () => {
     }
   });
 
+  it('keeps the production invocation local-only unless remote routing is explicitly enabled', async () => {
+    const remoteGenerate = vi.fn(async () => {
+      throw new Error('Remote provider must not run without opt-in.');
+    });
+    const remoteProvider: AiProvider = {
+      identity: { id: 'test-remote-default', name: 'Test remote', kind: 'REMOTE_LLM' },
+      capabilities: ['CHART_SYNTHESIS', 'STRUCTURED_OUTPUT'],
+      getStatus: () => ({ availability: 'AVAILABLE' }),
+      generate: remoteGenerate
+    };
+
+    const result = await runAiExplanation(createTestOptions({
+      task: 'CHART_SYNTHESIS',
+      router: createDefaultAiRouter({ remoteProvider })
+    }));
+
+    expect(remoteGenerate).not.toHaveBeenCalled();
+    expect(result.kind).toBe('SUCCESS');
+    if (result.kind === 'SUCCESS') {
+      expect(result.providerId).toBe('local-vedic-rules');
+      expect(result.routingMode).toBe('LOCAL_ONLY');
+      expect(result.fallbackUsed).toBe(false);
+    }
+  });
+
   it('builds a local chart synthesis explanation', async () => {
     const result = await runAiExplanation(createTestOptions({
       task: 'CHART_SYNTHESIS'
@@ -621,6 +646,8 @@ describe('runAiExplanation', () => {
       expect(result.message).toBe('AI explanation returned an invalid structured response.');
       expect(result.warnings).toContain('Malformed structured AI output was rejected; canonical results remain unchanged.');
       expect(result.warnings).toContain('Provider warning');
+      expect(result.providerName).toBe('Mock Provider');
+      expect(result.routingMode).toBe('LOCAL_ONLY');
     }
   });
 
@@ -931,13 +958,13 @@ describe('runAiExplanation', () => {
             structuredOutput: {
               status: 'SUCCESS',
               conclusion: 'Selected period analysis shows activation.',
-              supportingEvidenceIds: ['ev-1', 'ev-3', 'ev-4', 'ev-invented'],
+              supportingEvidenceIds: ['ev-1', 'key-1', 'ev-3', 'ev-4', 'ev-invented'],
               challengingEvidenceIds: [],
               unresolvedQuestions: [],
               warnings: [],
               likelyThemes: ['Measured progress'],
               supportingReasons: [
-                { text: 'A grounded reason.', evidenceIds: groundedReasonEvidenceId ? [groundedReasonEvidenceId] : [] },
+                { text: 'A grounded reason.', evidenceIds: ['key-1'] },
                 { text: 'An unresolved reason.', evidenceIds: ['ev-invented'] }
               ],
               risks: ['Avoid overextension.'],
@@ -957,11 +984,14 @@ describe('runAiExplanation', () => {
       }
     };
 
-    const result = await runAiExplanation(createTestOptions({
+    const explanationOptions = createTestOptions({
       task: 'SELECTED_PERIOD_ANALYSIS',
-      selectedPeriod: mockSelectedPeriod,
+      selectedPeriod: mockSelectedPeriod
+    });
+    const result = await runAiExplanation({
+      ...explanationOptions,
       router: mockRouter
-    }));
+    });
 
     // Verify success
     expect(result.kind).toBe('SUCCESS');
@@ -978,6 +1008,22 @@ describe('runAiExplanation', () => {
       for (const id of allResolvedIds) {
         expect(availableIds).toContain(id);
       }
+      for (const reference of result.supportingEvidence) {
+        const matches = mockSelectedPeriod.evidence.filter((candidate: any) =>
+          candidate.evidenceId === reference.referenceId ||
+          candidate.identityKey === reference.referenceId
+        );
+        expect(matches).toHaveLength(1);
+        expect(matches[0].evidenceId).toBe(reference.evidence.id);
+      }
+      expect(result.supportingEvidence).toContainEqual(expect.objectContaining({
+        referenceId: 'key-1',
+        referenceNamespace: 'IDENTITY_KEY'
+      }));
+      expect(result.supportingEvidence).toContainEqual(expect.objectContaining({
+        referenceId: 'ev-1',
+        referenceNamespace: 'SELECTED_PERIOD_INDEX'
+      }));
 
       // Assert the invented ID is NOT in resolved supporting evidence
       expect(resolvedSupportingIds).not.toContain('ev-invented');
@@ -991,8 +1037,17 @@ describe('runAiExplanation', () => {
       expect(unresolvedText).toContain('ev-invented');
       expect(groundedReasonEvidenceId).toBeTruthy();
       expect(result.likelyThemes).toEqual(['Measured progress']);
-      expect(result.supportingReasons).toEqual([
-        { text: 'A grounded reason.', evidenceIds: [groundedReasonEvidenceId] }
+      expect(result.supportingReasons).toHaveLength(1);
+      expect(result.supportingReasons?.[0].text).toBe('A grounded reason.');
+      expect(result.supportingReasons?.[0].evidenceIds).toEqual(
+        result.supportingReasons?.[0].evidenceReferences.map((reference) => reference.referenceId)
+      );
+      expect(result.supportingReasons?.[0].evidenceReferences).toEqual([
+        expect.objectContaining({
+          referenceId: 'key-1',
+          referenceNamespace: 'IDENTITY_KEY',
+          evidence: expect.objectContaining({ id: 'ev-1' })
+        })
       ]);
       expect(result.warnings).toContain(
         'One or more supporting reasons referenced unresolved evidence; those references were omitted.'
@@ -1003,6 +1058,159 @@ describe('runAiExplanation', () => {
       expect(result.risks).toEqual(['Avoid overextension.']);
       expect(result.uncertainties).toEqual(['Some inputs remain incomplete.']);
       expect(result.practicalFocus).toEqual(['Review current commitments.']);
+      for (const reference of result.supportingEvidence) {
+        const independentlyResolved = await runAiExplanation({
+          ...explanationOptions,
+          router: createStructuredTestRouter({
+            status: 'SUCCESS',
+            conclusion: 'Independent selected-period reference check.',
+            supportingEvidenceIds: [reference.referenceId],
+            challengingEvidenceIds: [],
+            unresolvedQuestions: [],
+            warnings: []
+          })
+        });
+        expect(independentlyResolved.kind).toBe('SUCCESS');
+        if (independentlyResolved.kind === 'SUCCESS') {
+          expect(independentlyResolved.supportingEvidence).toContainEqual(
+            expect.objectContaining({
+              referenceId: reference.referenceId,
+              referenceNamespace: reference.referenceNamespace,
+              evidence: expect.objectContaining({ id: reference.evidence.id })
+            })
+          );
+        }
+      }
+    }
+
+    const duplicateKeyPeriod = {
+      ...mockSelectedPeriod,
+      evidence: [
+        ...mockSelectedPeriod.evidence,
+        { ...mockSelectedPeriod.evidence[0], evidenceId: 'ev-duplicate-key' }
+      ],
+      availableEvidence: [
+        ...mockSelectedPeriod.availableEvidence,
+        { ...mockSelectedPeriod.availableEvidence[0], id: 'ev-duplicate-key' }
+      ]
+    };
+    const duplicateKeyResult = await runAiExplanation({
+      ...createTestOptions({
+        task: 'SELECTED_PERIOD_ANALYSIS',
+        selectedPeriod: duplicateKeyPeriod
+      }),
+      router: createStructuredTestRouter({
+        status: 'SUCCESS',
+        conclusion: 'A duplicated selected-period identity must remain unresolved.',
+        supportingEvidenceIds: ['key-1'],
+        challengingEvidenceIds: [],
+        unresolvedQuestions: [],
+        warnings: []
+      })
+    });
+    expect(duplicateKeyResult.kind).toBe('SUCCESS');
+    if (duplicateKeyResult.kind === 'SUCCESS') {
+      expect(duplicateKeyResult.status).toBe('PARTIAL');
+      expect(duplicateKeyResult.supportingEvidence).toEqual([]);
+      expect(duplicateKeyResult.unresolvedQuestions.join(' ')).toContain('key-1');
+    }
+
+    const unclassifiedReferencePeriod = {
+      ...mockSelectedPeriod,
+      evidence: mockSelectedPeriod.evidence.map((reference: any) =>
+        reference.evidenceId === 'ev-1'
+          ? { ...reference, classification: undefined, polarity: undefined }
+          : reference
+      )
+    };
+    const unclassifiedReferenceResult = await runAiExplanation({
+      ...createTestOptions({
+        task: 'SELECTED_PERIOD_ANALYSIS',
+        selectedPeriod: unclassifiedReferencePeriod
+      }),
+      router: createStructuredTestRouter({
+        status: 'SUCCESS',
+        conclusion: 'A period claim needs an explicit canonical classification.',
+        supportingEvidenceIds: ['ev-1'],
+        challengingEvidenceIds: [],
+        unresolvedQuestions: [],
+        warnings: []
+      })
+    });
+    expect(unclassifiedReferenceResult.kind).toBe('SUCCESS');
+    if (unclassifiedReferenceResult.kind === 'SUCCESS') {
+      expect(unclassifiedReferenceResult.status).toBe('PARTIAL');
+      expect(unclassifiedReferenceResult.supportingEvidence).toEqual([]);
+      expect(unclassifiedReferenceResult.unresolvedQuestions.join(' ')).toContain('ev-1');
+    }
+
+    const occurrenceCollisionOptions = createTestOptions({
+      task: 'SELECTED_PERIOD_ANALYSIS',
+      selectedPeriod: mockSelectedPeriod
+    });
+    const evidenceOwner = occurrenceCollisionOptions.domainInterpretations.find(
+      (interpretation) => interpretation.evidence.length > 0
+    );
+    expect(evidenceOwner).toBeDefined();
+    if (evidenceOwner) {
+      const sourceEvidence = evidenceOwner.evidence[0];
+      const conflictingOccurrence = Object.freeze({
+        ...sourceEvidence,
+        id: 'ev-1',
+        identityKey: 'selected-period-collision-occurrence',
+        statement: 'Conflicting occurrence for selected-period index.'
+      });
+      const domainInterpretations = occurrenceCollisionOptions.domainInterpretations.map(
+        (interpretation) => interpretation === evidenceOwner
+          ? Object.freeze({
+              ...interpretation,
+              evidence: Object.freeze([...interpretation.evidence, conflictingOccurrence])
+            })
+          : interpretation
+      );
+      const occurrenceCollisionResult = await runAiExplanation({
+        ...occurrenceCollisionOptions,
+        domainInterpretations,
+        router: createStructuredTestRouter({
+          status: 'SUCCESS',
+          conclusion: 'A cross-namespace collision must remain unresolved.',
+          supportingEvidenceIds: ['ev-1'],
+          challengingEvidenceIds: [],
+          unresolvedQuestions: [],
+          warnings: []
+        })
+      });
+      expect(occurrenceCollisionResult.kind).toBe('SUCCESS');
+      if (occurrenceCollisionResult.kind === 'SUCCESS') {
+        expect(occurrenceCollisionResult.status).toBe('PARTIAL');
+        expect(occurrenceCollisionResult.supportingEvidence).toEqual([]);
+        expect(occurrenceCollisionResult.unresolvedQuestions.join(' ')).toContain('ev-1');
+      }
+    }
+
+    const selectedPeriodIdCollision = {
+      ...mockSelectedPeriod,
+      period: { ...mockSelectedPeriod.period, selectedPeriodId: 'ev-1' }
+    };
+    const selectedPeriodIdCollisionResult = await runAiExplanation({
+      ...createTestOptions({
+        task: 'SELECTED_PERIOD_ANALYSIS',
+        selectedPeriod: selectedPeriodIdCollision
+      }),
+      router: createStructuredTestRouter({
+        status: 'SUCCESS',
+        conclusion: 'A period identifier cannot be evidence.',
+        supportingEvidenceIds: ['ev-1'],
+        challengingEvidenceIds: [],
+        unresolvedQuestions: [],
+        warnings: []
+      })
+    });
+    expect(selectedPeriodIdCollisionResult.kind).toBe('SUCCESS');
+    if (selectedPeriodIdCollisionResult.kind === 'SUCCESS') {
+      expect(selectedPeriodIdCollisionResult.status).toBe('PARTIAL');
+      expect(selectedPeriodIdCollisionResult.supportingEvidence).toEqual([]);
+      expect(selectedPeriodIdCollisionResult.unresolvedQuestions.join(' ')).toContain('ev-1');
     }
   });
 
@@ -1637,7 +1845,7 @@ describe('A06 — AI execution independence and grounding', () => {
         expect(result.supportingEvidence).toEqual(expect.arrayContaining([
           expect.objectContaining({
             referenceId: c11EvidenceId,
-            referenceNamespace: 'IDENTITY',
+            referenceNamespace: 'CANONICAL_C11_ID',
             evidence: expect.objectContaining({ identityKey: c11EvidenceId })
           })
         ]));
@@ -1733,13 +1941,20 @@ describe('A06 — AI execution independence and grounding', () => {
     const failed = await runAiExplanation({ ...options, router: throwingRouter });
     expect(failed.kind).toBe('ERROR');
 
-    const hangingRouter = createA06Router(() => new Promise<AiResponse>(() => undefined));
+    let timeoutSignal: AbortSignal | undefined;
+    const hangingRouter = {
+      route: (_request: AiRequest, _options: unknown, signal?: AbortSignal) => {
+        timeoutSignal = signal;
+        return new Promise<never>(() => undefined);
+      }
+    } as unknown as AiRouter;
     const timedOut = await runAiExplanation({
       ...options,
       router: hangingRouter,
       providerTimeoutMs: 5
     });
     expect(timedOut.kind).toBe('ERROR');
+    expect(timeoutSignal?.aborted).toBe(true);
   });
 
   it('returns PARTIAL for unknown evidence IDs and preserves canonical deterministic inputs', async () => {
@@ -1893,6 +2108,244 @@ describe('A06 — AI execution independence and grounding', () => {
       expect(result.warnings).toContain(
         'One or more evidence references could not be resolved; those references were omitted.'
       );
+    }
+  });
+
+  it('emits exact, independently resolvable identity-key references for evidence and reasons', async () => {
+    const options = createTestOptions({ task: 'LIFE_ANALYSIS_EXPLANATION' });
+    const context = buildProductAiContext(options.horoscope, {
+      domainInterpretations: options.domainInterpretations,
+      lifeAnalysis: options.lifeAnalysis,
+      temporalState: options.temporalState
+    });
+    const candidate = context.evidence.find((item) =>
+      item.effect === 'SUPPORT' &&
+      item.identityKey &&
+      item.identityKey !== item.id &&
+      context.evidence.filter((other) => other.identityKey === item.identityKey).length === 1
+    );
+    expect(candidate?.identityKey).toBeTruthy();
+    if (!candidate?.identityKey) return;
+
+    const result = await runAiExplanation({
+      ...options,
+      router: createStructuredTestRouter({
+        status: 'SUCCESS',
+        conclusion: 'Identity-key reference test.',
+        supportingEvidenceIds: [candidate.identityKey],
+        challengingEvidenceIds: [],
+        unresolvedQuestions: [],
+        warnings: [],
+        supportingReasons: [{ text: 'Identity-key reason.', evidenceIds: [candidate.identityKey] }]
+      })
+    });
+
+    expect(result.kind).toBe('SUCCESS');
+    if (result.kind !== 'SUCCESS') return;
+    expect(result.supportingEvidence).toContainEqual(expect.objectContaining({
+      referenceId: candidate.identityKey,
+      referenceNamespace: 'IDENTITY_KEY',
+      evidence: expect.objectContaining({ id: candidate.id })
+    }));
+    expect(result.supportingReasons?.[0].evidenceIds).toEqual(
+      result.supportingReasons?.[0].evidenceReferences.map((reference) => reference.referenceId)
+    );
+
+    const emittedReferences = [
+      ...result.supportingEvidence,
+      ...(result.supportingReasons?.flatMap((reason) => reason.evidenceReferences) ?? [])
+    ];
+    for (const reference of emittedReferences) {
+      const independentlyResolved = await runAiExplanation({
+        ...options,
+        router: createStructuredTestRouter({
+          status: 'SUCCESS',
+          conclusion: 'Independent reference check.',
+          supportingEvidenceIds: [reference.referenceId],
+          challengingEvidenceIds: [],
+          unresolvedQuestions: [],
+          warnings: []
+        })
+      });
+      expect(independentlyResolved.kind).toBe('SUCCESS');
+      if (independentlyResolved.kind === 'SUCCESS') {
+        expect(independentlyResolved.supportingEvidence).toContainEqual(
+          expect.objectContaining({
+            referenceId: reference.referenceId,
+            referenceNamespace: reference.referenceNamespace,
+            evidence: expect.objectContaining({ id: reference.evidence.id })
+          })
+        );
+      }
+    }
+  });
+
+  it('rejects duplicate identity-key owners instead of selecting one occurrence', async () => {
+    const options = createTestOptions({ task: 'LIFE_ANALYSIS_EXPLANATION' });
+    const context = buildProductAiContext(options.horoscope, {
+      domainInterpretations: options.domainInterpretations,
+      lifeAnalysis: options.lifeAnalysis,
+      temporalState: options.temporalState
+    });
+    const candidate = context.evidence.find((item) =>
+      item.effect === 'SUPPORT' && item.identityKey && item.identityKey !== item.id
+    );
+    expect(candidate?.identityKey).toBeTruthy();
+    if (!candidate?.identityKey) return;
+    const owner = options.domainInterpretations.find((interpretation) =>
+      interpretation.evidence?.some((item) => item.identityKey === candidate.identityKey)
+    );
+    const ownedEvidence = owner?.evidence?.find((item) => item.identityKey === candidate.identityKey);
+    expect(owner).toBeDefined();
+    expect(ownedEvidence).toBeDefined();
+    if (!owner || !ownedEvidence) return;
+
+    const duplicatedEvidence = Object.freeze({
+      ...ownedEvidence,
+      id: `${ownedEvidence.id}-duplicate`
+    });
+    const domainInterpretations = options.domainInterpretations.map((interpretation) =>
+      interpretation === owner
+        ? Object.freeze({
+            ...interpretation,
+            evidence: Object.freeze([...(interpretation.evidence ?? []), duplicatedEvidence])
+          })
+        : interpretation
+    );
+    const result = await runAiExplanation({
+      ...options,
+      domainInterpretations,
+      router: createStructuredTestRouter({
+        status: 'SUCCESS',
+        conclusion: 'Duplicate identity key test.',
+        supportingEvidenceIds: [candidate.identityKey],
+        challengingEvidenceIds: [],
+        unresolvedQuestions: [],
+        warnings: []
+      })
+    });
+
+    expect(result.kind).toBe('SUCCESS');
+    if (result.kind === 'SUCCESS') {
+      expect(result.status).toBe('PARTIAL');
+      expect(result.supportingEvidence).toEqual([]);
+      expect(result.unresolvedQuestions.join(' ')).toContain(candidate.identityKey);
+    }
+  });
+
+  it('rejects occurrence and identity-key collisions for non-canonical references', async () => {
+    const options = createTestOptions({ task: 'LIFE_ANALYSIS_EXPLANATION' });
+    const context = buildProductAiContext(options.horoscope, {
+      domainInterpretations: options.domainInterpretations,
+      lifeAnalysis: options.lifeAnalysis,
+      temporalState: options.temporalState
+    });
+    const candidate = context.evidence.find((item) =>
+      item.effect === 'SUPPORT' && item.identityKey && item.identityKey !== item.id
+    );
+    expect(candidate?.identityKey).toBeTruthy();
+    if (!candidate?.identityKey) return;
+
+    const owner = options.domainInterpretations.find((interpretation) =>
+      interpretation.evidence.some((item) => item.id === candidate.id)
+    );
+    const sourceEvidence = owner?.evidence.find((item) => item.id === candidate.id);
+    expect(owner).toBeDefined();
+    expect(sourceEvidence).toBeDefined();
+    if (!owner || !sourceEvidence) return;
+
+    const collidingOccurrence = Object.freeze({
+      ...sourceEvidence,
+      id: candidate.identityKey,
+      identityKey: `${candidate.identityKey}:different-identity`,
+      statement: 'An occurrence collides with this identity key.'
+    });
+    const domainInterpretations = options.domainInterpretations.map((interpretation) =>
+      interpretation === owner
+        ? Object.freeze({
+            ...interpretation,
+            evidence: Object.freeze([...interpretation.evidence, collidingOccurrence])
+          })
+        : interpretation
+    );
+    const result = await runAiExplanation({
+      ...options,
+      domainInterpretations,
+      router: createStructuredTestRouter({
+        status: 'SUCCESS',
+        conclusion: 'A cross-namespace collision must remain unresolved.',
+        supportingEvidenceIds: [candidate.identityKey],
+        challengingEvidenceIds: [],
+        unresolvedQuestions: [],
+        warnings: []
+      })
+    });
+
+    expect(result.kind).toBe('SUCCESS');
+    if (result.kind === 'SUCCESS') {
+      expect(result.status).toBe('PARTIAL');
+      expect(result.supportingEvidence).toEqual([]);
+      expect(result.unresolvedQuestions.join(' ')).toContain(candidate.identityKey);
+    }
+  });
+
+  it('uses the documented canonical C11 identity precedence over a colliding occurrence ID', async () => {
+    const options = createTestOptions({ task: 'LIFE_ANALYSIS_EXPLANATION' });
+    const context = buildProductAiContext(options.horoscope, {
+      domainInterpretations: options.domainInterpretations,
+      lifeAnalysis: options.lifeAnalysis,
+      temporalState: options.temporalState
+    });
+    const canonicalId = context.career?.canonicalC11?.canonicalEvidenceIds[0];
+    expect(canonicalId).toBeTruthy();
+    if (!canonicalId) return;
+
+    const candidate = context.evidence.find((item) => item.identityKey === canonicalId);
+    expect(candidate).toBeDefined();
+    if (!candidate) return;
+    const owner = options.domainInterpretations.find((interpretation) =>
+      interpretation.evidence.some((item) => item.identityKey === canonicalId)
+    );
+    const sourceEvidence = owner?.evidence.find((item) => item.identityKey === canonicalId);
+    expect(owner).toBeDefined();
+    expect(sourceEvidence).toBeDefined();
+    if (!owner || !sourceEvidence) return;
+
+    const collidingOccurrence = Object.freeze({
+      ...sourceEvidence,
+      id: canonicalId,
+      identityKey: `${canonicalId}:occurrence`,
+      statement: 'A legacy occurrence ID collides with the canonical C11 ID.'
+    });
+    const domainInterpretations = options.domainInterpretations.map((interpretation) =>
+      interpretation === owner
+        ? Object.freeze({
+            ...interpretation,
+            evidence: Object.freeze([...interpretation.evidence, collidingOccurrence])
+          })
+        : interpretation
+    );
+    const result = await runAiExplanation({
+      ...options,
+      domainInterpretations,
+      router: createStructuredTestRouter({
+        status: 'SUCCESS',
+        conclusion: 'Canonical identity precedence test.',
+        supportingEvidenceIds: [canonicalId],
+        challengingEvidenceIds: [],
+        unresolvedQuestions: [],
+        warnings: []
+      })
+    });
+
+    expect(result.kind).toBe('SUCCESS');
+    if (result.kind === 'SUCCESS') {
+      expect(result.status).toBe('SUCCESS');
+      expect(result.supportingEvidence).toContainEqual(expect.objectContaining({
+        referenceId: canonicalId,
+        referenceNamespace: 'CANONICAL_C11_ID',
+        evidence: expect.objectContaining({ id: candidate.id })
+      }));
     }
   });
 
@@ -2051,6 +2504,13 @@ describe('A06 — AI execution independence and grounding', () => {
       task: 'SELECTED_PERIOD_ANALYSIS',
       selectedPeriod
     });
+    const canonicalSnapshot = () => JSON.stringify({
+      domainInterpretations: options.domainInterpretations,
+      lifeAnalysis: options.lifeAnalysis,
+      temporalState: options.temporalState,
+      selectedPeriod: options.selectedPeriod
+    });
+    const originalCanonicalSnapshot = canonicalSnapshot();
     let capturedContext: AiRequest['context'] | undefined;
     const router = {
       route: async (request: AiRequest) => {
@@ -2102,5 +2562,65 @@ describe('A06 — AI execution independence and grounding', () => {
       analysisAsOf: '2024-01-01T00:00:00Z',
       temporalRelation: 'FUTURE'
     });
+    expect(canonicalSnapshot()).toBe(originalCanonicalSnapshot);
+
+    const canonicalId = capturedContext!.career?.canonicalC11?.canonicalEvidenceIds[0];
+    expect(canonicalId).toBeTruthy();
+    if (canonicalId) {
+      const selectedPeriodIdCollision = {
+        ...selectedPeriod,
+        period: { ...selectedPeriod.period, selectedPeriodId: canonicalId }
+      };
+      const canonicalPeriodCollision = await runAiExplanation({
+        ...options,
+        task: 'LIFE_ANALYSIS_EXPLANATION',
+        selectedPeriod: selectedPeriodIdCollision,
+        router: createStructuredTestRouter({
+          status: 'SUCCESS',
+          conclusion: 'A canonical C11 ID cannot override a selected-period ID collision.',
+          supportingEvidenceIds: [canonicalId],
+          challengingEvidenceIds: [],
+          unresolvedQuestions: [],
+          warnings: []
+        })
+      });
+      expect(canonicalPeriodCollision.kind).toBe('SUCCESS');
+      if (canonicalPeriodCollision.kind === 'SUCCESS') {
+        expect(canonicalPeriodCollision.status).toBe('PARTIAL');
+        expect(canonicalPeriodCollision.supportingEvidence).toEqual([]);
+        expect(canonicalPeriodCollision.unresolvedQuestions.join(' ')).toContain(canonicalId);
+      }
+      expect(canonicalSnapshot()).toBe(originalCanonicalSnapshot);
+    }
+
+    const partial = await runAiExplanation({
+      ...options,
+      router: createStructuredTestRouter({
+        status: 'SUCCESS',
+        conclusion: 'Unknown evidence does not mutate canonical period data.',
+        supportingEvidenceIds: ['UNKNOWN_SELECTED_PERIOD_ID'],
+        challengingEvidenceIds: [],
+        unresolvedQuestions: [],
+        warnings: []
+      })
+    });
+    expect(partial.kind).toBe('SUCCESS');
+    if (partial.kind === 'SUCCESS') expect(partial.status).toBe('PARTIAL');
+    expect(canonicalSnapshot()).toBe(originalCanonicalSnapshot);
+
+    const failure = await runAiExplanation({
+      ...options,
+      router: { route: async () => { throw new Error('controlled selected-period failure'); } } as unknown as AiRouter
+    });
+    expect(failure.kind).toBe('ERROR');
+    expect(canonicalSnapshot()).toBe(originalCanonicalSnapshot);
+
+    const timeout = await runAiExplanation({
+      ...options,
+      providerTimeoutMs: 5,
+      router: { route: () => new Promise<never>(() => undefined) } as unknown as AiRouter
+    });
+    expect(timeout.kind).toBe('ERROR');
+    expect(canonicalSnapshot()).toBe(originalCanonicalSnapshot);
   });
 });

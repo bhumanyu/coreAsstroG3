@@ -17,12 +17,16 @@ import type {
   SelectedPeriodSynthesisValue
 } from '../../domain/synthesis/selectedPeriodSynthesis';
 import {
+  AI_MALFORMED_STRUCTURED_OUTPUT_WARNING,
   AI_UNRESOLVED_EVIDENCE_QUESTION_PREFIX,
   AI_UNRESOLVED_EVIDENCE_WARNING,
+  AI_UNRESOLVED_REASON_EVIDENCE_WARNING,
+  AI_UNGROUNDED_TEXT_WARNING,
   isAiExplanationStructuredOutput,
   type AiExplanationResult,
   type AiExplanationViewModel,
   type AiExplanationEvidence,
+  type AiExplanationEvidenceNamespace,
   type AiExplanationStructuredOutput
 } from './aiExplanationTypes';
 
@@ -118,6 +122,9 @@ export async function runAiExplanation(
       task: options.task,
       status: 'ERROR',
       message: getSafeAiExplanationErrorMessage(contextError),
+      providerExecutionOutcome: 'NOT_STARTED',
+      evidenceResolutionOutcome: 'NOT_AVAILABLE',
+      unresolvedEvidenceCount: 0,
       warnings: Object.freeze([])
     });
   }
@@ -147,7 +154,7 @@ export async function runAiExplanation(
           fallbackPolicy: 'NO_FALLBACK' as const
         };
     const routingResult = await withTimeout(
-      router.route(request, routingOptions),
+      (signal) => router.route(request, routingOptions, signal),
       options.providerTimeoutMs ?? DEFAULT_AI_PROVIDER_TIMEOUT_MS
     );
 
@@ -169,6 +176,9 @@ export async function runAiExplanation(
       task: options.task,
       status: 'ERROR',
       message: getSafeAiExplanationErrorMessage(error),
+      providerExecutionOutcome: 'ERROR',
+      evidenceResolutionOutcome: 'NOT_AVAILABLE',
+      unresolvedEvidenceCount: 0,
       warnings: Object.freeze([])
     });
   }
@@ -183,7 +193,10 @@ function mapRoutingResultToViewModel(
 ): AiExplanationResult {
   const evidence = context.evidence;
   const selectedPeriod = context.selectedPeriod;
-  const domainEvidenceOwners = buildDomainEvidenceOwners(context.domainInterpretations);
+  const domainEvidenceOwners = buildDomainEvidenceOwners(
+    context.domainInterpretations,
+    selectedPeriod
+  );
   const rawStructured = result.response.structuredOutput;
   const structured = extractStructuredOutput(rawStructured);
   const structuredOutputWasProvided =
@@ -202,8 +215,12 @@ function mapRoutingResultToViewModel(
       task,
       status: 'ERROR',
       message: 'AI explanation returned an invalid structured response.',
+      providerExecutionOutcome: 'SUCCESS',
+      evidenceResolutionOutcome: 'ERROR',
+      unresolvedEvidenceCount: 0,
+      ...getProviderProvenance(result, promptVersion),
       warnings: mergeWarnings(
-        ['Malformed structured AI output was rejected; canonical results remain unchanged.'],
+        [AI_MALFORMED_STRUCTURED_OUTPUT_WARNING],
         result.response.warnings
       )
     });
@@ -224,6 +241,10 @@ function mapRoutingResultToViewModel(
         message:
           structured.conclusion ||
           'AI explanation could not be generated.',
+        providerExecutionOutcome: 'SUCCESS',
+        evidenceResolutionOutcome: 'ERROR',
+        unresolvedEvidenceCount: 0,
+        ...getProviderProvenance(result, promptVersion),
         warnings: mergedWarnings
       });
     }
@@ -258,10 +279,14 @@ function mapRoutingResultToViewModel(
         domainEvidenceOwners
       );
       unresolvedReasonIds.push(...resolved.unresolvedIds);
-      const unresolvedSet = new Set(resolved.unresolvedIds);
-      const evidenceIds = reason.evidenceIds.filter((id) => !unresolvedSet.has(id));
+      const evidenceReferences = resolved.evidence;
+      const evidenceIds = evidenceReferences.map(({ referenceId }) => referenceId);
       return evidenceIds.length > 0
-        ? [Object.freeze({ text: reason.text, evidenceIds: Object.freeze(evidenceIds) })]
+        ? [Object.freeze({
+            text: reason.text,
+            evidenceIds: Object.freeze(evidenceIds),
+            evidenceReferences
+          })]
         : [];
     });
 
@@ -288,6 +313,9 @@ function mapRoutingResultToViewModel(
       requestId: result.requestId,
       task,
       status,
+      providerExecutionOutcome: 'SUCCESS',
+      evidenceResolutionOutcome: status,
+      unresolvedEvidenceCount: unresolvedIds.length,
       conclusion: structured.conclusion,
       supportingEvidence: resolvedSupporting.evidence,
       challengingEvidence: resolvedChallenging.evidence,
@@ -298,7 +326,7 @@ function mapRoutingResultToViewModel(
           ? [AI_UNRESOLVED_EVIDENCE_WARNING]
           : [],
         unresolvedReasonIds.length > 0
-          ? ['One or more supporting reasons referenced unresolved evidence; those references were omitted.']
+          ? [AI_UNRESOLVED_REASON_EVIDENCE_WARNING]
           : []
       ),
       triggeredRuleIds: Object.freeze([...(structured.triggeredRuleIds ?? [])]),
@@ -337,6 +365,10 @@ function mapRoutingResultToViewModel(
       message: structuredOutputWasProvided
         ? 'AI explanation returned an invalid structured response.'
         : 'AI explanation returned no usable content.',
+      providerExecutionOutcome: 'SUCCESS',
+      evidenceResolutionOutcome: structuredOutputWasProvided ? 'ERROR' : 'NOT_AVAILABLE',
+      unresolvedEvidenceCount: 0,
+      ...getProviderProvenance(result, promptVersion),
       warnings: mergeWarnings(
         fallbackWarnings,
         result.response.warnings
@@ -349,11 +381,18 @@ function mapRoutingResultToViewModel(
     requestId: result.requestId,
     task,
     status: 'PARTIAL',
+    providerExecutionOutcome: 'SUCCESS',
+    evidenceResolutionOutcome: 'PARTIAL',
+    unresolvedEvidenceCount: 0,
     conclusion: content,
     supportingEvidence: Object.freeze([]),
     challengingEvidence: Object.freeze([]),
     unresolvedQuestions: Object.freeze([]),
-    warnings: mergeWarnings(fallbackWarnings, result.response.warnings),
+    warnings: mergeWarnings(
+      fallbackWarnings,
+      [AI_UNGROUNDED_TEXT_WARNING],
+      result.response.warnings
+    ),
     triggeredRuleIds: Object.freeze([]),
     providerId: result.providerId,
     providerName: result.providerName,
@@ -368,6 +407,36 @@ function mapRoutingResultToViewModel(
   });
 }
 
+function getProviderProvenance(
+  result: AiRoutingResult,
+  promptVersion: string
+): Pick<
+  AiExplanationViewModel,
+  | 'providerId'
+  | 'providerName'
+  | 'providerKind'
+  | 'providerVersion'
+  | 'model'
+  | 'promptVersion'
+  | 'routingMode'
+  | 'fallbackUsed'
+  | 'selectionReason'
+> {
+  return {
+    providerId: result.providerId,
+    providerName: result.providerName,
+    providerKind: result.providerKind,
+    ...(result.providerVersion ? { providerVersion: result.providerVersion } : {}),
+    ...(typeof result.response.metadata?.model === 'string'
+      ? { model: result.response.metadata.model }
+      : {}),
+    promptVersion,
+    routingMode: result.routingMode,
+    fallbackUsed: result.fallbackUsed,
+    selectionReason: result.selectionReason
+  };
+}
+
 function matchesEvidenceRole(
   evidence: AiEvidence,
   role: 'SUPPORTING' | 'CHALLENGING'
@@ -377,16 +446,24 @@ function matchesEvidenceRole(
     : evidence.effect === 'CHALLENGE';
 }
 
-async function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
+async function withTimeout<T>(
+  operation: (signal: AbortSignal) => Promise<T>,
+  timeoutMs: number
+): Promise<T> {
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
     throw new Error('AI provider timeout must be a positive finite number.');
   }
+  const controller = new AbortController();
   let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
   try {
     const timeout = new Promise<never>((_, reject) => {
-      timeoutHandle = setTimeout(() => reject(new Error('AI provider timed out.')), timeoutMs);
+      timeoutHandle = setTimeout(() => {
+        const timeoutError = new Error('AI provider timed out.');
+        reject(timeoutError);
+        controller.abort(timeoutError);
+      }, timeoutMs);
     });
-    return await Promise.race([promise, timeout]);
+    return await Promise.race([operation(controller.signal), timeout]);
   } finally {
     if (timeoutHandle !== undefined) clearTimeout(timeoutHandle);
   }
@@ -429,8 +506,22 @@ function taskAllowsCareerCanonicalIdentity(task: AiTask): boolean {
     || task === 'GENERAL_QUERY';
 }
 
+type AiEvidenceTaskScope = 'CAREER' | 'WEALTH' | 'MULTI_DOMAIN' | 'EXPLICIT_OWNER';
+
+const AI_EVIDENCE_TASK_SCOPE: Record<AiTask, AiEvidenceTaskScope> = {
+  CAREER_ANALYSIS: 'CAREER',
+  WEALTH_ANALYSIS: 'WEALTH',
+  CHART_SYNTHESIS: 'MULTI_DOMAIN',
+  DASHA_ANALYSIS: 'MULTI_DOMAIN',
+  LIFE_THEME_ANALYSIS: 'MULTI_DOMAIN',
+  LIFE_ANALYSIS_EXPLANATION: 'MULTI_DOMAIN',
+  SELECTED_PERIOD_ANALYSIS: 'MULTI_DOMAIN',
+  GENERAL_QUERY: 'EXPLICIT_OWNER'
+};
+
 function buildDomainEvidenceOwners(
-  domainInterpretations: AiContext['domainInterpretations']
+  domainInterpretations: AiContext['domainInterpretations'],
+  selectedPeriod: AiContext['selectedPeriod']
 ): ReadonlyMap<string, ReadonlySet<string>> {
   const owners = new Map<string, Set<string>>();
   const addOwner = (id: string | undefined, domain: string) => {
@@ -454,25 +545,57 @@ function buildDomainEvidenceOwners(
     }
   }
 
+  for (const reference of selectedPeriod?.evidence ?? []) {
+    addOwner(reference.evidenceId, reference.stage);
+    addOwner(reference.identityKey, reference.stage);
+  }
+
+  for (const item of selectedPeriod?.availableEvidence ?? []) {
+    const references = (selectedPeriod?.evidence ?? []).filter((reference) =>
+      reference.evidenceId === item.id ||
+      (item.identityKey !== undefined && reference.identityKey === item.identityKey)
+    );
+    for (const reference of references) {
+      addOwner(item.id, reference.stage);
+      addOwner(item.identityKey, reference.stage);
+    }
+  }
+
   return owners;
 }
 
 function isDomainEvidenceAllowed(
   id: string,
+  item: AiEvidence,
   domainEvidenceOwners: ReadonlyMap<string, ReadonlySet<string>>,
   task: AiTask
-): boolean {
-  const targetDomain = task === 'CAREER_ANALYSIS'
-    ? 'CAREER'
-    : task === 'WEALTH_ANALYSIS'
-      ? 'WEALTH'
-      : undefined;
-  if (!targetDomain) return true;
+): readonly ('CAREER' | 'WEALTH')[] | undefined {
+  const ownerDomains = new Set<string>();
+  for (const key of [id, item.id, item.identityKey]) {
+    if (!key) continue;
+    for (const owner of domainEvidenceOwners.get(key) ?? []) {
+      ownerDomains.add(owner);
+    }
+  }
 
-  const owners = domainEvidenceOwners.get(id);
-  return !owners || owners.has(targetDomain);
+  // Evidence without one unambiguous Career/Wealth owner is never treated as
+  // shared. General queries use only explicitly owned evidence, not an
+  // unrestricted context-wide allowlist.
+  if (ownerDomains.size > 1) return undefined;
+  if (ownerDomains.size !== 1) return undefined;
+  const owner = ownerDomains.values().next().value;
+  if (owner !== 'CAREER' && owner !== 'WEALTH') return undefined;
+  const taskScope = AI_EVIDENCE_TASK_SCOPE[task];
+  if (taskScope === 'CAREER' && owner !== 'CAREER') return undefined;
+  if (taskScope === 'WEALTH' && owner !== 'WEALTH') return undefined;
+  return [owner];
 }
 
+/**
+ * Selected-period claims require one canonical period reference with an
+ * explicit matching classification/polarity; lifetime AiEvidence.effect is
+ * not a fallback for an unclassified period reference.
+ */
 function selectedPeriodEvidenceMatchesRole(
   item: AiEvidence,
   id: string,
@@ -483,26 +606,37 @@ function selectedPeriodEvidenceMatchesRole(
   const expectedEffect = role === 'SUPPORTING' ? 'SUPPORT' : 'CHALLENGE';
   const expectedClassification = role === 'SUPPORTING' ? 'SUPPORTING' : 'CHALLENGING';
 
-  if (task === 'SELECTED_PERIOD_ANALYSIS' && selectedPeriod) {
+  if (task === 'SELECTED_PERIOD_ANALYSIS') {
+    if (!selectedPeriod) return false;
     const references = selectedPeriod.evidence.filter((reference) =>
       reference.evidenceId === id || reference.identityKey === id
     );
-    if (references.length > 0) {
-      return references.some((reference) => {
-        const classification = reference.classification
-          ?? (reference.polarity === 'SUPPORTING'
-            ? 'SUPPORTING'
-            : reference.polarity === 'CHALLENGING'
-              ? 'CHALLENGING'
-              : undefined);
-        return classification
-          ? classification === expectedClassification
-          : item.effect === expectedEffect;
-      });
-    }
+    if (references.length !== 1) return false;
+    const reference = references[0];
+    const classification = reference.classification
+      ?? (reference.polarity === 'SUPPORTING'
+        ? 'SUPPORTING'
+        : reference.polarity === 'CHALLENGING'
+          ? 'CHALLENGING'
+          : undefined);
+    return classification === expectedClassification;
   }
 
   return item.effect === expectedEffect;
+}
+
+function isSelectedPeriodNamespaceId(
+  id: string,
+  selectedPeriod: AiContext['selectedPeriod']
+): boolean {
+  if (!selectedPeriod) return false;
+  return selectedPeriod.selectedPeriodId === id
+    || selectedPeriod.evidence.some((reference) =>
+      reference.evidenceId === id || reference.identityKey === id
+    )
+    || selectedPeriod.availableEvidence.some((item) =>
+      item.id === id || item.identityKey === id
+    );
 }
 
 function resolveEvidence(
@@ -514,15 +648,21 @@ function resolveEvidence(
   canonicalIdentityIds: ReadonlySet<string>,
   domainEvidenceOwners: ReadonlyMap<string, ReadonlySet<string>>
 ): { evidence: readonly AiExplanationEvidence[]; unresolvedIds: readonly string[] } {
-  const evidenceById = new Map(
-    evidence.map((item) => [item.id, item])
-  );
-  const evidenceByIdentityKey = new Map<string, AiEvidence[]>();
+  const evidenceById = new Map<string, AiEvidence[]>();
   for (const item of evidence) {
+    const matches = evidenceById.get(item.id) ?? [];
+    matches.push(item);
+    evidenceById.set(item.id, matches);
+  }
+  const evidenceByIdentityKey = new Map<string, AiEvidence[]>();
+  const identitySources = task === 'SELECTED_PERIOD_ANALYSIS'
+    ? [...evidence, ...(selectedPeriod?.availableEvidence ?? [])]
+    : evidence;
+  for (const item of identitySources) {
     const identityKey = item.identityKey?.trim();
     if (!identityKey) continue;
     const matches = evidenceByIdentityKey.get(identityKey) ?? [];
-    matches.push(item);
+    if (!matches.some((match) => match.id === item.id)) matches.push(item);
     evidenceByIdentityKey.set(identityKey, matches);
   }
 
@@ -536,64 +676,127 @@ function resolveEvidence(
   const resolved: AiExplanationEvidence[] = [];
   const unresolvedIds: string[] = [];
 
-  for (const id of ids) {
-    // If the ID is ambiguous, mark it as unresolved and skip lookup
-    if (selectedPeriodEvidenceResult && selectedPeriodEvidenceResult.ambiguousIds.includes(id)) {
-      unresolvedIds.push(id);
-      continue;
-    }
+  /*
+   * Namespace precedence is deliberately narrow:
+   * - A canonical C11 ID takes precedence over a colliding occurrence ID for
+   *   non-selected-period tasks, but must resolve uniquely as an identity key.
+   * - Selected-period citations require exactly one canonical selected-period
+   *   reference. Identical selected/context records use the selected index;
+   *   conflicting records, selected-period IDs, and other namespace collisions
+   *   are unresolved.
+   * - Every other occurrence/identity/selected-period collision is rejected.
+   */
+  for (const id of new Set(ids)) {
+    let item: AiEvidence | undefined;
+    let namespace: AiExplanationEvidenceNamespace | undefined;
 
-    if (!isDomainEvidenceAllowed(id, domainEvidenceOwners, task)) {
-      unresolvedIds.push(id);
-      continue;
-    }
-
-    // For SELECTED_PERIOD_ANALYSIS, look up in selectedPeriodEvidenceIndex first
-    // For other tasks, validate against context.evidence
-    const isCanonicalIdentityReference =
-      task !== 'SELECTED_PERIOD_ANALYSIS' && canonicalIdentityIds.has(id);
-    const item = task === 'SELECTED_PERIOD_ANALYSIS' && selectedPeriodEvidenceResult
-      ? selectedPeriodEvidenceResult.index.get(id)
-      : isCanonicalIdentityReference
-        ? undefined
-        : evidenceById.get(id);
-
-    if (item && selectedPeriodEvidenceMatchesRole(item, id, role, selectedPeriod, task)) {
-      resolved.push(Object.freeze({ evidence: item, role }));
-      continue;
-    }
-    if (item) {
-      unresolvedIds.push(id);
-      continue;
-    }
-
-    // C11 references are explicitly tagged by the canonical C11 reference set.
-    // Resolve them only in the semantic identity namespace, even if the same
-    // string happens to collide with an unrelated occurrence ID.
-    if (isCanonicalIdentityReference) {
-      const identityMatches = (evidenceByIdentityKey.get(id) ?? []).filter((identityMatch) =>
-        selectedPeriodEvidenceMatchesRole(identityMatch, id, role, selectedPeriod, task)
-      );
-      if (identityMatches.length > 0) {
-        if (identityMatches.some((match) => !matchesEvidenceRole(match, role))) {
-          unresolvedIds.push(id);
-          continue;
-        }
-        for (const identityMatch of identityMatches) {
-          resolved.push(Object.freeze({
-            evidence: identityMatch,
-            role,
-            referenceId: id,
-            referenceNamespace: 'IDENTITY' as const
-          }));
-        }
+    if (task === 'SELECTED_PERIOD_ANALYSIS') {
+      const selectedPeriodId = selectedPeriod?.selectedPeriodId;
+      const isCanonicalIdentityReference = canonicalIdentityIds.has(id);
+      const references = selectedPeriod?.evidence.filter((reference) =>
+        reference.evidenceId === id || reference.identityKey === id
+      ) ?? [];
+      if (
+        !selectedPeriodEvidenceResult ||
+        selectedPeriodEvidenceResult.ambiguousIds.includes(id) ||
+        selectedPeriodId === id ||
+        isCanonicalIdentityReference ||
+        references.length !== 1
+      ) {
+        unresolvedIds.push(id);
         continue;
       }
+
+      const selectedReference = references[0];
+      if (!selectedReference.evidenceId || selectedReference.referenceKind === 'RULE') {
+        unresolvedIds.push(id);
+        continue;
+      }
+      if (selectedPeriodEvidenceResult.ambiguousIds.includes(selectedReference.evidenceId)) {
+        unresolvedIds.push(id);
+        continue;
+      }
+      item = selectedPeriodEvidenceResult.index.get(selectedReference.evidenceId);
+      namespace = selectedReference.evidenceId === id
+        ? 'SELECTED_PERIOD_INDEX'
+        : 'IDENTITY_KEY';
+      const occurrenceMatches = evidenceById.get(id) ?? [];
+      const identityMatches = evidenceByIdentityKey.get(id) ?? [];
+      if (
+        occurrenceMatches.some((match) => match.id !== item?.id) ||
+        identityMatches.some((match) => match.id !== item?.id)
+      ) {
+        unresolvedIds.push(id);
+        continue;
+      }
+      if (
+        !item ||
+        !selectedPeriodEvidenceMatchesRole(item, id, role, selectedPeriod, task)
+      ) {
+        unresolvedIds.push(id);
+        continue;
+      }
+    } else if (canonicalIdentityIds.has(id)) {
+      // Canonical C11 IDs explicitly take precedence over a colliding
+      // occurrence ID, but not over a selected-period namespace collision.
+      // They are resolved only through the identity-key namespace.
+      if (isSelectedPeriodNamespaceId(id, selectedPeriod)) {
+        unresolvedIds.push(id);
+        continue;
+      }
+      const identityMatches = evidenceByIdentityKey.get(id) ?? [];
+      if (identityMatches.length !== 1 || !matchesEvidenceRole(identityMatches[0], role)) {
+        unresolvedIds.push(id);
+        continue;
+      }
+      item = identityMatches[0];
+      namespace = 'CANONICAL_C11_ID';
+    } else {
+      const occurrenceMatches = evidenceById.get(id) ?? [];
+      const identityMatches = evidenceByIdentityKey.get(id) ?? [];
+      const hasSelectedPeriodNamespaceCollision = isSelectedPeriodNamespaceId(id, selectedPeriod);
+      const namespaceCount =
+        Number(occurrenceMatches.length > 0) +
+        Number(identityMatches.length > 0) +
+        Number(hasSelectedPeriodNamespaceCollision);
+      if (
+        namespaceCount !== 1 ||
+        occurrenceMatches.length > 1 ||
+        identityMatches.length > 1
+      ) {
+        unresolvedIds.push(id);
+        continue;
+      }
+      if (occurrenceMatches.length === 1) {
+        item = occurrenceMatches[0];
+        namespace = 'OCCURRENCE_ID';
+      } else if (identityMatches.length === 1) {
+        item = identityMatches[0];
+        namespace = 'IDENTITY_KEY';
+      }
+      if (!item || !matchesEvidenceRole(item, role)) {
+        unresolvedIds.push(id);
+        continue;
+      }
+    }
+
+    if (!namespace) {
       unresolvedIds.push(id);
       continue;
     }
 
-    unresolvedIds.push(id);
+    const ownerDomains = isDomainEvidenceAllowed(id, item, domainEvidenceOwners, task);
+    if (!ownerDomains) {
+      unresolvedIds.push(id);
+      continue;
+    }
+    resolved.push(Object.freeze({
+      evidence: item,
+      role,
+      referenceId: id,
+      referenceNamespace: namespace,
+      ownerDomains: Object.freeze(ownerDomains)
+    }));
   }
 
   return {

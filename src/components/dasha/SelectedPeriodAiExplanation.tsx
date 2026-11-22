@@ -20,6 +20,16 @@ import { Brain, AlertCircle, CheckCircle2, TriangleAlert } from 'lucide-react';
 import type { AiExplanationResult } from '../../ai/browser';
 import { useTranslation } from 'react-i18next';
 import { enumLabel } from '../../i18n/enumLabels';
+import { AiExplanationEvidenceList } from '../ai/AiExplanationEvidenceList';
+import { AiExplanationStatusAxes } from '../ai/AiExplanationStatusAxes';
+import { AiExplanationSupportingReasons } from '../ai/AiExplanationSupportingReasons';
+import {
+  AI_MALFORMED_STRUCTURED_OUTPUT_WARNING,
+  AI_UNRESOLVED_EVIDENCE_QUESTION_PREFIX,
+  AI_UNGROUNDED_TEXT_WARNING,
+  AI_UNRESOLVED_EVIDENCE_WARNING,
+  AI_UNRESOLVED_REASON_EVIDENCE_WARNING
+} from '../../ai/product/aiExplanationTypes';
 
 export interface SelectedPeriodAiExplanationProps {
   readonly synthesis: {
@@ -42,7 +52,23 @@ export const SelectedPeriodAiExplanation: React.FC<SelectedPeriodAiExplanationPr
 }) => {
   const { t } = useTranslation('dasha');
   const { t: tEnum } = useTranslation('enums');
+  const { t: tReports } = useTranslation('reports');
   const requestIdRef = useRef(0);
+  const localizeQuestion = (question: string): string => {
+    const prefix = `${AI_UNRESOLVED_EVIDENCE_QUESTION_PREFIX} `;
+    return question.startsWith(prefix)
+      ? `${tReports('ai.unresolvedEvidenceDetails')}: ${question.slice(prefix.length)}`
+      : question;
+  };
+  const localizeWarning = (warning: string): string => {
+    const localizedWarnings: Record<string, string> = {
+      [AI_UNRESOLVED_EVIDENCE_WARNING]: tReports('ai.unresolvedEvidenceWarning'),
+      [AI_UNRESOLVED_REASON_EVIDENCE_WARNING]: tReports('ai.unresolvedReasonEvidenceWarning'),
+      [AI_MALFORMED_STRUCTURED_OUTPUT_WARNING]: tReports('ai.malformedStructuredOutputWarning'),
+      [AI_UNGROUNDED_TEXT_WARNING]: tReports('ai.ungroundedTextWarning')
+    };
+    return localizedWarnings[warning] ?? warning;
+  };
 
   // Stale-async guard: only render if IDs match
   const isMatching = submittedPeriod &&
@@ -78,6 +104,10 @@ export const SelectedPeriodAiExplanation: React.FC<SelectedPeriodAiExplanationPr
 
     return (
       <div className="bg-slate-800/40 border border-slate-700/60 rounded-2xl p-5 space-y-3" role="status" aria-live="polite">
+        <AiExplanationStatusAxes
+          explanation={explanation}
+          deterministicAnalysisAvailable
+        />
         <div className="flex items-center gap-2">
           <TriangleAlert className="w-4 h-4 text-slate-400" aria-hidden="true" />
           <span className="text-xs font-mono-code font-bold uppercase tracking-wider text-slate-300">
@@ -87,12 +117,31 @@ export const SelectedPeriodAiExplanation: React.FC<SelectedPeriodAiExplanationPr
         <div className="text-xs text-slate-400">
           {t('selectedPeriodAi.unavailableDescription')}
         </div>
+        <div className="text-xs text-slate-500">
+          {tReports('selectedPeriodReport.aiTask')}: {explanation.task}
+          {explanation.providerName && (
+            <>
+              {' · '}
+              {tReports('lifeAnalysis.aiProvider', {
+                provider: explanation.providerKind
+                  ? `${explanation.providerName} (${explanation.providerKind})`
+                  : explanation.providerName
+              })}
+            </>
+          )}
+          {explanation.routingMode && (
+            <>
+              {' · '}
+              {tReports('lifeAnalysis.aiMode', { mode: explanation.routingMode })}
+            </>
+          )}
+        </div>
         {explanation.warnings.length > 0 && (
           <div className="space-y-1">
             {explanation.warnings.map((warning, idx) => (
               <div key={idx} className="text-xs text-slate-500 flex items-start gap-2">
                 <TriangleAlert className="w-3 h-3 mt-0.5 flex-shrink-0" aria-hidden="true" />
-                <span>{warning}</span>
+                <span>{localizeWarning(warning)}</span>
               </div>
             ))}
           </div>
@@ -109,6 +158,10 @@ export const SelectedPeriodAiExplanation: React.FC<SelectedPeriodAiExplanationPr
 
     return (
       <div className="bg-slate-900/80 border border-indigo-500/20 rounded-2xl p-5 space-y-4">
+        <AiExplanationStatusAxes
+          explanation={explanation}
+          deterministicAnalysisAvailable
+        />
         <div className="flex items-center gap-2 border-b border-slate-800/80 pb-3">
           <Brain className="w-4 h-4 text-indigo-400" aria-hidden="true" />
           <span className="text-xs font-mono-code font-bold uppercase tracking-wider text-slate-300">
@@ -123,6 +176,13 @@ export const SelectedPeriodAiExplanation: React.FC<SelectedPeriodAiExplanationPr
         <div className="text-xs text-slate-300 leading-relaxed">
           {explanation.conclusion}
         </div>
+        <div className="text-[10px] text-slate-500 font-mono-code">
+          {tReports('selectedPeriodReport.aiTask')}: {explanation.task}
+        </div>
+
+        {explanation.supportingReasons && (
+          <AiExplanationSupportingReasons reasons={explanation.supportingReasons} />
+        )}
 
         {explanation.unresolvedQuestions.length > 0 && (
           <div className="bg-amber-950/40 border border-amber-800/60 rounded-lg p-3 space-y-2">
@@ -131,50 +191,36 @@ export const SelectedPeriodAiExplanation: React.FC<SelectedPeriodAiExplanationPr
               {explanation.unresolvedQuestions.map((q, idx) => (
                 <div key={idx} className="text-xs text-slate-300 flex items-start gap-2">
                   <span className="text-amber-400 font-mono-code">{idx + 1}.</span>
-                  <span>{q}</span>
+                  <span>{localizeQuestion(q)}</span>
                 </div>
               ))}
             </div>
           </div>
         )}
 
-        {(explanation.supportingEvidence.length > 0 || explanation.challengingEvidence.length > 0) && (
-          <div className="space-y-3">
-            {explanation.supportingEvidence.length > 0 && (
-              <div className="bg-emerald-950/40 border border-emerald-800/60 rounded-lg p-3 space-y-2">
-                <div className="text-xs font-mono-code text-emerald-300">{t('selectedPeriodAi.supportingEvidence', { count: explanation.supportingEvidence.length })}</div>
-                <div className="space-y-1">
-                  {explanation.supportingEvidence.map((item, idx) => (
-                    <div key={idx} className="text-xs text-slate-300">
-                      {item.evidence.statement}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-            {explanation.challengingEvidence.length > 0 && (
-              <div className="bg-rose-950/40 border border-rose-800/60 rounded-lg p-3 space-y-2">
-                <div className="text-xs font-mono-code text-rose-300">{t('selectedPeriodAi.challengingEvidence', { count: explanation.challengingEvidence.length })}</div>
-                <div className="space-y-1">
-                  {explanation.challengingEvidence.map((item, idx) => (
-                    <div key={idx} className="text-xs text-slate-300">
-                      {item.evidence.statement}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
+        {explanation.supportingEvidence.length > 0 && (
+          <AiExplanationEvidenceList
+            title={t('selectedPeriodAi.supportingEvidence', { count: explanation.supportingEvidence.length })}
+            items={explanation.supportingEvidence}
+            variant="supporting"
+          />
+        )}
+        {explanation.challengingEvidence.length > 0 && (
+          <AiExplanationEvidenceList
+            title={t('selectedPeriodAi.challengingEvidence', { count: explanation.challengingEvidence.length })}
+            items={explanation.challengingEvidence}
+            variant="challenging"
+          />
         )}
 
         {explanation.warnings.length > 0 && (
           <div className="bg-amber-950/40 border border-amber-800/60 rounded-lg p-3 space-y-2">
-            <div className="text-xs font-mono-code text-amber-300">Warnings</div>
+            <div className="text-xs font-mono-code text-amber-300">{tReports('ai.warnings')}</div>
             <div className="space-y-1">
               {explanation.warnings.map((warning, idx) => (
                 <div key={idx} className="text-xs text-slate-300 flex items-start gap-2">
                   <TriangleAlert className="w-3 h-3 mt-0.5 flex-shrink-0 text-amber-400" aria-hidden="true" />
-                  <span>{warning}</span>
+                  <span>{localizeWarning(warning)}</span>
                 </div>
               ))}
             </div>
@@ -183,7 +229,12 @@ export const SelectedPeriodAiExplanation: React.FC<SelectedPeriodAiExplanationPr
 
         {explanation.providerName && (
           <div className="text-[10px] text-slate-500 font-mono-code pt-2 border-t border-slate-800/60">
-            Provider: {explanation.providerName} ({explanation.providerKind})
+            {tReports('lifeAnalysis.aiProvider', {
+              provider: `${explanation.providerName} (${explanation.providerKind})`
+            })}
+            {explanation.routingMode && (
+              <> · {tReports('lifeAnalysis.aiMode', { mode: explanation.routingMode })}</>
+            )}
           </div>
         )}
       </div>

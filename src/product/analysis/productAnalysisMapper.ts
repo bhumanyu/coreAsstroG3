@@ -1527,6 +1527,7 @@ function mapAiState(aiExplanation?: AiExplanationResult): AiProductState {
   if (aiExplanation.kind === 'ERROR') {
     return {
       status: 'FAILED',
+      explanationResult: aiExplanation,
       error: aiExplanation.message
     };
   }
@@ -1540,6 +1541,7 @@ function mapAiState(aiExplanation?: AiExplanationResult): AiProductState {
     status,
     explanation: aiExplanation.conclusion,
     conclusion: aiExplanation.conclusion,
+    explanationResult: aiExplanation,
     providerInfo: {
       name: aiExplanation.providerName,
       mode: aiExplanation.routingMode

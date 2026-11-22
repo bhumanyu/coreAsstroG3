@@ -90,6 +90,7 @@ export const AppShellContent: React.FC<AppShellContentProps> = ({
         activePage={state.activePage}
         onNavigate={controller.navigate}
         birthContext={birthContext}
+        birthDetails={state.birthDetails}
         onOpenBirthForm={controller.openBirthForm}
       />
 

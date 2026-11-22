@@ -23,9 +23,18 @@ async function goToOverview(page: Page): Promise<void> {
     throw new Error(`Birth dialog did not close. Dialog content:\n${dialogText}`, { cause: error });
   }
   const analysisHeading = page.getByRole('heading', { name: 'Unified Life Domain Analysis' });
-  if (await analysisHeading.isVisible()) return;
-  await page.getByRole('button', { name: 'View full chart summary' }).click();
-  await expect(analysisHeading).toBeVisible({ timeout: 120_000 });
+  if (!(await analysisHeading.isVisible())) {
+    await page.getByRole('button', { name: 'View full chart summary' }).click();
+    await expect(analysisHeading).toBeVisible({ timeout: 120_000 });
+  }
+  const chartContext = page.getByTestId('birth-context');
+  await expect(chartContext).toBeVisible();
+  await expect(chartContext).toHaveAttribute('data-chart-name', /.+/);
+  await expect(chartContext).toHaveAttribute('data-birth-date-time', /.+/);
+  await expect(chartContext).toHaveAttribute('data-birth-time-zone', /.+/);
+  await expect(chartContext).toHaveAttribute('data-latitude', /.+/);
+  await expect(chartContext).toHaveAttribute('data-longitude', /.+/);
+  await expect(page.locator('[aria-label="Natal Chart Sign Positions"]')).toBeVisible();
 }
 
 async function openApp(page: Page): Promise<void> {
@@ -143,6 +152,13 @@ test('E08-S01 first-time user enters exact birth details and reaches the canonic
     dateTime: '1990-05-15T10:30',
     timeZone: 'Asia/Kolkata'
   });
+  const chartContext = page.getByTestId('birth-context');
+  await expect(chartContext).toHaveAttribute('data-chart-name', 'First Time Browser Chart');
+  await expect(chartContext).toHaveAttribute('data-place-of-birth', DEFAULT_BIRTH_DETAILS.placeOfBirth);
+  await expect(chartContext).toHaveAttribute('data-birth-date-time', '1990-05-15T05:00:00.000Z');
+  await expect(chartContext).toHaveAttribute('data-birth-time-zone', 'Asia/Kolkata');
+  await expect(chartContext).toHaveAttribute('data-latitude', DEFAULT_BIRTH_DETAILS.latitude);
+  await expect(chartContext).toHaveAttribute('data-longitude', DEFAULT_BIRTH_DETAILS.longitude);
   await expect(page.locator('[aria-label="Natal Chart Sign Positions"]')).toBeVisible();
 });
 
@@ -306,6 +322,12 @@ test('E08-S14 selected-period AI status is surfaced without replacing determinis
   await page.getByRole('button', { name: 'Technical evidence' }).click();
   await expect(page.getByText('AI explanation status')).toBeVisible({ timeout: 60_000 });
   await expect(page.getByText(/AI provider|Success|Partial|Error|Unavailable/).first()).toBeVisible();
+  const selectedPeriodAi = page.getByTestId('ai-explanation-status-axes').last();
+  await expect(selectedPeriodAi).toHaveAttribute('data-task', 'SELECTED_PERIOD_ANALYSIS');
+  await expect(selectedPeriodAi).toContainText('Provider execution');
+  await expect(selectedPeriodAi).toContainText('Structured output and evidence resolution');
+  await expect(selectedPeriodAi).toContainText('Deterministic analysis');
+  await expect(page.getByText(/AI provider:/).last()).toBeVisible();
   await expect(page.getByText('Selected Period Analysis', { exact: true })).toBeVisible();
 });
 
@@ -355,6 +377,19 @@ test('E08-S18 Detailed Analysis includes the canonical Career and Wealth product
   await expect(page.getByRole('heading', { name: 'Career & Wealth Analysis' })).toBeVisible({ timeout: 60_000 });
   await expect(page.getByRole('region', { name: 'Career — C11 conclusion' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Wealth — CW-05 conclusion' })).toBeVisible();
+  const report = page.getByTestId('product-analysis-report');
+  const aiExplanation = page.getByTestId('product-ai-explanation');
+  await expect(aiExplanation).toBeVisible({ timeout: 60_000 });
+  await expect(aiExplanation).toHaveAttribute('data-analysis-id', await report.getAttribute('data-analysis-id'));
+  await expect(aiExplanation.getByTestId('ai-explanation-status-axes'))
+    .toHaveAttribute('data-task', 'LIFE_ANALYSIS_EXPLANATION');
+  await expect(aiExplanation.getByTestId('ai-explanation-status-axes'))
+    .toContainText('Provider execution');
+  await expect(aiExplanation.getByTestId('ai-explanation-status-axes'))
+    .toContainText('Structured output and evidence resolution');
+  await expect(aiExplanation.getByTestId('ai-explanation-status-axes'))
+    .toContainText('Deterministic analysis');
+  await expect(aiExplanation).toContainText(/AI provider:/);
 });
 
 test('E08-EXTRA-02 out-of-range birth coordinates are blocked and can be corrected', async ({ page }) => {
@@ -375,4 +410,10 @@ test('E08-S19 reasoning AI explanation stays subordinate and exposes provider me
   await navigate(page, 'Why This Result?');
   await expect(page.getByText('AI Explanation').first()).toBeVisible({ timeout: 60_000 });
   await expect(page.getByText(/LOCAL_ONLY|Deterministic Commentary|Unavailable|Error|Failed|Partial|AVAILABLE/i).first()).toBeVisible();
+  const explanationAxes = page.getByTestId('ai-explanation-status-axes').last();
+  await expect(explanationAxes).toHaveAttribute('data-task', 'LIFE_ANALYSIS_EXPLANATION');
+  await expect(explanationAxes).toContainText('Provider execution');
+  await expect(explanationAxes).toContainText('Structured output and evidence resolution');
+  await expect(explanationAxes).toContainText('Deterministic analysis');
+  await expect(page.getByText(/AI provider:/).last()).toBeVisible();
 });

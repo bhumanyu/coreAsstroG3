@@ -21,6 +21,15 @@ import type {
 import { Calendar, Clock, AlertTriangle, CheckCircle2, FileText, Activity, ChevronDown, ChevronRight, Copy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { enumLabel } from '../../i18n/enumLabels';
+import { AiExplanationEvidenceList } from '../ai/AiExplanationEvidenceList';
+import { AiExplanationStatusAxes } from '../ai/AiExplanationStatusAxes';
+import { AiExplanationSupportingReasons } from '../ai/AiExplanationSupportingReasons';
+import {
+  AI_MALFORMED_STRUCTURED_OUTPUT_WARNING,
+  AI_UNGROUNDED_TEXT_WARNING,
+  AI_UNRESOLVED_EVIDENCE_WARNING,
+  AI_UNRESOLVED_REASON_EVIDENCE_WARNING
+} from '../../ai/product/aiExplanationTypes';
 
 export interface SelectedPeriodReportProps {
   readonly synthesis: ProductSelectedPeriodSynthesis;
@@ -72,7 +81,17 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
   onDomainToggle
 }) => {
   const { t } = useTranslation('dasha');
+  const { t: tReports } = useTranslation('reports');
   const { t: tEnum } = useTranslation('enums');
+  const localizeWarning = (warning: string): string => {
+    const localizedWarnings: Record<string, string> = {
+      [AI_UNRESOLVED_EVIDENCE_WARNING]: tReports('ai.unresolvedEvidenceWarning'),
+      [AI_UNRESOLVED_REASON_EVIDENCE_WARNING]: tReports('ai.unresolvedReasonEvidenceWarning'),
+      [AI_MALFORMED_STRUCTURED_OUTPUT_WARNING]: tReports('ai.malformedStructuredOutputWarning'),
+      [AI_UNGROUNDED_TEXT_WARNING]: tReports('ai.ungroundedTextWarning')
+    };
+    return localizedWarnings[warning] ?? warning;
+  };
   const showCareer = domainToggle === 'CAREER' || domainToggle === 'BOTH';
   const showWealth = domainToggle === 'WEALTH' || domainToggle === 'BOTH';
   const [showTechnicalDetails, setShowTechnicalDetails] = useState(false);
@@ -369,6 +388,9 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
                 {synthesis.aiExplanation.kind === 'SUCCESS' ? (
                   <>
                     <div className="text-xs text-slate-400">
+                      {t('selectedPeriodReport.aiTask')}: {synthesis.aiExplanation.task}
+                    </div>
+                    <div className="text-xs text-slate-400">
                       {t('selectedPeriodReport.aiProvider')}: {synthesis.aiExplanation.providerName} ({synthesis.aiExplanation.providerKind})
                     </div>
                     {synthesis.aiExplanation.providerKind === 'LOCAL_RULES' && (
@@ -378,11 +400,21 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
                     )}
                   </>
                 ) : (
-                  <div className="text-xs text-slate-400">{synthesis.aiExplanation.message}</div>
+                  <>
+                    <AiExplanationStatusAxes
+                      explanation={synthesis.aiExplanation}
+                      deterministicAnalysisAvailable
+                    />
+                    <div className="text-xs text-slate-400">{synthesis.aiExplanation.message}</div>
+                  </>
                 )}
                 {synthesis.aiExplanation.warnings.length > 0 && (
                   <ul className="list-disc pl-5 text-xs text-slate-400">
-                    {synthesis.aiExplanation.warnings.map((warning, index) => <li key={`${index}:${warning}`}>{warning}</li>)}
+                    {synthesis.aiExplanation.warnings.map((warning, index) => (
+                      <li key={`${index}:${warning}`}>
+                        {localizeWarning(warning)}
+                      </li>
+                    ))}
                   </ul>
                 )}
                 {synthesis.aiExplanation.kind === 'SUCCESS' && synthesis.aiExplanation.unresolvedQuestions.length > 0 && (
@@ -405,13 +437,7 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
                       </div>
                     )}
                     {synthesis.aiExplanation.supportingReasons && synthesis.aiExplanation.supportingReasons.length > 0 && (
-                      <ul className="list-disc pl-5 text-xs text-slate-400">
-                        {synthesis.aiExplanation.supportingReasons.map((reason, index) => (
-                          <li key={`${index}:${reason.text}`}>
-                            {reason.text}: {reason.evidenceIds.join(', ')}
-                          </li>
-                        ))}
-                      </ul>
+                      <AiExplanationSupportingReasons reasons={synthesis.aiExplanation.supportingReasons} />
                     )}
                   </>
                 )}
@@ -462,19 +488,29 @@ const SelectedPeriodSummary: React.FC<{
   const challengingFactors = explanation?.challengingEvidence
     .filter((item) => challengingReferenceIds.has(item.evidence.id))
     .slice(0, 3) ?? [];
-  const supportingReasons = explanation?.supportingReasons?.filter((reason) =>
-    reason.evidenceIds.length > 0 &&
-    reason.evidenceIds.every((id) => supportingReferenceIds.has(id))
-  ) ?? [];
+  const supportingReasons = explanation?.supportingReasons ?? [];
 
   return (
     <section
-      aria-label={t('selectedPeriodReport.summary')}
+      aria-label={t(explanation ? 'selectedPeriodAi.explanationLabel' : 'selectedPeriodReport.summary')}
       className="bg-slate-900/80 border border-indigo-500/20 rounded-2xl p-5 space-y-4"
     >
       <h2 className="text-xs font-mono-code font-bold uppercase tracking-wider text-slate-300">
-        {t('selectedPeriodReport.summary')}
+        {explanation
+          ? t('selectedPeriodAi.explanationLabel')
+          : t('selectedPeriodReport.summary')}
       </h2>
+      {explanation && (
+        <p className="text-xs text-slate-400">
+          {t('selectedPeriodReport.aiPreliminaryNote')}
+        </p>
+      )}
+      {explanation && (
+        <AiExplanationStatusAxes
+          explanation={explanation}
+          deterministicAnalysisAvailable
+        />
+      )}
       <div className="text-sm text-slate-200 leading-relaxed">
         {explanation?.conclusion ?? t('selectedPeriodReport.conclusionUnavailable')}
       </div>
@@ -483,13 +519,21 @@ const SelectedPeriodSummary: React.FC<{
         <SummaryList title={t('selectedPeriodReport.likelyThemes')} items={explanation.likelyThemes} />
       )}
       {supportingReasons.length > 0 && (
-        <SummaryList title={t('selectedPeriodReport.supportingReasons')} items={supportingReasons.map((reason) => reason.text)} />
+        <AiExplanationSupportingReasons reasons={supportingReasons} />
       )}
       {supportingFactors.length > 0 && (
-        <SummaryList title={t('selectedPeriodReport.supportingFactors')} items={supportingFactors.map((item) => item.evidence.statement)} />
+        <AiExplanationEvidenceList
+          title={t('selectedPeriodReport.supportingFactors')}
+          items={supportingFactors}
+          variant="supporting"
+        />
       )}
       {challengingFactors.length > 0 && (
-        <SummaryList title={t('selectedPeriodReport.challengingFactors')} items={challengingFactors.map((item) => item.evidence.statement)} />
+        <AiExplanationEvidenceList
+          title={t('selectedPeriodReport.challengingFactors')}
+          items={challengingFactors}
+          variant="challenging"
+        />
       )}
       {explanation?.risks && explanation.risks.length > 0 && (
         <SummaryList title={t('selectedPeriodReport.risks')} items={explanation.risks} />

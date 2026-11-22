@@ -466,7 +466,10 @@ describe('LifeAnalysisPage', () => {
     kind: 'SUCCESS',
     requestId: 'ai-req-001',
     task: 'CHART_SYNTHESIS',
-    status: 'SUCCESS',
+    status: 'PARTIAL',
+    providerExecutionOutcome: 'SUCCESS',
+    evidenceResolutionOutcome: 'PARTIAL',
+    unresolvedEvidenceCount: 1,
     conclusion: 'AI synthesized reading: The native shows profound executive career capability with disciplined capital growth.',
     supportingEvidence: [
       {
@@ -478,7 +481,10 @@ describe('LifeAnalysisPage', () => {
           strength: 'STRONG',
           effect: 'SUPPORT'
         },
-        role: 'SUPPORTING'
+        role: 'SUPPORTING',
+        referenceId: 'AI-EV-01',
+        referenceNamespace: 'OCCURRENCE_ID',
+        ownerDomains: ['CAREER']
       }
     ],
     challengingEvidence: [
@@ -491,7 +497,10 @@ describe('LifeAnalysisPage', () => {
           strength: 'MODERATE',
           effect: 'CHALLENGE'
         },
-        role: 'CHALLENGING'
+        role: 'CHALLENGING',
+        referenceId: 'AI-EV-02',
+        referenceNamespace: 'OCCURRENCE_ID',
+        ownerDomains: ['WEALTH']
       }
     ],
     unresolvedQuestions: ['The following evidence IDs could not be resolved: UNKNOWN_GATE4_ID'],
@@ -706,7 +715,12 @@ describe('LifeAnalysisPage', () => {
       screen.getByText(/AI synthesized reading: The native shows profound executive career capability/i)
     ).toBeInTheDocument();
     expect(screen.getByText('AI provider: Local Vedic Rules Provider')).toBeInTheDocument();
-    expect(screen.getByText('Explanation status: Success')).toBeInTheDocument();
+    expect(screen.getByText('Explanation status: Partial')).toBeInTheDocument();
+    const statusAxes = screen.getByTestId('ai-explanation-status-axes');
+    expect(statusAxes).toHaveTextContent('Provider execution');
+    expect(statusAxes).toHaveTextContent('Structured output and evidence resolution');
+    expect(statusAxes).toHaveTextContent('Unresolved references: 1');
+    expect(statusAxes).toHaveTextContent('Deterministic analysis');
     expect(screen.getByText('Routing: LOCAL_ONLY')).toBeInTheDocument();
     expect(screen.getByText('Unresolved evidence references')).toBeInTheDocument();
     expect(screen.getAllByText(/UNKNOWN_GATE4_ID/).length).toBeGreaterThan(0);

@@ -366,6 +366,7 @@ export const resources = {
         narrativeUnavailable: 'AI Narrative Unavailable',
         unavailableDescription: 'The AI narrative for this period could not be generated. The deterministic analysis above remains authoritative.',
         explanation: 'AI Explanation',
+        explanationLabel: 'AI-generated explanation (not the deterministic conclusion)',
         partialExplanation: 'Partial Explanation',
         unresolvedQuestions: 'Unresolved Questions',
         supportingEvidence: 'Supporting Evidence ({{count}})',
@@ -389,7 +390,8 @@ export const resources = {
         aiStatus: 'AI explanation status',
         aiPreliminaryNote: 'Preliminary deterministic assessment (local rules) — not an LLM interpretation.',
         aiEvidenceReferences: 'AI evidence references',
-        triggeredRules: 'Triggered rules'
+        triggeredRules: 'Triggered rules',
+        aiTask: 'AI task'
       },
       status: {
         errorTitle: 'Dasha & Timing Computation Error',
@@ -1142,7 +1144,46 @@ export const resources = {
         notReady: 'Canonical analysis artifacts are not yet ready or failed to compute.',
         retry: 'Retry Analysis',
         unresolvedEvidenceWarning: 'One or more evidence references could not be resolved; those references were omitted.',
-        unresolvedEvidenceDetails: 'The following evidence IDs could not be resolved'
+        unresolvedEvidenceDetails: 'The following evidence IDs could not be resolved',
+        unresolvedReasonEvidenceWarning: 'One or more AI-authored reasons cited unresolved evidence; those references were omitted.',
+        malformedStructuredOutputWarning: 'Malformed structured AI output was rejected; canonical results remain unchanged.',
+        ungroundedTextWarning: 'This explanation contains no machine-validated evidence references.',
+        providerExecution: 'Provider execution',
+        evidenceResolution: 'Structured output and evidence resolution',
+        deterministicAvailability: 'Deterministic analysis',
+        unresolvedEvidenceCount: 'Unresolved references: {{count}}',
+        outcomes: {
+          success: 'Success',
+          partial: 'Partial',
+          error: 'Error',
+          notStarted: 'Not started',
+          notAvailable: 'Not available',
+          available: 'Available',
+          unavailable: 'Unavailable'
+        },
+        validatedEvidenceReferences: 'Validated evidence references',
+        referenceNamespace: 'Reference namespace: {{namespace}}',
+        resolvedOccurrence: 'Resolved occurrence: {{id}}',
+        evidenceOwner: 'Owner: {{owner}}',
+        unknownOwner: 'Unknown',
+        sourceLabel: 'Source: {{source}}',
+        effectLabel: 'Effect: {{effect}}',
+        domains: {
+          CAREER: 'Career',
+          WEALTH: 'Wealth'
+        },
+        referenceNamespaces: {
+          OCCURRENCE_ID: 'Occurrence ID',
+          IDENTITY_KEY: 'Identity key',
+          SELECTED_PERIOD_INDEX: 'Selected-period index',
+          CANONICAL_C11_ID: 'Canonical C11 ID'
+        },
+        generate: 'Generate explanation',
+        regenerate: 'Regenerate explanation',
+        generating: 'Generating explanation…',
+        explanation: 'AI explanation',
+        fallbackUsed: 'Fallback used',
+        warnings: 'Warnings'
       },
       reasoning: {
         explorationLinks: 'Exploration Links:',
@@ -1734,9 +1775,12 @@ export const resources = {
         aiProvider: 'AI provider: {{provider}}',
         aiStatus: 'Explanation status: {{status}}',
         aiMode: 'Routing: {{mode}}',
+        aiModel: 'Model: {{model}}',
         aiPromptVersion: 'Prompt: {{version}}',
         aiUnresolvedReferences: 'Unresolved evidence references',
         aiWarnings: 'AI warnings',
+        aiAuthoredInterpretations: 'AI-authored interpretations',
+        aiAuthoredDisclaimer: 'These are AI-written interpretations, not canonical or verified conclusions. Only the references listed below were validated.',
         synthesizedInterpretation: 'Synthesized Interpretation',
         supportingFactors: 'Supporting Synthesis Factors',
         challengingFactors: 'Challenging Synthesis Factors'
@@ -3152,6 +3196,7 @@ export const resources = {
         narrativeUnavailable: 'AI विवरण उपलब्ध नहीं',
         unavailableDescription: 'इस अवधि के लिए AI विवरण तैयार नहीं हो सका। ऊपर दिया गया नियतात्मक विश्लेषण ही प्रामाणिक है।',
         explanation: 'AI व्याख्या',
+        explanationLabel: 'AI-निर्मित व्याख्या (नियतात्मक निष्कर्ष नहीं)',
         partialExplanation: 'आंशिक व्याख्या',
         unresolvedQuestions: 'अनसुलझे प्रश्न',
         supportingEvidence: 'समर्थक साक्ष्य ({{count}})',
@@ -3175,7 +3220,8 @@ export const resources = {
         aiStatus: 'AI व्याख्या की स्थिति',
         aiPreliminaryNote: 'प्रारंभिक नियतात्मक मूल्यांकन (स्थानीय नियम) — LLM व्याख्या नहीं।',
         aiEvidenceReferences: 'AI साक्ष्य संदर्भ',
-        triggeredRules: 'सक्रिय नियम'
+        triggeredRules: 'सक्रिय नियम',
+        aiTask: 'AI कार्य'
       },
       status: {
         errorTitle: 'दशा और समय गणना में त्रुटि',
@@ -3928,7 +3974,46 @@ export const resources = {
         notReady: 'प्रामाणिक विश्लेषण सामग्री अभी तैयार नहीं है या उसकी गणना विफल हुई।',
         retry: 'विश्लेषण फिर से करें',
         unresolvedEvidenceWarning: 'एक या अधिक साक्ष्य संदर्भों का समाधान नहीं हो सका; उन संदर्भों को हटा दिया गया।',
-        unresolvedEvidenceDetails: 'निम्नलिखित साक्ष्य आईडी का समाधान नहीं हो सका'
+        unresolvedEvidenceDetails: 'निम्नलिखित साक्ष्य आईडी का समाधान नहीं हो सका',
+        unresolvedReasonEvidenceWarning: 'एक या अधिक AI-लिखित कारणों में अनसुलझे साक्ष्य का उल्लेख था; उन संदर्भों को हटा दिया गया।',
+        malformedStructuredOutputWarning: 'अमान्य संरचित AI आउटपुट अस्वीकार कर दिया गया; प्रामाणिक परिणाम अपरिवर्तित हैं।',
+        ungroundedTextWarning: 'इस व्याख्या में मशीन द्वारा सत्यापित साक्ष्य संदर्भ नहीं हैं।',
+        providerExecution: 'प्रदाता निष्पादन',
+        evidenceResolution: 'संरचित आउटपुट और साक्ष्य समाधान',
+        deterministicAvailability: 'नियतात्मक विश्लेषण',
+        unresolvedEvidenceCount: 'अनसुलझे संदर्भ: {{count}}',
+        outcomes: {
+          success: 'सफल',
+          partial: 'आंशिक',
+          error: 'त्रुटि',
+          notStarted: 'शुरू नहीं हुआ',
+          notAvailable: 'उपलब्ध नहीं',
+          available: 'उपलब्ध',
+          unavailable: 'अनुपलब्ध'
+        },
+        validatedEvidenceReferences: 'सत्यापित साक्ष्य संदर्भ',
+        referenceNamespace: 'संदर्भ नेमस्पेस: {{namespace}}',
+        resolvedOccurrence: 'समाधान किया गया साक्ष्य: {{id}}',
+        evidenceOwner: 'स्वामी: {{owner}}',
+        unknownOwner: 'अज्ञात',
+        sourceLabel: 'स्रोत: {{source}}',
+        effectLabel: 'प्रभाव: {{effect}}',
+        domains: {
+          CAREER: 'करियर',
+          WEALTH: 'धन'
+        },
+        referenceNamespaces: {
+          OCCURRENCE_ID: 'घटना ID',
+          IDENTITY_KEY: 'पहचान कुंजी',
+          SELECTED_PERIOD_INDEX: 'चयनित अवधि सूचकांक',
+          CANONICAL_C11_ID: 'प्रामाणिक C11 ID'
+        },
+        generate: 'व्याख्या तैयार करें',
+        regenerate: 'व्याख्या फिर से तैयार करें',
+        generating: 'व्याख्या तैयार हो रही है…',
+        explanation: 'AI व्याख्या',
+        fallbackUsed: 'वैकल्पिक प्रदाता उपयोग हुआ',
+        warnings: 'चेतावनियाँ'
       },
       reasoning: {
         explorationLinks: 'अन्वेषण लिंक:',
@@ -4520,9 +4605,12 @@ export const resources = {
         aiProvider: 'AI प्रदाता: {{provider}}',
         aiStatus: 'व्याख्या स्थिति: {{status}}',
         aiMode: 'रूटिंग: {{mode}}',
+        aiModel: 'मॉडल: {{model}}',
         aiPromptVersion: 'प्रॉम्प्ट: {{version}}',
         aiUnresolvedReferences: 'अनसुलझे साक्ष्य संदर्भ',
         aiWarnings: 'AI चेतावनियाँ',
+        aiAuthoredInterpretations: 'AI-लिखित व्याख्याएँ',
+        aiAuthoredDisclaimer: 'ये AI द्वारा लिखी गई व्याख्याएँ हैं, प्रामाणिक या सत्यापित निष्कर्ष नहीं। नीचे केवल सत्यापित संदर्भ दिखाए गए हैं।',
         synthesizedInterpretation: 'संश्लेषित व्याख्या',
         supportingFactors: 'संश्लेषण के सहायक कारक',
         challengingFactors: 'संश्लेषण के चुनौतीपूर्ण कारक'

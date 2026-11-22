@@ -318,6 +318,9 @@ export class ProductAnalysisService {
                 task: 'SELECTED_PERIOD_ANALYSIS' as const,
                 status: 'ERROR' as const,
                 message: aiError instanceof Error ? aiError.message : 'AI explanation could not be generated.',
+                providerExecutionOutcome: 'ERROR' as const,
+                evidenceResolutionOutcome: 'NOT_AVAILABLE' as const,
+                unresolvedEvidenceCount: 0,
                 warnings: Object.freeze([])
               });
               aiExplanationStatus = 'ERROR';
@@ -541,6 +544,9 @@ export class ProductAnalysisService {
             task: 'SELECTED_PERIOD_ANALYSIS' as const,
             status: 'ERROR' as const,
             message: aiError instanceof Error ? aiError.message : 'AI explanation could not be generated.',
+            providerExecutionOutcome: 'ERROR' as const,
+            evidenceResolutionOutcome: 'NOT_AVAILABLE' as const,
+            unresolvedEvidenceCount: 0,
             warnings: Object.freeze([])
           });
           aiExplanationStatus = 'ERROR';

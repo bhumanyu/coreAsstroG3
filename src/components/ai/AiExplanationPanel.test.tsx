@@ -7,7 +7,10 @@ import { calculateHoroscope } from '../../engine/astroEngine';
 import { CANONICAL_BIRTH_DETAILS } from '../../test/fixtures/canonicalChart';
 import { Planet, type BirthDetails, type Horoscope } from '../../types';
 import type { AiExplanationViewModel, AiExplanationErrorViewModel } from '../../ai/browser';
-import { AI_UNRESOLVED_EVIDENCE_WARNING } from '../../ai/product/aiExplanationTypes';
+import {
+  AI_UNGROUNDED_TEXT_WARNING,
+  AI_UNRESOLVED_EVIDENCE_WARNING
+} from '../../ai/product/aiExplanationTypes';
 import type { DomainInterpretation } from '../../domain/interpretation';
 import { createDomainInterpretation } from '../../domain/interpretation';
 import { createNatalPromise } from '../../domain/interpretation/NatalPromise';
@@ -65,6 +68,11 @@ describe('AiExplanationPanel', () => {
     horoscope,
     mockContext
   );
+  const successfulOutcome = {
+    providerExecutionOutcome: 'SUCCESS' as const,
+    evidenceResolutionOutcome: 'SUCCESS' as const,
+    unresolvedEvidenceCount: 0
+  };
 
   const chartBDetails: BirthDetails = {
     ...birthDetails,
@@ -154,12 +162,32 @@ describe('AiExplanationPanel', () => {
       requestId: 'test-req-123',
       task: 'CAREER_ANALYSIS',
       status: 'PARTIAL',
+      providerExecutionOutcome: 'SUCCESS',
+      evidenceResolutionOutcome: 'PARTIAL',
+      unresolvedEvidenceCount: 1,
       conclusion: 'Career is strongly supported by 10th house configuration.',
       supportingEvidence: [],
       challengingEvidence: [],
       unresolvedQuestions: ['The following evidence IDs could not be resolved: UNKNOWN_TEST_ID'],
       warnings: [AI_UNRESOLVED_EVIDENCE_WARNING],
       triggeredRuleIds: ['RULE-001'],
+      supportingReasons: [{
+        text: 'An AI-authored interpretation of the supplied evidence.',
+        evidenceIds: ['career-reference-1'],
+        evidenceReferences: [{
+          evidence: {
+            id: 'career-occurrence-1',
+            source: 'CAREER',
+            effect: 'SUPPORT',
+            strength: 'STRONG',
+            statement: 'Canonical career evidence statement.'
+          },
+          role: 'SUPPORTING',
+          referenceId: 'career-reference-1',
+          referenceNamespace: 'IDENTITY_KEY',
+          ownerDomains: ['CAREER']
+        }]
+      }],
       providerId: 'local-vedic-rules',
       providerName: 'Local Vedic Rules Provider',
       providerKind: 'LOCAL_RULES',
@@ -194,12 +222,66 @@ describe('AiExplanationPanel', () => {
       ).toBeInTheDocument();
     });
 
-    expect(screen.getByText(/Provider: Local Vedic Rules Provider/)).toBeInTheDocument();
-    expect(screen.getByText(/Mode: LOCAL_ONLY/)).toBeInTheDocument();
-    expect(screen.getByText('Unresolved Questions')).toBeInTheDocument();
+    expect(screen.getByText(/AI provider: Local Vedic Rules Provider/)).toBeInTheDocument();
+    expect(screen.getByText(/Routing: LOCAL_ONLY/)).toBeInTheDocument();
+    expect(screen.getByText('Unresolved evidence references')).toBeInTheDocument();
     expect(screen.getByText(/UNKNOWN_TEST_ID/)).toBeInTheDocument();
     expect(screen.getByText('Warnings')).toBeInTheDocument();
     expect(screen.getByText('One or more evidence references could not be resolved; those references were omitted.')).toBeInTheDocument();
+    const statusAxes = screen.getByTestId('ai-explanation-status-axes');
+    expect(statusAxes).toHaveAttribute('data-task', 'CAREER_ANALYSIS');
+    expect(statusAxes).toHaveTextContent('Provider execution');
+    expect(statusAxes).toHaveTextContent('Structured output and evidence resolution');
+    expect(statusAxes).toHaveTextContent('Deterministic analysis');
+    expect(screen.getByText('AI-authored interpretations')).toBeInTheDocument();
+    expect(screen.getByText(/not canonical or verified conclusions/)).toBeInTheDocument();
+    expect(screen.getByText('Validated evidence references')).toBeInTheDocument();
+    expect(screen.getByText('career-reference-1')).toBeInTheDocument();
+  });
+
+  it('marks text-only explanations as partial and visibly ungrounded', async () => {
+    vi.mocked(aiModule.runAiExplanation).mockResolvedValueOnce({
+      kind: 'SUCCESS',
+      requestId: 'text-only-request',
+      task: 'CHART_SYNTHESIS',
+      status: 'PARTIAL',
+      providerExecutionOutcome: 'SUCCESS',
+      evidenceResolutionOutcome: 'PARTIAL',
+      unresolvedEvidenceCount: 0,
+      conclusion: 'A text-only explanation with no resolved references.',
+      supportingEvidence: [],
+      challengingEvidence: [],
+      unresolvedQuestions: [],
+      warnings: [AI_UNGROUNDED_TEXT_WARNING],
+      triggeredRuleIds: [],
+      providerId: 'local-vedic-rules',
+      providerName: 'Local Vedic Rules Provider',
+      providerKind: 'LOCAL_RULES',
+      routingMode: 'LOCAL_ONLY',
+      fallbackUsed: false,
+      selectionReason: 'ONLY_ELIGIBLE_PROVIDER',
+      generatedAt: '2026-01-01T00:00:00.000Z'
+    });
+
+    render(
+      <AiExplanationPanel
+        horoscope={horoscope}
+        career={mockCareer}
+        wealth={mockWealth}
+        lifeAnalysis={mockLifeAnalysis}
+        temporalState={mockTemporalState}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: /generate explanation/i }));
+
+    const statusAxes = await screen.findByTestId('ai-explanation-status-axes');
+    expect(statusAxes).toHaveAttribute('data-task', 'CHART_SYNTHESIS');
+    expect(statusAxes).toHaveTextContent('Partial');
+    expect(statusAxes).toHaveTextContent('Deterministic analysis');
+    expect(screen.getByText(
+      'This explanation contains no machine-validated evidence references.'
+    )).toBeInTheDocument();
+    expect(screen.getByText('A text-only explanation with no resolved references.')).toBeInTheDocument();
   });
 
   it('runs the production Career UI path through one canonical AI context snapshot', async () => {
@@ -224,7 +306,7 @@ describe('AiExplanationPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: /generate explanation/i }));
 
     await waitFor(() => {
-      expect(screen.getByText('CoreAstro Explanation')).toBeInTheDocument();
+      expect(screen.getByText('AI Explanation')).toBeInTheDocument();
     });
 
     expect(aiModule.runAiExplanation).toHaveBeenCalledTimes(1);
@@ -239,8 +321,8 @@ describe('AiExplanationPanel', () => {
     expect(options.temporalState).toBe(mockTemporalState);
 
     await waitFor(() => {
-      expect(screen.getByText(/Provider: Local Vedic Rules/)).toBeInTheDocument();
-      expect(screen.getByText(/Mode: LOCAL_ONLY/)).toBeInTheDocument();
+      expect(screen.getByText(/AI provider: Local Vedic Rules/)).toBeInTheDocument();
+      expect(screen.getByText(/Routing: LOCAL_ONLY/)).toBeInTheDocument();
     });
   });
 
@@ -251,6 +333,9 @@ describe('AiExplanationPanel', () => {
       requestId: 'hi-warning-test',
       task: 'CAREER_ANALYSIS',
       status: 'PARTIAL',
+      providerExecutionOutcome: 'SUCCESS',
+      evidenceResolutionOutcome: 'PARTIAL',
+      unresolvedEvidenceCount: 1,
       conclusion: 'Partial explanation.',
       supportingEvidence: [],
       challengingEvidence: [],
@@ -317,6 +402,7 @@ describe('AiExplanationPanel', () => {
       requestId: 'req-1',
       task: 'CHART_SYNTHESIS',
       status: 'SUCCESS',
+      ...successfulOutcome,
       conclusion: 'Complete chart synthesis done.',
       supportingEvidence: [],
       challengingEvidence: [],
@@ -345,6 +431,9 @@ describe('AiExplanationPanel', () => {
       requestId: 'req-err-1',
       task: 'CAREER_ANALYSIS',
       status: 'ERROR',
+      providerExecutionOutcome: 'ERROR',
+      evidenceResolutionOutcome: 'NOT_AVAILABLE',
+      unresolvedEvidenceCount: 0,
       message: 'Rule engine context was corrupted.',
       warnings: []
     };
@@ -368,7 +457,7 @@ describe('AiExplanationPanel', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText('AI explanation unavailable')
+        screen.getByText('AI Explanation Unavailable')
       ).toBeInTheDocument();
       expect(
         screen.getByText('Rule engine context was corrupted.')
@@ -382,6 +471,7 @@ describe('AiExplanationPanel', () => {
       requestId: 'test-req-evidence',
       task: 'CAREER_ANALYSIS',
       status: 'SUCCESS',
+      ...successfulOutcome,
       conclusion: 'Balanced career analysis.',
       supportingEvidence: [
         {
@@ -394,7 +484,10 @@ describe('AiExplanationPanel', () => {
             effect: 'SUPPORT',
             priority: 'PRIMARY'
           },
-          role: 'SUPPORTING'
+          role: 'SUPPORTING',
+          referenceId: 'E-CAREER-001',
+          referenceNamespace: 'OCCURRENCE_ID',
+          ownerDomains: ['CAREER']
         }
       ],
       challengingEvidence: [
@@ -407,7 +500,10 @@ describe('AiExplanationPanel', () => {
             strength: 'MODERATE',
             effect: 'CHALLENGE'
           },
-          role: 'CHALLENGING'
+          role: 'CHALLENGING',
+          referenceId: 'E-CAREER-002',
+          referenceNamespace: 'OCCURRENCE_ID',
+          ownerDomains: ['CAREER']
         }
       ],
       unresolvedQuestions: ['Is D10 transit timing confirmed?'],
@@ -440,13 +536,13 @@ describe('AiExplanationPanel', () => {
     fireEvent.click(generateBtn);
 
     await waitFor(() => {
-      expect(screen.getByText('Supporting Evidence')).toBeInTheDocument();
+      expect(screen.getByText('Supporting Synthesis Factors')).toBeInTheDocument();
       expect(screen.getByText('E-CAREER-001')).toBeInTheDocument();
       expect(
         screen.getByText('Saturn placed favorably in 10th house.')
       ).toBeInTheDocument();
 
-      expect(screen.getByText('Challenging Evidence')).toBeInTheDocument();
+      expect(screen.getByText('Challenging Synthesis Factors')).toBeInTheDocument();
       expect(screen.getByText('E-CAREER-002')).toBeInTheDocument();
       expect(
         screen.getByText('Rahu aspect introduces sudden career shifts.')
@@ -470,6 +566,7 @@ describe('AiExplanationPanel', () => {
       requestId: 'test-req-reset',
       task: 'CHART_SYNTHESIS',
       status: 'SUCCESS',
+      ...successfulOutcome,
       conclusion: 'Chart A explanation',
       supportingEvidence: [],
       challengingEvidence: [],
@@ -529,6 +626,7 @@ describe('AiExplanationPanel', () => {
       requestId: 'test-req-loc-reset',
       task: 'CHART_SYNTHESIS',
       status: 'SUCCESS',
+      ...successfulOutcome,
       conclusion: 'Bangalore explanation',
       supportingEvidence: [],
       challengingEvidence: [],
@@ -680,6 +778,7 @@ describe('AiExplanationPanel', () => {
       requestId: 'current-req-chart-b',
       task: 'CHART_SYNTHESIS',
       status: 'SUCCESS',
+      ...successfulOutcome,
       conclusion: 'Current Chart B explanation',
       supportingEvidence: [],
       challengingEvidence: [],
@@ -705,6 +804,7 @@ describe('AiExplanationPanel', () => {
       requestId: 'stale-req-chart-a',
       task: 'CHART_SYNTHESIS',
       status: 'SUCCESS',
+      ...successfulOutcome,
       conclusion: 'Stale Chart A explanation that should be ignored',
       supportingEvidence: [],
       challengingEvidence: [],
@@ -782,6 +882,7 @@ describe('AiExplanationPanel', () => {
       requestId: 'stale-req-analysis-v1',
       task: 'CHART_SYNTHESIS',
       status: 'SUCCESS',
+      ...successfulOutcome,
       conclusion: 'Stale canonical analysis v1 conclusion',
       supportingEvidence: [],
       challengingEvidence: [],
@@ -814,6 +915,7 @@ describe('AiExplanationPanel', () => {
       requestId: 'test-no-recompute',
       task: 'CHART_SYNTHESIS',
       status: 'SUCCESS',
+      ...successfulOutcome,
       conclusion: 'No recompute explanation',
       supportingEvidence: [],
       challengingEvidence: [],
@@ -860,6 +962,7 @@ describe('AiExplanationPanel', () => {
       requestId: 'test-identity',
       task: 'CHART_SYNTHESIS',
       status: 'SUCCESS',
+      ...successfulOutcome,
       conclusion: 'Identity preserved',
       supportingEvidence: [],
       challengingEvidence: [],
@@ -907,6 +1010,7 @@ describe('AiExplanationPanel', () => {
       requestId: 'test-stale-dasha',
       task: 'DASHA_ANALYSIS',
       status: 'SUCCESS',
+      ...successfulOutcome,
       conclusion: 'Jupiter Dasha explanation',
       supportingEvidence: [],
       challengingEvidence: [],

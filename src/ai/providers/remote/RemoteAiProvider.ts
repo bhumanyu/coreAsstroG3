@@ -199,7 +199,10 @@ export class RemoteAiProvider implements AiProvider {
     return status;
   }
 
-  async generate(request: AiRequest): Promise<AiResponse> {
+  async generate(request: AiRequest, signal?: AbortSignal): Promise<AiResponse> {
+    if (signal?.aborted) {
+      throw signal.reason ?? new Error('AI request was cancelled.');
+    }
     let httpRequest;
 
     try {
@@ -235,8 +238,11 @@ export class RemoteAiProvider implements AiProvider {
     let httpResponse;
 
     try {
-      httpResponse = await this.transport.send(httpRequest, this.timeoutMs);
+      httpResponse = await this.transport.send(httpRequest, this.timeoutMs, signal);
     } catch (error) {
+      if (signal?.aborted) {
+        throw signal.reason ?? error;
+      }
       if (error instanceof RemoteAiError) {
         throw new RemoteAiError(
           error.code,

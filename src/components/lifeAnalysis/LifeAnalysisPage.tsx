@@ -114,7 +114,10 @@ export const LifeAnalysisPage: React.FC<LifeAnalysisPageProps> = ({
       <EvidenceSection why={analysis.why} evidence={analysis.evidence} />
 
       {/* 9. AI Explanation Section — RENDERED LAST */}
-      <AiExplanationSection explanation={aiExplanation} />
+      <AiExplanationSection
+        explanation={aiExplanation}
+        deterministicAnalysisAvailable
+      />
     </div>
   );
 };

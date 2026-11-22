@@ -3,18 +3,25 @@ import { useTranslation } from 'react-i18next';
 import { Sparkles, Brain, AlertCircle } from 'lucide-react';
 import type { AiExplanationResult } from '../../ai/browser';
 import { AiExplanationEvidenceList } from '../ai/AiExplanationEvidenceList';
+import { AiExplanationStatusAxes } from '../ai/AiExplanationStatusAxes';
+import { AiExplanationSupportingReasons } from '../ai/AiExplanationSupportingReasons';
 import { enumLabel } from '../../i18n/enumLabels';
 import {
+  AI_MALFORMED_STRUCTURED_OUTPUT_WARNING,
   AI_UNRESOLVED_EVIDENCE_QUESTION_PREFIX,
-  AI_UNRESOLVED_EVIDENCE_WARNING
+  AI_UNRESOLVED_EVIDENCE_WARNING,
+  AI_UNGROUNDED_TEXT_WARNING,
+  AI_UNRESOLVED_REASON_EVIDENCE_WARNING
 } from '../../ai/product/aiExplanationTypes';
 
 interface AiExplanationSectionProps {
   readonly explanation?: AiExplanationResult;
+  readonly deterministicAnalysisAvailable: boolean;
 }
 
 export const AiExplanationSection: React.FC<AiExplanationSectionProps> = ({
-  explanation
+  explanation,
+  deterministicAnalysisAvailable
 }) => {
   const { t } = useTranslation('reports');
   const { t: tEnum } = useTranslation('enums');
@@ -24,10 +31,15 @@ export const AiExplanationSection: React.FC<AiExplanationSectionProps> = ({
       ? `${t('ai.unresolvedEvidenceDetails')}: ${question.slice(prefix.length)}`
       : question;
   };
-  const localizeWarning = (warning: string): string =>
-    warning === AI_UNRESOLVED_EVIDENCE_WARNING
-      ? t('ai.unresolvedEvidenceWarning')
-      : warning;
+  const localizeWarning = (warning: string): string => {
+    const localizedWarnings: Record<string, string> = {
+      [AI_UNRESOLVED_EVIDENCE_WARNING]: t('ai.unresolvedEvidenceWarning'),
+      [AI_UNRESOLVED_REASON_EVIDENCE_WARNING]: t('ai.unresolvedReasonEvidenceWarning'),
+      [AI_MALFORMED_STRUCTURED_OUTPUT_WARNING]: t('ai.malformedStructuredOutputWarning'),
+      [AI_UNGROUNDED_TEXT_WARNING]: t('ai.ungroundedTextWarning')
+    };
+    return localizedWarnings[warning] ?? warning;
+  };
 
   if (!explanation) {
     return (
@@ -39,6 +51,9 @@ export const AiExplanationSection: React.FC<AiExplanationSectionProps> = ({
         <span id="ai-explanation-empty-heading" className="text-xs sm:text-sm font-medium text-slate-300">
           {t('lifeAnalysis.aiUnavailable')}
         </span>
+        <AiExplanationStatusAxes
+          deterministicAnalysisAvailable={deterministicAnalysisAvailable}
+        />
       </section>
     );
   }
@@ -49,6 +64,10 @@ export const AiExplanationSection: React.FC<AiExplanationSectionProps> = ({
         aria-labelledby="ai-explanation-error-heading"
         className="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-5 space-y-2"
       >
+        <AiExplanationStatusAxes
+          explanation={explanation}
+          deterministicAnalysisAvailable={deterministicAnalysisAvailable}
+        />
         <div className="flex items-center gap-2 text-amber-400 text-sm font-semibold">
           <AlertCircle className="w-4 h-4" aria-hidden="true" />
           <span id="ai-explanation-error-heading">{t('lifeAnalysis.aiNote')}</span>
@@ -56,6 +75,26 @@ export const AiExplanationSection: React.FC<AiExplanationSectionProps> = ({
         <p className="text-xs text-slate-300 leading-relaxed">
           {t('lifeAnalysis.aiError', { message: explanation.message })}
         </p>
+        <p className="text-xs text-slate-400">
+          {t('selectedPeriodReport.aiTask')}: {explanation.task}
+        </p>
+        {(explanation.providerName || explanation.routingMode || explanation.promptVersion) && (
+          <div className="flex flex-wrap gap-2 pt-1 text-[11px] font-mono-code text-slate-400">
+            {explanation.providerName && (
+              <span>{t('lifeAnalysis.aiProvider', {
+                provider: explanation.providerKind
+                  ? `${explanation.providerName} (${explanation.providerKind})`
+                  : explanation.providerName
+              })}</span>
+            )}
+            {explanation.routingMode && (
+              <span>{t('lifeAnalysis.aiMode', { mode: explanation.routingMode })}</span>
+            )}
+            {explanation.promptVersion && (
+              <span>{t('lifeAnalysis.aiPromptVersion', { version: explanation.promptVersion })}</span>
+            )}
+          </div>
+        )}
         {explanation.warnings.length > 0 && (
           <div className="space-y-1 pt-1">
             <h3 className="text-xs font-semibold uppercase tracking-wider font-mono-code text-amber-300">
@@ -109,6 +148,11 @@ export const AiExplanationSection: React.FC<AiExplanationSectionProps> = ({
         </div>
       </div>
 
+      <AiExplanationStatusAxes
+        explanation={explanation}
+        deterministicAnalysisAvailable={deterministicAnalysisAvailable}
+      />
+
       <div className="flex flex-wrap gap-2 text-[11px] font-mono-code text-slate-400">
         <span className="px-2 py-1 rounded bg-slate-950 border border-slate-800">
           {t('lifeAnalysis.aiProvider', { provider: explanation.providerName })}
@@ -161,6 +205,10 @@ export const AiExplanationSection: React.FC<AiExplanationSectionProps> = ({
             ))}
           </ul>
         </div>
+      )}
+
+      {explanation.supportingReasons && (
+        <AiExplanationSupportingReasons reasons={explanation.supportingReasons} />
       )}
 
       {/* Supporting / Challenging Evidence Lists */}

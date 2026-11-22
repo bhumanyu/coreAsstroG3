@@ -21,6 +21,12 @@ interface BirthFormModalProps {
 }
 
 const PROFILE_SAVE_WARNING_CLOSE_DELAY_MS = 1600;
+const PROFILE_SAVE_WARNING_LIFETIME_MS = 3000;
+
+interface ProfileSaveWarning {
+  readonly error: ChartProfileOperationError;
+  readonly requestId: number;
+}
 
 export function zonedWallClockToUtcISO(dateTimeStr: string, timeZone: string): string {
   const resolution = resolveLocalDateTime(dateTimeStr, timeZone);
@@ -89,7 +95,23 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
   const [savedProfiles, setSavedProfiles] = useState<readonly ChartProfile[]>([]);
   const [profileListError, setProfileListError] = useState<ChartProfileOperationError | ''>('');
   const [saveAsProfile, setSaveAsProfile] = useState(false);
-  const [profileSaveWarning, setProfileSaveWarning] = useState<ChartProfileOperationError | ''>('');
+  const [profileSaveWarning, setProfileSaveWarning] = useState<ProfileSaveWarning | null>(null);
+  const profileSaveWarningRef = useRef<ProfileSaveWarning | null>(null);
+  const profileSaveRequestIdRef = useRef(0);
+  const closeAfterWarningRef = useRef<{ requestId: number; timerId: number } | null>(null);
+  const clearWarningAfterCloseRef = useRef<{ requestId: number; timerId: number } | null>(null);
+  const clearProfileSaveWarning = useCallback(() => {
+    if (closeAfterWarningRef.current) {
+      window.clearTimeout(closeAfterWarningRef.current.timerId);
+      closeAfterWarningRef.current = null;
+    }
+    if (clearWarningAfterCloseRef.current) {
+      window.clearTimeout(clearWarningAfterCloseRef.current.timerId);
+      clearWarningAfterCloseRef.current = null;
+    }
+    profileSaveWarningRef.current = null;
+    setProfileSaveWarning(null);
+  }, []);
   const timeZoneStatus: TimeZoneResolutionStatus = getTimeZoneResolutionStatus(timeZone, timeZoneSource);
   const localDateTimeResolution = resolveLocalDateTime(dateTimeStr, timeZone);
   const browserTimeZone = useMemo(() => {
@@ -161,6 +183,8 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
 
   useEffect(() => {
     if (isOpen) {
+      profileSaveRequestIdRef.current += 1;
+      clearProfileSaveWarning();
       setName(currentDetails?.name ?? '');
       setPlaceOfBirth(currentDetails?.placeOfBirth ?? '');
       const tz = currentDetails?.timeZone ?? '';
@@ -178,7 +202,6 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
       setValidationErrors([]); // Clear errors when modal opens
       setSelectedAmbiguousInstant('');
       setSaveAsProfile(false);
-      setProfileSaveWarning('');
       refreshProfiles();
       document.body.style.overflow = 'hidden';
       window.addEventListener('keydown', handleKeyDown);
@@ -190,7 +213,7 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
       document.body.style.overflow = '';
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, handleKeyDown, currentDetails, refreshProfiles]);
+  }, [isOpen, handleKeyDown, currentDetails, refreshProfiles, clearProfileSaveWarning]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -238,6 +261,8 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
 
     setValidationErrors([]);
 
+    const requestId = ++profileSaveRequestIdRef.current;
+    clearProfileSaveWarning();
     let profileSaveFailed = false;
     if (saveAsProfile) {
       const saved = profileService.saveProfile(
@@ -246,26 +271,54 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
       );
       if (saved.ok) {
         setSavedProfiles((previous) => [...previous, saved.value]);
-        setProfileSaveWarning('');
       } else {
         profileSaveFailed = true;
-        setProfileSaveWarning(saved.error);
+        const warning = Object.freeze({ error: saved.error, requestId });
+        profileSaveWarningRef.current = warning;
+        setProfileSaveWarning(warning);
       }
     }
 
     onSave(candidateBirthDetails);
     if (profileSaveFailed) {
-      window.setTimeout(onClose, PROFILE_SAVE_WARNING_CLOSE_DELAY_MS);
+      const timerId = window.setTimeout(() => {
+        if (
+          profileSaveRequestIdRef.current !== requestId ||
+          profileSaveWarningRef.current?.requestId !== requestId
+        ) {
+          return;
+        }
+        closeAfterWarningRef.current = null;
+        onClose();
+      }, PROFILE_SAVE_WARNING_CLOSE_DELAY_MS);
+      closeAfterWarningRef.current = { requestId, timerId };
     } else {
+      clearProfileSaveWarning();
       onClose();
     }
   };
 
   useEffect(() => {
     if (isOpen || !profileSaveWarning) return;
-    const timeout = window.setTimeout(() => setProfileSaveWarning(''), PROFILE_SAVE_WARNING_CLOSE_DELAY_MS);
-    return () => window.clearTimeout(timeout);
-  }, [isOpen, profileSaveWarning]);
+    const { requestId } = profileSaveWarning;
+    const timerId = window.setTimeout(() => {
+      if (profileSaveWarningRef.current?.requestId === requestId) {
+        clearWarningAfterCloseRef.current = null;
+        clearProfileSaveWarning();
+      }
+    }, PROFILE_SAVE_WARNING_LIFETIME_MS);
+    clearWarningAfterCloseRef.current = { requestId, timerId };
+    return () => window.clearTimeout(timerId);
+  }, [isOpen, profileSaveWarning, clearProfileSaveWarning]);
+
+  useEffect(() => () => {
+    if (closeAfterWarningRef.current) {
+      window.clearTimeout(closeAfterWarningRef.current.timerId);
+    }
+    if (clearWarningAfterCloseRef.current) {
+      window.clearTimeout(clearWarningAfterCloseRef.current.timerId);
+    }
+  }, []);
 
   const handleSelectPlace = (place: PlaceResult) => {
     const parts = [place.name, place.admin1, place.country].filter(Boolean);
@@ -305,6 +358,8 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
   };
 
   const applyBirthDetails = (details: BirthDetails) => {
+    profileSaveRequestIdRef.current += 1;
+    clearProfileSaveWarning();
     setName(details.name || 'Preset');
     setPlaceOfBirth(details.placeOfBirth || '');
     const tz = details.timeZone;
@@ -335,7 +390,7 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
           aria-live="polite"
           className="fixed inset-x-4 bottom-4 z-[70] mx-auto max-w-md rounded-xl border border-amber-500/40 bg-slate-900/95 px-4 py-3 text-sm text-amber-200 shadow-2xl light:bg-white light:text-amber-700"
         >
-          {tBirth('profileSaveWarning', { message: tProfiles(`errors.${profileSaveWarning}`) })}
+          {tBirth('profileSaveWarning', { message: tProfiles(`errors.${profileSaveWarning.error}`) })}
         </div>
       )}
     <AnimatePresence>
@@ -648,7 +703,7 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
                   </label>
                   {profileSaveWarning && (
                     <p role="alert" className="text-xs text-amber-300 light:text-amber-600 sm:order-first sm:w-full">
-                      {tBirth('profileSaveWarning', { message: tProfiles(`errors.${profileSaveWarning}`) })}
+                      {tBirth('profileSaveWarning', { message: tProfiles(`errors.${profileSaveWarning.error}`) })}
                     </p>
                   )}
                   <div className="flex justify-end space-x-3">

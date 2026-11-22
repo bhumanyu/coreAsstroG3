@@ -910,6 +910,9 @@ describe('DashaPage (P-UI-07)', () => {
             requestId: 'error-request-id',
             task: 'SELECTED_PERIOD_ANALYSIS',
             status: 'ERROR',
+            providerExecutionOutcome: 'ERROR',
+            evidenceResolutionOutcome: 'NOT_AVAILABLE',
+            unresolvedEvidenceCount: 0,
             message: 'AI service unavailable',
             warnings: []
           }

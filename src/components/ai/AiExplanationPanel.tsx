@@ -19,8 +19,16 @@ import type {
   AiExplanationResult,
   AiExplanationViewModel
 } from '../../ai/browser';
-import { AI_UNRESOLVED_EVIDENCE_WARNING } from '../../ai/product/aiExplanationTypes';
+import {
+  AI_MALFORMED_STRUCTURED_OUTPUT_WARNING,
+  AI_UNRESOLVED_EVIDENCE_QUESTION_PREFIX,
+  AI_UNGROUNDED_TEXT_WARNING,
+  AI_UNRESOLVED_EVIDENCE_WARNING,
+  AI_UNRESOLVED_REASON_EVIDENCE_WARNING
+} from '../../ai/product/aiExplanationTypes';
 import { AiExplanationEvidenceList } from './AiExplanationEvidenceList';
+import { AiExplanationStatusAxes } from './AiExplanationStatusAxes';
+import { AiExplanationSupportingReasons } from './AiExplanationSupportingReasons';
 import type { DomainInterpretation } from '../../domain/interpretation';
 import type { LifeAnalysis } from '../../domain/synthesis';
 import type { AnalysisTemporalState } from '../../core/analysis/AnalysisTemporalState';
@@ -48,6 +56,7 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
   const [result, setResult] = useState<AiExplanationResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [hasGenerated, setHasGenerated] = useState(false);
+  const { t: tReports } = useTranslation('reports');
 
   const requestIdRef = useRef(0);
 
@@ -121,7 +130,7 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-semibold text-slate-100">
-                  AI Explanation
+                  {tReports('reasoning.aiTitle')}
                 </h2>
 
                 <span className="px-2 py-0.5 rounded-full text-[10px] uppercase tracking-wide font-mono-code bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
@@ -130,8 +139,7 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
               </div>
 
               <p className="text-sm text-slate-400 mt-1">
-                Deterministic CoreAstro evidence explained through
-                the local Vedic reasoning engine.
+                {tReports('reasoning.aiDescription')}
               </p>
             </div>
           </div>
@@ -186,15 +194,15 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
           {isLoading ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin" />
-              <span>Generating explanation…</span>
+              <span>{tReports('ai.generating')}</span>
             </>
           ) : (
             <>
               <Sparkles className="w-4 h-4" />
               <span>
                 {hasGenerated
-                  ? 'Regenerate Explanation'
-                  : 'Generate Explanation'}
+                  ? tReports('ai.regenerate')
+                  : tReports('ai.generate')}
               </span>
             </>
           )}
@@ -213,20 +221,57 @@ interface AiExplanationResultViewProps {
 const AiExplanationResultView: React.FC<AiExplanationResultViewProps> = ({
   result
 }) => {
+  const { t: tReports } = useTranslation('reports');
+  const localizeWarning = (warning: string): string => {
+    const localizedWarnings: Record<string, string> = {
+      [AI_UNRESOLVED_EVIDENCE_WARNING]: tReports('ai.unresolvedEvidenceWarning'),
+      [AI_UNRESOLVED_REASON_EVIDENCE_WARNING]: tReports('ai.unresolvedReasonEvidenceWarning'),
+      [AI_MALFORMED_STRUCTURED_OUTPUT_WARNING]: tReports('ai.malformedStructuredOutputWarning'),
+      [AI_UNGROUNDED_TEXT_WARNING]: tReports('ai.ungroundedTextWarning')
+    };
+    return localizedWarnings[warning] ?? warning;
+  };
   if (result.kind === 'ERROR') {
     return (
       <div className="bg-slate-900/90 border border-rose-500/20 rounded-2xl p-5">
+        <AiExplanationStatusAxes
+          explanation={result}
+          deterministicAnalysisAvailable
+        />
         <div className="flex items-start gap-3">
           <AlertCircle className="w-5 h-5 text-rose-400 mt-0.5" />
 
           <div>
             <h3 className="font-semibold text-slate-100">
-              AI explanation unavailable
+              {tReports('ai.unavailable')}
             </h3>
 
             <p className="text-sm text-slate-400 mt-1">
               {result.message}
             </p>
+            <p className="mt-1 text-xs text-slate-400">
+              {tReports('selectedPeriodReport.aiTask')}: {result.task}
+            </p>
+            {(result.providerName || result.routingMode) && (
+              <p className="mt-1 text-xs text-slate-400">
+                {result.providerName && tReports('lifeAnalysis.aiProvider', {
+                  provider: result.providerKind
+                    ? `${result.providerName} (${result.providerKind})`
+                    : result.providerName
+                })}
+                {result.providerName && result.routingMode ? ' · ' : ''}
+                {result.routingMode && tReports('lifeAnalysis.aiMode', { mode: result.routingMode })}
+              </p>
+            )}
+            {result.warnings.length > 0 && (
+              <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-amber-300">
+                {result.warnings.map((warning) => (
+                  <li key={warning}>
+                    {localizeWarning(warning)}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
       </div>
@@ -245,49 +290,91 @@ const AiExplanationSuccessView: React.FC<AiExplanationSuccessViewProps> = ({
 }) => {
   const { t: tEnum } = useTranslation('enums');
   const { t: tReports } = useTranslation('reports');
+  const isPartial = result.status === 'PARTIAL';
+  const localizeWarning = (warning: string): string => {
+    const localizedWarnings: Record<string, string> = {
+      [AI_UNRESOLVED_EVIDENCE_WARNING]: tReports('ai.unresolvedEvidenceWarning'),
+      [AI_UNRESOLVED_REASON_EVIDENCE_WARNING]: tReports('ai.unresolvedReasonEvidenceWarning'),
+      [AI_MALFORMED_STRUCTURED_OUTPUT_WARNING]: tReports('ai.malformedStructuredOutputWarning'),
+      [AI_UNGROUNDED_TEXT_WARNING]: tReports('ai.ungroundedTextWarning')
+    };
+    return localizedWarnings[warning] ?? warning;
+  };
+  const localizeQuestion = (question: string): string => {
+    const prefix = `${AI_UNRESOLVED_EVIDENCE_QUESTION_PREFIX} `;
+    return question.startsWith(prefix)
+      ? `${tReports('ai.unresolvedEvidenceDetails')}: ${question.slice(prefix.length)}`
+      : question;
+  };
   return (
     <div className="space-y-4">
       <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5">
+        <AiExplanationStatusAxes
+          explanation={result}
+          deterministicAnalysisAvailable
+        />
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+            {isPartial
+              ? <TriangleAlert className="w-5 h-5 text-amber-400" />
+              : <CheckCircle2 className="w-5 h-5 text-emerald-400" />}
 
             <h3 className="font-semibold text-slate-100">
-              CoreAstro Explanation
+              {tReports('reasoning.aiTitle')}
             </h3>
           </div>
 
-          <span className="text-[10px] uppercase tracking-wide font-mono-code text-slate-500">
+          <span className={`text-[10px] uppercase tracking-wide font-mono-code ${isPartial ? 'text-amber-300' : 'text-emerald-300'}`}>
             {enumLabel(tEnum, 'selectedPeriodAiStatus', result.status)}
           </span>
         </div>
 
         <div className="mt-4 rounded-xl bg-slate-950/70 border border-slate-800 p-4">
+          <div className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-purple-300">
+            {tReports('ai.explanation')}
+          </div>
           <p className="text-sm leading-7 text-slate-200">
             {result.conclusion}
           </p>
         </div>
 
         <div className="mt-4 flex flex-wrap gap-2 text-[10px] font-mono-code">
+          <span className="px-2 py-1 rounded-md bg-slate-800 text-slate-300">
+            {tReports('selectedPeriodReport.aiTask')}: {result.task}
+          </span>
           <span className="px-2 py-1 rounded-md bg-indigo-500/10 border border-indigo-500/20 text-indigo-300">
-            Provider: {result.providerName}
+            {tReports('lifeAnalysis.aiProvider', { provider: `${result.providerName} (${result.providerKind})` })}
           </span>
 
           <span className="px-2 py-1 rounded-md bg-slate-800 text-slate-400">
-            Mode: {result.routingMode}
+            {tReports('lifeAnalysis.aiMode', { mode: result.routingMode })}
           </span>
 
           {result.fallbackUsed && (
             <span className="px-2 py-1 rounded-md bg-amber-500/10 border border-amber-500/20 text-amber-300">
-              Fallback used
+              {tReports('ai.fallbackUsed')}
+            </span>
+          )}
+          {result.model && (
+            <span className="px-2 py-1 rounded-md bg-slate-800 text-slate-400">
+              {tReports('lifeAnalysis.aiModel', { model: result.model })}
+            </span>
+          )}
+          {result.promptVersion && (
+            <span className="px-2 py-1 rounded-md bg-slate-800 text-slate-400">
+              {tReports('lifeAnalysis.aiPromptVersion', { version: result.promptVersion })}
             </span>
           )}
         </div>
       </div>
 
+      {result.supportingReasons && (
+        <AiExplanationSupportingReasons reasons={result.supportingReasons} />
+      )}
+
       {result.supportingEvidence.length > 0 && (
         <AiExplanationEvidenceList
-          title="Supporting Evidence"
+          title={tReports('lifeAnalysis.supportingFactors')}
           items={result.supportingEvidence}
           variant="supporting"
         />
@@ -295,7 +382,7 @@ const AiExplanationSuccessView: React.FC<AiExplanationSuccessViewProps> = ({
 
       {result.challengingEvidence.length > 0 && (
         <AiExplanationEvidenceList
-          title="Challenging Evidence"
+          title={tReports('lifeAnalysis.challengingFactors')}
           items={result.challengingEvidence}
           variant="challenging"
         />
@@ -307,7 +394,7 @@ const AiExplanationSuccessView: React.FC<AiExplanationSuccessViewProps> = ({
             <TriangleAlert className="w-4 h-4 text-amber-400" />
 
             <h3 className="font-semibold text-slate-100">
-              Unresolved Questions
+              {tReports('lifeAnalysis.aiUnresolvedReferences')}
             </h3>
           </div>
 
@@ -318,7 +405,7 @@ const AiExplanationSuccessView: React.FC<AiExplanationSuccessViewProps> = ({
                 className="flex items-start gap-2 text-sm text-slate-400"
               >
                 <ChevronRight className="w-4 h-4 mt-0.5 text-amber-400 shrink-0" />
-                <span>{question}</span>
+                  <span>{localizeQuestion(question)}</span>
               </li>
             ))}
           </ul>
@@ -331,7 +418,7 @@ const AiExplanationSuccessView: React.FC<AiExplanationSuccessViewProps> = ({
             <TriangleAlert className="w-4 h-4 text-amber-400" />
 
             <h3 className="font-semibold text-slate-100">
-              Warnings
+              {tReports('ai.warnings')}
             </h3>
           </div>
 
@@ -341,9 +428,7 @@ const AiExplanationSuccessView: React.FC<AiExplanationSuccessViewProps> = ({
                 key={warning}
                 className="text-sm text-slate-400"
               >
-                {warning === AI_UNRESOLVED_EVIDENCE_WARNING
-                  ? tReports('ai.unresolvedEvidenceWarning')
-                  : warning}
+                {localizeWarning(warning)}
               </li>
             ))}
           </ul>

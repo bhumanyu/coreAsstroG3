@@ -1,5 +1,6 @@
 import React from 'react';
 import { CheckCircle2, CircleAlert } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import type { AiExplanationEvidence } from '../../ai/product/aiExplanationTypes';
 
 // Out of scope for UserFacingEvidence projection: items are AiEvidence
@@ -17,6 +18,7 @@ export const AiExplanationEvidenceList: React.FC<AiExplanationEvidenceListProps>
   variant
 }) => {
   const supporting = variant === 'supporting';
+  const { t } = useTranslation('reports');
 
   return (
     <section className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5">
@@ -33,14 +35,14 @@ export const AiExplanationEvidenceList: React.FC<AiExplanationEvidenceListProps>
       </div>
 
       <div className="mt-4 space-y-3">
-        {items.map(({ evidence }) => (
+        {items.map(({ evidence, referenceId, referenceNamespace, ownerDomains }) => (
           <article
-            key={evidence.id}
+            key={`${referenceNamespace}:${referenceId}:${evidence.id}`}
             className="rounded-xl bg-slate-950/60 border border-slate-800 p-4"
           >
             <div className="flex items-center justify-between gap-3">
               <span className="text-[10px] font-mono-code text-indigo-400">
-                {evidence.id}
+                {referenceId}
               </span>
               <div className="flex gap-2">
                 {evidence.priority && (
@@ -59,9 +61,16 @@ export const AiExplanationEvidenceList: React.FC<AiExplanationEvidenceListProps>
             </p>
 
             <div className="mt-2 flex flex-wrap gap-2 text-[9px] uppercase tracking-wide text-slate-500">
-              <span>Source: {evidence.source}</span>
+              <span>{t('ai.referenceNamespace', { namespace: t(`ai.referenceNamespaces.${referenceNamespace}`) })}</span>
+              {referenceId !== evidence.id && <span>{t('ai.resolvedOccurrence', { id: evidence.id })}</span>}
+              <span>{t('ai.evidenceOwner', {
+                owner: ownerDomains.length > 0
+                  ? ownerDomains.map((domain) => t(`ai.domains.${domain}`)).join(', ')
+                  : t('ai.unknownOwner')
+              })}</span>
+              <span>{t('ai.sourceLabel', { source: evidence.source })}</span>
               <span>•</span>
-              <span>Effect: {evidence.effect}</span>
+              <span>{t('ai.effectLabel', { effect: evidence.effect })}</span>
               {evidence.varga && (
                 <>
                   <span>•</span>

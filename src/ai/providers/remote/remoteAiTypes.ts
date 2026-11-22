@@ -79,7 +79,8 @@ export interface RemoteAiResponseMapper {
 export interface RemoteAiTransport {
   send(
     request: RemoteAiHttpRequest,
-    timeoutMs: number
+    timeoutMs: number,
+    signal?: AbortSignal
   ): Promise<RemoteAiHttpResponse>;
 }
 

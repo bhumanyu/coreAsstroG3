@@ -62,13 +62,16 @@ function areAiEvidenceRecordsIdentical(a: AiEvidence, b: AiEvidence): boolean {
  * - selectedPeriod.availableEvidence (canonical bridge from DomainEvidence collections)
  * - context.evidence (unified DomainInterpretation evidence)
  *
- * Two-namespace contract:
- * - Primary namespace: selectedPeriod.availableEvidence (selected-period-only IDs)
- * - Fallback namespace: context.evidence (unified evidence)
+ * Namespace contract:
+ * - selectedPeriod.availableEvidence is indexed as SELECTED_PERIOD_INDEX.
+ * - context.evidence remains the OCCURRENCE_ID fallback index.
+ * - A selected-period claim additionally requires one unambiguous matching
+ *   reference in selectedPeriod.evidence; neither index can ground it alone.
+ * - When the same ID exists in both indexes, an identical record resolves from
+ *   SELECTED_PERIOD_INDEX. A conflicting record is ambiguous, not a fallback.
  *
- * Evidence resolution for SELECTED_PERIOD_ANALYSIS must first check
- * selectedPeriod.availableEvidence, then fall back to context.evidence.
- * IDs with no object in either namespace are unresolved (never synthesize placeholders).
+ * Conflicting or duplicate IDs remain ambiguous; no index precedence can make
+ * them valid. Identical records in both indexes keep the selected-period copy.
  *
  * Conflict detection:
  * - When the same ID exists in both namespaces with materially different fields,

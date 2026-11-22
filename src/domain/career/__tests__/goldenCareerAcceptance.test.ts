@@ -1347,6 +1347,9 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
           requestId: 'golden-ai-failure',
           task: 'CHART_SYNTHESIS',
           status: 'ERROR',
+          providerExecutionOutcome: 'ERROR',
+          evidenceResolutionOutcome: 'NOT_AVAILABLE',
+          unresolvedEvidenceCount: 0,
           message: 'Test-only AI failure',
           warnings: []
         }

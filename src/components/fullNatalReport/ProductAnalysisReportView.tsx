@@ -6,6 +6,7 @@ import { selectDashaViewModel } from '../../product/analysis/dashaViewModel';
 import { useTranslation } from 'react-i18next';
 import { enumLabel, enumLabelWithFallback } from '../../i18n/enumLabels';
 import { resolveUserFacingCopy } from '../../product/life-analysis/userFacingInterpretation';
+import { AiExplanationSection } from '../lifeAnalysis/AiExplanationSection';
 
 function StateLabel({ value }: { value?: string }) {
   const { t } = useTranslation('enums');
@@ -97,7 +98,12 @@ export const ProductAnalysisReportView: React.FC<ProductAnalysisReportViewProps>
   }, {}) ?? {};
 
   return (
-    <div aria-label={t('product.ariaLabel')} className="mt-8 space-y-5 border-t border-slate-700 pt-8 print:border-slate-300">
+    <div
+      aria-label={t('product.ariaLabel')}
+      data-testid="product-analysis-report"
+      data-analysis-id={analysis.analysisId}
+      className="mt-8 space-y-5 border-t border-slate-700 pt-8 print:border-slate-300"
+    >
       <header className="space-y-2">
         <p className="text-xs font-mono uppercase tracking-widest text-indigo-300 print:text-slate-600">{t('product.eyebrow')}</p>
         <h2 className="text-2xl font-bold text-slate-100 print:text-black">{t('product.title')}</h2>
@@ -260,6 +266,18 @@ export const ProductAnalysisReportView: React.FC<ProductAnalysisReportViewProps>
           {t('product.snapshotFootnote', { analysisId: analysis.analysisId, asOf: analysis.asOf })}
         </p>
       </ReportSection>
+      {analysis.ai.explanationResult && (
+        <div
+          data-testid="product-ai-explanation"
+          data-analysis-id={analysis.analysisId}
+          className="space-y-3"
+        >
+          <AiExplanationSection
+            explanation={analysis.ai.explanationResult}
+            deterministicAnalysisAvailable
+          />
+        </div>
+      )}
     </div>
   );
 };

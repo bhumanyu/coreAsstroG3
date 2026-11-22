@@ -860,6 +860,9 @@ describe('Dasha Presentational Components (P-UI-07)', () => {
           requestId: 'local-summary-request',
           task: 'SELECTED_PERIOD_ANALYSIS',
           status: 'SUCCESS',
+          providerExecutionOutcome: 'SUCCESS',
+          evidenceResolutionOutcome: 'SUCCESS',
+          unresolvedEvidenceCount: 0,
           conclusion: 'Local provider summary for this period.',
           supportingEvidence: [{
             evidence: {
@@ -869,7 +872,10 @@ describe('Dasha Presentational Components (P-UI-07)', () => {
               strength: 'STRONG',
               statement: 'A plain-language supporting factor.'
             },
-            role: 'SUPPORTING'
+            role: 'SUPPORTING',
+            referenceId: 'local-evidence-id',
+            referenceNamespace: 'SELECTED_PERIOD_INDEX',
+            ownerDomains: ['CAREER']
           }],
           challengingEvidence: [],
           unresolvedQuestions: [],
@@ -895,7 +901,7 @@ describe('Dasha Presentational Components (P-UI-07)', () => {
 
       expect(screen.getByText('Local provider summary for this period.')).toBeInTheDocument();
       expect(screen.getByText('A plain-language supporting factor.')).toBeInTheDocument();
-      expect(screen.queryByText('local-evidence-id')).not.toBeInTheDocument();
+      expect(screen.getAllByText(/local-evidence-id/).length).toBeGreaterThan(0);
       expect(screen.queryByText('LOCAL_RULE_ID')).not.toBeInTheDocument();
       openTechnicalEvidence();
       expect(screen.getAllByText(/local-evidence-id/).length).toBeGreaterThan(0);

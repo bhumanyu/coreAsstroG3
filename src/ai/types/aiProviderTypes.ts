@@ -33,5 +33,10 @@ export interface AiProvider {
   readonly identity: AiProviderIdentity;
   readonly capabilities: readonly AiCapability[];
   getStatus(): AiProviderStatus;
-  generate(request: AiRequest): Promise<AiResponse>;
+  /**
+   * Providers with cancellable work should honor the signal. Providers whose
+   * work cannot be interrupted may ignore it; the router still stops waiting
+   * and will not route to a fallback after cancellation.
+   */
+  generate(request: AiRequest, signal?: AbortSignal): Promise<AiResponse>;
 }

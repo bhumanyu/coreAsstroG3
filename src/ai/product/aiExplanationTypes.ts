@@ -12,15 +12,38 @@ export const AI_UNRESOLVED_EVIDENCE_WARNING =
 export const AI_UNRESOLVED_EVIDENCE_QUESTION_PREFIX =
   'The following evidence IDs could not be resolved:';
 
+export const AI_MALFORMED_STRUCTURED_OUTPUT_WARNING =
+  'Malformed structured AI output was rejected; canonical results remain unchanged.';
+
+export const AI_UNRESOLVED_REASON_EVIDENCE_WARNING =
+  'One or more supporting reasons referenced unresolved evidence; those references were omitted.';
+
+export const AI_UNGROUNDED_TEXT_WARNING =
+  'This explanation contains no machine-validated evidence references.';
+
+export type AiExplanationEvidenceNamespace =
+  | 'OCCURRENCE_ID'
+  | 'IDENTITY_KEY'
+  | 'SELECTED_PERIOD_INDEX'
+  | 'CANONICAL_C11_ID';
+
 export interface AiExplanationEvidence {
   readonly evidence: AiEvidence;
   readonly role: 'SUPPORTING' | 'CHALLENGING';
-  /** Original reference supplied by synthesis; identity references remain distinct from occurrence IDs. */
-  readonly referenceId?: string;
-  readonly referenceNamespace?: 'IDENTITY';
+  /** Exact identifier emitted by the provider and validated by the resolver. */
+  readonly referenceId: string;
+  readonly referenceNamespace: AiExplanationEvidenceNamespace;
+  /** Empty only when the evidence has no domain owner in the supplied context. */
+  readonly ownerDomains: readonly ('CAREER' | 'WEALTH')[];
 }
 
-export interface AiExplanationViewModel {
+export interface AiExplanationOutcome {
+  readonly providerExecutionOutcome: 'SUCCESS' | 'ERROR' | 'NOT_STARTED';
+  readonly evidenceResolutionOutcome: 'SUCCESS' | 'PARTIAL' | 'ERROR' | 'NOT_AVAILABLE';
+  readonly unresolvedEvidenceCount: number;
+}
+
+export interface AiExplanationViewModel extends AiExplanationOutcome {
   readonly kind: 'SUCCESS';
   readonly requestId: string;
   readonly task: AiTask;
@@ -45,19 +68,29 @@ export interface AiExplanationViewModel {
   readonly supportingReasons?: readonly {
     readonly text: string;
     readonly evidenceIds: readonly string[];
+    readonly evidenceReferences: readonly AiExplanationEvidence[];
   }[];
   readonly risks?: readonly string[];
   readonly uncertainties?: readonly string[];
   readonly practicalFocus?: readonly string[];
 }
 
-export interface AiExplanationErrorViewModel {
+export interface AiExplanationErrorViewModel extends AiExplanationOutcome {
   readonly kind: 'ERROR';
   readonly requestId: string;
   readonly task: AiTask;
   readonly status: 'ERROR' | 'UNAVAILABLE';
   readonly message: string;
   readonly warnings: readonly string[];
+  readonly providerId?: string;
+  readonly providerName?: string;
+  readonly providerKind?: AiProviderKind;
+  readonly providerVersion?: string;
+  readonly model?: string;
+  readonly promptVersion?: string;
+  readonly routingMode?: AiRoutingMode;
+  readonly fallbackUsed?: boolean;
+  readonly selectionReason?: AiProviderSelectionReason;
 }
 
 export type AiExplanationResult =
