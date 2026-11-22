@@ -461,6 +461,38 @@ describe('runAiExplanation', () => {
     }
   });
 
+  it('rejects malformed STRUCTURED output even when textual fallback content is present', async () => {
+    const options = createTestOptions({ task: 'CHART_SYNTHESIS' });
+    const mockRouter = {
+      route: async (request: AiRequest) => ({
+        requestId: request.requestId,
+        response: {
+          format: 'STRUCTURED' as const,
+          content: 'This text must not bypass structured validation.',
+          structuredOutput: { invalidField: 'wrong schema' },
+          warnings: ['Provider warning']
+        },
+        providerId: 'mock-provider',
+        providerName: 'Mock Provider',
+        providerKind: 'LOCAL_RULES' as const,
+        routingMode: 'LOCAL_ONLY' as const,
+        fallbackUsed: false,
+        selectionReason: 'TASK_MATCH' as const
+      })
+    };
+    const result = await runAiExplanation({
+      ...options,
+      router: mockRouter as unknown as AiRouter
+    });
+
+    expect(result.kind).toBe('ERROR');
+    if (result.kind === 'ERROR') {
+      expect(result.message).toBe('AI explanation returned an invalid structured response.');
+      expect(result.warnings).toContain('Malformed structured AI output was rejected; canonical results remain unchanged.');
+      expect(result.warnings).toContain('Provider warning');
+    }
+  });
+
   it('adds fallback warning when structured output is provided but malformed', async () => {
     const mockRouter: any = {
       route: async () => ({
