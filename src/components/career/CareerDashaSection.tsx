@@ -1,10 +1,12 @@
 import React from 'react';
 import type { CareerDashaViewModel, CareerDashaPeriodViewModel } from '../../product/analysis/careerViewModel';
-import { Clock, AlertCircle } from 'lucide-react';
+import { AlertCircle, Clock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { resolveUserFacingCopy } from '../../product/life-analysis/userFacingInterpretation';
 
-export interface CareerDashaSectionProps { readonly dasha: CareerDashaViewModel; }
+export interface CareerDashaSectionProps {
+  readonly dasha: CareerDashaViewModel;
+}
 
 const PeriodCard: React.FC<{ period: CareerDashaPeriodViewModel }> = ({ period }) => {
   const { t, i18n } = useTranslation('career');
@@ -12,8 +14,14 @@ const PeriodCard: React.FC<{ period: CareerDashaPeriodViewModel }> = ({ period }
   const roleLabel = copy.evidenceRoleLabels[period.role] ?? copy.unknownEvidenceRoleLabel;
   const directionLabel = copy.evidenceDirectionLabels[period.direction] ?? copy.unknownEvidenceDirectionLabel;
   const effectLabel = copy.labels[period.effect as keyof typeof copy.labels] ?? copy.notAssessed;
-  const roleClass = period.role === 'CHALLENGING' ? 'border-rose-800/80 text-rose-300' : 'border-slate-700/80 text-slate-300';
-  const directionClass = period.direction === 'SUPPORT' ? 'border-emerald-800/80 text-emerald-300' : period.direction === 'CHALLENGE' ? 'border-rose-800/80 text-rose-300' : 'border-slate-700/80 text-slate-300';
+  const roleClass = period.role === 'CHALLENGING'
+    ? 'border-rose-800/80 text-rose-300'
+    : 'border-slate-700/80 text-slate-300';
+  const directionClass = period.direction === 'SUPPORT'
+    ? 'border-emerald-800/80 text-emerald-300'
+    : period.direction === 'CHALLENGE'
+      ? 'border-rose-800/80 text-rose-300'
+      : 'border-slate-700/80 text-slate-300';
   const tally = period.evidenceTally;
   const tallyParts = tally ? [
     tally.supportingCount > 0 ? t('ui.dasha.evidenceTally.supporting', { count: tally.supportingCount }) : null,
@@ -24,17 +32,50 @@ const PeriodCard: React.FC<{ period: CareerDashaPeriodViewModel }> = ({ period }
   return (
     <article className="bg-slate-950/60 border border-slate-800 rounded-xl p-4 space-y-3">
       <div className="flex items-center justify-between gap-2 border-b border-slate-800/80 pb-2">
-        <span className="text-xs font-semibold tracking-wider text-slate-400">{({MD:t('ui.dasha.mahadasha'),AD:t('ui.dasha.antardasha'),PD:t('ui.dasha.pratyantardasha')} as const)[period.level]}</span>
-        <span className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${roleClass}`}>{roleLabel}</span>
+        <span className="text-xs font-semibold tracking-wider text-slate-400">
+          {({ MD: t('ui.dasha.mahadasha'), AD: t('ui.dasha.antardasha'), PD: t('ui.dasha.pratyantardasha') } as const)[period.level]}
+        </span>
+        <span className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${roleClass}`}>
+          {roleLabel}
+        </span>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-base font-bold text-slate-100">{period.planet || t('ui.dasha.unknownPlanet')}</span>
-        <span className={`px-2 py-0.5 rounded text-xs font-medium border ${directionClass}`}>{directionLabel}</span>
+        <span className="text-base font-bold text-slate-100">
+          {period.planet || t('ui.dasha.unknownPlanet')}
+        </span>
+        <span className={`px-2 py-0.5 rounded text-xs font-medium border ${directionClass}`}>
+          {directionLabel}
+        </span>
       </div>
       <p className="text-sm text-slate-300 leading-relaxed">{period.statement || effectLabel}</p>
-      {period.conditionAssessment === 'PARTIAL' && <p className="text-xs text-amber-300">{t('ui.dasha.partialAssessment')}</p>}
-      {tallyParts.length > 0 && <p className="text-xs text-slate-400">{tallyParts.join(' · ')} {t('ui.dasha.evidenceTally.suffix')}</p>}
-      {period.evidence.length > 0 && <details className="border-t border-slate-800/60 pt-2"><summary className="cursor-pointer text-xs text-slate-400">{t('ui.dasha.evidence')} ({period.evidence.length})</summary><ul className="mt-2 space-y-1">{period.evidence.map(item => <li key={item.id} className="text-xs text-slate-400"><span className="font-medium text-slate-300">{item.title}: </span>{item.explanation}</li>)}</ul></details>}
+      {period.diagnostics?.includes('C9_PRIMARY_FALLBACK_EXPRESSION_ANALYSIS_UNAVAILABLE') && (
+        <p className="text-xs text-amber-300">
+          {t('ui.dasha.expressionAnalysisUnavailable')}
+        </p>
+      )}
+      {period.conditionAssessment === 'PARTIAL' && (
+        <p className="text-xs text-amber-300">{t('ui.dasha.partialAssessment')}</p>
+      )}
+      {tallyParts.length > 0 && (
+        <p className="text-xs text-slate-400">
+          {tallyParts.join(' · ')} {t('ui.dasha.evidenceTally.suffix')}
+        </p>
+      )}
+      {period.evidence.length > 0 && (
+        <details className="border-t border-slate-800/60 pt-2">
+          <summary className="cursor-pointer text-xs text-slate-400">
+            {t('ui.dasha.evidence')} ({period.evidence.length})
+          </summary>
+          <ul className="mt-2 space-y-1">
+            {period.evidence.map(item => (
+              <li key={item.id} className="text-xs text-slate-400">
+                <span className="font-medium text-slate-300">{item.title}: </span>
+                {item.explanation}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </article>
   );
 };
@@ -43,19 +84,42 @@ export const CareerDashaSection: React.FC<CareerDashaSectionProps> = ({ dasha })
   const { t, i18n } = useTranslation('career');
   const copy = resolveUserFacingCopy(i18n.language);
   const isAvailable = dasha.status === 'AVAILABLE';
+
   return (
     <section aria-labelledby="career-dasha-title" className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
-        <div>
-          <h2 id="career-dasha-title" className="text-base font-semibold text-slate-100">{t('ui.dasha.title')}</h2>
-          <p className="text-xs text-slate-400">{t('ui.dasha.description')}</p>
+        <div className="flex items-center gap-2.5">
+          <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400">
+            <Clock className="w-5 h-5" aria-hidden="true" />
+          </div>
+          <div>
+            <h2 id="career-dasha-title" className="text-base font-semibold text-slate-100">
+              {t('ui.dasha.title')}
+            </h2>
+            <p className="text-xs text-slate-400">{t('ui.dasha.description')}</p>
+          </div>
         </div>
-        <span className="px-3 py-1 rounded-lg text-xs font-semibold border border-slate-700/80 text-slate-300">{isAvailable ? t('ui.dasha.activeWindow') : copy.labels[dasha.status] ?? copy.notAssessed}</span>
+        <span className="px-3 py-1 rounded-lg text-xs font-semibold border border-slate-700/80 text-slate-300">
+          {isAvailable ? t('ui.dasha.activeWindow') : copy.labels[dasha.status] ?? copy.notAssessed}
+        </span>
       </div>
-      {isAvailable && dasha.periods.length > 0 ? <div className="space-y-3">
-        {dasha.currentActivation && <p className="text-sm text-slate-300 leading-relaxed">{dasha.currentActivation}</p>}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">{dasha.periods.map((period, idx) => <PeriodCard key={`${period.level}-${period.planet || 'unknown'}-${idx}`} period={period} />)}</div>
-      </div> : <div className="flex items-center gap-2 text-sm text-slate-400 bg-slate-950/40 p-4 rounded-xl border border-slate-800/60"><AlertCircle className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" /><span>{t('ui.dasha.unavailableMessage')}</span></div>}
+      {isAvailable && dasha.periods.length > 0 ? (
+        <div className="space-y-3">
+          {dasha.currentActivation && (
+            <p className="text-sm text-slate-300 leading-relaxed">{dasha.currentActivation}</p>
+          )}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+            {dasha.periods.map((period, idx) => (
+              <PeriodCard key={`${period.level}-${period.planet || 'unknown'}-${idx}`} period={period} />
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="flex items-center gap-2 text-sm text-slate-400 bg-slate-950/40 p-4 rounded-xl border border-slate-800/60">
+          <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
+          <span>{t('ui.dasha.unavailableMessage')}</span>
+        </div>
+      )}
     </section>
   );
 };
