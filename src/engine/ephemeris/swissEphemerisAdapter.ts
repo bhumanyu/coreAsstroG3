@@ -32,12 +32,26 @@ export function withAyanamsaMode<T>(
   setMode: (mode: AyanamsaType) => void,
   calculate: () => T
 ): T {
+  let outcome: { ok: true; value: T } | { ok: false; error: unknown };
   try {
     setMode(mode);
-    return calculate();
-  } finally {
-    setMode(AyanamsaType.LAHIRI);
+    outcome = { ok: true, value: calculate() };
+  } catch (error) {
+    outcome = { ok: false, error };
   }
+  try {
+    setMode(AyanamsaType.LAHIRI);
+  } catch (restoreError) {
+    if (!outcome.ok) {
+      throw new AggregateError(
+        [outcome.error, restoreError],
+        'Ayanamsa calculation and Lahiri mode restoration both failed'
+      );
+    }
+    throw restoreError;
+  }
+  if (!outcome.ok) throw outcome.error;
+  return outcome.value;
 }
 
 const bodyMap: Readonly<Record<Exclude<Planet, Planet.RAHU | Planet.KETU>, number>> = {

@@ -41,5 +41,14 @@ jobs:
         run: npm run lint
       - name: Run tests
         run: npm test
+      - name: Install Gate-0 dependencies
+        working-directory: tools/gate0
+        run: npm ci
+      - name: Run Gate-0 tests
+        working-directory: tools/gate0
+        run: npm test
+      - name: Gate-0 import-boundary check
+        working-directory: tools/gate0
+        run: npm run check:imports
       - name: Build and scan browser bundle
         run: npm run verify:bundle
