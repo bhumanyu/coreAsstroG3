@@ -13,7 +13,9 @@ import {
   CareerEvidenceSection,
   CareerConclusionSection
 } from '../index';
-import { formatClassificationLabel, ENGLISH_USER_FACING_COPY } from '../../../product/life-analysis/userFacingInterpretation';
+import { formatClassificationLabel, ENGLISH_USER_FACING_COPY, USER_FACING_COPY_PROVIDERS } from '../../../product/life-analysis/userFacingInterpretation';
+import { buildUserFacingEvidence } from '../../../product/life-analysis/evidencePresentation';
+import type { EvidenceSource } from '../../../domain/careerWealth/provenance/evidenceProvenance';
 import type { ActivationEffect, TransitEffect, ProductAvailability } from '../../../product/analysis/productAnalysisTypes';
 import type {
   CareerHeroViewModel,
@@ -32,6 +34,30 @@ describe('Career Section Components Suite (P-UI-04)', () => {
     await i18n.changeLanguage('en');
   });
 
+
+
+  describe('Career evidence source coverage', () => {
+    const evidenceSources = [
+      'D1', 'D2', 'D10', 'DASHA', 'TRANSIT', 'C4_STRUCTURAL_REASONING'
+    ] satisfies EvidenceSource[];
+
+    it.each(USER_FACING_COPY_PROVIDERS)('covers the complete EvidenceSource union for each language', copy => {
+      expect(Object.keys(copy.evidenceSourceLabels).sort()).toEqual([...evidenceSources].sort());
+    });
+
+    it('uses the unknown-source fallback for extension source values', () => {
+      const projected = buildUserFacingEvidence({
+        id: 'evidence-unknown-source',
+        title: 'Extension source evidence',
+        statement: 'Evidence from an extension source.',
+        role: 'PRIMARY',
+        direction: 'SUPPORT',
+        source: 'CAREER_ENGINE'
+      }, ENGLISH_USER_FACING_COPY);
+
+      expect(projected.sourceLabel).toBe(ENGLISH_USER_FACING_COPY.unknownEvidenceSourceLabel);
+    });
+  });
 
   describe('Career presentation classification labels', () => {
     it.each(['AVAILABLE', 'UNAVAILABLE', 'CONDITIONAL', 'PARTIAL'] satisfies ProductAvailability[])(
