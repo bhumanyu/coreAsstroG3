@@ -89,9 +89,28 @@ The AI section must state that deterministic results remain authoritative. It mu
 - `ProductAnalysisReportView` selectors remain pure projections.
 - C11, CW-05, Dasha calculation and `resolveAnalysisTemporalState` are not modified by this Gate 4 presentation/integration slice.
 
+## Implementation record
+
+### Completed in this branch
+
+- Added report-level English/Hindi authority text explicitly subordinating AI to C11, CW-05, canonical Dasha and selected-period results.
+- Added a visible authority section in `ProductAnalysisReportView`, after the deterministic Career/Wealth/financial-facts/Dasha sections and before evidence/provenance.
+- Added report regression assertions ensuring the authority section appears while canonical Career, Wealth and Dasha regions remain present.
+- Hardened `runAiExplanation`: a supplied malformed structured payload now returns a typed ERROR instead of being accepted as free-form text. This applies whether or not the provider sets the `format` marker, so a malformed structured response cannot bypass evidence-ID resolution through the text fallback.
+- Added AI service regressions for malformed marked/unmarked structured responses and preservation of canonical domain/temporal input objects after AI errors.
+- No changes to calculation, C11, CW-05, Dasha or temporal-state authority code.
+
+### Explicitly retained existing behavior
+
+- `P-026` still governs the supported tasks and existing AI panel contract.
+- `A06` still governs canonical context projection, evidence namespaces and provider traceability.
+- The product report authority section is a guardrail/contract statement; it does not itself invoke or persist an AI explanation. The existing AI explanation page/panel remains the execution surface.
+
 ## Validation status
 
 This branch implementation must be evaluated on its exact head SHA. No validation result from a previous branch/commit is automatically inherited. Required checks are full tests, lint/typecheck, production build, AI integration tests, product report tests, and browser acceptance. Gate 4 cannot be called PASS while any required scenario is missing or a deterministic authority boundary is violated.
+
+At this point, no local npm test, typecheck, production build or browser run has been executed for this branch candidate. Do not infer success from earlier green test totals or from GitHub workflow steps that have not completed.
 
 ## Explicit non-goals
 
