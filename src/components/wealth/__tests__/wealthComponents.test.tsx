@@ -356,7 +356,7 @@ describe('Wealth Section Components Suite (P-UI-05)', () => {
       );
       expect(screen.getByText('Astrological Speculative Propensity')).toBeInTheDocument();
       expect(screen.getByText(label)).toBeInTheDocument();
-      expect(screen.getByText(/not a measure of actual trading exposure/)).toBeInTheDocument();
+      expect(screen.getByText(/not a measure of actual exposure/)).toBeInTheDocument();
       expect(screen.getByText(/Actual exposure:/)).toBeInTheDocument();
       expect(screen.getByText(/Trading history:/)).toBeInTheDocument();
       expect(screen.getByText(/Suitability:/)).toBeInTheDocument();

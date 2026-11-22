@@ -52,6 +52,46 @@ import { Planet } from '../../../types';
 const emptyExpressions: readonly CareerExpression[] = Object.freeze([]);
 
 describe('careerD10QualificationRules', () => {
+  it('B03: golden matrix covers positive, conflicting, unavailable D10 without NEUTRAL promise promotion', () => {
+    const baseContext: CareerD10Context = {
+      natalDirection: 'SUPPORT',
+      natalStrength: 'STRONG',
+      natalPrimarySupport: 5,
+      natalPrimaryChallenge: 0,
+      d10Available: true,
+      d10Houses: [{ house: 10, role: 'PRIMARY', occupied: true, lord: Planet.SUN, lordCondition: 'STRONG', tenants: [], tenantConditions: [] }],
+      d10Planets: [{ planet: Planet.SUN, condition: 'STRONG', d10House: 10, natalHouse: 1, relatedHouses: [10] }],
+      expressions: emptyExpressions
+    };
+
+    const positive = resolveCareerD10Qualification(baseContext);
+    expect(positive.d10Direction).toBe('SUPPORT');
+
+    const conflicting = resolveCareerD10Qualification({
+      ...baseContext,
+      d10Planets: [
+        { planet: Planet.SUN, condition: 'STRONG', d10House: 10, natalHouse: 1, relatedHouses: [10] },
+        { planet: Planet.SUN, condition: 'WEAK', d10House: 10, natalHouse: 1, relatedHouses: [10] }
+      ]
+    });
+    expect(['UNDETERMINED', 'UNAVAILABLE', 'NEUTRAL']).toContain(conflicting.d10Direction);
+    expect(conflicting.diagnostics?.some(item => item.code === 'D10_FACT_CONDITION_CONFLICT')).toBe(true);
+
+    const unavailable = resolveCareerD10Qualification({
+      ...baseContext,
+      d10Available: false,
+      d10Houses: [],
+      d10Planets: []
+    });
+    expect(unavailable.d10Direction).toBe('UNAVAILABLE');
+
+    expect(resolveD10Effect('NEUTRAL', 'SUPPORT', baseContext)).toBe('QUALIFIES');
+    const neutralProductionContext = { ...baseContext, natalDirection: 'NEUTRAL' as const };
+    expect(['UNDETERMINED', 'UNAVAILABLE']).toContain(
+      resolveCareerD10Qualification(neutralProductionContext).d10Direction
+    );
+  });
+
   it('keeps canonical planet precedence and reports differing lord condition', () => {
     const result = resolveCareerD10Qualification({
       natalDirection: 'SUPPORT',

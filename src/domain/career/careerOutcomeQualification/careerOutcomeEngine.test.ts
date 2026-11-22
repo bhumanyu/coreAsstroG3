@@ -360,6 +360,47 @@ describe('B02 Career outcome and success qualification', () => {
     expect(withReportedFact.observedOutcomes[0]?.reportId).not.toBe(withReportedFact.candidateOutcomes[0]?.candidateId);
   });
 
+  it('preserves positive, negative, and mixed user-reported outcomes verbatim without chart derivation', () => {
+    const result = buildCareerOutcomeAnalysis({
+      axes: axes(),
+      finalSynthesis: finalSynthesis(),
+      trajectory: trajectory(),
+      events: events(),
+      dasha: dashaAnalysis(),
+      profession: profession(),
+      observedOutcomes: [
+        { reportId: 'user-positive', outcomeType: 'PROMOTION', statement: 'Positive promotion reported.', source: 'USER_REPORTED' },
+        { reportId: 'user-negative', outcomeType: 'LAYOFF_OR_JOB_LOSS', statement: 'Negative employment outcome reported.', source: 'USER_REPORTED' },
+        { reportId: 'user-mixed', outcomeType: 'JOB_CHANGE', statement: 'Mixed career change reported.', source: 'USER_REPORTED' }
+      ]
+    });
+
+    expect(result.observedOutcomes.map(item => item.statement)).toEqual([
+      'Positive promotion reported.',
+      'Negative employment outcome reported.',
+      'Mixed career change reported.'
+    ]);
+    expect(result.observedOutcomes.every(item => item.source === 'USER_REPORTED')).toBe(true);
+    expect(result.candidateOutcomes).toHaveLength(1);
+  });
+
+  it('rejects chart-derived evidence as an observed career outcome', () => {
+    expect(() => buildCareerOutcomeAnalysis({
+      axes: axes(),
+      finalSynthesis: finalSynthesis(),
+      trajectory: trajectory(),
+      events: events(),
+      dasha: dashaAnalysis(),
+      profession: profession(),
+      observedOutcomes: [{
+        reportId: 'chart-derived',
+        outcomeType: 'PROMOTION',
+        statement: 'This must not be accepted from chart evidence.',
+        source: 'CHART_DERIVED' as 'USER_REPORTED'
+      }]
+    })).toThrow(/Observed career outcomes must have source USER_REPORTED/);
+  });
+
   it('does not expose numeric probability or guaranteed success', () => {
     const result = buildCareerOutcomeAnalysis({
       axes: axes(),

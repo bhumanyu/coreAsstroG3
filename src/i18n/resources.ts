@@ -1120,8 +1120,8 @@ export const resources = {
       },
       disclaimers: {
         astrologicalIndication: 'Astrological indication only. This does not establish actual income, assets, debt, liquidity or investment outcomes.',
-        riskSummary: 'Risk is qualitative in this interface. No risk score, capacity, suitability, expected return, or financial recommendation is calculated.',
-        speculative: 'Astrological indication only. It is not a measure of actual trading exposure, trading history, risk capacity, expected return, or probability of profit/loss. It does not provide buy, sell, hold, options, leverage, instrument, or position-size recommendations.',
+        riskSummary: 'Risk is qualitative in this interface. No risk score, capacity, suitability, financial result, or financial recommendation is calculated.',
+        speculative: 'Astrological indication only. It is not a measure of actual exposure, history, capacity, financial suitability, or probability. It provides no financial recommendation.',
         chartIndications: 'Chart-derived indications only; not verified income, savings, assets, or investment facts.',
         factsSeparate: 'These records are separate from astrological indications and CW-05. They do not change chart calculations, confidence, financial suitability or predictions.',
         financialValues: 'These descriptive values come from chart-derived indications. They must not be interpreted as actual income, account balances, ownership, debt or liquidity.',
@@ -3889,8 +3889,8 @@ export const resources = {
       },
       disclaimers: {
         astrologicalIndication: 'केवल ज्योतिषीय संकेत। इससे वास्तविक आय, संपत्ति, ऋण, नकदी उपलब्धता या निवेश परिणाम स्थापित नहीं होते।',
-        riskSummary: 'इस इंटरफ़ेस में जोखिम गुणात्मक है। कोई जोखिम अंक, क्षमता, उपयुक्तता, अपेक्षित प्रतिफल या वित्तीय अनुशंसा की गणना नहीं की जाती।',
-        speculative: 'केवल ज्योतिषीय संकेत। यह वास्तविक ट्रेडिंग जोखिम, ट्रेडिंग इतिहास, जोखिम क्षमता, अपेक्षित प्रतिफल या लाभ/हानि की संभावना का माप नहीं है। इसमें खरीदने, बेचने, रखने, विकल्प, लीवरेज, साधन या पोज़िशन आकार की अनुशंसा नहीं दी जाती।',
+        riskSummary: 'इस इंटरफ़ेस में जोखिम गुणात्मक है। कोई जोखिम अंक, क्षमता, उपयुक्तता, वित्तीय परिणाम या वित्तीय अनुशंसा की गणना नहीं की जाती।',
+        speculative: 'केवल ज्योतिषीय संकेत। यह वास्तविक जोखिम संपर्क, इतिहास, क्षमता, वित्तीय उपयुक्तता या संभावना का माप नहीं है। इसमें कोई वित्तीय अनुशंसा नहीं दी जाती।',
         chartIndications: 'केवल कुंडली-आधारित संकेत; सत्यापित आय, बचत, संपत्ति या निवेश तथ्य नहीं।',
         factsSeparate: 'ये रिकॉर्ड ज्योतिषीय संकेतों और CW-05 से अलग हैं। इनसे कुंडली गणना, विश्वास स्तर, वित्तीय उपयुक्तता या पूर्वानुमान नहीं बदलते।',
         financialValues: 'ये वर्णनात्मक मान कुंडली-आधारित संकेतों से आते हैं। इन्हें वास्तविक आय, खाते की शेष राशि, स्वामित्व, ऋण या नकदी उपलब्धता न मानें।',

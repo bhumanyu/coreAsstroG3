@@ -183,10 +183,10 @@ export function buildWealthConclusionData(params: {
 
   const mainChallenges: string[] = [];
   if (speculationStatus === 'CHALLENGED') {
-    mainChallenges.push('Speculative indicators show weakness; avoid high-risk trading');
+    mainChallenges.push('Speculative indicators show challenging chart evidence');
   }
   if (accumulationStatus === 'CHALLENGED') {
-    mainChallenges.push('Accumulation requires strict expenditure control');
+    mainChallenges.push('Accumulation indicators show challenging chart evidence');
   }
   const highManifestations = manifestations
     .filter((m) => m.confidence === 'VERY_HIGH' || m.confidence === 'HIGH')
