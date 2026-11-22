@@ -356,10 +356,16 @@ describe('Wealth Section Components Suite (P-UI-05)', () => {
       );
       expect(screen.getByText('Astrological Speculative Propensity')).toBeInTheDocument();
       expect(screen.getByText(label)).toBeInTheDocument();
-      expect(screen.getByText(/not a measure of actual exposure/)).toBeInTheDocument();
-      expect(screen.getByText(/Actual exposure:/)).toBeInTheDocument();
-      expect(screen.getByText(/Trading history:/)).toBeInTheDocument();
-      expect(screen.getByText(/Suitability:/)).toBeInTheDocument();
+      expect(screen.getByText(/not inferred from the chart/)).toBeInTheDocument();
+      expect(
+        screen.getByText((_, el) => el?.tagName === 'P' && el.textContent?.includes('Actual exposure'))
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText((_, el) => el?.tagName === 'P' && el.textContent?.includes('Trading history'))
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText((_, el) => el?.tagName === 'P' && el.textContent?.includes('Suitability'))
+      ).toBeInTheDocument();
       expect(screen.queryByText(/investments recommended/i)).not.toBeInTheDocument();
       expect(screen.queryByText(/risk profile|market exposure profile/i)).not.toBeInTheDocument();
       unmount();
