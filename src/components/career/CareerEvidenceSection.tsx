@@ -47,7 +47,7 @@ export const CareerEvidenceSection: React.FC<CareerEvidenceSectionProps> = ({ ev
                 </div>
               </div>
               <p className="text-sm text-slate-300 leading-relaxed font-sans">{item.explanation}</p>
-              <div className="text-xs text-slate-400">{copy.evidenceSourceLabels[item.technical.source as keyof typeof copy.evidenceSourceLabels] ?? copy.unknownEvidenceSourceLabel}</div>
+              <div className="text-xs text-slate-400">{item.sourceLabel || copy.unknownEvidenceSourceLabel}</div>
               <TechnicalEvidenceDetails evidence={item} />
             </article>
           ))}

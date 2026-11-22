@@ -2,7 +2,8 @@ import React from 'react';
 import type { CareerDashaViewModel, CareerDashaPeriodViewModel } from '../../product/analysis/careerViewModel';
 import { AlertCircle, Clock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { resolveUserFacingCopy } from '../../product/life-analysis/userFacingInterpretation';
+import { formatClassificationLabel, resolveUserFacingCopy } from '../../product/life-analysis/userFacingInterpretation';
+import { getEvidenceRoleBadgeClass } from './careerFormat';
 
 export interface CareerDashaSectionProps {
   readonly dasha: CareerDashaViewModel;
@@ -13,10 +14,8 @@ const PeriodCard: React.FC<{ period: CareerDashaPeriodViewModel }> = ({ period }
   const copy = resolveUserFacingCopy(i18n.language);
   const roleLabel = copy.evidenceRoleLabels[period.role] ?? copy.unknownEvidenceRoleLabel;
   const directionLabel = copy.evidenceDirectionLabels[period.direction] ?? copy.unknownEvidenceDirectionLabel;
-  const effectLabel = copy.labels[period.effect as keyof typeof copy.labels] ?? copy.notAssessed;
-  const roleClass = period.role === 'CHALLENGING'
-    ? 'border-rose-800/80 text-rose-300'
-    : 'border-slate-700/80 text-slate-300';
+  const effectLabel = formatClassificationLabel(period.effect, copy);
+  const roleClass = getEvidenceRoleBadgeClass(period.role);
   const directionClass = period.direction === 'SUPPORT'
     ? 'border-emerald-800/80 text-emerald-300'
     : period.direction === 'CHALLENGE'
@@ -33,7 +32,7 @@ const PeriodCard: React.FC<{ period: CareerDashaPeriodViewModel }> = ({ period }
     <article className="bg-slate-950/60 border border-slate-800 rounded-xl p-4 space-y-3">
       <div className="flex items-center justify-between gap-2 border-b border-slate-800/80 pb-2">
         <span className="text-xs font-semibold tracking-wider text-slate-400">
-          {({ MD: t('ui.dasha.mahadasha'), AD: t('ui.dasha.antardasha'), PD: t('ui.dasha.pratyantardasha') } as const)[period.level]}
+          {t(`ui.dasha.levels.${period.level}`)}
         </span>
         <span className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${roleClass}`}>
           {roleLabel}
@@ -100,7 +99,7 @@ export const CareerDashaSection: React.FC<CareerDashaSectionProps> = ({ dasha })
           </div>
         </div>
         <span className="px-3 py-1 rounded-lg text-xs font-semibold border border-slate-700/80 text-slate-300">
-          {isAvailable ? t('ui.dasha.activeWindow') : copy.labels[dasha.status] ?? copy.notAssessed}
+          {isAvailable ? t('ui.dasha.activeWindow') : formatClassificationLabel(dasha.status, copy)}
         </span>
       </div>
       {isAvailable && dasha.periods.length > 0 ? (
