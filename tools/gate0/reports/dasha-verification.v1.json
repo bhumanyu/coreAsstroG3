@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-22T05:23:37.132Z",
+  "generatedAt": "2026-11-22T05:46:40.930Z",
   "harness": "tools/gate0/run-parity.ts",
-  "engineCommitSha": "46523867a2de4cf45eff6e50182737a465ea0cac",
+  "engineCommitSha": "00147443060333a3d2d74acf6e1c95a4e6e6cb63",
   "fixtureSetSha256": "6b9b935e1850b790db4f0be8d442e17778bde967b8a49d4fd6ccc16c287b130f",
   "vimshottariSource": "src/engine/dasha/vimshottari.ts",
   "acceptanceTolerances": {

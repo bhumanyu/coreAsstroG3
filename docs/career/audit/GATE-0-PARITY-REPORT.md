@@ -1,9 +1,9 @@
 # G0-A Parity Report — RG-09 Calculation Reference Fixtures
 
-reportGeneratedAt: 2026-11-22T05:23:37.096Z
-testedEngineSha: `46523867a2de4cf45eff6e50182737a465ea0cac`
-reportCommitSha: `46523867a2de4cf45eff6e50182737a465ea0cac`
-dashaArtifactSha: `1f6cba7cc580bacf244a136aca385c635ee93fa4653017b263c083ec3f43fc47`
+reportGeneratedAt: 2026-11-22T05:46:40.885Z
+testedEngineSha: `00147443060333a3d2d74acf6e1c95a4e6e6cb63`
+reportCommitSha: `00147443060333a3d2d74acf6e1c95a4e6e6cb63`
+dashaArtifactSha: `783e4ca7a8be50998ff5d68bc5402039517e78ce8cea0ff90f60d753ec1350ca`
 - Report and artifact may lag the tested implementation by documentation-only commits; that is expected and does not invalidate the measured testedEngineSha.
 Fixture count: 2015
 RG-09 coverage: **READY** (coverageComplete=true)
@@ -154,14 +154,14 @@ All measured fixture tracks, ascendant measurements, and grid agreement checks p
 - G0-08 resolved the 27 exact pada-boundary defects. Commit `953cd218` changed the half-open classification in `nakshatraUtils.ts`; the 405/405 boundary-vector track now passes.
 - **Approved:** fixture integrity and measured engine integration parity.
 - **Open:** Swiss Ephemeris licensing/distribution remains BLOCKED pending license resolution; independent-accuracy caveats remain because the engine and reference share the Swiss ephemeris authority.
-- Reproducibility: engine commit `46523867a2de4cf45eff6e50182737a465ea0cac`; fixture-set SHA-256 recomputed locally from `CALCULATION_REFERENCE_FIXTURES` = `6b9b935e1850b790db4f0be8d442e17778bde967b8a49d4fd6ccc16c287b130f` (matches the approved manifest). Verified command sequence: `npm run audit:cohort`, `npm run generate:fixtures`, `npm run parity`, `npm test`, `npm run check:imports` (tools/gate0) and `npm test` (repository root). Caveat: `generate:fixtures` stamps the current HEAD into each fixture's `provenance.capture.engineCommitSha`, which is covered by the fixture-set SHA-256 — regenerating at a different commit produces a new SHA and requires fresh human approval; the approved module is the committed generated file.
+- Reproducibility: engine commit `00147443060333a3d2d74acf6e1c95a4e6e6cb63`; fixture-set SHA-256 recomputed locally from `CALCULATION_REFERENCE_FIXTURES` = `6b9b935e1850b790db4f0be8d442e17778bde967b8a49d4fd6ccc16c287b130f` (matches the approved manifest). Verified command sequence: `npm run audit:cohort`, `npm run generate:fixtures`, `npm run parity`, `npm test`, `npm run check:imports` (tools/gate0) and `npm test` (repository root). Caveat: `generate:fixtures` stamps the current HEAD into each fixture's `provenance.capture.engineCommitSha`, which is covered by the fixture-set SHA-256 — regenerating at a different commit produces a new SHA and requires fresh human approval; the approved module is the committed generated file.
 
 ## Provenance & reproducibility
 
 ## Open-item status
 
 - Solar-time/equation-of-time suite: **PASS**. Dedicated solar-ingress instant parity (Sun sign-boundary crossings vs independent expected instants): **NOT MEASURED** — no dedicated ingress fixtures exist.
-- Ayanamsa isolation: **PASS (sequential)** — `try/finally` restores Lahiri after each call; verified for sequential interleaving only. Concurrent safety is not demonstrated (binding calls are synchronous; re-entrant shared-instance use is not exercised).
+- Ayanamsa isolation: **PASS (sequential, helper-level exception restoration verified; binding-level failure isolation and concurrent-call safety not demonstrated).**
 - License/distribution: **BLOCKED** — Swiss Ephemeris AGPL-3.0-or-later or an Astrodienst Professional License is required before production distribution.
 
 - Captures: `tools/gate0/captures/` (cohort/*.json + boundary-vectors.v1.json + manifest.json with SHA-256 per artifact).

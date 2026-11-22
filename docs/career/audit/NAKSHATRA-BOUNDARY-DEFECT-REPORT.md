@@ -25,6 +25,7 @@ representation noise.
 ## Historical 27 failure cases
 
 These are preserved pre-fix evidence, not regenerated current observations. They are not current failures.
+Provenance: the pre-fix parity run recorded in `boundary-vectors.v1.json` and the defect-report record at commit `9958df5e`; IDs derive from fixture vectors `PADA-BOUNDARY-10` through `PADA-BOUNDARY-108`.
 
 | Boundary ID | Original exact boundary longitude (approx. degrees) |
 |---|---:|

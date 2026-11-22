@@ -72,7 +72,7 @@ describe('Swiss Ephemeris adapter', () => {
     }
   });
 
-  it('restores Lahiri after an ayanamsa calculation throws', () => {
+  it('verifies helper-level Lahiri restoration after an ayanamsa calculation throws', () => {
     let activeMode = AyanamsaType.RAMAN;
     expect(() => withAyanamsaMode(
       AyanamsaType.KRISHNAMURTI,

@@ -547,7 +547,7 @@ export async function runParity(): Promise<void> {
   lines.push('## Open-item status');
   lines.push('');
   lines.push('- Solar-time/equation-of-time suite: **PASS**. Dedicated solar-ingress instant parity (Sun sign-boundary crossings vs independent expected instants): **NOT MEASURED** — no dedicated ingress fixtures exist.');
-  lines.push('- Ayanamsa isolation: **PASS (sequential)** — `try/finally` restores Lahiri after each call; verified for sequential interleaving only. Concurrent safety is not demonstrated (binding calls are synchronous; re-entrant shared-instance use is not exercised).');
+  lines.push('- Ayanamsa isolation: **PASS (sequential, helper-level exception restoration verified; binding-level failure isolation and concurrent-call safety not demonstrated).**');
   lines.push('- License/distribution: **BLOCKED** — Swiss Ephemeris AGPL-3.0-or-later or an Astrodienst Professional License is required before production distribution.');
   lines.push('');
   lines.push('- Captures: `tools/gate0/captures/` (cohort/*.json + boundary-vectors.v1.json + manifest.json with SHA-256 per artifact).');
@@ -695,10 +695,12 @@ function writeNakshatraBoundaryDefectReport(
     '## Historical 27 failure cases',
     '',
     'These are preserved pre-fix evidence, not regenerated current observations. They are not current failures.',
+    'Provenance: the pre-fix parity run recorded in `boundary-vectors.v1.json` and the defect-report record at commit `9958df5e`; IDs derive from fixture vectors `PADA-BOUNDARY-10` through `PADA-BOUNDARY-108`.',
     '',
     '| Boundary ID | Original exact boundary longitude (approx. degrees) |',
     '|---|---:|'
   ];
+  // Frozen historical evidence from boundary-vectors.v1.json; do not regenerate or edit.
   const historical = [
     ['PADA-BOUNDARY-10', '30'], ['PADA-BOUNDARY-11', '33.333333'], ['PADA-BOUNDARY-12', '36.666667'],
     ['PADA-BOUNDARY-22', '70'], ['PADA-BOUNDARY-23', '73.333333'], ['PADA-BOUNDARY-24', '76.666667'],
@@ -710,6 +712,9 @@ function writeNakshatraBoundaryDefectReport(
     ['PADA-BOUNDARY-94', '310'], ['PADA-BOUNDARY-95', '313.333333'], ['PADA-BOUNDARY-96', '316.666667'],
     ['PADA-BOUNDARY-106', '350'], ['PADA-BOUNDARY-107', '353.333333'], ['PADA-BOUNDARY-108', '356.666667']
   ] as const;
+  if (historical.length !== 27 || historical.some(([boundaryId]) => !/^PADA-BOUNDARY-\d+$/.test(boundaryId))) {
+    throw new Error('The frozen historical boundary list must contain exactly 27 PADA-BOUNDARY IDs.');
+  }
   for (const [boundaryId, longitude] of historical) {
     lines.push(`| ${boundaryId} | ${longitude} |`);
   }
