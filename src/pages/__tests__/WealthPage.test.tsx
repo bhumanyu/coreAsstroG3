@@ -121,10 +121,16 @@ describe('WealthPage (P-UI-05)', () => {
     // C03 separates chart-derived propensity from exposure, trading history, and suitability.
     expect(screen.getByText('Astrological Speculative Propensity')).toBeInTheDocument();
     expect(screen.getByText('Moderate indication')).toBeInTheDocument();
-    expect(screen.getByText(/not a measure of actual exposure/)).toBeInTheDocument();
-    expect(screen.getByText(/Actual exposure:/)).toBeInTheDocument();
-    expect(screen.getByText(/Trading history:/)).toBeInTheDocument();
-    expect(screen.getByText(/Suitability:/)).toBeInTheDocument();
+    expect(screen.getByText(/not inferred from the chart/)).toBeInTheDocument();
+    expect(
+      screen.getByText((_, el) => el?.tagName === 'P' && el.textContent?.includes('Actual exposure:'))
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText((_, el) => el?.tagName === 'P' && el.textContent?.includes('Trading history:'))
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText((_, el) => el?.tagName === 'P' && el.textContent?.includes('Suitability:'))
+    ).toBeInTheDocument();
     expect(screen.queryByText(/investments recommended/i)).not.toBeInTheDocument();
 
     // Qualifications & Modifiers
@@ -228,7 +234,7 @@ describe('WealthPage (P-UI-05)', () => {
 
   it('D06: keeps risk qualitative and speculation explicitly non-advisory', () => {
     render(<WealthPage productAnalysisState={{ status: 'READY', analysis: createProductAnalysis() }} />);
-    expect(screen.getByText(/Astrological indication only. It is not a measure of actual exposure/)).toBeInTheDocument();
+    expect(screen.getByText(/Astrological indication only\. Actual financial or trading exposure is not inferred/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Risk and confidence are separate' })).toBeInTheDocument();
     expect(screen.getByText(/No risk score, capacity, suitability, financial result, or financial recommendation is calculated/)).toBeInTheDocument();
   });
