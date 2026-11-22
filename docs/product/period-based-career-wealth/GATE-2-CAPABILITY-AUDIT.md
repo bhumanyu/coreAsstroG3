@@ -10,7 +10,11 @@ This candidate preserves C11/CW-05 authority, missing-state semantics, versioned
 
 - Repository: `bhumanyu/coreAsstroG3`
 - Branch: `main`
-- HEAD: `11c52fdb35951ceab0086576868293d14984e51` (worktree changes are uncommitted)
+- Base SHA (the worktree diverged from): `11c52fdb35951ceab0086576868293d14984e51`
+- Validation state: the initial Gate-2 validation ran against the uncommitted worktree above; that worktree was not a committed candidate SHA.
+- Committed SHA under review: `b2a6989785b522e29a6896240a717702af055acb`
+- The audit document itself was committed in `b2a6989`, so its committed contents refer to the earlier pre-commit worktree explicitly rather than representing that worktree as a committed candidate.
+- Current tightening of the exact B03/B02/disclaimer assertions is an uncommitted worktree delta after `b2a6989`; it is not part of the committed SHA under review.
 - Authoritative gate: `docs/product/period-based-career-wealth/A01-RELEASE-GATES.md` §5
 - Toolchain: Node 22.20.0/npm 10.9.2 are the repository-approved versions; exact local full Gate-2 execution is recorded below.
 
@@ -37,11 +41,11 @@ Status vocabulary follows A01: PASS, FAIL, BLOCKED, NOT_RUN, NOT_APPLICABLE.
 
 | Validation | Result | Scope |
 |---|---|---|
-| `npm run lint` | PASS | `tsc --noEmit` on the worktree |
-| Domain Gate-2 suite | PASS | 175 tests across outcome, D10, profession, pathway, C01/C03/C04/C05 domain files |
-| B02/B03 follow-up suite | PASS | 105 tests |
-| Wealth product/UI suite | PASS | 57 tests |
-| Production build | PASS | Worktree build completed in the prior Gate-2 phase |
+| `npm run lint` | PASS | Pre-commit worktree at base `11c52fd` and uncommitted tightening delta passed; exact clean `b2a6989` also passed |
+| Domain Gate-2 suite | PASS | Pre-commit worktree: 175 tests across outcome, D10, profession, pathway, C01/C03/C04/C05 domain files |
+| B02/B03 follow-up suite | PASS | 105 tests rerun in the tightening worktree and in exact clean `b2a6989` |
+| Wealth product/UI suite | PASS | 57 tests pre-commit; 37 C03 UI tests passed in the tightening worktree and in exact clean `b2a6989` |
+| Production build | PASS | Pre-commit worktree build completed before commit `b2a6989` |
 | Full `npm test` | NOT_RUN | Not rerun after this capability/worktree change |
 | Gate-0 suite/import boundary | NOT_RUN | No Gate-0 changes or rerun in this workstream |
 | Full browser suite | NOT_RUN | The targeted browser journey was attempted earlier, and its current setup did not establish career UI; no full suite result is claimed |

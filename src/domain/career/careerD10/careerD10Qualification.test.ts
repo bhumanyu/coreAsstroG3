@@ -65,7 +65,17 @@ describe('careerD10QualificationRules', () => {
     };
 
     const positive = resolveCareerD10Qualification(baseContext);
-    expect(positive.d10Direction).toBe('SUPPORT');
+    expect(positive).toMatchObject({
+      natalDirection: 'SUPPORT',
+      natalStrength: 'STRONG',
+      d10Effect: 'REINFORCES',
+      d10Direction: 'SUPPORT',
+      d10Strength: 'VERY_STRONG',
+      qualifiedDirection: 'SUPPORT',
+      qualifiedStrength: 'VERY_STRONG',
+      natalPromisePreserved: true
+    });
+    expect(positive.diagnostics?.some(item => item.code === 'D10_FACT_CONDITION_CONFLICT')).toBe(false);
 
     const conflicting = resolveCareerD10Qualification({
       ...baseContext,
@@ -74,7 +84,16 @@ describe('careerD10QualificationRules', () => {
         { planet: Planet.SUN, condition: 'WEAK', d10House: 10, natalHouse: 1, relatedHouses: [10] }
       ]
     });
-    expect(['UNDETERMINED', 'UNAVAILABLE', 'NEUTRAL']).toContain(conflicting.d10Direction);
+    expect(conflicting).toMatchObject({
+      natalDirection: 'SUPPORT',
+      natalStrength: 'STRONG',
+      d10Effect: 'UNAVAILABLE',
+      d10Direction: 'UNAVAILABLE',
+      d10Strength: 'UNDETERMINED',
+      qualifiedDirection: 'SUPPORT',
+      qualifiedStrength: 'STRONG',
+      natalPromisePreserved: true
+    });
     expect(conflicting.diagnostics?.some(item => item.code === 'D10_FACT_CONDITION_CONFLICT')).toBe(true);
 
     const unavailable = resolveCareerD10Qualification({
@@ -83,13 +102,28 @@ describe('careerD10QualificationRules', () => {
       d10Houses: [],
       d10Planets: []
     });
-    expect(unavailable.d10Direction).toBe('UNAVAILABLE');
+    expect(unavailable).toMatchObject({
+      natalDirection: 'SUPPORT',
+      natalStrength: 'STRONG',
+      d10Effect: 'UNAVAILABLE',
+      d10Direction: 'UNAVAILABLE',
+      d10Strength: 'UNDETERMINED',
+      qualifiedDirection: 'SUPPORT',
+      qualifiedStrength: 'STRONG',
+      natalPromisePreserved: true
+    });
 
+    // Helper-level contract only: production rejects NEUTRAL natal promise before this helper.
     expect(resolveD10Effect('NEUTRAL', 'SUPPORT', baseContext)).toBe('QUALIFIES');
     const neutralProductionContext = { ...baseContext, natalDirection: 'NEUTRAL' as const };
-    expect(['UNDETERMINED', 'UNAVAILABLE']).toContain(
-      resolveCareerD10Qualification(neutralProductionContext).d10Direction
-    );
+    expect(resolveCareerD10Qualification(neutralProductionContext)).toMatchObject({
+      natalDirection: 'NEUTRAL',
+      d10Effect: 'INSUFFICIENT_DATA',
+      d10Direction: 'UNDETERMINED',
+      d10Strength: 'UNDETERMINED',
+      qualifiedDirection: 'UNDETERMINED',
+      natalPromisePreserved: true
+    });
   });
 
   it('keeps canonical planet precedence and reports differing lord condition', () => {

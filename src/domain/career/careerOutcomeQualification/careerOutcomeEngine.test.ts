@@ -375,13 +375,30 @@ describe('B02 Career outcome and success qualification', () => {
       ]
     });
 
-    expect(result.observedOutcomes.map(item => item.statement)).toEqual([
-      'Positive promotion reported.',
-      'Negative employment outcome reported.',
-      'Mixed career change reported.'
+    expect(result.observedOutcomes).toEqual([
+      {
+        reportId: 'user-positive',
+        outcomeType: 'PROMOTION',
+        statement: 'Positive promotion reported.',
+        source: 'USER_REPORTED'
+      },
+      {
+        reportId: 'user-negative',
+        outcomeType: 'LAYOFF_OR_JOB_LOSS',
+        statement: 'Negative employment outcome reported.',
+        source: 'USER_REPORTED'
+      },
+      {
+        reportId: 'user-mixed',
+        outcomeType: 'JOB_CHANGE',
+        statement: 'Mixed career change reported.',
+        source: 'USER_REPORTED'
+      }
     ]);
-    expect(result.observedOutcomes.every(item => item.source === 'USER_REPORTED')).toBe(true);
     expect(result.candidateOutcomes).toHaveLength(1);
+    const observedReportIds = new Set(result.observedOutcomes.map(item => item.reportId));
+    const candidateIds = new Set(result.candidateOutcomes.map(item => item.candidateId));
+    expect([...observedReportIds].some(reportId => candidateIds.has(reportId))).toBe(false);
   });
 
   it('rejects chart-derived evidence as an observed career outcome', () => {

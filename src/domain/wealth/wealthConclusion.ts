@@ -182,6 +182,10 @@ export function buildWealthConclusionData(params: {
   }
 
   const mainChallenges: string[] = [];
+  mainChallenges.push('Actual financial or trading exposure is not inferred from the chart.');
+  mainChallenges.push('Actual financial or trading history is not verified.');
+  mainChallenges.push('Financial capacity and suitability are not assessed.');
+  mainChallenges.push('No profit/loss probability or financial recommendation is provided.');
   if (speculationStatus === 'CHALLENGED') {
     mainChallenges.push('Speculative indicators show challenging chart evidence');
   }
