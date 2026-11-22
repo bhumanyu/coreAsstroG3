@@ -1,6 +1,6 @@
 import React from 'react';
 import { beforeEach, describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import i18n from '../../../i18n/i18n';
 import {
   CareerHero,
@@ -16,7 +16,12 @@ import {
 import { formatClassificationLabel, ENGLISH_USER_FACING_COPY, USER_FACING_COPY_PROVIDERS } from '../../../product/life-analysis/userFacingInterpretation';
 import { buildUserFacingEvidence } from '../../../product/life-analysis/evidencePresentation';
 import type { EvidenceSource } from '../../../domain/careerWealth/provenance/evidenceProvenance';
-import type { ActivationEffect, TransitEffect, ProductAvailability } from '../../../product/analysis/productAnalysisTypes';
+import type {
+  ActivationEffect,
+  TransitEffect,
+  ProductAvailability,
+  ProductEvidenceRole
+} from '../../../product/analysis/productAnalysisTypes';
 import type {
   CareerHeroViewModel,
   CareerPromiseViewModel,
@@ -28,6 +33,46 @@ import type {
   CareerEvidenceViewModel,
   CareerConclusionViewModel
 } from '../../../product/analysis/careerViewModel';
+
+const dashaRoleValues = {
+  PRIMARY: true,
+  SUPPORTING: true,
+  CHALLENGING: true,
+  MODIFIER: true,
+  REFINEMENT: true,
+  CONFLICTING: true,
+  NEUTRAL: true
+} as const satisfies Record<ProductEvidenceRole, true>;
+
+const availabilityValues = {
+  AVAILABLE: true,
+  UNAVAILABLE: true,
+  CONDITIONAL: true,
+  PARTIAL: true
+} as const satisfies Record<ProductAvailability, true>;
+
+const activationEffectValues = {
+  ACTIVATES: true,
+  PARTIALLY_ACTIVATES: true,
+  DOES_NOT_ACTIVATE: true,
+  CHALLENGES: true,
+  STRONGLY_SUPPORTS: true,
+  SUPPORTS: true,
+  CONTRADICTS: true,
+  UNKNOWN: true,
+  INSUFFICIENT_DATA: true,
+  UNAVAILABLE: true
+} as const satisfies Record<ActivationEffect, true>;
+
+const transitEffectValues = {
+  TRIGGER: true,
+  MODIFIER: true,
+  CHALLENGE: true,
+  NO_MATERIAL_TRIGGER: true,
+  UNKNOWN: true,
+  INSUFFICIENT_DATA: true,
+  UNAVAILABLE: true
+} as const satisfies Record<TransitEffect, true>;
 
 describe('Career Section Components Suite (P-UI-04)', () => {
   beforeEach(async () => {
@@ -60,30 +105,41 @@ describe('Career Section Components Suite (P-UI-04)', () => {
   });
 
   describe('Career presentation classification labels', () => {
-    it.each(['AVAILABLE', 'UNAVAILABLE', 'CONDITIONAL', 'PARTIAL'] satisfies ProductAvailability[])(
-      'has a user-facing label for availability %s',
-      value => expect(formatClassificationLabel(value)).not.toBe(ENGLISH_USER_FACING_COPY.notAssessed)
-    );
+    it.each(USER_FACING_COPY_PROVIDERS)('covers every availability value in each language', copy => {
+      for (const value of Object.keys(availabilityValues) as (keyof typeof availabilityValues)[]) {
+        const label = formatClassificationLabel(value, copy);
+        expect(label).not.toBe(copy.notAssessed);
+        expect(label.trim()).not.toBe('');
+      }
+    });
 
-    it.each([
-      'ACTIVATES', 'PARTIALLY_ACTIVATES', 'DOES_NOT_ACTIVATE', 'CHALLENGES',
-      'STRONGLY_SUPPORTS', 'SUPPORTS', 'CONTRADICTS', 'UNKNOWN',
-      'INSUFFICIENT_DATA', 'UNAVAILABLE'
-    ] satisfies ActivationEffect[])(
-      'has a user-facing label for activation effect %s',
-      value => expect(formatClassificationLabel(value)).not.toBe(ENGLISH_USER_FACING_COPY.notAssessed)
-    );
+    it.each(USER_FACING_COPY_PROVIDERS)('covers every activation effect in each language', copy => {
+      for (const value of Object.keys(activationEffectValues) as (keyof typeof activationEffectValues)[]) {
+        const label = formatClassificationLabel(value, copy);
+        expect(label).not.toBe(copy.notAssessed);
+        expect(label.trim()).not.toBe('');
+      }
+    });
 
-    it.each([
-      'TRIGGER', 'MODIFIER', 'CHALLENGE', 'NO_MATERIAL_TRIGGER',
-      'UNKNOWN', 'INSUFFICIENT_DATA', 'UNAVAILABLE'
-    ] satisfies TransitEffect[])(
-      'has a user-facing label for transit effect %s',
-      value => expect(formatClassificationLabel(value)).not.toBe(ENGLISH_USER_FACING_COPY.notAssessed)
-    );
+    it.each(USER_FACING_COPY_PROVIDERS)('covers every transit effect in each language', copy => {
+      for (const value of Object.keys(transitEffectValues) as (keyof typeof transitEffectValues)[]) {
+        const label = formatClassificationLabel(value, copy);
+        expect(label).not.toBe(copy.notAssessed);
+        expect(label.trim()).not.toBe('');
+      }
+    });
 
-    it('does not expose an unknown future classification value', () => {
-      expect(formatClassificationLabel('NEW_UNRECOGNIZED_VALUE')).toBe('Not assessed');
+    it.each(USER_FACING_COPY_PROVIDERS)('provides a non-empty label for every Dasha role', copy => {
+      for (const role of Object.keys(dashaRoleValues) as ProductEvidenceRole[]) {
+        expect(copy.evidenceRoleLabels[role].trim(), role).not.toBe('');
+      }
+    });
+
+    it.each(USER_FACING_COPY_PROVIDERS)('does not expose an unknown future classification value', copy => {
+      const unknownValue = 'NEW_UNRECOGNIZED_VALUE';
+      const label = formatClassificationLabel(unknownValue, copy);
+      expect(label).toBe(copy.notAssessed);
+      expect(label).not.toContain(unknownValue);
     });
   });
 
@@ -597,9 +653,9 @@ describe('Career Section Components Suite (P-UI-04)', () => {
 
       render(<CareerDashaSection dasha={dasha} />);
 
-      expect(screen.getByText('Challenges')).toBeInTheDocument();
+      expect(screen.queryByText(ENGLISH_USER_FACING_COPY.labels.CHALLENGES)).not.toBeInTheDocument();
       expect(screen.getByText('C9: Jupiter challenges career.')).toBeInTheDocument();
-      expect(screen.getByText('Canonical C9 evidence')).toBeInTheDocument();
+      fireEvent.click(screen.getByText(/Canonical C9 evidence/));
       expect(screen.getByText('Jupiter supplies challenging career evidence')).toBeInTheDocument();
       expect(screen.queryByText('STRONGLY_SUPPORTS')).not.toBeInTheDocument();
     });
@@ -738,7 +794,7 @@ describe('Career Section Components Suite (P-UI-04)', () => {
       };
 
       render(<CareerDashaSection dasha={dasha} />);
-      expect(screen.getByText('Unavailable')).toBeInTheDocument();
+      expect(screen.getByText(ENGLISH_USER_FACING_COPY.labels.UNAVAILABLE)).toBeInTheDocument();
       expect(
         screen.getByText('Vimshottari dasha timing calculations are currently unavailable for this career analysis.')
       ).toBeInTheDocument();
@@ -756,7 +812,7 @@ describe('Career Section Components Suite (P-UI-04)', () => {
       render(<CareerTransitSection transit={transit} />);
 
       expect(screen.getByText('Planetary Transits (Gochara)')).toBeInTheDocument();
-      expect(screen.getByText('Trigger')).toBeInTheDocument();
+      expect(screen.getByText(ENGLISH_USER_FACING_COPY.labels.TRIGGER)).toBeInTheDocument();
       expect(
         screen.getByText('Saturn transits natal 3rd house triggering initiative.')
       ).toBeInTheDocument();
@@ -791,7 +847,7 @@ describe('Career Section Components Suite (P-UI-04)', () => {
 
       render(<CareerTransitSection transit={transit} />);
 
-      expect(screen.getByText('Unavailable')).toBeInTheDocument();
+      expect(screen.getByText(ENGLISH_USER_FACING_COPY.labels.UNAVAILABLE)).toBeInTheDocument();
       expect(screen.getByText('Transit calculations unavailable')).toBeInTheDocument();
     });
   });
@@ -870,13 +926,46 @@ describe('Career Section Components Suite (P-UI-04)', () => {
       expect(screen.getByText('10th Lord Exaltation')).toBeInTheDocument();
       expect(screen.getByText('Main factor')).toBeInTheDocument();
       expect(screen.getByText('Supportive')).toBeInTheDocument();
-      expect(screen.getByText('Source: CAREER_ENGINE')).toBeInTheDocument();
-      expect(screen.getByText('RULE_RUCHAKA')).toBeInTheDocument();
-      expect(screen.getByText('ev_mars_exalted')).toBeInTheDocument();
+      expect(screen.getByText('Chart analysis')).toBeInTheDocument();
+
+      const technicalSummary = screen.getByText('Technical evidence details');
+      const technicalDetails = technicalSummary.closest('details');
+      if (!technicalDetails) {
+        throw new Error('Technical evidence disclosure is not rendered as a details section');
+      }
+      expect(technicalDetails).not.toHaveAttribute('open');
+      fireEvent.click(technicalSummary);
+      expect(technicalDetails).toHaveAttribute('open');
+      expect(within(technicalDetails).getByText('CAREER_ENGINE')).toBeInTheDocument();
+      expect(within(technicalDetails).getByText('RULE_RUCHAKA')).toBeInTheDocument();
+      expect(within(technicalDetails).getByText('ev_mars_exalted')).toBeInTheDocument();
 
       const btn = screen.getByRole('button', { name: /explore reasoning graph/i });
       fireEvent.click(btn);
       expect(onOpenReasoning).toHaveBeenCalledTimes(1);
+    });
+
+    it('retains the generic source fallback when resolved presentation data is empty', () => {
+      render(<CareerEvidenceSection evidence={[{
+        id: 'ev_missing-source-label',
+        title: 'Evidence with an unresolved source label',
+        roleLabel: 'Main factor',
+        directionLabel: 'Supportive',
+        explanation: 'A resolved explanation.',
+        sourceLabel: '',
+        role: 'PRIMARY',
+        direction: 'SUPPORT',
+        derivedFromIds: [],
+        technical: {
+          id: 'ev_missing-source-label',
+          source: 'CAREER_ENGINE',
+          role: 'PRIMARY',
+          direction: 'SUPPORT',
+          statement: 'A resolved explanation.'
+        }
+      }]} />);
+
+      expect(screen.getByText(ENGLISH_USER_FACING_COPY.unknownEvidenceSourceLabel)).toBeInTheDocument();
     });
 
     it('renders translated enum labels in Hindi instead of raw enum values', async () => {

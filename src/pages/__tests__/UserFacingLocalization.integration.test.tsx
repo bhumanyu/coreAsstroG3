@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import i18n from '../../i18n/i18n';
 import { CareerPage } from '../CareerPage';
 import { CareerJourney } from '../../components/career/CareerJourney';
@@ -234,7 +234,9 @@ describe('user-facing assessment localization at page boundaries', () => {
     }} />);
 
     expect(screen.getByText('आंशिक रूप से आकलित')).toBeInTheDocument();
-    expect(screen.getByText('कैनोनिकल C9 साक्ष्य')).toBeInTheDocument();
+    const evidenceSummary = screen.getByText(/कैनोनिकल C9 साक्ष्य/);
+    fireEvent.click(evidenceSummary);
+    expect(evidenceSummary.closest('details')).toHaveAttribute('open');
     expect(screen.getByText('Jupiter challenges career.')).toBeInTheDocument();
     expect(screen.queryByText('ui.dasha.partialAssessment')).not.toBeInTheDocument();
   });

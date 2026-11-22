@@ -156,13 +156,13 @@ describe('CareerPage (P-UI-04)', () => {
     expect(screen.getByText('Jupiter')).toBeInTheDocument();
     expect(screen.getByText('Saturn')).toBeInTheDocument();
     expect(screen.getByText('Mercury')).toBeInTheDocument();
-    expect(screen.getAllByText('Primary Driver').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText('Modifier').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText('Refinement')).toBeInTheDocument();
+    expect(screen.getAllByText('Main factor').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Modifying factor').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('Refining factor')).toBeInTheDocument();
 
     // Transits
     expect(screen.getByText('Planetary Transits (Gochara)')).toBeInTheDocument();
-    expect(screen.getByText('Trigger')).toBeInTheDocument();
+    expect(screen.getByText('A transit trigger is indicated')).toBeInTheDocument();
 
     // Qualifications
     expect(screen.getByText('Qualifications & Modifiers')).toBeInTheDocument();
