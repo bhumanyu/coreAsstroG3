@@ -18,10 +18,13 @@ import {
 
 describe('acceptance adapters for rendered report consumers', () => {
   let productionResult: GoldenAcceptanceProductionResult;
+  let wealthProductionResult: GoldenAcceptanceProductionResult;
 
   beforeAll(() => {
-    const pipeline = createGoldenAcceptanceProductionPipeline('CAREER');
-    productionResult = pipeline.run() as GoldenAcceptanceProductionResult;
+    const careerPipeline = createGoldenAcceptanceProductionPipeline('CAREER');
+    productionResult = careerPipeline.run() as GoldenAcceptanceProductionResult;
+    const wealthPipeline = createGoldenAcceptanceProductionPipeline('WEALTH');
+    wealthProductionResult = wealthPipeline.run() as GoldenAcceptanceProductionResult;
   });
 
   it('projects and renders the real full-natal report summary', () => {
@@ -67,11 +70,13 @@ describe('acceptance adapters for rendered report consumers', () => {
   });
 
   it('projects the Wealth conclusion section inputs from its real view model', () => {
-    const projection = projectWealthReportRenderer(productionResult.wealthView);
-    render(<WealthConclusionSection conclusion={productionResult.wealthView.conclusion} />);
+    const projection = projectWealthReportRenderer(wealthProductionResult.wealthView);
+    render(<WealthConclusionSection conclusion={wealthProductionResult.wealthView.conclusion} />);
 
     expect(projection.status).toBe(GOLDEN_ACCEPTANCE_SURFACE_STATUS_BASELINES.WEALTH['wealth-ui']);
-    expect(projection.evidenceIds).toEqual(productionResult.wealthView.evidence.map(item => item.id));
+    expect(projection.evidenceIds).toEqual(wealthProductionResult.wealthView.evidence.map(item => item.id));
+    expect(wealthProductionResult.wealth.conclusionData?.wealthFinalSynthesis?.reasoningVersion).toBe('CW-05');
+    expect(wealthProductionResult.wealthView.conclusion.assessment).toBeDefined();
     expect(screen.getByText('Primary Drivers')).toBeInTheDocument();
   });
 });
