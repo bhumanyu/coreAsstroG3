@@ -213,6 +213,19 @@ export const ProductAnalysisReportView: React.FC<ProductAnalysisReportViewProps>
         )}
       </ReportSection>
 
+      <section
+        aria-label={t('product.aiAuthorityTitle')}
+        className="rounded-xl border border-indigo-500/30 bg-indigo-950/20 p-4 print:border-slate-300 print:bg-white"
+        data-testid="deterministic-ai-authority-boundary"
+      >
+        <h3 className="text-sm font-semibold text-indigo-200 print:text-black">
+          {t('product.aiAuthorityTitle')}
+        </h3>
+        <p className="mt-1 text-xs leading-relaxed text-slate-300 print:text-slate-700">
+          {t('product.aiAuthorityMessage')}
+        </p>
+      </section>
+
       <ReportSection title={t('product.sections.evidence')} status={enumLabel(tEnum, 'productStatus', analysis.status)}>
         <div className="grid grid-cols-2 gap-3">
           <Value label={t('product.labels.careerEvidenceReferences')} value={analysis.career.evidence.length} />

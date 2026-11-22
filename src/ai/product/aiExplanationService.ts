@@ -184,6 +184,26 @@ function mapRoutingResultToViewModel(
   const structuredOutputWasProvided =
     rawStructured !== undefined && rawStructured !== null;
 
+  // A provider that declares STRUCTURED output must satisfy the complete
+  // product schema. Never downgrade malformed structured output into a
+  // free-form narrative success: that would bypass evidence resolution.
+  if (
+    (result.response.format === 'STRUCTURED' && !structured) ||
+    (structuredOutputWasProvided && !structured)
+  ) {
+    return Object.freeze({
+      kind: 'ERROR',
+      requestId: result.requestId,
+      task,
+      status: 'ERROR',
+      message: 'AI explanation returned an invalid structured response.',
+      warnings: mergeWarnings(
+        ['Malformed structured AI output was rejected; canonical results remain unchanged.'],
+        result.response.warnings
+      )
+    });
+  }
+
   if (structured) {
     const mergedWarnings = mergeWarnings(
       structured.warnings,
