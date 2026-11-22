@@ -489,9 +489,11 @@ describe('runAiExplanation', () => {
         });
 
       for (const unresolvedId of unresolvedIds) {
-        const classification = classificationById.get(unresolvedId);
-        // Unresolved IDs should either be UNRESOLVED or not in the index
-        expect(classification === 'UNRESOLVED' || classification === undefined).toBe(true);
+        const wasResolved = [
+          ...result.supportingEvidence,
+          ...result.challengingEvidence
+        ].some((reference) => reference.referenceId === unresolvedId);
+        expect(wasResolved).toBe(false);
       }
     });
 
@@ -867,10 +869,10 @@ describe('runAiExplanation', () => {
             linkedLevels: ['MD'],
             qualificationBasis: 'QUALIFIED',
             diagnostics: [],
-            expressionEvidenceIds: ['ev-1', 'ev-2'],
-            qualifiedEvidenceIds: ['ev-1'],
+            expressionEvidenceIds: ['test-sp-evidence-1', 'test-sp-evidence-2'],
+            qualifiedEvidenceIds: ['test-sp-evidence-1'],
             unqualifiedEvidenceIds: [],
-            mdDashaEvidenceIds: ['ev-3'],
+            mdDashaEvidenceIds: ['test-sp-evidence-3'],
             adDashaEvidenceIds: []
           }
         ],
@@ -884,7 +886,7 @@ describe('runAiExplanation', () => {
             dataStatus: 'COMPLETE',
             linkedLevels: ['MD'],
             diagnostics: [],
-            promiseEvidenceIds: ['ev-4', 'ev-5'],
+            promiseEvidenceIds: ['test-sp-evidence-4', 'test-sp-evidence-5'],
             dashaRuleReferences: []
           },
           GAINS: {
@@ -918,13 +920,17 @@ describe('runAiExplanation', () => {
         diagnostics: []
       },
       evidence: [
-        { classification: 'SUPPORTING', evidenceId: 'ev-1', identityKey: 'key-1', dimension: 'CAREER', polarity: 'SUPPORTING', source: 'D1', ruleId: 'rule-1', level: 'MD', stage: 'CAREER', provenanceStage: 'CAREER_NATAL_PROMISE', referenceKind: 'EVIDENCE' },
-        { classification: 'SUPPORTING', evidenceId: 'ev-2', identityKey: 'key-2', dimension: 'CAREER', polarity: 'SUPPORTING', source: 'D1', ruleId: 'rule-2', level: 'MD', stage: 'CAREER', provenanceStage: 'CAREER_NATAL_PROMISE', referenceKind: 'EVIDENCE' },
-        { classification: 'SUPPORTING', evidenceId: 'ev-3', identityKey: 'key-3', dimension: 'CAREER', polarity: 'SUPPORTING', source: 'D1', ruleId: 'rule-3', level: 'MD', stage: 'CAREER', provenanceStage: 'CAREER_DASHA_RULE', referenceKind: 'EVIDENCE' },
-        { classification: 'SUPPORTING', evidenceId: 'ev-4', identityKey: 'key-4', dimension: 'WEALTH', polarity: 'SUPPORTING', source: 'D1', ruleId: 'rule-4', level: 'MD', stage: 'WEALTH', provenanceStage: 'WEALTH_NATAL_PROMISE', referenceKind: 'EVIDENCE' },
-        { classification: 'SUPPORTING', evidenceId: 'ev-5', identityKey: 'key-5', dimension: 'WEALTH', polarity: 'SUPPORTING', source: 'D1', ruleId: 'rule-5', level: 'MD', stage: 'WEALTH', provenanceStage: 'WEALTH_NATAL_PROMISE', referenceKind: 'EVIDENCE' }
+        { classification: 'SUPPORTING', evidenceId: 'test-sp-evidence-1', identityKey: 'test-sp-key-1', dimension: 'CAREER', polarity: 'SUPPORTING', source: 'D1', ruleId: 'rule-1', level: 'MD', stage: 'CAREER', provenanceStage: 'CAREER_NATAL_PROMISE', referenceKind: 'EVIDENCE' },
+        { classification: 'SUPPORTING', evidenceId: 'test-sp-evidence-2', identityKey: 'test-sp-key-2', dimension: 'CAREER', polarity: 'SUPPORTING', source: 'D1', ruleId: 'rule-2', level: 'MD', stage: 'CAREER', provenanceStage: 'CAREER_NATAL_PROMISE', referenceKind: 'EVIDENCE' },
+        { classification: 'SUPPORTING', evidenceId: 'test-sp-evidence-3', identityKey: 'test-sp-key-3', dimension: 'CAREER', polarity: 'SUPPORTING', source: 'D1', ruleId: 'rule-3', level: 'MD', stage: 'CAREER', provenanceStage: 'CAREER_DASHA_RULE', referenceKind: 'EVIDENCE' },
+        { classification: 'SUPPORTING', evidenceId: 'test-sp-evidence-4', identityKey: 'test-sp-key-4', dimension: 'WEALTH', polarity: 'SUPPORTING', source: 'D1', ruleId: 'rule-4', level: 'MD', stage: 'WEALTH', provenanceStage: 'WEALTH_NATAL_PROMISE', referenceKind: 'EVIDENCE' },
+        { classification: 'SUPPORTING', evidenceId: 'test-sp-evidence-5', identityKey: 'test-sp-key-5', dimension: 'WEALTH', polarity: 'SUPPORTING', source: 'D1', ruleId: 'rule-5', level: 'MD', stage: 'WEALTH', provenanceStage: 'WEALTH_NATAL_PROMISE', referenceKind: 'EVIDENCE' }
       ],
-      supportingEvidenceIds: ['ev-1', 'ev-3', 'ev-4'],
+      supportingEvidenceIds: [
+        'test-sp-evidence-1',
+        'test-sp-evidence-3',
+        'test-sp-evidence-4'
+      ],
       challengingEvidenceIds: [],
       missingInputs: [],
       diagnostics: [],
@@ -934,12 +940,17 @@ describe('runAiExplanation', () => {
       },
       // Add availableEvidence bridge with actual AiEvidence objects
       availableEvidence: [
-        { id: 'ev-1', source: 'PLANET', effect: 'SUPPORT', strength: 'STRONG', statement: 'Evidence 1' },
-        { id: 'ev-2', source: 'PLANET', effect: 'SUPPORT', strength: 'STRONG', statement: 'Evidence 2' },
-        { id: 'ev-3', source: 'DASHA', effect: 'SUPPORT', strength: 'MODERATE', statement: 'Evidence 3' },
-        { id: 'ev-4', source: 'HOUSE', effect: 'SUPPORT', strength: 'STRONG', statement: 'Evidence 4' },
-        { id: 'ev-5', source: 'HOUSE', effect: 'SUPPORT', strength: 'STRONG', statement: 'Evidence 5' }
+        { id: 'test-sp-evidence-1', identityKey: 'test-sp-key-1', source: 'PLANET', effect: 'SUPPORT', strength: 'STRONG', statement: 'Evidence 1' },
+        { id: 'test-sp-evidence-2', identityKey: 'test-sp-key-2', source: 'PLANET', effect: 'SUPPORT', strength: 'STRONG', statement: 'Evidence 2' },
+        { id: 'test-sp-evidence-3', identityKey: 'test-sp-key-3', source: 'DASHA', effect: 'SUPPORT', strength: 'MODERATE', statement: 'Evidence 3' },
+        { id: 'test-sp-evidence-4', identityKey: 'test-sp-key-4', source: 'HOUSE', effect: 'SUPPORT', strength: 'STRONG', statement: 'Evidence 4' },
+        { id: 'test-sp-evidence-5', identityKey: 'test-sp-key-5', source: 'HOUSE', effect: 'SUPPORT', strength: 'STRONG', statement: 'Evidence 5' }
       ]
+    };
+    const mockSelectedPeriodEvidence = {
+      careerEvidence: mockSelectedPeriod.availableEvidence.slice(0, 2),
+      careerDashaEvidence: [mockSelectedPeriod.availableEvidence[2]],
+      wealthEvidence: mockSelectedPeriod.availableEvidence.slice(3)
     };
 
     let groundedReasonEvidenceId: string | undefined;
@@ -958,14 +969,20 @@ describe('runAiExplanation', () => {
             structuredOutput: {
               status: 'SUCCESS',
               conclusion: 'Selected period analysis shows activation.',
-              supportingEvidenceIds: ['ev-1', 'key-1', 'ev-3', 'ev-4', 'ev-invented'],
+              supportingEvidenceIds: [
+                'test-sp-evidence-1',
+                'test-sp-key-1',
+                'test-sp-evidence-3',
+                'test-sp-evidence-4',
+                'test-sp-invented'
+              ],
               challengingEvidenceIds: [],
               unresolvedQuestions: [],
               warnings: [],
               likelyThemes: ['Measured progress'],
               supportingReasons: [
-                { text: 'A grounded reason.', evidenceIds: ['key-1'] },
-                { text: 'An unresolved reason.', evidenceIds: ['ev-invented'] }
+                { text: 'A grounded reason.', evidenceIds: ['test-sp-key-1'] },
+                { text: 'An unresolved reason.', evidenceIds: ['test-sp-invented'] }
               ],
               risks: ['Avoid overextension.'],
               uncertainties: ['Some inputs remain incomplete.'],
@@ -986,7 +1003,8 @@ describe('runAiExplanation', () => {
 
     const explanationOptions = createTestOptions({
       task: 'SELECTED_PERIOD_ANALYSIS',
-      selectedPeriod: mockSelectedPeriod
+      selectedPeriod: mockSelectedPeriod,
+      selectedPeriodEvidence: mockSelectedPeriodEvidence
     });
     const result = await runAiExplanation({
       ...explanationOptions,
@@ -1017,24 +1035,24 @@ describe('runAiExplanation', () => {
         expect(matches[0].evidenceId).toBe(reference.evidence.id);
       }
       expect(result.supportingEvidence).toContainEqual(expect.objectContaining({
-        referenceId: 'key-1',
+        referenceId: 'test-sp-key-1',
         referenceNamespace: 'IDENTITY_KEY'
       }));
       expect(result.supportingEvidence).toContainEqual(expect.objectContaining({
-        referenceId: 'ev-1',
+        referenceId: 'test-sp-evidence-1',
         referenceNamespace: 'SELECTED_PERIOD_INDEX'
       }));
 
       // Assert the invented ID is NOT in resolved supporting evidence
-      expect(resolvedSupportingIds).not.toContain('ev-invented');
+      expect(resolvedSupportingIds).not.toContain('test-sp-invented');
 
       // Assert the invented ID is NOT in resolved challenging evidence
-      expect(resolvedChallengingIds).not.toContain('ev-invented');
+      expect(resolvedChallengingIds).not.toContain('test-sp-invented');
 
       // Assert the service itself surfaced it as unresolved even though the mock returned none
       // The production message is plural-worded, so match on the ID substring
       const unresolvedText = result.unresolvedQuestions.join(' ');
-      expect(unresolvedText).toContain('ev-invented');
+      expect(unresolvedText).toContain('test-sp-invented');
       expect(groundedReasonEvidenceId).toBeTruthy();
       expect(result.likelyThemes).toEqual(['Measured progress']);
       expect(result.supportingReasons).toHaveLength(1);
@@ -1044,9 +1062,9 @@ describe('runAiExplanation', () => {
       );
       expect(result.supportingReasons?.[0].evidenceReferences).toEqual([
         expect.objectContaining({
-          referenceId: 'key-1',
+          referenceId: 'test-sp-key-1',
           referenceNamespace: 'IDENTITY_KEY',
-          evidence: expect.objectContaining({ id: 'ev-1' })
+          evidence: expect.objectContaining({ id: 'test-sp-evidence-1' })
         })
       ]);
       expect(result.warnings).toContain(
@@ -1097,12 +1115,13 @@ describe('runAiExplanation', () => {
     const duplicateKeyResult = await runAiExplanation({
       ...createTestOptions({
         task: 'SELECTED_PERIOD_ANALYSIS',
-        selectedPeriod: duplicateKeyPeriod
+        selectedPeriod: duplicateKeyPeriod,
+        selectedPeriodEvidence: mockSelectedPeriodEvidence
       }),
       router: createStructuredTestRouter({
         status: 'SUCCESS',
         conclusion: 'A duplicated selected-period identity must remain unresolved.',
-        supportingEvidenceIds: ['key-1'],
+        supportingEvidenceIds: ['test-sp-key-1'],
         challengingEvidenceIds: [],
         unresolvedQuestions: [],
         warnings: []
@@ -1112,13 +1131,13 @@ describe('runAiExplanation', () => {
     if (duplicateKeyResult.kind === 'SUCCESS') {
       expect(duplicateKeyResult.status).toBe('PARTIAL');
       expect(duplicateKeyResult.supportingEvidence).toEqual([]);
-      expect(duplicateKeyResult.unresolvedQuestions.join(' ')).toContain('key-1');
+      expect(duplicateKeyResult.unresolvedQuestions.join(' ')).toContain('test-sp-key-1');
     }
 
     const unclassifiedReferencePeriod = {
       ...mockSelectedPeriod,
       evidence: mockSelectedPeriod.evidence.map((reference: any) =>
-        reference.evidenceId === 'ev-1'
+        reference.evidenceId === 'test-sp-evidence-1'
           ? { ...reference, classification: undefined, polarity: undefined }
           : reference
       )
@@ -1126,12 +1145,13 @@ describe('runAiExplanation', () => {
     const unclassifiedReferenceResult = await runAiExplanation({
       ...createTestOptions({
         task: 'SELECTED_PERIOD_ANALYSIS',
-        selectedPeriod: unclassifiedReferencePeriod
+        selectedPeriod: unclassifiedReferencePeriod,
+        selectedPeriodEvidence: mockSelectedPeriodEvidence
       }),
       router: createStructuredTestRouter({
         status: 'SUCCESS',
         conclusion: 'A period claim needs an explicit canonical classification.',
-        supportingEvidenceIds: ['ev-1'],
+        supportingEvidenceIds: ['test-sp-evidence-1'],
         challengingEvidenceIds: [],
         unresolvedQuestions: [],
         warnings: []
@@ -1141,12 +1161,13 @@ describe('runAiExplanation', () => {
     if (unclassifiedReferenceResult.kind === 'SUCCESS') {
       expect(unclassifiedReferenceResult.status).toBe('PARTIAL');
       expect(unclassifiedReferenceResult.supportingEvidence).toEqual([]);
-      expect(unclassifiedReferenceResult.unresolvedQuestions.join(' ')).toContain('ev-1');
+      expect(unclassifiedReferenceResult.unresolvedQuestions.join(' ')).toContain('test-sp-evidence-1');
     }
 
     const occurrenceCollisionOptions = createTestOptions({
       task: 'SELECTED_PERIOD_ANALYSIS',
-      selectedPeriod: mockSelectedPeriod
+      selectedPeriod: mockSelectedPeriod,
+      selectedPeriodEvidence: mockSelectedPeriodEvidence
     });
     const evidenceOwner = occurrenceCollisionOptions.domainInterpretations.find(
       (interpretation) => interpretation.evidence.length > 0
@@ -1156,7 +1177,7 @@ describe('runAiExplanation', () => {
       const sourceEvidence = evidenceOwner.evidence[0];
       const conflictingOccurrence = Object.freeze({
         ...sourceEvidence,
-        id: 'ev-1',
+        id: 'test-sp-evidence-1',
         identityKey: 'selected-period-collision-occurrence',
         statement: 'Conflicting occurrence for selected-period index.'
       });
@@ -1174,7 +1195,7 @@ describe('runAiExplanation', () => {
         router: createStructuredTestRouter({
           status: 'SUCCESS',
           conclusion: 'A cross-namespace collision must remain unresolved.',
-          supportingEvidenceIds: ['ev-1'],
+          supportingEvidenceIds: ['test-sp-evidence-1'],
           challengingEvidenceIds: [],
           unresolvedQuestions: [],
           warnings: []
@@ -1184,23 +1205,24 @@ describe('runAiExplanation', () => {
       if (occurrenceCollisionResult.kind === 'SUCCESS') {
         expect(occurrenceCollisionResult.status).toBe('PARTIAL');
         expect(occurrenceCollisionResult.supportingEvidence).toEqual([]);
-        expect(occurrenceCollisionResult.unresolvedQuestions.join(' ')).toContain('ev-1');
+        expect(occurrenceCollisionResult.unresolvedQuestions.join(' ')).toContain('test-sp-evidence-1');
       }
     }
 
     const selectedPeriodIdCollision = {
       ...mockSelectedPeriod,
-      period: { ...mockSelectedPeriod.period, selectedPeriodId: 'ev-1' }
+      period: { ...mockSelectedPeriod.period, selectedPeriodId: 'test-sp-evidence-1' }
     };
     const selectedPeriodIdCollisionResult = await runAiExplanation({
       ...createTestOptions({
         task: 'SELECTED_PERIOD_ANALYSIS',
-        selectedPeriod: selectedPeriodIdCollision
+        selectedPeriod: selectedPeriodIdCollision,
+        selectedPeriodEvidence: mockSelectedPeriodEvidence
       }),
       router: createStructuredTestRouter({
         status: 'SUCCESS',
         conclusion: 'A period identifier cannot be evidence.',
-        supportingEvidenceIds: ['ev-1'],
+        supportingEvidenceIds: ['test-sp-evidence-1'],
         challengingEvidenceIds: [],
         unresolvedQuestions: [],
         warnings: []
@@ -1210,7 +1232,7 @@ describe('runAiExplanation', () => {
     if (selectedPeriodIdCollisionResult.kind === 'SUCCESS') {
       expect(selectedPeriodIdCollisionResult.status).toBe('PARTIAL');
       expect(selectedPeriodIdCollisionResult.supportingEvidence).toEqual([]);
-      expect(selectedPeriodIdCollisionResult.unresolvedQuestions.join(' ')).toContain('ev-1');
+      expect(selectedPeriodIdCollisionResult.unresolvedQuestions.join(' ')).toContain('test-sp-evidence-1');
     }
   });
 
@@ -2122,6 +2144,7 @@ describe('A06 — AI execution independence and grounding', () => {
       item.effect === 'SUPPORT' &&
       item.identityKey &&
       item.identityKey !== item.id &&
+      !context.career?.canonicalC11?.canonicalEvidenceIds.includes(item.identityKey) &&
       context.evidence.filter((other) => other.identityKey === item.identityKey).length === 1
     );
     expect(candidate?.identityKey).toBeTruthy();
@@ -2188,7 +2211,9 @@ describe('A06 — AI execution independence and grounding', () => {
       temporalState: options.temporalState
     });
     const candidate = context.evidence.find((item) =>
-      item.effect === 'SUPPORT' && item.identityKey && item.identityKey !== item.id
+      item.effect === 'SUPPORT' &&
+      item.identityKey &&
+      item.identityKey !== item.id
     );
     expect(candidate?.identityKey).toBeTruthy();
     if (!candidate?.identityKey) return;
@@ -2241,7 +2266,10 @@ describe('A06 — AI execution independence and grounding', () => {
       temporalState: options.temporalState
     });
     const candidate = context.evidence.find((item) =>
-      item.effect === 'SUPPORT' && item.identityKey && item.identityKey !== item.id
+      item.effect === 'SUPPORT' &&
+      item.identityKey &&
+      item.identityKey !== item.id &&
+      !context.career?.canonicalC11?.canonicalEvidenceIds.includes(item.identityKey)
     );
     expect(candidate?.identityKey).toBeTruthy();
     if (!candidate?.identityKey) return;

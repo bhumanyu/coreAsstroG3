@@ -107,7 +107,7 @@ describe('AiExplanationPanel', () => {
   const chartBLifeAnalysis: LifeAnalysis = buildLifeAnalysis([chartBCareer, chartBWealth]);
 
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
   });
 
   afterEach(async () => {
@@ -361,7 +361,9 @@ describe('AiExplanationPanel', () => {
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /generate explanation/i }));
+    fireEvent.click(screen.getByRole('button', {
+      name: i18n.t('ai.generate', { ns: 'reports' })
+    }));
     expect(await screen.findByText(
       'एक या अधिक साक्ष्य संदर्भों का समाधान नहीं हो सका; उन संदर्भों को हटा दिया गया।'
     )).toBeInTheDocument();
@@ -548,7 +550,7 @@ describe('AiExplanationPanel', () => {
         screen.getByText('Rahu aspect introduces sudden career shifts.')
       ).toBeInTheDocument();
 
-      expect(screen.getByText('Unresolved Questions')).toBeInTheDocument();
+      expect(screen.getByText('Unresolved evidence references')).toBeInTheDocument();
       expect(
         screen.getByText('Is D10 transit timing confirmed?')
       ).toBeInTheDocument();
