@@ -1,13 +1,20 @@
 import { describe, expect, it, vi } from 'vitest';
 import { runAiExplanation, type RunProductAiExplanationOptions } from './aiExplanationService';
 import { calculateHoroscope } from '../../engine/astroEngine';
-import { CANONICAL_BIRTH_DETAILS } from '../../test/fixtures/canonicalChart';
+import {
+  BOKARO_BIRTH_DETAILS,
+  CANONICAL_BIRTH_DETAILS,
+  VAISHALI_BIRTH_DETAILS
+} from '../../test/fixtures/canonicalChart';
 import type { Horoscope } from '../../types';
 import { listSelectableMdAdPeriods } from '../../core/analysis/selectedMdAdPeriod';
 import { createAnalysisContext } from '../../core/analysis/analysisContextFactory';
 import { mapMethodology } from '../../product/analysis/productAnalysisMapper';
 import { ProductAnalysisService } from '../../product/analysis/productAnalysisService';
+import { buildProductSelectedPeriodSynthesis } from '../../product/analysis/selectedPeriodProductService';
 import { runLifeAnalysisProduct } from '../../product/life-analysis/lifeAnalysisProductService';
+import type { CareerConclusionData } from '../../domain/career/careerTypes';
+import type { WealthConclusionData } from '../../domain/wealth/wealthTypes';
 import { resolveAnalysisTemporalState } from '../../core/analysis/resolveAnalysisTemporalState';
 import { interpretCareerV2 } from '../../domain/career/CareerDomainInterpreterV2';
 import { interpretWealthV2 } from '../../domain/wealth/WealthDomainInterpreterV2';
@@ -2505,18 +2512,13 @@ describe('A06 — AI execution independence and grounding', () => {
 
   it('projects real product-pipeline Career, Dasha, and Wealth evidence into selected-period AI context', async () => {
     let capturedRequest: AiRequest | undefined;
-    let resolvedEvidenceId: string | undefined;
+    let responseEvidenceId: string | undefined;
     const router = {
       route: async (request: AiRequest) => {
         capturedRequest = request;
-        const selectedPeriod = request.context.selectedPeriod;
-        const supportingReference = selectedPeriod?.evidence.find((reference) =>
-          reference.classification === 'SUPPORTING' &&
-          reference.evidenceId !== undefined &&
-          selectedPeriod.availableEvidence.some((item) => item.id === reference.evidenceId)
-        );
-        resolvedEvidenceId = supportingReference?.evidenceId;
-        expect(resolvedEvidenceId).toBeDefined();
+        if (!responseEvidenceId) {
+          throw new Error('Expected a deterministic selected-period reference before routing.');
+        }
 
         return {
           requestId: request.requestId,
@@ -2526,7 +2528,7 @@ describe('A06 — AI execution independence and grounding', () => {
             structuredOutput: {
               status: 'SUCCESS',
               conclusion: 'Projected selected-period evidence is available.',
-              supportingEvidenceIds: resolvedEvidenceId ? [resolvedEvidenceId] : [],
+              supportingEvidenceIds: [responseEvidenceId],
               challengingEvidenceIds: [],
               unresolvedQuestions: [],
               warnings: []
@@ -2548,61 +2550,306 @@ describe('A06 — AI execution independence and grounding', () => {
       runPipeline: runLifeAnalysisProduct,
       aiRouter: router
     });
-    const asOf = '2024-01-01T00:00:00Z';
-    await service.analyze(CANONICAL_BIRTH_DETAILS, {
+    const asOf = '2024-01-01T00:00:00.000Z';
+    const baselineRun = await service.analyzeRun(BOKARO_BIRTH_DETAILS, {
       includeAiExplanation: false,
       asOf
     });
 
-    const dasha = service.lastPipelineState?.temporalState?.dashaInterpretation;
-    expect(dasha).toBeDefined();
-    if (!dasha) return;
+    const baselinePipelineState = baselineRun.snapshot.pipelineState;
+    if (!baselinePipelineState?.temporalState?.dashaInterpretation) {
+      throw new Error('Expected the product pipeline to produce a Dasha interpretation.');
+    }
+    const dasha = baselinePipelineState.temporalState.dashaInterpretation;
     const selectablePeriods = listSelectableMdAdPeriods(dasha);
-    const mahadasha = selectablePeriods.mahadashas.find((period) => period.valid);
+    const activeDasha = dasha.current ?? dasha.activePeriods;
+    if (!activeDasha) throw new Error('Expected active Dasha periods at the requested analysis time.');
+    const mahadasha = selectablePeriods.mahadashas.find((period) =>
+      period.valid &&
+      period.planet === activeDasha.mahadasha.planet &&
+      period.start === activeDasha.mahadasha.start &&
+      period.end === activeDasha.mahadasha.end
+    );
     expect(mahadasha).toBeDefined();
-    if (!mahadasha) return;
+    if (!mahadasha) throw new Error('Expected a selectable valid Mahadasha.');
     const antardasha = selectablePeriods.antardashas.find(
-      (period) => period.valid && period.mahadashaId === mahadasha.id
+      (period) =>
+        period.valid &&
+        period.mahadashaId === mahadasha.id &&
+        period.planet === activeDasha.antardasha.planet &&
+        period.start === activeDasha.antardasha.start &&
+        period.end === activeDasha.antardasha.end
     );
     expect(antardasha).toBeDefined();
-    if (!antardasha) return;
+    if (!antardasha) throw new Error('Expected a selectable Antardasha under the chosen Mahadasha.');
+    const selection = {
+      mahadashaId: mahadasha.id,
+      antardashaId: antardasha.id
+    };
 
-    const analysis = await service.analyze(CANONICAL_BIRTH_DETAILS, {
+    const deterministicRun = await service.analyzeRun(BOKARO_BIRTH_DETAILS, {
       includeAiExplanation: false,
       asOf,
-      selectedPeriod: {
-        mahadashaId: mahadasha.id,
-        antardashaId: antardasha.id
-      },
+      selectedPeriod: selection
+    });
+    const deterministicSynthesis = deterministicRun.analysis.selectedPeriod;
+    expect(deterministicSynthesis?.status).toBe('OK');
+    if (deterministicSynthesis?.status !== 'OK') {
+      throw new Error('Expected deterministic selected-period synthesis.');
+    }
+    const deterministicPipelineState = deterministicRun.snapshot.pipelineState;
+    if (!deterministicPipelineState) {
+      throw new Error('Expected a request-local product pipeline snapshot.');
+    }
+    const deterministicEvidence = [
+      ...(deterministicPipelineState.career?.evidence ?? []),
+      ...(deterministicPipelineState.careerArtifacts?.careerDashaEvidence ?? []),
+      ...(deterministicPipelineState.wealth?.evidence ?? [])
+    ];
+    const deterministicEvidenceIds = new Set(deterministicEvidence.map((item) => item.id));
+    const supportingReference = deterministicSynthesis.synthesis.evidence.find((reference) =>
+      reference.classification === 'SUPPORTING' &&
+      reference.evidenceId !== undefined &&
+      deterministicEvidenceIds.has(reference.evidenceId)
+    );
+    expect(supportingReference?.evidenceId).toBeDefined();
+    if (!supportingReference?.evidenceId) {
+      throw new Error('Expected a supporting reference backed by pipeline evidence.');
+    }
+    responseEvidenceId = supportingReference.evidenceId;
+
+    const analysisRun = await service.analyzeRun(BOKARO_BIRTH_DETAILS, {
+      includeAiExplanation: false,
+      asOf,
+      selectedPeriod: selection,
       includeSelectedPeriodAiExplanation: true
     });
+    const analysis = analysisRun.analysis;
+    const pipelineState = analysisRun.snapshot.pipelineState;
+    if (!pipelineState) throw new Error('Expected a request-local product pipeline snapshot.');
 
-    const pipelineState = service.lastPipelineState;
-    expect(pipelineState).toBeDefined();
-    if (!pipelineState) return;
+    expect(pipelineState.career?.evidence.length ?? 0).toBeGreaterThan(0);
+    expect(pipelineState.careerArtifacts?.careerDashaEvidence.length ?? 0).toBeGreaterThan(0);
+    expect(pipelineState.wealth?.evidence.length ?? 0).toBeGreaterThan(0);
+
     const pipelineEvidenceIds = [
       ...(pipelineState.career?.evidence ?? []),
       ...(pipelineState.careerArtifacts?.careerDashaEvidence ?? []),
       ...(pipelineState.wealth?.evidence ?? [])
     ].map((item) => item.id);
     const projectedEvidence = capturedRequest?.context.selectedPeriod?.availableEvidence ?? [];
-    expect(pipelineEvidenceIds.length).toBeGreaterThan(0);
     expect(new Set(projectedEvidence.map((item) => item.id))).toEqual(
       new Set(pipelineEvidenceIds)
     );
-    expect(resolvedEvidenceId).toBeDefined();
 
     expect(analysis.selectedPeriod?.status).toBe('OK');
-    if (analysis.selectedPeriod?.status === 'OK') {
-      const explanation = analysis.selectedPeriod.synthesis.aiExplanation;
-      expect(explanation?.kind).toBe('SUCCESS');
-      if (explanation?.kind === 'SUCCESS') {
-        expect(explanation.supportingEvidence).toContainEqual(
-          expect.objectContaining({
-            evidence: expect.objectContaining({ id: resolvedEvidenceId })
-          })
-        );
+    if (analysis.selectedPeriod?.status !== 'OK') {
+      throw new Error('Expected selected-period synthesis with AI explanation.');
+    }
+    expect(analysis.selectedPeriod.synthesis.period.mahadashaId).toBe(selection.mahadashaId);
+    expect(analysis.selectedPeriod.synthesis.period.antardashaId).toBe(selection.antardashaId);
+    expect(analysis.selectedPeriod.synthesis.period.analysisAsOf).toBe(asOf);
+
+    const canonicalEvidenceIds = analysis.selectedPeriod.synthesis.evidence
+      .filter((reference) => reference.referenceKind === 'EVIDENCE' && reference.evidenceId)
+      .map((reference) => reference.evidenceId);
+    expect(canonicalEvidenceIds).toContain(responseEvidenceId);
+    expect(pipelineEvidenceIds).toContain(responseEvidenceId);
+
+    const explanation = analysis.selectedPeriod.synthesis.aiExplanation;
+    expect(explanation?.kind).toBe('SUCCESS');
+    if (explanation?.kind !== 'SUCCESS') {
+      throw new Error('Expected successful resolution of the routed selected-period reference.');
+    }
+    expect(explanation.supportingEvidence).toContainEqual(
+      expect.objectContaining({
+        evidence: expect.objectContaining({ id: responseEvidenceId })
+      })
+    );
+  });
+
+  it('table-drives source-backed selected-period resolution for each evidence collection', async () => {
+    const service = new ProductAnalysisService({
+      calculateHoroscope,
+      runPipeline: runLifeAnalysisProduct
+    });
+    const asOf = '2024-01-01T00:00:00.000Z';
+    const baselineRun = await service.analyzeRun(VAISHALI_BIRTH_DETAILS, {
+      includeAiExplanation: false,
+      asOf
+    });
+    const baselineState = baselineRun.snapshot.pipelineState;
+    if (!baselineState?.temporalState?.dashaInterpretation) {
+      throw new Error('Expected the product pipeline to produce a Dasha interpretation.');
+    }
+    const dasha = baselineState.temporalState.dashaInterpretation;
+    const periods = listSelectableMdAdPeriods(dasha);
+    const activeDasha = dasha.current ?? dasha.activePeriods;
+    if (!activeDasha) throw new Error('Expected active Dasha periods at the requested analysis time.');
+    const mahadasha = periods.mahadashas.find((period) =>
+      period.valid &&
+      period.planet === activeDasha.mahadasha.planet &&
+      period.start === activeDasha.mahadasha.start &&
+      period.end === activeDasha.mahadasha.end
+    );
+    if (!mahadasha) throw new Error('Expected a selectable valid Mahadasha.');
+    const antardasha = periods.antardashas.find(
+      (period) =>
+        period.valid &&
+        period.mahadashaId === mahadasha.id &&
+        period.planet === activeDasha.antardasha.planet &&
+        period.start === activeDasha.antardasha.start &&
+        period.end === activeDasha.antardasha.end
+    );
+    if (!antardasha) throw new Error('Expected a selectable Antardasha under the chosen Mahadasha.');
+    const selection = {
+      mahadashaId: mahadasha.id,
+      antardashaId: antardasha.id
+    };
+
+    const selectedRun = await service.analyzeRun(VAISHALI_BIRTH_DETAILS, {
+      includeAiExplanation: false,
+      asOf,
+      selectedPeriod: selection
+    });
+    const selectedPeriodResult = selectedRun.analysis.selectedPeriod;
+    if (selectedPeriodResult?.status !== 'OK') {
+      throw new Error('Expected deterministic selected-period synthesis.');
+    }
+    const pipelineState = selectedRun.snapshot.pipelineState;
+    const horoscope = selectedRun.snapshot.horoscope;
+    if (!pipelineState?.temporalState || !horoscope || !pipelineState.lifeAnalysis) {
+      throw new Error('Expected request-local synthesis inputs from the product pipeline.');
+    }
+
+    const selectedPeriodSynthesis = buildProductSelectedPeriodSynthesis({
+      selection,
+      context: selectedRun.snapshot.context,
+      temporalState: pipelineState.temporalState,
+      horoscope,
+      careerArtifacts: pipelineState.careerArtifacts,
+      careerEvidence: pipelineState.career?.evidence,
+      careerDashaEvidence: pipelineState.careerArtifacts?.careerDashaEvidence,
+      wealthEvidence: pipelineState.wealth?.evidence,
+      careerBaseline: pipelineState.career?.conclusionData as CareerConclusionData | undefined,
+      wealthBaseline: pipelineState.wealth?.conclusionData as WealthConclusionData | undefined
+    });
+    if (!selectedPeriodSynthesis.ok) {
+      throw new Error(`Expected selected-period builder success, got ${selectedPeriodSynthesis.error}.`);
+    }
+
+    const sourceCollections = [
+      {
+        name: 'career evidence',
+        evidence: pipelineState.career?.evidence ?? [],
+        stage: 'CAREER',
+        provenanceStage: 'CAREER_EXPRESSION'
+      },
+      {
+        name: 'career-dasha evidence',
+        evidence: pipelineState.careerArtifacts?.careerDashaEvidence ?? [],
+        stage: 'CAREER',
+        provenanceStage: 'CAREER_ACTIVATION'
+      },
+      {
+        name: 'wealth evidence',
+        evidence: pipelineState.wealth?.evidence ?? [],
+        stage: 'WEALTH',
+        provenanceStage: 'WEALTH_NATAL_PROMISE'
       }
+    ] as const;
+    type SourceCollection = (typeof sourceCollections)[number];
+    type EvidenceCase = {
+      readonly name: string;
+      readonly evidence: SourceCollection['evidence'][number];
+      readonly role: 'SUPPORTING' | 'CHALLENGING';
+      readonly source: SourceCollection;
+    };
+    const cases: EvidenceCase[] = sourceCollections.map((source) => {
+      expect(source.evidence.length, source.name).toBeGreaterThan(0);
+      const evidence = source.evidence[0];
+      return {
+        name: source.name,
+        evidence,
+        role: source.name === 'career-dasha evidence' ? 'CHALLENGING' : 'SUPPORTING',
+        source
+      };
+    });
+    const challengingEvidence = sourceCollections
+      .flatMap((source) => source.evidence)
+      .find((item) => item.polarity === 'CHALLENGING');
+    if (challengingEvidence) {
+      const source = sourceCollections.find((collection) =>
+        collection.evidence.includes(challengingEvidence)
+      );
+      if (!source) throw new Error('Expected the challenging evidence to belong to a source collection.');
+      cases.push({
+        name: 'challenging reference',
+        evidence: challengingEvidence,
+        role: 'CHALLENGING',
+        source
+      });
+    }
+
+    for (const { name, evidence, role, source } of cases) {
+      const evidenceId = evidence.id;
+      // Vaishali's production synthesis has no qualified Career references; add a
+      // test-local reference to each real pipeline collection for resolver coverage.
+      const selectedPeriodForCase = {
+        ...selectedPeriodSynthesis.value,
+        evidence: [
+          ...selectedPeriodSynthesis.value.evidence.filter((reference) =>
+            reference.evidenceId !== evidenceId &&
+            (!evidence.identityKey || reference.identityKey !== evidence.identityKey)
+          ),
+          {
+            classification: role,
+            evidenceId,
+            identityKey: evidence.identityKey,
+            polarity: role,
+            stage: source.stage,
+            provenanceStage: source.provenanceStage,
+            referenceKind: 'EVIDENCE' as const
+          }
+        ]
+      };
+
+      const result = await runAiExplanation({
+        horoscope,
+        task: 'SELECTED_PERIOD_ANALYSIS',
+        domainInterpretations: pipelineState.domainInterpretations ?? [],
+        lifeAnalysis: pipelineState.lifeAnalysis,
+        temporalState: pipelineState.temporalState,
+        selectedPeriod: selectedPeriodForCase,
+        selectedPeriodEvidence: {
+          careerEvidence: pipelineState.career?.evidence ?? [],
+          careerDashaEvidence: pipelineState.careerArtifacts?.careerDashaEvidence ?? [],
+          wealthEvidence: pipelineState.wealth?.evidence ?? []
+        },
+        router: createStructuredTestRouter({
+          status: 'SUCCESS',
+          conclusion: `Resolves deterministic ${name}.`,
+          supportingEvidenceIds: role === 'SUPPORTING' ? [evidenceId] : [],
+          challengingEvidenceIds: role === 'CHALLENGING' ? [evidenceId] : [],
+          unresolvedQuestions: [],
+          warnings: []
+        })
+      });
+
+      expect(result.kind, name).toBe('SUCCESS');
+      if (result.kind !== 'SUCCESS') {
+        throw new Error(`Expected selected-period AI success for ${name}.`);
+      }
+      const resolvedIds = (evidence: typeof result.supportingEvidence) =>
+        evidence.map((item) => item.evidence.id);
+      const expectedCollection = role === 'SUPPORTING'
+        ? result.supportingEvidence
+        : result.challengingEvidence;
+      const oppositeCollection = role === 'SUPPORTING'
+        ? result.challengingEvidence
+        : result.supportingEvidence;
+      expect(resolvedIds(expectedCollection), name).toContain(evidenceId);
+      expect(resolvedIds(oppositeCollection), name).not.toContain(evidenceId);
     }
   });
 
@@ -2729,6 +2976,7 @@ describe('A06 — AI execution independence and grounding', () => {
       if (canonicalPeriodCollision.kind === 'SUCCESS') {
         expect(canonicalPeriodCollision.status).toBe('PARTIAL');
         expect(canonicalPeriodCollision.supportingEvidence).toEqual([]);
+        expect(canonicalPeriodCollision.challengingEvidence).toEqual([]);
         expect(canonicalPeriodCollision.unresolvedQuestions.join(' ')).toContain(canonicalId);
       }
       expect(canonicalSnapshot()).toBe(originalCanonicalSnapshot);
