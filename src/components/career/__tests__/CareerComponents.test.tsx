@@ -13,6 +13,10 @@ import {
   CareerEvidenceSection,
   CareerConclusionSection
 } from '../index';
+import { formatClassificationLabel, ENGLISH_USER_FACING_COPY, USER_FACING_COPY_PROVIDERS } from '../../../product/life-analysis/userFacingInterpretation';
+import { buildUserFacingEvidence } from '../../../product/life-analysis/evidencePresentation';
+import type { EvidenceSource } from '../../../domain/careerWealth/provenance/evidenceProvenance';
+import type { ActivationEffect, TransitEffect, ProductAvailability } from '../../../product/analysis/productAnalysisTypes';
 import type {
   CareerHeroViewModel,
   CareerPromiseViewModel,
@@ -28,6 +32,59 @@ import type {
 describe('Career Section Components Suite (P-UI-04)', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('en');
+  });
+
+
+
+  describe('Career evidence source coverage', () => {
+    const evidenceSources = [
+      'D1', 'D2', 'D10', 'DASHA', 'TRANSIT', 'C4_STRUCTURAL_REASONING'
+    ] satisfies EvidenceSource[];
+
+    it.each(USER_FACING_COPY_PROVIDERS)('covers the complete EvidenceSource union for each language', copy => {
+      expect(Object.keys(copy.evidenceSourceLabels).sort()).toEqual([...evidenceSources].sort());
+    });
+
+    it('uses the unknown-source fallback for extension source values', () => {
+      const projected = buildUserFacingEvidence({
+        id: 'evidence-unknown-source',
+        title: 'Extension source evidence',
+        statement: 'Evidence from an extension source.',
+        role: 'PRIMARY',
+        direction: 'SUPPORT',
+        source: 'CAREER_ENGINE'
+      }, ENGLISH_USER_FACING_COPY);
+
+      expect(projected.sourceLabel).toBe(ENGLISH_USER_FACING_COPY.unknownEvidenceSourceLabel);
+    });
+  });
+
+  describe('Career presentation classification labels', () => {
+    it.each(['AVAILABLE', 'UNAVAILABLE', 'CONDITIONAL', 'PARTIAL'] satisfies ProductAvailability[])(
+      'has a user-facing label for availability %s',
+      value => expect(formatClassificationLabel(value)).not.toBe(ENGLISH_USER_FACING_COPY.notAssessed)
+    );
+
+    it.each([
+      'ACTIVATES', 'PARTIALLY_ACTIVATES', 'DOES_NOT_ACTIVATE', 'CHALLENGES',
+      'STRONGLY_SUPPORTS', 'SUPPORTS', 'CONTRADICTS', 'UNKNOWN',
+      'INSUFFICIENT_DATA', 'UNAVAILABLE'
+    ] satisfies ActivationEffect[])(
+      'has a user-facing label for activation effect %s',
+      value => expect(formatClassificationLabel(value)).not.toBe(ENGLISH_USER_FACING_COPY.notAssessed)
+    );
+
+    it.each([
+      'TRIGGER', 'MODIFIER', 'CHALLENGE', 'NO_MATERIAL_TRIGGER',
+      'UNKNOWN', 'INSUFFICIENT_DATA', 'UNAVAILABLE'
+    ] satisfies TransitEffect[])(
+      'has a user-facing label for transit effect %s',
+      value => expect(formatClassificationLabel(value)).not.toBe(ENGLISH_USER_FACING_COPY.notAssessed)
+    );
+
+    it('does not expose an unknown future classification value', () => {
+      expect(formatClassificationLabel('NEW_UNRECOGNIZED_VALUE')).toBe('Not assessed');
+    });
   });
 
   describe('CareerHero', () => {
@@ -470,15 +527,15 @@ describe('Career Section Components Suite (P-UI-04)', () => {
 
       expect(screen.getByText('Mahadasha (MD)')).toBeInTheDocument();
       expect(screen.getByText('Jupiter')).toBeInTheDocument();
-      expect(screen.getByText('Primary Driver')).toBeInTheDocument();
+      expect(screen.getByText('Main factor')).toBeInTheDocument();
 
       expect(screen.getByText('Antardasha (AD)')).toBeInTheDocument();
       expect(screen.getByText('Saturn')).toBeInTheDocument();
-      expect(screen.getByText('Modifier')).toBeInTheDocument();
+      expect(screen.getByText('Modifying factor')).toBeInTheDocument();
 
       expect(screen.getByText('Pratyantardasha (PD)')).toBeInTheDocument();
       expect(screen.getByText('Mercury')).toBeInTheDocument();
-      expect(screen.getByText('Refinement')).toBeInTheDocument();
+      expect(screen.getByText('Refining factor')).toBeInTheDocument();
     });
 
     it('shows a partial-assessment badge for every partially assessed period', () => {
@@ -604,6 +661,76 @@ describe('Career Section Components Suite (P-UI-04)', () => {
       expect(screen.queryByText(/evidence factors/)).not.toBeInTheDocument();
     });
 
+
+    it('uses the career namespace hierarchy keys for all Dasha levels in Hindi', async () => {
+      await i18n.changeLanguage('hi');
+      render(<CareerDashaSection dasha={{
+        status: 'AVAILABLE',
+        periods: ([
+          ['MD', 'PRIMARY'],
+          ['AD', 'MODIFIER'],
+          ['PD', 'REFINEMENT']
+        ] as const).map(([level, role]) => ({
+          level, role, planet: 'Jupiter', direction: 'SUPPORT',
+          effect: 'ACTIVATES', evidenceIds: [], evidence: [],
+          ...(level === 'MD' ? {
+            conditionAssessment: 'PARTIAL' as const,
+            diagnostics: ['C9_PRIMARY_FALLBACK_EXPRESSION_ANALYSIS_UNAVAILABLE' as const]
+          } : {}),
+          ...(level === 'PD' ? {
+            evidenceTally: { supportingCount: 2, challengingCount: 0, neutralCount: 1 }
+          } : {})
+        }))
+      }} />);
+      expect(screen.getByText('महादशा (MD)')).toBeInTheDocument();
+      expect(screen.getByText('अंतर्दशा (AD)')).toBeInTheDocument();
+      expect(screen.getByText('प्रत्यंतरदशा (PD)')).toBeInTheDocument();
+      expect(screen.getByText('आंशिक रूप से आकलित')).toBeInTheDocument();
+      expect(screen.getByText('अभिव्यक्ति विश्लेषण उपलब्ध नहीं था; इस अवधि को आकलित तटस्थ नहीं माना गया है।')).toBeInTheDocument();
+      expect(screen.getByText('2 समर्थक · 1 तटस्थ साक्ष्य कारक')).toBeInTheDocument();
+      expect(screen.queryByText('ui.dasha.mahadasha')).not.toBeInTheDocument();
+    });
+
+    it.each([
+      ['UNAVAILABLE', 'Not available for this analysis'],
+      ['CONDITIONAL', 'Available with conditions'],
+      ['PARTIAL', 'Partially available']
+    ] as const)('renders the %s availability label', (status, label) => {
+      render(<CareerDashaSection dasha={{ status, periods: [] }} />);
+      expect(screen.getByText(label)).toBeInTheDocument();
+    });
+
+    it('uses a safe not-assessed fallback for an unknown activation effect', () => {
+      render(<CareerDashaSection dasha={{
+        status: 'AVAILABLE',
+        periods: [{
+          level: 'MD', planet: 'Jupiter', role: 'PRIMARY', direction: 'NEUTRAL',
+          effect: 'FUTURE_EFFECT_VALUE', evidenceIds: [], evidence: []
+        }]
+      }} />);
+      expect(screen.getByText('Not assessed')).toBeInTheDocument();
+    });
+
+    it.each([
+      ['PRIMARY', 'bg-purple-950/60'],
+      ['SUPPORTING', 'bg-emerald-950/60'],
+      ['CHALLENGING', 'bg-rose-950/60'],
+      ['MODIFIER', 'bg-amber-950/60'],
+      ['REFINEMENT', 'bg-cyan-950/60'],
+      ['CONFLICTING', 'bg-orange-950/60'],
+      ['NEUTRAL', 'bg-slate-800/60']
+    ] as const)('preserves the %s role badge visual identity', (role, expectedClass) => {
+      const roleLabel = ENGLISH_USER_FACING_COPY.evidenceRoleLabels[role];
+      render(<CareerDashaSection dasha={{
+        status: 'AVAILABLE',
+        periods: [{
+          level: 'MD', planet: 'Jupiter', role, direction: 'NEUTRAL',
+          effect: 'UNKNOWN', evidenceIds: [], evidence: []
+        }]
+      }} />);
+      expect(screen.getByText(roleLabel).closest('span')).toHaveClass(expectedClass);
+    });
+
     it('renders clean unavailable state when dasha timing is unavailable', () => {
       const dasha: CareerDashaViewModel = {
         status: 'UNAVAILABLE',
@@ -633,6 +760,26 @@ describe('Career Section Components Suite (P-UI-04)', () => {
       expect(
         screen.getByText('Saturn transits natal 3rd house triggering initiative.')
       ).toBeInTheDocument();
+    });
+
+
+    it.each([
+      ['UNAVAILABLE', 'Not available for this analysis'],
+      ['CONDITIONAL', 'Available with conditions'],
+      ['PARTIAL', 'Partially available']
+    ] as const)('renders transit %s status without raw enum text', (status, label) => {
+      render(<CareerTransitSection transit={{
+        status, effect: 'UNAVAILABLE', statement: 'Transit assessment incomplete'
+      }} />);
+      expect(screen.getByText(label)).toBeInTheDocument();
+      expect(screen.queryByText(status)).not.toBeInTheDocument();
+    });
+
+    it('uses a safe not-assessed fallback for an unknown transit effect', () => {
+      render(<CareerTransitSection transit={{
+        status: 'AVAILABLE', effect: 'FUTURE_TRANSIT_EFFECT'
+      }} />);
+      expect(screen.getByText('Not assessed')).toBeInTheDocument();
     });
 
     it('renders unavailable state when transit status is UNAVAILABLE', () => {
@@ -683,6 +830,12 @@ describe('Career Section Components Suite (P-UI-04)', () => {
   });
 
   describe('CareerEvidenceSection', () => {
+    it('renders an honest not-assessed message when no evidence is available', () => {
+      render(<CareerEvidenceSection evidence={[]} />);
+      expect(screen.getByText(ENGLISH_USER_FACING_COPY.notAssessedExplanation)).toBeInTheDocument();
+      expect(screen.queryByText('No evidence found')).not.toBeInTheDocument();
+    });
+
     it('renders evidence rules, roles, directions, source, provenance, and invokes onOpenReasoning', () => {
       const onOpenReasoning = vi.fn();
       const evidence: CareerEvidenceViewModel[] = [
@@ -692,7 +845,7 @@ describe('Career Section Components Suite (P-UI-04)', () => {
           roleLabel: 'Primary factor',
           directionLabel: 'Supportive',
           explanation: 'Mars exalted in 1st house.',
-          sourceLabel: 'CAREER_ENGINE',
+          sourceLabel: 'Chart analysis',
           role: 'PRIMARY',
           direction: 'SUPPORT',
           ruleId: 'RULE_RUCHAKA',
@@ -715,8 +868,8 @@ describe('Career Section Components Suite (P-UI-04)', () => {
 
       expect(screen.getByText('Evidential Reasoning Provenance')).toBeInTheDocument();
       expect(screen.getByText('10th Lord Exaltation')).toBeInTheDocument();
-      expect(screen.getByText('Primary Driver')).toBeInTheDocument();
-      expect(screen.getByText('Supporting')).toBeInTheDocument();
+      expect(screen.getByText('Main factor')).toBeInTheDocument();
+      expect(screen.getByText('Supportive')).toBeInTheDocument();
       expect(screen.getByText('Source: CAREER_ENGINE')).toBeInTheDocument();
       expect(screen.getByText('RULE_RUCHAKA')).toBeInTheDocument();
       expect(screen.getByText('ev_mars_exalted')).toBeInTheDocument();
@@ -734,7 +887,7 @@ describe('Career Section Components Suite (P-UI-04)', () => {
         roleLabel: 'Primary factor',
         directionLabel: 'Supportive',
         explanation: 'Mars exalted in 1st house.',
-        sourceLabel: 'CAREER_ENGINE',
+        sourceLabel: 'Chart analysis',
         role: 'PRIMARY',
         direction: 'SUPPORT',
         derivedFromIds: [],
@@ -749,8 +902,8 @@ describe('Career Section Components Suite (P-UI-04)', () => {
 
       render(<CareerEvidenceSection evidence={evidence} />);
 
-      expect(screen.getByText('प्रमुख कारक')).toBeInTheDocument();
-      expect(screen.getByText('समर्थक')).toBeInTheDocument();
+      expect(screen.getByText('मुख्य कारक')).toBeInTheDocument();
+      expect(screen.getByText('सहायक')).toBeInTheDocument();
       expect(screen.queryByText('PRIMARY', { selector: 'span' })).not.toBeInTheDocument();
       expect(screen.queryByText('SUPPORT', { selector: 'span' })).not.toBeInTheDocument();
     });
