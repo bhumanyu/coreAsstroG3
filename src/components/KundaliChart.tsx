@@ -1,20 +1,174 @@
 import React, { useState } from 'react';
-import { Chart, Planet, Sign, DignityStatus } from '../types';
+import { Chart, Planet, Sign, DignityStatus, PlanetFact, PlanetCondition, PlanetaryPositions } from '../types';
 import { SIGNS_METADATA, SIGNS_ORDER, PLANETS_METADATA } from '../data/astroData';
-import { calculateSign, calculateDignity } from '../engine/astroEngine';
+import { calculateSign, calculateDignity, calculateCombustion } from '../engine/astroEngine';
 import { useTranslation } from 'react-i18next';
 
 interface KundaliChartProps {
   chart: Chart;
   title?: string;
   subtitle?: string;
+  planetFacts?: Partial<Record<Planet, PlanetFact>>;
+  vargottamaPlanets?: ReadonlySet<Planet>;
 }
 
-export const KundaliChart: React.FC<KundaliChartProps> = ({ chart, title, subtitle }) => {
+interface SignPlanetEntry {
+  planet: Planet;
+  code: string;
+  dignity: DignityStatus;
+  degree: number;
+  retrograde: boolean;
+  combust: boolean;
+  vargottama: boolean;
+}
+
+const getPositionLongitude = (pos: any): number =>
+  pos?.eclipticLongitude ?? pos?.longitude ?? pos?.signLongitude ?? 0;
+
+/**
+ * Returns the set of planets occupying the same zodiac sign in the D1 (Rasi)
+ * chart and the D9 (Navamsa) chart — i.e. vargottama planets.
+ */
+export const getVargottamaPlanets = (d1Chart?: Chart, d9Chart?: Chart): Set<Planet> => {
+  const result = new Set<Planet>();
+  const d1Positions = d1Chart?.positions as PlanetaryPositions | undefined;
+  const d9Positions = d9Chart?.positions as PlanetaryPositions | undefined;
+  if (!d1Positions || !d9Positions) return result;
+
+  (Object.keys(d9Positions) as Planet[]).forEach((planet) => {
+    const d1Pos = d1Positions[planet];
+    const d9Pos = d9Positions[planet];
+    if (!d1Pos || !d9Pos) return;
+    const d1Long = getPositionLongitude(d1Pos);
+    const d9Long = getPositionLongitude(d9Pos);
+    if (calculateSign(d1Long) === calculateSign(d9Long)) {
+      result.add(planet);
+    }
+  });
+  return result;
+};
+
+const getDignityBadgeClass = (dignity: DignityStatus) => {
+  switch (dignity) {
+    case DignityStatus.EXALTED:
+      return 'text-amber-300 font-bold border-b border-amber-400/60';
+    case DignityStatus.DEBILITATED:
+      return 'text-rose-400 font-bold line-through';
+    case DignityStatus.MOOLATRIKONA:
+      return 'text-emerald-300 font-semibold';
+    case DignityStatus.OWN_SIGN:
+      return 'text-indigo-300 font-semibold';
+    default:
+      return 'text-slate-200';
+  }
+};
+
+interface PlanetMarker {
+  symbol: string;
+  className: string;
+  labelKey: 'legendRetrograde' | 'legendCombust' | 'legendExalted' | 'legendDebilitated' | 'legendVargottama';
+}
+
+const getPlanetMarkers = (entry: SignPlanetEntry): PlanetMarker[] => {
+  const markers: PlanetMarker[] = [];
+  if (entry.retrograde) markers.push({ symbol: '*', className: 'text-sky-400', labelKey: 'legendRetrograde' });
+  if (entry.combust) markers.push({ symbol: '^', className: 'text-orange-400', labelKey: 'legendCombust' });
+  if (entry.dignity === DignityStatus.EXALTED)
+    markers.push({ symbol: '↑', className: 'text-amber-300', labelKey: 'legendExalted' });
+  if (entry.dignity === DignityStatus.DEBILITATED)
+    markers.push({ symbol: '↓', className: 'text-rose-400', labelKey: 'legendDebilitated' });
+  if (entry.vargottama)
+    markers.push({ symbol: 'ᵛ', className: 'text-emerald-300', labelKey: 'legendVargottama' });
+  return markers;
+};
+
+const PlanetLabel: React.FC<{ entry: SignPlanetEntry; signName?: string }> = ({ entry, signName }) => {
+  const { t } = useTranslation('astrology');
+  const planetName = PLANETS_METADATA[entry.planet]?.englishName || entry.code;
+  const markers = getPlanetMarkers(entry);
+  const markerText = markers.map((m) => `${m.symbol} ${t(m.labelKey)}`).join(', ');
+  const tooltip = `${planetName} · ${Math.floor(entry.degree)}°${signName ? ` in ${signName}` : ''} · ${entry.dignity}${
+    markerText ? ` · ${markerText}` : ''
+  }`;
+
+  return (
+    <span
+      className={`font-mono-code text-[13px] leading-tight whitespace-nowrap ${getDignityBadgeClass(entry.dignity)}`}
+      title={tooltip}
+    >
+      {entry.code}
+      <sup className="text-[9px] font-semibold tracking-tight">{Math.floor(entry.degree)}°</sup>
+      {markers.map((m, idx) => (
+        <sup key={idx} className={`text-[10px] font-bold ${m.className}`}>
+          {m.symbol}
+        </sup>
+      ))}
+    </span>
+  );
+};
+
+const ChartLegend: React.FC = () => {
+  const { t } = useTranslation('astrology');
+  const items: { symbol: string; className: string; labelKey: PlanetMarker['labelKey'] }[] = [
+    { symbol: '*', className: 'text-sky-400', labelKey: 'legendRetrograde' },
+    { symbol: '^', className: 'text-orange-400', labelKey: 'legendCombust' },
+    { symbol: '↑', className: 'text-amber-300', labelKey: 'legendExalted' },
+    { symbol: '↓', className: 'text-rose-400', labelKey: 'legendDebilitated' },
+    { symbol: 'ᵛ', className: 'text-emerald-300', labelKey: 'legendVargottama' }
+  ];
+
+  return (
+    <div className="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
+      <span className="text-[10px] uppercase tracking-wider font-mono-code text-slate-500">
+        {t('chartLegend')}
+      </span>
+      {items.map((item) => (
+        <span key={item.labelKey} className="text-[11px] font-mono-code text-slate-400 flex items-center space-x-1">
+          <span className={`font-bold ${item.className}`}>{item.symbol}</span>
+          <span>{t(item.labelKey)}</span>
+        </span>
+      ))}
+    </div>
+  );
+};
+
+// North Indian diamond geometry, expressed in percent of the square canvas.
+// Houses 1/4/7/10 are the four diamond regions; 2/3/5/6/8/9/11/12 are the
+// eight corner triangles formed by the outer edges, the two diagonals, and the
+// inner diamond that joins the side midpoints.
+interface NorthHouseGeometry {
+  points: string;
+  cx: number;
+  cy: number;
+  labelWidth: number;
+  isDiamond: boolean;
+}
+
+const NORTH_HOUSES: Record<number, NorthHouseGeometry> = {
+  1: { points: '50,0 75,25 50,50 25,25', cx: 50, cy: 25, labelWidth: 36, isDiamond: true },
+  2: { points: '0,0 50,0 25,25', cx: 25, cy: 9, labelWidth: 30, isDiamond: false },
+  3: { points: '0,0 0,50 25,25', cx: 9, cy: 25, labelWidth: 30, isDiamond: false },
+  4: { points: '0,50 25,75 50,50 25,25', cx: 25, cy: 50, labelWidth: 36, isDiamond: true },
+  5: { points: '0,50 0,100 25,75', cx: 9, cy: 75, labelWidth: 30, isDiamond: false },
+  6: { points: '0,100 50,100 25,75', cx: 25, cy: 91, labelWidth: 30, isDiamond: false },
+  7: { points: '50,100 75,75 50,50 25,75', cx: 50, cy: 75, labelWidth: 36, isDiamond: true },
+  8: { points: '50,100 100,100 75,75', cx: 75, cy: 91, labelWidth: 30, isDiamond: false },
+  9: { points: '100,50 100,100 75,75', cx: 91, cy: 75, labelWidth: 30, isDiamond: false },
+  10: { points: '100,50 75,25 50,50 75,75', cx: 75, cy: 50, labelWidth: 36, isDiamond: true },
+  11: { points: '100,0 100,50 75,25', cx: 91, cy: 25, labelWidth: 30, isDiamond: false },
+  12: { points: '50,0 100,0 75,25', cx: 75, cy: 9, labelWidth: 30, isDiamond: false }
+};
+
+export const KundaliChart: React.FC<KundaliChartProps> = ({
+  chart,
+  title,
+  subtitle,
+  planetFacts,
+  vargottamaPlanets
+}) => {
   const [style, setStyle] = useState<'NORTH' | 'SOUTH'>('NORTH');
   const { t } = useTranslation('astrology');
 
-  const ascSign = (chart as any).ascendantSign || (chart as any).ascendant?.sign || Sign.ARIES;
   if (!chart || !chart.positions) {
     return (
       <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 text-center text-slate-400 shadow-xl">
@@ -24,47 +178,55 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({ chart, title, subtit
     );
   }
 
+  const ascSign = (chart as any).ascendantSign || (chart as any).ascendant?.sign || Sign.ARIES;
   const ascSignMeta = SIGNS_METADATA[ascSign as Sign] || SIGNS_METADATA[Sign.ARIES];
   const ascNumber = ascSignMeta.number ?? 1; // 1..12
 
+  // Sun longitude within this chart, used only as a fallback for combustion
+  // when natal planetFacts are not supplied (accurate for the D1 chart).
+  const chartSunPosition = (chart.positions as PlanetaryPositions)?.[Planet.SUN];
+  const chartSunLongitude = chartSunPosition ? getPositionLongitude(chartSunPosition) : undefined;
+
   // Map each sign (1..12) to list of planets occupying it in this chart
-  const signPlanetsMap: Record<number, { planet: Planet; code: string; dignity: DignityStatus; degree: number }[]> = {};
+  const signPlanetsMap: Record<number, SignPlanetEntry[]> = {};
   for (let i = 1; i <= 12; i++) {
     signPlanetsMap[i] = [];
   }
 
   Object.entries(chart.positions).forEach(([pKey, pos]) => {
     const planet = pKey as Planet;
-    const longVal = pos.eclipticLongitude ?? pos.longitude ?? 0;
+    const longVal = getPositionLongitude(pos);
     const sign = calculateSign(longVal);
     const signNum = SIGNS_METADATA[sign]?.number ?? 1;
     const degInSign = longVal % 30;
     const dignity = calculateDignity(planet, sign, degInSign).status;
+
+    const fact = planetFacts?.[planet];
+    const motion = pos?.motion ?? fact?.position?.motion;
+    const retrograde = fact?.position?.motion?.retrograde ?? motion?.retrograde ?? false;
+
+    let combust = false;
+    if (fact?.state?.condition) {
+      combust =
+        fact.state.condition === PlanetCondition.COMBUST ||
+        fact.state.condition === PlanetCondition.DEEP_COMBUST;
+    } else if (chartSunLongitude !== undefined && motion) {
+      const state = calculateCombustion(planet, longVal, chartSunLongitude, motion);
+      combust = state.condition !== PlanetCondition.NORMAL;
+    }
 
     if (signPlanetsMap[signNum]) {
       signPlanetsMap[signNum].push({
         planet,
         code: PLANETS_METADATA[planet]?.code || 'PL',
         dignity,
-        degree: degInSign
+        degree: degInSign,
+        retrograde,
+        combust,
+        vargottama: vargottamaPlanets?.has(planet) ?? false
       });
     }
   });
-
-  const getDignityBadgeClass = (dignity: DignityStatus) => {
-    switch (dignity) {
-      case DignityStatus.EXALTED:
-        return 'text-amber-300 font-bold border-b border-amber-400/60';
-      case DignityStatus.DEBILITATED:
-        return 'text-rose-400 font-bold line-through';
-      case DignityStatus.MOOLATRIKONA:
-        return 'text-emerald-300 font-semibold';
-      case DignityStatus.OWN_SIGN:
-        return 'text-indigo-300 font-semibold';
-      default:
-        return 'text-slate-200';
-    }
-  };
 
   // South Indian Chart Grid (Fixed signs: 12 Aries top-left.. Pisces)
   // Standard South Indian 4x4 Grid Layout:
@@ -79,13 +241,22 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({ chart, title, subtit
     [9, 8, 7, 6]
   ];
 
-  // North Indian Chart: 12 Houses fixed positions in diamond grid
-  // House 1 (Top Center Diamond) = Ascendant Sign Number
-  // House 2 = (Asc + 1) % 12, etc.
+  // North Indian Chart: house number -> sign number (whole-sign houses from lagna)
   const getHouseSign = (houseNum: number) => {
     let s = (ascNumber + houseNum - 1) % 12;
     return s === 0 ? 12 : s;
   };
+
+  const northHouses = Array.from({ length: 12 }, (_, i) => i + 1).map((houseNum) => {
+    const signNum = getHouseSign(houseNum);
+    return {
+      houseNum,
+      signNum,
+      isLagna: houseNum === 1,
+      geo: NORTH_HOUSES[houseNum],
+      planets: signPlanetsMap[signNum] || []
+    };
+  });
 
   return (
     <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
@@ -128,197 +299,128 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({ chart, title, subtit
       {/* Chart Canvas Renders */}
       {style === 'SOUTH' ? (
         /* South Indian Grid Renders */
-        <div className="aspect-square max-w-md mx-auto grid grid-cols-4 grid-rows-4 gap-1 bg-indigo-950/40 border-2 border-indigo-500/40 p-1.5 rounded-xl shadow-inner">
-          {southIndianSignLayout.map((row, rIdx) =>
-            row.map((signNum, cIdx) => {
-              if (signNum === null) {
-                // Center Box
-                if (rIdx === 1 && cIdx === 1) {
-                  return (
-                    <div
-                      key="center"
-                      className="col-span-2 row-span-2 bg-slate-950/90 border border-indigo-500/20 rounded-lg flex flex-col items-center justify-center p-3 text-center"
-                    >
-                      <span className="text-lg font-bold font-serif-astro text-indigo-300">
-                        {(chart as any).type || 'D1'}
-                      </span>
-                      <span className="text-[11px] text-slate-400 font-mono-code mt-1">
-                        {t('lagna')}: {ascSignMeta.sanskritName}
-                      </span>
-                      <div className="mt-2 text-[10px] text-slate-500 flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded-full bg-amber-400"></span> Exalted
-                        <span className="w-2 h-2 rounded-full bg-rose-500"></span> Debilitated
-                      </div>
-                    </div>
-                  );
-                }
-                return null;
-              }
-
-              const isLagna = signNum === ascNumber;
-              const signMeta = SIGNS_METADATA[SIGNS_ORDER[signNum - 1]];
-              const planets = signPlanetsMap[signNum];
-
-              return (
-                <div
-                  key={signNum}
-                  className={`relative p-2 rounded-lg border flex flex-col justify-between transition-all overflow-hidden ${
-                    isLagna
-                      ? 'bg-indigo-950/80 border-indigo-400/80 ring-1 ring-indigo-400/50'
-                      : 'bg-slate-950/80 border-slate-800 hover:border-slate-700'
-                  }`}
-                >
-                  {/* Sign Header */}
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold font-mono-code text-slate-400">
-                      {(signMeta?.englishName || '').slice(0, 3).toUpperCase()} ({signNum})
-                    </span>
-                    {isLagna && (
-                      <span className="px-1 py-0.2 text-[9px] font-bold bg-indigo-500 text-white rounded font-mono-code">
-                        ASC
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Planets List */}
-                  <div className="my-1 flex flex-wrap gap-1 text-[11px] font-mono-code">
-                    {planets.length === 0 ? (
-                      <span className="text-[10px] text-slate-700 font-sans italic">{t('empty')}</span>
-                    ) : (
-                      planets.map((p, pIdx) => (
-                        <span
-                          key={pIdx}
-                          className={`px-1 py-0.5 bg-slate-900/90 rounded border border-slate-800 ${getDignityBadgeClass(
-                            p.dignity
-                          )}`}
-                          title={`${PLANETS_METADATA[p.planet].englishName} in ${signMeta.englishName} @ ${p.degree.toFixed(1)}° (${p.dignity})`}
-                        >
-                          {p.code}
+        <div>
+          <div className="aspect-square max-w-md mx-auto grid grid-cols-4 grid-rows-4 gap-1 bg-indigo-950/40 border-2 border-indigo-500/40 p-1.5 rounded-xl shadow-inner">
+            {southIndianSignLayout.map((row, rIdx) =>
+              row.map((signNum, cIdx) => {
+                if (signNum === null) {
+                  // Center Box
+                  if (rIdx === 1 && cIdx === 1) {
+                    return (
+                      <div
+                        key="center"
+                        className="col-span-2 row-span-2 bg-slate-950/90 border border-indigo-500/20 rounded-lg flex flex-col items-center justify-center p-3 text-center"
+                      >
+                        <span className="text-lg font-bold font-serif-astro text-indigo-300">
+                          {(chart as any).type || 'D1'}
                         </span>
-                      ))
-                    )}
+                        <span className="text-[11px] text-slate-400 font-mono-code mt-1">
+                          {t('lagna')}: {ascSignMeta.sanskritName}
+                        </span>
+                      </div>
+                    );
+                  }
+                  return null;
+                }
+
+                const isLagna = signNum === ascNumber;
+                const signMeta = SIGNS_METADATA[SIGNS_ORDER[signNum - 1]];
+                const planets = signPlanetsMap[signNum];
+
+                return (
+                  <div
+                    key={signNum}
+                    className={`relative p-2 rounded-lg border flex flex-col justify-between transition-all overflow-hidden ${
+                      isLagna
+                        ? 'bg-indigo-950/80 border-indigo-400/80 ring-1 ring-indigo-400/50'
+                        : 'bg-slate-950/80 border-slate-800 hover:border-slate-700'
+                    }`}
+                  >
+                    {/* Sign Header */}
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-bold font-mono-code text-slate-400">
+                        {(signMeta?.englishName || '').slice(0, 3).toUpperCase()} ({signNum})
+                      </span>
+                      {isLagna && (
+                        <span className="px-1 py-0.2 text-[9px] font-bold bg-indigo-500 text-white rounded font-mono-code">
+                          ASC
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Planets List */}
+                    <div className="my-1 flex flex-wrap gap-1 text-[11px] font-mono-code">
+                      {planets.length === 0 ? (
+                        <span className="text-[10px] text-slate-700 font-sans italic">{t('empty')}</span>
+                      ) : (
+                        planets.map((p, pIdx) => (
+                          <span
+                            key={pIdx}
+                            className="px-1 py-0.5 bg-slate-900/90 rounded border border-slate-800 inline-flex items-baseline"
+                          >
+                            <PlanetLabel entry={p} signName={signMeta?.englishName} />
+                          </span>
+                        ))
+                      )}
+                    </div>
                   </div>
-                </div>
-              );
-            })
-          )}
+                );
+              })
+            )}
+          </div>
+          <ChartLegend />
         </div>
       ) : (
-        /* North Indian Diamond Grid (Classic Vedic Layout) */
-        <div className="aspect-square max-w-md mx-auto relative bg-slate-950 border-2 border-indigo-500/40 rounded-xl overflow-hidden p-3 shadow-inner">
-          {/* Outer Border & Diagonal Lines SVG Background */}
-          <svg className="absolute inset-0 w-full h-full pointer-events-none stroke-indigo-500/30" strokeWidth="1.5">
-            {/* Outer Box */}
-            <rect x="0" y="0" width="100%" height="100%" fill="none" />
-            {/* Diagonals */}
-            <line x1="0" y1="0" x2="100%" y2="100%" />
-            <line x1="100%" y1="0" x2="0" y2="100%" />
-            {/* Inner Diamond */}
-            <line x1="50%" y1="0" x2="100%" y2="50%" />
-            <line x1="100%" y1="50%" x2="50%" y2="100%" />
-            <line x1="50%" y1="100%" x2="0" y2="50%" />
-            <line x1="0" y1="50%" x2="50%" y2="0" />
-          </svg>
+        /* North Indian Diamond Chart (Classic Vedic Layout) */
+        <div>
+          <div className="aspect-square max-w-md mx-auto relative bg-slate-950 border-2 border-indigo-500/40 rounded-xl overflow-hidden">
+            {/* House regions drawn as SVG polygons aligned with the classic
+                diamond geometry: 4 diamonds (1/4/7/10) + 8 triangles. */}
+            <svg
+              viewBox="0 0 100 100"
+              className="absolute inset-0 w-full h-full pointer-events-none"
+              preserveAspectRatio="none"
+            >
+              {northHouses.map(({ houseNum, isLagna, geo }) => (
+                <polygon
+                  key={houseNum}
+                  points={geo.points}
+                  fill={isLagna ? 'rgb(67 56 202)' : 'rgb(30 41 59)'}
+                  fillOpacity={isLagna ? 0.28 : 0.5}
+                  stroke="rgb(165 180 252)"
+                  strokeOpacity={isLagna ? 0.9 : 0.45}
+                  strokeWidth={isLagna ? 2 : 1.25}
+                  strokeLinejoin="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+              ))}
+            </svg>
 
-          {/* 12 House Nodes in North Indian Positions */}
-          <div className="relative w-full h-full grid grid-cols-4 grid-rows-4 gap-1 z-10 text-[11px]">
-            {/* House 1 (Top Center Diamond) */}
-            <HouseBox
-              houseNum={1}
-              signNum={getHouseSign(1)}
-              planets={signPlanetsMap[getHouseSign(1)]}
-              isLagna={true}
-              className="col-start-2 col-span-2 row-start-1 row-span-1 border border-indigo-500/30 rounded bg-indigo-950/40 p-2 flex flex-col items-center justify-center text-center"
-            />
-
-            {/* House 2 (Top Left Triangle) */}
-            <HouseBox
-              houseNum={2}
-              signNum={getHouseSign(2)}
-              planets={signPlanetsMap[getHouseSign(2)]}
-              className="col-start-1 col-span-1 row-start-1 row-span-1 border border-slate-800 rounded bg-slate-950/70 p-1.5 flex flex-col items-center justify-start text-center"
-            />
-
-            {/* House 3 (Upper Left Diamond Side) */}
-            <HouseBox
-              houseNum={3}
-              signNum={getHouseSign(3)}
-              planets={signPlanetsMap[getHouseSign(3)]}
-              className="col-start-1 col-span-1 row-start-2 row-span-1 border border-slate-800 rounded bg-slate-950/70 p-1.5 flex flex-col items-center justify-center text-center"
-            />
-
-            {/* House 4 (Left Middle Diamond) */}
-            <HouseBox
-              houseNum={4}
-              signNum={getHouseSign(4)}
-              planets={signPlanetsMap[getHouseSign(4)]}
-              className="col-start-1 col-span-2 row-start-2 row-span-2 border border-slate-800 rounded bg-slate-950/80 p-2 flex flex-col items-center justify-center text-center"
-            />
-
-            {/* House 12 (Top Right Triangle) */}
-            <HouseBox
-              houseNum={12}
-              signNum={getHouseSign(12)}
-              planets={signPlanetsMap[getHouseSign(12)]}
-              className="col-start-4 col-span-1 row-start-1 row-span-1 border border-slate-800 rounded bg-slate-950/70 p-1.5 flex flex-col items-center justify-start text-center"
-            />
-
-            {/* House 11 (Upper Right Diamond Side) */}
-            <HouseBox
-              houseNum={11}
-              signNum={getHouseSign(11)}
-              planets={signPlanetsMap[getHouseSign(11)]}
-              className="col-start-4 col-span-1 row-start-2 row-span-1 border border-slate-800 rounded bg-slate-950/70 p-1.5 flex flex-col items-center justify-center text-center"
-            />
-
-            {/* House 10 (Right Middle Diamond) */}
-            <HouseBox
-              houseNum={10}
-              signNum={getHouseSign(10)}
-              planets={signPlanetsMap[getHouseSign(10)]}
-              className="col-start-3 col-span-2 row-start-2 row-span-2 border border-slate-800 rounded bg-slate-950/80 p-2 flex flex-col items-center justify-center text-center"
-            />
-
-            {/* House 5 (Bottom Left Triangle) */}
-            <HouseBox
-              houseNum={5}
-              signNum={getHouseSign(5)}
-              planets={signPlanetsMap[getHouseSign(5)]}
-              className="col-start-1 col-span-1 row-start-4 row-span-1 border border-slate-800 rounded bg-slate-950/70 p-1.5 flex flex-col items-center justify-end text-center"
-            />
-
-            {/* House 6 (Lower Left Diamond Side) */}
-            <HouseBox
-              houseNum={6}
-              signNum={getHouseSign(6)}
-              planets={signPlanetsMap[getHouseSign(6)]}
-              className="col-start-1 col-span-1 row-start-3 row-span-1 border border-slate-800 rounded bg-slate-950/70 p-1.5 flex flex-col items-center justify-center text-center"
-            />
-
-            {/* House 7 (Bottom Center Diamond) */}
-            <HouseBox
-              houseNum={7}
-              signNum={getHouseSign(7)}
-              planets={signPlanetsMap[getHouseSign(7)]}
-              className="col-start-2 col-span-2 row-start-4 row-span-1 border border-slate-800 rounded bg-slate-950/80 p-2 flex flex-col items-center justify-center text-center"
-            />
-
-            {/* House 8 (Lower Right Diamond Side) */}
-            <HouseBox
-              houseNum={8}
-              signNum={getHouseSign(8)}
-              planets={signPlanetsMap[getHouseSign(8)]}
-              className="col-start-4 col-span-1 row-start-3 row-span-1 border border-slate-800 rounded bg-slate-950/70 p-1.5 flex flex-col items-center justify-center text-center"
-            />
-
-            {/* House 9 (Bottom Right Triangle) */}
-            <HouseBox
-              houseNum={9}
-              signNum={getHouseSign(9)}
-              planets={signPlanetsMap[getHouseSign(9)]}
-              className="col-start-4 col-span-1 row-start-4 row-span-1 border border-slate-800 rounded bg-slate-950/70 p-1.5 flex flex-col items-center justify-end text-center"
-            />
+            {/* House labels positioned at each region's centroid so text stays
+                clear of the house borders. */}
+            <div className="absolute inset-0">
+              {northHouses.map(({ houseNum, signNum, isLagna, geo, planets }) => {
+                const signMeta = SIGNS_METADATA[SIGNS_ORDER[signNum - 1]];
+                return (
+                  <HouseBox
+                    key={houseNum}
+                    houseNum={houseNum}
+                    signNum={signNum}
+                    planets={planets}
+                    isLagna={isLagna}
+                    isDiamond={geo.isDiamond}
+                    style={{
+                      left: `${geo.cx}%`,
+                      top: `${geo.cy}%`,
+                      width: `${geo.labelWidth}%`
+                    }}
+                    signName={signMeta?.englishName}
+                  />
+                );
+              })}
+            </div>
           </div>
+          <ChartLegend />
         </div>
       )}
     </div>
@@ -328,31 +430,25 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({ chart, title, subtit
 interface HouseBoxProps {
   houseNum: number;
   signNum: number;
-  planets: { planet: Planet; code: string; dignity: DignityStatus; degree: number }[];
+  planets: SignPlanetEntry[];
   isLagna?: boolean;
-  className: string;
+  isDiamond?: boolean;
+  signName?: string;
+  style: React.CSSProperties;
 }
 
-const HouseBox: React.FC<HouseBoxProps> = ({ houseNum, signNum, planets, isLagna, className }) => {
-  const getDignityBadgeClass = (dignity: DignityStatus) => {
-    switch (dignity) {
-      case DignityStatus.EXALTED:
-        return 'text-amber-300 font-bold border-b border-amber-400/60';
-      case DignityStatus.DEBILITATED:
-        return 'text-rose-400 font-bold line-through';
-      case DignityStatus.MOOLATRIKONA:
-        return 'text-emerald-300 font-semibold';
-      case DignityStatus.OWN_SIGN:
-        return 'text-indigo-300 font-semibold';
-      default:
-        return 'text-slate-200';
-    }
-  };
-
+const HouseBox: React.FC<HouseBoxProps> = ({ signNum, planets, isLagna, isDiamond, signName, style }) => {
   return (
-    <div className={className}>
+    <div
+      className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center text-center"
+      style={style}
+    >
       <div className="flex items-center space-x-1">
-        <span className="text-[10px] font-bold font-mono-code text-indigo-400">
+        <span
+          className={`font-bold font-mono-code ${
+            isLagna ? 'text-[13px] text-amber-300' : 'text-[12px] text-indigo-300'
+          }`}
+        >
           {signNum}
         </span>
         {isLagna && (
@@ -360,17 +456,17 @@ const HouseBox: React.FC<HouseBoxProps> = ({ houseNum, signNum, planets, isLagna
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-center gap-1 mt-0.5">
-        {planets.map((p, idx) => (
-          <span
-            key={idx}
-            className={`font-mono-code text-[11px] ${getDignityBadgeClass(p.dignity)}`}
-            title={`${p.code} @ ${p.degree.toFixed(1)}° (${p.dignity})`}
-          >
-            {p.code}
-          </span>
-        ))}
-      </div>
+      {planets.length > 0 && (
+        <div
+          className={`flex flex-col items-center ${
+            isDiamond ? 'gap-0.5 mt-1' : 'gap-px mt-0.5'
+          }`}
+        >
+          {planets.map((p, idx) => (
+            <PlanetLabel key={idx} entry={p} signName={signName} />
+          ))}
+        </div>
+      )}
     </div>
   );
 };

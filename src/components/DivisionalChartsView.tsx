@@ -1,6 +1,6 @@
 import React from 'react';
 import { Horoscope, ChartType } from '../types';
-import { KundaliChart } from './KundaliChart';
+import { KundaliChart, getVargottamaPlanets } from './KundaliChart';
 import { useTranslation } from 'react-i18next';
 
 interface DivisionalChartsViewProps {
@@ -15,6 +15,10 @@ export const DivisionalChartsView: React.FC<DivisionalChartsViewProps> = ({ horo
     [ChartType.NAVAMSA]: 'navamsa',
     [ChartType.DASAMSA]: 'dasamsa'
   };
+  const vargottamaPlanets = getVargottamaPlanets(
+    horoscope.rasiChart,
+    horoscope.charts?.[ChartType.NAVAMSA]
+  );
 
   return (
     <div className="space-y-6">
@@ -33,6 +37,8 @@ export const DivisionalChartsView: React.FC<DivisionalChartsViewProps> = ({ horo
           const descriptionKey = chartDescriptionKeys[type];
           if (!chart || !descriptionKey) return null;
 
+          const isVargaPair = type === ChartType.RASI || type === ChartType.NAVAMSA;
+
           return (
             <div key={type} className="space-y-2">
               <div className="px-2">
@@ -41,7 +47,12 @@ export const DivisionalChartsView: React.FC<DivisionalChartsViewProps> = ({ horo
                 </span>
                 <p className="text-xs text-slate-400">{t(`divisionalCharts.${descriptionKey}.description`)}</p>
               </div>
-              <KundaliChart chart={chart} title={t(`divisionalCharts.${descriptionKey}.title`)} />
+              <KundaliChart
+                chart={chart}
+                title={t(`divisionalCharts.${descriptionKey}.title`)}
+                planetFacts={horoscope.planetFacts}
+                vargottamaPlanets={isVargaPair ? vargottamaPlanets : undefined}
+              />
             </div>
           );
         })}

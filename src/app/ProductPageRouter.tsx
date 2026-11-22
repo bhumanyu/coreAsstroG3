@@ -19,7 +19,7 @@ import { CareerPage } from '../pages/CareerPage';
 import { WealthPage } from '../pages/WealthPage';
 import { ReasoningPage } from '../pages/ReasoningPage';
 import { AiExplanationPage } from '../pages/AiExplanationPage';
-import { KundaliChart } from '../components/KundaliChart';
+import { KundaliChart, getVargottamaPlanets } from '../components/KundaliChart';
 import { PlanetFactsTable } from '../components/PlanetFactsTable';
 import { LifeAnalysisLoading } from '../components/lifeAnalysis/LifeAnalysisLoading';
 import { ResearchChunkFallback } from './ResearchChunkFallback';
@@ -259,6 +259,10 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
       const combustPlanets = Object.values(horoscope.planetFacts).filter(
         (f) => f.state.condition !== 'NORMAL'
       );
+      const vargottamaPlanets = getVargottamaPlanets(
+        horoscope.rasiChart,
+        horoscope.charts?.[ChartType.NAVAMSA]
+      );
       return (
         <div className="space-y-6">
           <ResearchPageHeader
@@ -348,6 +352,8 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
                 chart={horoscope.rasiChart}
                 title={tAstrology('rasiBirthChart')}
                 subtitle={tAstrology('computedAyanamsa', { ayanamsa: state.birthDetails?.ayanamsa })}
+                planetFacts={horoscope.planetFacts}
+                vargottamaPlanets={vargottamaPlanets}
               />
             </div>
             <div className="lg:col-span-6">
@@ -355,6 +361,8 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
                 chart={horoscope.charts[ChartType.NAVAMSA]}
                 title={tAstrology('navamsaChart')}
                 subtitle={tAstrology('navamsaSubtitle')}
+                planetFacts={horoscope.planetFacts}
+                vargottamaPlanets={vargottamaPlanets}
               />
             </div>
           </div>
