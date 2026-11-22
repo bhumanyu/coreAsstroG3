@@ -243,7 +243,6 @@ export interface LifeAnalysisWealthDetailViewModel {
   readonly gainsStatus: WealthDimensionStatus | 'UNAVAILABLE';
   readonly fortuneStatus: WealthDimensionStatus | 'UNAVAILABLE';
   readonly speculationStatus: WealthDimensionStatus | 'UNAVAILABLE';
-  readonly disclaimers?: readonly string[];
   readonly dimensions?: readonly WealthDimensionInterpretation[];
   readonly dominantManifestations?: readonly string[];
   readonly headline?: string;

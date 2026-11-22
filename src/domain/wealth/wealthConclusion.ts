@@ -188,12 +188,8 @@ export function buildWealthConclusionData(params: {
   if (accumulationStatus === 'CHALLENGED') {
     mainChallenges.push('Accumulation indicators show challenging chart evidence');
   }
-  const disclaimers = Object.freeze([
-    'Actual financial or trading exposure is not inferred from the chart.',
-    'Actual financial or trading history is not verified.',
-    'Financial capacity and suitability are not assessed.',
-    'No profit/loss probability or financial recommendation is provided.'
-  ]);
+  // Product-level scope limitations are presentation-only i18n copy. They are
+  // intentionally not part of WealthConclusionData or domain analytical output.
   const highManifestations = manifestations
     .filter((m) => m.confidence === 'VERY_HIGH' || m.confidence === 'HIGH')
     .map((m) => m.mode as WealthManifestationMode);
@@ -220,7 +216,6 @@ export function buildWealthConclusionData(params: {
     speculationStatus,
     mainStrengths: Object.freeze(mainStrengths),
     mainChallenges: Object.freeze(mainChallenges),
-    disclaimers,
     d2Relationship,
     d2AvailabilityReason,
     accumulationDashaEffect,

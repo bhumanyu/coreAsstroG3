@@ -108,7 +108,6 @@ describe('lifeAnalysisMapper & CW-04 View Models', () => {
     speculationStatus: 'STRONGLY_SUPPORTED',
     mainStrengths: [],
     mainChallenges: [],
-    disclaimers: [],
     d2Relationship: 'PARTIALLY_CONFIRMS',
     accumulationDashaEffect: 'INSUFFICIENT_DATA',
     gainsDashaEffect: 'INSUFFICIENT_DATA',

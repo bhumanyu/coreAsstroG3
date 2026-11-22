@@ -81,13 +81,7 @@ describe('LifeAnalysisPage', () => {
       fortuneStatus: 'SUPPORTED',
       speculationStatus: 'CHALLENGED',
       headline: 'Sustainable Capital Growth via Long-Term Holdings',
-      statement: 'Strong 2nd house ensures steady asset accumulation despite conservative speculative returns.',
-      disclaimers: [
-        'Actual financial or trading exposure is not inferred from the chart.',
-        'Actual financial or trading history is not verified.',
-        'Financial capacity and suitability are not assessed.',
-        'No profit/loss probability or financial recommendation is provided.'
-      ]
+      statement: 'Strong 2nd house ensures steady asset accumulation despite conservative speculative returns.'
     },
     sharedTiming: [
       {
@@ -536,6 +530,8 @@ describe('LifeAnalysisPage', () => {
     // Wealth Card
     expect(screen.getByText('Wealth & Prosperity Domain (2nd & 11th Houses)')).toBeInTheDocument();
     expect(screen.getByText('Sustainable Capital Growth via Long-Term Holdings')).toBeInTheDocument();
+    expect(screen.getByText('Scope & limitations')).toBeInTheDocument();
+    expect(screen.getByText('Actual financial or trading exposure is not inferred from the chart.')).toBeInTheDocument();
     expect(screen.getByText('Scope & limitations')).toBeInTheDocument();
     expect(screen.getByText('Actual financial or trading exposure is not inferred from the chart.')).toBeInTheDocument();
     expect(screen.getByText('Actual financial or trading history is not verified.')).toBeInTheDocument();

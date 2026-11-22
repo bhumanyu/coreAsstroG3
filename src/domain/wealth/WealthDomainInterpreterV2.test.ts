@@ -2742,7 +2742,7 @@ describe('WealthDomainInterpreterV2', () => {
         .toBe('AVAILABLE');
     });
 
-    it('separates analytical main challenges from four scope disclaimers', () => {
+    it('keeps mainChallenges analytical and excludes scope disclaimers', () => {
       const dimensions: readonly WealthDimensionInterpretation[] = [
         { dimension: 'ACCUMULATION', status: 'CHALLENGED', supportingEvidenceIds: [], challengingEvidenceIds: ['acc-challenge'], challengingEvidenceAttribution: 'AVAILABLE', dashaEffect: 'DOES_NOT_ACTIVATE' },
         { dimension: 'GAINS', status: 'SUPPORTED', supportingEvidenceIds: ['gains-support'], challengingEvidenceIds: [], challengingEvidenceAttribution: 'AVAILABLE', dashaEffect: 'DOES_NOT_ACTIVATE' },
@@ -2764,14 +2764,7 @@ describe('WealthDomainInterpreterV2', () => {
         'Speculative indicators show challenging chart evidence',
         'Accumulation indicators show challenging chart evidence'
       ]);
-      expect(conclusion.disclaimers).toEqual([
-        'Actual financial or trading exposure is not inferred from the chart.',
-        'Actual financial or trading history is not verified.',
-        'Financial capacity and suitability are not assessed.',
-        'No profit/loss probability or financial recommendation is provided.'
-      ]);
       expect(Object.isFrozen(conclusion.mainChallenges)).toBe(true);
-      expect(Object.isFrozen(conclusion.disclaimers)).toBe(true);
     });
 
     it('maps UNDETERMINED to insufficient dimension and overall statuses', () => {

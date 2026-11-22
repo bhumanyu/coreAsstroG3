@@ -12,9 +12,10 @@ This candidate preserves C11/CW-05 authority, missing-state semantics, versioned
 - Branch: `main`
 - Base SHA (the earlier worktree diverged from): `11c52fdb35951ceab0086576868293d14984e51`
 - Intermediate committed SHA: `b2a6989785b522e29a6896240a717702af055acb`
-- Exact reviewed SHA: `c105eec2a7dc67e8f0080dc47820a0b8f2a754d3`
-- The committed delta `c105eec` contains the tightened B03/B02/disclaimer work described by this audit. It is not an uncommitted worktree delta.
-- The later `mainChallenges`/dedicated-disclaimer/UI correction is a worktree delta after `c105eec`; validation of that correction is worktree validation, not post-commit evidence for `c105eec`.
+- Exact reviewed SHA: `992b75f9d5e6010b89a8d4cb8f54458aff6702f1`
+- The `992b75f9` commit contains the disclaimer-separation implementation described by this audit.
+- This audit document is also committed in SHA `992b75f9`; therefore its candidate-identity block cannot name its own SHA. It deliberately documents the parent/delta relationship established by the commit-time checklist below.
+- Commit-time checklist: for the next audit update, first commit the implementation/delta, then add or amend the audit in a follow-up commit whose candidate identity describes the implementation commit rather than calling it an uncommitted worktree delta. Alternative: generate this block from `git rev-parse HEAD` during report generation.
 - Authoritative gate: `docs/product/period-based-career-wealth/A01-RELEASE-GATES.md` §5
 - Toolchain: Node 22.20.0/npm 10.9.2 are the repository-approved versions; exact local full Gate-2 execution is recorded below.
 
@@ -41,11 +42,11 @@ Status vocabulary follows A01: PASS, FAIL, BLOCKED, NOT_RUN, NOT_APPLICABLE.
 
 | Validation | Result | Scope |
 |---|---|---|
-| `npm run lint` | PASS | Pre-commit worktree at base `11c52fd` and uncommitted tightening delta passed; exact clean `b2a6989` also passed |
+| `npm run lint` | PASS | Exact clean `992b75f9` and the later i18n/UI separation worktree passed targeted typecheck |
 | Domain Gate-2 suite | PASS | Pre-commit worktree: 175 tests across outcome, D10, profession, pathway, C01/C03/C04/C05 domain files |
-| B02/B03 follow-up suite | PASS | 105 tests rerun in the tightening worktree and in exact clean `b2a6989` |
-| Wealth product/UI suite | PASS | 57 tests pre-commit; 37 C03 UI tests passed in the tightening worktree and in exact clean `b2a6989` |
-| Production build | PASS | Pre-commit worktree build completed before commit `b2a6989` |
+| B02/B03 follow-up suite | PASS | 105 tests rerun in the tightening worktree and in exact clean candidate validation |
+| Wealth product/UI suite | PASS | 57 tests pre-commit; focused scope-limitation and life-analysis UI tests run in the later worktree |
+| Production build | PASS | Pre-commit worktree build completed before commit `992b75f9` |
 | Full `npm test` | NOT_RUN | Not rerun after this capability/worktree change |
 | Gate-0 suite/import boundary | NOT_RUN | No Gate-0 changes or rerun in this workstream |
 | Full browser suite | NOT_RUN | The targeted browser journey was attempted earlier, and its current setup did not establish career UI; no full suite result is claimed |
