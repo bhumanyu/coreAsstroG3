@@ -356,6 +356,15 @@ describe('WealthViewModel pure projection selectors (P-UI-05)', () => {
     expect(vm.conclusion.statement).not.toContain('NOT_ACTIVE');
     expect(JSON.stringify(vm.conclusion)).not.toContain('NOT_ACTIVE');
     expect(vm.conclusion.integratedSynthesisAvailable).toBe(true);
+    expect(vm.conclusion.assessment?.outcomeLabel).toBe('Mixed outlook');
+    expect(vm.conclusion.assessment?.foundation.label).not.toBe('Not assessed');
+    expect(vm.conclusion.assessment?.details.map(item => item.label)).toEqual([
+      'Accumulation',
+      'Gains',
+      'Fortune',
+      'Speculation'
+    ]);
+    expect(vm.conclusion.assessment?.details.map(item => item.explanation)).not.toContain('MIXED (');
   });
 
   it('9. accumulation != speculation regression test: accumulation and speculation are not conflated', () => {
