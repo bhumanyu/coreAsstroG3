@@ -17,6 +17,7 @@ import type {
   SelectedPeriodSynthesisValue
 } from '../../domain/synthesis/selectedPeriodSynthesis';
 import {
+  AI_UNRESOLVED_EVIDENCE_WARNING,
   isAiExplanationStructuredOutput,
   type AiExplanationResult,
   type AiExplanationViewModel,
@@ -65,7 +66,7 @@ export interface RunProductAiExplanationOptions {
   readonly lifeAnalysis: LifeAnalysis;
   readonly temporalState: AnalysisTemporalState;
   readonly router?: AiRouter;
-  /** Use local-only routing, or prefer a configured remote provider with local fallback. */
+  /** Remote routing is enabled only with the explicit REMOTE_PRIMARY opt-in. */
   readonly routingMode?: 'LOCAL_ONLY' | 'REMOTE_PRIMARY';
   /** Maximum time allowed for the provider/router execution. */
   readonly providerTimeoutMs?: number;
@@ -131,9 +132,9 @@ export async function runAiExplanation(
     );
 
     const router = options.router ?? createDefaultAiRouter();
-    const remoteProviderId = options.routingMode === 'LOCAL_ONLY'
-      ? undefined
-      : getConfiguredRemoteProviderId(router, request);
+    const remoteProviderId = options.routingMode === 'REMOTE_PRIMARY'
+      ? getConfiguredRemoteProviderId(router, request)
+      : undefined;
     const routingOptions = remoteProviderId
       ? {
           mode: 'AUTO' as const,
@@ -151,11 +152,13 @@ export async function runAiExplanation(
 
     return mapRoutingResultToViewModel(
       routingResult,
-      context.evidence,
+      getTaskScopedEvidence(context, options.task),
       context.selectedPeriod,
       options.task,
       AI_EXPLANATION_PROMPT_VERSION,
-      new Set(context.career?.canonicalC11?.canonicalEvidenceIds ?? [])
+      options.task === 'WEALTH_ANALYSIS'
+        ? new Set()
+        : new Set(context.career?.canonicalC11?.canonicalEvidenceIds ?? [])
     );
   } catch (error) {
     // Use the real requestId, not evidence-IDs-as-request-id
@@ -223,9 +226,6 @@ function mapRoutingResultToViewModel(
       });
     }
 
-    const status: 'SUCCESS' | 'PARTIAL' =
-      structured.status === 'PARTIAL' ? 'PARTIAL' : 'SUCCESS';
-
     const resolvedSupporting = resolveEvidence(
       structured.supportingEvidenceIds,
       evidence,
@@ -266,6 +266,9 @@ function mapRoutingResultToViewModel(
       ...resolvedChallenging.unresolvedIds,
       ...unresolvedReasonIds
     ];
+    const hasUnresolvedEvidence = unresolvedIds.length > 0;
+    const status: 'SUCCESS' | 'PARTIAL' =
+      structured.status === 'PARTIAL' || hasUnresolvedEvidence ? 'PARTIAL' : 'SUCCESS';
     const extendedUnresolvedQuestions = unresolvedIds.length > 0
       ? [
         ...structured.unresolvedQuestions,
@@ -284,6 +287,9 @@ function mapRoutingResultToViewModel(
       unresolvedQuestions: Object.freeze(extendedUnresolvedQuestions),
       warnings: mergeWarnings(
         mergedWarnings,
+        hasUnresolvedEvidence
+          ? [AI_UNRESOLVED_EVIDENCE_WARNING]
+          : [],
         unresolvedReasonIds.length > 0
           ? ['One or more supporting reasons referenced unresolved evidence; those references were omitted.']
           : []
@@ -355,6 +361,15 @@ function mapRoutingResultToViewModel(
   });
 }
 
+function matchesEvidenceRole(
+  evidence: AiEvidence,
+  role: 'SUPPORTING' | 'CHALLENGING'
+): boolean {
+  return role === 'SUPPORTING'
+    ? evidence.effect === 'SUPPORT'
+    : evidence.effect === 'CHALLENGE';
+}
+
 async function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
     throw new Error('AI provider timeout must be a positive finite number.');
@@ -371,13 +386,11 @@ async function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T
 }
 
 function mergeWarnings(
-  structuredWarnings: readonly string[],
-  responseWarnings: readonly string[] | undefined
+  ...warningGroups: (readonly string[] | undefined)[]
 ): readonly string[] {
   return Object.freeze([
     ...new Set([
-      ...structuredWarnings,
-      ...(responseWarnings ?? [])
+      ...warningGroups.flatMap((warnings) => warnings ?? [])
     ])
   ]);
 }
@@ -450,6 +463,10 @@ function resolveEvidence(
         : evidenceById.get(id);
 
     if (item) {
+      if (!matchesEvidenceRole(item, role)) {
+        unresolvedIds.push(id);
+        continue;
+      }
       resolved.push(Object.freeze({ evidence: item, role }));
       continue;
     }
@@ -460,6 +477,10 @@ function resolveEvidence(
     if (isCanonicalIdentityReference) {
       const identityMatches = evidenceByIdentityKey.get(id) ?? [];
       if (identityMatches.length > 0) {
+        if (identityMatches.some((match) => !matchesEvidenceRole(match, role))) {
+          unresolvedIds.push(id);
+          continue;
+        }
         for (const identityMatch of identityMatches) {
           resolved.push(Object.freeze({
             evidence: identityMatch,
@@ -507,6 +528,25 @@ function getConfiguredRemoteProviderId(
     return router.getConfiguredRemoteProviderId(request);
   }
   return undefined;
+}
+
+function getTaskScopedEvidence(
+  context: AiContext,
+  task: AiTask
+): readonly AiEvidence[] {
+  const excludedDomain = task === 'CAREER_ANALYSIS'
+    ? 'WEALTH'
+    : task === 'WEALTH_ANALYSIS'
+      ? 'CAREER'
+      : undefined;
+  if (!excludedDomain) return context.evidence;
+
+  const excludedIds = new Set(
+    context.domainInterpretations
+      ?.filter((interpretation) => interpretation.domain === excludedDomain)
+      .flatMap((interpretation) => interpretation.evidence.map((item) => item.id)) ?? []
+  );
+  return context.evidence.filter((item) => !excludedIds.has(item.id));
 }
 
 function extractTraceabilityIds(context: AiContext): readonly string[] {

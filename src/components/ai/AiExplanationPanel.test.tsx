@@ -7,6 +7,7 @@ import { calculateHoroscope } from '../../engine/astroEngine';
 import { CANONICAL_BIRTH_DETAILS } from '../../test/fixtures/canonicalChart';
 import { Planet, type BirthDetails, type Horoscope } from '../../types';
 import type { AiExplanationViewModel, AiExplanationErrorViewModel } from '../../ai/browser';
+import { AI_UNRESOLVED_EVIDENCE_WARNING } from '../../ai/product/aiExplanationTypes';
 import type { DomainInterpretation } from '../../domain/interpretation';
 import { createDomainInterpretation } from '../../domain/interpretation';
 import { createNatalPromise } from '../../domain/interpretation/NatalPromise';
@@ -20,6 +21,8 @@ import * as careerModule from '../../domain/career/CareerDomainInterpreterV2';
 import * as wealthModule from '../../domain/wealth/WealthDomainInterpreterV2';
 import * as temporalModule from '../../core/analysis/resolveAnalysisTemporalState';
 import * as synthesisModule from '../../domain/synthesis';
+import * as aiContextFactory from '../../ai/context/aiContextFactory';
+import i18n from '../../i18n/i18n';
 
 vi.mock('../../ai/browser', async () => {
   const actual = await vi.importActual<typeof import('../../ai/browser')>('../../ai/browser');
@@ -99,8 +102,9 @@ describe('AiExplanationPanel', () => {
     vi.clearAllMocks();
   });
 
-  afterEach(() => {
+  afterEach(async () => {
     vi.restoreAllMocks();
+    await i18n.changeLanguage('en');
   });
 
   it('renders initial state with task options and generate button', () => {
@@ -149,12 +153,12 @@ describe('AiExplanationPanel', () => {
       kind: 'SUCCESS',
       requestId: 'test-req-123',
       task: 'CAREER_ANALYSIS',
-      status: 'SUCCESS',
+      status: 'PARTIAL',
       conclusion: 'Career is strongly supported by 10th house configuration.',
       supportingEvidence: [],
       challengingEvidence: [],
-      unresolvedQuestions: [],
-      warnings: [],
+      unresolvedQuestions: ['The following evidence IDs could not be resolved: UNKNOWN_TEST_ID'],
+      warnings: [AI_UNRESOLVED_EVIDENCE_WARNING],
       triggeredRuleIds: ['RULE-001'],
       providerId: 'local-vedic-rules',
       providerName: 'Local Vedic Rules Provider',
@@ -192,6 +196,90 @@ describe('AiExplanationPanel', () => {
 
     expect(screen.getByText(/Provider: Local Vedic Rules Provider/)).toBeInTheDocument();
     expect(screen.getByText(/Mode: LOCAL_ONLY/)).toBeInTheDocument();
+    expect(screen.getByText('Unresolved Questions')).toBeInTheDocument();
+    expect(screen.getByText(/UNKNOWN_TEST_ID/)).toBeInTheDocument();
+    expect(screen.getByText('Warnings')).toBeInTheDocument();
+    expect(screen.getByText('One or more evidence references could not be resolved; those references were omitted.')).toBeInTheDocument();
+  });
+
+  it('runs the production Career UI path through one canonical AI context snapshot', async () => {
+    const actualAiModule = await vi.importActual<typeof import('../../ai/browser')>(
+      '../../ai/browser'
+    );
+    const contextSpy = vi.spyOn(aiContextFactory, 'buildProductAiContext');
+    vi.mocked(aiModule.runAiExplanation).mockImplementation(actualAiModule.runAiExplanation);
+
+    render(
+      <AiExplanationPanel
+        analysisId="canonical-career-analysis"
+        horoscope={horoscope}
+        career={mockCareer}
+        wealth={mockWealth}
+        lifeAnalysis={mockLifeAnalysis}
+        temporalState={mockTemporalState}
+      />
+    );
+
+    fireEvent.click(screen.getByText('Career').closest('button')!);
+    fireEvent.click(screen.getByRole('button', { name: /generate explanation/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText('CoreAstro Explanation')).toBeInTheDocument();
+    });
+
+    it('localizes the unresolved-evidence warning in Hindi', async () => {
+      await i18n.changeLanguage('hi');
+      vi.mocked(aiModule.runAiExplanation).mockResolvedValueOnce({
+        kind: 'SUCCESS',
+        requestId: 'hi-warning-test',
+        task: 'CAREER_ANALYSIS',
+        status: 'PARTIAL',
+        conclusion: 'Partial explanation.',
+        supportingEvidence: [],
+        challengingEvidence: [],
+        unresolvedQuestions: [],
+        warnings: [AI_UNRESOLVED_EVIDENCE_WARNING],
+        triggeredRuleIds: [],
+        providerId: 'local-vedic-rules',
+        providerName: 'Local Vedic Rules Provider',
+        providerKind: 'LOCAL_RULES',
+        routingMode: 'LOCAL_ONLY',
+        fallbackUsed: false,
+        selectionReason: 'ONLY_ELIGIBLE_PROVIDER',
+        generatedAt: '2026-01-01T00:00:00.000Z'
+      });
+
+      render(
+        <AiExplanationPanel
+          horoscope={horoscope}
+          career={mockCareer}
+          wealth={mockWealth}
+          lifeAnalysis={mockLifeAnalysis}
+          temporalState={mockTemporalState}
+        />
+      );
+
+      fireEvent.click(screen.getByRole('button', { name: /generate explanation/i }));
+      expect(await screen.findByText(
+        'एक या अधिक साक्ष्य संदर्भों का समाधान नहीं हो सका; उन संदर्भों को हटा दिया गया।'
+      )).toBeInTheDocument();
+    });
+
+    expect(aiModule.runAiExplanation).toHaveBeenCalledTimes(1);
+    expect(contextSpy).toHaveBeenCalledTimes(1);
+    const options = vi.mocked(aiModule.runAiExplanation).mock.calls[0][0];
+    expect(options.task).toBe('CAREER_ANALYSIS');
+    expect(options.horoscope).toBe(horoscope);
+    expect(options.domainInterpretations).toEqual([mockCareer, mockWealth]);
+    expect(options.domainInterpretations[0]).toBe(mockCareer);
+    expect(options.domainInterpretations[1]).toBe(mockWealth);
+    expect(options.lifeAnalysis).toBe(mockLifeAnalysis);
+    expect(options.temporalState).toBe(mockTemporalState);
+
+    await waitFor(() => {
+      expect(screen.getByText(/Provider: Local Vedic Rules/)).toBeInTheDocument();
+      expect(screen.getByText(/Mode: LOCAL_ONLY/)).toBeInTheDocument();
+    });
   });
 
   it('handles loading state during explanation generation', async () => {
@@ -529,14 +617,20 @@ describe('AiExplanationPanel', () => {
     });
   });
 
-  it('prevents stale in-flight async results from overwriting a newly selected chart', async () => {
+  it('keeps the newer analysis when requests complete out of order after a chart change', async () => {
     let resolveFirstRequest!: (value: AiExplanationViewModel) => void;
+    let resolveSecondRequest!: (value: AiExplanationViewModel) => void;
     const firstRequestPromise = new Promise<AiExplanationViewModel>((resolve) => {
       resolveFirstRequest = resolve;
+    });
+    const secondRequestPromise = new Promise<AiExplanationViewModel>((resolve) => {
+      resolveSecondRequest = resolve;
     });
 
     vi.mocked(aiModule.runAiExplanation).mockImplementationOnce(
       () => firstRequestPromise
+    ).mockImplementationOnce(
+      () => secondRequestPromise
     );
 
     const { rerender } = render(
@@ -580,7 +674,32 @@ describe('AiExplanationPanel', () => {
       screen.getByRole('button', { name: /generate explanation/i })
     ).toBeInTheDocument();
 
-    // Now first request finishes
+    fireEvent.click(screen.getByRole('button', { name: /generate explanation/i }));
+    resolveSecondRequest({
+      kind: 'SUCCESS',
+      requestId: 'current-req-chart-b',
+      task: 'CHART_SYNTHESIS',
+      status: 'SUCCESS',
+      conclusion: 'Current Chart B explanation',
+      supportingEvidence: [],
+      challengingEvidence: [],
+      unresolvedQuestions: [],
+      warnings: [],
+      triggeredRuleIds: [],
+      providerId: 'local-vedic-rules',
+      providerName: 'Local Vedic Rules Provider',
+      providerKind: 'LOCAL_RULES',
+      routingMode: 'LOCAL_ONLY',
+      fallbackUsed: false,
+      selectionReason: 'ONLY_ELIGIBLE_PROVIDER',
+      generatedAt: '2026-01-01T00:00:00.000Z'
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('Current Chart B explanation')).toBeInTheDocument();
+    });
+
+    // The older Chart A request finishes after the current Chart B result.
     resolveFirstRequest({
       kind: 'SUCCESS',
       requestId: 'stale-req-chart-a',
@@ -601,11 +720,12 @@ describe('AiExplanationPanel', () => {
       generatedAt: '2026-01-01T00:00:00.000Z'
     });
 
-    // Wait a tick and verify Chart A's stale result did NOT get rendered onto Chart B
+    // Verify the late Chart A result neither appears nor replaces Chart B's result.
     await new Promise((r) => setTimeout(r, 50));
     expect(
       screen.queryByText('Stale Chart A explanation that should be ignored')
     ).not.toBeInTheDocument();
+    expect(screen.getByText('Current Chart B explanation')).toBeInTheDocument();
   });
 
   it('invalidates in-flight request when canonical analysis (analysisId) changes with the same horoscope and asOf', async () => {

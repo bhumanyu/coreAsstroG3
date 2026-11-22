@@ -19,6 +19,7 @@ import type {
   AiExplanationResult,
   AiExplanationViewModel
 } from '../../ai/browser';
+import { AI_UNRESOLVED_EVIDENCE_WARNING } from '../../ai/product/aiExplanationTypes';
 import { AiExplanationEvidenceList } from './AiExplanationEvidenceList';
 import type { DomainInterpretation } from '../../domain/interpretation';
 import type { LifeAnalysis } from '../../domain/synthesis';
@@ -243,6 +244,7 @@ const AiExplanationSuccessView: React.FC<AiExplanationSuccessViewProps> = ({
   result
 }) => {
   const { t: tEnum } = useTranslation('enums');
+  const { t: tReports } = useTranslation('reports');
   return (
     <div className="space-y-4">
       <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5">
@@ -339,7 +341,9 @@ const AiExplanationSuccessView: React.FC<AiExplanationSuccessViewProps> = ({
                 key={warning}
                 className="text-sm text-slate-400"
               >
-                {warning}
+                {warning === AI_UNRESOLVED_EVIDENCE_WARNING
+                  ? tReports('ai.unresolvedEvidenceWarning')
+                  : warning}
               </li>
             ))}
           </ul>

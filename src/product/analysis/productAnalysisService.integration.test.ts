@@ -15,6 +15,7 @@ import { listSelectableMdAdPeriods } from '../../core/analysis/selectedMdAdPerio
 import { VALID_SELECTION_GOLDEN_FIXTURE } from '../../test/fixtures/selectedPeriodGoldenFixtures';
 import { CANONICAL_BIRTH_DETAILS } from '../../test/fixtures/canonicalChart';
 import { createDefaultAiRouter } from '../../ai/routing/createDefaultAiRouter';
+import type { AiRouter } from '../../ai/routing/AiRouter';
 import type { AiProvider } from '../../ai/types/aiProviderTypes';
 import type { AiResponse } from '../../ai/types/aiResponseTypes';
 import {
@@ -92,7 +93,7 @@ describe('ProductAnalysisService integration (PBA-07)', () => {
 
   it('interpreters not re-invoked when selectedPeriod is provided', async () => {
     // Obtain valid IDs via listSelectableMdAdPeriods (same pattern as the spy test)
-    const baseline = await service.analyze(CANONICAL_BIRTH_DETAILS, {
+    await service.analyze(CANONICAL_BIRTH_DETAILS, {
       includeAiExplanation: false
     });
 
@@ -839,6 +840,120 @@ describe('ProductAnalysisService integration (PBA-07)', () => {
   });
 
   describe('PBA-09: AI explanation integration (selected period)', () => {
+    it('keeps canonical Career, Wealth, Dasha, and selected-period output identical for every AI outcome', async () => {
+      const asOf = new Date('2024-01-01T00:00:00Z');
+      const baseline = await service.analyze(CANONICAL_BIRTH_DETAILS, {
+        includeAiExplanation: false,
+        asOf
+      });
+      const dasha = service.lastPipelineState?.temporalState?.dashaInterpretation;
+      expect(dasha).toBeDefined();
+
+      const selectablePeriods = listSelectableMdAdPeriods(dasha!);
+      const validMd = selectablePeriods.mahadashas.find((md: any) => md.valid);
+      expect(validMd).toBeDefined();
+      const validAd = selectablePeriods.antardashas.find(
+        (ad: any) => ad.valid && ad.mahadashaId === validMd!.id
+      );
+      expect(validAd).toBeDefined();
+      const selectedPeriod = {
+        mahadashaId: validMd!.id,
+        antardashaId: validAd!.id
+      };
+
+      const baselineWithSelection = await service.analyze(CANONICAL_BIRTH_DETAILS, {
+        includeAiExplanation: false,
+        asOf,
+        selectedPeriod
+      });
+      expect(baselineWithSelection.selectedPeriod?.status).toBe('OK');
+
+      const canonicalProjection = (analysis: ProductAnalysis) => {
+        const selected = analysis.selectedPeriod;
+        const deterministicSelected = selected?.status === 'OK'
+          ? (() => {
+              const { aiExplanation: _aiExplanation, aiExplanationStatus: _aiExplanationStatus, ...synthesis } = selected.synthesis;
+              return { status: selected.status, synthesis };
+            })()
+          : selected;
+        return JSON.stringify({
+          status: analysis.status,
+          career: analysis.career,
+          wealth: analysis.wealth,
+          dasha: analysis.dasha,
+          selectedPeriod: deterministicSelected
+        });
+      };
+      const baselineSnapshot = canonicalProjection(baselineWithSelection);
+
+      const scenarios = [
+        { outcome: 'SUCCESS' as const, structuredStatus: 'SUCCESS' as const },
+        { outcome: 'PARTIAL' as const, structuredStatus: 'PARTIAL' as const },
+        { outcome: 'ERROR' as const },
+        { outcome: 'TIMEOUT' as const }
+      ];
+
+      for (const scenario of scenarios) {
+        const router = {
+          route: async (request: { requestId: string }) => {
+            if (scenario.outcome === 'ERROR') {
+              throw new Error('Controlled AI failure');
+            }
+            if (scenario.outcome === 'TIMEOUT') {
+              return new Promise<never>(() => undefined);
+            }
+            return {
+              requestId: request.requestId,
+              response: {
+                format: 'STRUCTURED' as const,
+                content: '',
+                structuredOutput: {
+                  status: scenario.structuredStatus,
+                  conclusion: `Controlled ${scenario.outcome.toLowerCase()} explanation.`,
+                  supportingEvidenceIds: [],
+                  challengingEvidenceIds: [],
+                  unresolvedQuestions: [],
+                  warnings: []
+                }
+              },
+              providerId: 'gate4-authority-test',
+              providerName: 'Gate 4 authority test',
+              providerKind: 'LOCAL_RULES' as const,
+              routingMode: 'LOCAL_ONLY' as const,
+              fallbackUsed: false,
+              selectionReason: 'TASK_MATCH' as const
+            };
+          }
+        };
+        const scenarioService = new ProductAnalysisService({
+          calculateHoroscope,
+          runPipeline: runLifeAnalysisProduct,
+          aiRouter: router as unknown as AiRouter,
+          aiRoutingMode: 'LOCAL_ONLY',
+          aiProviderTimeoutMs: 5
+        });
+        const analysis = await scenarioService.analyze(CANONICAL_BIRTH_DETAILS, {
+          includeAiExplanation: true,
+          asOf,
+          selectedPeriod,
+          includeSelectedPeriodAiExplanation: true
+        });
+
+        expect(analysis.selectedPeriod?.status).toBe('OK');
+        expect(canonicalProjection(analysis)).toBe(baselineSnapshot);
+        const synthesis = (analysis.selectedPeriod as Extract<
+          typeof analysis.selectedPeriod,
+          { status: 'OK' }
+        >).synthesis;
+        expect(synthesis.aiExplanationStatus).toBe(
+          scenario.outcome === 'ERROR' || scenario.outcome === 'TIMEOUT' ? 'ERROR' : 'OK'
+        );
+        if (scenario.outcome === 'PARTIAL') {
+          expect(synthesis.aiExplanation?.status).toBe('PARTIAL');
+        }
+      }
+    });
+
     it('AI throw → selectedPeriod OK, aiExplanationStatus ERROR (deterministic result unaffected)', async () => {
       // First, get a baseline to obtain canonical IDs with pinned asOf
       const baseline = await service.analyze(CANONICAL_BIRTH_DETAILS, {

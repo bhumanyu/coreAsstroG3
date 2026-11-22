@@ -1140,7 +1140,8 @@ export const resources = {
       ai: {
         unavailable: 'AI Explanation Unavailable',
         notReady: 'Canonical analysis artifacts are not yet ready or failed to compute.',
-        retry: 'Retry Analysis'
+        retry: 'Retry Analysis',
+        unresolvedEvidenceWarning: 'One or more evidence references could not be resolved; those references were omitted.'
       },
       reasoning: {
         explorationLinks: 'Exploration Links:',
@@ -3918,7 +3919,8 @@ export const resources = {
       ai: {
         unavailable: 'AI व्याख्या उपलब्ध नहीं है',
         notReady: 'प्रामाणिक विश्लेषण सामग्री अभी तैयार नहीं है या उसकी गणना विफल हुई।',
-        retry: 'विश्लेषण फिर से करें'
+        retry: 'विश्लेषण फिर से करें',
+        unresolvedEvidenceWarning: 'एक या अधिक साक्ष्य संदर्भों का समाधान नहीं हो सका; उन संदर्भों को हटा दिया गया।'
       },
       reasoning: {
         explorationLinks: 'अन्वेषण लिंक:',

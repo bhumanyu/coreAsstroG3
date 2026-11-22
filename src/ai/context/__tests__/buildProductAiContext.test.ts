@@ -123,6 +123,7 @@ describe('buildProductAiContext and runAiExplanation temporalState enforcement',
   });
 
   it('Test C: runAiExplanation routes AI request containing Jupiter Dasha from temporalState and not Ketu from horoscope', async () => {
+    const temporalStateBefore = JSON.stringify(canonicalTemporalState);
     const staleHoroscope: Horoscope = {
       ...baseHoroscope,
       dashaInterpretation: {
@@ -210,5 +211,12 @@ describe('buildProductAiContext and runAiExplanation temporalState enforcement',
     expect(capturedRequest).toBeDefined();
     expect(capturedRequest?.context.dasha.active?.mahadasha).toBe(Planet.JUPITER);
     expect(capturedRequest?.context.dasha.active?.mahadasha).not.toBe(Planet.KETU);
+    expect(capturedRequest?.context.dasha.asOf).toBe(canonicalTemporalState.asOf);
+    expect(capturedRequest?.context.dasha.active).toEqual({
+      mahadasha: canonicalTemporalState.dashaInterpretation?.current?.mahadasha.planet,
+      antardasha: canonicalTemporalState.dashaInterpretation?.current?.antardasha.planet,
+      pratyantardasha: canonicalTemporalState.dashaInterpretation?.current?.pratyantardasha.planet
+    });
+    expect(JSON.stringify(canonicalTemporalState)).toBe(temporalStateBefore);
   });
 });

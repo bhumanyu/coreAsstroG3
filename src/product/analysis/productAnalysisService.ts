@@ -54,8 +54,8 @@ export interface ProductAnalysisDependencies {
   readonly aiRouter?: AiRouter;
   /**
    * Routing preference for AI explanation. 'LOCAL_ONLY' forces the local
-   * rules provider; 'REMOTE_PRIMARY' (or unset) lets the router prefer a
-   * configured remote provider with deterministic local fallback.
+   * rules provider; 'REMOTE_PRIMARY' explicitly opts into a configured remote
+   * provider with deterministic local fallback. Unset is local-only.
    */
   readonly aiRoutingMode?: 'LOCAL_ONLY' | 'REMOTE_PRIMARY';
   /** Maximum time allowed for AI provider/router execution. */

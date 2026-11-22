@@ -6,6 +6,9 @@ import type {
   AiProviderSelectionReason
 } from '../routing/aiRoutingTypes';
 
+export const AI_UNRESOLVED_EVIDENCE_WARNING =
+  'One or more evidence references could not be resolved; those references were omitted.';
+
 export interface AiExplanationEvidence {
   readonly evidence: AiEvidence;
   readonly role: 'SUPPORTING' | 'CHALLENGING';
