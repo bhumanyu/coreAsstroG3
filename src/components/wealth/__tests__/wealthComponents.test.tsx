@@ -2,6 +2,7 @@ import React from 'react';
 import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import i18n from '../../../i18n/i18n';
+import { buildUserFacingAssessment, ENGLISH_USER_FACING_COPY } from '../../../product/life-analysis/userFacingInterpretation';
 import {
   WealthHero,
   WealthOverallSection,
@@ -457,6 +458,49 @@ describe('Wealth Section Components Suite (P-UI-05)', () => {
       expect(screen.getByText('Primary Drivers')).toBeInTheDocument();
       expect(screen.getByText('Supporting Factors')).toBeInTheDocument();
       expect(screen.getByText('Challenging Factors')).toBeInTheDocument();
+    });
+
+    it('renders the structured, user-facing assessment axes without technical identifiers', () => {
+      const assessment = buildUserFacingAssessment({
+        overallStatus: 'MIXED',
+        natalStrength: 'STRONG',
+        dashaDirection: 'SUPPORT',
+        timingStatus: 'INSUFFICIENT_DATA',
+        confidence: 'MEDIUM',
+        details: [
+          { label: 'ACCUMULATION', status: 'STRONG' },
+          { label: 'GAINS', status: 'CHALLENGED' },
+          { label: 'FORTUNE', status: 'MIXED' },
+          { label: 'SPECULATION', status: 'INSUFFICIENT_DATA' }
+        ],
+        copy: ENGLISH_USER_FACING_COPY
+      });
+      const conclusion: WealthConclusionViewModel = {
+        headline: 'Mixed Wealth Outlook',
+        statement: assessment.summary,
+        assessment,
+        confidence: 'MEDIUM',
+        integratedSynthesisAvailable: true,
+        primaryEvidenceCount: 2,
+        supportingEvidenceCount: 2,
+        challengingEvidenceCount: 1,
+        primaryDriverCount: 2,
+        supportingFactorCount: 2,
+        challengingFactorCount: 1
+      };
+
+      render(<WealthConclusionSection conclusion={conclusion} />);
+
+      expect(screen.getByRole('region', { name: assessment.detailsLabel })).toBeInTheDocument();
+      expect(screen.getByText(assessment.foundation.title)).toBeInTheDocument();
+      expect(screen.getByText(assessment.dashaSupport.title)).toBeInTheDocument();
+      expect(screen.getByText(assessment.timing.title)).toBeInTheDocument();
+      expect(screen.getByText(assessment.confidence.title)).toBeInTheDocument();
+      expect(screen.getByText('Accumulation')).toBeInTheDocument();
+      expect(screen.getByText('Gains')).toBeInTheDocument();
+      expect(screen.getByText('Fortune')).toBeInTheDocument();
+      expect(screen.getByText('Speculation')).toBeInTheDocument();
+      expect(screen.queryByText(/CW-05|WEALTH_[A-Z0-9_]+|ruleId/i)).not.toBeInTheDocument();
     });
 
     it('renders "Wealth Conclusion" title when integratedSynthesisAvailable is false', () => {

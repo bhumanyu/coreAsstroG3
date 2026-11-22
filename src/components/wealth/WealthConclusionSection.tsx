@@ -57,6 +57,47 @@ export const WealthConclusionSection: React.FC<WealthConclusionSectionProps> = (
         )}
       </div>
 
+      {conclusion.assessment && (
+        <section
+          aria-label={conclusion.assessment.detailsLabel}
+          className="rounded-xl border border-slate-800/80 bg-slate-900/50 p-4 space-y-3 light:bg-slate-50 light:border-slate-200"
+        >
+          <h3 className="text-sm font-semibold text-slate-100 light:text-slate-900">
+            {conclusion.assessment.detailsLabel}
+          </h3>
+          <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {[
+              conclusion.assessment.foundation,
+              conclusion.assessment.dashaSupport,
+              conclusion.assessment.timing,
+              conclusion.assessment.confidence
+            ].map((dimension) => (
+              <div key={dimension.title} className="space-y-1">
+                <dt className="text-xs font-medium text-slate-400 light:text-slate-500">
+                  {dimension.title}
+                </dt>
+                <dd className="text-sm font-semibold text-slate-200 light:text-slate-800">
+                  {dimension.label}
+                </dd>
+                <p className="text-xs leading-relaxed text-slate-400 light:text-slate-600">
+                  {dimension.explanation}
+                </p>
+              </div>
+            ))}
+          </dl>
+          {conclusion.assessment.details.length > 0 && (
+            <ul className="space-y-2 border-t border-slate-800/70 pt-3 light:border-slate-200">
+              {conclusion.assessment.details.map((detail, index) => (
+                <li key={detail.label + '-' + index} className="flex flex-col gap-0.5 text-xs sm:flex-row sm:items-start sm:justify-between">
+                  <span className="text-slate-400 light:text-slate-600">{detail.label}</span>
+                  <span className="text-slate-200 light:text-slate-800">{detail.explanation}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
       {/* Analytical Factor Metrics & Reasoning Link */}
       <div className="pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3 light:border-slate-200">
         <div className="flex flex-wrap items-center gap-2 text-xs">

@@ -26,6 +26,7 @@ import { selectUnifiedConfidenceProjection } from './confidenceCompletenessProje
 import {
   buildUserFacingAssessment,
   ENGLISH_USER_FACING_COPY,
+  type UserFacingAssessment,
   type UserFacingCopyProvider
 } from '../life-analysis/userFacingInterpretation';
 import {
@@ -228,6 +229,8 @@ export type WealthEvidenceViewModel = UserFacingEvidence;
 export interface WealthConclusionViewModel {
   readonly headline?: string;
   readonly statement?: string;
+  /** Structured, localized explanation of distinct canonical assessment axes. */
+  readonly assessment?: UserFacingAssessment;
   readonly confidence: ProductConfidence;
   readonly integratedSynthesisAvailable: boolean;
   /**
@@ -507,6 +510,7 @@ export function selectWealthViewModel(
   const conclusion: WealthConclusionViewModel = {
     headline: wealth.synthesis?.headline ?? wealth.overall.headline,
     statement: assessment.summary,
+    assessment,
     confidence: wealth.overall.confidence,
     integratedSynthesisAvailable: Boolean(
       wealth.synthesis?.overallStatus ||
