@@ -179,7 +179,7 @@ describe('BirthFormModal saved chart profiles', () => {
     expect(screen.queryByText(/Profile limit reached/)).not.toBeInTheDocument();
   });
 
-  it('ignores stale warning-close timers and announces the active warning after dialog close', () => {
+  it('ignores stale warning-close timers and announces the active warning after dialog close', async () => {
     vi.useFakeTimers();
     const service = {
       listProfiles: () => ({ ok: true as const, value: [] }),
@@ -217,6 +217,9 @@ describe('BirthFormModal saved chart profiles', () => {
 
     act(() => vi.advanceTimersByTime(800));
     expect(onClose).toHaveBeenCalledOnce();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2000);
+    });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent('Profile limit reached');
     view.unmount();
