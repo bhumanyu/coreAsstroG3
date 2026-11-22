@@ -15,6 +15,19 @@ async function openHome(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { name: 'Daily Snapshot' })).toBeVisible({ timeout: 120_000 });
 }
 
+async function goToOverview(page: Page): Promise<void> {
+  try {
+    await expect(page.getByRole('dialog')).toBeHidden({ timeout: 15_000 });
+  } catch (error) {
+    const dialogText = await page.getByRole('dialog').innerText().catch(() => '<unavailable>');
+    throw new Error(`Birth dialog did not close. Dialog content:\n${dialogText}`, { cause: error });
+  }
+  const analysisHeading = page.getByRole('heading', { name: 'Unified Life Domain Analysis' });
+  if (await analysisHeading.isVisible()) return;
+  await page.getByRole('button', { name: 'View full chart summary' }).click();
+  await expect(analysisHeading).toBeVisible({ timeout: 120_000 });
+}
+
 async function openApp(page: Page): Promise<void> {
   await openHome(page);
   const analysisHeading = page.getByRole('heading', { name: 'Unified Life Domain Analysis' });
@@ -26,7 +39,7 @@ async function openApp(page: Page): Promise<void> {
   if (!(await analysisHeading.isVisible())) {
     await submitBirthDetails(page);
   }
-  await expect(analysisHeading).toBeVisible({ timeout: 120_000 });
+  await goToOverview(page);
 }
 
 async function openBirthDialog(page: Page): Promise<void> {
@@ -60,10 +73,11 @@ async function fillBirthDetails(
   await page.locator('#birth-time-zone').fill(options.timeZone ?? DEFAULT_BIRTH_DETAILS.timeZone);
   await page.getByPlaceholder('e.g. 23.1793').fill(options.latitude ?? DEFAULT_BIRTH_DETAILS.latitude);
   await page.getByPlaceholder('e.g. 75.7849').fill(options.longitude ?? DEFAULT_BIRTH_DETAILS.longitude);
-  await page.getByRole('dialog').locator('select').selectOption('LAHIRI');
+  await page.getByRole('dialog').locator('select').last().selectOption('LAHIRI');
   await page.getByPlaceholder('e.g. Ujjain, Muzaffarpur, London...').fill(
     options.placeOfBirth ?? DEFAULT_BIRTH_DETAILS.placeOfBirth
   );
+  await expect(page.getByLabel('Birth date and time')).toHaveValue(options.dateTime ?? DEFAULT_BIRTH_DETAILS.dateTime);
 }
 
 async function submitBirthDetails(
@@ -80,11 +94,24 @@ async function submitBirthDetails(
   await openBirthDialog(page);
   await fillBirthDetails(page, options);
   await page.getByRole('button', { name: 'Calculate Chart' }).click();
-  await expect(page.getByRole('heading', { name: 'Unified Life Domain Analysis' })).toBeVisible({ timeout: 120_000 });
+  await goToOverview(page);
 }
 
 async function navigate(page: any, label: string): Promise<void> {
-  await page.getByRole('button', { name: label, exact: true }).click();
+  if (label === 'Detailed Analysis') {
+    await page.getByRole('button', { name: 'Report', exact: true }).click();
+    return;
+  }
+  const group = 'Insights';
+  const groupButton = page.getByRole('button', { name: group, exact: true }).last();
+  await groupButton.click();
+  const item = page.getByRole('menuitem', { name: label, exact: true });
+  if (await item.isVisible()) {
+    await item.click();
+    return;
+  }
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: label, exact: true }).last().click();
 }
 
 async function selectPeriodByRelation(page: any, relation: 'Past' | 'Current' | 'Future'): Promise<void> {
@@ -106,7 +133,7 @@ async function selectPeriodByRelation(page: any, relation: 'Past' | 'Current' | 
 
   await page.locator('#antardasha-select').selectOption(antardasha);
   await page.getByRole('button', { name: 'Analyze Selected Period' }).click();
-  await expect(page.getByText('Selected Period Analysis')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText('Selected Period Analysis', { exact: true })).toBeVisible({ timeout: 60_000 });
 }
 
 test('E08-S01 first-time user enters exact birth details and reaches the canonical overview', async ({ page }) => {
@@ -125,6 +152,7 @@ test('E08-S02 editing birth details recalculates rather than retaining the previ
   await openBirthDialog(page);
   await page.getByPlaceholder('e.g. CoreAstro Test Vector 1').fill('Chart B');
   await page.getByLabel('Birth date and time').fill('1991-06-16T11:31');
+  await expect(page.getByLabel('Birth date and time')).toHaveValue('1991-06-16T11:31');
   await page.getByRole('button', { name: 'Calculate Chart' }).click();
   await expect(page.getByText('Chart B', { exact: true }).first()).toBeVisible({ timeout: 120_000 });
   await expect(page.getByText('Chart A', { exact: true })).toHaveCount(0);
@@ -139,7 +167,7 @@ test('E08-S03 manual IANA timezone resolution is explicit before chart calculati
   await page.locator('#birth-time-zone').fill('Asia/Kolkata');
   await expect(page.getByText(/Resolved instant:/)).toBeVisible();
   await page.getByRole('button', { name: 'Calculate Chart' }).click();
-  await expect(page.getByRole('heading', { name: 'Unified Life Domain Analysis' })).toBeVisible({ timeout: 120_000 });
+  await goToOverview(page);
 });
 
 test('E08-S04 invalid birth date is blocked before analysis', async ({ page }) => {
@@ -168,7 +196,7 @@ test('E08-S05 ambiguous daylight-saving birth time requires the user to select t
   await ambiguity.selectOption({ index: 1 });
   await expect(page.getByText(/Selected instant:/)).toBeVisible();
   await page.getByRole('button', { name: 'Calculate Chart' }).click();
-  await expect(page.getByRole('heading', { name: 'Unified Life Domain Analysis' })).toBeVisible({ timeout: 120_000 });
+  await goToOverview(page);
 });
 
 test('E08-EXTRA-01 completed chart is shown in Overview with its natal sign positions', async ({ page }) => {
@@ -215,21 +243,21 @@ test('E08-S09 past Mahadasha–Antardasha selection produces a qualified period 
   // Fill place last: autocomplete results may overlay fields below it.
   await page.getByPlaceholder('e.g. Ujjain, Muzaffarpur, London...').fill('Greenwich, London, UK');
   await page.getByRole('button', { name: 'Calculate Chart' }).click();
-  await expect(page.getByRole('heading', { name: 'Unified Life Domain Analysis' })).toBeVisible({ timeout: 120_000 });
+  await goToOverview(page);
   await selectPeriodByRelation(page, 'Past');
-  await expect(page.getByText('PAST', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText('Past', { exact: true }).first()).toBeVisible();
 });
 
 test('E08-S10 current Mahadasha–Antardasha selection produces a qualified period report', async ({ page }) => {
   await openApp(page);
   await selectPeriodByRelation(page, 'Current');
-  await expect(page.getByText('CURRENT', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText('Current', { exact: true }).first()).toBeVisible();
 });
 
 test('E08-S11 future Mahadasha–Antardasha selection produces a qualified period report', async ({ page }) => {
   await openApp(page);
   await selectPeriodByRelation(page, 'Future');
-  await expect(page.getByText('FUTURE', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText('Future', { exact: true }).first()).toBeVisible();
 });
 
 test('E08-S12 Career-only partial evidence remains visible without requiring Wealth conclusions', async ({ page }) => {
@@ -245,7 +273,7 @@ test('E08-S12 Career-only partial evidence remains visible without requiring Wea
   // Fill place last: autocomplete results may overlay fields below it.
   await page.getByPlaceholder('e.g. Ujjain, Muzaffarpur, London...').fill('New Delhi, India');
   await page.getByRole('button', { name: 'Calculate Chart' }).click();
-  await expect(page.getByRole('heading', { name: 'Unified Life Domain Analysis' })).toBeVisible({ timeout: 120_000 });
+  await goToOverview(page);
   await navigate(page, 'Career');
   await expect(page.getByRole('heading', { name: 'Career & Professional Trajectory' })).toBeVisible();
   await expect(page.locator('#career-pathways')).toContainText(/PARTIAL|UNAVAILABLE|NOT_IDENTIFIED|CONDITIONAL|INSUFFICIENT_DATA|UNRESOLVED/i);
@@ -264,19 +292,21 @@ test('E08-S13 Wealth-only partial evidence remains visible without requiring Car
   // Fill place last: autocomplete results may overlay fields below it.
   await page.getByPlaceholder('e.g. Ujjain, Muzaffarpur, London...').fill('Greenwich, London, UK');
   await page.getByRole('button', { name: 'Calculate Chart' }).click();
-  await expect(page.getByRole('heading', { name: 'Unified Life Domain Analysis' })).toBeVisible({ timeout: 120_000 });
+  await goToOverview(page);
   await navigate(page, 'Wealth');
   await expect(page.getByRole('heading', { name: 'Wealth & Financial Prosperity' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Hora (D2) Divisional Alignment' })).toBeVisible();
   await expect(page.getByText(/D2 calculation and interpretation have not passed independent validation/)).toBeVisible();
 });
 
-test('E08-S14 AI narrative unavailability does not replace selected-period deterministic analysis', async ({ page }) => {
+test('E08-S14 selected-period AI status is surfaced without replacing deterministic analysis', async ({ page }) => {
   await openApp(page);
   await selectPeriodByRelation(page, 'Current');
-  await expect(page.getByText('Selected Period Analysis')).toBeVisible();
-  await expect(page.getByText(/AI Narrative Unavailable|AI Explanation|Partial Explanation/).first()).toBeVisible();
-  await expect(page.getByText('Selected Period Analysis')).toBeVisible();
+  await expect(page.getByText('Selected Period Analysis', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Technical evidence' }).click();
+  await expect(page.getByText('AI explanation status')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText(/AI provider|Success|Partial|Error|Unavailable/).first()).toBeVisible();
+  await expect(page.getByText('Selected Period Analysis', { exact: true })).toBeVisible();
 });
 
 test('E08-S15 saved chart profiles survive reload and can be restored', async ({ page }) => {
@@ -285,14 +315,14 @@ test('E08-S15 saved chart profiles survive reload and can be restored', async ({
   await page.getByPlaceholder('e.g. CoreAstro Test Vector 1').fill('E08 Persistent Profile');
   await page.getByRole('checkbox', { name: /save as chart profile/i }).check();
   await page.getByRole('button', { name: 'Calculate Chart' }).click();
-  await expect(page.getByRole('heading', { name: 'Unified Life Domain Analysis' })).toBeVisible({ timeout: 120_000 });
+  await goToOverview(page);
 
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Unified Life Domain Analysis' })).toBeVisible({ timeout: 120_000 });
   await openBirthDialog(page);
   await page.getByRole('button', { name: 'E08 Persistent Profile', exact: true }).click();
+  await expect(page.getByPlaceholder('e.g. CoreAstro Test Vector 1')).toHaveValue('E08 Persistent Profile');
   await page.getByRole('button', { name: 'Calculate Chart' }).click();
-  await expect(page.getByRole('heading', { name: 'Unified Life Domain Analysis' })).toBeVisible({ timeout: 120_000 });
+  await goToOverview(page);
 });
 
 test('E08-S16 share-link recipient preview requires explicit load before replacing chart inputs', async ({ page }) => {
@@ -301,9 +331,12 @@ test('E08-S16 share-link recipient preview requires explicit load before replaci
   const shareUrl = '/#chart=v1.eyJ2ZXJzaW9uIjoxLCJkYXRlVGltZVN0ciI6IjIwMjQtMDUtMTVUMTI6MDA6MDBaIiwidGltZVpvbmUiOiJVVEMiLCJsYXRpdHVkZSI6MjMuMTc5MywibG9uZ2l0dWRlIjo3NS43ODQ5LCJheWFuYW1zYSI6IkxBSElSSSJ9';
   const recipient = await page.context().newPage();
   await recipient.goto(shareUrl);
+  await recipient.getByRole('button', { name: 'Insights', exact: true }).last().click();
+  await recipient.getByRole('menuitem', { name: 'Overview', exact: true }).click();
   await expect(recipient.getByText(/A shared chart is available to load/)).toBeVisible({ timeout: 120_000 });
   await recipient.getByRole('button', { name: 'Load shared chart inputs' }).click();
-  await expect(recipient.getByRole('heading', { name: 'Unified Life Domain Analysis' })).toBeVisible({ timeout: 120_000 });
+  const recipientHeading = recipient.getByRole('heading', { name: 'Unified Life Domain Analysis' });
+  await expect(recipientHeading).toBeVisible({ timeout: 120_000 });
   await recipient.close();
 });
 
@@ -334,5 +367,12 @@ test('E08-EXTRA-02 out-of-range birth coordinates are blocked and can be correct
   await expect(page.getByText(/Latitude must be between -90 and 90/)).toBeVisible();
   await latitude.fill('23.1793');
   await page.getByRole('button', { name: 'Calculate Chart' }).click();
-  await expect(page.getByRole('heading', { name: 'Unified Life Domain Analysis' })).toBeVisible({ timeout: 120_000 });
+  await goToOverview(page);
+});
+
+test('E08-S19 reasoning AI explanation stays subordinate and exposes provider metadata', async ({ page }) => {
+  await openApp(page);
+  await navigate(page, 'Why This Result?');
+  await expect(page.getByText('AI Explanation').first()).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText(/LOCAL_ONLY|Deterministic Commentary|Unavailable|Error|Failed|Partial|AVAILABLE/i).first()).toBeVisible();
 });

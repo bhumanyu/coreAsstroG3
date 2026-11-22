@@ -40,6 +40,29 @@ function createTestOptions(
   };
 }
 
+function createStructuredTestRouter(
+  structuredOutput: Record<string, unknown>,
+  responseOverrides: { content?: string; warnings?: readonly string[] } = {}
+): AiRouter {
+  return {
+    route: async (request: AiRequest) => ({
+      requestId: request.requestId,
+      response: {
+        format: 'STRUCTURED' as const,
+        content: responseOverrides.content ?? '',
+        structuredOutput,
+        warnings: responseOverrides.warnings ?? []
+      },
+      providerId: 'gate4-test-provider',
+      providerName: 'Gate 4 test provider',
+      providerKind: 'LOCAL_RULES' as const,
+      routingMode: 'LOCAL_ONLY' as const,
+      fallbackUsed: false,
+      selectionReason: 'TASK_MATCH' as const
+    })
+  } as unknown as AiRouter;
+}
+
 describe('runAiExplanation', () => {
   it('uses a configured remote provider first and falls back to local rules on failure', async () => {
     const remoteProvider: AiProvider = {
@@ -518,7 +541,7 @@ describe('runAiExplanation', () => {
     expect(result.kind).toBe('ERROR');
   });
 
-  it('adds fallback warning when structured output is provided but malformed', async () => {
+  it('rejects malformed structured output even when textual fallback content is present', async () => {
     const mockRouter: any = {
       route: async () => ({
         response: {
@@ -543,12 +566,12 @@ describe('runAiExplanation', () => {
       router: mockRouter
     }));
 
-    expect(result.kind).toBe('SUCCESS');
-    if (result.kind === 'SUCCESS') {
-      expect(result.status).toBe('PARTIAL');
-      expect(result.conclusion).toBe('Plain text fallback synthesis.');
+    expect(result.kind).toBe('ERROR');
+    if (result.kind === 'ERROR') {
+      expect(result.status).toBe('ERROR');
+      expect(result.message).toBe('AI explanation returned an invalid structured response.');
       expect(result.warnings).toContain(
-        'Structured AI explanation was unavailable; displaying the available textual explanation.'
+        'Malformed structured AI output was rejected; canonical results remain unchanged.'
       );
       expect(result.warnings).toContain('Provider warning');
     }
@@ -607,7 +630,7 @@ describe('runAiExplanation', () => {
         'AI explanation returned an invalid structured response.'
       );
       expect(result.warnings).toContain(
-        'Structured AI explanation was unavailable; displaying the available textual explanation.'
+        'Malformed structured AI output was rejected; canonical results remain unchanged.'
       );
       expect(result.warnings).toContain('Provider warning');
     }
@@ -835,7 +858,7 @@ describe('runAiExplanation', () => {
     // Verify success
     expect(result.kind).toBe('SUCCESS');
     if (result.kind === 'SUCCESS') {
-      expect(result.status).toBe('SUCCESS');
+      expect(result.status).toBe('PARTIAL');
 
       // Verify resolved evidence IDs are exact subset of availableEvidence
       const resolvedSupportingIds = result.supportingEvidence.map(e => e.evidence.id);
@@ -1256,10 +1279,10 @@ describe('runAiExplanation', () => {
       router: mockRouter
     }));
 
-    // Verify success
+    // Verify partial success: the referenced ambiguous ID is surfaced, not resolved.
     expect(result.kind).toBe('SUCCESS');
     if (result.kind === 'SUCCESS') {
-      expect(result.status).toBe('SUCCESS');
+      expect(result.status).toBe('PARTIAL');
 
       // The ambiguous ID SHOULD appear in unresolvedQuestions
       const unresolvedText = result.unresolvedQuestions.join(' ');
@@ -1608,9 +1631,9 @@ describe('A06 — AI execution independence and grounding', () => {
     expect(timedOut.kind).toBe('ERROR');
   });
 
-  it('rejects malformed successful structured content and preserves canonical deterministic inputs', async () => {
+  it('returns PARTIAL for unknown evidence IDs and preserves canonical deterministic inputs', async () => {
     const options = createTestOptions({ task: 'WEALTH_ANALYSIS' });
-    const originalCareer = JSON.parse(JSON.stringify(options.domainInterpretations));
+    const originalDomainInterpretations = JSON.parse(JSON.stringify(options.domainInterpretations));
     const originalLifeAnalysis = JSON.parse(JSON.stringify(options.lifeAnalysis));
     const router = {
       route: async (request: AiRequest) => ({
@@ -1640,11 +1663,14 @@ describe('A06 — AI execution independence and grounding', () => {
       router: router as unknown as AiRouter
     });
 
-    expect(result.kind).toBe('ERROR');
-    if (result.kind === 'ERROR') {
-      expect(result.message).toBe('AI explanation returned an invalid structured response.');
+    expect(result.kind).toBe('SUCCESS');
+    if (result.kind === 'SUCCESS') {
+      expect(result.status).toBe('PARTIAL');
+      expect(result.supportingEvidence).toEqual([]);
+      expect(result.unresolvedQuestions.join(' ')).toContain('UNKNOWN_GATE4_ID');
+      expect(result.warnings.join(' ')).toContain('UNKNOWN_GATE4_ID');
     }
-    expect(options.domainInterpretations).toEqual(originalCareer);
+    expect(options.domainInterpretations).toEqual(originalDomainInterpretations);
     expect(options.lifeAnalysis).toEqual(originalLifeAnalysis);
   });
 
@@ -1711,5 +1737,250 @@ describe('A06 — AI execution independence and grounding', () => {
     expect(retried.kind).toBe('SUCCESS');
     expect(JSON.parse(JSON.stringify(options.lifeAnalysis))).toEqual(originalLifeAnalysis);
     expect(JSON.parse(JSON.stringify(options.domainInterpretations))).toEqual(originalDomainInterpretations);
+  });
+
+  it('does not let provider output relabel canonical evidence polarity', async () => {
+    const options = createTestOptions({ task: 'CHART_SYNTHESIS' });
+    const context = buildProductAiContext(options.horoscope, {
+      domainInterpretations: options.domainInterpretations,
+      lifeAnalysis: options.lifeAnalysis,
+      temporalState: options.temporalState
+    });
+    const supportingEvidence = context.evidence.find((item) => item.effect === 'SUPPORT');
+    const challengingEvidence = context.evidence.find((item) => item.effect === 'CHALLENGE');
+    expect(supportingEvidence).toBeDefined();
+    expect(challengingEvidence).toBeDefined();
+
+    const result = await runAiExplanation({
+      ...options,
+      router: createStructuredTestRouter({
+        status: 'SUCCESS',
+        conclusion: 'The provider attempted to swap evidence polarity.',
+        supportingEvidenceIds: [challengingEvidence!.id],
+        challengingEvidenceIds: [supportingEvidence!.id],
+        unresolvedQuestions: [],
+        warnings: []
+      })
+    });
+
+    expect(result.kind).toBe('SUCCESS');
+    if (result.kind === 'SUCCESS') {
+      expect(result.status).toBe('PARTIAL');
+      expect(result.supportingEvidence).toEqual([]);
+      expect(result.challengingEvidence).toEqual([]);
+      const unresolvedText = result.unresolvedQuestions.join(' ');
+      expect(unresolvedText).toContain(challengingEvidence!.id);
+      expect(unresolvedText).toContain(supportingEvidence!.id);
+      expect(result.warnings.join(' ')).toContain(challengingEvidence!.id);
+      expect(result.warnings.join(' ')).toContain(supportingEvidence!.id);
+    }
+  });
+
+  it('isolates Career and Wealth evidence namespaces for domain tasks', async () => {
+    const options = createTestOptions({ task: 'CAREER_ANALYSIS' });
+    const context = buildProductAiContext(options.horoscope, {
+      domainInterpretations: options.domainInterpretations,
+      lifeAnalysis: options.lifeAnalysis,
+      temporalState: options.temporalState
+    });
+    const careerProjection = context.domainInterpretations?.find((item) => item.domain === 'CAREER');
+    const wealthProjection = context.domainInterpretations?.find((item) => item.domain === 'WEALTH');
+    const careerIds = new Set([
+      ...(careerProjection?.evidenceOccurrenceIds ?? []),
+      ...(careerProjection?.evidenceIdentityKeys ?? []),
+      ...(careerProjection?.evidence.map((item) => item.id) ?? [])
+    ]);
+    const wealthIds = new Set([
+      ...(wealthProjection?.evidenceOccurrenceIds ?? []),
+      ...(wealthProjection?.evidenceIdentityKeys ?? []),
+      ...(wealthProjection?.evidence.map((item) => item.id) ?? [])
+    ]);
+    const careerEvidence = context.evidence.find((item) => careerIds.has(item.id));
+    const wealthEvidence = context.evidence.find((item) => wealthIds.has(item.id));
+    expect(careerEvidence).toBeDefined();
+    expect(wealthEvidence).toBeDefined();
+
+    const careerResult = await runAiExplanation({
+      ...options,
+      router: createStructuredTestRouter({
+        status: 'SUCCESS',
+        conclusion: 'Career explanation must not cite Wealth-owned evidence.',
+        supportingEvidenceIds: [wealthEvidence!.id],
+        challengingEvidenceIds: [],
+        unresolvedQuestions: [],
+        warnings: []
+      })
+    });
+    expect(careerResult.kind).toBe('SUCCESS');
+    if (careerResult.kind === 'SUCCESS') {
+      expect(careerResult.status).toBe('PARTIAL');
+      expect(careerResult.supportingEvidence).toEqual([]);
+      expect(careerResult.unresolvedQuestions.join(' ')).toContain(wealthEvidence!.id);
+    }
+
+    const wealthResult = await runAiExplanation({
+      ...options,
+      task: 'WEALTH_ANALYSIS',
+      router: createStructuredTestRouter({
+        status: 'SUCCESS',
+        conclusion: 'Wealth explanation must not cite Career-owned evidence.',
+        supportingEvidenceIds: [careerEvidence!.id],
+        challengingEvidenceIds: [],
+        unresolvedQuestions: [],
+        warnings: []
+      })
+    });
+    expect(wealthResult.kind).toBe('SUCCESS');
+    if (wealthResult.kind === 'SUCCESS') {
+      expect(wealthResult.status).toBe('PARTIAL');
+      expect(wealthResult.supportingEvidence).toEqual([]);
+      expect(wealthResult.unresolvedQuestions.join(' ')).toContain(careerEvidence!.id);
+    }
+  });
+
+  it('keeps canonical Career, Wealth, and Dasha inputs byte-identical across AI outcomes', async () => {
+    const options = createTestOptions({ task: 'CHART_SYNTHESIS' });
+    const canonicalSnapshot = () => JSON.stringify({
+      domainInterpretations: options.domainInterpretations,
+      lifeAnalysis: options.lifeAnalysis,
+      temporalState: options.temporalState
+    });
+    const before = canonicalSnapshot();
+
+    const success = await runAiExplanation({
+      ...options,
+      router: createStructuredTestRouter({
+        status: 'SUCCESS',
+        conclusion: 'Deterministic canonical inputs remain authoritative.',
+        supportingEvidenceIds: [],
+        challengingEvidenceIds: [],
+        unresolvedQuestions: [],
+        warnings: []
+      })
+    });
+    expect(success.kind).toBe('SUCCESS');
+    expect(canonicalSnapshot()).toBe(before);
+
+    const partial = await runAiExplanation({
+      ...options,
+      router: createStructuredTestRouter({
+        status: 'SUCCESS',
+        conclusion: 'Unknown evidence is omitted without changing canonical inputs.',
+        supportingEvidenceIds: ['UNKNOWN_GATE4_PARTIAL_ID'],
+        challengingEvidenceIds: [],
+        unresolvedQuestions: [],
+        warnings: []
+      })
+    });
+    expect(partial.kind).toBe('SUCCESS');
+    if (partial.kind === 'SUCCESS') expect(partial.status).toBe('PARTIAL');
+    expect(canonicalSnapshot()).toBe(before);
+
+    const failure = await runAiExplanation({
+      ...options,
+      router: { route: async () => { throw new Error('controlled AI failure'); } } as unknown as AiRouter
+    });
+    expect(failure.kind).toBe('ERROR');
+    expect(canonicalSnapshot()).toBe(before);
+
+    const timeout = await runAiExplanation({
+      ...options,
+      providerTimeoutMs: 5,
+      router: { route: () => new Promise<never>(() => undefined) } as unknown as AiRouter
+    });
+    expect(timeout.kind).toBe('ERROR');
+    expect(canonicalSnapshot()).toBe(before);
+  });
+
+  it('passes canonical Dasha and selected-period identities to the AI context unchanged', async () => {
+    const selectedPeriod: any = {
+      synthesisVersion: 'PBA-06-v1',
+      period: {
+        selectedPeriodId: 'gate4-selected-period',
+        mahadashaId: 'gate4-md-id',
+        mahadashaPlanet: 'JUPITER',
+        antardashaId: 'gate4-ad-id',
+        antardashaPlanet: 'VENUS',
+        interval: { start: '2030-01-01T00:00:00Z', end: '2031-01-01T00:00:00Z' },
+        analysisAsOf: '2024-01-01T00:00:00Z',
+        temporalRelation: 'FUTURE'
+      },
+      natalBaseline: {},
+      career: { qualificationBasis: 'PROXY_DIRECTION', expressions: [], diagnostics: [] },
+      wealth: {
+        dimensions: {
+          ACCUMULATION: { dimension: 'ACCUMULATION', effect: 'UNKNOWN', dataStatus: 'COMPLETE', linkedLevels: [], diagnostics: [], promiseEvidenceIds: [], dashaRuleReferences: [] },
+          GAINS: { dimension: 'GAINS', effect: 'UNKNOWN', dataStatus: 'COMPLETE', linkedLevels: [], diagnostics: [], promiseEvidenceIds: [], dashaRuleReferences: [] },
+          FORTUNE: { dimension: 'FORTUNE', effect: 'UNKNOWN', dataStatus: 'COMPLETE', linkedLevels: [], diagnostics: [], promiseEvidenceIds: [], dashaRuleReferences: [] },
+          SPECULATION: { dimension: 'SPECULATION', effect: 'UNKNOWN', dataStatus: 'COMPLETE', linkedLevels: [], diagnostics: [], promiseEvidenceIds: [], dashaRuleReferences: [] }
+        },
+        diagnostics: []
+      },
+      evidence: [],
+      supportingEvidenceIds: [],
+      challengingEvidenceIds: [],
+      missingInputs: [],
+      diagnostics: [],
+      provenance: {
+        career: { status: 'PRESENT', version: 'PBA-04-v1', qualificationBasis: 'PROXY_DIRECTION' },
+        wealth: { status: 'PRESENT', version: 'PBA-05-v1' }
+      },
+      availableEvidence: []
+    };
+    const options = createTestOptions({
+      task: 'SELECTED_PERIOD_ANALYSIS',
+      selectedPeriod
+    });
+    let capturedContext: AiRequest['context'] | undefined;
+    const router = {
+      route: async (request: AiRequest) => {
+        capturedContext = request.context;
+        return {
+          requestId: request.requestId,
+          response: {
+            format: 'STRUCTURED' as const,
+            content: '',
+            structuredOutput: {
+              status: 'SUCCESS',
+              conclusion: 'Selected-period identity is passed through deterministically.',
+              supportingEvidenceIds: [],
+              challengingEvidenceIds: [],
+              unresolvedQuestions: [],
+              warnings: []
+            },
+            warnings: []
+          },
+          providerId: 'gate4-identity-test',
+          providerName: 'Gate 4 identity test',
+          providerKind: 'LOCAL_RULES' as const,
+          routingMode: 'LOCAL_ONLY' as const,
+          fallbackUsed: false,
+          selectionReason: 'TASK_MATCH' as const
+        };
+      }
+    } as unknown as AiRouter;
+
+    const result = await runAiExplanation({ ...options, router });
+    expect(result.kind).toBe('SUCCESS');
+    expect(capturedContext).toBeDefined();
+    expect(capturedContext!.dasha.asOf).toBe(options.temporalState.asOf);
+    const activeDasha = options.temporalState.dashaInterpretation?.current
+      ?? options.temporalState.dashaInterpretation?.activePeriods;
+    expect(activeDasha).toBeDefined();
+    expect(capturedContext!.dasha.active).toEqual({
+      mahadasha: activeDasha!.mahadasha.planet,
+      antardasha: activeDasha!.antardasha.planet,
+      pratyantardasha: activeDasha!.pratyantardasha.planet
+    });
+    expect(capturedContext!.selectedPeriod).toMatchObject({
+      selectedPeriodId: 'gate4-selected-period',
+      mahadashaId: 'gate4-md-id',
+      mahadashaPlanet: 'JUPITER',
+      antardashaId: 'gate4-ad-id',
+      antardashaPlanet: 'VENUS',
+      interval: { start: '2030-01-01T00:00:00Z', end: '2031-01-01T00:00:00Z' },
+      analysisAsOf: '2024-01-01T00:00:00Z',
+      temporalRelation: 'FUTURE'
+    });
   });
 });

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Sparkles, Brain, AlertCircle } from 'lucide-react';
 import type { AiExplanationResult } from '../../ai/browser';
 import { AiExplanationEvidenceList } from '../ai/AiExplanationEvidenceList';
+import { enumLabel } from '../../i18n/enumLabels';
 
 interface AiExplanationSectionProps {
   readonly explanation?: AiExplanationResult;
@@ -12,6 +13,7 @@ export const AiExplanationSection: React.FC<AiExplanationSectionProps> = ({
   explanation
 }) => {
   const { t } = useTranslation('reports');
+  const { t: tEnum } = useTranslation('enums');
   if (!explanation) {
     return (
       <section
@@ -39,6 +41,18 @@ export const AiExplanationSection: React.FC<AiExplanationSectionProps> = ({
         <p className="text-xs text-slate-300 leading-relaxed">
           {t('lifeAnalysis.aiError', { message: explanation.message })}
         </p>
+        {explanation.warnings.length > 0 && (
+          <div className="space-y-1 pt-1">
+            <h3 className="text-xs font-semibold uppercase tracking-wider font-mono-code text-amber-300">
+              {t('lifeAnalysis.aiWarnings')}
+            </h3>
+            <ul className="space-y-1 text-xs text-slate-300">
+              {explanation.warnings.map((warning) => (
+                <li key={warning}>{warning}</li>
+              ))}
+            </ul>
+          </div>
+        )}
       </section>
     );
   }
@@ -80,6 +94,23 @@ export const AiExplanationSection: React.FC<AiExplanationSectionProps> = ({
         </div>
       </div>
 
+      <div className="flex flex-wrap gap-2 text-[11px] font-mono-code text-slate-400">
+        <span className="px-2 py-1 rounded bg-slate-950 border border-slate-800">
+          {t('lifeAnalysis.aiProvider', { provider: explanation.providerName })}
+        </span>
+        <span className="px-2 py-1 rounded bg-slate-950 border border-slate-800">
+          {t('lifeAnalysis.aiStatus', { status: enumLabel(tEnum, 'selectedPeriodAiStatus', explanation.status) })}
+        </span>
+        <span className="px-2 py-1 rounded bg-slate-950 border border-slate-800">
+          {t('lifeAnalysis.aiMode', { mode: explanation.routingMode })}
+        </span>
+        {explanation.promptVersion && (
+          <span className="px-2 py-1 rounded bg-slate-950 border border-slate-800">
+            {t('lifeAnalysis.aiPromptVersion', { version: explanation.promptVersion })}
+          </span>
+        )}
+      </div>
+
       {/* Conclusion Statement */}
       <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-5 space-y-2">
         <h3 className="text-xs font-semibold uppercase tracking-wider font-mono-code text-purple-400 flex items-center gap-1.5">
@@ -90,6 +121,32 @@ export const AiExplanationSection: React.FC<AiExplanationSectionProps> = ({
           {explanation.conclusion}
         </p>
       </div>
+
+      {explanation.unresolvedQuestions.length > 0 && (
+        <div className="rounded-xl border border-amber-500/20 bg-amber-950/10 p-4 space-y-2">
+          <h3 className="text-xs font-semibold uppercase tracking-wider font-mono-code text-amber-300">
+            {t('lifeAnalysis.aiUnresolvedReferences')}
+          </h3>
+          <ul className="space-y-1 text-xs text-slate-300">
+            {explanation.unresolvedQuestions.map((question) => (
+              <li key={question}>{question}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {explanation.warnings.length > 0 && (
+        <div className="rounded-xl border border-amber-500/20 bg-amber-950/10 p-4 space-y-2">
+          <h3 className="text-xs font-semibold uppercase tracking-wider font-mono-code text-amber-300">
+            {t('lifeAnalysis.aiWarnings')}
+          </h3>
+          <ul className="space-y-1 text-xs text-slate-300">
+            {explanation.warnings.map((warning) => (
+              <li key={warning}>{warning}</li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {/* Supporting / Challenging Evidence Lists */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

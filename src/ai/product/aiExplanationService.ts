@@ -151,11 +151,12 @@ export async function runAiExplanation(
 
     return mapRoutingResultToViewModel(
       routingResult,
-      context.evidence,
-      context.selectedPeriod,
+      context,
       options.task,
       AI_EXPLANATION_PROMPT_VERSION,
-      new Set(context.career?.canonicalC11?.canonicalEvidenceIds ?? [])
+      taskAllowsCareerCanonicalIdentity(options.task)
+        ? new Set(context.career?.canonicalC11?.canonicalEvidenceIds ?? [])
+        : new Set<string>()
     );
   } catch (error) {
     // Use the real requestId, not evidence-IDs-as-request-id
@@ -173,12 +174,14 @@ export async function runAiExplanation(
 
 function mapRoutingResultToViewModel(
   result: AiRoutingResult,
-  evidence: readonly AiEvidence[],
-  selectedPeriod: AiContext['selectedPeriod'],
+  context: AiContext,
   task: AiTask,
   promptVersion: string,
   canonicalIdentityIds: ReadonlySet<string> = new Set()
 ): AiExplanationResult {
+  const evidence = context.evidence;
+  const selectedPeriod = context.selectedPeriod;
+  const domainEvidenceOwners = buildDomainEvidenceOwners(context.domainInterpretations);
   const rawStructured = result.response.structuredOutput;
   const structured = extractStructuredOutput(rawStructured);
   const structuredOutputWasProvided =
@@ -223,16 +226,14 @@ function mapRoutingResultToViewModel(
       });
     }
 
-    const status: 'SUCCESS' | 'PARTIAL' =
-      structured.status === 'PARTIAL' ? 'PARTIAL' : 'SUCCESS';
-
     const resolvedSupporting = resolveEvidence(
       structured.supportingEvidenceIds,
       evidence,
       selectedPeriod,
       task,
       'SUPPORTING',
-      canonicalIdentityIds
+      canonicalIdentityIds,
+      domainEvidenceOwners
     );
     const resolvedChallenging = resolveEvidence(
       structured.challengingEvidenceIds,
@@ -240,7 +241,8 @@ function mapRoutingResultToViewModel(
       selectedPeriod,
       task,
       'CHALLENGING',
-      canonicalIdentityIds
+      canonicalIdentityIds,
+      domainEvidenceOwners
     );
     const unresolvedReasonIds: string[] = [];
     const supportingReasons = (structured.supportingReasons ?? []).flatMap((reason) => {
@@ -250,7 +252,8 @@ function mapRoutingResultToViewModel(
         selectedPeriod,
         task,
         'SUPPORTING',
-        canonicalIdentityIds
+        canonicalIdentityIds,
+        domainEvidenceOwners
       );
       unresolvedReasonIds.push(...resolved.unresolvedIds);
       const unresolvedSet = new Set(resolved.unresolvedIds);
@@ -260,12 +263,21 @@ function mapRoutingResultToViewModel(
         : [];
     });
 
-    // Add unresolved IDs to unresolvedQuestions
-    const unresolvedIds = [
+    // Any unresolved, wrong-domain, or wrong-polarity reference is omitted from
+    // resolved evidence and surfaced as a partial explanation. Canonical domain
+    // inputs are never rewritten by the provider response.
+    const unresolvedIds = Array.from(new Set([
       ...resolvedSupporting.unresolvedIds,
       ...resolvedChallenging.unresolvedIds,
       ...unresolvedReasonIds
-    ];
+    ]));
+    const status: 'SUCCESS' | 'PARTIAL' =
+      structured.status === 'PARTIAL' || unresolvedIds.length > 0
+        ? 'PARTIAL'
+        : 'SUCCESS';
+    const unresolvedReferenceWarning = unresolvedIds.length > 0
+      ? [`One or more evidence references could not be resolved and were omitted: ${unresolvedIds.join(', ')}.`]
+      : [];
     const extendedUnresolvedQuestions = unresolvedIds.length > 0
       ? [
         ...structured.unresolvedQuestions,
@@ -284,9 +296,12 @@ function mapRoutingResultToViewModel(
       unresolvedQuestions: Object.freeze(extendedUnresolvedQuestions),
       warnings: mergeWarnings(
         mergedWarnings,
-        unresolvedReasonIds.length > 0
-          ? ['One or more supporting reasons referenced unresolved evidence; those references were omitted.']
-          : []
+        [
+          ...unresolvedReferenceWarning,
+          ...(unresolvedReasonIds.length > 0
+            ? ['One or more supporting reasons referenced unresolved evidence; those references were omitted.']
+            : [])
+        ]
       ),
       triggeredRuleIds: Object.freeze([...(structured.triggeredRuleIds ?? [])]),
       ...(structured.likelyThemes ? { likelyThemes: Object.freeze([...structured.likelyThemes]) } : {}),
@@ -402,13 +417,97 @@ function extractStructuredOutput(
   return undefined;
 }
 
+function taskAllowsCareerCanonicalIdentity(task: AiTask): boolean {
+  return task === 'CAREER_ANALYSIS'
+    || task === 'LIFE_ANALYSIS_EXPLANATION'
+    || task === 'CHART_SYNTHESIS'
+    || task === 'GENERAL_QUERY';
+}
+
+function buildDomainEvidenceOwners(
+  domainInterpretations: AiContext['domainInterpretations']
+): ReadonlyMap<string, ReadonlySet<string>> {
+  const owners = new Map<string, Set<string>>();
+  const addOwner = (id: string | undefined, domain: string) => {
+    const normalized = id?.trim();
+    if (!normalized) return;
+    const domains = owners.get(normalized) ?? new Set<string>();
+    domains.add(domain);
+    owners.set(normalized, domains);
+  };
+
+  for (const interpretation of domainInterpretations ?? []) {
+    for (const id of interpretation.evidenceOccurrenceIds ?? []) {
+      addOwner(id, interpretation.domain);
+    }
+    for (const id of interpretation.evidenceIdentityKeys ?? []) {
+      addOwner(id, interpretation.domain);
+    }
+    for (const evidence of interpretation.evidence ?? []) {
+      addOwner(evidence.id, interpretation.domain);
+      addOwner(evidence.identityKey, interpretation.domain);
+    }
+  }
+
+  return owners;
+}
+
+function isDomainEvidenceAllowed(
+  id: string,
+  domainEvidenceOwners: ReadonlyMap<string, ReadonlySet<string>>,
+  task: AiTask
+): boolean {
+  const targetDomain = task === 'CAREER_ANALYSIS'
+    ? 'CAREER'
+    : task === 'WEALTH_ANALYSIS'
+      ? 'WEALTH'
+      : undefined;
+  if (!targetDomain) return true;
+
+  const owners = domainEvidenceOwners.get(id);
+  return !owners || owners.has(targetDomain);
+}
+
+function selectedPeriodEvidenceMatchesRole(
+  item: AiEvidence,
+  id: string,
+  role: 'SUPPORTING' | 'CHALLENGING',
+  selectedPeriod: AiContext['selectedPeriod'],
+  task: AiTask
+): boolean {
+  const expectedEffect = role === 'SUPPORTING' ? 'SUPPORT' : 'CHALLENGE';
+  const expectedClassification = role === 'SUPPORTING' ? 'SUPPORTING' : 'CHALLENGING';
+
+  if (task === 'SELECTED_PERIOD_ANALYSIS' && selectedPeriod) {
+    const references = selectedPeriod.evidence.filter((reference) =>
+      reference.evidenceId === id || reference.identityKey === id
+    );
+    if (references.length > 0) {
+      return references.some((reference) => {
+        const classification = reference.classification
+          ?? (reference.polarity === 'SUPPORTING'
+            ? 'SUPPORTING'
+            : reference.polarity === 'CHALLENGING'
+              ? 'CHALLENGING'
+              : undefined);
+        return classification
+          ? classification === expectedClassification
+          : item.effect === expectedEffect;
+      });
+    }
+  }
+
+  return item.effect === expectedEffect;
+}
+
 function resolveEvidence(
   ids: readonly string[],
   evidence: readonly AiEvidence[],
   selectedPeriod: AiContext['selectedPeriod'],
   task: AiTask,
   role: 'SUPPORTING' | 'CHALLENGING',
-  canonicalIdentityIds: ReadonlySet<string>
+  canonicalIdentityIds: ReadonlySet<string>,
+  domainEvidenceOwners: ReadonlyMap<string, ReadonlySet<string>>
 ): { evidence: readonly AiExplanationEvidence[]; unresolvedIds: readonly string[] } {
   const evidenceById = new Map(
     evidence.map((item) => [item.id, item])
@@ -439,6 +538,11 @@ function resolveEvidence(
       continue;
     }
 
+    if (!isDomainEvidenceAllowed(id, domainEvidenceOwners, task)) {
+      unresolvedIds.push(id);
+      continue;
+    }
+
     // For SELECTED_PERIOD_ANALYSIS, look up in selectedPeriodEvidenceIndex first
     // For other tasks, validate against context.evidence
     const isCanonicalIdentityReference =
@@ -449,8 +553,12 @@ function resolveEvidence(
         ? undefined
         : evidenceById.get(id);
 
-    if (item) {
+    if (item && selectedPeriodEvidenceMatchesRole(item, id, role, selectedPeriod, task)) {
       resolved.push(Object.freeze({ evidence: item, role }));
+      continue;
+    }
+    if (item) {
+      unresolvedIds.push(id);
       continue;
     }
 
@@ -458,7 +566,9 @@ function resolveEvidence(
     // Resolve them only in the semantic identity namespace, even if the same
     // string happens to collide with an unrelated occurrence ID.
     if (isCanonicalIdentityReference) {
-      const identityMatches = evidenceByIdentityKey.get(id) ?? [];
+      const identityMatches = (evidenceByIdentityKey.get(id) ?? []).filter((identityMatch) =>
+        selectedPeriodEvidenceMatchesRole(identityMatch, id, role, selectedPeriod, task)
+      );
       if (identityMatches.length > 0) {
         for (const identityMatch of identityMatches) {
           resolved.push(Object.freeze({

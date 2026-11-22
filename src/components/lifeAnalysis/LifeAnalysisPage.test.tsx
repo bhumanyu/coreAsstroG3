@@ -493,8 +493,8 @@ describe('LifeAnalysisPage', () => {
         role: 'CHALLENGING'
       }
     ],
-    unresolvedQuestions: [],
-    warnings: [],
+    unresolvedQuestions: ['The following evidence IDs could not be resolved: UNKNOWN_GATE4_ID'],
+    warnings: ['One or more evidence references could not be resolved and were omitted: UNKNOWN_GATE4_ID.'],
     triggeredRuleIds: ['RULE-01', 'RULE-02'],
     providerId: 'local-vedic-rules',
     providerName: 'Local Vedic Rules Provider',
@@ -684,6 +684,12 @@ describe('LifeAnalysisPage', () => {
     expect(
       screen.getByText(/AI synthesized reading: The native shows profound executive career capability/i)
     ).toBeInTheDocument();
+    expect(screen.getByText('AI provider: Local Vedic Rules Provider')).toBeInTheDocument();
+    expect(screen.getByText('Explanation status: Success')).toBeInTheDocument();
+    expect(screen.getByText('Routing: LOCAL_ONLY')).toBeInTheDocument();
+    expect(screen.getByText('Unresolved evidence references')).toBeInTheDocument();
+    expect(screen.getAllByText(/UNKNOWN_GATE4_ID/).length).toBeGreaterThan(0);
+    expect(screen.getByText('AI warnings')).toBeInTheDocument();
 
     // Verify ordering: AI explanation section comes after deterministic domain-specific sections
     const headings = container.querySelectorAll('h2, h3');
