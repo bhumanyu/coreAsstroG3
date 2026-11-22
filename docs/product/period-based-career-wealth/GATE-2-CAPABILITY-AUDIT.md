@@ -10,11 +10,11 @@ This candidate preserves C11/CW-05 authority, missing-state semantics, versioned
 
 - Repository: `bhumanyu/coreAsstroG3`
 - Branch: `main`
-- Base SHA (the worktree diverged from): `11c52fdb35951ceab0086576868293d14984e51`
-- Validation state: the initial Gate-2 validation ran against the uncommitted worktree above; that worktree was not a committed candidate SHA.
-- Committed SHA under review: `b2a6989785b522e29a6896240a717702af055acb`
-- The audit document itself was committed in `b2a6989`, so its committed contents refer to the earlier pre-commit worktree explicitly rather than representing that worktree as a committed candidate.
-- Current tightening of the exact B03/B02/disclaimer assertions is an uncommitted worktree delta after `b2a6989`; it is not part of the committed SHA under review.
+- Base SHA (the earlier worktree diverged from): `11c52fdb35951ceab0086576868293d14984e51`
+- Intermediate committed SHA: `b2a6989785b522e29a6896240a717702af055acb`
+- Exact reviewed SHA: `c105eec2a7dc67e8f0080dc47820a0b8f2a754d3`
+- The committed delta `c105eec` contains the tightened B03/B02/disclaimer work described by this audit. It is not an uncommitted worktree delta.
+- The later `mainChallenges`/dedicated-disclaimer/UI correction is a worktree delta after `c105eec`; validation of that correction is worktree validation, not post-commit evidence for `c105eec`.
 - Authoritative gate: `docs/product/period-based-career-wealth/A01-RELEASE-GATES.md` §5
 - Toolchain: Node 22.20.0/npm 10.9.2 are the repository-approved versions; exact local full Gate-2 execution is recorded below.
 
@@ -49,6 +49,17 @@ Status vocabulary follows A01: PASS, FAIL, BLOCKED, NOT_RUN, NOT_APPLICABLE.
 | Full `npm test` | NOT_RUN | Not rerun after this capability/worktree change |
 | Gate-0 suite/import boundary | NOT_RUN | No Gate-0 changes or rerun in this workstream |
 | Full browser suite | NOT_RUN | The targeted browser journey was attempted earlier, and its current setup did not establish career UI; no full suite result is claimed |
+
+### B03 production-path conflict limitation
+
+The duplicate-SUN resolver test proves same-source/same-identity D10 condition
+conflict detection but is constructed directly at the resolver boundary. The
+normal `chart -> buildCareerD10Context -> resolveCareerD10Qualification` path
+currently derives one dignity/condition per D10 planet from the divisional
+horoscope, so it does not expose a duplicate fact for the same SUN/house key.
+Therefore a production-ported duplicate-SUN conflict is not claimed until an
+approved chart fixture demonstrates it. The current limitation is evidence
+coverage, not a change to the C10/C11 conclusion rules.
 
 ## Explicit deferred/blocked items
 

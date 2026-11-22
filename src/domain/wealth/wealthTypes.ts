@@ -134,6 +134,7 @@ export interface WealthConclusionData {
   readonly speculationStatus: WealthDimensionStatus;
   readonly mainStrengths: readonly string[];
   readonly mainChallenges: readonly string[];
+  readonly disclaimers: readonly string[];
   readonly d2Relationship: VargaRelationship;
   readonly d2AvailabilityReason?: string;
   readonly accumulationDashaEffect: TimingActivationEffect;

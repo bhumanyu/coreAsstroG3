@@ -186,6 +186,7 @@ export function buildLifeAnalysisViewModel(
     gainsStatus: wealthConclusionData?.gainsStatus ?? 'UNAVAILABLE',
     fortuneStatus: wealthConclusionData?.fortuneStatus ?? 'UNAVAILABLE',
     speculationStatus: wealthConclusionData?.speculationStatus ?? 'UNAVAILABLE',
+    disclaimers: wealthConclusionData?.disclaimers,
     dimensions: wealthConclusionData?.dimensions,
     dominantManifestations: wealthConclusionData?.dominantManifestations,
     headline: wealthConclusionData?.headline,

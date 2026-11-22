@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Coins,
   ShieldCheck,
@@ -37,6 +38,7 @@ export const WealthAnalysisCard: React.FC<WealthAnalysisCardProps> = ({
   why
 }) => {
   const [isWhyOpen, setIsWhyOpen] = useState(false);
+  const { t } = useTranslation('wealth');
 
   if (!detail) {
     return null;
@@ -87,6 +89,19 @@ export const WealthAnalysisCard: React.FC<WealthAnalysisCardProps> = ({
         <p className="text-xs sm:text-sm text-slate-300 light:text-slate-700 leading-relaxed font-serif-astro">
           {detail.statement}
         </p>
+      )}
+      {detail.disclaimers && detail.disclaimers.length > 0 && (
+        <section aria-label={t('scopeLimitations.title')} className="rounded-xl border border-slate-800/80 bg-slate-950/40 p-4 light:bg-slate-50 light:border-slate-200">
+          <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-300 light:text-slate-700">
+            {t('scopeLimitations.title')}
+          </h4>
+          <ul className="mt-2 space-y-1 text-[11px] leading-relaxed text-slate-400 light:text-slate-600">
+            <li>{t('scopeLimitations.exposure')}</li>
+            <li>{t('scopeLimitations.history')}</li>
+            <li>{t('scopeLimitations.capacitySuitability')}</li>
+            <li>{t('scopeLimitations.probabilityAdvice')}</li>
+          </ul>
+        </section>
       )}
 
       {/* Structural Factors — 3 Distinct Concepts: Natal Promise ≠ D2 Hora ≠ Timing */}

@@ -1118,10 +1118,17 @@ export const resources = {
         rulesNotApprovedDescription: 'No lifecycle event category is currently release-enabled. Independent event-specific rules and golden fixtures must be approved before candidate generation can start.',
         noDiagnostics: 'No diagnostics.'
       },
+      scopeLimitations: {
+        title: 'Scope & limitations',
+        exposure: 'Actual financial or trading exposure is not inferred from the chart.',
+        history: 'Actual financial or trading history is not verified.',
+        capacitySuitability: 'Financial capacity and suitability are not assessed.',
+        probabilityAdvice: 'No profit/loss probability or financial recommendation is provided.'
+      },
       disclaimers: {
         astrologicalIndication: 'Astrological indication only. This does not establish actual income, assets, debt, liquidity or investment outcomes.',
         riskSummary: 'Risk is qualitative in this interface. No risk score, capacity, suitability, financial result, or financial recommendation is calculated.',
-        speculative: 'Astrological indication only. It is not a measure of actual exposure. Actual financial or trading exposure is not inferred from the chart. Actual financial or trading history is not verified. Financial capacity and suitability are not assessed. No profit/loss probability or financial recommendation is provided.',
+        speculative: 'Astrological indication only. Actual financial or trading exposure is not inferred from the chart; actual financial or trading history is not verified. Financial capacity and suitability are not assessed. No profit/loss probability or financial recommendation is provided.',
         chartIndications: 'Chart-derived indications only; not verified income, savings, assets, or investment facts.',
         factsSeparate: 'These records are separate from astrological indications and CW-05. They do not change chart calculations, confidence, financial suitability or predictions.',
         financialValues: 'These descriptive values come from chart-derived indications. They must not be interpreted as actual income, account balances, ownership, debt or liquidity.',
@@ -3886,6 +3893,13 @@ export const resources = {
         rulesNotApproved: 'जीवन-चक्र घटना नियम जारी करने के लिए स्वीकृत नहीं हैं',
         rulesNotApprovedDescription: 'वर्तमान में जीवन-चक्र की कोई घटना श्रेणी जारी करने के लिए सक्षम नहीं है। संभावित घटनाएँ बनाना शुरू करने से पहले स्वतंत्र घटना-विशिष्ट नियमों और गोल्डन परीक्षण डेटा को स्वीकृति मिलनी चाहिए।',
         noDiagnostics: 'कोई निदान उपलब्ध नहीं।'
+      },
+      scopeLimitations: {
+        title: 'दायरा और सीमाएँ',
+        exposure: 'कुंडली से वास्तविक वित्तीय या ट्रेडिंग स्थिति का अनुमान नहीं लगाया जाता.',
+        history: 'वास्तविक वित्तीय या ट्रेडिंग इतिहास सत्यापित नहीं है.',
+        capacitySuitability: 'वित्तीय क्षमता और उपयुक्तता का आकलन नहीं किया जाता.',
+        probabilityAdvice: 'लाभ/हानि की संभावना या कोई वित्तीय अनुशंसा नहीं दी जाती.'
       },
       disclaimers: {
         astrologicalIndication: 'केवल ज्योतिषीय संकेत। इससे वास्तविक आय, संपत्ति, ऋण, नकदी उपलब्धता या निवेश परिणाम स्थापित नहीं होते।',
