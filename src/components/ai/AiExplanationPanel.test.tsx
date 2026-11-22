@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { AiExplanationPanel } from './AiExplanationPanel';
 import * as aiModule from '../../ai/browser';
 import { calculateHoroscope } from '../../engine/astroEngine';
@@ -801,29 +801,31 @@ describe('AiExplanationPanel', () => {
     });
 
     // The older Chart A request finishes after the current Chart B result.
-    resolveFirstRequest({
-      kind: 'SUCCESS',
-      requestId: 'stale-req-chart-a',
-      task: 'CHART_SYNTHESIS',
-      status: 'SUCCESS',
-      ...successfulOutcome,
-      conclusion: 'Stale Chart A explanation that should be ignored',
-      supportingEvidence: [],
-      challengingEvidence: [],
-      unresolvedQuestions: [],
-      warnings: [],
-      triggeredRuleIds: [],
-      providerId: 'local-vedic-rules',
-      providerName: 'Local Vedic Rules Provider',
-      providerKind: 'LOCAL_RULES',
-      routingMode: 'LOCAL_ONLY',
-      fallbackUsed: false,
-      selectionReason: 'ONLY_ELIGIBLE_PROVIDER',
-      generatedAt: '2026-01-01T00:00:00.000Z'
+    await act(async () => {
+      resolveFirstRequest({
+        kind: 'SUCCESS',
+        requestId: 'stale-req-chart-a',
+        task: 'CHART_SYNTHESIS',
+        status: 'SUCCESS',
+        ...successfulOutcome,
+        conclusion: 'Stale Chart A explanation that should be ignored',
+        supportingEvidence: [],
+        challengingEvidence: [],
+        unresolvedQuestions: [],
+        warnings: [],
+        triggeredRuleIds: [],
+        providerId: 'local-vedic-rules',
+        providerName: 'Local Vedic Rules Provider',
+        providerKind: 'LOCAL_RULES',
+        routingMode: 'LOCAL_ONLY',
+        fallbackUsed: false,
+        selectionReason: 'ONLY_ELIGIBLE_PROVIDER',
+        generatedAt: '2026-01-01T00:00:00.000Z'
+      });
+      await firstRequestPromise;
     });
 
     // Verify the late Chart A result neither appears nor replaces Chart B's result.
-    await new Promise((r) => setTimeout(r, 50));
     expect(
       screen.queryByText('Stale Chart A explanation that should be ignored')
     ).not.toBeInTheDocument();
@@ -879,28 +881,30 @@ describe('AiExplanationPanel', () => {
       screen.getByRole('button', { name: /generate explanation/i })
     ).toBeInTheDocument();
 
-    resolveFirstRequest({
-      kind: 'SUCCESS',
-      requestId: 'stale-req-analysis-v1',
-      task: 'CHART_SYNTHESIS',
-      status: 'SUCCESS',
-      ...successfulOutcome,
-      conclusion: 'Stale canonical analysis v1 conclusion',
-      supportingEvidence: [],
-      challengingEvidence: [],
-      unresolvedQuestions: [],
-      warnings: [],
-      triggeredRuleIds: [],
-      providerId: 'local-vedic-rules',
-      providerName: 'Local Vedic Rules Provider',
-      providerKind: 'LOCAL_RULES',
-      routingMode: 'LOCAL_ONLY',
-      fallbackUsed: false,
-      selectionReason: 'ONLY_ELIGIBLE_PROVIDER',
-      generatedAt: '2026-01-01T00:00:00.000Z'
+    await act(async () => {
+      resolveFirstRequest({
+        kind: 'SUCCESS',
+        requestId: 'stale-req-analysis-v1',
+        task: 'CHART_SYNTHESIS',
+        status: 'SUCCESS',
+        ...successfulOutcome,
+        conclusion: 'Stale canonical analysis v1 conclusion',
+        supportingEvidence: [],
+        challengingEvidence: [],
+        unresolvedQuestions: [],
+        warnings: [],
+        triggeredRuleIds: [],
+        providerId: 'local-vedic-rules',
+        providerName: 'Local Vedic Rules Provider',
+        providerKind: 'LOCAL_RULES',
+        routingMode: 'LOCAL_ONLY',
+        fallbackUsed: false,
+        selectionReason: 'ONLY_ELIGIBLE_PROVIDER',
+        generatedAt: '2026-01-01T00:00:00.000Z'
+      });
+      await firstRequestPromise;
     });
 
-    await new Promise((r) => setTimeout(r, 50));
     expect(
       screen.queryByText('Stale canonical analysis v1 conclusion')
     ).not.toBeInTheDocument();

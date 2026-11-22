@@ -3,8 +3,11 @@ import { runAiExplanation, type RunProductAiExplanationOptions } from './aiExpla
 import { calculateHoroscope } from '../../engine/astroEngine';
 import { CANONICAL_BIRTH_DETAILS } from '../../test/fixtures/canonicalChart';
 import type { Horoscope } from '../../types';
+import { listSelectableMdAdPeriods } from '../../core/analysis/selectedMdAdPeriod';
 import { createAnalysisContext } from '../../core/analysis/analysisContextFactory';
 import { mapMethodology } from '../../product/analysis/productAnalysisMapper';
+import { ProductAnalysisService } from '../../product/analysis/productAnalysisService';
+import { runLifeAnalysisProduct } from '../../product/life-analysis/lifeAnalysisProductService';
 import { resolveAnalysisTemporalState } from '../../core/analysis/resolveAnalysisTemporalState';
 import { interpretCareerV2 } from '../../domain/career/CareerDomainInterpreterV2';
 import { interpretWealthV2 } from '../../domain/wealth/WealthDomainInterpreterV2';
@@ -489,6 +492,7 @@ describe('runAiExplanation', () => {
         });
 
       for (const unresolvedId of unresolvedIds) {
+        expect(result.unresolvedQuestions.join(' ')).toContain(unresolvedId);
         const wasResolved = [
           ...result.supportingEvidence,
           ...result.challengingEvidence
@@ -1854,6 +1858,11 @@ describe('A06 — AI execution independence and grounding', () => {
     const c11EvidenceId = canonicalC11?.canonicalEvidenceIds[0];
     if (c11EvidenceId) {
       expect(capturedRequest?.traceabilityIds).toContain(c11EvidenceId);
+      expect(canonicalC11?.canonicalEvidenceIds.filter((id) => id === c11EvidenceId))
+        .toHaveLength(1);
+      expect(capturedRequest?.context.evidence.filter(
+        (item) => item.identityKey === c11EvidenceId
+      )).toHaveLength(1);
     }
     expect(capturedRequest?.traceabilityIds).toEqual(
       expect.arrayContaining([
@@ -2317,7 +2326,7 @@ describe('A06 — AI execution independence and grounding', () => {
     }
   });
 
-  it('uses the documented canonical C11 identity precedence over a colliding occurrence ID', async () => {
+  it('uses the canonical C11 namespace ahead of identity-key and occurrence namespaces', async () => {
     const options = createTestOptions({ task: 'LIFE_ANALYSIS_EXPLANATION' });
     const context = buildProductAiContext(options.horoscope, {
       domainInterpretations: options.domainInterpretations,
@@ -2331,6 +2340,7 @@ describe('A06 — AI execution independence and grounding', () => {
     const candidate = context.evidence.find((item) => item.identityKey === canonicalId);
     expect(candidate).toBeDefined();
     if (!candidate) return;
+    expect(candidate.identityKey).toBe(canonicalId);
     const owner = options.domainInterpretations.find((interpretation) =>
       interpretation.evidence.some((item) => item.identityKey === canonicalId)
     );
@@ -2493,7 +2503,110 @@ describe('A06 — AI execution independence and grounding', () => {
     expect(canonicalSnapshot()).toBe(before);
   });
 
-  it('passes canonical Dasha and selected-period identities to the AI context unchanged', async () => {
+  it('projects real product-pipeline Career, Dasha, and Wealth evidence into selected-period AI context', async () => {
+    let capturedRequest: AiRequest | undefined;
+    let resolvedEvidenceId: string | undefined;
+    const router = {
+      route: async (request: AiRequest) => {
+        capturedRequest = request;
+        const selectedPeriod = request.context.selectedPeriod;
+        const supportingReference = selectedPeriod?.evidence.find((reference) =>
+          reference.classification === 'SUPPORTING' &&
+          reference.evidenceId !== undefined &&
+          selectedPeriod.availableEvidence.some((item) => item.id === reference.evidenceId)
+        );
+        resolvedEvidenceId = supportingReference?.evidenceId;
+        expect(resolvedEvidenceId).toBeDefined();
+
+        return {
+          requestId: request.requestId,
+          response: {
+            format: 'STRUCTURED' as const,
+            content: '',
+            structuredOutput: {
+              status: 'SUCCESS',
+              conclusion: 'Projected selected-period evidence is available.',
+              supportingEvidenceIds: resolvedEvidenceId ? [resolvedEvidenceId] : [],
+              challengingEvidenceIds: [],
+              unresolvedQuestions: [],
+              warnings: []
+            },
+            warnings: []
+          },
+          providerId: 'product-pipeline-projection-test',
+          providerName: 'Product pipeline projection test',
+          providerKind: 'LOCAL_RULES' as const,
+          routingMode: 'LOCAL_ONLY' as const,
+          fallbackUsed: false,
+          selectionReason: 'TASK_MATCH' as const
+        };
+      }
+    } as unknown as AiRouter;
+
+    const service = new ProductAnalysisService({
+      calculateHoroscope,
+      runPipeline: runLifeAnalysisProduct,
+      aiRouter: router
+    });
+    const asOf = '2024-01-01T00:00:00Z';
+    await service.analyze(CANONICAL_BIRTH_DETAILS, {
+      includeAiExplanation: false,
+      asOf
+    });
+
+    const dasha = service.lastPipelineState?.temporalState?.dashaInterpretation;
+    expect(dasha).toBeDefined();
+    if (!dasha) return;
+    const selectablePeriods = listSelectableMdAdPeriods(dasha);
+    const mahadasha = selectablePeriods.mahadashas.find((period) => period.valid);
+    expect(mahadasha).toBeDefined();
+    if (!mahadasha) return;
+    const antardasha = selectablePeriods.antardashas.find(
+      (period) => period.valid && period.mahadashaId === mahadasha.id
+    );
+    expect(antardasha).toBeDefined();
+    if (!antardasha) return;
+
+    const analysis = await service.analyze(CANONICAL_BIRTH_DETAILS, {
+      includeAiExplanation: false,
+      asOf,
+      selectedPeriod: {
+        mahadashaId: mahadasha.id,
+        antardashaId: antardasha.id
+      },
+      includeSelectedPeriodAiExplanation: true
+    });
+
+    const pipelineState = service.lastPipelineState;
+    expect(pipelineState).toBeDefined();
+    if (!pipelineState) return;
+    const pipelineEvidenceIds = [
+      ...(pipelineState.career?.evidence ?? []),
+      ...(pipelineState.careerArtifacts?.careerDashaEvidence ?? []),
+      ...(pipelineState.wealth?.evidence ?? [])
+    ].map((item) => item.id);
+    const projectedEvidence = capturedRequest?.context.selectedPeriod?.availableEvidence ?? [];
+    expect(pipelineEvidenceIds.length).toBeGreaterThan(0);
+    expect(new Set(projectedEvidence.map((item) => item.id))).toEqual(
+      new Set(pipelineEvidenceIds)
+    );
+    expect(resolvedEvidenceId).toBeDefined();
+
+    expect(analysis.selectedPeriod?.status).toBe('OK');
+    if (analysis.selectedPeriod?.status === 'OK') {
+      const explanation = analysis.selectedPeriod.synthesis.aiExplanation;
+      expect(explanation?.kind).toBe('SUCCESS');
+      if (explanation?.kind === 'SUCCESS') {
+        expect(explanation.supportingEvidence).toContainEqual(
+          expect.objectContaining({
+            evidence: expect.objectContaining({ id: resolvedEvidenceId })
+          })
+        );
+      }
+    }
+  });
+
+  it('preserves canonical Dasha identities and rejects C11 IDs colliding with selected-period IDs', async () => {
     const selectedPeriod: any = {
       synthesisVersion: 'PBA-06-v1',
       period: {
