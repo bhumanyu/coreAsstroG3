@@ -395,8 +395,9 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
         </div>,
         document.body
       )}
-    <AnimatePresence>
-      {isOpen && createPortal(
+    {createPortal(
+      <AnimatePresence>
+      {isOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] overflow-y-auto"
           role="dialog"
@@ -730,10 +731,11 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
               </form>
             </div>
           </motion.div>
-        </div>,
-        document.body
+        </div>
       )}
-    </AnimatePresence>
+      </AnimatePresence>,
+      document.body
+    )}
     </>
   );
 };
