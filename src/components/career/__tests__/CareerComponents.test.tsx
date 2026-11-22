@@ -13,6 +13,8 @@ import {
   CareerEvidenceSection,
   CareerConclusionSection
 } from '../index';
+import { formatClassificationLabel, ENGLISH_USER_FACING_COPY } from '../../../product/life-analysis/userFacingInterpretation';
+import type { ActivationEffect, TransitEffect, ProductAvailability } from '../../../product/analysis/productAnalysisTypes';
 import type {
   CareerHeroViewModel,
   CareerPromiseViewModel,
@@ -28,6 +30,35 @@ import type {
 describe('Career Section Components Suite (P-UI-04)', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('en');
+  });
+
+
+  describe('Career presentation classification labels', () => {
+    it.each(['AVAILABLE', 'UNAVAILABLE', 'CONDITIONAL', 'PARTIAL'] satisfies ProductAvailability[])(
+      'has a user-facing label for availability %s',
+      value => expect(formatClassificationLabel(value)).not.toBe(ENGLISH_USER_FACING_COPY.notAssessed)
+    );
+
+    it.each([
+      'ACTIVATES', 'PARTIALLY_ACTIVATES', 'DOES_NOT_ACTIVATE', 'CHALLENGES',
+      'STRONGLY_SUPPORTS', 'SUPPORTS', 'CONTRADICTS', 'UNKNOWN',
+      'INSUFFICIENT_DATA', 'UNAVAILABLE'
+    ] satisfies ActivationEffect[])(
+      'has a user-facing label for activation effect %s',
+      value => expect(formatClassificationLabel(value)).not.toBe(ENGLISH_USER_FACING_COPY.notAssessed)
+    );
+
+    it.each([
+      'TRIGGER', 'MODIFIER', 'CHALLENGE', 'NO_MATERIAL_TRIGGER',
+      'UNKNOWN', 'INSUFFICIENT_DATA', 'UNAVAILABLE'
+    ] satisfies TransitEffect[])(
+      'has a user-facing label for transit effect %s',
+      value => expect(formatClassificationLabel(value)).not.toBe(ENGLISH_USER_FACING_COPY.notAssessed)
+    );
+
+    it('does not expose an unknown future classification value', () => {
+      expect(formatClassificationLabel('NEW_UNRECOGNIZED_VALUE')).toBe('Not assessed');
+    });
   });
 
   describe('CareerHero', () => {
@@ -604,6 +635,66 @@ describe('Career Section Components Suite (P-UI-04)', () => {
       expect(screen.queryByText(/evidence factors/)).not.toBeInTheDocument();
     });
 
+
+    it('uses the career namespace hierarchy keys for all Dasha levels in Hindi', async () => {
+      await i18n.changeLanguage('hi');
+      render(<CareerDashaSection dasha={{
+        status: 'AVAILABLE',
+        periods: ([
+          ['MD', 'PRIMARY'],
+          ['AD', 'MODIFIER'],
+          ['PD', 'REFINEMENT']
+        ] as const).map(([level, role]) => ({
+          level, role, planet: 'Jupiter', direction: 'SUPPORT',
+          effect: 'ACTIVATES', evidenceIds: [], evidence: []
+        }))
+      }} />);
+      expect(screen.getByText('महादशा (MD)')).toBeInTheDocument();
+      expect(screen.getByText('अंतर्दशा (AD)')).toBeInTheDocument();
+      expect(screen.getByText('प्रत्यंतरदशा (PD)')).toBeInTheDocument();
+      expect(screen.queryByText('ui.dasha.mahadasha')).not.toBeInTheDocument();
+    });
+
+    it.each([
+      ['UNAVAILABLE', 'Not available for this analysis'],
+      ['CONDITIONAL', 'Available with conditions'],
+      ['PARTIAL', 'Partially available']
+    ] as const)('renders the %s availability label', (status, label) => {
+      render(<CareerDashaSection dasha={{ status, periods: [] }} />);
+      expect(screen.getByText(label)).toBeInTheDocument();
+    });
+
+    it('uses a safe not-assessed fallback for an unknown activation effect', () => {
+      render(<CareerDashaSection dasha={{
+        status: 'AVAILABLE',
+        periods: [{
+          level: 'MD', planet: 'Jupiter', role: 'PRIMARY', direction: 'NEUTRAL',
+          effect: 'FUTURE_EFFECT_VALUE', evidenceIds: [], evidence: []
+        }]
+      }} />);
+      expect(screen.getByText('Not assessed')).toBeInTheDocument();
+    });
+
+    it.each([
+      ['PRIMARY', 'bg-purple-950/60'],
+      ['SUPPORTING', 'bg-emerald-950/60'],
+      ['CHALLENGING', 'bg-rose-950/60'],
+      ['MODIFIER', 'bg-amber-950/60'],
+      ['REFINEMENT', 'bg-cyan-950/60'],
+      ['CONFLICTING', 'bg-orange-950/60'],
+      ['NEUTRAL', 'bg-slate-800/60']
+    ] as const)('preserves the %s role badge visual identity', (role, expectedClass) => {
+      const roleLabel = ENGLISH_USER_FACING_COPY.evidenceRoleLabels[role];
+      render(<CareerDashaSection dasha={{
+        status: 'AVAILABLE',
+        periods: [{
+          level: 'MD', planet: 'Jupiter', role, direction: 'NEUTRAL',
+          effect: 'UNKNOWN', evidenceIds: [], evidence: []
+        }]
+      }} />);
+      expect(screen.getByText(roleLabel).closest('span')).toHaveClass(expectedClass);
+    });
+
     it('renders clean unavailable state when dasha timing is unavailable', () => {
       const dasha: CareerDashaViewModel = {
         status: 'UNAVAILABLE',
@@ -633,6 +724,26 @@ describe('Career Section Components Suite (P-UI-04)', () => {
       expect(
         screen.getByText('Saturn transits natal 3rd house triggering initiative.')
       ).toBeInTheDocument();
+    });
+
+
+    it.each([
+      ['UNAVAILABLE', 'Not available for this analysis'],
+      ['CONDITIONAL', 'Available with conditions'],
+      ['PARTIAL', 'Partially available']
+    ] as const)('renders transit %s status without raw enum text', (status, label) => {
+      render(<CareerTransitSection transit={{
+        status, effect: 'UNAVAILABLE', statement: 'Transit assessment incomplete'
+      }} />);
+      expect(screen.getByText(label)).toBeInTheDocument();
+      expect(screen.queryByText(status)).not.toBeInTheDocument();
+    });
+
+    it('uses a safe not-assessed fallback for an unknown transit effect', () => {
+      render(<CareerTransitSection transit={{
+        status: 'AVAILABLE', effect: 'FUTURE_TRANSIT_EFFECT'
+      }} />);
+      expect(screen.getByText('Not assessed')).toBeInTheDocument();
     });
 
     it('renders unavailable state when transit status is UNAVAILABLE', () => {
@@ -683,6 +794,12 @@ describe('Career Section Components Suite (P-UI-04)', () => {
   });
 
   describe('CareerEvidenceSection', () => {
+    it('renders an honest not-assessed message when no evidence is available', () => {
+      render(<CareerEvidenceSection evidence={[]} />);
+      expect(screen.getByText(ENGLISH_USER_FACING_COPY.notAssessedExplanation)).toBeInTheDocument();
+      expect(screen.queryByText('No evidence found')).not.toBeInTheDocument();
+    });
+
     it('renders evidence rules, roles, directions, source, provenance, and invokes onOpenReasoning', () => {
       const onOpenReasoning = vi.fn();
       const evidence: CareerEvidenceViewModel[] = [
