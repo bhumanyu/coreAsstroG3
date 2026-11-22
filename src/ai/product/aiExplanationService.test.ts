@@ -4,7 +4,8 @@ import { calculateHoroscope } from '../../engine/astroEngine';
 import {
   BOKARO_BIRTH_DETAILS,
   CANONICAL_BIRTH_DETAILS,
-  VAISHALI_BIRTH_DETAILS
+  VAISHALI_BIRTH_DETAILS,
+  VARUN_BIRTH_DETAILS
 } from '../../test/fixtures/canonicalChart';
 import type { Horoscope } from '../../types';
 import { listSelectableMdAdPeriods } from '../../core/analysis/selectedMdAdPeriod';
@@ -1172,6 +1173,7 @@ describe('runAiExplanation', () => {
     if (unclassifiedReferenceResult.kind === 'SUCCESS') {
       expect(unclassifiedReferenceResult.status).toBe('PARTIAL');
       expect(unclassifiedReferenceResult.supportingEvidence).toEqual([]);
+      expect(unclassifiedReferenceResult.challengingEvidence).toEqual([]);
       expect(unclassifiedReferenceResult.unresolvedQuestions.join(' ')).toContain('test-sp-evidence-1');
     }
 
@@ -2668,7 +2670,7 @@ describe('A06 — AI execution independence and grounding', () => {
     );
   });
 
-  it('table-drives source-backed selected-period resolution for each evidence collection', async () => {
+  it('resolves production evidence objects through synthetic selected-period references (resolver-level coverage)', async () => {
     const service = new ProductAnalysisService({
       calculateHoroscope,
       runPipeline: runLifeAnalysisProduct
@@ -2762,7 +2764,7 @@ describe('A06 — AI execution independence and grounding', () => {
     type EvidenceCase = {
       readonly name: string;
       readonly evidence: SourceCollection['evidence'][number];
-      readonly role: 'SUPPORTING' | 'CHALLENGING';
+      readonly syntheticPolarity: 'SUPPORTING' | 'CHALLENGING';
       readonly source: SourceCollection;
     };
     const cases: EvidenceCase[] = sourceCollections.map((source) => {
@@ -2771,7 +2773,7 @@ describe('A06 — AI execution independence and grounding', () => {
       return {
         name: source.name,
         evidence,
-        role: source.name === 'career-dasha evidence' ? 'CHALLENGING' : 'SUPPORTING',
+        syntheticPolarity: source.name === 'career-dasha evidence' ? 'CHALLENGING' : 'SUPPORTING',
         source
       };
     });
@@ -2786,15 +2788,15 @@ describe('A06 — AI execution independence and grounding', () => {
       cases.push({
         name: 'challenging reference',
         evidence: challengingEvidence,
-        role: 'CHALLENGING',
+        syntheticPolarity: 'CHALLENGING',
         source
       });
     }
 
-    for (const { name, evidence, role, source } of cases) {
+    for (const { name, evidence, syntheticPolarity, source } of cases) {
       const evidenceId = evidence.id;
-      // Vaishali's production synthesis has no qualified Career references; add a
-      // test-local reference to each real pipeline collection for resolver coverage.
+      // These four fields are manufactured for this resolver-level test. Production
+      // classification coverage is exercised by the following acceptance test.
       const selectedPeriodForCase = {
         ...selectedPeriodSynthesis.value,
         evidence: [
@@ -2803,10 +2805,10 @@ describe('A06 — AI execution independence and grounding', () => {
             (!evidence.identityKey || reference.identityKey !== evidence.identityKey)
           ),
           {
-            classification: role,
+            classification: syntheticPolarity,
             evidenceId,
             identityKey: evidence.identityKey,
-            polarity: role,
+            polarity: syntheticPolarity,
             stage: source.stage,
             provenanceStage: source.provenanceStage,
             referenceKind: 'EVIDENCE' as const
@@ -2829,8 +2831,8 @@ describe('A06 — AI execution independence and grounding', () => {
         router: createStructuredTestRouter({
           status: 'SUCCESS',
           conclusion: `Resolves deterministic ${name}.`,
-          supportingEvidenceIds: role === 'SUPPORTING' ? [evidenceId] : [],
-          challengingEvidenceIds: role === 'CHALLENGING' ? [evidenceId] : [],
+          supportingEvidenceIds: syntheticPolarity === 'SUPPORTING' ? [evidenceId] : [],
+          challengingEvidenceIds: syntheticPolarity === 'CHALLENGING' ? [evidenceId] : [],
           unresolvedQuestions: [],
           warnings: []
         })
@@ -2842,15 +2844,251 @@ describe('A06 — AI execution independence and grounding', () => {
       }
       const resolvedIds = (evidence: typeof result.supportingEvidence) =>
         evidence.map((item) => item.evidence.id);
-      const expectedCollection = role === 'SUPPORTING'
+      const expectedCollection = syntheticPolarity === 'SUPPORTING'
         ? result.supportingEvidence
         : result.challengingEvidence;
-      const oppositeCollection = role === 'SUPPORTING'
+      const oppositeCollection = syntheticPolarity === 'SUPPORTING'
         ? result.challengingEvidence
         : result.supportingEvidence;
       expect(resolvedIds(expectedCollection), name).toContain(evidenceId);
       expect(resolvedIds(oppositeCollection), name).not.toContain(evidenceId);
+
+      const wrongPolarityResult = await runAiExplanation({
+        horoscope,
+        task: 'SELECTED_PERIOD_ANALYSIS',
+        domainInterpretations: pipelineState.domainInterpretations ?? [],
+        lifeAnalysis: pipelineState.lifeAnalysis,
+        temporalState: pipelineState.temporalState,
+        selectedPeriod: selectedPeriodForCase,
+        selectedPeriodEvidence: {
+          careerEvidence: pipelineState.career?.evidence ?? [],
+          careerDashaEvidence: pipelineState.careerArtifacts?.careerDashaEvidence ?? [],
+          wealthEvidence: pipelineState.wealth?.evidence ?? []
+        },
+        router: createStructuredTestRouter({
+          status: 'SUCCESS',
+          conclusion: `Attempts to misclassify deterministic ${name}.`,
+          supportingEvidenceIds: syntheticPolarity === 'CHALLENGING' ? [evidenceId] : [],
+          challengingEvidenceIds: syntheticPolarity === 'SUPPORTING' ? [evidenceId] : [],
+          unresolvedQuestions: [],
+          warnings: []
+        })
+      });
+      expect(wrongPolarityResult.kind, name).toBe('SUCCESS');
+      if (wrongPolarityResult.kind !== 'SUCCESS') {
+        throw new Error(`Expected successful partial result for wrong-polarity ${name}.`);
+      }
+      expect(wrongPolarityResult.status, name).toBe('PARTIAL');
+      expect(wrongPolarityResult.supportingEvidence, name).toEqual([]);
+      expect(wrongPolarityResult.challengingEvidence, name).toEqual([]);
+      expect(wrongPolarityResult.unresolvedQuestions.join(' '), name).toContain(evidenceId);
     }
+  });
+
+  it('resolves production Wealth references and documents missing Career/Career-Dasha fixture coverage', async () => {
+    const asOf = '2024-01-01T00:00:00.000Z';
+    const approvedCharts = [
+      { name: 'canonical', birthDetails: CANONICAL_BIRTH_DETAILS },
+      { name: 'Vaishali', birthDetails: VAISHALI_BIRTH_DETAILS },
+      { name: 'Bokaro', birthDetails: BOKARO_BIRTH_DETAILS },
+      { name: 'Varun', birthDetails: VARUN_BIRTH_DETAILS }
+    ] as const;
+    const service = new ProductAnalysisService({
+      calculateHoroscope,
+      runPipeline: runLifeAnalysisProduct
+    });
+    const productionCategories = new Set<string>();
+    const productionPolarities = new Set<string>();
+
+    for (const chart of approvedCharts) {
+      const run = await service.analyzeRun(chart.birthDetails, {
+        includeAiExplanation: false,
+        asOf
+      });
+      const pipelineState = run.snapshot.pipelineState;
+      const horoscope = run.snapshot.horoscope;
+      if (
+        !pipelineState ||
+        !pipelineState.temporalState?.dashaInterpretation ||
+        !horoscope ||
+        !pipelineState.lifeAnalysis
+      ) {
+        throw new Error(`Expected request-local synthesis inputs for the ${chart.name} chart.`);
+      }
+
+      const temporalState = pipelineState.temporalState;
+      const lifeAnalysis = pipelineState.lifeAnalysis;
+      const dasha = temporalState.dashaInterpretation;
+      if (!dasha) throw new Error(`Expected Dasha interpretation for the ${chart.name} chart.`);
+      const activeDasha = dasha.current ?? dasha.activePeriods;
+      if (!activeDasha) throw new Error(`Expected active Dasha periods for the ${chart.name} chart.`);
+      const selectablePeriods = listSelectableMdAdPeriods(dasha);
+      const mahadasha = selectablePeriods.mahadashas.find((period) =>
+        period.valid &&
+        period.planet === activeDasha.mahadasha.planet &&
+        period.start === activeDasha.mahadasha.start &&
+        period.end === activeDasha.mahadasha.end
+      );
+      if (!mahadasha) throw new Error(`Expected selectable active Mahadasha for the ${chart.name} chart.`);
+      const antardasha = selectablePeriods.antardashas.find((period) =>
+        period.valid &&
+        period.mahadashaId === mahadasha.id &&
+        period.planet === activeDasha.antardasha.planet &&
+        period.start === activeDasha.antardasha.start &&
+        period.end === activeDasha.antardasha.end
+      );
+      if (!antardasha) throw new Error(`Expected selectable active Antardasha for the ${chart.name} chart.`);
+      const selection = {
+        mahadashaId: mahadasha.id,
+        antardashaId: antardasha.id
+      };
+
+      const selectedPeriodSynthesis = buildProductSelectedPeriodSynthesis({
+        selection,
+        context: run.snapshot.context,
+        temporalState,
+        horoscope,
+        careerArtifacts: pipelineState.careerArtifacts,
+        careerEvidence: pipelineState.career?.evidence,
+        careerDashaEvidence: pipelineState.careerArtifacts?.careerDashaEvidence,
+        wealthEvidence: pipelineState.wealth?.evidence,
+        careerBaseline: pipelineState.career?.conclusionData as CareerConclusionData | undefined,
+        wealthBaseline: pipelineState.wealth?.conclusionData as WealthConclusionData | undefined
+      });
+      if (!selectedPeriodSynthesis.ok) {
+        throw new Error(
+          `Expected production selected-period synthesis for ${chart.name}, got ${selectedPeriodSynthesis.error}.`
+        );
+      }
+
+      const sourceEvidence = {
+        career: pipelineState.career?.evidence ?? [],
+        careerDasha: pipelineState.careerArtifacts?.careerDashaEvidence ?? [],
+        wealth: pipelineState.wealth?.evidence ?? []
+      };
+      for (const reference of selectedPeriodSynthesis.value.evidence) {
+        const category = reference.provenanceStage === 'CAREER_EXPRESSION' ||
+          reference.provenanceStage === 'CAREER_QUALIFICATION'
+          ? 'career'
+          : reference.provenanceStage === 'CAREER_ACTIVATION'
+            ? 'careerDasha'
+            : reference.provenanceStage === 'WEALTH_NATAL_PROMISE'
+              ? 'wealth'
+              : undefined;
+        if (
+          !category ||
+          reference.referenceKind !== 'EVIDENCE' ||
+          !reference.evidenceId ||
+          (reference.classification !== 'SUPPORTING' && reference.classification !== 'CHALLENGING') ||
+          !sourceEvidence[category].some((item) => item.id === reference.evidenceId)
+        ) {
+          continue;
+        }
+
+        const evidenceId = reference.evidenceId;
+        productionCategories.add(category);
+        const classification = reference.classification;
+        const caseKey = `${category}:${classification}`;
+        if (productionPolarities.has(caseKey)) continue;
+        productionPolarities.add(caseKey);
+        expect(reference.polarity, `${chart.name} ${caseKey} polarity`).toBe(classification);
+
+        const runForPolarity = async (responsePolarity: 'SUPPORTING' | 'CHALLENGING') => {
+          let capturedRequest: AiRequest | undefined;
+          const router = {
+            route: async (request: AiRequest) => {
+              capturedRequest = request;
+              return {
+                requestId: request.requestId,
+                response: {
+                  format: 'STRUCTURED' as const,
+                  content: '',
+                  structuredOutput: {
+                    status: 'SUCCESS',
+                    conclusion: `Production ${caseKey} reference coverage.`,
+                    supportingEvidenceIds: responsePolarity === 'SUPPORTING' ? [evidenceId] : [],
+                    challengingEvidenceIds: responsePolarity === 'CHALLENGING' ? [evidenceId] : [],
+                    unresolvedQuestions: [],
+                    warnings: []
+                  },
+                  warnings: []
+                },
+                providerId: 'production-selected-period-reference-test',
+                providerName: 'Production selected-period reference test',
+                providerKind: 'LOCAL_RULES' as const,
+                routingMode: 'LOCAL_ONLY' as const,
+                fallbackUsed: false,
+                selectionReason: 'TASK_MATCH' as const
+              };
+            }
+          } as unknown as AiRouter;
+
+          const result = await runAiExplanation({
+            horoscope,
+            task: 'SELECTED_PERIOD_ANALYSIS',
+            domainInterpretations: pipelineState.domainInterpretations ?? [],
+            lifeAnalysis,
+            temporalState,
+            selectedPeriod: selectedPeriodSynthesis.value,
+            selectedPeriodEvidence: {
+              careerEvidence: sourceEvidence.career,
+              careerDashaEvidence: sourceEvidence.careerDasha,
+              wealthEvidence: sourceEvidence.wealth
+            },
+            router
+          });
+          return { result, capturedRequest };
+        };
+
+        const expectedCollection = classification === 'SUPPORTING'
+          ? 'supportingEvidence'
+          : 'challengingEvidence';
+        const oppositeCollection = classification === 'SUPPORTING'
+          ? 'challengingEvidence'
+          : 'supportingEvidence';
+        const correctPolarity = await runForPolarity(classification);
+        expect(correctPolarity.result.kind, `${chart.name} ${caseKey}`).toBe('SUCCESS');
+        if (correctPolarity.result.kind !== 'SUCCESS') {
+          throw new Error(`Expected production reference resolution for ${chart.name} ${caseKey}.`);
+        }
+        const projectedReference = correctPolarity.capturedRequest?.context.selectedPeriod?.evidence.find(
+          (projected) =>
+            projected.evidenceId === evidenceId &&
+            projected.stage === reference.stage &&
+            projected.provenanceStage === reference.provenanceStage
+        );
+        expect(projectedReference, `${chart.name} ${caseKey} projection`).toMatchObject({
+          classification: reference.classification,
+          polarity: reference.polarity,
+          stage: reference.stage,
+          provenanceStage: reference.provenanceStage
+        });
+        expect(
+          correctPolarity.result[expectedCollection].map((item) => item.evidence.id),
+          `${chart.name} ${caseKey} resolved polarity`
+        ).toContain(evidenceId);
+        expect(
+          correctPolarity.result[oppositeCollection].map((item) => item.evidence.id),
+          `${chart.name} ${caseKey} opposite polarity`
+        ).not.toContain(evidenceId);
+
+        const wrongPolarity = classification === 'SUPPORTING' ? 'CHALLENGING' : 'SUPPORTING';
+        const wrongPolarityResult = await runForPolarity(wrongPolarity);
+        expect(wrongPolarityResult.result.kind, `${chart.name} ${caseKey} wrong polarity`).toBe('SUCCESS');
+        if (wrongPolarityResult.result.kind !== 'SUCCESS') {
+          throw new Error(`Expected partial result for wrong-polarity ${chart.name} ${caseKey}.`);
+        }
+        expect(wrongPolarityResult.result.status, `${chart.name} ${caseKey} wrong-polarity status`).toBe('PARTIAL');
+        expect(wrongPolarityResult.result.supportingEvidence).toEqual([]);
+        expect(wrongPolarityResult.result.challengingEvidence).toEqual([]);
+        expect(wrongPolarityResult.result.unresolvedQuestions.join(' ')).toContain(evidenceId);
+      }
+    }
+
+    expect(productionCategories).toContain('wealth');
+    // No approved chart fixture currently emits qualified selected-period Career or Career-Dasha evidence.
+    expect(productionCategories).not.toContain('career');
+    expect(productionCategories).not.toContain('careerDasha');
   });
 
   it('preserves canonical Dasha identities and rejects C11 IDs colliding with selected-period IDs', async () => {

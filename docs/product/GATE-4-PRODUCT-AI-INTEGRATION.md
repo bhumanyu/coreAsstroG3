@@ -67,6 +67,10 @@ The product presentation must not trigger a second deterministic calculation. AI
 - A malformed structured payload is different: if `structuredOutput` is present but fails schema validation, or the provider declares `STRUCTURED` without a valid payload, the result is a typed `ERROR`. Textual content must not bypass structured validation.
 - Canonical `ProductAnalysis`, `DomainInterpretation`, `LifeAnalysis`, Dasha/temporal-state and selected-period objects are inputs only; AI execution must leave them byte/deep-equal.
 
+### Selected-period fixture coverage limitation
+
+The approved canonical chart fixtures currently produce qualified production selected-period references for Wealth, but not for Career or Career-Dasha. Tests cover Wealth references from the real synthesis pipeline and keep Career/Career-Dasha resolver checks explicitly test-local; those synthetic references do not establish production classification coverage for the missing categories. This is a fixture-coverage limitation, not a change to the selected-period evidence contract.
+
 ## UI contract
 
 The product report continues to show deterministic Career, Wealth, Dasha, selected-period, evidence, status and confidence sections first. An optional AI explanation is clearly labelled as an explanation of the canonical snapshot, visibly subordinate to the deterministic report, and carries its task/provider/routing/transparency metadata and unresolved/warning states.
