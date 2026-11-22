@@ -504,6 +504,15 @@ const englishUserFacingCopy: UserFacingCopyProvider = {
 
 export const ENGLISH_USER_FACING_COPY: UserFacingCopyProvider = Object.freeze(englishUserFacingCopy);
 
+export function formatClassificationLabel(
+  value: string,
+  copy: UserFacingCopyProvider = ENGLISH_USER_FACING_COPY
+): string {
+  return Object.prototype.hasOwnProperty.call(copy.labels, value)
+    ? copy.labels[value as keyof typeof copy.labels]
+    : copy.notAssessed;
+}
+
 export const USER_FACING_COPY_PROVIDERS: readonly UserFacingCopyProvider[] = Object.freeze([
   ENGLISH_USER_FACING_COPY,
   HINDI_USER_FACING_COPY
