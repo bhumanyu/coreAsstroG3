@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Calendar, MapPin, Globe, Compass, Sparkles, Clock } from 'lucide-react';
 import { BirthDetails, AyanamsaType } from '../types';
@@ -384,19 +385,20 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
 
   return (
     <>
-      {!isOpen && profileSaveWarning && (
+      {!isOpen && profileSaveWarning && createPortal(
         <div
           role="alert"
           aria-live="polite"
           className="fixed inset-x-4 bottom-4 z-[70] mx-auto max-w-md rounded-xl border border-amber-500/40 bg-slate-900/95 px-4 py-3 text-sm text-amber-200 shadow-2xl light:bg-white light:text-amber-700"
         >
           {tBirth('profileSaveWarning', { message: tProfiles(`errors.${profileSaveWarning.error}`) })}
-        </div>
+        </div>,
+        document.body
       )}
     <AnimatePresence>
-      {isOpen && (
+      {isOpen && createPortal(
         <div
-          className="fixed inset-0 z-50 flex justify-center p-4 sm:p-6 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] overflow-y-auto"
           role="dialog"
           aria-modal="true"
           aria-labelledby="birth-modal-title"
@@ -728,7 +730,8 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
               </form>
             </div>
           </motion.div>
-        </div>
+        </div>,
+        document.body
       )}
     </AnimatePresence>
     </>

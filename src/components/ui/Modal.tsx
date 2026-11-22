@@ -1,4 +1,5 @@
 import React, { useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { X } from 'lucide-react';
 import { cn } from './cn';
@@ -61,7 +62,7 @@ export const Modal: React.FC<ModalProps> = ({
 
   return (
     <AnimatePresence>
-      {isOpen && (
+      {isOpen && createPortal(
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:pt-[env(safe-area-inset-top)] sm:pb-[env(safe-area-inset-bottom)] overflow-y-auto"
           role="dialog"
@@ -136,7 +137,8 @@ export const Modal: React.FC<ModalProps> = ({
               {children}
             </div>
           </motion.div>
-        </div>
+        </div>,
+        document.body
       )}
     </AnimatePresence>
   );
