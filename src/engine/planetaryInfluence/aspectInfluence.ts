@@ -403,10 +403,17 @@ function readAspectRecord(
 /**
  * Resolves aspect provenance from the canonical D1 natalGrahaDrishti source.
  * The legacy grahaDrishti field is deliberately never consulted.
+ *
+ * direction 'INCOMING' selects records whose targetPlanet is the requested
+ * planet (what aspects it receives); 'OUTGOING' selects records whose
+ * sourcePlanet is the requested planet (what aspects it casts). Both share
+ * the same record validation and source-nature classification — no aspect
+ * math is duplicated.
  */
-export function resolvePlanetaryAspects(
+function resolvePlanetaryAspectsMatching(
   horoscope: Horoscope,
-  planet: Planet
+  planet: Planet,
+  direction: 'INCOMING' | 'OUTGOING'
 ): PlanetaryAspectInfluenceResult {
   const report = horoscope.natalGrahaDrishti;
   const aspects = report?.aspects;
@@ -490,7 +497,8 @@ export function resolvePlanetaryAspects(
       diagnostics.push(diagnostic);
       continue;
     }
-    if (parsed.targetPlanet !== planet) continue;
+    if (direction === 'INCOMING' && parsed.targetPlanet !== planet) continue;
+    if (direction === 'OUTGOING' && parsed.sourcePlanet !== planet) continue;
     const record = rawAspect as CanonicalAspectRecord;
 
     const aspect: PlanetaryAspectInfluence = Object.freeze({
@@ -543,4 +551,29 @@ export function resolvePlanetaryAspects(
     ignoredRecords: Object.freeze(ignoredRecords),
     diagnostics: Object.freeze(diagnostics)
   });
+}
+
+/**
+ * Resolves aspects the planet receives (records whose targetPlanet is the
+ * planet). This is the canonical incoming-aspect feed consumed by C6.
+ */
+export function resolvePlanetaryAspects(
+  horoscope: Horoscope,
+  planet: Planet
+): PlanetaryAspectInfluenceResult {
+  return resolvePlanetaryAspectsMatching(horoscope, planet, 'INCOMING');
+}
+
+/**
+ * Resolves aspects the planet casts (records whose sourcePlanet is the
+ * planet). This is the canonical outgoing-aspect feed consumed by C5 so that
+ * downstream stages can evaluate career-house aspect eligibility without
+ * re-deriving drishti. Source nature is classified by the same canonical
+ * natural/functional classifier used for incoming aspects.
+ */
+export function resolveOutgoingPlanetaryAspects(
+  horoscope: Horoscope,
+  planet: Planet
+): PlanetaryAspectInfluenceResult {
+  return resolvePlanetaryAspectsMatching(horoscope, planet, 'OUTGOING');
 }

@@ -1,6 +1,7 @@
 import type {
   CareerPlanetRelevance,
-  CareerPlanetRole
+  CareerPlanetRole,
+  CareerHouseAspectDetail
 } from '../careerPlanetaryRelevance';
 
 import type {
@@ -64,6 +65,7 @@ export type CareerDashaEvidenceBasis =
 export type CareerDashaActivationDiagnosticCode =
   | 'C9_EFFECTS_BASED_ON_PARTIAL_CONDITION_ASSESSMENT'
   | 'C9_PRIMARY_FALLBACK_EXPRESSION_ANALYSIS_UNAVAILABLE'
+  | 'C9_SUPPORTING_QUALIFIED_ASPECT_FALLBACK'
   | 'C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE';
 
 export type CareerDashaExpressionAnalysisStatus =
@@ -71,6 +73,25 @@ export type CareerDashaExpressionAnalysisStatus =
   | 'PARTIAL'
   | 'FAILED'
   | 'UNAVAILABLE';
+
+/**
+ * CW-05D C9: eligibility marker on the activation result. The effect
+ * vocabulary is unchanged — conditional eligibility is carried as a marker
+ * so downstream consumers (including Wealth's TimingActivationEffect paths)
+ * require no union changes.
+ *
+ *   DIRECT             — activation eligibility resolved through the standard
+ *                        relevance/condition/expression path.
+ *   CONDITIONAL_ASPECT — a SUPPORTING planet became eligible through the
+ *                        qualified career-house aspect fallback (empty
+ *                        expression list after successful C8 analysis).
+ *   NONE               — no activation eligibility (does not activate,
+ *                        unavailable, or insufficient data).
+ */
+export type CareerDashaActivationEligibility =
+  | 'DIRECT'
+  | 'CONDITIONAL_ASPECT'
+  | 'NONE';
 
 export type CareerDashaEvidenceRole =
   | 'STRUCTURAL'
@@ -91,6 +112,13 @@ export interface CareerDashaPlanetContext {
   readonly expressions: readonly CareerExpression[];
   readonly relatedHouses: readonly number[];
   readonly relatedPlanets: readonly Planet[];
+  /**
+   * CW-05D C9: qualified career-house aspect detail carried from C5 so the
+   * activation rules can evaluate conditional eligibility without
+   * re-deriving drishti. Absent means no qualified-aspect evidence — never
+   * negative evidence.
+   */
+  readonly careerHouseAspects?: readonly CareerHouseAspectDetail[];
 }
 
 export interface CareerDashaActivationEvidence {
@@ -121,6 +149,7 @@ export interface CareerDashaActivation {
   readonly expressionEvidenceCount?: number;
   readonly evidenceBasis?: CareerDashaEvidenceBasis;
   readonly expressionAnalysisStatus?: CareerDashaExpressionAnalysisStatus;
+  readonly activationEligibility?: CareerDashaActivationEligibility;
   readonly diagnostics?: readonly CareerDashaActivationDiagnosticCode[];
   readonly evidence: readonly CareerDashaActivationEvidence[];
   readonly statement: string;
@@ -166,6 +195,7 @@ export interface CareerDashaActivationDiagnosticTrace {
     readonly expressionCount?: number;
     readonly expressionEvidenceCount?: number;
     readonly evidenceBasis?: CareerDashaEvidenceBasis;
+    readonly activationEligibility?: CareerDashaActivationEligibility;
     readonly diagnostics?: readonly CareerDashaActivationDiagnosticCode[];
     readonly hasCareerPromise?: boolean;
     readonly planetActivates?: boolean;

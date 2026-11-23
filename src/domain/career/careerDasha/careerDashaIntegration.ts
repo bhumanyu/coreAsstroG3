@@ -339,7 +339,10 @@ function buildPlanetContexts(
       expressionAnalysisStatus,
       expressions: Object.freeze(planetExpressions),
       relatedHouses: Object.freeze(sortedRelatedHouses),
-      relatedPlanets: Object.freeze(mergedRelatedPlanets)
+      relatedPlanets: Object.freeze(mergedRelatedPlanets),
+      ...(relevance.careerHouseAspects !== undefined
+        ? { careerHouseAspects: relevance.careerHouseAspects }
+        : {})
     });
 
     planetContexts.push(planetContext);
@@ -535,7 +538,10 @@ function buildPlanetContextsFromMechanismAware(
       expressionAnalysisStatus,
       expressions: Object.freeze([]), // No expressions from mechanism-aware path
       relatedHouses: Object.freeze(sortedRelatedHouses),
-      relatedPlanets: Object.freeze(mergedRelatedPlanets)
+      relatedPlanets: Object.freeze(mergedRelatedPlanets),
+      ...(relevance?.careerHouseAspects !== undefined
+        ? { careerHouseAspects: relevance.careerHouseAspects }
+        : {})
     });
 
     planetContexts.push(planetContext);

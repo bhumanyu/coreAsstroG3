@@ -482,16 +482,17 @@ describe('CW-10N independent multi-chart verification', () => {
       ]).toEqual([
         { level: 'MD', effect: 'DOES_NOT_ACTIVATE', direction: 'NEUTRAL' },
         { level: 'AD', effect: 'CHALLENGES', direction: 'CHALLENGE' },
-        // Mercury has zero validated aspect records on this chart, so its
-        // aspectSources evidence is UNAVAILABLE and the PD direction degrades.
-        { level: 'PD', effect: 'DOES_NOT_ACTIVATE', direction: 'UNAVAILABLE' }
+        // CW-05D: Mercury's aspect producer is COMPLETE with zero records —
+        // resolved-empty is not missing evidence, so condition resolves to
+        // NEUTRAL and the C8-attributed SUPPORTED expression activates PD.
+        { level: 'PD', effect: 'ACTIVATES', direction: 'NEUTRAL' }
       ]);
       expect([dasha.md, dasha.ad, dasha.pd].map((period) =>
         dasha.evidence.find((item) => item.level === period.level)?.id
       )).toEqual([
         'CAREER_DASHA:MD:SATURN:PRIMARY_DRIVER:DOES_NOT_ACTIVATE',
         'CAREER_DASHA:AD:JUPITER:MODIFIER:CHALLENGES',
-        'CAREER_DASHA:PD:MERCURY:REFINEMENT:DOES_NOT_ACTIVATE'
+        'CAREER_DASHA:PD:MERCURY:REFINEMENT:ACTIVATES'
       ]);
     });
 
@@ -773,10 +774,15 @@ describe('CW-10N independent multi-chart verification', () => {
       expect(trace.diagnostics).toEqual(expect.arrayContaining([
         expect.objectContaining({ factor: 'aspectSources', reason: 'INVALID_SOURCE_PLANET' })
       ]));
+      // CW-05D: malformed records under a PARTIAL producer are partially
+      // resolved evidence — never missing, never negative.
       expect(saturn).toMatchObject({
         condition: 'INSUFFICIENT_DATA',
         assessment: 'PARTIAL',
-        assessmentDetails: { missingFactors: ['aspectSources'] },
+        assessmentDetails: {
+          missingFactors: [],
+          partiallyResolvedFactors: ['aspectSources']
+        },
         positiveFactors: [],
         negativeFactors: []
       });

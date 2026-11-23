@@ -1,5 +1,7 @@
 import { Planet } from '../../types';
 
+import type { PlanetarySourceNature } from '../../engine/planetaryInfluence/aspectInfluence';
+
 import {
   CAREER_PRIMARY_HOUSES,
   CAREER_SUPPORTING_HOUSES,
@@ -49,6 +51,34 @@ export type CareerExpressionHint =
   | 'SERVICE'
   | 'AUTHORITY';
 
+export type CareerHouseAspectCategory =
+  | 'PRIMARY'
+  | 'SUPPORTING'
+  | 'CHALLENGING';
+
+/**
+ * CW-05D C5: qualified career-house aspect detail for one outgoing natal
+ * aspect. Exposes the canonical natalGrahaDrishti aspect type, the target
+ * career house, and the casting planet's classified source nature so that C9
+ * can evaluate conditional activation eligibility without re-deriving drishti.
+ *
+ * `qualified` marks aspects onto the primary career house (10H): the approved
+ * C9 policy evaluates benefic qualified aspects on adequate condition as
+ * eligible and malefic qualified aspects on condition + functional nature.
+ * Aspects onto supporting/challenging career houses remain visible for
+ * provenance but never qualify for the C9 fallback.
+ */
+export interface CareerHouseAspectDetail {
+  readonly aspectType: string;
+  readonly targetHouse: number;
+  readonly targetPlanet: Planet;
+  readonly houseCategory: CareerHouseAspectCategory;
+  readonly qualified: boolean;
+  readonly sourceNature: PlanetarySourceNature;
+  readonly naturalNature?: 'BENEFIC' | 'MALEFIC';
+  readonly functionalNature?: 'BENEFIC' | 'MALEFIC' | 'MIXED' | 'NEUTRAL';
+}
+
 export interface CareerPlanetaryRelevance {
   readonly planet: Planet;
   readonly relevance: CareerPlanetRelevance;
@@ -59,6 +89,7 @@ export interface CareerPlanetaryRelevance {
   readonly relatedHouses: readonly number[];
   readonly relatedPlanets: readonly Planet[];
   readonly conditional: boolean;
+  readonly careerHouseAspects?: readonly CareerHouseAspectDetail[];
   readonly statement: string;
 }
 
@@ -73,6 +104,11 @@ export interface CareerPlanetaryRelevanceContext {
   // CAREER_NATURAL_KARAKAS; either source independently marks the planet as a NATURAL_KARAKA.
   readonly naturalCareerKaraka: boolean;
   readonly explicitCareerRelevant: boolean;
+  // CW-05D C5: validated outgoing career-house aspect detail (aspect type,
+  // target house, source nature). Optional so direct context builders that
+  // predate C5 aspect detail remain valid; the canonical integration always
+  // populates it.
+  readonly careerHouseAspects?: readonly CareerHouseAspectDetail[];
 }
 
 // Built-in canonical karaka set. The naturalCareerKaraka boolean is an authoritative
@@ -225,7 +261,7 @@ function createStatement(
 export function interpretCareerPlanetaryRelevance(
   context: CareerPlanetaryRelevanceContext
 ): CareerPlanetaryRelevance {
-  const { planet, ruledHouses, occupiedHouse, aspectsCareerHouse, careerRelationshipPlanets, careerYogaParticipation, naturalCareerKaraka, explicitCareerRelevant } = context;
+  const { planet, ruledHouses, occupiedHouse, aspectsCareerHouse, careerRelationshipPlanets, careerYogaParticipation, naturalCareerKaraka, explicitCareerRelevant, careerHouseAspects } = context;
 
   const roles: CareerPlanetRole[] = [];
   const reasons: CareerPlanetRelevanceReason[] = [];
@@ -320,6 +356,7 @@ export function interpretCareerPlanetaryRelevance(
     relatedHouses: Object.freeze(deduplicatedRelatedHouses),
     relatedPlanets: Object.freeze(deduplicatedRelatedPlanets),
     conditional: relevance === 'CONDITIONAL',
+    careerHouseAspects: Object.freeze([...(careerHouseAspects ?? [])]),
     statement
   });
 }

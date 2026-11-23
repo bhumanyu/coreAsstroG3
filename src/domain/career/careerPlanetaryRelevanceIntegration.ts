@@ -13,8 +13,12 @@ import {
 import {
   interpretCareerPlanetaryRelevanceBatch,
   type CareerPlanetaryRelevanceContext,
-  type CareerPlanetaryRelevance
+  type CareerPlanetaryRelevance,
+  type CareerHouseAspectDetail,
+  type CareerHouseAspectCategory
 } from './careerPlanetaryRelevance';
+
+import { resolveOutgoingPlanetaryAspects } from '../../engine/planetaryInfluence/aspectInfluence';
 
 export interface CareerPlanetaryRelevanceIntegrationInput {
   readonly horoscope: Horoscope;
@@ -124,6 +128,71 @@ function getCareerAspectHouses(horoscope: Horoscope, planet: Planet): readonly n
   return Object.freeze([...aspectHouses].sort((a, b) => a - b));
 }
 
+function classifyCareerHouseAspectCategory(
+  house: number
+): CareerHouseAspectCategory | undefined {
+  if (CAREER_PRIMARY_HOUSES.has(house)) {
+    return 'PRIMARY';
+  }
+  if (CAREER_SUPPORTING_HOUSES.has(house)) {
+    return 'SUPPORTING';
+  }
+  if (CAREER_CHALLENGING_HOUSES.has(house)) {
+    return 'CHALLENGING';
+  }
+  return undefined;
+}
+
+/**
+ * CW-05D C5: resolves the qualified career-house aspect detail for the
+ * planet's outgoing natal aspects. Uses the canonical
+ * resolveOutgoingPlanetaryAspects feed (validated natalGrahaDrishti records
+ * with canonical source-nature classification) — no drishti math is
+ * re-derived here. Only aspects whose targetHouse is a career house are
+ * exposed; the outgoing/incoming separation is preserved (C5 = what the
+ * planet aspects, C6 = what aspects it receives).
+ */
+function getCareerHouseAspectDetails(
+  horoscope: Horoscope,
+  planet: Planet
+): readonly CareerHouseAspectDetail[] {
+  const outgoing = resolveOutgoingPlanetaryAspects(horoscope, planet);
+  const records = [
+    ...outgoing.beneficSources,
+    ...outgoing.maleficSources,
+    ...outgoing.mixedSources,
+    ...outgoing.unassessedSources
+  ];
+
+  const details: CareerHouseAspectDetail[] = [];
+  for (const record of records) {
+    const targetHouse = record.targetHouse;
+    if (targetHouse === undefined) {
+      continue;
+    }
+    const houseCategory = classifyCareerHouseAspectCategory(targetHouse);
+    if (houseCategory === undefined) {
+      continue;
+    }
+    details.push(Object.freeze({
+      aspectType: record.aspectType,
+      targetHouse,
+      targetPlanet: record.targetPlanet,
+      houseCategory,
+      qualified: houseCategory === 'PRIMARY',
+      sourceNature: record.sourceNature,
+      ...(record.naturalNature !== undefined
+        ? { naturalNature: record.naturalNature }
+        : {}),
+      ...(record.functionalNature !== undefined
+        ? { functionalNature: record.functionalNature }
+        : {})
+    }));
+  }
+
+  return Object.freeze(details);
+}
+
 function getCareerRelationshipPlanets(
   structural: CareerStructuralReasoning,
   planet: Planet
@@ -169,6 +238,7 @@ export function buildCareerPlanetaryRelevanceContext(
   const ruledHouses = getCareerRuledHouses(horoscope, planet);
   const occupiedHouse = getPlanetHouse(horoscope, planet);
   const aspectsCareerHouse = getCareerAspectHouses(horoscope, planet);
+  const careerHouseAspects = getCareerHouseAspectDetails(horoscope, planet);
   const careerRelationshipPlanets = getCareerRelationshipPlanets(structural, planet);
   const careerYogaParticipation = hasCareerYogaParticipation(horoscope, planet);
 
@@ -180,7 +250,8 @@ export function buildCareerPlanetaryRelevanceContext(
     careerRelationshipPlanets,
     careerYogaParticipation,
     naturalCareerKaraka: false,
-    explicitCareerRelevant: false
+    explicitCareerRelevant: false,
+    careerHouseAspects
   });
 }
 

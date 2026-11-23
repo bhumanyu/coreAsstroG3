@@ -54,9 +54,19 @@ type C6FactorStatus = 'AVAILABLE' | 'PARTIAL' | 'UNAVAILABLE';
  * type, resolvable fields); rejected records surface as diagnostics and never
  * enter the count.
  *
- *   producer UNAVAILABLE or zero validated records -> UNAVAILABLE
- *   producer COMPLETE + every validated record consumed + clean trace -> AVAILABLE
- *   otherwise (COMPLETE/PARTIAL/UNKNOWN producer with >=1 validated record) -> PARTIAL
+ * CW-05D evidence semantics — resolved-empty is not missing evidence:
+ *
+ *   producer UNAVAILABLE or absent          -> UNAVAILABLE
+ *   producer PARTIAL or UNKNOWN             -> PARTIAL
+ *   producer COMPLETE + clean trace factor  -> AVAILABLE
+ *     (including zero validated records: a complete producer that emitted no
+ *      aspect records for this planet resolved the feed as empty — absence of
+ *      aspects is evidence, not missing evidence)
+ *   producer COMPLETE + validated records   -> AVAILABLE only when every
+ *     validated record was consumed and the trace factor stayed clean;
+ *     otherwise PARTIAL (unconsumed MIXED/unassessed/functional-only records)
+ *   malformed records / producer diagnostics-> PARTIAL (the trace factor
+ *     status degrades to PARTIAL whenever records were rejected)
  */
 function resolveAspectSourcesStatus(
   trace: PlanetaryInfluenceTrace | undefined,
@@ -65,17 +75,22 @@ function resolveAspectSourcesStatus(
 ): C6FactorStatus {
   const factor = trace?.evidenceAvailability.factors.aspectSources;
   const producerStatus = factor?.producerStatus;
-  if (producerStatus === 'UNAVAILABLE' || validatedRecordCount === 0) {
+  if (producerStatus === 'UNAVAILABLE' || producerStatus === undefined) {
     return 'UNAVAILABLE';
   }
-  if (
-    producerStatus === 'COMPLETE' &&
-    nonConsumedCount === 0 &&
-    factor?.status === 'AVAILABLE'
-  ) {
+  if (producerStatus !== 'COMPLETE') {
+    return 'PARTIAL';
+  }
+  // A COMPLETE producer whose trace factor degraded (rejected records,
+  // producer diagnostics, or indeterminate classification) is partially
+  // resolved evidence — never missing, never negative.
+  if (factor?.status !== 'AVAILABLE') {
+    return 'PARTIAL';
+  }
+  if (validatedRecordCount === 0) {
     return 'AVAILABLE';
   }
-  return 'PARTIAL';
+  return nonConsumedCount === 0 ? 'AVAILABLE' : 'PARTIAL';
 }
 
 function resolveC6Assessment(
@@ -113,10 +128,12 @@ function resolveC6Assessment(
   const partiallyResolvedFactors: CareerC6RequiredEvidenceDimension[] = [];
   for (const [factor, status] of statuses) {
     if (status === 'AVAILABLE') continue;
-    // Resolved aspect records whose classification is indeterminate (MIXED /
-    // unassessed / functional-only) are partially resolved evidence, not missing
-    // evidence. Only a genuinely absent or unproduced aspect feed stays missing.
-    if (factor === 'aspectSources' && status === 'PARTIAL' && validatedAspectRecordCount > 0) {
+    // aspectSources PARTIAL always means partially resolved evidence: validated
+    // records exist but classification is indeterminate (MIXED / unassessed /
+    // functional-only), records were rejected as malformed, or the producer
+    // itself reported PARTIAL/UNKNOWN. None of these are missing evidence and
+    // none are negative evidence.
+    if (factor === 'aspectSources' && status === 'PARTIAL') {
       partiallyResolvedFactors.push(factor);
     } else {
       missingFactors.push(factor);

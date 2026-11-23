@@ -340,6 +340,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         expressionCount: 0,
         expressionEvidenceCount: 0,
         evidenceBasis: 'CONDITION_AND_RELEVANCE',
+        activationEligibility: 'DIRECT',
         diagnostics: ['C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE'],
         hasCareerPromise: true,
         planetActivates: false,
@@ -353,19 +354,23 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         planet: 'MERCURY',
         contextResolved: true,
         relevance: 'SUPPORTING',
-        condition: 'INSUFFICIENT_DATA',
-        conditionAssessment: 'PARTIAL',
+        // CW-05D: Mercury's COMPLETE aspect producer emitted zero records —
+        // resolved-empty is not missing evidence, so condition resolves to
+        // NEUTRAL with a FULL assessment instead of INSUFFICIENT_DATA/PARTIAL.
+        condition: 'NEUTRAL',
+        conditionAssessment: 'FULL',
         afflictionAssessed: false,
         expressionAnalysisStatus: 'UNAVAILABLE',
         expressionCount: 0,
         expressionEvidenceCount: 0,
         evidenceBasis: 'CONDITION_AND_RELEVANCE',
+        activationEligibility: 'NONE',
         diagnostics: ['C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE'],
         hasCareerPromise: true,
         planetActivates: false,
         planetChallenges: false,
         isRelevant: true,
-        direction: 'UNAVAILABLE',
+        direction: 'NEUTRAL',
         effect: 'DOES_NOT_ACTIVATE'
       },
       {
@@ -380,6 +385,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         expressionCount: 0,
         expressionEvidenceCount: 0,
         evidenceBasis: 'CONDITION_AND_RELEVANCE',
+        activationEligibility: 'NONE',
         diagnostics: ['C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE'],
         hasCareerPromise: true,
         planetActivates: false,
@@ -407,7 +413,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     })).sort((a, b) => a.level.localeCompare(b.level))).toEqual([
       {
         level: 'AD',
-        conditionAssessment: 'PARTIAL',
+        conditionAssessment: 'FULL',
         afflictionAssessed: false,
         expressionEvidenceCount: 0,
         evidenceBasis: 'CONDITION_AND_RELEVANCE',
@@ -461,6 +467,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         },
         "c9LevelResultsBeforeHierarchy": [
           {
+            "activationEligibility": "DIRECT",
             "afflictionAssessed": false,
             "condition": "WEAK",
             "conditionAssessment": "FULL",
@@ -483,14 +490,15 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
             "relevance": "PRIMARY",
           },
           {
+            "activationEligibility": "NONE",
             "afflictionAssessed": false,
-            "condition": "INSUFFICIENT_DATA",
-            "conditionAssessment": "PARTIAL",
+            "condition": "NEUTRAL",
+            "conditionAssessment": "FULL",
             "contextResolved": true,
             "diagnostics": [
               "C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE",
             ],
-            "direction": "UNAVAILABLE",
+            "direction": "NEUTRAL",
             "effect": "DOES_NOT_ACTIVATE",
             "evidenceBasis": "CONDITION_AND_RELEVANCE",
             "expressionAnalysisStatus": "UNAVAILABLE",
@@ -505,6 +513,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
             "relevance": "SUPPORTING",
           },
           {
+            "activationEligibility": "NONE",
             "afflictionAssessed": false,
             "condition": "INSUFFICIENT_DATA",
             "conditionAssessment": "PARTIAL",

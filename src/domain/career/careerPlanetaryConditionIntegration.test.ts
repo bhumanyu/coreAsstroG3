@@ -319,13 +319,14 @@ describe('W1.3 C6 Planetary Condition Integration', () => {
       expect(saturnResult.dignity).toBe('NEUTRAL_SIGN');
       expect(saturnResult.positiveFactors).toEqual([]);
       expect(saturnResult.negativeFactors).toEqual([]);
-      // With no directional evidence and aspectSources missing, the honest
-      // outcome is INSUFFICIENT_DATA — missing evidence is never negative.
-      expect(saturnResult.condition).toBe('INSUFFICIENT_DATA');
+      // CW-05D: a COMPLETE aspect producer that emitted zero records resolved
+      // the feed as empty — resolved-empty is not missing evidence, so the
+      // assessment is FULL and the honest outcome is NEUTRAL, never negative.
+      expect(saturnResult.assessment).toBe('FULL');
+      expect(saturnResult.assessmentDetails?.missingFactors).toEqual([]);
+      expect(saturnResult.condition).toBe('NEUTRAL');
       expect(saturnResult.condition).not.toBe('WEAK');
       expect(saturnResult.condition).not.toBe('AFFLICTED');
-      expect(saturnResult.assessmentDetails?.missingFactors)
-        .toContain('aspectSources');
     });
   });
 
@@ -1334,7 +1335,7 @@ describe('W1.3 C6 Planetary Condition Integration', () => {
       });
     });
 
-    it('all-invalid records → aspectSources UNAVAILABLE (missing), not PARTIAL', () => {
+    it('all-invalid records → aspectSources PARTIAL (malformed evidence is partially resolved, not missing)', () => {
       const mercury = mercuryWithAspects([
         { sourcePlanet: 'NOT_A_PLANET', targetPlanet: Planet.MERCURY, aspectType: 'FULL_7TH' },
         { sourcePlanet: Planet.SATURN, aspectType: 'FULL_7TH' } // missing target
@@ -1342,11 +1343,14 @@ describe('W1.3 C6 Planetary Condition Integration', () => {
 
       expect(mercury.positiveFactors).toEqual([]);
       expect(mercury.negativeFactors).toEqual([]);
+      // CW-05D: malformed records under a COMPLETE producer are partially
+      // resolved evidence — never missing, never negative.
       expect(mercury.assessmentDetails).toMatchObject({
         status: 'PARTIAL',
-        missingFactors: ['aspectSources']
+        missingFactors: []
       });
-      expect(mercury.assessmentDetails?.partiallyResolvedFactors).toBeUndefined();
+      expect(mercury.assessmentDetails?.partiallyResolvedFactors)
+        .toEqual(['aspectSources']);
       expect(mercury.condition).toBe('INSUFFICIENT_DATA');
     });
 
@@ -1387,6 +1391,130 @@ describe('W1.3 C6 Planetary Condition Integration', () => {
       });
       expect(mercury.condition).toBe('INSUFFICIENT_DATA');
       expect(mercury.condition).not.toBe('WEAK');
+    });
+  });
+
+  // Group Q — CW-05D evidence-semantics regression matrix
+  describe('Group Q — CW-05D aspectSources evidence-semantics matrix', () => {
+    function mercuryWithProducer(
+      aspects: readonly unknown[],
+      computationStatus: 'COMPLETE' | 'PARTIAL' | 'UNAVAILABLE'
+    ) {
+      const horoscope = createNeutralConditionHoroscope({
+        [Planet.MERCURY]: createMockPlanetFact(Planet.MERCURY, { house: 9 })
+      });
+      horoscope.natalGrahaDrishti = {
+        computationStatus,
+        diagnostics: [],
+        aspects: [...aspects]
+      };
+      return buildCareerPlanetaryCondition({
+        horoscope,
+        relevance: [createMockRelevance(Planet.MERCURY, 'PRIMARY')]
+      }).find((item) => item.planet === Planet.MERCURY)!;
+    }
+
+    const VALID_BENEFIC_ASPECT = {
+      sourcePlanet: Planet.JUPITER,
+      targetPlanet: Planet.MERCURY,
+      aspectType: 'FULL_7TH'
+    };
+
+    it('case 1: COMPLETE producer + empty validated array → FULL (resolved-empty is not missing)', () => {
+      const mercury = mercuryWithProducer([], 'COMPLETE');
+
+      expect(mercury.assessmentDetails).toEqual({
+        status: 'FULL',
+        missingFactors: []
+      });
+      expect(mercury.assessmentDetails?.partiallyResolvedFactors).toBeUndefined();
+      expect(mercury.condition).toBe('NEUTRAL');
+      expect(mercury.negativeFactors).toEqual([]);
+    });
+
+    it('case 2: COMPLETE producer + valid consumed records → FULL', () => {
+      const mercury = mercuryWithProducer([VALID_BENEFIC_ASPECT], 'COMPLETE');
+
+      expect(mercury.assessmentDetails).toEqual({
+        status: 'FULL',
+        missingFactors: []
+      });
+      expect(mercury.condition).toBe('MODERATE');
+    });
+
+    it('case 3: COMPLETE producer + malformed records → PARTIAL', () => {
+      const mercury = mercuryWithProducer([
+        { sourcePlanet: 'NOT_A_PLANET', targetPlanet: Planet.MERCURY, aspectType: 'FULL_7TH' }
+      ], 'COMPLETE');
+
+      expect(mercury.assessmentDetails).toMatchObject({
+        status: 'PARTIAL',
+        missingFactors: []
+      });
+      expect(mercury.assessmentDetails?.partiallyResolvedFactors)
+        .toEqual(['aspectSources']);
+      expect(mercury.condition).not.toBe('WEAK');
+      expect(mercury.condition).not.toBe('AFFLICTED');
+    });
+
+    it('case 4: PARTIAL producer + empty array → PARTIAL', () => {
+      const mercury = mercuryWithProducer([], 'PARTIAL');
+
+      expect(mercury.assessmentDetails).toMatchObject({
+        status: 'PARTIAL',
+        missingFactors: []
+      });
+      expect(mercury.assessmentDetails?.partiallyResolvedFactors)
+        .toEqual(['aspectSources']);
+      expect(mercury.condition).toBe('INSUFFICIENT_DATA');
+    });
+
+    it('case 5: UNAVAILABLE/absent producer + empty array → UNAVAILABLE aspectSources (missing, never negative)', () => {
+      const mercury = mercuryWithProducer([], 'UNAVAILABLE');
+
+      expect(mercury.assessmentDetails).toMatchObject({
+        missingFactors: ['aspectSources']
+      });
+      expect(mercury.assessmentDetails?.partiallyResolvedFactors).toBeUndefined();
+      expect(mercury.condition).toBe('INSUFFICIENT_DATA');
+      expect(mercury.negativeFactors).toEqual([]);
+
+      // Absent producer behaves identically.
+      const horoscope = createNeutralConditionHoroscope({
+        [Planet.MERCURY]: createMockPlanetFact(Planet.MERCURY, { house: 9 })
+      });
+      delete horoscope.natalGrahaDrishti;
+      const absent = buildCareerPlanetaryCondition({
+        horoscope,
+        relevance: [createMockRelevance(Planet.MERCURY, 'PRIMARY')]
+      }).find((item) => item.planet === Planet.MERCURY)!;
+      expect(absent.assessmentDetails).toMatchObject({
+        missingFactors: ['aspectSources']
+      });
+    });
+
+    it('case 6: COMPLETE producer + only-mixed records → PARTIAL with no negative inference', () => {
+      // Jupiter's conflicting functional classification makes every
+      // Jupiter-sourced record resolve as MIXED — validated but unconsumed
+      // under a COMPLETE producer.
+      const partial = buildCareerPlanetaryCondition({
+        horoscope: createPartialAspectHoroscope({
+          [Planet.MERCURY]: createMockPlanetFact(Planet.MERCURY, { house: 9 })
+        }),
+        relevance: [createMockRelevance(Planet.MERCURY, 'PRIMARY')]
+      }).find((item) => item.planet === Planet.MERCURY)!;
+
+      expect(partial.assessmentDetails).toMatchObject({
+        status: 'PARTIAL',
+        missingFactors: []
+      });
+      expect(partial.assessmentDetails?.partiallyResolvedFactors)
+        .toEqual(['aspectSources']);
+      expect(partial.positiveFactors).toEqual([]);
+      expect(partial.negativeFactors).toEqual([]);
+      expect(partial.condition).toBe('INSUFFICIENT_DATA');
+      expect(partial.condition).not.toBe('WEAK');
+      expect(partial.condition).not.toBe('AFFLICTED');
     });
   });
 });

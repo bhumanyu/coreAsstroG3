@@ -812,4 +812,130 @@ describe('Career Planetary Relevance Integration', () => {
       expect(saturnResult!.reasons).toContain('CHALLENGING_LORDSHIP');
     });
   });
+
+  describe('CW-05D — qualified career-house aspect detail', () => {
+    function horoscopeWithAspects(
+      aspects: readonly Record<string, unknown>[]
+    ): Horoscope {
+      return createMinimalHoroscope({
+        natalGrahaDrishti: {
+          aspects: [...aspects],
+          computationStatus: 'COMPLETE',
+          diagnostics: []
+        } as any
+      });
+    }
+
+    const structural = createMinimalStructural();
+
+    it('exposes aspect type, target house, and source nature for outgoing career-house aspects', () => {
+      // Jupiter (house 5, no career lordship) casts a full aspect onto house 10.
+      const horoscope = horoscopeWithAspects([
+        {
+          sourcePlanet: Planet.JUPITER,
+          targetPlanet: Planet.SATURN,
+          aspectType: 'FULL_7TH',
+          sourceHouse: 5,
+          targetHouse: 10
+        }
+      ]);
+
+      const result = buildCareerPlanetaryRelevance({ horoscope, structural });
+      const jupiter = result.find(r => r.planet === Planet.JUPITER)!;
+
+      expect(jupiter.relevance).toBe('SUPPORTING');
+      expect(jupiter.roles).toContain('HOUSE_ASPECTOR');
+      expect(jupiter.careerHouseAspects).toEqual([
+        expect.objectContaining({
+          aspectType: 'FULL_7TH',
+          targetHouse: 10,
+          targetPlanet: Planet.SATURN,
+          houseCategory: 'PRIMARY',
+          qualified: true,
+          sourceNature: 'NATURAL_BENEFIC'
+        })
+      ]);
+    });
+
+    it('marks aspects onto supporting career houses as qualified=false', () => {
+      const horoscope = horoscopeWithAspects([
+        {
+          sourcePlanet: Planet.JUPITER,
+          targetPlanet: Planet.SATURN,
+          aspectType: 'FULL_7TH',
+          targetHouse: 2
+        }
+      ]);
+
+      const result = buildCareerPlanetaryRelevance({ horoscope, structural });
+      const jupiter = result.find(r => r.planet === Planet.JUPITER)!;
+
+      expect(jupiter.careerHouseAspects).toEqual([
+        expect.objectContaining({
+          targetHouse: 2,
+          houseCategory: 'SUPPORTING',
+          qualified: false
+        })
+      ]);
+    });
+
+    it('filters out aspects onto non-career houses', () => {
+      const horoscope = horoscopeWithAspects([
+        {
+          sourcePlanet: Planet.JUPITER,
+          targetPlanet: Planet.SATURN,
+          aspectType: 'FULL_7TH',
+          targetHouse: 5
+        }
+      ]);
+
+      const result = buildCareerPlanetaryRelevance({ horoscope, structural });
+      const jupiter = result.find(r => r.planet === Planet.JUPITER)!;
+
+      expect(jupiter.careerHouseAspects).toEqual([]);
+    });
+
+    it('preserves outgoing/incoming separation: aspects the planet receives do not appear as its own career-house aspects', () => {
+      // Saturn casts onto house 10; Jupiter merely receives the aspect.
+      const horoscope = horoscopeWithAspects([
+        {
+          sourcePlanet: Planet.SATURN,
+          targetPlanet: Planet.JUPITER,
+          aspectType: 'FULL_7TH',
+          sourceHouse: 9,
+          targetHouse: 5
+        }
+      ]);
+
+      const result = buildCareerPlanetaryRelevance({ horoscope, structural });
+      const jupiter = result.find(r => r.planet === Planet.JUPITER)!;
+
+      expect(jupiter.careerHouseAspects).toEqual([]);
+    });
+
+    it('ignores the legacy grahaDrishti feed entirely', () => {
+      const horoscope = createMinimalHoroscope({
+        natalGrahaDrishti: {
+          aspects: [],
+          computationStatus: 'COMPLETE',
+          diagnostics: []
+        } as any,
+        grahaDrishti: {
+          aspects: [
+            {
+              sourcePlanet: Planet.JUPITER,
+              targetPlanet: Planet.SATURN,
+              aspectType: 'FULL_7TH',
+              targetHouse: 10
+            }
+          ]
+        } as any
+      });
+
+      const result = buildCareerPlanetaryRelevance({ horoscope, structural });
+      const jupiter = result.find(r => r.planet === Planet.JUPITER)!;
+
+      expect(jupiter.careerHouseAspects).toEqual([]);
+    });
+  });
 });

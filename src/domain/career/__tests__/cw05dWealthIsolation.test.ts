@@ -1,0 +1,212 @@
+import { describe, expect, it } from 'vitest';
+import { Planet } from '../../../types';
+import type { SelectedPeriodActivationContext } from '../../../core/analysis';
+import type {
+  DashaAntardashaInterpretation,
+  DashaInterpretationEvidence,
+  DashaMahadashaInterpretation
+} from '../../../engine/dashaInterpretation/dashaInterpretationTypes';
+import { createDomainEvidence } from '../../interpretation/DomainEvidence';
+import type { DomainEvidence } from '../../interpretation/DomainEvidence';
+import { evaluateSelectedWealthPeriodActivation } from '../../wealth/selectedWealthDashaActivation';
+import {
+  SELECTED_PERIOD_CONTEXT_VERSION
+} from '../../../core/analysis';
+import { MD_AD_PERIOD_RESOLVER_VERSION } from '../../../core/analysis/selectedMdAdPeriod';
+
+/**
+ * CW-05D Wealth isolation regression.
+ *
+ * Career-only scope: the C5 qualified-aspect evidence, C6 resolved-empty
+ * semantics, and C9 conditional eligibility marker must produce zero Wealth
+ * output delta. These tests pin the Wealth selected-period activation
+ * vocabulary (ACTIVATES / PROMISE_NOT_LINKED / UNKNOWN /
+ * PARTIALLY_ACTIVATES) and assert the Wealth result carries no Career
+ * artifacts.
+ */
+
+function dashaEvidence(
+  ruleId: string,
+  effect: DashaInterpretationEvidence['effect'],
+  houses: number[],
+  planets: Planet[] = []
+): DashaInterpretationEvidence {
+  return {
+    ruleId,
+    type: 'HOUSE_DOMAIN',
+    level: 'MAHADASHA',
+    planets,
+    houses,
+    statement: `fixture ${ruleId}`,
+    effect,
+    source: 'test-fixture'
+  };
+}
+
+function makeContext(
+  mdEvidence: readonly DashaInterpretationEvidence[],
+  adEvidence: readonly DashaInterpretationEvidence[] = [],
+  mdPlanet: Planet = Planet.SATURN,
+  adPlanet: Planet = Planet.MERCURY
+): SelectedPeriodActivationContext {
+  const mdId = 'md-1';
+  const adId = 'ad-1';
+  const mdNode = {
+    planet: mdPlanet,
+    evidence: mdEvidence,
+    start: '2020-01-01T00:00:00.000Z',
+    end: '2039-01-01T00:00:00.000Z'
+  } as unknown as DashaMahadashaInterpretation;
+  const adNode = {
+    planet: adPlanet,
+    evidence: adEvidence,
+    start: '2025-01-01T00:00:00.000Z',
+    end: '2027-01-01T00:00:00.000Z'
+  } as unknown as DashaAntardashaInterpretation;
+  const selectedPeriodId = `pba-period:${SELECTED_PERIOD_CONTEXT_VERSION}:${encodeURIComponent(mdId)}:${encodeURIComponent(adId)}`;
+  return {
+    contextVersion: SELECTED_PERIOD_CONTEXT_VERSION,
+    dashaSystem: 'VIMSHOTTARI' as const,
+    level: 'MD_AD',
+    selectedPeriodId,
+    resolverVersion: MD_AD_PERIOD_RESOLVER_VERSION,
+    analysisAsOf: '2026-01-01T00:00:00.000Z',
+    temporalRelation: 'CURRENT',
+    intervalSemantics: '[start,end)',
+    interval: { start: '2025-01-01T00:00:00.000Z', end: '2027-01-01T00:00:00.000Z' },
+    mahadasha: {
+      id: mdId,
+      planet: mdPlanet,
+      start: '2020-01-01T00:00:00.000Z',
+      end: '2039-01-01T00:00:00.000Z'
+    },
+    antardasha: {
+      id: adId,
+      mahadashaId: mdId,
+      planet: adPlanet,
+      start: '2025-01-01T00:00:00.000Z',
+      end: '2027-01-01T00:00:00.000Z'
+    },
+    mahadashaNode: mdNode,
+    antardashaNode: adNode
+  } as unknown as SelectedPeriodActivationContext;
+}
+
+function promise(
+  id: string,
+  dimension: DomainEvidence['dimension'],
+  house: number,
+  planet: Planet
+): DomainEvidence {
+  return createDomainEvidence({
+    id,
+    sourceType: 'HOUSE',
+    domain: 'WEALTH',
+    role: 'PRIMARY',
+    phase: 'NATAL_PROMISE',
+    source: 'D1',
+    statement: `${dimension} promise fixture`,
+    polarity: 'SUPPORTING',
+    strength: 'STRONG',
+    priority: 90,
+    relatedEvidenceIds: [],
+    dimension,
+    house,
+    planet
+  });
+}
+
+const ALL_DIMENSIONS = ['ACCUMULATION', 'GAINS', 'FORTUNE', 'SPECULATION'] as const;
+
+describe('CW-05D Wealth isolation regression', () => {
+  it('wealth promise-linked dasha evidence → ACTIVATES', () => {
+    const result = evaluateSelectedWealthPeriodActivation({
+      selectedPeriod: makeContext(
+        [dashaEvidence('MD_2H_SUPPORT', 'SUPPORT', [2])],
+        [dashaEvidence('AD_2H_SUPPORT', 'SUPPORT', [2])]
+      ),
+      wealthEvidence: [promise('NATAL_ACC', 'ACCUMULATION', 2, Planet.SATURN)]
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.dimensions.ACCUMULATION.effect).toBe('ACTIVATES');
+    expect(result.value.dimensions.ACCUMULATION.insufficientReason).toBe('LINKED');
+  });
+
+  it('wealth promise without period linkage → PROMISE_NOT_LINKED', () => {
+    const result = evaluateSelectedWealthPeriodActivation({
+      selectedPeriod: makeContext(
+        [dashaEvidence('MD_11H_CHALLENGE', 'CHALLENGE', [11])],
+        [dashaEvidence('AD_11H_CHALLENGE', 'CHALLENGE', [11])]
+      ),
+      wealthEvidence: [promise('NATAL_ACC', 'ACCUMULATION', 2, Planet.SATURN)]
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.dimensions.ACCUMULATION.insufficientReason).toBe('PROMISE_NOT_LINKED');
+    expect(result.value.dimensions.ACCUMULATION.effect).not.toBe('CHALLENGES');
+  });
+
+  it('wealth linked neutral-only evidence → UNKNOWN', () => {
+    const result = evaluateSelectedWealthPeriodActivation({
+      selectedPeriod: makeContext([dashaEvidence('MD_2H_NEUTRAL', 'NEUTRAL', [2])]),
+      wealthEvidence: [promise('NATAL_ACC', 'ACCUMULATION', 2, Planet.SATURN)]
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.dimensions.ACCUMULATION.effect).toBe('UNKNOWN');
+    expect(result.value.dimensions.ACCUMULATION.insufficientReason).toBe('LINKED');
+  });
+
+  it('wealth linked support + challenge evidence → PARTIALLY_ACTIVATES', () => {
+    const result = evaluateSelectedWealthPeriodActivation({
+      selectedPeriod: makeContext([
+        dashaEvidence('MD_2H_SUPPORT', 'SUPPORT', [2]),
+        dashaEvidence('MD_2H_CHALLENGE', 'CHALLENGE', [2])
+      ]),
+      wealthEvidence: [promise('NATAL_ACC', 'ACCUMULATION', 2, Planet.SATURN)]
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.dimensions.ACCUMULATION.effect).toBe('PARTIALLY_ACTIVATES');
+  });
+
+  it('career-side artifacts never enter the Wealth result and evaluation is deterministic', () => {
+    const selectedPeriod = makeContext(
+      [dashaEvidence('MD_2H_SUPPORT', 'SUPPORT', [2])],
+      [dashaEvidence('AD_2H_SUPPORT', 'SUPPORT', [2])]
+    );
+    const wealthEvidence = [promise('NATAL_ACC', 'ACCUMULATION', 2, Planet.SATURN)];
+
+    const first = evaluateSelectedWealthPeriodActivation({
+      selectedPeriod,
+      wealthEvidence
+    });
+    const second = evaluateSelectedWealthPeriodActivation({
+      selectedPeriod,
+      wealthEvidence
+    });
+
+    expect(first.ok).toBe(true);
+    expect(second.ok).toBe(true);
+    if (!first.ok || !second.ok) return;
+
+    // Identical inputs → identical outputs (no hidden career state).
+    expect(second.value).toEqual(first.value);
+
+    // The Wealth result shape carries no Career CW-05D artifacts.
+    const serialized = JSON.stringify(first.value);
+    expect(serialized).not.toContain('activationEligibility');
+    expect(serialized).not.toContain('careerHouseAspects');
+    expect(serialized).not.toContain('CONDITIONAL_ASPECT');
+    expect(serialized).not.toContain('C9_SUPPORTING_QUALIFIED_ASPECT_FALLBACK');
+
+    for (const dimension of ALL_DIMENSIONS) {
+      expect(first.value.dimensions[dimension]).not.toHaveProperty('activationEligibility');
+    }
+  });
+});

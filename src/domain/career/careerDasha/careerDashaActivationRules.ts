@@ -19,10 +19,15 @@ import type {
   CareerDashaPlanetContext,
   CareerDashaActivationDirection,
   CareerDashaActivationEffect,
+  CareerDashaActivationEligibility,
   CareerDashaActivationStrength,
   CareerDashaActivationLevel,
   CareerDashaActivationRole
 } from './careerDashaActivationTypes';
+
+import type {
+  CareerHouseAspectDetail
+} from '../careerPlanetaryRelevance';
 
 import {
   Planet
@@ -48,6 +53,94 @@ export function resolveConditionAssessmentMetadata(
     conditionAssessment,
     afflictionAssessed: planetContext.afflictionAssessed ?? false
   };
+}
+
+function isBeneficAspectNature(
+  aspect: CareerHouseAspectDetail
+): boolean {
+  return aspect.sourceNature === 'NATURAL_BENEFIC' ||
+    aspect.sourceNature === 'FUNCTIONAL_BENEFIC';
+}
+
+function isMaleficAspectNature(
+  aspect: CareerHouseAspectDetail
+): boolean {
+  return aspect.sourceNature === 'NATURAL_MALEFIC' ||
+    aspect.sourceNature === 'FUNCTIONAL_MALEFIC';
+}
+
+/**
+ * CW-05D C9 qualified career-house aspect eligibility.
+ *
+ * Approved policy:
+ * - benefic aspect on a primary career house with adequate condition → eligible
+ * - malefic aspect → evaluated on condition + functional nature, never
+ *   auto-eligible: it qualifies only when the planet's functional nature is
+ *   BENEFIC (the condition adequacy requirement is enforced by the caller's
+ *   strong-condition gate).
+ * - MIXED / UNASSESSED source nature is unresolved evidence — never positive.
+ *
+ * Missing aspect detail (undefined/empty) is missing evidence, not negative:
+ * it simply yields no eligibility.
+ */
+export function hasQualifiedCareerAspectEligibility(
+  planetContext: CareerDashaPlanetContext
+): boolean {
+  const aspects = planetContext.careerHouseAspects ?? [];
+  return aspects.some((aspect) => {
+    if (!aspect.qualified) {
+      return false;
+    }
+    if (isBeneficAspectNature(aspect)) {
+      return true;
+    }
+    return isMaleficAspectNature(aspect) &&
+      aspect.functionalNature === 'BENEFIC';
+  });
+}
+
+/**
+ * True when the empty-expression SUPPORT fallback applies through the
+ * qualified career-house aspect path: SUPPORTING relevance, adequate
+ * (STRONG/MODERATE) condition, a successfully executed C8 expression
+ * analysis that produced zero expressions, and at least one eligible
+ * qualified career-house aspect.
+ */
+export function isSupportingQualifiedAspectFallback(
+  planetContext: CareerDashaPlanetContext
+): boolean {
+  return planetContext.relevance === 'SUPPORTING' &&
+    (planetContext.condition === 'STRONG' ||
+      planetContext.condition === 'MODERATE') &&
+    planetContext.expressions.length === 0 &&
+    planetContext.expressionAnalysisStatus === 'EXECUTED' &&
+    hasQualifiedCareerAspectEligibility(planetContext);
+}
+
+/**
+ * Resolves the eligibility marker for an activation result. The marker is
+ * derived from the same predicates that drive direction resolution — it
+ * never re-derives aspect or drishti evidence.
+ */
+export function resolveCareerDashaActivationEligibility(
+  planetContext: CareerDashaPlanetContext,
+  direction: CareerDashaActivationDirection,
+  effect: CareerDashaActivationEffect
+): CareerDashaActivationEligibility {
+  if (
+    direction === 'SUPPORT' &&
+    isSupportingQualifiedAspectFallback(planetContext)
+  ) {
+    return 'CONDITIONAL_ASPECT';
+  }
+  if (
+    effect === 'ACTIVATES' ||
+    effect === 'PARTIALLY_ACTIVATES' ||
+    effect === 'CHALLENGES'
+  ) {
+    return 'DIRECT';
+  }
+  return 'NONE';
 }
 
 export function resolveCareerDashaPlanetDirection(
@@ -96,6 +189,18 @@ export function resolveCareerDashaPlanetDirection(
       hasStrongCondition &&
       expressions.length === 0 &&
       planetContext.expressionAnalysisStatus === 'EXECUTED'
+    ) {
+      return 'SUPPORT';
+    }
+
+    // CW-05D C9: extend the empty-expression SUPPORT fallback to SUPPORTING
+    // planets carrying a qualified career-house aspect. Benefic qualified
+    // aspects on adequate condition are eligible; malefic qualified aspects
+    // are eligible only via functional-nature evaluation inside
+    // hasQualifiedCareerAspectEligibility. Supporting planets without a
+    // qualified aspect keep NEUTRAL — no fallback.
+    if (
+      isSupportingQualifiedAspectFallback(planetContext)
     ) {
       return 'SUPPORT';
     }

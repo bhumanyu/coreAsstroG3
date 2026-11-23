@@ -23,6 +23,7 @@ import {
   doesPlanetActivateCareerPromise,
   doesPlanetChallengeCareerPromise,
   resolveConditionAssessmentMetadata,
+  resolveCareerDashaActivationEligibility,
   resolveCareerDashaEffect,
   resolveCareerDashaStrength,
   resolveCareerDashaPlanetDirection,
@@ -66,6 +67,7 @@ interface CareerDashaLevelDiagnosticCapture {
   expressionCount?: number;
   expressionEvidenceCount?: number;
   evidenceBasis?: CareerDashaEvidenceBasis;
+  activationEligibility?: CareerDashaActivation['activationEligibility'];
   diagnostics?: readonly CareerDashaActivationDiagnosticCode[];
   hasCareerPromise?: boolean;
   planetActivates?: boolean;
@@ -150,6 +152,7 @@ function resolveLevel(
       expressionEvidenceCount: 0,
       evidenceBasis: 'UNAVAILABLE',
       expressionAnalysisStatus: 'UNAVAILABLE',
+      activationEligibility: 'NONE',
       diagnostics,
       evidence: Object.freeze([]),
       statement: timing.planet ? `Planet ${timing.planet} has insufficient context for ${level} activation.` : `No planet specified for ${level} activation.`,
@@ -182,6 +185,22 @@ function resolveLevel(
     isRelevant
   );
 
+  const direction = resolveCareerDashaPlanetDirection(actualPlanetContext);
+
+  const strength = resolveCareerDashaStrength(
+    actualPlanetContext.condition,
+    direction
+  );
+
+  // CW-05D: eligibility marker on the result object. The effect vocabulary is
+  // unchanged — CONDITIONAL_ASPECT records that a SUPPORTING planet activated
+  // through the qualified career-house aspect fallback.
+  const activationEligibility = resolveCareerDashaActivationEligibility(
+    actualPlanetContext,
+    direction,
+    effect
+  );
+
   const diagnostics: readonly CareerDashaActivationDiagnosticCode[] = Object.freeze([
     ...(conditionAssessment === 'PARTIAL' && (effect === 'ACTIVATES' || effect === 'CHALLENGES')
       ? ['C9_EFFECTS_BASED_ON_PARTIAL_CONDITION_ASSESSMENT' as const]
@@ -191,6 +210,9 @@ function resolveLevel(
         actualPlanetContext.expressions.length === 0 &&
         actualPlanetContext.expressionAnalysisStatus !== 'EXECUTED'
       ? ['C9_PRIMARY_FALLBACK_EXPRESSION_ANALYSIS_UNAVAILABLE' as const]
+      : []),
+    ...(activationEligibility === 'CONDITIONAL_ASPECT'
+      ? ['C9_SUPPORTING_QUALIFIED_ASPECT_FALLBACK' as const]
       : []),
     'C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE'
   ]);
@@ -203,19 +225,13 @@ function resolveLevel(
     diagnostic.expressionCount = actualPlanetContext.expressions.length;
     diagnostic.expressionEvidenceCount = expressionEvidenceCount;
     diagnostic.evidenceBasis = evidenceBasis;
+    diagnostic.activationEligibility = activationEligibility;
     diagnostic.diagnostics = diagnostics;
     diagnostic.hasCareerPromise = hasCareerPromise;
     diagnostic.planetActivates = planetActivates;
     diagnostic.planetChallenges = planetChallenges;
     diagnostic.isRelevant = isRelevant;
   }
-
-  const direction = resolveCareerDashaPlanetDirection(actualPlanetContext);
-
-  const strength = resolveCareerDashaStrength(
-    actualPlanetContext.condition,
-    direction
-  );
 
   const evidence = buildActivationEvidence(
     context,
@@ -263,6 +279,7 @@ function resolveLevel(
     expressionEvidenceCount,
     evidenceBasis,
     expressionAnalysisStatus: actualPlanetContext.expressionAnalysisStatus,
+    activationEligibility,
     diagnostics,
     evidence,
     statement,
