@@ -1457,6 +1457,57 @@ describe('W1.3 C6 Planetary Condition Integration', () => {
       expect(mercury.condition).not.toBe('AFFLICTED');
     });
 
+    it('case 3b: COMPLETE producer + malformed record for an UNRELATED planet → target planet aspectSources PARTIAL (conservative producer-completeness contract)', () => {
+      // Validation runs before planet filtering: a malformed record aimed at
+      // Saturn still degrades Mercury's aspectSources — a report containing
+      // any malformed record is not fully trustworthy.
+      const mercury = mercuryWithProducer([
+        VALID_BENEFIC_ASPECT,
+        { sourcePlanet: 'NOT_A_PLANET', targetPlanet: Planet.SATURN, aspectType: 'FULL_7TH' }
+      ], 'COMPLETE');
+
+      // Mercury's own valid record is still consumed…
+      expect(mercury.positiveFactors.some((f) => f.type === 'BENEFIC_SUPPORT')).toBe(true);
+      // …but the unrelated malformed record keeps aspectSources PARTIAL.
+      expect(mercury.assessmentDetails).toMatchObject({
+        status: 'PARTIAL',
+        missingFactors: []
+      });
+      expect(mercury.assessmentDetails?.partiallyResolvedFactors)
+        .toEqual(['aspectSources']);
+      expect(mercury.planetaryInfluenceTrace?.diagnostics).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ reason: 'INVALID_SOURCE_PLANET' })
+        ])
+      );
+    });
+
+    it('case 3c: unrecognized computationStatus → producer UNKNOWN → aspectSources PARTIAL', () => {
+      const horoscope = createNeutralConditionHoroscope({
+        [Planet.MERCURY]: createMockPlanetFact(Planet.MERCURY, { house: 9 })
+      });
+      horoscope.natalGrahaDrishti = {
+        computationStatus: 'SOMETHING_ELSE',
+        diagnostics: [],
+        aspects: []
+      };
+
+      const mercury = buildCareerPlanetaryCondition({
+        horoscope,
+        relevance: [createMockRelevance(Planet.MERCURY, 'PRIMARY')]
+      }).find((item) => item.planet === Planet.MERCURY)!;
+
+      expect(mercury.assessmentDetails).toMatchObject({
+        status: 'PARTIAL',
+        missingFactors: []
+      });
+      expect(mercury.assessmentDetails?.partiallyResolvedFactors)
+        .toEqual(['aspectSources']);
+      expect(mercury.condition).toBe('INSUFFICIENT_DATA');
+      expect(mercury.condition).not.toBe('WEAK');
+      expect(mercury.condition).not.toBe('AFFLICTED');
+    });
+
     it('case 4: PARTIAL producer + empty array → PARTIAL', () => {
       const mercury = mercuryWithProducer([], 'PARTIAL');
 

@@ -4,7 +4,8 @@ import {
 
 import {
   assertDeepFrozen,
-  createCanonicalEvidenceKey
+  createCanonicalEvidenceKey,
+  hasQualifiedCareerAspectEligibility
 } from './careerDashaActivationRules';
 
 import type {
@@ -19,7 +20,8 @@ import {
 
 import type {
   CareerPlanetRelevance,
-  CareerPlanetRole
+  CareerPlanetRole,
+  CareerHouseAspectDetail
 } from '../careerPlanetaryRelevance';
 
 import type {
@@ -1279,6 +1281,174 @@ describe('Career Dasha Activation', () => {
       expect(result.md.direction).toBe('UNAVAILABLE');
       expect(result.md.effect).toBe('DOES_NOT_ACTIVATE');
       expect(result.md.activationEligibility).toBe('NONE');
+    });
+
+    function makeAspect(
+      overrides: Partial<CareerHouseAspectDetail> = {}
+    ): CareerHouseAspectDetail {
+      return Object.freeze({
+        aspectType: 'FULL_7TH',
+        targetHouse: 10,
+        targetPlanet: Planet.SATURN,
+        houseCategory: 'PRIMARY' as const,
+        qualified: true,
+        sourceNature: 'NATURAL_BENEFIC' as const,
+        ...overrides
+      });
+    }
+
+    function eligibilityFor(
+      aspect: CareerHouseAspectDetail,
+      condition: CareerPlanetaryCondition = 'STRONG'
+    ): boolean {
+      return hasQualifiedCareerAspectEligibility(
+        supportingPlanet(Planet.JUPITER, Object.freeze([aspect]), condition)
+      );
+    }
+
+    describe('aspect classification matrix — only resolved classifications yield eligibility', () => {
+      it.each([
+        ['NATURAL_BENEFIC + functional BENEFIC',
+          { sourceNature: 'NATURAL_BENEFIC', naturalNature: 'BENEFIC', functionalNature: 'BENEFIC' } as const, true],
+        ['NATURAL_BENEFIC with no carried functional evidence',
+          { sourceNature: 'NATURAL_BENEFIC' } as const, true],
+        ['NATURAL_BENEFIC contradicted by functional MALEFIC',
+          { sourceNature: 'NATURAL_BENEFIC', naturalNature: 'BENEFIC', functionalNature: 'MALEFIC' } as const, false],
+        ['NATURAL_BENEFIC contradicted by functional MIXED',
+          { sourceNature: 'NATURAL_BENEFIC', naturalNature: 'BENEFIC', functionalNature: 'MIXED' } as const, false],
+        ['FUNCTIONAL_BENEFIC + functional BENEFIC',
+          { sourceNature: 'FUNCTIONAL_BENEFIC', functionalNature: 'BENEFIC' } as const, true],
+        ['FUNCTIONAL_BENEFIC contradicted by natural MALEFIC',
+          { sourceNature: 'FUNCTIONAL_BENEFIC', naturalNature: 'MALEFIC', functionalNature: 'BENEFIC' } as const, false],
+        ['FUNCTIONAL_BENEFIC without BENEFIC functional evidence',
+          { sourceNature: 'FUNCTIONAL_BENEFIC', functionalNature: 'NEUTRAL' } as const, false],
+        ['MIXED classification',
+          { sourceNature: 'MIXED', naturalNature: 'BENEFIC', functionalNature: 'MALEFIC' } as const, false],
+        ['UNASSESSED classification',
+          { sourceNature: 'UNASSESSED' } as const, false],
+        ['NATURAL_MALEFIC + functional BENEFIC (functional path)',
+          { sourceNature: 'NATURAL_MALEFIC', naturalNature: 'MALEFIC', functionalNature: 'BENEFIC' } as const, true],
+        ['NATURAL_MALEFIC + functional MALEFIC',
+          { sourceNature: 'NATURAL_MALEFIC', naturalNature: 'MALEFIC', functionalNature: 'MALEFIC' } as const, false],
+        ['FUNCTIONAL_MALEFIC contradicted by natural BENEFIC',
+          { sourceNature: 'FUNCTIONAL_MALEFIC', naturalNature: 'BENEFIC', functionalNature: 'BENEFIC' } as const, false]
+      ])('%s → eligibility %s', (_label, overrides, expected) => {
+        expect(eligibilityFor(makeAspect(overrides))).toBe(expected);
+      });
+
+      it('unqualified (non-primary-house) aspect never counts even when benefic', () => {
+        expect(eligibilityFor(makeAspect({ qualified: false }))).toBe(false);
+      });
+    });
+
+    describe('condition evidence must be resolved before aspect eligibility counts', () => {
+      it.each(['UNAVAILABLE', 'INSUFFICIENT_DATA'] as const)(
+        'planet condition %s → no qualified-aspect eligibility',
+        (condition) => {
+          expect(eligibilityFor(makeAspect(), condition)).toBe(false);
+        }
+      );
+
+      it.each(['STRONG', 'MODERATE', 'NEUTRAL', 'WEAK', 'AFFLICTED'] as const)(
+        'resolved planet condition %s still resolves through the predicate (adequacy is the caller gate)',
+        (condition) => {
+          expect(eligibilityFor(makeAspect(), condition)).toBe(true);
+        }
+      );
+    });
+
+    describe('C9 fallback condition matrix (end-to-end)', () => {
+      function fallbackContext(
+        condition: CareerPlanetaryCondition,
+        expressionAnalysisStatus: CareerDashaPlanetContext['expressionAnalysisStatus'] = 'EXECUTED'
+      ): CareerDashaActivationContext {
+        const planet = Object.freeze({
+          ...supportingPlanet(Planet.JUPITER, Object.freeze([QUALIFIED_BENEFIC_ASPECT]), condition),
+          expressionAnalysisStatus
+        });
+        return makeContext({
+          planetContexts: Object.freeze([planet]),
+          mdTiming: makeTiming(Planet.JUPITER, '2020-01-01', '2025-01-01'),
+          adTiming: makeTiming(Planet.JUPITER, '2025-01-01', '2027-01-01'),
+          pdTiming: makeTiming(Planet.JUPITER, '2027-01-01', '2028-01-01')
+        });
+      }
+
+      it.each(['STRONG', 'MODERATE'] as const)(
+        '%s condition + qualified benefic aspect + EXECUTED empty C8 → CONDITIONAL_ASPECT',
+        (condition) => {
+          const result = resolveCareerDashaActivation(fallbackContext(condition));
+          expect(result.md.direction).toBe('SUPPORT');
+          expect(result.md.effect).toBe('ACTIVATES');
+          expect(result.md.activationEligibility).toBe('CONDITIONAL_ASPECT');
+          expect(result.md.diagnostics).toContain('C9_SUPPORTING_QUALIFIED_ASPECT_FALLBACK');
+        }
+      );
+
+      it.each(['NEUTRAL', 'WEAK', 'AFFLICTED'] as const)(
+        '%s condition + qualified benefic aspect → no qualified-aspect fallback',
+        (condition) => {
+          const result = resolveCareerDashaActivation(fallbackContext(condition));
+          expect(result.md.activationEligibility).not.toBe('CONDITIONAL_ASPECT');
+          expect(result.md.diagnostics).not.toContain('C9_SUPPORTING_QUALIFIED_ASPECT_FALLBACK');
+        }
+      );
+
+      it.each(['PARTIAL', 'FAILED', 'UNAVAILABLE'] as const)(
+        'C8 expression analysis %s (not EXECUTED-empty) → no qualified-aspect fallback',
+        (status) => {
+          const result = resolveCareerDashaActivation(fallbackContext('STRONG', status));
+          expect(result.md.direction).toBe('NEUTRAL');
+          expect(result.md.effect).toBe('DOES_NOT_ACTIVATE');
+          expect(result.md.activationEligibility).toBe('NONE');
+          expect(result.md.diagnostics).not.toContain('C9_SUPPORTING_QUALIFIED_ASPECT_FALLBACK');
+        }
+      );
+    });
+
+    describe('MD/AD/PD eligibility independence (no inheritance across levels)', () => {
+      it('conditional-eligible MD with ineligible AD and PD', () => {
+        const context = makeContext({
+          planetContexts: Object.freeze([
+            supportingPlanet(Planet.JUPITER, Object.freeze([QUALIFIED_BENEFIC_ASPECT])),
+            supportingPlanet(Planet.SATURN),
+            supportingPlanet(Planet.MERCURY)
+          ]),
+          mdTiming: makeTiming(Planet.JUPITER, '2020-01-01', '2025-01-01'),
+          adTiming: makeTiming(Planet.SATURN, '2025-01-01', '2027-01-01'),
+          pdTiming: makeTiming(Planet.MERCURY, '2027-01-01', '2028-01-01')
+        });
+
+        const result = resolveCareerDashaActivation(context);
+
+        expect(result.md.activationEligibility).toBe('CONDITIONAL_ASPECT');
+        expect(result.ad.activationEligibility).toBe('NONE');
+        expect(result.ad.effect).toBe('DOES_NOT_ACTIVATE');
+        expect(result.pd.activationEligibility).toBe('NONE');
+        expect(result.pd.effect).toBe('DOES_NOT_ACTIVATE');
+      });
+
+      it('ineligible MD with conditional-eligible AD and ineligible PD', () => {
+        const context = makeContext({
+          planetContexts: Object.freeze([
+            supportingPlanet(Planet.SATURN),
+            supportingPlanet(Planet.JUPITER, Object.freeze([QUALIFIED_BENEFIC_ASPECT])),
+            supportingPlanet(Planet.MERCURY)
+          ]),
+          mdTiming: makeTiming(Planet.SATURN, '2020-01-01', '2025-01-01'),
+          adTiming: makeTiming(Planet.JUPITER, '2025-01-01', '2027-01-01'),
+          pdTiming: makeTiming(Planet.MERCURY, '2027-01-01', '2028-01-01')
+        });
+
+        const result = resolveCareerDashaActivation(context);
+
+        expect(result.md.activationEligibility).toBe('NONE');
+        expect(result.md.effect).toBe('DOES_NOT_ACTIVATE');
+        expect(result.ad.activationEligibility).toBe('CONDITIONAL_ASPECT');
+        expect(result.ad.effect).toBe('ACTIVATES');
+        expect(result.pd.activationEligibility).toBe('NONE');
+        expect(result.pd.effect).toBe('DOES_NOT_ACTIVATE');
+      });
     });
   });
 });

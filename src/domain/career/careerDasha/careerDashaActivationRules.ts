@@ -55,18 +55,56 @@ export function resolveConditionAssessmentMetadata(
   };
 }
 
-function isBeneficAspectNature(
-  aspect: CareerHouseAspectDetail
-): boolean {
-  return aspect.sourceNature === 'NATURAL_BENEFIC' ||
-    aspect.sourceNature === 'FUNCTIONAL_BENEFIC';
-}
-
 function isMaleficAspectNature(
   aspect: CareerHouseAspectDetail
 ): boolean {
   return aspect.sourceNature === 'NATURAL_MALEFIC' ||
     aspect.sourceNature === 'FUNCTIONAL_MALEFIC';
+}
+
+/**
+ * True when the aspect carries a resolved benefic classification.
+ *
+ * NATURAL_BENEFIC and FUNCTIONAL_BENEFIC are treated as equivalent *for
+ * eligibility* — a deliberate asymmetry with the malefic path below.
+ * Methodology rationale: eligibility is only a permissive gate for the
+ * conditional SUPPORT fallback (the planet still needs adequate condition
+ * and a successfully executed empty C8 expression analysis), so any single
+ * resolved benefic axis is sufficient positive evidence. The upstream
+ * classifier resolves every natural/functional conflict to MIXED, so a
+ * benefic sourceNature cannot silently mask a functional malefic; this
+ * predicate additionally re-checks the record's own carried provenance
+ * defensively — a benefic sourceNature contradicted by functionalNature
+ * MALEFIC/MIXED (natural benefic) or by naturalNature MALEFIC / a missing
+ * BENEFIC functionalNature (functional benefic) is unresolved
+ * classification and never positive.
+ *
+ * The malefic path is stricter: a malefic classification is presumptively
+ * non-supporting, so it counts only when the functional evaluation
+ * explicitly resolves BENEFIC and the carried natural provenance does not
+ * contradict it.
+ */
+function hasResolvedBeneficClassification(
+  aspect: CareerHouseAspectDetail
+): boolean {
+  if (aspect.sourceNature === 'NATURAL_BENEFIC') {
+    return aspect.naturalNature !== 'MALEFIC' &&
+      aspect.functionalNature !== 'MALEFIC' &&
+      aspect.functionalNature !== 'MIXED';
+  }
+  if (aspect.sourceNature === 'FUNCTIONAL_BENEFIC') {
+    return aspect.naturalNature !== 'MALEFIC' &&
+      aspect.functionalNature === 'BENEFIC';
+  }
+  return false;
+}
+
+function hasEligibleMaleficClassification(
+  aspect: CareerHouseAspectDetail
+): boolean {
+  return isMaleficAspectNature(aspect) &&
+    aspect.functionalNature === 'BENEFIC' &&
+    aspect.naturalNature !== 'BENEFIC';
 }
 
 /**
@@ -82,20 +120,27 @@ function isMaleficAspectNature(
  *
  * Missing aspect detail (undefined/empty) is missing evidence, not negative:
  * it simply yields no eligibility.
+ *
+ * Condition evidence must be resolved before aspect evidence can count
+ * toward eligibility: an UNAVAILABLE/INSUFFICIENT_DATA planet condition is
+ * missing evidence and can never be combined into positive eligibility.
+ * (Aspect detail records carry no per-record condition/strength fields
+ * today; planet-level condition adequacy is enforced by the caller's
+ * STRONG/MODERATE gate in isSupportingQualifiedAspectFallback.)
  */
 export function hasQualifiedCareerAspectEligibility(
   planetContext: CareerDashaPlanetContext
 ): boolean {
+  if (!isCareerDashaConditionUsable(planetContext.condition)) {
+    return false;
+  }
   const aspects = planetContext.careerHouseAspects ?? [];
   return aspects.some((aspect) => {
     if (!aspect.qualified) {
       return false;
     }
-    if (isBeneficAspectNature(aspect)) {
-      return true;
-    }
-    return isMaleficAspectNature(aspect) &&
-      aspect.functionalNature === 'BENEFIC';
+    return hasResolvedBeneficClassification(aspect) ||
+      hasEligibleMaleficClassification(aspect);
   });
 }
 
@@ -138,6 +183,10 @@ export function resolveCareerDashaActivationEligibility(
     effect === 'PARTIALLY_ACTIVATES' ||
     effect === 'CHALLENGES'
   ) {
+    // DIRECT means "resolved through the standard relevance/condition/
+    // expression path" — it is a provenance marker, not an eligibility
+    // claim: a CHALLENGES effect is also DIRECT because it resolved
+    // normally through that path.
     return 'DIRECT';
   }
   return 'NONE';

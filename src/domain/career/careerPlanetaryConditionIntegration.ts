@@ -67,6 +67,18 @@ type C6FactorStatus = 'AVAILABLE' | 'PARTIAL' | 'UNAVAILABLE';
  *     otherwise PARTIAL (unconsumed MIXED/unassessed/functional-only records)
  *   malformed records / producer diagnostics-> PARTIAL (the trace factor
  *     status degrades to PARTIAL whenever records were rejected)
+ *
+ * Producer completeness: `producerStatus === 'COMPLETE'` from
+ * natalGrahaDrishti genuinely means all planets' aspect records were
+ * computed — analyzeNatalGrahaDrishti runs the full all-planets ×
+ * all-targets pairwise pass and throws on missing planet facts rather than
+ * emitting PARTIAL, so COMPLETE is only produced after every planet's
+ * records exist. PARTIAL/UNAVAILABLE statuses arise only from normalized or
+ * hand-built reports. Note that record validation in
+ * resolvePlanetaryAspectsMatching happens before planet filtering, so a
+ * malformed record for an unrelated planet still degrades this planet's
+ * aspectSources to PARTIAL — deliberately conservative (a report with any
+ * malformed record is not fully trustworthy).
  */
 function resolveAspectSourcesStatus(
   trace: PlanetaryInfluenceTrace | undefined,

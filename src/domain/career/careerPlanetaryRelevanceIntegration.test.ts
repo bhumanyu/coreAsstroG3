@@ -895,6 +895,65 @@ describe('Career Planetary Relevance Integration', () => {
       expect(jupiter.careerHouseAspects).toEqual([]);
     });
 
+    it('marks aspects onto challenging career houses (8H/12H) as qualified=false', () => {
+      const horoscope = horoscopeWithAspects([
+        {
+          sourcePlanet: Planet.JUPITER,
+          targetPlanet: Planet.SATURN,
+          aspectType: 'FULL_7TH',
+          targetHouse: 12
+        }
+      ]);
+
+      const result = buildCareerPlanetaryRelevance({ horoscope, structural });
+      const jupiter = result.find(r => r.planet === Planet.JUPITER)!;
+
+      expect(jupiter.careerHouseAspects).toEqual([
+        expect.objectContaining({
+          targetHouse: 12,
+          houseCategory: 'CHALLENGING',
+          qualified: false
+        })
+      ]);
+    });
+
+    it('omits validated aspect records that carry no targetHouse', () => {
+      const horoscope = horoscopeWithAspects([
+        {
+          sourcePlanet: Planet.JUPITER,
+          targetPlanet: Planet.SATURN,
+          aspectType: 'FULL_7TH',
+          sourceHouse: 5
+        }
+      ]);
+
+      const result = buildCareerPlanetaryRelevance({ horoscope, structural });
+      const jupiter = result.find(r => r.planet === Planet.JUPITER)!;
+
+      expect(jupiter.careerHouseAspects).toEqual([]);
+    });
+
+    it.each([0, 13, 1.5, 'X'])(
+      'rejects aspect records with invalid targetHouse value %s',
+      (targetHouse) => {
+        const horoscope = horoscopeWithAspects([
+          {
+            sourcePlanet: Planet.JUPITER,
+            targetPlanet: Planet.SATURN,
+            aspectType: 'FULL_7TH',
+            targetHouse
+          }
+        ]);
+
+        const result = buildCareerPlanetaryRelevance({ horoscope, structural });
+        const jupiter = result.find(r => r.planet === Planet.JUPITER)!;
+
+        // The record fails structural validation upstream and never reaches
+        // careerHouseAspects — malformed evidence is not negative evidence.
+        expect(jupiter.careerHouseAspects).toEqual([]);
+      }
+    );
+
     it('preserves outgoing/incoming separation: aspects the planet receives do not appear as its own career-house aspects', () => {
       // Saturn casts onto house 10; Jupiter merely receives the aspect.
       const horoscope = horoscopeWithAspects([

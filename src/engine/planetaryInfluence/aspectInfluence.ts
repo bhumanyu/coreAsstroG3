@@ -409,6 +409,22 @@ function readAspectRecord(
  * sourcePlanet is the requested planet (what aspects it casts). Both share
  * the same record validation and source-nature classification — no aspect
  * math is duplicated.
+ *
+ * Producer-completeness contract (deliberate, conservative): every record in
+ * the report is structurally validated BEFORE the direction/planet filter is
+ * applied. A malformed record — even one belonging to an unrelated planet —
+ * is rejected into diagnostics and degrades this planet's availability to
+ * PARTIAL. This is intentional: a report containing any malformed record is
+ * not fully trustworthy, and per-planet filtering of diagnostics would hide
+ * producer-quality problems from consumers. Do not "fix" this by scoping
+ * validation to the requested planet.
+ *
+ * producerStatus 'COMPLETE' is emitted by analyzeNatalGrahaDrishti only
+ * after the full all-planets × all-targets pairwise computation finishes —
+ * the producer throws on missing planet facts or invalid houses rather than
+ * emitting PARTIAL, so COMPLETE genuinely means every planet's aspect
+ * records were computed. PARTIAL/UNAVAILABLE statuses arise only from
+ * normalized or hand-built reports.
  */
 function resolvePlanetaryAspectsMatching(
   horoscope: Horoscope,

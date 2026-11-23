@@ -1,6 +1,18 @@
 import { describe, expect, it } from 'vitest';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Planet } from '../../../types';
 import type { SelectedPeriodActivationContext } from '../../../core/analysis';
+import { calculateHoroscope } from '../../../engine/astroEngine';
+import {
+  CANONICAL_BIRTH_DETAILS,
+  CANONICAL_UTC_INSTANT
+} from '../../../test/fixtures/canonicalChart';
+import { createAnalysisContext } from '../../../core/analysis/analysisContextFactory';
+import { resolveAnalysisTemporalState } from '../../../core/analysis/resolveAnalysisTemporalState';
+import type { DomainReasoningOptions } from '../../reasoning/reasoningTypes';
+import { interpretWealthV2 } from '../../wealth/WealthDomainInterpreterV2';
 import type {
   DashaAntardashaInterpretation,
   DashaInterpretationEvidence,
@@ -208,5 +220,76 @@ describe('CW-05D Wealth isolation regression', () => {
     for (const dimension of ALL_DIMENSIONS) {
       expect(first.value.dimensions[dimension]).not.toHaveProperty('activationEligibility');
     }
+  });
+
+  it('canonical Wealth V2 interpretation is byte-for-byte identical to the pre-CW-05D baseline', () => {
+    // CW-05D touched zero Wealth production files, so the canonical-pipeline
+    // output must serialize identically to the pre-CW-05D baseline. The
+    // snapshot pins the full serialized interpretation — any Wealth delta
+    // (including key-order or diagnostic changes) fails this test.
+    const horoscope = calculateHoroscope(CANONICAL_BIRTH_DETAILS);
+    const context = createAnalysisContext({
+      asOf: CANONICAL_UTC_INSTANT,
+      methodology: {
+        zodiacSystem: 'SIDEREAL',
+        houseSystem: 'WHOLE_SIGN',
+        ayanamsa: 'LAHIRI',
+        calculationEngine: 'ASTRO_CORE_V1',
+        rulesEngine: 'PARASHARA_CLASSICAL_RULES_V2',
+        vargaRules: 'PARASHARA_D10_D2',
+        dashaSystem: 'VIMSHOTTARI'
+      }
+    });
+    const options: DomainReasoningOptions = {
+      context,
+      temporalState: resolveAnalysisTemporalState(horoscope, context)
+    };
+
+    // generatedAt is wall-clock volatile; every other byte is pinned.
+    const serialized = JSON.stringify(interpretWealthV2(horoscope, options))
+      .replace(/"generatedAt":"[^"]+"/g, '"generatedAt":"<GENERATED_AT>"');
+    expect(serialized).toMatchSnapshot();
+  });
+
+  it('no Wealth-domain source file contains CW-05D Career artifacts', () => {
+    // Enumerates every Wealth surface file and asserts zero CW-05D markers —
+    // the static counterpart of the byte-for-byte golden pin above.
+    const testDir = dirname(fileURLToPath(import.meta.url));
+    const wealthRoots = [
+      join(testDir, '..', '..', 'wealth'),                    // src/domain/wealth
+      join(testDir, '..', '..', 'careerWealth'),              // src/domain/careerWealth
+      join(testDir, '..', '..', 'timing', 'careerWealthTiming'),
+      join(testDir, '..', '..', '..', 'components', 'wealth'),
+      join(testDir, '..', '..', '..', 'product', 'analysis')
+    ];
+    const forbiddenMarkers = [
+      'activationEligibility',
+      'careerHouseAspects',
+      'CONDITIONAL_ASPECT',
+      'C9_SUPPORTING_QUALIFIED_ASPECT_FALLBACK'
+    ];
+
+    const offenders: string[] = [];
+    const scan = (dir: string): void => {
+      for (const entry of readdirSync(dir)) {
+        const path = join(dir, entry);
+        if (statSync(path).isDirectory()) {
+          scan(path);
+          continue;
+        }
+        if (!/\.(ts|tsx)$/.test(entry)) continue;
+        const source = readFileSync(path, 'utf8');
+        for (const marker of forbiddenMarkers) {
+          if (source.includes(marker)) {
+            offenders.push(`${relative(testDir, path)}: ${marker}`);
+          }
+        }
+      }
+    };
+    for (const root of wealthRoots) {
+      scan(root);
+    }
+
+    expect(offenders).toEqual([]);
   });
 });

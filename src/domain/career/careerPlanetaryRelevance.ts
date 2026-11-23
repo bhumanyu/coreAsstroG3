@@ -89,6 +89,11 @@ export interface CareerPlanetaryRelevance {
   readonly relatedHouses: readonly number[];
   readonly relatedPlanets: readonly Planet[];
   readonly conditional: boolean;
+  /**
+   * CW-05D C5: outgoing career-house aspect detail. The interpreter always
+   * normalizes this to an array — an empty array means "no qualified-aspect
+   * evidence" (missing evidence, never negative evidence).
+   */
   readonly careerHouseAspects?: readonly CareerHouseAspectDetail[];
   readonly statement: string;
 }

@@ -38,6 +38,23 @@ of validated, consumed aspect records:
 | `COMPLETE` | all consumed, clean trace factor | `AVAILABLE` |
 | `COMPLETE` | malformed records / rejected records / producer diagnostics / unconsumed (MIXED, unassessed, functional-only) records | `PARTIAL` |
 
+Producer-completeness contract (frozen):
+
+- Record validation in `resolvePlanetaryAspectsMatching`
+  (`src/engine/planetaryInfluence/aspectInfluence.ts`) runs **before** the
+  direction/planet filter. A malformed record for an *unrelated* planet
+  still degrades the requested planet's `aspectSources` to `PARTIAL`.
+  This is deliberate and conservative: a report containing any malformed
+  record is not fully trustworthy, and per-planet filtering of diagnostics
+  would hide producer-quality problems. Do not change this behavior.
+- `producerStatus === 'COMPLETE'` from `natalGrahaDrishti` genuinely means
+  all planets' aspect records were computed:
+  `analyzeNatalGrahaDrishti` (`src/engine/natalGrahaDrishti.ts`) runs the
+  full all-planets × all-targets pairwise pass and throws on missing
+  planet facts or invalid houses rather than emitting `PARTIAL`.
+  `PARTIAL`/`UNAVAILABLE` statuses arise only from normalized or
+  hand-built reports.
+
 Frozen rules:
 
 - **Resolved-empty is not missing evidence.** A `COMPLETE` producer that
@@ -105,15 +122,38 @@ empty-expression `SUPPORT` fallback beyond `PRIMARY` planets:
 
 Qualified-aspect eligibility policy (`hasQualifiedCareerAspectEligibility`):
 
-- **Benefic** aspect (`NATURAL_BENEFIC` or `FUNCTIONAL_BENEFIC`) on a
-  primary career house (`qualified: true`) with adequate condition →
-  eligible.
-- **Malefic** aspect (`NATURAL_MALEFIC` or `FUNCTIONAL_MALEFIC`) → evaluated
-  on condition + functional nature; eligible only when
-  `functionalNature === 'BENEFIC'`. Never auto-eligible.
+- **Benefic** aspect on a primary career house (`qualified: true`) with
+  adequate condition → eligible. Benefic eligibility requires a *resolved*
+  benefic classification: `NATURAL_BENEFIC` or `FUNCTIONAL_BENEFIC`.
+  These are treated as equivalent **for eligibility** — eligibility is only
+  a permissive gate (the planet still needs adequate condition and an
+  `EXECUTED` empty C8 expression analysis), and the upstream classifier
+  already resolves every natural/functional conflict to `MIXED`, so a
+  benefic `sourceNature` cannot silently mask a functional malefic. The
+  predicate re-checks carried provenance defensively: a benefic
+  `sourceNature` contradicted by `functionalNature` `MALEFIC`/`MIXED`
+  (natural benefic) or by `naturalNature` `MALEFIC` / a missing `BENEFIC`
+  `functionalNature` (functional benefic) is unresolved classification —
+  never positive.
+- **Malefic** aspect (`NATURAL_MALEFIC` or `FUNCTIONAL_MALEFIC`) →
+  evaluated on condition + functional nature; eligible only when
+  `functionalNature === 'BENEFIC'` and the carried `naturalNature` does
+  not contradict it (`!== 'BENEFIC'`). Never auto-eligible. The malefic
+  path is deliberately stricter than the benefic path: a malefic
+  classification is presumptively non-supporting, so only an explicit
+  functional `BENEFIC` resolution counts.
 - `MIXED` / `UNASSESSED` source nature is unresolved evidence — never
   positive.
 - `qualified: false` aspects (supporting/challenging houses) never qualify.
+- Planet condition evidence must be resolved (`!== 'UNAVAILABLE'` /
+  `'INSUFFICIENT_DATA'`) before aspect evidence counts toward eligibility.
+  Aspect detail records carry no per-record condition/strength fields;
+  planet-level condition adequacy is enforced by the caller's
+  STRONG/MODERATE gate.
+- `activationEligibility: 'DIRECT'` means "resolved through the standard
+  relevance/condition/expression path" — a provenance marker, not an
+  eligibility claim; `CHALLENGES` effects are also `DIRECT` because they
+  resolved normally.
 
 Preserved outcomes:
 
