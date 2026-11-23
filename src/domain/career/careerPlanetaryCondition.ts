@@ -64,6 +64,7 @@ export type CareerPlanetaryMotion =
 export type CareerPlanetaryCombustion =
   | 'NOT_COMBUST'
   | 'COMBUST'
+  | 'DEEP_COMBUST'
   | 'UNAVAILABLE';
 
 export type CareerPlanetaryConditionFactorType =
@@ -113,6 +114,8 @@ export interface CareerPlanetaryConditionContext {
   readonly motion: CareerPlanetaryMotion;
 
   readonly combustion: CareerPlanetaryCombustion;
+  /** Angular separation from the Sun in degrees, when combustion evidence exists. */
+  readonly combustionSeparationDegrees?: number;
 
   readonly beneficSupport: boolean;
 
@@ -236,6 +239,7 @@ function resolveCombustionEffect(
 ): 'SUPPORT' | 'CHALLENGE' | 'NEUTRAL' {
   switch (combustion) {
     case 'COMBUST':
+    case 'DEEP_COMBUST':
       return 'CHALLENGE';
 
     case 'NOT_COMBUST':
@@ -309,11 +313,21 @@ function createConditionFactors(
     });
   }
 
-  if (context.combustion === 'COMBUST') {
+  if (context.combustion === 'DEEP_COMBUST') {
     negative.push({
       type: 'COMBUSTION',
       effect: 'CHALLENGE',
-      statement: 'Planet is combust.'
+      statement: context.combustionSeparationDegrees !== undefined
+        ? `Planet is deeply combust (Sun separation ${context.combustionSeparationDegrees.toFixed(2)}°).`
+        : 'Planet is deeply combust.'
+    });
+  } else if (context.combustion === 'COMBUST') {
+    negative.push({
+      type: 'COMBUSTION',
+      effect: 'CHALLENGE',
+      statement: context.combustionSeparationDegrees !== undefined
+        ? `Planet is combust (Sun separation ${context.combustionSeparationDegrees.toFixed(2)}°).`
+        : 'Planet is combust.'
     });
   }
 
@@ -466,6 +480,19 @@ function resolveCondition(
   }
 
   if (negative) {
+    // Named policy: combustion alone is not corroborated affliction evidence.
+    // With affliction UNAVAILABLE, it remains a mixed/challenged assessment
+    // rather than silently becoming WEAK. Independent dignity/pressure evidence
+    // still follows the normal positive+negative MODERATE rule.
+    if (
+      context.affliction === 'UNAVAILABLE' &&
+      combustionEffect === 'CHALLENGE' &&
+      !positive &&
+      !context.maleficPressure &&
+      dignityEffect !== 'CHALLENGE'
+    ) {
+      return 'MODERATE';
+    }
     return 'WEAK';
   }
 

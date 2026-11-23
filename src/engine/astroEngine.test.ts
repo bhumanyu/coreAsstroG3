@@ -8,9 +8,10 @@ import {
   calculateAscendant,
   generatePlanetaryPositions,
   calculateHoroscope,
-  calculateCombustion
+  calculateCombustion,
+  calculateDignity
 } from './astroEngine';
-import { Planet, Sign, Nakshatra, Pada, AyanamsaType, BirthDetails, AspectType, ShadbalaComponent, ShadbalaSubcomponent, StrengthComponentStatus, ShadbalaAggregationStatus, ChartType, PlanetMotion, PlanetPosition } from '../types';
+import { Planet, Sign, Nakshatra, Pada, AyanamsaType, BirthDetails, AspectType, ShadbalaComponent, ShadbalaSubcomponent, StrengthComponentStatus, ShadbalaAggregationStatus, ChartType, PlanetMotion, PlanetPosition, DignityStatus } from '../types';
 import { House } from './houseLordship/houseGroups';
 import { FunctionalRole } from './functionalNature/functionalRoleTypes';
 import { CANONICAL_BIRTH_DETAILS } from '../test/fixtures/canonicalChart';
@@ -20,6 +21,31 @@ import { calculateWholeSignHouse } from './chartMath';
 import { DASHA_YEARS, MS_PER_VIMSHOTTARI_YEAR } from './dasha/vimshottari';
 
 describe('astroEngine', () => {
+  it('calculates sign-lord natural friendship dignity without chart exceptions', () => {
+    expect(calculateDignity(Planet.JUPITER, Sign.ARIES, 10).status)
+      .toBe(DignityStatus.FRIEND_SIGN);
+    expect(calculateDignity(Planet.JUPITER, Sign.CANCER, 10).status)
+      .toBe(DignityStatus.EXALTED);
+    expect(calculateDignity(Planet.JUPITER, Sign.GEMINI, 10).status)
+      .toBe(DignityStatus.ENEMY_SIGN);
+    expect(calculateDignity(Planet.RAHU, Sign.ARIES, 10).status)
+      .toBe(DignityStatus.NEUTRAL_SIGN);
+  });
+
+  it('uses BPHS combustion boundaries and carries separation evidence', () => {
+    const direct: PlanetMotion = { speed: 1, retrograde: false, stationary: false };
+    expect(calculateCombustion(Planet.SATURN, 100, 116, direct).condition).toBe('COMBUST');
+    expect(calculateCombustion(Planet.SATURN, 100, 116.0001, direct).condition).not.toBe('COMBUST');
+    expect(calculateCombustion(Planet.JUPITER, 20, 23.87, direct).separationDegrees).toBeCloseTo(3.87, 2);
+  });
+
+  it('uses retrograde-adjusted Mercury and Venus orbs', () => {
+    const retro: PlanetMotion = { speed: -1, retrograde: true, stationary: false };
+    expect(calculateCombustion(Planet.MERCURY, 0, 12, retro).condition).toBe('COMBUST');
+    expect(calculateCombustion(Planet.MERCURY, 0, 12.0001, retro).condition).toBe('NORMAL');
+    expect(calculateCombustion(Planet.VENUS, 0, 8, retro).condition).toBe('COMBUST');
+    expect(calculateCombustion(Planet.VENUS, 0, 8.0001, retro).condition).toBe('NORMAL');
+  });
   it('normalizes degrees correctly into [0, 360)', () => {
     expect(normalizeDegree(370)).toBe(10);
     expect(normalizeDegree(-30)).toBe(330);

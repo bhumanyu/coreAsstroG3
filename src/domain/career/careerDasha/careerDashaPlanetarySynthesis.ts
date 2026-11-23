@@ -354,10 +354,35 @@ export function synthesizeCareerDashaPlanetary(
       .trim()
       .toUpperCase();
 
-    if (
-      normalized.includes('COMBUST') ||
-      normalized.includes('DEFEAT')
-    ) {
+    if (normalized === 'DEEP_COMBUST') {
+      addFactor(
+        'PLANETARY_STATE',
+        normalizeIdPart(normalized),
+        'CHALLENGE',
+        CW09_PLANETARY_WEIGHTS.COMBUST,
+        `${planet} is deeply combust${typeof activation.state !== 'string' && activation.state?.separationDegrees !== undefined
+          ? ` (Sun separation ${activation.state.separationDegrees.toFixed(2)}°)`
+          : ''}.`,
+        {
+          category: 'STATE',
+          ruleId: 'CW09_STATE_DEEP_COMBUST'
+        }
+      );
+    } else if (normalized === 'COMBUST') {
+      addFactor(
+        'PLANETARY_STATE',
+        normalizeIdPart(normalized),
+        'CHALLENGE',
+        CW09_PLANETARY_WEIGHTS.COMBUST_MILD,
+        `${planet} is combust${typeof activation.state !== 'string' && activation.state?.separationDegrees !== undefined
+          ? ` (Sun separation ${activation.state.separationDegrees.toFixed(2)}°)`
+          : ''}.`,
+        {
+          category: 'STATE',
+          ruleId: 'CW09_STATE_COMBUST_MILD'
+        }
+      );
+    } else if (normalized.includes('DEFEAT')) {
       addFactor(
         'PLANETARY_STATE',
         normalizeIdPart(normalized),

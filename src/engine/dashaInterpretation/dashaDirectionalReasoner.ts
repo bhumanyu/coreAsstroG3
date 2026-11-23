@@ -218,14 +218,18 @@ export function deriveDirectionalDashaEvidence(
       `DASHA_REASONING:FACT:DASHA_LORD_STATE:${input.planet}::NEUTRAL`
     );
 
-    const conditionStr = String(input.state.condition ?? '');
-    const isCombust =
-      conditionStr === 'COMBUST' ||
-      conditionStr === 'DEEP_COMBUST' ||
-      Boolean((input.state as { combust?: boolean }).combust);
-
-    if (isCombust) {
+    const normalizedState = String(input.state.condition ?? '');
+    if (normalizedState === 'DEEP_COMBUST') {
+      // Deep combustion carries 1.5 challenge weight in CW-09/C9 alignment.
       challengeScore += 1.5;
+      contributingFactIds.push(stateFactId);
+    } else if (normalizedState === 'COMBUST') {
+      // Ordinary combustion is milder than deep combustion; 0.75 is the
+      // documented directional weight used across the career Dasha surfaces.
+      challengeScore += 0.75;
+      contributingFactIds.push(stateFactId);
+    } else if (Boolean((input.state as { combust?: boolean }).combust)) {
+      challengeScore += 0.75;
       contributingFactIds.push(stateFactId);
     }
   }

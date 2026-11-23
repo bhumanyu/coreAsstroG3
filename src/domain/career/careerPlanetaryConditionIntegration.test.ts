@@ -236,6 +236,7 @@ describe('W1.3 C6 Planetary Condition Integration', () => {
       expect(saturnResult!.negativeFactors).toEqual([]);
       // MODERATE is driven solely by the consumed Jupiter benefic aspect.
       expect(saturnResult!.positiveFactors).toEqual([
+        expect.objectContaining({ type: 'DIGNITY', effect: 'SUPPORT' }),
         expect.objectContaining({ type: 'BENEFIC_SUPPORT', effect: 'SUPPORT' })
       ]);
     });
@@ -273,6 +274,7 @@ describe('W1.3 C6 Planetary Condition Integration', () => {
       expect(jupiterResult!.assessment).toBe('FULL');
       // MODERATE is driven solely by the consumed Jupiter benefic aspect.
       expect(jupiterResult!.positiveFactors).toEqual([
+        expect.objectContaining({ type: 'DIGNITY', effect: 'SUPPORT' }),
         expect.objectContaining({ type: 'BENEFIC_SUPPORT', effect: 'SUPPORT' })
       ]);
     });
@@ -291,6 +293,7 @@ describe('W1.3 C6 Planetary Condition Integration', () => {
       expect(marsResult!.assessment).toBe('FULL');
       // MODERATE is driven solely by the consumed Jupiter benefic aspect.
       expect(marsResult!.positiveFactors).toEqual([
+        expect.objectContaining({ type: 'DIGNITY', effect: 'SUPPORT' }),
         expect.objectContaining({ type: 'BENEFIC_SUPPORT', effect: 'SUPPORT' })
       ]);
     });
@@ -316,15 +319,17 @@ describe('W1.3 C6 Planetary Condition Integration', () => {
       const result = buildCareerPlanetaryCondition(input);
       const saturnResult = result.find(r => r.planet === Planet.SATURN)!;
 
-      expect(saturnResult.dignity).toBe('NEUTRAL_SIGN');
-      expect(saturnResult.positiveFactors).toEqual([]);
+      expect(saturnResult.dignity).toBe('FRIENDLY_SIGN');
+      expect(saturnResult.positiveFactors).toEqual([
+        expect.objectContaining({ type: 'DIGNITY', effect: 'SUPPORT' })
+      ]);
       expect(saturnResult.negativeFactors).toEqual([]);
       // CW-05D: a COMPLETE aspect producer that emitted zero records resolved
       // the feed as empty — resolved-empty is not missing evidence, so the
       // assessment is FULL and the honest outcome is NEUTRAL, never negative.
       expect(saturnResult.assessment).toBe('FULL');
       expect(saturnResult.assessmentDetails?.missingFactors).toEqual([]);
-      expect(saturnResult.condition).toBe('NEUTRAL');
+      expect(saturnResult.condition).toBe('MODERATE');
       expect(saturnResult.condition).not.toBe('WEAK');
       expect(saturnResult.condition).not.toBe('AFFLICTED');
     });
@@ -501,7 +506,7 @@ describe('W1.3 C6 Planetary Condition Integration', () => {
       const result = buildCareerPlanetaryCondition(input);
       const mercuryResult = result.find(r => r.planet === Planet.MERCURY);
 
-      expect(mercuryResult!.combustion).toBe('COMBUST');
+      expect(mercuryResult!.combustion).toBe('DEEP_COMBUST');
     });
   });
 

@@ -212,14 +212,15 @@ function mapCareerMotion(motion: PlanetMotion | undefined): CareerPlanetaryMotio
 /**
  * Maps engine PlanetStateCondition to C6 CareerPlanetaryCombustion.
  * Combustion is stored on state.condition (PlanetStateCondition.COMBUST/DEEP_COMBUST/NORMAL).
- * DEEP_COMBUST collapses to COMBUST since C6 has no deep-combust category.
+ * Deep combustion remains distinct because it carries independent severity.
  */
 function mapCareerCombustion(condition: PlanetStateCondition | undefined): CareerPlanetaryCombustion {
   if (condition === undefined) return 'UNAVAILABLE';
   switch (condition) {
     case 'COMBUST':
-    case 'DEEP_COMBUST':
       return 'COMBUST';
+    case 'DEEP_COMBUST':
+      return 'DEEP_COMBUST';
     case 'NORMAL':
       return 'NOT_COMBUST';
     default:
@@ -377,6 +378,10 @@ function buildCareerPlanetaryConditionContext(
   const affliction = mapCareerAffliction(planetFact);
   const motion = mapCareerMotion(trace?.intrinsicStrength.motion);
   const combustion = mapCareerCombustion(trace?.intrinsicStrength.combustion);
+  const combustionSeparationDegrees =
+    planetFact.state?.separationDegrees ??
+    (trace?.intrinsicStrength as { combustionSeparationDegrees?: number } | undefined)
+      ?.combustionSeparationDegrees;
   const aspectInfluence = resolveAspectInfluence(trace);
   const c6Assessment = resolveC6Assessment(trace, aspectInfluence.nonConsumedInfluence);
 
@@ -393,6 +398,9 @@ function buildCareerPlanetaryConditionContext(
     affliction,
     motion,
     combustion,
+    ...(combustionSeparationDegrees !== undefined
+      ? { combustionSeparationDegrees }
+      : {}),
     beneficSupport: aspectInfluence.beneficSupport,
     maleficPressure: aspectInfluence.maleficPressure,
     dataAvailable,

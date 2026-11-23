@@ -119,14 +119,16 @@ export function calculateCombustion(
   let dist = Math.abs(normalizeDegree(planetLongitude - sunLongitude));
   if (dist > 180) dist = 360 - dist;
 
-  // Standard classical combustion orbs (degrees)
+  // BPHS/Santhanam combustion orbs (degrees).
+  // Mercury and Venus use retrograde-adjusted orbs of 12 and 8 degrees.
+  // Deep-combust thresholds are preserved as the classical inner bands.
   const combustionOrbs: Record<string, { combust: number; deeply: number }> = {
     [Planet.MOON]: { combust: 12, deeply: 3 },
     [Planet.MARS]: { combust: 17, deeply: 4 },
-    [Planet.MERCURY]: { combust: 12, deeply: 3 },
+    [Planet.MERCURY]: { combust: motion.retrograde ? 12 : 14, deeply: 3 },
     [Planet.JUPITER]: { combust: 11, deeply: 3 },
-    [Planet.VENUS]: { combust: 10, deeply: 2 },
-    [Planet.SATURN]: { combust: 15, deeply: 4 },
+    [Planet.VENUS]: { combust: motion.retrograde ? 8 : 10, deeply: 2 },
+    [Planet.SATURN]: { combust: 16, deeply: 4 },
   };
 
   const orb = combustionOrbs[planet] || { combust: 12, deeply: 3 };
@@ -141,7 +143,8 @@ export function calculateCombustion(
   return {
     planet,
     motion,
-    condition
+    condition,
+    ...(condition !== PlanetCondition.NORMAL ? { separationDegrees: dist } : {})
   };
 }
 

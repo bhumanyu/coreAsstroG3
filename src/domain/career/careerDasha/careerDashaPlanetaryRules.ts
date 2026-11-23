@@ -35,6 +35,7 @@ export const CW09_PLANETARY_WEIGHTS = Object.freeze({
   DIGNITY_WEAK: 1.0,
 
   COMBUST: 1.5,
+  COMBUST_MILD: 0.75,
   DEFEATED: 1.5,
 
   STRENGTH_STRONG: 1.5,

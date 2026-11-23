@@ -270,6 +270,22 @@ export const OWN_SIGNS_DATA: Partial<Record<Planet, Sign[]>> = {
   [Planet.SATURN]: [Sign.CAPRICORN, Sign.AQUARIUS]
 };
 
+/** Universal sign-lordship used only for naisargika (natural) friendship dignity. */
+export const SIGN_LORDSHIP: Record<Sign, Planet> = {
+  [Sign.ARIES]: Planet.MARS,
+  [Sign.TAURUS]: Planet.VENUS,
+  [Sign.GEMINI]: Planet.MERCURY,
+  [Sign.CANCER]: Planet.MOON,
+  [Sign.LEO]: Planet.SUN,
+  [Sign.VIRGO]: Planet.MERCURY,
+  [Sign.LIBRA]: Planet.VENUS,
+  [Sign.SCORPIO]: Planet.MARS,
+  [Sign.SAGITTARIUS]: Planet.JUPITER,
+  [Sign.CAPRICORN]: Planet.SATURN,
+  [Sign.AQUARIUS]: Planet.SATURN,
+  [Sign.PISCES]: Planet.JUPITER
+};
+
 // Natural Friendships Matrix (Naisargika Sambandha)
 export const NATURAL_FRIENDS: Partial<Record<Planet, Planet[]>> = {
   [Planet.SUN]: [Planet.MOON, Planet.MARS, Planet.JUPITER],

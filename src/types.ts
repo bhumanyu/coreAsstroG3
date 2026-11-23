@@ -210,6 +210,8 @@ export interface PlanetState {
   motion: PlanetMotion;
   avastha?: LajjitaAdiAvastha;
   combust?: boolean;
+  /** Shortest angular separation from the Sun, in degrees. */
+  separationDegrees?: number;
 }
 
 export interface DignityAnalysis {

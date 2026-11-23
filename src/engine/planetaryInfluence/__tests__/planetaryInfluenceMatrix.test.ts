@@ -897,7 +897,7 @@ describe('CW-10E synthetic planetary influence matrix', () => {
     expect(traces.map((trace) => trace.planet)).toEqual(PLANETS);
     expect(mercury.calculationContext.aspectComputationMethod)
       .toBe('GRAHA_DRISHTI_HOUSE_BASED_V1');
-    expect(mercury.intrinsicStrength.dignity).toBe(DignityStatus.NEUTRAL);
+    expect(mercury.intrinsicStrength.dignity).toBe(DignityStatus.NEUTRAL_SIGN);
     expect(mercury.structuralRelationships.ownedHouses).toEqual([1, 10]);
     expect(mercury.structuralRelationships.yogas).toHaveLength(1);
     expect(mercury.environmentalInfluence.beneficAspectSources).toHaveLength(1);
@@ -1107,7 +1107,7 @@ describe('CW-10E synthetic planetary influence matrix', () => {
   it('covers the Cartesian influence matrix across all independent dimensions', () => {
     const dignityCases = [
       DignityStatus.EXALTED,
-      DignityStatus.NEUTRAL,
+      DignityStatus.NEUTRAL_SIGN,
       DignityStatus.DEBILITATED
     ] as const;
     const combustionCases = [PlanetStateCondition.NORMAL, PlanetStateCondition.COMBUST] as const;
@@ -1236,7 +1236,7 @@ describe('CW-10E synthetic planetary influence matrix', () => {
       (item) => item.planet === Planet.JUPITER
     )!;
 
-    expect(trace.intrinsicStrength.dignity).toBe(DignityStatus.NEUTRAL);
+    expect(trace.intrinsicStrength.dignity).toBe(DignityStatus.ENEMY_SIGN);
     expect(trace.evidenceAvailability.factors.dignity.source)
       .toBe('planetaryDignity.calculateDignity');
     const mismatch = trace.diagnostics.find(
@@ -1247,7 +1247,7 @@ describe('CW-10E synthetic planetary influence matrix', () => {
       record: {
         recorded: DignityStatus.EXALTED,
         sign: Sign.VIRGO,
-        recomputed: DignityStatus.NEUTRAL
+        recomputed: DignityStatus.ENEMY_SIGN
       }
     });
     expect(mismatch?.detail).toContain('EXALTED');
@@ -1306,7 +1306,7 @@ describe('CW-10E synthetic planetary influence matrix', () => {
       (item) => item.planet === Planet.JUPITER
     )!;
 
-    expect(trace.intrinsicStrength.dignity).toBe(DignityStatus.NEUTRAL);
+    expect(trace.intrinsicStrength.dignity).toBe(DignityStatus.ENEMY_SIGN);
     expect(trace.evidenceAvailability.factors.dignity.source)
       .toBe('planetaryDignity.calculateDignity');
     expect(trace.diagnostics).toEqual(expect.arrayContaining([
@@ -1327,7 +1327,7 @@ describe('CW-10E synthetic planetary influence matrix', () => {
         record: expect.objectContaining({
           recorded: DignityStatus.EXALTED,
           sign: Sign.VIRGO,
-          recomputed: DignityStatus.NEUTRAL
+          recomputed: DignityStatus.ENEMY_SIGN
         })
       })
     ]));
@@ -1370,7 +1370,7 @@ describe('CW-10E synthetic planetary influence matrix', () => {
     const malformed = buildPlanetaryInfluenceTrace(horoscope).find(
       (item) => item.planet === Planet.JUPITER
     )!;
-    expect(malformed.intrinsicStrength.dignity).toBe(DignityStatus.NEUTRAL);
+    expect(malformed.intrinsicStrength.dignity).toBe(DignityStatus.ENEMY_SIGN);
     expect(malformed.evidenceAvailability.factors.dignity.source)
       .toBe('planetaryDignity.calculateDignity');
     expect(malformed.diagnostics.some(
@@ -1381,7 +1381,7 @@ describe('CW-10E synthetic planetary influence matrix', () => {
     const missing = buildPlanetaryInfluenceTrace(horoscope).find(
       (item) => item.planet === Planet.JUPITER
     )!;
-    expect(missing.intrinsicStrength.dignity).toBe(DignityStatus.NEUTRAL);
+    expect(missing.intrinsicStrength.dignity).toBe(DignityStatus.ENEMY_SIGN);
     expect(missing.diagnostics.some(
       (diagnostic) => diagnostic.reason === 'DIGNITY_POSITION_MISMATCH'
     )).toBe(false);

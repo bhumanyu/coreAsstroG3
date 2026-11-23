@@ -218,6 +218,20 @@ export function resolveCareerDashaPlanetDirection(
   const hasStrongCondition = condition === 'STRONG' || condition === 'MODERATE';
   const hasWeakCondition = condition === 'WEAK' || condition === 'AFFLICTED';
 
+  // Guard: incomplete C6 evidence must not let a lone-combustion result
+  // manufacture CHALLENGE for a PRIMARY/SUPPORTING Dasha planet.
+  const { conditionAssessment, afflictionAssessed } =
+    resolveConditionAssessmentMetadata(planetContext);
+  const incompletePlanetaryAssessment =
+    (
+      conditionAssessment === 'PARTIAL' ||
+      conditionAssessment === 'UNAVAILABLE'
+    ) &&
+    afflictionAssessed !== true &&
+    (planetContext.combustion === 'COMBUST' ||
+      planetContext.combustion === 'DEEP_COMBUST') &&
+    hasWeakCondition;
+
   const hasSupportedExpressions = expressions.some(
     e => e.direction === 'SUPPORTED'
   );
@@ -226,6 +240,9 @@ export function resolveCareerDashaPlanetDirection(
   );
 
   if (relevance === 'PRIMARY' || relevance === 'SUPPORTING') {
+    if (incompletePlanetaryAssessment) {
+      return hasSupportedExpressions ? 'MIXED' : 'NEUTRAL';
+    }
     if (hasStrongCondition && hasSupportedExpressions) {
       return 'SUPPORT';
     }

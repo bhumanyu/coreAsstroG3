@@ -392,7 +392,7 @@ describe('career10L Condition Adapter', () => {
       const condition = resolveCareer10LCondition(context10H, planetAnalysis);
 
       expect(condition.status).toBe('AVAILABLE');
-      expect(condition.combustion).toBe('COMBUST');
+      expect(condition.combustion).toBe('DEEP_COMBUST');
     });
 
     it('should map NORMAL condition to NOT_COMBUST', () => {

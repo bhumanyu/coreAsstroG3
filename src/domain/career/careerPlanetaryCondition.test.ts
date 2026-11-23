@@ -580,6 +580,41 @@ describe('Career Planetary Condition (C6)', () => {
 
   // Group G — mixed condition
   describe('Group G — mixed condition', () => {
+    it('friendly sign + ordinary combustion resolves MODERATE', () => {
+      const context: CareerPlanetaryConditionContext = Object.freeze({
+        planet: Planet.JUPITER,
+        relevance: 'PRIMARY' as CareerPlanetRelevance,
+        dignity: 'FRIENDLY_SIGN',
+        affliction: 'UNAVAILABLE',
+        motion: 'DIRECT',
+        combustion: 'COMBUST',
+        combustionSeparationDegrees: 7,
+        beneficSupport: false,
+        maleficPressure: false,
+        dataAvailable: true,
+        assessmentStatus: 'PARTIAL'
+      });
+      expect(interpretCareerPlanetaryCondition(context).condition).toBe('MODERATE');
+    });
+
+    it('preserves deep combustion as a distinct severity factor', () => {
+      const context: CareerPlanetaryConditionContext = Object.freeze({
+        planet: Planet.JUPITER,
+        relevance: 'PRIMARY' as CareerPlanetRelevance,
+        dignity: 'FRIENDLY_SIGN',
+        affliction: 'UNAVAILABLE',
+        motion: 'DIRECT',
+        combustion: 'DEEP_COMBUST',
+        combustionSeparationDegrees: 3.866,
+        beneficSupport: false,
+        maleficPressure: false,
+        dataAvailable: true,
+        assessmentStatus: 'PARTIAL'
+      });
+      const result = interpretCareerPlanetaryCondition(context);
+      expect(result.condition).toBe('MODERATE');
+      expect(result.negativeFactors[0].statement).toContain('3.87°');
+    });
     it('OWN_SIGN + COMBUST → MODERATE', () => {
       const context: CareerPlanetaryConditionContext = Object.freeze({
         planet: Planet.SATURN,

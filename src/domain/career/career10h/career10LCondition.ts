@@ -136,7 +136,10 @@ function mapCombustionState(
   }
 
   // PlanetStateCondition.NORMAL | COMBUST | DEEP_COMBUST
-  if (condition === PlanetStateCondition.COMBUST || condition === PlanetStateCondition.DEEP_COMBUST) {
+  if (condition === PlanetStateCondition.DEEP_COMBUST) {
+    return 'DEEP_COMBUST';
+  }
+  if (condition === PlanetStateCondition.COMBUST) {
     return 'COMBUST';
   }
 
