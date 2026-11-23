@@ -15,7 +15,8 @@ import {
   type CareerPlanetaryRelevanceContext,
   type CareerPlanetaryRelevance,
   type CareerHouseAspectDetail,
-  type CareerHouseAspectCategory
+  type CareerHouseAspectCategory,
+  type CareerAspectFeedAvailability
 } from './careerPlanetaryRelevance';
 
 import { resolveOutgoingPlanetaryAspects } from '../../engine/planetaryInfluence/aspectInfluence';
@@ -155,8 +156,19 @@ function classifyCareerHouseAspectCategory(
 function getCareerHouseAspectDetails(
   horoscope: Horoscope,
   planet: Planet
-): readonly CareerHouseAspectDetail[] {
+): {
+  readonly details: readonly CareerHouseAspectDetail[];
+  readonly availability: CareerAspectFeedAvailability;
+} {
   const outgoing = resolveOutgoingPlanetaryAspects(horoscope, planet);
+  // The resolver's availability already encodes the producer-completeness
+  // contract: COMPLETE with no malformed records and no producer diagnostics
+  // is AVAILABLE (a legitimately empty feed included); PARTIAL producer
+  // status, ignored malformed records, or producer diagnostics degrade to
+  // PARTIAL; a missing report or records yields UNAVAILABLE. The assessment
+  // is carried through verbatim — C9 must see it before any detail record
+  // can count toward eligibility.
+  const availability: CareerAspectFeedAvailability = outgoing.availability;
   const records = [
     ...outgoing.beneficSources,
     ...outgoing.maleficSources,
@@ -190,7 +202,7 @@ function getCareerHouseAspectDetails(
     }));
   }
 
-  return Object.freeze(details);
+  return Object.freeze({ details: Object.freeze(details), availability });
 }
 
 function getCareerRelationshipPlanets(
@@ -238,7 +250,8 @@ export function buildCareerPlanetaryRelevanceContext(
   const ruledHouses = getCareerRuledHouses(horoscope, planet);
   const occupiedHouse = getPlanetHouse(horoscope, planet);
   const aspectsCareerHouse = getCareerAspectHouses(horoscope, planet);
-  const careerHouseAspects = getCareerHouseAspectDetails(horoscope, planet);
+  const { details: careerHouseAspects, availability: careerAspectFeedAvailability } =
+    getCareerHouseAspectDetails(horoscope, planet);
   const careerRelationshipPlanets = getCareerRelationshipPlanets(structural, planet);
   const careerYogaParticipation = hasCareerYogaParticipation(horoscope, planet);
 
@@ -251,7 +264,8 @@ export function buildCareerPlanetaryRelevanceContext(
     careerYogaParticipation,
     naturalCareerKaraka: false,
     explicitCareerRelevant: false,
-    careerHouseAspects
+    careerHouseAspects,
+    careerAspectFeedAvailability
   });
 }
 

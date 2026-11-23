@@ -1089,10 +1089,12 @@ describe('Career Dasha Activation', () => {
     function supportingPlanet(
       planet: Planet,
       careerHouseAspects?: CareerDashaPlanetContext['careerHouseAspects'],
-      condition: CareerPlanetaryCondition = 'STRONG'
+      condition: CareerPlanetaryCondition = 'STRONG',
+      careerAspectFeedAvailability: CareerDashaPlanetContext['careerAspectFeedAvailability'] = 'AVAILABLE'
     ): CareerDashaPlanetContext {
       return Object.freeze({
         ...makePlanet(planet, 'SUPPORTING', Object.freeze(['HOUSE_ASPECTOR']), condition),
+        careerAspectFeedAvailability,
         ...(careerHouseAspects !== undefined ? { careerHouseAspects } : {})
       });
     }
@@ -1450,6 +1452,146 @@ describe('Career Dasha Activation', () => {
         expect(result.ad.effect).toBe('ACTIVATES');
         expect(result.pd.activationEligibility).toBe('NONE');
         expect(result.pd.effect).toBe('DOES_NOT_ACTIVATE');
+      });
+    });
+
+    describe('C5→C9 aspect-feed availability gate', () => {
+      function jupiterDashaContext(
+        planetContext: CareerDashaPlanetContext
+      ): CareerDashaActivationContext {
+        return makeContext({
+          planetContexts: Object.freeze([planetContext]),
+          mdTiming: makeTiming(Planet.JUPITER, '2020-01-01', '2025-01-01'),
+          adTiming: makeTiming(Planet.JUPITER, '2025-01-01', '2027-01-01'),
+          pdTiming: makeTiming(Planet.JUPITER, '2027-01-01', '2028-01-01')
+        });
+      }
+
+      it.each(['PARTIAL', 'UNAVAILABLE'] as const)(
+        '(b/d) feed availability %s with valid qualified aspect records → no eligibility, no fallback',
+        (availability) => {
+          const context = jupiterDashaContext(
+            supportingPlanet(Planet.JUPITER, Object.freeze([QUALIFIED_BENEFIC_ASPECT]), 'STRONG', availability)
+          );
+
+          const result = resolveCareerDashaActivation(context);
+
+          expect(result.md.direction).toBe('NEUTRAL');
+          expect(result.md.effect).toBe('DOES_NOT_ACTIVATE');
+          expect(result.md.activationEligibility).toBe('NONE');
+          expect(result.md.diagnostics).not.toContain('C9_SUPPORTING_QUALIFIED_ASPECT_FALLBACK');
+        }
+      );
+
+      it('missing feed assessment → no eligibility (missing evidence, never negative)', () => {
+        const planet = Object.freeze({
+          ...makePlanet(Planet.JUPITER, 'SUPPORTING', Object.freeze(['HOUSE_ASPECTOR']), 'STRONG'),
+          careerHouseAspects: Object.freeze([QUALIFIED_BENEFIC_ASPECT])
+          // careerAspectFeedAvailability deliberately absent
+        });
+        const result = resolveCareerDashaActivation(jupiterDashaContext(planet));
+
+        expect(result.md.direction).toBe('NEUTRAL');
+        expect(result.md.effect).toBe('DOES_NOT_ACTIVATE');
+        expect(result.md.activationEligibility).toBe('NONE');
+        expect(result.md.diagnostics).not.toContain('C9_SUPPORTING_QUALIFIED_ASPECT_FALLBACK');
+      });
+
+      it('(e) AVAILABLE feed with only MIXED/UNASSESSED qualified-house aspects → not eligible', () => {
+        const mixedAspect = makeAspect({
+          sourceNature: 'MIXED',
+          naturalNature: 'BENEFIC',
+          functionalNature: 'MALEFIC'
+        });
+        const unassessedAspect = makeAspect({ sourceNature: 'UNASSESSED' });
+        const planet = supportingPlanet(
+          Planet.JUPITER,
+          Object.freeze([mixedAspect, unassessedAspect]),
+          'STRONG',
+          'AVAILABLE'
+        );
+
+        expect(hasQualifiedCareerAspectEligibility(planet)).toBe(false);
+
+        const result = resolveCareerDashaActivation(jupiterDashaContext(planet));
+        expect(result.md.direction).toBe('NEUTRAL');
+        expect(result.md.effect).toBe('DOES_NOT_ACTIVATE');
+        expect(result.md.activationEligibility).toBe('NONE');
+      });
+
+      it.each([
+        [2, 'SUPPORTING'],
+        [6, 'SUPPORTING'],
+        [11, 'SUPPORTING'],
+        [8, 'CHALLENGING'],
+        [12, 'CHALLENGING']
+      ] as const)(
+        '(f) valid benefic aspect to house %i (%s) → not qualified, no eligibility',
+        (targetHouse, houseCategory) => {
+          const aspect = makeAspect({
+            targetHouse,
+            houseCategory: houseCategory as CareerHouseAspectDetail['houseCategory'],
+            qualified: false
+          });
+          expect(
+            hasQualifiedCareerAspectEligibility(
+              supportingPlanet(Planet.JUPITER, Object.freeze([aspect]))
+            )
+          ).toBe(false);
+        }
+      );
+
+      it('(h) multiple aspects — one eligible + one unresolved → eligibility follows feed availability', () => {
+        const unresolvedAspect = makeAspect({
+          targetHouse: 11,
+          houseCategory: 'SUPPORTING',
+          qualified: false,
+          sourceNature: 'UNASSESSED'
+        });
+        const aspects = Object.freeze([QUALIFIED_BENEFIC_ASPECT, unresolvedAspect]);
+
+        expect(
+          hasQualifiedCareerAspectEligibility(
+            supportingPlanet(Planet.JUPITER, aspects, 'STRONG', 'AVAILABLE')
+          )
+        ).toBe(true);
+        expect(
+          hasQualifiedCareerAspectEligibility(
+            supportingPlanet(Planet.JUPITER, aspects, 'STRONG', 'PARTIAL')
+          )
+        ).toBe(false);
+        expect(
+          hasQualifiedCareerAspectEligibility(
+            supportingPlanet(Planet.JUPITER, aspects, 'STRONG', 'UNAVAILABLE')
+          )
+        ).toBe(false);
+      });
+    });
+
+    describe('P2 regression — CONDITIONAL_ASPECT cannot contradict INSUFFICIENT_DATA', () => {
+      it('SUPPORT direction via qualified-aspect fallback with no established career promise → INSUFFICIENT_DATA, no CONDITIONAL_ASPECT, no fallback diagnostic', () => {
+        const context = makeContext({
+          structuralDirection: 'SUPPORT',
+          structuralPrimarySupport: 0,
+          planetContexts: Object.freeze([
+            supportingPlanet(Planet.JUPITER, Object.freeze([QUALIFIED_BENEFIC_ASPECT]), 'STRONG', 'AVAILABLE')
+          ]),
+          mdTiming: makeTiming(Planet.JUPITER, '2020-01-01', '2025-01-01'),
+          adTiming: makeTiming(Planet.JUPITER, '2025-01-01', '2027-01-01'),
+          pdTiming: makeTiming(Planet.JUPITER, '2027-01-01', '2028-01-01')
+        });
+
+        const result = resolveCareerDashaActivation(context);
+
+        // The qualified-aspect fallback resolves direction SUPPORT, but with
+        // structuralPrimarySupport 0 there is no established career promise,
+        // so the effect is INSUFFICIENT_DATA — missing evidence, not a
+        // conditional activation.
+        expect(result.md.direction).toBe('SUPPORT');
+        expect(result.md.effect).toBe('INSUFFICIENT_DATA');
+        expect(result.md.activationEligibility).not.toBe('CONDITIONAL_ASPECT');
+        expect(result.md.activationEligibility).toBe('NONE');
+        expect(result.md.diagnostics).not.toContain('C9_SUPPORTING_QUALIFIED_ASPECT_FALLBACK');
       });
     });
   });

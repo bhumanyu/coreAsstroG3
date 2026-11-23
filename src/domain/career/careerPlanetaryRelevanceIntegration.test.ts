@@ -997,4 +997,249 @@ describe('Career Planetary Relevance Integration', () => {
       expect(jupiter.careerHouseAspects).toEqual([]);
     });
   });
+
+  describe('CW-05D — aspect-feed availability carried through to C9', () => {
+    const structural = createMinimalStructural();
+
+    function horoscopeWithFeed(
+      aspects: readonly Record<string, unknown>[],
+      computationStatus: 'COMPLETE' | 'PARTIAL' | 'UNAVAILABLE' = 'COMPLETE'
+    ): Horoscope {
+      return createMinimalHoroscope({
+        natalGrahaDrishti: {
+          aspects: [...aspects],
+          computationStatus,
+          diagnostics: []
+        } as any
+      });
+    }
+
+    const jupiterToTenth = Object.freeze({
+      sourcePlanet: Planet.JUPITER,
+      targetPlanet: Planet.SATURN,
+      aspectType: 'FULL_7TH',
+      sourceHouse: 5,
+      targetHouse: 10
+    });
+
+    it('(a) complete clean feed with valid 10H aspect → AVAILABLE, detail preserved', () => {
+      const result = buildCareerPlanetaryRelevance({
+        horoscope: horoscopeWithFeed([jupiterToTenth]),
+        structural
+      });
+      const jupiter = result.find(r => r.planet === Planet.JUPITER)!;
+
+      expect(jupiter.careerAspectFeedAvailability).toBe('AVAILABLE');
+      expect(jupiter.careerHouseAspects).toEqual([
+        expect.objectContaining({ targetHouse: 10, qualified: true })
+      ]);
+    });
+
+    it('(b) PARTIAL producer with valid 10H aspect → PARTIAL, records still preserved', () => {
+      const result = buildCareerPlanetaryRelevance({
+        horoscope: horoscopeWithFeed([jupiterToTenth], 'PARTIAL'),
+        structural
+      });
+      const jupiter = result.find(r => r.planet === Planet.JUPITER)!;
+
+      expect(jupiter.careerAspectFeedAvailability).toBe('PARTIAL');
+      expect(jupiter.careerHouseAspects).toEqual([
+        expect.objectContaining({ targetHouse: 10, qualified: true })
+      ]);
+    });
+
+    it('(c) COMPLETE producer + one malformed unrelated record → PARTIAL (feed degraded), valid detail preserved', () => {
+      const result = buildCareerPlanetaryRelevance({
+        horoscope: horoscopeWithFeed([
+          jupiterToTenth,
+          // Malformed: missing targetPlanet — rejected into diagnostics and
+          // degrades the whole feed even though it belongs to another planet.
+          { sourcePlanet: Planet.SATURN, aspectType: 'FULL_7TH', targetHouse: 10 }
+        ]),
+        structural
+      });
+      const jupiter = result.find(r => r.planet === Planet.JUPITER)!;
+
+      expect(jupiter.careerAspectFeedAvailability).toBe('PARTIAL');
+      expect(jupiter.careerHouseAspects).toEqual([
+        expect.objectContaining({ targetHouse: 10, qualified: true })
+      ]);
+    });
+
+    it('(d) UNAVAILABLE producer with valid records present → UNAVAILABLE, records still preserved', () => {
+      const result = buildCareerPlanetaryRelevance({
+        horoscope: horoscopeWithFeed([jupiterToTenth], 'UNAVAILABLE'),
+        structural
+      });
+      const jupiter = result.find(r => r.planet === Planet.JUPITER)!;
+
+      expect(jupiter.careerAspectFeedAvailability).toBe('UNAVAILABLE');
+      expect(jupiter.careerHouseAspects).toEqual([
+        expect.objectContaining({ targetHouse: 10, qualified: true })
+      ]);
+    });
+
+    it('(e) complete feed carrying only MIXED/UNASSESSED source natures → AVAILABLE feed, unresolved detail preserved', () => {
+      // Saturn is natural malefic; a functional BENEFIC classification makes
+      // the resolved source nature MIXED — never positive eligibility.
+      const horoscope = createMinimalHoroscope({
+        natalGrahaDrishti: {
+          aspects: [
+            {
+              sourcePlanet: Planet.SATURN,
+              targetPlanet: Planet.JUPITER,
+              aspectType: 'FULL_7TH',
+              sourceHouse: 9,
+              targetHouse: 10
+            }
+          ],
+          computationStatus: 'COMPLETE',
+          diagnostics: []
+        } as any,
+        functionalNatureIntegration: {
+          planets: {
+            [Planet.SATURN]: { functionalNature: 'BENEFIC' }
+          }
+        } as any
+      });
+
+      const result = buildCareerPlanetaryRelevance({ horoscope, structural });
+      const saturn = result.find(r => r.planet === Planet.SATURN)!;
+
+      expect(saturn.careerAspectFeedAvailability).toBe('AVAILABLE');
+      expect(saturn.careerHouseAspects).toEqual([
+        expect.objectContaining({
+          targetHouse: 10,
+          qualified: true,
+          sourceNature: 'MIXED'
+        })
+      ]);
+    });
+
+    it.each([
+      [2, 'SUPPORTING'],
+      [6, 'SUPPORTING'],
+      [11, 'SUPPORTING'],
+      [8, 'CHALLENGING'],
+      [12, 'CHALLENGING']
+    ] as const)(
+      '(f) valid aspect to house %i (%s) → detail preserved but qualified=false',
+      (targetHouse, houseCategory) => {
+        const result = buildCareerPlanetaryRelevance({
+          horoscope: horoscopeWithFeed([
+            {
+              sourcePlanet: Planet.JUPITER,
+              targetPlanet: Planet.SATURN,
+              aspectType: 'FULL_7TH',
+              targetHouse
+            }
+          ]),
+          structural
+        });
+        const jupiter = result.find(r => r.planet === Planet.JUPITER)!;
+
+        expect(jupiter.careerAspectFeedAvailability).toBe('AVAILABLE');
+        expect(jupiter.careerHouseAspects).toEqual([
+          expect.objectContaining({ targetHouse, houseCategory, qualified: false })
+        ]);
+      }
+    );
+
+    it('(g) record without targetHouse is skipped from details while feed stays AVAILABLE', () => {
+      const result = buildCareerPlanetaryRelevance({
+        horoscope: horoscopeWithFeed([
+          {
+            sourcePlanet: Planet.JUPITER,
+            targetPlanet: Planet.SATURN,
+            aspectType: 'FULL_7TH',
+            sourceHouse: 5
+          }
+        ]),
+        structural
+      });
+      const jupiter = result.find(r => r.planet === Planet.JUPITER)!;
+
+      expect(jupiter.careerAspectFeedAvailability).toBe('AVAILABLE');
+      expect(jupiter.careerHouseAspects).toEqual([]);
+    });
+
+    it('(g) invalid targetHouse degrades the feed to PARTIAL', () => {
+      const result = buildCareerPlanetaryRelevance({
+        horoscope: horoscopeWithFeed([
+          {
+            sourcePlanet: Planet.JUPITER,
+            targetPlanet: Planet.SATURN,
+            aspectType: 'FULL_7TH',
+            targetHouse: 13
+          }
+        ]),
+        structural
+      });
+      const jupiter = result.find(r => r.planet === Planet.JUPITER)!;
+
+      expect(jupiter.careerAspectFeedAvailability).toBe('PARTIAL');
+      expect(jupiter.careerHouseAspects).toEqual([]);
+    });
+
+    it('(g) missing targetPlanet degrades the feed to PARTIAL', () => {
+      const result = buildCareerPlanetaryRelevance({
+        horoscope: horoscopeWithFeed([
+          {
+            sourcePlanet: Planet.JUPITER,
+            aspectType: 'FULL_7TH',
+            targetHouse: 10
+          }
+        ]),
+        structural
+      });
+      const jupiter = result.find(r => r.planet === Planet.JUPITER)!;
+
+      expect(jupiter.careerAspectFeedAvailability).toBe('PARTIAL');
+      expect(jupiter.careerHouseAspects).toEqual([]);
+    });
+
+    it('(h) multiple aspects — one eligible + one unresolved — feed assessment still governs', () => {
+      const result = buildCareerPlanetaryRelevance({
+        horoscope: horoscopeWithFeed([
+          jupiterToTenth,
+          {
+            sourcePlanet: Planet.JUPITER,
+            targetPlanet: Planet.MARS,
+            aspectType: 'FULL_7TH',
+            targetHouse: 11
+          }
+        ]),
+        structural
+      });
+      const jupiter = result.find(r => r.planet === Planet.JUPITER)!;
+
+      expect(jupiter.careerAspectFeedAvailability).toBe('AVAILABLE');
+      expect(jupiter.careerHouseAspects).toEqual([
+        expect.objectContaining({ targetHouse: 11, qualified: false }),
+        expect.objectContaining({ targetHouse: 10, qualified: true })
+      ]);
+    });
+
+    it('empty complete feed → AVAILABLE (legitimately empty is not missing)', () => {
+      const result = buildCareerPlanetaryRelevance({
+        horoscope: horoscopeWithFeed([]),
+        structural
+      });
+      const jupiter = result.find(r => r.planet === Planet.JUPITER)!;
+
+      expect(jupiter.careerAspectFeedAvailability).toBe('AVAILABLE');
+      expect(jupiter.careerHouseAspects).toEqual([]);
+    });
+
+    it('absent natalGrahaDrishti report → UNAVAILABLE', () => {
+      const result = buildCareerPlanetaryRelevance({
+        horoscope: createMinimalHoroscope({ natalGrahaDrishti: undefined }),
+        structural
+      });
+      const jupiter = result.find(r => r.planet === Planet.JUPITER)!;
+
+      expect(jupiter.careerAspectFeedAvailability).toBe('UNAVAILABLE');
+      expect(jupiter.careerHouseAspects).toEqual([]);
+    });
+  });
 });

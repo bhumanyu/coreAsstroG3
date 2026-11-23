@@ -342,6 +342,9 @@ function buildPlanetContexts(
       relatedPlanets: Object.freeze(mergedRelatedPlanets),
       ...(relevance.careerHouseAspects !== undefined
         ? { careerHouseAspects: relevance.careerHouseAspects }
+        : {}),
+      ...(relevance.careerAspectFeedAvailability !== undefined
+        ? { careerAspectFeedAvailability: relevance.careerAspectFeedAvailability }
         : {})
     });
 
@@ -541,6 +544,9 @@ function buildPlanetContextsFromMechanismAware(
       relatedPlanets: Object.freeze(mergedRelatedPlanets),
       ...(relevance?.careerHouseAspects !== undefined
         ? { careerHouseAspects: relevance.careerHouseAspects }
+        : {}),
+      ...(relevance?.careerAspectFeedAvailability !== undefined
+        ? { careerAspectFeedAvailability: relevance.careerAspectFeedAvailability }
         : {})
     });
 

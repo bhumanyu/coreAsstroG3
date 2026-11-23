@@ -57,6 +57,22 @@ export type CareerHouseAspectCategory =
   | 'CHALLENGING';
 
 /**
+ * CW-05D C5: availability of the outgoing aspect feed that produced
+ * careerHouseAspects. Mirrors the canonical resolveOutgoingPlanetaryAspects
+ * availability semantics:
+ *   AVAILABLE   — complete feed, including a legitimately empty result;
+ *   PARTIAL     — degraded or incomplete feed (producer PARTIAL/UNKNOWN
+ *                 status, malformed records, producer diagnostics);
+ *   UNAVAILABLE — no trustworthy feed (missing report or records).
+ * Only AVAILABLE permits C9 qualified-aspect eligibility; PARTIAL and
+ * UNAVAILABLE are missing evidence, never negative evidence.
+ */
+export type CareerAspectFeedAvailability =
+  | 'AVAILABLE'
+  | 'PARTIAL'
+  | 'UNAVAILABLE';
+
+/**
  * CW-05D C5: qualified career-house aspect detail for one outgoing natal
  * aspect. Exposes the canonical natalGrahaDrishti aspect type, the target
  * career house, and the casting planet's classified source nature so that C9
@@ -95,6 +111,12 @@ export interface CareerPlanetaryRelevance {
    * evidence" (missing evidence, never negative evidence).
    */
   readonly careerHouseAspects?: readonly CareerHouseAspectDetail[];
+  /**
+   * CW-05D C5: availability of the aspect feed that produced
+   * careerHouseAspects. Absent means the feed was never assessed — missing
+   * evidence, never negative evidence.
+   */
+  readonly careerAspectFeedAvailability?: CareerAspectFeedAvailability;
   readonly statement: string;
 }
 
@@ -114,6 +136,10 @@ export interface CareerPlanetaryRelevanceContext {
   // predate C5 aspect detail remain valid; the canonical integration always
   // populates it.
   readonly careerHouseAspects?: readonly CareerHouseAspectDetail[];
+  // CW-05D C5: availability of the outgoing aspect feed. Optional so direct
+  // context builders that predate the feed assessment remain valid; the
+  // canonical integration always populates it.
+  readonly careerAspectFeedAvailability?: CareerAspectFeedAvailability;
 }
 
 // Built-in canonical karaka set. The naturalCareerKaraka boolean is an authoritative
@@ -266,7 +292,7 @@ function createStatement(
 export function interpretCareerPlanetaryRelevance(
   context: CareerPlanetaryRelevanceContext
 ): CareerPlanetaryRelevance {
-  const { planet, ruledHouses, occupiedHouse, aspectsCareerHouse, careerRelationshipPlanets, careerYogaParticipation, naturalCareerKaraka, explicitCareerRelevant, careerHouseAspects } = context;
+  const { planet, ruledHouses, occupiedHouse, aspectsCareerHouse, careerRelationshipPlanets, careerYogaParticipation, naturalCareerKaraka, explicitCareerRelevant, careerHouseAspects, careerAspectFeedAvailability } = context;
 
   const roles: CareerPlanetRole[] = [];
   const reasons: CareerPlanetRelevanceReason[] = [];
@@ -362,6 +388,9 @@ export function interpretCareerPlanetaryRelevance(
     relatedPlanets: Object.freeze(deduplicatedRelatedPlanets),
     conditional: relevance === 'CONDITIONAL',
     careerHouseAspects: Object.freeze([...(careerHouseAspects ?? [])]),
+    ...(careerAspectFeedAvailability !== undefined
+      ? { careerAspectFeedAvailability }
+      : {}),
     statement
   });
 }

@@ -211,7 +211,8 @@ function resolveLevel(
         actualPlanetContext.expressionAnalysisStatus !== 'EXECUTED'
       ? ['C9_PRIMARY_FALLBACK_EXPRESSION_ANALYSIS_UNAVAILABLE' as const]
       : []),
-    ...(activationEligibility === 'CONDITIONAL_ASPECT'
+    ...(activationEligibility === 'CONDITIONAL_ASPECT' &&
+        (effect === 'ACTIVATES' || effect === 'PARTIALLY_ACTIVATES')
       ? ['C9_SUPPORTING_QUALIFIED_ASPECT_FALLBACK' as const]
       : []),
     'C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE'

@@ -1,7 +1,8 @@
 import type {
   CareerPlanetRelevance,
   CareerPlanetRole,
-  CareerHouseAspectDetail
+  CareerHouseAspectDetail,
+  CareerAspectFeedAvailability
 } from '../careerPlanetaryRelevance';
 
 import type {
@@ -119,6 +120,13 @@ export interface CareerDashaPlanetContext {
    * negative evidence.
    */
   readonly careerHouseAspects?: readonly CareerHouseAspectDetail[];
+  /**
+   * CW-05D C9: availability of the C5 aspect feed that produced
+   * careerHouseAspects. Only 'AVAILABLE' permits qualified-aspect
+   * eligibility; 'PARTIAL', 'UNAVAILABLE', or absent is missing evidence —
+   * never negative evidence.
+   */
+  readonly careerAspectFeedAvailability?: CareerAspectFeedAvailability;
 }
 
 export interface CareerDashaActivationEvidence {

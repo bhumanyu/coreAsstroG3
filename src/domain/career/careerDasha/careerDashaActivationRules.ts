@@ -121,6 +121,11 @@ function hasEligibleMaleficClassification(
  * Missing aspect detail (undefined/empty) is missing evidence, not negative:
  * it simply yields no eligibility.
  *
+ * The aspect feed assessment must be AVAILABLE before any detail record can
+ * count: a PARTIAL/UNAVAILABLE/absent assessment means the feed cannot be
+ * trusted to be complete, so records from it are missing evidence — never
+ * negative evidence, and never positive eligibility.
+ *
  * Condition evidence must be resolved before aspect evidence can count
  * toward eligibility: an UNAVAILABLE/INSUFFICIENT_DATA planet condition is
  * missing evidence and can never be combined into positive eligibility.
@@ -132,6 +137,9 @@ export function hasQualifiedCareerAspectEligibility(
   planetContext: CareerDashaPlanetContext
 ): boolean {
   if (!isCareerDashaConditionUsable(planetContext.condition)) {
+    return false;
+  }
+  if (planetContext.careerAspectFeedAvailability !== 'AVAILABLE') {
     return false;
   }
   const aspects = planetContext.careerHouseAspects ?? [];
@@ -174,8 +182,14 @@ export function resolveCareerDashaActivationEligibility(
 ): CareerDashaActivationEligibility {
   if (
     direction === 'SUPPORT' &&
-    isSupportingQualifiedAspectFallback(planetContext)
+    isSupportingQualifiedAspectFallback(planetContext) &&
+    (effect === 'ACTIVATES' || effect === 'PARTIALLY_ACTIVATES')
   ) {
+    // CONDITIONAL_ASPECT marks eligibility through the qualified-aspect
+    // fallback — it only applies when the fallback actually produced an
+    // activation effect. A SUPPORT direction with INSUFFICIENT_DATA (no
+    // established career promise) is missing evidence, not a conditional
+    // activation.
     return 'CONDITIONAL_ASPECT';
   }
   if (
