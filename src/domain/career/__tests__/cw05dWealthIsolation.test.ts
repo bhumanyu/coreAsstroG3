@@ -248,6 +248,10 @@ describe('CW-05D Wealth isolation regression', () => {
     // generatedAt is wall-clock volatile; every other byte is pinned.
     const serialized = JSON.stringify(interpretWealthV2(horoscope, options))
       .replace(/"generatedAt":"[^"]+"/g, '"generatedAt":"<GENERATED_AT>"');
+    // Snapshot diffs require review of semantic output changes — regeneration
+    // is a reviewed decision, not automatic. Do not normalize asOf, dasha
+    // interval timestamps, or other derived values; they are intentional
+    // regression anchors.
     expect(serialized).toMatchSnapshot();
   });
 

@@ -70,6 +70,8 @@ coverage, not a change to the C10/C11 conclusion rules.
 - C04: all 11 lifecycle categories remain unvalidated and disabled.
 - Career/Wealth manual browser acceptance: NOT_RUN/FAIL at the targeted setup stage; not promoted to PASS.
 - Exact-SHA CI: NOT_RUN/NOT_APPLIED to uncommitted worktree changes.
+- `careerHouseAspects` availability contract: introduce an explicit `AVAILABLE` / `UNAVAILABLE` / `PARTIAL` status in a future type revision so C9 can distinguish "computed, empty" from "not computed." Currently `undefined` and `[]` both yield no conditional eligibility — conservative, no false positive.
+- `DIRECT` eligibility naming: consider `STANDARD_PATH`/`STANDARD_RESOLUTION` in a deliberate API cleanup — the current name risks being read as a positive eligibility signal, though no consumer misuses it today.
 
 ## Gate-2 conclusion
 

@@ -1322,6 +1322,8 @@ describe('Career Dasha Activation', () => {
           { sourceNature: 'FUNCTIONAL_BENEFIC', naturalNature: 'MALEFIC', functionalNature: 'BENEFIC' } as const, false],
         ['FUNCTIONAL_BENEFIC without BENEFIC functional evidence',
           { sourceNature: 'FUNCTIONAL_BENEFIC', functionalNature: 'NEUTRAL' } as const, false],
+        ['FUNCTIONAL_BENEFIC with missing functional evidence',
+          { sourceNature: 'FUNCTIONAL_BENEFIC' } as const, false],
         ['MIXED classification',
           { sourceNature: 'MIXED', naturalNature: 'BENEFIC', functionalNature: 'MALEFIC' } as const, false],
         ['UNASSESSED classification',
