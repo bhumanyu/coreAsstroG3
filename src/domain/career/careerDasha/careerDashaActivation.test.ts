@@ -5,7 +5,8 @@ import {
 import {
   assertDeepFrozen,
   createCanonicalEvidenceKey,
-  hasQualifiedCareerAspectEligibility
+  hasQualifiedCareerAspectEligibility,
+  resolveCareerDashaStrength
 } from './careerDashaActivationRules';
 
 import type {
@@ -139,6 +140,10 @@ function makeActivation(
 }
 
 describe('Career Dasha Activation', () => {
+  it('MODERATE + CHALLENGE strength is WEAK, never VERY_WEAK', () => {
+    expect(resolveCareerDashaStrength('MODERATE', 'CHALLENGE')).toBe('WEAK');
+  });
+
   describe('Test 1: No career promise → INSUFFICIENT_DATA', () => {
     it('returns INSUFFICIENT_DATA when structural direction is UNAVAILABLE', () => {
       const context = makeContext({

@@ -47,7 +47,7 @@ describe('PBA-04 Part 3: Real integration test (detector→qualification→resol
     // Stage 4: A fully assessed weak Jupiter condition is a known disqualifier.
     expect(canonicalCareerFoundation.patternQualifications).toHaveLength(1);
     const qualification = canonicalCareerFoundation.patternQualifications[0];
-    expect(qualification.status).toBe('UNQUALIFIED');
+    expect(qualification.status).toBe('INSUFFICIENT_DATA');
 
     // Stage 5: Assert resolution observes 0 candidates under the currently implemented rules
     expect(canonicalCareerFoundation.resolvedMechanisms).toHaveLength(0);

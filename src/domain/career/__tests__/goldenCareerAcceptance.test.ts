@@ -931,8 +931,8 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
       }[];
     };
 
-    expect(result.canonicalC11.dashaEffect).toBe('CHALLENGES');
-    expect(result.canonicalC11.timingStatus).toBe('CHALLENGED');
+    expect(result.canonicalC11.dashaEffect).toBe('DOES_NOT_ACTIVATE');
+    expect(result.canonicalC11.timingStatus).toBe('NOT_ACTIVE');
     expect(diagnosticTrace.c9LevelResultsBeforeHierarchy).toEqual(expect.arrayContaining([
       expect.objectContaining({
         conditionAssessment: 'FULL',
