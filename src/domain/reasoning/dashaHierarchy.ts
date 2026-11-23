@@ -5,20 +5,6 @@ import type {
   TimingLevel
 } from './reasoningTypes';
 
-const EFFECT_RANK: Readonly<
-  Record<TimingActivationEffect, number>
-> = Object.freeze({
-  ACTIVATES: 3,
-  PARTIALLY_ACTIVATES: 2,
-  DOES_NOT_ACTIVATE: 0,
-  CHALLENGES: -2,
-  STRONGLY_SUPPORTS: 3,
-  SUPPORTS: 2,
-  CONTRADICTS: -2,
-  UNKNOWN: 0,
-  INSUFFICIENT_DATA: 0
-});
-
 export interface DashaTimingEvidence {
   readonly level: TimingLevel;
   readonly effect: TimingActivationEffect;
@@ -39,15 +25,27 @@ function toDirectionalResult(
   });
 }
 
+function isNeutralTimingEffect(
+  effect: TimingActivationEffect
+): boolean {
+  return (
+    effect === 'DOES_NOT_ACTIVATE' ||
+    effect === 'UNKNOWN' ||
+    effect === 'INSUFFICIENT_DATA'
+  );
+}
+
+function isChallengingTimingEffect(
+  effect: TimingActivationEffect
+): boolean {
+  return effect === 'CHALLENGES' || effect === 'CONTRADICTS';
+}
+
 export function resolveDashaHierarchy(
   md: DashaTimingEvidence,
   ad: DashaTimingEvidence,
   pd: DashaTimingEvidence
 ): TimingHierarchyResult {
-  const mdRank = EFFECT_RANK[md.effect];
-  const adRank = EFFECT_RANK[ad.effect];
-  const pdRank = EFFECT_RANK[pd.effect];
-
   let finalEffect: TimingActivationEffect;
   let dominantLevel: TimingLevel | 'NONE' = 'NONE';
 
@@ -121,30 +119,37 @@ export function resolveDashaHierarchy(
       dominantLevel = 'MD';
     }
   } else {
-    const levels = [
-      {
-        level: 'MD' as const,
-        result: md,
-        rank: mdRank
-      },
-      {
-        level: 'AD' as const,
-        result: ad,
-        rank: adRank
-      },
-      {
-        level: 'PD' as const,
-        result: pd,
-        rank: pdRank
+    // MD is neutral (DOES_NOT_ACTIVATE) or carries a non-canonical directional
+    // effect outside the standard activation vocabulary. Resolve explicitly:
+    // - Invariant: a favorable PD must NEVER override a challenging AD. An AD
+    //   CHALLENGES/CONTRADICTS always yields CHALLENGES with AD dominant.
+    // - A neutral AD (DOES_NOT_ACTIVATE/UNKNOWN/INSUFFICIENT_DATA) carries no
+    //   usable signal, so a non-neutral PD effect may surface with PD dominant.
+    // - A supportive AD bounds the outcome: PD may refine downward (a
+    //   challenging PD demotes ACTIVATES to PARTIALLY_ACTIVATES) but can never
+    //   upgrade beyond the AD effect.
+    if (isChallengingTimingEffect(ad.effect)) {
+      finalEffect = 'CHALLENGES';
+      dominantLevel = 'AD';
+    } else if (isNeutralTimingEffect(ad.effect)) {
+      if (!isNeutralTimingEffect(pd.effect)) {
+        finalEffect = pd.effect;
+        dominantLevel = 'PD';
+      } else {
+        finalEffect = md.effect;
+        dominantLevel = 'MD';
       }
-    ];
-
-    const selected = [...levels].sort(
-      (a, b) => b.rank - a.rank
-    )[0];
-
-    finalEffect = selected.result.effect;
-    dominantLevel = selected.level;
+    } else if (ad.effect === 'ACTIVATES') {
+      finalEffect = isChallengingTimingEffect(pd.effect)
+        ? 'PARTIALLY_ACTIVATES'
+        : 'ACTIVATES';
+      dominantLevel = 'AD';
+    } else {
+      // AD PARTIALLY_ACTIVATES or a stronger legacy support effect: PD cannot
+      // upgrade beyond the AD effect, so the AD result stands.
+      finalEffect = ad.effect;
+      dominantLevel = 'AD';
+    }
   }
 
   return Object.freeze({
@@ -154,6 +159,6 @@ export function resolveDashaHierarchy(
     finalEffect,
     dominantLevel,
     rationale:
-      'Dasha hierarchy resolved with MD as primary regime, AD as secondary modification, and PD as tertiary refinement.'
+      'Dasha hierarchy resolved with MD as primary regime, AD as secondary modification, and PD as tertiary refinement. Invariant: a favorable PD never overrides a challenging AD; a neutral AD lets a non-neutral PD surface; a supportive AD bounds PD refinement so PD cannot upgrade beyond the AD effect.'
   });
 }

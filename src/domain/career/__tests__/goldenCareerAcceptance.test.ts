@@ -1291,8 +1291,11 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     const result = runGoldenScenario(scenario);
     const { canonicalC11 } = result;
 
-    expect(canonicalC11.dashaEffect).toBe('DOES_NOT_ACTIVATE');
-    expect(canonicalC11.timingStatus).toBe('NOT_ACTIVE');
+    // CW-01 neutral-MD fix: AD CHALLENGES now dominates over neutral MD/PD, so
+    // the canonical dashaEffect is CHALLENGES rather than the previously
+    // masked DOES_NOT_ACTIVATE.
+    expect(canonicalC11.dashaEffect).toBe('CHALLENGES');
+    expect(canonicalC11.timingStatus).toBe('CHALLENGED');
     const activeDasha = result.domainOptions.temporalState.dashaInterpretation?.current;
     expect(activeDasha?.mahadasha.planet).toBe('SATURN');
     const c9Trace = result.interpretation.conclusionData?.internalArtifacts

@@ -1382,4 +1382,154 @@ describe('selectedPeriodActivationContext', () => {
       expect(SELECTED_PERIOD_CONTEXT_VERSION).toBe('v1');
     });
   });
+
+  describe('PBA-03F: MD_AD_PD pratyantardasha validation', () => {
+    function makePdFixture() {
+      const report = makeReport();
+      const selection = selectionFor(report);
+      const node = {
+        planet: Planet.MOON,
+        start: '2021-01-01T00:00:00.000Z',
+        end: '2021-02-01T00:00:00.000Z',
+        natal: mockNatal(Planet.MOON),
+        evidence: [],
+        confidence: 'HIGH'
+      };
+      (report.mahadashas[0].antardashas[0] as any).pratyantardashas = [node];
+      const pratyantardashaId = encodePratyantardashaId(
+        Planet.MOON,
+        node.start,
+        node.end,
+        selection.antardashaId
+      );
+      const result = createSelectedPeriodActivationContext({
+        report,
+        selection: { ...selection, pratyantardashaId },
+        analysisAsOf: '2021-01-15T00:00:00.000Z'
+      });
+      if (!result.ok) {
+        throw new Error(`PD fixture failed: ${result.error}`);
+      }
+      return { ctx: result.value, node, selection };
+    }
+
+    function rekeySelectedPeriodId(
+      ctx: ReturnType<typeof makePdFixture>['ctx'],
+      pdNode: { planet: unknown; start: string; end: string }
+    ) {
+      return {
+        ...ctx,
+        selectedPeriodId: createSelectedPeriodId(
+          ctx.mahadasha.id,
+          ctx.antardasha.id,
+          encodePratyantardashaId(
+            pdNode.planet as Planet,
+            pdNode.start,
+            pdNode.end,
+            ctx.antardasha.id
+          )
+        )
+      };
+    }
+
+    it('valid MD_AD_PD context passes validation', () => {
+      const { ctx } = makePdFixture();
+      expect(ctx.level).toBe('MD_AD_PD');
+      expect(validateSelectedPeriodContext(ctx)).toBe(true);
+    });
+
+    it('MD_AD context without PD still passes validation', () => {
+      const report = makeReport();
+      const selection = selectionFor(report);
+      const result = createSelectedPeriodActivationContext({
+        report,
+        selection,
+        analysisAsOf: '2021-01-01T00:00:00.000Z'
+      });
+
+      expect(result.ok).toBe(true);
+      if (result.ok) {
+        expect(result.value.level).toBe('MD_AD');
+        expect(result.value.pratyantardashaNode).toBeUndefined();
+        expect(validateSelectedPeriodContext(result.value)).toBe(true);
+      }
+    });
+
+    it('unrelated PD node (not in antardashaNode.pratyantardashas) fails validation', () => {
+      const { ctx } = makePdFixture();
+      const unrelatedNode = {
+        planet: Planet.VENUS,
+        start: '2021-01-01T00:00:00.000Z',
+        end: '2021-02-01T00:00:00.000Z',
+        natal: mockNatal(Planet.VENUS),
+        evidence: [],
+        confidence: 'HIGH'
+      };
+      const forged = rekeySelectedPeriodId(ctx, unrelatedNode);
+      expect(
+        validateSelectedPeriodContext({
+          ...forged,
+          pratyantardashaNode: unrelatedNode
+        })
+      ).toBe(false);
+    });
+
+    it('PD interval outside the AD interval fails validation', () => {
+      const { ctx } = makePdFixture();
+      // AD interval is 2020-01-01..2022-01-01; this PD sits entirely outside it.
+      const outsideNode = {
+        planet: Planet.MOON,
+        start: '2023-01-01T00:00:00.000Z',
+        end: '2023-02-01T00:00:00.000Z',
+        natal: mockNatal(Planet.MOON),
+        evidence: [],
+        confidence: 'HIGH'
+      };
+      const forged = rekeySelectedPeriodId(ctx, outsideNode);
+      expect(
+        validateSelectedPeriodContext({
+          ...forged,
+          pratyantardashaNode: outsideNode
+        })
+      ).toBe(false);
+    });
+
+    it('invalid PD dates fail validation', () => {
+      const { ctx } = makePdFixture();
+      const invalidNode = {
+        planet: Planet.MOON,
+        start: 'not-a-valid-date',
+        end: '2021-02-01T00:00:00.000Z',
+        natal: mockNatal(Planet.MOON),
+        evidence: [],
+        confidence: 'HIGH'
+      };
+      const forged = rekeySelectedPeriodId(ctx, invalidNode);
+      expect(
+        validateSelectedPeriodContext({
+          ...forged,
+          pratyantardashaNode: invalidNode
+        })
+      ).toBe(false);
+    });
+
+    it('non-positive PD interval fails validation', () => {
+      const { ctx } = makePdFixture();
+      const invertedNode = {
+        planet: Planet.MOON,
+        start: '2021-02-01T00:00:00.000Z',
+        end: '2021-01-01T00:00:00.000Z',
+        natal: mockNatal(Planet.MOON),
+        evidence: [],
+        confidence: 'HIGH'
+      };
+      const forged = rekeySelectedPeriodId(ctx, invertedNode);
+      expect(
+        validateSelectedPeriodContext({
+          ...forged,
+          pratyantardashaNode: invertedNode
+        })
+      ).toBe(false);
+    });
+  });
 });

@@ -236,6 +236,10 @@ export function createSelectedPeriodActivationContext(
  * - ctx.antardasha.mahadashaId === ctx.mahadasha.id
  * - interval.start < interval.end (parsed)
  * - AD interval contained in MD interval
+ * - for level === 'MD_AD_PD': pratyantardashaNode exists with valid
+ *   planet/start/end strings, a positive parsed interval contained within the
+ *   antardashaNode interval, and membership in
+ *   antardashaNode.pratyantardashas (identity or planet+start+end match)
  *
  * On any mismatch, returns false.
  * Never substitutes current-Dasha data on mismatch.
@@ -419,6 +423,57 @@ export function validateSelectedPeriodContext(
   // Verify AD interval contained in MD interval
   if (startMs < mdStartMs || endMs > mdEndMs) {
     return false;
+  }
+
+  // Verify PD node consistency for MD_AD_PD contexts. The PD node must carry
+  // valid planet/start/end strings, a positive parsed interval contained
+  // within the AD interval (interval === antardashaNode interval, verified
+  // above), and membership in antardashaNode.pratyantardashas — either by
+  // identity or by planet+start+end match.
+  if (typedCtx.level === 'MD_AD_PD') {
+    const pdNode = typedCtx.pratyantardashaNode;
+    if (
+      !pdNode ||
+      typeof pdNode !== 'object' ||
+      typeof pdNode.planet !== 'string' ||
+      typeof pdNode.start !== 'string' ||
+      typeof pdNode.end !== 'string'
+    ) {
+      return false;
+    }
+
+    const pdStartMs = Date.parse(pdNode.start);
+    const pdEndMs = Date.parse(pdNode.end);
+
+    if (Number.isNaN(pdStartMs) || Number.isNaN(pdEndMs)) {
+      return false;
+    }
+
+    // Positive parsed interval
+    if (pdStartMs >= pdEndMs) {
+      return false;
+    }
+
+    // Containment within the AD interval
+    if (pdStartMs < startMs || pdEndMs > endMs) {
+      return false;
+    }
+
+    const pdCandidates = Array.isArray(typedCtx.antardashaNode.pratyantardashas)
+      ? typedCtx.antardashaNode.pratyantardashas
+      : [];
+    const isMember = pdCandidates.some(
+      (candidate) =>
+        candidate === pdNode ||
+        (candidate != null &&
+          typeof candidate === 'object' &&
+          (candidate as { planet?: unknown }).planet === pdNode.planet &&
+          (candidate as { start?: unknown }).start === pdNode.start &&
+          (candidate as { end?: unknown }).end === pdNode.end)
+    );
+    if (!isMember) {
+      return false;
+    }
   }
 
   // All checks passed

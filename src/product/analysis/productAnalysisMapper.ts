@@ -1382,10 +1382,13 @@ function mapDashaState(
       current.pratyantardasha ? `Pratyantardasha: ${current.pratyantardasha.planet}` : undefined
     ].filter(Boolean).join(' • ');
 
-    // Get activation periods for effect/evidenceIds/statement
-    const periods = career.activation.dasha.periods.length > 0
-      ? career.activation.dasha.periods
-      : wealth.activation.dasha.periods;
+    // Effect/evidence annotation contract: the global Dasha view is annotated
+    // ONLY from career.activation.dasha.periods (the canonical C9 career
+    // activation for the same MD/AD/PD lords). Wealth activation is a separate
+    // domain-scoped view and must never populate the global Dasha state; when
+    // career periods are absent for a level, that level's effect stays
+    // UNAVAILABLE rather than borrowing a wealth-sourced effect.
+    const periods = career.activation.dasha.periods;
 
     const mdActivation = periods.find((p) => p.level === 'MD');
     const adActivation = periods.find((p) => p.level === 'AD');
@@ -1432,29 +1435,16 @@ function mapDashaState(
     };
   }
 
-  // Fallback: Read from career/wealth activation periods
-  const periods = career.activation.dasha.periods.length > 0
-    ? career.activation.dasha.periods
-    : wealth.activation.dasha.periods;
-
-  const md = periods.find((p) => p.level === 'MD');
-  const ad = periods.find((p) => p.level === 'AD');
-  const pd = periods.find((p) => p.level === 'PD');
-
-  const summary = [
-    md ? `Mahadasha: ${md.planet ?? 'Active'} (${md.effect})` : undefined,
-    ad ? `Antardasha: ${ad.planet ?? 'Active'} (${ad.effect})` : undefined,
-    pd ? `Pratyantardasha: ${pd.planet ?? 'Active'} (${pd.effect})` : undefined
-  ].filter(Boolean).join(' • ');
-
+  // Single canonical Dasha authority: when temporalState.dashaInterpretation
+  // has no current MD/AD/PD interpretation, the global Dasha view is
+  // explicitly unavailable. Career/wealth activation periods remain available
+  // under analysis.career.activation.dasha / analysis.wealth.activation.dasha
+  // but are never promoted into the global view. An empty `current` is the
+  // canonical unavailable marker: selectDashaViewModel derives hero
+  // availability UNAVAILABLE and an empty hierarchy from it.
   return {
-    current: {
-      mahadasha: md,
-      antardasha: ad,
-      pratyantardasha: pd
-    },
-    asOf,
-    summary: summary || undefined
+    current: {},
+    asOf
   };
 }
 

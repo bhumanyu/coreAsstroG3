@@ -960,7 +960,42 @@ describe('Canonical ProductAnalysis Mapper & Selectors (P-UI-02)', () => {
       birthDetails: sampleBirth,
       horoscope: sampleHoroscope,
       lifeAnalysisViewModel: sampleViewModel,
-      context: sampleContext
+      context: sampleContext,
+      // The global Dasha view is populated only from the canonical
+      // temporalState.dashaInterpretation.current; activation periods alone
+      // no longer populate it.
+      temporalState: {
+        asOf: sampleContext.asOf,
+        dashaInterpretation: {
+          system: 'VIMSHOTTARI',
+          birthAnchor: {
+            nakshatra: 'Ashwini',
+            nakshatraLord: Planet.KETU,
+            nakshatraProgress: 0.5,
+            remainingFraction: 0.5
+          },
+          mahadashas: [],
+          current: {
+            at: sampleContext.asOf,
+            mahadasha: {
+              planet: Planet.JUPITER,
+              start: '2020-01-01T00:00:00.000Z',
+              end: '2036-01-01T00:00:00.000Z'
+            },
+            antardasha: {
+              planet: Planet.SATURN,
+              start: '2026-01-01T00:00:00.000Z',
+              end: '2027-01-01T00:00:00.000Z'
+            },
+            pratyantardasha: {
+              planet: Planet.MERCURY,
+              start: '2026-06-01T00:00:00.000Z',
+              end: '2026-07-01T00:00:00.000Z'
+            }
+          },
+          confidence: 'HIGH'
+        }
+      } as unknown as import('../../../core/analysis/AnalysisTemporalState').AnalysisTemporalState
     });
 
     const { periods } = analysis.career.activation.dasha;
@@ -1410,5 +1445,203 @@ describe('Canonical ProductAnalysis Mapper & Selectors (P-UI-02)', () => {
     // Should not crash and should return temporalRelation as 'UNKNOWN'
     expect(result.mahadashas).toHaveLength(1);
     expect(result.mahadashas[0].temporalRelation).toBe('UNKNOWN');
+  });
+
+  describe('mapDashaState single canonical Dasha authority', () => {
+    const canonicalAsOf = sampleContext.asOf;
+
+    const canonicalTemporalState = {
+      asOf: canonicalAsOf,
+      dashaInterpretation: {
+        system: 'VIMSHOTTARI',
+        birthAnchor: {
+          nakshatra: 'Ashwini',
+          nakshatraLord: Planet.KETU,
+          nakshatraProgress: 0.5,
+          remainingFraction: 0.5
+        },
+        mahadashas: [],
+        current: {
+          at: canonicalAsOf,
+          mahadasha: {
+            planet: Planet.JUPITER,
+            start: '2020-01-01T00:00:00.000Z',
+            end: '2036-01-01T00:00:00.000Z'
+          },
+          antardasha: {
+            planet: Planet.SATURN,
+            start: '2026-01-01T00:00:00.000Z',
+            end: '2027-01-01T00:00:00.000Z'
+          },
+          pratyantardasha: {
+            planet: Planet.MERCURY,
+            start: '2026-06-01T00:00:00.000Z',
+            end: '2026-07-01T00:00:00.000Z'
+          }
+        },
+        confidence: 'HIGH'
+      }
+    } as unknown as import('../../../core/analysis/AnalysisTemporalState').AnalysisTemporalState;
+
+    const absentTemporalState = {
+      asOf: canonicalAsOf,
+      dashaInterpretation: undefined
+    } as unknown as import('../../../core/analysis/AnalysisTemporalState').AnalysisTemporalState;
+
+    const wealthOnlyPeriods = {
+      status: 'AVAILABLE' as const,
+      mahadasha: {
+        period: 'MD' as const,
+        planet: Planet.JUPITER,
+        effect: 'ACTIVATES' as const,
+        dimensions: {
+          accumulation: 'ACTIVATES' as const,
+          gains: 'ACTIVATES' as const,
+          fortune: 'ACTIVATES' as const,
+          speculation: 'ACTIVATES' as const
+        },
+        evidenceIds: ['wealth_md_ev'],
+        statement: 'Wealth MD effect.'
+      },
+      antardasha: {
+        period: 'AD' as const,
+        planet: Planet.SATURN,
+        effect: 'CHALLENGES' as const,
+        dimensions: {
+          accumulation: 'CHALLENGES' as const,
+          gains: 'CHALLENGES' as const,
+          fortune: 'CHALLENGES' as const,
+          speculation: 'CHALLENGES' as const
+        },
+        evidenceIds: ['wealth_ad_ev'],
+        statement: 'Wealth AD effect.'
+      },
+      pratyantardasha: {
+        period: 'PD' as const,
+        planet: Planet.MERCURY,
+        effect: 'ACTIVATES' as const,
+        dimensions: {
+          accumulation: 'ACTIVATES' as const,
+          gains: 'ACTIVATES' as const,
+          fortune: 'ACTIVATES' as const,
+          speculation: 'ACTIVATES' as const
+        },
+        evidenceIds: ['wealth_pd_ev'],
+        statement: 'Wealth PD effect.'
+      }
+    };
+
+    const careerOnlyViewModel: LifeAnalysisViewModel = sampleViewModel;
+
+    const wealthOnlyViewModel: LifeAnalysisViewModel = {
+      ...sampleViewModel,
+      careerDetail: {
+        ...sampleViewModel.careerDetail!,
+        timing: undefined
+      },
+      wealthDetail: {
+        ...sampleViewModel.wealthDetail!,
+        timing: wealthOnlyPeriods
+      }
+    };
+
+    const bothDomainsViewModel: LifeAnalysisViewModel = {
+      ...sampleViewModel,
+      wealthDetail: {
+        ...sampleViewModel.wealthDetail!,
+        timing: wealthOnlyPeriods
+      }
+    };
+
+    it('canonical absent + career-only activation -> explicitly unavailable global dasha', () => {
+      const analysis = mapProductAnalysis({
+        birthDetails: sampleBirth,
+        horoscope: sampleHoroscope,
+        lifeAnalysisViewModel: careerOnlyViewModel,
+        context: sampleContext,
+        temporalState: absentTemporalState
+      });
+
+      expect(analysis.dasha.current.mahadasha).toBeUndefined();
+      expect(analysis.dasha.current.antardasha).toBeUndefined();
+      expect(analysis.dasha.current.pratyantardasha).toBeUndefined();
+      // Career/wealth activation data remains domain-scoped, not promoted.
+      expect(analysis.career.activation.dasha.periods.length).toBeGreaterThan(0);
+      expect(selectDashaViewModel(analysis).hero.availability).toBe('UNAVAILABLE');
+    });
+
+    it('canonical absent + wealth-only activation -> explicitly unavailable global dasha', () => {
+      const analysis = mapProductAnalysis({
+        birthDetails: sampleBirth,
+        horoscope: sampleHoroscope,
+        lifeAnalysisViewModel: wealthOnlyViewModel,
+        context: sampleContext,
+        temporalState: absentTemporalState
+      });
+
+      expect(analysis.dasha.current.mahadasha).toBeUndefined();
+      expect(analysis.dasha.current.antardasha).toBeUndefined();
+      expect(analysis.dasha.current.pratyantardasha).toBeUndefined();
+      expect(analysis.wealth.activation.dasha.periods.length).toBeGreaterThan(0);
+      expect(selectDashaViewModel(analysis).hero.availability).toBe('UNAVAILABLE');
+    });
+
+    it('canonical absent + both activations -> explicitly unavailable global dasha', () => {
+      const analysis = mapProductAnalysis({
+        birthDetails: sampleBirth,
+        horoscope: sampleHoroscope,
+        lifeAnalysisViewModel: bothDomainsViewModel,
+        context: sampleContext,
+        temporalState: absentTemporalState
+      });
+
+      expect(analysis.dasha.current.mahadasha).toBeUndefined();
+      expect(analysis.dasha.current.antardasha).toBeUndefined();
+      expect(analysis.dasha.current.pratyantardasha).toBeUndefined();
+      expect(analysis.career.activation.dasha.periods.length).toBeGreaterThan(0);
+      expect(analysis.wealth.activation.dasha.periods.length).toBeGreaterThan(0);
+    });
+
+    it('canonical present + wealth-only periods -> canonical timing with UNAVAILABLE effects', () => {
+      const analysis = mapProductAnalysis({
+        birthDetails: sampleBirth,
+        horoscope: sampleHoroscope,
+        lifeAnalysisViewModel: wealthOnlyViewModel,
+        context: sampleContext,
+        temporalState: canonicalTemporalState
+      });
+
+      const { mahadasha, antardasha, pratyantardasha } = analysis.dasha.current;
+      expect(mahadasha?.planet).toBe(Planet.JUPITER);
+      expect(mahadasha?.start).toBe('2020-01-01T00:00:00.000Z');
+      expect(mahadasha?.end).toBe('2036-01-01T00:00:00.000Z');
+      expect(antardasha?.planet).toBe(Planet.SATURN);
+      expect(pratyantardasha?.planet).toBe(Planet.MERCURY);
+
+      // Wealth-sourced effects must not populate the global Dasha view.
+      for (const period of [mahadasha, antardasha, pratyantardasha]) {
+        expect(period?.effect).toBe('UNAVAILABLE');
+        expect(period?.direction).toBe('UNAVAILABLE');
+        expect(period?.evidenceIds).toEqual([]);
+      }
+      expect(analysis.dasha.summary).toContain('Mahadasha: JUPITER');
+      // Wealth activation periods remain available under the wealth domain.
+      expect(analysis.wealth.activation.dasha.periods.length).toBeGreaterThan(0);
+    });
+
+    it('canonical present + career periods -> effects annotated from career activation', () => {
+      const analysis = mapProductAnalysis({
+        birthDetails: sampleBirth,
+        horoscope: sampleHoroscope,
+        lifeAnalysisViewModel: careerOnlyViewModel,
+        context: sampleContext,
+        temporalState: canonicalTemporalState
+      });
+
+      expect(analysis.dasha.current.mahadasha?.planet).toBe(Planet.JUPITER);
+      expect(analysis.dasha.current.mahadasha?.effect).toBe('ACTIVATES');
+      expect(analysis.dasha.current.antardasha?.effect).toBe('CHALLENGES');
+      expect(analysis.dasha.current.pratyantardasha?.effect).toBe('ACTIVATES');
+    });
   });
 });

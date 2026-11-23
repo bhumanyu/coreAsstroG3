@@ -71,6 +71,11 @@ The product presentation must not trigger a second deterministic calculation. AI
 
 The approved canonical chart fixtures currently produce qualified production selected-period references for Wealth, but not for Career or Career-Dasha. Tests cover Wealth references from the real synthesis pipeline and keep Career/Career-Dasha resolver checks explicitly test-local; those synthetic references do not establish production classification coverage for the missing categories. This is a fixture-coverage limitation, not a change to the selected-period evidence contract.
 
+### Dasha scope limitations
+
+- **Selected-period Career activation is MD+AD only.** Period selection resolves Mahadasha and Antardasha intervals; Pratyantardasha is not part of the selectable period contract, so PD activation remains `INSUFFICIENT_DATA` in the selected-period path even though `SelectedPeriodActivationContext` can carry a validated `pratyantardashaNode`. This is an explicit scope limitation, not a calculation defect: PD refinement exists only in the canonical current-Dasha product view, not in selected-period Career activation.
+- **Independent external MD/AD/PD parity is an open release-quality gate.** The expected values in `src/engine/dasha/reference/dashaReferenceCases.ts` are analytically derived under the documented repository conventions (sidereal, Lahiri, 365.25-day year); they are not independent astronomical validation. Externally sourced MD/AD/PD timelines with recorded source, ayanamsa, year length, birth instant and Moon longitude remain required before Dasha calculation can be called release-validated.
+
 ## UI contract
 
 The product report continues to show deterministic Career, Wealth, Dasha, selected-period, evidence, status and confidence sections first. An optional AI explanation is clearly labelled as an explanation of the canonical snapshot, visibly subordinate to the deterministic report, and carries its task/provider/routing/transparency metadata and unresolved/warning states.
