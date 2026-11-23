@@ -190,7 +190,15 @@ export function analyzePlanetInterpretation(
     );
 
     // 4. State (Combustion / Retrograde)
-    const condition = facts.state?.condition ?? PlanetCondition.NORMAL;
+    const canonicalCategory = facts.state?.combustion?.category;
+    const condition =
+      canonicalCategory === 'DEEP_COMBUST'
+        ? PlanetCondition.DEEP_COMBUST
+        : canonicalCategory === 'COMBUST'
+          ? PlanetCondition.COMBUST
+          : canonicalCategory
+            ? PlanetCondition.NORMAL
+            : facts.state?.condition ?? PlanetCondition.NORMAL;
     const isRetrograde = facts.state?.motion?.retrograde ?? false;
 
     if (condition === PlanetCondition.COMBUST || condition === PlanetCondition.DEEP_COMBUST) {

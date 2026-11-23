@@ -10,7 +10,8 @@ import {
   NatalGrahaDrishtiComputationMethod,
   type Horoscope,
   type PlanetFact,
-  type PlanetMotion
+  type PlanetMotion,
+  type CombustionAssessment
 } from '../../types';
 import {
   EXALTATION_DATA,
@@ -98,6 +99,7 @@ export interface PlanetaryInfluenceTrace {
   readonly intrinsicStrength: {
     readonly dignity?: DignityStatus;
     readonly combustion?: PlanetStateCondition;
+    readonly combustionAssessment?: CombustionAssessment;
     readonly motion?: PlanetMotion;
     readonly shadbala?: {
       readonly status: ShadbalaAggregationStatus;
@@ -485,6 +487,7 @@ function buildTrace(horoscope: Horoscope, planet: Planet): PlanetaryInfluenceTra
   const dignityResolution = resolveDignity(planet, planetFact);
   const resolvedDignity = dignityResolution.status;
   const combustion = planetFact?.state?.condition;
+  const combustionAssessment = planetFact?.state?.combustion;
   const motion = planetFact?.state?.motion;
   const resolvedCombustion = isCondition(combustion) ? combustion : undefined;
   const resolvedMotion = isMotion(motion) ? motion : undefined;
@@ -513,7 +516,9 @@ function buildTrace(horoscope: Horoscope, planet: Planet): PlanetaryInfluenceTra
     }),
     combustion: Object.freeze({
       status: resolvedCombustion ? 'AVAILABLE' : 'UNAVAILABLE',
-      source: 'planetFacts.state.condition'
+      source: combustionAssessment
+        ? 'planetFacts.state.combustion'
+        : 'planetFacts.state.condition'
     }),
     motion: Object.freeze({
       status: resolvedMotion ? 'AVAILABLE' : 'UNAVAILABLE',
@@ -597,6 +602,7 @@ function buildTrace(horoscope: Horoscope, planet: Planet): PlanetaryInfluenceTra
     intrinsicStrength: Object.freeze({
       ...(resolvedDignity ? { dignity: resolvedDignity } : {}),
       ...(resolvedCombustion ? { combustion: resolvedCombustion } : {}),
+      ...(combustionAssessment ? { combustionAssessment: Object.freeze({ ...combustionAssessment }) } : {}),
       ...(resolvedMotion ? { motion: Object.freeze({ ...resolvedMotion }) } : {}),
       ...(shadbalaValue ? { shadbala: shadbalaValue } : {})
     }),

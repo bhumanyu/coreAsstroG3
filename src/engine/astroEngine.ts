@@ -15,6 +15,7 @@ import {
   PlanetState,
   PlanetFacts,
   PlanetFact,
+  CombustionAssessment,
   Relationship,
   AyanamsaType,
   BirthDetails,
@@ -94,57 +95,79 @@ import { swissEphemerisAdapter } from './ephemeris/swissEphemerisAdapter';
 /**
  * Calculates combustion (Asta) condition relative to the Sun.
  */
+export const COMBUSTION_ORBS = Object.freeze({
+  ruleVersion: 'BPHS-SANTHANAM-v1',
+  [Planet.MOON]: Object.freeze({ combust: 12, deeply: 3 }),
+  [Planet.MARS]: Object.freeze({ combust: 17, deeply: 4 }),
+  [Planet.MERCURY]: Object.freeze({ combustDirect: 14, combustRetrograde: 12, deeply: 3 }),
+  [Planet.JUPITER]: Object.freeze({ combust: 11, deeply: 3 }),
+  [Planet.VENUS]: Object.freeze({ combustDirect: 10, combustRetrograde: 8, deeply: 2 }),
+  [Planet.SATURN]: Object.freeze({ combust: 16, deeply: 4 })
+} as const);
+
 export function calculateCombustion(
   planet: Planet,
   planetLongitude: number,
   sunLongitude: number,
   motion: PlanetMotion
 ): PlanetState {
-  if (planet === Planet.SUN) {
-    return {
-      planet,
-      motion,
-      condition: PlanetCondition.NORMAL
-    };
-  }
-
-  if (planet === Planet.RAHU || planet === Planet.KETU) {
-    return {
-      planet,
-      motion,
-      condition: PlanetCondition.NORMAL
-    };
-  }
-
   let dist = Math.abs(normalizeDegree(planetLongitude - sunLongitude));
   if (dist > 180) dist = 360 - dist;
 
-  // BPHS/Santhanam combustion orbs (degrees).
-  // Mercury and Venus use retrograde-adjusted orbs of 12 and 8 degrees.
-  // Deep-combust thresholds are preserved as the classical inner bands.
-  const combustionOrbs: Record<string, { combust: number; deeply: number }> = {
-    [Planet.MOON]: { combust: 12, deeply: 3 },
-    [Planet.MARS]: { combust: 17, deeply: 4 },
-    [Planet.MERCURY]: { combust: motion.retrograde ? 12 : 14, deeply: 3 },
-    [Planet.JUPITER]: { combust: 11, deeply: 3 },
-    [Planet.VENUS]: { combust: motion.retrograde ? 8 : 10, deeply: 2 },
-    [Planet.SATURN]: { combust: 16, deeply: 4 },
-  };
-
-  const orb = combustionOrbs[planet] || { combust: 12, deeply: 3 };
-  let condition = PlanetCondition.NORMAL;
-
-  if (dist <= orb.deeply) {
-    condition = PlanetCondition.DEEP_COMBUST;
-  } else if (dist <= orb.combust) {
-    condition = PlanetCondition.COMBUST;
+  if (planet === Planet.SUN || planet === Planet.RAHU || planet === Planet.KETU) {
+    const combustion: CombustionAssessment = Object.freeze({
+      planet,
+      separationDegrees: dist,
+      category: 'NOT_APPLICABLE',
+      appliedOrbDegrees: null,
+      deepOrbDegrees: null,
+      retrograde: motion.retrograde,
+      ruleVersion: COMBUSTION_ORBS.ruleVersion,
+      provenance: 'astroEngine.calculateCombustion'
+    });
+    return { planet, motion, condition: PlanetCondition.NORMAL, separationDegrees: dist, combustion };
   }
+
+  const rule = COMBUSTION_ORBS[planet];
+  const appliedOrbDegrees =
+    planet === Planet.MERCURY
+      ? (motion.retrograde
+        ? (rule as typeof COMBUSTION_ORBS[Planet.MERCURY]).combustRetrograde
+        : (rule as typeof COMBUSTION_ORBS[Planet.MERCURY]).combustDirect)
+      : planet === Planet.VENUS
+        ? (motion.retrograde
+          ? (rule as typeof COMBUSTION_ORBS[Planet.VENUS]).combustRetrograde
+          : (rule as typeof COMBUSTION_ORBS[Planet.VENUS]).combustDirect)
+        : (rule as { combust: number }).combust;
+  const deepOrbDegrees = (rule as { deeply: number }).deeply;
+  let condition = PlanetCondition.NORMAL;
+  let category: CombustionAssessment['category'] = 'NOT_COMBUST';
+
+  if (dist <= deepOrbDegrees) {
+    condition = PlanetCondition.DEEP_COMBUST;
+    category = 'DEEP_COMBUST';
+  } else if (dist <= appliedOrbDegrees) {
+    condition = PlanetCondition.COMBUST;
+    category = 'COMBUST';
+  }
+
+  const combustion: CombustionAssessment = Object.freeze({
+    planet,
+    separationDegrees: dist,
+    category,
+    appliedOrbDegrees,
+    deepOrbDegrees,
+    retrograde: motion.retrograde,
+    ruleVersion: COMBUSTION_ORBS.ruleVersion,
+    provenance: 'astroEngine.calculateCombustion'
+  });
 
   return {
     planet,
     motion,
     condition,
-    ...(condition !== PlanetCondition.NORMAL ? { separationDegrees: dist } : {})
+    separationDegrees: dist,
+    combustion
   };
 }
 

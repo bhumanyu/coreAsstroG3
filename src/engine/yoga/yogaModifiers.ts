@@ -126,7 +126,13 @@ const combustionWeakeningRule: YogaModifierRule = {
   evaluate(yoga, input) {
     const modifiers: YogaModifier[] = [];
     for (const p of yoga.planets) {
-      const condition = input.planetFacts[p]?.state?.condition;
+      const state = input.planetFacts[p]?.state;
+      const condition =
+        state?.combustion?.category === 'COMBUST' || state?.combustion?.category === 'DEEP_COMBUST'
+          ? state.combustion.category
+          : state?.condition === PlanetCondition.COMBUST || state?.condition === PlanetCondition.DEEP_COMBUST
+            ? state.condition
+            : 'NOT_COMBUST';
       if (
         condition === PlanetCondition.COMBUST ||
         condition === PlanetCondition.DEEP_COMBUST

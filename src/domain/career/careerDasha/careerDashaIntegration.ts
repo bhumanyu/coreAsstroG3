@@ -339,6 +339,9 @@ function buildPlanetContexts(
       ...(condition?.combustion !== undefined
         ? { combustion: condition.combustion }
         : {}),
+      ...(condition?.combustionAssessment !== undefined
+        ? { combustionAssessment: condition.combustionAssessment }
+        : {}),
       expressionAnalysisStatus,
       expressions: Object.freeze(planetExpressions),
       relatedHouses: Object.freeze(sortedRelatedHouses),
@@ -543,6 +546,9 @@ function buildPlanetContextsFromMechanismAware(
       afflictionAssessed,
       ...(condition?.combustion !== undefined
         ? { combustion: condition.combustion }
+        : {}),
+      ...(condition?.combustionAssessment !== undefined
+        ? { combustionAssessment: condition.combustionAssessment }
         : {}),
       expressionAnalysisStatus,
       expressions: Object.freeze([]), // No expressions from mechanism-aware path

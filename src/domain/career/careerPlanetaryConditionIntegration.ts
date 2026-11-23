@@ -210,22 +210,29 @@ function mapCareerMotion(motion: PlanetMotion | undefined): CareerPlanetaryMotio
 }
 
 /**
- * Maps engine PlanetStateCondition to C6 CareerPlanetaryCombustion.
- * Combustion is stored on state.condition (PlanetStateCondition.COMBUST/DEEP_COMBUST/NORMAL).
+ * Maps the canonical engine CombustionAssessment to C6 CareerPlanetaryCombustion.
+ * It does not classify or recompute combustion; state.condition is legacy compatibility only.
  * Deep combustion remains distinct because it carries independent severity.
  */
-function mapCareerCombustion(condition: PlanetStateCondition | undefined): CareerPlanetaryCombustion {
-  if (condition === undefined) return 'UNAVAILABLE';
-  switch (condition) {
-    case 'COMBUST':
-      return 'COMBUST';
-    case 'DEEP_COMBUST':
-      return 'DEEP_COMBUST';
-    case 'NORMAL':
-      return 'NOT_COMBUST';
-    default:
-      return 'UNAVAILABLE';
+function mapCareerCombustion(
+  assessment: import('../../types').CombustionAssessment | undefined,
+  legacyCondition: PlanetStateCondition | undefined
+): CareerPlanetaryCombustion {
+  if (assessment) {
+    switch (assessment.category) {
+      case 'COMBUST': return 'COMBUST';
+      case 'DEEP_COMBUST': return 'DEEP_COMBUST';
+      case 'NOT_COMBUST':
+      case 'NOT_APPLICABLE':
+        return 'NOT_COMBUST';
+    }
   }
+  // Compatibility for stored charts/tests predating the canonical assessment.
+  if (legacyCondition === undefined) return 'UNAVAILABLE';
+  if (legacyCondition === 'COMBUST') return 'COMBUST';
+  if (legacyCondition === 'DEEP_COMBUST') return 'DEEP_COMBUST';
+  if (legacyCondition === 'NORMAL') return 'NOT_COMBUST';
+  return 'UNAVAILABLE';
 }
 
 /**
@@ -377,8 +384,15 @@ function buildCareerPlanetaryConditionContext(
   const dignity = mapCareerDignity(trace?.intrinsicStrength.dignity);
   const affliction = mapCareerAffliction(planetFact);
   const motion = mapCareerMotion(trace?.intrinsicStrength.motion);
-  const combustion = mapCareerCombustion(trace?.intrinsicStrength.combustion);
+  const combustionAssessment =
+    planetFact.state?.combustion ??
+    trace?.intrinsicStrength.combustionAssessment;
+  const combustion = mapCareerCombustion(
+    combustionAssessment,
+    trace?.intrinsicStrength.combustion
+  );
   const combustionSeparationDegrees =
+    combustionAssessment?.separationDegrees ??
     planetFact.state?.separationDegrees ??
     (trace?.intrinsicStrength as { combustionSeparationDegrees?: number } | undefined)
       ?.combustionSeparationDegrees;
@@ -398,6 +412,9 @@ function buildCareerPlanetaryConditionContext(
     affliction,
     motion,
     combustion,
+    ...(combustionAssessment
+      ? { combustionAssessment }
+      : {}),
     ...(combustionSeparationDegrees !== undefined
       ? { combustionSeparationDegrees }
       : {}),

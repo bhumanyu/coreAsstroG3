@@ -1,4 +1,4 @@
-import { Planet } from '../../types';
+import { Planet, type CombustionAssessment } from '../../types';
 
 import type {
   CareerPlanetRelevance
@@ -116,6 +116,7 @@ export interface CareerPlanetaryConditionContext {
   readonly combustion: CareerPlanetaryCombustion;
   /** Angular separation from the Sun in degrees, when combustion evidence exists. */
   readonly combustionSeparationDegrees?: number;
+  readonly combustionAssessment?: CombustionAssessment;
 
   readonly beneficSupport: boolean;
 
@@ -159,6 +160,7 @@ export interface CareerPlanetaryConditionResult {
   readonly motion: CareerPlanetaryMotion;
 
   readonly combustion: CareerPlanetaryCombustion;
+  readonly combustionAssessment?: CombustionAssessment;
 
   readonly positiveFactors: readonly CareerPlanetaryConditionFactor[];
 
@@ -314,18 +316,24 @@ function createConditionFactors(
   }
 
   if (context.combustion === 'DEEP_COMBUST') {
+    const canonical = context.combustionAssessment;
     negative.push({
       type: 'COMBUSTION',
       effect: 'CHALLENGE',
-      statement: context.combustionSeparationDegrees !== undefined
+      statement: canonical
+        ? `Planet is deeply combust (Sun separation ${canonical.separationDegrees.toFixed(2)}°; ${canonical.ruleVersion}; ${canonical.provenance}).`
+        : context.combustionSeparationDegrees !== undefined
         ? `Planet is deeply combust (Sun separation ${context.combustionSeparationDegrees.toFixed(2)}°).`
         : 'Planet is deeply combust.'
     });
   } else if (context.combustion === 'COMBUST') {
+    const canonical = context.combustionAssessment;
     negative.push({
       type: 'COMBUSTION',
       effect: 'CHALLENGE',
-      statement: context.combustionSeparationDegrees !== undefined
+      statement: canonical
+        ? `Planet is combust (Sun separation ${canonical.separationDegrees.toFixed(2)}°; ${canonical.ruleVersion}; ${canonical.provenance}).`
+        : context.combustionSeparationDegrees !== undefined
         ? `Planet is combust (Sun separation ${context.combustionSeparationDegrees.toFixed(2)}°).`
         : 'Planet is combust.'
     });
@@ -559,6 +567,12 @@ export function interpretCareerPlanetaryCondition(
       affliction: context.affliction,
       motion: context.motion,
       combustion: context.combustion,
+      ...(context.combustionAssessment
+        ? { combustionAssessment: context.combustionAssessment }
+        : {}),
+      ...(context.combustionAssessment
+        ? { combustionAssessment: context.combustionAssessment }
+        : {}),
       positiveFactors: Object.freeze([]),
       negativeFactors: Object.freeze([]),
       relatedPlanets: Object.freeze([]),

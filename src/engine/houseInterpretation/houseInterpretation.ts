@@ -186,9 +186,14 @@ export function analyzeHouseInterpretation(
     );
 
     const stateParts: string[] = [];
-    if (lordPAnalysis.state?.condition === PlanetCondition.COMBUST) {
+    const combustionCategory = lordPAnalysis.state?.combustion?.category;
+    if (combustionCategory === 'COMBUST' ||
+        (!combustionCategory && lordPAnalysis.state?.condition === PlanetCondition.COMBUST)) {
       stateParts.push('combust');
-    } else if (lordPAnalysis.state?.condition === PlanetCondition.DEEP_COMBUST) {
+    } else if (
+      combustionCategory === 'DEEP_COMBUST' ||
+      (!combustionCategory && lordPAnalysis.state?.condition === PlanetCondition.DEEP_COMBUST)
+    ) {
       stateParts.push('deeply combust');
     }
     if (lordPAnalysis.state?.motion?.retrograde) {

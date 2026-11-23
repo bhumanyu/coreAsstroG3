@@ -122,10 +122,17 @@ export function analyzePlanets(input: PlanetAnalysisInput): PlanetAnalysisReport
       );
     }
 
-    // 6. COMBUSTION (only when condition is COMBUST or DEEP_COMBUST)
+    // 6. COMBUSTION: read the canonical assessment; enum is legacy compatibility only.
+    const combustionCategory =
+      facts.state?.combustion?.category ??
+      (facts.state?.condition === PlanetCondition.DEEP_COMBUST
+        ? 'DEEP_COMBUST'
+        : facts.state?.condition === PlanetCondition.COMBUST
+          ? 'COMBUST'
+          : 'NOT_COMBUST');
     if (
-      facts.state?.condition === PlanetCondition.COMBUST ||
-      facts.state?.condition === PlanetCondition.DEEP_COMBUST
+      combustionCategory === 'COMBUST' ||
+      combustionCategory === 'DEEP_COMBUST'
     ) {
       evidenceList.push(
         Object.freeze({

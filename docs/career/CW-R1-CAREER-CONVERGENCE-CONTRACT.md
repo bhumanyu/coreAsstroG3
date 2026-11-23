@@ -1137,12 +1137,19 @@ The adapter implements the following mappers:
 - Does not recompute astronomical motion
 
 **Combustion Mapping (`mapCareerCombustion`):**
-- Maps engine `PlanetStateCondition` → `CareerPlanetaryCombustion`
-- Combustion is stored on `state.condition` (`PlanetStateCondition.COMBUST`/`DEEP_COMBUST`/`NORMAL`)
-- Mapping:
-  - COMBUST/DEEP_COMBUST/DEEPLY_COMBUST → 'COMBUST' (DEEP_COMBUST collapses to COMBUST since C6 has no deep-combust category)
-  - NORMAL → 'NOT_COMBUST'
-  - missing → 'UNAVAILABLE'
+- There is exactly one physical combustion producer: `astroEngine.calculateCombustion`.
+- It emits `CombustionAssessment` with category, separation, applied/deep orbs, retrograde,
+  ruleVersion, and provenance.
+- C6/C9/CW-09/dashaDirectionalReasoner consume this assessment; they do not recompute it.
+- One canonical fact may contribute domain-specific weights in separate synthesis layers,
+  but must not be counted twice inside the same synthesis output. Product rendering may display
+  one canonical polarity per planet/period rather than summing C9 and CW-09 verdicts.
+- Combustion modifies strength/expression and may contribute challenge weight only with
+  corroborating assessed condition evidence. Lone combustion never creates CHALLENGE by itself.
+- Legacy migration: `PlanetStateCondition` may remain on `PlanetState` for backward compatibility,
+  but canonical classification comes only from `state.combustion.category`.
+- Mapping: `COMBUST` → `COMBUST`, `DEEP_COMBUST` → `DEEP_COMBUST`, `NOT_COMBUST` or
+  `NOT_APPLICABLE` → `NOT_COMBUST`, missing canonical assessment → `UNAVAILABLE`.
 
 **Affliction Mapping (`mapCareerAffliction`):**
 - Returns 'UNAVAILABLE' if no planetFact

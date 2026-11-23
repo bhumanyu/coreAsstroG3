@@ -212,6 +212,19 @@ export interface PlanetState {
   combust?: boolean;
   /** Shortest angular separation from the Sun, in degrees. */
   separationDegrees?: number;
+  /** Sole canonical combustion assessment produced by the engine. */
+  combustion?: CombustionAssessment;
+}
+
+export interface CombustionAssessment {
+  readonly planet: Planet;
+  readonly separationDegrees: number;
+  readonly category: 'NOT_COMBUST' | 'COMBUST' | 'DEEP_COMBUST' | 'NOT_APPLICABLE';
+  readonly appliedOrbDegrees: number | null;
+  readonly deepOrbDegrees: number | null;
+  readonly retrograde: boolean;
+  readonly ruleVersion: string;
+  readonly provenance: string;
 }
 
 export interface DignityAnalysis {

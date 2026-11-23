@@ -45,6 +45,29 @@ describe('astroEngine', () => {
     expect(calculateCombustion(Planet.MERCURY, 0, 12.0001, retro).condition).toBe('NORMAL');
     expect(calculateCombustion(Planet.VENUS, 0, 8, retro).condition).toBe('COMBUST');
     expect(calculateCombustion(Planet.VENUS, 0, 8.0001, retro).condition).toBe('NORMAL');
+    expect(calculateCombustion(Planet.MERCURY, 0, 12, retro).combustion).toMatchObject({
+      category: 'COMBUST',
+      appliedOrbDegrees: 12,
+      deepOrbDegrees: 3,
+      retrograde: true,
+      ruleVersion: 'BPHS-SANTHANAM-v1',
+      provenance: 'astroEngine.calculateCombustion'
+    });
+  });
+
+  it('populates canonical assessment distance for every planet category', () => {
+    const direct: PlanetMotion = { speed: 1, retrograde: false, stationary: false };
+    for (const planet of [
+      Planet.SUN, Planet.MOON, Planet.MARS, Planet.MERCURY,
+      Planet.JUPITER, Planet.VENUS, Planet.SATURN, Planet.RAHU, Planet.KETU
+    ]) {
+      const assessment = calculateCombustion(planet, 90, 20, direct).combustion;
+      expect(assessment).toBeDefined();
+      expect(assessment!.planet).toBe(planet);
+      expect(assessment!.separationDegrees).toBeGreaterThanOrEqual(0);
+      expect(assessment!.ruleVersion).toBe('BPHS-SANTHANAM-v1');
+      expect(assessment!.provenance).toBe('astroEngine.calculateCombustion');
+    }
   });
   it('normalizes degrees correctly into [0, 360)', () => {
     expect(normalizeDegree(370)).toBe(10);

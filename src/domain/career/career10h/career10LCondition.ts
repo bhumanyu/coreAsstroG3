@@ -54,7 +54,7 @@ export function resolveCareer10LCondition(
   const motion = mapMotionState(planetData.state?.motion?.retrograde);
 
   // Map combustion state
-  const combustion = mapCombustionState(planetData.state?.condition);
+  const combustion = mapCombustionState(planetData.state);
 
   // Extract sign and house placement
   const sign = planetData.sign;
@@ -129,21 +129,22 @@ function mapMotionState(
  * Maps combustion state to CareerPlanetaryCombustion.
  */
 function mapCombustionState(
-  condition: PlanetStateCondition | undefined
+  state: { condition?: PlanetStateCondition; combustion?: import('../../../types').CombustionAssessment } | undefined
 ): CareerPlanetaryCombustion | undefined {
-  if (!condition) {
-    return undefined;
+  if (!state) return undefined;
+  if (state.combustion) {
+    switch (state.combustion.category) {
+      case 'DEEP_COMBUST': return 'DEEP_COMBUST';
+      case 'COMBUST': return 'COMBUST';
+      case 'NOT_COMBUST':
+      case 'NOT_APPLICABLE':
+        return 'NOT_COMBUST';
+    }
   }
-
-  // PlanetStateCondition.NORMAL | COMBUST | DEEP_COMBUST
-  if (condition === PlanetStateCondition.DEEP_COMBUST) {
-    return 'DEEP_COMBUST';
-  }
-  if (condition === PlanetStateCondition.COMBUST) {
-    return 'COMBUST';
-  }
-
-  return 'NOT_COMBUST';
+  if (state.condition === PlanetStateCondition.DEEP_COMBUST) return 'DEEP_COMBUST';
+  if (state.condition === PlanetStateCondition.COMBUST) return 'COMBUST';
+  if (state.condition === PlanetStateCondition.NORMAL) return 'NOT_COMBUST';
+  return undefined;
 }
 
 /**

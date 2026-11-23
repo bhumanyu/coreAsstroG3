@@ -10,6 +10,7 @@ import type {
   CareerPlanetaryConditionAssessment,
   CareerPlanetaryCombustion
 } from '../careerPlanetaryCondition';
+import type { CombustionAssessment } from '../../../types';
 
 import type {
   CareerExpression,
@@ -111,6 +112,7 @@ export interface CareerDashaPlanetContext {
   readonly conditionAssessment?: CareerPlanetaryConditionAssessment;
   readonly afflictionAssessed?: boolean;
   readonly combustion?: CareerPlanetaryCombustion;
+  readonly combustionAssessment?: CombustionAssessment;
   readonly expressionAnalysisStatus: CareerDashaExpressionAnalysisStatus;
   readonly expressions: readonly CareerExpression[];
   readonly relatedHouses: readonly number[];

@@ -85,6 +85,29 @@ function resolveEffect(
   const supportRatio = supportScore / total;
   const challengeRatio = challengeScore / total;
 
+  /*
+   * Universal lone-combustion guard. Combustion modifies strength/expression;
+   * it is not, by itself, proof of a challenging result in CW-09.
+   * If it is the only challenge and the synthesis also has support evidence,
+   * resolve MIXED rather than CHALLENGES.
+   */
+  const combustionFactors = factors.filter((factor) =>
+    factor.source === 'PLANETARY_STATE' &&
+    factor.ruleId?.includes('COMBUSTION:')
+  );
+  const nonCombustionChallenges = factors.filter((factor) =>
+    factor.direction === 'CHALLENGE' && !combustionFactors.includes(factor)
+  );
+  if (
+    combustionFactors.length > 0 &&
+    nonCombustionChallenges.length === 0 &&
+    (supportScore > 0 || factors.some((factor) =>
+      factor.direction === 'SUPPORT' || factor.direction === 'NEUTRAL'
+    ))
+  ) {
+    return 'MIXED';
+  }
+
   if (supportRatio >= 0.75) {
     return 'STRONGLY_SUPPORTS';
   }
@@ -167,6 +190,8 @@ export function synthesizeCareerDashaPlanetary(
       houses?: readonly number[];
       planets?: readonly typeof planet[];
       ruleId?: string;
+      evidenceIds?: readonly string[];
+      meta?: Record<string, unknown>;
     } = {}
   ): void => {
     if (weight <= 0) {
@@ -209,7 +234,9 @@ export function synthesizeCareerDashaPlanetary(
       ...(contributionCategory ? { contributionCategory } : {}),
       ...(options.houses ? { houses: options.houses } : {}),
       ...(options.planets ? { planets: options.planets } : {}),
-      ...(options.ruleId ? { ruleId: options.ruleId } : {})
+      ...(options.ruleId ? { ruleId: options.ruleId } : {}),
+      ...(options.evidenceIds ? { evidenceIds: options.evidenceIds } : {}),
+      ...(options.meta ? { meta: options.meta } : {})
     });
   };
 
@@ -344,54 +371,37 @@ export function synthesizeCareerDashaPlanetary(
   /*
    * 6. STATE
    */
-  const state =
-    typeof activation.state === 'string'
-      ? activation.state
-      : activation.state?.condition;
+  const combustion = typeof activation.state === 'string'
+    ? undefined
+    : activation.state?.combustion;
 
-  if (state) {
-    const normalized = String(state)
-      .trim()
-      .toUpperCase();
-
-    if (normalized === 'DEEP_COMBUST') {
+  if (combustion && (combustion.category === 'COMBUST' || combustion.category === 'DEEP_COMBUST')) {
+    if (combustion.category === 'DEEP_COMBUST') {
       addFactor(
         'PLANETARY_STATE',
-        normalizeIdPart(normalized),
+        'DEEP_COMBUST',
         'CHALLENGE',
         CW09_PLANETARY_WEIGHTS.COMBUST,
-        `${planet} is deeply combust${typeof activation.state !== 'string' && activation.state?.separationDegrees !== undefined
-          ? ` (Sun separation ${activation.state.separationDegrees.toFixed(2)}°)`
-          : ''}.`,
+        `${planet} is deeply combust (Sun separation ${combustion.separationDegrees.toFixed(2)}°; ${combustion.ruleVersion}).`,
         {
           category: 'STATE',
-          ruleId: 'CW09_STATE_DEEP_COMBUST'
+          ruleId: `CW09_STATE_DEEP_COMBUST:COMBUSTION:${planet}:${combustion.provenance}:${combustion.ruleVersion}`,
+          evidenceIds: [`COMBUSTION:${planet}:${combustion.provenance}:${combustion.ruleVersion}`],
+          meta: { combustion: Object.freeze({ ...combustion }) }
         }
       );
-    } else if (normalized === 'COMBUST') {
+    } else {
       addFactor(
         'PLANETARY_STATE',
-        normalizeIdPart(normalized),
+        'COMBUST',
         'CHALLENGE',
         CW09_PLANETARY_WEIGHTS.COMBUST_MILD,
-        `${planet} is combust${typeof activation.state !== 'string' && activation.state?.separationDegrees !== undefined
-          ? ` (Sun separation ${activation.state.separationDegrees.toFixed(2)}°)`
-          : ''}.`,
+        `${planet} is combust (Sun separation ${combustion.separationDegrees.toFixed(2)}°; ${combustion.ruleVersion}).`,
         {
           category: 'STATE',
-          ruleId: 'CW09_STATE_COMBUST_MILD'
-        }
-      );
-    } else if (normalized.includes('DEFEAT')) {
-      addFactor(
-        'PLANETARY_STATE',
-        normalizeIdPart(normalized),
-        'CHALLENGE',
-        CW09_PLANETARY_WEIGHTS.COMBUST,
-        `${planet} is in ${state} state.`,
-        {
-          category: 'STATE',
-          ruleId: `CW09_STATE_${normalizeIdPart(normalized)}`
+          ruleId: `CW09_STATE_COMBUST_MILD:COMBUSTION:${planet}:${combustion.provenance}:${combustion.ruleVersion}`,
+          evidenceIds: [`COMBUSTION:${planet}:${combustion.provenance}:${combustion.ruleVersion}`],
+          meta: { combustion: Object.freeze({ ...combustion }) }
         }
       );
     }
