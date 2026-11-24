@@ -570,9 +570,6 @@ export function interpretCareerPlanetaryCondition(
       ...(context.combustionAssessment
         ? { combustionAssessment: context.combustionAssessment }
         : {}),
-      ...(context.combustionAssessment
-        ? { combustionAssessment: context.combustionAssessment }
-        : {}),
       positiveFactors: Object.freeze([]),
       negativeFactors: Object.freeze([]),
       relatedPlanets: Object.freeze([]),

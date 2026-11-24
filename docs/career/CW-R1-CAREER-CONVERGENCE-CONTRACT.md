@@ -1146,6 +1146,30 @@ The adapter implements the following mappers:
   one canonical polarity per planet/period rather than summing C9 and CW-09 verdicts.
 - Combustion modifies strength/expression and may contribute challenge weight only with
   corroborating assessed condition evidence. Lone combustion never creates CHALLENGE by itself.
+
+**Planetary War / DEFEAT Gap**
+- Planetary war remains in Shadbala Yuddha Bala only. The repository has no validated winner
+  or defeated-planet field; `Yuddha Bala` is NOT_IMPLEMENTED for war cases.
+- There is intentionally no `DEFEAT` branch in CW-09 or `PlanetStateCondition`, and no
+  combustion/dasha consumer may infer defeat from proximity or combustion.
+- Shadbala computes war proximity but does not establish a defeated planet. CW-09 therefore
+  cannot emit `CW09_STATE_PLANETARY_WAR_DEFEAT` until a canonical war assessment is produced.
+
+**Strength vs Polarity and Combustion**
+- Combustion is a physical capacity modifier and must remain independent from result polarity.
+- The present Shadbala/planetary-strength implementation does not consume
+  `CombustionAssessment.category/separationDegrees`; this is a tracked gap, not evidence
+  of stronger/weaker Shadbala.
+- Until Shadbala consumes the canonical assessment, career condition/C9 uses the documented
+  MODERATE/lone-combustion policy and CW-09 uses its domain weight; neither may claim
+  a Shadbala capacity reduction that the strength engine did not compute.
+
+**D10 CW-09 Evidence**
+- `CW09_D10_PLANET_PARTIAL` is emitted only when `d10.available === true` and
+  `d10.relationship === 'PARTIALLY_CONFIRMS'`.
+- If an upstream reconciliation snapshot has no D10 planet evidence or
+  `relationship === 'UNAVAILABLE'`, the factor is correctly absent; it must not be restored
+  from a snapshot fallback or inferred from neutral dignity.
 - Legacy migration: `PlanetStateCondition` may remain on `PlanetState` for backward compatibility,
   but canonical classification comes only from `state.combustion.category`.
 - Mapping: `COMBUST` → `COMBUST`, `DEEP_COMBUST` → `DEEP_COMBUST`, `NOT_COMBUST` or

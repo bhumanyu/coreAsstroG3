@@ -10,6 +10,26 @@ import { DashaReasoningEvidence } from './dashaReasoningTypes';
 
 describe('Dasha Directional Reasoner & Domain Synthesis', () => {
   describe('deriveDirectionalDashaEvidence', () => {
+    it('unknown, undefined, and NORMAL states never invent combustion challenge', () => {
+      for (const state of [
+        undefined,
+        { condition: PlanetStateCondition.NORMAL, motion: { speed: 1, retrograde: false, stationary: false } } as any,
+        { condition: undefined, motion: { speed: 1, retrograde: false, stationary: false } } as any
+      ]) {
+        const evidence = deriveDirectionalDashaEvidence({
+          planet: Planet.JUPITER,
+          house: 1,
+          sign: Sign.CANCER,
+          ownedHouses: [],
+          dignity: DignityStatus.FRIEND_SIGN,
+          state,
+          reasoningEvidence: []
+        });
+        expect(evidence.some(item =>
+          item.id.includes('COMBUSTION') || item.effect === 'CHALLENGE'
+        )).toBe(false);
+      }
+    });
     it('Ownership alone yields IMPLICATION with NEUTRAL effect and does NOT become SUPPORT', () => {
       const rawEvidence: DashaInterpretationEvidence[] = [
         {

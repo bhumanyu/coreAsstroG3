@@ -1553,6 +1553,32 @@ describe('Canonical ProductAnalysis Mapper & Selectors (P-UI-02)', () => {
       }
     };
 
+    it('legacy LifeAnalysis verdict cannot override canonical C9 career Dasha effect', () => {
+      const conflictCareer = {
+        ...careerOnlyViewModel,
+        careerDetail: {
+          ...careerOnlyViewModel.careerDetail!,
+          canonicalFinalSynthesis: {
+            ...careerOnlyViewModel.careerDetail?.canonicalFinalSynthesis,
+            dashaEffect: 'ACTIVATES',
+            statement: 'Legacy LifeAnalysis says SUPPORT.'
+          } as any
+        }
+      } as LifeAnalysisViewModel;
+
+      const analysis = mapProductAnalysis({
+        birthDetails: sampleBirth,
+        horoscope: sampleHoroscope,
+        lifeAnalysisViewModel: conflictCareer,
+        context: sampleContext,
+        temporalState: canonicalTemporalState
+      });
+
+      expect(analysis.dasha.current.mahadasha?.effect).toBe(
+        analysis.career.activation.dasha.periods.find(p => p.level === 'MD')?.effect
+      );
+    });
+
     it('canonical absent + career-only activation -> explicitly unavailable global dasha', () => {
       const analysis = mapProductAnalysis({
         birthDetails: sampleBirth,

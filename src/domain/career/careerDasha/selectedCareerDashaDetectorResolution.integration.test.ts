@@ -51,8 +51,18 @@ describe('PBA-04 Part 3: Real integration test (detector→qualification→resol
 
     // Stage 5: Assert resolution observes 0 candidates under the currently implemented rules
     expect(canonicalCareerFoundation.resolvedMechanisms).toHaveLength(0);
-    // Insufficient evidence is not an implemented unqualified mechanism outcome:
-    // the test validates missing qualification evidence rather than a diagnostic ID.
-    expect(canonicalCareerFoundation.resolvedMechanisms).toHaveLength(0);
+    // INSUFFICIENT_DATA is not the UNQUALIFIED gating branch. It must emit no
+    // mechanism-resolution diagnostic and leave resolution empty.
+    expect(
+      canonicalCareerFoundation.diagnostics.some(
+        d => d.diagnosticId ===
+          `ORCHESTRATION_UNQUALIFIED_PATTERN_MECHANISM_${pattern.patternId}`
+      )
+    ).toBe(false);
+    expect(
+      canonicalCareerFoundation.diagnostics.some(
+        d => d.diagnosticId.startsWith('ORCHESTRATION_UNQUALIFIED_PATTERN_MECHANISM_')
+      )
+    ).toBe(false);
   });
 });

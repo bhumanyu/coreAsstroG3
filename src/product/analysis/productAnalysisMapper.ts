@@ -1371,6 +1371,11 @@ function mapDashaState(
   asOf: string,
   temporalState?: import('../../core/analysis/AnalysisTemporalState').AnalysisTemporalState
 ): ProductDashaState {
+  /*
+   * User-facing Dasha verdict owner: C9 career.activation.dasha.periods.
+   * Legacy LifeAnalysis/CW-09 Dasha synthesis is secondary evidence only and
+   * must never replace, merge, or add an independent polarity to this state.
+   */
   // PBA-07: Source dasha.current from temporalState.dashaInterpretation.current (canonical MD/AD/PD identity)
   // Note: The DashaInterpretation types don't have effect/evidenceIds/statement on the period nodes
   // We preserve what's available and derive the rest from activation periods

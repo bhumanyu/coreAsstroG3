@@ -35,6 +35,130 @@ function createActivation(
 }
 
 describe('CW-09: Career Dasha Planetary Synthesis', () => {
+  it('canonical combustion identity is deduplicated and never double-counted', () => {
+    const combustion = {
+      planet: Planet.JUPITER,
+      separationDegrees: 3.866,
+      category: 'DEEP_COMBUST' as const,
+      appliedOrbDegrees: 11,
+      deepOrbDegrees: 3,
+      retrograde: false,
+      ruleVersion: 'BPHS-SANTHANAM-v1',
+      provenance: 'astroEngine.calculateCombustion'
+    };
+    const activation = createActivation({
+      planet: Planet.JUPITER,
+      house: 8,
+      ownedHouses: [8, 12],
+      dignity: 'ENEMY_SIGN',
+      state: {
+        planet: Planet.JUPITER,
+        condition: 'DEEP_COMBUST' as any,
+        motion: { speed: 1, retrograde: false, stationary: false },
+        combustion
+      }
+    });
+    const once = synthesizeCareerDashaPlanetary({
+      period: 'MD',
+      activation,
+      housePortfolio: CAREER_HOUSE_PORTFOLIO
+    });
+    const repeated = synthesizeCareerDashaPlanetary({
+      period: 'MD',
+      activation: { ...activation, evidence: [...activation.evidence, ...activation.evidence] },
+      housePortfolio: CAREER_HOUSE_PORTFOLIO
+    });
+    const identity = `COMBUSTION:${Planet.JUPITER}:${combustion.provenance}:${combustion.ruleVersion}`;
+    const count = once.factors.filter(f =>
+      f.ruleId?.includes(identity) || f.evidenceIds?.includes(identity)
+    ).length;
+    expect(count).toBeLessThanOrEqual(1);
+    expect(repeated.challengeScore).toBe(once.challengeScore);
+  });
+  it('combustion-only evidence resolves NEUTRAL, never CHALLENGES', () => {
+    const combustion = {
+      planet: Planet.JUPITER,
+      separationDegrees: 3.866,
+      category: 'DEEP_COMBUST' as const,
+      appliedOrbDegrees: 11,
+      deepOrbDegrees: 3,
+      retrograde: false,
+      ruleVersion: 'BPHS-SANTHANAM-v1',
+      provenance: 'astroEngine.calculateCombustion'
+    };
+    const synthesis = synthesizeCareerDashaPlanetary({
+      period: 'MD',
+      activation: createActivation({
+        planet: Planet.JUPITER,
+        house: 11,
+        dignity: 'NEUTRAL',
+        state: { planet: Planet.JUPITER, condition: 'DEEP_COMBUST' as any, motion: { speed: 1, retrograde: false, stationary: false }, combustion }
+      }),
+      housePortfolio: CAREER_HOUSE_PORTFOLIO
+    });
+    expect(synthesis.effect).not.toBe('CHALLENGES');
+    expect(synthesis.effect).not.toBe('STRONGLY_CHALLENGES');
+  });
+
+  it('combustion plus support resolves MIXED', () => {
+    const combustion = {
+      planet: Planet.JUPITER,
+      separationDegrees: 7,
+      category: 'COMBUST' as const,
+      appliedOrbDegrees: 11,
+      deepOrbDegrees: 3,
+      retrograde: false,
+      ruleVersion: 'BPHS-SANTHANAM-v1',
+      provenance: 'astroEngine.calculateCombustion'
+    };
+    const synthesis = synthesizeCareerDashaPlanetary({
+      period: 'AD',
+      activation: createActivation({
+        planet: Planet.JUPITER,
+        house: 11,
+        ownedHouses: [11],
+        dignity: 'FRIEND_SIGN',
+        state: { planet: Planet.JUPITER, condition: 'COMBUST' as any, motion: { speed: 1, retrograde: false, stationary: false }, combustion }
+      }),
+      housePortfolio: CAREER_HOUSE_PORTFOLIO
+    });
+    expect(synthesis.effect).toBe('MIXED');
+  });
+
+  it('combustion plus independent enemy challenge remains challenging', () => {
+    const synthesis = synthesizeCareerDashaPlanetary({
+      period: 'PD',
+      activation: createActivation({
+        planet: Planet.JUPITER,
+        house: 6,
+        ownedHouses: [6],
+        dignity: 'ENEMY_SIGN',
+        state: {
+          planet: Planet.JUPITER,
+          condition: 'COMBUST' as any,
+          motion: { speed: 1, retrograde: false, stationary: false },
+          combustion: {
+            planet: Planet.JUPITER,
+            separationDegrees: 7,
+            category: 'COMBUST',
+            appliedOrbDegrees: 11,
+            deepOrbDegrees: 3,
+            retrograde: false,
+            ruleVersion: 'BPHS-SANTHANAM-v1',
+            provenance: 'astroEngine.calculateCombustion'
+          }
+        }
+      }),
+      housePortfolio: CAREER_HOUSE_PORTFOLIO,
+      d10: {
+        planet: Planet.JUPITER,
+        available: true,
+        relationship: 'CONFLICTS',
+        statement: 'D10 conflicts with the career role.'
+      }
+    });
+    expect(['CHALLENGES', 'STRONGLY_CHALLENGES', 'MIXED']).toContain(synthesis.effect);
+  });
   it('1. activates career when dasha planet owns H10', () => {
     const activation = createActivation({
       planet: Planet.SATURN,

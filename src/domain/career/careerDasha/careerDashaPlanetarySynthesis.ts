@@ -98,14 +98,23 @@ function resolveEffect(
   const nonCombustionChallenges = factors.filter((factor) =>
     factor.direction === 'CHALLENGE' && !combustionFactors.includes(factor)
   );
-  if (
-    combustionFactors.length > 0 &&
-    nonCombustionChallenges.length === 0 &&
-    (supportScore > 0 || factors.some((factor) =>
-      factor.direction === 'SUPPORT' || factor.direction === 'NEUTRAL'
-    ))
-  ) {
-    return 'MIXED';
+  /*
+   * Named universal combustion-only invariant:
+   * combustion affects strength/expression, never independently establishes
+   * challenging polarity. Literal combustion-only evidence is NEUTRAL.
+   * Combustion plus independent support is MIXED. Independent challenges
+   * (enemy dignity, affliction, D10 conflicts, etc.) continue normally.
+   */
+  if (combustionFactors.length > 0 && nonCombustionChallenges.length === 0) {
+    const everyFactorIsCombustion = factors.every((factor) =>
+      combustionFactors.includes(factor)
+    );
+    if (everyFactorIsCombustion) {
+      return 'DOES_NOT_ACTIVATE';
+    }
+    if (supportScore > 0 || factors.some((factor) => factor.direction === 'SUPPORT')) {
+      return 'MIXED';
+    }
   }
 
   if (supportRatio >= 0.75) {
