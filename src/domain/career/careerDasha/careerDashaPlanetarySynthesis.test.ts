@@ -35,72 +35,156 @@ function createActivation(
 }
 
 describe('CW-09: Career Dasha Planetary Synthesis', () => {
-  it('canonical combustion identity is deduplicated and never double-counted', () => {
-    const combustion = {
+  const DEEP_COMBUSTION = {
+    planet: Planet.JUPITER,
+    separationDegrees: 3.866,
+    category: 'DEEP_COMBUST' as const,
+    appliedOrbDegrees: 11,
+    deepOrbDegrees: 3,
+    retrograde: false,
+    ruleVersion: 'BPHS-SANTHANAM-v1',
+    provenance: 'astroEngine.calculateCombustion'
+  };
+
+  const COMBUSTION_EVIDENCE_ID = `COMBUSTION:${Planet.JUPITER}:${DEEP_COMBUSTION.provenance}:${DEEP_COMBUSTION.ruleVersion}`;
+
+  function combustedState(combustion: object = DEEP_COMBUSTION) {
+    return {
       planet: Planet.JUPITER,
-      separationDegrees: 3.866,
-      category: 'DEEP_COMBUST' as const,
-      appliedOrbDegrees: 11,
-      deepOrbDegrees: 3,
-      retrograde: false,
-      ruleVersion: 'BPHS-SANTHANAM-v1',
-      provenance: 'astroEngine.calculateCombustion'
+      condition: 'DEEP_COMBUST' as any,
+      motion: { speed: 1, retrograde: false, stationary: false },
+      combustion
     };
-    const activation = createActivation({
+  }
+
+  /*
+   * Career-linked via a received aspect targeting primary house 10 while
+   * sourceHouse is unset: isCareerLinked sees targetHouse 10, but the CW-09
+   * received-aspect factor loop requires sourceHouse, so this produces ZERO
+   * factors — isolating combustion as the only directional evidence.
+   */
+  function combustionOnlyActivation(
+    overrides?: Partial<DashaPlanetActivation>
+  ): DashaPlanetActivation {
+    return createActivation({
+      planet: Planet.JUPITER,
+      house: 4,
+      ownedHouses: [],
+      dignity: 'NEUTRAL',
+      state: combustedState() as any,
+      strength: undefined,
+      receivedAspects: [
+        { targetHouse: 10, aspectingPlanet: Planet.SATURN, aspectType: 'MUTUAL', weight: 0.1 } as any
+      ],
+      ...overrides
+    });
+  }
+
+  it('canonical combustion identity is deduplicated and never double-counted', () => {
+    const activation = combustionOnlyActivation({
       planet: Planet.JUPITER,
       house: 8,
       ownedHouses: [8, 12],
-      dignity: 'ENEMY_SIGN',
-      state: {
-        planet: Planet.JUPITER,
-        condition: 'DEEP_COMBUST' as any,
-        motion: { speed: 1, retrograde: false, stationary: false },
-        combustion
-      }
+      dignity: 'ENEMY_SIGN'
     });
     const once = synthesizeCareerDashaPlanetary({
       period: 'MD',
       activation,
       housePortfolio: CAREER_HOUSE_PORTFOLIO
     });
+    /*
+     * Repeated propagation through the real input path: the same canonical
+     * CombustionAssessment is re-supplied upstream (mirrored in the legacy
+     * PlanetState slots and duplicated activation evidence) and the synthesis
+     * boundary is exercised again. The canonical fact must still yield exactly
+     * one combustion factor.
+     */
+    const repeatedActivation: DashaPlanetActivation = {
+      ...activation,
+      state: {
+        ...(activation.state as object),
+        combust: true,
+        separationDegrees: DEEP_COMBUSTION.separationDegrees,
+        combustion: { ...DEEP_COMBUSTION }
+      } as any,
+      evidence: [...activation.evidence, ...activation.evidence]
+    };
     const repeated = synthesizeCareerDashaPlanetary({
       period: 'MD',
-      activation: { ...activation, evidence: [...activation.evidence, ...activation.evidence] },
+      activation: repeatedActivation,
       housePortfolio: CAREER_HOUSE_PORTFOLIO
     });
-    const identity = `COMBUSTION:${Planet.JUPITER}:${combustion.provenance}:${combustion.ruleVersion}`;
-    const count = once.factors.filter(f =>
-      f.ruleId?.includes(identity) || f.evidenceIds?.includes(identity)
-    ).length;
-    expect(count).toBeLessThanOrEqual(1);
+    const combustionFactors = once.factors.filter((factor) =>
+      factor.ruleId?.includes(COMBUSTION_EVIDENCE_ID)
+    );
+    expect(combustionFactors).toHaveLength(1);
+    expect(combustionFactors[0].evidenceIds).toContain(COMBUSTION_EVIDENCE_ID);
+    const repeatedCombustionFactors = repeated.factors.filter((factor) =>
+      factor.ruleId?.includes(COMBUSTION_EVIDENCE_ID)
+    );
+    expect(repeatedCombustionFactors).toHaveLength(1);
     expect(repeated.challengeScore).toBe(once.challengeScore);
   });
-  it('combustion-only evidence resolves NEUTRAL, never CHALLENGES', () => {
-    const combustion = {
-      planet: Planet.JUPITER,
-      separationDegrees: 3.866,
-      category: 'DEEP_COMBUST' as const,
-      appliedOrbDegrees: 11,
-      deepOrbDegrees: 3,
-      retrograde: false,
-      ruleVersion: 'BPHS-SANTHANAM-v1',
-      provenance: 'astroEngine.calculateCombustion'
-    };
+
+  it('combustion-only directional evidence resolves MIXED, never a challenging verdict', () => {
     const synthesis = synthesizeCareerDashaPlanetary({
       period: 'MD',
-      activation: createActivation({
-        planet: Planet.JUPITER,
-        house: 11,
-        dignity: 'NEUTRAL',
-        state: { planet: Planet.JUPITER, condition: 'DEEP_COMBUST' as any, motion: { speed: 1, retrograde: false, stationary: false }, combustion }
+      activation: combustionOnlyActivation(),
+      housePortfolio: CAREER_HOUSE_PORTFOLIO
+    });
+    expect(synthesis.careerLinked).toBe(true);
+    expect(synthesis.factors.filter((f) => f.direction !== 'NEUTRAL')).toHaveLength(1);
+    // MIXED is the documented "no directional verdict" overload for
+    // combustion-only evidence on a career-linked planet — never DOES_NOT_ACTIVATE.
+    expect(synthesis.effect).toBe('MIXED');
+    expect(synthesis.effect).not.toBe('CHALLENGES');
+    expect(synthesis.effect).not.toBe('STRONGLY_CHALLENGES');
+    expect(synthesis.effect).not.toBe('DOES_NOT_ACTIVATE');
+  });
+
+  it('combustion plus a NEUTRAL received-aspect factor still resolves MIXED (neutral bypass regression)', () => {
+    const synthesis = synthesizeCareerDashaPlanetary({
+      period: 'MD',
+      activation: combustionOnlyActivation({
+        receivedAspects: [
+          { sourceHouse: 10, targetHouse: 4, aspectingPlanet: Planet.SATURN, aspectType: 'MUTUAL', weight: 0.1 } as any
+        ]
       }),
       housePortfolio: CAREER_HOUSE_PORTFOLIO
     });
+    expect(synthesis.careerLinked).toBe(true);
+    expect(synthesis.neutralEvidenceIds.length).toBeGreaterThan(0);
+    expect(synthesis.effect).toBe('MIXED');
     expect(synthesis.effect).not.toBe('CHALLENGES');
     expect(synthesis.effect).not.toBe('STRONGLY_CHALLENGES');
   });
 
-  it('combustion plus support resolves MIXED', () => {
+  it('combustion plus NEUTRAL D10 evidence still resolves MIXED', () => {
+    const synthesis = synthesizeCareerDashaPlanetary({
+      period: 'AD',
+      activation: combustionOnlyActivation({
+        receivedAspects: [
+          { sourceHouse: 10, targetHouse: 4, aspectingPlanet: Planet.SATURN, aspectType: 'MUTUAL', weight: 0.1 } as any
+        ]
+      }),
+      housePortfolio: CAREER_HOUSE_PORTFOLIO,
+      d10: {
+        planet: Planet.JUPITER,
+        available: true,
+        relationship: 'MODIFIES',
+        statement: 'D10 modifies without directional verdict.'
+      }
+    });
+    expect(synthesis.careerLinked).toBe(true);
+    // D10 MODIFIES emits no directional D10 factor; neutral evidence cannot
+    // convert combustion-only directional evidence into a challenging verdict.
+    expect(synthesis.factors.some((f) => f.source === 'D10_PLANET')).toBe(false);
+    expect(synthesis.effect).toBe('MIXED');
+    expect(synthesis.effect).not.toBe('CHALLENGES');
+    expect(synthesis.effect).not.toBe('STRONGLY_CHALLENGES');
+  });
+
+  it('combustion plus independent SUPPORT resolves MIXED', () => {
     const combustion = {
       planet: Planet.JUPITER,
       separationDegrees: 7,
@@ -125,30 +209,27 @@ describe('CW-09: Career Dasha Planetary Synthesis', () => {
     expect(synthesis.effect).toBe('MIXED');
   });
 
-  it('combustion plus independent enemy challenge remains challenging', () => {
+  it('combustion plus independent enemy-dignity challenge resolves STRONGLY_CHALLENGES', () => {
+    // Independent challenge source: dignity only (no D10). Support score is 0,
+    // so the ratio path yields challengeRatio 1.0 -> STRONGLY_CHALLENGES.
     const synthesis = synthesizeCareerDashaPlanetary({
       period: 'PD',
-      activation: createActivation({
-        planet: Planet.JUPITER,
-        house: 6,
-        ownedHouses: [6],
-        dignity: 'ENEMY_SIGN',
-        state: {
-          planet: Planet.JUPITER,
-          condition: 'COMBUST' as any,
-          motion: { speed: 1, retrograde: false, stationary: false },
-          combustion: {
-            planet: Planet.JUPITER,
-            separationDegrees: 7,
-            category: 'COMBUST',
-            appliedOrbDegrees: 11,
-            deepOrbDegrees: 3,
-            retrograde: false,
-            ruleVersion: 'BPHS-SANTHANAM-v1',
-            provenance: 'astroEngine.calculateCombustion'
-          }
-        }
+      activation: combustionOnlyActivation({
+        dignity: 'ENEMY_SIGN'
       }),
+      housePortfolio: CAREER_HOUSE_PORTFOLIO
+    });
+    expect(synthesis.careerLinked).toBe(true);
+    expect(synthesis.factors.some((f) => f.source === 'PLANETARY_DIGNITY' && f.direction === 'CHALLENGE')).toBe(true);
+    expect(synthesis.effect).toBe('STRONGLY_CHALLENGES');
+  });
+
+  it('combustion plus independent D10-conflict challenge resolves STRONGLY_CHALLENGES', () => {
+    // Independent challenge source: D10 CONFLICTS only (neutral dignity).
+    // Support score is 0, so the ratio path yields challengeRatio 1.0 -> STRONGLY_CHALLENGES.
+    const synthesis = synthesizeCareerDashaPlanetary({
+      period: 'PD',
+      activation: combustionOnlyActivation({ dignity: 'NEUTRAL' }),
       housePortfolio: CAREER_HOUSE_PORTFOLIO,
       d10: {
         planet: Planet.JUPITER,
@@ -157,7 +238,26 @@ describe('CW-09: Career Dasha Planetary Synthesis', () => {
         statement: 'D10 conflicts with the career role.'
       }
     });
-    expect(['CHALLENGES', 'STRONGLY_CHALLENGES', 'MIXED']).toContain(synthesis.effect);
+    expect(synthesis.careerLinked).toBe(true);
+    expect(synthesis.factors.some((f) => f.source === 'D10_PLANET' && f.direction === 'CHALLENGE')).toBe(true);
+    expect(synthesis.effect).toBe('STRONGLY_CHALLENGES');
+  });
+
+  it('combustion plus NEUTRAL factors plus an independent challenge preserves the challenging verdict', () => {
+    // NEUTRAL factors must never shield a real independent challenge.
+    const synthesis = synthesizeCareerDashaPlanetary({
+      period: 'PD',
+      activation: combustionOnlyActivation({
+        dignity: 'ENEMY_SIGN',
+        receivedAspects: [
+          { sourceHouse: 10, targetHouse: 4, aspectingPlanet: Planet.SATURN, aspectType: 'MUTUAL', weight: 0.1 } as any
+        ]
+      }),
+      housePortfolio: CAREER_HOUSE_PORTFOLIO
+    });
+    expect(synthesis.careerLinked).toBe(true);
+    expect(synthesis.neutralEvidenceIds.length).toBeGreaterThan(0);
+    expect(synthesis.effect).toBe('STRONGLY_CHALLENGES');
   });
   it('1. activates career when dasha planet owns H10', () => {
     const activation = createActivation({

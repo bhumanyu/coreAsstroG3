@@ -1558,9 +1558,12 @@ describe('Canonical ProductAnalysis Mapper & Selectors (P-UI-02)', () => {
         ...careerOnlyViewModel,
         careerDetail: {
           ...careerOnlyViewModel.careerDetail!,
+          // Legacy LifeAnalysis verdict injected as SUPPORT — must be ignored.
+          currentTimingEffect: 'SUPPORT',
+          currentDashaEffect: 'ACTIVATES',
           canonicalFinalSynthesis: {
             ...careerOnlyViewModel.careerDetail?.canonicalFinalSynthesis,
-            dashaEffect: 'ACTIVATES',
+            dashaDirection: 'SUPPORT',
             statement: 'Legacy LifeAnalysis says SUPPORT.'
           } as any
         }
@@ -1574,9 +1577,49 @@ describe('Canonical ProductAnalysis Mapper & Selectors (P-UI-02)', () => {
         temporalState: canonicalTemporalState
       });
 
-      expect(analysis.dasha.current.mahadasha?.effect).toBe(
-        analysis.career.activation.dasha.periods.find(p => p.level === 'MD')?.effect
-      );
+      // Fact 1: the injected legacy LifeAnalysis verdict is SUPPORT.
+      expect(conflictCareer.careerDetail?.currentTimingEffect).toBe('SUPPORT');
+      // Fact 2: the canonical C9 career MD activation effect is ACTIVATES.
+      const c9Md = analysis.career.activation.dasha.periods.find((p) => p.level === 'MD');
+      expect(c9Md?.effect).toBe('ACTIVATES');
+      // Fact 3: the mapped global dasha MD effect is the literal ACTIVATES —
+      // never the legacy SUPPORT value.
+      expect(analysis.dasha.current.mahadasha?.effect).toBe('ACTIVATES');
+      expect(analysis.dasha.current.mahadasha?.effect).not.toBe('SUPPORT');
+    });
+
+    it('canonical C9 periods absent + legacy LifeAnalysis present -> UNAVAILABLE, never the legacy value', () => {
+      const legacyOnlyCareer = {
+        ...careerOnlyViewModel,
+        careerDetail: {
+          ...careerOnlyViewModel.careerDetail!,
+          timing: undefined,
+          currentTimingEffect: 'SUPPORT',
+          currentDashaEffect: 'ACTIVATES',
+          canonicalFinalSynthesis: {
+            ...careerOnlyViewModel.careerDetail?.canonicalFinalSynthesis,
+            dashaDirection: 'SUPPORT',
+            statement: 'Legacy LifeAnalysis says SUPPORT.'
+          } as any
+        }
+      } as LifeAnalysisViewModel;
+
+      const analysis = mapProductAnalysis({
+        birthDetails: sampleBirth,
+        horoscope: sampleHoroscope,
+        lifeAnalysisViewModel: legacyOnlyCareer,
+        context: sampleContext,
+        temporalState: canonicalTemporalState
+      });
+
+      // Canonical C9 periods are absent; the legacy SUPPORT/ACTIVATES verdicts
+      // must not be promoted into the global Dasha state.
+      expect(analysis.career.activation.dasha.periods).toHaveLength(0);
+      expect(analysis.dasha.current.mahadasha?.effect).toBe('UNAVAILABLE');
+      expect(analysis.dasha.current.mahadasha?.effect).not.toBe('SUPPORT');
+      expect(analysis.dasha.current.mahadasha?.effect).not.toBe('ACTIVATES');
+      expect(analysis.dasha.current.antardasha?.effect).toBe('UNAVAILABLE');
+      expect(analysis.dasha.current.pratyantardasha?.effect).toBe('UNAVAILABLE');
     });
 
     it('canonical absent + career-only activation -> explicitly unavailable global dasha', () => {

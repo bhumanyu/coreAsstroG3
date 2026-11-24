@@ -1146,6 +1146,17 @@ The adapter implements the following mappers:
   one canonical polarity per planet/period rather than summing C9 and CW-09 verdicts.
 - Combustion modifies strength/expression and may contribute challenge weight only with
   corroborating assessed condition evidence. Lone combustion never creates CHALLENGE by itself.
+- CW-09 resolveEffect directional-evidence invariant: the lone-combustion guard partitions
+  factors into directional (SUPPORT/CHALLENGE) and NEUTRAL evidence. If every directional
+  CHALLENGE factor is a combustion factor, combustion must not produce a challenging verdict
+  (CHALLENGES/STRONGLY_CHALLENGES) — regardless of how many NEUTRAL factors are present,
+  because NEUTRAL factors carry no directional weight and can never convert the guard's
+  outcome into a challenging verdict. Combustion-only directional evidence on a
+  career-linked planet resolves MIXED: CareerDashaPlanetaryEffect has no neutral-polarity
+  value, so MIXED is the documented overload for "no directional verdict" — it is never
+  DOES_NOT_ACTIVATE, which would contradict the established career linkage. Combustion plus
+  independent SUPPORT also resolves MIXED. Independent challenges (enemy dignity, affliction,
+  D10 conflicts, etc.) bypass the guard and continue through the normal ratio path.
 
 **Planetary War / DEFEAT Gap**
 - Planetary war remains in Shadbala Yuddha Bala only. The repository has no validated winner
@@ -1163,6 +1174,9 @@ The adapter implements the following mappers:
 - Until Shadbala consumes the canonical assessment, career condition/C9 uses the documented
   MODERATE/lone-combustion policy and CW-09 uses its domain weight; neither may claim
   a Shadbala capacity reduction that the strength engine did not compute.
+- CW-09 combustion-only directional evidence resolves MIXED ("no directional verdict"),
+  never DOES_NOT_ACTIVATE on a career-linked planet and never a challenging verdict;
+  NEUTRAL factors alongside combustion cannot change that outcome.
 
 **D10 CW-09 Evidence**
 - `CW09_D10_PLANET_PARTIAL` is emitted only when `d10.available === true` and

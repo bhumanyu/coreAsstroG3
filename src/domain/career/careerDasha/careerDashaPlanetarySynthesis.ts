@@ -88,33 +88,48 @@ function resolveEffect(
   /*
    * Universal lone-combustion guard. Combustion modifies strength/expression;
    * it is not, by itself, proof of a challenging result in CW-09.
-   * If it is the only challenge and the synthesis also has support evidence,
-   * resolve MIXED rather than CHALLENGES.
+   * The invariant applies to DIRECTIONAL evidence only: NEUTRAL factors carry
+   * no directional weight and can never convert this guard's outcome into a
+   * challenging verdict, no matter how many are present.
    */
   const combustionFactors = factors.filter((factor) =>
     factor.source === 'PLANETARY_STATE' &&
     factor.ruleId?.includes('COMBUSTION:')
   );
-  const nonCombustionChallenges = factors.filter((factor) =>
-    factor.direction === 'CHALLENGE' && !combustionFactors.includes(factor)
+  const directionalFactors = factors.filter((factor) => factor.direction !== 'NEUTRAL');
+  const everyDirectionalFactorIsCombustion =
+    directionalFactors.length > 0 &&
+    directionalFactors.every((factor) => combustionFactors.includes(factor));
+  const hasDirectionalSupport = directionalFactors.some(
+    (factor) => factor.direction === 'SUPPORT'
+  );
+  const hasNonCombustionChallenge = directionalFactors.some(
+    (factor) => factor.direction === 'CHALLENGE' && !combustionFactors.includes(factor)
   );
   /*
    * Named universal combustion-only invariant:
    * combustion affects strength/expression, never independently establishes
-   * challenging polarity. Literal combustion-only evidence is NEUTRAL.
-   * Combustion plus independent support is MIXED. Independent challenges
-   * (enemy dignity, affliction, D10 conflicts, etc.) continue normally.
+   * challenging polarity. If every directional CHALLENGE factor is a combustion
+   * factor, combustion must not produce a challenging verdict — regardless of
+   * how many NEUTRAL factors exist, because NEUTRAL factors carry no
+   * directional weight and can never convert this outcome into a challenging
+   * verdict.
+   *
+   * Combustion-only directional evidence (with or without neutral factors)
+   * resolves MIXED: CareerDashaPlanetaryEffect has no neutral-polarity value,
+   * so MIXED is the documented overload for "no directional verdict" on a
+   * career-linked planet. It is never DOES_NOT_ACTIVATE, which would
+   * contradict the established career linkage. Combustion plus independent
+   * SUPPORT also resolves MIXED. Independent challenges (enemy dignity,
+   * affliction, D10 conflicts, etc.) bypass the guard and continue through the
+   * normal ratio path.
    */
-  if (combustionFactors.length > 0 && nonCombustionChallenges.length === 0) {
-    const everyFactorIsCombustion = factors.every((factor) =>
-      combustionFactors.includes(factor)
-    );
-    if (everyFactorIsCombustion) {
-      return 'DOES_NOT_ACTIVATE';
-    }
-    if (supportScore > 0 || factors.some((factor) => factor.direction === 'SUPPORT')) {
-      return 'MIXED';
-    }
+  if (
+    combustionFactors.length > 0 &&
+    !hasNonCombustionChallenge &&
+    (everyDirectionalFactorIsCombustion || hasDirectionalSupport)
+  ) {
+    return 'MIXED';
   }
 
   if (supportRatio >= 0.75) {
