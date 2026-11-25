@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Calendar, CheckCircle2, ChevronRight, Clock, X } from 'lucide-react';
 import type {
@@ -31,6 +31,8 @@ const DATE_FORMATTER = new Intl.DateTimeFormat(undefined, {
 });
 const YEAR_MS = 365.25 * 24 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+const MINUTE_MS = 60 * 1000;
 
 function formatDate(value: string): string {
   const date = new Date(value);
@@ -44,17 +46,23 @@ function formatDuration(start: string, end: string, t: (key: string, options?: {
     ? durationMs / YEAR_MS
     : durationMs >= DAY_MS
       ? durationMs / DAY_MS
-      : durationMs >= 60 * 60 * 1000
-        ? durationMs / (60 * 60 * 1000)
-        : durationMs / (60 * 1000);
+      : durationMs >= HOUR_MS
+        ? durationMs / HOUR_MS
+        : durationMs >= MINUTE_MS
+          ? durationMs / MINUTE_MS
+          : Math.max(1, Math.round(durationMs / 1000));
   const unit = durationMs >= YEAR_MS
     ? 'years'
     : durationMs >= DAY_MS
       ? 'days'
-      : durationMs >= 60 * 60 * 1000
+      : durationMs >= HOUR_MS
         ? 'hours'
-        : 'minutes';
-  return t(`timing.${unit}`, { count: Number(value.toFixed(1)) });
+        : durationMs >= MINUTE_MS
+          ? 'minutes'
+          : 'seconds';
+  return t(`timing.${unit}`, {
+    count: unit === 'seconds' ? value : Number(value.toFixed(1))
+  });
 }
 
 function periodIsActive(period: DrillPeriod, activeAt: number): boolean {
@@ -72,6 +80,15 @@ export const DashaTimeline: React.FC<DashaTimelineProps> = ({
   const { t } = useTranslation('dasha');
   const [drillPath, setDrillPath] = useState<readonly DrillPathEntry[] | null>(null);
   const activeTimestamp = activeAt === undefined ? Date.now() : Date.parse(activeAt);
+
+  useEffect(() => {
+    if (!drillPath) return undefined;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setDrillPath(null);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [drillPath]);
 
   if (timeline.availability === 'UNAVAILABLE' || timeline.periods.length === 0) {
     return (
@@ -117,31 +134,25 @@ export const DashaTimeline: React.FC<DashaTimelineProps> = ({
     if (currentLevel === 'MD') {
       nextLevel = 'AD';
     } else if (currentLevel === 'AD') {
-      if (!timeline.subPeriodComputer) {
-        throw new Error('Dasha timeline Sookshma computation is unavailable.');
-      }
+      const sookshmadashas = period.sookshmadashas
+        ?? timeline.subPeriodComputer?.computeSookshmas(period.planet, period.start, period.end);
+      if (!sookshmadashas) return;
       nextLevel = 'PD';
       nextPeriod = {
         ...period,
-        sookshmadashas: timeline.subPeriodComputer.computeSookshmas(
-          period.planet,
-          period.start,
-          period.end
-        )
+        sookshmadashas
       };
-    } else {
-      if (!timeline.subPeriodComputer) {
-        throw new Error('Dasha timeline Prana computation is unavailable.');
-      }
+    } else if (currentLevel === 'PD') {
+      const pranadashas = period.pranadashas
+        ?? timeline.subPeriodComputer?.computePranas(period.planet, period.start, period.end);
+      if (!pranadashas) return;
       nextLevel = 'Sookshma';
       nextPeriod = {
         ...period,
-        pranadashas: timeline.subPeriodComputer.computePranas(
-          period.planet,
-          period.start,
-          period.end
-        )
+        pranadashas
       };
+    } else {
+      return;
     }
     setDrillPath([...drillPath, { level: nextLevel, period: nextPeriod }]);
   };
@@ -247,6 +258,8 @@ export const DashaTimeline: React.FC<DashaTimelineProps> = ({
             className="fixed inset-0 z-30 bg-slate-950/70 md:hidden"
           />
           <section
+            role="dialog"
+            aria-modal="true"
             aria-label={t('timing.drillDownTitle')}
             data-testid="dasha-drill-down"
             className="fixed inset-x-0 bottom-0 z-40 max-h-[85dvh] rounded-t-2xl border border-slate-700 bg-slate-950 shadow-2xl flex flex-col md:static md:z-auto md:mt-4 md:max-h-[32rem] md:rounded-2xl md:border-slate-800"
@@ -308,7 +321,11 @@ export const DashaTimeline: React.FC<DashaTimelineProps> = ({
               {getCurrentPeriods().map((period, index) => {
                 const active = periodIsActive(period, activeTimestamp);
                 const currentLevel = drillPath[drillPath.length - 1].level;
-                const canDrill = currentLevel !== 'Sookshma';
+                const canDrill = currentLevel === 'MD'
+                  || (currentLevel === 'AD'
+                    && Boolean(period.sookshmadashas || timeline.subPeriodComputer))
+                  || (currentLevel === 'PD'
+                    && Boolean(period.pranadashas || timeline.subPeriodComputer));
                 const rowClassName = `w-full min-h-11 flex items-center justify-between gap-3 rounded-xl border p-3 text-left transition-colors ${
                   active
                     ? 'border-indigo-500/50 bg-indigo-500/10 ring-1 ring-indigo-500/20'
@@ -351,14 +368,29 @@ export const DashaTimeline: React.FC<DashaTimelineProps> = ({
                     {rowContent}
                   </button>
                 ) : (
-                  <div
-                    key={`${period.planet}-${period.start}-${index}`}
-                    data-testid="dasha-subperiod-row"
-                    className={rowClassName}
-                    aria-current={active ? 'date' : undefined}
-                  >
-                    {rowContent}
-                  </div>
+                  currentLevel === 'Sookshma'
+                    ? (
+                      <div
+                        key={`${period.planet}-${period.start}-${index}`}
+                        data-testid="dasha-subperiod-row"
+                        className={rowClassName}
+                        aria-current={active ? 'date' : undefined}
+                      >
+                        {rowContent}
+                      </div>
+                    )
+                    : (
+                      <button
+                        key={`${period.planet}-${period.start}-${index}`}
+                        type="button"
+                        disabled
+                        data-testid="dasha-subperiod-row"
+                        className={`${rowClassName} cursor-default disabled:opacity-70`}
+                        aria-current={active ? 'date' : undefined}
+                      >
+                        {rowContent}
+                      </button>
+                    )
                 );
               })}
             </div>

@@ -220,6 +220,9 @@ describe('DashaTimeline', () => {
 
     fireEvent.click(screen.getAllByRole('button', { name: /View \d+ Antardashas/ })[0]);
     let panel = screen.getByTestId('dasha-drill-down');
+    expect(panel).toHaveAttribute('role', 'dialog');
+    expect(panel).toHaveAttribute('aria-modal', 'true');
+    expect(panel).toHaveAttribute('aria-label', 'Dasha period details');
     expect(within(panel).getByText('Antardasha')).toBeInTheDocument();
     expect(within(panel).getAllByText('Active').length).toBe(1);
 
@@ -249,5 +252,32 @@ describe('DashaTimeline', () => {
     expect(within(panel).getAllByTestId('dasha-subperiod-row')).toHaveLength(9);
     expect(within(panel).getByRole('navigation', { name: 'Dasha period path' }).textContent)
       .toContain('PD Jupiter');
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByTestId('dasha-drill-down')).not.toBeInTheDocument();
+  });
+
+  it('disables deeper rows instead of throwing when lazy period computation is unavailable', () => {
+    const timelineWithoutComputer: DashaTimelineProduct = {
+      ...mockTimeline,
+      subPeriodComputer: undefined
+    };
+    render(
+      <DashaTimeline
+        timeline={timelineWithoutComputer}
+        activeAt="2021-06-01T00:00:00.000Z"
+      />
+    );
+
+    fireEvent.click(screen.getAllByRole('button', { name: /View \d+ Antardashas/ })[0]);
+    let panel = screen.getByTestId('dasha-drill-down');
+    fireEvent.click(within(panel).getAllByTestId('dasha-subperiod-row')[0]);
+    panel = screen.getByTestId('dasha-drill-down');
+
+    const deeperRows = within(panel).getAllByTestId('dasha-subperiod-row');
+    expect(deeperRows).toHaveLength(2);
+    expect(deeperRows.every(row => row instanceof HTMLButtonElement && row.disabled)).toBe(true);
+    expect(() => fireEvent.click(deeperRows[0])).not.toThrow();
+    expect(screen.getByTestId('dasha-drill-down')).toBeInTheDocument();
   });
 });

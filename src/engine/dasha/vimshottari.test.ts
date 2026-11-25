@@ -260,6 +260,12 @@ describe('Vimshottari Dasha Engine (PR-041)', () => {
         expect(shortVenusMd.antardashas[adIndex].end)
           .toBe(shortVenusMd.antardashas[adIndex + 1].start);
       }
+
+      const activeJustBeforeHorizon = getActiveDasha(
+        shortTimeline,
+        new Date(Date.parse(shortUntil) - 1)
+      );
+      expect(activeJustBeforeHorizon).not.toBeNull();
     });
 
     it('keeps PD boundaries anchored to the full AD when until falls inside an AD', () => {
