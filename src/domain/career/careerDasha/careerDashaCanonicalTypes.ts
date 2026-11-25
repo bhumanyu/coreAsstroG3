@@ -12,6 +12,7 @@ import type {
 } from './careerDashaActivationTypes';
 import type { CareerPlanetaryConditionAssessment } from '../careerPlanetaryCondition';
 import type { CareerDashaExpressionAnalysisStatus } from './careerDashaActivationTypes';
+import type { CareerDashaPeriodReason } from './careerDashaPeriodStatement';
 
 import {
   Planet
@@ -124,6 +125,12 @@ export interface CareerDashaCanonicalPeriod {
   readonly evidenceBasis?: CareerDashaEvidenceBasis;
   readonly expressionAnalysisStatus?: CareerDashaExpressionAnalysisStatus;
   readonly diagnostics?: readonly CareerDashaActivationDiagnosticCode[];
+  /**
+   * Deterministic presentation reason resolved from the C9 diagnostic trace
+   * fields (relevance, condition, expression status, promise/activation
+   * flags). Derived only — never recomputes eligibility or verdicts.
+   */
+  readonly reason?: CareerDashaPeriodReason;
 }
 
 /**

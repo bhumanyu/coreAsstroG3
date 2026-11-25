@@ -38,6 +38,8 @@ export interface DashaPeriodViewModel {
   readonly available: boolean;
   readonly effect?: string;
   readonly evidenceIds?: readonly string[];
+  readonly reason?: import('../../domain/career/careerDasha/careerDashaPeriodStatement').CareerDashaPeriodReason;
+  readonly reasonText?: string;
 }
 
 export interface DashaHeroViewModel {
@@ -97,7 +99,10 @@ export interface DashaViewModel {
  * Normalizes a canonical ProductDashaPeriod into DashaPeriodViewModel.
  * Preserves role and direction as independent dimensions.
  */
-export function mapDashaPeriod(period: ProductDashaPeriod): DashaPeriodViewModel {
+export function mapDashaPeriod(
+  period: ProductDashaPeriod,
+  copy: UserFacingCopyProvider = ENGLISH_USER_FACING_COPY
+): DashaPeriodViewModel {
   return {
     level: period.level,
     planet: period.planet ?? null,
@@ -108,7 +113,13 @@ export function mapDashaPeriod(period: ProductDashaPeriod): DashaPeriodViewModel
     statement: period.statement ?? null,
     available: true,
     effect: period.effect,
-    evidenceIds: period.evidenceIds ?? []
+    evidenceIds: period.evidenceIds ?? [],
+    ...(period.reason !== undefined
+      ? {
+          reason: period.reason,
+          reasonText: copy.careerDashaPeriodReason(period.reason)
+        }
+      : {})
   };
 }
 
@@ -142,7 +153,7 @@ export function selectDashaViewModel(
 ): DashaViewModel {
   // 1. Hierarchy: ordered MD/AD/PD periods from selectDashaHierarchy
   const rawPeriods = selectDashaHierarchy(analysis);
-  const hierarchy: readonly DashaPeriodViewModel[] = rawPeriods.map(mapDashaPeriod);
+  const hierarchy: readonly DashaPeriodViewModel[] = rawPeriods.map((p) => mapDashaPeriod(p, copy));
 
   // 2. Hero availability: 3 present -> AVAILABLE, 0 -> UNAVAILABLE, otherwise PARTIAL
   const md = analysis.dasha.current.mahadasha;
@@ -183,7 +194,7 @@ export function selectDashaViewModel(
   const careerDasha = analysis.career.activation.dasha;
   const careerActivation: DashaDomainActivationViewModel = {
     status: careerDasha.status,
-    periods: (careerDasha.periods ?? []).map(mapDashaPeriod),
+    periods: (careerDasha.periods ?? []).map((p) => mapDashaPeriod(p, copy)),
     statement: careerDasha.currentActivation,
     currentPressure: careerDasha.currentPressure
   };
@@ -192,7 +203,7 @@ export function selectDashaViewModel(
   const wealthDasha = analysis.wealth.activation.dasha;
   const wealthActivation: DashaDomainActivationViewModel = {
     status: wealthDasha.status,
-    periods: (wealthDasha.periods ?? []).map(mapDashaPeriod),
+    periods: (wealthDasha.periods ?? []).map((p) => mapDashaPeriod(p, copy)),
     statement: wealthDasha.statement
   };
 

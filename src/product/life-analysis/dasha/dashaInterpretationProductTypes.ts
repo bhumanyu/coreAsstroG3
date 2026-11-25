@@ -16,6 +16,7 @@ import type {
   CareerDashaActivationDiagnosticCode,
   CareerDashaExpressionAnalysisStatus
 } from '../../../domain/career/careerDasha/careerDashaActivationTypes';
+import type { CareerDashaPeriodReason } from '../../../domain/career/careerDasha/careerDashaPeriodStatement';
  
 export type DashaInterpretationStatus = 'AVAILABLE' | 'UNAVAILABLE';
  
@@ -62,6 +63,7 @@ export interface CanonicalCareerActivationProduct {
   readonly statement: string;
   readonly start?: string;
   readonly end?: string;
+  readonly reason?: CareerDashaPeriodReason;
 }
  
 export interface DashaPlanetProduct {

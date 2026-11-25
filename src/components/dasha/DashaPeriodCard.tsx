@@ -77,6 +77,13 @@ export const DashaPeriodCard: React.FC<DashaPeriodCardProps> = ({ period }) => {
         </p>
       )}
 
+      {/* Deterministic C9 reason line (localized) */}
+      {period.reasonText && (
+        <p className="text-xs text-slate-400 leading-relaxed font-sans italic">
+          {period.reasonText}
+        </p>
+      )}
+
       {!period.available && (
         <div className="text-[10px] font-mono-code text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-1 rounded">
           Period data partially unavailable

@@ -81,6 +81,8 @@ export interface ReasoningDashaPeriodViewModel {
   readonly statement?: string;
   readonly start?: string;
   readonly end?: string;
+  readonly reason?: import('../../domain/career/careerDasha/careerDashaPeriodStatement').CareerDashaPeriodReason;
+  readonly reasonText?: string;
 }
 
 export interface ReasoningDashaViewModel {
@@ -418,7 +420,13 @@ export function buildCareerReasoningViewModel(
     evidenceIds: p.evidenceIds ?? [],
     statement: p.statement,
     start: p.start,
-    end: p.end
+    end: p.end,
+    ...(p.reason !== undefined
+      ? {
+          reason: p.reason,
+          reasonText: copy.careerDashaPeriodReason(p.reason)
+        }
+      : {})
   }));
 
   const dasha: ReasoningDashaViewModel = {

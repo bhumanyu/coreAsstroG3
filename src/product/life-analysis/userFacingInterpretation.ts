@@ -22,6 +22,10 @@ import type {
   TransitEffect
 } from '../analysis/productAnalysisTypes';
 import type { EvidenceSource } from '../../domain/careerWealth/provenance/evidenceProvenance';
+import {
+  formatCareerDashaPeriodReason,
+  type CareerDashaPeriodReason
+} from '../../domain/career/careerDasha/careerDashaPeriodStatement';
 import { HINDI_USER_FACING_COPY } from './userFacingInterpretation.hi';
 
 export { HINDI_USER_FACING_COPY };
@@ -221,6 +225,7 @@ export interface UserFacingCopyProvider {
   readonly evidenceHouseTitle: (house: number, sourceType?: string) => string;
   readonly evidencePlanetTitle: (planet: string, house?: number) => string;
   readonly evidenceSummary: (roleLabel: string, directionLabel: string) => string;
+  readonly careerDashaPeriodReason: (reason: CareerDashaPeriodReason) => string;
 }
 
 type AssessmentOutcomeKey =
@@ -294,7 +299,8 @@ type UserFacingCopyFunctionKey =
   | 'evidenceHousePairTitle'
   | 'evidenceHouseTitle'
   | 'evidencePlanetTitle'
-  | 'evidenceSummary';
+  | 'evidenceSummary'
+  | 'careerDashaPeriodReason';
 
 const englishUserFacingCopy: UserFacingCopyProvider = {
   labels: LABELS,
@@ -499,7 +505,8 @@ const englishUserFacingCopy: UserFacingCopyProvider = {
       : `House ${house} analysis`,
   evidencePlanetTitle: (planet, house) =>
     house === undefined ? `${planet} chart analysis` : `${planet} in house ${house}`,
-  evidenceSummary: (roleLabel, directionLabel) => `${roleLabel}: ${directionLabel}.`
+  evidenceSummary: (roleLabel, directionLabel) => `${roleLabel}: ${directionLabel}.`,
+  careerDashaPeriodReason: (reason) => formatCareerDashaPeriodReason(reason)
 };
 
 export const ENGLISH_USER_FACING_COPY: UserFacingCopyProvider = Object.freeze(englishUserFacingCopy);
@@ -573,7 +580,13 @@ export const USER_FACING_COPY_CONTRACT = Object.freeze({
     evidenceHousePairTitle: (copy: UserFacingCopyProvider) => copy.evidenceHousePairTitle(10, 11),
     evidenceHouseTitle: (copy: UserFacingCopyProvider) => copy.evidenceHouseTitle(5, 'STRENGTH'),
     evidencePlanetTitle: (copy: UserFacingCopyProvider) => copy.evidencePlanetTitle('Jupiter', 5),
-    evidenceSummary: (copy: UserFacingCopyProvider) => copy.evidenceSummary('Supporting evidence', 'Supportive')
+    evidenceSummary: (copy: UserFacingCopyProvider) => copy.evidenceSummary('Supporting evidence', 'Supportive'),
+    careerDashaPeriodReason: (copy: UserFacingCopyProvider) => copy.careerDashaPeriodReason({
+      code: 'RELEVANT_NO_EXPRESSION',
+      planet: 'JUPITER',
+      relevance: 'SUPPORTING',
+      condition: 'MODERATE'
+    })
   } satisfies Record<UserFacingCopyFunctionKey, (copy: UserFacingCopyProvider) => string>)
 });
 

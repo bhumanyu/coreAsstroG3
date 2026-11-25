@@ -61,7 +61,8 @@ function mapCanonicalCareerActivation(
     ruleIds: [...new Set(evidence.flatMap((item) => item.provenance.ruleIds ?? []))].sort(),
     statement: formatCanonicalDashaPeriodStatement(period, evidence.length),
     ...(period.start ? { start: period.start } : {}),
-    ...(period.end ? { end: period.end } : {})
+    ...(period.end ? { end: period.end } : {}),
+    ...(period.reason !== undefined ? { reason: period.reason } : {})
   };
 }
 

@@ -24,6 +24,7 @@ import type {
   CareerDashaActivationDiagnosticCode,
   CareerDashaExpressionAnalysisStatus
 } from '../../domain/career/careerDasha/careerDashaActivationTypes';
+import type { CareerDashaPeriodReason } from '../../domain/career/careerDasha/careerDashaPeriodStatement';
 import type { CareerProfessionAnalysis } from '../../domain/career/careerProfession/careerProfessionTypes';
 import type { CareerPatternClassification } from '../../domain/career/careerPattern/careerPatternTypes';
 import type {
@@ -233,6 +234,11 @@ export interface ProductDashaPeriod {
   readonly expressionAnalysisStatus?: CareerDashaExpressionAnalysisStatus;
   readonly diagnostics?: readonly CareerDashaActivationDiagnosticCode[];
   readonly evidenceTally?: DashaEvidenceTally;
+  /**
+   * Deterministic C9 period reason (relevance/condition/expression/promise
+   * fields). Present only on career periods projected from canonical C9.
+   */
+  readonly reason?: CareerDashaPeriodReason;
 }
 
 /**

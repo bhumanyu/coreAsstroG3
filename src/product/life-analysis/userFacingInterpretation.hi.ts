@@ -1,4 +1,5 @@
 import type { UserFacingCopyProvider } from './userFacingInterpretation';
+import type { CareerDashaPeriodReason } from '../../domain/career/careerDasha/careerDashaPeriodStatement';
 
 const hindiUserFacingCopy: UserFacingCopyProvider = {
   labels: Object.freeze({
@@ -267,7 +268,51 @@ const hindiUserFacingCopy: UserFacingCopyProvider = {
   evidencePlanetTitle: (planet, house) =>
     house === undefined ? `${planet} का कुंडली विश्लेषण` : `${house}वें भाव में ${planet}`,
   evidenceSummary: (roleLabel, directionLabel) =>
-    `${roleLabel}: ${directionLabel}।`
+    `${roleLabel}: ${directionLabel}।`,
+  careerDashaPeriodReason: (reason: CareerDashaPeriodReason) => {
+    const planet = reason.planet
+      ? (hindiUserFacingCopy.evidencePlanetLabels[reason.planet] ?? reason.planet)
+      : 'एक अनिर्धारित ग्रह';
+    const relevanceLabels: Record<string, string> = {
+      PRIMARY: 'प्राथमिक',
+      SUPPORTING: 'सहायक',
+      SECONDARY: 'द्वितीयक',
+      CONDITIONAL: 'सशर्त',
+      NEUTRAL: 'तटस्थ',
+      UNAVAILABLE: 'अनिर्धारित'
+    };
+    const conditionLabels: Record<string, string> = {
+      STRONG: 'मजबूत',
+      MODERATE: 'मध्यम',
+      NEUTRAL: 'तटस्थ',
+      WEAK: 'कमजोर',
+      AFFLICTED: 'पीड़ित',
+      INSUFFICIENT_DATA: 'अनिर्धारित',
+      UNAVAILABLE: 'अनिर्धारित'
+    };
+    const relevance = relevanceLabels[reason.relevance ?? 'UNAVAILABLE'] ?? 'अनिर्धारित';
+    const condition = conditionLabels[reason.condition ?? 'UNAVAILABLE'] ?? 'अनिर्धारित';
+    switch (reason.code) {
+      case 'PERIOD_UNAVAILABLE':
+        return 'इस स्तर के लिए कोई उपयोगी अवधि संदर्भ नहीं मिला; सक्रियता का आकलन नहीं हो सका।';
+      case 'NO_CAREER_PROMISE':
+        return `${planet} की करियर प्रासंगिकता ${relevance} और स्थिति ${condition} है, लेकिन जन्मकुंडली की संरचना में कोई करियर संकल्पना स्थापित नहीं है, इसलिए यह अवधि करियर को सक्रिय नहीं कर सकती।`;
+      case 'NOT_CAREER_RELEVANT':
+        return `${planet} करियर के लिए प्रासंगिक स्थापित नहीं है; इसकी जन्म कुंडली की गरिमा और स्थिति ग्रह के तथ्य हैं और स्वतंत्र रूप से करियर सक्रियता स्थापित नहीं करते।`;
+      case 'CONDITION_UNRESOLVED':
+        return `${planet} की करियर प्रासंगिकता ${relevance} है, लेकिन इसकी स्थिति का आकलन नहीं हो सका; अनुपलब्ध स्थिति-साक्ष्य को नकारात्मक साक्ष्य नहीं माना जाता।`;
+      case 'QUALIFIED_ASPECT_SUPPORT':
+        return `${planet} की करियर प्रासंगिकता ${relevance} और स्थिति ${condition} है; अभिव्यक्ति विश्लेषण में कोई करियर अभिव्यक्ति नहीं बनी, इसलिए योग्य करियर-भाव दृष्टि के माध्यम से सक्रियता समर्थित है।`;
+      case 'CONDITION_CHALLENGES':
+        return `${planet} की करियर प्रासंगिकता ${relevance} है लेकिन स्थिति ${condition} है, जो इस अवधि में करियर संकल्पना को चुनौती देती है।`;
+      case 'DIRECT_SUPPORT':
+        return `${planet} की करियर प्रासंगिकता ${relevance} और स्थिति ${condition} है, जो स्थापित करियर संकल्पना का समर्थन करती है।`;
+      case 'MIXED_DIRECTION':
+        return `${planet} की करियर प्रासंगिकता ${relevance} और स्थिति ${condition} है, जिससे इस अवधि में करियर संकेत मिश्रित हैं।`;
+      case 'RELEVANT_NO_EXPRESSION':
+        return `${planet} की करियर प्रासंगिकता ${relevance} और स्थिति ${condition} है, लेकिन कोई समर्थित करियर अभिव्यक्ति स्थापित नहीं हुई।`;
+    }
+  }
 };
 
 export const HINDI_USER_FACING_COPY: UserFacingCopyProvider = Object.freeze(hindiUserFacingCopy);

@@ -134,6 +134,7 @@ export interface CareerPeriodTimingProduct {
   readonly start?: string;
   readonly end?: string;
   readonly evidenceTally?: DashaEvidenceTally;
+  readonly reason?: import('../../domain/career/careerDasha/careerDashaPeriodStatement').CareerDashaPeriodReason;
 }
 
 export interface CareerTimingProduct {

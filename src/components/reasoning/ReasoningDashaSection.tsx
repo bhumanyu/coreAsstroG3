@@ -62,6 +62,12 @@ const PeriodCard: React.FC<{ period: ReasoningDashaPeriodViewModel }> = ({ perio
         </p>
       )}
 
+      {period.reasonText && (
+        <p className="text-xs text-slate-400 leading-relaxed font-sans italic">
+          {period.reasonText}
+        </p>
+      )}
+
       {(period.start || period.end) && (
         <div className="text-[10px] font-mono-code text-slate-400 pt-1">
           <span>

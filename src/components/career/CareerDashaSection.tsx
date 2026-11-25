@@ -47,6 +47,9 @@ const PeriodCard: React.FC<{ period: CareerDashaPeriodViewModel }> = ({ period }
         </span>
       </div>
       <p className="text-sm text-slate-300 leading-relaxed">{period.statement || effectLabel}</p>
+      {period.reasonText && (
+        <p className="text-xs text-slate-400 leading-relaxed italic">{period.reasonText}</p>
+      )}
       {period.diagnostics?.includes('C9_PRIMARY_FALLBACK_EXPRESSION_ANALYSIS_UNAVAILABLE') && (
         <p className="text-xs text-amber-300">
           {t('ui.dasha.expressionAnalysisUnavailable')}

@@ -557,6 +557,9 @@ function mapDashaPeriods(
         : {}),
       ...('evidenceTally' in md && md.evidenceTally !== undefined
         ? { evidenceTally: md.evidenceTally }
+        : {}),
+      ...('reason' in md && md.reason !== undefined
+        ? { reason: md.reason }
         : {})
     });
   }
@@ -587,6 +590,9 @@ function mapDashaPeriods(
         : {}),
       ...('evidenceTally' in ad && ad.evidenceTally !== undefined
         ? { evidenceTally: ad.evidenceTally }
+        : {}),
+      ...('reason' in ad && ad.reason !== undefined
+        ? { reason: ad.reason }
         : {})
     });
   }
@@ -617,6 +623,9 @@ function mapDashaPeriods(
         : {}),
       ...('evidenceTally' in pd && pd.evidenceTally !== undefined
         ? { evidenceTally: pd.evidenceTally }
+        : {}),
+      ...('reason' in pd && pd.reason !== undefined
+        ? { reason: pd.reason }
         : {})
     });
   }

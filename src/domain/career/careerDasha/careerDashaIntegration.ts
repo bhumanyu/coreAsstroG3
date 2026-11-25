@@ -63,6 +63,14 @@ import {
 } from './careerDashaActivation';
 
 import {
+  resolveCareerDashaPeriodReason
+} from './careerDashaPeriodStatement';
+
+import type {
+  CareerDashaActivationDiagnosticTrace
+} from './careerDashaActivationTypes';
+
+import {
   extractPlanetFromParticipantId
 } from '../careerParticipantRoles/participantRoleUtils';
 
@@ -619,8 +627,10 @@ function mapActivationStrength(
  */
 function buildCanonicalPeriod(
   activation: CareerDashaActivation,
-  level: CareerDashaCanonicalLevel
+  level: CareerDashaCanonicalLevel,
+  traceLevel?: CareerDashaActivationDiagnosticTrace['levels'][number]
 ): CareerDashaCanonicalPeriod {
+  const reason = resolveCareerDashaPeriodReason(traceLevel);
   return Object.freeze({
     level,
     planet: activation.planet,
@@ -636,7 +646,8 @@ function buildCanonicalPeriod(
     expressionEvidenceCount: activation.expressionEvidenceCount,
     evidenceBasis: activation.evidenceBasis,
     expressionAnalysisStatus: activation.expressionAnalysisStatus,
-    diagnostics: activation.diagnostics
+    diagnostics: activation.diagnostics,
+    ...(reason !== undefined ? { reason } : {})
   });
 }
 
@@ -896,10 +907,25 @@ function assembleCareerDashaCanonicalAnalysis(
   natal: CareerNatalAnalysis,
   mechanismAwareInput?: CareerDashaMechanismAwareInput
 ): CareerDashaCanonicalAnalysis {
-  // Build canonical periods
-  const md = buildCanonicalPeriod(hierarchy.md, 'MD');
-  const ad = buildCanonicalPeriod(hierarchy.ad, 'AD');
-  const pd = buildCanonicalPeriod(hierarchy.pd, 'PD');
+  // Build canonical periods. The deterministic presentation reason is
+  // resolved only from the C9 diagnostic trace fields recorded for each
+  // level — never from the effect string or recomputed eligibility.
+  const traceLevels = hierarchy.diagnosticTrace?.levels;
+  const md = buildCanonicalPeriod(
+    hierarchy.md,
+    'MD',
+    traceLevels?.find((level) => level.level === 'MD')
+  );
+  const ad = buildCanonicalPeriod(
+    hierarchy.ad,
+    'AD',
+    traceLevels?.find((level) => level.level === 'AD')
+  );
+  const pd = buildCanonicalPeriod(
+    hierarchy.pd,
+    'PD',
+    traceLevels?.find((level) => level.level === 'PD')
+  );
 
   // Build canonical evidence
   const evidence = buildCanonicalEvidence(hierarchy, natal);

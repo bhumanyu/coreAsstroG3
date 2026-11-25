@@ -97,6 +97,8 @@ export interface CareerDashaPeriodViewModel {
   readonly expressionAnalysisStatus?: import('../../domain/career/careerDasha/careerDashaActivationTypes').CareerDashaExpressionAnalysisStatus;
   readonly diagnostics?: readonly import('../../domain/career/careerDasha/careerDashaActivationTypes').CareerDashaActivationDiagnosticCode[];
   readonly evidenceTally?: DashaEvidenceTally;
+  readonly reason?: import('../../domain/career/careerDasha/careerDashaPeriodStatement').CareerDashaPeriodReason;
+  readonly reasonText?: string;
 }
 
 export interface CareerDashaViewModel {
@@ -347,7 +349,10 @@ export function selectCareerViewModel(
       ? { expressionAnalysisStatus: p.expressionAnalysisStatus }
       : {}),
     ...(p.diagnostics ? { diagnostics: [...p.diagnostics] } : {}),
-    ...(p.evidenceTally ? { evidenceTally: p.evidenceTally } : {})
+    ...(p.evidenceTally ? { evidenceTally: p.evidenceTally } : {}),
+    ...(p.reason !== undefined
+      ? { reason: p.reason, reasonText: copy.careerDashaPeriodReason(p.reason) }
+      : {})
   }));
 
   const dasha: CareerDashaViewModel = {

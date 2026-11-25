@@ -211,7 +211,8 @@ export function buildNormalizedCareerTiming(
         statement: formatCanonicalDashaPeriodStatement(period, levelEvidence.length),
         ...(evidenceTally ? { evidenceTally } : {}),
         ...(period.start ? { start: period.start } : {}),
-        ...(period.end ? { end: period.end } : {})
+        ...(period.end ? { end: period.end } : {}),
+        ...(period.reason !== undefined ? { reason: period.reason } : {})
       };
     };
     const mahadasha = mapCanonicalPeriod('MD');
