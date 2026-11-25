@@ -4,6 +4,7 @@ import type { BirthDetails } from '../types';
 import type { AppPage } from './navigation/navigationTypes';
 import i18n from '../i18n/i18n';
 import { ProductAnalysisService, type ProductAnalysisRunSnapshot } from '../product/analysis';
+import { computePranas, computeSookshmas } from '../engine/dasha/vimshottari';
 import {
   buildDashaTimingViewModel,
   type BuildDashaTimingViewModelInput,
@@ -42,7 +43,8 @@ export function createAppController(
       temporalState,
       horoscope: snapshot.horoscope,
       careerTiming: pipelineState.analysis?.careerDetail?.timing,
-      wealthTiming: pipelineState.analysis?.wealthDetail?.timing
+      wealthTiming: pipelineState.analysis?.wealthDetail?.timing,
+      subPeriodComputer: { computeSookshmas, computePranas }
     });
   };
 

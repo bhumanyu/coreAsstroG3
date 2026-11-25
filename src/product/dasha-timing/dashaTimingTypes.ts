@@ -32,6 +32,8 @@ export interface DashaTimelineSubPeriodProduct {
   readonly durationYears?: number;
   readonly temporalRelation?: 'PAST' | 'CURRENT' | 'FUTURE';
   readonly pratyantardashas?: readonly DashaTimelineSubPeriodProduct[];
+  readonly sookshmadashas?: readonly DashaTimelineSubPeriodProduct[];
+  readonly pranadashas?: readonly DashaTimelineSubPeriodProduct[];
 }
 
 export interface DashaTimelinePeriodProduct {
@@ -44,6 +46,19 @@ export interface DashaTimelinePeriodProduct {
   readonly antardashas?: readonly DashaTimelineSubPeriodProduct[];
 }
 
+export interface DashaTimelineSubPeriodComputer {
+  readonly computeSookshmas: (
+    planet: Planet,
+    start: string,
+    end: string
+  ) => readonly DashaTimelineSubPeriodProduct[];
+  readonly computePranas: (
+    planet: Planet,
+    start: string,
+    end: string
+  ) => readonly DashaTimelineSubPeriodProduct[];
+}
+
 export interface DashaTimelineCompleteness {
   readonly status: 'UNREQUESTED' | 'COMPLETE' | 'TRUNCATED' | 'INVALID_HORIZON' | 'INVALID_TIMELINE';
   readonly requestedHorizon?: string;
@@ -54,6 +69,7 @@ export interface DashaTimelineProduct {
   readonly birthAnchor?: DashaBirthAnchorProduct;
   readonly periods: readonly DashaTimelinePeriodProduct[];
   readonly completeness?: DashaTimelineCompleteness;
+  readonly subPeriodComputer?: DashaTimelineSubPeriodComputer;
 }
 
 export interface DashaCurrentPeriodProduct {

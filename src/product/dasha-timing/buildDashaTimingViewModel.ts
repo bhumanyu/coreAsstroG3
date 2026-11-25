@@ -19,6 +19,7 @@ import type {
   DashaTimingViewModel,
   DashaTimingStatus,
   DashaTimelinePeriodProduct,
+  DashaTimelineSubPeriodComputer,
   DashaBirthAnchorProduct,
   DashaCurrentPeriodProduct,
   DashaCurrentPeriodsProduct,
@@ -44,6 +45,8 @@ export interface BuildDashaTimingViewModelInput {
   readonly wealthTiming?: WealthTimingProduct | DomainInterpretation;
   /** Optional exclusive horizon requested by the caller. */
   readonly requestedHorizon?: string;
+  /** Lazy lower-level computations supplied by the orchestration layer. */
+  readonly subPeriodComputer?: DashaTimelineSubPeriodComputer;
 }
 
 function classifyProductTemporalRelation(
@@ -71,7 +74,14 @@ function classifyProductTemporalRelation(
 export function buildDashaTimingViewModel(
   input: BuildDashaTimingViewModelInput
 ): DashaTimingViewModel {
-  const { temporalState, horoscope, careerTiming, wealthTiming, requestedHorizon } = input;
+  const {
+    temporalState,
+    horoscope,
+    careerTiming,
+    wealthTiming,
+    requestedHorizon,
+    subPeriodComputer
+  } = input;
   if (!temporalState) {
     throw new Error('buildDashaTimingViewModel: canonical temporalState is required');
   }
@@ -417,7 +427,8 @@ export function buildDashaTimingViewModel(
       availability: timelineAvailability,
       birthAnchor,
       periods,
-      completeness: timelineCompleteness
+      completeness: timelineCompleteness,
+      ...(subPeriodComputer ? { subPeriodComputer } : {})
     },
     ...(current ? { current } : {}),
     ...(interpretation ? { interpretation } : {}),
