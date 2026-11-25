@@ -1,8 +1,8 @@
 /**
  * PR-041: Birth-Anchored Vimshottari Dasha Engine
  *
- * Computes birth-anchored Vimshottari Dasha timelines down to Pratyantardasha
- * level based on Moon's sidereal longitude and birth date/time.
+ * Computes birth-anchored Vimshottari Dasha timelines through Pratyantardasha
+ * level, with lazy Sookshma and Prana sub-period helpers.
  *
  * Reuses repository metadata (NAKSHATRAS_METADATA, Planet enum).
  * Implements deterministic date arithmetic and exact boundary tiling.
@@ -65,6 +65,20 @@ export interface PratyantardashaPeriod {
   readonly planet: Planet;
   readonly start: string;    // ISO string
   readonly end: string;      // ISO string
+  readonly sookshmadashas?: readonly SookshmaPeriod[];
+}
+
+export interface SookshmaPeriod {
+  readonly planet: Planet;
+  readonly start: string;
+  readonly end: string;
+  readonly pranadashas?: readonly PranaPeriod[];
+}
+
+export interface PranaPeriod {
+  readonly planet: Planet;
+  readonly start: string;
+  readonly end: string;
 }
 
 /**
@@ -107,6 +121,8 @@ export interface ActiveDashaState {
   readonly mahadasha: MahadashaPeriod;
   readonly antardasha: AntardashaPeriod;
   readonly pratyantardasha: PratyantardashaPeriod;
+  readonly sookshma?: SookshmaPeriod;
+  readonly prana?: PranaPeriod;
 }
 
 /**
@@ -153,7 +169,7 @@ export function addFractionalYears(date: Date, years: number): Date {
  * retains only milliseconds. Leap seconds are not representable. Timeline output is
  * normalized with toISOString(), so the input's textual timezone is not retained.
  */
-function parseIsoDateTime(value: string, field: 'birthDateTime' | 'until'): Date {
+function parseIsoDateTime(value: string, field: 'birthDateTime' | 'until' | 'parentStart' | 'parentEnd'): Date {
   const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?(Z|[+-]\d{2}:\d{2})$/.exec(value);
   if (!match) {
     throw new TypeError(`${field} must be an ISO-8601 date-time with Z or an explicit UTC offset.`);
@@ -194,50 +210,72 @@ function parseIsoDateTime(value: string, field: 'birthDateTime' | 'until'): Date
   return date;
 }
 
-/**
- * Internal builder for Pratyantardashas within an Antardasha window.
- */
+interface SubPeriod {
+  readonly planet: Planet;
+  readonly start: string;
+  readonly end: string;
+}
+
+function buildSubPeriods(
+  parentPlanet: Planet,
+  parentStart: Date,
+  parentEnd: Date
+): readonly SubPeriod[] {
+  const parentDurationMs = parentEnd.getTime() - parentStart.getTime();
+  if (parentDurationMs <= 0) return Object.freeze([]);
+
+  const sequence = rotateDashaSequence(parentPlanet);
+  const periods: SubPeriod[] = [];
+  let currentStart = new Date(parentStart.getTime());
+
+  for (let i = 0; i < sequence.length; i++) {
+    if (currentStart.getTime() >= parentEnd.getTime()) break;
+
+    const periodEnd = i === sequence.length - 1
+      ? new Date(parentEnd.getTime())
+      : new Date(Math.min(
+        currentStart.getTime() + parentDurationMs * (DASHA_YEARS[sequence[i]] / 120),
+        parentEnd.getTime()
+      ));
+    if (periodEnd.getTime() > currentStart.getTime()) {
+      periods.push(Object.freeze({
+        planet: sequence[i],
+        start: currentStart.toISOString(),
+        end: periodEnd.toISOString()
+      }));
+    }
+    currentStart = periodEnd;
+  }
+
+  return Object.freeze(periods);
+}
+
+function buildSubPeriodsAnchored(
+  parentPlanet: Planet,
+  fullParentStart: Date,
+  fullParentEnd: Date,
+  windowStart: Date,
+  windowEnd: Date
+): readonly SubPeriod[] {
+  if (windowEnd.getTime() <= windowStart.getTime()) return Object.freeze([]);
+  const periods = buildSubPeriods(parentPlanet, fullParentStart, fullParentEnd);
+  return Object.freeze(periods.flatMap(period => {
+    const start = new Date(Math.max(Date.parse(period.start), windowStart.getTime()));
+    const end = new Date(Math.min(Date.parse(period.end), windowEnd.getTime()));
+    return end.getTime() > start.getTime()
+      ? [Object.freeze({ planet: period.planet, start: start.toISOString(), end: end.toISOString() })]
+      : [];
+  }));
+}
+
 function buildPratyantardashas(
   adPlanet: Planet,
   adStart: Date,
   adEnd: Date
 ): readonly PratyantardashaPeriod[] {
-  const parentDurationMs = adEnd.getTime() - adStart.getTime();
-  if (parentDurationMs <= 0) return Object.freeze([]);
-
-  const pdSequence = rotateDashaSequence(adPlanet);
-  const pratyantardashas: PratyantardashaPeriod[] = [];
-  let currentPdStart = new Date(adStart.getTime());
-
-  for (let i = 0; i < pdSequence.length; i++) {
-    if (currentPdStart.getTime() >= adEnd.getTime()) break;
-
-    const pdPlanet = pdSequence[i];
-    let pdEnd: Date;
-
-    if (i === pdSequence.length - 1) {
-      // Force last PD end to match AD end exactly
-      pdEnd = new Date(adEnd.getTime());
-    } else {
-      const pdRatio = DASHA_YEARS[pdPlanet] / 120;
-      const pdDurationMs = parentDurationMs * pdRatio;
-      pdEnd = new Date(currentPdStart.getTime() + pdDurationMs);
-      if (pdEnd.getTime() > adEnd.getTime()) {
-        pdEnd = new Date(adEnd.getTime());
-      }
-    }
-
-    const pdPeriod: PratyantardashaPeriod = Object.freeze({
-      planet: pdPlanet,
-      start: currentPdStart.toISOString(),
-      end: pdEnd.toISOString()
-    });
-
-    pratyantardashas.push(pdPeriod);
-    currentPdStart = pdEnd;
-  }
-
-  return Object.freeze(pratyantardashas);
+  return Object.freeze(buildSubPeriods(adPlanet, adStart, adEnd).map(period =>
+    Object.freeze({ ...period })
+  ));
 }
 
 /**
@@ -301,32 +339,50 @@ function buildPratyantardashasAnchored(
   }
 
   const fullAdEnd = new Date(fullAdStart.getTime() + fullAdDurationMs);
-  const pdSequence = rotateDashaSequence(adPlanet);
-  const pratyantardashas: PratyantardashaPeriod[] = [];
-  let currentPdStart = new Date(fullAdStart.getTime());
+  return Object.freeze(buildSubPeriodsAnchored(
+    adPlanet,
+    fullAdStart,
+    fullAdEnd,
+    windowStart,
+    windowEnd
+  ).map(period => Object.freeze({ ...period })));
+}
 
-  for (let i = 0; i < pdSequence.length; i++) {
-    if (currentPdStart.getTime() >= windowEnd.getTime()) break;
-
-    const pdPlanet = pdSequence[i];
-    const calculatedPdEnd = i === pdSequence.length - 1
-      ? new Date(fullAdEnd.getTime())
-      : new Date(currentPdStart.getTime() + fullAdDurationMs * (DASHA_YEARS[pdPlanet] / 120));
-    const fullPdEnd = new Date(Math.min(calculatedPdEnd.getTime(), fullAdEnd.getTime()));
-    const pdStart = new Date(Math.max(currentPdStart.getTime(), windowStart.getTime()));
-    const pdEnd = new Date(Math.min(fullPdEnd.getTime(), windowEnd.getTime()));
-
-    if (pdEnd.getTime() > pdStart.getTime()) {
-      pratyantardashas.push(Object.freeze({
-        planet: pdPlanet,
-        start: pdStart.toISOString(),
-        end: pdEnd.toISOString()
-      }));
-    }
-    currentPdStart = fullPdEnd;
+function parseSubPeriodWindow(start: string, end: string): readonly [Date, Date] {
+  const startDate = parseIsoDateTime(start, 'parentStart');
+  const endDate = parseIsoDateTime(end, 'parentEnd');
+  if (endDate.getTime() <= startDate.getTime()) {
+    throw new RangeError('Sub-period parent end must be after its start.');
   }
+  return [startDate, endDate];
+}
 
-  return Object.freeze(pratyantardashas);
+export function computeSookshmas(
+  pdPlanet: Planet,
+  pdStart: string,
+  pdEnd: string
+): readonly SookshmaPeriod[] {
+  if (!DASHA_SEQUENCE.includes(pdPlanet)) {
+    throw new TypeError('Invalid Vimshottari sub-period planet.');
+  }
+  const [start, end] = parseSubPeriodWindow(pdStart, pdEnd);
+  return Object.freeze(buildSubPeriods(pdPlanet, start, end).map(period =>
+    Object.freeze({ ...period })
+  ));
+}
+
+export function computePranas(
+  sookshmaPlanet: Planet,
+  sookshmaStart: string,
+  sookshmaEnd: string
+): readonly PranaPeriod[] {
+  if (!DASHA_SEQUENCE.includes(sookshmaPlanet)) {
+    throw new TypeError('Invalid Vimshottari sub-period planet.');
+  }
+  const [start, end] = parseSubPeriodWindow(sookshmaStart, sookshmaEnd);
+  return Object.freeze(buildSubPeriods(sookshmaPlanet, start, end).map(period =>
+    Object.freeze({ ...period })
+  ));
 }
 
 function buildAntardashasAnchored(
@@ -558,11 +614,12 @@ export function calculateVimshottari(input: VimshottariInput): VimshottariTimeli
 }
 
 /**
- * Returns the active Mahadasha, Antardasha, and Pratyantardasha state at a target date.
+ * Returns active periods at a target date, optionally resolving Sookshma and Prana.
  */
 export function getActiveDasha(
   timeline: VimshottariTimeline,
-  at: string | Date
+  at: string | Date,
+  options: { readonly resolveSookshma?: boolean; readonly resolvePrana?: boolean } = {}
 ): ActiveDashaState | null {
   if (!timeline || !timeline.mahadashas || !Array.isArray(timeline.mahadashas)) {
     throw new TypeError('Valid VimshottariTimeline is required.');
@@ -596,10 +653,20 @@ export function getActiveDasha(
             const pdEnd = new Date(pd.end).getTime();
 
             if (targetTime >= pdStart && targetTime < pdEnd) {
+              const sookshma = options.resolveSookshma || options.resolvePrana
+                ? computeSookshmas(pd.planet, pd.start, pd.end)
+                  .find(period => targetTime >= Date.parse(period.start) && targetTime < Date.parse(period.end))
+                : undefined;
+              const prana = options.resolvePrana && sookshma
+                ? computePranas(sookshma.planet, sookshma.start, sookshma.end)
+                  .find(period => targetTime >= Date.parse(period.start) && targetTime < Date.parse(period.end))
+                : undefined;
               return Object.freeze({
                 mahadasha: md,
                 antardasha: ad,
-                pratyantardasha: pd
+                pratyantardasha: pd,
+                ...(sookshma ? { sookshma } : {}),
+                ...(prana ? { prana } : {})
               });
             }
           }
@@ -724,6 +791,17 @@ function validateTimelineStructure(timeline: VimshottariTimeline): void {
     }
   };
 
+  const validateChildCoverage = (
+    periods: readonly TimelinePeriod[],
+    parent: { readonly start: number; readonly end: number },
+    label: string
+  ): void => {
+    if (periods.length === 0 || Date.parse(periods[0].start) !== parent.start
+      || Date.parse(periods[periods.length - 1].end) !== parent.end) {
+      throw new TypeError(`Invalid Vimshottari timeline: ${label} periods must tile their parent period.`);
+    }
+  };
+
   validatePeriods(timeline.mahadashas, 'mahadashas');
   validatePlanetaryOrder(
     timeline.mahadashas,
@@ -741,6 +819,7 @@ function validateTimelineStructure(timeline: VimshottariTimeline): void {
     }
     const adLabel = `mahadashas[${mdIndex}].antardashas`;
     validatePeriods(md.antardashas, adLabel, mdWindow);
+    validateChildCoverage(md.antardashas, mdWindow, adLabel);
     validatePlanetaryOrder(md.antardashas, rotateDashaSequence(md.planet), adLabel, false);
     for (const [adIndex, ad] of md.antardashas.entries()) {
       const adWindow = { start: Date.parse(ad.start), end: Date.parse(ad.end) };
@@ -752,7 +831,40 @@ function validateTimelineStructure(timeline: VimshottariTimeline): void {
       }
       const pdLabel = `mahadashas[${mdIndex}].antardashas[${adIndex}].pratyantardashas`;
       validatePeriods(ad.pratyantardashas, pdLabel, adWindow);
+      validateChildCoverage(ad.pratyantardashas, adWindow, pdLabel);
       validatePlanetaryOrder(ad.pratyantardashas, rotateDashaSequence(ad.planet), pdLabel, false);
+      for (const [pdIndex, pd] of ad.pratyantardashas.entries()) {
+        if (pd.sookshmadashas !== undefined) {
+          if (!Array.isArray(pd.sookshmadashas)) {
+            throw new TypeError(`Invalid Vimshottari timeline: ${pdLabel}[${pdIndex}].sookshmadashas periods must be an array.`);
+          }
+          const sookshmaWindow = { start: Date.parse(pd.start), end: Date.parse(pd.end) };
+          const sookshmaLabel = `${pdLabel}[${pdIndex}].sookshmadashas`;
+          validatePeriods(pd.sookshmadashas, sookshmaLabel, sookshmaWindow);
+          if (pd.sookshmadashas.length > 0) {
+            validateChildCoverage(pd.sookshmadashas, sookshmaWindow, sookshmaLabel);
+          } else if (sookshmaWindow.end > sookshmaWindow.start) {
+            throw new TypeError(`Invalid Vimshottari timeline: ${sookshmaLabel} must contain at least one Sookshma period.`);
+          }
+          validatePlanetaryOrder(pd.sookshmadashas, rotateDashaSequence(pd.planet), sookshmaLabel, false);
+          for (const [sookshmaIndex, sookshma] of pd.sookshmadashas.entries()) {
+            if (sookshma.pranadashas !== undefined) {
+              if (!Array.isArray(sookshma.pranadashas)) {
+                throw new TypeError(`Invalid Vimshottari timeline: ${sookshmaLabel}[${sookshmaIndex}].pranadashas periods must be an array.`);
+              }
+              const pranaWindow = { start: Date.parse(sookshma.start), end: Date.parse(sookshma.end) };
+              const pranaLabel = `${sookshmaLabel}[${sookshmaIndex}].pranadashas`;
+              validatePeriods(sookshma.pranadashas, pranaLabel, pranaWindow);
+              if (sookshma.pranadashas.length > 0) {
+                validateChildCoverage(sookshma.pranadashas, pranaWindow, pranaLabel);
+              } else if (pranaWindow.end > pranaWindow.start) {
+                throw new TypeError(`Invalid Vimshottari timeline: ${pranaLabel} must contain at least one Prana period.`);
+              }
+              validatePlanetaryOrder(sookshma.pranadashas, rotateDashaSequence(sookshma.planet), pranaLabel, false);
+            }
+          }
+        }
+      }
     }
   }
 }

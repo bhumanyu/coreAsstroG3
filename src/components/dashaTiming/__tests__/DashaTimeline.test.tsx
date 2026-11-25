@@ -1,13 +1,48 @@
 import React from 'react';
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { DashaTimeline } from '../DashaTimeline';
-import type { DashaTimelineProduct, DashaTimelinePeriodProduct } from '../../../product/dasha-timing/dashaTimingTypes';
+import type {
+  DashaTimelineProduct,
+  DashaTimelinePeriodProduct,
+  DashaTimelineSubPeriodProduct
+} from '../../../product/dasha-timing/dashaTimingTypes';
 import { Planet } from '../../../types';
 
 describe('DashaTimeline', () => {
+  const computedPlanets = [
+    Planet.KETU,
+    Planet.VENUS,
+    Planet.SUN,
+    Planet.MOON,
+    Planet.MARS,
+    Planet.RAHU,
+    Planet.JUPITER,
+    Planet.SATURN,
+    Planet.MERCURY
+  ];
+
+  const makeComputedPeriods = (
+    _planet: Planet,
+    start: string,
+    end: string
+  ): readonly DashaTimelineSubPeriodProduct[] => {
+    const startMs = Date.parse(start);
+    const endMs = Date.parse(end);
+    const boundary = (index: number) => Math.floor(startMs + (endMs - startMs) * index / 9);
+    return computedPlanets.map((planet, index) => ({
+      planet,
+      start: new Date(boundary(index)).toISOString(),
+      end: new Date(index === 8 ? endMs : boundary(index + 1)).toISOString()
+    }));
+  };
+
   const mockTimeline: DashaTimelineProduct = {
     availability: 'AVAILABLE',
+    subPeriodComputer: {
+      computeSookshmas: makeComputedPeriods,
+      computePranas: makeComputedPeriods
+    },
     periods: [
       {
         planet: Planet.JUPITER,
@@ -19,7 +54,19 @@ describe('DashaTimeline', () => {
           {
             planet: Planet.JUPITER,
             start: '2020-01-01T00:00:00.000Z',
-            end: '2024-03-10T00:00:00.000Z'
+            end: '2024-03-10T00:00:00.000Z',
+            pratyantardashas: [
+              {
+                planet: Planet.JUPITER,
+                start: '2020-01-01T00:00:00.000Z',
+                end: '2022-01-01T00:00:00.000Z'
+              },
+              {
+                planet: Planet.SATURN,
+                start: '2022-01-01T00:00:00.000Z',
+                end: '2024-03-10T00:00:00.000Z'
+              }
+            ]
           },
           {
             planet: Planet.SATURN,
@@ -97,8 +144,9 @@ describe('DashaTimeline', () => {
     // Use the stable testid selector to find the active card
     const activeCard = screen.getByTestId('active-mahadasha-card');
     expect(activeCard).toBeInTheDocument();
-    expect(activeCard.textContent).toContain('2020-01-01T00:00:00.000Z');
-    expect(activeCard.textContent).toContain('2036-01-01T00:00:00.000Z');
+    expect(activeCard.textContent).toContain('2020');
+    expect(activeCard.textContent).toContain('2036');
+    expect(activeCard.textContent).not.toContain('2020-01-01T00:00:00.000Z');
   });
 
   it('shows actual Antardasha count instead of hardcoded "9"', () => {
@@ -130,7 +178,7 @@ describe('DashaTimeline', () => {
   });
 
   it('handles case where no active Mahadasha is specified', () => {
-    render(<DashaTimeline timeline={mockTimeline} />);
+    render(<DashaTimeline timeline={mockTimeline} activeAt="2075-01-01T00:00:00.000Z" />);
 
     // No "Active" labels should appear
     const activeLabels = screen.queryAllByText('Active');
@@ -153,5 +201,53 @@ describe('DashaTimeline', () => {
     // Exactly one card should have the testid
     const activeCards = screen.getAllByTestId('active-mahadasha-card');
     expect(activeCards.length).toBe(1);
+  });
+
+  it('drills from Mahadasha through Prana and supports breadcrumb and back navigation', () => {
+    const clickActivePeriod = (panel: HTMLElement) => {
+      const activeRow = within(panel).getAllByTestId('dasha-subperiod-row')
+        .find(row => row.getAttribute('aria-current') === 'date');
+      expect(activeRow).toBeDefined();
+      fireEvent.click(activeRow!);
+    };
+
+    render(
+      <DashaTimeline
+        timeline={mockTimeline}
+        activeAt="2021-06-01T00:00:00.000Z"
+      />
+    );
+
+    fireEvent.click(screen.getAllByRole('button', { name: /View \d+ Antardashas/ })[0]);
+    let panel = screen.getByTestId('dasha-drill-down');
+    expect(within(panel).getByText('Antardasha')).toBeInTheDocument();
+    expect(within(panel).getAllByText('Active').length).toBe(1);
+
+    fireEvent.click(within(panel).getAllByTestId('dasha-subperiod-row')[0]);
+    panel = screen.getByTestId('dasha-drill-down');
+    expect(within(panel).getByText('Pratyantardasha')).toBeInTheDocument();
+    expect(within(panel).getAllByTestId('dasha-subperiod-row')).toHaveLength(2);
+    expect(within(panel).getAllByText('Active')).toHaveLength(1);
+
+    clickActivePeriod(panel);
+    panel = screen.getByTestId('dasha-drill-down');
+    expect(within(panel).getByText('Sookshma')).toBeInTheDocument();
+    expect(within(panel).getAllByTestId('dasha-subperiod-row')).toHaveLength(9);
+    expect(within(panel).getAllByText('Active')).toHaveLength(1);
+
+    clickActivePeriod(panel);
+    panel = screen.getByTestId('dasha-drill-down');
+    expect(within(panel).getByText('Prana')).toBeInTheDocument();
+    expect(within(panel).getAllByTestId('dasha-subperiod-row')).toHaveLength(9);
+    expect(within(panel).getAllByText('Active')).toHaveLength(1);
+    expect(within(panel).getAllByTestId('dasha-subperiod-row')[0].tagName).toBe('DIV');
+    expect(within(panel).getAllByRole('button', { name: 'Back' })).toHaveLength(1);
+
+    fireEvent.click(within(panel).getByRole('button', { name: 'Back' }));
+    panel = screen.getByTestId('dasha-drill-down');
+    expect(within(panel).getByText('Sookshma')).toBeInTheDocument();
+    expect(within(panel).getAllByTestId('dasha-subperiod-row')).toHaveLength(9);
+    expect(within(panel).getByRole('navigation', { name: 'Dasha period path' }).textContent)
+      .toContain('PD Jupiter');
   });
 });

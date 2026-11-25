@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Calendar, ChevronDown, ChevronUp, Clock, CheckCircle2 } from 'lucide-react';
-import type { DashaTimelinePeriodProduct, DashaTimelineProduct } from '../../product/dasha-timing/dashaTimingTypes';
+import { ArrowLeft, Calendar, CheckCircle2, ChevronRight, Clock, X } from 'lucide-react';
+import type {
+  DashaTimelinePeriodProduct,
+  DashaTimelineProduct,
+  DashaTimelineSubPeriodProduct
+} from '../../product/dasha-timing/dashaTimingTypes';
 import { formatPlanetName } from '../fullNatalReport/reportUtils';
 import { EmptyState } from '../fullNatalReport/EmptyState';
 
@@ -9,15 +13,65 @@ export interface DashaTimelineProps {
   readonly timeline: DashaTimelineProduct;
   readonly activeMahadashaStart?: string;
   readonly activeMahadashaEnd?: string;
+  readonly activeAt?: string;
+}
+
+type DrillLevel = 'MD' | 'AD' | 'PD' | 'Sookshma';
+type DrillPeriod = DashaTimelinePeriodProduct | DashaTimelineSubPeriodProduct;
+
+interface DrillPathEntry {
+  readonly level: DrillLevel;
+  readonly period: DrillPeriod;
+}
+
+const DATE_FORMATTER = new Intl.DateTimeFormat(undefined, {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric'
+});
+const YEAR_MS = 365.25 * 24 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function formatDate(value: string): string {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : DATE_FORMATTER.format(date);
+}
+
+function formatDuration(start: string, end: string, t: (key: string, options?: { count: number }) => string): string {
+  const durationMs = Date.parse(end) - Date.parse(start);
+  if (!Number.isFinite(durationMs) || durationMs <= 0) return '';
+  const value = durationMs >= YEAR_MS
+    ? durationMs / YEAR_MS
+    : durationMs >= DAY_MS
+      ? durationMs / DAY_MS
+      : durationMs >= 60 * 60 * 1000
+        ? durationMs / (60 * 60 * 1000)
+        : durationMs / (60 * 1000);
+  const unit = durationMs >= YEAR_MS
+    ? 'years'
+    : durationMs >= DAY_MS
+      ? 'days'
+      : durationMs >= 60 * 60 * 1000
+        ? 'hours'
+        : 'minutes';
+  return t(`timing.${unit}`, { count: Number(value.toFixed(1)) });
+}
+
+function periodIsActive(period: DrillPeriod, activeAt: number): boolean {
+  const start = Date.parse(period.start);
+  const end = Date.parse(period.end);
+  return Number.isFinite(activeAt) && activeAt >= start && activeAt < end;
 }
 
 export const DashaTimeline: React.FC<DashaTimelineProps> = ({
   timeline,
   activeMahadashaStart,
-  activeMahadashaEnd
+  activeMahadashaEnd,
+  activeAt
 }) => {
   const { t } = useTranslation('dasha');
-  const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
+  const [drillPath, setDrillPath] = useState<readonly DrillPathEntry[] | null>(null);
+  const activeTimestamp = activeAt === undefined ? Date.now() : Date.parse(activeAt);
 
   if (timeline.availability === 'UNAVAILABLE' || timeline.periods.length === 0) {
     return (
@@ -29,8 +83,67 @@ export const DashaTimeline: React.FC<DashaTimelineProps> = ({
     );
   }
 
-  const toggleExpand = (idx: number) => {
-    setExpandedIndex(prev => (prev === idx ? null : idx));
+  const openMahadasha = (period: DashaTimelinePeriodProduct) => {
+    setDrillPath([{ level: 'MD', period }]);
+  };
+
+  const closeDrillDown = () => setDrillPath(null);
+
+  const getCurrentPeriods = (): readonly DashaTimelineSubPeriodProduct[] => {
+    if (!drillPath) return [];
+    const current = drillPath[drillPath.length - 1];
+    if (current.level === 'MD' && 'antardashas' in current.period) {
+      return current.period.antardashas ?? [];
+    }
+    if (current.level === 'AD' && 'pratyantardashas' in current.period) {
+      return current.period.pratyantardashas ?? [];
+    }
+    if (current.level === 'PD' && 'sookshmadashas' in current.period) {
+      return current.period.sookshmadashas ?? [];
+    }
+    if (current.level === 'Sookshma' && 'pranadashas' in current.period) {
+      return current.period.pranadashas ?? [];
+    }
+    return [];
+  };
+
+  const selectPeriod = (period: DashaTimelineSubPeriodProduct) => {
+    if (!drillPath) return;
+    const currentLevel = drillPath[drillPath.length - 1].level;
+    if (currentLevel === 'Sookshma') return;
+
+    let nextPeriod = period;
+    let nextLevel: DrillLevel;
+    if (currentLevel === 'MD') {
+      nextLevel = 'AD';
+    } else if (currentLevel === 'AD') {
+      if (!timeline.subPeriodComputer) {
+        throw new Error('Dasha timeline Sookshma computation is unavailable.');
+      }
+      nextLevel = 'PD';
+      nextPeriod = {
+        ...period,
+        sookshmadashas: timeline.subPeriodComputer.computeSookshmas(
+          period.planet,
+          period.start,
+          period.end
+        )
+      };
+    } else {
+      if (!timeline.subPeriodComputer) {
+        throw new Error('Dasha timeline Prana computation is unavailable.');
+      }
+      nextLevel = 'Sookshma';
+      nextPeriod = {
+        ...period,
+        pranadashas: timeline.subPeriodComputer.computePranas(
+          period.planet,
+          period.start,
+          period.end
+        )
+      };
+    }
+    setDrillPath([...drillPath, { level: nextLevel, period: nextPeriod }]);
   };
 
   return (
@@ -59,9 +172,8 @@ export const DashaTimeline: React.FC<DashaTimelineProps> = ({
         {timeline.periods.map((period: DashaTimelinePeriodProduct, idx: number) => {
           const isActive = activeMahadashaStart && activeMahadashaEnd
             ? period.start === activeMahadashaStart && period.end === activeMahadashaEnd
-            : false;
-          const isExpanded = expandedIndex === idx;
-          const hasSubPeriods = period.antardashas && period.antardashas.length > 0;
+            : periodIsActive(period, activeTimestamp);
+          const hasSubPeriods = Boolean(period.antardashas?.length);
 
           return (
             <div
@@ -95,11 +207,11 @@ export const DashaTimeline: React.FC<DashaTimelineProps> = ({
                 <div className="space-y-1 text-xs font-mono-code">
                   <div className="flex justify-between text-slate-300">
                     <span className="text-slate-500">{t('timing.start')}:</span>
-                    <span>{period.start}</span>
+                    <span>{formatDate(period.start)}</span>
                   </div>
                   <div className="flex justify-between text-slate-300">
                     <span className="text-slate-500">{t('timing.end')}:</span>
-                    <span>{period.end}</span>
+                    <span>{formatDate(period.end)}</span>
                   </div>
                   {period.durationYears !== undefined && (
                     <div className="flex justify-between text-slate-400 text-[11px] pt-1 border-t border-slate-800/40">
@@ -109,48 +221,150 @@ export const DashaTimeline: React.FC<DashaTimelineProps> = ({
                   )}
                 </div>
 
-                {/* Sub-Periods Toggle */}
+                {/* Open the hierarchical period list */}
                 {hasSubPeriods && (
                   <button
                     type="button"
-                    onClick={() => toggleExpand(idx)}
-                    className="w-full mt-2 pt-2 border-t border-slate-800/60 flex items-center justify-between text-xs font-mono-code text-slate-400 hover:text-indigo-300 transition-colors cursor-pointer"
+                    onClick={() => openMahadasha(period)}
+                    className="w-full min-h-11 mt-2 pt-2 border-t border-slate-800/60 flex items-center justify-between text-xs font-mono-code text-slate-400 hover:text-indigo-300 transition-colors cursor-pointer"
                   >
-                    <span>{t(isExpanded ? 'timing.hideAntardashas' : 'timing.viewAntardashas', { count: period.antardashas.length })}</span>
-                    {isExpanded ? (
-                      <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
-                    ) : (
-                      <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
-                    )}
+                    <span>{t('timing.viewAntardashas', { count: period.antardashas?.length ?? 0 })}</span>
+                    <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
                 )}
               </div>
-
-              {/* Collapsible Antardashas List */}
-              {isExpanded && hasSubPeriods && (
-                <div className="bg-slate-950/80 border-t border-slate-800/80 p-3 space-y-1.5 rounded-b-2xl max-h-48 overflow-y-auto">
-                  <span className="text-[10px] font-mono-code uppercase text-slate-500 block mb-1">
-                    {t('timing.antardashaSequence')}:
-                  </span>
-                  {period.antardashas!.map((ad, adIdx) => (
-                    <div
-                      key={`${ad.planet}-${ad.start}-${adIdx}`}
-                      className="flex items-center justify-between text-[11px] font-mono-code p-1.5 rounded bg-slate-900/60 border border-slate-800/60"
-                    >
-                      <span className="text-purple-300 font-semibold">
-                        {formatPlanetName(ad.planet)}
-                      </span>
-                      <span className="text-slate-400 text-[10px]">
-                        {ad.start} — {ad.end}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
             </div>
           );
         })}
       </div>
+
+      {drillPath && (
+        <>
+          <button
+            type="button"
+            aria-label={t('timing.close')}
+            onClick={closeDrillDown}
+            className="fixed inset-0 z-30 bg-slate-950/70 md:hidden"
+          />
+          <section
+            aria-label={t('timing.drillDownTitle')}
+            data-testid="dasha-drill-down"
+            className="fixed inset-x-0 bottom-0 z-40 max-h-[85dvh] rounded-t-2xl border border-slate-700 bg-slate-950 shadow-2xl flex flex-col md:static md:z-auto md:mt-4 md:max-h-[32rem] md:rounded-2xl md:border-slate-800"
+          >
+            <header className="p-4 border-b border-slate-800 space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-semibold text-slate-100">{t('timing.drillDownTitle')}</h3>
+                  <p className="text-xs text-slate-400">{t('timing.drillDownDescription')}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  {drillPath.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => setDrillPath(drillPath.slice(0, -1))}
+                      className="min-h-11 min-w-11 inline-flex items-center justify-center gap-1 rounded-lg border border-slate-700 text-slate-300 hover:bg-slate-800"
+                      aria-label={t('timing.back')}
+                    >
+                      <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                      <span className="hidden sm:inline">{t('timing.back')}</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={closeDrillDown}
+                    className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-slate-700 text-slate-300 hover:bg-slate-800"
+                    aria-label={t('timing.close')}
+                  >
+                    <X className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+              <nav aria-label={t('timing.breadcrumb')} className="flex flex-wrap items-center gap-1 text-xs">
+                {drillPath.map((entry, index) => (
+                  <React.Fragment key={`${entry.level}-${entry.period.start}`}>
+                    {index > 0 && <span className="text-slate-600" aria-hidden="true">›</span>}
+                    <button
+                      type="button"
+                      onClick={() => setDrillPath(drillPath.slice(0, index + 1))}
+                      className="min-h-11 px-1 text-indigo-300 hover:text-indigo-100"
+                    >
+                      {t(`timing.${entry.level.toLowerCase()}`)} {formatPlanetName(entry.period.planet)}
+                    </button>
+                  </React.Fragment>
+                ))}
+              </nav>
+            </header>
+
+            <div className="overflow-y-auto p-3 space-y-2">
+              <p className="px-1 text-[10px] font-mono-code uppercase tracking-wide text-slate-500">
+                {t(`timing.${drillPath[drillPath.length - 1].level === 'MD'
+                  ? 'antardasha'
+                  : drillPath[drillPath.length - 1].level === 'AD'
+                    ? 'pratyantardasha'
+                    : drillPath[drillPath.length - 1].level === 'PD'
+                      ? 'sookshma'
+                      : 'prana'}`)}
+              </p>
+              {getCurrentPeriods().map((period, index) => {
+                const active = periodIsActive(period, activeTimestamp);
+                const currentLevel = drillPath[drillPath.length - 1].level;
+                const canDrill = currentLevel !== 'Sookshma';
+                const rowClassName = `w-full min-h-11 flex items-center justify-between gap-3 rounded-xl border p-3 text-left transition-colors ${
+                  active
+                    ? 'border-indigo-500/50 bg-indigo-500/10 ring-1 ring-indigo-500/20'
+                    : 'border-slate-800 bg-slate-900/70 hover:border-slate-700'
+                }`;
+                const rowContent = (
+                  <>
+                    <span className="min-w-0">
+                      <span className="flex flex-wrap items-center gap-2 font-semibold text-slate-100">
+                        {formatPlanetName(period.planet)}
+                        {active && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-mono-code font-bold uppercase px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                            <CheckCircle2 className="w-3 h-3 text-indigo-400" aria-hidden="true" />
+                            {t('timing.active')}
+                          </span>
+                        )}
+                      </span>
+                      <span className="mt-1 block text-xs text-slate-400">
+                        {formatDate(period.start)} — {formatDate(period.end)}
+                      </span>
+                    </span>
+                    <span className="shrink-0 flex items-center gap-2 text-right">
+                      <span className="text-[11px] text-indigo-300">
+                        {formatDuration(period.start, period.end, t)}
+                      </span>
+                      {canDrill && <ChevronRight className="w-4 h-4 text-slate-500" aria-hidden="true" />}
+                    </span>
+                  </>
+                );
+
+                return canDrill ? (
+                  <button
+                    key={`${period.planet}-${period.start}-${index}`}
+                    type="button"
+                    data-testid="dasha-subperiod-row"
+                    onClick={() => selectPeriod(period)}
+                    className={rowClassName}
+                    aria-current={active ? 'date' : undefined}
+                  >
+                    {rowContent}
+                  </button>
+                ) : (
+                  <div
+                    key={`${period.planet}-${period.start}-${index}`}
+                    data-testid="dasha-subperiod-row"
+                    className={rowClassName}
+                    aria-current={active ? 'date' : undefined}
+                  >
+                    {rowContent}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        </>
+      )}
     </section>
   );
 };

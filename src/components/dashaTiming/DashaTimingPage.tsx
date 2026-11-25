@@ -160,6 +160,7 @@ export const DashaTimingPage: React.FC<DashaTimingPageProps> = ({
         timeline={viewModel.timeline}
         activeMahadashaStart={activeMahadashaStart}
         activeMahadashaEnd={activeMahadashaEnd}
+        activeAt={viewModel.asOf}
       />
 
       {/* Evidence Inspector Modal (if opened locally) */}

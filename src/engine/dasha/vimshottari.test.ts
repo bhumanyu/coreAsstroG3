@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import {
   calculateVimshottari,
   getActiveDasha,
+  computePranas,
+  computeSookshmas,
   normalizeDegrees,
   rotateDashaSequence,
   addFractionalYears,
@@ -407,7 +409,6 @@ describe('Vimshottari Dasha Engine (PR-041)', () => {
         birthDateTime: birthIso,
         moonSiderealLongitude: 100 // Pushya (Saturn)
       });
-
       for (const md of timeline.mahadashas) {
         for (const ad of md.antardashas) {
           expect(ad.pratyantardashas.length).toBeGreaterThan(0);
@@ -419,6 +420,49 @@ describe('Vimshottari Dasha Engine (PR-041)', () => {
           }
         }
       }
+    });
+  });
+
+  describe('6a. Lazy Sookshma and Prana tiling', () => {
+    it('tiles each computed Sookshma and Prana sequence exactly within its parent', () => {
+      const timeline = calculateVimshottari({
+        birthDateTime: birthIso,
+        moonSiderealLongitude: 100
+      });
+      const pd = timeline.mahadashas[0].antardashas[0].pratyantardashas[0];
+      const sookshmas = computeSookshmas(pd.planet, pd.start, pd.end);
+
+      expect(sookshmas).toHaveLength(9);
+      expect(sookshmas[0].start).toBe(pd.start);
+      expect(sookshmas[sookshmas.length - 1].end).toBe(pd.end);
+      for (let index = 0; index < sookshmas.length - 1; index++) {
+        expect(sookshmas[index].end).toBe(sookshmas[index + 1].start);
+      }
+
+      for (const sookshma of sookshmas) {
+        const pranas = computePranas(sookshma.planet, sookshma.start, sookshma.end);
+        expect(pranas).toHaveLength(9);
+        expect(pranas[0].start).toBe(sookshma.start);
+        expect(pranas[pranas.length - 1].end).toBe(sookshma.end);
+        for (let index = 0; index < pranas.length - 1; index++) {
+          expect(pranas[index].end).toBe(pranas[index + 1].start);
+        }
+      }
+    });
+
+    it('optionally resolves active Sookshma and Prana periods at a timestamp', () => {
+      const timeline = calculateVimshottari({
+        birthDateTime: birthIso,
+        moonSiderealLongitude: 100
+      });
+      const pd = timeline.mahadashas[0].antardashas[0].pratyantardashas[0];
+      const target = new Date((Date.parse(pd.start) + Date.parse(pd.end)) / 2);
+      const active = getActiveDasha(timeline, target, { resolvePrana: true });
+
+      expect(active?.sookshma).toBeDefined();
+      expect(active?.prana).toBeDefined();
+      expect(Date.parse(active!.sookshma!.start)).toBeLessThanOrEqual(target.getTime());
+      expect(Date.parse(active!.prana!.end)).toBeGreaterThan(target.getTime());
     });
   });
 

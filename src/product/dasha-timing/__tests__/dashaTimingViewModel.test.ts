@@ -52,10 +52,15 @@ describe('Dasha & Timing Product View Model & Selectors', () => {
   it('projects nested MD/AD/PD IDs and reports requested-horizon truncation', () => {
     const horoscope = calculateHoroscope(CANONICAL_BIRTH_DETAILS, { asOf: fixedAsOf });
     const temporalState = makeTemporalState(horoscope, fixedAsOf);
+    const subPeriodComputer = {
+      computeSookshmas: (_planet: Planet, _start: string, _end: string) => [],
+      computePranas: (_planet: Planet, _start: string, _end: string) => []
+    };
     const viewModel = buildDashaTimingViewModel({
       temporalState,
       horoscope,
-      requestedHorizon: outOfRangeAsOf
+      requestedHorizon: outOfRangeAsOf,
+      subPeriodComputer
     });
     const md = viewModel.timeline.periods[0];
     const ad = md.antardashas?.[0];
@@ -70,6 +75,7 @@ describe('Dasha & Timing Product View Model & Selectors', () => {
       status: 'TRUNCATED',
       requestedHorizon: outOfRangeAsOf
     });
+    expect(viewModel.timeline.subPeriodComputer).toBe(subPeriodComputer);
   });
 
   it('validates requested horizon values and rejects incomplete timelines', () => {
