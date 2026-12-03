@@ -1119,7 +1119,8 @@ describe('CanonicalCareerEvidenceMapper', () => {
 
             it(`checkDashaEvidenceMappable(${direction}, ${effect}, ${strength}) returns ${result.kind}`, () => {
               // Strength-based classification (condition 1)
-              if (strength === 'UNDETERMINED' || strength === 'VERY_WEAK' || strength === 'MIXED') {
+              // VERY_WEAK is mappable (maps to WEAK); only UNDETERMINED and MIXED are unmappable
+              if (strength === 'UNDETERMINED' || strength === 'MIXED') {
                 expect(result.kind).toBe('UNAVAILABLE');
                 if (result.kind === 'UNAVAILABLE') {
                   expect(result.reason).toBe('UNMAPPABLE_STRENGTH');
@@ -1145,6 +1146,16 @@ describe('CanonicalCareerEvidenceMapper', () => {
               const polarity = direction === 'SUPPORT' ? 'SUPPORTING' : direction === 'CHALLENGE' ? 'CHALLENGING' : 'NEUTRAL';
               const provenanceEffect = effect === 'ACTIVATES' ? 'SUPPORT' : effect === 'CHALLENGES' ? 'CHALLENGE' : effect === 'PARTIALLY_ACTIVATES' ? 'SUPPORT' : 'NEUTRAL';
 
+              // Undetermined activation effects cannot contradict direction polarity
+              if ((effect === 'INSUFFICIENT_DATA' || effect === 'UNKNOWN') &&
+                (polarity === 'SUPPORTING' || polarity === 'CHALLENGING')) {
+                expect(result.kind).toBe('UNAVAILABLE');
+                if (result.kind === 'UNAVAILABLE') {
+                  expect(result.reason).toBe('UNDETERMINED_EFFECT');
+                }
+                return;
+              }
+
               if (polarity === 'SUPPORTING' && (provenanceEffect === 'CHALLENGE' || provenanceEffect === 'NEUTRAL')) {
                 expect(result.kind).toBe('CONTRADICTORY');
                 if (result.kind === 'CONTRADICTORY') {
@@ -1166,7 +1177,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       }
     });
 
-    it('excludes Dasha evidence with unmappable strength (UNDETERMINED, VERY_WEAK, MIXED) without diagnostic', () => {
+    it('excludes Dasha evidence with unmappable strength (UNDETERMINED, MIXED) without diagnostic; VERY_WEAK maps to WEAK', () => {
       const dashaEvidence: CareerDashaCanonicalEvidence[] = [
         {
           identityKey: 'dasha-undetermined',
@@ -1225,9 +1236,10 @@ describe('CanonicalCareerEvidenceMapper', () => {
 
       const result = mapCanonicalCareerEvidence(input);
 
-      // Evidence with unmappable strength should be excluded
+      // UNDETERMINED-strength evidence is excluded; VERY_WEAK maps to WEAK and is emitted
       const dashaResults = result.evidence.filter(e => e.phase === 'DASHA_ACTIVATION');
-      expect(dashaResults).toHaveLength(0);
+      expect(dashaResults).toHaveLength(1);
+      expect(dashaResults[0].strength).toBe('WEAK');
 
       // UNDETERMINED-strength evidence should NOT be converted to WEAK (Gate D fix)
       // The mapper contract requires unmappable strength to be excluded, not fabricated
@@ -1503,7 +1515,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       expect(evidence.ruleId).toBeUndefined();
     });
 
-    it('excludes D10 evidence with unmappable strength (VERY_WEAK, UNDETERMINED)', () => {
+    it('maps D10 evidence with VERY_WEAK strength to WEAK (weakest citable strength)', () => {
       const d10Evidence: CareerD10CanonicalEvidence[] = [
         {
           identityKey: 'd10-very-weak',
@@ -1553,9 +1565,10 @@ describe('CanonicalCareerEvidenceMapper', () => {
 
       const result = mapCanonicalCareerEvidence(input);
 
-      // Evidence with unmappable strength should be excluded
+      // VERY_WEAK is real directional evidence: it maps to WEAK rather than being dropped
       const d10Results = result.evidence.filter(e => e.phase === 'VARGA_CONFIRMATION');
-      expect(d10Results).toHaveLength(0);
+      expect(d10Results).toHaveLength(1);
+      expect(d10Results[0].strength).toBe('WEAK');
     });
   });
 

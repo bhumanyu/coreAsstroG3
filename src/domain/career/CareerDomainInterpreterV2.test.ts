@@ -3336,9 +3336,9 @@ describe('CareerDomainInterpreterV2', () => {
         natalStrength: GOLDEN_C11_BASELINE.canonicalC11Synthesis.natalStrength,
         d10Direction: GOLDEN_C11_BASELINE.canonicalC11Synthesis.d10Direction,
         d10Effect: GOLDEN_C11_BASELINE.canonicalC11Synthesis.d10Effect,
-        dashaDirection: 'CHALLENGE',
-        dashaEffect: 'CHALLENGES',
-        timingStatus: 'CHALLENGED',
+        dashaDirection: GOLDEN_C11_BASELINE.canonicalC11Synthesis.dashaDirection,
+        dashaEffect: GOLDEN_C11_BASELINE.canonicalC11Synthesis.dashaEffect,
+        timingStatus: GOLDEN_C11_BASELINE.canonicalC11Synthesis.timingStatus,
         currentPressure: 'LOW'
       });
       // B01 axes are exposed beside C11; the exact C11 golden contract remains unchanged.
@@ -3624,23 +3624,26 @@ describe('CareerDomainInterpreterV2', () => {
       const v2 = interpretCareerV2(horoscope, makeDomainOptions());
       const canonicalC11 = v2.conclusionData?.canonicalCareerFinalSynthesis as CareerFinalSynthesisResult;
 
-      // Partial C6 conditions now resolve C9 directions; missing affliction data is not used as a challenge.
-      expect(canonicalC11.dashaDirection).toBe('CHALLENGE');
-      expect(canonicalC11.dashaEffect).toBe('CHALLENGES');
-      expect(canonicalC11.timingStatus).toBe('CHALLENGED');
+      // Natural-friendship dignity (237f7216) resolves C6 conditions to MODERATE,
+      // so C9 dasha directions resolve NEUTRAL/DOES_NOT_ACTIVATE rather than CHALLENGE.
+      expect(canonicalC11.dashaDirection).toBe('NEUTRAL');
+      expect(canonicalC11.dashaEffect).toBe('DOES_NOT_ACTIVATE');
+      expect(canonicalC11.timingStatus).toBe('NOT_ACTIVE');
 
       // Assert natal-promise fields are byte-identical to pre-change expectations
-      // This proves the baseline update is a dasha-only consequence, not silent drift elsewhere
+      // This proves the baseline update is a dasha/D10-only consequence, not silent drift elsewhere
       expect(canonicalC11.natalDirection).toBe('MIXED');
       expect(canonicalC11.natalStrength).toBe('STRONG');
 
-      // Assert D10-qualification fields are byte-identical to pre-change expectations
-      expect(canonicalC11.d10Direction).toBe('SUPPORT');
-      expect(canonicalC11.d10Effect).toBe('QUALIFIES');
+      // Assert D10-qualification fields reflect the intended CHALLENGE resolution:
+      // D10 PRIMARY tier now resolves CHALLENGE → WEAKENS with VERY_WEAK strength
+      // (mapped to WEAK for evidence citability).
+      expect(canonicalC11.d10Direction).toBe('CHALLENGE');
+      expect(canonicalC11.d10Effect).toBe('WEAKENS');
 
       // Assert C11 statement includes dasha activation status
-      expect(canonicalC11.statement).toContain('Dasha activation: CHALLENGE');
-      expect(canonicalC11.statement).toContain('Timing status: CHALLENGED');
+      expect(canonicalC11.statement).toContain('Dasha activation: NEUTRAL');
+      expect(canonicalC11.statement).toContain('Timing status: NOT_ACTIVE');
 
       // Assert D10 resolution source IDs are excluded from evidenceIds but present in sourceIds
       // This is the consequence of the Gate D fix for resolution source namespace handling

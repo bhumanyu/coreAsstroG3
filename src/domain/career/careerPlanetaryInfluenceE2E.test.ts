@@ -340,12 +340,16 @@ describe('CW-10N independent multi-chart verification', () => {
       producerStatus: 'COMPLETE'
     });
     expect(venus).toMatchObject({
-      condition: 'INSUFFICIENT_DATA',
-      dignity: 'NEUTRAL_SIGN',
+      condition: 'MODERATE',
+      dignity: 'FRIENDLY_SIGN',
       affliction: 'UNAVAILABLE',
       motion: 'DIRECT',
       combustion: 'NOT_COMBUST',
-      positiveFactors: [],
+      positiveFactors: [expect.objectContaining({
+        type: 'DIGNITY',
+        effect: 'SUPPORT',
+        statement: 'Planet is in a friendly sign.'
+      })],
       negativeFactors: [],
       assessmentDetails: {
         status: 'PARTIAL',
@@ -458,7 +462,7 @@ describe('CW-10N independent multi-chart verification', () => {
       const dasha = buildCareerDashaAnalysis({ horoscope, natal, expression });
 
       expect(venus).toMatchObject({
-        condition: 'INSUFFICIENT_DATA',
+        condition: 'MODERATE',
         assessment: 'PARTIAL',
         assessmentDetails: {
           missingFactors: [],
@@ -470,10 +474,10 @@ describe('CW-10N independent multi-chart verification', () => {
         direction: item.direction,
         evidenceIds: item.evidence.map((evidence) => evidence.id)
       }))).toEqual([
-        { mode: 'MANAGEMENT', direction: 'CONDITIONAL', evidenceIds: ['CAREER.EXPRESSION.MANAGEMENT'] },
+        { mode: 'MANAGEMENT', direction: 'SUPPORTED', evidenceIds: ['CAREER.EXPRESSION.MANAGEMENT'] },
         { mode: 'TECHNICAL_SPECIALIZATION', direction: 'SUPPORTED', evidenceIds: ['CAREER.EXPRESSION.TECHNICAL_SPECIALIZATION'] },
-        { mode: 'PUBLIC_INSTITUTIONAL', direction: 'CONDITIONAL', evidenceIds: ['CAREER.EXPRESSION.PUBLIC_INSTITUTIONAL'] },
-        { mode: 'EMPLOYMENT', direction: 'CONDITIONAL', evidenceIds: ['CAREER.EXPRESSION.EMPLOYMENT'] }
+        { mode: 'PUBLIC_INSTITUTIONAL', direction: 'SUPPORTED', evidenceIds: ['CAREER.EXPRESSION.PUBLIC_INSTITUTIONAL'] },
+        { mode: 'EMPLOYMENT', direction: 'SUPPORTED', evidenceIds: ['CAREER.EXPRESSION.EMPLOYMENT'] }
       ]);
       expect([
         { level: 'MD', effect: dasha.md.effect, direction: dasha.md.direction },
@@ -481,17 +485,15 @@ describe('CW-10N independent multi-chart verification', () => {
         { level: 'PD', effect: dasha.pd.effect, direction: dasha.pd.direction }
       ]).toEqual([
         { level: 'MD', effect: 'DOES_NOT_ACTIVATE', direction: 'NEUTRAL' },
-        { level: 'AD', effect: 'CHALLENGES', direction: 'CHALLENGE' },
-        // CW-05D: Mercury's aspect producer is COMPLETE with zero records —
-        // resolved-empty is not missing evidence, so condition resolves to
-        // NEUTRAL and the C8-attributed SUPPORTED expression activates PD.
-        { level: 'PD', effect: 'ACTIVATES', direction: 'NEUTRAL' }
+        // Jupiter's FRIEND_SIGN dignity lifts C6 to MODERATE, so C9 resolves SUPPORT.
+        { level: 'AD', effect: 'ACTIVATES', direction: 'SUPPORT' },
+        { level: 'PD', effect: 'ACTIVATES', direction: 'SUPPORT' }
       ]);
       expect([dasha.md, dasha.ad, dasha.pd].map((period) =>
         dasha.evidence.find((item) => item.level === period.level)?.id
       )).toEqual([
         'CAREER_DASHA:MD:SATURN:PRIMARY_DRIVER:DOES_NOT_ACTIVATE',
-        'CAREER_DASHA:AD:JUPITER:MODIFIER:CHALLENGES',
+        'CAREER_DASHA:AD:JUPITER:MODIFIER:ACTIVATES',
         'CAREER_DASHA:PD:MERCURY:REFINEMENT:ACTIVATES'
       ]);
     });

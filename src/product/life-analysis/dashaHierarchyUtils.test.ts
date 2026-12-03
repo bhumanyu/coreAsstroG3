@@ -599,7 +599,7 @@ describe('D07-C: Task 3 AI Hierarchy-Projection Preservation Test', () => {
 
     // 3. Wealth canonical mapper is deferred (P2-11D tracking item), so evidence may lack identityKey
     // Document current behavior: DEGRADED when identityKey absent, RESOLVED when present
-    if (wealth.evidence.some(e => e.sourceType === 'DASHA' && e.identityKey && e.identityKey.trim().length > 0)) {
+    if (wealth.evidence.some(e => e.source === 'DASHA' && e.identityKey && e.identityKey.trim().length > 0)) {
       expect(wealthHierarchy?.traceability).toBe('RESOLVED');
     } else {
       expect(wealthHierarchy?.traceability).toBe('DEGRADED');
@@ -607,7 +607,7 @@ describe('D07-C: Task 3 AI Hierarchy-Projection Preservation Test', () => {
 
     // 4. Career may or may not have canonical Dasha evidence depending on the real horoscope
     if (careerHierarchy?.evidenceIds && careerHierarchy.evidenceIds.length > 0) {
-      if (career.evidence.some(e => e.sourceType === 'DASHA' && e.identityKey && e.identityKey.trim().length > 0)) {
+      if (career.evidence.some(e => e.source === 'DASHA' && e.identityKey && e.identityKey.trim().length > 0)) {
         expect(careerHierarchy.traceability).toBe('RESOLVED');
       } else {
         expect(careerHierarchy.traceability).toBe('DEGRADED');

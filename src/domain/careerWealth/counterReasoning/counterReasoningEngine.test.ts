@@ -428,8 +428,9 @@ describe('counterReasoningEngine (CW-07)', () => {
     dashaChallenge.challengingEvidenceIds.forEach((id) => expect(nodeIds.has(id)).toBe(true));
 
     const d10Challenge = evaluateCounterReasoning('Does the D10 chart conflict with this?', context);
-    // P2-11C Gate 5: Canonical D10 evidence is now present, so counter-reasoning can evaluate and reject
-    expect(d10Challenge.disposition).toBe('REJECTED');
+    // Natural-friendship dignity flipped the D10 PRIMARY tier to CHALLENGE/WEAKENS,
+    // so the conflict claim is now CONFIRMED by canonical D10 evidence rather than REJECTED.
+    expect(d10Challenge.disposition).toBe('CONFIRMED');
     expect(d10Challenge.claim.targetSubjectKey).toBe('D10_CONFIRMATION');
     expect(d10Challenge.conclusionChanged).toBe(false);
 
@@ -438,7 +439,7 @@ describe('counterReasoningEngine (CW-07)', () => {
     d10Challenge.supportingEvidenceIds.forEach((id) => expect(nodeIds.has(id)).toBe(true));
     d10Challenge.challengingEvidenceIds.forEach((id) => expect(nodeIds.has(id)).toBe(true));
 
-    // Assert that evaluatedFactors contains the specific D10 evidence that caused REJECTED
+    // Assert that evaluatedFactors contains the specific D10 evidence that caused CONFIRMED
     expect(d10Challenge.evaluatedFactors).toBeDefined();
     expect(d10Challenge.evaluatedFactors.length).toBeGreaterThan(0);
 
@@ -447,8 +448,9 @@ describe('counterReasoningEngine (CW-07)', () => {
       expect(nodeIds.has(factor.evidenceId)).toBe(true);
     });
 
-    // Verify at least one factor has SUPPORT or CONFIRMATION edge semantic (indicating D10 supports the claim, leading to REJECTED when asking about conflict)
-    const supportingFactor = d10Challenge.evaluatedFactors.find((f) => f.edgeSemantic === 'SUPPORT' || f.edgeSemantic === 'CONFIRMATION');
+    // Verify at least one factor has CHALLENGE edge semantic (D10 challenges the proposition,
+    // which supports the conflict claim and leads to CONFIRMED)
+    const supportingFactor = d10Challenge.evaluatedFactors.find((f) => f.edgeSemantic === 'CHALLENGE');
     expect(supportingFactor).toBeDefined();
   });
 
@@ -472,7 +474,9 @@ describe('counterReasoningEngine (CW-07)', () => {
     );
 
     const whyWealth = evaluateCounterReasoning('Why is my wealth status evaluated this way?', context);
-    expect(whyWealth.disposition).toBe('INSUFFICIENT_EVIDENCE');
+    // Venus's FRIEND_SIGN dignity strengthens the Venus-karaka wealth factor, so the
+    // synthesis is now CONFIRMED by canonical evidence rather than INSUFFICIENT_EVIDENCE.
+    expect(whyWealth.disposition).toBe('CONFIRMED');
     expect(whyWealth.conclusionChanged).toBe(false);
     expect(whyWealth.claim.targetSubjectKey).toBe('FINAL_SYNTHESIS');
     whyWealth.supportingEvidenceIds.forEach((id) => expect(nodeIds.has(id)).toBe(true));

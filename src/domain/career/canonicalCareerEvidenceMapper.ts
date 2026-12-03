@@ -1471,7 +1471,7 @@ function mapDashaEffectToProvenanceEffect(
  */
 export type DashaEvidenceMappabilityResult =
   | { readonly kind: 'MAPPABLE' }
-  | { readonly kind: 'UNAVAILABLE'; readonly reason: 'UNMAPPABLE_STRENGTH' }
+  | { readonly kind: 'UNAVAILABLE'; readonly reason: 'UNMAPPABLE_STRENGTH' | 'UNDETERMINED_EFFECT' }
   | { readonly kind: 'CONTRADICTORY'; readonly reason: string };
 
 /**
@@ -1487,10 +1487,14 @@ export type DashaEvidenceMappabilityResult =
  * - CONTRADICTORY: Evidence has contradictory direction/effect (must surface as diagnostic)
  *
  * Conditions:
- * 1. Strength must be mappable (not UNDETERMINED, VERY_WEAK, or MIXED) → UNAVAILABLE if not
+ * 1. Strength must be mappable (not UNDETERMINED or MIXED; VERY_WEAK maps to WEAK)
+ *    → UNAVAILABLE if not
  * 2. For MIXED direction: effect must be PARTIALLY_ACTIVATES (only allowed effect for MIXED)
  *    - Disallowed effects (DOES_NOT_ACTIVATE, UNKNOWN, INSUFFICIENT_DATA) → CONTRADICTORY
- * 3. For non-MIXED direction: polarity and provenance effect must not contradict
+ * 3. For non-MIXED direction: INSUFFICIENT_DATA/UNKNOWN effects with a
+ *    SUPPORTING/CHALLENGING polarity are UNAVAILABLE (undetermined activation
+ *    cannot contradict direction); otherwise polarity and provenance effect
+ *    must not contradict
  *    - SUPPORTING polarity with CHALLENGE/NEUTRAL effect → CONTRADICTORY
  *    - CHALLENGING polarity with SUPPORT/NEUTRAL effect → CONTRADICTORY
  *
@@ -1533,6 +1537,19 @@ export function checkDashaEvidenceMappable(
   } else {
     // Condition 3: Non-MIXED direction/effect consistency
     const polarity = mapDirectionToPolarity(evidence.direction);
+
+    // An undetermined activation effect (INSUFFICIENT_DATA/UNKNOWN) carries no
+    // directional claim, so it cannot contradict the direction polarity. C9
+    // legitimately emits e.g. CHALLENGE direction with INSUFFICIENT_DATA effect
+    // when planetary condition is weak but expression/promise data is missing.
+    // Treat as unavailable (insufficient data, non-fatal) rather than a contract
+    // violation. NEUTRAL/UNAVAILABLE polarities remain mappable as before.
+    if (
+      (evidence.effect === 'INSUFFICIENT_DATA' || evidence.effect === 'UNKNOWN') &&
+      (polarity === 'SUPPORTING' || polarity === 'CHALLENGING')
+    ) {
+      return { kind: 'UNAVAILABLE', reason: 'UNDETERMINED_EFFECT' };
+    }
 
     // SUPPORTING polarity should not have CHALLENGE or NEUTRAL effect
     if (polarity === 'SUPPORTING' && (provenanceEffect === 'CHALLENGE' || provenanceEffect === 'NEUTRAL')) {
@@ -1583,8 +1600,10 @@ export function isNatalStrengthMappable(
  * they agree on which evidence IDs are mappable, preventing dangling references.
  *
  * Conditions:
- * - Strength must be one of: VERY_STRONG, STRONG, MODERATE, WEAK
- * - VERY_WEAK and UNDETERMINED are unmappable (excluded from mapping)
+ * - Strength must be one of: VERY_STRONG, STRONG, MODERATE, WEAK, VERY_WEAK
+ *   (VERY_WEAK maps to WEAK — weakest citable strength; it is real directional
+ *   evidence and remains auditable rather than silently dropped)
+ * - UNDETERMINED is unmappable (excluded from mapping)
  *
  * Exported for use by C11 collector (collectD10EvidenceIds) to filter evidence IDs
  * before pushing to finalIds, ensuring C11 only cites identityKeys the mapper actually emits.
@@ -1593,7 +1612,7 @@ export function isD10StrengthMappable(
   strength: CareerD10QualificationStrength
 ): boolean {
   return strength === 'VERY_STRONG' || strength === 'STRONG' ||
-    strength === 'MODERATE' || strength === 'WEAK';
+    strength === 'MODERATE' || strength === 'WEAK' || strength === 'VERY_WEAK';
 }
 
 /**
@@ -1603,9 +1622,10 @@ export function isD10StrengthMappable(
  * STRONG → STRONG
  * MODERATE → MODERATE
  * WEAK → WEAK
+ * VERY_WEAK → WEAK (weakest citable strength; VERY_WEAK is real directional
+ *   evidence and must remain auditable rather than silently dropped)
  * UNAVAILABLE → exclude record (return null)
  * UNDETERMINED → exclude record (return null)
- * VERY_WEAK → exclude record (return null)
  * MIXED → exclude record (return null)
  *
  * Never infer strength from C11 confidence or another layer.
@@ -1621,8 +1641,8 @@ function mapDomainStrengthToEvidenceStrength(
     case 'MODERATE':
       return 'MODERATE';
     case 'WEAK':
-      return 'WEAK';
     case 'VERY_WEAK':
+      return 'WEAK';
     case 'UNDETERMINED':
     case 'MIXED':
       return null; // Exclude record
@@ -1638,7 +1658,8 @@ function mapDomainStrengthToEvidenceStrength(
  * STRONG → STRONG
  * MODERATE → MODERATE
  * WEAK → WEAK
- * VERY_WEAK → exclude record (return null)
+ * VERY_WEAK → WEAK (weakest citable strength; VERY_WEAK is real directional
+ *   evidence and must remain auditable rather than silently dropped)
  * UNDETERMINED → exclude record (return null)
  */
 function mapD10StrengthToEvidenceStrength(
@@ -1652,8 +1673,8 @@ function mapD10StrengthToEvidenceStrength(
     case 'MODERATE':
       return 'MODERATE';
     case 'WEAK':
-      return 'WEAK';
     case 'VERY_WEAK':
+      return 'WEAK';
     case 'UNDETERMINED':
       return null; // Exclude record
     default:

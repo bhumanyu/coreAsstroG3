@@ -1820,7 +1820,13 @@ function createA06Router(
 }
 
 function createA06Response(request: AiRequest, model = 'fake-model-v1'): AiResponse {
-  const evidenceId = request.context.career?.canonicalC11?.canonicalEvidenceIds[0]
+  // canonicalEvidenceIds[0] may be a CHALLENGE-polarity D10 record; cite the first
+  // canonical id that resolves as SUPPORTING evidence so the citation is grounded.
+  const evidenceId = request.context.career?.canonicalC11?.canonicalEvidenceIds.find((id) =>
+      request.context.evidence?.some(
+        (item) => item.identityKey === id && item.effect === 'SUPPORT'
+      )
+    )
     ?? request.context.wealth?.finalSynthesis?.evidenceIds[0]
     ?? request.traceabilityIds?.[0];
   return Object.freeze({
@@ -1864,7 +1870,13 @@ describe('A06 — AI execution independence and grounding', () => {
       expect.arrayContaining(canonicalEvidenceIds)
     );
     const canonicalC11 = capturedRequest?.context.career?.canonicalC11;
-    const c11EvidenceId = canonicalC11?.canonicalEvidenceIds[0];
+    // canonicalEvidenceIds[0] may now be a CHALLENGE-polarity D10 record; pick the
+    // first canonical id that resolves as SUPPORTING evidence for this citation.
+    const c11EvidenceId = canonicalC11?.canonicalEvidenceIds.find((id) =>
+      capturedRequest?.context.evidence.some(
+        (item) => item.identityKey === id && item.effect === 'SUPPORT'
+      )
+    );
     if (c11EvidenceId) {
       expect(capturedRequest?.traceabilityIds).toContain(c11EvidenceId);
       expect(canonicalC11?.canonicalEvidenceIds.filter((id) => id === c11EvidenceId))
@@ -2342,7 +2354,11 @@ describe('A06 — AI execution independence and grounding', () => {
       lifeAnalysis: options.lifeAnalysis,
       temporalState: options.temporalState
     });
-    const canonicalId = context.career?.canonicalC11?.canonicalEvidenceIds[0];
+    // canonicalEvidenceIds[0] may be a CHALLENGE-polarity D10 record; select the
+    // first canonical id that resolves as SUPPORTING evidence for this citation.
+    const canonicalId = context.career?.canonicalC11?.canonicalEvidenceIds.find((id) =>
+      context.evidence.some((item) => item.identityKey === id && item.effect === 'SUPPORT')
+    );
     expect(canonicalId).toBeTruthy();
     if (!canonicalId) return;
 

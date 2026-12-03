@@ -1088,7 +1088,11 @@ describe('P2-11G Canonical Career Foundation Builder', () => {
         effect,
         evidenceIds
       }))).toEqual([
-        { period: 'MD', effect: 'INSUFFICIENT_DATA', evidenceIds: [] },
+        {
+          period: 'MD',
+          effect: 'UNKNOWN',
+          evidenceIds: ['CAREER_DASHA:MD:JUPITER:PRIMARY_DRIVER:DOES_NOT_ACTIVATE']
+        },
         {
           period: 'AD',
           effect: 'UNKNOWN',
@@ -1102,10 +1106,11 @@ describe('P2-11G Canonical Career Foundation Builder', () => {
       ]);
 
       // Compare evidence set (count and IDs)
-      expect(interpretation.evidence.length).toBe(GOLDEN_C11_BASELINE.evidenceCount + 2);
+      expect(interpretation.evidence.length).toBe(GOLDEN_C11_BASELINE.evidenceCount + 3);
       const currentEvidenceIds = interpretation.evidence.map(e => e.id).sort();
       expect(currentEvidenceIds).toEqual([
         ...GOLDEN_C11_BASELINE.evidenceIds,
+        'CAREER_DASHA:MD:JUPITER:PRIMARY_DRIVER:DOES_NOT_ACTIVATE',
         'CAREER_DASHA:AD:SATURN:MODIFIER:DOES_NOT_ACTIVATE',
         'CAREER_DASHA:PD:SATURN:REFINEMENT:DOES_NOT_ACTIVATE'
       ].sort());
@@ -1119,9 +1124,9 @@ describe('P2-11G Canonical Career Foundation Builder', () => {
           natalStrength: GOLDEN_C11_BASELINE.canonicalC11Synthesis.natalStrength,
           d10Direction: GOLDEN_C11_BASELINE.canonicalC11Synthesis.d10Direction,
           d10Effect: GOLDEN_C11_BASELINE.canonicalC11Synthesis.d10Effect,
-          dashaDirection: 'CHALLENGE',
-          dashaEffect: 'CHALLENGES',
-          timingStatus: 'CHALLENGED',
+          dashaDirection: GOLDEN_C11_BASELINE.canonicalC11Synthesis.dashaDirection,
+          dashaEffect: GOLDEN_C11_BASELINE.canonicalC11Synthesis.dashaEffect,
+          timingStatus: GOLDEN_C11_BASELINE.canonicalC11Synthesis.timingStatus,
           currentPressure: 'LOW'
         });
       }
@@ -1139,6 +1144,7 @@ describe('P2-11G Canonical Career Foundation Builder', () => {
         direction
       }))).toEqual([
         { identityKey: 'CAREER_DASHA:AD:SATURN:MODIFIER', direction: 'NEUTRAL' },
+        { identityKey: 'CAREER_DASHA:MD:JUPITER:PRIMARY_DRIVER', direction: 'NEUTRAL' },
         { identityKey: 'CAREER_DASHA:PD:SATURN:REFINEMENT', direction: 'NEUTRAL' }
       ]);
     });

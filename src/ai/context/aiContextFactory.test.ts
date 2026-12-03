@@ -615,7 +615,15 @@ describe('AI Context Factory', () => {
     expect(context.career?.natalPromise).toBe(
       horoscope.themeInterpretationV2?.career?.careerNatalPromise.status
     );
+    // d10Relationship projects the canonical career interpretation's D10 confirmation.
+    // The legacy theme evaluator (vargaConfirmationStatus) uses a coarser D1-vs-D10
+    // model and may legitimately diverge from the canonical C10 qualification.
     expect(context.career?.d10Relationship).toBe(
+      career.vargaConfirmations.find((v) => v.varga === 'D10')?.relationship
+    );
+    expect([
+      'CONFIRMS', 'PARTIALLY_CONFIRMS', 'MODIFIES', 'CONFLICTS', 'UNAVAILABLE'
+    ]).toContain(
       horoscope.themeInterpretationV2?.career?.metadata.vargaConfirmationStatus
     );
 
