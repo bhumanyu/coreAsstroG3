@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "testedEngineSha": "d8a1b845011dd948fc87605d4b97eea81d1d0aad",
-  "reportCommitSha": "d8a1b845011dd948fc87605d4b97eea81d1d0aad",
-  "validationToolSha": "d8a1b845011dd948fc87605d4b97eea81d1d0aad",
-  "fixtureSetSha256": "53d59c1f5b3f83c6a5f1ddcb05b3ddf2a2a096db86ddd87a6f5a34dd18aeb88a",
-  "releasePolicySha256": "3d7fd923b799bafef73964ce2c5b1ff01b81495728b3783163eaef62fd1e3f7c",
+  "testedEngineSha": "cb69190483cc6cfa1a0fde9a09e8fc27195d62a7",
+  "reportCommitSha": "cb69190483cc6cfa1a0fde9a09e8fc27195d62a7",
+  "validationToolSha": "cb69190483cc6cfa1a0fde9a09e8fc27195d62a7",
+  "fixtureSetSha256": "91497b77265f54acf6b3bc2639a894f7b78078da340e3f9607030cbbf8fff80c",
+  "releasePolicySha256": "d98dddcd4269553bbfc884335a0bc08352c910dc178be3a5374616cccfbed101",
   "captureArtifactHashes": {
     "boundaryVectors": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
     "dashaTimelines": "d6d9a28e5cb9c8fa9e8cc46f15c99d5ef6bb1ffde913114ba7183bd337a9b232",
@@ -15,10 +15,10 @@
     "platform": "win32",
     "arch": "x64"
   },
-  "invocationId": "6349d7f0c3ad212fec0fd4ebb8a7be8898c230b6c23fad88e2e3aafc160e30b4",
+  "invocationId": "a30684d094f605ec5464163e23ac77ca75dba6df89026e50b7a8eb0cd00d0400",
   "command": {
-    "startedAt": 1796398401323,
-    "finishedAt": 1796398403801
+    "startedAt": 1796405248436,
+    "finishedAt": 1796405250932
   },
   "status": "FAIL",
   "perTrackTotals": [
@@ -4765,19 +4765,7 @@
       "status": "PASS"
     },
     {
-      "fixtureId": "DASHA-BI-001",
-      "status": "PASS"
-    },
-    {
       "fixtureId": "DASHA-BI-003",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-BI-003",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-BI-005",
       "status": "PASS"
     },
     {
@@ -4789,19 +4777,7 @@
       "status": "PASS"
     },
     {
-      "fixtureId": "DASHA-BI-007",
-      "status": "PASS"
-    },
-    {
       "fixtureId": "DASHA-BI-009",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-BI-009",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-BI-011",
       "status": "PASS"
     },
     {
@@ -4813,19 +4789,7 @@
       "status": "PASS"
     },
     {
-      "fixtureId": "DASHA-BI-013",
-      "status": "PASS"
-    },
-    {
       "fixtureId": "DASHA-BI-015",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-BI-015",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-BI-017",
       "status": "PASS"
     },
     {
@@ -4837,27 +4801,11 @@
       "status": "PASS"
     },
     {
-      "fixtureId": "DASHA-BI-019",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-BI-021",
-      "status": "PASS"
-    },
-    {
       "fixtureId": "DASHA-BI-021",
       "status": "PASS"
     },
     {
       "fixtureId": "DASHA-BI-023",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-BI-023",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-BI-025",
       "status": "PASS"
     },
     {
@@ -4893,19 +4841,7 @@
       "status": "PASS"
     },
     {
-      "fixtureId": "DASHA-MB-01-AFTER",
-      "status": "PASS"
-    },
-    {
       "fixtureId": "DASHA-MB-01-BEFORE",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-01-BEFORE",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-02-AFTER",
       "status": "PASS"
     },
     {
@@ -4917,19 +4853,7 @@
       "status": "PASS"
     },
     {
-      "fixtureId": "DASHA-MB-02-BEFORE",
-      "status": "PASS"
-    },
-    {
       "fixtureId": "DASHA-MB-03-AFTER",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-03-AFTER",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-03-BEFORE",
       "status": "PASS"
     },
     {
@@ -4941,19 +4865,7 @@
       "status": "PASS"
     },
     {
-      "fixtureId": "DASHA-MB-04-AFTER",
-      "status": "PASS"
-    },
-    {
       "fixtureId": "DASHA-MB-04-BEFORE",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-04-BEFORE",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-05-AFTER",
       "status": "PASS"
     },
     {
@@ -4965,19 +4877,7 @@
       "status": "PASS"
     },
     {
-      "fixtureId": "DASHA-MB-05-BEFORE",
-      "status": "PASS"
-    },
-    {
       "fixtureId": "DASHA-MB-06-AFTER",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-06-AFTER",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-06-BEFORE",
       "status": "PASS"
     },
     {
@@ -4989,19 +4889,7 @@
       "status": "PASS"
     },
     {
-      "fixtureId": "DASHA-MB-07-AFTER",
-      "status": "PASS"
-    },
-    {
       "fixtureId": "DASHA-MB-07-BEFORE",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-07-BEFORE",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-08-AFTER",
       "status": "PASS"
     },
     {
@@ -5013,19 +4901,7 @@
       "status": "PASS"
     },
     {
-      "fixtureId": "DASHA-MB-08-BEFORE",
-      "status": "PASS"
-    },
-    {
       "fixtureId": "DASHA-MB-09-AFTER",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-09-AFTER",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-09-BEFORE",
       "status": "PASS"
     },
     {
@@ -5037,19 +4913,7 @@
       "status": "PASS"
     },
     {
-      "fixtureId": "DASHA-MB-10-AFTER",
-      "status": "PASS"
-    },
-    {
       "fixtureId": "DASHA-MB-10-BEFORE",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-10-BEFORE",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-11-AFTER",
       "status": "PASS"
     },
     {
@@ -5061,19 +4925,7 @@
       "status": "PASS"
     },
     {
-      "fixtureId": "DASHA-MB-11-BEFORE",
-      "status": "PASS"
-    },
-    {
       "fixtureId": "DASHA-MB-12-AFTER",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-12-AFTER",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-12-BEFORE",
       "status": "PASS"
     },
     {
@@ -5085,19 +4937,7 @@
       "status": "PASS"
     },
     {
-      "fixtureId": "DASHA-MB-13-AFTER",
-      "status": "PASS"
-    },
-    {
       "fixtureId": "DASHA-MB-13-BEFORE",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-13-BEFORE",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-14-AFTER",
       "status": "PASS"
     },
     {
@@ -5109,19 +4949,7 @@
       "status": "PASS"
     },
     {
-      "fixtureId": "DASHA-MB-14-BEFORE",
-      "status": "PASS"
-    },
-    {
       "fixtureId": "DASHA-MB-15-AFTER",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-15-AFTER",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-15-BEFORE",
       "status": "PASS"
     },
     {
@@ -5133,19 +4961,7 @@
       "status": "PASS"
     },
     {
-      "fixtureId": "DASHA-MB-16-AFTER",
-      "status": "PASS"
-    },
-    {
       "fixtureId": "DASHA-MB-16-BEFORE",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-16-BEFORE",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-17-AFTER",
       "status": "PASS"
     },
     {
@@ -5157,19 +4973,7 @@
       "status": "PASS"
     },
     {
-      "fixtureId": "DASHA-MB-17-BEFORE",
-      "status": "PASS"
-    },
-    {
       "fixtureId": "DASHA-MB-18-AFTER",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-18-AFTER",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-18-BEFORE",
       "status": "PASS"
     },
     {
@@ -5181,19 +4985,7 @@
       "status": "PASS"
     },
     {
-      "fixtureId": "DASHA-MB-19-AFTER",
-      "status": "PASS"
-    },
-    {
       "fixtureId": "DASHA-MB-19-BEFORE",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-19-BEFORE",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-20-AFTER",
       "status": "PASS"
     },
     {
@@ -5205,19 +4997,7 @@
       "status": "PASS"
     },
     {
-      "fixtureId": "DASHA-MB-20-BEFORE",
-      "status": "PASS"
-    },
-    {
       "fixtureId": "DASHA-MB-21-AFTER",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-21-AFTER",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-21-BEFORE",
       "status": "PASS"
     },
     {
@@ -5229,19 +5009,7 @@
       "status": "PASS"
     },
     {
-      "fixtureId": "DASHA-MB-22-AFTER",
-      "status": "PASS"
-    },
-    {
       "fixtureId": "DASHA-MB-22-BEFORE",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-22-BEFORE",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-23-AFTER",
       "status": "PASS"
     },
     {
@@ -5253,19 +5021,7 @@
       "status": "PASS"
     },
     {
-      "fixtureId": "DASHA-MB-23-BEFORE",
-      "status": "PASS"
-    },
-    {
       "fixtureId": "DASHA-MB-24-AFTER",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-24-AFTER",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-24-BEFORE",
       "status": "PASS"
     },
     {
@@ -5277,19 +5033,7 @@
       "status": "PASS"
     },
     {
-      "fixtureId": "DASHA-MB-25-AFTER",
-      "status": "PASS"
-    },
-    {
       "fixtureId": "DASHA-MB-25-BEFORE",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-25-BEFORE",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-26-AFTER",
       "status": "PASS"
     },
     {
@@ -5301,19 +5045,7 @@
       "status": "PASS"
     },
     {
-      "fixtureId": "DASHA-MB-26-BEFORE",
-      "status": "PASS"
-    },
-    {
       "fixtureId": "DASHA-MB-27-AFTER",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-27-AFTER",
-      "status": "PASS"
-    },
-    {
-      "fixtureId": "DASHA-MB-27-BEFORE",
       "status": "PASS"
     },
     {
@@ -204005,5 +203737,5 @@
       "unit": "period"
     }
   ],
-  "reportSha256": "9c52a6ca792f7f779b0eca50d9c386310f473aaa106373fde0ea295a1254076c"
+  "reportSha256": "d2ac87996dc95916c691cdfa7cd00b3c550cd8ef184c8324f25d2ec58b791144"
 }

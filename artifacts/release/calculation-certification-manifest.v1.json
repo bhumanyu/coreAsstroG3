@@ -12,8 +12,8 @@
       "reportCommitSha"
     ]
   },
-  "testedEngineSha": "d8a1b845011dd948fc87605d4b97eea81d1d0aad",
-  "validationToolSha": "d8a1b845011dd948fc87605d4b97eea81d1d0aad",
+  "testedEngineSha": "cb69190483cc6cfa1a0fde9a09e8fc27195d62a7",
+  "validationToolSha": "cb69190483cc6cfa1a0fde9a09e8fc27195d62a7",
   "ciRunId": null,
   "validationCommand": "npm run parity",
   "toolchain": {
@@ -27,11 +27,11 @@
   "inputFiles": [
     {
       "path": "artifacts/release/calculation-parity-report.v1.json",
-      "sha256": "dd8402e27e131ad292ab76add31b111396a0dca07f98fa89b3006a6da3e6f71e"
+      "sha256": "e749f256682b015e598e3892a29ce2b9eb10243a2fc5001e0b1f19d429fd3b9c"
     },
     {
       "path": "docs/release/release-policy.json",
-      "sha256": "3d7fd923b799bafef73964ce2c5b1ff01b81495728b3783163eaef62fd1e3f7c"
+      "sha256": "d98dddcd4269553bbfc884335a0bc08352c910dc178be3a5374616cccfbed101"
     },
     {
       "path": "tools/gate0/approvals.json",
@@ -61,5 +61,5 @@
     "tools/gate0/dasha-verification.v1.json",
     "tools/gate0/reports/dasha-verification.v1.json"
   ],
-  "manifestSha256": "e2f18ffea61763677e76b3c0bcd74c3b88d1b7906bc883a52c559f3533cb9c3e"
+  "manifestSha256": "d85f32e845e433ac764aa459279213ab0a7c743486a154b2513f3e0ffc7d0825"
 }
