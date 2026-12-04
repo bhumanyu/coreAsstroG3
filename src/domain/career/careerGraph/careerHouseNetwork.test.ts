@@ -546,12 +546,6 @@ describe('CareerHouseNetwork', () => {
       expect(network).not.toHaveProperty('confidence');
     });
 
-    it('network representation does not perform semantic pattern classification', () => {
-      // This is verified by the source code structure - the module files
-      // do not contain semantic pattern classification logic
-      // This is a structural requirement that is enforced at compile time
-      expect(true).toBe(true);
-    });
   });
 
   describe('Canonical Planet Ordering', () => {

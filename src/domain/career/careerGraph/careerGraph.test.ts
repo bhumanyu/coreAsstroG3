@@ -621,12 +621,6 @@ describe('CareerAstroGraph', () => {
       }
     });
 
-    it('module does not import careerFinalSynthesis/careerDasha/careerD10/timing', () => {
-      // This is verified by the source code structure - the module files
-      // do not contain imports for these modules (verified by inspection)
-      // This is a structural requirement that is enforced at compile time
-      expect(true).toBe(true);
-    });
   });
 
   describe('Real-Engine Integration', () => {

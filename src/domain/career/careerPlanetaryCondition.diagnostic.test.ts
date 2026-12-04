@@ -239,7 +239,11 @@ function printConditionResult(
   }
 }
 
-function runFixture(label: string, birthDetails: BirthDetails): void {
+function runFixture(label: string, birthDetails: BirthDetails): {
+  readonly conditionCount: number;
+  readonly crossCheckMatched: number;
+  readonly crossCheckTotal: number;
+} {
   console.log(`\n########## FIXTURE: ${label} ##########`);
   console.log(`birthDetails: ${JSON.stringify(birthDetails)}`);
 
@@ -318,6 +322,8 @@ function runFixture(label: string, birthDetails: BirthDetails): void {
   console.log(
     `foundation participant conditionSource cross-check: ${crossCheckMatched}/${crossCheckTotal} content-identical to C6 output records`
   );
+
+  return { conditionCount: condition.length, crossCheckMatched, crossCheckTotal };
 }
 
 describe('Career Planetary Condition — C6 live-chart diagnostic', () => {
@@ -326,8 +332,9 @@ describe('Career Planetary Condition — C6 live-chart diagnostic', () => {
       ['CANONICAL_BIRTH_DETAILS (Patna)', CANONICAL_BIRTH_DETAILS],
       ['VAISHALI_BIRTH_DETAILS (Vaishali, Bihar)', VAISHALI_BIRTH_DETAILS]
     ] as const) {
-      runFixture(label, birthDetails);
+      const result = runFixture(label, birthDetails);
+      expect(result.conditionCount).toBe(PLANET_ORDER.length);
+      expect(result.crossCheckMatched).toBe(result.crossCheckTotal);
     }
-    expect(true).toBe(true);
   });
 });

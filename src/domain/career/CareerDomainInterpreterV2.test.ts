@@ -2725,16 +2725,6 @@ describe('CareerDomainInterpreterV2', () => {
         }
       });
 
-      // Test cases for mapC11DirectionToLegacyVarga
-      // Since the mapper is internal, we document the invariants in P2-08D-CANONICAL-C11.md
-      // MIXED, NEUTRAL, UNAVAILABLE all map to UNAVAILABLE (lossy collapse in legacy schema)
-      it('mapC11DirectionToLegacyVarga lossy collapse is documented', () => {
-        // This test documents the invariant that MIXED, NEUTRAL, and UNAVAILABLE
-        // are indistinguishable in the legacy varga schema (all map to UNAVAILABLE)
-        // The full distinction remains in canonicalC11Result.d10Direction
-        // See P2-08D-CANONICAL-C11.md section "Lossy State Collapse in Trace Adapter"
-        expect(true).toBe(true); // Placeholder test for documentation reference
-      });
     });
   });
 
