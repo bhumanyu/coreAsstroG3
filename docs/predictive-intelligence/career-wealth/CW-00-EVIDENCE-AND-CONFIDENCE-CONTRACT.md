@@ -1,7 +1,7 @@
 # CW-00 — Evidence and Confidence Contract
 
-**Contract:** [CW-00 Programme Contract](CW-00-PROGRAMME-CONTRACT.md), v1.0.0
-**Base SHA:** `85f98642ebef44f6f41c6b45c0273fbb5bc818c4`
+**Contract:** [CW-00 Programme Contract](CW-00-PROGRAMME-CONTRACT.md), v1.1.0
+**Base SHA:** `6cab11600c1809be86f5db8767b762697ed8bb55`
 
 ## 1. Evidence state vocabulary
 
@@ -31,9 +31,24 @@ The repository already distinguishes release-gate status (`PASS`, `FAIL`, `BLOCK
 
 ## 3. Confidence contract
 
-- Confidence describes evidence completeness/quality under an approved, versioned domain policy; it is not promise strength, astrological effect, risk severity, or an outcome probability.
-- Confidence must be derived deterministically from the approved evidence contract and source metadata. Expose relevant missing-source, provenance, and conflict reasons.
-- Until a validation owner approves a confidence contract, use `NOT_ASSESSED`; do not invent weights, thresholds, numeric confidence values, or percentage estimates.
+Report four independent confidence dimensions separately:
+
+| Dimension | Meaning |
+|---|---|
+| **Coverage** | Which required evidence families were evaluated, and which remain missing, unavailable, blocked, or excluded. |
+| **Evidence strength** | The support indicated by evidence under the approved domain rules; it is not a synonym for evidence count or promise strength. |
+| **Corroboration** | Support from genuinely independent sources after semantic/root-identity deduplication. Repeated occurrences of one root are not independent corroboration. |
+| **Contradiction** | Valid opposing facts/evidence retained with their provenance and conflict status. Missing evidence is not contradiction. |
+
+These dimensions must be separately reported and **must not be collapsed into one score**. Phase 4 owns the per-dimension derivation contract: the domain owners and validation owner must approve its evidence inputs, status meaning, conflict treatment, and any aggregation policy before implementation. Until then, each dimension is `NOT_ASSESSED` where its derivation is not approved.
+
+Examples:
+
+- **Strong promise + incomplete Dasha evidence does not equal a low-confidence promise.** Preserve the strong C11 promise if its own evidence supports it; report Dasha coverage/activation as incomplete separately. Do not let a Dasha evidence gap silently downgrade natal promise.
+- **High coverage does not equal strong promise.** All required families may have been evaluated while their evidence is neutral, mixed, or adverse; coverage says what was evaluated, not what conclusion the evidence supports.
+
+- The four-measure profile describes evidence coverage and quality under an approved, versioned domain policy; it is not promise strength, astrological effect, risk severity, or an outcome probability.
+- Until a validation owner approves the relevant derivation contract, use `NOT_ASSESSED`; do not invent weights, thresholds, numeric confidence values, or percentage estimates.
 - No numerical confidence weights or probability percentages may be introduced without an approved validation contract with rationale, calibration/validation method, source coverage, limitations, and owner sign-off.
 - Missing or unavailable evidence is never automatically adverse evidence and never silently increases confidence.
 - Career sustainability is `NOT_ASSESSED` absent its approved continuity/repeatability evidence family. It must not be inferred from Career promise, D10, expression, a single event, or activation.

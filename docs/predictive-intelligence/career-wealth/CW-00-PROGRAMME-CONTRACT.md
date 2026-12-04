@@ -1,8 +1,8 @@
 # CW-00 — Career & Wealth Predictive Intelligence Programme Contract
 
-**Contract version:** CW-00 v1.0.0
+**Contract version:** CW-00 v1.1.0
 **Base branch:** `main`
-**Exact base SHA:** `85f98642ebef44f6f41c6b45c0273fbb5bc818c4`
+**Exact base SHA:** `6cab11600c1809be86f5db8767b762697ed8bb55`
 **Contract status:** Draft for domain, architecture, and validation-owner approval
 **Scope:** Governance and evidence contract only; no capability is activated by this document.
 
@@ -20,30 +20,42 @@ This contract does not implement CW-01 through CW-08, alter a chart calculation,
 
 ## 2. Analytical dimensions
 
+The inventory below describes analytical questions, not separate synthesis authorities. CW-01, CW-02, and Phase 4 must either define each conclusion with an approved evidence contract or explicitly report `NOT_ASSESSED`; they must never fill a gap by inference. `DEFINED` means an existing domain contract/authority is identified, not that predictive validity or release readiness has been established. `PARTIAL` means existing work covers only a bounded part of the dimension. These dimension labels are contract-status descriptions, not release-gate results.
+
 ### Career
 
-Career analytical outputs remain distinct:
+| Analytical dimension | Scope | Current contract status |
+|---|---|---|
+| **Promise** | Natal vocational promise and its direction/strength. | **DEFINED** — C11 remains the sole final Career authority. |
+| **Professional orientation** | Profession/pathway orientation from approved Career evidence. | **PARTIAL** — existing B04 profession-ranking work is bounded; no broader CW-00 orientation measure is approved. Any unsupported aspect is `NOT_ASSESSED`. |
+| **Employment/service** | Employment or service pathway potential, distinct from independent/business potential. | **PARTIAL** — B05 compares explicit pathway candidates; it is not an execution, suitability, or personal-preference verdict. |
+| **Independent/business (dual potential)** | Independent/business pathway and its comparison with employment/service, including conditional dual potential. | **PARTIAL** — B05 pathway comparison is bounded; missing mode evidence is not unsuitability. |
+| **Leadership/authority** | Leadership or authority indications, if supported by an approved evidence contract. | **NOT_ASSESSED** as a separate CW-00 conclusion pending that contract. |
+| **Growth** | Career growth or advancement indications. | **NOT_ASSESSED** pending an approved dimension-specific evidence contract. |
+| **Stability** | Career continuity or stability indications, separate from promise. | **NOT_ASSESSED** pending an approved dimension-specific evidence contract; it is not a sustainability proxy. |
+| **Change** | Career change or transition indications. | **NOT_ASSESSED** pending an approved dimension-specific evidence contract. |
+| **Obstacles** | Evidence of Career obstacles or adverse conditions. | **NOT_ASSESSED** as an independent dimension until evidence scope and conflict rules are approved; missing evidence is not an obstacle. |
+| **Timing** | Canonical-period candidate windows and their source evidence. | **DEFINED, BOUNDED** — timing guarantee is `NONE`; event-specific claims require their own validation and release approval. |
+| **Sustainability** | Continuity/repeatability over time. | **NOT_ASSESSED** until its domain-owned evidence family and validation contract are approved. Never infer it from promise, one event, expression, activation, or D10. |
 
-- **Promise:** natal structural direction and strength; canonical final conclusion remains C11.
-- **Activation:** whether validated Dasha evidence activates an already-established Career promise; activation cannot create natal promise.
-- **Sustainability:** continuity or repeatability. This is `NOT_ASSESSED` until a domain-owned evidence family and validation contract exist; it must not be inferred from promise, a single event, expression, or D10.
-- **Risk:** traceable adverse, mixed, and non-activation evidence. Missing evidence is not adverse evidence.
-- **Timing:** candidate windows may preserve canonical source-period dates, but they are not guarantees. Timing guarantee is `NONE`.
-
-D1 establishes natal promise. D10 is refinement/qualification of an established D1 Career indication only; D10 never establishes a Career mechanism or unsupported natal promise. Confidence and evidence coverage are separate from promise strength and are not an additional Career outcome.
+C11 remains the sole final Career authority; these dimensions are not new final-synthesis authorities. D1 establishes natal promise. D10 is refinement/qualification of an established D1 Career indication only; D10 never establishes a Career mechanism or unsupported natal promise. Confidence and evidence coverage remain distinct from promise strength.
 
 ### Wealth
 
-Wealth reasoning keeps four distinct astrological dimensions:
+| Analytical dimension | Scope | Current contract status |
+|---|---|---|
+| **Promise** | D1 Wealth promise across the canonical Wealth evidence model. | **DEFINED** — CW-05 remains the sole final Wealth authority. |
+| **Income** | Astrological indication only; never an assertion of actual income. | **NOT_ASSESSED** pending an approved dimension-specific evidence contract. Actual income is C01 financial fact data only. |
+| **Accumulation** | Astrological accumulation indication. | **DEFINED** in the CW-05 four-dimension model. Any D2-dependent qualifier remains `UNAVAILABLE`; D2 cannot create or upgrade D1 promise. |
+| **Gains** | Astrological gains indication. | **DEFINED** in the CW-05 four-dimension model. Any D2-dependent qualifier remains `UNAVAILABLE`; event-specific timing is not implied. |
+| **Fortune** | Astrological fortune indication. | **DEFINED** in the CW-05 four-dimension model; it does not establish a real-world financial fact. |
+| **Assets** | Astrological indication only; never an assertion of ownership or value. | **NOT_ASSESSED** pending an approved dimension-specific evidence contract. Actual assets/ownership are C01 financial fact data only. |
+| **Speculation** | Astrological propensity indication only. | **DEFINED, BOUNDED** — not actual exposure/history, financial capacity, suitability, a signal, probability, or recommendation. |
+| **Risk** | Domain-owned risk evidence and its limitations. | **DEFINED, BOUNDED** — it is not a probability, investment suitability, or a personal financial-risk verdict. |
+| **Stability** | Wealth stability or preservation indication. | **NOT_ASSESSED** pending an approved dimension-specific evidence contract. |
+| **Timing** | Candidate periods for validated Wealth activation or lifecycle evidence. | **UNVALIDATED for C04-dependent lifecycle timing** — C04 categories remain release-disabled; other source-period labels are not event claims. Timing guarantee is `NONE`. |
 
-- **Accumulation**
-- **Gains**
-- **Fortune**
-- **Speculation**
-
-Evidence and strength in one dimension do not transfer to another. Natal promise, Dasha activation, transit timing, divisional confirmation, confidence, and completeness remain separate. CW-05 is the sole final Wealth synthesis authority. D2 remains `UNAVAILABLE` in canonical Wealth reasoning until its calculation and interpretation gates pass. C04 lifecycle categories remain `UNVALIDATED` and `releaseEnabled: false`; no event-specific lifecycle candidate is authorized.
-
-Financial facts are a separate C01 namespace. Chart placements cannot establish income, savings, assets, ownership, debt, inheritance receipt, liquidity, net worth, cash flow, actual exposure, trading history, realized gain/loss, or financial capacity. Speculative propensity is not exposure, suitability, a probability, or a recommendation. CW-00 authorizes no investment or trading advice.
+CW-05 remains the sole final Wealth authority. D2-dependent dimensions or qualifiers remain `UNAVAILABLE` until the calculation and interpretation gates pass; this does not by itself replace or downgrade a valid D1/CW-05 result. C04-dependent lifecycle timing remains `UNVALIDATED`, with all current categories `releaseEnabled: false`. Financial facts remain in the separate C01 namespace. Chart placements cannot establish actual income, savings, assets, ownership, debt, inheritance receipt, liquidity, net worth, cash flow, actual exposure, trading history, realized gain/loss, or financial capacity. CW-00 authorizes no investment or trading advice.
 
 ## 3. Canonical domain ownership and synthesis
 
@@ -73,8 +85,6 @@ These are source-grounded constraints at the base SHA above, not fixes or approv
 
 - [P2-07B](../../career/phase2/P2-07B-PARTICIPANT-ROLES.md) marks participant roles `IMPLEMENTED — VERIFICATION PENDING`; its adverse-edge source is `DEFERRED` pending a frozen P2-06 taxonomy. Its explicit rule is that natural maleficence alone never produces `CHALLENGING`.
 - [P2-07C](../../career/phase2/P2-07C-MECHANISM-MODEL.md) marks the mechanism model `IMPLEMENTED — VERIFICATION PENDING` and constrains D10 to refinement.
-- The [G0-A parity report](../../career/audit/GATE-0-PARITY-REPORT.md) reports an approved fixture set, while the current [calculation validation matrix](../../release/CALCULATION_VALIDATION_MATRIX.md), [product acceptance matrix](../../product/PRODUCT_COMPLETION_ACCEPTANCE_MATRIX.md), and [release policy](../../release/release-policy.json) retain blocked calculation/reference-parity claims. These records are inconsistent. Phase 0 must reconcile exact-revision evidence and policy; CW-00 does not choose, rewrite, or promote either status.
-- The [Gate-1 audit](../../career/audit/GATE-1-POST-GATE-0-ACCEPTANCE-AUDIT.md) records G07 owner authorization on 2026-11-22, while the [P2-07D decision request](../../career/phase2/P2-07D-NON-DUSTHANA-MECHANISM-DECISION-REQUEST.md) still says no owner approval is recorded. Reconcile this record before relying on it. It is not approval of the separate P2-06 adverse-edge taxonomy, and G07 production acceptance remains blocked in the audit.
 - `careerDashaPlanetarySynthesis.ts` documents that the legacy synthesis path remains in production pending convergence; the CW-09 path documents a stricter Career-linkage gate. Convergence is not assumed complete.
 - `careerDashaActivationRules.ts` retains explicit missing/partial-condition and qualified-aspect guards. These guards are not permission to weaken selected-period insufficiency rules.
 - Open defects to carry unchanged into implementation planning:
@@ -85,6 +95,30 @@ These are source-grounded constraints at the base SHA above, not fixes or approv
   - Career and Wealth reasoning hierarchies retain TODOs for true per-planet Dasha domain synthesis and rich transit target/strength/role modeling.
 
 None of these findings authorizes a code change in this documentation PR.
+
+### Discrepancy-resolution records
+
+These records are unresolved. CW-00 designates the owner and evidence required to resolve them but does not choose which existing status claim is correct. The named responsible owner is an accountable role; the individual assigned to that role must be recorded before the corresponding phase can exit.
+
+#### DREC-01 — Gate-0 fixture approval versus release status
+
+- **Assigned phase / dependency:** Phase 0; prerequisite to treating any calculation capability as release-certified.
+- **Responsible owner:** Phase 0 Calculation Validation Owner.
+- **Designated source-of-truth document:** [Calculation Validation Matrix](../../release/CALCULATION_VALIDATION_MATRIX.md) for the release-gate decision; [release-policy.json](../../release/release-policy.json) remains the machine-readable policy. The [G0-A parity report](../../career/audit/GATE-0-PARITY-REPORT.md) is evidence to reconcile, not a substituted gate decision.
+- **Exact revision to review:** Repository state `6cab11600c1809be86f5db8767b762697ed8bb55`; also review the G0-A report's declared `testedEngineSha` and `reportCommitSha` (`00147443060333a3d2d74acf6e1c95a4e6e6cb63`) and its fixture-set SHA-256 against the exact policy/matrix inventory.
+- **Evidence required:** Independently approved fixture manifest and provenance; exact fixture-set hash; source/convention and tolerance approvals; exact-candidate RG-09/RG-10 results and artifacts; a recorded reconciliation explaining the difference between the G0-A report's approval/readiness statements and the matrix/policy blocked claims.
+- **Final decision:** `UNRESOLVED` — do not promote calculation or release status based on either record alone.
+- **Approval date:** Not recorded.
+
+#### DREC-02 — G07 owner-approval record
+
+- **Assigned phase / dependency:** Phase 1; prerequisite to relying on the claimed G07 owner decision. This does not replace the separate P2-06 adverse-edge taxonomy approval.
+- **Responsible owner:** Phase 1 Career Domain Owner.
+- **Designated source-of-truth document:** [P2-07D Non-Dusthana Mechanism Decision Request](../../career/phase2/P2-07D-NON-DUSTHANA-MECHANISM-DECISION-REQUEST.md), updated with an auditable decision receipt; the [Gate-1 audit](../../career/audit/GATE-1-POST-GATE-0-ACCEPTANCE-AUDIT.md) is the conflicting status record to reconcile.
+- **Exact revision to review:** Repository state `6cab11600c1809be86f5db8767b762697ed8bb55`, including the P2-07D decision register and the Gate-1 audit's 2026-11-22 G07 authorization entry.
+- **Evidence required:** Owner identity and authority; signed or otherwise durable approval reference with date and exact scope; the family/evidence-contract decision; confirmation that the decision applies to G07 non-dusthana mechanism qualification and not to P2-06 adverse-edge semantics; separate evidence for G07 production acceptance.
+- **Final decision:** `UNRESOLVED` — the audit records authorization, but the decision request still reports none; production G07 acceptance remains separately blocked.
+- **Approval date:** Not reconciled. The audit-reported date is 2026-11-22; do not treat it as verified approval until the decision receipt is reconciled.
 
 ## 6. Mandatory prohibitions
 
