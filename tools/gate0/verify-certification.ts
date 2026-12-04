@@ -346,6 +346,8 @@ export async function independentlyVerifyCertification(
   const rg10 = gateEvaluation.rg10;
   const drec01 = approvalEvaluation.drec01;
   const parityStatus = (parity.status ?? 'NOT_RUN') as CertificationStatus;
+  if (parityStatus === 'FAIL') issues.push('PARITY_STATUS_FAIL');
+  if (inventory.failed > 0) issues.push(`INVENTORY_FAILED_FIXTURES:${inventory.failed}`);
   let status: CertificationStatus;
   if (issues.length > 0) {
     status = 'FAIL';
