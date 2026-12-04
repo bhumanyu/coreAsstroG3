@@ -1,6 +1,5 @@
 {
   "schemaVersion": 1,
-  "generatedAtTool": "tools/gate0/capture-dasha-timelines.ts",
   "engineCommitSha": "e257193197472479db978e503fe8fc4c33c94ae3",
   "icuVersion": "74.2",
   "files": {
@@ -197,8 +196,8 @@
       "status": "CAPTURED"
     },
     "boundary-vectors.v1.json": {
-      "sha256": "9a14f9d88577031dffda7c2350ce46230e8c1d7a189a187b06d3e7362a798a68",
-      "bytes": 465581,
+      "sha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "bytes": 463997,
       "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
       "status": "CAPTURED"
     },
@@ -527,10 +526,14 @@
       "status": "CAPTURED"
     },
     "dasha-timelines.v1.json": {
-      "sha256": "d38293a964c2fd7ef1ddc8700a5a59bb415e9b98a5c91fb9df6e2304679e0557",
-      "bytes": 2925406,
+      "sha256": "d6d9a28e5cb9c8fa9e8cc46f15c99d5ef6bb1ffde913114ba7183bd337a9b232",
+      "bytes": 3329461,
       "captureId": "CAPTURE-DASHA-TIMELINES-2026-12-04",
       "status": "CAPTURED"
     }
+  },
+  "generatedBy": {
+    "dasha-timelines.v1.json": "tools/gate0/capture-dasha-timelines.ts",
+    "boundary-vectors.v1.json": "tools/gate0/capture-boundary.ts"
   }
 }

@@ -19,4 +19,6 @@
 
 P0-02/P0-03 evidence may record calculation mismatch or incompleteness, but this record remains UNRESOLVED until a Phase 0 Calculation Validation Owner provides actual manifest approval evidence.
 
+The fixture-set SHA `765363a51d94662bbb45e202701fac3827111f89f967f5b7a61b606d24d58c56` is not covered by the prior `6b9b935e…` approval and is pending fresh approval. This does not resolve DREC-01.
+
 Fixture-level `reviewer`, `captureMethod`, `captureDate`, and `toleranceUnit` describe capture metadata only. They do not constitute manifest-level owner approval. DREC-01 therefore remains UNRESOLVED until the Phase 0 Calculation Validation Owner provides actual approval evidence.

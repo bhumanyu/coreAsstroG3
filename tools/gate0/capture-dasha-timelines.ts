@@ -4,45 +4,81 @@ import { join } from 'node:path';
 import {
   calculateIndependentOracleTimeline,
   ORACLE_SEQUENCE,
-  type DashaLord
+  validateOracleCorpusCoverage,
+  type OracleCaptureCase
 } from './oracles/vimshottariOracle.ts';
 import { GATE0_ROOT } from './lib/util.ts';
 
 const CAPTURE_ID = 'CAPTURE-DASHA-TIMELINES-2026-12-04';
 const sourceVersion = '1.0.0';
-const fractions = [1, 0.5, 0.75, 0.1, 0.25, 0.875, 0.75, 1 / 3, 0.99];
-const moonLongitudes = [
-  0,
-  20,
-  36.66666666666667,
-  52,
-  63.333333333333336,
-  68.33333333333333,
-  83.33333333333333,
-  102.22222222222223,
-  106.8
-];
+const span = 360 / 27;
+const moonLongitudes = ORACLE_SEQUENCE.map((_, index) => index * span);
 
-const cases = ORACLE_SEQUENCE.map((startLord, index) => {
-  const birth = `2000-01-01T00:00:0${index % 10}.000Z`;
+const baseCases = ORACLE_SEQUENCE.map((_, index) => {
+  const birth = `2000-01-01T00:00:${String(index).padStart(2, '0')}.000Z`;
   const until = '2120-01-01T00:00:00.000Z';
-  const timeline = calculateIndependentOracleTimeline(
-    birth,
-    until,
-    startLord as DashaLord,
-    fractions[index]
-  );
+  const moon = moonLongitudes[index];
+  const timeline = calculateIndependentOracleTimeline(birth, until, moon);
   return {
-    caseId: `DASHA-TIMELINE-${index + 1}-${startLord}`,
+    caseId: `DASHA-TIMELINE-${index + 1}-${timeline.startLord}`,
     birthDateTime: birth,
     until,
-    moonSiderealLongitude: moonLongitudes[index],
-    startLord,
-    birthBalanceFraction: fractions[index],
+    moonSiderealLongitude: moon,
+    startLord: timeline.startLord,
+    birthBalanceFraction: timeline.birthBalanceFraction,
     nakshatraBoundaryCase: index < 3,
     timeline
   };
 });
+
+const boundaryCases = [
+  { caseId: 'DASHA-BOUNDARY-APPROX-ONE', moon: 0.000001, until: '2020-01-01T00:00:00Z' },
+  { caseId: 'DASHA-BOUNDARY-APPROX-ZERO', moon: 13.333333333333332 - 0.000001, until: '2020-01-01T00:00:00Z' },
+  { caseId: 'DASHA-BOUNDARY-EXACT', moon: 13.333333333333334, until: '2020-01-01T00:00:00Z' }
+].map((caseDef, index) => {
+  const birth = `2001-01-01T00:00:${String(index).padStart(2, '0')}.000Z`;
+  const timeline = calculateIndependentOracleTimeline(birth, caseDef.until, caseDef.moon);
+  return {
+    caseId: caseDef.caseId,
+    birthDateTime: birth,
+    until: caseDef.until,
+    moonSiderealLongitude: caseDef.moon,
+    startLord: timeline.startLord,
+    birthBalanceFraction: timeline.birthBalanceFraction,
+    nakshatraBoundaryCase: true,
+    timeline
+  };
+});
+
+const cutoffCases = [
+  { caseId: 'DASHA-CUTOFF-MD', until: '2007-01-01T00:00:00Z', moon: 0 },
+  { caseId: 'DASHA-CUTOFF-AD', until: '2001-08-01T00:00:00Z', moon: 20 },
+  { caseId: 'DASHA-CUTOFF-PD', until: '2000-08-01T00:00:00Z', moon: 40 }
+].map((caseDef, index) => {
+  const birth = `2000-01-01T00:00:${String(index).padStart(2, '0')}.000Z`;
+  const timeline = calculateIndependentOracleTimeline(birth, caseDef.until, caseDef.moon);
+  return {
+    caseId: caseDef.caseId,
+    birthDateTime: birth,
+    until: caseDef.until,
+    moonSiderealLongitude: caseDef.moon,
+    startLord: timeline.startLord,
+    birthBalanceFraction: timeline.birthBalanceFraction,
+    nakshatraBoundaryCase: false,
+    cutoffLevel: caseDef.caseId.endsWith('PD') ? 'PD' : caseDef.caseId.endsWith('AD') ? 'AD' : 'MD',
+    timeline
+  };
+});
+
+const cases: readonly OracleCaptureCase[] = [
+  ...baseCases,
+  ...boundaryCases,
+  ...cutoffCases
+] as readonly OracleCaptureCase[];
+const corpusIssues = validateOracleCorpusCoverage(cases);
+if (corpusIssues.length > 0) {
+  throw new Error(`Independent Dasha corpus incomplete: ${corpusIssues.join(', ')}`);
+}
 
 const artifact = {
   schemaVersion: 1,
@@ -70,10 +106,15 @@ writeFileSync(
 const manifestPath = join(GATE0_ROOT, 'captures/manifest.json');
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
   generatedAtTool?: string;
+  generatedBy?: Record<string, string>;
   files: Record<string, unknown>;
 };
 const captureBytes = readFileSync(capturePath);
 manifest.generatedAtTool = 'tools/gate0/capture-dasha-timelines.ts';
+manifest.generatedBy = {
+  ...(manifest.generatedBy ?? {}),
+  'dasha-timelines.v1.json': 'tools/gate0/capture-dasha-timelines.ts'
+};
 manifest.files['dasha-timelines.v1.json'] = {
   sha256: createHash('sha256').update(captureBytes).digest('hex'),
   bytes: captureBytes.byteLength,

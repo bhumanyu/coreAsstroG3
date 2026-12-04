@@ -23,7 +23,46 @@ export interface OraclePeriod {
 
 export interface OracleTimeline {
   readonly startLord: DashaLord;
+  readonly birthBalanceFraction: number;
   readonly periods: readonly OraclePeriod[];
+}
+
+export interface OracleCaptureCase {
+  readonly caseId: string;
+  readonly birthDateTime: string;
+  readonly until: string;
+  readonly moonSiderealLongitude: number;
+  readonly startLord: DashaLord;
+  readonly birthBalanceFraction: number;
+  readonly nakshatraBoundaryCase: boolean;
+  readonly cutoffLevel?: 'MD' | 'AD' | 'PD';
+  readonly timeline: OracleTimeline;
+}
+
+export function validateOracleCorpusCoverage(cases: readonly OracleCaptureCase[]): readonly string[] {
+  const issues: string[] = [];
+  const startLords = new Set(cases.map(caseItem => caseItem.startLord));
+  for (const lord of ORACLE_SEQUENCE) {
+    if (!startLords.has(lord)) issues.push(`ORACLE_ROTATION_MISSING:${lord}`);
+  }
+  if (!cases.some(caseItem => caseItem.nakshatraBoundaryCase
+    && (caseItem.birthBalanceFraction <= 0.000001 || caseItem.birthBalanceFraction >= 0.999999))) {
+    issues.push('ORACLE_BOUNDARY_FRACTION_MISSING');
+  }
+  if (!cases.some(caseItem => Math.abs(caseItem.birthBalanceFraction - 1) < 1e-9)) {
+    issues.push('ORACLE_BALANCE_APPROX_ONE_MISSING');
+  }
+  if (!cases.some(caseItem =>
+    caseItem.birthBalanceFraction < 0.000001
+  )) {
+    issues.push('ORACLE_BALANCE_APPROX_ZERO_MISSING');
+  }
+  for (const level of ['MD', 'AD', 'PD'] as const) {
+    if (!cases.some(caseItem => caseItem.cutoffLevel === level)) {
+      issues.push(`ORACLE_CUTOFF_MISSING:${level}`);
+    }
+  }
+  return issues;
 }
 
 const DAY_MS = 86_400_000;
@@ -37,17 +76,20 @@ function sequenceFrom(startLord: DashaLord): readonly DashaLord[] {
 export function calculateIndependentOracleTimeline(
   birthIso: string,
   untilIso: string,
-  startLord: DashaLord,
-  birthBalanceFraction: number
+  moonSiderealLongitude: number
 ): OracleTimeline {
-  if (!Number.isFinite(birthBalanceFraction) || birthBalanceFraction <= 0 || birthBalanceFraction > 1) {
-    throw new RangeError('birthBalanceFraction must be within (0, 1]');
-  }
+  if (!Number.isFinite(moonSiderealLongitude)) throw new RangeError('Moon longitude must be finite');
   const birthMs = Date.parse(birthIso);
   const untilMs = Date.parse(untilIso);
   if (!Number.isFinite(birthMs) || !Number.isFinite(untilMs) || untilMs <= birthMs) {
     throw new RangeError('Oracle requires a valid birth/until interval');
   }
+  const span = 360 / 27;
+  const normalized = ((moonSiderealLongitude % 360) + 360) % 360;
+  const nakshatraIndex = Math.floor((normalized + 1e-12) / span);
+  const startLord = ORACLE_SEQUENCE[nakshatraIndex % ORACLE_SEQUENCE.length];
+  const offset = normalized - nakshatraIndex * span;
+  const birthBalanceFraction = 1 - offset / span;
 
   const periods: OraclePeriod[] = [];
   let cursor = birthMs;
@@ -108,5 +150,5 @@ export function calculateIndependentOracleTimeline(
     cursor = mdEnd;
     first = false;
   }
-  return { startLord, periods };
+  return { startLord, birthBalanceFraction, periods };
 }

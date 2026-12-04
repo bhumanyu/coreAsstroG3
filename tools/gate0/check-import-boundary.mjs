@@ -14,6 +14,23 @@ const importPattern = /(?:import|export)[^'"]*?from\s*['"]([^'"]+)['"]|import\s*
 const violations = [];
 let scanned = 0;
 
+const oracle = join(root, 'tools/gate0/oracles/vimshottariOracle.ts');
+try {
+  const oracleText = readFileSync(oracle, 'utf8');
+  const forbidden = [
+    /src[\\/]engine[\\/]dasha/i,
+    /referenceDasha/i,
+    /lib[\\/]grid/i
+  ];
+  for (const pattern of forbidden) {
+    if (pattern.test(oracleText)) {
+      violations.push(`oracle import-boundary -> forbidden pattern ${pattern}`);
+    }
+  }
+} catch {
+  violations.push('oracle import-boundary -> vimshottariOracle.ts missing');
+}
+
 function* walk(dir) {
   let entries;
   try { entries = readdirSync(dir); } catch { return; }

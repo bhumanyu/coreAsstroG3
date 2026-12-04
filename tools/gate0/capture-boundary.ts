@@ -157,8 +157,8 @@ function buildD2HoraVectors(): D2HoraVector[] {
 
   // 24 midpoint vectors: both halves in all 12 signs.
   for (let signIndex = 0; signIndex < 12; signIndex++) {
-    push('D2_HALF', signIndex * 30 + 7.5, 'EXACT');
-    push('D2_HALF', signIndex * 30 + 22.5, 'EXACT');
+    push('D2_HALF', signIndex * 30 + 7.5, undefined);
+    push('D2_HALF', signIndex * 30 + 22.5, undefined);
   }
 
   // 36 internal 15-degree boundaries: 12 before/exact/after.
@@ -363,7 +363,11 @@ async function main() {
   const sha = sha256Hex(json);
   const nextManifest = {
     ...manifest,
-    generatedAtTool: 'tools/gate0/capture-boundary.ts',
+    generatedAtTool: undefined,
+    generatedBy: {
+      ...(manifest as unknown as { generatedBy?: Record<string,string> }).generatedBy,
+      'boundary-vectors.v1.json': 'tools/gate0/capture-boundary.ts'
+    },
     files: {
       ...manifest.files,
       'boundary-vectors.v1.json': {

@@ -40,7 +40,8 @@ const MANIFEST_PATH = join(CAPTURES_DIR, 'manifest.json');
 
 interface Manifest {
   schemaVersion: number;
-  generatedAtTool: string;
+  generatedAtTool?: string;
+  generatedBy?: Record<string, string>;
   engineCommitSha: string;
   icuVersion: string;
   files: Record<string, { sha256: string; bytes: number; captureId: string; status: 'CAPTURED' | 'BLOCKED'; reason?: string }>;
@@ -50,7 +51,6 @@ function loadManifest(): Manifest {
   if (existsSync(MANIFEST_PATH)) return readJsonFile<Manifest>(MANIFEST_PATH);
   return {
     schemaVersion: 1,
-    generatedAtTool: 'tools/gate0/capture-cohort.ts',
     engineCommitSha: gitCommitSha(repoRoot()),
     icuVersion: process.versions.icu ?? 'unknown',
     files: {}
@@ -76,6 +76,10 @@ async function main() {
   const manifest = loadManifest();
   manifest.engineCommitSha = gitCommitSha(root);
   manifest.icuVersion = process.versions.icu ?? 'unknown';
+  delete manifest.generatedAtTool;
+  manifest.generatedBy = {
+    ...(manifest.generatedBy ?? {})
+  };
 
   const session = await openSwissEph();
   const pending = cohort.cases.filter(c => !c.utcInstant.startsWith('TBD'));
@@ -168,6 +172,7 @@ async function main() {
         captureId,
         status: 'CAPTURED'
       };
+      manifest.generatedBy![`cohort/${c.id}.json`] = 'tools/gate0/capture-cohort.ts';
       const moon = instant.bodies.MOON;
       console.log(`${c.id} OK  jd=${instant.julianDayUt.toFixed(5)} ayan=${instant.ayanamsaDegrees.toFixed(5)} ` +
         `moon_sid=${moon.sidereal.longitude.toFixed(5)} maxAEdiff=${maxCrossDiff.toFixed(5)}deg`);

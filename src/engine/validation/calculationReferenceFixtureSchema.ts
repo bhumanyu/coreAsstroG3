@@ -24,7 +24,7 @@
  *   docs/release/release-policy.json `calculationCoverage`.
  */
 
-import type {
+import {
   BoundaryDefinition,
   BoundaryKind,
   BoundaryPosition,
@@ -44,7 +44,7 @@ import type {
   D2HoraSignReference,
   VimshottariTimelineReference
 } from './calculationReferenceTypes.ts';
-import type {
+import {
   BirthDetails,
   ChartType,
   Nakshatra,
@@ -586,6 +586,31 @@ export interface D2HoraSignFixtureInput {
 export function buildD2HoraSignFixture(
   input: D2HoraSignFixtureInput
 ): D2HoraSignReference {
+  if (input.expectedSign !== Sign.LEO && input.expectedSign !== Sign.CANCER) {
+    throw new RangeError(`buildD2HoraSignFixture: expectedSign for ${input.id} must be LEO or CANCER`);
+  }
+  if (input.boundaryLongitude !== undefined) {
+    if (!Number.isFinite(input.boundaryLongitude)
+      || input.boundaryLongitude < 0
+      || input.boundaryLongitude >= 360) {
+      throw new RangeError(`buildD2HoraSignFixture: boundaryLongitude for ${input.id} must normalize within [0,360)`);
+    }
+  }
+  if ((input.boundaryPosition === undefined) !== (input.boundaryLongitude === undefined)) {
+    throw new RangeError(`buildD2HoraSignFixture: boundaryPosition and boundaryLongitude must be provided together`);
+  }
+  if (input.boundaryLongitude !== undefined && input.boundaryKind !== undefined) {
+    if (input.boundaryKind === 'D2_HALF'
+      && ![...Array(12)].some((_, signIndex) =>
+        input.boundaryLongitude === signIndex * 30 + 15)) {
+      throw new RangeError(`buildD2HoraSignFixture: D2_HALF boundary for ${input.id} must be sign*30+15`);
+    }
+    if (input.boundaryKind === 'SIGN_INGRESS'
+      && ![...Array(12)].some((_, signIndex) =>
+        input.boundaryLongitude === signIndex * 30)) {
+      throw new RangeError(`buildD2HoraSignFixture: SIGN_INGRESS boundary for ${input.id} must be sign*30`);
+    }
+  }
   if (!Number.isFinite(input.longitude) || input.longitude < 0 || input.longitude >= 360) {
     throw new RangeError(`buildD2HoraSignFixture: longitude for ${input.id} must be within [0, 360)`);
   }
@@ -705,8 +730,54 @@ export function buildVimshottariTimelineFixture(
   if (input.conventions.yearLengthDays !== 365.25) {
     throw new RangeError(`buildVimshottariTimelineFixture: yearLengthDays must be 365.25`);
   }
+  if (!Number.isFinite(input.tolerance.fraction)
+    || input.tolerance.fraction < 0
+    || !Number.isFinite(input.tolerance.boundaryMilliseconds)
+    || input.tolerance.boundaryMilliseconds < 0) {
+    throw new RangeError(`buildVimshottariTimelineFixture: tolerance fields must be finite and non-negative`);
+  }
   if (!input.expected.periods || input.expected.periods.length === 0) {
     throw new RangeError(`buildVimshottariTimelineFixture: timeline periods are required`);
+  }
+  const validLords = new Set(Object.values(Planet));
+  const ids = new Set<string>();
+  const byId = new Map(input.expected.periods.map(period => [period.id, period]));
+  for (const period of input.expected.periods) {
+    if (!period.id || ids.has(period.id)) {
+      throw new RangeError(`buildVimshottariTimelineFixture: period IDs must be non-empty and unique`);
+    }
+    ids.add(period.id);
+    if (!validLords.has(period.lord)) {
+      throw new RangeError(`buildVimshottariTimelineFixture: invalid period lord ${period.lord}`);
+    }
+    if (!Number.isFinite(Date.parse(period.start)) || !Number.isFinite(Date.parse(period.end))
+      || Date.parse(period.end) < Date.parse(period.start)) {
+      throw new RangeError(`buildVimshottariTimelineFixture: invalid ISO period dates for ${period.id}`);
+    }
+    if (period.parentId !== null && !byId.has(period.parentId)) {
+      throw new RangeError(`buildVimshottariTimelineFixture: missing parent ${period.parentId} for ${period.id}`);
+    }
+  }
+  for (const period of input.expected.periods) {
+    if (period.parentId === null) continue;
+    const parent = byId.get(period.parentId);
+    if (!parent
+      || Date.parse(period.start) < Date.parse(parent.start)
+      || Date.parse(period.end) > Date.parse(parent.end)) {
+      throw new RangeError(`buildVimshottariTimelineFixture: child ${period.id} is not contained by parent`);
+    }
+  }
+  for (const parent of input.expected.periods) {
+    if (parent.parentId === null) continue;
+    const siblings = input.expected.periods.filter(period =>
+      period.parentId === parent.parentId
+    );
+    siblings.sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+    for (let index = 1; index < siblings.length; index++) {
+      if (Date.parse(siblings[index].start) < Date.parse(siblings[index - 1].end)) {
+        throw new RangeError(`buildVimshottariTimelineFixture: overlapping siblings under ${parent.parentId}`);
+      }
+    }
   }
   assertIndependentProvenance(input.provenance, input.id);
   return Object.freeze({

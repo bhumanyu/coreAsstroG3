@@ -56,7 +56,11 @@ function angDiffDeg(a: number, b: number): number {
 interface Measurement {
   fixtureId: string;
   track: string;
-  error: number; // primary error in track units (deg / deg-per-day / ms / count)
+  error: number;
+  expected?: unknown;
+  actual?: unknown;
+  deviation?: number;
+  tolerance?: number;
   unit: string;
   pass: boolean;
   detail?: string;
@@ -268,6 +272,8 @@ function measureVimshottariTimeline(
     readonly start: string;
     readonly end: string;
     readonly ancestorPath: readonly string[];
+    readonly parentId: string | null;
+    readonly periodLevel: 'MD' | 'AD' | 'PD';
   }>();
   const duplicateIds: string[] = [];
 
@@ -285,7 +291,9 @@ function measureVimshottariTimeline(
       lord: String(lord),
       start,
       end,
-      ancestorPath
+      ancestorPath,
+      parentId,
+      periodLevel
     });
   };
 
@@ -301,16 +309,44 @@ function measureVimshottariTimeline(
           [String(md.planet), String(ad.planet), String(pd.planet)], adId, 'PD');
       }
     }
+
+  }
+
+  const hierarchyErrors: string[] = [];
+  for (const [id, actualPeriod] of actual) {
+    if (actualPeriod.periodLevel === 'AD') {
+      const mdParents = [...actual.values()].filter(parent =>
+        parent.periodLevel === 'MD'
+        && actualPeriod.ancestorPath[0] === parent.lord
+      );
+      if (mdParents.length !== 1) hierarchyErrors.push(`AD:${id}:mdParents=${mdParents.length}`);
+      if (actualPeriod.parentId === null) hierarchyErrors.push(`AD:${id}:missing parentId`);
+    }
+    if (actualPeriod.periodLevel === 'PD') {
+      const adParents = [...actual.values()].filter(parent =>
+        parent.periodLevel === 'AD'
+        && actualPeriod.ancestorPath[0] === parent.ancestorPath[0]
+        && actualPeriod.ancestorPath[1] === parent.lord
+      );
+      if (adParents.length !== 1) hierarchyErrors.push(`PD:${id}:adParents=${adParents.length}`);
+      if (actualPeriod.parentId === null) hierarchyErrors.push(`PD:${id}:missing parentId`);
+    }
   }
 
   let mismatchCount = 0;
   const mismatches: string[] = [];
+  let startLordMismatch = false;
+  if (String(timeline.mahadashas[0]?.planet) !== String(f.expected.startLord)) {
+    startLordMismatch = true;
+    mismatches.push(`startLord=${timeline.mahadashas[0]?.planet}/${f.expected.startLord}`);
+  }
   for (const expectedPeriod of f.expected.periods) {
+    const toleranceMs = f.tolerance.boundaryMilliseconds;
     const matching = [...actual.entries()].find(([, actualPeriod]) =>
       actualPeriod.lord === String(expectedPeriod.lord)
       && actualPeriod.ancestorPath.join('|') === expectedPeriod.ancestorPath.join('|')
-      && Date.parse(actualPeriod.start) === Date.parse(expectedPeriod.start)
-      && Date.parse(actualPeriod.end) === Date.parse(expectedPeriod.end)
+      && Math.abs(Date.parse(actualPeriod.start) - Date.parse(expectedPeriod.start)) <= toleranceMs
+      && Math.abs(Date.parse(actualPeriod.end) - Date.parse(expectedPeriod.end)) <= toleranceMs
     );
     if (!matching) {
       mismatchCount++;
@@ -322,20 +358,33 @@ function measureVimshottariTimeline(
     ![...actual.values()].some(actualPeriod =>
       actualPeriod.lord === String(expectedPeriod.lord)
       && actualPeriod.ancestorPath.join('|') === expectedPeriod.ancestorPath.join('|')
-      && Date.parse(actualPeriod.start) === Date.parse(expectedPeriod.start)
-      && Date.parse(actualPeriod.end) === Date.parse(expectedPeriod.end)
+      && Math.abs(Date.parse(actualPeriod.start) - Date.parse(expectedPeriod.start)) <= f.tolerance.boundaryMilliseconds
+      && Math.abs(Date.parse(actualPeriod.end) - Date.parse(expectedPeriod.end)) <= f.tolerance.boundaryMilliseconds
     )
   ).length;
   const extraActual = actual.size - f.expected.periods.length;
   const pass = mismatchCount === 0
+    && !startLordMismatch
     && missingExpected === 0
     && extraActual === 0
-    && duplicateIds.length === 0;
-  const error = mismatchCount + missingExpected + Math.max(0, extraActual) + duplicateIds.length;
+    && duplicateIds.length === 0
+    && hierarchyErrors.length === 0;
+  const error = mismatchCount + (startLordMismatch ? 1 : 0) + missingExpected
+    + Math.max(0, extraActual) + duplicateIds.length + hierarchyErrors.length;
   measurements.push({
     fixtureId: f.id,
     track: 'VIMSHOTTARI_TIMELINE',
     error,
+    expected: {
+      startLord: f.expected.startLord,
+      periods: f.expected.periods
+    },
+    actual: {
+      startLord: timeline.mahadashas[0]?.planet,
+      periods: [...actual.values()]
+    },
+    deviation: error,
+    tolerance: f.tolerance.boundaryMilliseconds,
     unit: 'period',
     pass,
     detail: `MD/AD/PD periods engine=${actual.size} expected=${f.expected.periods.length}; mismatches=${mismatches.join(',') || 'none'}; extra=${extraActual}; duplicates=${duplicateIds.length}`
@@ -550,14 +599,30 @@ function writeMachineReadableParityReport(
   ).values()].sort((a, b) => a.track.localeCompare(b.track));
   const missingFixtureCount = boundaryIssues.length > 0 ? boundaryIssues.length : 0;
   const failedFixtureCount = failures.length;
+  const measuredIds = new Set(measurements.map(measurement => measurement.fixtureId));
+  const requiredFixtureIds = CALCULATION_REFERENCE_FIXTURES
+    .map(fixture => fixture.id);
+  const missingRequiredIds = requiredFixtureIds.filter(id => !measuredIds.has(id));
+  const incompleteFixtureCount = new Set([
+    ...missingRequiredIds,
+    ...(boundaryIssues.filter(issue => issue.startsWith('INCOMPLETE') || issue.startsWith('MISSING')))
+  ]).size;
+  const blockedFixtureCount = boundaryIssues.filter(issue =>
+    issue.includes('PROVENANCE')
+    || issue.includes('HASH')
+    || issue.includes('STALE')
+  ).length;
   const status = failedFixtureCount > 0
     ? 'FAIL'
-    : missingFixtureCount > 0
-      ? 'INCOMPLETE'
-      : 'PASS';
+    : blockedFixtureCount > 0
+      ? 'BLOCKED'
+      : incompleteFixtureCount > 0
+        ? 'INCOMPLETE'
+        : 'PASS';
   const report = {
     schemaVersion: 1,
-    candidateEngineSha: candidateSha,
+    testedEngineSha: candidateSha,
+    reportCommitSha: gitCommitSha(root),
     validationToolSha,
     fixtureSetSha256,
     releasePolicySha256: sha256File('docs/release/release-policy.json'),
@@ -577,19 +642,20 @@ function writeMachineReadableParityReport(
     command: { startedAt, finishedAt },
     status,
     perTrackTotals: trackTotals,
-    missingFixtureCount,
+    missingFixtureCount: missingRequiredIds.length,
     failedFixtureCount,
-    incompleteFixtureCount: missingFixtureCount,
-    blockedFixtureCount: 0,
+    incompleteFixtureCount,
+    blockedFixtureCount,
     boundaryIssues: [...boundaryIssues].sort(),
     deviations: measurements
       .filter(measurement => !measurement.pass)
       .map(measurement => ({
         fixtureId: measurement.fixtureId,
         track: measurement.track,
-        expected: measurement.detail ?? 'see fixture',
-        actual: measurement.detail ?? 'see engine',
-        deviation: measurement.error,
+        expected: measurement.expected ?? 'see fixture',
+        actual: measurement.actual ?? 'see engine',
+        deviation: measurement.deviation ?? measurement.error,
+        tolerance: measurement.tolerance ?? null,
         unit: measurement.unit
       }))
       .sort((a, b) =>
@@ -608,7 +674,14 @@ function writeMachineReadableParityReport(
 export async function runParity(): Promise<void> {
   const root = repoRoot();
   const startedAt = Date.now();
+  const expectedSha = process.env.PR9_EXPECTED_SHA?.trim();
+  if (!expectedSha || !/^[0-9a-f]{40}$/i.test(expectedSha)) {
+    throw new Error('PR9_EXPECTED_SHA is required for exact-SHA parity execution');
+  }
   const engineCommitSha = gitCommitSha(root);
+  if (engineCommitSha.toLowerCase() !== expectedSha.toLowerCase()) {
+    throw new Error(`PR9_EXPECTED_SHA mismatch: expected=${expectedSha} git=${engineCommitSha}`);
+  }
   await ensureSwissEphemerisAdapter();
   const session = await openSwissEph();
   let cohortCaptures: readonly CohortCapture[];
@@ -645,8 +718,7 @@ export async function runParity(): Promise<void> {
   measureAscendants(cohortCaptures);
   measureGridAgreement(cohortCaptures);
 
-  const candidateEngineSha = process.env.PR9_EXPECTED_SHA
-    ?? '822fcf63dbc9555fb27fc021fc62b8afbd8f0154';
+  const candidateEngineSha = expectedSha!;
   writeMachineReadableParityReport(
     root,
     candidateEngineSha,
