@@ -10,8 +10,18 @@ import { GATE0_ROOT } from './lib/util.ts';
 
 const CAPTURE_ID = 'CAPTURE-DASHA-TIMELINES-2026-12-04';
 const sourceVersion = '1.0.0';
-const fractions = [1, 0.5, 0.25, 0.1, 0.75, 1 / 3, 0.125, 0.9, 0.01];
-const moonLongitudes = [0, 13.333333333333334, 26.666666666666668, 40, 80, 120, 160, 240, 346.6666666666667];
+const fractions = [1, 0.5, 0.75, 0.1, 0.25, 0.875, 0.75, 1 / 3, 0.99];
+const moonLongitudes = [
+  0,
+  20,
+  36.66666666666667,
+  52,
+  63.333333333333336,
+  68.33333333333333,
+  83.33333333333333,
+  102.22222222222223,
+  106.8
+];
 
 const cases = ORACLE_SEQUENCE.map((startLord, index) => {
   const birth = `2000-01-01T00:00:0${index % 10}.000Z`;

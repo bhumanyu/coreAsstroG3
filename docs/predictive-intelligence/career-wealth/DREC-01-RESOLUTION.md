@@ -17,4 +17,6 @@
 | RG-09 | BLOCKED |
 | RG-10 | BLOCKED |
 
+P0-02/P0-03 evidence may record calculation mismatch or incompleteness, but this record remains UNRESOLVED until a Phase 0 Calculation Validation Owner provides actual manifest approval evidence.
+
 Fixture-level `reviewer`, `captureMethod`, `captureDate`, and `toleranceUnit` describe capture metadata only. They do not constitute manifest-level owner approval. DREC-01 therefore remains UNRESOLVED until the Phase 0 Calculation Validation Owner provides actual approval evidence.

@@ -29,6 +29,7 @@ import { ensureSwissEphemerisAdapter } from '../../src/engine/ephemeris/swissEph
 import { calculateSign, getDivisionalLongitude, calculateWholeSignHouse } from '../../src/engine/chartMath.ts';
 import { calculateNakshatra } from '../../src/engine/nakshatraUtils.ts';
 import { calculateVimshottari } from '../../src/engine/dasha/vimshottari.ts';
+import { getVargaSign } from '../../src/engine/planetaryStrength/varga.ts';
 import { AyanamsaType, Planet, ChartType } from '../../src/types.ts';
 import type { BirthDetails, PlanetaryPositions } from '../../src/types.ts';
 import { gitCommitSha, repoRoot, normDeg, GATE0_ROOT } from './lib/util.ts';
@@ -194,6 +195,30 @@ function measureNakshatraBoundary(f: Extract<CalculationReferenceFixture, { kind
   if (!pass) failures.push(`${f.id}: engine=${r.nakshatra}/${r.padaNumber} expected=${f.expectedNakshatra}/${f.expectedPada}`);
 }
 
+function measurePadaBoundary(f: Extract<CalculationReferenceFixture, { kind: 'PADA_BOUNDARY' }>) {
+  const r = calculateNakshatra(f.input.longitude);
+  const pass = r.nakshatra === f.expectedNakshatra && r.padaNumber === f.expectedPada;
+  nakshatraBoundaryObservations.push({
+    fixtureId: f.id,
+    boundaryId: f.boundaryId,
+    boundaryLongitude: f.boundaryLongitude,
+    position: f.boundaryPosition,
+    longitude: f.input.longitude,
+    expected: `${f.expectedNakshatra}/${f.expectedPada}`,
+    actual: `${r.nakshatra}/${r.padaNumber}`,
+    pass
+  });
+  measurements.push({
+    fixtureId: f.id,
+    track: 'PADA_BOUNDARY',
+    error: pass ? 0 : 1,
+    unit: 'category',
+    pass,
+    detail: `lon=${f.input.longitude} engine=${r.nakshatra}/${r.padaNumber} expected=${f.expectedNakshatra}/${f.expectedPada}`
+  });
+  if (!pass) failures.push(`${f.id}: engine=${r.nakshatra}/${r.padaNumber} expected=${f.expectedNakshatra}/${f.expectedPada}`);
+}
+
 function measureHouse(f: Extract<CalculationReferenceFixture, { kind: 'HOUSE_POSITION' }>) {
   const engineHouse = calculateWholeSignHouse(f.input.referenceSign, f.input.targetSign);
   const pass = engineHouse === f.expectedHouse;
@@ -214,6 +239,108 @@ function measureVarga(f: Extract<CalculationReferenceFixture, { kind: 'VARGA_LON
     detail: `${f.input.chartType} lon=${f.input.longitude} engine=${engineLon.toFixed(6)} expected=${f.expected.degrees.toFixed(6)}`
   });
   if (!pass) failures.push(`${f.id}: err=${(errDeg * ARCSEC_PER_DEG).toFixed(2)}"`);
+}
+
+function measureD2Hora(f: Extract<CalculationReferenceFixture, { kind: 'D2_HORA_SIGN' }>) {
+  const engineSign = getVargaSign(f.input.longitude, 'D2');
+  const pass = engineSign === f.expectedSign;
+  measurements.push({
+    fixtureId: f.id,
+    track: 'D2_HORA_SIGN',
+    error: pass ? 0 : 1,
+    unit: 'sign',
+    pass,
+    detail: `lon=${f.input.longitude} engine=${engineSign} expected=${f.expectedSign}`
+  });
+  if (!pass) failures.push(`${f.id}: engine=${engineSign} expected=${f.expectedSign}`);
+}
+
+function measureVimshottariTimeline(
+  f: Extract<CalculationReferenceFixture, { kind: 'VIMSHOTTARI_TIMELINE' }>
+) {
+  const timeline = calculateVimshottari({
+    birthDateTime: f.input.birthDateTime,
+    moonSiderealLongitude: f.input.moonSiderealLongitude,
+    until: f.input.until
+  });
+  const actual = new Map<string, {
+    readonly lord: string;
+    readonly start: string;
+    readonly end: string;
+    readonly ancestorPath: readonly string[];
+  }>();
+  const duplicateIds: string[] = [];
+
+  const add = (
+    id: string,
+    lord: unknown,
+    start: string,
+    end: string,
+    ancestorPath: readonly string[],
+    parentId: string | null,
+    periodLevel: 'MD' | 'AD' | 'PD'
+  ) => {
+    if (actual.has(id)) duplicateIds.push(id);
+    actual.set(id, {
+      lord: String(lord),
+      start,
+      end,
+      ancestorPath
+    });
+  };
+
+  for (const md of timeline.mahadashas) {
+    const mdId = `MD:${md.planet}:${md.start}:${md.end}`;
+    add(mdId, md.planet, md.start, md.end, [String(md.planet)], null, 'MD');
+    for (const ad of md.antardashas) {
+      const adId = `AD:${md.planet}:${ad.planet}:${ad.start}:${ad.end}`;
+      add(adId, ad.planet, ad.start, ad.end, [String(md.planet), String(ad.planet)], mdId, 'AD');
+      for (const pd of ad.pratyantardashas) {
+        const pdId = `PD:${md.planet}:${ad.planet}:${pd.planet}:${pd.start}:${pd.end}`;
+        add(pdId, pd.planet, pd.start, pd.end,
+          [String(md.planet), String(ad.planet), String(pd.planet)], adId, 'PD');
+      }
+    }
+  }
+
+  let mismatchCount = 0;
+  const mismatches: string[] = [];
+  for (const expectedPeriod of f.expected.periods) {
+    const matching = [...actual.entries()].find(([, actualPeriod]) =>
+      actualPeriod.lord === String(expectedPeriod.lord)
+      && actualPeriod.ancestorPath.join('|') === expectedPeriod.ancestorPath.join('|')
+      && Date.parse(actualPeriod.start) === Date.parse(expectedPeriod.start)
+      && Date.parse(actualPeriod.end) === Date.parse(expectedPeriod.end)
+    );
+    if (!matching) {
+      mismatchCount++;
+      mismatches.push(expectedPeriod.id);
+    }
+  }
+
+  const missingExpected = f.expected.periods.filter(expectedPeriod =>
+    ![...actual.values()].some(actualPeriod =>
+      actualPeriod.lord === String(expectedPeriod.lord)
+      && actualPeriod.ancestorPath.join('|') === expectedPeriod.ancestorPath.join('|')
+      && Date.parse(actualPeriod.start) === Date.parse(expectedPeriod.start)
+      && Date.parse(actualPeriod.end) === Date.parse(expectedPeriod.end)
+    )
+  ).length;
+  const extraActual = actual.size - f.expected.periods.length;
+  const pass = mismatchCount === 0
+    && missingExpected === 0
+    && extraActual === 0
+    && duplicateIds.length === 0;
+  const error = mismatchCount + missingExpected + Math.max(0, extraActual) + duplicateIds.length;
+  measurements.push({
+    fixtureId: f.id,
+    track: 'VIMSHOTTARI_TIMELINE',
+    error,
+    unit: 'period',
+    pass,
+    detail: `MD/AD/PD periods engine=${actual.size} expected=${f.expected.periods.length}; mismatches=${mismatches.join(',') || 'none'}; extra=${extraActual}; duplicates=${duplicateIds.length}`
+  });
+  if (!pass) failures.push(`${f.id}: timeline mismatches=${mismatches.join(',') || 'none'} missing=${missingExpected} extra=${extraActual} duplicates=${duplicateIds.length}`);
 }
 
 function measureDasha(f: Extract<CalculationReferenceFixture, { kind: 'VIMSHOTTARI_DASHA' }>) {
@@ -394,8 +521,93 @@ function stats(values: number[]) {
   };
 }
 
+function sha256File(relativePath: string): string {
+  const root = repoRoot();
+  return createHash('sha256').update(readFileSync(join(root, relativePath))).digest('hex');
+}
+
+function writeMachineReadableParityReport(
+  root: string,
+  candidateSha: string,
+  validationToolSha: string,
+  fixtureSetSha256: string,
+  boundaryIssues: readonly string[],
+  startedAt: number,
+  finishedAt: number
+): void {
+  const trackTotals = [...new Map(
+    measurements.map(measurement => [
+      measurement.track,
+      {
+        track: measurement.track,
+        total: measurements.filter(item => item.track === measurement.track).length,
+        passed: measurements.filter(item => item.track === measurement.track && item.pass).length,
+        failed: measurements.filter(item => item.track === measurement.track && !item.pass).length,
+        incomplete: 0,
+        blocked: 0
+      }
+    ])
+  ).values()].sort((a, b) => a.track.localeCompare(b.track));
+  const missingFixtureCount = boundaryIssues.length > 0 ? boundaryIssues.length : 0;
+  const failedFixtureCount = failures.length;
+  const status = failedFixtureCount > 0
+    ? 'FAIL'
+    : missingFixtureCount > 0
+      ? 'INCOMPLETE'
+      : 'PASS';
+  const report = {
+    schemaVersion: 1,
+    candidateEngineSha: candidateSha,
+    validationToolSha,
+    fixtureSetSha256,
+    releasePolicySha256: sha256File('docs/release/release-policy.json'),
+    captureArtifactHashes: {
+      boundaryVectors: sha256File('tools/gate0/captures/boundary-vectors.v1.json'),
+      dashaTimelines: sha256File('tools/gate0/captures/dasha-timelines.v1.json'),
+      manifest: sha256File('tools/gate0/captures/manifest.json')
+    },
+    toolchain: {
+      node: process.version,
+      platform: process.platform,
+      arch: process.arch
+    },
+    invocationId: createHash('sha256')
+      .update(`${candidateSha}:${startedAt}:${fixtureSetSha256}`)
+      .digest('hex'),
+    command: { startedAt, finishedAt },
+    status,
+    perTrackTotals: trackTotals,
+    missingFixtureCount,
+    failedFixtureCount,
+    incompleteFixtureCount: missingFixtureCount,
+    blockedFixtureCount: 0,
+    boundaryIssues: [...boundaryIssues].sort(),
+    deviations: measurements
+      .filter(measurement => !measurement.pass)
+      .map(measurement => ({
+        fixtureId: measurement.fixtureId,
+        track: measurement.track,
+        expected: measurement.detail ?? 'see fixture',
+        actual: measurement.detail ?? 'see engine',
+        deviation: measurement.error,
+        unit: measurement.unit
+      }))
+      .sort((a, b) =>
+        `${a.fixtureId}:${a.track}`.localeCompare(`${b.fixtureId}:${b.track}`)
+      )
+  };
+  const outDir = join(root, 'artifacts/release');
+  mkdirSync(outDir, { recursive: true });
+  writeFileSync(
+    join(outDir, 'calculation-parity-report.v1.json'),
+    JSON.stringify(report, null, 2) + '\n',
+    'utf8'
+  );
+}
+
 export async function runParity(): Promise<void> {
   const root = repoRoot();
+  const startedAt = Date.now();
   const engineCommitSha = gitCommitSha(root);
   await ensureSwissEphemerisAdapter();
   const session = await openSwissEph();
@@ -422,13 +634,28 @@ export async function runParity(): Promise<void> {
       case 'RAHU_KETU_OPPOSITION': measureRahuKetu(f); break;
       case 'SIGN_BOUNDARY': measureSignBoundary(f); break;
       case 'NAKSHATRA_BOUNDARY': measureNakshatraBoundary(f); break;
+      case 'PADA_BOUNDARY': measurePadaBoundary(f); break;
       case 'HOUSE_POSITION': measureHouse(f); break;
       case 'VARGA_LONGITUDE': measureVarga(f); break;
+      case 'D2_HORA_SIGN': measureD2Hora(f); break;
       case 'VIMSHOTTARI_DASHA': measureDasha(f); break;
+      case 'VIMSHOTTARI_TIMELINE': measureVimshottariTimeline(f); break;
     }
   }
   measureAscendants(cohortCaptures);
   measureGridAgreement(cohortCaptures);
+
+  const candidateEngineSha = process.env.PR9_EXPECTED_SHA
+    ?? '822fcf63dbc9555fb27fc021fc62b8afbd8f0154';
+  writeMachineReadableParityReport(
+    root,
+    candidateEngineSha,
+    gitCommitSha(root),
+    fixtureSetSha256,
+    boundaryIssues,
+    startedAt,
+    Date.now()
+  );
 
   // per-track aggregation
   const byTrack = new Map<string, Measurement[]>();

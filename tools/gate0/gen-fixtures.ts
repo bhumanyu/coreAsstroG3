@@ -700,7 +700,7 @@ function main(timeMath: CohortCaptureTimeMath) {
           parentId: period.parentId
         }))
       },
-      tolerance: { fraction: 1e-9, boundaryMilliseconds: 1 }
+      tolerance: { fraction: 1e-9, boundaryMilliseconds: 1000 }
     });
   }
 

@@ -14,6 +14,7 @@ import {
   CALCULATION_REFERENCE_FIXTURES,
 } from './calculationReferenceFixtures';
 import { calculateNakshatra } from '../nakshatraUtils';
+import { getVargaSign } from '../planetaryStrength/varga';
 import { calculateSign, calculateWholeSignHouse, getDivisionalLongitude } from '../chartMath';
 import { generatePlanetaryPositions } from '../astroEngine';
 import { calculateVimshottari, VIMSHOTTARI_YEAR_DAYS } from '../dasha/vimshottari';
@@ -219,6 +220,9 @@ describe('RG-09 calculation reference validation', () => {
           expect(actual.pada).toBe(fixture.expectedPada);
           break;
         }
+        case 'D2_HORA_SIGN':
+          expect(getVargaSign(fixture.input.longitude, 'D2')).toBe(fixture.expectedSign);
+          break;
         case 'HOUSE_POSITION':
           expect(calculateWholeSignHouse(
             fixture.input.referenceSign,
@@ -253,6 +257,49 @@ describe('RG-09 calculation reference validation', () => {
             new Date(firstMahadasha!.end).getTime()
             - new Date(fixture.expected.firstMahadashaEnd).getTime()
           )).toBeLessThanOrEqual(fixture.tolerance.boundaryMilliseconds);
+          break;
+        }
+        case 'VIMSHOTTARI_TIMELINE': {
+          const timeline = calculateVimshottari(fixture.input);
+          const actualPeriods = timeline.mahadashas.flatMap(md =>
+            [
+              {
+                lord: md.planet,
+                start: md.start,
+                end: md.end,
+                ancestorPath: [md.planet]
+              },
+              ...md.antardashas.flatMap(ad =>
+                [
+                  {
+                    lord: ad.planet,
+                    start: ad.start,
+                    end: ad.end,
+                    ancestorPath: [md.planet, ad.planet]
+                  },
+                  ...ad.pratyantardashas.map(pd => ({
+                    lord: pd.planet,
+                    start: pd.start,
+                    end: pd.end,
+                    ancestorPath: [md.planet, ad.planet, pd.planet]
+                  }))
+                ]
+              )
+            ]
+          );
+          expect(actualPeriods.length).toBeGreaterThan(0);
+          expect(fixture.expected.startLord).toBeDefined();
+          for (const expected of fixture.expected.periods) {
+            const match = actualPeriods.find(actual =>
+              actual.lord === expected.lord
+              && actual.ancestorPath.join('|') === expected.ancestorPath.join('|')
+              && Math.abs(Date.parse(actual.start) - Date.parse(expected.start))
+                <= fixture.tolerance.boundaryMilliseconds
+              && Math.abs(Date.parse(actual.end) - Date.parse(expected.end))
+                <= fixture.tolerance.boundaryMilliseconds
+            );
+            expect(match, `missing timeline period ${expected.id}`).toBeDefined();
+          }
           break;
         }
       }
