@@ -34,6 +34,118 @@
   --shadow-card-hover: 0 20px 40px -12px rgba(99, 102, 241, 0.25);
 }
 
+@theme inline {
+  --color-ca-bg: var(--ca-bg);
+  --color-ca-surface: var(--ca-surface);
+  --color-ca-surface-raised: var(--ca-surface-raised);
+  --color-ca-text: var(--ca-text);
+  --color-ca-text-muted: var(--ca-text-muted);
+  --color-ca-border: var(--ca-border);
+  --color-ca-primary: var(--ca-primary);
+  --color-ca-primary-soft: var(--ca-primary-soft);
+  --color-ca-gold: var(--ca-gold);
+  --color-ca-success: var(--ca-success);
+  --color-ca-warning: var(--ca-warning);
+  --color-ca-danger: var(--ca-danger);
+
+  --font-ca-body: var(--ca-font-body);
+  --font-ca-display: var(--ca-font-display);
+  --font-ca-mono: var(--ca-font-mono);
+
+  --text-ca-xs: var(--ca-text-xs);
+  --text-ca-sm: var(--ca-text-sm);
+  --text-ca-base: var(--ca-text-base);
+  --text-ca-lg: var(--ca-text-lg);
+  --text-ca-xl: var(--ca-text-xl);
+  --text-ca-2xl: var(--ca-text-2xl);
+  --text-ca-3xl: var(--ca-text-3xl);
+  --leading-ca-body: var(--ca-leading-body);
+  --leading-ca-heading: var(--ca-leading-heading);
+
+  --spacing-ca-1: var(--ca-space-1);
+  --spacing-ca-2: var(--ca-space-2);
+  --spacing-ca-3: var(--ca-space-3);
+  --spacing-ca-4: var(--ca-space-4);
+  --spacing-ca-5: var(--ca-space-5);
+  --spacing-ca-6: var(--ca-space-6);
+  --spacing-ca-8: var(--ca-space-8);
+  --spacing-ca-10: var(--ca-space-10);
+  --spacing-ca-12: var(--ca-space-12);
+  --spacing-ca-16: var(--ca-space-16);
+
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+}
+
+:root,
+:root.dark,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --ca-bg: #080d1b;
+  --ca-surface: #111a30;
+  --ca-surface-raised: #18233b;
+  --ca-text: #f3f4f6;
+  --ca-text-muted: #a3aec2;
+  --ca-border: #26334d;
+  --ca-primary: #9a8afb;
+  --ca-primary-soft: #29234e;
+  --ca-gold: #d6b76d;
+  --ca-success: #69c6a6;
+  --ca-warning: #e8b96b;
+  --ca-danger: #e58b96;
+
+  --ca-font-display: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+  --ca-font-body: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+  --ca-font-mono: 'Space Mono', ui-monospace, monospace;
+
+  --ca-text-xs: 0.75rem;
+  --ca-text-sm: 0.875rem;
+  --ca-text-base: 1rem;
+  --ca-text-lg: 1.125rem;
+  --ca-text-xl: 1.25rem;
+  --ca-text-2xl: 1.5rem;
+  --ca-text-3xl: 1.875rem;
+  --ca-leading-body: 1.5;
+  --ca-leading-heading: 1.2;
+
+  --ca-space-1: 0.25rem;
+  --ca-space-2: 0.5rem;
+  --ca-space-3: 0.75rem;
+  --ca-space-4: 1rem;
+  --ca-space-5: 1.25rem;
+  --ca-space-6: 1.5rem;
+  --ca-space-8: 2rem;
+  --ca-space-10: 2.5rem;
+  --ca-space-12: 3rem;
+  --ca-space-16: 4rem;
+
+  --ca-breakpoint-sm: 40rem;
+  --ca-breakpoint-md: 48rem;
+  --ca-breakpoint-lg: 64rem;
+  --ca-breakpoint-xl: 80rem;
+}
+
+:root.light,
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --ca-bg: #f7f6f2;
+  --ca-surface: #ffffff;
+  --ca-surface-raised: #f0efea;
+  --ca-text: #182033;
+  --ca-text-muted: #657086;
+  --ca-border: #e2e4e8;
+  --ca-primary: #6755ce;
+  --ca-primary-soft: #efedff;
+  --ca-gold: #a77e32;
+  --ca-success: #187b5b;
+  --ca-warning: #9a6415;
+  --ca-danger: #b53b4a;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -42,19 +154,20 @@
   /* Dark mode background: deep textured gradient (dark indigo -> violet -> deep slate) */
   html.dark,
   html:not(.light) {
-    background-color: #020817;
+    background-color: var(--ca-bg);
     color-scheme: dark;
   }
 
   html.light {
-    background-color: #e8e6f8;
+    background-color: var(--ca-bg);
     color-scheme: light;
   }
 
   body {
     margin: 0;
     min-height: 100vh;
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-family: var(--ca-font-body);
+    line-height: var(--ca-leading-body);
     letter-spacing: -0.01em;
     transition: background-color 0.25s ease, color 0.25s ease;
   }
@@ -68,7 +181,7 @@
       radial-gradient(circle at 15% 35%, rgba(59, 130, 246, 0.08) 0%, transparent 35%),
       linear-gradient(180deg, #020817 0%, #070d1e 30%, #0b1120 70%, #0f172a 100%);
     background-attachment: fixed;
-    color: #e2e8f0;
+    color: var(--ca-text);
   }
 
   /* Light mode body styling: Wizz Air-style pastel canvas — lavender base,
@@ -80,7 +193,7 @@
       radial-gradient(ellipse 45% 30% at 15% 10%, rgba(196, 181, 253, 0.4) 0%, transparent 60%),
       linear-gradient(180deg, #dcd9f7 0%, #e9e6fa 40%, #e6e3f8 100%);
     background-attachment: fixed;
-    color: #0f172a;
+    color: var(--ca-text);
   }
 
   #root {
@@ -92,11 +205,11 @@
   h3,
   h4,
   .font-serif-astro {
-    font-family: 'Cinzel', serif;
+    font-family: var(--ca-font-display);
   }
 
   .font-mono-code {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--ca-font-mono);
   }
 
   /* Background Grid Overlay for subtle texture */
