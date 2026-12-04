@@ -128,10 +128,6 @@
   --ca-space-12: 3rem;
   --ca-space-16: 4rem;
 
-  --ca-breakpoint-sm: 40rem;
-  --ca-breakpoint-md: 48rem;
-  --ca-breakpoint-lg: 64rem;
-  --ca-breakpoint-xl: 80rem;
 }
 
 :root.light,

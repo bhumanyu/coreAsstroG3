@@ -131,7 +131,7 @@ export const GocharaTransitView: React.FC<GocharaTransitViewProps> = ({ horoscop
           </div>
 
           <div className="bg-ca-surface/60 border border-ca-border/80 rounded-xl p-3 flex items-center space-x-3">
-            <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 font-bold">
+            <div className="w-8 h-8 rounded-lg bg-ca-warning/10 border border-ca-warning/20 flex items-center justify-center text-ca-warning font-bold">
               🌅
             </div>
             <div>
@@ -164,12 +164,12 @@ export const GocharaTransitView: React.FC<GocharaTransitViewProps> = ({ horoscop
 
           {transitAnalysis.results[Planet.JUPITER] && (
             <div className="bg-ca-surface/60 border border-ca-border/80 rounded-xl p-3 flex items-center space-x-3">
-              <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 font-bold">
+              <div className="w-8 h-8 rounded-lg bg-ca-success/10 border border-ca-success/20 flex items-center justify-center text-ca-success font-bold">
                 ✨
               </div>
               <div>
                 <span className="text-[10px] text-ca-text-muted uppercase font-mono-code block">{t('jupiterGochara')}</span>
-                <span className="text-sm font-bold text-emerald-300 font-serif-astro">
+                <span className="text-sm font-bold text-ca-success font-serif-astro">
                   {t('houseFromMoon', { number: transitAnalysis.results[Planet.JUPITER]?.housePosition.fromMoon })}
                 </span>
                 <span className="text-[11px] text-ca-text-muted font-mono-code block">

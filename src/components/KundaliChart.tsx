@@ -51,11 +51,11 @@ export const getVargottamaPlanets = (d1Chart?: Chart, d9Chart?: Chart): Set<Plan
 const getDignityBadgeClass = (dignity: DignityStatus) => {
   switch (dignity) {
     case DignityStatus.EXALTED:
-      return 'text-amber-300 font-bold border-b border-amber-400/60';
+      return 'text-ca-warning font-bold border-b border-ca-warning/60';
     case DignityStatus.DEBILITATED:
-      return 'text-rose-400 font-bold line-through';
+      return 'text-ca-danger font-bold line-through';
     case DignityStatus.MOOLATRIKONA:
-      return 'text-emerald-300 font-semibold';
+      return 'text-ca-success font-semibold';
     case DignityStatus.OWN_SIGN:
       return 'text-ca-primary font-semibold';
     default:
@@ -74,11 +74,11 @@ const getPlanetMarkers = (entry: SignPlanetEntry): PlanetMarker[] => {
   if (entry.retrograde) markers.push({ symbol: '*', className: 'text-sky-400', labelKey: 'legendRetrograde' });
   if (entry.combust) markers.push({ symbol: '^', className: 'text-orange-400', labelKey: 'legendCombust' });
   if (entry.dignity === DignityStatus.EXALTED)
-    markers.push({ symbol: '↑', className: 'text-amber-300', labelKey: 'legendExalted' });
+    markers.push({ symbol: '↑', className: 'text-ca-warning', labelKey: 'legendExalted' });
   if (entry.dignity === DignityStatus.DEBILITATED)
-    markers.push({ symbol: '↓', className: 'text-rose-400', labelKey: 'legendDebilitated' });
+    markers.push({ symbol: '↓', className: 'text-ca-danger', labelKey: 'legendDebilitated' });
   if (entry.vargottama)
-    markers.push({ symbol: 'ᵛ', className: 'text-emerald-300', labelKey: 'legendVargottama' });
+    markers.push({ symbol: 'ᵛ', className: 'text-ca-success', labelKey: 'legendVargottama' });
   return markers;
 };
 
@@ -112,9 +112,9 @@ const ChartLegend: React.FC = () => {
   const items: { symbol: string; className: string; labelKey: PlanetMarker['labelKey'] }[] = [
     { symbol: '*', className: 'text-sky-400', labelKey: 'legendRetrograde' },
     { symbol: '^', className: 'text-orange-400', labelKey: 'legendCombust' },
-    { symbol: '↑', className: 'text-amber-300', labelKey: 'legendExalted' },
-    { symbol: '↓', className: 'text-rose-400', labelKey: 'legendDebilitated' },
-    { symbol: 'ᵛ', className: 'text-emerald-300', labelKey: 'legendVargottama' }
+    { symbol: '↑', className: 'text-ca-warning', labelKey: 'legendExalted' },
+    { symbol: '↓', className: 'text-ca-danger', labelKey: 'legendDebilitated' },
+    { symbol: 'ᵛ', className: 'text-ca-success', labelKey: 'legendVargottama' }
   ];
 
   return (
@@ -446,13 +446,13 @@ const HouseBox: React.FC<HouseBoxProps> = ({ signNum, planets, isLagna, isDiamon
       <div className="flex items-center space-x-1">
         <span
           className={`font-bold font-mono-code ${
-            isLagna ? 'text-[13px] text-amber-300' : 'text-[12px] text-ca-primary'
+            isLagna ? 'text-[13px] text-ca-warning' : 'text-[12px] text-ca-primary'
           }`}
         >
           {signNum}
         </span>
         {isLagna && (
-          <span className="text-[9px] font-bold text-amber-400 font-mono-code">ASC</span>
+          <span className="text-[9px] font-bold text-ca-warning font-mono-code">ASC</span>
         )}
       </div>
 

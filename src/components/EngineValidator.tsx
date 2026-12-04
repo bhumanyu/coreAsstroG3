@@ -203,20 +203,20 @@ export const EngineValidator: React.FC = () => {
             <ShieldCheck className="w-8 h-8 text-ca-primary opacity-60" />
           </div>
 
-          <div className="bg-emerald-950/40 border border-emerald-500/30 rounded-xl p-4 flex items-center justify-between">
+          <div className="bg-ca-success/10 border border-ca-success/30 rounded-xl p-4 flex items-center justify-between">
             <div>
-              <span className="text-xs text-emerald-400 block font-mono-code uppercase">{t('testsPassed')}</span>
-              <span className="text-2xl font-bold font-mono-code text-emerald-300">{testResults.passed}</span>
+              <span className="text-xs text-ca-success block font-mono-code uppercase">{t('testsPassed')}</span>
+              <span className="text-2xl font-bold font-mono-code text-ca-success">{testResults.passed}</span>
             </div>
-            <CheckCircle2 className="w-8 h-8 text-emerald-400 opacity-80" />
+            <CheckCircle2 className="w-8 h-8 text-ca-success opacity-80" />
           </div>
 
-          <div className="bg-rose-950/40 border border-rose-500/30 rounded-xl p-4 flex items-center justify-between">
+          <div className="bg-ca-danger/10 border border-ca-danger/30 rounded-xl p-4 flex items-center justify-between">
             <div>
-              <span className="text-xs text-rose-400 block font-mono-code uppercase">{t('testsFailed')}</span>
-              <span className="text-2xl font-bold font-mono-code text-rose-300">{testResults.failed}</span>
+              <span className="text-xs text-ca-danger block font-mono-code uppercase">{t('testsFailed')}</span>
+              <span className="text-2xl font-bold font-mono-code text-ca-danger">{testResults.failed}</span>
             </div>
-            <XCircle className="w-8 h-8 text-rose-400 opacity-80" />
+            <XCircle className="w-8 h-8 text-ca-danger opacity-80" />
           </div>
         </div>
       )}
@@ -251,12 +251,12 @@ export const EngineValidator: React.FC = () => {
                     </span>
                   </div>
                   {transitTest.pass ? (
-                    <span className="inline-flex items-center space-x-1 text-emerald-400 font-bold bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/30">
+                    <span className="inline-flex items-center space-x-1 text-ca-success font-bold bg-ca-success/10 px-3 py-1 rounded-full border border-ca-success/30">
                       <CheckCircle2 className="w-4 h-4" />
                       <span>100% VERIFIED</span>
                     </span>
                   ) : (
-                    <span className="inline-flex items-center space-x-1 text-rose-400 font-bold bg-rose-500/10 px-3 py-1 rounded-full border border-rose-500/30">
+                    <span className="inline-flex items-center space-x-1 text-ca-danger font-bold bg-ca-danger/10 px-3 py-1 rounded-full border border-ca-danger/30">
                       <XCircle className="w-4 h-4" />
                       <span>FAILED</span>
                     </span>
@@ -283,9 +283,9 @@ export const EngineValidator: React.FC = () => {
                     </span>
                   </div>
                   {d.pass ? (
-                    <CheckCircle2 className="w-5 h-5 text-emerald-400 flex-shrink-0" />
+                    <CheckCircle2 className="w-5 h-5 text-ca-success flex-shrink-0" />
                   ) : (
-                    <XCircle className="w-5 h-5 text-rose-400 flex-shrink-0" />
+                    <XCircle className="w-5 h-5 text-ca-danger flex-shrink-0" />
                   )}
                 </div>
               ))}
@@ -322,12 +322,12 @@ export const EngineValidator: React.FC = () => {
                       <td className="p-3 text-ca-text">{item.actualPada}</td>
                       <td className="p-3 text-right">
                         {item.pass ? (
-                          <span className="inline-flex items-center space-x-1 text-emerald-400 font-bold">
+                          <span className="inline-flex items-center space-x-1 text-ca-success font-bold">
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             <span>PASS</span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center space-x-1 text-rose-400 font-bold">
+                          <span className="inline-flex items-center space-x-1 text-ca-danger font-bold">
                             <XCircle className="w-3.5 h-3.5" />
                             <span>FAIL</span>
                           </span>

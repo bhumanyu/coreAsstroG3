@@ -389,7 +389,7 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
         <div
           role="alert"
           aria-live="polite"
-          className="fixed inset-x-4 bottom-4 z-[70] mx-auto max-w-md rounded-xl border border-amber-500/40 bg-ca-surface/95 px-4 py-3 text-sm text-amber-200 shadow-2xl light:bg-ca-surface light:text-amber-700"
+          className="fixed inset-x-4 bottom-4 z-[70] mx-auto max-w-md rounded-xl border border-ca-warning/40 bg-ca-surface/95 px-4 py-3 text-sm text-ca-warning shadow-2xl light:bg-ca-surface"
         >
           {tBirth('profileSaveWarning', { message: tProfiles(`errors.${profileSaveWarning.error}`) })}
         </div>,
@@ -463,7 +463,7 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
                   {tBirth('profilePrivacy')}
                 </p>
                 {profileListError && (
-                  <p role="alert" className="mb-2 text-xs text-rose-400 light:text-rose-600">{tProfiles(`errors.${profileListError}`)}</p>
+                  <p role="alert" className="mb-2 text-xs text-ca-danger">{tProfiles(`errors.${profileListError}`)}</p>
                 )}
                 {savedProfiles.length > 0 ? (
                   <ul className="space-y-1.5">
@@ -480,7 +480,7 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
                           type="button"
                           onClick={() => handleDeleteProfile(profile)}
                           aria-label={tBirth('deleteProfile', { name: profile.label })}
-                          className="shrink-0 rounded-lg border border-ca-border/60 dark:border-ca-border/60 light:border-ca-border px-2.5 py-2 text-[11px] font-medium text-ca-text-muted hover:text-rose-300 hover:border-rose-500/40 transition-colors cursor-pointer light:text-ca-text-muted light:hover:text-rose-600 light:hover:border-rose-400"
+                          className="shrink-0 rounded-lg border border-ca-border/60 dark:border-ca-border/60 light:border-ca-border px-2.5 py-2 text-[11px] font-medium text-ca-text-muted hover:text-ca-danger hover:border-ca-danger/40 transition-colors cursor-pointer light:text-ca-text-muted light:hover:text-ca-danger light:hover:border-ca-danger/40"
                         >
                           {tBirth('delete')}
                         </button>
@@ -533,7 +533,7 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
                     </label>
                     <DateTimeSelector dateTimeStr={dateTimeStr} onChange={(value) => { setDateTimeStr(value); setSelectedAmbiguousInstant(''); }} />
                     {validationErrors.some((e) => e.field === 'dateTimeStr') && (
-                      <p className="mt-1 text-xs text-rose-400 light:text-rose-600">
+                      <p className="mt-1 text-xs text-ca-danger">
                         {validationMessage(validationErrors.find((e) => e.field === 'dateTimeStr'))}
                       </p>
                     )}
@@ -575,13 +575,13 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
                       </p>
                     )}
                     {timeZoneStatus === 'UNRESOLVED' && (
-                      <p role="alert" className="mt-1 text-xs text-amber-300 light:text-amber-600">
+                      <p role="alert" className="mt-1 text-xs text-ca-warning">
                         {tDateTime('timeZoneUnresolved')}
                       </p>
                     )}
-                    {timeZoneStatus === 'INVALID' && <p role="alert" className="mt-1 text-xs text-rose-400 light:text-rose-600">{tDateTime('timeZoneInvalid')}</p>}
+                    {timeZoneStatus === 'INVALID' && <p role="alert" className="mt-1 text-xs text-ca-danger">{tDateTime('timeZoneInvalid')}</p>}
                     {validationErrors.some((e) => e.field === 'timeZone') && (
-                      <p className="mt-1 text-xs text-rose-400 light:text-rose-600">
+                      <p className="mt-1 text-xs text-ca-danger">
                         {validationMessage(validationErrors.find((e) => e.field === 'timeZone'))}
                       </p>
                     )}
@@ -600,15 +600,15 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
                   </p>
                 )}
                 {localDateTimeResolution.status === 'AMBIGUOUS' && (
-                  <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3">
-                    <label htmlFor="birth-time-ambiguity" className="block text-xs font-semibold text-amber-200 light:text-amber-700 mb-1">
+                  <div className="rounded-xl border border-ca-warning/40 bg-ca-warning/10 p-3">
+                    <label htmlFor="birth-time-ambiguity" className="block text-xs font-semibold text-ca-warning mb-1">
                       {tDateTime('ambiguous')}
                     </label>
                     <select
                       id="birth-time-ambiguity"
                       value={selectedAmbiguousInstant}
                       onChange={(event) => setSelectedAmbiguousInstant(event.target.value)}
-                      className="w-full rounded-lg border border-amber-500/40 bg-ca-bg px-3 py-2 text-sm text-ca-text light:bg-ca-surface-raised light:text-ca-text"
+                      className="w-full rounded-lg border border-ca-warning/40 bg-ca-bg px-3 py-2 text-sm text-ca-text light:bg-ca-surface-raised light:text-ca-text"
                     >
                       <option value="">{tDateTime('chooseOccurrence')}</option>
                       {localDateTimeResolution.candidates.map((candidate) => (
@@ -620,7 +620,7 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
                   </div>
                 )}
                 {localDateTimeResolution.status === 'NONEXISTENT' && (
-                  <p role="alert" className="text-xs text-rose-400 light:text-rose-600">
+                  <p role="alert" className="text-xs text-ca-danger">
                     {tDateTime('nonexistent')}
                   </p>
                 )}
@@ -642,7 +642,7 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
                       className="w-full bg-ca-bg dark:bg-ca-bg light:bg-ca-surface-raised border border-ca-border dark:border-ca-border light:border-ca-border focus:border-ca-primary rounded-xl px-3.5 py-2 text-sm text-ca-text dark:text-ca-text light:text-ca-text focus:outline-none focus:ring-1 focus:ring-ca-primary font-mono-code"
                     />
                     {validationErrors.some((e) => e.field === 'latitude') && (
-                      <p className="mt-1 text-xs text-rose-400 light:text-rose-600">
+                      <p className="mt-1 text-xs text-ca-danger">
                         {validationMessage(validationErrors.find((e) => e.field === 'latitude'))}
                       </p>
                     )}
@@ -663,7 +663,7 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
                       className="w-full bg-ca-bg dark:bg-ca-bg light:bg-ca-surface-raised border border-ca-border dark:border-ca-border light:border-ca-border focus:border-ca-primary rounded-xl px-3.5 py-2 text-sm text-ca-text dark:text-ca-text light:text-ca-text focus:outline-none focus:ring-1 focus:ring-ca-primary font-mono-code"
                     />
                     {validationErrors.some((e) => e.field === 'longitude') && (
-                      <p className="mt-1 text-xs text-rose-400 light:text-rose-600">
+                      <p className="mt-1 text-xs text-ca-danger">
                         {validationMessage(validationErrors.find((e) => e.field === 'longitude'))}
                       </p>
                     )}
@@ -687,7 +687,7 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
                     <option value={AyanamsaType.FAGAN_BRADLEY}>Fagan-Bradley (Western Sidereal)</option>
                   </select>
                   {validationErrors.some((e) => e.field === 'ayanamsa') && (
-                    <p className="mt-1 text-xs text-rose-400 light:text-rose-600">
+                    <p className="mt-1 text-xs text-ca-danger">
                       {validationMessage(validationErrors.find((e) => e.field === 'ayanamsa'))}
                     </p>
                   )}
@@ -705,7 +705,7 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
                     <span>{tBirth('saveAsProfile')}</span>
                   </label>
                   {profileSaveWarning && (
-                    <p role="alert" className="text-xs text-amber-300 light:text-amber-600 sm:order-first sm:w-full">
+                    <p role="alert" className="text-xs text-ca-warning sm:order-first sm:w-full">
                       {tBirth('profileSaveWarning', { message: tProfiles(`errors.${profileSaveWarning.error}`) })}
                     </p>
                   )}

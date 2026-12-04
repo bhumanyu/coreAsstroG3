@@ -38,6 +38,8 @@
 **Scope:** Semantic CSS variables for both themes, typography, spacing, elevation, focus states, buttons, cards, form controls, dialogs, badges, tabs, empty/loading/error states.  
 **Acceptance:** Existing UI remains functional; tokens render correctly in both themes; shared primitive tests pass; no feature calculation changes.
 
+The semantic success, warning, and danger tokens are adopted in migrated files. The remaining roughly 35 files that still use emerald, amber, or rose status utilities are deferred to a follow-up sweep.
+
 ### UI-02 — Responsive application shell and navigation
 **Scope:** Header, sidebar/drawer, active navigation, profile selector, breadcrumbs, global action area, footer.  
 **Acceptance:** Every current route remains reachable; legacy mappings continue to work; keyboard and mobile navigation tested; birth-profile editing, language and theme controls remain functional.
