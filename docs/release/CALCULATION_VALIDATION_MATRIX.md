@@ -2,7 +2,7 @@
 
 This matrix defines reporting surfaces only. It does not execute build, test, workflow, or calculation validation. A gate result is separate from coverage: `PASS`, `FAIL`, `INCOMPLETE`, `BLOCKED`, and `NOT_RUN` describe the gate; `PASSED`, `BLOCKED`, `NOT_TESTED`, and `SCOPE_EXCLUDED` describe evidence coverage.
 
-The report contains exactly the required gates RG-01 through RG-14. `aggregateReleaseStatus` evaluates that required inventory only, with precedence `FAIL` → `BLOCKED` → `INCOMPLETE` → `NOT_RUN` → `PASS`. Missing required results are `NOT_RUN`; duplicate results for one required gate fail closed. `INCOMPLETE` is a distinct non-pass result and never aggregates to `PASS`. `canRelease` is finalized only as `status === PASS`.
+The report contains exactly the required gates RG-01 through RG-14. `aggregateReleaseStatus` evaluates that required inventory only, with precedence `FAIL` → `INCOMPLETE` → `BLOCKED` → `NOT_RUN` → `PASS`. Missing required results are `NOT_RUN`; duplicate results for one required gate fail closed. `INCOMPLETE` is a distinct non-pass result and never aggregates to `PASS`. P0-04 certification uses this same fail precedence. `canRelease` is finalized only as `status === PASS`.
 
 | Gate | Required validation | Reporting rule / retained limitation |
 |---|---|---|

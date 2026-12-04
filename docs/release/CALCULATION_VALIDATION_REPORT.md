@@ -35,6 +35,14 @@
 - **RG-10:** BLOCKED. Internal corpus success is not independent external reference parity.
 - **RG-11:** BLOCKED. Unchanged from the repository policy.
 
+## P0-04 certification status
+
+- Tested-engine SHA, validation-tool SHA, and publication SHA are distinct identities.
+- Publication SHA is never embedded by the validation tool and remains unset until an attestation is published.
+- P0-04 manifest/report/verifier artifacts are evidence surfaces only; they do not promote RG-09 or RG-10.
+- RG-09 remains blocked by the 15 measured calculation mismatches and stale/unapproved fixture evidence.
+- RG-10 remains independently blocked because external reference parity is not established.
+
 ## Coverage outcome
 
 No single success percentage is recorded. Required families with missing, unreviewed, or unevaluated cases remain explicitly incomplete. Mismatches, if found, must be retained with fixture ID, expected, actual, deviation, tolerance, and owner.

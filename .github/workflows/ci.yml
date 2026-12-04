@@ -50,5 +50,26 @@ jobs:
       - name: Gate-0 import-boundary check
         working-directory: tools/gate0
         run: npm run check:imports
+      - name: Gate-0 parity and certification
+        working-directory: tools/gate0
+        env:
+          PR9_EXPECTED_SHA: ${{ github.sha }}
+          CI_RUN_ID: ${{ github.run_id }}
+        run: |
+          npm run parity
+          npm run certify
+          npm run verify:certification
+      - name: Retain Gate-0 certification artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate0-certification-${{ github.sha }}
+          if-no-files-found: error
+          retention-days: 90
+          path: |
+            artifacts/release/calculation-parity-report.v1.json
+            artifacts/release/calculation-certification.v1.json
+            artifacts/release/calculation-verification.v1.json
+            tools/gate0/captures/manifest.json
       - name: Build and scan browser bundle
         run: npm run verify:bundle

@@ -1,5 +1,14 @@
 # G0-A Parity Report — RG-09 Calculation Reference Fixtures
 
+## P0-04 certification boundary
+
+- The independent certification manifest/report/verifier do not change the
+  calculation fixture inventory or approval state.
+- The publication SHA is unset and is never inferred from the tested engine or
+  validation-tool SHA.
+- RG-09 and RG-10 remain independently evaluated and are not promoted.
+- DREC-01 remains UNRESOLVED pending exact-fixture-set owner approval.
+
 reportGeneratedAt: 2026-12-04T15:13:01.743Z
 testedEngineSha: `4d526de58468a68e705efbe8df2bf9111e9bee79`
 reportCommitSha: `4d526de58468a68e705efbe8df2bf9111e9bee79`

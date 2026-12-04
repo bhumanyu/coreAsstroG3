@@ -41,6 +41,23 @@ bundles the offline entry points with the pinned esbuild version. Parity
 launches with the repository root as its working directory so the production
 coverage policy is resolved consistently.
 
+## P0-04 certification
+
+Run the exact-SHA certification pipeline with:
+
+```text
+PR9_EXPECTED_SHA=<full-40-character-HEAD> npm run certify
+PR9_EXPECTED_SHA=<full-40-character-HEAD> npm run verify:certification
+```
+
+The certification manifest uses sorted JSON keys, fixture ID ordering, and
+startUtc/level/sequenceIndex ordering for Dasha timelines. Volatile timestamps
+and execution metadata are excluded from semantic fixture hashing.
+
+`testedEngineSha`, `validationToolSha`, `reportCommitSha`, and publication SHA
+are distinct. Publication identity is recorded only by a later attestation,
+never self-embedded by certification.
+
 ## Human approval
 
 Fixture coverage and human approval are separate verdicts. The generator never

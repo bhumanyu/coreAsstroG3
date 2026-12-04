@@ -22,3 +22,5 @@ P0-02/P0-03 evidence may record calculation mismatch or incompleteness, but this
 The current fixture-set SHA `53d59c1f5b3f83c6a5f1ddcb05b3ddf2a2a096db86ddd87a6f5a34dd18aeb88a` is not covered by the prior `6b9b935e…` approval; earlier SHAs `765363a51d94662bbb45e202701fac3827111f89f967f5b7a61b606d24d58c56` and `2238c113bffe11e6348549db07bb07e1688a2e2e1b72cb8eb298200e5ec1fd6c` remain pending fresh approval. This does not resolve DREC-01.
 
 Fixture-level `reviewer`, `captureMethod`, `captureDate`, and `toleranceUnit` describe capture metadata only. They do not constitute manifest-level owner approval. DREC-01 therefore remains UNRESOLVED until the Phase 0 Calculation Validation Owner provides actual approval evidence.
+
+P0-04 certification and verifier evidence do not resolve DREC-01. Durable approval must cover the exact certified fixture-set SHA.

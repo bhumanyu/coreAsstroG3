@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Offline Gate-0 capture and parity harness",
   "scripts": {
-    "build": "esbuild capture-cohort.ts capture-boundary.ts capture-dasha-timelines.ts gen-fixtures.ts run-parity.ts audit-cohort.ts plan-moon-anchor-cases.ts scan-stations.ts --bundle --platform=node --format=esm --outdir=dist --out-extension:.js=.mjs --external:@kuntay/swisseph --external:@kuntay/swisseph-data",
+    "build": "esbuild capture-cohort.ts capture-boundary.ts capture-dasha-timelines.ts gen-fixtures.ts run-parity.ts certify.ts verify-certification.ts audit-cohort.ts plan-moon-anchor-cases.ts scan-stations.ts --bundle --platform=node --format=esm --outdir=dist --out-extension:.js=.mjs --external:@kuntay/swisseph --external:@kuntay/swisseph-data",
     "capture:cohort": "npm run build && node dist/capture-cohort.mjs",
     "capture:boundary": "npm run build && node dist/capture-boundary.mjs",
     "capture:dasha-timelines": "npm run build && node dist/capture-dasha-timelines.mjs",
@@ -14,7 +14,9 @@
     "audit:cohort": "npm run build && node dist/audit-cohort.mjs",
     "plan:moon-anchor-cases": "npm run build && node dist/plan-moon-anchor-cases.mjs",
     "test": "vitest run --config vitest.config.ts",
-    "check:imports": "node check-import-boundary.mjs"
+    "check:imports": "node check-import-boundary.mjs",
+    "certify": "npm run build && node dist/certify.mjs",
+    "verify:certification": "npm run build && node dist/verify-certification.mjs"
   },
   "dependencies": {
     "@kuntay/swisseph": "^0.2.2",
