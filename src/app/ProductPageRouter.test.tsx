@@ -7,6 +7,7 @@ import type { AppPage } from './navigation/navigationTypes';
 import { calculateHoroscope } from '../engine/astroEngine';
 import { CANONICAL_BIRTH_DETAILS } from '../test/fixtures/canonicalChart';
 import type { Horoscope } from '../types';
+import { createProductAnalysis } from '../product/analysis/__tests__/testHelpers';
 
 let readyHoroscope: Horoscope;
 
@@ -42,6 +43,71 @@ function renderResearchPage(
 }
 
 describe('ProductPageRouter lazy research pages', () => {
+  it('renders OverviewPage for the overview route', () => {
+    const state: AppState = {
+      ...INITIAL_APP_STATE,
+      activePage: 'overview',
+      birthDetails: CANONICAL_BIRTH_DETAILS,
+      productAnalysis: {
+        status: 'READY',
+        analysis: createProductAnalysis()
+      }
+    };
+
+    render(
+      <ProductPageRouter
+        state={state}
+        onNavigate={() => undefined}
+        onOpenBirthForm={() => undefined}
+        onRetry={() => undefined}
+      />
+    );
+
+    expect(screen.getByTestId('overview-page')).toBeInTheDocument();
+  });
+
+  it.each(['ai', 'ai-explanation'] as const)(
+    'renders AiExplanationPage for the %s route',
+    (activePage) => {
+      const state: AppState = {
+        ...INITIAL_APP_STATE,
+        activePage,
+        birthDetails: CANONICAL_BIRTH_DETAILS,
+        lifeAnalysisState: { status: 'READY' }
+      };
+
+      render(
+        <ProductPageRouter
+          state={state}
+          onNavigate={() => undefined}
+          onOpenBirthForm={() => undefined}
+          onRetry={() => undefined}
+        />
+      );
+
+      expect(screen.getByTestId('ai-explanation-unavailable')).toBeInTheDocument();
+    }
+  );
+
+  it('renders LifeAnalysisPage for an unhandled page value', () => {
+    const state: AppState = {
+      ...INITIAL_APP_STATE,
+      activePage: 'unhandled-page' as AppPage,
+      lifeAnalysisState: { status: 'READY' }
+    };
+
+    render(
+      <ProductPageRouter
+        state={state}
+        onNavigate={() => undefined}
+        onOpenBirthForm={() => undefined}
+        onRetry={() => undefined}
+      />
+    );
+
+    expect(screen.getByText('Life Analysis Unavailable')).toBeInTheDocument();
+  });
+
   it('prompts for birth details on a chart-dependent page when no chart exists', () => {
     const onOpenBirthForm = vi.fn();
     const state: AppState = {
