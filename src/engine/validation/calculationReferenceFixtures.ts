@@ -321,48 +321,52 @@ export function inspectBoundaryCoverage(
   return issues;
 }
 
-const missingKinds = CALCULATION_COVERAGE_POLICY.requiredKinds.filter(kind => {
-  if (kind === 'PADA_BOUNDARY') {
-    return !CALCULATION_REFERENCE_FIXTURES.some(fixture =>
-      fixture.kind === 'PADA_BOUNDARY'
-      || (fixture.kind === 'NAKSHATRA_BOUNDARY' && fixture.boundaryKind === 'PADA')
-    );
-  }
-  return !CALCULATION_REFERENCE_FIXTURES.some(fixture => fixture.kind === kind);
-});
-const missingLongitudePlanets = CALCULATION_COVERAGE_POLICY.requiredPlanets.filter(
-  planet => !CALCULATION_REFERENCE_FIXTURES.some(
-    fixture => fixture.kind === 'PLANETARY_LONGITUDE' && String(fixture.input.planet) === planet
-  )
-);
-const missingMotionScenarios = CALCULATION_COVERAGE_POLICY.requiredMotionScenarios.filter(
-  scenario => !CALCULATION_REFERENCE_FIXTURES.some(
-    fixture => fixture.kind === 'PLANETARY_MOTION' && fixture.scenario === scenario
-  )
-);
-const boundaryIssues = inspectBoundaryCoverage(CALCULATION_REFERENCE_FIXTURES, CALCULATION_COVERAGE_POLICY);
-const missingVargas = CALCULATION_COVERAGE_POLICY.requiredVargaTypes.filter(
-  chartType => !CALCULATION_REFERENCE_FIXTURES.some(
-    fixture => fixture.kind === 'VARGA_LONGITUDE' && String(fixture.input.chartType) === chartType
-  )
-);
-const requiredHouseSystems = (CALCULATION_COVERAGE_POLICY as CalculationCoveragePolicy & {
-  readonly requiredHouseSystems?: readonly string[];
-}).requiredHouseSystems ?? ['WHOLE_SIGN'];
-const missingHouseSystems = requiredHouseSystems.filter(houseSystem =>
-  !CALCULATION_REFERENCE_FIXTURES.some(fixture =>
-    fixture.kind === 'HOUSE_POSITION'
-    && ('houseSystem' in fixture
-      ? String(fixture.houseSystem) === houseSystem
-      : houseSystem === 'WHOLE_SIGN')
-  )
-);
-const integrityIssues: string[] = [];
-for (const fixture of CALCULATION_REFERENCE_FIXTURES) {
+export function calculateMissingCalculationCoverage(
+  fixtures: readonly CalculationReferenceFixture[],
+  policy: CalculationCoveragePolicy
+): readonly string[] {
+  const missingKinds = policy.requiredKinds.filter(kind => {
+    if (kind === 'PADA_BOUNDARY') {
+      return !fixtures.some(fixture =>
+        fixture.kind === 'PADA_BOUNDARY'
+        || (fixture.kind === 'NAKSHATRA_BOUNDARY' && fixture.boundaryKind === 'PADA')
+      );
+    }
+    return !fixtures.some(fixture => fixture.kind === kind);
+  });
+  const missingLongitudePlanets = policy.requiredPlanets.filter(
+    planet => !fixtures.some(
+      fixture => fixture.kind === 'PLANETARY_LONGITUDE' && String(fixture.input.planet) === planet
+    )
+  );
+  const missingMotionScenarios = policy.requiredMotionScenarios.filter(
+    scenario => !fixtures.some(
+      fixture => fixture.kind === 'PLANETARY_MOTION' && fixture.scenario === scenario
+    )
+  );
+  const boundaryIssues = inspectBoundaryCoverage(fixtures, policy);
+  const missingVargas = policy.requiredVargaTypes.filter(
+    chartType => !fixtures.some(
+      fixture => fixture.kind === 'VARGA_LONGITUDE' && String(fixture.input.chartType) === chartType
+    )
+  );
+  const requiredHouseSystems = (policy as CalculationCoveragePolicy & {
+    readonly requiredHouseSystems?: readonly string[];
+  }).requiredHouseSystems ?? ['WHOLE_SIGN'];
+  const missingHouseSystems = requiredHouseSystems.filter(houseSystem =>
+    !fixtures.some(fixture =>
+      fixture.kind === 'HOUSE_POSITION'
+      && ('houseSystem' in fixture
+        ? String(fixture.houseSystem) === houseSystem
+        : houseSystem === 'WHOLE_SIGN')
+    )
+  );
+  const integrityIssues: string[] = [];
+  for (const fixture of fixtures) {
   const provenance = fixture.provenance as ReferenceSource & {
     readonly capture?: { readonly sourceArtifactSha256?: unknown };
   };
-  const independentlyCaptured = provenance.independentlyCaptured !== false
+  const independentlyCaptured = provenance.independentlyCaptured === true
     && provenance.independentlyProduced === true;
   const contentHash = typeof provenance.contentHash === 'string'
     ? provenance.contentHash
@@ -400,8 +404,8 @@ for (const fixture of CALCULATION_REFERENCE_FIXTURES) {
     && typeof (fixture as { readonly expectedHouse?: unknown }).expectedHouse === 'undefined') {
     integrityIssues.push(`EXPECTED_OUTPUT:${fixture.id}:missing expected output`);
   }
-}
-const missingCoverage = [
+  }
+  return [
   ...missingKinds,
   ...missingLongitudePlanets.map(planet => `PLANETARY_LONGITUDE:${planet}`),
   ...missingMotionScenarios.map(scenario => `PLANETARY_MOTION:${scenario}`),
@@ -409,7 +413,13 @@ const missingCoverage = [
   ...missingVargas.map(chartType => `VARGA_LONGITUDE:${chartType}`),
   ...missingHouseSystems.map(houseSystem => `HOUSE_POSITION:${houseSystem}`),
   ...integrityIssues
-];
+  ];
+}
+
+const missingCoverage = calculateMissingCalculationCoverage(
+  CALCULATION_REFERENCE_FIXTURES,
+  CALCULATION_COVERAGE_POLICY
+);
 const coverageComplete = missingCoverage.length === 0;
 const fixtureCount = CALCULATION_REFERENCE_FIXTURES.length;
 const coverageStatus = fixtureCount > 0 && coverageComplete ? 'READY' : 'BLOCKED';

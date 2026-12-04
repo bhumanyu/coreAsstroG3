@@ -318,6 +318,12 @@ describe('release gate report', () => {
       provenance: {
         sourceType: 'EXTERNAL_EPHEMERIS',
         independentlyProduced: true,
+        independentlyCaptured: true,
+        captureMethod: 'Swiss Ephemeris offline capture',
+        captureDate: '2026-01-01',
+        reviewer: 'Phase 0 Reviewer',
+        contentHash: 'a'.repeat(64),
+        toleranceUnit: 'degrees',
         sourceName: 'Independent source',
         citation: 'Source citation',
         sourceVersion: '1',
@@ -344,8 +350,45 @@ describe('release gate report', () => {
     };
     const envelope = fixtureEnvelope([fixture], [result]);
     expect(calculationFixtureGateStatus([fixture], undefined, [], true, 'invocation-1', null))
-      .toBe('BLOCKED');
+      .toBe('INCOMPLETE');
     expect(calculationFixtureGateStatus([fixture], envelope, [], true, 'invocation-1', null)).toBe('PASS');
+    for (const invalidProvenance of [
+      { independentlyCaptured: undefined },
+      { independentlyCaptured: false },
+      { contentHash: 'short' },
+      { reviewer: '' },
+      { captureMethod: '' },
+      { captureDate: '' }
+    ]) {
+      const invalidFixture = {
+        ...fixture,
+        provenance: { ...fixture.provenance, ...invalidProvenance }
+      };
+      expect(calculationFixtureGateStatus(
+        [invalidFixture],
+        fixtureEnvelope([invalidFixture], [result]),
+        [],
+        true,
+        'invocation-1',
+        null
+      )).toBe('BLOCKED');
+    }
+    expect(calculationFixtureGateStatus(
+      [fixture],
+      envelope,
+      ['HOUSE_POSITION:WHOLE_SIGN'],
+      true,
+      'invocation-1',
+      null
+    )).toBe('INCOMPLETE');
+    expect(calculationFixtureGateStatus(
+      [fixture],
+      envelope,
+      ['EXPECTED_OUTPUT:independent-1:missing expected output'],
+      true,
+      'invocation-1',
+      null
+    )).toBe('BLOCKED');
     expect(calculationFixtureGateStatus([fixture], envelope, [], false, 'invocation-1', null))
       .toBe('BLOCKED');
     expect(calculationFixtureGateStatus([{
@@ -360,7 +403,7 @@ describe('release gate report', () => {
         ...fixture.provenance,
         independenceStatement: 'Expected value derived from engine output.'
       }
-    }], [result]), [], true, 'invocation-1', null)).toBe('FAIL');
+    }], [result]), [], true, 'invocation-1', null)).toBe('BLOCKED');
     expect(calculationFixtureGateStatus([fixture], fixtureEnvelope([fixture], [{
       ...result,
       invocationId: 'stale-invocation'
@@ -376,7 +419,7 @@ describe('release gate report', () => {
       true,
       'invocation-1',
       null
-    )).toBe('BLOCKED');
+    )).toBe('INCOMPLETE');
     expect(calculationFixtureGateStatus(
       [fixture],
       fixtureEnvelope([fixture], [result], { completedFixtureCount: 0 }),
@@ -384,7 +427,7 @@ describe('release gate report', () => {
       true,
       'invocation-1',
       null
-    )).toBe('BLOCKED');
+    )).toBe('INCOMPLETE');
     expect(calculationFixtureGateStatus(
       [fixture],
       fixtureEnvelope([fixture], [result], { invocationId: 'stale-envelope-invocation' }),
@@ -392,10 +435,18 @@ describe('release gate report', () => {
       true,
       'invocation-1',
       null
-    )).toBe('BLOCKED');
+    )).toBe('INCOMPLETE');
     expect(calculationFixtureGateStatus(
       [fixture],
       fixtureEnvelope([fixture], [result, result]),
+      [],
+      true,
+      'invocation-1',
+      null
+    )).toBe('FAIL');
+    expect(calculationFixtureGateStatus(
+      [fixture],
+      fixtureEnvelope([fixture], [{ ...result, passed: false }]),
       [],
       true,
       'invocation-1',
@@ -419,7 +470,7 @@ describe('release gate report', () => {
       true,
       'invocation-1',
       null
-    )).toBe('BLOCKED');
+    )).toBe('INCOMPLETE');
   });
 
   it('requires boundary expectations to carry independently approved, non-engine provenance', () => {
@@ -435,6 +486,12 @@ describe('release gate report', () => {
       provenance: {
         sourceType: 'PUBLISHED_REFERENCE',
         independentlyProduced: true,
+        independentlyCaptured: true,
+        captureMethod: 'Independent published boundary capture',
+        captureDate: '2026-10-01',
+        reviewer: 'Boundary Reviewer',
+        contentHash: 'b'.repeat(64),
+        toleranceUnit: 'degrees',
         sourceName: 'Independent published reference',
         citation: 'Boundary table',
         sourceVersion: '1',
@@ -488,7 +545,7 @@ describe('release gate report', () => {
       true,
       'invocation-1',
       null
-    )).toBe('FAIL');
+    )).toBe('BLOCKED');
   });
 
   it('blocks stale or failed fixture-result files outside the command window', () => {
@@ -997,6 +1054,36 @@ describe('release gate report', () => {
         ...policy.calculationCoverage,
         requiredMotionScenarios: ['PROGRADE', 'NEAR_STATIONARY']
       }
+    }, REQUIRED_RELEASE_GATE_IDS)).toBe(false);
+    expect(releasePolicyIsValid({
+      ...policy,
+      calculationCoverage: {
+        ...policy.calculationCoverage,
+        requiredHouseSystems: []
+      }
+    }, REQUIRED_RELEASE_GATE_IDS)).toBe(false);
+    expect(releasePolicyIsValid({
+      ...policy,
+      calculationCoverage: {
+        ...policy.calculationCoverage,
+        d1Representation: 'VARGA_LONGITUDE'
+      }
+    }, REQUIRED_RELEASE_GATE_IDS)).toBe(false);
+    expect(releasePolicyIsValid({
+      ...policy,
+      calculationCoverage: (() => {
+        const copy = { ...policy.calculationCoverage };
+        delete copy.requiredHouseSystems;
+        return copy;
+      })()
+    }, REQUIRED_RELEASE_GATE_IDS)).toBe(false);
+    expect(releasePolicyIsValid({
+      ...policy,
+      calculationCoverage: (() => {
+        const copy = { ...policy.calculationCoverage };
+        delete copy.d1Representation;
+        return copy;
+      })()
     }, REQUIRED_RELEASE_GATE_IDS)).toBe(false);
     expect(releasePolicyIsValid({
       ...policy,

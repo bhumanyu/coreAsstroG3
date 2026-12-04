@@ -365,20 +365,24 @@ export function calculationFixtureGateStatus(
   expectedInvocationId: string,
   expectedCandidateSha: string | null
 ): ReleaseGateStatus {
-  if (!commandPassed) return 'BLOCKED';
-  if (fixtures.length === 0 || missingCoverage.length > 0) return 'BLOCKED';
   if (new Set(fixtures.map(fixture => fixture.id)).size !== fixtures.length) return 'FAIL';
-  if (!envelope || typeof envelope !== 'object' || Array.isArray(envelope)) return 'INCOMPLETE';
+  if (fixtures.length === 0) return 'INCOMPLETE';
+  if (!envelope || typeof envelope !== 'object' || Array.isArray(envelope)) {
+    return commandPassed ? 'INCOMPLETE' : 'BLOCKED';
+  }
   const report = envelope as Record<string, unknown>;
   if (Array.isArray(report.results)) {
     const rawResultIds = new Set<string>();
     for (const result of report.results) {
       if (!result || typeof result !== 'object') continue;
-      const fixtureId = (result as Record<string, unknown>).fixtureId;
+      const item = result as Record<string, unknown>;
+      if (item.passed === false) return 'FAIL';
+      const fixtureId = item.fixtureId;
       if (typeof fixtureId === 'string' && rawResultIds.has(fixtureId)) return 'FAIL';
       if (typeof fixtureId === 'string') rawResultIds.add(fixtureId);
     }
   }
+  if (!commandPassed) return 'BLOCKED';
   if (report.invocationId !== expectedInvocationId
     || report.candidateSha !== expectedCandidateSha
     || report.schemaVersion !== 1
@@ -394,6 +398,12 @@ export function calculationFixtureGateStatus(
     || !Number.isFinite((report.command as Record<string, unknown>).finishedAt)
     ||     (report.command as Record<string, number>).finishedAt
       < (report.command as Record<string, number>).startedAt) return 'INCOMPLETE';
+
+  if (missingCoverage.some(issue =>
+    issue.startsWith('PROVENANCE_')
+    || issue.startsWith('EXPECTED_OUTPUT')
+  )) return 'BLOCKED';
+  if (missingCoverage.length > 0) return 'INCOMPLETE';
 
   const expectedIds = new Set(fixtures.map(fixture => fixture.id));
   const observedIds = new Set<string>();
@@ -420,6 +430,9 @@ export function calculationFixtureGateStatus(
 
   const provenanceIsPresent = fixtures.every(({ provenance }) =>
     provenance.independentlyProduced === true
+    && provenance.independentlyCaptured === true
+    && typeof provenance.contentHash === 'string'
+    && /^[0-9a-f]{64}$/i.test(provenance.contentHash)
     && [
       provenance.sourceType,
       provenance.sourceName,
@@ -434,8 +447,10 @@ export function calculationFixtureGateStatus(
       provenance.toleranceRationale,
       provenance.independenceStatement,
       provenance.retrievedAt,
-      provenance.approvedBy,
-      provenance.approvedAt
+      provenance.captureMethod,
+      provenance.captureDate,
+      provenance.reviewer,
+      provenance.toleranceUnit
     ].every(value => typeof value === 'string' && value.trim().length > 0)
     && provenance.independenceStatement?.toLowerCase().includes('not derived from engine output')
   );
@@ -649,6 +664,8 @@ export function releasePolicyIsValid(
     && matchesContract(coverage?.requiredBoundaryKinds, REQUIRED_CALCULATION_COVERAGE.requiredBoundaryKinds)
     && matchesContract(coverage?.requiredBoundaryPositions, REQUIRED_CALCULATION_COVERAGE.requiredBoundaryPositions)
     && matchesContract(coverage?.requiredVargaTypes, REQUIRED_CALCULATION_COVERAGE.requiredVargaTypes)
+    && matchesContract(coverage?.requiredHouseSystems, REQUIRED_CALCULATION_COVERAGE.requiredHouseSystems)
+    && coverage?.d1Representation === REQUIRED_CALCULATION_COVERAGE.d1Representation
     && epsilon?.min === REQUIRED_CALCULATION_COVERAGE.boundaryEpsilonDegrees.min
     && epsilon.max === REQUIRED_CALCULATION_COVERAGE.boundaryEpsilonDegrees.max
     && Array.isArray(requiredGates)

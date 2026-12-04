@@ -11,7 +11,6 @@ import {
 import { dirname, resolve, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build as esbuildBuild } from 'esbuild';
-import { calculateMissingCalculationCoverage } from './calculationCoverage.mjs';
 import { computeHarnessImportGraph as computeRevisionImportGraph } from './harnessImportGraph.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -501,10 +500,9 @@ try {
         !== JSON.stringify(fixtureModule.CALCULATION_COVERAGE_POLICY)) {
         preflightErrors.push('Runner policy differs from the fixture module coverage policy.');
       }
-      missingCalculationCoverage = calculateMissingCalculationCoverage(
+      missingCalculationCoverage = fixtureModule.calculateMissingCalculationCoverage(
         calculationFixtures,
-        fixtureModule.CALCULATION_COVERAGE_POLICY,
-        fixtureModule.inspectBoundaryCoverage
+        fixtureModule.CALCULATION_COVERAGE_POLICY
       );
     }
   }

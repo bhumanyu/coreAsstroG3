@@ -1,0 +1,18 @@
+# DREC-01 Resolution Record
+
+**Final decision:** UNRESOLVED
+
+| Resolution field | Record |
+|---|---|
+| Authoritative fixture inventory | `src/engine/validation/calculationReferenceFixtures.generated.ts` |
+| Candidate engine/calculation SHA | `061fd93dc64548f20ba96eaea40bd63ff94f8be2` |
+| Validation-tool evidence commit SHA | `b86a81aa924f9dd4ae1babc908c29d3b2756e762` |
+| Report-generation evidence SHA | `PENDING_COMMIT` until this report is committed |
+| Manifest approval status | NOT APPROVED; actual owner approval evidence is outstanding |
+| Provenance/hash/convention completeness | INCOMPLETE |
+| Matrix-vs-policy agreement | Matrix and policy agree on D1 representation, D2, PADA, house systems, and INCOMPLETE semantics |
+| Owner | Phase 0 Calculation Validation Owner |
+| Approval | Not recorded; DREC-01 remains UNRESOLVED |
+| Exact evidence revision | Validation implementation `b86a81aa924f9dd4ae1babc908c29d3b2756e762`; report revision pending commit |
+| RG-09 | BLOCKED |
+| RG-10 | BLOCKED |
