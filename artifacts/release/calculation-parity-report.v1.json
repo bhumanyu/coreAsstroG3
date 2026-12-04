@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
-  "testedEngineSha": "a01365b825cc94759059464f95dda9e17479ff42",
-  "reportCommitSha": "a01365b825cc94759059464f95dda9e17479ff42",
-  "validationToolSha": "a01365b825cc94759059464f95dda9e17479ff42",
-  "fixtureSetSha256": "2238c113bffe11e6348549db07bb07e1688a2e2e1b72cb8eb298200e5ec1fd6c",
+  "testedEngineSha": "8cd9c840c2f7c30b4d5690c5a97399497e735dd7",
+  "reportCommitSha": "8cd9c840c2f7c30b4d5690c5a97399497e735dd7",
+  "validationToolSha": "8cd9c840c2f7c30b4d5690c5a97399497e735dd7",
+  "fixtureSetSha256": "53d59c1f5b3f83c6a5f1ddcb05b3ddf2a2a096db86ddd87a6f5a34dd18aeb88a",
   "releasePolicySha256": "3d7fd923b799bafef73964ce2c5b1ff01b81495728b3783163eaef62fd1e3f7c",
   "captureArtifactHashes": {
-    "boundaryVectors": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+    "boundaryVectors": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
     "dashaTimelines": "d6d9a28e5cb9c8fa9e8cc46f15c99d5ef6bb1ffde913114ba7183bd337a9b232",
-    "manifest": "e2cc88010c58a24ad200cbc23803b4940cd2d6174c40f5c080f110b1b9db949e"
+    "manifest": "6597ec928406748513689e64ad65b129912b63c185fe786ebe2f8a6be0111099"
   },
   "toolchain": {
     "node": "v21.7.1",
     "platform": "win32",
     "arch": "x64"
   },
-  "invocationId": "a8ab729c2109451d80a67b1577bddeb14a78ab376cc4c1708587ee34fda189b9",
+  "invocationId": "9915b40dd367f73e1da9b63ffbe6fd92f364616cb19c9bca89ebea00b23b5972",
   "command": {
-    "startedAt": 1796394219941,
-    "finishedAt": 1796394222564
+    "startedAt": 1796397127151,
+    "finishedAt": 1796397129641
   },
   "status": "FAIL",
   "perTrackTotals": [
@@ -124,6 +124,12 @@
   "incompleteFixtureCount": 0,
   "blockedFixtureCount": 0,
   "boundaryIssues": [],
+  "tolerancePolicy": {
+    "boundaryTimestampMilliseconds": 1,
+    "boundaryTimestampRationale": "ECMAScript millisecond Date precision; 1 ms permits only normal ISO/TimeClip representation differences.",
+    "durationMilliseconds": 1,
+    "durationRationale": "No widened duration tolerance; drift is a convention or engine discrepancy."
+  },
   "deviations": [
     {
       "fixtureId": "DASHA-BOUNDARY-APPROX-ONE",
@@ -4067,10 +4073,52 @@
             "parentId": "AD:VENUS:JUPITER:2018-03-03T02:59:43.432Z:2020-01-01T00:00:00.000Z",
             "periodLevel": "PD"
           }
+        ],
+        "mismatchEvidence": [
+          {
+            "level": "MD",
+            "expected": {
+              "lord": "KETU",
+              "start": "2001-01-01T00:00:00.000Z",
+              "end": "2008-01-01T17:59:43.432Z"
+            },
+            "actual": {
+              "lord": "KETU",
+              "start": "2001-01-01T00:00:00.000Z",
+              "end": "2008-01-01T17:59:43.432Z"
+            }
+          },
+          {
+            "level": "AD",
+            "expected": {
+              "lord": "KETU",
+              "start": "2001-01-01T00:00:00.000Z",
+              "end": "2001-05-30T03:26:59.033Z"
+            },
+            "actual": {
+              "lord": "KETU",
+              "start": "2001-01-01T00:00:00.000Z",
+              "end": "2001-05-30T03:26:43.432Z"
+            }
+          },
+          {
+            "level": "PD",
+            "expected": {
+              "lord": "KETU",
+              "start": "2001-01-01T00:00:00.000Z",
+              "end": "2001-01-09T16:48:04.443Z"
+            },
+            "actual": {
+              "lord": "KETU",
+              "start": "2001-01-01T00:00:00.000Z",
+              "end": "2001-01-09T16:47:47.932Z"
+            }
+          }
         ]
       },
-      "deviation": 356,
-      "tolerance": 1000,
+      "deviation": 360,
+      "tolerance": 1,
+      "classification": "CONVENTION_MISMATCH",
       "unit": "period"
     },
     {
@@ -7276,10 +7324,52 @@
             "parentId": "AD:VENUS:KETU:2019-11-01T21:00:17.567Z:2020-01-01T00:00:00.000Z",
             "periodLevel": "PD"
           }
+        ],
+        "mismatchEvidence": [
+          {
+            "level": "MD",
+            "expected": {
+              "lord": "KETU",
+              "start": "2001-01-01T00:00:01.000Z",
+              "end": "2001-01-01T00:00:17.567Z"
+            },
+            "actual": {
+              "lord": "KETU",
+              "start": "2001-01-01T00:00:01.000Z",
+              "end": "2001-01-01T00:00:17.567Z"
+            }
+          },
+          {
+            "level": "AD",
+            "expected": {
+              "lord": "MERCURY",
+              "start": "2001-01-01T00:00:15.220Z",
+              "end": "2001-01-01T00:00:17.567Z"
+            },
+            "actual": {
+              "lord": "MERCURY",
+              "start": "2001-01-01T00:00:01.000Z",
+              "end": "2001-01-01T00:00:17.567Z"
+            }
+          },
+          {
+            "level": "PD",
+            "expected": {
+              "lord": "SATURN",
+              "start": "2001-01-01T00:00:17.196Z",
+              "end": "2001-01-01T00:00:17.567Z"
+            },
+            "actual": {
+              "lord": "SATURN",
+              "start": "2001-01-01T00:00:01.000Z",
+              "end": "2001-01-01T00:00:17.567Z"
+            }
+          }
         ]
       },
       "deviation": 360,
-      "tolerance": 1000,
+      "tolerance": 1,
+      "classification": "CONVENTION_MISMATCH",
       "unit": "period"
     },
     {
@@ -9371,10 +9461,52 @@
             "parentId": "AD:VENUS:KETU:2019-11-01T21:00:02.000Z:2020-01-01T00:00:00.000Z",
             "periodLevel": "PD"
           }
+        ],
+        "mismatchEvidence": [
+          {
+            "level": "MD",
+            "expected": {
+              "lord": "VENUS",
+              "start": "2001-01-01T00:00:02.000Z",
+              "end": "2020-01-01T00:00:00.000Z"
+            },
+            "actual": {
+              "lord": "VENUS",
+              "start": "2001-01-01T00:00:02.000Z",
+              "end": "2020-01-01T00:00:00.000Z"
+            }
+          },
+          {
+            "level": "AD",
+            "expected": {
+              "lord": "VENUS",
+              "start": "2001-01-01T00:00:02.000Z",
+              "end": "2004-03-02T12:00:01.666Z"
+            },
+            "actual": {
+              "lord": "VENUS",
+              "start": "2001-01-01T00:00:02.000Z",
+              "end": "2004-05-02T12:00:02.000Z"
+            }
+          },
+          {
+            "level": "PD",
+            "expected": {
+              "lord": "VENUS",
+              "start": "2001-01-01T00:00:02.000Z",
+              "end": "2001-07-12T18:00:01.944Z"
+            },
+            "actual": {
+              "lord": "VENUS",
+              "start": "2001-01-01T00:00:02.000Z",
+              "end": "2001-07-22T22:00:02.000Z"
+            }
+          }
         ]
       },
       "deviation": 180,
-      "tolerance": 1000,
+      "tolerance": 1,
+      "classification": "CONVENTION_MISMATCH",
       "unit": "period"
     },
     {
@@ -10573,10 +10705,52 @@
             "parentId": "AD:VENUS:JUPITER:2000-03-01T21:00:01.000Z:2001-08-01T00:00:00.000Z",
             "periodLevel": "PD"
           }
+        ],
+        "mismatchEvidence": [
+          {
+            "level": "MD",
+            "expected": {
+              "lord": "VENUS",
+              "start": "2000-01-01T00:00:01.000Z",
+              "end": "2001-08-01T00:00:00.000Z"
+            },
+            "actual": {
+              "lord": "VENUS",
+              "start": "2000-01-01T00:00:01.000Z",
+              "end": "2001-08-01T00:00:00.000Z"
+            }
+          },
+          {
+            "level": "AD",
+            "expected": {
+              "lord": "RAHU",
+              "start": "2000-07-26T02:48:00.641Z",
+              "end": "2000-10-20T19:36:00.491Z"
+            },
+            "actual": {
+              "lord": "RAHU",
+              "start": "2000-01-01T00:00:01.000Z",
+              "end": "2000-03-01T21:00:01.000Z"
+            }
+          },
+          {
+            "level": "PD",
+            "expected": {
+              "lord": "MARS",
+              "start": "2000-10-15T18:13:12.500Z",
+              "end": "2000-10-20T19:36:00.491Z"
+            },
+            "actual": {
+              "lord": "MARS",
+              "start": "2000-01-01T00:00:01.000Z",
+              "end": "2000-03-01T21:00:01.000Z"
+            }
+          }
         ]
       },
       "deviation": 180,
-      "tolerance": 1000,
+      "tolerance": 1,
+      "classification": "ORACLE_DEFECT",
       "unit": "period"
     },
     {
@@ -13866,10 +14040,52 @@
             "parentId": "AD:VENUS:VENUS:2006-12-31T18:00:00.000Z:2007-01-01T00:00:00.000Z",
             "periodLevel": "PD"
           }
+        ],
+        "mismatchEvidence": [
+          {
+            "level": "MD",
+            "expected": {
+              "lord": "KETU",
+              "start": "2000-01-01T00:00:00.000Z",
+              "end": "2006-12-31T18:00:00.000Z"
+            },
+            "actual": {
+              "lord": "KETU",
+              "start": "2000-01-01T00:00:00.000Z",
+              "end": "2006-12-31T18:00:00.000Z"
+            }
+          },
+          {
+            "level": "AD",
+            "expected": {
+              "lord": "KETU",
+              "start": "2000-01-01T00:00:00.000Z",
+              "end": "2000-05-29T03:27:00.000Z"
+            },
+            "actual": {
+              "lord": "KETU",
+              "start": "2000-01-01T00:00:00.000Z",
+              "end": "2000-05-29T03:27:00.000Z"
+            }
+          },
+          {
+            "level": "PD",
+            "expected": {
+              "lord": "KETU",
+              "start": "2000-01-01T00:00:00.000Z",
+              "end": "2000-01-09T16:48:04.500Z"
+            },
+            "actual": {
+              "lord": "KETU",
+              "start": "2000-01-01T00:00:00.000Z",
+              "end": "2000-01-09T16:48:04.500Z"
+            }
+          }
         ]
       },
       "deviation": 180,
-      "tolerance": 1000,
+      "tolerance": 1,
+      "classification": "ORACLE_DEFECT",
       "unit": "period"
     },
     {
@@ -15057,10 +15273,52 @@
             "parentId": "AD:MOON:MOON:2000-01-01T00:00:02.000Z:2000-08-01T00:00:00.000Z",
             "periodLevel": "PD"
           }
+        ],
+        "mismatchEvidence": [
+          {
+            "level": "MD",
+            "expected": {
+              "lord": "MOON",
+              "start": "2000-01-01T00:00:02.000Z",
+              "end": "2000-08-01T00:00:00.000Z"
+            },
+            "actual": {
+              "lord": "MOON",
+              "start": "2000-01-01T00:00:02.000Z",
+              "end": "2000-08-01T00:00:00.000Z"
+            }
+          },
+          {
+            "level": "AD",
+            "expected": {
+              "lord": "MOON",
+              "start": "2000-01-01T00:00:02.000Z",
+              "end": "2000-01-18T18:00:01.833Z"
+            },
+            "actual": {
+              "lord": "MOON",
+              "start": "2000-01-01T00:00:02.000Z",
+              "end": "2000-08-01T00:00:00.000Z"
+            }
+          },
+          {
+            "level": "PD",
+            "expected": {
+              "lord": "MOON",
+              "start": "2000-01-01T00:00:02.000Z",
+              "end": "2000-01-02T11:30:01.986Z"
+            },
+            "actual": {
+              "lord": "MOON",
+              "start": "2000-01-01T00:00:02.000Z",
+              "end": "2000-01-26T08:45:02.000Z"
+            }
+          }
         ]
       },
       "deviation": 180,
-      "tolerance": 1000,
+      "tolerance": 1,
+      "classification": "ORACLE_DEFECT",
       "unit": "period"
     },
     {
@@ -34532,10 +34790,52 @@
             "parentId": "AD:MERCURY:SATURN:2117-04-23T20:51:00.000Z:2120-01-01T00:00:00.000Z",
             "periodLevel": "PD"
           }
+        ],
+        "mismatchEvidence": [
+          {
+            "level": "MD",
+            "expected": {
+              "lord": "KETU",
+              "start": "2000-01-01T00:00:00.000Z",
+              "end": "2006-12-31T18:00:00.000Z"
+            },
+            "actual": {
+              "lord": "KETU",
+              "start": "2000-01-01T00:00:00.000Z",
+              "end": "2006-12-31T18:00:00.000Z"
+            }
+          },
+          {
+            "level": "AD",
+            "expected": {
+              "lord": "KETU",
+              "start": "2000-01-01T00:00:00.000Z",
+              "end": "2000-05-29T03:27:00.000Z"
+            },
+            "actual": {
+              "lord": "KETU",
+              "start": "2000-01-01T00:00:00.000Z",
+              "end": "2000-05-29T03:27:00.000Z"
+            }
+          },
+          {
+            "level": "PD",
+            "expected": {
+              "lord": "KETU",
+              "start": "2000-01-01T00:00:00.000Z",
+              "end": "2000-01-09T16:48:04.500Z"
+            },
+            "actual": {
+              "lord": "KETU",
+              "start": "2000-01-01T00:00:00.000Z",
+              "end": "2000-01-09T16:48:04.500Z"
+            }
+          }
         ]
       },
       "deviation": 180,
-      "tolerance": 1000,
+      "tolerance": 1,
+      "classification": "CONVENTION_MISMATCH",
       "unit": "period"
     },
     {
@@ -54007,10 +54307,52 @@
             "parentId": "AD:KETU:MERCURY:2119-01-04T19:03:01.000Z:2120-01-01T00:00:00.000Z",
             "periodLevel": "PD"
           }
+        ],
+        "mismatchEvidence": [
+          {
+            "level": "MD",
+            "expected": {
+              "lord": "VENUS",
+              "start": "2000-01-01T00:00:01.000Z",
+              "end": "2020-01-01T00:00:01.000Z"
+            },
+            "actual": {
+              "lord": "VENUS",
+              "start": "2000-01-01T00:00:01.000Z",
+              "end": "2020-01-01T00:00:01.000Z"
+            }
+          },
+          {
+            "level": "AD",
+            "expected": {
+              "lord": "VENUS",
+              "start": "2000-01-01T00:00:01.000Z",
+              "end": "2003-05-02T12:00:01.000Z"
+            },
+            "actual": {
+              "lord": "VENUS",
+              "start": "2000-01-01T00:00:01.000Z",
+              "end": "2003-05-02T12:00:01.000Z"
+            }
+          },
+          {
+            "level": "PD",
+            "expected": {
+              "lord": "VENUS",
+              "start": "2000-01-01T00:00:01.000Z",
+              "end": "2000-07-21T22:00:01.000Z"
+            },
+            "actual": {
+              "lord": "VENUS",
+              "start": "2000-01-01T00:00:01.000Z",
+              "end": "2000-07-21T22:00:01.000Z"
+            }
+          }
         ]
       },
       "deviation": 180,
-      "tolerance": 1000,
+      "tolerance": 1,
+      "classification": "CONVENTION_MISMATCH",
       "unit": "period"
     },
     {
@@ -73482,10 +73824,52 @@
             "parentId": "AD:VENUS:KETU:2118-11-01T21:00:02.000Z:2120-01-01T00:00:00.000Z",
             "periodLevel": "PD"
           }
+        ],
+        "mismatchEvidence": [
+          {
+            "level": "MD",
+            "expected": {
+              "lord": "SUN",
+              "start": "2000-01-01T00:00:02.000Z",
+              "end": "2005-12-31T12:00:01.999Z"
+            },
+            "actual": {
+              "lord": "SUN",
+              "start": "2000-01-01T00:00:02.000Z",
+              "end": "2005-12-31T12:00:02.000Z"
+            }
+          },
+          {
+            "level": "AD",
+            "expected": {
+              "lord": "SUN",
+              "start": "2000-01-01T00:00:02.000Z",
+              "end": "2000-04-19T13:48:02.000Z"
+            },
+            "actual": {
+              "lord": "SUN",
+              "start": "2000-01-01T00:00:02.000Z",
+              "end": "2000-04-19T13:48:02.000Z"
+            }
+          },
+          {
+            "level": "PD",
+            "expected": {
+              "lord": "SUN",
+              "start": "2000-01-01T00:00:02.000Z",
+              "end": "2000-01-06T11:29:26.000Z"
+            },
+            "actual": {
+              "lord": "SUN",
+              "start": "2000-01-01T00:00:02.000Z",
+              "end": "2000-01-06T11:29:26.000Z"
+            }
+          }
         ]
       },
       "deviation": 180,
-      "tolerance": 1000,
+      "tolerance": 1,
+      "classification": "CONVENTION_MISMATCH",
       "unit": "period"
     },
     {
@@ -92957,10 +93341,52 @@
             "parentId": "AD:SUN:VENUS:2119-01-01T18:00:03.000Z:2120-01-01T00:00:00.000Z",
             "periodLevel": "PD"
           }
+        ],
+        "mismatchEvidence": [
+          {
+            "level": "MD",
+            "expected": {
+              "lord": "MOON",
+              "start": "2000-01-01T00:00:03.000Z",
+              "end": "2009-12-31T12:00:03.000Z"
+            },
+            "actual": {
+              "lord": "MOON",
+              "start": "2000-01-01T00:00:03.000Z",
+              "end": "2009-12-31T12:00:03.000Z"
+            }
+          },
+          {
+            "level": "AD",
+            "expected": {
+              "lord": "MOON",
+              "start": "2000-01-01T00:00:03.000Z",
+              "end": "2000-10-31T09:00:03.000Z"
+            },
+            "actual": {
+              "lord": "MOON",
+              "start": "2000-01-01T00:00:03.000Z",
+              "end": "2000-10-31T09:00:03.000Z"
+            }
+          },
+          {
+            "level": "PD",
+            "expected": {
+              "lord": "MOON",
+              "start": "2000-01-01T00:00:03.000Z",
+              "end": "2000-01-26T08:45:03.000Z"
+            },
+            "actual": {
+              "lord": "MOON",
+              "start": "2000-01-01T00:00:03.000Z",
+              "end": "2000-01-26T08:45:03.000Z"
+            }
+          }
         ]
       },
       "deviation": 180,
-      "tolerance": 1000,
+      "tolerance": 1,
+      "classification": "CONVENTION_MISMATCH",
       "unit": "period"
     },
     {
@@ -112432,10 +112858,52 @@
             "parentId": "AD:MOON:SUN:2119-07-03T09:00:04.000Z:2120-01-01T00:00:00.000Z",
             "periodLevel": "PD"
           }
+        ],
+        "mismatchEvidence": [
+          {
+            "level": "MD",
+            "expected": {
+              "lord": "MARS",
+              "start": "2000-01-01T00:00:04.000Z",
+              "end": "2006-12-31T18:00:04.000Z"
+            },
+            "actual": {
+              "lord": "MARS",
+              "start": "2000-01-01T00:00:04.000Z",
+              "end": "2006-12-31T18:00:04.000Z"
+            }
+          },
+          {
+            "level": "AD",
+            "expected": {
+              "lord": "MARS",
+              "start": "2000-01-01T00:00:04.000Z",
+              "end": "2000-05-29T03:27:04.000Z"
+            },
+            "actual": {
+              "lord": "MARS",
+              "start": "2000-01-01T00:00:04.000Z",
+              "end": "2000-05-29T03:27:04.000Z"
+            }
+          },
+          {
+            "level": "PD",
+            "expected": {
+              "lord": "MARS",
+              "start": "2000-01-01T00:00:04.000Z",
+              "end": "2000-01-09T16:48:08.500Z"
+            },
+            "actual": {
+              "lord": "MARS",
+              "start": "2000-01-01T00:00:04.000Z",
+              "end": "2000-01-09T16:48:08.500Z"
+            }
+          }
         ]
       },
       "deviation": 180,
-      "tolerance": 1000,
+      "tolerance": 1,
+      "classification": "CONVENTION_MISMATCH",
       "unit": "period"
     },
     {
@@ -131907,10 +132375,52 @@
             "parentId": "AD:MARS:MOON:2119-06-02T22:30:05.000Z:2120-01-01T00:00:00.000Z",
             "periodLevel": "PD"
           }
+        ],
+        "mismatchEvidence": [
+          {
+            "level": "MD",
+            "expected": {
+              "lord": "RAHU",
+              "start": "2000-01-01T00:00:05.000Z",
+              "end": "2017-12-31T12:00:04.999Z"
+            },
+            "actual": {
+              "lord": "RAHU",
+              "start": "2000-01-01T00:00:05.000Z",
+              "end": "2017-12-31T12:00:05.000Z"
+            }
+          },
+          {
+            "level": "AD",
+            "expected": {
+              "lord": "RAHU",
+              "start": "2000-01-01T00:00:05.000Z",
+              "end": "2002-09-13T04:12:04.999Z"
+            },
+            "actual": {
+              "lord": "RAHU",
+              "start": "2000-01-01T00:00:05.000Z",
+              "end": "2002-09-13T04:12:05.000Z"
+            }
+          },
+          {
+            "level": "PD",
+            "expected": {
+              "lord": "RAHU",
+              "start": "2000-01-01T00:00:05.000Z",
+              "end": "2000-05-27T22:13:53.000Z"
+            },
+            "actual": {
+              "lord": "RAHU",
+              "start": "2000-01-01T00:00:05.000Z",
+              "end": "2000-05-27T22:13:53.000Z"
+            }
+          }
         ]
       },
       "deviation": 180,
-      "tolerance": 1000,
+      "tolerance": 1,
+      "classification": "CONVENTION_MISMATCH",
       "unit": "period"
     },
     {
@@ -151382,10 +151892,52 @@
             "parentId": "AD:RAHU:MARS:2118-12-14T11:42:06.000Z:2120-01-01T00:00:00.000Z",
             "periodLevel": "PD"
           }
+        ],
+        "mismatchEvidence": [
+          {
+            "level": "MD",
+            "expected": {
+              "lord": "JUPITER",
+              "start": "2000-01-01T00:00:06.000Z",
+              "end": "2016-01-01T00:00:06.000Z"
+            },
+            "actual": {
+              "lord": "JUPITER",
+              "start": "2000-01-01T00:00:06.000Z",
+              "end": "2016-01-01T00:00:06.000Z"
+            }
+          },
+          {
+            "level": "AD",
+            "expected": {
+              "lord": "JUPITER",
+              "start": "2000-01-01T00:00:06.000Z",
+              "end": "2002-02-18T04:48:06.000Z"
+            },
+            "actual": {
+              "lord": "JUPITER",
+              "start": "2000-01-01T00:00:06.000Z",
+              "end": "2002-02-18T04:48:06.000Z"
+            }
+          },
+          {
+            "level": "PD",
+            "expected": {
+              "lord": "JUPITER",
+              "start": "2000-01-01T00:00:06.000Z",
+              "end": "2000-04-13T21:26:30.000Z"
+            },
+            "actual": {
+              "lord": "JUPITER",
+              "start": "2000-01-01T00:00:06.000Z",
+              "end": "2000-04-13T21:26:30.000Z"
+            }
+          }
         ]
       },
       "deviation": 180,
-      "tolerance": 1000,
+      "tolerance": 1,
+      "classification": "CONVENTION_MISMATCH",
       "unit": "period"
     },
     {
@@ -170857,10 +171409,52 @@
             "parentId": "AD:JUPITER:RAHU:2117-08-08T09:36:07.000Z:2120-01-01T00:00:00.000Z",
             "periodLevel": "PD"
           }
+        ],
+        "mismatchEvidence": [
+          {
+            "level": "MD",
+            "expected": {
+              "lord": "SATURN",
+              "start": "2000-01-01T00:00:07.000Z",
+              "end": "2018-12-31T18:00:06.999Z"
+            },
+            "actual": {
+              "lord": "SATURN",
+              "start": "2000-01-01T00:00:07.000Z",
+              "end": "2018-12-31T18:00:07.000Z"
+            }
+          },
+          {
+            "level": "AD",
+            "expected": {
+              "lord": "SATURN",
+              "start": "2000-01-01T00:00:07.000Z",
+              "end": "2003-01-03T19:03:06.999Z"
+            },
+            "actual": {
+              "lord": "SATURN",
+              "start": "2000-01-01T00:00:07.000Z",
+              "end": "2003-01-03T19:03:07.000Z"
+            }
+          },
+          {
+            "level": "PD",
+            "expected": {
+              "lord": "SATURN",
+              "start": "2000-01-01T00:00:07.000Z",
+              "end": "2000-06-22T23:25:05.500Z"
+            },
+            "actual": {
+              "lord": "SATURN",
+              "start": "2000-01-01T00:00:07.000Z",
+              "end": "2000-06-22T23:25:05.500Z"
+            }
+          }
         ]
       },
       "deviation": 180,
-      "tolerance": 1000,
+      "tolerance": 1,
+      "classification": "CONVENTION_MISMATCH",
       "unit": "period"
     },
     {
@@ -190332,11 +190926,54 @@
             "parentId": "AD:SATURN:JUPITER:2117-06-20T16:48:08.000Z:2120-01-01T00:00:00.000Z",
             "periodLevel": "PD"
           }
+        ],
+        "mismatchEvidence": [
+          {
+            "level": "MD",
+            "expected": {
+              "lord": "MERCURY",
+              "start": "2000-01-01T00:00:08.000Z",
+              "end": "2016-12-31T06:00:07.999Z"
+            },
+            "actual": {
+              "lord": "MERCURY",
+              "start": "2000-01-01T00:00:08.000Z",
+              "end": "2016-12-31T06:00:08.000Z"
+            }
+          },
+          {
+            "level": "AD",
+            "expected": {
+              "lord": "MERCURY",
+              "start": "2000-01-01T00:00:08.000Z",
+              "end": "2002-05-29T15:27:08.000Z"
+            },
+            "actual": {
+              "lord": "MERCURY",
+              "start": "2000-01-01T00:00:08.000Z",
+              "end": "2002-05-29T15:27:08.000Z"
+            }
+          },
+          {
+            "level": "PD",
+            "expected": {
+              "lord": "MERCURY",
+              "start": "2000-01-01T00:00:08.000Z",
+              "end": "2000-05-04T14:47:27.500Z"
+            },
+            "actual": {
+              "lord": "MERCURY",
+              "start": "2000-01-01T00:00:08.000Z",
+              "end": "2000-05-04T14:47:27.500Z"
+            }
+          }
         ]
       },
       "deviation": 180,
-      "tolerance": 1000,
+      "tolerance": 1,
+      "classification": "CONVENTION_MISMATCH",
       "unit": "period"
     }
-  ]
+  ],
+  "reportSha256": "9efffa3a0e19bc160766d793c1d9da7f7e7adebc6d20534f405147d26004fecd"
 }

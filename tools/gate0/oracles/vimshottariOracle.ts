@@ -45,6 +45,21 @@ export function validateOracleCorpusCoverage(cases: readonly OracleCaptureCase[]
   for (const lord of ORACLE_SEQUENCE) {
     if (!startLords.has(lord)) issues.push(`ORACLE_ROTATION_MISSING:${lord}`);
   }
+  const mdLords = new Set<string>();
+  const adLords = new Set<string>();
+  const pdLords = new Set<string>();
+  for (const caseItem of cases) {
+    for (const period of caseItem.timeline.periods) {
+      if (period.ancestorPath.length === 1) mdLords.add(period.lord);
+      if (period.ancestorPath.length === 2) adLords.add(period.lord);
+      if (period.ancestorPath.length === 3) pdLords.add(period.lord);
+    }
+  }
+  for (const lord of ORACLE_SEQUENCE) {
+    if (!mdLords.has(lord)) issues.push(`ORACLE_MD_ROTATION_MISSING:${lord}`);
+    if (!adLords.has(lord)) issues.push(`ORACLE_AD_ROTATION_MISSING:${lord}`);
+    if (!pdLords.has(lord)) issues.push(`ORACLE_PD_ROTATION_MISSING:${lord}`);
+  }
   if (!cases.some(caseItem => caseItem.nakshatraBoundaryCase
     && (caseItem.birthBalanceFraction <= 0.000001 || caseItem.birthBalanceFraction >= 0.999999))) {
     issues.push('ORACLE_BOUNDARY_FRACTION_MISSING');

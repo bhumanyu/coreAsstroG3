@@ -76690,13 +76690,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -76765,13 +76765,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -76840,13 +76840,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -76915,13 +76915,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -76990,13 +76990,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -77065,13 +77065,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -77140,13 +77140,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -77215,13 +77215,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -77290,13 +77290,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -77365,13 +77365,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -77440,13 +77440,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -77515,13 +77515,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -77590,13 +77590,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -77665,13 +77665,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -77740,13 +77740,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -77815,13 +77815,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -77890,13 +77890,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -77965,13 +77965,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -78040,13 +78040,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -78115,13 +78115,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -78190,13 +78190,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -78265,13 +78265,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -78340,13 +78340,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -78415,13 +78415,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -78490,13 +78490,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -78565,13 +78565,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -78640,13 +78640,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -78715,13 +78715,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -78790,13 +78790,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -78865,13 +78865,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -78940,13 +78940,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -79015,13 +79015,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -79090,13 +79090,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -79165,13 +79165,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -79240,13 +79240,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -79315,13 +79315,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -79391,13 +79391,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -79468,13 +79468,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -79545,13 +79545,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -79622,13 +79622,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -79699,13 +79699,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -79776,13 +79776,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -79853,13 +79853,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -79930,13 +79930,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -80007,13 +80007,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -80084,13 +80084,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -80161,13 +80161,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -80238,13 +80238,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -80315,13 +80315,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -80392,13 +80392,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -80469,13 +80469,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -80546,13 +80546,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -80623,13 +80623,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -80700,13 +80700,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -80777,13 +80777,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -80854,13 +80854,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -80931,13 +80931,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -81008,13 +81008,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -81085,13 +81085,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -81162,13 +81162,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -81239,13 +81239,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -81316,13 +81316,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -81393,13 +81393,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -81470,13 +81470,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -81547,13 +81547,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -81624,13 +81624,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -81701,13 +81701,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -81778,13 +81778,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -81855,13 +81855,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -81932,13 +81932,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -82009,13 +82009,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -82086,13 +82086,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -82163,13 +82163,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -82240,13 +82240,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -82317,13 +82317,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -82394,13 +82394,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -82471,13 +82471,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -82548,13 +82548,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -82625,13 +82625,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -82702,13 +82702,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -82779,13 +82779,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -82856,13 +82856,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -82933,13 +82933,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -83010,13 +83010,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -83087,13 +83087,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -83164,13 +83164,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -83241,13 +83241,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -83318,13 +83318,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -83395,13 +83395,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -83472,13 +83472,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -83549,13 +83549,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -83626,13 +83626,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -83703,13 +83703,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -83780,13 +83780,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -83857,13 +83857,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -83934,13 +83934,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -84011,13 +84011,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -84088,13 +84088,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -84165,13 +84165,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -84242,13 +84242,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -84319,13 +84319,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -84396,13 +84396,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -84473,13 +84473,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -84550,13 +84550,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -84627,13 +84627,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -84704,13 +84704,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -84781,13 +84781,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -84858,13 +84858,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -84935,13 +84935,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -85012,13 +85012,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -85089,13 +85089,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -85166,13 +85166,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -85243,13 +85243,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -85320,13 +85320,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -85397,13 +85397,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -85474,13 +85474,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -85551,13 +85551,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -85628,13 +85628,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -85705,13 +85705,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -85782,13 +85782,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -85859,13 +85859,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -85936,13 +85936,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -86013,13 +86013,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -86090,13 +86090,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -86167,13 +86167,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -86244,13 +86244,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -86321,13 +86321,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -86398,13 +86398,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -86475,13 +86475,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -86552,13 +86552,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -86629,13 +86629,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -86706,13 +86706,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -86783,13 +86783,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -86860,13 +86860,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -86937,13 +86937,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -87014,13 +87014,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -87091,13 +87091,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -87168,13 +87168,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -87245,13 +87245,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -87322,13 +87322,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -87399,13 +87399,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -87476,13 +87476,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -87553,13 +87553,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -87630,13 +87630,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -87707,13 +87707,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -87784,13 +87784,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -87861,13 +87861,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -87938,13 +87938,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -88015,13 +88015,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -88092,13 +88092,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -88169,13 +88169,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -88246,13 +88246,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -88323,13 +88323,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -88400,13 +88400,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -88477,13 +88477,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -88554,13 +88554,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -88631,13 +88631,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -88708,13 +88708,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -88785,13 +88785,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -88862,13 +88862,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -88939,13 +88939,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -89016,13 +89016,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -89093,13 +89093,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -89170,13 +89170,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -89247,13 +89247,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -89324,13 +89324,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -89401,13 +89401,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -89478,13 +89478,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -89555,13 +89555,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -89632,13 +89632,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -89709,13 +89709,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -89786,13 +89786,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -89863,13 +89863,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -89940,13 +89940,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -90017,13 +90017,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -90094,13 +90094,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -90171,13 +90171,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -90248,13 +90248,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -90325,13 +90325,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -90402,13 +90402,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -90479,13 +90479,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -90556,13 +90556,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -90633,13 +90633,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -90710,13 +90710,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -90787,13 +90787,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -90864,13 +90864,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -90941,13 +90941,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -91018,13 +91018,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -91095,13 +91095,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -91172,13 +91172,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -91249,13 +91249,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -91326,13 +91326,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -91403,13 +91403,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -91480,13 +91480,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -91557,13 +91557,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -91634,13 +91634,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -91711,13 +91711,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -91788,13 +91788,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -91865,13 +91865,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -91942,13 +91942,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -92019,13 +92019,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -92096,13 +92096,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -92173,13 +92173,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -92250,13 +92250,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -92327,13 +92327,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -92404,13 +92404,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -92481,13 +92481,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -92558,13 +92558,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -92635,13 +92635,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -92712,13 +92712,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -92789,13 +92789,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -92866,13 +92866,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -92943,13 +92943,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -93020,13 +93020,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -93097,13 +93097,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -93174,13 +93174,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -93251,13 +93251,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -93328,13 +93328,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -93405,13 +93405,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -93482,13 +93482,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -93559,13 +93559,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -93636,13 +93636,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -93713,13 +93713,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -93790,13 +93790,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -93867,13 +93867,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -93944,13 +93944,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -94021,13 +94021,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -94098,13 +94098,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -94175,13 +94175,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -94252,13 +94252,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -94329,13 +94329,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -94406,13 +94406,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -94483,13 +94483,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -94560,13 +94560,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -94637,13 +94637,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -94714,13 +94714,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -94791,13 +94791,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -94868,13 +94868,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -94945,13 +94945,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -95022,13 +95022,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -95099,13 +95099,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -95176,13 +95176,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -95253,13 +95253,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -95330,13 +95330,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -95407,13 +95407,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -95484,13 +95484,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -95561,13 +95561,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -95638,13 +95638,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -95715,13 +95715,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -95792,13 +95792,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -95869,13 +95869,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -95946,13 +95946,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -96023,13 +96023,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -96100,13 +96100,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -96177,13 +96177,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -96254,13 +96254,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -96331,13 +96331,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -96408,13 +96408,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -96485,13 +96485,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -96562,13 +96562,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -96639,13 +96639,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -96716,13 +96716,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -96793,13 +96793,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -96870,13 +96870,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -96947,13 +96947,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -97024,13 +97024,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -97101,13 +97101,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -97178,13 +97178,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -97255,13 +97255,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -97332,13 +97332,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -97409,13 +97409,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -97486,13 +97486,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -97563,13 +97563,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -97640,13 +97640,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -97717,13 +97717,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -97794,13 +97794,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -97871,13 +97871,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -97948,13 +97948,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -98025,13 +98025,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -98102,13 +98102,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -98179,13 +98179,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -98256,13 +98256,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -98333,13 +98333,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -98410,13 +98410,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -98487,13 +98487,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -98564,13 +98564,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -98641,13 +98641,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -98718,13 +98718,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -98795,13 +98795,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -98872,13 +98872,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -98949,13 +98949,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -99026,13 +99026,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -99103,13 +99103,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -99180,13 +99180,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -99257,13 +99257,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -99334,13 +99334,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -99411,13 +99411,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -99488,13 +99488,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -99565,13 +99565,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -99642,13 +99642,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -99719,13 +99719,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -99796,13 +99796,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -99873,13 +99873,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -99950,13 +99950,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -100027,13 +100027,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -100104,13 +100104,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -100181,13 +100181,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -100258,13 +100258,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -100335,13 +100335,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -100412,13 +100412,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -100489,13 +100489,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -100566,13 +100566,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -100643,13 +100643,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -100720,13 +100720,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -100797,13 +100797,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -100874,13 +100874,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -100951,13 +100951,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -101028,13 +101028,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -101105,13 +101105,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -101182,13 +101182,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -101259,13 +101259,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -101336,13 +101336,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -101413,13 +101413,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -101490,13 +101490,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -101567,13 +101567,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -101644,13 +101644,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -101721,13 +101721,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -101798,13 +101798,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -101875,13 +101875,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -101952,13 +101952,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -102029,13 +102029,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -102106,13 +102106,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -102183,13 +102183,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -102260,13 +102260,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -102337,13 +102337,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -102414,13 +102414,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -102491,13 +102491,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -102568,13 +102568,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -102645,13 +102645,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -102722,13 +102722,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -102799,13 +102799,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -102876,13 +102876,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -102953,13 +102953,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -103030,13 +103030,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -103107,13 +103107,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -103184,13 +103184,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -103261,13 +103261,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -103338,13 +103338,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -103415,13 +103415,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -103492,13 +103492,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -103569,13 +103569,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -103646,13 +103646,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -103723,13 +103723,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -103800,13 +103800,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -103877,13 +103877,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -103954,13 +103954,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -104031,13 +104031,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -104108,13 +104108,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -104185,13 +104185,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -104262,13 +104262,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -104339,13 +104339,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -104416,13 +104416,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -104493,13 +104493,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -104570,13 +104570,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -104647,13 +104647,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -104724,13 +104724,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -104801,13 +104801,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -104878,13 +104878,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -104955,13 +104955,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -105032,13 +105032,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -105109,13 +105109,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -105186,13 +105186,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -105263,13 +105263,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -105340,13 +105340,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -105417,13 +105417,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -105494,13 +105494,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -105571,13 +105571,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -105648,13 +105648,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -105725,13 +105725,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -105802,13 +105802,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -105879,13 +105879,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -105956,13 +105956,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -106033,13 +106033,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -106110,13 +106110,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -106187,13 +106187,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -106264,13 +106264,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -106341,13 +106341,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -106418,13 +106418,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -106495,13 +106495,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -106572,13 +106572,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -106649,13 +106649,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -106726,13 +106726,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -106803,13 +106803,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -106880,13 +106880,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -106957,13 +106957,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -107034,13 +107034,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -107111,13 +107111,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -107188,13 +107188,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -107265,13 +107265,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -107342,13 +107342,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -107419,13 +107419,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -107496,13 +107496,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -107573,13 +107573,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -107650,13 +107650,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -107727,13 +107727,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -107804,13 +107804,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -107881,13 +107881,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -107958,13 +107958,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -108035,13 +108035,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -108112,13 +108112,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -108189,13 +108189,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -108266,13 +108266,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -108343,13 +108343,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -108420,13 +108420,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -108497,13 +108497,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -108574,13 +108574,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -108651,13 +108651,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -108728,13 +108728,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -108805,13 +108805,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -108882,13 +108882,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -108959,13 +108959,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -109036,13 +109036,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -109113,13 +109113,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -109190,13 +109190,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -109267,13 +109267,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -109344,13 +109344,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -109421,13 +109421,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -109498,13 +109498,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -109575,13 +109575,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -109652,13 +109652,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -109729,13 +109729,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -109806,13 +109806,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -109883,13 +109883,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -109960,13 +109960,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -110037,13 +110037,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -110114,13 +110114,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -110191,13 +110191,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -110268,13 +110268,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -110345,13 +110345,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -110422,13 +110422,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -110499,13 +110499,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -110561,13 +110561,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -110623,13 +110623,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -110685,13 +110685,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -110747,13 +110747,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -110809,13 +110809,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -110871,13 +110871,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -110933,13 +110933,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -110995,13 +110995,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -111057,13 +111057,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -111119,13 +111119,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -111181,13 +111181,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -111243,13 +111243,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -111305,13 +111305,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -111367,13 +111367,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -111429,13 +111429,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -111491,13 +111491,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -111553,13 +111553,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -111615,13 +111615,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -111677,13 +111677,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -111739,13 +111739,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -111801,13 +111801,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -111863,13 +111863,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -111925,13 +111925,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -111987,13 +111987,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -112049,13 +112049,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -112111,13 +112111,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -112173,13 +112173,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -112235,13 +112235,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -112297,13 +112297,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -112359,13 +112359,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -112421,13 +112421,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -112483,13 +112483,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -112545,13 +112545,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -112607,13 +112607,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -112669,13 +112669,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -112731,13 +112731,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -112793,13 +112793,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -112855,13 +112855,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -112917,13 +112917,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -112979,13 +112979,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -113041,13 +113041,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -113103,13 +113103,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -113165,13 +113165,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -113227,13 +113227,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -113289,13 +113289,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -113351,13 +113351,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -113413,13 +113413,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -113475,13 +113475,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -113537,13 +113537,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -113599,13 +113599,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -113661,13 +113661,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -113723,13 +113723,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -113785,13 +113785,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -113847,13 +113847,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -113909,13 +113909,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -113971,13 +113971,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -114033,13 +114033,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -114095,13 +114095,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -114157,13 +114157,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -114219,13 +114219,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -114281,13 +114281,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -114343,13 +114343,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -114405,13 +114405,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -114467,13 +114467,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -114529,13 +114529,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -114591,13 +114591,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -114653,13 +114653,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -114715,13 +114715,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -114777,13 +114777,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -114839,13 +114839,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -114901,13 +114901,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -114963,13 +114963,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -115025,13 +115025,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -115087,13 +115087,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -115149,13 +115149,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -115211,13 +115211,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -115273,13 +115273,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -115335,13 +115335,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -115397,13 +115397,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -115459,13 +115459,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -115521,13 +115521,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -115583,13 +115583,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -115645,13 +115645,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -115707,13 +115707,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -115769,13 +115769,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -115831,13 +115831,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -115893,13 +115893,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -115955,13 +115955,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -116017,13 +116017,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -116079,13 +116079,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -116141,13 +116141,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -116203,13 +116203,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -116265,13 +116265,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -116327,13 +116327,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -116389,13 +116389,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -116451,13 +116451,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -116513,13 +116513,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -116575,13 +116575,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -116637,13 +116637,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -116699,13 +116699,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -116761,13 +116761,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -116823,13 +116823,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -116885,13 +116885,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -116947,13 +116947,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -117009,13 +117009,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -117071,13 +117071,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -117133,13 +117133,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -117195,13 +117195,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -117257,13 +117257,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -117319,13 +117319,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -117381,13 +117381,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -117443,13 +117443,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -117505,13 +117505,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -117567,13 +117567,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -117629,13 +117629,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -117691,13 +117691,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -117753,13 +117753,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -117815,13 +117815,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -117877,13 +117877,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -117939,13 +117939,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -118001,13 +118001,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -118063,13 +118063,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -118125,13 +118125,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -118187,13 +118187,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -118249,13 +118249,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -118311,13 +118311,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -118373,13 +118373,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -118435,13 +118435,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -118497,13 +118497,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -118559,13 +118559,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -118621,13 +118621,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -118683,13 +118683,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -118745,13 +118745,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -118807,13 +118807,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -118869,13 +118869,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -118931,13 +118931,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -118993,13 +118993,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -119055,13 +119055,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -119117,13 +119117,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -119179,13 +119179,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -119241,13 +119241,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -119303,13 +119303,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -119365,13 +119365,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -119427,13 +119427,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -119489,13 +119489,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -119551,13 +119551,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -119613,13 +119613,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -119675,13 +119675,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -119737,13 +119737,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -119799,13 +119799,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -119861,13 +119861,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -119923,13 +119923,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -119985,13 +119985,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -120047,13 +120047,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -120109,13 +120109,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -120171,13 +120171,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -120233,13 +120233,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -120295,13 +120295,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -120357,13 +120357,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -120419,13 +120419,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -120481,13 +120481,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -120543,13 +120543,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -120605,13 +120605,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -120667,13 +120667,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -120729,13 +120729,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -120791,13 +120791,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -120853,13 +120853,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -120915,13 +120915,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -120977,13 +120977,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -121039,13 +121039,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -121101,13 +121101,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -121163,13 +121163,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -121225,13 +121225,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -121287,13 +121287,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -121349,13 +121349,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -121411,13 +121411,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -121473,13 +121473,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -121535,13 +121535,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -121597,13 +121597,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -121659,13 +121659,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -121721,13 +121721,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -121783,13 +121783,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -121845,13 +121845,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -121907,13 +121907,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -121969,13 +121969,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -122031,13 +122031,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -122093,13 +122093,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -122155,13 +122155,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -122217,13 +122217,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -122279,13 +122279,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -122341,13 +122341,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -122403,13 +122403,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -122465,13 +122465,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -122527,13 +122527,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -122589,13 +122589,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -122651,13 +122651,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -122713,13 +122713,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -122775,13 +122775,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -122837,13 +122837,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -122899,13 +122899,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -122961,13 +122961,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -123023,13 +123023,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -123085,13 +123085,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -123147,13 +123147,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -123209,13 +123209,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -123271,13 +123271,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -123333,13 +123333,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -123395,13 +123395,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -123457,13 +123457,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -123519,13 +123519,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -123581,13 +123581,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -123643,13 +123643,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -123705,13 +123705,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -123767,13 +123767,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -123829,13 +123829,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -123891,13 +123891,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -123953,13 +123953,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -124015,13 +124015,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -124077,13 +124077,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -124139,13 +124139,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -124201,13 +124201,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -124263,13 +124263,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -124325,13 +124325,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -124387,13 +124387,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -124449,13 +124449,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -124511,13 +124511,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -124573,13 +124573,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -124635,13 +124635,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -124697,13 +124697,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -124759,13 +124759,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -124821,13 +124821,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -124883,13 +124883,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -124945,13 +124945,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -125007,13 +125007,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -125069,13 +125069,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -125131,13 +125131,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -125193,13 +125193,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -125255,13 +125255,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -125317,13 +125317,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -125379,13 +125379,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -125441,13 +125441,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -125503,13 +125503,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -125565,13 +125565,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -125627,13 +125627,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -125689,13 +125689,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -125750,13 +125750,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -125813,13 +125813,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -125876,13 +125876,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -125939,13 +125939,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -126002,13 +126002,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -126065,13 +126065,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -126128,13 +126128,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -126191,13 +126191,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -126254,13 +126254,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -126317,13 +126317,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -126380,13 +126380,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -126443,13 +126443,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -126506,13 +126506,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -126569,13 +126569,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -126632,13 +126632,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -126695,13 +126695,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -126758,13 +126758,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -126821,13 +126821,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -126884,13 +126884,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -126947,13 +126947,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -127010,13 +127010,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -127073,13 +127073,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -127136,13 +127136,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -127199,13 +127199,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -127262,13 +127262,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -127325,13 +127325,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -127388,13 +127388,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -127451,13 +127451,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -127514,13 +127514,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -127577,13 +127577,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -127640,13 +127640,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -127703,13 +127703,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -127766,13 +127766,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -127829,13 +127829,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -127892,13 +127892,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -127955,13 +127955,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -128018,13 +128018,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -128081,13 +128081,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -128144,13 +128144,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -128207,13 +128207,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -128270,13 +128270,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -128333,13 +128333,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -128396,13 +128396,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -128459,13 +128459,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -128522,13 +128522,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -128585,13 +128585,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -128648,13 +128648,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -128711,13 +128711,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -128774,13 +128774,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -128837,13 +128837,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -128900,13 +128900,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -128963,13 +128963,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -129026,13 +129026,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -129089,13 +129089,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -129152,13 +129152,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -129215,13 +129215,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -129278,13 +129278,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -129341,13 +129341,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -129404,13 +129404,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -129467,13 +129467,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -129530,13 +129530,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -129593,13 +129593,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -129656,13 +129656,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -129719,13 +129719,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -129782,13 +129782,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -129845,13 +129845,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -129908,13 +129908,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -129971,13 +129971,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -130034,13 +130034,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -130097,13 +130097,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -130160,13 +130160,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -130223,13 +130223,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -130286,13 +130286,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -130349,13 +130349,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -130412,13 +130412,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -130475,13 +130475,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -130538,13 +130538,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -130601,13 +130601,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -130664,13 +130664,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -130727,13 +130727,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -130790,13 +130790,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -130853,13 +130853,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -130916,13 +130916,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -130979,13 +130979,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -131042,13 +131042,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -131105,13 +131105,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -131168,13 +131168,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -131231,13 +131231,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -131294,13 +131294,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -131357,13 +131357,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -131420,13 +131420,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -131483,13 +131483,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -131546,13 +131546,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -131609,13 +131609,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -131672,13 +131672,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -131735,13 +131735,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -131799,13 +131799,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -131860,13 +131860,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -131921,13 +131921,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -131982,13 +131982,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -132043,13 +132043,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -132104,13 +132104,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -132165,13 +132165,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -132226,13 +132226,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -132287,13 +132287,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -132348,13 +132348,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -132409,13 +132409,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -132470,13 +132470,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -132531,13 +132531,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -132592,13 +132592,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -132653,13 +132653,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -132714,13 +132714,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -132775,13 +132775,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -132836,13 +132836,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -132897,13 +132897,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -132958,13 +132958,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -133019,13 +133019,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -133080,13 +133080,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -133141,13 +133141,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -133202,13 +133202,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -133263,13 +133263,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -133324,13 +133324,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -133385,13 +133385,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -133446,13 +133446,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -133507,13 +133507,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -133568,13 +133568,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -133629,13 +133629,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -133690,13 +133690,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -133751,13 +133751,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -133812,13 +133812,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -133873,13 +133873,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -133934,13 +133934,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -133995,13 +133995,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -134056,13 +134056,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -134117,13 +134117,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -134178,13 +134178,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -134239,13 +134239,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -134300,13 +134300,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -134361,13 +134361,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -134422,13 +134422,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -134483,13 +134483,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -134544,13 +134544,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -134605,13 +134605,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -134666,13 +134666,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -134727,13 +134727,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -134788,13 +134788,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -134849,13 +134849,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -134910,13 +134910,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -134971,13 +134971,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -135032,13 +135032,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -135093,13 +135093,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -135154,13 +135154,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -135215,13 +135215,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -135276,13 +135276,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -135337,13 +135337,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -135398,13 +135398,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -135459,13 +135459,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -135520,13 +135520,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -135581,13 +135581,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -135642,13 +135642,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -135703,13 +135703,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -135764,13 +135764,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -135825,13 +135825,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -135886,13 +135886,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -135947,13 +135947,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -136008,13 +136008,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -136069,13 +136069,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -136130,13 +136130,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -136191,13 +136191,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -136252,13 +136252,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -136313,13 +136313,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -136374,13 +136374,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -136435,13 +136435,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -136496,13 +136496,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -136557,13 +136557,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -136618,13 +136618,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -136679,13 +136679,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -136740,13 +136740,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -136801,13 +136801,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -136862,13 +136862,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -136923,13 +136923,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -136984,13 +136984,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -137045,13 +137045,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -137106,13 +137106,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -137167,13 +137167,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -137228,13 +137228,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -137289,13 +137289,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -137350,13 +137350,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -137411,13 +137411,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -137472,13 +137472,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -137533,13 +137533,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -137594,13 +137594,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -137655,13 +137655,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -137716,13 +137716,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -137777,13 +137777,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -137838,13 +137838,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -137899,13 +137899,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -137960,13 +137960,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -138021,13 +138021,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -138082,13 +138082,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -138143,13 +138143,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -138204,13 +138204,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -138265,13 +138265,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -138326,13 +138326,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -138387,13 +138387,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -138448,13 +138448,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -138509,13 +138509,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -138570,13 +138570,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -138631,13 +138631,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -138692,13 +138692,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -138753,13 +138753,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -138814,13 +138814,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -138875,13 +138875,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -138936,13 +138936,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -138997,13 +138997,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -139058,13 +139058,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -139119,13 +139119,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -139180,13 +139180,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -139241,13 +139241,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -139302,13 +139302,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -139363,13 +139363,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -139424,13 +139424,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -139485,13 +139485,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -139546,13 +139546,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -139607,13 +139607,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -139668,13 +139668,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -139729,13 +139729,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -139790,13 +139790,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -139851,13 +139851,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -139912,13 +139912,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -139973,13 +139973,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -140034,13 +140034,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -140095,13 +140095,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -140156,13 +140156,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -140217,13 +140217,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -140278,13 +140278,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -140339,13 +140339,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -140400,13 +140400,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -140461,13 +140461,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -140522,13 +140522,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -140590,13 +140590,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -140614,7 +140614,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -140685,13 +140685,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -140709,7 +140709,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -140780,13 +140780,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -140804,7 +140804,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -140875,13 +140875,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -140899,7 +140899,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -140970,13 +140970,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -140994,7 +140994,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -141065,13 +141065,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -141089,7 +141089,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -141160,13 +141160,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -141184,7 +141184,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -141255,13 +141255,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -141279,7 +141279,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -141350,13 +141350,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -141374,7 +141374,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -141445,13 +141445,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -141469,7 +141469,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -141540,13 +141540,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -141564,7 +141564,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -141635,13 +141635,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -141659,7 +141659,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -141730,13 +141730,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -141754,7 +141754,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -141825,13 +141825,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -141849,7 +141849,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -141920,13 +141920,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -141944,7 +141944,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -142015,13 +142015,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -142039,7 +142039,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -142110,13 +142110,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -142134,7 +142134,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -142205,13 +142205,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -142229,7 +142229,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -142300,13 +142300,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -142324,7 +142324,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -142395,13 +142395,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -142419,7 +142419,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -142490,13 +142490,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -142514,7 +142514,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -142585,13 +142585,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -142609,7 +142609,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -142680,13 +142680,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -142704,7 +142704,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -142775,13 +142775,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -142799,7 +142799,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -142870,13 +142870,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -142894,7 +142894,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -142965,13 +142965,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -142989,7 +142989,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -143060,13 +143060,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -143084,7 +143084,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -143155,13 +143155,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -143179,7 +143179,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -143250,13 +143250,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -143274,7 +143274,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -143345,13 +143345,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -143369,7 +143369,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -143440,13 +143440,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -143464,7 +143464,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -143535,13 +143535,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -143559,7 +143559,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -143630,13 +143630,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -143654,7 +143654,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -143725,13 +143725,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -143749,7 +143749,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -143820,13 +143820,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -143844,7 +143844,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -143915,13 +143915,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -143939,7 +143939,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -144010,13 +144010,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -144034,7 +144034,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -144105,13 +144105,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -144129,7 +144129,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -144200,13 +144200,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -144224,7 +144224,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -144295,13 +144295,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -144319,7 +144319,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -144390,13 +144390,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -144414,7 +144414,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -144485,13 +144485,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -144509,7 +144509,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -144580,13 +144580,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -144604,7 +144604,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -144675,13 +144675,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -144699,7 +144699,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -144770,13 +144770,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -144794,7 +144794,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -144865,13 +144865,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -144889,7 +144889,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -144960,13 +144960,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -144984,7 +144984,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -145055,13 +145055,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -145079,7 +145079,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -145150,13 +145150,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -145174,7 +145174,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -145245,13 +145245,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -145269,7 +145269,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -145340,13 +145340,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -145364,7 +145364,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -145435,13 +145435,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -145459,7 +145459,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -145530,13 +145530,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -145554,7 +145554,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -145625,13 +145625,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -145649,7 +145649,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -145720,13 +145720,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -145744,7 +145744,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -145815,13 +145815,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -145839,7 +145839,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -145910,13 +145910,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -145934,7 +145934,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -146005,13 +146005,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -146029,7 +146029,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -146100,13 +146100,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -146124,7 +146124,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -146195,13 +146195,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -146219,7 +146219,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -146290,13 +146290,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -146314,7 +146314,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -146385,13 +146385,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -146409,7 +146409,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -146480,13 +146480,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -146504,7 +146504,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -146575,13 +146575,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -146599,7 +146599,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -146670,13 +146670,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -146694,7 +146694,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -146765,13 +146765,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -146789,7 +146789,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -146860,13 +146860,13 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
       "independentlyCaptured": true,
       "captureMethod": "tools/gate0/lib/grid.ts",
       "captureDate": "2026-11-20",
-      "contentHash": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "contentHash": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "toleranceUnit": "degrees",
       "retrievedAt": "2026-11-20",
       "expectedValuesProducedIndependently": true,
       "capture": {
         "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-        "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+        "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
         "referenceImplementation": "tools/gate0/lib/grid.ts",
         "referenceImplementationVersion": "1.0.0",
         "referenceFlags": [
@@ -146884,7 +146884,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
           },
           {
             "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
-            "sourceArtifactSha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+            "sourceArtifactSha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
             "referenceImplementation": "tools/gate0/lib/grid.ts",
             "referenceImplementationVersion": "1.0.0"
           }
@@ -156721,7 +156721,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
     },
     "tolerance": {
       "fraction": 1e-9,
-      "boundaryMilliseconds": 1000
+      "boundaryMilliseconds": 1
     }
   }),
   buildVimshottariTimelineFixture({
@@ -166520,7 +166520,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
     },
     "tolerance": {
       "fraction": 1e-9,
-      "boundaryMilliseconds": 1000
+      "boundaryMilliseconds": 1
     }
   }),
   buildVimshottariTimelineFixture({
@@ -176319,7 +176319,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
     },
     "tolerance": {
       "fraction": 1e-9,
-      "boundaryMilliseconds": 1000
+      "boundaryMilliseconds": 1
     }
   }),
   buildVimshottariTimelineFixture({
@@ -186118,7 +186118,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
     },
     "tolerance": {
       "fraction": 1e-9,
-      "boundaryMilliseconds": 1000
+      "boundaryMilliseconds": 1
     }
   }),
   buildVimshottariTimelineFixture({
@@ -195917,7 +195917,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
     },
     "tolerance": {
       "fraction": 1e-9,
-      "boundaryMilliseconds": 1000
+      "boundaryMilliseconds": 1
     }
   }),
   buildVimshottariTimelineFixture({
@@ -205716,7 +205716,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
     },
     "tolerance": {
       "fraction": 1e-9,
-      "boundaryMilliseconds": 1000
+      "boundaryMilliseconds": 1
     }
   }),
   buildVimshottariTimelineFixture({
@@ -215515,7 +215515,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
     },
     "tolerance": {
       "fraction": 1e-9,
-      "boundaryMilliseconds": 1000
+      "boundaryMilliseconds": 1
     }
   }),
   buildVimshottariTimelineFixture({
@@ -225314,7 +225314,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
     },
     "tolerance": {
       "fraction": 1e-9,
-      "boundaryMilliseconds": 1000
+      "boundaryMilliseconds": 1
     }
   }),
   buildVimshottariTimelineFixture({
@@ -235113,7 +235113,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
     },
     "tolerance": {
       "fraction": 1e-9,
-      "boundaryMilliseconds": 1000
+      "boundaryMilliseconds": 1
     }
   }),
   buildVimshottariTimelineFixture({
@@ -237345,7 +237345,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
     },
     "tolerance": {
       "fraction": 1e-9,
-      "boundaryMilliseconds": 1000
+      "boundaryMilliseconds": 1
     }
   }),
   buildVimshottariTimelineFixture({
@@ -239577,7 +239577,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
     },
     "tolerance": {
       "fraction": 1e-9,
-      "boundaryMilliseconds": 1000
+      "boundaryMilliseconds": 1
     }
   }),
   buildVimshottariTimelineFixture({
@@ -240728,7 +240728,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
     },
     "tolerance": {
       "fraction": 1e-9,
-      "boundaryMilliseconds": 1000
+      "boundaryMilliseconds": 1
     }
   }),
   buildVimshottariTimelineFixture({
@@ -242960,7 +242960,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
     },
     "tolerance": {
       "fraction": 1e-9,
-      "boundaryMilliseconds": 1000
+      "boundaryMilliseconds": 1
     }
   }),
   buildVimshottariTimelineFixture({
@@ -244111,7 +244111,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
     },
     "tolerance": {
       "fraction": 1e-9,
-      "boundaryMilliseconds": 1000
+      "boundaryMilliseconds": 1
     }
   }),
   buildVimshottariTimelineFixture({
@@ -245262,7 +245262,7 @@ export const GENERATED_CALCULATION_REFERENCE_FIXTURES: readonly CalculationRefer
     },
     "tolerance": {
       "fraction": 1e-9,
-      "boundaryMilliseconds": 1000
+      "boundaryMilliseconds": 1
     }
   })
 ]);

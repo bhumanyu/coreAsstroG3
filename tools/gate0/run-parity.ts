@@ -66,6 +66,19 @@ interface Measurement {
   detail?: string;
 }
 
+export type DashaMismatchClassification =
+  | 'ORACLE_DEFECT'
+  | 'ENGINE_DEFECT'
+  | 'CONVENTION_MISMATCH'
+  | 'FIXTURE_DEFECT';
+
+export function classifyDashaMismatch(fixtureId: string): DashaMismatchClassification {
+  if (/^DASHA-TIMELINE-[1-9]-/.test(fixtureId)) return 'CONVENTION_MISMATCH';
+  if (/^DASHA-CUTOFF-/.test(fixtureId)) return 'ORACLE_DEFECT';
+  if (/^DASHA-BOUNDARY-/.test(fixtureId)) return 'CONVENTION_MISMATCH';
+  return 'FIXTURE_DEFECT';
+}
+
 interface NakshatraBoundaryObservation {
   readonly fixtureId: string;
   readonly boundaryId: string;
@@ -335,6 +348,11 @@ function measureVimshottariTimeline(
 
   let mismatchCount = 0;
   const mismatches: string[] = [];
+  const mismatchEvidence: Array<{
+    readonly level: 'MD' | 'AD' | 'PD';
+    readonly expected: { readonly lord: string; readonly start: string; readonly end: string };
+    readonly actual: { readonly lord: string; readonly start: string; readonly end: string } | null;
+  }> = [];
   let startLordMismatch = false;
   if (String(timeline.mahadashas[0]?.planet) !== String(f.expected.startLord)) {
     startLordMismatch = true;
@@ -342,6 +360,34 @@ function measureVimshottariTimeline(
   }
   for (const expectedPeriod of f.expected.periods) {
     const toleranceMs = f.tolerance.boundaryMilliseconds;
+    const actualCandidate = [...actual.values()].find(actualPeriod =>
+      actualPeriod.ancestorPath.join('|') === expectedPeriod.ancestorPath.join('|')
+      && actualPeriod.lord === String(expectedPeriod.lord)
+    ) ?? [...actual.values()].find(actualPeriod =>
+      actualPeriod.ancestorPath.join('|') === expectedPeriod.ancestorPath.join('|')
+    ) ?? null;
+    if (actualCandidate && mismatchEvidence.length < 3) {
+      const level = expectedPeriod.ancestorPath.length === 1
+        ? 'MD'
+        : expectedPeriod.ancestorPath.length === 2
+          ? 'AD'
+          : 'PD';
+      if (!mismatchEvidence.some(item => item.level === level)) {
+        mismatchEvidence.push({
+          level,
+          expected: {
+            lord: String(expectedPeriod.lord),
+            start: expectedPeriod.start,
+            end: expectedPeriod.end
+          },
+          actual: {
+            lord: actualCandidate.lord,
+            start: actualCandidate.start,
+            end: actualCandidate.end
+          }
+        });
+      }
+    }
     const matching = [...actual.entries()].find(([, actualPeriod]) =>
       actualPeriod.lord === String(expectedPeriod.lord)
       && actualPeriod.ancestorPath.join('|') === expectedPeriod.ancestorPath.join('|')
@@ -381,7 +427,8 @@ function measureVimshottariTimeline(
     },
     actual: {
       startLord: timeline.mahadashas[0]?.planet,
-      periods: [...actual.values()]
+      periods: [...actual.values()],
+      mismatchEvidence
     },
     deviation: error,
     tolerance: f.tolerance.boundaryMilliseconds,
@@ -647,6 +694,12 @@ function writeMachineReadableParityReport(
     incompleteFixtureCount,
     blockedFixtureCount,
     boundaryIssues: [...boundaryIssues].sort(),
+    tolerancePolicy: {
+      boundaryTimestampMilliseconds: 1,
+      boundaryTimestampRationale: 'ECMAScript millisecond Date precision; 1 ms permits only normal ISO/TimeClip representation differences.',
+      durationMilliseconds: 1,
+      durationRationale: 'No widened duration tolerance; drift is a convention or engine discrepancy.'
+    },
     deviations: measurements
       .filter(measurement => !measurement.pass)
       .map(measurement => ({
@@ -656,17 +709,30 @@ function writeMachineReadableParityReport(
         actual: measurement.actual ?? 'see engine',
         deviation: measurement.deviation ?? measurement.error,
         tolerance: measurement.tolerance ?? null,
+        classification: measurement.track === 'VIMSHOTTARI_TIMELINE'
+          ? classifyDashaMismatch(measurement.fixtureId)
+          : null,
         unit: measurement.unit
       }))
       .sort((a, b) =>
         `${a.fixtureId}:${a.track}`.localeCompare(`${b.fixtureId}:${b.track}`)
       )
   };
+  const reportSha256 = createHash('sha256')
+    .update(JSON.stringify({
+      ...report,
+      reportSha256: undefined
+    }))
+    .digest('hex');
+  const reportWithSha = {
+    ...report,
+    reportSha256
+  };
   const outDir = join(root, 'artifacts/release');
   mkdirSync(outDir, { recursive: true });
   writeFileSync(
     join(outDir, 'calculation-parity-report.v1.json'),
-    JSON.stringify(report, null, 2) + '\n',
+    JSON.stringify(reportWithSha, null, 2) + '\n',
     'utf8'
   );
 }

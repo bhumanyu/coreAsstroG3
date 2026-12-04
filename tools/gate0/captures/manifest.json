@@ -196,7 +196,7 @@
       "status": "CAPTURED"
     },
     "boundary-vectors.v1.json": {
-      "sha256": "eac4db5ea385b32694e3273922fe5e49dea2def73f9ea3992064740ab5589b94",
+      "sha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80",
       "bytes": 463997,
       "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
       "status": "CAPTURED"
