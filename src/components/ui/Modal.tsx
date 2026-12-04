@@ -123,7 +123,7 @@ export const Modal: React.FC<ModalProps> = ({
                   <button
                     type="button"
                     onClick={onClose}
-                    className="p-1.5 rounded-lg text-ca-text-muted hover:text-ca-text dark:hover:text-white light:hover:text-ca-text hover:bg-ca-surface-raised/60 dark:hover:bg-ca-surface-raised/60 light:hover:bg-ca-surface-raised transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ca-primary"
+                    className="p-1.5 rounded-lg text-ca-text-muted hover:text-ca-text dark:hover:text-ca-text light:hover:text-ca-text hover:bg-ca-surface-raised/60 dark:hover:bg-ca-surface-raised/60 light:hover:bg-ca-surface-raised transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ca-primary"
                     aria-label={t('close')}
                   >
                     <X className="w-5 h-5" aria-hidden="true" />

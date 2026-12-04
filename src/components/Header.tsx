@@ -155,7 +155,7 @@ export const ProductNavigation: React.FC<ProductNavigationProps> = ({ activePage
                       setOpenGroup(null);
                     }}
                     title={t(`descriptions.${page}`, { defaultValue: '' })}
-                    className={`block w-full rounded-lg px-3 py-2 text-left text-xs transition-colors ${activePage === page ? 'bg-ca-primary/15 font-semibold text-ca-primary' : 'text-ca-text-muted hover:bg-ca-surface-raised hover:text-white'}`}
+                    className={`block w-full rounded-lg px-3 py-2 text-left text-xs transition-colors ${activePage === page ? 'bg-ca-primary/15 font-semibold text-ca-primary' : 'text-ca-text-muted hover:bg-ca-surface-raised hover:text-ca-text'}`}
                   >
                     {t(page)}
                   </button>

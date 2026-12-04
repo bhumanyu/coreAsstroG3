@@ -23,7 +23,7 @@ const variantStyles: Record<ButtonVariant, string> = {
   secondary:
     'bg-ca-surface-raised/90 hover:bg-ca-surface-raised text-ca-text border border-ca-border/80 hover:border-ca-border shadow-sm dark:bg-ca-surface-raised/90 dark:text-ca-text dark:border-ca-border light:bg-ca-surface-raised light:text-ca-text light:border-ca-border light:hover:bg-ca-surface-raised',
   ghost:
-    'bg-transparent hover:bg-ca-surface-raised/60 text-ca-text-muted hover:text-ca-text dark:text-ca-text-muted dark:hover:bg-ca-surface-raised/60 dark:hover:text-white light:text-ca-text-muted light:hover:bg-ca-surface-raised light:hover:text-ca-text border border-transparent',
+    'bg-transparent hover:bg-ca-surface-raised/60 text-ca-text-muted hover:text-ca-text dark:text-ca-text-muted dark:hover:bg-ca-surface-raised/60 dark:hover:text-ca-text light:text-ca-text-muted light:hover:bg-ca-surface-raised light:hover:text-ca-text border border-transparent',
   outline:
     'bg-transparent border border-ca-border hover:border-ca-primary/60 text-ca-text hover:text-ca-primary dark:border-ca-border dark:text-ca-text dark:hover:text-ca-primary light:border-ca-border light:text-ca-text-muted light:hover:text-ca-primary light:hover:border-ca-primary',
   danger:

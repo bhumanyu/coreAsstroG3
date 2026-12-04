@@ -184,7 +184,7 @@ const DomainConclusionCard: React.FC<DomainConclusionCardProps> = ({
             className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
               isSelected
                 ? 'bg-ca-primary text-white shadow-sm'
-                : 'bg-ca-surface-raised/80 text-ca-text-muted hover:bg-ca-surface-raised hover:text-white'
+                : 'bg-ca-surface-raised/80 text-ca-text-muted hover:bg-ca-surface-raised hover:text-ca-text'
             }`}
           >
             <span>{t(isSelected ? 'reasoning.detail.activeDetails' : 'reasoning.detail.viewReasoning')}</span>

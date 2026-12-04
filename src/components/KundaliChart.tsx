@@ -278,7 +278,7 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
             className={`px-3 py-1 rounded-md font-medium transition-colors cursor-pointer ${
               style === 'NORTH'
                 ? 'bg-ca-primary text-white shadow'
-                : 'text-ca-text-muted hover:text-white'
+                : 'text-ca-text-muted hover:text-ca-text'
             }`}
           >
             {t('northIndian')}
@@ -288,7 +288,7 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
             className={`px-3 py-1 rounded-md font-medium transition-colors cursor-pointer ${
               style === 'SOUTH'
                 ? 'bg-ca-primary text-white shadow'
-                : 'text-ca-text-muted hover:text-white'
+                : 'text-ca-text-muted hover:text-ca-text'
             }`}
           >
             {t('southIndian')}

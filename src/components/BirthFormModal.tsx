@@ -444,7 +444,7 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="p-1.5 rounded-xl hover:bg-ca-surface-raised dark:hover:bg-ca-surface-raised light:hover:bg-ca-surface-raised text-ca-text-muted hover:text-white dark:hover:text-white light:hover:text-ca-text transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ca-primary"
+                  className="p-1.5 rounded-xl hover:bg-ca-surface-raised dark:hover:bg-ca-surface-raised light:hover:bg-ca-surface-raised text-ca-text-muted hover:text-ca-text dark:hover:text-ca-text light:hover:text-ca-text transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ca-primary"
                   aria-label={tBirth('close')}
                 >
                   <X className="w-5 h-5" aria-hidden="true" />
