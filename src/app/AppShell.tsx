@@ -85,7 +85,7 @@ export const AppShellContent: React.FC<AppShellContentProps> = ({
   }, [state.birthDetails]);
 
   return (
-    <div className="min-h-screen bg-transparent text-ca-text dark:text-ca-text light:text-ca-text flex flex-col font-sans transition-colors duration-200 pb-[env(safe-area-inset-bottom)]">
+    <div className="min-h-screen bg-transparent text-ca-text flex flex-col font-sans transition-colors duration-200 pb-[env(safe-area-inset-bottom)]">
       <Header
         activePage={state.activePage}
         onNavigate={controller.navigate}

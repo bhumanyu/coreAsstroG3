@@ -17,15 +17,15 @@ export const WealthD2Section: React.FC<WealthD2SectionProps> = ({ d2 }) => {
   const isAvailable = d2.relationship !== 'UNAVAILABLE';
 
   return (
-    <div className="bg-ca-surface/70 border border-ca-border rounded-2xl p-6 space-y-4 light:bg-ca-surface/80 light:border-ca-border">
+    <div className="bg-ca-surface/70 border border-ca-border rounded-2xl p-6 space-y-4 light:bg-ca-surface/80 ">
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-ca-border/80 light:border-ca-border">
         <div className="flex items-center gap-2.5">
           <div className="p-2 rounded-xl bg-teal-500/10 border border-teal-500/20 text-teal-400">
             <Layers className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-ca-text light:text-ca-text">{t('ui.d2.title')}</h2>
-            <p className="text-xs text-ca-text-muted light:text-ca-text-muted">{t('ui.d2.description')}</p>
+            <h2 className="text-base font-semibold text-ca-text ">{t('ui.d2.title')}</h2>
+            <p className="text-xs text-ca-text-muted ">{t('ui.d2.description')}</p>
           </div>
         </div>
 
@@ -41,11 +41,11 @@ export const WealthD2Section: React.FC<WealthD2SectionProps> = ({ d2 }) => {
       {isAvailable ? (
         <div className="space-y-3">
           {d2.statement && (
-            <p className="text-xs text-ca-text-muted light:text-ca-text-muted leading-relaxed font-sans">
+            <p className="text-xs text-ca-text-muted leading-relaxed font-sans">
               {d2.statement}
             </p>
           )}
-          <div className="flex items-center gap-2 text-xs text-ca-text-muted light:text-ca-text-muted bg-ca-bg/40 p-3 rounded-xl border border-ca-border/60 light:bg-ca-surface light:border-ca-border">
+          <div className="flex items-center gap-2 text-xs text-ca-text-muted bg-ca-bg/40 p-3 rounded-xl border border-ca-border/60 light:bg-ca-surface light:border-ca-border">
             <CheckCircle2 className="w-4 h-4 text-teal-400 shrink-0" aria-hidden="true" />
             <span>
               {t('ui.d2.evaluated')}
@@ -53,7 +53,7 @@ export const WealthD2Section: React.FC<WealthD2SectionProps> = ({ d2 }) => {
           </div>
         </div>
       ) : (
-        <div className="flex items-center gap-2 text-xs text-ca-text-muted light:text-ca-text-muted bg-ca-bg/40 p-3 rounded-xl border border-ca-border/60 light:bg-ca-surface light:border-ca-border">
+        <div className="flex items-center gap-2 text-xs text-ca-text-muted bg-ca-bg/40 p-3 rounded-xl border border-ca-border/60 light:bg-ca-surface light:border-ca-border">
           <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
           <span>
             {d2.statement ?? (d2.relationship === 'UNAVAILABLE' ? t('ui.d2.unavailable') : '')}

@@ -422,19 +422,19 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 16 }}
             transition={{ type: 'spring', damping: 26, stiffness: 360 }}
-            className="relative w-full max-w-xl z-10 my-auto max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden rounded-2xl glass-surface border border-ca-primary/30 dark:border-ca-primary/30 light:border-ca-border/90 shadow-2xl shadow-indigo-950/60 light:shadow-slate-300/60 bg-ca-surface/95 dark:bg-ca-surface/95 light:bg-ca-surface text-ca-text dark:text-ca-text light:text-ca-text"
+            className="relative w-full max-w-xl z-10 my-auto max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden rounded-2xl glass-surface border border-ca-primary/30 light:border-ca-border/90 shadow-2xl shadow-indigo-950/60 light:shadow-slate-300/60 bg-ca-surface/95 light:bg-ca-surface text-ca-text "
             onClick={(e) => e.stopPropagation()}
             tabIndex={-1}
           >
             {/* Header */}
-            <div className="flex items-center justify-between p-5 border-b border-ca-border/80 dark:border-ca-border/80 light:border-ca-border/90">
+            <div className="flex items-center justify-between p-5 border-b border-ca-border/80 light:border-ca-border/90">
               <div className="flex items-center space-x-2.5">
                 <div className="w-8 h-8 rounded-lg bg-ca-primary/10 flex items-center justify-center text-ca-primary">
                   <Compass className="w-4 h-4" aria-hidden="true" />
                 </div>
                 <h2
                   id="birth-modal-title"
-                  className="text-lg font-bold font-serif-astro text-ca-text dark:text-ca-text light:text-ca-text"
+                  className="text-lg font-bold font-serif-astro text-ca-text "
                 >
                   {tBirth('title')}
                 </h2>
@@ -444,7 +444,7 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="p-1.5 rounded-xl hover:bg-ca-surface-raised dark:hover:bg-ca-surface-raised light:hover:bg-ca-surface-raised text-ca-text-muted hover:text-ca-text dark:hover:text-ca-text light:hover:text-ca-text transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ca-primary"
+                  className="p-1.5 rounded-xl hover:bg-ca-surface-raised text-ca-text-muted hover:text-ca-text transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ca-primary"
                   aria-label={tBirth('close')}
                 >
                   <X className="w-5 h-5" aria-hidden="true" />
@@ -456,10 +456,10 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
             <div className="p-5 sm:p-6 space-y-5 flex-1 min-h-0 overflow-y-auto scrollbar-none">
               {/* Saved Chart Profiles */}
               <div>
-                <h3 className="text-xs font-semibold text-ca-text-muted dark:text-ca-text-muted light:text-ca-text-muted uppercase tracking-wider mb-2 font-mono-code">
+                <h3 className="text-xs font-semibold text-ca-text-muted uppercase tracking-wider mb-2 font-mono-code">
                   {tBirth('profilesTitle')}
                 </h3>
-                <p className="text-[11px] text-ca-text-muted dark:text-ca-text-muted light:text-ca-text-muted mb-2">
+                <p className="text-[11px] text-ca-text-muted mb-2">
                   {tBirth('profilePrivacy')}
                 </p>
                 {profileListError && (
@@ -472,7 +472,7 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
                         <button
                           type="button"
                           onClick={() => applyBirthDetails(profile.birthDetails)}
-                          className="flex-1 min-w-0 rounded-lg border border-ca-border/60 dark:border-ca-border/60 light:border-ca-border bg-ca-surface-raised/60 dark:bg-ca-surface-raised/60 light:bg-ca-surface-raised hover:bg-ca-surface-hover dark:hover:bg-slate-750 light:hover:bg-ca-surface-hover hover:border-ca-primary/50 px-3 py-2 text-left text-xs font-medium text-ca-text dark:text-ca-text light:text-ca-text transition-colors cursor-pointer truncate"
+                          className="flex-1 min-w-0 rounded-lg border border-ca-border/60 light:border-ca-border bg-ca-surface-raised/60 light:bg-ca-surface-raised hover:bg-ca-surface-hover hover:border-ca-primary/50 px-3 py-2 text-left text-xs font-medium text-ca-text transition-colors cursor-pointer truncate"
                         >
                           {profile.label}
                         </button>
@@ -480,7 +480,7 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
                           type="button"
                           onClick={() => handleDeleteProfile(profile)}
                           aria-label={tBirth('deleteProfile', { name: profile.label })}
-                          className="shrink-0 rounded-lg border border-ca-border/60 dark:border-ca-border/60 light:border-ca-border px-2.5 py-2 text-[11px] font-medium text-ca-text-muted hover:text-ca-danger hover:border-ca-danger/40 transition-colors cursor-pointer light:text-ca-text-muted light:hover:text-ca-danger light:hover:border-ca-danger/40"
+                          className="shrink-0 rounded-lg border border-ca-border/60 light:border-ca-border px-2.5 py-2 text-[11px] font-medium text-ca-text-muted hover:text-ca-danger hover:border-ca-danger/40 transition-colors cursor-pointer "
                         >
                           {tBirth('delete')}
                         </button>
@@ -488,7 +488,7 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
                     ))}
                   </ul>
                 ) : !profileListError ? (
-                  <p className="text-xs text-ca-text-muted dark:text-ca-text-muted light:text-ca-text-muted">
+                  <p className="text-xs text-ca-text-muted ">
                     {tBirth('noProfiles')}
                   </p>
                 ) : null}
@@ -499,7 +499,7 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
                 {/* Chart Title & Place of Birth */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-medium text-ca-text-muted dark:text-ca-text-muted light:text-ca-text-muted mb-1">
+                    <label className="block text-xs font-medium text-ca-text-muted mb-1">
                       {tBirth('chartName')}
                     </label>
                     <input
@@ -507,13 +507,13 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder={tBirth('namePlaceholder')}
-                      className="w-full bg-ca-bg dark:bg-ca-bg light:bg-ca-surface-raised border border-ca-border dark:border-ca-border light:border-ca-border focus:border-ca-primary rounded-xl px-3.5 py-2 text-sm text-ca-text dark:text-ca-text light:text-ca-text focus:outline-none focus:ring-1 focus:ring-ca-primary"
+                      className="w-full bg-ca-bg light:bg-ca-surface-raised border border-ca-border focus:border-ca-primary rounded-xl px-3.5 py-2 text-sm text-ca-text focus:outline-none focus:ring-1 focus:ring-ca-primary"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-ca-text-muted dark:text-ca-text-muted light:text-ca-text-muted mb-1 flex items-center space-x-1">
-                      <MapPin className="w-3.5 h-3.5 text-ca-primary dark:text-ca-primary light:text-ca-primary" aria-hidden="true" />
+                    <label className="block text-xs font-medium text-ca-text-muted mb-1 flex items-center space-x-1">
+                      <MapPin className="w-3.5 h-3.5 text-ca-primary " aria-hidden="true" />
                       <span>{tBirth('place')}</span>
                     </label>
                     <PlaceAutocomplete
@@ -527,8 +527,8 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
                 {/* Date & Time */}
                 <div className="grid grid-cols-1 gap-4">
                   <div>
-                    <label className="block text-xs font-medium text-ca-text-muted dark:text-ca-text-muted light:text-ca-text-muted mb-1 flex items-center space-x-1">
-                      <Clock className="w-3.5 h-3.5 text-ca-primary dark:text-ca-primary light:text-ca-primary" aria-hidden="true" />
+                    <label className="block text-xs font-medium text-ca-text-muted mb-1 flex items-center space-x-1">
+                      <Clock className="w-3.5 h-3.5 text-ca-primary " aria-hidden="true" />
                       <span>{tBirth('dateTime')}</span>
                     </label>
                     <DateTimeSelector dateTimeStr={dateTimeStr} onChange={(value) => { setDateTimeStr(value); setSelectedAmbiguousInstant(''); }} />
@@ -540,8 +540,8 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-ca-text-muted dark:text-ca-text-muted light:text-ca-text-muted mb-1 flex items-center space-x-1">
-                      <Globe className="w-3.5 h-3.5 text-ca-primary dark:text-ca-primary light:text-ca-primary" aria-hidden="true" />
+                    <label className="block text-xs font-medium text-ca-text-muted mb-1 flex items-center space-x-1">
+                      <Globe className="w-3.5 h-3.5 text-ca-primary " aria-hidden="true" />
                       <span>{tBirth('timeZone')}</span>
                     </label>
                     <input
@@ -551,7 +551,7 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
                       value={timeZone}
                       onChange={(e) => { setTimeZone(e.target.value); setTimeZoneSource('USER'); setSelectedAmbiguousInstant(''); }}
                       placeholder={tBirth('timeZonePlaceholder')}
-                      className="w-full bg-ca-bg dark:bg-ca-bg light:bg-ca-surface-raised border border-ca-border dark:border-ca-border light:border-ca-border focus:border-ca-primary rounded-xl px-3.5 py-2 text-sm text-ca-text dark:text-ca-text light:text-ca-text focus:outline-none focus:ring-1 focus:ring-ca-primary"
+                      className="w-full bg-ca-bg light:bg-ca-surface-raised border border-ca-border focus:border-ca-primary rounded-xl px-3.5 py-2 text-sm text-ca-text focus:outline-none focus:ring-1 focus:ring-ca-primary"
                     />
                     <datalist id="birth-time-zone-options">
                       <option value="UTC" />
@@ -563,12 +563,12 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
                       <option value="Pacific/Auckland" />
                     </datalist>
                     {timeZoneStatus === 'UNRESOLVED' && coordinatesReady && browserTimeZone.length > 0 && (
-                      <p className="mt-1 text-xs text-ca-text-muted dark:text-ca-text-muted light:text-ca-text-muted">
+                      <p className="mt-1 text-xs text-ca-text-muted ">
                         {tDateTime('timeZoneBrowserHint', { timeZone: browserTimeZone })}{' '}
                         <button
                           type="button"
                           onClick={() => { setTimeZone(browserTimeZone); setTimeZoneSource('USER'); setSelectedAmbiguousInstant(''); }}
-                          className="font-medium text-ca-primary underline underline-offset-2 hover:text-ca-primary/80 light:text-ca-primary light:hover:text-ca-primary/80 cursor-pointer"
+                          className="font-medium text-ca-primary underline underline-offset-2 hover:text-ca-primary/80 cursor-pointer"
                         >
                           {tDateTime('useBrowserTimeZone')}
                         </button>
@@ -589,14 +589,14 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
                 </div>
 
                 {localDateTimeResolution.status === 'UNIQUE' && (
-                  <p className="text-xs text-ca-text-muted light:text-ca-text-muted" aria-live="polite">
-                    {tDateTime('resolvedInstant')} <span className="font-mono text-ca-text light:text-ca-text">{localDateTimeResolution.candidates[0].instant}</span>
+                  <p className="text-xs text-ca-text-muted " aria-live="polite">
+                    {tDateTime('resolvedInstant')} <span className="font-mono text-ca-text ">{localDateTimeResolution.candidates[0].instant}</span>
                     {' '}({localDateTimeResolution.candidates[0].offsetLabel})
                   </p>
                 )}
                 {localDateTimeResolution.status === 'AMBIGUOUS' && selectedAmbiguousInstant && (
-                  <p className="text-xs text-ca-text-muted light:text-ca-text-muted" aria-live="polite">
-                    {tDateTime('selectedInstant')} <span className="font-mono text-ca-text light:text-ca-text">{selectedAmbiguousInstant}</span>
+                  <p className="text-xs text-ca-text-muted " aria-live="polite">
+                    {tDateTime('selectedInstant')} <span className="font-mono text-ca-text ">{selectedAmbiguousInstant}</span>
                   </p>
                 )}
                 {localDateTimeResolution.status === 'AMBIGUOUS' && (
@@ -608,7 +608,7 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
                       id="birth-time-ambiguity"
                       value={selectedAmbiguousInstant}
                       onChange={(event) => setSelectedAmbiguousInstant(event.target.value)}
-                      className="w-full rounded-lg border border-ca-warning/40 bg-ca-bg px-3 py-2 text-sm text-ca-text light:bg-ca-surface-raised light:text-ca-text"
+                      className="w-full rounded-lg border border-ca-warning/40 bg-ca-bg px-3 py-2 text-sm text-ca-text light:bg-ca-surface-raised "
                     >
                       <option value="">{tDateTime('chooseOccurrence')}</option>
                       {localDateTimeResolution.candidates.map((candidate) => (
@@ -628,8 +628,8 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
                 {/* Coordinates */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-medium text-ca-text-muted dark:text-ca-text-muted light:text-ca-text-muted mb-1 flex items-center space-x-1">
-                      <MapPin className="w-3.5 h-3.5 text-ca-primary dark:text-ca-primary light:text-ca-primary" aria-hidden="true" />
+                    <label className="block text-xs font-medium text-ca-text-muted mb-1 flex items-center space-x-1">
+                      <MapPin className="w-3.5 h-3.5 text-ca-primary " aria-hidden="true" />
                       <span>{tBirth('latitude')}</span>
                     </label>
                     <input
@@ -639,7 +639,7 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
                       onChange={(e) => setLatitude(e.target.value)}
                       required
                       placeholder={tBirth('latitudePlaceholder')}
-                      className="w-full bg-ca-bg dark:bg-ca-bg light:bg-ca-surface-raised border border-ca-border dark:border-ca-border light:border-ca-border focus:border-ca-primary rounded-xl px-3.5 py-2 text-sm text-ca-text dark:text-ca-text light:text-ca-text focus:outline-none focus:ring-1 focus:ring-ca-primary font-mono-code"
+                      className="w-full bg-ca-bg light:bg-ca-surface-raised border border-ca-border focus:border-ca-primary rounded-xl px-3.5 py-2 text-sm text-ca-text focus:outline-none focus:ring-1 focus:ring-ca-primary font-mono-code"
                     />
                     {validationErrors.some((e) => e.field === 'latitude') && (
                       <p className="mt-1 text-xs text-ca-danger">
@@ -649,8 +649,8 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-ca-text-muted dark:text-ca-text-muted light:text-ca-text-muted mb-1 flex items-center space-x-1">
-                      <MapPin className="w-3.5 h-3.5 text-ca-primary dark:text-ca-primary light:text-ca-primary" aria-hidden="true" />
+                    <label className="block text-xs font-medium text-ca-text-muted mb-1 flex items-center space-x-1">
+                      <MapPin className="w-3.5 h-3.5 text-ca-primary " aria-hidden="true" />
                       <span>{tBirth('longitude')}</span>
                     </label>
                     <input
@@ -660,7 +660,7 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
                       onChange={(e) => setLongitude(e.target.value)}
                       required
                       placeholder={tBirth('longitudePlaceholder')}
-                      className="w-full bg-ca-bg dark:bg-ca-bg light:bg-ca-surface-raised border border-ca-border dark:border-ca-border light:border-ca-border focus:border-ca-primary rounded-xl px-3.5 py-2 text-sm text-ca-text dark:text-ca-text light:text-ca-text focus:outline-none focus:ring-1 focus:ring-ca-primary font-mono-code"
+                      className="w-full bg-ca-bg light:bg-ca-surface-raised border border-ca-border focus:border-ca-primary rounded-xl px-3.5 py-2 text-sm text-ca-text focus:outline-none focus:ring-1 focus:ring-ca-primary font-mono-code"
                     />
                     {validationErrors.some((e) => e.field === 'longitude') && (
                       <p className="mt-1 text-xs text-ca-danger">
@@ -672,13 +672,13 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
 
                 {/* Ayanamsa Selection */}
                 <div>
-                  <label className="block text-xs font-medium text-ca-text-muted dark:text-ca-text-muted light:text-ca-text-muted mb-1">
+                  <label className="block text-xs font-medium text-ca-text-muted mb-1">
                     {tBirth('ayanamsa')}
                   </label>
                   <select
                     value={ayanamsa}
                     onChange={(e) => setAyanamsa(e.target.value as AyanamsaType)}
-                    className="w-full bg-ca-bg dark:bg-ca-bg light:bg-ca-surface-raised border border-ca-border dark:border-ca-border light:border-ca-border focus:border-ca-primary rounded-xl px-3.5 py-2 text-sm text-purple-300 dark:text-purple-300 light:text-purple-700 font-semibold focus:outline-none focus:ring-1 focus:ring-ca-primary"
+                    className="w-full bg-ca-bg light:bg-ca-surface-raised border border-ca-border focus:border-ca-primary rounded-xl px-3.5 py-2 text-sm text-purple-300 dark:text-purple-300 light:text-purple-700 font-semibold focus:outline-none focus:ring-1 focus:ring-ca-primary"
                   >
                     <option value={AyanamsaType.LAHIRI}>Lahiri (Chitra Paksha - Standard Vedic)</option>
                     <option value={AyanamsaType.RAMAN}>B.V. Raman</option>
@@ -695,12 +695,12 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
 
                 {/* Save as profile + Submit */}
                 <div className="pt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                  <label className="flex items-center gap-2 text-xs font-medium text-ca-text-muted dark:text-ca-text-muted light:text-ca-text-muted cursor-pointer">
+                  <label className="flex items-center gap-2 text-xs font-medium text-ca-text-muted cursor-pointer">
                     <input
                       type="checkbox"
                       checked={saveAsProfile}
                       onChange={(e) => setSaveAsProfile(e.target.checked)}
-                      className="w-4 h-4 rounded border-ca-border bg-ca-bg text-ca-primary focus:ring-ca-primary cursor-pointer light:bg-ca-surface light:border-ca-border light:accent-indigo-500"
+                      className="w-4 h-4 rounded border-ca-border bg-ca-bg text-ca-primary focus:ring-ca-primary cursor-pointer light:bg-ca-surface light:accent-indigo-500"
                     />
                     <span>{tBirth('saveAsProfile')}</span>
                   </label>
@@ -713,7 +713,7 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
                   <button
                     type="button"
                     onClick={onClose}
-                    className="px-4 py-2 bg-ca-surface-raised/80 hover:bg-ca-surface-hover dark:bg-ca-surface-raised/80 dark:hover:bg-ca-surface-hover light:bg-ca-surface-raised light:hover:bg-ca-surface-hover border border-ca-border/80 dark:border-ca-border/80 light:border-ca-border rounded-xl text-xs font-medium text-ca-text-muted dark:text-ca-text-muted light:text-ca-text-muted transition-colors cursor-pointer"
+                    className="px-4 py-2 bg-ca-surface-raised/80 hover:bg-ca-surface-hover light:bg-ca-surface-raised border border-ca-border/80 light:border-ca-border rounded-xl text-xs font-medium text-ca-text-muted transition-colors cursor-pointer"
                   >
                     {tCommon('cancel')}
                   </button>

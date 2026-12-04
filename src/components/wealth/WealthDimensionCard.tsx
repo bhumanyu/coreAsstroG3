@@ -25,18 +25,18 @@ export const WealthDimensionCard: React.FC<WealthDimensionCardProps> = ({ dimens
   );
 
   return (
-    <div className="bg-ca-bg/60 border border-ca-border rounded-xl p-4 space-y-3 flex flex-col justify-between light:bg-ca-surface light:border-ca-border">
+    <div className="bg-ca-bg/60 border border-ca-border rounded-xl p-4 space-y-3 flex flex-col justify-between light:bg-ca-surface ">
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2 border-b border-ca-border/80 pb-2 light:border-ca-border">
           <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-ca-surface border border-ca-border light:bg-ca-surface light:border-ca-border">
+            <div className="p-1.5 rounded-lg bg-ca-surface border border-ca-border ">
               {icon}
             </div>
             <div>
-              <span className="text-sm font-bold text-ca-text light:text-ca-text font-sans block">
+              <span className="text-sm font-bold text-ca-text font-sans block">
                 {dimension.label}
               </span>
-              <span className="text-[11px] font-mono-code text-ca-text-muted light:text-ca-text-muted block">
+              <span className="text-[11px] font-mono-code text-ca-text-muted block">
                 {dimension.houseLabel}
               </span>
             </div>
@@ -50,11 +50,11 @@ export const WealthDimensionCard: React.FC<WealthDimensionCardProps> = ({ dimens
         </div>
 
         {dimension.statement ? (
-          <p className="text-xs text-ca-text-muted light:text-ca-text-muted leading-relaxed font-sans pt-1">
+          <p className="text-xs text-ca-text-muted leading-relaxed font-sans pt-1">
             {dimension.statement}
           </p>
         ) : (
-          <p className="text-xs text-ca-text-muted light:text-ca-text-muted italic font-sans pt-1">
+          <p className="text-xs text-ca-text-muted italic font-sans pt-1">
             Dimension analysis pending classical factor evaluation.
           </p>
         )}

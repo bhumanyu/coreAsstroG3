@@ -11,16 +11,16 @@ export const WealthLoadingState: React.FC = () => {
       aria-live="polite"
       className="space-y-6 py-4 animate-fade-in"
     >
-      <div className="bg-ca-surface/60 border border-ca-border rounded-2xl p-6 text-center space-y-4 light:bg-ca-surface/80 light:border-ca-border">
+      <div className="bg-ca-surface/60 border border-ca-border rounded-2xl p-6 text-center space-y-4 light:bg-ca-surface/80 ">
         <div className="inline-flex p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400">
           <Coins className="w-8 h-8 animate-pulse" aria-hidden="true" />
         </div>
         <div className="space-y-1 max-w-md mx-auto">
-          <h2 className="text-base font-semibold text-ca-text light:text-ca-text flex items-center justify-center gap-2">
+          <h2 className="text-base font-semibold text-ca-text flex items-center justify-center gap-2">
             <Loader2 className="w-4 h-4 animate-spin text-amber-400" aria-hidden="true" />
             {t('status.loadingTitle')}
           </h2>
-          <p className="text-xs text-ca-text-muted light:text-ca-text-muted">
+          <p className="text-xs text-ca-text-muted ">
             {t('status.loadingDescription')}
           </p>
         </div>

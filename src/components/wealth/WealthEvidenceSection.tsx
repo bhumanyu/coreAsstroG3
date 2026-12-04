@@ -21,20 +21,20 @@ export const WealthEvidenceSection: React.FC<WealthEvidenceSectionProps> = ({
   const { t } = useTranslation('wealth');
   const { t: tEnum } = useTranslation('enums');
   return (
-    <div className="bg-ca-surface/70 border border-ca-border rounded-2xl p-6 space-y-4 light:bg-ca-surface/80 light:border-ca-border">
+    <div className="bg-ca-surface/70 border border-ca-border rounded-2xl p-6 space-y-4 light:bg-ca-surface/80 ">
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-ca-border/80 light:border-ca-border">
         <div className="flex items-center gap-2.5">
           <div className="p-2 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-400">
             <FileText className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-ca-text light:text-ca-text">{t('ui.evidence.title')}</h2>
-            <p className="text-xs text-ca-text-muted light:text-ca-text-muted">{t('ui.evidence.description')}</p>
+            <h2 className="text-base font-semibold text-ca-text ">{t('ui.evidence.title')}</h2>
+            <p className="text-xs text-ca-text-muted ">{t('ui.evidence.description')}</p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="px-2.5 py-1 rounded-lg text-xs font-mono-code bg-ca-surface-raised/60 border border-ca-border/80 text-ca-text-muted light:bg-ca-surface-raised light:border-ca-border light:text-ca-text-muted">
+          <span className="px-2.5 py-1 rounded-lg text-xs font-mono-code bg-ca-surface-raised/60 border border-ca-border/80 text-ca-text-muted light:bg-ca-surface-raised light:border-ca-border ">
             {evidence.length} {t(evidence.length === 1 ? 'ui.evidence.factor' : 'ui.evidence.factors')}
           </span>
           {onOpenReasoning && (
@@ -61,11 +61,11 @@ export const WealthEvidenceSection: React.FC<WealthEvidenceSectionProps> = ({
           return (
             <div
               key={item.id}
-              className="p-4 rounded-xl bg-ca-bg/60 border border-ca-border space-y-2 hover:border-ca-border-hover transition-colors light:bg-ca-surface light:border-ca-border light:hover:border-ca-border-hover"
+              className="p-4 rounded-xl bg-ca-bg/60 border border-ca-border space-y-2 hover:border-ca-border-hover transition-colors light:bg-ca-surface "
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-ca-text light:text-ca-text">
+                  <span className="text-xs font-bold text-ca-text ">
                     {item.title}
                   </span>
                 </div>
@@ -80,11 +80,11 @@ export const WealthEvidenceSection: React.FC<WealthEvidenceSectionProps> = ({
                 </div>
               </div>
 
-              <p className="text-xs text-ca-text-muted light:text-ca-text-muted leading-relaxed font-sans">
+              <p className="text-xs text-ca-text-muted leading-relaxed font-sans">
                 {item.explanation}
               </p>
 
-              <p className="text-[11px] text-ca-text-muted light:text-ca-text-muted">{item.sourceLabel}</p>
+              <p className="text-[11px] text-ca-text-muted ">{item.sourceLabel}</p>
               <TechnicalEvidenceDetails evidence={item} />
             </div>
           );

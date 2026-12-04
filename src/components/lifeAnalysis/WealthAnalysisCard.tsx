@@ -47,7 +47,7 @@ export const WealthAnalysisCard: React.FC<WealthAnalysisCardProps> = ({
   return (
     <article
       aria-labelledby="wealth-analysis-heading"
-      className="bg-ca-surface/90 border border-ca-border rounded-2xl p-6 space-y-5 shadow-md light:bg-ca-surface/80 light:border-ca-border"
+      className="bg-ca-surface/90 border border-ca-border rounded-2xl p-6 space-y-5 shadow-md light:bg-ca-surface/80 "
     >
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-ca-border/80 light:border-ca-border">
         <div className="flex items-center gap-3">
@@ -55,10 +55,10 @@ export const WealthAnalysisCard: React.FC<WealthAnalysisCardProps> = ({
             <Coins className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <h3 id="wealth-analysis-heading" className="text-base font-semibold text-ca-text light:text-ca-text">
+            <h3 id="wealth-analysis-heading" className="text-base font-semibold text-ca-text ">
               Wealth & Prosperity Domain (2nd & 11th Houses)
             </h3>
-            <p className="text-xs text-ca-text-muted light:text-ca-text-muted">
+            <p className="text-xs text-ca-text-muted ">
               Multi-dimensional analysis across accumulation, gains, fortune, and speculation
             </p>
           </div>
@@ -86,15 +86,15 @@ export const WealthAnalysisCard: React.FC<WealthAnalysisCardProps> = ({
       )}
 
       {detail.statement && (
-        <p className="text-xs sm:text-sm text-ca-text-muted light:text-ca-text-muted leading-relaxed font-serif-astro">
+        <p className="text-xs sm:text-sm text-ca-text-muted leading-relaxed font-serif-astro">
           {detail.statement}
         </p>
       )}
       <section aria-label={t('scopeLimitations.title')} className="rounded-xl border border-ca-border/80 bg-ca-bg/40 p-4 light:bg-ca-surface-raised light:border-ca-border">
-        <h4 className="text-xs font-semibold uppercase tracking-wide text-ca-text-muted light:text-ca-text-muted">
+        <h4 className="text-xs font-semibold uppercase tracking-wide text-ca-text-muted ">
           {t('scopeLimitations.title')}
         </h4>
-        <ul className="mt-2 space-y-1 text-[11px] leading-relaxed text-ca-text-muted light:text-ca-text-muted">
+        <ul className="mt-2 space-y-1 text-[11px] leading-relaxed text-ca-text-muted ">
           <li>{t('scopeLimitations.exposure')}</li>
           <li>{t('scopeLimitations.history')}</li>
           <li>{t('scopeLimitations.capacitySuitability')}</li>
@@ -105,17 +105,17 @@ export const WealthAnalysisCard: React.FC<WealthAnalysisCardProps> = ({
       {/* Structural Factors — 3 Distinct Concepts: Natal Promise ≠ D2 Hora ≠ Timing */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-ca-bg/60 border border-ca-border/80 rounded-xl p-3 space-y-1 light:bg-ca-surface-raised light:border-ca-border">
-          <span className="text-[10px] uppercase font-mono-code text-ca-text-muted light:text-ca-text-muted flex items-center gap-1">
+          <span className="text-[10px] uppercase font-mono-code text-ca-text-muted flex items-center gap-1">
             <ShieldCheck className="w-3 h-3 text-amber-400" aria-hidden="true" />
             Natal Promise
           </span>
-          <p className="text-xs font-semibold text-ca-text light:text-ca-text">
+          <p className="text-xs font-semibold text-ca-text ">
             {formatEnum(detail.natalPromise)}
           </p>
         </div>
 
         <div className="bg-ca-bg/60 border border-ca-border/80 rounded-xl p-3 space-y-1 light:bg-ca-surface-raised light:border-ca-border">
-          <span className="text-[10px] uppercase font-mono-code text-ca-text-muted light:text-ca-text-muted flex items-center gap-1">
+          <span className="text-[10px] uppercase font-mono-code text-ca-text-muted flex items-center gap-1">
             <Compass className="w-3 h-3 text-purple-400" aria-hidden="true" />
             D2 Hora
           </span>
@@ -124,16 +124,16 @@ export const WealthAnalysisCard: React.FC<WealthAnalysisCardProps> = ({
           >
             {formatEnum('UNAVAILABLE')}
           </span>
-          <p className="mt-1 text-[10px] leading-relaxed text-ca-text-muted light:text-ca-text-muted">D2 calculation and interpretation have not passed independent validation; D2 remains unavailable.</p>
+          <p className="mt-1 text-[10px] leading-relaxed text-ca-text-muted ">D2 calculation and interpretation have not passed independent validation; D2 remains unavailable.</p>
           {detail.traceCompleteness && (
-            <p className="mt-1 text-[10px] text-ca-text-muted light:text-ca-text-muted">
+            <p className="mt-1 text-[10px] text-ca-text-muted ">
               Trace completeness: {formatEnum(detail.traceCompleteness.status)} · {detail.traceCompleteness.diagnostics.length} diagnostic(s)
             </p>
           )}
         </div>
 
         <div className="bg-ca-bg/60 border border-ca-border/80 rounded-xl p-3 space-y-1 light:bg-ca-surface-raised light:border-ca-border">
-          <span className="text-[10px] uppercase font-mono-code text-ca-text-muted light:text-ca-text-muted flex items-center gap-1">
+          <span className="text-[10px] uppercase font-mono-code text-ca-text-muted flex items-center gap-1">
             <Activity className="w-3 h-3 text-emerald-400" aria-hidden="true" />
             Current Dasha
           </span>
@@ -147,7 +147,7 @@ export const WealthAnalysisCard: React.FC<WealthAnalysisCardProps> = ({
         </div>
 
         <div className="bg-ca-bg/60 border border-ca-border/80 rounded-xl p-3 space-y-1 light:bg-ca-surface-raised light:border-ca-border">
-          <span className="text-[10px] uppercase font-mono-code text-ca-text-muted light:text-ca-text-muted flex items-center gap-1">
+          <span className="text-[10px] uppercase font-mono-code text-ca-text-muted flex items-center gap-1">
             <Zap className="w-3 h-3 text-amber-400" aria-hidden="true" />
             Current Transit
           </span>
@@ -163,14 +163,14 @@ export const WealthAnalysisCard: React.FC<WealthAnalysisCardProps> = ({
 
       {/* 4 Wealth Dimensions Matrix */}
       <div className="space-y-2 pt-2">
-        <span className="text-[11px] font-mono-code text-ca-text-muted light:text-ca-text-muted block">
+        <span className="text-[11px] font-mono-code text-ca-text-muted block">
           {detail.manifestationSynthesis
             ? '4 Classical Wealth Dimensions (CW-04 Manifestation):'
             : '4 Classical Wealth Dimensions:'}
         </span>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="bg-ca-bg/70 border border-ca-border/80 rounded-xl p-3 space-y-1 light:bg-ca-surface-raised light:border-ca-border">
-            <div className="flex items-center gap-1.5 text-xs text-ca-text-muted light:text-ca-text-muted font-medium mb-1">
+            <div className="flex items-center gap-1.5 text-xs text-ca-text-muted font-medium mb-1">
               <Vault className="w-3.5 h-3.5 text-ca-primary" aria-hidden="true" />
               <span>Accumulation (2H)</span>
             </div>
@@ -178,14 +178,14 @@ export const WealthAnalysisCard: React.FC<WealthAnalysisCardProps> = ({
               {formatEnum(detail.manifestationSynthesis?.dimensions.ACCUMULATION?.status ?? detail.accumulationStatus)}
             </span>
             {detail.manifestationSynthesis?.dimensions.ACCUMULATION?.summary && (
-              <p className="text-[11px] text-ca-text-muted light:text-ca-text-muted leading-tight">
+              <p className="text-[11px] text-ca-text-muted leading-tight">
                 {detail.manifestationSynthesis.dimensions.ACCUMULATION.summary}
               </p>
             )}
           </div>
 
           <div className="bg-ca-bg/70 border border-ca-border/80 rounded-xl p-3 space-y-1 light:bg-ca-surface-raised light:border-ca-border">
-            <div className="flex items-center gap-1.5 text-xs text-ca-text-muted light:text-ca-text-muted font-medium mb-1">
+            <div className="flex items-center gap-1.5 text-xs text-ca-text-muted font-medium mb-1">
               <TrendingUp className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
               <span>Gains (11H)</span>
             </div>
@@ -193,14 +193,14 @@ export const WealthAnalysisCard: React.FC<WealthAnalysisCardProps> = ({
               {formatEnum(detail.manifestationSynthesis?.dimensions.GAINS?.status ?? detail.gainsStatus)}
             </span>
             {detail.manifestationSynthesis?.dimensions.GAINS?.summary && (
-              <p className="text-[11px] text-ca-text-muted light:text-ca-text-muted leading-tight">
+              <p className="text-[11px] text-ca-text-muted leading-tight">
                 {detail.manifestationSynthesis.dimensions.GAINS.summary}
               </p>
             )}
           </div>
 
           <div className="bg-ca-bg/70 border border-ca-border/80 rounded-xl p-3 space-y-1 light:bg-ca-surface-raised light:border-ca-border">
-            <div className="flex items-center gap-1.5 text-xs text-ca-text-muted light:text-ca-text-muted font-medium mb-1">
+            <div className="flex items-center gap-1.5 text-xs text-ca-text-muted font-medium mb-1">
               <Trophy className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
               <span>Fortune (9H)</span>
             </div>
@@ -208,14 +208,14 @@ export const WealthAnalysisCard: React.FC<WealthAnalysisCardProps> = ({
               {formatEnum(detail.manifestationSynthesis?.dimensions.FORTUNE?.status ?? detail.fortuneStatus)}
             </span>
             {detail.manifestationSynthesis?.dimensions.FORTUNE?.summary && (
-              <p className="text-[11px] text-ca-text-muted light:text-ca-text-muted leading-tight">
+              <p className="text-[11px] text-ca-text-muted leading-tight">
                 {detail.manifestationSynthesis.dimensions.FORTUNE.summary}
               </p>
             )}
           </div>
 
           <div className="bg-ca-bg/70 border border-ca-border/80 rounded-xl p-3 space-y-1 light:bg-ca-surface-raised light:border-ca-border">
-            <div className="flex items-center gap-1.5 text-xs text-ca-text-muted light:text-ca-text-muted font-medium mb-1">
+            <div className="flex items-center gap-1.5 text-xs text-ca-text-muted font-medium mb-1">
               <Target className="w-3.5 h-3.5 text-purple-400" aria-hidden="true" />
               <span>Speculation (5H)</span>
             </div>
@@ -223,7 +223,7 @@ export const WealthAnalysisCard: React.FC<WealthAnalysisCardProps> = ({
               {formatEnum(detail.manifestationSynthesis?.dimensions.SPECULATION?.status ?? detail.speculationStatus)}
             </span>
             {detail.manifestationSynthesis?.dimensions.SPECULATION?.summary && (
-              <p className="text-[11px] text-ca-text-muted light:text-ca-text-muted leading-tight">
+              <p className="text-[11px] text-ca-text-muted leading-tight">
                 {detail.manifestationSynthesis.dimensions.SPECULATION.summary}
               </p>
             )}

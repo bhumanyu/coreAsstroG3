@@ -30,8 +30,8 @@ export const WealthConclusionSection: React.FC<WealthConclusionSectionProps> = (
             <Award className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-ca-text light:text-ca-text">{title}</h2>
-            <p className="text-xs text-ca-text-muted light:text-ca-text-muted">{subtitle}</p>
+            <h2 className="text-base font-semibold text-ca-text ">{title}</h2>
+            <p className="text-xs text-ca-text-muted ">{subtitle}</p>
           </div>
         </div>
 
@@ -45,13 +45,13 @@ export const WealthConclusionSection: React.FC<WealthConclusionSectionProps> = (
 
       <div className="space-y-2">
         {conclusion.headline && (
-          <h3 className="text-base font-bold text-ca-text light:text-ca-text font-sans tracking-tight">
+          <h3 className="text-base font-bold text-ca-text font-sans tracking-tight">
             {conclusion.headline}
           </h3>
         )}
 
         {conclusion.statement && (
-          <p className="text-xs text-ca-text-muted light:text-ca-text-muted leading-relaxed font-sans">
+          <p className="text-xs text-ca-text-muted leading-relaxed font-sans">
             {conclusion.statement}
           </p>
         )}
@@ -62,7 +62,7 @@ export const WealthConclusionSection: React.FC<WealthConclusionSectionProps> = (
           aria-label={conclusion.assessment.detailsLabel}
           className="rounded-xl border border-ca-border/80 bg-ca-surface/50 p-4 space-y-3 light:bg-ca-surface light:border-ca-border"
         >
-          <h3 className="text-sm font-semibold text-ca-text light:text-ca-text">
+          <h3 className="text-sm font-semibold text-ca-text ">
             {conclusion.assessment.detailsLabel}
           </h3>
           <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -73,13 +73,13 @@ export const WealthConclusionSection: React.FC<WealthConclusionSectionProps> = (
               conclusion.assessment.confidence
             ].map((dimension) => (
               <div key={dimension.title} className="space-y-1">
-                <dt className="text-xs font-medium text-ca-text-muted light:text-ca-text-muted">
+                <dt className="text-xs font-medium text-ca-text-muted ">
                   {dimension.title}
                 </dt>
-                <dd className="text-sm font-semibold text-ca-text light:text-ca-text">
+                <dd className="text-sm font-semibold text-ca-text ">
                   {dimension.label}
                 </dd>
-                <p className="text-xs leading-relaxed text-ca-text-muted light:text-ca-text-muted">
+                <p className="text-xs leading-relaxed text-ca-text-muted ">
                   {dimension.explanation}
                 </p>
               </div>
@@ -89,8 +89,8 @@ export const WealthConclusionSection: React.FC<WealthConclusionSectionProps> = (
             <ul className="space-y-2 border-t border-ca-border/70 pt-3 light:border-ca-border">
               {conclusion.assessment.details.map((detail, index) => (
                 <li key={detail.label + '-' + index} className="flex flex-col gap-0.5 text-xs sm:flex-row sm:items-start sm:justify-between">
-                  <span className="text-ca-text-muted light:text-ca-text-muted">{detail.label}</span>
-                  <span className="text-ca-text light:text-ca-text">{detail.explanation}</span>
+                  <span className="text-ca-text-muted ">{detail.label}</span>
+                  <span className="text-ca-text ">{detail.explanation}</span>
                 </li>
               ))}
             </ul>
@@ -101,21 +101,21 @@ export const WealthConclusionSection: React.FC<WealthConclusionSectionProps> = (
       {/* Analytical Factor Metrics & Reasoning Link */}
       <div className="pt-3 border-t border-ca-border/80 flex flex-wrap items-center justify-between gap-3 light:border-ca-border">
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <div className="px-2.5 py-1 rounded-lg bg-ca-surface border border-ca-border text-ca-text-muted font-mono-code light:bg-ca-surface light:border-ca-border light:text-ca-text-muted">
+          <div className="px-2.5 py-1 rounded-lg bg-ca-surface border border-ca-border text-ca-text-muted font-mono-code ">
             <span className="text-purple-400 font-bold mr-1.5">
               {conclusion.primaryEvidenceCount}
             </span>
             <span>{t('ui.conclusion.primaryDrivers')}</span>
           </div>
 
-          <div className="px-2.5 py-1 rounded-lg bg-ca-surface border border-ca-border text-ca-text-muted font-mono-code light:bg-ca-surface light:border-ca-border light:text-ca-text-muted">
+          <div className="px-2.5 py-1 rounded-lg bg-ca-surface border border-ca-border text-ca-text-muted font-mono-code ">
             <span className="text-emerald-400 font-bold mr-1.5">
               {conclusion.supportingEvidenceCount}
             </span>
             <span>{t('ui.conclusion.supportingFactors')}</span>
           </div>
 
-          <div className="px-2.5 py-1 rounded-lg bg-ca-surface border border-ca-border text-ca-text-muted font-mono-code light:bg-ca-surface light:border-ca-border light:text-ca-text-muted">
+          <div className="px-2.5 py-1 rounded-lg bg-ca-surface border border-ca-border text-ca-text-muted font-mono-code ">
             <span className="text-rose-400 font-bold mr-1.5">
               {conclusion.challengingEvidenceCount}
             </span>
@@ -127,7 +127,7 @@ export const WealthConclusionSection: React.FC<WealthConclusionSectionProps> = (
           <button
             type="button"
             onClick={onOpenReasoning}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-ca-text-muted hover:text-ca-text bg-ca-surface-raised/80 hover:bg-ca-surface-hover border border-ca-border/80 transition-colors light:bg-ca-surface-raised light:border-ca-border light:text-ca-text-muted light:hover:bg-ca-surface-hover light:hover:text-ca-text"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-ca-text-muted hover:text-ca-text bg-ca-surface-raised/80 hover:bg-ca-surface-hover border border-ca-border/80 transition-colors light:bg-ca-surface-raised light:border-ca-border "
           >
             <GitFork className="w-3.5 h-3.5 text-ca-primary" aria-hidden="true" />
             <span>{t('ui.conclusion.traceReasoning')}</span>

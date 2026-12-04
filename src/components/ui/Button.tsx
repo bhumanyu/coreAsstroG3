@@ -19,13 +19,13 @@ export interface ButtonProps extends Omit<HTMLMotionProps<'button'>, 'children'>
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    'bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-medium shadow-md shadow-indigo-500/25 border border-ca-primary/30 dark:border-ca-primary/30 active:shadow-sm',
+    'bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-medium shadow-md shadow-indigo-500/25 border border-ca-primary/30 active:shadow-sm',
   secondary:
-    'bg-ca-surface-raised/90 hover:bg-ca-surface-hover text-ca-text border border-ca-border/80 hover:border-ca-border-hover shadow-sm dark:bg-ca-surface-raised/90 dark:text-ca-text dark:border-ca-border dark:hover:bg-ca-surface-hover dark:hover:border-ca-border-hover light:bg-ca-surface-raised light:text-ca-text light:border-ca-border light:hover:bg-ca-surface-hover light:hover:border-ca-border-hover',
+    'bg-ca-surface-raised/90 hover:bg-ca-surface-hover text-ca-text border border-ca-border/80 hover:border-ca-border-hover shadow-sm dark:border-ca-border light:bg-ca-surface-raised light:border-ca-border ',
   ghost:
-    'bg-transparent hover:bg-ca-surface-raised/60 text-ca-text-muted hover:text-ca-text dark:text-ca-text-muted dark:hover:bg-ca-surface-raised/60 dark:hover:text-ca-text light:text-ca-text-muted light:hover:bg-ca-surface-raised light:hover:text-ca-text border border-transparent',
+    'bg-transparent hover:bg-ca-surface-raised/60 text-ca-text-muted hover:text-ca-text light:hover:bg-ca-surface-raised border border-transparent',
   outline:
-    'bg-transparent border border-ca-border hover:border-ca-primary/60 text-ca-text hover:text-ca-primary dark:border-ca-border dark:text-ca-text dark:hover:text-ca-primary light:border-ca-border light:text-ca-text-muted light:hover:text-ca-primary light:hover:border-ca-primary',
+    'bg-transparent border border-ca-border hover:border-ca-primary/60 text-ca-text hover:text-ca-primary light:text-ca-text-muted light:hover:border-ca-primary',
   danger:
     'bg-rose-600 hover:bg-rose-500 text-white font-medium shadow-md shadow-rose-600/20 border border-rose-500/30'
 };

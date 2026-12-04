@@ -21,9 +21,9 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className, showLabel =
       whileTap={{ scale: 0.95 }}
       className={cn(
         'relative inline-flex items-center justify-center p-2 rounded-xl transition-colors cursor-pointer select-none',
-        'border border-ca-border/80 dark:border-ca-border/80 light:border-ca-border',
-        'bg-ca-surface-raised/80 hover:bg-ca-surface-hover dark:bg-ca-surface-raised/80 dark:hover:bg-ca-surface-hover light:bg-ca-surface-raised light:hover:bg-ca-surface-hover',
-        'text-ca-text-muted hover:text-ca-text dark:text-ca-text-muted light:text-ca-text-muted',
+        'border border-ca-border/80 light:border-ca-border',
+        'bg-ca-surface-raised/80 hover:bg-ca-surface-hover light:bg-ca-surface-raised ',
+        'text-ca-text-muted hover:text-ca-text ',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ca-primary focus-visible:ring-offset-2',
         className
       )}

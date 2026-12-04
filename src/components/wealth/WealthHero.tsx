@@ -46,35 +46,35 @@ export const WealthHero: React.FC<WealthHeroProps> = ({ hero }) => {
         aria-label={t('ui.hero.chartPositions')}
         className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1 pb-2"
       >
-        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-ca-surface/60 border border-ca-border text-xs text-ca-text-muted light:bg-ca-surface light:border-ca-border light:text-ca-text-muted">
+        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-ca-surface/60 border border-ca-border text-xs text-ca-text-muted light:bg-ca-surface ">
           <Compass className="w-4 h-4 text-ca-primary shrink-0" aria-hidden="true" />
           <div className="truncate">
-            <span className="text-ca-text-muted light:text-ca-text-muted block text-[10px] uppercase font-mono-code">{t('ui.hero.ascendant')}</span>
-            <span className="font-semibold text-ca-text light:text-ca-text">{ascendant}</span>
+            <span className="text-ca-text-muted block text-[10px] uppercase font-mono-code">{t('ui.hero.ascendant')}</span>
+            <span className="font-semibold text-ca-text ">{ascendant}</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-ca-surface/60 border border-ca-border text-xs text-ca-text-muted light:bg-ca-surface light:border-ca-border light:text-ca-text-muted">
+        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-ca-surface/60 border border-ca-border text-xs text-ca-text-muted light:bg-ca-surface ">
           <Moon className="w-4 h-4 text-sky-400 shrink-0" aria-hidden="true" />
           <div className="truncate">
-            <span className="text-ca-text-muted light:text-ca-text-muted block text-[10px] uppercase font-mono-code">{t('ui.hero.moonSign')}</span>
-            <span className="font-semibold text-ca-text light:text-ca-text">{moon}</span>
+            <span className="text-ca-text-muted block text-[10px] uppercase font-mono-code">{t('ui.hero.moonSign')}</span>
+            <span className="font-semibold text-ca-text ">{moon}</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-ca-surface/60 border border-ca-border text-xs text-ca-text-muted light:bg-ca-surface light:border-ca-border light:text-ca-text-muted">
+        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-ca-surface/60 border border-ca-border text-xs text-ca-text-muted light:bg-ca-surface ">
           <Sun className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
           <div className="truncate">
-            <span className="text-ca-text-muted light:text-ca-text-muted block text-[10px] uppercase font-mono-code">{t('ui.hero.sunSign')}</span>
-            <span className="font-semibold text-ca-text light:text-ca-text">{sun}</span>
+            <span className="text-ca-text-muted block text-[10px] uppercase font-mono-code">{t('ui.hero.sunSign')}</span>
+            <span className="font-semibold text-ca-text ">{sun}</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-ca-surface/60 border border-ca-border text-xs text-ca-text-muted light:bg-ca-surface light:border-ca-border light:text-ca-text-muted">
+        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-ca-surface/60 border border-ca-border text-xs text-ca-text-muted light:bg-ca-surface ">
           <Star className="w-4 h-4 text-purple-400 shrink-0" aria-hidden="true" />
           <div className="truncate">
-            <span className="text-ca-text-muted light:text-ca-text-muted block text-[10px] uppercase font-mono-code">{t('ui.hero.nakshatra')}</span>
-            <span className="font-semibold text-ca-text light:text-ca-text">{nakshatra}</span>
+            <span className="text-ca-text-muted block text-[10px] uppercase font-mono-code">{t('ui.hero.nakshatra')}</span>
+            <span className="font-semibold text-ca-text ">{nakshatra}</span>
           </div>
         </div>
       </div>
