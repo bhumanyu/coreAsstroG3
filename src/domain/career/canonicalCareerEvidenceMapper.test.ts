@@ -11,6 +11,7 @@ import {
 import {
   resolveManifestation
 } from './manifestation/careerManifestationSynthesis';
+import { buildCareerFinalAnalysis } from './careerFinalSynthesis/careerFinalSynthesisIntegration';
 
 import {
   createDomainEvidence,
@@ -1177,6 +1178,56 @@ describe('CanonicalCareerEvidenceMapper', () => {
       }
     });
 
+    const projectionGridCases = [
+      ['SUPPORT', 'ACTIVATES', 'MAPPABLE'],
+      ['SUPPORT', 'INSUFFICIENT_DATA', 'UNAVAILABLE'],
+      ['SUPPORT', 'UNKNOWN', 'UNAVAILABLE'],
+      ['SUPPORT', 'CHALLENGES', 'CONTRADICTORY'],
+      ['CHALLENGE', 'CHALLENGES', 'MAPPABLE'],
+      ['CHALLENGE', 'INSUFFICIENT_DATA', 'UNAVAILABLE'],
+      ['CHALLENGE', 'UNKNOWN', 'UNAVAILABLE'],
+      ['CHALLENGE', 'ACTIVATES', 'CONTRADICTORY'],
+      ['MIXED', 'PARTIALLY_ACTIVATES', 'MAPPABLE'],
+      ['MIXED', 'INSUFFICIENT_DATA', 'CONTRADICTORY']
+    ] as const;
+
+    for (const [direction, effect, expectedKind] of projectionGridCases) {
+      it(`${direction} × ${effect} projects as ${expectedKind}`, () => {
+        const evidence: CareerDashaCanonicalEvidence = {
+          identityKey: `grid-${direction}-${effect}`,
+          id: `grid-record-${direction}-${effect}`,
+          level: 'MD',
+          role: 'PRIMARY_DRIVER',
+          effect,
+          direction: direction as ReasoningDirection,
+          strength: 'WEAK',
+          statement: 'Mappability grid case',
+          sourceIds: [],
+          provenance: {
+            source: 'C9_DASHA',
+            activationLevel: 'MD',
+            natalRootIds: []
+          }
+        };
+        const dasha: CareerDashaCanonicalAnalysis = {
+          ...createEmptyDashaAnalysis(),
+          evidence: [evidence]
+        };
+        const result = mapCanonicalCareerEvidence({
+          natal: createEmptyNatalAnalysis(),
+          expression: createEmptyExpressionAnalysis(),
+          dasha,
+          d10: createEmptyD10Analysis(),
+          finalSynthesis: createEmptyFinalSynthesis()
+        });
+
+        expect(checkDashaEvidenceMappable(evidence).kind).toBe(expectedKind);
+        expect(result.evidence.some(item => item.identityKey === evidence.identityKey))
+          .toBe(expectedKind === 'MAPPABLE');
+        expect(result.contradictoryEvidence).toHaveLength(expectedKind === 'CONTRADICTORY' ? 1 : 0);
+      });
+    }
+
     it('excludes Dasha evidence with unmappable strength (UNDETERMINED, MIXED) without diagnostic; VERY_WEAK maps to WEAK', () => {
       const dashaEvidence: CareerDashaCanonicalEvidence[] = [
         {
@@ -1240,6 +1291,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       const dashaResults = result.evidence.filter(e => e.phase === 'DASHA_ACTIVATION');
       expect(dashaResults).toHaveLength(1);
       expect(dashaResults[0].strength).toBe('WEAK');
+      expect(dashaResults[0].sourceStrength).toBe('VERY_WEAK');
 
       // UNDETERMINED-strength evidence should NOT be converted to WEAK (Gate D fix)
       // The mapper contract requires unmappable strength to be excluded, not fabricated
@@ -1248,6 +1300,45 @@ describe('CanonicalCareerEvidenceMapper', () => {
 
       // Should NOT surface as contradictory diagnostic (unavailable ≠ contradictory per C9 contract)
       expect(result.contradictoryEvidence).toHaveLength(0);
+    });
+
+    it('omits UNAVAILABLE Dasha evidence from C11 canonical IDs without a fatal diagnostic', () => {
+      const unavailableDashaEvidence: CareerDashaCanonicalEvidence = {
+        identityKey: 'dasha-unavailable-only',
+        id: 'dasha-unavailable-occurrence',
+        level: 'MD',
+        role: 'PRIMARY_DRIVER',
+        effect: 'ACTIVATES',
+        direction: 'SUPPORT',
+        strength: 'UNDETERMINED',
+        statement: 'Unavailable evidence remains unknown',
+        sourceIds: [],
+        provenance: {
+          source: 'C9_DASHA',
+          activationLevel: 'MD',
+          natalRootIds: []
+        }
+      };
+      const dasha: CareerDashaCanonicalAnalysis = {
+        ...createEmptyDashaAnalysis(),
+        evidence: [unavailableDashaEvidence]
+      };
+      const natal = createEmptyNatalAnalysis();
+      const expression = createEmptyExpressionAnalysis();
+      const d10 = createEmptyD10Analysis();
+      const c11 = buildCareerFinalAnalysis({ natal, expression, dasha, d10 });
+      const mapped = mapCanonicalCareerEvidence({
+        natal,
+        expression,
+        dasha,
+        d10,
+        finalSynthesis: c11
+      });
+
+      expect(c11.evidenceIds).not.toContain(unavailableDashaEvidence.identityKey);
+      expect(c11.contradictoryDashaEvidence).toEqual([]);
+      expect(mapped.evidence.some(item => item.identityKey === unavailableDashaEvidence.identityKey)).toBe(false);
+      expect(mapped.contradictoryEvidence).toEqual([]);
     });
   });
 
@@ -1569,6 +1660,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       const d10Results = result.evidence.filter(e => e.phase === 'VARGA_CONFIRMATION');
       expect(d10Results).toHaveLength(1);
       expect(d10Results[0].strength).toBe('WEAK');
+      expect(d10Results[0].sourceStrength).toBe('VERY_WEAK');
     });
   });
 
@@ -1590,6 +1682,28 @@ describe('CanonicalCareerEvidenceMapper', () => {
   });
 
   describe('Deduplication', () => {
+    it('retains differing producer strengths as provenance when semantic evidence is deduplicated', () => {
+      const first = createDomainEvidence({
+        id: 'source-strength-occurrence-1',
+        sourceType: 'STRUCTURAL',
+        identityKey: 'source-strength-identity',
+        strength: 'WEAK',
+        sourceStrength: 'VERY_WEAK'
+      });
+      const second = createDomainEvidence({
+        id: 'source-strength-occurrence-2',
+        sourceType: 'STRUCTURAL',
+        identityKey: 'source-strength-identity',
+        strength: 'WEAK',
+        sourceStrength: 'WEAK'
+      });
+
+      const [merged] = deduplicateCanonicalEvidence([first, second]).evidence;
+
+      expect(merged.sourceStrength).toBeUndefined();
+      expect(merged.sourceStrengths).toEqual(['VERY_WEAK', 'WEAK']);
+    });
+
     it('duplicate semantic identity dedupes without weight inflation', () => {
       const mockStructural: CareerStructuralReasoning = {
         direction: 'SUPPORT',

@@ -44,6 +44,10 @@ export interface DomainEvidence {
   readonly statement: string;
   readonly polarity: EvidencePolarity;
   readonly strength: EvidenceStrength;
+  /** Original producer strength before evidence-strength projection; provenance only. */
+  readonly sourceStrength?: string;
+  /** Distinct source strengths retained when semantic dedup merges unlike source values. */
+  readonly sourceStrengths?: readonly string[];
   readonly priority: number;
   readonly ruleId?: string;
   /** Exact upstream chart/source record reference when supplied by the producer. */
@@ -373,6 +377,10 @@ export function createDomainEvidence(
     statement: evidence.statement ?? '',
     polarity: evidence.polarity ?? 'SUPPORTING',
     strength: evidence.strength ?? 'STRONG',
+    ...(evidence.sourceStrength !== undefined ? { sourceStrength: evidence.sourceStrength } : {}),
+    ...(evidence.sourceStrengths
+      ? { sourceStrengths: Object.freeze([...evidence.sourceStrengths]) }
+      : {}),
     priority: evidence.priority ?? 1,
     relatedEvidenceIds: Object.freeze([
       ...(evidence.relatedEvidenceIds ?? [])

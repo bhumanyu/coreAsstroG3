@@ -42,6 +42,13 @@ import { interpretCareerV2 } from '../CareerDomainInterpreterV2';
 import type { DomainInterpretation } from '../../../domain/interpretation';
 import type { CareerFinalSynthesisResult } from '../careerFinalSynthesis/careerFinalSynthesisTypes';
 import type { DomainEvidence } from '../../../domain/interpretation/DomainEvidence';
+import type { CareerDashaCanonicalAnalysis } from '../careerDasha/careerDashaCanonicalTypes';
+import type { CareerD10CanonicalAnalysis } from '../careerD10/careerD10CanonicalTypes';
+import { resolveCareerD10Qualification } from '../careerD10/careerD10Qualification';
+import {
+  getCanonicalD10Facts,
+  resolveD10DirectionAssessment
+} from '../careerD10/careerD10QualificationRules';
 import {
   validateRelationshipMappings
 } from '../orchestration/canonicalCareerValidation';
@@ -57,6 +64,7 @@ import type { EvidenceContinuityReport, EvidenceContinuityIssueCode, EvidenceCon
 import * as trajectoryEngine from '../careerTrajectory/careerTrajectoryEngine';
 import * as eventsEngine from '../careerEvents/careerEventEngine';
 import * as careerDashaIntegration from '../careerDasha/careerDashaIntegration';
+import * as careerD10Integration from '../careerD10/careerD10Integration';
 import * as careerFinalSynthesisIntegration from '../careerFinalSynthesis/careerFinalSynthesisIntegration';
 import type { CareerFinalSynthesisIntegrationInput } from '../careerFinalSynthesis/careerFinalSynthesisCanonicalTypes';
 import {
@@ -68,6 +76,9 @@ import {
   type ScenarioResult
 } from './golden/goldenCareerFixtures';
 import {
+  checkDashaEvidenceMappable,
+  isD10StrengthMappable,
+  mapCanonicalCareerEvidence,
   deduplicateCanonicalEvidence,
   validateRootEvidenceLinks
 } from '../canonicalCareerEvidenceMapper';
@@ -980,6 +991,197 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
       reason: 'The available Bokaro chart yields MIXED/INSUFFICIENT_DATA D10 and MIXED natal direction; it is not the required approved conflicting-D10 fixture.',
       blockedDependency: 'Approved conflicting-D10 chart fixture'
     });
+  });
+
+  it('evidence mappability remains downstream of C9/C10 and cannot rewrite C11 natal promise', () => {
+    const scenario = GOLDEN_SCENARIOS.find((s: GoldenScenarioMetadata) => s.scenarioId === 'G01')!;
+    const result = runGoldenScenario(scenario);
+    const artifacts = result.interpretation.conclusionData?.internalArtifacts;
+    const dasha = artifacts?.canonicalDashaAnalysis as CareerDashaCanonicalAnalysis | undefined;
+    const d10 = artifacts?.canonicalD10Analysis as CareerD10CanonicalAnalysis | undefined;
+    expect(dasha).toBeDefined();
+    expect(d10).toBeDefined();
+    if (!dasha || !d10 || !artifacts) {
+      throw new Error('Golden chart did not expose canonical C9/C10 producer outputs.');
+    }
+
+    const c9ActivationResults = (analysis: CareerDashaCanonicalAnalysis) =>
+      [analysis.md, analysis.ad, analysis.pd].map(({ level, effect, direction, strength }) => ({
+        level, effect, direction, strength
+      }));
+    const c10TierResults = (analysis: CareerD10CanonicalAnalysis) => ({
+      direction: analysis.d10Direction,
+      effect: analysis.d10Effect,
+      strength: analysis.d10Strength,
+      perTier: analysis.evidence.map(({ role, direction, d10Effect, d10Strength }) => ({
+        role, direction, effect: d10Effect, strength: d10Strength
+      }))
+    });
+    const originalC9Results = c9ActivationResults(dasha);
+    const originalC10Results = c10TierResults(d10);
+    const mappableDashaIndex = dasha.evidence.findIndex(
+      evidence => checkDashaEvidenceMappable(evidence).kind === 'MAPPABLE'
+    );
+    const mappableD10Index = d10.evidence.findIndex(
+      evidence => isD10StrengthMappable(evidence.d10Strength)
+    );
+    expect(mappableDashaIndex).toBeGreaterThanOrEqual(0);
+    expect(mappableD10Index).toBeGreaterThanOrEqual(0);
+    if (mappableDashaIndex < 0 || mappableD10Index < 0) {
+      throw new Error('Golden chart did not produce mappable C9 and C10 evidence for isolation checks.');
+    }
+    const unmappableDasha: CareerDashaCanonicalAnalysis = {
+      ...dasha,
+      evidence: dasha.evidence.map((evidence, index) => index === mappableDashaIndex
+        ? { ...evidence, strength: 'UNDETERMINED' }
+        : evidence)
+    };
+    const unmappableD10: CareerD10CanonicalAnalysis = {
+      ...d10,
+      evidence: d10.evidence.map((evidence, index) => index === mappableD10Index
+        ? { ...evidence, d10Strength: 'UNDETERMINED' }
+        : evidence)
+    };
+
+    const mappableProjection = mapCanonicalCareerEvidence({
+      natal: artifacts.natal,
+      expression: artifacts.expression,
+      dasha,
+      d10,
+      finalSynthesis: result.canonicalC11
+    });
+    const filteredProjection = mapCanonicalCareerEvidence({
+      natal: artifacts.natal,
+      expression: artifacts.expression,
+      dasha: unmappableDasha,
+      d10: unmappableD10,
+      finalSynthesis: result.canonicalC11
+    });
+
+    expect(mappableProjection.evidence.length).toBeGreaterThan(filteredProjection.evidence.length);
+    const rerunDasha = careerDashaIntegration.buildCareerDashaAnalysis({
+      horoscope: result.horoscope,
+      natal: artifacts.natal,
+      expression: artifacts.expression,
+      dashaInterpretation: result.domainOptions.temporalState.dashaInterpretation
+    });
+    const rerunD10 = careerD10Integration.buildCareerD10Analysis({
+      horoscope: result.horoscope,
+      natal: artifacts.natal,
+      expression: artifacts.expression
+    });
+    expect(c9ActivationResults(rerunDasha)).toEqual(originalC9Results);
+    expect(c10TierResults(rerunD10)).toEqual(originalC10Results);
+    expect(c9ActivationResults(dasha)).toEqual(originalC9Results);
+    expect(c10TierResults(d10)).toEqual(originalC10Results);
+    expect(c9ActivationResults(unmappableDasha)).toEqual(originalC9Results);
+    expect(unmappableD10.d10Direction).toBe(d10.d10Direction);
+    expect(unmappableD10.d10Effect).toBe(d10.d10Effect);
+    expect(unmappableD10.d10Strength).toBe(d10.d10Strength);
+
+    const c11WithMappableEvidence = careerFinalSynthesisIntegration.buildCareerFinalAnalysis({
+      natal: artifacts.natal,
+      expression: artifacts.expression,
+      dasha,
+      d10
+    });
+    const c11WithUnavailableEvidence = careerFinalSynthesisIntegration.buildCareerFinalAnalysis({
+      natal: artifacts.natal,
+      expression: artifacts.expression,
+      dasha: unmappableDasha,
+      d10: unmappableD10
+    });
+
+    expect(c11WithUnavailableEvidence.evidenceIds).not.toEqual(c11WithMappableEvidence.evidenceIds);
+    expect(c11WithUnavailableEvidence.natalDirection).toBe(c11WithMappableEvidence.natalDirection);
+    expect(c11WithUnavailableEvidence.natalStrength).toBe(c11WithMappableEvidence.natalStrength);
+    const withoutCitedEvidenceIds = (c11: CareerFinalSynthesisResult) => ({
+      ...c11,
+      evidenceIds: [],
+      evidenceTrace: { ...c11.evidenceTrace, evidenceIds: [] },
+      expressions: c11.expressions.map(expression => ({ ...expression, evidenceIds: [] })),
+      conflicts: c11.conflicts.map(conflict => ({ ...conflict, evidenceIds: [] }))
+    });
+    expect(withoutCitedEvidenceIds(c11WithUnavailableEvidence))
+      .toEqual(withoutCitedEvidenceIds(c11WithMappableEvidence));
+  });
+
+  it('diagnoses canonical-chart D10 qualification inputs and resolution', () => {
+    const scenario = GOLDEN_SCENARIOS.find((s: GoldenScenarioMetadata) => s.scenarioId === 'G01')!;
+    const result = runGoldenScenario(scenario);
+    const artifacts = result.interpretation.conclusionData?.internalArtifacts;
+    if (!artifacts) throw new Error('Canonical chart did not expose Career internal artifacts.');
+    const context = careerD10Integration.buildCareerD10Context({
+      horoscope: result.horoscope,
+      natal: artifacts.natal,
+      expression: artifacts.expression
+    });
+    const facts = getCanonicalD10Facts(context);
+    const tierResolution = resolveD10DirectionAssessment(context);
+    const qualification = resolveCareerD10Qualification(context);
+
+    // Canonical-chart trace: Jupiter as the 10th lord is ENEMY_SIGN → WEAK in
+    // the PRIMARY tier; this decisive primary challenge yields VERY_WEAK. Sun
+    // is MODERATE in PRIMARY, while Mars (WEAK) and Saturn (STRONG) are
+    // SUPPORTING-tier facts and cannot override the decisive PRIMARY result.
+    // This CHALLENGE/WEAKENS output is C10's dignity-derived conclusion
+    // (237f7216), not a mapper artifact; the mapper only projects its
+    // VERY_WEAK citation strength to WEAK and preserves sourceStrength.
+    expect(result.horoscope.divisionalInterpretation?.d10?.planets.JUPITER?.dignity)
+      .toBe('ENEMY_SIGN');
+    expect(facts).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        planet: Planet.JUPITER,
+        house: 10,
+        condition: 'WEAK',
+        role: 'PRIMARY',
+        source: 'lord'
+      }),
+      expect.objectContaining({
+        planet: Planet.SUN,
+        house: 10,
+        condition: 'MODERATE',
+        role: 'PRIMARY',
+        source: 'planet'
+      }),
+      expect.objectContaining({
+        planet: Planet.MARS,
+        house: 2,
+        condition: 'WEAK',
+        role: 'SUPPORTING'
+      }),
+      expect.objectContaining({
+        planet: Planet.SATURN,
+        house: 11,
+        condition: 'STRONG',
+        role: 'SUPPORTING'
+      })
+    ]));
+    expect(tierResolution).toEqual({
+      direction: 'CHALLENGE',
+      evaluatedTiers: ['PRIMARY']
+    });
+    expect(qualification).toMatchObject({
+      natalDirection: 'MIXED',
+      natalStrength: 'STRONG',
+      d10Direction: 'CHALLENGE',
+      d10Effect: 'WEAKENS',
+      d10Strength: 'VERY_WEAK',
+      qualifiedDirection: 'CHALLENGE',
+      qualifiedStrength: 'VERY_WEAK',
+      natalPromisePreserved: true
+    });
+    expect(result.canonicalC11).toMatchObject({
+      natalDirection: 'MIXED',
+      natalStrength: 'STRONG',
+      d10Direction: 'CHALLENGE',
+      d10Effect: 'WEAKENS'
+    });
+    expect(result.evidence.some(evidence =>
+      evidence.source === 'D10' &&
+      evidence.sourceStrength === 'VERY_WEAK' &&
+      evidence.strength === 'WEAK'
+    )).toBe(true);
   });
 
   /**

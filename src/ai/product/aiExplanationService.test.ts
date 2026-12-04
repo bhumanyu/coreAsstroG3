@@ -383,6 +383,11 @@ describe('runAiExplanation', () => {
         task: 'CAREER_ANALYSIS',
         router: routerFor(wealthId!) as unknown as AiRouter
       });
+      const groundedCareerResult = await runAiExplanation({
+        ...options,
+        task: 'CAREER_ANALYSIS',
+        router: routerFor(careerId!) as unknown as AiRouter
+      });
 
       for (const result of [wealthResult, careerResult]) {
         expect(result.kind).toBe('SUCCESS');
@@ -403,6 +408,12 @@ describe('runAiExplanation', () => {
       if (careerResult.kind === 'SUCCESS') {
         expect(careerResult.unresolvedQuestions.join(' ')).toContain(challengingId);
         expect(careerResult.unresolvedQuestions.join(' ')).toContain(wealthId);
+      }
+      expect(groundedCareerResult.kind).toBe('SUCCESS');
+      if (groundedCareerResult.kind === 'SUCCESS') {
+        expect(groundedCareerResult.supportingEvidence).toHaveLength(1);
+        expect(groundedCareerResult.supportingEvidence[0].evidence.effect).toBe('SUPPORT');
+        expect(groundedCareerResult.supportingEvidence[0].ownerDomains).toContain('CAREER');
       }
     });
 

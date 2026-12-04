@@ -279,7 +279,7 @@ function collectNatalRuleIds(
  * GATE D FIX: Filter evidence through checkDashaEvidenceMappable predicate before collecting identityKey.
  * This guarantees C11 only cites identityKeys the mapper actually emits, preventing dangling references.
  * The predicate encodes the exact conditions under which mapDashaEvidence emits a record:
- * - Strength must be mappable (not UNDETERMINED, VERY_WEAK, or MIXED)
+ * - Strength must be mappable (not UNDETERMINED or MIXED; VERY_WEAK projects to WEAK)
  * - For MIXED direction: effect must be PARTIALLY_ACTIVATES
  * - For non-MIXED direction: polarity and provenance effect must not contradict
  *

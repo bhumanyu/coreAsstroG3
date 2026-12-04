@@ -255,7 +255,7 @@ function buildD10HouseContexts(
  * - Includes expressions for per-expression qualification in the semantic resolver
  * - Does NOT set dashaEffect/dashaDirection/dashaStrength (C10 is parallel to C9)
  */
-function buildCareerD10Context(
+export function buildCareerD10Context(
   input: CareerD10IntegrationInput
 ): CareerD10Context {
   const { horoscope, natal, expression } = input;

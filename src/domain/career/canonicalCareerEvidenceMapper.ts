@@ -418,6 +418,10 @@ export function deduplicateCanonicalEvidence(
     const mergedProvenance = first.provenance && uniqueProvenanceRuleIds.length > 0
       ? (uniqueProvenanceRuleIds.length === 1 ? first.provenance : undefined)
       : first.provenance;
+    const sourceStrengths = Array.from(new Set(group.flatMap(e => [
+      ...(e.sourceStrength !== undefined ? [e.sourceStrength] : []),
+      ...(e.sourceStrengths ?? [])
+    ]))).sort();
 
     const mergedEvidence = createDomainEvidence({
       id: first.id,
@@ -429,6 +433,8 @@ export function deduplicateCanonicalEvidence(
       statement: first.statement,
       polarity: first.polarity,
       strength: first.strength,
+      ...(sourceStrengths.length === 1 ? { sourceStrength: sourceStrengths[0] } : {}),
+      ...(sourceStrengths.length > 1 ? { sourceStrengths } : {}),
       priority: maxPriority,
       ruleId: mergedRuleId,
       relatedEvidenceIds: Array.from(new Set(allSourceIds)).sort(),
@@ -516,6 +522,7 @@ function mapNatalEvidence(
         statement: evidence.statement,
         polarity: polaritySupporting,
         strength,
+        sourceStrength: evidence.strength,
         priority: evidence.priority,
         ruleId: evidence.ruleId, // Keep canonical ruleId authoritative
         relatedEvidenceIds: normalizeSourceIds(evidence.sourceIds),
@@ -545,6 +552,7 @@ function mapNatalEvidence(
         statement: evidence.statement,
         polarity: polarityChallenging,
         strength,
+        sourceStrength: evidence.strength,
         priority: evidence.priority,
         ruleId: evidence.ruleId, // Keep canonical ruleId authoritative
         relatedEvidenceIds: normalizeSourceIds(evidence.sourceIds),
@@ -581,6 +589,7 @@ function mapNatalEvidence(
         statement: evidence.statement,
         polarity,
         strength,
+        sourceStrength: evidence.strength,
         priority: evidence.priority,
         ruleId: evidence.ruleId, // Keep canonical ruleId authoritative
         relatedEvidenceIds: normalizeSourceIds(evidence.sourceIds),
@@ -660,6 +669,7 @@ function mapExpressionEvidence(
         statement: evidence.statement,
         polarity,
         strength,
+        sourceStrength: expr.strength,
         priority: evidence.weight,
         relatedEvidenceIds: [],
         notes,
@@ -749,6 +759,7 @@ function mapDashaEvidence(
         statement: evidence.statement,
         polarity: 'SUPPORTING' as const,
         strength,
+        sourceStrength: evidence.strength,
         priority: 1,
         relatedEvidenceIds: normalizeSourceIds(evidence.sourceIds),
         rootEvidenceIds: evidence.provenance.natalRootIds,
@@ -772,6 +783,7 @@ function mapDashaEvidence(
         statement: evidence.statement,
         polarity: 'CHALLENGING' as const,
         strength,
+        sourceStrength: evidence.strength,
         priority: 1,
         relatedEvidenceIds: normalizeSourceIds(evidence.sourceIds),
         rootEvidenceIds: evidence.provenance.natalRootIds,
@@ -801,6 +813,7 @@ function mapDashaEvidence(
         statement: evidence.statement,
         polarity,
         strength,
+        sourceStrength: evidence.strength,
         priority: 1,
         relatedEvidenceIds: normalizeSourceIds(evidence.sourceIds),
         rootEvidenceIds: evidence.provenance.natalRootIds,
@@ -866,6 +879,7 @@ function mapD10Evidence(
         statement: evidence.statement,
         polarity: 'SUPPORTING' as const,
         strength,
+        sourceStrength: evidence.d10Strength,
         priority: evidence.weight,
         ruleId: evidence.provenance.ruleIds.length > 0 ? evidence.provenance.ruleIds[0] : undefined,
         relatedEvidenceIds: normalizeSourceIds(evidence.sourceIds),
@@ -894,6 +908,7 @@ function mapD10Evidence(
         statement: evidence.statement,
         polarity: 'CHALLENGING' as const,
         strength,
+        sourceStrength: evidence.d10Strength,
         priority: evidence.weight,
         ruleId: evidence.provenance.ruleIds.length > 0 ? evidence.provenance.ruleIds[0] : undefined,
         relatedEvidenceIds: normalizeSourceIds(evidence.sourceIds),
@@ -926,6 +941,7 @@ function mapD10Evidence(
         statement: evidence.statement,
         polarity,
         strength,
+        sourceStrength: evidence.d10Strength,
         priority: evidence.weight,
         ruleId: evidence.provenance.ruleIds.length > 0 ? evidence.provenance.ruleIds[0] : undefined,
         relatedEvidenceIds: normalizeSourceIds(evidence.sourceIds),
