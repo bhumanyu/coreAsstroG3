@@ -1,7 +1,7 @@
 # CW-00 — Validation and Release Gates
 
-**Contract:** [CW-00 Programme Contract](CW-00-PROGRAMME-CONTRACT.md), v1.0.0
-**Base SHA:** `85f98642ebef44f6f41c6b45c0273fbb5bc818c4`
+**Contract:** [CW-00 Programme Contract](CW-00-PROGRAMME-CONTRACT.md), v1.1.0
+**Base SHA:** `6cab11600c1809be86f5db8767b762697ed8bb55`
 
 ## 1. Two-track validation model
 

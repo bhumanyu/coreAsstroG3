@@ -1,5 +1,21 @@
 # CW-00 Changelog
 
+## v1.1.0 — Analytical dimensions and validation-contract expansion
+
+- **Normative change:** Expanded Career and Wealth analytical-dimension inventories and current contract statuses; enumerated Phase-0 validation families and provenance; defined four non-collapsible confidence dimensions; added structured, unresolved discrepancy-resolution records.
+- **Base branch:** `main`
+- **Exact base SHA:** `6cab11600c1809be86f5db8767b762697ed8bb55`
+- **Merge commit:** `6cab11600c1809be86f5db8767b762697ed8bb55`
+
+### Status
+
+| State | Status |
+|---|---|
+| **PR merge status** | Merged |
+| **Contract approval status** | Pending |
+| **Predictive validation status** | Not started |
+| **Release approval status** | Not granted |
+
 ## v1.0.0 — Initial contract
 
 - **Base branch:** `main`
@@ -9,7 +25,7 @@
 - **Production logic changed:** No.
 - **Release policy/gate behavior changed:** No.
 - **Blocked capability enabled:** No.
-- **Commit:** Not committed.
+- **Commit:** Merge commit `6cab11600c1809be86f5db8767b762697ed8bb55` (PR #85).
 
 ### Initial approval record
 
