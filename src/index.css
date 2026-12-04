@@ -89,6 +89,9 @@
 
   --ca-bg: #080d1b;
   --ca-scrim: #0f172a;
+  --ca-chart-cell: #1e293b;
+  --ca-chart-cell-lagna: #4338ca;
+  --ca-chart-line: #a5b4fc;
   --ca-surface: #111a30;
   --ca-surface-raised: #18233b;
   --ca-surface-hover: #202d47;
@@ -136,6 +139,9 @@
 
   --ca-bg: #f7f6f2;
   --ca-scrim: #0f172a;
+  --ca-chart-cell: #ffffff;
+  --ca-chart-cell-lagna: #efedff;
+  --ca-chart-line: #7a7393;
   --ca-surface: #ffffff;
   --ca-surface-raised: #f0efea;
   --ca-surface-hover: #e8e7e1;
