@@ -52,7 +52,8 @@ export async function independentlyVerifyCertification(root = repoRoot(), suppli
       bundle: true,
       platform: 'node',
       format: 'esm',
-      target: 'node22'
+      target: 'node22',
+      packages: 'external'
     });
     fixtureModule = await import(pathToFileURL(tempOut).href);
   } catch (error) {
