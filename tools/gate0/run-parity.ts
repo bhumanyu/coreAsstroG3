@@ -689,6 +689,18 @@ function writeMachineReadableParityReport(
     command: { startedAt, finishedAt },
     status,
     perTrackTotals: trackTotals,
+    requiredFixtureIds: [...CALCULATION_REFERENCE_FIXTURES]
+      .map(fixture => fixture.id)
+      .sort(),
+    discoveredFixtureIds: [...CALCULATION_REFERENCE_FIXTURES]
+      .map(fixture => fixture.id)
+      .sort(),
+    resultFixtures: [...measurements]
+      .map(measurement => ({
+        fixtureId: measurement.fixtureId,
+        status: measurement.pass ? 'PASS' : 'FAIL'
+      }))
+      .sort((a, b) => a.fixtureId.localeCompare(b.fixtureId)),
     missingFixtureCount: missingRequiredIds.length,
     failedFixtureCount,
     incompleteFixtureCount,
