@@ -76,7 +76,7 @@ export const ThemeEvidenceGroup: React.FC<ThemeEvidenceGroupProps> = ({
         return (
           <span
             aria-label={t('fullNatal.components.themeEvidence.familyStatus', { status: statusLabel })}
-            className="px-2 py-0.5 rounded text-[10px] font-mono-code bg-slate-800 text-slate-300 border border-slate-700 uppercase"
+            className="px-2 py-0.5 rounded text-[10px] font-mono-code bg-ca-surface-raised text-ca-text-muted border border-ca-border uppercase"
           >
             {statusLabel}
           </span>
@@ -87,7 +87,7 @@ export const ThemeEvidenceGroup: React.FC<ThemeEvidenceGroupProps> = ({
   return (
     <div
       id={id}
-      className="bg-slate-950/60 border border-slate-800/90 rounded-xl p-3.5 space-y-3"
+      className="bg-ca-bg/60 border border-ca-border/90 rounded-xl p-3.5 space-y-3"
     >
       <div
         className="flex items-center justify-between cursor-pointer select-none"
@@ -104,21 +104,21 @@ export const ThemeEvidenceGroup: React.FC<ThemeEvidenceGroupProps> = ({
       >
         <div className="flex items-center gap-2">
           {isExpanded ? (
-            <ChevronDown className="w-4 h-4 text-slate-400" />
+            <ChevronDown className="w-4 h-4 text-ca-text-muted" />
           ) : (
-            <ChevronRight className="w-4 h-4 text-slate-400" />
+            <ChevronRight className="w-4 h-4 text-ca-text-muted" />
           )}
-          <h5 className="text-sm font-bold font-serif-astro text-slate-200">
+          <h5 className="text-sm font-bold font-serif-astro text-ca-text">
             {displayTitle}
           </h5>
-          <span className="text-xs font-mono-code text-slate-400">
+          <span className="text-xs font-mono-code text-ca-text-muted">
             ({items.length})
           </span>
         </div>
 
         <div className="flex items-center gap-2">
           {getStatusBadge()}
-          <div className="flex items-center gap-1.5 text-[11px] font-mono-code text-slate-400">
+          <div className="flex items-center gap-1.5 text-[11px] font-mono-code text-ca-text-muted">
             {supporting.length > 0 && (
               <span className="text-emerald-400 flex items-center gap-0.5">
                 <Award className="w-3 h-3" /> {supporting.length}
@@ -130,7 +130,7 @@ export const ThemeEvidenceGroup: React.FC<ThemeEvidenceGroupProps> = ({
               </span>
             )}
             {neutral.length > 0 && (
-              <span className="text-slate-400 flex items-center gap-0.5">
+              <span className="text-ca-text-muted flex items-center gap-0.5">
                 <HelpCircle className="w-3 h-3" /> {neutral.length}
               </span>
             )}
@@ -139,7 +139,7 @@ export const ThemeEvidenceGroup: React.FC<ThemeEvidenceGroupProps> = ({
       </div>
 
       {isExpanded && (
-        <div className="space-y-3 pt-2 border-t border-slate-800/70">
+        <div className="space-y-3 pt-2 border-t border-ca-border/70">
           {/* CRITICAL: when a family has both SUPPORT and CHALLENGE, render BOTH sections — never collapse to Neutral */}
           {supporting.length > 0 && (
             <div className="space-y-2">
@@ -177,7 +177,7 @@ export const ThemeEvidenceGroup: React.FC<ThemeEvidenceGroupProps> = ({
 
           {neutral.length > 0 && (
             <div className="space-y-2">
-              <div className="text-[11px] font-mono-code font-bold uppercase text-slate-400 flex items-center gap-1">
+              <div className="text-[11px] font-mono-code font-bold uppercase text-ca-text-muted flex items-center gap-1">
                 <HelpCircle className="w-3.5 h-3.5" /> {t('fullNatal.components.themeEvidence.neutralEvidence', { count: neutral.length })}
               </div>
               <div className="space-y-2">

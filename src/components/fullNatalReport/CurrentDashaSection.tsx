@@ -35,7 +35,7 @@ export const CurrentDashaSection: React.FC<CurrentDashaSectionProps> = ({
           <button
             type="button"
             onClick={onNavigateToDashaTiming}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 border border-indigo-500/20 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-ca-primary/10 hover:bg-ca-primary/20 text-ca-primary border border-ca-primary/20 transition-colors cursor-pointer"
           >
             <span>{t('fullNatal.components.currentDasha.openDashaView')}</span>
           </button>
@@ -46,14 +46,14 @@ export const CurrentDashaSection: React.FC<CurrentDashaSectionProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Mahadasha */}
         {current.mahadasha && (
-          <div className="bg-gradient-to-b from-indigo-950/40 to-slate-950 border border-indigo-500/30 rounded-xl p-4 space-y-2">
-            <span className="text-[10px] font-mono-code font-bold uppercase tracking-wider text-indigo-400 block">
+          <div className="bg-gradient-to-b from-ca-primary-soft/40 to-ca-bg border border-ca-primary/30 rounded-xl p-4 space-y-2">
+            <span className="text-[10px] font-mono-code font-bold uppercase tracking-wider text-ca-primary block">
               {t('fullNatal.components.currentDasha.majorPeriod')}
             </span>
-            <p className="text-xl font-bold font-serif-astro text-slate-100">
+            <p className="text-xl font-bold font-serif-astro text-ca-text">
               {formatPlanetName(current.mahadasha.planet)}
             </p>
-            <p className="text-xs font-mono-code text-slate-300">
+            <p className="text-xs font-mono-code text-ca-text-muted">
               {current.mahadasha.start} — {current.mahadasha.end}
             </p>
           </div>
@@ -61,14 +61,14 @@ export const CurrentDashaSection: React.FC<CurrentDashaSectionProps> = ({
 
         {/* Antardasha */}
         {current.antardasha && (
-          <div className="bg-gradient-to-b from-purple-950/40 to-slate-950 border border-purple-500/30 rounded-xl p-4 space-y-2">
+          <div className="bg-gradient-to-b from-purple-950/40 to-ca-bg border border-purple-500/30 rounded-xl p-4 space-y-2">
             <span className="text-[10px] font-mono-code font-bold uppercase tracking-wider text-purple-400 block">
               {t('fullNatal.components.currentDasha.subPeriod')}
             </span>
-            <p className="text-xl font-bold font-serif-astro text-slate-100">
+            <p className="text-xl font-bold font-serif-astro text-ca-text">
               {formatPlanetName(current.antardasha.planet)}
             </p>
-            <p className="text-xs font-mono-code text-slate-300">
+            <p className="text-xs font-mono-code text-ca-text-muted">
               {current.antardasha.start} — {current.antardasha.end}
             </p>
           </div>
@@ -76,14 +76,14 @@ export const CurrentDashaSection: React.FC<CurrentDashaSectionProps> = ({
 
         {/* Pratyantardasha */}
         {current.pratyantardasha && (
-          <div className="bg-gradient-to-b from-amber-950/40 to-slate-950 border border-amber-500/30 rounded-xl p-4 space-y-2">
+          <div className="bg-gradient-to-b from-amber-950/40 to-ca-bg border border-amber-500/30 rounded-xl p-4 space-y-2">
             <span className="text-[10px] font-mono-code font-bold uppercase tracking-wider text-amber-400 block">
               {t('fullNatal.components.currentDasha.subSubPeriod')}
             </span>
-            <p className="text-xl font-bold font-serif-astro text-slate-100">
+            <p className="text-xl font-bold font-serif-astro text-ca-text">
               {formatPlanetName(current.pratyantardasha.planet)}
             </p>
-            <p className="text-xs font-mono-code text-slate-300">
+            <p className="text-xs font-mono-code text-ca-text-muted">
               {current.pratyantardasha.start} — {current.pratyantardasha.end}
             </p>
           </div>
@@ -92,9 +92,9 @@ export const CurrentDashaSection: React.FC<CurrentDashaSectionProps> = ({
 
       {/* Confidence */}
       {current.confidence && (
-        <div className="bg-slate-950/60 p-3 rounded-xl border border-slate-800 text-xs font-mono-code flex items-center justify-between">
-          <span className="text-slate-400">{t('fullNatal.components.currentDasha.interpretationConfidence')}</span>
-          <span className="font-bold text-indigo-300">{enumLabel(tEnum, 'productConfidence', current.confidence)}</span>
+        <div className="bg-ca-bg/60 p-3 rounded-xl border border-ca-border text-xs font-mono-code flex items-center justify-between">
+          <span className="text-ca-text-muted">{t('fullNatal.components.currentDasha.interpretationConfidence')}</span>
+          <span className="font-bold text-ca-primary">{enumLabel(tEnum, 'productConfidence', current.confidence)}</span>
         </div>
       )}
 

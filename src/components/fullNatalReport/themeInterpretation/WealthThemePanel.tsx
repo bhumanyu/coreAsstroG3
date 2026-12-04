@@ -79,16 +79,16 @@ export const WealthThemePanel: React.FC<WealthThemePanelProps> = ({
   return (
     <div id={id} className="space-y-5">
       {/* Header Banner */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-slate-900/90 border border-slate-800 rounded-xl">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-ca-surface/90 border border-ca-border rounded-xl">
         <div className="flex items-center gap-2.5">
           <div className="p-2 bg-amber-500/10 rounded-lg border border-amber-500/20 text-amber-400">
             <Coins className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-base font-bold font-serif-astro text-slate-100">
+            <h3 className="text-base font-bold font-serif-astro text-ca-text">
               {t('theme.wealth.header')}
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-ca-text-muted">
               {t('theme.wealth.description')}
             </p>
           </div>

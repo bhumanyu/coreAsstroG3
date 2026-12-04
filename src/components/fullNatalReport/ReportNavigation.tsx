@@ -31,9 +31,9 @@ export const ReportNavigation: React.FC<ReportNavigationProps> = ({ activeSectio
   return (
     <nav
       aria-label={t('fullNatal.navigationAria')}
-      className="print-hidden lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto space-y-1 bg-slate-900/90 border border-slate-800 rounded-2xl p-3 shadow-xl backdrop-blur-md"
+      className="print-hidden lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto space-y-1 bg-ca-surface/90 border border-ca-border rounded-2xl p-3 shadow-xl backdrop-blur-md"
     >
-      <div className="hidden lg:block px-3 py-2 text-xs font-mono-code font-bold uppercase tracking-wider text-indigo-400 border-b border-slate-800 mb-2">
+      <div className="hidden lg:block px-3 py-2 text-xs font-mono-code font-bold uppercase tracking-wider text-ca-primary border-b border-ca-border mb-2">
         {t('fullNatal.navigationCount', { count: REPORT_NAVIGATION.length })}
       </div>
 
@@ -45,15 +45,15 @@ export const ReportNavigation: React.FC<ReportNavigationProps> = ({ activeSectio
             <a
               key={item.id}
               href={`#${item.id}`}
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+              className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-ca-primary ${
                 isActive
-                  ? 'bg-indigo-600 text-white font-semibold shadow-md shadow-indigo-600/30'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                  ? 'bg-ca-primary text-white font-semibold shadow-md shadow-indigo-600/30'
+                  : 'text-ca-text-muted hover:text-ca-text hover:bg-ca-surface-raised/60'
               }`}
             >
               <span
                 className={`w-5 h-5 rounded-md flex items-center justify-center font-mono-code text-[10px] shrink-0 ${
-                  isActive ? 'bg-indigo-700 text-white' : 'bg-slate-800 text-slate-400'
+                  isActive ? 'bg-ca-primary-soft text-white' : 'bg-ca-surface-raised text-ca-text-muted'
                 }`}
               >
                 {item.number}
@@ -72,10 +72,10 @@ export const ReportNavigation: React.FC<ReportNavigationProps> = ({ activeSectio
             <a
               key={item.id}
               href={`#${item.id}`}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500 shrink-0 ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all focus:outline-none focus:ring-2 focus:ring-ca-primary shrink-0 ${
                 isActive
-                  ? 'bg-indigo-600 text-white font-semibold'
-                  : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800'
+                  ? 'bg-ca-primary text-white font-semibold'
+                  : 'bg-ca-surface-raised/80 text-ca-text-muted hover:bg-ca-surface-raised'
               }`}
             >
               <span className="font-mono-code text-[10px] opacity-80">{item.number}.</span>

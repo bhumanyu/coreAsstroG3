@@ -27,20 +27,20 @@ export const LifeAnalysisOverview: React.FC<LifeAnalysisOverviewProps> = ({
   return (
     <section
       aria-labelledby="overview-heading"
-      className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl relative overflow-hidden"
+      className="bg-ca-surface/90 border border-ca-border rounded-2xl p-6 shadow-xl relative overflow-hidden"
     >
-      <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-0 right-0 w-96 h-96 bg-ca-primary/5 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-800/80">
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-ca-border/80">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
+          <div className="w-10 h-10 rounded-xl bg-ca-primary/10 border border-ca-primary/20 flex items-center justify-center text-ca-primary">
             <Compass className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <h2 id="overview-heading" className="text-lg font-semibold text-slate-100">
+            <h2 id="overview-heading" className="text-lg font-semibold text-ca-text">
               {t('lifeAnalysis.overviewTitle')}
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-ca-text-muted">
               {t('lifeAnalysis.overviewDescription')}
             </p>
           </div>
@@ -62,19 +62,19 @@ export const LifeAnalysisOverview: React.FC<LifeAnalysisOverviewProps> = ({
             <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
             {t('lifeAnalysis.confidence')}: {formatEnum(confidence)}
           </span>
-          <span className="px-2.5 py-1 rounded-full text-[11px] font-mono-code bg-slate-800/80 text-slate-300 border border-slate-700">
+          <span className="px-2.5 py-1 rounded-full text-[11px] font-mono-code bg-ca-surface-raised/80 text-ca-text-muted border border-ca-border">
             {completeness.label}
           </span>
         </div>
       </div>
 
       <div className="mt-5 space-y-4">
-        <p className="text-sm sm:text-base text-slate-200 leading-relaxed font-serif-astro">
+        <p className="text-sm sm:text-base text-ca-text leading-relaxed font-serif-astro">
           {overall.statement}
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-          <div className="bg-slate-950/60 border border-slate-800/80 rounded-xl p-4">
+          <div className="bg-ca-bg/60 border border-ca-border/80 rounded-xl p-4">
             <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400 mb-2">
               <TrendingUp className="w-4 h-4" aria-hidden="true" />
               <span>{t('lifeAnalysis.strongestAreas')}</span>
@@ -92,13 +92,13 @@ export const LifeAnalysisOverview: React.FC<LifeAnalysisOverviewProps> = ({
                 ))}
               </div>
             ) : (
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-ca-text-muted">
                 {t('lifeAnalysis.noDominantDomain')}
               </span>
             )}
           </div>
 
-          <div className="bg-slate-950/60 border border-slate-800/80 rounded-xl p-4">
+          <div className="bg-ca-bg/60 border border-ca-border/80 rounded-xl p-4">
             <div className="flex items-center gap-2 text-xs font-semibold text-amber-400 mb-2">
               <AlertTriangle className="w-4 h-4" aria-hidden="true" />
               <span>{t('lifeAnalysis.growthAreas')}</span>
@@ -115,7 +115,7 @@ export const LifeAnalysisOverview: React.FC<LifeAnalysisOverviewProps> = ({
                 ))}
               </div>
             ) : (
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-ca-text-muted">
                 {t('lifeAnalysis.noChallenges')}
               </span>
             )}

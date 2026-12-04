@@ -18,17 +18,17 @@ export const PlanetAnalysisCard: React.FC<PlanetAnalysisCardProps> = ({ item }) 
   const isRetrograde = item.state?.motion?.retrograde;
 
   return (
-    <div className="bg-slate-950/70 border border-slate-800/90 rounded-xl p-4.5 space-y-3.5 hover:border-slate-700 transition-colors">
+    <div className="bg-ca-bg/70 border border-ca-border/90 rounded-xl p-4.5 space-y-3.5 hover:border-ca-border transition-colors">
       {/* Top Header Row */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-ca-border">
         <div className="flex items-center gap-2.5">
-          <span className="text-base font-bold text-slate-100 font-serif-astro">
+          <span className="text-base font-bold text-ca-text font-serif-astro">
             {formatPlanetName(item.planet)}
           </span>
-          <span className="px-2 py-0.5 rounded text-[11px] font-mono-code bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 font-semibold">
+          <span className="px-2 py-0.5 rounded text-[11px] font-mono-code bg-ca-primary/10 text-ca-primary border border-ca-primary/20 font-semibold">
             {formatSignName(item.sign)} • {t('fullNatal.components.planets.house', { number: item.house })}
           </span>
-          <span className="text-xs font-mono-code text-slate-400">
+          <span className="text-xs font-mono-code text-ca-text-muted">
             {formatLongitude(item.longitude)}
           </span>
         </div>
@@ -54,7 +54,7 @@ export const PlanetAnalysisCard: React.FC<PlanetAnalysisCardProps> = ({ item }) 
                 ? 'bg-rose-500/10 text-rose-300 border-rose-500/30'
                 : dignityStatus === 'MOOLATRIKONA' || dignityStatus === 'OWN_SIGN'
                 ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
-                : 'bg-slate-800 text-slate-300 border-slate-700'
+                : 'bg-ca-surface-raised text-ca-text-muted border-ca-border'
             }`}
           >
             {dignityStatus}
@@ -65,16 +65,16 @@ export const PlanetAnalysisCard: React.FC<PlanetAnalysisCardProps> = ({ item }) 
       {/* Grid of Details */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
         {/* Nakshatra */}
-        <div className="bg-slate-900/60 p-2.5 rounded-lg border border-slate-800/80 space-y-0.5">
-          <span className="text-[10px] font-mono-code uppercase text-slate-400 block">{t('fullNatal.components.planets.nakshatraPada')}</span>
-          <p className="font-semibold text-slate-200 font-mono-code">
-            {nakshatraName} <span className="text-indigo-400">(Pada {pada})</span>
+        <div className="bg-ca-surface/60 p-2.5 rounded-lg border border-ca-border/80 space-y-0.5">
+          <span className="text-[10px] font-mono-code uppercase text-ca-text-muted block">{t('fullNatal.components.planets.nakshatraPada')}</span>
+          <p className="font-semibold text-ca-text font-mono-code">
+            {nakshatraName} <span className="text-ca-primary">(Pada {pada})</span>
           </p>
         </div>
 
         {/* Functional Roles */}
-        <div className="bg-slate-900/60 p-2.5 rounded-lg border border-slate-800/80 space-y-0.5">
-          <span className="text-[10px] font-mono-code uppercase text-slate-400 block">{t('fullNatal.components.planets.functionalRoles')}</span>
+        <div className="bg-ca-surface/60 p-2.5 rounded-lg border border-ca-border/80 space-y-0.5">
+          <span className="text-[10px] font-mono-code uppercase text-ca-text-muted block">{t('fullNatal.components.planets.functionalRoles')}</span>
           <p className="font-semibold text-purple-300">
             {item.functionalRoles && item.functionalRoles.length > 0
               ? item.functionalRoles.join(', ')
@@ -83,10 +83,10 @@ export const PlanetAnalysisCard: React.FC<PlanetAnalysisCardProps> = ({ item }) 
         </div>
 
         {/* Aspects Cast / Received Summary */}
-        <div className="bg-slate-900/60 p-2.5 rounded-lg border border-slate-800/80 space-y-0.5 sm:col-span-2 lg:col-span-1">
-          <span className="text-[10px] font-mono-code uppercase text-slate-400 block">{t('fullNatal.components.planets.aspectInteraction')}</span>
-          <p className="text-slate-300 font-mono-code text-[11px]">
-            {t('fullNatal.components.planets.cast')} <span className="text-indigo-300 font-bold">{item.castAspects?.length || 0}</span> | {t('fullNatal.components.planets.received')} <span className="text-purple-300 font-bold">{item.receivedAspects?.length || 0}</span>
+        <div className="bg-ca-surface/60 p-2.5 rounded-lg border border-ca-border/80 space-y-0.5 sm:col-span-2 lg:col-span-1">
+          <span className="text-[10px] font-mono-code uppercase text-ca-text-muted block">{t('fullNatal.components.planets.aspectInteraction')}</span>
+          <p className="text-ca-text-muted font-mono-code text-[11px]">
+            {t('fullNatal.components.planets.cast')} <span className="text-ca-primary font-bold">{item.castAspects?.length || 0}</span> | {t('fullNatal.components.planets.received')} <span className="text-purple-300 font-bold">{item.receivedAspects?.length || 0}</span>
           </p>
         </div>
       </div>

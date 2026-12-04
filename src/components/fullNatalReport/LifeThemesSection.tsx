@@ -56,35 +56,35 @@ export const LifeThemesSection: React.FC<LifeThemesSectionProps> = ({ section })
 
       {/* Life Themes Overview Header when Career or Wealth interpretations are available */}
       {hasDetailedThemes && (
-        <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-3">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-800">
+        <div className="bg-ca-bg/80 border border-ca-border rounded-xl p-4 space-y-3">
+          <div className="flex items-center justify-between pb-2 border-b border-ca-border">
             <div className="flex items-center gap-2">
-              <Compass className="w-4 h-4 text-indigo-400" />
-              <h4 className="text-sm font-bold font-serif-astro text-slate-100">
+              <Compass className="w-4 h-4 text-ca-primary" />
+              <h4 className="text-sm font-bold font-serif-astro text-ca-text">
                 {t('fullNatal.components.lifeThemes.overview')}
               </h4>
             </div>
-            <span className="text-[11px] font-mono-code text-slate-400">
+            <span className="text-[11px] font-mono-code text-ca-text-muted">
               {t('fullNatal.components.lifeThemes.deterministicInterpretations')}
             </span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {career && (
-              <div className="bg-slate-900/80 rounded-lg p-3 border border-slate-800 space-y-2">
+              <div className="bg-ca-surface/80 rounded-lg p-3 border border-ca-border space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 text-xs font-bold font-serif-astro text-slate-200">
-                    <Briefcase className="w-3.5 h-3.5 text-indigo-400" />
+                  <div className="flex items-center gap-1.5 text-xs font-bold font-serif-astro text-ca-text">
+                    <Briefcase className="w-3.5 h-3.5 text-ca-primary" />
                     {t('fullNatal.components.lifeThemes.careerProfessionalLife')}
                   </div>
                   <ThemeStatusBadge status={career.conclusion.status} />
                 </div>
-                <p className="text-xs text-slate-300 font-sans line-clamp-2">
+                <p className="text-xs text-ca-text-muted font-sans line-clamp-2">
                   {career.conclusion.summary}
                 </p>
-                <div className="flex items-center justify-between text-[10px] pt-1 border-t border-slate-800/80">
+                <div className="flex items-center justify-between text-[10px] pt-1 border-t border-ca-border/80">
                   <ThemeConfidenceBadge confidence={career.conclusion.confidence} />
-                  <span className="font-mono-code text-slate-400">
+                  <span className="font-mono-code text-ca-text-muted">
                     {t('fullNatal.components.lifeThemes.promise')} {career.careerNatalPromise.status}
                   </span>
                 </div>
@@ -92,20 +92,20 @@ export const LifeThemesSection: React.FC<LifeThemesSectionProps> = ({ section })
             )}
 
             {wealth && (
-              <div className="bg-slate-900/80 rounded-lg p-3 border border-slate-800 space-y-2">
+              <div className="bg-ca-surface/80 rounded-lg p-3 border border-ca-border space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 text-xs font-bold font-serif-astro text-slate-200">
+                  <div className="flex items-center gap-1.5 text-xs font-bold font-serif-astro text-ca-text">
                     <Coins className="w-3.5 h-3.5 text-amber-400" />
                     {t('fullNatal.components.lifeThemes.wealthProsperity')}
                   </div>
                   <ThemeStatusBadge status={wealth.conclusion.status} />
                 </div>
-                <p className="text-xs text-slate-300 font-sans line-clamp-2">
+                <p className="text-xs text-ca-text-muted font-sans line-clamp-2">
                   {wealth.conclusion.summary}
                 </p>
-                <div className="flex items-center justify-between text-[10px] pt-1 border-t border-slate-800/80">
+                <div className="flex items-center justify-between text-[10px] pt-1 border-t border-ca-border/80">
                   <ThemeConfidenceBadge confidence={wealth.conclusion.confidence} />
-                  <span className="font-mono-code text-slate-400">
+                  <span className="font-mono-code text-ca-text-muted">
                     {t('fullNatal.components.lifeThemes.promise')} {wealth.wealthNatalPromise.status}
                   </span>
                 </div>

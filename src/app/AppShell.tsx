@@ -85,7 +85,7 @@ export const AppShellContent: React.FC<AppShellContentProps> = ({
   }, [state.birthDetails]);
 
   return (
-    <div className="min-h-screen bg-transparent text-slate-100 dark:text-slate-100 light:text-slate-900 flex flex-col font-sans transition-colors duration-200 pb-[env(safe-area-inset-bottom)]">
+    <div className="min-h-screen bg-transparent text-ca-text dark:text-ca-text light:text-ca-text flex flex-col font-sans transition-colors duration-200 pb-[env(safe-area-inset-bottom)]">
       <Header
         activePage={state.activePage}
         onNavigate={controller.navigate}
@@ -136,7 +136,7 @@ export const AppShell: React.FC = () => {
   const { t } = useTranslation('common');
   return (
     <ThemeProvider>
-      <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-sm text-slate-400" role="status" aria-live="polite">{t('loadingLanguageResources')}</div>}>
+      <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-sm text-ca-text-muted" role="status" aria-live="polite">{t('loadingLanguageResources')}</div>}>
         <AppErrorBoundary>
           <AppShellContent />
         </AppErrorBoundary>

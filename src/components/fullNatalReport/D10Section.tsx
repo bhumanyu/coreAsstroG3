@@ -32,13 +32,13 @@ export const D10Section: React.FC<D10SectionProps> = ({ section }) => {
       <SectionAccordion title={`D10 ${t('fullNatal.components.divisional.sectionTitle')}`} count={sectionCount}>
         <CollapsibleItem itemId="ascendant-confidence" title={t('fullNatal.components.divisional.ascendantConfidence')}>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800">
-              <span className="text-[10px] font-mono-code uppercase text-slate-400 block">{t('fullNatal.components.divisional.d10Ascendant')}</span>
-              <span className="text-sm font-bold font-serif-astro text-slate-100">{formatSignName(details.ascendantSign)}</span>
+            <div className="bg-ca-bg/60 p-3.5 rounded-xl border border-ca-border">
+              <span className="text-[10px] font-mono-code uppercase text-ca-text-muted block">{t('fullNatal.components.divisional.d10Ascendant')}</span>
+              <span className="text-sm font-bold font-serif-astro text-ca-text">{formatSignName(details.ascendantSign)}</span>
             </div>
-            <div className="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800">
-              <span className="text-[10px] font-mono-code uppercase text-slate-400 block">{t('fullNatal.components.divisional.confidenceLevel')}</span>
-              <span className="text-xs font-mono-code font-bold text-indigo-300">{enumLabel(tEnum, 'productConfidence', details.confidence)}</span>
+            <div className="bg-ca-bg/60 p-3.5 rounded-xl border border-ca-border">
+              <span className="text-[10px] font-mono-code uppercase text-ca-text-muted block">{t('fullNatal.components.divisional.confidenceLevel')}</span>
+              <span className="text-xs font-mono-code font-bold text-ca-primary">{enumLabel(tEnum, 'productConfidence', details.confidence)}</span>
             </div>
           </div>
         </CollapsibleItem>
@@ -47,13 +47,13 @@ export const D10Section: React.FC<D10SectionProps> = ({ section }) => {
           <CollapsibleItem
             itemId="house-lordships"
             title={t('fullNatal.components.divisional.houseLordships')}
-            trailing={<span className="font-mono-code text-[10px] text-indigo-300">(12)</span>}
+            trailing={<span className="font-mono-code text-[10px] text-ca-primary">(12)</span>}
           >
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 font-mono-code text-xs">
               {Object.entries(details.houseLords).map(([house, planet]) => (
-                <div key={house} className="bg-slate-950/80 p-2 rounded-lg border border-slate-800 flex items-center justify-between">
-                  <span className="text-slate-400">{t('fullNatal.components.divisional.house', { number: house })}</span>
-                  <span className="text-indigo-300 font-bold">{formatPlanetName(planet as Planet)}</span>
+                <div key={house} className="bg-ca-bg/80 p-2 rounded-lg border border-ca-border flex items-center justify-between">
+                  <span className="text-ca-text-muted">{t('fullNatal.components.divisional.house', { number: house })}</span>
+                  <span className="text-ca-primary font-bold">{formatPlanetName(planet as Planet)}</span>
                 </div>
               ))}
             </div>
@@ -66,13 +66,13 @@ export const D10Section: React.FC<D10SectionProps> = ({ section }) => {
               {Object.entries(details.domainMetadata).map(([house, meta]) => {
                 const metaObj = meta as DivisionalDomainMetadata;
                 return (
-                  <div key={house} className="bg-slate-950/80 p-2.5 rounded-lg border border-slate-800 text-xs space-y-1">
+                  <div key={house} className="bg-ca-bg/80 p-2.5 rounded-lg border border-ca-border text-xs space-y-1">
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-indigo-400 font-mono-code">{t('fullNatal.components.divisional.houseDomain', { number: house })}</span>
+                      <span className="font-bold text-ca-primary font-mono-code">{t('fullNatal.components.divisional.houseDomain', { number: house })}</span>
                       {metaObj?.source && <span className="text-purple-300 text-[11px] font-semibold">{metaObj.source}</span>}
                     </div>
                     {metaObj?.domains && metaObj.domains.length > 0 && (
-                      <p className="text-slate-300 text-[11px] leading-relaxed capitalize">{metaObj.domains.join(' • ')}</p>
+                      <p className="text-ca-text-muted text-[11px] leading-relaxed capitalize">{metaObj.domains.join(' • ')}</p>
                     )}
                   </div>
                 );

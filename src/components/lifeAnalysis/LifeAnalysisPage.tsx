@@ -46,7 +46,7 @@ export const LifeAnalysisPage: React.FC<LifeAnalysisPageProps> = ({
       <EmptyState
         title={t('lifeAnalysis.unavailableTitle')}
         message={t('lifeAnalysis.unavailableMessage')}
-        icon={<Compass className="w-5 h-5 text-indigo-400" aria-hidden="true" />}
+        icon={<Compass className="w-5 h-5 text-ca-primary" aria-hidden="true" />}
       />
     );
   }
@@ -81,8 +81,8 @@ export const LifeAnalysisPage: React.FC<LifeAnalysisPageProps> = ({
       {/* 5. Detailed Domain Cards: Career & Wealth */}
       <section aria-labelledby="domain-cards-heading" className="space-y-4">
         <div className="flex items-center gap-2">
-          <Layers className="w-5 h-5 text-indigo-400" aria-hidden="true" />
-          <h2 id="domain-cards-heading" className="text-base sm:text-lg font-semibold text-slate-100">
+          <Layers className="w-5 h-5 text-ca-primary" aria-hidden="true" />
+          <h2 id="domain-cards-heading" className="text-base sm:text-lg font-semibold text-ca-text">
             {t('lifeAnalysis.domainCards')}
           </h2>
         </div>

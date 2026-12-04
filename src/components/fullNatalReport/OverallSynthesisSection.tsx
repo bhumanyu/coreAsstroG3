@@ -24,16 +24,16 @@ export const OverallSynthesisSection: React.FC<OverallSynthesisSectionProps> = (
       {section.status === 'PARTIAL' && <PartialStateNotice message={t('fullNatal.components.partial.overallSynthesis')} />}
 
       {/* Main Conclusion & Confidence */}
-      <div className="bg-gradient-to-r from-indigo-950/60 via-slate-950 to-purple-950/60 p-5 rounded-2xl border border-indigo-500/40 space-y-2.5">
+      <div className="bg-gradient-to-r from-ca-primary-soft/60 via-ca-bg to-ca-surface-raised/60 p-5 rounded-2xl border border-ca-primary/40 space-y-2.5">
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[10px] font-mono-code font-bold uppercase tracking-wider text-indigo-400 flex items-center gap-1.5">
+          <span className="text-[10px] font-mono-code font-bold uppercase tracking-wider text-ca-primary flex items-center gap-1.5">
             <Sparkles className="w-4 h-4" /> {t('fullNatal.components.overallSynthesis.finalConclusion')}
           </span>
-          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono-code font-bold uppercase tracking-wider bg-indigo-500/10 text-indigo-300 border border-indigo-500/30">
+          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono-code font-bold uppercase tracking-wider bg-ca-primary/10 text-ca-primary border border-ca-primary/30">
             {t('fullNatal.components.overallSynthesis.confidence', { value: enumLabel(tEnum, 'productConfidence', section.overallConfidence) })}
           </span>
         </div>
-        <p className="text-sm sm:text-base text-slate-200 leading-relaxed font-sans">
+        <p className="text-sm sm:text-base text-ca-text leading-relaxed font-sans">
           {section.overallConclusion}
         </p>
       </div>
@@ -42,7 +42,7 @@ export const OverallSynthesisSection: React.FC<OverallSynthesisSectionProps> = (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {/* Strongest */}
         {section.strongestThemes && section.strongestThemes.length > 0 && (
-          <div className="bg-slate-950/60 p-3.5 rounded-xl border border-emerald-500/30 space-y-1.5">
+          <div className="bg-ca-bg/60 p-3.5 rounded-xl border border-emerald-500/30 space-y-1.5">
             <span className="text-[10px] font-mono-code font-bold uppercase text-emerald-400 flex items-center gap-1">
               <Award className="w-3.5 h-3.5" /> {t('fullNatal.components.overallSynthesis.strongestThemes')}
             </span>
@@ -58,7 +58,7 @@ export const OverallSynthesisSection: React.FC<OverallSynthesisSectionProps> = (
 
         {/* Challenged */}
         {section.challengedThemes && section.challengedThemes.length > 0 && (
-          <div className="bg-slate-950/60 p-3.5 rounded-xl border border-amber-500/30 space-y-1.5">
+          <div className="bg-ca-bg/60 p-3.5 rounded-xl border border-amber-500/30 space-y-1.5">
             <span className="text-[10px] font-mono-code font-bold uppercase text-amber-400 flex items-center gap-1">
               <AlertTriangle className="w-3.5 h-3.5" /> {t('fullNatal.components.overallSynthesis.challengedThemes')}
             </span>
@@ -74,7 +74,7 @@ export const OverallSynthesisSection: React.FC<OverallSynthesisSectionProps> = (
 
         {/* Mixed */}
         {section.mixedThemes && section.mixedThemes.length > 0 && (
-          <div className="bg-slate-950/60 p-3.5 rounded-xl border border-purple-500/30 space-y-1.5">
+          <div className="bg-ca-bg/60 p-3.5 rounded-xl border border-purple-500/30 space-y-1.5">
             <span className="text-[10px] font-mono-code font-bold uppercase text-purple-400 flex items-center gap-1">
               <Scale className="w-3.5 h-3.5" /> {t('fullNatal.components.overallSynthesis.mixedThemes')}
             </span>
@@ -90,13 +90,13 @@ export const OverallSynthesisSection: React.FC<OverallSynthesisSectionProps> = (
 
         {/* Repeated Support */}
         {section.repeatedSupportThemes && section.repeatedSupportThemes.length > 0 && (
-          <div className="bg-slate-950/60 p-3.5 rounded-xl border border-indigo-500/30 space-y-1.5">
-            <span className="text-[10px] font-mono-code font-bold uppercase text-indigo-400 flex items-center gap-1">
+          <div className="bg-ca-bg/60 p-3.5 rounded-xl border border-ca-primary/30 space-y-1.5">
+            <span className="text-[10px] font-mono-code font-bold uppercase text-ca-primary flex items-center gap-1">
               <RefreshCw className="w-3.5 h-3.5" /> {t('fullNatal.components.overallSynthesis.repeatedSupportThemes')}
             </span>
             <div className="flex flex-wrap gap-1 font-mono-code text-xs">
               {section.repeatedSupportThemes.map((t) => (
-                <span key={t} className="px-2 py-0.5 bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 rounded">
+                <span key={t} className="px-2 py-0.5 bg-ca-primary/10 text-ca-primary border border-ca-primary/20 rounded">
                   {formatLifeThemeLabel(t)}
                 </span>
               ))}
@@ -106,7 +106,7 @@ export const OverallSynthesisSection: React.FC<OverallSynthesisSectionProps> = (
 
         {/* Timing Dependent */}
         {section.timingDependentThemes && section.timingDependentThemes.length > 0 && (
-          <div className="bg-slate-950/60 p-3.5 rounded-xl border border-amber-500/30 space-y-1.5">
+          <div className="bg-ca-bg/60 p-3.5 rounded-xl border border-amber-500/30 space-y-1.5">
             <span className="text-[10px] font-mono-code font-bold uppercase text-amber-400 flex items-center gap-1">
               <Clock className="w-3.5 h-3.5" /> {t('fullNatal.components.overallSynthesis.timingDependentThemes')}
             </span>

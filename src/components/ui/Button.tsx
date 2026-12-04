@@ -19,13 +19,13 @@ export interface ButtonProps extends Omit<HTMLMotionProps<'button'>, 'children'>
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    'bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-medium shadow-md shadow-indigo-500/25 border border-indigo-400/30 dark:border-indigo-500/30 active:shadow-sm',
+    'bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-medium shadow-md shadow-indigo-500/25 border border-ca-primary/30 dark:border-ca-primary/30 active:shadow-sm',
   secondary:
-    'bg-slate-800/90 hover:bg-slate-750 text-slate-100 border border-slate-700/80 hover:border-slate-600 shadow-sm dark:bg-slate-800/90 dark:text-slate-100 dark:border-slate-700 light:bg-slate-100 light:text-slate-900 light:border-slate-300 light:hover:bg-slate-200',
+    'bg-ca-surface-raised/90 hover:bg-ca-surface-raised text-ca-text border border-ca-border/80 hover:border-ca-border shadow-sm dark:bg-ca-surface-raised/90 dark:text-ca-text dark:border-ca-border light:bg-ca-surface-raised light:text-ca-text light:border-ca-border light:hover:bg-ca-surface-raised',
   ghost:
-    'bg-transparent hover:bg-slate-800/60 text-slate-300 hover:text-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white light:text-slate-600 light:hover:bg-slate-100 light:hover:text-slate-900 border border-transparent',
+    'bg-transparent hover:bg-ca-surface-raised/60 text-ca-text-muted hover:text-ca-text dark:text-ca-text-muted dark:hover:bg-ca-surface-raised/60 dark:hover:text-white light:text-ca-text-muted light:hover:bg-ca-surface-raised light:hover:text-ca-text border border-transparent',
   outline:
-    'bg-transparent border border-slate-700 hover:border-indigo-500/60 text-slate-200 hover:text-indigo-400 dark:border-slate-700 dark:text-slate-200 dark:hover:text-indigo-300 light:border-slate-300 light:text-slate-700 light:hover:text-indigo-600 light:hover:border-indigo-400',
+    'bg-transparent border border-ca-border hover:border-ca-primary/60 text-ca-text hover:text-ca-primary dark:border-ca-border dark:text-ca-text dark:hover:text-ca-primary light:border-ca-border light:text-ca-text-muted light:hover:text-ca-primary light:hover:border-ca-primary',
   danger:
     'bg-rose-600 hover:bg-rose-500 text-white font-medium shadow-md shadow-rose-600/20 border border-rose-500/30'
 };
@@ -65,7 +65,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         transition={{ type: 'spring', stiffness: 450, damping: 25 }}
         className={cn(
           'inline-flex items-center justify-center font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer select-none',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 dark:focus-visible:ring-offset-slate-950 light:focus-visible:ring-offset-white',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ca-primary focus-visible:ring-offset-2 focus-visible:ring-offset-ca-bg dark:focus-visible:ring-offset-ca-bg light:focus-visible:ring-offset-ca-surface',
           'disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none',
           variantStyles[variant],
           sizeStyles[size],

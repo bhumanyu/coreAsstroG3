@@ -34,18 +34,18 @@ export const CareerAnalysisCard: React.FC<CareerAnalysisCardProps> = ({
   return (
     <article
       aria-labelledby="career-analysis-heading"
-      className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-5 shadow-md"
+      className="bg-ca-surface/90 border border-ca-border rounded-2xl p-6 space-y-5 shadow-md"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800/80">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-ca-border/80">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
+          <div className="w-10 h-10 rounded-xl bg-ca-primary/10 border border-ca-primary/20 flex items-center justify-center text-ca-primary">
             <Briefcase className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <h3 id="career-analysis-heading" className="text-base font-semibold text-slate-100">
+            <h3 id="career-analysis-heading" className="text-base font-semibold text-ca-text">
               Career & Vocation Domain (D10 / 10th House)
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-ca-text-muted">
               Deterministic evaluation of natal promise, Dasamsa varga, and timing
             </p>
           </div>
@@ -56,7 +56,7 @@ export const CareerAnalysisCard: React.FC<CareerAnalysisCardProps> = ({
             <button
               type="button"
               onClick={() => setIsWhyOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 border border-indigo-500/20 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-ca-primary/10 hover:bg-ca-primary/20 text-ca-primary border border-ca-primary/20 transition-colors focus:outline-none focus:ring-2 focus:ring-ca-primary"
             >
               <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Why this conclusion?</span>
@@ -67,31 +67,31 @@ export const CareerAnalysisCard: React.FC<CareerAnalysisCardProps> = ({
       </div>
 
       {detail.headline && (
-        <h4 className="text-sm font-semibold text-indigo-300 font-serif-astro">
+        <h4 className="text-sm font-semibold text-ca-primary font-serif-astro">
           {detail.headline}
         </h4>
       )}
 
       {detail.statement && (
-        <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-serif-astro">
+        <p className="text-xs sm:text-sm text-ca-text-muted leading-relaxed font-serif-astro">
           {detail.statement}
         </p>
       )}
 
       {/* Structural Dimension Breakdown — 3 Distinct Concepts: Natal Promise ≠ D10 ≠ Dasha/Transit */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3 space-y-1">
-          <span className="text-[10px] uppercase font-mono-code text-slate-400 flex items-center gap-1">
-            <ShieldCheck className="w-3 h-3 text-indigo-400" aria-hidden="true" />
+        <div className="bg-ca-bg/60 border border-ca-border/80 rounded-xl p-3 space-y-1">
+          <span className="text-[10px] uppercase font-mono-code text-ca-text-muted flex items-center gap-1">
+            <ShieldCheck className="w-3 h-3 text-ca-primary" aria-hidden="true" />
             Natal Promise
           </span>
-          <p className="text-xs font-semibold text-slate-200">
+          <p className="text-xs font-semibold text-ca-text">
             {formatEnum(detail.natalPromise)}
           </p>
         </div>
 
-        <div className="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3 space-y-1">
-          <span className="text-[10px] uppercase font-mono-code text-slate-400 flex items-center gap-1">
+        <div className="bg-ca-bg/60 border border-ca-border/80 rounded-xl p-3 space-y-1">
+          <span className="text-[10px] uppercase font-mono-code text-ca-text-muted flex items-center gap-1">
             <Compass className="w-3 h-3 text-purple-400" aria-hidden="true" />
             D10 Dasamsa
           </span>
@@ -104,8 +104,8 @@ export const CareerAnalysisCard: React.FC<CareerAnalysisCardProps> = ({
           </span>
         </div>
 
-        <div className="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3 space-y-1">
-          <span className="text-[10px] uppercase font-mono-code text-slate-400 flex items-center gap-1">
+        <div className="bg-ca-bg/60 border border-ca-border/80 rounded-xl p-3 space-y-1">
+          <span className="text-[10px] uppercase font-mono-code text-ca-text-muted flex items-center gap-1">
             <Activity className="w-3 h-3 text-emerald-400" aria-hidden="true" />
             Current Dasha
           </span>
@@ -118,8 +118,8 @@ export const CareerAnalysisCard: React.FC<CareerAnalysisCardProps> = ({
           </span>
         </div>
 
-        <div className="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3 space-y-1">
-          <span className="text-[10px] uppercase font-mono-code text-slate-400 flex items-center gap-1">
+        <div className="bg-ca-bg/60 border border-ca-border/80 rounded-xl p-3 space-y-1">
+          <span className="text-[10px] uppercase font-mono-code text-ca-text-muted flex items-center gap-1">
             <Zap className="w-3 h-3 text-amber-400" aria-hidden="true" />
             Current Transit
           </span>
@@ -136,30 +136,30 @@ export const CareerAnalysisCard: React.FC<CareerAnalysisCardProps> = ({
       {detail.confidenceCoverage && (
         <section
           aria-label="C11 evidence confidence and coverage"
-          className="rounded-xl border border-slate-800 bg-slate-950/60 p-3 space-y-2"
+          className="rounded-xl border border-ca-border bg-ca-bg/60 p-3 space-y-2"
         >
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px]">
-            <span className="font-semibold text-slate-200">
+            <span className="font-semibold text-ca-text">
               Evidence confidence: {formatEnum(detail.canonicalFinalSynthesis?.confidence ?? 'UNKNOWN')}
             </span>
-            <span className="text-slate-400">
+            <span className="text-ca-text-muted">
               Coverage: {formatEnum(detail.confidenceCoverage.status)}
             </span>
-            <span className="text-slate-400">
+            <span className="text-ca-text-muted">
               Evidence quality: {formatEnum(detail.confidenceCoverage.quality)}
             </span>
           </div>
           {(detail.confidenceCoverage.missingRequiredLayers.length > 0 ||
             detail.confidenceCoverage.missingSupportingLayers.length > 0 ||
             detail.confidenceCoverage.missingOptionalLayers.length > 0) && (
-            <p className="text-[10px] text-slate-400">
+            <p className="text-[10px] text-ca-text-muted">
               Missing required: {detail.confidenceCoverage.missingRequiredLayers.join(', ') || 'none'} ·
               Supporting: {detail.confidenceCoverage.missingSupportingLayers.join(', ') || 'none'} ·
               Optional: {detail.confidenceCoverage.missingOptionalLayers.join(', ') || 'none'}
             </p>
           )}
           {detail.confidenceReasons && detail.confidenceReasons.length > 0 && (
-            <ul className="space-y-1 text-[10px] text-slate-400">
+            <ul className="space-y-1 text-[10px] text-ca-text-muted">
               {detail.confidenceReasons.map((reason, index) => (
                 <li key={reason.code + '-' + (reason.layer ?? 'GENERAL') + '-' + index}>
                   {reason.message}
@@ -168,7 +168,7 @@ export const CareerAnalysisCard: React.FC<CareerAnalysisCardProps> = ({
             </ul>
           )}
           {detail.traceCompleteness && (
-            <p className="text-[10px] text-slate-400">
+            <p className="text-[10px] text-ca-text-muted">
               Trace completeness: {formatEnum(detail.traceCompleteness.status)} ·
               {detail.traceCompleteness.diagnostics.length} diagnostic(s)
             </p>
@@ -178,17 +178,17 @@ export const CareerAnalysisCard: React.FC<CareerAnalysisCardProps> = ({
 
       {detail.manifestationSynthesis && detail.manifestationSynthesis.length > 0 ? (
         <div className="pt-2 space-y-2">
-          <span className="text-[11px] font-mono-code text-slate-400 block">
+          <span className="text-[11px] font-mono-code text-ca-text-muted block">
             Manifestation Modes (CW-04 Synthesis):
           </span>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {detail.manifestationSynthesis.map((syn) => (
               <div
                 key={syn.mode}
-                className="bg-slate-950/70 border border-slate-800/80 rounded-xl p-3 space-y-1.5"
+                className="bg-ca-bg/70 border border-ca-border/80 rounded-xl p-3 space-y-1.5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-slate-200">
+                  <span className="text-xs font-semibold text-ca-text">
                     {formatEnum(syn.mode)}
                   </span>
                   <span
@@ -199,7 +199,7 @@ export const CareerAnalysisCard: React.FC<CareerAnalysisCardProps> = ({
                     {formatEnum(syn.status)}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-400 leading-snug">
+                <p className="text-[11px] text-ca-text-muted leading-snug">
                   {syn.summary}
                 </p>
               </div>
@@ -208,14 +208,14 @@ export const CareerAnalysisCard: React.FC<CareerAnalysisCardProps> = ({
         </div>
       ) : detail.dominantManifestations && detail.dominantManifestations.length > 0 ? (
         <div className="pt-2">
-          <span className="text-[11px] font-mono-code text-slate-400 block mb-2">
+          <span className="text-[11px] font-mono-code text-ca-text-muted block mb-2">
             Dominant Career Archetypes & Manifestations:
           </span>
           <div className="flex flex-wrap gap-2">
             {detail.dominantManifestations.map((mode) => (
               <span
                 key={mode}
-                className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-xs font-mono-code text-indigo-300"
+                className="px-2.5 py-1 rounded-lg bg-ca-bg border border-ca-border text-xs font-mono-code text-ca-primary"
               >
                 {formatEnum(mode)}
               </span>

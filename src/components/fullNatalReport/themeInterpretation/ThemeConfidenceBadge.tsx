@@ -24,7 +24,7 @@ export const ThemeConfidenceBadge: React.FC<ThemeConfidenceBadgeProps> = ({
     <span
       id={id}
       aria-label={label}
-      className={`inline-flex items-center px-2.5 py-0.5 rounded text-xs font-mono-code bg-indigo-950/40 text-indigo-300 border border-indigo-500/30 ${className}`}
+      className={`inline-flex items-center px-2.5 py-0.5 rounded text-xs font-mono-code bg-ca-primary-soft/40 text-ca-primary border border-ca-primary/30 ${className}`}
     >
       {label}
     </span>

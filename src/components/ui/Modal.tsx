@@ -76,7 +76,7 @@ export const Modal: React.FC<ModalProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 bg-slate-950/75 dark:bg-slate-950/80 light:bg-slate-900/40 backdrop-blur-md"
+            className="fixed inset-0 bg-ca-bg/75 dark:bg-ca-bg/80 light:bg-ca-surface/40 backdrop-blur-md"
             onClick={onClose}
             aria-hidden="true"
           />
@@ -89,9 +89,9 @@ export const Modal: React.FC<ModalProps> = ({
             transition={{ type: 'spring', damping: 25, stiffness: 350 }}
             className={cn(
               'relative w-full z-10 my-8 overflow-hidden rounded-2xl',
-              'glass-surface border border-white/10 dark:border-white/10 light:border-slate-200/90',
+              'glass-surface border border-white/10 dark:border-white/10 light:border-ca-border/90',
               'shadow-2xl shadow-indigo-950/50 light:shadow-slate-300/60',
-              'bg-slate-900/95 dark:bg-slate-900/95 light:bg-white',
+              'bg-ca-surface/95 dark:bg-ca-surface/95 light:bg-ca-surface',
               maxWidthMap[maxWidth],
               className
             )}
@@ -99,12 +99,12 @@ export const Modal: React.FC<ModalProps> = ({
           >
             {/* Modal Header */}
             {(title || showCloseButton) && (
-              <div className="flex items-start justify-between p-5 sm:p-6 border-b border-slate-800/80 dark:border-slate-800/80 light:border-slate-200/90">
+              <div className="flex items-start justify-between p-5 sm:p-6 border-b border-ca-border/80 dark:border-ca-border/80 light:border-ca-border/90">
                 <div>
                   {title && (
                     <h2
                       id="modal-title"
-                      className="text-lg sm:text-xl font-bold font-serif-astro text-slate-100 dark:text-slate-100 light:text-slate-900"
+                      className="text-lg sm:text-xl font-bold font-serif-astro text-ca-text dark:text-ca-text light:text-ca-text"
                     >
                       {title}
                     </h2>
@@ -112,7 +112,7 @@ export const Modal: React.FC<ModalProps> = ({
                   {description && (
                     <p
                       id="modal-description"
-                      className="text-xs sm:text-sm text-slate-400 dark:text-slate-400 light:text-slate-500 mt-1"
+                      className="text-xs sm:text-sm text-ca-text-muted dark:text-ca-text-muted light:text-ca-text-muted mt-1"
                     >
                       {description}
                     </p>
@@ -123,7 +123,7 @@ export const Modal: React.FC<ModalProps> = ({
                   <button
                     type="button"
                     onClick={onClose}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 dark:hover:text-white light:hover:text-slate-900 hover:bg-slate-800/60 dark:hover:bg-slate-800/60 light:hover:bg-slate-100 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                    className="p-1.5 rounded-lg text-ca-text-muted hover:text-ca-text dark:hover:text-white light:hover:text-ca-text hover:bg-ca-surface-raised/60 dark:hover:bg-ca-surface-raised/60 light:hover:bg-ca-surface-raised transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ca-primary"
                     aria-label={t('close')}
                   >
                     <X className="w-5 h-5" aria-hidden="true" />

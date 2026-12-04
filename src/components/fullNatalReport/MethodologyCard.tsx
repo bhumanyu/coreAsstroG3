@@ -20,37 +20,37 @@ export const MethodologyCard: React.FC<MethodologyCardProps> = ({ section }) => 
       {section.status === 'PARTIAL' && <PartialStateNotice message={t('fullNatal.components.partial.methodology')} />}
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-        <div className="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800 space-y-1">
-          <span className="text-[10px] font-mono-code uppercase text-slate-400 block">{t('fullNatal.components.methodology.zodiac')}</span>
-          <span className="text-xs font-mono-code font-bold text-slate-200">{section.zodiac}</span>
+        <div className="bg-ca-bg/60 p-3.5 rounded-xl border border-ca-border space-y-1">
+          <span className="text-[10px] font-mono-code uppercase text-ca-text-muted block">{t('fullNatal.components.methodology.zodiac')}</span>
+          <span className="text-xs font-mono-code font-bold text-ca-text">{section.zodiac}</span>
         </div>
-        <div className="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800 space-y-1">
-          <span className="text-[10px] font-mono-code uppercase text-slate-400 block">{t('fullNatal.components.methodology.ayanamsa')}</span>
-          <span className="text-xs font-mono-code font-bold text-indigo-300">{section.ayanamsa}</span>
+        <div className="bg-ca-bg/60 p-3.5 rounded-xl border border-ca-border space-y-1">
+          <span className="text-[10px] font-mono-code uppercase text-ca-text-muted block">{t('fullNatal.components.methodology.ayanamsa')}</span>
+          <span className="text-xs font-mono-code font-bold text-ca-primary">{section.ayanamsa}</span>
         </div>
-        <div className="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800 space-y-1">
-          <span className="text-[10px] font-mono-code uppercase text-slate-400 block">{t('fullNatal.components.methodology.houseSystem')}</span>
-          <span className="text-xs font-mono-code font-bold text-slate-200">{section.houseSystem}</span>
+        <div className="bg-ca-bg/60 p-3.5 rounded-xl border border-ca-border space-y-1">
+          <span className="text-[10px] font-mono-code uppercase text-ca-text-muted block">{t('fullNatal.components.methodology.houseSystem')}</span>
+          <span className="text-xs font-mono-code font-bold text-ca-text">{section.houseSystem}</span>
         </div>
-        <div className="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800 space-y-1">
-          <span className="text-[10px] font-mono-code uppercase text-slate-400 block">{t('fullNatal.components.methodology.dashaSystem')}</span>
-          <span className="text-xs font-mono-code font-bold text-slate-200">{section.dashaSystem}</span>
+        <div className="bg-ca-bg/60 p-3.5 rounded-xl border border-ca-border space-y-1">
+          <span className="text-[10px] font-mono-code uppercase text-ca-text-muted block">{t('fullNatal.components.methodology.dashaSystem')}</span>
+          <span className="text-xs font-mono-code font-bold text-ca-text">{section.dashaSystem}</span>
         </div>
-        <div className="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800 space-y-1">
-          <span className="text-[10px] font-mono-code uppercase text-slate-400 block">{t('fullNatal.components.methodology.aspectSystem')}</span>
-          <span className="text-xs font-mono-code font-bold text-slate-200">{section.aspectSystem}</span>
+        <div className="bg-ca-bg/60 p-3.5 rounded-xl border border-ca-border space-y-1">
+          <span className="text-[10px] font-mono-code uppercase text-ca-text-muted block">{t('fullNatal.components.methodology.aspectSystem')}</span>
+          <span className="text-xs font-mono-code font-bold text-ca-text">{section.aspectSystem}</span>
         </div>
       </div>
 
       {/* Divisional Charts list */}
       {section.divisionalCharts && section.divisionalCharts.length > 0 && (
-        <div className="bg-slate-950/40 p-3.5 rounded-xl border border-slate-800 space-y-2">
-          <span className="text-[10px] font-mono-code uppercase text-slate-400 flex items-center gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-indigo-400" /> {t('fullNatal.components.methodology.divisionalCharts')}
+        <div className="bg-ca-bg/40 p-3.5 rounded-xl border border-ca-border space-y-2">
+          <span className="text-[10px] font-mono-code uppercase text-ca-text-muted flex items-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-ca-primary" /> {t('fullNatal.components.methodology.divisionalCharts')}
           </span>
           <div className="flex flex-wrap gap-2">
             {section.divisionalCharts.map((chart) => (
-              <span key={chart} className="px-2.5 py-1 bg-slate-900 border border-slate-700/80 rounded-lg text-xs font-mono-code text-slate-300">
+              <span key={chart} className="px-2.5 py-1 bg-ca-surface border border-ca-border/80 rounded-lg text-xs font-mono-code text-ca-text-muted">
                 {chart}
               </span>
             ))}
@@ -60,11 +60,11 @@ export const MethodologyCard: React.FC<MethodologyCardProps> = ({ section }) => 
 
       {/* Limitations if present */}
       {section.limitations && section.limitations.length > 0 && (
-        <div className="bg-slate-950/60 p-4 rounded-xl border border-slate-800/80 space-y-2">
+        <div className="bg-ca-bg/60 p-4 rounded-xl border border-ca-border/80 space-y-2">
           <span className="text-[10px] font-mono-code uppercase text-amber-400 flex items-center gap-1.5 font-bold">
             <AlertCircle className="w-3.5 h-3.5" /> {t('fullNatal.components.methodology.engineLimitations')}
           </span>
-          <ul className="list-disc list-inside space-y-1 text-xs text-slate-300 leading-relaxed">
+          <ul className="list-disc list-inside space-y-1 text-xs text-ca-text-muted leading-relaxed">
             {section.limitations.map((lim, idx) => (
               <li key={idx}>{lim}</li>
             ))}

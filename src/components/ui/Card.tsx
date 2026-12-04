@@ -13,13 +13,13 @@ export interface CardProps extends Omit<HTMLMotionProps<'div'>, 'children'> {
 
 const variantStyles: Record<CardVariant, string> = {
   default:
-    'bg-slate-900/80 dark:bg-slate-900/85 light:bg-white/95 border border-slate-800/80 dark:border-slate-800/80 light:border-slate-200/90 shadow-xl shadow-slate-950/40 light:shadow-slate-200/50',
+    'bg-ca-surface/80 dark:bg-ca-surface/85 light:bg-ca-surface/95 border border-ca-border/80 dark:border-ca-border/80 light:border-ca-border/90 shadow-xl shadow-slate-950/40 light:shadow-slate-200/50',
   glass:
-    'glass-surface backdrop-blur-xl border border-white/10 dark:border-white/10 light:border-slate-200/80 shadow-2xl shadow-indigo-950/20 light:shadow-slate-300/40',
+    'glass-surface backdrop-blur-xl border border-white/10 dark:border-white/10 light:border-ca-border/80 shadow-2xl shadow-indigo-950/20 light:shadow-slate-300/40',
   gradient:
-    'bg-gradient-to-br from-slate-900/90 via-indigo-950/30 to-slate-900/90 dark:from-slate-900/90 dark:via-indigo-950/40 dark:to-slate-950/90 light:from-white light:via-indigo-50/50 light:to-slate-50 border border-indigo-500/20 dark:border-indigo-500/20 light:border-indigo-200/80 shadow-xl shadow-indigo-950/25',
+    'bg-gradient-to-br from-ca-surface/90 via-ca-primary-soft/30 to-ca-surface/90 dark:from-ca-surface/90 dark:via-ca-primary-soft/40 dark:to-ca-bg/90 light:from-ca-surface light:via-ca-primary-soft/50 light:to-ca-surface-raised border border-ca-primary/20 dark:border-ca-primary/20 light:border-ca-primary/80 shadow-xl shadow-ca-primary/25',
   subtle:
-    'bg-slate-900/40 dark:bg-slate-900/40 light:bg-slate-50/80 border border-slate-800/50 dark:border-slate-800/50 light:border-slate-200/60 shadow-sm'
+    'bg-ca-surface/40 dark:bg-ca-surface/40 light:bg-ca-surface-raised/80 border border-ca-border/50 dark:border-ca-border/50 light:border-ca-border/60 shadow-sm'
 };
 
 export const Card = forwardRef<HTMLDivElement, CardProps>(
@@ -60,7 +60,7 @@ export const CardHeader: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
   children,
   ...props
 }) => (
-  <div className={cn('flex flex-col space-y-1.5 pb-4 border-b border-slate-800/60 dark:border-slate-800/60 light:border-slate-200/80', className)} {...props}>
+  <div className={cn('flex flex-col space-y-1.5 pb-4 border-b border-ca-border/60 dark:border-ca-border/60 light:border-ca-border/80', className)} {...props}>
     {children}
   </div>
 );
@@ -72,7 +72,7 @@ export const CardTitle: React.FC<React.HTMLAttributes<HTMLHeadingElement>> = ({
 }) => (
   <h3
     className={cn(
-      'text-lg md:text-xl font-semibold tracking-tight text-slate-100 dark:text-slate-100 light:text-slate-900 font-serif-astro',
+      'text-lg md:text-xl font-semibold tracking-tight text-ca-text dark:text-ca-text light:text-ca-text font-serif-astro',
       className
     )}
     {...props}
@@ -86,7 +86,7 @@ export const CardDescription: React.FC<React.HTMLAttributes<HTMLParagraphElement
   children,
   ...props
 }) => (
-  <p className={cn('text-xs md:text-sm text-slate-400 dark:text-slate-400 light:text-slate-500', className)} {...props}>
+  <p className={cn('text-xs md:text-sm text-ca-text-muted dark:text-ca-text-muted light:text-ca-text-muted', className)} {...props}>
     {children}
   </p>
 );
@@ -104,7 +104,7 @@ export const CardFooter: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
 }) => (
   <div
     className={cn(
-      'flex items-center justify-between pt-4 mt-4 border-t border-slate-800/60 dark:border-slate-800/60 light:border-slate-200/80 text-xs text-slate-400',
+      'flex items-center justify-between pt-4 mt-4 border-t border-ca-border/60 dark:border-ca-border/60 light:border-ca-border/80 text-xs text-ca-text-muted',
       className
     )}
     {...props}

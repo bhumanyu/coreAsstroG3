@@ -17,13 +17,13 @@ export const ThemeInterpretationUnavailable: React.FC<ThemeInterpretationUnavail
   return (
     <div
       id={id}
-      className="bg-slate-950/60 border border-slate-800 rounded-xl p-5 text-center space-y-2"
+      className="bg-ca-bg/60 border border-ca-border rounded-xl p-5 text-center space-y-2"
     >
-      <div className="flex items-center justify-center gap-2 text-slate-400 font-serif-astro text-sm font-bold">
+      <div className="flex items-center justify-center gap-2 text-ca-text-muted font-serif-astro text-sm font-bold">
         <AlertCircle className="w-4 h-4 text-amber-400" />
         {t('fullNatal.components.themeEvidence.unavailableTitle', { themeName })}
       </div>
-      <p className="text-xs text-slate-400 max-w-lg mx-auto leading-relaxed">
+      <p className="text-xs text-ca-text-muted max-w-lg mx-auto leading-relaxed">
         {reason ||
           t('fullNatal.components.themeEvidence.unavailableDescription', { themeName })}
       </p>

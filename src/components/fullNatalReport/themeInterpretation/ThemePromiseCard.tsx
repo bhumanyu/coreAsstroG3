@@ -38,12 +38,12 @@ export const ThemePromiseCard: React.FC<ThemePromiseCardProps> = ({
   return (
     <div
       id={id}
-      className="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3.5"
+      className="bg-ca-bg/70 border border-ca-border rounded-xl p-4 space-y-3.5"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-ca-border">
         <div className="flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-indigo-400" />
-          <h4 className="text-sm font-bold font-serif-astro text-slate-100">
+          <ShieldCheck className="w-4 h-4 text-ca-primary" />
+          <h4 className="text-sm font-bold font-serif-astro text-ca-text">
             {title}
           </h4>
         </div>
@@ -59,7 +59,7 @@ export const ThemePromiseCard: React.FC<ThemePromiseCardProps> = ({
         </div>
       </div>
 
-      <p className="text-xs text-slate-300 font-sans leading-relaxed">
+      <p className="text-xs text-ca-text-muted font-sans leading-relaxed">
         {t('fullNatal.components.themeEvidence.natalPromiseDescription')}
       </p>
 
@@ -74,7 +74,7 @@ export const ThemePromiseCard: React.FC<ThemePromiseCardProps> = ({
             <span>({safeSupport.length})</span>
           </div>
           {safeSupport.length > 0 ? (
-            <ul className="space-y-1 text-xs text-slate-300">
+            <ul className="space-y-1 text-xs text-ca-text-muted">
               {safeSupport.map((item, idx) => (
                 <li
                   key={`${item.id}-${idx}`}
@@ -86,7 +86,7 @@ export const ThemePromiseCard: React.FC<ThemePromiseCardProps> = ({
               ))}
             </ul>
           ) : (
-            <p className="text-xs text-slate-400 italic">
+            <p className="text-xs text-ca-text-muted italic">
               {t('fullNatal.components.themeEvidence.noPrimarySupport')}
             </p>
           )}
@@ -101,7 +101,7 @@ export const ThemePromiseCard: React.FC<ThemePromiseCardProps> = ({
             <span>({safeChallenges.length})</span>
           </div>
           {safeChallenges.length > 0 ? (
-            <ul className="space-y-1 text-xs text-slate-300">
+            <ul className="space-y-1 text-xs text-ca-text-muted">
               {safeChallenges.map((item, idx) => (
                 <li
                   key={`${item.id}-${idx}`}
@@ -113,7 +113,7 @@ export const ThemePromiseCard: React.FC<ThemePromiseCardProps> = ({
               ))}
             </ul>
           ) : (
-            <p className="text-xs text-slate-400 italic">
+            <p className="text-xs text-ca-text-muted italic">
               {t('fullNatal.components.themeEvidence.noPrimaryChallenges')}
             </p>
           )}

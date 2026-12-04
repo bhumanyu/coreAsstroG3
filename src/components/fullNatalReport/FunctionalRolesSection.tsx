@@ -44,7 +44,7 @@ export const FunctionalRolesSection: React.FC<FunctionalRolesSectionProps> = ({ 
                       ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20'
                       : isMalefic
                       ? 'bg-rose-500/10 text-rose-300 border-rose-500/20'
-                      : 'bg-slate-800 text-slate-300 border-slate-700'
+                      : 'bg-ca-surface-raised text-ca-text-muted border-ca-border'
                   }`}
                 >
                   {enumLabel(tEnum, 'functionalNature', nature)}
@@ -53,27 +53,27 @@ export const FunctionalRolesSection: React.FC<FunctionalRolesSectionProps> = ({ 
             >
               <div className="space-y-3">
                 <div>
-                  <span className="text-[10px] font-mono-code font-bold uppercase text-indigo-400">{t('fullNatal.components.functionalRoles.ownedHouses')}</span>
-                  <p className="mt-1 text-slate-300">
+                  <span className="text-[10px] font-mono-code font-bold uppercase text-ca-primary">{t('fullNatal.components.functionalRoles.ownedHouses')}</span>
+                  <p className="mt-1 text-ca-text-muted">
                     {item.ownedHouses && item.ownedHouses.length > 0
                       ? item.ownedHouses.map((house: number) => `H${house}`).join(', ')
                       : '—'}
                   </p>
                 </div>
                 <div>
-                  <span className="text-[10px] font-mono-code font-bold uppercase text-indigo-400">{t('fullNatal.components.functionalRoles.specialClassifications')}</span>
+                  <span className="text-[10px] font-mono-code font-bold uppercase text-ca-primary">{t('fullNatal.components.functionalRoles.specialClassifications')}</span>
                   <div className="mt-1">
                     {isYogakaraka ? (
                       <span className="px-2 py-0.5 bg-amber-500/10 text-amber-300 border border-amber-500/20 rounded font-mono-code font-bold text-[10px]">
                         Yogakaraka
                       </span>
-                    ) : <span className="text-slate-500">—</span>}
+                    ) : <span className="text-ca-text-muted">—</span>}
                   </div>
                 </div>
                 {item.evidence && item.evidence.length > 0 ? (
                   <EvidenceList evidence={item.evidence} title={t('fullNatal.components.functionalRoles.evidenceTitle')} />
                 ) : (
-                  <span className="text-slate-500">{t('fullNatal.components.functionalRoles.noEvidence')}</span>
+                  <span className="text-ca-text-muted">{t('fullNatal.components.functionalRoles.noEvidence')}</span>
                 )}
               </div>
             </CollapsibleItem>
