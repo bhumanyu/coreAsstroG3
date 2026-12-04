@@ -28,7 +28,7 @@ export const ReportStatusBadge: React.FC<ReportStatusBadgeProps> = ({ status = '
     case 'UNAVAILABLE':
     default:
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono-code font-bold uppercase tracking-wider bg-slate-800 text-slate-400 border border-slate-700">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono-code font-bold uppercase tracking-wider bg-ca-surface-raised text-ca-text-muted border border-ca-border">
           <XCircle className="w-3 h-3" />
           <span>{enumLabel(tEnum, 'productAvailability', status)}</span>
         </span>

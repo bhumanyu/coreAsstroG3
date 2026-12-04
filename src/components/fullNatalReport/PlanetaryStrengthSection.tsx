@@ -31,18 +31,18 @@ export const PlanetaryStrengthSection: React.FC<PlanetaryStrengthSectionProps> =
             itemId={item.planet}
             title={formatPlanetName(item.planet)}
             trailing={
-              <span className="font-mono-code font-bold text-indigo-300">
+              <span className="font-mono-code font-bold text-ca-primary">
                 {item.calculatedTotal !== undefined ? item.calculatedTotal.toFixed(2) : 'N/A'}
               </span>
             }
           >
             <div className="space-y-3">
               <div>
-                <span className="text-[10px] font-mono-code font-bold uppercase text-indigo-400">{t('fullNatal.components.planetaryStrength.status')}</span>
-                <p className="mt-1 text-slate-300">{item.shadbalaStatus || 'N/A'}</p>
+                <span className="text-[10px] font-mono-code font-bold uppercase text-ca-primary">{t('fullNatal.components.planetaryStrength.status')}</span>
+                <p className="mt-1 text-ca-text-muted">{item.shadbalaStatus || 'N/A'}</p>
               </div>
               <div>
-                <span className="text-[10px] font-mono-code font-bold uppercase text-indigo-400">{t('fullNatal.components.planetaryStrength.meetsMinimum')}</span>
+                <span className="text-[10px] font-mono-code font-bold uppercase text-ca-primary">{t('fullNatal.components.planetaryStrength.meetsMinimum')}</span>
                 <div className="mt-1">
                   {item.meetsMinimum !== undefined ? (
                     item.meetsMinimum ? (
@@ -54,13 +54,13 @@ export const PlanetaryStrengthSection: React.FC<PlanetaryStrengthSectionProps> =
                         <XCircle className="w-3 h-3" /> {t('fullNatal.components.planetaryStrength.no')}
                       </span>
                     )
-                  ) : <span className="text-slate-500">—</span>}
+                  ) : <span className="text-ca-text-muted">—</span>}
                 </div>
               </div>
               {item.components && item.components.length > 0 ? (
                 <EvidenceList evidence={item.components} title={t('fullNatal.components.planetaryStrength.components')} />
               ) : (
-                <span className="text-slate-500">{t('fullNatal.components.planetaryStrength.noComponents')}</span>
+                <span className="text-ca-text-muted">{t('fullNatal.components.planetaryStrength.noComponents')}</span>
               )}
             </div>
           </CollapsibleItem>

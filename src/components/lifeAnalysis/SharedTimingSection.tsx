@@ -23,11 +23,11 @@ export const SharedTimingSection: React.FC<SharedTimingSectionProps> = ({
     <section aria-labelledby="shared-timing-heading" className="space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Clock className="w-5 h-5 text-indigo-400" aria-hidden="true" />
-          <h2 id="shared-timing-heading" className="text-base sm:text-lg font-semibold text-slate-100">
+          <Clock className="w-5 h-5 text-ca-primary" aria-hidden="true" />
+          <h2 id="shared-timing-heading" className="text-base sm:text-lg font-semibold text-ca-text">
             {t('lifeAnalysis.sharedTimingTitle')}
           </h2>
-          <span className="text-xs font-mono-code text-slate-400">
+          <span className="text-xs font-mono-code text-ca-text-muted">
             ({sharedTiming.length})
           </span>
         </div>
@@ -36,7 +36,7 @@ export const SharedTimingSection: React.FC<SharedTimingSectionProps> = ({
           <button
             type="button"
             onClick={onNavigateToDashaTiming}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 border border-indigo-500/20 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-ca-primary/10 hover:bg-ca-primary/20 text-ca-primary border border-ca-primary/20 transition-colors cursor-pointer"
           >
             <span>{t('lifeAnalysis.viewDasha')}</span>
           </button>
@@ -54,15 +54,15 @@ export const SharedTimingSection: React.FC<SharedTimingSectionProps> = ({
               className={`rounded-2xl border p-5 transition-all ${
                 timing.isConflict
                   ? 'bg-amber-950/20 border-amber-500/30'
-                  : 'bg-slate-900/90 border-slate-800'
+                  : 'bg-ca-surface/90 border-ca-border'
               }`}
             >
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/60">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-ca-border/60">
                 <div className="flex items-center gap-2.5">
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono-code uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                  <span className="px-2 py-0.5 rounded text-[10px] font-mono-code uppercase tracking-wider bg-ca-primary/20 text-ca-primary border border-ca-primary/30">
                     {timing.source}
                   </span>
-                  <h3 className="font-semibold text-sm sm:text-base text-slate-200">
+                  <h3 className="font-semibold text-sm sm:text-base text-ca-text">
                     {timing.title}
                   </h3>
                 </div>
@@ -75,13 +75,13 @@ export const SharedTimingSection: React.FC<SharedTimingSectionProps> = ({
                 )}
               </div>
 
-              <p className="mt-3 text-xs sm:text-sm text-slate-300 leading-relaxed font-serif-astro">
+              <p className="mt-3 text-xs sm:text-sm text-ca-text-muted leading-relaxed font-serif-astro">
                 {timing.statement}
               </p>
 
-              <div className="mt-4 pt-3 border-t border-slate-800/60 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="mt-4 pt-3 border-t border-ca-border/60 flex flex-wrap items-center justify-between gap-3 text-xs">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[11px] font-mono-code text-slate-400">
+                  <span className="text-[11px] font-mono-code text-ca-text-muted">
                     {t('lifeAnalysis.impactByDomain')}:
                   </span>
                   {timing.domains.map((d) => (
@@ -97,7 +97,7 @@ export const SharedTimingSection: React.FC<SharedTimingSectionProps> = ({
                   ))}
                 </div>
 
-                <span className="text-[10px] font-mono-code text-slate-500">
+                <span className="text-[10px] font-mono-code text-ca-text-muted">
                   {t('lifeAnalysis.linkedEvidence', { count: timing.evidenceCount })}
                 </span>
               </div>

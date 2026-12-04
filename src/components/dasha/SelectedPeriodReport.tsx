@@ -40,24 +40,24 @@ export interface SelectedPeriodReportProps {
 const ACTIVATION_EFFECT_CLASSES: Record<ActivationEffect | string, string> = {
   ACTIVATES: 'bg-emerald-950/60 border-emerald-800/80 text-emerald-300',
   PARTIALLY_ACTIVATES: 'bg-amber-950/60 border-amber-800/80 text-amber-300',
-  DOES_NOT_ACTIVATE: 'bg-slate-800/60 border-slate-700/80 text-slate-400',
+  DOES_NOT_ACTIVATE: 'bg-ca-surface-raised/60 border-ca-border/80 text-ca-text-muted',
   CHALLENGES: 'bg-rose-950/60 border-rose-800/80 text-rose-300',
-  UNKNOWN: 'bg-slate-800/60 border-slate-700/80 text-slate-400',
-  INSUFFICIENT_DATA: 'bg-slate-800/60 border-slate-700/80 text-slate-400',
-  UNAVAILABLE: 'bg-slate-800/60 border-slate-700/80 text-slate-400'
+  UNKNOWN: 'bg-ca-surface-raised/60 border-ca-border/80 text-ca-text-muted',
+  INSUFFICIENT_DATA: 'bg-ca-surface-raised/60 border-ca-border/80 text-ca-text-muted',
+  UNAVAILABLE: 'bg-ca-surface-raised/60 border-ca-border/80 text-ca-text-muted'
 };
 
 const TEMPORAL_BADGE_CLASSES: Record<'PAST' | 'CURRENT' | 'FUTURE' | 'UNKNOWN', string> = {
-  PAST: 'bg-slate-700/60 border-slate-600/80 text-slate-300',
+  PAST: 'bg-ca-surface-raised/60 border-ca-border/80 text-ca-text-muted',
   CURRENT: 'bg-emerald-950/60 border-emerald-800/80 text-emerald-300',
   FUTURE: 'bg-blue-950/60 border-blue-800/80 text-blue-300',
-  UNKNOWN: 'bg-slate-800/60 border-slate-700/80 text-slate-400'
+  UNKNOWN: 'bg-ca-surface-raised/60 border-ca-border/80 text-ca-text-muted'
 };
 
 const QUALIFICATION_BADGE_CLASSES: Record<ProductQualificationStatus, string> = {
   CANONICAL: 'bg-emerald-950/60 border-emerald-800/80 text-emerald-300',
   PROVISIONAL: 'bg-amber-950/60 border-amber-800/80 text-amber-300',
-  UNAVAILABLE: 'bg-slate-800/60 border-slate-700/80 text-slate-400'
+  UNAVAILABLE: 'bg-ca-surface-raised/60 border-ca-border/80 text-ca-text-muted'
 };
 
 const QUALIFICATION_DESCRIPTIONS: Record<ProductQualificationStatus, string> = {
@@ -106,10 +106,10 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
   return (
     <div className="space-y-6">
       {/* Period Header */}
-      <div className="bg-slate-900/80 border border-indigo-500/20 rounded-2xl p-5 space-y-4">
-        <div className="flex items-center gap-2 border-b border-slate-800/80 pb-3">
-          <Calendar className="w-4 h-4 text-indigo-400" aria-hidden="true" />
-          <span className="text-xs font-mono-code font-bold uppercase tracking-wider text-slate-300">
+      <div className="bg-ca-surface/80 border border-ca-primary/20 rounded-2xl p-5 space-y-4">
+        <div className="flex items-center gap-2 border-b border-ca-border/80 pb-3">
+          <Calendar className="w-4 h-4 text-ca-primary" aria-hidden="true" />
+          <span className="text-xs font-mono-code font-bold uppercase tracking-wider text-ca-text-muted">
             Selected Period Analysis
           </span>
         </div>
@@ -118,10 +118,10 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
           {/* Primary information: MD/AD planets, interval, temporal relation, qualification */}
           <div className="flex items-center justify-between">
             <div className="space-y-1">
-              <div className="text-sm text-slate-300 font-mono-code font-semibold">
+              <div className="text-sm text-ca-text-muted font-mono-code font-semibold">
                 {synthesis.period.mahadashaPlanet} MD → {synthesis.period.antardashaPlanet} AD
               </div>
-              <div className="text-xs text-slate-400 font-mono-code">
+              <div className="text-xs text-ca-text-muted font-mono-code">
                 {formatDate(synthesis.period.interval.start)} – {formatDate(synthesis.period.interval.end)}
               </div>
             </div>
@@ -141,16 +141,16 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
             </div>
           </div>
 
-          <div className="text-xs text-slate-500 font-mono-code">
+          <div className="text-xs text-ca-text-muted font-mono-code">
             Analysis as of: {formatDate(synthesis.period.analysisAsOf)}
           </div>
 
           {/* Expandable Technical Details */}
-          <div className="pt-2 border-t border-slate-800/60">
+          <div className="pt-2 border-t border-ca-border/60">
             <button
               onClick={() => setShowTechnicalDetails(!showTechnicalDetails)}
               aria-expanded={showTechnicalDetails}
-              className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-400 transition-colors"
+              className="flex items-center gap-1.5 text-xs text-ca-text-muted hover:text-ca-text transition-colors"
             >
               {showTechnicalDetails ? (
                 <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
@@ -162,16 +162,16 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
 
             {showTechnicalDetails && (
               <div className="mt-2 space-y-2">
-                <div className="flex items-center justify-between bg-slate-950/40 border border-slate-800 rounded-lg p-2">
-                  <div className="text-xs text-slate-500 font-mono-code">Period ID:</div>
+                <div className="flex items-center justify-between bg-ca-bg/40 border border-ca-border rounded-lg p-2">
+                  <div className="text-xs text-ca-text-muted font-mono-code">Period ID:</div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs text-slate-400 font-mono-code">{synthesis.period.selectedPeriodId}</span>
+                    <span className="text-xs text-ca-text-muted font-mono-code">{synthesis.period.selectedPeriodId}</span>
                     <button
                       onClick={copyPeriodId}
-                      className="p-1 hover:bg-slate-800 rounded transition-colors"
+                      className="p-1 hover:bg-ca-surface-raised rounded transition-colors"
                       title="Copy ID"
                     >
-                      <Copy className="w-3 h-3 text-slate-500" aria-hidden="true" />
+                      <Copy className="w-3 h-3 text-ca-text-muted" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -182,15 +182,15 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
 
         {/* Domain Toggle */}
         {onDomainToggle && (
-          <div className="flex items-center gap-2 pt-2 border-t border-slate-800/60">
-            <span className="text-xs font-mono-code text-slate-400">Show:</span>
+          <div className="flex items-center gap-2 pt-2 border-t border-ca-border/60">
+            <span className="text-xs font-mono-code text-ca-text-muted">Show:</span>
             {(['CAREER', 'WEALTH', 'BOTH'] as const).map(d => (
               <button
                 key={d}
                 onClick={() => onDomainToggle(d)}
                 className={`px-2.5 py-1 rounded text-xs font-mono-code transition-colors ${domainToggle === d
-                  ? 'bg-indigo-600 text-white border border-indigo-500/30'
-                  : 'bg-slate-800 text-slate-400 hover:bg-slate-700 border border-slate-700/60'
+                  ? 'bg-ca-primary text-white border border-ca-primary/30'
+                  : 'bg-ca-surface-raised text-ca-text-muted hover:bg-ca-surface-hover border border-ca-border/60'
                   }`}
               >
                 {d}
@@ -206,14 +206,14 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
       <div data-testid="selected-period-technical-evidence" className="space-y-6">
       {/* Career Section */}
       {showCareer && (
-        <div className="bg-slate-900/80 border border-indigo-500/20 rounded-2xl p-5 space-y-4">
-          <div className="flex items-center gap-2 border-b border-slate-800/80 pb-3">
-            <Activity className="w-4 h-4 text-indigo-400" aria-hidden="true" />
-            <span className="text-xs font-mono-code font-bold uppercase tracking-wider text-slate-300">
+        <div className="bg-ca-surface/80 border border-ca-primary/20 rounded-2xl p-5 space-y-4">
+          <div className="flex items-center gap-2 border-b border-ca-border/80 pb-3">
+            <Activity className="w-4 h-4 text-ca-primary" aria-hidden="true" />
+            <span className="text-xs font-mono-code font-bold uppercase tracking-wider text-ca-text-muted">
               Career Synthesis
             </span>
             <div className="flex items-center gap-2 ml-auto">
-              <span className="text-xs text-slate-500 font-mono-code">
+              <span className="text-xs text-ca-text-muted font-mono-code">
                 Basis: {synthesis.career.qualificationBasis}
               </span>
             </div>
@@ -221,11 +221,11 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
 
           {/* Career unavailable state */}
           {synthesis.provenance.career.status === 'MISSING' && (
-            <div className="bg-slate-800/60 border border-slate-700/80 rounded-lg p-4 flex items-start gap-3">
-              <AlertTriangle className="w-4 h-4 text-slate-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="bg-ca-surface-raised/60 border border-ca-border/80 rounded-lg p-4 flex items-start gap-3">
+              <AlertTriangle className="w-4 h-4 text-ca-text-muted flex-shrink-0 mt-0.5" aria-hidden="true" />
               <div className="text-xs space-y-1">
-                <span className="font-mono-code text-slate-400">Career activation unavailable</span>
-                <span className="text-slate-500 block">
+                <span className="font-mono-code text-ca-text-muted">Career activation unavailable</span>
+                <span className="text-ca-text-muted block">
                   Career domain activation failed or was not provided. This synthesis proceeds with partial domain coverage.
                 </span>
                 {synthesis.career.diagnostics.length > 0 && (
@@ -241,7 +241,7 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
               <AlertTriangle className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
               <div className="text-xs">
                 <span className="font-mono-code text-amber-400">Career qualification unavailable</span>
-                <span className="text-slate-300 ml-2">
+                <span className="text-ca-text-muted ml-2">
                   {synthesis.career.qualificationBasis === 'PROXY_DIRECTION'
                     ? 'Using interim proxy direction (canonical C11 qualification not provided)'
                     : noCanonicalMechanismsDiagnostic?.message
@@ -277,21 +277,21 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
 
       {/* Wealth Section */}
       {showWealth && (
-        <div className="bg-slate-900/80 border border-indigo-500/20 rounded-2xl p-5 space-y-4">
-          <div className="flex items-center gap-2 border-b border-slate-800/80 pb-3">
-            <Activity className="w-4 h-4 text-indigo-400" aria-hidden="true" />
-            <span className="text-xs font-mono-code font-bold uppercase tracking-wider text-slate-300">
+        <div className="bg-ca-surface/80 border border-ca-primary/20 rounded-2xl p-5 space-y-4">
+          <div className="flex items-center gap-2 border-b border-ca-border/80 pb-3">
+            <Activity className="w-4 h-4 text-ca-primary" aria-hidden="true" />
+            <span className="text-xs font-mono-code font-bold uppercase tracking-wider text-ca-text-muted">
               Wealth Synthesis
             </span>
           </div>
 
           {/* Wealth unavailable state */}
           {synthesis.provenance.wealth.status === 'MISSING' && (
-            <div className="bg-slate-800/60 border border-slate-700/80 rounded-lg p-4 flex items-start gap-3">
-              <AlertTriangle className="w-4 h-4 text-slate-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="bg-ca-surface-raised/60 border border-ca-border/80 rounded-lg p-4 flex items-start gap-3">
+              <AlertTriangle className="w-4 h-4 text-ca-text-muted flex-shrink-0 mt-0.5" aria-hidden="true" />
               <div className="text-xs space-y-1">
-                <span className="font-mono-code text-slate-400">Wealth activation unavailable</span>
-                <span className="text-slate-500 block">
+                <span className="font-mono-code text-ca-text-muted">Wealth activation unavailable</span>
+                <span className="text-ca-text-muted block">
                   Wealth domain activation failed or was not provided. This synthesis proceeds with partial domain coverage.
                 </span>
                 {synthesis.wealth.diagnostics.length > 0 && (
@@ -316,10 +316,10 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
       )}
 
       {/* Evidence Section */}
-      <div className="bg-slate-900/80 border border-indigo-500/20 rounded-2xl p-5 space-y-4">
-        <div className="flex items-center gap-2 border-b border-slate-800/80 pb-3">
-          <FileText className="w-4 h-4 text-indigo-400" aria-hidden="true" />
-          <span className="text-xs font-mono-code font-bold uppercase tracking-wider text-slate-300">
+      <div className="bg-ca-surface/80 border border-ca-primary/20 rounded-2xl p-5 space-y-4">
+        <div className="flex items-center gap-2 border-b border-ca-border/80 pb-3">
+          <FileText className="w-4 h-4 text-ca-primary" aria-hidden="true" />
+          <span className="text-xs font-mono-code font-bold uppercase tracking-wider text-ca-text-muted">
             Evidence References ({synthesis.evidence.length})
           </span>
         </div>
@@ -343,12 +343,12 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
 
           <div className="space-y-2">
             {synthesis.missingInputs.map((input, idx) => (
-              <div key={idx} className="bg-slate-950/40 border border-slate-800 rounded-lg p-3">
+              <div key={idx} className="bg-ca-bg/40 border border-ca-border rounded-lg p-3">
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-xs font-mono-code text-slate-400">{enumLabel(tEnum, 'analysisDomain', input.domain)}</span>
+                  <span className="text-xs font-mono-code text-ca-text-muted">{enumLabel(tEnum, 'analysisDomain', input.domain)}</span>
                   <span className="text-xs font-mono-code text-amber-400">{input.code}</span>
                 </div>
-                <div className="text-xs text-slate-300">{input.description}</div>
+                <div className="text-xs text-ca-text-muted">{input.description}</div>
               </div>
             ))}
           </div>
@@ -356,29 +356,29 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
       )}
 
       {/* Provenance */}
-      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-3">
-        <div className="flex items-center gap-2 border-b border-slate-800/80 pb-3">
-          <CheckCircle2 className="w-4 h-4 text-indigo-400" aria-hidden="true" />
-          <span className="text-xs font-mono-code font-bold uppercase tracking-wider text-slate-300">
+      <div className="bg-ca-surface/80 border border-ca-border rounded-2xl p-5 space-y-3">
+        <div className="flex items-center gap-2 border-b border-ca-border/80 pb-3">
+          <CheckCircle2 className="w-4 h-4 text-ca-primary" aria-hidden="true" />
+          <span className="text-xs font-mono-code font-bold uppercase tracking-wider text-ca-text-muted">
             Provenance
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="bg-slate-950/40 border border-slate-800 rounded-lg p-3">
-            <div className="text-xs font-mono-code text-slate-400 mb-1">Career</div>
-            <div className="text-xs text-slate-300">
+          <div className="bg-ca-bg/40 border border-ca-border rounded-lg p-3">
+            <div className="text-xs font-mono-code text-ca-text-muted mb-1">Career</div>
+            <div className="text-xs text-ca-text-muted">
               Status: {enumLabel(tEnum, 'synthesisProvenanceStatus', synthesis.provenance.career.status)}
               {synthesis.provenance.career.version && (
                 <span className="ml-2 font-mono-code">v{synthesis.provenance.career.version}</span>
               )}
             </div>
-            <div className="text-xs text-slate-400 mt-1">
+            <div className="text-xs text-ca-text-muted mt-1">
               Qualification Basis: {enumLabel(tEnum, 'synthesisQualificationBasis', synthesis.provenance.career.qualificationBasis)}
             </div>
             {synthesis.aiExplanation && (
-              <div className="border-t border-slate-800/60 pt-3 space-y-1">
-                <div className="text-xs text-slate-400">
+              <div className="border-t border-ca-border/60 pt-3 space-y-1">
+                <div className="text-xs text-ca-text-muted">
                   {t('selectedPeriodReport.aiStatus')}: {enumLabel(
                     tEnum,
                     'selectedPeriodAiStatus',
@@ -387,10 +387,10 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
                 </div>
                 {synthesis.aiExplanation.kind === 'SUCCESS' ? (
                   <>
-                    <div className="text-xs text-slate-400">
+                    <div className="text-xs text-ca-text-muted">
                       {t('selectedPeriodReport.aiTask')}: {synthesis.aiExplanation.task}
                     </div>
-                    <div className="text-xs text-slate-400">
+                    <div className="text-xs text-ca-text-muted">
                       {t('selectedPeriodReport.aiProvider')}: {synthesis.aiExplanation.providerName} ({synthesis.aiExplanation.providerKind})
                     </div>
                     {synthesis.aiExplanation.providerKind === 'LOCAL_RULES' && (
@@ -405,11 +405,11 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
                       explanation={synthesis.aiExplanation}
                       deterministicAnalysisAvailable
                     />
-                    <div className="text-xs text-slate-400">{synthesis.aiExplanation.message}</div>
+                    <div className="text-xs text-ca-text-muted">{synthesis.aiExplanation.message}</div>
                   </>
                 )}
                 {synthesis.aiExplanation.warnings.length > 0 && (
-                  <ul className="list-disc pl-5 text-xs text-slate-400">
+                  <ul className="list-disc pl-5 text-xs text-ca-text-muted">
                     {synthesis.aiExplanation.warnings.map((warning, index) => (
                       <li key={`${index}:${warning}`}>
                         {localizeWarning(warning)}
@@ -418,19 +418,19 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
                   </ul>
                 )}
                 {synthesis.aiExplanation.kind === 'SUCCESS' && synthesis.aiExplanation.unresolvedQuestions.length > 0 && (
-                  <ul className="list-disc pl-5 text-xs text-slate-400">
+                  <ul className="list-disc pl-5 text-xs text-ca-text-muted">
                     {synthesis.aiExplanation.unresolvedQuestions.map((question, index) => <li key={`${index}:${question}`}>{question}</li>)}
                   </ul>
                 )}
                 {synthesis.aiExplanation.kind === 'SUCCESS' && (
                   <>
                     {synthesis.aiExplanation.triggeredRuleIds.length > 0 && (
-                      <div className="text-xs text-slate-400">
+                      <div className="text-xs text-ca-text-muted">
                         {t('selectedPeriodReport.triggeredRules')}: {synthesis.aiExplanation.triggeredRuleIds.join(', ')}
                       </div>
                     )}
                     {[...synthesis.aiExplanation.supportingEvidence, ...synthesis.aiExplanation.challengingEvidence].length > 0 && (
-                      <div className="text-xs text-slate-400">
+                      <div className="text-xs text-ca-text-muted">
                         {t('selectedPeriodReport.aiEvidenceReferences')}: {[...synthesis.aiExplanation.supportingEvidence, ...synthesis.aiExplanation.challengingEvidence]
                           .map((item) => item.referenceId ?? item.evidence.id)
                           .join(', ')}
@@ -445,9 +445,9 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
             )}
           </div>
 
-          <div className="bg-slate-950/40 border border-slate-800 rounded-lg p-3">
-            <div className="text-xs font-mono-code text-slate-400 mb-1">Wealth</div>
-            <div className="text-xs text-slate-300">
+          <div className="bg-ca-bg/40 border border-ca-border rounded-lg p-3">
+            <div className="text-xs font-mono-code text-ca-text-muted mb-1">Wealth</div>
+            <div className="text-xs text-ca-text-muted">
               Status: {enumLabel(tEnum, 'synthesisProvenanceStatus', synthesis.provenance.wealth.status)}
               {synthesis.provenance.wealth.version && (
                 <span className="ml-2 font-mono-code">v{synthesis.provenance.wealth.version}</span>
@@ -493,15 +493,15 @@ const SelectedPeriodSummary: React.FC<{
   return (
     <section
       aria-label={t(explanation ? 'selectedPeriodAi.explanationLabel' : 'selectedPeriodReport.summary')}
-      className="bg-slate-900/80 border border-indigo-500/20 rounded-2xl p-5 space-y-4"
+      className="bg-ca-surface/80 border border-ca-primary/20 rounded-2xl p-5 space-y-4"
     >
-      <h2 className="text-xs font-mono-code font-bold uppercase tracking-wider text-slate-300">
+      <h2 className="text-xs font-mono-code font-bold uppercase tracking-wider text-ca-text-muted">
         {explanation
           ? t('selectedPeriodAi.explanationLabel')
           : t('selectedPeriodReport.summary')}
       </h2>
       {explanation && (
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-ca-text-muted">
           {t('selectedPeriodReport.aiPreliminaryNote')}
         </p>
       )}
@@ -511,7 +511,7 @@ const SelectedPeriodSummary: React.FC<{
           deterministicAnalysisAvailable
         />
       )}
-      <div className="text-sm text-slate-200 leading-relaxed">
+      <div className="text-sm text-ca-text leading-relaxed">
         {explanation?.conclusion ?? t('selectedPeriodReport.conclusionUnavailable')}
       </div>
 
@@ -546,13 +546,13 @@ const SelectedPeriodSummary: React.FC<{
       )}
 
       {(showCareer || showWealth) && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-slate-800/60 pt-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-ca-border/60 pt-3">
           {showCareer && (
             <div>
-              <div className="text-xs text-slate-400 font-mono-code">
+              <div className="text-xs text-ca-text-muted font-mono-code">
                 {t('selectedPeriodReport.careerActivation')}
               </div>
-              <div className="text-xs text-slate-300">
+              <div className="text-xs text-ca-text-muted">
                 {synthesis.career.expressions.length > 0
                   ? [...new Set(synthesis.career.expressions.map((expression) =>
                     enumLabel(tEnum, 'activationEffect', expression.status)
@@ -563,10 +563,10 @@ const SelectedPeriodSummary: React.FC<{
           )}
           {showWealth && (
             <div>
-              <div className="text-xs text-slate-400 font-mono-code">
+              <div className="text-xs text-ca-text-muted font-mono-code">
                 {t('selectedPeriodReport.wealthActivation')}
               </div>
-              <ul className="text-xs text-slate-300 space-y-1">
+              <ul className="text-xs text-ca-text-muted space-y-1">
                 {Object.values(synthesis.wealth.dimensions).map((dimension) => (
                   <li key={dimension.dimension}>
                     {enumLabel(tEnum, 'wealthDimension', dimension.dimension)}: {enumLabel(tEnum, 'activationEffect', dimension.effect)}
@@ -583,8 +583,8 @@ const SelectedPeriodSummary: React.FC<{
 
 const SummaryList: React.FC<{ readonly title: string; readonly items: readonly string[] }> = ({ title, items }) => (
   <div className="space-y-1">
-    <h3 className="text-xs font-mono-code text-slate-400">{title}</h3>
-    <ul className="list-disc pl-5 space-y-1 text-xs text-slate-300">
+    <h3 className="text-xs font-mono-code text-ca-text-muted">{title}</h3>
+    <ul className="list-disc pl-5 space-y-1 text-xs text-ca-text-muted">
       {items.map((item, index) => <li key={`${index}:${item}`}>{item}</li>)}
     </ul>
   </div>
@@ -595,19 +595,19 @@ const ExpressionRow: React.FC<{ readonly expression: ProductSynthesisCareerExpre
   const effectClass = ACTIVATION_EFFECT_CLASSES[expression.status] || ACTIVATION_EFFECT_CLASSES.UNAVAILABLE;
 
   return (
-    <div className="bg-slate-950/40 border border-slate-800 rounded-lg p-3 space-y-2">
+    <div className="bg-ca-bg/40 border border-ca-border rounded-lg p-3 space-y-2">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-mono-code text-slate-400">{expression.expressionRefKey}</span>
+        <span className="text-xs font-mono-code text-ca-text-muted">{expression.expressionRefKey}</span>
         <div className={`flex items-center gap-1.5 px-2 py-0.5 rounded border text-[10px] font-mono-code ${effectClass}`}>
           <span>{enumLabel(tEnum, 'activationEffect', expression.status)}</span>
         </div>
       </div>
 
-      <div className="text-xs text-slate-400">
+      <div className="text-xs text-ca-text-muted">
         Levels: {expression.linkedLevels.map((level) => enumLabel(tEnum, 'dashaLevel', level)).join(' → ')}
       </div>
 
-      <div className="text-xs text-slate-500">
+      <div className="text-xs text-ca-text-muted">
         Qualification: {enumLabel(tEnum, 'synthesisQualificationBasis', expression.qualificationBasis)}
         {expression.matchBasis && ` • Match: ${expression.matchBasis}`}
       </div>
@@ -624,28 +624,28 @@ const WealthDimensionRow: React.FC<{ readonly dimension: ProductSynthesisWealthD
   const effectClass = ACTIVATION_EFFECT_CLASSES[dimension.effect] || ACTIVATION_EFFECT_CLASSES.UNAVAILABLE;
 
   return (
-    <div className="bg-slate-950/40 border border-slate-800 rounded-lg p-3 space-y-2">
+    <div className="bg-ca-bg/40 border border-ca-border rounded-lg p-3 space-y-2">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-mono-code text-slate-400">{enumLabel(tEnum, 'wealthDimension', dimension.dimension)}</span>
+        <span className="text-xs font-mono-code text-ca-text-muted">{enumLabel(tEnum, 'wealthDimension', dimension.dimension)}</span>
         <div className={`flex items-center gap-1.5 px-2 py-0.5 rounded border text-[10px] font-mono-code ${effectClass}`}>
           <span>{enumLabel(tEnum, 'activationEffect', dimension.effect)}</span>
         </div>
       </div>
 
-      <div className="text-xs text-slate-400">
+      <div className="text-xs text-ca-text-muted">
         Levels: {dimension.linkedLevels.map((level) => enumLabel(tEnum, 'dashaLevel', level)).join(' → ')}
       </div>
 
-      <div className="text-xs text-slate-500">
+      <div className="text-xs text-ca-text-muted">
         Data Status: {enumLabel(tEnum, 'wealthActivationDataStatus', dimension.dataStatus)}
       </div>
 
       {dimension.linkageTrace.length > 0 && (
-        <ul aria-label={`${enumLabel(tEnum, 'wealthDimension', dimension.dimension)} Wealth activation linkage trace`} className="space-y-1 border-t border-slate-800 pt-2">
+        <ul aria-label={`${enumLabel(tEnum, 'wealthDimension', dimension.dimension)} Wealth activation linkage trace`} className="space-y-1 border-t border-ca-border pt-2">
           {dimension.linkageTrace.map((trace, index) => (
             <li
               key={`${trace.level}:${trace.dashaRuleReference.ruleId}:${trace.promiseEvidenceId}:${trace.matchedHouse}:${index}`}
-              className="text-xs text-slate-400"
+              className="text-xs text-ca-text-muted"
             >
               {trace.promiseEvidenceId} linked by {enumLabel(tEnum, 'dashaLevel', trace.level)} rule {trace.dashaRuleReference.ruleId}
               {' '}({trace.dashaRuleReference.source}) at house {trace.matchedHouse}
@@ -664,28 +664,28 @@ const WealthDimensionRow: React.FC<{ readonly dimension: ProductSynthesisWealthD
 const EvidenceReference: React.FC<{ readonly reference: ProductSynthesisEvidenceReference }> = ({ reference }) => {
   const { t: tEnum } = useTranslation('enums');
   return (
-    <div className="bg-slate-950/40 border border-slate-800 rounded-lg p-2.5 space-y-1">
+    <div className="bg-ca-bg/40 border border-ca-border rounded-lg p-2.5 space-y-1">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-mono-code text-slate-400" title={reference.stage}>{enumLabel(tEnum, 'analysisDomain', reference.stage)}</span>
+        <span className="text-xs font-mono-code text-ca-text-muted" title={reference.stage}>{enumLabel(tEnum, 'analysisDomain', reference.stage)}</span>
         {reference.classification && (
-          <span className="text-[10px] font-mono-code text-slate-500">{enumLabel(tEnum, 'evidenceClassification', reference.classification)}</span>
+          <span className="text-[10px] font-mono-code text-ca-text-muted">{enumLabel(tEnum, 'evidenceClassification', reference.classification)}</span>
         )}
       </div>
 
       {reference.evidenceId && (
-        <div className="text-xs text-slate-300 font-mono-code truncate">{reference.evidenceId}</div>
+        <div className="text-xs text-ca-text-muted font-mono-code truncate">{reference.evidenceId}</div>
       )}
 
       {reference.ruleId && (
-        <div className="text-xs text-slate-400 font-mono-code">Rule: {reference.ruleId}</div>
+        <div className="text-xs text-ca-text-muted font-mono-code">Rule: {reference.ruleId}</div>
       )}
 
       {reference.source && (
-        <div className="text-xs text-slate-500">{reference.source}</div>
+        <div className="text-xs text-ca-text-muted">{reference.source}</div>
       )}
 
       {reference.provenanceStage && (
-        <div className="text-[10px] text-slate-600 font-mono-code" title={reference.provenanceStage}>
+        <div className="text-[10px] text-ca-text-muted font-mono-code" title={reference.provenanceStage}>
           {enumLabel(tEnum, 'evidenceProvenanceStage', reference.provenanceStage)}
         </div>
       )}
@@ -705,7 +705,7 @@ const DiagnosticsList: React.FC<{
             <AlertTriangle className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-amber-400" aria-hidden="true" />
             <div>
               <span className="font-mono-code text-amber-400">{diag.code}</span>
-              <p className="text-slate-300 mt-0.5">{diag.message}</p>
+              <p className="text-ca-text-muted mt-0.5">{diag.message}</p>
             </div>
           </li>
         ))}
@@ -720,7 +720,7 @@ const DiagnosticsList: React.FC<{
           <AlertTriangle className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" aria-hidden="true" />
           <div>
             <span className="font-mono-code">{diag.code}: </span>
-            <span className="text-slate-300">{diag.message}</span>
+            <span className="text-ca-text-muted">{diag.message}</span>
           </div>
         </div>
       ))}

@@ -26,11 +26,11 @@ export const ThemeMetadataCard: React.FC<ThemeMetadataCardProps> = ({
   return (
     <details
       id={id}
-      className="bg-slate-950/40 border border-slate-800/60 rounded-xl p-3.5 space-y-3 group text-xs"
+      className="bg-ca-bg/40 border border-ca-border/60 rounded-xl p-3.5 space-y-3 group text-xs"
     >
-      <summary className="cursor-pointer font-mono-code text-xs text-slate-400 hover:text-slate-200 flex items-center justify-between select-none">
+      <summary className="cursor-pointer font-mono-code text-xs text-ca-text-muted hover:text-ca-text flex items-center justify-between select-none">
         <span className="flex items-center gap-1.5 font-bold uppercase">
-          <Terminal className="w-3.5 h-3.5 text-indigo-400" />
+          <Terminal className="w-3.5 h-3.5 text-ca-primary" />
           <ChevronRight className="w-3.5 h-3.5 group-open:rotate-90 transition-transform" />
           {t('theme.metadata.title')}
         </span>
@@ -48,37 +48,37 @@ export const ThemeMetadataCard: React.FC<ThemeMetadataCardProps> = ({
         </span>
       </summary>
 
-      <div className="pt-3 border-t border-slate-800/60 space-y-3 font-mono-code text-[11px]">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-slate-300">
-          <div className="bg-slate-900/80 p-2 rounded border border-slate-800">
-            <span className="text-slate-500 block text-[10px]">{t('theme.metadata.evaluatedRules')}</span>
-            <span className="text-sm font-bold text-slate-100">{metadata.evaluatedRulesCount}</span>
+      <div className="pt-3 border-t border-ca-border/60 space-y-3 font-mono-code text-[11px]">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-ca-text-muted">
+          <div className="bg-ca-surface/80 p-2 rounded border border-ca-border">
+            <span className="text-ca-text-muted block text-[10px]">{t('theme.metadata.evaluatedRules')}</span>
+            <span className="text-sm font-bold text-ca-text">{metadata.evaluatedRulesCount}</span>
           </div>
-          <div className="bg-slate-900/80 p-2 rounded border border-slate-800">
-            <span className="text-slate-500 block text-[10px]">{t('theme.metadata.triggeredRules')}</span>
+          <div className="bg-ca-surface/80 p-2 rounded border border-ca-border">
+            <span className="text-ca-text-muted block text-[10px]">{t('theme.metadata.triggeredRules')}</span>
             <span className="text-sm font-bold text-emerald-400">{metadata.triggeredRulesCount}</span>
           </div>
-          <div className="bg-slate-900/80 p-2 rounded border border-slate-800">
-            <span className="text-slate-500 block text-[10px]">{t('theme.metadata.evidenceItems')}</span>
-            <span className="text-sm font-bold text-indigo-300">{metadata.evidenceItemCount}</span>
+          <div className="bg-ca-surface/80 p-2 rounded border border-ca-border">
+            <span className="text-ca-text-muted block text-[10px]">{t('theme.metadata.evidenceItems')}</span>
+            <span className="text-sm font-bold text-ca-primary">{metadata.evidenceItemCount}</span>
           </div>
-          <div className="bg-slate-900/80 p-2 rounded border border-slate-800">
-            <span className="text-slate-500 block text-[10px]">{t('theme.metadata.vargaStatus')}</span>
-            <span className="text-sm font-bold text-slate-200">{metadata.vargaConfirmationStatus}</span>
+          <div className="bg-ca-surface/80 p-2 rounded border border-ca-border">
+            <span className="text-ca-text-muted block text-[10px]">{t('theme.metadata.vargaStatus')}</span>
+            <span className="text-sm font-bold text-ca-text">{metadata.vargaConfirmationStatus}</span>
           </div>
         </div>
 
         {/* Represented Families */}
         {metadata.evidenceFamiliesRepresented && metadata.evidenceFamiliesRepresented.length > 0 && (
           <div className="space-y-1">
-            <span className="text-slate-400 text-[10px] uppercase font-semibold">
+            <span className="text-ca-text-muted text-[10px] uppercase font-semibold">
               {t('theme.metadata.evidenceFamilies', { count: metadata.evidenceFamiliesRepresented.length })}
             </span>
             <div className="flex flex-wrap gap-1">
               {metadata.evidenceFamiliesRepresented.map((fam, idx) => (
                 <span
                   key={idx}
-                  className="bg-slate-900 text-slate-300 px-1.5 py-0.5 rounded border border-slate-800 text-[10px]"
+                  className="bg-ca-surface text-ca-text-muted px-1.5 py-0.5 rounded border border-ca-border text-[10px]"
                 >
                   {fam}
                 </span>

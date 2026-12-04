@@ -120,16 +120,16 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
 
   return (
     <section className="space-y-5">
-      <div className="bg-slate-900/90 border border-indigo-500/20 rounded-2xl p-5 shadow-lg">
+      <div className="bg-ca-surface/90 border border-ca-primary/20 rounded-2xl p-5 shadow-lg">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-3">
-            <div className="w-11 h-11 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center">
-              <Brain className="w-5 h-5 text-indigo-400" />
+            <div className="w-11 h-11 rounded-xl bg-ca-primary/10 border border-ca-primary/20 flex items-center justify-center">
+              <Brain className="w-5 h-5 text-ca-primary" />
             </div>
 
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-semibold text-slate-100">
+                <h2 className="text-lg font-semibold text-ca-text">
                   {tReports('reasoning.aiTitle')}
                 </h2>
 
@@ -138,7 +138,7 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
                 </span>
               </div>
 
-              <p className="text-sm text-slate-400 mt-1">
+              <p className="text-sm text-ca-text-muted mt-1">
                 {tReports('reasoning.aiDescription')}
               </p>
             </div>
@@ -163,8 +163,8 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
                     ? 'opacity-60 cursor-not-allowed'
                     : 'cursor-pointer',
                   active
-                    ? 'border-indigo-500/60 bg-indigo-500/10 text-indigo-200'
-                    : 'border-slate-800 bg-slate-950/50 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                    ? 'border-ca-primary/60 bg-ca-primary/10 text-ca-primary'
+                    : 'border-ca-border bg-ca-bg/50 text-ca-text-muted hover:border-ca-border-hover hover:text-ca-text'
                 ].join(' ')}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -173,11 +173,11 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
                   </span>
 
                   {active && (
-                    <CheckCircle2 className="w-4 h-4 text-indigo-400" />
+                    <CheckCircle2 className="w-4 h-4 text-ca-primary" />
                   )}
                 </div>
 
-                <p className="text-[11px] leading-relaxed mt-1 text-slate-500">
+                <p className="text-[11px] leading-relaxed mt-1 text-ca-text-muted">
                   {option.description}
                 </p>
               </button>
@@ -233,7 +233,7 @@ const AiExplanationResultView: React.FC<AiExplanationResultViewProps> = ({
   };
   if (result.kind === 'ERROR') {
     return (
-      <div className="bg-slate-900/90 border border-rose-500/20 rounded-2xl p-5">
+      <div className="bg-ca-surface/90 border border-rose-500/20 rounded-2xl p-5">
         <AiExplanationStatusAxes
           explanation={result}
           deterministicAnalysisAvailable
@@ -242,18 +242,18 @@ const AiExplanationResultView: React.FC<AiExplanationResultViewProps> = ({
           <AlertCircle className="w-5 h-5 text-rose-400 mt-0.5" />
 
           <div>
-            <h3 className="font-semibold text-slate-100">
+            <h3 className="font-semibold text-ca-text">
               {tReports('ai.unavailable')}
             </h3>
 
-            <p className="text-sm text-slate-400 mt-1">
+            <p className="text-sm text-ca-text-muted mt-1">
               {result.message}
             </p>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-ca-text-muted">
               {tReports('selectedPeriodReport.aiTask')}: {result.task}
             </p>
             {(result.providerName || result.routingMode) && (
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-ca-text-muted">
                 {result.providerName && tReports('lifeAnalysis.aiProvider', {
                   provider: result.providerKind
                     ? `${result.providerName} (${result.providerKind})`
@@ -308,7 +308,7 @@ const AiExplanationSuccessView: React.FC<AiExplanationSuccessViewProps> = ({
   };
   return (
     <div className="space-y-4">
-      <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5">
+      <div className="bg-ca-surface/90 border border-ca-border rounded-2xl p-5">
         <AiExplanationStatusAxes
           explanation={result}
           deterministicAnalysisAvailable
@@ -319,7 +319,7 @@ const AiExplanationSuccessView: React.FC<AiExplanationSuccessViewProps> = ({
               ? <TriangleAlert className="w-5 h-5 text-amber-400" />
               : <CheckCircle2 className="w-5 h-5 text-emerald-400" />}
 
-            <h3 className="font-semibold text-slate-100">
+            <h3 className="font-semibold text-ca-text">
               {tReports('reasoning.aiTitle')}
             </h3>
           </div>
@@ -329,24 +329,24 @@ const AiExplanationSuccessView: React.FC<AiExplanationSuccessViewProps> = ({
           </span>
         </div>
 
-        <div className="mt-4 rounded-xl bg-slate-950/70 border border-slate-800 p-4">
+        <div className="mt-4 rounded-xl bg-ca-bg/70 border border-ca-border p-4">
           <div className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-purple-300">
             {tReports('ai.explanation')}
           </div>
-          <p className="text-sm leading-7 text-slate-200">
+          <p className="text-sm leading-7 text-ca-text">
             {result.conclusion}
           </p>
         </div>
 
         <div className="mt-4 flex flex-wrap gap-2 text-[10px] font-mono-code">
-          <span className="px-2 py-1 rounded-md bg-slate-800 text-slate-300">
+          <span className="px-2 py-1 rounded-md bg-ca-surface-raised text-ca-text-muted">
             {tReports('selectedPeriodReport.aiTask')}: {result.task}
           </span>
-          <span className="px-2 py-1 rounded-md bg-indigo-500/10 border border-indigo-500/20 text-indigo-300">
+          <span className="px-2 py-1 rounded-md bg-ca-primary/10 border border-ca-primary/20 text-ca-primary">
             {tReports('lifeAnalysis.aiProvider', { provider: `${result.providerName} (${result.providerKind})` })}
           </span>
 
-          <span className="px-2 py-1 rounded-md bg-slate-800 text-slate-400">
+          <span className="px-2 py-1 rounded-md bg-ca-surface-raised text-ca-text-muted">
             {tReports('lifeAnalysis.aiMode', { mode: result.routingMode })}
           </span>
 
@@ -356,12 +356,12 @@ const AiExplanationSuccessView: React.FC<AiExplanationSuccessViewProps> = ({
             </span>
           )}
           {result.model && (
-            <span className="px-2 py-1 rounded-md bg-slate-800 text-slate-400">
+            <span className="px-2 py-1 rounded-md bg-ca-surface-raised text-ca-text-muted">
               {tReports('lifeAnalysis.aiModel', { model: result.model })}
             </span>
           )}
           {result.promptVersion && (
-            <span className="px-2 py-1 rounded-md bg-slate-800 text-slate-400">
+            <span className="px-2 py-1 rounded-md bg-ca-surface-raised text-ca-text-muted">
               {tReports('lifeAnalysis.aiPromptVersion', { version: result.promptVersion })}
             </span>
           )}
@@ -389,11 +389,11 @@ const AiExplanationSuccessView: React.FC<AiExplanationSuccessViewProps> = ({
       )}
 
       {result.unresolvedQuestions.length > 0 && (
-        <div className="bg-slate-900/90 border border-amber-500/20 rounded-2xl p-5">
+        <div className="bg-ca-surface/90 border border-amber-500/20 rounded-2xl p-5">
           <div className="flex items-center gap-2">
             <TriangleAlert className="w-4 h-4 text-amber-400" />
 
-            <h3 className="font-semibold text-slate-100">
+            <h3 className="font-semibold text-ca-text">
               {tReports('lifeAnalysis.aiUnresolvedReferences')}
             </h3>
           </div>
@@ -402,7 +402,7 @@ const AiExplanationSuccessView: React.FC<AiExplanationSuccessViewProps> = ({
             {result.unresolvedQuestions.map((question) => (
               <li
                 key={question}
-                className="flex items-start gap-2 text-sm text-slate-400"
+                className="flex items-start gap-2 text-sm text-ca-text-muted"
               >
                 <ChevronRight className="w-4 h-4 mt-0.5 text-amber-400 shrink-0" />
                   <span>{localizeQuestion(question)}</span>
@@ -413,11 +413,11 @@ const AiExplanationSuccessView: React.FC<AiExplanationSuccessViewProps> = ({
       )}
 
       {result.warnings.length > 0 && (
-        <div className="bg-slate-900/90 border border-amber-500/20 rounded-2xl p-5">
+        <div className="bg-ca-surface/90 border border-amber-500/20 rounded-2xl p-5">
           <div className="flex items-center gap-2">
             <TriangleAlert className="w-4 h-4 text-amber-400" />
 
-            <h3 className="font-semibold text-slate-100">
+            <h3 className="font-semibold text-ca-text">
               {tReports('ai.warnings')}
             </h3>
           </div>
@@ -426,7 +426,7 @@ const AiExplanationSuccessView: React.FC<AiExplanationSuccessViewProps> = ({
             {result.warnings.map((warning) => (
               <li
                 key={warning}
-                className="text-sm text-slate-400"
+                className="text-sm text-ca-text-muted"
               >
                 {localizeWarning(warning)}
               </li>

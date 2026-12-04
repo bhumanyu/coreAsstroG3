@@ -28,7 +28,7 @@ export interface SelectedPeriodSectionProps {
 }
 
 const TEMPORAL_BADGE_CLASSES: Record<ProductTemporalRelation, string> = {
-  PAST: 'bg-slate-700/60 border-slate-600/80 text-slate-300',
+  PAST: 'bg-ca-surface-raised/60 border-ca-border/80 text-ca-text-muted',
   CURRENT: 'bg-emerald-950/60 border-emerald-800/80 text-emerald-300',
   FUTURE: 'bg-blue-950/60 border-blue-800/80 text-blue-300',
   UNKNOWN: 'bg-amber-950/60 border-amber-800/80 text-amber-300'
@@ -100,17 +100,17 @@ export const SelectedPeriodSection: React.FC<SelectedPeriodSectionProps> = ({
   };
 
   return (
-    <div className="bg-slate-900/80 border border-indigo-500/20 rounded-2xl p-5 space-y-4">
-      <div className="flex items-center gap-2 border-b border-slate-800/80 pb-3">
-        <Calendar className="w-4 h-4 text-indigo-400" aria-hidden="true" />
-        <span className="text-xs font-mono-code font-bold uppercase tracking-wider text-slate-300">
+    <div className="bg-ca-surface/80 border border-ca-primary/20 rounded-2xl p-5 space-y-4">
+      <div className="flex items-center gap-2 border-b border-ca-border/80 pb-3">
+        <Calendar className="w-4 h-4 text-ca-primary" aria-hidden="true" />
+        <span className="text-xs font-mono-code font-bold uppercase tracking-wider text-ca-text-muted">
           {t('selection.title')}
         </span>
       </div>
 
       <div className="space-y-4">
         {viewModel.status === 'EMPTY' && (
-          <div role="status" className="text-sm text-slate-300">{t('selection.empty')}</div>
+          <div role="status" className="text-sm text-ca-text-muted">{t('selection.empty')}</div>
         )}
 
         <fieldset disabled={isSubmitting || viewModel.status !== 'READY'}>
@@ -118,14 +118,14 @@ export const SelectedPeriodSection: React.FC<SelectedPeriodSectionProps> = ({
 
           {/* Mahadasha Select */}
           <div className="space-y-2">
-            <label htmlFor="mahadasha-select" className="text-xs font-mono-code text-slate-400">
+            <label htmlFor="mahadasha-select" className="text-xs font-mono-code text-ca-text-muted">
               {t('selection.mahadashaLabel')}
             </label>
             <select
               id="mahadasha-select"
               value={selectedMahadashaId}
               onChange={handleMahadashaChange}
-              className="w-full bg-slate-950/60 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500/50 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full bg-ca-bg/60 border border-ca-border rounded-lg px-3 py-2 text-sm text-ca-text focus:outline-none focus:ring-2 focus:ring-ca-primary/50 focus:border-ca-primary/50 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <option value="">{t('selection.selectMahadasha')}</option>
               {options.mahadashas.map(md => (
@@ -144,7 +144,7 @@ export const SelectedPeriodSection: React.FC<SelectedPeriodSectionProps> = ({
 
           {/* Antardasha Select */}
           <div className="space-y-2">
-            <label htmlFor="antardasha-select" className="text-xs font-mono-code text-slate-400">
+            <label htmlFor="antardasha-select" className="text-xs font-mono-code text-ca-text-muted">
               {t('selection.antardashaLabel')}
             </label>
             <select
@@ -152,7 +152,7 @@ export const SelectedPeriodSection: React.FC<SelectedPeriodSectionProps> = ({
               value={selectedAntardashaId}
               onChange={handleAntardashaChange}
               disabled={!selectedMahadashaId || isSubmitting}
-              className="w-full bg-slate-950/60 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500/50 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full bg-ca-bg/60 border border-ca-border rounded-lg px-3 py-2 text-sm text-ca-text focus:outline-none focus:ring-2 focus:ring-ca-primary/50 focus:border-ca-primary/50 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <option value="">
                 {selectedMahadashaId ? t('selection.selectAntardasha') : t('selection.selectMahadashaFirst')}
@@ -184,19 +184,19 @@ export const SelectedPeriodSection: React.FC<SelectedPeriodSectionProps> = ({
               <AlertCircle className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{t('selection.unavailablePeriods')}</span>
             </div>
-            <ul className="space-y-1 text-xs text-slate-300">
+            <ul className="space-y-1 text-xs text-ca-text-muted">
               {options.mahadashas.filter(md => !md.valid).map(md => (
                 <li key={md.id}>
                   <span className="font-mono-code text-amber-400">{md.planet} MD:</span>{' '}
                   {md.diagnostics.map(mapDiagnosticToExplanation).join(', ')}
-                  <span className="text-slate-500 ml-1">({md.diagnostics.join(', ')})</span>
+                  <span className="text-ca-text-muted ml-1">({md.diagnostics.join(', ')})</span>
                 </li>
               ))}
               {selectedMahadasha && selectedMahadasha.antardashas.filter(ad => !ad.valid).map(ad => (
                 <li key={ad.id}>
                   <span className="font-mono-code text-amber-400">{ad.planet} AD:</span>{' '}
                   {ad.diagnostics.map(mapDiagnosticToExplanation).join(', ')}
-                  <span className="text-slate-500 ml-1">({ad.diagnostics.join(', ')})</span>
+                  <span className="text-ca-text-muted ml-1">({ad.diagnostics.join(', ')})</span>
                 </li>
               ))}
             </ul>
@@ -205,9 +205,9 @@ export const SelectedPeriodSection: React.FC<SelectedPeriodSectionProps> = ({
 
         {/* Selected Period Info */}
         {selectedMahadasha && selectedAntardasha && (
-          <div className="bg-slate-950/40 border border-slate-800 rounded-lg p-3 space-y-2">
+          <div className="bg-ca-bg/40 border border-ca-border rounded-lg p-3 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-mono-code text-slate-400">{t('selection.selectedPeriod')}</span>
+              <span className="text-xs font-mono-code text-ca-text-muted">{t('selection.selectedPeriod')}</span>
               <div
                 className={`flex items-center gap-1.5 px-2 py-0.5 rounded border text-[10px] font-mono-code ${TEMPORAL_BADGE_CLASSES[selectedAntardasha.temporalRelation]}`}
               >
@@ -215,11 +215,11 @@ export const SelectedPeriodSection: React.FC<SelectedPeriodSectionProps> = ({
                 <span>{enumLabel(tEnum, 'temporalRelation', selectedAntardasha.temporalRelation)}</span>
               </div>
             </div>
-            <div className="text-sm text-slate-200">
+            <div className="text-sm text-ca-text">
               <span className="font-semibold">{selectedMahadasha.planet}</span> MD →{' '}
               <span className="font-semibold">{selectedAntardasha.planet}</span> AD
             </div>
-            <div className="text-xs text-slate-400 font-mono-code">
+            <div className="text-xs text-ca-text-muted font-mono-code">
               {formatDate(selectedAntardasha.start)} UTC - {formatDate(selectedAntardasha.end)} UTC
             </div>
             {(!selectedMahadasha.valid || !selectedAntardasha.valid) && (
@@ -229,14 +229,14 @@ export const SelectedPeriodSection: React.FC<SelectedPeriodSectionProps> = ({
                   {!selectedMahadasha.valid && (
                     <>
                       MD: {selectedMahadasha.diagnostics.map(mapDiagnosticToExplanation).join(', ')}
-                      <span className="text-slate-500"> ({selectedMahadasha.diagnostics.join(', ')})</span>
+                      <span className="text-ca-text-muted"> ({selectedMahadasha.diagnostics.join(', ')})</span>
                       {' '}
                     </>
                   )}
                   {!selectedAntardasha.valid && (
                     <>
                       AD: {selectedAntardasha.diagnostics.map(mapDiagnosticToExplanation).join(', ')}
-                      <span className="text-slate-500"> ({selectedAntardasha.diagnostics.join(', ')})</span>
+                      <span className="text-ca-text-muted"> ({selectedAntardasha.diagnostics.join(', ')})</span>
                     </>
                   )}
                 </span>
@@ -255,7 +255,7 @@ export const SelectedPeriodSection: React.FC<SelectedPeriodSectionProps> = ({
           onClick={handleSubmit}
           disabled={!viewModel.canSubmit}
           aria-busy={isSubmitting}
-          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-500/30"
+          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed bg-ca-primary hover:bg-ca-primary/90 text-white border border-ca-primary/30"
         >
           {isSubmitting ? (
             <>

@@ -31,9 +31,9 @@ describe('ThemeEvidenceSection Component', () => {
     expect(dimensionBtn).toBeInTheDocument();
     expect(familyBtn).toBeInTheDocument();
 
-    // Default view: Dimension is active (has bg-indigo-600)
-    expect(dimensionBtn.className).toContain('bg-indigo-600');
-    expect(familyBtn.className).not.toContain('bg-indigo-600');
+    // Default view: Dimension is active (uses the semantic primary token).
+    expect(dimensionBtn.className).toContain('bg-ca-primary');
+    expect(familyBtn.className).not.toContain('bg-ca-primary');
 
     // Dimension headers rendered
     expect(screen.getByText(/Natal Structure/i)).toBeInTheDocument();
@@ -55,12 +55,12 @@ describe('ThemeEvidenceSection Component', () => {
     fireEvent.click(familyBtn);
 
     // Factor Family tab is now active
-    expect(familyBtn.className).toContain('bg-indigo-600');
-    expect(dimensionBtn.className).not.toContain('bg-indigo-600');
+    expect(familyBtn.className).toContain('bg-ca-primary');
+    expect(dimensionBtn.className).not.toContain('bg-ca-primary');
 
     // Switch back to Dimension
     fireEvent.click(dimensionBtn);
-    expect(dimensionBtn.className).toContain('bg-indigo-600');
+    expect(dimensionBtn.className).toContain('bg-ca-primary');
   });
 
   it('returns null when evidence is empty', () => {

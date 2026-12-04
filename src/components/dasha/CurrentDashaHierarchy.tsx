@@ -24,17 +24,17 @@ export const CurrentDashaHierarchy: React.FC<CurrentDashaHierarchyProps> = ({
   return (
     <div
       data-testid="current-dasha-hierarchy"
-      className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-4"
+      className="bg-ca-surface/70 border border-ca-border rounded-2xl p-6 space-y-4"
     >
       {/* Section Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-ca-border/80">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">
+          <div className="p-2 rounded-xl bg-ca-primary/10 border border-ca-primary/20 text-ca-primary">
             <Clock className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-slate-100">Current Dasha Hierarchy</h2>
-            <p className="text-xs text-slate-400">
+            <h2 className="text-base font-semibold text-ca-text">Current Dasha Hierarchy</h2>
+            <p className="text-xs text-ca-text-muted">
               Planetary period sequence from primary Mahadasha ruler down to active Pratyantardasha refinement
             </p>
           </div>
@@ -57,16 +57,16 @@ export const CurrentDashaHierarchy: React.FC<CurrentDashaHierarchyProps> = ({
           ))}
         </div>
       ) : (
-        <div className="p-6 rounded-xl bg-slate-950/40 border border-slate-800/60 text-center text-xs text-slate-400">
+        <div className="p-6 rounded-xl bg-ca-bg/40 border border-ca-border/60 text-center text-xs text-ca-text-muted">
           No active dasha periods available for current chart date.
         </div>
       )}
 
       {/* Semantic Hierarchy Notice */}
-      <div className="flex items-start gap-2 text-xs text-slate-400 bg-slate-950/40 p-3 rounded-xl border border-slate-800/60">
-        <Info className="w-4 h-4 text-indigo-400 shrink-0 mt-0.5" aria-hidden="true" />
+      <div className="flex items-start gap-2 text-xs text-ca-text-muted bg-ca-bg/40 p-3 rounded-xl border border-ca-border/60">
+        <Info className="w-4 h-4 text-ca-primary shrink-0 mt-0.5" aria-hidden="true" />
         <p className="leading-relaxed">
-          <strong className="text-slate-300">Hierarchical Distinction:</strong> Mahadasha establishes primary baseline promise, Antardasha serves as active manifestation modifier, and Pratyantardasha operates as granular operational refinement. Evidential role and direction are independent dimensions.
+          <strong className="text-ca-text-muted">Hierarchical Distinction:</strong> Mahadasha establishes primary baseline promise, Antardasha serves as active manifestation modifier, and Pratyantardasha operates as granular operational refinement. Evidential role and direction are independent dimensions.
         </p>
       </div>
     </div>

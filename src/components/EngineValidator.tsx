@@ -169,15 +169,15 @@ export const EngineValidator: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Banner & Trigger */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-ca-surface/90 border border-ca-border rounded-2xl p-6 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center space-x-2">
             <Cpu className="w-5 h-5 text-emerald-400" />
-            <h3 className="text-lg font-bold font-serif-astro text-slate-100">
+            <h3 className="text-lg font-bold font-serif-astro text-ca-text">
               {t('goldenValidationTitle')}
             </h3>
           </div>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-ca-text-muted mt-1">
             {t('goldenValidationDescription')}
           </p>
         </div>
@@ -195,28 +195,28 @@ export const EngineValidator: React.FC = () => {
       {/* Results Summary */}
       {testResults && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex items-center justify-between">
+          <div className="bg-ca-surface/90 border border-ca-border rounded-xl p-4 flex items-center justify-between">
             <div>
-              <span className="text-xs text-slate-400 block font-mono-code uppercase">{t('totalTests')}</span>
-              <span className="text-2xl font-bold font-mono-code text-slate-100">{testResults.total}</span>
+              <span className="text-xs text-ca-text-muted block font-mono-code uppercase">{t('totalTests')}</span>
+              <span className="text-2xl font-bold font-mono-code text-ca-text">{testResults.total}</span>
             </div>
-            <ShieldCheck className="w-8 h-8 text-indigo-400 opacity-60" />
+            <ShieldCheck className="w-8 h-8 text-ca-primary opacity-60" />
           </div>
 
-          <div className="bg-emerald-950/40 border border-emerald-500/30 rounded-xl p-4 flex items-center justify-between">
+          <div className="bg-ca-success/10 border border-ca-success/30 rounded-xl p-4 flex items-center justify-between">
             <div>
-              <span className="text-xs text-emerald-400 block font-mono-code uppercase">{t('testsPassed')}</span>
-              <span className="text-2xl font-bold font-mono-code text-emerald-300">{testResults.passed}</span>
+              <span className="text-xs text-ca-success block font-mono-code uppercase">{t('testsPassed')}</span>
+              <span className="text-2xl font-bold font-mono-code text-ca-success">{testResults.passed}</span>
             </div>
-            <CheckCircle2 className="w-8 h-8 text-emerald-400 opacity-80" />
+            <CheckCircle2 className="w-8 h-8 text-ca-success opacity-80" />
           </div>
 
-          <div className="bg-rose-950/40 border border-rose-500/30 rounded-xl p-4 flex items-center justify-between">
+          <div className="bg-ca-danger/10 border border-ca-danger/30 rounded-xl p-4 flex items-center justify-between">
             <div>
-              <span className="text-xs text-rose-400 block font-mono-code uppercase">{t('testsFailed')}</span>
-              <span className="text-2xl font-bold font-mono-code text-rose-300">{testResults.failed}</span>
+              <span className="text-xs text-ca-danger block font-mono-code uppercase">{t('testsFailed')}</span>
+              <span className="text-2xl font-bold font-mono-code text-ca-danger">{testResults.failed}</span>
             </div>
-            <XCircle className="w-8 h-8 text-rose-400 opacity-80" />
+            <XCircle className="w-8 h-8 text-ca-danger opacity-80" />
           </div>
         </div>
       )}
@@ -225,21 +225,21 @@ export const EngineValidator: React.FC = () => {
       {testResults && (
         <div className="space-y-6">
           {/* PR-037 Gochara Transit Test Vectors */}
-          <div className="bg-slate-900/90 border border-indigo-500/30 rounded-2xl p-5 shadow-xl">
+          <div className="bg-ca-surface/90 border border-ca-primary/30 rounded-2xl p-5 shadow-xl">
             <div className="flex items-center space-x-2 mb-3">
-              <Orbit className="w-4 h-4 text-indigo-400" />
-              <h4 className="text-sm font-bold font-serif-astro text-slate-200">
+              <Orbit className="w-4 h-4 text-ca-primary" />
+              <h4 className="text-sm font-bold font-serif-astro text-ca-text">
                 {t('transitVectorTitle')}
               </h4>
             </div>
             <div className="space-y-3">
               {testResults.transitTests.map((transitTest, idx) => (
-                <div key={idx} className="bg-slate-950 p-3.5 rounded-xl border border-slate-800 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div key={idx} className="bg-ca-bg p-3.5 rounded-xl border border-ca-border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <span className="font-bold text-indigo-300 block text-sm">
+                    <span className="font-bold text-ca-primary block text-sm">
                       {transitTest.name}
                     </span>
-                    <span className="text-slate-400 font-mono-code text-[11px]">
+                    <span className="text-ca-text-muted font-mono-code text-[11px]">
                       {t('signExpectedActual', {
                         actualSign: transitTest.actualSign,
                         expectedSign: transitTest.expectedSign,
@@ -251,12 +251,12 @@ export const EngineValidator: React.FC = () => {
                     </span>
                   </div>
                   {transitTest.pass ? (
-                    <span className="inline-flex items-center space-x-1 text-emerald-400 font-bold bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/30">
+                    <span className="inline-flex items-center space-x-1 text-ca-success font-bold bg-ca-success/10 px-3 py-1 rounded-full border border-ca-success/30">
                       <CheckCircle2 className="w-4 h-4" />
                       <span>100% VERIFIED</span>
                     </span>
                   ) : (
-                    <span className="inline-flex items-center space-x-1 text-rose-400 font-bold bg-rose-500/10 px-3 py-1 rounded-full border border-rose-500/30">
+                    <span className="inline-flex items-center space-x-1 text-ca-danger font-bold bg-ca-danger/10 px-3 py-1 rounded-full border border-ca-danger/30">
                       <XCircle className="w-4 h-4" />
                       <span>FAILED</span>
                     </span>
@@ -267,25 +267,25 @@ export const EngineValidator: React.FC = () => {
           </div>
 
           {/* Dignity Tests */}
-          <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
-            <h4 className="text-sm font-bold font-serif-astro text-slate-200 mb-3">
+          <div className="bg-ca-surface/90 border border-ca-border rounded-2xl p-5 shadow-xl">
+            <h4 className="text-sm font-bold font-serif-astro text-ca-text mb-3">
               {t('dignityTestCases')}
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {testResults.dignityTests.map((d, idx) => (
-                <div key={idx} className="bg-slate-950 p-3 rounded-lg border border-slate-800 text-xs flex items-center justify-between">
+                <div key={idx} className="bg-ca-bg p-3 rounded-lg border border-ca-border text-xs flex items-center justify-between">
                   <div>
-                    <span className="font-bold text-slate-200">
+                    <span className="font-bold text-ca-text">
                       {PLANETS_METADATA[d.planet].englishName} in {d.sign} ({d.degree}°)
                     </span>
-                    <span className="text-[11px] text-slate-400 block font-mono-code">
+                    <span className="text-[11px] text-ca-text-muted block font-mono-code">
                       {t('expected')} {d.expectedDignity}
                     </span>
                   </div>
                   {d.pass ? (
-                    <CheckCircle2 className="w-5 h-5 text-emerald-400 flex-shrink-0" />
+                    <CheckCircle2 className="w-5 h-5 text-ca-success flex-shrink-0" />
                   ) : (
-                    <XCircle className="w-5 h-5 text-rose-400 flex-shrink-0" />
+                    <XCircle className="w-5 h-5 text-ca-danger flex-shrink-0" />
                   )}
                 </div>
               ))}
@@ -293,16 +293,16 @@ export const EngineValidator: React.FC = () => {
           </div>
 
           {/* Nakshatra Vector Suite */}
-          <div className="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
-            <div className="p-4 border-b border-slate-800">
-              <h4 className="text-sm font-bold font-serif-astro text-slate-200">
+          <div className="bg-ca-surface/90 border border-ca-border rounded-2xl overflow-hidden shadow-xl">
+            <div className="p-4 border-b border-ca-border">
+              <h4 className="text-sm font-bold font-serif-astro text-ca-text">
                 {t('nakshatraVectors')}
               </h4>
             </div>
 
             <div className="max-h-96 overflow-y-auto">
               <table className="w-full text-left text-xs font-mono-code">
-                <thead className="bg-slate-950 text-slate-400 uppercase sticky top-0 border-b border-slate-800">
+                <thead className="bg-ca-bg text-ca-text-muted uppercase sticky top-0 border-b border-ca-border">
                   <tr>
                     <th className="p-3">{t('longitude')}</th>
                     <th className="p-3">{t('expectedNakshatra')}</th>
@@ -312,22 +312,22 @@ export const EngineValidator: React.FC = () => {
                     <th className="p-3 text-right">{t('status')}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/60">
+                <tbody className="divide-y divide-ca-border/60">
                   {testResults.details.map((item, idx) => (
-                    <tr key={idx} className="hover:bg-slate-800/40">
-                      <td className="p-3 text-indigo-300">{item.longitude.toFixed(4)}°</td>
-                      <td className="p-3 text-slate-300">{item.expectedNak}</td>
-                      <td className="p-3 text-slate-200">{item.actualNak}</td>
-                      <td className="p-3 text-slate-300">{item.expectedPada}</td>
-                      <td className="p-3 text-slate-200">{item.actualPada}</td>
+                    <tr key={idx} className="hover:bg-ca-surface-raised/40">
+                      <td className="p-3 text-ca-primary">{item.longitude.toFixed(4)}°</td>
+                      <td className="p-3 text-ca-text-muted">{item.expectedNak}</td>
+                      <td className="p-3 text-ca-text">{item.actualNak}</td>
+                      <td className="p-3 text-ca-text-muted">{item.expectedPada}</td>
+                      <td className="p-3 text-ca-text">{item.actualPada}</td>
                       <td className="p-3 text-right">
                         {item.pass ? (
-                          <span className="inline-flex items-center space-x-1 text-emerald-400 font-bold">
+                          <span className="inline-flex items-center space-x-1 text-ca-success font-bold">
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             <span>PASS</span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center space-x-1 text-rose-400 font-bold">
+                          <span className="inline-flex items-center space-x-1 text-ca-danger font-bold">
                             <XCircle className="w-3.5 h-3.5" />
                             <span>FAIL</span>
                           </span>

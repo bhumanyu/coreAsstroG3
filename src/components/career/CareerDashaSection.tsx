@@ -20,7 +20,7 @@ const PeriodCard: React.FC<{ period: CareerDashaPeriodViewModel }> = ({ period }
     ? 'border-emerald-800/80 text-emerald-300'
     : period.direction === 'CHALLENGE'
       ? 'border-rose-800/80 text-rose-300'
-      : 'border-slate-700/80 text-slate-300';
+      : 'border-ca-border/80 text-ca-text-muted';
   const tally = period.evidenceTally;
   const tallyParts = tally ? [
     tally.supportingCount > 0 ? t('ui.dasha.evidenceTally.supporting', { count: tally.supportingCount }) : null,
@@ -29,9 +29,9 @@ const PeriodCard: React.FC<{ period: CareerDashaPeriodViewModel }> = ({ period }
   ].filter((part): part is string => part !== null) : [];
 
   return (
-    <article className="bg-slate-950/60 border border-slate-800 rounded-xl p-4 space-y-3">
-      <div className="flex items-center justify-between gap-2 border-b border-slate-800/80 pb-2">
-        <span className="text-xs font-semibold tracking-wider text-slate-400">
+    <article className="bg-ca-bg/60 border border-ca-border rounded-xl p-4 space-y-3">
+      <div className="flex items-center justify-between gap-2 border-b border-ca-border/80 pb-2">
+        <span className="text-xs font-semibold tracking-wider text-ca-text-muted">
           {t(`ui.dasha.levels.${period.level}`)}
         </span>
         <span className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${roleClass}`}>
@@ -39,16 +39,16 @@ const PeriodCard: React.FC<{ period: CareerDashaPeriodViewModel }> = ({ period }
         </span>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-base font-bold text-slate-100">
+        <span className="text-base font-bold text-ca-text">
           {period.planet || t('ui.dasha.unknownPlanet')}
         </span>
         <span className={`px-2 py-0.5 rounded text-xs font-medium border ${directionClass}`}>
           {directionLabel}
         </span>
       </div>
-      <p className="text-sm text-slate-300 leading-relaxed">{period.statement || effectLabel}</p>
+      <p className="text-sm text-ca-text-muted leading-relaxed">{period.statement || effectLabel}</p>
       {period.reasonText && (
-        <p className="text-xs text-slate-400 leading-relaxed italic">{period.reasonText}</p>
+        <p className="text-xs text-ca-text-muted leading-relaxed italic">{period.reasonText}</p>
       )}
       {period.diagnostics?.includes('C9_PRIMARY_FALLBACK_EXPRESSION_ANALYSIS_UNAVAILABLE') && (
         <p className="text-xs text-amber-300">
@@ -59,19 +59,19 @@ const PeriodCard: React.FC<{ period: CareerDashaPeriodViewModel }> = ({ period }
         <p className="text-xs text-amber-300">{t('ui.dasha.partialAssessment')}</p>
       )}
       {tallyParts.length > 0 && (
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-ca-text-muted">
           {tallyParts.join(' · ')} {t('ui.dasha.evidenceTally.suffix')}
         </p>
       )}
       {period.evidence.length > 0 && (
-        <details className="border-t border-slate-800/60 pt-2">
-          <summary className="cursor-pointer text-xs text-slate-400">
+        <details className="border-t border-ca-border/60 pt-2">
+          <summary className="cursor-pointer text-xs text-ca-text-muted">
             {t('ui.dasha.evidence')} ({period.evidence.length})
           </summary>
           <ul className="mt-2 space-y-1">
             {period.evidence.map(item => (
-              <li key={item.id} className="text-xs text-slate-400">
-                <span className="font-medium text-slate-300">{item.title}: </span>
+              <li key={item.id} className="text-xs text-ca-text-muted">
+                <span className="font-medium text-ca-text-muted">{item.title}: </span>
                 {item.explanation}
               </li>
             ))}
@@ -88,27 +88,27 @@ export const CareerDashaSection: React.FC<CareerDashaSectionProps> = ({ dasha })
   const isAvailable = dasha.status === 'AVAILABLE';
 
   return (
-    <section aria-labelledby="career-dasha-title" className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
+    <section aria-labelledby="career-dasha-title" className="bg-ca-surface/70 border border-ca-border rounded-2xl p-6 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-ca-border/80">
         <div className="flex items-center gap-2.5">
           <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400">
             <Clock className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <h2 id="career-dasha-title" className="text-base font-semibold text-slate-100">
+            <h2 id="career-dasha-title" className="text-base font-semibold text-ca-text">
               {t('ui.dasha.title')}
             </h2>
-            <p className="text-xs text-slate-400">{t('ui.dasha.description')}</p>
+            <p className="text-xs text-ca-text-muted">{t('ui.dasha.description')}</p>
           </div>
         </div>
-        <span className="px-3 py-1 rounded-lg text-xs font-semibold border border-slate-700/80 text-slate-300">
+        <span className="px-3 py-1 rounded-lg text-xs font-semibold border border-ca-border/80 text-ca-text-muted">
           {isAvailable ? t('ui.dasha.activeWindow') : formatClassificationLabel(dasha.status, copy)}
         </span>
       </div>
       {isAvailable && dasha.periods.length > 0 ? (
         <div className="space-y-3">
           {dasha.currentActivation && (
-            <p className="text-sm text-slate-300 leading-relaxed">{dasha.currentActivation}</p>
+            <p className="text-sm text-ca-text-muted leading-relaxed">{dasha.currentActivation}</p>
           )}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
             {dasha.periods.map((period, idx) => (
@@ -117,7 +117,7 @@ export const CareerDashaSection: React.FC<CareerDashaSectionProps> = ({ dasha })
           </div>
         </div>
       ) : (
-        <div className="flex items-center gap-2 text-sm text-slate-400 bg-slate-950/40 p-4 rounded-xl border border-slate-800/60">
+        <div className="flex items-center gap-2 text-sm text-ca-text-muted bg-ca-bg/40 p-4 rounded-xl border border-ca-border/60">
           <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
           <span>{t('ui.dasha.unavailableMessage')}</span>
         </div>

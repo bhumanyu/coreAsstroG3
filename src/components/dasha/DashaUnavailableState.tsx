@@ -14,7 +14,7 @@ export const DashaUnavailableState: React.FC<DashaUnavailableStateProps> = ({ on
       <AnalysisEmptyState
         title={t('status.unavailableTitle')}
         message={t('status.unavailableMessage')}
-        icon={<Clock className="w-6 h-6 text-indigo-400" aria-hidden="true" />}
+        icon={<Clock className="w-6 h-6 text-ca-primary" aria-hidden="true" />}
         onRetry={onRetry}
       />
     </div>

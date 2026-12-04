@@ -38,7 +38,7 @@ export const SectionAccordion: React.FC<SectionAccordionProps> = ({ title, count
 
   return (
     <ObservationAccordionContext.Provider value={{ openItemIds, toggleItem }}>
-      <section className="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3">
+      <section className="bg-ca-bg/70 border border-ca-border rounded-xl p-4 space-y-3">
         <button
           type="button"
           aria-expanded={isExpanded}
@@ -46,16 +46,16 @@ export const SectionAccordion: React.FC<SectionAccordionProps> = ({ title, count
           onClick={() => setIsExpanded((expanded) => !expanded)}
           className="w-full flex items-center justify-between gap-3 text-left"
         >
-          <span className="text-xs font-mono-code font-bold uppercase text-indigo-400">
+          <span className="text-xs font-mono-code font-bold uppercase text-ca-primary">
             {title}
           </span>
           <span className="flex items-center gap-2">
-            <span className="px-1.5 py-0.5 rounded border border-indigo-500/20 bg-indigo-500/10 text-[10px] font-mono-code text-indigo-300">
+            <span className="px-1.5 py-0.5 rounded border border-ca-primary/20 bg-ca-primary/10 text-[10px] font-mono-code text-ca-primary">
               ({count})
             </span>
             <ChevronDown
               aria-hidden="true"
-              className={`w-4 h-4 text-indigo-400 transition-transform duration-200 ${isExpanded ? '' : '-rotate-90'}`}
+              className={`w-4 h-4 text-ca-primary transition-transform duration-200 ${isExpanded ? '' : '-rotate-90'}`}
             />
           </span>
         </button>
@@ -97,7 +97,7 @@ export const CollapsibleItem: React.FC<CollapsibleItemProps> = ({
   const panelId = `accordion-item-${generatedId}`;
 
   return (
-    <article className="bg-slate-900/80 rounded-lg border border-slate-800 text-xs">
+    <article className="bg-ca-surface/80 rounded-lg border border-ca-border text-xs">
       <button
         type="button"
         aria-expanded={isExpanded}
@@ -105,12 +105,12 @@ export const CollapsibleItem: React.FC<CollapsibleItemProps> = ({
         onClick={() => toggleItem(itemId)}
         className="w-full flex items-center justify-between gap-3 p-3 text-left"
       >
-        <span className="font-semibold text-slate-200 font-serif-astro">{title}</span>
+        <span className="font-semibold text-ca-text font-serif-astro">{title}</span>
         <span className="flex shrink-0 items-center gap-2">
           {trailing}
           <ChevronDown
             aria-hidden="true"
-            className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${isExpanded ? '' : '-rotate-90'}`}
+            className={`w-3.5 h-3.5 text-ca-text-muted transition-transform duration-200 ${isExpanded ? '' : '-rotate-90'}`}
           />
         </span>
       </button>
@@ -120,7 +120,7 @@ export const CollapsibleItem: React.FC<CollapsibleItemProps> = ({
         className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${isExpanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
       >
         <div className="min-h-0 overflow-hidden">
-          <div className="space-y-3 border-t border-slate-800 px-3 pb-3 pt-2.5 text-slate-300">
+          <div className="space-y-3 border-t border-ca-border px-3 pb-3 pt-2.5 text-ca-text-muted">
             {children}
           </div>
         </div>
@@ -155,7 +155,7 @@ export const ObservationAccordion: React.FC<ObservationAccordionProps> = ({
       title={getShortTitle(observation.summary)}
       trailing={
         <>
-          <span className="text-[10px] font-mono-code text-indigo-300 bg-indigo-500/10 px-1.5 py-0.5 rounded border border-indigo-500/20 uppercase">
+          <span className="text-[10px] font-mono-code text-ca-primary bg-ca-primary/10 px-1.5 py-0.5 rounded border border-ca-primary/20 uppercase">
             {observation.type}
           </span>
         </>
@@ -163,21 +163,21 @@ export const ObservationAccordion: React.FC<ObservationAccordionProps> = ({
     >
       <p className="leading-relaxed">{observation.summary}</p>
       <div>
-        <span className="text-[10px] font-mono-code font-bold uppercase tracking-wider text-indigo-400">
+        <span className="text-[10px] font-mono-code font-bold uppercase tracking-wider text-ca-primary">
           {t('fullNatal.components.observations.type')}
         </span>
-        <p className="mt-1 font-mono-code text-[10px] text-indigo-300">{observation.type}</p>
+        <p className="mt-1 font-mono-code text-[10px] text-ca-primary">{observation.type}</p>
       </div>
       {observation.relatedThemes.length > 0 && (
         <div>
-          <span className="text-[10px] font-mono-code font-bold uppercase tracking-wider text-indigo-400">
+          <span className="text-[10px] font-mono-code font-bold uppercase tracking-wider text-ca-primary">
             {t('fullNatal.components.observations.relatedThemes')}
           </span>
           <ul className="mt-1 flex flex-wrap gap-1.5">
             {observation.relatedThemes.map((theme) => (
               <li
                 key={theme}
-                className="rounded border border-indigo-500/20 bg-indigo-500/10 px-1.5 py-0.5 font-mono-code text-[10px] text-indigo-200"
+                className="rounded border border-ca-primary/20 bg-ca-primary/10 px-1.5 py-0.5 font-mono-code text-[10px] text-ca-primary"
               >
                 {formatLifeThemeLabel(theme)}
               </li>
@@ -187,10 +187,10 @@ export const ObservationAccordion: React.FC<ObservationAccordionProps> = ({
       )}
       {observation.evidenceReferences.length > 0 && (
         <div>
-          <span className="text-[10px] font-mono-code font-bold uppercase tracking-wider text-indigo-400">
+          <span className="text-[10px] font-mono-code font-bold uppercase tracking-wider text-ca-primary">
             {t('fullNatal.components.observations.supportingFactors')}
           </span>
-          <ul className="mt-1 list-disc space-y-1 pl-4 text-slate-400">
+          <ul className="mt-1 list-disc space-y-1 pl-4 text-ca-text-muted">
             {observation.evidenceReferences.map((reference, index) => (
               <li key={`${reference}-${index}`}>{reference}</li>
             ))}

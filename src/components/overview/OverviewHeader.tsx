@@ -40,35 +40,35 @@ export const OverviewHeader: React.FC<OverviewHeaderProps> = ({
         aria-label={t('header.signPositions')}
         className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1 pb-2"
       >
-        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/60 border border-slate-800 text-xs text-slate-300">
-          <Compass className="w-4 h-4 text-indigo-400 shrink-0" aria-hidden="true" />
+        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-ca-surface/60 border border-ca-border text-xs text-ca-text-muted">
+          <Compass className="w-4 h-4 text-ca-primary shrink-0" aria-hidden="true" />
           <div className="truncate">
-            <span className="text-slate-400 block text-[10px] uppercase font-mono-code">{t('header.ascendant')}</span>
-            <span className="font-semibold text-slate-200">{ascendant}</span>
+            <span className="text-ca-text-muted block text-[10px] uppercase font-mono-code">{t('header.ascendant')}</span>
+            <span className="font-semibold text-ca-text">{ascendant}</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/60 border border-slate-800 text-xs text-slate-300">
+        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-ca-surface/60 border border-ca-border text-xs text-ca-text-muted">
           <Moon className="w-4 h-4 text-sky-400 shrink-0" aria-hidden="true" />
           <div className="truncate">
-            <span className="text-slate-400 block text-[10px] uppercase font-mono-code">{t('header.moonSign')}</span>
-            <span className="font-semibold text-slate-200">{moon}</span>
+            <span className="text-ca-text-muted block text-[10px] uppercase font-mono-code">{t('header.moonSign')}</span>
+            <span className="font-semibold text-ca-text">{moon}</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/60 border border-slate-800 text-xs text-slate-300">
+        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-ca-surface/60 border border-ca-border text-xs text-ca-text-muted">
           <Sun className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
           <div className="truncate">
-            <span className="text-slate-400 block text-[10px] uppercase font-mono-code">{t('header.sunSign')}</span>
-            <span className="font-semibold text-slate-200">{sun}</span>
+            <span className="text-ca-text-muted block text-[10px] uppercase font-mono-code">{t('header.sunSign')}</span>
+            <span className="font-semibold text-ca-text">{sun}</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/60 border border-slate-800 text-xs text-slate-300">
+        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-ca-surface/60 border border-ca-border text-xs text-ca-text-muted">
           <Star className="w-4 h-4 text-purple-400 shrink-0" aria-hidden="true" />
           <div className="truncate">
-            <span className="text-slate-400 block text-[10px] uppercase font-mono-code">{t('header.nakshatra')}</span>
-            <span className="font-semibold text-slate-200">{nakshatra}</span>
+            <span className="text-ca-text-muted block text-[10px] uppercase font-mono-code">{t('header.nakshatra')}</span>
+            <span className="font-semibold text-ca-text">{nakshatra}</span>
           </div>
         </div>
       </div>

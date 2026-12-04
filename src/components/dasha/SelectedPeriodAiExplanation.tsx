@@ -103,21 +103,21 @@ export const SelectedPeriodAiExplanation: React.FC<SelectedPeriodAiExplanationPr
     console.log('[SelectedPeriodAiExplanation] AI explanation error:', explanation.message);
 
     return (
-      <div className="bg-slate-800/40 border border-slate-700/60 rounded-2xl p-5 space-y-3" role="status" aria-live="polite">
+      <div className="bg-ca-surface-raised/40 border border-ca-border/60 rounded-2xl p-5 space-y-3" role="status" aria-live="polite">
         <AiExplanationStatusAxes
           explanation={explanation}
           deterministicAnalysisAvailable
         />
         <div className="flex items-center gap-2">
-          <TriangleAlert className="w-4 h-4 text-slate-400" aria-hidden="true" />
-          <span className="text-xs font-mono-code font-bold uppercase tracking-wider text-slate-300">
+          <TriangleAlert className="w-4 h-4 text-ca-text-muted" aria-hidden="true" />
+          <span className="text-xs font-mono-code font-bold uppercase tracking-wider text-ca-text-muted">
             {t('selectedPeriodAi.narrativeUnavailable')}
           </span>
         </div>
-        <div className="text-xs text-slate-400">
+        <div className="text-xs text-ca-text-muted">
           {t('selectedPeriodAi.unavailableDescription')}
         </div>
-        <div className="text-xs text-slate-500">
+        <div className="text-xs text-ca-text-muted">
           {tReports('selectedPeriodReport.aiTask')}: {explanation.task}
           {explanation.providerName && (
             <>
@@ -139,7 +139,7 @@ export const SelectedPeriodAiExplanation: React.FC<SelectedPeriodAiExplanationPr
         {explanation.warnings.length > 0 && (
           <div className="space-y-1">
             {explanation.warnings.map((warning, idx) => (
-              <div key={idx} className="text-xs text-slate-500 flex items-start gap-2">
+              <div key={idx} className="text-xs text-ca-text-muted flex items-start gap-2">
                 <TriangleAlert className="w-3 h-3 mt-0.5 flex-shrink-0" aria-hidden="true" />
                 <span>{localizeWarning(warning)}</span>
               </div>
@@ -157,14 +157,14 @@ export const SelectedPeriodAiExplanation: React.FC<SelectedPeriodAiExplanationPr
     const statusLabel = isSuccess ? t('selectedPeriodAi.explanation') : t('selectedPeriodAi.partialExplanation');
 
     return (
-      <div className="bg-slate-900/80 border border-indigo-500/20 rounded-2xl p-5 space-y-4">
+      <div className="bg-ca-surface/80 border border-ca-primary/20 rounded-2xl p-5 space-y-4">
         <AiExplanationStatusAxes
           explanation={explanation}
           deterministicAnalysisAvailable
         />
-        <div className="flex items-center gap-2 border-b border-slate-800/80 pb-3">
-          <Brain className="w-4 h-4 text-indigo-400" aria-hidden="true" />
-          <span className="text-xs font-mono-code font-bold uppercase tracking-wider text-slate-300">
+        <div className="flex items-center gap-2 border-b border-ca-border/80 pb-3">
+          <Brain className="w-4 h-4 text-ca-primary" aria-hidden="true" />
+          <span className="text-xs font-mono-code font-bold uppercase tracking-wider text-ca-text-muted">
             {statusLabel}
           </span>
           <div className={`flex items-center gap-1.5 ml-auto ${statusColor}`}>
@@ -173,10 +173,10 @@ export const SelectedPeriodAiExplanation: React.FC<SelectedPeriodAiExplanationPr
           </div>
         </div>
 
-        <div className="text-xs text-slate-300 leading-relaxed">
+        <div className="text-xs text-ca-text-muted leading-relaxed">
           {explanation.conclusion}
         </div>
-        <div className="text-[10px] text-slate-500 font-mono-code">
+        <div className="text-[10px] text-ca-text-muted font-mono-code">
           {tReports('selectedPeriodReport.aiTask')}: {explanation.task}
         </div>
 
@@ -189,7 +189,7 @@ export const SelectedPeriodAiExplanation: React.FC<SelectedPeriodAiExplanationPr
             <div className="text-xs font-mono-code text-amber-300">{t('selectedPeriodAi.unresolvedQuestions')}</div>
             <div className="space-y-1">
               {explanation.unresolvedQuestions.map((q, idx) => (
-                <div key={idx} className="text-xs text-slate-300 flex items-start gap-2">
+                <div key={idx} className="text-xs text-ca-text-muted flex items-start gap-2">
                   <span className="text-amber-400 font-mono-code">{idx + 1}.</span>
                   <span>{localizeQuestion(q)}</span>
                 </div>
@@ -218,7 +218,7 @@ export const SelectedPeriodAiExplanation: React.FC<SelectedPeriodAiExplanationPr
             <div className="text-xs font-mono-code text-amber-300">{tReports('ai.warnings')}</div>
             <div className="space-y-1">
               {explanation.warnings.map((warning, idx) => (
-                <div key={idx} className="text-xs text-slate-300 flex items-start gap-2">
+                <div key={idx} className="text-xs text-ca-text-muted flex items-start gap-2">
                   <TriangleAlert className="w-3 h-3 mt-0.5 flex-shrink-0 text-amber-400" aria-hidden="true" />
                   <span>{localizeWarning(warning)}</span>
                 </div>
@@ -228,7 +228,7 @@ export const SelectedPeriodAiExplanation: React.FC<SelectedPeriodAiExplanationPr
         )}
 
         {explanation.providerName && (
-          <div className="text-[10px] text-slate-500 font-mono-code pt-2 border-t border-slate-800/60">
+          <div className="text-[10px] text-ca-text-muted font-mono-code pt-2 border-t border-ca-border/60">
             {tReports('lifeAnalysis.aiProvider', {
               provider: `${explanation.providerName} (${explanation.providerKind})`
             })}

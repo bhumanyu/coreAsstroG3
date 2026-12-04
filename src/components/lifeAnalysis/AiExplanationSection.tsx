@@ -45,10 +45,10 @@ export const AiExplanationSection: React.FC<AiExplanationSectionProps> = ({
     return (
       <section
         aria-labelledby="ai-explanation-empty-heading"
-        className="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 text-center flex items-center justify-center gap-3 text-slate-400"
+        className="bg-ca-surface/60 border border-ca-border rounded-2xl p-5 text-center flex items-center justify-center gap-3 text-ca-text-muted"
       >
         <Sparkles className="w-5 h-5 text-purple-400" aria-hidden="true" />
-        <span id="ai-explanation-empty-heading" className="text-xs sm:text-sm font-medium text-slate-300">
+        <span id="ai-explanation-empty-heading" className="text-xs sm:text-sm font-medium text-ca-text-muted">
           {t('lifeAnalysis.aiUnavailable')}
         </span>
         <AiExplanationStatusAxes
@@ -62,7 +62,7 @@ export const AiExplanationSection: React.FC<AiExplanationSectionProps> = ({
     return (
       <section
         aria-labelledby="ai-explanation-error-heading"
-        className="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-5 space-y-2"
+        className="bg-ca-surface/90 border border-amber-500/30 rounded-2xl p-5 space-y-2"
       >
         <AiExplanationStatusAxes
           explanation={explanation}
@@ -72,14 +72,14 @@ export const AiExplanationSection: React.FC<AiExplanationSectionProps> = ({
           <AlertCircle className="w-4 h-4" aria-hidden="true" />
           <span id="ai-explanation-error-heading">{t('lifeAnalysis.aiNote')}</span>
         </div>
-        <p className="text-xs text-slate-300 leading-relaxed">
+        <p className="text-xs text-ca-text-muted leading-relaxed">
           {t('lifeAnalysis.aiError', { message: explanation.message })}
         </p>
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-ca-text-muted">
           {t('selectedPeriodReport.aiTask')}: {explanation.task}
         </p>
         {(explanation.providerName || explanation.routingMode || explanation.promptVersion) && (
-          <div className="flex flex-wrap gap-2 pt-1 text-[11px] font-mono-code text-slate-400">
+          <div className="flex flex-wrap gap-2 pt-1 text-[11px] font-mono-code text-ca-text-muted">
             {explanation.providerName && (
               <span>{t('lifeAnalysis.aiProvider', {
                 provider: explanation.providerKind
@@ -100,7 +100,7 @@ export const AiExplanationSection: React.FC<AiExplanationSectionProps> = ({
             <h3 className="text-xs font-semibold uppercase tracking-wider font-mono-code text-amber-300">
               {t('lifeAnalysis.aiWarnings')}
             </h3>
-            <ul className="space-y-1 text-xs text-slate-300">
+            <ul className="space-y-1 text-xs text-ca-text-muted">
               {explanation.warnings.map((warning) => (
                 <li key={warning}>{localizeWarning(warning)}</li>
               ))}
@@ -114,33 +114,33 @@ export const AiExplanationSection: React.FC<AiExplanationSectionProps> = ({
   return (
     <section
       aria-labelledby="ai-explanation-heading"
-      className="bg-slate-900/90 border border-purple-500/30 rounded-2xl p-6 space-y-6 shadow-lg shadow-purple-500/5 relative overflow-hidden"
+      className="bg-ca-surface/90 border border-purple-500/30 rounded-2xl p-6 space-y-6 shadow-lg shadow-purple-500/5 relative overflow-hidden"
     >
       <div className="absolute top-0 right-0 w-96 h-96 bg-purple-500/5 rounded-full blur-3xl pointer-events-none" />
 
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800/80">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-ca-border/80">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
             <Brain className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 id="ai-explanation-heading" className="text-base sm:text-lg font-semibold text-slate-100">
+              <h2 id="ai-explanation-heading" className="text-base sm:text-lg font-semibold text-ca-text">
                 {t('lifeAnalysis.aiTitle')}
               </h2>
               <span className="px-2 py-0.5 rounded text-[10px] font-mono-code bg-purple-500/20 text-purple-300 border border-purple-500/30 uppercase tracking-wider">
                 {explanation.task}
               </span>
             </div>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-ca-text-muted">
               {t('lifeAnalysis.aiDescription')}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 text-[11px] font-mono-code text-slate-400">
-          <span className="px-2 py-0.5 rounded bg-slate-950 border border-slate-800">
+        <div className="flex items-center gap-2 text-[11px] font-mono-code text-ca-text-muted">
+          <span className="px-2 py-0.5 rounded bg-ca-bg border border-ca-border">
             {explanation.routingMode}
           </span>
           <span aria-hidden="true">•</span>
@@ -153,30 +153,30 @@ export const AiExplanationSection: React.FC<AiExplanationSectionProps> = ({
         deterministicAnalysisAvailable={deterministicAnalysisAvailable}
       />
 
-      <div className="flex flex-wrap gap-2 text-[11px] font-mono-code text-slate-400">
-        <span className="px-2 py-1 rounded bg-slate-950 border border-slate-800">
+      <div className="flex flex-wrap gap-2 text-[11px] font-mono-code text-ca-text-muted">
+        <span className="px-2 py-1 rounded bg-ca-bg border border-ca-border">
           {t('lifeAnalysis.aiProvider', { provider: explanation.providerName })}
         </span>
-        <span className="px-2 py-1 rounded bg-slate-950 border border-slate-800">
+        <span className="px-2 py-1 rounded bg-ca-bg border border-ca-border">
           {t('lifeAnalysis.aiStatus', { status: enumLabel(tEnum, 'selectedPeriodAiStatus', explanation.status) })}
         </span>
-        <span className="px-2 py-1 rounded bg-slate-950 border border-slate-800">
+        <span className="px-2 py-1 rounded bg-ca-bg border border-ca-border">
           {t('lifeAnalysis.aiMode', { mode: explanation.routingMode })}
         </span>
         {explanation.promptVersion && (
-          <span className="px-2 py-1 rounded bg-slate-950 border border-slate-800">
+          <span className="px-2 py-1 rounded bg-ca-bg border border-ca-border">
             {t('lifeAnalysis.aiPromptVersion', { version: explanation.promptVersion })}
           </span>
         )}
       </div>
 
       {/* Conclusion Statement */}
-      <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-5 space-y-2">
+      <div className="bg-ca-bg/70 border border-ca-border rounded-xl p-5 space-y-2">
         <h3 className="text-xs font-semibold uppercase tracking-wider font-mono-code text-purple-400 flex items-center gap-1.5">
           <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
           {t('lifeAnalysis.synthesizedInterpretation')}
         </h3>
-        <p className="text-sm sm:text-base text-slate-200 leading-relaxed font-serif-astro">
+        <p className="text-sm sm:text-base text-ca-text leading-relaxed font-serif-astro">
           {explanation.conclusion}
         </p>
       </div>
@@ -186,7 +186,7 @@ export const AiExplanationSection: React.FC<AiExplanationSectionProps> = ({
           <h3 className="text-xs font-semibold uppercase tracking-wider font-mono-code text-amber-300">
             {t('lifeAnalysis.aiUnresolvedReferences')}
           </h3>
-          <ul className="space-y-1 text-xs text-slate-300">
+          <ul className="space-y-1 text-xs text-ca-text-muted">
             {explanation.unresolvedQuestions.map((question) => (
               <li key={question}>{localizeQuestion(question)}</li>
             ))}
@@ -199,7 +199,7 @@ export const AiExplanationSection: React.FC<AiExplanationSectionProps> = ({
           <h3 className="text-xs font-semibold uppercase tracking-wider font-mono-code text-amber-300">
             {t('lifeAnalysis.aiWarnings')}
           </h3>
-          <ul className="space-y-1 text-xs text-slate-300">
+          <ul className="space-y-1 text-xs text-ca-text-muted">
             {explanation.warnings.map((warning) => (
               <li key={warning}>{localizeWarning(warning)}</li>
             ))}

@@ -85,13 +85,13 @@ export const EvidenceSection: React.FC<EvidenceSectionProps> = ({
     }
 
     return (
-      <div className="flex items-center gap-3 p-3.5 rounded-xl bg-slate-800/80 border border-slate-700/80 text-slate-300">
-        <Info className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
+      <div className="flex items-center gap-3 p-3.5 rounded-xl bg-ca-surface-raised/80 border border-ca-border/80 text-ca-text-muted">
+        <Info className="w-4 h-4 text-ca-text-muted shrink-0" aria-hidden="true" />
         <div className="text-xs space-y-0.5">
-          <span className="font-semibold text-slate-200">
+          <span className="font-semibold text-ca-text">
             Evidence Traceability Limited
           </span>
-          <p className="text-slate-400 leading-normal">
+          <p className="text-ca-text-muted leading-normal">
             Astrological evidence could not be fully reconciled with the active chart inputs.
           </p>
         </div>
@@ -111,18 +111,18 @@ export const EvidenceSection: React.FC<EvidenceSectionProps> = ({
 
     return (
       <div className="space-y-3 pt-2">
-        <div className="flex items-center justify-between gap-2 border-b border-slate-800/60 pb-1.5">
+        <div className="flex items-center justify-between gap-2 border-b border-ca-border/60 pb-1.5">
           <div className="flex items-center gap-2">
             {icon}
-            <h3 className="text-xs sm:text-sm font-semibold text-slate-200 tracking-tight">
+            <h3 className="text-xs sm:text-sm font-semibold text-ca-text tracking-tight">
               {title}
             </h3>
-            <span className="text-[10px] font-mono-code px-1.5 py-0.2 rounded bg-slate-800 text-slate-400">
+            <span className="text-[10px] font-mono-code px-1.5 py-0.2 rounded bg-ca-surface-raised text-ca-text-muted">
               {items.length}
             </span>
           </div>
           {subtitle && (
-            <span className="text-[11px] text-slate-400 hidden sm:inline">
+            <span className="text-[11px] text-ca-text-muted hidden sm:inline">
               {subtitle}
             </span>
           )}
@@ -152,29 +152,29 @@ export const EvidenceSection: React.FC<EvidenceSectionProps> = ({
     >
       <details
         id="why-conclusion-details"
-        className="group bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden transition-all duration-200"
+        className="group bg-ca-surface/90 border border-ca-border rounded-2xl overflow-hidden transition-all duration-200"
       >
-        <summary className="p-5 flex items-center justify-between cursor-pointer list-none select-none hover:bg-slate-800/50 transition-colors">
+        <summary className="p-5 flex items-center justify-between cursor-pointer list-none select-none hover:bg-ca-surface-raised/50 transition-colors">
           <div className="flex items-center gap-3.5">
-            <div className="w-9 h-9 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-ca-primary/10 border border-ca-primary/20 flex items-center justify-center text-ca-primary shrink-0">
               <HelpCircle className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
-              <h2 id="why-conclusion-heading" className="text-sm sm:text-base font-semibold text-slate-100 flex items-center gap-2">
+              <h2 id="why-conclusion-heading" className="text-sm sm:text-base font-semibold text-ca-text flex items-center gap-2">
                 <span>Why this conclusion?</span>
-                <span className="text-xs font-mono-code text-slate-400">
+                <span className="text-xs font-mono-code text-ca-text-muted">
                   ({totalFacts} astrological factors)
                 </span>
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-ca-text-muted">
                 Explore the deterministic astrological evidence and classical rules powering this life domain synthesis
               </p>
             </div>
           </div>
-          <ChevronDown className="w-5 h-5 text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0" aria-hidden="true" />
+          <ChevronDown className="w-5 h-5 text-ca-text-muted transition-transform duration-200 group-open:rotate-180 shrink-0" aria-hidden="true" />
         </summary>
 
-        <div className="p-5 pt-2 border-t border-slate-800/60 mt-1 space-y-6">
+        <div className="p-5 pt-2 border-t border-ca-border/60 mt-1 space-y-6">
           {/* Integrity Banner */}
           {renderIntegrityBanner()}
 
@@ -184,7 +184,7 @@ export const EvidenceSection: React.FC<EvidenceSectionProps> = ({
               {/* 1. Primary Pillars (Role: PRIMARY) */}
               {renderGroupSection(
                 'Primary Structural Pillars',
-                <Layers className="w-4 h-4 text-indigo-400" aria-hidden="true" />,
+                <Layers className="w-4 h-4 text-ca-primary" aria-hidden="true" />,
                 why.grouped.primary,
                 'Foundational house and lordship placements (Role: Primary)'
               )}
@@ -243,20 +243,20 @@ export const EvidenceSection: React.FC<EvidenceSectionProps> = ({
               {conciseLegacyEvidence.map((item) => (
                 <article
                   key={item.id}
-                  className="bg-slate-950/70 border border-slate-800/80 rounded-xl p-3.5 space-y-2 flex flex-col justify-between"
+                  className="bg-ca-bg/70 border border-ca-border/80 rounded-xl p-3.5 space-y-2 flex flex-col justify-between"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-mono-code text-indigo-400 truncate">
+                    <span className="text-[10px] font-mono-code text-ca-primary truncate">
                       {item.id}
                     </span>
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium border uppercase tracking-wider bg-slate-800 text-slate-300 border-slate-700">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium border uppercase tracking-wider bg-ca-surface-raised text-ca-text-muted border-ca-border">
                       {formatEnum(item.role)}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-300 leading-relaxed font-serif-astro">
+                  <p className="text-xs text-ca-text-muted leading-relaxed font-serif-astro">
                     {item.statement}
                   </p>
-                  <div className="pt-1 text-[10px] font-mono-code text-slate-500 uppercase tracking-wider">
+                  <div className="pt-1 text-[10px] font-mono-code text-ca-text-muted uppercase tracking-wider">
                     Source: {item.source}
                   </div>
                 </article>

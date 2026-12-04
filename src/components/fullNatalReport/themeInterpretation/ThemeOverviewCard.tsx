@@ -32,17 +32,17 @@ export const ThemeOverviewCard: React.FC<ThemeOverviewCardProps> = ({
   return (
     <div
       id={id}
-      className="bg-slate-950/80 border border-slate-800 rounded-xl p-5 space-y-4 shadow-sm"
+      className="bg-ca-bg/80 border border-ca-border rounded-xl p-5 space-y-4 shadow-sm"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-ca-border">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <Compass className="w-5 h-5 text-indigo-400" />
-            <h3 className="text-base font-bold font-serif-astro text-slate-100">
+            <Compass className="w-5 h-5 text-ca-primary" />
+            <h3 className="text-base font-bold font-serif-astro text-ca-text">
               {title}
             </h3>
           </div>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-ca-text-muted">
             Synthesized conclusion based on comprehensive multi-tiered astrological rules.
           </p>
         </div>
@@ -54,11 +54,11 @@ export const ThemeOverviewCard: React.FC<ThemeOverviewCardProps> = ({
       </div>
 
       {/* Synthesis Summary */}
-      <div className="bg-slate-900/60 p-4 rounded-xl border border-slate-800/80">
-        <h4 className="text-xs font-mono-code font-bold uppercase text-indigo-300 mb-1.5">
+      <div className="bg-ca-surface/60 p-4 rounded-xl border border-ca-border/80">
+        <h4 className="text-xs font-mono-code font-bold uppercase text-ca-primary mb-1.5">
           Executive Theme Synthesis
         </h4>
-        <p className="text-sm text-slate-200 leading-relaxed font-sans font-normal">
+        <p className="text-sm text-ca-text leading-relaxed font-sans font-normal">
           {summary}
         </p>
       </div>
@@ -74,7 +74,7 @@ export const ThemeOverviewCard: React.FC<ThemeOverviewCardProps> = ({
             <span>({safeSupport.length})</span>
           </div>
           {safeSupport.length > 0 ? (
-            <ul className="space-y-1 text-slate-300">
+            <ul className="space-y-1 text-ca-text-muted">
               {safeSupport.map((f, idx) => (
                 <li key={idx} className="flex items-start gap-1.5">
                   <span className="text-emerald-400 mt-0.5">•</span>
@@ -83,7 +83,7 @@ export const ThemeOverviewCard: React.FC<ThemeOverviewCardProps> = ({
               ))}
             </ul>
           ) : (
-            <p className="text-slate-400 italic text-[11px]">
+            <p className="text-ca-text-muted italic text-[11px]">
               No dominant supporting factors highlighted.
             </p>
           )}
@@ -98,7 +98,7 @@ export const ThemeOverviewCard: React.FC<ThemeOverviewCardProps> = ({
             <span>({safeChallenges.length})</span>
           </div>
           {safeChallenges.length > 0 ? (
-            <ul className="space-y-1 text-slate-300">
+            <ul className="space-y-1 text-ca-text-muted">
               {safeChallenges.map((f, idx) => (
                 <li key={idx} className="flex items-start gap-1.5">
                   <span className="text-rose-400 mt-0.5">•</span>
@@ -107,7 +107,7 @@ export const ThemeOverviewCard: React.FC<ThemeOverviewCardProps> = ({
               ))}
             </ul>
           ) : (
-            <p className="text-slate-400 italic text-[11px]">
+            <p className="text-ca-text-muted italic text-[11px]">
               No major challenging factors highlighted.
             </p>
           )}
@@ -122,7 +122,7 @@ export const ThemeOverviewCard: React.FC<ThemeOverviewCardProps> = ({
             <span>({safeConditional.length})</span>
           </div>
           {safeConditional.length > 0 ? (
-            <ul className="space-y-1 text-slate-300">
+            <ul className="space-y-1 text-ca-text-muted">
               {safeConditional.map((f, idx) => (
                 <li key={idx} className="flex items-start gap-1.5">
                   <span className="text-amber-400 mt-0.5">•</span>
@@ -131,7 +131,7 @@ export const ThemeOverviewCard: React.FC<ThemeOverviewCardProps> = ({
               ))}
             </ul>
           ) : (
-            <p className="text-slate-400 italic text-[11px]">
+            <p className="text-ca-text-muted italic text-[11px]">
               Results operate steadily without critical dasha-gated dependencies.
             </p>
           )}

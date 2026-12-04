@@ -15,10 +15,10 @@ export const LifeThemeCard: React.FC<LifeThemeCardProps> = ({ theme }) => {
   const state = theme.state || 'SUPPORTED';
 
   return (
-    <div className="bg-slate-950/70 border border-slate-800/90 rounded-xl p-4 space-y-3 hover:border-slate-700 transition-colors">
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+    <div className="bg-ca-bg/70 border border-ca-border/90 rounded-xl p-4 space-y-3 hover:border-ca-border transition-colors">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-ca-border">
         <div>
-          <h4 className="text-sm font-bold font-serif-astro text-slate-100">
+          <h4 className="text-sm font-bold font-serif-astro text-ca-text">
             {theme.label || formatLifeThemeLabel(theme.theme)}
           </h4>
           {theme.timingDependent && (
@@ -29,7 +29,7 @@ export const LifeThemeCard: React.FC<LifeThemeCardProps> = ({ theme }) => {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="px-2 py-0.5 rounded text-[10px] font-mono-code bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
+          <span className="px-2 py-0.5 rounded text-[10px] font-mono-code bg-ca-primary/10 text-ca-primary border border-ca-primary/20">
             {t('fullNatal.components.lifeThemeCard.confidence', { value: enumLabel(tEnum, 'productConfidence', theme.confidence) })}
           </span>
           <span
@@ -40,7 +40,7 @@ export const LifeThemeCard: React.FC<LifeThemeCardProps> = ({ theme }) => {
                 ? 'bg-amber-500/10 text-amber-300 border-amber-500/30'
                 : state === 'MIXED'
                 ? 'bg-purple-500/10 text-purple-300 border-purple-500/30'
-                : 'bg-slate-800 text-slate-400 border-slate-700'
+                : 'bg-ca-surface-raised text-ca-text-muted border-ca-border'
             }`}
           >
             {enumLabel(tEnum, 'conclusionStatus', state)}
@@ -49,7 +49,7 @@ export const LifeThemeCard: React.FC<LifeThemeCardProps> = ({ theme }) => {
       </div>
 
       {theme.conclusion && (
-        <p className="text-xs text-slate-300 leading-relaxed font-sans">
+        <p className="text-xs text-ca-text-muted leading-relaxed font-sans">
           {theme.conclusion}
         </p>
       )}
@@ -61,7 +61,7 @@ export const LifeThemeCard: React.FC<LifeThemeCardProps> = ({ theme }) => {
             <span className="font-mono-code font-bold text-emerald-400 flex items-center gap-1">
               <Award className="w-3 h-3" /> {t('fullNatal.components.lifeThemeCard.supportingFactors', { count: theme.supportingFactors.length })}
             </span>
-            <ul className="list-disc list-inside space-y-0.5 text-slate-300">
+            <ul className="list-disc list-inside space-y-0.5 text-ca-text-muted">
               {theme.supportingFactors.map((f, idx) => (
                 <li key={idx}>{f.statement || f.ruleId || JSON.stringify(f)}</li>
               ))}
@@ -74,7 +74,7 @@ export const LifeThemeCard: React.FC<LifeThemeCardProps> = ({ theme }) => {
             <span className="font-mono-code font-bold text-amber-400 flex items-center gap-1">
               <AlertTriangle className="w-3 h-3" /> {t('fullNatal.components.lifeThemeCard.weakeningFactors', { count: theme.weakeningFactors.length })}
             </span>
-            <ul className="list-disc list-inside space-y-0.5 text-slate-300">
+            <ul className="list-disc list-inside space-y-0.5 text-ca-text-muted">
               {theme.weakeningFactors.map((f, idx) => (
                 <li key={idx}>{f.statement || f.ruleId || JSON.stringify(f)}</li>
               ))}

@@ -119,13 +119,13 @@ export const LifeAnalysisEvidencePanel: React.FC<LifeAnalysisEvidencePanelProps>
     }
 
     return (
-      <div className="flex items-center gap-3 p-3.5 rounded-xl bg-slate-800/80 border border-slate-700/80 text-slate-300">
-        <Info className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
+      <div className="flex items-center gap-3 p-3.5 rounded-xl bg-ca-surface-raised/80 border border-ca-border/80 text-ca-text-muted">
+        <Info className="w-4 h-4 text-ca-text-muted shrink-0" aria-hidden="true" />
         <div className="text-xs space-y-0.5">
-          <span className="font-semibold text-slate-200">
+          <span className="font-semibold text-ca-text">
             Evidence Traceability Limited
           </span>
-          <p className="text-slate-400 leading-normal">
+          <p className="text-ca-text-muted leading-normal">
             Domain astrological evidence could not be fully reconciled.
           </p>
         </div>
@@ -145,18 +145,18 @@ export const LifeAnalysisEvidencePanel: React.FC<LifeAnalysisEvidencePanelProps>
 
     return (
       <div className="space-y-3 pt-2">
-        <div className="flex items-center justify-between gap-2 border-b border-slate-800/60 pb-1.5">
+        <div className="flex items-center justify-between gap-2 border-b border-ca-border/60 pb-1.5">
           <div className="flex items-center gap-2">
             {icon}
-            <h4 className="text-xs sm:text-sm font-semibold text-slate-200 tracking-tight">
+            <h4 className="text-xs sm:text-sm font-semibold text-ca-text tracking-tight">
               {sectionTitle}
             </h4>
-            <span className="text-[10px] font-mono-code px-1.5 py-0.2 rounded bg-slate-800 text-slate-400">
+            <span className="text-[10px] font-mono-code px-1.5 py-0.2 rounded bg-ca-surface-raised text-ca-text-muted">
               {items.length}
             </span>
           </div>
           {subtitle && (
-            <span className="text-[11px] text-slate-400 hidden sm:inline">
+            <span className="text-[11px] text-ca-text-muted hidden sm:inline">
               {subtitle}
             </span>
           )}
@@ -184,19 +184,19 @@ export const LifeAnalysisEvidencePanel: React.FC<LifeAnalysisEvidencePanelProps>
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-4xl max-h-[90vh] bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl flex flex-col overflow-hidden text-slate-100"
+        className="relative w-full max-w-4xl max-h-[90vh] bg-ca-surface border border-ca-border/80 rounded-2xl shadow-2xl flex flex-col overflow-hidden text-ca-text"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-5 border-b border-slate-800 bg-slate-900/90 shrink-0">
+        <div className="flex items-center justify-between p-5 border-b border-ca-border bg-ca-surface/90 shrink-0">
           <div>
-            <h3 id={dialogId} className="text-base sm:text-lg font-semibold text-slate-100 flex items-center gap-2">
+            <h3 id={dialogId} className="text-base sm:text-lg font-semibold text-ca-text flex items-center gap-2">
               <span>{title}</span>
-              <span className="text-xs font-mono-code text-slate-400 px-2 py-0.5 rounded bg-slate-800">
+              <span className="text-xs font-mono-code text-ca-text-muted px-2 py-0.5 rounded bg-ca-surface-raised">
                 {totalFacts} factors
               </span>
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-ca-text-muted mt-0.5">
               Deterministic astrological factors, classical rule metadata, and divisional confirmations
             </p>
           </div>
@@ -205,7 +205,7 @@ export const LifeAnalysisEvidencePanel: React.FC<LifeAnalysisEvidencePanelProps>
             type="button"
             aria-label="Close evidence"
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="p-2 rounded-xl text-ca-text-muted hover:text-ca-text hover:bg-ca-surface-raised transition-colors focus:outline-none focus:ring-2 focus:ring-ca-primary"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -232,7 +232,7 @@ export const LifeAnalysisEvidencePanel: React.FC<LifeAnalysisEvidencePanelProps>
               )}
               {renderGroupSection(
                 'Fortune',
-                <Compass className="w-4 h-4 text-indigo-400" aria-hidden="true" />,
+                <Compass className="w-4 h-4 text-ca-primary" aria-hidden="true" />,
                 why?.grouped?.fortune,
                 '9th House Lakshmi sthana, divine grace, and effortless prosperity'
               )}
@@ -254,7 +254,7 @@ export const LifeAnalysisEvidencePanel: React.FC<LifeAnalysisEvidencePanelProps>
             <div className="space-y-6">
               {renderGroupSection(
                 'Primary Structural Pillars',
-                <Layers className="w-4 h-4 text-indigo-400" aria-hidden="true" />,
+                <Layers className="w-4 h-4 text-ca-primary" aria-hidden="true" />,
                 why?.grouped?.primary,
                 'Foundational house and lordship placements (Role: Primary)'
               )}
@@ -299,11 +299,11 @@ export const LifeAnalysisEvidencePanel: React.FC<LifeAnalysisEvidencePanelProps>
         </div>
 
         {/* Footer with explicit Close button */}
-        <div className="p-4 border-t border-slate-800 bg-slate-900/90 flex justify-end shrink-0">
+        <div className="p-4 border-t border-ca-border bg-ca-surface/90 flex justify-end shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="px-4 py-2 rounded-xl text-xs font-semibold bg-ca-surface-raised hover:bg-ca-surface-hover text-ca-text transition-colors focus:outline-none focus:ring-2 focus:ring-ca-primary"
           >
             Close evidence
           </button>

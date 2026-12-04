@@ -16,7 +16,7 @@ export const DomainAnalysisCard: React.FC<DomainAnalysisCardProps> = ({
   const getDomainIcon = (domain: string) => {
     switch (domain) {
       case 'CAREER':
-        return <Briefcase className="w-5 h-5 text-indigo-400" aria-hidden="true" />;
+        return <Briefcase className="w-5 h-5 text-ca-primary" aria-hidden="true" />;
       case 'WEALTH':
         return <Coins className="w-5 h-5 text-amber-400" aria-hidden="true" />;
       default:
@@ -28,20 +28,20 @@ export const DomainAnalysisCard: React.FC<DomainAnalysisCardProps> = ({
     <article
       className={`rounded-2xl border transition-all duration-200 p-5 ${
         isHighlighted
-          ? 'bg-slate-900/95 border-indigo-500/30 shadow-lg shadow-indigo-500/5'
-          : 'bg-slate-900/80 border-slate-800'
+          ? 'bg-ca-surface/95 border-ca-primary/30 shadow-lg shadow-indigo-500/5'
+          : 'bg-ca-surface/80 border-ca-border'
       }`}
     >
-      <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
+      <div className="flex items-center justify-between gap-3 pb-3 border-b border-ca-border/80">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-slate-950/80 border border-slate-800 flex items-center justify-center">
+          <div className="w-9 h-9 rounded-xl bg-ca-bg/80 border border-ca-border flex items-center justify-center">
             {getDomainIcon(summary.domain)}
           </div>
           <div>
-            <h3 className="font-semibold text-slate-100 text-sm sm:text-base">
+            <h3 className="font-semibold text-ca-text text-sm sm:text-base">
               {summary.displayName}
             </h3>
-            <span className="text-[10px] font-mono-code text-slate-400 uppercase tracking-wider">
+            <span className="text-[10px] font-mono-code text-ca-text-muted uppercase tracking-wider">
               {summary.domain}
             </span>
           </div>
@@ -49,17 +49,17 @@ export const DomainAnalysisCard: React.FC<DomainAnalysisCardProps> = ({
 
         <div className="flex flex-wrap items-center gap-2">
           <DomainPromiseBadge promise={summary.strength} />
-          <span className="text-[10px] font-mono-code px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+          <span className="text-[10px] font-mono-code px-2 py-0.5 rounded bg-ca-surface-raised text-ca-text-muted border border-ca-border">
             {formatEnum(summary.confidence)}
           </span>
         </div>
       </div>
 
-      <p className="mt-3 text-xs sm:text-sm text-slate-300 leading-relaxed font-serif-astro">
+      <p className="mt-3 text-xs sm:text-sm text-ca-text-muted leading-relaxed font-serif-astro">
         {summary.conclusion}
       </p>
 
-      <div className="mt-4 pt-3 border-t border-slate-800/60 flex items-center justify-between text-xs text-slate-400">
+      <div className="mt-4 pt-3 border-t border-ca-border/60 flex items-center justify-between text-xs text-ca-text-muted">
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center gap-1 text-emerald-400 font-mono-code text-[11px]">
             <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -72,7 +72,7 @@ export const DomainAnalysisCard: React.FC<DomainAnalysisCardProps> = ({
             </span>
           )}
         </div>
-        <span className="text-[11px] font-mono-code text-slate-400">
+        <span className="text-[11px] font-mono-code text-ca-text-muted">
           Status: {formatEnum(summary.status)}
         </span>
       </div>

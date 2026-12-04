@@ -17,7 +17,7 @@ export const PartialStateNotice: React.FC<PartialStateNoticeProps> = ({
         <span className="font-semibold uppercase tracking-wider font-mono-code text-[11px] text-amber-400 block">
           {t('fullNatal.components.partialNoticeTitle')}
         </span>
-        <p className="leading-relaxed text-slate-300">{message ?? t('fullNatal.components.partialDefaultMessage')}</p>
+        <p className="leading-relaxed text-ca-text-muted">{message ?? t('fullNatal.components.partialDefaultMessage')}</p>
       </div>
     </div>
   );

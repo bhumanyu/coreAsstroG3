@@ -47,49 +47,49 @@ export const DashaHero: React.FC<DashaHeroProps> = ({ hero }) => {
         </div>
       </PageHeading>
 
-      <p className="text-xs text-slate-400" role="note">
+      <p className="text-xs text-ca-text-muted" role="note">
         {t('hero.disclaimer')}
       </p>
 
       {/* Active Periods Overview Card */}
-      <div className="bg-slate-900/80 border border-indigo-500/20 rounded-2xl p-5 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+      <div className="bg-ca-surface/80 border border-ca-primary/20 rounded-2xl p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ca-border/80 pb-3">
           <div className="flex items-center gap-2">
-            <Clock className="w-4 h-4 text-indigo-400" aria-hidden="true" />
-            <span className="text-xs font-mono-code font-bold uppercase tracking-wider text-slate-300">
+            <Clock className="w-4 h-4 text-ca-primary" aria-hidden="true" />
+            <span className="text-xs font-mono-code font-bold uppercase tracking-wider text-ca-text-muted">
               {t('hero.activeHierarchyWindow')}
             </span>
           </div>
-          <span className="text-xs font-mono-code text-slate-400">
+          <span className="text-xs font-mono-code text-ca-text-muted">
             {t('hero.currentPeriod', { period: hero.currentPeriodLabel })}
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-3 space-y-1">
-            <span className="text-[10px] font-mono-code uppercase text-slate-400 tracking-wider">
+          <div className="bg-ca-bg/60 border border-ca-border rounded-xl p-3 space-y-1">
+            <span className="text-[10px] font-mono-code uppercase text-ca-text-muted tracking-wider">
               {t('hero.mahadasha')}
             </span>
-            <div className="text-base font-bold text-slate-100">{mdPlanet}</div>
+            <div className="text-base font-bold text-ca-text">{mdPlanet}</div>
           </div>
 
-          <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-3 space-y-1">
-            <span className="text-[10px] font-mono-code uppercase text-slate-400 tracking-wider">
+          <div className="bg-ca-bg/60 border border-ca-border rounded-xl p-3 space-y-1">
+            <span className="text-[10px] font-mono-code uppercase text-ca-text-muted tracking-wider">
               {t('hero.antardasha')}
             </span>
-            <div className="text-base font-bold text-slate-100">{adPlanet}</div>
+            <div className="text-base font-bold text-ca-text">{adPlanet}</div>
           </div>
 
-          <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-3 space-y-1">
-            <span className="text-[10px] font-mono-code uppercase text-slate-400 tracking-wider">
+          <div className="bg-ca-bg/60 border border-ca-border rounded-xl p-3 space-y-1">
+            <span className="text-[10px] font-mono-code uppercase text-ca-text-muted tracking-wider">
               {t('hero.pratyantardasha')}
             </span>
-            <div className="text-base font-bold text-slate-100">{pdPlanet}</div>
+            <div className="text-base font-bold text-ca-text">{pdPlanet}</div>
           </div>
         </div>
 
         {hero.summary && (
-          <p className="text-xs text-slate-300 leading-relaxed font-sans pt-1 border-t border-slate-800/60">
+          <p className="text-xs text-ca-text-muted leading-relaxed font-sans pt-1 border-t border-ca-border/60">
             {hero.summary}
           </p>
         )}

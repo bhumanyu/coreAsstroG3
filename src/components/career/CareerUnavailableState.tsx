@@ -14,7 +14,7 @@ export const CareerUnavailableState: React.FC<CareerUnavailableStateProps> = ({ 
       <AnalysisEmptyState
         title={t('status.unavailableTitle')}
         message={t('status.unavailableMessage')}
-        icon={<Briefcase className="w-6 h-6 text-indigo-400" aria-hidden="true" />}
+        icon={<Briefcase className="w-6 h-6 text-ca-primary" aria-hidden="true" />}
         onRetry={onRetry}
       />
     </div>

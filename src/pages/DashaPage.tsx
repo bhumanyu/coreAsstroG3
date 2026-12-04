@@ -222,7 +222,7 @@ export const DashaPage: React.FC<DashaPageProps> = ({
               {t('selection.error')}
             </span>
           </div>
-          <div className="text-xs text-slate-300">{selectionError}</div>
+          <div className="text-xs text-ca-text-muted">{selectionError}</div>
         </div>
       )}
 
@@ -234,7 +234,7 @@ export const DashaPage: React.FC<DashaPageProps> = ({
               {t('selection.failed')}
             </span>
           </div>
-          <div className="text-xs text-slate-300">
+          <div className="text-xs text-ca-text-muted">
             {t('selection.status')}: {selectedPeriod.status}
             {selectedPeriod.error && <span> — {selectedPeriod.error}</span>}
           </div>

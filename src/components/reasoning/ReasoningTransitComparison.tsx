@@ -32,22 +32,22 @@ export const ReasoningTransitComparison: React.FC<ReasoningTransitComparisonProp
     <section
       id="section-transit-timing"
       aria-label={t('reasoning.detail.transitAria')}
-      className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-5"
+      className="bg-ca-surface/70 border border-ca-border rounded-2xl p-6 space-y-5"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-ca-border/80">
         <div className="flex items-center gap-2.5">
           <div className="p-2 rounded-xl bg-sky-500/10 border border-sky-500/20 text-sky-400">
             <Compass className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-slate-100">{t('reasoning.detail.transitTitle')}</h2>
-            <p className="text-xs text-slate-400">
+            <h2 className="text-base font-semibold text-ca-text">{t('reasoning.detail.transitTitle')}</h2>
+            <p className="text-xs text-ca-text-muted">
               {t('reasoning.detail.transitDescription')}
             </p>
           </div>
         </div>
 
-        <span className="px-2.5 py-1 rounded-lg text-xs font-mono-code bg-slate-800/60 border border-slate-700/80 text-slate-300">
+        <span className="px-2.5 py-1 rounded-lg text-xs font-mono-code bg-ca-surface-raised/60 border border-ca-border/80 text-ca-text-muted">
           {t('reasoning.detail.gocharaCatalysts')}
         </span>
       </div>
@@ -56,22 +56,22 @@ export const ReasoningTransitComparison: React.FC<ReasoningTransitComparisonProp
         {/* Career Transit Cell */}
         <div
           id="transit-cell-career"
-          className="bg-slate-950/40 border border-slate-800/80 rounded-xl p-5 space-y-3.5 flex flex-col justify-between"
+          className="bg-ca-bg/40 border border-ca-border/80 rounded-xl p-5 space-y-3.5 flex flex-col justify-between"
         >
           <div className="space-y-3">
-            <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-800/60">
+            <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-ca-border/60">
               <div className="flex items-center gap-2">
-                <Briefcase className="w-4 h-4 text-indigo-400" aria-hidden="true" />
+                <Briefcase className="w-4 h-4 text-ca-primary" aria-hidden="true" />
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-100">{t('reasoning.detail.careerTransitTitle')}</h3>
-                  <span className="text-[11px] font-mono-code text-slate-400 block">
+                  <h3 className="text-sm font-semibold text-ca-text">{t('reasoning.detail.careerTransitTitle')}</h3>
+                  <span className="text-[11px] font-mono-code text-ca-text-muted block">
                     {t('reasoning.detail.careerTriggers')}
                   </span>
                 </div>
               </div>
 
               <div className="flex items-center gap-1.5">
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono-code bg-slate-800/80 text-slate-300 border border-slate-700/80">
+                <span className="px-2 py-0.5 rounded text-[10px] font-mono-code bg-ca-surface-raised/80 text-ca-text-muted border border-ca-border/80">
                   {careerFormattedEffect}
                 </span>
                 <span
@@ -85,17 +85,17 @@ export const ReasoningTransitComparison: React.FC<ReasoningTransitComparisonProp
             {isCareerAvailable ? (
               <div className="space-y-2">
                 {careerTransit?.statement ? (
-                  <p className="text-xs text-slate-300 leading-relaxed font-sans">
+                  <p className="text-xs text-ca-text-muted leading-relaxed font-sans">
                     {careerTransit.statement}
                   </p>
                 ) : (
-                  <p className="text-xs text-slate-400 italic">
+                  <p className="text-xs text-ca-text-muted italic">
                     {t('reasoning.detail.careerTransitActive')}
                   </p>
                 )}
               </div>
             ) : (
-              <div className="flex items-center gap-2 text-xs text-slate-400 bg-slate-900/60 p-3 rounded-lg border border-slate-800/60">
+              <div className="flex items-center gap-2 text-xs text-ca-text-muted bg-ca-surface/60 p-3 rounded-lg border border-ca-border/60">
                 <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
                 <span>
                   {careerTransit?.statement || t('reasoning.detail.careerTransitUnavailable')}
@@ -108,22 +108,22 @@ export const ReasoningTransitComparison: React.FC<ReasoningTransitComparisonProp
         {/* Wealth Transit Cell */}
         <div
           id="transit-cell-wealth"
-          className="bg-slate-950/40 border border-slate-800/80 rounded-xl p-5 space-y-3.5 flex flex-col justify-between"
+          className="bg-ca-bg/40 border border-ca-border/80 rounded-xl p-5 space-y-3.5 flex flex-col justify-between"
         >
           <div className="space-y-3">
-            <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-800/60">
+            <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-ca-border/60">
               <div className="flex items-center gap-2">
                 <Coins className="w-4 h-4 text-amber-400" aria-hidden="true" />
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-100">{t('reasoning.detail.wealthTransitTitle')}</h3>
-                  <span className="text-[11px] font-mono-code text-slate-400 block">
+                  <h3 className="text-sm font-semibold text-ca-text">{t('reasoning.detail.wealthTransitTitle')}</h3>
+                  <span className="text-[11px] font-mono-code text-ca-text-muted block">
                     {t('reasoning.detail.financialCatalysts')}
                   </span>
                 </div>
               </div>
 
               <div className="flex items-center gap-1.5">
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono-code bg-slate-800/80 text-slate-300 border border-slate-700/80">
+                <span className="px-2 py-0.5 rounded text-[10px] font-mono-code bg-ca-surface-raised/80 text-ca-text-muted border border-ca-border/80">
                   {wealthFormattedEffect}
                 </span>
                 <span
@@ -137,17 +137,17 @@ export const ReasoningTransitComparison: React.FC<ReasoningTransitComparisonProp
             {isWealthAvailable ? (
               <div className="space-y-2">
                 {wealthTransit?.statement ? (
-                  <p className="text-xs text-slate-300 leading-relaxed font-sans">
+                  <p className="text-xs text-ca-text-muted leading-relaxed font-sans">
                     {wealthTransit.statement}
                   </p>
                 ) : (
-                  <p className="text-xs text-slate-400 italic">
+                  <p className="text-xs text-ca-text-muted italic">
                     {t('reasoning.detail.wealthTransitActive')}
                   </p>
                 )}
               </div>
             ) : (
-              <div className="flex items-center gap-2 text-xs text-slate-400 bg-slate-900/60 p-3 rounded-lg border border-slate-800/60">
+              <div className="flex items-center gap-2 text-xs text-ca-text-muted bg-ca-surface/60 p-3 rounded-lg border border-ca-border/60">
                 <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
                 <span>
                   {wealthTransit?.statement || t('reasoning.detail.wealthTransitUnavailable')}

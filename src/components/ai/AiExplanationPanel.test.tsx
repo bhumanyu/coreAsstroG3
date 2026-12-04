@@ -152,7 +152,7 @@ describe('AiExplanationPanel', () => {
     expect(careerBtn).toBeInTheDocument();
     if (careerBtn) {
       fireEvent.click(careerBtn);
-      expect(careerBtn.className).toContain('border-indigo-500');
+      expect(careerBtn.className).toContain('border-ca-primary');
     }
   });
 

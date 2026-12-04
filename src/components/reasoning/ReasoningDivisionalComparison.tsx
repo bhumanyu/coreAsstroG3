@@ -30,22 +30,22 @@ export const ReasoningDivisionalComparison: React.FC<ReasoningDivisionalComparis
     <section
       id="section-divisional-confirmation"
       aria-label={t('reasoning.detail.divisionalAria')}
-      className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-5"
+      className="bg-ca-surface/70 border border-ca-border rounded-2xl p-6 space-y-5"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-ca-border/80">
         <div className="flex items-center gap-2.5">
           <div className="p-2 rounded-xl bg-teal-500/10 border border-teal-500/20 text-teal-400">
             <Layers className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-slate-100">{t('reasoning.detail.divisionalTitle')}</h2>
-            <p className="text-xs text-slate-400">
+            <h2 className="text-base font-semibold text-ca-text">{t('reasoning.detail.divisionalTitle')}</h2>
+            <p className="text-xs text-ca-text-muted">
               {t('reasoning.detail.divisionalDescription')}
             </p>
           </div>
         </div>
 
-        <span className="px-2.5 py-1 rounded-lg text-xs font-mono-code bg-slate-800/60 border border-slate-700/80 text-slate-300">
+        <span className="px-2.5 py-1 rounded-lg text-xs font-mono-code bg-ca-surface-raised/60 border border-ca-border/80 text-ca-text-muted">
           {t('reasoning.detail.harmonicAlignment')}
         </span>
       </div>
@@ -54,17 +54,17 @@ export const ReasoningDivisionalComparison: React.FC<ReasoningDivisionalComparis
         {/* Career D10 Cell */}
         <div
           id="divisional-cell-d10"
-          className="bg-slate-950/40 border border-slate-800/80 rounded-xl p-5 space-y-3.5 flex flex-col justify-between"
+          className="bg-ca-bg/40 border border-ca-border/80 rounded-xl p-5 space-y-3.5 flex flex-col justify-between"
         >
           <div className="space-y-3">
-            <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-800/60">
+            <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-ca-border/60">
               <div className="flex items-center gap-2">
-                <Briefcase className="w-4 h-4 text-indigo-400" aria-hidden="true" />
+                <Briefcase className="w-4 h-4 text-ca-primary" aria-hidden="true" />
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-100">
+                  <h3 className="text-sm font-semibold text-ca-text">
                     {t('reasoning.detail.d10Title')}
                   </h3>
-                  <span className="text-[11px] font-mono-code text-slate-400 block">
+                  <span className="text-[11px] font-mono-code text-ca-text-muted block">
                     {t('reasoning.detail.careerConcordance')}
                   </span>
                 </div>
@@ -80,15 +80,15 @@ export const ReasoningDivisionalComparison: React.FC<ReasoningDivisionalComparis
             {isD10Available ? (
               <div className="space-y-2.5">
                 {d10?.statement ? (
-                  <p className="text-xs text-slate-300 leading-relaxed font-sans">
+                  <p className="text-xs text-ca-text-muted leading-relaxed font-sans">
                     {d10.statement}
                   </p>
                 ) : (
-                  <p className="text-xs text-slate-400 italic">
+                  <p className="text-xs text-ca-text-muted italic">
                     {t('reasoning.detail.d10NoStatement')}
                   </p>
                 )}
-                <div className="flex items-center gap-2 text-[11px] text-slate-400 bg-slate-900/60 p-2.5 rounded-lg border border-slate-800/60">
+                <div className="flex items-center gap-2 text-[11px] text-ca-text-muted bg-ca-surface/60 p-2.5 rounded-lg border border-ca-border/60">
                   <CheckCircle2 className="w-3.5 h-3.5 text-teal-400 shrink-0" aria-hidden="true" />
                   <span>
                     {t('reasoning.detail.d10Evaluated')}
@@ -96,7 +96,7 @@ export const ReasoningDivisionalComparison: React.FC<ReasoningDivisionalComparis
                 </div>
               </div>
             ) : (
-              <div className="flex items-center gap-2 text-xs text-slate-400 bg-slate-900/60 p-3 rounded-lg border border-slate-800/60">
+              <div className="flex items-center gap-2 text-xs text-ca-text-muted bg-ca-surface/60 p-3 rounded-lg border border-ca-border/60">
                 <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
                 <span>
                   {d10?.statement || t('reasoning.detail.d10Unavailable')}
@@ -109,17 +109,17 @@ export const ReasoningDivisionalComparison: React.FC<ReasoningDivisionalComparis
         {/* Wealth D2 Cell */}
         <div
           id="divisional-cell-d2"
-          className="bg-slate-950/40 border border-slate-800/80 rounded-xl p-5 space-y-3.5 flex flex-col justify-between"
+          className="bg-ca-bg/40 border border-ca-border/80 rounded-xl p-5 space-y-3.5 flex flex-col justify-between"
         >
           <div className="space-y-3">
-            <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-800/60">
+            <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-ca-border/60">
               <div className="flex items-center gap-2">
                 <Coins className="w-4 h-4 text-amber-400" aria-hidden="true" />
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-100">
+                  <h3 className="text-sm font-semibold text-ca-text">
                     {t('reasoning.detail.d2Title')}
                   </h3>
-                  <span className="text-[11px] font-mono-code text-slate-400 block">
+                  <span className="text-[11px] font-mono-code text-ca-text-muted block">
                     {t('reasoning.detail.wealthConcordance')}
                   </span>
                 </div>
@@ -135,15 +135,15 @@ export const ReasoningDivisionalComparison: React.FC<ReasoningDivisionalComparis
             {isD2Available ? (
               <div className="space-y-2.5">
                 {d2Statement ? (
-                  <p className="text-xs text-slate-300 leading-relaxed font-sans">
+                  <p className="text-xs text-ca-text-muted leading-relaxed font-sans">
                     {d2Statement}
                   </p>
                 ) : (
-                  <p className="text-xs text-slate-400 italic">
+                  <p className="text-xs text-ca-text-muted italic">
                     {t('reasoning.detail.d2NoStatement')}
                   </p>
                 )}
-                <div className="flex items-center gap-2 text-[11px] text-slate-400 bg-slate-900/60 p-2.5 rounded-lg border border-slate-800/60">
+                <div className="flex items-center gap-2 text-[11px] text-ca-text-muted bg-ca-surface/60 p-2.5 rounded-lg border border-ca-border/60">
                   <CheckCircle2 className="w-3.5 h-3.5 text-teal-400 shrink-0" aria-hidden="true" />
                   <span>
                     {t('reasoning.detail.d2Evaluated')}
@@ -151,7 +151,7 @@ export const ReasoningDivisionalComparison: React.FC<ReasoningDivisionalComparis
                 </div>
               </div>
             ) : (
-              <div className="flex items-center gap-2 text-xs text-slate-400 bg-slate-900/60 p-3 rounded-lg border border-slate-800/60">
+              <div className="flex items-center gap-2 text-xs text-ca-text-muted bg-ca-surface/60 p-3 rounded-lg border border-ca-border/60">
                 <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
                 <span>
                   {d2Statement}

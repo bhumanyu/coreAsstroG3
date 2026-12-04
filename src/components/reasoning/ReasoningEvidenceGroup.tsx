@@ -17,9 +17,9 @@ export const ReasoningEvidenceGroup: React.FC<ReasoningEvidenceGroupProps> = ({ 
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between pb-1 border-b border-slate-800/60">
-        <h3 className="text-sm font-semibold text-slate-200">{group.title}</h3>
-        <span className="text-xs font-mono-code text-slate-400">{countLabel}</span>
+      <div className="flex items-center justify-between pb-1 border-b border-ca-border/60">
+        <h3 className="text-sm font-semibold text-ca-text">{group.title}</h3>
+        <span className="text-xs font-mono-code text-ca-text-muted">{countLabel}</span>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {group.items.map((item) => (

@@ -164,16 +164,16 @@ import type { WealthDimensionItemViewModel } from '../product/analysis/wealthVie
 const DimensionDetail: React.FC<{ dimension: WealthDimensionItemViewModel }> = ({ dimension }) => {
   const { t } = useTranslation('wealth');
   const { t: tEnum } = useTranslation('enums');
-  return <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 space-y-2" aria-label={t('dimension.detailAria', { dimension: dimension.label })}>
+  return <section className="rounded-2xl border border-ca-border bg-ca-surface/70 p-5 space-y-2" aria-label={t('dimension.detailAria', { dimension: dimension.label })}>
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <h2 className="text-base font-semibold text-slate-100">{dimension.label}</h2>
-      <span className="rounded-md border border-slate-700 px-2 py-1 text-xs text-slate-300">
+      <h2 className="text-base font-semibold text-ca-text">{dimension.label}</h2>
+      <span className="rounded-md border border-ca-border px-2 py-1 text-xs text-ca-text-muted">
         {enumLabel(tEnum, 'wealthDimensionStatus', dimension.status)}
       </span>
     </div>
-    <p className="text-xs text-slate-400">{dimension.houseLabel}</p>
-    <p className="text-sm text-slate-300">{dimension.statement || t('dimension.statementUnavailable')}</p>
-    <p className="text-[11px] text-slate-500">{t('disclaimers.astrologicalIndication')}</p>
+    <p className="text-xs text-ca-text-muted">{dimension.houseLabel}</p>
+    <p className="text-sm text-ca-text-muted">{dimension.statement || t('dimension.statementUnavailable')}</p>
+    <p className="text-[11px] text-ca-text-muted">{t('disclaimers.astrologicalIndication')}</p>
   </section>
 };
 
@@ -186,15 +186,15 @@ const WealthRiskSummary: React.FC<{
   const { t } = useTranslation('wealth');
   const { t: tEnum } = useTranslation('enums');
   return (
-  <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 space-y-3" aria-labelledby="wealth-risk-summary-heading">
-    <h2 id="wealth-risk-summary-heading" className="text-base font-semibold text-slate-100">{t('risk.title')}</h2>
+  <section className="rounded-2xl border border-ca-border bg-ca-surface/70 p-5 space-y-3" aria-labelledby="wealth-risk-summary-heading">
+    <h2 id="wealth-risk-summary-heading" className="text-base font-semibold text-ca-text">{t('risk.title')}</h2>
     <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <div><dt className="text-xs text-slate-400">{t('risk.actualExposure')}</dt><dd className="mt-1 text-sm text-slate-200">{enumLabel(tEnum, 'productAvailability', actualExposure)}</dd></div>
-      <div><dt className="text-xs text-slate-400">{t('risk.tradingHistory')}</dt><dd className="mt-1 text-sm text-slate-200">{enumLabel(tEnum, 'productAvailability', tradingHistory)}</dd></div>
-      <div><dt className="text-xs text-slate-400">{t('risk.suitability')}</dt><dd className="mt-1 text-sm text-slate-200">{enumLabel(tEnum, 'productAvailability', suitability)}</dd></div>
-      <div><dt className="text-xs text-slate-400">{t('risk.confidence')}</dt><dd className="mt-1 text-sm text-slate-200">{enumLabel(tEnum, 'productConfidence', confidence)}</dd></div>
+      <div><dt className="text-xs text-ca-text-muted">{t('risk.actualExposure')}</dt><dd className="mt-1 text-sm text-ca-text">{enumLabel(tEnum, 'productAvailability', actualExposure)}</dd></div>
+      <div><dt className="text-xs text-ca-text-muted">{t('risk.tradingHistory')}</dt><dd className="mt-1 text-sm text-ca-text">{enumLabel(tEnum, 'productAvailability', tradingHistory)}</dd></div>
+      <div><dt className="text-xs text-ca-text-muted">{t('risk.suitability')}</dt><dd className="mt-1 text-sm text-ca-text">{enumLabel(tEnum, 'productAvailability', suitability)}</dd></div>
+      <div><dt className="text-xs text-ca-text-muted">{t('risk.confidence')}</dt><dd className="mt-1 text-sm text-ca-text">{enumLabel(tEnum, 'productConfidence', confidence)}</dd></div>
     </dl>
-    <p className="text-xs text-slate-400">{t('disclaimers.riskSummary')}</p>
+    <p className="text-xs text-ca-text-muted">{t('disclaimers.riskSummary')}</p>
   </section>
   );
 };

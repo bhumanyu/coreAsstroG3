@@ -25,9 +25,9 @@ const PeriodCard: React.FC<{ period: WealthDashaPeriodViewModel }> = ({ period }
   const roleClass = getEvidenceRoleBadgeClass(period.role);
 
   return (
-    <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-4 space-y-3 light:bg-slate-50 light:border-slate-200">
-      <div className="flex items-center justify-between gap-2 border-b border-slate-800/80 pb-2 light:border-slate-200">
-        <span className="text-[11px] font-mono-code font-bold uppercase tracking-wider text-slate-400 light:text-slate-500">
+    <div className="bg-ca-bg/60 border border-ca-border rounded-xl p-4 space-y-3 light:bg-ca-surface ">
+      <div className="flex items-center justify-between gap-2 border-b border-ca-border/80 pb-2 light:border-ca-border">
+        <span className="text-[11px] font-mono-code font-bold uppercase tracking-wider text-ca-text-muted ">
           {enumLabel(tEnum, 'dashaLevel', period.level)}
         </span>
         <span className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase border ${roleClass}`}>
@@ -36,21 +36,21 @@ const PeriodCard: React.FC<{ period: WealthDashaPeriodViewModel }> = ({ period }
       </div>
 
       <div className="flex items-baseline justify-between">
-        <span className="text-base font-bold text-slate-100 light:text-slate-900 font-sans">
+        <span className="text-base font-bold text-ca-text font-sans">
           {period.planet || t('ui.dasha.unknownPlanet')}
         </span>
         <div className="flex items-center gap-1.5">
           <span className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${directionClass}`}>
             {directionLabel}
           </span>
-          <span className="px-2 py-0.5 rounded text-[10px] font-mono-code bg-slate-800/80 text-slate-300 border border-slate-700/80 light:bg-slate-100 light:border-slate-200 light:text-slate-700">
+          <span className="px-2 py-0.5 rounded text-[10px] font-mono-code bg-ca-surface-raised/80 text-ca-text-muted border border-ca-border/80 light:bg-ca-surface-raised light:border-ca-border ">
             {effectLabel}
           </span>
         </div>
       </div>
 
       {period.statement && (
-        <p className="text-xs text-slate-300 light:text-slate-700 leading-relaxed font-sans pt-1">
+        <p className="text-xs text-ca-text-muted leading-relaxed font-sans pt-1">
           {period.statement}
         </p>
       )}
@@ -74,18 +74,18 @@ export const WealthDashaSection: React.FC<WealthDashaSectionProps> = ({ dasha })
     ? 'bg-amber-950/60 border-amber-800/80 text-amber-300'
     : isAvailable
       ? 'bg-emerald-950/60 border-emerald-800/80 text-emerald-300'
-      : 'bg-slate-800/60 border-slate-700/80 text-slate-400 light:bg-slate-100 light:border-slate-200 light:text-slate-500';
+      : 'bg-ca-surface-raised/60 border-ca-border/80 text-ca-text-muted light:bg-ca-surface-raised light:border-ca-border ';
 
   return (
-    <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-4 light:bg-white/80 light:border-slate-200">
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/80 light:border-slate-200">
+    <div className="bg-ca-surface/70 border border-ca-border rounded-2xl p-6 space-y-4 light:bg-ca-surface/80 ">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-ca-border/80 light:border-ca-border">
         <div className="flex items-center gap-2.5">
           <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400">
             <Clock className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-slate-100 light:text-slate-900">{t('ui.dasha.title')}</h2>
-            <p className="text-xs text-slate-400 light:text-slate-500">{t('ui.dasha.description')}</p>
+            <h2 className="text-base font-semibold text-ca-text ">{t('ui.dasha.title')}</h2>
+            <p className="text-xs text-ca-text-muted ">{t('ui.dasha.description')}</p>
           </div>
         </div>
 
@@ -101,7 +101,7 @@ export const WealthDashaSection: React.FC<WealthDashaSectionProps> = ({ dasha })
       {isAvailable && dasha.periods.length > 0 ? (
         <div className="space-y-3">
           {dasha.currentActivation && (
-            <p className="text-xs text-slate-300 light:text-slate-700 leading-relaxed font-sans">
+            <p className="text-xs text-ca-text-muted leading-relaxed font-sans">
               {dasha.currentActivation}
             </p>
           )}
@@ -113,7 +113,7 @@ export const WealthDashaSection: React.FC<WealthDashaSectionProps> = ({ dasha })
           </div>
         </div>
       ) : (
-        <div className="flex items-center gap-2 text-xs text-slate-400 light:text-slate-500 bg-slate-950/40 p-4 rounded-xl border border-slate-800/60 light:bg-slate-50 light:border-slate-200">
+        <div className="flex items-center gap-2 text-xs text-ca-text-muted bg-ca-bg/40 p-4 rounded-xl border border-ca-border/60 light:bg-ca-surface light:border-ca-border">
           <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
           <span>
             {t('ui.dasha.unavailableMessage')}

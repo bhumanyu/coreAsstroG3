@@ -22,7 +22,7 @@ export const CurrentTransitSection: React.FC<CurrentTransitSectionProps> = ({ se
   return (
     <div className="space-y-3">
       {section.status === 'PARTIAL' && <PartialStateNotice message={t('fullNatal.components.partial.transit')} />}
-      <div className="bg-slate-950/60 p-4 rounded-xl border border-slate-800 text-xs text-slate-300 leading-relaxed font-mono-code">
+      <div className="bg-ca-bg/60 p-4 rounded-xl border border-ca-border text-xs text-ca-text-muted leading-relaxed font-mono-code">
         {section.reason}
       </div>
     </div>

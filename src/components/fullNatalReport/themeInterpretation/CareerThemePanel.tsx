@@ -34,16 +34,16 @@ export const CareerThemePanel: React.FC<CareerThemePanelProps> = ({
   return (
     <div id={id} className="space-y-5">
       {/* Header Banner */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-slate-900/90 border border-slate-800 rounded-xl">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-ca-surface/90 border border-ca-border rounded-xl">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 bg-indigo-500/10 rounded-lg border border-indigo-500/20 text-indigo-400">
+          <div className="p-2 bg-ca-primary/10 rounded-lg border border-ca-primary/20 text-ca-primary">
             <Briefcase className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-base font-bold font-serif-astro text-slate-100">
+            <h3 className="text-base font-bold font-serif-astro text-ca-text">
               {t('theme.career.header')}
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-ca-text-muted">
               {t('theme.career.description')}
             </p>
           </div>

@@ -20,7 +20,7 @@ const getNodeIcon = (type: string) => {
     case 'PROMISE':
       return <Star className="w-4 h-4 text-amber-400" aria-hidden="true" />;
     case 'VARGA':
-      return <Layers className="w-4 h-4 text-indigo-400" aria-hidden="true" />;
+      return <Layers className="w-4 h-4 text-ca-primary" aria-hidden="true" />;
     case 'ACTIVATION':
       return <Clock className="w-4 h-4 text-sky-400" aria-hidden="true" />;
     case 'TRANSIT':
@@ -28,7 +28,7 @@ const getNodeIcon = (type: string) => {
     case 'SYNTHESIS':
       return <BrainCircuit className="w-4 h-4 text-purple-400" aria-hidden="true" />;
     default:
-      return <GitCommit className="w-4 h-4 text-indigo-300" aria-hidden="true" />;
+      return <GitCommit className="w-4 h-4 text-ca-primary" aria-hidden="true" />;
   }
 };
 
@@ -45,7 +45,7 @@ function getTransitBadgeClass(effect?: string): string {
     case 'MODIFIER':
       return 'bg-amber-950/60 border-amber-800/80 text-amber-300';
     default:
-      return 'bg-slate-800/60 border-slate-700/80 text-slate-400';
+      return 'bg-ca-surface-raised/60 border-ca-border/80 text-ca-text-muted';
   }
 }
 
@@ -120,9 +120,9 @@ export const ReasoningNode: React.FC<ReasoningNodeProps> = ({ node, stepNumber }
   const badge = resolveNodeBadge(node, t);
 
   return (
-    <div className="relative flex items-start gap-4 p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 hover:border-slate-700/80 transition-colors">
+    <div className="relative flex items-start gap-4 p-4 rounded-xl bg-ca-bg/60 border border-ca-border/80 hover:border-ca-border-hover transition-colors">
       <div className="flex flex-col items-center shrink-0">
-        <div className="w-8 h-8 rounded-full bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center text-xs font-mono-code font-bold text-indigo-300">
+        <div className="w-8 h-8 rounded-full bg-ca-primary/10 border border-ca-primary/30 flex items-center justify-center text-xs font-mono-code font-bold text-ca-primary">
           {stepNumber !== undefined ? String(stepNumber).padStart(2, '0') : getNodeIcon(node.type)}
         </div>
       </div>
@@ -130,8 +130,8 @@ export const ReasoningNode: React.FC<ReasoningNodeProps> = ({ node, stepNumber }
       <div className="space-y-2 flex-1 min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="text-sm font-semibold text-slate-100">{node.label}</span>
-            <span className="px-2 py-0.5 rounded text-[10px] font-mono-code uppercase bg-slate-800/80 text-slate-400 border border-slate-700/60">
+            <span className="text-sm font-semibold text-ca-text">{node.label}</span>
+            <span className="px-2 py-0.5 rounded text-[10px] font-mono-code uppercase bg-ca-surface-raised/80 text-ca-text-muted border border-ca-border/60">
               {enumLabel(t, 'reasoningNodeType', node.type)}
             </span>
           </div>
@@ -144,7 +144,7 @@ export const ReasoningNode: React.FC<ReasoningNodeProps> = ({ node, stepNumber }
         </div>
 
         {node.statement ? (
-          <p className="text-xs text-slate-300 leading-relaxed font-sans">
+          <p className="text-xs text-ca-text-muted leading-relaxed font-sans">
             {node.statement}
           </p>
         ) : null}

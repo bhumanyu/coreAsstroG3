@@ -45,8 +45,8 @@ export const ReasoningHero: React.FC<ReasoningHeroProps> = ({ hero }) => {
             <span className="font-mono-code">{enumLabel(tEnum, 'promiseStrength', hero.strength)}</span>
           </div>
 
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-xs font-mono-code">
-            <ShieldCheck className="w-3.5 h-3.5 text-indigo-400" aria-hidden="true" />
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-ca-primary/10 border border-ca-primary/20 text-ca-primary text-xs font-mono-code">
+            <ShieldCheck className="w-3.5 h-3.5 text-ca-primary" aria-hidden="true" />
             <span>{enumLabel(tEnum, 'productConfidence', hero.confidence)}</span>
           </div>
 
@@ -63,17 +63,17 @@ export const ReasoningHero: React.FC<ReasoningHeroProps> = ({ hero }) => {
 
       {/* Evidentiary Metrics Banner */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 flex items-center justify-between">
+        <div className="bg-ca-surface/80 border border-ca-border rounded-xl p-3.5 flex items-center justify-between">
           <div>
-            <span className="text-[11px] font-mono-code uppercase text-slate-400 block">{t('reasoning.totalEvidence')}</span>
-            <span className="text-xl font-bold text-slate-100">{t('reasoning.evidenceItems', { count: hero.evidenceCount })}</span>
+            <span className="text-[11px] font-mono-code uppercase text-ca-text-muted block">{t('reasoning.totalEvidence')}</span>
+            <span className="text-xl font-bold text-ca-text">{t('reasoning.evidenceItems', { count: hero.evidenceCount })}</span>
           </div>
-          <div className="w-9 h-9 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
+          <div className="w-9 h-9 rounded-lg bg-ca-primary/10 border border-ca-primary/20 flex items-center justify-center text-ca-primary">
             <HelpCircle className="w-5 h-5" aria-hidden="true" />
           </div>
         </div>
 
-        <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 flex items-center justify-between">
+        <div className="bg-ca-surface/80 border border-ca-border rounded-xl p-3.5 flex items-center justify-between">
           <div>
             <span className="text-[11px] font-mono-code uppercase text-emerald-400/80 block">{t('reasoning.supportingFactors')}</span>
             <span className="text-xl font-bold text-emerald-300">{t('reasoning.factorCount', { count: hero.supportingEvidenceCount })}</span>
@@ -83,7 +83,7 @@ export const ReasoningHero: React.FC<ReasoningHeroProps> = ({ hero }) => {
           </div>
         </div>
 
-        <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 flex items-center justify-between">
+        <div className="bg-ca-surface/80 border border-ca-border rounded-xl p-3.5 flex items-center justify-between">
           <div>
             <span className="text-[11px] font-mono-code uppercase text-rose-400/80 block">{t('reasoning.challengingFactors')}</span>
             <span className="text-xl font-bold text-rose-300">{t('reasoning.factorCount', { count: hero.challengingEvidenceCount })}</span>

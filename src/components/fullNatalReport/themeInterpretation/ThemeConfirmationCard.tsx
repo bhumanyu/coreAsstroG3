@@ -47,12 +47,12 @@ export const ThemeConfirmationCard: React.FC<ThemeConfirmationCardProps> = ({
   return (
     <div
       id={id}
-      className="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3"
+      className="bg-ca-bg/70 border border-ca-border rounded-xl p-4 space-y-3"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-ca-border">
         <div className="flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-teal-400" />
-          <h4 className="text-sm font-bold font-serif-astro text-slate-100">
+          <h4 className="text-sm font-bold font-serif-astro text-ca-text">
             {title}
           </h4>
         </div>
@@ -68,12 +68,12 @@ export const ThemeConfirmationCard: React.FC<ThemeConfirmationCardProps> = ({
       {isActuallyAvailable ? (
         <div className="space-y-2 text-xs">
           {statement && (
-            <p className="text-slate-200 font-medium leading-relaxed font-sans">
+            <p className="text-ca-text font-medium leading-relaxed font-sans">
               {statement}
             </p>
           )}
           {filteredEvidence.length > 0 && (
-            <ul className="space-y-1 text-slate-300">
+            <ul className="space-y-1 text-ca-text-muted">
               {filteredEvidence.map((ev, idx) => (
                 <li key={`${ev.id}-${idx}`} className="flex items-start gap-1.5">
                   <span className="text-teal-400">•</span>
@@ -84,7 +84,7 @@ export const ThemeConfirmationCard: React.FC<ThemeConfirmationCardProps> = ({
           )}
         </div>
       ) : (
-        <p className="text-xs text-slate-400 italic">
+        <p className="text-xs text-ca-text-muted italic">
           {unavailableReason ||
             statement ||
             (type === 'VARGA'
@@ -94,8 +94,8 @@ export const ThemeConfirmationCard: React.FC<ThemeConfirmationCardProps> = ({
       )}
 
       {/* Methodological boundary note */}
-      <div className="bg-slate-900/60 p-2 rounded-lg border border-slate-800/80 text-[11px] text-slate-400 flex items-center gap-1.5">
-        <Info className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+      <div className="bg-ca-surface/60 p-2 rounded-lg border border-ca-border/80 text-[11px] text-ca-text-muted flex items-center gap-1.5">
+        <Info className="w-3.5 h-3.5 text-ca-primary shrink-0" />
         <span>
           {t('fullNatal.components.themeEvidence.confirmationBoundary')}
         </span>

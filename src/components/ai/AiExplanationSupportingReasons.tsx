@@ -15,23 +15,23 @@ export const AiExplanationSupportingReasons: React.FC<AiExplanationSupportingRea
   return (
     <section
       aria-label={t('lifeAnalysis.aiAuthoredInterpretations')}
-      className="rounded-xl border border-indigo-500/20 bg-indigo-950/10 p-4 space-y-3"
+      className="rounded-xl border border-ca-primary/20 bg-ca-primary-soft/10 p-4 space-y-3"
     >
       <div className="space-y-1">
-        <h3 className="text-xs font-semibold uppercase tracking-wider font-mono-code text-indigo-300">
+        <h3 className="text-xs font-semibold uppercase tracking-wider font-mono-code text-ca-primary">
           {t('lifeAnalysis.aiAuthoredInterpretations')}
         </h3>
-        <p className="text-xs text-slate-400">{t('lifeAnalysis.aiAuthoredDisclaimer')}</p>
+        <p className="text-xs text-ca-text-muted">{t('lifeAnalysis.aiAuthoredDisclaimer')}</p>
       </div>
       <ol className="space-y-3">
         {reasons.map((reason, index) => (
-          <li key={`${index}:${reason.text}`} className="rounded-lg border border-slate-800 bg-slate-950/60 p-3">
-            <p className="text-sm text-slate-200">{reason.text}</p>
+          <li key={`${index}:${reason.text}`} className="rounded-lg border border-ca-border bg-ca-bg/60 p-3">
+            <p className="text-sm text-ca-text">{reason.text}</p>
             <div className="mt-2">
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-ca-text-muted">
                 {t('ai.validatedEvidenceReferences')}
               </p>
-              <ul className="mt-1 space-y-1 text-xs text-slate-300">
+              <ul className="mt-1 space-y-1 text-xs text-ca-text-muted">
                 {reason.evidenceReferences.map((reference) => (
                   <li key={`${reference.referenceNamespace}:${reference.referenceId}`}>
                     <code>{reference.referenceId}</code>

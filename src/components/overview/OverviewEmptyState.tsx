@@ -14,7 +14,7 @@ export const OverviewEmptyState: React.FC<OverviewEmptyStateProps> = ({ onRetry 
       <AnalysisEmptyState
         title={t('empty.title')}
         message={t('empty.message')}
-        icon={<Compass className="w-6 h-6 text-indigo-400" aria-hidden="true" />}
+        icon={<Compass className="w-6 h-6 text-ca-primary" aria-hidden="true" />}
         onRetry={onRetry}
       />
     </div>

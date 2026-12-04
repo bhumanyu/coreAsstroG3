@@ -14,7 +14,7 @@ export const ReasoningUnavailableState: React.FC<ReasoningUnavailableStateProps>
       <AnalysisEmptyState
         title={t('reasoning.status.unavailableTitle')}
         message={t('reasoning.status.unavailableMessage')}
-        icon={<BrainCircuit className="w-6 h-6 text-indigo-400" aria-hidden="true" />}
+        icon={<BrainCircuit className="w-6 h-6 text-ca-primary" aria-hidden="true" />}
         onRetry={onRetry}
       />
     </div>

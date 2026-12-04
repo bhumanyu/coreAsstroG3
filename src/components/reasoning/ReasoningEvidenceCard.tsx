@@ -21,11 +21,11 @@ export const ReasoningEvidenceCard: React.FC<ReasoningEvidenceCardProps> = ({ ev
   const directionClass = getDirectionBadgeClass(evidence.direction);
 
   return (
-    <div className="bg-slate-950/60 border border-slate-800/80 rounded-xl p-4 space-y-2.5">
+    <div className="bg-ca-bg/60 border border-ca-border/80 rounded-xl p-4 space-y-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
-          <span className="text-sm font-semibold text-slate-200">{evidence.title}</span>
+          <ShieldCheck className="w-4 h-4 text-ca-text-muted shrink-0" aria-hidden="true" />
+          <span className="text-sm font-semibold text-ca-text">{evidence.title}</span>
         </div>
 
         <div className="flex items-center gap-1.5">
@@ -38,7 +38,7 @@ export const ReasoningEvidenceCard: React.FC<ReasoningEvidenceCardProps> = ({ ev
         </div>
       </div>
 
-      <p className="text-xs text-slate-300 leading-relaxed font-sans">
+      <p className="text-xs text-ca-text-muted leading-relaxed font-sans">
         {evidence.explanation}
       </p>
 

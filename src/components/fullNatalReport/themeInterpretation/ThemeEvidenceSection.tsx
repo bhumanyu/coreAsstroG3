@@ -52,19 +52,19 @@ export const ThemeEvidenceSection: React.FC<ThemeEvidenceSectionProps> = ({
 
   return (
     <div id={id} className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-1 border-b border-slate-800">
-        <h4 className="text-xs font-mono-code font-bold uppercase text-slate-300 flex items-center gap-1.5">
-          <Layers className="w-4 h-4 text-indigo-400" /> {t('fullNatal.components.themeEvidence.hierarchy', { count: allEvidence.length })}
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-1 border-b border-ca-border">
+        <h4 className="text-xs font-mono-code font-bold uppercase text-ca-text-muted flex items-center gap-1.5">
+          <Layers className="w-4 h-4 text-ca-primary" /> {t('fullNatal.components.themeEvidence.hierarchy', { count: allEvidence.length })}
         </h4>
 
-        <div className="flex items-center gap-1 bg-slate-900/80 p-0.5 rounded-lg border border-slate-800 text-[11px] font-mono-code">
+        <div className="flex items-center gap-1 bg-ca-surface/80 p-0.5 rounded-lg border border-ca-border text-[11px] font-mono-code">
           <button
             type="button"
             onClick={() => setSelectedTab('DIMENSION')}
             className={`px-2 py-0.5 rounded transition-colors ${
               selectedTab === 'DIMENSION'
-                ? 'bg-indigo-600 text-white font-semibold'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-ca-primary text-white font-semibold'
+                : 'text-ca-text-muted hover:text-ca-text'
             }`}
           >
             {t('fullNatal.components.themeEvidence.byDimension')}
@@ -74,8 +74,8 @@ export const ThemeEvidenceSection: React.FC<ThemeEvidenceSectionProps> = ({
             onClick={() => setSelectedTab('FAMILY')}
             className={`px-2 py-0.5 rounded transition-colors ${
               selectedTab === 'FAMILY'
-                ? 'bg-indigo-600 text-white font-semibold'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-ca-primary text-white font-semibold'
+                : 'text-ca-text-muted hover:text-ca-text'
             }`}
           >
             {t('fullNatal.components.themeEvidence.byFactorFamily')}
@@ -88,10 +88,10 @@ export const ThemeEvidenceSection: React.FC<ThemeEvidenceSectionProps> = ({
           {/* Dimension 1: Natal Structure */}
           {structural.length > 0 && (
             <div className="space-y-2">
-              <div className="flex items-center gap-1.5 text-xs font-mono-code font-bold uppercase text-indigo-400">
+              <div className="flex items-center gap-1.5 text-xs font-mono-code font-bold uppercase text-ca-primary">
                 <Shield className="w-3.5 h-3.5" /> {formatEvidenceDimension('NATAL_STRUCTURE')} ({structural.length})
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-ca-text-muted">
                 {t('fullNatal.components.themeEvidence.structuralDescription')}
               </p>
               <ThemeEvidenceGroup
@@ -108,7 +108,7 @@ export const ThemeEvidenceSection: React.FC<ThemeEvidenceSectionProps> = ({
               <div className="flex items-center gap-1.5 text-xs font-mono-code font-bold uppercase text-amber-400">
                 <Sparkles className="w-3.5 h-3.5" /> {formatEvidenceDimension('MODIFIER')} ({modifiers.length})
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-ca-text-muted">
                 {t('fullNatal.components.themeEvidence.modifierDescription')}
               </p>
               <ThemeEvidenceGroup
@@ -125,7 +125,7 @@ export const ThemeEvidenceSection: React.FC<ThemeEvidenceSectionProps> = ({
               <div className="flex items-center gap-1.5 text-xs font-mono-code font-bold uppercase text-teal-400">
                 <Sparkles className="w-3.5 h-3.5" /> {formatEvidenceDimension('CONFIRMATION')} ({confirmation.length})
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-ca-text-muted">
                 {t('fullNatal.components.themeEvidence.confirmationDescription')}
               </p>
               <ThemeEvidenceGroup
@@ -139,10 +139,10 @@ export const ThemeEvidenceSection: React.FC<ThemeEvidenceSectionProps> = ({
           {/* Dimension 4: Timing */}
           {timing.length > 0 && (
             <div className="space-y-2">
-              <div className="flex items-center gap-1.5 text-xs font-mono-code font-bold uppercase text-indigo-300">
+              <div className="flex items-center gap-1.5 text-xs font-mono-code font-bold uppercase text-ca-primary">
                 <Clock className="w-3.5 h-3.5" /> {formatEvidenceDimension('TIMING')} ({timing.length})
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-ca-text-muted">
                 {t('fullNatal.components.themeEvidence.timingDescription')}
               </p>
               <ThemeEvidenceGroup
@@ -166,7 +166,7 @@ export const ThemeEvidenceSection: React.FC<ThemeEvidenceSectionProps> = ({
               return (
                 <div key={idx} className="space-y-1">
                   {group.description && (
-                    <p className="text-[11px] text-slate-400 pl-1">{group.description}</p>
+                    <p className="text-[11px] text-ca-text-muted pl-1">{group.description}</p>
                   )}
                   <ThemeEvidenceGroup
                     title={group.domainName}

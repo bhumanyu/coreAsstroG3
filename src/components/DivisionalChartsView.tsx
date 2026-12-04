@@ -22,11 +22,11 @@ export const DivisionalChartsView: React.FC<DivisionalChartsViewProps> = ({ horo
 
   return (
     <div className="space-y-6">
-      <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
-        <h2 className="text-xl font-bold font-serif-astro text-slate-100">
+      <div className="bg-ca-surface/90 border border-ca-border rounded-2xl p-5 shadow-xl">
+        <h2 className="text-xl font-bold font-serif-astro text-ca-text">
           {t('divisionalInspectionTitle')}
         </h2>
-        <p className="text-xs text-slate-400 mt-1">
+        <p className="text-xs text-ca-text-muted mt-1">
           {t('divisionalInspectionDescription')}
         </p>
       </div>
@@ -42,10 +42,10 @@ export const DivisionalChartsView: React.FC<DivisionalChartsViewProps> = ({ horo
           return (
             <div key={type} className="space-y-2">
               <div className="px-2">
-                <span className="text-xs font-mono-code font-bold uppercase tracking-wider text-indigo-400 bg-indigo-500/10 px-2.5 py-1 border border-indigo-500/20 rounded-md inline-block mb-1">
+                <span className="text-xs font-mono-code font-bold uppercase tracking-wider text-ca-primary bg-ca-primary/10 px-2.5 py-1 border border-ca-primary/20 rounded-md inline-block mb-1">
                   {t(`divisionalCharts.${descriptionKey}.significance`)}
                 </span>
-                <p className="text-xs text-slate-400">{t(`divisionalCharts.${descriptionKey}.description`)}</p>
+                <p className="text-xs text-ca-text-muted">{t(`divisionalCharts.${descriptionKey}.description`)}</p>
               </div>
               <KundaliChart
                 chart={chart}

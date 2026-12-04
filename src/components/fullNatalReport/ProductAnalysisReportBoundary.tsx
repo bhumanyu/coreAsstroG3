@@ -55,19 +55,19 @@ class ProductAnalysisReportBoundaryClass extends React.Component<
         <section
           aria-label={this.props.copy.label}
           role="alert"
-          className="mt-8 rounded-xl border border-rose-700/50 bg-rose-950/20 p-5 print:border-slate-300 print:bg-white"
+          className="mt-8 rounded-xl border border-rose-700/50 bg-rose-950/20 p-5 print:border-ca-border print:bg-white"
         >
-          <h2 className="text-lg font-semibold text-slate-100 print:text-black">{this.props.copy.unavailable}</h2>
-          <p className="mt-2 text-sm text-rose-200 print:text-slate-700">
+          <h2 className="text-lg font-semibold text-ca-text print:text-black">{this.props.copy.unavailable}</h2>
+          <p className="mt-2 text-sm text-rose-200 print:text-ca-text-muted">
             {this.props.copy.renderFailed(this.state.error.message || this.props.copy.unexpectedError)}
           </p>
-          <p className="mt-1 text-xs text-slate-300 print:text-slate-700">
+          <p className="mt-1 text-xs text-ca-text-muted print:text-ca-text-muted">
             {this.props.copy.preserved}
           </p>
           <button
             type="button"
             onClick={this.retryReport}
-            className="mt-3 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white print:hidden"
+            className="mt-3 rounded-lg bg-ca-primary px-4 py-2 text-sm font-medium text-white print:hidden"
           >
             {this.props.copy.retry}
           </button>

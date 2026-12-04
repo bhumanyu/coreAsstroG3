@@ -33,21 +33,21 @@ export const AiExplanationStatusAxes: React.FC<AiExplanationStatusAxesProps> = (
       data-task={explanation?.task}
       className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs"
     >
-      <div className="rounded-lg border border-slate-700 bg-slate-950/70 p-3">
-        <dt className="text-slate-400">{t('ai.providerExecution')}</dt>
-        <dd className="mt-1 font-semibold text-slate-100">{t(`ai.outcomes.${providerStatusKey}`)}</dd>
+      <div className="rounded-lg border border-ca-border bg-ca-bg/70 p-3">
+        <dt className="text-ca-text-muted">{t('ai.providerExecution')}</dt>
+        <dd className="mt-1 font-semibold text-ca-text">{t(`ai.outcomes.${providerStatusKey}`)}</dd>
       </div>
-      <div className="rounded-lg border border-slate-700 bg-slate-950/70 p-3">
-        <dt className="text-slate-400">{t('ai.evidenceResolution')}</dt>
-        <dd className="mt-1 font-semibold text-slate-100">
+      <div className="rounded-lg border border-ca-border bg-ca-bg/70 p-3">
+        <dt className="text-ca-text-muted">{t('ai.evidenceResolution')}</dt>
+        <dd className="mt-1 font-semibold text-ca-text">
           {t(`ai.outcomes.${evidenceStatusKey}`)} · {t('ai.unresolvedEvidenceCount', {
             count: explanation?.unresolvedEvidenceCount ?? 0
           })}
         </dd>
       </div>
-      <div className="rounded-lg border border-slate-700 bg-slate-950/70 p-3">
-        <dt className="text-slate-400">{t('ai.deterministicAvailability')}</dt>
-        <dd className="mt-1 font-semibold text-slate-100">
+      <div className="rounded-lg border border-ca-border bg-ca-bg/70 p-3">
+        <dt className="text-ca-text-muted">{t('ai.deterministicAvailability')}</dt>
+        <dd className="mt-1 font-semibold text-ca-text">
           {t(deterministicAnalysisAvailable ? 'ai.outcomes.available' : 'ai.outcomes.unavailable')}
         </dd>
       </div>

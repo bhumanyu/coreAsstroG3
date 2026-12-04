@@ -36,7 +36,7 @@ export const OverallAssessmentCard: React.FC<OverallAssessmentCardProps> = ({ ov
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium font-mono-code bg-slate-800 text-slate-300 border border-slate-700">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium font-mono-code bg-ca-surface-raised text-ca-text-muted border border-ca-border">
             <span>{t('assessment.inProgress')}</span>
           </span>
         );
@@ -47,10 +47,10 @@ export const OverallAssessmentCard: React.FC<OverallAssessmentCardProps> = ({ ov
     const text = enumLabel(tEnum, 'productConfidence', overall.confidence);
     const colorClass =
       overall.confidence === 'HIGH'
-        ? 'bg-indigo-500/10 border-indigo-500/20 text-indigo-300'
+        ? 'bg-ca-primary/10 border-ca-primary/20 text-ca-primary'
         : overall.confidence === 'MEDIUM'
         ? 'bg-sky-500/10 border-sky-500/20 text-sky-300'
-        : 'bg-slate-800 border-slate-700 text-slate-300';
+        : 'bg-ca-surface-raised border-ca-border text-ca-text-muted';
 
     return (
       <span
@@ -70,18 +70,18 @@ export const OverallAssessmentCard: React.FC<OverallAssessmentCardProps> = ({ ov
   return (
     <section
       aria-label={t('assessment.ariaLabel')}
-      className="bg-slate-900/80 border border-slate-800/90 rounded-2xl p-5 sm:p-6 shadow-sm"
+      className="bg-ca-surface/80 border border-ca-border/90 rounded-2xl p-5 sm:p-6 shadow-sm"
     >
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-800/80">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-ca-border/80">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
+          <div className="w-8 h-8 rounded-lg bg-ca-primary/10 border border-ca-primary/20 flex items-center justify-center text-ca-primary">
             <Sparkles className="w-4 h-4" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-slate-100">
+            <h2 className="text-base font-semibold text-ca-text">
               {t('assessment.title')}
             </h2>
-            <span className="text-xs text-slate-400">
+            <span className="text-xs text-ca-text-muted">
               {t('assessment.subtitle')}
             </span>
           </div>
@@ -94,30 +94,30 @@ export const OverallAssessmentCard: React.FC<OverallAssessmentCardProps> = ({ ov
       </div>
 
       <div className="mt-4">
-        <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-4xl">
+        <p className="text-sm sm:text-base text-ca-text-muted leading-relaxed max-w-4xl">
           {overall.summary}
         </p>
       </div>
 
       <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
         {assessmentDimensions.map((dimension) => (
-          <div key={dimension.title} className="rounded-xl bg-slate-950/50 border border-slate-800/80 p-3">
-            <h3 className="text-xs font-semibold text-slate-300">{dimension.title}</h3>
-            <p className="mt-1 text-sm text-indigo-300">{dimension.label}</p>
-            <p className="mt-1 text-xs text-slate-400 leading-relaxed break-words">{dimension.explanation}</p>
+          <div key={dimension.title} className="rounded-xl bg-ca-bg/50 border border-ca-border/80 p-3">
+            <h3 className="text-xs font-semibold text-ca-text-muted">{dimension.title}</h3>
+            <p className="mt-1 text-sm text-ca-primary">{dimension.label}</p>
+            <p className="mt-1 text-xs text-ca-text-muted leading-relaxed break-words">{dimension.explanation}</p>
           </div>
         ))}
       </div>
 
-      <details className="mt-3 rounded-xl bg-slate-950/40 border border-slate-800/80 p-3">
-        <summary className="cursor-pointer text-xs font-medium text-slate-300">
+      <details className="mt-3 rounded-xl bg-ca-bg/40 border border-ca-border/80 p-3">
+        <summary className="cursor-pointer text-xs font-medium text-ca-text-muted">
           {overall.assessment.detailsLabel}
         </summary>
         <div className="mt-3 space-y-2">
           {overall.assessment.details.map((detail) => (
             <div key={detail.label} className="text-xs">
-              <p className="font-medium text-slate-300">{detail.label}</p>
-              <p className="mt-0.5 text-slate-400 leading-relaxed break-words">{detail.explanation}</p>
+              <p className="font-medium text-ca-text-muted">{detail.label}</p>
+              <p className="mt-0.5 text-ca-text-muted leading-relaxed break-words">{detail.explanation}</p>
             </div>
           ))}
         </div>
