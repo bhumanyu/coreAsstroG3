@@ -1,9 +1,9 @@
 # G0-A Parity Report — RG-09 Calculation Reference Fixtures
 
-reportGeneratedAt: 2026-12-04T13:35:05.644Z
-testedEngineSha: `9c7c01bc5e417f3ea9c65855cdc67d17a0080450`
-reportCommitSha: `9c7c01bc5e417f3ea9c65855cdc67d17a0080450`
-dashaArtifactSha: `0be03bc7a36127dd9a2f731bbbe03e4ae38b125ec987ddb1f57855e03dbcc100`
+reportGeneratedAt: 2026-12-04T13:37:23.283Z
+testedEngineSha: `22861dc3777122439861c38b7ff28f588b8440f3`
+reportCommitSha: `22861dc3777122439861c38b7ff28f588b8440f3`
+dashaArtifactSha: `91181dfcee5926a38c4a8bb37a98bef89370d6c6a764623cdef6b750cbf3dfb0`
 - Report and artifact may lag the tested implementation by documentation-only commits; that is expected and does not invalidate the measured testedEngineSha.
 Fixture count: 2120
 RG-09 coverage: **BLOCKED** (coverageComplete=false)
@@ -170,7 +170,7 @@ Evidence:
 - The 9 remaining measured engine failures are tracked as open defects; fixture expectations and the `vimshottari.ts`/`chartMath.ts` algorithms are not changed to force parity.
 - **Approved:** fixture integrity and measured engine integration parity.
 - **Open:** Swiss Ephemeris licensing/distribution remains BLOCKED pending license resolution; independent-accuracy caveats remain because the engine and reference share the Swiss ephemeris authority.
-- Reproducibility: engine commit `9c7c01bc5e417f3ea9c65855cdc67d17a0080450`; fixture-set SHA-256 recomputed locally from `CALCULATION_REFERENCE_FIXTURES` = `765363a51d94662bbb45e202701fac3827111f89f967f5b7a61b606d24d58c56` (matches the approved manifest). Verified command sequence: `npm run audit:cohort`, `npm run generate:fixtures`, `npm run parity`, `npm test`, `npm run check:imports` (tools/gate0) and `npm test` (repository root). Caveat: `generate:fixtures` stamps the current HEAD into each fixture's `provenance.capture.engineCommitSha`, which is covered by the fixture-set SHA-256 — regenerating at a different commit produces a new SHA and requires fresh human approval; the approved module is the committed generated file.
+- Reproducibility: engine commit `22861dc3777122439861c38b7ff28f588b8440f3`; fixture-set SHA-256 recomputed locally from `CALCULATION_REFERENCE_FIXTURES` = `765363a51d94662bbb45e202701fac3827111f89f967f5b7a61b606d24d58c56` (matches the approved manifest). Verified command sequence: `npm run audit:cohort`, `npm run generate:fixtures`, `npm run parity`, `npm test`, `npm run check:imports` (tools/gate0) and `npm test` (repository root). Caveat: `generate:fixtures` stamps the current HEAD into each fixture's `provenance.capture.engineCommitSha`, which is covered by the fixture-set SHA-256 — regenerating at a different commit produces a new SHA and requires fresh human approval; the approved module is the committed generated file.
 
 ## Provenance & reproducibility
 
