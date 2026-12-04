@@ -42,13 +42,15 @@
       "PADA_BOUNDARY",
       "HOUSE_POSITION",
       "VARGA_LONGITUDE",
-      "VIMSHOTTARI_DASHA"
+      "D2_HORA_SIGN",
+      "VIMSHOTTARI_DASHA",
+      "VIMSHOTTARI_TIMELINE"
     ],
     "requiredPlanets": ["SUN", "MOON", "MARS", "MERCURY", "JUPITER", "VENUS", "SATURN", "RAHU", "KETU"],
     "requiredMotionScenarios": ["PROGRADE", "RETROGRADE", "NEAR_STATIONARY"],
     "requiredBoundaryKinds": ["SIGN", "NAKSHATRA", "PADA"],
     "requiredBoundaryPositions": ["EPSILON_BEFORE", "EXACT", "EPSILON_AFTER"],
-    "requiredVargaTypes": ["D2", "D9", "D10"],
+    "requiredVargaTypes": ["D9", "D10"],
     "requiredHouseSystems": ["WHOLE_SIGN"],
     "d1Representation": "PLANETARY_LONGITUDE",
     "boundaryEpsilonDegrees": {

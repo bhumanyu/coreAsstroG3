@@ -10,7 +10,7 @@
     "gridEpsilonDeg": 1e-12,
     "vimshottariYearDays": 365.25
   },
-  "engineCommitSha": "e257193197472479db978e503fe8fc4c33c94ae3",
+  "engineCommitSha": "822fcf63dbc9555fb27fc021fc62b8afbd8f0154",
   "boundaryEpsilonDegrees": 0.00001,
   "boundaryVectors": [
     {
@@ -6789,6 +6789,848 @@
       "boundaryRole": "NEAR_BOUNDARY",
       "expectedLongitudeDegrees": 120.00049999999987,
       "rawLine": "{\"boundaryRole\":\"NEAR_BOUNDARY\",\"chartType\":\"D10\",\"expectedLongitudeDegrees\":120.00049999999987,\"longitude\":51.00004999999999,\"vectorId\":\"VARGA-D10-245\"}"
+    }
+  ],
+  "d2HoraVectors": [
+    {
+      "vectorId": "D2-HORA-D2_HALF-1",
+      "longitude": 7.5,
+      "boundaryKind": "D2_HALF",
+      "boundaryPosition": "EXACT",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"LEO\",\"longitude\":7.5,\"vectorId\":\"D2-HORA-D2_HALF-1\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-2",
+      "longitude": 22.5,
+      "boundaryKind": "D2_HALF",
+      "boundaryPosition": "EXACT",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"CANCER\",\"longitude\":22.5,\"vectorId\":\"D2-HORA-D2_HALF-2\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-3",
+      "longitude": 37.5,
+      "boundaryKind": "D2_HALF",
+      "boundaryPosition": "EXACT",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"CANCER\",\"longitude\":37.5,\"vectorId\":\"D2-HORA-D2_HALF-3\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-4",
+      "longitude": 52.5,
+      "boundaryKind": "D2_HALF",
+      "boundaryPosition": "EXACT",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"LEO\",\"longitude\":52.5,\"vectorId\":\"D2-HORA-D2_HALF-4\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-5",
+      "longitude": 67.5,
+      "boundaryKind": "D2_HALF",
+      "boundaryPosition": "EXACT",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"LEO\",\"longitude\":67.5,\"vectorId\":\"D2-HORA-D2_HALF-5\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-6",
+      "longitude": 82.5,
+      "boundaryKind": "D2_HALF",
+      "boundaryPosition": "EXACT",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"CANCER\",\"longitude\":82.5,\"vectorId\":\"D2-HORA-D2_HALF-6\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-7",
+      "longitude": 97.5,
+      "boundaryKind": "D2_HALF",
+      "boundaryPosition": "EXACT",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"CANCER\",\"longitude\":97.5,\"vectorId\":\"D2-HORA-D2_HALF-7\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-8",
+      "longitude": 112.5,
+      "boundaryKind": "D2_HALF",
+      "boundaryPosition": "EXACT",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"LEO\",\"longitude\":112.5,\"vectorId\":\"D2-HORA-D2_HALF-8\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-9",
+      "longitude": 127.5,
+      "boundaryKind": "D2_HALF",
+      "boundaryPosition": "EXACT",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"LEO\",\"longitude\":127.5,\"vectorId\":\"D2-HORA-D2_HALF-9\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-10",
+      "longitude": 142.5,
+      "boundaryKind": "D2_HALF",
+      "boundaryPosition": "EXACT",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"CANCER\",\"longitude\":142.5,\"vectorId\":\"D2-HORA-D2_HALF-10\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-11",
+      "longitude": 157.5,
+      "boundaryKind": "D2_HALF",
+      "boundaryPosition": "EXACT",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"CANCER\",\"longitude\":157.5,\"vectorId\":\"D2-HORA-D2_HALF-11\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-12",
+      "longitude": 172.5,
+      "boundaryKind": "D2_HALF",
+      "boundaryPosition": "EXACT",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"LEO\",\"longitude\":172.5,\"vectorId\":\"D2-HORA-D2_HALF-12\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-13",
+      "longitude": 187.5,
+      "boundaryKind": "D2_HALF",
+      "boundaryPosition": "EXACT",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"LEO\",\"longitude\":187.5,\"vectorId\":\"D2-HORA-D2_HALF-13\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-14",
+      "longitude": 202.5,
+      "boundaryKind": "D2_HALF",
+      "boundaryPosition": "EXACT",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"CANCER\",\"longitude\":202.5,\"vectorId\":\"D2-HORA-D2_HALF-14\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-15",
+      "longitude": 217.5,
+      "boundaryKind": "D2_HALF",
+      "boundaryPosition": "EXACT",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"CANCER\",\"longitude\":217.5,\"vectorId\":\"D2-HORA-D2_HALF-15\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-16",
+      "longitude": 232.5,
+      "boundaryKind": "D2_HALF",
+      "boundaryPosition": "EXACT",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"LEO\",\"longitude\":232.5,\"vectorId\":\"D2-HORA-D2_HALF-16\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-17",
+      "longitude": 247.5,
+      "boundaryKind": "D2_HALF",
+      "boundaryPosition": "EXACT",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"LEO\",\"longitude\":247.5,\"vectorId\":\"D2-HORA-D2_HALF-17\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-18",
+      "longitude": 262.5,
+      "boundaryKind": "D2_HALF",
+      "boundaryPosition": "EXACT",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"CANCER\",\"longitude\":262.5,\"vectorId\":\"D2-HORA-D2_HALF-18\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-19",
+      "longitude": 277.5,
+      "boundaryKind": "D2_HALF",
+      "boundaryPosition": "EXACT",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"CANCER\",\"longitude\":277.5,\"vectorId\":\"D2-HORA-D2_HALF-19\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-20",
+      "longitude": 292.5,
+      "boundaryKind": "D2_HALF",
+      "boundaryPosition": "EXACT",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"LEO\",\"longitude\":292.5,\"vectorId\":\"D2-HORA-D2_HALF-20\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-21",
+      "longitude": 307.5,
+      "boundaryKind": "D2_HALF",
+      "boundaryPosition": "EXACT",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"LEO\",\"longitude\":307.5,\"vectorId\":\"D2-HORA-D2_HALF-21\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-22",
+      "longitude": 322.5,
+      "boundaryKind": "D2_HALF",
+      "boundaryPosition": "EXACT",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"CANCER\",\"longitude\":322.5,\"vectorId\":\"D2-HORA-D2_HALF-22\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-23",
+      "longitude": 337.5,
+      "boundaryKind": "D2_HALF",
+      "boundaryPosition": "EXACT",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"CANCER\",\"longitude\":337.5,\"vectorId\":\"D2-HORA-D2_HALF-23\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-24",
+      "longitude": 352.5,
+      "boundaryKind": "D2_HALF",
+      "boundaryPosition": "EXACT",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"LEO\",\"longitude\":352.5,\"vectorId\":\"D2-HORA-D2_HALF-24\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-25",
+      "longitude": 14.99999,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 15,
+      "boundaryPosition": "EPSILON_BEFORE",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":15,\"boundaryPosition\":\"EPSILON_BEFORE\",\"expectedSign\":\"LEO\",\"longitude\":14.99999,\"vectorId\":\"D2-HORA-D2_HALF-25\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-26",
+      "longitude": 15,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 15,
+      "boundaryPosition": "EXACT",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":15,\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"CANCER\",\"longitude\":15,\"vectorId\":\"D2-HORA-D2_HALF-26\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-27",
+      "longitude": 15.00001,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 15,
+      "boundaryPosition": "EPSILON_AFTER",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":15,\"boundaryPosition\":\"EPSILON_AFTER\",\"expectedSign\":\"CANCER\",\"longitude\":15.00001,\"vectorId\":\"D2-HORA-D2_HALF-27\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-28",
+      "longitude": 44.99999,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 45,
+      "boundaryPosition": "EPSILON_BEFORE",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":45,\"boundaryPosition\":\"EPSILON_BEFORE\",\"expectedSign\":\"CANCER\",\"longitude\":44.99999,\"vectorId\":\"D2-HORA-D2_HALF-28\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-29",
+      "longitude": 45,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 45,
+      "boundaryPosition": "EXACT",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":45,\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"LEO\",\"longitude\":45,\"vectorId\":\"D2-HORA-D2_HALF-29\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-30",
+      "longitude": 45.00001,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 45,
+      "boundaryPosition": "EPSILON_AFTER",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":45,\"boundaryPosition\":\"EPSILON_AFTER\",\"expectedSign\":\"LEO\",\"longitude\":45.00001,\"vectorId\":\"D2-HORA-D2_HALF-30\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-31",
+      "longitude": 74.99999,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 75,
+      "boundaryPosition": "EPSILON_BEFORE",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":75,\"boundaryPosition\":\"EPSILON_BEFORE\",\"expectedSign\":\"LEO\",\"longitude\":74.99999,\"vectorId\":\"D2-HORA-D2_HALF-31\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-32",
+      "longitude": 75,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 75,
+      "boundaryPosition": "EXACT",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":75,\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"CANCER\",\"longitude\":75,\"vectorId\":\"D2-HORA-D2_HALF-32\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-33",
+      "longitude": 75.00001,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 75,
+      "boundaryPosition": "EPSILON_AFTER",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":75,\"boundaryPosition\":\"EPSILON_AFTER\",\"expectedSign\":\"CANCER\",\"longitude\":75.00001,\"vectorId\":\"D2-HORA-D2_HALF-33\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-34",
+      "longitude": 104.99999,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 105,
+      "boundaryPosition": "EPSILON_BEFORE",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":105,\"boundaryPosition\":\"EPSILON_BEFORE\",\"expectedSign\":\"CANCER\",\"longitude\":104.99999,\"vectorId\":\"D2-HORA-D2_HALF-34\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-35",
+      "longitude": 105,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 105,
+      "boundaryPosition": "EXACT",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":105,\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"LEO\",\"longitude\":105,\"vectorId\":\"D2-HORA-D2_HALF-35\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-36",
+      "longitude": 105.00001,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 105,
+      "boundaryPosition": "EPSILON_AFTER",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":105,\"boundaryPosition\":\"EPSILON_AFTER\",\"expectedSign\":\"LEO\",\"longitude\":105.00001,\"vectorId\":\"D2-HORA-D2_HALF-36\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-37",
+      "longitude": 134.99999,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 135,
+      "boundaryPosition": "EPSILON_BEFORE",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":135,\"boundaryPosition\":\"EPSILON_BEFORE\",\"expectedSign\":\"LEO\",\"longitude\":134.99999,\"vectorId\":\"D2-HORA-D2_HALF-37\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-38",
+      "longitude": 135,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 135,
+      "boundaryPosition": "EXACT",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":135,\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"CANCER\",\"longitude\":135,\"vectorId\":\"D2-HORA-D2_HALF-38\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-39",
+      "longitude": 135.00001,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 135,
+      "boundaryPosition": "EPSILON_AFTER",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":135,\"boundaryPosition\":\"EPSILON_AFTER\",\"expectedSign\":\"CANCER\",\"longitude\":135.00001,\"vectorId\":\"D2-HORA-D2_HALF-39\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-40",
+      "longitude": 164.99999,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 165,
+      "boundaryPosition": "EPSILON_BEFORE",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":165,\"boundaryPosition\":\"EPSILON_BEFORE\",\"expectedSign\":\"CANCER\",\"longitude\":164.99999,\"vectorId\":\"D2-HORA-D2_HALF-40\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-41",
+      "longitude": 165,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 165,
+      "boundaryPosition": "EXACT",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":165,\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"LEO\",\"longitude\":165,\"vectorId\":\"D2-HORA-D2_HALF-41\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-42",
+      "longitude": 165.00001,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 165,
+      "boundaryPosition": "EPSILON_AFTER",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":165,\"boundaryPosition\":\"EPSILON_AFTER\",\"expectedSign\":\"LEO\",\"longitude\":165.00001,\"vectorId\":\"D2-HORA-D2_HALF-42\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-43",
+      "longitude": 194.99999,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 195,
+      "boundaryPosition": "EPSILON_BEFORE",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":195,\"boundaryPosition\":\"EPSILON_BEFORE\",\"expectedSign\":\"LEO\",\"longitude\":194.99999,\"vectorId\":\"D2-HORA-D2_HALF-43\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-44",
+      "longitude": 195,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 195,
+      "boundaryPosition": "EXACT",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":195,\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"CANCER\",\"longitude\":195,\"vectorId\":\"D2-HORA-D2_HALF-44\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-45",
+      "longitude": 195.00001,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 195,
+      "boundaryPosition": "EPSILON_AFTER",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":195,\"boundaryPosition\":\"EPSILON_AFTER\",\"expectedSign\":\"CANCER\",\"longitude\":195.00001,\"vectorId\":\"D2-HORA-D2_HALF-45\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-46",
+      "longitude": 224.99999,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 225,
+      "boundaryPosition": "EPSILON_BEFORE",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":225,\"boundaryPosition\":\"EPSILON_BEFORE\",\"expectedSign\":\"CANCER\",\"longitude\":224.99999,\"vectorId\":\"D2-HORA-D2_HALF-46\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-47",
+      "longitude": 225,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 225,
+      "boundaryPosition": "EXACT",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":225,\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"LEO\",\"longitude\":225,\"vectorId\":\"D2-HORA-D2_HALF-47\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-48",
+      "longitude": 225.00001,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 225,
+      "boundaryPosition": "EPSILON_AFTER",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":225,\"boundaryPosition\":\"EPSILON_AFTER\",\"expectedSign\":\"LEO\",\"longitude\":225.00001,\"vectorId\":\"D2-HORA-D2_HALF-48\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-49",
+      "longitude": 254.99999,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 255,
+      "boundaryPosition": "EPSILON_BEFORE",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":255,\"boundaryPosition\":\"EPSILON_BEFORE\",\"expectedSign\":\"LEO\",\"longitude\":254.99999,\"vectorId\":\"D2-HORA-D2_HALF-49\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-50",
+      "longitude": 255,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 255,
+      "boundaryPosition": "EXACT",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":255,\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"CANCER\",\"longitude\":255,\"vectorId\":\"D2-HORA-D2_HALF-50\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-51",
+      "longitude": 255.00001,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 255,
+      "boundaryPosition": "EPSILON_AFTER",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":255,\"boundaryPosition\":\"EPSILON_AFTER\",\"expectedSign\":\"CANCER\",\"longitude\":255.00001,\"vectorId\":\"D2-HORA-D2_HALF-51\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-52",
+      "longitude": 284.99999,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 285,
+      "boundaryPosition": "EPSILON_BEFORE",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":285,\"boundaryPosition\":\"EPSILON_BEFORE\",\"expectedSign\":\"CANCER\",\"longitude\":284.99999,\"vectorId\":\"D2-HORA-D2_HALF-52\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-53",
+      "longitude": 285,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 285,
+      "boundaryPosition": "EXACT",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":285,\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"LEO\",\"longitude\":285,\"vectorId\":\"D2-HORA-D2_HALF-53\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-54",
+      "longitude": 285.00001,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 285,
+      "boundaryPosition": "EPSILON_AFTER",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":285,\"boundaryPosition\":\"EPSILON_AFTER\",\"expectedSign\":\"LEO\",\"longitude\":285.00001,\"vectorId\":\"D2-HORA-D2_HALF-54\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-55",
+      "longitude": 314.99999,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 315,
+      "boundaryPosition": "EPSILON_BEFORE",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":315,\"boundaryPosition\":\"EPSILON_BEFORE\",\"expectedSign\":\"LEO\",\"longitude\":314.99999,\"vectorId\":\"D2-HORA-D2_HALF-55\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-56",
+      "longitude": 315,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 315,
+      "boundaryPosition": "EXACT",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":315,\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"CANCER\",\"longitude\":315,\"vectorId\":\"D2-HORA-D2_HALF-56\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-57",
+      "longitude": 315.00001,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 315,
+      "boundaryPosition": "EPSILON_AFTER",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":315,\"boundaryPosition\":\"EPSILON_AFTER\",\"expectedSign\":\"CANCER\",\"longitude\":315.00001,\"vectorId\":\"D2-HORA-D2_HALF-57\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-58",
+      "longitude": 344.99999,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 345,
+      "boundaryPosition": "EPSILON_BEFORE",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":345,\"boundaryPosition\":\"EPSILON_BEFORE\",\"expectedSign\":\"CANCER\",\"longitude\":344.99999,\"vectorId\":\"D2-HORA-D2_HALF-58\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-59",
+      "longitude": 345,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 345,
+      "boundaryPosition": "EXACT",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":345,\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"LEO\",\"longitude\":345,\"vectorId\":\"D2-HORA-D2_HALF-59\"}"
+    },
+    {
+      "vectorId": "D2-HORA-D2_HALF-60",
+      "longitude": 345.00001,
+      "boundaryKind": "D2_HALF",
+      "boundaryLongitude": 345,
+      "boundaryPosition": "EPSILON_AFTER",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"D2_HALF\",\"boundaryLongitude\":345,\"boundaryPosition\":\"EPSILON_AFTER\",\"expectedSign\":\"LEO\",\"longitude\":345.00001,\"vectorId\":\"D2-HORA-D2_HALF-60\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-61",
+      "longitude": 359.99999,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 0,
+      "boundaryPosition": "EPSILON_BEFORE",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":0,\"boundaryPosition\":\"EPSILON_BEFORE\",\"expectedSign\":\"LEO\",\"longitude\":359.99999,\"vectorId\":\"D2-HORA-SIGN_INGRESS-61\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-62",
+      "longitude": 0,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 0,
+      "boundaryPosition": "EXACT",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":0,\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"LEO\",\"longitude\":0,\"vectorId\":\"D2-HORA-SIGN_INGRESS-62\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-63",
+      "longitude": 0.00001,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 0,
+      "boundaryPosition": "EPSILON_AFTER",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":0,\"boundaryPosition\":\"EPSILON_AFTER\",\"expectedSign\":\"LEO\",\"longitude\":0.00001,\"vectorId\":\"D2-HORA-SIGN_INGRESS-63\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-64",
+      "longitude": 29.999990000000025,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 30,
+      "boundaryPosition": "EPSILON_BEFORE",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":30,\"boundaryPosition\":\"EPSILON_BEFORE\",\"expectedSign\":\"CANCER\",\"longitude\":29.999990000000025,\"vectorId\":\"D2-HORA-SIGN_INGRESS-64\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-65",
+      "longitude": 30,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 30,
+      "boundaryPosition": "EXACT",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":30,\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"CANCER\",\"longitude\":30,\"vectorId\":\"D2-HORA-SIGN_INGRESS-65\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-66",
+      "longitude": 30.00001,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 30,
+      "boundaryPosition": "EPSILON_AFTER",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":30,\"boundaryPosition\":\"EPSILON_AFTER\",\"expectedSign\":\"CANCER\",\"longitude\":30.00001,\"vectorId\":\"D2-HORA-SIGN_INGRESS-66\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-67",
+      "longitude": 59.999990000000025,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 60,
+      "boundaryPosition": "EPSILON_BEFORE",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":60,\"boundaryPosition\":\"EPSILON_BEFORE\",\"expectedSign\":\"LEO\",\"longitude\":59.999990000000025,\"vectorId\":\"D2-HORA-SIGN_INGRESS-67\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-68",
+      "longitude": 60,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 60,
+      "boundaryPosition": "EXACT",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":60,\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"LEO\",\"longitude\":60,\"vectorId\":\"D2-HORA-SIGN_INGRESS-68\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-69",
+      "longitude": 60.00001,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 60,
+      "boundaryPosition": "EPSILON_AFTER",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":60,\"boundaryPosition\":\"EPSILON_AFTER\",\"expectedSign\":\"LEO\",\"longitude\":60.00001,\"vectorId\":\"D2-HORA-SIGN_INGRESS-69\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-70",
+      "longitude": 89.99999000000003,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 90,
+      "boundaryPosition": "EPSILON_BEFORE",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":90,\"boundaryPosition\":\"EPSILON_BEFORE\",\"expectedSign\":\"CANCER\",\"longitude\":89.99999000000003,\"vectorId\":\"D2-HORA-SIGN_INGRESS-70\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-71",
+      "longitude": 90,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 90,
+      "boundaryPosition": "EXACT",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":90,\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"CANCER\",\"longitude\":90,\"vectorId\":\"D2-HORA-SIGN_INGRESS-71\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-72",
+      "longitude": 90.00001,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 90,
+      "boundaryPosition": "EPSILON_AFTER",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":90,\"boundaryPosition\":\"EPSILON_AFTER\",\"expectedSign\":\"CANCER\",\"longitude\":90.00001,\"vectorId\":\"D2-HORA-SIGN_INGRESS-72\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-73",
+      "longitude": 119.99999000000003,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 120,
+      "boundaryPosition": "EPSILON_BEFORE",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":120,\"boundaryPosition\":\"EPSILON_BEFORE\",\"expectedSign\":\"LEO\",\"longitude\":119.99999000000003,\"vectorId\":\"D2-HORA-SIGN_INGRESS-73\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-74",
+      "longitude": 120,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 120,
+      "boundaryPosition": "EXACT",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":120,\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"LEO\",\"longitude\":120,\"vectorId\":\"D2-HORA-SIGN_INGRESS-74\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-75",
+      "longitude": 120.00001,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 120,
+      "boundaryPosition": "EPSILON_AFTER",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":120,\"boundaryPosition\":\"EPSILON_AFTER\",\"expectedSign\":\"LEO\",\"longitude\":120.00001,\"vectorId\":\"D2-HORA-SIGN_INGRESS-75\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-76",
+      "longitude": 149.99999000000003,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 150,
+      "boundaryPosition": "EPSILON_BEFORE",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":150,\"boundaryPosition\":\"EPSILON_BEFORE\",\"expectedSign\":\"CANCER\",\"longitude\":149.99999000000003,\"vectorId\":\"D2-HORA-SIGN_INGRESS-76\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-77",
+      "longitude": 150,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 150,
+      "boundaryPosition": "EXACT",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":150,\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"CANCER\",\"longitude\":150,\"vectorId\":\"D2-HORA-SIGN_INGRESS-77\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-78",
+      "longitude": 150.00001,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 150,
+      "boundaryPosition": "EPSILON_AFTER",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":150,\"boundaryPosition\":\"EPSILON_AFTER\",\"expectedSign\":\"CANCER\",\"longitude\":150.00001,\"vectorId\":\"D2-HORA-SIGN_INGRESS-78\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-79",
+      "longitude": 179.99999000000003,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 180,
+      "boundaryPosition": "EPSILON_BEFORE",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":180,\"boundaryPosition\":\"EPSILON_BEFORE\",\"expectedSign\":\"LEO\",\"longitude\":179.99999000000003,\"vectorId\":\"D2-HORA-SIGN_INGRESS-79\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-80",
+      "longitude": 180,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 180,
+      "boundaryPosition": "EXACT",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":180,\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"LEO\",\"longitude\":180,\"vectorId\":\"D2-HORA-SIGN_INGRESS-80\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-81",
+      "longitude": 180.00001,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 180,
+      "boundaryPosition": "EPSILON_AFTER",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":180,\"boundaryPosition\":\"EPSILON_AFTER\",\"expectedSign\":\"LEO\",\"longitude\":180.00001,\"vectorId\":\"D2-HORA-SIGN_INGRESS-81\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-82",
+      "longitude": 209.99999000000003,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 210,
+      "boundaryPosition": "EPSILON_BEFORE",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":210,\"boundaryPosition\":\"EPSILON_BEFORE\",\"expectedSign\":\"CANCER\",\"longitude\":209.99999000000003,\"vectorId\":\"D2-HORA-SIGN_INGRESS-82\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-83",
+      "longitude": 210,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 210,
+      "boundaryPosition": "EXACT",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":210,\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"CANCER\",\"longitude\":210,\"vectorId\":\"D2-HORA-SIGN_INGRESS-83\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-84",
+      "longitude": 210.00001,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 210,
+      "boundaryPosition": "EPSILON_AFTER",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":210,\"boundaryPosition\":\"EPSILON_AFTER\",\"expectedSign\":\"CANCER\",\"longitude\":210.00001,\"vectorId\":\"D2-HORA-SIGN_INGRESS-84\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-85",
+      "longitude": 239.99999000000003,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 240,
+      "boundaryPosition": "EPSILON_BEFORE",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":240,\"boundaryPosition\":\"EPSILON_BEFORE\",\"expectedSign\":\"LEO\",\"longitude\":239.99999000000003,\"vectorId\":\"D2-HORA-SIGN_INGRESS-85\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-86",
+      "longitude": 240,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 240,
+      "boundaryPosition": "EXACT",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":240,\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"LEO\",\"longitude\":240,\"vectorId\":\"D2-HORA-SIGN_INGRESS-86\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-87",
+      "longitude": 240.00001,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 240,
+      "boundaryPosition": "EPSILON_AFTER",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":240,\"boundaryPosition\":\"EPSILON_AFTER\",\"expectedSign\":\"LEO\",\"longitude\":240.00001,\"vectorId\":\"D2-HORA-SIGN_INGRESS-87\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-88",
+      "longitude": 269.99999,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 270,
+      "boundaryPosition": "EPSILON_BEFORE",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":270,\"boundaryPosition\":\"EPSILON_BEFORE\",\"expectedSign\":\"CANCER\",\"longitude\":269.99999,\"vectorId\":\"D2-HORA-SIGN_INGRESS-88\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-89",
+      "longitude": 270,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 270,
+      "boundaryPosition": "EXACT",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":270,\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"CANCER\",\"longitude\":270,\"vectorId\":\"D2-HORA-SIGN_INGRESS-89\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-90",
+      "longitude": 270.00001,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 270,
+      "boundaryPosition": "EPSILON_AFTER",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":270,\"boundaryPosition\":\"EPSILON_AFTER\",\"expectedSign\":\"CANCER\",\"longitude\":270.00001,\"vectorId\":\"D2-HORA-SIGN_INGRESS-90\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-91",
+      "longitude": 299.99999,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 300,
+      "boundaryPosition": "EPSILON_BEFORE",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":300,\"boundaryPosition\":\"EPSILON_BEFORE\",\"expectedSign\":\"LEO\",\"longitude\":299.99999,\"vectorId\":\"D2-HORA-SIGN_INGRESS-91\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-92",
+      "longitude": 300,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 300,
+      "boundaryPosition": "EXACT",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":300,\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"LEO\",\"longitude\":300,\"vectorId\":\"D2-HORA-SIGN_INGRESS-92\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-93",
+      "longitude": 300.00001,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 300,
+      "boundaryPosition": "EPSILON_AFTER",
+      "expectedSign": "LEO",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":300,\"boundaryPosition\":\"EPSILON_AFTER\",\"expectedSign\":\"LEO\",\"longitude\":300.00001,\"vectorId\":\"D2-HORA-SIGN_INGRESS-93\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-94",
+      "longitude": 329.99999,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 330,
+      "boundaryPosition": "EPSILON_BEFORE",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":330,\"boundaryPosition\":\"EPSILON_BEFORE\",\"expectedSign\":\"CANCER\",\"longitude\":329.99999,\"vectorId\":\"D2-HORA-SIGN_INGRESS-94\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-95",
+      "longitude": 330,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 330,
+      "boundaryPosition": "EXACT",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":330,\"boundaryPosition\":\"EXACT\",\"expectedSign\":\"CANCER\",\"longitude\":330,\"vectorId\":\"D2-HORA-SIGN_INGRESS-95\"}"
+    },
+    {
+      "vectorId": "D2-HORA-SIGN_INGRESS-96",
+      "longitude": 330.00001,
+      "boundaryKind": "SIGN_INGRESS",
+      "boundaryLongitude": 330,
+      "boundaryPosition": "EPSILON_AFTER",
+      "expectedSign": "CANCER",
+      "rawLine": "{\"boundaryKind\":\"SIGN_INGRESS\",\"boundaryLongitude\":330,\"boundaryPosition\":\"EPSILON_AFTER\",\"expectedSign\":\"CANCER\",\"longitude\":330.00001,\"vectorId\":\"D2-HORA-SIGN_INGRESS-96\"}"
     }
   ],
   "houseVectors": [

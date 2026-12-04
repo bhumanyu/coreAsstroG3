@@ -197,8 +197,8 @@
       "status": "CAPTURED"
     },
     "boundary-vectors.v1.json": {
-      "sha256": "28bf5c2603348b7eb59d7243146bd06c41de66348479fe0a854dcef6529243dc",
-      "bytes": 426798,
+      "sha256": "9a14f9d88577031dffda7c2350ce46230e8c1d7a189a187b06d3e7362a798a68",
+      "bytes": 465581,
       "captureId": "CAPTURE-BOUNDARY-VECTORS-2026-11-20",
       "status": "CAPTURED"
     },
@@ -524,6 +524,12 @@
       "sha256": "35a0844c9ab36a90c4dc514581dc10ed8e75d6872f3c35680f7ff9aa7578b886",
       "bytes": 12948,
       "captureId": "CAPTURE-MB-27-AFTER-2026-01-24",
+      "status": "CAPTURED"
+    },
+    "dasha-timelines.v1.json": {
+      "sha256": "22b583ee12d03b86b0f1b38c926ebf9eb509840348a1e59f2a6d735d20c7e60c",
+      "bytes": 2924739,
+      "captureId": "CAPTURE-DASHA-TIMELINES-2026-12-04",
       "status": "CAPTURED"
     }
   }

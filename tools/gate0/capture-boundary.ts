@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { boundaryTripletLongitudes, type BoundaryTripletSpec } from '../../src/engine/validation/calculationReferenceFixtureSchema.ts';
 import {
   SIGNS, NAKSHATRA_DEFS, NAKSHATRA_SPAN_DEG, PADA_SPAN_DEG,
-  signAt, padaAt, vargaD9, vargaD10, wholeSignHouse, vimshottariAnchor,
+  signAt, padaAt, d2HoraSign, vargaD9, vargaD10, wholeSignHouse, vimshottariAnchor,
   type SignName
 } from './lib/grid.ts';
 import { canonicalJson, gitCommitSha, readJsonFile, repoRoot, sha256Hex, writeJsonFile, GATE0_ROOT } from './lib/util.ts';
@@ -123,6 +123,60 @@ interface VargaVector {
   boundaryRole: 'GENERIC' | 'EXACT_DIVISION_BOUNDARY' | 'NEAR_BOUNDARY';
   expectedLongitudeDegrees: number;
   rawLine: string;
+}
+
+interface D2HoraVector {
+  readonly vectorId: string;
+  readonly longitude: number;
+  readonly boundaryKind: 'D2_HALF' | 'SIGN_INGRESS';
+  readonly boundaryLongitude?: number;
+  readonly boundaryPosition?: 'EPSILON_BEFORE' | 'EXACT' | 'EPSILON_AFTER';
+  readonly expectedSign: string;
+  readonly rawLine: string;
+}
+
+function buildD2HoraVectors(): D2HoraVector[] {
+  const vectors: D2HoraVector[] = [];
+  const push = (
+    kind: D2HoraVector['boundaryKind'],
+    longitude: number,
+    position: D2HoraVector['boundaryPosition'],
+    boundaryLongitude?: number
+  ) => {
+    const vectorId = `D2-HORA-${kind}-${vectors.length + 1}`;
+    const expectedSign = d2HoraSign(longitude);
+    const rawLine = canonicalJson({
+      vectorId, longitude, boundaryKind: kind,
+      boundaryLongitude, boundaryPosition: position, expectedSign
+    });
+    vectors.push({
+      vectorId, longitude, boundaryKind: kind,
+      boundaryLongitude, boundaryPosition: position, expectedSign, rawLine
+    });
+  };
+
+  // 24 midpoint vectors: both halves in all 12 signs.
+  for (let signIndex = 0; signIndex < 12; signIndex++) {
+    push('D2_HALF', signIndex * 30 + 7.5, 'EXACT');
+    push('D2_HALF', signIndex * 30 + 22.5, 'EXACT');
+  }
+
+  // 36 internal 15-degree boundaries: 12 before/exact/after.
+  for (let signIndex = 0; signIndex < 12; signIndex++) {
+    const boundary = signIndex * 30 + 15;
+    push('D2_HALF', boundary - EPSILON_DEG, 'EPSILON_BEFORE', boundary);
+    push('D2_HALF', boundary, 'EXACT', boundary);
+    push('D2_HALF', boundary + EPSILON_DEG, 'EPSILON_AFTER', boundary);
+  }
+
+  // 36 sign ingress boundaries: 12 before/exact/after.
+  for (let signIndex = 0; signIndex < 12; signIndex++) {
+    const boundary = signIndex * 30;
+    push('SIGN_INGRESS', norm360(boundary - EPSILON_DEG), 'EPSILON_BEFORE', boundary);
+    push('SIGN_INGRESS', boundary, 'EXACT', boundary);
+    push('SIGN_INGRESS', boundary + EPSILON_DEG, 'EPSILON_AFTER', boundary);
+  }
+  return vectors;
 }
 
 function buildVargaVectors(): VargaVector[] {
@@ -270,6 +324,7 @@ async function main() {
   const manifest = readJsonFile<CaptureManifest>(manifestPath);
   const vectors = buildBoundaryVectors();
   const vargaVectors = buildVargaVectors();
+  const d2HoraVectors = buildD2HoraVectors();
   const houseVectors = buildHouseVectors();
   const session = await openSwissEph();
   let dashaAnchors: unknown[];
@@ -295,6 +350,7 @@ async function main() {
     boundaryEpsilonDegrees: EPSILON_DEG,
     boundaryVectors: vectors,
     vargaVectors,
+    d2HoraVectors,
     houseVectors,
     dashaAnchors
   };

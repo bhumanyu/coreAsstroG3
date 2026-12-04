@@ -82,6 +82,16 @@ export function signIndexAt(longitudeDeg: number): number {
   return Math.floor(normDeg(longitudeDeg) / SIGN_SPAN_DEG) % 12;
 }
 
+/** Independent D2 Hora sign semantics: exact 15deg belongs to the second half. */
+export function d2HoraSign(longitudeDeg: number): SignName {
+  const norm = normDeg(longitudeDeg);
+  const signIndex = Math.floor(norm / SIGN_SPAN_DEG);
+  const inSign = norm % SIGN_SPAN_DEG;
+  const oddSign = signIndex % 2 === 0;
+  if (inSign < 15) return oddSign ? 'LEO' : 'CANCER';
+  return oddSign ? 'CANCER' : 'LEO';
+}
+
 /** Global pada index 0..107; nakshatra = floor(padaIndex/4), pada = mod+1. */
 export function padaIndexAt(longitudeDeg: number): number {
   const norm = normDeg(longitudeDeg);

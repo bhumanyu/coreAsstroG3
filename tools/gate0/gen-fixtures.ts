@@ -79,12 +79,49 @@ interface BoundaryArtifact {
     rawLine: string;
   }[];
   vargaVectors: { vectorId: string; chartType: 'D9' | 'D10'; longitude: number; boundaryRole: string; expectedLongitudeDegrees: number; rawLine: string }[];
+  d2HoraVectors: {
+    vectorId: string;
+    longitude: number;
+    boundaryKind: 'D2_HALF' | 'SIGN_INGRESS';
+    boundaryLongitude?: number;
+    boundaryPosition?: 'EPSILON_BEFORE' | 'EXACT' | 'EPSILON_AFTER';
+    expectedSign: string;
+    rawLine: string;
+  }[];
   houseVectors: { vectorId: string; referenceSign: string; targetSign: string; expectedHouse: number; rawLine: string }[];
   dashaAnchors: {
     vectorId: string; caseId: string; cohortCaptureId: string; moonSiderealLongitude: number;
     birthUtcInstant: string; site: SiteInstant; ayanamsaDegrees: number;
     expected: { nakshatra: string; nakshatraEnglish: string; nakshatraLord: string; nakshatraProgress: number; remainingFraction: number; firstMahadashaLord: string; firstMahadashaStart: string; firstMahadashaEnd: string };
     rawLine: string;
+  }[];
+}
+
+interface DashaTimelineArtifact {
+  readonly schemaVersion: number;
+  readonly captureId: string;
+  readonly sourceName: string;
+  readonly sourceVersion: string;
+  readonly methodology: string;
+  readonly independenceStatement: string;
+  readonly sourceArtifactSha256: string;
+  readonly cases: readonly {
+    readonly caseId: string;
+    readonly birthDateTime: string;
+    readonly until: string;
+    readonly moonSiderealLongitude: number;
+    readonly startLord: string;
+    readonly timeline: {
+      readonly startLord: string;
+      readonly periods: readonly {
+        readonly id: string;
+        readonly lord: string;
+        readonly start: string;
+        readonly end: string;
+        readonly ancestorPath: readonly string[];
+        readonly parentId: string | null;
+      }[];
+    };
   }[];
 }
 
@@ -179,6 +216,11 @@ function provBase(args: {
     toleranceRationale: args.toleranceRationale,
     independenceStatement: args.independenceStatement,
     independentlyProduced: true,
+    independentlyCaptured: true,
+    captureMethod: args.referenceImplementation,
+    captureDate: args.retrievedAt,
+    contentHash: args.sourceArtifactSha256,
+    toleranceUnit: 'degrees',
     retrievedAt: args.retrievedAt,
     expectedValuesProducedIndependently: true,
     capture: {
@@ -188,7 +230,6 @@ function provBase(args: {
       referenceImplementationVersion: args.referenceImplementationVersion,
       referenceFlags: args.referenceFlags,
       rawCapturedOutput: args.rawCapturedOutput,
-      engineCommitSha: args.engineCommitSha,
       ...(args.derivedFrom ? { derivedFrom: args.derivedFrom } : {})
     },
     site: args.site,
@@ -314,6 +355,21 @@ function main(timeMath: CohortCaptureTimeMath) {
   });
   const boundary = boundaryCapture.artifact;
   const boundarySha = boundaryCapture.sha256;
+  const timelinePath = join(GATE0_ROOT, 'captures/dasha-timelines.v1.json');
+  if (!existsSync(timelinePath)) {
+    throw new Error('Missing independent Dasha timeline capture dasha-timelines.v1.json');
+  }
+  const timelineCapture = validateCaptureArtifact<DashaTimelineArtifact>({
+    manifest,
+    relativePath: 'dasha-timelines.v1.json',
+    artifactPath: timelinePath,
+    caseId: 'dasha-timelines.v1'
+  });
+  const timelineArtifact = timelineCapture.artifact;
+  const casesSha = createHash('sha256').update(JSON.stringify(timelineArtifact.cases)).digest('hex');
+  if (timelineArtifact.sourceArtifactSha256 !== casesSha) {
+    throw new Error('Dasha timeline capture hash mismatch');
+  }
 
   const siderealConventions = {
     coordinateFrame: 'SIDEREAL',
@@ -478,6 +534,33 @@ function main(timeMath: CohortCaptureTimeMath) {
     });
   }
 
+  // --- D2 Hora sign vectors -----------------------------------------------
+  for (const v of boundary.d2HoraVectors) {
+    call('buildD2HoraSignFixture', {
+      id: v.vectorId,
+      entryPoint: 'getVargaSign',
+      description: `Independent D2 Hora sign vector (${v.boundaryKind}) at longitude ${v.longitude}`,
+      longitude: v.longitude,
+      provenance: gridProvenance({
+        captureId: boundary.captureId,
+        artifactSha: boundarySha,
+        rawLine: v.rawLine,
+        methodology: 'Independent D2 Hora grid: two 15-degree halves per sign; exact 15 belongs to the second half.',
+        tolerance: '<= 1e-6 deg',
+        engineCommitSha
+      }),
+      conventions: {
+        coordinateFrame: 'SIDEREAL',
+        ayanamsa: AYAN_EXPR,
+        timeStandard: 'N/A (constructed longitude)'
+      },
+      expectedSign: SIGN_EXPR[v.expectedSign],
+      boundaryKind: v.boundaryKind,
+      boundaryLongitude: v.boundaryLongitude,
+      boundaryPosition: v.boundaryPosition
+    });
+  }
+
   // --- house-position vectors ---------------------------------------------
   for (const v of boundary.houseVectors) {
     call('buildHousePositionFixture', {
@@ -555,6 +638,72 @@ function main(timeMath: CohortCaptureTimeMath) {
     });
   }
 
+  // --- independent full Dasha timelines ----------------------------------
+  for (const c of timelineArtifact.cases) {
+    call('buildVimshottariTimelineFixture', {
+      id: c.caseId,
+      entryPoint: 'calculateVimshottari',
+      description: `Independent frozen Vimshottari MD/AD/PD timeline starting with ${c.startLord}`,
+      birthDateTime: c.birthDateTime,
+      moonSiderealLongitude: c.moonSiderealLongitude,
+      until: c.until,
+      provenance: provBase({
+        sourceType: 'INDEPENDENT_CALCULATION',
+        sourceName: timelineArtifact.sourceName,
+        citation: 'tools/gate0/oracles/vimshottariOracle.ts',
+        sourceVersion: timelineArtifact.sourceVersion,
+        methodology: timelineArtifact.methodology,
+        coordinateConvention: 'SIDEREAL Lahiri/locked Moon',
+        timeStandard: 'UTC',
+        ayanamsa: 'LAHIRI',
+        nodeConvention: 'N/A',
+        tolerance: 'fraction <= 1e-9; boundary milliseconds <= 1',
+        toleranceRationale: 'Independent oracle frozen arithmetic with 365.25-day year convention',
+        independenceStatement: timelineArtifact.independenceStatement,
+        retrievedAt: '2026-12-04',
+        captureId: timelineArtifact.captureId,
+        sourceArtifactSha256: timelineArtifact.sourceArtifactSha256,
+        referenceImplementation: 'tools/gate0/oracles/vimshottariOracle.ts',
+        referenceImplementationVersion: timelineArtifact.sourceVersion,
+        referenceFlags: ['365.25-DAY-YEAR', 'FULL-MD-AD-PD'],
+        rawCapturedOutput: JSON.stringify(c.timeline),
+        engineCommitSha,
+        site: {
+          latitude: 0,
+          longitude: 0,
+          instant: {
+            utcInstant: c.birthDateTime,
+            localRepresentation: c.birthDateTime,
+            ianaTimeZone: 'UTC'
+          }
+        },
+        ephemeris: {
+          positionConvention: 'GEOCENTRIC',
+          apparentConvention: 'ASTROMETRIC',
+          nodeConvention: 'MEAN'
+        }
+      }),
+      conventions: {
+        coordinateFrame: 'SIDEREAL',
+        ayanamsa: AYAN_EXPR,
+        timeStandard: 'UTC',
+        yearLengthDays: 365.25
+      },
+      expected: {
+        startLord: PLANET_EXPR[c.startLord],
+        periods: c.timeline.periods.map(period => ({
+          id: period.id,
+          lord: PLANET_EXPR[period.lord],
+          start: period.start,
+          end: period.end,
+          ancestorPath: period.ancestorPath.map(lord => PLANET_EXPR[lord]),
+          parentId: period.parentId
+        }))
+      },
+      tolerance: { fraction: 1e-9, boundaryMilliseconds: 1 }
+    });
+  }
+
   emit(calls);
   console.log(`emitted ${calls.length} builder calls`);
 }
@@ -590,7 +739,9 @@ import {
   buildNakshatraBoundaryFixture,
   buildHousePositionFixture,
   buildVargaLongitudeFixture,
-  buildVimshottariDashaFixture
+  buildD2HoraSignFixture,
+  buildVimshottariDashaFixture,
+  buildVimshottariTimelineFixture
 } from './calculationReferenceFixtureSchema.ts';
 import type { CalculationReferenceFixture } from './calculationReferenceTypes.ts';
 import { AyanamsaType, Planet, Sign, Nakshatra, Pada, ChartType } from '../../types.ts';

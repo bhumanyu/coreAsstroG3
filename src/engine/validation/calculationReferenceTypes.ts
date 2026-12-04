@@ -22,7 +22,9 @@ export type CalculationReferenceKind =
   | 'PADA_BOUNDARY'
   | 'HOUSE_POSITION'
   | 'VARGA_LONGITUDE'
-  | 'VIMSHOTTARI_DASHA';
+  | 'D2_HORA_SIGN'
+  | 'VIMSHOTTARI_DASHA'
+  | 'VIMSHOTTARI_TIMELINE';
 
 export interface ReferenceSource {
   readonly sourceType: 'EXTERNAL_EPHEMERIS' | 'PUBLISHED_REFERENCE' | 'INDEPENDENT_CALCULATION';
@@ -159,13 +161,15 @@ export const REQUIRED_CALCULATION_COVERAGE = Object.freeze({
     'PADA_BOUNDARY',
     'HOUSE_POSITION',
     'VARGA_LONGITUDE',
-    'VIMSHOTTARI_DASHA'
+    'D2_HORA_SIGN',
+    'VIMSHOTTARI_DASHA',
+    'VIMSHOTTARI_TIMELINE'
   ],
   requiredPlanets: ['SUN', 'MOON', 'MARS', 'MERCURY', 'JUPITER', 'VENUS', 'SATURN', 'RAHU', 'KETU'],
   requiredMotionScenarios: ['PROGRADE', 'RETROGRADE', 'NEAR_STATIONARY'],
   requiredBoundaryKinds: ['SIGN', 'NAKSHATRA', 'PADA'],
   requiredBoundaryPositions: ['EPSILON_BEFORE', 'EXACT', 'EPSILON_AFTER'],
-  requiredVargaTypes: ['D2', 'D9', 'D10'],
+  requiredVargaTypes: ['D9', 'D10'],
   requiredHouseSystems: ['WHOLE_SIGN'],
   d1Representation: 'PLANETARY_LONGITUDE',
   boundaryEpsilonDegrees: { min: 0.000001, max: 0.0001 }
@@ -234,6 +238,19 @@ export interface VargaLongitudeReference extends CalculationReferenceBase<
   readonly expected: AngularExpectation;
 }
 
+export interface D2HoraSignReference extends CalculationReferenceBase<
+  'D2_HORA_SIGN',
+  'getVargaSign',
+  { readonly longitude: number }
+> {
+  readonly provenance: ReferenceSource & { readonly expectedValuesProducedIndependently: true };
+  readonly boundaryDefinition?: BoundaryDefinition;
+  readonly boundaryKind?: 'D2_HALF' | 'SIGN_INGRESS';
+  readonly boundaryLongitude?: number;
+  readonly boundaryPosition?: BoundaryPosition;
+  readonly expectedSign: Sign;
+}
+
 export interface VimshottariDashaReference extends CalculationReferenceBase<
   'VIMSHOTTARI_DASHA',
   'calculateVimshottari',
@@ -263,6 +280,38 @@ export interface VimshottariDashaReference extends CalculationReferenceBase<
   };
 }
 
+export interface VimshottariTimelinePeriod {
+  readonly id: string;
+  readonly lord: Planet;
+  readonly start: string;
+  readonly end: string;
+  readonly ancestorPath: readonly string[];
+  readonly parentId: string | null;
+}
+
+export interface VimshottariTimelineReference extends CalculationReferenceBase<
+  'VIMSHOTTARI_TIMELINE',
+  'calculateVimshottari',
+  {
+    readonly birthDateTime: string;
+    readonly moonSiderealLongitude: number;
+    readonly until: string;
+  }
+> {
+  readonly conventions: CalculationConventions<'SIDEREAL'> & {
+    readonly ayanamsa: AyanamsaType;
+    readonly yearLengthDays: 365.25;
+  };
+  readonly expected: {
+    readonly startLord: Planet;
+    readonly periods: readonly VimshottariTimelinePeriod[];
+  };
+  readonly tolerance: {
+    readonly fraction: number;
+    readonly boundaryMilliseconds: number;
+  };
+}
+
 export type CalculationReferenceFixture =
   | PlanetaryLongitudeReference
   | PlanetaryMotionReference
@@ -272,7 +321,9 @@ export type CalculationReferenceFixture =
   | PadaBoundaryReference
   | HousePositionReference
   | VargaLongitudeReference
-  | VimshottariDashaReference;
+  | D2HoraSignReference
+  | VimshottariDashaReference
+  | VimshottariTimelineReference;
 
 export type CalculationReferenceApprovalStatus =
   | 'APPROVED'

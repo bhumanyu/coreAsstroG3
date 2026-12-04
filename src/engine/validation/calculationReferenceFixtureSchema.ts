@@ -40,7 +40,9 @@ import type {
   ReferenceSource,
   SignBoundaryReference,
   VimshottariDashaReference,
-  VargaLongitudeReference
+  VargaLongitudeReference,
+  D2HoraSignReference,
+  VimshottariTimelineReference
 } from './calculationReferenceTypes.ts';
 import type {
   BirthDetails,
@@ -74,7 +76,7 @@ export interface ReferenceCaptureRecord {
   /** Raw captured output, verbatim, unmodified. */
   readonly rawCapturedOutput: string;
   /** Engine commit SHA the fixture was validated against (informational). */
-  readonly engineCommitSha: string;
+  readonly engineCommitSha?: string;
   /** Multiple source artifacts used to derive this reference, when applicable. */
   readonly derivedFrom?: readonly {
     readonly captureId: string;
@@ -568,6 +570,44 @@ export function buildVargaLongitudeFixture(
   });
 }
 
+export interface D2HoraSignFixtureInput {
+  readonly id: string;
+  readonly entryPoint: 'getVargaSign';
+  readonly description: string;
+  readonly longitude: number;
+  readonly provenance: FixtureProvenance;
+  readonly conventions: CalculationConventions<'SIDEREAL'>;
+  readonly expectedSign: Sign;
+  readonly boundaryKind?: 'D2_HALF' | 'SIGN_INGRESS';
+  readonly boundaryLongitude?: number;
+  readonly boundaryPosition?: BoundaryPosition;
+}
+
+export function buildD2HoraSignFixture(
+  input: D2HoraSignFixtureInput
+): D2HoraSignReference {
+  if (!Number.isFinite(input.longitude) || input.longitude < 0 || input.longitude >= 360) {
+    throw new RangeError(`buildD2HoraSignFixture: longitude for ${input.id} must be within [0, 360)`);
+  }
+  if (input.provenance.expectedValuesProducedIndependently !== true) {
+    throw new Error(`buildD2HoraSignFixture: provenance for ${input.id} must be independently produced`);
+  }
+  assertIndependentProvenance(input.provenance, input.id);
+  return Object.freeze({
+    id: input.id,
+    kind: 'D2_HORA_SIGN' satisfies CalculationReferenceKind,
+    entryPoint: input.entryPoint,
+    description: input.description,
+    input: Object.freeze({ longitude: input.longitude }),
+    provenance: input.provenance,
+    conventions: input.conventions,
+    boundaryKind: input.boundaryKind,
+    boundaryLongitude: input.boundaryLongitude,
+    boundaryPosition: input.boundaryPosition,
+    expectedSign: input.expectedSign
+  });
+}
+
 export interface VimshottariDashaFixtureInput {
   readonly id: string;
   readonly entryPoint: 'calculateVimshottari';
@@ -627,6 +667,57 @@ export function buildVimshottariDashaFixture(
       moonSiderealLongitude: input.moonSiderealLongitude,
       ...(input.birth ? { birth: input.birth } : {}),
       ...(input.until !== undefined ? { until: input.until } : {})
+    }),
+    provenance: input.provenance,
+    conventions: input.conventions,
+    expected: input.expected,
+    tolerance: input.tolerance
+  });
+}
+
+export interface VimshottariTimelineFixtureInput {
+  readonly id: string;
+  readonly entryPoint: 'calculateVimshottari';
+  readonly description: string;
+  readonly birthDateTime: string;
+  readonly moonSiderealLongitude: number;
+  readonly until: string;
+  readonly provenance: FixtureProvenance;
+  readonly conventions: CalculationConventions<'SIDEREAL'> & {
+    readonly ayanamsa: BirthDetails['ayanamsa'];
+    readonly yearLengthDays: 365.25;
+  };
+  readonly expected: VimshottariTimelineReference['expected'];
+  readonly tolerance: {
+    readonly fraction: number;
+    readonly boundaryMilliseconds: number;
+  };
+}
+
+export function buildVimshottariTimelineFixture(
+  input: VimshottariTimelineFixtureInput
+): VimshottariTimelineReference {
+  if (!Number.isFinite(input.moonSiderealLongitude)
+    || input.moonSiderealLongitude < 0
+    || input.moonSiderealLongitude >= 360) {
+    throw new RangeError(`buildVimshottariTimelineFixture: invalid Moon longitude`);
+  }
+  if (input.conventions.yearLengthDays !== 365.25) {
+    throw new RangeError(`buildVimshottariTimelineFixture: yearLengthDays must be 365.25`);
+  }
+  if (!input.expected.periods || input.expected.periods.length === 0) {
+    throw new RangeError(`buildVimshottariTimelineFixture: timeline periods are required`);
+  }
+  assertIndependentProvenance(input.provenance, input.id);
+  return Object.freeze({
+    id: input.id,
+    kind: 'VIMSHOTTARI_TIMELINE' satisfies CalculationReferenceKind,
+    entryPoint: input.entryPoint,
+    description: input.description,
+    input: Object.freeze({
+      birthDateTime: input.birthDateTime,
+      moonSiderealLongitude: input.moonSiderealLongitude,
+      until: input.until
     }),
     provenance: input.provenance,
     conventions: input.conventions,
