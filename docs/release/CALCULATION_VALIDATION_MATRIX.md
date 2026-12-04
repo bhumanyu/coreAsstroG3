@@ -1,8 +1,8 @@
 # Calculation and release validation matrix
 
-This matrix defines reporting surfaces only. It does not execute build, test, workflow, or calculation validation. A gate result is separate from coverage: `PASS`, `FAIL`, `BLOCKED`, and `NOT_RUN` describe the gate; `PASSED`, `BLOCKED`, `NOT_TESTED`, and `SCOPE_EXCLUDED` describe evidence coverage.
+This matrix defines reporting surfaces only. It does not execute build, test, workflow, or calculation validation. A gate result is separate from coverage: `PASS`, `FAIL`, `INCOMPLETE`, `BLOCKED`, and `NOT_RUN` describe the gate; `PASSED`, `BLOCKED`, `NOT_TESTED`, and `SCOPE_EXCLUDED` describe evidence coverage.
 
-The report contains exactly the required gates RG-01 through RG-14. `aggregateReleaseStatus` evaluates that required inventory only, with precedence `FAIL` → `BLOCKED` → `NOT_RUN` → `PASS`. Missing required results are `NOT_RUN`; duplicate results for one required gate fail closed. `canRelease` is finalized only as `status === PASS`.
+The report contains exactly the required gates RG-01 through RG-14. `aggregateReleaseStatus` evaluates that required inventory only, with precedence `FAIL` → `BLOCKED` → `INCOMPLETE` → `NOT_RUN` → `PASS`. Missing required results are `NOT_RUN`; duplicate results for one required gate fail closed. `INCOMPLETE` is a distinct non-pass result and never aggregates to `PASS`. `canRelease` is finalized only as `status === PASS`.
 
 | Gate | Required validation | Reporting rule / retained limitation |
 |---|---|---|
@@ -65,6 +65,12 @@ The fixture contract requires independently produced and approved expectations w
 | Sign, nakshatra, and pada boundaries | Production horoscope-derived values | Independently approved values immediately before, exactly at, and immediately after each tested boundary | BLOCKED: no approved fixtures |
 | Houses and divisional charts | Production Whole Sign house and D9/D10 entry points | Independently approved house/sign mapping and divisional placements | BLOCKED: no approved fixtures |
 | Vimshottari | Production dasha builder/resolver | Independently approved birth balance and period start/end boundary expectations | BLOCKED: no approved fixtures |
+
+### Representation dimensions
+
+- D1 (base chart) is represented by `PLANETARY_LONGITUDE` fixtures; it is not duplicated as a divisional `VARGA_LONGITUDE` fixture.
+- `requiredVargaTypes` covers D2, D9, and D10. D2 mapping fixtures remain calculation-only; they do not enable D2 interpretation.
+- Supported house-system coverage is required for `WHOLE_SIGN`.
 
 Circular comparison helper tests validate wrap-aware mechanics only; they are not calculation references and do not unblock RG-09.
 

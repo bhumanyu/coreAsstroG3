@@ -51,7 +51,7 @@ export const EXCLUDED_RELEASE_CAPABILITIES = Object.freeze([
   'Share-link security'
 ] as const);
 
-export type ReleaseGateStatus = 'PASS' | 'FAIL' | 'BLOCKED' | 'NOT_RUN';
+export type ReleaseGateStatus = 'PASS' | 'FAIL' | 'INCOMPLETE' | 'BLOCKED' | 'NOT_RUN';
 export type CoverageStatus = 'PASSED' | 'BLOCKED' | 'NOT_TESTED' | 'SCOPE_EXCLUDED';
 export type ReleaseCoverageStatus = CoverageStatus;
 

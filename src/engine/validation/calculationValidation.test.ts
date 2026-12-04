@@ -212,6 +212,13 @@ describe('RG-09 calculation reference validation', () => {
           expect(actual.pada).toBe(fixture.expectedPada);
           break;
         }
+        case 'PADA_BOUNDARY': {
+          expect(fixture.boundaryKind).toBe('PADA');
+          const actual = calculateNakshatra(fixture.input.longitude);
+          expect(actual.nakshatra).toBe(fixture.expectedNakshatra);
+          expect(actual.pada).toBe(fixture.expectedPada);
+          break;
+        }
         case 'HOUSE_POSITION':
           expect(calculateWholeSignHouse(
             fixture.input.referenceSign,

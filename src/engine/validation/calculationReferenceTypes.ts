@@ -19,6 +19,7 @@ export type CalculationReferenceKind =
   | 'RAHU_KETU_OPPOSITION'
   | 'SIGN_BOUNDARY'
   | 'NAKSHATRA_BOUNDARY'
+  | 'PADA_BOUNDARY'
   | 'HOUSE_POSITION'
   | 'VARGA_LONGITUDE'
   | 'VIMSHOTTARI_DASHA';
@@ -40,6 +41,12 @@ export interface ReferenceSource {
   readonly retrievedAt: string;
   readonly approvedBy?: string;
   readonly approvedAt?: string;
+  readonly independentlyCaptured?: boolean;
+  readonly captureMethod?: string;
+  readonly captureDate?: string;
+  readonly reviewer?: string;
+  readonly contentHash?: string;
+  readonly toleranceUnit?: string;
 }
 
 export type CalculationReferenceProvenance = ReferenceSource;
@@ -51,6 +58,8 @@ export interface CalculationCoveragePolicy {
   readonly requiredBoundaryKinds: readonly BoundaryKind[];
   readonly requiredBoundaryPositions: readonly BoundaryPosition[];
   readonly requiredVargaTypes: readonly string[];
+  readonly requiredHouseSystems: readonly string[];
+  readonly d1Representation: 'PLANETARY_LONGITUDE';
   readonly boundaryEpsilonDegrees: {
     readonly min: number;
     readonly max: number;
@@ -147,6 +156,7 @@ export const REQUIRED_CALCULATION_COVERAGE = Object.freeze({
     'RAHU_KETU_OPPOSITION',
     'SIGN_BOUNDARY',
     'NAKSHATRA_BOUNDARY',
+    'PADA_BOUNDARY',
     'HOUSE_POSITION',
     'VARGA_LONGITUDE',
     'VIMSHOTTARI_DASHA'
@@ -155,7 +165,9 @@ export const REQUIRED_CALCULATION_COVERAGE = Object.freeze({
   requiredMotionScenarios: ['PROGRADE', 'RETROGRADE', 'NEAR_STATIONARY'],
   requiredBoundaryKinds: ['SIGN', 'NAKSHATRA', 'PADA'],
   requiredBoundaryPositions: ['EPSILON_BEFORE', 'EXACT', 'EPSILON_AFTER'],
-  requiredVargaTypes: ['D9', 'D10'],
+  requiredVargaTypes: ['D2', 'D9', 'D10'],
+  requiredHouseSystems: ['WHOLE_SIGN'],
+  d1Representation: 'PLANETARY_LONGITUDE',
   boundaryEpsilonDegrees: { min: 0.000001, max: 0.0001 }
 } as const satisfies CalculationCoveragePolicy);
 export interface SignBoundaryReference extends CalculationReferenceBase<
@@ -190,12 +202,28 @@ export interface NakshatraBoundaryReference extends CalculationReferenceBase<
   readonly expectedPada: Pada;
 }
 
+export interface PadaBoundaryReference extends CalculationReferenceBase<
+  'PADA_BOUNDARY',
+  'calculateNakshatra',
+  { readonly longitude: number }
+> {
+  readonly provenance: ReferenceSource & { readonly expectedValuesProducedIndependently: true };
+  readonly boundaryDefinition: BoundaryDefinition;
+  readonly boundaryKind: 'PADA';
+  readonly boundaryLongitude: number;
+  readonly boundaryId: string;
+  readonly boundaryPosition: BoundaryPosition;
+  readonly expectedNakshatra: Nakshatra;
+  readonly expectedPada: Pada;
+}
+
 export interface HousePositionReference extends CalculationReferenceBase<
   'HOUSE_POSITION',
   'calculateWholeSignHouse',
   { readonly referenceSign: Sign; readonly targetSign: Sign }
 > {
   readonly expectedHouse: number;
+  readonly houseSystem: 'WHOLE_SIGN';
 }
 
 export interface VargaLongitudeReference extends CalculationReferenceBase<
@@ -241,6 +269,7 @@ export type CalculationReferenceFixture =
   | RahuKetuOppositionReference
   | SignBoundaryReference
   | NakshatraBoundaryReference
+  | PadaBoundaryReference
   | HousePositionReference
   | VargaLongitudeReference
   | VimshottariDashaReference;

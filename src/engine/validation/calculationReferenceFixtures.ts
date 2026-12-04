@@ -4,6 +4,7 @@ import releasePolicy from '../../../docs/release/release-policy.json' with { typ
 import type {
   CalculationCoveragePolicy,
   CalculationReferenceFixture,
+  ReferenceSource,
   CalculationReferenceGate
 } from './calculationReferenceTypes.ts';
 import {
@@ -141,10 +142,16 @@ export function inspectBoundaryCoverage(
     && epsilon.max >= epsilon.min;
   if (!validEpsilon) issues.push('BOUNDARY_EPSILON_POLICY:invalid minimum/maximum degree range');
   const relevant = fixtures.filter(fixture =>
-    fixture.kind === 'SIGN_BOUNDARY' || fixture.kind === 'NAKSHATRA_BOUNDARY'
+    fixture.kind === 'SIGN_BOUNDARY'
+    || fixture.kind === 'NAKSHATRA_BOUNDARY'
+    || fixture.kind === 'PADA_BOUNDARY'
   );
   const normalizedKind = (fixture: BoundaryCoverageRecord): string =>
-    fixture.kind === 'SIGN_BOUNDARY' ? 'SIGN' : fixture.boundaryKind ?? '';
+    fixture.kind === 'SIGN_BOUNDARY'
+      ? 'SIGN'
+      : fixture.kind === 'PADA_BOUNDARY'
+        ? 'PADA'
+        : fixture.boundaryKind ?? '';
   const normalizeLongitude = (longitude: number): number =>
     ((longitude % 360) + 360) % 360;
   const signs: readonly string[] = ZODIAC_SIGNS_ORDER;
@@ -314,9 +321,15 @@ export function inspectBoundaryCoverage(
   return issues;
 }
 
-const missingKinds = CALCULATION_COVERAGE_POLICY.requiredKinds.filter(
-  kind => !CALCULATION_REFERENCE_FIXTURES.some(fixture => fixture.kind === kind)
-);
+const missingKinds = CALCULATION_COVERAGE_POLICY.requiredKinds.filter(kind => {
+  if (kind === 'PADA_BOUNDARY') {
+    return !CALCULATION_REFERENCE_FIXTURES.some(fixture =>
+      fixture.kind === 'PADA_BOUNDARY'
+      || (fixture.kind === 'NAKSHATRA_BOUNDARY' && fixture.boundaryKind === 'PADA')
+    );
+  }
+  return !CALCULATION_REFERENCE_FIXTURES.some(fixture => fixture.kind === kind);
+});
 const missingLongitudePlanets = CALCULATION_COVERAGE_POLICY.requiredPlanets.filter(
   planet => !CALCULATION_REFERENCE_FIXTURES.some(
     fixture => fixture.kind === 'PLANETARY_LONGITUDE' && String(fixture.input.planet) === planet
@@ -333,12 +346,69 @@ const missingVargas = CALCULATION_COVERAGE_POLICY.requiredVargaTypes.filter(
     fixture => fixture.kind === 'VARGA_LONGITUDE' && String(fixture.input.chartType) === chartType
   )
 );
+const requiredHouseSystems = (CALCULATION_COVERAGE_POLICY as CalculationCoveragePolicy & {
+  readonly requiredHouseSystems?: readonly string[];
+}).requiredHouseSystems ?? ['WHOLE_SIGN'];
+const missingHouseSystems = requiredHouseSystems.filter(houseSystem =>
+  !CALCULATION_REFERENCE_FIXTURES.some(fixture =>
+    fixture.kind === 'HOUSE_POSITION'
+    && ('houseSystem' in fixture
+      ? String(fixture.houseSystem) === houseSystem
+      : houseSystem === 'WHOLE_SIGN')
+  )
+);
+const integrityIssues: string[] = [];
+for (const fixture of CALCULATION_REFERENCE_FIXTURES) {
+  const provenance = fixture.provenance as ReferenceSource & {
+    readonly capture?: { readonly sourceArtifactSha256?: unknown };
+  };
+  const independentlyCaptured = provenance.independentlyCaptured !== false
+    && provenance.independentlyProduced === true;
+  const contentHash = typeof provenance.contentHash === 'string'
+    ? provenance.contentHash
+    : typeof provenance.capture?.sourceArtifactSha256 === 'string'
+      ? provenance.capture.sourceArtifactSha256
+      : '';
+  if (!independentlyCaptured) {
+    integrityIssues.push(`PROVENANCE_INDEPENDENCE:${fixture.id}:fixture must be independentlyCaptured=true`);
+  }
+  if (!/^[0-9a-f]{64}$/i.test(contentHash)) {
+    integrityIssues.push(`PROVENANCE_HASH:${fixture.id}:missing or invalid content hash`);
+  }
+  const provenanceTextFields = [
+    provenance.sourceName,
+    provenance.sourceVersion,
+    provenance.methodology,
+    provenance.coordinateConvention,
+    provenance.timeStandard,
+    provenance.ayanamsa,
+    provenance.nodeConvention,
+    provenance.tolerance,
+    provenance.independenceStatement,
+    provenance.retrievedAt,
+    provenance.captureMethod,
+    provenance.captureDate,
+    provenance.toleranceUnit,
+    provenance.reviewer
+  ];
+  if (provenanceTextFields.some(value => typeof value !== 'string' || value.trim().length === 0)) {
+    integrityIssues.push(`PROVENANCE_COMPLETE:${fixture.id}:missing provenance, capture-date, hash, or reviewer field`);
+  }
+  if (!('expected' in fixture)
+    && typeof (fixture as { readonly expectedSign?: unknown }).expectedSign === 'undefined'
+    && typeof (fixture as { readonly expectedNakshatra?: unknown }).expectedNakshatra === 'undefined'
+    && typeof (fixture as { readonly expectedHouse?: unknown }).expectedHouse === 'undefined') {
+    integrityIssues.push(`EXPECTED_OUTPUT:${fixture.id}:missing expected output`);
+  }
+}
 const missingCoverage = [
   ...missingKinds,
   ...missingLongitudePlanets.map(planet => `PLANETARY_LONGITUDE:${planet}`),
   ...missingMotionScenarios.map(scenario => `PLANETARY_MOTION:${scenario}`),
   ...boundaryIssues,
-  ...missingVargas.map(chartType => `VARGA_LONGITUDE:${chartType}`)
+  ...missingVargas.map(chartType => `VARGA_LONGITUDE:${chartType}`),
+  ...missingHouseSystems.map(houseSystem => `HOUSE_POSITION:${houseSystem}`),
+  ...integrityIssues
 ];
 const coverageComplete = missingCoverage.length === 0;
 const fixtureCount = CALCULATION_REFERENCE_FIXTURES.length;

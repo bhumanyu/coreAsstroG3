@@ -39,6 +39,7 @@
       "RAHU_KETU_OPPOSITION",
       "SIGN_BOUNDARY",
       "NAKSHATRA_BOUNDARY",
+      "PADA_BOUNDARY",
       "HOUSE_POSITION",
       "VARGA_LONGITUDE",
       "VIMSHOTTARI_DASHA"
@@ -47,15 +48,17 @@
     "requiredMotionScenarios": ["PROGRADE", "RETROGRADE", "NEAR_STATIONARY"],
     "requiredBoundaryKinds": ["SIGN", "NAKSHATRA", "PADA"],
     "requiredBoundaryPositions": ["EPSILON_BEFORE", "EXACT", "EPSILON_AFTER"],
-    "requiredVargaTypes": ["D9", "D10"],
+    "requiredVargaTypes": ["D2", "D9", "D10"],
+    "requiredHouseSystems": ["WHOLE_SIGN"],
+    "d1Representation": "PLANETARY_LONGITUDE",
     "boundaryEpsilonDegrees": {
       "min": 0.000001,
       "max": 0.0001
     }
   },
   "releaseStatus": {
-    "values": ["PASS", "FAIL", "BLOCKED", "NOT_RUN"],
-    "aggregate": "aggregateReleaseStatus evaluates only the 14 required gates RG-01 through RG-14.",
+    "values": ["PASS", "FAIL", "INCOMPLETE", "BLOCKED", "NOT_RUN"],
+    "aggregate": "aggregateReleaseStatus evaluates only the 14 required gates RG-01 through RG-14, with precedence FAIL, BLOCKED, INCOMPLETE, NOT_RUN, PASS.",
     "canRelease": "finalizeReleaseReport sets canRelease to true only when aggregate status is PASS."
   },
   "coverageStatus": {

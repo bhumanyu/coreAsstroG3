@@ -104,7 +104,7 @@ export function createValidatedRunnerResult(
     }
   }
 
-  const allowedStatuses = new Set<ReleaseGateStatus>(['PASS', 'FAIL', 'BLOCKED', 'NOT_RUN']);
+  const allowedStatuses = new Set<ReleaseGateStatus>(['PASS', 'FAIL', 'INCOMPLETE', 'BLOCKED', 'NOT_RUN']);
   for (const gate of input.gates) {
     if (!allowedStatuses.has(gate.status)) {
       throw new Error(`Gate ${gate.id} has an invalid release status.`);
@@ -348,6 +348,12 @@ export interface CalculationFixtureInventoryItem {
     readonly retrievedAt?: string;
     readonly approvedBy?: string;
     readonly approvedAt?: string;
+    readonly independentlyCaptured?: boolean;
+    readonly captureMethod?: string;
+    readonly captureDate?: string;
+    readonly reviewer?: string;
+    readonly contentHash?: string;
+    readonly toleranceUnit?: string;
   };
 }
 
@@ -362,7 +368,7 @@ export function calculationFixtureGateStatus(
   if (!commandPassed) return 'BLOCKED';
   if (fixtures.length === 0 || missingCoverage.length > 0) return 'BLOCKED';
   if (new Set(fixtures.map(fixture => fixture.id)).size !== fixtures.length) return 'FAIL';
-  if (!envelope || typeof envelope !== 'object' || Array.isArray(envelope)) return 'BLOCKED';
+  if (!envelope || typeof envelope !== 'object' || Array.isArray(envelope)) return 'INCOMPLETE';
   const report = envelope as Record<string, unknown>;
   if (Array.isArray(report.results)) {
     const rawResultIds = new Set<string>();
@@ -386,8 +392,8 @@ export function calculationFixtureGateStatus(
     || Array.isArray(report.command)
     || !Number.isFinite((report.command as Record<string, unknown>).startedAt)
     || !Number.isFinite((report.command as Record<string, unknown>).finishedAt)
-    || (report.command as Record<string, number>).finishedAt
-      < (report.command as Record<string, number>).startedAt) return 'BLOCKED';
+    ||     (report.command as Record<string, number>).finishedAt
+      < (report.command as Record<string, number>).startedAt) return 'INCOMPLETE';
 
   const expectedIds = new Set(fixtures.map(fixture => fixture.id));
   const observedIds = new Set<string>();
@@ -408,9 +414,9 @@ export function calculationFixtureGateStatus(
       || operationIds.has(item.operationId)) return 'FAIL';
     operationIds.add(item.operationId);
     if (item.passed === false) return 'FAIL';
-    if (item.compared === false) return 'BLOCKED';
+    if (item.compared === false) return 'INCOMPLETE';
   }
-  if (observedIds.size !== fixtures.length) return 'BLOCKED';
+  if (observedIds.size !== fixtures.length) return 'INCOMPLETE';
 
   const provenanceIsPresent = fixtures.every(({ provenance }) =>
     provenance.independentlyProduced === true
@@ -433,7 +439,7 @@ export function calculationFixtureGateStatus(
     ].every(value => typeof value === 'string' && value.trim().length > 0)
     && provenance.independenceStatement?.toLowerCase().includes('not derived from engine output')
   );
-  if (!provenanceIsPresent) return 'FAIL';
+  if (!provenanceIsPresent) return 'BLOCKED';
   return commandPassed ? 'PASS' : 'FAIL';
 }
 
@@ -702,7 +708,7 @@ export function aggregateReleaseStatus(gates: readonly ReleaseGateResult[]): Rel
     const status = matches[0]?.status;
     if (status === undefined) {
       requiredStatuses.push('NOT_RUN');
-    } else if (status === 'PASS' || status === 'FAIL' || status === 'BLOCKED' || status === 'NOT_RUN') {
+    } else if (status === 'PASS' || status === 'FAIL' || status === 'INCOMPLETE' || status === 'BLOCKED' || status === 'NOT_RUN') {
       requiredStatuses.push(status);
     } else {
       return 'FAIL';
@@ -711,6 +717,7 @@ export function aggregateReleaseStatus(gates: readonly ReleaseGateResult[]): Rel
 
   if (requiredStatuses.some(status => status === 'FAIL')) return 'FAIL';
   if (requiredStatuses.some(status => status === 'BLOCKED')) return 'BLOCKED';
+  if (requiredStatuses.some(status => status === 'INCOMPLETE')) return 'INCOMPLETE';
   if (requiredStatuses.some(status => status === 'NOT_RUN')) return 'NOT_RUN';
   return 'PASS';
 }

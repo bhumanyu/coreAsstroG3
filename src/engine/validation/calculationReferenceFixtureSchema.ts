@@ -33,6 +33,7 @@ import type {
   CalculationReferenceKind,
   HousePositionReference,
   NakshatraBoundaryReference,
+  PadaBoundaryReference,
   PlanetaryLongitudeReference,
   PlanetaryMotionReference,
   RahuKetuOppositionReference,
@@ -448,6 +449,43 @@ export function buildNakshatraBoundaryFixture(
   });
 }
 
+export interface PadaBoundaryFixtureInput {
+  readonly spec: BoundaryTripletSpec;
+  readonly position: BoundaryPosition;
+  readonly provenance: FixtureProvenance;
+  readonly conventions: CalculationConventions<'SIDEREAL'>;
+  readonly expectedNakshatra: Nakshatra;
+  readonly expectedPada: Pada;
+}
+
+export function buildPadaBoundaryFixture(
+  input: PadaBoundaryFixtureInput
+): PadaBoundaryReference {
+  if (input.spec.boundaryKind !== 'PADA') {
+    throw new TypeError(
+      `buildPadaBoundaryFixture: spec.boundaryKind for ${input.spec.boundaryId} must be 'PADA'`
+    );
+  }
+  assertIndependentProvenance(input.provenance, input.spec.boundaryId);
+  const longitudes = boundaryTripletLongitudes(input.spec);
+  return Object.freeze({
+    id: `${input.spec.boundaryId}:${input.position}`,
+    kind: 'PADA_BOUNDARY' satisfies CalculationReferenceKind,
+    entryPoint: 'calculateNakshatra',
+    description: `Pada boundary ${input.spec.boundaryId} at ${input.position}`,
+    input: Object.freeze({ longitude: longitudes[input.position] }),
+    provenance: input.provenance,
+    conventions: input.conventions,
+    boundaryDefinition: input.spec.definition,
+    boundaryKind: 'PADA',
+    boundaryLongitude: input.spec.boundaryLongitude,
+    boundaryId: input.spec.boundaryId,
+    boundaryPosition: input.position,
+    expectedNakshatra: input.expectedNakshatra,
+    expectedPada: input.expectedPada
+  });
+}
+
 export interface HousePositionFixtureInput {
   readonly id: string;
   readonly entryPoint: 'calculateWholeSignHouse';
@@ -481,7 +519,8 @@ export function buildHousePositionFixture(
     }),
     provenance: input.provenance,
     conventions: input.conventions,
-    expectedHouse: input.expectedHouse
+    expectedHouse: input.expectedHouse,
+    houseSystem: 'WHOLE_SIGN'
   });
 }
 
