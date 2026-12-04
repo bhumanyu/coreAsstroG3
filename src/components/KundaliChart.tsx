@@ -71,8 +71,8 @@ interface PlanetMarker {
 
 const getPlanetMarkers = (entry: SignPlanetEntry): PlanetMarker[] => {
   const markers: PlanetMarker[] = [];
-  if (entry.retrograde) markers.push({ symbol: '*', className: 'text-sky-400', labelKey: 'legendRetrograde' });
-  if (entry.combust) markers.push({ symbol: '^', className: 'text-orange-400', labelKey: 'legendCombust' });
+  if (entry.retrograde) markers.push({ symbol: '*', className: 'text-ca-text-muted', labelKey: 'legendRetrograde' });
+  if (entry.combust) markers.push({ symbol: '^', className: 'text-ca-warning', labelKey: 'legendCombust' });
   if (entry.dignity === DignityStatus.EXALTED)
     markers.push({ symbol: '↑', className: 'text-ca-warning', labelKey: 'legendExalted' });
   if (entry.dignity === DignityStatus.DEBILITATED)
@@ -110,8 +110,8 @@ const PlanetLabel: React.FC<{ entry: SignPlanetEntry; signName?: string }> = ({ 
 const ChartLegend: React.FC = () => {
   const { t } = useTranslation('astrology');
   const items: { symbol: string; className: string; labelKey: PlanetMarker['labelKey'] }[] = [
-    { symbol: '*', className: 'text-sky-400', labelKey: 'legendRetrograde' },
-    { symbol: '^', className: 'text-orange-400', labelKey: 'legendCombust' },
+    { symbol: '*', className: 'text-ca-text-muted', labelKey: 'legendRetrograde' },
+    { symbol: '^', className: 'text-ca-warning', labelKey: 'legendCombust' },
     { symbol: '↑', className: 'text-ca-warning', labelKey: 'legendExalted' },
     { symbol: '↓', className: 'text-ca-danger', labelKey: 'legendDebilitated' },
     { symbol: 'ᵛ', className: 'text-ca-success', labelKey: 'legendVargottama' }
@@ -385,9 +385,9 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
                 <polygon
                   key={houseNum}
                   points={geo.points}
-                  fill={isLagna ? 'rgb(67 56 202)' : 'rgb(30 41 59)'}
+                  fill={isLagna ? 'var(--ca-chart-cell-lagna)' : 'var(--ca-chart-cell)'}
                   fillOpacity={isLagna ? 0.28 : 0.5}
-                  stroke="rgb(165 180 252)"
+                  stroke="var(--ca-chart-line)"
                   strokeOpacity={isLagna ? 0.9 : 0.45}
                   strokeWidth={isLagna ? 2 : 1.25}
                   strokeLinejoin="round"
