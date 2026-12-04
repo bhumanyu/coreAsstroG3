@@ -175,4 +175,25 @@ describe('runner calculation coverage uses production fixture validation', () =>
       boundaryPolicy
     ).some(issue => issue.startsWith('EXPECTED_OUTPUT'))).toBe(true);
   });
+
+  it('returns integrity issues for missing, null, and non-object provenance', () => {
+    const base = nakshatraWrapTriplet()[1] as unknown as Record<string, unknown>;
+    for (const provenance of [undefined, null, 'invalid']) {
+      const fixture = { ...base, provenance } as unknown as CalculationReferenceFixture;
+      const issues = calculateMissingCalculationCoverage([fixture], boundaryPolicy);
+      expect(issues.some(issue => issue.startsWith('PROVENANCE_'))).toBe(true);
+    }
+  });
+
+  it('handles missing fixture IDs without throwing', () => {
+    const fixture = {
+      kind: 'NAKSHATRA_BOUNDARY',
+      boundaryKind: 'NAKSHATRA',
+      provenance: null
+    } as unknown as CalculationReferenceFixture;
+    expect(() => calculateMissingCalculationCoverage([fixture], boundaryPolicy)).not.toThrow();
+    expect(calculateMissingCalculationCoverage([fixture], boundaryPolicy)
+      .some(issue => issue.includes('UNKNOWN_FIXTURE_ID') && issue.startsWith('PROVENANCE_')))
+      .toBe(true);
+  });
 });

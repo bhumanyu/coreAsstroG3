@@ -16,6 +16,11 @@
 | Tool version | Repository package lock and Gate-0 tools |
 | Required coverage | Kinds, planets, motion scenarios, boundaries, vargas D2/D9/D10, and Whole Sign houses |
 
+## Reviewer and approval semantics
+
+- `reviewer`, `captureMethod`, `captureDate`, and `toleranceUnit` are fixture/capture metadata. They attest how an independent fixture was captured and reviewed at fixture level.
+- They are distinct from manifest-level owner approval. Owner approval is a separate DREC-01/manifest decision and remains unrecorded.
+
 ## Gate outcomes
 
 - **RG-09:** BLOCKED. Inventory/provenance or D2/PADA/reviewer/tolerance completeness is not approved for release.

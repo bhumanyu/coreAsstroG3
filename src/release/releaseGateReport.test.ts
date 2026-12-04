@@ -41,6 +41,7 @@ import {
 import {
   CALCULATION_REFERENCE_FIXTURES,
   CALCULATION_COVERAGE_POLICY,
+  calculateMissingCalculationCoverage,
   inspectBoundaryCoverage
 } from '../engine/validation/calculationReferenceFixtures';
 
@@ -101,7 +102,7 @@ const finalize = (input: Parameters<typeof createValidatedRunnerResult>[0]) =>
   finalizeReleaseReport(createValidatedRunnerResult(input, testEvidenceManifest));
 const fixtureEnvelope = (
   fixtures: readonly unknown[],
-  results: readonly Record<string, unknown>[],
+  results: readonly unknown[],
   overrides: Record<string, unknown> = {}
 ) => ({
   schemaVersion: 1,
@@ -452,6 +453,24 @@ describe('release gate report', () => {
       'invocation-1',
       null
     )).toBe('FAIL');
+    for (const malformedEntry of [null, 'not-an-object', 42, { compared: true, passed: true }]) {
+      expect(calculationFixtureGateStatus(
+        [fixture],
+        fixtureEnvelope([fixture], [malformedEntry]),
+        [],
+        true,
+        'invocation-1',
+        null
+      )).toBe('FAIL');
+    }
+    expect(calculationFixtureGateStatus(
+      [fixture],
+      fixtureEnvelope([fixture], [result, null]),
+      [],
+      true,
+      'invocation-1',
+      null
+    )).toBe('FAIL');
     const staleResultsCorrelate = fixtureResultsCorrelateToCommand(
       envelope,
       [fixture],
@@ -471,6 +490,84 @@ describe('release gate report', () => {
       'invocation-1',
       null
     )).toBe('INCOMPLETE');
+  });
+
+  it('preserves runner-level RG-09 INCOMPLETE, BLOCKED, and FAIL distinctions', () => {
+    const fixture = CALCULATION_REFERENCE_FIXTURES.find(item =>
+      item.kind === 'PLANETARY_LONGITUDE'
+    );
+    expect(fixture).toBeDefined();
+    if (!fixture) return;
+
+    const inventory = [fixture] as readonly CalculationFixtureInventoryItem[];
+    const result = {
+      fixtureId: fixture.id,
+      kind: fixture.kind,
+      invocationId: 'runner-seam',
+      operationId: `${fixture.entryPoint}:${fixture.kind}:${fixture.id}`,
+      compared: true,
+      passed: true
+    };
+    const envelope = fixtureEnvelope(inventory, [result], { invocationId: 'runner-seam' });
+
+    const missingHouseCoverage = calculateMissingCalculationCoverage(
+      inventory as never,
+      {
+        ...CALCULATION_COVERAGE_POLICY,
+        requiredKinds: [],
+        requiredPlanets: [],
+        requiredMotionScenarios: [],
+        requiredBoundaryKinds: [],
+        requiredBoundaryPositions: [],
+        requiredVargaTypes: [],
+        requiredHouseSystems: ['WHOLE_SIGN']
+      }
+    ).filter(issue => issue.startsWith('HOUSE_POSITION:'));
+    expect(missingHouseCoverage).toContain('HOUSE_POSITION:WHOLE_SIGN');
+    expect(calculationFixtureGateStatus(
+      inventory,
+      envelope,
+      missingHouseCoverage,
+      true,
+      'runner-seam',
+      null
+    )).toBe('INCOMPLETE');
+
+    const invalidInventoryFixture = {
+      ...fixture,
+      provenance: { ...fixture.provenance, independentlyCaptured: false }
+    } as typeof fixture;
+    const invalidCoverage = calculateMissingCalculationCoverage(
+      [invalidInventoryFixture],
+      {
+        ...CALCULATION_COVERAGE_POLICY,
+        requiredKinds: [],
+        requiredPlanets: [],
+        requiredMotionScenarios: [],
+        requiredBoundaryKinds: [],
+        requiredBoundaryPositions: [],
+        requiredVargaTypes: [],
+        requiredHouseSystems: []
+      }
+    );
+    expect(invalidCoverage.some(issue => issue.startsWith('PROVENANCE_'))).toBe(true);
+    expect(calculationFixtureGateStatus(
+      [invalidInventoryFixture] as readonly CalculationFixtureInventoryItem[],
+      fixtureEnvelope([invalidInventoryFixture], [result], { invocationId: 'runner-seam' }),
+      invalidCoverage,
+      true,
+      'runner-seam',
+      null
+    )).toBe('BLOCKED');
+
+    expect(calculationFixtureGateStatus(
+      inventory,
+      fixtureEnvelope(inventory, [result, null], { invocationId: 'runner-seam' }),
+      [],
+      true,
+      'runner-seam',
+      null
+    )).toBe('FAIL');
   });
 
   it('requires boundary expectations to carry independently approved, non-engine provenance', () => {

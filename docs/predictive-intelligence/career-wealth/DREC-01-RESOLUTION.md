@@ -16,3 +16,5 @@
 | Exact evidence revision | Validation implementation `b86a81aa924f9dd4ae1babc908c29d3b2756e762`; report revision pending commit |
 | RG-09 | BLOCKED |
 | RG-10 | BLOCKED |
+
+Fixture-level `reviewer`, `captureMethod`, `captureDate`, and `toleranceUnit` describe capture metadata only. They do not constitute manifest-level owner approval. DREC-01 therefore remains UNRESOLVED until the Phase 0 Calculation Validation Owner provides actual approval evidence.

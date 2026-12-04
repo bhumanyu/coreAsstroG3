@@ -363,56 +363,92 @@ export function calculateMissingCalculationCoverage(
   );
   const integrityIssues: string[] = [];
   for (const fixture of fixtures) {
-  const provenance = fixture.provenance as ReferenceSource & {
-    readonly capture?: { readonly sourceArtifactSha256?: unknown };
-  };
-  const independentlyCaptured = provenance.independentlyCaptured === true
-    && provenance.independentlyProduced === true;
-  const contentHash = typeof provenance.contentHash === 'string'
-    ? provenance.contentHash
-    : typeof provenance.capture?.sourceArtifactSha256 === 'string'
-      ? provenance.capture.sourceArtifactSha256
-      : '';
-  if (!independentlyCaptured) {
-    integrityIssues.push(`PROVENANCE_INDEPENDENCE:${fixture.id}:fixture must be independentlyCaptured=true`);
-  }
-  if (!/^[0-9a-f]{64}$/i.test(contentHash)) {
-    integrityIssues.push(`PROVENANCE_HASH:${fixture.id}:missing or invalid content hash`);
-  }
-  const provenanceTextFields = [
-    provenance.sourceName,
-    provenance.sourceVersion,
-    provenance.methodology,
-    provenance.coordinateConvention,
-    provenance.timeStandard,
-    provenance.ayanamsa,
-    provenance.nodeConvention,
-    provenance.tolerance,
-    provenance.independenceStatement,
-    provenance.retrievedAt,
-    provenance.captureMethod,
-    provenance.captureDate,
-    provenance.toleranceUnit,
-    provenance.reviewer
-  ];
-  if (provenanceTextFields.some(value => typeof value !== 'string' || value.trim().length === 0)) {
-    integrityIssues.push(`PROVENANCE_COMPLETE:${fixture.id}:missing provenance, capture-date, hash, or reviewer field`);
-  }
-  if (!('expected' in fixture)
-    && typeof (fixture as { readonly expectedSign?: unknown }).expectedSign === 'undefined'
-    && typeof (fixture as { readonly expectedNakshatra?: unknown }).expectedNakshatra === 'undefined'
-    && typeof (fixture as { readonly expectedHouse?: unknown }).expectedHouse === 'undefined') {
-    integrityIssues.push(`EXPECTED_OUTPUT:${fixture.id}:missing expected output`);
-  }
+    if (!fixture || typeof fixture !== 'object' || Array.isArray(fixture)) {
+      integrityIssues.push('PROVENANCE_MISSING:UNKNOWN_FIXTURE_ID:fixture must be a non-null object');
+      continue;
+    }
+    const fixtureId = typeof fixture?.id === 'string' && fixture.id.trim().length > 0
+      ? fixture.id
+      : 'UNKNOWN_FIXTURE_ID';
+    const rawProvenance = fixture && typeof fixture === 'object'
+      ? (fixture as { provenance?: unknown }).provenance
+      : undefined;
+    const provenance = rawProvenance && typeof rawProvenance === 'object'
+      && !Array.isArray(rawProvenance)
+      ? rawProvenance as ReferenceSource & {
+          readonly capture?: { readonly sourceArtifactSha256?: unknown };
+          readonly independentlyCaptured?: boolean;
+          readonly captureMethod?: string;
+          readonly captureDate?: string;
+          readonly reviewer?: string;
+          readonly contentHash?: string;
+          readonly toleranceUnit?: string;
+        }
+      : undefined;
+
+    if (!provenance) {
+      integrityIssues.push(
+        `PROVENANCE_MISSING:${fixtureId}:fixture provenance must be a non-null object`
+      );
+    }
+    const independentlyCaptured = provenance?.independentlyCaptured === true
+      && provenance.independentlyProduced === true;
+    const contentHash = typeof provenance?.contentHash === 'string'
+      ? provenance.contentHash
+      : typeof provenance?.capture?.sourceArtifactSha256 === 'string'
+        ? provenance.capture.sourceArtifactSha256
+        : '';
+    if (!independentlyCaptured) {
+      integrityIssues.push(
+        `PROVENANCE_INDEPENDENCE:${fixtureId}:fixture must be independentlyCaptured=true`
+      );
+    }
+    if (!/^[0-9a-f]{64}$/i.test(contentHash)) {
+      integrityIssues.push(
+        `PROVENANCE_HASH:${fixtureId}:missing or invalid content hash`
+      );
+    }
+    const provenanceTextFields = provenance
+      ? [
+          provenance.sourceName,
+          provenance.sourceVersion,
+          provenance.methodology,
+          provenance.coordinateConvention,
+          provenance.timeStandard,
+          provenance.ayanamsa,
+          provenance.nodeConvention,
+          provenance.tolerance,
+          provenance.independenceStatement,
+          provenance.retrievedAt,
+          provenance.captureMethod,
+          provenance.captureDate,
+          provenance.toleranceUnit,
+          provenance.reviewer
+        ]
+      : [];
+    if (!provenance
+      || provenanceTextFields.some(value =>
+        typeof value !== 'string' || value.trim().length === 0
+      )) {
+      integrityIssues.push(
+        `PROVENANCE_COMPLETE:${fixtureId}:missing provenance, capture-date, hash, or reviewer field`
+      );
+    }
+    if (!('expected' in fixture)
+      && typeof (fixture as { readonly expectedSign?: unknown }).expectedSign === 'undefined'
+      && typeof (fixture as { readonly expectedNakshatra?: unknown }).expectedNakshatra === 'undefined'
+      && typeof (fixture as { readonly expectedHouse?: unknown }).expectedHouse === 'undefined') {
+      integrityIssues.push(`EXPECTED_OUTPUT:${fixtureId}:missing expected output`);
+    }
   }
   return [
-  ...missingKinds,
-  ...missingLongitudePlanets.map(planet => `PLANETARY_LONGITUDE:${planet}`),
-  ...missingMotionScenarios.map(scenario => `PLANETARY_MOTION:${scenario}`),
-  ...boundaryIssues,
-  ...missingVargas.map(chartType => `VARGA_LONGITUDE:${chartType}`),
-  ...missingHouseSystems.map(houseSystem => `HOUSE_POSITION:${houseSystem}`),
-  ...integrityIssues
+    ...missingKinds,
+    ...missingLongitudePlanets.map(planet => `PLANETARY_LONGITUDE:${planet}`),
+    ...missingMotionScenarios.map(scenario => `PLANETARY_MOTION:${scenario}`),
+    ...boundaryIssues,
+    ...missingVargas.map(chartType => `VARGA_LONGITUDE:${chartType}`),
+    ...missingHouseSystems.map(houseSystem => `HOUSE_POSITION:${houseSystem}`),
+    ...integrityIssues
   ];
 }
 

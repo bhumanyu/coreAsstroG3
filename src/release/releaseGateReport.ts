@@ -374,10 +374,11 @@ export function calculationFixtureGateStatus(
   if (Array.isArray(report.results)) {
     const rawResultIds = new Set<string>();
     for (const result of report.results) {
-      if (!result || typeof result !== 'object') continue;
+      if (!result || typeof result !== 'object' || Array.isArray(result)) return 'FAIL';
       const item = result as Record<string, unknown>;
       if (item.passed === false) return 'FAIL';
       const fixtureId = item.fixtureId;
+      if (typeof fixtureId !== 'string' || fixtureId.trim().length === 0) return 'FAIL';
       if (typeof fixtureId === 'string' && rawResultIds.has(fixtureId)) return 'FAIL';
       if (typeof fixtureId === 'string') rawResultIds.add(fixtureId);
     }
