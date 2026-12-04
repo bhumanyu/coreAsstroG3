@@ -46,9 +46,23 @@ coverage policy is resolved consistently.
 Run the exact-SHA certification pipeline with:
 
 ```text
+PR9_EXPECTED_SHA=<full-40-character-HEAD> npm run parity
 PR9_EXPECTED_SHA=<full-40-character-HEAD> npm run certify
-PR9_EXPECTED_SHA=<full-40-character-HEAD> npm run verify:certification
 ```
+
+Verify the retained evidence in one of two explicit modes:
+
+```text
+node dist/verify-certification.mjs --publication   # default: current commit publishes the report unchanged
+node dist/verify-certification.mjs --candidate <sha>  # verify against a checkout of the tested SHA
+```
+
+`--publication` re-hashes the certification report against its recorded
+`reportSha256`, re-verifies every manifest input hash and `manifestSha256`,
+and records the publishing commit as `publicationSha`; it never treats the
+publication commit as the tested engine commit. `--candidate` requires the
+checkout HEAD and all artifact `testedEngineSha` values to equal the
+supplied candidate SHA.
 
 The certification manifest uses sorted JSON keys, fixture ID ordering, and
 startUtc/level/sequenceIndex ordering for Dasha timelines. Volatile timestamps
@@ -68,16 +82,29 @@ and report, a reviewer may create `tools/gate0/approvals.json` manually:
 {
   "schemaVersion": 1,
   "fixtureSetSha256": "<Fixture-set SHA-256 shown in the parity report>",
-  "reviewer": "<reviewer name>",
-  "approvedAt": "YYYY-MM-DD"
+  "reviewer": "<Phase 0 Calculation Validation Owner identity>",
+  "approvedAt": "YYYY-MM-DD",
+  "scope": {
+    "fixtureSetSha256": "<same fixture-set SHA-256>",
+    "artifacts": [
+      "artifacts/release/calculation-parity-report.v1.json",
+      "artifacts/release/calculation-certification-manifest.v1.json",
+      "artifacts/release/calculation-certification.v1.json"
+    ]
+  }
 }
 ```
 
 The approval manifest is not created or updated by any pipeline command.
-RG-09 reports `PENDING_REVIEW`, `STALE`, or `INVALID` until the recorded
-approval matches the current generated fixture SHA. Gate-0 overall readiness
-also remains pending if any cohort Moon-boundary bracket is missing. Any
-fixture regeneration requires a new human review and approval entry.
+DREC-01 resolves only when the approval SHA exactly matches the recomputed
+semantic fixture-set hash, the reviewer is the designated Phase 0 Calculation
+Validation Owner recorded in `docs/release/release-policy.json`
+(`calculationValidation.designatedOwner`), `approvedAt` is a valid date, and
+the scope covers the certified artifact set. Anything less stays UNRESOLVED
+with each deficiency recorded. RG-09 reports `PENDING_REVIEW`, `STALE`, or
+`INVALID` until the recorded approval matches; Gate-0 overall readiness also
+remains pending if any cohort Moon-boundary bracket is missing. Any fixture
+regeneration requires a new human review and approval entry.
 
 ## Dasha decomposition and reference-model conformance
 
