@@ -410,7 +410,7 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 bg-ca-bg/80 dark:bg-ca-bg/85 light:bg-ca-surface/40 backdrop-blur-md"
+            className="fixed inset-0 bg-ca-scrim/80 dark:bg-ca-scrim/85 light:bg-ca-scrim/40 backdrop-blur-md"
             onClick={onClose}
             aria-hidden="true"
           />
