@@ -1,5 +1,9 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { existsSync, unlinkSync } from 'node:fs';
+import { build as esbuildBuild } from 'esbuild';
+import { pathToFileURL } from 'node:url';
 import {
   buildCertificationManifest,
   gitHead,
@@ -54,12 +58,28 @@ const finalStatus = aggregateCertificationStatus([
     : 'PASS'
 ]);
 
+const fixtureBundle = join(root, 'artifacts/release', `.fixture-set-${randomUUID()}.mjs`);
+await esbuildBuild({
+  entryPoints: [join(root, 'src/engine/validation/calculationReferenceFixtures.ts')],
+  outfile: fixtureBundle,
+  bundle: true,
+  platform: 'node',
+  format: 'esm',
+  target: 'node22',
+  packages: 'external'
+});
+const fixtureModule = await import(pathToFileURL(fixtureBundle).href) as {
+  CALCULATION_REFERENCE_FIXTURES: readonly unknown[];
+};
+const fixtureSet = fixtureModule.CALCULATION_REFERENCE_FIXTURES;
+if (existsSync(fixtureBundle)) unlinkSync(fixtureBundle);
+
 const manifest = buildCertificationManifest({
   testedCandidateSha: actualHead,
   validationCommand: 'npm run parity',
   validationToolSha: parity.validationToolSha,
   ciRunId: process.env.CI_RUN_ID ?? process.env.GITHUB_RUN_ID,
-  fixtureSet: [],
+  fixtureSet,
   inputPaths: [
     'docs/release/release-policy.json',
     'tools/gate0/captures/manifest.json',
