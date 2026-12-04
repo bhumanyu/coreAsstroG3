@@ -613,6 +613,7 @@ export interface CareerFact {
   readonly conditionalFactors?: readonly string[];
   readonly timing?: CareerTimingFact;
   readonly manifestationSynthesis?: readonly CareerManifestationSynthesisFact[];
+  /** Compatibility shape only; canonical Career conclusions are exposed through canonicalC11. */
   readonly finalSynthesis?: CareerWealthFinalSynthesisFact;
   readonly canonicalC11?: AiCareerCanonicalC11Fact;
   readonly profession: AiCareerProfessionFact;

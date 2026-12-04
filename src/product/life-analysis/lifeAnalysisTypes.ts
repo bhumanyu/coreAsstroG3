@@ -228,6 +228,7 @@ export interface LifeAnalysisCareerDetailViewModel {
   readonly currentTimingEffect?: 'SUPPORT' | 'CHALLENGE' | 'MIXED' | 'NEUTRAL' | 'UNAVAILABLE';
   readonly dashaHierarchy?: DashaCareerHierarchySynthesis;
   readonly manifestationSynthesis?: readonly CareerManifestationSynthesis[];
+  /** Legacy compatibility projection only; use canonicalFinalSynthesis for Career conclusions. */
   readonly finalSynthesis?: CareerWealthFinalSynthesis;
   readonly profession?: CareerProfessionAnalysis;
 }

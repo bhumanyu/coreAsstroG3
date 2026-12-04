@@ -473,15 +473,13 @@ describe('AI Context Factory', () => {
     expect(contextWithUnsupportedConfidence.lifeThemes[0]).not.toHaveProperty('confidence');
   });
 
-  it('preserves Career D10 values while keeping Wealth D2 unavailable in final synthesis facts', () => {
+  it('isolates legacy Career synthesis while keeping Wealth D2 unavailable in final synthesis facts', () => {
     const careerSynthesis = career.conclusionData?.careerFinalSynthesis;
     const wealthSynthesis = wealth.conclusionData?.wealthFinalSynthesis;
     expect(careerSynthesis).toBeDefined();
     expect(wealthSynthesis).toBeDefined();
 
-    expect(context.career?.finalSynthesis?.divisionalStatus).toBe(careerSynthesis?.divisionalStatus);
-    expect(context.career?.finalSynthesis?.divisionalEffect).toBe(careerSynthesis?.divisionalEffect);
-    expect(context.career?.finalSynthesis).not.toHaveProperty('d2AvailabilityReason');
+    expect(context.career?.finalSynthesis).toBeUndefined();
 
     expect(context.wealth?.finalSynthesis?.divisionalStatus).toBe('UNAVAILABLE');
     expect(context.wealth?.finalSynthesis?.divisionalEffect).toBe('UNAVAILABLE');
@@ -2002,7 +2000,7 @@ describe('AI Context Factory', () => {
       expect(dims?.SPECULATION?.factors[0].transitEvidenceIds).toEqual(['TR_SAT_5']);
     });
 
-    it('should map Career and Wealth CW-05 finalSynthesis facts with activation hierarchy and confidence preserved', () => {
+    it('does not project legacy Career synthesis as an AI conclusion', () => {
       const customCareerInterpretation: DomainInterpretation = createDomainInterpretation({
         domain: 'CAREER',
         natalPromise: createNatalPromise({ strength: 'STRONG' }),
@@ -2052,17 +2050,9 @@ describe('AI Context Factory', () => {
       });
 
       const finalSyn = aiContext.career?.finalSynthesis;
-      expect(finalSyn).toBeDefined();
-      expect(finalSyn?.reasoningVersion).toBe('CW-05');
-      expect(finalSyn?.activationStatus).toBe('SUPPORT');
-      expect(finalSyn?.activationConfidence).toBe('HIGH');
-      expect(finalSyn?.activationStrength).toBe(2.75);
-      expect(finalSyn?.activationSummary).toContain('MD Jupiter provides primary SUPPORT');
-      expect(finalSyn?.activationHierarchy).toEqual({
-        md: { effect: 'SUPPORTS', role: 'PRIMARY' },
-        ad: { effect: 'SUPPORTS', role: 'MODIFIER' },
-        pd: { effect: 'CHALLENGES', role: 'REFINEMENT' }
-      });
+      expect(customCareerInterpretation.conclusionData?.careerFinalSynthesis).toBeDefined();
+      expect(aiContext.career?.canonicalC11).toBeUndefined();
+      expect(finalSyn).toBeUndefined();
     });
 
     it('does not project legacy career strength or natal promise as canonical C11 values', () => {
@@ -2089,6 +2079,7 @@ describe('AI Context Factory', () => {
       expect(context.career?.natalPromise).toBe('UNAVAILABLE');
       expect(context.career?.status).not.toBe('STRONG');
       expect(context.career?.natalPromise).not.toBe('STRONG');
+      expect(context.career?.finalSynthesis).toBeUndefined();
     });
 
     it('should not throw conflicting evidence id when Pratyantardasha lord participates in multiple same-type yogas', () => {

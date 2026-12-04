@@ -615,7 +615,7 @@ function aiConclusionFromContext(
   const aiContext = domain === 'CAREER' ? result.aiContext.career : result.aiContext.wealth;
   if (!aiContext) return undefined;
 
-  const finalSynthesis = aiContext.finalSynthesis;
+  const finalSynthesis = domain === 'WEALTH' ? aiContext.finalSynthesis : undefined;
   const careerC11 = domain === 'CAREER' ? result.aiContext.career?.canonicalC11 : undefined;
   if (!finalSynthesis && !careerC11) return undefined;
 
@@ -661,7 +661,7 @@ function productAiConclusionFromContext(
   const productAiContext = domain === 'CAREER' ? result.productAiContext.career : result.productAiContext.wealth;
   if (!productAiContext) return undefined;
 
-  const finalSynthesis = productAiContext.finalSynthesis;
+  const finalSynthesis = domain === 'WEALTH' ? productAiContext.finalSynthesis : undefined;
   const careerC11 = domain === 'CAREER' ? result.productAiContext.career?.canonicalC11 : undefined;
   if (!finalSynthesis && !careerC11) return undefined;
 

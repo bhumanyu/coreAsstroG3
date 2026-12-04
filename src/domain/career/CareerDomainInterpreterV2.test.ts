@@ -49,6 +49,7 @@ import {
   type CareerConclusionData
 } from './CareerDomainInterpreterV2';
 import { evaluateD10Relationship } from './careerCompatibility';
+import type { CareerFinalSynthesisIntegrationInput } from './careerFinalSynthesis/careerFinalSynthesisCanonicalTypes';
 import {
   mapCanonicalCareerEvidence,
   checkDashaEvidenceMappable,
@@ -2168,6 +2169,34 @@ describe('CareerDomainInterpreterV2', () => {
 
   // P2-08D-06: Production-integration test for canonical C11 conclusion
   describe('P2-08D-06: Canonical C11 Integration', () => {
+    it('passes the canonical C4-C10 analysis objects directly to the final C11 adapter call', () => {
+      const buildOriginal = CareerFinalSynthesisIntegration.buildCareerFinalAnalysis;
+      const inputs: CareerFinalSynthesisIntegrationInput[] = [];
+      const c11Spy = vi.spyOn(CareerFinalSynthesisIntegration, 'buildCareerFinalAnalysis')
+        .mockImplementation(input => {
+          inputs.push(input);
+          return buildOriginal(input);
+        });
+
+      try {
+        const v2 = interpretCareerV2(horoscope, makeDomainOptions());
+        const finalInput = inputs[inputs.length - 1];
+        const internalArtifacts = v2.conclusionData?.internalArtifacts;
+
+        expect(c11Spy).toHaveBeenCalledTimes(2);
+        expect(finalInput).toBeDefined();
+        expect(finalInput?.natal).toBe(internalArtifacts?.natal);
+        expect(finalInput?.expression).toBe(internalArtifacts?.expression);
+        expect(finalInput?.dasha).toBe(internalArtifacts?.canonicalDashaAnalysis);
+        expect(finalInput?.d10).toBe(internalArtifacts?.canonicalD10Analysis);
+        expect(finalInput?.timing).toBe(v2.conclusionData?.careerTimingSynthesis);
+        expect(v2.conclusionData?.canonicalCareerFoundation).toBeDefined();
+        expect(v2.conclusionData?.canonicalCareerFinalSynthesis).toBeDefined();
+      } finally {
+        c11Spy.mockRestore();
+      }
+    });
+
     it('interpretCareerV2 exposes the canonical C11 conclusion in conclusionData', () => {
       const v2 = interpretCareerV2(horoscope, makeDomainOptions());
 

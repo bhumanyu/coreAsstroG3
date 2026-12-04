@@ -954,9 +954,6 @@ function buildCareerFact(
     }));
   }
 
-  const careerFinalSynthesis = careerInterpretation?.conclusionData?.careerFinalSynthesis;
-  const careerFinalSynthesisFact = mapCareerWealthFinalSynthesisToFact(careerFinalSynthesis);
-
   const canonicalC11 = projectCanonicalCareerC11(careerInterpretation);
   const profession = projectCareerProfessionAnalysis(
     careerInterpretation?.conclusionData?.careerProfessionAnalysis ?? careerProfessionAnalysis
@@ -987,7 +984,6 @@ function buildCareerFact(
       conditionalFactors: [],
       ...(enrichedTiming ? { timing: enrichedTiming } : {}),
       ...(careerManifestationSynthesisFacts ? { manifestationSynthesis: careerManifestationSynthesisFacts } : {}),
-      ...(careerFinalSynthesisFact ? { finalSynthesis: careerFinalSynthesisFact } : {}),
       ...(canonicalC11 ? { canonicalC11 } : {}),
       profession
     };
