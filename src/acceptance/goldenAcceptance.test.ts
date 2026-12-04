@@ -5,10 +5,15 @@ import { assertConclusionInventory, assertParity, deepEqualAcceptance } from './
 import { aggregateGateStatus, buildGoldenAcceptanceReport } from './goldenAcceptanceReport';
 import type { AcceptanceConclusion, SelectedPeriodAcceptanceProjection } from './goldenAcceptanceTypes';
 import type { DomainEvidence } from '../domain/interpretation/DomainEvidence';
+import type { DomainInterpretation } from '../domain/interpretation/DomainInterpretation';
+import type { CareerFinalSynthesisResult } from '../domain/career/careerFinalSynthesis/careerFinalSynthesisTypes';
 import type { CareerFinalEvidenceTrace } from '../domain/career/careerFinalSynthesis/careerFinalSynthesisTypes';
 import type { ReasoningNode } from '../domain/careerWealth/reasoningTrace/reasoningNode';
+import { buildAiContext, buildProductAiContext } from '../ai/context/aiContextFactory';
+import { buildLifeAnalysis } from '../domain/synthesis';
 import {
   type GoldenAcceptanceProjections,
+  type GoldenAcceptanceProductionResult,
   createGoldenAcceptanceProductionPipeline,
   buildRequiredSurfaceGates,
   classifySurfaceGateStatus,
@@ -653,6 +658,117 @@ describe('PR-8 golden acceptance contract', () => {
       // NOTE: dataStatus, promiseEvidenceIds, and dashaRuleReferences are NOT part of the canonical
       // WealthDimensionFinalSynthesis contract. They exist only in selected-period synthesis.
     }
+  });
+
+  it('does not project malformed C11 through either AI conclusion adapter when legacy Career synthesis exists', () => {
+    const pipeline = createGoldenAcceptanceProductionPipeline('CAREER');
+    const result = pipeline.run() as GoldenAcceptanceProductionResult;
+    const malformedCareer: DomainInterpretation = {
+      ...result.career,
+      conclusionData: {
+        ...result.career.conclusionData,
+        canonicalCareerFinalSynthesis: {
+          reasoningVersion: 'C11',
+          domain: 'CAREER'
+        } as unknown as CareerFinalSynthesisResult
+      }
+    };
+    expect(malformedCareer.conclusionData?.careerFinalSynthesis).toBeDefined();
+
+    const lifeAnalysis = buildLifeAnalysis([malformedCareer, result.wealth]);
+    const aiContext = buildAiContext(result.horoscope, {
+      domainInterpretations: [malformedCareer, result.wealth],
+      lifeAnalysis,
+      temporalState: result.temporalState
+    });
+    const productAiContext = buildProductAiContext(result.horoscope, {
+      domainInterpretations: [malformedCareer, result.wealth],
+      lifeAnalysis,
+      temporalState: result.temporalState
+    });
+    const legacy = result.productAiContext.wealth?.finalSynthesis;
+    if (!legacy) throw new Error('Expected a Wealth compatibility synthesis for the harness fixture.');
+    const contradictoryLegacy = {
+      ...legacy,
+      domain: 'CAREER' as const,
+      status: 'CHALLENGED' as const,
+      finalStatus: 'CHALLENGED' as const
+    };
+    const withLegacyCareerFact = (context: typeof aiContext) => {
+      if (!context.career) throw new Error('Expected Career AI context for malformed C11 fixture.');
+      return {
+        ...context,
+        career: {
+          ...context.career,
+          canonicalC11: undefined,
+          finalSynthesis: contradictoryLegacy
+        }
+      };
+    };
+
+    const projections = pipeline.collect({
+      ...result,
+      aiContext: withLegacyCareerFact(aiContext),
+      productAiContext: withLegacyCareerFact(productAiContext)
+    });
+    expect(projectionAt(projections, 'ai-context')).toBe(ACCEPTANCE_MISSING);
+    expect(projectionAt(projections, 'product-ai-context')).toBe(ACCEPTANCE_MISSING);
+  });
+
+  it('keeps non-conclusion Career facts but emits no AI conclusions when C11 is absent', () => {
+    const pipeline = createGoldenAcceptanceProductionPipeline('CAREER');
+    const result = pipeline.run() as GoldenAcceptanceProductionResult;
+    const careerWithoutC11: DomainInterpretation = {
+      ...result.career,
+      conclusionData: {
+        ...result.career.conclusionData,
+        canonicalCareerFinalSynthesis: undefined
+      }
+    };
+    expect(careerWithoutC11.conclusionData?.careerFinalSynthesis).toBeDefined();
+
+    const lifeAnalysis = buildLifeAnalysis([careerWithoutC11, result.wealth]);
+    const aiContext = buildAiContext(result.horoscope, {
+      domainInterpretations: [careerWithoutC11, result.wealth],
+      lifeAnalysis,
+      temporalState: result.temporalState
+    });
+    const productAiContext = buildProductAiContext(result.horoscope, {
+      domainInterpretations: [careerWithoutC11, result.wealth],
+      lifeAnalysis,
+      temporalState: result.temporalState
+    });
+    expect(productAiContext.career?.profession).toBeDefined();
+    expect(productAiContext.career?.timing).toBeDefined();
+    expect(productAiContext.career?.manifestationSynthesis).toBeDefined();
+
+    const legacy = result.productAiContext.wealth?.finalSynthesis;
+    if (!legacy) throw new Error('Expected a Wealth compatibility synthesis for the harness fixture.');
+    const contradictoryLegacy = {
+      ...legacy,
+      domain: 'CAREER' as const,
+      status: 'CHALLENGED' as const,
+      finalStatus: 'CHALLENGED' as const
+    };
+    const withLegacyCareerFact = (context: typeof aiContext) => {
+      if (!context.career) throw new Error('Expected Career AI context when C11 is absent.');
+      return {
+        ...context,
+        career: {
+          ...context.career,
+          canonicalC11: undefined,
+          finalSynthesis: contradictoryLegacy
+        }
+      };
+    };
+
+    const projections = pipeline.collect({
+      ...result,
+      aiContext: withLegacyCareerFact(aiContext),
+      productAiContext: withLegacyCareerFact(productAiContext)
+    });
+    expect(projectionAt(projections, 'ai-context')).toBe(ACCEPTANCE_MISSING);
+    expect(projectionAt(projections, 'product-ai-context')).toBe(ACCEPTANCE_MISSING);
   });
 
   it('preserves native missing-evidence status across real production projections', () => {

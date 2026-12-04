@@ -22,6 +22,14 @@ const testMethodology = {
 function makeContext(asOf?: string) {
   return createAnalysisContext({ asOf, methodology: testMethodology });
 }
+
+function containsObjectReference(value: unknown, target: object, visited = new WeakSet<object>()): boolean {
+  if (value === target) return true;
+  if (typeof value !== 'object' || value === null || visited.has(value)) return false;
+  visited.add(value);
+  return Object.values(value).some(child => containsObjectReference(child, target, visited));
+}
+
 import { resolveAnalysisTemporalState } from '../../core/analysis/resolveAnalysisTemporalState';
 import type { DomainReasoningOptions } from '../reasoning/reasoningTypes';
 
@@ -2172,18 +2180,24 @@ describe('CareerDomainInterpreterV2', () => {
     it('passes the canonical C4-C10 analysis objects directly to the final C11 adapter call', () => {
       const buildOriginal = CareerFinalSynthesisIntegration.buildCareerFinalAnalysis;
       const inputs: CareerFinalSynthesisIntegrationInput[] = [];
+      const results: CareerFinalSynthesisResult[] = [];
       const c11Spy = vi.spyOn(CareerFinalSynthesisIntegration, 'buildCareerFinalAnalysis')
         .mockImplementation(input => {
           inputs.push(input);
-          return buildOriginal(input);
+          const result = buildOriginal(input);
+          results.push(result);
+          return result;
         });
 
       try {
         const v2 = interpretCareerV2(horoscope, makeDomainOptions());
         const finalInput = inputs[inputs.length - 1];
+        const preliminaryResult = results[0];
+        const finalResult = results[1];
         const internalArtifacts = v2.conclusionData?.internalArtifacts;
 
         expect(c11Spy).toHaveBeenCalledTimes(2);
+        expect(results).toHaveLength(2);
         expect(finalInput).toBeDefined();
         expect(finalInput?.natal).toBe(internalArtifacts?.natal);
         expect(finalInput?.expression).toBe(internalArtifacts?.expression);
@@ -2191,7 +2205,84 @@ describe('CareerDomainInterpreterV2', () => {
         expect(finalInput?.d10).toBe(internalArtifacts?.canonicalD10Analysis);
         expect(finalInput?.timing).toBe(v2.conclusionData?.careerTimingSynthesis);
         expect(v2.conclusionData?.canonicalCareerFoundation).toBeDefined();
-        expect(v2.conclusionData?.canonicalCareerFinalSynthesis).toBeDefined();
+        expect(v2.conclusionData?.canonicalCareerFinalSynthesis).toBe(finalResult);
+        expect(v2.conclusionData?.canonicalCareerFinalSynthesis).not.toBe(preliminaryResult);
+        expect(v2.conclusion.strength).toBe(finalResult.finalStrength);
+        expect(v2.conclusion.confidence).toBe(
+          finalResult.confidence === 'MEDIUM' ? 'MODERATE' : finalResult.confidence
+        );
+        expect(v2.conclusion.statement).toBe(finalResult.statement);
+        expect(containsObjectReference(v2, preliminaryResult)).toBe(false);
+      } finally {
+        c11Spy.mockRestore();
+      }
+    });
+
+    it('does not let a corrupted preliminary C11 result change the final conclusion', () => {
+      const buildOriginal = CareerFinalSynthesisIntegration.buildCareerFinalAnalysis;
+      const results: CareerFinalSynthesisResult[] = [];
+      const c11Spy = vi.spyOn(CareerFinalSynthesisIntegration, 'buildCareerFinalAnalysis')
+        .mockImplementation(input => {
+          const result = buildOriginal(input);
+          const callIndex = results.length;
+          const returned = callIndex === 0
+            ? Object.freeze({
+                ...result,
+                finalStatus: result.finalStatus === 'CHALLENGED' ? 'SUPPORTED' as const : 'CHALLENGED' as const,
+                finalDirection: result.finalDirection === 'CHALLENGE' ? 'SUPPORT' as const : 'CHALLENGE' as const,
+                finalStrength: result.finalStrength === 'VERY_WEAK' ? 'VERY_STRONG' as const : 'VERY_WEAK' as const,
+                confidence: result.confidence === 'HIGH' ? 'LOW' as const : 'HIGH' as const,
+                statement: 'Corrupted preliminary C11 result'
+              })
+            : result;
+          results.push(returned);
+          return returned;
+        });
+
+      try {
+        const v2 = interpretCareerV2(horoscope, makeDomainOptions());
+        const preliminaryResult = results[0];
+        const finalResult = results[1];
+
+        expect(results).toHaveLength(2);
+        expect(preliminaryResult.finalDirection).not.toBe(finalResult.finalDirection);
+        expect(preliminaryResult.finalStrength).not.toBe(finalResult.finalStrength);
+        expect(preliminaryResult.confidence).not.toBe(finalResult.confidence);
+        expect(v2.conclusionData?.canonicalCareerFinalSynthesis).toBe(finalResult);
+        expect(v2.conclusionData?.canonicalCareerFinalSynthesis?.finalDirection).toBe(finalResult.finalDirection);
+        expect(v2.conclusionData?.canonicalCareerFinalSynthesis?.finalStrength).toBe(finalResult.finalStrength);
+        expect(v2.conclusion.strength).toBe(finalResult.finalStrength);
+        expect(v2.conclusion.confidence).toBe(
+          finalResult.confidence === 'MEDIUM' ? 'MODERATE' : finalResult.confidence
+        );
+        expect(v2.conclusion.statement).toBe(finalResult.statement);
+        expect(v2.conclusion.strength).not.toBe(preliminaryResult.finalStrength);
+        expect(v2.conclusion.confidence).not.toBe(
+          preliminaryResult.confidence === 'MEDIUM' ? 'MODERATE' : preliminaryResult.confidence
+        );
+        expect(v2.conclusion.statement).not.toBe(preliminaryResult.statement);
+        expect(containsObjectReference(v2, preliminaryResult)).toBe(false);
+      } finally {
+        c11Spy.mockRestore();
+      }
+    });
+
+    it('surfaces a failure in the final C11 pass instead of falling back to the preliminary or legacy result', () => {
+      const buildOriginal = CareerFinalSynthesisIntegration.buildCareerFinalAnalysis;
+      let callCount = 0;
+      const c11Spy = vi.spyOn(CareerFinalSynthesisIntegration, 'buildCareerFinalAnalysis')
+        .mockImplementation(input => {
+          callCount += 1;
+          if (callCount === 2) {
+            throw new Error('Final C11 pass failed');
+          }
+          return buildOriginal(input);
+        });
+
+      try {
+        expect(() => interpretCareerV2(horoscope, makeDomainOptions()))
+          .toThrow('Final C11 pass failed');
+        expect(c11Spy).toHaveBeenCalledTimes(2);
       } finally {
         c11Spy.mockRestore();
       }

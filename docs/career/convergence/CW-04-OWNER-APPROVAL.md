@@ -6,6 +6,8 @@
 **Approval date:** 2026-12-04  
 **Durable receipt reference:** `1` (provided by the approver)
 
+Receipt reference `1` is the recorded decision identifier; the original approval exchange is preserved in the project decision-record system.
+
 The approval was provided explicitly in response to a request identifying the exact CW-04 scope and its limits. It approves convergence semantics only. It does **not**:
 
 - approve CW-03 or a P2-06 adverse-edge taxonomy/evidence contract;

@@ -22,6 +22,7 @@ import type {
 } from '../../domain/career/careerDasha/careerDashaCanonicalTypes';
 import { formatCanonicalDashaPeriodStatement } from '../../domain/career/careerDasha/careerDashaPeriodStatement';
 import type { CareerInternalArtifacts } from '../../domain/career/careerTypes';
+import { buildLifeAnalysis } from '../../domain/synthesis';
 import {
   DomainInterpretation,
   createDomainInterpretation,
@@ -42,7 +43,9 @@ import { interpretCareerV2 } from '../../domain/career/CareerDomainInterpreterV2
 import { interpretWealthV2 } from '../../domain/wealth/WealthDomainInterpreterV2';
 import { resolveAnalysisTemporalState } from '../../core/analysis/resolveAnalysisTemporalState';
 import { createAnalysisContext } from '../../core/analysis/analysisContextFactory';
-import { mapMethodology } from '../../product/analysis/productAnalysisMapper';
+import { mapMethodology, mapProductAnalysis } from '../../product/analysis/productAnalysisMapper';
+import { buildLifeAnalysisViewModel } from '../../product/life-analysis/lifeAnalysisMapper';
+import { projectCanonicalCareerC11 } from './careerIntelligenceProjection';
 import type { DomainReasoningOptions } from '../../domain/reasoning/reasoningTypes';
 
 function makeCanonicalDashaAnalysis(
@@ -2053,6 +2056,129 @@ describe('AI Context Factory', () => {
       expect(customCareerInterpretation.conclusionData?.careerFinalSynthesis).toBeDefined();
       expect(aiContext.career?.canonicalC11).toBeUndefined();
       expect(finalSyn).toBeUndefined();
+    });
+
+    it('does not emit a Career conclusion when C11 is malformed despite legacy synthesis', () => {
+      const malformedCareer = createDomainInterpretation({
+        ...career,
+        conclusionData: {
+          ...career.conclusionData,
+          canonicalCareerFinalSynthesis: {
+            reasoningVersion: 'C11',
+            domain: 'CAREER'
+          } as unknown as CareerFinalSynthesisResult
+        }
+      });
+
+      expect(malformedCareer.conclusionData?.careerFinalSynthesis).toBeDefined();
+      const malformedContext = buildAiContext(horoscope, {
+        domainInterpretations: [malformedCareer, wealth],
+        temporalState
+      });
+
+      expect(malformedContext.career?.canonicalC11).toBeUndefined();
+      expect(malformedContext.career?.finalSynthesis).toBeUndefined();
+      expect(malformedContext.career?.status).toBe('LIMITED_EVIDENCE');
+    });
+
+    it('preserves non-conclusion Career facts when C11 is absent without emitting either conclusion channel', () => {
+      const careerWithoutC11 = createDomainInterpretation({
+        ...career,
+        conclusionData: {
+          ...career.conclusionData,
+          canonicalCareerFinalSynthesis: undefined
+        }
+      });
+      expect(careerWithoutC11.conclusionData?.careerFinalSynthesis).toBeDefined();
+
+      const contextWithoutC11 = buildAiContext(horoscope, {
+        domainInterpretations: [careerWithoutC11, wealth],
+        temporalState
+      });
+
+      expect(contextWithoutC11.career?.canonicalC11).toBeUndefined();
+      expect(contextWithoutC11.career?.finalSynthesis).toBeUndefined();
+      expect(contextWithoutC11.career?.profession).toEqual(context.career?.profession);
+      expect(contextWithoutC11.career?.profession).toBeDefined();
+      expect(contextWithoutC11.career?.timing).toEqual(context.career?.timing);
+      expect(contextWithoutC11.career?.timing).toBeDefined();
+      expect(contextWithoutC11.career?.manifestationSynthesis).toEqual(context.career?.manifestationSynthesis);
+      expect(contextWithoutC11.career?.manifestationSynthesis).toBeDefined();
+    });
+
+    it('keeps canonical Career conclusions unchanged when compatibility synthesis contradicts them across projections', () => {
+      const canonicalC11 = career.conclusionData?.canonicalCareerFinalSynthesis;
+      const legacySynthesis = career.conclusionData?.careerFinalSynthesis;
+      if (!canonicalC11 || !legacySynthesis) {
+        throw new Error('Expected canonical and compatibility Career synthesis for this projection test.');
+      }
+
+      const contradictoryStatus = canonicalC11.finalStatus === 'CHALLENGED' ? 'SUPPORTED' : 'CHALLENGED';
+      const contradictoryLegacy = Object.freeze({
+        ...legacySynthesis,
+        status: contradictoryStatus,
+        finalStatus: contradictoryStatus,
+        promiseStatus: contradictoryStatus,
+        primaryPromise: 'VERY_WEAK' as const,
+        primaryStrength: 'VERY_WEAK' as const
+      });
+      const careerWithContradictoryLegacy = createDomainInterpretation({
+        ...career,
+        conclusionData: {
+          ...career.conclusionData,
+          careerFinalSynthesis: contradictoryLegacy
+        }
+      });
+
+      const projectedCanonical = projectCanonicalCareerC11(careerWithContradictoryLegacy);
+      expect(projectedCanonical?.finalStatus).toBe(canonicalC11.finalStatus);
+      expect(projectedCanonical?.finalDirection).toBe(canonicalC11.finalDirection);
+      expect(projectedCanonical?.finalStrength).toBe(canonicalC11.finalStrength);
+
+      const baseLifeAnalysis = buildLifeAnalysis([career, wealth]);
+      const baseLifeViewModel = buildLifeAnalysisViewModel(baseLifeAnalysis, career, wealth, []);
+      const conflictingLifeAnalysis = buildLifeAnalysis([careerWithContradictoryLegacy, wealth]);
+      const conflictingLifeViewModel = buildLifeAnalysisViewModel(
+        conflictingLifeAnalysis,
+        careerWithContradictoryLegacy,
+        wealth,
+        []
+      );
+      expect(conflictingLifeViewModel.overall).toEqual(baseLifeViewModel.overall);
+      expect(conflictingLifeViewModel.domains).toEqual(baseLifeViewModel.domains);
+      expect(conflictingLifeViewModel.careerDetail?.canonicalFinalSynthesis).toBe(canonicalC11);
+      expect(conflictingLifeViewModel.careerDetail?.finalSynthesis).toBe(contradictoryLegacy);
+
+      const baseProduct = mapProductAnalysis({
+        birthDetails: CANONICAL_BIRTH_DETAILS,
+        horoscope,
+        lifeAnalysisViewModel: baseLifeViewModel,
+        context: analysisContext,
+        domainInterpretations: [career, wealth],
+        temporalState
+      });
+      const conflictingProduct = mapProductAnalysis({
+        birthDetails: CANONICAL_BIRTH_DETAILS,
+        horoscope,
+        lifeAnalysisViewModel: conflictingLifeViewModel,
+        context: analysisContext,
+        domainInterpretations: [careerWithContradictoryLegacy, wealth],
+        temporalState
+      });
+      expect(conflictingProduct.career.status).toBe(baseProduct.career.status);
+      expect(conflictingProduct.career.promise.strength).toBe(baseProduct.career.promise.strength);
+      expect(conflictingProduct.career.promise.strength).toBe(canonicalC11.natalStrength);
+
+      const baseAiContext = buildAiContext(horoscope, {
+        domainInterpretations: [career, wealth],
+        temporalState
+      });
+      const conflictingAiContext = buildAiContext(horoscope, {
+        domainInterpretations: [careerWithContradictoryLegacy, wealth],
+        temporalState
+      });
+      expect(conflictingAiContext.career?.canonicalC11).toEqual(baseAiContext.career?.canonicalC11);
+      expect(conflictingAiContext.career?.finalSynthesis).toBeUndefined();
     });
 
     it('does not project legacy career strength or natal promise as canonical C11 values', () => {
