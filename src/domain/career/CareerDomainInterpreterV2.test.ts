@@ -2251,6 +2251,10 @@ describe('CareerDomainInterpreterV2', () => {
         expect(v2.conclusionData?.canonicalCareerFinalSynthesis).toBe(finalResult);
         expect(v2.conclusionData?.canonicalCareerFinalSynthesis?.finalDirection).toBe(finalResult.finalDirection);
         expect(v2.conclusionData?.canonicalCareerFinalSynthesis?.finalStrength).toBe(finalResult.finalStrength);
+        expect(v2.conclusionData?.canonicalCareerFinalSynthesis?.confidenceReasons).toEqual(finalResult.confidenceReasons);
+        expect(v2.conclusionData?.canonicalCareerFinalSynthesis?.evidenceIds).toEqual(finalResult.evidenceIds);
+        expect(v2.conclusionData?.canonicalCareerFinalSynthesis?.sourceIds).toEqual(finalResult.sourceIds);
+        expect(v2.conclusionData?.canonicalCareerFinalSynthesis?.ruleIds).toEqual(finalResult.ruleIds);
         expect(v2.conclusion.strength).toBe(finalResult.finalStrength);
         expect(v2.conclusion.confidence).toBe(
           finalResult.confidence === 'MEDIUM' ? 'MODERATE' : finalResult.confidence

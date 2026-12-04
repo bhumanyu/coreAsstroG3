@@ -2114,6 +2114,9 @@ describe('AI Context Factory', () => {
       }
 
       const contradictoryStatus = canonicalC11.finalStatus === 'CHALLENGED' ? 'SUPPORTED' : 'CHALLENGED';
+      // Deliberately injected contradictory fixture: proves adapters ignore a legacy
+      // field when one is manually supplied. Not evidence that a production
+      // Wealth-to-Career projection path exists.
       const contradictoryLegacy = Object.freeze({
         ...legacySynthesis,
         status: contradictoryStatus,

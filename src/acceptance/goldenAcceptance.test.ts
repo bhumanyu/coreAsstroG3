@@ -688,6 +688,9 @@ describe('PR-8 golden acceptance contract', () => {
     });
     const legacy = result.productAiContext.wealth?.finalSynthesis;
     if (!legacy) throw new Error('Expected a Wealth compatibility synthesis for the harness fixture.');
+    // Deliberately injected contradictory fixture: proves adapters ignore a legacy
+    // field when one is manually supplied. Not evidence that a production
+    // Wealth-to-Career projection path exists.
     const contradictoryLegacy = {
       ...legacy,
       domain: 'CAREER' as const,
@@ -744,6 +747,9 @@ describe('PR-8 golden acceptance contract', () => {
 
     const legacy = result.productAiContext.wealth?.finalSynthesis;
     if (!legacy) throw new Error('Expected a Wealth compatibility synthesis for the harness fixture.');
+    // Deliberately injected contradictory fixture: proves adapters ignore a legacy
+    // field when one is manually supplied. Not evidence that a production
+    // Wealth-to-Career projection path exists.
     const contradictoryLegacy = {
       ...legacy,
       domain: 'CAREER' as const,
