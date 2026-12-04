@@ -69,9 +69,14 @@ export async function independentlyVerifyCertification(root = repoRoot(), suppli
   }
 
   const currentFixtureHash = semanticFixtureHash(fixtureModule.CALCULATION_REFERENCE_FIXTURES);
-  if (typeof certification.fixtureSetSha256 === 'string'
-    && certification.fixtureSetSha256 !== currentFixtureHash) {
-    issues.push('FIXTURE_SET_SHA_MISMATCH');
+  const manifestPath = join(root, 'artifacts/release/calculation-certification-manifest.v1.json');
+  if (existsSync(manifestPath)) {
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as Record<string, unknown>;
+    if (manifest.semanticFixtureSetHash !== currentFixtureHash) {
+      issues.push('SEMANTIC_FIXTURE_SET_SHA_MISMATCH');
+    }
+  } else {
+    issues.push('CERTIFICATION_MANIFEST_MISSING');
   }
 
   const approvalPath = join(root, 'tools/gate0/approvals.json');

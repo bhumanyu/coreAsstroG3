@@ -112,4 +112,9 @@ writeFileSync(
   JSON.stringify(finalReport, null, 2) + '\n',
   'utf8'
 );
+writeFileSync(
+  join(outDir, 'calculation-certification-manifest.v1.json'),
+  JSON.stringify(manifest, null, 2) + '\n',
+  'utf8'
+);
 process.exitCode = finalStatus === 'PASS' ? 0 : 1;
