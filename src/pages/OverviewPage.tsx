@@ -61,7 +61,10 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <div
+      data-testid="overview-page"
+      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6"
+    >
       {/* Header & Chart Metadata */}
       <OverviewHeader
         chart={viewModel.chart}

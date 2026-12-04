@@ -1,6 +1,6 @@
 # CoreAstroG3 Product Completion Acceptance Matrix
 
-**Audit baseline:** `main` at `b8732883bf93df5c171cd56d35d33ca83b504200` (2026-11-10).
+**Audit baseline:** `main` at `7a3d0687d597df47e40cfa0b85ecda5505286ebf` (2026-12-04).
 **Source of requirements:** Product Completion Jira Backlog E01–E08 supplied for this audit.
 **Rule:** Source presence or a merged PR is not proof of completion. COMPLETE requires the story's acceptance behaviour and tests to be demonstrated on an exact revision. A blocked predictive capability remains unavailable; this matrix does not authorize changing any astrology rule.
 
@@ -31,7 +31,7 @@ Delivery state such as an open PR is recorded separately from product status.
 | E05-S04 independent Career/Wealth result handling | PARTIAL | Selected-period service independently degrades Career and Wealth activation failures into typed partial synthesis. End-to-end Career-only/Wealth-only/both/both-fail browser acceptance is not yet proven. | `src/product/analysis/selectedPeriodProductService.ts`, `src/domain/synthesis/selectedPeriodSynthesis.ts`, associated unit/integration tests |
 | E06-S04 human-readable report | PARTIAL — PR #43 | Legacy 17-section FullNatalReportView did not include canonical ProductAnalysis Career/Wealth. PR #43 adds a canonical report projection, explicit loading/error/retry states and integration into Detailed Analysis. Browser print/reload acceptance remains pending. PDF generation is out of scope. | `src/components/fullNatalReport/FullNatalReportView.tsx`, `ProductAnalysisReportView.tsx`, associated tests; PR #43 |
 | E08-S01 AppController async state | PARTIAL — PR #42 | Request identity/stale-response guards exist. Optional Dasha timing projection errors were silently swallowed; PR #42 stores and displays the failure without erasing canonical analysis. Broader async transition/browser acceptance remains pending. | `src/app/AppController.ts`, `src/app/AppState.ts`, `src/pages/DashaPage.tsx`, associated tests; PR #42 |
-| E08-S02 birth-to-insight browser acceptance | BLOCKED | No Playwright/Cypress/browser E2E runner is installed. Component/unit tests do not satisfy the 18 end-to-end scenarios in the backlog. | `package.json` has Vitest/Testing Library but no browser E2E dependency; no browser acceptance suite found |
+| E08-S02 birth-to-insight browser acceptance | BROKEN — remediation in progress | Playwright and the Chromium critical-user journeys are implemented. Browser Acceptance run #233 failed before a complete acceptance result; the failure must be fixed and all 28 Chromium scenarios must pass on one exact SHA before this row can be COMPLETE. Failure diagnostics are retained as raw `test-results/` artifacts with short retention to avoid artifact-quota loss. | `package.json`, `playwright.config.ts`, `e2e/`, `.github/workflows/browser-acceptance.yml` |
 | E08-S03 product acceptance matrix | PARTIAL — this document | This matrix establishes the first source-verified status inventory. It still needs acceptance owners, exact passing browser evidence and per-release tested-revision sign-off before it can satisfy the full story. | This document; CI and Release Gate evidence linked in PRs |
 
 ## P1 — product completion gaps
