@@ -26,15 +26,15 @@ export const TechnicalEvidenceDetails: React.FC<TechnicalEvidenceDetailsProps> =
   ];
 
   return (
-    <details className="mt-2 rounded-lg border border-slate-800 bg-slate-950/40 p-2">
-      <summary className="cursor-pointer text-xs font-medium text-slate-400">
+    <details className="mt-2 rounded-lg border border-ca-border bg-ca-bg/40 p-2">
+      <summary className="cursor-pointer text-xs font-medium text-ca-text-muted">
         {t('reasoning.technicalEvidence.title')}
       </summary>
       <dl className="mt-2 space-y-1 text-[11px]">
         {fields.map(([label, value]) => value ? (
           <div key={label} className="grid grid-cols-[auto_1fr] gap-x-2">
-            <dt className="font-medium text-slate-500">{label}</dt>
-            <dd className="break-all font-mono-code text-slate-300">{value}</dd>
+            <dt className="font-medium text-ca-text-muted">{label}</dt>
+            <dd className="break-all font-mono-code text-ca-text-muted">{value}</dd>
           </div>
         ) : null)}
       </dl>

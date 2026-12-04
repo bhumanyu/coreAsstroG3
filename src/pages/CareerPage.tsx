@@ -187,10 +187,10 @@ export const CareerPage: React.FC<CareerPageProps> = ({
       <section id="career-events" aria-label={t('sections.events')} className="scroll-mt-6 space-y-4">
         {viewModel.outcomeQualification
           ? <CareerOutcomeQualificationSection outcomeQualification={viewModel.outcomeQualification} />
-          : <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 text-sm text-slate-400">{t('unavailable.outcome')}</div>}
+          : <div className="rounded-2xl border border-ca-border bg-ca-surface/60 p-5 text-sm text-ca-text-muted">{t('unavailable.outcome')}</div>}
         {viewModel.eventTimeline
           ? <CareerEventTimelineSection eventTimeline={viewModel.eventTimeline} diagnostics={viewModel.eventTimelineDiagnostics} />
-          : <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 text-sm text-slate-400">{t('unavailable.timeline')}</div>}
+          : <div className="rounded-2xl border border-ca-border bg-ca-surface/60 p-5 text-sm text-ca-text-muted">{t('unavailable.timeline')}</div>}
       </section>
 
       <section aria-label={t('sections.risks')} className="scroll-mt-6 space-y-4">
@@ -205,7 +205,7 @@ export const CareerPage: React.FC<CareerPageProps> = ({
         />
         {evidenceExperience
           ? <EvidenceConfidencePanel model={evidenceExperience} />
-          : <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 text-sm text-slate-400">{t('unavailable.evidence')}</div>}
+          : <div className="rounded-2xl border border-ca-border bg-ca-surface/60 p-5 text-sm text-ca-text-muted">{t('unavailable.evidence')}</div>}
       </section>
 
       <CareerConclusionSection

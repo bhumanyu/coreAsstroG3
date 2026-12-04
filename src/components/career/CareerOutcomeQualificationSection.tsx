@@ -21,43 +21,43 @@ export const CareerOutcomeQualificationSection: React.FC<CareerOutcomeQualificat
   return (
   <section
     aria-labelledby="career-outcome-qualification-heading"
-    className="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 space-y-4"
+    className="bg-ca-surface/70 border border-ca-border rounded-2xl p-5 space-y-4"
   >
     <div className="flex items-center justify-between gap-3">
-      <h2 id="career-outcome-qualification-heading" className="text-sm font-semibold text-slate-100">
+      <h2 id="career-outcome-qualification-heading" className="text-sm font-semibold text-ca-text">
         {t('ui.outcomes.title')}
       </h2>
-      <span className="rounded-md border border-slate-700 bg-slate-800/60 px-2 py-1 text-xs text-slate-300">
+      <span className="rounded-md border border-ca-border bg-ca-surface-raised/60 px-2 py-1 text-xs text-ca-text-muted">
         {enumLabel(tEnum, 'careerOutcomeStatus', outcomeQualification.status)}
       </span>
     </div>
 
-    <p className="text-sm text-slate-300">{outcomeQualification.statement}</p>
+    <p className="text-sm text-ca-text-muted">{outcomeQualification.statement}</p>
 
     <div className="space-y-2">
-      <h3 className="text-xs font-semibold text-slate-200">{t('ui.outcomes.candidates')}</h3>
+      <h3 className="text-xs font-semibold text-ca-text">{t('ui.outcomes.candidates')}</h3>
       {outcomeQualification.candidateOutcomes.length === 0 ? (
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-ca-text-muted">
           {t('ui.outcomes.noCandidate')}
         </p>
       ) : (
         <ul aria-label={t('ui.outcomes.candidatesAria')} className="space-y-3">
           {outcomeQualification.candidateOutcomes.map(candidate => (
-            <li key={candidate.candidateId} className="rounded-lg border border-slate-800 bg-slate-950/40 p-3 space-y-2">
+            <li key={candidate.candidateId} className="rounded-lg border border-ca-border bg-ca-bg/40 p-3 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="text-sm font-medium text-slate-100">{enumLabel(tEnum, 'careerOutcomeType', candidate.outcomeType)}</h4>
-                <span className="text-xs text-slate-300">{enumLabel(tEnum, 'careerOutcomeQualification', candidate.qualification)}</span>
+                <h4 className="text-sm font-medium text-ca-text">{enumLabel(tEnum, 'careerOutcomeType', candidate.outcomeType)}</h4>
+                <span className="text-xs text-ca-text-muted">{enumLabel(tEnum, 'careerOutcomeQualification', candidate.qualification)}</span>
               </div>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-ca-text-muted">
                 {t('ui.outcomes.candidateOnly')} · {t('ui.outcomes.noGuarantee')} · {timingLabel(candidate.timing, t('ui.outcomes.untimed'))}
               </p>
-              <dl className="grid gap-1 text-xs text-slate-400 sm:grid-cols-2">
-                <div><dt className="inline font-semibold text-slate-300">{t('ui.outcomes.d10Qualification')}: </dt><dd className="inline">{enumLabel(tEnum, 'careerOutcomeD10Qualification', candidate.executionConditions.d10Qualification)}</dd></div>
-                <div><dt className="inline font-semibold text-slate-300">{t('ui.outcomes.professionAnalysis')}: </dt><dd className="inline">{enumLabel(tEnum, 'careerOutcomeProfessionAnalysis', candidate.executionConditions.professionAnalysisStatus)}</dd></div>
-                <div><dt className="inline font-semibold text-slate-300">{t('ui.outcomes.practicalExecution')}: </dt><dd className="inline">{enumLabel(tEnum, 'careerPathwayAssessment', candidate.executionConditions.practicalExecution)}</dd></div>
-                <div><dt className="inline font-semibold text-slate-300">{t('ui.outcomes.counterSeverity')}: </dt><dd className="inline">{enumLabel(tEnum, 'careerCounterIndicationSeverity', candidate.counterIndications.severity)}</dd></div>
+              <dl className="grid gap-1 text-xs text-ca-text-muted sm:grid-cols-2">
+                <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.outcomes.d10Qualification')}: </dt><dd className="inline">{enumLabel(tEnum, 'careerOutcomeD10Qualification', candidate.executionConditions.d10Qualification)}</dd></div>
+                <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.outcomes.professionAnalysis')}: </dt><dd className="inline">{enumLabel(tEnum, 'careerOutcomeProfessionAnalysis', candidate.executionConditions.professionAnalysisStatus)}</dd></div>
+                <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.outcomes.practicalExecution')}: </dt><dd className="inline">{enumLabel(tEnum, 'careerPathwayAssessment', candidate.executionConditions.practicalExecution)}</dd></div>
+                <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.outcomes.counterSeverity')}: </dt><dd className="inline">{enumLabel(tEnum, 'careerCounterIndicationSeverity', candidate.counterIndications.severity)}</dd></div>
               </dl>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-ca-text-muted">
                 {t('ui.outcomes.practicalChecks')}: {candidate.executionConditions.requiredChecks.map((check) =>
                   enumLabel(tEnum, 'careerRequiredCheck', check)
                 ).join(', ')}
@@ -71,7 +71,7 @@ export const CareerOutcomeQualificationSection: React.FC<CareerOutcomeQualificat
                   ))}
                 </ul>
               )}
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-ca-text-muted">
                 {t('ui.outcomes.evidenceRefs')}: Promise [{candidate.supportingEvidence.natalPromiseOccurrenceIds.join(', ') || t('ui.axes.none')}] · Activation [{candidate.supportingEvidence.activationOccurrenceIds.join(', ') || t('ui.axes.none')}]
               </p>
             </li>
@@ -80,19 +80,19 @@ export const CareerOutcomeQualificationSection: React.FC<CareerOutcomeQualificat
       )}
     </div>
 
-    <div className="space-y-2 border-t border-slate-800 pt-3">
-      <h3 className="text-xs font-semibold text-slate-200">{t('ui.outcomes.observed')}</h3>
+    <div className="space-y-2 border-t border-ca-border pt-3">
+      <h3 className="text-xs font-semibold text-ca-text">{t('ui.outcomes.observed')}</h3>
       {outcomeQualification.observedOutcomes.length === 0 ? (
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-ca-text-muted">
           {t('ui.outcomes.noObserved')}
         </p>
       ) : (
         <ul aria-label={t('ui.outcomes.observedAria')} className="space-y-2">
           {outcomeQualification.observedOutcomes.map(outcome => (
-            <li key={outcome.reportId} className="rounded-lg border border-slate-800 bg-slate-950/40 p-3">
-              <p className="text-sm font-medium text-slate-100">{enumLabel(tEnum, 'observedOutcomeType', outcome.outcomeType)}</p>
-              <p className="text-xs text-slate-300">{outcome.statement}</p>
-              <p className="text-xs text-slate-500">
+            <li key={outcome.reportId} className="rounded-lg border border-ca-border bg-ca-bg/40 p-3">
+              <p className="text-sm font-medium text-ca-text">{enumLabel(tEnum, 'observedOutcomeType', outcome.outcomeType)}</p>
+              <p className="text-xs text-ca-text-muted">{outcome.statement}</p>
+              <p className="text-xs text-ca-text-muted">
                 {enumLabel(tEnum, 'observedOutcomeSource', outcome.source)}{outcome.occurredAt ? ` · ${outcome.occurredAt}` : ''} · {outcome.reportId}
               </p>
             </li>
@@ -101,7 +101,7 @@ export const CareerOutcomeQualificationSection: React.FC<CareerOutcomeQualificat
       )}
     </div>
 
-    <p className="text-xs text-slate-500">
+    <p className="text-xs text-ca-text-muted">
       {t('ui.outcomes.noSuccessRate')}
     </p>
   </section>

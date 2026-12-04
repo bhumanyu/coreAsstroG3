@@ -21,22 +21,22 @@ export const WealthDimensionCard: React.FC<WealthDimensionCardProps> = ({ dimens
   const formattedStatus = enumLabel(t, 'wealthDimensionStatus', dimension.status);
   const statusBadgeClass = getConclusionStatusBadgeClass(dimension.status);
   const icon = DIMENSION_ICONS[dimension.id] ?? (
-    <Landmark className="w-4 h-4 text-slate-400" aria-hidden="true" />
+    <Landmark className="w-4 h-4 text-ca-text-muted" aria-hidden="true" />
   );
 
   return (
-    <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-4 space-y-3 flex flex-col justify-between light:bg-slate-50 light:border-slate-200">
+    <div className="bg-ca-bg/60 border border-ca-border rounded-xl p-4 space-y-3 flex flex-col justify-between light:bg-ca-surface light:border-ca-border">
       <div className="space-y-2">
-        <div className="flex items-center justify-between gap-2 border-b border-slate-800/80 pb-2 light:border-slate-200">
+        <div className="flex items-center justify-between gap-2 border-b border-ca-border/80 pb-2 light:border-ca-border">
           <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-slate-900 border border-slate-800 light:bg-slate-50 light:border-slate-200">
+            <div className="p-1.5 rounded-lg bg-ca-surface border border-ca-border light:bg-ca-surface light:border-ca-border">
               {icon}
             </div>
             <div>
-              <span className="text-sm font-bold text-slate-100 light:text-slate-900 font-sans block">
+              <span className="text-sm font-bold text-ca-text light:text-ca-text font-sans block">
                 {dimension.label}
               </span>
-              <span className="text-[11px] font-mono-code text-slate-400 light:text-slate-500 block">
+              <span className="text-[11px] font-mono-code text-ca-text-muted light:text-ca-text-muted block">
                 {dimension.houseLabel}
               </span>
             </div>
@@ -50,11 +50,11 @@ export const WealthDimensionCard: React.FC<WealthDimensionCardProps> = ({ dimens
         </div>
 
         {dimension.statement ? (
-          <p className="text-xs text-slate-300 light:text-slate-700 leading-relaxed font-sans pt-1">
+          <p className="text-xs text-ca-text-muted light:text-ca-text-muted leading-relaxed font-sans pt-1">
             {dimension.statement}
           </p>
         ) : (
-          <p className="text-xs text-slate-400 light:text-slate-500 italic font-sans pt-1">
+          <p className="text-xs text-ca-text-muted light:text-ca-text-muted italic font-sans pt-1">
             Dimension analysis pending classical factor evaluation.
           </p>
         )}

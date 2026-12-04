@@ -51,36 +51,36 @@ export const CareerExpressionSection: React.FC<CareerExpressionSectionProps> = (
   }
   if (expression.status === 'EXECUTED_NO_CANDIDATES') {
     return (
-      <div className="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-6 space-y-3">
+      <div className="bg-ca-surface/50 border border-ca-border/80 rounded-2xl p-6 space-y-3">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-slate-800/60 border border-slate-700/60 text-slate-400">
+          <div className="p-2 rounded-xl bg-ca-surface-raised/60 border border-ca-border/60 text-ca-text-muted">
             <Compass className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-slate-200">{t('ui.expression.executedNoCandidatesTitle')}</h2>
-            <p className="text-xs text-slate-500">{t('ui.expression.executedNoCandidatesDescription')}</p>
+            <h2 className="text-base font-semibold text-ca-text">{t('ui.expression.executedNoCandidatesTitle')}</h2>
+            <p className="text-xs text-ca-text-muted">{t('ui.expression.executedNoCandidatesDescription')}</p>
           </div>
         </div>
-        <p className="text-xs text-slate-400 italic">{t('ui.expression.executedNoCandidatesMessage')}</p>
+        <p className="text-xs text-ca-text-muted italic">{t('ui.expression.executedNoCandidatesMessage')}</p>
         {coverage?.mechanismCandidateCount === 0 && stageAttributionKey && (
-          <p className="text-xs text-slate-400">{t(`ui.expression.${stageAttributionKey}`)}</p>
+          <p className="text-xs text-ca-text-muted">{t(`ui.expression.${stageAttributionKey}`)}</p>
         )}
       </div>
     );
   }
   if (!expression.available) {
     return (
-      <div className="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-6 space-y-3">
+      <div className="bg-ca-surface/50 border border-ca-border/80 rounded-2xl p-6 space-y-3">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-slate-800/60 border border-slate-700/60 text-slate-400">
+          <div className="p-2 rounded-xl bg-ca-surface-raised/60 border border-ca-border/60 text-ca-text-muted">
             <Compass className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-slate-200">{t('ui.expression.unavailableTitle')}</h2>
-            <p className="text-xs text-slate-500">{t('ui.expression.unavailableDescription')}</p>
+            <h2 className="text-base font-semibold text-ca-text">{t('ui.expression.unavailableTitle')}</h2>
+            <p className="text-xs text-ca-text-muted">{t('ui.expression.unavailableDescription')}</p>
           </div>
         </div>
-        <p className="text-xs text-slate-400 italic">
+        <p className="text-xs text-ca-text-muted italic">
           {t('ui.expression.unavailableMessage')}
         </p>
       </div>
@@ -88,49 +88,49 @@ export const CareerExpressionSection: React.FC<CareerExpressionSectionProps> = (
   }
 
   return (
-    <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-4">
-      <div className="flex items-center gap-2.5 pb-3 border-b border-slate-800/80">
+    <div className="bg-ca-surface/70 border border-ca-border rounded-2xl p-6 space-y-4">
+      <div className="flex items-center gap-2.5 pb-3 border-b border-ca-border/80">
         <div className="p-2 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-400">
           <Compass className="w-5 h-5" aria-hidden="true" />
         </div>
         <div>
-          <h2 className="text-base font-semibold text-slate-100">{t('ui.expression.title')}</h2>
-          <p className="text-xs text-slate-400">{t('ui.expression.description')}</p>
+          <h2 className="text-base font-semibold text-ca-text">{t('ui.expression.title')}</h2>
+          <p className="text-xs text-ca-text-muted">{t('ui.expression.description')}</p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {expression.primaryStyle && (
-          <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800 space-y-1">
-            <div className="flex items-center gap-1.5 text-[11px] font-mono-code uppercase tracking-wider text-slate-400">
-              <Target className="w-3.5 h-3.5 text-indigo-400" aria-hidden="true" />
+          <div className="p-4 rounded-xl bg-ca-bg/60 border border-ca-border space-y-1">
+            <div className="flex items-center gap-1.5 text-[11px] font-mono-code uppercase tracking-wider text-ca-text-muted">
+              <Target className="w-3.5 h-3.5 text-ca-primary" aria-hidden="true" />
               <span>{t('ui.expression.operatingStyle')}</span>
             </div>
-            <p className="text-sm font-semibold text-slate-200">{expression.primaryStyle}</p>
+            <p className="text-sm font-semibold text-ca-text">{expression.primaryStyle}</p>
           </div>
         )}
 
         {expression.leadershipPotential && (
-          <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800 space-y-1">
-            <div className="flex items-center gap-1.5 text-[11px] font-mono-code uppercase tracking-wider text-slate-400">
+          <div className="p-4 rounded-xl bg-ca-bg/60 border border-ca-border space-y-1">
+            <div className="flex items-center gap-1.5 text-[11px] font-mono-code uppercase tracking-wider text-ca-text-muted">
               <Sparkles className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
               <span>{t('ui.expression.leadership')}</span>
             </div>
-            <p className="text-sm font-semibold text-slate-200">{expression.leadershipPotential}</p>
+            <p className="text-sm font-semibold text-ca-text">{expression.leadershipPotential}</p>
           </div>
         )}
       </div>
 
       {expression.secondaryTraits && expression.secondaryTraits.length > 0 && (
         <div className="pt-2 space-y-2">
-          <span className="text-[11px] font-mono-code uppercase tracking-wider text-slate-400 block">
+          <span className="text-[11px] font-mono-code uppercase tracking-wider text-ca-text-muted block">
             {t('ui.expression.competencies')}
           </span>
           <div className="flex flex-wrap gap-2">
             {expression.secondaryTraits.map((trait, idx) => (
               <span
                 key={`${trait}-${idx}`}
-                className="px-2.5 py-1 rounded-lg text-xs bg-slate-950/60 border border-slate-800/80 text-slate-300"
+                className="px-2.5 py-1 rounded-lg text-xs bg-ca-bg/60 border border-ca-border/80 text-ca-text-muted"
               >
                 {trait}
               </span>
@@ -140,15 +140,15 @@ export const CareerExpressionSection: React.FC<CareerExpressionSectionProps> = (
       )}
 
       {expression.candidates.length > 0 && (
-        <div className="space-y-2 border-t border-slate-800 pt-3">
-          <span className="text-[11px] font-mono-code uppercase tracking-wider text-slate-400 block">
+        <div className="space-y-2 border-t border-ca-border pt-3">
+          <span className="text-[11px] font-mono-code uppercase tracking-wider text-ca-text-muted block">
             {t('ui.expression.candidates')}
           </span>
           <ul className="space-y-2">
             {expression.candidates.map(candidate => (
               <li key={candidate.expressionId} className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="text-slate-200">{enumLabel(tEnum, 'professionExpressionType', candidate.expressionType)}</span>
-                <span className="text-slate-400">{enumLabel(tEnum, 'careerExpressionQualification', candidate.qualificationStatus)}</span>
+                <span className="text-ca-text">{enumLabel(tEnum, 'professionExpressionType', candidate.expressionType)}</span>
+                <span className="text-ca-text-muted">{enumLabel(tEnum, 'careerExpressionQualification', candidate.qualificationStatus)}</span>
               </li>
             ))}
           </ul>

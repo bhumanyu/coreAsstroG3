@@ -31,23 +31,23 @@ export const DashaEvidenceSection: React.FC<DashaEvidenceSectionProps> = ({
 }) => {
   const { t: tEnum } = useTranslation('enums');
   return (
-    <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-4">
+    <div className="bg-ca-surface/70 border border-ca-border rounded-2xl p-6 space-y-4">
       {/* Section Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-ca-border/80">
         <div className="flex items-center gap-2.5">
           <div className="p-2 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-400">
             <Network className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-slate-100">Evidential Reasoning Provenance</h2>
-            <p className="text-xs text-slate-400">
+            <h2 className="text-base font-semibold text-ca-text">Evidential Reasoning Provenance</h2>
+            <p className="text-xs text-ca-text-muted">
               Rule-based factors, planetary aspects, and classical timing citations
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="px-2.5 py-1 rounded-lg text-xs font-mono-code bg-slate-800/60 border border-slate-700/80 text-slate-300">
+          <span className="px-2.5 py-1 rounded-lg text-xs font-mono-code bg-ca-surface-raised/60 border border-ca-border/80 text-ca-text-muted">
             {evidence.total} {evidence.total === 1 ? 'Evidence Rule' : 'Evidence Rules'}
           </span>
 
@@ -55,7 +55,7 @@ export const DashaEvidenceSection: React.FC<DashaEvidenceSectionProps> = ({
             <button
               type="button"
               onClick={onOpenReasoning}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-indigo-300 hover:text-indigo-200 bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-ca-primary hover:text-ca-primary bg-ca-primary/10 hover:bg-ca-primary/20 border border-ca-primary/30 transition-colors cursor-pointer"
             >
               <span>Explore Reasoning Graph</span>
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -92,10 +92,10 @@ export const DashaEvidenceSection: React.FC<DashaEvidenceSectionProps> = ({
                     return (
                       <div
                         key={item.id}
-                        className="bg-slate-950/60 border border-slate-800/90 rounded-xl p-4 space-y-2"
+                        className="bg-ca-bg/60 border border-ca-border/90 rounded-xl p-4 space-y-2"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-xs font-semibold text-slate-200 font-sans">
+                          <span className="text-xs font-semibold text-ca-text font-sans">
                             {item.title}
                           </span>
                           <span
@@ -105,20 +105,20 @@ export const DashaEvidenceSection: React.FC<DashaEvidenceSectionProps> = ({
                           </span>
                         </div>
 
-                        <p className="text-xs text-slate-300 leading-relaxed font-sans">
+                        <p className="text-xs text-ca-text-muted leading-relaxed font-sans">
                           {item.explanation}
                         </p>
 
                         <TechnicalEvidenceDetails evidence={item} />
 
-                        <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-800/60 text-[10px] font-mono-code text-slate-400">
+                        <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-ca-border/60 text-[10px] font-mono-code text-ca-text-muted">
                           {item.ruleId && (
                             <span className="flex items-center gap-1">
-                              <ShieldCheck className="w-3 h-3 text-indigo-400" aria-hidden="true" />
+                              <ShieldCheck className="w-3 h-3 text-ca-primary" aria-hidden="true" />
                               <span>{item.ruleId}</span>
                             </span>
                           )}
-                          <span className="flex items-center gap-1 text-slate-500">
+                          <span className="flex items-center gap-1 text-ca-text-muted">
                             <Database className="w-3 h-3" aria-hidden="true" />
                             <span>{item.sourceLabel}</span>
                           </span>
@@ -132,7 +132,7 @@ export const DashaEvidenceSection: React.FC<DashaEvidenceSectionProps> = ({
           })}
         </div>
       ) : (
-        <div className="p-6 rounded-xl bg-slate-950/40 border border-slate-800/60 text-center text-xs text-slate-400">
+        <div className="p-6 rounded-xl bg-ca-bg/40 border border-ca-border/60 text-center text-xs text-ca-text-muted">
           No rule-based evidence items recorded.
         </div>
       )}

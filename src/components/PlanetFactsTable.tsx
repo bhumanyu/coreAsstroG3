@@ -34,12 +34,12 @@ export const PlanetFactsTable: React.FC<PlanetFactsTableProps> = ({ planetFacts 
         );
       case DignityStatus.OWN_SIGN:
         return (
-          <span className="px-2 py-0.5 text-xs font-semibold bg-indigo-500/10 text-indigo-300 border border-indigo-500/30 rounded-full">
+          <span className="px-2 py-0.5 text-xs font-semibold bg-ca-primary/10 text-ca-primary border border-ca-primary/30 rounded-full">
             Own Sign
           </span>
         );
       default:
-        return <span className="text-xs text-slate-400">Neutral</span>;
+        return <span className="text-xs text-ca-text-muted">Neutral</span>;
     }
   };
 
@@ -58,26 +58,26 @@ export const PlanetFactsTable: React.FC<PlanetFactsTableProps> = ({ planetFacts 
           </span>
         );
       default:
-        return <span className="text-xs text-slate-500">-</span>;
+        return <span className="text-xs text-ca-text-muted">-</span>;
     }
   };
 
   return (
-    <div className="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
-      <div className="p-5 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <div className="bg-ca-surface/90 border border-ca-border rounded-2xl overflow-hidden shadow-xl">
+      <div className="p-5 border-b border-ca-border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h3 className="text-lg font-bold font-serif-astro text-slate-100">
+          <h3 className="text-lg font-bold font-serif-astro text-ca-text">
             {t('planetaryFactsTitle')}
           </h3>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-ca-text-muted">
             {t('planetaryFactsDescription')}
           </p>
         </div>
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm text-slate-300">
-          <thead className="bg-slate-950 text-xs text-slate-400 uppercase tracking-wider font-mono-code border-b border-slate-800">
+        <table className="w-full text-left text-sm text-ca-text-muted">
+          <thead className="bg-ca-bg text-xs text-ca-text-muted uppercase tracking-wider font-mono-code border-b border-ca-border">
             <tr>
               <th className="px-4 py-3">{t('planet')}</th>
               <th className="px-4 py-3">{t('longitude')}</th>
@@ -89,7 +89,7 @@ export const PlanetFactsTable: React.FC<PlanetFactsTableProps> = ({ planetFacts 
               <th className="px-4 py-3">{t('motion')}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800/60">
+          <tbody className="divide-y divide-ca-border/60">
             {planets.map((planet) => {
               const fact = planetFacts[planet];
               if (!fact) return null;
@@ -99,22 +99,22 @@ export const PlanetFactsTable: React.FC<PlanetFactsTableProps> = ({ planetFacts 
               const isRetro = fact.position.motion.retrograde;
 
               return (
-                <tr key={planet} className="hover:bg-slate-800/40 transition-colors">
+                <tr key={planet} className="hover:bg-ca-surface-raised/40 transition-colors">
                   {/* Planet */}
-                  <td className="px-4 py-3 font-medium text-slate-100 flex items-center space-x-2.5">
-                    <span className="w-7 h-7 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center font-bold text-indigo-400 text-xs">
+                  <td className="px-4 py-3 font-medium text-ca-text flex items-center space-x-2.5">
+                    <span className="w-7 h-7 rounded-lg bg-ca-primary/10 border border-ca-primary/20 flex items-center justify-center font-bold text-ca-primary text-xs">
                       {meta.code}
                     </span>
                     <div>
-                      <span className="font-bold text-slate-100">{meta.englishName}</span>
-                      <span className="text-xs text-slate-400 block font-serif-astro">
+                      <span className="font-bold text-ca-text">{meta.englishName}</span>
+                      <span className="text-xs text-ca-text-muted block font-serif-astro">
                         {meta.sanskritName}
                       </span>
                     </div>
                   </td>
 
                   {/* Longitude */}
-                  <td className="px-4 py-3 font-mono-code text-indigo-300">
+                  <td className="px-4 py-3 font-mono-code text-ca-primary">
                     {(fact.position?.eclipticLongitude ?? fact.position?.longitude ?? 0).toFixed(2)}°
                   </td>
 
@@ -125,20 +125,20 @@ export const PlanetFactsTable: React.FC<PlanetFactsTableProps> = ({ planetFacts 
 
                   {/* Sign */}
                   <td className="px-4 py-3">
-                    <span className="font-semibold text-slate-200">
+                    <span className="font-semibold text-ca-text">
                       {fact.signMetadata?.englishName || t('notAvailable')}
                     </span>
-                    <span className="text-xs text-slate-400 block font-mono-code">
+                    <span className="text-xs text-ca-text-muted block font-mono-code">
                       {fact.signMetadata?.sanskritName || ''} ({degInSign}°)
                     </span>
                   </td>
 
                   {/* Nakshatra & Pada */}
                   <td className="px-4 py-3">
-                    <span className="font-medium text-slate-200">
+                    <span className="font-medium text-ca-text">
                       {fact.nakshatraMetadata?.englishName || t('notAvailable')}
                     </span>
-                    <span className="text-xs text-slate-400 block font-mono-code">
+                    <span className="text-xs text-ca-text-muted block font-mono-code">
                       {t('pada')} {fact.nakshatraResult?.padaNumber ?? 1} • {t('lord')}:{' '}
                       {fact.nakshatraMetadata?.lord && PLANETS_METADATA[fact.nakshatraMetadata.lord as Planet]
                         ? PLANETS_METADATA[fact.nakshatraMetadata.lord as Planet].englishName

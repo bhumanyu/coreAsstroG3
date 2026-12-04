@@ -57,9 +57,9 @@ const getDignityBadgeClass = (dignity: DignityStatus) => {
     case DignityStatus.MOOLATRIKONA:
       return 'text-emerald-300 font-semibold';
     case DignityStatus.OWN_SIGN:
-      return 'text-indigo-300 font-semibold';
+      return 'text-ca-primary font-semibold';
     default:
-      return 'text-slate-200';
+      return 'text-ca-text';
   }
 };
 
@@ -118,12 +118,12 @@ const ChartLegend: React.FC = () => {
   ];
 
   return (
-    <div className="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
-      <span className="text-[10px] uppercase tracking-wider font-mono-code text-slate-500">
+    <div className="mt-4 pt-3 border-t border-ca-border flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
+      <span className="text-[10px] uppercase tracking-wider font-mono-code text-ca-text-muted">
         {t('chartLegend')}
       </span>
       {items.map((item) => (
-        <span key={item.labelKey} className="text-[11px] font-mono-code text-slate-400 flex items-center space-x-1">
+        <span key={item.labelKey} className="text-[11px] font-mono-code text-ca-text-muted flex items-center space-x-1">
           <span className={`font-bold ${item.className}`}>{item.symbol}</span>
           <span>{t(item.labelKey)}</span>
         </span>
@@ -171,9 +171,9 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
 
   if (!chart || !chart.positions) {
     return (
-      <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 text-center text-slate-400 shadow-xl">
-        <h3 className="text-sm font-semibold text-slate-300">{title || t('chart')}</h3>
-        <p className="text-xs text-slate-500 mt-1">{subtitle || t('chartUnavailable')}</p>
+      <div className="bg-ca-surface/90 border border-ca-border rounded-2xl p-6 text-center text-ca-text-muted shadow-xl">
+        <h3 className="text-sm font-semibold text-ca-text-muted">{title || t('chart')}</h3>
+        <p className="text-xs text-ca-text-muted mt-1">{subtitle || t('chartUnavailable')}</p>
       </div>
     );
   }
@@ -259,26 +259,26 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
   });
 
   return (
-    <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
+    <div className="bg-ca-surface/90 border border-ca-border rounded-2xl p-5 shadow-xl">
       {/* Header & Style Toggle */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 border-b border-slate-800 pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 border-b border-ca-border pb-3">
         <div>
-          <h3 className="text-base font-bold font-serif-astro text-slate-100 flex items-center space-x-2">
+          <h3 className="text-base font-bold font-serif-astro text-ca-text flex items-center space-x-2">
             <span>{title || ((chart as any).type ? t('divisionalChart', { type: (chart as any).type }) : t('chart'))}</span>
-            <span className="px-2 py-0.5 text-[10px] font-mono-code bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 rounded">
+            <span className="px-2 py-0.5 text-[10px] font-mono-code bg-ca-primary/10 text-ca-primary border border-ca-primary/20 rounded">
               ASC: {ascSignMeta.englishName} ({ascSignMeta.sanskritName})
             </span>
           </h3>
-          {subtitle && <p className="text-xs text-slate-400 mt-0.5">{subtitle}</p>}
+          {subtitle && <p className="text-xs text-ca-text-muted mt-0.5">{subtitle}</p>}
         </div>
 
-        <div className="flex items-center space-x-1 bg-slate-950 p-1 rounded-lg border border-slate-800 text-xs">
+        <div className="flex items-center space-x-1 bg-ca-bg p-1 rounded-lg border border-ca-border text-xs">
           <button
             onClick={() => setStyle('NORTH')}
             className={`px-3 py-1 rounded-md font-medium transition-colors cursor-pointer ${
               style === 'NORTH'
-                ? 'bg-indigo-600 text-white shadow'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-ca-primary text-white shadow'
+                : 'text-ca-text-muted hover:text-white'
             }`}
           >
             {t('northIndian')}
@@ -287,8 +287,8 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
             onClick={() => setStyle('SOUTH')}
             className={`px-3 py-1 rounded-md font-medium transition-colors cursor-pointer ${
               style === 'SOUTH'
-                ? 'bg-indigo-600 text-white shadow'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-ca-primary text-white shadow'
+                : 'text-ca-text-muted hover:text-white'
             }`}
           >
             {t('southIndian')}
@@ -300,7 +300,7 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
       {style === 'SOUTH' ? (
         /* South Indian Grid Renders */
         <div>
-          <div className="aspect-square max-w-md mx-auto grid grid-cols-4 grid-rows-4 gap-1 bg-indigo-950/40 border-2 border-indigo-500/40 p-1.5 rounded-xl shadow-inner">
+          <div className="aspect-square max-w-md mx-auto grid grid-cols-4 grid-rows-4 gap-1 bg-ca-primary-soft/40 border-2 border-ca-primary/40 p-1.5 rounded-xl shadow-inner">
             {southIndianSignLayout.map((row, rIdx) =>
               row.map((signNum, cIdx) => {
                 if (signNum === null) {
@@ -309,12 +309,12 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
                     return (
                       <div
                         key="center"
-                        className="col-span-2 row-span-2 bg-slate-950/90 border border-indigo-500/20 rounded-lg flex flex-col items-center justify-center p-3 text-center"
+                        className="col-span-2 row-span-2 bg-ca-bg/90 border border-ca-primary/20 rounded-lg flex flex-col items-center justify-center p-3 text-center"
                       >
-                        <span className="text-lg font-bold font-serif-astro text-indigo-300">
+                        <span className="text-lg font-bold font-serif-astro text-ca-primary">
                           {(chart as any).type || 'D1'}
                         </span>
-                        <span className="text-[11px] text-slate-400 font-mono-code mt-1">
+                        <span className="text-[11px] text-ca-text-muted font-mono-code mt-1">
                           {t('lagna')}: {ascSignMeta.sanskritName}
                         </span>
                       </div>
@@ -332,17 +332,17 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
                     key={signNum}
                     className={`relative p-2 rounded-lg border flex flex-col justify-between transition-all overflow-hidden ${
                       isLagna
-                        ? 'bg-indigo-950/80 border-indigo-400/80 ring-1 ring-indigo-400/50'
-                        : 'bg-slate-950/80 border-slate-800 hover:border-slate-700'
+                        ? 'bg-ca-primary-soft/80 border-ca-primary/80 ring-1 ring-ca-primary/50'
+                        : 'bg-ca-bg/80 border-ca-border hover:border-ca-border'
                     }`}
                   >
                     {/* Sign Header */}
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold font-mono-code text-slate-400">
+                      <span className="text-[10px] font-bold font-mono-code text-ca-text-muted">
                         {(signMeta?.englishName || '').slice(0, 3).toUpperCase()} ({signNum})
                       </span>
                       {isLagna && (
-                        <span className="px-1 py-0.2 text-[9px] font-bold bg-indigo-500 text-white rounded font-mono-code">
+                        <span className="px-1 py-0.2 text-[9px] font-bold bg-ca-primary text-white rounded font-mono-code">
                           ASC
                         </span>
                       )}
@@ -351,12 +351,12 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
                     {/* Planets List */}
                     <div className="my-1 flex flex-wrap gap-1 text-[11px] font-mono-code">
                       {planets.length === 0 ? (
-                        <span className="text-[10px] text-slate-700 font-sans italic">{t('empty')}</span>
+                        <span className="text-[10px] text-ca-text-muted font-sans italic">{t('empty')}</span>
                       ) : (
                         planets.map((p, pIdx) => (
                           <span
                             key={pIdx}
-                            className="px-1 py-0.5 bg-slate-900/90 rounded border border-slate-800 inline-flex items-baseline"
+                            className="px-1 py-0.5 bg-ca-surface/90 rounded border border-ca-border inline-flex items-baseline"
                           >
                             <PlanetLabel entry={p} signName={signMeta?.englishName} />
                           </span>
@@ -373,7 +373,7 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
       ) : (
         /* North Indian Diamond Chart (Classic Vedic Layout) */
         <div>
-          <div className="aspect-square max-w-md mx-auto relative bg-slate-950 border-2 border-indigo-500/40 rounded-xl overflow-hidden">
+          <div className="aspect-square max-w-md mx-auto relative bg-ca-bg border-2 border-ca-primary/40 rounded-xl overflow-hidden">
             {/* House regions drawn as SVG polygons aligned with the classic
                 diamond geometry: 4 diamonds (1/4/7/10) + 8 triangles. */}
             <svg
@@ -446,7 +446,7 @@ const HouseBox: React.FC<HouseBoxProps> = ({ signNum, planets, isLagna, isDiamon
       <div className="flex items-center space-x-1">
         <span
           className={`font-bold font-mono-code ${
-            isLagna ? 'text-[13px] text-amber-300' : 'text-[12px] text-indigo-300'
+            isLagna ? 'text-[13px] text-amber-300' : 'text-[12px] text-ca-primary'
           }`}
         >
           {signNum}

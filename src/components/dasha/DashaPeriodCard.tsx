@@ -28,10 +28,10 @@ export const DashaPeriodCard: React.FC<DashaPeriodCardProps> = ({ period }) => {
   const hasDates = Boolean(period.start && period.end);
 
   return (
-    <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-4 space-y-3">
+    <div className="bg-ca-bg/60 border border-ca-border rounded-xl p-4 space-y-3">
       {/* Top Header: Level & Role */}
-      <div className="flex items-center justify-between gap-2 border-b border-slate-800/80 pb-2">
-        <span className="text-[11px] font-mono-code font-bold uppercase tracking-wider text-slate-400">
+      <div className="flex items-center justify-between gap-2 border-b border-ca-border/80 pb-2">
+        <span className="text-[11px] font-mono-code font-bold uppercase tracking-wider text-ca-text-muted">
           {levelLabel}
         </span>
         <span
@@ -43,7 +43,7 @@ export const DashaPeriodCard: React.FC<DashaPeriodCardProps> = ({ period }) => {
 
       {/* Planet & Direction */}
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-base font-bold text-slate-100 font-sans">
+        <span className="text-base font-bold text-ca-text font-sans">
           {period.planet || t('noData')}
         </span>
         <div className="flex items-center gap-1.5">
@@ -53,7 +53,7 @@ export const DashaPeriodCard: React.FC<DashaPeriodCardProps> = ({ period }) => {
             {directionLabel}
           </span>
           {period.effect && (
-            <span className="px-2 py-0.5 rounded text-[10px] font-mono-code bg-slate-800/80 text-slate-300 border border-slate-700/80">
+            <span className="px-2 py-0.5 rounded text-[10px] font-mono-code bg-ca-surface-raised/80 text-ca-text-muted border border-ca-border/80">
               {effectLabel}
             </span>
           )}
@@ -62,8 +62,8 @@ export const DashaPeriodCard: React.FC<DashaPeriodCardProps> = ({ period }) => {
 
       {/* Dates Interval */}
       {hasDates && (
-        <div className="flex items-center gap-1.5 text-xs text-slate-400 font-mono-code">
-          <Calendar className="w-3.5 h-3.5 text-slate-500 shrink-0" aria-hidden="true" />
+        <div className="flex items-center gap-1.5 text-xs text-ca-text-muted font-mono-code">
+          <Calendar className="w-3.5 h-3.5 text-ca-text-muted shrink-0" aria-hidden="true" />
           <span>
             {period.start} → {period.end}
           </span>
@@ -72,14 +72,14 @@ export const DashaPeriodCard: React.FC<DashaPeriodCardProps> = ({ period }) => {
 
       {/* Statement */}
       {period.statement && (
-        <p className="text-xs text-slate-300 leading-relaxed font-sans pt-1">
+        <p className="text-xs text-ca-text-muted leading-relaxed font-sans pt-1">
           {period.statement}
         </p>
       )}
 
       {/* Deterministic C9 reason line (localized) */}
       {period.reasonText && (
-        <p className="text-xs text-slate-400 leading-relaxed font-sans italic">
+        <p className="text-xs text-ca-text-muted leading-relaxed font-sans italic">
           {period.reasonText}
         </p>
       )}

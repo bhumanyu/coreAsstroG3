@@ -28,12 +28,12 @@ const DomainTransitBlock: React.FC<DomainTransitBlockProps> = ({ label, transit,
   const effectLabel = enumLabel(tEnum, 'transitEffect', transit.effect);
 
   return (
-    <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-4 space-y-3 flex flex-col justify-between">
+    <div className="bg-ca-bg/60 border border-ca-border rounded-xl p-4 space-y-3 flex flex-col justify-between">
       <div className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ca-border/80 pb-2.5">
           <div className="flex items-center gap-2">
-            <span className="text-slate-400">{icon}</span>
-            <h3 className="text-sm font-semibold text-slate-200">{label}</h3>
+            <span className="text-ca-text-muted">{icon}</span>
+            <h3 className="text-sm font-semibold text-ca-text">{label}</h3>
           </div>
           <div className="flex items-center gap-1.5">
             <span
@@ -51,16 +51,16 @@ const DomainTransitBlock: React.FC<DomainTransitBlockProps> = ({ label, transit,
 
         {isAvailable ? (
           transit.statement ? (
-            <p className="text-xs text-slate-300 leading-relaxed font-sans">
+            <p className="text-xs text-ca-text-muted leading-relaxed font-sans">
               {transit.statement}
             </p>
           ) : (
-            <p className="text-xs text-slate-400 italic">
+            <p className="text-xs text-ca-text-muted italic">
               Transit trigger active with neutral baseline manifestation.
             </p>
           )
         ) : (
-          <p className="text-xs text-slate-400 italic">
+          <p className="text-xs text-ca-text-muted italic">
             Transit timing data currently unavailable for {label.toLowerCase()}.
           </p>
         )}
@@ -71,16 +71,16 @@ const DomainTransitBlock: React.FC<DomainTransitBlockProps> = ({ label, transit,
 
 export const TransitTimingSection: React.FC<TransitTimingSectionProps> = ({ transit }) => {
   return (
-    <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-4">
+    <div className="bg-ca-surface/70 border border-ca-border rounded-2xl p-6 space-y-4">
       {/* Section Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-ca-border/80">
         <div className="flex items-center gap-2.5">
           <div className="p-2 rounded-xl bg-sky-500/10 border border-sky-500/20 text-sky-400">
             <Compass className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-slate-100">Transit Timing</h2>
-            <p className="text-xs text-slate-400">
+            <h2 className="text-base font-semibold text-ca-text">Transit Timing</h2>
+            <p className="text-xs text-ca-text-muted">
               Gochara transit movements evaluated strictly as trigger and timing context
             </p>
           </div>
@@ -92,7 +92,7 @@ export const TransitTimingSection: React.FC<TransitTimingSectionProps> = ({ tran
         <DomainTransitBlock
           label="Career"
           transit={transit.career}
-          icon={<Briefcase className="w-4 h-4 text-indigo-400" aria-hidden="true" />}
+          icon={<Briefcase className="w-4 h-4 text-ca-primary" aria-hidden="true" />}
         />
         <DomainTransitBlock
           label="Wealth"
@@ -102,7 +102,7 @@ export const TransitTimingSection: React.FC<TransitTimingSectionProps> = ({ tran
       </div>
 
       {/* Methodological Context Callout */}
-      <div className="flex items-start gap-2 text-xs text-slate-400 bg-slate-950/40 p-3.5 rounded-xl border border-slate-800/60">
+      <div className="flex items-start gap-2 text-xs text-ca-text-muted bg-ca-bg/40 p-3.5 rounded-xl border border-ca-border/60">
         <Info className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" aria-hidden="true" />
         <p className="leading-relaxed">
           Planetary transits provide timing or trigger context for natal potentials without generating isolated predictions.

@@ -90,11 +90,11 @@ export const ReasoningPage: React.FC<ReasoningPageProps> = ({
       {onNavigate && (
         <div
           id="reasoning-navigation-controls"
-          className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-900/60 border border-slate-800 text-xs"
+          className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-ca-surface/60 border border-ca-border text-xs"
         >
-          <div className="flex items-center gap-2 text-slate-400">
-            <Compass className="w-4 h-4 text-indigo-400 shrink-0" aria-hidden="true" />
-            <span className="font-medium text-slate-300">{t('reasoning.explorationLinks')}</span>
+          <div className="flex items-center gap-2 text-ca-text-muted">
+            <Compass className="w-4 h-4 text-ca-primary shrink-0" aria-hidden="true" />
+            <span className="font-medium text-ca-text-muted">{t('reasoning.explorationLinks')}</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -102,7 +102,7 @@ export const ReasoningPage: React.FC<ReasoningPageProps> = ({
               type="button"
               id="nav-link-career"
               onClick={() => onNavigate('career')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition-colors font-medium"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-ca-surface-raised hover:bg-ca-surface-raised text-ca-text border border-ca-border/80 transition-colors font-medium"
             >
               <Briefcase className="w-3.5 h-3.5 text-blue-400" aria-hidden="true" />
               <span>{t('reasoning.viewCareer')}</span>
@@ -112,7 +112,7 @@ export const ReasoningPage: React.FC<ReasoningPageProps> = ({
               type="button"
               id="nav-link-dasha"
               onClick={() => onNavigate('dasha')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition-colors font-medium"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-ca-surface-raised hover:bg-ca-surface-raised text-ca-text border border-ca-border/80 transition-colors font-medium"
             >
               <Clock className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
               <span>{t('reasoning.viewDasha')}</span>
@@ -122,7 +122,7 @@ export const ReasoningPage: React.FC<ReasoningPageProps> = ({
               type="button"
               id="nav-link-detailed"
               onClick={() => onNavigate('detailed')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition-colors font-medium"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-ca-surface-raised hover:bg-ca-surface-raised text-ca-text border border-ca-border/80 transition-colors font-medium"
             >
               <Layers className="w-3.5 h-3.5 text-purple-400" aria-hidden="true" />
               <span>{t('reasoning.viewDetailed')}</span>
@@ -139,7 +139,7 @@ export const ReasoningPage: React.FC<ReasoningPageProps> = ({
       />
 
       {/* Domain Navigation / Focus Switcher (Scroll & Focus only, never gates computation) */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-2 border-b border-slate-800/80">
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-2 border-b border-ca-border/80">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -150,8 +150,8 @@ export const ReasoningPage: React.FC<ReasoningPageProps> = ({
             }}
             className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
               focusedDomain === 'ALL'
-                ? 'bg-indigo-600 text-white shadow-sm'
-                : 'bg-slate-900/60 text-slate-400 hover:text-slate-200 border border-slate-800'
+                ? 'bg-ca-primary text-white shadow-sm'
+                : 'bg-ca-surface/60 text-ca-text-muted hover:text-ca-text border border-ca-border'
             }`}
           >
             <span>{t('reasoning.allDomains')}</span>
@@ -163,8 +163,8 @@ export const ReasoningPage: React.FC<ReasoningPageProps> = ({
             onClick={() => handleSelectDomain('CAREER')}
             className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
               focusedDomain === 'CAREER'
-                ? 'bg-indigo-600 text-white shadow-sm'
-                : 'bg-slate-900/60 text-slate-400 hover:text-slate-200 border border-slate-800'
+                ? 'bg-ca-primary text-white shadow-sm'
+                : 'bg-ca-surface/60 text-ca-text-muted hover:text-ca-text border border-ca-border'
             }`}
           >
             <Briefcase className="w-3.5 h-3.5" aria-hidden="true" />
@@ -177,8 +177,8 @@ export const ReasoningPage: React.FC<ReasoningPageProps> = ({
             onClick={() => handleSelectDomain('WEALTH')}
             className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
               focusedDomain === 'WEALTH'
-                ? 'bg-indigo-600 text-white shadow-sm'
-                : 'bg-slate-900/60 text-slate-400 hover:text-slate-200 border border-slate-800'
+                ? 'bg-ca-primary text-white shadow-sm'
+                : 'bg-ca-surface/60 text-ca-text-muted hover:text-ca-text border border-ca-border'
             }`}
           >
             <Coins className="w-3.5 h-3.5" aria-hidden="true" />
@@ -186,9 +186,9 @@ export const ReasoningPage: React.FC<ReasoningPageProps> = ({
           </button>
         </div>
 
-        <div className="hidden sm:flex items-center gap-2 text-xs font-mono-code text-slate-400">
+        <div className="hidden sm:flex items-center gap-2 text-xs font-mono-code text-ca-text-muted">
           <span>{t('reasoning.focus')}</span>
-          <span className="text-indigo-300 font-bold">
+          <span className="text-ca-primary font-bold">
             {focusedDomain === 'CAREER'
               ? t('reasoning.careerDomain')
               : focusedDomain === 'WEALTH'
@@ -202,22 +202,22 @@ export const ReasoningPage: React.FC<ReasoningPageProps> = ({
       <section
         id="section-cross-domain-evidence"
         aria-label={t('reasoning.evidence.ariaLabel')}
-        className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-5"
+        className="bg-ca-surface/70 border border-ca-border rounded-2xl p-6 space-y-5"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-ca-border/80">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-400">
               <Network className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-slate-100">{t('reasoning.evidence.title')}</h2>
-              <p className="text-xs text-slate-400">
+              <h2 className="text-base font-semibold text-ca-text">{t('reasoning.evidence.title')}</h2>
+              <p className="text-xs text-ca-text-muted">
                 {t('reasoning.evidence.description')}
               </p>
             </div>
           </div>
 
-          <span className="px-2.5 py-1 rounded-lg text-xs font-mono-code bg-slate-800/60 border border-slate-700/80 text-slate-300">
+          <span className="px-2.5 py-1 rounded-lg text-xs font-mono-code bg-ca-surface-raised/60 border border-ca-border/80 text-ca-text-muted">
             {t('reasoning.evidence.count', { count: dedupedEvidence.length })}
           </span>
         </div>
@@ -250,9 +250,9 @@ export const ReasoningPage: React.FC<ReasoningPageProps> = ({
         aria-label={t('reasoning.careerAria')}
         className="space-y-6 pt-2"
       >
-        <div className="flex items-center gap-2 pb-2 border-b border-slate-800">
-          <Briefcase className="w-5 h-5 text-indigo-400" aria-hidden="true" />
-          <h2 className="text-xl font-bold text-slate-100">{t('reasoning.career')}</h2>
+        <div className="flex items-center gap-2 pb-2 border-b border-ca-border">
+          <Briefcase className="w-5 h-5 text-ca-primary" aria-hidden="true" />
+          <h2 className="text-xl font-bold text-ca-text">{t('reasoning.career')}</h2>
         </div>
 
         <ReasoningHero hero={career.hero} />
@@ -270,11 +270,11 @@ export const ReasoningPage: React.FC<ReasoningPageProps> = ({
       <section
         id="section-wealth-reasoning"
         aria-label={t('reasoning.wealthAria')}
-        className="space-y-6 pt-6 border-t border-slate-800/80"
+        className="space-y-6 pt-6 border-t border-ca-border/80"
       >
-        <div className="flex items-center gap-2 pb-2 border-b border-slate-800">
+        <div className="flex items-center gap-2 pb-2 border-b border-ca-border">
           <Coins className="w-5 h-5 text-amber-400" aria-hidden="true" />
-          <h2 className="text-xl font-bold text-slate-100">{t('reasoning.wealth')}</h2>
+          <h2 className="text-xl font-bold text-ca-text">{t('reasoning.wealth')}</h2>
         </div>
 
         <ReasoningHero hero={wealth.hero} />

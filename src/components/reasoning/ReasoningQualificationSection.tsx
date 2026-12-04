@@ -17,19 +17,19 @@ export const ReasoningQualificationSection: React.FC<ReasoningQualificationSecti
   const hasQualifications = qualifications && qualifications.length > 0;
 
   return (
-    <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
+    <div className="bg-ca-surface/70 border border-ca-border rounded-2xl p-6 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-ca-border/80">
         <div className="flex items-center gap-2.5">
           <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400">
             <AlertTriangle className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-slate-100">{t('reasoning.detail.qualificationsTitle')}</h2>
-            <p className="text-xs text-slate-400">{t('reasoning.detail.qualificationsDescription')}</p>
+            <h2 className="text-base font-semibold text-ca-text">{t('reasoning.detail.qualificationsTitle')}</h2>
+            <p className="text-xs text-ca-text-muted">{t('reasoning.detail.qualificationsDescription')}</p>
           </div>
         </div>
 
-        <span className="px-2.5 py-1 rounded-lg text-xs font-mono-code bg-slate-800/60 border border-slate-700/80 text-slate-300">
+        <span className="px-2.5 py-1 rounded-lg text-xs font-mono-code bg-ca-surface-raised/60 border border-ca-border/80 text-ca-text-muted">
           {t(qualifications.length === 1 ? 'reasoning.detail.conditionCount' : 'reasoning.detail.conditionsCount', { count: qualifications.length })}
         </span>
       </div>
@@ -43,17 +43,17 @@ export const ReasoningQualificationSection: React.FC<ReasoningQualificationSecti
             return (
               <div
                 key={`${q.type}_${idx}`}
-                className="bg-slate-950/60 border border-slate-800/80 rounded-xl p-4 space-y-2"
+                className="bg-ca-bg/60 border border-ca-border/80 rounded-xl p-4 space-y-2"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-mono-code font-bold uppercase text-slate-200">
+                  <span className="text-xs font-mono-code font-bold uppercase text-ca-text">
                     {q.type.replace(/_/g, ' ')}
                   </span>
                   <span className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${severityClass}`}>
                     {formattedSeverity}
                   </span>
                 </div>
-                <p className="text-xs text-slate-300 leading-relaxed font-sans">
+                <p className="text-xs text-ca-text-muted leading-relaxed font-sans">
                   {q.description}
                 </p>
               </div>
@@ -61,7 +61,7 @@ export const ReasoningQualificationSection: React.FC<ReasoningQualificationSecti
           })}
         </div>
       ) : (
-        <div className="flex items-center gap-2 text-xs text-slate-400 bg-slate-950/40 p-3 rounded-xl border border-slate-800/60">
+        <div className="flex items-center gap-2 text-xs text-ca-text-muted bg-ca-bg/40 p-3 rounded-xl border border-ca-border/60">
           <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
           <span>{t('reasoning.detail.noQualifications')}</span>
         </div>

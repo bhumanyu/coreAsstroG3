@@ -15,45 +15,45 @@ export const CareerPromiseSection: React.FC<CareerPromiseSectionProps> = ({ prom
   const formattedConfidence = enumLabel(tEnum, 'productConfidence', promise.confidence);
 
   return (
-    <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
+    <div className="bg-ca-surface/70 border border-ca-border rounded-2xl p-6 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-ca-border/80">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">
+          <div className="p-2 rounded-xl bg-ca-primary/10 border border-ca-primary/20 text-ca-primary">
             <Briefcase className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-slate-100">{t('ui.promise.title')}</h2>
-            <p className="text-xs text-slate-400">{t('ui.promise.description')}</p>
-            <p className="text-xs text-slate-500">{t('ui.promise.strengthDisclaimer')}</p>
+            <h2 className="text-base font-semibold text-ca-text">{t('ui.promise.title')}</h2>
+            <p className="text-xs text-ca-text-muted">{t('ui.promise.description')}</p>
+            <p className="text-xs text-ca-text-muted">{t('ui.promise.strengthDisclaimer')}</p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs text-slate-400">{t('ui.promise.strengthLabel')}</span>
-          <span className="px-2.5 py-1 rounded-lg text-xs font-semibold uppercase tracking-wider bg-indigo-950/60 border border-indigo-800/80 text-indigo-300">
+          <span className="text-xs text-ca-text-muted">{t('ui.promise.strengthLabel')}</span>
+          <span className="px-2.5 py-1 rounded-lg text-xs font-semibold uppercase tracking-wider bg-ca-primary-soft/60 border border-ca-primary/80 text-ca-primary">
             {formattedStrength}
           </span>
-          <span className="px-2.5 py-1 rounded-lg text-xs font-mono-code bg-slate-800/60 border border-slate-700/80 text-slate-300">
+          <span className="px-2.5 py-1 rounded-lg text-xs font-mono-code bg-ca-surface-raised/60 border border-ca-border/80 text-ca-text-muted">
             {formattedConfidence}
           </span>
         </div>
       </div>
 
       {promise.headline && (
-        <h3 className="text-sm font-semibold text-slate-200">
+        <h3 className="text-sm font-semibold text-ca-text">
           {promise.headline}
         </h3>
       )}
 
       {promise.statement && (
-        <p className="text-xs text-slate-300 leading-relaxed font-sans">
+        <p className="text-xs text-ca-text-muted leading-relaxed font-sans">
           {promise.statement}
         </p>
       )}
 
       {promise.manifestations.length > 0 && (
         <div className="pt-2 space-y-2">
-          <div className="flex items-center gap-1.5 text-xs font-mono-code uppercase tracking-wider text-slate-400">
+          <div className="flex items-center gap-1.5 text-xs font-mono-code uppercase tracking-wider text-ca-text-muted">
             <Award className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
             <span>{t('ui.promise.manifestations')}</span>
           </div>
@@ -61,7 +61,7 @@ export const CareerPromiseSection: React.FC<CareerPromiseSectionProps> = ({ prom
             {promise.manifestations.map((manifestation, idx) => (
               <span
                 key={`${manifestation}-${idx}`}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs bg-slate-950/60 border border-slate-800 text-slate-200"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs bg-ca-bg/60 border border-ca-border text-ca-text"
               >
                 <CheckCircle2 className="w-3 h-3 text-emerald-400" aria-hidden="true" />
                 {manifestation}

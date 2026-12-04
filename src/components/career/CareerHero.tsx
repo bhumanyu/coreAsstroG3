@@ -26,8 +26,8 @@ export const CareerHero: React.FC<CareerHeroProps> = ({ hero }) => {
         description={t('ui.hero.description')}
       >
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-xs font-mono-code">
-            <ShieldCheck className="w-3.5 h-3.5 text-indigo-400" aria-hidden="true" />
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-ca-primary/10 border border-ca-primary/20 text-ca-primary text-xs font-mono-code">
+            <ShieldCheck className="w-3.5 h-3.5 text-ca-primary" aria-hidden="true" />
             <span>{enumLabel(tEnum, 'productConfidence', hero.confidence)}</span>
           </div>
           {warnings.length > 0 && (
@@ -46,35 +46,35 @@ export const CareerHero: React.FC<CareerHeroProps> = ({ hero }) => {
         aria-label={t('ui.hero.chartPositions')}
         className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1 pb-2"
       >
-        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/60 border border-slate-800 text-xs text-slate-300">
-          <Compass className="w-4 h-4 text-indigo-400 shrink-0" aria-hidden="true" />
+        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-ca-surface/60 border border-ca-border text-xs text-ca-text-muted">
+          <Compass className="w-4 h-4 text-ca-primary shrink-0" aria-hidden="true" />
           <div className="truncate">
-            <span className="text-slate-400 block text-[10px] uppercase font-mono-code">{t('ui.hero.ascendant')}</span>
-            <span className="font-semibold text-slate-200">{ascendant}</span>
+            <span className="text-ca-text-muted block text-[10px] uppercase font-mono-code">{t('ui.hero.ascendant')}</span>
+            <span className="font-semibold text-ca-text">{ascendant}</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/60 border border-slate-800 text-xs text-slate-300">
+        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-ca-surface/60 border border-ca-border text-xs text-ca-text-muted">
           <Moon className="w-4 h-4 text-sky-400 shrink-0" aria-hidden="true" />
           <div className="truncate">
-            <span className="text-slate-400 block text-[10px] uppercase font-mono-code">{t('ui.hero.moonSign')}</span>
-            <span className="font-semibold text-slate-200">{moon}</span>
+            <span className="text-ca-text-muted block text-[10px] uppercase font-mono-code">{t('ui.hero.moonSign')}</span>
+            <span className="font-semibold text-ca-text">{moon}</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/60 border border-slate-800 text-xs text-slate-300">
+        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-ca-surface/60 border border-ca-border text-xs text-ca-text-muted">
           <Sun className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
           <div className="truncate">
-            <span className="text-slate-400 block text-[10px] uppercase font-mono-code">{t('ui.hero.sunSign')}</span>
-            <span className="font-semibold text-slate-200">{sun}</span>
+            <span className="text-ca-text-muted block text-[10px] uppercase font-mono-code">{t('ui.hero.sunSign')}</span>
+            <span className="font-semibold text-ca-text">{sun}</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/60 border border-slate-800 text-xs text-slate-300">
+        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-ca-surface/60 border border-ca-border text-xs text-ca-text-muted">
           <Star className="w-4 h-4 text-purple-400 shrink-0" aria-hidden="true" />
           <div className="truncate">
-            <span className="text-slate-400 block text-[10px] uppercase font-mono-code">{t('ui.hero.nakshatra')}</span>
-            <span className="font-semibold text-slate-200">{nakshatra}</span>
+            <span className="text-ca-text-muted block text-[10px] uppercase font-mono-code">{t('ui.hero.nakshatra')}</span>
+            <span className="font-semibold text-ca-text">{nakshatra}</span>
           </div>
         </div>
       </div>

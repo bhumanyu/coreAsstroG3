@@ -17,16 +17,16 @@ export const WealthActivationSection: React.FC<WealthActivationSectionProps> = (
   const availabilityClass = getAvailabilityBadgeClass(activation.status);
 
   return (
-    <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-4">
+    <div className="bg-ca-surface/70 border border-ca-border rounded-2xl p-6 space-y-4">
       {/* Section Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-ca-border/80">
         <div className="flex items-center gap-2.5">
           <div className="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
             <Coins className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-slate-100">Wealth Activation</h2>
-            <p className="text-xs text-slate-400">
+            <h2 className="text-base font-semibold text-ca-text">Wealth Activation</h2>
+            <p className="text-xs text-ca-text-muted">
               Financial asset activation, gains, and capital accumulation timing
             </p>
           </div>
@@ -43,7 +43,7 @@ export const WealthActivationSection: React.FC<WealthActivationSectionProps> = (
 
       {/* Synthesis Statement */}
       {activation.statement && (
-        <p className="text-xs text-slate-300 leading-relaxed font-sans bg-slate-950/50 p-4 rounded-xl border border-slate-800/70">
+        <p className="text-xs text-ca-text-muted leading-relaxed font-sans bg-ca-bg/50 p-4 rounded-xl border border-ca-border/70">
           {activation.statement}
         </p>
       )}
@@ -56,7 +56,7 @@ export const WealthActivationSection: React.FC<WealthActivationSectionProps> = (
           ))}
         </div>
       ) : !activation.statement ? (
-        <div className="p-6 rounded-xl bg-slate-950/40 border border-slate-800/60 text-center text-xs text-slate-400">
+        <div className="p-6 rounded-xl bg-ca-bg/40 border border-ca-border/60 text-center text-xs text-ca-text-muted">
           Wealth dasha activation data unavailable for current chart date.
         </div>
       ) : null}
