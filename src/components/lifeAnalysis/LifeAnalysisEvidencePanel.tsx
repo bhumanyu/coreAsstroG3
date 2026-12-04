@@ -303,7 +303,7 @@ export const LifeAnalysisEvidencePanel: React.FC<LifeAnalysisEvidencePanelProps>
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-semibold bg-ca-surface-raised hover:bg-ca-surface-raised text-ca-text transition-colors focus:outline-none focus:ring-2 focus:ring-ca-primary"
+            className="px-4 py-2 rounded-xl text-xs font-semibold bg-ca-surface-raised hover:bg-ca-surface-hover text-ca-text transition-colors focus:outline-none focus:ring-2 focus:ring-ca-primary"
           >
             Close evidence
           </button>

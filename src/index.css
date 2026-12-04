@@ -38,9 +38,11 @@
   --color-ca-bg: var(--ca-bg);
   --color-ca-surface: var(--ca-surface);
   --color-ca-surface-raised: var(--ca-surface-raised);
+  --color-ca-surface-hover: var(--ca-surface-hover);
   --color-ca-text: var(--ca-text);
   --color-ca-text-muted: var(--ca-text-muted);
   --color-ca-border: var(--ca-border);
+  --color-ca-border-hover: var(--ca-border-hover);
   --color-ca-primary: var(--ca-primary);
   --color-ca-primary-soft: var(--ca-primary-soft);
   --color-ca-gold: var(--ca-gold);
@@ -87,9 +89,11 @@
   --ca-bg: #080d1b;
   --ca-surface: #111a30;
   --ca-surface-raised: #18233b;
+  --ca-surface-hover: #202d47;
   --ca-text: #f3f4f6;
   --ca-text-muted: #a3aec2;
   --ca-border: #26334d;
+  --ca-border-hover: #3a4b69;
   --ca-primary: #9a8afb;
   --ca-primary-soft: #29234e;
   --ca-gold: #d6b76d;
@@ -135,9 +139,11 @@
   --ca-bg: #f7f6f2;
   --ca-surface: #ffffff;
   --ca-surface-raised: #f0efea;
+  --ca-surface-hover: #e8e7e1;
   --ca-text: #182033;
   --ca-text-muted: #657086;
   --ca-border: #e2e4e8;
+  --ca-border-hover: #c2c7d0;
   --ca-primary: #6755ce;
   --ca-primary-soft: #efedff;
   --ca-gold: #a77e32;

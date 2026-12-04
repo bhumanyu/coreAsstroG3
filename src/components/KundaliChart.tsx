@@ -333,7 +333,7 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
                     className={`relative p-2 rounded-lg border flex flex-col justify-between transition-all overflow-hidden ${
                       isLagna
                         ? 'bg-ca-primary-soft/80 border-ca-primary/80 ring-1 ring-ca-primary/50'
-                        : 'bg-ca-bg/80 border-ca-border hover:border-ca-border'
+                        : 'bg-ca-bg/80 border-ca-border hover:border-ca-border-hover'
                     }`}
                   >
                     {/* Sign Header */}

@@ -150,7 +150,7 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
             <button
               onClick={() => setShowTechnicalDetails(!showTechnicalDetails)}
               aria-expanded={showTechnicalDetails}
-              className="flex items-center gap-1.5 text-xs text-ca-text-muted hover:text-ca-text-muted transition-colors"
+              className="flex items-center gap-1.5 text-xs text-ca-text-muted hover:text-ca-text transition-colors"
             >
               {showTechnicalDetails ? (
                 <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
@@ -190,7 +190,7 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
                 onClick={() => onDomainToggle(d)}
                 className={`px-2.5 py-1 rounded text-xs font-mono-code transition-colors ${domainToggle === d
                   ? 'bg-ca-primary text-white border border-ca-primary/30'
-                  : 'bg-ca-surface-raised text-ca-text-muted hover:bg-ca-surface-raised border border-ca-border/60'
+                  : 'bg-ca-surface-raised text-ca-text-muted hover:bg-ca-surface-hover border border-ca-border/60'
                   }`}
               >
                 {d}

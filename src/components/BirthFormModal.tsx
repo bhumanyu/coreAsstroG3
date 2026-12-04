@@ -472,7 +472,7 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
                         <button
                           type="button"
                           onClick={() => applyBirthDetails(profile.birthDetails)}
-                          className="flex-1 min-w-0 rounded-lg border border-ca-border/60 dark:border-ca-border/60 light:border-ca-border bg-ca-surface-raised/60 dark:bg-ca-surface-raised/60 light:bg-ca-surface-raised hover:bg-ca-surface-raised dark:hover:bg-slate-750 light:hover:bg-ca-surface-raised hover:border-ca-primary/50 px-3 py-2 text-left text-xs font-medium text-ca-text dark:text-ca-text light:text-ca-text transition-colors cursor-pointer truncate"
+                          className="flex-1 min-w-0 rounded-lg border border-ca-border/60 dark:border-ca-border/60 light:border-ca-border bg-ca-surface-raised/60 dark:bg-ca-surface-raised/60 light:bg-ca-surface-raised hover:bg-ca-surface-hover dark:hover:bg-slate-750 light:hover:bg-ca-surface-hover hover:border-ca-primary/50 px-3 py-2 text-left text-xs font-medium text-ca-text dark:text-ca-text light:text-ca-text transition-colors cursor-pointer truncate"
                         >
                           {profile.label}
                         </button>
@@ -568,7 +568,7 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
                         <button
                           type="button"
                           onClick={() => { setTimeZone(browserTimeZone); setTimeZoneSource('USER'); setSelectedAmbiguousInstant(''); }}
-                          className="font-medium text-ca-primary underline underline-offset-2 hover:text-ca-primary light:text-ca-primary light:hover:text-ca-primary cursor-pointer"
+                          className="font-medium text-ca-primary underline underline-offset-2 hover:text-ca-primary/80 light:text-ca-primary light:hover:text-ca-primary/80 cursor-pointer"
                         >
                           {tDateTime('useBrowserTimeZone')}
                         </button>
@@ -713,7 +713,7 @@ export const BirthFormModal: React.FC<BirthFormModalProps> = ({
                   <button
                     type="button"
                     onClick={onClose}
-                    className="px-4 py-2 bg-ca-surface-raised/80 hover:bg-ca-surface-raised dark:bg-ca-surface-raised/80 dark:hover:bg-ca-surface-raised light:bg-ca-surface-raised light:hover:bg-ca-surface-raised border border-ca-border/80 dark:border-ca-border/80 light:border-ca-border rounded-xl text-xs font-medium text-ca-text-muted dark:text-ca-text-muted light:text-ca-text-muted transition-colors cursor-pointer"
+                    className="px-4 py-2 bg-ca-surface-raised/80 hover:bg-ca-surface-hover dark:bg-ca-surface-raised/80 dark:hover:bg-ca-surface-hover light:bg-ca-surface-raised light:hover:bg-ca-surface-hover border border-ca-border/80 dark:border-ca-border/80 light:border-ca-border rounded-xl text-xs font-medium text-ca-text-muted dark:text-ca-text-muted light:text-ca-text-muted transition-colors cursor-pointer"
                   >
                     {tCommon('cancel')}
                   </button>

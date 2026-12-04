@@ -26,7 +26,7 @@ export const CareerEvidenceSection: React.FC<CareerEvidenceSectionProps> = ({ ev
           <span className="px-2.5 py-1 rounded-lg text-xs bg-ca-surface-raised/60 border border-ca-border/80 text-ca-text-muted">
             {evidence.length} {t(evidence.length === 1 ? 'ui.evidence.rule' : 'ui.evidence.rules')}
           </span>
-          {onOpenReasoning && <button type="button" onClick={onOpenReasoning} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-ca-primary hover:text-ca-primary bg-ca-primary/10 hover:bg-ca-primary/20 border border-ca-primary/30 transition-colors cursor-pointer"><span>{t('ui.evidence.explore')}</span><ArrowRight className="w-3.5 h-3.5" aria-hidden="true" /></button>}
+          {onOpenReasoning && <button type="button" onClick={onOpenReasoning} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-ca-primary hover:text-ca-primary/80 bg-ca-primary/10 hover:bg-ca-primary/20 border border-ca-primary/30 transition-colors cursor-pointer"><span>{t('ui.evidence.explore')}</span><ArrowRight className="w-3.5 h-3.5" aria-hidden="true" /></button>}
         </div>
       </div>
 

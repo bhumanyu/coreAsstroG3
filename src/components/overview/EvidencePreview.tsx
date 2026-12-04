@@ -42,7 +42,7 @@ export const EvidencePreview: React.FC<EvidencePreviewProps> = ({
         <button
           type="button"
           onClick={onOpenReasoning}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-ca-primary hover:bg-ca-primary text-white text-xs font-semibold shadow-sm transition-colors shrink-0 cursor-pointer group"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-ca-primary hover:bg-ca-primary/90 text-white text-xs font-semibold shadow-sm transition-colors shrink-0 cursor-pointer group"
         >
           <GitFork className="w-4 h-4" aria-hidden="true" />
           <span>{t('evidence.explore')}</span>

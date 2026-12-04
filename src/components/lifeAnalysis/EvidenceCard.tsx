@@ -109,7 +109,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
 
       {/* "Why is this relevant?" Disclosure */}
       <details className="group/details pt-2 border-t border-ca-border/60">
-        <summary className="text-[11px] text-ca-primary hover:text-ca-primary cursor-pointer select-none flex items-center gap-1 font-medium transition-colors list-none">
+        <summary className="text-[11px] text-ca-primary hover:text-ca-primary/80 cursor-pointer select-none flex items-center gap-1 font-medium transition-colors list-none">
           <ChevronRight className="w-3.5 h-3.5 transition-transform duration-200 group-open/details:rotate-90 text-ca-primary" aria-hidden="true" />
           <span>Why is this relevant?</span>
         </summary>

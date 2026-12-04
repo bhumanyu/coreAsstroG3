@@ -164,7 +164,7 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
                     : 'cursor-pointer',
                   active
                     ? 'border-ca-primary/60 bg-ca-primary/10 text-ca-primary'
-                    : 'border-ca-border bg-ca-bg/50 text-ca-text-muted hover:border-ca-border hover:text-ca-text'
+                    : 'border-ca-border bg-ca-bg/50 text-ca-text-muted hover:border-ca-border-hover hover:text-ca-text'
                 ].join(' ')}
               >
                 <div className="flex items-center justify-between gap-2">

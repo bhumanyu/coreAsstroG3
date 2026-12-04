@@ -136,7 +136,7 @@ export const ThemeEvidenceItem: React.FC<ThemeEvidenceItemProps> = ({
         id={`${id || evidence.id}-technical`}
         className="pt-1 text-[11px] text-ca-text-muted group"
       >
-        <summary className="cursor-pointer font-mono-code text-[10px] text-ca-text-muted hover:text-ca-text-muted flex items-center gap-1 select-none">
+        <summary className="cursor-pointer font-mono-code text-[10px] text-ca-text-muted hover:text-ca-text flex items-center gap-1 select-none">
           <ChevronRight className="w-3 h-3 group-open:rotate-90 transition-transform" />
           {t('fullNatal.components.themeEvidence.technicalRuleDetails', { ruleId: evidence.ruleId })}
         </summary>

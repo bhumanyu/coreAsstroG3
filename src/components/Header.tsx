@@ -62,7 +62,7 @@ export const BirthContextButton: React.FC<BirthContextButtonProps> = ({ birthCon
       data-longitude={birthDetails?.longitude}
       data-ayanamsa={birthDetails?.ayanamsa ?? birthContext?.ayanamsa}
       onClick={onOpenBirthForm}
-      className="flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-ca-border/80 bg-ca-surface-raised/80 px-3 py-1.5 text-xs text-ca-text-muted shadow-sm transition-all hover:border-ca-primary/50 hover:bg-ca-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ca-primary dark:border-ca-border/80 dark:bg-ca-surface-raised/80 dark:text-ca-text-muted light:border-ca-border light:bg-ca-surface-raised light:text-ca-text-muted light:hover:bg-ca-surface-raised"
+      className="flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-ca-border/80 bg-ca-surface-raised/80 px-3 py-1.5 text-xs text-ca-text-muted shadow-sm transition-all hover:border-ca-primary/50 hover:bg-ca-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ca-primary dark:border-ca-border/80 dark:bg-ca-surface-raised/80 dark:text-ca-text-muted light:border-ca-border light:bg-ca-surface-raised light:text-ca-text-muted light:hover:bg-ca-surface-hover"
       title={t('editBirthDetails')}>
       <Calendar className="w-3.5 h-3.5 text-ca-primary dark:text-ca-primary light:text-ca-primary shrink-0" aria-hidden="true" />
       <span className="font-medium text-ca-text dark:text-ca-text light:text-ca-text">{birthContext?.name || tCommon('birthChart')}</span>

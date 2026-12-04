@@ -21,7 +21,7 @@ const variantStyles: Record<ButtonVariant, string> = {
   primary:
     'bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-medium shadow-md shadow-indigo-500/25 border border-ca-primary/30 dark:border-ca-primary/30 active:shadow-sm',
   secondary:
-    'bg-ca-surface-raised/90 hover:bg-ca-surface-raised text-ca-text border border-ca-border/80 hover:border-ca-border shadow-sm dark:bg-ca-surface-raised/90 dark:text-ca-text dark:border-ca-border light:bg-ca-surface-raised light:text-ca-text light:border-ca-border light:hover:bg-ca-surface-raised',
+    'bg-ca-surface-raised/90 hover:bg-ca-surface-hover text-ca-text border border-ca-border/80 hover:border-ca-border-hover shadow-sm dark:bg-ca-surface-raised/90 dark:text-ca-text dark:border-ca-border dark:hover:bg-ca-surface-hover dark:hover:border-ca-border-hover light:bg-ca-surface-raised light:text-ca-text light:border-ca-border light:hover:bg-ca-surface-hover light:hover:border-ca-border-hover',
   ghost:
     'bg-transparent hover:bg-ca-surface-raised/60 text-ca-text-muted hover:text-ca-text dark:text-ca-text-muted dark:hover:bg-ca-surface-raised/60 dark:hover:text-ca-text light:text-ca-text-muted light:hover:bg-ca-surface-raised light:hover:text-ca-text border border-transparent',
   outline:

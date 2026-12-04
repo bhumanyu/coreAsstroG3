@@ -55,7 +55,7 @@ export const DashaEvidenceSection: React.FC<DashaEvidenceSectionProps> = ({
             <button
               type="button"
               onClick={onOpenReasoning}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-ca-primary hover:text-ca-primary bg-ca-primary/10 hover:bg-ca-primary/20 border border-ca-primary/30 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-ca-primary hover:text-ca-primary/80 bg-ca-primary/10 hover:bg-ca-primary/20 border border-ca-primary/30 transition-colors cursor-pointer"
             >
               <span>Explore Reasoning Graph</span>
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

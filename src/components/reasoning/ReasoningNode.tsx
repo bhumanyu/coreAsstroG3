@@ -120,7 +120,7 @@ export const ReasoningNode: React.FC<ReasoningNodeProps> = ({ node, stepNumber }
   const badge = resolveNodeBadge(node, t);
 
   return (
-    <div className="relative flex items-start gap-4 p-4 rounded-xl bg-ca-bg/60 border border-ca-border/80 hover:border-ca-border/80 transition-colors">
+    <div className="relative flex items-start gap-4 p-4 rounded-xl bg-ca-bg/60 border border-ca-border/80 hover:border-ca-border-hover transition-colors">
       <div className="flex flex-col items-center shrink-0">
         <div className="w-8 h-8 rounded-full bg-ca-primary/10 border border-ca-primary/30 flex items-center justify-center text-xs font-mono-code font-bold text-ca-primary">
           {stepNumber !== undefined ? String(stepNumber).padStart(2, '0') : getNodeIcon(node.type)}

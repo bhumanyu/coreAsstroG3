@@ -43,7 +43,7 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({ report }) => {
         <div className="flex items-center gap-3 shrink-0 print-hidden">
           <button
             onClick={handlePrint}
-            className="flex items-center gap-2 px-4 py-2 bg-ca-primary hover:bg-ca-primary text-white font-medium text-xs rounded-xl shadow-lg shadow-indigo-600/20 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-ca-primary"
+            className="flex items-center gap-2 px-4 py-2 bg-ca-primary hover:bg-ca-primary/90 text-white font-medium text-xs rounded-xl shadow-lg shadow-indigo-600/20 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-ca-primary"
             title={t('fullNatal.printReport')}
           >
             <Printer className="w-4 h-4" />

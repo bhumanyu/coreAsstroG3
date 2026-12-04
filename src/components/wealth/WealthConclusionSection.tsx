@@ -127,7 +127,7 @@ export const WealthConclusionSection: React.FC<WealthConclusionSectionProps> = (
           <button
             type="button"
             onClick={onOpenReasoning}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-ca-text-muted hover:text-ca-text bg-ca-surface-raised/80 hover:bg-ca-surface-raised/80 border border-ca-border/80 transition-colors light:bg-ca-surface-raised light:border-ca-border light:text-ca-text-muted light:hover:bg-ca-surface-raised light:hover:text-ca-text"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-ca-text-muted hover:text-ca-text bg-ca-surface-raised/80 hover:bg-ca-surface-hover border border-ca-border/80 transition-colors light:bg-ca-surface-raised light:border-ca-border light:text-ca-text-muted light:hover:bg-ca-surface-hover light:hover:text-ca-text"
           >
             <GitFork className="w-3.5 h-3.5 text-ca-primary" aria-hidden="true" />
             <span>{t('ui.conclusion.traceReasoning')}</span>

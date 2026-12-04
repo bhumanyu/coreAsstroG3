@@ -99,13 +99,13 @@ export const GocharaTransitView: React.FC<GocharaTransitViewProps> = ({ horoscop
               </button>
               <button
                 onClick={() => setPresetDate(6)}
-                className="px-2 py-1 bg-ca-surface-raised hover:bg-ca-surface-raised text-ca-text-muted border border-ca-border rounded transition-colors cursor-pointer"
+                className="px-2 py-1 bg-ca-surface-raised hover:bg-ca-surface-hover text-ca-text-muted border border-ca-border rounded transition-colors cursor-pointer"
               >
                 {t('sixMonths')}
               </button>
               <button
                 onClick={() => setPresetDate(12)}
-                className="px-2 py-1 bg-ca-surface-raised hover:bg-ca-surface-raised text-ca-text-muted border border-ca-border rounded transition-colors cursor-pointer"
+                className="px-2 py-1 bg-ca-surface-raised hover:bg-ca-surface-hover text-ca-text-muted border border-ca-border rounded transition-colors cursor-pointer"
               >
                 {t('oneYear')}
               </button>

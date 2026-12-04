@@ -147,7 +147,7 @@ export const EvidenceConfidencePanel: React.FC<EvidenceConfidencePanelProps> = (
                         <ul className="flex flex-wrap gap-1.5">
                           {item.resolvedRelatedEvidence.map(related => (
                             <li key={related.id}>
-                              <a href={`#d03-evidence-${encodeURIComponent(related.id)}`} className="rounded border border-ca-border px-2 py-1 text-ca-primary hover:text-ca-primary focus:outline-none focus:ring-2 focus:ring-ca-primary">
+                              <a href={`#d03-evidence-${encodeURIComponent(related.id)}`} className="rounded border border-ca-border px-2 py-1 text-ca-primary hover:text-ca-primary/80 focus:outline-none focus:ring-2 focus:ring-ca-primary">
                                 {related.title}
                               </a>
                             </li>

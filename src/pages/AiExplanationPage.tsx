@@ -57,7 +57,7 @@ export const AiExplanationPage: React.FC<AiExplanationPageProps> = ({
               <button
                 type="button"
                 onClick={onRetry}
-                className="inline-flex items-center gap-2 px-4 py-2 text-sm bg-ca-primary hover:bg-ca-primary text-white rounded-lg transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 text-sm bg-ca-primary hover:bg-ca-primary/90 text-white rounded-lg transition-colors cursor-pointer"
               >
                 <RefreshCw className="w-4 h-4" />
                 <span>{t('ai.retry')}</span>

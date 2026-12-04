@@ -147,7 +147,7 @@ export const DomainSummaryCard: React.FC<DomainSummaryCardProps> = ({
           <button
             type="button"
             onClick={onOpen}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-ca-primary hover:text-ca-primary transition-colors cursor-pointer group"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-ca-primary hover:text-ca-primary/80 transition-colors cursor-pointer group"
           >
             <span>{t(isCareer ? 'domain.exploreCareer' : 'domain.exploreWealth')}</span>
             <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />

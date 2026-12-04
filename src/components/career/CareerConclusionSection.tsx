@@ -59,7 +59,7 @@ export const CareerConclusionSection: React.FC<CareerConclusionSectionProps> = (
           </span>
         </div>
         {onOpenReasoning && (
-          <button type="button" onClick={onOpenReasoning} className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-medium text-ca-primary hover:text-ca-primary bg-ca-primary/20 hover:bg-ca-primary/30 border border-ca-primary/40 transition-colors cursor-pointer">
+          <button type="button" onClick={onOpenReasoning} className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-medium text-ca-primary hover:text-ca-primary/80 bg-ca-primary/20 hover:bg-ca-primary/30 border border-ca-primary/40 transition-colors cursor-pointer">
             <Network className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{t('ui.conclusion.traceReasoning')}</span>
             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

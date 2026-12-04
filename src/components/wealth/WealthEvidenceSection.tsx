@@ -61,7 +61,7 @@ export const WealthEvidenceSection: React.FC<WealthEvidenceSectionProps> = ({
           return (
             <div
               key={item.id}
-              className="p-4 rounded-xl bg-ca-bg/60 border border-ca-border space-y-2 hover:border-ca-border/80 transition-colors light:bg-ca-surface light:border-ca-border light:hover:border-ca-border"
+              className="p-4 rounded-xl bg-ca-bg/60 border border-ca-border space-y-2 hover:border-ca-border-hover transition-colors light:bg-ca-surface light:border-ca-border light:hover:border-ca-border-hover"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">

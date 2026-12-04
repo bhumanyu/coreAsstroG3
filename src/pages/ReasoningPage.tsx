@@ -102,7 +102,7 @@ export const ReasoningPage: React.FC<ReasoningPageProps> = ({
               type="button"
               id="nav-link-career"
               onClick={() => onNavigate('career')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-ca-surface-raised hover:bg-ca-surface-raised text-ca-text border border-ca-border/80 transition-colors font-medium"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-ca-surface-raised hover:bg-ca-surface-hover text-ca-text border border-ca-border/80 transition-colors font-medium"
             >
               <Briefcase className="w-3.5 h-3.5 text-blue-400" aria-hidden="true" />
               <span>{t('reasoning.viewCareer')}</span>
@@ -112,7 +112,7 @@ export const ReasoningPage: React.FC<ReasoningPageProps> = ({
               type="button"
               id="nav-link-dasha"
               onClick={() => onNavigate('dasha')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-ca-surface-raised hover:bg-ca-surface-raised text-ca-text border border-ca-border/80 transition-colors font-medium"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-ca-surface-raised hover:bg-ca-surface-hover text-ca-text border border-ca-border/80 transition-colors font-medium"
             >
               <Clock className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
               <span>{t('reasoning.viewDasha')}</span>
@@ -122,7 +122,7 @@ export const ReasoningPage: React.FC<ReasoningPageProps> = ({
               type="button"
               id="nav-link-detailed"
               onClick={() => onNavigate('detailed')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-ca-surface-raised hover:bg-ca-surface-raised text-ca-text border border-ca-border/80 transition-colors font-medium"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-ca-surface-raised hover:bg-ca-surface-hover text-ca-text border border-ca-border/80 transition-colors font-medium"
             >
               <Layers className="w-3.5 h-3.5 text-purple-400" aria-hidden="true" />
               <span>{t('reasoning.viewDetailed')}</span>
