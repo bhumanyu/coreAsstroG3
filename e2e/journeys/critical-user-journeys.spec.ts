@@ -22,11 +22,12 @@ async function goToOverview(page: Page): Promise<void> {
     const dialogText = await page.getByRole('dialog').innerText().catch(() => '<unavailable>');
     throw new Error(`Birth dialog did not close. Dialog content:\n${dialogText}`, { cause: error });
   }
-  const analysisHeading = page.getByRole('heading', { name: 'Unified Life Domain Analysis' });
-  if (!(await analysisHeading.isVisible())) {
+  const overviewPage = page.getByTestId('overview-page');
+  if (!(await overviewPage.isVisible())) {
     await page.getByRole('button', { name: 'View full chart summary' }).click();
-    await expect(analysisHeading).toBeVisible({ timeout: 120_000 });
+    await expect(overviewPage).toBeVisible({ timeout: 120_000 });
   }
+  await expect(overviewPage.getByRole('heading', { name: 'Unified Life Domain Analysis' })).toBeVisible();
   const chartContext = page.getByTestId('birth-context');
   await expect(chartContext).toBeVisible();
   await expect(chartContext).toHaveAttribute('data-chart-name', /.+/);
