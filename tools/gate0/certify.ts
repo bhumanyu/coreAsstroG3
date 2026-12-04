@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url';
 import {
   buildCertificationManifest,
   gitHead,
+  semanticFixtureHash,
   sha256File
 } from './lib/certificationManifest.ts';
 import {
@@ -14,6 +15,11 @@ import {
   aggregateCertificationStatus,
   certificationReportSha256
 } from './lib/certificationReport.ts';
+import {
+  evaluateCertificationApproval,
+  type ReleasePolicyApprovalConfig
+} from './lib/certificationApproval.ts';
+import { evaluateCertificationGates } from './lib/gateEvaluation.ts';
 import { repoRoot } from './lib/util.ts';
 
 const root = repoRoot();
@@ -51,12 +57,6 @@ const discoveredIds = (parity as { discoveredFixtureIds?: readonly string[] }).d
 const resultIds = (parity as { resultFixtures?: readonly { fixtureId: string; status: 'PASS' | 'FAIL' | 'INCOMPLETE' | 'BLOCKED' | 'NOT_RUN' }[] }).resultFixtures ?? [];
 const inventory = accountInventory(requiredIds, discoveredIds, resultIds);
 const parityStatus = parity.status;
-const finalStatus = aggregateCertificationStatus([
-  parityStatus,
-  inventory.missingIds.length || inventory.unexpectedIds.length || inventory.duplicateIds.length
-    ? 'INCOMPLETE'
-    : 'PASS'
-]);
 
 const fixtureBundle = join(root, 'artifacts/release', `.fixture-set-${randomUUID()}.mjs`);
 await esbuildBuild({
@@ -70,9 +70,60 @@ await esbuildBuild({
 });
 const fixtureModule = await import(pathToFileURL(fixtureBundle).href) as {
   CALCULATION_REFERENCE_FIXTURES: readonly unknown[];
+  CALCULATION_COVERAGE_POLICY: unknown;
+  calculateMissingCalculationCoverage: (fixtures: readonly unknown[], policy: unknown) => readonly string[];
 };
 const fixtureSet = fixtureModule.CALCULATION_REFERENCE_FIXTURES;
 if (existsSync(fixtureBundle)) unlinkSync(fixtureBundle);
+
+// One fixture-set identity: the semantic hash recomputed under the declared
+// canonicalization must match what the parity report recorded.
+const canonicalFixtureHash = semanticFixtureHash(fixtureSet);
+if (parity.fixtureSetSha256 !== canonicalFixtureHash) {
+  throw new Error(
+    `Parity fixtureSetSha256 ${parity.fixtureSetSha256} does not match ` +
+    `recomputed semantic fixture hash ${canonicalFixtureHash}`
+  );
+}
+
+const releasePolicy = JSON.parse(
+  readFileSync(join(root, 'docs/release/release-policy.json'), 'utf8')
+) as { calculationValidation?: ReleasePolicyApprovalConfig };
+const approvalRecord = JSON.parse(
+  readFileSync(join(root, 'tools/gate0/approvals.json'), 'utf8')
+) as unknown;
+const approvalEvaluation = evaluateCertificationApproval(
+  approvalRecord,
+  canonicalFixtureHash,
+  releasePolicy.calculationValidation ?? null
+);
+const missingCoverage = fixtureModule.calculateMissingCalculationCoverage(
+  fixtureSet,
+  fixtureModule.CALCULATION_COVERAGE_POLICY
+);
+
+const gateEvaluation = evaluateCertificationGates({
+  fixtureCount: fixtureSet.length,
+  coverageComplete: missingCoverage.length === 0,
+  missingCoverage,
+  inventory,
+  parityStatus,
+  approval: approvalEvaluation,
+  externalReferenceParityAvailable: false
+});
+
+const inventoryInvalid = inventory.required
+  !== inventory.passed + inventory.failed + inventory.incomplete + inventory.blocked + inventory.notRun
+  || inventory.unaccounted.length > 0
+  || inventory.duplicateIds.length > 0
+  || inventory.unexpectedIds.length > 0
+  || inventory.missingIds.length > 0;
+const finalStatus = aggregateCertificationStatus([
+  parityStatus,
+  gateEvaluation.rg09,
+  gateEvaluation.rg10,
+  inventoryInvalid ? 'INCOMPLETE' : 'PASS'
+]);
 
 const manifest = buildCertificationManifest({
   testedCandidateSha: actualHead,
@@ -96,7 +147,7 @@ const manifest = buildCertificationManifest({
     node: process.version,
     npm: process.env.npm_config_user_agent ?? 'unknown'
   },
-  approval: JSON.parse(readFileSync(join(root, 'tools/gate0/approvals.json'), 'utf8'))
+  approval: approvalRecord
 }, root);
 
 const report = {
@@ -105,7 +156,7 @@ const report = {
   testedEngineSha: actualHead,
   validationToolSha: parity.validationToolSha,
   publicationSha: null,
-  fixtureSetSha256: parity.fixtureSetSha256,
+  fixtureSetSha256: canonicalFixtureHash,
   parityReportReference: {
     path: 'artifacts/release/calculation-parity-report.v1.json',
     sha256: sha256File(parityPath)
@@ -114,13 +165,17 @@ const report = {
   inventory,
   perTrackResults: parity.perTrackTotals,
   gateDecisions: {
-    'RG-09': finalStatus === 'PASS' ? 'PASS' : 'BLOCKED',
-    'RG-10': 'BLOCKED'
+    'RG-09': gateEvaluation.rg09,
+    'RG-10': gateEvaluation.rg10
   },
+  gateDecisionBasis: gateEvaluation.decisions,
   approvalReceipts: [manifest.approvalIdentity],
+  approvalEvaluation,
   limitations: [
     'Independent Swiss Ephemeris/JPL Horizons external parity remains unavailable.',
-    'DREC-01 remains UNRESOLVED until durable exact-SHA owner approval exists.'
+    approvalEvaluation.drec01 === 'UNRESOLVED'
+      ? `DREC-01 remains UNRESOLVED: ${approvalEvaluation.deficiencies.join(', ')}.`
+      : 'DREC-01 resolved by exact-SHA owner approval.'
   ]
 };
 const reportSha256 = certificationReportSha256(report);

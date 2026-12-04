@@ -33,6 +33,7 @@ import { getVargaSign } from '../../src/engine/planetaryStrength/varga.ts';
 import { AyanamsaType, Planet, ChartType } from '../../src/types.ts';
 import type { BirthDetails, PlanetaryPositions } from '../../src/types.ts';
 import { gitCommitSha, repoRoot, normDeg, GATE0_ROOT } from './lib/util.ts';
+import { semanticFixtureHash } from './lib/certificationManifest.ts';
 import {
   assertHistoricalBoundaryTableIntegrity,
   HISTORICAL_BOUNDARY_TABLE,
@@ -695,12 +696,20 @@ function writeMachineReadableParityReport(
     discoveredFixtureIds: [...CALCULATION_REFERENCE_FIXTURES]
       .map(fixture => fixture.id)
       .sort(),
-    resultFixtures: [...measurements]
-      .map(measurement => ({
-        fixtureId: measurement.fixtureId,
-        status: measurement.pass ? 'PASS' : 'FAIL'
-      }))
-      .sort((a, b) => a.fixtureId.localeCompare(b.fixtureId)),
+    // One result per fixtureId: a fixture measured on multiple tracks fails
+    // if any of its measurements failed. Duplicate fixtureIds are rejected by
+    // certification inventory accounting, so results must stay unique.
+    resultFixtures: (() => {
+      const byFixture = new Map<string, 'PASS' | 'FAIL'>();
+      for (const measurement of measurements) {
+        const status = measurement.pass ? 'PASS' : 'FAIL';
+        const previous = byFixture.get(measurement.fixtureId);
+        if (previous !== 'FAIL') byFixture.set(measurement.fixtureId, status);
+      }
+      return [...byFixture.entries()]
+        .map(([fixtureId, status]) => ({ fixtureId, status }))
+        .sort((a, b) => a.fixtureId.localeCompare(b.fixtureId));
+    })(),
     missingFixtureCount: missingRequiredIds.length,
     failedFixtureCount,
     incompleteFixtureCount,
@@ -774,7 +783,10 @@ export async function runParity(): Promise<void> {
     gate.overallStatus,
     cohortAudit.missingMoonBrackets.length
   );
-  const fixtureSetSha256 = gate.fixtureSetSha256;
+  // Canonical fixture-set identity: the semantic hash recomputed under the
+  // declared sorted-json-v1 canonicalization, shared by the parity report,
+  // certification manifest, certification report, and approval receipts.
+  const fixtureSetSha256 = semanticFixtureHash(CALCULATION_REFERENCE_FIXTURES);
 
   const boundaryIssues = inspectBoundaryCoverage(CALCULATION_REFERENCE_FIXTURES, CALCULATION_COVERAGE_POLICY);
 

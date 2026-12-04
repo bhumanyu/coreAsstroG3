@@ -58,6 +58,10 @@
       "max": 0.0001
     }
   },
+  "calculationValidation": {
+    "ownerRole": "Phase 0 Calculation Validation Owner",
+    "designatedOwner": "bhuma"
+  },
   "releaseStatus": {
     "values": ["PASS", "FAIL", "INCOMPLETE", "BLOCKED", "NOT_RUN"],
     "aggregate": "aggregateReleaseStatus evaluates only the 14 required gates RG-01 through RG-14, with precedence FAIL, BLOCKED, INCOMPLETE, NOT_RUN, PASS.",
