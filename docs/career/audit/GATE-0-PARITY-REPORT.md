@@ -104,6 +104,12 @@ Nakshatra boundaries bracketed on both sides: 27/27.
 
 All 27 nakshatra boundaries are bracketed.
 
+##  Corrected frozen Vimshottari timeline diagnosis
+
+- Fixture-set SHA `2238c113bffe11e6348549db07bb07e1688a2e2e1b72cb8eb298200e5ec1fd6c` is the current corpus and is not covered by the prior `6b9b935e…` approval; earlier SHA `765363a51d94662bbb45e202701fac3827111f89f967f5b7a61b606d24d58c56` is also pending fresh approval.
+- The independent oracle derives start lord and birth balance from Moon longitude.
+- The run retains 15 genuine frozen timeline mismatches. Each mismatch is an oracle-versus-engine comparison and must not be reclassified as a pass or predictive-validity evidence.
+
 Moon-anchor cases must bracket every nakshatra boundary within ±0.01° on both sides; a missing bracket is a coverage gap, not an assumed pass.
 
 ## Grid agreement on captured reference longitudes

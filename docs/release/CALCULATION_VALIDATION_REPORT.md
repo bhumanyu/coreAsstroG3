@@ -21,7 +21,7 @@
 - P0-02 independent D2 and frozen Dasha corpus commit: `9c7c01bc` is not used as a gate approval.
 - P0-03 exact-SHA parity report: `artifacts/release/calculation-parity-report.v1.json`
 - Frozen Dasha timeline parity currently reports 15 failed fixtures. These are retained as genuine oracle-versus-engine mismatch evidence and have not been converted to PASS.
-- New fixture-set SHA `765363a51d94662bbb45e202701fac3827111f89f967f5b7a61b606d24d58c56` is not covered by prior approval SHA `6b9b935e…`; it remains pending fresh Phase 0 owner approval.
+- New fixture-set SHA `2238c113bffe11e6348549db07bb07e1688a2e2e1b72cb8eb298200e5ec1fd6c` is not covered by prior approval SHA `6b9b935e…`; the earlier `765363a51d94662bbb45e202701fac3827111f89f967f5b7a61b606d24d58c56` remains likewise pending and unapproved.
 - D2 Hora comparison: 96 independent vectors; no D2 interpretation or CW-05 activation.
 
 ## Reviewer and approval semantics
