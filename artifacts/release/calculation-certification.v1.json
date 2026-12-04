@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "status": "FAIL",
+  "testedEngineSha": "d8a1b845011dd948fc87605d4b97eea81d1d0aad",
+  "validationToolSha": "d8a1b845011dd948fc87605d4b97eea81d1d0aad",
+  "publicationSha": null,
+  "fixtureSetSha256": "53d59c1f5b3f83c6a5f1ddcb05b3ddf2a2a096db86ddd87a6f5a34dd18aeb88a",
+  "parityReportReference": {
+    "path": "artifacts/release/calculation-parity-report.v1.json",
+    "sha256": "dd8402e27e131ad292ab76add31b111396a0dca07f98fa89b3006a6da3e6f71e"
+  },
+  "manifestSha256": "e2f18ffea61763677e76b3c0bcd74c3b88d1b7906bc883a52c559f3533cb9c3e",
+  "inventory": {
+    "required": 2126,
+    "discovered": 2126,
+    "executed": 2193,
+    "passed": 2178,
+    "failed": 15,
+    "incomplete": 0,
+    "blocked": 0,
+    "notRun": 0,
+    "unaccounted": [],
+    "duplicateIds": [],
+    "unexpectedIds": [],
+    "missingIds": []
+  },
+  "perTrackResults": [
+    {
+      "track": "D2_HORA_SIGN",
+      "total": 96,
+      "passed": 96,
+      "failed": 0,
+      "incomplete": 0,
+      "blocked": 0
+    },
+    {
+      "track": "DASHA_ARITHMETIC_REFERENCE_MOON",
+      "total": 67,
+      "passed": 67,
+      "failed": 0,
+      "incomplete": 0,
+      "blocked": 0
+    },
+    {
+      "track": "DASHA_REFERENCE_ANCHOR",
+      "total": 67,
+      "passed": 67,
+      "failed": 0,
+      "incomplete": 0,
+      "blocked": 0
+    },
+    {
+      "track": "HOUSE_POSITION",
+      "total": 144,
+      "passed": 144,
+      "failed": 0,
+      "incomplete": 0,
+      "blocked": 0
+    },
+    {
+      "track": "MOON_LONGITUDE",
+      "total": 86,
+      "passed": 86,
+      "failed": 0,
+      "incomplete": 0,
+      "blocked": 0
+    },
+    {
+      "track": "NAKSHATRA_BOUNDARY",
+      "total": 405,
+      "passed": 405,
+      "failed": 0,
+      "incomplete": 0,
+      "blocked": 0
+    },
+    {
+      "track": "PLANETARY_LONGITUDE",
+      "total": 688,
+      "passed": 688,
+      "failed": 0,
+      "incomplete": 0,
+      "blocked": 0
+    },
+    {
+      "track": "PLANETARY_MOTION",
+      "total": 258,
+      "passed": 258,
+      "failed": 0,
+      "incomplete": 0,
+      "blocked": 0
+    },
+    {
+      "track": "RAHU_KETU_OPPOSITION",
+      "total": 86,
+      "passed": 86,
+      "failed": 0,
+      "incomplete": 0,
+      "blocked": 0
+    },
+    {
+      "track": "SIGN_BOUNDARY",
+      "total": 36,
+      "passed": 36,
+      "failed": 0,
+      "incomplete": 0,
+      "blocked": 0
+    },
+    {
+      "track": "VARGA_LONGITUDE",
+      "total": 245,
+      "passed": 245,
+      "failed": 0,
+      "incomplete": 0,
+      "blocked": 0
+    },
+    {
+      "track": "VIMSHOTTARI_TIMELINE",
+      "total": 15,
+      "passed": 0,
+      "failed": 15,
+      "incomplete": 0,
+      "blocked": 0
+    }
+  ],
+  "gateDecisions": {
+    "RG-09": "BLOCKED",
+    "RG-10": "BLOCKED"
+  },
+  "approvalReceipts": [
+    {
+      "schemaVersion": 1,
+      "fixtureSetSha256": "6b9b935e1850b790db4f0be8d442e17778bde967b8a49d4fd6ccc16c287b130f",
+      "reviewer": "bhuma",
+      "approvedAt": "2026-11-21"
+    }
+  ],
+  "limitations": [
+    "Independent Swiss Ephemeris/JPL Horizons external parity remains unavailable.",
+    "DREC-01 remains UNRESOLVED until durable exact-SHA owner approval exists."
+  ],
+  "reportSha256": "9a54a3d24e0cae8341f5e725545b7a213ac475643dfb9d10ad6d079a40da81c1"
+}
