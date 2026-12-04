@@ -8,16 +8,12 @@ P2-11B wires `buildCanonicalCareerFoundation` into production (`interpretCareerV
 
 ## Findings Addressed
 
-### Finding 1 (P1) — Make the C11 golden regression real
-**Status:** ⚠️ PENDING (blocked by test infrastructure)
+### Finding 1 (P1) — C11 golden regression status
+**Status:** ✅ Baseline present; runtime verification still required for each release candidate.
 
-**Issue:** File `src/test/fixtures/careerGoldenBaseline.ts` currently sets `placeholder: true` with all `'PLACEHOLDER'`/`[]`/`null` values. The test early-returns when placeholder flag is set.
+**Current state:** `src/test/fixtures/careerGoldenBaseline.ts` sets `placeholder: false` and contains the captured C11 result, provenance and regeneration history. `CareerDomainInterpreterV2.test.ts` contains the C11 regression assertion. The historical description of placeholder values and an early return is stale.
 
-**Required Action:** Capture actual `interpretCareerV2` output for `CANONICAL_BIRTH_DETAILS` from known-good pre-P2-11B-integration commit, commit real expected values, remove placeholder field and early return, verify test fails on perturbation.
-
-**Blocker:** Test infrastructure has html-encoding-sniffer ESM/require mismatch preventing test execution. Cannot capture baseline without running tests.
-
-**Workaround:** Removed capture test (Finding 1 cannot be completed without working test infrastructure). Will be addressed when test infrastructure is fixed.
+**Release verification:** Run the focused C11 regression on the exact candidate SHA and record the result. Do not regenerate the baseline merely to make a regression pass. Any intended baseline update needs a reviewed semantic explanation and provenance.
 
 ---
 
@@ -162,10 +158,9 @@ P2-11B wires `buildCanonicalCareerFoundation` into production (`interpretCareerV
 
 ## Next Steps
 
-1. **Fix test infrastructure:** Resolve html-encoding-sniffer ESM/require mismatch to enable test execution
-2. **Complete Finding 1:** Once tests can run, capture golden baseline and verify regression test
-3. **Run CI:** Push changes to trigger remote CI and record exact SHA and pass/fail counts
-4. **Enable dispositor contexts:** Once Findings 1-4 pass, consider enabling `enableDispositorContexts` in production
+1. **Run the C11 regression:** Record the exact candidate SHA and outcome; retain the fixture unless a reviewed semantic change requires an update.
+2. **Run CI:** Push changes to trigger remote CI and record exact SHA and pass/fail counts.
+3. **Enable dispositor contexts:** Once Findings 1-4 pass, consider enabling `enableDispositorContexts` in production.
 
 ## Constraints Observed
 
