@@ -6,6 +6,7 @@ import type { ParticipantId } from '../careerParticipantRoles/participantRoleTyp
 import { getAdverseRelationshipTaxonomyEntry, ADVERSE_RELATIONSHIP_TAXONOMY_VERSION } from './adverseRelationshipTaxonomy';
 import type {
   AdverseRelationshipAvailability,
+  AdverseRelationshipCoreParticipantId,
   AdverseRelationshipEvidence,
   AdverseRelationshipTaxonomyEntry
 } from './adverseRelationshipTypes';
@@ -15,7 +16,7 @@ export interface CreateAdverseRelationshipEvidenceInput {
   readonly taxonomyVersion?: string;
   readonly relationship: CareerGraphEdge;
   readonly participantId: ParticipantId;
-  readonly coreParticipantId: ParticipantId;
+  readonly coreParticipantId: AdverseRelationshipCoreParticipantId;
   readonly ruleId?: string;
   readonly availability?: AdverseRelationshipAvailability;
 }
@@ -66,7 +67,7 @@ export function createAdverseRelationshipEvidence(
 
   const ruleId = input.ruleId ??
     (entry.compositeRule ? entry.compositeRule.ruleId : entry.ruleId);
-  const classification = entry.compositeRule && ruleId === entry.compositeRule.ruleId
+  const candidateClassification = entry.compositeRule && ruleId === entry.compositeRule.ruleId
     ? 'ADVERSE'
     : 'STRUCTURAL';
 
@@ -84,11 +85,37 @@ export function createAdverseRelationshipEvidence(
     participantId: input.participantId,
     coreParticipantId: input.coreParticipantId,
     relationshipIdentityKey: input.relationship.identityKey,
-    classification,
+    candidateClassification,
     direction: entry.direction,
     availability: input.availability ?? 'AVAILABLE',
     provenance: normalizeProvenance(input.relationship.provenance)
   });
+}
+
+function sameStringSet(left: readonly string[], right: readonly string[]): boolean {
+  const normalizedLeft = Array.from(new Set(left)).sort((a, b) => a.localeCompare(b));
+  const normalizedRight = Array.from(new Set(right)).sort((a, b) => a.localeCompare(b));
+  return normalizedLeft.length === normalizedRight.length &&
+    normalizedLeft.every((value, index) => value === normalizedRight[index]);
+}
+
+export function hasSameAdverseRelationshipEvidenceSemantics(
+  left: AdverseRelationshipEvidence,
+  right: AdverseRelationshipEvidence
+): boolean {
+  return left.evidenceId === right.evidenceId &&
+    left.taxonomyVersion === right.taxonomyVersion &&
+    left.relationshipType === right.relationshipType &&
+    left.ruleId === right.ruleId &&
+    left.participantId === right.participantId &&
+    left.coreParticipantId === right.coreParticipantId &&
+    left.relationshipIdentityKey === right.relationshipIdentityKey &&
+    left.candidateClassification === right.candidateClassification &&
+    left.direction === right.direction &&
+    left.availability === right.availability &&
+    sameStringSet(left.provenance.sourceIds, right.provenance.sourceIds) &&
+    sameStringSet(left.provenance.ruleIds, right.provenance.ruleIds) &&
+    sameStringSet(left.provenance.parentIds, right.provenance.parentIds);
 }
 
 export function deduplicateAdverseRelationshipEvidence(
@@ -101,22 +128,9 @@ export function deduplicateAdverseRelationshipEvidence(
       byIdentity.set(record.evidenceId, record);
       continue;
     }
-    if (
-      existing.classification !== record.classification ||
-      existing.direction !== record.direction ||
-      existing.availability !== record.availability ||
-      existing.relationshipType !== record.relationshipType
-    ) {
+    if (!hasSameAdverseRelationshipEvidenceSemantics(existing, record)) {
       throw new Error(`Conflicting adverse-relationship evidence for semantic identity ${record.evidenceId}.`);
     }
-    byIdentity.set(record.evidenceId, Object.freeze({
-      ...existing,
-      provenance: normalizeProvenance({
-        sourceIds: [...existing.provenance.sourceIds, ...record.provenance.sourceIds],
-        ruleIds: [...existing.provenance.ruleIds, ...record.provenance.ruleIds],
-        parentIds: [...existing.provenance.parentIds, ...record.provenance.parentIds]
-      })
-    }));
   }
   return Object.freeze(Array.from(byIdentity.values()).sort((a, b) => a.evidenceId.localeCompare(b.evidenceId)));
 }

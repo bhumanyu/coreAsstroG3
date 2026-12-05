@@ -6,6 +6,18 @@ import type {
 
 export const ADVERSE_RELATIONSHIP_TAXONOMY_VERSION = '1.0.0';
 
+const proposedApproval: AdverseRelationshipTaxonomyApproval = Object.freeze({
+  taxonomyVersion: ADVERSE_RELATIONSHIP_TAXONOMY_VERSION,
+  approvedRuleIds: Object.freeze([]),
+  decisionReference: 'NOT_RECORDED',
+  ownerId: 'NOT_RECORDED',
+  status: 'PROPOSED',
+  scope: `P2-06E:${ADVERSE_RELATIONSHIP_TAXONOMY_VERSION}`
+});
+
+export const ADVERSE_RELATIONSHIP_APPROVAL_REGISTRY: readonly AdverseRelationshipTaxonomyApproval[] =
+  Object.freeze([proposedApproval]);
+
 const entries: readonly AdverseRelationshipTaxonomyEntry[] = [
   {
     taxonomyVersion: ADVERSE_RELATIONSHIP_TAXONOMY_VERSION,
@@ -69,10 +81,15 @@ export const ADVERSE_RELATIONSHIP_TAXONOMY: readonly AdverseRelationshipTaxonomy
   })));
 
 export const PROPOSED_ADVERSE_RELATIONSHIP_APPROVAL: AdverseRelationshipTaxonomyApproval =
-  Object.freeze({
-    taxonomyVersion: ADVERSE_RELATIONSHIP_TAXONOMY_VERSION,
-    status: 'PROPOSED'
-  });
+  ADVERSE_RELATIONSHIP_APPROVAL_REGISTRY[0];
+
+export function getAdverseRelationshipTaxonomyApproval(
+  taxonomyVersion: string
+): AdverseRelationshipTaxonomyApproval | undefined {
+  return ADVERSE_RELATIONSHIP_APPROVAL_REGISTRY.find(
+    approval => approval.taxonomyVersion === taxonomyVersion
+  );
+}
 
 export function listAdverseRelationshipTaxonomy(): readonly AdverseRelationshipTaxonomyEntry[] {
   return ADVERSE_RELATIONSHIP_TAXONOMY;

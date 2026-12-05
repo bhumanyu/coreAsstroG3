@@ -14,7 +14,9 @@
 - evidence identity, candidate classification, direction, and availability;
 - a copy of the graph edge's `CareerGraphProvenance`.
 
-The module does not add a parallel graph model or infer source, rule, or parent IDs.
+`candidateClassification` is a proposal made by the constructor, not a validated
+finding. Only the validator's result `classification` is authoritative. The module
+does not add a parallel graph model or infer source, rule, or parent IDs.
 
 ## Evidence identity
 
@@ -28,19 +30,33 @@ Each component is encoded independently with `encodeURIComponent` before joining
 with colons. This keeps existing colon-containing participant IDs and graph
 identity keys unambiguous. The identity is opaque: consumers must not parse it.
 
-Deduplication is by this semantic identity. Identical records are deduplicated and
-provenance arrays are canonicalized (unique, sorted, frozen). Conflicting
-classification/direction/availability under one identity is an explicit error or
-an `UNRESOLVED` conflict diagnostic; first-wins behavior is prohibited.
+Deduplication is by this semantic identity. Exact duplicate occurrences are
+deduplicated only when every semantic field, including provenance, agrees after
+deterministic set normalization. A disagreement in candidate classification,
+direction, availability, relationship type, participant IDs, rule ID, or
+provenance under one identity is an explicit error or an `UNRESOLVED`
+`CLASSIFICATION_CONFLICT`; first-wins behavior is prohibited. Distinct source
+records are not silently merged by P2-06E: upstream graph construction owns
+combining distinct sources into the resolved edge provenance.
 
 ## Provenance validation
 
 Evidence must resolve `relationshipIdentityKey` to exactly an edge in the supplied
-`CareerAstroGraph`, with matching `CareerGraphEdgeType`. Evidence `sourceIds`,
-`ruleIds`, and `parentIds` must match that edge's provenance exactly after
-deterministic set normalization. `sourceIds` and `ruleIds` must be non-empty;
-`parentIds` may be empty. Missing or fabricated provenance yields a diagnostic and
-`UNRESOLVED`.
+`CareerAstroGraph`, with matching `CareerGraphEdgeType`, and connect exactly the
+declared participant/CORE pair. Directed relationships must use the endpoint
+order declared by the taxonomy; undirected and bidirectional relationships accept
+either endpoint order. `LORD_OF` and `OCCUPIES` may identify a graph house node as
+the CORE endpoint.
+
+Evidence `sourceIds`, `ruleIds`, and `parentIds` must match the resolved edge's
+provenance exactly after deterministic set normalization. `sourceIds` and `ruleIds`
+must be non-empty; `parentIds` may be empty. This validates provenance
+**continuity**—the evidence copy matches the resolved graph edge. Provenance
+**authenticity**—whether source and rule IDs are real—is owned by upstream graph
+construction. P2-06E cannot detect fabricated IDs if the same IDs are already
+present on the edge. Repeated occurrences of the same edge with the same resolved
+provenance are duplicates; distinct source records must be combined and validated
+upstream before the evidence is constructed.
 
 The validator does not parse graph identity strings. It uses exact `identityKey`
 lookup and verifies participants against graph nodes and edge endpoints.
@@ -53,14 +69,17 @@ cannot produce an accepted adverse result unless:
 1. its relationship resolves to an actual edge;
 2. participant membership, direction, relationship type, and provenance validate;
 3. its rule matches the registered composite rule; and
-4. the versioned composite rule itself is marked `APPROVED`; and
-5. an `APPROVED` decision matches the taxonomy version and includes a non-empty
-   durable `ownerReference` and `ownerId`.
+4. the versioned composite rule itself is marked `APPROVED`;
+5. a version-controlled approval registry record matches the taxonomy version,
+   lists the exact rule in `approvedRuleIds`, and has a durable `decisionReference`,
+   `ownerId`, and `scope`.
 
-With the current proposal registry, the composite rule is marked `PROPOSED`, so
-the adverse candidate remains `UNRESOLVED` with `APPROVAL_REQUIRED`, even if a
-test caller supplies an approved decision object. The test fixture cannot override
-the versioned taxonomy and is not an owner approval or production record.
+The optional caller-supplied approval is only checked against the version-controlled
+registry; it cannot authorize a rule. The current registry contains only a
+`PROPOSED` record with an empty `approvedRuleIds` set and explicit
+`NOT_RECORDED` decision/owner sentinels. Therefore the adverse candidate remains
+`UNRESOLVED` with `APPROVAL_REQUIRED`, even if a caller supplies a fully formed
+`APPROVED` object. Test fixtures are not owner approvals or production records.
 
 Natural maleficence, weakness, debilitation, or conjunction-only inference is not
 an adverse evidence source. The evidence contract has no such input field. No

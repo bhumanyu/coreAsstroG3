@@ -25,6 +25,10 @@ export type AdverseRelationshipAvailability =
 
 export type AdverseRelationshipApprovalStatus = 'PROPOSED' | 'DEFERRED' | 'APPROVED';
 
+export type AdverseRelationshipCandidateClassification = 'STRUCTURAL' | 'ADVERSE';
+
+export type AdverseRelationshipCoreParticipantId = ParticipantId | `HOUSE:${string}`;
+
 export type AdverseRelationshipReciprocity =
   | 'NOT_REQUIRED'
   | 'INTRINSIC'
@@ -56,9 +60,9 @@ export interface AdverseRelationshipEvidence {
   readonly relationshipType: CareerGraphEdgeType;
   readonly ruleId: string;
   readonly participantId: ParticipantId;
-  readonly coreParticipantId: ParticipantId;
+  readonly coreParticipantId: AdverseRelationshipCoreParticipantId;
   readonly relationshipIdentityKey: string;
-  readonly classification: 'STRUCTURAL' | 'ADVERSE';
+  readonly candidateClassification: AdverseRelationshipCandidateClassification;
   readonly direction: AdverseRelationshipDirection;
   readonly availability: AdverseRelationshipAvailability;
   readonly provenance: CareerGraphProvenance;
@@ -92,9 +96,11 @@ export interface AdverseRelationshipDiagnostic {
 
 export interface AdverseRelationshipTaxonomyApproval {
   readonly taxonomyVersion: string;
+  readonly approvedRuleIds: readonly string[];
+  readonly decisionReference: string;
+  readonly ownerId: string;
   readonly status: AdverseRelationshipApprovalStatus;
-  readonly ownerReference?: string;
-  readonly ownerId?: string;
+  readonly scope: string;
 }
 
 export interface AdverseRelationshipValidationResult {

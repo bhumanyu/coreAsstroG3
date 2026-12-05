@@ -4,13 +4,15 @@ import type {
   CareerGraphProvenance
 } from '../careerGraph/careerAstroGraphTypes';
 import {
-  buildAdverseRelationshipEvidenceId
+  buildAdverseRelationshipEvidenceId,
+  hasSameAdverseRelationshipEvidenceSemantics
 } from './adverseRelationshipEvidence';
 import {
   createAdverseRelationshipDiagnostic
 } from './adverseRelationshipDiagnostics';
 import {
   ADVERSE_RELATIONSHIP_TAXONOMY_VERSION,
+  getAdverseRelationshipTaxonomyApproval,
   getAdverseRelationshipTaxonomyEntry
 } from './adverseRelationshipTaxonomy';
 import type {
@@ -18,6 +20,7 @@ import type {
   AdverseRelationshipClassification,
   AdverseRelationshipDiagnostic,
   AdverseRelationshipTaxonomyApproval,
+  AdverseRelationshipTaxonomyEntry,
   AdverseRelationshipValidationResult,
   ValidateAdverseRelationshipInput
 } from './adverseRelationshipTypes';
@@ -86,30 +89,98 @@ function unresolved(
 
 function validateApprovedAdverseRule(
   evidence: ValidateAdverseRelationshipInput['evidence'],
-  approval: AdverseRelationshipTaxonomyApproval | undefined
+  suppliedApproval: AdverseRelationshipTaxonomyApproval | undefined
 ): AdverseRelationshipDiagnostic | undefined {
-  if (!approval || approval.status !== 'APPROVED') {
+  const approval = getAdverseRelationshipTaxonomyApproval(evidence.taxonomyVersion);
+  if (
+    !approval ||
+    approval.status !== 'APPROVED' ||
+    !approval.approvedRuleIds.includes(evidence.ruleId)
+  ) {
     return createAdverseRelationshipDiagnostic(
       'APPROVAL_REQUIRED',
-      'The adverse-relationship rule is proposed or deferred and cannot produce an ADVERSE classification.',
+      'No version-controlled approved registry record authorizes this adverse-relationship rule.',
       { relationshipIdentityKey: evidence.relationshipIdentityKey, evidenceId: evidence.evidenceId }
     );
   }
-  if (approval.taxonomyVersion !== evidence.taxonomyVersion) {
-    return createAdverseRelationshipDiagnostic(
-      'TAXONOMY_VERSION_UNSUPPORTED',
-      'Approval taxonomy version does not match the evidence taxonomy version.',
-      { relationshipIdentityKey: evidence.relationshipIdentityKey, evidenceId: evidence.evidenceId }
-    );
-  }
-  if (!approval.ownerReference?.trim() || !approval.ownerId?.trim()) {
+  if (
+    !approval.decisionReference.trim() ||
+    approval.decisionReference === 'NOT_RECORDED' ||
+    !approval.ownerId.trim() ||
+    approval.ownerId === 'NOT_RECORDED' ||
+    approval.scope !== `P2-06E:${evidence.taxonomyVersion}`
+  ) {
     return createAdverseRelationshipDiagnostic(
       'APPROVAL_REFERENCE_MISSING',
-      'Approved adverse rules require a durable owner reference and owner identifier.',
+      'Registered approved rules require a durable decision reference, owner identifier, and scope.',
+      { relationshipIdentityKey: evidence.relationshipIdentityKey, evidenceId: evidence.evidenceId }
+    );
+  }
+  if (suppliedApproval && !sameApproval(suppliedApproval, approval)) {
+    return createAdverseRelationshipDiagnostic(
+      'APPROVAL_REQUIRED',
+      'Caller-supplied approval does not match the version-controlled approval registry.',
       { relationshipIdentityKey: evidence.relationshipIdentityKey, evidenceId: evidence.evidenceId }
     );
   }
   return undefined;
+}
+
+function sameApproval(
+  left: AdverseRelationshipTaxonomyApproval,
+  right: AdverseRelationshipTaxonomyApproval
+): boolean {
+  return left.taxonomyVersion === right.taxonomyVersion &&
+    left.status === right.status &&
+    left.decisionReference === right.decisionReference &&
+    left.ownerId === right.ownerId &&
+    left.scope === right.scope &&
+    sameStrings(left.approvedRuleIds, right.approvedRuleIds);
+}
+
+function endpointsContainPair(
+  relationship: CareerGraphEdge,
+  participantId: string,
+  coreParticipantId: string
+): boolean {
+  return (
+    relationship.sourceNodeId === participantId &&
+    relationship.targetNodeId === coreParticipantId
+  ) || (
+    relationship.sourceNodeId === coreParticipantId &&
+    relationship.targetNodeId === participantId
+  );
+}
+
+function directionMatchesPair(
+  relationship: CareerGraphEdge,
+  participantId: string,
+  coreParticipantId: string,
+  direction: AdverseRelationshipTaxonomyEntry['direction']
+): boolean {
+  switch (direction) {
+    case 'SOURCE_TO_TARGET':
+      return relationship.sourceNodeId === participantId &&
+        relationship.targetNodeId === coreParticipantId;
+    case 'TARGET_TO_SOURCE':
+      return relationship.sourceNodeId === coreParticipantId &&
+        relationship.targetNodeId === participantId;
+    case 'UNDIRECTED':
+    case 'BIDIRECTIONAL':
+      return endpointsContainPair(relationship, participantId, coreParticipantId);
+  }
+}
+
+export function hasRequiredReciprocalEdge(
+  graph: CareerAstroGraph,
+  relationship: CareerGraphEdge,
+  entry: AdverseRelationshipTaxonomyEntry
+): boolean {
+  return entry.reciprocity !== 'REVERSE_EDGE_REQUIRED' || graph.edges.some(edge =>
+    edge.type === relationship.type &&
+    edge.sourceNodeId === relationship.targetNodeId &&
+    edge.targetNodeId === relationship.sourceNodeId
+  );
 }
 
 export function validateAdverseRelationshipEvidence(
@@ -165,8 +236,8 @@ export function validateAdverseRelationshipEvidence(
     return unresolved(input, 'PARTICIPANT_NOT_FOUND', 'Participant is not a planet node in the supplied graph.');
   }
   const coreParticipant = graphNodes.get(evidence.coreParticipantId);
-  if (!coreParticipant || coreParticipant.type !== 'PLANET') {
-    return unresolved(input, 'CORE_PARTICIPANT_NOT_FOUND', 'Core participant is not a planet node in the supplied graph.');
+  if (!coreParticipant) {
+    return unresolved(input, 'CORE_PARTICIPANT_NOT_FOUND', 'Core participant is not a graph node in the supplied graph.');
   }
   if (!provenanceIsWellFormed(relationship.provenance) || !provenanceIsWellFormed(evidence.provenance)) {
     return unresolved(input, 'PROVENANCE_MISSING', 'Graph edge and evidence require non-empty sourceIds/ruleIds and valid parentIds.');
@@ -175,10 +246,24 @@ export function validateAdverseRelationshipEvidence(
     return unresolved(input, 'PROVENANCE_MISMATCH', 'Evidence provenance must exactly match provenance on the resolved graph edge.');
   }
 
-  const connectsParticipantPair =
-    (relationship.sourceNodeId === evidence.participantId && relationship.targetNodeId === evidence.coreParticipantId) ||
-    (relationship.sourceNodeId === evidence.coreParticipantId && relationship.targetNodeId === evidence.participantId);
-  if (evidence.classification === 'ADVERSE') {
+  if (!endpointsContainPair(relationship, evidence.participantId, evidence.coreParticipantId)) {
+    return unresolved(input, 'PARTICIPANT_NOT_IN_RELATIONSHIP', 'The resolved edge does not connect the declared participant and CORE participant.');
+  }
+  if (!directionMatchesPair(relationship, evidence.participantId, evidence.coreParticipantId, entry.direction)) {
+    return unresolved(input, 'DIRECTION_MISMATCH', 'The resolved edge endpoint order does not match the taxonomy direction.');
+  }
+  if (!hasRequiredReciprocalEdge(graph, relationship, entry)) {
+    return unresolved(input, 'RECIPROCITY_MISMATCH', 'The taxonomy requires a reciprocal reverse edge that is absent.');
+  }
+
+  if (
+    evidence.candidateClassification === 'STRUCTURAL' &&
+    evidence.ruleId !== entry.ruleId
+  ) {
+    return unresolved(input, 'CLASSIFICATION_CONFLICT', 'Structural evidence must use the registered relationship rule.');
+  }
+
+  if (evidence.candidateClassification === 'ADVERSE') {
     const compositeRule = entry.compositeRule;
     if (
       !compositeRule ||
@@ -188,13 +273,13 @@ export function validateAdverseRelationshipEvidence(
     ) {
       return unresolved(input, 'CLASSIFICATION_CONFLICT', 'ADVERSE classification is not authorized by the registered composite rule.');
     }
-    if (compositeRule.requiredDirection === 'SOURCE_TO_TARGET' &&
-      (relationship.sourceNodeId !== evidence.participantId ||
-        relationship.targetNodeId !== evidence.coreParticipantId)) {
+    if (!directionMatchesPair(
+      relationship,
+      evidence.participantId,
+      evidence.coreParticipantId,
+      compositeRule.requiredDirection
+    )) {
       return unresolved(input, 'DIRECTION_MISMATCH', 'Adverse relationship must point from the participant to the CORE participant.');
-    }
-    if (!connectsParticipantPair) {
-      return unresolved(input, 'PARTICIPANT_NOT_IN_RELATIONSHIP', 'The resolved edge does not connect the participant and CORE participant.');
     }
     const approvalDiagnostic = validateApprovedAdverseRule(evidence, input.approval);
     if (approvalDiagnostic) {
@@ -210,20 +295,6 @@ export function validateAdverseRelationshipEvidence(
       ]);
     }
     return result('ADVERSE', 'AVAILABLE', evidence, []);
-  }
-
-  if (relationship.sourceNodeId !== evidence.participantId &&
-    relationship.targetNodeId !== evidence.participantId) {
-    return unresolved(input, 'PARTICIPANT_NOT_IN_RELATIONSHIP', 'The graph edge does not include the evidence participant.');
-  }
-
-  if (entry.reciprocity === 'REVERSE_EDGE_REQUIRED' &&
-    !graph.edges.some(edge =>
-      edge.type === relationship.type &&
-      edge.sourceNodeId === relationship.targetNodeId &&
-      edge.targetNodeId === relationship.sourceNodeId
-    )) {
-    return unresolved(input, 'RECIPROCITY_MISMATCH', 'The taxonomy requires a reciprocal reverse edge that is absent.');
   }
 
   return result('NON_ADVERSE', 'AVAILABLE', evidence, []);
@@ -244,11 +315,10 @@ export function validateAdverseRelationshipEvidenceBatch(input: {
 
   const results: AdverseRelationshipValidationResult[] = [];
   for (const records of grouped.values()) {
-    const classifications = new Set(records.map(record => record.classification));
-    if (classifications.size > 1) {
-      const first = records[0];
+    const first = records[0];
+    if (records.some(record => !hasSameAdverseRelationshipEvidenceSemantics(first, record))) {
       results.push(result('UNRESOLVED', 'UNRESOLVED', first, [
-        createAdverseRelationshipDiagnostic('CLASSIFICATION_CONFLICT', 'Conflicting classifications share one semantic evidence identity.', {
+        createAdverseRelationshipDiagnostic('CLASSIFICATION_CONFLICT', 'Conflicting semantic fields share one evidence identity.', {
           relationshipIdentityKey: first.relationshipIdentityKey,
           evidenceId: first.evidenceId
         })

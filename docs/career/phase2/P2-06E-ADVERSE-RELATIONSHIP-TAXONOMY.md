@@ -46,7 +46,13 @@ Each entry is `STRUCTURAL` and `PROPOSED` in version `1.0.0`.
 `INTRINSIC` means the edge's frozen semantics already carry undirected or
 bidirectional meaning; the validator does not require inventing a reverse edge.
 `REVERSE_EDGE_REQUIRED` is available for future approved taxonomy entries, but none
-of these initial entries uses it.
+of these initial entries uses it. Its reverse-edge behavior is tested with a
+fixture entry only; the fixture does not change registered taxonomy semantics.
+
+All validated records must resolve to an edge connecting the declared pair.
+Directed entries require the endpoint order specified above; `UNDIRECTED` and
+`BIDIRECTIONAL` entries accept either order. The `LORD_OF` and `OCCUPIES`
+structural tests exercise planet-to-house endpoints.
 
 The taxonomy describes graph direction, not directional benefit or harm. In
 particular, `ASPECTS`, `CONJUNCT`, and `EXCHANGES` alone never establish an adverse
@@ -64,10 +70,11 @@ The `ASPECTS` entry contains a single explicitly **PROPOSED** candidate:
 - A bare `ASPECTS` edge is only structural and is insufficient.
 
 The proposal is a pipeline exercise point, not an approved taxonomy decision.
-Both the versioned composite rule and a matching durable owner decision must be
-approved. A caller-supplied approval cannot override the registry's `PROPOSED`
-status; until the taxonomy is formally versioned as approved, the validator
-returns `UNRESOLVED` with `APPROVAL_REQUIRED`, never `ADVERSE`.
+Both the versioned composite rule and a matching version-controlled approval
+registry record must be approved, and that record must list the exact rule ID.
+A caller-supplied approval cannot override the registry's `PROPOSED` status or
+empty approved-rule set; until these are formally versioned as approved, the
+validator returns `UNRESOLVED` with `APPROVAL_REQUIRED`, never `ADVERSE`.
 
 ## Directionality, reciprocity, and conflicts
 

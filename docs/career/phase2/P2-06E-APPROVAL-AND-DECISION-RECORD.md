@@ -5,6 +5,18 @@
 **Career Domain Owner approval:** NOT RECORDED  
 **Durable approval receipt:** NONE
 
+## Version-controlled approval registry
+
+The module's version-controlled approval registry requires `taxonomyVersion`,
+`approvedRuleIds`, `decisionReference`, `ownerId`, `status`, and `scope`. The
+current `1.0.0` record is `PROPOSED`, has an empty `approvedRuleIds` list, and uses
+`NOT_RECORDED` sentinels for the decision reference and owner. These values
+explicitly record the absence of approval; they are not receipt or owner IDs.
+
+Only a registry entry with `status: APPROVED` and the candidate's exact `ruleId`
+in `approvedRuleIds` can authorize a rule. Caller-supplied approval data cannot
+add to or override this registry.
+
 ## Decision state
 
 The five `CareerGraphEdgeType` entries are registered as `STRUCTURAL` and
@@ -12,8 +24,9 @@ The five `CareerGraphEdgeType` entries are registered as `STRUCTURAL` and
 to exercise the evidence/validation pipeline, but it is also `PROPOSED`. It does
 not make a bare aspect adverse and cannot activate P2-07B.
 
-No entry or runtime registry record is `APPROVED`. Test-only mock approval
-references are fixtures for exercising the validator gate, not decision receipts.
+No taxonomy entry or approval-registry record is `APPROVED`. Fully formed
+test-only approval objects are fixtures for proving callers cannot self-authorize;
+they are not decision receipts.
 
 ## Pending owner decisions
 
