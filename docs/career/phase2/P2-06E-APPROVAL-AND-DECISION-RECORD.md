@@ -1,0 +1,39 @@
+# P2-06E — Approval and Decision Record
+
+**Decision status:** PROPOSED taxonomy; CW-03 adverse-role activation DEFERRED.  
+**Taxonomy version:** `1.0.0`  
+**Career Domain Owner approval:** NOT RECORDED  
+**Durable approval receipt:** NONE
+
+## Decision state
+
+The five `CareerGraphEdgeType` entries are registered as `STRUCTURAL` and
+`PROPOSED`. One explicit adverse composite candidate is included under `ASPECTS`
+to exercise the evidence/validation pipeline, but it is also `PROPOSED`. It does
+not make a bare aspect adverse and cannot activate P2-07B.
+
+No entry or runtime registry record is `APPROVED`. Test-only mock approval
+references are fixtures for exercising the validator gate, not decision receipts.
+
+## Pending owner decisions
+
+The Career Domain Owner must provide a durable decision covering:
+
+1. taxonomy categories and which, if any, relationship facts are adverse;
+2. polarity, directionality, and reciprocity rules;
+3. composite-rule necessity and exact evidence requirements;
+4. identity/deduplication and provenance requirements;
+5. missing, unavailable, and conflicting evidence behavior;
+6. positive, negative, and non-trigger examples; and
+7. explicit approval scope, version, and durable receipt reference.
+
+These are not implied by P2-06A–D, DREC-02/G07, or engineering implementation.
+Until the decision and subsequent implementation/sign-off exist, `hasChallengingRelationship()`
+remains `return false`; no adverse participant-role behavior is activated.
+
+## Scope and exclusions
+
+This PR creates a proposal-only taxonomy, evidence contract, registry, validator,
+diagnostics, tests, and documentation. It does not modify participant-role code or
+policies, P2-06A–D, C4–C11, Dasha/transit/timing, or any production reasoning.
+CW-03 remains BLOCKED pending P2-06 approval.
