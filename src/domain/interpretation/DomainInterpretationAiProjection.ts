@@ -88,6 +88,11 @@ export interface DomainInterpretationAiProjection {
   readonly evidenceIds: readonly string[];
   readonly evidenceOccurrenceIds: readonly string[];
   readonly evidenceIdentityKeys: readonly string[];
+  readonly canonicalCareerProvenance?: {
+    readonly evidenceIds: readonly string[];
+    readonly sourceIds: readonly string[];
+    readonly ruleIds: readonly string[];
+  };
 
   readonly diagnostics?: readonly {
     readonly code: string;
@@ -102,6 +107,24 @@ export interface DomainInterpretationAiProjection {
 export function projectDomainInterpretationForAi(
   interpretation: DomainInterpretation
 ): DomainInterpretationAiProjection {
+  const canonicalC11 = interpretation.domain === 'CAREER'
+    ? interpretation.conclusionData?.canonicalCareerFinalSynthesis
+    : undefined;
+  const canonicalCareerProvenance =
+    canonicalC11 &&
+    Array.isArray(canonicalC11.evidenceIds) &&
+    canonicalC11.evidenceIds.every((id: unknown) => typeof id === 'string') &&
+    Array.isArray(canonicalC11.sourceIds) &&
+    canonicalC11.sourceIds.every((id: unknown) => typeof id === 'string') &&
+    Array.isArray(canonicalC11.ruleIds) &&
+    canonicalC11.ruleIds.every((id: unknown) => typeof id === 'string')
+      ? Object.freeze({
+          evidenceIds: Object.freeze([...canonicalC11.evidenceIds]),
+          sourceIds: Object.freeze([...canonicalC11.sourceIds]),
+          ruleIds: Object.freeze([...canonicalC11.ruleIds])
+        })
+      : undefined;
+
   return Object.freeze({
     domain: interpretation.domain,
 
@@ -175,6 +198,7 @@ export function projectDomainInterpretationForAi(
     ),
     evidenceOccurrenceIds: Object.freeze(interpretation.evidence.map(e => e.id)),
     evidenceIdentityKeys: Object.freeze(interpretation.evidence.flatMap(e => e.identityKey ? [e.identityKey] : [])),
+    ...(canonicalCareerProvenance ? { canonicalCareerProvenance } : {}),
     ...(interpretation.diagnostics
       ? {
           diagnostics: Object.freeze(interpretation.diagnostics.map(diagnostic =>

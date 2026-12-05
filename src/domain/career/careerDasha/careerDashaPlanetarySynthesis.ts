@@ -6,13 +6,12 @@
  *   authoritative CW-09 model with strict separation between career linkage gating
  *   and directional score modulation (e.g. functional roles/nature only modulate scores
  *   when career linkage is established via house ownership, placement, or aspects).
- * - Production Integration Plan: The legacy synthesis path (`synthesizeCareerDashaPlanet` in
- *   `careerDashaSynthesis.ts`) is currently retained in production to avoid silent breaking
- *   changes across existing consumers. As part of the planned convergence milestone,
- *   production callers will transition to `synthesizeCareerDashaPlanetary`, or legacy
- *   callers will adopt the explicit linkage gate. Until full convergence, note that
- *   the legacy path computes effect directly from score totals without the strict CW-09
- *   linkage gate.
+ * - Compatibility API: `synthesizeCareerDashaPlanet` in `careerDashaSynthesis.ts`
+ *   delegates to this implementation; its exported name and output contract remain
+ *   for existing callers.
+ * - The aggregate CareerDashaSynthesis remains in production for downstream timing,
+ *   AI, and trace compatibility. Its timing derivative still enters C11 and requires
+ *   a separately approved CW-01/CW-02 handoff to remove or replace.
  */
 
 import type { InterpretationConfidence } from '../../../engine/planetInterpretation/planetInterpretationTypes';

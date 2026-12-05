@@ -500,12 +500,19 @@ describe('projectDomainInterpretationForAi', () => {
       vargaConfirmations: [],
       manifestations: [],
       conflicts: [],
+      conclusionData: {
+        canonicalCareerFinalSynthesis: {
+          evidenceIds: ['C11-IDENTITY-1'],
+          sourceIds: ['C11-SOURCE-1'],
+          ruleIds: ['C11-RULE-1']
+        }
+      },
       conclusion: {
         domain: 'CAREER',
         strength: 'STRONG',
         confidence: 'HIGH',
         statement: 'Final career synthesis.',
-        primaryEvidenceIds: ['E1', 'E2'],
+        primaryEvidenceIds: [],
         supportingEvidenceIds: [],
         challengingEvidenceIds: [],
         unresolvedQuestions: []
@@ -519,6 +526,12 @@ describe('projectDomainInterpretationForAi', () => {
     expect(projection.transitTrigger.active).toBe(false);
     expect(projection.conclusion.statement).toBe('Final career synthesis.');
     expect(projection.evidenceIds).toEqual(interpretation.conclusion.primaryEvidenceIds);
+    expect(projection.evidenceIds).toEqual([]);
+    expect(projection.canonicalCareerProvenance).toEqual({
+      evidenceIds: ['C11-IDENTITY-1'],
+      sourceIds: ['C11-SOURCE-1'],
+      ruleIds: ['C11-RULE-1']
+    });
     expect(projection.evidence.map((e) => e.id)).toEqual(['OCCURRENCE-E1', 'OCCURRENCE-E2']);
   });
 });

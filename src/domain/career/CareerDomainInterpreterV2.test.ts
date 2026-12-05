@@ -105,9 +105,11 @@ import {
 import {
   buildCareerProfessionAnalysis
 } from './careerProfession/careerProfessionEngine';
+import * as CareerProfessionEngine from './careerProfession/careerProfessionEngine';
 import type {
   CareerProfessionAnalysis
 } from './careerProfession/careerProfessionTypes';
+import type { ReasoningTraceGraph } from '../careerWealth/reasoningTrace/reasoningTraceGraph';
 import type {
   CareerExpressionAnalysisResult
 } from './careerExpression/careerExpressionTypes';
@@ -140,6 +142,10 @@ import {
 import { synthesizeCareerManifestations } from './manifestation/careerManifestationSynthesis';
 import type { CareerManifestationSynthesis } from './manifestation/careerManifestationSynthesisTypes';
 import { synthesizeCareerFinal } from './careerFinalSynthesis/careerFinalSynthesis';
+import * as LegacyCareerFinalSynthesis from '../careerWealth/finalSynthesis/careerFinalSynthesis';
+import * as CareerTrajectoryEngine from './careerTrajectory/careerTrajectoryEngine';
+import * as CareerEventsEngine from './careerEvents/careerEventEngine';
+import { projectCanonicalCareerC11 } from '../../ai/context/careerIntelligenceProjection';
 import {
   linkCareerEvidence,
   resolveRelatedCareerPromiseEvidenceIds
@@ -2207,6 +2213,7 @@ describe('CareerDomainInterpreterV2', () => {
         expect(v2.conclusionData?.canonicalCareerFoundation).toBeDefined();
         expect(v2.conclusionData?.canonicalCareerFinalSynthesis).toBe(finalResult);
         expect(v2.conclusionData?.canonicalCareerFinalSynthesis).not.toBe(preliminaryResult);
+        expect(v2.conclusionData?.canonicalCareerFinalSynthesis?.finalStatus).toBe(finalResult.finalStatus);
         expect(v2.conclusion.strength).toBe(finalResult.finalStrength);
         expect(v2.conclusion.confidence).toBe(
           finalResult.confidence === 'MEDIUM' ? 'MODERATE' : finalResult.confidence
@@ -2249,6 +2256,7 @@ describe('CareerDomainInterpreterV2', () => {
         expect(preliminaryResult.finalStrength).not.toBe(finalResult.finalStrength);
         expect(preliminaryResult.confidence).not.toBe(finalResult.confidence);
         expect(v2.conclusionData?.canonicalCareerFinalSynthesis).toBe(finalResult);
+        expect(v2.conclusionData?.canonicalCareerFinalSynthesis?.finalStatus).toBe(finalResult.finalStatus);
         expect(v2.conclusionData?.canonicalCareerFinalSynthesis?.finalDirection).toBe(finalResult.finalDirection);
         expect(v2.conclusionData?.canonicalCareerFinalSynthesis?.finalStrength).toBe(finalResult.finalStrength);
         expect(v2.conclusionData?.canonicalCareerFinalSynthesis?.confidenceReasons).toEqual(finalResult.confidenceReasons);
@@ -2268,6 +2276,98 @@ describe('CareerDomainInterpreterV2', () => {
         expect(containsObjectReference(v2, preliminaryResult)).toBe(false);
       } finally {
         c11Spy.mockRestore();
+      }
+    });
+
+    it('isolates the legacy final synthesis and feeds downstream surfaces only from final C11', () => {
+      const expected = interpretCareerV2(horoscope, makeDomainOptions());
+      const expectedC11 = expected.conclusionData?.canonicalCareerFinalSynthesis as CareerFinalSynthesisResult;
+      const legacyOriginal = LegacyCareerFinalSynthesis.synthesizeCareerFinal;
+      const trajectoryOriginal = CareerTrajectoryEngine.buildCareerTrajectory;
+      const eventsOriginal = CareerEventsEngine.buildCareerEvents;
+      const professionOriginal = CareerProfessionEngine.buildCareerProfessionAnalysis;
+      const legacyMarker = 'LEGACY_SYNTHESIS_MUST_NOT_ESCAPE_COMPATIBILITY_FIELD';
+      let legacyResult: ReturnType<typeof legacyOriginal> | undefined;
+      let trajectoryInput: Parameters<typeof trajectoryOriginal>[0] | undefined;
+      let eventsInput: Parameters<typeof eventsOriginal>[0] | undefined;
+      let professionInput: Parameters<typeof professionOriginal>[0] | undefined;
+
+      const legacySpy = vi.spyOn(LegacyCareerFinalSynthesis, 'synthesizeCareerFinal')
+        .mockImplementation(input => {
+          const result = legacyOriginal(input);
+          const contradictory = Object.freeze({
+            ...result,
+            status: result.status === 'CHALLENGED' ? 'STRONG' as const : 'CHALLENGED' as const,
+            finalStatus: result.finalStatus === 'CHALLENGED' ? 'STRONG' as const : 'CHALLENGED' as const,
+            promiseStatus: result.promiseStatus === 'CHALLENGED' ? 'STRONG' as const : 'CHALLENGED' as const,
+            activationStatus: 'CHALLENGE' as const,
+            timingStatus: 'CHALLENGE' as const,
+            divisionalStatus: 'CONFLICTS' as const,
+            manifestationStatus: 'CHALLENGED' as const,
+            confidence: 'LOW' as const,
+            summary: legacyMarker
+          });
+          legacyResult = contradictory;
+          return contradictory;
+        });
+      const trajectorySpy = vi.spyOn(CareerTrajectoryEngine, 'buildCareerTrajectory')
+        .mockImplementation(input => {
+          trajectoryInput = input;
+          return trajectoryOriginal(input);
+        });
+      const eventsSpy = vi.spyOn(CareerEventsEngine, 'buildCareerEvents')
+        .mockImplementation(input => {
+          eventsInput = input;
+          return eventsOriginal(input);
+        });
+      const professionSpy = vi.spyOn(CareerProfessionEngine, 'buildCareerProfessionAnalysis')
+        .mockImplementation(input => {
+          professionInput = input;
+          return professionOriginal(input);
+        });
+
+      try {
+        const actual = interpretCareerV2(horoscope, makeDomainOptions());
+        const canonicalC11 = actual.conclusionData?.canonicalCareerFinalSynthesis as CareerFinalSynthesisResult;
+        const careerData = actual.conclusionData as CareerConclusionData;
+        const { careerFinalSynthesis: compatibilitySynthesis, ...otherConclusionData } = careerData;
+        const publishedWithoutLegacy = { ...actual, conclusionData: otherConclusionData };
+        const aiC11 = projectCanonicalCareerC11(actual);
+
+        expect(legacyResult).toBeDefined();
+        expect(legacyResult?.summary).toBe(legacyMarker);
+        expect(compatibilitySynthesis).toBe(legacyResult);
+        expect(canonicalC11).toEqual(expectedC11);
+        expect(actual.conclusion).toEqual(expected.conclusion);
+        expect(containsObjectReference(publishedWithoutLegacy, legacyResult as object)).toBe(false);
+        expect(JSON.stringify(publishedWithoutLegacy)).not.toContain(legacyMarker);
+
+        expect(trajectorySpy).toHaveBeenCalledOnce();
+        expect(trajectoryInput?.finalSynthesis).toBe(canonicalC11);
+        expect(eventsSpy).toHaveBeenCalledOnce();
+        expect(eventsInput?.trajectory).toBe(actual.conclusionData?.careerTrajectory);
+        expect(professionSpy).toHaveBeenCalledOnce();
+        expect(professionInput?.natalPromiseDirection).toBe(canonicalC11.natalDirection);
+        expect(actual.conclusionData?.careerTrajectory).toEqual(expected.conclusionData?.careerTrajectory);
+        expect(actual.conclusionData?.careerEvents).toEqual(expected.conclusionData?.careerEvents);
+        expect(actual.conclusionData?.careerProfessionAnalysis).toEqual(expected.conclusionData?.careerProfessionAnalysis);
+        expect(aiC11?.finalStatus).toBe(canonicalC11.finalStatus);
+        expect(aiC11?.finalStrength).toBe(canonicalC11.finalStrength);
+        expect(aiC11?.canonicalEvidenceIds).toEqual(canonicalC11.evidenceIds);
+        expect(aiC11?.canonicalSourceIds).toEqual(canonicalC11.sourceIds);
+        expect(aiC11?.canonicalRuleIds).toEqual(canonicalC11.ruleIds);
+
+        const trace = actual.conclusionData?.reasoningTraceGraph as ReasoningTraceGraph | undefined;
+        const expectedTrace = expected.conclusionData?.reasoningTraceGraph;
+        const finalNode = trace?.nodes.find(node => node.axis === 'FINAL' && node.subjectKey === 'FINAL_SYNTHESIS');
+        expect(trace).toEqual(expectedTrace);
+        expect(finalNode?.label).toBe(`Career Final Status: ${canonicalC11.finalStatus} (${canonicalC11.confidence})`);
+        expect(finalNode?.label).not.toContain(legacyMarker);
+      } finally {
+        professionSpy.mockRestore();
+        eventsSpy.mockRestore();
+        trajectorySpy.mockRestore();
+        legacySpy.mockRestore();
       }
     });
 
