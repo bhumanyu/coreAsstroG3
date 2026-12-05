@@ -6,7 +6,6 @@ import type { ParticipantId } from '../careerParticipantRoles/participantRoleTyp
 import { getAdverseRelationshipTaxonomyEntry, ADVERSE_RELATIONSHIP_TAXONOMY_VERSION } from './adverseRelationshipTaxonomy';
 import type {
   AdverseRelationshipAvailability,
-  AdverseRelationshipCoreParticipantId,
   AdverseRelationshipEvidence,
   AdverseRelationshipTaxonomyEntry
 } from './adverseRelationshipTypes';
@@ -16,7 +15,6 @@ export interface CreateAdverseRelationshipEvidenceInput {
   readonly taxonomyVersion?: string;
   readonly relationship: CareerGraphEdge;
   readonly participantId: ParticipantId;
-  readonly coreParticipantId: AdverseRelationshipCoreParticipantId;
   readonly ruleId?: string;
   readonly availability?: AdverseRelationshipAvailability;
 }
@@ -29,7 +27,7 @@ export function buildAdverseRelationshipEvidenceId(input: {
   readonly taxonomyVersion: string;
   readonly ruleId: string;
   readonly participantId: string;
-  readonly coreParticipantId: string;
+  readonly relationshipTargetNodeId: string;
   readonly relationshipIdentityKey: string;
 }): string {
   return [
@@ -38,7 +36,7 @@ export function buildAdverseRelationshipEvidenceId(input: {
     input.taxonomyVersion,
     input.ruleId,
     input.participantId,
-    input.coreParticipantId,
+    input.relationshipTargetNodeId,
     input.relationshipIdentityKey
   ].map(encodeIdentityComponent).join(':');
 }
@@ -65,25 +63,39 @@ export function createAdverseRelationshipEvidence(
     throw new Error('Taxonomy relationship type does not match the source graph edge.');
   }
 
+  const relationshipTargetNodeId =
+    input.relationship.sourceNodeId === input.participantId
+      ? input.relationship.targetNodeId
+      : input.relationship.targetNodeId === input.participantId
+        ? input.relationship.sourceNodeId
+        : undefined;
+  if (!relationshipTargetNodeId) {
+    throw new Error('The source graph edge does not contain the declared participant.');
+  }
+
   const ruleId = input.ruleId ??
     (entry.compositeRule ? entry.compositeRule.ruleId : entry.ruleId);
   const candidateClassification = entry.compositeRule && ruleId === entry.compositeRule.ruleId
     ? 'ADVERSE'
     : 'STRUCTURAL';
+  const coreParticipantId = relationshipTargetNodeId.startsWith('PLANET:')
+    ? relationshipTargetNodeId as ParticipantId
+    : undefined;
 
   return Object.freeze({
     evidenceId: buildAdverseRelationshipEvidenceId({
       taxonomyVersion,
       ruleId,
       participantId: input.participantId,
-      coreParticipantId: input.coreParticipantId,
+      relationshipTargetNodeId,
       relationshipIdentityKey: input.relationship.identityKey
     }),
     taxonomyVersion,
     relationshipType: input.relationship.type,
     ruleId,
     participantId: input.participantId,
-    coreParticipantId: input.coreParticipantId,
+    ...(coreParticipantId ? { coreParticipantId } : {}),
+    relationshipTargetNodeId,
     relationshipIdentityKey: input.relationship.identityKey,
     candidateClassification,
     direction: entry.direction,
@@ -109,6 +121,7 @@ export function hasSameAdverseRelationshipEvidenceSemantics(
     left.ruleId === right.ruleId &&
     left.participantId === right.participantId &&
     left.coreParticipantId === right.coreParticipantId &&
+    left.relationshipTargetNodeId === right.relationshipTargetNodeId &&
     left.relationshipIdentityKey === right.relationshipIdentityKey &&
     left.candidateClassification === right.candidateClassification &&
     left.direction === right.direction &&

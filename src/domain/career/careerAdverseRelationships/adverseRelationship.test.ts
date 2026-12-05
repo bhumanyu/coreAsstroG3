@@ -19,7 +19,6 @@ import {
   getAdverseRelationshipTaxonomyEntry,
   validateAdverseRelationshipEvidence,
   validateAdverseRelationshipEvidenceBatch,
-  type AdverseRelationshipCoreParticipantId,
   type AdverseRelationshipEvidence
 } from './index';
 
@@ -59,7 +58,6 @@ function makeEvidence(
   relationshipType: CareerGraphEdgeType = 'ASPECTS',
   graph = makeGraph(relationshipType),
   participantId: ParticipantId = 'PLANET:SATURN',
-  coreParticipantId?: AdverseRelationshipCoreParticipantId,
   ruleId?: string
 ): AdverseRelationshipEvidence {
   const edge = graph.edges.find(item =>
@@ -70,15 +68,29 @@ function makeEvidence(
   if (!edge) throw new Error(`Missing test edge ${relationshipType}.`);
   const entry = getAdverseRelationshipTaxonomyEntry(relationshipType);
   if (!entry) throw new Error(`Missing test taxonomy entry ${relationshipType}.`);
-  const resolvedCoreParticipantId = coreParticipantId ??
-    (edge.sourceNodeId === participantId ? edge.targetNodeId : edge.sourceNodeId) as AdverseRelationshipCoreParticipantId;
   return createAdverseRelationshipEvidence({
     entry,
     relationship: edge,
     participantId,
-    coreParticipantId: resolvedCoreParticipantId,
     ...(ruleId ? { ruleId } : {})
   });
+}
+
+function withParticipant(
+  evidence: AdverseRelationshipEvidence,
+  participantId: ParticipantId
+): AdverseRelationshipEvidence {
+  return {
+    ...evidence,
+    participantId,
+    evidenceId: buildAdverseRelationshipEvidenceId({
+      taxonomyVersion: evidence.taxonomyVersion,
+      ruleId: evidence.ruleId,
+      participantId,
+      relationshipTargetNodeId: evidence.relationshipTargetNodeId,
+      relationshipIdentityKey: evidence.relationshipIdentityKey
+    })
+  };
 }
 
 describe('P2-06E adverse relationship contract', () => {
@@ -119,14 +131,14 @@ describe('P2-06E adverse relationship contract', () => {
         taxonomyVersion: '1.0',
         ruleId: 'RULE:A',
         participantId: 'PLANET:SATURN',
-        coreParticipantId: 'PLANET:JUPITER',
+        relationshipTargetNodeId: 'PLANET:JUPITER',
         relationshipIdentityKey: 'ASPECTS:PLANET:SATURN→PLANET:JUPITER'
       });
       const second = buildAdverseRelationshipEvidenceId({
         taxonomyVersion: '1.0',
         ruleId: 'RULE',
         participantId: 'A:PLANET:SATURN',
-        coreParticipantId: 'PLANET:JUPITER',
+        relationshipTargetNodeId: 'PLANET:JUPITER',
         relationshipIdentityKey: 'ASPECTS:PLANET:SATURN→PLANET:JUPITER'
       });
       expect(first).not.toBe(second);
@@ -251,8 +263,7 @@ describe('P2-06E adverse relationship contract', () => {
       const graph = makeGraph('ASPECTS', 'JUPITER', 'SATURN');
       const evidence = createAdverseRelationshipEvidence({
         relationship: graph.edges[0],
-        participantId: 'PLANET:SATURN',
-        coreParticipantId: 'PLANET:JUPITER'
+        participantId: 'PLANET:SATURN'
       });
       const result = validateAdverseRelationshipEvidence({ graph, evidence });
       expect(result.classification).toBe('UNRESOLVED');
@@ -261,11 +272,7 @@ describe('P2-06E adverse relationship contract', () => {
 
     it('requires both participants to belong to the supplied graph', () => {
       const graph = makeGraph('ASPECTS');
-      const evidence = createAdverseRelationshipEvidence({
-        relationship: graph.edges[0],
-        participantId: 'PLANET:MARS' as ParticipantId,
-        coreParticipantId: 'PLANET:JUPITER'
-      });
+      const evidence = withParticipant(makeEvidence('ASPECTS', graph), 'PLANET:MARS' as ParticipantId);
       const result = validateAdverseRelationshipEvidence({ graph, evidence });
       expect(result.classification).toBe('UNRESOLVED');
       expect(result.diagnostics[0].code).toBe('PARTICIPANT_NOT_FOUND');
@@ -282,7 +289,7 @@ describe('P2-06E adverse relationship contract', () => {
     it('accepts either endpoint order for undirected and bidirectional planet relationships', () => {
       for (const type of ['CONJUNCT', 'EXCHANGES'] as const) {
         const graph = makeGraph(type, 'JUPITER', 'SATURN');
-        const evidence = makeEvidence(type, graph, 'PLANET:SATURN', 'PLANET:JUPITER');
+        const evidence = makeEvidence(type, graph, 'PLANET:SATURN');
         expect(validateAdverseRelationshipEvidence({ graph, evidence }).classification).toBe('NON_ADVERSE');
       }
     });
@@ -291,9 +298,34 @@ describe('P2-06E adverse relationship contract', () => {
       for (const type of ['LORD_OF', 'OCCUPIES'] as const) {
         const graph = makeGraph(type);
         const evidence = makeEvidence(type, graph);
-        expect(evidence.coreParticipantId).toBe('HOUSE:10');
+        expect(evidence.relationshipTargetNodeId).toBe('HOUSE:10');
+        expect(evidence.coreParticipantId).toBeUndefined();
         expect(validateAdverseRelationshipEvidence({ graph, evidence }).classification).toBe('NON_ADVERSE');
       }
+    });
+
+    it('never treats a house relationship target as an adverse CORE participant', () => {
+      const graph = makeGraphWithFacts([
+        fact('PLANET', 'SATURN', 'HOUSE', '10', 'ASPECTS')
+      ]);
+      const evidence = makeEvidence('ASPECTS', graph);
+      expect(evidence.candidateClassification).toBe('ADVERSE');
+      expect(evidence.relationshipTargetNodeId).toBe('HOUSE:10');
+      expect(evidence.coreParticipantId).toBeUndefined();
+      const result = validateAdverseRelationshipEvidence({ graph, evidence });
+      expect(result.classification).toBe('UNRESOLVED');
+      expect(result.diagnostics[0].code).toBe('CORE_PARTICIPANT_NOT_PLANET');
+    });
+
+    it('rejects a declared CORE participant with no matching graph node', () => {
+      const graph = makeGraph('ASPECTS');
+      const evidence = {
+        ...makeEvidence('ASPECTS', graph),
+        coreParticipantId: 'PLANET:MARS' as ParticipantId
+      };
+      const result = validateAdverseRelationshipEvidence({ graph, evidence });
+      expect(result.classification).toBe('UNRESOLVED');
+      expect(result.diagnostics[0].code).toBe('CORE_PARTICIPANT_NOT_FOUND');
     });
 
     it('keeps all five graph edge types structural unless a registered adverse composite is supplied', () => {
@@ -314,7 +346,10 @@ describe('P2-06E adverse relationship contract', () => {
         fact('PLANET', 'SATURN', 'PLANET', 'MARS', 'ASPECTS'),
         fact('PLANET', 'JUPITER', 'HOUSE', '11', 'OCCUPIES')
       ]);
-      const evidence = makeEvidence('ASPECTS', graph, 'PLANET:SATURN', 'PLANET:JUPITER');
+      const evidence = {
+        ...makeEvidence('ASPECTS', graph),
+        coreParticipantId: 'PLANET:JUPITER' as ParticipantId
+      };
       const result = validateAdverseRelationshipEvidence({ graph, evidence });
       expect(result.classification).toBe('UNRESOLVED');
       expect(result.diagnostics[0].code).toBe('PARTICIPANT_NOT_IN_RELATIONSHIP');
@@ -325,7 +360,10 @@ describe('P2-06E adverse relationship contract', () => {
         fact('PLANET', 'MARS', 'PLANET', 'JUPITER', 'ASPECTS'),
         fact('PLANET', 'SATURN', 'HOUSE', '10', 'OCCUPIES')
       ]);
-      const evidence = makeEvidence('ASPECTS', graph, 'PLANET:SATURN', 'PLANET:JUPITER');
+      const evidence = withParticipant(
+        makeEvidence('ASPECTS', graph, 'PLANET:MARS'),
+        'PLANET:SATURN'
+      );
       const result = validateAdverseRelationshipEvidence({ graph, evidence });
       expect(result.classification).toBe('UNRESOLVED');
       expect(result.diagnostics[0].code).toBe('PARTICIPANT_NOT_IN_RELATIONSHIP');
@@ -337,7 +375,10 @@ describe('P2-06E adverse relationship contract', () => {
         fact('PLANET', 'SATURN', 'HOUSE', '10', 'OCCUPIES'),
         fact('PLANET', 'JUPITER', 'HOUSE', '11', 'OCCUPIES')
       ]);
-      const evidence = makeEvidence('ASPECTS', graph, 'PLANET:SATURN', 'PLANET:JUPITER');
+      const evidence = withParticipant(
+        makeEvidence('ASPECTS', graph, 'PLANET:MARS'),
+        'PLANET:SATURN'
+      );
       const result = validateAdverseRelationshipEvidence({ graph, evidence });
       expect(result.classification).toBe('UNRESOLVED');
       expect(result.diagnostics[0].code).toBe('PARTICIPANT_NOT_IN_RELATIONSHIP');
@@ -352,7 +393,6 @@ describe('P2-06E adverse relationship contract', () => {
         'ASPECTS',
         graph,
         'PLANET:SATURN',
-        'PLANET:JUPITER',
         'P2-06E-STRUCTURAL-ASPECTS'
       );
       expect(validateAdverseRelationshipEvidence({ graph, evidence }).classification).toBe('NON_ADVERSE');
@@ -517,15 +557,14 @@ describe('P2-06E adverse relationship contract', () => {
         fact('PLANET', 'SATURN', 'PLANET', 'JUPITER', 'CONJUNCT'),
         fact('PLANET', 'SATURN', 'PLANET', 'MARS', 'CONJUNCT')
       ]);
-      const first = makeEvidence('CONJUNCT', graph, 'PLANET:SATURN', 'PLANET:JUPITER');
+      const first = makeEvidence('CONJUNCT', graph, 'PLANET:SATURN');
       const secondEdge = graph.edges.find(edge => edge.targetNodeId === 'PLANET:MARS');
       const entry = getAdverseRelationshipTaxonomyEntry('CONJUNCT');
       if (!secondEdge || !entry) throw new Error('Missing test CONJUNCT edge or taxonomy entry.');
       const second = createAdverseRelationshipEvidence({
         entry,
         relationship: secondEdge,
-        participantId: 'PLANET:SATURN',
-        coreParticipantId: 'PLANET:MARS'
+        participantId: 'PLANET:SATURN'
       });
       const runA = validateAdverseRelationshipEvidenceBatch({ graph, evidence: [first, second] });
       const runB = validateAdverseRelationshipEvidenceBatch({ graph, evidence: [second, first] });

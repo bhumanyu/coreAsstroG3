@@ -141,13 +141,13 @@ function sameApproval(
 function endpointsContainPair(
   relationship: CareerGraphEdge,
   participantId: string,
-  coreParticipantId: string
+  relationshipTargetNodeId: string
 ): boolean {
   return (
     relationship.sourceNodeId === participantId &&
-    relationship.targetNodeId === coreParticipantId
+    relationship.targetNodeId === relationshipTargetNodeId
   ) || (
-    relationship.sourceNodeId === coreParticipantId &&
+    relationship.sourceNodeId === relationshipTargetNodeId &&
     relationship.targetNodeId === participantId
   );
 }
@@ -155,19 +155,19 @@ function endpointsContainPair(
 function directionMatchesPair(
   relationship: CareerGraphEdge,
   participantId: string,
-  coreParticipantId: string,
+  relationshipTargetNodeId: string,
   direction: AdverseRelationshipTaxonomyEntry['direction']
 ): boolean {
   switch (direction) {
     case 'SOURCE_TO_TARGET':
       return relationship.sourceNodeId === participantId &&
-        relationship.targetNodeId === coreParticipantId;
+        relationship.targetNodeId === relationshipTargetNodeId;
     case 'TARGET_TO_SOURCE':
-      return relationship.sourceNodeId === coreParticipantId &&
+      return relationship.sourceNodeId === relationshipTargetNodeId &&
         relationship.targetNodeId === participantId;
     case 'UNDIRECTED':
     case 'BIDIRECTIONAL':
-      return endpointsContainPair(relationship, participantId, coreParticipantId);
+      return endpointsContainPair(relationship, participantId, relationshipTargetNodeId);
   }
 }
 
@@ -224,7 +224,7 @@ export function validateAdverseRelationshipEvidence(
     taxonomyVersion: evidence.taxonomyVersion,
     ruleId: evidence.ruleId,
     participantId: evidence.participantId,
-    coreParticipantId: evidence.coreParticipantId,
+    relationshipTargetNodeId: evidence.relationshipTargetNodeId,
     relationshipIdentityKey: evidence.relationshipIdentityKey
   })) {
     return unresolved(input, 'EVIDENCE_IDENTITY_MISMATCH', 'Evidence ID does not match its semantic identity components.');
@@ -235,10 +235,6 @@ export function validateAdverseRelationshipEvidence(
   if (!participant || participant.type !== 'PLANET') {
     return unresolved(input, 'PARTICIPANT_NOT_FOUND', 'Participant is not a planet node in the supplied graph.');
   }
-  const coreParticipant = graphNodes.get(evidence.coreParticipantId);
-  if (!coreParticipant) {
-    return unresolved(input, 'CORE_PARTICIPANT_NOT_FOUND', 'Core participant is not a graph node in the supplied graph.');
-  }
   if (!provenanceIsWellFormed(relationship.provenance) || !provenanceIsWellFormed(evidence.provenance)) {
     return unresolved(input, 'PROVENANCE_MISSING', 'Graph edge and evidence require non-empty sourceIds/ruleIds and valid parentIds.');
   }
@@ -246,10 +242,10 @@ export function validateAdverseRelationshipEvidence(
     return unresolved(input, 'PROVENANCE_MISMATCH', 'Evidence provenance must exactly match provenance on the resolved graph edge.');
   }
 
-  if (!endpointsContainPair(relationship, evidence.participantId, evidence.coreParticipantId)) {
-    return unresolved(input, 'PARTICIPANT_NOT_IN_RELATIONSHIP', 'The resolved edge does not connect the declared participant and CORE participant.');
+  if (!endpointsContainPair(relationship, evidence.participantId, evidence.relationshipTargetNodeId)) {
+    return unresolved(input, 'PARTICIPANT_NOT_IN_RELATIONSHIP', 'The resolved edge does not connect the participant and declared relationship target.');
   }
-  if (!directionMatchesPair(relationship, evidence.participantId, evidence.coreParticipantId, entry.direction)) {
+  if (!directionMatchesPair(relationship, evidence.participantId, evidence.relationshipTargetNodeId, entry.direction)) {
     return unresolved(input, 'DIRECTION_MISMATCH', 'The resolved edge endpoint order does not match the taxonomy direction.');
   }
   if (!hasRequiredReciprocalEdge(graph, relationship, entry)) {
@@ -276,10 +272,27 @@ export function validateAdverseRelationshipEvidence(
     if (!directionMatchesPair(
       relationship,
       evidence.participantId,
-      evidence.coreParticipantId,
+      evidence.relationshipTargetNodeId,
       compositeRule.requiredDirection
     )) {
       return unresolved(input, 'DIRECTION_MISMATCH', 'Adverse relationship must point from the participant to the CORE participant.');
+    }
+    if (!evidence.coreParticipantId) {
+      return unresolved(input, 'CORE_PARTICIPANT_NOT_PLANET', 'An adverse candidate requires a planet CORE participant.');
+    }
+    const coreParticipant = graphNodes.get(evidence.coreParticipantId);
+    if (!coreParticipant) {
+      return unresolved(input, 'CORE_PARTICIPANT_NOT_FOUND', 'The declared CORE participant is not a graph node.');
+    }
+    const relationshipTarget = graphNodes.get(evidence.relationshipTargetNodeId);
+    if (
+      coreParticipant.type !== 'PLANET' ||
+      relationshipTarget?.type !== 'PLANET'
+    ) {
+      return unresolved(input, 'CORE_PARTICIPANT_NOT_PLANET', 'A house endpoint cannot serve as an adverse CORE participant.');
+    }
+    if (evidence.coreParticipantId !== evidence.relationshipTargetNodeId) {
+      return unresolved(input, 'PARTICIPANT_NOT_IN_RELATIONSHIP', 'The declared CORE participant must be the relationship target planet.');
     }
     const approvalDiagnostic = validateApprovedAdverseRule(evidence, input.approval);
     if (approvalDiagnostic) {

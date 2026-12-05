@@ -54,6 +54,11 @@ Directed entries require the endpoint order specified above; `UNDIRECTED` and
 `BIDIRECTIONAL` entries accept either order. The `LORD_OF` and `OCCUPIES`
 structural tests exercise planet-to-house endpoints.
 
+The graph's other endpoint is recorded as `relationshipTargetNodeId` and may be
+a planet or house. A house target is valid structural evidence, but is never a
+CORE participant. An adverse candidate requires a separate `coreParticipantId`
+that resolves to the same relationship-target planet node.
+
 The taxonomy describes graph direction, not directional benefit or harm. In
 particular, `ASPECTS`, `CONJUNCT`, and `EXCHANGES` alone never establish an adverse
 relationship.
@@ -66,7 +71,8 @@ The `ASPECTS` entry contains a single explicitly **PROPOSED** candidate:
 - Candidate classification: `ADVERSE`
 - Required direction: participant/source → CORE participant/target
 - Requirement: explicit relationship edge, resolved participants, exact graph
-  provenance, and a durable owner approval for this taxonomy version.
+  provenance, a planet-valued `coreParticipantId` matching the relationship
+  target, and a durable owner approval for this taxonomy version.
 - A bare `ASPECTS` edge is only structural and is insufficient.
 
 The proposal is a pipeline exercise point, not an approved taxonomy decision.

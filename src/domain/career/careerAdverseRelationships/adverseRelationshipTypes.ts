@@ -27,8 +27,6 @@ export type AdverseRelationshipApprovalStatus = 'PROPOSED' | 'DEFERRED' | 'APPRO
 
 export type AdverseRelationshipCandidateClassification = 'STRUCTURAL' | 'ADVERSE';
 
-export type AdverseRelationshipCoreParticipantId = ParticipantId | `HOUSE:${string}`;
-
 export type AdverseRelationshipReciprocity =
   | 'NOT_REQUIRED'
   | 'INTRINSIC'
@@ -60,7 +58,8 @@ export interface AdverseRelationshipEvidence {
   readonly relationshipType: CareerGraphEdgeType;
   readonly ruleId: string;
   readonly participantId: ParticipantId;
-  readonly coreParticipantId: AdverseRelationshipCoreParticipantId;
+  readonly coreParticipantId?: ParticipantId;
+  readonly relationshipTargetNodeId: string;
   readonly relationshipIdentityKey: string;
   readonly candidateClassification: AdverseRelationshipCandidateClassification;
   readonly direction: AdverseRelationshipDirection;
@@ -79,6 +78,7 @@ export type AdverseRelationshipDiagnosticCode =
   | 'RECIPROCITY_MISMATCH'
   | 'PARTICIPANT_NOT_FOUND'
   | 'CORE_PARTICIPANT_NOT_FOUND'
+  | 'CORE_PARTICIPANT_NOT_PLANET'
   | 'PARTICIPANT_NOT_IN_RELATIONSHIP'
   | 'APPROVAL_REQUIRED'
   | 'APPROVAL_REFERENCE_MISSING'

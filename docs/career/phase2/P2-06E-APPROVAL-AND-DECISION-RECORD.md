@@ -17,6 +17,11 @@ Only a registry entry with `status: APPROVED` and the candidate's exact `ruleId`
 in `approvedRuleIds` can authorize a rule. Caller-supplied approval data cannot
 add to or override this registry.
 
+This registry is a version-controlled trust boundary. Before any `APPROVED`
+entry is added, the project must define who is authorized to modify it and how
+code review verifies that the `decisionReference` attests the durable owner
+decision. No separate security subsystem is introduced here.
+
 ## Decision state
 
 The five `CareerGraphEdgeType` entries are registered as `STRUCTURAL` and

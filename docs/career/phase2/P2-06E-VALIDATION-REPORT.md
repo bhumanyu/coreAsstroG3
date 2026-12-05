@@ -1,8 +1,8 @@
 # P2-06E — Validation Report
 
 **Taxonomy version:** `1.0.0`  
-**Base SHA:** `37a897b96c154ad24d77c589a1beba70dbdd19cb`  
-**Candidate SHA:** NOT AVAILABLE — working tree is uncommitted; `HEAD` identifies the base revision, not this candidate.  
+**Base SHA:** `8abb3a0fb796c957ecedddd8f4a3605ebfcaad5b`
+**Candidate SHA:** NOT AVAILABLE — candidate changes are uncommitted. The base SHA above is not a candidate SHA.
 **Owner approval:** NOT RECORDED; proposal-only validation.
 
 ## Test matrix
@@ -14,17 +14,18 @@
 | C — graph resolution | Evidence resolves by exact edge identity; fabricated edge/evidence IDs and unsupported versions are rejected. |
 | D — provenance | Missing and mismatched graph provenance are rejected with structured diagnostics. |
 | E — direction/reciprocity | Directed adverse candidate must point participant → CORE; intrinsically bidirectional exchange does not need an invented reverse edge. |
-| F — membership | Participant and CORE participant must be graph planet nodes. |
+| F — membership | Participant must be a graph planet; relationship targets may be planets or houses. ADVERSE candidates require a matching planet CORE node. |
 | G — availability | `UNAVAILABLE`, `UNRESOLVED`, and `NON_ADVERSE` remain distinct. |
 | H — approval and negative cases | Proposed adverse rules remain unresolved; owner reference is mandatory; natural maleficence-only input cannot produce `ADVERSE`. |
 | I — conflicts and determinism | Conflicting classifications under one identity are unresolved; batch order is stable. |
 
 ## Executed validation
 
-- `npx vitest run src/domain/career/careerAdverseRelationships/adverseRelationship.test.ts src/domain/career/careerPattern/careerPatternPredicates.test.ts src/domain/career/careerPattern/dusthanaRelationshipValidation.test.ts src/domain/career/careerPattern/careerPatternNegativeSuite.test.ts src/domain/career/careerPattern/careerPatternProvenance.test.ts src/domain/career/careerParticipantRoles/careerParticipantRoles.test.ts` — **passed**, 6 test files / 229 tests.
+- `npx vitest run src/domain/career/careerAdverseRelationships/adverseRelationship.test.ts src/domain/career/careerPattern/careerPatternPredicates.test.ts src/domain/career/careerPattern/dusthanaRelationshipValidation.test.ts src/domain/career/careerPattern/careerPatternNegativeSuite.test.ts src/domain/career/careerPattern/careerPatternProvenance.test.ts src/domain/career/careerParticipantRoles/careerParticipantRoles.test.ts` — **passed**, 6 test files / 240 tests.
 - `npx tsc --noEmit` — **passed**.
 - `git diff --check` — **passed**.
-- The candidate remains uncommitted, so an exact candidate SHA cannot be reported. The base revision is recorded above.
+- GitHub Actions CI — **no candidate run available** because these changes are uncommitted and have not been pushed. The Actions API was unavailable from this workspace; no CI result is asserted.
+- An exact candidate commit SHA cannot be reported until the candidate is committed. No commit was created for this task.
 
 ## Regression boundaries and limitations
 
@@ -34,5 +35,6 @@
   change their behavior.
 - The proposed adverse composite does not encode approved astrological semantics.
 - The checked-in composite rule remains `PROPOSED`; a caller-supplied approval cannot override that taxonomy status. No adverse edge can be enabled from this proposal. Owner approval and a sufficiently specified evidence basis remain prerequisites.
+- House endpoints remain available for structural validation but cannot become an adverse CORE participant.
 - No Career Domain Owner approval, durable receipt, predictive claim, or CW-03
   phase exit is asserted.

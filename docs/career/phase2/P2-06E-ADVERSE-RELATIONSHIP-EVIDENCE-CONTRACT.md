@@ -9,7 +9,9 @@
 `ParticipantId` values. It carries:
 
 - taxonomy version, relationship type, and rule ID;
-- participant and CORE participant IDs;
+- participant ID and graph `relationshipTargetNodeId`;
+- optional `coreParticipantId`, present only when the edge's other endpoint is a
+  planet node;
 - the exact graph edge `identityKey`;
 - evidence identity, candidate classification, direction, and availability;
 - a copy of the graph edge's `CareerGraphProvenance`.
@@ -23,12 +25,14 @@ does not add a parallel graph model or infer source, rule, or parent IDs.
 The semantic identity formula is:
 
 ```text
-P2-06E:EVIDENCE:{taxonomyVersion}:{ruleId}:{participantId}:{coreParticipantId}:{relationshipIdentityKey}
+P2-06E:EVIDENCE:{taxonomyVersion}:{ruleId}:{participantId}:{relationshipTargetNodeId}:{relationshipIdentityKey}
 ```
 
 Each component is encoded independently with `encodeURIComponent` before joining
 with colons. This keeps existing colon-containing participant IDs and graph
 identity keys unambiguous. The identity is opaque: consumers must not parse it.
+Using `relationshipTargetNodeId` keeps house-endpoint structural evidence uniquely
+identified without treating a house as a CORE participant.
 
 Deduplication is by this semantic identity. Exact duplicate occurrences are
 deduplicated only when every semantic field, including provenance, agrees after
@@ -43,10 +47,16 @@ combining distinct sources into the resolved edge provenance.
 
 Evidence must resolve `relationshipIdentityKey` to exactly an edge in the supplied
 `CareerAstroGraph`, with matching `CareerGraphEdgeType`, and connect exactly the
-declared participant/CORE pair. Directed relationships must use the endpoint
-order declared by the taxonomy; undirected and bidirectional relationships accept
-either endpoint order. `LORD_OF` and `OCCUPIES` may identify a graph house node as
-the CORE endpoint.
+declared participant/relationship-target pair. Directed relationships must use
+the endpoint order declared by the taxonomy; undirected and bidirectional
+relationships accept either endpoint order. `LORD_OF` and `OCCUPIES` may identify
+a graph house node as `relationshipTargetNodeId`, but a house is not a CORE
+participant and cannot qualify an ADVERSE candidate.
+
+An ADVERSE candidate additionally requires a present `coreParticipantId` that
+resolves to a `PLANET` node and equals the planet relationship target. Missing
+core nodes report `CORE_PARTICIPANT_NOT_FOUND`; a missing or non-planet core
+reports `CORE_PARTICIPANT_NOT_PLANET`.
 
 Evidence `sourceIds`, `ruleIds`, and `parentIds` must match the resolved edge's
 provenance exactly after deterministic set normalization. `sourceIds` and `ruleIds`
