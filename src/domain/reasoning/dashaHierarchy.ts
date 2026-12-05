@@ -119,36 +119,35 @@ export function resolveDashaHierarchy(
       dominantLevel = 'MD';
     }
   } else {
-    // MD is neutral (DOES_NOT_ACTIVATE) or carries a non-canonical directional
-    // effect outside the standard activation vocabulary. Resolve explicitly:
-    // - Invariant: a favorable PD must NEVER override a challenging AD. An AD
-    //   CHALLENGES/CONTRADICTS always yields CHALLENGES with AD dominant.
-    // - A neutral AD (DOES_NOT_ACTIVATE/UNKNOWN/INSUFFICIENT_DATA) carries no
-    //   usable signal, so a non-neutral PD effect may surface with PD dominant.
-    // - A supportive AD bounds the outcome: PD may refine downward (a
-    //   challenging PD demotes ACTIVATES to PARTIALLY_ACTIVATES) but can never
-    //   upgrade beyond the AD effect.
+    // MD is DOES_NOT_ACTIVATE. It governs the activation envelope:
+    // AD and PD may qualify or refine the period, but neither can manufacture
+    // full ACTIVATES while the governing MD does not activate the domain.
+    //
+    // A challenging AD remains authoritative for its sub-period.
     if (isChallengingTimingEffect(ad.effect)) {
       finalEffect = 'CHALLENGES';
       dominantLevel = 'AD';
     } else if (isNeutralTimingEffect(ad.effect)) {
-      if (!isNeutralTimingEffect(pd.effect)) {
-        finalEffect = pd.effect;
-        dominantLevel = 'PD';
-      } else {
-        finalEffect = md.effect;
-        dominantLevel = 'MD';
-      }
-    } else if (ad.effect === 'ACTIVATES') {
-      finalEffect = isChallengingTimingEffect(pd.effect)
-        ? 'PARTIALLY_ACTIVATES'
-        : 'ACTIVATES';
-      dominantLevel = 'AD';
+      // A neutral or unavailable AD does not provide an activation envelope.
+      // PD therefore cannot surface an independent activation signal.
+      finalEffect = md.effect;
+      dominantLevel = 'MD';
+    } else if (
+      ad.effect === 'ACTIVATES' ||
+      ad.effect === 'SUPPORTS' ||
+      ad.effect === 'STRONGLY_SUPPORTS' ||
+      ad.effect === 'PARTIALLY_ACTIVATES'
+    ) {
+      // Supportive AD evidence is bounded by non-activating MD: it can only
+      // produce a partial result, never full activation. PD refines timing
+      // inside that partial envelope and cannot promote it to full activation.
+      finalEffect = 'PARTIALLY_ACTIVATES';
+      dominantLevel = 'MD';
     } else {
-      // AD PARTIALLY_ACTIVATES or a stronger legacy support effect: PD cannot
-      // upgrade beyond the AD effect, so the AD result stands.
-      finalEffect = ad.effect;
-      dominantLevel = 'AD';
+      // Defensive fallback for future effect values: preserve the governing MD
+      // rather than allowing an unknown lower-level effect to override it.
+      finalEffect = md.effect;
+      dominantLevel = 'MD';
     }
   }
 
@@ -159,6 +158,6 @@ export function resolveDashaHierarchy(
     finalEffect,
     dominantLevel,
     rationale:
-      'Dasha hierarchy resolved with MD as primary regime, AD as secondary modification, and PD as tertiary refinement. Invariant: a favorable PD never overrides a challenging AD; a neutral AD lets a non-neutral PD surface; a supportive AD bounds PD refinement so PD cannot upgrade beyond the AD effect.'
+      'Dasha hierarchy resolved with MD as the governing regime, AD as bounded modification, and PD as tertiary refinement. Invariant: lower periods cannot manufacture full activation when MD does not activate; challenging AD remains challenging; PD cannot exceed the MD/AD activation envelope.'
   });
 }
