@@ -34,7 +34,7 @@ The rules below are the proposed normative contract for owner review, incorporat
 
 ## 3. Combination table
 
-The table distinguishes the exact combination approved by the domain owner from combinations whose exact final effect remains pending. The approved result is bounded partial activation, not full activation.
+The table distinguishes the exact combination explicitly decided by the user from combinations whose exact final effect remains pending. The approved result is bounded partial activation, not full activation.
 
 | MD | AD | PD | Required/proposed constraint | Exact final effect |
 |---|---|---|---|---|
@@ -42,7 +42,7 @@ The table distinguishes the exact combination approved by the domain owner from 
 | `ACTIVATES` | `CHALLENGES` | `ACTIVATES` | AD challenge remains visible; PD cannot erase it. | Existing shared resolver returns `PARTIALLY_ACTIVATES`; owner confirmation pending. |
 | `ACTIVATES` | `ACTIVATES` | `CHALLENGES` | PD may refine downward within the approved bound, not reverse the established MD+AD result. | Existing shared resolver returns `PARTIALLY_ACTIVATES`; owner confirmation pending. |
 | `CHALLENGES` | supportive | supportive | Lower-level support cannot create full activation under challenging MD. | `finalEffect !== ACTIVATES`; exact effect pending. |
-| `DOES_NOT_ACTIVATE` | `SUPPORTS` | `ACTIVATES` | AD support is retained as subordinate evidence; PD refines within the non-activating MD envelope. Full activation is prohibited. | **`PARTIALLY_ACTIVATES` — approved for this exact combination.** |
+| `DOES_NOT_ACTIVATE` | `SUPPORTS` | `ACTIVATES` | AD support is retained as subordinate evidence; PD refines within the non-activating MD envelope. Full activation is prohibited. | **`PARTIALLY_ACTIVATES` — explicitly decided for this exact combination.** |
 | `DOES_NOT_ACTIVATE` | supportive or neutral (other combinations) | `ACTIVATES` | PD cannot manufacture full activation under non-activating MD. Do not infer the approved `SUPPORTS` case's result for other AD states. | `finalEffect !== ACTIVATES`; exact effect pending unless separately specified below. |
 | `DOES_NOT_ACTIVATE` | `CHALLENGES` | `ACTIVATES` or partial support | AD challenge remains visible; PD cannot erase it. | `CHALLENGES` is the current shared resolver result; owner confirmation pending. |
 | Any level missing/unavailable | Any | Any | Preserve missing/unavailable state and any usable evidence; do not insert an effect-shaped fallback. | No final effect until approved missing-level policy says otherwise. |
@@ -96,4 +96,4 @@ Do not treat any of these as neutral, negative, `DOES_NOT_ACTIVATE`, zero confid
 
 ## 6. Decision gate
 
-The hierarchy decision remains `PROPOSED` in the [Decision Record](CW-01-DECISION-RECORD.md), with the exact `DOES_NOT_ACTIVATE / SUPPORTS / ACTIVATES → PARTIALLY_ACTIVATES` combination recorded as an approved domain-owner decision. Other exact combination results, missing-level behavior, legacy effect handling, conflict behavior, and both P1 replacements remain subject to the decision record and required approvals before resolver changes. The validation plan is in [CW-01B Validation Report](CW-01B-VALIDATION-REPORT.md).
+The hierarchy decision remains `PROPOSED` in the [Decision Record](CW-01-DECISION-RECORD.md), with the exact `DOES_NOT_ACTIVATE / SUPPORTS / ACTIVATES → PARTIALLY_ACTIVATES` combination recorded as an explicit decision. Other exact combination results, missing-level behavior, legacy effect handling, conflict behavior, and both P1 replacements remain subject to the decision record and required approvals before resolver changes. The validation plan is in [CW-01B Validation Report](CW-01B-VALIDATION-REPORT.md).
