@@ -1,5 +1,15 @@
 import type { DomainInterpretation } from '../../domain/interpretation';
-import type { CareerFinalSynthesisResult } from '../../domain/career/careerFinalSynthesis/careerFinalSynthesisTypes';
+import type {
+  CareerFinalSynthesisResult,
+  CareerFinalStatus,
+  CareerFinalDirection,
+  CareerFinalStrength,
+  CareerFinalConfidence,
+  CareerFinalTimingStatus
+} from '../../domain/career/careerFinalSynthesis/careerFinalSynthesisTypes';
+import type { CareerD10QualificationEffect } from '../../domain/career/careerD10/careerD10QualificationTypes';
+import type { CareerDashaActivationEffect } from '../../domain/career/careerDasha/careerDashaActivationTypes';
+import type { CareerManifestationMode } from '../../domain/career/careerTypes';
 import type {
   CareerProfessionAnalysis,
   CareerProfessionCandidate,
@@ -17,6 +27,53 @@ import type {
 } from '../types/aiContextTypes';
 import type { AiAvailability } from '../types/aiTypes';
 import { toAiConfidence } from './aiConfidence';
+
+const CAREER_FINAL_STATUSES: readonly CareerFinalStatus[] = [
+  'SUPPORTED', 'CONDITIONALLY_SUPPORTED', 'MIXED', 'CHALLENGED', 'INSUFFICIENT_DATA'
+];
+const CAREER_FINAL_DIRECTIONS: readonly CareerFinalDirection[] = [
+  'SUPPORT', 'CHALLENGE', 'CONDITIONAL', 'MIXED', 'NEUTRAL', 'UNAVAILABLE'
+];
+const CAREER_FINAL_STRENGTHS: readonly CareerFinalStrength[] = [
+  'VERY_STRONG', 'STRONG', 'MODERATE', 'MIXED', 'WEAK', 'VERY_WEAK', 'UNDETERMINED'
+];
+const CAREER_FINAL_CONFIDENCES: readonly CareerFinalConfidence[] = ['HIGH', 'MEDIUM', 'LOW'];
+const CAREER_FINAL_TIMING_STATUSES: readonly CareerFinalTimingStatus[] = [
+  'ACTIVE', 'PARTIALLY_ACTIVE', 'CHALLENGED', 'NOT_ACTIVE', 'UNKNOWN'
+];
+const CAREER_D10_EFFECTS: readonly (CareerD10QualificationEffect | 'UNKNOWN')[] = [
+  'QUALIFIES', 'WEAKENS', 'REINFORCES', 'CONFLICTS', 'INSUFFICIENT_DATA', 'UNAVAILABLE', 'UNKNOWN'
+];
+const CAREER_DASHA_EFFECTS: readonly CareerDashaActivationEffect[] = [
+  'ACTIVATES', 'PARTIALLY_ACTIVATES', 'CHALLENGES', 'DOES_NOT_ACTIVATE', 'UNKNOWN', 'INSUFFICIENT_DATA'
+];
+const CAREER_PRESSURE_LEVELS = ['NONE', 'LOW', 'MODERATE', 'HIGH', 'STRONG', 'UNKNOWN'] as const;
+const CAREER_MANIFESTATION_MODES: readonly CareerManifestationMode[] = [
+  'LEADERSHIP', 'MANAGEMENT', 'TECHNICAL_SPECIALIZATION', 'SERVICE_EMPLOYMENT', 'AUTHORITY',
+  'INDEPENDENT_WORK', 'BUSINESS_ENTREPRENEURSHIP', 'PUBLIC_INSTITUTIONAL', 'SPECIALIZATION',
+  'EMPLOYMENT', 'ENTREPRENEURSHIP'
+];
+const CAREER_CONFLICT_SOURCES = ['NATAL', 'EXPRESSION', 'D10', 'DASHA', 'TRANSIT'] as const;
+const CAREER_CONFLICT_DIRECTIONS = ['SUPPORT', 'CHALLENGE', 'MIXED'] as const;
+const CAREER_CONFLICT_SEVERITIES = ['LOW', 'MODERATE', 'HIGH'] as const;
+const CAREER_CONFIDENCE_COVERAGE_STATUSES = ['COMPLETE', 'PARTIAL', 'INSUFFICIENT'] as const;
+const CAREER_CONFIDENCE_PROVENANCE = ['COMPLETE', 'PARTIAL', 'NOT_PROVIDED'] as const;
+const CAREER_CONFIDENCE_LAYERS = ['NATAL', 'DASHA', 'D10', 'EXPRESSION', 'TRANSIT'] as const;
+const CAREER_CONFIDENCE_REQUIREMENTS = ['REQUIRED', 'SUPPORTING', 'OPTIONAL'] as const;
+const CAREER_CONFIDENCE_AVAILABILITY = ['AVAILABLE', 'UNAVAILABLE'] as const;
+const CAREER_CONFIDENCE_REASON_CODES = [
+  'REQUIRED_LAYER_UNAVAILABLE', 'SUPPORTING_LAYER_UNAVAILABLE', 'OPTIONAL_LAYER_UNAVAILABLE',
+  'EVIDENCE_QUALITY_LOW', 'EVIDENCE_QUALITY_MODERATE', 'CONFLICT_HIGH_SEVERITY',
+  'CONFLICT_MODERATE_SEVERITY', 'PROVENANCE_PARTIAL', 'PROVENANCE_NOT_PROVIDED'
+] as const;
+
+function isOneOf(value: unknown, values: readonly string[]): boolean {
+  return typeof value === 'string' && values.includes(value);
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every(item => typeof item === 'string');
+}
 
 /**
  * P2-10B Projection Layer: Career Intelligence
@@ -41,8 +98,8 @@ import { toAiConfidence } from './aiConfidence';
  *
  * This is a defensive shape check for nested values that the projection
  * actually consumes. It validates:
- * - Each expressions element has string mode/direction/strength
- * - Each conflicts element has source/direction/severity/statement
+ * - Enum-like fields match the C11 result contract
+ * - Each expressions/conflicts element has valid contract fields
  * - evidenceTrace is a non-null object with array evidenceIds/sourceIds/ruleIds
  */
 export function isCareerFinalSynthesisResult(
@@ -57,27 +114,29 @@ export function isCareerFinalSynthesisResult(
   if (
     obj.reasoningVersion !== 'C11' ||
     obj.domain !== 'CAREER' ||
-    typeof obj.finalStatus !== 'string' ||
-    typeof obj.finalDirection !== 'string' ||
-    typeof obj.finalStrength !== 'string' ||
-    typeof obj.confidence !== 'string' ||
+    !isOneOf(obj.finalStatus, CAREER_FINAL_STATUSES) ||
+    !isOneOf(obj.finalDirection, CAREER_FINAL_DIRECTIONS) ||
+    !isOneOf(obj.finalStrength, CAREER_FINAL_STRENGTHS) ||
+    !isOneOf(obj.confidence, CAREER_FINAL_CONFIDENCES) ||
     typeof obj.confidenceCoverage !== 'object' || obj.confidenceCoverage === null ||
-    !['HIGH', 'MEDIUM', 'LOW'].includes(String((obj.confidenceCoverage as Record<string, unknown>).quality)) ||
+    !isOneOf((obj.confidenceCoverage as Record<string, unknown>).quality, CAREER_FINAL_CONFIDENCES) ||
+    !isOneOf((obj.confidenceCoverage as Record<string, unknown>).status, CAREER_CONFIDENCE_COVERAGE_STATUSES) ||
+    !isOneOf((obj.confidenceCoverage as Record<string, unknown>).provenance, CAREER_CONFIDENCE_PROVENANCE) ||
     !Array.isArray((obj.confidenceCoverage as Record<string, unknown>).layers) ||
     !Array.isArray((obj.confidenceCoverage as Record<string, unknown>).missingRequiredLayers) ||
     !Array.isArray((obj.confidenceCoverage as Record<string, unknown>).missingSupportingLayers) ||
     !Array.isArray((obj.confidenceCoverage as Record<string, unknown>).missingOptionalLayers) ||
     !Array.isArray(obj.confidenceReasons) ||
-    typeof obj.natalDirection !== 'string' ||
-    typeof obj.natalStrength !== 'string' ||
-    typeof obj.expressionStatus !== 'string' ||
-    typeof obj.d10Direction !== 'string' ||
-    typeof obj.d10Effect !== 'string' ||
-    typeof obj.dashaEffect !== 'string' ||
-    typeof obj.dashaDirection !== 'string' ||
-    typeof obj.timingStatus !== 'string' ||
-    typeof obj.transitDirection !== 'string' ||
-    typeof obj.currentPressure !== 'string' ||
+    !isOneOf(obj.natalDirection, CAREER_FINAL_DIRECTIONS) ||
+    !isOneOf(obj.natalStrength, CAREER_FINAL_STRENGTHS) ||
+    !isOneOf(obj.expressionStatus, CAREER_FINAL_DIRECTIONS) ||
+    !isOneOf(obj.d10Direction, CAREER_FINAL_DIRECTIONS) ||
+    !isOneOf(obj.d10Effect, CAREER_D10_EFFECTS) ||
+    !isOneOf(obj.dashaEffect, CAREER_DASHA_EFFECTS) ||
+    !isOneOf(obj.dashaDirection, CAREER_FINAL_DIRECTIONS) ||
+    !isOneOf(obj.timingStatus, CAREER_FINAL_TIMING_STATUSES) ||
+    !isOneOf(obj.transitDirection, CAREER_FINAL_DIRECTIONS) ||
+    !isOneOf(obj.currentPressure, CAREER_PRESSURE_LEVELS) ||
     !Array.isArray(obj.expressions) ||
     !Array.isArray(obj.strongestExpressions) ||
     !Array.isArray(obj.challengedExpressions) ||
@@ -96,9 +155,11 @@ export function isCareerFinalSynthesisResult(
     if (
       typeof expr !== 'object' ||
       expr === null ||
-      typeof (expr as Record<string, unknown>).mode !== 'string' ||
-      typeof (expr as Record<string, unknown>).direction !== 'string' ||
-      typeof (expr as Record<string, unknown>).strength !== 'string'
+      !isOneOf((expr as Record<string, unknown>).mode, CAREER_MANIFESTATION_MODES) ||
+      !isOneOf((expr as Record<string, unknown>).direction, CAREER_FINAL_DIRECTIONS) ||
+      !isOneOf((expr as Record<string, unknown>).strength, CAREER_FINAL_STRENGTHS) ||
+      typeof (expr as Record<string, unknown>).qualified !== 'boolean' ||
+      !isStringArray((expr as Record<string, unknown>).evidenceIds)
     ) {
       return false;
     }
@@ -110,10 +171,41 @@ export function isCareerFinalSynthesisResult(
     if (
       typeof conflict !== 'object' ||
       conflict === null ||
-      typeof (conflict as Record<string, unknown>).source !== 'string' ||
-      typeof (conflict as Record<string, unknown>).direction !== 'string' ||
-      typeof (conflict as Record<string, unknown>).severity !== 'string' ||
-      typeof (conflict as Record<string, unknown>).statement !== 'string'
+      !isOneOf((conflict as Record<string, unknown>).source, CAREER_CONFLICT_SOURCES) ||
+      !isOneOf((conflict as Record<string, unknown>).direction, CAREER_CONFLICT_DIRECTIONS) ||
+      !isOneOf((conflict as Record<string, unknown>).severity, CAREER_CONFLICT_SEVERITIES) ||
+      typeof (conflict as Record<string, unknown>).statement !== 'string' ||
+      !isStringArray((conflict as Record<string, unknown>).evidenceIds)
+    ) {
+      return false;
+    }
+  }
+
+  const confidenceCoverage = obj.confidenceCoverage as Record<string, unknown>;
+  for (const layer of confidenceCoverage.layers as unknown[]) {
+    if (
+      typeof layer !== 'object' ||
+      layer === null ||
+      !isOneOf((layer as Record<string, unknown>).layer, CAREER_CONFIDENCE_LAYERS) ||
+      !isOneOf((layer as Record<string, unknown>).requirement, CAREER_CONFIDENCE_REQUIREMENTS) ||
+      !isOneOf((layer as Record<string, unknown>).availability, CAREER_CONFIDENCE_AVAILABILITY)
+    ) {
+      return false;
+    }
+  }
+
+  const confidenceReasons = obj.confidenceReasons as unknown[];
+  for (const reason of confidenceReasons) {
+    if (
+      typeof reason !== 'object' ||
+      reason === null ||
+      !isOneOf((reason as Record<string, unknown>).code, CAREER_CONFIDENCE_REASON_CODES) ||
+      ((reason as Record<string, unknown>).layer !== undefined &&
+        !isOneOf((reason as Record<string, unknown>).layer, CAREER_CONFIDENCE_LAYERS)) ||
+      ((reason as Record<string, unknown>).capApplied !== undefined &&
+        (reason as Record<string, unknown>).capApplied !== null &&
+        !isOneOf((reason as Record<string, unknown>).capApplied, CAREER_FINAL_CONFIDENCES)) ||
+      typeof (reason as Record<string, unknown>).message !== 'string'
     ) {
       return false;
     }

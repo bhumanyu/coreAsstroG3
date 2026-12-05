@@ -2346,6 +2346,9 @@ describe('CareerDomainInterpreterV2', () => {
         expect(trajectoryInput?.finalSynthesis).toBe(canonicalC11);
         expect(eventsSpy).toHaveBeenCalledOnce();
         expect(eventsInput?.trajectory).toBe(actual.conclusionData?.careerTrajectory);
+        expect(eventsInput?.dasha).toBe(
+          actual.conclusionData?.internalArtifacts?.canonicalDashaAnalysis
+        );
         expect(professionSpy).toHaveBeenCalledOnce();
         expect(professionInput?.natalPromiseDirection).toBe(canonicalC11.natalDirection);
         expect(actual.conclusionData?.careerTrajectory).toEqual(expected.conclusionData?.careerTrajectory);

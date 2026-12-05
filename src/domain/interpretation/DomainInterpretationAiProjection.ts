@@ -94,14 +94,61 @@ export interface DomainInterpretationAiProjection {
     readonly ruleIds: readonly string[];
   };
 
-  readonly diagnostics?: readonly {
-    readonly code: string;
-    readonly severity: 'WARNING' | 'ERROR';
-    readonly message: string;
-    readonly relatedIds?: readonly string[];
-  }[];
+  readonly diagnostics?: readonly DomainInterpretationAiProjectionDiagnostic[];
 
   readonly evidence: readonly DomainEvidenceAiProjection[];
+}
+
+export interface DomainInterpretationAiProjectionDiagnostic {
+  readonly code: string;
+  readonly severity: 'WARNING' | 'ERROR';
+  readonly message: string;
+  readonly relatedIds?: readonly string[];
+}
+
+interface CanonicalCareerProvenance {
+  readonly evidenceIds: readonly string[];
+  readonly sourceIds: readonly string[];
+  readonly ruleIds: readonly string[];
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every(item => typeof item === 'string');
+}
+
+function projectCanonicalCareerProvenance(value: unknown): CanonicalCareerProvenance | undefined {
+  if (typeof value !== 'object' || value === null) {
+    return undefined;
+  }
+  const c11 = value as Record<string, unknown>;
+  if (!isStringArray(c11.evidenceIds) || !isStringArray(c11.sourceIds) || !isStringArray(c11.ruleIds)) {
+    return undefined;
+  }
+  return Object.freeze({
+    evidenceIds: Object.freeze([...c11.evidenceIds]),
+    sourceIds: Object.freeze([...c11.sourceIds]),
+    ruleIds: Object.freeze([...c11.ruleIds])
+  });
+}
+
+function hasCanonicalCareerProvenanceShape(value: unknown): boolean {
+  return projectCanonicalCareerProvenance(value) !== undefined;
+}
+
+/*
+ * The canonical result can be present in older/partial integrations before its
+ * provenance fields are populated. Keep that state visible without projecting a
+ * partial provenance object as if it were complete.
+ */
+function hasIncompleteCanonicalCareerProvenance(
+  domain: DomainInterpretation['domain'],
+  conclusionData: DomainInterpretation['conclusionData']
+): boolean {
+  if (domain !== 'CAREER' || !conclusionData) return false;
+  const canonicalC11 = conclusionData.canonicalCareerFinalSynthesis;
+  return canonicalC11 !== undefined &&
+    canonicalC11 !== null &&
+    !hasCanonicalCareerProvenanceShape(canonicalC11);
 }
 
 export function projectDomainInterpretationForAi(
@@ -110,20 +157,28 @@ export function projectDomainInterpretationForAi(
   const canonicalC11 = interpretation.domain === 'CAREER'
     ? interpretation.conclusionData?.canonicalCareerFinalSynthesis
     : undefined;
-  const canonicalCareerProvenance =
-    canonicalC11 &&
-    Array.isArray(canonicalC11.evidenceIds) &&
-    canonicalC11.evidenceIds.every((id: unknown) => typeof id === 'string') &&
-    Array.isArray(canonicalC11.sourceIds) &&
-    canonicalC11.sourceIds.every((id: unknown) => typeof id === 'string') &&
-    Array.isArray(canonicalC11.ruleIds) &&
-    canonicalC11.ruleIds.every((id: unknown) => typeof id === 'string')
-      ? Object.freeze({
-          evidenceIds: Object.freeze([...canonicalC11.evidenceIds]),
-          sourceIds: Object.freeze([...canonicalC11.sourceIds]),
-          ruleIds: Object.freeze([...canonicalC11.ruleIds])
-        })
-      : undefined;
+  const canonicalCareerProvenance = projectCanonicalCareerProvenance(canonicalC11);
+  const incompleteCanonicalProvenance = hasIncompleteCanonicalCareerProvenance(
+    interpretation.domain,
+    interpretation.conclusionData
+  );
+  const diagnostics: DomainInterpretationAiProjectionDiagnostic[] = [
+    ...(interpretation.diagnostics ?? []).map(diagnostic =>
+      Object.freeze({
+        code: diagnostic.code,
+        severity: diagnostic.severity,
+        message: diagnostic.message,
+        ...(diagnostic.relatedIds ? { relatedIds: Object.freeze([...diagnostic.relatedIds]) } : {})
+      })
+    ),
+    ...(incompleteCanonicalProvenance
+      ? [Object.freeze({
+          code: 'CANONICAL_PROVENANCE_INCOMPLETE',
+          severity: 'WARNING' as const,
+          message: 'Canonical Career C11 provenance requires string arrays for evidenceIds, sourceIds, and ruleIds.'
+        })]
+      : [])
+  ];
 
   return Object.freeze({
     domain: interpretation.domain,
@@ -199,18 +254,7 @@ export function projectDomainInterpretationForAi(
     evidenceOccurrenceIds: Object.freeze(interpretation.evidence.map(e => e.id)),
     evidenceIdentityKeys: Object.freeze(interpretation.evidence.flatMap(e => e.identityKey ? [e.identityKey] : [])),
     ...(canonicalCareerProvenance ? { canonicalCareerProvenance } : {}),
-    ...(interpretation.diagnostics
-      ? {
-          diagnostics: Object.freeze(interpretation.diagnostics.map(diagnostic =>
-            Object.freeze({
-              code: diagnostic.code,
-              severity: diagnostic.severity,
-              message: diagnostic.message,
-              ...(diagnostic.relatedIds ? { relatedIds: Object.freeze([...diagnostic.relatedIds]) } : {})
-            })
-          ))
-        }
-      : {}),
+    ...(diagnostics.length > 0 ? { diagnostics: Object.freeze(diagnostics) } : {}),
 
     evidence: Object.freeze(
       interpretation.evidence.map((e) =>

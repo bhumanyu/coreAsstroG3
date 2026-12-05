@@ -1,7 +1,7 @@
 # CW-04 — Engineering Validation Report
 
 **Contract:** CW-00 v1.1.0  
-**Exact inspected base SHA:** `bb79e29fd7a67fa09916bf4ed6c3fde9bb57313a`
+**Exact inspected base SHA:** `d4693669e652caa04db5825aabab1d7201c710d4`
 **CW-00 declared source baseline:** `6cab11600c1809be86f5db8767b762697ed8bb55`  
 **Candidate SHA:** `NOT AVAILABLE` — this verification is against the exact working-tree snapshot based on the base SHA above; no commit was created.
 **Predictive validation:** `NOT RUN / NOT CLAIMED`  
@@ -11,7 +11,7 @@
 
 | Command | Result |
 |---|---|
-| `npx vitest run src/domain/career/CareerDomainInterpreterV2.test.ts src/domain/career/careerFinalSynthesis/careerFinalSynthesis.test.ts src/domain/career/canonicalCareerEvidenceMapper.test.ts src/domain/reasoning/dashaHierarchy.test.ts src/ai/context/aiContextFactory.test.ts src/acceptance/goldenAcceptance.test.ts src/domain/interpretation/DomainInterpretationBuilder.test.ts src/product/analysis/productAnalysisMapper.test.ts src/product/life-analysis/lifeAnalysisMapper.test.tsx src/ai/context/careerIntelligenceProjection.test.ts src/domain/career/careerTrajectory/careerTrajectoryEngine.test.ts src/domain/career/careerEvents/careerEventEngine.test.ts src/domain/career/careerProfession/careerProfessionRanking.test.ts` | **PASS**, exit 0; 13 files, 857 tests. |
+| `npx vitest run src/domain/career/CareerDomainInterpreterV2.test.ts src/domain/career/careerFinalSynthesis/careerFinalSynthesis.test.ts src/domain/career/canonicalCareerEvidenceMapper.test.ts src/domain/reasoning/dashaHierarchy.test.ts src/ai/context/aiContextFactory.test.ts src/acceptance/goldenAcceptance.test.ts src/domain/interpretation/DomainInterpretationBuilder.test.ts src/product/analysis/productAnalysisMapper.test.ts src/product/life-analysis/lifeAnalysisMapper.test.tsx src/ai/context/careerIntelligenceProjection.test.ts src/domain/career/careerTrajectory/careerTrajectoryEngine.test.ts src/domain/career/careerEvents/careerEventEngine.test.ts src/domain/career/careerProfession/careerProfessionRanking.test.ts` | **PASS**, exit 0; 13 files, 859 tests. |
 | `npx tsc --noEmit` | **PASS**, exit 0. |
 | `git diff --check` | **PASS**, exit 0 at the review checkpoint. |
 
@@ -35,12 +35,21 @@ C11 `evidenceIds`, `sourceIds`, and `ruleIds` without conflating identity, occur
 and rule namespaces. Its test proves the empty compatibility array does not erase
 canonical provenance or the occurrence evidence collection.
 
-The trajectory receives the exact final C11 object; events receive that trajectory
-and canonical C9; profession ranking receives the final C11 natal direction; the AI
-projection reads canonical C11; and the trace graph uses a C11-derived legacy-shaped
-adapter. The legacy-final-synthesis injection test asserts output parity with an
-uninjected run for these downstream surfaces and verifies that the trace's final node
-matches C11.
+The trajectory receives the exact final C11 object; the events engine receives both
+the published trajectory and the exact `internalArtifacts.canonicalDashaAnalysis`
+object as its C9 input; profession ranking receives the final C11 natal direction;
+the AI projection reads canonical C11; and the trace graph uses a C11-derived
+legacy-shaped adapter. The legacy-final-synthesis injection test asserts output
+parity with an uninjected run for these downstream surfaces and verifies that the
+trace's final node matches C11.
+
+The generic AI interpretation projection now emits
+`CANONICAL_PROVENANCE_INCOMPLETE` when C11 is present but any canonical evidence,
+source, or rule ID array is missing or contains a non-string value. It omits the
+partial provenance object. Its tests cover valid, missing-array, and malformed-entry
+cases. The canonical C11 AI projection's runtime guard validates the consumed C11
+enum-like fields against their declared vocabulary; malformed `finalStatus` values
+are rejected, while the supported status passes.
 
 ### Remaining integration limitation
 
@@ -61,11 +70,11 @@ the upstream compatibility Dasha/timing input cannot influence C11 timing.
 
 | Requirement | Evidence / result |
 |---|---|
-| One final authority on `interpretCareerV2` → `DomainInterpretation` | Existing production integration tests assert the public conclusion's strength, confidence, and statement match C11. Added integration tests capture both C11 adapter calls, assert the final call receives the exact existing natal, expression, C9, C10, and timing objects, and verify C11-only downstream inputs. **Engineering evidence present.** |
+| One final authority on `interpretCareerV2` → `DomainInterpretation` | Existing production integration tests assert the public conclusion's strength, confidence, and statement match C11. Added integration tests capture both C11 adapter calls, assert the final call receives the exact existing natal, expression, C9, C10, and timing objects, and verify C11-only downstream inputs; events C9 input identity is asserted against `internalArtifacts.canonicalDashaAnalysis`. **Engineering evidence present.** |
 | C11-INV-01..12 | All twelve invariant groups are present in `careerFinalSynthesis.test.ts` and ran in the passing targeted suite, covering natal authority, canonical hierarchy, transit/timing boundaries, missing evidence, traceability, determinism, and frozen result. |
 | Evidence identity and occurrence preservation | Existing canonical mapper tests ran, including MIXED `SUPPORTING`/`CHALLENGING` occurrences sharing semantic identity while remaining distinct occurrences, and no merge of MIXED occurrences. No identity/rule/root generation was added. |
 | C9/C10, D10, timing | Final-call object identity is asserted. Existing C11 tests cover canonical hierarchy, missing evidence and timing/transit boundaries. No recalculation or interpolation was added. |
-| Legacy isolation / no hybrid conclusion | A contradictory legacy final-synthesis injection is retained only on its explicit compatibility field; no reference or copied marker reaches other published fields. Domain and life-analysis legacy fields remain compatibility projections. The downstream matrix passed. Upstream compatibility Dasha/timing dependency remains as documented above. |
+| Legacy isolation / no hybrid conclusion | A contradictory legacy final-synthesis injection is retained only on its explicit compatibility field; no reference or copied marker reaches other published fields. Domain and life-analysis legacy fields remain compatibility projections. The downstream matrix passed. Upstream compatibility Dasha/timing dependency remains as documented above. Canonical provenance omissions now produce a visible diagnostic; C11 enum validation rejects arbitrary enum strings. |
 | API compatibility | Public `DomainInterpretation` return contract and frozen `CareerFinalSynthesisIntegrationInput` were not changed; `tsc --noEmit` passed. |
 | Exact neutral-MD regression | Existing `dashaHierarchy.test.ts` case for `MD DOES_NOT_ACTIVATE + AD CHALLENGES + PD ACTIVATES` asserts final `CHALLENGES`, dominant level `AD`. It ran in the passing suite; no re-fix was applied. |
 | Determinism | C11 deterministic-output invariant test ran and passed. This is engineering determinism only, not predictive validation. |

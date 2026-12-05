@@ -9,6 +9,8 @@ import {
 } from './DomainEvidenceRole';
 import { calculateEvidenceConfidence } from './EvidenceConfidence';
 import { projectDomainInterpretationForAi } from './DomainInterpretationAiProjection';
+import { isCareerFinalSynthesisResult } from '../../ai/context/careerIntelligenceProjection';
+import type { CareerFinalSynthesisResult } from '../career/careerFinalSynthesis/careerFinalSynthesisTypes';
 import { createDomainEvidence } from './DomainEvidence';
 
 describe('DomainInterpretationBuilder', () => {
@@ -453,6 +455,127 @@ describe('calculateEvidenceConfidence', () => {
 });
 
 describe('projectDomainInterpretationForAi', () => {
+  function makeCareerInterpretation(canonicalCareerFinalSynthesis: unknown) {
+    return buildDomainInterpretation({
+      domain: 'CAREER',
+      evidence: [],
+      natalPromise: {
+        domain: 'CAREER',
+        strength: 'STRONG',
+        confidence: 'HIGH',
+        statement: 'Strong promise.',
+        evidenceIds: [],
+        supportingEvidenceIds: [],
+        challengingEvidenceIds: []
+      },
+      dashaActivation: {
+        domain: 'CAREER',
+        active: false,
+        effect: 'INSUFFICIENT_DATA',
+        strength: 'UNDETERMINED',
+        confidence: 'UNDETERMINED',
+        statement: 'Dasha unavailable.',
+        evidenceIds: [],
+        activatedPromiseEvidenceIds: []
+      },
+      transitTrigger: {
+        domain: 'CAREER',
+        active: false,
+        effect: 'NO_MATERIAL_TRIGGER',
+        strength: 'UNDETERMINED',
+        confidence: 'UNDETERMINED',
+        statement: 'Transit unavailable.',
+        evidenceIds: [],
+        triggeredPromiseEvidenceIds: []
+      },
+      vargaConfirmations: [],
+      manifestations: [],
+      conflicts: [],
+      conclusionData: {
+        canonicalCareerFinalSynthesis: canonicalCareerFinalSynthesis as CareerFinalSynthesisResult
+      },
+      conclusion: {
+        domain: 'CAREER',
+        strength: 'STRONG',
+        confidence: 'HIGH',
+        statement: 'Career conclusion.',
+        primaryEvidenceIds: [],
+        supportingEvidenceIds: [],
+        challengingEvidenceIds: [],
+        unresolvedQuestions: []
+      }
+    });
+  }
+
+  it('reports incomplete canonical provenance instead of projecting a partial record', () => {
+    const missingArray = projectDomainInterpretationForAi(makeCareerInterpretation({
+      evidenceIds: ['C11-IDENTITY-1'],
+      sourceIds: ['C11-SOURCE-1']
+    }));
+    expect(missingArray.canonicalCareerProvenance).toBeUndefined();
+    expect(missingArray.diagnostics).toContainEqual(expect.objectContaining({
+      code: 'CANONICAL_PROVENANCE_INCOMPLETE',
+      severity: 'WARNING'
+    }));
+
+    const nonStringEntry = projectDomainInterpretationForAi(makeCareerInterpretation({
+      evidenceIds: ['C11-IDENTITY-1', 17],
+      sourceIds: ['C11-SOURCE-1'],
+      ruleIds: ['C11-RULE-1']
+    }));
+    expect(nonStringEntry.canonicalCareerProvenance).toBeUndefined();
+    expect(nonStringEntry.diagnostics).toContainEqual(expect.objectContaining({
+      code: 'CANONICAL_PROVENANCE_INCOMPLETE',
+      severity: 'WARNING'
+    }));
+  });
+
+  it('rejects invalid C11 enum values while accepting valid values', () => {
+    const validC11 = {
+      reasoningVersion: 'C11',
+      domain: 'CAREER',
+      finalStatus: 'SUPPORTED',
+      finalDirection: 'SUPPORT',
+      finalStrength: 'STRONG',
+      confidence: 'HIGH',
+      confidenceCoverage: {
+        status: 'COMPLETE',
+        quality: 'HIGH',
+        layers: [],
+        missingRequiredLayers: [],
+        missingSupportingLayers: [],
+        missingOptionalLayers: [],
+        provenance: 'COMPLETE'
+      },
+      confidenceReasons: [],
+      natalDirection: 'SUPPORT',
+      natalStrength: 'STRONG',
+      expressionStatus: 'SUPPORT',
+      d10Direction: 'SUPPORT',
+      d10Effect: 'QUALIFIES',
+      dashaEffect: 'ACTIVATES',
+      dashaDirection: 'SUPPORT',
+      timingStatus: 'ACTIVE',
+      transitDirection: 'SUPPORT',
+      currentPressure: 'LOW',
+      expressions: [],
+      strongestExpressions: [],
+      challengedExpressions: [],
+      conflicts: [],
+      evidenceIds: [],
+      sourceIds: [],
+      ruleIds: [],
+      evidenceTrace: { evidenceIds: [], sourceIds: [], ruleIds: [] },
+      statement: 'Valid C11 result.'
+    } as unknown as CareerFinalSynthesisResult;
+
+    expect(isCareerFinalSynthesisResult(validC11)).toBe(true);
+    expect(isCareerFinalSynthesisResult({
+      ...validC11,
+      finalStatus: 'GARBAGE'
+    })).toBe(false);
+  });
+
   it('creates clean AI projection preserving boundaries', () => {
     const interpretation = buildDomainInterpretation({
       domain: 'CAREER',
