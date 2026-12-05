@@ -2,7 +2,7 @@
 
 **Document-set version:** CW-01 v0.1.0
 **Status:** IMPLEMENTED — APPROVAL PENDING
-**Decision state:** PROPOSED; one exact hierarchy combination approved by the domain owner, remaining hierarchy decisions pending
+**Decision state:** PROPOSED; one exact hierarchy combination explicitly decided, remaining hierarchy decisions pending
 **Base SHA:** `d5001562890d32d3b5bd32253f954aeb62de2cb6`
 **Candidate SHA:** PENDING — documentation changes are not committed
 **Prepared:** 2026-12-05
