@@ -61,6 +61,15 @@ describe('assessDashaLordRelationship', () => {
     expect(result.positionalClass).toBe('ADVERSE');
   });
 
+  it('keeps the explicit 12/2 relationship adverse because the forward direction is adverse', () => {
+    const result = assess(1, 12);
+
+    expect(result.adLordFromMdLordHouse).toBe(12);
+    expect(result.mdLordFromAdLordHouse).toBe(2);
+    expect(result.reciprocalAdverse).toBe(false);
+    expect(result.positionalClass).toBe('ADVERSE');
+  });
+
   it.each([
     [2, 'ADVERSE'],
     [3, 'FAVOURABLE'],

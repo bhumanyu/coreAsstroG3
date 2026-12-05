@@ -179,26 +179,32 @@ describe('evaluateSelectedWealthPeriodActivation (PBA-05)', () => {
       [dashaEvidence('MD_CHALLENGE', 'CHALLENGE', [2])],
       [dashaEvidence('AD_SUPPORT', 'SUPPORT', [2])]
     );
+    const mismatchedRelationship = assessDashaLordRelationship({
+      mdPlanet: Planet.JUPITER,
+      adPlanet: Planet.MERCURY,
+      mdLordHouse: 1,
+      adLordHouse: 4,
+      positionCompleteness: 'COMPLETE',
+      sourceEvidenceIds: ['MD_POSITION', 'AD_POSITION']
+    });
     const result = evaluateSelectedWealthPeriodActivation({
       selectedPeriod: context,
       wealthEvidence: [promise('NATAL_ACC', 'ACCUMULATION', 2, Planet.SATURN)],
-      relationshipAssessment: assessDashaLordRelationship({
-        mdPlanet: Planet.JUPITER,
-        adPlanet: Planet.MERCURY,
-        mdLordHouse: 1,
-        adLordHouse: 4,
-        positionCompleteness: 'COMPLETE',
-        sourceEvidenceIds: ['MD_POSITION', 'AD_POSITION']
-      })
+      relationshipAssessment: mismatchedRelationship
     });
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    for (const dimension of Object.values(result.value.dimensions)) {
-      expect(dimension.finalEffect).toBeNull();
-      expect(dimension.resolutionStatus).toBe('NOT_ASSESSED');
-      expect(dimension.diagnosticCodes).toContain('DASHA_RELATIONSHIP_IDENTITY_MISMATCH');
-      expect(dimension.relationshipAssessment).toBeUndefined();
+    const linkedDimension = result.value.dimensions.ACCUMULATION;
+    expect(linkedDimension.finalEffect).toBeNull();
+    expect(linkedDimension.resolutionStatus).toBe('INSUFFICIENT_DATA');
+    expect(linkedDimension.relationshipAssessment).toEqual(mismatchedRelationship);
+    expect(linkedDimension.diagnosticCodes).toContain('DASHA_RELATIONSHIP_IDENTITY_MISMATCH');
+    for (const dimension of ['GAINS', 'FORTUNE', 'SPECULATION'] as const) {
+      expect(result.value.dimensions[dimension].linkageStatus).toBe('NOT_ASSESSED');
+      expect(result.value.dimensions[dimension].resolutionStatus).toBeUndefined();
+      expect(result.value.dimensions[dimension].diagnosticCodes)
+        .toContain('DASHA_RELATIONSHIP_IDENTITY_MISMATCH');
     }
   });
 
@@ -228,8 +234,14 @@ describe('evaluateSelectedWealthPeriodActivation (PBA-05)', () => {
     expect(result.value.dimensions.GAINS.effect).toBeNull();
     expect(result.value.dimensions.FORTUNE.effect).toBeNull();
     expect(result.value.dimensions.SPECULATION.effect).toBeNull();
-    expect(result.value.dimensions.ACCUMULATION.resolutionStatus).toBe('NOT_ASSESSED');
-    expect(result.value.dimensions.GAINS.resolutionStatus).toBe('INSUFFICIENT_DATA');
+    expect(result.value.dimensions.ACCUMULATION.linkageStatus).toBe('LINKED');
+    expect(result.value.dimensions.GAINS.linkageStatus).toBe('LINKED');
+    expect(result.value.dimensions.FORTUNE.linkageStatus).toBe('NOT_LINKED');
+    expect(result.value.dimensions.SPECULATION.linkageStatus).toBe('NOT_LINKED');
+    expect(result.value.dimensions.ACCUMULATION.resolutionStatus).toBeUndefined();
+    expect(result.value.dimensions.GAINS.resolutionStatus).toBeUndefined();
+    expect(result.value.dimensions.ACCUMULATION).not.toHaveProperty('finalEffect');
+    expect(result.value.dimensions.GAINS).not.toHaveProperty('governingLevel');
     expect(result.value.dimensions.ACCUMULATION.linkedLevels).toEqual(['MD']);
     expect(result.value.dimensions.GAINS.linkedLevels).toEqual(['AD']);
     expect(result.value.dimensions.ACCUMULATION.insufficientReason).toBe('LINKED');
@@ -249,7 +261,8 @@ describe('evaluateSelectedWealthPeriodActivation (PBA-05)', () => {
 
     for (const dimension of Object.values(result.value.dimensions)) {
       expect(dimension.effect).toBeNull();
-      expect(dimension.resolutionStatus).toBe('INSUFFICIENT_DATA');
+      expect(dimension.linkageStatus).toBe('NOT_ASSESSED');
+      expect(dimension.resolutionStatus).toBeUndefined();
       expect(dimension.dashaRuleReferences).toEqual([]);
       expect(dimension.linkedLevels).toEqual([]);
     }
@@ -265,11 +278,12 @@ describe('evaluateSelectedWealthPeriodActivation (PBA-05)', () => {
     if (!result.ok) return;
 
     expect(result.value.dimensions.ACCUMULATION.effect).toBeNull();
-    expect(result.value.dimensions.ACCUMULATION.resolutionStatus).toBe('INSUFFICIENT_DATA');
+    expect(result.value.dimensions.ACCUMULATION.linkageStatus).toBe('NOT_LINKED');
+    expect(result.value.dimensions.ACCUMULATION.resolutionStatus).toBeUndefined();
     expect(result.value.dimensions.ACCUMULATION.promiseEvidenceIds).toContain('NATAL_ACC');
   });
 
-  it('returns PARTIALLY_ACTIVATES for linked support and challenge evidence', () => {
+  it('preserves multiple MD rule references without AD linkage', () => {
     const result = evaluateSelectedWealthPeriodActivation({
       selectedPeriod: makeContext([
         dashaEvidence('MD_2H_SUPPORT', 'SUPPORT', [2]),
@@ -282,7 +296,8 @@ describe('evaluateSelectedWealthPeriodActivation (PBA-05)', () => {
     if (!result.ok) return;
 
     expect(result.value.dimensions.ACCUMULATION.effect).toBeNull();
-    expect(result.value.dimensions.ACCUMULATION.resolutionStatus).toBe('NOT_ASSESSED');
+    expect(result.value.dimensions.ACCUMULATION.linkageStatus).toBe('LINKED');
+    expect(result.value.dimensions.ACCUMULATION.resolutionStatus).toBeUndefined();
     expect(result.value.dimensions.ACCUMULATION.md.dashaRuleReferences.some((ref) => ref.ruleId === 'MD_2H_SUPPORT')).toBe(true);
     expect(result.value.dimensions.ACCUMULATION.md.dashaRuleReferences.some((ref) => ref.ruleId === 'MD_2H_CHALLENGE')).toBe(true);
   });
@@ -297,9 +312,10 @@ describe('evaluateSelectedWealthPeriodActivation (PBA-05)', () => {
     if (!result.ok) return;
 
     expect(result.value.dimensions.ACCUMULATION.effect).toBeNull();
-    expect(result.value.dimensions.ACCUMULATION.resolutionStatus).toBe('UNKNOWN');
-    // Regression test: LINKED with UNKNOWN effect is a valid intermediate state
-    // The synthesis layer should map this to PARTIAL dataStatus to avoid contradictions
+    expect(result.value.dimensions.ACCUMULATION.linkageStatus).toBe('LINKED');
+    expect(result.value.dimensions.ACCUMULATION.resolutionStatus).toBeUndefined();
+    // MD-level UNKNOWN is retained while hierarchy resolution remains absent.
+    expect(result.value.dimensions.ACCUMULATION.md.effect).toBe('UNKNOWN');
     expect(result.value.dimensions.ACCUMULATION.insufficientReason).toBe('LINKED');
   });
 
@@ -431,28 +447,32 @@ describe('evaluateSelectedWealthPeriodActivation (PBA-05)', () => {
       label: 'no natal promise',
       dasha: [dashaEvidence('MD_2H_SUPPORT', 'SUPPORT', [2])],
       wealth: [],
-      status: 'INSUFFICIENT_DATA',
+      linkageStatus: 'NOT_ASSESSED',
+      hierarchyStatus: undefined,
       reason: 'NO_PROMISE_EVIDENCE'
     },
     {
       label: 'promise with no house linkage',
       dasha: [dashaEvidence('MD_8H_SUPPORT', 'SUPPORT', [8])],
       wealth: [promise('NATAL_ACC', 'ACCUMULATION', 2, Planet.SATURN)],
-      status: 'INSUFFICIENT_DATA',
+      linkageStatus: 'NOT_LINKED',
+      hierarchyStatus: undefined,
       reason: 'PROMISE_NOT_LINKED'
     },
     {
       label: 'linked support only',
       dasha: [dashaEvidence('MD_2H_SUPPORT', 'SUPPORT', [2])],
       wealth: [promise('NATAL_ACC', 'ACCUMULATION', 2, Planet.SATURN)],
-      status: 'NOT_ASSESSED',
+      linkageStatus: 'LINKED',
+      hierarchyStatus: undefined,
       reason: 'LINKED'
     },
     {
       label: 'linked challenge only',
       dasha: [dashaEvidence('MD_2H_CHALLENGE', 'CHALLENGE', [2])],
       wealth: [promise('NATAL_ACC', 'ACCUMULATION', 2, Planet.SATURN)],
-      status: 'INSUFFICIENT_DATA',
+      linkageStatus: 'LINKED',
+      hierarchyStatus: undefined,
       reason: 'LINKED'
     },
     {
@@ -462,17 +482,19 @@ describe('evaluateSelectedWealthPeriodActivation (PBA-05)', () => {
         dashaEvidence('MD_2H_CHALLENGE', 'CHALLENGE', [2])
       ],
       wealth: [promise('NATAL_ACC', 'ACCUMULATION', 2, Planet.SATURN)],
-      status: 'NOT_ASSESSED',
+      linkageStatus: 'LINKED',
+      hierarchyStatus: undefined,
       reason: 'LINKED'
     },
     {
       label: 'linked neutral only',
       dasha: [dashaEvidence('MD_2H_NEUTRAL', 'NEUTRAL', [2])],
       wealth: [promise('NATAL_ACC', 'ACCUMULATION', 2, Planet.SATURN)],
-      status: 'UNKNOWN',
+      linkageStatus: 'LINKED',
+      hierarchyStatus: undefined,
       reason: 'LINKED'
     }
-  ] as const)('preserves level evidence and explicit hierarchy status: $label', ({ dasha, wealth, status, reason }) => {
+  ] as const)('preserves linkage and hierarchy status separately: $label', ({ dasha, wealth, linkageStatus, hierarchyStatus, reason }) => {
     const result = evaluateSelectedWealthPeriodActivation({
       selectedPeriod: makeContext(dasha),
       wealthEvidence: wealth
@@ -481,11 +503,12 @@ describe('evaluateSelectedWealthPeriodActivation (PBA-05)', () => {
     if (!result.ok) return;
 
     expect(result.value.dimensions.ACCUMULATION.effect).toBeNull();
-    expect(result.value.dimensions.ACCUMULATION.resolutionStatus).toBe(status);
+    expect(result.value.dimensions.ACCUMULATION.linkageStatus).toBe(linkageStatus);
+    expect(result.value.dimensions.ACCUMULATION.resolutionStatus).toBe(hierarchyStatus);
     expect(result.value.dimensions.ACCUMULATION.insufficientReason).toBe(reason);
   });
 
-  it('does not resolve an explicit MIXED MD effect without an approved hierarchy row', () => {
+  it('does not invoke the hierarchy resolver for an MD-only linkage', () => {
     const result = evaluateSelectedWealthPeriodActivation({
       selectedPeriod: makeContext([dashaEvidence('MD_2H_MIXED', 'MIXED', [2])]),
       wealthEvidence: [promise('NATAL_ACC', 'ACCUMULATION', 2, Planet.SATURN)]
@@ -495,7 +518,8 @@ describe('evaluateSelectedWealthPeriodActivation (PBA-05)', () => {
     if (!result.ok) return;
 
     expect(result.value.dimensions.ACCUMULATION.effect).toBeNull();
-    expect(result.value.dimensions.ACCUMULATION.resolutionStatus).toBe('NOT_ASSESSED');
+    expect(result.value.dimensions.ACCUMULATION.linkageStatus).toBe('LINKED');
+    expect(result.value.dimensions.ACCUMULATION.resolutionStatus).toBeUndefined();
   });
 
   it('collapses SUPPORT + MIXED to PARTIALLY_ACTIVATES with both ruleIds preserved', () => {
@@ -511,7 +535,8 @@ describe('evaluateSelectedWealthPeriodActivation (PBA-05)', () => {
     if (!result.ok) return;
 
     expect(result.value.dimensions.ACCUMULATION.effect).toBeNull();
-    expect(result.value.dimensions.ACCUMULATION.resolutionStatus).toBe('NOT_ASSESSED');
+    expect(result.value.dimensions.ACCUMULATION.linkageStatus).toBe('LINKED');
+    expect(result.value.dimensions.ACCUMULATION.resolutionStatus).toBeUndefined();
 
     // Both rule IDs should be preserved in references
     expect(result.value.dimensions.ACCUMULATION.dashaRuleReferences).toHaveLength(2);
@@ -651,7 +676,8 @@ describe('evaluateSelectedWealthPeriodActivation (PBA-05)', () => {
     if (!result.ok) return;
 
     expect(result.value.dimensions.ACCUMULATION.effect).toBeNull();
-    expect(result.value.dimensions.ACCUMULATION.resolutionStatus).toBe('NOT_ASSESSED');
+    expect(result.value.dimensions.ACCUMULATION.linkageStatus).toBe('LINKED');
+    expect(result.value.dimensions.ACCUMULATION.resolutionStatus).toBeUndefined();
     expect(result.value.dimensions.ACCUMULATION.linkedLevels).toEqual(['MD']);
   });
 
@@ -665,7 +691,8 @@ describe('evaluateSelectedWealthPeriodActivation (PBA-05)', () => {
     if (!result.ok) return;
 
     expect(result.value.dimensions.ACCUMULATION.effect).toBeNull();
-    expect(result.value.dimensions.ACCUMULATION.resolutionStatus).toBe('INSUFFICIENT_DATA');
+    expect(result.value.dimensions.ACCUMULATION.linkageStatus).toBe('NOT_LINKED');
+    expect(result.value.dimensions.ACCUMULATION.resolutionStatus).toBeUndefined();
   });
 
   it('validates selected period context and returns error on mismatch', () => {
@@ -716,9 +743,10 @@ describe('evaluateSelectedWealthPeriodActivation (PBA-05)', () => {
 
     // ACCUMULATION should not activate (planet overlap alone, wrong house)
     expect(result.value.dimensions.ACCUMULATION.effect).toBeNull();
-    // GAINS has linkage, but its activation hierarchy has no approved row.
+    // GAINS is AD-only linked; no complete MD/AD hierarchy is constructed.
     expect(result.value.dimensions.GAINS.effect).toBeNull();
-    expect(result.value.dimensions.GAINS.resolutionStatus).toBe('NOT_ASSESSED');
+    expect(result.value.dimensions.GAINS.linkageStatus).toBe('LINKED');
+    expect(result.value.dimensions.GAINS.resolutionStatus).toBeUndefined();
   });
 
   it('distinguishes PROMISE_NOT_LINKED for Moon MD→Moon AD FORTUNE (house 9) case', () => {
@@ -1003,7 +1031,8 @@ describe('evaluateSelectedWealthPeriodActivation (PBA-05)', () => {
       // Only NATAL_PROMISE should be in promiseEvidenceIds
       expect(result.value.dimensions.ACCUMULATION.promiseEvidenceIds).toEqual(['NATAL_ACC']);
       expect(result.value.dimensions.ACCUMULATION.effect).toBeNull();
-      expect(result.value.dimensions.ACCUMULATION.resolutionStatus).toBe('NOT_ASSESSED');
+      expect(result.value.dimensions.ACCUMULATION.linkageStatus).toBe('LINKED');
+      expect(result.value.dimensions.ACCUMULATION.resolutionStatus).toBeUndefined();
     });
   });
 
@@ -1112,7 +1141,8 @@ describe('evaluateSelectedWealthPeriodActivation (PBA-05)', () => {
         expect(result.value.dimensions[dimension].insufficientReason).toBe('LINKED');
         expect(result.value.dimensions[dimension].linkedLevels).toEqual(['MD']);
         expect(result.value.dimensions[dimension].effect).toBeNull();
-        expect(result.value.dimensions[dimension].resolutionStatus).toBe('NOT_ASSESSED');
+        expect(result.value.dimensions[dimension].linkageStatus).toBe('LINKED');
+        expect(result.value.dimensions[dimension].resolutionStatus).toBeUndefined();
       });
 
       it('drops DASHA_ACTIVATION evidence and returns NO_PROMISE_EVIDENCE', () => {
@@ -1232,13 +1262,15 @@ describe('evaluateSelectedWealthPeriodActivation (PBA-05)', () => {
       expect(result.value.dimensions.ACCUMULATION.insufficientReason).toBe('LINKED');
       expect(result.value.dimensions.ACCUMULATION.linkedLevels).toEqual(['MD']);
       expect(result.value.dimensions.ACCUMULATION.effect).toBeNull();
-      expect(result.value.dimensions.ACCUMULATION.resolutionStatus).toBe('NOT_ASSESSED');
+      expect(result.value.dimensions.ACCUMULATION.linkageStatus).toBe('LINKED');
+      expect(result.value.dimensions.ACCUMULATION.resolutionStatus).toBeUndefined();
 
       // GAINS: linked via AD house 11
       expect(result.value.dimensions.GAINS.insufficientReason).toBe('LINKED');
       expect(result.value.dimensions.GAINS.linkedLevels).toEqual(['AD']);
       expect(result.value.dimensions.GAINS.effect).toBeNull();
-      expect(result.value.dimensions.GAINS.resolutionStatus).toBe('INSUFFICIENT_DATA');
+      expect(result.value.dimensions.GAINS.linkageStatus).toBe('LINKED');
+      expect(result.value.dimensions.GAINS.resolutionStatus).toBeUndefined();
 
       // FORTUNE: promise exists but no linkage
       expect(result.value.dimensions.FORTUNE.insufficientReason).toBe('PROMISE_NOT_LINKED');

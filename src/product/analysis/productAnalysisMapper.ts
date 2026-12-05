@@ -1857,31 +1857,36 @@ export function mapSelectedPeriodSynthesis(
     return Object.freeze({
       dimension: row.dimension,
       effect: row.effect,
-      finalEffect: row.finalEffect,
-      resolutionStatus: row.resolutionStatus,
-      governingLevel: row.governingLevel,
-      dominantLevel: row.dominantLevel,
-      relationshipAssessment: row.relationshipAssessment
-        ? Object.freeze({
-            ...row.relationshipAssessment,
-            appliedRuleIds: Object.freeze([...row.relationshipAssessment.appliedRuleIds]),
-            sourceEvidenceIds: Object.freeze([...row.relationshipAssessment.sourceEvidenceIds]),
-            diagnosticCodes: Object.freeze([...row.relationshipAssessment.diagnosticCodes])
-          })
-        : undefined,
-      concurrentChallenge: row.concurrentChallenge
-        ? Object.freeze({
-            ...row.concurrentChallenge,
-            evidenceIds: Object.freeze([...row.concurrentChallenge.evidenceIds])
-          })
-        : undefined,
-      subordinateRefinements: row.subordinateRefinements
-        ? Object.freeze(row.subordinateRefinements.map(refinement => Object.freeze({
-            ...refinement,
-            evidenceIds: Object.freeze([...refinement.evidenceIds])
-          })))
-        : undefined,
-      diagnosticCodes: row.diagnosticCodes ? Object.freeze([...row.diagnosticCodes]) : undefined,
+      ...(row.linkageStatus !== undefined ? { linkageStatus: row.linkageStatus } : {}),
+      ...(row.resolutionStatus !== undefined
+        ? {
+            finalEffect: row.finalEffect,
+            resolutionStatus: row.resolutionStatus,
+            governingLevel: row.governingLevel,
+            dominantLevel: row.dominantLevel,
+            ...(row.relationshipAssessment
+              ? { relationshipAssessment: Object.freeze({
+                  ...row.relationshipAssessment,
+                  appliedRuleIds: Object.freeze([...row.relationshipAssessment.appliedRuleIds]),
+                  sourceEvidenceIds: Object.freeze([...row.relationshipAssessment.sourceEvidenceIds]),
+                  diagnosticCodes: Object.freeze([...row.relationshipAssessment.diagnosticCodes])
+                }) }
+              : {}),
+            ...(row.concurrentChallenge
+              ? { concurrentChallenge: Object.freeze({
+                  ...row.concurrentChallenge,
+                  evidenceIds: Object.freeze([...row.concurrentChallenge.evidenceIds])
+                }) }
+              : {}),
+            ...(row.subordinateRefinements
+              ? { subordinateRefinements: Object.freeze(row.subordinateRefinements.map(refinement => Object.freeze({
+                  ...refinement,
+                  evidenceIds: Object.freeze([...refinement.evidenceIds])
+                }))) }
+              : {})
+          }
+        : {}),
+      ...(row.diagnosticCodes ? { diagnosticCodes: Object.freeze([...row.diagnosticCodes]) } : {}),
       dataStatus: row.dataStatus,
       linkedLevels: Object.freeze([...row.linkedLevels]),
       diagnostics: Object.freeze(row.diagnostics.map(d => Object.freeze({

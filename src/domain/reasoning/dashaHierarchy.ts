@@ -222,9 +222,9 @@ export function resolveDashaHierarchy(
       md,
       ad,
       pd,
-      'NOT_ASSESSED',
+      'INSUFFICIENT_DATA',
       'The supplied MD–AD relationship assessment does not identify the active MD and AD lords.',
-      undefined,
+      relationshipAssessment,
       ['DASHA_RELATIONSHIP_IDENTITY_MISMATCH']
     );
   }

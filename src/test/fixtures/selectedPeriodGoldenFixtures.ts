@@ -81,6 +81,7 @@ export const VALID_SELECTION_GOLDEN_FIXTURE: ProductSelectedPeriodSynthesis = {
       ACCUMULATION: {
         dimension: 'ACCUMULATION',
         effect: 'INSUFFICIENT_DATA',
+        linkageStatus: 'NOT_ASSESSED',
         dataStatus: 'INSUFFICIENT_DATA',
         linkedLevels: [],
         diagnostics: [],
@@ -92,6 +93,7 @@ export const VALID_SELECTION_GOLDEN_FIXTURE: ProductSelectedPeriodSynthesis = {
       GAINS: {
         dimension: 'GAINS',
         effect: 'UNKNOWN',
+        linkageStatus: 'LINKED',
         dataStatus: 'PARTIAL',
         linkedLevels: ['MD', 'AD'],
         diagnostics: [
@@ -215,6 +217,7 @@ export const VALID_SELECTION_GOLDEN_FIXTURE: ProductSelectedPeriodSynthesis = {
       FORTUNE: {
         dimension: 'FORTUNE',
         effect: 'INSUFFICIENT_DATA',
+        linkageStatus: 'NOT_LINKED',
         dataStatus: 'PARTIAL',
         linkedLevels: [],
         diagnostics: [
@@ -235,6 +238,7 @@ export const VALID_SELECTION_GOLDEN_FIXTURE: ProductSelectedPeriodSynthesis = {
       SPECULATION: {
         dimension: 'SPECULATION',
         effect: 'INSUFFICIENT_DATA',
+        linkageStatus: 'NOT_LINKED',
         dataStatus: 'PARTIAL',
         linkedLevels: [],
         diagnostics: [

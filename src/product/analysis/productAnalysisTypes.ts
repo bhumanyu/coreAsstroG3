@@ -1031,6 +1031,7 @@ export interface ProductSynthesisCareerSection {
 export interface ProductSynthesisWealthDimensionRow {
   readonly dimension: 'ACCUMULATION' | 'GAINS' | 'FORTUNE' | 'SPECULATION';
   readonly effect: ActivationEffect | string | null;
+  readonly linkageStatus?: 'NOT_ASSESSED' | 'NOT_LINKED' | 'LINKED';
   readonly finalEffect?: string | null;
   readonly resolutionStatus?: string;
   readonly governingLevel?: 'MD';

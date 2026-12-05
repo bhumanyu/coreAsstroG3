@@ -222,16 +222,17 @@ describe('resolveDashaHierarchy', () => {
   ] as const)(
     'rejects a mismatched assessment for MD=%s / AD=%s before any resolver branch',
     (mdEffect, adEffect) => {
+      const mismatchedRelationship = relationship(4, 'JUPITER', 'MERCURY');
       const result = resolveDashaHierarchy(
         evidence('MD', mdEffect, ['MD_1'], 'SATURN'),
         evidence('AD', adEffect, ['AD_1'], 'MERCURY'),
         evidence('PD', 'ACTIVATES'),
-        relationship(4, 'JUPITER', 'MERCURY')
+        mismatchedRelationship
       );
 
       expect(result.finalEffect).toBeNull();
-      expect(result.resolutionStatus).toBe('NOT_ASSESSED');
-      expect(result.relationshipAssessment).toBeUndefined();
+      expect(result.resolutionStatus).toBe('INSUFFICIENT_DATA');
+      expect(result.relationshipAssessment).toEqual(mismatchedRelationship);
       expect(result.diagnosticCodes).toContain('DASHA_RELATIONSHIP_IDENTITY_MISMATCH');
     }
   );

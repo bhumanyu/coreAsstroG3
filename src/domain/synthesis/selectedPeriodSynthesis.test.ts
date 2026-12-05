@@ -239,6 +239,7 @@ function makeWealthActivation(): SelectedWealthPeriodActivation {
     ACCUMULATION: Object.freeze({
       dimension: 'ACCUMULATION',
       effect: 'ACTIVATES',
+      linkageStatus: 'LINKED',
       linkedLevels: Object.freeze(['MD' as const, 'AD' as const]),
       md: Object.freeze({
         effect: 'ACTIVATES',
@@ -279,6 +280,7 @@ function makeWealthActivation(): SelectedWealthPeriodActivation {
     GAINS: Object.freeze({
       dimension: 'GAINS',
       effect: 'PARTIALLY_ACTIVATES',
+      linkageStatus: 'LINKED',
       linkedLevels: Object.freeze(['MD' as const]),
       md: Object.freeze({
         effect: 'ACTIVATES',
@@ -296,6 +298,7 @@ function makeWealthActivation(): SelectedWealthPeriodActivation {
     FORTUNE: Object.freeze({
       dimension: 'FORTUNE',
       effect: 'INSUFFICIENT_DATA',
+      linkageStatus: 'NOT_ASSESSED',
       linkedLevels: Object.freeze([]),
       md: Object.freeze({
         effect: 'INSUFFICIENT_DATA',
@@ -313,6 +316,7 @@ function makeWealthActivation(): SelectedWealthPeriodActivation {
     SPECULATION: Object.freeze({
       dimension: 'SPECULATION',
       effect: 'CHALLENGES',
+      linkageStatus: 'LINKED',
       linkedLevels: Object.freeze(['AD' as const]),
       md: Object.freeze({
         effect: 'INSUFFICIENT_DATA',
@@ -1106,6 +1110,7 @@ describe('buildSelectedPeriodSynthesis', () => {
           ACCUMULATION: Object.freeze({
             dimension: 'ACCUMULATION',
             effect: 'ACTIVATES',
+            linkageStatus: 'LINKED',
             linkedLevels: Object.freeze(['MD' as const]),
             md: Object.freeze({
               effect: 'ACTIVATES',
@@ -1123,6 +1128,7 @@ describe('buildSelectedPeriodSynthesis', () => {
           GAINS: Object.freeze({
             dimension: 'GAINS',
             effect: 'INSUFFICIENT_DATA',
+            linkageStatus: 'NOT_ASSESSED',
             linkedLevels: Object.freeze([]),
             md: Object.freeze({
               effect: 'INSUFFICIENT_DATA',
@@ -1140,6 +1146,7 @@ describe('buildSelectedPeriodSynthesis', () => {
           FORTUNE: Object.freeze({
             dimension: 'FORTUNE',
             effect: 'INSUFFICIENT_DATA',
+            linkageStatus: 'NOT_ASSESSED',
             linkedLevels: Object.freeze([]),
             md: Object.freeze({
               effect: 'INSUFFICIENT_DATA',
@@ -1157,6 +1164,7 @@ describe('buildSelectedPeriodSynthesis', () => {
           SPECULATION: Object.freeze({
             dimension: 'SPECULATION',
             effect: 'INSUFFICIENT_DATA',
+            linkageStatus: 'NOT_ASSESSED',
             linkedLevels: Object.freeze([]),
             md: Object.freeze({
               effect: 'INSUFFICIENT_DATA',
@@ -1212,6 +1220,7 @@ describe('buildSelectedPeriodSynthesis', () => {
           ACCUMULATION: Object.freeze({
             dimension: 'ACCUMULATION',
             effect: 'UNKNOWN', // Linked but neutral-only evidence
+            linkageStatus: 'LINKED',
             linkedLevels: Object.freeze(['MD' as const]),
             md: Object.freeze({
               effect: 'UNKNOWN',
@@ -1238,6 +1247,7 @@ describe('buildSelectedPeriodSynthesis', () => {
           GAINS: Object.freeze({
             dimension: 'GAINS',
             effect: 'INSUFFICIENT_DATA',
+            linkageStatus: 'NOT_ASSESSED',
             linkedLevels: Object.freeze([]),
             md: Object.freeze({
               effect: 'INSUFFICIENT_DATA',
@@ -1255,6 +1265,7 @@ describe('buildSelectedPeriodSynthesis', () => {
           FORTUNE: Object.freeze({
             dimension: 'FORTUNE',
             effect: 'INSUFFICIENT_DATA',
+            linkageStatus: 'NOT_ASSESSED',
             linkedLevels: Object.freeze([]),
             md: Object.freeze({
               effect: 'INSUFFICIENT_DATA',
@@ -1272,6 +1283,7 @@ describe('buildSelectedPeriodSynthesis', () => {
           SPECULATION: Object.freeze({
             dimension: 'SPECULATION',
             effect: 'INSUFFICIENT_DATA',
+            linkageStatus: 'NOT_ASSESSED',
             linkedLevels: Object.freeze([]),
             md: Object.freeze({
               effect: 'INSUFFICIENT_DATA',
@@ -1494,6 +1506,7 @@ describe('buildSelectedPeriodSynthesis', () => {
           ACCUMULATION: Object.freeze({
             dimension: 'ACCUMULATION',
             effect: 'ACTIVATES',
+            linkageStatus: 'LINKED',
             linkedLevels: Object.freeze(['MD' as const]),
             md: Object.freeze({
               effect: 'ACTIVATES',
@@ -1511,6 +1524,7 @@ describe('buildSelectedPeriodSynthesis', () => {
           GAINS: Object.freeze({
             dimension: 'GAINS',
             effect: 'INSUFFICIENT_DATA',
+            linkageStatus: 'NOT_ASSESSED',
             linkedLevels: Object.freeze([]),
             md: Object.freeze({
               effect: 'INSUFFICIENT_DATA',
@@ -1528,6 +1542,7 @@ describe('buildSelectedPeriodSynthesis', () => {
           FORTUNE: Object.freeze({
             dimension: 'FORTUNE',
             effect: 'INSUFFICIENT_DATA',
+            linkageStatus: 'NOT_ASSESSED',
             linkedLevels: Object.freeze([]),
             md: Object.freeze({
               effect: 'INSUFFICIENT_DATA',
@@ -1545,6 +1560,7 @@ describe('buildSelectedPeriodSynthesis', () => {
           SPECULATION: Object.freeze({
             dimension: 'SPECULATION',
             effect: 'INSUFFICIENT_DATA',
+            linkageStatus: 'NOT_ASSESSED',
             linkedLevels: Object.freeze([]),
             md: Object.freeze({
               effect: 'INSUFFICIENT_DATA',
@@ -2874,6 +2890,7 @@ describe('buildSelectedPeriodSynthesis', () => {
             ACCUMULATION: Object.freeze({
               dimension: 'ACCUMULATION',
               effect: 'ACTIVATES',
+              linkageStatus: 'LINKED',
               dataStatus: 'COMPLETE',
               linkedLevels: Object.freeze(['MD', 'AD']),
               diagnostics: Object.freeze([]),
@@ -2888,6 +2905,7 @@ describe('buildSelectedPeriodSynthesis', () => {
             GAINS: Object.freeze({
               dimension: 'GAINS',
               effect: 'PARTIALLY_ACTIVATES',
+              linkageStatus: 'LINKED',
               dataStatus: 'COMPLETE',
               linkedLevels: Object.freeze(['MD']),
               diagnostics: Object.freeze([]),
@@ -2899,6 +2917,7 @@ describe('buildSelectedPeriodSynthesis', () => {
             FORTUNE: Object.freeze({
               dimension: 'FORTUNE',
               effect: 'INSUFFICIENT_DATA',
+              linkageStatus: 'NOT_ASSESSED',
               dataStatus: 'INSUFFICIENT_DATA',
               linkedLevels: Object.freeze([]),
               diagnostics: Object.freeze([]),
@@ -2910,6 +2929,7 @@ describe('buildSelectedPeriodSynthesis', () => {
             SPECULATION: Object.freeze({
               dimension: 'SPECULATION',
               effect: 'CHALLENGES',
+              linkageStatus: 'LINKED',
               dataStatus: 'COMPLETE',
               linkedLevels: Object.freeze(['AD']),
               diagnostics: Object.freeze([]),
@@ -3119,6 +3139,7 @@ describe('buildSelectedPeriodSynthesis', () => {
           ACCUMULATION: Object.freeze({
             dimension: 'ACCUMULATION',
             effect: 'INSUFFICIENT_DATA',
+            linkageStatus: 'NOT_ASSESSED',
             linkedLevels: Object.freeze([]),
             md: Object.freeze({
               effect: 'INSUFFICIENT_DATA',
@@ -3136,6 +3157,7 @@ describe('buildSelectedPeriodSynthesis', () => {
           GAINS: Object.freeze({
             dimension: 'GAINS',
             effect: 'UNKNOWN',
+            linkageStatus: 'LINKED',
             linkedLevels: Object.freeze(['MD' as const, 'AD' as const]),
             md: Object.freeze({
               effect: 'UNKNOWN',
@@ -3176,6 +3198,7 @@ describe('buildSelectedPeriodSynthesis', () => {
           FORTUNE: Object.freeze({
             dimension: 'FORTUNE',
             effect: 'INSUFFICIENT_DATA',
+            linkageStatus: 'NOT_ASSESSED',
             linkedLevels: Object.freeze([]),
             md: Object.freeze({
               effect: 'INSUFFICIENT_DATA',
@@ -3193,6 +3216,7 @@ describe('buildSelectedPeriodSynthesis', () => {
           SPECULATION: Object.freeze({
             dimension: 'SPECULATION',
             effect: 'INSUFFICIENT_DATA',
+            linkageStatus: 'NOT_ASSESSED',
             linkedLevels: Object.freeze([]),
             md: Object.freeze({
               effect: 'INSUFFICIENT_DATA',
@@ -3302,6 +3326,7 @@ describe('buildSelectedPeriodSynthesis', () => {
           ACCUMULATION: Object.freeze({
             dimension: 'ACCUMULATION',
             effect: 'INSUFFICIENT_DATA',
+            linkageStatus: 'NOT_ASSESSED',
             linkedLevels: Object.freeze([]),
             md: Object.freeze({
               effect: 'INSUFFICIENT_DATA',
@@ -3319,6 +3344,7 @@ describe('buildSelectedPeriodSynthesis', () => {
           GAINS: Object.freeze({
             dimension: 'GAINS',
             effect: 'PARTIALLY_ACTIVATES',
+            linkageStatus: 'LINKED',
             linkedLevels: Object.freeze(['MD' as const, 'AD' as const]),
             md: Object.freeze({
               effect: 'ACTIVATES',
@@ -3359,6 +3385,7 @@ describe('buildSelectedPeriodSynthesis', () => {
           FORTUNE: Object.freeze({
             dimension: 'FORTUNE',
             effect: 'INSUFFICIENT_DATA',
+            linkageStatus: 'NOT_ASSESSED',
             linkedLevels: Object.freeze([]),
             md: Object.freeze({
               effect: 'INSUFFICIENT_DATA',
@@ -3376,6 +3403,7 @@ describe('buildSelectedPeriodSynthesis', () => {
           SPECULATION: Object.freeze({
             dimension: 'SPECULATION',
             effect: 'INSUFFICIENT_DATA',
+            linkageStatus: 'NOT_ASSESSED',
             linkedLevels: Object.freeze([]),
             md: Object.freeze({
               effect: 'INSUFFICIENT_DATA',

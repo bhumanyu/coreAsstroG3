@@ -177,6 +177,7 @@ export interface SynthesisWealthSection {
 export interface SynthesisWealthDimensionRow {
   readonly dimension: WealthDimension;
   readonly effect: TimingActivationEffect | null;
+  readonly linkageStatus?: 'NOT_ASSESSED' | 'NOT_LINKED' | 'LINKED';
   readonly finalEffect?: HierarchyTimingActivationEffect | null;
   readonly resolutionStatus?: DashaHierarchyResolutionStatus;
   readonly governingLevel?: 'MD';
@@ -776,6 +777,7 @@ export function buildSelectedPeriodSynthesis<TCareerBaseline, TWealthBaseline>(
     ACCUMULATION: {
       dimension: 'ACCUMULATION',
       effect: 'INSUFFICIENT_DATA',
+      linkageStatus: 'NOT_ASSESSED',
       dataStatus: 'INSUFFICIENT_DATA',
       linkedLevels: [],
       diagnostics: [],
@@ -787,6 +789,7 @@ export function buildSelectedPeriodSynthesis<TCareerBaseline, TWealthBaseline>(
     GAINS: {
       dimension: 'GAINS',
       effect: 'INSUFFICIENT_DATA',
+      linkageStatus: 'NOT_ASSESSED',
       dataStatus: 'INSUFFICIENT_DATA',
       linkedLevels: [],
       diagnostics: [],
@@ -798,6 +801,7 @@ export function buildSelectedPeriodSynthesis<TCareerBaseline, TWealthBaseline>(
     FORTUNE: {
       dimension: 'FORTUNE',
       effect: 'INSUFFICIENT_DATA',
+      linkageStatus: 'NOT_ASSESSED',
       dataStatus: 'INSUFFICIENT_DATA',
       linkedLevels: [],
       diagnostics: [],
@@ -809,6 +813,7 @@ export function buildSelectedPeriodSynthesis<TCareerBaseline, TWealthBaseline>(
     SPECULATION: {
       dimension: 'SPECULATION',
       effect: 'INSUFFICIENT_DATA',
+      linkageStatus: 'NOT_ASSESSED',
       dataStatus: 'INSUFFICIENT_DATA',
       linkedLevels: [],
       diagnostics: [],
@@ -883,14 +888,29 @@ export function buildSelectedPeriodSynthesis<TCareerBaseline, TWealthBaseline>(
       wealthDimensions[dim] = {
         dimension: dim,
         effect: dimActivation.effect,
-        finalEffect: dimActivation.finalEffect,
-        resolutionStatus: dimActivation.resolutionStatus,
-        governingLevel: dimActivation.governingLevel,
-        dominantLevel: dimActivation.dominantLevel,
-        relationshipAssessment: dimActivation.relationshipAssessment,
-        concurrentChallenge: dimActivation.concurrentChallenge,
-        subordinateRefinements: dimActivation.subordinateRefinements,
-        diagnosticCodes: dimActivation.diagnosticCodes,
+        ...(dimActivation.linkageStatus !== undefined
+          ? { linkageStatus: dimActivation.linkageStatus }
+          : {}),
+        ...(dimActivation.resolutionStatus !== undefined
+          ? {
+              finalEffect: dimActivation.finalEffect,
+              resolutionStatus: dimActivation.resolutionStatus,
+              governingLevel: dimActivation.governingLevel,
+              dominantLevel: dimActivation.dominantLevel,
+              ...(dimActivation.relationshipAssessment
+                ? { relationshipAssessment: dimActivation.relationshipAssessment }
+                : {}),
+              ...(dimActivation.concurrentChallenge
+                ? { concurrentChallenge: dimActivation.concurrentChallenge }
+                : {}),
+              ...(dimActivation.subordinateRefinements
+                ? { subordinateRefinements: dimActivation.subordinateRefinements }
+                : {})
+            }
+          : {}),
+        ...(dimActivation.diagnosticCodes
+          ? { diagnosticCodes: dimActivation.diagnosticCodes }
+          : {}),
         dataStatus,
         linkedLevels: dimActivation.linkedLevels,
         diagnostics: dimDiagnostics,

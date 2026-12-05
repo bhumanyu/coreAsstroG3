@@ -893,6 +893,7 @@ export interface AiSelectedPeriodContext {
     readonly dimensions: Readonly<Record<WealthDimension, {
       readonly dimension: WealthDimension;
       readonly effect: TimingActivationEffect | null;
+      readonly linkageStatus?: 'NOT_ASSESSED' | 'NOT_LINKED' | 'LINKED';
       readonly finalEffect?: string | null;
       readonly resolutionStatus?: string;
       readonly governingLevel?: 'MD';

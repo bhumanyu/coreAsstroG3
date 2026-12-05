@@ -102,6 +102,8 @@ This follow-up does not change the approval state or the exact-SHA status above.
 
 ## 8. Engineering follow-up — hierarchy corrections
 
+The results in this section record the prior review iteration. The more recent corrections and validation are recorded in §9.
+
 **Validation base HEAD:** `991ac211b154b92284b65db566362fad0c57f7ad`
 **Candidate SHA:** PENDING — changes are uncommitted.
 
@@ -117,3 +119,30 @@ This follow-up does not change the approval state or the exact-SHA status above.
 | `git diff --check` | PASS — exit code 0. |
 
 These are engineering checks on the uncommitted worktree, not exact-candidate CI, owner approval, or predictive validation. Those remain pending / NOT_RUN.
+
+## 9. Review follow-up — integrity and Wealth linkage separation
+
+**Validation base HEAD:** `991ac211b154b92284b65db566362fad0c57f7ad`
+**Candidate SHA:** PENDING — changes are uncommitted.
+
+### Corrections and remaining limitations
+
+| Finding | Current implementation | Validation boundary |
+|---|---|---|
+| Relationship MD/AD identity mismatch | Resolves as `INSUFFICIENT_DATA`, includes `DASHA_RELATIONSHIP_IDENTITY_MISMATCH`, and preserves the supplied relationship record. | Resolver unit regression covers mismatches before each sampled hierarchy branch. |
+| Wealth linkage confused with hierarchy resolution | Adds `linkageStatus` (`NOT_ASSESSED`, `NOT_LINKED`, `LINKED`) separately from optional hierarchy `resolutionStatus`. The canonical resolver runs only after both MD and AD have linked level assessments; no-link and one-level-only results do not imitate a hierarchy result. Product and AI projections retain linkage status and omit absent hierarchy fields. | Selected-period evaluator, synthesis, product-mapper, and AI projection tests pass; no browser/UI workflow was run. |
+| C11 unresolved-state fallback | For each of `NOT_ASSESSED`, `UNKNOWN`, `INSUFFICIENT_DATA`, `UNAVAILABLE`, and `BLOCKED`, null hierarchy effect overrides deliberately conflicting `DOES_NOT_ACTIVATE`/`NEUTRAL` fallback inputs. C11 reports unavailable direction, insufficient-data effect projection, and unknown timing rather than a negative conclusion. | Parameterized C11 unit tests pass; canonical Career path is included in the focused interpreter test run below. |
+| Positional assessment chart identity | `Horoscope` has no canonical chart identifier, and the relationship assessment input receives resolved house positions and source evidence IDs only. No chart identity is fabricated; chart-to-position identity cannot be independently validated at this boundary. | Limitation retained and documented; an upstream canonical chart identity contract is required before this can be strengthened. |
+| Positional classification matrix | The full 12×12 MD/AD house matrix is tested, with explicit assertions for both 2/12 and 12/2 directional cases. | All 144 pairs and both explicit regressions pass in the focused reasoning suite. |
+
+### Validation results
+
+| Validation category | Result |
+|---|---|
+| Executed and passed | Focused 12-file run: 852 tests passed, including resolver/relationship, Wealth, C9/C11, PBA-06 synthesis, product mapping, and AI selected-period projection. |
+| Executed and skipped | None in the 12-file run. The separate prior `dashaHierarchyUtils` run recorded in §8 had 12 passed and 1 skipped. |
+| Type-check and diff hygiene | `npx tsc --noEmit` passed; `git diff --check` passed. |
+| Not executed | Full test suite, production build, browser/UI acceptance, predictive validation, and owner approval. |
+| GitHub workflows | No candidate commit or PR exists, so no workflow was started for this worktree; remote workflows were not queried. |
+
+These are focused engineering results only. They do not validate chart identity, establish contract approval, or establish predictive validity.

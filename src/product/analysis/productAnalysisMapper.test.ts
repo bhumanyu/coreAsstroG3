@@ -69,6 +69,7 @@ describe('mapSelectedPeriodSynthesis (PBA-07)', () => {
         ACCUMULATION: {
           dimension: 'ACCUMULATION',
           effect: 'ACTIVATES',
+          linkageStatus: 'LINKED',
           dataStatus: 'COMPLETE',
           linkedLevels: ['MD'],
           diagnostics: [],
@@ -88,6 +89,7 @@ describe('mapSelectedPeriodSynthesis (PBA-07)', () => {
         GAINS: {
           dimension: 'GAINS',
           effect: 'PARTIALLY_ACTIVATES',
+          linkageStatus: 'LINKED',
           dataStatus: 'PARTIAL',
           linkedLevels: ['AD'],
           diagnostics: [],
@@ -99,6 +101,7 @@ describe('mapSelectedPeriodSynthesis (PBA-07)', () => {
         FORTUNE: {
           dimension: 'FORTUNE',
           effect: 'INSUFFICIENT_DATA',
+          linkageStatus: 'NOT_ASSESSED',
           dataStatus: 'INSUFFICIENT_DATA',
           linkedLevels: [],
           diagnostics: [],
@@ -110,6 +113,7 @@ describe('mapSelectedPeriodSynthesis (PBA-07)', () => {
         SPECULATION: {
           dimension: 'SPECULATION',
           effect: 'CHALLENGES',
+          linkageStatus: 'LINKED',
           dataStatus: 'COMPLETE',
           linkedLevels: ['MD', 'AD'],
           diagnostics: [],
@@ -360,8 +364,13 @@ describe('mapSelectedPeriodSynthesis (PBA-07)', () => {
 
     expect(result.wealth.dimensions.ACCUMULATION.dimension).toBe('ACCUMULATION');
     expect(result.wealth.dimensions.ACCUMULATION.dataStatus).toBe('COMPLETE');
+    expect(result.wealth.dimensions.ACCUMULATION.linkageStatus).toBe('LINKED');
     expect(result.wealth.dimensions.GAINS.dataStatus).toBe('PARTIAL');
     expect(result.wealth.dimensions.FORTUNE.dataStatus).toBe('INSUFFICIENT_DATA');
+    expect(result.wealth.dimensions.FORTUNE.linkageStatus).toBe('NOT_ASSESSED');
+    expect(result.wealth.dimensions.FORTUNE.resolutionStatus).toBeUndefined();
+    expect(result.wealth.dimensions.FORTUNE).not.toHaveProperty('finalEffect');
+    expect(result.wealth.dimensions.FORTUNE).not.toHaveProperty('governingLevel');
     expect(result.wealth.dimensions.SPECULATION.dataStatus).toBe('COMPLETE');
   });
 

@@ -117,6 +117,8 @@ function freezeAssessment(
 /**
  * Classifies the positional relationship using already-resolved natal house
  * positions. This function does not read chart state or calculate placements.
+ * The current Horoscope contract exposes no canonical chart identity, so this
+ * assessment can retain supplied evidence IDs but cannot verify chart identity.
  */
 export function assessDashaLordRelationship(
   input: AssessDashaLordRelationshipInput

@@ -60,7 +60,10 @@ export interface SelectedWealthActivationLinkageTrace {
 export interface SelectedWealthDimensionActivation {
   readonly dimension: WealthDimension;
   readonly effect: DomainTimingActivationEffect | null;
+  readonly linkageStatus: 'NOT_ASSESSED' | 'NOT_LINKED' | 'LINKED';
+  /** Present only when the shared Dasha hierarchy resolver was invoked. */
   readonly finalEffect?: TimingActivationEffect | null;
+  /** Hierarchy resolution status; linkage assessment has its own `linkageStatus`. */
   readonly resolutionStatus?: DashaHierarchyResolutionStatus;
   readonly governingLevel?: 'MD';
   readonly dominantLevel?: TimingLevel | 'NONE';
@@ -390,10 +393,7 @@ function evaluateDimension(
     return Object.freeze({
       dimension,
       effect: null,
-      finalEffect: null,
-      resolutionStatus: relationshipMatchesSelectedPair ? 'INSUFFICIENT_DATA' : 'NOT_ASSESSED',
-      governingLevel: 'MD',
-      dominantLevel: 'NONE',
+      linkageStatus: 'NOT_ASSESSED',
       ...(!relationshipMatchesSelectedPair
         ? { diagnosticCodes: Object.freeze(['DASHA_RELATIONSHIP_IDENTITY_MISMATCH']) }
         : {}),
@@ -436,10 +436,7 @@ function evaluateDimension(
     return Object.freeze({
       dimension,
       effect: null,
-      finalEffect: null,
-      resolutionStatus: relationshipMatchesSelectedPair ? 'INSUFFICIENT_DATA' : 'NOT_ASSESSED',
-      governingLevel: 'MD',
-      dominantLevel: 'NONE',
+      linkageStatus: 'NOT_LINKED',
       ...(!relationshipMatchesSelectedPair
         ? { diagnosticCodes: Object.freeze(['DASHA_RELATIONSHIP_IDENTITY_MISMATCH']) }
         : {}),
@@ -491,28 +488,30 @@ function evaluateDimension(
   );
   // These identities come from the selected canonical period, never from whichever
   // evidence happened to link to a given Wealth dimension.
-  const hierarchy = resolveDashaHierarchy(
-    {
-      level: 'MD',
-      planet: mdPlanet,
-      effect: mdEffect,
-      evidenceIds: mdLinkedEvidenceIds
-    },
-    {
-      level: 'AD',
-      planet: adPlanet,
-      effect: adEffect,
-      evidenceIds: adLinkedEvidenceIds
-    },
-    {
-      level: 'PD',
-      planet: pdPlanet,
-      effect: pdEffect,
-      evidenceIds: pdLinkedEvidenceIds
-    },
-    relationshipAssessment
-  );
-  const overallEffect = toDomainEffect(hierarchy.finalEffect);
+  const hierarchy = linkedMd.length > 0 && linkedAd.length > 0
+    ? resolveDashaHierarchy(
+        {
+          level: 'MD',
+          planet: mdPlanet,
+          effect: mdEffect,
+          evidenceIds: mdLinkedEvidenceIds
+        },
+        {
+          level: 'AD',
+          planet: adPlanet,
+          effect: adEffect,
+          evidenceIds: adLinkedEvidenceIds
+        },
+        {
+          level: 'PD',
+          planet: pdPlanet,
+          effect: pdEffect,
+          evidenceIds: pdLinkedEvidenceIds
+        },
+        relationshipAssessment
+      )
+    : undefined;
+  const overallEffect = hierarchy ? toDomainEffect(hierarchy.finalEffect) : null;
 
   // Build rule references
   const mdRuleReferences = Object.freeze(mdEvidenceLinked.map(toRuleReference));
@@ -523,15 +522,24 @@ function evaluateDimension(
   return Object.freeze({
     dimension,
     effect: overallEffect,
-    finalEffect: hierarchy.finalEffect,
-    resolutionStatus: hierarchy.resolutionStatus,
-    governingLevel: hierarchy.governingLevel,
-    dominantLevel: hierarchy.dominantLevel,
-    relationshipAssessment: hierarchy.relationshipAssessment,
-    concurrentChallenge: hierarchy.concurrentChallenge,
-    subordinateRefinements: hierarchy.subordinateRefinements,
+    linkageStatus: 'LINKED',
+    ...(hierarchy
+      ? {
+          finalEffect: hierarchy.finalEffect,
+          resolutionStatus: hierarchy.resolutionStatus,
+          governingLevel: hierarchy.governingLevel,
+          dominantLevel: hierarchy.dominantLevel,
+          ...(hierarchy.relationshipAssessment
+            ? { relationshipAssessment: hierarchy.relationshipAssessment }
+            : {}),
+          ...(hierarchy.concurrentChallenge
+            ? { concurrentChallenge: hierarchy.concurrentChallenge }
+            : {}),
+          subordinateRefinements: hierarchy.subordinateRefinements
+        }
+      : {}),
     diagnosticCodes: Object.freeze(Array.from(new Set([
-      ...hierarchy.diagnosticCodes,
+      ...(hierarchy?.diagnosticCodes ?? []),
       ...(!relationshipMatchesSelectedPair
         ? ['DASHA_RELATIONSHIP_IDENTITY_MISMATCH']
         : []),

@@ -76,6 +76,7 @@ describe('projectSelectedPeriodSynthesis (PBA-06 → AI context)', () => {
         ACCUMULATION: {
           dimension: 'ACCUMULATION',
           effect: 'ACTIVATES',
+          linkageStatus: 'LINKED',
           dataStatus: 'COMPLETE',
           linkedLevels: ['MD', 'AD'],
           diagnostics: [],
@@ -90,6 +91,7 @@ describe('projectSelectedPeriodSynthesis (PBA-06 → AI context)', () => {
         GAINS: {
           dimension: 'GAINS',
           effect: 'PARTIALLY_ACTIVATES',
+          linkageStatus: 'LINKED',
           dataStatus: 'PARTIAL',
           linkedLevels: ['MD'],
           diagnostics: [],
@@ -101,6 +103,7 @@ describe('projectSelectedPeriodSynthesis (PBA-06 → AI context)', () => {
         FORTUNE: {
           dimension: 'FORTUNE',
           effect: 'INSUFFICIENT_DATA',
+          linkageStatus: 'NOT_ASSESSED',
           dataStatus: 'INSUFFICIENT_DATA',
           linkedLevels: [],
           diagnostics: [],
@@ -112,6 +115,7 @@ describe('projectSelectedPeriodSynthesis (PBA-06 → AI context)', () => {
         SPECULATION: {
           dimension: 'SPECULATION',
           effect: 'CHALLENGES',
+          linkageStatus: 'LINKED',
           dataStatus: 'COMPLETE',
           linkedLevels: ['AD'],
           diagnostics: [],
@@ -199,6 +203,15 @@ describe('projectSelectedPeriodSynthesis (PBA-06 → AI context)', () => {
       expect(result.wealth.dimensions.GAINS.dashaRuleReferences).toEqual([]);
       expect(result.wealth.dimensions.FORTUNE.dashaRuleReferences).toEqual([]);
       expect(result.wealth.dimensions.SPECULATION.dashaRuleReferences).toEqual([]);
+    });
+
+    it('preserves linkage assessment without projecting a missing hierarchy result', () => {
+      const result = projectSelectedPeriodSynthesis(canonicalSynthesis);
+
+      expect(result.wealth.dimensions.FORTUNE.linkageStatus).toBe('NOT_ASSESSED');
+      expect(result.wealth.dimensions.FORTUNE.resolutionStatus).toBeUndefined();
+      expect(result.wealth.dimensions.FORTUNE).not.toHaveProperty('finalEffect');
+      expect(result.wealth.dimensions.FORTUNE).not.toHaveProperty('governingLevel');
     });
 
     it('preserves all projected fields verbatim', () => {

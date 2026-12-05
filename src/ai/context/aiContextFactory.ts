@@ -243,19 +243,30 @@ export function projectSelectedPeriodSynthesis(
     return {
       dimension: dimRow.dimension,
       effect: dimRow.effect,
-      finalEffect: dimRow.finalEffect,
-      resolutionStatus: dimRow.resolutionStatus,
-      governingLevel: dimRow.governingLevel,
-      dominantLevel: dimRow.dominantLevel,
-      relationshipAssessment: dimRow.relationshipAssessment
+      ...(dimRow.linkageStatus !== undefined ? { linkageStatus: dimRow.linkageStatus } : {}),
+      ...(dimRow.resolutionStatus !== undefined
         ? {
-            positionalClass: dimRow.relationshipAssessment.positionalClass,
-            completeness: dimRow.relationshipAssessment.completeness
+            finalEffect: dimRow.finalEffect,
+            resolutionStatus: dimRow.resolutionStatus,
+            governingLevel: dimRow.governingLevel,
+            dominantLevel: dimRow.dominantLevel,
+            ...(dimRow.relationshipAssessment
+              ? {
+                  relationshipAssessment: {
+                    positionalClass: dimRow.relationshipAssessment.positionalClass,
+                    completeness: dimRow.relationshipAssessment.completeness
+                  }
+                }
+              : {}),
+            ...(dimRow.concurrentChallenge
+              ? { concurrentChallenge: dimRow.concurrentChallenge }
+              : {}),
+            ...(dimRow.subordinateRefinements
+              ? { subordinateRefinements: dimRow.subordinateRefinements }
+              : {})
           }
-        : undefined,
-      concurrentChallenge: dimRow.concurrentChallenge,
-      subordinateRefinements: dimRow.subordinateRefinements,
-      diagnosticCodes: dimRow.diagnosticCodes,
+        : {}),
+      ...(dimRow.diagnosticCodes ? { diagnosticCodes: dimRow.diagnosticCodes } : {}),
       dataStatus: dimRow.dataStatus,
       linkedLevels: dimRow.linkedLevels,
       diagnostics: dimRow.diagnostics.map((d) => ({ code: d.code, message: d.message })),
