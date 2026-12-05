@@ -55,7 +55,7 @@ describe('CW-01 Dasha Hierarchy (MD > AD > PD Invariants)', () => {
     expect(result.dominantLevel).toBe('MD');
   });
 
-  describe('neutral MD semantics (CW-01 invariant: favorable PD never overrides challenging AD)', () => {
+  describe('non-activating MD semantics (CW-01 invariant: MD governs; AD modifies; PD refines)', () => {
     it('MD DOES_NOT_ACTIVATE + AD CHALLENGES + PD ACTIVATES -> CHALLENGES (AD dominant)', () => {
       const result = resolveDashaHierarchy(
         { level: 'MD', effect: 'DOES_NOT_ACTIVATE', evidenceIds: ['MD_1'], confidence: 1 },
@@ -78,29 +78,54 @@ describe('CW-01 Dasha Hierarchy (MD > AD > PD Invariants)', () => {
       expect(result.dominantLevel).toBe('AD');
     });
 
-    it('MD DOES_NOT_ACTIVATE + AD DOES_NOT_ACTIVATE + PD ACTIVATES -> PD effect surfaces', () => {
+    it('MD DOES_NOT_ACTIVATE + neutral AD + supportive PD remains DOES_NOT_ACTIVATE', () => {
       const result = resolveDashaHierarchy(
         { level: 'MD', effect: 'DOES_NOT_ACTIVATE', evidenceIds: ['MD_1'], confidence: 1 },
         { level: 'AD', effect: 'DOES_NOT_ACTIVATE', evidenceIds: ['AD_1'], confidence: 1 },
         { level: 'PD', effect: 'ACTIVATES', evidenceIds: ['PD_1'], confidence: 1 }
       );
 
-      expect(result.finalEffect).toBe('ACTIVATES');
-      expect(result.dominantLevel).toBe('PD');
+      expect(result.finalEffect).toBe('DOES_NOT_ACTIVATE');
+      expect(result.dominantLevel).toBe('MD');
     });
 
-    it('MD DOES_NOT_ACTIVATE + AD INSUFFICIENT_DATA + PD ACTIVATES -> PD effect surfaces', () => {
+    it('MD DOES_NOT_ACTIVATE + AD INSUFFICIENT_DATA + PD ACTIVATES remains governed by MD', () => {
       const result = resolveDashaHierarchy(
         { level: 'MD', effect: 'DOES_NOT_ACTIVATE', evidenceIds: ['MD_1'], confidence: 1 },
         { level: 'AD', effect: 'INSUFFICIENT_DATA', evidenceIds: ['AD_1'], confidence: 1 },
         { level: 'PD', effect: 'ACTIVATES', evidenceIds: ['PD_1'], confidence: 1 }
       );
 
-      expect(result.finalEffect).toBe('ACTIVATES');
-      expect(result.dominantLevel).toBe('PD');
+      expect(result.finalEffect).toBe('DOES_NOT_ACTIVATE');
+      expect(result.dominantLevel).toBe('MD');
     });
 
-    it('MD DOES_NOT_ACTIVATE + AD ACTIVATES + PD CHALLENGES -> PARTIALLY_ACTIVATES (symmetric refinement)', () => {
+    it('MD DOES_NOT_ACTIVATE + AD SUPPORTS + PD ACTIVATES -> PARTIALLY_ACTIVATES (MD remains governing)', () => {
+      const result = resolveDashaHierarchy(
+        { level: 'MD', effect: 'DOES_NOT_ACTIVATE', evidenceIds: ['MD_1'], confidence: 1 },
+        { level: 'AD', effect: 'SUPPORTS', evidenceIds: ['AD_1'], confidence: 1 },
+        { level: 'PD', effect: 'ACTIVATES', evidenceIds: ['PD_1'], confidence: 1 }
+      );
+
+      expect(result.finalEffect).toBe('PARTIALLY_ACTIVATES');
+      expect(result.dominantLevel).toBe('MD');
+      expect(result.md.evidenceIds).toEqual(['MD_1']);
+      expect(result.ad.evidenceIds).toEqual(['AD_1']);
+      expect(result.pd.evidenceIds).toEqual(['PD_1']);
+    });
+
+    it('MD DOES_NOT_ACTIVATE + AD ACTIVATES + PD ACTIVATES cannot become full ACTIVATES', () => {
+      const result = resolveDashaHierarchy(
+        { level: 'MD', effect: 'DOES_NOT_ACTIVATE', evidenceIds: ['MD_1'], confidence: 1 },
+        { level: 'AD', effect: 'ACTIVATES', evidenceIds: ['AD_1'], confidence: 1 },
+        { level: 'PD', effect: 'ACTIVATES', evidenceIds: ['PD_1'], confidence: 1 }
+      );
+
+      expect(result.finalEffect).toBe('PARTIALLY_ACTIVATES');
+      expect(result.dominantLevel).toBe('MD');
+    });
+
+    it('MD DOES_NOT_ACTIVATE + AD ACTIVATES + PD CHALLENGES -> PARTIALLY_ACTIVATES (bounded AD refinement)', () => {
       const result = resolveDashaHierarchy(
         { level: 'MD', effect: 'DOES_NOT_ACTIVATE', evidenceIds: ['MD_1'], confidence: 1 },
         { level: 'AD', effect: 'ACTIVATES', evidenceIds: ['AD_1'], confidence: 1 },
