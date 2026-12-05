@@ -132,6 +132,7 @@ function makeMinimalDasha(
     overallDirection,
     overallStrength: 'STRONG',
     dominantLevel: 'MD',
+    resolutionStatus: 'RESOLVED',
     md: Object.freeze({
       level: 'MD',
       planet: Planet.SATURN,
@@ -314,6 +315,7 @@ describe('C11 Final Career Synthesis Integration', () => {
         overallDirection: 'SUPPORT',
         overallStrength: 'STRONG',
         dominantLevel: 'MD',
+        resolutionStatus: 'RESOLVED',
         statement: 'Dasha hierarchy with MD SUPPORT, AD/PD CHALLENGE.',
         md: Object.freeze({
           level: 'MD',
@@ -1128,6 +1130,7 @@ describe('P2-08D-04: Invariant tests - Dasha hierarchy consumed not reconstructe
       overallDirection: 'SUPPORT',
       overallStrength: 'STRONG',
       dominantLevel: 'MD',
+      resolutionStatus: 'RESOLVED',
       statement: 'Dasha hierarchy with MD SUPPORT, AD/PD CHALLENGE.',
       md: Object.freeze({
         level: 'MD',

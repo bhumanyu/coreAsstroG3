@@ -170,6 +170,36 @@ describe('evaluateSelectedWealthPeriodActivation (PBA-05)', () => {
     expect(resolved.value.dimensions.ACCUMULATION.resolutionStatus).toBe('RESOLVED');
     expect(resolved.value.dimensions.ACCUMULATION.dominantLevel).toBe('AD');
     expect(resolved.value.dimensions.ACCUMULATION.governingLevel).toBe('MD');
+    expect(resolved.value.dimensions.ACCUMULATION.concurrentChallenge?.evidenceIds)
+      .toEqual(['NATAL_ACC']);
+  });
+
+  it('rejects a relationship assessment not belonging to the selected MD/AD pair in every dimension', () => {
+    const context = makeContext(
+      [dashaEvidence('MD_CHALLENGE', 'CHALLENGE', [2])],
+      [dashaEvidence('AD_SUPPORT', 'SUPPORT', [2])]
+    );
+    const result = evaluateSelectedWealthPeriodActivation({
+      selectedPeriod: context,
+      wealthEvidence: [promise('NATAL_ACC', 'ACCUMULATION', 2, Planet.SATURN)],
+      relationshipAssessment: assessDashaLordRelationship({
+        mdPlanet: Planet.JUPITER,
+        adPlanet: Planet.MERCURY,
+        mdLordHouse: 1,
+        adLordHouse: 4,
+        positionCompleteness: 'COMPLETE',
+        sourceEvidenceIds: ['MD_POSITION', 'AD_POSITION']
+      })
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    for (const dimension of Object.values(result.value.dimensions)) {
+      expect(dimension.finalEffect).toBeNull();
+      expect(dimension.resolutionStatus).toBe('NOT_ASSESSED');
+      expect(dimension.diagnosticCodes).toContain('DASHA_RELATIONSHIP_IDENTITY_MISMATCH');
+      expect(dimension.relationshipAssessment).toBeUndefined();
+    }
   });
 
   it('evaluates four dimensions independently for the same selected MD-AD period', () => {

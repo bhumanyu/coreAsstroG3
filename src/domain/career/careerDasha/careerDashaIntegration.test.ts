@@ -449,6 +449,11 @@ describe('C9 Dasha Integration', () => {
       expect(result.ad.role).toBe('MODIFIER');
       expect(result.pd.role).toBe('REFINEMENT');
       expect(result.hierarchy?.diagnosticTrace?.expressionTrace?.analysisStatus).toBe('EXECUTED');
+      expect(result.resolutionStatus).toBe(result.hierarchy?.resolutionStatus);
+      expect(result.hierarchy?.relationshipAssessment?.sourceEvidenceIds).toEqual([]);
+      expect(result.hierarchy?.relationshipAssessment?.diagnosticCodes).toContain(
+        'DASHA_RELATIONSHIP_SOURCE_EVIDENCE_IDS_UNAVAILABLE'
+      );
     });
   });
 

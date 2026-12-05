@@ -73,6 +73,7 @@ function makeCanonicalDashaAnalysis(
     overallDirection: 'SUPPORT',
     overallStrength: 'STRONG',
     dominantLevel: 'MD',
+    resolutionStatus: 'RESOLVED',
     md: period('MD', mdPlanet, 'PRIMARY_DRIVER'),
     ad: period('AD', adPlanet, 'MODIFIER'),
     pd: period('PD', pdPlanet, 'REFINEMENT'),

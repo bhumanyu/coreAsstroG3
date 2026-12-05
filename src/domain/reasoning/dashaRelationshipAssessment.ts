@@ -25,6 +25,7 @@ export type DashaRelationshipDiagnosticCode =
   | 'DASHA_RELATIONSHIP_POSITION_INVALID'
   | 'DASHA_RELATIONSHIP_POSITION_UNCLASSIFIED'
   | 'DASHA_RELATIONSHIP_COMPOUND_FRIENDSHIP_CONFLICT'
+  | 'DASHA_RELATIONSHIP_COMPOUND_FRIENDSHIP_MIXED'
   | 'DASHA_RELATIONSHIP_SOURCE_EVIDENCE_IDS_UNAVAILABLE';
 
 export interface DashaLordRelationshipAssessment {
@@ -70,7 +71,7 @@ function relativeHouse(fromHouse: number, toHouse: number): number {
   return ((toHouse - fromHouse + 12) % 12) + 1;
 }
 
-function hasPositionalFriendshipConflict(
+function hasCompoundFriendshipConflict(
   positionalClass: DashaRelationshipClass,
   compoundFriendship: DashaCompoundFriendship | undefined
 ): boolean {
@@ -78,9 +79,7 @@ function hasPositionalFriendshipConflict(
     return false;
   }
   if (compoundFriendship === 'MIXED') {
-    return positionalClass === 'FAVOURABLE' ||
-      positionalClass === 'NEUTRAL' ||
-      positionalClass === 'ADVERSE';
+    return false;
   }
   if (positionalClass === 'FAVOURABLE') {
     return compoundFriendship === 'ENEMY';
@@ -123,6 +122,9 @@ export function assessDashaLordRelationship(
   input: AssessDashaLordRelationshipInput
 ): DashaLordRelationshipAssessment {
   const diagnostics: DashaRelationshipDiagnosticCode[] = [];
+  if (input.sourceEvidenceIds.length === 0) {
+    diagnostics.push('DASHA_RELATIONSHIP_SOURCE_EVIDENCE_IDS_UNAVAILABLE');
+  }
 
   if (input.positionCompleteness === 'UNAVAILABLE') {
     diagnostics.push('DASHA_RELATIONSHIP_POSITION_UNAVAILABLE');
@@ -168,10 +170,9 @@ export function assessDashaLordRelationship(
     diagnostics.push('DASHA_RELATIONSHIP_POSITION_UNCLASSIFIED');
   }
 
-  if (input.sourceEvidenceIds.length === 0) {
-    diagnostics.push('DASHA_RELATIONSHIP_SOURCE_EVIDENCE_IDS_UNAVAILABLE');
-  }
-  if (hasPositionalFriendshipConflict(positionalClass, input.compoundFriendship)) {
+  if (input.compoundFriendship === 'MIXED') {
+    diagnostics.push('DASHA_RELATIONSHIP_COMPOUND_FRIENDSHIP_MIXED');
+  } else if (hasCompoundFriendshipConflict(positionalClass, input.compoundFriendship)) {
     diagnostics.push('DASHA_RELATIONSHIP_COMPOUND_FRIENDSHIP_CONFLICT');
   }
 

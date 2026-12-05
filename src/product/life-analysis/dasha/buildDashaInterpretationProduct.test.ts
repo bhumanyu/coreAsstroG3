@@ -76,6 +76,7 @@ function makeCanonicalCareerDasha(
     overallDirection: 'CHALLENGE',
     overallStrength: 'MODERATE',
     dominantLevel: 'MD',
+    resolutionStatus: 'RESOLVED',
     md,
     ad,
     pd,

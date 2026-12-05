@@ -84,7 +84,15 @@ export function indexDashaPeriodActivations<T extends { readonly period?: string
   return { md, ad, pd };
 }
 
-/** Compatibility projection over the domain-owned canonical resolver. */
+/**
+ * Compatibility projection over the domain-owned canonical resolver.
+ *
+ * The optional relationship argument is easy to omit on rows that require it;
+ * those rows then remain UNAVAILABLE. New consumers should call
+ * resolveDashaHierarchy directly and provide typed level evidence.
+ *
+ * @deprecated Compatibility only; do not add new consumers.
+ */
 export function combineTimingHierarchy(
   primary: TimingActivationEffect,
   modifier: TimingActivationEffect,

@@ -93,3 +93,27 @@ These are required for later implementation validation; they are not run or pass
 - Owner receipts and predictive validation: **NOT_RUN / PENDING**, not PASS.
 
 An exact candidate attestation must be added after the documents are committed and must distinguish test results from owner approval and predictive validation.
+
+## 7. Engineering follow-up — Career relationship source-ID gap
+
+The current `PlanetFact` contract exposes resolved position/house data but no source occurrence-ID field. Career relationship assessment therefore passes an empty `sourceEvidenceIds` collection and retains the explicit `DASHA_RELATIONSHIP_SOURCE_EVIDENCE_IDS_UNAVAILABLE` diagnostic; it does not derive IDs from planet names, house numbers, or generated C9 keys. This is an upstream provenance limitation, not evidence that relationship positions are unavailable. Populate the IDs only after an upstream producer exposes actual occurrence references.
+
+This follow-up does not change the approval state or the exact-SHA status above. The implementation and test results for subsequent code changes must be recorded against their own candidate revision; this report’s original document-only results remain scoped to the base SHA stated in §1 and §6.
+
+## 8. Engineering follow-up — hierarchy corrections
+
+**Validation base HEAD:** `991ac211b154b92284b65db566362fad0c57f7ad`
+**Candidate SHA:** PENDING — changes are uncommitted.
+
+| Command | Result |
+|---|---|
+| `npx vitest run --config vitest.standard.config.ts src/domain/reasoning/dashaHierarchy.test.ts src/domain/reasoning/dashaRelationshipAssessment.test.ts` | PASS — 2 files, 208 tests. Includes all 144 MD/AD house pairs. |
+| `npx vitest run --config vitest.standard.config.ts src/domain/career/careerDasha/careerDashaIntegration.test.ts src/domain/career/careerDasha/careerDashaActivation.test.ts src/domain/career/careerFinalSynthesis/careerFinalSynthesis.test.ts src/domain/career/careerFinalSynthesis/careerFinalSynthesisIntegration.test.ts` | PASS — 4 files, 238 tests. |
+| `npx vitest run --config vitest.standard.config.ts src/domain/wealth/selectedWealthDashaActivation.test.ts` | PASS — 1 file, 74 tests. |
+| Focused Career/C11/projection tests, including `CareerDomainInterpreterV2.test.ts` | PASS — 5 files, 602 tests. Golden assertions now require unresolved status for the unapproved non-activating MD / non-supporting AD combination. |
+| Resolver, relationship, Career/Wealth integration, and C11 tests | PASS — 8 files, 532 tests; 1 skipped. Includes all 144 MD/AD house pairs. |
+| `npx vitest run --config vitest.standard.config.ts src/product/life-analysis/dashaHierarchyUtils.test.ts` | PASS — 1 file, 12 tests passed, 1 skipped. |
+| `npx tsc --noEmit` | PASS — exit code 0. |
+| `git diff --check` | PASS — exit code 0. |
+
+These are engineering checks on the uncommitted worktree, not exact-candidate CI, owner approval, or predictive validation. Those remain pending / NOT_RUN.

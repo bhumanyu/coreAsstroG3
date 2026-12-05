@@ -469,7 +469,9 @@ function buildCareerDashaActivationContext(
         positionCompleteness: mdLordHouse !== undefined && adLordHouse !== undefined
           ? 'COMPLETE'
           : 'PARTIAL',
-        sourceEvidenceIds: []
+        // PlanetFact currently exposes resolved position data but no source
+        // occurrence IDs. The assessor records this provenance gap explicitly.
+        sourceEvidenceIds: Object.freeze([])
       })
     : undefined;
 
@@ -972,9 +974,9 @@ function assembleCareerDashaCanonicalAnalysis(
     mechanismAwareInput ? `Mechanism-aware: true (mechanismId: ${mechanismAwareInput.mechanismId ?? 'none'}).` : 'Mechanism-aware: false (legacy path).'
   ].join(' ');
 
-  // Derive overallDirection from hierarchy.overallEffect at the adapter level
-  // This avoids changing the shared CareerDashaActivationHierarchy.overallDirection
-  // that C11 consumes. Mapping: INSUFFICIENT_DATA/UNKNOWN → UNAVAILABLE (missing evidence ≠ negative),
+  // overallDirection is a compatibility display projection. Canonical C9/C11
+  // completeness remains hierarchy.resolutionStatus. Mapping:
+  // INSUFFICIENT_DATA/UNKNOWN → UNAVAILABLE (missing evidence ≠ negative),
   // DOES_NOT_ACTIVATE → NEUTRAL, ACTIVATES → SUPPORT, CHALLENGES → CHALLENGE, PARTIALLY_ACTIVATES → MIXED.
   function mapOverallDirectionFromEffect(
     effect: CareerDashaCanonicalEffect | null

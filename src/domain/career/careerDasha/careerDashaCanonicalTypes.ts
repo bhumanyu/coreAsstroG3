@@ -147,7 +147,7 @@ export interface CareerDashaCanonicalAnalysis {
   readonly overallStrength: DomainStrength;
   readonly dominantLevel: 'MD' | 'AD' | 'PD' | 'NONE';
   readonly governingLevel?: 'MD';
-  readonly resolutionStatus?: DashaHierarchyResolutionStatus;
+  readonly resolutionStatus: DashaHierarchyResolutionStatus;
   readonly relationshipAssessment?: DashaLordRelationshipAssessment;
   readonly concurrentChallenge?: ConcurrentChallenge;
   readonly subordinateRefinements?: readonly SubordinateRefinement[];

@@ -328,6 +328,7 @@ describe('Career production-boundary acceptance (CAR)', () => {
       overallDirection: 'SUPPORT',
       overallStrength: 'STRONG',
       dominantLevel: 'MD',
+      resolutionStatus: 'RESOLVED',
       md: period('MD', 'PARTIAL'),
       ad: period('AD', 'FULL'),
       pd: period('PD', 'FULL'),
@@ -339,6 +340,7 @@ describe('Career production-boundary acceptance (CAR)', () => {
         overallDirection: 'SUPPORT',
         overallStrength: 'STRONG',
         dominantLevel: 'MD',
+        resolutionStatus: 'RESOLVED',
         md: period('MD', 'PARTIAL'),
         ad: period('AD', 'FULL'),
         pd: period('PD', 'FULL'),
@@ -519,6 +521,7 @@ describe('Career production-boundary acceptance (CAR)', () => {
         overallDirection: 'SUPPORT',
         overallStrength: 'STRONG',
         dominantLevel: 'MD',
+        resolutionStatus: 'RESOLVED',
         statement: 'MD and AD activate; PD is unavailable'
       }
     }));

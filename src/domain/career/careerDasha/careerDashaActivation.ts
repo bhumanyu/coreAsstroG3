@@ -658,6 +658,8 @@ function deriveOverallDirection(
   finalEffect: TimingActivationEffect | null
 ): CareerDashaActivationDirection {
   if (finalEffect === null) {
+    // Compatibility display state only. The canonical completeness/result state
+    // is resolutionStatus, which remains distinct on the hierarchy.
     return 'UNAVAILABLE';
   }
   // Derive direction deterministically from finalEffect

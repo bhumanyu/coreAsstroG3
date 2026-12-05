@@ -83,6 +83,11 @@ describe('C11 Final Synthesis', () => {
       expect(result.dashaHierarchy).toBe(hierarchy);
       expect(result.dashaDirection).toBe('UNAVAILABLE');
       expect(result.timingStatus).toBe('UNKNOWN');
+      expect(result.dashaHierarchy?.md.effect).toBe('DOES_NOT_ACTIVATE');
+      expect(result.dashaHierarchy?.ad.effect).toBe('ACTIVATES');
+      expect(result.dashaHierarchy?.pd.effect).toBe('ACTIVATES');
+      expect(result.finalStatus).toBe('SUPPORTED');
+      expect(result.finalDirection).not.toBe('CHALLENGE');
     });
 
     it('should not manufacture natal promise from secondary layers', () => {
@@ -97,6 +102,7 @@ describe('C11 Final Synthesis', () => {
           overallDirection: 'SUPPORT',
           overallStrength: 'STRONG',
           dominantLevel: 'MD',
+          resolutionStatus: 'RESOLVED',
           statement: 'Dasha activates'
         },
         d10Direction: 'SUPPORT',
@@ -124,6 +130,7 @@ describe('C11 Final Synthesis', () => {
           overallDirection: 'SUPPORT',
           overallStrength: 'STRONG',
           dominantLevel: 'MD',
+          resolutionStatus: 'RESOLVED',
           statement: 'Dasha activates'
         },
         d10Direction: 'SUPPORT',
@@ -150,6 +157,7 @@ describe('C11 Final Synthesis', () => {
           overallDirection: 'CHALLENGE',
           overallStrength: 'STRONG',
           dominantLevel: 'MD',
+          resolutionStatus: 'RESOLVED',
           statement: 'Dasha challenges'
         },
         d10Direction: 'CHALLENGE',
@@ -173,6 +181,7 @@ describe('C11 Final Synthesis', () => {
         overallDirection: 'SUPPORT',
         overallStrength: 'STRONG',
         dominantLevel: 'MD',
+        resolutionStatus: 'RESOLVED',
         statement: 'Dasha activates career'
       };
 
@@ -217,6 +226,7 @@ describe('C11 Final Synthesis', () => {
           overallDirection: 'SUPPORT',
           overallStrength: 'STRONG',
           dominantLevel: 'MD',
+          resolutionStatus: 'RESOLVED',
           statement: 'Dasha activates'
         },
         d10Direction: 'SUPPORT',
@@ -354,6 +364,7 @@ describe('C11 Final Synthesis', () => {
           overallDirection: 'CHALLENGE',
           overallStrength: 'STRONG',
           dominantLevel: 'MD',
+          resolutionStatus: 'RESOLVED',
           statement: 'Dasha challenges'
         }
       };
@@ -376,6 +387,7 @@ describe('C11 Final Synthesis', () => {
           overallDirection: 'CHALLENGE',
           overallStrength: 'STRONG',
           dominantLevel: 'MD',
+          resolutionStatus: 'RESOLVED',
           statement: 'Dasha challenges'
         }
       };
@@ -426,6 +438,7 @@ describe('C11 Final Synthesis', () => {
         overallDirection: 'SUPPORT',
         overallStrength: 'STRONG',
         dominantLevel: 'MD',
+        resolutionStatus: 'RESOLVED',
         statement: 'Dasha activates career'
       };
 
@@ -480,6 +493,7 @@ describe('C11 Final Synthesis', () => {
           overallDirection: 'CHALLENGE',
           overallStrength: 'STRONG',
           dominantLevel: 'MD',
+          resolutionStatus: 'RESOLVED',
           statement: 'Dasha challenges'
         },
         d10Direction: 'CHALLENGE',
@@ -506,6 +520,7 @@ describe('C11 Final Synthesis', () => {
           overallDirection: 'SUPPORT',
           overallStrength: 'STRONG',
           dominantLevel: 'MD',
+          resolutionStatus: 'RESOLVED',
           statement: 'Dasha activates'
         },
         d10Direction: 'SUPPORT',
@@ -592,6 +607,7 @@ describe('C11 Final Synthesis', () => {
         overallDirection: 'SUPPORT',
         overallStrength: 'STRONG',
         dominantLevel: 'MD',
+        resolutionStatus: 'RESOLVED',
         statement: 'Dasha activates career'
       };
 
@@ -757,6 +773,7 @@ describe('C11 Final Synthesis', () => {
           overallDirection: 'SUPPORT',
           overallStrength: 'STRONG',
           dominantLevel: 'MD',
+          resolutionStatus: 'RESOLVED',
           statement: 'Dasha activates'
         },
         d10Direction: 'SUPPORT',
@@ -782,6 +799,7 @@ describe('C11 Final Synthesis', () => {
           overallDirection: 'SUPPORT',
           overallStrength: 'STRONG',
           dominantLevel: 'MD',
+          resolutionStatus: 'RESOLVED',
           statement: 'Dasha activates'
         },
         d10Direction: 'SUPPORT',
@@ -823,6 +841,7 @@ describe('C11 Final Synthesis', () => {
           overallDirection: 'SUPPORT',
           overallStrength: 'STRONG',
           dominantLevel: 'MD',
+          resolutionStatus: 'RESOLVED',
           statement: 'Dasha activates'
         }
       };
@@ -846,6 +865,7 @@ describe('C11 Final Synthesis', () => {
           overallDirection: 'SUPPORT',
           overallStrength: 'STRONG',
           dominantLevel: 'MD',
+          resolutionStatus: 'RESOLVED',
           statement: 'Dasha activates'
         },
         d10Direction: 'SUPPORT',
@@ -869,6 +889,7 @@ describe('C11 Final Synthesis', () => {
         overallDirection: 'SUPPORT',
         overallStrength: 'STRONG',
         dominantLevel: 'MD',
+        resolutionStatus: 'RESOLVED',
         statement: 'Dasha activates career'
       };
 
@@ -902,6 +923,7 @@ describe('C11 Final Synthesis', () => {
         overallDirection: 'CHALLENGE',
         overallStrength: 'STRONG',
         dominantLevel: 'MD',
+        resolutionStatus: 'RESOLVED',
         statement: 'Dasha challenges career'
       };
 
@@ -934,6 +956,7 @@ describe('C11 Final Synthesis', () => {
           overallDirection: 'SUPPORT',
           overallStrength: 'STRONG',
           dominantLevel: 'MD',
+          resolutionStatus: 'RESOLVED',
           statement: 'Dasha activates'
         },
         d10Direction: 'SUPPORT',
@@ -956,6 +979,7 @@ describe('C11 Final Synthesis', () => {
           overallDirection: 'CHALLENGE',
           overallStrength: 'STRONG',
           dominantLevel: 'MD',
+          resolutionStatus: 'RESOLVED',
           statement: 'Dasha challenges'
         },
         d10Direction: 'CHALLENGE',
@@ -1016,6 +1040,7 @@ describe('C11 Final Synthesis', () => {
           overallDirection: 'CHALLENGE',
           overallStrength: 'STRONG',
           dominantLevel: 'MD',
+          resolutionStatus: 'RESOLVED',
           statement: 'Dasha challenges'
         }
       };

@@ -214,18 +214,51 @@ describe('resolveDashaHierarchy', () => {
     expect(result.diagnosticCodes).toContain('DASHA_HIERARCHY_RELATIONSHIP_ASSESSMENT_UNAVAILABLE');
   });
 
-  it('rejects a relationship assessment for different MD/AD lords', () => {
-    const result = resolveDashaHierarchy(
-      evidence('MD', 'CHALLENGES', ['MD_1'], 'SATURN'),
-      evidence('AD', 'SUPPORTS', ['AD_1'], 'MERCURY'),
-      evidence('PD', 'ACTIVATES'),
-      relationship(4, 'JUPITER', 'MERCURY')
-    );
+  it.each([
+    ['UNKNOWN', 'ACTIVATES'],
+    ['DOES_NOT_ACTIVATE', 'SUPPORTS'],
+    ['CHALLENGES', 'SUPPORTS'],
+    ['ACTIVATES', 'ACTIVATES']
+  ] as const)(
+    'rejects a mismatched assessment for MD=%s / AD=%s before any resolver branch',
+    (mdEffect, adEffect) => {
+      const result = resolveDashaHierarchy(
+        evidence('MD', mdEffect, ['MD_1'], 'SATURN'),
+        evidence('AD', adEffect, ['AD_1'], 'MERCURY'),
+        evidence('PD', 'ACTIVATES'),
+        relationship(4, 'JUPITER', 'MERCURY')
+      );
 
-    expect(result.finalEffect).toBeNull();
-    expect(result.resolutionStatus).toBe('INSUFFICIENT_DATA');
-    expect(result.diagnosticCodes).toContain('DASHA_HIERARCHY_RELATIONSHIP_PLANET_MISMATCH');
-  });
+      expect(result.finalEffect).toBeNull();
+      expect(result.resolutionStatus).toBe('NOT_ASSESSED');
+      expect(result.relationshipAssessment).toBeUndefined();
+      expect(result.diagnosticCodes).toContain('DASHA_RELATIONSHIP_IDENTITY_MISMATCH');
+    }
+  );
+
+  it.each([
+    ['DOES_NOT_ACTIVATE', 'NOT_ASSESSED', 'DASHA_HIERARCHY_CHALLENGING_MD_AD_DOES_NOT_ACTIVATE'],
+    ['CHALLENGES', 'NOT_ASSESSED', 'DASHA_HIERARCHY_CHALLENGING_MD_AD_CHALLENGES'],
+    ['CONTRADICTS', 'NOT_ASSESSED', 'DASHA_HIERARCHY_CHALLENGING_MD_AD_CONTRADICTS'],
+    ['UNKNOWN', 'UNKNOWN', undefined],
+    ['INSUFFICIENT_DATA', 'INSUFFICIENT_DATA', undefined]
+  ] as const)(
+    'deliberately preserves challenging MD with AD=%s as %s',
+    (adEffect, expectedStatus, expectedDiagnostic) => {
+      const result = resolveDashaHierarchy(
+        evidence('MD', 'CHALLENGES', ['MD_1'], 'SATURN'),
+        evidence('AD', adEffect, ['AD_1'], 'MERCURY'),
+        evidence('PD', 'ACTIVATES'),
+        relationship(4)
+      );
+
+      expect(result.finalEffect).toBeNull();
+      expect(result.resolutionStatus).toBe(expectedStatus);
+      if (expectedDiagnostic) {
+        expect(result.diagnosticCodes).toContain(expectedDiagnostic);
+      }
+    }
+  );
 
   it.each(['ACTIVATES', 'PARTIALLY_ACTIVATES'] as const)(
     'keeps unapproved legacy MD %s behavior unresolved',

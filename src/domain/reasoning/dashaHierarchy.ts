@@ -146,8 +146,6 @@ function preservedUnresolved(
 }
 
 function relationshipStatus(
-  md: DashaTimingEvidence,
-  ad: DashaTimingEvidence,
   relationship: DashaLordRelationshipAssessment | undefined
 ): {
   readonly status: DashaHierarchyResolutionStatus;
@@ -158,15 +156,6 @@ function relationshipStatus(
     return {
       status: 'UNAVAILABLE',
       diagnosticCodes: ['DASHA_HIERARCHY_RELATIONSHIP_ASSESSMENT_UNAVAILABLE']
-    };
-  }
-  if (!md.planet || !ad.planet ||
-    relationship.mdPlanet !== md.planet ||
-    relationship.adPlanet !== ad.planet) {
-    return {
-      status: 'INSUFFICIENT_DATA',
-      relationship,
-      diagnosticCodes: ['DASHA_HIERARCHY_RELATIONSHIP_PLANET_MISMATCH']
     };
   }
   if (relationship.completeness === 'UNAVAILABLE' || relationship.positionalClass === 'UNAVAILABLE') {
@@ -222,6 +211,24 @@ export function resolveDashaHierarchy(
   pd: DashaTimingEvidence,
   relationshipAssessment?: DashaLordRelationshipAssessment
 ): TimingHierarchyResult {
+  if (
+    relationshipAssessment &&
+    (!md.planet ||
+      !ad.planet ||
+      relationshipAssessment.mdPlanet !== md.planet ||
+      relationshipAssessment.adPlanet !== ad.planet)
+  ) {
+    return preservedUnresolved(
+      md,
+      ad,
+      pd,
+      'NOT_ASSESSED',
+      'The supplied MD–AD relationship assessment does not identify the active MD and AD lords.',
+      undefined,
+      ['DASHA_RELATIONSHIP_IDENTITY_MISMATCH']
+    );
+  }
+
   if (md.effect === 'UNKNOWN') {
     return preservedUnresolved(
       md, ad, pd, 'UNKNOWN',
@@ -270,7 +277,7 @@ export function resolveDashaHierarchy(
   }
 
   if ((md.effect === 'CHALLENGES' || md.effect === 'CONTRADICTS') && isSupported(ad.effect)) {
-    const relationship = relationshipStatus(md, ad, relationshipAssessment);
+    const relationship = relationshipStatus(relationshipAssessment);
     if (relationship.status !== 'RESOLVED' || !relationship.relationship) {
       return preservedUnresolved(
         md,
@@ -331,16 +338,49 @@ export function resolveDashaHierarchy(
     }
   }
 
-  if (
-    (md.effect === 'CHALLENGES' || md.effect === 'CONTRADICTS') &&
-    (ad.effect === 'UNKNOWN' || ad.effect === 'INSUFFICIENT_DATA')
-  ) {
-    const status = ad.effect === 'UNKNOWN' ? 'UNKNOWN' : 'INSUFFICIENT_DATA';
-    return preservedUnresolved(
-      md, ad, pd, status,
-      'The AD assessment does not establish a supported result under a challenging MD.',
-      relationshipAssessment
-    );
+  if (md.effect === 'CHALLENGES' || md.effect === 'CONTRADICTS') {
+    switch (ad.effect) {
+      case 'UNKNOWN':
+        return preservedUnresolved(
+          md, ad, pd, 'UNKNOWN',
+          'The AD assessment is unknown under a challenging MD.',
+          relationshipAssessment
+        );
+      case 'INSUFFICIENT_DATA':
+        return preservedUnresolved(
+          md, ad, pd, 'INSUFFICIENT_DATA',
+          'The AD evidence is insufficient under a challenging MD.',
+          relationshipAssessment
+        );
+      case 'DOES_NOT_ACTIVATE':
+        return preservedUnresolved(
+          md, ad, pd, 'NOT_ASSESSED',
+          'A non-activating AD under a challenging MD has no approved combination rule.',
+          relationshipAssessment,
+          ['DASHA_HIERARCHY_CHALLENGING_MD_AD_DOES_NOT_ACTIVATE']
+        );
+      case 'CHALLENGES':
+        return preservedUnresolved(
+          md, ad, pd, 'NOT_ASSESSED',
+          'A challenging AD under a challenging MD has no approved combination rule.',
+          relationshipAssessment,
+          ['DASHA_HIERARCHY_CHALLENGING_MD_AD_CHALLENGES']
+        );
+      case 'CONTRADICTS':
+        return preservedUnresolved(
+          md, ad, pd, 'NOT_ASSESSED',
+          'A contradicting AD under a challenging MD has no approved combination rule.',
+          relationshipAssessment,
+          ['DASHA_HIERARCHY_CHALLENGING_MD_AD_CONTRADICTS']
+        );
+      default:
+        return preservedUnresolved(
+          md, ad, pd, 'NOT_ASSESSED',
+          'This AD effect under a challenging MD has no approved combination rule.',
+          relationshipAssessment,
+          ['DASHA_HIERARCHY_CHALLENGING_MD_AD_EFFECT_NOT_APPROVED']
+        );
+    }
   }
 
   return preservedUnresolved(

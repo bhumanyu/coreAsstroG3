@@ -375,20 +375,28 @@ function evaluateDimension(
   dimension: WealthDimension,
   wealthEvidence: readonly DomainEvidence[],
   selectedEvidence: readonly DashaEvidenceWithLevel[],
+  mdPlanet: string | undefined,
+  adPlanet: string | undefined,
+  pdPlanet: string | undefined,
+  relationshipMatchesSelectedPair: boolean,
   relationshipAssessment?: DashaLordRelationshipAssessment
 ): SelectedWealthDimensionActivation {
   // Select promise evidence for this dimension
   const promiseEvidence = selectDimensionEvidence(wealthEvidence, dimension);
 
-  // No promise evidence → INSUFFICIENT_DATA
+  // A supplied assessment for another period is rejected even when this
+  // dimension exits before the shared hierarchy resolver is reached.
   if (promiseEvidence.length === 0) {
     return Object.freeze({
       dimension,
       effect: null,
       finalEffect: null,
-      resolutionStatus: 'INSUFFICIENT_DATA',
+      resolutionStatus: relationshipMatchesSelectedPair ? 'INSUFFICIENT_DATA' : 'NOT_ASSESSED',
       governingLevel: 'MD',
       dominantLevel: 'NONE',
+      ...(!relationshipMatchesSelectedPair
+        ? { diagnosticCodes: Object.freeze(['DASHA_RELATIONSHIP_IDENTITY_MISMATCH']) }
+        : {}),
       linkedLevels: Object.freeze([]),
       md: Object.freeze({
         effect: 'INSUFFICIENT_DATA',
@@ -422,15 +430,19 @@ function evaluateDimension(
   const linkedAd = withMatches(adEvidence);
   const linkedPd = withMatches(pdEvidence);
 
-  // No linkage at any level → INSUFFICIENT_DATA
+  // No linkage at any level → INSUFFICIENT_DATA, unless relationship identity
+  // validation has already rejected the supplied MD/AD assessment.
   if (linkedMd.length === 0 && linkedAd.length === 0 && linkedPd.length === 0) {
     return Object.freeze({
       dimension,
       effect: null,
       finalEffect: null,
-      resolutionStatus: 'INSUFFICIENT_DATA',
+      resolutionStatus: relationshipMatchesSelectedPair ? 'INSUFFICIENT_DATA' : 'NOT_ASSESSED',
       governingLevel: 'MD',
       dominantLevel: 'NONE',
+      ...(!relationshipMatchesSelectedPair
+        ? { diagnosticCodes: Object.freeze(['DASHA_RELATIONSHIP_IDENTITY_MISMATCH']) }
+        : {}),
       linkedLevels: Object.freeze([]),
       md: Object.freeze({
         effect: 'INSUFFICIENT_DATA',
@@ -468,24 +480,35 @@ function evaluateDimension(
   const acceptedMatches = [...linkedMd, ...linkedAd, ...linkedPd].flatMap(({ matches }) => matches);
   const allLinked = [...mdEvidenceLinked, ...adEvidenceLinked, ...pdEvidenceLinked];
   const linkageTrace = getLinkageTrace(acceptedMatches);
+  const mdLinkedEvidenceIds = linkedMd.flatMap(({ matches }) =>
+    matches.map(({ promise }) => promise.id)
+  );
+  const adLinkedEvidenceIds = linkedAd.flatMap(({ matches }) =>
+    matches.map(({ promise }) => promise.id)
+  );
+  const pdLinkedEvidenceIds = linkedPd.flatMap(({ matches }) =>
+    matches.map(({ promise }) => promise.id)
+  );
+  // These identities come from the selected canonical period, never from whichever
+  // evidence happened to link to a given Wealth dimension.
   const hierarchy = resolveDashaHierarchy(
     {
       level: 'MD',
-      planet: mdEvidenceLinked[0]?.planet,
+      planet: mdPlanet,
       effect: mdEffect,
-      evidenceIds: []
+      evidenceIds: mdLinkedEvidenceIds
     },
     {
       level: 'AD',
-      planet: adEvidenceLinked[0]?.planet,
+      planet: adPlanet,
       effect: adEffect,
-      evidenceIds: []
+      evidenceIds: adLinkedEvidenceIds
     },
     {
       level: 'PD',
-      planet: pdEvidenceLinked[0]?.planet,
+      planet: pdPlanet,
       effect: pdEffect,
-      evidenceIds: []
+      evidenceIds: pdLinkedEvidenceIds
     },
     relationshipAssessment
   );
@@ -507,10 +530,13 @@ function evaluateDimension(
     relationshipAssessment: hierarchy.relationshipAssessment,
     concurrentChallenge: hierarchy.concurrentChallenge,
     subordinateRefinements: hierarchy.subordinateRefinements,
-    diagnosticCodes: Object.freeze([
+    diagnosticCodes: Object.freeze(Array.from(new Set([
       ...hierarchy.diagnosticCodes,
+      ...(!relationshipMatchesSelectedPair
+        ? ['DASHA_RELATIONSHIP_IDENTITY_MISMATCH']
+        : []),
       'WEALTH_DASHA_SEMANTIC_EVIDENCE_IDENTITY_UNAVAILABLE'
-    ]),
+    ]))),
     linkedLevels: Object.freeze(linkedLevels),
     md: Object.freeze({
       effect: mdEffect,
@@ -577,13 +603,30 @@ export function evaluateSelectedWealthPeriodActivation(
 
   // Extract selected MD/AD evidence
   const selectedEvidence = extractSelectedDashaEvidence(selectedPeriod);
+  const mdPlanet = selectedPeriod.mahadasha.planet;
+  const adPlanet = selectedPeriod.antardasha.planet;
+  const pdPlanet = selectedPeriod.pratyantardashaNode?.planet;
+  const relationshipMatchesSelectedPair = !relationshipAssessment ||
+    (relationshipAssessment.mdPlanet === mdPlanet && relationshipAssessment.adPlanet === adPlanet);
 
   // Evaluate each dimension
   const dimensions: Record<WealthDimension, SelectedWealthDimensionActivation> = {
-    ACCUMULATION: evaluateDimension('ACCUMULATION', wealthEvidence, selectedEvidence, relationshipAssessment),
-    GAINS: evaluateDimension('GAINS', wealthEvidence, selectedEvidence, relationshipAssessment),
-    FORTUNE: evaluateDimension('FORTUNE', wealthEvidence, selectedEvidence, relationshipAssessment),
-    SPECULATION: evaluateDimension('SPECULATION', wealthEvidence, selectedEvidence, relationshipAssessment)
+    ACCUMULATION: evaluateDimension(
+      'ACCUMULATION', wealthEvidence, selectedEvidence, mdPlanet, adPlanet, pdPlanet,
+      relationshipMatchesSelectedPair, relationshipAssessment
+    ),
+    GAINS: evaluateDimension(
+      'GAINS', wealthEvidence, selectedEvidence, mdPlanet, adPlanet, pdPlanet,
+      relationshipMatchesSelectedPair, relationshipAssessment
+    ),
+    FORTUNE: evaluateDimension(
+      'FORTUNE', wealthEvidence, selectedEvidence, mdPlanet, adPlanet, pdPlanet,
+      relationshipMatchesSelectedPair, relationshipAssessment
+    ),
+    SPECULATION: evaluateDimension(
+      'SPECULATION', wealthEvidence, selectedEvidence, mdPlanet, adPlanet, pdPlanet,
+      relationshipMatchesSelectedPair, relationshipAssessment
+    )
   };
 
   // Freeze and return result

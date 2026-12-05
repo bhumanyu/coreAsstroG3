@@ -81,6 +81,7 @@ function createDashaFixture(
     overallDirection: 'UNAVAILABLE',
     overallStrength: 'UNDETERMINED',
     dominantLevel: 'NONE',
+    resolutionStatus: 'INSUFFICIENT_DATA',
     md: basePeriod,
     ad: { ...basePeriod, level: 'AD', role: 'MODIFIER' },
     pd: { ...basePeriod, level: 'PD', role: 'REFINEMENT' },

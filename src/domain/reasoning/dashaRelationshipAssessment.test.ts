@@ -22,6 +22,45 @@ function assess(
 }
 
 describe('assessDashaLordRelationship', () => {
+  const adverseRelativeHouses = new Set([6, 8, 12]);
+  const favourableRelativeHouses = new Set([2, 3, 4, 5, 9, 10]);
+  const housePairs = Array.from({ length: 144 }, (_, index) => {
+    const mdLordHouse = Math.floor(index / 12) + 1;
+    const adLordHouse = (index % 12) + 1;
+    return [mdLordHouse, adLordHouse] as const;
+  });
+
+  it.each(housePairs)(
+    'classifies every MD house %i / AD house %i pair with independent reciprocity',
+    (mdLordHouse, adLordHouse) => {
+      const forwardHouse = ((adLordHouse - mdLordHouse + 12) % 12) + 1;
+      const reciprocalHouse = ((mdLordHouse - adLordHouse + 12) % 12) + 1;
+      const reciprocalAdverse = adverseRelativeHouses.has(reciprocalHouse);
+      const expectedClass = adverseRelativeHouses.has(forwardHouse) || reciprocalAdverse
+        ? 'ADVERSE'
+        : favourableRelativeHouses.has(forwardHouse)
+          ? 'FAVOURABLE'
+          : forwardHouse === 11
+            ? 'NEUTRAL'
+            : 'UNASSESSED';
+      const result = assess(mdLordHouse, adLordHouse);
+
+      expect(result.adLordFromMdLordHouse).toBe(forwardHouse);
+      expect(result.mdLordFromAdLordHouse).toBe(reciprocalHouse);
+      expect(result.reciprocalAdverse).toBe(reciprocalAdverse);
+      expect(result.positionalClass).toBe(expectedClass);
+    }
+  );
+
+  it('keeps the explicit 2/12 relationship adverse because only the reciprocal direction is adverse', () => {
+    const result = assess(1, 2);
+
+    expect(result.adLordFromMdLordHouse).toBe(2);
+    expect(result.mdLordFromAdLordHouse).toBe(12);
+    expect(result.reciprocalAdverse).toBe(true);
+    expect(result.positionalClass).toBe('ADVERSE');
+  });
+
   it.each([
     [2, 'ADVERSE'],
     [3, 'FAVOURABLE'],
@@ -75,12 +114,13 @@ describe('assessDashaLordRelationship', () => {
   });
 
   it('returns insufficient data for missing positions instead of defaulting to neutral', () => {
-    const result = assess(undefined, 4);
+    const result = assess(undefined, 4, { sourceEvidenceIds: [] });
 
     expect(result.positionalClass).toBe('INSUFFICIENT_DATA');
     expect(result.completeness).toBe('PARTIAL');
     expect(result.reciprocalAdverse).toBeNull();
     expect(result.diagnosticCodes).toContain('DASHA_RELATIONSHIP_POSITION_INVALID');
+    expect(result.diagnosticCodes).toContain('DASHA_RELATIONSHIP_SOURCE_EVIDENCE_IDS_UNAVAILABLE');
   });
 
   it('returns insufficient data when relationship evidence is explicitly partial', () => {
@@ -105,6 +145,14 @@ describe('assessDashaLordRelationship', () => {
     expect(result.positionalClass).toBe('ADVERSE');
     expect(result.compoundFriendship).toBe('FRIEND');
     expect(result.diagnosticCodes).toContain('DASHA_RELATIONSHIP_COMPOUND_FRIENDSHIP_CONFLICT');
+  });
+
+  it('labels internally mixed compound friendship without calling it a positional conflict', () => {
+    const result = assess(1, 4, { compoundFriendship: 'MIXED' });
+
+    expect(result.positionalClass).toBe('FAVOURABLE');
+    expect(result.diagnosticCodes).toContain('DASHA_RELATIONSHIP_COMPOUND_FRIENDSHIP_MIXED');
+    expect(result.diagnosticCodes).not.toContain('DASHA_RELATIONSHIP_COMPOUND_FRIENDSHIP_CONFLICT');
   });
 
   it('preserves source occurrence IDs and freezes output collections', () => {
