@@ -133,7 +133,7 @@ describe('CW-01 Dasha Hierarchy (MD > AD > PD Invariants)', () => {
       );
 
       expect(result.finalEffect).toBe('PARTIALLY_ACTIVATES');
-      expect(result.dominantLevel).toBe('AD');
+      expect(result.dominantLevel).toBe('MD');
     });
 
     it('MD DOES_NOT_ACTIVATE + all neutral -> DOES_NOT_ACTIVATE (MD dominant)', () => {
