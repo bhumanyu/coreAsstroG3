@@ -73,12 +73,20 @@ export function createAdverseRelationshipEvidence(
     throw new Error('The source graph edge does not contain the declared participant.');
   }
 
-  const ruleId = input.ruleId ??
+  let ruleId = input.ruleId ??
     (entry.compositeRule ? entry.compositeRule.ruleId : entry.ruleId);
+  const isCompositeCandidate = entry.compositeRule && ruleId === entry.compositeRule.ruleId;
+  const targetIsPlanet = relationshipTargetNodeId.startsWith('PLANET:');
+  if (isCompositeCandidate && !targetIsPlanet) {
+    if (input.ruleId === entry.compositeRule?.ruleId) {
+      throw new Error('The adverse composite rule requires a planet relationship target.');
+    }
+    ruleId = entry.ruleId;
+  }
   const candidateClassification = entry.compositeRule && ruleId === entry.compositeRule.ruleId
     ? 'ADVERSE'
     : 'STRUCTURAL';
-  const coreParticipantId = relationshipTargetNodeId.startsWith('PLANET:')
+  const coreParticipantId = targetIsPlanet
     ? relationshipTargetNodeId as ParticipantId
     : undefined;
 

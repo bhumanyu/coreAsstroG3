@@ -58,6 +58,13 @@ resolves to a `PLANET` node and equals the planet relationship target. Missing
 core nodes report `CORE_PARTICIPANT_NOT_FOUND`; a missing or non-planet core
 reports `CORE_PARTICIPANT_NOT_PLANET`.
 
+The constructor rejects an explicitly requested composite adverse rule when the
+relationship target is not a planet. If the composite rule would otherwise be
+selected implicitly for a house-targeted edge, it instead emits structural
+evidence using the taxonomy entry's structural rule ID. This is a construction
+guard only: the validator independently rejects any hand-constructed ADVERSE
+record without a valid planet CORE participant.
+
 Evidence `sourceIds`, `ruleIds`, and `parentIds` must match the resolved edge's
 provenance exactly after deterministic set normalization. `sourceIds` and `ruleIds`
 must be non-empty; `parentIds` may be empty. This validates provenance

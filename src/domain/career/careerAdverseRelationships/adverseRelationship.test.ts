@@ -304,14 +304,67 @@ describe('P2-06E adverse relationship contract', () => {
       }
     });
 
-    it('never treats a house relationship target as an adverse CORE participant', () => {
+    it('falls back to structural evidence for an implicit composite with a house target', () => {
       const graph = makeGraphWithFacts([
         fact('PLANET', 'SATURN', 'HOUSE', '10', 'ASPECTS')
       ]);
       const evidence = makeEvidence('ASPECTS', graph);
-      expect(evidence.candidateClassification).toBe('ADVERSE');
+      expect(evidence.candidateClassification).toBe('STRUCTURAL');
+      expect(evidence.ruleId).toBe('P2-06E-STRUCTURAL-ASPECTS');
       expect(evidence.relationshipTargetNodeId).toBe('HOUSE:10');
       expect(evidence.coreParticipantId).toBeUndefined();
+      const result = validateAdverseRelationshipEvidence({ graph, evidence });
+      expect(result.classification).toBe('NON_ADVERSE');
+    });
+
+    it('throws when an explicit adverse composite is requested for a house target', () => {
+      const graph = makeGraphWithFacts([
+        fact('PLANET', 'SATURN', 'HOUSE', '10', 'ASPECTS')
+      ]);
+      const entry = getAdverseRelationshipTaxonomyEntry('ASPECTS');
+      if (!entry?.compositeRule) throw new Error('Missing proposed ASPECTS composite rule.');
+      const compositeRule = entry.compositeRule;
+      expect(() => createAdverseRelationshipEvidence({
+        entry,
+        relationship: graph.edges[0],
+        participantId: 'PLANET:SATURN',
+        ruleId: compositeRule.ruleId
+      })).toThrow(/requires a planet relationship target/);
+    });
+
+    it('allows an explicit adverse composite for a planet target', () => {
+      const graph = makeGraph('ASPECTS');
+      const entry = getAdverseRelationshipTaxonomyEntry('ASPECTS');
+      if (!entry?.compositeRule) throw new Error('Missing proposed ASPECTS composite rule.');
+      const evidence = createAdverseRelationshipEvidence({
+        entry,
+        relationship: graph.edges[0],
+        participantId: 'PLANET:SATURN',
+        ruleId: entry.compositeRule.ruleId
+      });
+      expect(evidence.candidateClassification).toBe('ADVERSE');
+      expect(evidence.coreParticipantId).toBe('PLANET:JUPITER');
+    });
+
+    it('validator independently rejects a hand-constructed adverse house-target record', () => {
+      const graph = makeGraphWithFacts([
+        fact('PLANET', 'SATURN', 'HOUSE', '10', 'ASPECTS')
+      ]);
+      const entry = getAdverseRelationshipTaxonomyEntry('ASPECTS');
+      if (!entry?.compositeRule) throw new Error('Missing proposed ASPECTS composite rule.');
+      const structuralEvidence = makeEvidence('ASPECTS', graph);
+      const evidence: AdverseRelationshipEvidence = {
+        ...structuralEvidence,
+        ruleId: entry.compositeRule.ruleId,
+        candidateClassification: 'ADVERSE',
+        evidenceId: buildAdverseRelationshipEvidenceId({
+          taxonomyVersion: structuralEvidence.taxonomyVersion,
+          ruleId: entry.compositeRule.ruleId,
+          participantId: structuralEvidence.participantId,
+          relationshipTargetNodeId: structuralEvidence.relationshipTargetNodeId,
+          relationshipIdentityKey: structuralEvidence.relationshipIdentityKey
+        })
+      };
       const result = validateAdverseRelationshipEvidence({ graph, evidence });
       expect(result.classification).toBe('UNRESOLVED');
       expect(result.diagnostics[0].code).toBe('CORE_PARTICIPANT_NOT_PLANET');
