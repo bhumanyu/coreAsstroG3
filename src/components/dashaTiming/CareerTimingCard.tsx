@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Briefcase, HelpCircle, Layers, ShieldCheck } from 'lucide-react';
+import { Briefcase, HelpCircle, Layers } from 'lucide-react';
 import type {
   CareerTimingProduct,
   DashaCareerHierarchySynthesis
@@ -72,18 +72,18 @@ export const CareerTimingCard: React.FC<CareerTimingCardProps> = ({
               </span>
             </div>
             <div className="flex items-center gap-2">
-              {typeof hierarchy.confidence === 'number' && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-mono-code text-slate-400 bg-slate-900/80 px-2 py-0.5 rounded border border-slate-800">
-                  <ShieldCheck className="w-3 h-3 text-emerald-400" aria-hidden="true" />
-                  {t('timing.confidencePercent', { count: Math.round(hierarchy.confidence * 100) })}
-                </span>
-              )}
+              <span className="text-[10px] font-mono-code uppercase text-slate-400">
+                {formatEnum(hierarchy.resolutionStatus)}
+                {hierarchy.governingLevel && hierarchy.dominantLevel !== 'NONE'
+                  ? ` · ${hierarchy.governingLevel} / ${hierarchy.dominantLevel}`
+                  : ''}
+              </span>
               <span
                 className={`px-2.5 py-0.5 rounded text-[11px] font-mono-code font-bold uppercase border ${getEffectBadgeClass(
                   hierarchy.overallEffect
                 )}`}
               >
-                {t('timing.synthesized')}: {formatEnum(hierarchy.overallEffect)}
+                {t('timing.synthesized')}: {formatEnum(hierarchy.overallEffect ?? hierarchy.resolutionStatus)}
               </span>
             </div>
           </div>

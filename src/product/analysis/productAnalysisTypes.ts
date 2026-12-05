@@ -336,7 +336,7 @@ export interface ProductCareerTimingCandidateWindow {
   readonly start?: string;
   readonly end?: string;
   readonly dated: boolean;
-  readonly effect: string;
+  readonly effect: string | null;
   readonly direction: string;
   readonly strength: string;
   readonly activatedPromiseEvidenceIds: readonly string[];
@@ -358,9 +358,39 @@ export interface ProductCareerAnalyticalAxes {
   }>;
   readonly activation: ProductCareerAnalyticalAxis<{
     readonly direction: string;
-    readonly effect: string;
+    readonly effect: string | null;
     readonly strength: string;
     readonly dominantLevel: 'MD' | 'AD' | 'PD' | 'NONE';
+    readonly governingLevel?: 'MD';
+    readonly resolutionStatus?: string;
+    readonly relationshipAssessment?: {
+      readonly mdPlanet: string;
+      readonly adPlanet: string;
+      readonly adLordFromMdLordHouse?: number;
+      readonly mdLordFromAdLordHouse?: number;
+      readonly positionalClass: string;
+      readonly compoundFriendship?: string;
+      readonly reciprocalAdverse: boolean | null;
+      readonly completeness: string;
+      readonly appliedRuleIds: readonly string[];
+      readonly sourceEvidenceIds: readonly string[];
+      readonly diagnosticCodes: readonly string[];
+    };
+    readonly concurrentChallenge?: {
+      readonly level: 'MD';
+      readonly effect: string;
+      readonly evidenceIds: readonly string[];
+      readonly relationshipClass: string;
+      readonly explanationCode: string;
+    };
+    readonly subordinateRefinements?: readonly {
+      readonly level: 'AD' | 'PD';
+      readonly effect: string;
+      readonly disposition: string;
+      readonly evidenceIds: readonly string[];
+      readonly explanationCode: string;
+    }[];
+    readonly diagnosticCodes?: readonly string[];
     readonly conditionAssessment?: 'FULL' | 'PARTIAL' | 'UNAVAILABLE';
   }>;
   readonly sustainability: ProductCareerAnalyticalAxis<{
@@ -1000,7 +1030,39 @@ export interface ProductSynthesisCareerSection {
  */
 export interface ProductSynthesisWealthDimensionRow {
   readonly dimension: 'ACCUMULATION' | 'GAINS' | 'FORTUNE' | 'SPECULATION';
-  readonly effect: ActivationEffect | string;
+  readonly effect: ActivationEffect | string | null;
+  readonly finalEffect?: string | null;
+  readonly resolutionStatus?: string;
+  readonly governingLevel?: 'MD';
+  readonly dominantLevel?: 'MD' | 'AD' | 'PD' | 'NONE';
+  readonly relationshipAssessment?: {
+    readonly mdPlanet: string;
+    readonly adPlanet: string;
+    readonly adLordFromMdLordHouse?: number;
+    readonly mdLordFromAdLordHouse?: number;
+    readonly positionalClass: string;
+    readonly compoundFriendship?: string;
+    readonly reciprocalAdverse: boolean | null;
+    readonly completeness: string;
+    readonly appliedRuleIds: readonly string[];
+    readonly sourceEvidenceIds: readonly string[];
+    readonly diagnosticCodes: readonly string[];
+  };
+  readonly concurrentChallenge?: {
+    readonly level: 'MD';
+    readonly effect: string;
+    readonly evidenceIds: readonly string[];
+    readonly relationshipClass: string;
+    readonly explanationCode: string;
+  };
+  readonly subordinateRefinements?: readonly {
+    readonly level: 'AD' | 'PD';
+    readonly effect: string;
+    readonly disposition: string;
+    readonly evidenceIds: readonly string[];
+    readonly explanationCode: string;
+  }[];
+  readonly diagnosticCodes?: readonly string[];
   readonly dataStatus: 'COMPLETE' | 'PARTIAL' | 'INSUFFICIENT_DATA';
   readonly linkedLevels: readonly ('MD' | 'AD' | 'PD')[];
   readonly diagnostics: readonly ProductSynthesisDiagnostic[];

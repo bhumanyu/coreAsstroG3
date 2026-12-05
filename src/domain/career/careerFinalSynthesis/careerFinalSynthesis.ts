@@ -587,6 +587,7 @@ export function synthesizeCareerFinal(
     expressionDirection,
     dashaHierarchy,
     dashaEffect: inputDashaEffect,
+    dashaResolutionStatus: inputDashaResolutionStatus,
     dashaDirection: inputDashaDirection,
     dashaStrength: inputDashaStrength,
     d10Effect,
@@ -603,9 +604,18 @@ export function synthesizeCareerFinal(
   // C11-INV-02: Derive Dasha values from canonical hierarchy (MD > AD > PD)
   // When hierarchy is unavailable (e.g., minimal test fixtures), fall back to the
   // top-level dashaEffect/dashaDirection/dashaStrength fields from the canonical analysis.
-  const dashaEffect = dashaHierarchy?.overallEffect ?? inputDashaEffect;
-  const dashaDirection = dashaHierarchy?.overallDirection ?? inputDashaDirection;
-  const dashaStrength: DomainStrength | undefined = dashaHierarchy?.overallStrength ?? inputDashaStrength;
+  const dashaEffect = dashaHierarchy
+    ? dashaHierarchy.overallEffect
+    : inputDashaEffect;
+  const dashaDirection = dashaHierarchy
+    ? dashaHierarchy.overallDirection
+    : inputDashaDirection;
+  const dashaStrength: DomainStrength | undefined = dashaHierarchy
+    ? dashaHierarchy.overallStrength
+    : inputDashaStrength;
+  const dashaResolutionStatus = dashaHierarchy?.resolutionStatus ??
+    inputDashaResolutionStatus ??
+    (dashaEffect == null ? 'NOT_ASSESSED' : 'RESOLVED');
 
   // DESIGN NOTE: dashaStrength is derived but not currently used in final synthesis
   // The Dasha hierarchy remains authoritative through dashaEffect and dashaDirection.
@@ -636,13 +646,24 @@ export function synthesizeCareerFinal(
   const finalStrength = deriveFinalStrength(natalStrength, finalStatus, natalDirection);
 
   // Derive timing status (C11-INV-07: Dasha challenge modifies timing status)
-  const timingStatus = deriveTimingStatus(dashaEffect, mappedDashaDirection, transitDirection);
+  const timingStatus = deriveTimingStatus(dashaEffect ?? undefined, mappedDashaDirection, transitDirection);
 
   // Derive current pressure (C11-INV-03: Transit affects currentPressure)
   const currentPressure = deriveCurrentPressure(mappedDashaDirection, mappedD10Direction, transitDirection);
 
   // Derive confidence (C11-INV-05: Missing evidence ≠ negative evidence)
-  const confidenceAssessment = deriveConfidence(input.evidenceQuality, { natal: mappedNatalDirection !== 'UNAVAILABLE' && mappedNatalStrength !== 'UNDETERMINED', dasha: dashaEffect !== undefined && dashaEffect !== 'INSUFFICIENT_DATA' && mappedDashaDirection !== 'UNAVAILABLE', d10: mappedD10Direction !== 'UNAVAILABLE', expression: mappedExpressionStatus !== 'UNAVAILABLE', transit: transitDirection !== undefined && transitDirection !== 'UNAVAILABLE' }, conflicts, evidenceIds, sourceIds, ruleIds);
+  const confidenceAssessment = deriveConfidence(input.evidenceQuality, {
+    natal: mappedNatalDirection !== 'UNAVAILABLE' && mappedNatalStrength !== 'UNDETERMINED',
+    dasha: dashaHierarchy
+      ? [dashaHierarchy.md, dashaHierarchy.ad, dashaHierarchy.pd].some(
+          level => level.evidence.length > 0 ||
+            (level.effect !== 'INSUFFICIENT_DATA' && level.effect !== 'UNKNOWN')
+        )
+      : inputDashaEffect !== undefined,
+    d10: mappedD10Direction !== 'UNAVAILABLE',
+    expression: mappedExpressionStatus !== 'UNAVAILABLE',
+    transit: transitDirection !== undefined && transitDirection !== 'UNAVAILABLE'
+  }, conflicts, evidenceIds, sourceIds, ruleIds);
   const confidence = confidenceAssessment.confidence;
 
   // Extract strongest and challenged expressions
@@ -689,6 +710,8 @@ export function synthesizeCareerFinal(
     d10Direction: mappedD10Direction,
     d10Effect: d10Effect ?? 'UNKNOWN',
     dashaEffect: dashaEffect ?? 'INSUFFICIENT_DATA',
+    dashaResolutionStatus,
+    ...(dashaHierarchy ? { dashaHierarchy } : {}),
     dashaDirection: mappedDashaDirection,
     timingStatus,
     transitDirection: transitDirection ?? 'UNAVAILABLE',

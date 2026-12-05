@@ -90,7 +90,39 @@ export interface ExportedWealthLinkageTraceV1 {
 
 export interface ExportedWealthDimensionV1 {
   readonly dimension: 'ACCUMULATION' | 'GAINS' | 'FORTUNE' | 'SPECULATION';
-  readonly effect: string;
+  readonly effect: string | null;
+  readonly finalEffect?: string | null;
+  readonly resolutionStatus?: string;
+  readonly governingLevel?: 'MD';
+  readonly dominantLevel?: 'MD' | 'AD' | 'PD' | 'NONE';
+  readonly relationshipAssessment?: {
+    readonly mdPlanet: string;
+    readonly adPlanet: string;
+    readonly adLordFromMdLordHouse?: number;
+    readonly mdLordFromAdLordHouse?: number;
+    readonly positionalClass: string;
+    readonly compoundFriendship?: string;
+    readonly reciprocalAdverse: boolean | null;
+    readonly completeness: string;
+    readonly appliedRuleIds: readonly string[];
+    readonly sourceEvidenceIds: readonly string[];
+    readonly diagnosticCodes: readonly string[];
+  };
+  readonly concurrentChallenge?: {
+    readonly level: 'MD';
+    readonly effect: string;
+    readonly evidenceIds: readonly string[];
+    readonly relationshipClass: string;
+    readonly explanationCode: string;
+  };
+  readonly subordinateRefinements?: readonly {
+    readonly level: 'AD' | 'PD';
+    readonly effect: string;
+    readonly disposition: string;
+    readonly evidenceIds: readonly string[];
+    readonly explanationCode: string;
+  }[];
+  readonly diagnosticCodes?: readonly string[];
   readonly dataStatus: 'COMPLETE' | 'PARTIAL' | 'INSUFFICIENT_DATA';
   readonly linkedLevels: readonly ('MD' | 'AD' | 'PD')[];
   readonly diagnostics: readonly ExportedDiagnosticV1[];
@@ -287,6 +319,10 @@ function isStringArray(value: unknown): value is readonly string[] {
   return Array.isArray(value) && value.every(isString);
 }
 
+function isValidHouseNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 12;
+}
+
 function isDiagnostic(value: unknown): value is ExportedDiagnosticV1 {
   return isRecord(value) && onlyKeys(value, ['code', 'message'])
     && isString(value.code) && isString(value.message);
@@ -364,12 +400,15 @@ function isWealthDimension(value: unknown): value is ExportedWealthDimensionV1 {
   const promiseEvidenceIds = isRecord(value) ? value.promiseEvidenceIds : undefined;
   const dashaRuleReferences = isRecord(value) ? value.dashaRuleReferences : undefined;
   const linkageTrace = isRecord(value) ? value.linkageTrace : undefined;
-  if (!isRecord(value) || !onlyKeys(value, [
+  const allowedKeys = [
     'dimension', 'effect', 'dataStatus', 'linkedLevels', 'diagnostics', 'promiseEvidenceIds',
-    'dashaRuleReferences', 'linkageTrace', 'insufficientReason'
-  ])
+    'dashaRuleReferences', 'linkageTrace', 'insufficientReason', 'finalEffect',
+    'resolutionStatus', 'governingLevel', 'dominantLevel', 'relationshipAssessment',
+    'concurrentChallenge', 'subordinateRefinements', 'diagnosticCodes'
+  ];
+  if (!isRecord(value) || !onlyKeys(value, allowedKeys)
     || !isOneOf(value.dimension, SYNTHESIS_DIMENSIONS)
-    || !isString(value.effect)
+    || !(value.effect === null || isString(value.effect))
     || !isOneOf(value.dataStatus, ['COMPLETE', 'PARTIAL', 'INSUFFICIENT_DATA'])
     || !Array.isArray(linkedLevels) || !linkedLevels.every((level) => isOneOf(level, SYNTHESIS_LEVELS))
     || !Array.isArray(value.diagnostics) || !value.diagnostics.every(isDiagnostic)
@@ -378,7 +417,64 @@ function isWealthDimension(value: unknown): value is ExportedWealthDimensionV1 {
     || !Array.isArray(linkageTrace) || !linkageTrace.every(isWealthLinkageTrace)
     || !isOneOf(value.insufficientReason, [
       'NO_PROMISE_EVIDENCE', 'PROMISE_NOT_LINKED', 'LINKED', 'ACTIVATION_UNAVAILABLE'
-    ])) return false;
+    ])
+    || (value.finalEffect !== undefined && value.finalEffect !== null && !isString(value.finalEffect))
+    || (value.resolutionStatus !== undefined && !isOneOf(value.resolutionStatus, [
+      'RESOLVED', 'UNKNOWN', 'NOT_ASSESSED', 'INSUFFICIENT_DATA', 'UNAVAILABLE', 'BLOCKED'
+    ]))
+    || (value.governingLevel !== undefined && value.governingLevel !== 'MD')
+    || (value.dominantLevel !== undefined && !isOneOf(value.dominantLevel, ['MD', 'AD', 'PD', 'NONE']))
+    || (value.diagnosticCodes !== undefined && !isStringArray(value.diagnosticCodes))) return false;
+
+  if (value.relationshipAssessment !== undefined) {
+    const relationship = value.relationshipAssessment;
+    if (!isRecord(relationship) || !onlyKeys(relationship, [
+      'mdPlanet', 'adPlanet', 'adLordFromMdLordHouse', 'mdLordFromAdLordHouse',
+      'positionalClass', 'compoundFriendship', 'reciprocalAdverse', 'completeness',
+      'appliedRuleIds', 'sourceEvidenceIds', 'diagnosticCodes'
+    ]) ||
+      !isString(relationship.mdPlanet) ||
+      !isString(relationship.adPlanet) ||
+      !isOneOf(relationship.positionalClass, [
+        'FAVOURABLE', 'NEUTRAL', 'ADVERSE', 'UNASSESSED', 'INSUFFICIENT_DATA', 'UNAVAILABLE'
+      ]) ||
+      !(relationship.reciprocalAdverse === null || typeof relationship.reciprocalAdverse === 'boolean') ||
+      !isOneOf(relationship.completeness, ['COMPLETE', 'PARTIAL', 'UNAVAILABLE']) ||
+      (relationship.adLordFromMdLordHouse !== undefined && !isValidHouseNumber(relationship.adLordFromMdLordHouse)) ||
+      (relationship.mdLordFromAdLordHouse !== undefined && !isValidHouseNumber(relationship.mdLordFromAdLordHouse)) ||
+      (relationship.compoundFriendship !== undefined && !isOneOf(relationship.compoundFriendship, [
+        'FRIEND', 'NEUTRAL', 'ENEMY', 'MIXED', 'UNAVAILABLE', 'NOT_ASSESSED'
+      ])) ||
+      !isStringArray(relationship.appliedRuleIds) ||
+      !isStringArray(relationship.sourceEvidenceIds) ||
+      !isStringArray(relationship.diagnosticCodes)) return false;
+  }
+
+  if (value.concurrentChallenge !== undefined) {
+    const challenge = value.concurrentChallenge;
+    if (!isRecord(challenge) || !onlyKeys(challenge, [
+      'level', 'effect', 'evidenceIds', 'relationshipClass', 'explanationCode'
+    ]) || challenge.level !== 'MD' ||
+      !isOneOf(challenge.effect, ['CHALLENGES', 'CONTRADICTS']) ||
+      !isStringArray(challenge.evidenceIds) ||
+      !isOneOf(challenge.relationshipClass, ['FAVOURABLE', 'NEUTRAL', 'ADVERSE', 'UNASSESSED', 'INSUFFICIENT_DATA', 'UNAVAILABLE']) ||
+      !isString(challenge.explanationCode)) return false;
+  }
+
+  if (value.subordinateRefinements !== undefined &&
+    (!Array.isArray(value.subordinateRefinements) ||
+      !value.subordinateRefinements.every(refinement =>
+        isRecord(refinement) && onlyKeys(refinement, [
+          'level', 'effect', 'disposition', 'evidenceIds', 'explanationCode'
+        ]) && isOneOf(refinement.level, ['AD', 'PD']) &&
+          isString(refinement.effect) &&
+          isOneOf(refinement.disposition, [
+            'APPLIED', 'BOUNDED_BY_MD_ENVIRONMENT', 'SUPPRESSED_BY_RELATIONSHIP',
+            'PRESERVED_NOT_APPLIED', 'INERT', 'UNAVAILABLE'
+          ]) &&
+          isStringArray(refinement.evidenceIds) &&
+          isString(refinement.explanationCode)
+      ))) return false;
 
   return linkageTrace.every((trace) =>
     promiseEvidenceIds.includes(trace.promiseEvidenceId) &&

@@ -154,6 +154,15 @@ export const WEALTH_RULES: readonly LocalRuleDefinition[] = Object.freeze([
       if (!hierarchy) {
         return notTriggered();
       }
+      const dimensions = hierarchy.dimensions ?? [];
+      if (
+        dimensions.length === 0 ||
+        dimensions.some((dimension) =>
+          dimension.resolutionStatus !== 'RESOLVED' || dimension.overallEffect === null
+        )
+      ) {
+        return notTriggered();
+      }
 
       const evidenceMap = new Map(context.evidence.map((e) => [e.id, e]));
       const supportingIds: string[] = [];
@@ -169,7 +178,7 @@ export const WEALTH_RULES: readonly LocalRuleDefinition[] = Object.freeze([
         }
       }
 
-      const dimEffects = (hierarchy.dimensions ?? []).map((d) => d.overallEffect);
+      const dimEffects = dimensions.map((d) => d.overallEffect);
       let effect: LocalRuleEffect = 'MIXED';
       if (dimEffects.length > 0) {
         if (dimEffects.every((eff) => eff === 'ACTIVATES')) {
@@ -190,7 +199,7 @@ export const WEALTH_RULES: readonly LocalRuleDefinition[] = Object.freeze([
         }
       }
 
-      const dimSummaries = (hierarchy.dimensions ?? []).map(
+      const dimSummaries = dimensions.map(
         (d: WealthDimensionHierarchyFact) => {
           const dimName = d.dimension.charAt(0) + d.dimension.slice(1).toLowerCase();
           return `${dimName} [MD: ${d.primary}, AD: ${d.modifier}, PD: ${d.trigger} -> ${d.overallEffect}]`;

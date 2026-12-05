@@ -25,6 +25,12 @@ import type {
 import {
   Planet
 } from '../../../types';
+import type {
+  ConcurrentChallenge,
+  DashaHierarchyResolutionStatus,
+  SubordinateRefinement
+} from '../../reasoning/reasoningTypes';
+import type { DashaLordRelationshipAssessment } from '../../reasoning/dashaRelationshipAssessment';
 
 export type CareerDashaActivationLevel =
   | 'MD'
@@ -177,12 +183,18 @@ export interface CareerDashaActivationHierarchy {
   readonly md: CareerDashaActivation;
   readonly ad: CareerDashaActivation;
   readonly pd: CareerDashaActivation;
-  readonly overallEffect: CareerDashaActivationEffect;
+  readonly overallEffect: CareerDashaActivationEffect | null;
   readonly overallDirection: CareerDashaActivationDirection;
   readonly overallStrength: CareerDashaActivationStrength;
   readonly conditionAssessment?: CareerPlanetaryConditionAssessment;
   readonly diagnostics?: readonly CareerDashaActivationDiagnosticCode[];
   readonly dominantLevel: 'MD' | 'AD' | 'PD' | 'NONE';
+  readonly governingLevel?: 'MD';
+  readonly resolutionStatus?: DashaHierarchyResolutionStatus;
+  readonly relationshipAssessment?: DashaLordRelationshipAssessment;
+  readonly concurrentChallenge?: ConcurrentChallenge;
+  readonly subordinateRefinements?: readonly SubordinateRefinement[];
+  readonly diagnosticCodes?: readonly string[];
   readonly statement: string;
   readonly diagnosticTrace?: CareerDashaActivationDiagnosticTrace;
 }
@@ -246,4 +258,5 @@ export interface CareerDashaActivationContext {
   readonly mdTiming: CareerDashaTiming;
   readonly adTiming: CareerDashaTiming;
   readonly pdTiming: CareerDashaTiming;
+  readonly relationshipAssessment?: DashaLordRelationshipAssessment;
 }

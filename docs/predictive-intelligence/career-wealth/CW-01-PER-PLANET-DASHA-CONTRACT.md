@@ -1,19 +1,19 @@
 # CW-01 — Per-Planet Domain Dasha Contract
 
-**Document-set version:** CW-01 v0.1.0
+**Document-set version:** CW-01 v0.2.0
 **Status:** IMPLEMENTED — APPROVAL PENDING
-**Decision state:** PROPOSED; no owner approval is implied
-**Base SHA:** `d5001562890d32d3b5bd32253f954aeb62de2cb6`
-**Candidate SHA:** PENDING — documentation changes are not committed
+**Decision state:** Relationship-aware hierarchy frozen by CW01-DR-08; remaining domain decisions pending
+**Base SHA:** `bfc0ad07bbc8538caa80f6bc6079b9ebc4a77649`
+**Candidate SHA:** PENDING — implementation is uncommitted
 **Prepared:** 2026-12-05
 
-This is the governing draft for the six-document CW-01 contract set. `IMPLEMENTED — APPROVAL PENDING` describes document preparation only; it does not mean the domain rules are approved or production behavior is authorized.
+This is the governing contract for the CW-01 v0.2.0 document set. `IMPLEMENTED — APPROVAL PENDING` describes engineering status; it does not imply predictive validation or release certification.
 
 ## 1. Purpose and scope
 
 Define a deterministic, traceable per-planet assessment for canonical active Mahadasha (MD), Antardasha (AD), and Pratyantardasha (PD) periods, separately for Career and Wealth. For each present period and domain, the contract must preserve what was assessed, the evidence and rule provenance, the assessment-completeness state, and the resolved effect without recalculating the period or creating a second final-synthesis authority.
 
-This draft covers:
+This contract covers:
 
 - domain ownership, inputs, outputs, and separation;
 - bounded reuse of existing Career and Wealth evidence producers;
@@ -22,7 +22,7 @@ This draft covers:
 - MD/AD/PD hierarchy invariants and missing/conflict behavior;
 - validation and owner decision requirements.
 
-Detailed draft matrices are in [CW-01 Domain Linkage and Role Matrix](CW-01-DOMAIN-LINKAGE-AND-ROLE-MATRIX.md), [CW-01 MD/AD/PD Hierarchy Contract](CW-01-MD-AD-PD-HIERARCHY-CONTRACT.md), [CW-01 Evidence Identity and Completeness](CW-01-EVIDENCE-IDENTITY-AND-COMPLETENESS.md), and [CW-01 Decision Record](CW-01-DECISION-RECORD.md).
+Detailed matrices are in [CW-01 Domain Linkage and Role Matrix](CW-01-DOMAIN-LINKAGE-AND-ROLE-MATRIX.md), [CW-01 MD/AD/PD Hierarchy Contract](CW-01-MD-AD-PD-HIERARCHY-CONTRACT.md), [CW-01 Relationship Assessment Contract](CW-01-RELATIONSHIP-ASSESSMENT-CONTRACT.md), [CW-01 Evidence Identity and Completeness](CW-01-EVIDENCE-IDENTITY-AND-COMPLETENESS.md), and [CW-01 Decision Record](CW-01-DECISION-RECORD.md).
 
 ## 2. Governing authority and boundaries
 
@@ -36,7 +36,7 @@ Detailed draft matrices are in [CW-01 Domain Linkage and Role Matrix](CW-01-DOMA
 | Final Wealth conclusion | CW-05 only. CW-01 cannot replace or mutate CW-05. |
 | Product/UI/AI | Downstream projection or explanation only. No recalculation, status mutation, or conclusion authority. |
 
-Career and Wealth MUST use separate role catalogues, domain rules, evidence identities, and final authorities. A shared implementation may provide technical validation or hierarchy structure only; it MUST NOT share Jyotish interpretations or copy evidence between domains.
+Career and Wealth MUST use separate role catalogues, domain rules, evidence identities, and final authorities. The shared MD/AD positional relationship service is the explicitly approved CW01-DR-08 exception: it applies only the frozen, domain-neutral positional grouping to supplied house positions and does not calculate chart state, combine domain evidence, or share Career/Wealth interpretations.
 
 ## 3. Domain inputs and responsibilities
 
@@ -45,6 +45,7 @@ Career and Wealth MUST use separate role catalogues, domain rules, evidence iden
 - Consume the canonical period's actual lord and interval from temporal state.
 - Use existing C4 structural, C5 relevance, C6 condition, C7 lord-relationship, and C8 expression evidence through the existing Career path.
 - C9 evaluates MD, AD, and PD independently. It MUST NOT inherit a different level's role, condition, eligibility, or effect.
+- The Career adapter supplies a relationship assessment for the actual MD/AD lords; the canonical resolver consumes it without recreating relationship logic.
 - Preserve `activationEligibility` as `DIRECT | CONDITIONAL_ASPECT | NONE` where emitted by the existing Career C9 contract. CW-05D is Career-only; its conditional-aspect policy MUST NOT be copied into Wealth.
 - The known C5/C6 source evidence-ID gap remains a limitation. Missing IDs MUST remain missing; adapters MUST NOT construct IDs by string parsing or naming convention.
 
@@ -54,9 +55,10 @@ Career and Wealth MUST use separate role catalogues, domain rules, evidence iden
 - Reuse `wealthDashaEvaluator` only through the existing domain adapter. Its output is bounded timing/linkage evidence, not a complete per-planet Wealth role, condition, direction, or activation finding.
 - The existing Wealth evaluator's rule ID `WEALTH_DASHA_TIMING_001` and period-level `strength` do not authorize a per-planet role or activation rule. Do not reinterpret its `strength` as Wealth strength or activation.
 - A Wealth-owned contract is required for every additional linkage, role, condition, direction, or effect. Do not import Career rules or evidence.
+- The Wealth domain supplies the MD/AD relationship assessment to the shared resolver; missing positions remain unavailable or insufficient, never neutral.
 - D2 remains `UNAVAILABLE`; this contract does not promote or consume D2.
 
-The full proposed evidence-source and role-candidate inventory is in the [linkage and role matrix](CW-01-DOMAIN-LINKAGE-AND-ROLE-MATRIX.md). Every source gap and non-operative candidate remains explicit until approved.
+The evidence-source and role-candidate inventory is in the [linkage and role matrix](CW-01-DOMAIN-LINKAGE-AND-ROLE-MATRIX.md). Every source gap and non-operative candidate remains explicit until approved.
 
 ## 4. Assessment dimensions and outputs
 
@@ -75,7 +77,7 @@ The evidence-reference field requirements and state semantics are specified in [
 
 ## 5. Core invariants
 
-The detailed hierarchy invariants are in [MD/AD/PD Hierarchy Contract](CW-01-MD-AD-PD-HIERARCHY-CONTRACT.md). This draft additionally requires:
+The detailed hierarchy invariants are in [MD/AD/PD Hierarchy Contract](CW-01-MD-AD-PD-HIERARCHY-CONTRACT.md). The relationship decision is in [Relationship Assessment Contract](CW-01-RELATIONSHIP-ASSESSMENT-CONTRACT.md). This contract additionally requires:
 
 - no Dasha result creates or upgrades natal promise;
 - no natural-significator-only domain linkage;
@@ -89,6 +91,6 @@ The detailed hierarchy invariants are in [MD/AD/PD Hierarchy Contract](CW-01-MD-
 
 ## 6. Status and implementation gate
 
-All seven decisions in the [Decision Record](CW-01-DECISION-RECORD.md) remain `PROPOSED`. Unapproved roles resolve to `NOT_ASSESSED`; they are not silently treated as neutral, absent, or approved. Production reasoning work remains blocked until required Career, Wealth, architecture, and validation owners record durable approvals and the candidate contract SHA.
+CW01-DR-08 freezes the relationship-aware matrix and the exact `DOES_NOT_ACTIVATE / SUPPORTS / Any PD` row. Other domain roles and unresolved compatibility combinations remain pending in the [Decision Record](CW-01-DECISION-RECORD.md). Unapproved combinations resolve to `NOT_ASSESSED` with no final effect; they are not silently treated as neutral, absent, or approved.
 
-The [CW-01B Validation Report](CW-01B-VALIDATION-REPORT.md) records the current consistency checks, test plan, SHA, and outstanding approvals. CW-01 approval is not predictive validation or release certification.
+The [CW-01B Validation Report](CW-01B-VALIDATION-REPORT.md) records the current test results, SHA, and outstanding approvals. CW-01 engineering approval is not predictive validation or release certification.

@@ -1,5 +1,6 @@
 import type { AnalysisContext } from '../../core/analysis/AnalysisContext';
 import type { AnalysisTemporalState } from '../../core/analysis/AnalysisTemporalState';
+import type { DashaLordRelationshipAssessment } from './dashaRelationshipAssessment';
 import type {
   EvidenceContinuityValidationInput,
   EvidenceContinuityReport
@@ -105,17 +106,61 @@ export interface LayerSummary {
 export interface DirectionalTimingResult {
   readonly level: TimingLevel;
   readonly effect: TimingActivationEffect;
-  readonly confidence: number;
+  readonly confidence?: number;
   readonly evidenceIds: readonly string[];
+}
+
+export type DashaHierarchyResolutionStatus =
+  | 'RESOLVED'
+  | 'UNKNOWN'
+  | 'NOT_ASSESSED'
+  | 'INSUFFICIENT_DATA'
+  | 'UNAVAILABLE'
+  | 'BLOCKED';
+
+export type SubordinateRefinementDisposition =
+  | 'APPLIED'
+  | 'BOUNDED_BY_MD_ENVIRONMENT'
+  | 'SUPPRESSED_BY_RELATIONSHIP'
+  | 'PRESERVED_NOT_APPLIED'
+  | 'INERT'
+  | 'UNAVAILABLE';
+
+export interface SubordinateRefinement {
+  readonly level: 'AD' | 'PD';
+  readonly effect: TimingActivationEffect;
+  readonly disposition: SubordinateRefinementDisposition;
+  readonly evidenceIds: readonly string[];
+  readonly explanationCode: string;
+}
+
+export interface ConcurrentChallenge {
+  readonly level: 'MD';
+  readonly effect: 'CHALLENGES' | 'CONTRADICTS';
+  readonly evidenceIds: readonly string[];
+  readonly relationshipClass:
+    | 'FAVOURABLE'
+    | 'NEUTRAL'
+    | 'ADVERSE'
+    | 'UNASSESSED'
+    | 'INSUFFICIENT_DATA'
+    | 'UNAVAILABLE';
+  readonly explanationCode: string;
 }
 
 export interface TimingHierarchyResult {
   readonly md: DirectionalTimingResult;
   readonly ad: DirectionalTimingResult;
   readonly pd: DirectionalTimingResult;
-  readonly finalEffect: TimingActivationEffect;
+  readonly finalEffect: TimingActivationEffect | null;
+  readonly resolutionStatus: DashaHierarchyResolutionStatus;
+  readonly governingLevel: 'MD';
   readonly dominantLevel: TimingLevel | 'NONE';
+  readonly relationshipAssessment?: DashaLordRelationshipAssessment;
+  readonly concurrentChallenge?: ConcurrentChallenge;
+  readonly subordinateRefinements: readonly SubordinateRefinement[];
   readonly rationale: string;
+  readonly diagnosticCodes: readonly string[];
 }
 
 /**

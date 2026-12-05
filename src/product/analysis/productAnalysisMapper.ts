@@ -1852,133 +1852,69 @@ export function mapSelectedPeriodSynthesis(
     )
   });
 
+  const mapWealthDimension = (dimension: 'ACCUMULATION' | 'GAINS' | 'FORTUNE' | 'SPECULATION') => {
+    const row = value.wealth.dimensions[dimension];
+    return Object.freeze({
+      dimension: row.dimension,
+      effect: row.effect,
+      finalEffect: row.finalEffect,
+      resolutionStatus: row.resolutionStatus,
+      governingLevel: row.governingLevel,
+      dominantLevel: row.dominantLevel,
+      relationshipAssessment: row.relationshipAssessment
+        ? Object.freeze({
+            ...row.relationshipAssessment,
+            appliedRuleIds: Object.freeze([...row.relationshipAssessment.appliedRuleIds]),
+            sourceEvidenceIds: Object.freeze([...row.relationshipAssessment.sourceEvidenceIds]),
+            diagnosticCodes: Object.freeze([...row.relationshipAssessment.diagnosticCodes])
+          })
+        : undefined,
+      concurrentChallenge: row.concurrentChallenge
+        ? Object.freeze({
+            ...row.concurrentChallenge,
+            evidenceIds: Object.freeze([...row.concurrentChallenge.evidenceIds])
+          })
+        : undefined,
+      subordinateRefinements: row.subordinateRefinements
+        ? Object.freeze(row.subordinateRefinements.map(refinement => Object.freeze({
+            ...refinement,
+            evidenceIds: Object.freeze([...refinement.evidenceIds])
+          })))
+        : undefined,
+      diagnosticCodes: row.diagnosticCodes ? Object.freeze([...row.diagnosticCodes]) : undefined,
+      dataStatus: row.dataStatus,
+      linkedLevels: Object.freeze([...row.linkedLevels]),
+      diagnostics: Object.freeze(row.diagnostics.map(d => Object.freeze({
+        code: d.code,
+        message: d.message
+      }))),
+      promiseEvidenceIds: Object.freeze([...row.promiseEvidenceIds]),
+      dashaRuleReferences: Object.freeze(row.dashaRuleReferences.map(ref => Object.freeze({
+        ruleId: ref.ruleId,
+        source: ref.source,
+        level: ref.level
+      }))),
+      linkageTrace: Object.freeze(row.linkageTrace.map(trace => Object.freeze({
+        promiseEvidenceId: trace.promiseEvidenceId,
+        dashaRuleReference: Object.freeze({
+          ruleId: trace.dashaRuleReference.ruleId,
+          source: trace.dashaRuleReference.source,
+          level: trace.dashaRuleReference.level
+        }),
+        level: trace.level,
+        matchedHouse: trace.matchedHouse
+      }))),
+      insufficientReason: row.insufficientReason
+    });
+  };
+
   // Map wealth section verbatim
   const wealth: ProductSynthesisWealthSection = Object.freeze({
     dimensions: Object.freeze({
-      ACCUMULATION: Object.freeze({
-        dimension: value.wealth.dimensions.ACCUMULATION.dimension,
-        effect: value.wealth.dimensions.ACCUMULATION.effect,
-        dataStatus: value.wealth.dimensions.ACCUMULATION.dataStatus,
-        linkedLevels: Object.freeze([...value.wealth.dimensions.ACCUMULATION.linkedLevels]),
-        diagnostics: Object.freeze(
-          value.wealth.dimensions.ACCUMULATION.diagnostics.map(d => Object.freeze({
-            code: d.code,
-            message: d.message
-          }))
-        ),
-        promiseEvidenceIds: Object.freeze([...value.wealth.dimensions.ACCUMULATION.promiseEvidenceIds]),
-        dashaRuleReferences: Object.freeze(
-          value.wealth.dimensions.ACCUMULATION.dashaRuleReferences.map(ref => Object.freeze({
-            ruleId: ref.ruleId,
-            source: ref.source,
-            level: ref.level
-          }))
-        ),
-        linkageTrace: Object.freeze(value.wealth.dimensions.ACCUMULATION.linkageTrace.map(trace => Object.freeze({
-          promiseEvidenceId: trace.promiseEvidenceId,
-          dashaRuleReference: Object.freeze({
-            ruleId: trace.dashaRuleReference.ruleId,
-            source: trace.dashaRuleReference.source,
-            level: trace.dashaRuleReference.level
-          }),
-          level: trace.level,
-          matchedHouse: trace.matchedHouse
-        }))),
-        insufficientReason: value.wealth.dimensions.ACCUMULATION.insufficientReason
-      }),
-      GAINS: Object.freeze({
-        dimension: value.wealth.dimensions.GAINS.dimension,
-        effect: value.wealth.dimensions.GAINS.effect,
-        dataStatus: value.wealth.dimensions.GAINS.dataStatus,
-        linkedLevels: Object.freeze([...value.wealth.dimensions.GAINS.linkedLevels]),
-        diagnostics: Object.freeze(
-          value.wealth.dimensions.GAINS.diagnostics.map(d => Object.freeze({
-            code: d.code,
-            message: d.message
-          }))
-        ),
-        promiseEvidenceIds: Object.freeze([...value.wealth.dimensions.GAINS.promiseEvidenceIds]),
-        dashaRuleReferences: Object.freeze(
-          value.wealth.dimensions.GAINS.dashaRuleReferences.map(ref => Object.freeze({
-            ruleId: ref.ruleId,
-            source: ref.source,
-            level: ref.level
-          }))
-        ),
-        linkageTrace: Object.freeze(value.wealth.dimensions.GAINS.linkageTrace.map(trace => Object.freeze({
-          promiseEvidenceId: trace.promiseEvidenceId,
-          dashaRuleReference: Object.freeze({
-            ruleId: trace.dashaRuleReference.ruleId,
-            source: trace.dashaRuleReference.source,
-            level: trace.dashaRuleReference.level
-          }),
-          level: trace.level,
-          matchedHouse: trace.matchedHouse
-        }))),
-        insufficientReason: value.wealth.dimensions.GAINS.insufficientReason
-      }),
-      FORTUNE: Object.freeze({
-        dimension: value.wealth.dimensions.FORTUNE.dimension,
-        effect: value.wealth.dimensions.FORTUNE.effect,
-        dataStatus: value.wealth.dimensions.FORTUNE.dataStatus,
-        linkedLevels: Object.freeze([...value.wealth.dimensions.FORTUNE.linkedLevels]),
-        diagnostics: Object.freeze(
-          value.wealth.dimensions.FORTUNE.diagnostics.map(d => Object.freeze({
-            code: d.code,
-            message: d.message
-          }))
-        ),
-        promiseEvidenceIds: Object.freeze([...value.wealth.dimensions.FORTUNE.promiseEvidenceIds]),
-        dashaRuleReferences: Object.freeze(
-          value.wealth.dimensions.FORTUNE.dashaRuleReferences.map(ref => Object.freeze({
-            ruleId: ref.ruleId,
-            source: ref.source,
-            level: ref.level
-          }))
-        ),
-        linkageTrace: Object.freeze(value.wealth.dimensions.FORTUNE.linkageTrace.map(trace => Object.freeze({
-          promiseEvidenceId: trace.promiseEvidenceId,
-          dashaRuleReference: Object.freeze({
-            ruleId: trace.dashaRuleReference.ruleId,
-            source: trace.dashaRuleReference.source,
-            level: trace.dashaRuleReference.level
-          }),
-          level: trace.level,
-          matchedHouse: trace.matchedHouse
-        }))),
-        insufficientReason: value.wealth.dimensions.FORTUNE.insufficientReason
-      }),
-      SPECULATION: Object.freeze({
-        dimension: value.wealth.dimensions.SPECULATION.dimension,
-        effect: value.wealth.dimensions.SPECULATION.effect,
-        dataStatus: value.wealth.dimensions.SPECULATION.dataStatus,
-        linkedLevels: Object.freeze([...value.wealth.dimensions.SPECULATION.linkedLevels]),
-        diagnostics: Object.freeze(
-          value.wealth.dimensions.SPECULATION.diagnostics.map(d => Object.freeze({
-            code: d.code,
-            message: d.message
-          }))
-        ),
-        promiseEvidenceIds: Object.freeze([...value.wealth.dimensions.SPECULATION.promiseEvidenceIds]),
-        dashaRuleReferences: Object.freeze(
-          value.wealth.dimensions.SPECULATION.dashaRuleReferences.map(ref => Object.freeze({
-            ruleId: ref.ruleId,
-            source: ref.source,
-            level: ref.level
-          }))
-        ),
-        linkageTrace: Object.freeze(value.wealth.dimensions.SPECULATION.linkageTrace.map(trace => Object.freeze({
-          promiseEvidenceId: trace.promiseEvidenceId,
-          dashaRuleReference: Object.freeze({
-            ruleId: trace.dashaRuleReference.ruleId,
-            source: trace.dashaRuleReference.source,
-            level: trace.dashaRuleReference.level
-          }),
-          level: trace.level,
-          matchedHouse: trace.matchedHouse
-        }))),
-        insufficientReason: value.wealth.dimensions.SPECULATION.insufficientReason
-      })
+      ACCUMULATION: mapWealthDimension('ACCUMULATION'),
+      GAINS: mapWealthDimension('GAINS'),
+      FORTUNE: mapWealthDimension('FORTUNE'),
+      SPECULATION: mapWealthDimension('SPECULATION')
     }),
     diagnostics: Object.freeze(
       value.wealth.diagnostics.map(d => Object.freeze({

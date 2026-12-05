@@ -621,14 +621,20 @@ const ExpressionRow: React.FC<{ readonly expression: ProductSynthesisCareerExpre
 
 const WealthDimensionRow: React.FC<{ readonly dimension: ProductSynthesisWealthDimensionRow }> = ({ dimension }) => {
   const { t: tEnum } = useTranslation('enums');
-  const effectClass = ACTIVATION_EFFECT_CLASSES[dimension.effect] || ACTIVATION_EFFECT_CLASSES.UNAVAILABLE;
+  const effectClass = dimension.effect
+    ? ACTIVATION_EFFECT_CLASSES[dimension.effect] || ACTIVATION_EFFECT_CLASSES.UNAVAILABLE
+    : ACTIVATION_EFFECT_CLASSES.UNAVAILABLE;
 
   return (
     <div className="bg-ca-bg/40 border border-ca-border rounded-lg p-3 space-y-2">
       <div className="flex items-center justify-between">
         <span className="text-xs font-mono-code text-ca-text-muted">{enumLabel(tEnum, 'wealthDimension', dimension.dimension)}</span>
         <div className={`flex items-center gap-1.5 px-2 py-0.5 rounded border text-[10px] font-mono-code ${effectClass}`}>
-          <span>{enumLabel(tEnum, 'activationEffect', dimension.effect)}</span>
+          <span>
+            {dimension.effect
+              ? enumLabel(tEnum, 'activationEffect', dimension.effect)
+              : dimension.resolutionStatus ?? 'NOT_ASSESSED'}
+          </span>
         </div>
       </div>
 

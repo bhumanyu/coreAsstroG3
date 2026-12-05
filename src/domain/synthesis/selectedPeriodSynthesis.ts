@@ -23,6 +23,14 @@ import type {
 import type {
   TimingActivationEffect
 } from '../interpretation/DomainInterpretationTypes';
+import type { TimingActivationEffect as HierarchyTimingActivationEffect } from '../reasoning/reasoningTypes';
+import type {
+  ConcurrentChallenge,
+  DashaHierarchyResolutionStatus,
+  SubordinateRefinement,
+  TimingLevel
+} from '../reasoning/reasoningTypes';
+import type { DashaLordRelationshipAssessment } from '../reasoning/dashaRelationshipAssessment';
 
 import type {
   WealthDimension
@@ -168,7 +176,15 @@ export interface SynthesisWealthSection {
  */
 export interface SynthesisWealthDimensionRow {
   readonly dimension: WealthDimension;
-  readonly effect: TimingActivationEffect;
+  readonly effect: TimingActivationEffect | null;
+  readonly finalEffect?: HierarchyTimingActivationEffect | null;
+  readonly resolutionStatus?: DashaHierarchyResolutionStatus;
+  readonly governingLevel?: 'MD';
+  readonly dominantLevel?: TimingLevel | 'NONE';
+  readonly relationshipAssessment?: DashaLordRelationshipAssessment;
+  readonly concurrentChallenge?: ConcurrentChallenge;
+  readonly subordinateRefinements?: readonly SubordinateRefinement[];
+  readonly diagnosticCodes?: readonly string[];
   readonly dataStatus: 'COMPLETE' | 'PARTIAL' | 'INSUFFICIENT_DATA';
   readonly linkedLevels: readonly ('MD' | 'AD' | 'PD')[];
   readonly diagnostics: readonly SynthesisDiagnostic[];
@@ -842,7 +858,7 @@ export function buildSelectedPeriodSynthesis<TCareerBaseline, TWealthBaseline>(
         dimActivation.linkedLevels.length > 0,
         resolvedCount,
         totalCount,
-        dimActivation.effect
+        dimActivation.effect ?? 'INSUFFICIENT_DATA'
       );
 
       const dimDiagnostics: SynthesisDiagnostic[] = [];
@@ -867,6 +883,14 @@ export function buildSelectedPeriodSynthesis<TCareerBaseline, TWealthBaseline>(
       wealthDimensions[dim] = {
         dimension: dim,
         effect: dimActivation.effect,
+        finalEffect: dimActivation.finalEffect,
+        resolutionStatus: dimActivation.resolutionStatus,
+        governingLevel: dimActivation.governingLevel,
+        dominantLevel: dimActivation.dominantLevel,
+        relationshipAssessment: dimActivation.relationshipAssessment,
+        concurrentChallenge: dimActivation.concurrentChallenge,
+        subordinateRefinements: dimActivation.subordinateRefinements,
+        diagnosticCodes: dimActivation.diagnosticCodes,
         dataStatus,
         linkedLevels: dimActivation.linkedLevels,
         diagnostics: dimDiagnostics,

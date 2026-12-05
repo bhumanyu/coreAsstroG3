@@ -55,7 +55,9 @@ export interface SelectedPeriodAcceptanceProjection {
   readonly careerQualificationStatus?: string;
   readonly wealthDimensions?: readonly {
     readonly dimension: 'ACCUMULATION' | 'GAINS' | 'FORTUNE' | 'SPECULATION';
-    readonly effect: string;
+    readonly effect: string | null;
+    readonly finalEffect?: string | null;
+    readonly resolutionStatus?: string;
     readonly dataStatus: string;
     readonly promiseEvidenceIds?: readonly string[];
     readonly dashaRuleReferences?: readonly {

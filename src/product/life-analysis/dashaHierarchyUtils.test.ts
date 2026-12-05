@@ -24,80 +24,22 @@ import type { CareerTimingActivation } from '../../domain/career/careerTypes';
 import type { WealthPeriodTimingActivation } from '../../domain/wealth/wealthTypes';
 import type { DomainInterpretation } from '../../domain/interpretation';
 import { createDomainEvidence } from '../../domain/interpretation/DomainEvidence';
-import type { TimingActivationEffect } from '../../domain/interpretation/DomainInterpretationTypes';
 
-describe('combineTimingHierarchy precedence', () => {
-  it('applies the documented MD+AD baseline and PD refinement for every effect combination', () => {
-    const effects: readonly TimingActivationEffect[] = [
-      'ACTIVATES',
-      'PARTIALLY_ACTIVATES',
-      'DOES_NOT_ACTIVATE',
-      'CHALLENGES',
-      'UNKNOWN',
-      'INSUFFICIENT_DATA'
-    ];
-    const baselineByMdAd: readonly (readonly TimingActivationEffect[])[] = [
-      ['ACTIVATES', 'ACTIVATES', 'ACTIVATES', 'PARTIALLY_ACTIVATES', 'ACTIVATES', 'ACTIVATES'],
-      ['PARTIALLY_ACTIVATES', 'PARTIALLY_ACTIVATES', 'PARTIALLY_ACTIVATES', 'PARTIALLY_ACTIVATES', 'PARTIALLY_ACTIVATES', 'PARTIALLY_ACTIVATES'],
-      ['PARTIALLY_ACTIVATES', 'PARTIALLY_ACTIVATES', 'DOES_NOT_ACTIVATE', 'CHALLENGES', 'DOES_NOT_ACTIVATE', 'DOES_NOT_ACTIVATE'],
-      ['PARTIALLY_ACTIVATES', 'PARTIALLY_ACTIVATES', 'CHALLENGES', 'CHALLENGES', 'CHALLENGES', 'CHALLENGES'],
-      ['PARTIALLY_ACTIVATES', 'PARTIALLY_ACTIVATES', 'UNKNOWN', 'CHALLENGES', 'UNKNOWN', 'UNKNOWN'],
-      ['PARTIALLY_ACTIVATES', 'PARTIALLY_ACTIVATES', 'INSUFFICIENT_DATA', 'CHALLENGES', 'INSUFFICIENT_DATA', 'INSUFFICIENT_DATA']
-    ];
-
-    for (const [mdIndex, md] of effects.entries()) {
-      for (const [adIndex, ad] of effects.entries()) {
-        const mdAdBaseline = baselineByMdAd[mdIndex][adIndex];
-        for (const pd of effects) {
-          let expected = mdAdBaseline;
-          if (mdAdBaseline === 'DOES_NOT_ACTIVATE' || mdAdBaseline === 'UNKNOWN'
-            || mdAdBaseline === 'INSUFFICIENT_DATA') {
-            if (pd === 'ACTIVATES' || pd === 'PARTIALLY_ACTIVATES') expected = 'PARTIALLY_ACTIVATES';
-            else if (pd === 'CHALLENGES') expected = 'CHALLENGES';
-          }
-          expect(combineTimingHierarchy(md, ad, pd).overallEffect, `MD=${md}, AD=${ad}, PD=${pd}`)
-            .toBe(expected);
-        }
-      }
-    }
+describe('combineTimingHierarchy canonical resolver adapter', () => {
+  it('applies the approved bounded row and keeps PD from changing it', () => {
+    const result = combineTimingHierarchy('DOES_NOT_ACTIVATE', 'SUPPORTS', 'ACTIVATES');
+    expect(result.overallEffect).toBe('PARTIALLY_ACTIVATES');
+    expect(result.resolutionStatus).toBe('RESOLVED');
+    expect(result.governingLevel).toBe('MD');
+    expect(result.dominantLevel).toBe('AD');
+    expect(result.subordinateRefinements[1].disposition).toBe('BOUNDED_BY_MD_ENVIRONMENT');
   });
 
-  it('does not let unlinked PD evidence erase linked MD+AD support or let PD agreeing with AD override MD+AD conflict', () => {
-    expect(combineTimingHierarchy('ACTIVATES', 'ACTIVATES', 'UNKNOWN').overallEffect).toBe('ACTIVATES');
-    expect(combineTimingHierarchy('ACTIVATES', 'CHALLENGES', 'CHALLENGES').overallEffect)
-      .toBe('PARTIALLY_ACTIVATES');
-    expect(combineTimingHierarchy('CHALLENGES', 'ACTIVATES', 'ACTIVATES').overallEffect)
-      .toBe('PARTIALLY_ACTIVATES');
-    expect(combineTimingHierarchy('ACTIVATES', 'CHALLENGES', 'ACTIVATES').overallEffect)
-      .toBe('PARTIALLY_ACTIVATES');
-  });
-});
-
-describe('combineTimingHierarchy heuristic confidence', () => {
-  it('pins full agreement bonus, MD/AD conflict, and missing-data penalties', () => {
-    expect(combineTimingHierarchy('ACTIVATES', 'ACTIVATES', 'ACTIVATES').confidence).toBe(0.9);
-    expect(combineTimingHierarchy('ACTIVATES', 'CHALLENGES', 'ACTIVATES').confidence).toBe(0.6);
-    expect(combineTimingHierarchy('ACTIVATES', 'INSUFFICIENT_DATA', 'ACTIVATES').confidence).toBe(0.65);
-    expect(combineTimingHierarchy('ACTIVATES', 'ACTIVATES', 'INSUFFICIENT_DATA').confidence).toBe(0.8);
-    expect(combineTimingHierarchy('ACTIVATES', 'INSUFFICIENT_DATA', 'INSUFFICIENT_DATA').confidence).toBe(0.6);
-  });
-
-  it('keeps every supported effect combination within configured clamp bounds', () => {
-    const effects: readonly TimingActivationEffect[] = [
-      'ACTIVATES',
-      'PARTIALLY_ACTIVATES',
-      'DOES_NOT_ACTIVATE',
-      'CHALLENGES',
-      'UNKNOWN',
-      'INSUFFICIENT_DATA'
-    ];
-    const confidences = effects.flatMap((md) =>
-      effects.flatMap((ad) => effects.map((pd) => combineTimingHierarchy(md, ad, pd).confidence))
-    );
-    // The current effect rules reach 0.4–0.9; the 0.2/0.95 clamps remain safety bounds.
-    expect(Math.min(...confidences)).toBe(0.4);
-    expect(Math.max(...confidences)).toBe(0.9);
-    expect(confidences.every((confidence) => confidence >= 0.2 && confidence <= 0.95)).toBe(true);
+  it('leaves unapproved combinations unresolved and retains unknown MD state', () => {
+    const unapproved = combineTimingHierarchy('ACTIVATES', 'ACTIVATES', 'ACTIVATES');
+    expect(unapproved.overallEffect).toBeNull();
+    expect(unapproved.resolutionStatus).toBe('NOT_ASSESSED');
+    expect(combineTimingHierarchy('UNKNOWN', 'ACTIVATES', 'ACTIVATES').resolutionStatus).toBe('UNKNOWN');
   });
 });
 
@@ -514,15 +456,17 @@ describe('D07-C: Task 3 AI Hierarchy-Projection Preservation Test', () => {
     const wealthRule004 = WEALTH_RULES.find((r) => r.id === 'LOCAL-WEALTH-004');
     expect(wealthRule004).toBeDefined();
     const wealthEval = wealthRule004!.evaluate(context);
-    expect(wealthEval.triggered).toBe(true);
-    expect(wealthEval.statement).toContain('Wealth timing hierarchy evaluated per dimension');
-    expect(wealthEval.statement).toContain('PRIMARY');
-    expect(wealthEval.statement).toContain('MODIFIER');
-    expect(wealthEval.statement).toContain('TRIGGER');
+    const wealthResolved = context.wealth?.timing?.hierarchy?.dimensions.every(
+      (dimension) => dimension.resolutionStatus === 'RESOLVED' && dimension.overallEffect !== null
+    ) ?? false;
+    expect(wealthEval.triggered).toBe(wealthResolved);
+    if (!wealthResolved) {
+      expect(wealthEval.statement).toBe('');
+    }
 
     // 6. Assert reasonWithLocalRules end-to-end execution for Wealth
     const wealthReasoning = reasonWithLocalRules('WEALTH_ANALYSIS', context);
-    expect(wealthReasoning.triggeredRuleIds).toContain('LOCAL-WEALTH-004');
+    expect(wealthReasoning.triggeredRuleIds.includes('LOCAL-WEALTH-004')).toBe(wealthResolved);
 
     // 7. Assert local career rule evaluates and preserves deterministic hierarchy outcome
     const careerRule003 = CAREER_RULES.find((r) => r.id === 'LOCAL-CAREER-003');
@@ -631,26 +575,26 @@ describe('D07-C: Task 3 AI Hierarchy-Projection Preservation Test', () => {
     const wealthRule004 = WEALTH_RULES.find((r) => r.id === 'LOCAL-WEALTH-004');
     expect(wealthRule004).toBeDefined();
     const wealthEval = wealthRule004!.evaluate(context);
-    expect(wealthEval.triggered).toBe(true);
-    expect(wealthEval.statement).toContain('Wealth timing hierarchy evaluated per dimension');
-    expect(wealthEval.statement).toContain('PRIMARY');
-    expect(wealthEval.statement).toContain('MODIFIER');
-    expect(wealthEval.statement).toContain('TRIGGER');
+    expect(wealthEval.triggered).toBe(false);
+    expect(wealthEval.statement).toBe('');
 
     // 7. Assert reasonWithLocalRules end-to-end execution
     const wealthReasoning = reasonWithLocalRules('WEALTH_ANALYSIS', context);
-    expect(wealthReasoning.triggeredRuleIds).toContain('LOCAL-WEALTH-004');
+    expect(wealthReasoning.triggeredRuleIds).not.toContain('LOCAL-WEALTH-004');
 
-    // 8. Assert local career rule evaluates (if Career hierarchy exists)
+    // 8. Unresolved Career hierarchy must not become an AI conclusion.
     if (careerHierarchy && careerHierarchy.evidenceIds && careerHierarchy.evidenceIds.length > 0) {
       const careerRule003 = CAREER_RULES.find((r) => r.id === 'LOCAL-CAREER-003');
       expect(careerRule003).toBeDefined();
       const careerEval = careerRule003!.evaluate(context);
-      expect(careerEval.triggered).toBe(true);
-      expect(careerEval.statement).toContain('Career timing hierarchy evaluated');
+      expect(careerEval.triggered).toBe(careerHierarchy.resolutionStatus === 'RESOLVED');
+      if (careerHierarchy.resolutionStatus !== 'RESOLVED') {
+        expect(careerEval.statement).toBe('');
+      }
 
       const careerReasoning = reasonWithLocalRules('CAREER_ANALYSIS', context);
-      expect(careerReasoning.triggeredRuleIds).toContain('LOCAL-CAREER-003');
+      expect(careerReasoning.triggeredRuleIds.includes('LOCAL-CAREER-003'))
+        .toBe(careerHierarchy.resolutionStatus === 'RESOLVED');
     }
   });
 
@@ -718,14 +662,14 @@ describe('D07-C: Task 3 AI Hierarchy-Projection Preservation Test', () => {
     // 4. Ensure no fabricated references: when evidenceIds is empty, no IDs should be checked against context.evidence
     // This is implicitly enforced by the empty check above
 
-    // 5. Assert local career rule still evaluates (even with DEGRADED traceability)
+    // 5. An unresolved hierarchy must not become an AI career conclusion.
     const careerRule003 = CAREER_RULES.find((r) => r.id === 'LOCAL-CAREER-003');
     expect(careerRule003).toBeDefined();
     const careerEval = careerRule003!.evaluate(context);
-    expect(careerEval.triggered).toBe(true);
-    expect(careerEval.statement).toContain('Career timing hierarchy evaluated');
+    expect(careerEval.triggered).toBe(false);
+    expect(careerEval.statement).toBe('');
 
     const careerReasoning = reasonWithLocalRules('CAREER_ANALYSIS', context);
-    expect(careerReasoning.triggeredRuleIds).toContain('LOCAL-CAREER-003');
+    expect(careerReasoning.triggeredRuleIds).not.toContain('LOCAL-CAREER-003');
   });
 });

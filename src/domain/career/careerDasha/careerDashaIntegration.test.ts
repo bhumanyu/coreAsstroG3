@@ -660,7 +660,8 @@ describe('C9 Dasha Integration', () => {
 
       const result = buildCareerDashaAnalysis(input);
 
-      expect(result.overallEffect).toBe('INSUFFICIENT_DATA');
+      expect(result.overallEffect).toBeNull();
+      expect(result.resolutionStatus).toBe('UNAVAILABLE');
       expect(result.overallDirection).toBe('UNAVAILABLE');
       expect(result.md.planet).toBeUndefined();
       expect(result.ad.planet).toBeUndefined();
@@ -738,7 +739,8 @@ describe('C9 Dasha Integration', () => {
         expect(result.pd.planet).toBeDefined();
       } else {
         // Real horoscope may not have Dasha data, so it should be unavailable
-        expect(result.overallEffect).toBe('INSUFFICIENT_DATA');
+        expect(result.overallEffect).toBeNull();
+        expect(result.resolutionStatus).toBe('UNAVAILABLE');
         expect(result.overallDirection).toBe('UNAVAILABLE');
       }
     });
@@ -891,7 +893,8 @@ describe('C9 Dasha Integration', () => {
 
       const result = buildCareerDashaAnalysis(input);
 
-      expect(result.overallEffect).toBe('INSUFFICIENT_DATA');
+      expect(result.overallEffect).toBeNull();
+      expect(result.resolutionStatus).toBe('UNAVAILABLE');
       expect(result.overallDirection).toBe('UNAVAILABLE');
       // Should NOT be NEUTRAL (missing evidence ≠ negative evidence)
       expect(result.overallDirection).not.toBe('NEUTRAL');

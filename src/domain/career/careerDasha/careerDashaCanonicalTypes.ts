@@ -1,7 +1,11 @@
 import type {
   ReasoningDirection,
-  DomainStrength
+  DomainStrength,
+  DashaHierarchyResolutionStatus,
+  ConcurrentChallenge,
+  SubordinateRefinement
 } from '../../reasoning/reasoningTypes';
+import type { DashaLordRelationshipAssessment } from '../../reasoning/dashaRelationshipAssessment';
 
 import type {
   CareerDashaActivationHierarchy,
@@ -138,10 +142,16 @@ export interface CareerDashaCanonicalPeriod {
  * Aggregates MD/AD/PD periods and evidence into a frozen immutable result.
  */
 export interface CareerDashaCanonicalAnalysis {
-  readonly overallEffect: CareerDashaCanonicalEffect;
+  readonly overallEffect: CareerDashaCanonicalEffect | null;
   readonly overallDirection: ReasoningDirection;
   readonly overallStrength: DomainStrength;
   readonly dominantLevel: 'MD' | 'AD' | 'PD' | 'NONE';
+  readonly governingLevel?: 'MD';
+  readonly resolutionStatus?: DashaHierarchyResolutionStatus;
+  readonly relationshipAssessment?: DashaLordRelationshipAssessment;
+  readonly concurrentChallenge?: ConcurrentChallenge;
+  readonly subordinateRefinements?: readonly SubordinateRefinement[];
+  readonly diagnosticCodes?: readonly string[];
   readonly md: CareerDashaCanonicalPeriod;
   readonly ad: CareerDashaCanonicalPeriod;
   readonly pd: CareerDashaCanonicalPeriod;

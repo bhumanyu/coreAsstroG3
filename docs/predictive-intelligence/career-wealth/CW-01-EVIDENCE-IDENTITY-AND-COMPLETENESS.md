@@ -1,10 +1,10 @@
 # CW-01 — Evidence Identity and Completeness
 
-**Document-set version:** CW-01 v0.1.0
+**Document-set version:** CW-01 v0.2.0
 **Status:** IMPLEMENTED — APPROVAL PENDING
 **Decision state:** PROPOSED; identity/completeness decisions remain pending
-**Base SHA:** `d5001562890d32d3b5bd32253f954aeb62de2cb6`
-**Candidate SHA:** PENDING — documentation changes are not committed
+**Base SHA:** `bfc0ad07bbc8538caa80f6bc6079b9ebc4a77649`
+**Candidate SHA:** PENDING — implementation is uncommitted
 **Prepared:** 2026-12-05
 
 This document defines proposed identity boundaries and assessment states for owner review. The names below are contract vocabulary only; this PR adds no types to `src/`.
@@ -96,3 +96,20 @@ Never collapse:
 - No numeric confidence is introduced. The proposed `ConfidenceAssessmentState` is exactly `NOT_ASSESSED | BLOCKED` until an approved confidence contract exists. Existing numeric legacy confidence is non-authoritative and must not be copied into this contract.
 
 The seven identity/completeness decisions and approval receipts are tracked in the [Decision Record](CW-01-DECISION-RECORD.md); validation is in the [CW-01B Validation Report](CW-01B-VALIDATION-REPORT.md).
+
+## 8. Relationship, refinement, and resolution provenance
+
+The MD/AD relationship is a distinct source assessment, not an activation effect. Preserve its `positionalClass`, directional and reciprocal house numbers, `reciprocalAdverse` (`null` means not determined; `false` means assessed and not adverse), completeness, `appliedRuleIds`, actual `sourceEvidenceIds`, and diagnostics. Do not infer the relationship from MD/AD effects. See the [Relationship Assessment Contract](CW-01-RELATIONSHIP-ASSESSMENT-CONTRACT.md).
+
+`TimingHierarchyResult` retains original MD, AD, and PD evidence IDs and adds:
+
+- nullable `finalEffect`;
+- `resolutionStatus`, including distinct `UNKNOWN`, `NOT_ASSESSED`, `INSUFFICIENT_DATA`, `UNAVAILABLE`, and `BLOCKED` states;
+- `governingLevel: 'MD'` and evidence-source `dominantLevel`;
+- `relationshipAssessment`, when supplied;
+- `concurrentChallenge`, when the MD challenge remains alongside bounded AD activation;
+- ordered `subordinateRefinements` for both AD and PD, each referencing only its original level's actual evidence IDs.
+
+An unapproved combination has `finalEffect: null`, `resolutionStatus: NOT_ASSESSED`, and still preserves all input evidence. `UNKNOWN` MD maps to `resolutionStatus: UNKNOWN` and null effect; `INSUFFICIENT_DATA` MD maps to `INSUFFICIENT_DATA` and null effect. Do not place resolution states in `TimingActivationEffect`.
+
+No evidence ID is manufactured for relationship positions. Where the upstream position producer provides no occurrence IDs, retain an empty `sourceEvidenceIds` list and the explicit missing-provenance diagnostic. A compatibility baseline is not a rule approval and cannot be emitted as a resolved final effect.

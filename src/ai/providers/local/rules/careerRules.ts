@@ -84,6 +84,9 @@ export const CAREER_RULES: readonly LocalRuleDefinition[] = Object.freeze([
       if (!hierarchy) {
         return notTriggered();
       }
+      if (hierarchy.resolutionStatus !== 'RESOLVED' || hierarchy.overallEffect === null) {
+        return notTriggered();
+      }
 
       const evidenceMap = new Map(context.evidence.map((e) => [e.id, e]));
       const supportingIds: string[] = [];

@@ -9,11 +9,19 @@ import type {
   DomainId,
   EvidencePhase,
   EvidencePolarity,
-  TimingActivationEffect
+  TimingActivationEffect as DomainTimingActivationEffect
 } from '../interpretation/DomainInterpretationTypes';
+import type { TimingActivationEffect } from '../reasoning/reasoningTypes';
+import type {
+  ConcurrentChallenge,
+  DashaHierarchyResolutionStatus,
+  SubordinateRefinement,
+  TimingLevel
+} from '../reasoning/reasoningTypes';
+import type { DashaLordRelationshipAssessment } from '../reasoning/dashaRelationshipAssessment';
+import { resolveDashaHierarchy } from '../reasoning/dashaHierarchy';
 import { validateSelectedPeriodContext } from '../../core/analysis';
 import { WEALTH_DIMENSION_HOUSES, type WealthDimension } from './wealthTypes';
-import { combineTimingHierarchy } from '../../product/life-analysis/dashaHierarchyUtils';
 
 /**
  * Dasha rule reference for selected-period activation.
@@ -51,7 +59,15 @@ export interface SelectedWealthActivationLinkageTrace {
  */
 export interface SelectedWealthDimensionActivation {
   readonly dimension: WealthDimension;
-  readonly effect: TimingActivationEffect;
+  readonly effect: DomainTimingActivationEffect | null;
+  readonly finalEffect?: TimingActivationEffect | null;
+  readonly resolutionStatus?: DashaHierarchyResolutionStatus;
+  readonly governingLevel?: 'MD';
+  readonly dominantLevel?: TimingLevel | 'NONE';
+  readonly relationshipAssessment?: DashaLordRelationshipAssessment;
+  readonly concurrentChallenge?: ConcurrentChallenge;
+  readonly subordinateRefinements?: readonly SubordinateRefinement[];
+  readonly diagnosticCodes?: readonly string[];
   readonly linkedLevels: readonly ('MD' | 'AD' | 'PD')[];
   readonly md: {
     readonly effect: TimingActivationEffect;
@@ -91,6 +107,7 @@ export interface SelectedWealthPeriodActivation {
 export interface EvaluateSelectedWealthPeriodActivationInput {
   readonly selectedPeriod: SelectedPeriodActivationContext;
   readonly wealthEvidence?: readonly DomainEvidence[];
+  readonly relationshipAssessment?: DashaLordRelationshipAssessment;
 }
 
 /**
@@ -109,6 +126,7 @@ export type EvaluateSelectedWealthPeriodActivationResult =
 type DashaEvidenceWithLevel = {
   readonly level: 'MD' | 'AD' | 'PD';
   readonly evidence: DashaInterpretationEvidence;
+  readonly planet?: string;
 };
 
 interface WealthLinkageMatch {
@@ -201,9 +219,13 @@ function extractSelectedDashaEvidence(
   const md = context.mahadashaNode as DashaMahadashaInterpretation;
   const ad = context.antardashaNode as DashaAntardashaInterpretation;
   return Object.freeze([
-    ...md.evidence.map((evidence) => ({ level: 'MD' as const, evidence })),
-    ...ad.evidence.map((evidence) => ({ level: 'AD' as const, evidence })),
-    ...(context.pratyantardashaNode?.evidence ?? []).map((evidence) => ({ level: 'PD' as const, evidence }))
+    ...md.evidence.map((evidence) => ({ level: 'MD' as const, evidence, planet: context.mahadasha.planet })),
+    ...ad.evidence.map((evidence) => ({ level: 'AD' as const, evidence, planet: context.antardasha.planet })),
+    ...(context.pratyantardashaNode?.evidence ?? []).map((evidence) => ({
+      level: 'PD' as const,
+      evidence,
+      planet: context.pratyantardashaNode?.planet
+    }))
   ]);
 }
 
@@ -320,6 +342,21 @@ function resolveEffect(evidence: readonly DashaInterpretationEvidence[]): Timing
   return 'UNKNOWN'; // Neutral-only
 }
 
+function toDomainEffect(effect: TimingActivationEffect | null): DomainTimingActivationEffect | null {
+  if (effect === null) return null;
+  switch (effect) {
+    case 'ACTIVATES':
+    case 'PARTIALLY_ACTIVATES':
+    case 'CHALLENGES':
+    case 'DOES_NOT_ACTIVATE':
+    case 'UNKNOWN':
+    case 'INSUFFICIENT_DATA':
+      return effect;
+    default:
+      throw new Error(`Unsupported selected Wealth hierarchy effect: ${effect}`);
+  }
+}
+
 /**
  * Converts dasha evidence to rule reference.
  */
@@ -337,7 +374,8 @@ function toRuleReference(item: DashaEvidenceWithLevel): SelectedWealthDashaRuleR
 function evaluateDimension(
   dimension: WealthDimension,
   wealthEvidence: readonly DomainEvidence[],
-  selectedEvidence: readonly DashaEvidenceWithLevel[]
+  selectedEvidence: readonly DashaEvidenceWithLevel[],
+  relationshipAssessment?: DashaLordRelationshipAssessment
 ): SelectedWealthDimensionActivation {
   // Select promise evidence for this dimension
   const promiseEvidence = selectDimensionEvidence(wealthEvidence, dimension);
@@ -346,7 +384,11 @@ function evaluateDimension(
   if (promiseEvidence.length === 0) {
     return Object.freeze({
       dimension,
-      effect: 'INSUFFICIENT_DATA',
+      effect: null,
+      finalEffect: null,
+      resolutionStatus: 'INSUFFICIENT_DATA',
+      governingLevel: 'MD',
+      dominantLevel: 'NONE',
       linkedLevels: Object.freeze([]),
       md: Object.freeze({
         effect: 'INSUFFICIENT_DATA',
@@ -384,7 +426,11 @@ function evaluateDimension(
   if (linkedMd.length === 0 && linkedAd.length === 0 && linkedPd.length === 0) {
     return Object.freeze({
       dimension,
-      effect: 'INSUFFICIENT_DATA',
+      effect: null,
+      finalEffect: null,
+      resolutionStatus: 'INSUFFICIENT_DATA',
+      governingLevel: 'MD',
+      dominantLevel: 'NONE',
       linkedLevels: Object.freeze([]),
       md: Object.freeze({
         effect: 'INSUFFICIENT_DATA',
@@ -422,9 +468,28 @@ function evaluateDimension(
   const acceptedMatches = [...linkedMd, ...linkedAd, ...linkedPd].flatMap(({ matches }) => matches);
   const allLinked = [...mdEvidenceLinked, ...adEvidenceLinked, ...pdEvidenceLinked];
   const linkageTrace = getLinkageTrace(acceptedMatches);
-  const overallEffect = pdEvidenceLinked.length > 0
-    ? combineTimingHierarchy(mdEffect, adEffect, pdEffect).overallEffect
-    : resolveEffect(allLinked.map((item) => item.evidence));
+  const hierarchy = resolveDashaHierarchy(
+    {
+      level: 'MD',
+      planet: mdEvidenceLinked[0]?.planet,
+      effect: mdEffect,
+      evidenceIds: []
+    },
+    {
+      level: 'AD',
+      planet: adEvidenceLinked[0]?.planet,
+      effect: adEffect,
+      evidenceIds: []
+    },
+    {
+      level: 'PD',
+      planet: pdEvidenceLinked[0]?.planet,
+      effect: pdEffect,
+      evidenceIds: []
+    },
+    relationshipAssessment
+  );
+  const overallEffect = toDomainEffect(hierarchy.finalEffect);
 
   // Build rule references
   const mdRuleReferences = Object.freeze(mdEvidenceLinked.map(toRuleReference));
@@ -435,6 +500,17 @@ function evaluateDimension(
   return Object.freeze({
     dimension,
     effect: overallEffect,
+    finalEffect: hierarchy.finalEffect,
+    resolutionStatus: hierarchy.resolutionStatus,
+    governingLevel: hierarchy.governingLevel,
+    dominantLevel: hierarchy.dominantLevel,
+    relationshipAssessment: hierarchy.relationshipAssessment,
+    concurrentChallenge: hierarchy.concurrentChallenge,
+    subordinateRefinements: hierarchy.subordinateRefinements,
+    diagnosticCodes: Object.freeze([
+      ...hierarchy.diagnosticCodes,
+      'WEALTH_DASHA_SEMANTIC_EVIDENCE_IDENTITY_UNAVAILABLE'
+    ]),
     linkedLevels: Object.freeze(linkedLevels),
     md: Object.freeze({
       effect: mdEffect,
@@ -472,7 +548,7 @@ function evaluateDimension(
 export function evaluateSelectedWealthPeriodActivation(
   input: EvaluateSelectedWealthPeriodActivationInput
 ): EvaluateSelectedWealthPeriodActivationResult {
-  const { selectedPeriod, wealthEvidence } = input;
+  const { selectedPeriod, wealthEvidence, relationshipAssessment } = input;
 
   // Validate selected period context consistency
   if (!validateSelectedPeriodContext(selectedPeriod)) {
@@ -504,10 +580,10 @@ export function evaluateSelectedWealthPeriodActivation(
 
   // Evaluate each dimension
   const dimensions: Record<WealthDimension, SelectedWealthDimensionActivation> = {
-    ACCUMULATION: evaluateDimension('ACCUMULATION', wealthEvidence, selectedEvidence),
-    GAINS: evaluateDimension('GAINS', wealthEvidence, selectedEvidence),
-    FORTUNE: evaluateDimension('FORTUNE', wealthEvidence, selectedEvidence),
-    SPECULATION: evaluateDimension('SPECULATION', wealthEvidence, selectedEvidence)
+    ACCUMULATION: evaluateDimension('ACCUMULATION', wealthEvidence, selectedEvidence, relationshipAssessment),
+    GAINS: evaluateDimension('GAINS', wealthEvidence, selectedEvidence, relationshipAssessment),
+    FORTUNE: evaluateDimension('FORTUNE', wealthEvidence, selectedEvidence, relationshipAssessment),
+    SPECULATION: evaluateDimension('SPECULATION', wealthEvidence, selectedEvidence, relationshipAssessment)
   };
 
   // Freeze and return result

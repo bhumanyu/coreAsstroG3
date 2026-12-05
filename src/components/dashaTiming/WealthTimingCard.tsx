@@ -7,8 +7,7 @@ import {
   TrendingUp,
   Trophy,
   Target,
-  Layers,
-  ShieldCheck
+  Layers
 } from 'lucide-react';
 import type {
   WealthTimingProduct,
@@ -102,20 +101,20 @@ export const WealthTimingCard: React.FC<WealthTimingCardProps> = ({
                   <span className="text-[10px] text-slate-400 font-medium">
                     {dim.dimension.charAt(0) + dim.dimension.slice(1).toLowerCase()}
                   </span>
-                  {typeof dim.confidence === 'number' && (
-                    <span className="text-[9px] text-slate-500 flex items-center gap-0.5">
-                      <ShieldCheck className="w-2.5 h-2.5 text-emerald-400" />
-                      {Math.round(dim.confidence * 100)}%
-                    </span>
-                  )}
+                  <span className="text-[9px] text-slate-500">
+                    {formatEnum(dim.resolutionStatus)}
+                    {dim.governingLevel && dim.dominantLevel !== 'NONE'
+                      ? ` · ${dim.governingLevel} / ${dim.dominantLevel}`
+                      : ''}
+                  </span>
                 </div>
                 <div className="pt-0.5">
                   <span
                     className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-bold border ${getEffectBadgeClass(
-                      dim.overallEffect
+                      dim.overallEffect ?? dim.resolutionStatus
                     )}`}
                   >
-                    {formatEnum(dim.overallEffect)}
+                    {formatEnum(dim.overallEffect ?? dim.resolutionStatus)}
                   </span>
                 </div>
               </div>

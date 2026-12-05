@@ -1,58 +1,87 @@
-# CW-01 — MD/AD/PD Hierarchy Contract
+# CW-01 — MD/AD/PD Relationship-Aware Hierarchy Contract
 
-**Document-set version:** CW-01 v0.1.0
+**Document-set version:** CW-01 v0.2.0
 **Status:** IMPLEMENTED — APPROVAL PENDING
-**Decision state:** PROPOSED; one exact hierarchy combination explicitly decided, remaining hierarchy decisions pending
-**Base SHA:** `d5001562890d32d3b5bd32253f954aeb62de2cb6`
-**Candidate SHA:** PENDING — documentation changes are not committed
+**Decision state:** Relationship-aware matrix frozen by CW01-DR-08; compatibility branches remain pending
+**Base SHA:** `bfc0ad07bbc8538caa80f6bc6079b9ebc4a77649`
+**Candidate SHA:** PENDING — implementation is uncommitted
 **Prepared:** 2026-12-05
 
-The rules below are the proposed normative contract for owner review, incorporating the explicit decision for `MD=DOES_NOT_ACTIVATE`, `AD=SUPPORTS`, `PD=ACTIVATES`: the final effect is `PARTIALLY_ACTIVATES`. This approval is limited to that exact combination. It does not approve the replacement effects for the separate P1 reproductions using `AD=DOES_NOT_ACTIVATE` or `AD=INSUFFICIENT_DATA`, nor does it freeze every other hierarchy combination.
+This version supersedes the earlier strict MD-veto interpretation. MD governs the concurrent environment, AD has independent result-giving capacity, the MD–AD relationship qualifies AD delivery, and PD refines without erasing or manufacturing a result. The frozen relationship matrix and its status rules are recorded in [CW-01 Decision Record](CW-01-DECISION-RECORD.md), CW01-DR-08.
 
-## 1. Hierarchy model
+## 1. Resolution fields and clarifications
 
-- **MD is primary:** defines the governing period-level context and activation envelope.
-- **AD modifies:** may qualify, support, or constrain the MD result; it cannot be erased by PD and cannot elevate a non-activating MD to full activation.
-- **PD refines:** may refine timing only inside the bounds established by MD and AD. PD cannot independently establish full activation or exceed the MD/AD envelope.
-- **MD governs; AD modulates; PD refines.** A supportive AD may contribute a bounded partial effect under a non-activating MD, but it cannot create full activation in contradiction to MD.
-- A period-position role is not a domain planet role.
-- The hierarchy is an explicit decision table, not a numeric rank. A "strongest level" score is not a valid substitute for the decision branches.
-- Preserve the existing `TimingActivationEffect` vocabulary. No new effect or implicit alias is introduced.
+- `governingLevel` is always `MD`; it identifies the governing environment.
+- `dominantLevel` identifies the level whose evidence determines the resolved result: `AD` for the frozen bounded-partial rows, `MD` for the adverse-relationship challenge row, and `NONE` when unresolved.
+- `finalEffect` is nullable. A non-approved combination has `finalEffect: null`; never encode a missing rule as an effect.
+- `resolutionStatus` is `RESOLVED | UNKNOWN | NOT_ASSESSED | INSUFFICIENT_DATA | UNAVAILABLE | BLOCKED`. `UNKNOWN` is distinct from producer `UNAVAILABLE`.
+- Incomplete relationship evidence maps to `INSUFFICIENT_DATA`; a completed positional assessment with no classified rule maps to `NOT_ASSESSED`; an unavailable position producer maps to `UNAVAILABLE`.
+- `CONTRADICTS` already exists in `TimingActivationEffect`; no new effect is added. Challenging-MD rows accept `CHALLENGES` or `CONTRADICTS`, and `concurrentChallenge.effect` preserves the MD's original effect.
+- Existing MD `ACTIVATES` and `PARTIALLY_ACTIVATES` branches are retained only as historical compatibility baselines. They are not approved CW-01 rules and resolve to `NOT_ASSESSED`/`null` until owner review.
 
-## 2. Ten invariants
+## 2. Frozen decision matrix
 
-1. **Canonical input:** MD, AD, and PD period/lord identity and interval come from canonical temporal-state nodes; no recalculation, interpolation, synthesized identity, or stale-period fallback.
-2. **Fixed level roles:** MD remains primary, AD modifies, and PD refines. A period-position role is not a domain planet role.
-3. **MD non-activation cap:** a supportive AD and/or PD MUST NOT produce full `ACTIVATES` when MD is `DOES_NOT_ACTIVATE`. The exact approved combination `DOES_NOT_ACTIVATE / SUPPORTS / ACTIVATES` resolves to `PARTIALLY_ACTIVATES`.
-4. **MD challenge cap:** a challenging MD MUST NOT become full `ACTIVATES` solely because AD or PD supports.
-5. **AD challenge preservation:** supportive PD MUST NOT erase or reverse a challenging AD.
-6. **Bounded refinement:** PD may refine an already supported MD+AD result only within owner-approved bounds; PD cannot independently establish a higher result.
-7. **Level independence:** role, linkage, condition, eligibility, evidence, and completeness are assessed per level; none is inherited from another level.
-8. **Missing level visibility:** missing MD, AD, or PD remains explicit; no synthetic neutral/zero/empty-evidence record may masquerade as an assessment.
-9. **State separation:** effect, direction, level completeness, hierarchy completeness, and current-period activation are distinct. `UNKNOWN`, `INSUFFICIENT_DATA`, `DOES_NOT_ACTIVATE`, `UNAVAILABLE`, `MISSING`, `BLOCKED`, and `NOT_ASSESSED` are not interchangeable.
-10. **Deterministic conflict handling:** no numeric ranking, averaging, first-wins conflict resolution, or cross-domain/period evidence merge. Contradiction remains explicit unless an approved deterministic rule resolves it.
+### 2.1 Non-activating MD
 
-## 3. Combination table
+| MD effect | AD effect | PD effect | Relationship | Final effect | Status | Governing | Dominant | Subordinate evidence |
+|---|---|---|---|---|---|---|---|---|
+| `DOES_NOT_ACTIVATE` | `SUPPORTS` | Any | Not required | `PARTIALLY_ACTIVATES` | `RESOLVED` | MD | AD | AD is `BOUNDED_BY_MD_ENVIRONMENT`; PD is retained and cannot alter this row. |
+| `DOES_NOT_ACTIVATE` | `ACTIVATES` | Any | Any | `null` | `NOT_ASSESSED` | MD | NONE | Preserve AD and PD as `PRESERVED_NOT_APPLIED`. |
+| `DOES_NOT_ACTIVATE` | `STRONGLY_SUPPORTS` | Any | Any | `null` | `NOT_ASSESSED` | MD | NONE | Preserve AD and PD as `PRESERVED_NOT_APPLIED`. |
+| `DOES_NOT_ACTIVATE` | `PARTIALLY_ACTIVATES` | Any | Any | `null` | `NOT_ASSESSED` | MD | NONE | Preserve AD and PD as `PRESERVED_NOT_APPLIED`. |
+| `DOES_NOT_ACTIVATE` | `UNKNOWN` | Any | Any | `null` | `UNKNOWN` | MD | NONE | Preserve all level evidence. |
+| `DOES_NOT_ACTIVATE` | `INSUFFICIENT_DATA` | Any | Any | `null` | `INSUFFICIENT_DATA` | MD | NONE | Preserve all level evidence. |
+| `DOES_NOT_ACTIVATE` | Other effects, including `CHALLENGES` or `CONTRADICTS` | Any | Any | `null` | `NOT_ASSESSED` | MD | NONE | Preserve all level evidence. |
 
-The table distinguishes the exact combination explicitly decided by the user from combinations whose exact final effect remains pending. The approved result is bounded partial activation, not full activation.
+Only the `DOES_NOT_ACTIVATE / SUPPORTS / Any PD` row is approved by CW01-DR-08. The other rows are explicit fail-closed handling, not inferred astrological effects.
 
-| MD | AD | PD | Required/proposed constraint | Exact final effect |
+### 2.2 Challenging MD
+
+For these rows, AD is supportive only when its effect is `ACTIVATES`, `STRONGLY_SUPPORTS`, or `SUPPORTS`.
+
+| MD effect | AD effect | Relationship class | Final effect | Status | Governing | Dominant | Additional result |
+|---|---|---|---|---|---|---|---|
+| `CHALLENGES` or `CONTRADICTS` | Supportive | `FAVOURABLE` | `PARTIALLY_ACTIVATES` | `RESOLVED` | MD | AD | `concurrentChallenge` retains the MD challenge; AD is bounded by the MD environment. |
+| `CHALLENGES` or `CONTRADICTS` | Supportive | `NEUTRAL` | `PARTIALLY_ACTIVATES` | `RESOLVED` | MD | AD | `concurrentChallenge` retains the MD challenge; AD is bounded by the MD environment. |
+| `CHALLENGES` or `CONTRADICTS` | Supportive | `ADVERSE` | `CHALLENGES` | `RESOLVED` | MD | MD | AD is `SUPPRESSED_BY_RELATIONSHIP`; preserve its evidence. |
+| `CHALLENGES` or `CONTRADICTS` | Supportive | `INSUFFICIENT_DATA` | `null` | `INSUFFICIENT_DATA` | MD | NONE | Preserve MD, AD, PD, and relationship evidence. |
+| `CHALLENGES` or `CONTRADICTS` | Supportive | `UNASSESSED` | `null` | `NOT_ASSESSED` | MD | NONE | Preserve all evidence; do not assume neutral or adverse. |
+| `CHALLENGES` or `CONTRADICTS` | Supportive | `UNAVAILABLE` | `null` | `UNAVAILABLE` | MD | NONE | Preserve all evidence and the unavailable diagnostic. |
+| `CHALLENGES` or `CONTRADICTS` | Non-supportive or unresolved AD effect | Any | `null` | State-specific or `NOT_ASSESSED` | MD | NONE | Preserve every level; do not extrapolate an unlisted row. |
+
+PD never changes the final result in these rows. Its original effect and evidence are retained in a subordinate refinement with the disposition that accurately describes its contribution. A PD challenge or contradiction MUST NOT disappear.
+
+### 2.3 Unresolved MD and compatibility baseline
+
+| MD effect | Final effect | Resolution status | Governing | Dominant |
 |---|---|---|---|---|
-| `ACTIVATES` | `ACTIVATES` | `ACTIVATES` | Preserve supportive MD+AD; PD cannot raise beyond that result. | Existing shared resolver returns `ACTIVATES`; owner confirmation pending. |
-| `ACTIVATES` | `CHALLENGES` | `ACTIVATES` | AD challenge remains visible; PD cannot erase it. | Existing shared resolver returns `PARTIALLY_ACTIVATES`; owner confirmation pending. |
-| `ACTIVATES` | `ACTIVATES` | `CHALLENGES` | PD may refine downward within the approved bound, not reverse the established MD+AD result. | Existing shared resolver returns `PARTIALLY_ACTIVATES`; owner confirmation pending. |
-| `CHALLENGES` | supportive | supportive | Lower-level support cannot create full activation under challenging MD. | `finalEffect !== ACTIVATES`; exact effect pending. |
-| `DOES_NOT_ACTIVATE` | `SUPPORTS` | `ACTIVATES` | AD support is retained as subordinate evidence; PD refines within the non-activating MD envelope. Full activation is prohibited. | **`PARTIALLY_ACTIVATES` — explicitly decided for this exact combination.** |
-| `DOES_NOT_ACTIVATE` | supportive or neutral (other combinations) | `ACTIVATES` | PD cannot manufacture full activation under non-activating MD. Do not infer the approved `SUPPORTS` case's result for other AD states. | `finalEffect !== ACTIVATES`; exact effect pending unless separately specified below. |
-| `DOES_NOT_ACTIVATE` | `CHALLENGES` | `ACTIVATES` or partial support | AD challenge remains visible; PD cannot erase it. | `CHALLENGES` is the current shared resolver result; owner confirmation pending. |
-| Any level missing/unavailable | Any | Any | Preserve missing/unavailable state and any usable evidence; do not insert an effect-shaped fallback. | No final effect until approved missing-level policy says otherwise. |
-| Contradictory inputs/provenance | Any | Any | Preserve conflict and diagnostics; do not rank or average. | Unresolved; effect mapping pending the approved conflict policy. |
+| `UNKNOWN` | `null` | `UNKNOWN` | MD | NONE |
+| `INSUFFICIENT_DATA` | `null` | `INSUFFICIENT_DATA` | MD | NONE |
+| `ACTIVATES`, `PARTIALLY_ACTIVATES`, or another effect without a frozen CW-01 row | `null` | `NOT_ASSESSED` | MD | NONE |
 
-The enum vocabulary includes legacy effect values such as `SUPPORTS`, `STRONGLY_SUPPORTS`, and `CONTRADICTS`; their use in this hierarchy requires explicit mapping rules and owner approval. They MUST NOT be ordered numerically or silently normalized. The approved row above uses the existing `SUPPORTS` effect value exactly; it does not redefine `SUPPORTS` as a synonym for the separate `ReasoningDirection.SUPPORT` value.
+AD and PD evidence remain in the result and in `subordinateRefinements`. The old resolver results for MD `ACTIVATES` and `PARTIALLY_ACTIVATES` are a rollback/compatibility baseline only; they are not emitted as canonical resolved conclusions until owner approval.
 
-## 4. Exact P1 reproductions
+## 3. Relationship class and positional precedence
 
-Current behavior below is reproduced by existing cases in [dashaHierarchy.test.ts](../../../src/domain/reasoning/dashaHierarchy.test.ts). Passing those tests confirms current implementation behavior only; it does **not** pass the proposed invariant.
+The relationship assessment is supplied to the resolver; the resolver does not calculate positions or friendship. Use [CW-01 Relationship Assessment Contract](CW-01-RELATIONSHIP-ASSESSMENT-CONTRACT.md).
+
+The chosen aggregation rule is: **any adverse trigger in either direction makes the positional class `ADVERSE`; otherwise classify using AD-lord-from-MD-lord position**. Thus a directional/reciprocal pair of 2/12 is `ADVERSE`, not favourable; both house numbers and the one-way/reciprocal flags remain visible. Compound friendship is separately retained and cannot override this positional classification.
+
+## 4. Result-shape invariants
+
+1. Preserve MD, AD, and PD `DirectionalTimingResult` objects, effects, and evidence IDs unchanged.
+2. Always return `governingLevel: 'MD'`.
+3. Use `dominantLevel: 'AD'` for frozen partial-activation rows and `'MD'` for the adverse relationship challenge row. Use `'NONE'` when not resolved.
+4. `subordinateRefinements` preserves both AD and PD contributions; each entry refers only to the original level's actual evidence IDs.
+5. `concurrentChallenge` is present for a challenging MD that remains active alongside bounded AD partial activation. It is not a new activation effect.
+6. No evidence ID, source occurrence ID, root ID, period ID, or rule ID is generated by the resolver.
+7. Missing relationship input is not neutral. Relationship-dependent rows return `UNAVAILABLE` when the required producer was not supplied.
+8. No numeric ranking, confidence comparison, averaging, or effect precedence is permitted.
+9. Results and nested collections are immutable and deterministic.
+
+## 5. Historical P1 examples
+
+These are retained as regression examples of the old resolver defect. Under v0.2.0, neither result is emitted as `ACTIVATES`; neither has an approved replacement effect, so both resolve to `NOT_ASSESSED`/`null`.
 
 ### P1-A — non-activating AD
 
@@ -62,10 +91,7 @@ ad = { level: 'AD', effect: 'DOES_NOT_ACTIVATE', evidenceIds: ['AD_1'], confiden
 pd = { level: 'PD', effect: 'ACTIVATES', evidenceIds: ['PD_1'], confidence: 1 }
 ```
 
-- **Required invariant:** `finalEffect !== 'ACTIVATES'`; PD cannot manufacture full activation beneath non-activating MD.
-- **Current actual:** `finalEffect: 'ACTIVATES'`, `dominantLevel: 'PD'`.
-- **Existing test assertion:** expects `ACTIVATES` / `PD`; it is a known contract mismatch, not a passing invariant.
-- **Replacement effect:** `PENDING`. The approved `DOES_NOT_ACTIVATE / SUPPORTS / ACTIVATES` result does not determine this distinct `DOES_NOT_ACTIVATE` AD case.
+Old behavior was `ACTIVATES` with PD dominant. New behavior is `finalEffect: null`, `resolutionStatus: 'NOT_ASSESSED'`, and `dominantLevel: 'NONE'`.
 
 ### P1-B — insufficient AD
 
@@ -75,25 +101,8 @@ ad = { level: 'AD', effect: 'INSUFFICIENT_DATA', evidenceIds: ['AD_1'], confiden
 pd = { level: 'PD', effect: 'ACTIVATES', evidenceIds: ['PD_1'], confidence: 1 }
 ```
 
-- **Required invariant:** `finalEffect !== 'ACTIVATES'`; insufficient AD is not evidence that permits PD to promote MD.
-- **Current actual:** `finalEffect: 'ACTIVATES'`, `dominantLevel: 'PD'`.
-- **Existing test assertion:** expects `ACTIVATES` / `PD`; it is a known contract mismatch, not a passing invariant.
-- **Replacement effect:** `PENDING`. The approved `DOES_NOT_ACTIVATE / SUPPORTS / ACTIVATES` result does not determine this distinct `INSUFFICIENT_DATA` AD case.
+Old behavior was `ACTIVATES` with PD dominant. New behavior is `finalEffect: null`, `resolutionStatus: 'INSUFFICIENT_DATA'`, and `dominantLevel: 'NONE'`.
 
-The product-layer hierarchy in `product/life-analysis/dashaHierarchyUtils.ts` is a distinct implementation and currently caps supportive PD under a non-activating MD at `PARTIALLY_ACTIVATES`. That does not resolve or approve the shared resolver's behavior; product must project the approved domain result rather than act as a second authority.
+## 6. Approval and implementation sequence
 
-## 5. Missing and conflict behavior
-
-Use the CW-00 state vocabulary:
-
-- `MISSING`: required source/period absent. Preserve which level/source is absent.
-- `INSUFFICIENT_DATA`: input exists but is inadequate or inconsistent for the requested assessment.
-- `UNAVAILABLE`: producer/capability cannot supply an evaluable result.
-- `BLOCKED`: required decision, validation, or dependency gate is unmet.
-- `NOT_ASSESSED`: no approved rule/role exists for the question.
-
-Do not treat any of these as neutral, negative, `DOES_NOT_ACTIVATE`, zero confidence, or a substitute lower-level result. Conflict may be represented as `UNRESOLVED`/`CONFLICTING` only under an approved domain definition; without a frozen mapping, do not manufacture a `TimingActivationEffect`.
-
-## 6. Decision gate
-
-The hierarchy decision remains `PROPOSED` in the [Decision Record](CW-01-DECISION-RECORD.md), with the exact `DOES_NOT_ACTIVATE / SUPPORTS / ACTIVATES → PARTIALLY_ACTIVATES` combination recorded as an explicit decision. Other exact combination results, missing-level behavior, legacy effect handling, conflict behavior, and both P1 replacements remain subject to the decision record and required approvals before resolver changes. The validation plan is in [CW-01B Validation Report](CW-01B-VALIDATION-REPORT.md).
+The frozen relationship-aware model and its one explicit non-activating-MD row are recorded under CW01-DR-08. Other combinations, especially MD `ACTIVATES` and `PARTIALLY_ACTIVATES`, remain blocked from canonical resolution until separately approved. Implementation must preserve C11 and CW-05 as sole final authorities and follow the five staged boundaries in the CW-01 implementation specification.

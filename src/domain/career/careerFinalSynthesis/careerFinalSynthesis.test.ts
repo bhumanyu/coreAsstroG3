@@ -57,6 +57,34 @@ function makeActivation(
 
 describe('C11 Final Synthesis', () => {
   describe('C11-INV-01: Natal promise is authoritative', () => {
+    it('preserves unresolved C9 status without projecting it as negative activation', () => {
+      const hierarchy: CareerDashaActivationHierarchy = {
+        md: makeActivation('MD', Planet.SATURN, 'PRIMARY_DRIVER', 'DOES_NOT_ACTIVATE', 'NEUTRAL', 'UNDETERMINED', 'MD not assessed', '2024-01-01', '2024-12-31'),
+        ad: makeActivation('AD', Planet.MERCURY, 'MODIFIER', 'ACTIVATES', 'SUPPORT', 'MODERATE', 'AD support', '2024-01-01', '2024-12-31'),
+        pd: makeActivation('PD', Planet.JUPITER, 'REFINEMENT', 'ACTIVATES', 'SUPPORT', 'WEAK', 'PD support', '2024-01-01', '2024-12-31'),
+        overallEffect: null,
+        overallDirection: 'UNAVAILABLE',
+        overallStrength: 'UNDETERMINED',
+        dominantLevel: 'NONE',
+        governingLevel: 'MD',
+        resolutionStatus: 'NOT_ASSESSED',
+        subordinateRefinements: [],
+        diagnosticCodes: [],
+        statement: 'No approved hierarchy row.'
+      };
+
+      const result = synthesizeCareerFinal({
+        natalDirection: 'SUPPORT',
+        natalStrength: 'STRONG',
+        dashaHierarchy: hierarchy
+      });
+
+      expect(result.dashaResolutionStatus).toBe('NOT_ASSESSED');
+      expect(result.dashaHierarchy).toBe(hierarchy);
+      expect(result.dashaDirection).toBe('UNAVAILABLE');
+      expect(result.timingStatus).toBe('UNKNOWN');
+    });
+
     it('should not manufacture natal promise from secondary layers', () => {
       const input: CareerFinalSynthesisInput = {
         natalDirection: 'UNAVAILABLE',

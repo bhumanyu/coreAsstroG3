@@ -947,6 +947,8 @@ function projectSelectedPeriod(
         const row = selectedPeriod.wealth.dimensions[dimension.dimension];
         return {
           ...dimension,
+          finalEffect: row.finalEffect,
+          resolutionStatus: row.resolutionStatus,
           promiseEvidenceIds: row.promiseEvidenceIds,
           dashaRuleReferences: row.dashaRuleReferences
         };

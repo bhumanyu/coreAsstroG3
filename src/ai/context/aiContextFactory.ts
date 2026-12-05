@@ -238,32 +238,37 @@ export function projectSelectedPeriodSynthesis(
   }));
 
   // Project wealth dimensions
-  const wealthDimensions: Record<string, {
-    readonly dimension: WealthDimension;
-    readonly effect: TimingActivationEffect;
-    readonly dataStatus: 'COMPLETE' | 'PARTIAL' | 'INSUFFICIENT_DATA';
-    readonly linkedLevels: readonly ('MD' | 'AD' | 'PD')[];
-    readonly diagnostics: readonly { readonly code: string; readonly message: string }[];
-    readonly promiseEvidenceIds: readonly string[];
-    readonly dashaRuleReferences: readonly {
-      readonly ruleId: string;
-      readonly source: string;
-      readonly level: 'MD' | 'AD' | 'PD';
-    }[];
-  }> = {};
-  for (const dim of ['ACCUMULATION', 'GAINS', 'FORTUNE', 'SPECULATION'] as const) {
+  const projectWealthDimension = (dim: WealthDimension) => {
     const dimRow = value.wealth.dimensions[dim];
-    wealthDimensions[dim] = {
+    return {
       dimension: dimRow.dimension,
       effect: dimRow.effect,
+      finalEffect: dimRow.finalEffect,
+      resolutionStatus: dimRow.resolutionStatus,
+      governingLevel: dimRow.governingLevel,
+      dominantLevel: dimRow.dominantLevel,
+      relationshipAssessment: dimRow.relationshipAssessment
+        ? {
+            positionalClass: dimRow.relationshipAssessment.positionalClass,
+            completeness: dimRow.relationshipAssessment.completeness
+          }
+        : undefined,
+      concurrentChallenge: dimRow.concurrentChallenge,
+      subordinateRefinements: dimRow.subordinateRefinements,
+      diagnosticCodes: dimRow.diagnosticCodes,
       dataStatus: dimRow.dataStatus,
       linkedLevels: dimRow.linkedLevels,
       diagnostics: dimRow.diagnostics.map((d) => ({ code: d.code, message: d.message })),
-      // Copy promiseEvidenceIds and dashaRuleReferences verbatim for evidence parity
       promiseEvidenceIds: validateStringIds(dimRow.promiseEvidenceIds),
       dashaRuleReferences: dimRow.dashaRuleReferences
     };
-  }
+  };
+  const wealthDimensions = {
+    ACCUMULATION: projectWealthDimension('ACCUMULATION'),
+    GAINS: projectWealthDimension('GAINS'),
+    FORTUNE: projectWealthDimension('FORTUNE'),
+    SPECULATION: projectWealthDimension('SPECULATION')
+  };
 
   // Project evidence references verbatim
   const evidence = value.evidence.map((ref) => ({
@@ -887,7 +892,13 @@ function buildCareerFact(
         ...(pd.end ? { end: pd.end } : {})
       },
       overallEffect: syn.overallEffect,
-      confidence: syn.confidence,
+      resolutionStatus: syn.resolutionStatus,
+      governingLevel: syn.governingLevel,
+      dominantLevel: syn.dominantLevel,
+      relationshipAssessment: syn.relationshipAssessment,
+      concurrentChallenge: syn.concurrentChallenge,
+      subordinateRefinements: syn.subordinateRefinements,
+      diagnosticCodes: syn.diagnosticCodes,
       evidenceIds: syn.evidenceIds,
       traceability:
         md.traceability === 'RESOLVED' &&
@@ -1016,7 +1027,13 @@ function buildWealthFact(
           modifier: d.modifier,
           trigger: d.trigger,
           overallEffect: d.overallEffect,
-          confidence: d.confidence
+          resolutionStatus: d.resolutionStatus,
+          governingLevel: d.governingLevel,
+          dominantLevel: d.dominantLevel,
+          relationshipAssessment: d.relationshipAssessment,
+          concurrentChallenge: d.concurrentChallenge,
+          subordinateRefinements: d.subordinateRefinements,
+          diagnosticCodes: d.diagnosticCodes
         })),
         /**
          * P2-11C Gate 5: Use canonical C9 evidence IDs scoped to period and planet

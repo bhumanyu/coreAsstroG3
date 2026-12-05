@@ -268,7 +268,7 @@ export function evaluateCareerReasoningHierarchy(params: {
   const conflictRes = resolveReasoningConflicts({
     natalPromise: natalPromiseResult,
     vargaDirection,
-    dashaEffect: timingHierarchy.finalEffect,
+    dashaEffect: timingHierarchy.finalEffect ?? undefined,
     transitDirection
   });
 
@@ -277,7 +277,7 @@ export function evaluateCareerReasoningHierarchy(params: {
     natalStrength: natalPromiseResult.strength,
     natalDirection: natalPromiseResult.direction,
     vargaDirection,
-    dashaEffect: timingHierarchy.finalEffect,
+    dashaEffect: timingHierarchy.finalEffect ?? undefined,
     transitDirection,
     conflicts: conflictRes.conflicts
   });
@@ -300,7 +300,7 @@ export function evaluateCareerReasoningHierarchy(params: {
     transitEvidence,
     transitDirection,
     timingHierarchy,
-    dashaEffect: timingHierarchy.finalEffect,
+    dashaEffect: timingHierarchy.finalEffect ?? undefined,
     conflicts: conflictRes.conflicts
   });
 

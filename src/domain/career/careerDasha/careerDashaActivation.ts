@@ -48,8 +48,11 @@ function toTimingActivationEffect(
 }
 
 function toCareerDashaActivationEffect(
-  effect: TimingActivationEffect
-): CareerDashaActivationEffect {
+  effect: TimingActivationEffect | null
+): CareerDashaActivationEffect | null {
+  if (effect === null) {
+    return null;
+  }
   // TimingActivationEffect and CareerDashaActivationEffect are semantically identical
   // This conversion is type-safe since both unions have the exact same values
   return effect as CareerDashaActivationEffect;
@@ -111,7 +114,13 @@ export function resolveCareerDashaActivation(
     ])
   });
 
-  return resolveCareerDashaHierarchy(md, ad, pd, diagnosticTrace);
+  return resolveCareerDashaHierarchy(
+    md,
+    ad,
+    pd,
+    diagnosticTrace,
+    context.relationshipAssessment
+  );
 }
 
 function resolveLevel(
@@ -565,11 +574,13 @@ function resolveCareerDashaHierarchy(
   md: CareerDashaActivation,
   ad: CareerDashaActivation,
   pd: CareerDashaActivation,
-  diagnosticTrace: CareerDashaActivationHierarchy['diagnosticTrace']
+  diagnosticTrace: CareerDashaActivationHierarchy['diagnosticTrace'],
+  relationshipAssessment: CareerDashaActivationContext['relationshipAssessment']
 ): CareerDashaActivationHierarchy {
   // Build DashaTimingEvidence for each level
   const mdEvidence: DashaTimingEvidence = Object.freeze({
     level: 'MD',
+    planet: md.planet,
     effect: toTimingActivationEffect(md.effect),
     evidenceIds: md.evidence.map(e => e.id),
     confidence: 1
@@ -577,6 +588,7 @@ function resolveCareerDashaHierarchy(
 
   const adEvidence: DashaTimingEvidence = Object.freeze({
     level: 'AD',
+    planet: ad.planet,
     effect: toTimingActivationEffect(ad.effect),
     evidenceIds: ad.evidence.map(e => e.id),
     confidence: 1
@@ -584,19 +596,35 @@ function resolveCareerDashaHierarchy(
 
   const pdEvidence: DashaTimingEvidence = Object.freeze({
     level: 'PD',
+    planet: pd.planet,
     effect: toTimingActivationEffect(pd.effect),
     evidenceIds: pd.evidence.map(e => e.id),
     confidence: 1
   });
 
   // Delegate to canonical hierarchy resolver
-  const hierarchyResult = resolveDashaHierarchy(mdEvidence, adEvidence, pdEvidence);
+  const hierarchyResult = resolveDashaHierarchy(
+    mdEvidence,
+    adEvidence,
+    pdEvidence,
+    relationshipAssessment
+  );
 
   // Derive overallDirection and overallStrength from finalEffect + dominantLevel
   const overallDirection = deriveOverallDirection(hierarchyResult.finalEffect);
   const overallStrength = deriveOverallStrength(hierarchyResult.dominantLevel, md, ad, pd);
 
-  const statement = buildHierarchyStatement(md, ad, pd, hierarchyResult.finalEffect, overallDirection, overallStrength, hierarchyResult.dominantLevel);
+  const statement = hierarchyResult.finalEffect === null
+    ? `Career Dasha hierarchy is ${hierarchyResult.resolutionStatus}; MD, AD, PD, and relationship evidence are preserved.`
+    : buildHierarchyStatement(
+      md,
+      ad,
+      pd,
+      hierarchyResult.finalEffect,
+      overallDirection,
+      overallStrength,
+      hierarchyResult.dominantLevel
+    );
   const activations = [md, ad, pd];
   const conditionAssessment: CareerPlanetaryConditionAssessment = activations.some(item => item.conditionAssessment === 'PARTIAL')
     ? 'PARTIAL'
@@ -615,14 +643,23 @@ function resolveCareerDashaHierarchy(
     conditionAssessment,
     diagnostics,
     dominantLevel: hierarchyResult.dominantLevel,
+    governingLevel: hierarchyResult.governingLevel,
+    resolutionStatus: hierarchyResult.resolutionStatus,
+    relationshipAssessment: hierarchyResult.relationshipAssessment,
+    concurrentChallenge: hierarchyResult.concurrentChallenge,
+    subordinateRefinements: hierarchyResult.subordinateRefinements,
+    diagnosticCodes: hierarchyResult.diagnosticCodes,
     statement,
     diagnosticTrace
   });
 }
 
 function deriveOverallDirection(
-  finalEffect: TimingActivationEffect
+  finalEffect: TimingActivationEffect | null
 ): CareerDashaActivationDirection {
+  if (finalEffect === null) {
+    return 'UNAVAILABLE';
+  }
   // Derive direction deterministically from finalEffect
   // The effect hierarchy is the single source of truth
   if (finalEffect === 'ACTIVATES') {

@@ -1,6 +1,7 @@
 import { Planet, Sign, NatalGrahaDrishti } from '../../types';
 import type { DashaYogaReference } from '../../engine/dashaInterpretation/dashaInterpretationTypes';
 import type { TimingActivationEffect } from '../../domain/interpretation/DomainInterpretationTypes';
+import type { TimingActivationEffect as DashaHierarchyEffect } from '../../domain/reasoning/reasoningTypes';
 import type { WealthSubthemeKey } from '../../engine/themeInterpretation/wealthThemeInterpretationTypes';
 import type {
   CareerDashaCanonicalEffect,
@@ -11,7 +12,15 @@ import type {
   CareerDashaActivationDiagnosticCode,
   CareerDashaExpressionAnalysisStatus
 } from '../../domain/career/careerDasha/careerDashaActivationTypes';
-import type { DomainStrength, ReasoningDirection } from '../../domain/reasoning/reasoningTypes';
+import type {
+  ConcurrentChallenge,
+  DashaHierarchyResolutionStatus,
+  DomainStrength,
+  ReasoningDirection,
+  SubordinateRefinement,
+  TimingLevel
+} from '../../domain/reasoning/reasoningTypes';
+import type { DashaLordRelationshipAssessment } from '../../domain/reasoning/dashaRelationshipAssessment';
 import type { TimingEffect, TimingSourceCategory } from '../../domain/timing/careerWealthTiming/careerWealthTimingTypes';
 import type { CareerManifestationMode } from '../../domain/career/manifestation/careerManifestationSynthesisTypes';
 import type { CareerConfidenceCoverage, CareerConfidenceReason } from '../../domain/career/careerFinalSynthesis/careerFinalSynthesisTypes';
@@ -316,8 +325,14 @@ export interface CareerHierarchyFact {
   readonly primary: DashaHierarchyLevelFact;
   readonly modifier: DashaHierarchyLevelFact;
   readonly trigger: DashaHierarchyLevelFact;
-  readonly overallEffect: TimingActivationEffect;
-  readonly confidence?: number;
+  readonly overallEffect: DashaHierarchyEffect | null;
+  readonly resolutionStatus?: DashaHierarchyResolutionStatus;
+  readonly governingLevel?: 'MD';
+  readonly dominantLevel?: TimingLevel | 'NONE';
+  readonly relationshipAssessment?: DashaLordRelationshipAssessment;
+  readonly concurrentChallenge?: ConcurrentChallenge;
+  readonly subordinateRefinements?: readonly SubordinateRefinement[];
+  readonly diagnosticCodes?: readonly string[];
   readonly evidenceIds?: readonly string[];
   readonly traceability?: 'RESOLVED' | 'DEGRADED';
   readonly summary?: string;
@@ -621,11 +636,17 @@ export interface CareerFact {
 
 export interface WealthDimensionHierarchyFact {
   readonly dimension: WealthSubthemeKey;
-  readonly primary: TimingActivationEffect;
-  readonly modifier: TimingActivationEffect;
-  readonly trigger: TimingActivationEffect;
-  readonly overallEffect: TimingActivationEffect;
-  readonly confidence?: number;
+  readonly primary: DashaHierarchyEffect;
+  readonly modifier: DashaHierarchyEffect;
+  readonly trigger: DashaHierarchyEffect;
+  readonly overallEffect: DashaHierarchyEffect | null;
+  readonly resolutionStatus?: DashaHierarchyResolutionStatus;
+  readonly governingLevel?: 'MD';
+  readonly dominantLevel?: TimingLevel | 'NONE';
+  readonly relationshipAssessment?: DashaLordRelationshipAssessment;
+  readonly concurrentChallenge?: ConcurrentChallenge;
+  readonly subordinateRefinements?: readonly SubordinateRefinement[];
+  readonly diagnosticCodes?: readonly string[];
 }
 
 export interface WealthHierarchyFact {
@@ -871,7 +892,30 @@ export interface AiSelectedPeriodContext {
   readonly wealth: {
     readonly dimensions: Readonly<Record<WealthDimension, {
       readonly dimension: WealthDimension;
-      readonly effect: TimingActivationEffect;
+      readonly effect: TimingActivationEffect | null;
+      readonly finalEffect?: string | null;
+      readonly resolutionStatus?: string;
+      readonly governingLevel?: 'MD';
+      readonly dominantLevel?: 'MD' | 'AD' | 'PD' | 'NONE';
+      readonly relationshipAssessment?: {
+        readonly positionalClass: string;
+        readonly completeness: string;
+      };
+      readonly concurrentChallenge?: {
+        readonly level: 'MD';
+        readonly effect: string;
+        readonly evidenceIds: readonly string[];
+        readonly relationshipClass: string;
+        readonly explanationCode: string;
+      };
+      readonly subordinateRefinements?: readonly {
+        readonly level: 'AD' | 'PD';
+        readonly effect: string;
+        readonly disposition: string;
+        readonly evidenceIds: readonly string[];
+        readonly explanationCode: string;
+      }[];
+      readonly diagnosticCodes?: readonly string[];
       readonly dataStatus: 'COMPLETE' | 'PARTIAL' | 'INSUFFICIENT_DATA';
       readonly linkedLevels: readonly ('MD' | 'AD' | 'PD')[];
       readonly diagnostics: readonly { readonly code: string; readonly message: string }[];

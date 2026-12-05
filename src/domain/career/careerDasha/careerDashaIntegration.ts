@@ -80,6 +80,7 @@ import type {
 import {
   validateSelectedPeriodContext
 } from '../../../core/analysis';
+import { assessDashaLordRelationship } from '../../reasoning/dashaRelationshipAssessment';
 
 /**
  * P2-08B SPEC REQUIREMENT #4: Vimshottari Consumption Verification
@@ -451,6 +452,26 @@ function buildCareerDashaActivationContext(
     expressionAnalysisStatus,
     mechanismAwareInput ? 'MECHANISM_AWARE_PARTICIPANTS' : 'EXPRESSION_EVIDENCE_PLANETS'
   );
+  const mdLordHouse = mdTiming.planet
+    ? horoscope.planetFacts[mdTiming.planet]?.house ??
+      horoscope.planetFacts[mdTiming.planet]?.position?.house
+    : undefined;
+  const adLordHouse = adTiming.planet
+    ? horoscope.planetFacts[adTiming.planet]?.house ??
+      horoscope.planetFacts[adTiming.planet]?.position?.house
+    : undefined;
+  const relationshipAssessment = mdTiming.planet && adTiming.planet
+    ? assessDashaLordRelationship({
+        mdPlanet: mdTiming.planet,
+        adPlanet: adTiming.planet,
+        mdLordHouse,
+        adLordHouse,
+        positionCompleteness: mdLordHouse !== undefined && adLordHouse !== undefined
+          ? 'COMPLETE'
+          : 'PARTIAL',
+        sourceEvidenceIds: []
+      })
+    : undefined;
 
   // Build activation context from natal.structural
   const context: CareerDashaActivationContext = Object.freeze({
@@ -462,7 +483,8 @@ function buildCareerDashaActivationContext(
     expressionTrace,
     mdTiming,
     adTiming,
-    pdTiming
+    pdTiming,
+    ...(relationshipAssessment ? { relationshipAssessment } : {})
   });
 
   return context;
@@ -832,10 +854,14 @@ function buildCanonicalEvidence(
  */
 function createUnavailableCareerDashaAnalysis(): CareerDashaCanonicalAnalysis {
   return Object.freeze({
-    overallEffect: 'INSUFFICIENT_DATA',
+    overallEffect: null,
     overallDirection: 'UNAVAILABLE',
     overallStrength: 'UNDETERMINED',
     dominantLevel: 'NONE',
+    governingLevel: 'MD',
+    resolutionStatus: 'UNAVAILABLE',
+    subordinateRefinements: Object.freeze([]),
+    diagnosticCodes: Object.freeze(['C9_DASHA_HIERARCHY_UNAVAILABLE']),
     md: Object.freeze({
       level: 'MD',
       planet: undefined,
@@ -950,7 +976,12 @@ function assembleCareerDashaCanonicalAnalysis(
   // This avoids changing the shared CareerDashaActivationHierarchy.overallDirection
   // that C11 consumes. Mapping: INSUFFICIENT_DATA/UNKNOWN → UNAVAILABLE (missing evidence ≠ negative),
   // DOES_NOT_ACTIVATE → NEUTRAL, ACTIVATES → SUPPORT, CHALLENGES → CHALLENGE, PARTIALLY_ACTIVATES → MIXED.
-  function mapOverallDirectionFromEffect(effect: string): ReasoningDirection {
+  function mapOverallDirectionFromEffect(
+    effect: CareerDashaCanonicalEffect | null
+  ): ReasoningDirection {
+    if (effect === null) {
+      return 'UNAVAILABLE';
+    }
     switch (effect) {
       case 'ACTIVATES':
         return 'SUPPORT';
@@ -970,10 +1001,16 @@ function assembleCareerDashaCanonicalAnalysis(
 
   // Return frozen canonical analysis
   return Object.freeze({
-    overallEffect: hierarchy.overallEffect as CareerDashaCanonicalEffect,
+    overallEffect: hierarchy.overallEffect,
     overallDirection: mapOverallDirectionFromEffect(hierarchy.overallEffect),
     overallStrength: mapActivationStrength(hierarchy.overallStrength),
     dominantLevel: hierarchy.dominantLevel,
+    governingLevel: hierarchy.governingLevel,
+    resolutionStatus: hierarchy.resolutionStatus,
+    relationshipAssessment: hierarchy.relationshipAssessment,
+    concurrentChallenge: hierarchy.concurrentChallenge,
+    subordinateRefinements: hierarchy.subordinateRefinements,
+    diagnosticCodes: hierarchy.diagnosticCodes,
     md,
     ad,
     pd,

@@ -18,6 +18,7 @@ import type {
 import {
   Planet
 } from '../../../types';
+import { assessDashaLordRelationship } from '../../reasoning/dashaRelationshipAssessment';
 
 import type {
   CareerPlanetRelevance,
@@ -262,8 +263,8 @@ describe('Career Dasha Activation', () => {
     });
   });
 
-  describe('Test 5: MD-support + AD-challenge → PARTIALLY_ACTIVATES', () => {
-    it('PARTIALLY_ACTIVATES when MD supports and AD challenges', () => {
+  describe('Test 5: unsupported MD activation + AD challenge remains unresolved', () => {
+    it('does not apply an unapproved MD ACTIVATES + AD CHALLENGES row', () => {
       const context = makeContext({
         planetContexts: Object.freeze([
           makePlanet(
@@ -288,14 +289,15 @@ describe('Career Dasha Activation', () => {
 
       expect(result.md.effect).toBe('ACTIVATES');
       expect(result.ad.effect).toBe('CHALLENGES');
-      expect(result.overallEffect).toBe('PARTIALLY_ACTIVATES');
-      expect(result.overallDirection).toBe('MIXED');
-      expect(result.dominantLevel).toBe('MD');
+      expect(result.overallEffect).toBeNull();
+      expect(result.resolutionStatus).toBe('NOT_ASSESSED');
+      expect(result.overallDirection).toBe('UNAVAILABLE');
+      expect(result.dominantLevel).toBe('NONE');
     });
   });
 
-  describe('Test 6: MD-challenge + AD-support → PARTIALLY_ACTIVATES', () => {
-    it('PARTIALLY_ACTIVATES when MD challenges and AD supports', () => {
+  describe('Test 6: relationship-qualified MD challenge + AD support', () => {
+    it('resolves bounded partial activation when the supplied relationship is favourable', () => {
       const context = makeContext({
         planetContexts: Object.freeze([
           makePlanet(
@@ -314,7 +316,15 @@ describe('Career Dasha Activation', () => {
           )
         ]),
         mdTiming: makeTiming(Planet.SATURN, '2020-01-01', '2025-01-01'),
-        adTiming: makeTiming(Planet.JUPITER, '2020-01-01', '2022-01-01')
+        adTiming: makeTiming(Planet.JUPITER, '2020-01-01', '2022-01-01'),
+        relationshipAssessment: assessDashaLordRelationship({
+          mdPlanet: Planet.SATURN,
+          adPlanet: Planet.JUPITER,
+          mdLordHouse: 1,
+          adLordHouse: 4,
+          positionCompleteness: 'COMPLETE',
+          sourceEvidenceIds: ['MD_POSITION', 'AD_POSITION']
+        })
       });
 
       const result = resolveCareerDashaActivation(context);
@@ -323,12 +333,13 @@ describe('Career Dasha Activation', () => {
       expect(result.ad.effect).toBe('ACTIVATES');
       expect(result.overallEffect).toBe('PARTIALLY_ACTIVATES');
       expect(result.overallDirection).toBe('MIXED');
-      expect(result.dominantLevel).toBe('MD');
+      expect(result.resolutionStatus).toBe('RESOLVED');
+      expect(result.dominantLevel).toBe('AD');
     });
   });
 
-  describe('Test 7: MD+AD support → ACTIVATES', () => {
-    it('ACTIVATES when both MD and AD support', () => {
+  describe('Test 7: MD+AD support compatibility baseline', () => {
+    it('leaves the unapproved MD ACTIVATES + AD ACTIVATES row unresolved', () => {
       const context = makeContext({
         planetContexts: Object.freeze([
           makePlanet(
@@ -353,15 +364,16 @@ describe('Career Dasha Activation', () => {
 
       expect(result.md.effect).toBe('ACTIVATES');
       expect(result.ad.effect).toBe('ACTIVATES');
-      expect(result.overallEffect).toBe('ACTIVATES');
-      expect(result.overallDirection).toBe('SUPPORT');
-      expect(result.overallStrength).toBe('VERY_STRONG');
-      expect(result.dominantLevel).toBe('MD');
+      expect(result.overallEffect).toBeNull();
+      expect(result.resolutionStatus).toBe('NOT_ASSESSED');
+      expect(result.overallDirection).toBe('UNAVAILABLE');
+      expect(result.overallStrength).toBe('UNDETERMINED');
+      expect(result.dominantLevel).toBe('NONE');
     });
   });
 
-  describe('Test 8: PD challenge refines (dominantLevel AD, PARTIALLY_ACTIVATES)', () => {
-    it('PD challenge refines when AD is dominant', () => {
+  describe('Test 8: unsupported MD activation remains unresolved despite lower-level evidence', () => {
+    it('preserves PD challenge without applying an unapproved MD/AD row', () => {
       const context = makeContext({
         planetContexts: Object.freeze([
           makePlanet(
@@ -395,9 +407,10 @@ describe('Career Dasha Activation', () => {
       expect(result.md.effect).toBe('ACTIVATES');
       expect(result.ad.effect).toBe('ACTIVATES');
       expect(result.pd.effect).toBe('CHALLENGES');
-      expect(result.overallEffect).toBe('PARTIALLY_ACTIVATES');
-      expect(result.overallDirection).toBe('MIXED');
-      expect(result.dominantLevel).toBe('AD');
+      expect(result.overallEffect).toBeNull();
+      expect(result.resolutionStatus).toBe('NOT_ASSESSED');
+      expect(result.overallDirection).toBe('UNAVAILABLE');
+      expect(result.dominantLevel).toBe('NONE');
     });
   });
 
@@ -699,7 +712,7 @@ describe('Career Dasha Activation', () => {
   });
 
   describe('Test 16: Canonical hierarchy invariants', () => {
-    it('MD ACTIVATES + AD CHALLENGES → PARTIALLY_ACTIVATES (canonical invariant)', () => {
+    it('MD ACTIVATES + AD CHALLENGES remains NOT_ASSESSED pending approval', () => {
       const context = makeContext({
         planetContexts: Object.freeze([
           makePlanet(
@@ -724,11 +737,12 @@ describe('Career Dasha Activation', () => {
 
       expect(result.md.effect).toBe('ACTIVATES');
       expect(result.ad.effect).toBe('CHALLENGES');
-      expect(result.overallEffect).toBe('PARTIALLY_ACTIVATES');
-      expect(result.dominantLevel).toBe('MD');
+      expect(result.overallEffect).toBeNull();
+      expect(result.resolutionStatus).toBe('NOT_ASSESSED');
+      expect(result.dominantLevel).toBe('NONE');
     });
 
-    it('MD CHALLENGES + AD ACTIVATES → PARTIALLY_ACTIVATES (canonical invariant)', () => {
+    it('MD CHALLENGES + AD ACTIVATES requires an explicit relationship assessment', () => {
       const context = makeContext({
         planetContexts: Object.freeze([
           makePlanet(
@@ -754,11 +768,12 @@ describe('Career Dasha Activation', () => {
 
       expect(result.md.effect).toBe('CHALLENGES');
       expect(result.ad.effect).toBe('ACTIVATES');
-      expect(result.overallEffect).toBe('PARTIALLY_ACTIVATES');
-      expect(result.dominantLevel).toBe('MD');
+      expect(result.overallEffect).toBeNull();
+      expect(result.resolutionStatus).toBe('UNAVAILABLE');
+      expect(result.dominantLevel).toBe('NONE');
     });
 
-    it('MD ACTIVATES + AD ACTIVATES + PD CHALLENGES → PARTIALLY_ACTIVATES with dominantLevel AD (canonical invariant)', () => {
+    it('MD ACTIVATES + AD ACTIVATES + PD CHALLENGES remains unresolved', () => {
       const context = makeContext({
         planetContexts: Object.freeze([
           makePlanet(
@@ -792,13 +807,14 @@ describe('Career Dasha Activation', () => {
       expect(result.md.effect).toBe('ACTIVATES');
       expect(result.ad.effect).toBe('ACTIVATES');
       expect(result.pd.effect).toBe('CHALLENGES');
-      expect(result.overallEffect).toBe('PARTIALLY_ACTIVATES');
-      expect(result.dominantLevel).toBe('AD');
+      expect(result.overallEffect).toBeNull();
+      expect(result.resolutionStatus).toBe('NOT_ASSESSED');
+      expect(result.dominantLevel).toBe('NONE');
     });
   });
 
-  describe('Test 17: PRIMARY-relevant STRONG-condition planet activates without C8 expression', () => {
-    it('activates established structural promise even with no C8 expression', () => {
+  describe('Test 17: MD ACTIVATES compatibility baseline', () => {
+    it('preserves the level assessment without approving the unresolved hierarchy row', () => {
       const context = makeContext({
         planetContexts: Object.freeze([
           makePlanet(
@@ -815,7 +831,8 @@ describe('Career Dasha Activation', () => {
 
       expect(result.md.effect).toBe('ACTIVATES');
       expect(result.md.direction).toBe('SUPPORT');
-      expect(result.overallEffect).toBe('ACTIVATES');
+      expect(result.overallEffect).toBeNull();
+      expect(result.resolutionStatus).toBe('NOT_ASSESSED');
       expect(result.md.diagnostics).not.toContain(
         'C9_PRIMARY_FALLBACK_EXPRESSION_ANALYSIS_UNAVAILABLE'
       );

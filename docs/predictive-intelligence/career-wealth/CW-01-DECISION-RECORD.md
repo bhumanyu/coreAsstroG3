@@ -1,14 +1,14 @@
 # CW-01 — Decision Record
 
-**Document-set version:** CW-01 v0.1.0
+**Document-set version:** CW-01 v0.2.0
 **Status:** IMPLEMENTED — APPROVAL PENDING
-**Decision state:** All seven decisions PROPOSED; zero approved
-**Base SHA:** `d5001562890d32d3b5bd32253f954aeb62de2cb6`
-**Candidate SHA:** PENDING — documentation changes are not committed
+**Decision state:** CW01-DR-08 APPROVED; earlier decisions remain PROPOSED unless explicitly superseded
+**Base SHA:** `bfc0ad07bbc8538caa80f6bc6079b9ebc4a77649`
+**Candidate SHA:** PENDING — implementation is uncommitted
 **Proposal date:** 2026-12-05
 **Approval date:** None recorded
 
-`IMPLEMENTED — APPROVAL PENDING` records that the documents have been prepared. It is not an approval status. Each decision below is proposed only. Named individuals, approval dates, and durable receipts must be added by the responsible owners; silence, authorship, tests, and merge do not approve a decision.
+`IMPLEMENTED — APPROVAL PENDING` records engineering status, not predictive validation or release certification. CW01-DR-08 records the explicit user-provided approval for the relationship-aware hierarchy scope. It supersedes the earlier strict-veto proposal only for the scope stated below. Other decision areas remain pending; authorship, tests, and merge do not approve a decision.
 
 ## 1. Decision summary
 
@@ -21,13 +21,14 @@
 | CW01-DR-05 | Evidence and period identity | PROPOSED | Domain Owners; Architecture Owner | PENDING |
 | CW01-DR-06 | Completeness and missing/conflict semantics | PROPOSED | Domain Owners; Validation Owner | PENDING |
 | CW01-DR-07 | Confidence disposition | PROPOSED | Domain Owners; Validation Owner | PENDING |
+| CW01-DR-08 | Relationship-aware hierarchy and enumerated status mappings | APPROVED | Bhumanyu (role not specified in approval) | Recorded in this entry; no external receipt ID |
 
 Each proposal carries the following record fields:
 
 - **Owner:** role listed above; individual owner not recorded.
 - **Date:** proposal recorded `2026-12-05`; this is not an approval date.
 - **Reference:** this decision ID and relevant CW-00/source-audit sections.
-- **Contract version:** `CW-01 v0.1.0`.
+- **Contract version:** `CW-01 v0.2.0`.
 - **Candidate SHA:** `PENDING — no commit containing this document set exists yet`.
 - **Receipt/status:** `PENDING`; status remains `PROPOSED`.
 
@@ -38,7 +39,7 @@ Each proposal carries the following record fields:
 - **Proposal:** Career linkage uses only Career-owned C4–C8 evidence through the existing C9 path. A natural-significator label alone cannot establish linkage. C5/C6 evidence-ID absence remains explicit.
 - **Basis:** CW-00 v1.1.0 §§3–4; [CW-01A Source Audit](CW-01-SOURCE-AUDIT.md) §3; [Linkage and Role Matrix](CW-01-DOMAIN-LINKAGE-AND-ROLE-MATRIX.md) §2.
 - **Rejected alternatives (proposal):** natural-significator-only linkage; parsing generated IDs to infer missing C5/C6 provenance; importing Wealth evidence.
-- **Owner/date/reference/version/SHA:** Career Domain Owner (individual pending); proposed 2026-12-05; `CW01-DR-01`; CW-01 v0.1.0; candidate SHA pending.
+- **Owner/date/reference/version/SHA:** Career Domain Owner (individual pending); proposed 2026-12-05; `CW01-DR-01`; CW-01 v0.2.0; candidate SHA pending.
 - **Approval receipt:** PENDING.
 
 ### CW01-DR-02 — Wealth linkage
@@ -46,7 +47,7 @@ Each proposal carries the following record fields:
 - **Proposal:** Reuse `wealthDashaEvaluator` only through the existing domain adapter as bounded timing/linkage evidence. It does not define a complete per-planet Wealth role or activation. No natural-significator-only linkage, Career import, or D2 promotion.
 - **Basis:** CW-00 v1.1.0 §§3–6; [CW-01A Source Audit](CW-01-SOURCE-AUDIT.md) §4; [Linkage and Role Matrix](CW-01-DOMAIN-LINKAGE-AND-ROLE-MATRIX.md) §3.
 - **Rejected alternatives (proposal):** duplicating or reinterpreting the timing evaluator as a full activation model; moving its behavior without an approved Wealth rule contract; borrowing Career rules; activating D2.
-- **Owner/date/reference/version/SHA:** Wealth Domain Owner (individual pending); proposed 2026-12-05; `CW01-DR-02`; CW-01 v0.1.0; candidate SHA pending.
+- **Owner/date/reference/version/SHA:** Wealth Domain Owner (individual pending); proposed 2026-12-05; `CW01-DR-02`; CW-01 v0.2.0; candidate SHA pending.
 - **Approval receipt:** PENDING.
 
 ### CW01-DR-03 — Role semantics and catalogues
@@ -54,15 +55,15 @@ Each proposal carries the following record fields:
 - **Proposal:** Maintain separate versioned Career and Wealth catalogues. Each approved role must specify non-empty actual `ruleIds`, required/supporting evidence families, approval reference, and version. Until those fields and owner approval exist, role status is `NOT_ASSESSED`.
 - **Basis:** CW-00 v1.1.0 §§3–4; [Linkage and Role Matrix](CW-01-DOMAIN-LINKAGE-AND-ROLE-MATRIX.md) §§1–4; existing Career C5 and C9 source vocabularies inventoried in [CW-01A](CW-01-SOURCE-AUDIT.md).
 - **Rejected alternatives (proposal):** a shared Career/Wealth catalogue; generic role labels without a source rule and approval; treating a period-position label as a planet's domain role.
-- **Owner/date/reference/version/SHA:** Career and Wealth Domain Owners (individuals pending); proposed 2026-12-05; `CW01-DR-03`; CW-01 v0.1.0; candidate SHA pending.
+- **Owner/date/reference/version/SHA:** Career and Wealth Domain Owners (individuals pending); proposed 2026-12-05; `CW01-DR-03`; CW-01 v0.2.0; candidate SHA pending.
 - **Approval receipt:** PENDING.
 
 ### CW01-DR-04 — MD/AD/PD hierarchy and P1 ruling
 
-- **Proposal:** MD primary, AD modifies, PD refines. Apply the ten invariants in [Hierarchy Contract](CW-01-MD-AD-PD-HIERARCHY-CONTRACT.md). In both reproduced P1 cases, the final effect must not be `ACTIVATES`; the exact replacement effect remains undecided.
-- **Basis:** CW-00 v1.1.0 §5; [CW-01A](CW-01-SOURCE-AUDIT.md) §5; [Hierarchy Contract](CW-01-MD-AD-PD-HIERARCHY-CONTRACT.md) §§2–4.
-- **Rejected alternatives (proposal):** supportive PD overriding a non-activating MD; PD erasing challenging AD; resolving any effect by numeric ranking; assuming `PARTIALLY_ACTIVATES` is approved for the P1 cases.
-- **Owner/date/reference/version/SHA:** Career and Wealth Domain Owners plus Reasoning Architecture Owner (individuals pending); proposed 2026-12-05; `CW01-DR-04`; CW-01 v0.1.0; candidate SHA pending.
+- **Proposal:** The earlier strict-veto and P1 replacement proposal is superseded by approved CW01-DR-08 for its enumerated rows. Other compatibility and combination rows remain pending.
+- **Basis:** CW-00 v1.1.0 §5; [CW-01A](CW-01-SOURCE-AUDIT.md) §5; [Hierarchy Contract](CW-01-MD-AD-PD-HIERARCHY-CONTRACT.md) §§1–5; CW01-DR-08.
+- **Rejected alternatives (proposal):** supportive PD overriding a non-activating MD; PD erasing challenging AD; resolving any effect by numeric ranking; assuming an unapproved legacy combination is resolved.
+- **Owner/date/reference/version/SHA:** Career and Wealth Domain Owners plus Reasoning Architecture Owner (individuals pending); proposed 2026-12-05; `CW01-DR-04`; CW-01 v0.2.0; candidate SHA pending; superseded within the CW01-DR-08 scope.
 - **Approval receipt:** PENDING.
 
 ### CW01-DR-05 — Evidence and period identity
@@ -70,7 +71,7 @@ Each proposal carries the following record fields:
 - **Proposal:** Separate canonical period reference, semantic identity, source occurrence identity, and actual rule identity/version. Preserve optional source period and parent IDs only when supplied upstream. Generated C9 keys are not source occurrence IDs or rule IDs.
 - **Basis:** CW-00 v1.1.0 §4; [CW-01A](CW-01-SOURCE-AUDIT.md) §3; [Evidence Identity and Completeness](CW-01-EVIDENCE-IDENTITY-AND-COMPLETENESS.md) §§1–4.
 - **Rejected alternatives (proposal):** fabricating period/evidence/rule/root IDs; using generated IDs as rule IDs; merging distinct occurrences; deriving links by parsing strings.
-- **Owner/date/reference/version/SHA:** Domain Owners and Architecture Owner (individuals pending); proposed 2026-12-05; `CW01-DR-05`; CW-01 v0.1.0; candidate SHA pending.
+- **Owner/date/reference/version/SHA:** Domain Owners and Architecture Owner (individuals pending); proposed 2026-12-05; `CW01-DR-05`; CW-01 v0.2.0; candidate SHA pending.
 - **Approval receipt:** PENDING.
 
 ### CW01-DR-06 — Completeness and missing/conflict semantics
@@ -78,7 +79,7 @@ Each proposal carries the following record fields:
 - **Proposal:** Keep assessment completeness separate from effect and adopt CW-00's `MISSING`, `INSUFFICIENT_DATA`, `UNAVAILABLE`, `BLOCKED`, and `NOT_ASSESSED` meanings. `NOT_LINKED` is emitted only after a complete, available, approved linkage assessment. Preserve C6 resolved-empty semantics.
 - **Basis:** CW-00 v1.1.0 and Evidence/Confidence Contract §§1–2; [CW-01A](CW-01-SOURCE-AUDIT.md) §§3,7; [Evidence Identity and Completeness](CW-01-EVIDENCE-IDENTITY-AND-COMPLETENESS.md) §§5–7.
 - **Rejected alternatives (proposal):** missing→not-linked; unavailable→zero/neutral; blocked→adverse; not-assessed→insufficient; collapsing completeness into effect.
-- **Owner/date/reference/version/SHA:** Domain Owners and Validation Owner (individuals pending); proposed 2026-12-05; `CW01-DR-06`; CW-01 v0.1.0; candidate SHA pending.
+- **Owner/date/reference/version/SHA:** Domain Owners and Validation Owner (individuals pending); proposed 2026-12-05; `CW01-DR-06`; CW-01 v0.2.0; candidate SHA pending.
 - **Approval receipt:** PENDING.
 
 ### CW01-DR-07 — Confidence disposition
@@ -86,12 +87,21 @@ Each proposal carries the following record fields:
 - **Proposal:** Add no numeric confidence. The draft `ConfidenceAssessmentState` is limited to `NOT_ASSESSED | BLOCKED`. Existing numeric legacy fields are non-authoritative and are not copied into the CW-01 contract.
 - **Basis:** CW-00 v1.1.0 §§4,6 and Evidence/Confidence Contract §3; [CW-01A](CW-01-SOURCE-AUDIT.md) §6; [Evidence Identity and Completeness](CW-01-EVIDENCE-IDENTITY-AND-COMPLETENESS.md) §7.
 - **Rejected alternatives (proposal):** interpreting legacy 0/0.5/1 or heuristic values as calibrated confidence; using confidence to rank levels; using evidence count as a confidence score.
-- **Owner/date/reference/version/SHA:** Domain Owners and Validation Owner (individuals pending); proposed 2026-12-05; `CW01-DR-07`; CW-01 v0.1.0; candidate SHA pending.
+- **Owner/date/reference/version/SHA:** Domain Owners and Validation Owner (individuals pending); proposed 2026-12-05; `CW01-DR-07`; CW-01 v0.2.0; candidate SHA pending.
 - **Approval receipt:** PENDING.
+
+### CW01-DR-08 — Relationship-aware hierarchy
+
+- **Decision:** Approve the relationship-aware model and its explicit matrix: MD governs; AD has independent result-giving capacity qualified by positional MD–AD relationship; PD is preserved as refinement. Approve `DOES_NOT_ACTIVATE / SUPPORTS / Any PD → PARTIALLY_ACTIVATES` with MD governing and AD dominant. For challenging MD, supportive AD plus favourable/neutral relationship resolves partial activation with a concurrent MD challenge; adverse relationship resolves to `CHALLENGES` with AD support retained as suppressed subordinate evidence. Unlisted combinations are `NOT_ASSESSED` with `finalEffect: null`.
+- **Clarifications:** Add `UNKNOWN` to `resolutionStatus`; map incomplete relationship evidence to `INSUFFICIENT_DATA`, assessed-but-unclassified position to `NOT_ASSESSED`, and unavailable position producer to `UNAVAILABLE`; retain existing `CONTRADICTS`; treat legacy MD `ACTIVATES`/`PARTIALLY_ACTIVATES` branches as unapproved compatibility baseline and return `NOT_ASSESSED`/`null` until review.
+- **Positional precedence:** Any adverse 6/8/12 trigger in the directional or reciprocal relative house makes the positional class `ADVERSE`; otherwise use AD-from-MD grouping. Preserve both house values and `reciprocalAdverse`.
+- **Rejected alternatives:** Strict MD veto for all AD effects; unsupported lower-level promotion; treating an unassessed relationship as neutral; friendship overriding positional classification; numeric ranking; applying legacy resolver branches as approved rules.
+- **Owner/date/scope/reference/version/SHA:** Bhumanyu (organizational owner role not stated in the response); 2026-12-05; hierarchy rows and four clarifications above; `CW01-DR-08`; CW-01 v0.2.0; base `bfc0ad07bbc8538caa80f6bc6079b9ebc4a77649`; candidate SHA pending.
+- **Receipt:** Direct user confirmation captured in this session as “Bhumanyu”; this decision entry is the repository record. No external receipt identifier was provided.
 
 ## 3. Approved vocabulary and receipts
 
-No CW-01 vocabulary or semantic decision is recorded as `APPROVED` in this revision. The following are proposed contract-state labels, not approvals:
+CW01-DR-08 approves only the relationship-aware hierarchy scope stated in that entry. Other vocabulary and domain decisions remain pending:
 
 - decision status: `PROPOSED | APPROVED | REJECTED | DEFERRED`;
 - completeness: `FULL | PARTIAL | UNAVAILABLE`;
@@ -100,4 +110,4 @@ No CW-01 vocabulary or semantic decision is recorded as `APPROVED` in this revis
 - Career activation eligibility: existing `DIRECT | CONDITIONAL_ASPECT | NONE`;
 - activation effect: existing `TimingActivationEffect` vocabulary only.
 
-An approval requires an individually identified authorized owner, date, exact scope, contract/catalogue version, durable reference, candidate SHA, and recorded receipt. No receipt is present. Required-owner approval status remains `IMPLEMENTED — APPROVAL PENDING` until every applicable owner signs.
+The seven earlier decisions remain pending except where CW01-DR-08 explicitly supersedes their hierarchy scope. Additional approvals require an individually identified authorized owner, date, exact scope, contract/catalogue version, durable reference, candidate SHA, and recorded receipt.

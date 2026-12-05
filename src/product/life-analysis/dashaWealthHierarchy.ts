@@ -58,7 +58,7 @@ export function synthesizeWealthDashaHierarchy(
     const modifierEffect = ad.dimensions?.[key] ?? 'INSUFFICIENT_DATA';
     const triggerEffect = pd.dimensions?.[key] ?? 'INSUFFICIENT_DATA';
 
-    const { overallEffect, confidence } = combineTimingHierarchy(
+    const hierarchy = combineTimingHierarchy(
       primaryEffect,
       modifierEffect,
       triggerEffect
@@ -69,8 +69,7 @@ export function synthesizeWealthDashaHierarchy(
       primary: primaryEffect,
       modifier: modifierEffect,
       trigger: triggerEffect,
-      overallEffect,
-      confidence,
+      ...hierarchy,
       evidence,
       evidenceIds
     });

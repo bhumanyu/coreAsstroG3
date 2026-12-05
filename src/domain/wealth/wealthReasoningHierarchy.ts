@@ -46,7 +46,7 @@ export interface WealthDimensionReasoningResult {
   readonly dimension: WealthManifestationMode;
   readonly natalDirection: ReasoningDirection;
   readonly natalStrength: DomainStrength;
-  readonly timingEffect: string;
+  readonly timingEffect: string | null;
   readonly evidenceIds: readonly string[];
 }
 
@@ -284,7 +284,7 @@ export function evaluateWealthReasoningHierarchy(params: {
   const conflictRes = resolveReasoningConflicts({
     natalPromise: natalPromiseResult,
     vargaDirection,
-    dashaEffect: timingHierarchy.finalEffect,
+    dashaEffect: timingHierarchy.finalEffect ?? undefined,
     transitDirection
   });
 
@@ -293,7 +293,7 @@ export function evaluateWealthReasoningHierarchy(params: {
     natalStrength: natalPromiseResult.strength,
     natalDirection: natalPromiseResult.direction,
     vargaDirection,
-    dashaEffect: timingHierarchy.finalEffect,
+    dashaEffect: timingHierarchy.finalEffect ?? undefined,
     transitDirection,
     conflicts: conflictRes.conflicts
   });
@@ -316,7 +316,7 @@ export function evaluateWealthReasoningHierarchy(params: {
     transitEvidence,
     transitDirection,
     timingHierarchy,
-    dashaEffect: timingHierarchy.finalEffect,
+    dashaEffect: timingHierarchy.finalEffect ?? undefined,
     conflicts: conflictRes.conflicts
   });
 

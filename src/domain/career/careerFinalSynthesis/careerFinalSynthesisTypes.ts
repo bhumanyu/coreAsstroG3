@@ -27,6 +27,7 @@ import type {
 import type { CareerManifestationMode } from '../careerTypes';
 
 import type { ContradictoryEvidenceDiagnostic } from '../canonicalCareerEvidenceMapper';
+import type { DashaHierarchyResolutionStatus } from '../../reasoning/reasoningTypes';
 
 /**
  * C8 → C11 Direction Mapping
@@ -210,6 +211,9 @@ export interface CareerFinalSynthesisInput {
    */
   readonly dashaEffect?: CareerDashaActivationEffect;
 
+  /** Explicit C9 hierarchy resolution state; does not encode activation effect. */
+  readonly dashaResolutionStatus?: DashaHierarchyResolutionStatus;
+
   /**
    * C9 Career Dasha output: overall direction (fallback when hierarchy unavailable).
    */
@@ -343,6 +347,12 @@ export interface CareerFinalSynthesisResult {
   readonly d10Effect: CareerD10QualificationEffect | 'UNKNOWN';
 
   readonly dashaEffect: CareerDashaActivationEffect;
+
+  /** C9 resolution state is kept separate from the compatibility effect projection. */
+  readonly dashaResolutionStatus?: DashaHierarchyResolutionStatus;
+
+  /** Full canonical C9 result retained for downstream projections and diagnostics. */
+  readonly dashaHierarchy?: CareerDashaActivationHierarchy;
 
   readonly dashaDirection: CareerFinalDirection;
 

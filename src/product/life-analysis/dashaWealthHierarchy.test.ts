@@ -53,29 +53,30 @@ describe('D07-C: Wealth Dasha Hierarchy Synthesis', () => {
     const fortune = result.dimensions.find((d) => d.dimension === 'FORTUNE')!;
     const spec = result.dimensions.find((d) => d.dimension === 'SPECULATION')!;
 
-    // Accumulation: MD=ACTIVATES, AD=CHALLENGES, PD=ACTIVATES -> PARTIALLY_ACTIVATES
+    // This legacy adapter has no approved row for an ACTIVATES MD.
     expect(accum.primary).toBe('ACTIVATES');
     expect(accum.modifier).toBe('CHALLENGES');
     expect(accum.trigger).toBe('ACTIVATES');
-    expect(accum.overallEffect).toBe('PARTIALLY_ACTIVATES');
+    expect(accum.overallEffect).toBeNull();
+    expect(accum.resolutionStatus).toBe('NOT_ASSESSED');
 
     // Gains: MD=ACTIVATES, AD=ACTIVATES, PD=ACTIVATES -> ACTIVATES
     expect(gains.primary).toBe('ACTIVATES');
     expect(gains.modifier).toBe('ACTIVATES');
     expect(gains.trigger).toBe('ACTIVATES');
-    expect(gains.overallEffect).toBe('ACTIVATES');
+    expect(gains.overallEffect).toBeNull();
 
     // Fortune: MD=ACTIVATES, AD=ACTIVATES, PD=CHALLENGES -> ACTIVATES (PD cannot flip MD+AD)
     expect(fortune.primary).toBe('ACTIVATES');
     expect(fortune.modifier).toBe('ACTIVATES');
     expect(fortune.trigger).toBe('CHALLENGES');
-    expect(fortune.overallEffect).toBe('ACTIVATES');
+    expect(fortune.overallEffect).toBeNull();
 
     // Speculation: MD=CHALLENGES, AD=CHALLENGES, PD=ACTIVATES -> CHALLENGES (PD cannot flip MD+AD)
     expect(spec.primary).toBe('CHALLENGES');
     expect(spec.modifier).toBe('CHALLENGES');
     expect(spec.trigger).toBe('ACTIVATES');
-    expect(spec.overallEffect).toBe('CHALLENGES');
+    expect(spec.overallEffect).toBeNull();
 
     expect(result.evidenceIds).toEqual([
       'WEALTH-MD-1',
@@ -120,7 +121,8 @@ describe('D07-C: Wealth Dasha Hierarchy Synthesis', () => {
       expect(dim.primary).toBe('ACTIVATES');
       expect(dim.modifier).toBe('INSUFFICIENT_DATA');
       expect(dim.trigger).toBe('INSUFFICIENT_DATA');
-      expect(dim.overallEffect).toBe('ACTIVATES');
+      expect(dim.overallEffect).toBeNull();
+      expect(dim.resolutionStatus).toBe('NOT_ASSESSED');
     }
   });
 
@@ -164,7 +166,7 @@ describe('D07-C: Wealth Dasha Hierarchy Synthesis', () => {
     expect(result.summary).toContain('JUPITER');
     expect(result.summary).toContain('VENUS');
     expect(result.summary).toContain('MERCURY');
-    expect(result.summary).toContain('Accumulation: Activates');
-    expect(result.summary).toContain('Gains: Activates');
+    expect(result.summary).toContain('Accumulation: Not Assessed');
+    expect(result.summary).toContain('Gains: Not Assessed');
   });
 });

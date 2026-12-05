@@ -99,6 +99,8 @@ describe('localVedicRulesEngine', () => {
           ...context.career?.timing,
           hierarchy: {
             ...hierarchy,
+            resolutionStatus: 'RESOLVED',
+            overallEffect: 'PARTIALLY_ACTIVATES',
             primary: {
               ...hierarchy.primary,
               effect: 'CHALLENGES',
@@ -1165,10 +1167,10 @@ describe('localVedicRulesEngine', () => {
               modifier: { level: 'ANTARDASHA', role: 'MODIFIER', planet: Planet.SATURN, effect: 'ACTIVATES' },
               trigger: { level: 'PRATYANTARDASHA', role: 'TRIGGER', planet: Planet.MERCURY, effect: 'CHALLENGES' },
               dimensions: [
-                { dimension: 'ACCUMULATION', primary: 'ACTIVATES', modifier: 'ACTIVATES', trigger: 'ACTIVATES', overallEffect: 'ACTIVATES' },
-                { dimension: 'GAINS', primary: 'ACTIVATES', modifier: 'ACTIVATES', trigger: 'ACTIVATES', overallEffect: 'ACTIVATES' },
-                { dimension: 'FORTUNE', primary: 'ACTIVATES', modifier: 'ACTIVATES', trigger: 'ACTIVATES', overallEffect: 'ACTIVATES' },
-                { dimension: 'SPECULATION', primary: 'CHALLENGES', modifier: 'CHALLENGES', trigger: 'CHALLENGES', overallEffect: 'CHALLENGES' }
+                { dimension: 'ACCUMULATION', primary: 'ACTIVATES', modifier: 'ACTIVATES', trigger: 'ACTIVATES', overallEffect: 'ACTIVATES', resolutionStatus: 'RESOLVED' },
+                { dimension: 'GAINS', primary: 'ACTIVATES', modifier: 'ACTIVATES', trigger: 'ACTIVATES', overallEffect: 'ACTIVATES', resolutionStatus: 'RESOLVED' },
+                { dimension: 'FORTUNE', primary: 'ACTIVATES', modifier: 'ACTIVATES', trigger: 'ACTIVATES', overallEffect: 'ACTIVATES', resolutionStatus: 'RESOLVED' },
+                { dimension: 'SPECULATION', primary: 'CHALLENGES', modifier: 'CHALLENGES', trigger: 'CHALLENGES', overallEffect: 'CHALLENGES', resolutionStatus: 'RESOLVED' }
               ],
               evidenceIds: ['ev-wealth-dim-support', 'ev-wealth-dim-challenge']
             }
@@ -1233,10 +1235,10 @@ describe('localVedicRulesEngine', () => {
               modifier: { level: 'ANTARDASHA', role: 'MODIFIER', planet: Planet.SATURN, effect: 'CHALLENGES' },
               trigger: { level: 'PRATYANTARDASHA', role: 'TRIGGER', planet: Planet.MERCURY, effect: 'ACTIVATES' },
               dimensions: [
-                { dimension: 'ACCUMULATION', primary: 'CHALLENGES', modifier: 'CHALLENGES', trigger: 'CHALLENGES', overallEffect: 'CHALLENGES' },
-                { dimension: 'GAINS', primary: 'CHALLENGES', modifier: 'CHALLENGES', trigger: 'CHALLENGES', overallEffect: 'CHALLENGES' },
-                { dimension: 'FORTUNE', primary: 'CHALLENGES', modifier: 'CHALLENGES', trigger: 'CHALLENGES', overallEffect: 'CHALLENGES' },
-                { dimension: 'SPECULATION', primary: 'ACTIVATES', modifier: 'ACTIVATES', trigger: 'ACTIVATES', overallEffect: 'ACTIVATES' }
+                { dimension: 'ACCUMULATION', primary: 'CHALLENGES', modifier: 'CHALLENGES', trigger: 'CHALLENGES', overallEffect: 'CHALLENGES', resolutionStatus: 'RESOLVED' },
+                { dimension: 'GAINS', primary: 'CHALLENGES', modifier: 'CHALLENGES', trigger: 'CHALLENGES', overallEffect: 'CHALLENGES', resolutionStatus: 'RESOLVED' },
+                { dimension: 'FORTUNE', primary: 'CHALLENGES', modifier: 'CHALLENGES', trigger: 'CHALLENGES', overallEffect: 'CHALLENGES', resolutionStatus: 'RESOLVED' },
+                { dimension: 'SPECULATION', primary: 'ACTIVATES', modifier: 'ACTIVATES', trigger: 'ACTIVATES', overallEffect: 'ACTIVATES', resolutionStatus: 'RESOLVED' }
               ],
               evidenceIds: ['ev-wealth-dim-support-2', 'ev-wealth-dim-challenge-2']
             }
@@ -1294,10 +1296,10 @@ describe('localVedicRulesEngine', () => {
               modifier: { level: 'ANTARDASHA', role: 'MODIFIER', planet: Planet.SATURN, effect: 'ACTIVATES' },
               trigger: { level: 'PRATYANTARDASHA', role: 'TRIGGER', planet: Planet.MERCURY, effect: 'ACTIVATES' },
               dimensions: [
-                { dimension: 'ACCUMULATION', primary: 'ACTIVATES', modifier: 'ACTIVATES', trigger: 'ACTIVATES', overallEffect: 'ACTIVATES' },
-                { dimension: 'GAINS', primary: 'ACTIVATES', modifier: 'ACTIVATES', trigger: 'ACTIVATES', overallEffect: 'ACTIVATES' },
-                { dimension: 'FORTUNE', primary: 'ACTIVATES', modifier: 'ACTIVATES', trigger: 'ACTIVATES', overallEffect: 'ACTIVATES' },
-                { dimension: 'SPECULATION', primary: 'ACTIVATES', modifier: 'ACTIVATES', trigger: 'ACTIVATES', overallEffect: 'ACTIVATES' }
+                { dimension: 'ACCUMULATION', primary: 'ACTIVATES', modifier: 'ACTIVATES', trigger: 'ACTIVATES', overallEffect: 'ACTIVATES', resolutionStatus: 'RESOLVED' },
+                { dimension: 'GAINS', primary: 'ACTIVATES', modifier: 'ACTIVATES', trigger: 'ACTIVATES', overallEffect: 'ACTIVATES', resolutionStatus: 'RESOLVED' },
+                { dimension: 'FORTUNE', primary: 'ACTIVATES', modifier: 'ACTIVATES', trigger: 'ACTIVATES', overallEffect: 'ACTIVATES', resolutionStatus: 'RESOLVED' },
+                { dimension: 'SPECULATION', primary: 'ACTIVATES', modifier: 'ACTIVATES', trigger: 'ACTIVATES', overallEffect: 'ACTIVATES', resolutionStatus: 'RESOLVED' }
               ],
               evidenceIds: ['ev-wealth-all-support']
             }

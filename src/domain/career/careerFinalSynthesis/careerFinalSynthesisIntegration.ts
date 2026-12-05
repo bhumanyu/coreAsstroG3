@@ -620,9 +620,15 @@ export function buildCareerFinalAnalysis(
   }
 
   // Map dasha: use top-level overallDirection from CareerDashaCanonicalAnalysis, fall back to hierarchy
-  const dashaDirection = dasha.overallDirection ?? dasha.hierarchy?.overallDirection;
-  const dashaEffect = dasha.overallEffect ?? dasha.hierarchy?.overallEffect;
-  const dashaStrength: DomainStrength | undefined = dasha.overallStrength ?? dasha.hierarchy?.overallStrength;
+  const dashaDirection = dasha.hierarchy
+    ? dasha.hierarchy.overallDirection
+    : dasha.overallDirection;
+  const dashaEffect = dasha.hierarchy
+    ? dasha.hierarchy.overallEffect
+    : dasha.overallEffect;
+  const dashaStrength: DomainStrength | undefined = dasha.hierarchy
+    ? dasha.hierarchy.overallStrength
+    : dasha.overallStrength;
   const dashaHierarchy: CareerDashaActivationHierarchy | undefined = dasha.hierarchy;
 
   // Map d10: pass d10Effect, d10Direction, d10Strength unchanged
@@ -695,7 +701,8 @@ export function buildCareerFinalAnalysis(
     expressionStrength,
     expressionDirection,
     dashaHierarchy,
-    dashaEffect,
+    dashaEffect: dashaEffect ?? undefined,
+    dashaResolutionStatus: dasha.hierarchy?.resolutionStatus ?? dasha.resolutionStatus,
     dashaDirection,
     dashaStrength,
     d10Effect,

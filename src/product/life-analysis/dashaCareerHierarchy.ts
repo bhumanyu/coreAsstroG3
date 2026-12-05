@@ -34,7 +34,7 @@ export function synthesizeCareerDashaHierarchy(
   ad: CareerTimingActivation,
   pd: CareerTimingActivation
 ): DashaCareerHierarchySynthesis {
-  const { overallEffect, confidence } = combineTimingHierarchy(
+  const hierarchy = combineTimingHierarchy(
     md.effect,
     ad.effect,
     pd.effect
@@ -46,14 +46,20 @@ export function synthesizeCareerDashaHierarchy(
     pd.evidenceIds ?? []
   );
 
-  const summary = buildCareerSummary(md, ad, pd, overallEffect);
+  const summary = buildCareerSummary(
+    md,
+    ad,
+    pd,
+    hierarchy.overallEffect === null
+      ? hierarchy.resolutionStatus.replace(/_/g, ' ')
+      : formatEffectLabel(hierarchy.overallEffect)
+  );
 
   return Object.freeze({
     primary: md,
     modifier: ad,
     trigger: pd,
-    overallEffect,
-    confidence,
+    ...hierarchy,
     evidence,
     evidenceIds,
     summary

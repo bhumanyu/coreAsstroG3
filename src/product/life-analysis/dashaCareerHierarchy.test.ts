@@ -4,7 +4,7 @@ import type { CareerTimingActivation } from '../../domain/career/careerTypes';
 import { Planet } from '../../types';
 
 describe('D07-C: Career Dasha Hierarchy Synthesis', () => {
-  it('synthesizes full agreement across MD, AD, PD into ACTIVATES with high confidence', () => {
+  it('preserves unapproved full-agreement rows as not assessed', () => {
     const md: CareerTimingActivation = {
       period: 'MD',
       planet: Planet.JUPITER,
@@ -29,8 +29,8 @@ describe('D07-C: Career Dasha Hierarchy Synthesis', () => {
 
     const result = synthesizeCareerDashaHierarchy(md, ad, pd);
 
-    expect(result.overallEffect).toBe('ACTIVATES');
-    expect(result.confidence).toBeGreaterThanOrEqual(0.85);
+    expect(result.overallEffect).toBeNull();
+    expect(result.resolutionStatus).toBe('NOT_ASSESSED');
     expect(result.primary).toBe(md);
     expect(result.modifier).toBe(ad);
     expect(result.trigger).toBe(pd);
@@ -77,8 +77,8 @@ describe('D07-C: Career Dasha Hierarchy Synthesis', () => {
     const result = synthesizeCareerDashaHierarchy(md, ad, pd);
 
     // MD + AD established ACTIVATES; PD trigger cannot flip this to CHALLENGES
-    expect(result.overallEffect).toBe('ACTIVATES');
-    expect(result.confidence).toBeLessThan(0.9); // Conflict penalty applied
+    expect(result.overallEffect).toBeNull();
+    expect(result.resolutionStatus).toBe('NOT_ASSESSED');
   });
 
   it('prevents PD trigger from overriding MD+AD established CHALLENGES (PD=ACTIVATES cannot flip MD=CHALLENGES)', () => {
@@ -104,7 +104,8 @@ describe('D07-C: Career Dasha Hierarchy Synthesis', () => {
     const result = synthesizeCareerDashaHierarchy(md, ad, pd);
 
     // MD + AD established CHALLENGES; PD trigger cannot flip to ACTIVATES
-    expect(result.overallEffect).toBe('CHALLENGES');
+    expect(result.overallEffect).toBeNull();
+    expect(result.resolutionStatus).toBe('NOT_ASSESSED');
   });
 
   it('maps conflicting primary (ACTIVATES) and modifier (CHALLENGES) to PARTIALLY_ACTIVATES, never MIXED', () => {
@@ -129,8 +130,8 @@ describe('D07-C: Career Dasha Hierarchy Synthesis', () => {
 
     const result = synthesizeCareerDashaHierarchy(md, ad, pd);
 
-    expect(result.overallEffect).toBe('PARTIALLY_ACTIVATES');
-    expect((result.overallEffect as string)).not.toBe('MIXED');
+    expect(result.overallEffect).toBeNull();
+    expect(result.resolutionStatus).toBe('NOT_ASSESSED');
   });
 
   it('preserves challenge context when MD=CHALLENGES and AD=ACTIVATES resulting in PARTIALLY_ACTIVATES', () => {
@@ -155,7 +156,8 @@ describe('D07-C: Career Dasha Hierarchy Synthesis', () => {
 
     const result = synthesizeCareerDashaHierarchy(md, ad, pd);
 
-    expect(result.overallEffect).toBe('PARTIALLY_ACTIVATES');
+    expect(result.overallEffect).toBeNull();
+    expect(result.resolutionStatus).toBe('UNAVAILABLE');
   });
 
   it('does not force full ACTIVATES if MD was DOES_NOT_ACTIVATE', () => {
@@ -180,7 +182,8 @@ describe('D07-C: Career Dasha Hierarchy Synthesis', () => {
 
     const result = synthesizeCareerDashaHierarchy(md, ad, pd);
 
-    expect(result.overallEffect).toBe('PARTIALLY_ACTIVATES');
+    expect(result.overallEffect).toBeNull();
+    expect(result.resolutionStatus).toBe('NOT_ASSESSED');
   });
 
   it('handles missing or insufficient data cleanly with reduced confidence', () => {
@@ -205,8 +208,8 @@ describe('D07-C: Career Dasha Hierarchy Synthesis', () => {
 
     const result = synthesizeCareerDashaHierarchy(md, ad, pd);
 
-    expect(result.overallEffect).toBe('ACTIVATES');
-    expect(result.confidence).toBeLessThan(0.75);
+    expect(result.overallEffect).toBeNull();
+    expect(result.resolutionStatus).toBe('NOT_ASSESSED');
     expect(result.evidenceIds).toEqual(['EV-MD']);
   });
 
@@ -235,6 +238,6 @@ describe('D07-C: Career Dasha Hierarchy Synthesis', () => {
     expect(result.summary).toContain('JUPITER');
     expect(result.summary).toContain('SATURN');
     expect(result.summary).toContain('MERCURY');
-    expect(result.summary).toContain('Partially Activates');
+    expect(result.summary).toContain('Not Assessed');
   });
 });

@@ -1,10 +1,10 @@
 # CW-01 — Domain Linkage and Role Matrix
 
-**Document-set version:** CW-01 v0.1.0
+**Document-set version:** CW-01 v0.2.0
 **Status:** IMPLEMENTED — APPROVAL PENDING
 **Decision state:** PROPOSED; role decisions remain pending
-**Base SHA:** `d5001562890d32d3b5bd32253f954aeb62de2cb6`
-**Candidate SHA:** PENDING — documentation changes are not committed
+**Base SHA:** `bfc0ad07bbc8538caa80f6bc6079b9ebc4a77649`
+**Candidate SHA:** PENDING — implementation is uncommitted
 **Prepared:** 2026-12-05
 
 This is an inventory and proposal, not an approved astrological role catalogue. No role in this document is currently approved for CW-01 production use.
