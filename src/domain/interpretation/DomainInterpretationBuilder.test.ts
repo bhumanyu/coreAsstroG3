@@ -574,6 +574,26 @@ describe('projectDomainInterpretationForAi', () => {
       ...validC11,
       finalStatus: 'GARBAGE'
     })).toBe(false);
+
+    const malformedArrays: unknown[] = [
+      {
+        ...validC11,
+        confidenceCoverage: { ...validC11.confidenceCoverage, missingRequiredLayers: ['BOGUS_LAYER'] }
+      },
+      {
+        ...validC11,
+        confidenceCoverage: { ...validC11.confidenceCoverage, missingSupportingLayers: [17] }
+      },
+      {
+        ...validC11,
+        confidenceCoverage: { ...validC11.confidenceCoverage, missingOptionalLayers: ['BOGUS_LAYER'] }
+      },
+      { ...validC11, strongestExpressions: ['NOT_A_MODE'] },
+      { ...validC11, challengedExpressions: [false] }
+    ];
+    for (const malformed of malformedArrays) {
+      expect(isCareerFinalSynthesisResult(malformed)).toBe(false);
+    }
   });
 
   it('creates clean AI projection preserving boundaries', () => {

@@ -124,8 +124,14 @@ export function isCareerFinalSynthesisResult(
     !isOneOf((obj.confidenceCoverage as Record<string, unknown>).provenance, CAREER_CONFIDENCE_PROVENANCE) ||
     !Array.isArray((obj.confidenceCoverage as Record<string, unknown>).layers) ||
     !Array.isArray((obj.confidenceCoverage as Record<string, unknown>).missingRequiredLayers) ||
+    !((obj.confidenceCoverage as Record<string, unknown>).missingRequiredLayers as unknown[])
+      .every(layer => isOneOf(layer, CAREER_CONFIDENCE_LAYERS)) ||
     !Array.isArray((obj.confidenceCoverage as Record<string, unknown>).missingSupportingLayers) ||
+    !((obj.confidenceCoverage as Record<string, unknown>).missingSupportingLayers as unknown[])
+      .every(layer => isOneOf(layer, CAREER_CONFIDENCE_LAYERS)) ||
     !Array.isArray((obj.confidenceCoverage as Record<string, unknown>).missingOptionalLayers) ||
+    !((obj.confidenceCoverage as Record<string, unknown>).missingOptionalLayers as unknown[])
+      .every(layer => isOneOf(layer, CAREER_CONFIDENCE_LAYERS)) ||
     !Array.isArray(obj.confidenceReasons) ||
     !isOneOf(obj.natalDirection, CAREER_FINAL_DIRECTIONS) ||
     !isOneOf(obj.natalStrength, CAREER_FINAL_STRENGTHS) ||
@@ -139,7 +145,9 @@ export function isCareerFinalSynthesisResult(
     !isOneOf(obj.currentPressure, CAREER_PRESSURE_LEVELS) ||
     !Array.isArray(obj.expressions) ||
     !Array.isArray(obj.strongestExpressions) ||
+    !(obj.strongestExpressions as unknown[]).every(mode => isOneOf(mode, CAREER_MANIFESTATION_MODES)) ||
     !Array.isArray(obj.challengedExpressions) ||
+    !(obj.challengedExpressions as unknown[]).every(mode => isOneOf(mode, CAREER_MANIFESTATION_MODES)) ||
     !Array.isArray(obj.conflicts) ||
     !Array.isArray(obj.evidenceIds) ||
     !Array.isArray(obj.sourceIds) ||
