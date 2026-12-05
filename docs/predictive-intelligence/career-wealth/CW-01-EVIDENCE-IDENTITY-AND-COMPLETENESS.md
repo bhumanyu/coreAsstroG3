@@ -1,0 +1,98 @@
+# CW-01 — Evidence Identity and Completeness
+
+**Document-set version:** CW-01 v0.1.0
+**Status:** IMPLEMENTED — APPROVAL PENDING
+**Decision state:** PROPOSED; identity/completeness decisions remain pending
+**Base SHA:** `d5001562890d32d3b5bd32253f954aeb62de2cb6`
+**Candidate SHA:** PENDING — documentation changes are not committed
+**Prepared:** 2026-12-05
+
+This document defines proposed identity boundaries and assessment states for owner review. The names below are contract vocabulary only; this PR adds no types to `src/`.
+
+## 1. Four distinct identities
+
+| Identity | Meaning | Required handling |
+|---|---|---|
+| **Canonical period identity** | The actual MD/AD/PD node and interval from the canonical engine/report. | Preserve level, planet, start, end, and parent-child relation where supplied. Never recalculate dates or invent an ID. |
+| **Semantic evidence identity** | The identity of one semantic fact within one domain/period assessment. | Carry an `identityKey` whose source and construction are approved; same semantic fact may have multiple occurrences. |
+| **Source occurrence identity** | A particular source record occurrence that supports the semantic fact. | Preserve actual `sourceIds`; distinct occurrences remain distinct. A generated semantic key is not a source occurrence ID. |
+| **Rule identity/version** | The actual producer rule and rule/source version that supports the assertion. | Preserve actual `ruleIds` and `sourceVersion`; generated strings, labels, or identity keys are not rule IDs. |
+
+Domain identity is an additional namespace boundary: every evidence reference is `CAREER` or `WEALTH`. Cross-domain reuse is prohibited.
+
+## 2. Canonical period reference
+
+The conceptual `CanonicalDashaPeriodReference` carries:
+
+| Field | Contract |
+|---|---|
+| `level` | Canonical `MD`, `AD`, or `PD`; must match the source node. |
+| `planet` | Actual canonical Dasha lord; do not infer it from labels or other periods. |
+| `start`, `end` | Exact source interval strings; preserve unchanged. |
+| `sourcePeriodId` | Optional pass-through only if the upstream canonical producer supplies it. Never fabricate one. |
+| `parentSourcePeriodId` | Optional pass-through only if supplied and validated against the canonical parent node. Never synthesize one. |
+
+At the current source baseline, canonical Dasha interpretation nodes expose planet and intervals but no stable `id`. A missing `sourcePeriodId` therefore stays missing. The product layer's encoded selected-period identifier is a selection key, not a source period ID, evidence ID, or rule ID.
+
+## 3. Dasha evidence reference
+
+The conceptual `DashaEvidenceReference` carries:
+
+| Field | Contract |
+|---|---|
+| `identityKey` | Approved semantic identity only; not an occurrence ID. |
+| `sourceIds` | Actual producer/source occurrence IDs; preserve all distinct occurrences. |
+| `ruleIds` | Actual source rule IDs; no generated C9 strings or display labels. |
+| `sourceVersion` | Actual producer/rule catalogue revision when supplied. Missing version remains visible. |
+| `domain` | Exactly one of `CAREER` or `WEALTH`. |
+
+Any necessary missing-field diagnostic must name the missing provenance component. Evidence that lacks rule or source provenance cannot be silently upgraded to complete or assigned a guessed value.
+
+## 4. Existing Career C9 identity limitations
+
+The current C9 implementation documents that C5 relevance and C6 condition evidence IDs are not exposed upstream. It emits empty relevance/condition ID arrays and currently constructs C9 evidence keys from level/planet/role/direction and uses some generated keys as `sourceIds` and `activationRuleIds`. `CareerDashaCanonicalEvidence.identityKey` omits source period identity, and its occurrence `id` is derived from that key plus effect. These strings are existing implementation artifacts, not valid substitutes for upstream source occurrence IDs, rule IDs, or canonical period IDs.
+
+The existing natal-root resolver also parses identity-key strings and legacy participant slots. That bridge is a known limitation; CW-01 MUST NOT extend it as a new evidence inference rule. C8 expression occurrence IDs may be preserved where actually supplied. No other absent C5/C6 source identity is to be fabricated.
+
+## 5. Completeness and effect are separate
+
+Proposed assessment-completeness vocabulary:
+
+- `FULL`: all required evidence families for the approved role/level were available and evaluated.
+- `PARTIAL`: an assessment ran, but one or more required families were incomplete or degraded; preserve which evidence was usable and which was not.
+- `UNAVAILABLE`: the assessment could not be performed because a required producer/capability did not provide evaluable evidence.
+
+These are not effect values. A `FULL` assessment can resolve to any approved `TimingActivationEffect`, including `DOES_NOT_ACTIVATE` or `CHALLENGES`. Missing assessment is not a completed neutral result. The current effect vocabulary remains unchanged. Career's `activationEligibility` remains `DIRECT | CONDITIONAL_ASPECT | NONE`; it does not replace completeness.
+
+Preserve the existing C6 completeness rule: a complete producer that resolves to an empty set is resolved-empty, not missing. Conversely, absent or unavailable producer output is not an empty, fully assessed set. C6's current completeness semantics and CW-05D Career-only qualified-aspect policy remain intact.
+
+## 6. CW-00 state semantics
+
+| State | Use |
+|---|---|
+| `MISSING` | A required source/period was absent. Identify it; do not infer a negative or neutral finding. |
+| `INSUFFICIENT_DATA` | Some input exists but fails approved identity, completeness, quality, or eligibility criteria. Preserve usable evidence and reason. |
+| `UNAVAILABLE` | A producer/capability cannot provide an evaluable result, including intentionally unavailable D2. Do not replace with zero or neutral. |
+| `BLOCKED` | Evaluation/activation is gated by pending approval, validation, or dependency. This is not a chart-level adverse result. |
+| `NOT_ASSESSED` | No approved rule/role assessed the question. Make no conclusion. |
+
+`NOT_LINKED` is not a substitute for any of the states above. It is permissible only after a complete, available, approved linkage assessment has been performed and no qualifying domain link is found. `PARTIAL`, `UNRESOLVED`, `CONFLICTING`, and `NEUTRAL` may be used only as defined by an approved domain contract.
+
+Never collapse:
+
+- missing → not linked;
+- unavailable → zero or neutral;
+- blocked → adverse;
+- not assessed → insufficient data;
+- repeated occurrences → independent evidence;
+- same semantic identity → same occurrence;
+- one domain's evidence → another domain's evidence.
+
+## 7. Conflict, determinism, and confidence
+
+- Preserve all materially contradictory evidence and its source/rule references. Without an approved deterministic conflict rule, report unresolved/conflicting assessment and do not manufacture an activation effect.
+- Deduplicate semantic facts only by approved semantic identity. Do not discard distinct source occurrences.
+- Results must be deterministic and immutable; period and evidence ordering must be specified by the approved producer contract.
+- No numeric confidence is introduced. The proposed `ConfidenceAssessmentState` is exactly `NOT_ASSESSED | BLOCKED` until an approved confidence contract exists. Existing numeric legacy confidence is non-authoritative and must not be copied into this contract.
+
+The seven identity/completeness decisions and approval receipts are tracked in the [Decision Record](CW-01-DECISION-RECORD.md); validation is in the [CW-01B Validation Report](CW-01B-VALIDATION-REPORT.md).
