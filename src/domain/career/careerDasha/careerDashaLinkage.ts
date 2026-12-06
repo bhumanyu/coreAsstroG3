@@ -204,6 +204,33 @@ function addC5Evidence(
   }
 
   const c5Occurrences = context.evidenceOccurrences ?? [];
+  if (c5Occurrences.some(occurrence =>
+    occurrence.identityDiagnostic === 'DUPLICATE_OCCURRENCE_ID'
+  )) {
+    accumulator.diagnostics.add('CAREER_LINKAGE_SOURCE_OCCURRENCE_ID_DUPLICATE');
+  }
+  const generatedOccurrenceCounts = new Map<string, number>();
+  const identityCandidates = [
+    ...c5Occurrences.filter(occurrence => occurrence.kind !== 'ASPECT')
+      .map(occurrence => occurrence.occurrenceId),
+    ...(context.careerHouseAspects ?? []).map(aspect => aspect.occurrenceId)
+  ];
+  for (const id of identityCandidates) {
+    if (id?.startsWith('C5:') || id?.startsWith('C6:')) {
+      generatedOccurrenceCounts.set(id, (generatedOccurrenceCounts.get(id) ?? 0) + 1);
+    }
+  }
+  const uniqueOccurrenceId = (id: string | undefined): string | undefined => {
+    if (!hasRecordedOccurrenceId(id)) return undefined;
+    if (
+      (id.startsWith('C5:') || id.startsWith('C6:')) &&
+      generatedOccurrenceCounts.get(id) !== 1
+    ) {
+      accumulator.diagnostics.add('CAREER_LINKAGE_SOURCE_OCCURRENCE_ID_DUPLICATE');
+      return undefined;
+    }
+    return id;
+  };
   const matchingOccurrences = (
     kind: NonNullable<CareerPlanetaryRelevanceContext['evidenceOccurrences']>[number]['kind'],
     house?: number
@@ -213,7 +240,7 @@ function addC5Evidence(
 
   for (const house of context.ruledHouses) {
     const occurrenceIds = matchingOccurrences('LORDSHIP', house)
-      .map(occurrence => occurrence.occurrenceId);
+      .map(occurrence => uniqueOccurrenceId(occurrence.occurrenceId));
     for (const sourceOccurrenceId of occurrenceIds.length > 0 ? occurrenceIds : [undefined]) {
       evidenceFor(
         accumulator,
@@ -229,7 +256,7 @@ function addC5Evidence(
 
   if (context.occupiedHouse !== undefined) {
     const occurrenceIds = matchingOccurrences('OCCUPANCY', context.occupiedHouse)
-      .map(occurrence => occurrence.occurrenceId);
+      .map(occurrence => uniqueOccurrenceId(occurrence.occurrenceId));
     for (const sourceOccurrenceId of occurrenceIds.length > 0 ? occurrenceIds : [undefined]) {
       evidenceFor(
         accumulator,
@@ -256,7 +283,7 @@ function addC5Evidence(
         'C5_QUALIFIED_ASPECT',
         catalogue,
         approvals,
-        { house: 10, aspect, sourceOccurrenceId: aspect.occurrenceId }
+        { house: 10, aspect, sourceOccurrenceId: uniqueOccurrenceId(aspect.occurrenceId) }
       );
     }
   }
@@ -265,7 +292,7 @@ function addC5Evidence(
   if (yogaOccurrences.length > 0) {
     for (const occurrence of yogaOccurrences) {
       evidenceFor(accumulator, 'C5', 'YOGA', 'C5_YOGA', catalogue, approvals, {
-        sourceOccurrenceId: occurrence.occurrenceId
+        sourceOccurrenceId: uniqueOccurrenceId(occurrence.occurrenceId)
       });
     }
   } else if (context.careerYogaParticipation) {
@@ -276,7 +303,7 @@ function addC5Evidence(
   if (karakaOccurrences.length > 0) {
     for (const occurrence of karakaOccurrences) {
       evidenceFor(accumulator, 'C5', 'NATURAL_KARAKA', 'C5_NATURAL_KARAKA', catalogue, approvals, {
-        sourceOccurrenceId: occurrence.occurrenceId
+        sourceOccurrenceId: uniqueOccurrenceId(occurrence.occurrenceId)
       });
     }
   } else if (context.naturalCareerKaraka) {
@@ -386,6 +413,9 @@ function addC7Candidates(
 
   setFamilyCoverage(accumulator, 'C7_LORD_RELATIONSHIP', 'ASSESSED');
   for (const relationship of relationships) {
+    if (relationship.identityDiagnostic === 'DUPLICATE_OCCURRENCE_ID') {
+      accumulator.diagnostics.add('CAREER_LINKAGE_SOURCE_OCCURRENCE_ID_DUPLICATE');
+    }
     if (relationship.lordA === planet || relationship.lordB === planet) {
       const relatedPlanet = relationship.lordA === planet
         ? relationship.lordB

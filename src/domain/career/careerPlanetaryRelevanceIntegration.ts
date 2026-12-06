@@ -252,20 +252,71 @@ function c5OccurrenceId(
   return `C5:${kind}:${JSON.stringify(identity)}`;
 }
 
-function hasRecordedOccurrenceId(value: string | undefined): value is string {
+export interface CareerRelevanceOccurrenceCandidate {
+  readonly occurrence: CareerPlanetaryRelevanceEvidenceOccurrence;
+  readonly generatedId: string;
+  readonly suppliedId?: string;
+}
+
+function isRecordedOccurrenceId(value: string | undefined): value is string {
   return value !== undefined &&
     value.trim().length > 0 &&
     value.trim() !== 'NOT_RECORDED';
 }
 
+export function dropCollidingGeneratedIds(
+  candidates: readonly CareerRelevanceOccurrenceCandidate[],
+  generatedPrefix: string
+): readonly CareerPlanetaryRelevanceEvidenceOccurrence[] {
+  const generatedCounts = new Map<string, number>();
+  const suppliedCounts = new Map<string, number>();
+  const emittedIdCounts = new Map<string, number>();
+  for (const candidate of candidates) {
+    if (candidate.generatedId.startsWith(generatedPrefix)) {
+      generatedCounts.set(
+        candidate.generatedId,
+        (generatedCounts.get(candidate.generatedId) ?? 0) + 1
+      );
+    }
+    if (isRecordedOccurrenceId(candidate.suppliedId)) {
+      suppliedCounts.set(
+        candidate.suppliedId,
+        (suppliedCounts.get(candidate.suppliedId) ?? 0) + 1
+      );
+    }
+    const emittedId = candidate.suppliedId ?? candidate.generatedId;
+    emittedIdCounts.set(emittedId, (emittedIdCounts.get(emittedId) ?? 0) + 1);
+  }
+
+  return Object.freeze(candidates.map(candidate => {
+    const { occurrence, generatedId, suppliedId } = candidate;
+    const emittedId = suppliedId ?? generatedId;
+    const suppliedIdCollision = isRecordedOccurrenceId(suppliedId) &&
+      suppliedCounts.get(suppliedId) !== 1;
+    const generatedIdCollision = !isRecordedOccurrenceId(suppliedId) &&
+      generatedId.startsWith(generatedPrefix) &&
+      generatedCounts.get(generatedId) !== 1;
+    const emittedIdCollision = emittedIdCounts.get(emittedId) !== 1;
+    if (suppliedIdCollision || generatedIdCollision || emittedIdCollision) {
+      const { occurrenceId: _collision, ...unidentified } = occurrence;
+      return Object.freeze({
+        ...unidentified,
+        identityDiagnostic: 'DUPLICATE_OCCURRENCE_ID' as const
+      });
+    }
+
+    return occurrence;
+  }));
+}
+
 function getCareerYogaOccurrences(
   horoscope: Horoscope,
   planet: Planet
-): readonly CareerPlanetaryRelevanceEvidenceOccurrence[] {
+): readonly CareerRelevanceOccurrenceCandidate[] {
   const yogas = horoscope.yogas?.yogas;
   if (!yogas) return Object.freeze([]);
 
-  const candidates: CareerPlanetaryRelevanceEvidenceOccurrence[] = [];
+  const candidates: CareerRelevanceOccurrenceCandidate[] = [];
   for (const yoga of yogas) {
     if (!yoga.planets.includes(planet)) continue;
 
@@ -273,14 +324,15 @@ function getCareerYogaOccurrences(
       item.planets.includes(planet)
     );
     if (participatingEvidence.length === 0) {
+      const generatedId = c5OccurrenceId('YOGA', [
+        yoga.type,
+        [...yoga.planets].sort().join(','),
+        yoga.houses.map(house => house ?? null).join(','),
+        yoga.relationship ?? null
+      ]);
       candidates.push(Object.freeze({
-        kind: 'YOGA',
-        occurrenceId: c5OccurrenceId('YOGA', [
-          yoga.type,
-          [...yoga.planets].sort().join(','),
-          yoga.houses.map(house => house ?? null).join(','),
-          yoga.relationship ?? null
-        ])
+        generatedId,
+        occurrence: Object.freeze({ kind: 'YOGA', occurrenceId: generatedId })
       }));
       continue;
     }
@@ -290,36 +342,29 @@ function getCareerYogaOccurrences(
         evidence.sourceOccurrenceId,
         evidence.occurrenceId,
         evidence.evidenceId
-      ].find(hasRecordedOccurrenceId);
+      ].find(isRecordedOccurrenceId);
+      const generatedId = c5OccurrenceId('YOGA', [
+        yoga.type,
+        evidence.ruleId,
+        evidence.evidenceType ?? null,
+        [...evidence.planets].sort().join(','),
+        evidence.houses.map(house => house ?? null).join(','),
+        evidence.relationship ?? null,
+        evidence.house ?? null,
+        evidence.planet ?? null
+      ]);
       candidates.push(Object.freeze({
-        kind: 'YOGA',
-        occurrenceId: sourceOccurrenceId ?? c5OccurrenceId('YOGA', [
-          yoga.type,
-          evidence.ruleId,
-          evidence.evidenceType ?? null,
-          [...evidence.planets].sort().join(','),
-          evidence.houses.map(house => house ?? null).join(','),
-          evidence.relationship ?? null,
-          evidence.house ?? null,
-          evidence.planet ?? null
-        ])
+        generatedId,
+        ...(sourceOccurrenceId ? { suppliedId: sourceOccurrenceId } : {}),
+        occurrence: Object.freeze({
+          kind: 'YOGA',
+          occurrenceId: sourceOccurrenceId ?? generatedId
+        })
       }));
     }
   }
 
-  const generatedIds = candidates
-    .flatMap(item =>
-      item.occurrenceId?.startsWith('C5:YOGA:') ? [item.occurrenceId] : []
-    );
-  const generatedCounts = new Map<string, number>();
-  for (const id of generatedIds) generatedCounts.set(id, (generatedCounts.get(id) ?? 0) + 1);
-
-  return Object.freeze(candidates.map(item =>
-    item.occurrenceId?.startsWith('C5:YOGA:') &&
-      generatedCounts.get(item.occurrenceId) !== 1
-      ? Object.freeze({ kind: item.kind })
-      : item
-  ));
+  return Object.freeze(candidates);
 }
 
 export function buildCareerPlanetaryRelevanceContext(
@@ -334,32 +379,55 @@ export function buildCareerPlanetaryRelevanceContext(
     getCareerHouseAspectDetails(horoscope, planet);
   const careerRelationshipPlanets = getCareerRelationshipPlanets(structural, planet);
   const careerYogaParticipation = hasCareerYogaParticipation(horoscope, planet);
-  const evidenceOccurrences: CareerPlanetaryRelevanceEvidenceOccurrence[] = [
-    ...ruledHouses.map(house => Object.freeze({
-      kind: 'LORDSHIP' as const,
-      house,
-      occurrenceId: c5OccurrenceId('LORDSHIP', [planet, house])
-    })),
-    ...(occupiedHouse !== undefined
-      ? [Object.freeze({
-          kind: 'OCCUPANCY' as const,
-          house: occupiedHouse,
-          occurrenceId: c5OccurrenceId('OCCUPANCY', [planet, occupiedHouse])
-        })]
-      : []),
+  const lordshipCandidates: CareerRelevanceOccurrenceCandidate[] = ruledHouses.map(house => {
+    const generatedId = c5OccurrenceId('LORDSHIP', [planet, house]);
+    return Object.freeze({
+      generatedId,
+      occurrence: Object.freeze({ kind: 'LORDSHIP' as const, house, occurrenceId: generatedId })
+    });
+  });
+  const occupancyCandidates: CareerRelevanceOccurrenceCandidate[] = [];
+  if (occupiedHouse !== undefined) {
+    const generatedId = c5OccurrenceId('OCCUPANCY', [planet, occupiedHouse]);
+    occupancyCandidates.push(Object.freeze({
+      generatedId,
+      occurrence: Object.freeze({
+        kind: 'OCCUPANCY' as const,
+        house: occupiedHouse,
+        occurrenceId: generatedId
+      })
+    }));
+  }
+  const yogaCandidates = getCareerYogaOccurrences(horoscope, planet);
+  // This key labels a rule-derived fact; it is not a source occurrence identity.
+  const naturalKarakaCandidates: CareerRelevanceOccurrenceCandidate[] = [];
+  if (isCareerNaturalKaraka(planet, false)) {
+    const generatedId = c5OccurrenceId('NATURAL_KARAKA', [planet]);
+    naturalKarakaCandidates.push(Object.freeze({
+      generatedId,
+      occurrence: Object.freeze({
+        kind: 'NATURAL_KARAKA' as const,
+        occurrenceId: generatedId
+      })
+    }));
+  }
+  const safeC5Occurrences = dropCollidingGeneratedIds([
+    ...lordshipCandidates,
+    ...occupancyCandidates,
+    ...yogaCandidates,
+    ...naturalKarakaCandidates
+  ], 'C5:');
+  const evidenceOccurrences = Object.freeze([
+    ...safeC5Occurrences.filter(item => item.kind === 'LORDSHIP'),
+    ...safeC5Occurrences.filter(item => item.kind === 'OCCUPANCY'),
     ...(careerHouseAspects ?? []).map(aspect => Object.freeze({
       kind: 'ASPECT' as const,
       house: aspect.targetHouse,
       ...(aspect.occurrenceId ? { occurrenceId: aspect.occurrenceId } : {})
     })),
-    ...getCareerYogaOccurrences(horoscope, planet),
-    ...(isCareerNaturalKaraka(planet, false)
-      ? [Object.freeze({
-          kind: 'NATURAL_KARAKA' as const,
-          occurrenceId: c5OccurrenceId('NATURAL_KARAKA', [planet])
-        })]
-      : [])
-  ];
+    ...safeC5Occurrences.filter(item => item.kind === 'YOGA'),
+    ...safeC5Occurrences.filter(item => item.kind === 'NATURAL_KARAKA')
+  ]);
 
   return Object.freeze({
     planet,
@@ -372,7 +440,7 @@ export function buildCareerPlanetaryRelevanceContext(
     explicitCareerRelevant: false,
     careerHouseAspects,
     careerAspectFeedAvailability,
-    evidenceOccurrences: Object.freeze(evidenceOccurrences)
+    evidenceOccurrences
   });
 }
 

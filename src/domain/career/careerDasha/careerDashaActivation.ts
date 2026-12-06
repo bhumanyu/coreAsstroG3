@@ -533,6 +533,9 @@ function buildActivationEvidence(
       relevanceEvidenceIds,
       conditionEvidenceIds,
       expressionEvidenceIds: sortedExpressionEvidenceIds,
+      ...(mechanismSourceEvidenceIds.length > 0
+        ? { mechanismSourceEvidenceIds }
+        : {}),
       activationRuleIds: mechanismRuleIds,
       sourceIds: Object.freeze([
         ...new Set([

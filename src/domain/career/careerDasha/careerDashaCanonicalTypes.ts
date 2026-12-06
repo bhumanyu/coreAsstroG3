@@ -10,6 +10,7 @@ import type { DashaLordRelationshipAssessment } from '../../reasoning/dashaRelat
 import type {
   CareerDashaActivationHierarchy,
   CareerDashaActivationEvidence,
+  CareerDashaEvidenceRole,
   CareerDashaActivationDiagnosticCode,
   CareerDashaEvidenceBasis,
   CareerDashaTiming
@@ -89,7 +90,19 @@ export interface CareerDashaCanonicalEvidence {
   readonly direction: ReasoningDirection;
   readonly strength: DomainStrength;
   readonly statement: string;
+  /** Aggregate producer/source occurrence IDs, not row-level attribution. */
   readonly sourceIds: readonly string[];
+  /** Source occurrence IDs grouped by the activation evidence row they support. */
+  readonly sourceIdsByEvidenceRole?: Readonly<
+    Partial<Record<CareerDashaEvidenceRole, readonly string[]>>
+  >;
+  /** Producer/source occurrence IDs grouped by the evidence category they support. */
+  readonly sourceIdsByCategory?: Readonly<{
+    relevance: readonly string[];
+    condition: readonly string[];
+    expression: readonly string[];
+    mechanism: readonly string[];
+  }>;
   readonly provenance: CareerDashaCanonicalProvenance;
   readonly conditionAssessment?: CareerPlanetaryConditionAssessment;
   readonly afflictionAssessed?: boolean;

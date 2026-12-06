@@ -274,6 +274,7 @@ These focused checks validate the implementation contract only; they do not esta
 
 **Validation base SHA:** `91ca09447dea8536fd9192bfb7f24ebab10c33f1`
 **Implementation candidate SHA:** `cf93f6a43d7865687bea93ca2d90a83da7f76bf5`
+**Latest correction candidate SHA:** `f956a5350d62f43b1082a7be30177654853dd37a`
 **Branch:** `cw-01-r1-source-occurrence-ids`
 **Status:** IMPLEMENTED AND LOCALLY VALIDATED; PR creation and owner approval remain pending.
 
@@ -296,6 +297,66 @@ This section supersedes the earlier C5/C6/C7 occurrence-ID gap statements in §�
 | Diff hygiene | **EXECUTED — PASS:** `git diff --check`, exit code 0 before the implementation commit. |
 | Exact tested implementation revision | **RECORDED:** `cf93f6a43d7865687bea93ca2d90a83da7f76bf5`, parent `91ca09447dea8536fd9192bfb7f24ebab10c33f1`. |
 | Full standard suite, production build, browser/UI acceptance | **NOT_RUN** for R1. |
-| PR/workflows, owner approval, predictive validation | **NOT_RUN / PENDING.** No PR was created; owner approval and predictive validation are outside this source-identity implementation. |
+| PR/workflows, owner approval, predictive validation | **PR #88 merged** at `30646843a1296a929b6fefc01fd0b67040351212`. Owner approval and predictive validation are outside this source-identity implementation. |
 
 These results validate the selected engineering paths only. They do not approve any linkage rule or establish predictive validity.
+
+### R1 correction follow-up — collision-safe identity and row provenance
+
+**Validation base SHA:** `30646843a1296a929b6fefc01fd0b67040351212`
+**Implementation candidate SHA:** `f956a5350d62f43b1082a7be30177654853dd37a`
+
+#### Semantic keys versus occurrence identities
+
+A deterministic content/semantic key identifies a tuple of fact fields; by itself it does not prove that the source contained only one occurrence of that tuple. Such a key is treated as an occurrence identity only when the producer guarantees tuple uniqueness or the produced batch has been checked for collisions. Repeated generated keys are stripped from every colliding record, which remains in the output without an occurrence ID.
+
+- **C5:** The current context builder reads each canonical house set once and one occupied house per planet; tuple uniqueness is not relied on as the contract. `guardCareerRelevanceOccurrenceCollisions` detects repeated generated lordship/occupancy tuples and removes those IDs while retaining both facts.
+- **C6:** `analyzeNatalGrahaDrishti` emits at most one record for each ordered source-planet/target-planet pair in its computed report. Hand-built or normalized reports do not inherit that guarantee; `aspectInfluence.ts` detects repeated generated C6 tuples in each resolved batch and removes their IDs.
+- **C7:** The source contract does not guarantee tuple uniqueness. The batch interpreter retains identical relationship records and removes a shared generated C7 ID from each collision. No sequence number or timestamp is used to distinguish them.
+
+#### C9 attribution and absent-provenance behavior
+
+`CareerDashaCanonicalEvidence.sourceIdsByEvidenceRole` now preserves the actual occurrence IDs by activation evidence role. The existing aggregate `sourceIds` projection remains for compatibility; the role map prevents relevance rows from being mistaken as supported by condition-only IDs. Mechanism source IDs and rule IDs are supplied only in the mechanism-aware path. In the normal path, the role map and `ruleIds` are omitted rather than empty-claimed; the required compatibility `sourceIds` array remains empty when no source IDs exist. Absent source IDs are not synthesized.
+
+| Category | State and evidence |
+|---|---|
+| Focused identity, linkage, C9 attribution, and Career convergence tests | **EXECUTED — PASS:** 7 files, 360 tests passed. Command: `npx vitest run --config vitest.standard.config.ts src/domain/career/careerPlanetaryRelevanceIntegration.test.ts src/engine/planetaryInfluence/__tests__/planetaryInfluenceMatrix.test.ts src/domain/career/careerLordRelationshipSemantics.test.ts src/domain/career/careerNatalConvergence.test.ts src/domain/career/careerDasha/careerDashaLinkage.test.ts src/domain/career/careerDasha/careerDashaActivation.test.ts src/domain/career/careerDasha/careerDashaIntegration.test.ts`. Includes identical and distinct C5/C6/C7 tuples, mixed identified/unidentified linkage occurrences, role-level C9 attribution, and mechanism-aware versus normal-path provenance. |
+| Type-check | **EXECUTED — PASS:** `npx tsc --noEmit`, exit code 0. |
+| Diff hygiene | **EXECUTED — PASS:** `git diff --check`, exit code 0 before the implementation commit. |
+| Exact tested implementation revision | **RECORDED:** `f956a5350d62f43b1082a7be30177654853dd37a`, parent `30646843a1296a929b6fefc01fd0b67040351212`. |
+| Full standard suite, production build, browser/UI acceptance | **NOT_RUN** for this correction follow-up. |
+| PR/workflows, owner approval, predictive validation | **NOT_RUN / PENDING.** |
+
+These focused results validate collision and provenance handling only. They do not establish owner approval or predictive validity.
+
+## 14. CW-01-R1A — chart-scoped occurrence identity and C9 category provenance
+
+**Validation base SHA:** `314aba7ffa6cc7296c9f6c1fc7dd9170c33c2b96`
+
+**Implementation SHA:** `5fd63e960172145235bd8206722a79e0b4968792`
+**Branch:** `cw-01-r1-source-occurrence-ids`
+
+### Content keys and occurrence identity
+
+A content-derived key identifies the fields used to describe a fact; it is not automatically a source occurrence identity. Generated keys are retained only when unique under the producer's output contract. No suffixes, counters, timestamps, or array positions are used to force uniqueness. Unique supplied IDs are preserved unchanged. Any repeated supplied ID is removed from every colliding record and diagnosed.
+
+- **C5 relevance:** Lordship, occupancy, yoga, and natural-karaka records use the shared collision guard. Generated tuple collisions lose their IDs while all facts remain present. Repeated supplied yoga IDs are also removed and marked with `DUPLICATE_OCCURRENCE_ID`. The natural-karaka key labels a rule-derived fact; it is not a source occurrence.
+- **C6 aspects:** `analyzeNatalGrahaDrishti` emits at most one record per ordered source/target pair in its computed report, but normalized or hand-built feeds do not inherit that guarantee. The resolver checks generated tuple candidates and supplied/emitted IDs chart-wide. It preserves a unique supplied ID, removes a colliding fallback ID for an otherwise identical tuple, and diagnoses duplicate supplied IDs; the aspect producer's tuple uniqueness is therefore not assumed for every input.
+- **C7 relationships:** The content key is unique only for a distinct `(type, participants, placements)` tuple within one chart's C4 output. The batch interpreter checks collisions, retains every relationship record, and removes colliding IDs with an identity diagnostic. No upstream tuple-uniqueness guarantee is assumed.
+
+### C9 provenance and completeness
+
+`CareerDashaCanonicalEvidence.sourceIdsByCategory` now carries relevance, condition, expression, and mechanism source IDs separately. The prior `sourceIdsByEvidenceRole` compatibility projection remains, and flat `sourceIds` is documented as an aggregate rather than row-level attribution. Mechanism source IDs are added only when supplied by the mechanism-aware path; absent IDs remain absent. C9 row IDs are not included in any source-ID array. Mixed identified/unidentified occurrences for C5, C6, and C7 keep their corresponding linkage family incomplete; duplicate IDs are treated as unidentified.
+
+### Validation results
+
+| Category | State and evidence |
+|---|---|
+| Type-check | **EXECUTED — PASS:** `npx tsc --noEmit`, exit code 0. |
+| Focused suite | **EXECUTED — PASS:** 10 test files, 470 tests passed. Command: `npx vitest run src/domain/career/careerPlanetaryRelevanceIntegration.test.ts src/engine/planetaryInfluence/__tests__/planetaryInfluenceMatrix.test.ts src/domain/career/careerLordRelationshipSemantics.test.ts src/domain/career/careerDasha`. |
+| Diff hygiene | **EXECUTED — PASS:** `git diff --check`, exit code 0 before the implementation commit. |
+| Implementation revision | **RECORDED:** `5fd63e960172145235bd8206722a79e0b4968792`, parent/base `314aba7ffa6cc7296c9f6c1fc7dd9170c33c2b96`. |
+| Full standard suite, production build, browser/UI acceptance | **NOT_RUN.** |
+| New PR/workflows, owner approval, predictive validation | **NOT_RUN / OUT OF SCOPE.** PR #88 is the earlier merged change recorded above. |
+
+These results validate source identity and provenance only. No classification, direction, effect, calculation, linkage rule, or approval behavior was changed.

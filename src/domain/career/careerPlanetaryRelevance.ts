@@ -110,6 +110,7 @@ export type CareerPlanetaryRelevanceEvidenceKind =
 export interface CareerPlanetaryRelevanceEvidenceOccurrence {
   readonly kind: CareerPlanetaryRelevanceEvidenceKind;
   readonly occurrenceId?: string;
+  readonly identityDiagnostic?: 'DUPLICATE_OCCURRENCE_ID';
   readonly house?: number;
 }
 

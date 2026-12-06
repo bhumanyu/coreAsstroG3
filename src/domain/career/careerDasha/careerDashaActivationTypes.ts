@@ -156,6 +156,7 @@ export interface CareerDashaActivationEvidence {
   readonly relevanceEvidenceIds: readonly string[];
   readonly conditionEvidenceIds: readonly string[];
   readonly expressionEvidenceIds: readonly string[];
+  readonly mechanismSourceEvidenceIds?: readonly string[];
   readonly activationRuleIds: readonly string[];
   readonly sourceIds: readonly string[];
 }

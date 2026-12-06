@@ -516,6 +516,123 @@ describe('CW-10E synthetic planetary influence matrix', () => {
     expect(traceIds).toEqual(expect.arrayContaining(resolvedIds));
   });
 
+  it('leaves identical generated aspect tuples unidentified after collision detection', () => {
+    const duplicateAspect = {
+      sourcePlanet: Planet.JUPITER,
+      targetPlanet: Planet.MERCURY,
+      aspectType: 'FULL_7TH',
+      sourceHouse: 2,
+      targetHouse: 5
+    };
+    const result = resolvePlanetaryAspects(makeHoroscope({
+      aspects: [duplicateAspect, { ...duplicateAspect }]
+    }), Planet.MERCURY);
+
+    expect(result.beneficSources).toHaveLength(2);
+    expect(result.beneficSources.every(item => item.occurrenceId === undefined)).toBe(true);
+    expect(result.diagnostics.filter(
+      item => item.reason === 'DUPLICATE_ASPECT_OCCURRENCE_ID'
+    )).toHaveLength(2);
+  });
+
+  it('preserves a supplied ID but removes a generated ID for an identical tuple', () => {
+    const aspect = {
+      sourcePlanet: Planet.JUPITER,
+      targetPlanet: Planet.MERCURY,
+      aspectType: 'FULL_7TH',
+      sourceHouse: 2,
+      targetHouse: 5
+    };
+    const result = resolvePlanetaryAspects(makeHoroscope({
+      aspects: [
+        { ...aspect, occurrenceId: 'UPSTREAM_ASPECT_OCCURRENCE' },
+        { ...aspect }
+      ]
+    }), Planet.MERCURY);
+
+    expect(result.beneficSources).toHaveLength(2);
+    expect(result.beneficSources.map(item => item.occurrenceId)).toEqual([
+      'UPSTREAM_ASPECT_OCCURRENCE',
+      undefined
+    ]);
+    expect(result.diagnostics.filter(
+      item => item.reason === 'DUPLICATE_ASPECT_OCCURRENCE_ID'
+    )).toHaveLength(1);
+  });
+
+  it('removes duplicate supplied aspect IDs from every colliding record', () => {
+    const result = resolvePlanetaryAspects(makeHoroscope({
+      aspects: [
+        {
+          sourcePlanet: Planet.JUPITER,
+          targetPlanet: Planet.MERCURY,
+          aspectType: 'FULL_7TH',
+          occurrenceId: 'DUPLICATE_SOURCE_ID',
+          sourceHouse: 2,
+          targetHouse: 5
+        },
+        {
+          sourcePlanet: Planet.VENUS,
+          targetPlanet: Planet.MERCURY,
+          aspectType: 'FULL_7TH',
+          occurrenceId: 'DUPLICATE_SOURCE_ID',
+          sourceHouse: 3,
+          targetHouse: 5
+        }
+      ]
+    }), Planet.MERCURY);
+
+    const aspects = [
+      ...result.beneficSources,
+      ...result.maleficSources,
+      ...result.mixedSources,
+      ...result.unassessedSources
+    ];
+    expect(aspects).toHaveLength(2);
+    expect(aspects.every(item => item.occurrenceId === undefined)).toBe(true);
+    expect(result.diagnostics.filter(
+      item => item.reason === 'DUPLICATE_ASPECT_OCCURRENCE_ID'
+    )).toHaveLength(2);
+  });
+
+  it('checks supplied-ID uniqueness across the whole chart, not only one target feed', () => {
+    const sharedId = 'DUPLICATE_CHART_ASPECT_ID';
+    const horoscope = makeHoroscope({
+      aspects: [
+        {
+          sourcePlanet: Planet.JUPITER,
+          targetPlanet: Planet.MERCURY,
+          aspectType: 'FULL_7TH',
+          occurrenceId: sharedId,
+          sourceHouse: 2,
+          targetHouse: 5
+        },
+        {
+          sourcePlanet: Planet.VENUS,
+          targetPlanet: Planet.SATURN,
+          aspectType: 'FULL_7TH',
+          occurrenceId: sharedId,
+          sourceHouse: 3,
+          targetHouse: 10
+        }
+      ]
+    });
+
+    const mercuryResult = resolvePlanetaryAspects(horoscope, Planet.MERCURY);
+    const saturnResult = resolvePlanetaryAspects(horoscope, Planet.SATURN);
+
+    expect(mercuryResult.beneficSources).toHaveLength(1);
+    expect(saturnResult.beneficSources).toHaveLength(1);
+    expect(mercuryResult.beneficSources[0].occurrenceId).toBeUndefined();
+    expect(saturnResult.beneficSources[0].occurrenceId).toBeUndefined();
+    expect(mercuryResult.diagnostics.some(
+      item => item.reason === 'DUPLICATE_ASPECT_OCCURRENCE_ID'
+    )).toBe(true);
+    expect(saturnResult.diagnostics.some(
+      item => item.reason === 'DUPLICATE_ASPECT_OCCURRENCE_ID'
+    )).toBe(true);
+  });
+
   it.each([
     ['benefic conjunction', [Planet.JUPITER], 1],
     ['malefic conjunction', [Planet.SATURN], 1],
