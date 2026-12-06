@@ -862,6 +862,20 @@ function buildCanonicalEvidence(
 
     // Build canonical evidence
     // Keep source occurrence IDs separate from the C9 row identity.
+    const sourceIdsByCategory = Object.freeze({
+      relevance: Object.freeze(Array.from(new Set(
+        activation.evidence.flatMap(item => item.relevanceEvidenceIds)
+      )).sort()),
+      condition: Object.freeze(Array.from(new Set(
+        activation.evidence.flatMap(item => item.conditionEvidenceIds)
+      )).sort()),
+      expression: Object.freeze(Array.from(new Set(
+        activation.evidence.flatMap(item => item.expressionEvidenceIds)
+      )).sort()),
+      mechanism: Object.freeze(Array.from(new Set(
+        activation.evidence.flatMap(item => item.mechanismSourceEvidenceIds ?? [])
+      )).sort())
+    });
     const sourceIdsByRole = new Map<CareerDashaEvidenceRole, Set<string>>();
     for (const item of activation.evidence) {
       if (item.sourceIds.length === 0) continue;
@@ -869,7 +883,6 @@ function buildCanonicalEvidence(
       for (const sourceId of item.sourceIds) ids.add(sourceId);
       sourceIdsByRole.set(item.role, ids);
     }
-
     const sourceIdsByEvidenceRole: Partial<
       Record<CareerDashaEvidenceRole, readonly string[]>
     > = {};
@@ -879,6 +892,8 @@ function buildCanonicalEvidence(
     const sourceIds = Object.freeze(Array.from(new Set(
       [...sourceIdsByRole.values()].flatMap(ids => [...ids])
     )).sort());
+    const categorySourceIds = Object.values(sourceIdsByCategory).flat();
+    const hasCategorySourceIds = categorySourceIds.length > 0;
 
     const canonicalEvidence: CareerDashaCanonicalEvidence = Object.freeze({
       identityKey,
@@ -894,6 +909,9 @@ function buildCanonicalEvidence(
       ...(sourceIdsByRole.size > 0
         ? { sourceIdsByEvidenceRole: Object.freeze(sourceIdsByEvidenceRole) }
         : {}),
+      ...(hasCategorySourceIds
+        ? { sourceIdsByCategory }
+        : {}),
       provenance,
       conditionAssessment: activation.conditionAssessment,
       afflictionAssessed: activation.afflictionAssessed,
@@ -908,6 +926,26 @@ function buildCanonicalEvidence(
     if (existing) {
       // Merge sourceIds, ruleIds, and rootEvidenceIds
       const mergedSourceIds = Array.from(new Set([...existing.sourceIds, ...canonicalEvidence.sourceIds]));
+      const mergedSourceIdsByCategory = Object.freeze({
+        relevance: Object.freeze(Array.from(new Set([
+          ...(existing.sourceIdsByCategory?.relevance ?? []),
+          ...(canonicalEvidence.sourceIdsByCategory?.relevance ?? [])
+        ])).sort()),
+        condition: Object.freeze(Array.from(new Set([
+          ...(existing.sourceIdsByCategory?.condition ?? []),
+          ...(canonicalEvidence.sourceIdsByCategory?.condition ?? [])
+        ])).sort()),
+        expression: Object.freeze(Array.from(new Set([
+          ...(existing.sourceIdsByCategory?.expression ?? []),
+          ...(canonicalEvidence.sourceIdsByCategory?.expression ?? [])
+        ])).sort()),
+        mechanism: Object.freeze(Array.from(new Set([
+          ...(existing.sourceIdsByCategory?.mechanism ?? []),
+          ...(canonicalEvidence.sourceIdsByCategory?.mechanism ?? [])
+        ])).sort())
+      });
+      const hasMergedCategorySourceIds = Object.values(mergedSourceIdsByCategory)
+        .some(ids => ids.length > 0);
       const mergedRuleIds = Array.from(new Set([
         ...(existing.provenance.ruleIds ?? []),
         ...(canonicalEvidence.provenance.ruleIds ?? [])
@@ -925,6 +963,9 @@ function buildCanonicalEvidence(
       evidenceMap.set(identityKey, Object.freeze({
         ...existing,
         sourceIds: Object.freeze(mergedSourceIds),
+        ...(hasMergedCategorySourceIds
+          ? { sourceIdsByCategory: mergedSourceIdsByCategory }
+          : { sourceIdsByCategory: undefined }),
         provenance: mergedProvenance
       }));
     } else {

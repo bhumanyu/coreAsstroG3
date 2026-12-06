@@ -715,6 +715,9 @@ describe('Career Lord Relationship Semantics', () => {
 
       expect(results).toHaveLength(2);
       expect(results.every(result => result.occurrenceId === undefined)).toBe(true);
+      expect(results.every(
+        result => result.identityDiagnostic === 'DUPLICATE_OCCURRENCE_ID'
+      )).toBe(true);
     });
 
     it('retains different relationship types for same house pair', () => {

@@ -99,7 +99,8 @@ export interface AspectDiagnostic {
     | 'ASPECT_COMPUTATION_PARTIAL'
     | 'ASPECT_COMPUTATION_UNAVAILABLE'
     | 'ASPECT_PRODUCER_DIAGNOSTIC'
-    | 'ASPECT_RECORDS_MISSING';
+    | 'ASPECT_RECORDS_MISSING'
+    | 'DUPLICATE_ASPECT_OCCURRENCE_ID';
   readonly detail?: string;
 }
 
@@ -132,21 +133,12 @@ interface CanonicalAspectRecord {
 
 type FunctionalClassification = 'BENEFIC' | 'MALEFIC' | 'MIXED' | 'NEUTRAL';
 
-function aspectOccurrenceId(
+function generatedAspectOccurrenceId(
   record: CanonicalAspectRecord,
   sourcePlanet: Planet,
   targetPlanet: Planet,
   aspectType: CanonicalNatalAspectType
 ): string {
-  const suppliedId = record.occurrenceId;
-  if (
-    typeof suppliedId === 'string' &&
-    suppliedId.trim().length > 0 &&
-    suppliedId.trim() !== 'NOT_RECORDED'
-  ) {
-    return suppliedId;
-  }
-
   return `C6:ASPECT:${JSON.stringify([
     sourcePlanet,
     targetPlanet,
@@ -530,6 +522,34 @@ function resolvePlanetaryAspectsMatching(
     });
   }
 
+  const generatedIdCandidateCounts = new Map<string, number>();
+  const suppliedIdCounts = new Map<string, number>();
+  const emittedIdCounts = new Map<string, number>();
+  // Identity uniqueness is chart-wide, not scoped to the requested target.
+  for (const rawAspect of aspects as readonly unknown[]) {
+    const parsed = readAspectRecord(rawAspect);
+    if (typeof parsed === 'string') continue;
+    const record = rawAspect as CanonicalAspectRecord;
+    const generatedId = generatedAspectOccurrenceId(
+      record,
+      parsed.sourcePlanet,
+      parsed.targetPlanet,
+      parsed.aspectType
+    );
+    const suppliedId = hasRecordedAspectOccurrenceId(record.occurrenceId)
+      ? record.occurrenceId
+      : undefined;
+    const emittedId = suppliedId ?? generatedId;
+    generatedIdCandidateCounts.set(
+      generatedId,
+      (generatedIdCandidateCounts.get(generatedId) ?? 0) + 1
+    );
+    if (suppliedId) {
+      suppliedIdCounts.set(suppliedId, (suppliedIdCounts.get(suppliedId) ?? 0) + 1);
+    }
+    emittedIdCounts.set(emittedId, (emittedIdCounts.get(emittedId) ?? 0) + 1);
+  }
+
   const result: Record<
     'beneficSources' | 'maleficSources' | 'mixedSources' | 'unassessedSources',
     PlanetaryAspectInfluence[]
@@ -540,7 +560,9 @@ function resolvePlanetaryAspectsMatching(
     unassessedSources: []
   };
   const ignoredRecords: AspectDiagnostic[] = [];
-  const generatedOccurrenceCounts = new Map<string, number>();
+  const generatedIdByAspect = new WeakMap<PlanetaryAspectInfluence, string>();
+  const suppliedIdByAspect = new WeakMap<PlanetaryAspectInfluence, string>();
+  const rawRecordByAspect = new WeakMap<PlanetaryAspectInfluence, unknown>();
   for (const rawAspect of aspects as readonly unknown[]) {
     const parsed = readAspectRecord(rawAspect);
     if (typeof parsed === 'string') {
@@ -552,18 +574,16 @@ function resolvePlanetaryAspectsMatching(
     if (direction === 'INCOMING' && parsed.targetPlanet !== planet) continue;
     if (direction === 'OUTGOING' && parsed.sourcePlanet !== planet) continue;
     const record = rawAspect as CanonicalAspectRecord;
-    const occurrenceId = aspectOccurrenceId(
+    const generatedId = generatedAspectOccurrenceId(
       record,
       parsed.sourcePlanet,
       parsed.targetPlanet,
       parsed.aspectType
     );
-    if (!hasRecordedAspectOccurrenceId(record.occurrenceId)) {
-      generatedOccurrenceCounts.set(
-        occurrenceId,
-        (generatedOccurrenceCounts.get(occurrenceId) ?? 0) + 1
-      );
-    }
+    const suppliedId = hasRecordedAspectOccurrenceId(record.occurrenceId)
+      ? record.occurrenceId
+      : undefined;
+    const occurrenceId = suppliedId ?? generatedId;
 
     const aspect: PlanetaryAspectInfluence = Object.freeze({
       occurrenceId,
@@ -580,6 +600,9 @@ function resolvePlanetaryAspectsMatching(
       ...(record.description !== undefined ? { description: record.description } : {}),
       ...(record.reason !== undefined ? { reason: record.reason } : {})
     });
+    generatedIdByAspect.set(aspect, generatedId);
+    if (suppliedId) suppliedIdByAspect.set(aspect, suppliedId);
+    rawRecordByAspect.set(aspect, rawAspect);
 
     switch (aspect.sourceNature) {
       case 'NATURAL_BENEFIC':
@@ -599,15 +622,30 @@ function resolvePlanetaryAspectsMatching(
     }
   }
 
-  const duplicateGeneratedIds = new Set(
-    [...generatedOccurrenceCounts]
-      .filter(([, count]) => count > 1)
-      .map(([id]) => id)
-  );
   const removeCollidingIds = (
     sources: readonly PlanetaryAspectInfluence[]
   ): PlanetaryAspectInfluence[] => sources.map(aspect => {
-    if (aspect.occurrenceId && duplicateGeneratedIds.has(aspect.occurrenceId)) {
+    const generatedId = generatedIdByAspect.get(aspect);
+    const suppliedId = suppliedIdByAspect.get(aspect);
+    const occurrenceId = aspect.occurrenceId;
+    const generatedCollision = suppliedId === undefined &&
+      generatedId !== undefined &&
+      generatedIdCandidateCounts.get(generatedId) !== 1;
+    const suppliedCollision = suppliedId !== undefined &&
+      suppliedIdCounts.get(suppliedId) !== 1;
+    const emittedCollision = occurrenceId !== undefined &&
+      emittedIdCounts.get(occurrenceId) !== 1;
+    if (generatedCollision || suppliedCollision || emittedCollision) {
+      const detail = suppliedCollision
+        ? `DUPLICATE_SUPPLIED_ID:${suppliedId}`
+        : generatedCollision
+          ? `GENERATED_TUPLE_COLLISION:${generatedId}`
+          : `DUPLICATE_EMITTED_ID:${occurrenceId}`;
+      diagnostics.push(Object.freeze({
+        record: rawRecordByAspect.get(aspect),
+        reason: 'DUPLICATE_ASPECT_OCCURRENCE_ID',
+        detail
+      }));
       const { occurrenceId: _collision, ...unidentified } = aspect;
       return Object.freeze(unidentified);
     }

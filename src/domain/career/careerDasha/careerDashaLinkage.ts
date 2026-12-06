@@ -204,6 +204,11 @@ function addC5Evidence(
   }
 
   const c5Occurrences = context.evidenceOccurrences ?? [];
+  if (c5Occurrences.some(occurrence =>
+    occurrence.identityDiagnostic === 'DUPLICATE_OCCURRENCE_ID'
+  )) {
+    accumulator.diagnostics.add('CAREER_LINKAGE_SOURCE_OCCURRENCE_ID_DUPLICATE');
+  }
   const generatedOccurrenceCounts = new Map<string, number>();
   const identityCandidates = [
     ...c5Occurrences.filter(occurrence => occurrence.kind !== 'ASPECT')
@@ -221,6 +226,7 @@ function addC5Evidence(
       (id.startsWith('C5:') || id.startsWith('C6:')) &&
       generatedOccurrenceCounts.get(id) !== 1
     ) {
+      accumulator.diagnostics.add('CAREER_LINKAGE_SOURCE_OCCURRENCE_ID_DUPLICATE');
       return undefined;
     }
     return id;
@@ -407,6 +413,9 @@ function addC7Candidates(
 
   setFamilyCoverage(accumulator, 'C7_LORD_RELATIONSHIP', 'ASSESSED');
   for (const relationship of relationships) {
+    if (relationship.identityDiagnostic === 'DUPLICATE_OCCURRENCE_ID') {
+      accumulator.diagnostics.add('CAREER_LINKAGE_SOURCE_OCCURRENCE_ID_DUPLICATE');
+    }
     if (relationship.lordA === planet || relationship.lordB === planet) {
       const relatedPlanet = relationship.lordA === planet
         ? relationship.lordB

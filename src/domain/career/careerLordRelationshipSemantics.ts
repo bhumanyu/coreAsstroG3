@@ -46,6 +46,7 @@ export type CareerLordRelationshipSemanticStrength =
 
 export interface CareerLordRelationshipSemantic {
   readonly occurrenceId?: string;
+  readonly identityDiagnostic?: 'DUPLICATE_OCCURRENCE_ID';
   readonly relationship: CareerHouseRelationship;
   readonly relationshipType: CareerHouseRelationshipType;
   readonly lordA?: Planet;
@@ -59,6 +60,10 @@ export interface CareerLordRelationshipSemantic {
   readonly statement: string;
 }
 
+/**
+ * This content key is unique only for a distinct (type, participants,
+ * placements) tuple within one chart's C4 output.
+ */
 function relationshipOccurrenceId(
   relationship: CareerHouseRelationship
 ): string {
@@ -149,21 +154,20 @@ function createStatement(
 function removeCollidingGeneratedRelationshipIds(
   relationships: readonly CareerLordRelationshipSemantic[]
 ): readonly CareerLordRelationshipSemantic[] {
-  const generatedIds = relationships.flatMap(relationship =>
-    relationship.occurrenceId?.startsWith('C7:RELATIONSHIP:')
-      ? [relationship.occurrenceId]
-      : []
-  );
   const occurrenceCounts = new Map<string, number>();
-  for (const id of generatedIds) {
-    occurrenceCounts.set(id, (occurrenceCounts.get(id) ?? 0) + 1);
+  for (const relationship of relationships) {
+    const id = relationship.occurrenceId;
+    if (id) occurrenceCounts.set(id, (occurrenceCounts.get(id) ?? 0) + 1);
   }
 
   return Object.freeze(relationships.map(relationship => {
     const id = relationship.occurrenceId;
-    if (id?.startsWith('C7:RELATIONSHIP:') && occurrenceCounts.get(id) !== 1) {
+    if (id && occurrenceCounts.get(id) !== 1) {
       const { occurrenceId: _collision, ...unidentified } = relationship;
-      return Object.freeze(unidentified);
+      return Object.freeze({
+        ...unidentified,
+        identityDiagnostic: 'DUPLICATE_OCCURRENCE_ID' as const
+      });
     }
     return relationship;
   }));

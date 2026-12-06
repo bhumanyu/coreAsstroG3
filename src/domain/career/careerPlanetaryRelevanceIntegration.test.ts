@@ -2,7 +2,7 @@ import {
   buildCareerPlanetaryRelevance,
   buildCareerPlanetaryRelevanceContext,
   buildCareerPlanetaryRelevanceContexts,
-  guardCareerRelevanceOccurrenceCollisions,
+  dropCollidingGeneratedIds,
   type CareerPlanetaryRelevanceIntegrationInput
 } from './careerPlanetaryRelevanceIntegration';
 import { Planet, type Horoscope } from '../../types';
@@ -533,24 +533,86 @@ describe('Career Planetary Relevance Integration', () => {
       ]));
     });
 
-    it('strips colliding generated lordship and occupancy IDs but retains distinct IDs', () => {
-      const duplicateLordships = guardCareerRelevanceOccurrenceCollisions([
-        { kind: 'LORDSHIP', house: 10, occurrenceId: 'C5:LORDSHIP:["SATURN",10]' },
-        { kind: 'LORDSHIP', house: 10, occurrenceId: 'C5:LORDSHIP:["SATURN",10]' }
-      ]);
-      const distinctFacts = guardCareerRelevanceOccurrenceCollisions([
-        { kind: 'LORDSHIP', house: 10, occurrenceId: 'C5:LORDSHIP:["SATURN",10]' },
-        { kind: 'LORDSHIP', house: 6, occurrenceId: 'C5:LORDSHIP:["SATURN",6]' },
-        { kind: 'OCCUPANCY', house: 10, occurrenceId: 'C5:OCCUPANCY:["SATURN",10]' }
-      ]);
+    it('strips colliding generated IDs across C5 occurrence families', () => {
+      const duplicateOccurrences = dropCollidingGeneratedIds([
+        {
+          generatedId: 'C5:LORDSHIP:["SATURN",10]',
+          occurrence: { kind: 'LORDSHIP', house: 10, occurrenceId: 'C5:LORDSHIP:["SATURN",10]' }
+        },
+        {
+          generatedId: 'C5:LORDSHIP:["SATURN",10]',
+          occurrence: { kind: 'LORDSHIP', house: 10, occurrenceId: 'C5:LORDSHIP:["SATURN",10]' }
+        },
+        {
+          generatedId: 'C5:OCCUPANCY:["SATURN",9]',
+          occurrence: { kind: 'OCCUPANCY', house: 9, occurrenceId: 'C5:OCCUPANCY:["SATURN",9]' }
+        },
+        {
+          generatedId: 'C5:OCCUPANCY:["SATURN",9]',
+          occurrence: { kind: 'OCCUPANCY', house: 9, occurrenceId: 'C5:OCCUPANCY:["SATURN",9]' }
+        },
+        {
+          generatedId: 'C5:YOGA:["SAME","FACT"]',
+          occurrence: { kind: 'YOGA', occurrenceId: 'C5:YOGA:["SAME","FACT"]' }
+        },
+        {
+          generatedId: 'C5:YOGA:["SAME","FACT"]',
+          occurrence: { kind: 'YOGA', occurrenceId: 'C5:YOGA:["SAME","FACT"]' }
+        },
+        {
+          generatedId: 'C5:NATURAL_KARAKA:["SATURN"]',
+          occurrence: { kind: 'NATURAL_KARAKA', occurrenceId: 'C5:NATURAL_KARAKA:["SATURN"]' }
+        },
+        {
+          generatedId: 'C5:NATURAL_KARAKA:["SATURN"]',
+          occurrence: { kind: 'NATURAL_KARAKA', occurrenceId: 'C5:NATURAL_KARAKA:["SATURN"]' }
+        }
+      ], 'C5:');
 
-      expect(duplicateLordships).toHaveLength(2);
-      expect(duplicateLordships.every(item => item.occurrenceId === undefined)).toBe(true);
+      expect(duplicateOccurrences).toHaveLength(8);
+      expect(duplicateOccurrences.every(item => item.occurrenceId === undefined)).toBe(true);
+      expect(duplicateOccurrences.every(
+        item => item.identityDiagnostic === 'DUPLICATE_OCCURRENCE_ID'
+      )).toBe(true);
+    });
+
+    it('retains distinct generated IDs and reports duplicate supplied IDs', () => {
+      const distinctFacts = dropCollidingGeneratedIds([
+        {
+          generatedId: 'C5:LORDSHIP:["SATURN",10]',
+          occurrence: { kind: 'LORDSHIP', house: 10, occurrenceId: 'C5:LORDSHIP:["SATURN",10]' }
+        },
+        {
+          generatedId: 'C5:LORDSHIP:["SATURN",6]',
+          occurrence: { kind: 'LORDSHIP', house: 6, occurrenceId: 'C5:LORDSHIP:["SATURN",6]' }
+        },
+        {
+          generatedId: 'C5:OCCUPANCY:["SATURN",10]',
+          occurrence: { kind: 'OCCUPANCY', house: 10, occurrenceId: 'C5:OCCUPANCY:["SATURN",10]' }
+        }
+      ], 'C5:');
+      const duplicateSuppliedYogaIds = dropCollidingGeneratedIds([
+        {
+          generatedId: 'C5:YOGA:["rule","fact-1"]',
+          suppliedId: 'C8_YOGA_SOURCE_1',
+          occurrence: { kind: 'YOGA', occurrenceId: 'C8_YOGA_SOURCE_1' }
+        },
+        {
+          generatedId: 'C5:YOGA:["rule","fact-2"]',
+          suppliedId: 'C8_YOGA_SOURCE_1',
+          occurrence: { kind: 'YOGA', occurrenceId: 'C8_YOGA_SOURCE_1' }
+        }
+      ], 'C5:');
+
       expect(distinctFacts.map(item => item.occurrenceId)).toEqual([
         'C5:LORDSHIP:["SATURN",10]',
         'C5:LORDSHIP:["SATURN",6]',
         'C5:OCCUPANCY:["SATURN",10]'
       ]);
+      expect(duplicateSuppliedYogaIds.every(item => item.occurrenceId === undefined)).toBe(true);
+      expect(duplicateSuppliedYogaIds.every(
+        item => item.identityDiagnostic === 'DUPLICATE_OCCURRENCE_ID'
+      )).toBe(true);
     });
 
     it('buildCareerPlanetaryRelevanceContexts produces frozen array', () => {

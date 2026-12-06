@@ -281,6 +281,63 @@ describe('Career Dasha linkage assessment', () => {
     expect(result.status).toBe('NOT_ASSESSED');
   });
 
+  it('keeps qualified-aspect coverage incomplete when identified and unidentified details coexist', () => {
+    const aspect = {
+      aspectType: 'FULL_7TH' as const,
+      targetHouse: 10,
+      targetPlanet: Planet.SATURN,
+      houseCategory: 'PRIMARY' as const,
+      qualified: true,
+      sourceNature: 'UNASSESSED' as const
+    };
+    const result = assessCareerDashaLinkage({
+      periods: [{ level: 'MD', planet: Planet.SATURN }],
+      c5Contexts: [context(Planet.SATURN, {
+        careerHouseAspects: [
+          { ...aspect, occurrenceId: 'C6:ASPECT:SATURN-JUPITER-10' },
+          { ...aspect }
+        ]
+      })],
+      c5FamilyAvailability: COMPLETE_C5_FAMILY_AVAILABILITY
+    })[0];
+
+    expect(result.status).not.toBe('NOT_LINKED');
+    expect(result.assessmentState).not.toBe('FULL');
+    expect(result.familyCoverage.find(
+      item => item.family === 'C5_QUALIFIED_ASPECT'
+    )?.status).toBe('UNAVAILABLE');
+    expect(result.evidence.map(item => item.sourceOccurrenceId)).toEqual([
+      'C6:ASPECT:SATURN-JUPITER-10',
+      undefined
+    ]);
+  });
+
+  it('treats colliding generated aspect IDs as unidentified in linkage', () => {
+    const aspect = {
+      aspectType: 'FULL_7TH' as const,
+      targetHouse: 10,
+      targetPlanet: Planet.SATURN,
+      houseCategory: 'PRIMARY' as const,
+      qualified: true,
+      sourceNature: 'UNASSESSED' as const,
+      occurrenceId: 'C6:ASPECT:DUPLICATE'
+    };
+    const result = assessCareerDashaLinkage({
+      periods: [{ level: 'MD', planet: Planet.SATURN }],
+      c5Contexts: [context(Planet.SATURN, {
+        careerHouseAspects: [aspect, { ...aspect }]
+      })],
+      c5FamilyAvailability: COMPLETE_C5_FAMILY_AVAILABILITY
+    })[0];
+
+    expect(result.evidence).toHaveLength(2);
+    expect(result.evidence.every(item => item.sourceOccurrenceId === undefined)).toBe(true);
+    expect(result.diagnostics).toContain('CAREER_LINKAGE_SOURCE_OCCURRENCE_ID_DUPLICATE');
+    expect(result.familyCoverage.find(
+      item => item.family === 'C5_QUALIFIED_ASPECT'
+    )?.status).toBe('UNAVAILABLE');
+  });
+
   it('does not assess linkage from an unavailable aspect feed', () => {
     const result = assessCareerDashaLinkage({
       periods: [{ level: 'MD', planet: Planet.SATURN }],
@@ -385,6 +442,8 @@ describe('Career Dasha linkage assessment', () => {
     ]);
     expect(result.familyCoverage.find(item => item.family === 'C5_LORDSHIP')?.status)
       .toBe('UNAVAILABLE');
+    expect(result.status).not.toBe('NOT_LINKED');
+    expect(result.assessmentState).not.toBe('FULL');
   });
 
   it('treats duplicate generated occurrence IDs as unidentified in linkage', () => {
@@ -405,6 +464,7 @@ describe('Career Dasha linkage assessment', () => {
     expect(result.evidence.every(item => item.sourceOccurrenceId === undefined)).toBe(true);
     expect(result.familyCoverage.find(item => item.family === 'C5_LORDSHIP')?.status)
       .toBe('UNAVAILABLE');
+    expect(result.diagnostics).toContain('CAREER_LINKAGE_SOURCE_OCCURRENCE_ID_DUPLICATE');
   });
 
   it('does not let C8 context evidence create linkage', () => {
@@ -777,6 +837,32 @@ describe('Career Dasha linkage assessment', () => {
 
     expect(result.evidence[0].source).toBe('C7');
     expect(result.evidence[0].sourceOccurrenceId).toBe(sourceOccurrenceId);
+  });
+
+  it('keeps C7 family coverage incomplete for mixed identified and unidentified relationships', () => {
+    const sourceOccurrenceId = 'C7:RELATIONSHIP:SOURCE_OCCURRENCE';
+    const result = assessCareerDashaLinkage({
+      periods: [{ level: 'MD', planet: Planet.SATURN }],
+      c5Contexts: [context(Planet.SATURN)],
+      c5FamilyAvailability: COMPLETE_C5_FAMILY_AVAILABILITY,
+      c4StructuralEvidence: [],
+      c7Relationships: [
+        Object.freeze({ ...c7Relationship(), occurrenceId: sourceOccurrenceId }),
+        c7Relationship()
+      ],
+      c8Expressions: []
+    })[0];
+
+    expect(result.status).not.toBe('NOT_LINKED');
+    expect(result.assessmentState).not.toBe('FULL');
+    expect(result.familyCoverage.find(
+      item => item.family === 'C7_LORD_RELATIONSHIP'
+    )?.status).toBe('UNAVAILABLE');
+    expect(result.evidence.map(item => item.sourceOccurrenceId)).toEqual([
+      sourceOccurrenceId,
+      undefined
+    ]);
+    expect(result.diagnostics).toContain('CAREER_LINKAGE_SOURCE_OCCURRENCE_ID_UNAVAILABLE');
   });
 
   it('does not emit NOT_LINKED when general C5 completeness is unavailable', () => {

@@ -772,6 +772,7 @@ describe('C9 Dasha Integration', () => {
       result.evidence.forEach(evidence => {
         expect(evidence.sourceIds).toEqual([]);
         expect(evidence.sourceIdsByEvidenceRole).toBeUndefined();
+        expect(evidence.sourceIdsByCategory).toBeUndefined();
         expect(evidence.provenance.ruleIds).toBeUndefined();
         expect(evidence.sourceIds).not.toContain(evidence.id);
       });
@@ -817,18 +818,29 @@ describe('C9 Dasha Integration', () => {
       )!;
       const sourceIds = saturnMdEvidence.sourceIds;
       const sourceIdsByRole = saturnMdEvidence.sourceIdsByEvidenceRole!;
+      const sourceIdsByCategory = saturnMdEvidence.sourceIdsByCategory!;
 
       expect(c6OccurrenceIds.length).toBeGreaterThan(0);
       expect(sourceIds).toContain(c5OccurrenceId);
       for (const occurrenceId of c6OccurrenceIds) {
         expect(sourceIds).toContain(occurrenceId);
       }
-      expect(sourceIdsByRole.PLANETARY_RELEVANCE).toContain(c5OccurrenceId);
-      expect(sourceIdsByRole.PLANETARY_RELEVANCE).not.toEqual(
+      expect(sourceIdsByCategory.relevance).toContain(c5OccurrenceId);
+      expect(sourceIdsByCategory.relevance).not.toEqual(
         expect.arrayContaining(c6OccurrenceIds)
       );
+      expect(sourceIdsByCategory.condition).toEqual(
+        expect.arrayContaining(c6OccurrenceIds)
+      );
+      expect(sourceIdsByRole.PLANETARY_RELEVANCE).toContain(c5OccurrenceId);
       expect(sourceIdsByRole.PLANETARY_CONDITION).toEqual(
         expect.arrayContaining(c6OccurrenceIds)
+      );
+      expect(sourceIdsByCategory.mechanism).toEqual([]);
+      expect(sourceIdsByCategory.expression).toEqual([]);
+      expect(sourceIds).not.toContain(saturnMdEvidence.id);
+      expect(Object.values(sourceIdsByCategory).flat()).not.toContain(
+        saturnMdEvidence.id
       );
     });
   });
@@ -1542,11 +1554,35 @@ describe('C9 Dasha Integration', () => {
             'SOURCE_EVIDENCE_001',
             'SOURCE_EVIDENCE_002'
           ]),
+          sourceIdsByCategory: expect.objectContaining({
+            relevance: [],
+            condition: [],
+            expression: [],
+            mechanism: expect.arrayContaining([
+              'SOURCE_EVIDENCE_001',
+              'SOURCE_EVIDENCE_002'
+            ])
+          }),
           provenance: expect.objectContaining({
             ruleIds: expect.arrayContaining(['RULE_QUAL_001', 'RULE_QUAL_002'])
           })
         })
       ]));
+      for (const evidence of result.evidence) {
+        expect(evidence.sourceIdsByCategory?.relevance ?? []).not.toEqual(
+          expect.arrayContaining(['SOURCE_EVIDENCE_001', 'SOURCE_EVIDENCE_002'])
+        );
+        expect(evidence.sourceIdsByCategory?.condition ?? []).not.toEqual(
+          expect.arrayContaining(['SOURCE_EVIDENCE_001', 'SOURCE_EVIDENCE_002'])
+        );
+        expect(evidence.sourceIdsByCategory?.expression ?? []).not.toEqual(
+          expect.arrayContaining(['SOURCE_EVIDENCE_001', 'SOURCE_EVIDENCE_002'])
+        );
+        expect(Object.values(evidence.sourceIdsByCategory ?? {}).flat()).not.toContain(
+          evidence.id
+        );
+        expect(evidence.sourceIds).not.toContain(evidence.id);
+      }
     });
 
     it('should read MD/AD/PD timing verbatim from horoscope.dashaInterpretation', () => {
@@ -1600,6 +1636,9 @@ describe('C9 Dasha Integration', () => {
       // Statement should indicate legacy path
       expect(result.statement).toContain('Mechanism-aware: false');
       expect(result.statement).toContain('legacy path');
+      expect(result.evidence.every(evidence =>
+        evidence.sourceIdsByCategory === undefined
+      )).toBe(true);
     });
 
     it('should not use expressionId/candidateId/mode fallbacks for planet resolution', () => {
