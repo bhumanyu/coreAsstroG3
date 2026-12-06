@@ -2,12 +2,14 @@ import type {
   WealthDashaCanonicalPeriod,
   WealthDashaDimension,
   WealthDashaLegacyEvidence,
+  WealthDashaCatalogueEntry,
   WealthPerPlanetDashaAssessment,
   WealthPerPlanetDashaDimensionAssessment
 } from './wealthPerPlanetDashaTypes';
 import {
   WEALTH_PER_PLANET_DASHA_CATALOGUE,
-  WEALTH_PER_PLANET_DASHA_CATALOGUE_VERSION
+  WEALTH_PER_PLANET_DASHA_CATALOGUE_VERSION,
+  isWealthDashaCatalogueEntryOperative
 } from './wealthPerPlanetDashaCatalogue';
 
 const DIMENSIONS: readonly WealthDashaDimension[] = Object.freeze([
@@ -16,6 +18,10 @@ const DIMENSIONS: readonly WealthDashaDimension[] = Object.freeze([
   'FORTUNE',
   'SPECULATION'
 ]);
+
+export interface WealthPerPlanetDashaEvaluationOptions {
+  readonly catalogue?: readonly WealthDashaCatalogueEntry[];
+}
 
 function notAssessedDimension(
   dimension: WealthDashaDimension,
@@ -48,8 +54,10 @@ function notAssessedDimension(
  */
 export function evaluateWealthPerPlanetDasha(
   periods: readonly WealthDashaCanonicalPeriod[],
-  legacyEvidence: readonly WealthDashaLegacyEvidence[] = []
+  legacyEvidence: readonly WealthDashaLegacyEvidence[] = [],
+  options: WealthPerPlanetDashaEvaluationOptions = {}
 ): readonly WealthPerPlanetDashaAssessment[] {
+  const catalogue = options.catalogue ?? WEALTH_PER_PLANET_DASHA_CATALOGUE;
   const results = periods.map(period => {
     const evidenceForPeriod = legacyEvidence.filter(item =>
       item.timing.dashaLevel === period.level &&
@@ -64,12 +72,8 @@ export function evaluateWealthPerPlanetDasha(
 
     // A catalogue entry is intentionally not applied by this first contract-safe
     // implementation. A future approved entry must also supply domain-owned
-    // evidence and a validated adapter before it can become operative.
-    const hasOperativeEntry = WEALTH_PER_PLANET_DASHA_CATALOGUE.some(entry =>
-      entry.approvalStatus === 'APPROVED' &&
-      entry.ruleIds.length > 0 &&
-      Boolean(entry.approvalReference?.trim())
-    );
+    // evidence and a validated adapter before it can be applied.
+    const hasOperativeEntry = catalogue.some(isWealthDashaCatalogueEntryOperative);
 
     return Object.freeze({
       domain: 'WEALTH' as const,

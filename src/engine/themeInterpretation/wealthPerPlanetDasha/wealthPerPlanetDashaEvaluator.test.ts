@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { Planet } from '../../../types';
 import { evaluateWealthPerPlanetDasha } from './wealthPerPlanetDashaEvaluator';
-import type { WealthDashaCanonicalPeriod, WealthDashaLegacyEvidence } from './wealthPerPlanetDashaTypes';
+import type {
+  WealthDashaCanonicalPeriod,
+  WealthDashaCatalogueEntry,
+  WealthDashaLegacyEvidence
+} from './wealthPerPlanetDashaTypes';
+import {
+  WEALTH_PER_PLANET_DASHA_CATALOGUE_VERSION,
+  isWealthDashaCatalogueEntryOperative
+} from './wealthPerPlanetDashaCatalogue';
 
 describe('evaluateWealthPerPlanetDasha', () => {
   const periods: readonly WealthDashaCanonicalPeriod[] = [
@@ -33,6 +41,32 @@ describe('evaluateWealthPerPlanetDasha', () => {
         expect(dimension.activationEffect).toBeNull();
       }
     }
+  });
+
+  it('blocks an operative catalogue entry when no application adapter is available', () => {
+    const operativeEntry: WealthDashaCatalogueEntry = Object.freeze({
+      dimension: 'GAINS',
+      role: 'TEST_ROLE',
+      ruleIds: Object.freeze(['TEST_WEALTH_DASHA_RULE']),
+      requiredEvidenceFamilies: Object.freeze(['TEST_EVIDENCE_FAMILY']),
+      supportingEvidenceFamilies: Object.freeze([]),
+      approvalStatus: 'APPROVED',
+      approvalReference: 'TEST_OWNER_APPROVAL',
+      version: WEALTH_PER_PLANET_DASHA_CATALOGUE_VERSION
+    });
+    expect(isWealthDashaCatalogueEntryOperative(operativeEntry)).toBe(true);
+
+    const [result] = evaluateWealthPerPlanetDasha(periods, [], {
+      catalogue: [operativeEntry]
+    });
+
+    expect(result.status).toBe('BLOCKED');
+    expect(Object.values(result.dimensions).every(
+      dimension => dimension.status === 'NOT_ASSESSED'
+    )).toBe(true);
+    expect(Object.values(result.dimensions).every(
+      dimension => dimension.activationEffect === null
+    )).toBe(true);
   });
 
   it('retains bounded legacy timing evidence without promoting it to activation', () => {
