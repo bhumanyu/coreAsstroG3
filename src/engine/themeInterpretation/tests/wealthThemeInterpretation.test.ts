@@ -70,6 +70,31 @@ describe('Wealth Theme Interpretation Engine', () => {
     expect(result.wealthNatalPromise.status).toBe('STRONG');
   });
 
+  it('exposes canonical per-planet assessments as additive timing-only output', () => {
+    const result = interpretWealthTheme(baseWealthContext);
+    const assessments = result.perPlanetDashaAssessments ?? [];
+
+    expect(assessments.map(assessment => assessment.period.level)).toEqual([
+      'MAHADASHA',
+      'ANTARDASHA'
+    ]);
+    expect(assessments.map(assessment => assessment.period.planet)).toEqual([
+      Planet.JUPITER,
+      Planet.VENUS
+    ]);
+    expect(assessments.every(assessment => assessment.status === 'NOT_ASSESSED')).toBe(true);
+    expect(assessments.every(assessment =>
+      Object.values(assessment.dimensions).every(dimension =>
+        dimension.status === 'NOT_ASSESSED' &&
+        dimension.activationEffect === null
+      )
+    )).toBe(true);
+    expect(assessments.some(assessment =>
+      assessment.diagnostics.includes('LEGACY_WEALTH_TIMING_EVIDENCE_IS_NOT_ACTIVATION')
+    )).toBe(true);
+    expect(result.conclusion.status).toBe('STRONGLY_SUPPORTED');
+  });
+
   it('explicitly sets metadata.vargaConfirmationStatus to UNAVAILABLE in v1', () => {
     const result = interpretWealthTheme(baseWealthContext);
     expect(result.metadata.vargaConfirmationStatus).toBe('UNAVAILABLE');
