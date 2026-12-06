@@ -31,6 +31,7 @@ import type {
   SubordinateRefinement
 } from '../../reasoning/reasoningTypes';
 import type { DashaLordRelationshipAssessment } from '../../reasoning/dashaRelationshipAssessment';
+import type { CareerDashaLinkageAssessment } from './careerDashaLinkageTypes';
 
 export type CareerDashaActivationLevel =
   | 'MD'
@@ -195,6 +196,7 @@ export interface CareerDashaActivationHierarchy {
   readonly concurrentChallenge?: ConcurrentChallenge;
   readonly subordinateRefinements?: readonly SubordinateRefinement[];
   readonly diagnosticCodes?: readonly string[];
+  readonly linkageAssessments?: readonly CareerDashaLinkageAssessment[];
   readonly statement: string;
   readonly diagnosticTrace?: CareerDashaActivationDiagnosticTrace;
 }
@@ -259,4 +261,5 @@ export interface CareerDashaActivationContext {
   readonly adTiming: CareerDashaTiming;
   readonly pdTiming: CareerDashaTiming;
   readonly relationshipAssessment?: DashaLordRelationshipAssessment;
+  readonly linkageAssessments?: readonly CareerDashaLinkageAssessment[];
 }

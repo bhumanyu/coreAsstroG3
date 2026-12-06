@@ -81,6 +81,8 @@ import {
   validateSelectedPeriodContext
 } from '../../../core/analysis';
 import { assessDashaLordRelationship } from '../../reasoning/dashaRelationshipAssessment';
+import { buildCareerPlanetaryRelevanceContext } from '../careerPlanetaryRelevanceIntegration';
+import { assessCareerDashaLinkage } from './careerDashaLinkage';
 
 /**
  * P2-08B SPEC REQUIREMENT #4: Vimshottari Consumption Verification
@@ -474,6 +476,26 @@ function buildCareerDashaActivationContext(
         sourceEvidenceIds: Object.freeze([])
       })
     : undefined;
+  const linkagePeriods = Object.freeze([
+    Object.freeze({ level: 'MD' as const, planet: mdTiming.planet }),
+    Object.freeze({ level: 'AD' as const, planet: adTiming.planet }),
+    Object.freeze({ level: 'PD' as const, planet: pdTiming.planet })
+  ]);
+  const linkagePlanets = Array.from(new Set(
+    linkagePeriods.flatMap(period => period.planet ? [period.planet] : [])
+  ));
+  const c5LinkageContexts = Object.freeze(linkagePlanets.map(planet =>
+    buildCareerPlanetaryRelevanceContext(horoscope, natal.structural, planet)
+  ));
+  const linkageAssessments = assessCareerDashaLinkage({
+    periods: linkagePeriods,
+    c5Contexts: c5LinkageContexts,
+    // C5 currently exposes aspect-feed availability only; general lordship and
+    // occupancy completeness and source occurrence IDs are not in its contract.
+    c5SourceAvailability: 'PARTIAL',
+    c7Relationships: natal.lordRelationships,
+    c8Expressions: input.expression?.expressions
+  });
 
   // Build activation context from natal.structural
   const context: CareerDashaActivationContext = Object.freeze({
@@ -486,7 +508,8 @@ function buildCareerDashaActivationContext(
     mdTiming,
     adTiming,
     pdTiming,
-    ...(relationshipAssessment ? { relationshipAssessment } : {})
+    ...(relationshipAssessment ? { relationshipAssessment } : {}),
+    linkageAssessments
   });
 
   return context;

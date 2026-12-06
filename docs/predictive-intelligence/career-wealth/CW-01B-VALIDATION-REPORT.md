@@ -146,3 +146,33 @@ These are engineering checks on the uncommitted worktree, not exact-candidate CI
 | GitHub workflows | No candidate commit or PR exists, so no workflow was started for this worktree; remote workflows were not queried. |
 
 These are focused engineering results only. They do not validate chart identity, establish contract approval, or establish predictive validity.
+
+## 10. Career linkage implementation follow-up
+
+**Validation base HEAD:** `d1b442f14ae47427008874b5c22d0954f8cf0951`
+**Candidate SHA:** PENDING — implementation is uncommitted.
+
+This follow-up adds the Career-only per-period linkage assessment adapter and rule catalogue. It does not grant owner approval or change the current C9 activation effects.
+
+### Implementation boundary and known limitations
+
+- MD, AD, and PD are assessed independently from their supplied period planets; no period or chart calculation is introduced.
+- The catalogue reuses existing identifiers found in the legacy Career Dasha rules for 10th-house lordship/occupancy/aspect and 2nd/6th/11th lordship/occupancy. It leaves 8th/12th lordship and occupancy `ruleIds` empty because no matching identifiers were found; those remain proposed candidates.
+- The approval registry is empty. All catalogue entries remain `PROPOSED`; no evidence-level flag or test fixture can grant production approval. Registry validation requires a matching approved entry, reference, owner, version, scope, and rule IDs.
+- The existing C5 context builder exposes source facts but not general lordship/occupancy completeness or source occurrence IDs. The adapter reports that source as `PARTIAL`; it cannot emit `NOT_LINKED` from that incomplete production boundary. Missing occurrence IDs remain absent.
+- C4-derived relationship candidates and C7 relationship candidates remain `CONTEXT_ONLY` pending approval. C8 expression occurrence IDs are preserved separately as context-only; C6 condition and C8 expression do not create linkage.
+- C9 carries the per-level assessment on its hierarchy result without changing activation effects. C11 remains the sole final Career authority.
+
+### Validation results
+
+| Validation category | Result |
+|---|---|
+| Executed and passed | `.\node_modules\.bin\vitest.cmd run --config vitest.standard.config.ts src\domain\career\careerDasha\careerDashaLinkage.test.ts src\domain\career\careerDasha\careerDashaActivation.test.ts src\domain\career\careerDasha\careerDashaIntegration.test.ts` — 3 files, 157 tests passed. Includes lordship/occupancy mappings, C7/C8 context, approval gating, provenance, completeness (including missing C5/C7 sources), level independence, and C9 pass-through. |
+| Executed but skipped | None in the focused Career run. |
+| Not executed | Full test suite, production build, browser/UI acceptance, and predictive validation. |
+| Type-check | `npx tsc --noEmit` — PASS on the final source worktree. |
+| Git hygiene | `git diff --check` — PASS on the final tracked worktree. |
+| GitHub workflows | No candidate commit or PR exists, so no workflow was started or queried. |
+| Owner approval | PENDING; no Career role or rule approval receipt is present in the registry. |
+
+These are focused engineering checks only. They do not approve the proposed catalogue, validate predictions, or certify the release.

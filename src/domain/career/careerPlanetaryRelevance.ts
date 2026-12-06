@@ -15,6 +15,10 @@ export type CareerPlanetRelevance =
   | 'CONDITIONAL'
   | 'NEUTRAL';
 
+/**
+ * C5 relevance labels describe producer observations; they are not approved
+ * CW-01 per-planet Dasha linkage rules.
+ */
 export type CareerPlanetRole =
   | 'CAREER_LORD'
   | 'SUPPORTING_LORD'

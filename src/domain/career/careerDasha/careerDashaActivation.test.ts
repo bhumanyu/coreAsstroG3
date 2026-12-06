@@ -14,6 +14,7 @@ import type {
   CareerDashaPlanetContext,
   CareerDashaTiming
 } from './careerDashaActivationTypes';
+import type { CareerDashaLinkageAssessment } from './careerDashaLinkageTypes';
 
 import {
   Planet
@@ -141,6 +142,30 @@ function makeActivation(
 }
 
 describe('Career Dasha Activation', () => {
+  it('carries linkage assessments without changing existing activation effects', () => {
+    const linkageAssessment: CareerDashaLinkageAssessment = Object.freeze({
+      level: 'MD',
+      planet: Planet.SATURN,
+      status: 'NOT_ASSESSED',
+      assessmentState: 'PARTIAL',
+      evidence: Object.freeze([]),
+      supportingEvidence: Object.freeze([]),
+      challengingEvidence: Object.freeze([]),
+      contextEvidence: Object.freeze([]),
+      diagnostics: Object.freeze(['CAREER_LINKAGE_RULE_APPROVAL_PENDING' as const])
+    });
+    const baseline = resolveCareerDashaActivation(makeContext());
+    const withLinkage = resolveCareerDashaActivation(makeContext({
+      linkageAssessments: Object.freeze([linkageAssessment])
+    }));
+
+    expect(withLinkage.linkageAssessments).toEqual([linkageAssessment]);
+    expect(withLinkage.md.effect).toBe(baseline.md.effect);
+    expect(withLinkage.ad.effect).toBe(baseline.ad.effect);
+    expect(withLinkage.pd.effect).toBe(baseline.pd.effect);
+    expect(withLinkage.overallEffect).toBe(baseline.overallEffect);
+  });
+
   it('MODERATE + CHALLENGE strength is WEAK, never VERY_WEAK', () => {
     expect(resolveCareerDashaStrength('MODERATE', 'CHALLENGE')).toBe('WEAK');
   });

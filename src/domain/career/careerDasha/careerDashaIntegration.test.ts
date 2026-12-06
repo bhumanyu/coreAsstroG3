@@ -450,6 +450,14 @@ describe('C9 Dasha Integration', () => {
       expect(result.pd.role).toBe('REFINEMENT');
       expect(result.hierarchy?.diagnosticTrace?.expressionTrace?.analysisStatus).toBe('EXECUTED');
       expect(result.resolutionStatus).toBe(result.hierarchy?.resolutionStatus);
+      expect(result.hierarchy?.linkageAssessments?.map(item => item.level)).toEqual([
+        'MD',
+        'AD',
+        'PD'
+      ]);
+      expect(result.hierarchy?.linkageAssessments?.every(
+        item => item.status === 'NOT_ASSESSED'
+      )).toBe(true);
       expect(result.hierarchy?.relationshipAssessment?.sourceEvidenceIds).toEqual([]);
       expect(result.hierarchy?.relationshipAssessment?.diagnosticCodes).toContain(
         'DASHA_RELATIONSHIP_SOURCE_EVIDENCE_IDS_UNAVAILABLE'
