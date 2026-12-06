@@ -24,10 +24,25 @@ The model exposes four independent dimensions: `ACCUMULATION`, `GAINS`, `FORTUNE
 
 The existing `WEALTH_DASHA_TIMING_001` observation can be passed through as bounded legacy timing evidence. It is never interpreted as a role, Wealth strength, direction, or activation effect. No Career evidence or Career rule is imported. D2 remains outside this model and unavailable.
 
+If a catalogue entry passes the operative-entry check but this scaffold has no validated application adapter for it, the overall result is `BLOCKED`; its dimensions remain `NOT_ASSESSED`.
+
+## Layer placement decision
+
+The per-planet evaluator scaffold remains temporarily under `src/engine/themeInterpretation/wealthPerPlanetDasha/`. This is an integration-stage placement: it currently consumes `WealthTimingEvidence`, which is owned by the theme-interpretation layer, and is exposed only through that layer's context adapter. It contains no approved Wealth role or activation reasoning. This is not the intended long-term parallel to Career's `src/domain/career/careerDasha/`; the CW-01 spec's domain-module placement remains the target.
+
+Migration path: once the Wealth owner has approved the role, evidence, and application contracts, move the evaluator, catalogue, and domain-owned period/assessment types into `src/domain/wealth/wealthDasha/`. Keep the theme adapter in `src/engine/themeInterpretation/` and have it translate `WealthTimingEvidence` into a domain-owned timing-only input contract. The domain package must not import engine/theme types. Move the focused tests with the domain package and update only the adapter imports; retain the current non-promotion behavior during the move.
+
 ## Deliberate non-goals
 
 This implementation does not approve the proposed H2/H11/H9/H5 dimension mappings, define new Wealth role names, infer condition from planetary strength, add activation rules, or change CW-05. It does not change Career's C11 authority. These require explicit domain-owner decisions and traceable rule/evidence contracts before becoming operative.
 
 ## Validation
 
-Tests are added for per-period independence, canonical identity preservation, non-operative catalogue behavior, and legacy evidence non-promotion. Run the repository's normal `npm run lint` and focused Vitest suites in an environment with the repository dependencies installed before merge. This document does not claim those commands have been run.
+Validation was run on branch `feat/cw-01-contract-safe-catalogue-wealth-dasha`, based on `6e3c1d3c0b992fb95e0dd4e8c1aa2fda06e96d9f`.
+
+| Check | Result |
+|---|---|
+| Type-check | **EXECUTED — PASS:** `npx tsc --noEmit`, exit code 0. |
+| Focused Wealth and Career Dasha tests | **EXECUTED — PASS:** 9 test files, 312 tests passed. Command: `npx vitest run src/engine/themeInterpretation/wealthPerPlanetDasha src/domain/career/careerDasha`. |
+| Diff hygiene | **EXECUTED — PASS:** `git diff --check`, exit code 0. |
+| `npm run lint`, full test suite, production build | **NOT_RUN.** |
