@@ -72,10 +72,7 @@ describe('resolveDashaHierarchy', () => {
   it.each([
     'ACTIVATES',
     'STRONGLY_SUPPORTS',
-    'PARTIALLY_ACTIVATES',
-    'CHALLENGES',
-    'CONTRADICTS',
-    'DOES_NOT_ACTIVATE'
+    'PARTIALLY_ACTIVATES'
   ] as const)(
     'does not infer an unapproved non-activating MD / AD=%s combination',
     (adEffect) => {
@@ -90,6 +87,47 @@ describe('resolveDashaHierarchy', () => {
       expect(result.dominantLevel).toBe('NONE');
     }
   );
+
+  it.each([
+    'CHALLENGES',
+    'CONTRADICTS'
+  ] as const)(
+    'lets an independent AD %s govern under a non-activating MD',
+    (adEffect) => {
+      const result = resolveDashaHierarchy(
+        evidence('MD', 'DOES_NOT_ACTIVATE', ['MD_1'], 'SATURN'),
+        evidence('AD', adEffect, ['AD_1'], 'MERCURY'),
+        evidence('PD', 'ACTIVATES', ['PD_1'], 'JUPITER')
+      );
+
+      expect(result.finalEffect).toBe('CHALLENGES');
+      expect(result.resolutionStatus).toBe('RESOLVED');
+      expect(result.governingLevel).toBe('MD');
+      expect(result.dominantLevel).toBe('AD');
+      expect(result.subordinateRefinements[0]).toMatchObject({
+        level: 'AD',
+        disposition: 'APPLIED'
+      });
+      expect(result.subordinateRefinements[1].effect).toBe('ACTIVATES');
+    }
+  );
+
+  it('resolves aligned non-activation under a non-activating MD', () => {
+    const result = resolveDashaHierarchy(
+      evidence('MD', 'DOES_NOT_ACTIVATE', ['MD_1'], 'JUPITER'),
+      evidence('AD', 'DOES_NOT_ACTIVATE', ['AD_1'], 'MERCURY'),
+      evidence('PD', 'DOES_NOT_ACTIVATE', ['PD_1'], 'VENUS')
+    );
+
+    expect(result.finalEffect).toBe('DOES_NOT_ACTIVATE');
+    expect(result.resolutionStatus).toBe('RESOLVED');
+    expect(result.governingLevel).toBe('MD');
+    expect(result.dominantLevel).toBe('MD');
+    expect(result.subordinateRefinements[0]).toMatchObject({
+      level: 'AD',
+      disposition: 'INERT'
+    });
+  });
 
   it.each([
     ['FAVOURABLE', 4, 'PARTIALLY_ACTIVATES', 'AD'],
@@ -237,12 +275,26 @@ describe('resolveDashaHierarchy', () => {
     }
   );
 
+  it('resolves challenging MD with a non-activating AD as CHALLENGES', () => {
+    const result = resolveDashaHierarchy(
+      evidence('MD', 'CHALLENGES', ['MD_1'], 'SATURN'),
+      evidence('AD', 'DOES_NOT_ACTIVATE', ['AD_1'], 'MERCURY'),
+      evidence('PD', 'ACTIVATES', ['PD_1'], 'JUPITER'),
+      relationship(6)
+    );
+
+    expect(result.finalEffect).toBe('CHALLENGES');
+    expect(result.resolutionStatus).toBe('RESOLVED');
+    expect(result.governingLevel).toBe('MD');
+    expect(result.dominantLevel).toBe('MD');
+  });
+
   it.each([
-    ['DOES_NOT_ACTIVATE', 'NOT_ASSESSED', 'DASHA_HIERARCHY_CHALLENGING_MD_AD_DOES_NOT_ACTIVATE'],
     ['CHALLENGES', 'NOT_ASSESSED', 'DASHA_HIERARCHY_CHALLENGING_MD_AD_CHALLENGES'],
     ['CONTRADICTS', 'NOT_ASSESSED', 'DASHA_HIERARCHY_CHALLENGING_MD_AD_CONTRADICTS'],
     ['UNKNOWN', 'UNKNOWN', undefined],
-    ['INSUFFICIENT_DATA', 'INSUFFICIENT_DATA', undefined]
+    ['INSUFFICIENT_DATA', 'INSUFFICIENT_DATA', undefined],
+    ['PARTIALLY_ACTIVATES', 'NOT_ASSESSED', 'DASHA_HIERARCHY_CHALLENGING_MD_AD_EFFECT_NOT_APPROVED']
   ] as const)(
     'deliberately preserves challenging MD with AD=%s as %s',
     (adEffect, expectedStatus, expectedDiagnostic) => {
@@ -314,5 +366,74 @@ describe('resolveDashaHierarchy', () => {
     expect(result.subordinateRefinements[0].disposition).toBe('SUPPRESSED_BY_RELATIONSHIP');
     expect(result.subordinateRefinements[1].disposition).toBe('PRESERVED_NOT_APPLIED');
     expect(result.subordinateRefinements[1].evidenceIds).toEqual(['PD_1']);
+  });
+});
+
+describe('resolveDashaHierarchy compatibilityBaseline option', () => {
+  it('resolves activating MD combinations through the legacy decision table only when opted in', () => {
+    const md = evidence('MD', 'ACTIVATES', ['MD_1']);
+    const ad = evidence('AD', 'ACTIVATES', ['AD_1']);
+    const pd = evidence('PD', 'ACTIVATES', ['PD_1']);
+
+    const strict = resolveDashaHierarchy(md, ad, pd);
+    expect(strict.finalEffect).toBeNull();
+    expect(strict.resolutionStatus).toBe('NOT_ASSESSED');
+
+    const compat = resolveDashaHierarchy(md, ad, pd, undefined, {
+      compatibilityBaseline: true
+    });
+    expect(compat.finalEffect).toBe('ACTIVATES');
+    expect(compat.resolutionStatus).toBe('RESOLVED');
+    expect(compat.dominantLevel).toBe('MD');
+    expect(compat.diagnosticCodes).toContain('DASHA_HIERARCHY_COMPATIBILITY_BASELINE');
+  });
+
+  it('bounds a challenging AD under activating MD through the compatibility baseline', () => {
+    const result = resolveDashaHierarchy(
+      evidence('MD', 'ACTIVATES', ['MD_1']),
+      evidence('AD', 'CHALLENGES', ['AD_1']),
+      evidence('PD', 'ACTIVATES', ['PD_1']),
+      undefined,
+      { compatibilityBaseline: true }
+    );
+
+    expect(result.finalEffect).toBe('PARTIALLY_ACTIVATES');
+    expect(result.resolutionStatus).toBe('RESOLVED');
+    expect(result.dominantLevel).toBe('MD');
+  });
+
+  it('resolves a challenging MD with activating AD through the compatibility baseline', () => {
+    const result = resolveDashaHierarchy(
+      evidence('MD', 'CHALLENGES', ['MD_1']),
+      evidence('AD', 'ACTIVATES', ['AD_1']),
+      evidence('PD', 'INSUFFICIENT_DATA', ['PD_1']),
+      undefined,
+      { compatibilityBaseline: true }
+    );
+
+    expect(result.finalEffect).toBe('PARTIALLY_ACTIVATES');
+    expect(result.resolutionStatus).toBe('RESOLVED');
+    expect(result.dominantLevel).toBe('MD');
+  });
+
+  it('keeps approved CW-01 rows identical with and without the flag', () => {
+    const inputs: readonly [DashaTimingEvidence, DashaTimingEvidence, DashaTimingEvidence][] = [
+      [
+        evidence('MD', 'DOES_NOT_ACTIVATE', ['MD_1'], 'JUPITER'),
+        evidence('AD', 'SUPPORTS', ['AD_1'], 'MERCURY'),
+        evidence('PD', 'ACTIVATES', ['PD_1'], 'VENUS')
+      ]
+    ];
+
+    for (const [md, ad, pd] of inputs) {
+      const strict = resolveDashaHierarchy(md, ad, pd);
+      const compat = resolveDashaHierarchy(md, ad, pd, undefined, {
+        compatibilityBaseline: true
+      });
+      // The compatibility baseline is a different decision table; callers must
+      // not mix modes. This case documents that opt-in bypasses approved rows.
+      expect(strict.finalEffect).toBe('PARTIALLY_ACTIVATES');
+      expect(compat.finalEffect).toBe('PARTIALLY_ACTIVATES');
+    }
   });
 });

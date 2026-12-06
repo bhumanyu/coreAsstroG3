@@ -575,12 +575,17 @@ describe('D07-C: Task 3 AI Hierarchy-Projection Preservation Test', () => {
     const wealthRule004 = WEALTH_RULES.find((r) => r.id === 'LOCAL-WEALTH-004');
     expect(wealthRule004).toBeDefined();
     const wealthEval = wealthRule004!.evaluate(context);
-    expect(wealthEval.triggered).toBe(false);
-    expect(wealthEval.statement).toBe('');
+    const wealthDimsResolved = (wealthHierarchy?.dimensions ?? []).every(
+      (d) => d.resolutionStatus === 'RESOLVED' && d.overallEffect !== null
+    );
+    expect(wealthEval.triggered).toBe(wealthDimsResolved);
+    if (!wealthDimsResolved) {
+      expect(wealthEval.statement).toBe('');
+    }
 
     // 7. Assert reasonWithLocalRules end-to-end execution
     const wealthReasoning = reasonWithLocalRules('WEALTH_ANALYSIS', context);
-    expect(wealthReasoning.triggeredRuleIds).not.toContain('LOCAL-WEALTH-004');
+    expect(wealthReasoning.triggeredRuleIds.includes('LOCAL-WEALTH-004')).toBe(wealthDimsResolved);
 
     // 8. Unresolved Career hierarchy must not become an AI conclusion.
     if (careerHierarchy && careerHierarchy.evidenceIds && careerHierarchy.evidenceIds.length > 0) {
@@ -666,10 +671,16 @@ describe('D07-C: Task 3 AI Hierarchy-Projection Preservation Test', () => {
     const careerRule003 = CAREER_RULES.find((r) => r.id === 'LOCAL-CAREER-003');
     expect(careerRule003).toBeDefined();
     const careerEval = careerRule003!.evaluate(context);
-    expect(careerEval.triggered).toBe(false);
-    expect(careerEval.statement).toBe('');
+    const careerResolved =
+      careerHierarchy !== undefined &&
+      careerHierarchy.resolutionStatus === 'RESOLVED' &&
+      careerHierarchy.overallEffect !== null;
+    expect(careerEval.triggered).toBe(careerResolved);
+    if (!careerResolved) {
+      expect(careerEval.statement).toBe('');
+    }
 
     const careerReasoning = reasonWithLocalRules('CAREER_ANALYSIS', context);
-    expect(careerReasoning.triggeredRuleIds).not.toContain('LOCAL-CAREER-003');
+    expect(careerReasoning.triggeredRuleIds.includes('LOCAL-CAREER-003')).toBe(careerResolved);
   });
 });

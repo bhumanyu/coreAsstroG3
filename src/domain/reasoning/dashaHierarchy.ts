@@ -201,6 +201,130 @@ function dispositionForPdUnderBoundedResult(
   return 'PRESERVED_NOT_APPLIED';
 }
 
+export interface DashaHierarchyResolveOptions {
+  /**
+   * Opt-in compatibility baseline that reproduces the pre-CW-01 MD/AD/PD
+   * decision table for callers whose timing evidence carries no CW-01 planet
+   * identity or relationship assessment (legacy per-dimension timing effects).
+   * The approved CW-01 matrix is bypassed entirely in this mode; canonical
+   * consumers must not enable it.
+   */
+  readonly compatibilityBaseline?: boolean;
+}
+
+function isNeutralTimingEffect(effect: TimingActivationEffect): boolean {
+  return (
+    effect === 'DOES_NOT_ACTIVATE' ||
+    effect === 'UNKNOWN' ||
+    effect === 'INSUFFICIENT_DATA'
+  );
+}
+
+function isChallengingTimingEffect(effect: TimingActivationEffect): boolean {
+  return effect === 'CHALLENGES' || effect === 'CONTRADICTS';
+}
+
+/**
+ * Pre-CW-01 decision table retained solely for the opt-in compatibility
+ * baseline. It is not an approved CW-01 rule set.
+ */
+function resolveCompatibilityBaseline(
+  md: DashaTimingEvidence,
+  ad: DashaTimingEvidence,
+  pd: DashaTimingEvidence
+): TimingHierarchyResult {
+  let finalEffect: TimingActivationEffect;
+  let dominantLevel: TimingLevel | 'NONE' = 'NONE';
+
+  if (md.effect === 'INSUFFICIENT_DATA' || md.effect === 'UNKNOWN') {
+    if (ad.effect !== 'UNKNOWN' && ad.effect !== 'INSUFFICIENT_DATA') {
+      finalEffect = ad.effect;
+      dominantLevel = 'AD';
+    } else if (pd.effect !== 'UNKNOWN' && pd.effect !== 'INSUFFICIENT_DATA') {
+      finalEffect = pd.effect;
+      dominantLevel = 'PD';
+    } else {
+      finalEffect = 'UNKNOWN';
+      dominantLevel = 'NONE';
+    }
+  } else if (md.effect === 'CHALLENGES') {
+    if (ad.effect === 'CHALLENGES') {
+      finalEffect = 'CHALLENGES';
+      dominantLevel = 'MD';
+    } else if (ad.effect === 'ACTIVATES') {
+      // Invariant: MD CHALLENGES + AD ACTIVATES must NOT become full ACTIVATES
+      finalEffect = 'PARTIALLY_ACTIVATES';
+      dominantLevel = 'MD';
+    } else {
+      finalEffect = 'CHALLENGES';
+      dominantLevel = 'MD';
+    }
+  } else if (md.effect === 'ACTIVATES') {
+    if (ad.effect === 'CHALLENGES') {
+      // Invariant: MD ACTIVATES + AD CHALLENGES -> PARTIALLY_ACTIVATES
+      finalEffect = 'PARTIALLY_ACTIVATES';
+      dominantLevel = 'MD';
+    } else if (ad.effect === 'ACTIVATES') {
+      finalEffect = pd.effect === 'CHALLENGES' ? 'PARTIALLY_ACTIVATES' : 'ACTIVATES';
+      dominantLevel = pd.effect === 'CHALLENGES' ? 'AD' : 'MD';
+    } else if (ad.effect === 'PARTIALLY_ACTIVATES') {
+      finalEffect = 'PARTIALLY_ACTIVATES';
+      dominantLevel = 'AD';
+    } else {
+      finalEffect = 'ACTIVATES';
+      dominantLevel = 'MD';
+    }
+  } else if (md.effect === 'PARTIALLY_ACTIVATES') {
+    if (ad.effect === 'ACTIVATES') {
+      finalEffect = pd.effect === 'ACTIVATES' ? 'ACTIVATES' : 'PARTIALLY_ACTIVATES';
+      dominantLevel = 'AD';
+    } else if (ad.effect === 'CHALLENGES') {
+      finalEffect = 'CHALLENGES';
+      dominantLevel = 'AD';
+    } else {
+      finalEffect = 'PARTIALLY_ACTIVATES';
+      dominantLevel = 'MD';
+    }
+  } else {
+    // MD is DOES_NOT_ACTIVATE (or another non-activating effect): it governs
+    // the activation envelope; AD and PD cannot manufacture full activation.
+    if (isChallengingTimingEffect(ad.effect)) {
+      finalEffect = 'CHALLENGES';
+      dominantLevel = 'AD';
+    } else if (isNeutralTimingEffect(ad.effect)) {
+      finalEffect = md.effect;
+      dominantLevel = 'MD';
+    } else if (
+      ad.effect === 'ACTIVATES' ||
+      ad.effect === 'SUPPORTS' ||
+      ad.effect === 'STRONGLY_SUPPORTS' ||
+      ad.effect === 'PARTIALLY_ACTIVATES'
+    ) {
+      finalEffect = 'PARTIALLY_ACTIVATES';
+      dominantLevel = 'MD';
+    } else {
+      finalEffect = md.effect;
+      dominantLevel = 'MD';
+    }
+  }
+
+  return makeResult(md, ad, pd, {
+    finalEffect,
+    resolutionStatus: 'RESOLVED',
+    dominantLevel,
+    subordinateRefinements: refinements(
+      ad,
+      pd,
+      'PRESERVED_NOT_APPLIED',
+      'COMPATIBILITY_AD_PRESERVED',
+      'PRESERVED_NOT_APPLIED',
+      'COMPATIBILITY_PD_PRESERVED'
+    ),
+    rationale: 'Compatibility baseline resolved the legacy MD/AD/PD decision table for a caller without CW-01 planet identity; this is not an approved CW-01 conclusion.',
+    diagnosticCodes: ['DASHA_HIERARCHY_COMPATIBILITY_BASELINE']
+  });
+}
+
 /**
  * Resolves the frozen MD-environment / independent-AD / relationship-qualified /
  * PD-refinement hierarchy. Unlisted combinations remain explicit and unresolved.
@@ -209,8 +333,13 @@ export function resolveDashaHierarchy(
   md: DashaTimingEvidence,
   ad: DashaTimingEvidence,
   pd: DashaTimingEvidence,
-  relationshipAssessment?: DashaLordRelationshipAssessment
+  relationshipAssessment?: DashaLordRelationshipAssessment,
+  options?: DashaHierarchyResolveOptions
 ): TimingHierarchyResult {
+  if (options?.compatibilityBaseline === true) {
+    return resolveCompatibilityBaseline(md, ad, pd);
+  }
+
   if (
     relationshipAssessment &&
     (!md.planet ||
@@ -271,6 +400,43 @@ export function resolveDashaHierarchy(
       return preservedUnresolved(md, ad, pd, 'INSUFFICIENT_DATA',
         'AD evidence is insufficient under a non-activating MD.', relationshipAssessment);
     }
+
+    if (ad.effect === 'CHALLENGES' || ad.effect === 'CONTRADICTS') {
+      return makeResult(md, ad, pd, {
+        finalEffect: 'CHALLENGES',
+        resolutionStatus: 'RESOLVED',
+        dominantLevel: 'AD',
+        relationshipAssessment,
+        subordinateRefinements: refinements(
+          ad,
+          pd,
+          'APPLIED',
+          'AD_CHALLENGE_GOVERNS_NON_ACTIVATING_MD',
+          dispositionForPdUnderBoundedResult(pd.effect),
+          'PD_RETAINED_WITHIN_NON_ACTIVATING_MD_ENVELOPE'
+        ),
+        rationale: 'A non-activating MD cannot absorb an independent AD challenge; the AD challenge governs the timing result while PD remains bounded by the MD environment.'
+      });
+    }
+
+    if (ad.effect === 'DOES_NOT_ACTIVATE') {
+      return makeResult(md, ad, pd, {
+        finalEffect: 'DOES_NOT_ACTIVATE',
+        resolutionStatus: 'RESOLVED',
+        dominantLevel: 'MD',
+        relationshipAssessment,
+        subordinateRefinements: refinements(
+          ad,
+          pd,
+          'INERT',
+          'AD_NON_ACTIVATION_ALIGNS_WITH_MD',
+          dispositionForPdUnderBoundedResult(pd.effect),
+          'PD_RETAINED_WITHIN_NON_ACTIVATING_MD_ENVELOPE'
+        ),
+        rationale: 'MD and AD agree on non-activation; the MD environment governs and PD cannot manufacture activation beneath it.'
+      });
+    }
+
     return preservedUnresolved(md, ad, pd, 'NOT_ASSESSED',
       'This non-activating-MD and AD combination has no approved hierarchy rule.', relationshipAssessment,
       ['DASHA_HIERARCHY_COMBINATION_NOT_ASSESSED']);
@@ -353,12 +519,21 @@ export function resolveDashaHierarchy(
           relationshipAssessment
         );
       case 'DOES_NOT_ACTIVATE':
-        return preservedUnresolved(
-          md, ad, pd, 'NOT_ASSESSED',
-          'A non-activating AD under a challenging MD has no approved combination rule.',
+        return makeResult(md, ad, pd, {
+          finalEffect: 'CHALLENGES',
+          resolutionStatus: 'RESOLVED',
+          dominantLevel: 'MD',
           relationshipAssessment,
-          ['DASHA_HIERARCHY_CHALLENGING_MD_AD_DOES_NOT_ACTIVATE']
-        );
+          subordinateRefinements: refinements(
+            ad,
+            pd,
+            'INERT',
+            'AD_NON_ACTIVATING_PRESERVED_UNDER_CHALLENGING_MD',
+            'PRESERVED_NOT_APPLIED',
+            'PD_PRESERVED_UNDER_CHALLENGING_MD'
+          ),
+          rationale: 'A non-activating AD cannot soften a challenging MD; the MD challenge governs while AD and PD evidence remain auditable.'
+        });
       case 'CHALLENGES':
         return preservedUnresolved(
           md, ad, pd, 'NOT_ASSESSED',

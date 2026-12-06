@@ -49,6 +49,14 @@
  * Jupiter/Venus now resolve FRIEND_SIGN dignity, flipping C6 condition WEAK→MODERATE, C9 dasha
  * directions to NEUTRAL/DOES_NOT_ACTIVATE, and the D10 PRIMARY tier to CHALLENGE/WEAKENS/VERY_WEAK.
  * VERY_WEAK dasha and D10 strengths now map to WEAK so the evidence remains citable.
+ *
+ * Regenerated for CW-01 (relationship-aware hierarchy): the canonical
+ * chart's MD=JUPITER / AD=SATURN / PD=SATURN combination is all
+ * DOES_NOT_ACTIVATE, which resolves under the approved aligned
+ * non-activation row, so C11 reports dashaEffect DOES_NOT_ACTIVATE /
+ * dashaResolutionStatus RESOLVED / timingStatus NOT_ACTIVE and keeps the
+ * Dasha activation sentence. Per-level C9 evidence and reasoning trace
+ * directions are unchanged.
  */
 
 export const GOLDEN_C11_BASELINE = {
@@ -266,6 +274,7 @@ export const GOLDEN_C11_BASELINE = {
     d10Effect: 'WEAKENS',
     dashaEffect: 'DOES_NOT_ACTIVATE',
     dashaDirection: 'NEUTRAL',
+    dashaResolutionStatus: 'RESOLVED',
     timingStatus: 'NOT_ACTIVE',
     transitDirection: 'UNAVAILABLE',
     currentPressure: 'LOW',
