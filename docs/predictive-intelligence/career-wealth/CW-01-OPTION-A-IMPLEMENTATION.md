@@ -24,13 +24,15 @@ The model exposes four independent dimensions: `ACCUMULATION`, `GAINS`, `FORTUNE
 
 The existing `WEALTH_DASHA_TIMING_001` observation can be passed through as bounded legacy timing evidence. It is never interpreted as a role, Wealth strength, direction, or activation effect. No Career evidence or Career rule is imported. D2 remains outside this model and unavailable.
 
-If a catalogue entry passes the operative-entry check but this scaffold has no validated application adapter for it, the overall result is `BLOCKED`; its dimensions remain `NOT_ASSESSED`.
+An entry becomes operative only when the registry validates its owner, approval reference, dimension-specific scope, version, and every rule ID. If an operative entry has no application adapter, only its own dimension is `BLOCKED`; its linkage, role, condition, direction, and activation fields remain non-operative.
 
 ## Layer placement decision
 
-The per-planet evaluator scaffold remains temporarily under `src/engine/themeInterpretation/wealthPerPlanetDasha/`. This is an integration-stage placement: it currently consumes `WealthTimingEvidence`, which is owned by the theme-interpretation layer, and is exposed only through that layer's context adapter. It contains no approved Wealth role or activation reasoning. This is not the intended long-term parallel to Career's `src/domain/career/careerDasha/`; the CW-01 spec's domain-module placement remains the target.
+Domain-owned period, catalogue, approval, assessment types, evaluator, and evaluator tests now live under `src/domain/wealth/wealthDasha/`, parallel to Career's `src/domain/career/careerDasha/`. The package owns a timing-only input contract and does not import engine/theme types.
 
-Migration path: once the Wealth owner has approved the role, evidence, and application contracts, move the evaluator, catalogue, and domain-owned period/assessment types into `src/domain/wealth/wealthDasha/`. Keep the theme adapter in `src/engine/themeInterpretation/` and have it translate `WealthTimingEvidence` into a domain-owned timing-only input contract. The domain package must not import engine/theme types. Move the focused tests with the domain package and update only the adapter imports; retain the current non-promotion behavior during the move.
+The adapter remains in `src/engine/themeInterpretation/wealthPerPlanetDasha/`. It translates the canonical Dasha interpretation and already-produced `WEALTH_DASHA_TIMING_001` evidence into domain inputs; it does not recalculate timing. `interpretWealthTheme` exposes the per-planet assessments as a separate additive output after synthesizing its existing conclusion. They are not added to the theme evidence or conclusion inputs, and are not passed to `interpretWealthV2`; CW-05 remains the sole final Wealth authority.
+
+Each catalogue entry is checked only against its own dimension. Overall status uses the explicit worst-dimension order `BLOCKED`, `UNAVAILABLE`, `NOT_ASSESSED`, then `ASSESSED`; accordingly, a single unimplemented operative Gains entry blocks Gains and makes the aggregate `BLOCKED`, while other dimensions remain independently `NOT_ASSESSED`. Approval-pending and unimplemented-entry diagnostics are distinct.
 
 ## Deliberate non-goals
 
@@ -38,13 +40,15 @@ This implementation does not approve the proposed H2/H11/H9/H5 dimension mapping
 
 ## Validation
 
-Implementation SHA: `a1c45e603bbfb50866785ab8091f63ab7d01cffa`
+The original scaffold was validated at implementation SHA `a1c45e603bbfb50866785ab8091f63ab7d01cffa` on branch `feat/cw-01-contract-safe-catalogue-wealth-dasha` at `e1ffb5f7bdcd6ef4b902ae9a0575feac86442298`, after merging main. That historical validation covered 9 test files and 312 tests.
 
-Validation was run on branch `feat/cw-01-contract-safe-catalogue-wealth-dasha` at `e1ffb5f7bdcd6ef4b902ae9a0575feac86442298`, after merging main. The evaluator and test files are unchanged between the implementation SHA and validated revision.
+Implementation SHA: `ea7a33779be044b0bfff4649d98f2da1bbbdedca`
+
+The domain migration and pipeline integration were validated from the working tree based on branch HEAD `e8e7156f7f3e4baf7655d4b88b2966f0eebb8470`; that validated source state is implementation SHA `ea7a33779be044b0bfff4649d98f2da1bbbdedca`.
 
 | Check | Result |
 |---|---|
 | Type-check | **EXECUTED — PASS:** `npx tsc --noEmit`, exit code 0. |
-| Focused Wealth and Career Dasha tests | **EXECUTED — PASS:** 9 test files, 312 tests passed. Command: `npx vitest run src/engine/themeInterpretation/wealthPerPlanetDasha src/domain/career/careerDasha`. |
+| Focused Wealth and Career Dasha tests | **EXECUTED — PASS:** 11 test files, 413 tests passed. Command: `npx vitest run src/domain/wealth/wealthDasha src/engine/themeInterpretation/tests/wealthThemeInterpretation.test.ts src/domain/wealth/WealthDomainInterpreterV2.test.ts src/domain/career/careerDasha`. |
 | Diff hygiene | **EXECUTED — PASS:** `git diff --check`, exit code 0. |
 | `npm run lint`, full test suite, production build | **NOT_RUN.** |

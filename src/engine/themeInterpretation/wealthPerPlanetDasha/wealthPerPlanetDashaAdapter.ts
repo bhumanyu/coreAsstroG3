@@ -1,8 +1,12 @@
 import type { DashaInterpretationReport } from '../../dashaInterpretation/dashaInterpretationTypes';
 import type { ThemeInterpretationContext } from '../themeInterpretationContext';
-import { evaluateWealthDashaTiming } from '../evaluators/wealthDashaEvaluator';
-import type { WealthDashaCanonicalPeriod, WealthDashaLegacyEvidence } from './wealthPerPlanetDashaTypes';
-import { evaluateWealthPerPlanetDasha } from './wealthPerPlanetDashaEvaluator';
+import type { ThemeTimingEvidence } from '../themeInterpretationTypes';
+import type {
+  WealthDashaCanonicalPeriod,
+  WealthDashaLegacyEvidence,
+  WealthPerPlanetDashaAssessment
+} from '../../../domain/wealth/wealthDasha';
+import { evaluateWealthPerPlanetDasha } from '../../../domain/wealth/wealthDasha';
 
 /**
  * Adapter from the canonical Dasha interpretation already supplied to the
@@ -42,14 +46,17 @@ export function toWealthDashaCanonicalPeriods(
  * Legacy WEALTH_DASHA_TIMING_001 evidence is retained as timing-only context.
  */
 export function evaluateWealthPerPlanetDashaFromContext(
-  context: ThemeInterpretationContext
-) {
+  context: ThemeInterpretationContext,
+  legacyTimingEvidence: readonly ThemeTimingEvidence[] = []
+): readonly WealthPerPlanetDashaAssessment[] {
   const periods = toWealthDashaCanonicalPeriods(context.dashaInterpretation);
-  const legacyTiming = evaluateWealthDashaTiming(context);
-  const legacyEvidence: readonly WealthDashaLegacyEvidence[] = legacyTiming.map(timing =>
+  const legacyEvidence: readonly WealthDashaLegacyEvidence[] = legacyTimingEvidence.map(timing =>
     Object.freeze({
       sourceRuleId: 'WEALTH_DASHA_TIMING_001' as const,
-      timing
+      timing: Object.freeze({
+        ...timing,
+        houses: Object.freeze([...timing.houses])
+      })
     })
   );
   return evaluateWealthPerPlanetDasha(periods, legacyEvidence);

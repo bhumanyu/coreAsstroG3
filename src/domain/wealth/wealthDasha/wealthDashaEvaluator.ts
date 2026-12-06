@@ -5,12 +5,14 @@ import type {
   WealthDashaCatalogueEntry,
   WealthPerPlanetDashaAssessment,
   WealthPerPlanetDashaDimensionAssessment
-} from './wealthPerPlanetDashaTypes';
+} from './wealthDashaTypes';
+import type { WealthDashaCatalogueApproval } from './wealthDashaCatalogue';
 import {
   WEALTH_PER_PLANET_DASHA_CATALOGUE,
+  WEALTH_PER_PLANET_DASHA_APPROVAL_REGISTRY,
   WEALTH_PER_PLANET_DASHA_CATALOGUE_VERSION,
-  isWealthDashaCatalogueEntryOperative
-} from './wealthPerPlanetDashaCatalogue';
+  resolveWealthDashaCatalogueApproval
+} from './wealthDashaCatalogue';
 
 const DIMENSIONS: readonly WealthDashaDimension[] = Object.freeze([
   'ACCUMULATION',
@@ -21,15 +23,22 @@ const DIMENSIONS: readonly WealthDashaDimension[] = Object.freeze([
 
 export interface WealthPerPlanetDashaEvaluationOptions {
   readonly catalogue?: readonly WealthDashaCatalogueEntry[];
+  readonly approvalRegistry?: readonly WealthDashaCatalogueApproval[];
 }
 
-function notAssessedDimension(
+function assessDimension(
   dimension: WealthDashaDimension,
-  evidence: readonly WealthDashaLegacyEvidence[]
+  evidence: readonly WealthDashaLegacyEvidence[],
+  entries: readonly WealthDashaCatalogueEntry[],
+  approvalRegistry: readonly WealthDashaCatalogueApproval[]
 ): WealthPerPlanetDashaDimensionAssessment {
+  const hasOperativeEntry = entries.some(entry =>
+    resolveWealthDashaCatalogueApproval(entry, approvalRegistry) !== undefined
+  );
+
   return Object.freeze({
     dimension,
-    status: 'NOT_ASSESSED',
+    status: hasOperativeEntry ? 'BLOCKED' : 'NOT_ASSESSED',
     linkageStatus: 'NOT_ASSESSED',
     roleStatus: 'NOT_ASSESSED',
     conditionStatus: 'NOT_ASSESSED',
@@ -37,11 +46,23 @@ function notAssessedDimension(
     activationEffect: null,
     evidence: Object.freeze([...evidence]),
     diagnostics: Object.freeze([
-      'WEALTH_DASHA_ROLE_APPROVAL_PENDING',
+      ...(hasOperativeEntry
+        ? ['WEALTH_DASHA_CATALOGUE_ENTRY_UNIMPLEMENTED']
+        : ['WEALTH_DASHA_CATALOGUE_APPROVAL_PENDING', 'WEALTH_DASHA_ROLE_APPROVAL_PENDING']),
       'WEALTH_DASHA_CONDITION_RULES_NOT_DEFINED',
       'WEALTH_DASHA_ACTIVATION_RULES_NOT_DEFINED'
     ])
   });
+}
+
+function resolveOverallStatus(
+  dimensions: Readonly<Record<WealthDashaDimension, WealthPerPlanetDashaDimensionAssessment>>
+): WealthPerPlanetDashaAssessment['status'] {
+  const statuses = Object.values(dimensions).map(dimension => dimension.status);
+  if (statuses.includes('BLOCKED')) return 'BLOCKED';
+  if (statuses.includes('UNAVAILABLE')) return 'UNAVAILABLE';
+  if (statuses.includes('NOT_ASSESSED')) return 'NOT_ASSESSED';
+  return 'ASSESSED';
 }
 
 /**
@@ -49,8 +70,9 @@ function notAssessedDimension(
  *
  * This layer consumes canonical periods and the existing bounded Wealth
  * timing observations. It does not calculate periods, infer roles, infer
- * condition/direction, or create activation effects. Until a Wealth owner
- * approval entry exists, each dimension remains NOT_ASSESSED.
+ * condition/direction, or create activation effects. The production catalogue
+ * and approval registry are empty, so its dimensions remain NOT_ASSESSED.
+ * An operative but unapplied entry blocks only its own dimension.
  */
 export function evaluateWealthPerPlanetDasha(
   periods: readonly WealthDashaCanonicalPeriod[],
@@ -58,6 +80,8 @@ export function evaluateWealthPerPlanetDasha(
   options: WealthPerPlanetDashaEvaluationOptions = {}
 ): readonly WealthPerPlanetDashaAssessment[] {
   const catalogue = options.catalogue ?? WEALTH_PER_PLANET_DASHA_CATALOGUE;
+  const approvalRegistry =
+    options.approvalRegistry ?? WEALTH_PER_PLANET_DASHA_APPROVAL_REGISTRY;
   const results = periods.map(period => {
     const evidenceForPeriod = legacyEvidence.filter(item =>
       item.timing.dashaLevel === period.level &&
@@ -66,28 +90,29 @@ export function evaluateWealthPerPlanetDasha(
     const dimensions = Object.fromEntries(
       DIMENSIONS.map(dimension => [
         dimension,
-        notAssessedDimension(dimension, evidenceForPeriod)
+        assessDimension(
+          dimension,
+          evidenceForPeriod,
+          catalogue.filter(entry => entry.dimension === dimension),
+          approvalRegistry
+        )
       ])
     ) as Record<WealthDashaDimension, WealthPerPlanetDashaDimensionAssessment>;
-
-    // A catalogue entry is intentionally not applied by this first contract-safe
-    // implementation. A future approved entry must also supply domain-owned
-    // evidence and a validated adapter before it can be applied.
-    const hasOperativeEntry = catalogue.some(isWealthDashaCatalogueEntryOperative);
+    const diagnostics = Array.from(new Set([
+      ...Object.values(dimensions).flatMap(dimension => dimension.diagnostics),
+      ...(evidenceForPeriod.length > 0
+        ? ['LEGACY_WEALTH_TIMING_EVIDENCE_IS_NOT_ACTIVATION']
+        : ['NO_WEALTH_DASHA_LINKAGE_EVIDENCE'])
+    ]));
 
     return Object.freeze({
       domain: 'WEALTH' as const,
       catalogueVersion: WEALTH_PER_PLANET_DASHA_CATALOGUE_VERSION,
       period: Object.freeze({ ...period }),
-      status: hasOperativeEntry ? 'BLOCKED' as const : 'NOT_ASSESSED' as const,
+      status: resolveOverallStatus(dimensions),
       dimensions: Object.freeze(dimensions),
       legacyTimingEvidence: Object.freeze([...evidenceForPeriod]),
-      diagnostics: Object.freeze([
-        'WEALTH_DASHA_CATALOGUE_APPROVAL_PENDING',
-        ...(evidenceForPeriod.length > 0
-          ? ['LEGACY_WEALTH_TIMING_EVIDENCE_IS_NOT_ACTIVATION']
-          : ['NO_WEALTH_DASHA_LINKAGE_EVIDENCE'])
-      ])
+      diagnostics: Object.freeze(diagnostics)
     });
   });
 

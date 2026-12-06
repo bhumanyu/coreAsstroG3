@@ -14,3 +14,4 @@ export * from './wealthFinancialData';
 
 export * from './wealthLifecycleTypes';
 export * from './wealthLifecycleEngine';
+export * from './wealthDasha';

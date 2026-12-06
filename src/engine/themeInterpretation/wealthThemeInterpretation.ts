@@ -32,6 +32,7 @@ import {
   checkWealthProducerDataCompleteness as checkDataCompleteness,
   produceWealthEvidence
 } from './wealthEvidenceProducer';
+import { evaluateWealthPerPlanetDashaFromContext } from './wealthPerPlanetDasha/wealthPerPlanetDashaAdapter';
 
 // This presentation wrapper consumes shared producer output; canonical Wealth reasoning owns
 // its contract in the domain layer and must not depend on this wrapper's result shape.
@@ -445,6 +446,14 @@ export function interpretWealthTheme(
   const subthemes = buildWealthSubthemes(familySummaries);
 
   const conclusion = synthesizeWealthEvidence(sortedEvidence, context, familySummaries, wealthNatalPromise);
+  const perPlanetDashaAssessments = evaluateWealthPerPlanetDashaFromContext(
+    context,
+    sortedEvidence.flatMap(item =>
+      item.ruleId === 'WEALTH_DASHA_TIMING_001' && item.timingEvidence
+        ? [item.timingEvidence]
+        : []
+    )
+  );
 
   const familiesRepresented = Array.from(
     new Set(sortedEvidence.map((e) => e.evidenceFamily))
@@ -484,6 +493,7 @@ export function interpretWealthTheme(
     groupedEvidence,
     familySummaries,
     subthemes,
-    metadata
+    metadata,
+    perPlanetDashaAssessments
   });
 }

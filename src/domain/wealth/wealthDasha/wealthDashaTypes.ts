@@ -1,5 +1,4 @@
 import type { Planet } from '../../../types';
-import type { WealthTimingEvidence } from '../wealthThemeInterpretationTypes';
 
 export type WealthDashaPeriodLevel = 'MAHADASHA' | 'ANTARDASHA' | 'PRATYANTARDASHA';
 export type WealthDashaDimension = 'ACCUMULATION' | 'GAINS' | 'FORTUNE' | 'SPECULATION';
@@ -35,9 +34,17 @@ export interface WealthDashaCatalogueEntry {
   readonly version: string;
 }
 
+export interface WealthDashaTimingEvidence {
+  readonly dashaLevel: WealthDashaPeriodLevel;
+  readonly planet: Planet;
+  readonly relevanceReason: string;
+  readonly houses: readonly number[];
+  readonly relevanceType?: string;
+}
+
 export interface WealthDashaLegacyEvidence {
   readonly sourceRuleId: 'WEALTH_DASHA_TIMING_001';
-  readonly timing: WealthTimingEvidence;
+  readonly timing: WealthDashaTimingEvidence;
 }
 
 export interface WealthPerPlanetDashaDimensionAssessment {

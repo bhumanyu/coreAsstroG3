@@ -307,9 +307,13 @@ describe('WealthDomainInterpreterV2', () => {
 
   // 1. Core integration & legacy preservation
   it('uses the canonical wealth conclusion without the legacy theme summary', () => {
+    const baselineV2 = interpretWealthV2(horoscope, makeDomainOptions());
     const legacy = interpretWealthTheme(horoscope);
     const v2 = interpretWealthV2(horoscope, makeDomainOptions());
 
+    expect(legacy.perPlanetDashaAssessments).toBeDefined();
+    expect(v2.conclusionData?.wealthFinalSynthesis)
+      .toEqual(baselineV2.conclusionData?.wealthFinalSynthesis);
     expect(v2.domain).toBe('WEALTH');
     expect(v2.version).toBe('V2');
     expect(v2.conclusion.statement).not.toContain(legacy.conclusion.summary);

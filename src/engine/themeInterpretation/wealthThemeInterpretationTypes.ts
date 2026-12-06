@@ -1,5 +1,6 @@
 import type { Planet } from '../../types';
 import type { ThemeInterpretationContext } from './themeInterpretationContext';
+import type { WealthPerPlanetDashaAssessment } from '../../domain/wealth/wealthDasha';
 import type {
   ThemeEvidenceEffect,
   ThemeEvidenceStrength,
@@ -160,6 +161,7 @@ export interface WealthThemeInterpretation {
   readonly familySummaries: Readonly<Partial<Record<WealthEvidenceFamily, EvidenceFamilySummary<WealthEvidenceFamily>>>>;
   readonly subthemes: Readonly<Record<WealthSubthemeKey, WealthSubthemeSummary>>;
   readonly metadata: WealthThemeInterpretationMetadata;
+  readonly perPlanetDashaAssessments?: readonly WealthPerPlanetDashaAssessment[];
 }
 
 export type WealthEvidence = ThemeInterpretationEvidence<WealthEvidenceFamily>;
