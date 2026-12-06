@@ -591,6 +591,28 @@ describe('Career Dasha linkage assessment', () => {
     expect(result.assessmentState).toBe('PARTIAL');
   });
 
+  it('keeps the C4/C5 mismatch diagnostic when family coverage collapses to UNAVAILABLE', () => {
+    const result = assessCareerDashaLinkage({
+      periods: [{ level: 'MD', planet: Planet.SATURN }],
+      c5Contexts: [context(Planet.SATURN, {
+        careerRelationshipPlanets: [Planet.JUPITER]
+      })],
+      c5FamilyAvailability: COMPLETE_C5_FAMILY_AVAILABILITY,
+      c4StructuralEvidence: [
+        structuralEvidence('NOT_RECORDED', Planet.SATURN, Planet.MERCURY)
+      ],
+      c7Relationships: [],
+      c8Expressions: []
+    })[0];
+
+    expect(result.status).toBe('NOT_ASSESSED');
+    expect(result.assessmentState).toBe('PARTIAL');
+    expect(result.familyCoverage.find(item => item.family === 'C4_CAREER_RELATIONSHIP')?.status)
+      .toBe('UNAVAILABLE');
+    expect(result.diagnostics).toContain('CAREER_LINKAGE_C4_C5_RELATIONSHIP_EVIDENCE_MISMATCH');
+    expect(result.diagnostics).toContain('CAREER_LINKAGE_SOURCE_OCCURRENCE_ID_UNAVAILABLE');
+  });
+
   it('keeps context-only C8 evidence beside approved linkage without creating a link itself', () => {
     const expression = Object.freeze({
       mode: 'MANAGEMENT' as const,

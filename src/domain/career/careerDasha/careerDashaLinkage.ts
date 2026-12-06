@@ -316,6 +316,12 @@ function addC4Candidates(
     }
   }
 
+  // C4/C5 relationship-universe contract: careerRelationshipPlanets is
+  // derived from the same CareerStructuralEvidence[] occurrences compared
+  // here (see getCareerRelationshipPlanets in careerPlanetaryRelevanceIntegration),
+  // so both sides enumerate one relationship universe at planet granularity.
+  // A mismatch is therefore a genuine contradiction signal (INCONSISTENT),
+  // not a definition gap; occurrence-level detail remains on the C4 evidence.
   const c5RelatedPlanets = new Set(
     (context?.careerRelationshipPlanets ?? []).filter(relatedPlanet => relatedPlanet !== planet)
   );

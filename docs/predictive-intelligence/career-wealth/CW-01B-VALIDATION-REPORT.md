@@ -243,6 +243,8 @@ These focused checks validate the implementation contract only; they do not esta
 
 - **Per-planet aspect availability.** The integration no longer aggregates `careerAspectFeedAvailability`/`careerHouseAspects` across all linkage contexts into one family flag. Each period's assessment receives its own context's feed completeness via `c5FamilyAvailabilityByPlanet`; one planet's incomplete aspect feed marks only that planet's `C5_QUALIFIED_ASPECT` coverage unavailable, and the `CAREER_LINKAGE_ASPECT_FEED_UNAVAILABLE` diagnostic appears only on that planet's assessment.
 - **Distinct `INCONSISTENT` coverage status.** `CareerLinkageFamilyAssessmentStatus` now includes `INCONSISTENT` for present-but-conflicting C4/C5 relationship evidence in both mismatch directions, distinct from `UNAVAILABLE` (absent or incomplete data). Both statuses block `FULL`/`LINKED`/`NOT_LINKED` gating identically; the existing `CAREER_LINKAGE_C4_C5_RELATIONSHIP_EVIDENCE_MISMATCH` diagnostic is retained.
+- **C4/C5 relationship-universe verification.** Inspected both producers: the C4 side consumes `CareerStructuralEvidence[]` (`natal.structural.evidence`), and the C5 `careerRelationshipPlanets` field is derived from that same `structural.evidence` by `getCareerRelationshipPlanets` in `careerPlanetaryRelevanceIntegration.ts`. Both enumerate one relationship universe at planet granularity — the C5 field is a deduplicated planet-level projection of the same occurrences the linkage compares. They are intended to represent the same universe, so `CAREER_LINKAGE_C4_C5_RELATIONSHIP_EVIDENCE_MISMATCH` / `INCONSISTENT` remains a genuine contradiction signal, not a definition gap; no `CAREER_LINKAGE_C4_C5_DEFINITION_GAP` diagnostic is introduced. Intent is recorded in `careerDashaLinkage.ts` at the comparison site.
+- **Combined-condition coverage test.** A regression test pins the documented precedence: when one family has both a missing occurrence identity (`UNAVAILABLE`) and a C4/C5 mismatch, the family coverage collapses to `UNAVAILABLE` while `CAREER_LINKAGE_C4_C5_RELATIONSHIP_EVIDENCE_MISMATCH` remains in `diagnostics`, and the assessment stays `NOT_ASSESSED`/`PARTIAL`. The diagnostics set is the authoritative detail when the summary rank collapses two conditions.
 
 ### Tracked upstream dependency — work item CW-01C
 
@@ -250,11 +252,18 @@ These focused checks validate the implementation contract only; they do not esta
 
 C7 occurrence IDs are a **required upstream contract extension**. The C7 producer (`natal.lordRelationships` / `CareerLordRelationshipSemantic`) exposes relationship endpoints but no source occurrence IDs, so every C7 relationship candidate forces `C7_LORD_RELATIONSHIP` coverage to `UNAVAILABLE` and blocks `FULL` linkage assessments. This is an upstream contract gap, not a linkage-service defect; no IDs may be synthesized from planets, houses, or relationship fields. Work item CW-01C must land the C7 producer occurrence-ID contract before any `FULL` Career linkage assessment can be emitted on charts with C7 relationship candidates.
 
+CW-01C acceptance criteria (all required before the work item can close):
+
+- (a) The C7 producer exposes a **stable occurrence identity** for each `CareerLordRelationshipSemantic` relationship record.
+- (b) That identity is **preserved through `CareerLordRelationshipSemantic`** into the linkage input boundary without regeneration or re-keying.
+- (c) Tests cover **duplicate relationship endpoints with distinct occurrences**, proving each occurrence keeps its own identity.
+- (d) Tests prove **missing IDs remain `UNAVAILABLE`** rather than being generated downstream; absent occurrence IDs must surface as `CAREER_LINKAGE_SOURCE_OCCURRENCE_ID_UNAVAILABLE` and `UNAVAILABLE` coverage, never as synthesized identifiers.
+
 ### Validation results
 
 | Validation category | Result |
 |---|---|
-| Linkage, integration, and activation tests | **EXECUTED — PASS:** 3 files, 172 tests passed (`careerDashaLinkage.test.ts`, `careerDashaIntegration.test.ts`, `careerDashaActivation.test.ts`). Includes per-planet aspect scoping and both C4/C5 mismatch directions asserting `INCONSISTENT` + `NOT_ASSESSED`/`PARTIAL`. |
+| Linkage, integration, and activation tests | **EXECUTED — PASS:** 3 files, 173 tests passed (`careerDashaLinkage.test.ts`, `careerDashaIntegration.test.ts`, `careerDashaActivation.test.ts`). Includes per-planet aspect scoping, both C4/C5 mismatch directions asserting `INCONSISTENT` + `NOT_ASSESSED`/`PARTIAL`, and the combined-condition test proving the mismatch diagnostic survives `UNAVAILABLE` coverage collapse. |
 | Type-check | **EXECUTED — PASS:** `npx tsc --noEmit`, exit code 0. |
 | Full standard suite, production build, browser/UI acceptance | **NOT_RUN** for this follow-up. |
 | Owner approval and predictive validation | **PENDING / NOT_RUN.** |
