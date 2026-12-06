@@ -122,3 +122,11 @@ export type CareerLinkageSourceAvailability =
   | 'AVAILABLE'
   | 'PARTIAL'
   | 'UNAVAILABLE';
+
+export interface CareerLinkageC5FamilyAvailability {
+  readonly lordship: CareerLinkageSourceAvailability;
+  readonly occupancy: CareerLinkageSourceAvailability;
+  readonly qualifiedAspect: CareerLinkageSourceAvailability;
+  readonly yoga: CareerLinkageSourceAvailability;
+  readonly naturalKaraka: CareerLinkageSourceAvailability;
+}

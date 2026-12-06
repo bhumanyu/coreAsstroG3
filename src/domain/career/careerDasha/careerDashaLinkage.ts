@@ -23,7 +23,7 @@ import type {
   CareerLinkageEvidenceKind,
   CareerLinkageEvidenceSource,
   CareerLinkageFamilyAssessmentStatus,
-  CareerLinkageSourceAvailability
+  CareerLinkageC5FamilyAvailability
 } from './careerDashaLinkageTypes';
 
 export interface CareerDashaLinkagePeriod {
@@ -34,7 +34,7 @@ export interface CareerDashaLinkagePeriod {
 export interface AssessCareerDashaLinkageInput {
   readonly periods: readonly CareerDashaLinkagePeriod[];
   readonly c5Contexts?: readonly CareerPlanetaryRelevanceContext[];
-  readonly c5SourceAvailability: CareerLinkageSourceAvailability;
+  readonly c5FamilyAvailability: CareerLinkageC5FamilyAvailability;
   readonly c4StructuralEvidence?: readonly CareerStructuralEvidence[];
   readonly c7Relationships?: readonly CareerLordRelationshipSemantic[];
   readonly c8Expressions?: readonly CareerExpression[];
@@ -145,23 +145,27 @@ function evidenceFor(
 
 function addC5Evidence(
   context: CareerPlanetaryRelevanceContext | undefined,
-  sourceAvailability: CareerLinkageSourceAvailability,
+  familyAvailability: CareerLinkageC5FamilyAvailability,
   accumulator: EvidenceAccumulator,
   catalogue: readonly CareerDashaLinkageRule[],
   approvals: readonly CareerDashaLinkageApproval[]
 ): void {
-  const complete = context !== undefined && sourceAvailability === 'AVAILABLE';
-  for (const family of [
-    'C5_LORDSHIP',
-    'C5_OCCUPANCY',
-    'C5_YOGA',
-    'C5_NATURAL_KARAKA'
-  ] as const) {
-    setFamilyCoverage(accumulator, family, complete ? 'ASSESSED' : 'UNAVAILABLE');
+  const c5Families = [
+    ['C5_LORDSHIP', familyAvailability.lordship],
+    ['C5_OCCUPANCY', familyAvailability.occupancy],
+    ['C5_YOGA', familyAvailability.yoga],
+    ['C5_NATURAL_KARAKA', familyAvailability.naturalKaraka]
+  ] as const;
+  for (const [family, availability] of c5Families) {
+    setFamilyCoverage(
+      accumulator,
+      family,
+      context !== undefined && availability === 'AVAILABLE' ? 'ASSESSED' : 'UNAVAILABLE'
+    );
   }
 
   const aspectComplete = context !== undefined &&
-    sourceAvailability !== 'UNAVAILABLE' &&
+    familyAvailability.qualifiedAspect === 'AVAILABLE' &&
     context.careerAspectFeedAvailability === 'AVAILABLE' &&
     context.careerHouseAspects !== undefined;
   setFamilyCoverage(
@@ -170,15 +174,18 @@ function addC5Evidence(
     aspectComplete ? 'ASSESSED' : 'UNAVAILABLE'
   );
 
-  if (!context || sourceAvailability === 'UNAVAILABLE') {
+  if (!context) {
     accumulator.diagnostics.add('CAREER_LINKAGE_C5_SOURCE_UNAVAILABLE');
     accumulator.diagnostics.add('CAREER_LINKAGE_C5_SOURCE_COMPLETENESS_UNAVAILABLE');
     accumulator.diagnostics.add('CAREER_LINKAGE_ASPECT_FEED_UNAVAILABLE');
     return;
   }
 
-  if (sourceAvailability !== 'AVAILABLE') {
+  if (c5Families.some(([, availability]) => availability !== 'AVAILABLE')) {
     accumulator.diagnostics.add('CAREER_LINKAGE_C5_SOURCE_COMPLETENESS_UNAVAILABLE');
+  }
+  if (c5Families.every(([, availability]) => availability === 'UNAVAILABLE')) {
+    accumulator.diagnostics.add('CAREER_LINKAGE_C5_SOURCE_UNAVAILABLE');
   }
 
   for (const house of context.ruledHouses) {
@@ -289,6 +296,16 @@ function addC4Candidates(
 
   for (const relatedPlanet of context?.careerRelationshipPlanets ?? []) {
     if (relatedPlanet !== planet && !observedRelatedPlanets.has(relatedPlanet)) {
+      setFamilyCoverage(accumulator, 'C4_CAREER_RELATIONSHIP', 'UNAVAILABLE');
+      accumulator.diagnostics.add('CAREER_LINKAGE_C4_C5_RELATIONSHIP_EVIDENCE_MISMATCH');
+    }
+  }
+
+  const c5RelatedPlanets = new Set(
+    (context?.careerRelationshipPlanets ?? []).filter(relatedPlanet => relatedPlanet !== planet)
+  );
+  for (const relatedPlanet of observedRelatedPlanets) {
+    if (!c5RelatedPlanets.has(relatedPlanet)) {
       setFamilyCoverage(accumulator, 'C4_CAREER_RELATIONSHIP', 'UNAVAILABLE');
       accumulator.diagnostics.add('CAREER_LINKAGE_C4_C5_RELATIONSHIP_EVIDENCE_MISMATCH');
     }
@@ -478,7 +495,7 @@ export function assessCareerDashaLinkage(
     }
 
     const context = contextsByPlanet.get(period.planet);
-    addC5Evidence(context, input.c5SourceAvailability, accumulator, catalogue, approvals);
+    addC5Evidence(context, input.c5FamilyAvailability, accumulator, catalogue, approvals);
     addC4Candidates(
       period.planet,
       context,

@@ -487,13 +487,26 @@ function buildCareerDashaActivationContext(
   const c5LinkageContexts = Object.freeze(linkagePlanets.map(planet =>
     buildCareerPlanetaryRelevanceContext(horoscope, natal.structural, planet)
   ));
+  const c5AspectAvailability = c5LinkageContexts.length > 0 &&
+    c5LinkageContexts.every(context =>
+      context.careerAspectFeedAvailability === 'AVAILABLE' &&
+      context.careerHouseAspects !== undefined
+    )
+    ? 'AVAILABLE'
+    : 'UNAVAILABLE';
   const linkageAssessments = assessCareerDashaLinkage({
     periods: linkagePeriods,
     c5Contexts: c5LinkageContexts,
     c4StructuralEvidence: natal.structural.evidence,
-    // C5 currently exposes aspect-feed availability only; general lordship and
-    // occupancy completeness and source occurrence IDs are not in its contract.
-    c5SourceAvailability: 'PARTIAL',
+    // C5 exposes only aspect-feed completeness; the other family contracts
+    // remain partial until their producers expose completeness signals.
+    c5FamilyAvailability: Object.freeze({
+      lordship: 'PARTIAL',
+      occupancy: 'PARTIAL',
+      qualifiedAspect: c5AspectAvailability,
+      yoga: 'PARTIAL',
+      naturalKaraka: 'PARTIAL'
+    }),
     c7Relationships: natal.lordRelationships,
     c8Expressions: input.expression?.expressions
   });

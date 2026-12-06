@@ -191,8 +191,9 @@ These are focused engineering checks only. They do not approve the proposed cata
 
 - The three combinations formerly resolved by `eee765f` are not approved by CW01-DR-08. They now return `NOT_ASSESSED` with `finalEffect: null`, preserving MD/AD/PD evidence and a row-specific diagnostic.
 - These exclusions apply to both Career and Wealth because both consume the shared resolver. No new owner decision or approval is claimed.
-- Career linkage now records assessed/unavailable coverage for C5 lordship, occupancy, aspects, yoga, natural karaka, C4 relationship, C7 relationship, and C8 expression context. `NOT_LINKED` and `LINKED` require all families assessed; catalogue misses and missing occurrence identities downgrade coverage.
+- Career linkage now records assessed/unavailable coverage for C5 lordship, occupancy, aspects, yoga, natural karaka, C4 relationship, C7 relationship, and C8 expression context. C5 availability is supplied per family; the integration passes actual aspect-feed availability and keeps the other four families partial until their producers expose completeness signals. `NOT_LINKED` and `LINKED` require all families assessed; catalogue misses and missing occurrence identities downgrade coverage.
 - C4 source identity is passed from `CareerStructuralEvidence.id`; C8 `item.id` is included in `CareerLinkageEvidence`. C5 and C7 occurrence-ID gaps remain explicit and no IDs are generated.
+- The C7 producer currently exposes relationship endpoints but no source occurrence IDs. When a C7 relationship candidate is present, `C7_LORD_RELATIONSHIP` remains `UNAVAILABLE` until the C7 source contract exposes those IDs; this is an upstream contract dependency, not a linkage-service defect. An empty, complete C7 feed can still be assessed as having no relationship candidate.
 - The production linkage approval registry remains empty. Test-only approval fixtures are named `TEST_APPROVAL_REGISTRY`.
 
 ### Validation state
@@ -213,3 +214,22 @@ These are focused engineering checks only. They do not approve the proposed cata
 | External workflows and approval | GitHub workflows were not started or queried (no PR/candidate commit). Career owner approval remains pending. |
 
 This section reports engineering validation only. It is not owner approval or predictive validation.
+
+### Per-family completeness and C4/C5 consistency follow-up — 2026-12-06
+
+**Validation base HEAD:** `55e193645a38e9b06d4614c0e5880b1de7260dab`
+**Candidate SHA:** PENDING — changes are uncommitted.
+
+- Replaced the broad C5 availability input with required per-family availability for lordship, occupancy, qualified aspects, yoga, and natural karaka. The type-level regression rejects the former single-flag input.
+- C4/C5 relationship mismatches are diagnosed in both directions. C4 occurrences remain in the evidence trace when the corresponding C5 relationship entry is absent.
+- Added the requested catalogue-miss, approval/context-only, occurrence-preservation, repeated-level, and complete-empty-source cases.
+- C7 relationship occurrences remain unavailable until the upstream C7 contract exposes source occurrence IDs; this remains an upstream contract dependency, not a linkage-service defect.
+
+| Validation category | Result |
+|---|---|
+| Linkage and Career integration tests | **EXECUTED — PASS:** 2 files, 81 tests passed. |
+| Type-check | **EXECUTED — PASS:** `npx tsc --noEmit`, exit code 0. |
+| Full standard suite, production build, browser/UI acceptance | **NOT_RUN** for this follow-up. |
+| Owner approval and predictive validation | **PENDING / NOT_RUN.** |
+
+These focused checks validate the implementation contract only; they do not establish owner approval or predictive validity.
