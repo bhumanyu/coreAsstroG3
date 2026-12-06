@@ -1,7 +1,20 @@
 import {
   buildCareerDashaAnalysis,
-  buildSelectedCareerDashaCanonicalAnalysis
+  buildCanonicalEvidence,
+  buildSelectedCareerDashaCanonicalAnalysis,
+  mergeCanonicalEvidenceEntries
 } from './careerDashaIntegration';
+
+import type {
+  CareerDashaActivation,
+  CareerDashaActivationEvidence,
+  CareerDashaActivationHierarchy,
+  CareerDashaEvidenceRole
+} from './careerDashaActivationTypes';
+
+import type {
+  CareerDashaCanonicalEvidence
+} from './careerDashaCanonicalTypes';
 
 import type {
   SelectedPeriodActivationContext
@@ -1996,6 +2009,182 @@ describe('C9 Dasha Integration', () => {
 
         expect(result).toBeUndefined();
       });
+    });
+  });
+
+  describe('R1B: source-ID role/category invariant', () => {
+    const makeActivationEvidence = (
+      overrides: Partial<CareerDashaActivationEvidence> & { role: CareerDashaEvidenceRole }
+    ): CareerDashaActivationEvidence => Object.freeze({
+      id: `TEST_EVIDENCE_${overrides.role}`,
+      statement: 'Synthetic activation evidence.',
+      level: 'MD',
+      relatedPlanetIds: Object.freeze([]),
+      relevanceEvidenceIds: Object.freeze([]),
+      conditionEvidenceIds: Object.freeze([]),
+      expressionEvidenceIds: Object.freeze([]),
+      activationRuleIds: Object.freeze([]),
+      sourceIds: Object.freeze([]),
+      ...overrides
+    });
+
+    const makeActivation = (
+      level: 'MD' | 'AD' | 'PD',
+      evidence: readonly CareerDashaActivationEvidence[]
+    ): CareerDashaActivation => Object.freeze({
+      level,
+      planet: Planet.SATURN,
+      role: level === 'MD' ? 'PRIMARY_DRIVER' : level === 'AD' ? 'MODIFIER' : 'REFINEMENT',
+      effect: 'ACTIVATES',
+      direction: 'SUPPORT',
+      strength: 'STRONG',
+      evidence,
+      statement: `${level} test activation.`,
+      active: true,
+      activatedPromiseEvidenceIds: Object.freeze([]),
+      challengedPromiseEvidenceIds: Object.freeze([]),
+      expressionEvidenceIds: Object.freeze([])
+    });
+
+    const makeHierarchy = (
+      mdEvidence: readonly CareerDashaActivationEvidence[]
+    ): CareerDashaActivationHierarchy => Object.freeze({
+      md: makeActivation('MD', mdEvidence),
+      ad: makeActivation('AD', Object.freeze([])),
+      pd: makeActivation('PD', Object.freeze([])),
+      overallEffect: 'ACTIVATES',
+      overallDirection: 'SUPPORT',
+      overallStrength: 'STRONG',
+      dominantLevel: 'MD',
+      resolutionStatus: 'RESOLVED',
+      statement: 'Synthetic hierarchy.'
+    });
+
+    const makeCanonicalEvidence = (
+      overrides: Partial<CareerDashaCanonicalEvidence> = {}
+    ): CareerDashaCanonicalEvidence => Object.freeze({
+      identityKey: 'CAREER_DASHA:MD:SATURN:PRIMARY_DRIVER',
+      id: 'CAREER_DASHA:MD:SATURN:PRIMARY_DRIVER:ACTIVATES',
+      level: 'MD',
+      planet: Planet.SATURN,
+      role: 'PRIMARY_DRIVER',
+      effect: 'ACTIVATES',
+      direction: 'SUPPORT',
+      strength: 'STRONG',
+      statement: 'Canonical evidence.',
+      sourceIds: Object.freeze([]),
+      provenance: Object.freeze({
+        source: 'C9_DASHA' as const,
+        activationLevel: 'MD' as const,
+        natalRootIds: Object.freeze([])
+      }),
+      ...overrides
+    });
+
+    it('merges sourceIdsByEvidenceRole across deduplicated canonical entries', () => {
+      const existing = makeCanonicalEvidence({
+        sourceIds: Object.freeze(['ROLE_A_SOURCE']),
+        sourceIdsByEvidenceRole: Object.freeze({
+          PLANETARY_RELEVANCE: Object.freeze(['ROLE_A_SOURCE'])
+        })
+      });
+      const incoming = makeCanonicalEvidence({
+        sourceIds: Object.freeze(['ROLE_B_SOURCE']),
+        sourceIdsByEvidenceRole: Object.freeze({
+          PLANETARY_CONDITION: Object.freeze(['ROLE_B_SOURCE'])
+        })
+      });
+
+      const merged = mergeCanonicalEvidenceEntries(existing, incoming, Object.freeze([]));
+
+      expect(merged.sourceIdsByEvidenceRole).toEqual({
+        PLANETARY_RELEVANCE: ['ROLE_A_SOURCE'],
+        PLANETARY_CONDITION: ['ROLE_B_SOURCE']
+      });
+      expect(merged.sourceIds).toEqual(['ROLE_A_SOURCE', 'ROLE_B_SOURCE']);
+    });
+
+    it('clears the unmapped-role diagnostic when the merge supplies role attribution', () => {
+      const existing = makeCanonicalEvidence({
+        sourceIds: Object.freeze(['CATEGORY_ONLY_SOURCE']),
+        sourceIdsByCategory: Object.freeze({
+          relevance: Object.freeze(['CATEGORY_ONLY_SOURCE']),
+          condition: Object.freeze([]),
+          expression: Object.freeze([]),
+          mechanism: Object.freeze([])
+        }),
+        diagnostics: Object.freeze(['CAREER_EVIDENCE_SOURCE_ID_UNMAPPED_ROLE' as const])
+      });
+      const incoming = makeCanonicalEvidence({
+        sourceIds: Object.freeze(['CATEGORY_ONLY_SOURCE']),
+        sourceIdsByEvidenceRole: Object.freeze({
+          PLANETARY_RELEVANCE: Object.freeze(['CATEGORY_ONLY_SOURCE'])
+        })
+      });
+
+      const merged = mergeCanonicalEvidenceEntries(existing, incoming, Object.freeze([]));
+
+      expect(merged.sourceIdsByCategory?.relevance).toEqual(['CATEGORY_ONLY_SOURCE']);
+      expect(merged.sourceIdsByEvidenceRole?.PLANETARY_RELEVANCE)
+        .toEqual(['CATEGORY_ONLY_SOURCE']);
+      expect(merged.diagnostics ?? [])
+        .not.toContain('CAREER_EVIDENCE_SOURCE_ID_UNMAPPED_ROLE');
+    });
+
+    it('keeps category-only source IDs in the flat union and diagnoses the unmapped role', () => {
+      const hierarchy = makeHierarchy([
+        makeActivationEvidence({
+          role: 'STRUCTURAL',
+          relevanceEvidenceIds: Object.freeze(['CATEGORY_ONLY_SOURCE'])
+        })
+      ]);
+
+      const mdEvidence = buildCanonicalEvidence(hierarchy, makeMinimalNatalAnalysis())
+        .find(item => item.level === 'MD')!;
+
+      expect(mdEvidence.sourceIdsByCategory?.relevance).toEqual(['CATEGORY_ONLY_SOURCE']);
+      expect(mdEvidence.sourceIdsByEvidenceRole).toBeUndefined();
+      expect(mdEvidence.sourceIds).toEqual(['CATEGORY_ONLY_SOURCE']);
+      expect(mdEvidence.diagnostics).toContain('CAREER_EVIDENCE_SOURCE_ID_UNMAPPED_ROLE');
+    });
+
+    it('keeps role-only source IDs in the flat union without a diagnostic', () => {
+      const hierarchy = makeHierarchy([
+        makeActivationEvidence({
+          role: 'PLANETARY_RELEVANCE',
+          sourceIds: Object.freeze(['ROLE_ONLY_SOURCE'])
+        })
+      ]);
+
+      const mdEvidence = buildCanonicalEvidence(hierarchy, makeMinimalNatalAnalysis())
+        .find(item => item.level === 'MD')!;
+
+      expect(mdEvidence.sourceIdsByEvidenceRole?.PLANETARY_RELEVANCE)
+        .toEqual(['ROLE_ONLY_SOURCE']);
+      expect(mdEvidence.sourceIdsByCategory).toBeUndefined();
+      expect(mdEvidence.sourceIds).toEqual(['ROLE_ONLY_SOURCE']);
+      expect(mdEvidence.diagnostics ?? [])
+        .not.toContain('CAREER_EVIDENCE_SOURCE_ID_UNMAPPED_ROLE');
+    });
+
+    it('does not diagnose category IDs covered by a role projection', () => {
+      const hierarchy = makeHierarchy([
+        makeActivationEvidence({
+          role: 'PLANETARY_RELEVANCE',
+          relevanceEvidenceIds: Object.freeze(['SHARED_SOURCE']),
+          sourceIds: Object.freeze(['SHARED_SOURCE'])
+        })
+      ]);
+
+      const mdEvidence = buildCanonicalEvidence(hierarchy, makeMinimalNatalAnalysis())
+        .find(item => item.level === 'MD')!;
+
+      expect(mdEvidence.sourceIdsByCategory?.relevance).toEqual(['SHARED_SOURCE']);
+      expect(mdEvidence.sourceIdsByEvidenceRole?.PLANETARY_RELEVANCE)
+        .toEqual(['SHARED_SOURCE']);
+      expect(mdEvidence.sourceIds).toEqual(['SHARED_SOURCE']);
+      expect(mdEvidence.diagnostics ?? [])
+        .not.toContain('CAREER_EVIDENCE_SOURCE_ID_UNMAPPED_ROLE');
     });
   });
 });

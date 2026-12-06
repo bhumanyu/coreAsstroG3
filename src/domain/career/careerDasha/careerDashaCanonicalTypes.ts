@@ -90,13 +90,31 @@ export interface CareerDashaCanonicalEvidence {
   readonly direction: ReasoningDirection;
   readonly strength: DomainStrength;
   readonly statement: string;
-  /** Aggregate producer/source occurrence IDs, not row-level attribution. */
+  /**
+   * Aggregate producer/source occurrence IDs: the union of the role and
+   * category projections below, so no identified source is dropped.
+   * Not row-level attribution.
+   */
   readonly sourceIds: readonly string[];
-  /** Source occurrence IDs grouped by the activation evidence row they support. */
+  /**
+   * Source occurrence IDs grouped by the activation evidence role that
+   * claimed them via its sourceIds. A category source ID (see
+   * sourceIdsByCategory) that appears in no role projection has no role
+   * attribution and surfaces CAREER_EVIDENCE_SOURCE_ID_UNMAPPED_ROLE.
+   */
   readonly sourceIdsByEvidenceRole?: Readonly<
     Partial<Record<CareerDashaEvidenceRole, readonly string[]>>
   >;
-  /** Producer/source occurrence IDs grouped by the evidence category they support. */
+  /**
+   * Producer/source occurrence IDs grouped by the evidence category they
+   * support (relevance, condition, expression, mechanism). Category IDs
+   * are the union across all activation evidence rows; the intended
+   * relationship to sourceIdsByEvidenceRole is that every category ID
+   * claimed by a role-bearing evidence item must appear in a role
+   * projection. Category IDs with no role projection are preserved here
+   * and in the flat sourceIds union, and diagnosed via
+   * CAREER_EVIDENCE_SOURCE_ID_UNMAPPED_ROLE.
+   */
   readonly sourceIdsByCategory?: Readonly<{
     relevance: readonly string[];
     condition: readonly string[];

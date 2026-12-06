@@ -535,6 +535,36 @@ describe('CW-10E synthetic planetary influence matrix', () => {
     )).toHaveLength(2);
   });
 
+  it('does not let a malformed aspect record mask duplicate generated tuples', () => {
+    const duplicateAspect = {
+      sourcePlanet: Planet.JUPITER,
+      targetPlanet: Planet.MERCURY,
+      aspectType: 'FULL_7TH',
+      sourceHouse: 2,
+      targetHouse: 5
+    };
+    const result = resolvePlanetaryAspects(makeHoroscope({
+      aspects: [
+        { sourcePlanet: 'PLUTO', targetPlanet: Planet.MERCURY, aspectType: 'INVALID' },
+        duplicateAspect,
+        { ...duplicateAspect }
+      ]
+    }), Planet.MERCURY);
+
+    expect(result.availability).toBe('PARTIAL');
+    expect(result.ignoredRecords.map((item) => item.reason)).toEqual([
+      'INVALID_SOURCE_PLANET'
+    ]);
+    expect(result.beneficSources).toHaveLength(2);
+    expect(result.beneficSources.every(item => item.occurrenceId === undefined)).toBe(true);
+    expect(result.diagnostics.filter(
+      item => item.reason === 'DUPLICATE_ASPECT_OCCURRENCE_ID'
+    )).toHaveLength(2);
+    expect(result.diagnostics).toEqual(expect.arrayContaining([
+      expect.objectContaining({ reason: 'INVALID_SOURCE_PLANET' })
+    ]));
+  });
+
   it('preserves a supplied ID but removes a generated ID for an identical tuple', () => {
     const aspect = {
       sourcePlanet: Planet.JUPITER,

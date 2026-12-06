@@ -32,6 +32,7 @@ import type {
   CareerDashaTiming,
   CareerDashaActivation,
   CareerDashaActivationHierarchy,
+  CareerDashaActivationDiagnosticCode,
   CareerDashaExpressionDiagnosticTrace,
   CareerDashaEvidenceRole
 } from './careerDashaActivationTypes';
@@ -816,17 +817,131 @@ function resolveNatalRootEvidenceIds(
 }
 
 /**
+ * Diagnostic raised when a category source ID (relevance, condition,
+ * expression, or mechanism) has no corresponding entry in any
+ * sourceIdsByEvidenceRole projection. The ID is preserved in
+ * sourceIdsByCategory and the aggregate sourceIds union, but its missing
+ * role attribution is surfaced rather than silently dropped.
+ */
+const CAREER_EVIDENCE_SOURCE_ID_UNMAPPED_ROLE: CareerDashaActivationDiagnosticCode =
+  'CAREER_EVIDENCE_SOURCE_ID_UNMAPPED_ROLE';
+
+/**
+ * Merges two canonical evidence entries that share an identityKey.
+ *
+ * Source occurrence IDs are unioned per projection: flat sourceIds, the
+ * per-category sourceIdsByCategory map, and the per-role
+ * sourceIdsByEvidenceRole map. The category↔role invariant is rechecked on
+ * the merged maps: a category ID that gains role attribution through the
+ * merge clears CAREER_EVIDENCE_SOURCE_ID_UNMAPPED_ROLE, while an ID still
+ * lacking any role projection retains the diagnostic.
+ */
+export function mergeCanonicalEvidenceEntries(
+  existing: CareerDashaCanonicalEvidence,
+  canonicalEvidence: CareerDashaCanonicalEvidence,
+  natalRootIds: readonly string[]
+): CareerDashaCanonicalEvidence {
+  // Merge sourceIds, ruleIds, and rootEvidenceIds
+  const mergedSourceIds = Object.freeze(Array.from(new Set([
+    ...existing.sourceIds,
+    ...canonicalEvidence.sourceIds
+  ])).sort());
+  const mergedSourceIdsByCategory = Object.freeze({
+    relevance: Object.freeze(Array.from(new Set([
+      ...(existing.sourceIdsByCategory?.relevance ?? []),
+      ...(canonicalEvidence.sourceIdsByCategory?.relevance ?? [])
+    ])).sort()),
+    condition: Object.freeze(Array.from(new Set([
+      ...(existing.sourceIdsByCategory?.condition ?? []),
+      ...(canonicalEvidence.sourceIdsByCategory?.condition ?? [])
+    ])).sort()),
+    expression: Object.freeze(Array.from(new Set([
+      ...(existing.sourceIdsByCategory?.expression ?? []),
+      ...(canonicalEvidence.sourceIdsByCategory?.expression ?? [])
+    ])).sort()),
+    mechanism: Object.freeze(Array.from(new Set([
+      ...(existing.sourceIdsByCategory?.mechanism ?? []),
+      ...(canonicalEvidence.sourceIdsByCategory?.mechanism ?? [])
+    ])).sort())
+  });
+  const hasMergedCategorySourceIds = Object.values(mergedSourceIdsByCategory)
+    .some(ids => ids.length > 0);
+  const mergedSourceIdsByEvidenceRole: Partial<
+    Record<CareerDashaEvidenceRole, readonly string[]>
+  > = {};
+  const mergedRoleKeys = new Set<CareerDashaEvidenceRole>([
+    ...(Object.keys(existing.sourceIdsByEvidenceRole ?? {}) as CareerDashaEvidenceRole[]),
+    ...(Object.keys(canonicalEvidence.sourceIdsByEvidenceRole ?? {}) as CareerDashaEvidenceRole[])
+  ]);
+  for (const evidenceRole of mergedRoleKeys) {
+    const ids = Array.from(new Set([
+      ...(existing.sourceIdsByEvidenceRole?.[evidenceRole] ?? []),
+      ...(canonicalEvidence.sourceIdsByEvidenceRole?.[evidenceRole] ?? [])
+    ])).sort();
+    if (ids.length > 0) {
+      mergedSourceIdsByEvidenceRole[evidenceRole] = Object.freeze(ids);
+    }
+  }
+  const hasMergedRoleSourceIds = Object.keys(mergedSourceIdsByEvidenceRole).length > 0;
+  const mergedRoleProjectedIds = new Set<string>(
+    (Object.values(mergedSourceIdsByEvidenceRole) as readonly (readonly string[] | undefined)[])
+      .flatMap(ids => [...(ids ?? [])])
+  );
+  const mergedHasUnmappedCategorySourceIds = Object.values(mergedSourceIdsByCategory)
+    .flat()
+    .some(id => !mergedRoleProjectedIds.has(id));
+  const mergedDiagnostics = Array.from(new Set([
+    ...(existing.diagnostics ?? []),
+    ...(canonicalEvidence.diagnostics ?? [])
+  ]));
+  const diagnostics = mergedHasUnmappedCategorySourceIds
+    ? Object.freeze(Array.from(new Set([
+        ...mergedDiagnostics,
+        CAREER_EVIDENCE_SOURCE_ID_UNMAPPED_ROLE
+      ])))
+    : Object.freeze(mergedDiagnostics.filter(
+        code => code !== CAREER_EVIDENCE_SOURCE_ID_UNMAPPED_ROLE
+      ));
+  const mergedRuleIds = Array.from(new Set([
+    ...(existing.provenance.ruleIds ?? []),
+    ...(canonicalEvidence.provenance.ruleIds ?? [])
+  ])).sort((a, b) => a.localeCompare(b));
+  const mergedRootIds = Array.from(new Set([...existing.provenance.natalRootIds, ...natalRootIds]));
+  const mergedProvenance: CareerDashaCanonicalProvenance = Object.freeze({
+    source: 'C9_DASHA',
+    activationLevel: existing.level,
+    ...(mergedRuleIds.length > 0
+      ? { ruleIds: Object.freeze(mergedRuleIds) }
+      : {}),
+    natalRootIds: Object.freeze(mergedRootIds)
+  });
+
+  return Object.freeze({
+    ...existing,
+    sourceIds: mergedSourceIds,
+    ...(hasMergedRoleSourceIds
+      ? { sourceIdsByEvidenceRole: Object.freeze(mergedSourceIdsByEvidenceRole) }
+      : { sourceIdsByEvidenceRole: undefined }),
+    ...(hasMergedCategorySourceIds
+      ? { sourceIdsByCategory: mergedSourceIdsByCategory }
+      : { sourceIdsByCategory: undefined }),
+    provenance: mergedProvenance,
+    diagnostics: diagnostics.length > 0 ? diagnostics : undefined
+  });
+}
+
+/**
  * Builds canonical evidence from the activation hierarchy.
  *
  * This function:
  * - Uses deterministic identityKey = ['CAREER_DASHA', level, planet, role].join(':')
  * - id = identityKey + ':' + effect (C9 row identity, not a source occurrence ID)
- * - sourceIds = actual producer/source IDs carried by activation evidence
+ * - sourceIds = union of the role and category source projections (aggregate, not row-level attribution)
  * - provenance carries activation rule IDs and natal root identities
  * - Deduplicates canonical evidence by identityKey (merging sourceIds/ruleIds/rootEvidenceIds)
  * - Sorts output by identityKey.localeCompare
  */
-function buildCanonicalEvidence(
+export function buildCanonicalEvidence(
   hierarchy: CareerDashaActivationHierarchy,
   natal: CareerNatalAnalysis
 ): readonly CareerDashaCanonicalEvidence[] {
@@ -889,11 +1004,30 @@ function buildCanonicalEvidence(
     for (const [evidenceRole, ids] of sourceIdsByRole) {
       sourceIdsByEvidenceRole[evidenceRole] = Object.freeze([...ids].sort());
     }
-    const sourceIds = Object.freeze(Array.from(new Set(
-      [...sourceIdsByRole.values()].flatMap(ids => [...ids])
-    )).sort());
     const categorySourceIds = Object.values(sourceIdsByCategory).flat();
     const hasCategorySourceIds = categorySourceIds.length > 0;
+    const roleSourceIds = [...sourceIdsByRole.values()].flatMap(ids => [...ids]);
+    // Flat sourceIds is the union of the role and category projections so a
+    // category ID without role attribution is never dropped from the
+    // aggregate. Category↔role invariant: every category source ID claimed
+    // by an evidence item with a role projection must appear in that
+    // projection; IDs with no role attribution are preserved in
+    // sourceIdsByCategory and surfaced via
+    // CAREER_EVIDENCE_SOURCE_ID_UNMAPPED_ROLE.
+    const sourceIds = Object.freeze(Array.from(new Set([
+      ...roleSourceIds,
+      ...categorySourceIds
+    ])).sort());
+    const roleProjectedSourceIds = new Set(roleSourceIds);
+    const hasUnmappedCategorySourceIds = categorySourceIds.some(
+      id => !roleProjectedSourceIds.has(id)
+    );
+    const diagnostics = hasUnmappedCategorySourceIds
+      ? Object.freeze(Array.from(new Set([
+          ...(activation.diagnostics ?? []),
+          CAREER_EVIDENCE_SOURCE_ID_UNMAPPED_ROLE
+        ])))
+      : activation.diagnostics;
 
     const canonicalEvidence: CareerDashaCanonicalEvidence = Object.freeze({
       identityKey,
@@ -918,56 +1052,17 @@ function buildCanonicalEvidence(
       expressionEvidenceCount: activation.expressionEvidenceCount,
       evidenceBasis: activation.evidenceBasis,
       expressionAnalysisStatus: activation.expressionAnalysisStatus,
-      diagnostics: activation.diagnostics
+      diagnostics
     });
 
     // Deduplicate by identityKey (merge sourceIds, ruleIds, and rootEvidenceIds)
     const existing = evidenceMap.get(identityKey);
     if (existing) {
-      // Merge sourceIds, ruleIds, and rootEvidenceIds
-      const mergedSourceIds = Array.from(new Set([...existing.sourceIds, ...canonicalEvidence.sourceIds]));
-      const mergedSourceIdsByCategory = Object.freeze({
-        relevance: Object.freeze(Array.from(new Set([
-          ...(existing.sourceIdsByCategory?.relevance ?? []),
-          ...(canonicalEvidence.sourceIdsByCategory?.relevance ?? [])
-        ])).sort()),
-        condition: Object.freeze(Array.from(new Set([
-          ...(existing.sourceIdsByCategory?.condition ?? []),
-          ...(canonicalEvidence.sourceIdsByCategory?.condition ?? [])
-        ])).sort()),
-        expression: Object.freeze(Array.from(new Set([
-          ...(existing.sourceIdsByCategory?.expression ?? []),
-          ...(canonicalEvidence.sourceIdsByCategory?.expression ?? [])
-        ])).sort()),
-        mechanism: Object.freeze(Array.from(new Set([
-          ...(existing.sourceIdsByCategory?.mechanism ?? []),
-          ...(canonicalEvidence.sourceIdsByCategory?.mechanism ?? [])
-        ])).sort())
-      });
-      const hasMergedCategorySourceIds = Object.values(mergedSourceIdsByCategory)
-        .some(ids => ids.length > 0);
-      const mergedRuleIds = Array.from(new Set([
-        ...(existing.provenance.ruleIds ?? []),
-        ...(canonicalEvidence.provenance.ruleIds ?? [])
-      ])).sort((a, b) => a.localeCompare(b));
-      const mergedRootIds = Array.from(new Set([...existing.provenance.natalRootIds, ...natalRootIds]));
-      const mergedProvenance: CareerDashaCanonicalProvenance = Object.freeze({
-        source: 'C9_DASHA',
-        activationLevel: level,
-        ...(mergedRuleIds.length > 0
-          ? { ruleIds: Object.freeze(mergedRuleIds) }
-          : {}),
-        natalRootIds: Object.freeze(mergedRootIds)
-      });
-
-      evidenceMap.set(identityKey, Object.freeze({
-        ...existing,
-        sourceIds: Object.freeze(mergedSourceIds),
-        ...(hasMergedCategorySourceIds
-          ? { sourceIdsByCategory: mergedSourceIdsByCategory }
-          : { sourceIdsByCategory: undefined }),
-        provenance: mergedProvenance
-      }));
+      evidenceMap.set(identityKey, mergeCanonicalEvidenceEntries(
+        existing,
+        canonicalEvidence,
+        natalRootIds
+      ));
     } else {
       evidenceMap.set(identityKey, canonicalEvidence);
     }
