@@ -152,6 +152,16 @@ describe('Career Dasha Activation', () => {
       supportingEvidence: Object.freeze([]),
       challengingEvidence: Object.freeze([]),
       contextEvidence: Object.freeze([]),
+      familyCoverage: Object.freeze([
+        { family: 'C5_LORDSHIP', status: 'UNAVAILABLE' },
+        { family: 'C5_OCCUPANCY', status: 'UNAVAILABLE' },
+        { family: 'C5_QUALIFIED_ASPECT', status: 'UNAVAILABLE' },
+        { family: 'C5_YOGA', status: 'UNAVAILABLE' },
+        { family: 'C5_NATURAL_KARAKA', status: 'UNAVAILABLE' },
+        { family: 'C4_CAREER_RELATIONSHIP', status: 'UNAVAILABLE' },
+        { family: 'C7_LORD_RELATIONSHIP', status: 'UNAVAILABLE' },
+        { family: 'C8_EXPRESSION_CONTEXT', status: 'UNAVAILABLE' }
+      ] as const),
       diagnostics: Object.freeze(['CAREER_LINKAGE_RULE_APPROVAL_PENDING' as const])
     });
     const baseline = resolveCareerDashaActivation(makeContext());

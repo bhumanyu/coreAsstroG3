@@ -1,6 +1,7 @@
 import type { CareerPlanetaryRelevanceContext } from '../careerPlanetaryRelevance';
 import type { CareerLordRelationshipSemantic } from '../careerLordRelationshipSemantics';
 import type { CareerExpression } from '../careerExpression';
+import type { CareerStructuralEvidence } from '../careerStructuralReasoning';
 import type { Planet } from '../../../types';
 import type { CareerDashaActivationLevel } from './careerDashaActivationTypes';
 import {
@@ -18,8 +19,10 @@ import type {
   CareerDashaLinkageDiagnosticCode,
   CareerLinkageContextEvidence,
   CareerLinkageEvidence,
+  CareerLinkageEvidenceFamily,
   CareerLinkageEvidenceKind,
   CareerLinkageEvidenceSource,
+  CareerLinkageFamilyAssessmentStatus,
   CareerLinkageSourceAvailability
 } from './careerDashaLinkageTypes';
 
@@ -32,6 +35,7 @@ export interface AssessCareerDashaLinkageInput {
   readonly periods: readonly CareerDashaLinkagePeriod[];
   readonly c5Contexts?: readonly CareerPlanetaryRelevanceContext[];
   readonly c5SourceAvailability: CareerLinkageSourceAvailability;
+  readonly c4StructuralEvidence?: readonly CareerStructuralEvidence[];
   readonly c7Relationships?: readonly CareerLordRelationshipSemantic[];
   readonly c8Expressions?: readonly CareerExpression[];
 }
@@ -41,122 +45,270 @@ export interface AssessCareerDashaLinkageOptions {
   readonly approvalRegistry?: readonly CareerDashaLinkageApproval[];
 }
 
+const REQUIRED_FAMILIES: readonly CareerLinkageEvidenceFamily[] = Object.freeze([
+  'C5_LORDSHIP',
+  'C5_OCCUPANCY',
+  'C5_QUALIFIED_ASPECT',
+  'C5_YOGA',
+  'C5_NATURAL_KARAKA',
+  'C4_CAREER_RELATIONSHIP',
+  'C7_LORD_RELATIONSHIP',
+  'C8_EXPRESSION_CONTEXT'
+]);
+
 interface EvidenceAccumulator {
   readonly evidence: CareerLinkageEvidence[];
   readonly diagnostics: Set<CareerDashaLinkageDiagnosticCode>;
+  readonly familyCoverage: Map<CareerLinkageEvidenceFamily, CareerLinkageFamilyAssessmentStatus>;
 }
 
-function isSourceComplete(
-  availability: CareerLinkageSourceAvailability,
-  context: CareerPlanetaryRelevanceContext
-): boolean {
-  return availability === 'AVAILABLE' &&
-    context.careerAspectFeedAvailability === 'AVAILABLE' &&
-    context.careerHouseAspects !== undefined;
+interface CandidateDetails {
+  readonly sourceOccurrenceId?: string;
+  readonly house?: number;
+  readonly aspect?: NonNullable<CareerPlanetaryRelevanceContext['careerHouseAspects']>[number];
+  readonly relatedPlanet?: Planet;
+  readonly relationshipHouses?: readonly [number, number];
+}
+
+function hasRecordedOccurrenceId(value: string | undefined): value is string {
+  return value !== undefined &&
+    value.trim().length > 0 &&
+    value.trim() !== 'NOT_RECORDED';
+}
+
+function setFamilyCoverage(
+  accumulator: EvidenceAccumulator,
+  family: CareerLinkageEvidenceFamily,
+  status: CareerLinkageFamilyAssessmentStatus
+): void {
+  const previous = accumulator.familyCoverage.get(family);
+  if (status === 'UNAVAILABLE' || previous === undefined || previous === 'ASSESSED') {
+    accumulator.familyCoverage.set(family, status);
+  }
 }
 
 function evidenceFor(
   accumulator: EvidenceAccumulator,
   source: CareerLinkageEvidenceSource,
   kind: CareerLinkageEvidenceKind,
-  house: number | undefined,
+  family: CareerLinkageEvidenceFamily,
   catalogue: readonly CareerDashaLinkageRule[],
   approvals: readonly CareerDashaLinkageApproval[],
-  aspect?: NonNullable<CareerPlanetaryRelevanceContext['careerHouseAspects']>[number],
-  relatedPlanet?: Planet,
-  relationshipHouses?: readonly [number, number]
-): void {
-  const rule = findCareerDashaLinkageRule(source, kind, house, catalogue);
-
+  details: CandidateDetails = {}
+): CareerLinkageEvidence {
+  const rule = findCareerDashaLinkageRule(source, kind, details.house, catalogue);
   if (!rule) {
-    return;
+    accumulator.diagnostics.add('CAREER_LINKAGE_RULE_NOT_IN_CATALOGUE');
+    setFamilyCoverage(accumulator, family, 'UNAVAILABLE');
   }
 
-  const approval = resolveCareerDashaLinkageApproval(rule, approvals);
-  if (rule.ruleIds.length === 0) {
+  const approval = rule
+    ? resolveCareerDashaLinkageApproval(rule, approvals)
+    : undefined;
+  if (rule?.ruleIds.length === 0) {
     accumulator.diagnostics.add('CAREER_LINKAGE_SOURCE_RULE_IDS_UNAVAILABLE');
   }
-  if (!approval) {
+  if (rule && !approval) {
     accumulator.diagnostics.add('CAREER_LINKAGE_RULE_APPROVAL_PENDING');
   }
-  accumulator.diagnostics.add('CAREER_LINKAGE_SOURCE_OCCURRENCE_ID_UNAVAILABLE');
+  if (!hasRecordedOccurrenceId(details.sourceOccurrenceId)) {
+    accumulator.diagnostics.add('CAREER_LINKAGE_SOURCE_OCCURRENCE_ID_UNAVAILABLE');
+    setFamilyCoverage(accumulator, family, 'UNAVAILABLE');
+  }
 
-  accumulator.evidence.push(Object.freeze({
+  const evidence: CareerLinkageEvidence = Object.freeze({
     kind,
     source,
-    classification: rule.classification,
-    ruleIds: Object.freeze([...rule.ruleIds]),
-    requiredEvidenceFamilies: Object.freeze([...rule.requiredEvidenceFamilies]),
-    supportingEvidenceFamilies: Object.freeze([...rule.supportingEvidenceFamilies]),
-    ruleCatalogueVersion: rule.version,
+    classification: rule?.classification ?? 'CONTEXT_ONLY',
+    ruleIds: Object.freeze(rule ? [...rule.ruleIds] : []),
+    requiredEvidenceFamilies: Object.freeze(rule
+      ? [...rule.requiredEvidenceFamilies]
+      : [family]),
+    supportingEvidenceFamilies: Object.freeze(rule
+      ? [...rule.supportingEvidenceFamilies]
+      : []),
+    ...(rule ? { ruleCatalogueVersion: rule.version } : {}),
     ...(approval ? { approvalReference: approval.approvalReference } : {}),
-    ...(house !== undefined ? { house } : {}),
-    ...(aspect !== undefined ? { aspect } : {}),
-    ...(relatedPlanet !== undefined ? { relatedPlanet } : {}),
-    ...(relationshipHouses !== undefined
-      ? { relationshipHouses: Object.freeze([...relationshipHouses]) as readonly [number, number] }
+    ...(hasRecordedOccurrenceId(details.sourceOccurrenceId)
+      ? { sourceOccurrenceId: details.sourceOccurrenceId }
+      : {}),
+    ...(details.house !== undefined ? { house: details.house } : {}),
+    ...(details.aspect !== undefined ? { aspect: details.aspect } : {}),
+    ...(details.relatedPlanet !== undefined ? { relatedPlanet: details.relatedPlanet } : {}),
+    ...(details.relationshipHouses !== undefined
+      ? { relationshipHouses: Object.freeze([...details.relationshipHouses]) as readonly [number, number] }
       : {})
-  }));
+  });
+  accumulator.evidence.push(evidence);
+  return evidence;
 }
 
 function addC5Evidence(
-  context: CareerPlanetaryRelevanceContext,
+  context: CareerPlanetaryRelevanceContext | undefined,
+  sourceAvailability: CareerLinkageSourceAvailability,
   accumulator: EvidenceAccumulator,
   catalogue: readonly CareerDashaLinkageRule[],
   approvals: readonly CareerDashaLinkageApproval[]
 ): void {
+  const complete = context !== undefined && sourceAvailability === 'AVAILABLE';
+  for (const family of [
+    'C5_LORDSHIP',
+    'C5_OCCUPANCY',
+    'C5_YOGA',
+    'C5_NATURAL_KARAKA'
+  ] as const) {
+    setFamilyCoverage(accumulator, family, complete ? 'ASSESSED' : 'UNAVAILABLE');
+  }
+
+  const aspectComplete = context !== undefined &&
+    sourceAvailability !== 'UNAVAILABLE' &&
+    context.careerAspectFeedAvailability === 'AVAILABLE' &&
+    context.careerHouseAspects !== undefined;
+  setFamilyCoverage(
+    accumulator,
+    'C5_QUALIFIED_ASPECT',
+    aspectComplete ? 'ASSESSED' : 'UNAVAILABLE'
+  );
+
+  if (!context || sourceAvailability === 'UNAVAILABLE') {
+    accumulator.diagnostics.add('CAREER_LINKAGE_C5_SOURCE_UNAVAILABLE');
+    accumulator.diagnostics.add('CAREER_LINKAGE_C5_SOURCE_COMPLETENESS_UNAVAILABLE');
+    accumulator.diagnostics.add('CAREER_LINKAGE_ASPECT_FEED_UNAVAILABLE');
+    return;
+  }
+
+  if (sourceAvailability !== 'AVAILABLE') {
+    accumulator.diagnostics.add('CAREER_LINKAGE_C5_SOURCE_COMPLETENESS_UNAVAILABLE');
+  }
+
   for (const house of context.ruledHouses) {
-    evidenceFor(accumulator, 'C5', 'LORDSHIP', house, catalogue, approvals);
+    evidenceFor(accumulator, 'C5', 'LORDSHIP', 'C5_LORDSHIP', catalogue, approvals, { house });
   }
 
   if (context.occupiedHouse !== undefined) {
-    evidenceFor(accumulator, 'C5', 'OCCUPANCY', context.occupiedHouse, catalogue, approvals);
+    evidenceFor(
+      accumulator,
+      'C5',
+      'OCCUPANCY',
+      'C5_OCCUPANCY',
+      catalogue,
+      approvals,
+      { house: context.occupiedHouse }
+    );
   }
 
-  if (
-    context.careerAspectFeedAvailability !== 'AVAILABLE' ||
-    context.careerHouseAspects === undefined
-  ) {
+  if (!aspectComplete) {
     accumulator.diagnostics.add('CAREER_LINKAGE_ASPECT_FEED_UNAVAILABLE');
   }
 
   for (const aspect of context.careerHouseAspects ?? []) {
     if (aspect.qualified && aspect.targetHouse === 10) {
-      evidenceFor(accumulator, 'C5', 'ASPECT', 10, catalogue, approvals, aspect);
-    }
-  }
-
-  for (const relatedPlanet of context.careerRelationshipPlanets) {
-    if (relatedPlanet !== context.planet) {
       evidenceFor(
         accumulator,
-        'C4',
-        'RELATIONSHIP',
-        undefined,
+        'C5',
+        'ASPECT',
+        'C5_QUALIFIED_ASPECT',
         catalogue,
         approvals,
-        undefined,
-        relatedPlanet
+        { house: 10, aspect }
       );
     }
   }
 
   if (context.careerYogaParticipation) {
-    evidenceFor(accumulator, 'C5', 'YOGA', undefined, catalogue, approvals);
+    evidenceFor(accumulator, 'C5', 'YOGA', 'C5_YOGA', catalogue, approvals);
   }
 
   if (context.naturalCareerKaraka) {
-    evidenceFor(accumulator, 'C5', 'NATURAL_KARAKA', undefined, catalogue, approvals);
+    evidenceFor(
+      accumulator,
+      'C5',
+      'NATURAL_KARAKA',
+      'C5_NATURAL_KARAKA',
+      catalogue,
+      approvals
+    );
+  }
+}
+
+function addC4Candidates(
+  planet: Planet,
+  context: CareerPlanetaryRelevanceContext | undefined,
+  structuralEvidence: readonly CareerStructuralEvidence[] | undefined,
+  accumulator: EvidenceAccumulator,
+  catalogue: readonly CareerDashaLinkageRule[],
+  approvals: readonly CareerDashaLinkageApproval[]
+): void {
+  if (structuralEvidence === undefined) {
+    setFamilyCoverage(accumulator, 'C4_CAREER_RELATIONSHIP', 'UNAVAILABLE');
+    accumulator.diagnostics.add('CAREER_LINKAGE_C4_DERIVATION_UNVERIFIED');
+    for (const relatedPlanet of context?.careerRelationshipPlanets ?? []) {
+      if (relatedPlanet !== planet) {
+        evidenceFor(
+          accumulator,
+          'C5',
+          'RELATIONSHIP',
+          'C4_CAREER_RELATIONSHIP',
+          catalogue,
+          approvals,
+          { relatedPlanet }
+        );
+      }
+    }
+    return;
+  }
+
+  setFamilyCoverage(accumulator, 'C4_CAREER_RELATIONSHIP', 'ASSESSED');
+  const observedRelatedPlanets = new Set<Planet>();
+  for (const occurrence of structuralEvidence) {
+    const relationship = occurrence.relationship;
+    const relatedPlanet = relationship.lordA === planet
+      ? relationship.lordB
+      : relationship.lordB === planet
+        ? relationship.lordA
+        : undefined;
+    if (!relatedPlanet || relatedPlanet === planet) {
+      continue;
+    }
+
+    observedRelatedPlanets.add(relatedPlanet);
+    evidenceFor(
+      accumulator,
+      'C4',
+      'RELATIONSHIP',
+      'C4_CAREER_RELATIONSHIP',
+      catalogue,
+      approvals,
+      {
+        sourceOccurrenceId: occurrence.id,
+        relatedPlanet,
+        relationshipHouses: [relationship.houseA, relationship.houseB]
+      }
+    );
+  }
+
+  for (const relatedPlanet of context?.careerRelationshipPlanets ?? []) {
+    if (relatedPlanet !== planet && !observedRelatedPlanets.has(relatedPlanet)) {
+      setFamilyCoverage(accumulator, 'C4_CAREER_RELATIONSHIP', 'UNAVAILABLE');
+      accumulator.diagnostics.add('CAREER_LINKAGE_C4_C5_RELATIONSHIP_EVIDENCE_MISMATCH');
+    }
   }
 }
 
 function addC7Candidates(
   planet: Planet,
-  relationships: readonly CareerLordRelationshipSemantic[],
+  relationships: readonly CareerLordRelationshipSemantic[] | undefined,
   accumulator: EvidenceAccumulator,
   catalogue: readonly CareerDashaLinkageRule[],
   approvals: readonly CareerDashaLinkageApproval[]
 ): void {
+  if (relationships === undefined) {
+    setFamilyCoverage(accumulator, 'C7_LORD_RELATIONSHIP', 'UNAVAILABLE');
+    accumulator.diagnostics.add('CAREER_LINKAGE_C7_SOURCE_UNAVAILABLE');
+    return;
+  }
+
+  setFamilyCoverage(accumulator, 'C7_LORD_RELATIONSHIP', 'ASSESSED');
   for (const relationship of relationships) {
     if (relationship.lordA === planet || relationship.lordB === planet) {
       const relatedPlanet = relationship.lordA === planet
@@ -166,34 +318,59 @@ function addC7Candidates(
         accumulator,
         'C7',
         'RELATIONSHIP',
-        undefined,
+        'C7_LORD_RELATIONSHIP',
         catalogue,
         approvals,
-        undefined,
-        relatedPlanet,
-        [relationship.relationship.houseA, relationship.relationship.houseB]
+        {
+          relatedPlanet,
+          relationshipHouses: [relationship.relationship.houseA, relationship.relationship.houseB]
+        }
       );
     }
   }
 }
 
-function collectC8Context(
+function addC8Context(
   planet: Planet,
-  expressions: readonly CareerExpression[] | undefined
+  expressions: readonly CareerExpression[] | undefined,
+  accumulator: EvidenceAccumulator
 ): readonly CareerLinkageContextEvidence[] {
-  const evidence: CareerLinkageContextEvidence[] = [];
-  for (const expression of expressions ?? []) {
+  if (expressions === undefined) {
+    setFamilyCoverage(accumulator, 'C8_EXPRESSION_CONTEXT', 'UNAVAILABLE');
+    accumulator.diagnostics.add('CAREER_LINKAGE_C8_SOURCE_UNAVAILABLE');
+    return Object.freeze([]);
+  }
+
+  setFamilyCoverage(accumulator, 'C8_EXPRESSION_CONTEXT', 'ASSESSED');
+  const contextEvidence: CareerLinkageContextEvidence[] = [];
+  for (const expression of expressions) {
     for (const item of expression.evidence) {
-      if (item.planets.includes(planet)) {
-        evidence.push(Object.freeze({
-          source: 'C8',
-          sourceOccurrenceId: item.id,
-          classification: 'CONTEXT_ONLY'
-        }));
+      if (!item.planets.includes(planet)) {
+        continue;
       }
+
+      const sourceOccurrenceId = hasRecordedOccurrenceId(item.id)
+        ? item.id
+        : undefined;
+      if (!sourceOccurrenceId) {
+        accumulator.diagnostics.add('CAREER_LINKAGE_SOURCE_OCCURRENCE_ID_UNAVAILABLE');
+        setFamilyCoverage(accumulator, 'C8_EXPRESSION_CONTEXT', 'UNAVAILABLE');
+      }
+
+      const evidence: CareerLinkageContextEvidence = Object.freeze({
+        kind: 'EXPRESSION_CONTEXT',
+        source: 'C8',
+        ...(sourceOccurrenceId ? { sourceOccurrenceId } : {}),
+        classification: 'CONTEXT_ONLY',
+        ruleIds: Object.freeze([]),
+        requiredEvidenceFamilies: Object.freeze(['C8_EXPRESSION_CONTEXT' as const]),
+        supportingEvidenceFamilies: Object.freeze([])
+      });
+      accumulator.evidence.push(evidence);
+      contextEvidence.push(evidence);
     }
   }
-  return Object.freeze(evidence);
+  return Object.freeze(contextEvidence);
 }
 
 function createAssessment(
@@ -202,6 +379,10 @@ function createAssessment(
   assessmentState: CareerDashaLinkageAssessment['assessmentState'],
   evidence: readonly CareerLinkageEvidence[],
   contextEvidence: readonly CareerLinkageContextEvidence[],
+  familyCoverage: readonly {
+    readonly family: CareerLinkageEvidenceFamily;
+    readonly status: CareerLinkageFamilyAssessmentStatus;
+  }[],
   diagnostics: ReadonlySet<CareerDashaLinkageDiagnosticCode>
 ): CareerDashaLinkageAssessment {
   const base = {
@@ -215,6 +396,7 @@ function createAssessment(
       item.classification === 'CHALLENGING'
     )),
     contextEvidence: Object.freeze([...contextEvidence]),
+    familyCoverage: Object.freeze([...familyCoverage]),
     diagnostics: Object.freeze([...diagnostics].sort())
   };
 
@@ -239,6 +421,31 @@ function createAssessment(
   });
 }
 
+function familyCoverageFor(
+  accumulator: EvidenceAccumulator
+): readonly {
+  readonly family: CareerLinkageEvidenceFamily;
+  readonly status: CareerLinkageFamilyAssessmentStatus;
+}[] {
+  return Object.freeze(REQUIRED_FAMILIES.map(family => Object.freeze({
+    family,
+    status: accumulator.familyCoverage.get(family) ?? 'UNAVAILABLE'
+  })));
+}
+
+function assessmentStateFor(
+  familyCoverage: readonly {
+    readonly family: CareerLinkageEvidenceFamily;
+    readonly status: CareerLinkageFamilyAssessmentStatus;
+  }[]
+): CareerDashaLinkageAssessment['assessmentState'] {
+  const assessedCount = familyCoverage.filter(item => item.status === 'ASSESSED').length;
+  if (assessedCount === REQUIRED_FAMILIES.length) {
+    return 'FULL';
+  }
+  return assessedCount === 0 ? 'UNAVAILABLE' : 'PARTIAL';
+}
+
 export function assessCareerDashaLinkage(
   input: AssessCareerDashaLinkageInput,
   options: AssessCareerDashaLinkageOptions = {}
@@ -252,93 +459,94 @@ export function assessCareerDashaLinkage(
   return Object.freeze(input.periods.map(period => {
     const accumulator: EvidenceAccumulator = {
       evidence: [],
-      diagnostics: new Set<CareerDashaLinkageDiagnosticCode>()
+      diagnostics: new Set<CareerDashaLinkageDiagnosticCode>(),
+      familyCoverage: new Map()
     };
 
     if (!period.planet) {
       accumulator.diagnostics.add('CAREER_LINKAGE_UNRESOLVED_PERIOD_PLANET');
+      const coverage = familyCoverageFor(accumulator);
       return createAssessment(
         period,
         'NOT_ASSESSED',
         'UNAVAILABLE',
         accumulator.evidence,
         Object.freeze([]),
+        coverage,
         accumulator.diagnostics
       );
     }
 
     const context = contextsByPlanet.get(period.planet);
-    const contextEvidence = collectC8Context(period.planet, input.c8Expressions);
-    if (!context || input.c5SourceAvailability === 'UNAVAILABLE') {
-      accumulator.diagnostics.add('CAREER_LINKAGE_C5_SOURCE_UNAVAILABLE');
-      return createAssessment(
-        period,
-        'NOT_ASSESSED',
-        'UNAVAILABLE',
-        accumulator.evidence,
-        contextEvidence,
-        accumulator.diagnostics
-      );
-    }
-
-    addC5Evidence(context, accumulator, catalogue, approvals);
-    addC7Candidates(
+    addC5Evidence(context, input.c5SourceAvailability, accumulator, catalogue, approvals);
+    addC4Candidates(
       period.planet,
-      input.c7Relationships ?? [],
+      context,
+      input.c4StructuralEvidence,
       accumulator,
       catalogue,
       approvals
     );
+    addC7Candidates(
+      period.planet,
+      input.c7Relationships,
+      accumulator,
+      catalogue,
+      approvals
+    );
+    const contextEvidence = addC8Context(
+      period.planet,
+      input.c8Expressions,
+      accumulator
+    );
 
-    let completeness: CareerLinkageSourceAvailability = input.c5SourceAvailability;
-    if (input.c7Relationships === undefined) {
-      completeness = 'PARTIAL';
-      accumulator.diagnostics.add('CAREER_LINKAGE_C7_SOURCE_UNAVAILABLE');
-    }
-    if (!isSourceComplete(input.c5SourceAvailability, context)) {
-      completeness = 'PARTIAL';
-      accumulator.diagnostics.add('CAREER_LINKAGE_C5_SOURCE_COMPLETENESS_UNAVAILABLE');
-    }
-    if (accumulator.evidence.some(item =>
-      !item.approvalReference || !item.sourceOccurrenceId
-    )) {
-      completeness = 'PARTIAL';
-    }
-
-    const linked = accumulator.evidence.some(item =>
+    const familyCoverage = familyCoverageFor(accumulator);
+    const assessmentState = assessmentStateFor(familyCoverage);
+    const linkageCandidates = accumulator.evidence.filter(item =>
+      item.kind !== 'EXPRESSION_CONTEXT'
+    );
+    const linkedCandidates = linkageCandidates.filter(item =>
       item.approvalReference !== undefined &&
       item.ruleIds.length > 0 &&
       item.classification !== 'CONTEXT_ONLY'
     );
 
-    if (linked) {
+    if (assessmentState === 'FULL' && linkedCandidates.length > 0) {
+      const allCandidatesApproved = linkageCandidates.every(item =>
+        item.approvalReference !== undefined &&
+        item.ruleIds.length > 0 &&
+        item.classification !== 'CONTEXT_ONLY'
+      );
       return createAssessment(
         period,
         'LINKED',
-        completeness === 'AVAILABLE' ? 'FULL' : 'PARTIAL',
+        allCandidatesApproved ? 'FULL' : 'PARTIAL',
         accumulator.evidence,
         contextEvidence,
+        familyCoverage,
         accumulator.diagnostics
       );
     }
 
-    if (accumulator.evidence.length > 0 || completeness !== 'AVAILABLE') {
+    if (assessmentState === 'FULL' && linkageCandidates.length === 0) {
       return createAssessment(
         period,
-        'NOT_ASSESSED',
-        'PARTIAL',
+        'NOT_LINKED',
+        'FULL',
         accumulator.evidence,
         contextEvidence,
+        familyCoverage,
         accumulator.diagnostics
       );
     }
 
     return createAssessment(
       period,
-      'NOT_LINKED',
-      'FULL',
+      'NOT_ASSESSED',
+      assessmentState,
       accumulator.evidence,
       contextEvidence,
+      familyCoverage,
       accumulator.diagnostics
     );
   }));

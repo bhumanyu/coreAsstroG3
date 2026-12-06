@@ -19,6 +19,7 @@
  */
 
 import type { BirthDetails } from '../../../../types';
+import type { DashaHierarchyResolutionStatus } from '../../../reasoning/reasoningTypes';
 import {
   BOKARO_BIRTH_DETAILS,
   VAISHALI_BIRTH_DETAILS,
@@ -49,6 +50,7 @@ export interface ExpectedC11Fields {
   readonly d10Direction?: 'SUPPORT' | 'CHALLENGE' | 'CONDITIONAL' | 'MIXED' | 'NEUTRAL' | 'UNAVAILABLE';
   readonly d10Effect?: 'QUALIFIES' | 'WEAKENS' | 'REINFORCES' | 'CONFLICTS' | 'INSUFFICIENT_DATA' | 'UNAVAILABLE' | 'UNKNOWN';
   readonly dashaEffect?: 'ACTIVATES' | 'PARTIALLY_ACTIVATES' | 'CHALLENGES' | 'DOES_NOT_ACTIVATE' | 'UNKNOWN' | 'INSUFFICIENT_DATA';
+  readonly dashaResolutionStatus?: DashaHierarchyResolutionStatus;
   readonly timingStatus?: 'ACTIVE' | 'PARTIALLY_ACTIVE' | 'CHALLENGED' | 'NOT_ACTIVE' | 'UNKNOWN';
   readonly evidenceIdsCount?: number; // Minimum expected count (actual may be higher)
 }
@@ -107,8 +109,8 @@ export const G02_CHALLENGING_DASHA: GoldenScenarioMetadata = Object.freeze({
     finalDirection: 'MIXED',
     finalStrength: 'MIXED'
   }),
-  blockedFields: Object.freeze([]),
-  notes: 'Uses the distinct Bokaro repository chart and asserts the exact active Dasha level, challenge effect, and source evidence.'
+  blockedFields: Object.freeze(['dashaEffect', 'timingStatus']),
+  notes: 'BLOCKED: the MD CHALLENGES / AD DOES_NOT_ACTIVATE combination has no approved CW-01 hierarchy row; C11 preserves an unresolved result.'
 });
 
 /**

@@ -870,8 +870,9 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     // This is a distinct chart with a fixed, discriminating Dasha hierarchy.
     expect(canonicalC11.natalDirection).toBe('MIXED');
     expect(canonicalC11.natalStrength).toBe('MIXED');
-    expect(canonicalC11.dashaEffect).toBe('CHALLENGES');
-    expect(canonicalC11.timingStatus).toBe('CHALLENGED');
+    expect(canonicalC11.dashaEffect).toBe('INSUFFICIENT_DATA');
+    expect(canonicalC11.dashaResolutionStatus).toBe('NOT_ASSESSED');
+    expect(canonicalC11.timingStatus).toBe('UNKNOWN');
     expect(canonicalC11.finalDirection).toBe('MIXED');
     expect(canonicalC11.finalStrength).toBe('MIXED');
 
@@ -888,6 +889,11 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         planet: 'MERCURY',
         direction: 'CHALLENGE',
         effect: 'CHALLENGES'
+      }),
+      expect.objectContaining({
+        level: 'AD',
+        planet: 'SATURN',
+        effect: 'DOES_NOT_ACTIVATE'
       })
     ]));
     const dashaSource = result.interpretation.conclusionData?.internalArtifacts?.careerDashaEvidence
@@ -911,17 +917,20 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
 
     scenarioResults.push({
       scenarioId: scenario.scenarioId,
-      status: 'PASS',
+      status: 'BLOCKED',
       productionEntryPoint: 'interpretCareerV2',
       expected: scenario.expectedC11Fields,
       actual: {
         natalDirection: canonicalC11.natalDirection,
         natalStrength: canonicalC11.natalStrength,
         dashaEffect: canonicalC11.dashaEffect,
+        dashaResolutionStatus: canonicalC11.dashaResolutionStatus,
         timingStatus: canonicalC11.timingStatus,
         finalDirection: canonicalC11.finalDirection
       },
-      traceCheck: true
+      traceCheck: true,
+      reason: 'MD CHALLENGES / AD DOES_NOT_ACTIVATE has no approved CW-01 hierarchy row; C11 remains unresolved.',
+      blockedDependency: 'Approved challenging-MD / non-activating-AD decision'
     });
   });
 
@@ -949,8 +958,9 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
       }[];
     };
 
-    expect(result.canonicalC11.dashaEffect).toBe('DOES_NOT_ACTIVATE');
-    expect(result.canonicalC11.timingStatus).toBe('NOT_ACTIVE');
+    expect(result.canonicalC11.dashaEffect).toBe('INSUFFICIENT_DATA');
+    expect(result.canonicalC11.dashaResolutionStatus).toBe('NOT_ASSESSED');
+    expect(result.canonicalC11.timingStatus).toBe('UNKNOWN');
     expect(diagnosticTrace.c9LevelResultsBeforeHierarchy).toEqual(expect.arrayContaining([
       expect.objectContaining({
         conditionAssessment: 'FULL',
@@ -1500,16 +1510,19 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     const result = runGoldenScenario(scenario);
     const { canonicalC11 } = result;
 
-    // CW-01 neutral-MD fix: AD CHALLENGES now dominates over neutral MD/PD, so
-    // the canonical dashaEffect is CHALLENGES rather than the previously
-    // masked DOES_NOT_ACTIVATE.
-    expect(canonicalC11.dashaEffect).toBe('CHALLENGES');
-    expect(canonicalC11.timingStatus).toBe('CHALLENGED');
+    // The non-activating MD / challenging AD combination is not approved by CW-01.
+    expect(canonicalC11.dashaEffect).toBe('INSUFFICIENT_DATA');
+    expect(canonicalC11.dashaResolutionStatus).toBe('NOT_ASSESSED');
+    expect(canonicalC11.timingStatus).toBe('UNKNOWN');
     const activeDasha = result.domainOptions.temporalState.dashaInterpretation?.current;
     expect(activeDasha?.mahadasha.planet).toBe('SATURN');
     const c9Trace = result.interpretation.conclusionData?.internalArtifacts
       ?.careerAvailabilityDiagnosticTrace?.c9LevelResultsBeforeHierarchy;
     expect(c9Trace?.some((level: { readonly isRelevant?: boolean }) => level.isRelevant === true)).toBe(true);
+    expect(c9Trace).toEqual(expect.arrayContaining([
+      expect.objectContaining({ level: 'MD', effect: 'DOES_NOT_ACTIVATE' }),
+      expect.objectContaining({ level: 'AD', effect: 'CHALLENGES' })
+    ]));
 
     scenarioResults.push({
       scenarioId: scenario.scenarioId,
@@ -2242,14 +2255,14 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     // Assert no failures (blocked is expected)
     expect(failCount).toBe(0);
 
-    // G01, G03, G06, G07, G08, and G11 remain blocked for distinct acceptance-evidence gaps.
-    expect(blockedCount).toBe(6);
+    // G01, G02, G03, G06, G07, G08, and G11 remain blocked for distinct contract/evidence gaps.
+    expect(blockedCount).toBe(7);
 
     // G12 and G19 now pass through the real production entry point.
     // Note: Gate D precedence test, Engine-argument assertions, and C11 immutability test are
     // regression/integration tests outside the golden scenario fixture list and are not counted here.
     // G21 is a golden scenario tested at unit level (level: UNIT, excluded from acceptance pass count).
-    expect(passCount).toBe(14);
+    expect(passCount).toBe(13);
     expect(unitPassCount).toBe(1);
   });
 });

@@ -160,7 +160,8 @@ This follow-up adds the Career-only per-period linkage assessment adapter and ru
 - The catalogue reuses existing identifiers found in the legacy Career Dasha rules for 10th-house lordship/occupancy/aspect and 2nd/6th/11th lordship/occupancy. It leaves 8th/12th lordship and occupancy `ruleIds` empty because no matching identifiers were found; those remain proposed candidates.
 - The approval registry is empty. All catalogue entries remain `PROPOSED`; no evidence-level flag or test fixture can grant production approval. Registry validation requires a matching approved entry, reference, owner, version, scope, and rule IDs.
 - The existing C5 context builder exposes source facts but not general lordship/occupancy completeness or source occurrence IDs. The adapter reports that source as `PARTIAL`; it cannot emit `NOT_LINKED` from that incomplete production boundary. Missing occurrence IDs remain absent.
-- C4-derived relationship candidates and C7 relationship candidates remain `CONTEXT_ONLY` pending approval. C8 expression occurrence IDs are preserved separately as context-only; C6 condition and C8 expression do not create linkage.
+- C4 relationship candidates use `CareerStructuralEvidence.id` from the C4 producer as their occurrence identity. If the C4 producer is not supplied, the adapter labels `careerRelationshipPlanets` as C5-derived, emits `CAREER_LINKAGE_C4_DERIVATION_UNVERIFIED`, and does not infer a C4 identity from the field name. C7 relationship records still expose no occurrence IDs.
+- C8 expression occurrence IDs are carried in `CareerLinkageEvidence.sourceOccurrenceId` as context-only evidence; C8 does not create linkage. Coverage tracks each required C5, C4, C7, and C8 family; incomplete source coverage cannot produce `LINKED` or `NOT_LINKED`.
 - C9 carries the per-level assessment on its hierarchy result without changing activation effects. C11 remains the sole final Career authority.
 
 ### Validation results
@@ -175,4 +176,40 @@ This follow-up adds the Career-only per-period linkage assessment adapter and ru
 | GitHub workflows | No candidate commit or PR exists, so no workflow was started or queried. |
 | Owner approval | PENDING; no Career role or rule approval receipt is present in the registry. |
 
+### Source provenance boundary
+
+The upstream C5 context contract still has no per-fact occurrence IDs and no general completeness signal for lordship, occupancy, yoga, or natural-karaka families. Production therefore supplies `c5SourceAvailability: PARTIAL`; the linkage service must retain these family states as unavailable and must not emit a negative `NOT_LINKED` result or a positive `LINKED` result from them. Adding the missing C5 availability and occurrence references is an upstream contract item. No IDs are synthesized from planets, houses, or C5 context fields.
+
 These are focused engineering checks only. They do not approve the proposed catalogue, validate predictions, or certify the release.
+
+## 11. Linkage completeness and hierarchy contract reconciliation
+
+**Validation base HEAD:** `35cb94ca2ce676e9941b87eff562990f31e419ba`
+**Candidate SHA:** PENDING — changes are uncommitted.
+
+### Contract and implementation disposition
+
+- The three combinations formerly resolved by `eee765f` are not approved by CW01-DR-08. They now return `NOT_ASSESSED` with `finalEffect: null`, preserving MD/AD/PD evidence and a row-specific diagnostic.
+- These exclusions apply to both Career and Wealth because both consume the shared resolver. No new owner decision or approval is claimed.
+- Career linkage now records assessed/unavailable coverage for C5 lordship, occupancy, aspects, yoga, natural karaka, C4 relationship, C7 relationship, and C8 expression context. `NOT_LINKED` and `LINKED` require all families assessed; catalogue misses and missing occurrence identities downgrade coverage.
+- C4 source identity is passed from `CareerStructuralEvidence.id`; C8 `item.id` is included in `CareerLinkageEvidence`. C5 and C7 occurrence-ID gaps remain explicit and no IDs are generated.
+- The production linkage approval registry remains empty. Test-only approval fixtures are named `TEST_APPROVAL_REGISTRY`.
+
+### Validation state
+
+| Category | State and evidence |
+|---|---|
+| Focused linkage/hierarchy/C11/selected-period integration | **EXECUTED — PASS:** 7 files, 348 passed, 1 skipped. Included `dashaHierarchy.test.ts`, Career linkage/activation/integration, C11 golden tests, product local-rule tests, and `selectedPeriodProjection.test.ts`. |
+| Selected-period regressions | **EXECUTED — PASS:** 7 files, 222 passed (`selectedPeriodProjection`, evidence helper, product/view-model, local rules, activation context, and synthesis). |
+| Type-check | **EXECUTED — PASS:** `npx tsc --noEmit`, exit code 0. |
+| Diff hygiene | **EXECUTED — PASS:** `git diff --check`, exit code 0. |
+| Pre-change broad baseline | **EXECUTED — 5,103 passed, 2 failed, 1 skipped across 218 files.** Both failures were in `src/ai/context/careerIntelligenceProjection.test.ts`: missing `d10DimensionCoverage` in CAR-014 and missing `strongestExpressions` at the projection boundary. The run also logged worker termination `EPERM` and an acceptance-report source-SHA mismatch during cleanup. |
+| Final focused linkage/hierarchy/C11 regression | **EXECUTED — PASS:** 6 files, 267 passed, 1 skipped. Includes linkage, hierarchy, Career interpreter, canonical foundation, golden acceptance, and product local-rule tests. |
+| Final full standard suite | **EXECUTED — 7,499 passed, 2 failed, 4 skipped across 394 files.** Both failures are the previously recorded `careerIntelligenceProjection.test.ts` cases: missing `d10DimensionCoverage` and missing `strongestExpressions`. No new failing tests were reported; these match the two failures in the pre-change baseline record. |
+| Type-check and diff hygiene | **EXECUTED — PASS:** `npx tsc --noEmit` and `git diff --check`, exit code 0. |
+| Executed but skipped | **4 tests** in the final full standard suite; **1 test** in the final focused regression run. |
+| Not executed | Production build, browser/UI acceptance, and predictive validation. |
+| Acceptance evidence/report hook | **FAILED OUTSIDE VITEST:** the test-run hook reported `sourceSha does not match the expected tested revision`; this does not change the Vitest counts above. The source-SHA attestation remains pending. |
+| External workflows and approval | GitHub workflows were not started or queried (no PR/candidate commit). Career owner approval remains pending. |
+
+This section reports engineering validation only. It is not owner approval or predictive validation.

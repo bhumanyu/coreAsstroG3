@@ -490,6 +490,7 @@ function buildCareerDashaActivationContext(
   const linkageAssessments = assessCareerDashaLinkage({
     periods: linkagePeriods,
     c5Contexts: c5LinkageContexts,
+    c4StructuralEvidence: natal.structural.evidence,
     // C5 currently exposes aspect-feed availability only; general lordship and
     // occupancy completeness and source occurrence IDs are not in its contract.
     c5SourceAvailability: 'PARTIAL',

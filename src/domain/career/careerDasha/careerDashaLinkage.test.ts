@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Planet } from '../../../types';
 import type { CareerPlanetaryRelevanceContext } from '../careerPlanetaryRelevance';
 import type { CareerLordRelationshipSemantic } from '../careerLordRelationshipSemantics';
+import type { CareerStructuralEvidence } from '../careerStructuralReasoning';
 import {
   CAREER_DASHA_LINKAGE_CATALOGUE_VERSION,
   CAREER_DASHA_LINKAGE_RULE_CATALOGUE
@@ -30,25 +31,73 @@ function context(
   });
 }
 
-function approvedRuleOptions(ruleId: string): {
+const TEST_C4_RULE_ID = 'TEST_CAREER_DASHA_C4_RELATIONSHIP';
+const TEST_C4_APPROVAL_REFERENCE = 'TEST_OWNER_RECEIPT_C4_RELATIONSHIP';
+const TEST_APPROVAL_REGISTRY: readonly CareerDashaLinkageApproval[] = Object.freeze([
+  Object.freeze({
+    version: CAREER_DASHA_LINKAGE_CATALOGUE_VERSION,
+    approvedRuleIds: Object.freeze([TEST_C4_RULE_ID]),
+    approvalReference: TEST_C4_APPROVAL_REFERENCE,
+    ownerId: 'TEST_CAREER_DOMAIN_OWNER',
+    status: 'APPROVED',
+    scope: `CAREER-DASHA-LINKAGE:${CAREER_DASHA_LINKAGE_CATALOGUE_VERSION}`
+  })
+]);
+
+const TEST_APPROVED_C4_RULE_CATALOGUE: readonly CareerDashaLinkageRule[] =
+  Object.freeze(CAREER_DASHA_LINKAGE_RULE_CATALOGUE.map(rule =>
+    rule.source === 'C4' && rule.evidenceKind === 'RELATIONSHIP'
+      ? Object.freeze({
+          ...rule,
+          ruleIds: Object.freeze([TEST_C4_RULE_ID]),
+          classification: 'CHALLENGING' as const,
+          approvalStatus: 'APPROVED' as const,
+          approvalReference: TEST_C4_APPROVAL_REFERENCE
+        })
+      : rule
+  ));
+
+function approvedC4RuleOptions(): {
   ruleCatalogue: readonly CareerDashaLinkageRule[];
   approvalRegistry: readonly CareerDashaLinkageApproval[];
 } {
-  const approvalReference = `OWNER-RECEIPT:${ruleId}`;
-  const ruleCatalogue = CAREER_DASHA_LINKAGE_RULE_CATALOGUE.map(rule =>
-    rule.ruleIds.includes(ruleId)
-      ? Object.freeze({ ...rule, approvalReference, approvalStatus: 'APPROVED' as const })
-      : rule
-  );
-  const approvalRegistry = Object.freeze([Object.freeze({
-    version: CAREER_DASHA_LINKAGE_CATALOGUE_VERSION,
-    approvedRuleIds: Object.freeze([ruleId]),
-    approvalReference,
-    ownerId: 'career-domain-owner',
-    status: 'APPROVED' as const,
-    scope: `CAREER-DASHA-LINKAGE:${CAREER_DASHA_LINKAGE_CATALOGUE_VERSION}`
-  })]);
-  return { ruleCatalogue, approvalRegistry };
+  return {
+    ruleCatalogue: TEST_APPROVED_C4_RULE_CATALOGUE,
+    approvalRegistry: TEST_APPROVAL_REGISTRY
+  };
+}
+
+function structuralEvidence(
+  id: string,
+  lordA: Planet,
+  lordB: Planet
+): CareerStructuralEvidence {
+  const relationship = Object.freeze({
+    type: 'COMMON_LORD' as const,
+    houseA: 10,
+    houseB: 2,
+    lordA,
+    lordB,
+    reason: 'Existing C4 structural evidence'
+  });
+  const semantic = Object.freeze({
+    relationship,
+    relationshipType: 'COMMON_LORD' as const,
+    relevance: 'MIXED' as const,
+    effect: 'MIXED' as const,
+    strength: 'MODERATE' as const,
+    conditional: false,
+    statement: 'Existing C4 relationship'
+  });
+  return Object.freeze({
+    id,
+    relationship,
+    semantic,
+    role: 'MIXED',
+    direction: 'MIXED',
+    weight: 1,
+    statement: 'Existing C4 relationship'
+  });
 }
 
 describe('Career Dasha linkage assessment', () => {
@@ -140,7 +189,9 @@ describe('Career Dasha linkage assessment', () => {
       periods: [{ level: 'MD', planet: Planet.SATURN }],
       c5Contexts: [context(Planet.SATURN)],
       c5SourceAvailability: 'AVAILABLE',
-      c7Relationships: []
+      c4StructuralEvidence: [],
+      c7Relationships: [],
+      c8Expressions: []
     })[0];
 
     expect(result.status).toBe('NOT_LINKED');
@@ -181,16 +232,24 @@ describe('Career Dasha linkage assessment', () => {
       periods: [{ level: 'MD', planet: Planet.SATURN }],
       c5Contexts: [context(Planet.SATURN)],
       c5SourceAvailability: 'AVAILABLE',
+      c4StructuralEvidence: [],
       c7Relationships: [],
       c8Expressions: [expression]
     })[0];
 
     expect(result.status).toBe('NOT_LINKED');
-    expect(result.contextEvidence).toEqual([{
+    expect(result.contextEvidence).toMatchObject([{
+      kind: 'EXPRESSION_CONTEXT',
       source: 'C8',
       sourceOccurrenceId: 'existing-c8-occurrence',
       classification: 'CONTEXT_ONLY'
     }]);
+    expect(result.evidence[0]).toMatchObject({
+      kind: 'EXPRESSION_CONTEXT',
+      source: 'C8',
+      sourceOccurrenceId: 'existing-c8-occurrence',
+      classification: 'CONTEXT_ONLY'
+    });
   });
 
   it('keeps MD, AD, and PD assessments independent', () => {
@@ -206,44 +265,52 @@ describe('Career Dasha linkage assessment', () => {
         context(Planet.MERCURY, { occupiedHouse: 3 })
       ],
       c5SourceAvailability: 'AVAILABLE',
-      c7Relationships: []
+      c4StructuralEvidence: [],
+      c7Relationships: [],
+      c8Expressions: []
     });
 
     expect(result.map(item => item.level)).toEqual(['MD', 'AD', 'PD']);
     expect(result.map(item => item.status)).toEqual([
       'NOT_ASSESSED',
       'NOT_LINKED',
-      'NOT_LINKED'
+      'NOT_ASSESSED'
     ]);
     expect(result[0].evidence).toHaveLength(1);
     expect(result[1].evidence).toEqual([]);
-    expect(result[2].evidence).toEqual([]);
+    expect(result[2].diagnostics).toContain('CAREER_LINKAGE_RULE_NOT_IN_CATALOGUE');
   });
 
-  it('emits LINKED only for registry-approved rules and preserves other candidates', () => {
-    const options = approvedRuleOptions('CAREER_DASHA_REL_OWNS_10');
+  it('allows approved challenging-only linkage without implying activation support', () => {
+    const options = approvedC4RuleOptions();
     const result = assessCareerDashaLinkage({
       periods: [{ level: 'MD', planet: Planet.SATURN }],
-      c5Contexts: [context(Planet.SATURN, { ruledHouses: [10, 8] })],
-      c5SourceAvailability: 'AVAILABLE'
+      c5Contexts: [context(Planet.SATURN, {
+        careerRelationshipPlanets: [Planet.JUPITER]
+      })],
+      c5SourceAvailability: 'AVAILABLE',
+      c4StructuralEvidence: [
+        structuralEvidence('C4_RELATIONSHIP_OCCURRENCE_1', Planet.SATURN, Planet.JUPITER)
+      ],
+      c7Relationships: [],
+      c8Expressions: []
     }, options)[0];
 
     expect(result.status).toBe('LINKED');
-    expect(result.assessmentState).toBe('PARTIAL');
-    expect(result.evidence.map(item => item.classification)).toEqual([
-      'PRIMARY',
-      'CHALLENGING'
-    ]);
-    expect(result.supportingEvidence).toHaveLength(1);
+    expect(result.assessmentState).toBe('FULL');
+    expect(result.evidence.map(item => item.classification)).toEqual(['CHALLENGING']);
+    expect(result.evidence[0].source).toBe('C4');
+    expect(result.evidence[0].sourceOccurrenceId).toBe('C4_RELATIONSHIP_OCCURRENCE_1');
+    expect(result.supportingEvidence).toHaveLength(0);
     expect(result.challengingEvidence).toHaveLength(1);
-    expect(result.evidence[0].approvalReference).toBe(options.approvalRegistry[0].approvalReference);
-    expect(result.evidence[1].approvalReference).toBeUndefined();
+    expect(result.evidence[0].approvalReference).toBe(TEST_C4_APPROVAL_REFERENCE);
+    expect(result).not.toHaveProperty('activationEffect');
   });
 
   it('rejects approval records without a durable owner or reference', () => {
-    const options = approvedRuleOptions('CAREER_DASHA_REL_OWNS_10');
+    const options = approvedC4RuleOptions();
     const badRuleCatalogue = options.ruleCatalogue.map(rule =>
-      rule.ruleIds.includes('CAREER_DASHA_REL_OWNS_10')
+      rule.ruleIds.includes(TEST_C4_RULE_ID)
         ? Object.freeze({ ...rule, approvalReference: 'NOT_RECORDED' })
         : rule
     );
@@ -256,9 +323,15 @@ describe('Career Dasha linkage assessment', () => {
     );
     const result = assessCareerDashaLinkage({
       periods: [{ level: 'MD', planet: Planet.SATURN }],
-      c5Contexts: [context(Planet.SATURN, { ruledHouses: [10] })],
+      c5Contexts: [context(Planet.SATURN, {
+        careerRelationshipPlanets: [Planet.JUPITER]
+      })],
       c5SourceAvailability: 'AVAILABLE',
-      c7Relationships: []
+      c4StructuralEvidence: [
+        structuralEvidence('C4_RELATIONSHIP_OCCURRENCE_1', Planet.SATURN, Planet.JUPITER)
+      ],
+      c7Relationships: [],
+      c8Expressions: []
     }, {
       ruleCatalogue: badRuleCatalogue,
       approvalRegistry: badApprovalRegistry
@@ -280,14 +353,40 @@ describe('Career Dasha linkage assessment', () => {
     })[0];
 
     expect(result.status).toBe('NOT_ASSESSED');
-    expect(result.evidence.map(item => item.kind)).toEqual([
+    expect(result.evidence.map(item => item.kind).sort()).toEqual([
+      'NATURAL_KARAKA',
       'RELATIONSHIP',
-      'YOGA',
-      'NATURAL_KARAKA'
+      'YOGA'
     ]);
-    expect(result.evidence[0].source).toBe('C4');
+    expect(result.evidence.find(item => item.kind === 'RELATIONSHIP')?.source).toBe('C5');
+    expect(result.diagnostics).toContain('CAREER_LINKAGE_C4_DERIVATION_UNVERIFIED');
     expect(result.evidence.every(item => item.classification === 'CONTEXT_ONLY')).toBe(true);
     expect(result.evidence.every(item => item.ruleIds.length === 0)).toBe(true);
+  });
+
+  it('uses the C4 structural occurrence identity when the producer is supplied', () => {
+    const result = assessCareerDashaLinkage({
+      periods: [{ level: 'MD', planet: Planet.SATURN }],
+      c5Contexts: [context(Planet.SATURN, {
+        careerRelationshipPlanets: [Planet.JUPITER]
+      })],
+      c5SourceAvailability: 'AVAILABLE',
+      c4StructuralEvidence: [
+        structuralEvidence('C4_REAL_OCCURRENCE_ID_1', Planet.SATURN, Planet.JUPITER),
+        structuralEvidence('C4_REAL_OCCURRENCE_ID_2', Planet.SATURN, Planet.JUPITER)
+      ],
+      c7Relationships: [],
+      c8Expressions: []
+    })[0];
+
+    expect(result.evidence.map(item => item.sourceOccurrenceId)).toEqual([
+      'C4_REAL_OCCURRENCE_ID_1',
+      'C4_REAL_OCCURRENCE_ID_2'
+    ]);
+    expect(result.evidence.every(item =>
+      item.kind === 'RELATIONSHIP' && item.source === 'C4' && item.relatedPlanet === Planet.JUPITER
+    )).toBe(true);
+    expect(result.diagnostics).not.toContain('CAREER_LINKAGE_C4_DERIVATION_UNVERIFIED');
   });
 
   it('preserves C7 relationship endpoints as an unapproved candidate', () => {
@@ -315,6 +414,7 @@ describe('Career Dasha linkage assessment', () => {
       periods: [{ level: 'MD', planet: Planet.SATURN }],
       c5Contexts: [context(Planet.SATURN)],
       c5SourceAvailability: 'AVAILABLE',
+      c4StructuralEvidence: [],
       c7Relationships: [relationship]
     })[0];
 
@@ -334,15 +434,34 @@ describe('Career Dasha linkage assessment', () => {
     const result = assessCareerDashaLinkage({
       periods: [{ level: 'MD', planet: Planet.SATURN }],
       c5Contexts: [context(Planet.SATURN)],
-      c5SourceAvailability: 'PARTIAL'
+      c5SourceAvailability: 'PARTIAL',
+      c4StructuralEvidence: [],
+      c7Relationships: [],
+      c8Expressions: []
     })[0];
 
     expect(result.status).toBe('NOT_ASSESSED');
     expect(result.assessmentState).toBe('PARTIAL');
     expect(result.diagnostics).toContain('CAREER_LINKAGE_C5_SOURCE_COMPLETENESS_UNAVAILABLE');
+    expect(result.familyCoverage.find(item => item.family === 'C5_QUALIFIED_ASPECT')?.status)
+      .toBe('ASSESSED');
   });
 
   it('does not emit NOT_LINKED when the C7 relationship source is missing', () => {
+    const result = assessCareerDashaLinkage({
+      periods: [{ level: 'MD', planet: Planet.SATURN }],
+      c5Contexts: [context(Planet.SATURN)],
+      c5SourceAvailability: 'AVAILABLE',
+      c4StructuralEvidence: [],
+      c8Expressions: []
+    })[0];
+
+    expect(result.status).toBe('NOT_ASSESSED');
+    expect(result.assessmentState).toBe('PARTIAL');
+    expect(result.diagnostics).toContain('CAREER_LINKAGE_C7_SOURCE_UNAVAILABLE');
+  });
+
+  it('does not report NOT_LINKED when required families are absent', () => {
     const result = assessCareerDashaLinkage({
       periods: [{ level: 'MD', planet: Planet.SATURN }],
       c5Contexts: [context(Planet.SATURN)],
@@ -351,6 +470,53 @@ describe('Career Dasha linkage assessment', () => {
 
     expect(result.status).toBe('NOT_ASSESSED');
     expect(result.assessmentState).toBe('PARTIAL');
-    expect(result.diagnostics).toContain('CAREER_LINKAGE_C7_SOURCE_UNAVAILABLE');
+    expect(result.familyCoverage.filter(item => item.status === 'UNAVAILABLE').map(item => item.family))
+      .toEqual(['C4_CAREER_RELATIONSHIP', 'C7_LORD_RELATIONSHIP', 'C8_EXPRESSION_CONTEXT']);
+  });
+
+  it('does not emit LINKED from an approved candidate while any source family is incomplete', () => {
+    const result = assessCareerDashaLinkage({
+      periods: [{ level: 'MD', planet: Planet.SATURN }],
+      c5Contexts: [context(Planet.SATURN, {
+        careerRelationshipPlanets: [Planet.JUPITER]
+      })],
+      c5SourceAvailability: 'PARTIAL',
+      c4StructuralEvidence: [
+        structuralEvidence('C4_REAL_OCCURRENCE_ID', Planet.SATURN, Planet.JUPITER)
+      ],
+      c7Relationships: [],
+      c8Expressions: []
+    }, approvedC4RuleOptions())[0];
+
+    expect(result.status).toBe('NOT_ASSESSED');
+    expect(result.assessmentState).toBe('PARTIAL');
+    expect(result.evidence[0].approvalReference).toBe(TEST_C4_APPROVAL_REFERENCE);
+    expect(result.familyCoverage.find(item => item.family === 'C5_LORDSHIP')?.status)
+      .toBe('UNAVAILABLE');
+  });
+
+  it('downgrades completeness and diagnoses a missing catalogue rule', () => {
+    const result = assessCareerDashaLinkage({
+      periods: [{ level: 'MD', planet: Planet.SATURN }],
+      c5Contexts: [context(Planet.SATURN, {
+        careerRelationshipPlanets: [Planet.JUPITER]
+      })],
+      c5SourceAvailability: 'AVAILABLE',
+      c4StructuralEvidence: [
+        structuralEvidence('C4_REAL_OCCURRENCE_ID', Planet.SATURN, Planet.JUPITER)
+      ],
+      c7Relationships: [],
+      c8Expressions: []
+    }, {
+      ruleCatalogue: CAREER_DASHA_LINKAGE_RULE_CATALOGUE.filter(rule =>
+        !(rule.source === 'C4' && rule.evidenceKind === 'RELATIONSHIP')
+      )
+    })[0];
+
+    expect(result.status).toBe('NOT_ASSESSED');
+    expect(result.assessmentState).toBe('PARTIAL');
+    expect(result.diagnostics).toContain('CAREER_LINKAGE_RULE_NOT_IN_CATALOGUE');
+    expect(result.familyCoverage.find(item => item.family === 'C4_CAREER_RELATIONSHIP')?.status)
+      .toBe('UNAVAILABLE');
   });
 });

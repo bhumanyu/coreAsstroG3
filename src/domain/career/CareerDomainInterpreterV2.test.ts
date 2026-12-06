@@ -3531,9 +3531,7 @@ describe('CareerDomainInterpreterV2', () => {
       // Compare conclusion
       expect(v2.conclusion.strength).toBe(GOLDEN_C11_BASELINE.conclusion.strength);
       expect(v2.conclusion.confidence).toBe(GOLDEN_C11_BASELINE.conclusion.confidence);
-      expect(v2.conclusion.statement).toBe(
-        'Career final synthesis evaluates to MIXED (MIXED, MIXED) with MEDIUM confidence. Natal foundation: MIXED (STRONG). Dasha activation: NEUTRAL. Timing status: NOT_ACTIVE.'
-      );
+      expect(v2.conclusion.statement).toBe(GOLDEN_C11_BASELINE.conclusion.statement);
 
       // Compare canonical C11 synthesis (authoritative conclusion)
       expect(v2.conclusionData?.canonicalCareerFinalSynthesis).toBeDefined();
@@ -3558,10 +3556,10 @@ describe('CareerDomainInterpreterV2', () => {
         d10Effect: GOLDEN_C11_BASELINE.canonicalC11Synthesis.d10Effect,
         currentPressure: 'LOW'
       });
-      expect(canonicalC11.dashaDirection).toBe('NEUTRAL');
-      expect(canonicalC11.dashaEffect).toBe('DOES_NOT_ACTIVATE');
-      expect(canonicalC11.dashaResolutionStatus).toBe('RESOLVED');
-      expect(canonicalC11.timingStatus).toBe('NOT_ACTIVE');
+      expect(canonicalC11.dashaDirection).toBe('UNAVAILABLE');
+      expect(canonicalC11.dashaEffect).toBe('INSUFFICIENT_DATA');
+      expect(canonicalC11.dashaResolutionStatus).toBe('NOT_ASSESSED');
+      expect(canonicalC11.timingStatus).toBe('UNKNOWN');
       // B01 axes are exposed beside C11; the exact C11 golden contract remains unchanged.
       expect(v2.conclusionData?.careerAnalyticalAxes).toBeDefined();
       expect(v2.conclusionData?.careerAnalyticalAxes?.promise.status).toBeDefined();
@@ -3845,12 +3843,11 @@ describe('CareerDomainInterpreterV2', () => {
       const v2 = interpretCareerV2(horoscope, makeDomainOptions());
       const canonicalC11 = v2.conclusionData?.canonicalCareerFinalSynthesis as CareerFinalSynthesisResult;
 
-      // The resolver approves aligned non-activation: a non-activating MD with
-      // a non-activating AD resolves DOES_NOT_ACTIVATE under MD governance.
-      expect(canonicalC11.dashaDirection).toBe('NEUTRAL');
-      expect(canonicalC11.dashaEffect).toBe('DOES_NOT_ACTIVATE');
-      expect(canonicalC11.dashaResolutionStatus).toBe('RESOLVED');
-      expect(canonicalC11.timingStatus).toBe('NOT_ACTIVE');
+      // This MD/AD combination has no approved hierarchy row and remains unresolved in C11.
+      expect(canonicalC11.dashaDirection).toBe('UNAVAILABLE');
+      expect(canonicalC11.dashaEffect).toBe('INSUFFICIENT_DATA');
+      expect(canonicalC11.dashaResolutionStatus).toBe('NOT_ASSESSED');
+      expect(canonicalC11.timingStatus).toBe('UNKNOWN');
 
       // Assert natal-promise fields are byte-identical to pre-change expectations
       // This proves the baseline update is a dasha/D10-only consequence, not silent drift elsewhere
@@ -3863,9 +3860,9 @@ describe('CareerDomainInterpreterV2', () => {
       expect(canonicalC11.d10Direction).toBe('CHALLENGE');
       expect(canonicalC11.d10Effect).toBe('WEAKENS');
 
-      // C11 reports the resolved non-activation rather than an unresolved state.
-      expect(canonicalC11.statement).toContain('Dasha activation: NEUTRAL');
-      expect(canonicalC11.statement).toContain('Timing status: NOT_ACTIVE');
+      // C11 does not translate an unapproved combination into neutral or inactive.
+      expect(canonicalC11.statement).not.toContain('Dasha activation:');
+      expect(canonicalC11.statement).not.toContain('Timing status: NOT_ACTIVE');
 
       // Assert D10 resolution source IDs are excluded from evidenceIds but present in sourceIds
       // This is the consequence of the Gate D fix for resolution source namespace handling

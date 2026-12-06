@@ -13,7 +13,8 @@ export type CareerLinkageEvidenceKind =
   | 'ASPECT'
   | 'RELATIONSHIP'
   | 'YOGA'
-  | 'NATURAL_KARAKA';
+  | 'NATURAL_KARAKA'
+  | 'EXPRESSION_CONTEXT';
 
 export type CareerLinkageClassification =
   | 'PRIMARY'
@@ -34,7 +35,17 @@ export type CareerLinkageEvidenceFamily =
   | 'C4_CAREER_RELATIONSHIP'
   | 'C7_LORD_RELATIONSHIP'
   | 'C5_YOGA'
-  | 'C5_NATURAL_KARAKA';
+  | 'C5_NATURAL_KARAKA'
+  | 'C8_EXPRESSION_CONTEXT';
+
+export type CareerLinkageFamilyAssessmentStatus =
+  | 'ASSESSED'
+  | 'UNAVAILABLE';
+
+export interface CareerLinkageFamilyCoverage {
+  readonly family: CareerLinkageEvidenceFamily;
+  readonly status: CareerLinkageFamilyAssessmentStatus;
+}
 
 /**
  * C4 relationship candidates are emitted as context-only; no C4 rule is
@@ -43,7 +54,8 @@ export type CareerLinkageEvidenceFamily =
 export type CareerLinkageEvidenceSource =
   | 'C4'
   | 'C5'
-  | 'C7';
+  | 'C7'
+  | 'C8';
 
 export interface CareerLinkageEvidence {
   readonly kind: CareerLinkageEvidenceKind;
@@ -53,7 +65,7 @@ export interface CareerLinkageEvidence {
   readonly ruleIds: readonly string[];
   readonly requiredEvidenceFamilies: readonly CareerLinkageEvidenceFamily[];
   readonly supportingEvidenceFamilies: readonly CareerLinkageEvidenceFamily[];
-  readonly ruleCatalogueVersion: string;
+  readonly ruleCatalogueVersion?: string;
   readonly approvalReference?: string;
   readonly house?: number;
   readonly aspect?: CareerHouseAspectDetail;
@@ -61,9 +73,9 @@ export interface CareerLinkageEvidence {
   readonly relationshipHouses?: readonly [number, number];
 }
 
-export interface CareerLinkageContextEvidence {
+export interface CareerLinkageContextEvidence extends CareerLinkageEvidence {
+  readonly kind: 'EXPRESSION_CONTEXT';
   readonly source: 'C8';
-  readonly sourceOccurrenceId: string;
   readonly classification: 'CONTEXT_ONLY';
 }
 
@@ -74,6 +86,7 @@ interface CareerDashaLinkageAssessmentBase {
   readonly supportingEvidence: readonly CareerLinkageEvidence[];
   readonly challengingEvidence: readonly CareerLinkageEvidence[];
   readonly contextEvidence: readonly CareerLinkageContextEvidence[];
+  readonly familyCoverage: readonly CareerLinkageFamilyCoverage[];
   readonly diagnostics: readonly CareerDashaLinkageDiagnosticCode[];
 }
 
@@ -94,10 +107,14 @@ export type CareerDashaLinkageAssessment =
 export type CareerDashaLinkageDiagnosticCode =
   | 'CAREER_LINKAGE_C5_SOURCE_UNAVAILABLE'
   | 'CAREER_LINKAGE_C5_SOURCE_COMPLETENESS_UNAVAILABLE'
+  | 'CAREER_LINKAGE_C4_DERIVATION_UNVERIFIED'
+  | 'CAREER_LINKAGE_C4_C5_RELATIONSHIP_EVIDENCE_MISMATCH'
+  | 'CAREER_LINKAGE_C8_SOURCE_UNAVAILABLE'
   | 'CAREER_LINKAGE_C7_SOURCE_UNAVAILABLE'
   | 'CAREER_LINKAGE_ASPECT_FEED_UNAVAILABLE'
   | 'CAREER_LINKAGE_SOURCE_OCCURRENCE_ID_UNAVAILABLE'
   | 'CAREER_LINKAGE_SOURCE_RULE_IDS_UNAVAILABLE'
+  | 'CAREER_LINKAGE_RULE_NOT_IN_CATALOGUE'
   | 'CAREER_LINKAGE_RULE_APPROVAL_PENDING'
   | 'CAREER_LINKAGE_UNRESOLVED_PERIOD_PLANET';
 

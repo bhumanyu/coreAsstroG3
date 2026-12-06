@@ -31,7 +31,9 @@ This version supersedes the earlier strict MD-veto interpretation. MD governs th
 | `DOES_NOT_ACTIVATE` | `PARTIALLY_ACTIVATES` | Any | Any | `null` | `NOT_ASSESSED` | MD | NONE | Preserve AD and PD as `PRESERVED_NOT_APPLIED`. |
 | `DOES_NOT_ACTIVATE` | `UNKNOWN` | Any | Any | `null` | `UNKNOWN` | MD | NONE | Preserve all level evidence. |
 | `DOES_NOT_ACTIVATE` | `INSUFFICIENT_DATA` | Any | Any | `null` | `INSUFFICIENT_DATA` | MD | NONE | Preserve all level evidence. |
-| `DOES_NOT_ACTIVATE` | Other effects, including `CHALLENGES` or `CONTRADICTS` | Any | Any | `null` | `NOT_ASSESSED` | MD | NONE | Preserve all level evidence. |
+| `DOES_NOT_ACTIVATE` | `DOES_NOT_ACTIVATE` | Any | Any | `null` | `NOT_ASSESSED` | MD | NONE | Preserve all level evidence; aligned non-activation is not an approved hierarchy result. |
+| `DOES_NOT_ACTIVATE` | `CHALLENGES` or `CONTRADICTS` | Any | Any | `null` | `NOT_ASSESSED` | MD | NONE | Preserve all level evidence; an AD challenge is not an approved hierarchy result. |
+| `DOES_NOT_ACTIVATE` | Other effects without a frozen row | Any | Any | `null` | `NOT_ASSESSED` | MD | NONE | Preserve all level evidence. |
 
 Only the `DOES_NOT_ACTIVATE / SUPPORTS / Any PD` row is approved by CW01-DR-08. The other rows are explicit fail-closed handling, not inferred astrological effects.
 
@@ -47,9 +49,12 @@ For these rows, AD is supportive only when its effect is `ACTIVATES`, `STRONGLY_
 | `CHALLENGES` or `CONTRADICTS` | Supportive | `INSUFFICIENT_DATA` | `null` | `INSUFFICIENT_DATA` | MD | NONE | Preserve MD, AD, PD, and relationship evidence. |
 | `CHALLENGES` or `CONTRADICTS` | Supportive | `UNASSESSED` | `null` | `NOT_ASSESSED` | MD | NONE | Preserve all evidence; do not assume neutral or adverse. |
 | `CHALLENGES` or `CONTRADICTS` | Supportive | `UNAVAILABLE` | `null` | `UNAVAILABLE` | MD | NONE | Preserve all evidence and the unavailable diagnostic. |
-| `CHALLENGES` or `CONTRADICTS` | Non-supportive or unresolved AD effect | Any | `null` | State-specific or `NOT_ASSESSED` | MD | NONE | Preserve every level; do not extrapolate an unlisted row. |
+| `CHALLENGES` or `CONTRADICTS` | `DOES_NOT_ACTIVATE` | Any | `null` | `NOT_ASSESSED` | MD | NONE | Preserve every level; this row has no approved resolution. |
+| `CHALLENGES` or `CONTRADICTS` | Other non-supportive or unresolved AD effect | Any | `null` | State-specific or `NOT_ASSESSED` | MD | NONE | Preserve every level; do not extrapolate an unlisted row. |
 
 PD never changes the final result in these rows. Its original effect and evidence are retained in a subordinate refinement with the disposition that accurately describes its contribution. A PD challenge or contradiction MUST NOT disappear.
+
+The three rows `DOES_NOT_ACTIVATE / DOES_NOT_ACTIVATE`, `DOES_NOT_ACTIVATE / CHALLENGES|CONTRADICTS`, and `CHALLENGES|CONTRADICTS / DOES_NOT_ACTIVATE` were previously implemented as resolved outcomes in commit `eee765f`, but no decision record approved them. They are therefore unapproved for both Career and Wealth, which share this resolver, and must remain fail-closed. This clarification does not extend or reinterpret CW01-DR-08.
 
 ### 2.3 Unresolved MD and compatibility baseline
 

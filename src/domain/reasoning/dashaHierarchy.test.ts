@@ -92,7 +92,7 @@ describe('resolveDashaHierarchy', () => {
     'CHALLENGES',
     'CONTRADICTS'
   ] as const)(
-    'lets an independent AD %s govern under a non-activating MD',
+    'keeps unapproved non-activating MD / AD=%s unresolved',
     (adEffect) => {
       const result = resolveDashaHierarchy(
         evidence('MD', 'DOES_NOT_ACTIVATE', ['MD_1'], 'SATURN'),
@@ -100,33 +100,35 @@ describe('resolveDashaHierarchy', () => {
         evidence('PD', 'ACTIVATES', ['PD_1'], 'JUPITER')
       );
 
-      expect(result.finalEffect).toBe('CHALLENGES');
-      expect(result.resolutionStatus).toBe('RESOLVED');
+      expect(result.finalEffect).toBeNull();
+      expect(result.resolutionStatus).toBe('NOT_ASSESSED');
       expect(result.governingLevel).toBe('MD');
-      expect(result.dominantLevel).toBe('AD');
-      expect(result.subordinateRefinements[0]).toMatchObject({
-        level: 'AD',
-        disposition: 'APPLIED'
-      });
-      expect(result.subordinateRefinements[1].effect).toBe('ACTIVATES');
+      expect(result.dominantLevel).toBe('NONE');
+      expect(result.diagnosticCodes).toContain(
+        adEffect === 'CHALLENGES'
+          ? 'DASHA_HIERARCHY_NON_ACTIVATING_MD_AD_CHALLENGES_NOT_APPROVED'
+          : 'DASHA_HIERARCHY_NON_ACTIVATING_MD_AD_CONTRADICTS_NOT_APPROVED'
+      );
+      expect(result.ad.effect).toBe(adEffect);
+      expect(result.pd.effect).toBe('ACTIVATES');
     }
   );
 
-  it('resolves aligned non-activation under a non-activating MD', () => {
+  it('keeps aligned non-activation unresolved until a hierarchy rule is approved', () => {
     const result = resolveDashaHierarchy(
       evidence('MD', 'DOES_NOT_ACTIVATE', ['MD_1'], 'JUPITER'),
       evidence('AD', 'DOES_NOT_ACTIVATE', ['AD_1'], 'MERCURY'),
       evidence('PD', 'DOES_NOT_ACTIVATE', ['PD_1'], 'VENUS')
     );
 
-    expect(result.finalEffect).toBe('DOES_NOT_ACTIVATE');
-    expect(result.resolutionStatus).toBe('RESOLVED');
+    expect(result.finalEffect).toBeNull();
+    expect(result.resolutionStatus).toBe('NOT_ASSESSED');
     expect(result.governingLevel).toBe('MD');
-    expect(result.dominantLevel).toBe('MD');
-    expect(result.subordinateRefinements[0]).toMatchObject({
-      level: 'AD',
-      disposition: 'INERT'
-    });
+    expect(result.dominantLevel).toBe('NONE');
+    expect(result.diagnosticCodes).toContain('DASHA_HIERARCHY_ALIGNED_NON_ACTIVATION_NOT_APPROVED');
+    expect(result.md.effect).toBe('DOES_NOT_ACTIVATE');
+    expect(result.ad.effect).toBe('DOES_NOT_ACTIVATE');
+    expect(result.pd.effect).toBe('DOES_NOT_ACTIVATE');
   });
 
   it.each([
@@ -275,7 +277,7 @@ describe('resolveDashaHierarchy', () => {
     }
   );
 
-  it('resolves challenging MD with a non-activating AD as CHALLENGES', () => {
+  it('keeps challenging MD with a non-activating AD unresolved until approved', () => {
     const result = resolveDashaHierarchy(
       evidence('MD', 'CHALLENGES', ['MD_1'], 'SATURN'),
       evidence('AD', 'DOES_NOT_ACTIVATE', ['AD_1'], 'MERCURY'),
@@ -283,15 +285,18 @@ describe('resolveDashaHierarchy', () => {
       relationship(6)
     );
 
-    expect(result.finalEffect).toBe('CHALLENGES');
-    expect(result.resolutionStatus).toBe('RESOLVED');
+    expect(result.finalEffect).toBeNull();
+    expect(result.resolutionStatus).toBe('NOT_ASSESSED');
     expect(result.governingLevel).toBe('MD');
-    expect(result.dominantLevel).toBe('MD');
+    expect(result.dominantLevel).toBe('NONE');
+    expect(result.diagnosticCodes).toContain('DASHA_HIERARCHY_CHALLENGING_MD_AD_DOES_NOT_ACTIVATE');
+    expect(result.relationshipAssessment).toEqual(relationship(6));
   });
 
   it.each([
     ['CHALLENGES', 'NOT_ASSESSED', 'DASHA_HIERARCHY_CHALLENGING_MD_AD_CHALLENGES'],
     ['CONTRADICTS', 'NOT_ASSESSED', 'DASHA_HIERARCHY_CHALLENGING_MD_AD_CONTRADICTS'],
+    ['DOES_NOT_ACTIVATE', 'NOT_ASSESSED', 'DASHA_HIERARCHY_CHALLENGING_MD_AD_DOES_NOT_ACTIVATE'],
     ['UNKNOWN', 'UNKNOWN', undefined],
     ['INSUFFICIENT_DATA', 'INSUFFICIENT_DATA', undefined],
     ['PARTIALLY_ACTIVATES', 'NOT_ASSESSED', 'DASHA_HIERARCHY_CHALLENGING_MD_AD_EFFECT_NOT_APPROVED']

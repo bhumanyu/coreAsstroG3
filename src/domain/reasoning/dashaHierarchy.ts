@@ -402,39 +402,29 @@ export function resolveDashaHierarchy(
     }
 
     if (ad.effect === 'CHALLENGES' || ad.effect === 'CONTRADICTS') {
-      return makeResult(md, ad, pd, {
-        finalEffect: 'CHALLENGES',
-        resolutionStatus: 'RESOLVED',
-        dominantLevel: 'AD',
+      return preservedUnresolved(
+        md,
+        ad,
+        pd,
+        'NOT_ASSESSED',
+        'An AD challenge under a non-activating MD has no approved combination rule.',
         relationshipAssessment,
-        subordinateRefinements: refinements(
-          ad,
-          pd,
-          'APPLIED',
-          'AD_CHALLENGE_GOVERNS_NON_ACTIVATING_MD',
-          dispositionForPdUnderBoundedResult(pd.effect),
-          'PD_RETAINED_WITHIN_NON_ACTIVATING_MD_ENVELOPE'
-        ),
-        rationale: 'A non-activating MD cannot absorb an independent AD challenge; the AD challenge governs the timing result while PD remains bounded by the MD environment.'
-      });
+        [ad.effect === 'CHALLENGES'
+          ? 'DASHA_HIERARCHY_NON_ACTIVATING_MD_AD_CHALLENGES_NOT_APPROVED'
+          : 'DASHA_HIERARCHY_NON_ACTIVATING_MD_AD_CONTRADICTS_NOT_APPROVED']
+      );
     }
 
     if (ad.effect === 'DOES_NOT_ACTIVATE') {
-      return makeResult(md, ad, pd, {
-        finalEffect: 'DOES_NOT_ACTIVATE',
-        resolutionStatus: 'RESOLVED',
-        dominantLevel: 'MD',
+      return preservedUnresolved(
+        md,
+        ad,
+        pd,
+        'NOT_ASSESSED',
+        'Aligned non-activation under a non-activating MD has no approved combination rule.',
         relationshipAssessment,
-        subordinateRefinements: refinements(
-          ad,
-          pd,
-          'INERT',
-          'AD_NON_ACTIVATION_ALIGNS_WITH_MD',
-          dispositionForPdUnderBoundedResult(pd.effect),
-          'PD_RETAINED_WITHIN_NON_ACTIVATING_MD_ENVELOPE'
-        ),
-        rationale: 'MD and AD agree on non-activation; the MD environment governs and PD cannot manufacture activation beneath it.'
-      });
+        ['DASHA_HIERARCHY_ALIGNED_NON_ACTIVATION_NOT_APPROVED']
+      );
     }
 
     return preservedUnresolved(md, ad, pd, 'NOT_ASSESSED',
@@ -519,21 +509,15 @@ export function resolveDashaHierarchy(
           relationshipAssessment
         );
       case 'DOES_NOT_ACTIVATE':
-        return makeResult(md, ad, pd, {
-          finalEffect: 'CHALLENGES',
-          resolutionStatus: 'RESOLVED',
-          dominantLevel: 'MD',
+        return preservedUnresolved(
+          md,
+          ad,
+          pd,
+          'NOT_ASSESSED',
+          'A non-activating AD under a challenging MD has no approved combination rule.',
           relationshipAssessment,
-          subordinateRefinements: refinements(
-            ad,
-            pd,
-            'INERT',
-            'AD_NON_ACTIVATING_PRESERVED_UNDER_CHALLENGING_MD',
-            'PRESERVED_NOT_APPLIED',
-            'PD_PRESERVED_UNDER_CHALLENGING_MD'
-          ),
-          rationale: 'A non-activating AD cannot soften a challenging MD; the MD challenge governs while AD and PD evidence remain auditable.'
-        });
+          ['DASHA_HIERARCHY_CHALLENGING_MD_AD_DOES_NOT_ACTIVATE']
+        );
       case 'CHALLENGES':
         return preservedUnresolved(
           md, ad, pd, 'NOT_ASSESSED',

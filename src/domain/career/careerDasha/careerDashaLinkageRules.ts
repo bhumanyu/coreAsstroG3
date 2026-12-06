@@ -76,6 +76,7 @@ const aspectRules: readonly CareerDashaLinkageRule[] = Object.freeze([
 
 const proposedRules: readonly CareerDashaLinkageRule[] = Object.freeze([
   rule('C4', 'RELATIONSHIP', 'CONTEXT_ONLY', ['C4_CAREER_RELATIONSHIP'], []),
+  rule('C5', 'RELATIONSHIP', 'CONTEXT_ONLY', ['C4_CAREER_RELATIONSHIP'], []),
   rule('C7', 'RELATIONSHIP', 'CONTEXT_ONLY', ['C7_LORD_RELATIONSHIP'], []),
   rule('C5', 'YOGA', 'CONTEXT_ONLY', ['C5_YOGA'], []),
   rule('C5', 'NATURAL_KARAKA', 'CONTEXT_ONLY', ['C5_NATURAL_KARAKA'], [])
