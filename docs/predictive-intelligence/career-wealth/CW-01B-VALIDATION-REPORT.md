@@ -274,6 +274,7 @@ These focused checks validate the implementation contract only; they do not esta
 
 **Validation base SHA:** `91ca09447dea8536fd9192bfb7f24ebab10c33f1`
 **Implementation candidate SHA:** `cf93f6a43d7865687bea93ca2d90a83da7f76bf5`
+**Latest correction candidate SHA:** `f956a5350d62f43b1082a7be30177654853dd37a`
 **Branch:** `cw-01-r1-source-occurrence-ids`
 **Status:** IMPLEMENTED AND LOCALLY VALIDATED; PR creation and owner approval remain pending.
 
@@ -299,3 +300,31 @@ This section supersedes the earlier C5/C6/C7 occurrence-ID gap statements in §�
 | PR/workflows, owner approval, predictive validation | **NOT_RUN / PENDING.** No PR was created; owner approval and predictive validation are outside this source-identity implementation. |
 
 These results validate the selected engineering paths only. They do not approve any linkage rule or establish predictive validity.
+
+### R1 correction follow-up — collision-safe identity and row provenance
+
+**Validation base SHA:** `30646843a1296a929b6fefc01fd0b67040351212`
+**Implementation candidate SHA:** `f956a5350d62f43b1082a7be30177654853dd37a`
+
+#### Semantic keys versus occurrence identities
+
+A deterministic content/semantic key identifies a tuple of fact fields; by itself it does not prove that the source contained only one occurrence of that tuple. Such a key is treated as an occurrence identity only when the producer guarantees tuple uniqueness or the produced batch has been checked for collisions. Repeated generated keys are stripped from every colliding record, which remains in the output without an occurrence ID.
+
+- **C5:** The current context builder reads each canonical house set once and one occupied house per planet; tuple uniqueness is not relied on as the contract. `guardCareerRelevanceOccurrenceCollisions` detects repeated generated lordship/occupancy tuples and removes those IDs while retaining both facts.
+- **C6:** `analyzeNatalGrahaDrishti` emits at most one record for each ordered source-planet/target-planet pair in its computed report. Hand-built or normalized reports do not inherit that guarantee; `aspectInfluence.ts` detects repeated generated C6 tuples in each resolved batch and removes their IDs.
+- **C7:** The source contract does not guarantee tuple uniqueness. The batch interpreter retains identical relationship records and removes a shared generated C7 ID from each collision. No sequence number or timestamp is used to distinguish them.
+
+#### C9 attribution and absent-provenance behavior
+
+`CareerDashaCanonicalEvidence.sourceIdsByEvidenceRole` now preserves the actual occurrence IDs by activation evidence role. The existing aggregate `sourceIds` projection remains for compatibility; the role map prevents relevance rows from being mistaken as supported by condition-only IDs. Mechanism source IDs and rule IDs are supplied only in the mechanism-aware path. In the normal path, the role map and `ruleIds` are omitted rather than empty-claimed; the required compatibility `sourceIds` array remains empty when no source IDs exist. Absent source IDs are not synthesized.
+
+| Category | State and evidence |
+|---|---|
+| Focused identity, linkage, C9 attribution, and Career convergence tests | **EXECUTED — PASS:** 7 files, 360 tests passed. Command: `npx vitest run --config vitest.standard.config.ts src/domain/career/careerPlanetaryRelevanceIntegration.test.ts src/engine/planetaryInfluence/__tests__/planetaryInfluenceMatrix.test.ts src/domain/career/careerLordRelationshipSemantics.test.ts src/domain/career/careerNatalConvergence.test.ts src/domain/career/careerDasha/careerDashaLinkage.test.ts src/domain/career/careerDasha/careerDashaActivation.test.ts src/domain/career/careerDasha/careerDashaIntegration.test.ts`. Includes identical and distinct C5/C6/C7 tuples, mixed identified/unidentified linkage occurrences, role-level C9 attribution, and mechanism-aware versus normal-path provenance. |
+| Type-check | **EXECUTED — PASS:** `npx tsc --noEmit`, exit code 0. |
+| Diff hygiene | **EXECUTED — PASS:** `git diff --check`, exit code 0 before the implementation commit. |
+| Exact tested implementation revision | **RECORDED:** `f956a5350d62f43b1082a7be30177654853dd37a`, parent `30646843a1296a929b6fefc01fd0b67040351212`. |
+| Full standard suite, production build, browser/UI acceptance | **NOT_RUN** for this correction follow-up. |
+| PR/workflows, owner approval, predictive validation | **NOT_RUN / PENDING.** |
+
+These focused results validate collision and provenance handling only. They do not establish owner approval or predictive validity.
