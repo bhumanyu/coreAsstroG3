@@ -693,7 +693,7 @@ describe('Career Lord Relationship Semantics', () => {
       expect(Object.isFrozen(results)).toBe(true);
     });
 
-    it('deduplicates identical relationships', () => {
+    it('retains identical relationships but strips colliding generated identities', () => {
       const results = interpretCareerLordRelationships([
         createRelationship({
           type: 'LORD_IN_HOUSE',
@@ -713,7 +713,8 @@ describe('Career Lord Relationship Semantics', () => {
         })
       ]);
 
-      expect(results).toHaveLength(1);
+      expect(results).toHaveLength(2);
+      expect(results.every(result => result.occurrenceId === undefined)).toBe(true);
     });
 
     it('retains different relationship types for same house pair', () => {

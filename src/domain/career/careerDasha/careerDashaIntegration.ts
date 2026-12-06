@@ -32,7 +32,8 @@ import type {
   CareerDashaTiming,
   CareerDashaActivation,
   CareerDashaActivationHierarchy,
-  CareerDashaExpressionDiagnosticTrace
+  CareerDashaExpressionDiagnosticTrace,
+  CareerDashaEvidenceRole
 } from './careerDashaActivationTypes';
 
 import type {
@@ -855,14 +856,28 @@ function buildCanonicalEvidence(
     const provenance: CareerDashaCanonicalProvenance = Object.freeze({
       source: 'C9_DASHA',
       activationLevel: level,
-      ruleIds,
+      ...(ruleIds.length > 0 ? { ruleIds } : {}),
       natalRootIds
     });
 
     // Build canonical evidence
     // Keep source occurrence IDs separate from the C9 row identity.
+    const sourceIdsByRole = new Map<CareerDashaEvidenceRole, Set<string>>();
+    for (const item of activation.evidence) {
+      if (item.sourceIds.length === 0) continue;
+      const ids = sourceIdsByRole.get(item.role) ?? new Set<string>();
+      for (const sourceId of item.sourceIds) ids.add(sourceId);
+      sourceIdsByRole.set(item.role, ids);
+    }
+
+    const sourceIdsByEvidenceRole: Partial<
+      Record<CareerDashaEvidenceRole, readonly string[]>
+    > = {};
+    for (const [evidenceRole, ids] of sourceIdsByRole) {
+      sourceIdsByEvidenceRole[evidenceRole] = Object.freeze([...ids].sort());
+    }
     const sourceIds = Object.freeze(Array.from(new Set(
-      activation.evidence.flatMap(e => e.sourceIds)
+      [...sourceIdsByRole.values()].flatMap(ids => [...ids])
     )).sort());
 
     const canonicalEvidence: CareerDashaCanonicalEvidence = Object.freeze({
@@ -876,6 +891,9 @@ function buildCanonicalEvidence(
       strength: mapActivationStrength(activation.strength),
       statement: activation.statement,
       sourceIds,
+      ...(sourceIdsByRole.size > 0
+        ? { sourceIdsByEvidenceRole: Object.freeze(sourceIdsByEvidenceRole) }
+        : {}),
       provenance,
       conditionAssessment: activation.conditionAssessment,
       afflictionAssessed: activation.afflictionAssessed,
@@ -898,7 +916,9 @@ function buildCanonicalEvidence(
       const mergedProvenance: CareerDashaCanonicalProvenance = Object.freeze({
         source: 'C9_DASHA',
         activationLevel: level,
-        ruleIds: Object.freeze(mergedRuleIds),
+        ...(mergedRuleIds.length > 0
+          ? { ruleIds: Object.freeze(mergedRuleIds) }
+          : {}),
         natalRootIds: Object.freeze(mergedRootIds)
       });
 

@@ -2,6 +2,7 @@ import {
   buildCareerPlanetaryRelevance,
   buildCareerPlanetaryRelevanceContext,
   buildCareerPlanetaryRelevanceContexts,
+  guardCareerRelevanceOccurrenceCollisions,
   type CareerPlanetaryRelevanceIntegrationInput
 } from './careerPlanetaryRelevanceIntegration';
 import { Planet, type Horoscope } from '../../types';
@@ -530,6 +531,26 @@ describe('Career Planetary Relevance Integration', () => {
           occurrenceId: 'C5:NATURAL_KARAKA:["SATURN"]'
         })
       ]));
+    });
+
+    it('strips colliding generated lordship and occupancy IDs but retains distinct IDs', () => {
+      const duplicateLordships = guardCareerRelevanceOccurrenceCollisions([
+        { kind: 'LORDSHIP', house: 10, occurrenceId: 'C5:LORDSHIP:["SATURN",10]' },
+        { kind: 'LORDSHIP', house: 10, occurrenceId: 'C5:LORDSHIP:["SATURN",10]' }
+      ]);
+      const distinctFacts = guardCareerRelevanceOccurrenceCollisions([
+        { kind: 'LORDSHIP', house: 10, occurrenceId: 'C5:LORDSHIP:["SATURN",10]' },
+        { kind: 'LORDSHIP', house: 6, occurrenceId: 'C5:LORDSHIP:["SATURN",6]' },
+        { kind: 'OCCUPANCY', house: 10, occurrenceId: 'C5:OCCUPANCY:["SATURN",10]' }
+      ]);
+
+      expect(duplicateLordships).toHaveLength(2);
+      expect(duplicateLordships.every(item => item.occurrenceId === undefined)).toBe(true);
+      expect(distinctFacts.map(item => item.occurrenceId)).toEqual([
+        'C5:LORDSHIP:["SATURN",10]',
+        'C5:LORDSHIP:["SATURN",6]',
+        'C5:OCCUPANCY:["SATURN",10]'
+      ]);
     });
 
     it('buildCareerPlanetaryRelevanceContexts produces frozen array', () => {

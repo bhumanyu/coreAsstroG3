@@ -770,9 +770,9 @@ describe('C9 Dasha Integration', () => {
 
       // Check that sourceIds are not just the C9-generated id
       result.evidence.forEach(evidence => {
-        // sourceIds should be the actual activation evidence ids
-        expect(evidence.sourceIds.length).toBeGreaterThanOrEqual(0);
-        // The C9-generated id should not be in sourceIds (no circular reference)
+        expect(evidence.sourceIds).toEqual([]);
+        expect(evidence.sourceIdsByEvidenceRole).toBeUndefined();
+        expect(evidence.provenance.ruleIds).toBeUndefined();
         expect(evidence.sourceIds).not.toContain(evidence.id);
       });
     });
@@ -812,13 +812,24 @@ describe('C9 Dasha Integration', () => {
       });
 
       const result = buildCareerDashaAnalysis(makeInput({ natal }));
-      const sourceIds = result.evidence.flatMap(item => item.sourceIds);
+      const saturnMdEvidence = result.evidence.find(
+        item => item.level === 'MD' && item.planet === Planet.SATURN
+      )!;
+      const sourceIds = saturnMdEvidence.sourceIds;
+      const sourceIdsByRole = saturnMdEvidence.sourceIdsByEvidenceRole!;
 
       expect(c6OccurrenceIds.length).toBeGreaterThan(0);
       expect(sourceIds).toContain(c5OccurrenceId);
       for (const occurrenceId of c6OccurrenceIds) {
         expect(sourceIds).toContain(occurrenceId);
       }
+      expect(sourceIdsByRole.PLANETARY_RELEVANCE).toContain(c5OccurrenceId);
+      expect(sourceIdsByRole.PLANETARY_RELEVANCE).not.toEqual(
+        expect.arrayContaining(c6OccurrenceIds)
+      );
+      expect(sourceIdsByRole.PLANETARY_CONDITION).toEqual(
+        expect.arrayContaining(c6OccurrenceIds)
+      );
     });
   });
 
@@ -1525,6 +1536,17 @@ describe('C9 Dasha Integration', () => {
             evidence.provenance.ruleIds.length > 0
           )
       ).toBe(true);
+      expect(result.evidence).toEqual(expect.arrayContaining([
+        expect.objectContaining({
+          sourceIds: expect.arrayContaining([
+            'SOURCE_EVIDENCE_001',
+            'SOURCE_EVIDENCE_002'
+          ]),
+          provenance: expect.objectContaining({
+            ruleIds: expect.arrayContaining(['RULE_QUAL_001', 'RULE_QUAL_002'])
+          })
+        })
+      ]));
     });
 
     it('should read MD/AD/PD timing verbatim from horoscope.dashaInterpretation', () => {

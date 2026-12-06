@@ -42,7 +42,7 @@ export type PlanetarySourceNature =
   | 'UNASSESSED';
 
 export interface PlanetaryAspectInfluence {
-  readonly occurrenceId: string;
+  readonly occurrenceId?: string;
   readonly sourcePlanet: Planet;
   readonly targetPlanet: Planet;
   readonly aspectType: CanonicalNatalAspectType;
@@ -157,6 +157,12 @@ function aspectOccurrenceId(
     record.sourceSign ?? null,
     record.targetSign ?? null
   ])}`;
+}
+
+function hasRecordedAspectOccurrenceId(value: string | undefined): value is string {
+  return value !== undefined &&
+    value.trim().length > 0 &&
+    value.trim() !== 'NOT_RECORDED';
 }
 
 function isPlanet(value: unknown): value is Planet {
@@ -534,6 +540,7 @@ function resolvePlanetaryAspectsMatching(
     unassessedSources: []
   };
   const ignoredRecords: AspectDiagnostic[] = [];
+  const generatedOccurrenceCounts = new Map<string, number>();
   for (const rawAspect of aspects as readonly unknown[]) {
     const parsed = readAspectRecord(rawAspect);
     if (typeof parsed === 'string') {
@@ -545,14 +552,21 @@ function resolvePlanetaryAspectsMatching(
     if (direction === 'INCOMING' && parsed.targetPlanet !== planet) continue;
     if (direction === 'OUTGOING' && parsed.sourcePlanet !== planet) continue;
     const record = rawAspect as CanonicalAspectRecord;
+    const occurrenceId = aspectOccurrenceId(
+      record,
+      parsed.sourcePlanet,
+      parsed.targetPlanet,
+      parsed.aspectType
+    );
+    if (!hasRecordedAspectOccurrenceId(record.occurrenceId)) {
+      generatedOccurrenceCounts.set(
+        occurrenceId,
+        (generatedOccurrenceCounts.get(occurrenceId) ?? 0) + 1
+      );
+    }
 
     const aspect: PlanetaryAspectInfluence = Object.freeze({
-      occurrenceId: aspectOccurrenceId(
-        record,
-        parsed.sourcePlanet,
-        parsed.targetPlanet,
-        parsed.aspectType
-      ),
+      occurrenceId,
       sourcePlanet: parsed.sourcePlanet,
       targetPlanet: parsed.targetPlanet,
       aspectType: parsed.aspectType,
@@ -585,12 +599,31 @@ function resolvePlanetaryAspectsMatching(
     }
   }
 
-  for (const sources of Object.values(result)) sources.sort(byAspectOrder);
+  const duplicateGeneratedIds = new Set(
+    [...generatedOccurrenceCounts]
+      .filter(([, count]) => count > 1)
+      .map(([id]) => id)
+  );
+  const removeCollidingIds = (
+    sources: readonly PlanetaryAspectInfluence[]
+  ): PlanetaryAspectInfluence[] => sources.map(aspect => {
+    if (aspect.occurrenceId && duplicateGeneratedIds.has(aspect.occurrenceId)) {
+      const { occurrenceId: _collision, ...unidentified } = aspect;
+      return Object.freeze(unidentified);
+    }
+    return aspect;
+  }).sort(byAspectOrder);
+  const collisionSafeSources = {
+    beneficSources: removeCollidingIds(result.beneficSources),
+    maleficSources: removeCollidingIds(result.maleficSources),
+    mixedSources: removeCollidingIds(result.mixedSources),
+    unassessedSources: removeCollidingIds(result.unassessedSources)
+  };
   return Object.freeze({
-    beneficSources: Object.freeze(result.beneficSources),
-    maleficSources: Object.freeze(result.maleficSources),
-    mixedSources: Object.freeze(result.mixedSources),
-    unassessedSources: Object.freeze(result.unassessedSources),
+    beneficSources: Object.freeze(collisionSafeSources.beneficSources),
+    maleficSources: Object.freeze(collisionSafeSources.maleficSources),
+    mixedSources: Object.freeze(collisionSafeSources.mixedSources),
+    unassessedSources: Object.freeze(collisionSafeSources.unassessedSources),
     availability: producerStatus === 'UNAVAILABLE'
       ? 'UNAVAILABLE'
       : producerStatus !== 'COMPLETE' ||

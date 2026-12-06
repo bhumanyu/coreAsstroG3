@@ -146,28 +146,27 @@ function createStatement(
   ].join(' ');
 }
 
-function deduplicateRelationships(
-  relationships: readonly CareerHouseRelationship[]
-): readonly CareerHouseRelationship[] {
-  const unique = new Map<
-    string,
-    CareerHouseRelationship
-  >();
-
-  for (const relationship of relationships) {
-    const key =
-      careerHouseRelationshipKey(relationship);
-
-    if (!unique.has(key)) {
-      unique.set(key, relationship);
-    }
+function removeCollidingGeneratedRelationshipIds(
+  relationships: readonly CareerLordRelationshipSemantic[]
+): readonly CareerLordRelationshipSemantic[] {
+  const generatedIds = relationships.flatMap(relationship =>
+    relationship.occurrenceId?.startsWith('C7:RELATIONSHIP:')
+      ? [relationship.occurrenceId]
+      : []
+  );
+  const occurrenceCounts = new Map<string, number>();
+  for (const id of generatedIds) {
+    occurrenceCounts.set(id, (occurrenceCounts.get(id) ?? 0) + 1);
   }
 
-  return Object.freeze(
-    [...unique.values()].sort((a, b) =>
-      careerHouseRelationshipKey(a).localeCompare(careerHouseRelationshipKey(b))
-    )
-  );
+  return Object.freeze(relationships.map(relationship => {
+    const id = relationship.occurrenceId;
+    if (id?.startsWith('C7:RELATIONSHIP:') && occurrenceCounts.get(id) !== 1) {
+      const { occurrenceId: _collision, ...unidentified } = relationship;
+      return Object.freeze(unidentified);
+    }
+    return relationship;
+  }));
 }
 
 export function interpretCareerLordRelationship(
@@ -215,12 +214,10 @@ export function interpretCareerLordRelationship(
 export function interpretCareerLordRelationships(
   relationships: readonly CareerHouseRelationship[]
 ): readonly CareerLordRelationshipSemantic[] {
-  const uniqueRelationships =
-    deduplicateRelationships(relationships);
-
-  return Object.freeze(
-    uniqueRelationships.map(
-      interpretCareerLordRelationship
-    )
+  const orderedRelationships = [...relationships].sort((a, b) =>
+    careerHouseRelationshipKey(a).localeCompare(careerHouseRelationshipKey(b))
+  );
+  return removeCollidingGeneratedRelationshipIds(
+    orderedRelationships.map(interpretCareerLordRelationship)
   );
 }

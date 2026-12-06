@@ -365,6 +365,48 @@ describe('Career Dasha linkage assessment', () => {
     expect(result.diagnostics).toContain('CAREER_LINKAGE_SOURCE_OCCURRENCE_ID_UNAVAILABLE');
   });
 
+  it('marks a family unavailable when identified and unidentified occurrences coexist', () => {
+    const result = assessCareerDashaLinkage({
+      periods: [{ level: 'MD', planet: Planet.SATURN }],
+      c5Contexts: [context(Planet.SATURN, {
+        ruledHouses: [10],
+        evidenceOccurrences: [
+          { kind: 'LORDSHIP', house: 10, occurrenceId: 'C5:LORDSHIP:["SATURN",10]' },
+          { kind: 'LORDSHIP', house: 10 }
+        ]
+      })],
+      c5FamilyAvailability: COMPLETE_C5_FAMILY_AVAILABILITY
+    })[0];
+
+    expect(result.evidence).toHaveLength(2);
+    expect(result.evidence.map(item => item.sourceOccurrenceId)).toEqual([
+      'C5:LORDSHIP:["SATURN",10]',
+      undefined
+    ]);
+    expect(result.familyCoverage.find(item => item.family === 'C5_LORDSHIP')?.status)
+      .toBe('UNAVAILABLE');
+  });
+
+  it('treats duplicate generated occurrence IDs as unidentified in linkage', () => {
+    const duplicateId = 'C5:LORDSHIP:["SATURN",10]';
+    const result = assessCareerDashaLinkage({
+      periods: [{ level: 'MD', planet: Planet.SATURN }],
+      c5Contexts: [context(Planet.SATURN, {
+        ruledHouses: [10],
+        evidenceOccurrences: [
+          { kind: 'LORDSHIP', house: 10, occurrenceId: duplicateId },
+          { kind: 'LORDSHIP', house: 10, occurrenceId: duplicateId }
+        ]
+      })],
+      c5FamilyAvailability: COMPLETE_C5_FAMILY_AVAILABILITY
+    })[0];
+
+    expect(result.evidence).toHaveLength(2);
+    expect(result.evidence.every(item => item.sourceOccurrenceId === undefined)).toBe(true);
+    expect(result.familyCoverage.find(item => item.family === 'C5_LORDSHIP')?.status)
+      .toBe('UNAVAILABLE');
+  });
+
   it('does not let C8 context evidence create linkage', () => {
     const expression = Object.freeze({
       mode: 'MANAGEMENT' as const,

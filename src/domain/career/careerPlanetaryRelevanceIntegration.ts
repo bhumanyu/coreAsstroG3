@@ -252,6 +252,37 @@ function c5OccurrenceId(
   return `C5:${kind}:${JSON.stringify(identity)}`;
 }
 
+export function guardCareerRelevanceOccurrenceCollisions(
+  occurrences: readonly CareerPlanetaryRelevanceEvidenceOccurrence[]
+): readonly CareerPlanetaryRelevanceEvidenceOccurrence[] {
+  const generatedIds = occurrences.flatMap(occurrence =>
+    (occurrence.kind === 'LORDSHIP' || occurrence.kind === 'OCCUPANCY') &&
+      occurrence.occurrenceId?.startsWith(`C5:${occurrence.kind}:`)
+      ? [occurrence.occurrenceId]
+      : []
+  );
+  const occurrenceCounts = new Map<string, number>();
+  for (const id of generatedIds) {
+    occurrenceCounts.set(id, (occurrenceCounts.get(id) ?? 0) + 1);
+  }
+
+  return Object.freeze(occurrences.map(occurrence => {
+    const id = occurrence.occurrenceId;
+    if (
+      (occurrence.kind === 'LORDSHIP' || occurrence.kind === 'OCCUPANCY') &&
+      id?.startsWith(`C5:${occurrence.kind}:`) &&
+      occurrenceCounts.get(id) !== 1
+    ) {
+      return Object.freeze({
+        kind: occurrence.kind,
+        ...(occurrence.house !== undefined ? { house: occurrence.house } : {})
+      });
+    }
+
+    return occurrence;
+  }));
+}
+
 function hasRecordedOccurrenceId(value: string | undefined): value is string {
   return value !== undefined &&
     value.trim().length > 0 &&
@@ -334,7 +365,7 @@ export function buildCareerPlanetaryRelevanceContext(
     getCareerHouseAspectDetails(horoscope, planet);
   const careerRelationshipPlanets = getCareerRelationshipPlanets(structural, planet);
   const careerYogaParticipation = hasCareerYogaParticipation(horoscope, planet);
-  const evidenceOccurrences: CareerPlanetaryRelevanceEvidenceOccurrence[] = [
+  const evidenceOccurrences = guardCareerRelevanceOccurrenceCollisions([
     ...ruledHouses.map(house => Object.freeze({
       kind: 'LORDSHIP' as const,
       house,
@@ -359,7 +390,7 @@ export function buildCareerPlanetaryRelevanceContext(
           occurrenceId: c5OccurrenceId('NATURAL_KARAKA', [planet])
         })]
       : [])
-  ];
+  ]);
 
   return Object.freeze({
     planet,
@@ -372,7 +403,7 @@ export function buildCareerPlanetaryRelevanceContext(
     explicitCareerRelevant: false,
     careerHouseAspects,
     careerAspectFeedAvailability,
-    evidenceOccurrences: Object.freeze(evidenceOccurrences)
+    evidenceOccurrences
   });
 }
 

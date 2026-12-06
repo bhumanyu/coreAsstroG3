@@ -516,6 +516,22 @@ describe('CW-10E synthetic planetary influence matrix', () => {
     expect(traceIds).toEqual(expect.arrayContaining(resolvedIds));
   });
 
+  it('leaves identical generated aspect tuples unidentified after collision detection', () => {
+    const duplicateAspect = {
+      sourcePlanet: Planet.JUPITER,
+      targetPlanet: Planet.MERCURY,
+      aspectType: 'FULL_7TH',
+      sourceHouse: 2,
+      targetHouse: 5
+    };
+    const result = resolvePlanetaryAspects(makeHoroscope({
+      aspects: [duplicateAspect, { ...duplicateAspect }]
+    }), Planet.MERCURY);
+
+    expect(result.beneficSources).toHaveLength(2);
+    expect(result.beneficSources.every(item => item.occurrenceId === undefined)).toBe(true);
+  });
+
   it.each([
     ['benefic conjunction', [Planet.JUPITER], 1],
     ['malefic conjunction', [Planet.SATURN], 1],
