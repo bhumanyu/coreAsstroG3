@@ -269,3 +269,33 @@ CW-01C acceptance criteria (all required before the work item can close):
 | Owner approval and predictive validation | **PENDING / NOT_RUN.** |
 
 These focused checks validate the implementation contract only; they do not establish owner approval, close work item CW-01C, or establish predictive validity.
+
+## 13. CW-01-R1 — upstream source occurrence identities
+
+**Validation base SHA:** `91ca09447dea8536fd9192bfb7f24ebab10c33f1`
+**Implementation candidate SHA:** `cf93f6a43d7865687bea93ca2d90a83da7f76bf5`
+**Branch:** `cw-01-r1-source-occurrence-ids`
+**Status:** IMPLEMENTED AND LOCALLY VALIDATED; PR creation and owner approval remain pending.
+
+This section supersedes the earlier C5/C6/C7 occurrence-ID gap statements in §§10–12 for the implementation candidate above. It records source identity changes only; no linkage classifications, activation direction/effect, calculations, or approval decisions were changed.
+
+### Producer and handoff contract
+
+- **C5 relevance:** `careerPlanetaryRelevanceIntegration.ts` emits content-derived occurrence keys for lordship, occupancy, natural-karaka, and identifiable yoga facts. Existing yoga evidence IDs are preserved. When duplicate yoga facts have identical generated identifying fields and no upstream ID, the producer leaves those occurrences unidentified rather than asserting a false distinct identity; linkage must retain the incomplete-identity state.
+- **C6 aspects:** `aspectInfluence.ts` preserves a valid supplied occurrence ID or creates a deterministic content key at the aspect producer. The ID survives into planetary influence trace records; C5 aspect details and relevance evidence preserve it.
+- **C7 relationships:** `careerLordRelationshipSemantics.ts` emits deterministic IDs from relationship type, participating houses/lords, and lord placements. Linkage passes the producer value through unchanged. The semantic input keeps the ID optional so genuinely missing upstream identity remains representable and fail-closed; no ID is created by linkage or C9.
+- **C9 handoff:** source IDs now come only from the carried producer/source `sourceIds` arrays. C9's own canonical row `id` remains a local row identity and is not exposed as a source occurrence ID. Rule provenance uses supplied mechanism rule IDs; generated C9 evidence keys are not presented as rule IDs.
+- `careerDashaLinkageTypes.ts` already carries optional `sourceOccurrenceId`; linkage continues to preserve absent IDs and mark the corresponding evidence coverage incomplete.
+
+### Validation state
+
+| Category | State and evidence |
+|---|---|
+| Focused producer, trace, linkage, activation, and C9 tests | **EXECUTED — PASS:** 6 files, 340 tests passed. Command: `npx vitest run --config vitest.standard.config.ts src/domain/career/careerPlanetaryRelevanceIntegration.test.ts src/engine/planetaryInfluence/__tests__/planetaryInfluenceMatrix.test.ts src/domain/career/careerLordRelationshipSemantics.test.ts src/domain/career/careerDasha/careerDashaLinkage.test.ts src/domain/career/careerDasha/careerDashaActivation.test.ts src/domain/career/careerDasha/careerDashaIntegration.test.ts`. Covers deterministic C5/C6/C7 IDs, C6 trace propagation, preservation of supplied IDs, distinct C7 contexts with the same endpoints, C7 pass-through into linkage, missing-identity behavior, and C5/C6 IDs reaching C9 source provenance. |
+| Type-check | **EXECUTED — PASS:** `npx tsc --noEmit`, exit code 0. |
+| Diff hygiene | **EXECUTED — PASS:** `git diff --check`, exit code 0 before the implementation commit. |
+| Exact tested implementation revision | **RECORDED:** `cf93f6a43d7865687bea93ca2d90a83da7f76bf5`, parent `91ca09447dea8536fd9192bfb7f24ebab10c33f1`. |
+| Full standard suite, production build, browser/UI acceptance | **NOT_RUN** for R1. |
+| PR/workflows, owner approval, predictive validation | **NOT_RUN / PENDING.** No PR was created; owner approval and predictive validation are outside this source-identity implementation. |
+
+These results validate the selected engineering paths only. They do not approve any linkage rule or establish predictive validity.
