@@ -360,3 +360,31 @@ A content-derived key identifies the fields used to describe a fact; it is not a
 | New PR/workflows, owner approval, predictive validation | **NOT_RUN / OUT OF SCOPE.** PR #88 is the earlier merged change recorded above. |
 
 These results validate source identity and provenance only. No classification, direction, effect, calculation, linkage rule, or approval behavior was changed.
+
+### R1B corrections follow-up — role-map merge and category↔role invariant
+
+**Validation base SHA:** `a56b97facd218bfb60ddffb91813653dc58f667e` (PR #89 merge)
+
+**Implementation SHA:** `054faedd464f179fa2799946282f0e4907dbcfb1`
+**Branch:** `main`
+
+Three corrections, all confined to `src/domain/career/careerDasha/` and `src/engine/planetaryInfluence/`:
+
+- **Role-map merge on dedup:** the canonical-evidence dedup branch previously merged `sourceIds`, `sourceIdsByCategory`, `ruleIds`, and `natalRootIds` but dropped the incoming entry's `sourceIdsByEvidenceRole`. The merge (extracted as `mergeCanonicalEvidenceEntries`) now unions and sorts IDs per `CareerDashaEvidenceRole` across both entries, matching the `mergedSourceIdsByCategory` pattern.
+- **Category↔role invariant:** documented on `CareerDashaCanonicalEvidence` — every category source ID claimed by a role-bearing evidence item must appear in a role projection. Flat `sourceIds` is now explicitly the **union of both maps** (role-derived ∪ category) so no identified source is dropped from the aggregate. Category IDs with no role projection remain in `sourceIdsByCategory` and surface the new diagnostic `CAREER_EVIDENCE_SOURCE_ID_UNMAPPED_ROLE` (added to `CareerDashaActivationDiagnosticCode`) instead of being silently absent from role attribution. The invariant is rechecked on merged maps, so a merge that supplies role attribution clears the diagnostic.
+- **C6 malformed-record interaction:** new regression test feeds one malformed aspect record plus two valid records with identical generated tuples; the malformed record is rejected into `ignoredRecords`/`diagnostics` without masking the duplicate — both valid records lose their occurrence IDs and the feed reports `PARTIAL` with `DUPLICATE_ASPECT_OCCURRENCE_ID` ×2. No algorithm change was needed; the test passes against the existing implementation.
+
+`buildCanonicalEvidence` and `mergeCanonicalEvidenceEntries` are exported to allow direct canonical-projection unit tests; the dedup branch is defensive (identityKeys are level-scoped) and the merge helper is the tested unit.
+
+#### Validation results
+
+| Category | State and evidence |
+|---|---|
+| Type-check | **EXECUTED — PASS:** `npx tsc --noEmit`, exit code 0. |
+| Focused suite | **EXECUTED — PASS:** 11 test files, 492 tests passed. Command: `npx vitest run src/domain/career/careerPlanetaryRelevanceIntegration.test.ts src/engine/planetaryInfluence/__tests__/planetaryInfluenceMatrix.test.ts src/domain/career/careerLordRelationshipSemantics.test.ts src/domain/career/careerNatalConvergence.test.ts src/domain/career/careerDasha`. New coverage: role-map merge across dedup entries, unmapped-role diagnostic set/cleared on merge, category-only and role-only IDs retained in the flat `sourceIds` union, shared-ID non-diagnosis, and the C6 malformed-plus-duplicate interaction. |
+| Diff hygiene | **EXECUTED — PASS:** `git diff --check`, exit code 0 before the implementation commit. |
+| Implementation revision | **RECORDED:** `054faedd464f179fa2799946282f0e4907dbcfb1`, parent/base `a56b97facd218bfb60ddffb91813653dc58f667e`. |
+| Full standard suite, production build, browser/UI acceptance | **NOT_RUN.** |
+| New PR/workflows, owner approval, predictive validation | **NOT_RUN / OUT OF SCOPE.** |
+
+These results validate provenance merging and diagnostics only. No classification, direction, effect, calculation, linkage rule, or approval behavior was changed.
