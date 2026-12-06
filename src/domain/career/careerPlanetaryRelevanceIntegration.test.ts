@@ -483,6 +483,55 @@ describe('Career Planetary Relevance Integration', () => {
       expect(context.explicitCareerRelevant).toBe(false);
     });
 
+    it('emits deterministic occurrence identities for C5 relevance facts', () => {
+      const horoscope = createMinimalHoroscope({
+        houseAnalysis: {
+          houses: [
+            { house: 10, lord: Planet.SATURN, sign: 'CAPRICORN' as any, occupants: [], evidence: [] }
+          ]
+        } as any,
+        yogas: {
+          yogas: [{
+            type: 'TEST_YOGA',
+            planets: [Planet.SATURN],
+            houses: [10],
+            evidence: [{
+              ruleId: 'EXISTING_YOGA_RULE',
+              sourceOccurrenceId: 'C8_YOGA_SOURCE_OCCURRENCE',
+              planets: [Planet.SATURN],
+              houses: [10]
+            }]
+          }]
+        } as any
+      });
+      const structural = createMinimalStructural();
+
+      const first = buildCareerPlanetaryRelevanceContext(horoscope, structural, Planet.SATURN);
+      const second = buildCareerPlanetaryRelevanceContext(horoscope, structural, Planet.SATURN);
+
+      expect(first.evidenceOccurrences).toEqual(second.evidenceOccurrences);
+      expect(first.evidenceOccurrences).toEqual(expect.arrayContaining([
+        expect.objectContaining({
+          kind: 'LORDSHIP',
+          house: 10,
+          occurrenceId: 'C5:LORDSHIP:["SATURN",10]'
+        }),
+        expect.objectContaining({
+          kind: 'OCCUPANCY',
+          house: 9,
+          occurrenceId: 'C5:OCCUPANCY:["SATURN",9]'
+        }),
+        expect.objectContaining({
+          kind: 'YOGA',
+          occurrenceId: 'C8_YOGA_SOURCE_OCCURRENCE'
+        }),
+        expect.objectContaining({
+          kind: 'NATURAL_KARAKA',
+          occurrenceId: 'C5:NATURAL_KARAKA:["SATURN"]'
+        })
+      ]));
+    });
+
     it('buildCareerPlanetaryRelevanceContexts produces frozen array', () => {
       const horoscope = createMinimalHoroscope();
       const structural = createMinimalStructural();
@@ -855,6 +904,30 @@ describe('Career Planetary Relevance Integration', () => {
           sourceNature: 'NATURAL_BENEFIC'
         })
       ]);
+    });
+
+    it('preserves the C6 aspect occurrence ID in C5 relevance evidence', () => {
+      const sourceOccurrenceId = 'C6_ASPECT_OCCURRENCE_001';
+      const horoscope = horoscopeWithAspects([
+        {
+          sourcePlanet: Planet.JUPITER,
+          targetPlanet: Planet.SATURN,
+          aspectType: 'FULL_7TH',
+          occurrenceId: sourceOccurrenceId,
+          sourceHouse: 5,
+          targetHouse: 10
+        }
+      ]);
+
+      const result = buildCareerPlanetaryRelevance({ horoscope, structural });
+      const jupiter = result.find(item => item.planet === Planet.JUPITER)!;
+
+      expect(jupiter.careerHouseAspects?.[0]?.occurrenceId).toBe(sourceOccurrenceId);
+      expect(jupiter.evidenceOccurrences).toContainEqual({
+        kind: 'ASPECT',
+        house: 10,
+        occurrenceId: sourceOccurrenceId
+      });
     });
 
     it('marks aspects onto supporting career houses as qualified=false', () => {

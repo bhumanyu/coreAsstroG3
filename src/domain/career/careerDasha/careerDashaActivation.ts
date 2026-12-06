@@ -370,20 +370,23 @@ function buildActivationEvidence(
   );
   const sortedExpressionEvidenceIds = Object.freeze(Array.from(new Set(expressionEvidenceIds)).sort());
 
-  // C6/C7 EVIDENCE GAP: relevanceEvidenceIds and conditionEvidenceIds are empty pending upstream evidence-ID exposure.
-  // C6 (CareerPlanetaryRelevance) and C7 (CareerPlanetaryCondition) do not currently expose individual evidence IDs
-  // in their data contracts. These fields are reserved for future W1 work that establishes a root evidence tree structure.
-  // Do NOT fabricate evidence IDs via string matching or other heuristics — this would create false provenance.
-  const relevanceEvidenceIds = Object.freeze([]);
-  const conditionEvidenceIds = Object.freeze([]);
+  const relevanceEvidenceIds = Object.freeze([
+    ...new Set(planetContext.relevanceEvidenceIds ?? [])
+  ].sort());
+  const conditionEvidenceIds = Object.freeze([
+    ...new Set(planetContext.conditionEvidenceIds ?? [])
+  ].sort());
+  const mechanismSourceEvidenceIds = Object.freeze([
+    ...new Set(planetContext.mechanismSourceEvidenceIds ?? [])
+  ].sort());
+  const mechanismRuleIds = Object.freeze([
+    ...new Set(planetContext.mechanismRuleIds ?? [])
+  ].sort());
 
   // Related planet IDs from planet context (relatedPlanets as string representations)
   const relatedPlanetIds = Object.freeze(
     planetContext.relatedPlanets.map(p => p).sort()
   );
-
-  // Activation rule IDs - use the canonical evidence keys as rule identifiers
-  const activationRuleIds: string[] = [];
 
   const structuralKey = createCanonicalEvidenceKey(level, planetContext.planet, role, direction, 'STRUCTURAL');
   if (!seenKeys.has(structuralKey)) {
@@ -420,11 +423,10 @@ function buildActivationEvidence(
       relevanceEvidenceIds,
       conditionEvidenceIds,
       expressionEvidenceIds: Object.freeze([]),
-      activationRuleIds: Object.freeze([...activationRuleIds, structuralKey]),
-      sourceIds: Object.freeze([structuralKey])
+      activationRuleIds: Object.freeze([]),
+      sourceIds: Object.freeze([])
     }));
     seenKeys.add(structuralKey);
-    activationRuleIds.push(structuralKey);
   }
 
   const relevanceKey = createCanonicalEvidenceKey(level, planetContext.planet, role, direction, `RELEVANCE:${planetContext.relevance}`);
@@ -439,11 +441,10 @@ function buildActivationEvidence(
       relevanceEvidenceIds,
       conditionEvidenceIds,
       expressionEvidenceIds: Object.freeze([]),
-      activationRuleIds: Object.freeze([...activationRuleIds, relevanceKey]),
-      sourceIds: Object.freeze([relevanceKey])
+      activationRuleIds: Object.freeze([]),
+      sourceIds: relevanceEvidenceIds
     }));
     seenKeys.add(relevanceKey);
-    activationRuleIds.push(relevanceKey);
   }
 
   const conditionKey = createCanonicalEvidenceKey(level, planetContext.planet, role, direction, `CONDITION:${planetContext.condition}`);
@@ -469,11 +470,10 @@ function buildActivationEvidence(
       relevanceEvidenceIds,
       conditionEvidenceIds,
       expressionEvidenceIds: Object.freeze([]),
-      activationRuleIds: Object.freeze([...activationRuleIds, conditionKey]),
-      sourceIds: Object.freeze([conditionKey])
+      activationRuleIds: Object.freeze([]),
+      sourceIds: conditionEvidenceIds
     }));
     seenKeys.add(conditionKey);
-    activationRuleIds.push(conditionKey);
   }
 
   for (const expression of planetContext.expressions) {
@@ -495,11 +495,10 @@ function buildActivationEvidence(
         relevanceEvidenceIds,
         conditionEvidenceIds,
         expressionEvidenceIds: exprEvidenceIds,
-        activationRuleIds: Object.freeze([...activationRuleIds, exprKey]),
-        sourceIds: Object.freeze([exprKey, ...exprEvidenceIds])
+        activationRuleIds: Object.freeze([]),
+        sourceIds: exprEvidenceIds
       }));
       seenKeys.add(exprKey);
-      activationRuleIds.push(exprKey);
     }
   }
 
@@ -514,11 +513,10 @@ function buildActivationEvidence(
       relevanceEvidenceIds,
       conditionEvidenceIds,
       expressionEvidenceIds: Object.freeze([]),
-      activationRuleIds: Object.freeze([...activationRuleIds, timingKey]),
-      sourceIds: Object.freeze([timingKey])
+      activationRuleIds: Object.freeze([]),
+      sourceIds: Object.freeze([])
     }));
     seenKeys.add(timingKey);
-    activationRuleIds.push(timingKey);
   }
 
   // Add activation-summary evidence row with effect, direction, and strength
@@ -535,11 +533,17 @@ function buildActivationEvidence(
       relevanceEvidenceIds,
       conditionEvidenceIds,
       expressionEvidenceIds: sortedExpressionEvidenceIds,
-      activationRuleIds: Object.freeze([...activationRuleIds, activationKey]),
-      sourceIds: Object.freeze([activationKey, ...sortedExpressionEvidenceIds])
+      activationRuleIds: mechanismRuleIds,
+      sourceIds: Object.freeze([
+        ...new Set([
+          ...relevanceEvidenceIds,
+          ...conditionEvidenceIds,
+          ...sortedExpressionEvidenceIds,
+          ...mechanismSourceEvidenceIds
+        ])
+      ].sort())
     }));
     seenKeys.add(activationKey);
-    activationRuleIds.push(activationKey);
   }
 
   return Object.freeze(evidence);

@@ -138,6 +138,10 @@ export interface CareerDashaPlanetContext {
    * never negative evidence.
    */
   readonly careerAspectFeedAvailability?: CareerAspectFeedAvailability;
+  readonly relevanceEvidenceIds?: readonly string[];
+  readonly conditionEvidenceIds?: readonly string[];
+  readonly mechanismSourceEvidenceIds?: readonly string[];
+  readonly mechanismRuleIds?: readonly string[];
 }
 
 export interface CareerDashaActivationEvidence {

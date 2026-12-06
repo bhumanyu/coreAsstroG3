@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { Planet } from '../../../types';
 import type { CareerPlanetaryRelevanceContext } from '../careerPlanetaryRelevance';
 import type { CareerLordRelationshipSemantic } from '../careerLordRelationshipSemantics';
+import { interpretCareerLordRelationships } from '../careerLordRelationshipSemantics';
 import type { CareerStructuralEvidence } from '../careerStructuralReasoning';
+import type { CareerHouseRelationship } from '../careerHouseRelationship';
 import {
   CAREER_DASHA_LINKAGE_CATALOGUE_VERSION,
   CAREER_DASHA_LINKAGE_RULE_CATALOGUE
@@ -705,6 +707,34 @@ describe('Career Dasha linkage assessment', () => {
       ruleIds: []
     });
     expect(result.evidence[0]).not.toHaveProperty('sourceOccurrenceId');
+  });
+
+  it('passes the C7 producer occurrence ID into linkage without rewriting it', () => {
+    const sourceRelationship: CareerHouseRelationship = Object.freeze({
+      type: 'LORD_CONJUNCTION',
+      houseA: 10,
+      houseB: 6,
+      lordA: Planet.SATURN,
+      lordB: Planet.JUPITER,
+      lordAHouse: 4,
+      lordBHouse: 4,
+      reason: 'Existing C4 relationship'
+    });
+    const c7Relationship = interpretCareerLordRelationships([sourceRelationship])[0];
+    const sourceOccurrenceId = c7Relationship.occurrenceId;
+    expect(sourceOccurrenceId).toBeDefined();
+
+    const result = assessCareerDashaLinkage({
+      periods: [{ level: 'MD', planet: Planet.SATURN }],
+      c5Contexts: [context(Planet.SATURN)],
+      c5FamilyAvailability: COMPLETE_C5_FAMILY_AVAILABILITY,
+      c4StructuralEvidence: [],
+      c7Relationships: [c7Relationship],
+      c8Expressions: []
+    })[0];
+
+    expect(result.evidence[0].source).toBe('C7');
+    expect(result.evidence[0].sourceOccurrenceId).toBe(sourceOccurrenceId);
   });
 
   it('does not emit NOT_LINKED when general C5 completeness is unavailable', () => {

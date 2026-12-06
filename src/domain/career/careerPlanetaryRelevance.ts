@@ -92,11 +92,25 @@ export interface CareerHouseAspectDetail {
   readonly aspectType: string;
   readonly targetHouse: number;
   readonly targetPlanet: Planet;
+  readonly occurrenceId?: string;
   readonly houseCategory: CareerHouseAspectCategory;
   readonly qualified: boolean;
   readonly sourceNature: PlanetarySourceNature;
   readonly naturalNature?: 'BENEFIC' | 'MALEFIC';
   readonly functionalNature?: 'BENEFIC' | 'MALEFIC' | 'MIXED' | 'NEUTRAL';
+}
+
+export type CareerPlanetaryRelevanceEvidenceKind =
+  | 'LORDSHIP'
+  | 'OCCUPANCY'
+  | 'ASPECT'
+  | 'YOGA'
+  | 'NATURAL_KARAKA';
+
+export interface CareerPlanetaryRelevanceEvidenceOccurrence {
+  readonly kind: CareerPlanetaryRelevanceEvidenceKind;
+  readonly occurrenceId?: string;
+  readonly house?: number;
 }
 
 export interface CareerPlanetaryRelevance {
@@ -121,6 +135,7 @@ export interface CareerPlanetaryRelevance {
    * evidence, never negative evidence.
    */
   readonly careerAspectFeedAvailability?: CareerAspectFeedAvailability;
+  readonly evidenceOccurrences?: readonly CareerPlanetaryRelevanceEvidenceOccurrence[];
   readonly statement: string;
 }
 
@@ -144,12 +159,20 @@ export interface CareerPlanetaryRelevanceContext {
   // context builders that predate the feed assessment remain valid; the
   // canonical integration always populates it.
   readonly careerAspectFeedAvailability?: CareerAspectFeedAvailability;
+  readonly evidenceOccurrences?: readonly CareerPlanetaryRelevanceEvidenceOccurrence[];
 }
 
 // Built-in canonical karaka set. The naturalCareerKaraka boolean is an authoritative
 // upstream-methodology override that is OR-combined with this set, so either source
 // independently marks the planet as a NATURAL_KARAKA.
 const CAREER_NATURAL_KARAKAS: ReadonlySet<Planet> = new Set([Planet.SATURN]);
+
+export function isCareerNaturalKaraka(
+  planet: Planet,
+  explicitCareerKaraka: boolean
+): boolean {
+  return explicitCareerKaraka || CAREER_NATURAL_KARAKAS.has(planet);
+}
 
 function deduplicate<T>(values: readonly T[]): readonly T[] {
   return [...new Set(values)];
@@ -350,7 +373,7 @@ export function interpretCareerPlanetaryRelevance(
     reasons.push('CAREER_YOGA');
   }
 
-  if (naturalCareerKaraka || CAREER_NATURAL_KARAKAS.has(planet)) {
+  if (isCareerNaturalKaraka(planet, naturalCareerKaraka)) {
     roles.push('NATURAL_KARAKA');
     reasons.push('NATURAL_KARAKA');
   }
@@ -394,6 +417,9 @@ export function interpretCareerPlanetaryRelevance(
     careerHouseAspects: Object.freeze([...(careerHouseAspects ?? [])]),
     ...(careerAspectFeedAvailability !== undefined
       ? { careerAspectFeedAvailability }
+      : {}),
+    ...(context.evidenceOccurrences !== undefined
+      ? { evidenceOccurrences: Object.freeze([...context.evidenceOccurrences]) }
       : {}),
     statement
   });

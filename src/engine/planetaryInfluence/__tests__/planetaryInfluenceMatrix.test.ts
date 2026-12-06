@@ -460,6 +460,62 @@ describe('CW-10E synthetic planetary influence matrix', () => {
     ]);
   });
 
+  it('assigns deterministic aspect occurrence IDs and preserves them in the C6 trace', () => {
+    const aspects = [
+      {
+        sourcePlanet: Planet.JUPITER,
+        targetPlanet: Planet.MERCURY,
+        aspectType: 'FULL_7TH',
+        sourceHouse: 2,
+        targetHouse: 5
+      },
+      {
+        sourcePlanet: Planet.JUPITER,
+        targetPlanet: Planet.MERCURY,
+        aspectType: 'FULL_7TH',
+        sourceHouse: 2,
+        targetHouse: 8
+      },
+      {
+        sourcePlanet: Planet.VENUS,
+        targetPlanet: Planet.MERCURY,
+        aspectType: 'FULL_7TH',
+        occurrenceId: 'UPSTREAM_ASPECT_OCCURRENCE',
+        sourceHouse: 3,
+        targetHouse: 5
+      }
+    ];
+    const horoscope = makeHoroscope({ aspects });
+    const result = resolvePlanetaryAspects(horoscope, Planet.MERCURY);
+    const repeated = resolvePlanetaryAspects(horoscope, Planet.MERCURY);
+    const trace = buildPlanetaryInfluenceTrace(horoscope).find(
+      item => item.planet === Planet.MERCURY
+    )!;
+    const resolvedIds = [
+      ...result.beneficSources,
+      ...result.maleficSources,
+      ...result.mixedSources,
+      ...result.unassessedSources
+    ].map(item => item.occurrenceId);
+    const repeatedIds = [
+      ...repeated.beneficSources,
+      ...repeated.maleficSources,
+      ...repeated.mixedSources,
+      ...repeated.unassessedSources
+    ].map(item => item.occurrenceId);
+    const traceIds = [
+      ...trace.environmentalInfluence.beneficAspectSources,
+      ...trace.environmentalInfluence.maleficAspectSources,
+      ...trace.environmentalInfluence.mixedAspectSources,
+      ...trace.environmentalInfluence.unassessedAspectSources
+    ].map(item => item.occurrenceId);
+
+    expect(resolvedIds).toEqual(repeatedIds);
+    expect(new Set(resolvedIds).size).toBe(3);
+    expect(resolvedIds).toContain('UPSTREAM_ASPECT_OCCURRENCE');
+    expect(traceIds).toEqual(expect.arrayContaining(resolvedIds));
+  });
+
   it.each([
     ['benefic conjunction', [Planet.JUPITER], 1],
     ['malefic conjunction', [Planet.SATURN], 1],
