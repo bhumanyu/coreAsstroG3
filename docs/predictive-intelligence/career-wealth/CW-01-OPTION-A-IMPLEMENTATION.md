@@ -42,7 +42,9 @@ This implementation does not approve the proposed H2/H11/H9/H5 dimension mapping
 
 The original scaffold was validated at implementation SHA `a1c45e603bbfb50866785ab8091f63ab7d01cffa` on branch `feat/cw-01-contract-safe-catalogue-wealth-dasha` at `e1ffb5f7bdcd6ef4b902ae9a0575feac86442298`, after merging main. That historical validation covered 9 test files and 312 tests.
 
-The domain migration and pipeline integration were validated from the working tree based on branch HEAD `e8e7156f7f3e4baf7655d4b88b2966f0eebb8470`.
+Implementation SHA: `ea7a33779be044b0bfff4649d98f2da1bbbdedca`
+
+The domain migration and pipeline integration were validated from the working tree based on branch HEAD `e8e7156f7f3e4baf7655d4b88b2966f0eebb8470`; that validated source state is implementation SHA `ea7a33779be044b0bfff4649d98f2da1bbbdedca`.
 
 | Check | Result |
 |---|---|
