@@ -80,7 +80,7 @@ export const VALID_SELECTION_GOLDEN_FIXTURE: ProductSelectedPeriodSynthesis = {
     dimensions: {
       ACCUMULATION: {
         dimension: 'ACCUMULATION',
-        effect: 'INSUFFICIENT_DATA',
+        effect: null,
         linkageStatus: 'NOT_ASSESSED',
         dataStatus: 'INSUFFICIENT_DATA',
         linkedLevels: [],
@@ -92,16 +92,37 @@ export const VALID_SELECTION_GOLDEN_FIXTURE: ProductSelectedPeriodSynthesis = {
       },
       GAINS: {
         dimension: 'GAINS',
-        effect: 'UNKNOWN',
+        effect: null,
         linkageStatus: 'LINKED',
-        dataStatus: 'PARTIAL',
-        linkedLevels: ['MD', 'AD'],
-        diagnostics: [
+        finalEffect: null,
+        resolutionStatus: 'UNKNOWN',
+        governingLevel: 'MD',
+        dominantLevel: 'NONE',
+        subordinateRefinements: [
           {
-            code: 'WEALTH_DIMENSION_COMPLETE_BUT_INDETERMINATE',
-            message: 'Wealth dimension GAINS has complete input but indeterminate activation effect (UNKNOWN)'
+            level: 'AD',
+            effect: 'UNKNOWN',
+            disposition: 'PRESERVED_NOT_APPLIED',
+            evidenceIds: [
+              'WEALTH_2H_11H_LINK_001:HOUSES_2_11',
+              'WEALTH_2L_11L_LINK_001:MOON_MARS',
+              'WEALTH_11H_STRONG_001:HOUSE_11',
+              'WEALTH_11L_DIGNITY_001:MARS'
+            ],
+            explanationCode: 'AD_PRESERVED_UNRESOLVED'
+          },
+          {
+            level: 'PD',
+            effect: 'INSUFFICIENT_DATA',
+            disposition: 'PRESERVED_NOT_APPLIED',
+            evidenceIds: [],
+            explanationCode: 'PD_PRESERVED_UNRESOLVED'
           }
         ],
+        diagnosticCodes: ['WEALTH_DASHA_SEMANTIC_EVIDENCE_IDENTITY_UNAVAILABLE'],
+        dataStatus: 'PARTIAL',
+        linkedLevels: ['MD', 'AD'],
+        diagnostics: [],
         promiseEvidenceIds: [
           'WEALTH_11H_STRONG_001:HOUSE_11',
           'WEALTH_2H_11H_LINK_001:HOUSES_2_11',
@@ -216,7 +237,7 @@ export const VALID_SELECTION_GOLDEN_FIXTURE: ProductSelectedPeriodSynthesis = {
       },
       FORTUNE: {
         dimension: 'FORTUNE',
-        effect: 'INSUFFICIENT_DATA',
+        effect: null,
         linkageStatus: 'NOT_LINKED',
         dataStatus: 'PARTIAL',
         linkedLevels: [],
@@ -237,7 +258,7 @@ export const VALID_SELECTION_GOLDEN_FIXTURE: ProductSelectedPeriodSynthesis = {
       },
       SPECULATION: {
         dimension: 'SPECULATION',
-        effect: 'INSUFFICIENT_DATA',
+        effect: null,
         linkageStatus: 'NOT_LINKED',
         dataStatus: 'PARTIAL',
         linkedLevels: [],
@@ -458,22 +479,25 @@ export const SELECTED_PERIOD_WEALTH_ACCEPTANCE_BASELINE: SelectedPeriodAcceptanc
   wealthDimensions: [
     {
       dimension: 'ACCUMULATION',
-      effect: 'INSUFFICIENT_DATA',
+      // CW-01 fail-closed hierarchy: the selected MD/AD combination has no
+      // approved row, so the combined effect stays unresolved (null) while
+      // dataStatus continues to reflect input completeness.
+      effect: null,
       dataStatus: 'INSUFFICIENT_DATA'
     },
     {
       dimension: 'GAINS',
-      effect: 'UNKNOWN',
+      effect: null,
       dataStatus: 'PARTIAL'
     },
     {
       dimension: 'FORTUNE',
-      effect: 'UNKNOWN',
+      effect: null,
       dataStatus: 'PARTIAL'
     },
     {
       dimension: 'SPECULATION',
-      effect: 'INSUFFICIENT_DATA',
+      effect: null,
       dataStatus: 'PARTIAL'
     }
   ],

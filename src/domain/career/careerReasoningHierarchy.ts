@@ -246,7 +246,11 @@ export function evaluateCareerReasoningHierarchy(params: {
     confidence: 0
   };
 
-  const timingHierarchy = resolveDashaHierarchy(mdTiming, adTiming, pdTiming);
+  // Legacy per-dimension timing effects carry no CW-01 planet identity, so the
+  // opt-in compatibility baseline reproduces the pre-CW-01 decision table.
+  const timingHierarchy = resolveDashaHierarchy(mdTiming, adTiming, pdTiming, undefined, {
+    compatibilityBaseline: true
+  });
 
   // 5. Resolve Transit Trigger Direction
   // TODO(CW-01 Follow-up Issue #6): Implement rich transit target/strength/role modeling beyond binary polarity checks.

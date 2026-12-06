@@ -131,7 +131,7 @@ function promise(
 const ALL_DIMENSIONS = ['ACCUMULATION', 'GAINS', 'FORTUNE', 'SPECULATION'] as const;
 
 describe('CW-05D Wealth isolation regression', () => {
-  it('wealth promise-linked dasha evidence → ACTIVATES', () => {
+  it('wealth promise-linked dasha evidence preserves per-level effects under the strict hierarchy', () => {
     const result = evaluateSelectedWealthPeriodActivation({
       selectedPeriod: makeContext(
         [dashaEvidence('MD_2H_SUPPORT', 'SUPPORT', [2])],
@@ -142,7 +142,14 @@ describe('CW-05D Wealth isolation regression', () => {
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.value.dimensions.ACCUMULATION.effect).toBe('ACTIVATES');
+    // MD ACTIVATES + AD ACTIVATES is not a CW-01-approved row: the combined
+    // effect stays unresolved while per-level effects remain auditable.
+    expect(result.value.dimensions.ACCUMULATION.effect).toBeNull();
+    expect(result.value.dimensions.ACCUMULATION.finalEffect).toBeNull();
+    expect(result.value.dimensions.ACCUMULATION.resolutionStatus).toBe('NOT_ASSESSED');
+    expect(result.value.dimensions.ACCUMULATION.linkageStatus).toBe('LINKED');
+    expect(result.value.dimensions.ACCUMULATION.md.effect).toBe('ACTIVATES');
+    expect(result.value.dimensions.ACCUMULATION.ad.effect).toBe('ACTIVATES');
     expect(result.value.dimensions.ACCUMULATION.insufficientReason).toBe('LINKED');
   });
 
@@ -161,7 +168,7 @@ describe('CW-05D Wealth isolation regression', () => {
     expect(result.value.dimensions.ACCUMULATION.effect).not.toBe('CHALLENGES');
   });
 
-  it('wealth linked neutral-only evidence → UNKNOWN', () => {
+  it('wealth linked neutral-only evidence retains MD-level UNKNOWN without a hierarchy result', () => {
     const result = evaluateSelectedWealthPeriodActivation({
       selectedPeriod: makeContext([dashaEvidence('MD_2H_NEUTRAL', 'NEUTRAL', [2])]),
       wealthEvidence: [promise('NATAL_ACC', 'ACCUMULATION', 2, Planet.SATURN)]
@@ -169,11 +176,14 @@ describe('CW-05D Wealth isolation regression', () => {
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.value.dimensions.ACCUMULATION.effect).toBe('UNKNOWN');
+    expect(result.value.dimensions.ACCUMULATION.effect).toBeNull();
+    expect(result.value.dimensions.ACCUMULATION.linkageStatus).toBe('LINKED');
+    expect(result.value.dimensions.ACCUMULATION.resolutionStatus).toBeUndefined();
+    expect(result.value.dimensions.ACCUMULATION.md.effect).toBe('UNKNOWN');
     expect(result.value.dimensions.ACCUMULATION.insufficientReason).toBe('LINKED');
   });
 
-  it('wealth linked support + challenge evidence → PARTIALLY_ACTIVATES', () => {
+  it('wealth linked support + challenge evidence retains the MD-level partial effect without a hierarchy result', () => {
     const result = evaluateSelectedWealthPeriodActivation({
       selectedPeriod: makeContext([
         dashaEvidence('MD_2H_SUPPORT', 'SUPPORT', [2]),
@@ -184,7 +194,10 @@ describe('CW-05D Wealth isolation regression', () => {
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.value.dimensions.ACCUMULATION.effect).toBe('PARTIALLY_ACTIVATES');
+    expect(result.value.dimensions.ACCUMULATION.effect).toBeNull();
+    expect(result.value.dimensions.ACCUMULATION.linkageStatus).toBe('LINKED');
+    expect(result.value.dimensions.ACCUMULATION.resolutionStatus).toBeUndefined();
+    expect(result.value.dimensions.ACCUMULATION.md.effect).toBe('PARTIALLY_ACTIVATES');
   });
 
   it('career-side artifacts never enter the Wealth result and evaluation is deterministic', () => {
