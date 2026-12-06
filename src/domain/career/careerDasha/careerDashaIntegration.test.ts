@@ -90,6 +90,10 @@ import {
 } from '../../../engine/astroEngine';
 
 import {
+  buildPlanetaryInfluenceTrace
+} from '../../../engine/planetaryInfluence/planetaryInfluenceTrace';
+
+import {
   CANONICAL_BIRTH_DETAILS
 } from '../../../test/fixtures/canonicalChart';
 
@@ -771,6 +775,50 @@ describe('C9 Dasha Integration', () => {
         // The C9-generated id should not be in sourceIds (no circular reference)
         expect(evidence.sourceIds).not.toContain(evidence.id);
       });
+    });
+
+    it('passes C5 and C6 occurrence IDs unchanged into canonical sourceIds', () => {
+      const baseNatal = makeMinimalNatalAnalysis();
+      const horoscope = makeHoroscopeWithDasha();
+      const saturnTrace = buildPlanetaryInfluenceTrace(horoscope).find(
+        item => item.planet === Planet.SATURN
+      )!;
+      const c6OccurrenceIds = [
+        ...saturnTrace.environmentalInfluence.beneficAspectSources,
+        ...saturnTrace.environmentalInfluence.maleficAspectSources,
+        ...saturnTrace.environmentalInfluence.mixedAspectSources,
+        ...saturnTrace.environmentalInfluence.unassessedAspectSources
+      ].map(item => item.occurrenceId);
+      const c5OccurrenceId = 'C5_TEST_SATURN_LORDSHIP_OCCURRENCE';
+      const natal = Object.freeze({
+        ...baseNatal,
+        relevance: Object.freeze(baseNatal.relevance.map(item =>
+          item.planet === Planet.SATURN
+            ? Object.freeze({
+                  ...item,
+                  evidenceOccurrences: Object.freeze([{
+                    kind: 'LORDSHIP' as const,
+                    occurrenceId: c5OccurrenceId,
+                    house: 10
+                  }])
+                })
+            : item
+        )),
+        condition: Object.freeze(baseNatal.condition.map(item =>
+          item.planet === Planet.SATURN
+            ? Object.freeze({ ...item, planetaryInfluenceTrace: saturnTrace })
+            : item
+        ))
+      });
+
+      const result = buildCareerDashaAnalysis(makeInput({ natal }));
+      const sourceIds = result.evidence.flatMap(item => item.sourceIds);
+
+      expect(c6OccurrenceIds.length).toBeGreaterThan(0);
+      expect(sourceIds).toContain(c5OccurrenceId);
+      for (const occurrenceId of c6OccurrenceIds) {
+        expect(sourceIds).toContain(occurrenceId);
+      }
     });
   });
 

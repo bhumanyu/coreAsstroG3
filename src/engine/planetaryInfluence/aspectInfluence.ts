@@ -42,6 +42,7 @@ export type PlanetarySourceNature =
   | 'UNASSESSED';
 
 export interface PlanetaryAspectInfluence {
+  readonly occurrenceId: string;
   readonly sourcePlanet: Planet;
   readonly targetPlanet: Planet;
   readonly aspectType: CanonicalNatalAspectType;
@@ -119,6 +120,7 @@ interface CanonicalAspectRecord {
   readonly targetPlanet?: Planet;
   readonly target?: Planet;
   readonly aspectType?: CanonicalNatalAspectType;
+  readonly occurrenceId?: string;
   readonly houseOffset?: number;
   readonly sourceHouse?: number;
   readonly targetHouse?: number;
@@ -129,6 +131,33 @@ interface CanonicalAspectRecord {
 }
 
 type FunctionalClassification = 'BENEFIC' | 'MALEFIC' | 'MIXED' | 'NEUTRAL';
+
+function aspectOccurrenceId(
+  record: CanonicalAspectRecord,
+  sourcePlanet: Planet,
+  targetPlanet: Planet,
+  aspectType: CanonicalNatalAspectType
+): string {
+  const suppliedId = record.occurrenceId;
+  if (
+    typeof suppliedId === 'string' &&
+    suppliedId.trim().length > 0 &&
+    suppliedId.trim() !== 'NOT_RECORDED'
+  ) {
+    return suppliedId;
+  }
+
+  return `C6:ASPECT:${JSON.stringify([
+    sourcePlanet,
+    targetPlanet,
+    aspectType,
+    record.sourceHouse ?? null,
+    record.targetHouse ?? null,
+    record.houseOffset ?? null,
+    record.sourceSign ?? null,
+    record.targetSign ?? null
+  ])}`;
+}
 
 function isPlanet(value: unknown): value is Planet {
   return typeof value === 'string' && Object.values(Planet).includes(value as Planet);
@@ -518,6 +547,12 @@ function resolvePlanetaryAspectsMatching(
     const record = rawAspect as CanonicalAspectRecord;
 
     const aspect: PlanetaryAspectInfluence = Object.freeze({
+      occurrenceId: aspectOccurrenceId(
+        record,
+        parsed.sourcePlanet,
+        parsed.targetPlanet,
+        parsed.aspectType
+      ),
       sourcePlanet: parsed.sourcePlanet,
       targetPlanet: parsed.targetPlanet,
       aspectType: parsed.aspectType,

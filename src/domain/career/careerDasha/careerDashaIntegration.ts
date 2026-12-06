@@ -363,7 +363,20 @@ function buildPlanetContexts(
         : {}),
       ...(relevance.careerAspectFeedAvailability !== undefined
         ? { careerAspectFeedAvailability: relevance.careerAspectFeedAvailability }
-        : {})
+        : {}),
+      relevanceEvidenceIds: Object.freeze(Array.from(new Set(
+        (relevance.evidenceOccurrences ?? [])
+          .flatMap(item => item.occurrenceId ? [item.occurrenceId] : [])
+      )).sort()),
+      conditionEvidenceIds: Object.freeze(
+        Array.from(new Set([
+          ...(condition?.planetaryInfluenceTrace?.environmentalInfluence.beneficAspectSources ?? []),
+          ...(condition?.planetaryInfluenceTrace?.environmentalInfluence.maleficAspectSources ?? []),
+          ...(condition?.planetaryInfluenceTrace?.environmentalInfluence.mixedAspectSources ?? []),
+          ...(condition?.planetaryInfluenceTrace?.environmentalInfluence.unassessedAspectSources ?? [])
+        ].flatMap(item => item.occurrenceId ? [item.occurrenceId] : [])
+        )).sort()
+      )
     });
 
     planetContexts.push(planetContext);
@@ -642,7 +655,20 @@ function buildPlanetContextsFromMechanismAware(
         : {}),
       ...(relevance?.careerAspectFeedAvailability !== undefined
         ? { careerAspectFeedAvailability: relevance.careerAspectFeedAvailability }
-        : {})
+        : {}),
+      relevanceEvidenceIds: Object.freeze(Array.from(new Set(
+        (relevance?.evidenceOccurrences ?? [])
+          .flatMap(item => item.occurrenceId ? [item.occurrenceId] : [])
+      )).sort()),
+      conditionEvidenceIds: Object.freeze(Array.from(new Set([
+        ...(condition?.planetaryInfluenceTrace?.environmentalInfluence.beneficAspectSources ?? []),
+        ...(condition?.planetaryInfluenceTrace?.environmentalInfluence.maleficAspectSources ?? []),
+        ...(condition?.planetaryInfluenceTrace?.environmentalInfluence.mixedAspectSources ?? []),
+        ...(condition?.planetaryInfluenceTrace?.environmentalInfluence.unassessedAspectSources ?? [])
+      ].flatMap(item => item.occurrenceId ? [item.occurrenceId] : [])
+      )).sort()),
+      mechanismSourceEvidenceIds: Object.freeze([...mechanismAwareInput.sourceEvidenceIds]),
+      mechanismRuleIds: Object.freeze([...mechanismAwareInput.ruleIds])
     });
 
     planetContexts.push(planetContext);
@@ -793,8 +819,8 @@ function resolveNatalRootEvidenceIds(
  *
  * This function:
  * - Uses deterministic identityKey = ['CAREER_DASHA', level, planet, role].join(':')
- * - id = identityKey + ':' + effect (occurrence identity)
- * - sourceIds = activation.evidence.map(e => e.id) (actual source occurrence ids)
+ * - id = identityKey + ':' + effect (C9 row identity, not a source occurrence ID)
+ * - sourceIds = actual producer/source IDs carried by activation evidence
  * - provenance carries activation rule IDs and natal root identities
  * - Deduplicates canonical evidence by identityKey (merging sourceIds/ruleIds/rootEvidenceIds)
  * - Sorts output by identityKey.localeCompare
@@ -834,9 +860,10 @@ function buildCanonicalEvidence(
     });
 
     // Build canonical evidence
-    // sourceIds are the actual source occurrence ids from the activation level
-    // (each CareerDashaActivationEvidence.id), not the C9-generated occurrence id
-    const sourceIds = Object.freeze(activation.evidence.map(e => e.id));
+    // Keep source occurrence IDs separate from the C9 row identity.
+    const sourceIds = Object.freeze(Array.from(new Set(
+      activation.evidence.flatMap(e => e.sourceIds)
+    )).sort());
 
     const canonicalEvidence: CareerDashaCanonicalEvidence = Object.freeze({
       identityKey,

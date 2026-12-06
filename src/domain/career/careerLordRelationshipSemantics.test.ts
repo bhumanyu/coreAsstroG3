@@ -21,6 +21,38 @@ function createRelationship(
 
 describe('Career Lord Relationship Semantics', () => {
   describe('Explicit rule assertions (Fix 3)', () => {
+    it('emits deterministic occurrence IDs and distinguishes relationship contexts for the same endpoints', () => {
+      const relationships = [
+        createRelationship({
+          type: 'LORD_CONJUNCTION',
+          houseA: 10,
+          houseB: 6,
+          lordA: Planet.SATURN,
+          lordB: Planet.MERCURY,
+          lordAHouse: 4,
+          lordBHouse: 4
+        }),
+        createRelationship({
+          type: 'LORD_CONJUNCTION',
+          houseA: 10,
+          houseB: 11,
+          lordA: Planet.SATURN,
+          lordB: Planet.MERCURY,
+          lordAHouse: 7,
+          lordBHouse: 7
+        })
+      ];
+
+      const first = interpretCareerLordRelationships(relationships);
+      const second = interpretCareerLordRelationships(relationships);
+
+      expect(first.map(item => item.occurrenceId)).toEqual(second.map(item => item.occurrenceId));
+      expect(first).toHaveLength(2);
+      expect(first[0].occurrenceId).toBeDefined();
+      expect(first[1].occurrenceId).toBeDefined();
+      expect(first[0].occurrenceId).not.toBe(first[1].occurrenceId);
+    });
+
     it('asserts 10+6 → relevance PRIMARY / effect SUPPORT', () => {
       const result = interpretCareerLordRelationship(
         createRelationship({

@@ -203,20 +203,44 @@ function addC5Evidence(
     accumulator.diagnostics.add('CAREER_LINKAGE_C5_SOURCE_UNAVAILABLE');
   }
 
+  const c5Occurrences = context.evidenceOccurrences ?? [];
+  const matchingOccurrences = (
+    kind: NonNullable<CareerPlanetaryRelevanceContext['evidenceOccurrences']>[number]['kind'],
+    house?: number
+  ) => c5Occurrences.filter(item =>
+    item.kind === kind && (house === undefined || item.house === house)
+  );
+
   for (const house of context.ruledHouses) {
-    evidenceFor(accumulator, 'C5', 'LORDSHIP', 'C5_LORDSHIP', catalogue, approvals, { house });
+    const occurrenceIds = matchingOccurrences('LORDSHIP', house)
+      .map(occurrence => occurrence.occurrenceId);
+    for (const sourceOccurrenceId of occurrenceIds.length > 0 ? occurrenceIds : [undefined]) {
+      evidenceFor(
+        accumulator,
+        'C5',
+        'LORDSHIP',
+        'C5_LORDSHIP',
+        catalogue,
+        approvals,
+        { house, sourceOccurrenceId }
+      );
+    }
   }
 
   if (context.occupiedHouse !== undefined) {
-    evidenceFor(
-      accumulator,
-      'C5',
-      'OCCUPANCY',
-      'C5_OCCUPANCY',
-      catalogue,
-      approvals,
-      { house: context.occupiedHouse }
-    );
+    const occurrenceIds = matchingOccurrences('OCCUPANCY', context.occupiedHouse)
+      .map(occurrence => occurrence.occurrenceId);
+    for (const sourceOccurrenceId of occurrenceIds.length > 0 ? occurrenceIds : [undefined]) {
+      evidenceFor(
+        accumulator,
+        'C5',
+        'OCCUPANCY',
+        'C5_OCCUPANCY',
+        catalogue,
+        approvals,
+        { house: context.occupiedHouse, sourceOccurrenceId }
+      );
+    }
   }
 
   if (!aspectComplete) {
@@ -232,16 +256,30 @@ function addC5Evidence(
         'C5_QUALIFIED_ASPECT',
         catalogue,
         approvals,
-        { house: 10, aspect }
+        { house: 10, aspect, sourceOccurrenceId: aspect.occurrenceId }
       );
     }
   }
 
-  if (context.careerYogaParticipation) {
+  const yogaOccurrences = matchingOccurrences('YOGA');
+  if (yogaOccurrences.length > 0) {
+    for (const occurrence of yogaOccurrences) {
+      evidenceFor(accumulator, 'C5', 'YOGA', 'C5_YOGA', catalogue, approvals, {
+        sourceOccurrenceId: occurrence.occurrenceId
+      });
+    }
+  } else if (context.careerYogaParticipation) {
     evidenceFor(accumulator, 'C5', 'YOGA', 'C5_YOGA', catalogue, approvals);
   }
 
-  if (context.naturalCareerKaraka) {
+  const karakaOccurrences = matchingOccurrences('NATURAL_KARAKA');
+  if (karakaOccurrences.length > 0) {
+    for (const occurrence of karakaOccurrences) {
+      evidenceFor(accumulator, 'C5', 'NATURAL_KARAKA', 'C5_NATURAL_KARAKA', catalogue, approvals, {
+        sourceOccurrenceId: occurrence.occurrenceId
+      });
+    }
+  } else if (context.naturalCareerKaraka) {
     evidenceFor(
       accumulator,
       'C5',
@@ -360,6 +398,7 @@ function addC7Candidates(
         catalogue,
         approvals,
         {
+          sourceOccurrenceId: relationship.occurrenceId,
           relatedPlanet,
           relationshipHouses: [relationship.relationship.houseA, relationship.relationship.houseB]
         }

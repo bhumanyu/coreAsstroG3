@@ -45,6 +45,7 @@ export type CareerLordRelationshipSemanticStrength =
   | 'WEAK';
 
 export interface CareerLordRelationshipSemantic {
+  readonly occurrenceId?: string;
   readonly relationship: CareerHouseRelationship;
   readonly relationshipType: CareerHouseRelationshipType;
   readonly lordA?: Planet;
@@ -56,6 +57,25 @@ export interface CareerLordRelationshipSemantic {
   readonly strength: CareerLordRelationshipSemanticStrength;
   readonly conditional: boolean;
   readonly statement: string;
+}
+
+function relationshipOccurrenceId(
+  relationship: CareerHouseRelationship
+): string {
+  const participants = [
+    [
+      relationship.houseA,
+      relationship.lordA ?? null,
+      relationship.lordAHouse ?? null
+    ],
+    [
+      relationship.houseB,
+      relationship.lordB ?? null,
+      relationship.lordBHouse ?? null
+    ]
+  ].sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
+
+  return `C7:RELATIONSHIP:${JSON.stringify([relationship.type, participants])}`;
 }
 
 
@@ -171,6 +191,7 @@ export function interpretCareerLordRelationship(
   const lordBRole = resolveLordRole(relationship, false);
 
   return Object.freeze({
+    occurrenceId: relationshipOccurrenceId(relationship),
     relationship,
     relationshipType: relationship.type,
     lordA: relationship.lordA,
