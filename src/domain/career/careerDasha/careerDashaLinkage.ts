@@ -35,6 +35,13 @@ export interface AssessCareerDashaLinkageInput {
   readonly periods: readonly CareerDashaLinkagePeriod[];
   readonly c5Contexts?: readonly CareerPlanetaryRelevanceContext[];
   readonly c5FamilyAvailability: CareerLinkageC5FamilyAvailability;
+  /**
+   * Optional per-planet C5 family availability overrides. When a period's
+   * planet has an entry, it replaces c5FamilyAvailability for that period
+   * only, so one planet's incomplete feed cannot mark other planets
+   * unavailable.
+   */
+  readonly c5FamilyAvailabilityByPlanet?: ReadonlyMap<Planet, CareerLinkageC5FamilyAvailability>;
   readonly c4StructuralEvidence?: readonly CareerStructuralEvidence[];
   readonly c7Relationships?: readonly CareerLordRelationshipSemantic[];
   readonly c8Expressions?: readonly CareerExpression[];
@@ -76,13 +83,21 @@ function hasRecordedOccurrenceId(value: string | undefined): value is string {
     value.trim() !== 'NOT_RECORDED';
 }
 
+const FAMILY_COVERAGE_RANK: Readonly<Record<CareerLinkageFamilyAssessmentStatus, number>> =
+  Object.freeze({
+    ASSESSED: 0,
+    INCONSISTENT: 1,
+    UNAVAILABLE: 2
+  });
+
 function setFamilyCoverage(
   accumulator: EvidenceAccumulator,
   family: CareerLinkageEvidenceFamily,
   status: CareerLinkageFamilyAssessmentStatus
 ): void {
   const previous = accumulator.familyCoverage.get(family);
-  if (status === 'UNAVAILABLE' || previous === undefined || previous === 'ASSESSED') {
+  if (previous === undefined ||
+    FAMILY_COVERAGE_RANK[status] >= FAMILY_COVERAGE_RANK[previous]) {
     accumulator.familyCoverage.set(family, status);
   }
 }
@@ -296,7 +311,7 @@ function addC4Candidates(
 
   for (const relatedPlanet of context?.careerRelationshipPlanets ?? []) {
     if (relatedPlanet !== planet && !observedRelatedPlanets.has(relatedPlanet)) {
-      setFamilyCoverage(accumulator, 'C4_CAREER_RELATIONSHIP', 'UNAVAILABLE');
+      setFamilyCoverage(accumulator, 'C4_CAREER_RELATIONSHIP', 'INCONSISTENT');
       accumulator.diagnostics.add('CAREER_LINKAGE_C4_C5_RELATIONSHIP_EVIDENCE_MISMATCH');
     }
   }
@@ -306,7 +321,7 @@ function addC4Candidates(
   );
   for (const relatedPlanet of observedRelatedPlanets) {
     if (!c5RelatedPlanets.has(relatedPlanet)) {
-      setFamilyCoverage(accumulator, 'C4_CAREER_RELATIONSHIP', 'UNAVAILABLE');
+      setFamilyCoverage(accumulator, 'C4_CAREER_RELATIONSHIP', 'INCONSISTENT');
       accumulator.diagnostics.add('CAREER_LINKAGE_C4_C5_RELATIONSHIP_EVIDENCE_MISMATCH');
     }
   }
@@ -495,7 +510,9 @@ export function assessCareerDashaLinkage(
     }
 
     const context = contextsByPlanet.get(period.planet);
-    addC5Evidence(context, input.c5FamilyAvailability, accumulator, catalogue, approvals);
+    const familyAvailability = input.c5FamilyAvailabilityByPlanet?.get(period.planet) ??
+      input.c5FamilyAvailability;
+    addC5Evidence(context, familyAvailability, accumulator, catalogue, approvals);
     addC4Candidates(
       period.planet,
       context,

@@ -293,6 +293,36 @@ describe('Career Dasha linkage assessment', () => {
     expect(result.diagnostics).toContain('CAREER_LINKAGE_ASPECT_FEED_UNAVAILABLE');
   });
 
+  it('scopes aspect-feed availability to each planet independently', () => {
+    const result = assessCareerDashaLinkage({
+      periods: [
+        { level: 'MD', planet: Planet.SATURN },
+        { level: 'AD', planet: Planet.JUPITER }
+      ],
+      c5Contexts: [
+        context(Planet.SATURN, { careerAspectFeedAvailability: 'UNAVAILABLE' }),
+        context(Planet.JUPITER)
+      ],
+      c5FamilyAvailability: COMPLETE_C5_FAMILY_AVAILABILITY,
+      c5FamilyAvailabilityByPlanet: new Map([
+        [Planet.SATURN, Object.freeze({ ...COMPLETE_C5_FAMILY_AVAILABILITY, qualifiedAspect: 'UNAVAILABLE' })],
+        [Planet.JUPITER, COMPLETE_C5_FAMILY_AVAILABILITY]
+      ]),
+      c4StructuralEvidence: [],
+      c7Relationships: [],
+      c8Expressions: []
+    });
+
+    const saturn = result.find(item => item.planet === Planet.SATURN);
+    const jupiter = result.find(item => item.planet === Planet.JUPITER);
+    expect(saturn?.familyCoverage.find(item => item.family === 'C5_QUALIFIED_ASPECT')?.status)
+      .toBe('UNAVAILABLE');
+    expect(saturn?.diagnostics).toContain('CAREER_LINKAGE_ASPECT_FEED_UNAVAILABLE');
+    expect(jupiter?.familyCoverage.find(item => item.family === 'C5_QUALIFIED_ASPECT')?.status)
+      .toBe('ASSESSED');
+    expect(jupiter?.diagnostics).not.toContain('CAREER_LINKAGE_ASPECT_FEED_UNAVAILABLE');
+  });
+
   it('treats missing aspect details as incomplete even when availability is claimed', () => {
     const result = assessCareerDashaLinkage({
       periods: [{ level: 'MD', planet: Planet.SATURN }],
@@ -531,8 +561,10 @@ describe('Career Dasha linkage assessment', () => {
     })[0];
 
     expect(result.familyCoverage.find(item => item.family === 'C4_CAREER_RELATIONSHIP')?.status)
-      .toBe('UNAVAILABLE');
+      .toBe('INCONSISTENT');
     expect(result.diagnostics).toContain('CAREER_LINKAGE_C4_C5_RELATIONSHIP_EVIDENCE_MISMATCH');
+    expect(result.status).toBe('NOT_ASSESSED');
+    expect(result.assessmentState).toBe('PARTIAL');
   });
 
   it('preserves and diagnoses a C4 occurrence with no corresponding C5 relationship entry', () => {
@@ -553,8 +585,10 @@ describe('Career Dasha linkage assessment', () => {
       relatedPlanet: Planet.JUPITER
     }]);
     expect(result.familyCoverage.find(item => item.family === 'C4_CAREER_RELATIONSHIP')?.status)
-      .toBe('UNAVAILABLE');
+      .toBe('INCONSISTENT');
     expect(result.diagnostics).toContain('CAREER_LINKAGE_C4_C5_RELATIONSHIP_EVIDENCE_MISMATCH');
+    expect(result.status).toBe('NOT_ASSESSED');
+    expect(result.assessmentState).toBe('PARTIAL');
   });
 
   it('keeps context-only C8 evidence beside approved linkage without creating a link itself', () => {

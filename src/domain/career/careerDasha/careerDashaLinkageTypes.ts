@@ -38,8 +38,14 @@ export type CareerLinkageEvidenceFamily =
   | 'C5_NATURAL_KARAKA'
   | 'C8_EXPRESSION_CONTEXT';
 
+/**
+ * INCONSISTENT marks present-but-conflicting source evidence (for example a
+ * C4/C5 relationship mismatch); UNAVAILABLE marks absent or incomplete data.
+ * Both block FULL assessment coverage.
+ */
 export type CareerLinkageFamilyAssessmentStatus =
   | 'ASSESSED'
+  | 'INCONSISTENT'
   | 'UNAVAILABLE';
 
 export interface CareerLinkageFamilyCoverage {

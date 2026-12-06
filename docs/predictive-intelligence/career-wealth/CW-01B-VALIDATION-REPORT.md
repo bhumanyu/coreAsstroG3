@@ -233,3 +233,30 @@ This section reports engineering validation only. It is not owner approval or pr
 | Owner approval and predictive validation | **PENDING / NOT_RUN.** |
 
 These focused checks validate the implementation contract only; they do not establish owner approval or predictive validity.
+
+## 12. Linkage completeness contract corrections — 2026-12-06
+
+**Validation base HEAD:** `553e4da40d005cfc7ef7e236c3af691a74caf669`
+**Candidate SHA:** PENDING — changes are uncommitted.
+
+### Corrections
+
+- **Per-planet aspect availability.** The integration no longer aggregates `careerAspectFeedAvailability`/`careerHouseAspects` across all linkage contexts into one family flag. Each period's assessment receives its own context's feed completeness via `c5FamilyAvailabilityByPlanet`; one planet's incomplete aspect feed marks only that planet's `C5_QUALIFIED_ASPECT` coverage unavailable, and the `CAREER_LINKAGE_ASPECT_FEED_UNAVAILABLE` diagnostic appears only on that planet's assessment.
+- **Distinct `INCONSISTENT` coverage status.** `CareerLinkageFamilyAssessmentStatus` now includes `INCONSISTENT` for present-but-conflicting C4/C5 relationship evidence in both mismatch directions, distinct from `UNAVAILABLE` (absent or incomplete data). Both statuses block `FULL`/`LINKED`/`NOT_LINKED` gating identically; the existing `CAREER_LINKAGE_C4_C5_RELATIONSHIP_EVIDENCE_MISMATCH` diagnostic is retained.
+
+### Tracked upstream dependency — work item CW-01C
+
+**Work item:** `CW-01C` — C7 occurrence-ID upstream contract extension (status: OPEN, blocking).
+
+C7 occurrence IDs are a **required upstream contract extension**. The C7 producer (`natal.lordRelationships` / `CareerLordRelationshipSemantic`) exposes relationship endpoints but no source occurrence IDs, so every C7 relationship candidate forces `C7_LORD_RELATIONSHIP` coverage to `UNAVAILABLE` and blocks `FULL` linkage assessments. This is an upstream contract gap, not a linkage-service defect; no IDs may be synthesized from planets, houses, or relationship fields. Work item CW-01C must land the C7 producer occurrence-ID contract before any `FULL` Career linkage assessment can be emitted on charts with C7 relationship candidates.
+
+### Validation results
+
+| Validation category | Result |
+|---|---|
+| Linkage, integration, and activation tests | **EXECUTED — PASS:** 3 files, 172 tests passed (`careerDashaLinkage.test.ts`, `careerDashaIntegration.test.ts`, `careerDashaActivation.test.ts`). Includes per-planet aspect scoping and both C4/C5 mismatch directions asserting `INCONSISTENT` + `NOT_ASSESSED`/`PARTIAL`. |
+| Type-check | **EXECUTED — PASS:** `npx tsc --noEmit`, exit code 0. |
+| Full standard suite, production build, browser/UI acceptance | **NOT_RUN** for this follow-up. |
+| Owner approval and predictive validation | **PENDING / NOT_RUN.** |
+
+These focused checks validate the implementation contract only; they do not establish owner approval, close work item CW-01C, or establish predictive validity.

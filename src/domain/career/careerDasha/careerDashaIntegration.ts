@@ -83,6 +83,7 @@ import {
 import { assessDashaLordRelationship } from '../../reasoning/dashaRelationshipAssessment';
 import { buildCareerPlanetaryRelevanceContext } from '../careerPlanetaryRelevanceIntegration';
 import { assessCareerDashaLinkage } from './careerDashaLinkage';
+import type { CareerLinkageC5FamilyAvailability } from './careerDashaLinkageTypes';
 
 /**
  * P2-08B SPEC REQUIREMENT #4: Vimshottari Consumption Verification
@@ -487,26 +488,39 @@ function buildCareerDashaActivationContext(
   const c5LinkageContexts = Object.freeze(linkagePlanets.map(planet =>
     buildCareerPlanetaryRelevanceContext(horoscope, natal.structural, planet)
   ));
-  const c5AspectAvailability = c5LinkageContexts.length > 0 &&
-    c5LinkageContexts.every(context =>
-      context.careerAspectFeedAvailability === 'AVAILABLE' &&
-      context.careerHouseAspects !== undefined
-    )
-    ? 'AVAILABLE'
-    : 'UNAVAILABLE';
+  // Aspect-feed completeness is per planet: each period's assessment uses
+  // only its own context's careerAspectFeedAvailability/careerHouseAspects,
+  // so one planet's incomplete feed cannot mark the others unavailable.
+  const c5FamilyAvailabilityByPlanet = new Map<Planet, CareerLinkageC5FamilyAvailability>();
+  for (const linkageContext of c5LinkageContexts) {
+    const qualifiedAspect = linkageContext.careerAspectFeedAvailability === 'AVAILABLE' &&
+      linkageContext.careerHouseAspects !== undefined
+      ? 'AVAILABLE'
+      : 'UNAVAILABLE';
+    c5FamilyAvailabilityByPlanet.set(linkageContext.planet, Object.freeze({
+      lordship: 'PARTIAL',
+      occupancy: 'PARTIAL',
+      qualifiedAspect,
+      yoga: 'PARTIAL',
+      naturalKaraka: 'PARTIAL'
+    }));
+  }
   const linkageAssessments = assessCareerDashaLinkage({
     periods: linkagePeriods,
     c5Contexts: c5LinkageContexts,
     c4StructuralEvidence: natal.structural.evidence,
     // C5 exposes only aspect-feed completeness; the other family contracts
     // remain partial until their producers expose completeness signals.
+    // qualifiedAspect defaults to UNAVAILABLE; the per-planet map supplies
+    // each context's own feed completeness.
     c5FamilyAvailability: Object.freeze({
       lordship: 'PARTIAL',
       occupancy: 'PARTIAL',
-      qualifiedAspect: c5AspectAvailability,
+      qualifiedAspect: 'UNAVAILABLE',
       yoga: 'PARTIAL',
       naturalKaraka: 'PARTIAL'
     }),
+    c5FamilyAvailabilityByPlanet,
     c7Relationships: natal.lordRelationships,
     c8Expressions: input.expression?.expressions
   });
