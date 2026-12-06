@@ -38,7 +38,9 @@ This implementation does not approve the proposed H2/H11/H9/H5 dimension mapping
 
 ## Validation
 
-Validation was run on branch `feat/cw-01-contract-safe-catalogue-wealth-dasha`, based on `6e3c1d3c0b992fb95e0dd4e8c1aa2fda06e96d9f`.
+Implementation SHA: `a1c45e603bbfb50866785ab8091f63ab7d01cffa`
+
+Validation was run on branch `feat/cw-01-contract-safe-catalogue-wealth-dasha` at `e1ffb5f7bdcd6ef4b902ae9a0575feac86442298`, after merging main. The evaluator and test files are unchanged between the implementation SHA and validated revision.
 
 | Check | Result |
 |---|---|
