@@ -4,7 +4,8 @@ import { evaluateWealthPerPlanetDasha } from './wealthDashaEvaluator';
 import type {
   WealthDashaCanonicalPeriod,
   WealthDashaCatalogueEntry,
-  WealthDashaLegacyEvidence
+  WealthDashaLegacyEvidence,
+  WealthDashaRuleExecution
 } from './wealthDashaTypes';
 import type { WealthDashaCatalogueApproval } from './wealthDashaCatalogue';
 import {
@@ -32,6 +33,21 @@ describe('evaluateWealthPerPlanetDasha', () => {
       approvalStatus: 'APPROVED',
       approvalReference: 'TEST_OWNER_APPROVAL',
       version: WEALTH_PER_PLANET_DASHA_CATALOGUE_VERSION
+    });
+  }
+
+  function executionFor(
+    ruleId: string,
+    period: WealthDashaCanonicalPeriod = periods[0],
+    overrides: Partial<WealthDashaRuleExecution> = {}
+  ): WealthDashaRuleExecution {
+    return Object.freeze({
+      ruleId,
+      periodLevel: period.level,
+      planet: period.planet,
+      producedEvidenceFamilies: Object.freeze(['TEST_EVIDENCE_FAMILY']),
+      evidenceIds: Object.freeze(['TEST_EVIDENCE_ID']),
+      ...overrides
     });
   }
 
@@ -100,13 +116,15 @@ describe('evaluateWealthPerPlanetDasha', () => {
     )).toBe(true);
   });
 
-  it('assesses an approved implemented entry only when its required evidence is available', () => {
+  it('assesses an approved entry only when executions for this period and planet produce required evidence', () => {
     const entry = approvedEntry();
     const approval = approvalFor(entry);
     const [withoutEvidence] = evaluateWealthPerPlanetDasha(periods, [], {
       catalogue: [entry],
       approvalRegistry: [approval],
-      implementedRuleIds: entry.ruleIds
+      ruleExecutions: [executionFor(entry.ruleIds[0], periods[0], {
+        producedEvidenceFamilies: []
+      })]
     });
 
     expect(withoutEvidence.dimensions.GAINS.status).toBe('NOT_ASSESSED');
@@ -116,15 +134,116 @@ describe('evaluateWealthPerPlanetDasha', () => {
     const [withEvidence] = evaluateWealthPerPlanetDasha(periods, [], {
       catalogue: [entry],
       approvalRegistry: [approval],
-      implementedRuleIds: entry.ruleIds,
-      availableEvidenceFamilies: entry.requiredEvidenceFamilies
+      ruleExecutions: [executionFor(entry.ruleIds[0])]
     });
 
     expect(withEvidence.dimensions.GAINS.status).toBe('ASSESSED');
-    expect(withEvidence.dimensions.GAINS.roleStatus).toBe('ASSESSED');
-    expect(withEvidence.dimensions.GAINS.activationEffect).toBeNull();
     expect(withEvidence.dimensions.GAINS.diagnostics)
       .not.toContain('WEALTH_DASHA_CATALOGUE_ENTRY_UNIMPLEMENTED');
+    expect(withEvidence.dimensions.GAINS.diagnostics)
+      .not.toContain('WEALTH_DASHA_REQUIRED_EVIDENCE_PENDING');
+  });
+
+  it('does not let catalogue recognition alone change role, linkage, condition, or activation fields', () => {
+    const entry = approvedEntry();
+    const approval = approvalFor(entry);
+    const [result] = evaluateWealthPerPlanetDasha(periods, [], {
+      catalogue: [entry],
+      approvalRegistry: [approval],
+      ruleExecutions: [executionFor(entry.ruleIds[0])]
+    });
+
+    const gains = result.dimensions.GAINS;
+    expect(gains.status).toBe('ASSESSED');
+    expect(gains.roleStatus).toBe('NOT_ASSESSED');
+    expect(gains.linkageStatus).toBe('NOT_ASSESSED');
+    expect(gains.conditionStatus).toBe('NOT_ASSESSED');
+    expect(gains.direction).toBe('UNAVAILABLE');
+    expect(gains.activationEffect).toBeNull();
+  });
+
+  it('does not accept executions recorded for a different planet or period level', () => {
+    const entry = approvedEntry();
+    const approval = approvalFor(entry);
+    const [result] = evaluateWealthPerPlanetDasha(periods, [], {
+      catalogue: [entry],
+      approvalRegistry: [approval],
+      ruleExecutions: [
+        executionFor(entry.ruleIds[0], periods[0], { planet: Planet.SATURN }),
+        executionFor(entry.ruleIds[0], periods[0], { periodLevel: 'ANTARDASHA' })
+      ]
+    });
+
+    expect(result.dimensions.GAINS.status).toBe('BLOCKED');
+    expect(result.dimensions.GAINS.diagnostics)
+      .toContain('WEALTH_DASHA_CATALOGUE_ENTRY_UNIMPLEMENTED');
+  });
+
+  it('scopes executions per period so evidence from another period cannot satisfy this one', () => {
+    const entry = approvedEntry();
+    const approval = approvalFor(entry);
+    const results = evaluateWealthPerPlanetDasha(periods, [], {
+      catalogue: [entry],
+      approvalRegistry: [approval],
+      ruleExecutions: [executionFor(entry.ruleIds[0], periods[1])]
+    });
+
+    expect(results[0].dimensions.GAINS.status).toBe('BLOCKED');
+    expect(results[1].dimensions.GAINS.status).toBe('ASSESSED');
+    expect(results[2].dimensions.GAINS.status).toBe('BLOCKED');
+  });
+
+  it('blocks an approved entry when any of its rule IDs lacks an execution record', () => {
+    const entry: WealthDashaCatalogueEntry = Object.freeze({
+      ...approvedEntry(),
+      ruleIds: Object.freeze(['TEST_WEALTH_DASHA_RULE', 'TEST_WEALTH_DASHA_RULE_2'])
+    });
+    const approval = approvalFor(entry);
+    const [result] = evaluateWealthPerPlanetDasha(periods, [], {
+      catalogue: [entry],
+      approvalRegistry: [approval],
+      ruleExecutions: [executionFor('TEST_WEALTH_DASHA_RULE')]
+    });
+
+    expect(result.dimensions.GAINS.status).toBe('BLOCKED');
+    expect(result.dimensions.GAINS.diagnostics)
+      .toContain('WEALTH_DASHA_CATALOGUE_ENTRY_UNIMPLEMENTED');
+  });
+
+  it('does not assess a dimension until every approved entry is implemented and evidence-satisfied', () => {
+    const satisfiedEntry = approvedEntry('GAINS');
+    const pendingEntry: WealthDashaCatalogueEntry = Object.freeze({
+      ...approvedEntry('GAINS'),
+      role: 'TEST_ROLE_PENDING',
+      ruleIds: Object.freeze(['TEST_WEALTH_DASHA_RULE_PENDING']),
+      requiredEvidenceFamilies: Object.freeze(['TEST_EVIDENCE_FAMILY_PENDING']),
+      approvalReference: 'TEST_OWNER_APPROVAL_PENDING'
+    });
+    const satisfiedApproval = approvalFor(satisfiedEntry);
+    const pendingApproval = approvalFor(pendingEntry);
+    const options = {
+      catalogue: [satisfiedEntry, pendingEntry],
+      approvalRegistry: [satisfiedApproval, pendingApproval],
+      ruleExecutions: [
+        executionFor(satisfiedEntry.ruleIds[0]),
+        executionFor(pendingEntry.ruleIds[0], periods[0], {
+          producedEvidenceFamilies: []
+        })
+      ]
+    };
+
+    const [result] = evaluateWealthPerPlanetDasha(periods, [], options);
+    expect(result.dimensions.GAINS.status).toBe('NOT_ASSESSED');
+    expect(result.dimensions.GAINS.diagnostics)
+      .toContain('WEALTH_DASHA_REQUIRED_EVIDENCE_PENDING');
+
+    const [blocked] = evaluateWealthPerPlanetDasha(periods, [], {
+      ...options,
+      ruleExecutions: [executionFor(satisfiedEntry.ruleIds[0])]
+    });
+    expect(blocked.dimensions.GAINS.status).toBe('BLOCKED');
+    expect(blocked.dimensions.GAINS.diagnostics)
+      .toContain('WEALTH_DASHA_CATALOGUE_ENTRY_UNIMPLEMENTED');
   });
 
   it('fails closed when owner, scope, version, or rule approval does not match', () => {

@@ -3,6 +3,7 @@ import type {
   WealthDashaDimension,
   WealthDashaLegacyEvidence,
   WealthDashaCatalogueEntry,
+  WealthDashaRuleExecution,
   WealthPerPlanetDashaAssessment,
   WealthPerPlanetDashaDimensionAssessment
 } from './wealthDashaTypes';
@@ -24,35 +25,71 @@ const DIMENSIONS: readonly WealthDashaDimension[] = Object.freeze([
 export interface WealthPerPlanetDashaEvaluationOptions {
   readonly catalogue?: readonly WealthDashaCatalogueEntry[];
   readonly approvalRegistry?: readonly WealthDashaCatalogueApproval[];
-  readonly implementedRuleIds?: readonly string[];
-  readonly availableEvidenceFamilies?: readonly string[];
+  readonly ruleExecutions?: readonly WealthDashaRuleExecution[];
+}
+
+interface WealthDashaEntryEvaluation {
+  readonly implemented: boolean;
+  readonly evidenceSatisfied: boolean;
+}
+
+function findRuleExecution(
+  ruleId: string,
+  period: WealthDashaCanonicalPeriod,
+  ruleExecutions: readonly WealthDashaRuleExecution[]
+): WealthDashaRuleExecution | undefined {
+  return ruleExecutions.find(execution =>
+    execution.ruleId === ruleId &&
+    execution.periodLevel === period.level &&
+    execution.planet === period.planet
+  );
+}
+
+function evaluateCatalogueEntry(
+  entry: WealthDashaCatalogueEntry,
+  period: WealthDashaCanonicalPeriod,
+  ruleExecutions: readonly WealthDashaRuleExecution[]
+): WealthDashaEntryEvaluation {
+  const executions = entry.ruleIds.map(ruleId =>
+    findRuleExecution(ruleId.trim(), period, ruleExecutions)
+  );
+  const implemented = executions.every(execution => execution !== undefined);
+  const producedFamilies = new Set(
+    executions.flatMap(execution => execution?.producedEvidenceFamilies ?? [])
+  );
+  return Object.freeze({
+    implemented,
+    evidenceSatisfied: entry.requiredEvidenceFamilies.every(family =>
+      producedFamilies.has(family)
+    )
+  });
 }
 
 function assessDimension(
   dimension: WealthDashaDimension,
+  period: WealthDashaCanonicalPeriod,
   evidence: readonly WealthDashaLegacyEvidence[],
   entries: readonly WealthDashaCatalogueEntry[],
   approvalRegistry: readonly WealthDashaCatalogueApproval[],
-  implementedRuleIds: readonly string[],
-  availableEvidenceFamilies: readonly string[]
+  ruleExecutions: readonly WealthDashaRuleExecution[]
 ): WealthPerPlanetDashaDimensionAssessment {
   const approvedEntries = entries.filter(entry =>
     resolveWealthDashaCatalogueApproval(entry, approvalRegistry) !== undefined
   );
-  const hasUnimplementedEntry = approvedEntries.some(entry =>
-    !entry.ruleIds.every(ruleId => implementedRuleIds.includes(ruleId.trim()))
+  const entryEvaluations = approvedEntries.map(entry =>
+    evaluateCatalogueEntry(entry, period, ruleExecutions)
   );
-  const hasEntryWithRequiredEvidence = approvedEntries.some(entry =>
-    entry.ruleIds.every(ruleId => implementedRuleIds.includes(ruleId.trim())) &&
-    entry.requiredEvidenceFamilies.every(family =>
-      availableEvidenceFamilies.includes(family)
-    )
+  const hasUnimplementedEntry = entryEvaluations.some(
+    evaluation => !evaluation.implemented
+  );
+  const allEntriesSatisfied = entryEvaluations.every(
+    evaluation => evaluation.implemented && evaluation.evidenceSatisfied
   );
   const status = approvedEntries.length === 0
     ? 'NOT_ASSESSED'
     : hasUnimplementedEntry
       ? 'BLOCKED'
-      : hasEntryWithRequiredEvidence
+      : allEntriesSatisfied
         ? 'ASSESSED'
         : 'NOT_ASSESSED';
 
@@ -60,7 +97,7 @@ function assessDimension(
     dimension,
     status,
     linkageStatus: 'NOT_ASSESSED',
-    roleStatus: status === 'ASSESSED' ? 'ASSESSED' : 'NOT_ASSESSED',
+    roleStatus: 'NOT_ASSESSED',
     conditionStatus: 'NOT_ASSESSED',
     direction: 'UNAVAILABLE',
     activationEffect: null,
@@ -70,7 +107,7 @@ function assessDimension(
         ? ['WEALTH_DASHA_CATALOGUE_APPROVAL_PENDING', 'WEALTH_DASHA_ROLE_APPROVAL_PENDING']
         : hasUnimplementedEntry
           ? ['WEALTH_DASHA_CATALOGUE_ENTRY_UNIMPLEMENTED']
-          : hasEntryWithRequiredEvidence
+          : allEntriesSatisfied
             ? []
             : ['WEALTH_DASHA_REQUIRED_EVIDENCE_PENDING']),
       'WEALTH_DASHA_CONDITION_RULES_NOT_DEFINED',
@@ -96,7 +133,13 @@ function resolveOverallStatus(
  * timing observations. It does not calculate periods, infer roles, infer
  * condition/direction, or create activation effects. The production catalogue
  * and approval registry are empty, so its dimensions remain NOT_ASSESSED.
- * An approved entry blocks only when its rule IDs are not declared implemented.
+ * An approved entry is IMPLEMENTED only when a WealthDashaRuleExecution record
+ * matches each of its rule IDs for this exact period level and planet, and its
+ * required evidence families are covered by the families those executions
+ * produced. A declaration without a matching execution record is BLOCKED, and
+ * missing produced evidence is NOT_ASSESSED. roleStatus remains NOT_ASSESSED
+ * because no Wealth role/linkage evaluation exists yet; ASSESSED here means
+ * verified execution coverage only, not proven Wealth activation.
  */
 export function evaluateWealthPerPlanetDasha(
   periods: readonly WealthDashaCanonicalPeriod[],
@@ -116,11 +159,11 @@ export function evaluateWealthPerPlanetDasha(
         dimension,
         assessDimension(
           dimension,
+          period,
           evidenceForPeriod,
           catalogue.filter(entry => entry.dimension === dimension),
           approvalRegistry,
-          (options.implementedRuleIds ?? []).map(ruleId => ruleId.trim()),
-          options.availableEvidenceFamilies ?? []
+          options.ruleExecutions ?? []
         )
       ])
     ) as Record<WealthDashaDimension, WealthPerPlanetDashaDimensionAssessment>;

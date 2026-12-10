@@ -34,6 +34,20 @@ export interface WealthDashaCatalogueEntry {
   readonly version: string;
 }
 
+/**
+ * Domain-owned record that a catalogue rule actually executed for a specific
+ * canonical period level and planet and produced evidence. Callers cannot
+ * declare implementation; they can only supply execution records that the
+ * evaluator verifies against the period under assessment.
+ */
+export interface WealthDashaRuleExecution {
+  readonly ruleId: string;
+  readonly periodLevel: WealthDashaPeriodLevel;
+  readonly planet: Planet;
+  readonly producedEvidenceFamilies: readonly string[];
+  readonly evidenceIds: readonly string[];
+}
+
 export interface WealthDashaTimingEvidence {
   readonly dashaLevel: WealthDashaPeriodLevel;
   readonly planet: Planet;
