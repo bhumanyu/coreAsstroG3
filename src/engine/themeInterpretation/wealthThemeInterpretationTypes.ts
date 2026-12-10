@@ -161,7 +161,7 @@ export interface WealthThemeInterpretation {
   readonly familySummaries: Readonly<Partial<Record<WealthEvidenceFamily, EvidenceFamilySummary<WealthEvidenceFamily>>>>;
   readonly subthemes: Readonly<Record<WealthSubthemeKey, WealthSubthemeSummary>>;
   readonly metadata: WealthThemeInterpretationMetadata;
-  readonly perPlanetDashaAssessments?: readonly WealthPerPlanetDashaAssessment[];
+  readonly perPlanetDashaAssessments: readonly WealthPerPlanetDashaAssessment[];
 }
 
 export type WealthEvidence = ThemeInterpretationEvidence<WealthEvidenceFamily>;

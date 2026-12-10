@@ -100,6 +100,33 @@ describe('evaluateWealthPerPlanetDasha', () => {
     )).toBe(true);
   });
 
+  it('assesses an approved implemented entry only when its required evidence is available', () => {
+    const entry = approvedEntry();
+    const approval = approvalFor(entry);
+    const [withoutEvidence] = evaluateWealthPerPlanetDasha(periods, [], {
+      catalogue: [entry],
+      approvalRegistry: [approval],
+      implementedRuleIds: entry.ruleIds
+    });
+
+    expect(withoutEvidence.dimensions.GAINS.status).toBe('NOT_ASSESSED');
+    expect(withoutEvidence.dimensions.GAINS.diagnostics)
+      .toContain('WEALTH_DASHA_REQUIRED_EVIDENCE_PENDING');
+
+    const [withEvidence] = evaluateWealthPerPlanetDasha(periods, [], {
+      catalogue: [entry],
+      approvalRegistry: [approval],
+      implementedRuleIds: entry.ruleIds,
+      availableEvidenceFamilies: entry.requiredEvidenceFamilies
+    });
+
+    expect(withEvidence.dimensions.GAINS.status).toBe('ASSESSED');
+    expect(withEvidence.dimensions.GAINS.roleStatus).toBe('ASSESSED');
+    expect(withEvidence.dimensions.GAINS.activationEffect).toBeNull();
+    expect(withEvidence.dimensions.GAINS.diagnostics)
+      .not.toContain('WEALTH_DASHA_CATALOGUE_ENTRY_UNIMPLEMENTED');
+  });
+
   it('fails closed when owner, scope, version, or rule approval does not match', () => {
     const entry = approvedEntry();
     const approval = approvalFor(entry);
@@ -107,12 +134,18 @@ describe('evaluateWealthPerPlanetDasha', () => {
       { ...approval, ownerId: 'NOT_RECORDED' },
       { ...approval, scope: 'WEALTH-PER-PLANET-DASHA:GAINS:0.0.0' },
       { ...approval, version: '0.0.0' },
-      { ...approval, approvedRuleIds: ['OTHER_RULE'] }
+      { ...approval, approvedRuleIds: ['OTHER_RULE'] },
+      { ...approval, approvedRuleIds: [...entry.ruleIds, 'EXTRA_RULE'] },
+      { ...approval, approvedRuleIds: [...entry.ruleIds, ...entry.ruleIds] }
     ];
 
     for (const invalid of invalidApprovals) {
       expect(resolveWealthDashaCatalogueApproval(entry, [invalid])).toBeUndefined();
     }
+    expect(resolveWealthDashaCatalogueApproval(
+      { ...entry, ruleIds: [...entry.ruleIds, ...entry.ruleIds] },
+      [approval]
+    )).toBeUndefined();
     expect(resolveWealthDashaCatalogueApproval(
       { ...entry, version: '0.0.0' },
       [approval]
