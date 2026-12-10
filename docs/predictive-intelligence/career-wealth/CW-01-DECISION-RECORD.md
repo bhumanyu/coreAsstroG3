@@ -100,6 +100,13 @@ Each proposal carries the following record fields:
 - **Owner/date/scope/reference/version/SHA:** Bhumanyu (organizational owner role not stated in the response); 2026-12-05; hierarchy rows and four clarifications above; `CW01-DR-08`; CW-01 v0.2.0; base `bfc0ad07bbc8538caa80f6bc6079b9ebc4a77649`; candidate SHA pending.
 - **Receipt:** Direct user confirmation captured in this session as “Bhumanyu”; this decision entry is the repository record. No external receipt identifier was provided.
 
+### Wealth per-planet Dasha catalogue approval policy
+
+- **Rule-set semantics:** A registry row is an exact approval record for the catalogue entry, not a superset grant. Compare normalized rule-ID sets bidirectionally; reject empty, unrecorded, or duplicate IDs on either side. An additional registry rule ID requires a separately updated catalogue entry and approval record.
+- **Version semantics:** Catalogue approval is gated to the current catalogue version. A version bump invalidates prior approvals until they are explicitly re-confirmed at the new version. Historical-version approvals are not supported; if needed later, add an explicit `approvedVersions` field to the registry row rather than weakening the current-version gate.
+- **Implementation gate:** Approval alone does not establish an applied assessment. The evaluator requires every catalogue `ruleId` to be declared in its implemented-rule set and every `requiredEvidenceFamily` to be available before returning `ASSESSED`. An approved entry with any undeclared implementation is `BLOCKED`; missing required evidence remains `NOT_ASSESSED`.
+- **Scope/status:** This is the catalogue resolver and evaluator contract, not approval of any Wealth role or activation rule. The production catalogue and registry remain empty.
+
 ## 3. Approved vocabulary and receipts
 
 CW01-DR-08 approves only the relationship-aware hierarchy scope stated in that entry. Other vocabulary and domain decisions remain pending:
