@@ -44,8 +44,38 @@ export interface WealthDashaRuleExecution {
   readonly ruleId: string;
   readonly periodLevel: WealthDashaPeriodLevel;
   readonly planet: Planet;
+  /**
+   * Canonical period identity supplied by the period producer. Matching is
+   * exact: an execution matches only when this equals the assessed period's
+   * `periodId`, including when both are absent. Executions for different
+   * periods never satisfy each other.
+   */
+  readonly periodId?: string;
   readonly producedEvidenceFamilies: readonly string[];
+  /**
+   * Traceable evidence record IDs produced by the execution. An execution
+   * with an empty array contributes no evidence families.
+   */
   readonly evidenceIds: readonly string[];
+}
+
+/**
+ * Minimal shape of a Wealth evidence record used to verify execution
+ * evidenceIds. Structurally compatible with DomainEvidence; period level may
+ * be recorded canonically or as the legacy MD/AD/PD alias.
+ */
+export interface WealthDashaEvidenceRecord {
+  readonly id: string;
+  readonly domain?: string;
+  readonly ruleId?: string;
+  readonly evidenceFamily?: string;
+  readonly planet?: Planet;
+  readonly periodLevel?: string;
+  readonly timing?: {
+    readonly level?: string;
+    readonly period?: string;
+    readonly planet?: Planet;
+  };
 }
 
 export interface WealthDashaTimingEvidence {

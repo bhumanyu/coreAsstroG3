@@ -4,6 +4,7 @@ import { evaluateWealthPerPlanetDasha } from './wealthDashaEvaluator';
 import type {
   WealthDashaCanonicalPeriod,
   WealthDashaCatalogueEntry,
+  WealthDashaEvidenceRecord,
   WealthDashaLegacyEvidence,
   WealthDashaRuleExecution
 } from './wealthDashaTypes';
@@ -45,6 +46,7 @@ describe('evaluateWealthPerPlanetDasha', () => {
       ruleId,
       periodLevel: period.level,
       planet: period.planet,
+      periodId: period.periodId,
       producedEvidenceFamilies: Object.freeze(['TEST_EVIDENCE_FAMILY']),
       evidenceIds: Object.freeze(['TEST_EVIDENCE_ID']),
       ...overrides
@@ -142,6 +144,114 @@ describe('evaluateWealthPerPlanetDasha', () => {
       .not.toContain('WEALTH_DASHA_CATALOGUE_ENTRY_UNIMPLEMENTED');
     expect(withEvidence.dimensions.GAINS.diagnostics)
       .not.toContain('WEALTH_DASHA_REQUIRED_EVIDENCE_PENDING');
+  });
+
+  it('does not satisfy a claimed family when the execution has empty evidenceIds', () => {
+    const entry = approvedEntry();
+    const approval = approvalFor(entry);
+    const [result] = evaluateWealthPerPlanetDasha(periods, [], {
+      catalogue: [entry],
+      approvalRegistry: [approval],
+      ruleExecutions: [executionFor(entry.ruleIds[0], periods[0], {
+        evidenceIds: []
+      })]
+    });
+
+    expect(result.dimensions.GAINS.status).toBe('NOT_ASSESSED');
+    expect(result.dimensions.GAINS.diagnostics)
+      .toContain('WEALTH_DASHA_REQUIRED_EVIDENCE_PENDING');
+    expect(result.dimensions.GAINS.diagnostics)
+      .not.toContain('WEALTH_DASHA_DUPLICATE_EXECUTION');
+  });
+
+  it('rejects duplicate executions for the same rule, level, planet, and periodId', () => {
+    const entry = approvedEntry();
+    const approval = approvalFor(entry);
+    const [result] = evaluateWealthPerPlanetDasha(periods, [], {
+      catalogue: [entry],
+      approvalRegistry: [approval],
+      ruleExecutions: [
+        executionFor(entry.ruleIds[0]),
+        executionFor(entry.ruleIds[0], periods[0], {
+          producedEvidenceFamilies: ['OTHER_FAMILY']
+        })
+      ]
+    });
+
+    expect(result.dimensions.GAINS.status).toBe('BLOCKED');
+    expect(result.dimensions.GAINS.diagnostics)
+      .toContain('WEALTH_DASHA_CATALOGUE_ENTRY_UNIMPLEMENTED');
+    expect(result.dimensions.GAINS.diagnostics)
+      .toContain('WEALTH_DASHA_DUPLICATE_EXECUTION');
+  });
+
+  it('does not match executions recorded for a different periodId at the same level and planet', () => {
+    const otherPeriod: WealthDashaCanonicalPeriod = Object.freeze({
+      periodId: 'canonical-md-sibling',
+      level: 'MAHADASHA',
+      planet: Planet.JUPITER
+    });
+    const entry = approvedEntry();
+    const approval = approvalFor(entry);
+    const results = evaluateWealthPerPlanetDasha([periods[0], otherPeriod], [], {
+      catalogue: [entry],
+      approvalRegistry: [approval],
+      ruleExecutions: [executionFor(entry.ruleIds[0], periods[0])]
+    });
+
+    expect(results[0].dimensions.GAINS.status).toBe('ASSESSED');
+    expect(results[1].dimensions.GAINS.status).toBe('BLOCKED');
+    expect(results[1].dimensions.GAINS.diagnostics)
+      .toContain('WEALTH_DASHA_CATALOGUE_ENTRY_UNIMPLEMENTED');
+  });
+
+  it('verifies evidenceIds against supplied Wealth evidence records when provided', () => {
+    const entry = approvedEntry();
+    const approval = approvalFor(entry);
+    const execution = executionFor(entry.ruleIds[0]);
+    const matchingRecord: WealthDashaEvidenceRecord = Object.freeze({
+      id: 'TEST_EVIDENCE_ID',
+      domain: 'WEALTH',
+      ruleId: entry.ruleIds[0],
+      evidenceFamily: 'TEST_EVIDENCE_FAMILY',
+      planet: Planet.JUPITER,
+      periodLevel: 'MAHADASHA'
+    });
+
+    const [verified] = evaluateWealthPerPlanetDasha(periods, [], {
+      catalogue: [entry],
+      approvalRegistry: [approval],
+      ruleExecutions: [execution],
+      evidenceRecords: [matchingRecord]
+    });
+    expect(verified.dimensions.GAINS.status).toBe('ASSESSED');
+
+    const mismatchedRecords: readonly WealthDashaEvidenceRecord[] = [
+      Object.freeze({ ...matchingRecord, ruleId: 'OTHER_RULE' }),
+      Object.freeze({ ...matchingRecord, evidenceFamily: 'OTHER_FAMILY' }),
+      Object.freeze({ ...matchingRecord, planet: Planet.SATURN }),
+      Object.freeze({ ...matchingRecord, periodLevel: 'ANTARDASHA' }),
+      Object.freeze({ id: 'UNRELATED_RECORD' })
+    ];
+    for (const record of mismatchedRecords) {
+      const [result] = evaluateWealthPerPlanetDasha(periods, [], {
+        catalogue: [entry],
+        approvalRegistry: [approval],
+        ruleExecutions: [execution],
+        evidenceRecords: [record]
+      });
+      expect(result.dimensions.GAINS.status).toBe('NOT_ASSESSED');
+      expect(result.dimensions.GAINS.diagnostics)
+        .toContain('WEALTH_DASHA_REQUIRED_EVIDENCE_PENDING');
+    }
+
+    const [unresolvable] = evaluateWealthPerPlanetDasha(periods, [], {
+      catalogue: [entry],
+      approvalRegistry: [approval],
+      ruleExecutions: [execution],
+      evidenceRecords: []
+    });
+    expect(unresolvable.dimensions.GAINS.status).toBe('NOT_ASSESSED');
   });
 
   it('does not let catalogue recognition alone change role, linkage, condition, or activation fields', () => {
