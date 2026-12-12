@@ -14,7 +14,11 @@ export type WealthDashaActivationEffect =
   | 'INSUFFICIENT_DATA';
 
 export interface WealthDashaCanonicalPeriod {
-  /** Identity is supplied by the canonical Vimshottari producer; never generated here. */
+  /**
+   * Identity is supplied by the canonical Vimshottari producer; never
+   * generated here. Optional only until the producer contract lands; it
+   * becomes required once that contract is implemented.
+   */
   readonly periodId?: string;
   readonly level: WealthDashaPeriodLevel;
   readonly planet: Planet;
@@ -46,11 +50,14 @@ export interface WealthDashaRuleExecution {
   readonly planet: Planet;
   /**
    * Canonical period identity supplied by the period producer. A nonempty
-   * canonical period identity is required for satisfaction: matching counts
-   * only when this equals the assessed period's `periodId` and both are
-   * nonempty. Absent-matches-absent is retained only as a rejection rule —
-   * executions without canonical period identity never satisfy a family.
-   * Executions for different periods never satisfy each other.
+   * canonical period identity is required for satisfaction: an execution
+   * counts as an implementation match only when this equals the assessed
+   * period's `periodId` and both are nonempty. Executions without canonical
+   * period identity are invalid provenance — they never match any period,
+   * never satisfy a family, and emit WEALTH_DASHA_PERIOD_IDENTITY_MISSING.
+   * Executions for different periods never satisfy each other. Optional only
+   * until the producer contract lands; it becomes required once that
+   * contract is implemented.
    */
   readonly periodId?: string;
   readonly producedEvidenceFamilies: readonly string[];

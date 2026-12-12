@@ -354,14 +354,16 @@ describe('evaluateWealthPerPlanetDasha', () => {
       evidenceRecords: [record]
     });
 
-    expect(result.dimensions.GAINS.status).toBe('NOT_ASSESSED');
+    expect(result.dimensions.GAINS.status).toBe('BLOCKED');
+    expect(result.dimensions.GAINS.diagnostics)
+      .toContain('WEALTH_DASHA_CATALOGUE_ENTRY_UNIMPLEMENTED');
     expect(result.dimensions.GAINS.diagnostics)
       .toContain('WEALTH_DASHA_PERIOD_IDENTITY_MISSING');
     expect(result.dimensions.GAINS.diagnostics)
       .not.toContain('WEALTH_DASHA_DUPLICATE_EVIDENCE_ID');
   });
 
-  it('rejects an unidentified execution even when the assessed period has canonical identity', () => {
+  it('classifies an unidentified execution against an identified period as invalid provenance', () => {
     const entry = approvedEntry();
     const approval = approvalFor(entry);
     const execution = executionFor(entry.ruleIds[0], periods[0], {
@@ -375,9 +377,13 @@ describe('evaluateWealthPerPlanetDasha', () => {
       evidenceRecords: [recordFor(execution, { periodId: undefined })]
     });
 
-    expect(result.dimensions.GAINS.status).toBe('NOT_ASSESSED');
+    expect(result.dimensions.GAINS.status).toBe('BLOCKED');
+    expect(result.dimensions.GAINS.diagnostics)
+      .toContain('WEALTH_DASHA_CATALOGUE_ENTRY_UNIMPLEMENTED');
     expect(result.dimensions.GAINS.diagnostics)
       .toContain('WEALTH_DASHA_PERIOD_IDENTITY_MISSING');
+    expect(result.dimensions.GAINS.diagnostics)
+      .not.toContain('WEALTH_DASHA_DUPLICATE_EXECUTION');
   });
 
   it('rejects a concrete execution whose evidence record lacks canonical period identity', () => {

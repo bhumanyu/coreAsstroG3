@@ -147,20 +147,24 @@ function findRuleExecution(
   period: WealthDashaCanonicalPeriod,
   ruleExecutions: readonly WealthDashaRuleExecution[]
 ): RuleExecutionLookup {
-  const matches = ruleExecutions.filter(execution =>
+  const keyMatches = ruleExecutions.filter(execution =>
     execution.ruleId === ruleId &&
     execution.periodLevel === period.level &&
-    execution.planet === period.planet &&
-    (execution.periodId === period.periodId ||
-      !hasCanonicalPeriodId(execution.periodId))
+    execution.planet === period.planet
+  );
+  const matches = keyMatches.filter(execution =>
+    hasCanonicalPeriodId(execution.periodId) &&
+    hasCanonicalPeriodId(period.periodId) &&
+    execution.periodId === period.periodId
   );
   const execution = matches.length === 1 ? matches[0] : undefined;
   return Object.freeze({
     execution,
     duplicate: matches.length > 1,
-    periodIdentityMissing: execution !== undefined &&
-      (!hasCanonicalPeriodId(execution.periodId) ||
-        !hasCanonicalPeriodId(period.periodId))
+    periodIdentityMissing: keyMatches.some(candidate =>
+      !hasCanonicalPeriodId(candidate.periodId) ||
+      !hasCanonicalPeriodId(period.periodId)
+    )
   });
 }
 
@@ -295,15 +299,21 @@ function resolveOverallStatus(
  * An approved entry is IMPLEMENTED only when exactly one WealthDashaRuleExecution
  * record matches each of its rule IDs for this exact period identity (level,
  * planet, and periodId), and its required evidence families are covered by the
- * families those executions produced. A family counts only when the execution
+ * families those executions produced. An execution counts as a match only when
+ * both the execution and the assessed period carry a nonempty canonical
+ * periodId and the values are equal; an execution that matches on
+ * ruleId/periodLevel/planet but lacks canonical period identity is invalid
+ * provenance — it is never an implementation match, leaves the entry BLOCKED
+ * with WEALTH_DASHA_CATALOGUE_ENTRY_UNIMPLEMENTED, and emits
+ * WEALTH_DASHA_PERIOD_IDENTITY_MISSING. A family counts only when the execution
  * carries nonempty evidenceIds and `evidenceRecords` are supplied; each ID
  * must then resolve to exactly one Wealth record matching the execution's
  * rule ID, family, period level, planet, and periodId, with a nonempty
  * canonical periodId on both the execution and the record. An evidence ID
  * shared by more than one record is ambiguous, satisfies nothing, and emits
  * WEALTH_DASHA_DUPLICATE_EVIDENCE_ID. Executions or records lacking canonical
- * period identity never satisfy a family and emit
- * WEALTH_DASHA_PERIOD_IDENTITY_MISSING. Unverified or ambiguous IDs never
+ * period identity never satisfy a family and never count as implementation
+ * matches; they emit WEALTH_DASHA_PERIOD_IDENTITY_MISSING. Unverified or ambiguous IDs never
  * satisfy a family. Duplicate executions for the same
  * ruleId/level/planet/periodId key are rejected as unimplemented with a
  * WEALTH_DASHA_DUPLICATE_EXECUTION diagnostic. A declaration without a
