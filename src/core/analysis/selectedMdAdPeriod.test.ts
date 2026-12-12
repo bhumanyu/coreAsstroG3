@@ -7,6 +7,8 @@ import type {
 import {
   listSelectableMdAdPeriods,
   resolveSelectedMdAdPeriod,
+  encodeAntardashaId,
+  encodeMahadashaId,
   MD_AD_PERIOD_RESOLVER_VERSION
 } from './selectedMdAdPeriod';
 import { calculateHoroscope } from '../../engine/astroEngine';
@@ -1777,6 +1779,77 @@ describe('selectedMdAdPeriod', () => {
       expect(result1.diagnostics).not.toContain('NON_CANONICAL_DATE_FORMAT');
       expect(result1.mahadashas.every(md => md.valid)).toBe(true);
       expect(result1.antardashas.every(ad => ad.valid)).toBe(true);
+    });
+
+    it('canonical periodId selects the same period a legacy encoded ID selects', () => {
+      const horoscope = calculateHoroscope(CANONICAL_BIRTH_DETAILS);
+      const report = analyzeDashaInterpretation({
+        vimshottari: horoscope.vimshottari,
+        planetInterpretation: horoscope.planetInterpretation,
+        houseInterpretation: horoscope.houseInterpretation,
+        functionalRoles: horoscope.functionalRoles,
+        natalGrahaDrishti: horoscope.natalGrahaDrishti,
+        yogas: horoscope.yogas ?? { yogas: [] },
+        planetAnalysis: horoscope.planetAnalysis
+      });
+
+      const md = report.mahadashas[0];
+      const ad = md.antardashas[0];
+      expect(md.periodId).toBeDefined();
+      expect(ad.periodId).toBeDefined();
+
+      const legacyMahadashaId = encodeMahadashaId(md.planet, md.start, md.end);
+      const legacyAntardashaId = encodeAntardashaId(ad.planet, ad.start, ad.end, legacyMahadashaId);
+
+      const canonicalResult = resolveSelectedMdAdPeriod(report, {
+        mahadashaId: md.periodId!,
+        antardashaId: ad.periodId!
+      });
+      const legacyResult = resolveSelectedMdAdPeriod(report, {
+        mahadashaId: legacyMahadashaId,
+        antardashaId: legacyAntardashaId
+      });
+
+      expect(canonicalResult.ok).toBe(true);
+      expect(legacyResult.ok).toBe(true);
+      if (canonicalResult.ok && legacyResult.ok) {
+        expect(canonicalResult.value.interval).toEqual(legacyResult.value.interval);
+        expect(canonicalResult.value.mahadasha.planet).toBe(legacyResult.value.mahadasha.planet);
+        expect(canonicalResult.value.antardashaNode).toBe(legacyResult.value.antardashaNode);
+        // The identity reference records which system each ID came from while
+        // passing the canonical periodId through on both.
+        expect(canonicalResult.value.identity.mahadasha.system).toBe('CANONICAL_PERIOD_ID');
+        expect(legacyResult.value.identity.mahadasha.system).toBe('LEGACY_RESOLVER_ID');
+        expect(canonicalResult.value.identity.mahadasha.periodId).toBe(md.periodId);
+        expect(legacyResult.value.identity.mahadasha.periodId).toBe(md.periodId);
+        expect(canonicalResult.value.identity.antardasha.parentPeriodId).toBe(md.periodId);
+      }
+    });
+
+    it('rejects resolution when canonical period identity diagnostics are non-empty', () => {
+      const horoscope = calculateHoroscope(CANONICAL_BIRTH_DETAILS);
+      const report = analyzeDashaInterpretation({
+        vimshottari: horoscope.vimshottari,
+        planetInterpretation: horoscope.planetInterpretation,
+        houseInterpretation: horoscope.houseInterpretation,
+        functionalRoles: horoscope.functionalRoles,
+        natalGrahaDrishti: horoscope.natalGrahaDrishti,
+        yogas: horoscope.yogas ?? { yogas: [] },
+        planetAnalysis: horoscope.planetAnalysis
+      });
+      const tampered: DashaInterpretationReport = {
+        ...report,
+        periodIdDiagnostics: [{
+          code: 'DASHA_ID_MISSING',
+          level: 'MAHADASHA',
+          occurrences: 1
+        }]
+      };
+      const result = resolveSelectedMdAdPeriod(tampered, {
+        mahadashaId: report.mahadashas[0].periodId!,
+        antardashaId: report.mahadashas[0].antardashas[0].periodId!
+      });
+      expect(result).toEqual({ ok: false, error: 'INVALID_DASHA_PERIOD_IDENTITY' });
     });
 
     describe('PBA-02A: malformed selection IDs', () => {

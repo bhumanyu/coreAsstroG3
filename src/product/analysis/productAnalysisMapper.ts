@@ -295,6 +295,9 @@ export function mapDashaPeriodOptions(
         planet: ad.planet,
         start: ad.start,
         end: ad.end,
+        ...(ad.identitySystem !== undefined ? { identitySystem: ad.identitySystem } : {}),
+        ...(ad.periodId !== undefined ? { periodId: ad.periodId } : {}),
+        ...(ad.parentPeriodId !== undefined ? { parentPeriodId: ad.parentPeriodId } : {}),
         valid: ad.valid,
         diagnostics: ad.diagnostics,
         temporalRelation: computeTemporalRelation(ad.start, ad.end, analysisAsOf)
@@ -305,6 +308,8 @@ export function mapDashaPeriodOptions(
       planet: md.planet,
       start: md.start,
       end: md.end,
+      ...(md.identitySystem !== undefined ? { identitySystem: md.identitySystem } : {}),
+      ...(md.periodId !== undefined ? { periodId: md.periodId } : {}),
       valid: md.valid,
       diagnostics: md.diagnostics,
       temporalRelation,

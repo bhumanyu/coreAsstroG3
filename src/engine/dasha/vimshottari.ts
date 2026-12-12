@@ -74,10 +74,16 @@ export interface VimshottariInput {
  */
 export interface PratyantardashaPeriod {
   readonly planet: Planet;
-  readonly start: string;    // ISO string
-  readonly end: string;      // ISO string
-  readonly periodId?: string;        // canonical ID emitted by the producer
-  readonly parentPeriodId?: string;  // containing Antardasha periodId
+  readonly start: string;    // ISO string (emitted interval; may be clipped)
+  readonly end: string;      // ISO string (emitted interval; may be clipped)
+  /**
+   * Canonical producer identity (DASHA:V1). Minted from the full canonical
+   * period boundaries, NOT the emitted clipped interval; see
+   * dashaPeriodIdentity.ts for scope/clipping semantics. Required.
+   */
+  readonly periodId: string;
+  /** Containing Antardasha canonical periodId. Required. */
+  readonly parentPeriodId: string;
   readonly sookshmadashas?: readonly SookshmaPeriod[];
 }
 
@@ -104,10 +110,16 @@ export interface PranaPeriod {
  */
 export interface AntardashaPeriod {
   readonly planet: Planet;
-  readonly start: string;    // ISO string
-  readonly end: string;      // ISO string
-  readonly periodId?: string;        // canonical ID emitted by the producer
-  readonly parentPeriodId?: string;  // containing Mahadasha periodId
+  readonly start: string;    // ISO string (emitted interval; may be clipped)
+  readonly end: string;      // ISO string (emitted interval; may be clipped)
+  /**
+   * Canonical producer identity (DASHA:V1). Minted from the full canonical
+   * period boundaries, NOT the emitted clipped interval; see
+   * dashaPeriodIdentity.ts for scope/clipping semantics. Required.
+   */
+  readonly periodId: string;
+  /** Containing Mahadasha canonical periodId. Required. */
+  readonly parentPeriodId: string;
   readonly pratyantardashas: readonly PratyantardashaPeriod[];
 }
 
@@ -116,9 +128,15 @@ export interface AntardashaPeriod {
  */
 export interface MahadashaPeriod {
   readonly planet: Planet;
-  readonly start: string;    // ISO string
-  readonly end: string;      // ISO string
-  readonly periodId?: string;        // canonical ID emitted by the producer
+  readonly start: string;    // ISO string (emitted interval; may be clipped)
+  readonly end: string;      // ISO string (emitted interval; may be clipped)
+  /**
+   * Canonical producer identity (DASHA:V1). Minted from the full canonical
+   * period boundaries, NOT the emitted clipped interval; see
+   * dashaPeriodIdentity.ts for scope/clipping semantics. Required. MD is the
+   * top emitted level and intentionally has no parentPeriodId.
+   */
+  readonly periodId: string;
   readonly antardashas: readonly AntardashaPeriod[];
 }
 
@@ -238,6 +256,16 @@ interface SubPeriod {
   readonly end: string;
 }
 
+/**
+ * Internal anchored sub-period: `start`/`end` are the emitted (window-clipped)
+ * interval while `canonicalStart`/`canonicalEnd` retain the unclipped
+ * canonical boundaries used for periodId minting.
+ */
+interface AnchoredSubPeriod extends SubPeriod {
+  readonly canonicalStart: string;
+  readonly canonicalEnd: string;
+}
+
 function buildSubPeriods(
   parentPlanet: Planet,
   parentStart: Date,
@@ -278,14 +306,20 @@ function buildSubPeriodsAnchored(
   fullParentEnd: Date,
   windowStart: Date,
   windowEnd: Date
-): readonly SubPeriod[] {
+): readonly AnchoredSubPeriod[] {
   if (windowEnd.getTime() <= windowStart.getTime()) return Object.freeze([]);
   const periods = buildSubPeriods(parentPlanet, fullParentStart, fullParentEnd);
   return Object.freeze(periods.flatMap(period => {
     const start = new Date(Math.max(Date.parse(period.start), windowStart.getTime()));
     const end = new Date(Math.min(Date.parse(period.end), windowEnd.getTime()));
     return end.getTime() > start.getTime()
-      ? [Object.freeze({ planet: period.planet, start: start.toISOString(), end: end.toISOString() })]
+      ? [Object.freeze({
+          planet: period.planet,
+          start: start.toISOString(),
+          end: end.toISOString(),
+          canonicalStart: period.start,
+          canonicalEnd: period.end
+        })]
       : [];
   }));
 }
@@ -385,7 +419,7 @@ function buildPratyantardashasAnchored(
     planet: period.planet,
     start: period.start,
     end: period.end,
-    periodId: buildDashaPeriodId('PRATYANTARDASHA', period.planet, period.start, period.end),
+    periodId: buildDashaPeriodId('PRATYANTARDASHA', period.planet, period.canonicalStart, period.canonicalEnd),
     parentPeriodId
   })));
 }
@@ -459,7 +493,11 @@ function buildAntardashasAnchored(
       const fullAdDurationMs = fullAdEnd.getTime() - currentAdStart.getTime();
       const adStartIso = adStart.toISOString();
       const adEndIso = adEnd.toISOString();
-      const adPeriodId = buildDashaPeriodId('ANTARDASHA', adPlanet, adStartIso, adEndIso);
+      // Canonical-period identity: mint from the unclipped AD boundaries so a
+      // birth/horizon-clipped emitted interval shares the canonical periodId.
+      const adCanonicalStartIso = currentAdStart.toISOString();
+      const adCanonicalEndIso = fullAdEnd.toISOString();
+      const adPeriodId = buildDashaPeriodId('ANTARDASHA', adPlanet, adCanonicalStartIso, adCanonicalEndIso);
       const pratyantardashas = buildPratyantardashasAnchored(
         adPlanet,
         currentAdStart,
@@ -577,6 +615,10 @@ export function calculateVimshottari(input: VimshottariInput): VimshottariTimeli
       let fullMdDurationMs: number | undefined;
       let mdEnd: Date;
       let isHorizonClipped = false;
+      // Canonical (unclipped) MD boundaries used ONLY for periodId minting.
+      // Emitted start/end remain the clipped interval; see dashaPeriodIdentity.ts.
+      let canonicalMdStart: Date | undefined;
+      let canonicalMdEnd: Date | undefined;
 
       if (isPartialFirstMd) {
         const fullMdYears = DASHA_YEARS[mdPlanet];
@@ -587,6 +629,8 @@ export function calculateVimshottari(input: VimshottariInput): VimshottariTimeli
         const fullMdEnd = addFractionalYears(fullMdStart, fullMdYears);
         fullMdDurationMs = fullMdEnd.getTime() - fullMdStart.getTime();
         mdEnd = new Date(Math.min(fullMdEnd.getTime(), untilDate.getTime()));
+        canonicalMdStart = fullMdStart;
+        canonicalMdEnd = fullMdEnd;
       } else {
         const fullMdEnd = addFractionalYears(currentStart, fullYears);
         isHorizonClipped = fullMdEnd.getTime() > untilDate.getTime();
@@ -599,6 +643,8 @@ export function calculateVimshottari(input: VimshottariInput): VimshottariTimeli
           const fullMdEndFromStart = addFractionalYears(fullMdStart, DASHA_YEARS[mdPlanet]);
           fullMdDurationMs = fullMdEndFromStart.getTime() - fullMdStart.getTime();
         }
+        canonicalMdStart = currentStart;
+        canonicalMdEnd = fullMdEnd;
       }
 
       // Precision policy invariant: prefer a contiguous, millisecond-representable timeline over
@@ -611,7 +657,12 @@ export function calculateVimshottari(input: VimshottariInput): VimshottariTimeli
 
       const mdStartIso = currentStart.toISOString();
       const mdEndIso = mdEnd.toISOString();
-      const mdPeriodId = buildDashaPeriodId('MAHADASHA', mdPlanet, mdStartIso, mdEndIso);
+      const mdPeriodId = buildDashaPeriodId(
+        'MAHADASHA',
+        mdPlanet,
+        (canonicalMdStart ?? currentStart).toISOString(),
+        (canonicalMdEnd ?? mdEnd).toISOString()
+      );
 
       let antardashas: readonly AntardashaPeriod[];
       if (isPartialFirstMd && fullMdStart && fullMdDurationMs !== undefined) {
@@ -660,9 +711,17 @@ export function calculateVimshottari(input: VimshottariInput): VimshottariTimeli
   for (const md of mahadashas) {
     identityEntries.push({ periodId: md.periodId, level: 'MAHADASHA' });
     for (const ad of md.antardashas) {
-      identityEntries.push({ periodId: ad.periodId, level: 'ANTARDASHA' });
+      identityEntries.push({
+        periodId: ad.periodId,
+        level: 'ANTARDASHA',
+        parentPeriodId: ad.parentPeriodId
+      });
       for (const pd of ad.pratyantardashas) {
-        identityEntries.push({ periodId: pd.periodId, level: 'PRATYANTARDASHA' });
+        identityEntries.push({
+          periodId: pd.periodId,
+          level: 'PRATYANTARDASHA',
+          parentPeriodId: pd.parentPeriodId
+        });
       }
     }
   }

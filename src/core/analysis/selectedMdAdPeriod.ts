@@ -1,9 +1,16 @@
 import {
   DashaInterpretationReport,
   DashaMahadashaInterpretation,
-  DashaAntardashaInterpretation
+  DashaAntardashaInterpretation,
+  DashaPratyantardashaInterpretation
 } from '../../engine/dashaInterpretation/dashaInterpretationTypes';
 import { DashaSystem, Planet } from '../../types';
+import {
+  collectDashaPeriodIdDiagnostics,
+  isCanonicalDashaPeriodId,
+  type DashaPeriodIdentityDiagnostic,
+  type PeriodIdBearing
+} from '../../engine/dasha/dashaPeriodIdentity';
 import {
   validateInterval,
   parseInstant
@@ -25,7 +32,8 @@ export type PeriodDiagnostic =
   | 'ANTARDASHA_OUTSIDE_MAHADASHA'
   | 'DUPLICATE_MAHADASHA_ID'
   | 'DUPLICATE_ANTARDASHA_ID'
-  | 'NON_CANONICAL_DATE_FORMAT';
+  | 'NON_CANONICAL_DATE_FORMAT'
+  | 'INVALID_DASHA_PERIOD_IDENTITY';
 
 /**
  * Error codes for period resolution failures.
@@ -38,7 +46,29 @@ export type ResolutionError =
   | 'ANTARDASHA_NOT_CHILD_OF_MAHADASHA'
   | 'INVALID_SELECTED_PERIOD'
   | 'AMBIGUOUS_MAHADASHA_ID'
-  | 'AMBIGUOUS_ANTARDASHA_ID';
+  | 'AMBIGUOUS_ANTARDASHA_ID'
+  | 'INVALID_DASHA_PERIOD_IDENTITY';
+
+/**
+ * Which identity system produced a period reference. Canonical DASHA:V1
+ * periodIds and legacy `v2|VIMSHOTTARI|...` resolver IDs are deliberately
+ * distinguishable; a legacy ID is never silently treated as canonical.
+ */
+export type PeriodIdentitySystem = 'CANONICAL_PERIOD_ID' | 'LEGACY_RESOLVER_ID';
+
+/**
+ * A period reference plus the canonical producer identity passed through
+ * from the interpretation nodes (when present).
+ */
+export interface PeriodIdentityReference {
+  /** The identifier accepted from the selection / emitted as the option id. */
+  readonly id: string;
+  readonly system: PeriodIdentitySystem;
+  /** Canonical DASHA:V1 producer periodId, when the node carries one. */
+  readonly periodId?: string;
+  /** Canonical parent periodId (AD->MD, PD->AD), when known. */
+  readonly parentPeriodId?: string;
+}
 
 /**
  * Result of a successful period resolution.
@@ -52,6 +82,10 @@ export interface ResolvedPeriod {
   };
   readonly mahadashaNode: DashaMahadashaInterpretation;
   readonly antardashaNode: DashaAntardashaInterpretation;
+  readonly identity: {
+    readonly mahadasha: PeriodIdentityReference;
+    readonly antardasha: PeriodIdentityReference;
+  };
 }
 
 /**
@@ -65,18 +99,27 @@ export type ResolutionResult =
  * Selectable mahadasha option.
  */
 export interface SelectableMahadasha {
+  /**
+   * Legacy resolver selection ID (`v2|VIMSHOTTARI|md|...`). Retained during
+   * migration; `identitySystem` marks it as LEGACY_RESOLVER_ID. The canonical
+   * producer identity is exposed separately via `periodId`.
+   */
   readonly id: string;
   readonly planet: Planet;
   readonly start: string;
   readonly end: string;
   readonly valid: boolean;
   readonly diagnostics: readonly PeriodDiagnostic[];
+  readonly identitySystem?: PeriodIdentitySystem;
+  /** Canonical DASHA:V1 producer periodId, when the node carries one. */
+  readonly periodId?: string;
 }
 
 /**
  * Selectable antardasha option.
  */
 export interface SelectableAntardasha {
+  /** Legacy resolver selection ID; see SelectableMahadasha.id. */
   readonly id: string;
   readonly mahadashaId: string;
   readonly planet: Planet;
@@ -84,6 +127,11 @@ export interface SelectableAntardasha {
   readonly end: string;
   readonly valid: boolean;
   readonly diagnostics: readonly PeriodDiagnostic[];
+  readonly identitySystem?: PeriodIdentitySystem;
+  /** Canonical DASHA:V1 producer periodId, when the node carries one. */
+  readonly periodId?: string;
+  /** Canonical parent (Mahadasha) periodId, when known. */
+  readonly parentPeriodId?: string;
 }
 
 /**
@@ -204,6 +252,62 @@ function isAntardashaContained(
 }
 
 /**
+ * Flatten the canonical period identities carried by a report's nested
+ * interpretation nodes. Returns undefined entries' fields verbatim so the
+ * collector can report missing IDs and parent mismatches.
+ */
+function reportPeriodIdentityEntries(
+  report: DashaInterpretationReport
+): readonly PeriodIdBearing[] {
+  const entries: PeriodIdBearing[] = [];
+  const pushPeriod = (
+    node: DashaMahadashaInterpretation | DashaAntardashaInterpretation | DashaPratyantardashaInterpretation,
+    level: PeriodIdBearing['level']
+  ): void => {
+    const parentPeriodId = 'parentPeriodId' in node ? node.parentPeriodId : undefined;
+    entries.push({
+      periodId: node.periodId,
+      level,
+      ...(parentPeriodId !== undefined ? { parentPeriodId } : {})
+    });
+  };
+  for (const md of report.mahadashas) {
+    pushPeriod(md, 'MAHADASHA');
+    for (const ad of md.antardashas) {
+      pushPeriod(ad, 'ANTARDASHA');
+      for (const pd of ad.pratyantardashas ?? []) {
+        pushPeriod(pd, 'PRATYANTARDASHA');
+      }
+    }
+  }
+  return entries;
+}
+
+/**
+ * Canonical-identity gate for consumers. Legacy reports (no node carries a
+ * canonical periodId) remain resolvable through legacy IDs during migration.
+ * Once any node carries canonical identity, the full canonical contract is
+ * enforced: producer-reported diagnostics are honored and the nested nodes
+ * are re-collected so foreign reports cannot bypass the check.
+ */
+function reportPeriodIdentityDiagnostics(
+  report: DashaInterpretationReport
+): readonly DashaPeriodIdentityDiagnostic[] {
+  const propagated = report.periodIdDiagnostics;
+  if (propagated && propagated.length > 0) {
+    return propagated;
+  }
+  const entries = reportPeriodIdentityEntries(report);
+  const hasCanonicalIdentity = entries.some(
+    entry => typeof entry.periodId === 'string' && entry.periodId.trim().length > 0
+  );
+  if (!hasCanonicalIdentity) {
+    return [];
+  }
+  return collectDashaPeriodIdDiagnostics(entries);
+}
+
+/**
  * List all selectable mahadasha and antardasha periods from a report.
  * Enumerates all periods without filtering by current date.
  * Collects diagnostics for any structural issues found.
@@ -228,6 +332,13 @@ export function listSelectableMdAdPeriods(
     return { mahadashas: [], antardashas: [], diagnostics };
   }
 
+  // Canonical period-identity gate: when the report carries canonical
+  // identities, invalid identity state marks every option unselectable.
+  const identityDiagnosticsInvalid = reportPeriodIdentityDiagnostics(report).length > 0;
+  if (identityDiagnosticsInvalid) {
+    diagnostics.push('INVALID_DASHA_PERIOD_IDENTITY');
+  }
+
   // First pass: count ID occurrences
   for (const md of report.mahadashas) {
     const mdId = encodeMahadashaId(md.planet, md.start, md.end);
@@ -244,7 +355,9 @@ export function listSelectableMdAdPeriods(
   const antardashas: SelectableAntardasha[] = [];
 
   for (const md of report.mahadashas) {
-    const mdDiagnostics: PeriodDiagnostic[] = [];
+    const mdDiagnostics: PeriodDiagnostic[] = identityDiagnosticsInvalid
+      ? ['INVALID_DASHA_PERIOD_IDENTITY']
+      : [];
 
     // Validate mahadasha interval
     if (!validateInterval(md.start, md.end)) {
@@ -276,12 +389,16 @@ export function listSelectableMdAdPeriods(
       start: md.start,
       end: md.end,
       valid: mdDiagnostics.length === 0,
-      diagnostics: Object.freeze(mdDiagnostics)
+      diagnostics: Object.freeze(mdDiagnostics),
+      identitySystem: 'LEGACY_RESOLVER_ID',
+      ...(md.periodId !== undefined ? { periodId: md.periodId } : {})
     });
 
     // Process antardashas for this mahadasha
     for (const ad of md.antardashas) {
-      const adDiagnostics: PeriodDiagnostic[] = [];
+      const adDiagnostics: PeriodDiagnostic[] = identityDiagnosticsInvalid
+        ? ['INVALID_DASHA_PERIOD_IDENTITY']
+        : [];
 
       // Validate antardasha interval
       if (!validateInterval(ad.start, ad.end)) {
@@ -320,7 +437,12 @@ export function listSelectableMdAdPeriods(
         start: ad.start,
         end: ad.end,
         valid: adDiagnostics.length === 0,
-        diagnostics: Object.freeze(adDiagnostics)
+        diagnostics: Object.freeze(adDiagnostics),
+        identitySystem: 'LEGACY_RESOLVER_ID',
+        ...(ad.periodId !== undefined ? { periodId: ad.periodId } : {}),
+        ...((ad.parentPeriodId ?? md.periodId) !== undefined
+          ? { parentPeriodId: ad.parentPeriodId ?? md.periodId }
+          : {})
       });
     }
   }
@@ -347,8 +469,22 @@ export function resolveSelectedMdAdPeriod(
     return { ok: false, error: 'UNSUPPORTED_DASHA_SYSTEM' };
   }
 
-  // Find mahadasha by ID (collect all matches to detect duplicates)
+  // Canonical-identity gate: non-empty producer diagnostics or invalid
+  // canonical identity state reject resolution. Legacy-only reports (no
+  // canonical periodIds) remain resolvable during migration.
+  if (reportPeriodIdentityDiagnostics(report).length > 0) {
+    return { ok: false, error: 'INVALID_DASHA_PERIOD_IDENTITY' };
+  }
+
+  const mahadashaIdIsCanonical = isCanonicalDashaPeriodId(selection.mahadashaId);
+  const antardashaIdIsCanonical = isCanonicalDashaPeriodId(selection.antardashaId);
+
+  // Find mahadasha by ID (collect all matches to detect duplicates). Accepts
+  // both canonical DASHA:V1 periodIds and legacy resolver IDs.
   const matchingMahadashas = report.mahadashas.filter((md) => {
+    if (mahadashaIdIsCanonical) {
+      return md.periodId === selection.mahadashaId;
+    }
     const expectedId = encodeMahadashaId(md.planet, md.start, md.end);
     return expectedId === selection.mahadashaId;
   });
@@ -362,14 +498,24 @@ export function resolveSelectedMdAdPeriod(
   }
 
   const mahadasha = matchingMahadashas[0];
+  const mahadashaLegacyId = encodeMahadashaId(mahadasha.planet, mahadasha.start, mahadasha.end);
+  // Identity keys that legitimately reference this MD: the selection ID, the
+  // legacy resolver ID, and the canonical periodId.
+  const mahadashaIdentityKeys = new Set(
+    [selection.mahadashaId, mahadashaLegacyId, mahadasha.periodId]
+      .filter((key): key is string => typeof key === 'string' && key.length > 0)
+  );
 
   // Find antardasha by ID within the found mahadasha (collect all matches to detect duplicates)
   const matchingAntardashas = mahadasha.antardashas.filter((ad) => {
+    if (antardashaIdIsCanonical) {
+      return ad.periodId === selection.antardashaId;
+    }
     const expectedId = encodeAntardashaId(
       ad.planet,
       ad.start,
       ad.end,
-      selection.mahadashaId
+      mahadashaLegacyId
     );
     return expectedId === selection.antardashaId;
   });
@@ -381,15 +527,26 @@ export function resolveSelectedMdAdPeriod(
   const antardasha = matchingAntardashas[0];
 
   if (!antardasha) {
+    if (antardashaIdIsCanonical) {
+      // Canonical AD IDs are period-local; verify the match is not a child of
+      // a different mahadasha before reporting not-found.
+      const foundInOther = report.mahadashas.some((otherMd) =>
+        otherMd !== mahadasha &&
+        otherMd.antardashas.some((ad) => ad.periodId === selection.antardashaId)
+      );
+      return { ok: false, error: foundInOther ? 'ANTARDASHA_NOT_CHILD_OF_MAHADASHA' : 'ANTARDASHA_NOT_FOUND' };
+    }
+
     // Parse the antardasha ID to extract planet/start/end and parent mahadasha ID
     const parsedAdId = parseAntardashaId(selection.antardashaId);
     if (parsedAdId) {
-      // Parent-ID verification: check if the decoded parent matches the selected mahadasha
-      if (parsedAdId.parentMahadashaId !== selection.mahadashaId) {
-        // The decoded parent is a well-formed MD ID - check if it exists in the report
+      // Parent-ID verification: the decoded parent may reference the MD by
+      // selection ID, legacy resolver ID, or canonical periodId.
+      if (!mahadashaIdentityKeys.has(parsedAdId.parentMahadashaId)) {
+        // The decoded parent is a well-formed MD reference - check if it exists in the report
         const parentExists = report.mahadashas.some((md) => {
           const expectedId = encodeMahadashaId(md.planet, md.start, md.end);
-          return expectedId === parsedAdId.parentMahadashaId;
+          return expectedId === parsedAdId.parentMahadashaId || md.periodId === parsedAdId.parentMahadashaId;
         });
         if (parentExists) {
           return { ok: false, error: 'ANTARDASHA_NOT_CHILD_OF_MAHADASHA' };
@@ -441,7 +598,22 @@ export function resolveSelectedMdAdPeriod(
         end: mahadasha.end
       },
       mahadashaNode: mahadasha,
-      antardashaNode: antardasha
+      antardashaNode: antardasha,
+      identity: {
+        mahadasha: {
+          id: selection.mahadashaId,
+          system: mahadashaIdIsCanonical ? 'CANONICAL_PERIOD_ID' : 'LEGACY_RESOLVER_ID',
+          ...(mahadasha.periodId !== undefined ? { periodId: mahadasha.periodId } : {})
+        },
+        antardasha: {
+          id: selection.antardashaId,
+          system: antardashaIdIsCanonical ? 'CANONICAL_PERIOD_ID' : 'LEGACY_RESOLVER_ID',
+          ...(antardasha.periodId !== undefined ? { periodId: antardasha.periodId } : {}),
+          ...((antardasha.parentPeriodId ?? mahadasha.periodId) !== undefined
+            ? { parentPeriodId: antardasha.parentPeriodId ?? mahadasha.periodId }
+            : {})
+        }
+      }
     }
   };
 }

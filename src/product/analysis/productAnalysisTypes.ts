@@ -250,6 +250,10 @@ export interface ProductSelectableAntardasha {
   readonly planet: string;
   readonly start: string;
   readonly end: string;
+  readonly identitySystem?: 'CANONICAL_PERIOD_ID' | 'LEGACY_RESOLVER_ID';
+  /** Canonical DASHA:V1 producer periodId; period-local, scope externally. */
+  readonly periodId?: string;
+  readonly parentPeriodId?: string;
   readonly valid: boolean;
   readonly diagnostics: readonly string[];
   readonly temporalRelation: ProductTemporalRelation;
@@ -264,6 +268,9 @@ export interface ProductSelectableMahadasha {
   readonly planet: string;
   readonly start: string;
   readonly end: string;
+  readonly identitySystem?: 'CANONICAL_PERIOD_ID' | 'LEGACY_RESOLVER_ID';
+  /** Canonical DASHA:V1 producer periodId; period-local, scope externally. */
+  readonly periodId?: string;
   readonly valid: boolean;
   readonly diagnostics: readonly string[];
   readonly temporalRelation: ProductTemporalRelation;

@@ -359,7 +359,8 @@ export class ProductAnalysisService {
             error === 'AMBIGUOUS_MAHADASHA_ID' ||
             error === 'AMBIGUOUS_ANTARDASHA_ID' ||
             error === 'INVALID_ANALYSIS_AS_OF' ||
-            error === 'INVALID_SELECTED_PERIOD_CONTEXT'
+            error === 'INVALID_SELECTED_PERIOD_CONTEXT' ||
+            error === 'INVALID_DASHA_PERIOD_IDENTITY'
           ) {
             return 'INVALID_SELECTION';
           }
@@ -579,7 +580,8 @@ export class ProductAnalysisService {
         error === 'AMBIGUOUS_MAHADASHA_ID' ||
         error === 'AMBIGUOUS_ANTARDASHA_ID' ||
         error === 'INVALID_ANALYSIS_AS_OF' ||
-        error === 'INVALID_SELECTED_PERIOD_CONTEXT'
+        error === 'INVALID_SELECTED_PERIOD_CONTEXT' ||
+        error === 'INVALID_DASHA_PERIOD_IDENTITY'
       ) {
         return 'INVALID_SELECTION';
       }

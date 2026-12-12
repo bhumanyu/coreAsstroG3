@@ -88,7 +88,11 @@ function makeSelectedPeriodContext(): SelectedPeriodActivationContext {
       end: '2022-01-01T00:00:00.000Z'
     }),
     mahadashaNode,
-    antardashaNode
+    antardashaNode,
+    periodIdentity: {
+      mahadasha: { id: 'md-1', system: 'LEGACY_RESOLVER_ID' as const },
+      antardasha: { id: 'ad-1', system: 'LEGACY_RESOLVER_ID' as const }
+    }
   });
 }
 
@@ -143,7 +147,11 @@ function makeMoonMoonContext(): SelectedPeriodActivationContext {
       end: '2027-01-01T00:00:00.000Z'
     }),
     mahadashaNode,
-    antardashaNode
+    antardashaNode,
+    periodIdentity: {
+      mahadasha: { id: 'md-1', system: 'LEGACY_RESOLVER_ID' as const },
+      antardasha: { id: 'ad-1', system: 'LEGACY_RESOLVER_ID' as const }
+    }
   });
 }
 

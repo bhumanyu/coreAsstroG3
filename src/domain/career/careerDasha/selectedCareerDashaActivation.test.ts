@@ -247,6 +247,10 @@ function makeSelectedPeriod(overrides: Partial<SelectedPeriodActivationContext> 
     }),
     mahadashaNode,
     antardashaNode,
+    periodIdentity: {
+      mahadasha: { id: mahadashaId, system: 'LEGACY_RESOLVER_ID' as const },
+      antardasha: { id: antardashaId, system: 'LEGACY_RESOLVER_ID' as const }
+    },
     ...overrides
   });
 }

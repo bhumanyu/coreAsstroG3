@@ -2,6 +2,7 @@ import type { VimshottariTimeline } from '../../engine/dasha/vimshottari';
 import { AyanamsaType, Planet, ZodiacType } from '../../types';
 import type { PlanetPosition } from '../../types';
 import { resolveFutureDasha } from './resolveFutureDasha';
+import type { ResolvedFutureDashaPeriodIdentity } from './resolveFutureDasha';
 import { getAyanamsaOffset } from '../../engine/astroEngine';
 
 /**
@@ -83,6 +84,12 @@ export interface ForecastWindow {
   readonly mahadashaId: string;
   readonly antardashaId: string;
   readonly pratyantardashaId: string;
+  /**
+   * Canonical DASHA:V1 producer identities passed through from
+   * resolveFutureDasha. Period-local to the source timeline calculation;
+   * scope by a stable chart/analysis identity before cross-run correlation.
+   */
+  readonly periodIdentity?: ResolvedFutureDashaPeriodIdentity;
   /** Reasons at this window's outer edges only; merged internal edges are omitted. */
   readonly boundaryReasons: readonly ForecastBoundaryReason[];
   readonly transitData?: TransitWindowData;
@@ -172,6 +179,7 @@ export function buildForecastWindows(
     const resolved = resolveFutureDasha(timeline, new Date(windowStart), new Date(windowEnd));
     if (!resolved.ok) return { ok: false, error: 'UNRESOLVED_DASHA' };
     const ids = resolved.value.ids;
+    const periodIdentity = resolved.value.periodIdentity;
     const windowStartIso = new Date(windowStart).toISOString();
     const windowEndIso = new Date(windowEnd).toISOString();
     const startReasons = i === 0
@@ -199,6 +207,7 @@ export function buildForecastWindows(
           start: windowStartIso,
           end: windowEndIso,
           ...ids,
+          periodIdentity,
           boundaryReasons: [...startReasons, ...endReasons]
         })
       : undefined;
@@ -209,6 +218,7 @@ export function buildForecastWindows(
         start: windowStartIso,
         end: windowEndIso,
         ...ids,
+        periodIdentity,
         boundaryReasons: Object.freeze([...startReasons, ...endReasons]),
         ...(transitData ? { transitData } : {})
       }));
@@ -226,6 +236,7 @@ export function mergeAdjacentForecastWindows(
     || prior.mahadashaId !== next.mahadashaId
     || prior.antardashaId !== next.antardashaId
     || prior.pratyantardashaId !== next.pratyantardashaId
+    || !samePeriodIdentity(prior.periodIdentity, next.periodIdentity)
     || prior.transitData || next.transitData
     || prior.boundaryReasons.length === 0
     || next.boundaryReasons.length === 0) {
@@ -239,6 +250,18 @@ export function mergeAdjacentForecastWindows(
       next.boundaryReasons[next.boundaryReasons.length - 1]
     ])
   });
+}
+
+function samePeriodIdentity(
+  a: ResolvedFutureDashaPeriodIdentity | undefined,
+  b: ResolvedFutureDashaPeriodIdentity | undefined
+): boolean {
+  if (a === undefined || b === undefined) return a === b;
+  return a.mahadashaPeriodId === b.mahadashaPeriodId &&
+    a.antardashaPeriodId === b.antardashaPeriodId &&
+    a.antardashaParentPeriodId === b.antardashaParentPeriodId &&
+    a.pratyantardashaPeriodId === b.pratyantardashaPeriodId &&
+    a.pratyantardashaParentPeriodId === b.pratyantardashaParentPeriodId;
 }
 
 function parse(value: string | Date): number | undefined {

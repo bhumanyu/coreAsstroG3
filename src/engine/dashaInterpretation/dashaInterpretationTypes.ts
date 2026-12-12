@@ -9,6 +9,7 @@ import {
   PlanetaryStrengthReport
 } from '../../types';
 import { VimshottariTimeline } from '../dasha/vimshottari';
+import type { DashaPeriodIdentityDiagnostic } from '../dasha/dashaPeriodIdentity';
 import { FunctionalRole } from '../functionalNature/functionalRoleTypes';
 import { FunctionalNature } from '../functionalNature/functionalNature';
 import { FunctionalRoleAnalysisReport } from '../functionalNature/functionalRoles';
@@ -143,6 +144,15 @@ export interface DashaPratyantardashaInterpretation {
   readonly lord?: Planet;
   readonly start: string;
   readonly end: string;
+  /**
+   * Canonical producer period identity (DASHA:V1), passed through verbatim
+   * from the Vimshottari timeline. Optional only for backward compatibility
+   * with foreign/hand-built reports; canonical consumers must treat reports
+   * whose nodes lack these fields as legacy-identity reports.
+   */
+  readonly periodId?: string;
+  /** Containing Antardasha canonical periodId. */
+  readonly parentPeriodId?: string;
   readonly natal: DashaPlanetActivation;
   readonly evidence: readonly DashaInterpretationEvidence[];
   readonly confidence: InterpretationConfidence;
@@ -156,6 +166,10 @@ export interface DashaAntardashaInterpretation {
   readonly lord?: Planet;
   readonly start: string;
   readonly end: string;
+  /** Canonical producer period identity (DASHA:V1); see PD/MD notes. */
+  readonly periodId?: string;
+  /** Containing Mahadasha canonical periodId. */
+  readonly parentPeriodId?: string;
   readonly natal: DashaPlanetActivation;
   readonly pratyantardashas: readonly DashaPratyantardashaInterpretation[];
   readonly evidence: readonly DashaInterpretationEvidence[];
@@ -171,6 +185,8 @@ export interface DashaMahadashaInterpretation {
   readonly lord?: Planet;
   readonly start: string;
   readonly end: string;
+  /** Canonical producer period identity (DASHA:V1); see PD/AD notes. */
+  readonly periodId?: string;
   readonly natal: DashaPlanetActivation;
   readonly antardashas: readonly DashaAntardashaInterpretation[];
   readonly evidence: readonly DashaInterpretationEvidence[];
@@ -207,6 +223,14 @@ export interface DashaInterpretationReport {
   readonly confidence: InterpretationConfidence;
   readonly availability?: 'AVAILABLE' | 'UNAVAILABLE';
   readonly diagnostics?: readonly DashaInterpretationDiagnostic[];
+  /**
+   * Producer-reported canonical period-identity diagnostics, propagated
+   * verbatim from VimshottariTimeline.periodIdDiagnostics when non-empty.
+   * Canonical consumers must reject or mark identity unavailable when this
+   * is non-empty; absent means the producer reported no diagnostics (or the
+   * report was built by a non-canonical path).
+   */
+  readonly periodIdDiagnostics?: readonly DashaPeriodIdentityDiagnostic[];
 }
 
 export type DashaInterpretationDiagnostic = 'EMPTY_VIMSHOTTARI_TIMELINE';

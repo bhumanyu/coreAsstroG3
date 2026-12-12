@@ -974,6 +974,8 @@ export function analyzeDashaInterpretation(
           planet: pdLord,
           start: pd.start,
           end: pd.end,
+          periodId: pd.periodId,
+          parentPeriodId: pd.parentPeriodId,
           natal: pdActivation,
           evidence: pdActivation.evidence,
           confidence: computeConfidenceForPlanet(pdLord, input),
@@ -989,6 +991,8 @@ export function analyzeDashaInterpretation(
         planet: adLord,
         start: ad.start,
         end: ad.end,
+        periodId: ad.periodId,
+        parentPeriodId: ad.parentPeriodId,
         natal: adActivation,
         pratyantardashas: Object.freeze(pratyantardashasInterp),
         evidence: adActivation.evidence,
@@ -1006,6 +1010,7 @@ export function analyzeDashaInterpretation(
       planet: mdLord,
       start: md.start,
       end: md.end,
+      periodId: md.periodId,
       natal: mdActivation,
       antardashas: Object.freeze(antardashasInterp),
       evidence: mdActivation.evidence,
@@ -1020,11 +1025,15 @@ export function analyzeDashaInterpretation(
 
   const reportConfidence = computeOverallConfidence(input);
 
+  const periodIdDiagnostics = input.vimshottari.periodIdDiagnostics;
   const report: DashaInterpretationReport = Object.freeze({
     system: DashaSystem.VIMSHOTTARI,
     birthAnchor,
     mahadashas: Object.freeze(mahadashasInterp),
-    confidence: reportConfidence
+    confidence: reportConfidence,
+    ...(periodIdDiagnostics && periodIdDiagnostics.length > 0
+      ? { periodIdDiagnostics }
+      : {})
   });
 
   return report;
@@ -1072,6 +1081,8 @@ export function analyzeActiveDasha(
     planet: pdLord,
     start: activeState.pratyantardasha.start,
     end: activeState.pratyantardasha.end,
+    periodId: activeState.pratyantardasha.periodId,
+    parentPeriodId: activeState.pratyantardasha.parentPeriodId,
     natal: pdActivation,
     evidence: pdActivation.evidence,
     confidence: computeConfidenceForPlanet(pdLord, input),
@@ -1084,6 +1095,8 @@ export function analyzeActiveDasha(
     planet: adLord,
     start: activeState.antardasha.start,
     end: activeState.antardasha.end,
+    periodId: activeState.antardasha.periodId,
+    parentPeriodId: activeState.antardasha.parentPeriodId,
     natal: adActivation,
     pratyantardashas: Object.freeze([pdInterp]),
     evidence: adActivation.evidence,
@@ -1098,6 +1111,7 @@ export function analyzeActiveDasha(
     planet: mdLord,
     start: activeState.mahadasha.start,
     end: activeState.mahadasha.end,
+    periodId: activeState.mahadasha.periodId,
     natal: mdActivation,
     antardashas: Object.freeze([adInterp]),
     evidence: mdActivation.evidence,

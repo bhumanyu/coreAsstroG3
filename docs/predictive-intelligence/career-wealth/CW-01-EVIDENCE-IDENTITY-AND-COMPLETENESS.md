@@ -29,10 +29,10 @@ The conceptual `CanonicalDashaPeriodReference` carries:
 | `level` | Canonical `MD`, `AD`, or `PD`; must match the source node. |
 | `planet` | Actual canonical Dasha lord; do not infer it from labels or other periods. |
 | `start`, `end` | Exact source interval strings; preserve unchanged. |
-| `sourcePeriodId` | Optional pass-through only if the upstream canonical producer supplies it. Never fabricate one. |
-| `parentSourcePeriodId` | Optional pass-through only if supplied and validated against the canonical parent node. Never synthesize one. |
+| `sourcePeriodId` | Pass through the canonical producer `periodId` (`DASHA:V1`) verbatim when the upstream node supplies it. Never fabricate one. The ID is period-local to a single chart calculation and must be scoped by a stable chart/analysis identity before cross-run correlation. |
+| `parentSourcePeriodId` | Pass through the canonical producer `parentPeriodId` when supplied and validated against the canonical parent node. Never synthesize one. |
 
-At the current source baseline, canonical Dasha interpretation nodes expose planet and intervals but no stable `id`. A missing `sourcePeriodId` therefore stays missing. The product layer's encoded selected-period identifier is a selection key, not a source period ID, evidence ID, or rule ID.
+Canonical Dasha interpretation nodes now expose `periodId` (MD/AD/PD) and `parentPeriodId` (AD/PD) minted by the Vimshottari producer under the `DASHA:V1` contract. `periodId` identifies the canonical (unclipped) period, not the emitted clipped interval, and is period-local — it is not globally unique across charts. The product layer's encoded selected-period identifier (`pba-period:...` / legacy `v2|VIMSHOTTARI|...` resolver IDs) is a selection key, not a source period ID, evidence ID, or rule ID. Sookshma/Prana periods carry no canonical identity and must not be treated as canonical period nodes.
 
 ## 3. Dasha evidence reference
 

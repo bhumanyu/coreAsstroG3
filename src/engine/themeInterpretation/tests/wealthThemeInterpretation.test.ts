@@ -54,8 +54,15 @@ describe('Wealth Theme Interpretation Engine', () => {
     planetaryStrength: { strengths: {} } as any,
     dashaInterpretation: {
       current: {
-        mahadasha: { planet: Planet.JUPITER },
-        antardasha: { planet: Planet.VENUS }
+        mahadasha: {
+          planet: Planet.JUPITER,
+          periodId: 'DASHA:V1:MAHADASHA:JUPITER:2020-01-01T00:00:00.000Z:2036-01-01T00:00:00.000Z'
+        },
+        antardasha: {
+          planet: Planet.VENUS,
+          periodId: 'DASHA:V1:ANTARDASHA:VENUS:2020-01-01T00:00:00.000Z:2022-01-01T00:00:00.000Z',
+          parentPeriodId: 'DASHA:V1:MAHADASHA:JUPITER:2020-01-01T00:00:00.000Z:2036-01-01T00:00:00.000Z'
+        }
       }
     } as any,
     natalGrahaDrishti: { aspects: [] } as any
@@ -205,8 +212,15 @@ describe('Wealth Theme Interpretation Engine', () => {
         } as any,
         dashaInterpretation: {
           current: {
-            mahadasha: { planet: Planet.JUPITER },
-            antardasha: { planet: Planet.VENUS }
+            mahadasha: {
+              planet: Planet.JUPITER,
+              periodId: 'DASHA:V1:MAHADASHA:JUPITER:2020-01-01T00:00:00.000Z:2036-01-01T00:00:00.000Z'
+            },
+            antardasha: {
+              planet: Planet.VENUS,
+              periodId: 'DASHA:V1:ANTARDASHA:VENUS:2020-01-01T00:00:00.000Z:2022-01-01T00:00:00.000Z',
+              parentPeriodId: 'DASHA:V1:MAHADASHA:JUPITER:2020-01-01T00:00:00.000Z:2036-01-01T00:00:00.000Z'
+            }
           }
         } as any
       };
@@ -274,8 +288,15 @@ describe('Wealth Theme Interpretation Engine', () => {
         } as any,
         dashaInterpretation: {
           current: {
-            mahadasha: { planet: Planet.JUPITER },
-            antardasha: { planet: Planet.VENUS }
+            mahadasha: {
+              planet: Planet.JUPITER,
+              periodId: 'DASHA:V1:MAHADASHA:JUPITER:2020-01-01T00:00:00.000Z:2036-01-01T00:00:00.000Z'
+            },
+            antardasha: {
+              planet: Planet.VENUS,
+              periodId: 'DASHA:V1:ANTARDASHA:VENUS:2020-01-01T00:00:00.000Z:2022-01-01T00:00:00.000Z',
+              parentPeriodId: 'DASHA:V1:MAHADASHA:JUPITER:2020-01-01T00:00:00.000Z:2036-01-01T00:00:00.000Z'
+            }
           }
         } as any
       };

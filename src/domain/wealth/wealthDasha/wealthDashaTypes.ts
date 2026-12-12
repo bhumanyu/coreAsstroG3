@@ -15,11 +15,19 @@ export type WealthDashaActivationEffect =
 
 export interface WealthDashaCanonicalPeriod {
   /**
-   * Identity is supplied by the canonical Vimshottari producer; never
-   * generated here. Optional only until the producer contract lands; it
-   * becomes required once that contract is implemented.
+   * Canonical producer period identity (DASHA:V1), supplied verbatim by the
+   * Vimshottari producer — never generated here. Required.
+   *
+   * SCOPE: periodId is period-local to a single chart/dasha calculation. It
+   * is only comparable to executions/evidence produced within the same
+   * evaluation scope (one DashaInterpretationReport / analysis run). Callers
+   * persisting or correlating these references across runs must attach a
+   * stable chart/analysis identity themselves; DASHA:V1 deliberately does
+   * not embed one (pending chart-identity contract decision).
    */
-  readonly periodId?: string;
+  readonly periodId: string;
+  /** Containing canonical period identity (AD->MD, PD->AD), when supplied. */
+  readonly parentPeriodId?: string;
   readonly level: WealthDashaPeriodLevel;
   readonly planet: Planet;
   /** Canonical interval strings are passed through verbatim. */

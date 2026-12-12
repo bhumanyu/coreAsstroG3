@@ -41,7 +41,10 @@ describe('Canonical Dasha Period Identity', () => {
       birthDateTime: birthIso,
       moonSiderealLongitude: 312.5
     });
-    const md = timeline.mahadashas[0];
+    // Use a non-clipped Mahadasha: mahadashas[0] is the partial birth-lord MD
+    // whose canonical boundaries precede birth, so its periodId intentionally
+    // differs from the emitted start/end (canonical-period identity).
+    const md = timeline.mahadashas[1];
     const ad = md.antardashas[0];
     const pd = ad.pratyantardashas[0];
 
@@ -251,13 +254,16 @@ describe('Canonical Dasha Period Identity', () => {
   });
 
   it('attaches a diagnostic code on periodId collisions rather than throwing', () => {
+    const mdId = buildDashaPeriodId(
+      'MAHADASHA', Planet.SUN, '2000-01-01T00:00:00.000Z', '2010-01-01T00:00:00.000Z'
+    );
     const duplicated = buildDashaPeriodId(
       'ANTARDASHA', Planet.SUN, '2000-01-01T00:00:00.000Z', '2001-01-01T00:00:00.000Z'
     );
     const diagnostics = collectDashaPeriodIdDiagnostics([
-      { periodId: duplicated, level: 'ANTARDASHA' },
-      { periodId: duplicated, level: 'ANTARDASHA' },
-      { periodId: buildDashaPeriodId('MAHADASHA', Planet.SUN, '2000-01-01T00:00:00.000Z', '2010-01-01T00:00:00.000Z'), level: 'MAHADASHA' }
+      { periodId: mdId, level: 'MAHADASHA' },
+      { periodId: duplicated, level: 'ANTARDASHA', parentPeriodId: mdId },
+      { periodId: duplicated, level: 'ANTARDASHA', parentPeriodId: mdId }
     ]);
     expect(diagnostics).toEqual([
       {
@@ -268,5 +274,92 @@ describe('Canonical Dasha Period Identity', () => {
       }
     ]);
     expect(collectDashaPeriodIdDiagnostics([])).toEqual([]);
+  });
+
+  it('mints canonical-period IDs: full and horizon-clipped timelines share periodIds', () => {
+    const input = { birthDateTime: birthIso, moonSiderealLongitude: 312.5 };
+    const full = calculateVimshottari(input);
+
+    // Clip the horizon mid-way through the first AD of the second Mahadasha.
+    const anchorMd = full.mahadashas[1];
+    const anchorAd = anchorMd.antardashas[0];
+    const until = new Date(
+      (Date.parse(anchorAd.start) + Date.parse(anchorAd.end)) / 2
+    ).toISOString();
+    const clipped = calculateVimshottari({ ...input, until });
+
+    const clippedMd = clipped.mahadashas[clipped.mahadashas.length - 1];
+    expect(clippedMd.planet).toBe(anchorMd.planet);
+    // Canonical-period identity: the horizon-clipped MD keeps the same
+    // periodId as the unclipped canonical period even though its emitted
+    // end is the horizon.
+    expect(clippedMd.end).toBe(until);
+    expect(clippedMd.periodId).toBe(anchorMd.periodId);
+
+    // The same underlying AD keeps the same canonical periodId even though
+    // its emitted interval is clipped at the horizon.
+    const clippedAd = clippedMd.antardashas.find(ad => ad.periodId === anchorAd.periodId);
+    expect(clippedAd).toBeDefined();
+    expect(clippedAd!.end).toBe(until);
+    expect(clippedAd!.parentPeriodId).toBe(anchorMd.periodId);
+    // Proof of canonical (not emitted-interval) semantics: the ID differs
+    // from one minted on the clipped emitted boundaries.
+    expect(clippedAd!.periodId).not.toBe(buildDashaPeriodId(
+      'ANTARDASHA', clippedAd!.planet, clippedAd!.start, clippedAd!.end
+    ));
+  });
+
+  it('reports DASHA_ID_MISSING for missing or empty periodIds', () => {
+    const diagnostics = collectDashaPeriodIdDiagnostics([
+      { periodId: undefined, level: 'MAHADASHA' },
+      { periodId: '  ', level: 'MAHADASHA' },
+      { periodId: buildDashaPeriodId('ANTARDASHA', Planet.SUN, '2000-01-01T00:00:00.000Z', '2001-01-01T00:00:00.000Z'), level: 'ANTARDASHA' }
+    ]);
+    expect(diagnostics).toContainEqual({
+      code: 'DASHA_ID_MISSING',
+      level: 'MAHADASHA',
+      occurrences: 2
+    });
+    expect(diagnostics).toContainEqual({
+      code: 'DASHA_PARENT_ID_MISMATCH',
+      level: 'ANTARDASHA',
+      expectedParentLevel: 'MAHADASHA',
+      reason: 'MISSING_PARENT',
+      periodId: expect.any(String)
+    });
+  });
+
+  it('reports parent-reference mismatches and same-ID-different-level collisions', () => {
+    const mdId = buildDashaPeriodId('MAHADASHA', Planet.SUN, '2000-01-01T00:00:00.000Z', '2010-01-01T00:00:00.000Z');
+    const adId = buildDashaPeriodId('ANTARDASHA', Planet.MOON, '2000-01-01T00:00:00.000Z', '2002-01-01T00:00:00.000Z');
+    const diagnostics = collectDashaPeriodIdDiagnostics([
+      { periodId: mdId, level: 'MAHADASHA' },
+      // parentPeriodId points at an AD-level id, not an emitted MD id.
+      { periodId: adId, level: 'ANTARDASHA', parentPeriodId: adId },
+      // Same canonical string emitted at two different levels.
+      { periodId: mdId, level: 'PRATYANTARDASHA', parentPeriodId: mdId }
+    ]);
+    expect(diagnostics).toContainEqual({
+      code: 'DASHA_ID_LEVEL_COLLISION',
+      periodId: mdId,
+      levels: ['MAHADASHA', 'PRATYANTARDASHA'],
+      occurrences: 2
+    });
+    expect(diagnostics).toContainEqual({
+      code: 'DASHA_PARENT_ID_MISMATCH',
+      level: 'ANTARDASHA',
+      expectedParentLevel: 'MAHADASHA',
+      reason: 'UNMATCHED_PARENT',
+      periodId: adId,
+      parentPeriodId: adId
+    });
+    expect(diagnostics).toContainEqual({
+      code: 'DASHA_PARENT_ID_MISMATCH',
+      level: 'PRATYANTARDASHA',
+      expectedParentLevel: 'ANTARDASHA',
+      reason: 'UNMATCHED_PARENT',
+      periodId: mdId,
+      parentPeriodId: mdId
+    });
   });
 });

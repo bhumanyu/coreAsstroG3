@@ -1,4 +1,5 @@
 import type { DashaInterpretationReport } from '../../dashaInterpretation/dashaInterpretationTypes';
+import { collectDashaPeriodIdDiagnostics, type PeriodIdBearing } from '../../dasha/dashaPeriodIdentity';
 import type { ThemeInterpretationContext } from '../themeInterpretationContext';
 import type { ThemeTimingEvidence } from '../themeInterpretationTypes';
 import type {
@@ -19,9 +20,53 @@ export function toWealthDashaCanonicalPeriods(
   const active = report?.current ?? report?.activePeriods;
   if (!active) return Object.freeze([]);
 
+  // Canonical-identity gate: producer diagnostics or missing/invalid period
+  // identity make the identity state unavailable — emit no canonical periods
+  // rather than correlating unscoped or incomplete identities. Absent nodes
+  // are skipped (never fabricated), matching the previous omission policy.
+  const identityEntries: PeriodIdBearing[] = [];
+  const mdNode = active.mahadasha;
+  const adNode = active.antardasha;
+  const pdNode = active.pratyantardasha;
+  if (mdNode) {
+    identityEntries.push({ periodId: mdNode.periodId, level: 'MAHADASHA' });
+  }
+  if (adNode) {
+    identityEntries.push({
+      periodId: adNode.periodId,
+      level: 'ANTARDASHA',
+      ...(adNode.parentPeriodId !== undefined
+        ? { parentPeriodId: adNode.parentPeriodId }
+        : {})
+    });
+  }
+  if (pdNode) {
+    identityEntries.push({
+      periodId: pdNode.periodId,
+      level: 'PRATYANTARDASHA',
+      ...(pdNode.parentPeriodId !== undefined
+        ? { parentPeriodId: pdNode.parentPeriodId }
+        : {})
+    });
+  }
+  const propagated = report?.periodIdDiagnostics;
+  const identityDiagnostics = (propagated && propagated.length > 0)
+    ? propagated
+    : collectDashaPeriodIdDiagnostics(identityEntries);
+  if (identityDiagnostics.length > 0) {
+    return Object.freeze([]);
+  }
+
   const candidates: readonly {
     readonly level: WealthDashaCanonicalPeriod['level'];
-    readonly node: { readonly planet: WealthDashaCanonicalPeriod['planet']; readonly lord?: WealthDashaCanonicalPeriod['planet']; readonly start: string; readonly end: string } | undefined;
+    readonly node: {
+      readonly planet: WealthDashaCanonicalPeriod['planet'];
+      readonly lord?: WealthDashaCanonicalPeriod['planet'];
+      readonly start: string;
+      readonly end: string;
+      readonly periodId?: string;
+      readonly parentPeriodId?: string;
+    } | undefined;
   }[] = [
     { level: 'MAHADASHA', node: active.mahadasha },
     { level: 'ANTARDASHA', node: active.antardasha },
@@ -30,8 +75,12 @@ export function toWealthDashaCanonicalPeriods(
 
   return Object.freeze(candidates.flatMap(({ level, node }) => {
     const planet = node?.planet ?? node?.lord;
-    if (!node || !planet) return [];
+    if (!node || !planet || typeof node.periodId !== 'string' || node.periodId.trim().length === 0) {
+      return [];
+    }
     return [Object.freeze({
+      periodId: node.periodId,
+      ...(node.parentPeriodId !== undefined ? { parentPeriodId: node.parentPeriodId } : {}),
       level,
       planet,
       start: node.start,

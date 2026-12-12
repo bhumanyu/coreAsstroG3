@@ -338,16 +338,17 @@ describe('evaluateWealthPerPlanetDasha', () => {
   });
 
   it('rejects satisfaction when execution and record both lack canonical period identity', () => {
-    const unidentifiedPeriod: WealthDashaCanonicalPeriod = Object.freeze({
+    const identifiedPeriod: WealthDashaCanonicalPeriod = Object.freeze({
+      periodId: 'canonical-md',
       level: 'MAHADASHA',
       planet: Planet.JUPITER
     });
     const entry = approvedEntry();
     const approval = approvalFor(entry);
-    const execution = executionFor(entry.ruleIds[0], unidentifiedPeriod);
+    const execution = executionFor(entry.ruleIds[0], identifiedPeriod, { periodId: undefined });
     const record = recordFor(execution, { periodId: undefined });
 
-    const [result] = evaluateWealthPerPlanetDasha([unidentifiedPeriod], [], {
+    const [result] = evaluateWealthPerPlanetDasha([identifiedPeriod], [], {
       catalogue: [entry],
       approvalRegistry: [approval],
       ruleExecutions: [execution],
@@ -623,14 +624,15 @@ describe('evaluateWealthPerPlanetDasha', () => {
     expect(result[1].legacyTimingEvidence).toHaveLength(0);
   });
 
-  it('does not synthesize missing period identifiers or intervals', () => {
+  it('does not synthesize missing intervals', () => {
     const period: WealthDashaCanonicalPeriod = {
+      periodId: 'canonical-md',
       level: 'MAHADASHA',
       planet: Planet.JUPITER
     };
     const [result] = evaluateWealthPerPlanetDasha([period]);
     expect(result.period).toEqual(period);
-    expect(result.period.periodId).toBeUndefined();
+    expect(result.period.periodId).toBe('canonical-md');
     expect(result.period.start).toBeUndefined();
     expect(result.period.end).toBeUndefined();
   });

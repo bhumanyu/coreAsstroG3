@@ -7,6 +7,7 @@ import type {
 } from '../../../../engine/dasha/vimshottari';
 import type { ActiveDashaTimingContext } from '../../../../core/analysis';
 import type { ForecastContext } from '../../../../core/analysis';
+import { buildDashaPeriodId } from '../../../../engine/dasha/dashaPeriodIdentity';
 import { calculateCurrentTransitPositions } from '../../../../engine/transitEphemeris';
 import { AyanamsaType } from '../../../../types';
 import { DEFAULT_METHODOLOGY } from '../../../../core/analysis/analysisContextFactory';
@@ -42,16 +43,24 @@ export function createMockActiveDashaState(options?: MockActiveDashaOptions): Ac
   const pdStart = options?.pdStart ?? '2026-05-01T00:00:00Z';
   const pdEnd = options?.pdEnd ?? '2026-08-01T00:00:00Z';
 
+  const mdPeriodId = buildDashaPeriodId('MAHADASHA', mdPlanet, mdStart, mdEnd);
+  const adPeriodId = buildDashaPeriodId('ANTARDASHA', adPlanet, adStart, adEnd);
+  const pdPeriodId = buildDashaPeriodId('PRATYANTARDASHA', pdPlanet, pdStart, pdEnd);
+
   const pratyantardasha: PratyantardashaPeriod = {
     planet: pdPlanet,
     start: pdStart,
-    end: pdEnd
+    end: pdEnd,
+    periodId: pdPeriodId,
+    parentPeriodId: adPeriodId
   };
 
   const antardasha: AntardashaPeriod = {
     planet: adPlanet,
     start: adStart,
     end: adEnd,
+    periodId: adPeriodId,
+    parentPeriodId: mdPeriodId,
     pratyantardashas: [pratyantardasha]
   };
 
@@ -59,6 +68,7 @@ export function createMockActiveDashaState(options?: MockActiveDashaOptions): Ac
     planet: mdPlanet,
     start: mdStart,
     end: mdEnd,
+    periodId: mdPeriodId,
     antardashas: [antardasha]
   };
 
@@ -91,10 +101,32 @@ export function createMockForecastContext(
   const endDate = new Date(target.getTime());
   endDate.setUTCFullYear(endDate.getUTCFullYear() + 20);
   const end = endDate.toISOString();
+  const mdPeriodId = buildDashaPeriodId('MAHADASHA', dasha?.mahadashaPlanet ?? Planet.JUPITER, start, end);
+  const adPeriodId = buildDashaPeriodId('ANTARDASHA', dasha?.antardashaPlanet ?? Planet.SATURN, start, end);
+  const pdPeriodId = buildDashaPeriodId('PRATYANTARDASHA', dasha?.pratyantardashaPlanet ?? Planet.MERCURY, start, end);
   const activeDasha = {
-    mahadasha: { planet: dasha?.mahadashaPlanet ?? Planet.JUPITER, start, end, antardashas: [] },
-    antardasha: { planet: dasha?.antardashaPlanet ?? Planet.SATURN, start, end, pratyantardashas: [] },
-    pratyantardasha: { planet: dasha?.pratyantardashaPlanet ?? Planet.MERCURY, start, end }
+    mahadasha: {
+      planet: dasha?.mahadashaPlanet ?? Planet.JUPITER,
+      start,
+      end,
+      periodId: mdPeriodId,
+      antardashas: []
+    },
+    antardasha: {
+      planet: dasha?.antardashaPlanet ?? Planet.SATURN,
+      start,
+      end,
+      periodId: adPeriodId,
+      parentPeriodId: mdPeriodId,
+      pratyantardashas: []
+    },
+    pratyantardasha: {
+      planet: dasha?.pratyantardashaPlanet ?? Planet.MERCURY,
+      start,
+      end,
+      periodId: pdPeriodId,
+      parentPeriodId: adPeriodId
+    }
   } as ActiveDashaState;
   const asOfIso = target.toISOString();
   return Object.freeze({
@@ -107,6 +139,13 @@ export function createMockForecastContext(
         mahadashaId: 'test-md',
         antardashaId: 'test-ad',
         pratyantardashaId: 'test-pd'
+      }),
+      periodIdentity: Object.freeze({
+        mahadashaPeriodId: mdPeriodId,
+        antardashaPeriodId: adPeriodId,
+        antardashaParentPeriodId: mdPeriodId,
+        pratyantardashaPeriodId: pdPeriodId,
+        pratyantardashaParentPeriodId: adPeriodId
       })
     }),
     transitPositionsAsOfInstant: Object.freeze(calculateCurrentTransitPositions(

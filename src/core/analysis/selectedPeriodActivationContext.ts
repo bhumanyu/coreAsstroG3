@@ -8,9 +8,13 @@ import { DashaSystem } from '../../types';
 import {
   MD_AD_PERIOD_RESOLVER_VERSION,
   resolveSelectedMdAdPeriod,
+  encodeAntardashaId,
+  encodeMahadashaId,
   encodePratyantardashaId,
+  type PeriodIdentityReference,
   type ResolutionError
 } from './selectedMdAdPeriod';
+import { isCanonicalDashaPeriodId } from '../../engine/dasha/dashaPeriodIdentity';
 import {
   parseInstant,
   classifyTemporalRelation,
@@ -79,6 +83,16 @@ export interface SelectedPeriodActivationContext {
   readonly mahadashaNode: DashaMahadashaInterpretation;
   readonly antardashaNode: DashaAntardashaInterpretation;
   readonly pratyantardashaNode?: DashaPratyantardashaInterpretation;
+  /**
+   * Period references recording which identity system each selection ID came
+   * from (canonical DASHA:V1 periodId vs legacy resolver ID) plus the
+   * canonical producer periodId/parentPeriodId passed through from the nodes.
+   */
+  readonly periodIdentity: {
+    readonly mahadasha: PeriodIdentityReference;
+    readonly antardasha: PeriodIdentityReference;
+    readonly pratyantardasha?: PeriodIdentityReference;
+  };
 }
 
 export type SelectedPeriodActivationContextResult =
@@ -157,16 +171,37 @@ export function createSelectedPeriodActivationContext(
     return resolved;
   }
 
-  const { interval, mahadasha, mahadashaNode, antardashaNode } = resolved.value;
+  const { interval, mahadasha, mahadashaNode, antardashaNode, identity } = resolved.value;
+
+  // Legacy PD resolver IDs embed the parent AD identifier, which may be the
+  // selection ID, the legacy resolver ID, or the canonical periodId depending
+  // on which identity system the caller used. Accept canonical PD periodIds
+  // directly and legacy IDs under any known parent reference.
+  const mahadashaLegacyId = encodeMahadashaId(
+    mahadashaNode.planet,
+    mahadashaNode.start,
+    mahadashaNode.end
+  );
+  const antardashaLegacyId = encodeAntardashaId(
+    antardashaNode.planet,
+    antardashaNode.start,
+    antardashaNode.end,
+    mahadashaLegacyId
+  );
+  const antardashaParentCandidates = Array.from(new Set(
+    [input.selection.antardashaId, antardashaLegacyId, antardashaNode.periodId]
+      .filter((id): id is string => typeof id === 'string' && id.length > 0)
+  ));
   const pratyantardashaNode = input.selection.pratyantardashaId
-    ? antardashaNode.pratyantardashas.find((pd) =>
-        encodePratyantardashaId(
-          pd.planet,
-          pd.start,
-          pd.end,
-          input.selection.antardashaId
-        ) === input.selection.pratyantardashaId
-      )
+    ? antardashaNode.pratyantardashas.find((pd) => {
+        if (isCanonicalDashaPeriodId(input.selection.pratyantardashaId)) {
+          return pd.periodId === input.selection.pratyantardashaId;
+        }
+        return antardashaParentCandidates.some(
+          (parentId) => encodePratyantardashaId(pd.planet, pd.start, pd.end, parentId) ===
+            input.selection.pratyantardashaId
+        );
+      })
     : undefined;
   if (input.selection.pratyantardashaId && !pratyantardashaNode) {
     return { ok: false, error: 'INVALID_SELECTED_PERIOD' };
@@ -184,6 +219,21 @@ export function createSelectedPeriodActivationContext(
 
   const mahadashaId = input.selection.mahadashaId;
   const antardashaId = input.selection.antardashaId;
+  const pratyantardashaIdentity: PeriodIdentityReference | undefined =
+    pratyantardashaNode && input.selection.pratyantardashaId
+      ? {
+          id: input.selection.pratyantardashaId,
+          system: isCanonicalDashaPeriodId(input.selection.pratyantardashaId)
+            ? 'CANONICAL_PERIOD_ID'
+            : 'LEGACY_RESOLVER_ID',
+          ...(pratyantardashaNode.periodId !== undefined
+            ? { periodId: pratyantardashaNode.periodId }
+            : {}),
+          ...((pratyantardashaNode.parentPeriodId ?? antardashaNode.periodId) !== undefined
+            ? { parentPeriodId: pratyantardashaNode.parentPeriodId ?? antardashaNode.periodId }
+            : {})
+        }
+      : undefined;
   const value: SelectedPeriodActivationContext = {
     contextVersion: SELECTED_PERIOD_CONTEXT_VERSION,
     dashaSystem: DashaSystem.VIMSHOTTARI,
@@ -209,7 +259,12 @@ export function createSelectedPeriodActivationContext(
     }),
     mahadashaNode,
     antardashaNode,
-    ...(pratyantardashaNode ? { pratyantardashaNode } : {})
+    ...(pratyantardashaNode ? { pratyantardashaNode } : {}),
+    periodIdentity: {
+      mahadasha: identity.mahadasha,
+      antardasha: identity.antardasha,
+      ...(pratyantardashaIdentity ? { pratyantardasha: pratyantardashaIdentity } : {})
+    }
   };
 
   return { ok: true, value: Object.freeze(value) };
