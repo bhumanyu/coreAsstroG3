@@ -152,6 +152,15 @@ export const ROUTES: readonly RouteMetadata[] = [
     devOnly: false
   },
   {
+    path: '/workspace',
+    page: 'workspace',
+    title: 'workspace',
+    breadcrumbLabel: 'workspace',
+    navigationGroup: 'settings',
+    requiresChart: false,
+    devOnly: false
+  },
+  {
     path: '/ai',
     page: 'ai',
     title: 'ai',

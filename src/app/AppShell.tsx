@@ -274,6 +274,7 @@ export const AppShellContent: React.FC<AppShellContentProps> = ({
           onRetry={handleLifeAnalysisRetry}
           onRetryDashaTiming={controller.retryDashaTiming}
           onSelectPeriod={controller.selectPeriod}
+          onOpenProfile={(details) => handleSaveBirthDetails(details, 'analyze')}
         />
       </main>
 

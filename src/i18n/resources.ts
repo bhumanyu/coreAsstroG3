@@ -131,6 +131,26 @@ export const resources = {
         exported: 'Exported saved profiles to a JSON file. The file contains the birth details in those profiles; store it securely.',
         exportFailed: 'The browser could not create the profile export file. Your saved profiles are unchanged.',
         imported: 'Imported {{importedCount}} profile(s); skipped {{skippedCount}}; renamed {{renamedCount}} duplicate(s).'
+      },
+      workspace: {
+        title: 'Chart Workspace',
+        description: 'Open, activate, and compare your saved charts side by side.',
+        open: 'Open',
+        setActive: 'Set active',
+        active: 'Active',
+        compareA: 'Compare A',
+        compareB: 'Compare B',
+        compareTitle: 'Compare birth details',
+        field: 'Field',
+        slotA: 'Chart A',
+        slotB: 'Chart B',
+        fields: {
+          name: 'Name',
+          placeOfBirth: 'Place of birth',
+          dateTimeStr: 'Date & time',
+          timeZone: 'Timezone',
+          ayanamsa: 'Ayanamsa'
+        }
       }
     },
     dashboard: {
@@ -2673,6 +2693,7 @@ export const resources = {
       nakshatras: 'Nakshatra Explorer',
       relationships: 'Natural Relationships',
       validator: 'Research Lab',
+      workspace: 'Chart Workspace',
       researchLab: {
         title: 'Research Lab',
         description: 'Experimental chart tools and the golden-vector validation suite.'
@@ -3018,6 +3039,26 @@ export const resources = {
         exported: 'सहेजी गई प्रोफ़ाइलें JSON फ़ाइल में निर्यात की गईं। फ़ाइल में उनकी जन्म जानकारी है; इसे सुरक्षित रखें।',
         exportFailed: 'ब्राउज़र प्रोफ़ाइल निर्यात फ़ाइल नहीं बना सका। आपकी सहेजी गई प्रोफ़ाइलें अपरिवर्तित हैं।',
         imported: '{{importedCount}} प्रोफ़ाइलें आयात की गईं; {{skippedCount}} छोड़ी गईं; {{renamedCount}} दोहरावों के नाम बदले गए।'
+      },
+      workspace: {
+        title: 'कुंडली कार्यस्थान',
+        description: 'अपनी सहेजी गई कुंडलियाँ खोलें, सक्रिय करें और साथ-साथ तुलना करें।',
+        open: 'खोलें',
+        setActive: 'सक्रिय करें',
+        active: 'सक्रिय',
+        compareA: 'तुलना A',
+        compareB: 'तुलना B',
+        compareTitle: 'जन्म विवरणों की तुलना',
+        field: 'क्षेत्र',
+        slotA: 'कुंडली A',
+        slotB: 'कुंडली B',
+        fields: {
+          name: 'नाम',
+          placeOfBirth: 'जन्म स्थान',
+          dateTimeStr: 'तिथि और समय',
+          timeZone: 'समय क्षेत्र',
+          ayanamsa: 'अयनांश'
+        }
       }
     },
     dashboard: {
@@ -5560,6 +5601,7 @@ export const resources = {
       nakshatras: 'नक्षत्र परिचय',
       relationships: 'ग्रहों के प्राकृतिक संबंध',
       validator: 'शोध प्रयोगशाला',
+      workspace: 'कुंडली कार्यस्थान',
       researchLab: {
         title: 'शोध प्रयोगशाला',
         description: 'प्रायोगिक कुंडली टूल और स्वर्ण-सुत्र सत्यापन समूह।'

@@ -9,6 +9,7 @@
 import React, { Suspense, lazy } from 'react';
 import { Compass, Sun, Moon, Sparkles, FlaskConical } from 'lucide-react';
 import type { AppState } from './AppState';
+import type { BirthDetails } from '../types';
 import type { AppPage, ResearchPage } from './navigation/navigationTypes';
 import { RESEARCH_NAVIGATION } from './navigation/navigation';
 import { LifeAnalysisPage } from '../components/lifeAnalysis/LifeAnalysisPage';
@@ -31,6 +32,7 @@ import { HomePage } from '../components/home/HomePage';
 import { buildBirthContext } from './birthContext';
 import { NoChartEmptyState } from '../components/NoChartEmptyState';
 import { ResearchLabHub } from '../components/ResearchLabHub';
+import { ChartWorkspacePage } from '../pages/ChartWorkspacePage';
 import { evaluateRouteGuard, isDevBuild } from './routing/routeGuards';
 import { getRouteForPage, matchRoute } from './routing/routes';
 import { getLastVisitedPath } from './routing/useAppRouter';
@@ -63,6 +65,8 @@ export interface ProductPageRouterProps {
   readonly onRetry: () => void;
   readonly onRetryDashaTiming?: () => Promise<void>;
   readonly onSelectPeriod?: (mahadashaId: string, antardashaId: string) => Promise<void>;
+  /** UX-18: opens a saved profile's birth details as the active chart. */
+  readonly onOpenProfile?: (birthDetails: BirthDetails) => void;
 }
 
 export const ResearchToolsPanel: React.FC<{
@@ -114,7 +118,8 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
   onOpenBirthForm,
   onRetry,
   onRetryDashaTiming,
-  onSelectPeriod
+  onSelectPeriod,
+  onOpenProfile
 }) => {
   const { t } = useTranslation('navigation');
   const { t: tAstrology } = useTranslation('astrology');
@@ -214,6 +219,9 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
           onNavigate={onNavigate}
         />
       );
+
+    case 'workspace':
+      return <ChartWorkspacePage onOpenProfile={onOpenProfile} />;
 
     case 'detailed':
       if (!horoscope) {

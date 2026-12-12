@@ -68,7 +68,7 @@ export const SIDEBAR_NAV_GROUPS: readonly SidebarNavGroup[] = [
   {
     id: 'settings',
     labelKey: 'groups.settings',
-    items: []
+    items: [item('workspace')]
   }
 ];
 
