@@ -18,7 +18,10 @@ import type {
 import type { CareerPlanetaryConditionAssessment } from '../careerPlanetaryCondition';
 import type { CareerDashaExpressionAnalysisStatus } from './careerDashaActivationTypes';
 import type { CareerDashaPeriodReason } from './careerDashaPeriodStatement';
-import type { CanonicalDashaPeriodId } from '../../../engine/dasha/dashaPeriodIdentity';
+import type {
+  CanonicalDashaPeriodId,
+  DashaPeriodIdentityState
+} from '../../../engine/dasha/dashaPeriodIdentity';
 
 import {
   Planet
@@ -176,6 +179,12 @@ export interface CareerDashaCanonicalPeriod {
  * Aggregates MD/AD/PD periods and evidence into a frozen immutable result.
  */
 export interface CareerDashaCanonicalAnalysis {
+  /**
+   * Selected-path node identity verdict only; absent on current-path analysis.
+   * The report-level validator verdict and completeness are intentionally not
+   * surfaced here yet; propagation to C9/C11 output is deferred to PR-3 or later.
+   */
+  readonly periodIdentityState?: DashaPeriodIdentityState;
   readonly overallEffect: CareerDashaCanonicalEffect | null;
   readonly overallDirection: ReasoningDirection;
   readonly overallStrength: DomainStrength;

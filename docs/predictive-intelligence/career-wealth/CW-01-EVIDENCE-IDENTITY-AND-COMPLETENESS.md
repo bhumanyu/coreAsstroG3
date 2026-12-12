@@ -44,6 +44,12 @@ A report may declare `periodIdentityScope: 'PARTIAL'` for a deliberately partial
 
 `WealthDashaCanonicalPeriod.periodId`, `WealthDashaRuleExecution.periodId`, and `WealthDashaEvidenceRecord.periodId`/`timing.periodId` are typed as the branded `CanonicalDashaPeriodId` (DASHA:V1 only) and re-checked at runtime by `isCanonicalDashaPeriodId` inside the evaluator. Legacy resolver IDs are never accepted as evidence provenance. The Wealth adapter emits canonical periods only for `CANONICAL` reports (including declared-partial consistent reports) whose `reportCompleteness` is `COMPLETE`; `INCOMPLETE` reports emit nothing and surface `WEALTH_DASHA_REPORT_INCOMPLETE` so no assessments are produced. `INVALID` reports surface `WEALTH_DASHA_INCOMPLETE_HIERARCHY` or `WEALTH_DASHA_PERIOD_IDENTITY_INVALID` via `WealthThemeInterpretationMetadata.dashaPeriodIdentityDiagnostics`, and declared partial emissions are marked `WEALTH_DASHA_PARTIAL_HIERARCHY_DECLARED`.
 
+### 2.3 Career report-verdict propagation
+
+The Career selected-period analysis exposes `periodIdentityState` for its selected nodes (`CANONICAL`, `LEGACY`, or `INVALID`). This is the selected-node validation result, not the full-report validator verdict.
+
+The current C9 path gates identity pass-through on both `validateDashaReportPeriodIdentity().state` and `.reportCompleteness`, but currently discards those report-level verdicts after gating. Surfacing both values on Career analysis output is a CW-01B acceptance item deferred to the C9/C11 integration PR (PR-3 or later). PR-1 period-ID pass-through must not be treated as completing report-verdict propagation or the full identity contract.
+
 ## 3. Dasha evidence reference
 
 The conceptual `DashaEvidenceReference` carries:

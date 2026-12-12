@@ -285,6 +285,41 @@ function makeCanonicalActiveDashaHoroscope(): Horoscope {
   });
 }
 
+function makeActiveDashaHoroscopeWithoutPd(declaredPartial: boolean): Horoscope {
+  const horoscope = makeCanonicalActiveDashaHoroscope();
+  const report = horoscope.dashaInterpretation;
+  const active = report?.current;
+  if (!report || !active) {
+    throw new Error('Expected canonical active Dasha timing in the fixture.');
+  }
+
+  const antardasha = Object.freeze({
+    ...active.antardasha,
+    pratyantardashas: Object.freeze([])
+  });
+  const mahadasha = Object.freeze({
+    ...active.mahadasha,
+    antardashas: Object.freeze([antardasha])
+  });
+  const current = Object.freeze({
+    ...active,
+    mahadasha,
+    antardasha,
+    pratyantardasha: undefined
+  });
+
+  return Object.freeze({
+    ...horoscope,
+    dashaInterpretation: Object.freeze({
+      ...report,
+      mahadashas: Object.freeze([mahadasha]),
+      current,
+      activePeriods: undefined,
+      ...(declaredPartial ? { periodIdentityScope: 'PARTIAL' as const } : {})
+    })
+  } as Horoscope);
+}
+
 function makeHoroscopeWithPartialDasha(): Horoscope {
   const horoscope = calculateHoroscope(CANONICAL_BIRTH_DETAILS);
   // Add mock Dasha timing with missing planet for testing
@@ -523,6 +558,58 @@ function makeSelectedPeriod(overrides: Partial<SelectedPeriodActivationContext> 
   });
 }
 
+function makeSelectedPeriodWithCanonicalIds(options: {
+  readonly mdPeriodId?: string;
+  readonly adPeriodId?: string;
+} = {}): SelectedPeriodActivationContext {
+  const selectedPeriod = makeSelectedPeriod();
+  const mdStart = '2020-01-01T00:00:00.000Z';
+  const mdEnd = '2025-01-01T00:00:00.000Z';
+  const adStart = '2020-01-01T00:00:00.000Z';
+  const adEnd = '2022-01-01T00:00:00.000Z';
+  const mdPeriodId = options.mdPeriodId ?? buildDashaPeriodId(
+    'MAHADASHA',
+    selectedPeriod.mahadashaNode.planet,
+    mdStart,
+    mdEnd
+  );
+  const adPeriodId = options.adPeriodId ?? buildDashaPeriodId(
+    'ANTARDASHA',
+    selectedPeriod.antardashaNode.planet,
+    adStart,
+    adEnd
+  );
+
+  return Object.freeze({
+    ...selectedPeriod,
+    interval: Object.freeze({ start: adStart, end: adEnd }),
+    mahadasha: Object.freeze({ ...selectedPeriod.mahadasha, start: mdStart, end: mdEnd }),
+    antardasha: Object.freeze({ ...selectedPeriod.antardasha, start: adStart, end: adEnd }),
+    mahadashaNode: Object.freeze({
+      ...selectedPeriod.mahadashaNode,
+      start: mdStart,
+      end: mdEnd,
+      periodId: mdPeriodId
+    }),
+    antardashaNode: Object.freeze({
+      ...selectedPeriod.antardashaNode,
+      start: adStart,
+      end: adEnd,
+      periodId: adPeriodId,
+      parentPeriodId: mdPeriodId
+    }),
+    periodIdentity: {
+      ...selectedPeriod.periodIdentity,
+      mahadasha: { ...selectedPeriod.periodIdentity.mahadasha, periodId: mdPeriodId },
+      antardasha: {
+        ...selectedPeriod.periodIdentity.antardasha,
+        periodId: adPeriodId,
+        parentPeriodId: mdPeriodId
+      }
+    }
+  });
+}
+
 describe('C9 Dasha Integration', () => {
   it('preserves canonical active-chain period IDs and parent IDs verbatim', () => {
     const horoscope = makeCanonicalActiveDashaHoroscope();
@@ -587,6 +674,34 @@ describe('C9 Dasha Integration', () => {
     expect(result.ad).not.toHaveProperty('parentPeriodId');
     expect(result.pd).not.toHaveProperty('periodId');
     expect(result.pd).not.toHaveProperty('parentPeriodId');
+  });
+
+  it('allows missing PD identity only for a complete declared-partial report', () => {
+    const partialHoroscope = makeActiveDashaHoroscopeWithoutPd(true);
+    const partialCurrent = partialHoroscope.dashaInterpretation?.current;
+    if (!partialCurrent) {
+      throw new Error('Expected partial active Dasha timing in the fixture.');
+    }
+
+    const partialResult = buildCareerDashaAnalysis(makeInput({
+      dashaInterpretation: partialHoroscope.dashaInterpretation
+    }));
+
+    expect(partialResult.md.periodId).toBe(partialCurrent.mahadasha.periodId);
+    expect(partialResult.ad.periodId).toBe(partialCurrent.antardasha.periodId);
+    expect(partialResult.ad.parentPeriodId).toBe(partialCurrent.mahadasha.periodId);
+    expect(partialResult.pd).not.toHaveProperty('periodId');
+    expect(partialResult.pd).not.toHaveProperty('parentPeriodId');
+
+    const fullHoroscope = makeActiveDashaHoroscopeWithoutPd(false);
+    const fullResult = buildCareerDashaAnalysis(makeInput({
+      dashaInterpretation: fullHoroscope.dashaInterpretation
+    }));
+
+    expect(fullResult.md).not.toHaveProperty('periodId');
+    expect(fullResult.ad).not.toHaveProperty('periodId');
+    expect(fullResult.ad).not.toHaveProperty('parentPeriodId');
+    expect(fullResult.pd).not.toHaveProperty('periodId');
   });
 
   describe('Test 1: MD primary / AD modifier / PD refinement roles', () => {
@@ -1836,47 +1951,15 @@ describe('C9 Dasha Integration', () => {
       expect(result.md).not.toHaveProperty('periodId');
       expect(result.ad).not.toHaveProperty('periodId');
       expect(result.md.periodId).not.toBe(selectedPeriod.selectedPeriodId);
+      expect(result.periodIdentityState).toBe('LEGACY');
     });
 
     it('carries selected node identities without using the selected-period key', () => {
       const input = makeInput();
       const selectedPeriod = makeSelectedPeriod();
-      const mdPeriodId = buildDashaPeriodId(
-        'MAHADASHA',
-        selectedPeriod.mahadashaNode.planet,
-        '2020-01-01T00:00:00.000Z',
-        '2025-01-01T00:00:00.000Z'
-      );
-      const adPeriodId = buildDashaPeriodId(
-        'ANTARDASHA',
-        selectedPeriod.antardashaNode.planet,
-        '2020-01-01T00:00:00.000Z',
-        '2022-01-01T00:00:00.000Z'
-      );
-      const canonicalSelectedPeriod = Object.freeze({
-        ...selectedPeriod,
-        mahadashaNode: Object.freeze({
-          ...selectedPeriod.mahadashaNode,
-          periodId: mdPeriodId
-        }),
-        antardashaNode: Object.freeze({
-          ...selectedPeriod.antardashaNode,
-          periodId: adPeriodId,
-          parentPeriodId: mdPeriodId
-        }),
-        periodIdentity: {
-          ...selectedPeriod.periodIdentity,
-          mahadasha: {
-            ...selectedPeriod.periodIdentity.mahadasha,
-            periodId: mdPeriodId
-          },
-          antardasha: {
-            ...selectedPeriod.periodIdentity.antardasha,
-            periodId: adPeriodId,
-            parentPeriodId: mdPeriodId
-          }
-        }
-      });
+      const canonicalSelectedPeriod = makeSelectedPeriodWithCanonicalIds();
+      const mdPeriodId = canonicalSelectedPeriod.mahadashaNode.periodId;
+      const adPeriodId = canonicalSelectedPeriod.antardashaNode.periodId;
 
       const result = buildSelectedCareerDashaCanonicalAnalysis({
         ...input,
@@ -1891,7 +1974,45 @@ describe('C9 Dasha Integration', () => {
       expect(result.md.periodId).not.toBe(selectedPeriod.selectedPeriodId);
       expect(result.md).not.toHaveProperty('parentPeriodId');
       expect(result.ad.periodId).toBe(adPeriodId);
-      expect(result.ad.parentPeriodId).toBe(mdPeriodId);
+      expect(result.ad.parentPeriodId).toBe(canonicalSelectedPeriod.mahadashaNode.periodId);
+      expect(result.periodIdentityState).toBe('CANONICAL');
+      expect(result.pd).not.toHaveProperty('periodId');
+    });
+
+    it.each([
+      ['planet mismatch', () => {
+        const wrongMdPeriodId = buildDashaPeriodId(
+          'MAHADASHA',
+          Planet.MOON,
+          '2020-01-01T00:00:00.000Z',
+          '2025-01-01T00:00:00.000Z'
+        );
+        return makeSelectedPeriodWithCanonicalIds({ mdPeriodId: wrongMdPeriodId });
+      }],
+      ['interval mismatch', () => {
+        const wrongAdPeriodId = buildDashaPeriodId(
+          'ANTARDASHA',
+          Planet.JUPITER,
+          '2020-01-01T00:00:00.000Z',
+          '2023-01-01T00:00:00.000Z'
+        );
+        return makeSelectedPeriodWithCanonicalIds({ adPeriodId: wrongAdPeriodId });
+      }]
+    ])('rejects selected identity with a valid-format %s', (_case, makeInvalidSelectedPeriod) => {
+      const selectedPeriod = makeInvalidSelectedPeriod();
+      const result = buildSelectedCareerDashaCanonicalAnalysis({
+        ...makeInput(),
+        selectedPeriod
+      });
+
+      if (!result) {
+        throw new Error('Expected result to be defined');
+      }
+
+      expect(result.periodIdentityState).toBe('INVALID');
+      expect(result.md).not.toHaveProperty('periodId');
+      expect(result.ad).not.toHaveProperty('periodId');
+      expect(result.ad).not.toHaveProperty('parentPeriodId');
     });
 
     it('PD explicitly unavailable (planet undefined, INSUFFICIENT_DATA)', () => {

@@ -69,6 +69,7 @@ Each proposal carries the following record fields:
 ### CW01-DR-05 — Evidence and period identity
 
 - **Proposal:** Separate canonical period reference, semantic identity, source occurrence identity, and actual rule identity/version. Preserve optional source period and parent IDs only when supplied upstream. Generated C9 keys are not source occurrence IDs or rule IDs.
+- **Engineering follow-up:** Selected Career analysis reports its selected-node identity state. Current-path report-verdict propagation (`state` and `reportCompleteness`) remains a CW-01B acceptance item deferred to the C9/C11 integration PR (PR-3 or later); period-ID pass-through alone does not complete this identity contract.
 - **Basis:** CW-00 v1.1.0 §4; [CW-01A](CW-01-SOURCE-AUDIT.md) §3; [Evidence Identity and Completeness](CW-01-EVIDENCE-IDENTITY-AND-COMPLETENESS.md) §§1–4.
 - **Rejected alternatives (proposal):** fabricating period/evidence/rule/root IDs; using generated IDs as rule IDs; merging distinct occurrences; deriving links by parsing strings.
 - **Owner/date/reference/version/SHA:** Domain Owners and Architecture Owner (individuals pending); proposed 2026-12-05; `CW01-DR-05`; CW-01 v0.2.0; candidate SHA pending.

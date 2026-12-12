@@ -388,3 +388,9 @@ Three corrections, all confined to `src/domain/career/careerDasha/` and `src/eng
 | New PR/workflows, owner approval, predictive validation | **NOT_RUN / OUT OF SCOPE.** |
 
 These results validate provenance merging and diagnostics only. No classification, direction, effect, calculation, linkage rule, or approval behavior was changed.
+
+## 11. CW-01B acceptance item — Career report-verdict propagation
+
+The current C9 path gates period-ID pass-through on the shared report validator's `state` and `reportCompleteness`, but discards those report-level verdicts after the gate. Career selected-period output now reports `periodIdentityState` for its selected nodes; this is not the full-report validator verdict.
+
+**Deferred to the C9/C11 integration PR (PR-3 or later):** expose both report-level `state` and `reportCompleteness` on the Career analysis output, with regressions for `CANONICAL`, `LEGACY`, `INVALID`, and incomplete reports. Until that acceptance item lands, PR-1 period-ID pass-through does not complete the CW-01B identity contract.

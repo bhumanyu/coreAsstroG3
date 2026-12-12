@@ -440,38 +440,54 @@ function buildCareerDashaActivationContext(
       return undefined;
     }
 
-    const identityState = validateDashaReportPeriodIdentity(dashaReport).state;
-    const mdPeriodId = asCanonicalDashaPeriodIdForLevel(
+    const identityValidation = validateDashaReportPeriodIdentity(dashaReport);
+    const mdPeriodId = asCanonicalDashaPeriodIdForNode(
       currentDasha.mahadasha.periodId,
-      'MAHADASHA'
+      'MAHADASHA',
+      currentDasha.mahadasha
     );
-    const adPeriodId = asCanonicalDashaPeriodIdForLevel(
+    const adPeriodId = asCanonicalDashaPeriodIdForNode(
       currentDasha.antardasha.periodId,
-      'ANTARDASHA'
+      'ANTARDASHA',
+      currentDasha.antardasha
     );
-    const pdPeriodId = asCanonicalDashaPeriodIdForLevel(
-      currentDasha.pratyantardasha.periodId,
-      'PRATYANTARDASHA'
+    const pdNode = currentDasha.pratyantardasha;
+    const pdPeriodId = asCanonicalDashaPeriodIdForNode(
+      pdNode?.periodId,
+      'PRATYANTARDASHA',
+      pdNode
     );
     const adParentPeriodId = asCanonicalDashaPeriodId(currentDasha.antardasha.parentPeriodId);
-    const pdParentPeriodId = asCanonicalDashaPeriodId(currentDasha.pratyantardasha.parentPeriodId);
+    const pdParentPeriodId = asCanonicalDashaPeriodId(pdNode?.parentPeriodId);
     const hasMahadashaParent = Object.prototype.hasOwnProperty.call(
       currentDasha.mahadasha,
       'parentPeriodId'
     );
-    const canonicalIdentity = identityState === 'CANONICAL' &&
+    const declaredPartialWithoutPd = dashaReport?.periodIdentityScope === 'PARTIAL' && !pdNode;
+    const canonicalIdentity = identityValidation.state === 'CANONICAL' &&
+      identityValidation.reportCompleteness === 'COMPLETE' &&
       !hasMahadashaParent &&
       mdPeriodId !== undefined &&
       adPeriodId !== undefined &&
-      pdPeriodId !== undefined &&
       adParentPeriodId === mdPeriodId &&
-      pdParentPeriodId === adPeriodId
-      ? { mdPeriodId, adPeriodId, pdPeriodId, adParentPeriodId, pdParentPeriodId }
+      (pdNode
+        ? pdPeriodId !== undefined && pdParentPeriodId === adPeriodId
+        : declaredPartialWithoutPd)
+      ? {
+          mdPeriodId,
+          adPeriodId,
+          adParentPeriodId,
+          ...(pdPeriodId !== undefined && pdParentPeriodId !== undefined
+            ? { pdPeriodId, pdParentPeriodId }
+            : {})
+        }
       : undefined;
 
     // Extract timing from current Dasha
     // Preserve identity and planet + start + end verbatim from upstream source.
     // These should come from engine/dasha/vimshottari.ts getActiveDasha() output.
+    // A declared-partial, complete report may omit PD; a full report missing PD
+    // fails validation/completeness and must not carry even its MD/AD identities.
     mdTiming = Object.freeze({
       ...(canonicalIdentity ? { periodId: canonicalIdentity.mdPeriodId } : {}),
       planet: currentDasha.mahadasha?.planet,
@@ -492,15 +508,16 @@ function buildCareerDashaActivationContext(
     });
 
     pdTiming = Object.freeze({
-      ...(canonicalIdentity
+      ...(canonicalIdentity?.pdPeriodId !== undefined &&
+          canonicalIdentity.pdParentPeriodId !== undefined
         ? {
             periodId: canonicalIdentity.pdPeriodId,
             parentPeriodId: canonicalIdentity.pdParentPeriodId
           }
         : {}),
-      planet: currentDasha.pratyantardasha?.planet,
-      start: currentDasha.pratyantardasha?.start,
-      end: currentDasha.pratyantardasha?.end
+      planet: pdNode?.planet,
+      start: pdNode?.start,
+      end: pdNode?.end
     });
   }
 
@@ -803,12 +820,27 @@ function buildCanonicalPeriod(
   });
 }
 
-function asCanonicalDashaPeriodIdForLevel(
+function asCanonicalDashaPeriodIdForNode(
   value: unknown,
-  level: 'MAHADASHA' | 'ANTARDASHA' | 'PRATYANTARDASHA'
+  level: 'MAHADASHA' | 'ANTARDASHA' | 'PRATYANTARDASHA',
+  node: { readonly planet: string; readonly start: string; readonly end: string } | undefined
 ): ReturnType<typeof asCanonicalDashaPeriodId> {
   const periodId = asCanonicalDashaPeriodId(value);
-  return periodId?.startsWith(`DASHA:V1:${level}:`) ? periodId : undefined;
+  if (!periodId?.startsWith(`DASHA:V1:${level}:`) || !node) return undefined;
+
+  const identity = periodId.slice(`DASHA:V1:${level}:`.length);
+  const planetEnd = identity.indexOf(':');
+  if (planetEnd <= 0) return undefined;
+  const planet = identity.slice(0, planetEnd);
+  const timestamps = identity.slice(planetEnd + 1);
+  const separator = timestamps.search(/:\d{4}-\d{2}-\d{2}T/);
+  if (separator <= 0 || separator === timestamps.length - 1) return undefined;
+  const start = timestamps.slice(0, separator);
+  const end = timestamps.slice(separator + 1);
+
+  return planet === node.planet && start === node.start && end === node.end
+    ? periodId
+    : undefined;
 }
 
 function getSelectedTimingIdentity(
@@ -825,12 +857,21 @@ function getSelectedTimingIdentity(
       readonly pdParentPeriodId?: NonNullable<ReturnType<typeof asCanonicalDashaPeriodId>>;
     }
   | { readonly state: 'LEGACY' | 'INVALID' } {
-  const mdPeriodId = asCanonicalDashaPeriodIdForLevel(mahadashaNode.periodId, 'MAHADASHA');
-  const adPeriodId = asCanonicalDashaPeriodIdForLevel(antardashaNode.periodId, 'ANTARDASHA');
+  const mdPeriodId = asCanonicalDashaPeriodIdForNode(
+    mahadashaNode.periodId,
+    'MAHADASHA',
+    mahadashaNode
+  );
+  const adPeriodId = asCanonicalDashaPeriodIdForNode(
+    antardashaNode.periodId,
+    'ANTARDASHA',
+    antardashaNode
+  );
   const adParentPeriodId = asCanonicalDashaPeriodId(antardashaNode.parentPeriodId);
-  const pdPeriodId = asCanonicalDashaPeriodIdForLevel(
+  const pdPeriodId = asCanonicalDashaPeriodIdForNode(
     pratyantardashaNode?.periodId,
-    'PRATYANTARDASHA'
+    'PRATYANTARDASHA',
+    pratyantardashaNode
   );
   const pdParentPeriodId = asCanonicalDashaPeriodId(pratyantardashaNode?.parentPeriodId);
   const hasMahadashaParent = Object.prototype.hasOwnProperty.call(
@@ -1446,14 +1487,20 @@ export function buildSelectedCareerDashaCanonicalAnalysis(
   const context = buildCareerDashaActivationContext(input, timingOverride);
 
   if (!context) {
-    return createUnavailableCareerDashaAnalysis();
+    return Object.freeze({
+      ...createUnavailableCareerDashaAnalysis(),
+      periodIdentityState: selectedIdentity.state
+    });
   }
 
   // Call the existing engine
   const hierarchy = resolveCareerDashaActivation(context);
 
   // Use shared assembly function
-  return assembleCareerDashaCanonicalAnalysis(hierarchy, natal, mechanismAwareInput);
+  return Object.freeze({
+    ...assembleCareerDashaCanonicalAnalysis(hierarchy, natal, mechanismAwareInput),
+    periodIdentityState: selectedIdentity.state
+  });
 }
 
 /**
