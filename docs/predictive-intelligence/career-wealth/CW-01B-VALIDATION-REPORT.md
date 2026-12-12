@@ -207,6 +207,25 @@ These are focused engineering checks only. They do not approve the proposed cata
 
 This section records engineering evidence only. Contract approval and predictive validation remain separate gates.
 
+### Follow-up — period-identity hardening (2026-12-12)
+
+**Validation base HEAD:** `f572208d`
+**Follow-up SHA:** `1c602468`
+
+- Added `parseDashaPeriodId` to `src/engine/dasha/dashaPeriodIdentity.ts` as the canonical parser for `DASHA:V1:{LEVEL}:{PLANET}:{startISO}:{endISO}`; `isCanonicalDashaPeriodId` now delegates to it, and the ad-hoc ID splitting in `careerDashaIntegration.ts` was replaced by parser output.
+- `resolveCareerDashaEvidencePeriodIdentity` now verifies the period ID's embedded planet segment against `activation.planet`. A branded ID naming a different planet — or any canonical ID on an activation with no resolved planet — resolves to `UNSCOPED` with `CAREER_EVIDENCE_PERIOD_IDENTITY_INVALID`.
+- `periodIdentityScope` is now required on `CareerDashaCanonicalEvidence` (previously optional "for legacy hand-built inputs"). The builder always populates it and merge already required it, so the optional field only permitted invalid objects; hand-built test fixtures were updated to declare `UNSCOPED` explicitly.
+- Corrected the C9 row-identity comment: the evidence `id` is a row identity including effect, not a source occurrence ID.
+- No Dasha calculation, activation/hierarchy rule, Wealth, C11, or `DomainEvidence` behavior changes.
+
+| Validation category | Result |
+|---|---|
+| Focused integration tests | **EXECUTED — PASS:** `npx vitest run src/domain/career/careerDasha` — 8 files, 332 tests (6 new cases: wrong-planet ID, missing MD/AD ancestor identity, invalid-MD chain suppression, clean no-identity UNSCOPED, partial parent-only identity). |
+| Type-check | **EXECUTED — PASS:** `npx tsc --noEmit`, exit code 0. |
+| Fixture-touched suites | **EXECUTED — PASS with one pre-existing failure:** mapper, interpreter, event engine, timing adapter, product, and AI-context suites — 645 passed, 1 failed. The failure (`CareerDomainInterpreterV2.test.ts` golden C11 baseline expecting unscoped `CAREER_DASHA:*` keys) reproduces identically at base HEAD `f572208d` without this change; it predates this follow-up. |
+| Diff hygiene | **EXECUTED — PASS:** `git diff --check`, exit code 0. |
+| Full suite, build, browser acceptance, owner approval, predictive validation | **NOT_RUN / PENDING**. |
+
 ## 11. Linkage completeness and hierarchy contract reconciliation
 
 **Validation base HEAD:** `35cb94ca2ce676e9941b87eff562990f31e419ba`
