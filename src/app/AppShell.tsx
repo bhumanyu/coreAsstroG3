@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { Header } from '../components/Header';
 import { BirthContext, buildBirthContext } from './birthContext';
 import { BirthFormModal } from '../components/BirthFormModal';
@@ -23,6 +23,8 @@ import '../i18n/i18n';
 interface AppShellContentProps {
   readonly controllerFactory?: (setState: React.Dispatch<React.SetStateAction<AppState>>) => AppController;
 }
+
+export type SaveBirthDetailsOrigin = 'create' | 'edit' | 'analyze';
 
 export const AppShellContent: React.FC<AppShellContentProps> = ({
   controllerFactory = createAppController
@@ -82,7 +84,23 @@ export const AppShellContent: React.FC<AppShellContentProps> = ({
     }
   }, [runAnalysisSafely, state.birthDetails]);
 
-  const handleSaveBirthDetails = (newDetails: BirthDetails) => {
+  // UX-02: chart creation/analysis flows navigate to the Analysis Hub only
+  // after a successful analysis; edits stay on the current page and errors
+  // never navigate.
+  const pendingAnalysisNavigation = useRef<'create' | 'analyze' | null>(null);
+
+  useEffect(() => {
+    const status = state.productAnalysis.status;
+    if (status === 'READY' && pendingAnalysisNavigation.current) {
+      pendingAnalysisNavigation.current = null;
+      router.navigatePage('overview');
+    } else if (status === 'ERROR') {
+      pendingAnalysisNavigation.current = null;
+    }
+  }, [state.productAnalysis.status, router.navigatePage]);
+
+  const handleSaveBirthDetails = (newDetails: BirthDetails, origin: SaveBirthDetailsOrigin = 'edit') => {
+    pendingAnalysisNavigation.current = origin === 'edit' ? null : origin;
     setState((prev) => ({
       ...prev,
       birthDetails: newDetails,
@@ -131,7 +149,7 @@ export const AppShellContent: React.FC<AppShellContentProps> = ({
         birthContext={birthContext}
         birthDetails={state.birthDetails}
         horoscope={state.horoscope}
-        onRestoreBirthDetails={handleSaveBirthDetails}
+        onRestoreBirthDetails={(details) => handleSaveBirthDetails(details, 'edit')}
         onOpenBirthForm={controller.openBirthForm}
       />
 
@@ -139,12 +157,12 @@ export const AppShellContent: React.FC<AppShellContentProps> = ({
         {state.activePage === 'overview' && (
           <>
             <ChartShareControls
-              onLoadBirthDetails={handleSaveBirthDetails}
+              onLoadBirthDetails={(details) => handleSaveBirthDetails(details, 'analyze')}
             />
             <ChartExportControl
               analysis={state.productAnalysis.analysis}
               selectedPeriod={state.productAnalysis.analysis?.selectedPeriod}
-              onLoadBirthDetails={handleSaveBirthDetails}
+              onLoadBirthDetails={(details) => handleSaveBirthDetails(details, 'analyze')}
             />
           </>
         )}
@@ -168,7 +186,7 @@ export const AppShellContent: React.FC<AppShellContentProps> = ({
         isOpen={state.isBirthFormOpen}
         onClose={controller.closeBirthForm}
         currentDetails={state.birthDetails}
-        onSave={handleSaveBirthDetails}
+        onSave={(details) => handleSaveBirthDetails(details, state.birthDetails ? 'edit' : 'create')}
       />
       </div>
     </div>

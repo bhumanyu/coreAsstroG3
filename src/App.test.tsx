@@ -160,10 +160,10 @@ describe('App - Life Analysis UI Integration & Navigation', () => {
     await waitFor(() => expect(mockAnalyze).toHaveBeenCalledTimes(1));
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: 'Daily Snapshot' })).toBeInTheDocument();
+      expect(screen.getByText('Unified Life Domain Analysis')).toBeInTheDocument();
     });
 
-    navigateToPage('Overview');
+    navigateToPage('Analysis Hub');
     await waitFor(() => {
       expect(screen.getByText('Unified Life Domain Analysis')).toBeInTheDocument();
     });
@@ -267,7 +267,7 @@ describe('App - Life Analysis UI Integration & Navigation', () => {
     render(<App />);
     enterBirthDetails();
     await waitFor(() => expect(mockAnalyze).toHaveBeenCalledTimes(1));
-    navigateToPage('Overview');
+    navigateToPage('Analysis Hub');
 
     // Trigger second chart request via modal
     const editBtn = screen.getByTitle('Edit Birth Details & Ayanamsa');
@@ -339,7 +339,7 @@ describe('App - Life Analysis UI Integration & Navigation', () => {
 
     render(<App />);
     enterBirthDetails();
-    navigateToPage('Overview');
+    navigateToPage('Analysis Hub');
 
     await waitFor(() => {
       expect(screen.getByText('Overview Computation Error')).toBeInTheDocument();
@@ -384,7 +384,7 @@ describe('App - Life Analysis UI Integration & Navigation', () => {
 
     render(<App />);
     enterBirthDetails();
-    navigateToPage('Overview');
+    navigateToPage('Analysis Hub');
 
     await waitFor(() => {
       expect(screen.getByText('Overview Computation Error')).toBeInTheDocument();
@@ -481,10 +481,10 @@ describe('App - Life Analysis UI Integration & Navigation', () => {
     enterBirthDetails();
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: 'Daily Snapshot' })).toBeInTheDocument();
+      expect(screen.getByText('Unified Life Domain Analysis')).toBeInTheDocument();
     });
 
-    navigateToPage('Overview');
+    navigateToPage('Analysis Hub');
     await waitFor(() => {
       expect(screen.getByText('Unified Life Domain Analysis')).toBeInTheDocument();
     });
