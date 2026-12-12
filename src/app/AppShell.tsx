@@ -6,6 +6,8 @@ import { ProductPageRouter } from './ProductPageRouter';
 import { AppFooter } from './AppFooter';
 import { AppState, INITIAL_APP_STATE, BirthDetails } from './AppState';
 import { createAppController, type AppController } from './AppController';
+import { useAppRouter } from './routing';
+import type { AppPage } from './navigation/navigationTypes';
 import { AppErrorBoundary } from './AppErrorBoundary';
 import { ensureSwissEphemerisAdapter } from '../engine/ephemeris/swissEphemerisAdapter';
 import { ThemeProvider } from '../context/ThemeContext';
@@ -24,8 +26,21 @@ export const AppShellContent: React.FC<AppShellContentProps> = ({
 }) => {
   const { t } = useTranslation('errors');
   const [state, setState] = useState<AppState>(INITIAL_APP_STATE);
+  const router = useAppRouter();
 
-  const controller = useMemo(() => controllerFactory(setState), [controllerFactory]);
+  // Keep AppState.activePage synchronized with the URL-derived route so legacy
+  // consumers (Header, share/export controls) observe the same page.
+  useEffect(() => {
+    setState((prev) =>
+      prev.activePage === router.page ? prev : { ...prev, activePage: router.page }
+    );
+  }, [router.page]);
+
+  const baseController = useMemo(() => controllerFactory(setState), [controllerFactory]);
+  const controller = useMemo<AppController>(
+    () => ({ ...baseController, navigate: (page: AppPage) => router.navigatePage(page) }),
+    [baseController, router.navigatePage]
+  );
 
   // Warm the lazily initialized ephemeris so the first analysis does not pay
   // the WASM/asset load cost. Failures are cached by the adapter and surface
@@ -109,6 +124,7 @@ export const AppShellContent: React.FC<AppShellContentProps> = ({
         )}
         <ProductPageRouter
           state={state}
+          activePage={router.page}
           horoscope={state.horoscope}
           dashaTimingViewModel={state.dashaTimingViewModel}
           lifeAnalysisState={state.lifeAnalysisState}

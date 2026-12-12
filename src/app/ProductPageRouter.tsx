@@ -7,7 +7,7 @@
  */
 
 import React, { Suspense, lazy } from 'react';
-import { Compass, Sun, Moon, Sparkles, ArrowLeft, FlaskConical } from 'lucide-react';
+import { Compass, Sun, Moon, Sparkles, FlaskConical } from 'lucide-react';
 import type { AppState } from './AppState';
 import type { AppPage, ResearchPage } from './navigation/navigationTypes';
 import { RESEARCH_NAVIGATION, mapLegacyPageToAppPage } from './navigation/navigation';
@@ -31,21 +31,9 @@ import { useTranslation } from 'react-i18next';
 import { HomePage } from '../components/home/HomePage';
 import { buildBirthContext } from './birthContext';
 import { NoChartEmptyState } from '../components/NoChartEmptyState';
-
-const CHART_DEPENDENT_PAGES: ReadonlySet<AppPage> = new Set([
-  'overview',
-  'career',
-  'wealth',
-  'dasha',
-  'reasoning',
-  'detailed',
-  'horoscope',
-  'planets',
-  'transit',
-  'divisional',
-  'ai',
-  'ai-explanation'
-]);
+import { Breadcrumbs } from './routing/Breadcrumbs';
+import { evaluateRouteGuard } from './routing/routeGuards';
+import { getRouteForPage } from './routing/routes';
 
 const DivisionalChartsView = lazy(() =>
   import('../components/DivisionalChartsView').then((module) => ({ default: module.DivisionalChartsView }))
@@ -65,6 +53,8 @@ const GocharaTransitView = lazy(() =>
 
 export interface ProductPageRouterProps {
   readonly state: AppState;
+  /** URL-derived active page. Falls back to `state.activePage` when omitted. */
+  readonly activePage?: AppPage;
   readonly horoscope?: ReturnType<typeof calculateHoroscope>;
   readonly dashaTimingViewModel?: ReturnType<typeof buildDashaTimingViewModel>;
   readonly lifeAnalysisState?: LifeAnalysisProductState;
@@ -112,29 +102,17 @@ export const ResearchToolsPanel: React.FC<{
 };
 
 const ResearchPageHeader: React.FC<{
-  title: string;
-  onBack: () => void;
-}> = ({ title, onBack }) => {
-  const { t } = useTranslation('navigation');
-  return (
-    <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-800">
-      <div className="flex items-center gap-2">
-        <button
-          onClick={onBack}
-          className="flex items-center gap-1 text-xs text-indigo-400 hover:text-indigo-300 transition-colors cursor-pointer bg-slate-800/80 px-2.5 py-1 rounded-lg border border-slate-700/60"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>{t('overview')}</span>
-        </button>
-        <span className="text-slate-600">/</span>
-        <span className="text-xs font-mono-code text-slate-300">{title}</span>
-      </div>
-    </div>
-  );
-};
+  page: AppPage;
+  onNavigate: (page: AppPage) => void;
+}> = ({ page, onNavigate }) => (
+  <div className="pb-4 mb-4 border-b border-slate-800">
+    <Breadcrumbs page={page} onNavigate={onNavigate} />
+  </div>
+);
 
 export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
   state,
+  activePage: routeActivePage,
   horoscope,
   dashaTimingViewModel,
   lifeAnalysisState,
@@ -146,14 +124,27 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
 }) => {
   const { t } = useTranslation('navigation');
   const { t: tAstrology } = useTranslation('astrology');
+  const activePage = routeActivePage ?? state.activePage;
   const effectiveLifeAnalysisState: LifeAnalysisProductState =
     lifeAnalysisState ?? state.lifeAnalysisState ?? { status: 'LOADING' };
 
-  if (!state.birthDetails && CHART_DEPENDENT_PAGES.has(state.activePage)) {
-    return <NoChartEmptyState onOpenBirthForm={onOpenBirthForm} />;
+  const route = getRouteForPage(activePage);
+  const guard = evaluateRouteGuard(route, {
+    hasBirthDetails: Boolean(state.birthDetails)
+  });
+  if (route && !guard.allowed) {
+    if (guard.blockedBy === 'NO_CHART') {
+      return (
+        <NoChartEmptyState
+          onOpenBirthForm={onOpenBirthForm}
+          subject={t(route.title)}
+        />
+      );
+    }
+    return null;
   }
 
-  switch (state.activePage) {
+  switch (activePage) {
     case 'home':
       return (
         <HomePage
@@ -235,7 +226,7 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
       return (
         <div className="space-y-6">
           <ResearchToolsPanel
-            activePage={state.activePage}
+            activePage={activePage}
             onNavigate={onNavigate}
           />
           <FullNatalReportView
@@ -266,11 +257,11 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
       return (
         <div className="space-y-6">
           <ResearchPageHeader
-            title={t('horoscope')}
-            onBack={() => onNavigate('overview')}
+            page="horoscope"
+            onNavigate={onNavigate}
           />
           <ResearchToolsPanel
-            activePage={state.activePage}
+            activePage={activePage}
             onNavigate={onNavigate}
           />
 
@@ -380,11 +371,11 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
       return (
         <div className="space-y-6">
           <ResearchPageHeader
-            title={t('planets')}
-            onBack={() => onNavigate('overview')}
+            page="planets"
+            onNavigate={onNavigate}
           />
           <ResearchToolsPanel
-            activePage={state.activePage}
+            activePage={activePage}
             onNavigate={onNavigate}
           />
           <PlanetFactsTable planetFacts={horoscope.planetFacts} />
@@ -398,11 +389,11 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
       return (
         <div className="space-y-6">
           <ResearchPageHeader
-            title={t('transit')}
-            onBack={() => onNavigate('overview')}
+            page="transit"
+            onNavigate={onNavigate}
           />
           <ResearchToolsPanel
-            activePage={state.activePage}
+            activePage={activePage}
             onNavigate={onNavigate}
           />
           <Suspense fallback={<ResearchChunkFallback />}>
@@ -418,11 +409,11 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
       return (
         <div className="space-y-6">
           <ResearchPageHeader
-            title={t('divisional')}
-            onBack={() => onNavigate('overview')}
+            page="divisional"
+            onNavigate={onNavigate}
           />
           <ResearchToolsPanel
-            activePage={state.activePage}
+            activePage={activePage}
             onNavigate={onNavigate}
           />
           <Suspense fallback={<ResearchChunkFallback />}>
@@ -435,11 +426,11 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
       return (
         <div className="space-y-6">
           <ResearchPageHeader
-            title={t('nakshatras')}
-            onBack={() => onNavigate('overview')}
+            page="nakshatras"
+            onNavigate={onNavigate}
           />
           <ResearchToolsPanel
-            activePage={state.activePage}
+            activePage={activePage}
             onNavigate={onNavigate}
           />
           <Suspense fallback={<ResearchChunkFallback />}>
@@ -452,11 +443,11 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
       return (
         <div className="space-y-6">
           <ResearchPageHeader
-            title={t('relationships')}
-            onBack={() => onNavigate('overview')}
+            page="relationships"
+            onNavigate={onNavigate}
           />
           <ResearchToolsPanel
-            activePage={state.activePage}
+            activePage={activePage}
             onNavigate={onNavigate}
           />
           <Suspense fallback={<ResearchChunkFallback />}>
@@ -469,11 +460,11 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
       return (
         <div className="space-y-6">
           <ResearchPageHeader
-            title={t('validator')}
-            onBack={() => onNavigate('overview')}
+            page="validator"
+            onNavigate={onNavigate}
           />
           <ResearchToolsPanel
-            activePage={state.activePage}
+            activePage={activePage}
             onNavigate={onNavigate}
           />
           <Suspense fallback={<ResearchChunkFallback />}>

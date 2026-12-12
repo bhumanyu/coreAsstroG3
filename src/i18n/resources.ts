@@ -2676,6 +2676,15 @@ export const resources = {
       groupChart: 'Chart',
       groupInsights: 'Insights',
       groupReport: 'Report',
+      breadcrumbs: 'Breadcrumb',
+      groups: {
+        main: 'Home',
+        charts: 'Charts & Timing',
+        insights: 'Life Insights',
+        research: 'Research',
+        reports: 'Reports',
+        settings: 'Settings'
+      },
       kundliShort: 'Kundli',
       insightsShort: 'Insights',
       more: 'More',
@@ -2702,7 +2711,8 @@ export const resources = {
       editBirthDetails: 'Edit Birth Details',
       noChart: {
         message: 'Enter your birth details to calculate your horoscope',
-        enterBirthDetails: 'Enter Birth Details'
+        enterBirthDetails: 'Enter Birth Details',
+        routeHint: 'Birth details are required to view {{subject}}.'
       },
       festivals: {
         eyebrow: 'Coming up',
@@ -5524,6 +5534,15 @@ export const resources = {
       groupChart: 'कुंडली',
       groupInsights: 'जानकारियाँ',
       groupReport: 'रिपोर्ट',
+      breadcrumbs: 'ब्रेडक्रम्ब',
+      groups: {
+        main: 'होम',
+        charts: 'कुंडली और समय',
+        insights: 'जीवन संबंधी जानकारियाँ',
+        research: 'अनुसंधान',
+        reports: 'रिपोर्ट',
+        settings: 'सेटिंग्स'
+      },
       kundliShort: 'कुंडली',
       insightsShort: 'जानकारियाँ',
       more: 'और',
@@ -5550,7 +5569,8 @@ export const resources = {
       editBirthDetails: 'जन्म विवरण बदलें',
       noChart: {
         message: 'अपनी कुंडली की गणना के लिए जन्म विवरण दर्ज करें',
-        enterBirthDetails: 'जन्म विवरण दर्ज करें'
+        enterBirthDetails: 'जन्म विवरण दर्ज करें',
+        routeHint: '{{subject}} देखने के लिए जन्म विवरण आवश्यक हैं।'
       },
       festivals: {
         eyebrow: 'आगामी पर्व',
