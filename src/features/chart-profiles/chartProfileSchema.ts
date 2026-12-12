@@ -2,7 +2,8 @@ import type { BirthDetails } from '../../types';
 import { AyanamsaType } from '../../types';
 import { validateBirthDetails } from '../../core/validation/birthDetailsValidation';
 
-export const CHART_PROFILE_SCHEMA_VERSION = 1;
+export const CHART_PROFILE_SCHEMA_VERSION = 2;
+export const CHART_PROFILE_SCHEMA_VERSION_V1 = 1;
 export const MAX_SAVED_PROFILES = 50;
 export const MAX_PROFILE_LABEL_LENGTH = 80;
 
@@ -19,6 +20,13 @@ export interface ChartProfileStoreV1 {
   readonly profiles: readonly ChartProfile[];
 }
 
+export interface ChartProfileStoreV2 {
+  readonly schemaVersion: 2;
+  /** id of the profile whose birth details are currently active, if any. */
+  readonly activeProfileId: string | null;
+  readonly profiles: readonly ChartProfile[];
+}
+
 export interface ChartProfileStoreV0 {
   readonly schemaVersion: 0;
   readonly profiles: readonly {
@@ -30,7 +38,7 @@ export interface ChartProfileStoreV0 {
   }[];
 }
 
-export type RecognizedChartProfileStore = ChartProfileStoreV0 | ChartProfileStoreV1;
+export type RecognizedChartProfileStore = ChartProfileStoreV0 | ChartProfileStoreV1 | ChartProfileStoreV2;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -63,28 +71,41 @@ export function validateProfileBirthDetails(value: unknown): value is BirthDetai
   return isBirthDetails(value) && validateBirthDetails(value).length === 0;
 }
 
-export function isChartProfileStoreV1(value: unknown): value is ChartProfileStoreV1 {
-  if (!isRecord(value) || !hasOnlyKeys(value, ['schemaVersion', 'profiles'])
+function isValidProfileEntry(candidate: unknown, ids: Set<string>): boolean {
+  if (!isRecord(candidate) || !hasOnlyKeys(candidate, ['id', 'label', 'createdAt', 'updatedAt', 'birthDetails'])) return false;
+  const valid = typeof candidate.id === 'string'
+    && candidate.id.trim().length > 0
+    && isValidProfileLabel(candidate.label)
+    && candidate.label === candidate.label.trim()
+    && typeof candidate.createdAt === 'string'
+    && Number.isFinite(Date.parse(candidate.createdAt))
+    && typeof candidate.updatedAt === 'string'
+    && Number.isFinite(Date.parse(candidate.updatedAt))
+    && validateProfileBirthDetails(candidate.birthDetails);
+  if (!valid || typeof candidate.id !== 'string' || ids.has(candidate.id)) return false;
+  ids.add(candidate.id);
+  return true;
+}
+
+export function isChartProfileStoreV2(value: unknown): value is ChartProfileStoreV2 {
+  if (!isRecord(value) || !hasOnlyKeys(value, ['schemaVersion', 'activeProfileId', 'profiles'])
     || value.schemaVersion !== CHART_PROFILE_SCHEMA_VERSION || !Array.isArray(value.profiles)) {
     return false;
   }
   if (value.profiles.length > MAX_SAVED_PROFILES) return false;
+  if (value.activeProfileId !== null && typeof value.activeProfileId !== 'string') return false;
   const ids = new Set<string>();
-  return value.profiles.every((candidate) => {
-    if (!isRecord(candidate) || !hasOnlyKeys(candidate, ['id', 'label', 'createdAt', 'updatedAt', 'birthDetails'])) return false;
-    const valid = typeof candidate.id === 'string'
-      && candidate.id.trim().length > 0
-      && isValidProfileLabel(candidate.label)
-      && candidate.label === candidate.label.trim()
-      && typeof candidate.createdAt === 'string'
-      && Number.isFinite(Date.parse(candidate.createdAt))
-      && typeof candidate.updatedAt === 'string'
-      && Number.isFinite(Date.parse(candidate.updatedAt))
-      && validateProfileBirthDetails(candidate.birthDetails);
-    if (!valid || typeof candidate.id !== 'string' || ids.has(candidate.id)) return false;
-    ids.add(candidate.id);
-    return true;
-  });
+  return value.profiles.every((candidate) => isValidProfileEntry(candidate, ids));
+}
+
+export function isChartProfileStoreV1(value: unknown): value is ChartProfileStoreV1 {
+  if (!isRecord(value) || !hasOnlyKeys(value, ['schemaVersion', 'profiles'])
+    || value.schemaVersion !== CHART_PROFILE_SCHEMA_VERSION_V1 || !Array.isArray(value.profiles)) {
+    return false;
+  }
+  if (value.profiles.length > MAX_SAVED_PROFILES) return false;
+  const ids = new Set<string>();
+  return value.profiles.every((candidate) => isValidProfileEntry(candidate, ids));
 }
 
 export function isChartProfileStoreV0(value: unknown): value is ChartProfileStoreV0 {

@@ -147,11 +147,11 @@ export const RashiForecastCard: React.FC<RashiForecastCardProps> = ({ horoscope 
     : '';
 
   return (
-    <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
+    <section className="rounded-2xl border border-ca-border bg-ca-surface/70 p-5">
       <header className="mb-4">
-        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-indigo-300">{t('rashiForecast.eyebrow')}</p>
-        <h2 className="mt-1 font-serif-astro text-lg font-semibold text-slate-100">{t('rashiForecast.title')}</h2>
-        <p className="mt-1 text-xs text-slate-400">{t('rashiForecast.disclaimer')}</p>
+        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-ca-primary">{t('rashiForecast.eyebrow')}</p>
+        <h2 className="mt-1 font-serif-astro text-lg font-semibold text-ca-text">{t('rashiForecast.title')}</h2>
+        <p className="mt-1 text-xs text-ca-text-muted">{t('rashiForecast.disclaimer')}</p>
       </header>
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -163,13 +163,13 @@ export const RashiForecastCard: React.FC<RashiForecastCardProps> = ({ horoscope 
               role="tab"
               aria-selected={period === item}
               onClick={() => setPeriod(item)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${period === item ? 'bg-indigo-500/20 text-indigo-200' : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'}`}
+              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${period === item ? 'bg-ca-primary/20 text-ca-primary' : 'text-ca-text-muted hover:bg-ca-surface-raised hover:text-ca-text'}`}
             >
               {t(`rashiForecast.periods.${item}`)}
             </button>
           ))}
         </div>
-        <label className="flex items-center gap-2 text-xs text-slate-400">
+        <label className="flex items-center gap-2 text-xs text-ca-text-muted">
           <span>{t('rashiForecast.browseSign')}</span>
           <select
             aria-label={t('rashiForecast.browseSign')}
@@ -180,7 +180,7 @@ export const RashiForecastCard: React.FC<RashiForecastCardProps> = ({ horoscope 
               );
               if (selected) setSelectedSign(String(selected).toLowerCase() as RashiForecastSign);
             }}
-            className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            className="rounded-lg border border-ca-border bg-ca-bg px-2.5 py-1.5 text-xs text-ca-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ca-primary"
           >
             {SIGNS_ORDER.map((item) => {
               const metadata = SIGNS_METADATA[item];
@@ -195,53 +195,53 @@ export const RashiForecastCard: React.FC<RashiForecastCardProps> = ({ horoscope 
         </label>
       </div>
 
-      <div aria-live="polite" className="min-h-44 rounded-xl border border-slate-800/80 bg-slate-950/40 p-4">
+      <div aria-live="polite" className="min-h-44 rounded-xl border border-ca-border/80 bg-ca-bg/60 p-4">
         {state === 'loading' && (
           <div role="status" aria-label={t('rashiForecast.loading')} className="animate-pulse space-y-3">
-            <div className="h-4 w-2/5 rounded bg-slate-700/70" />
-            <div className="h-3 w-1/3 rounded bg-slate-800" />
-            <div className="h-3 w-full rounded bg-slate-800" />
-            <div className="h-3 w-5/6 rounded bg-slate-800" />
+            <div className="h-4 w-2/5 rounded bg-ca-surface-raised/70" />
+            <div className="h-3 w-1/3 rounded bg-ca-surface-raised" />
+            <div className="h-3 w-full rounded bg-ca-surface-raised" />
+            <div className="h-3 w-5/6 rounded bg-ca-surface-raised" />
             <span className="sr-only">{t('rashiForecast.loading')}</span>
           </div>
         )}
         {state === 'error' && (
           <div className="flex min-h-36 flex-col items-center justify-center gap-3 text-center">
-            <p role="alert" className="text-sm text-rose-300">{t('rashiForecast.error')}</p>
+            <p role="alert" className="text-sm text-ca-danger">{t('rashiForecast.error')}</p>
             <button
               type="button"
               onClick={() => setRetryNumber((value) => value + 1)}
-              className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-indigo-500/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              className="rounded-lg border border-ca-border px-3 py-1.5 text-xs font-medium text-ca-text hover:border-ca-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ca-primary"
             >
               {t('rashiForecast.retry')}
             </button>
           </div>
         )}
         {state === 'unavailable' && (
-          <p className="flex min-h-36 items-center justify-center text-center text-sm text-slate-400">
+          <p className="flex min-h-36 items-center justify-center text-center text-sm text-ca-text-muted">
             {t('rashiForecast.unavailable')}
           </p>
         )}
         {state === 'ready' && forecast && (
           <article>
-            <h3 className="font-serif-astro text-base font-semibold text-slate-100">{forecast.title}</h3>
-            <p className="mt-1 text-xs text-slate-400">
+            <h3 className="font-serif-astro text-base font-semibold text-ca-text">{forecast.title}</h3>
+            <p className="mt-1 text-xs text-ca-text-muted">
               {formatDate(forecast.startDate)} – {formatDate(forecast.endDate)}
             </p>
             {forecast.languageFallback && (
-              <p className="mt-2 text-[11px] text-amber-300">{t('rashiForecast.languageFallback')}</p>
+              <p className="mt-2 text-[11px] text-ca-gold">{t('rashiForecast.languageFallback')}</p>
             )}
-            <p className="mt-4 text-sm leading-relaxed text-slate-200">{forecast.summary}</p>
-            {expanded && <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-300">{forecast.content}</p>}
+            <p className="mt-4 text-sm leading-relaxed text-ca-text">{forecast.summary}</p>
+            {expanded && <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ca-text">{forecast.content}</p>}
             <button
               type="button"
               onClick={() => setExpanded((value) => !value)}
-              className="mt-2 text-xs font-medium text-indigo-300 hover:text-indigo-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              className="mt-2 text-xs font-medium text-ca-primary hover:text-ca-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ca-primary"
             >
               {expanded ? t('rashiForecast.less') : t('rashiForecast.more')}
             </button>
             {forecast.sections && (
-              <dl className="mt-4 grid gap-2 border-t border-slate-800 pt-3 sm:grid-cols-2">
+              <dl className="mt-4 grid gap-2 border-t border-ca-border pt-3 sm:grid-cols-2">
                 {([
                   ['love', forecast.sections.love],
                   ['career', forecast.sections.career],
@@ -250,13 +250,13 @@ export const RashiForecastCard: React.FC<RashiForecastCardProps> = ({ horoscope 
                   ['luckyNumber', forecast.sections.luckyNumber]
                 ] as const).filter((entry) => entry[1]).map(([key, value]) => (
                   <div key={key}>
-                    <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{t(`rashiForecast.sections.${key}`)}</dt>
-                    <dd className="mt-0.5 text-xs text-slate-300">{value}</dd>
+                    <dt className="text-[10px] font-semibold uppercase tracking-wider text-ca-text-muted">{t(`rashiForecast.sections.${key}`)}</dt>
+                    <dd className="mt-0.5 text-xs text-ca-text">{value}</dd>
                   </div>
                 ))}
               </dl>
             )}
-            <p className="mt-4 border-t border-slate-800 pt-2 text-[10px] text-slate-500">
+            <p className="mt-4 border-t border-ca-border pt-2 text-[10px] text-ca-text-muted">
               {t('rashiForecast.attribution', { provider: forecast.provider, publishedAt })}
             </p>
           </article>

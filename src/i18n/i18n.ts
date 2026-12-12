@@ -37,6 +37,7 @@ export const registeredNamespaces = [
   'errors',
   'chartExport',
   'chartSharing',
+  'askChart',
   'enums'
 ] as const satisfies readonly (keyof typeof resources.en)[];
 

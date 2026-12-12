@@ -67,7 +67,7 @@ describe('ProductPageRouter lazy research pages', () => {
   });
 
   it.each(['ai', 'ai-explanation'] as const)(
-    'renders AiExplanationPage for the %s route',
+    'falls through to the default branch for the retired %s page',
     (activePage) => {
       const state: AppState = {
         ...INITIAL_APP_STATE,
@@ -85,7 +85,7 @@ describe('ProductPageRouter lazy research pages', () => {
         />
       );
 
-      expect(screen.getByTestId('ai-explanation-unavailable')).toBeInTheDocument();
+      expect(screen.getByText('Life Analysis Unavailable')).toBeInTheDocument();
     }
   );
 

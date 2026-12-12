@@ -50,13 +50,12 @@ describe('P-22 FullNatalReportView & Component Suite (All 30 Contract Verificati
     });
   });
 
-  // Case 3: Existing app navigation groups remain available
-  it('3. App renders Home, Chart, Insights, and Report navigation groups', () => {
+  // Case 3: Sidebar navigation groups remain available
+  it('3. App renders the sidebar navigation groups', () => {
     render(<App />);
-    const navigationMenus = screen.getAllByRole('navigation', { name: 'Product Views' });
-    expect(within(navigationMenus[0]).getByRole('button', { name: 'Home' })).toBeInTheDocument();
-    ['Home', 'Chart', 'Insights', 'Report'].forEach((group) => {
-      expect(within(navigationMenus[1]).getByRole('button', { name: group })).toBeInTheDocument();
+    const navigation = screen.getByRole('navigation', { name: 'Product Views' });
+    ['Main', 'Charts & Timing', 'Life Insights', 'Research', 'Reports'].forEach((group) => {
+      expect(within(navigation).getByRole('button', { name: group })).toBeInTheDocument();
     });
   });
 

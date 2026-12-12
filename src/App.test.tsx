@@ -47,16 +47,9 @@ const fillBirthForm = (fields: {
   }
 };
 
-function navigateToDesktopPage(group: string, page: string): void {
-  const navigation = screen.getAllByRole('navigation', { name: 'Product Views' })[1];
-  fireEvent.click(within(navigation).getByRole('button', { name: group }));
-  // Multi-page groups (Chart, Insights) open a controlled menu whose items
-  // expose role="menuitem"; single-page groups (Home, Report) navigate
-  // directly on the group click, so no item click is needed.
-  const item = within(navigation).queryByRole('menuitem', { name: page });
-  if (item) {
-    fireEvent.click(item);
-  }
+function navigateToPage(pageName: string): void {
+  const navigation = screen.getByRole('navigation', { name: 'Product Views' });
+  fireEvent.click(within(navigation).getByRole('button', { name: pageName }));
 }
 
 function enterBirthDetails(details: BirthDetails = DEFAULT_BIRTH_DETAILS): void {
@@ -142,6 +135,8 @@ describe('App - Life Analysis UI Integration & Navigation', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    window.history.replaceState(null, '', '/');
+    window.localStorage.clear();
     mockLastPipelineState = readyProductState;
     mockAnalyze = vi.spyOn(ProductAnalysisService.prototype, 'analyzeRun')
       .mockImplementation(async (birthDetails: BirthDetails) =>
@@ -153,7 +148,7 @@ describe('App - Life Analysis UI Integration & Navigation', () => {
     render(<App />);
 
     expect(screen.getByText('Enter your birth details to calculate your horoscope')).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: 'Enter Birth Details' })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: 'Enter Birth Details' })).toHaveLength(3);
     expect(mockAnalyze).not.toHaveBeenCalled();
     expect(screen.getByRole('heading', { name: 'Festivals & Holidays' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Explore Your Chart' })).toBeInTheDocument();
@@ -165,14 +160,14 @@ describe('App - Life Analysis UI Integration & Navigation', () => {
     await waitFor(() => expect(mockAnalyze).toHaveBeenCalledTimes(1));
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: 'Daily Snapshot' })).toBeInTheDocument();
+      expect(screen.getByText('Unified Life Domain Analysis')).toBeInTheDocument();
     });
 
-    navigateToDesktopPage('Insights', 'Overview');
+    navigateToPage('Analysis Hub');
     await waitFor(() => {
       expect(screen.getByText('Unified Life Domain Analysis')).toBeInTheDocument();
     });
-    navigateToDesktopPage('Report', 'Detailed Analysis');
+    navigateToPage('Detailed Analysis');
     expect(await screen.findByText('Methodology & Engine Scope')).toBeInTheDocument();
 
     // Standalone AI Explanation button should NOT be present
@@ -272,7 +267,7 @@ describe('App - Life Analysis UI Integration & Navigation', () => {
     render(<App />);
     enterBirthDetails();
     await waitFor(() => expect(mockAnalyze).toHaveBeenCalledTimes(1));
-    navigateToDesktopPage('Insights', 'Overview');
+    navigateToPage('Analysis Hub');
 
     // Trigger second chart request via modal
     const editBtn = screen.getByTitle('Edit Birth Details & Ayanamsa');
@@ -344,7 +339,7 @@ describe('App - Life Analysis UI Integration & Navigation', () => {
 
     render(<App />);
     enterBirthDetails();
-    navigateToDesktopPage('Insights', 'Overview');
+    navigateToPage('Analysis Hub');
 
     await waitFor(() => {
       expect(screen.getByText('Overview Computation Error')).toBeInTheDocument();
@@ -389,7 +384,7 @@ describe('App - Life Analysis UI Integration & Navigation', () => {
 
     render(<App />);
     enterBirthDetails();
-    navigateToDesktopPage('Insights', 'Overview');
+    navigateToPage('Analysis Hub');
 
     await waitFor(() => {
       expect(screen.getByText('Overview Computation Error')).toBeInTheDocument();
@@ -486,30 +481,30 @@ describe('App - Life Analysis UI Integration & Navigation', () => {
     enterBirthDetails();
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: 'Daily Snapshot' })).toBeInTheDocument();
+      expect(screen.getByText('Unified Life Domain Analysis')).toBeInTheDocument();
     });
 
-    navigateToDesktopPage('Insights', 'Overview');
+    navigateToPage('Analysis Hub');
     await waitFor(() => {
       expect(screen.getByText('Unified Life Domain Analysis')).toBeInTheDocument();
     });
 
     // Navigate through grouped product views and assert each page consumes the aggregate.
-    navigateToDesktopPage('Insights', 'Career');
+    navigateToPage('Career');
     expect(screen.getByText('Career & Professional Trajectory')).toBeInTheDocument();
 
-    navigateToDesktopPage('Insights', 'Wealth');
+    navigateToPage('Wealth');
     expect(screen.getByText('Wealth & Financial Prosperity')).toBeInTheDocument();
 
-    navigateToDesktopPage('Insights', 'Why This Result?');
+    navigateToPage('Why This Result?');
     expect(screen.getByText('Career & Vocational Reasoning')).toBeInTheDocument();
     expect(screen.getAllByText('Deterministic Evidence Framework').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('Total Evidence Items').length).toBeGreaterThanOrEqual(1);
 
-    navigateToDesktopPage('Insights', 'Dasha & Timing');
+    navigateToPage('Dasha & Timing');
     expect(screen.getByText(/Vimshottari Dasha/i)).toBeInTheDocument();
 
-    navigateToDesktopPage('Report', 'Detailed Analysis');
+    navigateToPage('Detailed Analysis');
 
     // Verify FullNatalReportView content renders
     expect(screen.getByText('Methodology & Engine Scope')).toBeInTheDocument();

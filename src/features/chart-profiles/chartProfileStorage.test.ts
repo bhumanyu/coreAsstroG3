@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CHART_PROFILE_STORAGE_KEY, readChartProfileStore, writeChartProfileStore, type StorageLike } from './chartProfileStorage';
 
-const store = { schemaVersion: 1 as const, profiles: [] };
+const store = { schemaVersion: 2 as const, activeProfileId: null, profiles: [] };
 
 describe('chart profile storage guards', () => {
   it('distinguishes empty, corrupt, and inaccessible storage', () => {

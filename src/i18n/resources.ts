@@ -131,6 +131,26 @@ export const resources = {
         exported: 'Exported saved profiles to a JSON file. The file contains the birth details in those profiles; store it securely.',
         exportFailed: 'The browser could not create the profile export file. Your saved profiles are unchanged.',
         imported: 'Imported {{importedCount}} profile(s); skipped {{skippedCount}}; renamed {{renamedCount}} duplicate(s).'
+      },
+      workspace: {
+        title: 'Chart Workspace',
+        description: 'Open, activate, and compare your saved charts side by side.',
+        open: 'Open',
+        setActive: 'Set active',
+        active: 'Active',
+        compareA: 'Compare A',
+        compareB: 'Compare B',
+        compareTitle: 'Compare birth details',
+        field: 'Field',
+        slotA: 'Chart A',
+        slotB: 'Chart B',
+        fields: {
+          name: 'Name',
+          placeOfBirth: 'Place of birth',
+          dateTimeStr: 'Date & time',
+          timeZone: 'Timezone',
+          ayanamsa: 'Ayanamsa'
+        }
       }
     },
     dashboard: {
@@ -149,7 +169,7 @@ export const resources = {
         message: 'Synthesizing canonical career and wealth analysis, active Vimshottari timing windows, and evidential reasoning graphs...'
       },
       header: {
-        eyebrow: 'Overview & Key Findings',
+        eyebrow: 'Analysis Hub',
         title: 'Unified Life Domain Analysis',
         description: 'Holistic astrological synthesis across career vocation, wealth potential, and active planetary timing.',
         notice: '{{count}} Notice',
@@ -201,7 +221,8 @@ export const resources = {
         ariaLabel: 'Key Cross-Domain Findings',
         title: 'Key Cross-Domain Findings',
         subtitle: 'High-priority astrological synthesis drivers',
-        empty: 'No prominent findings generated for the current astrological chart.'
+        empty: 'No prominent findings generated for the current astrological chart.',
+        open: 'Open analysis'
       },
       qualifications: {
         ariaLabel: 'Astrological Qualifications & Constraints',
@@ -2659,7 +2680,7 @@ export const resources = {
       productViews: 'Product Views',
       researchTools: 'Research & Developer Tools',
       home: 'Home',
-      overview: 'Overview',
+      overview: 'Analysis Hub',
       career: 'Career',
       wealth: 'Wealth',
       dasha: 'Dasha & Timing',
@@ -2671,14 +2692,37 @@ export const resources = {
       divisional: 'Divisional Vargas',
       nakshatras: 'Nakshatra Explorer',
       relationships: 'Natural Relationships',
-      validator: 'Golden Vector Test Suite',
+      validator: 'Research Lab',
+      workspace: 'Chart Workspace',
+      researchLab: {
+        title: 'Research Lab',
+        description: 'Experimental chart tools and the golden-vector validation suite.'
+      },
       groupHome: 'Home',
       groupChart: 'Chart',
       groupInsights: 'Insights',
       groupReport: 'Report',
+      breadcrumbs: 'Breadcrumb',
+      requiresChartHint: 'Enter birth details to unlock this view',
+      collapseSidebar: 'Collapse sidebar',
+      expandSidebar: 'Expand sidebar',
+      birthDetails: 'Birth Details',
+      groups: {
+        main: 'Main',
+        charts: 'Charts & Timing',
+        insights: 'Life Insights',
+        research: 'Research',
+        reports: 'Reports',
+        settings: 'Settings'
+      },
       kundliShort: 'Kundli',
       insightsShort: 'Insights',
       more: 'More',
+      explainThisResult: 'Explain This Result',
+      hideExplanation: 'Hide Explanation',
+      analysisInProgress: 'Analysis in progress',
+      searchPlaceholder: 'Search pages…',
+      continueSession: 'Continue where you left off',
       closeMenu: 'Close navigation menu',
       openMenu: 'Open navigation menu',
       descriptions: {
@@ -2702,11 +2746,14 @@ export const resources = {
       editBirthDetails: 'Edit Birth Details',
       noChart: {
         message: 'Enter your birth details to calculate your horoscope',
-        enterBirthDetails: 'Enter Birth Details'
+        enterBirthDetails: 'Enter Birth Details',
+        routeHint: 'Birth details are required to view {{subject}}.'
       },
       festivals: {
         eyebrow: 'Coming up',
         title: 'Festivals & Holidays',
+        expand: 'Show festivals and holidays',
+        collapse: 'Hide festivals and holidays',
         tabs: {
           festival: 'Festivals',
           holiday: 'Holidays'
@@ -2806,24 +2853,21 @@ export const resources = {
         description: 'Open a focused view of the themes and calculations in your birth chart.'
       },
       tiles: {
-        kundli: 'Kundli',
-        kundliSubtitle: 'See your birth chart and its key placements.',
-        planetStrengths: 'Planet Strengths',
-        planetStrengthsSubtitle: 'Explore planetary placements, dignity, and strength.',
-        yogaFormation: 'Yoga Formation',
-        yogaFormationSubtitle: 'Review notable combinations in your chart.',
-        d10Interpretation: 'D10 Interpretation',
-        d10InterpretationSubtitle: 'Explore the divisional charts, including D10.',
-        dashaTimeline: 'Dasha Timeline',
-        dashaTimelineSubtitle: 'See planetary periods and timing windows.',
-        career: 'Career',
-        careerSubtitle: 'Explore vocation, work, and professional themes.',
-        wealth: 'Wealth',
-        wealthSubtitle: 'Review financial themes and accumulation indicators.',
-        nakshatras: 'Nakshatras',
-        nakshatrasSubtitle: 'Explore lunar mansions and planetary padas.'
+        kundliVargas: 'Kundli & Vargas',
+        kundliVargasSubtitle: 'Explore your birth chart and divisional charts.',
+        planetaryAnalysis: 'Planetary Analysis',
+        planetaryAnalysisSubtitle: 'Review planetary positions, dignity, and strength.',
+        dashaTiming: 'Dasha & Timing',
+        dashaTimingSubtitle: 'See planetary periods and timing windows.',
+        careerProfession: 'Career & Profession',
+        careerProfessionSubtitle: 'Explore vocation, work, and professional themes.',
+        wealthFinance: 'Wealth & Finance',
+        wealthFinanceSubtitle: 'Review financial themes and accumulation indicators.',
+        fullReportYogas: 'Full Report & Yogas',
+        fullReportYogasSubtitle: 'Read the complete natal report and notable yogas.'
       },
       fullSummary: 'View full chart summary',
+      continueSession: 'Continue where you left off',
       research: {
         title: 'Research Tools',
         description: 'Explore additional chart and calculation tools.'
@@ -2846,7 +2890,23 @@ export const resources = {
     settings: {
       newChart: 'New Chart',
       editBirthDetails: 'Edit Birth Details & Ayanamsa',
-      enterBirthDetails: 'Enter Birth Details'
+      enterBirthDetails: 'Enter Birth Details',
+      chartBar: {
+        emptyMessage: 'No chart selected',
+        enterBirthDetails: 'Enter Birth Details',
+        unnamedChart: 'Birth Chart',
+        lagna: 'Lagna',
+        moon: 'Moon',
+        switchChart: 'Switch Chart'
+      }
+    },
+    askChart: {
+      title: 'Ask Your Chart',
+      description: 'Ask a question about your chart and get a grounded, evidence-based answer.',
+      inputLabel: 'Your question',
+      placeholder: 'e.g. What does my chart say about career timing?',
+      ask: 'Ask',
+      asking: 'Asking…'
     }
   },
   hi: {
@@ -2979,6 +3039,26 @@ export const resources = {
         exported: 'सहेजी गई प्रोफ़ाइलें JSON फ़ाइल में निर्यात की गईं। फ़ाइल में उनकी जन्म जानकारी है; इसे सुरक्षित रखें।',
         exportFailed: 'ब्राउज़र प्रोफ़ाइल निर्यात फ़ाइल नहीं बना सका। आपकी सहेजी गई प्रोफ़ाइलें अपरिवर्तित हैं।',
         imported: '{{importedCount}} प्रोफ़ाइलें आयात की गईं; {{skippedCount}} छोड़ी गईं; {{renamedCount}} दोहरावों के नाम बदले गए।'
+      },
+      workspace: {
+        title: 'कुंडली कार्यस्थान',
+        description: 'अपनी सहेजी गई कुंडलियाँ खोलें, सक्रिय करें और साथ-साथ तुलना करें।',
+        open: 'खोलें',
+        setActive: 'सक्रिय करें',
+        active: 'सक्रिय',
+        compareA: 'तुलना A',
+        compareB: 'तुलना B',
+        compareTitle: 'जन्म विवरणों की तुलना',
+        field: 'क्षेत्र',
+        slotA: 'कुंडली A',
+        slotB: 'कुंडली B',
+        fields: {
+          name: 'नाम',
+          placeOfBirth: 'जन्म स्थान',
+          dateTimeStr: 'तिथि और समय',
+          timeZone: 'समय क्षेत्र',
+          ayanamsa: 'अयनांश'
+        }
       }
     },
     dashboard: {
@@ -2997,7 +3077,7 @@ export const resources = {
         message: 'प्रामाणिक करियर और धन विश्लेषण, सक्रिय विंशोत्तरी समय-खंड तथा साक्ष्य-आधारित तर्क ग्राफ़ का संश्लेषण हो रहा है...'
       },
       header: {
-        eyebrow: 'अवलोकन और मुख्य निष्कर्ष',
+        eyebrow: 'विश्लेषण केंद्र',
         title: 'जीवन के क्षेत्रों का संयुक्त विश्लेषण',
         description: 'करियर, धन की संभावनाओं और सक्रिय ग्रह समय का समग्र ज्योतिषीय संश्लेषण।',
         notice: '{{count}} सूचना',
@@ -3049,7 +3129,8 @@ export const resources = {
         ariaLabel: 'विभिन्न क्षेत्रों के प्रमुख निष्कर्ष',
         title: 'विभिन्न क्षेत्रों के प्रमुख निष्कर्ष',
         subtitle: 'उच्च प्राथमिकता वाले ज्योतिषीय संश्लेषण कारक',
-        empty: 'वर्तमान ज्योतिषीय कुंडली से कोई प्रमुख निष्कर्ष नहीं मिला।'
+        empty: 'वर्तमान ज्योतिषीय कुंडली से कोई प्रमुख निष्कर्ष नहीं मिला।',
+        open: 'विश्लेषण खोलें'
       },
       qualifications: {
         ariaLabel: 'ज्योतिषीय योग्यताएँ और सीमाएँ',
@@ -5507,7 +5588,7 @@ export const resources = {
       productViews: 'विश्लेषण',
       researchTools: 'अनुसंधान और डेवलपर टूल',
       home: 'होम',
-      overview: 'सारांश',
+      overview: 'विश्लेषण हब',
       career: 'करियर',
       wealth: 'धन और संपत्ति',
       dasha: 'दशा और समय',
@@ -5519,14 +5600,37 @@ export const resources = {
       divisional: 'वर्ग कुंडलियाँ',
       nakshatras: 'नक्षत्र परिचय',
       relationships: 'ग्रहों के प्राकृतिक संबंध',
-      validator: 'गणना सत्यापन',
+      validator: 'शोध प्रयोगशाला',
+      workspace: 'कुंडली कार्यस्थान',
+      researchLab: {
+        title: 'शोध प्रयोगशाला',
+        description: 'प्रायोगिक कुंडली टूल और स्वर्ण-सुत्र सत्यापन समूह।'
+      },
       groupHome: 'होम',
       groupChart: 'कुंडली',
       groupInsights: 'जानकारियाँ',
       groupReport: 'रिपोर्ट',
+      breadcrumbs: 'ब्रेडक्रम्ब',
+      requiresChartHint: 'यह दृश्य खोलने के लिए जन्म विवरण दर्ज करें',
+      collapseSidebar: 'साइडबार समेटें',
+      expandSidebar: 'साइडबार फैलाएँ',
+      birthDetails: 'जन्म विवरण',
+      groups: {
+        main: 'मुख्य',
+        charts: 'कुंडली और समय',
+        insights: 'जीवन संबंधी जानकारियाँ',
+        research: 'अनुसंधान',
+        reports: 'रिपोर्ट',
+        settings: 'सेटिंग्स'
+      },
       kundliShort: 'कुंडली',
       insightsShort: 'जानकारियाँ',
       more: 'और',
+      explainThisResult: 'इस परिणाम को समझाएँ',
+      hideExplanation: 'व्याख्या छिपाएँ',
+      analysisInProgress: 'विश्लेषण जारी है',
+      searchPlaceholder: 'पृष्ठ खोजें…',
+      continueSession: 'जहाँ छोड़ा था वहीं से जारी रखें',
       closeMenu: 'नेविगेशन मेनू बंद करें',
       openMenu: 'नेविगेशन मेनू खोलें',
       descriptions: {
@@ -5550,11 +5654,14 @@ export const resources = {
       editBirthDetails: 'जन्म विवरण बदलें',
       noChart: {
         message: 'अपनी कुंडली की गणना के लिए जन्म विवरण दर्ज करें',
-        enterBirthDetails: 'जन्म विवरण दर्ज करें'
+        enterBirthDetails: 'जन्म विवरण दर्ज करें',
+        routeHint: '{{subject}} देखने के लिए जन्म विवरण आवश्यक हैं।'
       },
       festivals: {
         eyebrow: 'आगामी पर्व',
         title: 'त्योहार और छुट्टियाँ',
+        expand: 'त्योहार और छुट्टियाँ दिखाएँ',
+        collapse: 'त्योहार और छुट्टियाँ छिपाएँ',
         tabs: {
           festival: 'त्योहार',
           holiday: 'छुट्टियाँ'
@@ -5654,24 +5761,21 @@ export const resources = {
         description: 'जन्म कुंडली के विषयों और गणनाओं का केंद्रित विवरण खोलें।'
       },
       tiles: {
-        kundli: 'कुंडली',
-        kundliSubtitle: 'अपनी जन्म कुंडली और मुख्य ग्रह स्थितियाँ देखें।',
-        planetStrengths: 'ग्रह बल',
-        planetStrengthsSubtitle: 'ग्रह स्थिति, गरिमा और बल का अध्ययन करें।',
-        yogaFormation: 'योग निर्माण',
-        yogaFormationSubtitle: 'कुंडली के प्रमुख ग्रह योगों को देखें।',
-        d10Interpretation: 'दशमांश विश्लेषण',
-        d10InterpretationSubtitle: 'दशमांश सहित वर्ग कुंडलियों का अध्ययन करें।',
-        dashaTimeline: 'दशा क्रम',
-        dashaTimelineSubtitle: 'ग्रह दशाओं और समय अवधियों को देखें।',
-        career: 'करियर',
-        careerSubtitle: 'कार्य, व्यवसाय और पेशेवर जीवन के संकेत देखें।',
-        wealth: 'धन',
-        wealthSubtitle: 'धन और संचय से जुड़े संकेतों को समझें।',
-        nakshatras: 'नक्षत्र',
-        nakshatrasSubtitle: 'नक्षत्रों और ग्रहों के चरणों का अध्ययन करें।'
+        kundliVargas: 'कुंडली और वर्ग कुंडलियाँ',
+        kundliVargasSubtitle: 'अपनी जन्म कुंडली और वर्ग कुंडलियों का अध्ययन करें।',
+        planetaryAnalysis: 'ग्रह विश्लेषण',
+        planetaryAnalysisSubtitle: 'ग्रह स्थिति, गरिमा और बल की समीक्षा करें।',
+        dashaTiming: 'दशा और समय',
+        dashaTimingSubtitle: 'ग्रह दशाओं और समय अवधियों को देखें।',
+        careerProfession: 'करियर और पेशा',
+        careerProfessionSubtitle: 'कार्य, व्यवसाय और पेशेवर जीवन के संकेत देखें।',
+        wealthFinance: 'धन और वित्त',
+        wealthFinanceSubtitle: 'धन और संचय से जुड़े संकेतों की समीक्षा करें।',
+        fullReportYogas: 'पूर्ण रिपोर्ट और योग',
+        fullReportYogasSubtitle: 'पूरी जन्मपत्री रिपोर्ट और प्रमुख योग पढ़ें।'
       },
       fullSummary: 'कुंडली का पूरा सारांश देखें',
+      continueSession: 'जहाँ छोड़ा था वहीं से जारी रखें',
       research: {
         title: 'अनुसंधान टूल',
         description: 'कुंडली और गणना के अतिरिक्त टूल देखें।'
@@ -5694,7 +5798,23 @@ export const resources = {
     settings: {
       newChart: 'नई कुंडली',
       editBirthDetails: 'जन्म विवरण और अयनांश बदलें',
-      enterBirthDetails: 'जन्म विवरण दर्ज करें'
+      enterBirthDetails: 'जन्म विवरण दर्ज करें',
+      chartBar: {
+        emptyMessage: 'कोई कुंडली चयनित नहीं है',
+        enterBirthDetails: 'जन्म विवरण दर्ज करें',
+        unnamedChart: 'जन्म कुंडली',
+        lagna: 'लग्न',
+        moon: 'चंद्र',
+        switchChart: 'कुंडली बदलें'
+      }
+    },
+    askChart: {
+      title: 'अपनी कुंडली से पूछें',
+      description: 'अपनी कुंडली के बारे में प्रश्न पूछें और साक्ष्य-आधारित उत्तर पाएँ।',
+      inputLabel: 'आपका प्रश्न',
+      placeholder: 'जैसे, मेरी कुंडली करियर के समय के बारे में क्या कहती है?',
+      ask: 'पूछें',
+      asking: 'पूछा जा रहा है…'
     }
   }
 } as const satisfies Record<AppLanguage, Record<string, Record<string, unknown>>>;

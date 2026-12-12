@@ -1,8 +1,11 @@
 import {
+  CHART_PROFILE_SCHEMA_VERSION,
   isChartProfileStoreV0,
   isChartProfileStoreV1,
+  isChartProfileStoreV2,
   type ChartProfileStoreV0,
-  type ChartProfileStoreV1
+  type ChartProfileStoreV1,
+  type ChartProfileStoreV2
 } from './chartProfileSchema';
 
 export const CHART_PROFILE_STORAGE_KEY = 'coreastro.chartProfiles';
@@ -15,8 +18,8 @@ export interface StorageLike {
 
 export type ProfileStoreReadResult =
   | { readonly status: 'EMPTY' }
-  | { readonly status: 'READY'; readonly store: ChartProfileStoreV1 }
-  | { readonly status: 'LEGACY'; readonly store: ChartProfileStoreV0 }
+  | { readonly status: 'READY'; readonly store: ChartProfileStoreV2 }
+  | { readonly status: 'LEGACY'; readonly store: ChartProfileStoreV0 | ChartProfileStoreV1 }
   | { readonly status: 'CORRUPT' }
   | { readonly status: 'UNAVAILABLE' }
   | { readonly status: 'UNSUPPORTED_VERSION'; readonly version: number };
@@ -50,11 +53,12 @@ export function readChartProfileStore(storage: StorageLike | null | undefined = 
   } catch {
     return { status: 'CORRUPT' };
   }
-  if (isChartProfileStoreV1(parsed)) return { status: 'READY', store: parsed };
+  if (isChartProfileStoreV2(parsed)) return { status: 'READY', store: parsed };
+  if (isChartProfileStoreV1(parsed)) return { status: 'LEGACY', store: parsed };
   if (isChartProfileStoreV0(parsed)) return { status: 'LEGACY', store: parsed };
   if (typeof parsed === 'object' && parsed !== null && 'schemaVersion' in parsed) {
     const version = (parsed as { schemaVersion?: unknown }).schemaVersion;
-    if (typeof version === 'number' && Number.isInteger(version) && version > 1) {
+    if (typeof version === 'number' && Number.isInteger(version) && version > CHART_PROFILE_SCHEMA_VERSION) {
       return { status: 'UNSUPPORTED_VERSION', version };
     }
   }
@@ -62,7 +66,7 @@ export function readChartProfileStore(storage: StorageLike | null | undefined = 
 }
 
 export function writeChartProfileStore(
-  store: ChartProfileStoreV1,
+  store: ChartProfileStoreV2,
   storage: StorageLike | null | undefined = browserStorage()
 ): ProfileStoreWriteResult {
   if (!storage) return { status: 'UNAVAILABLE' };

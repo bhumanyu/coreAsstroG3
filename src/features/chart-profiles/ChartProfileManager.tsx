@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 
 export interface ChartProfileManagerProps {
   readonly currentBirthDetails: BirthDetails;
-  readonly onRestoreBirthDetails: (birthDetails: BirthDetails) => void;
+  readonly onRestoreBirthDetails: (birthDetails: BirthDetails, profileId?: string) => void;
   readonly service?: ChartProfileService;
 }
 
@@ -101,7 +101,7 @@ export const ChartProfileManager: React.FC<ChartProfileManagerProps> = ({
       setStatusMessage(null);
       return;
     }
-    onRestoreBirthDetails(result.value);
+    onRestoreBirthDetails(result.value, profile.id);
     setStatusMessage({ key: 'messages.restored', values: { name: profile.label } });
     setErrorMessage('');
   };

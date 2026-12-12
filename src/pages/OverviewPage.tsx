@@ -2,7 +2,10 @@ import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ProductAnalysis } from '../product/analysis';
 import type { AppPage } from '../app/navigation/navigationTypes';
+import type { Horoscope } from '../types';
+import type { LifeAnalysisProductState } from '../product/life-analysis/lifeAnalysisTypes';
 import { selectOverviewViewModel } from '../product/analysis/overviewViewModel';
+import { AskChartPanel } from '../features/ask-chart';
 import { resolveUserFacingCopy } from '../product/life-analysis/userFacingInterpretation';
 import {
   OverviewHeader,
@@ -22,6 +25,9 @@ export interface OverviewPageProps {
   readonly errorMessage?: string;
   readonly onNavigate?: (page: AppPage) => void;
   readonly onRetry?: () => void;
+  /** UX-13 inputs for the Ask Your Chart panel; rendered only when complete. */
+  readonly horoscope?: Horoscope;
+  readonly lifeAnalysisState?: LifeAnalysisProductState;
 }
 
 export const OverviewPage: React.FC<OverviewPageProps> = ({
@@ -29,7 +35,9 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
   status = 'IDLE',
   errorMessage,
   onNavigate,
-  onRetry
+  onRetry,
+  horoscope,
+  lifeAnalysisState
 }) => {
   const { i18n } = useTranslation('dashboard');
   const viewModel = useMemo(
@@ -74,6 +82,19 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
       {/* Overall Assessment Banner */}
       <OverallAssessmentCard overall={viewModel.overall} />
 
+      {/* UX-13: Ask Your Chart — free-text question grounded in chart evidence */}
+      {horoscope && lifeAnalysisState?.career && lifeAnalysisState?.wealth &&
+        lifeAnalysisState?.lifeAnalysis && lifeAnalysisState?.temporalState && (
+        <AskChartPanel
+          analysisId={analysis.analysisId}
+          horoscope={horoscope}
+          career={lifeAnalysisState.career}
+          wealth={lifeAnalysisState.wealth}
+          lifeAnalysis={lifeAnalysisState.lifeAnalysis}
+          temporalState={lifeAnalysisState.temporalState}
+        />
+      )}
+
       {/* Domain Summaries: Career and Wealth */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <DomainSummaryCard
@@ -90,7 +111,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
 
       {/* Key Cross-Domain Findings & Qualifications */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <KeyFindingsCard findings={viewModel.findings} />
+        <KeyFindingsCard findings={viewModel.findings} onOpenFinding={onNavigate} />
         <QualificationsCard qualifications={viewModel.qualifications} />
       </div>
 

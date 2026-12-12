@@ -7,9 +7,11 @@ import {
   isValidProfileLabel,
   isChartProfileStoreV0,
   isChartProfileStoreV1,
+  isChartProfileStoreV2,
   type ChartProfile,
   type ChartProfileStoreV0,
-  type ChartProfileStoreV1
+  type ChartProfileStoreV1,
+  type ChartProfileStoreV2
 } from './chartProfileSchema';
 import {
   readChartProfileStore,
@@ -46,18 +48,27 @@ function mapReadError(result: ProfileStoreReadResult): ChartProfileOperationErro
   }
 }
 
-function toV1(store: ChartProfileStoreV0): ChartProfileStoreV1 {
-  return {
-    schemaVersion: CHART_PROFILE_SCHEMA_VERSION,
-    profiles: store.profiles.map(({ birth, ...profile }) => ({
+function toV2(store: ChartProfileStoreV0 | ChartProfileStoreV1): ChartProfileStoreV2 {
+  const profiles = isChartProfileStoreV0(store)
+    ? store.profiles.map(({ birth, ...profile }) => ({
       ...profile,
       birthDetails: copyBirthDetails(birth)
     }))
+    : store.profiles.map((profile) => ({ ...profile, birthDetails: copyBirthDetails(profile.birthDetails) }));
+  return {
+    schemaVersion: CHART_PROFILE_SCHEMA_VERSION,
+    activeProfileId: null,
+    profiles
   };
 }
 
 function cloneProfile(profile: ChartProfile): ChartProfile {
   return { ...profile, birthDetails: copyBirthDetails(profile.birthDetails) };
+}
+
+interface MutableStore {
+  profiles: ChartProfile[];
+  activeProfileId: string | null;
 }
 
 export class ChartProfileService {
@@ -76,16 +87,44 @@ export class ChartProfileService {
     return { ok: true, value: read.status === 'READY' ? read.store.profiles.map(cloneProfile) : [] };
   }
 
+  /** Returns the profile marked active in the V2 store, if any. */
+  getActiveProfile(): ChartProfileResult<ChartProfile | undefined> {
+    const read = readChartProfileStore(this.storage);
+    const readError = mapReadError(read);
+    if (readError) return { ok: false, error: readError };
+    if (read.status !== 'READY' || !read.store.activeProfileId) {
+      return { ok: true, value: undefined };
+    }
+    const profile = read.store.profiles.find((entry) => entry.id === read.store.activeProfileId);
+    return { ok: true, value: profile ? cloneProfile(profile) : undefined };
+  }
+
+  /** Marks a profile as active. Pass `null` to clear the active selection. */
+  setActiveProfile(id: string | null): ChartProfileResult<ChartProfile | undefined> {
+    const existing = this.readForMutation();
+    if (!existing.ok) return existing;
+    if (id !== null && !existing.value.profiles.some((profile) => profile.id === id)) {
+      return { ok: false, error: 'NOT_FOUND' };
+    }
+    const store: ChartProfileStoreV2 = {
+      schemaVersion: CHART_PROFILE_SCHEMA_VERSION,
+      activeProfileId: id,
+      profiles: existing.value.profiles
+    };
+    const write = writeChartProfileStore(store, this.storage);
+    if (write.status !== 'SAVED') return { ok: false, error: write.status };
+    const profile = id === null ? undefined : existing.value.profiles.find((entry) => entry.id === id);
+    return { ok: true, value: profile ? cloneProfile(profile) : undefined };
+  }
+
   saveProfile(label: string, birthDetails: BirthDetails, id = this.createId()): ChartProfileResult<ChartProfile> {
     const normalizedLabel = label.trim();
     if (!isValidProfileLabel(normalizedLabel)) return { ok: false, error: 'INVALID_LABEL' };
     if (validateBirthDetails(birthDetails).length > 0) return { ok: false, error: 'INVALID_BIRTH_DETAILS' };
-    const read = readChartProfileStore(this.storage);
-    const readError = mapReadError(read);
-    if (readError) return { ok: false, error: readError };
-    const profiles = read.status === 'READY' ? [...read.store.profiles] : [];
-    if (profiles.some((profile) => profile.id === id)) return { ok: false, error: 'DUPLICATE_ID' };
-    if (profiles.length >= MAX_SAVED_PROFILES) return { ok: false, error: 'LIMIT_REACHED' };
+    const existing = this.readForMutation();
+    if (!existing.ok) return existing;
+    if (existing.value.profiles.some((profile) => profile.id === id)) return { ok: false, error: 'DUPLICATE_ID' };
+    if (existing.value.profiles.length >= MAX_SAVED_PROFILES) return { ok: false, error: 'LIMIT_REACHED' };
 
     const createdAt = this.now().toISOString();
     const profile: ChartProfile = {
@@ -95,8 +134,11 @@ export class ChartProfileService {
       updatedAt: createdAt,
       birthDetails: copyBirthDetails(birthDetails)
     };
-    const write = writeChartProfileStore({ schemaVersion: CHART_PROFILE_SCHEMA_VERSION, profiles: [...profiles, profile] }, this.storage);
-    if (write.status !== 'SAVED') return { ok: false, error: write.status };
+    const write = this.writeStore({
+      profiles: [...existing.value.profiles, profile],
+      activeProfileId: existing.value.activeProfileId
+    });
+    if (write !== 'SAVED') return { ok: false, error: write };
     return { ok: true, value: cloneProfile(profile) };
   }
 
@@ -105,20 +147,20 @@ export class ChartProfileService {
     if (!isValidProfileLabel(normalizedLabel)) return { ok: false, error: 'INVALID_LABEL' };
     const existing = this.readForMutation();
     if (!existing.ok) return existing;
-    const index = existing.value.findIndex((profile) => profile.id === id);
+    const index = existing.value.profiles.findIndex((profile) => profile.id === id);
     if (index < 0) return { ok: false, error: 'NOT_FOUND' };
-    const updated = { ...existing.value[index], label: normalizedLabel, updatedAt: this.now().toISOString() };
-    const profiles = existing.value.map((profile, i) => i === index ? updated : profile);
-    const write = writeChartProfileStore({ schemaVersion: CHART_PROFILE_SCHEMA_VERSION, profiles }, this.storage);
-    return write.status === 'SAVED'
+    const updated = { ...existing.value.profiles[index], label: normalizedLabel, updatedAt: this.now().toISOString() };
+    const profiles = existing.value.profiles.map((profile, i) => i === index ? updated : profile);
+    const write = this.writeStore({ profiles, activeProfileId: existing.value.activeProfileId });
+    return write === 'SAVED'
       ? { ok: true, value: cloneProfile(updated) }
-      : { ok: false, error: write.status };
+      : { ok: false, error: write };
   }
 
   restoreProfile(id: string): ChartProfileResult<BirthDetails> {
     const existing = this.readForMutation();
     if (!existing.ok) return existing;
-    const profile = existing.value.find((item) => item.id === id);
+    const profile = existing.value.profiles.find((item) => item.id === id);
     if (!profile) return { ok: false, error: 'NOT_FOUND' };
     if (validateBirthDetails(profile.birthDetails).length > 0) return { ok: false, error: 'INVALID_BIRTH_DETAILS' };
     return { ok: true, value: copyBirthDetails(profile.birthDetails) };
@@ -127,10 +169,12 @@ export class ChartProfileService {
   deleteProfile(id: string): ChartProfileResult<void> {
     const existing = this.readForMutation();
     if (!existing.ok) return existing;
-    if (!existing.value.some((profile) => profile.id === id)) return { ok: false, error: 'NOT_FOUND' };
-    const profiles = existing.value.filter((profile) => profile.id !== id);
-    const write = writeChartProfileStore({ schemaVersion: CHART_PROFILE_SCHEMA_VERSION, profiles }, this.storage);
-    return write.status === 'SAVED' ? { ok: true, value: undefined } : { ok: false, error: write.status };
+    if (!existing.value.profiles.some((profile) => profile.id === id)) return { ok: false, error: 'NOT_FOUND' };
+    const profiles = existing.value.profiles.filter((profile) => profile.id !== id);
+    // Deleting the active profile clears the active selection.
+    const activeProfileId = existing.value.activeProfileId === id ? null : existing.value.activeProfileId;
+    const write = this.writeStore({ profiles, activeProfileId });
+    return write === 'SAVED' ? { ok: true, value: undefined } : { ok: false, error: write };
   }
 
   migrateProfileStore(): ChartProfileResult<readonly ChartProfile[]> {
@@ -142,7 +186,7 @@ export class ChartProfileService {
       const error = mapReadError(read);
       return { ok: false, error: error ?? 'CORRUPT' };
     }
-    const migrated = toV1(read.store);
+    const migrated = toV2(read.store);
     const write = writeChartProfileStore(migrated, this.storage);
     return write.status === 'SAVED'
       ? { ok: true, value: migrated.profiles.map(cloneProfile) }
@@ -150,12 +194,16 @@ export class ChartProfileService {
   }
 
   exportProfiles(): ChartProfileResult<string> {
-    const listed = this.listProfiles();
-    if (!listed.ok) return listed;
-    const store: ChartProfileStoreV1 = {
-      schemaVersion: CHART_PROFILE_SCHEMA_VERSION,
-      profiles: listed.value
-    };
+    const read = readChartProfileStore(this.storage);
+    const readError = mapReadError(read);
+    if (readError) return { ok: false, error: readError };
+    const store: ChartProfileStoreV2 = read.status === 'READY'
+      ? {
+        schemaVersion: CHART_PROFILE_SCHEMA_VERSION,
+        activeProfileId: read.store.activeProfileId,
+        profiles: read.store.profiles.map(cloneProfile)
+      }
+      : { schemaVersion: CHART_PROFILE_SCHEMA_VERSION, activeProfileId: null, profiles: [] };
     return { ok: true, value: JSON.stringify(store, null, 2) };
   }
 
@@ -170,16 +218,16 @@ export class ChartProfileService {
       return { ok: false, error: 'INVALID_IMPORT' };
     }
 
-    if (!isChartProfileStoreV1(parsed) && !isChartProfileStoreV0(parsed)) {
+    if (!isChartProfileStoreV2(parsed) && !isChartProfileStoreV1(parsed) && !isChartProfileStoreV0(parsed)) {
       return { ok: false, error: 'INVALID_IMPORT' };
     }
-    const imported = isChartProfileStoreV0(parsed)
-      ? toV1(parsed).profiles
-      : parsed.profiles.map(cloneProfile);
+    const imported = isChartProfileStoreV2(parsed)
+      ? parsed.profiles.map(cloneProfile)
+      : toV2(parsed).profiles;
     const existing = this.readForMutation();
     if (!existing.ok) return existing;
 
-    const profiles = [...existing.value];
+    const profiles = [...existing.value.profiles];
     let importedCount = 0;
     let skippedCount = 0;
     let renamedCount = 0;
@@ -223,8 +271,8 @@ export class ChartProfileService {
     }
 
     if (profiles.length > MAX_SAVED_PROFILES) return { ok: false, error: 'LIMIT_REACHED' };
-    const write = writeChartProfileStore({ schemaVersion: CHART_PROFILE_SCHEMA_VERSION, profiles }, this.storage);
-    if (write.status !== 'SAVED') return { ok: false, error: write.status };
+    const write = this.writeStore({ profiles, activeProfileId: existing.value.activeProfileId });
+    if (write !== 'SAVED') return { ok: false, error: write };
     return { ok: true, value: { importedCount, skippedCount, renamedCount } };
   }
 
@@ -232,14 +280,35 @@ export class ChartProfileService {
     const read = readChartProfileStore(this.storage);
     const readError = mapReadError(read);
     if (readError) return { ok: false, error: readError };
-    const write = writeChartProfileStore({ schemaVersion: CHART_PROFILE_SCHEMA_VERSION, profiles: [] }, this.storage);
+    const write = writeChartProfileStore({
+      schemaVersion: CHART_PROFILE_SCHEMA_VERSION,
+      activeProfileId: null,
+      profiles: []
+    }, this.storage);
     return write.status === 'SAVED' ? { ok: true, value: undefined } : { ok: false, error: write.status };
   }
 
-  private readForMutation(): ChartProfileResult<readonly ChartProfile[]> {
+  private writeStore(store: MutableStore): ChartProfileOperationError | 'SAVED' {
+    const write = writeChartProfileStore({
+      schemaVersion: CHART_PROFILE_SCHEMA_VERSION,
+      activeProfileId: store.activeProfileId,
+      profiles: store.profiles
+    }, this.storage);
+    return write.status === 'SAVED' ? 'SAVED' : write.status;
+  }
+
+  private readForMutation(): ChartProfileResult<MutableStore> {
     const read = readChartProfileStore(this.storage);
     const readError = mapReadError(read);
     if (readError) return { ok: false, error: readError };
-    return { ok: true, value: read.status === 'READY' ? [...read.store.profiles] : [] };
+    return {
+      ok: true,
+      value: read.status === 'READY'
+        ? {
+          profiles: [...read.store.profiles],
+          activeProfileId: read.store.activeProfileId
+        }
+        : { profiles: [], activeProfileId: null }
+    };
   }
 }

@@ -65,6 +65,7 @@ const successRun: ProductAnalysisRun = {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  window.history.replaceState(null, '', '/');
 });
 
 describe('AppShellContent analysis safety wrapper', () => {
@@ -148,7 +149,7 @@ describe('AppShellContent analysis safety wrapper', () => {
     window.history.replaceState(null, '', '/');
   });
 
-  it('renders chart utility controls on the overview page only', async () => {
+  it('renders chart utility controls through the page header on chart pages', async () => {
     window.localStorage.clear();
     const sharedBirth = {
       ...DEFAULT_BIRTH_DETAILS,
@@ -166,30 +167,36 @@ describe('AppShellContent analysis safety wrapper', () => {
     const baseController = createController(analyze);
     const controllerFactory = (setState: Dispatch<SetStateAction<AppState>>) => {
       setStateRef = setState;
-      return {
-        ...baseController,
-        navigate: (page: AppState['activePage']) =>
-          setState((prev) => ({ ...prev, activePage: page }))
-      };
+      return baseController;
     };
 
     render(<AppShellContent controllerFactory={controllerFactory} />);
 
-    expect(INITIAL_APP_STATE.activePage).toBe('home');
-    expect(screen.queryByRole('button', { name: 'Load shared chart inputs' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Export chart and report JSON' })).not.toBeInTheDocument();
-
-    act(() => {
-      setStateRef?.((prev) => ({ ...prev, activePage: 'overview' }));
-    });
+    // The share-link banner is global so shared charts load from any page.
     expect(await screen.findByRole('button', { name: 'Load shared chart inputs' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Export chart and report JSON' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Export chart and report JSON' })).not.toBeInTheDocument();
 
     act(() => {
-      setStateRef?.((prev) => ({ ...prev, activePage: 'career' }));
+      setStateRef?.((prev) => ({
+        ...prev,
+        birthDetails: DEFAULT_BIRTH_DETAILS,
+        productAnalysis: { status: 'READY', analysis: createProductAnalysis() }
+      }));
     });
-    expect(screen.queryByRole('button', { name: 'Load shared chart inputs' })).not.toBeInTheDocument();
+
+    // Home has no PageHeader, so the export control stays hidden there.
     expect(screen.queryByRole('button', { name: 'Export chart and report JSON' })).not.toBeInTheDocument();
+
+    act(() => {
+      window.location.hash = '#/analysis';
+    });
+    expect(await screen.findByRole('button', { name: 'Export chart and report JSON' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Load shared chart inputs' })).toBeInTheDocument();
+
+    act(() => {
+      window.location.hash = '#/insights/career';
+    });
+    expect(await screen.findByRole('button', { name: 'Export chart and report JSON' })).toBeInTheDocument();
 
     window.history.replaceState(null, '', '/');
   });
