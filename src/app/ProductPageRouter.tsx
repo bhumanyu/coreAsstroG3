@@ -30,6 +30,7 @@ import { useTranslation } from 'react-i18next';
 import { HomePage } from '../components/home/HomePage';
 import { buildBirthContext } from './birthContext';
 import { NoChartEmptyState } from '../components/NoChartEmptyState';
+import { ResearchLabHub } from '../components/ResearchLabHub';
 import { evaluateRouteGuard, isDevBuild } from './routing/routeGuards';
 import { getRouteForPage, matchRoute } from './routing/routes';
 import { getLastVisitedPath } from './routing/useAppRouter';
@@ -434,9 +435,11 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
             activePage={activePage}
             onNavigate={onNavigate}
           />
-          <Suspense fallback={<ResearchChunkFallback />}>
-            <EngineValidator />
-          </Suspense>
+          <ResearchLabHub onNavigate={onNavigate}>
+            <Suspense fallback={<ResearchChunkFallback />}>
+              <EngineValidator />
+            </Suspense>
+          </ResearchLabHub>
         </div>
       );
 

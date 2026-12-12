@@ -2672,7 +2672,11 @@ export const resources = {
       divisional: 'Divisional Vargas',
       nakshatras: 'Nakshatra Explorer',
       relationships: 'Natural Relationships',
-      validator: 'Golden Vector Test Suite',
+      validator: 'Research Lab',
+      researchLab: {
+        title: 'Research Lab',
+        description: 'Experimental chart tools and the golden-vector validation suite.'
+      },
       groupHome: 'Home',
       groupChart: 'Chart',
       groupInsights: 'Insights',
@@ -5555,7 +5559,11 @@ export const resources = {
       divisional: 'वर्ग कुंडलियाँ',
       nakshatras: 'नक्षत्र परिचय',
       relationships: 'ग्रहों के प्राकृतिक संबंध',
-      validator: 'गणना सत्यापन',
+      validator: 'शोध प्रयोगशाला',
+      researchLab: {
+        title: 'शोध प्रयोगशाला',
+        description: 'प्रायोगिक कुंडली टूल और स्वर्ण-सुत्र सत्यापन समूह।'
+      },
       groupHome: 'होम',
       groupChart: 'कुंडली',
       groupInsights: 'जानकारियाँ',
