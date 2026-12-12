@@ -11,7 +11,6 @@ import {
 import { useTranslation } from 'react-i18next';
 import type { BirthContext } from '../../app/birthContext';
 import type { AppPage } from '../../app/navigation/navigationTypes';
-import { RESEARCH_NAVIGATION } from '../../app/navigation/navigation';
 import { computePanchang, type Panchang } from '../../engine/panchang';
 import { ensureSwissEphemerisAdapter } from '../../engine/ephemeris/swissEphemerisAdapter';
 import type { ProductAnalysisState } from '../../app/AppState';
@@ -220,24 +219,6 @@ export const HomePage: React.FC<HomePageProps> = ({
           {t('fullSummary')} <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
-      <section className="space-y-3">
-        <div>
-          <h2 className="font-serif-astro text-lg font-semibold text-slate-100">{t('research.title')}</h2>
-          <p className="mt-1 text-xs text-slate-400">{t('research.description')}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {RESEARCH_NAVIGATION.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onNavigate(item.id)}
-              className="rounded-lg border border-slate-800 bg-slate-900/60 px-3 py-2 text-xs text-slate-400 transition-colors hover:border-indigo-500/40 hover:text-indigo-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-            >
-              {t(`navigation:${item.id}`)}
-            </button>
-          ))}
-        </div>
-      </section>
     </div>
   );
 };

@@ -10,7 +10,7 @@ import React, { Suspense, lazy } from 'react';
 import { Compass, Sun, Moon, Sparkles, FlaskConical } from 'lucide-react';
 import type { AppState } from './AppState';
 import type { AppPage, ResearchPage } from './navigation/navigationTypes';
-import { RESEARCH_NAVIGATION, mapLegacyPageToAppPage } from './navigation/navigation';
+import { RESEARCH_NAVIGATION } from './navigation/navigation';
 import { LifeAnalysisPage } from '../components/lifeAnalysis/LifeAnalysisPage';
 import { OverviewPage } from '../pages/OverviewPage';
 import { DashaPage } from '../pages/DashaPage';
@@ -32,7 +32,7 @@ import { HomePage } from '../components/home/HomePage';
 import { buildBirthContext } from './birthContext';
 import { NoChartEmptyState } from '../components/NoChartEmptyState';
 import { Breadcrumbs } from './routing/Breadcrumbs';
-import { evaluateRouteGuard } from './routing/routeGuards';
+import { evaluateRouteGuard, isDevBuild } from './routing/routeGuards';
 import { getRouteForPage } from './routing/routes';
 
 const DivisionalChartsView = lazy(() =>
@@ -81,7 +81,10 @@ export const ResearchToolsPanel: React.FC<{
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
-        {RESEARCH_NAVIGATION.map((item) => {
+        {RESEARCH_NAVIGATION.filter((item) => {
+          const route = getRouteForPage(item.id);
+          return !route?.devOnly || isDevBuild();
+        }).map((item) => {
           const isActive = activePage === item.id;
           return (
             <button

@@ -7,6 +7,8 @@ import { AppFooter } from './AppFooter';
 import { AppState, INITIAL_APP_STATE, BirthDetails } from './AppState';
 import { createAppController, type AppController } from './AppController';
 import { useAppRouter } from './routing';
+import { AppSidebar } from './layout/AppSidebar';
+import { MobileNavDrawer } from './layout/MobileNavDrawer';
 import type { AppPage } from './navigation/navigationTypes';
 import { AppErrorBoundary } from './AppErrorBoundary';
 import { ensureSwissEphemerisAdapter } from '../engine/ephemeris/swissEphemerisAdapter';
@@ -99,11 +101,26 @@ export const AppShellContent: React.FC<AppShellContentProps> = ({
     return buildBirthContext(state.birthDetails);
   }, [state.birthDetails]);
 
+  const hasBirthDetails = Boolean(state.birthDetails);
+
   return (
-    <div className="min-h-screen bg-transparent text-ca-text flex flex-col font-sans transition-colors duration-200 pb-[env(safe-area-inset-bottom)]">
-      <Header
-        activePage={state.activePage}
+    <div className="min-h-screen bg-transparent text-ca-text flex font-sans transition-colors duration-200 pb-[env(safe-area-inset-bottom)]">
+      <AppSidebar
+        activePage={router.page}
         onNavigate={controller.navigate}
+        hasBirthDetails={hasBirthDetails}
+        onOpenBirthForm={controller.openBirthForm}
+      />
+      <div className="flex min-w-0 flex-1 flex-col">
+      <Header
+        leading={
+          <MobileNavDrawer
+            activePage={router.page}
+            onNavigate={controller.navigate}
+            hasBirthDetails={hasBirthDetails}
+            onOpenBirthForm={controller.openBirthForm}
+          />
+        }
         birthContext={birthContext}
         birthDetails={state.birthDetails}
         onOpenBirthForm={controller.openBirthForm}
@@ -144,6 +161,7 @@ export const AppShellContent: React.FC<AppShellContentProps> = ({
         currentDetails={state.birthDetails}
         onSave={handleSaveBirthDetails}
       />
+      </div>
     </div>
   );
 };

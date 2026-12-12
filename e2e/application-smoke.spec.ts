@@ -8,11 +8,11 @@ test('production application starts in a clean browser profile', async ({ page }
   await expect(page.getByRole('button', { name: 'Enter Birth Details' }).first()).toBeVisible();
 });
 
-test('product navigation remains interactive in the production browser build', async ({ page }) => {
+test('sidebar navigation remains interactive in the production browser build', async ({ page }) => {
   await page.goto('/');
 
-  await page.getByRole('button', { name: 'Insights', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Career', exact: true }).click();
+  const navigation = page.getByRole('navigation', { name: 'Product Views' });
+  await navigation.getByRole('button', { name: 'Career', exact: true }).click();
 
   await expect(page.locator('main').last()).toContainText(/Enter your birth details|Career/i);
 });

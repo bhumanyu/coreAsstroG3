@@ -65,6 +65,7 @@ const successRun: ProductAnalysisRun = {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  window.history.replaceState(null, '', '/');
 });
 
 describe('AppShellContent analysis safety wrapper', () => {
