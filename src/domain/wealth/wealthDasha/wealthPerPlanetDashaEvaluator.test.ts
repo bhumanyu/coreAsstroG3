@@ -744,6 +744,30 @@ describe('evaluateWealthPerPlanetDasha', () => {
     }
   );
 
+  it('allows overall LINKED while a dimension remains NOT_ASSESSED', () => {
+    const lordAspectWithoutTargetHouse: WealthDashaLegacyEvidence = {
+      sourceRuleId: 'WEALTH_DASHA_TIMING_001',
+      sourceEvidenceId: 'SOURCE_LORD_ASPECT_NO_TARGET',
+      timing: {
+        dashaLevel: 'MAHADASHA',
+        planet: Planet.JUPITER,
+        relevanceReason: 'Lord-aspect candidate has no target-house attribution',
+        houses: [],
+        relevanceType: 'WEALTH_LORD_ASPECT'
+      }
+    };
+    const [result] = evaluateWealthPerPlanetDasha(
+      [periods[0]],
+      [lordAspectWithoutTargetHouse]
+    );
+
+    expect(result.linkageAssessment.status).toBe('LINKED');
+    expect(result.dimensions.ACCUMULATION.linkageStatus).toBe('NOT_ASSESSED');
+    expect(result.dimensions.GAINS.linkageStatus).toBe('NOT_ASSESSED');
+    expect(result.dimensions.FORTUNE.linkageStatus).toBe('NOT_ASSESSED');
+    expect(result.dimensions.SPECULATION.linkageStatus).toBe('NOT_ASSESSED');
+  });
+
   it('does not synthesize missing intervals', () => {
     const period: WealthDashaCanonicalPeriod = {
       periodId: CANONICAL_MD,

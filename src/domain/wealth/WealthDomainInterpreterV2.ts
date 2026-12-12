@@ -351,7 +351,7 @@ export function interpretWealthV2(
     )
   );
   const perPlanetDashaAssessments = perPlanetDashaEvaluation.assessments;
-  const relationshipAssessment = assessWealthDashaLordRelationship(
+  const relationshipEvaluation = assessWealthDashaLordRelationship(
     horoscope,
     perPlanetDashaAssessments
   );
@@ -362,7 +362,11 @@ export function interpretWealthV2(
   const cw01Result = evaluateWealthReasoningHierarchy({
     evidence,
     perPlanetDashaAssessments,
-    relationshipAssessment,
+    relationshipAssessment: relationshipEvaluation.assessment,
+    dashaDiagnostics: [
+      ...perPlanetDashaEvaluation.diagnostics,
+      ...relationshipEvaluation.diagnostics
+    ],
     transitEvidence,
     rawConflicts: conflicts
   });
@@ -631,6 +635,7 @@ export function interpretWealthV2(
       ...conclusionData,
       currentActivation: cw01Result.currentActivation,
       currentPressure: cw01Result.currentPressure,
+      dashaDiagnostics: cw01Result.dashaDiagnostics,
       wealthTimingSynthesis,
       wealthManifestationSynthesis,
       wealthFinalSynthesis,

@@ -39,7 +39,8 @@ function makeOptions(horoscope: Horoscope, asOf: string = '2024-06-01T00:00:00.0
 function makePerPlanetAssessment(
   level: WealthDashaCanonicalPeriod['level'],
   planet: Planet,
-  effect: WealthPerPlanetDashaDimensionAssessment['activationEffect']
+  effect: WealthPerPlanetDashaDimensionAssessment['activationEffect'],
+  parentPeriodId?: WealthDashaCanonicalPeriod['periodId']
 ): WealthPerPlanetDashaAssessment {
   const start = '2020-01-01T00:00:00.000Z';
   const end = level === 'MAHADASHA'
@@ -52,7 +53,8 @@ function makePerPlanetAssessment(
     level,
     planet,
     start,
-    end
+    end,
+    ...(parentPeriodId !== undefined ? { parentPeriodId } : {})
   };
   const legacyEvidence: WealthDashaLegacyEvidence = {
     sourceRuleId: 'WEALTH_DASHA_TIMING_001',
@@ -111,6 +113,9 @@ describe('Wealth Reasoning Hierarchy (Golden Scenarios W1-W6 & CW-01 Validation)
     expect(result.reasoningTrace?.primaryPromise).toBeDefined();
     expect(result.conclusionData?.currentActivation).toBeDefined();
     expect(result.conclusionData?.currentPressure).toBeDefined();
+    expect(result.conclusionData?.dashaDiagnostics).toBeDefined();
+    expect(result.conclusionData?.dashaDiagnostics)
+      .not.toContain('WEALTH_DASHA_LEGACY_COMPATIBILITY_BASELINE_USED');
   });
 
   it('X2: returns valid reasoning trace and CW-01 version on canonical chart', () => {
@@ -125,11 +130,10 @@ describe('Wealth Reasoning Hierarchy (Golden Scenarios W1-W6 & CW-01 Validation)
   });
 
   it('uses independent per-planet assessments and preserves MD/AD/PD source IDs', () => {
-    const assessments = [
-      makePerPlanetAssessment('MAHADASHA', Planet.JUPITER, 'INSUFFICIENT_DATA'),
-      makePerPlanetAssessment('ANTARDASHA', Planet.SATURN, 'ACTIVATES'),
-      makePerPlanetAssessment('PRATYANTARDASHA', Planet.JUPITER, 'ACTIVATES')
-    ];
+    const md = makePerPlanetAssessment('MAHADASHA', Planet.JUPITER, 'INSUFFICIENT_DATA');
+    const ad = makePerPlanetAssessment('ANTARDASHA', Planet.SATURN, 'ACTIVATES', md.period.periodId);
+    const pd = makePerPlanetAssessment('PRATYANTARDASHA', Planet.JUPITER, 'ACTIVATES', ad.period.periodId);
+    const assessments = [md, ad, pd];
     const result = evaluateWealthReasoningHierarchy({
       evidence: [],
       dashaTimings: {
@@ -153,13 +157,13 @@ describe('Wealth Reasoning Hierarchy (Golden Scenarios W1-W6 & CW-01 Validation)
   });
 
   it('derives MD/AD relationship from Wealth-owned planet positions only', () => {
-    const assessments = [
-      makePerPlanetAssessment('MAHADASHA', Planet.JUPITER, 'INSUFFICIENT_DATA'),
-      makePerPlanetAssessment('ANTARDASHA', Planet.SATURN, 'INSUFFICIENT_DATA'),
-      makePerPlanetAssessment('PRATYANTARDASHA', Planet.JUPITER, 'INSUFFICIENT_DATA')
-    ];
+    const md = makePerPlanetAssessment('MAHADASHA', Planet.JUPITER, 'INSUFFICIENT_DATA');
+    const ad = makePerPlanetAssessment('ANTARDASHA', Planet.SATURN, 'INSUFFICIENT_DATA', md.period.periodId);
+    const pd = makePerPlanetAssessment('PRATYANTARDASHA', Planet.JUPITER, 'INSUFFICIENT_DATA', ad.period.periodId);
+    const assessments = [md, ad, pd];
 
-    const relationship = assessWealthDashaLordRelationship(canonicalHoroscope, assessments);
+    const relationshipEvaluation = assessWealthDashaLordRelationship(canonicalHoroscope, assessments);
+    const relationship = relationshipEvaluation.assessment;
     expect(relationship).toBeDefined();
     expect(relationship?.mdPlanet).toBe(String(Planet.JUPITER));
     expect(relationship?.adPlanet).toBe(String(Planet.SATURN));
@@ -173,6 +177,155 @@ describe('Wealth Reasoning Hierarchy (Golden Scenarios W1-W6 & CW-01 Validation)
     });
     expect(result.timingHierarchy.relationshipAssessment?.mdPlanet).toBe(String(Planet.JUPITER));
     expect(result.timingHierarchy.relationshipAssessment?.adPlanet).toBe(String(Planet.SATURN));
+  });
+
+  it('keeps the non-dimensional summary unresolved when only dimensions have assessments', () => {
+    const md = makePerPlanetAssessment('MAHADASHA', Planet.JUPITER, 'INSUFFICIENT_DATA');
+    const ad = makePerPlanetAssessment('ANTARDASHA', Planet.SATURN, 'INSUFFICIENT_DATA', md.period.periodId);
+    const pd = makePerPlanetAssessment('PRATYANTARDASHA', Planet.JUPITER, 'INSUFFICIENT_DATA', ad.period.periodId);
+    const result = evaluateWealthReasoningHierarchy({
+      evidence: [],
+      dashaTimings: {
+        md: { level: 'MD', effect: 'ACTIVATES', evidenceIds: ['LEGACY_MD'] },
+        ad: { level: 'AD', effect: 'ACTIVATES', evidenceIds: ['LEGACY_AD'] },
+        pd: { level: 'PD', effect: 'ACTIVATES', evidenceIds: ['LEGACY_PD'] }
+      },
+      perPlanetDashaAssessments: [md, ad, pd]
+    });
+
+    expect(result.dimensionResults.ACCUMULATION.dashaHierarchy.finalEffect).toBeNull();
+    expect(result.dimensionResults.GAINS.dashaHierarchy.finalEffect).toBeNull();
+    expect(result.dimensionResults.FORTUNE.dashaHierarchy.finalEffect).toBeNull();
+    expect(result.dimensionResults.SPECULATION.dashaHierarchy.finalEffect).toBeNull();
+    expect(result.timingHierarchy.finalEffect).toBeNull();
+    expect(result.currentActivation).toBe('INSUFFICIENT_DATA');
+    expect(result.currentPressure).toBe('NONE');
+  });
+
+  it('marks omitted per-planet assessments when using the compatibility baseline', () => {
+    const result = evaluateWealthReasoningHierarchy({ evidence: [] });
+    expect(result.dashaDiagnostics)
+      .toContain('WEALTH_DASHA_LEGACY_COMPATIBILITY_BASELINE_USED');
+  });
+
+  it('aggregates unavailable level assessments when the canonical assessment list is empty', () => {
+    const result = evaluateWealthReasoningHierarchy({
+      evidence: [],
+      perPlanetDashaAssessments: []
+    });
+
+    expect(result.dashaDiagnostics).toContain('WEALTH_DASHA_MAHADASHA_ASSESSMENT_UNAVAILABLE');
+    expect(result.dashaDiagnostics).toContain('WEALTH_DASHA_ANTARDASHA_ASSESSMENT_UNAVAILABLE');
+    expect(result.dashaDiagnostics).toContain('WEALTH_DASHA_PRATYANTARDASHA_ASSESSMENT_UNAVAILABLE');
+    expect(result.dashaDiagnostics)
+      .not.toContain('WEALTH_DASHA_LEGACY_COMPATIBILITY_BASELINE_USED');
+  });
+
+  it('rejects broken canonical identity chains and aggregates diagnostics', () => {
+    const md = makePerPlanetAssessment('MAHADASHA', Planet.JUPITER, 'ACTIVATES');
+    const unrelatedMd = makePerPlanetAssessment('MAHADASHA', Planet.SATURN, 'ACTIVATES');
+    const ad = makePerPlanetAssessment('ANTARDASHA', Planet.MARS, 'ACTIVATES', unrelatedMd.period.periodId);
+    const pd = makePerPlanetAssessment('PRATYANTARDASHA', Planet.VENUS, 'ACTIVATES', ad.period.periodId);
+    const result = evaluateWealthReasoningHierarchy({
+      evidence: [],
+      perPlanetDashaAssessments: [md, ad, pd]
+    });
+
+    expect(result.dimensionResults.ACCUMULATION.dashaHierarchy.ad.effect).toBe('INSUFFICIENT_DATA');
+    expect(result.dimensionResults.ACCUMULATION.dashaHierarchy.pd.effect).toBe('INSUFFICIENT_DATA');
+    expect(result.dashaDiagnostics).toContain('WEALTH_DASHA_ASSESSMENT_IDENTITY_INVALID');
+    expect(result.dashaDiagnostics).not.toContain('WEALTH_DASHA_MAHADASHA_ASSESSMENT_DUPLICATE');
+  });
+
+  it.each(['period ID mismatch', 'missing AD parent identity'] as const)(
+    'rejects a selected assessment with %s',
+    issue => {
+      const md = makePerPlanetAssessment('MAHADASHA', Planet.JUPITER, 'INSUFFICIENT_DATA');
+      const wrongMdId = buildDashaPeriodId(
+        'MAHADASHA',
+        Planet.SATURN,
+        md.period.start!,
+        md.period.end!
+      );
+      const selectedMd = issue === 'period ID mismatch'
+        ? { ...md, period: { ...md.period, periodId: wrongMdId } }
+        : md;
+      const ad = makePerPlanetAssessment(
+        'ANTARDASHA',
+        Planet.SATURN,
+        'ACTIVATES',
+        issue === 'missing AD parent identity' ? undefined : selectedMd.period.periodId
+      );
+      const pd = makePerPlanetAssessment(
+        'PRATYANTARDASHA',
+        Planet.MARS,
+        'ACTIVATES',
+        ad.period.periodId
+      );
+      const result = evaluateWealthReasoningHierarchy({
+        evidence: [],
+        perPlanetDashaAssessments: [selectedMd, ad, pd]
+      });
+
+      expect(result.dashaDiagnostics).toContain('WEALTH_DASHA_ASSESSMENT_IDENTITY_INVALID');
+      expect(result.dimensionResults.ACCUMULATION.dashaHierarchy.ad.effect)
+        .toBe('INSUFFICIENT_DATA');
+    }
+  );
+
+  it.each([
+    ['MD only', { mdHouse: 3, adHouse: undefined }, 'PARTIAL'],
+    ['AD only', { mdHouse: undefined, adHouse: 8 }, 'PARTIAL'],
+    ['both absent', { mdHouse: undefined, adHouse: undefined }, 'UNAVAILABLE']
+  ] as const)('reports %s positional completeness', (_label, houses, completeness) => {
+    const md = makePerPlanetAssessment('MAHADASHA', Planet.JUPITER, 'INSUFFICIENT_DATA');
+    const ad = makePerPlanetAssessment('ANTARDASHA', Planet.SATURN, 'INSUFFICIENT_DATA', md.period.periodId);
+    const pd = makePerPlanetAssessment('PRATYANTARDASHA', Planet.MARS, 'INSUFFICIENT_DATA', ad.period.periodId);
+    const horoscope: Horoscope = {
+      ...canonicalHoroscope,
+      planetFacts: {
+        ...canonicalHoroscope.planetFacts,
+        [Planet.JUPITER]: { ...canonicalHoroscope.planetFacts[Planet.JUPITER], house: houses.mdHouse },
+        [Planet.SATURN]: { ...canonicalHoroscope.planetFacts[Planet.SATURN], house: houses.adHouse }
+      }
+    };
+
+    const relationship = assessWealthDashaLordRelationship(horoscope, [md, ad, pd]).assessment;
+    expect(relationship?.completeness).toBe(completeness);
+  });
+
+  it('reports duplicate relationship assessments and rejects out-of-range houses', () => {
+    const md = makePerPlanetAssessment('MAHADASHA', Planet.JUPITER, 'INSUFFICIENT_DATA');
+    const ad = makePerPlanetAssessment('ANTARDASHA', Planet.SATURN, 'INSUFFICIENT_DATA', md.period.periodId);
+    const pd = makePerPlanetAssessment('PRATYANTARDASHA', Planet.MARS, 'INSUFFICIENT_DATA', ad.period.periodId);
+    const duplicateMd = makePerPlanetAssessment('MAHADASHA', Planet.VENUS, 'INSUFFICIENT_DATA');
+    const duplicateEvaluation = assessWealthDashaLordRelationship(
+      canonicalHoroscope,
+      [md, duplicateMd, ad, pd]
+    );
+    expect(duplicateEvaluation.assessment).toBeUndefined();
+    expect(duplicateEvaluation.diagnostics).toContain('WEALTH_DASHA_MAHADASHA_ASSESSMENT_DUPLICATE');
+    const duplicateAggregate = evaluateWealthReasoningHierarchy({
+      evidence: [],
+      perPlanetDashaAssessments: [md, duplicateMd, ad, pd],
+      dashaDiagnostics: duplicateEvaluation.diagnostics
+    });
+    expect(duplicateAggregate.dashaDiagnostics)
+      .toContain('WEALTH_DASHA_MAHADASHA_ASSESSMENT_DUPLICATE');
+
+    const invalidHouseHoroscope: Horoscope = {
+      ...canonicalHoroscope,
+      planetFacts: {
+        ...canonicalHoroscope.planetFacts,
+        [Planet.JUPITER]: { ...canonicalHoroscope.planetFacts[Planet.JUPITER], house: 13 }
+      }
+    };
+    const invalidHouseEvaluation = assessWealthDashaLordRelationship(
+      invalidHouseHoroscope,
+      [md, ad, pd]
+    );
+    expect(invalidHouseEvaluation.diagnostics).toContain('WEALTH_DASHA_MD_LORD_HOUSE_INVALID');
+    expect(invalidHouseEvaluation.assessment?.completeness).toBe('PARTIAL');
   });
 
   it('W1: Strong 2H/2L + Strong 11H/11L + Supportive Jupiter yields STRONG/VERY_STRONG overall wealth', () => {

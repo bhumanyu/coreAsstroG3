@@ -26,6 +26,10 @@ import {
   type DashaTimingEvidence
 } from '../reasoning/dashaHierarchy';
 import {
+  isCanonicalDashaPeriodId,
+  parseDashaPeriodId
+} from '../../engine/dasha/dashaPeriodIdentity';
+import {
   assessDashaLordRelationship,
   type DashaLordRelationshipAssessment
 } from '../reasoning/dashaRelationshipAssessment';
@@ -53,8 +57,19 @@ import type {
 } from './wealthDasha';
 
 export interface WealthDashaHierarchyInputs {
-  readonly perPlanetDashaAssessments: readonly WealthPerPlanetDashaAssessment[];
+  readonly assessmentSelection: WealthDashaAssessmentSelection;
   readonly relationshipAssessment?: DashaLordRelationshipAssessment;
+}
+
+interface WealthDashaAssessmentSelection {
+  readonly assessments: Readonly<Partial<Record<WealthDashaPeriodLevel, WealthPerPlanetDashaAssessment>>>;
+  readonly diagnosticsByLevel: Readonly<Record<WealthDashaPeriodLevel, readonly string[]>>;
+  readonly diagnostics: readonly string[];
+}
+
+export interface WealthDashaRelationshipEvaluation {
+  readonly assessment?: DashaLordRelationshipAssessment;
+  readonly diagnostics: readonly string[];
 }
 
 export interface WealthDimensionReasoningResult {
@@ -71,45 +86,175 @@ export interface WealthReasoningResult extends HierarchicalDomainResult {
   readonly reasoningTrace: ReasoningTrace;
   readonly manifestations: readonly DomainManifestation[];
   readonly conflicts: readonly DomainConflict[];
+  /**
+   * Non-dimensional MD/AD/PD summary retained for compatibility. It does not
+   * aggregate `dimensionResults[*].dashaHierarchy` and must not be interpreted
+   * as the overall Wealth Dasha activation result.
+   */
   readonly timingHierarchy: TimingHierarchyResult;
+  readonly dashaDiagnostics: readonly string[];
   readonly perPlanetDashaAssessments?: readonly WealthPerPlanetDashaAssessment[];
   readonly dimensionResults: Readonly<Record<WealthManifestationMode, WealthDimensionReasoningResult>>;
   readonly currentActivation: 'STRONG' | 'MODERATE' | 'LOW' | 'INSUFFICIENT_DATA';
   readonly currentPressure: 'NONE' | 'LOW' | 'MODERATE' | 'HIGH' | 'STRONG';
 }
 
+interface AssessmentSelection {
+  readonly assessment?: WealthPerPlanetDashaAssessment;
+  readonly diagnostics: readonly string[];
+}
+
 function getUniqueAssessmentForLevel(
   assessments: readonly WealthPerPlanetDashaAssessment[],
   level: WealthDashaPeriodLevel
-): WealthPerPlanetDashaAssessment | undefined {
+): AssessmentSelection {
   const matches = assessments.filter(assessment => assessment.period.level === level);
-  return matches.length === 1 ? matches[0] : undefined;
+  if (matches.length === 0) {
+    return Object.freeze({
+      diagnostics: Object.freeze([`WEALTH_DASHA_${level}_ASSESSMENT_UNAVAILABLE`])
+    });
+  }
+  if (matches.length > 1) {
+    return Object.freeze({
+      diagnostics: Object.freeze([`WEALTH_DASHA_${level}_ASSESSMENT_DUPLICATE`])
+    });
+  }
+
+  const assessment = matches[0];
+  const period = assessment.period;
+  const parsedPeriodId = parseDashaPeriodId(period.periodId);
+  const periodIdMatches = isCanonicalDashaPeriodId(period.periodId) &&
+    parsedPeriodId !== undefined &&
+    parsedPeriodId.level === period.level &&
+    parsedPeriodId.planet === String(period.planet) &&
+    (period.start === undefined || parsedPeriodId.start === period.start) &&
+    (period.end === undefined || parsedPeriodId.end === period.end);
+  const expectedParentLevel = level === 'ANTARDASHA'
+    ? 'MAHADASHA'
+    : level === 'PRATYANTARDASHA'
+      ? 'ANTARDASHA'
+      : undefined;
+  const parsedParentPeriodId = period.parentPeriodId === undefined
+    ? undefined
+    : parseDashaPeriodId(period.parentPeriodId);
+  const parentPeriodIdValid = expectedParentLevel === undefined
+    ? period.parentPeriodId === undefined
+    : isCanonicalDashaPeriodId(period.parentPeriodId ?? '') &&
+      parsedParentPeriodId?.level === expectedParentLevel;
+  const rootHasNoParent = level !== 'MAHADASHA' || period.parentPeriodId === undefined;
+  if (!periodIdMatches || !parentPeriodIdValid || !rootHasNoParent) {
+    return Object.freeze({
+      diagnostics: Object.freeze(['WEALTH_DASHA_ASSESSMENT_IDENTITY_INVALID'])
+    });
+  }
+  return Object.freeze({ assessment, diagnostics: Object.freeze([]) });
+}
+
+function selectWealthDashaAssessments(
+  assessments: readonly WealthPerPlanetDashaAssessment[],
+): WealthDashaAssessmentSelection {
+  const selections: Record<WealthDashaPeriodLevel, AssessmentSelection> = {
+    MAHADASHA: getUniqueAssessmentForLevel(assessments, 'MAHADASHA'),
+    ANTARDASHA: getUniqueAssessmentForLevel(assessments, 'ANTARDASHA'),
+    PRATYANTARDASHA: getUniqueAssessmentForLevel(assessments, 'PRATYANTARDASHA')
+  };
+  const selected: Partial<Record<WealthDashaPeriodLevel, WealthPerPlanetDashaAssessment>> = {};
+  const diagnosticsByLevel: Record<WealthDashaPeriodLevel, readonly string[]> = {
+    MAHADASHA: selections.MAHADASHA.diagnostics,
+    ANTARDASHA: selections.ANTARDASHA.diagnostics,
+    PRATYANTARDASHA: selections.PRATYANTARDASHA.diagnostics
+  };
+  for (const level of ['MAHADASHA', 'ANTARDASHA', 'PRATYANTARDASHA'] as const) {
+    if (selections[level].assessment) selected[level] = selections[level].assessment;
+  }
+
+  const invalidateLevel = (level: WealthDashaPeriodLevel) => {
+    delete selected[level];
+    diagnosticsByLevel[level] = Object.freeze([
+      ...diagnosticsByLevel[level],
+      'WEALTH_DASHA_ASSESSMENT_IDENTITY_INVALID'
+    ]);
+  };
+
+  const hasMdAssessment = assessments.some(item => item.period.level === 'MAHADASHA');
+  const hasAdAssessment = assessments.some(item => item.period.level === 'ANTARDASHA');
+
+  if (
+    selected.MAHADASHA &&
+    selected.ANTARDASHA &&
+    selected.ANTARDASHA.period.parentPeriodId !== selected.MAHADASHA.period.periodId
+  ) {
+    invalidateLevel('ANTARDASHA');
+  } else if (!selected.MAHADASHA && hasMdAssessment && selected.ANTARDASHA) {
+    invalidateLevel('ANTARDASHA');
+  }
+  if (
+    selected.ANTARDASHA &&
+    selected.PRATYANTARDASHA &&
+    selected.PRATYANTARDASHA.period.parentPeriodId !== selected.ANTARDASHA.period.periodId
+  ) {
+    invalidateLevel('PRATYANTARDASHA');
+  } else if (!selected.ANTARDASHA && hasAdAssessment && selected.PRATYANTARDASHA) {
+    invalidateLevel('PRATYANTARDASHA');
+  }
+
+  const diagnostics = Object.freeze(
+    [...new Set(Object.values(diagnosticsByLevel).flat())]
+  );
+  return Object.freeze({
+    assessments: Object.freeze(selected),
+    diagnosticsByLevel: Object.freeze(diagnosticsByLevel),
+    diagnostics
+  });
+}
+
+function getSelectedAssessment(
+  selection: WealthDashaAssessmentSelection,
+  level: WealthDashaPeriodLevel
+): WealthPerPlanetDashaAssessment | undefined {
+  return selection.assessments[level];
 }
 
 function getPlanetForLevel(
-  assessments: readonly WealthPerPlanetDashaAssessment[],
+  selection: WealthDashaAssessmentSelection,
   level: WealthDashaPeriodLevel
 ): string | undefined {
-  const assessment = getUniqueAssessmentForLevel(assessments, level);
+  const assessment = getSelectedAssessment(selection, level);
   return assessment ? String(assessment.period.planet) : undefined;
+}
+
+function isValidHouse(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 12;
 }
 
 export function assessWealthDashaLordRelationship(
   horoscope: Horoscope,
   assessments: readonly WealthPerPlanetDashaAssessment[]
-): DashaLordRelationshipAssessment | undefined {
-  const md = getUniqueAssessmentForLevel(assessments, 'MAHADASHA');
-  const ad = getUniqueAssessmentForLevel(assessments, 'ANTARDASHA');
-  if (!md || !ad) return undefined;
+): WealthDashaRelationshipEvaluation {
+  const selection = selectWealthDashaAssessments(assessments);
+  const md = getSelectedAssessment(selection, 'MAHADASHA');
+  const ad = getSelectedAssessment(selection, 'ANTARDASHA');
+  const diagnostics = [...selection.diagnostics];
+  if (!md || !ad) {
+    return Object.freeze({ diagnostics: Object.freeze([...new Set(diagnostics)]) });
+  }
 
   const mdFact = horoscope.planetFacts?.[md.period.planet];
   const adFact = horoscope.planetFacts?.[ad.period.planet];
-  const mdLordHouse = mdFact?.house;
-  const adLordHouse = adFact?.house;
+  const rawMdLordHouse: unknown = mdFact?.house;
+  const rawAdLordHouse: unknown = adFact?.house;
+  const mdLordHouse = isValidHouse(rawMdLordHouse) ? rawMdLordHouse : undefined;
+  const adLordHouse = isValidHouse(rawAdLordHouse) ? rawAdLordHouse : undefined;
+  if (rawMdLordHouse !== undefined && mdLordHouse === undefined) {
+    diagnostics.push('WEALTH_DASHA_MD_LORD_HOUSE_INVALID');
+  }
+  if (rawAdLordHouse !== undefined && adLordHouse === undefined) {
+    diagnostics.push('WEALTH_DASHA_AD_LORD_HOUSE_INVALID');
+  }
   const hasAnyPosition = mdLordHouse !== undefined || adLordHouse !== undefined;
   const hasBothPositions = mdLordHouse !== undefined && adLordHouse !== undefined;
 
-  return assessDashaLordRelationship({
+  const assessment = assessDashaLordRelationship({
     mdPlanet: String(md.period.planet),
     adPlanet: String(ad.period.planet),
     ...(mdLordHouse !== undefined ? { mdLordHouse } : {}),
@@ -121,30 +266,30 @@ export function assessWealthDashaLordRelationship(
         : 'UNAVAILABLE',
     sourceEvidenceIds: []
   });
+  return Object.freeze({
+    assessment,
+    diagnostics: Object.freeze([...new Set(diagnostics)])
+  });
 }
 
 function makePerPlanetTimingEvidence(
   dimension: WealthManifestationMode,
   level: WealthDashaPeriodLevel,
-  assessments: readonly WealthPerPlanetDashaAssessment[]
+  selection: WealthDashaAssessmentSelection
 ): { readonly evidence: DashaTimingEvidence; readonly diagnostics: readonly string[] } {
-  const matches = assessments.filter(assessment => assessment.period.level === level);
-  if (matches.length !== 1) {
+  const assessment = getSelectedAssessment(selection, level);
+  const diagnostics = selection.diagnosticsByLevel[level];
+  if (!assessment) {
     return Object.freeze({
       evidence: Object.freeze({
         level: level === 'MAHADASHA' ? 'MD' : level === 'ANTARDASHA' ? 'AD' : 'PD',
         effect: 'INSUFFICIENT_DATA',
         evidenceIds: []
       }),
-      diagnostics: Object.freeze([
-        matches.length === 0
-          ? `WEALTH_DASHA_${level}_ASSESSMENT_UNAVAILABLE`
-          : `WEALTH_DASHA_${level}_ASSESSMENT_DUPLICATE`
-      ])
+      diagnostics
     });
   }
 
-  const assessment = matches[0];
   const dimensionAssessment = assessment.dimensions[dimension];
   const evidenceIds = dimensionAssessment.evidence.flatMap(item =>
     item.sourceEvidenceId !== undefined ? [item.sourceEvidenceId] : []
@@ -197,9 +342,9 @@ export function evaluateWealthDimension(
 
   const perPlanetTimings = dashaHierarchyInputs
     ? [
-        makePerPlanetTimingEvidence(dimension, 'MAHADASHA', dashaHierarchyInputs.perPlanetDashaAssessments),
-        makePerPlanetTimingEvidence(dimension, 'ANTARDASHA', dashaHierarchyInputs.perPlanetDashaAssessments),
-        makePerPlanetTimingEvidence(dimension, 'PRATYANTARDASHA', dashaHierarchyInputs.perPlanetDashaAssessments)
+        makePerPlanetTimingEvidence(dimension, 'MAHADASHA', dashaHierarchyInputs.assessmentSelection),
+        makePerPlanetTimingEvidence(dimension, 'ANTARDASHA', dashaHierarchyInputs.assessmentSelection),
+        makePerPlanetTimingEvidence(dimension, 'PRATYANTARDASHA', dashaHierarchyInputs.assessmentSelection)
       ]
     : undefined;
   const mdTiming: DashaTimingEvidence = perPlanetTimings?.[0].evidence ?? dashaTimings?.md ?? {
@@ -317,6 +462,7 @@ export function evaluateWealthReasoningHierarchy(params: {
   };
   readonly perPlanetDashaAssessments?: readonly WealthPerPlanetDashaAssessment[];
   readonly relationshipAssessment?: DashaLordRelationshipAssessment;
+  readonly dashaDiagnostics?: readonly string[];
   readonly transitEvidence?: readonly DomainEvidence[];
   readonly rawConflicts?: readonly DomainConflict[];
 }): WealthReasoningResult {
@@ -325,6 +471,7 @@ export function evaluateWealthReasoningHierarchy(params: {
     dashaTimings,
     perPlanetDashaAssessments,
     relationshipAssessment,
+    dashaDiagnostics: externalDashaDiagnostics = [],
     transitEvidence = [],
     rawConflicts = []
   } = params;
@@ -341,9 +488,12 @@ export function evaluateWealthReasoningHierarchy(params: {
   const layerSummaries = summarizeLayers(deduplicatedWeighted);
 
   // 2. Evaluate 4 dimensions independently
-  const dashaHierarchyInputs = perPlanetDashaAssessments === undefined
+  const assessmentSelection = perPlanetDashaAssessments === undefined
     ? undefined
-    : { perPlanetDashaAssessments, relationshipAssessment };
+    : selectWealthDashaAssessments(perPlanetDashaAssessments);
+  const dashaHierarchyInputs = assessmentSelection === undefined
+    ? undefined
+    : { assessmentSelection, relationshipAssessment };
   const accumulationResult = evaluateWealthDimension('ACCUMULATION', evidence, dashaTimings, dashaHierarchyInputs);
   const gainsResult = evaluateWealthDimension('GAINS', evidence, dashaTimings, dashaHierarchyInputs);
   const fortuneResult = evaluateWealthDimension('FORTUNE', evidence, dashaTimings, dashaHierarchyInputs);
@@ -363,8 +513,9 @@ export function evaluateWealthReasoningHierarchy(params: {
   // 4. D2 Varga Confirmation is explicitly UNAVAILABLE (per CW-01 §22)
   const vargaDirection: ReasoningDirection = 'UNAVAILABLE';
 
-  // 5. Resolve Dasha Timing Hierarchy
-  // TODO(CW-01 Follow-up Issue #2): Implement true per-planet Dasha domain synthesis across karaka and lordships.
+  // The top-level timingHierarchy is a non-dimensional compatibility summary.
+  // No approved rule aggregates the four independent Wealth dimension results,
+  // so canonical per-planet input deliberately leaves this summary unresolved.
   const mdTiming: DashaTimingEvidence = dashaTimings?.md ?? {
     level: 'MD',
     effect: 'INSUFFICIENT_DATA',
@@ -384,26 +535,26 @@ export function evaluateWealthReasoningHierarchy(params: {
     confidence: 0
   };
 
-  const timingHierarchy = perPlanetDashaAssessments === undefined
+  const timingHierarchy = assessmentSelection === undefined
     ? resolveDashaHierarchy(mdTiming, adTiming, pdTiming, undefined, {
         compatibilityBaseline: true
       })
     : resolveDashaHierarchy(
         {
           level: 'MD',
-          planet: getPlanetForLevel(perPlanetDashaAssessments, 'MAHADASHA'),
+          planet: getPlanetForLevel(assessmentSelection, 'MAHADASHA'),
           effect: 'INSUFFICIENT_DATA',
           evidenceIds: []
         },
         {
           level: 'AD',
-          planet: getPlanetForLevel(perPlanetDashaAssessments, 'ANTARDASHA'),
+          planet: getPlanetForLevel(assessmentSelection, 'ANTARDASHA'),
           effect: 'INSUFFICIENT_DATA',
           evidenceIds: []
         },
         {
           level: 'PD',
-          planet: getPlanetForLevel(perPlanetDashaAssessments, 'PRATYANTARDASHA'),
+          planet: getPlanetForLevel(assessmentSelection, 'PRATYANTARDASHA'),
           effect: 'INSUFFICIENT_DATA',
           evidenceIds: []
         },
@@ -464,6 +615,15 @@ export function evaluateWealthReasoningHierarchy(params: {
     dashaEffect: timingHierarchy.finalEffect ?? undefined,
     conflicts: conflictRes.conflicts
   });
+
+  const allDashaDiagnostics = Object.freeze([...new Set([
+    ...externalDashaDiagnostics,
+    ...(assessmentSelection?.diagnostics ?? []),
+    ...Object.values(dimensionResults).flatMap(result => result.diagnostics),
+    ...(assessmentSelection === undefined
+      ? ['WEALTH_DASHA_LEGACY_COMPATIBILITY_BASELINE_USED']
+      : [])
+  ])]);
 
   // Collect canonical evidence IDs (semantic identity, equals identityKey after P0-08)
   const primaryEvidenceIds = Array.from(
@@ -560,6 +720,7 @@ export function evaluateWealthReasoningHierarchy(params: {
     manifestations,
     conflicts: rawConflicts,
     timingHierarchy,
+    dashaDiagnostics: allDashaDiagnostics,
     ...(perPlanetDashaAssessments !== undefined
       ? { perPlanetDashaAssessments: Object.freeze([...perPlanetDashaAssessments]) }
       : {}),
