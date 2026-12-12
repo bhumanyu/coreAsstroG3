@@ -11,6 +11,17 @@
 import { Planet } from '../../types';
 import { NAKSHATRAS_METADATA } from '../../data/astroData';
 import { calculateNakshatra } from '../nakshatraUtils';
+import { buildDashaPeriodId, collectDashaPeriodIdDiagnostics } from './dashaPeriodIdentity';
+import type {
+  DashaPeriodIdentityDiagnostic,
+  PeriodIdBearing
+} from './dashaPeriodIdentity';
+
+export type {
+  CanonicalDashaPeriodIdentity,
+  DashaPeriodIdentityDiagnostic,
+  DashaPeriodLevel
+} from './dashaPeriodIdentity';
 
 /**
  * Engine contract: 1 Vimshottari year = 365.25 days; this materially affects MD/AD/PD boundaries and must match the chosen reference software/source.
@@ -65,9 +76,16 @@ export interface PratyantardashaPeriod {
   readonly planet: Planet;
   readonly start: string;    // ISO string
   readonly end: string;      // ISO string
+  readonly periodId?: string;        // canonical ID emitted by the producer
+  readonly parentPeriodId?: string;  // containing Antardasha periodId
   readonly sookshmadashas?: readonly SookshmaPeriod[];
 }
 
+/**
+ * Sookshma/Prana periods intentionally carry no periodId: they are lazy
+ * on-demand helpers computed by computeSookshmas/computePranas outside the
+ * timeline boundary pass, so no canonical identity is emitted for them.
+ */
 export interface SookshmaPeriod {
   readonly planet: Planet;
   readonly start: string;
@@ -88,6 +106,8 @@ export interface AntardashaPeriod {
   readonly planet: Planet;
   readonly start: string;    // ISO string
   readonly end: string;      // ISO string
+  readonly periodId?: string;        // canonical ID emitted by the producer
+  readonly parentPeriodId?: string;  // containing Mahadasha periodId
   readonly pratyantardashas: readonly PratyantardashaPeriod[];
 }
 
@@ -98,6 +118,7 @@ export interface MahadashaPeriod {
   readonly planet: Planet;
   readonly start: string;    // ISO string
   readonly end: string;      // ISO string
+  readonly periodId?: string;        // canonical ID emitted by the producer
   readonly antardashas: readonly AntardashaPeriod[];
 }
 
@@ -112,6 +133,7 @@ export interface VimshottariTimeline {
   readonly nakshatraProgress: number; // 0.0..1.0
   readonly remainingFraction: number;// 0.0..1.0
   readonly mahadashas: readonly MahadashaPeriod[];
+  readonly periodIdDiagnostics?: readonly DashaPeriodIdentityDiagnostic[];
 }
 
 /**
@@ -271,10 +293,17 @@ function buildSubPeriodsAnchored(
 function buildPratyantardashas(
   adPlanet: Planet,
   adStart: Date,
-  adEnd: Date
+  adEnd: Date,
+  parentPeriodId: string
 ): readonly PratyantardashaPeriod[] {
   return Object.freeze(buildSubPeriods(adPlanet, adStart, adEnd).map(period =>
-    Object.freeze({ ...period })
+    Object.freeze({
+      planet: period.planet,
+      start: period.start,
+      end: period.end,
+      periodId: buildDashaPeriodId('PRATYANTARDASHA', period.planet, period.start, period.end),
+      parentPeriodId
+    })
   ));
 }
 
@@ -284,7 +313,8 @@ function buildPratyantardashas(
 function buildAntardashas(
   mdPlanet: Planet,
   mdStart: Date,
-  mdEnd: Date
+  mdEnd: Date,
+  parentPeriodId: string
 ): readonly AntardashaPeriod[] {
   const parentDurationMs = mdEnd.getTime() - mdStart.getTime();
   if (parentDurationMs <= 0) return Object.freeze([]);
@@ -311,12 +341,17 @@ function buildAntardashas(
       }
     }
 
-    const pratyantardashas = buildPratyantardashas(adPlanet, currentAdStart, adEnd);
+    const adStartIso = currentAdStart.toISOString();
+    const adEndIso = adEnd.toISOString();
+    const adPeriodId = buildDashaPeriodId('ANTARDASHA', adPlanet, adStartIso, adEndIso);
+    const pratyantardashas = buildPratyantardashas(adPlanet, currentAdStart, adEnd, adPeriodId);
 
     const adPeriod: AntardashaPeriod = Object.freeze({
       planet: adPlanet,
-      start: currentAdStart.toISOString(),
-      end: adEnd.toISOString(),
+      start: adStartIso,
+      end: adEndIso,
+      periodId: adPeriodId,
+      parentPeriodId,
       pratyantardashas
     });
 
@@ -332,7 +367,8 @@ function buildPratyantardashasAnchored(
   fullAdStart: Date,
   fullAdDurationMs: number,
   windowStart: Date,
-  windowEnd: Date
+  windowEnd: Date,
+  parentPeriodId: string
 ): readonly PratyantardashaPeriod[] {
   if (fullAdDurationMs <= 0 || windowEnd.getTime() <= windowStart.getTime()) {
     return Object.freeze([]);
@@ -345,7 +381,13 @@ function buildPratyantardashasAnchored(
     fullAdEnd,
     windowStart,
     windowEnd
-  ).map(period => Object.freeze({ ...period })));
+  ).map(period => Object.freeze({
+    planet: period.planet,
+    start: period.start,
+    end: period.end,
+    periodId: buildDashaPeriodId('PRATYANTARDASHA', period.planet, period.start, period.end),
+    parentPeriodId
+  })));
 }
 
 function parseSubPeriodWindow(start: string, end: string): readonly [Date, Date] {
@@ -390,7 +432,8 @@ function buildAntardashasAnchored(
   fullMdStart: Date,
   fullMdDurationMs: number,
   windowStart: Date,
-  windowEnd: Date
+  windowEnd: Date,
+  parentPeriodId: string
 ): readonly AntardashaPeriod[] {
   if (fullMdDurationMs <= 0 || windowEnd.getTime() <= windowStart.getTime()) {
     return Object.freeze([]);
@@ -414,18 +457,24 @@ function buildAntardashasAnchored(
 
     if (adEnd.getTime() > adStart.getTime()) {
       const fullAdDurationMs = fullAdEnd.getTime() - currentAdStart.getTime();
+      const adStartIso = adStart.toISOString();
+      const adEndIso = adEnd.toISOString();
+      const adPeriodId = buildDashaPeriodId('ANTARDASHA', adPlanet, adStartIso, adEndIso);
       const pratyantardashas = buildPratyantardashasAnchored(
         adPlanet,
         currentAdStart,
         fullAdDurationMs,
         adStart,
-        adEnd
+        adEnd,
+        adPeriodId
       );
 
       antardashas.push(Object.freeze({
         planet: adPlanet,
-        start: adStart.toISOString(),
-        end: adEnd.toISOString(),
+        start: adStartIso,
+        end: adEndIso,
+        periodId: adPeriodId,
+        parentPeriodId,
         pratyantardashas
       }));
     }
@@ -560,6 +609,10 @@ export function calculateVimshottari(input: VimshottariInput): VimshottariTimeli
         continue;
       }
 
+      const mdStartIso = currentStart.toISOString();
+      const mdEndIso = mdEnd.toISOString();
+      const mdPeriodId = buildDashaPeriodId('MAHADASHA', mdPlanet, mdStartIso, mdEndIso);
+
       let antardashas: readonly AntardashaPeriod[];
       if (isPartialFirstMd && fullMdStart && fullMdDurationMs !== undefined) {
         antardashas = buildAntardashasAnchored(
@@ -567,7 +620,8 @@ export function calculateVimshottari(input: VimshottariInput): VimshottariTimeli
           fullMdStart,
           fullMdDurationMs,
           currentStart,
-          mdEnd
+          mdEnd,
+          mdPeriodId
         );
       } else if (isHorizonClipped && fullMdStart && fullMdDurationMs !== undefined) {
         antardashas = buildAntardashasAnchored(
@@ -575,16 +629,18 @@ export function calculateVimshottari(input: VimshottariInput): VimshottariTimeli
           fullMdStart,
           fullMdDurationMs,
           currentStart,
-          mdEnd
+          mdEnd,
+          mdPeriodId
         );
       } else {
-        antardashas = buildAntardashas(mdPlanet, currentStart, mdEnd);
+        antardashas = buildAntardashas(mdPlanet, currentStart, mdEnd, mdPeriodId);
       }
 
       const mdPeriod: MahadashaPeriod = Object.freeze({
         planet: mdPlanet,
-        start: currentStart.toISOString(),
-        end: mdEnd.toISOString(),
+        start: mdStartIso,
+        end: mdEndIso,
+        periodId: mdPeriodId,
         antardashas
       });
 
@@ -600,6 +656,18 @@ export function calculateVimshottari(input: VimshottariInput): VimshottariTimeli
     }
   }
 
+  const identityEntries: PeriodIdBearing[] = [];
+  for (const md of mahadashas) {
+    identityEntries.push({ periodId: md.periodId, level: 'MAHADASHA' });
+    for (const ad of md.antardashas) {
+      identityEntries.push({ periodId: ad.periodId, level: 'ANTARDASHA' });
+      for (const pd of ad.pratyantardashas) {
+        identityEntries.push({ periodId: pd.periodId, level: 'PRATYANTARDASHA' });
+      }
+    }
+  }
+  const periodIdDiagnostics = collectDashaPeriodIdDiagnostics(identityEntries);
+
   const timeline: VimshottariTimeline = Object.freeze({
     birthDateTime: birthDate.toISOString(),
     moonSiderealLongitude: normLong,
@@ -607,7 +675,8 @@ export function calculateVimshottari(input: VimshottariInput): VimshottariTimeli
     nakshatraLord,
     nakshatraProgress,
     remainingFraction,
-    mahadashas: Object.freeze(mahadashas)
+    mahadashas: Object.freeze(mahadashas),
+    periodIdDiagnostics
   });
 
   return timeline;

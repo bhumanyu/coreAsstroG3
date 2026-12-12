@@ -1,0 +1,272 @@
+import { describe, it, expect } from 'vitest';
+import { calculateVimshottari } from './vimshottari';
+import type { VimshottariTimeline } from './vimshottari';
+import {
+  buildDashaPeriodId,
+  collectDashaPeriodIdDiagnostics,
+  DASHA_ID_COLLISION_CODE
+} from './dashaPeriodIdentity';
+import { Planet } from '../../types';
+
+const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+const PERIOD_ID = /^DASHA:V1:(MAHADASHA|ANTARDASHA|PRATYANTARDASHA):[A-Z]+:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+
+function flattenIds(timeline: VimshottariTimeline): string[] {
+  const ids: string[] = [];
+  for (const md of timeline.mahadashas) {
+    ids.push(md.periodId!);
+    for (const ad of md.antardashas) {
+      ids.push(ad.periodId!);
+      for (const pd of ad.pratyantardashas) {
+        ids.push(pd.periodId!);
+      }
+    }
+  }
+  return ids;
+}
+
+describe('Canonical Dasha Period Identity', () => {
+  const birthIso = '1990-01-01T00:00:00.000Z';
+
+  it('emits deterministic IDs: same input produces identical IDs across runs', () => {
+    const input = { birthDateTime: birthIso, moonSiderealLongitude: 312.5 };
+    const first = calculateVimshottari(input);
+    const second = calculateVimshottari(input);
+    expect(flattenIds(second)).toEqual(flattenIds(first));
+    expect(JSON.stringify(second.mahadashas)).toBe(JSON.stringify(first.mahadashas));
+  });
+
+  it('produces IDs in the versioned DASHA:V1 format with ISO timestamps', () => {
+    const timeline = calculateVimshottari({
+      birthDateTime: birthIso,
+      moonSiderealLongitude: 312.5
+    });
+    const md = timeline.mahadashas[0];
+    const ad = md.antardashas[0];
+    const pd = ad.pratyantardashas[0];
+
+    expect(md.periodId).toBe(
+      `DASHA:V1:MAHADASHA:${md.planet}:${md.start}:${md.end}`
+    );
+    expect(ad.periodId).toBe(
+      `DASHA:V1:ANTARDASHA:${ad.planet}:${ad.start}:${ad.end}`
+    );
+    expect(pd.periodId).toBe(
+      `DASHA:V1:PRATYANTARDASHA:${pd.planet}:${pd.start}:${pd.end}`
+    );
+
+    for (const id of flattenIds(timeline)) {
+      expect(id).toMatch(PERIOD_ID);
+      // ISO-based, not locale-formatted: embedded instants parse as UTC.
+      expect(id).toContain('T');
+      expect(id).toContain('Z');
+      expect(id).not.toMatch(/[a-z]{3},|\//);
+    }
+    expect(md.start).toMatch(ISO_INSTANT);
+    expect(md.end).toMatch(ISO_INSTANT);
+  });
+
+  it('links AD parentPeriodId to its MD periodId and PD parentPeriodId to its AD periodId', () => {
+    const timeline = calculateVimshottari({
+      birthDateTime: birthIso,
+      moonSiderealLongitude: 312.5
+    });
+    for (const md of timeline.mahadashas) {
+      expect(md.periodId).toBeDefined();
+      expect(md).not.toHaveProperty('parentPeriodId');
+      for (const ad of md.antardashas) {
+        expect(ad.parentPeriodId).toBe(md.periodId);
+        for (const pd of ad.pratyantardashas) {
+          expect(pd.parentPeriodId).toBe(ad.periodId);
+        }
+      }
+    }
+  });
+
+  it('emits unique periodIds across the entire generated timeline', () => {
+    for (const input of [
+      { birthDateTime: '1990-01-01T00:00:00.000Z', moonSiderealLongitude: 312.5 },
+      { birthDateTime: '1985-06-15T12:30:00.000Z', moonSiderealLongitude: 45.25 },
+      { birthDateTime: '2000-02-29T23:59:59.999Z', moonSiderealLongitude: 200 },
+      { birthDateTime: birthIso, moonSiderealLongitude: 0, until: '1995-01-01T00:00:00.000Z' }
+    ]) {
+      const timeline = calculateVimshottari(input);
+      const ids = flattenIds(timeline);
+      expect(new Set(ids).size).toBe(ids.length);
+      expect(timeline.periodIdDiagnostics ?? []).toEqual([]);
+    }
+  });
+
+  it('buildDashaPeriodId is a pure function of level, planet, and boundaries', () => {
+    const id = buildDashaPeriodId('MAHADASHA', Planet.SUN, '2000-01-01T00:00:00.000Z', '2006-01-01T00:00:00.000Z');
+    expect(id).toBe('DASHA:V1:MAHADASHA:SUN:2000-01-01T00:00:00.000Z:2006-01-01T00:00:00.000Z');
+  });
+
+  it('leaves period boundaries unchanged (pre-change regression)', () => {
+    // Mahadasha boundaries captured before periodId was introduced.
+    const cases: ReadonlyArray<{
+      birth: string;
+      longitude: number;
+      mahadashas: ReadonlyArray<readonly [string, string, string]>;
+    }> = [
+      {
+        birth: '1990-01-01T00:00:00.000Z',
+        longitude: 312.5,
+        mahadashas: [
+          ['RAHU', '1990-01-01T00:00:00.000Z', '2000-02-16T03:45:00.000Z'],
+          ['JUPITER', '2000-02-16T03:45:00.000Z', '2016-02-16T03:45:00.000Z'],
+          ['SATURN', '2016-02-16T03:45:00.000Z', '2035-02-15T21:45:00.000Z'],
+          ['MERCURY', '2035-02-15T21:45:00.000Z', '2052-02-16T03:45:00.000Z'],
+          ['KETU', '2052-02-16T03:45:00.000Z', '2059-02-15T21:45:00.000Z'],
+          ['VENUS', '2059-02-15T21:45:00.000Z', '2079-02-15T21:45:00.000Z'],
+          ['SUN', '2079-02-15T21:45:00.000Z', '2085-02-15T09:45:00.000Z'],
+          ['MOON', '2085-02-15T09:45:00.000Z', '2095-02-15T21:45:00.000Z'],
+          ['MARS', '2095-02-15T21:45:00.000Z', '2102-02-16T15:45:00.000Z'],
+          ['RAHU', '2102-02-16T15:45:00.000Z', '2110-01-02T00:00:00.000Z']
+        ]
+      },
+      {
+        birth: '1985-06-15T12:30:00.000Z',
+        longitude: 45.25,
+        mahadashas: [
+          ['MOON', '1985-06-15T12:30:00.000Z', '1991-07-08T20:22:30.000Z'],
+          ['MARS', '1991-07-08T20:22:30.000Z', '1998-07-08T14:22:30.000Z'],
+          ['RAHU', '1998-07-08T14:22:30.000Z', '2016-07-08T02:22:30.000Z'],
+          ['JUPITER', '2016-07-08T02:22:30.000Z', '2032-07-08T02:22:30.000Z'],
+          ['SATURN', '2032-07-08T02:22:30.000Z', '2051-07-08T20:22:30.000Z'],
+          ['MERCURY', '2051-07-08T20:22:30.000Z', '2068-07-08T02:22:30.000Z'],
+          ['KETU', '2068-07-08T02:22:30.000Z', '2075-07-08T20:22:30.000Z'],
+          ['VENUS', '2075-07-08T20:22:30.000Z', '2095-07-08T20:22:30.000Z'],
+          ['SUN', '2095-07-08T20:22:30.000Z', '2101-07-09T08:22:30.000Z'],
+          ['MOON', '2101-07-09T08:22:30.000Z', '2105-06-16T12:30:00.000Z']
+        ]
+      },
+      {
+        birth: '2000-02-29T23:59:59.999Z',
+        longitude: 200,
+        mahadashas: [
+          ['JUPITER', '2000-02-29T23:59:59.999Z', '2016-02-29T23:59:59.999Z'],
+          ['SATURN', '2016-02-29T23:59:59.999Z', '2035-03-01T17:59:59.999Z'],
+          ['MERCURY', '2035-03-01T17:59:59.999Z', '2052-02-29T23:59:59.999Z'],
+          ['KETU', '2052-02-29T23:59:59.999Z', '2059-03-01T17:59:59.999Z'],
+          ['VENUS', '2059-03-01T17:59:59.999Z', '2079-03-01T17:59:59.999Z'],
+          ['SUN', '2079-03-01T17:59:59.999Z', '2085-03-01T05:59:59.999Z'],
+          ['MOON', '2085-03-01T05:59:59.999Z', '2095-03-01T17:59:59.999Z'],
+          ['MARS', '2095-03-01T17:59:59.999Z', '2102-03-02T11:59:59.999Z'],
+          ['RAHU', '2102-03-02T11:59:59.999Z', '2120-03-01T23:59:59.999Z']
+        ]
+      }
+    ];
+
+    for (const c of cases) {
+      const timeline = calculateVimshottari({
+        birthDateTime: c.birth,
+        moonSiderealLongitude: c.longitude
+      });
+      expect(timeline.mahadashas.map(md => [md.planet, md.start, md.end] as const))
+        .toEqual(c.mahadashas);
+    }
+  });
+
+  it('leaves AD/PD boundaries unchanged within the first Mahadasha (pre-change regression)', () => {
+    const timeline = calculateVimshottari({
+      birthDateTime: '1990-01-01T00:00:00.000Z',
+      moonSiderealLongitude: 312.5
+    });
+    const firstMd = timeline.mahadashas[0];
+    // Serialized as "LEVEL planet start end" lines matching the pre-change snapshot.
+    const lines: string[] = [`MD ${firstMd.planet} ${firstMd.start} ${firstMd.end}`];
+    for (const ad of firstMd.antardashas) {
+      lines.push(`AD ${ad.planet} ${ad.start} ${ad.end}`);
+      for (const pd of ad.pratyantardashas) {
+        lines.push(`PD ${pd.planet} ${pd.start} ${pd.end}`);
+      }
+    }
+    const expected = [
+      'MD RAHU 1990-01-01T00:00:00.000Z 2000-02-16T03:45:00.000Z',
+      'AD SATURN 1990-01-01T00:00:00.000Z 1990-01-28T09:27:00.000Z',
+      'PD JUPITER 1990-01-01T00:00:00.000Z 1990-01-28T09:27:00.000Z',
+      'AD MERCURY 1990-01-28T09:27:00.000Z 1992-08-16T18:45:00.000Z',
+      'PD MERCURY 1990-01-28T09:27:00.000Z 1990-06-09T08:10:03.000Z',
+      'PD KETU 1990-06-09T08:10:03.000Z 1990-08-02T16:06:36.000Z',
+      'PD VENUS 1990-08-02T16:06:36.000Z 1991-01-04T21:39:36.000Z',
+      'PD SUN 1991-01-04T21:39:36.000Z 1991-02-20T11:19:30.000Z',
+      'PD MOON 1991-02-20T11:19:30.000Z 1991-05-09T02:06:00.000Z',
+      'PD MARS 1991-05-09T02:06:00.000Z 1991-07-02T10:02:33.000Z',
+      'PD RAHU 1991-07-02T10:02:33.000Z 1991-11-19T03:02:15.000Z',
+      'PD JUPITER 1991-11-19T03:02:15.000Z 1992-03-22T07:28:39.000Z',
+      'PD SATURN 1992-03-22T07:28:39.000Z 1992-08-16T18:45:00.000Z',
+      'AD KETU 1992-08-16T18:45:00.000Z 1993-09-04T07:03:00.000Z',
+      'PD KETU 1992-08-16T18:45:00.000Z 1992-09-08T03:40:03.000Z',
+      'PD VENUS 1992-09-08T03:40:03.000Z 1992-11-11T01:43:03.000Z',
+      'PD SUN 1992-11-11T01:43:03.000Z 1992-11-30T05:55:57.000Z',
+      'PD MOON 1992-11-30T05:55:57.000Z 1993-01-01T04:57:27.000Z',
+      'PD MARS 1993-01-01T04:57:27.000Z 1993-01-23T13:52:30.000Z',
+      'PD RAHU 1993-01-23T13:52:30.000Z 1993-03-22T02:31:12.000Z',
+      'PD JUPITER 1993-03-22T02:31:12.000Z 1993-05-12T05:45:36.000Z',
+      'PD SATURN 1993-05-12T05:45:36.000Z 1993-07-11T23:06:27.000Z',
+      'PD MERCURY 1993-07-11T23:06:27.000Z 1993-09-04T07:03:00.000Z',
+      'AD VENUS 1993-09-04T07:03:00.000Z 1996-09-04T01:03:00.000Z',
+      'PD VENUS 1993-09-04T07:03:00.000Z 1994-03-05T22:03:00.000Z',
+      'PD SUN 1994-03-05T22:03:00.000Z 1994-04-29T16:57:00.000Z',
+      'PD MOON 1994-04-29T16:57:00.000Z 1994-07-30T00:27:00.000Z',
+      'PD MARS 1994-07-30T00:27:00.000Z 1994-10-01T22:30:00.000Z',
+      'PD RAHU 1994-10-01T22:30:00.000Z 1995-03-15T07:12:00.000Z',
+      'PD JUPITER 1995-03-15T07:12:00.000Z 1995-08-08T09:36:00.000Z',
+      'PD SATURN 1995-08-08T09:36:00.000Z 1996-01-28T21:27:00.000Z',
+      'PD MERCURY 1996-01-28T21:27:00.000Z 1996-07-02T03:00:00.000Z',
+      'PD KETU 1996-07-02T03:00:00.000Z 1996-09-04T01:03:00.000Z',
+      'AD SUN 1996-09-04T01:03:00.000Z 1997-07-29T18:27:00.000Z',
+      'PD SUN 1996-09-04T01:03:00.000Z 1996-09-20T11:31:12.000Z',
+      'PD MOON 1996-09-20T11:31:12.000Z 1996-10-17T20:58:12.000Z',
+      'PD MARS 1996-10-17T20:58:12.000Z 1996-11-06T01:11:06.000Z',
+      'PD RAHU 1996-11-06T01:11:06.000Z 1996-12-25T08:35:42.000Z',
+      'PD JUPITER 1996-12-25T08:35:42.000Z 1997-02-07T04:30:54.000Z',
+      'PD SATURN 1997-02-07T04:30:54.000Z 1997-03-31T05:40:12.000Z',
+      'PD MERCURY 1997-03-31T05:40:12.000Z 1997-05-16T19:20:06.000Z',
+      'PD KETU 1997-05-16T19:20:06.000Z 1997-06-04T23:33:00.000Z',
+      'PD VENUS 1997-06-04T23:33:00.000Z 1997-07-29T18:27:00.000Z',
+      'AD MOON 1997-07-29T18:27:00.000Z 1999-01-28T15:27:00.000Z',
+      'PD MOON 1997-07-29T18:27:00.000Z 1997-09-13T10:12:00.000Z',
+      'PD MARS 1997-09-13T10:12:00.000Z 1997-10-15T09:13:30.000Z',
+      'PD RAHU 1997-10-15T09:13:30.000Z 1998-01-05T13:34:30.000Z',
+      'PD JUPITER 1998-01-05T13:34:30.000Z 1998-03-19T14:46:30.000Z',
+      'PD SATURN 1998-03-19T14:46:30.000Z 1998-06-14T08:42:00.000Z',
+      'PD MERCURY 1998-06-14T08:42:00.000Z 1998-08-30T23:28:30.000Z',
+      'PD KETU 1998-08-30T23:28:30.000Z 1998-10-01T22:30:00.000Z',
+      'PD VENUS 1998-10-01T22:30:00.000Z 1999-01-01T06:00:00.000Z',
+      'PD SUN 1999-01-01T06:00:00.000Z 1999-01-28T15:27:00.000Z',
+      'AD MARS 1999-01-28T15:27:00.000Z 2000-02-16T03:45:00.000Z',
+      'PD MARS 1999-01-28T15:27:00.000Z 1999-02-20T00:22:03.000Z',
+      'PD RAHU 1999-02-20T00:22:03.000Z 1999-04-18T13:00:45.000Z',
+      'PD JUPITER 1999-04-18T13:00:45.000Z 1999-06-08T16:15:09.000Z',
+      'PD SATURN 1999-06-08T16:15:09.000Z 1999-08-08T09:36:00.000Z',
+      'PD MERCURY 1999-08-08T09:36:00.000Z 1999-10-01T17:32:33.000Z',
+      'PD KETU 1999-10-01T17:32:33.000Z 1999-10-24T02:27:36.000Z',
+      'PD VENUS 1999-10-24T02:27:36.000Z 1999-12-27T00:30:36.000Z',
+      'PD SUN 1999-12-27T00:30:36.000Z 2000-01-15T04:43:30.000Z',
+      'PD MOON 2000-01-15T04:43:30.000Z 2000-02-16T03:45:00.000Z'
+    ];
+    expect(lines).toEqual(expected);
+  });
+
+  it('attaches a diagnostic code on periodId collisions rather than throwing', () => {
+    const duplicated = buildDashaPeriodId(
+      'ANTARDASHA', Planet.SUN, '2000-01-01T00:00:00.000Z', '2001-01-01T00:00:00.000Z'
+    );
+    const diagnostics = collectDashaPeriodIdDiagnostics([
+      { periodId: duplicated, level: 'ANTARDASHA' },
+      { periodId: duplicated, level: 'ANTARDASHA' },
+      { periodId: buildDashaPeriodId('MAHADASHA', Planet.SUN, '2000-01-01T00:00:00.000Z', '2010-01-01T00:00:00.000Z'), level: 'MAHADASHA' }
+    ]);
+    expect(diagnostics).toEqual([
+      {
+        code: DASHA_ID_COLLISION_CODE,
+        periodId: duplicated,
+        level: 'ANTARDASHA',
+        occurrences: 2
+      }
+    ]);
+    expect(collectDashaPeriodIdDiagnostics([])).toEqual([]);
+  });
+});
