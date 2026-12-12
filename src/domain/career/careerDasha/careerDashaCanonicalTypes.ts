@@ -18,6 +18,7 @@ import type {
 import type { CareerPlanetaryConditionAssessment } from '../careerPlanetaryCondition';
 import type { CareerDashaExpressionAnalysisStatus } from './careerDashaActivationTypes';
 import type { CareerDashaPeriodReason } from './careerDashaPeriodStatement';
+import type { CanonicalDashaPeriodId } from '../../../engine/dasha/dashaPeriodIdentity';
 
 import {
   Planet
@@ -146,6 +147,8 @@ export interface CareerDashaCanonicalProvenance {
  */
 export interface CareerDashaCanonicalPeriod {
   readonly level: CareerDashaCanonicalLevel;
+  readonly periodId?: CanonicalDashaPeriodId;
+  readonly parentPeriodId?: CanonicalDashaPeriodId;
   readonly planet?: Planet; // Optional to represent unavailable periods
   readonly role: CareerDashaCanonicalRole;
   readonly effect: CareerDashaCanonicalEffect;

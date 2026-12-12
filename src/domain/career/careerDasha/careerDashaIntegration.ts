@@ -86,6 +86,8 @@ import { assessDashaLordRelationship } from '../../reasoning/dashaRelationshipAs
 import { buildCareerPlanetaryRelevanceContext } from '../careerPlanetaryRelevanceIntegration';
 import { assessCareerDashaLinkage } from './careerDashaLinkage';
 import type { CareerLinkageC5FamilyAvailability } from './careerDashaLinkageTypes';
+import { asCanonicalDashaPeriodId } from '../../../engine/dasha/dashaPeriodIdentity';
+import { validateDashaReportPeriodIdentity } from '../../../engine/dashaInterpretation/dashaReportIdentity';
 
 /**
  * P2-08B SPEC REQUIREMENT #4: Vimshottari Consumption Verification
@@ -432,27 +434,70 @@ function buildCareerDashaActivationContext(
     adTiming = timingOverride.adTiming;
     pdTiming = timingOverride.pdTiming;
   } else {
-    const currentDasha = getCurrentDasha(horoscope, dashaInterpretation);
+    const dashaReport = dashaInterpretation ?? horoscope.dashaInterpretation;
+    const currentDasha = getCurrentDasha(horoscope, dashaReport);
     if (!currentDasha) {
       return undefined;
     }
 
+    const identityState = validateDashaReportPeriodIdentity(dashaReport).state;
+    const mdPeriodId = asCanonicalDashaPeriodIdForLevel(
+      currentDasha.mahadasha.periodId,
+      'MAHADASHA'
+    );
+    const adPeriodId = asCanonicalDashaPeriodIdForLevel(
+      currentDasha.antardasha.periodId,
+      'ANTARDASHA'
+    );
+    const pdPeriodId = asCanonicalDashaPeriodIdForLevel(
+      currentDasha.pratyantardasha.periodId,
+      'PRATYANTARDASHA'
+    );
+    const adParentPeriodId = asCanonicalDashaPeriodId(currentDasha.antardasha.parentPeriodId);
+    const pdParentPeriodId = asCanonicalDashaPeriodId(currentDasha.pratyantardasha.parentPeriodId);
+    const hasMahadashaParent = Object.prototype.hasOwnProperty.call(
+      currentDasha.mahadasha,
+      'parentPeriodId'
+    );
+    const canonicalIdentity = identityState === 'CANONICAL' &&
+      !hasMahadashaParent &&
+      mdPeriodId !== undefined &&
+      adPeriodId !== undefined &&
+      pdPeriodId !== undefined &&
+      adParentPeriodId === mdPeriodId &&
+      pdParentPeriodId === adPeriodId
+      ? { mdPeriodId, adPeriodId, pdPeriodId, adParentPeriodId, pdParentPeriodId }
+      : undefined;
+
     // Extract timing from current Dasha
-    // SPEC NOTE (P2-08B requirement #4): Preserve planet + start + end verbatim from upstream source.
+    // Preserve identity and planet + start + end verbatim from upstream source.
     // These should come from engine/dasha/vimshottari.ts getActiveDasha() output.
     mdTiming = Object.freeze({
+      ...(canonicalIdentity ? { periodId: canonicalIdentity.mdPeriodId } : {}),
       planet: currentDasha.mahadasha?.planet,
       start: currentDasha.mahadasha?.start,
       end: currentDasha.mahadasha?.end
     });
 
     adTiming = Object.freeze({
+      ...(canonicalIdentity
+        ? {
+            periodId: canonicalIdentity.adPeriodId,
+            parentPeriodId: canonicalIdentity.adParentPeriodId
+          }
+        : {}),
       planet: currentDasha.antardasha?.planet,
       start: currentDasha.antardasha?.start,
       end: currentDasha.antardasha?.end
     });
 
     pdTiming = Object.freeze({
+      ...(canonicalIdentity
+        ? {
+            periodId: canonicalIdentity.pdPeriodId,
+            parentPeriodId: canonicalIdentity.pdParentPeriodId
+          }
+        : {}),
       planet: currentDasha.pratyantardasha?.planet,
       start: currentDasha.pratyantardasha?.start,
       end: currentDasha.pratyantardasha?.end
@@ -736,6 +781,10 @@ function buildCanonicalPeriod(
   const reason = resolveCareerDashaPeriodReason(traceLevel);
   return Object.freeze({
     level,
+    ...(activation.periodId !== undefined ? { periodId: activation.periodId } : {}),
+    ...(activation.parentPeriodId !== undefined
+      ? { parentPeriodId: activation.parentPeriodId }
+      : {}),
     planet: activation.planet,
     role: activation.role as CareerDashaCanonicalRole,
     effect: activation.effect as CareerDashaCanonicalEffect,
@@ -752,6 +801,74 @@ function buildCanonicalPeriod(
     diagnostics: activation.diagnostics,
     ...(reason !== undefined ? { reason } : {})
   });
+}
+
+function asCanonicalDashaPeriodIdForLevel(
+  value: unknown,
+  level: 'MAHADASHA' | 'ANTARDASHA' | 'PRATYANTARDASHA'
+): ReturnType<typeof asCanonicalDashaPeriodId> {
+  const periodId = asCanonicalDashaPeriodId(value);
+  return periodId?.startsWith(`DASHA:V1:${level}:`) ? periodId : undefined;
+}
+
+function getSelectedTimingIdentity(
+  mahadashaNode: SelectedPeriodActivationContext['mahadashaNode'],
+  antardashaNode: SelectedPeriodActivationContext['antardashaNode'],
+  pratyantardashaNode: SelectedPeriodActivationContext['pratyantardashaNode']
+):
+  | {
+      readonly state: 'CANONICAL';
+      readonly mdPeriodId: NonNullable<ReturnType<typeof asCanonicalDashaPeriodId>>;
+      readonly adPeriodId: NonNullable<ReturnType<typeof asCanonicalDashaPeriodId>>;
+      readonly adParentPeriodId: NonNullable<ReturnType<typeof asCanonicalDashaPeriodId>>;
+      readonly pdPeriodId?: NonNullable<ReturnType<typeof asCanonicalDashaPeriodId>>;
+      readonly pdParentPeriodId?: NonNullable<ReturnType<typeof asCanonicalDashaPeriodId>>;
+    }
+  | { readonly state: 'LEGACY' | 'INVALID' } {
+  const mdPeriodId = asCanonicalDashaPeriodIdForLevel(mahadashaNode.periodId, 'MAHADASHA');
+  const adPeriodId = asCanonicalDashaPeriodIdForLevel(antardashaNode.periodId, 'ANTARDASHA');
+  const adParentPeriodId = asCanonicalDashaPeriodId(antardashaNode.parentPeriodId);
+  const pdPeriodId = asCanonicalDashaPeriodIdForLevel(
+    pratyantardashaNode?.periodId,
+    'PRATYANTARDASHA'
+  );
+  const pdParentPeriodId = asCanonicalDashaPeriodId(pratyantardashaNode?.parentPeriodId);
+  const hasMahadashaParent = Object.prototype.hasOwnProperty.call(
+    mahadashaNode,
+    'parentPeriodId'
+  );
+  const hasAnyIdentity = hasMahadashaParent || [
+    mahadashaNode.periodId,
+    antardashaNode.periodId,
+    antardashaNode.parentPeriodId,
+    pratyantardashaNode?.periodId,
+    pratyantardashaNode?.parentPeriodId
+  ].some(value => value !== undefined);
+
+  if (!hasAnyIdentity) {
+    return { state: 'LEGACY' };
+  }
+
+  const hasValidIdentity = !hasMahadashaParent &&
+    mdPeriodId !== undefined &&
+    adPeriodId !== undefined &&
+    adParentPeriodId === mdPeriodId &&
+    (!pratyantardashaNode ||
+      (pdPeriodId !== undefined && pdParentPeriodId === adPeriodId));
+
+  if (!hasValidIdentity) {
+    return { state: 'INVALID' };
+  }
+
+  return {
+    state: 'CANONICAL',
+    mdPeriodId,
+    adPeriodId,
+    adParentPeriodId,
+    ...(pratyantardashaNode
+      ? { pdPeriodId, pdParentPeriodId }
+      : {})
+  };
 }
 
 /**
@@ -1282,19 +1399,43 @@ export function buildSelectedCareerDashaCanonicalAnalysis(
     return undefined;
   }
 
-  // Build timing verbatim from selected period; PD is optional for legacy MD/AD selections.
+  // Build timing verbatim from selected period; PD is optional for MD/AD selections.
+  const selectedIdentity = getSelectedTimingIdentity(
+    selectedPeriod.mahadashaNode,
+    selectedPeriod.antardashaNode,
+    selectedPeriod.pratyantardashaNode
+  );
   const timingOverride: DashaTimingOverride = Object.freeze({
     mdTiming: Object.freeze({
+      ...(selectedIdentity.state === 'CANONICAL'
+        ? { periodId: selectedIdentity.mdPeriodId }
+        : {}),
       planet: selectedPeriod.mahadashaNode.planet,
       start: selectedPeriod.mahadashaNode.start,
       end: selectedPeriod.mahadashaNode.end
     }),
     adTiming: Object.freeze({
+      ...(selectedIdentity.state === 'CANONICAL'
+        ? {
+            periodId: selectedIdentity.adPeriodId,
+            parentPeriodId: selectedIdentity.adParentPeriodId
+          }
+        : {}),
       planet: selectedPeriod.antardashaNode.planet,
       start: selectedPeriod.antardashaNode.start,
       end: selectedPeriod.antardashaNode.end
     }),
     pdTiming: Object.freeze({
+      ...(selectedIdentity.state === 'CANONICAL'
+        ? {
+            ...(selectedIdentity.pdPeriodId !== undefined
+              ? { periodId: selectedIdentity.pdPeriodId }
+              : {}),
+            ...(selectedIdentity.pdParentPeriodId !== undefined
+              ? { parentPeriodId: selectedIdentity.pdParentPeriodId }
+              : {})
+          }
+        : {}),
       planet: selectedPeriod.pratyantardashaNode?.planet,
       start: selectedPeriod.pratyantardashaNode?.start,
       end: selectedPeriod.pratyantardashaNode?.end

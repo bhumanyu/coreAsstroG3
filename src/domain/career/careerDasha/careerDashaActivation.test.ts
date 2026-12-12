@@ -20,6 +20,7 @@ import {
   Planet
 } from '../../../types';
 import { assessDashaLordRelationship } from '../../reasoning/dashaRelationshipAssessment';
+import { buildDashaPeriodId } from '../../../engine/dasha/dashaPeriodIdentity';
 
 import type {
   CareerPlanetRelevance,
@@ -468,6 +469,74 @@ describe('Career Dasha Activation', () => {
         contextResolved: false,
         direction: 'UNAVAILABLE',
         effect: 'INSUFFICIENT_DATA'
+      });
+    });
+
+    it('preserves period identity on both resolved and unresolved activation paths', () => {
+      const mdPeriodId = buildDashaPeriodId(
+        'MAHADASHA',
+        Planet.SATURN,
+        '2020-01-01T00:00:00.000Z',
+        '2025-01-01T00:00:00.000Z'
+      );
+      const adPeriodId = buildDashaPeriodId(
+        'ANTARDASHA',
+        Planet.JUPITER,
+        '2020-01-01T00:00:00.000Z',
+        '2022-01-01T00:00:00.000Z'
+      );
+      const pdPeriodId = buildDashaPeriodId(
+        'PRATYANTARDASHA',
+        Planet.MERCURY,
+        '2020-01-01T00:00:00.000Z',
+        '2021-01-01T00:00:00.000Z'
+      );
+      const timings = {
+        mdTiming: Object.freeze({
+          ...makeTiming(Planet.SATURN, '2020-01-01', '2025-01-01'),
+          periodId: mdPeriodId
+        }),
+        adTiming: Object.freeze({
+          ...makeTiming(Planet.JUPITER, '2020-01-01', '2022-01-01'),
+          periodId: adPeriodId,
+          parentPeriodId: mdPeriodId
+        }),
+        pdTiming: Object.freeze({
+          ...makeTiming(Planet.MERCURY, '2020-01-01', '2021-01-01'),
+          periodId: pdPeriodId,
+          parentPeriodId: adPeriodId
+        })
+      };
+
+      const unresolved = resolveCareerDashaActivation(makeContext(timings));
+      expect(unresolved.md.periodId).toBe(mdPeriodId);
+      expect(unresolved.md).not.toHaveProperty('parentPeriodId');
+      expect(unresolved.ad).toMatchObject({
+        periodId: adPeriodId,
+        parentPeriodId: mdPeriodId
+      });
+      expect(unresolved.pd).toMatchObject({
+        periodId: pdPeriodId,
+        parentPeriodId: adPeriodId
+      });
+
+      const resolved = resolveCareerDashaActivation(makeContext({
+        ...timings,
+        planetContexts: Object.freeze([
+          makePlanet(Planet.SATURN),
+          makePlanet(Planet.JUPITER),
+          makePlanet(Planet.MERCURY)
+        ])
+      }));
+      expect(resolved.md.periodId).toBe(mdPeriodId);
+      expect(resolved.md).not.toHaveProperty('parentPeriodId');
+      expect(resolved.ad).toMatchObject({
+        periodId: adPeriodId,
+        parentPeriodId: mdPeriodId
+      });
+      expect(resolved.pd).toMatchObject({
+        periodId: pdPeriodId,
+        parentPeriodId: adPeriodId
       });
     });
   });

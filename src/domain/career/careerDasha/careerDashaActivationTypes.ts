@@ -32,6 +32,7 @@ import type {
 } from '../../reasoning/reasoningTypes';
 import type { DashaLordRelationshipAssessment } from '../../reasoning/dashaRelationshipAssessment';
 import type { CareerDashaLinkageAssessment } from './careerDashaLinkageTypes';
+import type { CanonicalDashaPeriodId } from '../../../engine/dasha/dashaPeriodIdentity';
 
 export type CareerDashaActivationLevel =
   | 'MD'
@@ -164,6 +165,8 @@ export interface CareerDashaActivationEvidence {
 
 export interface CareerDashaActivation {
   readonly level: CareerDashaActivationLevel;
+  readonly periodId?: CanonicalDashaPeriodId;
+  readonly parentPeriodId?: CanonicalDashaPeriodId;
   readonly planet?: Planet;
   readonly role: CareerDashaActivationRole;
   readonly effect: CareerDashaActivationEffect;
@@ -251,6 +254,8 @@ export interface CareerDashaExpressionDiagnosticTrace {
 }
 
 export interface CareerDashaTiming {
+  readonly periodId?: CanonicalDashaPeriodId;
+  readonly parentPeriodId?: CanonicalDashaPeriodId;
   readonly planet?: Planet;
   readonly start?: string;
   readonly end?: string;

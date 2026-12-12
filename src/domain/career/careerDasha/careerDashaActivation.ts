@@ -152,6 +152,10 @@ function resolveLevel(
 
     return Object.freeze({
       level,
+      ...(timing.periodId !== undefined ? { periodId: timing.periodId } : {}),
+      ...(level !== 'MD' && timing.parentPeriodId !== undefined
+        ? { parentPeriodId: timing.parentPeriodId }
+        : {}),
       planet: timing.planet,
       role,
       effect: 'INSUFFICIENT_DATA',
@@ -280,6 +284,10 @@ function resolveLevel(
 
   return Object.freeze({
     level,
+    ...(timing.periodId !== undefined ? { periodId: timing.periodId } : {}),
+    ...(level !== 'MD' && timing.parentPeriodId !== undefined
+      ? { parentPeriodId: timing.parentPeriodId }
+      : {}),
     planet: actualPlanetContext.planet,
     role,
     effect,
