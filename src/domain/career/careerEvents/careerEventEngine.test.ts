@@ -20,6 +20,7 @@ import type {
   CareerDashaCanonicalPeriod,
   CareerDashaCanonicalEvidence
 } from '../careerDasha/careerDashaCanonicalTypes';
+import { assessCareerDashaPeriod } from '../careerDasha/careerDashaPeriodAssessment';
 
 import {
   Planet
@@ -66,6 +67,7 @@ function createDashaFixture(
 ): CareerDashaCanonicalAnalysis {
   const basePeriod: CareerDashaCanonicalPeriod = {
     level: 'MD',
+    assessment: assessCareerDashaPeriod({ level: 'MD' }),
     planet: undefined,
     role: 'PRIMARY_DRIVER',
     effect: 'INSUFFICIENT_DATA',
@@ -102,6 +104,7 @@ function createPeriod(
 ): CareerDashaCanonicalPeriod {
   const base: CareerDashaCanonicalPeriod = {
     level,
+    assessment: assessCareerDashaPeriod({ level }),
     planet: Planet.SUN,
     role: level === 'MD' ? 'PRIMARY_DRIVER' : level === 'AD' ? 'MODIFIER' : 'REFINEMENT',
     effect: 'ACTIVATES',

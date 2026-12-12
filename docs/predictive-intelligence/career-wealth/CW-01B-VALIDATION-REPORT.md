@@ -193,7 +193,7 @@ These are focused engineering checks only. They do not approve the proposed cata
 - C9 evidence carries `periodIdentityScope`, `periodId`, and `parentPeriodId`. The builder validates level and the MD/AD/PD parent chain, preserves valid producer IDs verbatim, and emits `CAREER_EVIDENCE_PERIOD_IDENTITY_INVALID` when supplied identity is rejected.
 - Canonical evidence merge checks key, level, scope, period ID, parent ID, planet, and role compatibility before merging provenance projections.
 - No Dasha calculation, activation/hierarchy rule, Wealth, C11, or `DomainEvidence` changes were made. No identity is reconstructed from dates or `selectedPeriodId`.
-- Report-level `state` and `reportCompleteness` remain consumed as a gate and discarded at the Career output boundary. Surfacing those verdicts remains deferred to the C9/C11 integration PR (PR-3 or later), as recorded in CW-01 §2.3.
+- At the time of this PR-2 follow-up, report-level `state` and `reportCompleteness` were consumed as a gate and discarded at the Career output boundary. Their subsequent propagation is recorded in §15; selected-period analysis still does not fabricate a full-report verdict.
 
 ### Validation results
 
@@ -435,6 +435,29 @@ These results validate provenance merging and diagnostics only. No classificatio
 
 ## 11. CW-01B acceptance item — Career report-verdict propagation
 
-The current C9 path gates period-ID pass-through on the shared report validator's `state` and `reportCompleteness`, but discards those report-level verdicts after the gate. Career selected-period output now reports `periodIdentityState` for its selected nodes; this is not the full-report validator verdict.
+This item was initially deferred: the current-path C9 path gated period-ID pass-through on the shared report validator's `state` and `reportCompleteness`, but discarded those verdicts afterward. It is now **IMPLEMENTED** as recorded in §15: the Career analysis output carries the full report validation, including unavailable analyses. The selected-period path continues to expose only `periodIdentityState` for its selected nodes and does not fabricate a report-wide verdict.
 
-**Deferred to the C9/C11 integration PR (PR-3 or later):** expose both report-level `state` and `reportCompleteness` on the Career analysis output, with regressions for `CANONICAL`, `LEGACY`, `INVALID`, and incomplete reports. Until that acceptance item lands, PR-1 period-ID pass-through does not complete the CW-01B identity contract.
+## 15. CW-01B — per-level assessment completeness and report identity propagation
+
+**Validation base HEAD:** `63c6ecad`
+**Candidate SHA:** PENDING — changes are uncommitted.
+
+### Implemented contract
+
+- Added the pure `assessCareerDashaPeriod` projection. Each MD/AD/PD canonical period carries frozen source coverage for relevance, condition, expression, and linkage, plus the full per-level linkage-family coverage and deterministically deduplicated diagnostics.
+- Relevance is `FULL` only when all five C5 families are explicitly assessed. Missing/unavailable source coverage fails closed; overall completeness is `FULL` only for all-FULL coverage, `UNAVAILABLE` only for all-UNAVAILABLE coverage, and otherwise `PARTIAL`. Assessment does not derive from effect, direction, strength, or evidence count.
+- Current-path C9 resolves and validates the Dasha report once before context construction; `reportIdentityValidation` is preserved on normal and unavailable canonical analysis output. Selected-period output computes assessments from its own level traces/linkage assessments and retains selected-node `periodIdentityState` without attaching a report verdict.
+- Required `assessment` fixtures were added for existing canonical-period tests. The C11 golden fixture's Dasha identity references now include the period-scoped producer IDs; C11 production/synthesis logic was not changed.
+
+### Validation results
+
+| Validation category | Result |
+|---|---|
+| Type-check | **EXECUTED — PASS:** `npx tsc --noEmit`, exit code 0. |
+| Career Dasha suite | **EXECUTED — PASS:** `npx vitest run src/domain/career/careerDasha` — 9 files, 363 tests. |
+| C11 mapper regression | **EXECUTED — PASS:** `npx vitest run --config vitest.standard.config.ts src/domain/career/canonicalCareerEvidenceMapper.test.ts` — 1 file, 301 tests. Includes assessment-independent C11 evidence mapping. |
+| C11 golden regression | **EXECUTED — FAIL:** the Dasha evidence identity expectations were updated to period-scoped keys; the remaining assertion reports `confidenceCoverage.quality` as actual `MEDIUM` versus expected `HIGH`. No C11 synthesis code or confidence behavior was changed in this task. |
+| Diff hygiene | **EXECUTED — PASS:** `git diff --check`, exit code 0. |
+| Full standard suite, browser acceptance, owner approval, predictive validation | **NOT_RUN / PENDING**. |
+
+This follow-up distinguishes report identity, selected-node identity, per-level evidence assessment, and hierarchy resolution. It does not change activation or hierarchy rules, Vimshottari calculation, Wealth, numeric confidence, or C11 synthesis behavior.

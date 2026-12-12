@@ -27,6 +27,7 @@ import type {
 import {
   createDomainEvidence
 } from '../interpretation/DomainEvidence';
+import { assessCareerDashaPeriod } from '../career/careerDasha/careerDashaPeriodAssessment';
 import type {
   CareerFinalSynthesisResult
 } from '../career/careerFinalSynthesis/careerFinalSynthesisTypes';
@@ -176,6 +177,7 @@ function makeCareerActivation(
       activation: Object.freeze({
         mdActivation: Object.freeze({
           level: 'MD',
+          assessment: assessCareerDashaPeriod({ level: 'MD' }),
           planet: Planet.JUPITER,
           role: 'PRIMARY_DRIVER',
           effect: 'ACTIVATES',
@@ -187,6 +189,7 @@ function makeCareerActivation(
         }),
         adActivation: Object.freeze({
           level: 'AD',
+          assessment: assessCareerDashaPeriod({ level: 'AD' }),
           planet: Planet.SATURN,
           role: 'MODIFIER',
           effect: 'ACTIVATES',

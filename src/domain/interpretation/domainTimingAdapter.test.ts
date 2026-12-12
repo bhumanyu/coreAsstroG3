@@ -16,6 +16,7 @@ import { Planet } from '../../types';
 import { resolveSemanticIdentity, tryResolveSemanticIdentity, UNRESOLVED_IDENTITY_SENTINEL } from './DomainEvidence';
 import type { DomainEvidence } from './DomainEvidence';
 import type { CareerDashaCanonicalAnalysis, CareerDashaCanonicalEvidence, CareerDashaCanonicalPeriod } from '../career/careerDasha/careerDashaCanonicalTypes';
+import { assessCareerDashaPeriod } from '../career/careerDasha/careerDashaPeriodAssessment';
 import type { CareerInternalArtifacts } from '../career/careerTypes';
 
 describe('domainTimingAdapter - Period Traceability (Finding 1)', () => {
@@ -186,6 +187,7 @@ describe('domainTimingAdapter - Period Traceability (Finding 1)', () => {
       role: CareerDashaCanonicalPeriod['role']
     ): CareerDashaCanonicalPeriod => ({
       level,
+      assessment: assessCareerDashaPeriod({ level }),
       planet,
       role,
       effect: 'CHALLENGES',
@@ -349,6 +351,7 @@ describe('domainTimingAdapter - Period Traceability (Finding 1)', () => {
     } as const;
     const makePeriod = (level: 'MD' | 'AD' | 'PD'): CareerDashaCanonicalPeriod => ({
       level,
+      assessment: assessCareerDashaPeriod({ level }),
       planet: level === 'MD' ? Planet.JUPITER : level === 'AD' ? Planet.SATURN : Planet.MARS,
       role: level === 'MD' ? 'PRIMARY_DRIVER' : level === 'AD' ? 'MODIFIER' : 'REFINEMENT',
       effect: 'ACTIVATES',

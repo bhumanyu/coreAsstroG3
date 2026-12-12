@@ -21,6 +21,7 @@ import type {
   CareerDashaCanonicalEvidence
 } from '../../domain/career/careerDasha/careerDashaCanonicalTypes';
 import { formatCanonicalDashaPeriodStatement } from '../../domain/career/careerDasha/careerDashaPeriodStatement';
+import { assessCareerDashaPeriod } from '../../domain/career/careerDasha/careerDashaPeriodAssessment';
 import type { CareerInternalArtifacts } from '../../domain/career/careerTypes';
 import { buildLifeAnalysis } from '../../domain/synthesis';
 import {
@@ -59,6 +60,7 @@ function makeCanonicalDashaAnalysis(
     role: 'PRIMARY_DRIVER' | 'MODIFIER' | 'REFINEMENT'
   ) => ({
     level,
+    assessment: assessCareerDashaPeriod({ level }),
     planet,
     role,
     effect: 'ACTIVATES' as const,

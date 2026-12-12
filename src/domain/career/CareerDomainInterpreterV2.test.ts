@@ -76,6 +76,7 @@ import type {
   CareerDashaCanonicalEffect,
   CareerDashaCanonicalPeriod
 } from './careerDasha/careerDashaCanonicalTypes';
+import { assessCareerDashaPeriod } from './careerDasha/careerDashaPeriodAssessment';
 import type {
   CareerD10CanonicalAnalysis,
   CareerD10CanonicalRelationship
@@ -3970,6 +3971,7 @@ describe('CareerDomainInterpreterV2', () => {
       // Build a minimal CanonicalCareerEvidenceInput with the contradictory evidence
       const dashaPeriod: CareerDashaCanonicalPeriod = {
         level: 'MD',
+        assessment: assessCareerDashaPeriod({ level: 'MD' }),
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
         effect: 'CHALLENGES' as CareerDashaCanonicalEffect,
@@ -3987,6 +3989,7 @@ describe('CareerDomainInterpreterV2', () => {
         md: dashaPeriod,
         ad: {
           level: 'AD',
+          assessment: assessCareerDashaPeriod({ level: 'AD' }),
           role: 'MODIFIER',
           effect: 'UNKNOWN' as CareerDashaCanonicalEffect,
           direction: 'NEUTRAL' as ReasoningDirection,
@@ -3995,6 +3998,7 @@ describe('CareerDomainInterpreterV2', () => {
         },
         pd: {
           level: 'PD',
+          assessment: assessCareerDashaPeriod({ level: 'PD' }),
           role: 'REFINEMENT',
           effect: 'UNKNOWN' as CareerDashaCanonicalEffect,
           direction: 'NEUTRAL' as ReasoningDirection,
@@ -4142,6 +4146,7 @@ describe('CareerDomainInterpreterV2', () => {
 
       const dashaPeriod: CareerDashaCanonicalPeriod = {
         level: 'MD',
+        assessment: assessCareerDashaPeriod({ level: 'MD' }),
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
         effect: 'CHALLENGES' as CareerDashaCanonicalEffect,
@@ -4159,6 +4164,7 @@ describe('CareerDomainInterpreterV2', () => {
         md: dashaPeriod,
         ad: Object.freeze({
           level: 'AD',
+          assessment: assessCareerDashaPeriod({ level: 'AD' }),
           role: 'MODIFIER',
           effect: 'UNKNOWN' as CareerDashaCanonicalEffect,
           direction: 'NEUTRAL' as ReasoningDirection,
@@ -4167,6 +4173,7 @@ describe('CareerDomainInterpreterV2', () => {
         }),
         pd: Object.freeze({
           level: 'PD',
+          assessment: assessCareerDashaPeriod({ level: 'PD' }),
           role: 'REFINEMENT',
           effect: 'UNKNOWN' as CareerDashaCanonicalEffect,
           direction: 'NEUTRAL' as ReasoningDirection,

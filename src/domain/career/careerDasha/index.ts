@@ -16,6 +16,7 @@ export * from './careerDashaActivationTypes';
 export * from './careerDashaActivationRules';
 export * from './careerDashaActivation';
 export * from './careerDashaCanonicalTypes';
+export * from './careerDashaPeriodAssessment';
 export * from './careerDashaIntegration';
 
 // PBA-04: Selected Career Dasha Activation

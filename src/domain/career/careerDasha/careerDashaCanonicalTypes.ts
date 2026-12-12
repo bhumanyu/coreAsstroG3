@@ -18,6 +18,8 @@ import type {
 import type { CareerPlanetaryConditionAssessment } from '../careerPlanetaryCondition';
 import type { CareerDashaExpressionAnalysisStatus } from './careerDashaActivationTypes';
 import type { CareerDashaPeriodReason } from './careerDashaPeriodStatement';
+import type { CareerDashaPeriodAssessment } from './careerDashaPeriodAssessment';
+import type { DashaReportIdentityValidation } from '../../../engine/dashaInterpretation/dashaReportIdentity';
 import type {
   CanonicalDashaPeriodId,
   DashaPeriodIdentityState
@@ -162,6 +164,8 @@ export interface CareerDashaCanonicalProvenance {
  */
 export interface CareerDashaCanonicalPeriod {
   readonly level: CareerDashaCanonicalLevel;
+  /** Per-level evidence-source completeness; distinct from hierarchy resolution status. */
+  readonly assessment: CareerDashaPeriodAssessment;
   readonly periodId?: CanonicalDashaPeriodId;
   readonly parentPeriodId?: CanonicalDashaPeriodId;
   readonly planet?: Planet; // Optional to represent unavailable periods
@@ -192,16 +196,19 @@ export interface CareerDashaCanonicalPeriod {
  */
 export interface CareerDashaCanonicalAnalysis {
   /**
-   * Selected-path node identity verdict only; absent on current-path analysis.
-   * The report-level validator verdict and completeness are intentionally not
-   * surfaced here yet; propagation to C9/C11 output is deferred to PR-3 or later.
+   * Selected-node identity verdict only; it is not the full-report validator
+   * result. Current-path analyses expose the report verdict separately below.
    */
   readonly periodIdentityState?: DashaPeriodIdentityState;
+  /** Full-report identity/completeness verdict; absent for selected-node analyses. */
+  readonly reportIdentityValidation?: DashaReportIdentityValidation;
+  /** Hierarchy resolution is independent of report identity and per-level assessment. */
   readonly overallEffect: CareerDashaCanonicalEffect | null;
   readonly overallDirection: ReasoningDirection;
   readonly overallStrength: DomainStrength;
   readonly dominantLevel: 'MD' | 'AD' | 'PD' | 'NONE';
   readonly governingLevel?: 'MD';
+  /** Aggregate hierarchy resolution, independent of report identity and per-level assessment. */
   readonly resolutionStatus: DashaHierarchyResolutionStatus;
   readonly relationshipAssessment?: DashaLordRelationshipAssessment;
   readonly concurrentChallenge?: ConcurrentChallenge;

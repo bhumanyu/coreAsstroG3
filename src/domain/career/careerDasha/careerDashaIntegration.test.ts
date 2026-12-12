@@ -43,7 +43,8 @@ import {
 
 import type {
   DashaMahadashaInterpretation,
-  DashaAntardashaInterpretation
+  DashaAntardashaInterpretation,
+  DashaPratyantardashaInterpretation
 } from '../../../engine/dashaInterpretation/dashaInterpretationTypes';
 
 import type {
@@ -103,6 +104,7 @@ import {
   calculateHoroscope
 } from '../../../engine/astroEngine';
 import { buildDashaPeriodId } from '../../../engine/dasha/dashaPeriodIdentity';
+import { validateDashaReportPeriodIdentity } from '../../../engine/dashaInterpretation/dashaReportIdentity';
 
 import {
   buildPlanetaryInfluenceTrace
@@ -485,6 +487,58 @@ function makeInput(overrides: Partial<CareerDashaIntegrationInput> = {}): Career
   });
 }
 
+function stripPeriodIdentity<T extends { readonly periodId?: string; readonly parentPeriodId?: string }>(
+  node: T
+): Omit<T, 'periodId' | 'parentPeriodId'> {
+  const { periodId: _periodId, parentPeriodId: _parentPeriodId, ...withoutIdentity } = node;
+  return withoutIdentity;
+}
+
+function makeLegacyDashaReport(
+  report: NonNullable<Horoscope['dashaInterpretation']>
+): NonNullable<Horoscope['dashaInterpretation']> {
+  const mahadashas = (report.mahadashas ?? []).map((md: DashaMahadashaInterpretation) => ({
+    ...stripPeriodIdentity(md),
+    antardashas: (md.antardashas ?? []).map((ad: DashaAntardashaInterpretation) => ({
+      ...stripPeriodIdentity(ad),
+      pratyantardashas: (ad.pratyantardashas ?? [])
+        .map((pd: DashaPratyantardashaInterpretation) => stripPeriodIdentity(pd))
+    }))
+  }));
+  const current = report.current
+    ? {
+        ...report.current,
+        mahadasha: stripPeriodIdentity(report.current.mahadasha),
+        antardasha: {
+          ...stripPeriodIdentity(report.current.antardasha),
+          pratyantardashas: (report.current.antardasha.pratyantardashas ?? [])
+            .map(stripPeriodIdentity)
+        },
+        pratyantardasha: report.current.pratyantardasha
+          ? stripPeriodIdentity(report.current.pratyantardasha)
+          : undefined
+      }
+    : undefined;
+
+  return Object.freeze({
+    ...report,
+    mahadashas: Object.freeze(mahadashas),
+    current: current ? Object.freeze(current) : undefined,
+    activePeriods: undefined
+  });
+}
+
+function makeInputForReport(
+  dashaInterpretation: Horoscope['dashaInterpretation']
+): CareerDashaIntegrationInput {
+  const base = makeInput();
+  const horoscope = Object.freeze({
+    ...base.horoscope,
+    dashaInterpretation
+  });
+  return makeInput({ horoscope, dashaInterpretation });
+}
+
 /**
  * Helper to create a full SelectedPeriodActivationContext fixture matching PBA-03 type.
  */
@@ -703,6 +757,178 @@ describe('C9 Dasha Integration', () => {
     expect(fullResult.ad).not.toHaveProperty('periodId');
     expect(fullResult.ad).not.toHaveProperty('parentPeriodId');
     expect(fullResult.pd).not.toHaveProperty('periodId');
+  });
+
+  describe('full-report identity verdict propagation', () => {
+    const canonicalReport = makeCanonicalActiveDashaHoroscope().dashaInterpretation!;
+    const partialCanonicalReport = makeActiveDashaHoroscopeWithoutPd(true).dashaInterpretation!;
+    const partialLegacyReport = makeLegacyDashaReport(partialCanonicalReport);
+    const fullMissingPdReport = makeActiveDashaHoroscopeWithoutPd(false).dashaInterpretation!;
+    const invalidCompleteReport = Object.freeze({
+      ...canonicalReport,
+      current: Object.freeze({
+        ...canonicalReport.current!,
+        antardasha: Object.freeze({
+          ...canonicalReport.current!.antardasha,
+          parentPeriodId: 'DASHA:V1:MAHADASHA:SATURN:2020-01-01T00:00:00.000Z:2025-01-01T00:00:00.000Z'
+        })
+      })
+    });
+    const legacyCompleteReport = makeLegacyDashaReport(canonicalReport);
+    const emptyReport = Object.freeze({
+      ...canonicalReport,
+      mahadashas: Object.freeze([]),
+      current: undefined,
+      activePeriods: undefined
+    });
+    const reportCases = [
+      ['canonical complete', canonicalReport],
+      ['legacy complete', legacyCompleteReport],
+      ['invalid but structurally complete', invalidCompleteReport],
+      ['declared partial canonical', partialCanonicalReport],
+      ['declared partial legacy', partialLegacyReport],
+      ['full report missing PD', fullMissingPdReport],
+      ['empty report', emptyReport],
+      ['absent report', undefined]
+    ] as const;
+
+    it.each(reportCases)('preserves the report validator result for %s', (_name, report) => {
+      const input = makeInputForReport(report);
+      const result = buildCareerDashaAnalysis(input);
+      const expected = validateDashaReportPeriodIdentity(report);
+
+      expect(result.reportIdentityValidation).toEqual(expected);
+    });
+
+    it.each([
+      ['wrong MD level', () => {
+        const report = makeCanonicalActiveDashaHoroscope().dashaInterpretation!;
+        const current = report.current!;
+        return Object.freeze({
+          ...report,
+          current: Object.freeze({
+            ...current,
+            mahadasha: Object.freeze({
+              ...current.mahadasha,
+              periodId: current.antardasha.periodId
+            })
+          })
+        });
+      }],
+      ['MD parent present', () => {
+        const report = makeCanonicalActiveDashaHoroscope().dashaInterpretation!;
+        const current = report.current!;
+        return Object.freeze({
+          ...report,
+          current: Object.freeze({
+            ...current,
+            mahadasha: Object.freeze({
+              ...current.mahadasha,
+              parentPeriodId: current.mahadasha.periodId
+            })
+          })
+        });
+      }],
+      ['AD period ID missing', () => {
+        const report = makeCanonicalActiveDashaHoroscope().dashaInterpretation!;
+        const current = report.current!;
+        return Object.freeze({
+          ...report,
+          current: Object.freeze({
+            ...current,
+            antardasha: Object.freeze({
+              ...current.antardasha,
+              periodId: undefined
+            })
+          })
+        });
+      }],
+      ['AD parent mismatch', () => {
+        const report = makeCanonicalActiveDashaHoroscope().dashaInterpretation!;
+        const current = report.current!;
+        return Object.freeze({
+          ...report,
+          current: Object.freeze({
+            ...current,
+            antardasha: Object.freeze({
+              ...current.antardasha,
+              parentPeriodId: current.antardasha.periodId
+            })
+          })
+        });
+      }],
+      ['PD period ID missing', () => {
+        const report = makeCanonicalActiveDashaHoroscope().dashaInterpretation!;
+        const current = report.current!;
+        return Object.freeze({
+          ...report,
+          current: Object.freeze({
+            ...current,
+            pratyantardasha: Object.freeze({
+              ...current.pratyantardasha!,
+              periodId: undefined
+            })
+          })
+        });
+      }],
+      ['PD parent mismatch', () => {
+        const report = makeCanonicalActiveDashaHoroscope().dashaInterpretation!;
+        const current = report.current!;
+        return Object.freeze({
+          ...report,
+          current: Object.freeze({
+            ...current,
+            pratyantardasha: Object.freeze({
+              ...current.pratyantardasha!,
+              parentPeriodId: current.pratyantardasha!.periodId
+            })
+          })
+        });
+      }],
+      ['full hierarchy missing PD', () =>
+        makeActiveDashaHoroscopeWithoutPd(false).dashaInterpretation!]
+    ])('withholds active period IDs for %s', (_name, createReport) => {
+      const result = buildCareerDashaAnalysis(makeInputForReport(createReport()));
+
+      expect(result.reportIdentityValidation).toBeDefined();
+      expect(result.md).not.toHaveProperty('periodId');
+      expect(result.ad).not.toHaveProperty('periodId');
+      expect(result.ad).not.toHaveProperty('parentPeriodId');
+      expect(result.pd).not.toHaveProperty('periodId');
+      expect(result.pd).not.toHaveProperty('parentPeriodId');
+    });
+
+    it('retains the report verdict and unavailable assessments when active timing is absent', () => {
+      const result = buildCareerDashaAnalysis(makeInputForReport(emptyReport));
+
+      expect(result.resolutionStatus).toBe('UNAVAILABLE');
+      expect(result.reportIdentityValidation).toEqual(
+        validateDashaReportPeriodIdentity(emptyReport)
+      );
+      for (const period of [result.md, result.ad, result.pd]) {
+        expect(period.assessment.completeness).toBe('UNAVAILABLE');
+        expect(Object.values(period.assessment.sourceCoverage)).toEqual([
+          'UNAVAILABLE',
+          'UNAVAILABLE',
+          'UNAVAILABLE',
+          'UNAVAILABLE'
+        ]);
+      }
+    });
+
+    it('does not change activation or hierarchy results when canonical IDs are present', () => {
+      const canonical = buildCareerDashaAnalysis(makeInputForReport(canonicalReport));
+      const legacy = buildCareerDashaAnalysis(makeInputForReport(legacyCompleteReport));
+      const semanticPeriod = ({ effect, direction, strength, statement }: typeof canonical.md) =>
+        ({ effect, direction, strength, statement });
+
+      expect(canonical.overallEffect).toBe(legacy.overallEffect);
+      expect(canonical.overallDirection).toBe(legacy.overallDirection);
+      expect(canonical.overallStrength).toBe(legacy.overallStrength);
+      expect(canonical.resolutionStatus).toBe(legacy.resolutionStatus);
+      expect([canonical.md, canonical.ad, canonical.pd].map(semanticPeriod))
+        .toEqual([legacy.md, legacy.ad, legacy.pd].map(semanticPeriod));
+    });
   });
 
   describe('Test 1: MD primary / AD modifier / PD refinement roles', () => {
@@ -1953,6 +2179,7 @@ describe('C9 Dasha Integration', () => {
       expect(result.ad).not.toHaveProperty('periodId');
       expect(result.md.periodId).not.toBe(selectedPeriod.selectedPeriodId);
       expect(result.periodIdentityState).toBe('LEGACY');
+      expect(result.reportIdentityValidation).toBeUndefined();
     });
 
     it('carries selected node identities without using the selected-period key', () => {
@@ -1977,7 +2204,29 @@ describe('C9 Dasha Integration', () => {
       expect(result.ad.periodId).toBe(adPeriodId);
       expect(result.ad.parentPeriodId).toBe(canonicalSelectedPeriod.mahadashaNode.periodId);
       expect(result.periodIdentityState).toBe('CANONICAL');
+      expect(result.reportIdentityValidation).toBeUndefined();
       expect(result.pd).not.toHaveProperty('periodId');
+      expect(result.md.assessment.level).toBe('MD');
+      expect(result.ad.assessment.level).toBe('AD');
+      expect(result.pd.assessment.level).toBe('PD');
+
+      const selectedLevels = [
+        ['MD', result.md],
+        ['AD', result.ad],
+        ['PD', result.pd]
+      ] as const;
+      for (const [level, period] of selectedLevels) {
+        const trace = result.hierarchy?.diagnosticTrace?.levels.find(item => item.level === level);
+        const linkage = result.hierarchy?.linkageAssessments?.find(item => item.level === level);
+        expect(period.assessment.sourceCoverage.expression).toBe(
+          trace?.expressionAnalysisStatus === 'EXECUTED'
+            ? 'FULL'
+            : trace?.expressionAnalysisStatus === 'PARTIAL'
+              ? 'PARTIAL'
+              : 'UNAVAILABLE'
+        );
+        expect(period.assessment.linkageFamilyCoverage).toEqual(linkage?.familyCoverage ?? []);
+      }
     });
 
     it.each([

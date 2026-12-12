@@ -64,6 +64,7 @@ import {
 import {
   buildCareerDashaAnalysis
 } from '../careerDasha/careerDashaIntegration';
+import { assessCareerDashaPeriod } from '../careerDasha/careerDashaPeriodAssessment';
 
 import {
   buildCareerD10Analysis
@@ -135,6 +136,7 @@ function makeMinimalDasha(
     resolutionStatus: 'RESOLVED',
     md: Object.freeze({
       level: 'MD',
+      assessment: assessCareerDashaPeriod({ level: 'MD' }),
       planet: Planet.SATURN,
       role: 'PRIMARY_DRIVER',
       effect: 'ACTIVATES',
@@ -146,6 +148,7 @@ function makeMinimalDasha(
     }),
     ad: Object.freeze({
       level: 'AD',
+      assessment: assessCareerDashaPeriod({ level: 'AD' }),
       planet: Planet.JUPITER,
       role: 'MODIFIER',
       effect: 'ACTIVATES',
@@ -157,6 +160,7 @@ function makeMinimalDasha(
     }),
     pd: Object.freeze({
       level: 'PD',
+      assessment: assessCareerDashaPeriod({ level: 'PD' }),
       planet: Planet.MERCURY,
       role: 'REFINEMENT',
       effect: 'ACTIVATES',

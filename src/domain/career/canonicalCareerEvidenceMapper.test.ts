@@ -42,6 +42,7 @@ import type {
   CareerD10CanonicalAnalysis,
   CareerD10CanonicalEvidence
 } from './careerD10/careerD10CanonicalTypes';
+import { assessCareerDashaPeriod } from './careerDasha/careerDashaPeriodAssessment';
 
 import type {
   CareerFinalSynthesisResult
@@ -474,6 +475,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       ];
 
       const dashaPeriod: CareerDashaCanonicalPeriod = {
+        assessment: assessCareerDashaPeriod({ level: 'MD' }),
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
@@ -541,6 +543,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       ];
 
       const dashaPeriod: CareerDashaCanonicalPeriod = {
+        assessment: assessCareerDashaPeriod({ level: 'MD' }),
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
@@ -616,6 +619,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       ];
 
       const dashaPeriod: CareerDashaCanonicalPeriod = {
+        assessment: assessCareerDashaPeriod({ level: 'MD' }),
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
@@ -701,6 +705,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       ];
 
       const dashaPeriod: CareerDashaCanonicalPeriod = {
+        assessment: assessCareerDashaPeriod({ level: 'MD' }),
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
@@ -769,6 +774,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       ];
 
       const dashaPeriod: CareerDashaCanonicalPeriod = {
+        assessment: assessCareerDashaPeriod({ level: 'MD' }),
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
@@ -837,6 +843,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       ];
 
       const dashaPeriod: CareerDashaCanonicalPeriod = {
+        assessment: assessCareerDashaPeriod({ level: 'MD' }),
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
@@ -931,6 +938,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
         resolutionStatus: 'RESOLVED',
         md: {
           level: 'MD',
+          assessment: assessCareerDashaPeriod({ level: 'MD' }),
           planet: Planet.SATURN,
           role: 'PRIMARY_DRIVER',
           effect: 'ACTIVATES',
@@ -1010,6 +1018,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
         resolutionStatus: 'RESOLVED',
         md: {
           level: 'MD',
+          assessment: assessCareerDashaPeriod({ level: 'MD' }),
           planet: Planet.SATURN,
           role: 'PRIMARY_DRIVER',
           effect: 'ACTIVATES',
@@ -2469,6 +2478,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       ];
 
       const dashaPeriod: CareerDashaCanonicalPeriod = {
+        assessment: assessCareerDashaPeriod({ level: 'MD' }),
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
@@ -2533,6 +2543,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       ];
 
       const dashaPeriod: CareerDashaCanonicalPeriod = {
+        assessment: assessCareerDashaPeriod({ level: 'MD' }),
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
@@ -2597,6 +2608,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       ];
 
       const dashaPeriod: CareerDashaCanonicalPeriod = {
+        assessment: assessCareerDashaPeriod({ level: 'MD' }),
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
@@ -3038,6 +3050,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       ];
 
       const dashaPeriod: CareerDashaCanonicalPeriod = {
+        assessment: assessCareerDashaPeriod({ level: 'MD' }),
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
@@ -3102,6 +3115,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       ];
 
       const dashaPeriod: CareerDashaCanonicalPeriod = {
+        assessment: assessCareerDashaPeriod({ level: 'MD' }),
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
@@ -3166,6 +3180,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       ];
 
       const dashaPeriod: CareerDashaCanonicalPeriod = {
+        assessment: assessCareerDashaPeriod({ level: 'MD' }),
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
@@ -3732,6 +3747,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       ];
 
       const dashaPeriod: CareerDashaCanonicalPeriod = {
+        assessment: assessCareerDashaPeriod({ level: 'MD' }),
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
@@ -3808,6 +3824,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       ];
 
       const dashaPeriod: CareerDashaCanonicalPeriod = {
+        assessment: assessCareerDashaPeriod({ level: 'MD' }),
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
@@ -4228,6 +4245,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       ];
 
       const dashaPeriod: CareerDashaCanonicalPeriod = {
+        assessment: assessCareerDashaPeriod({ level: 'MD' }),
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
@@ -4368,6 +4386,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       ];
 
       const dashaPeriod: CareerDashaCanonicalPeriod = {
+        assessment: assessCareerDashaPeriod({ level: 'MD' }),
         level: 'MD',
         planet: Planet.SUN,
         role: 'PRIMARY_DRIVER',
@@ -4795,6 +4814,7 @@ function createEmptyExpressionAnalysis(): CareerExpressionAnalysis {
 function createEmptyDashaPeriod(level: 'MD' | 'AD' | 'PD'): CareerDashaCanonicalPeriod {
   return {
     level,
+    assessment: assessCareerDashaPeriod({ level }),
     role: 'TRIGGER',
     effect: 'UNKNOWN',
     direction: 'NEUTRAL' as ReasoningDirection,
@@ -4883,6 +4903,69 @@ function createEmptyFinalSynthesis(): CareerFinalSynthesisResult {
     statement: 'No final synthesis data'
   };
 }
+
+describe('Career Dasha assessment projection compatibility', () => {
+  it('keeps canonical C11 evidence mapping independent of per-level completeness', () => {
+    const baseDasha = createEmptyDashaAnalysis();
+    const dashaEvidence: CareerDashaCanonicalEvidence = {
+      identityKey: 'CAREER_DASHA:MD:PERIOD:UNSCOPED:SATURN:PRIMARY_DRIVER',
+      id: 'CAREER_DASHA:MD:PERIOD:UNSCOPED:SATURN:PRIMARY_DRIVER:ACTIVATES',
+      level: 'MD',
+      periodIdentityScope: 'UNSCOPED',
+      planet: Planet.SATURN,
+      role: 'PRIMARY_DRIVER',
+      effect: 'ACTIVATES',
+      direction: 'SUPPORT',
+      strength: 'STRONG',
+      statement: 'Saturn MD activates career.',
+      sourceIds: ['dasha-source-1'],
+      provenance: {
+        source: 'C9_DASHA',
+        activationLevel: 'MD',
+        natalRootIds: []
+      }
+    };
+    const makeDasha = (completeness: 'FULL' | 'UNAVAILABLE'): CareerDashaCanonicalAnalysis => ({
+      ...baseDasha,
+      overallEffect: 'ACTIVATES',
+      overallDirection: 'SUPPORT',
+      overallStrength: 'STRONG',
+      dominantLevel: 'MD',
+      resolutionStatus: 'RESOLVED',
+      md: {
+        ...baseDasha.md,
+        effect: 'ACTIVATES',
+        direction: 'SUPPORT',
+        strength: 'STRONG',
+        assessment: {
+          ...assessCareerDashaPeriod({ level: 'MD' }),
+          completeness,
+          sourceCoverage: {
+            relevance: completeness,
+            condition: completeness,
+            expression: completeness,
+            linkage: completeness
+          }
+        }
+      },
+      evidence: [dashaEvidence]
+    });
+    const makeInput = (completeness: 'FULL' | 'UNAVAILABLE'): CanonicalCareerEvidenceInput => ({
+      natal: createEmptyNatalAnalysis(),
+      expression: createEmptyExpressionAnalysis(),
+      dasha: makeDasha(completeness),
+      d10: createEmptyD10Analysis(),
+      finalSynthesis: createEmptyFinalSynthesis()
+    });
+
+    const full = mapCanonicalCareerEvidence(makeInput('FULL'));
+    const unavailable = mapCanonicalCareerEvidence(makeInput('UNAVAILABLE'));
+
+    expect(full.evidence).toEqual(unavailable.evidence);
+    expect(full.c11Validation).toEqual(unavailable.c11Validation);
+    expect(full.evidence.some(item => item.id === dashaEvidence.id)).toBe(true);
+  });
+});
 
 describe('C11 Reference Validation (FINDING 4 regression)', () => {
   it('canonical references resolve correctly when final C11 result is built WITH timing', () => {

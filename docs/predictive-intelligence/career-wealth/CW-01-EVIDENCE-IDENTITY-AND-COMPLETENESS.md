@@ -46,9 +46,9 @@ A report may declare `periodIdentityScope: 'PARTIAL'` for a deliberately partial
 
 ### 2.3 Career report-verdict propagation
 
-The Career selected-period analysis exposes `periodIdentityState` for its selected nodes (`CANONICAL`, `LEGACY`, or `INVALID`). This is the selected-node validation result, not the full-report validator verdict.
+Current-path C9 resolves the Dasha report once and runs `validateDashaReportPeriodIdentity` before attempting to build the activation context. The exact `DashaReportIdentityValidation` result—including identity `state`, independent `reportCompleteness`, and diagnostics—is attached as `CareerDashaCanonicalAnalysis.reportIdentityValidation`, even when the analysis is unavailable because no active timing exists. This report-wide verdict is distinct from the selected-period path's `periodIdentityState`, which validates only the selected nodes (`CANONICAL`, `LEGACY`, or `INVALID`). Selected-period analyses do not fabricate or attach a full-report verdict.
 
-The current C9 path gates identity pass-through on both `validateDashaReportPeriodIdentity().state` and `.reportCompleteness`, but currently discards those report-level verdicts after gating. Surfacing both values on Career analysis output is a CW-01B acceptance item deferred to the C9/C11 integration PR (PR-3 or later). PR-1 period-ID pass-through must not be treated as completing report-verdict propagation or the full identity contract.
+Each current or selected MD/AD/PD period also carries its own `CareerDashaPeriodAssessment`. This per-level evidence-source assessment is independent from report identity state, selected-node identity state, and aggregate hierarchy resolution status; none substitutes for another.
 
 ## 3. Dasha evidence reference
 
@@ -81,6 +81,8 @@ Proposed assessment-completeness vocabulary:
 - `UNAVAILABLE`: the assessment could not be performed because a required producer/capability did not provide evaluable evidence.
 
 These are not effect values. A `FULL` assessment can resolve to any approved `TimingActivationEffect`, including `DOES_NOT_ACTIVATE` or `CHALLENGES`. Missing assessment is not a completed neutral result. The current effect vocabulary remains unchanged. Career's `activationEligibility` remains `DIRECT | CONDITIONAL_ASPECT | NONE`; it does not replace completeness.
+
+Career C9 now records per-level completeness separately for relevance, condition, expression, and linkage. Relevance is `FULL` only when all five C5 families (lordship, occupancy, qualified aspect, yoga, and natural karaka) are explicitly `ASSESSED`; missing/unavailable coverage fails closed, while partial or inconsistent family coverage is `PARTIAL`. Condition maps from that level's `conditionAssessment`; expression maps from that level's diagnostic-trace status (`EXECUTED`→`FULL`, `PARTIAL`→`PARTIAL`, and failed/unavailable/missing→`UNAVAILABLE`); linkage maps from that level's linkage `assessmentState`. The period is `FULL` only when every source is `FULL`, `UNAVAILABLE` only when every source is `UNAVAILABLE`, and otherwise `PARTIAL`. This projection never infers completeness from effect, direction, strength, or evidence count.
 
 Preserve the existing C6 completeness rule: a complete producer that resolves to an empty set is resolved-empty, not missing. Conversely, absent or unavailable producer output is not an empty, fully assessed set. C6's current completeness semantics and CW-05D Career-only qualified-aspect policy remain intact.
 

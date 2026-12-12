@@ -26,6 +26,8 @@ import type {
   CareerDashaCanonicalEvidenceDiagnosticCode,
   CareerDashaEvidencePeriodIdentityScope
 } from './careerDashaCanonicalTypes';
+import { assessCareerDashaPeriod } from './careerDashaPeriodAssessment';
+import type { CareerDashaPeriodAssessment } from './careerDashaPeriodAssessment';
 
 import type {
   CareerDashaActivationContext,
@@ -94,6 +96,7 @@ import {
 } from '../../../engine/dasha/dashaPeriodIdentity';
 import type { CanonicalDashaPeriodId } from '../../../engine/dasha/dashaPeriodIdentity';
 import { validateDashaReportPeriodIdentity } from '../../../engine/dashaInterpretation/dashaReportIdentity';
+import type { DashaReportIdentityValidation } from '../../../engine/dashaInterpretation/dashaReportIdentity';
 
 /**
  * P2-08B SPEC REQUIREMENT #4: Vimshottari Consumption Verification
@@ -422,11 +425,15 @@ interface DashaTimingOverride {
  *
  * @param input - The integration input containing horoscope, natal, expression, and optional mechanismAwareInput
  * @param timingOverride - Optional timing override for selected MD/AD/PD periods
+ * @param reportIdentityValidation - Full-report identity verdict, validated before this call
+ * @param dashaReportOverride - Already-resolved report for current-path analysis
  * @returns A frozen CareerDashaActivationContext, or undefined if no timing available
  */
 function buildCareerDashaActivationContext(
   input: CareerDashaIntegrationInputExtended,
-  timingOverride?: DashaTimingOverride
+  timingOverride?: DashaTimingOverride,
+  reportIdentityValidation?: DashaReportIdentityValidation,
+  dashaReportOverride?: { readonly report: Horoscope['dashaInterpretation'] }
 ): CareerDashaActivationContext | undefined {
   const { horoscope, natal, mechanismAwareInput, dashaInterpretation } = input;
 
@@ -440,13 +447,16 @@ function buildCareerDashaActivationContext(
     adTiming = timingOverride.adTiming;
     pdTiming = timingOverride.pdTiming;
   } else {
-    const dashaReport = dashaInterpretation ?? horoscope.dashaInterpretation;
+    const dashaReport = dashaReportOverride
+      ? dashaReportOverride.report
+      : dashaInterpretation ?? horoscope.dashaInterpretation;
     const currentDasha = getCurrentDasha(horoscope, dashaReport);
     if (!currentDasha) {
       return undefined;
     }
 
-    const identityValidation = validateDashaReportPeriodIdentity(dashaReport);
+    const identityValidation = reportIdentityValidation ??
+      validateDashaReportPeriodIdentity(dashaReport);
     const mdPeriodId = asCanonicalDashaPeriodIdForNode(
       currentDasha.mahadasha.periodId,
       'MAHADASHA',
@@ -799,11 +809,13 @@ function mapActivationStrength(
 function buildCanonicalPeriod(
   activation: CareerDashaActivation,
   level: CareerDashaCanonicalLevel,
-  traceLevel?: CareerDashaActivationDiagnosticTrace['levels'][number]
+  traceLevel: CareerDashaActivationDiagnosticTrace['levels'][number] | undefined,
+  assessment: CareerDashaPeriodAssessment
 ): CareerDashaCanonicalPeriod {
   const reason = resolveCareerDashaPeriodReason(traceLevel);
   return Object.freeze({
     level,
+    assessment,
     ...(activation.periodId !== undefined ? { periodId: activation.periodId } : {}),
     ...(activation.parentPeriodId !== undefined
       ? { parentPeriodId: activation.parentPeriodId }
@@ -1373,8 +1385,13 @@ export function buildCanonicalEvidence(
  * - Omits hierarchy (undefined)
  * - Sets planet: undefined for MD/AD/PD to make absence explicit (not misread as real Sun Dasha)
  */
-function createUnavailableCareerDashaAnalysis(): CareerDashaCanonicalAnalysis {
+function createUnavailableCareerDashaAnalysis(
+  reportIdentityValidation?: DashaReportIdentityValidation
+): CareerDashaCanonicalAnalysis {
+  const unavailableAssessment = (level: CareerDashaCanonicalLevel) =>
+    assessCareerDashaPeriod({ level });
   return Object.freeze({
+    ...(reportIdentityValidation ? { reportIdentityValidation } : {}),
     overallEffect: null,
     overallDirection: 'UNAVAILABLE',
     overallStrength: 'UNDETERMINED',
@@ -1385,6 +1402,7 @@ function createUnavailableCareerDashaAnalysis(): CareerDashaCanonicalAnalysis {
     diagnosticCodes: Object.freeze(['C9_DASHA_HIERARCHY_UNAVAILABLE']),
     md: Object.freeze({
       level: 'MD',
+      assessment: unavailableAssessment('MD'),
       planet: undefined,
       role: 'PRIMARY_DRIVER',
       effect: 'INSUFFICIENT_DATA',
@@ -1401,6 +1419,7 @@ function createUnavailableCareerDashaAnalysis(): CareerDashaCanonicalAnalysis {
     }),
     ad: Object.freeze({
       level: 'AD',
+      assessment: unavailableAssessment('AD'),
       planet: undefined,
       role: 'MODIFIER',
       effect: 'INSUFFICIENT_DATA',
@@ -1417,6 +1436,7 @@ function createUnavailableCareerDashaAnalysis(): CareerDashaCanonicalAnalysis {
     }),
     pd: Object.freeze({
       level: 'PD',
+      assessment: unavailableAssessment('PD'),
       planet: undefined,
       role: 'REFINEMENT',
       effect: 'INSUFFICIENT_DATA',
@@ -1452,26 +1472,38 @@ function createUnavailableCareerDashaAnalysis(): CareerDashaCanonicalAnalysis {
 function assembleCareerDashaCanonicalAnalysis(
   hierarchy: CareerDashaActivationHierarchy,
   natal: CareerNatalAnalysis,
-  mechanismAwareInput?: CareerDashaMechanismAwareInput
+  mechanismAwareInput?: CareerDashaMechanismAwareInput,
+  reportIdentityValidation?: DashaReportIdentityValidation
 ): CareerDashaCanonicalAnalysis {
   // Build canonical periods. The deterministic presentation reason is
   // resolved only from the C9 diagnostic trace fields recorded for each
   // level — never from the effect string or recomputed eligibility.
   const traceLevels = hierarchy.diagnosticTrace?.levels;
+  const getAssessment = (level: CareerDashaCanonicalLevel, activation: CareerDashaActivation) =>
+    assessCareerDashaPeriod({
+      level,
+      conditionAssessment: activation.conditionAssessment,
+      activationDiagnostics: activation.diagnostics,
+      diagnosticTraceLevel: traceLevels?.find(trace => trace.level === level),
+      linkageAssessment: hierarchy.linkageAssessments?.find(item => item.level === level)
+    });
   const md = buildCanonicalPeriod(
     hierarchy.md,
     'MD',
-    traceLevels?.find((level) => level.level === 'MD')
+    traceLevels?.find((level) => level.level === 'MD'),
+    getAssessment('MD', hierarchy.md)
   );
   const ad = buildCanonicalPeriod(
     hierarchy.ad,
     'AD',
-    traceLevels?.find((level) => level.level === 'AD')
+    traceLevels?.find((level) => level.level === 'AD'),
+    getAssessment('AD', hierarchy.ad)
   );
   const pd = buildCanonicalPeriod(
     hierarchy.pd,
     'PD',
-    traceLevels?.find((level) => level.level === 'PD')
+    traceLevels?.find((level) => level.level === 'PD'),
+    getAssessment('PD', hierarchy.pd)
   );
 
   // Build canonical evidence
@@ -1522,6 +1554,7 @@ function assembleCareerDashaCanonicalAnalysis(
 
   // Return frozen canonical analysis
   return Object.freeze({
+    ...(reportIdentityValidation ? { reportIdentityValidation } : {}),
     overallEffect: hierarchy.overallEffect,
     overallDirection: mapOverallDirectionFromEffect(hierarchy.overallEffect),
     overallStrength: mapActivationStrength(hierarchy.overallStrength),
@@ -1650,15 +1683,27 @@ export function buildSelectedCareerDashaCanonicalAnalysis(
 export function buildCareerDashaAnalysis(
   input: CareerDashaIntegrationInputExtended
 ): CareerDashaCanonicalAnalysis {
-  const context = buildCareerDashaActivationContext(input);
+  const dashaReport = input.dashaInterpretation ?? input.horoscope.dashaInterpretation;
+  const reportIdentityValidation = validateDashaReportPeriodIdentity(dashaReport);
+  const context = buildCareerDashaActivationContext(
+    input,
+    undefined,
+    reportIdentityValidation,
+    { report: dashaReport }
+  );
 
   if (!context) {
-    return createUnavailableCareerDashaAnalysis();
+    return createUnavailableCareerDashaAnalysis(reportIdentityValidation);
   }
 
   // Call the existing engine
   const hierarchy = resolveCareerDashaActivation(context);
 
   // Use shared assembly function
-  return assembleCareerDashaCanonicalAnalysis(hierarchy, input.natal, input.mechanismAwareInput);
+  return assembleCareerDashaCanonicalAnalysis(
+    hierarchy,
+    input.natal,
+    input.mechanismAwareInput,
+    reportIdentityValidation
+  );
 }

@@ -17,6 +17,7 @@ import type {
 } from '../../../domain/career/careerDasha/careerDashaCanonicalTypes';
 import type { ReasoningDirection, DomainStrength } from '../../../domain/reasoning/reasoningTypes';
 import { Planet } from '../../../types';
+import { assessCareerDashaPeriod } from '../../../domain/career/careerDasha/careerDashaPeriodAssessment';
 
 function makeCanonicalCareerDasha(
   current: ActiveDashaInterpretation
@@ -28,6 +29,7 @@ function makeCanonicalCareerDasha(
   ];
   const periods: CareerDashaCanonicalPeriod[] = periodInputs.map(({ level, source, role, effect, direction }) => ({
     level,
+    assessment: assessCareerDashaPeriod({ level }),
     planet: source.planet,
     role,
     effect,
