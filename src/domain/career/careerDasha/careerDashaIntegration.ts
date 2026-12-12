@@ -88,7 +88,7 @@ import {
 } from '../../../core/analysis';
 import { assessDashaLordRelationship } from '../../reasoning/dashaRelationshipAssessment';
 import { buildCareerPlanetaryRelevanceContext } from '../careerPlanetaryRelevanceIntegration';
-import { assessCareerDashaLinkage } from './careerDashaLinkage';
+import { convergeCareerDashaEvidence } from './careerDashaLinkage';
 import type { CareerLinkageC5FamilyAvailability } from './careerDashaLinkageTypes';
 import {
   asCanonicalDashaPeriodId,
@@ -598,7 +598,7 @@ function buildCareerDashaActivationContext(
       naturalKaraka: 'PARTIAL'
     }));
   }
-  const linkageAssessments = assessCareerDashaLinkage({
+  const linkageConvergence = convergeCareerDashaEvidence({
     periods: linkagePeriods,
     c5Contexts: c5LinkageContexts,
     c4StructuralEvidence: natal.structural.evidence,
@@ -615,8 +615,13 @@ function buildCareerDashaActivationContext(
     }),
     c5FamilyAvailabilityByPlanet,
     c7Relationships: natal.lordRelationships,
-    c8Expressions: input.expression?.expressions
+    c8Expressions: input.expression?.expressions,
+    c6ConditionResults: natal.condition,
+    ...(input.expression?.analysisStatus !== undefined
+      ? { c8AnalysisStatus: input.expression.analysisStatus }
+      : {})
   });
+  const linkageAssessments = Object.freeze(linkageConvergence.map(result => result.linkageAssessment));
 
   // Build activation context from natal.structural
   const context: CareerDashaActivationContext = Object.freeze({
@@ -630,7 +635,8 @@ function buildCareerDashaActivationContext(
     adTiming,
     pdTiming,
     ...(relationshipAssessment ? { relationshipAssessment } : {}),
-    linkageAssessments
+    linkageAssessments,
+    linkageConvergence
   });
 
   return context;

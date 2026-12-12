@@ -120,7 +120,8 @@ export function resolveCareerDashaActivation(
     pd,
     diagnosticTrace,
     context.relationshipAssessment,
-    context.linkageAssessments
+    context.linkageAssessments,
+    context.linkageConvergence
   );
 }
 
@@ -592,7 +593,8 @@ function resolveCareerDashaHierarchy(
   pd: CareerDashaActivation,
   diagnosticTrace: CareerDashaActivationHierarchy['diagnosticTrace'],
   relationshipAssessment: CareerDashaActivationContext['relationshipAssessment'],
-  linkageAssessments: CareerDashaActivationContext['linkageAssessments']
+  linkageAssessments: CareerDashaActivationContext['linkageAssessments'],
+  linkageConvergence: CareerDashaActivationContext['linkageConvergence']
 ): CareerDashaActivationHierarchy {
   // Build DashaTimingEvidence for each level
   const mdEvidence: DashaTimingEvidence = Object.freeze({
@@ -667,6 +669,7 @@ function resolveCareerDashaHierarchy(
     subordinateRefinements: hierarchyResult.subordinateRefinements,
     diagnosticCodes: hierarchyResult.diagnosticCodes,
     ...(linkageAssessments ? { linkageAssessments } : {}),
+    ...(linkageConvergence ? { linkageConvergence } : {}),
     statement,
     diagnosticTrace
   });

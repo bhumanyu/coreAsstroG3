@@ -15,6 +15,8 @@ export * from './careerDashaD10Context';
 export * from './careerDashaActivationTypes';
 export * from './careerDashaActivationRules';
 export * from './careerDashaActivation';
+export * from './careerDashaLinkageTypes';
+export * from './careerDashaLinkage';
 export * from './careerDashaCanonicalTypes';
 export * from './careerDashaPeriodAssessment';
 export * from './careerDashaIntegration';

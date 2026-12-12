@@ -1,9 +1,15 @@
 import type { CareerPlanetaryRelevanceContext } from '../careerPlanetaryRelevance';
 import type { CareerLordRelationshipSemantic } from '../careerLordRelationshipSemantics';
-import type { CareerExpression } from '../careerExpression';
+import type {
+  CareerExpression,
+  CareerExpressionAnalysis,
+  CareerExpressionMechanismProvenance
+} from '../careerExpression';
 import type { CareerStructuralEvidence } from '../careerStructuralReasoning';
+import type { CareerPlanetaryConditionResult } from '../careerPlanetaryCondition';
 import type { Planet } from '../../../types';
 import type { CareerDashaActivationLevel } from './careerDashaActivationTypes';
+import type { PlanetaryInfluenceDiagnostic } from '../../../engine/planetaryInfluence/planetaryInfluenceTrace';
 import {
   CAREER_DASHA_LINKAGE_APPROVAL_REGISTRY,
   CAREER_DASHA_LINKAGE_RULE_CATALOGUE,
@@ -47,9 +53,47 @@ export interface AssessCareerDashaLinkageInput {
   readonly c8Expressions?: readonly CareerExpression[];
 }
 
+export interface CareerDashaConvergenceInput extends AssessCareerDashaLinkageInput {
+  readonly c6ConditionResults?: readonly CareerPlanetaryConditionResult[];
+  readonly c8AnalysisStatus?: CareerExpressionAnalysis['analysisStatus'];
+}
+
 export interface AssessCareerDashaLinkageOptions {
   readonly ruleCatalogue?: readonly CareerDashaLinkageRule[];
   readonly approvalRegistry?: readonly CareerDashaLinkageApproval[];
+}
+
+export type CareerDashaConvergenceDiagnosticCode =
+  | 'CAREER_CONVERGENCE_C4_SOURCE_OCCURRENCE_ID_DUPLICATE'
+  | 'CAREER_CONVERGENCE_C5_SOURCE_OCCURRENCE_ID_DUPLICATE'
+  | 'CAREER_CONVERGENCE_C6_SOURCE_OCCURRENCE_ID_DUPLICATE'
+  | 'CAREER_CONVERGENCE_C6_CONDITION_RESULT_DUPLICATE'
+  | 'CAREER_CONVERGENCE_C6_COMPLETENESS_PARTIAL'
+  | 'CAREER_CONVERGENCE_C6_COMPLETENESS_UNAVAILABLE'
+  | 'CAREER_CONVERGENCE_C7_SOURCE_OCCURRENCE_ID_DUPLICATE'
+  | 'CAREER_CONVERGENCE_C8_SOURCE_OCCURRENCE_ID_DUPLICATE'
+  | 'CAREER_CONVERGENCE_C8_ANALYSIS_PARTIAL'
+  | 'CAREER_CONVERGENCE_C8_ANALYSIS_FAILED'
+  | 'CAREER_CONVERGENCE_C8_ANALYSIS_UNAVAILABLE';
+
+export interface CareerDashaC8ExpressionProvenance {
+  readonly mode: CareerExpression['mode'];
+  readonly evidenceId: string;
+  readonly sourceMechanismCandidateIds?: readonly string[];
+  readonly sourceMechanismProvenance?: CareerExpressionMechanismProvenance;
+}
+
+export interface CareerDashaConvergenceResult {
+  readonly linkageAssessment: CareerDashaLinkageAssessment;
+  readonly c5FamilyAvailability?: CareerLinkageC5FamilyAvailability;
+  readonly c6ConditionCompleteness?: NonNullable<CareerPlanetaryConditionResult['assessment']>;
+  readonly c6ProducerDiagnostics?: readonly Pick<
+    PlanetaryInfluenceDiagnostic,
+    'factor' | 'reason' | 'detail'
+  >[];
+  readonly c8AnalysisStatus?: CareerExpressionAnalysis['analysisStatus'];
+  readonly c8ExpressionProvenance?: readonly CareerDashaC8ExpressionProvenance[];
+  readonly diagnostics: readonly CareerDashaConvergenceDiagnosticCode[];
 }
 
 const REQUIRED_FAMILIES: readonly CareerLinkageEvidenceFamily[] = Object.freeze([
@@ -553,7 +597,7 @@ function assessmentStateFor(
   return assessedCount === 0 ? 'UNAVAILABLE' : 'PARTIAL';
 }
 
-export function assessCareerDashaLinkage(
+function assessCareerDashaLinkageCore(
   input: AssessCareerDashaLinkageInput,
   options: AssessCareerDashaLinkageOptions = {}
 ): readonly CareerDashaLinkageAssessment[] {
@@ -659,4 +703,206 @@ export function assessCareerDashaLinkage(
       accumulator.diagnostics
     );
   }));
+}
+
+function hasDuplicateRecordedOccurrenceIds(ids: readonly (string | undefined)[]): boolean {
+  const seen = new Set<string>();
+  for (const id of ids) {
+    if (!hasRecordedOccurrenceId(id)) continue;
+    if (seen.has(id)) return true;
+    seen.add(id);
+  }
+  return false;
+}
+
+function copyExpressionProvenance(
+  provenance: CareerExpressionMechanismProvenance
+): CareerExpressionMechanismProvenance {
+  return Object.freeze({
+    candidateId: provenance.candidateId,
+    mechanisms: Object.freeze(provenance.mechanisms.map(item => Object.freeze({
+      candidateId: item.candidateId,
+      ...(item.mechanismType !== undefined ? { mechanismType: item.mechanismType } : {}),
+      participantIds: Object.freeze([...item.participantIds])
+    }))),
+    evidence: Object.freeze(provenance.evidence.map(item => Object.freeze({
+      evidenceId: item.evidenceId,
+      sourceMechanismId: item.sourceMechanismId,
+      sourceEvidenceIds: Object.freeze([...item.sourceEvidenceIds]),
+      ruleId: item.ruleId,
+      role: item.role
+    })))
+  });
+}
+
+function c8ProvenanceForPlanet(
+  planet: Planet,
+  expressions: readonly CareerExpression[] | undefined
+): readonly CareerDashaC8ExpressionProvenance[] | undefined {
+  if (expressions === undefined) return undefined;
+
+  const provenance: CareerDashaC8ExpressionProvenance[] = [];
+  for (const expression of expressions) {
+    const associatedEvidenceIds = expression.evidence
+      .filter(item => item.planets.includes(planet) && hasRecordedOccurrenceId(item.id))
+      .map(item => item.id);
+    for (const evidenceId of associatedEvidenceIds) {
+      provenance.push(Object.freeze({
+        mode: expression.mode,
+        evidenceId,
+        ...(expression.sourceMechanismCandidateIds !== undefined
+          ? { sourceMechanismCandidateIds: Object.freeze([...expression.sourceMechanismCandidateIds]) }
+          : {}),
+        ...(expression.sourceMechanismProvenance !== undefined
+          ? { sourceMechanismProvenance: copyExpressionProvenance(expression.sourceMechanismProvenance) }
+          : {})
+      }));
+    }
+  }
+  return Object.freeze(provenance);
+}
+
+function convergenceDiagnosticsForPeriod(
+  period: CareerDashaLinkagePeriod,
+  input: CareerDashaConvergenceInput,
+  conditionResults: readonly CareerPlanetaryConditionResult[]
+): readonly CareerDashaConvergenceDiagnosticCode[] {
+  if (period.planet === undefined) return Object.freeze([]);
+
+  const diagnostics = new Set<CareerDashaConvergenceDiagnosticCode>();
+  const planet = period.planet;
+
+  const c4Ids = (input.c4StructuralEvidence ?? [])
+    .filter(item => item.relationship.lordA === planet || item.relationship.lordB === planet)
+    .map(item => item.id);
+  if (hasDuplicateRecordedOccurrenceIds(c4Ids)) {
+    diagnostics.add('CAREER_CONVERGENCE_C4_SOURCE_OCCURRENCE_ID_DUPLICATE');
+  }
+
+  const c5Context = (input.c5Contexts ?? []).find(item => item.planet === planet);
+  if (c5Context) {
+    const c5Ids = [
+      ...(c5Context.evidenceOccurrences ?? [])
+        .filter(item => item.kind !== 'ASPECT')
+        .map(item => item.occurrenceId),
+      ...(c5Context.careerHouseAspects ?? []).map(item => item.occurrenceId)
+    ];
+    if (hasDuplicateRecordedOccurrenceIds(c5Ids)) {
+      diagnostics.add('CAREER_CONVERGENCE_C5_SOURCE_OCCURRENCE_ID_DUPLICATE');
+    }
+  }
+
+  const matchedConditions = conditionResults.filter(item => item.planet === planet);
+  if (matchedConditions.length > 1) {
+    diagnostics.add('CAREER_CONVERGENCE_C6_CONDITION_RESULT_DUPLICATE');
+  } else {
+    const trace = matchedConditions[0]?.planetaryInfluenceTrace;
+    const c6Ids = trace
+      ? [
+          ...trace.environmentalInfluence.beneficAspectSources,
+          ...trace.environmentalInfluence.maleficAspectSources,
+          ...trace.environmentalInfluence.mixedAspectSources,
+          ...trace.environmentalInfluence.unassessedAspectSources
+        ].map(item => item.occurrenceId)
+      : [];
+    if (hasDuplicateRecordedOccurrenceIds(c6Ids)) {
+      diagnostics.add('CAREER_CONVERGENCE_C6_SOURCE_OCCURRENCE_ID_DUPLICATE');
+    }
+
+    const completeness = matchedConditions[0]?.assessment;
+    if (completeness === 'PARTIAL') {
+      diagnostics.add('CAREER_CONVERGENCE_C6_COMPLETENESS_PARTIAL');
+    } else if (completeness === 'UNAVAILABLE') {
+      diagnostics.add('CAREER_CONVERGENCE_C6_COMPLETENESS_UNAVAILABLE');
+    }
+  }
+
+  const c7Ids = (input.c7Relationships ?? [])
+    .filter(item => item.lordA === planet || item.lordB === planet)
+    .map(item => item.sourceOccurrenceId);
+  if (hasDuplicateRecordedOccurrenceIds(c7Ids)) {
+    diagnostics.add('CAREER_CONVERGENCE_C7_SOURCE_OCCURRENCE_ID_DUPLICATE');
+  }
+
+  const c8Ids = (input.c8Expressions ?? []).flatMap(expression =>
+    expression.evidence
+      .filter(item => item.planets.includes(planet))
+      .map(item => item.id)
+  );
+  if (hasDuplicateRecordedOccurrenceIds(c8Ids)) {
+    diagnostics.add('CAREER_CONVERGENCE_C8_SOURCE_OCCURRENCE_ID_DUPLICATE');
+  }
+
+  if (input.c8AnalysisStatus === 'PARTIAL') {
+    diagnostics.add('CAREER_CONVERGENCE_C8_ANALYSIS_PARTIAL');
+  } else if (input.c8AnalysisStatus === 'FAILED') {
+    diagnostics.add('CAREER_CONVERGENCE_C8_ANALYSIS_FAILED');
+  } else if (input.c8AnalysisStatus === 'UNAVAILABLE') {
+    diagnostics.add('CAREER_CONVERGENCE_C8_ANALYSIS_UNAVAILABLE');
+  }
+
+  return Object.freeze([...diagnostics].sort());
+}
+
+/**
+ * Converges the existing per-producer evidence for each period planet. C6 and
+ * C8 completeness are reporting metadata only; linkage status is computed by
+ * the existing linkage assessment from its unchanged inputs.
+ */
+export function convergeCareerDashaEvidence(
+  input: CareerDashaConvergenceInput,
+  options: AssessCareerDashaLinkageOptions = {}
+): readonly CareerDashaConvergenceResult[] {
+  const linkageAssessments = assessCareerDashaLinkageCore(input, options);
+  const conditionResults = input.c6ConditionResults ?? [];
+
+  return Object.freeze(input.periods.map((period, index) => {
+    const matches = period.planet === undefined
+      ? []
+      : conditionResults.filter(item => item.planet === period.planet);
+    const condition = matches.length === 1 ? matches[0] : undefined;
+    const c5FamilyAvailability = period.planet === undefined
+      ? undefined
+      : input.c5FamilyAvailabilityByPlanet?.get(period.planet) ?? input.c5FamilyAvailability;
+    const linkageAssessment = linkageAssessments[index];
+    return Object.freeze({
+      linkageAssessment,
+      ...(c5FamilyAvailability !== undefined
+        ? { c5FamilyAvailability: Object.freeze({ ...c5FamilyAvailability }) }
+        : {}),
+      ...(condition?.assessment !== undefined
+        ? { c6ConditionCompleteness: condition.assessment }
+        : {}),
+      ...(condition?.planetaryInfluenceTrace?.diagnostics.length
+        ? {
+            c6ProducerDiagnostics: Object.freeze(condition.planetaryInfluenceTrace.diagnostics.map(item =>
+              Object.freeze({
+                factor: item.factor,
+                reason: item.reason,
+                ...(item.detail !== undefined ? { detail: item.detail } : {})
+              })
+            ))
+          }
+        : {}),
+      ...(input.c8AnalysisStatus !== undefined
+        ? { c8AnalysisStatus: input.c8AnalysisStatus }
+        : {}),
+      ...(period.planet !== undefined && input.c8Expressions !== undefined
+        ? { c8ExpressionProvenance: c8ProvenanceForPlanet(period.planet, input.c8Expressions) }
+        : {}),
+      diagnostics: convergenceDiagnosticsForPeriod(period, input, conditionResults)
+    });
+  }));
+}
+
+/**
+ * Backward-compatible linkage-only projection of the convergence contract.
+ */
+export function assessCareerDashaLinkage(
+  input: AssessCareerDashaLinkageInput,
+  options: AssessCareerDashaLinkageOptions = {}
+): readonly CareerDashaLinkageAssessment[] {
+  return Object.freeze(
+    convergeCareerDashaEvidence(input, options).map(result => result.linkageAssessment)
+  );
 }

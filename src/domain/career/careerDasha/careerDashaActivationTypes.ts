@@ -32,6 +32,7 @@ import type {
 } from '../../reasoning/reasoningTypes';
 import type { DashaLordRelationshipAssessment } from '../../reasoning/dashaRelationshipAssessment';
 import type { CareerDashaLinkageAssessment } from './careerDashaLinkageTypes';
+import type { CareerDashaConvergenceResult } from './careerDashaLinkage';
 import type { CanonicalDashaPeriodId } from '../../../engine/dasha/dashaPeriodIdentity';
 
 export type CareerDashaActivationLevel =
@@ -206,6 +207,7 @@ export interface CareerDashaActivationHierarchy {
   readonly subordinateRefinements?: readonly SubordinateRefinement[];
   readonly diagnosticCodes?: readonly string[];
   readonly linkageAssessments?: readonly CareerDashaLinkageAssessment[];
+  readonly linkageConvergence?: readonly CareerDashaConvergenceResult[];
   readonly statement: string;
   readonly diagnosticTrace?: CareerDashaActivationDiagnosticTrace;
 }
@@ -273,4 +275,5 @@ export interface CareerDashaActivationContext {
   readonly pdTiming: CareerDashaTiming;
   readonly relationshipAssessment?: DashaLordRelationshipAssessment;
   readonly linkageAssessments?: readonly CareerDashaLinkageAssessment[];
+  readonly linkageConvergence?: readonly CareerDashaConvergenceResult[];
 }

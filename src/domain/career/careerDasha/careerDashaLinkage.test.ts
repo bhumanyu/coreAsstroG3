@@ -1,10 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { Planet } from '../../../types';
+import { AspectType, Planet } from '../../../types';
+import type {
+  PlanetaryAspectInfluence
+} from '../../../engine/planetaryInfluence/aspectInfluence';
+import type {
+  PlanetaryInfluenceTrace
+} from '../../../engine/planetaryInfluence/planetaryInfluenceTrace';
+import { NATURAL_CLASSIFICATION_RULE_VERSION } from '../../../engine/planetaryStrength/drikBala';
 import type { CareerPlanetaryRelevanceContext } from '../careerPlanetaryRelevance';
 import type { CareerLordRelationshipSemantic } from '../careerLordRelationshipSemantics';
 import { interpretCareerLordRelationships } from '../careerLordRelationshipSemantics';
 import type { CareerStructuralEvidence } from '../careerStructuralReasoning';
 import type { CareerHouseRelationship } from '../careerHouseRelationship';
+import type {
+  CareerExpression,
+  CareerExpressionEvidence,
+  CareerExpressionMechanismProvenance
+} from '../careerExpression';
+import type { CareerPlanetaryConditionResult } from '../careerPlanetaryCondition';
 import {
   CAREER_DASHA_LINKAGE_CATALOGUE_VERSION,
   CAREER_DASHA_LINKAGE_RULE_CATALOGUE
@@ -19,7 +32,10 @@ import type {
 import type {
   CareerLinkageC5FamilyAvailability
 } from './careerDashaLinkageTypes';
-import { assessCareerDashaLinkage } from './careerDashaLinkage';
+import {
+  assessCareerDashaLinkage,
+  convergeCareerDashaEvidence
+} from './careerDashaLinkage';
 
 const COMPLETE_C5_FAMILY_AVAILABILITY: CareerLinkageC5FamilyAvailability = Object.freeze({
   lordship: 'AVAILABLE',
@@ -144,6 +160,118 @@ function c7Relationship(): CareerLordRelationshipSemantic {
     strength: 'MODERATE',
     conditional: false,
     statement: 'Existing C7 relationship'
+  });
+}
+
+function c8Expression(
+  evidence: readonly CareerExpressionEvidence[],
+  sourceMechanismProvenance?: CareerExpressionMechanismProvenance
+): CareerExpression {
+  return Object.freeze({
+    mode: 'LEADERSHIP',
+    direction: 'SUPPORTED',
+    strength: 'STRONG',
+    evidence: Object.freeze([...evidence]),
+    supportingEvidenceIds: Object.freeze(evidence.map(item => item.id)),
+    statement: 'Leadership expression',
+    conditional: false,
+    ...(sourceMechanismProvenance ? { sourceMechanismProvenance } : {})
+  });
+}
+
+function c6Condition(
+  planet: Planet,
+  assessment: NonNullable<CareerPlanetaryConditionResult['assessment']>
+): CareerPlanetaryConditionResult {
+  return Object.freeze({
+    planet,
+    relevance: 'PRIMARY',
+    condition: 'UNAVAILABLE',
+    dignity: 'UNAVAILABLE',
+    affliction: 'UNAVAILABLE',
+    motion: 'UNKNOWN',
+    combustion: 'UNAVAILABLE',
+    positiveFactors: Object.freeze([]),
+    negativeFactors: Object.freeze([]),
+    relatedPlanets: Object.freeze([]),
+    conditional: false,
+    assessment,
+    assessmentDetails: Object.freeze({
+      status: assessment,
+      missingFactors: Object.freeze([])
+    }),
+    statement: 'Condition completeness fixture'
+  });
+}
+
+function c6ConditionWithDuplicateSourceIds(planet: Planet): CareerPlanetaryConditionResult {
+  const aspect: PlanetaryAspectInfluence = Object.freeze({
+    occurrenceId: 'C6_DUPLICATE_SOURCE_OCCURRENCE',
+    sourcePlanet: Planet.MARS,
+    targetPlanet: planet,
+    aspectType: AspectType.FULL_7TH,
+    geometricValidation: 'PRODUCER_ASSERTED',
+    sourceNature: 'UNASSESSED',
+    classificationBasis: Object.freeze({
+      naturalRule: 'NATURAL_BENEFIC_TABLE',
+      functionalSource: 'NONE',
+      consumedBy: Object.freeze([])
+    }),
+    naturalClassificationProvenance: Object.freeze({
+      ruleVersion: NATURAL_CLASSIFICATION_RULE_VERSION,
+      inputs: Object.freeze({
+        rule: 'NATURAL_BENEFIC_TABLE',
+        planet: Planet.MARS
+      })
+    })
+  });
+  const unavailableFactor = Object.freeze({ status: 'UNAVAILABLE' as const });
+  const trace: PlanetaryInfluenceTrace = Object.freeze({
+    planet,
+    calculationContext: Object.freeze({
+      zodiac: 'SIDEREAL',
+      ayanamsa: Object.freeze({ status: 'UNKNOWN' }),
+      houseSystem: Object.freeze({ status: 'UNKNOWN' }),
+      engineVersion: 'convergence-fixture',
+      aspectSource: 'natalGrahaDrishti',
+      aspectComputationMethod: 'UNKNOWN'
+    }),
+    intrinsicStrength: Object.freeze({}),
+    structuralRelationships: Object.freeze({
+      exchanges: Object.freeze([]),
+      exchangeAvailability: unavailableFactor,
+      relationshipEvidence: Object.freeze([])
+    }),
+    environmentalInfluence: Object.freeze({
+      beneficAspectSources: Object.freeze([aspect, aspect]),
+      maleficAspectSources: Object.freeze([]),
+      mixedAspectSources: Object.freeze([]),
+      unassessedAspectSources: Object.freeze([]),
+      coLocatedPlanets: Object.freeze([])
+    }),
+    evidenceAvailability: Object.freeze({
+      status: 'UNAVAILABLE',
+      factors: Object.freeze({
+        dignity: unavailableFactor,
+        combustion: unavailableFactor,
+        motion: unavailableFactor,
+        shadbala: unavailableFactor,
+        ownedHouses: unavailableFactor,
+        occupiedHouse: unavailableFactor,
+        aspectSources: unavailableFactor,
+        coLocationByHouseSign: unavailableFactor,
+        angularSeparation: unavailableFactor,
+        relationships: unavailableFactor,
+        yogas: unavailableFactor
+      }),
+      missingFactors: Object.freeze([])
+    }),
+    diagnostics: Object.freeze([])
+  });
+
+  return Object.freeze({
+    ...c6Condition(planet, 'FULL'),
+    planetaryInfluenceTrace: trace
   });
 }
 
@@ -506,6 +634,224 @@ describe('Career Dasha linkage assessment', () => {
       source: 'C8',
       sourceOccurrenceId: 'existing-c8-occurrence',
       classification: 'CONTEXT_ONLY'
+    });
+  });
+
+  describe('Career Dasha convergence boundary', () => {
+    const baseInput = {
+      periods: [{ level: 'MD' as const, planet: Planet.SATURN }],
+      c5Contexts: [context(Planet.SATURN)],
+      c5FamilyAvailability: PARTIAL_C5_FAMILY_AVAILABILITY,
+      c4StructuralEvidence: [],
+      c7Relationships: [],
+      c8Expressions: []
+    };
+
+    it('retains C5 partial family inputs and reports C6/C8 metadata without changing linkage', () => {
+      const c8Evidence: CareerExpressionEvidence = Object.freeze({
+        id: 'C8_EXPRESSION_OCCURRENCE',
+        mode: 'LEADERSHIP',
+        role: 'PLANETARY',
+        statement: 'Leadership evidence',
+        weight: 1,
+        planets: Object.freeze([Planet.SATURN]),
+        houses: Object.freeze([10])
+      });
+      const mechanismProvenance: CareerExpressionMechanismProvenance = Object.freeze({
+        candidateId: 'C8_CANDIDATE',
+        mechanisms: Object.freeze([Object.freeze({
+          candidateId: 'CAREER_MECHANISM_1',
+          participantIds: Object.freeze(['planet:SATURN'])
+        })]),
+        evidence: Object.freeze([Object.freeze({
+          evidenceId: c8Evidence.id,
+          sourceMechanismId: 'CAREER_MECHANISM_1',
+          sourceEvidenceIds: Object.freeze(['C5_SOURCE_OCCURRENCE']),
+          ruleId: 'CAREER_EXPRESSION_RULE_1',
+          role: 'ESTABLISHING' as const
+        })])
+      });
+      const expressions = [c8Expression([c8Evidence], mechanismProvenance)];
+      const linkageInput = { ...baseInput, c8Expressions: expressions };
+      const baseline = assessCareerDashaLinkage(linkageInput)[0];
+      const convergence = convergeCareerDashaEvidence({
+        ...linkageInput,
+        c6ConditionResults: [c6Condition(Planet.SATURN, 'PARTIAL')],
+        c8AnalysisStatus: 'PARTIAL'
+      })[0];
+
+      expect(convergence.linkageAssessment).toEqual(baseline);
+      expect(convergence.linkageAssessment.status).toBe('NOT_ASSESSED');
+      expect(convergence.c5FamilyAvailability).toEqual(PARTIAL_C5_FAMILY_AVAILABILITY);
+      expect(convergence.linkageAssessment.contextEvidence[0].sourceOccurrenceId)
+        .toBe(c8Evidence.id);
+      expect(convergence.c6ConditionCompleteness).toBe('PARTIAL');
+      expect(convergence.c8AnalysisStatus).toBe('PARTIAL');
+      expect(convergence.c8ExpressionProvenance).toEqual([{
+        mode: 'LEADERSHIP',
+        evidenceId: c8Evidence.id,
+        sourceMechanismProvenance: mechanismProvenance
+      }]);
+      expect(convergence.diagnostics).toEqual([
+        'CAREER_CONVERGENCE_C6_COMPLETENESS_PARTIAL',
+        'CAREER_CONVERGENCE_C8_ANALYSIS_PARTIAL'
+      ]);
+      expect(Object.isFrozen(convergence)).toBe(true);
+      expect(Object.isFrozen(convergence.c5FamilyAvailability)).toBe(true);
+      expect(Object.isFrozen(convergence.c8ExpressionProvenance)).toBe(true);
+      expect(Object.isFrozen(convergence.c8ExpressionProvenance?.[0].sourceMechanismProvenance?.evidence))
+        .toBe(true);
+    });
+
+    it('does not synthesize absent C6 completeness or C8 analysis status from expression rows', () => {
+      const result = convergeCareerDashaEvidence({
+        ...baseInput,
+        c8Expressions: []
+      })[0];
+
+      expect(result).not.toHaveProperty('c6ConditionCompleteness');
+      expect(result).not.toHaveProperty('c8AnalysisStatus');
+      expect(result.c8ExpressionProvenance).toEqual([]);
+      expect(result.diagnostics).toEqual([]);
+    });
+
+    it('keeps producer occurrence namespaces separate when the same source ID crosses C4 to C7', () => {
+      const sharedSourceId = 'CAREER_STRUCTURAL:SOURCE:SHARED';
+      const result = convergeCareerDashaEvidence({
+        ...baseInput,
+        c4StructuralEvidence: [
+          structuralEvidence(sharedSourceId, Planet.SATURN, Planet.JUPITER)
+        ],
+        c7Relationships: [
+          Object.freeze({ ...c7Relationship(), sourceOccurrenceId: sharedSourceId })
+        ]
+      })[0];
+
+      expect(result.linkageAssessment.evidence.map(item => item.sourceOccurrenceId))
+        .toEqual([sharedSourceId, sharedSourceId]);
+      expect(result.diagnostics).not.toContain('CAREER_CONVERGENCE_C4_SOURCE_OCCURRENCE_ID_DUPLICATE');
+      expect(result.diagnostics).not.toContain('CAREER_CONVERGENCE_C7_SOURCE_OCCURRENCE_ID_DUPLICATE');
+    });
+
+    it('detects repeated source occurrence IDs within each producer association', () => {
+      const duplicateC8Evidence: CareerExpressionEvidence = Object.freeze({
+        id: 'C8_DUPLICATE_OCCURRENCE',
+        mode: 'LEADERSHIP',
+        role: 'PLANETARY',
+        statement: 'Duplicate expression occurrence',
+        weight: 1,
+        planets: Object.freeze([Planet.SATURN]),
+        houses: Object.freeze([10])
+      });
+      const duplicateCases = [
+        {
+          code: 'CAREER_CONVERGENCE_C4_SOURCE_OCCURRENCE_ID_DUPLICATE' as const,
+          overrides: {
+            c4StructuralEvidence: [
+              structuralEvidence('C4_DUPLICATE_OCCURRENCE', Planet.SATURN, Planet.JUPITER),
+              structuralEvidence('C4_DUPLICATE_OCCURRENCE', Planet.SATURN, Planet.JUPITER)
+            ]
+          }
+        },
+        {
+          code: 'CAREER_CONVERGENCE_C5_SOURCE_OCCURRENCE_ID_DUPLICATE' as const,
+          overrides: {
+            c5Contexts: [context(Planet.SATURN, {
+              evidenceOccurrences: Object.freeze([
+                Object.freeze({ kind: 'YOGA' as const, occurrenceId: 'C5_DUPLICATE_OCCURRENCE' }),
+                Object.freeze({ kind: 'YOGA' as const, occurrenceId: 'C5_DUPLICATE_OCCURRENCE' })
+              ])
+            })]
+          }
+        },
+        {
+          code: 'CAREER_CONVERGENCE_C7_SOURCE_OCCURRENCE_ID_DUPLICATE' as const,
+          overrides: {
+            c7Relationships: [
+              Object.freeze({
+                ...c7Relationship(),
+                sourceOccurrenceId: 'C7_DUPLICATE_OCCURRENCE'
+              }),
+              Object.freeze({
+                ...c7Relationship(),
+                sourceOccurrenceId: 'C7_DUPLICATE_OCCURRENCE'
+              })
+            ]
+          }
+        },
+        {
+          code: 'CAREER_CONVERGENCE_C8_SOURCE_OCCURRENCE_ID_DUPLICATE' as const,
+          overrides: {
+            c8Expressions: [c8Expression([duplicateC8Evidence, duplicateC8Evidence])]
+          }
+        }
+      ];
+
+      for (const testCase of duplicateCases) {
+        const result = convergeCareerDashaEvidence({
+          ...baseInput,
+          ...testCase.overrides
+        })[0];
+        expect(result.diagnostics).toContain(testCase.code);
+      }
+
+      const repeatedC6 = convergeCareerDashaEvidence({
+        ...baseInput,
+        c6ConditionResults: [
+          c6Condition(Planet.SATURN, 'FULL'),
+          c6Condition(Planet.SATURN, 'PARTIAL')
+        ]
+      })[0];
+      expect(repeatedC6.diagnostics).toContain('CAREER_CONVERGENCE_C6_CONDITION_RESULT_DUPLICATE');
+      expect(repeatedC6).not.toHaveProperty('c6ConditionCompleteness');
+
+      const duplicateC6Occurrence = convergeCareerDashaEvidence({
+        ...baseInput,
+        c6ConditionResults: [c6ConditionWithDuplicateSourceIds(Planet.SATURN)]
+      })[0];
+      expect(duplicateC6Occurrence.diagnostics)
+        .toContain('CAREER_CONVERGENCE_C6_SOURCE_OCCURRENCE_ID_DUPLICATE');
+    });
+
+    it('resolves MD/AD/PD source metadata independently, including repeated planets', () => {
+      const convergence = convergeCareerDashaEvidence({
+        periods: [
+          { level: 'MD', planet: Planet.SATURN },
+          { level: 'AD', planet: Planet.JUPITER },
+          { level: 'PD', planet: Planet.SATURN }
+        ],
+        c5Contexts: [context(Planet.SATURN), context(Planet.JUPITER)],
+        c5FamilyAvailability: COMPLETE_C5_FAMILY_AVAILABILITY,
+        c5FamilyAvailabilityByPlanet: new Map([
+          [Planet.SATURN, PARTIAL_C5_FAMILY_AVAILABILITY],
+          [Planet.JUPITER, COMPLETE_C5_FAMILY_AVAILABILITY]
+        ]),
+        c6ConditionResults: [
+          c6Condition(Planet.SATURN, 'PARTIAL'),
+          c6Condition(Planet.JUPITER, 'FULL')
+        ],
+        c8AnalysisStatus: 'EXECUTED',
+        c4StructuralEvidence: [],
+        c7Relationships: [],
+        c8Expressions: []
+      });
+
+      expect(convergence.map(item => [
+        item.linkageAssessment.level,
+        item.linkageAssessment.planet,
+        item.c6ConditionCompleteness,
+        item.c5FamilyAvailability?.lordship
+      ])).toEqual([
+        ['MD', Planet.SATURN, 'PARTIAL', 'PARTIAL'],
+        ['AD', Planet.JUPITER, 'FULL', 'AVAILABLE'],
+        ['PD', Planet.SATURN, 'PARTIAL', 'PARTIAL']
+      ]);
+      expect(convergence[0].linkageAssessment).not.toBe(convergence[2].linkageAssessment);
+      expect(convergence.map(item => item.linkageAssessment.status)).toEqual([
+        'NOT_ASSESSED',
+        'NOT_LINKED',
+        'NOT_ASSESSED'
+      ]);
     });
   });
 

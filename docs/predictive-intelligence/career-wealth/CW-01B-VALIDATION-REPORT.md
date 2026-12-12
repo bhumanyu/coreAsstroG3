@@ -579,3 +579,46 @@ The C4 evidence ID is the single authoritative C7 source-occurrence identity. Th
 - `C7_LORD_RELATIONSHIP` `FULL` coverage is reachable only for identified candidates; charts whose C4 evidence lacks recorded IDs still report `UNAVAILABLE` for that family.
 - C7 relationship candidates remain context-only (no approved linkage rule); this change propagates identity, not linkage authority.
 - The bare `interpretCareerLordRelationships` signature still cannot express source identity; callers needing it must use the pair overload.
+
+## CW-01D — Career Dasha evidence convergence boundary
+
+### Reconnaissance and source matrix
+
+Base and current `HEAD`: `891ed9b215cac4bb29a66b0fe5881b64f4a8618a` (CW-01C). CW-01C is an ancestor. No CW-01D commit has been created; the commit SHA is therefore pending.
+
+The convergence boundary is implemented as an adapter around the existing per-period `EvidenceAccumulator`/`evidenceFor` linkage assembly in `careerDashaLinkage.ts`. It resolves source records against each period's explicit planet association, then carries producer metadata beside the unchanged linkage assessment. It does not introduce another linkage evaluator.
+
+| Producer | Output / planet association | Semantic and source occurrence identity | Rule identity | Completeness / diagnostics | Current consumer and gap |
+|---|---|---|---|---|---|
+| C4 structural reasoning | `CareerStructuralEvidence[]`; associated by `relationship.lordA` / `lordB` | Relationship semantics; `CareerStructuralEvidence.id` is the recorded occurrence identity passed through C7 | No per-record rule ID | No per-planet completeness signal | C9 linkage and C7 relationship semantics; no source identity exists if the producer omits the ID |
+| C5 planetary relevance | `CareerPlanetaryRelevanceContext[]`; explicit `planet` | Role/family evidence; occurrence IDs exist on `evidenceOccurrences` and qualified-aspect detail | No approved per-fact rule ID | Aspect-feed availability is explicit; other family completeness remains partial | C9 linkage and activation; general family completeness and some occurrence IDs are unavailable |
+| C6 planetary condition | `CareerPlanetaryConditionResult[]`; explicit `planet` | Condition/factor assessment; trace aspect-source occurrence IDs remain provenance | No per-record rule ID | Optional `assessment` (`FULL` / `PARTIAL` / `UNAVAILABLE`), trace diagnostics | C9 activation; convergence reports completeness and producer diagnostics without feeding them into linkage status |
+| C7 lord relationships | `CareerLordRelationshipSemantic[]`; explicit `lordA` / `lordB` | Relationship semantic; `sourceOccurrenceId` passes through the C4 identity and remains distinct from generated `occurrenceId` | No approved rule identity | Identity diagnostics are available; no general completeness signal | Context-only C9 linkage; missing source IDs and rule approval remain explicit gaps |
+| C8 expression | `CareerExpressionAnalysis` / expressions; associated through `evidence[].planets` | Expression mode and evidence semantics; `evidence[].id` is the source occurrence identity | Optional mechanism provenance includes source rule IDs where supplied | Optional `analysisStatus` and mechanism provenance | C9 activation and convergence metadata; absent status/provenance remains absent |
+
+### Implementation and regressions
+
+- Added `convergeCareerDashaEvidence` in `careerDashaLinkage.ts`, reusing the existing linkage assembly and returning immutable per-period linkage results plus C5 family availability, C6 completeness/diagnostics, C8 analysis status/provenance, and deterministic producer-scoped duplicate-ID diagnostics.
+- Kept C6 completeness and C8 analysis status reporting-only. `assessCareerDashaLinkage` retains its existing input/output contract and projects the linkage assessment from convergence.
+- Wired current and selected C9 context construction through the same boundary. Each MD/AD/PD period remains independently resolved; no selected-path fallback to current Dasha was added.
+- Exported the boundary and its contracts from the Career Dasha barrel.
+- Added convergence tests for C5 partial-state preservation, C6/C8 metadata isolation, C8 provenance, producer-scoped ID namespaces/duplicates, repeated C6 records, and independent MD/AD/PD resolution. Integration tests assert current-path projection and selected-path isolation.
+
+Files changed: `careerDashaLinkage.ts`, `careerDashaLinkage.test.ts`, `careerDashaActivationTypes.ts`, `careerDashaActivation.ts`, `careerDashaIntegration.ts`, `careerDashaIntegration.test.ts`, `careerDasha/index.ts`, and this report. No C4–C8 producer, hierarchy rule, C11 implementation, or Wealth source was changed.
+
+### Validation results
+
+| Validation | Result |
+|---|---|
+| Focused linkage / activation / integration | **EXECUTED — PASS:** `npx vitest run src/domain/career/careerDasha/careerDashaLinkage.test.ts src/domain/career/careerDasha/careerDashaIntegration.test.ts src/domain/career/careerDasha/careerDashaActivation.test.ts` — 3 files, 267 tests, exit code 0. |
+| Type-check | **EXECUTED — PASS:** `npx tsc --noEmit`, exit code 0. |
+| Wealth regression | **EXECUTED — PASS:** `npx vitest run src/domain/wealth` — 10 files, 280 tests, exit code 0. |
+| Full Career domain | **EXECUTED — NOT GREEN:** `npx vitest run src/domain/career` — 125 files, 3,451 passed and 5 failed, exit code 1. Failures are in `careerPlanetaryInfluenceE2E.test.ts` (3), `careerDashaReconciliationTrace.test.ts` (1), and `canonicalCareerFoundationBuilder.test.ts` (1), where expected C9 evidence keys/source IDs differ from observed period-scoped IDs and producer C5/C6 source IDs. These assertions are outside the changed evidence-key and C11 implementations; this run does not establish that the failures were caused by CW-01D. |
+| Diff hygiene | **EXECUTED — PASS:** `git diff --check`, exit code 0 before this report update. |
+
+### Remaining limitations and owner decisions
+
+- D01–D26 / §12 acceptance text was not present in the repository or supplied conversation. Literal criterion-by-criterion verification remains **PENDING**; no claim of full D01–D26 acceptance is made.
+- C5 general family completeness and some occurrence IDs, C6 rule identity, and C7 source/rule identity remain upstream contract gaps. No identities were synthesized.
+- C7 remains context-only; this boundary does not grant linkage authority or change approval/catalogue behavior.
+- No CW-01D commit exists yet. The base SHA above is the exact current `HEAD`; record the resulting commit SHA after commit.

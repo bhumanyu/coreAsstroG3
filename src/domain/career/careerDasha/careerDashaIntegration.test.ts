@@ -1023,6 +1023,20 @@ describe('C9 Dasha Integration', () => {
       expect(result.hierarchy?.linkageAssessments?.every(
         item => item.status === 'NOT_ASSESSED'
       )).toBe(true);
+      const convergence = result.hierarchy?.linkageConvergence ?? [];
+      expect(convergence.map(item => item.linkageAssessment))
+        .toEqual(result.hierarchy?.linkageAssessments);
+      expect(convergence.map(item => item.linkageAssessment.planet)).toEqual([
+        Planet.SATURN,
+        Planet.JUPITER,
+        Planet.MERCURY
+      ]);
+      expect(convergence.every(item => item.c8AnalysisStatus === 'EXECUTED')).toBe(true);
+      expect(convergence.every(item => item.c5FamilyAvailability?.lordship === 'PARTIAL')).toBe(true);
+      expect(convergence.every(item => !Object.prototype.hasOwnProperty.call(
+        item,
+        'c6ConditionCompleteness'
+      ))).toBe(true);
       expect(result.hierarchy?.relationshipAssessment?.sourceEvidenceIds).toEqual([]);
       expect(result.hierarchy?.relationshipAssessment?.diagnosticCodes).toContain(
         'DASHA_RELATIONSHIP_SOURCE_EVIDENCE_IDS_UNAVAILABLE'
@@ -2289,6 +2303,20 @@ describe('C9 Dasha Integration', () => {
         ['AD', result.ad],
         ['PD', result.pd]
       ] as const;
+      const convergence = result.hierarchy?.linkageConvergence ?? [];
+      expect(convergence.map(item => item.linkageAssessment))
+        .toEqual(result.hierarchy?.linkageAssessments);
+      expect(convergence.map(item => item.linkageAssessment.planet)).toEqual([
+        selectedPeriod.mahadashaNode.planet,
+        selectedPeriod.antardashaNode.planet,
+        undefined
+      ]);
+      expect(convergence[2].linkageAssessment.evidence).toEqual([]);
+      expect(convergence[2].linkageAssessment.diagnostics).toContain(
+        'CAREER_LINKAGE_UNRESOLVED_PERIOD_PLANET'
+      );
+      expect(convergence[2]).not.toHaveProperty('c5FamilyAvailability');
+      expect(convergence[2]).not.toHaveProperty('c6ConditionCompleteness');
       for (const [level, period] of selectedLevels) {
         const trace = result.hierarchy?.diagnosticTrace?.levels.find(item => item.level === level);
         const linkage = result.hierarchy?.linkageAssessments?.find(item => item.level === level);
