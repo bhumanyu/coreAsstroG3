@@ -246,6 +246,22 @@ describe('Career Reasoning Hierarchy (Golden Scenarios C1-C7 & CW-01 Validation)
     expect(result.dasha.finalEffect).toBe('ACTIVATES');
   });
 
+  it('uses the strict resolver when legacy Dasha compatibility is disabled', () => {
+    const result = evaluateCareerReasoningHierarchy({
+      evidence: [],
+      dashaTimings: {
+        md: { level: 'MD', effect: 'ACTIVATES', evidenceIds: ['MD_1'] },
+        ad: { level: 'AD', effect: 'ACTIVATES', evidenceIds: ['AD_1'] },
+        pd: { level: 'PD', effect: 'ACTIVATES', evidenceIds: ['PD_1'] }
+      },
+      useLegacyDashaCompatibility: false
+    });
+
+    expect(result.dasha.finalEffect).toBeNull();
+    expect(result.dasha.resolutionStatus).toBe('NOT_ASSESSED');
+    expect(result.dasha.diagnosticCodes).not.toContain('DASHA_HIERARCHY_COMPATIBILITY_BASELINE');
+  });
+
   it('C2: D10 Conflicts qualifies conclusion strength but NEVER erases D1 natal promise', () => {
     const ev10H = createDomainEvidence({
       id: 'EV_10H_STRONG',

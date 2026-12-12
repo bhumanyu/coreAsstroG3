@@ -635,6 +635,7 @@ export function interpretCareerV2(
   const cw01Result = evaluateCareerReasoningHierarchy({
     evidence,
     d10Confirmation: vargaConfirmation,
+    useLegacyDashaCompatibility: false,
     dashaTimings: {
       md: {
         level: 'MD',

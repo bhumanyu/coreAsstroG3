@@ -844,6 +844,7 @@ describe('CareerDomainInterpreterV2', () => {
         const originalDashaBuilder = dashaModule.buildCareerDashaAnalysis;
         const originalHierarchyEvaluator = hierarchyModule.evaluateCareerReasoningHierarchy;
         let mdConfidence: number | undefined;
+        let legacyDashaCompatibility: boolean | undefined;
         const mdEvidence: CareerDashaCanonicalEvidence = {
           identityKey: 'C9:TEST_MD_IDENTITY',
           id: 'C9:TEST_MD_OCCURRENCE',
@@ -928,12 +929,14 @@ describe('CareerDomainInterpreterV2', () => {
         const evaluatorSpy = vi.spyOn(hierarchyModule, 'evaluateCareerReasoningHierarchy')
           .mockImplementation(input => {
             mdConfidence = input.dashaTimings?.md?.confidence;
+            legacyDashaCompatibility = input.useLegacyDashaCompatibility;
             return originalHierarchyEvaluator(input);
           });
 
         try {
           interpretCareerV2(horoscope, makeDomainOptions());
           expect(mdConfidence).toBe(expectedConfidence);
+          expect(legacyDashaCompatibility).toBe(false);
         } finally {
           evaluatorSpy.mockRestore();
           dashaSpy.mockRestore();
