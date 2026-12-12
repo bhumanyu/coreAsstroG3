@@ -584,7 +584,7 @@ The C4 evidence ID is the single authoritative C7 source-occurrence identity. Th
 
 ### Reconnaissance and source matrix
 
-Implementation base: `891ed9b215cac4bb29a66b0fe5881b64f4a8618a` (CW-01C). CW-01C is an ancestor. CW-01D implementation commit: `dae90745a796d8e3b21d67aa3679896b96195781`; subsequent review follow-up changes are uncommitted.
+Implementation base: `891ed9b215cac4bb29a66b0fe5881b64f4a8618a` (CW-01C). CW-01C is an ancestor. CW-01D implementation commit: `dae90745a796d8e3b21d67aa3679896b96195781`; review follow-up commit: `7266224e9cfb3ef20eb54d075fc8f5acb8ab6030`.
 
 The convergence boundary is implemented as an adapter around the existing per-period `EvidenceAccumulator`/`evidenceFor` linkage assembly in `careerDashaLinkage.ts`. It resolves source records against each period's explicit planet association, then carries producer metadata beside the unchanged linkage assessment. It does not introduce another linkage evaluator.
 
@@ -621,7 +621,7 @@ Files changed: `careerDashaLinkage.ts`, `careerDashaLinkage.test.ts`, `careerDas
 - D01–D26 / §12 acceptance text was not present in the repository or supplied conversation. Literal criterion-by-criterion verification remains **PENDING**; no claim of full D01–D26 acceptance is made.
 - C5 general family completeness and some occurrence IDs, C6 rule identity, and C7 source/rule identity remain upstream contract gaps. No identities were synthesized.
 - C7 remains context-only; this boundary does not grant linkage authority or change approval/catalogue behavior.
-- CW-01D implementation commit `dae90745a796d8e3b21d67aa3679896b96195781` is recorded above. Review follow-up changes remain uncommitted; record their resulting commit SHA after commit.
+- CW-01D implementation commit `dae90745a796d8e3b21d67aa3679896b96195781` and review follow-up commit `7266224e9cfb3ef20eb54d075fc8f5acb8ab6030` are recorded above.
 
 ### Review follow-up — `dae90745` findings
 
@@ -652,6 +652,10 @@ The convergence result reports producer-scoped duplicate diagnostics and preserv
 #### C5 partial propagation
 
 `c5FamilyAvailability` is copied verbatim for each resolved period planet, including the per-planet override map. `PARTIAL` and `UNAVAILABLE` family values propagate unchanged, and no assessed-empty inference is made when a producer returns no rows. This was already correct; the follow-up records the confirmation without changing C5 behavior.
+
+#### Current follow-up commit validation
+
+At `7266224e9cfb3ef20eb54d075fc8f5acb8ab6030`, `npx tsc --noEmit` passed (exit code 0), and `npx vitest run src/domain/career/careerDasha` passed (9 files, 410 tests, exit code 0). The base-versus-CW-01D failure comparison above was rerun on clean worktrees at `891ed9b215cac4bb29a66b0fe5881b64f4a8618a` and `dae90745a796d8e3b21d67aa3679896b96195781`; both produced the same 5 failures and identity deltas, confirming they predate CW-01D. No expected IDs were changed.
 
 #### C6 duplicate provenance and period boundary
 
