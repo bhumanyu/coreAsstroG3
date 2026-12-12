@@ -1,10 +1,8 @@
 import {
   BriefcaseBusiness,
-  ChartNoAxesCombined,
-  CircleDot,
   Gem,
-  Layers3,
   Orbit,
+  ScrollText,
   Sparkles,
   Timer
 } from 'lucide-react';
@@ -18,13 +16,14 @@ export interface FeatureTile {
   readonly target: AppPage;
 }
 
+/**
+ * UX-07: six goal-oriented entry points into the analysis surfaces.
+ */
 export const FEATURE_TILES: readonly FeatureTile[] = [
-  { title: 'kundli', subtitle: 'kundliSubtitle', icon: Orbit, target: 'horoscope' },
-  { title: 'planetStrengths', subtitle: 'planetStrengthsSubtitle', icon: Sparkles, target: 'planets' },
-  { title: 'yogaFormation', subtitle: 'yogaFormationSubtitle', icon: CircleDot, target: 'detailed' },
-  { title: 'd10Interpretation', subtitle: 'd10InterpretationSubtitle', icon: Layers3, target: 'divisional' },
-  { title: 'dashaTimeline', subtitle: 'dashaTimelineSubtitle', icon: Timer, target: 'dasha' },
-  { title: 'career', subtitle: 'careerSubtitle', icon: BriefcaseBusiness, target: 'career' },
-  { title: 'wealth', subtitle: 'wealthSubtitle', icon: Gem, target: 'wealth' },
-  { title: 'nakshatras', subtitle: 'nakshatrasSubtitle', icon: ChartNoAxesCombined, target: 'nakshatras' }
+  { title: 'kundliVargas', subtitle: 'kundliVargasSubtitle', icon: Orbit, target: 'horoscope' },
+  { title: 'planetaryAnalysis', subtitle: 'planetaryAnalysisSubtitle', icon: Sparkles, target: 'planets' },
+  { title: 'dashaTiming', subtitle: 'dashaTimingSubtitle', icon: Timer, target: 'dasha' },
+  { title: 'careerProfession', subtitle: 'careerProfessionSubtitle', icon: BriefcaseBusiness, target: 'career' },
+  { title: 'wealthFinance', subtitle: 'wealthFinanceSubtitle', icon: Gem, target: 'wealth' },
+  { title: 'fullReportYogas', subtitle: 'fullReportYogasSubtitle', icon: ScrollText, target: 'detailed' }
 ];

@@ -90,7 +90,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
 
       {/* Key Cross-Domain Findings & Qualifications */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <KeyFindingsCard findings={viewModel.findings} />
+        <KeyFindingsCard findings={viewModel.findings} onOpenFinding={onNavigate} />
         <QualificationsCard qualifications={viewModel.qualifications} />
       </div>
 

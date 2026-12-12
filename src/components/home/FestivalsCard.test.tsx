@@ -13,6 +13,7 @@ describe('FestivalsCard', () => {
     vi.setSystemTime(new Date('2026-10-28T12:00:00Z'));
     render(<FestivalsCard />);
 
+    fireEvent.click(screen.getByRole('button', { name: 'Show festivals and holidays' }));
     const festivalTab = screen.getByRole('tab', { name: 'Festivals' });
     expect(festivalTab).toHaveAttribute('aria-selected', 'true');
     const festivalItems = within(screen.getByRole('list')).getAllByRole('listitem');

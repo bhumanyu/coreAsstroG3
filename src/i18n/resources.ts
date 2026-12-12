@@ -149,7 +149,7 @@ export const resources = {
         message: 'Synthesizing canonical career and wealth analysis, active Vimshottari timing windows, and evidential reasoning graphs...'
       },
       header: {
-        eyebrow: 'Overview & Key Findings',
+        eyebrow: 'Analysis Hub',
         title: 'Unified Life Domain Analysis',
         description: 'Holistic astrological synthesis across career vocation, wealth potential, and active planetary timing.',
         notice: '{{count}} Notice',
@@ -201,7 +201,8 @@ export const resources = {
         ariaLabel: 'Key Cross-Domain Findings',
         title: 'Key Cross-Domain Findings',
         subtitle: 'High-priority astrological synthesis drivers',
-        empty: 'No prominent findings generated for the current astrological chart.'
+        empty: 'No prominent findings generated for the current astrological chart.',
+        open: 'Open analysis'
       },
       qualifications: {
         ariaLabel: 'Astrological Qualifications & Constraints',
@@ -2721,6 +2722,8 @@ export const resources = {
       festivals: {
         eyebrow: 'Coming up',
         title: 'Festivals & Holidays',
+        expand: 'Show festivals and holidays',
+        collapse: 'Hide festivals and holidays',
         tabs: {
           festival: 'Festivals',
           holiday: 'Holidays'
@@ -2820,22 +2823,18 @@ export const resources = {
         description: 'Open a focused view of the themes and calculations in your birth chart.'
       },
       tiles: {
-        kundli: 'Kundli',
-        kundliSubtitle: 'See your birth chart and its key placements.',
-        planetStrengths: 'Planet Strengths',
-        planetStrengthsSubtitle: 'Explore planetary placements, dignity, and strength.',
-        yogaFormation: 'Yoga Formation',
-        yogaFormationSubtitle: 'Review notable combinations in your chart.',
-        d10Interpretation: 'D10 Interpretation',
-        d10InterpretationSubtitle: 'Explore the divisional charts, including D10.',
-        dashaTimeline: 'Dasha Timeline',
-        dashaTimelineSubtitle: 'See planetary periods and timing windows.',
-        career: 'Career',
-        careerSubtitle: 'Explore vocation, work, and professional themes.',
-        wealth: 'Wealth',
-        wealthSubtitle: 'Review financial themes and accumulation indicators.',
-        nakshatras: 'Nakshatras',
-        nakshatrasSubtitle: 'Explore lunar mansions and planetary padas.'
+        kundliVargas: 'Kundli & Vargas',
+        kundliVargasSubtitle: 'Explore your birth chart and divisional charts.',
+        planetaryAnalysis: 'Planetary Analysis',
+        planetaryAnalysisSubtitle: 'Review planetary positions, dignity, and strength.',
+        dashaTiming: 'Dasha & Timing',
+        dashaTimingSubtitle: 'See planetary periods and timing windows.',
+        careerProfession: 'Career & Profession',
+        careerProfessionSubtitle: 'Explore vocation, work, and professional themes.',
+        wealthFinance: 'Wealth & Finance',
+        wealthFinanceSubtitle: 'Review financial themes and accumulation indicators.',
+        fullReportYogas: 'Full Report & Yogas',
+        fullReportYogasSubtitle: 'Read the complete natal report and notable yogas.'
       },
       fullSummary: 'View full chart summary',
       research: {
@@ -3019,7 +3018,7 @@ export const resources = {
         message: 'प्रामाणिक करियर और धन विश्लेषण, सक्रिय विंशोत्तरी समय-खंड तथा साक्ष्य-आधारित तर्क ग्राफ़ का संश्लेषण हो रहा है...'
       },
       header: {
-        eyebrow: 'अवलोकन और मुख्य निष्कर्ष',
+        eyebrow: 'विश्लेषण केंद्र',
         title: 'जीवन के क्षेत्रों का संयुक्त विश्लेषण',
         description: 'करियर, धन की संभावनाओं और सक्रिय ग्रह समय का समग्र ज्योतिषीय संश्लेषण।',
         notice: '{{count}} सूचना',
@@ -3071,7 +3070,8 @@ export const resources = {
         ariaLabel: 'विभिन्न क्षेत्रों के प्रमुख निष्कर्ष',
         title: 'विभिन्न क्षेत्रों के प्रमुख निष्कर्ष',
         subtitle: 'उच्च प्राथमिकता वाले ज्योतिषीय संश्लेषण कारक',
-        empty: 'वर्तमान ज्योतिषीय कुंडली से कोई प्रमुख निष्कर्ष नहीं मिला।'
+        empty: 'वर्तमान ज्योतिषीय कुंडली से कोई प्रमुख निष्कर्ष नहीं मिला।',
+        open: 'विश्लेषण खोलें'
       },
       qualifications: {
         ariaLabel: 'ज्योतिषीय योग्यताएँ और सीमाएँ',
@@ -5591,6 +5591,8 @@ export const resources = {
       festivals: {
         eyebrow: 'आगामी पर्व',
         title: 'त्योहार और छुट्टियाँ',
+        expand: 'त्योहार और छुट्टियाँ दिखाएँ',
+        collapse: 'त्योहार और छुट्टियाँ छिपाएँ',
         tabs: {
           festival: 'त्योहार',
           holiday: 'छुट्टियाँ'
@@ -5690,22 +5692,18 @@ export const resources = {
         description: 'जन्म कुंडली के विषयों और गणनाओं का केंद्रित विवरण खोलें।'
       },
       tiles: {
-        kundli: 'कुंडली',
-        kundliSubtitle: 'अपनी जन्म कुंडली और मुख्य ग्रह स्थितियाँ देखें।',
-        planetStrengths: 'ग्रह बल',
-        planetStrengthsSubtitle: 'ग्रह स्थिति, गरिमा और बल का अध्ययन करें।',
-        yogaFormation: 'योग निर्माण',
-        yogaFormationSubtitle: 'कुंडली के प्रमुख ग्रह योगों को देखें।',
-        d10Interpretation: 'दशमांश विश्लेषण',
-        d10InterpretationSubtitle: 'दशमांश सहित वर्ग कुंडलियों का अध्ययन करें।',
-        dashaTimeline: 'दशा क्रम',
-        dashaTimelineSubtitle: 'ग्रह दशाओं और समय अवधियों को देखें।',
-        career: 'करियर',
-        careerSubtitle: 'कार्य, व्यवसाय और पेशेवर जीवन के संकेत देखें।',
-        wealth: 'धन',
-        wealthSubtitle: 'धन और संचय से जुड़े संकेतों को समझें।',
-        nakshatras: 'नक्षत्र',
-        nakshatrasSubtitle: 'नक्षत्रों और ग्रहों के चरणों का अध्ययन करें।'
+        kundliVargas: 'कुंडली और वर्ग कुंडलियाँ',
+        kundliVargasSubtitle: 'अपनी जन्म कुंडली और वर्ग कुंडलियों का अध्ययन करें।',
+        planetaryAnalysis: 'ग्रह विश्लेषण',
+        planetaryAnalysisSubtitle: 'ग्रह स्थिति, गरिमा और बल की समीक्षा करें।',
+        dashaTiming: 'दशा और समय',
+        dashaTimingSubtitle: 'ग्रह दशाओं और समय अवधियों को देखें।',
+        careerProfession: 'करियर और पेशा',
+        careerProfessionSubtitle: 'कार्य, व्यवसाय और पेशेवर जीवन के संकेत देखें।',
+        wealthFinance: 'धन और वित्त',
+        wealthFinanceSubtitle: 'धन और संचय से जुड़े संकेतों की समीक्षा करें।',
+        fullReportYogas: 'पूर्ण रिपोर्ट और योग',
+        fullReportYogasSubtitle: 'पूरी जन्मपत्री रिपोर्ट और प्रमुख योग पढ़ें।'
       },
       fullSummary: 'कुंडली का पूरा सारांश देखें',
       research: {
