@@ -48,6 +48,7 @@ import type {
 import {
   calculateHoroscope
 } from '../../../engine/astroEngine';
+import { buildDashaPeriodId } from '../../../engine/dasha/dashaPeriodIdentity';
 
 import {
   CANONICAL_BIRTH_DETAILS
@@ -252,6 +253,46 @@ function makeSelectedPeriod(overrides: Partial<SelectedPeriodActivationContext> 
       antardasha: { id: antardashaId, system: 'LEGACY_RESOLVER_ID' as const }
     },
     ...overrides
+  });
+}
+
+function makeCanonicalSelectedPeriod(): SelectedPeriodActivationContext {
+  const selectedPeriod = makeSelectedPeriod();
+  const mdStart = '2020-01-01T00:00:00.000Z';
+  const mdEnd = '2025-01-01T00:00:00.000Z';
+  const adStart = '2020-01-01T00:00:00.000Z';
+  const adEnd = '2022-01-01T00:00:00.000Z';
+  const mdPeriodId = buildDashaPeriodId(
+    'MAHADASHA',
+    Planet.SATURN,
+    mdStart,
+    mdEnd
+  );
+  const adPeriodId = buildDashaPeriodId(
+    'ANTARDASHA',
+    Planet.JUPITER,
+    adStart,
+    adEnd
+  );
+
+  return Object.freeze({
+    ...selectedPeriod,
+    interval: Object.freeze({ start: adStart, end: adEnd }),
+    mahadasha: Object.freeze({ ...selectedPeriod.mahadasha, start: mdStart, end: mdEnd }),
+    antardasha: Object.freeze({ ...selectedPeriod.antardasha, start: adStart, end: adEnd }),
+    mahadashaNode: Object.freeze({
+      ...selectedPeriod.mahadashaNode,
+      start: mdStart,
+      end: mdEnd,
+      periodId: mdPeriodId
+    }),
+    antardashaNode: Object.freeze({
+      ...selectedPeriod.antardashaNode,
+      start: adStart,
+      end: adEnd,
+      periodId: adPeriodId,
+      parentPeriodId: mdPeriodId
+    })
   });
 }
 
@@ -766,6 +807,58 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
       expect(result.ok).toBe(true);
       if (result.ok) {
         expect(result.value.selectedPeriodId).toBe(selectedPeriod.selectedPeriodId);
+      }
+    });
+
+    it('keeps the selected key separate from canonical period and evidence identities', () => {
+      const selectedPeriod = makeCanonicalSelectedPeriod();
+      const result = buildSelectedCareerDashaActivation({
+        horoscope: makeHoroscope(),
+        natal: makeMinimalNatalAnalysis(),
+        expression: makeExpressionAnalysisWithLinkedEvidence(),
+        selectedPeriod
+      });
+
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+
+      const analysis = result.value.canonicalDashaAnalysis;
+      expect(result.value.selectedPeriodId).toBe(selectedPeriod.selectedPeriodId);
+      expect(analysis.periodIdentityState).toBe('CANONICAL');
+      expect(analysis.reportIdentityValidation).toBeUndefined();
+      const canonicalPeriodIds = [
+        analysis.md.periodId,
+        analysis.md.parentPeriodId,
+        analysis.ad.periodId,
+        analysis.ad.parentPeriodId,
+        analysis.pd.periodId,
+        analysis.pd.parentPeriodId
+      ].filter(periodId => periodId !== undefined);
+      expect(canonicalPeriodIds).not.toContain(selectedPeriod.selectedPeriodId);
+
+      const c9EvidenceIds = new Set(analysis.evidence.map(evidence => evidence.id));
+      const mdEvidenceIds = new Set(
+        analysis.evidence.filter(evidence => evidence.level === 'MD').map(evidence => evidence.id)
+      );
+      const adEvidenceIds = new Set(
+        analysis.evidence.filter(evidence => evidence.level === 'AD').map(evidence => evidence.id)
+      );
+      expect(result.value.expressionActivations.length).toBeGreaterThan(0);
+      for (const evidence of analysis.evidence) {
+        expect(evidence.sourceIds).not.toContain(selectedPeriod.selectedPeriodId);
+        expect(evidence.provenance.ruleIds ?? []).not.toContain(selectedPeriod.selectedPeriodId);
+      }
+      for (const activation of result.value.expressionActivations) {
+        expect(activation.mdDashaEvidenceIds.every(id => mdEvidenceIds.has(id))).toBe(true);
+        expect(activation.adDashaEvidenceIds.every(id => adEvidenceIds.has(id))).toBe(true);
+        for (const evidenceId of [
+          ...activation.mdDashaEvidenceIds,
+          ...activation.adDashaEvidenceIds
+        ]) {
+          expect(c9EvidenceIds.has(evidenceId)).toBe(true);
+          expect(canonicalPeriodIds).not.toContain(evidenceId);
+          expect(evidenceId).not.toBe(selectedPeriod.selectedPeriodId);
+        }
       }
     });
   });

@@ -465,3 +465,35 @@ This item was initially deferred: the current-path C9 path gated period-ID pass-
 | Full standard suite, browser acceptance, owner approval, predictive validation | **NOT_RUN / PENDING**. |
 
 This follow-up distinguishes report identity, selected-node identity, per-level evidence assessment, and hierarchy resolution. It does not change activation or hierarchy rules, Vimshottari calculation, Wealth, numeric confidence, or C11 synthesis behavior.
+
+## 16. CW-01B PR-4 — selected-period integration hardening
+
+**Validation base HEAD:** `340dffd08c3a1393c75547b6aa3b2b2cb0ba632d`
+**Candidate commit SHA:** Not created; changes remain in the working tree. The candidate patch SHA is recorded below after the final diff is assembled.
+
+### Audit and implementation disposition
+
+- Audited `getSelectedTimingIdentity` and `asCanonicalDashaPeriodIdForNode` against the requested selected-node cases. MD parent presence, invalid/malformed identity, node level/planet/interval mismatch, incomplete chains, mismatched AD/PD parent IDs, and canonical-MD/legacy-AD combinations resolve as `INVALID`. A wholly identity-free chain remains `LEGACY`; complete MD/AD and MD/AD/PD chains resolve `CANONICAL`.
+- Confirmed selected analysis passes through the shared `assembleCareerDashaCanonicalAnalysis`, obtains independent MD/AD/PD assessments via per-level `getAssessment`, and does not attach `reportIdentityValidation`.
+- Confirmed the selected activation result passes `selectedPeriodId` through verbatim. C9 period identity fields contain only validated canonical IDs; provenance and expression rows use C9 evidence IDs, not the selection key or period IDs.
+- `selectedDashaInterpretation` remains unchanged; no consumer contract requires exposing the original PD node.
+- No production code, parser, C9 activation/hierarchy rule, Vimshottari behavior, Wealth, C11, product orchestration, or selected-period wiring changed.
+
+### Regression coverage
+
+- Added the 12-case invalid selected-identity matrix, the seven-case optional-PD matrix, and six MD/AD/PD completeness combinations to `careerDashaIntegration.test.ts`.
+- Added selected-ID separation and C9 evidence-reference assertions to `selectedCareerDashaActivation.test.ts`; retained current-path isolation assertions and verified the selected path does not inherit the current report verdict.
+- Updated the selected-period subsection in [CW-01-EVIDENCE-IDENTITY-AND-COMPLETENESS.md](CW-01-EVIDENCE-IDENTITY-AND-COMPLETENESS.md) with the seven contract points.
+
+### Executed validation
+
+| Validation | Result |
+|---|---|
+| Focused selected activation and integration tests | **EXECUTED — PASS:** 2 files, 181 tests. |
+| Selected identity/evidence-reference regression | **EXECUTED — PASS:** 1 test; 65 skipped by test-name filter. |
+| Career Dasha suite | **EXECUTED — PASS:** `npx vitest run src/domain/career/careerDasha` — 9 files, 393 tests. |
+| Type-check | **EXECUTED — PASS:** `npx tsc --noEmit`, exit code 0. |
+| Diff hygiene | **EXECUTED — PASS:** `git diff --check`, exit code 0. |
+| Activation/hierarchy behavior changes | **NONE:** regression tests exercise existing outputs; production implementation is unchanged. |
+
+**Candidate implementation patch SHA:** `057012366e98d86d58719aa43fcbfedf807b55ab` (`git hash-object` SHA-1 of the binary diff for the selected-period contract document and two regression test files; excludes this report). This identifies the tested implementation patch, not a commit.

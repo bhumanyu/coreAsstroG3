@@ -105,6 +105,7 @@ import {
 } from '../../../engine/astroEngine';
 import { buildDashaPeriodId } from '../../../engine/dasha/dashaPeriodIdentity';
 import { validateDashaReportPeriodIdentity } from '../../../engine/dashaInterpretation/dashaReportIdentity';
+import { encodePratyantardashaId } from '../../../core/analysis/selectedMdAdPeriod';
 
 import {
   buildPlanetaryInfluenceTrace
@@ -662,6 +663,61 @@ function makeSelectedPeriodWithCanonicalIds(options: {
         parentPeriodId: mdPeriodId
       }
     }
+  });
+}
+
+function makeSelectedPeriodWithCanonicalPd(): SelectedPeriodActivationContext {
+  const selectedPeriod = makeSelectedPeriodWithCanonicalIds();
+  const mdPeriodId = selectedPeriod.mahadashaNode.periodId!;
+  const adPeriodId = selectedPeriod.antardashaNode.periodId!;
+  const pdStart = '2020-01-01T00:00:00.000Z';
+  const pdEnd = '2021-01-01T00:00:00.000Z';
+  const pdPeriodId = buildDashaPeriodId(
+    'PRATYANTARDASHA',
+    Planet.MERCURY,
+    pdStart,
+    pdEnd
+  );
+  const pratyantardashaNode: DashaPratyantardashaInterpretation = Object.freeze({
+    planet: Planet.MERCURY,
+    start: pdStart,
+    end: pdEnd,
+    periodId: pdPeriodId,
+    parentPeriodId: adPeriodId,
+    natal: Object.freeze({
+      planet: Planet.MERCURY,
+      dignity: 'OWN_SIGN' as any,
+      strength: 'STRONG' as any,
+      activation: 'ACTIVE' as any
+    } as any),
+    evidence: Object.freeze([]),
+    confidence: 'HIGH' as any
+  });
+  const antardashaNode = selectedPeriod.antardashaNode;
+  const pratyantardashaId = encodePratyantardashaId(
+    Planet.MERCURY,
+    pdStart,
+    pdEnd,
+    selectedPeriod.antardasha.id
+  );
+
+  return Object.freeze({
+    ...selectedPeriod,
+    level: 'MD_AD_PD',
+    selectedPeriodId: createSelectedPeriodId(
+      selectedPeriod.mahadasha.id,
+      selectedPeriod.antardasha.id,
+      pratyantardashaId
+    ),
+    mahadashaNode: Object.freeze({
+      ...selectedPeriod.mahadashaNode,
+      periodId: mdPeriodId
+    }),
+    antardashaNode: Object.freeze({
+      ...antardashaNode,
+      pratyantardashas: Object.freeze([pratyantardashaNode])
+    }),
+    pratyantardashaNode
   });
 }
 
@@ -2229,6 +2285,307 @@ describe('C9 Dasha Integration', () => {
       }
     });
 
+    it('preserves canonical MD/AD/PD IDs and their exact parent chain', () => {
+      const selectedPeriod = makeSelectedPeriodWithCanonicalPd();
+      const result = buildSelectedCareerDashaCanonicalAnalysis({
+        ...makeInput(),
+        selectedPeriod
+      });
+
+      if (!result) {
+        throw new Error('Expected result to be defined');
+      }
+
+      expect(result.md.periodId).toBe(selectedPeriod.mahadashaNode.periodId);
+      expect(result.md).not.toHaveProperty('parentPeriodId');
+      expect(result.ad.periodId).toBe(selectedPeriod.antardashaNode.periodId);
+      expect(result.ad.parentPeriodId).toBe(selectedPeriod.mahadashaNode.periodId);
+      expect(result.pd.periodId).toBe(selectedPeriod.pratyantardashaNode?.periodId);
+      expect(result.pd.parentPeriodId).toBe(selectedPeriod.antardashaNode.periodId);
+      expect(result.periodIdentityState).toBe('CANONICAL');
+      expect(result.reportIdentityValidation).toBeUndefined();
+    });
+
+    describe('selected node identity validation matrix', () => {
+      const canonical = makeSelectedPeriodWithCanonicalPd();
+      const mdPeriodId = canonical.mahadashaNode.periodId!;
+      const adPeriodId = canonical.antardashaNode.periodId!;
+      const otherMdPeriodId = buildDashaPeriodId(
+        'MAHADASHA',
+        Planet.SATURN,
+        '2019-01-01T00:00:00.000Z',
+        '2024-01-01T00:00:00.000Z'
+      );
+      const invalidCases: readonly [
+        string,
+        () => SelectedPeriodActivationContext
+      ][] = [
+        ['MD parent is present', () => Object.freeze({
+          ...canonical,
+          mahadashaNode: Object.freeze({
+            ...canonical.mahadashaNode,
+            parentPeriodId: mdPeriodId
+          })
+        })],
+        ['AD parent does not match the MD', () => Object.freeze({
+          ...canonical,
+          antardashaNode: Object.freeze({
+            ...canonical.antardashaNode,
+            parentPeriodId: otherMdPeriodId
+          })
+        })],
+        ['PD parent does not match the AD', () => Object.freeze({
+          ...canonical,
+          pratyantardashaNode: Object.freeze({
+            ...canonical.pratyantardashaNode!,
+            parentPeriodId: mdPeriodId
+          })
+        })],
+        ['MD ID has an invalid format', () => Object.freeze({
+          ...canonical,
+          mahadashaNode: Object.freeze({
+            ...canonical.mahadashaNode,
+            periodId: 'legacy-md-id'
+          })
+        })],
+        ['AD ID has an invalid format', () => Object.freeze({
+          ...canonical,
+          antardashaNode: Object.freeze({
+            ...canonical.antardashaNode,
+            periodId: 'legacy-ad-id'
+          })
+        })],
+        ['PD ID has an invalid format', () => Object.freeze({
+          ...canonical,
+          pratyantardashaNode: Object.freeze({
+            ...canonical.pratyantardashaNode!,
+            periodId: 'legacy-pd-id'
+          })
+        })],
+        ['MD ID embeds the wrong level', () => Object.freeze({
+          ...canonical,
+          mahadashaNode: Object.freeze({
+            ...canonical.mahadashaNode,
+            periodId: buildDashaPeriodId(
+              'ANTARDASHA',
+              Planet.SATURN,
+              canonical.mahadashaNode.start,
+              canonical.mahadashaNode.end
+            )
+          })
+        })],
+        ['AD ID embeds the wrong level', () => Object.freeze({
+          ...canonical,
+          antardashaNode: Object.freeze({
+            ...canonical.antardashaNode,
+            periodId: buildDashaPeriodId(
+              'PRATYANTARDASHA',
+              Planet.JUPITER,
+              canonical.antardashaNode.start,
+              canonical.antardashaNode.end
+            )
+          })
+        })],
+        ['PD ID embeds the wrong level', () => Object.freeze({
+          ...canonical,
+          pratyantardashaNode: Object.freeze({
+            ...canonical.pratyantardashaNode!,
+            periodId: buildDashaPeriodId(
+              'ANTARDASHA',
+              Planet.MERCURY,
+              canonical.pratyantardashaNode!.start,
+              canonical.pratyantardashaNode!.end
+            )
+          })
+        })],
+        ['ID embeds the wrong planet', () => Object.freeze({
+          ...canonical,
+          mahadashaNode: Object.freeze({
+            ...canonical.mahadashaNode,
+            periodId: buildDashaPeriodId(
+              'MAHADASHA',
+              Planet.MOON,
+              canonical.mahadashaNode.start,
+              canonical.mahadashaNode.end
+            )
+          })
+        })],
+        ['AD has a parent but no period ID', () => {
+          const { periodId: _periodId, ...antardashaNode } = canonical.antardashaNode;
+          return Object.freeze({
+            ...canonical,
+            antardashaNode: Object.freeze(antardashaNode)
+          });
+        }],
+        ['canonical MD has a legacy AD', () => {
+          const canonicalMdAd = makeSelectedPeriodWithCanonicalIds();
+          const {
+            periodId: _periodId,
+            parentPeriodId: _parentPeriodId,
+            ...antardashaNode
+          } = canonicalMdAd.antardashaNode;
+          return Object.freeze({
+            ...canonicalMdAd,
+            antardashaNode: Object.freeze(antardashaNode),
+            pratyantardashaNode: undefined
+          });
+        }]
+      ];
+
+      it.each(invalidCases)('returns INVALID for %s', (_case, makeInvalidSelectedPeriod) => {
+        const result = buildSelectedCareerDashaCanonicalAnalysis({
+          ...makeInput(),
+          selectedPeriod: makeInvalidSelectedPeriod()
+        });
+
+        if (!result) {
+          throw new Error('Expected result to be defined');
+        }
+
+        expect(result.periodIdentityState).toBe('INVALID');
+        expect(result.reportIdentityValidation).toBeUndefined();
+        for (const period of [result.md, result.ad, result.pd]) {
+          expect(period).not.toHaveProperty('periodId');
+          expect(period).not.toHaveProperty('parentPeriodId');
+        }
+      });
+    });
+
+    describe('optional PD identity matrix', () => {
+      const canonical = makeSelectedPeriodWithCanonicalPd();
+      const adPeriodId = canonical.antardashaNode.periodId!;
+      const cases: readonly [
+        string,
+        () => SelectedPeriodActivationContext,
+        'CANONICAL' | 'LEGACY' | 'INVALID',
+        boolean
+      ][] = [
+        ['canonical MD/AD without PD', () => makeSelectedPeriodWithCanonicalIds(), 'CANONICAL', false],
+        ['canonical MD/AD/PD chain', () => canonical, 'CANONICAL', true],
+        ['legacy MD/AD without PD', () => makeSelectedPeriod(), 'LEGACY', false],
+        ['PD period ID without parent', () => Object.freeze({
+          ...canonical,
+          pratyantardashaNode: Object.freeze({
+            ...canonical.pratyantardashaNode!,
+            parentPeriodId: undefined
+          })
+        }), 'INVALID', false],
+        ['PD parent without period ID', () => {
+          const { periodId: _periodId, ...pratyantardashaNode } = canonical.pratyantardashaNode!;
+          return Object.freeze({
+            ...canonical,
+            pratyantardashaNode: Object.freeze(pratyantardashaNode)
+          });
+        }, 'INVALID', false],
+        ['PD parent points to a different AD', () => Object.freeze({
+          ...canonical,
+          pratyantardashaNode: Object.freeze({
+            ...canonical.pratyantardashaNode!,
+            parentPeriodId: buildDashaPeriodId(
+              'ANTARDASHA',
+              Planet.JUPITER,
+              '2019-01-01T00:00:00.000Z',
+              '2021-01-01T00:00:00.000Z'
+            )
+          })
+        }), 'INVALID', false],
+        ['PD ID embeds a different planet', () => Object.freeze({
+          ...canonical,
+          pratyantardashaNode: Object.freeze({
+            ...canonical.pratyantardashaNode!,
+            periodId: buildDashaPeriodId(
+              'PRATYANTARDASHA',
+              Planet.MOON,
+              canonical.pratyantardashaNode!.start,
+              canonical.pratyantardashaNode!.end
+            ),
+            parentPeriodId: adPeriodId
+          })
+        }), 'INVALID', false]
+      ];
+
+      it.each(cases)('%s resolves as %s', (_case, makeSelectedPeriod, expectedState, hasCanonicalPd) => {
+        const result = buildSelectedCareerDashaCanonicalAnalysis({
+          ...makeInput(),
+          selectedPeriod: makeSelectedPeriod()
+        });
+
+        if (!result) {
+          throw new Error('Expected result to be defined');
+        }
+
+        expect(result.periodIdentityState).toBe(expectedState);
+        expect(result.reportIdentityValidation).toBeUndefined();
+        if (hasCanonicalPd) {
+          expect(result.pd.periodId).toBe(canonical.pratyantardashaNode?.periodId);
+          expect(result.pd.parentPeriodId).toBe(adPeriodId);
+        } else {
+          expect(result.pd).not.toHaveProperty('periodId');
+          expect(result.pd).not.toHaveProperty('parentPeriodId');
+        }
+      });
+    });
+
+    describe('selected path assessment independence', () => {
+      const levels = ['MD', 'AD', 'PD'] as const;
+      const matrices = [
+        ['FULL', 'PARTIAL', 'UNAVAILABLE'],
+        ['UNAVAILABLE', 'FULL', 'PARTIAL'],
+        ['PARTIAL', 'UNAVAILABLE', 'FULL'],
+        ['FULL', 'UNAVAILABLE', 'PARTIAL'],
+        ['PARTIAL', 'FULL', 'UNAVAILABLE'],
+        ['UNAVAILABLE', 'PARTIAL', 'FULL']
+      ] as const;
+
+      it.each(matrices)('assesses each selected level independently: MD=%s AD=%s PD=%s',
+        (mdStatus, adStatus, pdStatus) => {
+          const statuses = [mdStatus, adStatus, pdStatus];
+          const natal = makeMinimalNatal();
+          const conditionByPlanet = new Map([
+            [Planet.SATURN, mdStatus],
+            [Planet.JUPITER, adStatus],
+            [Planet.MERCURY, pdStatus]
+          ]);
+          const result = buildSelectedCareerDashaCanonicalAnalysis({
+            ...makeInput({
+              natal: Object.freeze({
+                ...natal,
+                condition: Object.freeze(
+                  ([Planet.SATURN, Planet.JUPITER, Planet.MERCURY] as const).map(planet =>
+                    Object.freeze({
+                      planet,
+                      relevance: 'PRIMARY',
+                      condition: 'STRONG',
+                      affliction: 'NONE',
+                      afflictionAssessed: true,
+                      assessment: conditionByPlanet.get(planet),
+                      dataAvailable: true,
+                      positiveFactors: Object.freeze([]),
+                      negativeFactors: Object.freeze([]),
+                      relatedHouses: Object.freeze([]),
+                      relatedPlanets: Object.freeze([]),
+                      conditional: false,
+                      statement: `${planet} condition assessment`
+                    }) as unknown as CareerPlanetaryConditionResult
+                  )
+                )
+              })
+            }),
+            selectedPeriod: makeSelectedPeriodWithCanonicalPd()
+          });
+
+          if (!result) {
+            throw new Error('Expected result to be defined');
+          }
+
+          const periods = [result.md, result.ad, result.pd];
+          for (let index = 0; index < levels.length; index += 1) {
+            expect(periods[index].assessment.level).toBe(levels[index]);
+            expect(periods[index].assessment.sourceCoverage.condition).toBe(statuses[index]);
+          }
+        });
+    });
+
     it.each([
       ['planet mismatch', () => {
         const wrongMdPeriodId = buildDashaPeriodId(
@@ -2384,6 +2741,9 @@ describe('C9 Dasha Integration', () => {
       expect(result.ad.planet).toBe(Planet.JUPITER);
       expect(result.md.planet).not.toBe(Planet.MARS);
       expect(result.ad.planet).not.toBe(Planet.VENUS);
+      const currentPath = buildCareerDashaAnalysis(input);
+      expect(currentPath.reportIdentityValidation).toBeDefined();
+      expect(result.reportIdentityValidation).toBeUndefined();
     });
 
     describe('P1: Validation errors', () => {

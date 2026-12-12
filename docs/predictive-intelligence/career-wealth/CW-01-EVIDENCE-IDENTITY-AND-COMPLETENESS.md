@@ -50,6 +50,18 @@ Current-path C9 resolves the Dasha report once and runs `validateDashaReportPeri
 
 Each current or selected MD/AD/PD period also carries its own `CareerDashaPeriodAssessment`. This per-level evidence-source assessment is independent from report identity state, selected-node identity state, and aggregate hierarchy resolution status; none substitutes for another.
 
+### 2.4 Selected-period identity and assessment boundary
+
+The selected-period path validates only the supplied MD→AD(/PD) nodes and uses the same canonical analysis assembler as the current path. Its behavior is covered by the PR-4 selected-path identity, optional-PD, assessment, and isolation matrices:
+
+1. `selectedPeriodId` is the PBA selection key. It is passed through unchanged on the selected activation result and is never used as a canonical `periodId`, `parentPeriodId`, source occurrence ID, or rule ID.
+2. A selected MD ID must be a valid `DASHA:V1` MD ID matching the node's planet and interval and must not carry a parent. An AD ID must match its node and reference that exact MD ID; a supplied PD ID must match its node and reference that exact AD ID.
+3. Selected identity resolves to `CANONICAL`, `LEGACY`, or `INVALID` from the selected nodes. A wholly identity-free MD/AD chain is `LEGACY` and receives no synthetic IDs. Partial identity (including canonical MD with legacy AD), malformed IDs, wrong embedded level/planet/interval, an MD parent, or a mismatched AD/PD parent is `INVALID`; no canonical IDs are emitted for that invalid chain.
+4. PD is optional for MD/AD selection. A fully valid MD/AD chain remains `CANONICAL` without a PD node. When a PD node is supplied, its identity is preserved only when its ID and AD parent validate; partial or inconsistent PD identity makes the selected chain `INVALID`.
+5. MD, AD, and PD assessments are each computed from that level's activation, condition assessment, diagnostic trace, and linkage assessment. No level inherits another level's completeness or assessment.
+6. Selected analyses expose `periodIdentityState`, not `reportIdentityValidation`. They use selected nodes and do not fall back to `current`/`activePeriods` or attach the current-path report's verdict.
+7. Expression rows refer to C9 canonical evidence IDs (`canonicalDashaAnalysis.evidence[].id`) for their level, never period IDs or the PBA selection key. `selectedDashaInterpretation` continues to expose its existing MD/AD node references; no original PD-node field is added because no consumer contract requires it.
+
 ## 3. Dasha evidence reference
 
 The conceptual `DashaEvidenceReference` carries:
