@@ -58,6 +58,7 @@ function makeReport(): DashaInterpretationReport {
 
   return {
     system: DashaSystem.VIMSHOTTARI,
+    periodIdentityScope: 'PARTIAL',
     birthAnchor: {
       nakshatra: 'Ashwini',
       nakshatraLord: Planet.KETU,
@@ -353,6 +354,7 @@ describe('selectedPeriodActivationContext', () => {
     it('propagates MAHADASHA_NOT_FOUND from PBA-02', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -391,6 +393,7 @@ describe('selectedPeriodActivationContext', () => {
     it('propagates AMBIGUOUS_MAHADASHA_ID from PBA-02', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -438,6 +441,7 @@ describe('selectedPeriodActivationContext', () => {
     it('propagates ANTARDASHA_NOT_FOUND from PBA-02', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,

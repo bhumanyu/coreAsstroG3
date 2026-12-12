@@ -14,6 +14,7 @@ import {
 import { calculateHoroscope } from '../../engine/astroEngine';
 import { analyzeDashaInterpretation } from '../../engine/dashaInterpretation/dashaInterpretation';
 import { CANONICAL_BIRTH_DETAILS } from '../../test/fixtures/canonicalChart';
+import { buildDashaPeriodId } from '../../engine/dasha/dashaPeriodIdentity';
 
 const mockNatal = (planet: Planet): DashaPlanetActivation =>
   ({
@@ -34,6 +35,7 @@ describe('selectedMdAdPeriod', () => {
     it('pair listing: enumerates all MD-AD pairs', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -122,6 +124,7 @@ describe('selectedMdAdPeriod', () => {
     it('no current-date filtering: lists past, current, and future periods', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -202,6 +205,7 @@ describe('selectedMdAdPeriod', () => {
     it('invalid MD interval diagnostics: detects invalid start/end', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -230,6 +234,7 @@ describe('selectedMdAdPeriod', () => {
     it('invalid AD interval diagnostics: detects invalid start/end', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -268,6 +273,7 @@ describe('selectedMdAdPeriod', () => {
     it('AD outside MD: detects antardasha not contained in mahadasha', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -306,6 +312,7 @@ describe('selectedMdAdPeriod', () => {
     it('duplicate mahadasha ID diagnostics', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -343,6 +350,7 @@ describe('selectedMdAdPeriod', () => {
     it('duplicate antardasha ID diagnostics', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -390,6 +398,7 @@ describe('selectedMdAdPeriod', () => {
     it('per-entry validity: invalid MD interval has valid: false with INVALID_MAHADASHA_INTERVAL', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -421,6 +430,7 @@ describe('selectedMdAdPeriod', () => {
     it('per-entry validity: invalid AD interval has valid: false with INVALID_ANTARDASHA_INTERVAL', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -462,6 +472,7 @@ describe('selectedMdAdPeriod', () => {
     it('per-entry validity: AD outside MD has valid: false with ANTARDASHA_OUTSIDE_MAHADASHA', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -503,6 +514,7 @@ describe('selectedMdAdPeriod', () => {
     it('per-entry validity: duplicate MD ID has valid: false with DUPLICATE_MAHADASHA_ID', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -545,6 +557,7 @@ describe('selectedMdAdPeriod', () => {
     it('per-entry validity: duplicate AD ID has valid: false with DUPLICATE_ANTARDASHA_ID', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -597,6 +610,7 @@ describe('selectedMdAdPeriod', () => {
     it('per-entry validity: non-canonical date format has valid: false with NON_CANONICAL_DATE_FORMAT', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -628,6 +642,7 @@ describe('selectedMdAdPeriod', () => {
     it('per-entry validity: valid entries have valid: true and empty diagnostics', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -674,6 +689,7 @@ describe('selectedMdAdPeriod', () => {
     it('deterministic IDs: same inputs produce same IDs', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -714,6 +730,7 @@ describe('selectedMdAdPeriod', () => {
     it('distinct identities for repeated planets: same planet at different dates has different IDs', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -754,6 +771,7 @@ describe('selectedMdAdPeriod', () => {
     it('AD cannot be reused under another MD: AD IDs include parent MD ID', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -835,6 +853,7 @@ describe('selectedMdAdPeriod', () => {
     it('ID encoding includes version and system', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -878,6 +897,7 @@ describe('selectedMdAdPeriod', () => {
     it('exact source-date preservation: interval uses exact source strings', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -926,6 +946,7 @@ describe('selectedMdAdPeriod', () => {
     it('AD-interval selection: returns AD interval and parent MD info', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -984,6 +1005,7 @@ describe('selectedMdAdPeriod', () => {
     it('unknown MD: returns MAHADASHA_NOT_FOUND error', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -1021,6 +1043,7 @@ describe('selectedMdAdPeriod', () => {
     it('AD from different MD: returns ANTARDASHA_NOT_CHILD_OF_MAHADASHA error', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -1088,6 +1111,7 @@ describe('selectedMdAdPeriod', () => {
     it('unknown AD: returns ANTARDASHA_NOT_FOUND error', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -1182,6 +1206,7 @@ describe('selectedMdAdPeriod', () => {
     it('no mutation of report: source report remains unchanged', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -1288,6 +1313,7 @@ describe('selectedMdAdPeriod', () => {
     it('read-only references: mahadashaNode and antardashaNode are original nodes', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -1334,6 +1360,7 @@ describe('selectedMdAdPeriod', () => {
     it('resolver revalidation: malformed MD interval returns INVALID_SELECTED_PERIOD', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -1379,6 +1406,7 @@ describe('selectedMdAdPeriod', () => {
     it('resolver revalidation: malformed AD interval returns INVALID_SELECTED_PERIOD', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -1424,6 +1452,7 @@ describe('selectedMdAdPeriod', () => {
     it('resolver revalidation: AD outside parent MD returns INVALID_SELECTED_PERIOD', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -1469,6 +1498,7 @@ describe('selectedMdAdPeriod', () => {
     it('duplicate MD ID: selection by duplicated MD ID returns AMBIGUOUS_MAHADASHA_ID', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -1533,6 +1563,7 @@ describe('selectedMdAdPeriod', () => {
     it('duplicate AD ID: selection by duplicated AD ID returns AMBIGUOUS_ANTARDASHA_ID', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -1587,6 +1618,7 @@ describe('selectedMdAdPeriod', () => {
     it('parent-ID verification: forged parent encoding returns ANTARDASHA_NOT_FOUND', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -1636,6 +1668,7 @@ describe('selectedMdAdPeriod', () => {
     it('parent-ID verification: valid AD fields with wrong parent returns ANTARDASHA_NOT_CHILD_OF_MAHADASHA', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -1704,6 +1737,7 @@ describe('selectedMdAdPeriod', () => {
     it('parent-ID verification: correct parent resolves successfully', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -1855,6 +1889,7 @@ describe('selectedMdAdPeriod', () => {
     describe('PBA-02A: malformed selection IDs', () => {
       const report: DashaInterpretationReport = {
         system: DashaSystem.VIMSHOTTARI,
+        periodIdentityScope: 'PARTIAL',
         birthAnchor: {
           nakshatra: 'Ashwini',
           nakshatraLord: Planet.KETU,
@@ -2030,6 +2065,7 @@ describe('selectedMdAdPeriod', () => {
       it('AD belonging to another existing MD returns ANTARDASHA_NOT_CHILD_OF_MAHADASHA', () => {
         const report: DashaInterpretationReport = {
           system: DashaSystem.VIMSHOTTARI,
+          periodIdentityScope: 'PARTIAL',
           birthAnchor: {
             nakshatra: 'Ashwini',
             nakshatraLord: Planet.KETU,
@@ -2095,6 +2131,7 @@ describe('selectedMdAdPeriod', () => {
       it('encoded AD parent referencing MD not in report returns ANTARDASHA_NOT_FOUND', () => {
         const report: DashaInterpretationReport = {
           system: DashaSystem.VIMSHOTTARI,
+          periodIdentityScope: 'PARTIAL',
           birthAnchor: {
             nakshatra: 'Ashwini',
             nakshatraLord: Planet.KETU,
@@ -2144,6 +2181,7 @@ describe('selectedMdAdPeriod', () => {
       it('AD interval outside MD: listing emits ANTARDASHA_OUTSIDE_MAHADASHA and resolution returns INVALID_SELECTED_PERIOD', () => {
         const report: DashaInterpretationReport = {
           system: DashaSystem.VIMSHOTTARI,
+          periodIdentityScope: 'PARTIAL',
           birthAnchor: {
             nakshatra: 'Ashwini',
             nakshatraLord: Planet.KETU,
@@ -2196,6 +2234,7 @@ describe('selectedMdAdPeriod', () => {
       it('duplicate AD within selected MD returns AMBIGUOUS_ANTARDASHA_ID', () => {
         const report: DashaInterpretationReport = {
           system: DashaSystem.VIMSHOTTARI,
+          periodIdentityScope: 'PARTIAL',
           birthAnchor: {
             nakshatra: 'Ashwini',
             nakshatraLord: Planet.KETU,
@@ -2252,6 +2291,7 @@ describe('selectedMdAdPeriod', () => {
       it('snapshot: report and selection remain unchanged after listing and resolution', () => {
         const report: DashaInterpretationReport = {
           system: DashaSystem.VIMSHOTTARI,
+          periodIdentityScope: 'PARTIAL',
           birthAnchor: {
             nakshatra: 'Ashwini',
             nakshatraLord: Planet.KETU,
@@ -2307,6 +2347,7 @@ describe('selectedMdAdPeriod', () => {
       it('two successive listSelectableMdAdPeriods calls return deep-equal results', () => {
         const report: DashaInterpretationReport = {
           system: DashaSystem.VIMSHOTTARI,
+          periodIdentityScope: 'PARTIAL',
           birthAnchor: {
             nakshatra: 'Ashwini',
             nakshatraLord: Planet.KETU,
@@ -2370,6 +2411,153 @@ describe('selectedMdAdPeriod', () => {
 
         expect(result1).toEqual(result2);
       });
+    });
+  });
+
+  describe('report completeness selection policy', () => {
+    const MD_START = '2020-01-01T00:00:00.000Z';
+    const MD_END = '2036-01-01T00:00:00.000Z';
+    const AD_START = '2020-01-01T00:00:00.000Z';
+    const AD_END = '2022-01-01T00:00:00.000Z';
+    const PD_START = '2020-01-01T00:00:00.000Z';
+    const PD_END = '2020-07-01T00:00:00.000Z';
+    const mdPeriodId = buildDashaPeriodId('MAHADASHA', Planet.JUPITER, MD_START, MD_END);
+    const adPeriodId = buildDashaPeriodId('ANTARDASHA', Planet.SATURN, AD_START, AD_END);
+    const pdPeriodId = buildDashaPeriodId('PRATYANTARDASHA', Planet.MERCURY, PD_START, PD_END);
+
+    const pdNode = (canonical: boolean) => ({
+      planet: Planet.MERCURY,
+      start: PD_START,
+      end: PD_END,
+      ...(canonical ? { periodId: pdPeriodId, parentPeriodId: adPeriodId } : {}),
+      natal: mockNatal(Planet.MERCURY),
+      evidence: [],
+      confidence: 'HIGH'
+    });
+    const adNode = (canonical: boolean, pratyantardashas: unknown = [pdNode(canonical)]) => ({
+      planet: Planet.SATURN,
+      start: AD_START,
+      end: AD_END,
+      ...(canonical ? { periodId: adPeriodId, parentPeriodId: mdPeriodId } : {}),
+      natal: mockNatal(Planet.SATURN),
+      pratyantardashas,
+      evidence: [],
+      confidence: 'HIGH'
+    });
+    const mdNode = (canonical: boolean, antardashas: unknown = [adNode(canonical)]) => ({
+      planet: Planet.JUPITER,
+      start: MD_START,
+      end: MD_END,
+      ...(canonical ? { periodId: mdPeriodId } : {}),
+      natal: mockNatal(Planet.JUPITER),
+      antardashas,
+      evidence: [],
+      confidence: 'HIGH'
+    });
+    const policyReport = (
+      mahadashas: unknown,
+      periodIdentityScope?: 'PARTIAL'
+    ): DashaInterpretationReport => ({
+      system: DashaSystem.VIMSHOTTARI,
+      birthAnchor: {
+        nakshatra: 'Ashwini',
+        nakshatraLord: Planet.KETU,
+        nakshatraProgress: 0.5,
+        remainingFraction: 0.5
+      },
+      ...(periodIdentityScope !== undefined ? { periodIdentityScope } : {}),
+      mahadashas,
+      confidence: 'HIGH'
+    }) as unknown as DashaInterpretationReport;
+
+    const resolveFirstPair = (report: DashaInterpretationReport) => {
+      const selectable = listSelectableMdAdPeriods(report);
+      return resolveSelectedMdAdPeriod(report, {
+        mahadashaId: selectable.mahadashas[0].id,
+        antardashaId: selectable.antardashas[0].id
+      });
+    };
+
+    it('CANONICAL + COMPLETE: lists valid options and resolves', () => {
+      const report = policyReport([mdNode(true)]);
+      const selectable = listSelectableMdAdPeriods(report);
+      expect(selectable.diagnostics).toEqual([]);
+      expect(selectable.mahadashas[0].valid).toBe(true);
+      expect(selectable.antardashas[0].valid).toBe(true);
+      expect(resolveFirstPair(report).ok).toBe(true);
+    });
+
+    it('LEGACY + COMPLETE: allowed through legacy resolver IDs and recorded', () => {
+      const report = policyReport([mdNode(false)]);
+      const selectable = listSelectableMdAdPeriods(report);
+      expect(selectable.diagnostics).toEqual([]);
+      expect(selectable.mahadashas[0].valid).toBe(true);
+      expect(selectable.mahadashas[0].identitySystem).toBe('LEGACY_RESOLVER_ID');
+      const result = resolveFirstPair(report);
+      expect(result.ok).toBe(true);
+      if (result.ok) {
+        expect(result.value.identity.mahadasha.system).toBe('LEGACY_RESOLVER_ID');
+        expect(result.value.identity.antardasha.system).toBe('LEGACY_RESOLVER_ID');
+      }
+    });
+
+    it('INVALID (complete tree, broken parent chain): rejected with INVALID_DASHA_PERIOD_IDENTITY', () => {
+      const orphanAd = {
+        ...adNode(true),
+        parentPeriodId: buildDashaPeriodId('MAHADASHA', Planet.SATURN, MD_START, MD_END)
+      };
+      const report = policyReport([mdNode(true, [orphanAd])]);
+      const selectable = listSelectableMdAdPeriods(report);
+      expect(selectable.diagnostics).toContain('INVALID_DASHA_PERIOD_IDENTITY');
+      expect(selectable.mahadashas[0].valid).toBe(false);
+      expect(selectable.mahadashas[0].diagnostics).toContain('INVALID_DASHA_PERIOD_IDENTITY');
+      expect(selectable.antardashas[0].valid).toBe(false);
+      const result = resolveFirstPair(report);
+      expect(result).toEqual({ ok: false, error: 'INVALID_DASHA_PERIOD_IDENTITY' });
+    });
+
+    it('CANONICAL + INCOMPLETE: rejected with DASHA_REPORT_INCOMPLETE, not the identity diagnostic', () => {
+      // A non-object PD entry keeps identity CANONICAL (the node is skipped)
+      // while completeness fails — the distinct incomplete diagnostic applies.
+      const report = policyReport([mdNode(true, [adNode(true, [null])])]);
+      const selectable = listSelectableMdAdPeriods(report);
+      expect(selectable.diagnostics).toContain('DASHA_REPORT_INCOMPLETE');
+      expect(selectable.diagnostics).not.toContain('INVALID_DASHA_PERIOD_IDENTITY');
+      expect(selectable.mahadashas[0].valid).toBe(false);
+      expect(selectable.mahadashas[0].diagnostics).toContain('DASHA_REPORT_INCOMPLETE');
+      expect(selectable.antardashas[0].diagnostics).toContain('DASHA_REPORT_INCOMPLETE');
+      const result = resolveFirstPair(report);
+      expect(result).toEqual({ ok: false, error: 'DASHA_REPORT_INCOMPLETE' });
+    });
+
+    it('LEGACY + INCOMPLETE: rejected with DASHA_REPORT_INCOMPLETE', () => {
+      const report = policyReport([mdNode(false, [adNode(false, [])])]);
+      const selectable = listSelectableMdAdPeriods(report);
+      expect(selectable.diagnostics).toContain('DASHA_REPORT_INCOMPLETE');
+      expect(selectable.diagnostics).not.toContain('INVALID_DASHA_PERIOD_IDENTITY');
+      expect(selectable.mahadashas[0].valid).toBe(false);
+      const result = resolveFirstPair(report);
+      expect(result).toEqual({ ok: false, error: 'DASHA_REPORT_INCOMPLETE' });
+    });
+
+    it('declared PARTIAL: emitted nodes resolve but a missing PD is not selectable', () => {
+      const report = policyReport(
+        [mdNode(true, [adNode(true, [])])],
+        'PARTIAL'
+      );
+      const selectable = listSelectableMdAdPeriods(report);
+      expect(selectable.diagnostics).toEqual([]);
+      expect(selectable.mahadashas[0].valid).toBe(true);
+      expect(selectable.antardashas[0].valid).toBe(true);
+      expect(resolveFirstPair(report).ok).toBe(true);
+
+      // The missing PD's canonical ID cannot be selected as an AD: PARTIAL
+      // never makes absent descendants selectable.
+      const missingPdSelection = resolveSelectedMdAdPeriod(report, {
+        mahadashaId: mdPeriodId,
+        antardashaId: pdPeriodId
+      });
+      expect(missingPdSelection).toEqual({ ok: false, error: 'ANTARDASHA_NOT_FOUND' });
     });
   });
 });

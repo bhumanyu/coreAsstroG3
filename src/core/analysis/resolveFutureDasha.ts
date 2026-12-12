@@ -13,7 +13,8 @@ export type FutureDashaResolutionError =
   | 'INVALID_FORECAST_HORIZON'
   | 'TARGET_OUTSIDE_TIMELINE'
   | 'HORIZON_OUTSIDE_TIMELINE'
-  | 'INVALID_DASHA_IDENTITY';
+  | 'INVALID_DASHA_IDENTITY'
+  | 'DASHA_HIERARCHY_INCOMPLETE';
 
 /**
  * Canonical DASHA:V1 producer identities for the active periods, passed
@@ -100,9 +101,6 @@ export function resolveFutureDasha(
     return { ok: false, error: 'HORIZON_OUTSIDE_TIMELINE' };
   }
 
-  const activeDasha = getActiveDasha(timeline, targetDate);
-  if (!activeDasha) return { ok: false, error: 'TARGET_OUTSIDE_TIMELINE' };
-
   // Canonical-identity gate: the engine stays non-throwing, but temporal
   // consumers reject resolution unless the centralized full-tree validator
   // reports CANONICAL identity across the whole timeline (producer-reported
@@ -113,6 +111,19 @@ export function resolveFutureDasha(
   if (identityAssessment.state !== 'CANONICAL') {
     return { ok: false, error: 'INVALID_DASHA_IDENTITY' };
   }
+
+  // Completeness gate: an INCOMPLETE timeline (absent/empty mahadashas,
+  // non-object nodes, or missing AD/PD levels under a positive-length
+  // parent window) fails closed before any active period is resolved.
+  // Mirrors the report-completeness semantics of
+  // assessDashaReportCompleteness for the engine-level timeline shape.
+  if (!isCompleteVimshottariHierarchy(timeline)) {
+    return { ok: false, error: 'DASHA_HIERARCHY_INCOMPLETE' };
+  }
+
+  const activeDasha = getActiveDasha(timeline, targetDate);
+  if (!activeDasha) return { ok: false, error: 'TARGET_OUTSIDE_TIMELINE' };
+
   const { mahadasha, antardasha, pratyantardasha } = activeDasha;
   const periodIdentity = {
     mahadashaPeriodId: mahadasha.periodId,
@@ -152,6 +163,45 @@ export function resolveFutureDasha(
       periodIdentity: Object.freeze(periodIdentity)
     })
   };
+}
+
+const isObjectNode = (node: unknown): node is Record<string, unknown> =>
+  node !== null && typeof node === 'object';
+
+function hasPositiveWindow(node: Record<string, unknown>): boolean {
+  const start = typeof node.start === 'string' ? Date.parse(node.start) : NaN;
+  const end = typeof node.end === 'string' ? Date.parse(node.end) : NaN;
+  return Number.isFinite(start) && Number.isFinite(end) && end > start;
+}
+
+/**
+ * Timeline completeness mirrors `assessDashaReportCompleteness`: the
+ * hierarchy is COMPLETE only when `mahadashas` is a non-empty array of
+ * object nodes and every positive-length MD carries at least one AD and
+ * every positive-length AD at least one PD (zero-length horizon-clipped
+ * periods may legitimately carry no children, matching
+ * `validateTimelineStructure`). Child arrays that are present must contain
+ * only object nodes. Completeness means "structure present" — it does not
+ * validate field-level identity, which remains the identity gate's job.
+ */
+function isCompleteVimshottariHierarchy(timeline: VimshottariTimeline): boolean {
+  const mahadashas: unknown = timeline?.mahadashas;
+  if (!Array.isArray(mahadashas) || mahadashas.length === 0 || !mahadashas.every(isObjectNode)) {
+    return false;
+  }
+  for (const md of mahadashas) {
+    if (md.antardashas !== undefined && !Array.isArray(md.antardashas)) return false;
+    const antardashas = Array.isArray(md.antardashas) ? md.antardashas : [];
+    if (hasPositiveWindow(md) && antardashas.length === 0) return false;
+    if (!antardashas.every(isObjectNode)) return false;
+    for (const ad of antardashas) {
+      if (ad.pratyantardashas !== undefined && !Array.isArray(ad.pratyantardashas)) return false;
+      const pratyantardashas = Array.isArray(ad.pratyantardashas) ? ad.pratyantardashas : [];
+      if (hasPositiveWindow(ad) && pratyantardashas.length === 0) return false;
+      if (!pratyantardashas.every(isObjectNode)) return false;
+    }
+  }
+  return true;
 }
 
 /** Bind active Dasha and an as-of-only transit snapshot to the same target instant. */

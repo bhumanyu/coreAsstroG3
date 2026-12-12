@@ -112,9 +112,16 @@ additionally returns `reportCompleteness: 'COMPLETE' | 'INCOMPLETE'`, assessed
 independently of identity state. A report is `COMPLETE` only when it carries a
 real MD→AD→PD hierarchy (non-empty `mahadashas`; every MD has ≥1 AD; every AD
 has ≥1 PD) or declares `periodIdentityScope: 'PARTIAL'` with a structurally
-present node set. An empty `mahadashas` array, an absent hierarchy, or missing
-required levels resolve `INCOMPLETE` even when identity state is `LEGACY` —
-such reports must not be treated as valid `LEGACY` selection contexts.
+present node set — for `PARTIAL` the validator walks every emitted node at
+every depth and requires each present child array (`antardashas`,
+`pratyantardashas`, including the `current`/`activePeriods` projections) to
+contain only object nodes; it does not check only the top-level MDs. An empty
+`mahadashas` array, an absent hierarchy, or missing required levels resolve
+`INCOMPLETE` even when identity state is `LEGACY` — such reports must not be
+treated as valid `LEGACY` selection contexts. Completeness means "structure
+present", not "field-valid": it asserts the hierarchy nodes exist as objects,
+not that their fields pass identity or interval validation (that remains the
+identity gate's and the resolvers' job).
 
 **Declared partial hierarchy.** `DashaInterpretationReport.periodIdentityScope`
 may be `'PARTIAL'` when a producer deliberately emits a subset of the
@@ -130,21 +137,42 @@ adapters, and hand-built or foreign reports must never set it to make a
 malformed hierarchy pass validation. There is no producer-side marker
 gating the field today — the documentation constraint plus the existing
 broken-identity rejection (`INVALID` on unresolved parent chains, missing
-IDs, and collisions) is the enforced boundary.
+IDs, and collisions) is the enforced boundary. A producer-side partial
+marker remains an **open hardening item**.
 
-**Canonical validation boundaries.** The shared validator is called at every
-canonical boundary: `resolveFutureDasha` (via
-`vimshottariPeriodIdentityScopes` + `assessDashaPeriodIdentityScopes` over
-the whole timeline, replacing the previous active-chain-only check),
-`resolveSelectedMdAdPeriod`/`listSelectableMdAdPeriods` (unified onto the
-same validator; per-consumer identity checks removed), and the Wealth
-per-planet Dasha adapter (`adaptWealthDashaCanonicalPeriods`).
+**Canonical validation boundaries — gate enforced.** The shared validator is
+called at every canonical boundary and its verdict is now enforced, not just
+computed:
+
+- `resolveFutureDasha` requires `CANONICAL` identity across the whole
+  timeline (via `vimshottariPeriodIdentityScopes` +
+  `assessDashaPeriodIdentityScopes`, replacing the previous active-chain-only
+  check) **and** a complete MD→AD→PD hierarchy. `LEGACY`/`INVALID` identity
+  fails with `INVALID_DASHA_IDENTITY`; an incomplete hierarchy fails closed
+  with `DASHA_HIERARCHY_INCOMPLETE` before any active period is resolved.
+- `resolveSelectedMdAdPeriod`/`listSelectableMdAdPeriods` enforce the full
+  selection policy: `INVALID` identity (any completeness) is rejected with
+  `INVALID_DASHA_PERIOD_IDENTITY`; `INCOMPLETE` reports (any non-invalid
+  identity state) are rejected with the distinct `DASHA_REPORT_INCOMPLETE`
+  diagnostic; `CANONICAL`+`COMPLETE` resolves directly; `LEGACY`+`COMPLETE`
+  remains resolvable through legacy resolver IDs during migration (recorded
+  per entry via `identitySystem: 'LEGACY_RESOLVER_ID'`). A declared `PARTIAL`
+  report selects only nodes that actually exist — it never makes missing
+  descendants selectable.
+- The Wealth per-planet Dasha adapter
+  (`adaptWealthDashaCanonicalPeriods`) emits canonical periods only for
+  `CANONICAL` reports (including explicitly declared partial reports whose
+  emitted nodes remain identity-consistent) **and** only when
+  `reportCompleteness` is `COMPLETE`; `INCOMPLETE` reports emit nothing and
+  surface `WEALTH_DASHA_REPORT_INCOMPLETE`.
 
 **Wealth adapter semantics.** `adaptWealthDashaCanonicalPeriods` emits
 canonical periods only when the report identity state is `CANONICAL`
 (including explicitly declared partial reports whose emitted nodes remain
-identity-consistent). `LEGACY` reports emit nothing. `INVALID` reports emit
-nothing and surface a diagnostic through
+identity-consistent) and the report is `COMPLETE`. `LEGACY` reports emit
+nothing. `INCOMPLETE` reports emit nothing and surface
+`WEALTH_DASHA_REPORT_INCOMPLETE` — an incomplete report must not produce
+assessments. `INVALID` reports emit nothing and surface a diagnostic through
 `WealthThemeInterpretationMetadata.dashaPeriodIdentityDiagnostics`:
 `WEALTH_DASHA_INCOMPLETE_HIERARCHY` when the failure is an unexpectedly
 incomplete hierarchy, otherwise `WEALTH_DASHA_PERIOD_IDENTITY_INVALID`.

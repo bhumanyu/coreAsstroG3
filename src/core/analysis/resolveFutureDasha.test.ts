@@ -700,6 +700,99 @@ describe('future Dasha resolution', () => {
     expect(mergeAdjacentForecastWindows(first, second)?.boundaryReasons)
       .toEqual(['REQUEST_START', 'REQUEST_END']);
   });
+
+  describe('identity/completeness selection policy', () => {
+    const firstMd = timeline.mahadashas[0];
+    const target = new Date(Date.parse(firstMd.start) + 1000);
+    const horizon = firstMd.end;
+
+    const stripPeriodIds = (node: unknown): unknown => {
+      if (Array.isArray(node)) return node.map(stripPeriodIds);
+      if (node !== null && typeof node === 'object') {
+        const { periodId: _periodId, parentPeriodId: _parentPeriodId, ...rest } =
+          node as Record<string, unknown>;
+        return Object.fromEntries(
+          Object.entries(rest).map(([key, value]) => [key, stripPeriodIds(value)])
+        );
+      }
+      return node;
+    };
+
+    it('CANONICAL + COMPLETE timeline resolves with canonical period identity', () => {
+      const result = resolveFutureDasha(timeline, target, horizon);
+      expect(result.ok).toBe(true);
+      if (result.ok) {
+        expect(result.value.periodIdentity.mahadashaPeriodId).toBe(firstMd.periodId);
+      }
+    });
+
+    it('LEGACY timeline (no canonical IDs) is rejected with INVALID_DASHA_IDENTITY', () => {
+      const legacyTimeline = {
+        ...timeline,
+        mahadashas: stripPeriodIds(timeline.mahadashas),
+        periodIdDiagnostics: []
+      } as typeof timeline;
+      expect(resolveFutureDasha(legacyTimeline, target, horizon)).toEqual({
+        ok: false,
+        error: 'INVALID_DASHA_IDENTITY'
+      });
+    });
+
+    it('INVALID timeline (unresolved parent chain) is rejected with INVALID_DASHA_IDENTITY', () => {
+      const invalidTimeline = {
+        ...timeline,
+        mahadashas: timeline.mahadashas.map((md, mdIndex) => mdIndex === 0
+          ? {
+              ...md,
+              antardashas: md.antardashas.map((ad, adIndex) => adIndex === 0
+                ? {
+                    ...ad,
+                    parentPeriodId: 'DASHA:V1:MAHADASHA:SATURN:2000-01-01T00:00:00.000Z:2016-01-01T00:00:00.000Z'
+                  }
+                : ad)
+            }
+          : md)
+      };
+      expect(resolveFutureDasha(invalidTimeline, target, horizon)).toEqual({
+        ok: false,
+        error: 'INVALID_DASHA_IDENTITY'
+      });
+    });
+
+    it('INCOMPLETE timeline (non-object PD entry) fails closed with DASHA_HIERARCHY_INCOMPLETE', () => {
+      const incompleteTimeline = {
+        ...timeline,
+        mahadashas: timeline.mahadashas.map((md, mdIndex) => mdIndex === 0
+          ? {
+              ...md,
+              antardashas: md.antardashas.map((ad, adIndex) => adIndex === 0
+                ? { ...ad, pratyantardashas: [null, ...ad.pratyantardashas] }
+                : ad)
+            }
+          : md)
+      } as unknown as typeof timeline;
+      expect(resolveFutureDasha(incompleteTimeline, target, horizon)).toEqual({
+        ok: false,
+        error: 'DASHA_HIERARCHY_INCOMPLETE'
+      });
+    });
+
+    it('INCOMPLETE timeline (missing PD level) never produces an active resolution', () => {
+      const incompleteTimeline = {
+        ...timeline,
+        mahadashas: timeline.mahadashas.map((md, mdIndex) => mdIndex === 0
+          ? {
+              ...md,
+              antardashas: md.antardashas.map((ad, adIndex) => adIndex === 0
+                ? { ...ad, pratyantardashas: [] }
+                : ad)
+            }
+          : md)
+      };
+      const result = resolveFutureDasha(incompleteTimeline, target, horizon);
+      expect(result.ok).toBe(false);
+    });
+  });
 });
 
 function transitSampleTimes(start: string, end: string): number[] {

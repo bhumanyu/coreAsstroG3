@@ -844,6 +844,7 @@ describe('evaluateSelectedWealthPeriodActivation (PBA-05)', () => {
         remainingFraction: 0.5
       },
       confidence: 'HIGH',
+      periodIdentityScope: 'PARTIAL',
       mahadashas: [
         {
           planet: Planet.SATURN,
@@ -904,6 +905,7 @@ describe('evaluateSelectedWealthPeriodActivation (PBA-05)', () => {
         remainingFraction: 0.5
       },
       confidence: 'HIGH',
+      periodIdentityScope: 'PARTIAL',
       mahadashas: [
         {
           planet: Planet.SATURN,

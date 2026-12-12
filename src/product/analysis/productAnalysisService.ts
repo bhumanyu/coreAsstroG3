@@ -360,7 +360,8 @@ export class ProductAnalysisService {
             error === 'AMBIGUOUS_ANTARDASHA_ID' ||
             error === 'INVALID_ANALYSIS_AS_OF' ||
             error === 'INVALID_SELECTED_PERIOD_CONTEXT' ||
-            error === 'INVALID_DASHA_PERIOD_IDENTITY'
+            error === 'INVALID_DASHA_PERIOD_IDENTITY' ||
+            error === 'DASHA_REPORT_INCOMPLETE'
           ) {
             return 'INVALID_SELECTION';
           }
@@ -581,7 +582,8 @@ export class ProductAnalysisService {
         error === 'AMBIGUOUS_ANTARDASHA_ID' ||
         error === 'INVALID_ANALYSIS_AS_OF' ||
         error === 'INVALID_SELECTED_PERIOD_CONTEXT' ||
-        error === 'INVALID_DASHA_PERIOD_IDENTITY'
+        error === 'INVALID_DASHA_PERIOD_IDENTITY' ||
+        error === 'DASHA_REPORT_INCOMPLETE'
       ) {
         return 'INVALID_SELECTION';
       }

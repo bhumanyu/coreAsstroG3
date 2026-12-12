@@ -758,18 +758,21 @@ export function vimshottariPeriodIdentityScopes(
   let missingPratyantardasha = 0;
 
   for (const md of mahadashas ?? []) {
+    if (md === null || typeof md !== 'object') continue;
     entries.push({ periodId: md.periodId, level: 'MAHADASHA' });
-    const antardashas = Array.isArray(md?.antardashas) ? md.antardashas : [];
+    const antardashas = Array.isArray(md.antardashas) ? md.antardashas : [];
     if (antardashas.length === 0) missingAntardasha += 1;
     for (const ad of antardashas) {
+      if (ad === null || typeof ad !== 'object') continue;
       entries.push({
         periodId: ad.periodId,
         level: 'ANTARDASHA',
         parentPeriodId: ad.parentPeriodId
       });
-      const pratyantardashas = Array.isArray(ad?.pratyantardashas) ? ad.pratyantardashas : [];
+      const pratyantardashas = Array.isArray(ad.pratyantardashas) ? ad.pratyantardashas : [];
       if (pratyantardashas.length === 0) missingPratyantardasha += 1;
       for (const pd of pratyantardashas) {
+        if (pd === null || typeof pd !== 'object') continue;
         entries.push({
           periodId: pd.periodId,
           level: 'PRATYANTARDASHA',

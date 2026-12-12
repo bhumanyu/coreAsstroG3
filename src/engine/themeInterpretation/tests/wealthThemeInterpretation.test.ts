@@ -12,6 +12,18 @@ describe('Wealth Theme Interpretation Engine', () => {
     periodId: 'DASHA:V1:PRATYANTARDASHA:MERCURY:2020-01-01T00:00:00.000Z:2020-07-01T00:00:00.000Z',
     parentPeriodId: 'DASHA:V1:ANTARDASHA:VENUS:2020-01-01T00:00:00.000Z:2022-01-01T00:00:00.000Z'
   };
+  const wealthMdPeriodId = 'DASHA:V1:MAHADASHA:JUPITER:2020-01-01T00:00:00.000Z:2036-01-01T00:00:00.000Z';
+  const wealthAdPeriodId = 'DASHA:V1:ANTARDASHA:VENUS:2020-01-01T00:00:00.000Z:2022-01-01T00:00:00.000Z';
+  const wealthMahadashas = [{
+    planet: Planet.JUPITER,
+    periodId: wealthMdPeriodId,
+    antardashas: [{
+      planet: Planet.VENUS,
+      periodId: wealthAdPeriodId,
+      parentPeriodId: wealthMdPeriodId,
+      pratyantardashas: [wealthActivePd]
+    }]
+  }];
   const baseWealthContext: ThemeInterpretationContextInput = {
     horoscope: {
       planetFacts: {
@@ -60,15 +72,16 @@ describe('Wealth Theme Interpretation Engine', () => {
     functionalRoles: { roles: {} } as any,
     planetaryStrength: { strengths: {} } as any,
     dashaInterpretation: {
+      mahadashas: wealthMahadashas,
       current: {
         mahadasha: {
           planet: Planet.JUPITER,
-          periodId: 'DASHA:V1:MAHADASHA:JUPITER:2020-01-01T00:00:00.000Z:2036-01-01T00:00:00.000Z'
+          periodId: wealthMdPeriodId
         },
         antardasha: {
           planet: Planet.VENUS,
-          periodId: 'DASHA:V1:ANTARDASHA:VENUS:2020-01-01T00:00:00.000Z:2022-01-01T00:00:00.000Z',
-          parentPeriodId: 'DASHA:V1:MAHADASHA:JUPITER:2020-01-01T00:00:00.000Z:2036-01-01T00:00:00.000Z',
+          periodId: wealthAdPeriodId,
+          parentPeriodId: wealthMdPeriodId,
           pratyantardashas: [wealthActivePd]
         },
         pratyantardasha: wealthActivePd
@@ -222,6 +235,8 @@ describe('Wealth Theme Interpretation Engine', () => {
           ]
         } as any,
         dashaInterpretation: {
+          periodIdentityScope: 'PARTIAL',
+          mahadashas: wealthMahadashas,
           current: {
             mahadasha: {
               planet: Planet.JUPITER,
@@ -298,6 +313,8 @@ describe('Wealth Theme Interpretation Engine', () => {
           ]
         } as any,
         dashaInterpretation: {
+          periodIdentityScope: 'PARTIAL',
+          mahadashas: wealthMahadashas,
           current: {
             mahadasha: {
               planet: Planet.JUPITER,

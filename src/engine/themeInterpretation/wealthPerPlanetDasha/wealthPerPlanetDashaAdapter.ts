@@ -21,6 +21,7 @@ import { evaluateWealthPerPlanetDasha } from '../../../domain/wealth/wealthDasha
 export const WEALTH_DASHA_INCOMPLETE_HIERARCHY = 'WEALTH_DASHA_INCOMPLETE_HIERARCHY' as const;
 export const WEALTH_DASHA_PERIOD_IDENTITY_INVALID = 'WEALTH_DASHA_PERIOD_IDENTITY_INVALID' as const;
 export const WEALTH_DASHA_PARTIAL_HIERARCHY_DECLARED = 'WEALTH_DASHA_PARTIAL_HIERARCHY_DECLARED' as const;
+export const WEALTH_DASHA_REPORT_INCOMPLETE = 'WEALTH_DASHA_REPORT_INCOMPLETE' as const;
 
 export interface WealthDashaAdaptationResult {
   readonly periods: readonly WealthDashaCanonicalPeriod[];
@@ -44,6 +45,9 @@ const EMPTY_ADAPTATION: WealthDashaAdaptationResult = Object.freeze({
  * - Canonical periods are emitted only when the state is CANONICAL — which
  *   includes reports that explicitly declare `periodIdentityScope: 'PARTIAL'`
  *   and whose emitted nodes still carry a consistent canonical identity.
+ * - INCOMPLETE reports (any non-INVALID identity state) emit nothing and
+ *   surface WEALTH_DASHA_REPORT_INCOMPLETE — completeness means "structure
+ *   present", not "field-valid", and is enforced independently of identity.
  * - LEGACY reports emit nothing (no canonical provenance exists).
  * - INVALID reports emit nothing and surface a diagnostic. An incomplete
  *   hierarchy (e.g. MD/AD present but PD unexpectedly absent) is reported as
@@ -71,6 +75,15 @@ export function adaptWealthDashaCanonicalPeriods(
           ? WEALTH_DASHA_INCOMPLETE_HIERARCHY
           : WEALTH_DASHA_PERIOD_IDENTITY_INVALID
       ])
+    });
+  }
+  // Completeness gate: an INCOMPLETE report (any non-INVALID identity
+  // state) must not produce assessments. Fail closed with a diagnostic
+  // distinct from the identity-invalid one.
+  if (validation.reportCompleteness === 'INCOMPLETE') {
+    return Object.freeze({
+      periods: Object.freeze([]),
+      diagnostics: Object.freeze([WEALTH_DASHA_REPORT_INCOMPLETE])
     });
   }
   if (validation.state === 'LEGACY') return EMPTY_ADAPTATION;

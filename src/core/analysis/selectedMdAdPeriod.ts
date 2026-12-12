@@ -29,7 +29,8 @@ export type PeriodDiagnostic =
   | 'DUPLICATE_MAHADASHA_ID'
   | 'DUPLICATE_ANTARDASHA_ID'
   | 'NON_CANONICAL_DATE_FORMAT'
-  | 'INVALID_DASHA_PERIOD_IDENTITY';
+  | 'INVALID_DASHA_PERIOD_IDENTITY'
+  | 'DASHA_REPORT_INCOMPLETE';
 
 /**
  * Error codes for period resolution failures.
@@ -43,7 +44,8 @@ export type ResolutionError =
   | 'INVALID_SELECTED_PERIOD'
   | 'AMBIGUOUS_MAHADASHA_ID'
   | 'AMBIGUOUS_ANTARDASHA_ID'
-  | 'INVALID_DASHA_PERIOD_IDENTITY';
+  | 'INVALID_DASHA_PERIOD_IDENTITY'
+  | 'DASHA_REPORT_INCOMPLETE';
 
 /**
  * Which identity system produced a period reference. Canonical DASHA:V1
@@ -272,14 +274,23 @@ export function listSelectableMdAdPeriods(
     return { mahadashas: [], antardashas: [], diagnostics };
   }
 
-  // Canonical period-identity gate: the centralized full-tree validator
-  // walks every MD/AD/PD node plus the active-chain projections. INVALID
-  // identity state marks every option unselectable; LEGACY reports (no
-  // canonical periodIds) remain resolvable during migration.
-  const identityDiagnosticsInvalid =
-    validateDashaReportPeriodIdentity(report).state === 'INVALID';
-  if (identityDiagnosticsInvalid) {
-    diagnostics.push('INVALID_DASHA_PERIOD_IDENTITY');
+  // Selection-policy gate: the centralized full-tree validator decides both
+  // axes. INVALID identity state (any completeness) marks every option
+  // unselectable with INVALID_DASHA_PERIOD_IDENTITY; an INCOMPLETE report
+  // (any identity state) is rejected with the distinct
+  // DASHA_REPORT_INCOMPLETE diagnostic. CANONICAL+COMPLETE resolves
+  // directly; LEGACY+COMPLETE remains resolvable through legacy resolver
+  // IDs during migration (the legacy path is recorded per entry via
+  // identitySystem: 'LEGACY_RESOLVER_ID').
+  const reportValidation = validateDashaReportPeriodIdentity(report);
+  const gateDiagnostic: PeriodDiagnostic | undefined =
+    reportValidation.state === 'INVALID'
+      ? 'INVALID_DASHA_PERIOD_IDENTITY'
+      : reportValidation.reportCompleteness === 'INCOMPLETE'
+        ? 'DASHA_REPORT_INCOMPLETE'
+        : undefined;
+  if (gateDiagnostic) {
+    diagnostics.push(gateDiagnostic);
   }
 
   // First pass: count ID occurrences
@@ -298,9 +309,7 @@ export function listSelectableMdAdPeriods(
   const antardashas: SelectableAntardasha[] = [];
 
   for (const md of report.mahadashas) {
-    const mdDiagnostics: PeriodDiagnostic[] = identityDiagnosticsInvalid
-      ? ['INVALID_DASHA_PERIOD_IDENTITY']
-      : [];
+    const mdDiagnostics: PeriodDiagnostic[] = gateDiagnostic ? [gateDiagnostic] : [];
 
     // Validate mahadasha interval
     if (!validateInterval(md.start, md.end)) {
@@ -339,9 +348,7 @@ export function listSelectableMdAdPeriods(
 
     // Process antardashas for this mahadasha
     for (const ad of md.antardashas) {
-      const adDiagnostics: PeriodDiagnostic[] = identityDiagnosticsInvalid
-        ? ['INVALID_DASHA_PERIOD_IDENTITY']
-        : [];
+      const adDiagnostics: PeriodDiagnostic[] = gateDiagnostic ? [gateDiagnostic] : [];
 
       // Validate antardasha interval
       if (!validateInterval(ad.start, ad.end)) {
@@ -412,12 +419,19 @@ export function resolveSelectedMdAdPeriod(
     return { ok: false, error: 'UNSUPPORTED_DASHA_SYSTEM' };
   }
 
-  // Canonical-identity gate: the centralized full-tree validator rejects
-  // INVALID identity state (including reported producer diagnostics).
-  // LEGACY-only reports (no canonical periodIds) remain resolvable during
-  // migration; CANONICAL and declared-partial consistent reports resolve.
-  if (validateDashaReportPeriodIdentity(report).state === 'INVALID') {
+  // Selection-policy gate: the centralized full-tree validator enforces the
+  // full policy table. INVALID identity state (any completeness) is rejected
+  // with INVALID_DASHA_PERIOD_IDENTITY; an INCOMPLETE report (any identity
+  // state) is rejected with the distinct DASHA_REPORT_INCOMPLETE diagnostic.
+  // CANONICAL+COMPLETE resolves directly; LEGACY+COMPLETE remains resolvable
+  // during migration and is recorded via identity.system ===
+  // 'LEGACY_RESOLVER_ID' on the resolved references.
+  const reportValidation = validateDashaReportPeriodIdentity(report);
+  if (reportValidation.state === 'INVALID') {
     return { ok: false, error: 'INVALID_DASHA_PERIOD_IDENTITY' };
+  }
+  if (reportValidation.reportCompleteness === 'INCOMPLETE') {
+    return { ok: false, error: 'DASHA_REPORT_INCOMPLETE' };
   }
 
   const mahadashaIdIsCanonical = isCanonicalDashaPeriodId(selection.mahadashaId);

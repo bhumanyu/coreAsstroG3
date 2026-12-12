@@ -237,5 +237,42 @@ describe('validateDashaReportPeriodIdentity', () => {
       expect(validation.state).toBe('CANONICAL');
       expect(validation.reportCompleteness).toBe('COMPLETE');
     });
+
+    it('marks a declared-partial report INCOMPLETE when a nested AD is a non-object', () => {
+      const partial = reportWith({
+        periodIdentityScope: 'PARTIAL',
+        mahadashas: [
+          {
+            antardashas: [{ pratyantardashas: [{}] }, 'not-a-node']
+          } as unknown as DashaMahadashaInterpretation
+        ]
+      });
+      const validation = validateDashaReportPeriodIdentity(partial);
+      expect(validation.reportCompleteness).toBe('INCOMPLETE');
+    });
+
+    it('marks a declared-partial report INCOMPLETE when a nested child array is not an array', () => {
+      const partial = reportWith({
+        periodIdentityScope: 'PARTIAL',
+        mahadashas: [
+          {
+            antardashas: { pratyantardashas: [] }
+          } as unknown as DashaMahadashaInterpretation
+        ]
+      });
+      expect(validateDashaReportPeriodIdentity(partial).reportCompleteness).toBe('INCOMPLETE');
+    });
+
+    it('marks a declared-partial report INCOMPLETE when a PD entry is a non-object', () => {
+      const partial = reportWith({
+        periodIdentityScope: 'PARTIAL',
+        mahadashas: [
+          {
+            antardashas: [{ pratyantardashas: [null] }]
+          } as unknown as DashaMahadashaInterpretation
+        ]
+      });
+      expect(validateDashaReportPeriodIdentity(partial).reportCompleteness).toBe('INCOMPLETE');
+    });
   });
 });

@@ -184,9 +184,50 @@ function assessDashaReportCompleteness(
   const mahadashas: unknown = report.mahadashas;
   if (!Array.isArray(mahadashas) || mahadashas.length === 0) return 'INCOMPLETE';
 
-  const isNode = (node: unknown): boolean => node !== null && typeof node === 'object';
+  const isNode = (node: unknown): node is Record<string, unknown> =>
+    node !== null && typeof node === 'object';
   if (report.periodIdentityScope === 'PARTIAL') {
-    return mahadashas.every(isNode) ? 'COMPLETE' : 'INCOMPLETE';
+    // A declared-partial report is COMPLETE only when every emitted node at
+    // every depth is structurally present: each node must be an object and
+    // every child array that is present (`antardashas`/`pratyantardashas`)
+    // must be an array whose entries are themselves well-formed nodes.
+    // Absent child arrays simply mean no descendants were emitted; a
+    // non-array or non-object entry is malformed. Missing descendants stay
+    // unselectable — PARTIAL never fabricates nodes.
+    const childArraysWellFormed = (
+      node: Record<string, unknown>,
+      seen: Set<object>
+    ): boolean => {
+      if (seen.has(node)) return true;
+      seen.add(node);
+      for (const key of ['antardashas', 'pratyantardashas'] as const) {
+        const children: unknown = node[key];
+        if (children === undefined) continue;
+        if (!Array.isArray(children) || !children.every(isNode)) return false;
+        for (const child of children) {
+          if (!childArraysWellFormed(child, seen)) return false;
+        }
+      }
+      return true;
+    };
+    const emittedNodesWellFormed = (root: unknown): boolean => {
+      if (root === undefined || root === null) return true;
+      if (!isNode(root)) return false;
+      return childArraysWellFormed(root, new Set<object>());
+    };
+    const mahadashasWellFormed = mahadashas.every(
+      md => isNode(md) && childArraysWellFormed(md, new Set<object>())
+    );
+    if (!mahadashasWellFormed) return 'INCOMPLETE';
+    const activeChains = [report.current, report.activePeriods];
+    for (const active of activeChains) {
+      if (active === undefined || active === null) continue;
+      if (!isNode(active)) return 'INCOMPLETE';
+      for (const key of ['mahadasha', 'antardasha', 'pratyantardasha'] as const) {
+        if (!emittedNodesWellFormed(active[key])) return 'INCOMPLETE';
+      }
+    }
+    return 'COMPLETE';
   }
 
   for (const md of mahadashas) {
