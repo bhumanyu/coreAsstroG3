@@ -52,10 +52,12 @@ Career and Wealth MUST use separate role catalogues, domain rules, evidence iden
 ### Wealth
 
 - Consume the canonical period's actual lord and interval from temporal state.
-- Reuse `wealthDashaEvaluator` only through the existing domain adapter. Its output is bounded timing/linkage evidence, not a complete per-planet Wealth role, condition, direction, or activation finding.
+- Reuse `wealthDashaEvaluator` only through the existing domain adapter. Its output is bounded timing/linkage evidence, not a complete per-planet Wealth role, condition, direction, or activation finding. The Wealth evaluator retains only the existing producer's four `relevanceType` values and emitted evidence-row ID; it does not parse the reason text or manufacture a source ID.
+- Positive candidate observations may produce `LINKED`. An absent candidate remains `NOT_ASSESSED`: the producer does not report whether each linkage source was sufficiently complete, so this path does not emit `NOT_LINKED`.
+- Per-dimension evidence is isolated by the producer-recorded Wealth house: 2nd house to Accumulation, 11th to Gains, 9th to Fortune, and 5th to Speculation. A lord-aspect observation without a recorded target house cannot be assigned to a dimension.
 - The existing Wealth evaluator's rule ID `WEALTH_DASHA_TIMING_001` and period-level `strength` do not authorize a per-planet role or activation rule. Do not reinterpret its `strength` as Wealth strength or activation.
 - A Wealth-owned contract is required for every additional linkage, role, condition, direction, or effect. Do not import Career rules or evidence.
-- The Wealth domain supplies the MD/AD relationship assessment to the shared resolver; missing positions remain unavailable or insufficient, never neutral.
+- The Wealth domain supplies the MD/AD relationship assessment from Wealth-owned planet positions to the shared resolver. The canonical production path consumes per-planet assessments without the legacy compatibility baseline; with the production role catalogue and approval registry empty, unresolved levels remain insufficient and cannot activate. Missing positions remain unavailable or insufficient, never neutral.
 - D2 remains `UNAVAILABLE`; this contract does not promote or consume D2.
 
 The evidence-source and role-candidate inventory is in the [linkage and role matrix](CW-01-DOMAIN-LINKAGE-AND-ROLE-MATRIX.md). Every source gap and non-operative candidate remains explicit until approved.

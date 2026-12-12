@@ -5,6 +5,11 @@ export type WealthDashaPeriodLevel = 'MAHADASHA' | 'ANTARDASHA' | 'PRATYANTARDAS
 export type WealthDashaDimension = 'ACCUMULATION' | 'GAINS' | 'FORTUNE' | 'SPECULATION';
 export type WealthDashaAssessmentStatus = 'ASSESSED' | 'NOT_ASSESSED' | 'BLOCKED' | 'UNAVAILABLE';
 export type WealthDashaLinkageStatus = 'LINKED' | 'NOT_LINKED' | 'NOT_ASSESSED';
+export type WealthDashaLinkageCandidateType =
+  | 'WEALTH_LORD'
+  | 'WEALTH_HOUSE_OCCUPANT'
+  | 'WEALTH_HOUSE_ASPECT'
+  | 'WEALTH_LORD_ASPECT';
 export type WealthDashaDirection = 'SUPPORT' | 'CHALLENGE' | 'MIXED' | 'NEUTRAL' | 'UNAVAILABLE';
 export type WealthDashaActivationEffect =
   | 'ACTIVATES'
@@ -127,7 +132,23 @@ export interface WealthDashaTimingEvidence {
 
 export interface WealthDashaLegacyEvidence {
   readonly sourceRuleId: 'WEALTH_DASHA_TIMING_001';
+  /** Existing emitted evidence ID, when supplied by the adapter. Never generated here. */
+  readonly sourceEvidenceId?: string;
   readonly timing: WealthDashaTimingEvidence;
+}
+
+export interface WealthDashaLinkageCandidate {
+  readonly sourceRuleId: 'WEALTH_DASHA_TIMING_001';
+  readonly sourceEvidenceId?: string;
+  readonly relevanceType: WealthDashaLinkageCandidateType;
+  readonly houses: readonly number[];
+  readonly relevanceReason: string;
+}
+
+export interface WealthDashaLinkageAssessment {
+  readonly status: WealthDashaLinkageStatus;
+  readonly candidates: readonly WealthDashaLinkageCandidate[];
+  readonly diagnostics: readonly string[];
 }
 
 export interface WealthPerPlanetDashaDimensionAssessment {
@@ -147,6 +168,7 @@ export interface WealthPerPlanetDashaAssessment {
   readonly catalogueVersion: string;
   readonly period: WealthDashaCanonicalPeriod;
   readonly status: WealthDashaAssessmentStatus;
+  readonly linkageAssessment: WealthDashaLinkageAssessment;
   readonly dimensions: Readonly<Record<WealthDashaDimension, WealthPerPlanetDashaDimensionAssessment>>;
   readonly legacyTimingEvidence: readonly WealthDashaLegacyEvidence[];
   readonly diagnostics: readonly string[];

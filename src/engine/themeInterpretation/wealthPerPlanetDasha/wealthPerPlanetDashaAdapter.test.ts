@@ -192,4 +192,28 @@ describe('evaluateWealthPerPlanetDashaFromContext gate', () => {
     expect(result.assessments).toEqual([]);
     expect(result.diagnostics).toEqual([WEALTH_DASHA_PERIOD_IDENTITY_INVALID]);
   });
+
+  it('preserves the producer evidence-row ID through linkage assessment', () => {
+    const result = evaluateWealthPerPlanetDashaFromContext(
+      contextWith(policyReport()),
+      [{
+        evidenceId: 'WEALTH_TIMING_PRODUCER_ROW',
+        dashaLevel: 'MAHADASHA',
+        planet: Planet.JUPITER,
+        relevanceReason: 'Observed wealth-lord linkage',
+        houses: [2],
+        relevanceType: 'WEALTH_LORD'
+      }]
+    );
+
+    expect(result.assessments[0].linkageAssessment.candidates[0]).toEqual({
+      sourceRuleId: 'WEALTH_DASHA_TIMING_001',
+      sourceEvidenceId: 'WEALTH_TIMING_PRODUCER_ROW',
+      relevanceType: 'WEALTH_LORD',
+      houses: [2],
+      relevanceReason: 'Observed wealth-lord linkage'
+    });
+    expect(result.assessments[0].dimensions.ACCUMULATION.evidence[0].sourceEvidenceId)
+      .toBe('WEALTH_TIMING_PRODUCER_ROW');
+  });
 });

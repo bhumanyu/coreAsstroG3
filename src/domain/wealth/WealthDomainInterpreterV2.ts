@@ -83,8 +83,15 @@ import { calculateWealthDataCompleteness } from './wealthDataCompleteness';
 import { produceWealthDomainEvidence } from './wealthEvidenceProducer';
 import { calculateWealthConfidence } from './wealthConfidence';
 import { detectWealthConflicts } from './wealthConflicts';
-import type { DomainReasoningOptions } from '../reasoning/reasoningTypes';
-import { evaluateWealthReasoningHierarchy } from './wealthReasoningHierarchy';
+import type {
+  DomainReasoningOptions,
+  TimingActivationEffect as ReasoningTimingActivationEffect
+} from '../reasoning/reasoningTypes';
+import {
+  assessWealthDashaLordRelationship,
+  evaluateWealthReasoningHierarchy
+} from './wealthReasoningHierarchy';
+import { evaluateWealthPerPlanetDashaFromContext } from '../../engine/themeInterpretation/wealthPerPlanetDasha/wealthPerPlanetDashaAdapter';
 import { synthesizeWealthTiming, type WealthTimingSynthesis } from '../timing/careerWealthTiming';
 import { synthesizeWealthManifestations } from './manifestation/wealthManifestationSynthesis';
 import type { WealthManifestationSynthesis } from './manifestation/wealthManifestationTypes';
@@ -106,6 +113,22 @@ import {
 } from '../careerWealth/reasoningTrace';
 import { analysisAsOfDate } from '../../core/analysis/analysisTime';
 import { evaluateWealthLifecycle } from './wealthLifecycleEngine';
+
+function toDomainTimingActivationEffect(
+  effect: ReasoningTimingActivationEffect | null
+): TimingActivationEffect {
+  switch (effect) {
+    case 'ACTIVATES':
+    case 'PARTIALLY_ACTIVATES':
+    case 'DOES_NOT_ACTIVATE':
+    case 'CHALLENGES':
+    case 'UNKNOWN':
+    case 'INSUFFICIENT_DATA':
+      return effect;
+    default:
+      return 'INSUFFICIENT_DATA';
+  }
+}
 
 export function interpretWealthV2(
   horoscope: Horoscope,
@@ -316,29 +339,30 @@ export function interpretWealthV2(
     })
   ]);
 
-  // CW-01 reasoning hierarchy is the authoritative production reasoning path
+  const perPlanetDashaEvaluation = evaluateWealthPerPlanetDashaFromContext(
+    Object.freeze({
+      horoscope,
+      ...(activeDashaReport ? { dashaInterpretation: activeDashaReport } : {})
+    }),
+    wealthProduction.evidence.flatMap(item =>
+      item.ruleId === 'WEALTH_DASHA_TIMING_001' && item.timingEvidence
+        ? [{ ...item.timingEvidence, evidenceId: item.id }]
+        : []
+    )
+  );
+  const perPlanetDashaAssessments = perPlanetDashaEvaluation.assessments;
+  const relationshipAssessment = assessWealthDashaLordRelationship(
+    horoscope,
+    perPlanetDashaAssessments
+  );
+
+  // CW-01 reasoning hierarchy is the authoritative production reasoning path.
+  // Canonical Wealth Dasha assessments are passed independently; legacy timing
+  // activations remain in their separate compatibility output above.
   const cw01Result = evaluateWealthReasoningHierarchy({
     evidence,
-    dashaTimings: {
-      md: {
-        level: 'MD',
-        effect: mdPeriodTiming.dimensions.accumulation === 'ACTIVATES' || mdPeriodTiming.dimensions.gains === 'ACTIVATES' ? 'ACTIVATES' : (mdPeriodTiming.dimensions.accumulation === 'CHALLENGES' ? 'CHALLENGES' : 'PARTIALLY_ACTIVATES'),
-        evidenceIds: mdPeriodTiming.evidenceIds,
-        confidence: 1.0
-      },
-      ad: {
-        level: 'AD',
-        effect: adPeriodTiming.dimensions.accumulation === 'ACTIVATES' || adPeriodTiming.dimensions.gains === 'ACTIVATES' ? 'ACTIVATES' : (adPeriodTiming.dimensions.accumulation === 'CHALLENGES' ? 'CHALLENGES' : 'PARTIALLY_ACTIVATES'),
-        evidenceIds: adPeriodTiming.evidenceIds,
-        confidence: 1.0
-      },
-      pd: {
-        level: 'PD',
-        effect: pdPeriodTiming.dimensions.accumulation === 'ACTIVATES' || pdPeriodTiming.dimensions.gains === 'ACTIVATES' ? 'ACTIVATES' : (pdPeriodTiming.dimensions.accumulation === 'CHALLENGES' ? 'CHALLENGES' : 'PARTIALLY_ACTIVATES'),
-        evidenceIds: pdPeriodTiming.evidenceIds,
-        confidence: 1.0
-      }
-    },
+    perPlanetDashaAssessments,
+    relationshipAssessment,
     transitEvidence,
     rawConflicts: conflicts
   });
@@ -356,28 +380,28 @@ export function interpretWealthV2(
       status: accumulationStatus,
       supportingEvidenceIds: cw01Result.dimensionResults.ACCUMULATION.evidenceIds,
       ...attributeChallengingEvidence(evidence, 'ACCUMULATION'),
-      dashaEffect: cw01Result.dimensionResults.ACCUMULATION.timingEffect as TimingActivationEffect
+      dashaEffect: toDomainTimingActivationEffect(cw01Result.dimensionResults.ACCUMULATION.timingEffect)
     },
     {
       dimension: 'GAINS',
       status: gainsStatus,
       supportingEvidenceIds: cw01Result.dimensionResults.GAINS.evidenceIds,
       ...attributeChallengingEvidence(evidence, 'GAINS'),
-      dashaEffect: cw01Result.dimensionResults.GAINS.timingEffect as TimingActivationEffect
+      dashaEffect: toDomainTimingActivationEffect(cw01Result.dimensionResults.GAINS.timingEffect)
     },
     {
       dimension: 'FORTUNE',
       status: fortuneStatus,
       supportingEvidenceIds: cw01Result.dimensionResults.FORTUNE.evidenceIds,
       ...attributeChallengingEvidence(evidence, 'FORTUNE'),
-      dashaEffect: cw01Result.dimensionResults.FORTUNE.timingEffect as TimingActivationEffect
+      dashaEffect: toDomainTimingActivationEffect(cw01Result.dimensionResults.FORTUNE.timingEffect)
     },
     {
       dimension: 'SPECULATION',
       status: speculationStatus,
       supportingEvidenceIds: cw01Result.dimensionResults.SPECULATION.evidenceIds,
       ...attributeChallengingEvidence(evidence, 'SPECULATION'),
-      dashaEffect: cw01Result.dimensionResults.SPECULATION.timingEffect as TimingActivationEffect
+      dashaEffect: toDomainTimingActivationEffect(cw01Result.dimensionResults.SPECULATION.timingEffect)
     }
   ]);
 
@@ -423,10 +447,10 @@ export function interpretWealthV2(
   });
 
   const timingActivations = Object.freeze([
-    { dimension: 'ACCUMULATION' as WealthDimension, effect: cw01Result.dimensionResults.ACCUMULATION.timingEffect as TimingActivationEffect },
-    { dimension: 'GAINS' as WealthDimension, effect: cw01Result.dimensionResults.GAINS.timingEffect as TimingActivationEffect },
-    { dimension: 'FORTUNE' as WealthDimension, effect: cw01Result.dimensionResults.FORTUNE.timingEffect as TimingActivationEffect },
-    { dimension: 'SPECULATION' as WealthDimension, effect: cw01Result.dimensionResults.SPECULATION.timingEffect as TimingActivationEffect }
+    { dimension: 'ACCUMULATION' as WealthDimension, effect: toDomainTimingActivationEffect(cw01Result.dimensionResults.ACCUMULATION.timingEffect) },
+    { dimension: 'GAINS' as WealthDimension, effect: toDomainTimingActivationEffect(cw01Result.dimensionResults.GAINS.timingEffect) },
+    { dimension: 'FORTUNE' as WealthDimension, effect: toDomainTimingActivationEffect(cw01Result.dimensionResults.FORTUNE.timingEffect) },
+    { dimension: 'SPECULATION' as WealthDimension, effect: toDomainTimingActivationEffect(cw01Result.dimensionResults.SPECULATION.timingEffect) }
   ]);
 
   const natalPromises: Partial<Record<WealthDimension, DomainStrength>> = {

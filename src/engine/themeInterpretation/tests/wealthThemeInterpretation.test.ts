@@ -123,6 +123,28 @@ describe('Wealth Theme Interpretation Engine', () => {
     expect(assessments.some(assessment =>
       assessment.diagnostics.includes('LEGACY_WEALTH_TIMING_EVIDENCE_IS_NOT_ACTIVATION')
     )).toBe(true);
+    const producerEvidenceIds = result.evidence
+      .filter(item => item.ruleId === 'WEALTH_DASHA_TIMING_001')
+      .map(item => item.id);
+    const assessedEvidenceIds = assessments.flatMap(assessment =>
+      assessment.linkageAssessment.candidates.flatMap(candidate =>
+        candidate.sourceEvidenceId !== undefined ? [candidate.sourceEvidenceId] : []
+      )
+    );
+    expect([...assessedEvidenceIds].sort()).toEqual([...producerEvidenceIds].sort());
+    for (const assessment of assessments) {
+      expect(Object.values(assessment.dimensions).every(dimension =>
+        dimension.evidence.every(item =>
+          dimension.dimension === 'ACCUMULATION'
+            ? item.timing.houses.includes(2)
+            : dimension.dimension === 'GAINS'
+              ? item.timing.houses.includes(11)
+              : dimension.dimension === 'FORTUNE'
+                ? item.timing.houses.includes(9)
+                : item.timing.houses.includes(5)
+        )
+      )).toBe(true);
+    }
     expect(result.conclusion.status).toBe('STRONGLY_SUPPORTED');
   });
 

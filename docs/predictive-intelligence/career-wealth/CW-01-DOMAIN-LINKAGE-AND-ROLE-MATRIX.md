@@ -46,18 +46,20 @@ Career linkage is evaluated only from Career-owned C4–C8 evidence as assembled
 
 ## 3. Wealth linkage and source inventory
 
-The existing Wealth Dasha evaluator is retained through the existing domain adapter as bounded timing/linkage evidence. Its observed linkage candidates are: Dasha lord of a relevant Wealth house; occupancy of a relevant Wealth house; aspect to a relevant Wealth house; or aspect to a relevant Wealth lord. The evaluator's current rule is `WEALTH_DASHA_TIMING_001`. These source observations do not constitute an approved Wealth per-planet role catalogue or a complete activation assessment.
+The existing Wealth Dasha evaluator is retained through the existing domain adapter as bounded timing/linkage evidence. Its observed linkage candidates are: Dasha lord of a relevant Wealth house; occupancy of a relevant Wealth house; aspect to a relevant Wealth house; or aspect to a relevant Wealth lord. The evaluator's current rule is `WEALTH_DASHA_TIMING_001`. These source observations do not constitute an approved Wealth per-planet role catalogue or a complete activation assessment. The integration preserves the emitted evidence-row ID as provenance, recognizes only the producer's `relevanceType`, and does not infer a candidate from explanation text.
 
 | Existing source vocabulary or family | Observed applicability | Rule/provenance status for CW-01 | Exclusions / limitations |
 |---|---|---|---|
-| `WEALTH_LORD` | Existing `relevanceType` when a period lord rules a Wealth-relevant house. | Bounded evidence from `WEALTH_DASHA_TIMING_001`; not an approved role. | Do not treat house linkage alone as an activation effect. |
-| `WEALTH_HOUSE_OCCUPANT` | Existing `relevanceType` when a period lord occupies a relevant Wealth house. | Bounded evidence from `WEALTH_DASHA_TIMING_001`; not an approved role. | Do not infer condition or role. |
-| `WEALTH_HOUSE_ASPECT` | Existing `relevanceType` for aspect to a relevant Wealth house. | Bounded evidence from `WEALTH_DASHA_TIMING_001`; not an approved role. | Do not recalculate aspects or promote an effect. |
-| `WEALTH_LORD_ASPECT` | Existing `relevanceType` for aspect to a Wealth house lord. | Bounded evidence from `WEALTH_DASHA_TIMING_001`; not an approved role. | Do not reclassify a Career aspect policy as Wealth policy. |
+| `WEALTH_LORD` | Existing `relevanceType` when a period lord rules a Wealth-relevant house. Recorded houses map to the matching Wealth dimension. | Bounded positive linkage candidate from `WEALTH_DASHA_TIMING_001`; not an approved role. | Do not treat house linkage alone as an activation effect. |
+| `WEALTH_HOUSE_OCCUPANT` | Existing `relevanceType` when a period lord occupies a relevant Wealth house. Recorded houses map to the matching Wealth dimension. | Bounded positive linkage candidate from `WEALTH_DASHA_TIMING_001`; not an approved role. | Do not infer condition or role. |
+| `WEALTH_HOUSE_ASPECT` | Existing `relevanceType` for aspect to a relevant Wealth house. Recorded target houses map to the matching Wealth dimension. | Bounded positive linkage candidate from `WEALTH_DASHA_TIMING_001`; not an approved role. | Do not recalculate aspects or promote an effect. |
+| `WEALTH_LORD_ASPECT` | Existing `relevanceType` for aspect to a Wealth house lord. | Bounded positive linkage candidate from `WEALTH_DASHA_TIMING_001`; not an approved role. | The producer does not record the target Wealth house for this candidate; no per-dimension attribution is made from the reason text. |
 | `DASHA` evidence family | Existing conditional, neutral timing evidence. Its `strength` encodes period level (MD versus subperiod), not Wealth strength. | Existing timing rule ID is preserved; no role rule IDs are approved. | Timing-only evidence cannot be treated as complete per-planet activation. |
 | `SECOND_HOUSE/SECOND_LORD`, `ELEVENTH_HOUSE/ELEVENTH_LORD`, `NINTH_HOUSE/NINTH_LORD`, `FIFTH_HOUSE/FIFTH_LORD` | Existing Wealth evidence families map to Accumulation, Gains, Fortune, and Speculation dimensions. | Existing families may be listed as evidence-family candidates; role and required-family decisions remain pending. | No cross-dimension promotion. D2 remains unavailable. |
 
 The evaluator may append natural-significator wording only after actual chart linkage. This does not make the natural significator an independent linkage source. No Wealth per-planet role is approved in this draft; the Wealth catalogue currently has zero approved entries.
+
+The current producer does not expose a source-completeness signal. Consequently, an explicit candidate may be `LINKED`, but no candidate or no dimension-attributable house remains `NOT_ASSESSED`, never `NOT_LINKED`. Per-dimension source selection uses the recorded houses: 2 → Accumulation, 11 → Gains, 9 → Fortune, and 5 → Speculation.
 
 ## 4. Domain separation and applicability
 

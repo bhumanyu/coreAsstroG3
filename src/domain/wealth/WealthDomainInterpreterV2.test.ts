@@ -314,6 +314,11 @@ describe('WealthDomainInterpreterV2', () => {
     expect(legacy.perPlanetDashaAssessments).toBeDefined();
     expect(v2.conclusionData?.wealthFinalSynthesis)
       .toEqual(baselineV2.conclusionData?.wealthFinalSynthesis);
+    expect(v2.conclusionData?.currentActivation).toBe('INSUFFICIENT_DATA');
+    expect(v2.conclusionData?.accumulationDashaEffect).toBe('INSUFFICIENT_DATA');
+    expect(v2.conclusionData?.gainsDashaEffect).toBe('INSUFFICIENT_DATA');
+    expect(v2.conclusionData?.fortuneDashaEffect).toBe('INSUFFICIENT_DATA');
+    expect(v2.conclusionData?.speculationDashaEffect).toBe('INSUFFICIENT_DATA');
     expect(v2.domain).toBe('WEALTH');
     expect(v2.version).toBe('V2');
     expect(v2.conclusion.statement).not.toContain(legacy.conclusion.summary);

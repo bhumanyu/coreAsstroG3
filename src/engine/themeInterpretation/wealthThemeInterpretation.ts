@@ -450,7 +450,7 @@ export function interpretWealthTheme(
     context,
     sortedEvidence.flatMap(item =>
       item.ruleId === 'WEALTH_DASHA_TIMING_001' && item.timingEvidence
-        ? [item.timingEvidence]
+        ? [{ ...item.timingEvidence, evidenceId: item.id }]
         : []
     )
   );

@@ -624,6 +624,7 @@ describe('evaluateWealthPerPlanetDasha', () => {
   it('retains bounded legacy timing evidence without promoting it to activation', () => {
     const legacy: WealthDashaLegacyEvidence = {
       sourceRuleId: 'WEALTH_DASHA_TIMING_001',
+      sourceEvidenceId: 'WEALTH_TIMING_OCCURRENCE_1',
       timing: {
         dashaLevel: 'MAHADASHA',
         planet: Planet.JUPITER,
@@ -636,9 +637,112 @@ describe('evaluateWealthPerPlanetDasha', () => {
     expect(result[0].legacyTimingEvidence).toEqual([legacy]);
     expect(result[0].diagnostics).toContain('LEGACY_WEALTH_TIMING_EVIDENCE_IS_NOT_ACTIVATION');
     expect(result[0].diagnostics).not.toContain('WEALTH_DASHA_CATALOGUE_ENTRY_UNIMPLEMENTED');
+    expect(result[0].linkageAssessment.status).toBe('LINKED');
+    expect(result[0].linkageAssessment.candidates).toEqual([{
+      sourceRuleId: 'WEALTH_DASHA_TIMING_001',
+      sourceEvidenceId: 'WEALTH_TIMING_OCCURRENCE_1',
+      relevanceType: 'WEALTH_LORD',
+      houses: [2],
+      relevanceReason: 'Existing bounded linkage observation'
+    }]);
+    expect(result[0].dimensions.ACCUMULATION.linkageStatus).toBe('LINKED');
+    expect(result[0].dimensions.ACCUMULATION.evidence).toEqual([legacy]);
     expect(result[0].dimensions.ACCUMULATION.activationEffect).toBeNull();
+    expect(result[0].dimensions.GAINS.linkageStatus).toBe('NOT_ASSESSED');
+    expect(Object.isFrozen(result[0].linkageAssessment.candidates)).toBe(true);
     expect(result[1].legacyTimingEvidence).toHaveLength(0);
+    expect(Object.isFrozen(result[0].legacyTimingEvidence[0])).toBe(true);
+    expect(Object.isFrozen(result[0].legacyTimingEvidence[0].timing)).toBe(true);
+    expect(Object.isFrozen(result[0].legacyTimingEvidence[0].timing.houses)).toBe(true);
   });
+
+  it('isolates linkage observations and source provenance across Wealth dimensions', () => {
+    const dimensions = [
+      { dimension: 'ACCUMULATION', house: 2 },
+      { dimension: 'GAINS', house: 11 },
+      { dimension: 'FORTUNE', house: 9 },
+      { dimension: 'SPECULATION', house: 5 }
+    ] as const;
+    const evidence: readonly WealthDashaLegacyEvidence[] = dimensions.map(
+      ({ dimension, house }): WealthDashaLegacyEvidence => ({
+        sourceRuleId: 'WEALTH_DASHA_TIMING_001',
+        sourceEvidenceId: `WEALTH_TIMING_${dimension}`,
+        timing: {
+          dashaLevel: 'MAHADASHA' as const,
+          planet: Planet.JUPITER,
+          relevanceReason: `${dimension} linkage candidate`,
+          houses: [house],
+          relevanceType: 'WEALTH_HOUSE_ASPECT'
+        }
+      })
+    );
+    const [result] = evaluateWealthPerPlanetDasha([periods[0]], evidence);
+
+    expect(result.linkageAssessment.status).toBe('LINKED');
+    expect(result.linkageAssessment.candidates.map(candidate => candidate.sourceEvidenceId)).toEqual([
+      'WEALTH_TIMING_ACCUMULATION',
+      'WEALTH_TIMING_GAINS',
+      'WEALTH_TIMING_FORTUNE',
+      'WEALTH_TIMING_SPECULATION'
+    ]);
+    for (const { dimension, house } of dimensions) {
+      const dimensionAssessment = result.dimensions[dimension];
+      expect(dimensionAssessment.linkageStatus).toBe('LINKED');
+      expect(dimensionAssessment.evidence.map(item => item.sourceEvidenceId))
+        .toEqual([`WEALTH_TIMING_${dimension}`]);
+      expect(dimensionAssessment.evidence[0].timing.houses).toEqual([house]);
+      for (const otherDimension of dimensions.map(item => item.dimension)) {
+        if (otherDimension === dimension) continue;
+        expect(result.dimensions[otherDimension].evidence)
+          .not.toContainEqual(expect.objectContaining({ sourceEvidenceId: `WEALTH_TIMING_${dimension}` }));
+      }
+    }
+    expect(Object.isFrozen(result.dimensions.ACCUMULATION.evidence)).toBe(true);
+  });
+
+  it('does not infer NOT_LINKED when no completeness signal or candidate exists', () => {
+    const [result] = evaluateWealthPerPlanetDasha([periods[0]]);
+
+    expect(result.linkageAssessment.status).toBe('NOT_ASSESSED');
+    expect(result.linkageAssessment.diagnostics)
+      .toContain('WEALTH_DASHA_LINKAGE_SOURCE_COMPLETENESS_UNAVAILABLE');
+    expect(result.linkageAssessment.status).not.toBe('NOT_LINKED');
+    for (const dimension of Object.values(result.dimensions)) {
+      expect(dimension.linkageStatus).toBe('NOT_ASSESSED');
+      expect(dimension.linkageStatus).not.toBe('NOT_LINKED');
+    }
+  });
+
+  it.each([
+    ['WEALTH_LORD', [2], 'ACCUMULATION'],
+    ['WEALTH_HOUSE_OCCUPANT', [11], 'GAINS'],
+    ['WEALTH_HOUSE_ASPECT', [9], 'FORTUNE'],
+    ['WEALTH_LORD_ASPECT', [], undefined]
+  ] as const)(
+    'retains the %s candidate without inventing dimension attribution',
+    (relevanceType, houses, dimension) => {
+      const evidence: WealthDashaLegacyEvidence = {
+        sourceRuleId: 'WEALTH_DASHA_TIMING_001',
+        sourceEvidenceId: `SOURCE_${relevanceType}`,
+        timing: {
+          dashaLevel: 'MAHADASHA',
+          planet: Planet.JUPITER,
+          relevanceReason: 'Producer candidate',
+          houses,
+          relevanceType
+        }
+      };
+      const [result] = evaluateWealthPerPlanetDasha([periods[0]], [evidence]);
+
+      expect(result.linkageAssessment.status).toBe('LINKED');
+      expect(result.linkageAssessment.candidates[0].relevanceType).toBe(relevanceType);
+      for (const [dimensionKey, assessment] of Object.entries(result.dimensions)) {
+        expect(assessment.linkageStatus).toBe(
+          dimensionKey === dimension ? 'LINKED' : 'NOT_ASSESSED'
+        );
+      }
+    }
+  );
 
   it('does not synthesize missing intervals', () => {
     const period: WealthDashaCanonicalPeriod = {

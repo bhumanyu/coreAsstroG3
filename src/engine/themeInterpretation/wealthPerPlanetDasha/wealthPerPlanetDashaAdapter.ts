@@ -150,6 +150,11 @@ export interface WealthPerPlanetDashaContextEvaluation {
   readonly diagnostics: readonly string[];
 }
 
+export interface WealthDashaLegacyTimingInput extends ThemeTimingEvidence {
+  /** Existing evidence-row ID supplied by the producer; the adapter never creates one. */
+  readonly evidenceId?: string;
+}
+
 /**
  * Context adapter for the Wealth theme pipeline. The caller must pass the
  * canonical temporal-state Dasha interpretation via ThemeInterpretationContext.
@@ -157,12 +162,13 @@ export interface WealthPerPlanetDashaContextEvaluation {
  */
 export function evaluateWealthPerPlanetDashaFromContext(
   context: ThemeInterpretationContext,
-  legacyTimingEvidence: readonly ThemeTimingEvidence[] = []
+  legacyTimingEvidence: readonly WealthDashaLegacyTimingInput[] = []
 ): WealthPerPlanetDashaContextEvaluation {
   const adaptation = adaptWealthDashaCanonicalPeriods(context.dashaInterpretation);
-  const legacyEvidence: readonly WealthDashaLegacyEvidence[] = legacyTimingEvidence.map(timing =>
-    Object.freeze({
+  const legacyEvidence: readonly WealthDashaLegacyEvidence[] = legacyTimingEvidence.map(
+    ({ evidenceId, ...timing }) => Object.freeze({
       sourceRuleId: 'WEALTH_DASHA_TIMING_001' as const,
+      ...(evidenceId !== undefined ? { sourceEvidenceId: evidenceId } : {}),
       timing: Object.freeze({
         ...timing,
         houses: Object.freeze([...timing.houses])

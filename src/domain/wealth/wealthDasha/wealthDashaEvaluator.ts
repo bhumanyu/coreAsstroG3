@@ -3,6 +3,9 @@ import type {
   WealthDashaCanonicalPeriod,
   WealthDashaDimension,
   WealthDashaEvidenceRecord,
+  WealthDashaLinkageAssessment,
+  WealthDashaLinkageCandidate,
+  WealthDashaLinkageCandidateType,
   WealthDashaLegacyEvidence,
   WealthDashaCatalogueEntry,
   WealthDashaPeriodLevel,
@@ -10,6 +13,7 @@ import type {
   WealthPerPlanetDashaAssessment,
   WealthPerPlanetDashaDimensionAssessment
 } from './wealthDashaTypes';
+import { WEALTH_DIMENSION_HOUSES } from '../wealthTypes';
 import type { WealthDashaCatalogueApproval } from './wealthDashaCatalogue';
 import {
   WEALTH_PER_PLANET_DASHA_CATALOGUE,
@@ -24,6 +28,18 @@ const DIMENSIONS: readonly WealthDashaDimension[] = Object.freeze([
   'FORTUNE',
   'SPECULATION'
 ]);
+const LINKAGE_CANDIDATE_TYPES: ReadonlySet<string> = new Set([
+  'WEALTH_LORD',
+  'WEALTH_HOUSE_OCCUPANT',
+  'WEALTH_HOUSE_ASPECT',
+  'WEALTH_LORD_ASPECT'
+]);
+
+function isLinkageCandidateType(
+  value: string | undefined
+): value is WealthDashaLinkageCandidateType {
+  return value !== undefined && LINKAGE_CANDIDATE_TYPES.has(value);
+}
 
 export interface WealthPerPlanetDashaEvaluationOptions {
   readonly catalogue?: readonly WealthDashaCatalogueEntry[];
@@ -216,6 +232,8 @@ function assessDimension(
   dimension: WealthDashaDimension,
   period: WealthDashaCanonicalPeriod,
   evidence: readonly WealthDashaLegacyEvidence[],
+  linkageStatus: 'LINKED' | 'NOT_ASSESSED',
+  linkageDiagnostics: readonly string[],
   entries: readonly WealthDashaCatalogueEntry[],
   approvalRegistry: readonly WealthDashaCatalogueApproval[],
   ruleExecutions: readonly WealthDashaRuleExecution[],
@@ -253,7 +271,7 @@ function assessDimension(
   return Object.freeze({
     dimension,
     status,
-    linkageStatus: 'NOT_ASSESSED',
+    linkageStatus,
     roleStatus: 'NOT_ASSESSED',
     conditionStatus: 'NOT_ASSESSED',
     direction: 'UNAVAILABLE',
@@ -277,10 +295,61 @@ function assessDimension(
               ]),
       ...(hasDuplicateEvidenceId ? ['WEALTH_DASHA_DUPLICATE_EVIDENCE_ID'] : []),
       ...(hasPeriodIdentityMissing ? ['WEALTH_DASHA_PERIOD_IDENTITY_MISSING'] : []),
+      ...linkageDiagnostics,
       'WEALTH_DASHA_CONDITION_RULES_NOT_DEFINED',
       'WEALTH_DASHA_ACTIVATION_RULES_NOT_DEFINED'
     ])
   });
+}
+
+function getLinkageCandidates(
+  evidence: readonly WealthDashaLegacyEvidence[]
+): readonly WealthDashaLinkageCandidate[] {
+  return Object.freeze(
+    evidence.flatMap(item => {
+      const { relevanceType } = item.timing;
+      if (!isLinkageCandidateType(relevanceType)) return [];
+      return [
+        Object.freeze({
+          sourceRuleId: item.sourceRuleId,
+          ...(item.sourceEvidenceId !== undefined
+            ? { sourceEvidenceId: item.sourceEvidenceId }
+            : {}),
+          relevanceType,
+          houses: Object.freeze([...item.timing.houses]),
+          relevanceReason: item.timing.relevanceReason
+        })
+      ];
+    })
+  );
+}
+
+function freezeLegacyEvidence(
+  evidence: WealthDashaLegacyEvidence
+): WealthDashaLegacyEvidence {
+  return Object.freeze({
+    sourceRuleId: evidence.sourceRuleId,
+    ...(evidence.sourceEvidenceId !== undefined
+      ? { sourceEvidenceId: evidence.sourceEvidenceId }
+      : {}),
+    timing: Object.freeze({
+      ...evidence.timing,
+      houses: Object.freeze([...evidence.timing.houses])
+    })
+  });
+}
+
+function getDimensionEvidence(
+  dimension: WealthDashaDimension,
+  evidence: readonly WealthDashaLegacyEvidence[]
+): readonly WealthDashaLegacyEvidence[] {
+  const dimensionHouse = WEALTH_DIMENSION_HOUSES[dimension];
+  return Object.freeze(
+    evidence.filter(item =>
+      isLinkageCandidateType(item.timing.relevanceType) &&
+      item.timing.houses.includes(dimensionHouse)
+    )
+  );
 }
 
 function resolveOverallStatus(
@@ -298,7 +367,9 @@ function resolveOverallStatus(
  *
  * This layer consumes canonical periods and the existing bounded Wealth
  * timing observations. It does not calculate periods, infer roles, infer
- * condition/direction, or create activation effects. The production catalogue
+ * condition/direction, or create activation effects. Linkage is positive-only:
+ * explicit producer candidates are retained, while absence is NOT_ASSESSED
+ * because the producer does not report source completeness. The production catalogue
  * and approval registry are empty, so its dimensions remain NOT_ASSESSED.
  * An approved entry is IMPLEMENTED only when exactly one WealthDashaRuleExecution
  * record matches each of its rule IDs for this exact period identity (level,
@@ -322,8 +393,8 @@ function resolveOverallStatus(
  * ruleId/level/planet/periodId key are rejected as unimplemented with a
  * WEALTH_DASHA_DUPLICATE_EXECUTION diagnostic. A declaration without a
  * matching execution record is BLOCKED, and missing produced evidence is
- * NOT_ASSESSED. roleStatus remains NOT_ASSESSED
- * because no Wealth role/linkage evaluation exists yet; ASSESSED here means
+ * NOT_ASSESSED. roleStatus remains NOT_ASSESSED because no Wealth role
+ * evaluation exists yet; ASSESSED here means
  * verified execution coverage only, not proven Wealth activation.
  */
 export function evaluateWealthPerPlanetDasha(
@@ -334,28 +405,50 @@ export function evaluateWealthPerPlanetDasha(
   const catalogue = options.catalogue ?? WEALTH_PER_PLANET_DASHA_CATALOGUE;
   const approvalRegistry =
     options.approvalRegistry ?? WEALTH_PER_PLANET_DASHA_APPROVAL_REGISTRY;
+  const immutableLegacyEvidence = legacyEvidence.map(freezeLegacyEvidence);
   const results = periods.map(period => {
-    const evidenceForPeriod = legacyEvidence.filter(item =>
+    const evidenceForPeriod = immutableLegacyEvidence.filter(item =>
       item.timing.dashaLevel === period.level &&
       item.timing.planet === period.planet
     );
+    const linkageCandidates = getLinkageCandidates(evidenceForPeriod);
+    const linkageDiagnostics = Object.freeze(
+      linkageCandidates.length === 0
+        ? ['WEALTH_DASHA_LINKAGE_SOURCE_COMPLETENESS_UNAVAILABLE']
+        : []
+    );
+    const linkageAssessment: WealthDashaLinkageAssessment = Object.freeze({
+      status: linkageCandidates.length > 0 ? 'LINKED' : 'NOT_ASSESSED',
+      candidates: linkageCandidates,
+      diagnostics: linkageDiagnostics
+    });
     const dimensions = Object.fromEntries(
-      DIMENSIONS.map(dimension => [
-        dimension,
-        assessDimension(
+      DIMENSIONS.map(dimension => {
+        const dimensionEvidence = getDimensionEvidence(dimension, evidenceForPeriod);
+        const dimensionLinkageDiagnostics = Object.freeze(
+          dimensionEvidence.length === 0
+            ? ['WEALTH_DASHA_LINKAGE_SOURCE_COMPLETENESS_UNAVAILABLE']
+            : []
+        );
+        return [
           dimension,
-          period,
-          evidenceForPeriod,
-          catalogue.filter(entry => entry.dimension === dimension),
-          approvalRegistry,
-          options.ruleExecutions ?? [],
-          options.evidenceRecords
-        )
-      ])
+          assessDimension(
+            dimension,
+            period,
+            dimensionEvidence,
+            dimensionEvidence.length > 0 ? 'LINKED' : 'NOT_ASSESSED',
+            dimensionLinkageDiagnostics,
+            catalogue.filter(entry => entry.dimension === dimension),
+            approvalRegistry,
+            options.ruleExecutions ?? [],
+            options.evidenceRecords
+          )
+        ];
+      })
     ) as Record<WealthDashaDimension, WealthPerPlanetDashaDimensionAssessment>;
     const diagnostics = Array.from(new Set([
       ...Object.values(dimensions).flatMap(dimension => dimension.diagnostics),
-      ...(evidenceForPeriod.length > 0
+      ...(linkageCandidates.length > 0
         ? ['LEGACY_WEALTH_TIMING_EVIDENCE_IS_NOT_ACTIVATION']
         : ['NO_WEALTH_DASHA_LINKAGE_EVIDENCE'])
     ]));
@@ -365,6 +458,7 @@ export function evaluateWealthPerPlanetDasha(
       catalogueVersion: WEALTH_PER_PLANET_DASHA_CATALOGUE_VERSION,
       period: Object.freeze({ ...period }),
       status: resolveOverallStatus(dimensions),
+      linkageAssessment,
       dimensions: Object.freeze(dimensions),
       legacyTimingEvidence: Object.freeze([...evidenceForPeriod]),
       diagnostics: Object.freeze(diagnostics)
