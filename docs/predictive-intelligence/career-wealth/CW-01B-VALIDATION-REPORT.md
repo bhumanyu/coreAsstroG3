@@ -469,7 +469,7 @@ This follow-up distinguishes report identity, selected-node identity, per-level 
 ## 16. CW-01B PR-4 — selected-period integration hardening
 
 **Validation base HEAD:** `340dffd08c3a1393c75547b6aa3b2b2cb0ba632d`
-**Candidate commit SHA:** Not created; changes remain in the working tree. The candidate patch SHA is recorded below after the final diff is assembled.
+**Candidate commit SHA:** `6e740c86ef104cbfb6c15a71716383b00a147257`
 
 ### Audit and implementation disposition
 
@@ -481,7 +481,7 @@ This follow-up distinguishes report identity, selected-node identity, per-level 
 
 ### Regression coverage
 
-- Added the 12-case invalid selected-identity matrix, the seven-case optional-PD matrix, and six MD/AD/PD completeness combinations to `careerDashaIntegration.test.ts`.
+- Added the 12-case invalid selected-identity matrix, the seven-case optional-PD matrix, six MD/AD/PD completeness combinations, and independent per-level source-coverage matrices for relevance, condition, expression, and linkage to `careerDashaIntegration.test.ts`.
 - Added selected-ID separation and C9 evidence-reference assertions to `selectedCareerDashaActivation.test.ts`; retained current-path isolation assertions and verified the selected path does not inherit the current report verdict.
 - Updated the selected-period subsection in [CW-01-EVIDENCE-IDENTITY-AND-COMPLETENESS.md](CW-01-EVIDENCE-IDENTITY-AND-COMPLETENESS.md) with the seven contract points.
 
@@ -489,9 +489,10 @@ This follow-up distinguishes report identity, selected-node identity, per-level 
 
 | Validation | Result |
 |---|---|
-| Focused selected activation and integration tests | **EXECUTED — PASS:** 2 files, 181 tests. |
+| Focused selected activation and integration tests | **EXECUTED — PASS:** 2 files, 186 tests. |
+| Selected-path assessment source matrices | **EXECUTED — PASS:** 12 tests covering per-level source projection and selected-path trace/linkage mapping. |
 | Selected identity/evidence-reference regression | **EXECUTED — PASS:** 1 test; 65 skipped by test-name filter. |
-| Career Dasha suite | **EXECUTED — PASS:** `npx vitest run src/domain/career/careerDasha` — 9 files, 393 tests. |
+| Career Dasha suite | **EXECUTED — PASS:** `npx vitest run src/domain/career/careerDasha` — 9 files, 398 tests. |
 | Type-check | **EXECUTED — PASS:** `npx tsc --noEmit`, exit code 0. |
 | Diff hygiene | **EXECUTED — PASS:** `git diff --check`, exit code 0. |
 | Activation/hierarchy behavior changes | **NONE:** regression tests exercise existing outputs; production implementation is unchanged. |

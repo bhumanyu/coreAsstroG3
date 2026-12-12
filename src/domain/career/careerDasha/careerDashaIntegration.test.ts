@@ -16,6 +16,15 @@ import type {
 import type {
   CareerDashaCanonicalEvidence
 } from './careerDashaCanonicalTypes';
+import {
+  assessCareerDashaPeriod,
+  type CareerDashaPeriodAssessment
+} from './careerDashaPeriodAssessment';
+import type {
+  CareerDashaLinkageAssessment,
+  CareerLinkageEvidenceFamily,
+  CareerLinkageFamilyCoverage
+} from './careerDashaLinkageTypes';
 
 import type {
   SelectedPeriodActivationContext
@@ -38,13 +47,15 @@ import type {
 } from './careerDashaIntegration';
 
 import {
-  Planet
+  Planet,
+  Sign
 } from '../../../types';
 
 import type {
   DashaMahadashaInterpretation,
   DashaAntardashaInterpretation,
-  DashaPratyantardashaInterpretation
+  DashaPratyantardashaInterpretation,
+  DashaPlanetActivation
 } from '../../../engine/dashaInterpretation/dashaInterpretationTypes';
 
 import type {
@@ -678,20 +689,27 @@ function makeSelectedPeriodWithCanonicalPd(): SelectedPeriodActivationContext {
     pdStart,
     pdEnd
   );
+  const natal: DashaPlanetActivation = Object.freeze({
+    planet: Planet.MERCURY,
+    house: 1,
+    sign: Sign.ARIES,
+    ownedHouses: Object.freeze([]),
+    functionalRoles: Object.freeze([]),
+    castAspects: Object.freeze([]),
+    receivedAspects: Object.freeze([]),
+    yogaParticipation: Object.freeze([]),
+    houseEvidence: Object.freeze([]),
+    evidence: Object.freeze([])
+  });
   const pratyantardashaNode: DashaPratyantardashaInterpretation = Object.freeze({
     planet: Planet.MERCURY,
     start: pdStart,
     end: pdEnd,
     periodId: pdPeriodId,
     parentPeriodId: adPeriodId,
-    natal: Object.freeze({
-      planet: Planet.MERCURY,
-      dignity: 'OWN_SIGN' as any,
-      strength: 'STRONG' as any,
-      activation: 'ACTIVE' as any
-    } as any),
+    natal,
     evidence: Object.freeze([]),
-    confidence: 'HIGH' as any
+    confidence: 'HIGH'
   });
   const antardashaNode = selectedPeriod.antardashaNode;
   const pratyantardashaId = encodePratyantardashaId(
@@ -2281,8 +2299,30 @@ describe('C9 Dasha Integration', () => {
               ? 'PARTIAL'
               : 'UNAVAILABLE'
         );
+        const c5Coverage = (linkage?.familyCoverage ?? []).filter(item =>
+          item.family.startsWith('C5_')
+        );
+        const expectedRelevance = c5Coverage.length === 5 &&
+          c5Coverage.every(item => item.status === 'ASSESSED')
+          ? 'FULL'
+          : c5Coverage.length === 0 || c5Coverage.every(item => item.status === 'UNAVAILABLE')
+            ? 'UNAVAILABLE'
+            : 'PARTIAL';
+        expect(period.assessment.sourceCoverage.relevance).toBe(expectedRelevance);
+        expect(period.assessment.sourceCoverage.condition).toBe(
+          period.conditionAssessment ?? 'UNAVAILABLE'
+        );
+        expect(period.assessment.sourceCoverage.linkage).toBe(
+          linkage?.assessmentState ?? 'UNAVAILABLE'
+        );
         expect(period.assessment.linkageFamilyCoverage).toEqual(linkage?.familyCoverage ?? []);
       }
+      expect(new Set(selectedLevels.map(([, period]) =>
+        period.assessment.sourceCoverage.relevance
+      )).size).toBeGreaterThan(1);
+      expect(new Set(selectedLevels.map(([, period]) =>
+        period.assessment.sourceCoverage.linkage
+      )).size).toBeGreaterThan(1);
     });
 
     it('preserves canonical MD/AD/PD IDs and their exact parent chain', () => {
@@ -2528,6 +2568,19 @@ describe('C9 Dasha Integration', () => {
 
     describe('selected path assessment independence', () => {
       const levels = ['MD', 'AD', 'PD'] as const;
+      const completeness = ['FULL', 'PARTIAL', 'UNAVAILABLE'] as const;
+      const relevanceFamilies = [
+        'C5_LORDSHIP',
+        'C5_OCCUPANCY',
+        'C5_QUALIFIED_ASPECT',
+        'C5_YOGA',
+        'C5_NATURAL_KARAKA'
+      ] as const satisfies readonly CareerLinkageEvidenceFamily[];
+      const additionalLinkageFamilies = [
+        'C4_CAREER_RELATIONSHIP',
+        'C7_LORD_RELATIONSHIP',
+        'C8_EXPRESSION_CONTEXT'
+      ] as const satisfies readonly CareerLinkageEvidenceFamily[];
       const matrices = [
         ['FULL', 'PARTIAL', 'UNAVAILABLE'],
         ['UNAVAILABLE', 'FULL', 'PARTIAL'],
@@ -2584,6 +2637,140 @@ describe('C9 Dasha Integration', () => {
             expect(periods[index].assessment.sourceCoverage.condition).toBe(statuses[index]);
           }
         });
+
+      const makeFamilyCoverage = (
+        relevanceStatus: typeof completeness[number],
+        linkageStatus: 'FULL' | 'PARTIAL'
+      ): readonly CareerLinkageFamilyCoverage[] => Object.freeze(
+        [
+          ...relevanceFamilies.map((family, index) => Object.freeze({
+            family,
+            status: relevanceStatus === 'FULL'
+              ? 'ASSESSED' as const
+              : relevanceStatus === 'UNAVAILABLE'
+                ? 'UNAVAILABLE' as const
+                : index === 0
+                  ? 'INCONSISTENT' as const
+                  : 'ASSESSED' as const
+          })),
+          ...additionalLinkageFamilies.map((family, index) => Object.freeze({
+            family,
+            status: linkageStatus === 'PARTIAL' &&
+                relevanceStatus === 'FULL' &&
+                index === 0
+              ? 'INCONSISTENT' as const
+              : 'ASSESSED' as const
+          }))
+        ]
+      );
+
+      const makeLinkageAssessment = (
+        level: typeof levels[number],
+        status: typeof completeness[number],
+        familyCoverage: readonly CareerLinkageFamilyCoverage[]
+      ): CareerDashaLinkageAssessment => {
+        const base = {
+          level,
+          evidence: Object.freeze([]),
+          supportingEvidence: Object.freeze([]),
+          challengingEvidence: Object.freeze([]),
+          contextEvidence: Object.freeze([]),
+          familyCoverage,
+          diagnostics: Object.freeze([])
+        };
+        return status === 'FULL'
+          ? Object.freeze({ ...base, status: 'NOT_LINKED', assessmentState: 'FULL' })
+          : Object.freeze({ ...base, status: 'NOT_ASSESSED', assessmentState: status });
+      };
+
+      const makeTraceLevel = (
+        level: typeof levels[number],
+        status: typeof completeness[number]
+      ) => Object.freeze({
+        level,
+        contextResolved: true,
+        expressionAnalysisStatus: status === 'FULL'
+          ? 'EXECUTED' as const
+          : status === 'PARTIAL'
+            ? 'PARTIAL' as const
+            : 'FAILED' as const,
+        direction: 'SUPPORT' as const,
+        effect: 'ACTIVATES' as const
+      });
+
+      const dimensionCases: readonly {
+        readonly dimension: keyof CareerDashaPeriodAssessment['sourceCoverage'];
+        readonly statuses: readonly typeof completeness[number][];
+      }[] = [
+        { dimension: 'relevance', statuses: completeness },
+        { dimension: 'condition', statuses: completeness },
+        { dimension: 'expression', statuses: completeness },
+        { dimension: 'linkage', statuses: ['FULL', 'PARTIAL', 'FULL'] }
+      ];
+
+      it.each(dimensionCases)(
+        'projects $dimension coverage independently for MD/AD/PD',
+        ({ dimension, statuses }) => {
+          const periods = levels.map((level, index) => {
+            const expected = statuses[index];
+            const relevanceStatus = dimension === 'relevance' ? expected : 'FULL';
+            const conditionStatus = dimension === 'condition' ? expected : 'FULL';
+            const expressionStatus = dimension === 'expression' ? expected : 'FULL';
+            const relevanceLinkageStatus = dimension === 'relevance'
+              ? expected === 'FULL' ? 'FULL' : 'PARTIAL'
+              : 'FULL';
+            const linkageStatus = dimension === 'linkage'
+              ? expected === 'UNAVAILABLE' ? 'PARTIAL' : expected
+              : relevanceLinkageStatus;
+
+            return Object.freeze({
+              assessment: assessCareerDashaPeriod({
+                level,
+                conditionAssessment: conditionStatus,
+                diagnosticTraceLevel: makeTraceLevel(level, expressionStatus),
+                linkageAssessment: makeLinkageAssessment(
+                  level,
+                  linkageStatus,
+                  makeFamilyCoverage(relevanceStatus, linkageStatus)
+                )
+              })
+            });
+          });
+
+          periods.forEach((period, index) => {
+            expect(period.assessment.level).toBe(levels[index]);
+            expect(period.assessment.sourceCoverage[dimension]).toBe(statuses[index]);
+          });
+        }
+      );
+
+      it('uses only the selected level’s available expression diagnostic trace', () => {
+        const natal = makeMinimalNatal();
+        const result = buildSelectedCareerDashaCanonicalAnalysis({
+          ...makeInput({
+            natal: Object.freeze({
+              ...natal,
+              relevance: Object.freeze(natal.relevance.map(item => Object.freeze({
+                ...item,
+                relevance: item.planet === Planet.JUPITER ? 'PRIMARY' as const : 'NEUTRAL' as const
+              })))
+            }),
+            expression: Object.freeze({
+              ...makeMinimalExpression(),
+              analysisStatus: 'EXECUTED'
+            })
+          }),
+          selectedPeriod: makeSelectedPeriodWithCanonicalPd()
+        });
+
+        if (!result) {
+          throw new Error('Expected result to be defined');
+        }
+
+        expect(result.md.assessment.sourceCoverage.expression).toBe('UNAVAILABLE');
+        expect(result.ad.assessment.sourceCoverage.expression).toBe('FULL');
+        expect(result.pd.assessment.sourceCoverage.expression).toBe('UNAVAILABLE');
+      });
     });
 
     it.each([
