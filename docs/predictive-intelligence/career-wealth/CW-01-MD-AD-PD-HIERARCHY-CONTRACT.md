@@ -4,7 +4,7 @@
 **Status:** IMPLEMENTED — APPROVAL PENDING
 **Decision state:** Relationship-aware matrix frozen by CW01-DR-08; compatibility branches remain pending
 **Base SHA:** `bfc0ad07bbc8538caa80f6bc6079b9ebc4a77649`
-**Candidate SHA:** PENDING — implementation is uncommitted
+**Candidate SHA:** `da39177e22b3a798895b3332b824c78021e46725`
 **Prepared:** 2026-12-05
 
 This version supersedes the earlier strict MD-veto interpretation. MD governs the concurrent environment, AD has independent result-giving capacity, the MD–AD relationship qualifies AD delivery, and PD refines without erasing or manufacturing a result. The frozen relationship matrix and its status rules are recorded in [CW-01 Decision Record](CW-01-DECISION-RECORD.md), CW01-DR-08.

@@ -3,7 +3,8 @@
 **Status:** IMPLEMENTED — APPROVAL PENDING  
 **Base SHA:** `8f926f0524638c723dc9df88f261891a0f353161`  
 **Branch at reconnaissance:** `main`  
-**Candidate commit SHA:** `39330b28634e36f9b7d0931268ad8d3364d609dc`
+**CW-01E implementation commit SHA:** `39330b28634e36f9b7d0931268ad8d3364d609dc`
+**CW-01F candidate commit SHA:** `da39177e22b3a798895b3332b824c78021e46725`
 **Source/test patch SHA-1:** `d7f2d8167bf0ca7bd359656e7c400c7a3ef38d59`  
 **CW-01E criterion source:** Not present in the supplied brief or repository at the base revision
 
@@ -148,3 +149,63 @@ The full-suite count is 11 tests above the prior 403-test CW-01E run. No failure
 - Per-planet assessments are additive to the existing Wealth outputs. CW-05 continues to use its existing `WealthTimingSynthesis` inputs; no new role or activation semantics are forwarded to CW-05.
 - E01–E30 remain unverifiable until their authoritative criterion text is supplied.
 - The review follow-up candidate is committed at `39330b28634e36f9b7d0931268ad8d3364d609dc`; CI status for this SHA has not been checked.
+
+## 7. CW-01F audit and validation addendum
+
+**Baseline:** `0f8373c8da514fa3720129fdd61bcf6ecc135a78`
+**Candidate:** `da39177e22b3a798895b3332b824c78021e46725`
+**Approval status:** unchanged — IMPLEMENTED / APPROVAL PENDING.
+
+At reconnaissance, `HEAD` was exactly the requested baseline, it was an ancestor of itself, the worktree was clean, and no intervening commits touched `dashaHierarchy.ts`, `dashaRelationshipAssessment.ts`, `wealthReasoningHierarchy.ts`, or `careerReasoningHierarchy.ts`.
+
+### Contract-to-code matrix
+
+| Contract row / invariant | Implementing branch | Verification |
+|---|---|---|
+| §2.1 `DOES_NOT_ACTIVATE / SUPPORTS / Any PD` | `dashaHierarchy.ts`: non-activating MD + AD `SUPPORTS` branch | Exhaustive 6,561-case matrix; PD invariance across all nine effects |
+| §2.1 unapproved activating, partial, strong-support, non-activating, challenge, contradiction, and other AD rows | Non-activating-MD switch and fail-closed fallback | Exhaustive matrix; focused unapproved-row tests |
+| §2.1 unknown and insufficient AD states | Non-activating-MD unresolved branches | Exhaustive matrix |
+| §2.2 challenging MD + supportive AD with favourable / neutral relationship | Relationship-qualified bounded-AD branch and `concurrentChallenge` construction | Exhaustive matrix; all three supportive AD effects × all PD effects |
+| §2.2 challenging MD + supportive AD with adverse relationship | Adverse suppression branch | Exhaustive matrix; all three supportive AD effects × all PD effects |
+| §2.2 challenging MD + supportive AD with missing / insufficient / unassessed / unavailable / partial relationship | `relationshipStatus` mapping and unresolved preservation | Exhaustive matrix covering all nine relationship modes |
+| §2.2 challenging MD with non-supportive AD | AD-specific unresolved cases and unapproved-effect fallback | Exhaustive matrix; focused challenging-MD cases |
+| §2.3 unknown / insufficient MD and other MD effects without a frozen row | Early unresolved branches and generic unapproved fallback | Exhaustive matrix |
+| §4 result fields, exact source IDs, diagnostics, and subordinate preservation | `makeResult`, `preservedUnresolved`, `refinements` | Exhaustive field-by-field matrix; empty/multiple/repeated ID and frozen-object tests |
+| Relationship assessment identity and completeness mapping | `relationshipStatus` rejects planet mismatch first, then maps unavailable, partial/insufficient, unassessed, and complete positional classes | Exhaustive relationship-state matrix and existing relationship-assessment tests |
+
+The exhaustive resolver test covers all 9 `TimingActivationEffect` values for MD × AD × PD against the 9 specified relationship modes (6,561 combinations). It asserts original level effects and IDs, final effect/status, governing and dominant levels, relationship assessment, concurrent challenge, both refinements, and exact diagnostic codes.
+
+### Compatibility-baseline call-site audit
+
+| Call site / reference | Classification |
+|---|---|
+| `careerReasoningHierarchy.ts` compatibility branch | Was a canonical-path violation: `CareerDomainInterpreterV2` supplies canonical C9 per-level effects. The hierarchy now retains the legacy default for old direct callers, while `CareerDomainInterpreterV2` explicitly disables it. |
+| `wealthReasoningHierarchy.ts` dimension and top-level fallback branches | Legitimate legacy fallback when canonical per-planet assessments are omitted. `WealthDomainInterpreterV2` always supplies the evaluator's assessment array (including an empty array), so production uses the strict resolver. |
+| `dashaHierarchy.ts` option and compatibility implementation | Intentional opt-in legacy baseline; resolver itself remains unchanged. |
+| `dashaHierarchy.test.ts` compatibility cases | Explicit tests of the legacy option and strict-vs-compatibility distinction. |
+| `dashaHierarchyUtils.ts` and `dashaCareerHierarchy.ts` / `dashaWealthHierarchy.ts` | Deprecated compatibility projection uses the resolver without the baseline option; no opt-in. |
+| `careerDashaActivation.ts` and `selectedWealthDashaActivation.ts` | Canonical current and selected paths call the resolver without the baseline option; no opt-in. |
+| `aiContextFactory.ts`, `selectedPeriodSynthesis.ts`, `productAnalysisMapper.ts` | Projection/mapping only; no resolver invocation or compatibility-baseline option. |
+
+### Relationship completeness mapping
+
+| Relationship input | Resolver status |
+|---|---|
+| Assessment missing; completeness or positional class `UNAVAILABLE` | `UNAVAILABLE` (missing assessment also emits its unavailable diagnostic) |
+| Completeness `PARTIAL` or positional class `INSUFFICIENT_DATA` | `INSUFFICIENT_DATA` |
+| Positional class `UNASSESSED` | `NOT_ASSESSED` |
+| Complete positional class `FAVOURABLE`, `NEUTRAL`, or `ADVERSE` | `RESOLVED` |
+| Completeness outside the declared enum | `INSUFFICIENT_DATA` with `DASHA_HIERARCHY_RELATIONSHIP_COMPLETENESS_INVALID` |
+| MD/AD planet mismatch | `INSUFFICIENT_DATA` with `DASHA_RELATIONSHIP_IDENTITY_MISMATCH`, checked before status mapping |
+
+### Validation results
+
+| Command | Result |
+|---|---|
+| `npx vitest run src/domain/reasoning/dashaHierarchy.test.ts` | PASS — 1 file, 52 tests, exit code 0 |
+| `npx vitest run src/domain/career/CareerDomainInterpreterV2.test.ts src/domain/career/careerReasoningHierarchy.test.ts` | PASS — 2 files, 141 tests, exit code 0 |
+| `npx vitest run src/domain/reasoning src/domain/career/careerDasha src/domain/career/careerFinalSynthesis src/domain/wealth src/domain/career/canonicalCareerEvidenceMapper.test.ts` | PASS — 30 files, 1,427 tests, exit code 0 |
+| `npx tsc --noEmit` | PASS — exit code 0 |
+| `git diff --check` | PASS — exit code 0 |
+
+All requested suites passed against the candidate; no failures required baseline triage. No resolver decision rows, effect vocabulary, C11/CW-05 behavior, IDs, periods, scoring, or D2 semantics changed. The only production correction prevents the canonical Career interpreter from using the legacy baseline; legacy direct callers retain compatibility behavior. CI was not inspected for this candidate SHA.
