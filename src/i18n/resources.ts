@@ -2693,6 +2693,8 @@ export const resources = {
       kundliShort: 'Kundli',
       insightsShort: 'Insights',
       more: 'More',
+      explainThisResult: 'Explain This Result',
+      hideExplanation: 'Hide Explanation',
       closeMenu: 'Close navigation menu',
       openMenu: 'Open navigation menu',
       descriptions: {
@@ -5562,6 +5564,8 @@ export const resources = {
       kundliShort: 'कुंडली',
       insightsShort: 'जानकारियाँ',
       more: 'और',
+      explainThisResult: 'इस परिणाम को समझाएँ',
+      hideExplanation: 'व्याख्या छिपाएँ',
       closeMenu: 'नेविगेशन मेनू बंद करें',
       openMenu: 'नेविगेशन मेनू खोलें',
       descriptions: {

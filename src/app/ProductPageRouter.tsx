@@ -18,7 +18,6 @@ import { FullNatalReportView } from '../components/fullNatalReport/FullNatalRepo
 import { CareerPage } from '../pages/CareerPage';
 import { WealthPage } from '../pages/WealthPage';
 import { ReasoningPage } from '../pages/ReasoningPage';
-import { AiExplanationPage } from '../pages/AiExplanationPage';
 import { KundaliChart, getVargottamaPlanets } from '../components/KundaliChart';
 import { PlanetFactsTable } from '../components/PlanetFactsTable';
 import { LifeAnalysisLoading } from '../components/lifeAnalysis/LifeAnalysisLoading';
@@ -31,7 +30,6 @@ import { useTranslation } from 'react-i18next';
 import { HomePage } from '../components/home/HomePage';
 import { buildBirthContext } from './birthContext';
 import { NoChartEmptyState } from '../components/NoChartEmptyState';
-import { Breadcrumbs } from './routing/Breadcrumbs';
 import { evaluateRouteGuard, isDevBuild } from './routing/routeGuards';
 import { getRouteForPage } from './routing/routes';
 
@@ -103,15 +101,6 @@ export const ResearchToolsPanel: React.FC<{
     </div>
   );
 };
-
-const ResearchPageHeader: React.FC<{
-  page: AppPage;
-  onNavigate: (page: AppPage) => void;
-}> = ({ page, onNavigate }) => (
-  <div className="pb-4 mb-4 border-b border-slate-800">
-    <Breadcrumbs page={page} onNavigate={onNavigate} />
-  </div>
-);
 
 export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
   state,
@@ -211,17 +200,6 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
         />
       );
 
-    case 'ai':
-    case 'ai-explanation':
-      return (
-        <AiExplanationPage
-          state={state}
-          horoscope={horoscope}
-          lifeAnalysisState={effectiveLifeAnalysisState}
-          onRetry={onRetry}
-        />
-      );
-
     case 'detailed':
       if (!horoscope) {
         return <LifeAnalysisLoading />;
@@ -259,10 +237,6 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
       );
       return (
         <div className="space-y-6">
-          <ResearchPageHeader
-            page="horoscope"
-            onNavigate={onNavigate}
-          />
           <ResearchToolsPanel
             activePage={activePage}
             onNavigate={onNavigate}
@@ -373,10 +347,6 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
       }
       return (
         <div className="space-y-6">
-          <ResearchPageHeader
-            page="planets"
-            onNavigate={onNavigate}
-          />
           <ResearchToolsPanel
             activePage={activePage}
             onNavigate={onNavigate}
@@ -391,10 +361,6 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
       }
       return (
         <div className="space-y-6">
-          <ResearchPageHeader
-            page="transit"
-            onNavigate={onNavigate}
-          />
           <ResearchToolsPanel
             activePage={activePage}
             onNavigate={onNavigate}
@@ -411,10 +377,6 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
       }
       return (
         <div className="space-y-6">
-          <ResearchPageHeader
-            page="divisional"
-            onNavigate={onNavigate}
-          />
           <ResearchToolsPanel
             activePage={activePage}
             onNavigate={onNavigate}
@@ -428,10 +390,6 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
     case 'nakshatras':
       return (
         <div className="space-y-6">
-          <ResearchPageHeader
-            page="nakshatras"
-            onNavigate={onNavigate}
-          />
           <ResearchToolsPanel
             activePage={activePage}
             onNavigate={onNavigate}
@@ -445,10 +403,6 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
     case 'relationships':
       return (
         <div className="space-y-6">
-          <ResearchPageHeader
-            page="relationships"
-            onNavigate={onNavigate}
-          />
           <ResearchToolsPanel
             activePage={activePage}
             onNavigate={onNavigate}
@@ -462,10 +416,6 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
     case 'validator':
       return (
         <div className="space-y-6">
-          <ResearchPageHeader
-            page="validator"
-            onNavigate={onNavigate}
-          />
           <ResearchToolsPanel
             activePage={activePage}
             onNavigate={onNavigate}
