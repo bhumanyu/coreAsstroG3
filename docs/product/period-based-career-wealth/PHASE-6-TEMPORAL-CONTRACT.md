@@ -100,17 +100,37 @@ verbatim. State semantics:
 - `CANONICAL` — every emitted node carries a valid `periodId` and all AD/PD
   `parentPeriodId` chains resolve within their scope.
 - `LEGACY` — no node carries canonical identity; legacy reports remain
-  resolvable through legacy resolver IDs during migration.
+  resolvable through legacy resolver IDs during migration. `LEGACY` asserts
+  only identity compatibility, not report completeness (see
+  `reportCompleteness` below).
 - `INVALID` — some nodes carry identity but the tree is inconsistent
   (missing IDs, collisions, level collisions, unresolved parents, reported
   producer diagnostics) or unexpectedly incomplete.
+
+**Report completeness is a separate axis.** `validateDashaReportPeriodIdentity`
+additionally returns `reportCompleteness: 'COMPLETE' | 'INCOMPLETE'`, assessed
+independently of identity state. A report is `COMPLETE` only when it carries a
+real MD→AD→PD hierarchy (non-empty `mahadashas`; every MD has ≥1 AD; every AD
+has ≥1 PD) or declares `periodIdentityScope: 'PARTIAL'` with a structurally
+present node set. An empty `mahadashas` array, an absent hierarchy, or missing
+required levels resolve `INCOMPLETE` even when identity state is `LEGACY` —
+such reports must not be treated as valid `LEGACY` selection contexts.
 
 **Declared partial hierarchy.** `DashaInterpretationReport.periodIdentityScope`
 may be `'PARTIAL'` when a producer deliberately emits a subset of the
 MD→AD→PD hierarchy. The declaration distinguishes an intended partial
 report from a malformed one (e.g. MD/AD present but PD unexpectedly absent);
-it never relaxes `periodId`/`parentPeriodId` validation. Absent means
-`'FULL_TREE'`.
+it never relaxes `periodId`/`parentPeriodId` validation, and a
+declared-partial report with broken parent chains is still `INVALID`.
+Absent means `'FULL_TREE'`.
+
+`'PARTIAL'` is a **producer trust declaration, not a consumer option**. Only
+producer code that deliberately emits a subset may set it; consumers,
+adapters, and hand-built or foreign reports must never set it to make a
+malformed hierarchy pass validation. There is no producer-side marker
+gating the field today — the documentation constraint plus the existing
+broken-identity rejection (`INVALID` on unresolved parent chains, missing
+IDs, and collisions) is the enforced boundary.
 
 **Canonical validation boundaries.** The shared validator is called at every
 canonical boundary: `resolveFutureDasha` (via
@@ -137,4 +157,7 @@ Declared partial hierarchies that emit a subset are marked
 `CanonicalDashaPeriodId`, which admits only `DASHA:V1` producer identities.
 The evaluator additionally enforces `isCanonicalDashaPeriodId` at runtime, so
 legacy resolver IDs are never accepted as evidence provenance even via
-unsafe casts.
+unsafe casts. `isCanonicalDashaPeriodId` validates the complete canonical
+format — `DASHA:V1` prefix, a supported `DashaPeriodLevel`, a valid `Planet`
+identifier, two parseable ISO timestamps, and start strictly before end —
+shared by every boundary that consumes canonical IDs.

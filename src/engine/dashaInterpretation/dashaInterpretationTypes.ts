@@ -246,10 +246,16 @@ export interface DashaInterpretationReport {
    * Declares whether the report's period hierarchy is the complete canonical
    * MD→AD→PD tree or an intentionally partial projection. Absent means
    * 'FULL_TREE' (the canonical producer always emits the full tree).
-   * 'PARTIAL' must only be set by producers that deliberately emit a subset;
-   * it distinguishes a declared partial hierarchy from a malformed one and
-   * never relaxes periodId/parentPeriodId validation. `current`/`activePeriods`
-   * are always validated as the declared active-chain projection regardless.
+   *
+   * TRUST DECLARATION — producer code only. `'PARTIAL'` asserts "this
+   * subset is intentional"; it is not a consumer option and must never be
+   * set by consumers, adapters, or hand-built/foreign reports to make a
+   * malformed hierarchy pass validation. Only producer code that
+   * deliberately emits a subset may declare it; it distinguishes a declared
+   * partial hierarchy from a malformed one and never relaxes
+   * periodId/parentPeriodId validation — a declared-partial report with
+   * broken parent chains is still INVALID. `current`/`activePeriods` are
+   * always validated as the declared active-chain projection regardless.
    */
   readonly periodIdentityScope?: 'FULL_TREE' | 'PARTIAL';
 }

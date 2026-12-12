@@ -2,9 +2,11 @@ import { describe, it, expect } from 'vitest';
 import { calculateVimshottari } from './vimshottari';
 import type { VimshottariTimeline } from './vimshottari';
 import {
+  asCanonicalDashaPeriodId,
   buildDashaPeriodId,
   collectDashaPeriodIdDiagnostics,
-  DASHA_ID_COLLISION_CODE
+  DASHA_ID_COLLISION_CODE,
+  isCanonicalDashaPeriodId
 } from './dashaPeriodIdentity';
 import { Planet } from '../../types';
 
@@ -462,6 +464,70 @@ describe('Canonical Dasha Period Identity', () => {
       for (const id of flattenIds(clipped)) {
         expect(fullIds.has(id)).toBe(true);
       }
+    });
+  });
+
+  describe('isCanonicalDashaPeriodId full-format validation', () => {
+    const validId = buildDashaPeriodId(
+      'MAHADASHA', Planet.SUN, '2000-01-01T00:00:00.000Z', '2006-01-01T00:00:00.000Z'
+    );
+
+    it('accepts a minted canonical ID and narrows it via asCanonicalDashaPeriodId', () => {
+      expect(isCanonicalDashaPeriodId(validId)).toBe(true);
+      expect(asCanonicalDashaPeriodId(validId)).toBe(validId);
+      // Equivalent instants with explicit offsets remain valid; the ID is
+      // never normalized.
+      expect(isCanonicalDashaPeriodId(
+        'DASHA:V1:ANTARDASHA:VENUS:2020-01-01T05:30:00+05:30:2022-01-01T05:30:00+05:30'
+      )).toBe(true);
+    });
+
+    it('rejects non-strings, legacy resolver IDs, and prefix-only values', () => {
+      expect(isCanonicalDashaPeriodId(undefined)).toBe(false);
+      expect(isCanonicalDashaPeriodId(null)).toBe(false);
+      expect(isCanonicalDashaPeriodId(42)).toBe(false);
+      expect(isCanonicalDashaPeriodId('v2|VIMSHOTTARI|md|SUN|2000-01-01T00:00:00.000Z|2006-01-01T00:00:00.000Z')).toBe(false);
+      expect(isCanonicalDashaPeriodId('DASHA:V1:')).toBe(false);
+      expect(isCanonicalDashaPeriodId('DASHA:V1:INVALID')).toBe(false);
+      expect(isCanonicalDashaPeriodId('DASHA:V2:MAHADASHA:SUN:2000-01-01T00:00:00.000Z:2006-01-01T00:00:00.000Z')).toBe(false);
+    });
+
+    it('rejects unsupported levels and unknown planets', () => {
+      expect(isCanonicalDashaPeriodId(
+        'DASHA:V1:SOOKSHMA:KETU:2000-01-01T00:00:00.000Z:2006-01-01T00:00:00.000Z'
+      )).toBe(false);
+      expect(isCanonicalDashaPeriodId(
+        'DASHA:V1:MAHADASHA:PLUTO:2000-01-01T00:00:00.000Z:2006-01-01T00:00:00.000Z'
+      )).toBe(false);
+      expect(isCanonicalDashaPeriodId(
+        'DASHA:V1:MAHADASHA::2000-01-01T00:00:00.000Z:2006-01-01T00:00:00.000Z'
+      )).toBe(false);
+    });
+
+    it('rejects malformed or missing timestamps', () => {
+      expect(isCanonicalDashaPeriodId(
+        'DASHA:V1:MAHADASHA:SUN:not-a-date:2006-01-01T00:00:00.000Z'
+      )).toBe(false);
+      expect(isCanonicalDashaPeriodId(
+        'DASHA:V1:MAHADASHA:SUN:2000-01-01:2006-01-01'
+      )).toBe(false);
+      expect(isCanonicalDashaPeriodId(
+        'DASHA:V1:MAHADASHA:SUN:2000-13-01T00:00:00.000Z:2006-01-01T00:00:00.000Z'
+      )).toBe(false);
+      expect(isCanonicalDashaPeriodId(
+        'DASHA:V1:MAHADASHA:SUN:2000-01-01T00:00:00.000Z'
+      )).toBe(false);
+      // Trailing segments are not silently ignored.
+      expect(isCanonicalDashaPeriodId(`${validId}:extra`)).toBe(false);
+    });
+
+    it('rejects start >= end', () => {
+      expect(isCanonicalDashaPeriodId(
+        'DASHA:V1:MAHADASHA:SUN:2006-01-01T00:00:00.000Z:2000-01-01T00:00:00.000Z'
+      )).toBe(false);
+      expect(isCanonicalDashaPeriodId(
+        'DASHA:V1:MAHADASHA:SUN:2000-01-01T00:00:00.000Z:2000-01-01T00:00:00.000Z'
+      )).toBe(false);
     });
   });
 });

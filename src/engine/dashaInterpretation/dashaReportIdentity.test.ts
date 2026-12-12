@@ -167,4 +167,75 @@ describe('validateDashaReportPeriodIdentity', () => {
       code: 'DASHA_ID_COLLISION'
     }));
   });
+
+  describe('reportCompleteness (independent of identity state)', () => {
+    it('marks an absent report INCOMPLETE while identity state stays LEGACY', () => {
+      for (const report of [null, undefined, {} as DashaInterpretationReport]) {
+        const validation = validateDashaReportPeriodIdentity(report);
+        expect(validation.state).toBe('LEGACY');
+        expect(validation.reportCompleteness).toBe('INCOMPLETE');
+      }
+    });
+
+    it('marks an empty mahadashas array INCOMPLETE', () => {
+      const validation = validateDashaReportPeriodIdentity(reportWith({ mahadashas: [] }));
+      expect(validation.state).toBe('LEGACY');
+      expect(validation.reportCompleteness).toBe('INCOMPLETE');
+    });
+
+    it('marks a report whose hierarchy is absent INCOMPLETE', () => {
+      const validation = validateDashaReportPeriodIdentity(
+        { system: DashaSystem.VIMSHOTTARI } as unknown as DashaInterpretationReport
+      );
+      expect(validation.state).toBe('LEGACY');
+      expect(validation.reportCompleteness).toBe('INCOMPLETE');
+    });
+
+    it('marks a complete legacy hierarchy without an active chain COMPLETE', () => {
+      const legacy = reportWith({
+        mahadashas: [
+          { antardashas: [{ pratyantardashas: [{}] }] } as unknown as DashaMahadashaInterpretation
+        ]
+      });
+      const validation = validateDashaReportPeriodIdentity(legacy);
+      expect(validation.state).toBe('LEGACY');
+      expect(validation.reportCompleteness).toBe('COMPLETE');
+    });
+
+    it('marks a canonical report COMPLETE', () => {
+      const validation = validateDashaReportPeriodIdentity(reportWith());
+      expect(validation.state).toBe('CANONICAL');
+      expect(validation.reportCompleteness).toBe('COMPLETE');
+    });
+
+    it('marks a legacy report missing required levels INCOMPLETE', () => {
+      const missingAntardasha = reportWith({
+        mahadashas: [{ antardashas: [] } as unknown as DashaMahadashaInterpretation]
+      });
+      expect(validateDashaReportPeriodIdentity(missingAntardasha)).toMatchObject({
+        state: 'LEGACY',
+        reportCompleteness: 'INCOMPLETE'
+      });
+
+      const missingPratyantardasha = reportWith({
+        mahadashas: [
+          { antardashas: [{ pratyantardashas: [] }] } as unknown as DashaMahadashaInterpretation
+        ]
+      });
+      expect(validateDashaReportPeriodIdentity(missingPratyantardasha)).toMatchObject({
+        state: 'LEGACY',
+        reportCompleteness: 'INCOMPLETE'
+      });
+    });
+
+    it('marks a declared-partial report COMPLETE when its node set is present', () => {
+      const partial = reportWith({
+        periodIdentityScope: 'PARTIAL',
+        mahadashas: [mdNode(MD_ID, [adNode(AD_ID, MD_ID, [])])]
+      });
+      const validation = validateDashaReportPeriodIdentity(partial);
+      expect(validation.state).toBe('CANONICAL');
+      expect(validation.reportCompleteness).toBe('COMPLETE');
+    });
+  });
 });

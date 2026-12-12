@@ -1,3 +1,5 @@
+import { Planet } from '../../types';
+
 /**
  * Canonical Dasha Period Identity (DASHA:V1).
  *
@@ -136,12 +138,72 @@ export type CanonicalDashaPeriodId = string & {
 };
 
 /**
+ * ISO-8601 instant shape accepted inside a canonical period ID. The minted
+ * format always carries a timezone designator; offsets are accepted so
+ * equivalent instants remain valid, but the value is never normalized.
+ */
+const CANONICAL_ID_INSTANT_PATTERN =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})$/;
+
+let canonicalPlanetIds: ReadonlySet<string> | undefined;
+
+/**
+ * Lazily resolved set of valid `Planet` identifiers. Resolved on first use
+ * (not at module load) so this module stays safe inside the existing
+ * types ↔ engine import cycle.
+ */
+function planetIdentifierSet(): ReadonlySet<string> {
+  if (canonicalPlanetIds === undefined) {
+    canonicalPlanetIds = new Set(Object.values(Planet) as string[]);
+  }
+  return canonicalPlanetIds;
+}
+
+function isCanonicalIdInstant(value: string): boolean {
+  return CANONICAL_ID_INSTANT_PATTERN.test(value) && Number.isFinite(Date.parse(value));
+}
+
+/**
  * Returns true when `value` is a canonical DASHA:V1 period identity string.
  * Legacy resolver IDs (e.g. `v2|VIMSHOTTARI|md|...`) are NOT canonical IDs;
  * consumers must keep the two identity systems distinguishable.
+ *
+ * Full-format validation only — the complete canonical shape is enforced:
+ * `DASHA:V1:{LEVEL}:{PLANET}:{startISO}:{endISO}` where LEVEL is a supported
+ * `DashaPeriodLevel`, PLANET is a valid `Planet` identifier, both timestamps
+ * are parseable ISO instants, and start is strictly before end. This is a
+ * validation boundary shared by every consumer (Wealth evaluator, selection
+ * resolvers, future producers); it never recalculates or normalizes the ID.
  */
 export function isCanonicalDashaPeriodId(value: unknown): value is CanonicalDashaPeriodId {
-  return typeof value === 'string' && value.startsWith(`${DASHA_PERIOD_ID_PREFIX}:`);
+  if (typeof value !== 'string') return false;
+  const prefix = `${DASHA_PERIOD_ID_PREFIX}:`;
+  if (!value.startsWith(prefix)) return false;
+
+  const body = value.slice(prefix.length);
+  const levelEnd = body.indexOf(':');
+  if (levelEnd <= 0) return false;
+  const level = body.slice(0, levelEnd);
+  if (!LEVEL_ORDER.includes(level as DashaPeriodLevel)) return false;
+
+  const rest = body.slice(levelEnd + 1);
+  const planetEnd = rest.indexOf(':');
+  if (planetEnd <= 0) return false;
+  const planet = rest.slice(0, planetEnd);
+  if (!planetIdentifierSet().has(planet)) return false;
+
+  // ISO instants contain ':' in their time component, so the two embedded
+  // timestamps are separated by the ':' that precedes the second instant's
+  // YYYY-MM-DDT date — the only position matching this pattern inside a
+  // well-formed ID body.
+  const timestamps = rest.slice(planetEnd + 1);
+  const separator = timestamps.search(/:\d{4}-\d{2}-\d{2}T/);
+  if (separator <= 0 || separator === timestamps.length - 1) return false;
+  const start = timestamps.slice(0, separator);
+  const end = timestamps.slice(separator + 1);
+  if (!isCanonicalIdInstant(start) || !isCanonicalIdInstant(end)) return false;
+
+  return Date.parse(start) < Date.parse(end);
 }
 
 /**

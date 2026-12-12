@@ -16,12 +16,23 @@ import {
 export type { DashaReportIdentityState };
 
 /**
- * Result of the centralized full-tree period-identity validation: the
- * explicit report identity state plus every diagnostic collected across all
- * consistency scopes (canonical MD→AD→PD tree and declared active-chain
- * projections).
+ * Report completeness, assessed independently of canonical period identity.
+ * `LEGACY` identity state only means "no node carries canonical IDs" — it
+ * does NOT imply the report is a real, structurally complete hierarchy.
+ * Consumers resolving a selection or evaluation context must treat
+ * `INCOMPLETE` reports as non-resolvable regardless of identity state.
  */
-export interface DashaReportIdentityValidation extends DashaPeriodIdentityAssessment {}
+export type DashaReportCompleteness = 'COMPLETE' | 'INCOMPLETE';
+
+/**
+ * Result of the centralized full-tree period-identity validation: the
+ * explicit report identity state, the independent report-completeness
+ * verdict, and every diagnostic collected across all consistency scopes
+ * (canonical MD→AD→PD tree and declared active-chain projections).
+ */
+export interface DashaReportIdentityValidation extends DashaPeriodIdentityAssessment {
+  readonly reportCompleteness: DashaReportCompleteness;
+}
 
 function pushPeriodEntry(
   entries: PeriodIdBearing[],
@@ -157,32 +168,78 @@ function activeChainScope(
 }
 
 /**
+ * Report completeness is a separate axis from identity state. A report is
+ * COMPLETE only when it carries a real MD→AD→PD hierarchy: a non-empty
+ * `mahadashas` array of nodes where every MD has at least one AD and every
+ * AD at least one PD (mirroring the scope-level `incompleteChildren` gaps).
+ * A producer-declared `periodIdentityScope: 'PARTIAL'` hierarchy is
+ * complete as declared — only the emitted node set must be structurally
+ * present. Absent/empty `mahadashas`, non-object nodes, or missing required
+ * levels are INCOMPLETE even when identity state resolves LEGACY.
+ */
+function assessDashaReportCompleteness(
+  report: DashaInterpretationReport | null | undefined
+): DashaReportCompleteness {
+  if (!report || typeof report !== 'object') return 'INCOMPLETE';
+  const mahadashas: unknown = report.mahadashas;
+  if (!Array.isArray(mahadashas) || mahadashas.length === 0) return 'INCOMPLETE';
+
+  const isNode = (node: unknown): boolean => node !== null && typeof node === 'object';
+  if (report.periodIdentityScope === 'PARTIAL') {
+    return mahadashas.every(isNode) ? 'COMPLETE' : 'INCOMPLETE';
+  }
+
+  for (const md of mahadashas) {
+    if (!isNode(md)) return 'INCOMPLETE';
+    const antardashas = Array.isArray(md.antardashas) ? md.antardashas : [];
+    if (antardashas.length === 0) return 'INCOMPLETE';
+    for (const ad of antardashas) {
+      if (!isNode(ad)) return 'INCOMPLETE';
+      const pratyantardashas = Array.isArray(ad.pratyantardashas) ? ad.pratyantardashas : [];
+      if (pratyantardashas.length === 0 || !pratyantardashas.every(isNode)) {
+        return 'INCOMPLETE';
+      }
+    }
+  }
+  return 'COMPLETE';
+}
+
+/**
  * Centralized full-tree validation boundary for DashaInterpretationReport.
  * Walks every MD/AD/PD node in `mahadashas` plus the `current`/
- * `activePeriods` projections and returns the explicit identity state and
- * all diagnostics. Replaces per-consumer partial identity checks; consumers
- * must gate on `state`, never on the absence of `periodIdDiagnostics`.
+ * `activePeriods` projections and returns the explicit identity state, the
+ * independent report-completeness verdict, and all diagnostics. Replaces
+ * per-consumer partial identity checks; consumers must gate on `state` and
+ * `reportCompleteness`, never on the absence of `periodIdDiagnostics`.
  */
 export function validateDashaReportPeriodIdentity(
   report: DashaInterpretationReport | null | undefined
 ): DashaReportIdentityValidation {
+  const reportCompleteness = assessDashaReportCompleteness(report);
+  let assessment: DashaPeriodIdentityAssessment;
   if (!report || typeof report !== 'object') {
-    return assessDashaPeriodIdentityScopes([]);
+    assessment = assessDashaPeriodIdentityScopes([]);
+  } else {
+    const declaredPartial = report.periodIdentityScope === 'PARTIAL';
+    const scopes: DashaPeriodIdentityScopeInput[] = [mahadashaTreeScope(report)];
+
+    const current = report.current;
+    const activePeriods = report.activePeriods;
+    if (current && typeof current === 'object') {
+      scopes.push(activeChainScope(current, 'ACTIVE_CURRENT', declaredPartial));
+    }
+    if (activePeriods && typeof activePeriods === 'object' && activePeriods !== current) {
+      scopes.push(activeChainScope(activePeriods, 'ACTIVE_PERIODS', declaredPartial));
+    }
+
+    assessment = assessDashaPeriodIdentityScopes(scopes);
   }
 
-  const declaredPartial = report.periodIdentityScope === 'PARTIAL';
-  const scopes: DashaPeriodIdentityScopeInput[] = [mahadashaTreeScope(report)];
-
-  const current = report.current;
-  const activePeriods = report.activePeriods;
-  if (current && typeof current === 'object') {
-    scopes.push(activeChainScope(current, 'ACTIVE_CURRENT', declaredPartial));
-  }
-  if (activePeriods && typeof activePeriods === 'object' && activePeriods !== current) {
-    scopes.push(activeChainScope(activePeriods, 'ACTIVE_PERIODS', declaredPartial));
-  }
-
-  return assessDashaPeriodIdentityScopes(scopes);
+  return Object.freeze({
+    state: assessment.state,
+    diagnostics: assessment.diagnostics,
+    reportCompleteness
+  });
 }
 
 /** Convenience accessor for consumers that only need the identity state. */
