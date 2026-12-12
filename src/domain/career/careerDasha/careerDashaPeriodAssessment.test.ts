@@ -3,6 +3,7 @@ import type {
   CareerDashaActivationDiagnosticTrace,
   CareerDashaActivationLevel
 } from './careerDashaActivationTypes';
+import type { CareerPlanetaryConditionAssessment } from '../careerPlanetaryCondition';
 import type {
   CareerDashaLinkageAssessment,
   CareerLinkageEvidenceFamily,
@@ -101,6 +102,21 @@ describe('assessCareerDashaPeriod', () => {
     });
   });
 
+  it('treats a single inconsistent C5 family as PARTIAL relevance coverage', () => {
+    const familyCoverage = makeCoverage('ASSESSED').map((item, index) =>
+      Object.freeze(index === 0 ? { ...item, status: 'INCONSISTENT' as const } : item)
+    );
+    const result = assessCareerDashaPeriod({
+      level: 'AD',
+      conditionAssessment: 'FULL',
+      diagnosticTraceLevel: makeTraceLevel('AD', 'EXECUTED'),
+      linkageAssessment: makeLinkageAssessment('FULL', familyCoverage)
+    });
+
+    expect(result.sourceCoverage.relevance).toBe('PARTIAL');
+    expect(result.completeness).toBe('PARTIAL');
+  });
+
   it('returns UNAVAILABLE when every source is unavailable', () => {
     const result = assessCareerDashaPeriod({
       level: 'PD',
@@ -133,6 +149,43 @@ describe('assessCareerDashaPeriod', () => {
     expect(noSources.sourceCoverage.relevance).toBe('UNAVAILABLE');
     expect(partialC5.sourceCoverage.relevance).toBe('PARTIAL');
     expect(partialC5.completeness).toBe('PARTIAL');
+  });
+
+  it('treats conflicting duplicate C5 family entries as inconsistent and partial', () => {
+    const familyCoverage = [
+      ...makeCoverage('ASSESSED'),
+      Object.freeze({ family: 'C5_LORDSHIP' as const, status: 'UNAVAILABLE' as const })
+    ];
+    const result = assessCareerDashaPeriod({
+      level: 'MD',
+      conditionAssessment: 'FULL',
+      diagnosticTraceLevel: makeTraceLevel('MD', 'EXECUTED'),
+      linkageAssessment: makeLinkageAssessment('FULL', familyCoverage)
+    });
+
+    expect(result.sourceCoverage.relevance).toBe('PARTIAL');
+    expect(result.completeness).toBe('PARTIAL');
+    expect(result.diagnostics).toContain('CAREER_ASSESSMENT_FAMILY_COVERAGE_CONFLICT');
+  });
+
+  it('maps malformed condition and linkage statuses to UNAVAILABLE with diagnostics', () => {
+    const linkageAssessment = Object.freeze({
+      ...makeLinkageAssessment('FULL'),
+      assessmentState: 'BROKEN'
+    }) as unknown as CareerDashaLinkageAssessment;
+    const result = assessCareerDashaPeriod({
+      level: 'MD',
+      conditionAssessment: 'BROKEN' as CareerPlanetaryConditionAssessment,
+      diagnosticTraceLevel: makeTraceLevel('MD', 'EXECUTED'),
+      linkageAssessment
+    });
+
+    expect(result.sourceCoverage.condition).toBe('UNAVAILABLE');
+    expect(result.sourceCoverage.linkage).toBe('UNAVAILABLE');
+    expect(result.diagnostics).toEqual(expect.arrayContaining([
+      'CAREER_ASSESSMENT_CONDITION_STATUS_INVALID',
+      'CAREER_ASSESSMENT_LINKAGE_STATUS_INVALID'
+    ]));
   });
 
   it.each(

@@ -3542,12 +3542,21 @@ describe('CareerDomainInterpreterV2', () => {
       expect(canonicalC11.evidenceIds).toEqual(GOLDEN_C11_BASELINE.canonicalC11Synthesis.evidenceIds);
       expect(canonicalC11.confidenceCoverage).toEqual(GOLDEN_C11_BASELINE.canonicalC11Synthesis.confidenceCoverage);
       expect(canonicalC11.confidenceReasons).toEqual(GOLDEN_C11_BASELINE.canonicalC11Synthesis.confidenceReasons);
-      const nonDashaIds = (ids: readonly string[]) => ids.filter(id => !/^(MD|AD|PD):/.test(id));
-      expect(nonDashaIds(canonicalC11.sourceIds)).toEqual(
-        nonDashaIds(GOLDEN_C11_BASELINE.canonicalC11Synthesis.sourceIds)
+      const dashaSourceIds = new Set(
+        v2.conclusionData?.internalArtifacts?.canonicalDashaAnalysis?.evidence
+          .flatMap((evidence: { readonly sourceIds: readonly string[] }) => evidence.sourceIds) ?? []
       );
-      expect(nonDashaIds(canonicalC11.ruleIds)).toEqual(
-        nonDashaIds(GOLDEN_C11_BASELINE.canonicalC11Synthesis.ruleIds)
+      const nonDashaSourceIds = (ids: readonly string[]) => ids.filter(
+        id => !/^(MD|AD|PD):/.test(id) && !dashaSourceIds.has(id)
+      );
+      expect(nonDashaSourceIds(canonicalC11.sourceIds)).toEqual(
+        nonDashaSourceIds(GOLDEN_C11_BASELINE.canonicalC11Synthesis.sourceIds)
+      );
+      const nonDashaRuleIds = (ids: readonly string[]) => ids.filter(
+        id => !/^(MD|AD|PD):/.test(id)
+      );
+      expect(nonDashaRuleIds(canonicalC11.ruleIds)).toEqual(
+        nonDashaRuleIds(GOLDEN_C11_BASELINE.canonicalC11Synthesis.ruleIds)
       );
       expect(v2.conclusionData?.canonicalCareerFinalSynthesis).toMatchObject({
         finalDirection: GOLDEN_C11_BASELINE.canonicalC11Synthesis.finalDirection,

@@ -66,6 +66,27 @@ import {
   Planet
 } from '../../types';
 
+function makeFullyAssessedPeriod(level: 'MD' | 'AD' | 'PD') {
+  const assessment = assessCareerDashaPeriod({ level });
+  return Object.freeze({
+    ...assessment,
+    completeness: 'FULL' as const,
+    linkageFamilyCoverage: Object.freeze([
+      { family: 'C5_LORDSHIP' as const, status: 'ASSESSED' as const },
+      { family: 'C5_OCCUPANCY' as const, status: 'ASSESSED' as const },
+      { family: 'C5_QUALIFIED_ASPECT' as const, status: 'ASSESSED' as const },
+      { family: 'C5_YOGA' as const, status: 'ASSESSED' as const },
+      { family: 'C5_NATURAL_KARAKA' as const, status: 'ASSESSED' as const }
+    ]),
+    sourceCoverage: Object.freeze({
+      relevance: 'FULL' as const,
+      condition: 'FULL' as const,
+      expression: 'FULL' as const,
+      linkage: 'FULL' as const
+    })
+  });
+}
+
 describe('CanonicalCareerEvidenceMapper', () => {
   describe('Natal Evidence Mapping', () => {
     it('maps natal supporting evidence to NATAL_PROMISE/SUPPORTING with identity preserved', () => {
@@ -475,7 +496,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       ];
 
       const dashaPeriod: CareerDashaCanonicalPeriod = {
-        assessment: assessCareerDashaPeriod({ level: 'MD' }),
+        assessment: makeFullyAssessedPeriod('MD'),
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
@@ -543,7 +564,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       ];
 
       const dashaPeriod: CareerDashaCanonicalPeriod = {
-        assessment: assessCareerDashaPeriod({ level: 'MD' }),
+        assessment: makeFullyAssessedPeriod('MD'),
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
@@ -619,7 +640,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       ];
 
       const dashaPeriod: CareerDashaCanonicalPeriod = {
-        assessment: assessCareerDashaPeriod({ level: 'MD' }),
+        assessment: makeFullyAssessedPeriod('MD'),
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
@@ -843,7 +864,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       ];
 
       const dashaPeriod: CareerDashaCanonicalPeriod = {
-        assessment: assessCareerDashaPeriod({ level: 'MD' }),
+        assessment: makeFullyAssessedPeriod('MD'),
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
@@ -938,7 +959,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
         resolutionStatus: 'RESOLVED',
         md: {
           level: 'MD',
-          assessment: assessCareerDashaPeriod({ level: 'MD' }),
+          assessment: makeFullyAssessedPeriod('MD'),
           planet: Planet.SATURN,
           role: 'PRIMARY_DRIVER',
           effect: 'ACTIVATES',
@@ -2478,7 +2499,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       ];
 
       const dashaPeriod: CareerDashaCanonicalPeriod = {
-        assessment: assessCareerDashaPeriod({ level: 'MD' }),
+        assessment: makeFullyAssessedPeriod('MD'),
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
@@ -2543,7 +2564,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       ];
 
       const dashaPeriod: CareerDashaCanonicalPeriod = {
-        assessment: assessCareerDashaPeriod({ level: 'MD' }),
+        assessment: makeFullyAssessedPeriod('MD'),
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
@@ -3050,7 +3071,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       ];
 
       const dashaPeriod: CareerDashaCanonicalPeriod = {
-        assessment: assessCareerDashaPeriod({ level: 'MD' }),
+        assessment: makeFullyAssessedPeriod('MD'),
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
@@ -3115,7 +3136,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       ];
 
       const dashaPeriod: CareerDashaCanonicalPeriod = {
-        assessment: assessCareerDashaPeriod({ level: 'MD' }),
+        assessment: makeFullyAssessedPeriod('MD'),
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
@@ -4245,7 +4266,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       ];
 
       const dashaPeriod: CareerDashaCanonicalPeriod = {
-        assessment: assessCareerDashaPeriod({ level: 'MD' }),
+        assessment: makeFullyAssessedPeriod('MD'),
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
@@ -4386,7 +4407,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       ];
 
       const dashaPeriod: CareerDashaCanonicalPeriod = {
-        assessment: assessCareerDashaPeriod({ level: 'MD' }),
+        assessment: makeFullyAssessedPeriod('MD'),
         level: 'MD',
         planet: Planet.SUN,
         role: 'PRIMARY_DRIVER',

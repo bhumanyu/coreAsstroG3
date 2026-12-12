@@ -72,6 +72,27 @@ import {
 
 // Test helpers
 
+function makeFullyAssessedPeriod(level: 'MD' | 'AD' | 'PD') {
+  const assessment = assessCareerDashaPeriod({ level });
+  return Object.freeze({
+    ...assessment,
+    completeness: 'FULL' as const,
+    linkageFamilyCoverage: Object.freeze([
+      { family: 'C5_LORDSHIP' as const, status: 'ASSESSED' as const },
+      { family: 'C5_OCCUPANCY' as const, status: 'ASSESSED' as const },
+      { family: 'C5_QUALIFIED_ASPECT' as const, status: 'ASSESSED' as const },
+      { family: 'C5_YOGA' as const, status: 'ASSESSED' as const },
+      { family: 'C5_NATURAL_KARAKA' as const, status: 'ASSESSED' as const }
+    ]),
+    sourceCoverage: Object.freeze({
+      relevance: 'FULL' as const,
+      condition: 'FULL' as const,
+      expression: 'FULL' as const,
+      linkage: 'FULL' as const
+    })
+  });
+}
+
 function makeMinimalNatal(
   direction: CareerStructuralDirection = 'SUPPORT',
   strength: CareerStructuralStrength = 'STRONG',
@@ -136,7 +157,7 @@ function makeMinimalDasha(
     resolutionStatus: 'RESOLVED',
     md: Object.freeze({
       level: 'MD',
-      assessment: assessCareerDashaPeriod({ level: 'MD' }),
+      assessment: makeFullyAssessedPeriod('MD'),
       planet: Planet.SATURN,
       role: 'PRIMARY_DRIVER',
       effect: 'ACTIVATES',
@@ -148,7 +169,7 @@ function makeMinimalDasha(
     }),
     ad: Object.freeze({
       level: 'AD',
-      assessment: assessCareerDashaPeriod({ level: 'AD' }),
+      assessment: makeFullyAssessedPeriod('AD'),
       planet: Planet.JUPITER,
       role: 'MODIFIER',
       effect: 'ACTIVATES',
@@ -160,7 +181,7 @@ function makeMinimalDasha(
     }),
     pd: Object.freeze({
       level: 'PD',
-      assessment: assessCareerDashaPeriod({ level: 'PD' }),
+      assessment: makeFullyAssessedPeriod('PD'),
       planet: Planet.MERCURY,
       role: 'REFINEMENT',
       effect: 'ACTIVATES',

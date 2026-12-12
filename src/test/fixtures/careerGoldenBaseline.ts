@@ -216,7 +216,7 @@ export const GOLDEN_C11_BASELINE = {
     confidence: 'MEDIUM',
     confidenceCoverage: {
       status: 'PARTIAL',
-      quality: 'HIGH',
+      quality: 'MEDIUM',
       layers: [
         {
           layer: 'NATAL',
@@ -254,6 +254,11 @@ export const GOLDEN_C11_BASELINE = {
       provenance: 'COMPLETE'
     },
     confidenceReasons: [
+      {
+        code: 'EVIDENCE_QUALITY_MODERATE',
+        message: 'The supplied evidence-quality assessment is MEDIUM or not independently supplied.',
+        capApplied: 'MEDIUM'
+      },
       {
         code: 'SUPPORTING_LAYER_UNAVAILABLE',
         message: 'Supporting evidence layer EXPRESSION is unavailable; confidence is capped at MEDIUM under the C11 coverage policy.',

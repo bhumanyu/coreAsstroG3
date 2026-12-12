@@ -38,6 +38,27 @@ import {
   buildSelectedPeriodSynthesis
 } from './selectedPeriodSynthesis';
 
+function makeFullyAssessedPeriod(level: 'MD' | 'AD' | 'PD') {
+  const assessment = assessCareerDashaPeriod({ level });
+  return Object.freeze({
+    ...assessment,
+    completeness: 'FULL' as const,
+    linkageFamilyCoverage: Object.freeze([
+      { family: 'C5_LORDSHIP' as const, status: 'ASSESSED' as const },
+      { family: 'C5_OCCUPANCY' as const, status: 'ASSESSED' as const },
+      { family: 'C5_QUALIFIED_ASPECT' as const, status: 'ASSESSED' as const },
+      { family: 'C5_YOGA' as const, status: 'ASSESSED' as const },
+      { family: 'C5_NATURAL_KARAKA' as const, status: 'ASSESSED' as const }
+    ]),
+    sourceCoverage: Object.freeze({
+      relevance: 'FULL' as const,
+      condition: 'FULL' as const,
+      expression: 'FULL' as const,
+      linkage: 'FULL' as const
+    })
+  });
+}
+
 /**
  * Helper to create a mock selected period context.
  */
@@ -177,7 +198,7 @@ function makeCareerActivation(
       activation: Object.freeze({
         mdActivation: Object.freeze({
           level: 'MD',
-          assessment: assessCareerDashaPeriod({ level: 'MD' }),
+          assessment: makeFullyAssessedPeriod('MD'),
           planet: Planet.JUPITER,
           role: 'PRIMARY_DRIVER',
           effect: 'ACTIVATES',
@@ -189,7 +210,7 @@ function makeCareerActivation(
         }),
         adActivation: Object.freeze({
           level: 'AD',
-          assessment: assessCareerDashaPeriod({ level: 'AD' }),
+          assessment: makeFullyAssessedPeriod('AD'),
           planet: Planet.SATURN,
           role: 'MODIFIER',
           effect: 'ACTIVATES',

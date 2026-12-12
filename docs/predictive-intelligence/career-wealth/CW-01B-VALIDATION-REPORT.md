@@ -440,7 +440,7 @@ This item was initially deferred: the current-path C9 path gated period-ID pass-
 ## 15. CW-01B — per-level assessment completeness and report identity propagation
 
 **Validation base HEAD:** `63c6ecad`
-**Candidate SHA:** PENDING — changes are uncommitted.
+**Candidate SHA:** `c6a8ff78a2e2bc2bc5ad42539569e80742b1a8f3`
 
 ### Implemented contract
 
@@ -448,15 +448,19 @@ This item was initially deferred: the current-path C9 path gated period-ID pass-
 - Relevance is `FULL` only when all five C5 families are explicitly assessed. Missing/unavailable source coverage fails closed; overall completeness is `FULL` only for all-FULL coverage, `UNAVAILABLE` only for all-UNAVAILABLE coverage, and otherwise `PARTIAL`. Assessment does not derive from effect, direction, strength, or evidence count.
 - Current-path C9 resolves and validates the Dasha report once before context construction; `reportIdentityValidation` is preserved on normal and unavailable canonical analysis output. Selected-period output computes assessments from its own level traces/linkage assessments and retains selected-node `periodIdentityState` without attaching a report verdict.
 - Required `assessment` fixtures were added for existing canonical-period tests. The C11 golden fixture's Dasha identity references now include the period-scoped producer IDs; C11 production/synthesis logic was not changed.
+- **C11 confidence root cause:** the quality calculation does not match evidence IDs against a reference set. `deriveCareerProducerEvidenceQuality` checks each producer record for both nonblank `sourceIds` and `ruleIds`. In the golden chart, all three current MD/AD/PD activation records carry source IDs but have empty `activationRuleIds`; canonical Dasha evidence therefore has no `provenance.ruleIds` for those rows, making the aggregate quality `MEDIUM`. Period-scoped IDs do not change this record count or provenance (there is one active node per level), so the prior `HIGH` golden value was stale under the per-record provenance contract. The golden expectation is corrected to `MEDIUM`; no C11 synthesis behavior was changed.
+- The golden provenance comparison now excludes Dasha source IDs using the canonical C9 evidence's source projections, rather than relying only on the former `MD:`/`AD:`/`PD:` naming convention. This keeps the assertion focused on non-Dasha provenance while preserving the C9 source projections.
+- Assessment projection now diagnoses conflicting duplicate C5 family statuses and rejects malformed condition/linkage statuses as `UNAVAILABLE` rather than passing them through.
+- The fixture audit marked ordinary fully-populated C11, mapper, and selected-period success fixtures with explicit `FULL` source coverage and all five assessed C5 families. Empty assessment defaults remain in unavailable/negative-edge fixtures and in the test that explicitly contrasts FULL versus UNAVAILABLE coverage.
 
 ### Validation results
 
 | Validation category | Result |
 |---|---|
 | Type-check | **EXECUTED — PASS:** `npx tsc --noEmit`, exit code 0. |
-| Career Dasha suite | **EXECUTED — PASS:** `npx vitest run src/domain/career/careerDasha` — 9 files, 363 tests. |
-| C11 mapper regression | **EXECUTED — PASS:** `npx vitest run --config vitest.standard.config.ts src/domain/career/canonicalCareerEvidenceMapper.test.ts` — 1 file, 301 tests. Includes assessment-independent C11 evidence mapping. |
-| C11 golden regression | **EXECUTED — FAIL:** the Dasha evidence identity expectations were updated to period-scoped keys; the remaining assertion reports `confidenceCoverage.quality` as actual `MEDIUM` versus expected `HIGH`. No C11 synthesis code or confidence behavior was changed in this task. |
+| Career Dasha and mapper suites | **EXECUTED — PASS:** `npx vitest run src/domain/career/careerDasha src/domain/career/canonicalCareerEvidenceMapper.test.ts` — 10 files, 667 tests. |
+| C11 golden regression | **EXECUTED — PASS:** `npx vitest run src/domain/career/CareerDomainInterpreterV2.test.ts -t "C11 conclusion unchanged vs GOLDEN_C11_BASELINE"` — 1 test. |
+| Assessment fixture regressions | **EXECUTED — PASS:** `npx vitest run src/domain/career/careerFinalSynthesis/careerFinalSynthesisIntegration.test.ts src/domain/synthesis/selectedPeriodSynthesis.test.ts` — 2 files, 140 tests. |
 | Diff hygiene | **EXECUTED — PASS:** `git diff --check`, exit code 0. |
 | Full standard suite, browser acceptance, owner approval, predictive validation | **NOT_RUN / PENDING**. |
 
