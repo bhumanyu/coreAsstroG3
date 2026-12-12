@@ -236,6 +236,15 @@ export const AppShellContent: React.FC<AppShellContentProps> = ({
       />
 
       <main className="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        {state.productAnalysis.status === 'LOADING' && (
+          <div
+            role="progressbar"
+            aria-label={tNav('analysisInProgress')}
+            className="mb-4 h-1 w-full overflow-hidden rounded-full bg-ca-surface-raised"
+          >
+            <div className="h-full w-1/3 animate-pulse rounded-full bg-ca-primary" />
+          </div>
+        )}
         {router.page !== 'home' && (
           <PageHeader page={router.page} onNavigate={controller.navigate} actions={headerActions} />
         )}

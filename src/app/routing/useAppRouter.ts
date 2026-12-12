@@ -19,6 +19,25 @@ export interface ResolvedRoute {
 
 const FALLBACK_PAGE: AppPage = 'home';
 
+/** UX-15: last visited canonical path, persisted across sessions. */
+export const LAST_VISITED_PATH_KEY = 'coreastro.lastVisitedPath';
+
+export function getLastVisitedPath(): string | undefined {
+  try {
+    return window.localStorage.getItem(LAST_VISITED_PATH_KEY) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function persistLastVisitedPath(path: string): void {
+  try {
+    window.localStorage.setItem(LAST_VISITED_PATH_KEY, path);
+  } catch {
+    // Storage may be unavailable (private mode); session continuity is best-effort.
+  }
+}
+
 function resolveMatch(match: RouteMatch | undefined, redirected: boolean): ResolvedRoute {
   if (!match) {
     return { page: FALLBACK_PAGE, params: {}, path: '/', redirected: true };
@@ -97,6 +116,7 @@ export function useAppRouter(): AppRouter {
 
   useEffect(() => {
     applyRedirect(resolved);
+    persistLastVisitedPath(resolved.path);
     window.addEventListener('hashchange', syncFromLocation);
     window.addEventListener('popstate', syncFromLocation);
     return () => {

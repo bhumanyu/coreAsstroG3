@@ -3,6 +3,7 @@ import {
   ArrowRight,
   CalendarDays,
   Clock3,
+  History,
   MapPin,
   Sunrise,
   Sunset,
@@ -25,6 +26,8 @@ export interface HomePageProps {
   readonly onOpenBirthForm: () => void;
   readonly analysisStatus: ProductAnalysisState['status'];
   readonly horoscope?: Horoscope;
+  /** UX-15: last visited non-home page offered as a "continue" shortcut. */
+  readonly continuePage?: AppPage;
 }
 
 const BirthContextStrip: React.FC<{
@@ -183,7 +186,8 @@ export const HomePage: React.FC<HomePageProps> = ({
   onNavigate,
   onOpenBirthForm,
   analysisStatus,
-  horoscope
+  horoscope,
+  continuePage
 }) => {
   const { t } = useTranslation('home');
   const hasBirthDetails = Boolean(birthContext);
@@ -194,6 +198,16 @@ export const HomePage: React.FC<HomePageProps> = ({
         : <BirthDetailsEmptyState onOpenBirthForm={onOpenBirthForm} />}
       {hasBirthDetails && analysisStatus === 'LOADING' && <p role="status" className="text-xs text-ca-text-muted">{t('analysis.loading')}</p>}
       {hasBirthDetails && analysisStatus === 'ERROR' && <p role="status" className="text-xs text-ca-warning">{t('analysis.error')}</p>}
+      {continuePage && (
+        <button
+          type="button"
+          onClick={() => onNavigate(continuePage)}
+          className="inline-flex items-center gap-2 rounded-xl border border-ca-border bg-ca-surface/70 px-4 py-2.5 text-sm font-medium text-ca-text transition-colors hover:border-ca-primary/40 hover:text-ca-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ca-primary"
+        >
+          <History className="h-4 w-4" aria-hidden="true" />
+          {t('continueSession')}
+        </button>
+      )}
       <ExploreYourChartGrid
         onNavigate={onNavigate}
         onOpenBirthForm={onOpenBirthForm}

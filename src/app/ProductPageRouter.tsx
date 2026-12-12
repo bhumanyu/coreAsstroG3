@@ -31,7 +31,8 @@ import { HomePage } from '../components/home/HomePage';
 import { buildBirthContext } from './birthContext';
 import { NoChartEmptyState } from '../components/NoChartEmptyState';
 import { evaluateRouteGuard, isDevBuild } from './routing/routeGuards';
-import { getRouteForPage } from './routing/routes';
+import { getRouteForPage, matchRoute } from './routing/routes';
+import { getLastVisitedPath } from './routing/useAppRouter';
 
 const DivisionalChartsView = lazy(() =>
   import('../components/DivisionalChartsView').then((module) => ({ default: module.DivisionalChartsView }))
@@ -136,6 +137,16 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
     return null;
   }
 
+  const lastVisitedPath = getLastVisitedPath();
+  const lastVisitedRoute = lastVisitedPath ? matchRoute(lastVisitedPath) : undefined;
+  const continuePage =
+    lastVisitedRoute &&
+    lastVisitedRoute.route.page !== 'home' &&
+    lastVisitedRoute.route.page !== 'validator' &&
+    !lastVisitedRoute.route.devOnly
+      ? lastVisitedRoute.route.page
+      : undefined;
+
   switch (activePage) {
     case 'home':
       return (
@@ -145,6 +156,7 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
           onOpenBirthForm={onOpenBirthForm}
           analysisStatus={state.productAnalysis.status}
           horoscope={horoscope}
+          continuePage={continuePage}
         />
       );
 
@@ -156,6 +168,8 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
           errorMessage={state.productAnalysis?.error}
           onNavigate={onNavigate}
           onRetry={onRetry}
+          horoscope={horoscope}
+          lifeAnalysisState={effectiveLifeAnalysisState}
         />
       );
 

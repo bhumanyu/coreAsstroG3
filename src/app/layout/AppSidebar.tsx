@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Settings2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Search, Settings2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { AppPage } from '../navigation/navigationTypes';
 import { visibleSidebarGroups } from './navConfig';
@@ -48,8 +48,21 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
     const stored = readPersisted<string[]>(SIDEBAR_GROUPS_KEY, []);
     return new Set(stored);
   });
+  const [query, setQuery] = useState('');
 
   const groups = useMemo(() => visibleSidebarGroups(), []);
+
+  // UX-16: global page search across every visible navigation destination.
+  const searchResults = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return undefined;
+    return groups
+      .flatMap((group) => group.items)
+      .filter((entry) => {
+        const label = t(entry.labelKey).toLowerCase();
+        return label.includes(q) || entry.labelKey.toLowerCase().includes(q) || entry.page.includes(q);
+      });
+  }, [groups, query, t]);
 
   const toggleSidebar = useCallback(() => {
     setCollapsed((prev) => {
@@ -87,8 +100,53 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
           {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
         </button>
       </div>
+      {!collapsed && (
+        <div className="px-3 pb-2">
+          <label className="relative block">
+            <span className="sr-only">{t('searchPlaceholder')}</span>
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ca-text-muted" aria-hidden="true" />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={t('searchPlaceholder')}
+              className="w-full rounded-lg border border-ca-border bg-ca-bg/60 py-1.5 pl-8 pr-2 text-xs text-ca-text placeholder:text-ca-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ca-primary"
+            />
+          </label>
+        </div>
+      )}
       <div className="flex-1 overflow-y-auto px-2 pb-4">
-        {collapsed ? (
+        {!collapsed && searchResults ? (
+          <ul className="space-y-1" role="listbox" aria-label={t('searchPlaceholder')}>
+            {searchResults.length === 0 && (
+              <li className="px-3 py-2 text-xs text-ca-text-muted">{t('searchPlaceholder')}</li>
+            )}
+            {searchResults.map((entry) => {
+              const Icon = PAGE_ICONS[entry.page];
+              const isActive = activePage === entry.page;
+              return (
+                <li key={entry.page}>
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={isActive}
+                    onClick={() => {
+                      setQuery('');
+                      onNavigate(entry.page);
+                    }}
+                    className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ca-primary ${isActive
+                      ? 'bg-ca-primary/15 text-ca-primary'
+                      : 'text-ca-text-muted hover:bg-ca-surface-raised hover:text-ca-text'
+                      }`}
+                  >
+                    {Icon && <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />}
+                    <span>{t(entry.labelKey)}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        ) : collapsed ? (
           <ul className="space-y-1">
             {groups.flatMap((group) => group.items).map((entry) => {
               const Icon = PAGE_ICONS[entry.page];

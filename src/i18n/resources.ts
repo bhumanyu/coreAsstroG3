@@ -2695,6 +2695,9 @@ export const resources = {
       more: 'More',
       explainThisResult: 'Explain This Result',
       hideExplanation: 'Hide Explanation',
+      analysisInProgress: 'Analysis in progress',
+      searchPlaceholder: 'Search pages…',
+      continueSession: 'Continue where you left off',
       closeMenu: 'Close navigation menu',
       openMenu: 'Open navigation menu',
       descriptions: {
@@ -2839,6 +2842,7 @@ export const resources = {
         fullReportYogasSubtitle: 'Read the complete natal report and notable yogas.'
       },
       fullSummary: 'View full chart summary',
+      continueSession: 'Continue where you left off',
       research: {
         title: 'Research Tools',
         description: 'Explore additional chart and calculation tools.'
@@ -2870,6 +2874,14 @@ export const resources = {
         moon: 'Moon',
         switchChart: 'Switch Chart'
       }
+    },
+    askChart: {
+      title: 'Ask Your Chart',
+      description: 'Ask a question about your chart and get a grounded, evidence-based answer.',
+      inputLabel: 'Your question',
+      placeholder: 'e.g. What does my chart say about career timing?',
+      ask: 'Ask',
+      asking: 'Asking…'
     }
   },
   hi: {
@@ -5566,6 +5578,9 @@ export const resources = {
       more: 'और',
       explainThisResult: 'इस परिणाम को समझाएँ',
       hideExplanation: 'व्याख्या छिपाएँ',
+      analysisInProgress: 'विश्लेषण जारी है',
+      searchPlaceholder: 'पृष्ठ खोजें…',
+      continueSession: 'जहाँ छोड़ा था वहीं से जारी रखें',
       closeMenu: 'नेविगेशन मेनू बंद करें',
       openMenu: 'नेविगेशन मेनू खोलें',
       descriptions: {
@@ -5710,6 +5725,7 @@ export const resources = {
         fullReportYogasSubtitle: 'पूरी जन्मपत्री रिपोर्ट और प्रमुख योग पढ़ें।'
       },
       fullSummary: 'कुंडली का पूरा सारांश देखें',
+      continueSession: 'जहाँ छोड़ा था वहीं से जारी रखें',
       research: {
         title: 'अनुसंधान टूल',
         description: 'कुंडली और गणना के अतिरिक्त टूल देखें।'
@@ -5741,6 +5757,14 @@ export const resources = {
         moon: 'चंद्र',
         switchChart: 'कुंडली बदलें'
       }
+    },
+    askChart: {
+      title: 'अपनी कुंडली से पूछें',
+      description: 'अपनी कुंडली के बारे में प्रश्न पूछें और साक्ष्य-आधारित उत्तर पाएँ।',
+      inputLabel: 'आपका प्रश्न',
+      placeholder: 'जैसे, मेरी कुंडली करियर के समय के बारे में क्या कहती है?',
+      ask: 'पूछें',
+      asking: 'पूछा जा रहा है…'
     }
   }
 } as const satisfies Record<AppLanguage, Record<string, Record<string, unknown>>>;
