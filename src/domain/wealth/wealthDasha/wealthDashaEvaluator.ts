@@ -37,6 +37,9 @@ export interface WealthPerPlanetDashaEvaluationOptions {
    * WEALTH_DASHA_REQUIRED_EVIDENCE_PENDING and
    * WEALTH_DASHA_EVIDENCE_RECORDS_UNAVAILABLE. Unverified IDs never satisfy
    * a family; that boundary is documented in CW-01-DECISION-RECORD.md.
+   * Satisfaction additionally requires a nonempty canonical periodId on both
+   * the execution and the evidence record; absent or empty identity never
+   * satisfies and emits WEALTH_DASHA_PERIOD_IDENTITY_MISSING.
    */
   readonly evidenceRecords?: readonly WealthDashaEvidenceRecord[];
 }
@@ -46,11 +49,13 @@ interface WealthDashaEntryEvaluation {
   readonly evidenceSatisfied: boolean;
   readonly duplicateExecution: boolean;
   readonly duplicateEvidenceId: boolean;
+  readonly periodIdentityMissing: boolean;
 }
 
 interface RuleExecutionLookup {
   readonly execution?: WealthDashaRuleExecution;
   readonly duplicate: boolean;
+  readonly periodIdentityMissing: boolean;
 }
 
 const PERIOD_LEVEL_ALIASES: Readonly<Record<string, WealthDashaPeriodLevel>> =
@@ -74,6 +79,10 @@ function recordPeriodId(record: WealthDashaEvidenceRecord): string | undefined {
   return record.periodId ?? record.timing?.periodId;
 }
 
+function hasCanonicalPeriodId(periodId: string | undefined): periodId is string {
+  return periodId !== undefined && periodId.trim().length > 0;
+}
+
 function evidenceRecordSatisfiesFamily(
   execution: WealthDashaRuleExecution,
   family: string,
@@ -81,16 +90,20 @@ function evidenceRecordSatisfiesFamily(
 ): boolean {
   if (record.domain !== undefined && record.domain !== 'WEALTH') return false;
   const recordPlanet = record.planet ?? record.timing?.planet;
+  const recordPeriod = recordPeriodId(record);
   return record.ruleId === execution.ruleId &&
     record.evidenceFamily === family &&
     recordPeriodLevel(record) === execution.periodLevel &&
     recordPlanet === execution.planet &&
-    recordPeriodId(record) === execution.periodId;
+    hasCanonicalPeriodId(execution.periodId) &&
+    hasCanonicalPeriodId(recordPeriod) &&
+    recordPeriod === execution.periodId;
 }
 
 interface FamilyContribution {
   readonly satisfied: boolean;
   readonly duplicateEvidenceId: boolean;
+  readonly periodIdentityMissing: boolean;
 }
 
 function executionContributesFamily(
@@ -99,10 +112,15 @@ function executionContributesFamily(
   evidenceRecords: readonly WealthDashaEvidenceRecord[] | undefined
 ): FamilyContribution {
   if (execution.evidenceIds.length === 0 || evidenceRecords === undefined) {
-    return Object.freeze({ satisfied: false, duplicateEvidenceId: false });
+    return Object.freeze({
+      satisfied: false,
+      duplicateEvidenceId: false,
+      periodIdentityMissing: false
+    });
   }
   let satisfied = false;
   let duplicateEvidenceId = false;
+  let periodIdentityMissing = false;
   for (const evidenceId of execution.evidenceIds) {
     const matches = evidenceRecords.filter(
       candidate => candidate.id === evidenceId
@@ -111,12 +129,17 @@ function executionContributesFamily(
       duplicateEvidenceId = true;
       continue;
     }
-    if (matches.length === 1 &&
-        evidenceRecordSatisfiesFamily(execution, family, matches[0])) {
-      satisfied = true;
+    if (matches.length === 1) {
+      const candidate = matches[0];
+      periodIdentityMissing = periodIdentityMissing ||
+        !hasCanonicalPeriodId(execution.periodId) ||
+        !hasCanonicalPeriodId(recordPeriodId(candidate));
+      if (evidenceRecordSatisfiesFamily(execution, family, candidate)) {
+        satisfied = true;
+      }
     }
   }
-  return Object.freeze({ satisfied, duplicateEvidenceId });
+  return Object.freeze({ satisfied, duplicateEvidenceId, periodIdentityMissing });
 }
 
 function findRuleExecution(
@@ -128,11 +151,16 @@ function findRuleExecution(
     execution.ruleId === ruleId &&
     execution.periodLevel === period.level &&
     execution.planet === period.planet &&
-    execution.periodId === period.periodId
+    (execution.periodId === period.periodId ||
+      !hasCanonicalPeriodId(execution.periodId))
   );
+  const execution = matches.length === 1 ? matches[0] : undefined;
   return Object.freeze({
-    execution: matches.length === 1 ? matches[0] : undefined,
-    duplicate: matches.length > 1
+    execution,
+    duplicate: matches.length > 1,
+    periodIdentityMissing: execution !== undefined &&
+      (!hasCanonicalPeriodId(execution.periodId) ||
+        !hasCanonicalPeriodId(period.periodId))
   });
 }
 
@@ -149,6 +177,7 @@ function evaluateCatalogueEntry(
   const duplicateExecution = lookups.some(lookup => lookup.duplicate);
   const producedFamilies = new Set<string>();
   let duplicateEvidenceId = false;
+  let periodIdentityMissing = lookups.some(lookup => lookup.periodIdentityMissing);
   for (const lookup of lookups) {
     const execution = lookup.execution;
     if (execution === undefined) continue;
@@ -157,6 +186,8 @@ function evaluateCatalogueEntry(
         execution, family, evidenceRecords
       );
       duplicateEvidenceId = duplicateEvidenceId || contribution.duplicateEvidenceId;
+      periodIdentityMissing =
+        periodIdentityMissing || contribution.periodIdentityMissing;
       if (contribution.satisfied) {
         producedFamilies.add(family);
       }
@@ -168,7 +199,8 @@ function evaluateCatalogueEntry(
       producedFamilies.has(family)
     ),
     duplicateExecution,
-    duplicateEvidenceId
+    duplicateEvidenceId,
+    periodIdentityMissing
   });
 }
 
@@ -195,6 +227,9 @@ function assessDimension(
   );
   const hasDuplicateEvidenceId = entryEvaluations.some(
     evaluation => evaluation.duplicateEvidenceId
+  );
+  const hasPeriodIdentityMissing = entryEvaluations.some(
+    evaluation => evaluation.periodIdentityMissing
   );
   const allEntriesSatisfied = entryEvaluations.every(
     evaluation => evaluation.implemented && evaluation.evidenceSatisfied
@@ -233,6 +268,7 @@ function assessDimension(
                   : [])
               ]),
       ...(hasDuplicateEvidenceId ? ['WEALTH_DASHA_DUPLICATE_EVIDENCE_ID'] : []),
+      ...(hasPeriodIdentityMissing ? ['WEALTH_DASHA_PERIOD_IDENTITY_MISSING'] : []),
       'WEALTH_DASHA_CONDITION_RULES_NOT_DEFINED',
       'WEALTH_DASHA_ACTIVATION_RULES_NOT_DEFINED'
     ])
@@ -262,9 +298,12 @@ function resolveOverallStatus(
  * families those executions produced. A family counts only when the execution
  * carries nonempty evidenceIds and `evidenceRecords` are supplied; each ID
  * must then resolve to exactly one Wealth record matching the execution's
- * rule ID, family, period level, planet, and periodId. An evidence ID shared
- * by more than one record is ambiguous, satisfies nothing, and emits
- * WEALTH_DASHA_DUPLICATE_EVIDENCE_ID. Unverified or ambiguous IDs never
+ * rule ID, family, period level, planet, and periodId, with a nonempty
+ * canonical periodId on both the execution and the record. An evidence ID
+ * shared by more than one record is ambiguous, satisfies nothing, and emits
+ * WEALTH_DASHA_DUPLICATE_EVIDENCE_ID. Executions or records lacking canonical
+ * period identity never satisfy a family and emit
+ * WEALTH_DASHA_PERIOD_IDENTITY_MISSING. Unverified or ambiguous IDs never
  * satisfy a family. Duplicate executions for the same
  * ruleId/level/planet/periodId key are rejected as unimplemented with a
  * WEALTH_DASHA_DUPLICATE_EXECUTION diagnostic. A declaration without a

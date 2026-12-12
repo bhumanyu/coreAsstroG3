@@ -45,10 +45,12 @@ export interface WealthDashaRuleExecution {
   readonly periodLevel: WealthDashaPeriodLevel;
   readonly planet: Planet;
   /**
-   * Canonical period identity supplied by the period producer. Matching is
-   * exact: an execution matches only when this equals the assessed period's
-   * `periodId`, including when both are absent. Executions for different
-   * periods never satisfy each other.
+   * Canonical period identity supplied by the period producer. A nonempty
+   * canonical period identity is required for satisfaction: matching counts
+   * only when this equals the assessed period's `periodId` and both are
+   * nonempty. Absent-matches-absent is retained only as a rejection rule —
+   * executions without canonical period identity never satisfy a family.
+   * Executions for different periods never satisfy each other.
    */
   readonly periodId?: string;
   readonly producedEvidenceFamilies: readonly string[];
@@ -72,16 +74,23 @@ export interface WealthDashaEvidenceRecord {
   readonly planet?: Planet;
   readonly periodLevel?: string;
   /**
-   * Canonical period identity this evidence was produced for. Matching is
-   * exact against the execution's `periodId`, including when both are
-   * absent: an absent record periodId never satisfies an execution scoped
-   * to a concrete period, and vice versa.
+   * Canonical period identity this evidence was produced for. A nonempty
+   * canonical period identity is required for satisfaction: matching counts
+   * only when this equals the execution's `periodId` and both are nonempty.
+   * Absent-matches-absent is retained only as a rejection rule — an absent
+   * or empty record periodId never satisfies an execution, and an absent or
+   * empty execution periodId never satisfies a record.
    */
   readonly periodId?: string;
   readonly timing?: {
     readonly level?: string;
     readonly period?: string;
     readonly planet?: Planet;
+    /**
+     * Canonical period identity fallback used when `periodId` is absent.
+     * The same nonempty-identity rule applies: absent or empty values never
+     * satisfy a family.
+     */
     readonly periodId?: string;
   };
 }

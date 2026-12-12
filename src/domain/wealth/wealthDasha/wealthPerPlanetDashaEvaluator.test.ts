@@ -337,6 +337,88 @@ describe('evaluateWealthPerPlanetDasha', () => {
     expect(timingResult.dimensions.GAINS.status).toBe('NOT_ASSESSED');
   });
 
+  it('rejects satisfaction when execution and record both lack canonical period identity', () => {
+    const unidentifiedPeriod: WealthDashaCanonicalPeriod = Object.freeze({
+      level: 'MAHADASHA',
+      planet: Planet.JUPITER
+    });
+    const entry = approvedEntry();
+    const approval = approvalFor(entry);
+    const execution = executionFor(entry.ruleIds[0], unidentifiedPeriod);
+    const record = recordFor(execution, { periodId: undefined });
+
+    const [result] = evaluateWealthPerPlanetDasha([unidentifiedPeriod], [], {
+      catalogue: [entry],
+      approvalRegistry: [approval],
+      ruleExecutions: [execution],
+      evidenceRecords: [record]
+    });
+
+    expect(result.dimensions.GAINS.status).toBe('NOT_ASSESSED');
+    expect(result.dimensions.GAINS.diagnostics)
+      .toContain('WEALTH_DASHA_PERIOD_IDENTITY_MISSING');
+    expect(result.dimensions.GAINS.diagnostics)
+      .not.toContain('WEALTH_DASHA_DUPLICATE_EVIDENCE_ID');
+  });
+
+  it('rejects an unidentified execution even when the assessed period has canonical identity', () => {
+    const entry = approvedEntry();
+    const approval = approvalFor(entry);
+    const execution = executionFor(entry.ruleIds[0], periods[0], {
+      periodId: undefined
+    });
+
+    const [result] = evaluateWealthPerPlanetDasha(periods, [], {
+      catalogue: [entry],
+      approvalRegistry: [approval],
+      ruleExecutions: [execution],
+      evidenceRecords: [recordFor(execution, { periodId: undefined })]
+    });
+
+    expect(result.dimensions.GAINS.status).toBe('NOT_ASSESSED');
+    expect(result.dimensions.GAINS.diagnostics)
+      .toContain('WEALTH_DASHA_PERIOD_IDENTITY_MISSING');
+  });
+
+  it('rejects a concrete execution whose evidence record lacks canonical period identity', () => {
+    const entry = approvedEntry();
+    const approval = approvalFor(entry);
+    const execution = executionFor(entry.ruleIds[0]);
+
+    for (const record of [
+      recordFor(execution, { periodId: undefined }),
+      recordFor(execution, { periodId: '' })
+    ]) {
+      const [result] = evaluateWealthPerPlanetDasha(periods, [], {
+        catalogue: [entry],
+        approvalRegistry: [approval],
+        ruleExecutions: [execution],
+        evidenceRecords: [record]
+      });
+      expect(result.dimensions.GAINS.status).toBe('NOT_ASSESSED');
+      expect(result.dimensions.GAINS.diagnostics)
+        .toContain('WEALTH_DASHA_PERIOD_IDENTITY_MISSING');
+    }
+  });
+
+  it('assesses only when execution and record share a concrete matching periodId', () => {
+    const entry = approvedEntry();
+    const approval = approvalFor(entry);
+    const execution = executionFor(entry.ruleIds[0]);
+    const record = recordFor(execution);
+
+    const [result] = evaluateWealthPerPlanetDasha(periods, [], {
+      catalogue: [entry],
+      approvalRegistry: [approval],
+      ruleExecutions: [execution],
+      evidenceRecords: [record]
+    });
+
+    expect(result.dimensions.GAINS.status).toBe('ASSESSED');
+    expect(result.dimensions.GAINS.diagnostics)
+      .not.toContain('WEALTH_DASHA_PERIOD_IDENTITY_MISSING');
+  });
+
   it('rejects ambiguous evidence IDs shared by multiple records regardless of order', () => {
     const entry = approvedEntry();
     const approval = approvalFor(entry);
