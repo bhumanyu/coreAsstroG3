@@ -29,12 +29,14 @@ export interface WealthPerPlanetDashaEvaluationOptions {
   readonly approvalRegistry?: readonly WealthDashaCatalogueApproval[];
   readonly ruleExecutions?: readonly WealthDashaRuleExecution[];
   /**
-   * Optional Wealth evidence records used to verify execution evidenceIds.
-   * When supplied, a claimed evidence family counts only if at least one
-   * evidenceId resolves to a record matching the execution's ruleId,
-   * evidenceFamily, period level, and planet. When omitted, nonempty
-   * evidenceIds are required but record-level verification is not performed;
-   * that resolution boundary is documented in CW-01-DECISION-RECORD.md.
+   * Wealth evidence records used to verify execution evidenceIds. A claimed
+   * evidence family counts only if at least one evidenceId resolves to
+   * exactly one record matching the execution's ruleId, evidenceFamily,
+   * period level, planet, and periodId. When omitted, no claimed family can
+   * be verified: the dimension resolves to NOT_ASSESSED with
+   * WEALTH_DASHA_REQUIRED_EVIDENCE_PENDING and
+   * WEALTH_DASHA_EVIDENCE_RECORDS_UNAVAILABLE. Unverified IDs never satisfy
+   * a family; that boundary is documented in CW-01-DECISION-RECORD.md.
    */
   readonly evidenceRecords?: readonly WealthDashaEvidenceRecord[];
 }
@@ -43,6 +45,7 @@ interface WealthDashaEntryEvaluation {
   readonly implemented: boolean;
   readonly evidenceSatisfied: boolean;
   readonly duplicateExecution: boolean;
+  readonly duplicateEvidenceId: boolean;
 }
 
 interface RuleExecutionLookup {
@@ -67,6 +70,10 @@ function recordPeriodLevel(
   return raw === undefined ? undefined : PERIOD_LEVEL_ALIASES[raw];
 }
 
+function recordPeriodId(record: WealthDashaEvidenceRecord): string | undefined {
+  return record.periodId ?? record.timing?.periodId;
+}
+
 function evidenceRecordSatisfiesFamily(
   execution: WealthDashaRuleExecution,
   family: string,
@@ -77,21 +84,39 @@ function evidenceRecordSatisfiesFamily(
   return record.ruleId === execution.ruleId &&
     record.evidenceFamily === family &&
     recordPeriodLevel(record) === execution.periodLevel &&
-    recordPlanet === execution.planet;
+    recordPlanet === execution.planet &&
+    recordPeriodId(record) === execution.periodId;
+}
+
+interface FamilyContribution {
+  readonly satisfied: boolean;
+  readonly duplicateEvidenceId: boolean;
 }
 
 function executionContributesFamily(
   execution: WealthDashaRuleExecution,
   family: string,
   evidenceRecords: readonly WealthDashaEvidenceRecord[] | undefined
-): boolean {
-  if (execution.evidenceIds.length === 0) return false;
-  if (evidenceRecords === undefined) return true;
-  return execution.evidenceIds.some(evidenceId => {
-    const record = evidenceRecords.find(candidate => candidate.id === evidenceId);
-    return record !== undefined &&
-      evidenceRecordSatisfiesFamily(execution, family, record);
-  });
+): FamilyContribution {
+  if (execution.evidenceIds.length === 0 || evidenceRecords === undefined) {
+    return Object.freeze({ satisfied: false, duplicateEvidenceId: false });
+  }
+  let satisfied = false;
+  let duplicateEvidenceId = false;
+  for (const evidenceId of execution.evidenceIds) {
+    const matches = evidenceRecords.filter(
+      candidate => candidate.id === evidenceId
+    );
+    if (matches.length > 1) {
+      duplicateEvidenceId = true;
+      continue;
+    }
+    if (matches.length === 1 &&
+        evidenceRecordSatisfiesFamily(execution, family, matches[0])) {
+      satisfied = true;
+    }
+  }
+  return Object.freeze({ satisfied, duplicateEvidenceId });
 }
 
 function findRuleExecution(
@@ -123,11 +148,16 @@ function evaluateCatalogueEntry(
   const implemented = lookups.every(lookup => lookup.execution !== undefined);
   const duplicateExecution = lookups.some(lookup => lookup.duplicate);
   const producedFamilies = new Set<string>();
+  let duplicateEvidenceId = false;
   for (const lookup of lookups) {
     const execution = lookup.execution;
     if (execution === undefined) continue;
     for (const family of execution.producedEvidenceFamilies) {
-      if (executionContributesFamily(execution, family, evidenceRecords)) {
+      const contribution = executionContributesFamily(
+        execution, family, evidenceRecords
+      );
+      duplicateEvidenceId = duplicateEvidenceId || contribution.duplicateEvidenceId;
+      if (contribution.satisfied) {
         producedFamilies.add(family);
       }
     }
@@ -137,7 +167,8 @@ function evaluateCatalogueEntry(
     evidenceSatisfied: entry.requiredEvidenceFamilies.every(family =>
       producedFamilies.has(family)
     ),
-    duplicateExecution
+    duplicateExecution,
+    duplicateEvidenceId
   });
 }
 
@@ -161,6 +192,9 @@ function assessDimension(
   );
   const hasDuplicateExecution = entryEvaluations.some(
     evaluation => evaluation.duplicateExecution
+  );
+  const hasDuplicateEvidenceId = entryEvaluations.some(
+    evaluation => evaluation.duplicateEvidenceId
   );
   const allEntriesSatisfied = entryEvaluations.every(
     evaluation => evaluation.implemented && evaluation.evidenceSatisfied
@@ -192,7 +226,13 @@ function assessDimension(
             ]
           : allEntriesSatisfied
             ? []
-            : ['WEALTH_DASHA_REQUIRED_EVIDENCE_PENDING']),
+            : [
+                'WEALTH_DASHA_REQUIRED_EVIDENCE_PENDING',
+                ...(evidenceRecords === undefined
+                  ? ['WEALTH_DASHA_EVIDENCE_RECORDS_UNAVAILABLE']
+                  : [])
+              ]),
+      ...(hasDuplicateEvidenceId ? ['WEALTH_DASHA_DUPLICATE_EVIDENCE_ID'] : []),
       'WEALTH_DASHA_CONDITION_RULES_NOT_DEFINED',
       'WEALTH_DASHA_ACTIVATION_RULES_NOT_DEFINED'
     ])
@@ -220,9 +260,12 @@ function resolveOverallStatus(
  * record matches each of its rule IDs for this exact period identity (level,
  * planet, and periodId), and its required evidence families are covered by the
  * families those executions produced. A family counts only when the execution
- * carries nonempty evidenceIds; when `evidenceRecords` are supplied, each ID
- * must additionally resolve to a Wealth record matching the execution's rule
- * ID, family, period level, and planet. Duplicate executions for the same
+ * carries nonempty evidenceIds and `evidenceRecords` are supplied; each ID
+ * must then resolve to exactly one Wealth record matching the execution's
+ * rule ID, family, period level, planet, and periodId. An evidence ID shared
+ * by more than one record is ambiguous, satisfies nothing, and emits
+ * WEALTH_DASHA_DUPLICATE_EVIDENCE_ID. Unverified or ambiguous IDs never
+ * satisfy a family. Duplicate executions for the same
  * ruleId/level/planet/periodId key are rejected as unimplemented with a
  * WEALTH_DASHA_DUPLICATE_EXECUTION diagnostic. A declaration without a
  * matching execution record is BLOCKED, and missing produced evidence is

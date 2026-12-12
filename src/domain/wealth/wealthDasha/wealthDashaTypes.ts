@@ -71,10 +71,18 @@ export interface WealthDashaEvidenceRecord {
   readonly evidenceFamily?: string;
   readonly planet?: Planet;
   readonly periodLevel?: string;
+  /**
+   * Canonical period identity this evidence was produced for. Matching is
+   * exact against the execution's `periodId`, including when both are
+   * absent: an absent record periodId never satisfies an execution scoped
+   * to a concrete period, and vice versa.
+   */
+  readonly periodId?: string;
   readonly timing?: {
     readonly level?: string;
     readonly period?: string;
     readonly planet?: Planet;
+    readonly periodId?: string;
   };
 }
 
