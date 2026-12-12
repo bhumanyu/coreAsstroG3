@@ -9,6 +9,7 @@ import { createAppController, type AppController } from './AppController';
 import { useAppRouter } from './routing';
 import { AppSidebar } from './layout/AppSidebar';
 import { MobileNavDrawer } from './layout/MobileNavDrawer';
+import { ActiveChartBar } from './layout/ActiveChartBar';
 import type { AppPage } from './navigation/navigationTypes';
 import { AppErrorBoundary } from './AppErrorBoundary';
 import { ensureSwissEphemerisAdapter } from '../engine/ephemeris/swissEphemerisAdapter';
@@ -123,6 +124,14 @@ export const AppShellContent: React.FC<AppShellContentProps> = ({
         }
         birthContext={birthContext}
         birthDetails={state.birthDetails}
+        onOpenBirthForm={controller.openBirthForm}
+      />
+
+      <ActiveChartBar
+        birthContext={birthContext}
+        birthDetails={state.birthDetails}
+        horoscope={state.horoscope}
+        onRestoreBirthDetails={handleSaveBirthDetails}
         onOpenBirthForm={controller.openBirthForm}
       />
 

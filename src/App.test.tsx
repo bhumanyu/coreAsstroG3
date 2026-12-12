@@ -148,7 +148,7 @@ describe('App - Life Analysis UI Integration & Navigation', () => {
     render(<App />);
 
     expect(screen.getByText('Enter your birth details to calculate your horoscope')).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: 'Enter Birth Details' })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: 'Enter Birth Details' })).toHaveLength(3);
     expect(mockAnalyze).not.toHaveBeenCalled();
     expect(screen.getByRole('heading', { name: 'Festivals & Holidays' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Explore Your Chart' })).toBeInTheDocument();

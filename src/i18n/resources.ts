@@ -2860,7 +2860,15 @@ export const resources = {
     settings: {
       newChart: 'New Chart',
       editBirthDetails: 'Edit Birth Details & Ayanamsa',
-      enterBirthDetails: 'Enter Birth Details'
+      enterBirthDetails: 'Enter Birth Details',
+      chartBar: {
+        emptyMessage: 'No chart selected',
+        enterBirthDetails: 'Enter Birth Details',
+        unnamedChart: 'Birth Chart',
+        lagna: 'Lagna',
+        moon: 'Moon',
+        switchChart: 'Switch Chart'
+      }
     }
   },
   hi: {
@@ -5722,7 +5730,15 @@ export const resources = {
     settings: {
       newChart: 'नई कुंडली',
       editBirthDetails: 'जन्म विवरण और अयनांश बदलें',
-      enterBirthDetails: 'जन्म विवरण दर्ज करें'
+      enterBirthDetails: 'जन्म विवरण दर्ज करें',
+      chartBar: {
+        emptyMessage: 'कोई कुंडली चयनित नहीं है',
+        enterBirthDetails: 'जन्म विवरण दर्ज करें',
+        unnamedChart: 'जन्म कुंडली',
+        lagna: 'लग्न',
+        moon: 'चंद्र',
+        switchChart: 'कुंडली बदलें'
+      }
     }
   }
 } as const satisfies Record<AppLanguage, Record<string, Record<string, unknown>>>;

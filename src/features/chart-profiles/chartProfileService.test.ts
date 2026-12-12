@@ -26,7 +26,8 @@ describe('ChartProfileService', () => {
     const service = new ChartProfileService(storage, () => new Date('2026-01-01T00:00:00Z'), () => 'profile-1');
     expect(service.saveProfile(' First ', birth).ok).toBe(true);
     const stored = JSON.parse(storage.getItem(CHART_PROFILE_STORAGE_KEY)!);
-    expect(stored.schemaVersion).toBe(1);
+    expect(stored.schemaVersion).toBe(2);
+    expect(stored.activeProfileId).toBeNull();
     expect(stored.profiles[0].label).toBe('First');
     expect(stored.profiles[0].birthDetails).toEqual(birth);
     expect(stored.profiles[0]).not.toHaveProperty('analysis');
@@ -42,7 +43,7 @@ describe('ChartProfileService', () => {
       id: `p${index}`, label: `P${index}`, createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(), birthDetails: birth
     }));
-    storage.setItem(CHART_PROFILE_STORAGE_KEY, JSON.stringify({ schemaVersion: 1, profiles }));
+    storage.setItem(CHART_PROFILE_STORAGE_KEY, JSON.stringify({ schemaVersion: 2, activeProfileId: null, profiles }));
     expect(service.saveProfile('Limit', birth, 'new-id')).toEqual({ ok: false, error: 'LIMIT_REACHED' });
   });
 
@@ -78,9 +79,24 @@ describe('ChartProfileService', () => {
       profiles: [{ id: 'old', label: 'Old', createdAt: '2024-01-01T00:00:00Z', updatedAt: '2024-01-01T00:00:00Z', birth }]
     }));
     expect(service.migrateProfileStore()).toMatchObject({ ok: true, value: [{ id: 'old', birthDetails: birth }] });
-    expect(JSON.parse(storage.getItem(CHART_PROFILE_STORAGE_KEY)!).schemaVersion).toBe(1);
+    expect(JSON.parse(storage.getItem(CHART_PROFILE_STORAGE_KEY)!).schemaVersion).toBe(2);
     expect(service.deleteAllProfiles()).toEqual({ ok: true, value: undefined });
     expect(service.listProfiles()).toEqual({ ok: true, value: [] });
+  });
+
+  it('tracks the active profile and clears it when that profile is deleted', () => {
+    const storage = new MemoryStorage();
+    const service = new ChartProfileService(storage, () => new Date(), () => 'id');
+    service.saveProfile('Chart', birth);
+    expect(service.getActiveProfile()).toEqual({ ok: true, value: undefined });
+    expect(service.setActiveProfile('missing')).toEqual({ ok: false, error: 'NOT_FOUND' });
+    expect(service.setActiveProfile('id')).toMatchObject({ ok: true, value: { id: 'id' } });
+    expect(service.getActiveProfile()).toMatchObject({ ok: true, value: { id: 'id', birthDetails: birth } });
+    const stored = JSON.parse(storage.getItem(CHART_PROFILE_STORAGE_KEY)!);
+    expect(stored.activeProfileId).toBe('id');
+    expect(service.deleteProfile('id')).toEqual({ ok: true, value: undefined });
+    expect(service.getActiveProfile()).toEqual({ ok: true, value: undefined });
+    expect(JSON.parse(storage.getItem(CHART_PROFILE_STORAGE_KEY)!).activeProfileId).toBeNull();
   });
 
   it('fails closed for malformed and future stores without overwriting their bytes', () => {

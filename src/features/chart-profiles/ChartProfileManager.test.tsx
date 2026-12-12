@@ -32,7 +32,7 @@ describe('ChartProfileManager', () => {
     expect(screen.getByText(/Saved on this browser\/device only/i)).toBeInTheDocument();
     expect(screen.getByText(/not backed up or synced/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Restore' }));
-    expect(onRestore).toHaveBeenCalledWith(birth);
+    expect(onRestore).toHaveBeenCalledWith(birth, 'profile');
   });
 
   it('uses an integrated rename dialog and persists the edited name', () => {
