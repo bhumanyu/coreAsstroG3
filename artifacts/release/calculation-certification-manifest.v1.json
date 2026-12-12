@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "canonicalization": {
+    "algorithm": "sorted-json-v1",
+    "jsonKeys": "recursive-key-order",
+    "fixtureOrder": "id",
+    "dashaTimelineOrder": "startUtc,level,sequenceIndex",
+    "excluded": [
+      "timestamps",
+      "executionMetadata",
+      "invocationId",
+      "reportCommitSha"
+    ]
+  },
+  "testedEngineSha": "cb69190483cc6cfa1a0fde9a09e8fc27195d62a7",
+  "validationToolSha": "cb69190483cc6cfa1a0fde9a09e8fc27195d62a7",
+  "ciRunId": null,
+  "validationCommand": "npm run parity",
+  "toolchain": {
+    "node": "v21.7.1",
+    "npm": "npm/10.5.0 node/v21.7.1 win32 x64 workspaces/false"
+  },
+  "sourceVersions": {
+    "swissEphemeris": "@kuntay/swisseph@0.2.2",
+    "astronomyEngine": "astronomy-engine@2.1.19"
+  },
+  "inputFiles": [
+    {
+      "path": "artifacts/release/calculation-parity-report.v1.json",
+      "sha256": "e749f256682b015e598e3892a29ce2b9eb10243a2fc5001e0b1f19d429fd3b9c"
+    },
+    {
+      "path": "docs/release/release-policy.json",
+      "sha256": "d98dddcd4269553bbfc884335a0bc08352c910dc178be3a5374616cccfbed101"
+    },
+    {
+      "path": "tools/gate0/approvals.json",
+      "sha256": "5383ceeee55c53758524af6257429c7ad650876dabae3527d8fbaada415338a0"
+    },
+    {
+      "path": "tools/gate0/captures/boundary-vectors.v1.json",
+      "sha256": "da6a4eef28a16377aa65b2ac26f1c1f5452a94adbaf02f79caaa8251bfeb8b80"
+    },
+    {
+      "path": "tools/gate0/captures/dasha-timelines.v1.json",
+      "sha256": "d6d9a28e5cb9c8fa9e8cc46f15c99d5ef6bb1ffde913114ba7183bd337a9b232"
+    },
+    {
+      "path": "tools/gate0/captures/manifest.json",
+      "sha256": "6597ec928406748513689e64ad65b129912b63c185fe786ebe2f8a6be0111099"
+    }
+  ],
+  "semanticFixtureSetHash": "91497b77265f54acf6b3bc2639a894f7b78078da340e3f9607030cbbf8fff80c",
+  "approvalIdentity": {
+    "schemaVersion": 1,
+    "fixtureSetSha256": "6b9b935e1850b790db4f0be8d442e17778bde967b8a49d4fd6ccc16c287b130f",
+    "reviewer": "bhuma",
+    "approvedAt": "2026-11-21"
+  },
+  "relevantDirtyPaths": [
+    "tools/gate0/dasha-verification.v1.json",
+    "tools/gate0/reports/dasha-verification.v1.json"
+  ],
+  "manifestSha256": "d85f32e845e433ac764aa459279213ab0a7c743486a154b2513f3e0ffc7d0825"
+}

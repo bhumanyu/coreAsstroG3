@@ -55,6 +55,11 @@ export interface AssessCareerDashaLinkageInput {
 
 export interface CareerDashaConvergenceInput extends AssessCareerDashaLinkageInput {
   readonly c6ConditionResults?: readonly CareerPlanetaryConditionResult[];
+  /**
+   * Analysis-level status for the whole C8 expression run. This is not a
+   * per-planet expression-completeness verdict; per-planet expression evidence
+   * is supplied through `c8Expressions` and projected as `c8ExpressionProvenance`.
+   */
   readonly c8AnalysisStatus?: CareerExpressionAnalysis['analysisStatus'];
 }
 
@@ -83,14 +88,34 @@ export interface CareerDashaC8ExpressionProvenance {
   readonly sourceMechanismProvenance?: CareerExpressionMechanismProvenance;
 }
 
+export interface CareerDashaC6ConditionCandidate {
+  readonly assessment?: NonNullable<CareerPlanetaryConditionResult['assessment']>;
+  /** C6 producer diagnostics for this candidate, not convergence diagnostics. */
+  readonly diagnostics: readonly Pick<
+    PlanetaryInfluenceDiagnostic,
+    'factor' | 'reason' | 'detail'
+  >[];
+}
+
 export interface CareerDashaConvergenceResult {
   readonly linkageAssessment: CareerDashaLinkageAssessment;
   readonly c5FamilyAvailability?: CareerLinkageC5FamilyAvailability;
   readonly c6ConditionCompleteness?: NonNullable<CareerPlanetaryConditionResult['assessment']>;
+  /**
+   * Competing C6 condition records for the same planet. Present only when the
+   * producer supplied duplicate planet-scoped results; convergence does not
+   * select one or collapse their assessments.
+   */
+  readonly c6ConditionCandidates?: readonly CareerDashaC6ConditionCandidate[];
   readonly c6ProducerDiagnostics?: readonly Pick<
     PlanetaryInfluenceDiagnostic,
     'factor' | 'reason' | 'detail'
   >[];
+  /**
+   * Analysis-level status for the whole C8 expression run. This is not a
+   * per-planet expression-completeness verdict; per-planet expression evidence
+   * is carried separately through `c8ExpressionProvenance`.
+   */
   readonly c8AnalysisStatus?: CareerExpressionAnalysis['analysisStatus'];
   readonly c8ExpressionProvenance?: readonly CareerDashaC8ExpressionProvenance[];
   readonly diagnostics: readonly CareerDashaConvergenceDiagnosticCode[];
@@ -762,6 +787,28 @@ function c8ProvenanceForPlanet(
   return Object.freeze(provenance);
 }
 
+function c6ProducerDiagnosticsFor(
+  condition: CareerPlanetaryConditionResult
+): readonly Pick<PlanetaryInfluenceDiagnostic, 'factor' | 'reason' | 'detail'>[] {
+  return Object.freeze((condition.planetaryInfluenceTrace?.diagnostics ?? []).map(item =>
+    Object.freeze({
+      factor: item.factor,
+      reason: item.reason,
+      ...(item.detail !== undefined ? { detail: item.detail } : {})
+    })
+  ));
+}
+
+function c6ConditionCandidatesFor(
+  matches: readonly CareerPlanetaryConditionResult[]
+): readonly CareerDashaC6ConditionCandidate[] | undefined {
+  if (matches.length <= 1) return undefined;
+  return Object.freeze(matches.map(condition => Object.freeze({
+    ...(condition.assessment !== undefined ? { assessment: condition.assessment } : {}),
+    diagnostics: c6ProducerDiagnosticsFor(condition)
+  })));
+}
+
 function convergenceDiagnosticsForPeriod(
   period: CareerDashaLinkagePeriod,
   input: CareerDashaConvergenceInput,
@@ -857,14 +904,21 @@ export function convergeCareerDashaEvidence(
   const conditionResults = input.c6ConditionResults ?? [];
 
   return Object.freeze(input.periods.map((period, index) => {
+    // C6 condition results are natal-scoped producer records: they carry no
+    // periodId, so MD/AD/PD periods intentionally share a match by planet only.
+    // C6 is not a period-scoped producer and this boundary does not invent one.
     const matches = period.planet === undefined
       ? []
       : conditionResults.filter(item => item.planet === period.planet);
     const condition = matches.length === 1 ? matches[0] : undefined;
+    const c6ConditionCandidates = c6ConditionCandidatesFor(matches);
     const c5FamilyAvailability = period.planet === undefined
       ? undefined
       : input.c5FamilyAvailabilityByPlanet?.get(period.planet) ?? input.c5FamilyAvailability;
     const linkageAssessment = linkageAssessments[index];
+    const c6ProducerDiagnostics = condition
+      ? c6ProducerDiagnosticsFor(condition)
+      : Object.freeze([]);
     return Object.freeze({
       linkageAssessment,
       ...(c5FamilyAvailability !== undefined
@@ -873,16 +927,11 @@ export function convergeCareerDashaEvidence(
       ...(condition?.assessment !== undefined
         ? { c6ConditionCompleteness: condition.assessment }
         : {}),
-      ...(condition?.planetaryInfluenceTrace?.diagnostics.length
-        ? {
-            c6ProducerDiagnostics: Object.freeze(condition.planetaryInfluenceTrace.diagnostics.map(item =>
-              Object.freeze({
-                factor: item.factor,
-                reason: item.reason,
-                ...(item.detail !== undefined ? { detail: item.detail } : {})
-              })
-            ))
-          }
+      ...(c6ConditionCandidates !== undefined
+        ? { c6ConditionCandidates }
+        : {}),
+      ...(c6ProducerDiagnostics.length > 0
+        ? { c6ProducerDiagnostics }
         : {}),
       ...(input.c8AnalysisStatus !== undefined
         ? { c8AnalysisStatus: input.c8AnalysisStatus }

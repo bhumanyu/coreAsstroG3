@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "mode": "publication",
+  "status": "FAIL",
+  "issues": [
+    "PARITY_STATUS_FAIL",
+    "INVENTORY_FAILED_FIXTURES:15"
+  ],
+  "rg09": "FAIL",
+  "rg10": "BLOCKED",
+  "drec01": "UNRESOLVED",
+  "testedEngineSha": "cb69190483cc6cfa1a0fde9a09e8fc27195d62a7",
+  "candidateSha": null,
+  "publicationSha": "b7ea4ae48b2998c9c9b06807d9431dc88b467a68",
+  "approvalEvaluation": {
+    "drec01": "UNRESOLVED",
+    "verdict": "STALE",
+    "deficiencies": [
+      "APPROVAL_FIXTURE_HASH_MISMATCH",
+      "APPROVAL_SCOPE_MISSING"
+    ]
+  },
+  "inventory": {
+    "required": 2126,
+    "discovered": 2126,
+    "executed": 2126,
+    "passed": 2111,
+    "failed": 15,
+    "incomplete": 0,
+    "blocked": 0,
+    "notRun": 0,
+    "unaccounted": [],
+    "duplicateIds": [],
+    "unexpectedIds": [],
+    "missingIds": []
+  }
+}

@@ -1,1 +1,65 @@
-{"name":"coreastro-gpt","private":true,"version":"0.1.0","type":"module","engines":{"node":"^22.20.0","npm":"10.9.2"},"scripts":{"dev":"vite --host 0.0.0.0 --port 3000","build":"vite build","lint":"tsc --noEmit","test":"vitest run --config vitest.standard.config.ts","test:calculation-validation":"vitest run src/engine/validation/calculationValidation.test.ts","test:temporal-validation":"vitest run src/engine/validation/temporalCalculationValidation.test.ts","test:pr8-acceptance":"vitest run src/release/pr8AcceptanceReport.test.ts","test:bundle":"vitest run --config vite.bundle.config.ts","preview":"vite preview --host 0.0.0.0 --port 3000","verify":"npm run lint \u0026\u0026 npm test \u0026\u0026 npm run verify:bundle","verify:release":"node scripts/release/run-release-gate.mjs","verify:bundle":"npm run build \u0026\u0026 npm run test:bundle","test:pba10":"vitest run src/product/analysis/selectedPeriodProductService.test.ts src/product/analysis/productAnalysisMapper.test.ts src/product/analysis/productAnalysisService.integration.test.ts src/product/analysis/__tests__/productAnalysisService.test.ts src/ai/product/aiExplanationService.test.ts src/pages/__tests__/DashaPage.test.tsx","verify:pba10":"npm run lint \u0026\u0026 npm run test:pba10 \u0026\u0026 npm run build","test:e2e":"npm run build \u0026\u0026 node node_modules/@playwright/test/cli.js test \u0026\u0026 node scripts/acceptance/verify-e2e-results.mjs","test:e2e:critical":"npm run test:e2e","test:e2e:report":"playwright show-report","acceptance:report":"node scripts/acceptance/generate-acceptance-report.mjs","cap:sync":"npm run build \u0026\u0026 npx cap sync android","cap:open:android":"npx cap open android"},"dependencies":{"@capacitor/android":"^7.6.10","@capacitor/core":"^7.6.10","@kuntay/swisseph":"^0.2.2","@kuntay/swisseph-data":"^0.2.2","clsx":"^2.1.1","i18next":"^25.6.0","lucide-react":"^0.475.0","motion":"^12.4.7","react":"^18.3.1","react-dom":"^18.3.1","react-i18next":"^16.3.5","tailwind-merge":"^3.0.1"},"devDependencies":{"@capacitor/cli":"^7.6.10","@playwright/test":"1.56.1","@tailwindcss/vite":"^4.0.0","@testing-library/dom":"^10.4.2","@testing-library/jest-dom":"^7.0.1","@testing-library/react":"^16.3.2","@testing-library/user-event":"^14.6.3","@types/node":"^26.2.0","@types/react":"^18.3.18","@types/react-dom":"^18.3.5","@vitejs/plugin-react":"^4.3.4","jsdom":"^26.1.0","tailwindcss":"^4.0.0","typescript":"^5.7.3","vite":"^6.1.0","vitest":"^4.1.10"}}
+{
+  "name": "coreastro-gpt",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": "^22.20.0",
+    "npm": "10.9.2"
+  },
+  "packageManager": "npm@10.9.2",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 3000",
+    "build": "vite build",
+    "lint": "tsc --noEmit",
+    "test": "vitest run --config vitest.standard.config.ts",
+    "test:calculation-validation": "vitest run src/engine/validation/calculationValidation.test.ts",
+    "test:temporal-validation": "vitest run src/engine/validation/temporalCalculationValidation.test.ts",
+    "test:pr8-acceptance": "vitest run src/release/pr8AcceptanceReport.test.ts",
+    "test:bundle": "vitest run --config vite.bundle.config.ts",
+    "preview": "vite preview --host 0.0.0.0 --port 3000",
+    "verify": "npm run lint && npm test && npm run verify:bundle",
+    "verify:release": "node scripts/release/run-release-gate.mjs",
+    "verify:bundle": "npm run build && npm run test:bundle",
+    "test:pba10": "vitest run src/product/analysis/selectedPeriodProductService.test.ts src/product/analysis/productAnalysisMapper.test.ts src/product/analysis/productAnalysisService.integration.test.ts src/product/analysis/__tests__/productAnalysisService.test.ts src/ai/product/aiExplanationService.test.ts src/pages/__tests__/DashaPage.test.tsx",
+    "verify:pba10": "npm run lint && npm run test:pba10 && npm run build",
+    "test:e2e": "npm run build && node node_modules/@playwright/test/cli.js test && node scripts/acceptance/verify-e2e-results.mjs",
+    "test:e2e:critical": "npm run test:e2e",
+    "test:e2e:report": "playwright show-report",
+    "acceptance:report": "node scripts/acceptance/generate-acceptance-report.mjs",
+    "cap:sync": "npm run build && npx cap sync android",
+    "cap:open:android": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.6.10",
+    "@capacitor/core": "^7.6.10",
+    "@kuntay/swisseph": "^0.2.2",
+    "@kuntay/swisseph-data": "^0.2.2",
+    "clsx": "^2.1.1",
+    "i18next": "^25.6.0",
+    "lucide-react": "^0.475.0",
+    "motion": "^12.4.7",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-i18next": "^16.3.5",
+    "tailwind-merge": "^3.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.6.10",
+    "@playwright/test": "1.56.1",
+    "@tailwindcss/vite": "^4.0.0",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.3",
+    "@types/node": "^26.2.0",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "jsdom": "^26.1.0",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0",
+    "vitest": "^4.1.10"
+  }
+}
