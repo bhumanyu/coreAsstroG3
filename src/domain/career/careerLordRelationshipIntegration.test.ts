@@ -245,8 +245,178 @@ describe('Career Lord Relationship Integration', () => {
     });
   });
 
-  describe('MIXED-dedup', () => {
-    it('collapses MIXED C4 structural fact to single C7 semantic', () => {
+  describe('Source occurrence identity (CW-01C)', () => {
+    function structuralWithEvidence(
+      entries: readonly {
+        readonly id: string;
+        readonly relationship: CareerHouseRelationship;
+      }[]
+    ): CareerStructuralReasoning {
+      const evidence: CareerStructuralEvidence[] = entries.map(entry => ({
+        id: entry.id,
+        relationship: entry.relationship,
+        semantic: {
+          relationship: entry.relationship,
+          relationshipType: entry.relationship.type,
+          relevance: 'MIXED' as const,
+          effect: 'MIXED' as const,
+          strength: 'MODERATE' as const,
+          conditional: false,
+          statement: 'Test structural evidence'
+        },
+        role: 'MIXED',
+        direction: 'MIXED',
+        weight: 1,
+        statement: 'Test structural evidence'
+      }));
+      return {
+        direction: 'MIXED',
+        strength: 'MODERATE',
+        primarySupport: 0,
+        primaryChallenge: 0,
+        supportingSupport: 0,
+        supportingChallenge: 0,
+        challengingSupport: 0,
+        challengingChallenge: 0,
+        mixedWeight: 1,
+        evidence,
+        primaryEvidenceIds: [],
+        supportingEvidenceIds: [],
+        challengingEvidenceIds: [],
+        conflicts: [],
+        statement: 'Test structural reasoning'
+      };
+    }
+
+    function testRelationship(
+      overrides: Partial<CareerHouseRelationship> = {}
+    ): CareerHouseRelationship {
+      return Object.freeze({
+        type: 'LORD_IN_HOUSE',
+        houseA: 10,
+        houseB: 6,
+        lordA: Planet.SATURN,
+        lordB: Planet.MERCURY,
+        reason: 'Test relationship.',
+        ...overrides
+      });
+    }
+
+    it('carries each C4 evidence id through as sourceOccurrenceId unchanged', () => {
+      const relationship1 = testRelationship({ houseA: 10, houseB: 6 });
+      const relationship2 = testRelationship({
+        type: 'COMMON_LORD',
+        houseA: 10,
+        houseB: 11,
+        lordA: Planet.SATURN,
+        lordB: Planet.SATURN
+      });
+      const structural = structuralWithEvidence([
+        { id: 'CAREER_STRUCTURAL:EVIDENCE:001', relationship: relationship1 },
+        { id: 'CAREER_STRUCTURAL:EVIDENCE:002', relationship: relationship2 }
+      ]);
+
+      const result = buildCareerLordRelationships({ structural });
+
+      expect(result).toHaveLength(2);
+      for (const semantic of result) {
+        const source = structural.evidence.find(
+          evidence => evidence.relationship === semantic.relationship
+        );
+        expect(source).toBeDefined();
+        expect(semantic.sourceOccurrenceId).toBe(source?.id);
+      }
+      expect(result.map(item => item.sourceOccurrenceId).sort()).toEqual([
+        'CAREER_STRUCTURAL:EVIDENCE:001',
+        'CAREER_STRUCTURAL:EVIDENCE:002'
+      ]);
+    });
+
+    it('keeps the generated occurrenceId separate from the C4 source identity', () => {
+      const relationship = testRelationship();
+      const structural = structuralWithEvidence([
+        { id: 'CAREER_STRUCTURAL:EVIDENCE:GEN', relationship }
+      ]);
+
+      const result = buildCareerLordRelationships({ structural });
+
+      expect(result[0].occurrenceId).toMatch(/^C7:RELATIONSHIP:/);
+      expect(result[0].occurrenceId).not.toBe('CAREER_STRUCTURAL:EVIDENCE:GEN');
+      expect(result[0].sourceOccurrenceId).toBe('CAREER_STRUCTURAL:EVIDENCE:GEN');
+    });
+
+    it('keeps distinct source IDs on distinct occurrences with identical relationship content', () => {
+      const relationship = testRelationship();
+      const structural = structuralWithEvidence([
+        { id: 'CAREER_STRUCTURAL:EVIDENCE:DUP-A', relationship },
+        { id: 'CAREER_STRUCTURAL:EVIDENCE:DUP-B', relationship }
+      ]);
+
+      const result = buildCareerLordRelationships({ structural });
+
+      expect(result).toHaveLength(2);
+      expect(result.map(item => item.sourceOccurrenceId)).toEqual([
+        'CAREER_STRUCTURAL:EVIDENCE:DUP-A',
+        'CAREER_STRUCTURAL:EVIDENCE:DUP-B'
+      ]);
+      expect(result.every(item => item.occurrenceId === undefined)).toBe(true);
+      expect(result.every(
+        item => item.identityDiagnostic === 'DUPLICATE_OCCURRENCE_ID'
+      )).toBe(true);
+    });
+
+    it('fails closed when two C4 evidence records share one occurrence id', () => {
+      const structural = structuralWithEvidence([
+        {
+          id: 'CAREER_STRUCTURAL:EVIDENCE:SHARED',
+          relationship: testRelationship({ houseA: 10, houseB: 6 })
+        },
+        {
+          id: 'CAREER_STRUCTURAL:EVIDENCE:SHARED',
+          relationship: testRelationship({ houseA: 10, houseB: 8 })
+        }
+      ]);
+
+      const result = buildCareerLordRelationships({ structural });
+
+      expect(result).toHaveLength(2);
+      expect(result.every(item => !('sourceOccurrenceId' in item))).toBe(true);
+      expect(result.every(
+        item => item.identityDiagnostic === 'DUPLICATE_OCCURRENCE_ID'
+      )).toBe(true);
+    });
+
+    it('produces deterministic source identities regardless of evidence order', () => {
+      const relationship1 = testRelationship({ houseA: 10, houseB: 6 });
+      const relationship2 = testRelationship({
+        type: 'COMMON_LORD',
+        houseA: 10,
+        houseB: 11,
+        lordA: Planet.SATURN,
+        lordB: Planet.SATURN
+      });
+      const forward = structuralWithEvidence([
+        { id: 'CAREER_STRUCTURAL:EVIDENCE:ORDER-1', relationship: relationship1 },
+        { id: 'CAREER_STRUCTURAL:EVIDENCE:ORDER-2', relationship: relationship2 }
+      ]);
+      const reversed = structuralWithEvidence([
+        { id: 'CAREER_STRUCTURAL:EVIDENCE:ORDER-2', relationship: relationship2 },
+        { id: 'CAREER_STRUCTURAL:EVIDENCE:ORDER-1', relationship: relationship1 }
+      ]);
+
+      const result1 = buildCareerLordRelationships({ structural: forward });
+      const result2 = buildCareerLordRelationships({ structural: reversed });
+
+      expect(result1).toEqual(result2);
+      expect(result1.map(item => item.sourceOccurrenceId)).toEqual([
+        'CAREER_STRUCTURAL:EVIDENCE:ORDER-2',
+        'CAREER_STRUCTURAL:EVIDENCE:ORDER-1'
+      ]);
+    });
+  });
+
+  describe('MIXED-occurrence retention', () => {
+    it('retains distinct C4 occurrences of identical relationship content with their own source identities', () => {
       // Create a MIXED C4 structural fact with two occurrences sharing one relationship
       const relationship: CareerHouseRelationship = {
         type: 'LORD_ASPECT',
@@ -310,9 +480,18 @@ describe('Career Lord Relationship Integration', () => {
 
       const result = buildCareerLordRelationships({ structural });
 
-      // Assert that deduplicateRelationships collapses by key to exactly one C7 semantic
-      expect(result).toHaveLength(1);
-      expect(result[0].relationship).toBe(relationship);
+      // Each C4 occurrence remains a distinct C7 semantic carrying its own
+      // authoritative source identity; only the generated content key collides.
+      expect(result).toHaveLength(2);
+      expect(result.map(item => item.relationship)).toEqual([relationship, relationship]);
+      expect(result.map(item => item.sourceOccurrenceId)).toEqual([
+        evidence1.id,
+        evidence2.id
+      ]);
+      expect(result.every(item => item.occurrenceId === undefined)).toBe(true);
+      expect(result.every(
+        item => item.identityDiagnostic === 'DUPLICATE_OCCURRENCE_ID'
+      )).toBe(true);
       expect(result[0].relevance).toBe('MIXED');
       expect(result[0].effect).toBe('MIXED');
     });

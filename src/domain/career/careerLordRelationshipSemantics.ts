@@ -46,6 +46,13 @@ export type CareerLordRelationshipSemanticStrength =
 
 export interface CareerLordRelationshipSemantic {
   readonly occurrenceId?: string;
+  /**
+   * C4 `CareerStructuralEvidence.id` passthrough: the authoritative source
+   * occurrence identity supplied by the upstream structural producer.
+   * Distinct from `occurrenceId`, which is a generated content key derived
+   * from the relationship tuple and is not a source identity.
+   */
+  readonly sourceOccurrenceId?: string;
   readonly identityDiagnostic?: 'DUPLICATE_OCCURRENCE_ID';
   readonly relationship: CareerHouseRelationship;
   readonly relationshipType: CareerHouseRelationshipType;
@@ -173,8 +180,52 @@ function removeCollidingGeneratedRelationshipIds(
   }));
 }
 
+export interface CareerLordRelationshipSourceInput {
+  readonly relationship: CareerHouseRelationship;
+  readonly sourceOccurrenceId?: string;
+}
+
+function hasRecordedSourceOccurrenceId(
+  id: string | undefined
+): id is string {
+  return id !== undefined &&
+    id.trim().length > 0 &&
+    id.trim() !== 'NOT_RECORDED';
+}
+
+function isRelationshipSourceInput(
+  item: CareerHouseRelationship | CareerLordRelationshipSourceInput
+): item is CareerLordRelationshipSourceInput {
+  return 'relationship' in item;
+}
+
+function removeCollidingSourceOccurrenceIds(
+  relationships: readonly CareerLordRelationshipSemantic[]
+): readonly CareerLordRelationshipSemantic[] {
+  const sourceIdCounts = new Map<string, number>();
+  for (const relationship of relationships) {
+    const id = relationship.sourceOccurrenceId;
+    if (hasRecordedSourceOccurrenceId(id)) {
+      sourceIdCounts.set(id, (sourceIdCounts.get(id) ?? 0) + 1);
+    }
+  }
+
+  return Object.freeze(relationships.map(relationship => {
+    const id = relationship.sourceOccurrenceId;
+    if (hasRecordedSourceOccurrenceId(id) && sourceIdCounts.get(id) !== 1) {
+      const { sourceOccurrenceId: _collision, ...unidentified } = relationship;
+      return Object.freeze({
+        ...unidentified,
+        identityDiagnostic: 'DUPLICATE_OCCURRENCE_ID' as const
+      });
+    }
+    return relationship;
+  }));
+}
+
 export function interpretCareerLordRelationship(
-  relationship: CareerHouseRelationship
+  relationship: CareerHouseRelationship,
+  sourceOccurrenceId?: string
 ): CareerLordRelationshipSemantic {
   const relevance = resolveRelevance(
     relationship.houseA,
@@ -195,6 +246,7 @@ export function interpretCareerLordRelationship(
 
   return Object.freeze({
     occurrenceId: relationshipOccurrenceId(relationship),
+    ...(sourceOccurrenceId !== undefined ? { sourceOccurrenceId } : {}),
     relationship,
     relationshipType: relationship.type,
     lordA: relationship.lordA,
@@ -217,11 +269,34 @@ export function interpretCareerLordRelationship(
 
 export function interpretCareerLordRelationships(
   relationships: readonly CareerHouseRelationship[]
+): readonly CareerLordRelationshipSemantic[];
+export function interpretCareerLordRelationships(
+  relationships: readonly CareerLordRelationshipSourceInput[]
+): readonly CareerLordRelationshipSemantic[];
+export function interpretCareerLordRelationships(
+  relationships: readonly (
+    CareerHouseRelationship | CareerLordRelationshipSourceInput
+  )[]
 ): readonly CareerLordRelationshipSemantic[] {
-  const orderedRelationships = [...relationships].sort((a, b) =>
-    careerHouseRelationshipKey(a).localeCompare(careerHouseRelationshipKey(b))
+  const entries = relationships.map(
+    (item): CareerLordRelationshipSourceInput =>
+      isRelationshipSourceInput(item)
+        ? item
+        : { relationship: item }
   );
-  return removeCollidingGeneratedRelationshipIds(
-    orderedRelationships.map(interpretCareerLordRelationship)
+  const orderedEntries = [...entries].sort((a, b) =>
+    careerHouseRelationshipKey(a.relationship).localeCompare(
+      careerHouseRelationshipKey(b.relationship)
+    )
+  );
+  return removeCollidingSourceOccurrenceIds(
+    removeCollidingGeneratedRelationshipIds(
+      orderedEntries.map(entry =>
+        interpretCareerLordRelationship(
+          entry.relationship,
+          entry.sourceOccurrenceId
+        )
+      )
+    )
   );
 }

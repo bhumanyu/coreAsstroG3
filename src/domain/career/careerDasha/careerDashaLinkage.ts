@@ -428,7 +428,7 @@ function addC7Candidates(
         catalogue,
         approvals,
         {
-          sourceOccurrenceId: relationship.occurrenceId,
+          sourceOccurrenceId: relationship.sourceOccurrenceId,
           relatedPlanet,
           relationshipHouses: [relationship.relationship.houseA, relationship.relationship.houseB]
         }

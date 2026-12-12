@@ -811,7 +811,7 @@ describe('Career Dasha linkage assessment', () => {
     expect(result.evidence[0]).not.toHaveProperty('sourceOccurrenceId');
   });
 
-  it('passes the C7 producer occurrence ID into linkage without rewriting it', () => {
+  it('passes the C7 producer source occurrence ID into linkage without rewriting it', () => {
     const sourceRelationship: CareerHouseRelationship = Object.freeze({
       type: 'LORD_CONJUNCTION',
       houseA: 10,
@@ -822,9 +822,13 @@ describe('Career Dasha linkage assessment', () => {
       lordBHouse: 4,
       reason: 'Existing C4 relationship'
     });
-    const c7Relationship = interpretCareerLordRelationships([sourceRelationship])[0];
-    const sourceOccurrenceId = c7Relationship.occurrenceId;
-    expect(sourceOccurrenceId).toBeDefined();
+    const sourceOccurrenceId = 'CAREER_STRUCTURAL:EVIDENCE:C7-001';
+    const c7Relationship = interpretCareerLordRelationships([
+      { relationship: sourceRelationship, sourceOccurrenceId }
+    ])[0];
+    expect(c7Relationship.sourceOccurrenceId).toBe(sourceOccurrenceId);
+    expect(c7Relationship.occurrenceId).toMatch(/^C7:RELATIONSHIP:/);
+    expect(c7Relationship.occurrenceId).not.toBe(sourceOccurrenceId);
 
     const result = assessCareerDashaLinkage({
       periods: [{ level: 'MD', planet: Planet.SATURN }],
@@ -837,17 +841,152 @@ describe('Career Dasha linkage assessment', () => {
 
     expect(result.evidence[0].source).toBe('C7');
     expect(result.evidence[0].sourceOccurrenceId).toBe(sourceOccurrenceId);
+    expect(result.familyCoverage.find(
+      item => item.family === 'C7_LORD_RELATIONSHIP'
+    )?.status).toBe('ASSESSED');
   });
 
-  it('keeps C7 family coverage incomplete for mixed identified and unidentified relationships', () => {
-    const sourceOccurrenceId = 'C7:RELATIONSHIP:SOURCE_OCCURRENCE';
+  it('marks C7 family coverage unavailable when the producer source ID is absent', () => {
+    const result = assessCareerDashaLinkage({
+      periods: [{ level: 'MD', planet: Planet.SATURN }],
+      c5Contexts: [context(Planet.SATURN)],
+      c5FamilyAvailability: COMPLETE_C5_FAMILY_AVAILABILITY,
+      c4StructuralEvidence: [],
+      c7Relationships: [c7Relationship()],
+      c8Expressions: []
+    })[0];
+
+    expect(result.evidence[0]).not.toHaveProperty('sourceOccurrenceId');
+    expect(result.familyCoverage.find(
+      item => item.family === 'C7_LORD_RELATIONSHIP'
+    )?.status).toBe('UNAVAILABLE');
+    expect(result.diagnostics).toContain('CAREER_LINKAGE_SOURCE_OCCURRENCE_ID_UNAVAILABLE');
+    expect(result.status).toBe('NOT_ASSESSED');
+    expect(result.assessmentState).toBe('PARTIAL');
+  });
+
+  it('fails closed on duplicate C7 source occurrence IDs propagated from the producer', () => {
+    const sourceRelationship: CareerHouseRelationship = Object.freeze({
+      type: 'LORD_CONJUNCTION',
+      houseA: 10,
+      houseB: 6,
+      lordA: Planet.SATURN,
+      lordB: Planet.JUPITER,
+      reason: 'Existing C4 relationship'
+    });
+    const otherRelationship: CareerHouseRelationship = Object.freeze({
+      type: 'LORD_IN_HOUSE',
+      houseA: 10,
+      houseB: 8,
+      lordA: Planet.SATURN,
+      lordB: Planet.MARS,
+      reason: 'Second existing C4 relationship'
+    });
+    const c7Relationships = interpretCareerLordRelationships([
+      { relationship: sourceRelationship, sourceOccurrenceId: 'CAREER_STRUCTURAL:EVIDENCE:DUP' },
+      { relationship: otherRelationship, sourceOccurrenceId: 'CAREER_STRUCTURAL:EVIDENCE:DUP' }
+    ]);
+    expect(c7Relationships.every(
+      item => item.identityDiagnostic === 'DUPLICATE_OCCURRENCE_ID'
+    )).toBe(true);
+
+    const result = assessCareerDashaLinkage({
+      periods: [{ level: 'MD', planet: Planet.SATURN }],
+      c5Contexts: [context(Planet.SATURN)],
+      c5FamilyAvailability: COMPLETE_C5_FAMILY_AVAILABILITY,
+      c4StructuralEvidence: [],
+      c7Relationships,
+      c8Expressions: []
+    })[0];
+
+    const c7Evidence = result.evidence.filter(item => item.source === 'C7');
+    expect(c7Evidence).toHaveLength(2);
+    expect(c7Evidence.every(item => !('sourceOccurrenceId' in item))).toBe(true);
+    expect(result.diagnostics).toContain('CAREER_LINKAGE_SOURCE_OCCURRENCE_ID_DUPLICATE');
+    expect(result.diagnostics).toContain('CAREER_LINKAGE_SOURCE_OCCURRENCE_ID_UNAVAILABLE');
+    expect(result.familyCoverage.find(
+      item => item.family === 'C7_LORD_RELATIONSHIP'
+    )?.status).toBe('UNAVAILABLE');
+    expect(result.status).toBe('NOT_ASSESSED');
+  });
+
+  it('keeps an identified but unapproved C7 candidate context-only', () => {
     const result = assessCareerDashaLinkage({
       periods: [{ level: 'MD', planet: Planet.SATURN }],
       c5Contexts: [context(Planet.SATURN)],
       c5FamilyAvailability: COMPLETE_C5_FAMILY_AVAILABILITY,
       c4StructuralEvidence: [],
       c7Relationships: [
-        Object.freeze({ ...c7Relationship(), occurrenceId: sourceOccurrenceId }),
+        Object.freeze({ ...c7Relationship(), sourceOccurrenceId: 'CAREER_STRUCTURAL:EVIDENCE:C7-CTX' })
+      ],
+      c8Expressions: []
+    })[0];
+
+    expect(result.status).toBe('NOT_ASSESSED');
+    expect(result.assessmentState).toBe('FULL');
+    expect(result.evidence[0]).toMatchObject({
+      kind: 'RELATIONSHIP',
+      source: 'C7',
+      sourceOccurrenceId: 'CAREER_STRUCTURAL:EVIDENCE:C7-CTX',
+      classification: 'CONTEXT_ONLY',
+      relatedPlanet: Planet.JUPITER,
+      relationshipHouses: [10, 2],
+      ruleIds: []
+    });
+    expect(result.evidence[0].approvalReference).toBeUndefined();
+    expect(result.familyCoverage.find(
+      item => item.family === 'C7_LORD_RELATIONSHIP'
+    )?.status).toBe('ASSESSED');
+  });
+
+  it('assesses C7 source identity independently for repeated planets at MD, AD, and PD', () => {
+    const result = assessCareerDashaLinkage({
+      periods: [
+        { level: 'MD', planet: Planet.SATURN },
+        { level: 'AD', planet: Planet.SATURN },
+        { level: 'PD', planet: Planet.SATURN }
+      ],
+      c5Contexts: [context(Planet.SATURN)],
+      c5FamilyAvailability: COMPLETE_C5_FAMILY_AVAILABILITY,
+      c4StructuralEvidence: [],
+      c7Relationships: [
+        Object.freeze({ ...c7Relationship(), sourceOccurrenceId: 'CAREER_STRUCTURAL:EVIDENCE:C7-MDADPD' })
+      ],
+      c8Expressions: []
+    });
+
+    expect(result.map(item => item.level)).toEqual(['MD', 'AD', 'PD']);
+    expect(result.map(item => item.status)).toEqual([
+      'NOT_ASSESSED',
+      'NOT_ASSESSED',
+      'NOT_ASSESSED'
+    ]);
+    expect(result.map(item => item.assessmentState)).toEqual([
+      'FULL',
+      'FULL',
+      'FULL'
+    ]);
+    for (const assessment of result) {
+      const c7Evidence = assessment.evidence.filter(item => item.source === 'C7');
+      expect(c7Evidence).toHaveLength(1);
+      expect(c7Evidence[0].sourceOccurrenceId).toBe('CAREER_STRUCTURAL:EVIDENCE:C7-MDADPD');
+      expect(assessment.familyCoverage.find(
+        item => item.family === 'C7_LORD_RELATIONSHIP'
+      )?.status).toBe('ASSESSED');
+    }
+    expect(result[0].evidence).not.toBe(result[1].evidence);
+    expect(result[1].evidence).not.toBe(result[2].evidence);
+  });
+
+  it('keeps C7 family coverage incomplete for mixed identified and unidentified relationships', () => {
+    const sourceOccurrenceId = 'CAREER_STRUCTURAL:EVIDENCE:C7-MIXED';
+    const result = assessCareerDashaLinkage({
+      periods: [{ level: 'MD', planet: Planet.SATURN }],
+      c5Contexts: [context(Planet.SATURN)],
+      c5FamilyAvailability: COMPLETE_C5_FAMILY_AVAILABILITY,
+      c4StructuralEvidence: [],
+      c7Relationships: [
+        Object.freeze({ ...c7Relationship(), sourceOccurrenceId }),
         c7Relationship()
       ],
       c8Expressions: []

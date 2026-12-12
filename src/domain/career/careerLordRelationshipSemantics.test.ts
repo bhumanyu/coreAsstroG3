@@ -966,4 +966,172 @@ describe('Career Lord Relationship Semantics', () => {
       expect(Object.isFrozen(results[0])).toBe(true);
     });
   });
+
+  describe('Source occurrence identity (CW-01C)', () => {
+    it('carries the supplied C4 source occurrence ID through unchanged', () => {
+      const results = interpretCareerLordRelationships([
+        {
+          relationship: createRelationship({
+            houseA: 10,
+            houseB: 6,
+            reason: 'Test relationship.'
+          }),
+          sourceOccurrenceId: 'CAREER_STRUCTURAL:EVIDENCE:001'
+        }
+      ]);
+
+      expect(results).toHaveLength(1);
+      expect(results[0].sourceOccurrenceId).toBe('CAREER_STRUCTURAL:EVIDENCE:001');
+    });
+
+    it('keeps the generated occurrenceId separate from the source occurrence ID', () => {
+      const sourceOccurrenceId = 'CAREER_STRUCTURAL:EVIDENCE:002';
+      const results = interpretCareerLordRelationships([
+        {
+          relationship: createRelationship({
+            houseA: 10,
+            houseB: 6,
+            reason: 'Test relationship.'
+          }),
+          sourceOccurrenceId
+        }
+      ]);
+
+      expect(results[0].occurrenceId).toMatch(/^C7:RELATIONSHIP:/);
+      expect(results[0].occurrenceId).not.toBe(sourceOccurrenceId);
+      expect(results[0].sourceOccurrenceId).toBe(sourceOccurrenceId);
+    });
+
+    it('leaves sourceOccurrenceId absent for bare relationship input', () => {
+      const results = interpretCareerLordRelationships([
+        createRelationship({
+          houseA: 10,
+          houseB: 6,
+          reason: 'Test relationship.'
+        })
+      ]);
+
+      expect(results[0]).not.toHaveProperty('sourceOccurrenceId');
+      expect(results[0].occurrenceId).toBeDefined();
+    });
+
+    it('keeps a missing source occurrence ID absent rather than backfilling it', () => {
+      const results = interpretCareerLordRelationships([
+        { relationship: createRelationship({ houseA: 10, houseB: 6 }) }
+      ]);
+
+      expect(results[0]).not.toHaveProperty('sourceOccurrenceId');
+      expect(results[0].identityDiagnostic).toBeUndefined();
+    });
+
+    it('preserves distinct source IDs for distinct occurrences with identical relationship content', () => {
+      const relationship = createRelationship({
+        type: 'LORD_IN_HOUSE',
+        houseA: 10,
+        houseB: 6,
+        lordA: Planet.SATURN,
+        lordB: Planet.MERCURY,
+        reason: 'Identical relationship content.'
+      });
+      const results = interpretCareerLordRelationships([
+        { relationship, sourceOccurrenceId: 'CAREER_STRUCTURAL:EVIDENCE:A' },
+        { relationship, sourceOccurrenceId: 'CAREER_STRUCTURAL:EVIDENCE:B' }
+      ]);
+
+      expect(results).toHaveLength(2);
+      expect(results.map(item => item.sourceOccurrenceId)).toEqual([
+        'CAREER_STRUCTURAL:EVIDENCE:A',
+        'CAREER_STRUCTURAL:EVIDENCE:B'
+      ]);
+      expect(results.every(item => item.occurrenceId === undefined)).toBe(true);
+      expect(results.every(
+        item => item.identityDiagnostic === 'DUPLICATE_OCCURRENCE_ID'
+      )).toBe(true);
+    });
+
+    it('fails closed when two distinct semantics carry the same source occurrence ID', () => {
+      const results = interpretCareerLordRelationships([
+        {
+          relationship: createRelationship({ houseA: 10, houseB: 6 }),
+          sourceOccurrenceId: 'CAREER_STRUCTURAL:EVIDENCE:DUP'
+        },
+        {
+          relationship: createRelationship({ houseA: 10, houseB: 8 }),
+          sourceOccurrenceId: 'CAREER_STRUCTURAL:EVIDENCE:DUP'
+        }
+      ]);
+
+      expect(results).toHaveLength(2);
+      expect(results.every(item => !('sourceOccurrenceId' in item))).toBe(true);
+      expect(results.every(
+        item => item.identityDiagnostic === 'DUPLICATE_OCCURRENCE_ID'
+      )).toBe(true);
+      expect(results.every(item => item.occurrenceId !== undefined)).toBe(true);
+    });
+
+    it('does not treat unrecorded source IDs as duplicate identities', () => {
+      const results = interpretCareerLordRelationships([
+        {
+          relationship: createRelationship({ houseA: 10, houseB: 6 }),
+          sourceOccurrenceId: 'NOT_RECORDED'
+        },
+        {
+          relationship: createRelationship({ houseA: 10, houseB: 8 }),
+          sourceOccurrenceId: 'NOT_RECORDED'
+        }
+      ]);
+
+      expect(results.every(
+        item => item.identityDiagnostic === undefined
+      )).toBe(true);
+    });
+
+    it('does not mutate the supplied source input records', () => {
+      const inputs = Object.freeze([
+        Object.freeze({
+          relationship: createRelationship({ houseA: 10, houseB: 6 }),
+          sourceOccurrenceId: 'CAREER_STRUCTURAL:EVIDENCE:IMMUTABLE'
+        })
+      ]);
+      const before = structuredClone(inputs);
+
+      interpretCareerLordRelationships(inputs);
+
+      expect(structuredClone(inputs)).toEqual(before);
+    });
+
+    it('produces deterministic ordering for source inputs regardless of input order', () => {
+      const commonLord = {
+        relationship: createRelationship({
+          type: 'COMMON_LORD' as const,
+          houseA: 10,
+          houseB: 11,
+          lordA: Planet.SATURN,
+          lordB: Planet.SATURN,
+          reason: 'First in canonical order.'
+        }),
+        sourceOccurrenceId: 'CAREER_STRUCTURAL:EVIDENCE:ORDER-1'
+      };
+      const lordAspect = {
+        relationship: createRelationship({
+          type: 'LORD_ASPECT' as const,
+          houseA: 10,
+          houseB: 6,
+          lordA: Planet.SATURN,
+          lordB: Planet.MERCURY,
+          reason: 'Second in canonical order.'
+        }),
+        sourceOccurrenceId: 'CAREER_STRUCTURAL:EVIDENCE:ORDER-2'
+      };
+
+      const forward = interpretCareerLordRelationships([lordAspect, commonLord]);
+      const reversed = interpretCareerLordRelationships([commonLord, lordAspect]);
+
+      expect(forward).toEqual(reversed);
+      expect(forward.map(item => item.sourceOccurrenceId)).toEqual([
+        'CAREER_STRUCTURAL:EVIDENCE:ORDER-1',
+        'CAREER_STRUCTURAL:EVIDENCE:ORDER-2'
+      ]);
+    });
+  });
 });

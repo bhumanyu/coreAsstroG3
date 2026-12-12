@@ -27,9 +27,13 @@ export function buildCareerLordRelationships(
 ): readonly CareerLordRelationshipSemantic[] {
   const { structural } = input;
 
-  // Extract canonical relationships from C4 evidence
+  // Extract canonical relationships from C4 evidence, preserving each
+  // evidence record's authoritative occurrence ID as the C7 source identity.
   const relationships = structural.evidence.map(
-    (evidence) => evidence.relationship
+    (evidence) => ({
+      relationship: evidence.relationship,
+      sourceOccurrenceId: evidence.id
+    })
   );
 
   // Delegate to existing semantic engine

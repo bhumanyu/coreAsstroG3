@@ -527,3 +527,55 @@ No test or production file had been edited when this audit table was recorded.
 | Production behavior | **UNCHANGED:** only tests and this report were modified. |
 
 **Candidate test patch SHA:** `7903aaf02e0aedba70ea58c96c83fc8ff45f3caf` (`git hash-object` SHA-1 of the binary diff for the two changed test files; excludes this report). This is a patch identifier, not a commit SHA or CI candidate.
+
+## 18. CW-01C — C7 Occurrence-ID Upstream Contract Extension
+
+**Validation base HEAD:** `9ab53aaa5b81abbb156e15297acc412cd5ba0b82`
+**Candidate patch SHA:** `46ee18727584727e5d2cbaeef24aa18e3186c774` (`git hash-object` SHA-1 of the binary diff for the three production files and three test files; excludes this report). This is a patch identifier, not a commit SHA or CI candidate.
+
+### Implemented contract
+
+- `CareerLordRelationshipSemantic` now carries an optional `sourceOccurrenceId`, documented as the C4 `CareerStructuralEvidence.id` passthrough. It is distinct from `occurrenceId`, which remains the generated `C7:RELATIONSHIP:` content key governed by `relationshipOccurrenceId` and `removeCollidingGeneratedRelationshipIds` (both unchanged).
+- `interpretCareerLordRelationships` gained an overload accepting `CareerLordRelationshipSourceInput[]` (`{ relationship, sourceOccurrenceId }` pairs) alongside the existing bare-`CareerHouseRelationship[]` signature, whose behavior is unchanged. `interpretCareerLordRelationship` accepts an optional second `sourceOccurrenceId` parameter. Ordering remains the canonical `careerHouseRelationshipKey` sort; no re-detection, no new candidates, no synthesized IDs.
+- Duplicate detection on `sourceOccurrenceId`: two distinct semantics carrying the same recorded source ID lose the field and are marked `identityDiagnostic: 'DUPLICATE_OCCURRENCE_ID'` (existing literal reused; no vocabulary growth). Unrecorded values (`undefined`, blank, `NOT_RECORDED`) are not treated as identities.
+- `buildCareerLordRelationships` now maps each `CareerStructuralEvidence` record to `{ relationship: evidence.relationship, sourceOccurrenceId: evidence.id }`, so the authoritative C4 identity reaches the semantic output unchanged.
+- `addC7Candidates` in `careerDashaLinkage.ts` passes `relationship.sourceOccurrenceId` (not the generated `occurrenceId`) as `details.sourceOccurrenceId`. Absent/empty values continue through the existing `hasRecordedOccurrenceId` guard → `CAREER_LINKAGE_SOURCE_OCCURRENCE_ID_UNAVAILABLE` + family `UNAVAILABLE`. The `DUPLICATE_OCCURRENCE_ID` → `CAREER_LINKAGE_SOURCE_OCCURRENCE_ID_DUPLICATE` propagation is unchanged. Family vocabulary, approval gating, and `LINKED`/`NOT_LINKED`/`NOT_ASSESSED` semantics are unchanged.
+
+### Identity-boundary audit
+
+| Boundary | Before | After |
+|---|---|---|
+| C4 `CareerStructuralEvidence.id` → C7 semantic | Dropped; replaced by generated content key | Passed through unchanged as `sourceOccurrenceId` |
+| C7 generated `occurrenceId` | Used by linkage as `sourceOccurrenceId` | Retained as content key only; linkage no longer consumes it for C7 |
+| C7 duplicate source IDs | Not representable | Fail closed: ID stripped from all colliders + `DUPLICATE_OCCURRENCE_ID` |
+| C7 missing source ID | Generated key masked the gap | Stays absent; linkage reports `UNAVAILABLE` + diagnostic |
+| C5/C6 occurrence identities | Unchanged | Unchanged |
+| Vimshottari, period IDs, linkage rules/catalogue/registry, C11, Wealth, DomainEvidence schema, semantic-identity format | Unchanged | Unchanged |
+
+### Contract decision
+
+The C4 evidence ID is the single authoritative C7 source-occurrence identity. The generated `C7:RELATIONSHIP:` key remains a chart-scoped content key for collision detection only and is never presented downstream as a source identity. `FULL` linkage assessment for `C7_LORD_RELATIONSHIP` is now reachable only for C7 candidates carrying a recorded upstream source ID; context-only C7 candidates still cannot create linkage.
+
+### Test updates
+
+- `careerLordRelationshipSemantics.test.ts`: +8 tests covering passthrough, generated/source key separation, absent-not-backfilled, distinct IDs on identical content, duplicate fail-closed, unrecorded-ID non-collision, input immutability, deterministic ordering.
+- `careerLordRelationshipIntegration.test.ts`: +6 tests covering per-evidence ID passthrough, key separation, identical-content distinct IDs, shared-ID fail-closed, order-independent determinism. The stale `MIXED-dedup` test (failing on base since `deduplicateRelationships` was removed) was corrected to the retention contract: distinct C4 occurrences of identical relationship content remain distinct C7 semantics, each carrying its own source ID.
+- `careerDashaLinkage.test.ts`: updated the two tests that treated the generated `occurrenceId` as the C7 source identity; +4 tests covering preserved source ID on `CareerLinkageEvidence`, missing-ID `UNAVAILABLE` + diagnostic, duplicate fail-closed propagation, identified-but-unapproved context-only candidacy at `FULL` assessment state, and MD/AD/PD independence for a repeated planet.
+
+### Validation results
+
+| Validation | Result |
+|---|---|
+| Focused suites | **EXECUTED — PASS:** `npx vitest run src/domain/career/careerLordRelationshipSemantics.test.ts src/domain/career/careerLordRelationshipIntegration.test.ts src/domain/career/careerDasha/careerDashaLinkage.test.ts` — 3 files, 131 tests. |
+| Career Dasha and identity-adjacent suites | **EXECUTED — PASS:** `npx vitest run src/domain/career/careerDasha src/domain/career/careerNatalConvergence.test.ts src/domain/career/careerNatalAnalysis.test.ts src/domain/career/canonicalCareerEvidenceMapper.test.ts src/domain/career/CareerDomainInterpreterV2.test.ts src/domain/career/__tests__/goldenCareerAcceptance.test.ts` — 14 files, 902 tests. |
+| Synthesis, expression, D10, and product-analysis suites | **EXECUTED — PASS:** `npx vitest run src/domain/career/careerFinalSynthesis src/domain/career/careerExpressionIntegration.test.ts src/domain/career/careerD10 src/product/analysis` — 27 files, 669 tests. |
+| Type-check | **EXECUTED — PASS:** `npx tsc --noEmit`, exit code 0. |
+| Diff hygiene | **EXECUTED — PASS:** `git diff --check`, exit code 0. |
+| Full standard suite, browser acceptance, owner approval, predictive validation | **NOT_RUN / PENDING**. |
+
+### Remaining limitations
+
+- C5 families remain `PARTIAL` upstream; only the aspect family has a real availability signal. `FULL` linkage assessment therefore remains unreachable in production until C5 completeness lands.
+- `C7_LORD_RELATIONSHIP` `FULL` coverage is reachable only for identified candidates; charts whose C4 evidence lacks recorded IDs still report `UNAVAILABLE` for that family.
+- C7 relationship candidates remain context-only (no approved linkage rule); this change propagates identity, not linkage authority.
+- The bare `interpretCareerLordRelationships` signature still cannot express source identity; callers needing it must use the pair overload.
