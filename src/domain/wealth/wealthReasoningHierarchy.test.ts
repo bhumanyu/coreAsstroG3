@@ -237,6 +237,71 @@ describe('Wealth Reasoning Hierarchy (Golden Scenarios W1-W6 & CW-01 Validation)
     expect(result.dashaDiagnostics).not.toContain('WEALTH_DASHA_MAHADASHA_ASSESSMENT_DUPLICATE');
   });
 
+  it('invalidates AD and PD when duplicate MD assessments make the parent anchor ambiguous', () => {
+    const mdA = makePerPlanetAssessment('MAHADASHA', Planet.JUPITER, 'ACTIVATES');
+    const mdB = makePerPlanetAssessment('MAHADASHA', Planet.SATURN, 'ACTIVATES');
+    const ad = makePerPlanetAssessment(
+      'ANTARDASHA',
+      Planet.MARS,
+      'ACTIVATES',
+      mdB.period.periodId
+    );
+    const pd = makePerPlanetAssessment(
+      'PRATYANTARDASHA',
+      Planet.VENUS,
+      'ACTIVATES',
+      ad.period.periodId
+    );
+    const result = evaluateWealthReasoningHierarchy({
+      evidence: [],
+      perPlanetDashaAssessments: [mdA, mdB, ad, pd]
+    });
+
+    expect(result.dashaDiagnostics).toContain('WEALTH_DASHA_MAHADASHA_ASSESSMENT_DUPLICATE');
+    expect(result.dashaDiagnostics).toContain('WEALTH_DASHA_ASSESSMENT_IDENTITY_INVALID');
+    for (const dimension of Object.values(result.dimensionResults)) {
+      expect(dimension.dashaHierarchy.md.effect).toBe('INSUFFICIENT_DATA');
+      expect(dimension.dashaHierarchy.ad.effect).toBe('INSUFFICIENT_DATA');
+      expect(dimension.dashaHierarchy.pd.effect).toBe('INSUFFICIENT_DATA');
+      expect(dimension.diagnostics.filter(
+        diagnostic => diagnostic === 'WEALTH_DASHA_ASSESSMENT_IDENTITY_INVALID'
+      )).toHaveLength(2);
+    }
+    expect(result.currentActivation).toBe('INSUFFICIENT_DATA');
+  });
+
+  it('invalidates AD and cascades to PD when no MD anchor is supplied', () => {
+    const missingMd = makePerPlanetAssessment('MAHADASHA', Planet.JUPITER, 'ACTIVATES');
+    const ad = makePerPlanetAssessment(
+      'ANTARDASHA',
+      Planet.SATURN,
+      'ACTIVATES',
+      missingMd.period.periodId
+    );
+    const pd = makePerPlanetAssessment(
+      'PRATYANTARDASHA',
+      Planet.MARS,
+      'ACTIVATES',
+      ad.period.periodId
+    );
+    const result = evaluateWealthReasoningHierarchy({
+      evidence: [],
+      perPlanetDashaAssessments: [ad, pd]
+    });
+
+    expect(result.dashaDiagnostics).toContain('WEALTH_DASHA_MAHADASHA_ASSESSMENT_UNAVAILABLE');
+    expect(result.dashaDiagnostics).toContain('WEALTH_DASHA_ASSESSMENT_IDENTITY_INVALID');
+    for (const dimension of Object.values(result.dimensionResults)) {
+      expect(dimension.dashaHierarchy.md.effect).toBe('INSUFFICIENT_DATA');
+      expect(dimension.dashaHierarchy.ad.effect).toBe('INSUFFICIENT_DATA');
+      expect(dimension.dashaHierarchy.pd.effect).toBe('INSUFFICIENT_DATA');
+      expect(dimension.diagnostics.filter(
+        diagnostic => diagnostic === 'WEALTH_DASHA_ASSESSMENT_IDENTITY_INVALID'
+      )).toHaveLength(2);
+    }
+    expect(result.currentActivation).toBe('INSUFFICIENT_DATA');
+  });
+
   it.each(['period ID mismatch', 'missing AD parent identity'] as const)(
     'rejects a selected assessment with %s',
     issue => {

@@ -176,16 +176,13 @@ function selectWealthDashaAssessments(
     ]);
   };
 
-  const hasMdAssessment = assessments.some(item => item.period.level === 'MAHADASHA');
-  const hasAdAssessment = assessments.some(item => item.period.level === 'ANTARDASHA');
-
   if (
     selected.MAHADASHA &&
     selected.ANTARDASHA &&
     selected.ANTARDASHA.period.parentPeriodId !== selected.MAHADASHA.period.periodId
   ) {
     invalidateLevel('ANTARDASHA');
-  } else if (!selected.MAHADASHA && hasMdAssessment && selected.ANTARDASHA) {
+  } else if (!selected.MAHADASHA && selected.ANTARDASHA) {
     invalidateLevel('ANTARDASHA');
   }
   if (
@@ -194,7 +191,7 @@ function selectWealthDashaAssessments(
     selected.PRATYANTARDASHA.period.parentPeriodId !== selected.ANTARDASHA.period.periodId
   ) {
     invalidateLevel('PRATYANTARDASHA');
-  } else if (!selected.ANTARDASHA && hasAdAssessment && selected.PRATYANTARDASHA) {
+  } else if (!selected.ANTARDASHA && selected.PRATYANTARDASHA) {
     invalidateLevel('PRATYANTARDASHA');
   }
 
