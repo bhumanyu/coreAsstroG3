@@ -55,6 +55,7 @@ function makeCanonicalCareerDasha(
     identityKey: `CAREER_DASHA:${level}:${periodInputs[index].source.planet}`,
     id: `CAREER_DASHA:${level}:${periodInputs[index].source.planet}:${effects[index]}`,
     level,
+    periodIdentityScope: 'UNSCOPED' as const,
     planet: periodInputs[index].source.planet,
     role: periodInputs[index].role,
     effect: effects[index],

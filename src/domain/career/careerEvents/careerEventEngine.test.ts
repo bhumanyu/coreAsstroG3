@@ -126,6 +126,7 @@ function createDashaEvidence(
     identityKey: `CAREER_DASHA:${level}:SUN:PRIMARY_DRIVER`,
     id: `CAREER_DASHA:${level}:SUN:PRIMARY_DRIVER:ACTIVATES`,
     level,
+    periodIdentityScope: 'UNSCOPED',
     planet: Planet.SUN,
     role: level === 'MD' ? 'PRIMARY_DRIVER' : level === 'AD' ? 'MODIFIER' : 'REFINEMENT',
     effect: 'ACTIVATES',

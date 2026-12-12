@@ -88,7 +88,10 @@ import { assessDashaLordRelationship } from '../../reasoning/dashaRelationshipAs
 import { buildCareerPlanetaryRelevanceContext } from '../careerPlanetaryRelevanceIntegration';
 import { assessCareerDashaLinkage } from './careerDashaLinkage';
 import type { CareerLinkageC5FamilyAvailability } from './careerDashaLinkageTypes';
-import { asCanonicalDashaPeriodId } from '../../../engine/dasha/dashaPeriodIdentity';
+import {
+  asCanonicalDashaPeriodId,
+  parseDashaPeriodId
+} from '../../../engine/dasha/dashaPeriodIdentity';
 import type { CanonicalDashaPeriodId } from '../../../engine/dasha/dashaPeriodIdentity';
 import { validateDashaReportPeriodIdentity } from '../../../engine/dashaInterpretation/dashaReportIdentity';
 
@@ -829,19 +832,13 @@ function asCanonicalDashaPeriodIdForNode(
   node: { readonly planet: string; readonly start: string; readonly end: string } | undefined
 ): ReturnType<typeof asCanonicalDashaPeriodId> {
   const periodId = asCanonicalDashaPeriodId(value);
-  if (!periodId?.startsWith(`DASHA:V1:${level}:`) || !node) return undefined;
+  if (periodId === undefined) return undefined;
+  const parsed = parseDashaPeriodId(periodId);
+  if (!parsed || parsed.level !== level || !node) return undefined;
 
-  const identity = periodId.slice(`DASHA:V1:${level}:`.length);
-  const planetEnd = identity.indexOf(':');
-  if (planetEnd <= 0) return undefined;
-  const planet = identity.slice(0, planetEnd);
-  const timestamps = identity.slice(planetEnd + 1);
-  const separator = timestamps.search(/:\d{4}-\d{2}-\d{2}T/);
-  if (separator <= 0 || separator === timestamps.length - 1) return undefined;
-  const start = timestamps.slice(0, separator);
-  const end = timestamps.slice(separator + 1);
-
-  return planet === node.planet && start === node.start && end === node.end
+  return parsed.planet === node.planet &&
+    parsed.start === node.start &&
+    parsed.end === node.end
     ? periodId
     : undefined;
 }
@@ -1037,9 +1034,18 @@ function resolveCareerDashaEvidencePeriodIdentity(
       : 'PRATYANTARDASHA';
   const periodId = asCanonicalDashaPeriodId(activation.periodId);
   const parentPeriodId = asCanonicalDashaPeriodId(activation.parentPeriodId);
+  const parsedPeriodId = periodId !== undefined
+    ? parseDashaPeriodId(periodId)
+    : undefined;
+  // A canonical period ID always names its planet, so an activation without
+  // a resolved planet can never legitimately carry one.
+  const planetMatches = activation.planet !== undefined &&
+    parsedPeriodId !== undefined &&
+    parsedPeriodId.planet === activation.planet;
   const validIdentity = activation.level === level &&
-    periodId !== undefined &&
-    periodId.startsWith(`DASHA:V1:${dashaLevel}:`) &&
+    parsedPeriodId !== undefined &&
+    parsedPeriodId.level === dashaLevel &&
+    planetMatches &&
     (level === 'MD'
       ? !hasMahadashaParent
       : expectedParentPeriodId !== undefined && parentPeriodId === expectedParentPeriodId);
@@ -1063,8 +1069,6 @@ function assertCompatibleCanonicalEvidenceEntries(
   incoming: CareerDashaCanonicalEvidence
 ): void {
   if (
-    existing.periodIdentityScope === undefined ||
-    incoming.periodIdentityScope === undefined ||
     existing.identityKey !== incoming.identityKey ||
     existing.level !== incoming.level ||
     existing.periodIdentityScope !== incoming.periodIdentityScope ||
@@ -1229,7 +1233,7 @@ export function buildCanonicalEvidence(
       periodIdentity.periodId
     );
 
-    // Build id (occurrence identity, includes effect)
+    // Build C9 row identity (includes effect; not a source occurrence ID)
     const id = `${identityKey}:${activation.effect}`;
 
     // Resolve natal root evidence IDs

@@ -366,6 +366,7 @@ describe('domainTimingAdapter - Period Traceability (Finding 1)', () => {
       identityKey: `CAREER_DASHA:${level}:${suffix}`,
       id: `CAREER_DASHA:${level}:${suffix}`,
       level,
+      periodIdentityScope: 'UNSCOPED' as const,
       role: 'PRIMARY_DRIVER',
       effect: 'ACTIVATES',
       direction,

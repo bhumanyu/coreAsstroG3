@@ -921,6 +921,7 @@ describe('AI Context Factory', () => {
         identityKey: 'CAREER_DASHA:MD:JUPITER',
         id: 'CAREER_DASHA:MD:JUPITER:SUPPORT',
         level: 'MD',
+        periodIdentityScope: 'UNSCOPED',
         planet: Planet.JUPITER,
         role: 'PRIMARY_DRIVER',
         effect: 'ACTIVATES',

@@ -96,8 +96,8 @@ export interface CareerDashaCanonicalEvidence {
   readonly identityKey: string;
   readonly id: string;
   readonly level: CareerDashaCanonicalLevel;
-  /** Always populated by buildCanonicalEvidence; optional for legacy hand-built inputs. */
-  readonly periodIdentityScope?: CareerDashaEvidencePeriodIdentityScope;
+  /** Period-identity scope resolved by the builder; required so hand-built inputs cannot omit the invariant merge enforces. */
+  readonly periodIdentityScope: CareerDashaEvidencePeriodIdentityScope;
   readonly periodId?: CanonicalDashaPeriodId;
   readonly parentPeriodId?: CanonicalDashaPeriodId;
   readonly planet?: Planet;

@@ -2590,6 +2590,221 @@ describe('C9 Dasha Integration', () => {
       expect(invalidPdParent.diagnostics).toContain('CAREER_EVIDENCE_PERIOD_IDENTITY_INVALID');
     });
 
+    it('rejects a canonically branded period ID whose embedded planet differs from the activation planet', () => {
+      const wrongPlanetMdId = makeCanonicalPeriodId(
+        'MAHADASHA',
+        Planet.JUPITER,
+        '2025-01-01T00:00:00.000Z'
+      );
+      const base = makeHierarchy([]);
+      const wrongPlanet = Object.freeze({
+        ...base,
+        md: Object.freeze({ ...base.md, periodId: wrongPlanetMdId })
+      });
+      const md = buildCanonicalEvidence(wrongPlanet, makeMinimalNatalAnalysis())
+        .find(item => item.level === 'MD')!;
+
+      expect(md.periodIdentityScope).toBe('UNSCOPED');
+      expect(md).not.toHaveProperty('periodId');
+      expect(md.diagnostics).toContain('CAREER_EVIDENCE_PERIOD_IDENTITY_INVALID');
+      expect(md.identityKey).toContain('PERIOD:UNSCOPED');
+
+      // An activation without a resolved planet can never legitimately carry
+      // a canonical period ID, which always names its planet.
+      const noPlanet = Object.freeze({
+        ...base,
+        md: Object.freeze({
+          ...base.md,
+          planet: undefined,
+          periodId: makeCanonicalPeriodId(
+            'MAHADASHA',
+            Planet.SATURN,
+            '2025-01-01T00:00:00.000Z'
+          )
+        })
+      });
+      const unavailablePlanet = buildCanonicalEvidence(noPlanet, makeMinimalNatalAnalysis())
+        .find(item => item.level === 'MD')!;
+      expect(unavailablePlanet.periodIdentityScope).toBe('UNSCOPED');
+      expect(unavailablePlanet.diagnostics)
+        .toContain('CAREER_EVIDENCE_PERIOD_IDENTITY_INVALID');
+    });
+
+    it('rejects AD canonical marking when the MD identity is missing', () => {
+      const mdPeriodId = makeCanonicalPeriodId(
+        'MAHADASHA',
+        Planet.SATURN,
+        '2025-01-01T00:00:00.000Z'
+      );
+      const adPeriodId = makeCanonicalPeriodId(
+        'ANTARDASHA',
+        Planet.SATURN,
+        '2022-01-01T00:00:00.000Z'
+      );
+      const pdPeriodId = makeCanonicalPeriodId(
+        'PRATYANTARDASHA',
+        Planet.SATURN,
+        '2021-01-01T00:00:00.000Z'
+      );
+      const base = makeHierarchy([]);
+      const missingMd = Object.freeze({
+        ...base,
+        ad: Object.freeze({
+          ...base.ad,
+          periodId: adPeriodId,
+          parentPeriodId: mdPeriodId
+        }),
+        pd: Object.freeze({
+          ...base.pd,
+          periodId: pdPeriodId,
+          parentPeriodId: adPeriodId
+        })
+      });
+      const evidence = buildCanonicalEvidence(missingMd, makeMinimalNatalAnalysis());
+      const md = evidence.find(item => item.level === 'MD')!;
+      const ad = evidence.find(item => item.level === 'AD')!;
+      const pd = evidence.find(item => item.level === 'PD')!;
+
+      expect(md.periodIdentityScope).toBe('UNSCOPED');
+      expect(md.diagnostics ?? []).not.toContain('CAREER_EVIDENCE_PERIOD_IDENTITY_INVALID');
+      expect(ad.periodIdentityScope).toBe('UNSCOPED');
+      expect(ad.diagnostics).toContain('CAREER_EVIDENCE_PERIOD_IDENTITY_INVALID');
+      expect(pd.periodIdentityScope).toBe('UNSCOPED');
+      expect(pd.diagnostics).toContain('CAREER_EVIDENCE_PERIOD_IDENTITY_INVALID');
+    });
+
+    it('rejects PD canonical marking when the AD identity is missing', () => {
+      const mdPeriodId = makeCanonicalPeriodId(
+        'MAHADASHA',
+        Planet.SATURN,
+        '2025-01-01T00:00:00.000Z'
+      );
+      const adPeriodId = makeCanonicalPeriodId(
+        'ANTARDASHA',
+        Planet.SATURN,
+        '2022-01-01T00:00:00.000Z'
+      );
+      const pdPeriodId = makeCanonicalPeriodId(
+        'PRATYANTARDASHA',
+        Planet.SATURN,
+        '2021-01-01T00:00:00.000Z'
+      );
+      const base = makeHierarchy([]);
+      const missingAd = Object.freeze({
+        ...base,
+        md: Object.freeze({ ...base.md, periodId: mdPeriodId }),
+        pd: Object.freeze({
+          ...base.pd,
+          periodId: pdPeriodId,
+          parentPeriodId: adPeriodId
+        })
+      });
+      const evidence = buildCanonicalEvidence(missingAd, makeMinimalNatalAnalysis());
+      const md = evidence.find(item => item.level === 'MD')!;
+      const ad = evidence.find(item => item.level === 'AD')!;
+      const pd = evidence.find(item => item.level === 'PD')!;
+
+      expect(md.periodIdentityScope).toBe('CANONICAL');
+      expect(ad.periodIdentityScope).toBe('UNSCOPED');
+      expect(ad.diagnostics ?? []).not.toContain('CAREER_EVIDENCE_PERIOD_IDENTITY_INVALID');
+      expect(pd.periodIdentityScope).toBe('UNSCOPED');
+      expect(pd.diagnostics).toContain('CAREER_EVIDENCE_PERIOD_IDENTITY_INVALID');
+    });
+
+    it('prevents AD/PD canonical marking when the MD identity is invalid', () => {
+      const invalidMdId = makeCanonicalPeriodId(
+        'MAHADASHA',
+        Planet.JUPITER,
+        '2025-01-01T00:00:00.000Z'
+      );
+      const adPeriodId = makeCanonicalPeriodId(
+        'ANTARDASHA',
+        Planet.SATURN,
+        '2022-01-01T00:00:00.000Z'
+      );
+      const pdPeriodId = makeCanonicalPeriodId(
+        'PRATYANTARDASHA',
+        Planet.SATURN,
+        '2021-01-01T00:00:00.000Z'
+      );
+      const base = makeHierarchy([]);
+      const invalidChain = Object.freeze({
+        ...base,
+        md: Object.freeze({ ...base.md, periodId: invalidMdId }),
+        ad: Object.freeze({
+          ...base.ad,
+          periodId: adPeriodId,
+          parentPeriodId: invalidMdId
+        }),
+        pd: Object.freeze({
+          ...base.pd,
+          periodId: pdPeriodId,
+          parentPeriodId: adPeriodId
+        })
+      });
+      const evidence = buildCanonicalEvidence(invalidChain, makeMinimalNatalAnalysis());
+
+      for (const level of ['MD', 'AD', 'PD'] as const) {
+        const item = evidence.find(entry => entry.level === level)!;
+        expect(item.periodIdentityScope).toBe('UNSCOPED');
+        expect(item).not.toHaveProperty('periodId');
+        expect(item.diagnostics).toContain('CAREER_EVIDENCE_PERIOD_IDENTITY_INVALID');
+      }
+    });
+
+    it('treats activations with no identity fields as clean UNSCOPED without a diagnostic', () => {
+      const evidence = buildCanonicalEvidence(makeHierarchy([]), makeMinimalNatalAnalysis());
+
+      for (const level of ['MD', 'AD', 'PD'] as const) {
+        const item = evidence.find(entry => entry.level === level)!;
+        expect(item.periodIdentityScope).toBe('UNSCOPED');
+        expect(item).not.toHaveProperty('periodId');
+        expect(item).not.toHaveProperty('parentPeriodId');
+        expect(item.diagnostics ?? [])
+          .not.toContain('CAREER_EVIDENCE_PERIOD_IDENTITY_INVALID');
+        expect(item.identityKey).toContain('PERIOD:UNSCOPED');
+      }
+    });
+
+    it('rejects partial identity where only parentPeriodId is present', () => {
+      const mdPeriodId = makeCanonicalPeriodId(
+        'MAHADASHA',
+        Planet.SATURN,
+        '2025-01-01T00:00:00.000Z'
+      );
+      const base = makeHierarchy([]);
+      const partialMd = Object.freeze({
+        ...base,
+        md: Object.freeze({ ...base.md, parentPeriodId: mdPeriodId })
+      });
+      const md = buildCanonicalEvidence(partialMd, makeMinimalNatalAnalysis())
+        .find(item => item.level === 'MD')!;
+
+      expect(md.periodIdentityScope).toBe('UNSCOPED');
+      expect(md).not.toHaveProperty('periodId');
+      expect(md.diagnostics).toContain('CAREER_EVIDENCE_PERIOD_IDENTITY_INVALID');
+
+      const adPeriodId = makeCanonicalPeriodId(
+        'ANTARDASHA',
+        Planet.SATURN,
+        '2022-01-01T00:00:00.000Z'
+      );
+      const partialAd = withPeriodIds(base, mdPeriodId, adPeriodId, adPeriodId);
+      const adOnlyParent = Object.freeze({
+        ...partialAd,
+        ad: Object.freeze({
+          ...partialAd.ad,
+          periodId: undefined,
+          parentPeriodId: mdPeriodId
+        })
+      });
+      const ad = buildCanonicalEvidence(adOnlyParent, makeMinimalNatalAnalysis())
+        .find(item => item.level === 'AD')!;
+
+      expect(ad.periodIdentityScope).toBe('UNSCOPED');
+      expect(ad.diagnostics).toContain('CAREER_EVIDENCE_PERIOD_IDENTITY_INVALID');
+    });
+
     it('merges evidence only within the same canonical period and rejects unscoped mismatches', () => {
       const mdPeriodId = makeCanonicalPeriodId(
         'MAHADASHA',

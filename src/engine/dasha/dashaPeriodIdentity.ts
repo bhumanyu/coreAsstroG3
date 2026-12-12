@@ -175,22 +175,29 @@ function isCanonicalIdInstant(value: string): boolean {
  * validation boundary shared by every consumer (Wealth evaluator, selection
  * resolvers, future producers); it never recalculates or normalizes the ID.
  */
-export function isCanonicalDashaPeriodId(value: unknown): value is CanonicalDashaPeriodId {
-  if (typeof value !== 'string') return false;
+/**
+ * Parses a canonical DASHA:V1 period identity into its components, or
+ * returns undefined when `value` is not a fully valid canonical ID.
+ * Performs the same full-format validation as `isCanonicalDashaPeriodId`
+ * (`DASHA:V1:{LEVEL}:{PLANET}:{startISO}:{endISO}`) and exposes the embedded
+ * level/planet/start/end segments so consumers never re-split the string.
+ */
+export function parseDashaPeriodId(value: unknown): CanonicalDashaPeriodIdentity | undefined {
+  if (typeof value !== 'string') return undefined;
   const prefix = `${DASHA_PERIOD_ID_PREFIX}:`;
-  if (!value.startsWith(prefix)) return false;
+  if (!value.startsWith(prefix)) return undefined;
 
   const body = value.slice(prefix.length);
   const levelEnd = body.indexOf(':');
-  if (levelEnd <= 0) return false;
+  if (levelEnd <= 0) return undefined;
   const level = body.slice(0, levelEnd);
-  if (!LEVEL_ORDER.includes(level as DashaPeriodLevel)) return false;
+  if (!LEVEL_ORDER.includes(level as DashaPeriodLevel)) return undefined;
 
   const rest = body.slice(levelEnd + 1);
   const planetEnd = rest.indexOf(':');
-  if (planetEnd <= 0) return false;
+  if (planetEnd <= 0) return undefined;
   const planet = rest.slice(0, planetEnd);
-  if (!planetIdentifierSet().has(planet)) return false;
+  if (!planetIdentifierSet().has(planet)) return undefined;
 
   // ISO instants contain ':' in their time component, so the two embedded
   // timestamps are separated by the ':' that precedes the second instant's
@@ -198,12 +205,23 @@ export function isCanonicalDashaPeriodId(value: unknown): value is CanonicalDash
   // well-formed ID body.
   const timestamps = rest.slice(planetEnd + 1);
   const separator = timestamps.search(/:\d{4}-\d{2}-\d{2}T/);
-  if (separator <= 0 || separator === timestamps.length - 1) return false;
+  if (separator <= 0 || separator === timestamps.length - 1) return undefined;
   const start = timestamps.slice(0, separator);
   const end = timestamps.slice(separator + 1);
-  if (!isCanonicalIdInstant(start) || !isCanonicalIdInstant(end)) return false;
+  if (!isCanonicalIdInstant(start) || !isCanonicalIdInstant(end)) return undefined;
+  if (!(Date.parse(start) < Date.parse(end))) return undefined;
 
-  return Date.parse(start) < Date.parse(end);
+  return Object.freeze({
+    periodId: value,
+    level: level as DashaPeriodLevel,
+    planet,
+    start,
+    end
+  });
+}
+
+export function isCanonicalDashaPeriodId(value: unknown): value is CanonicalDashaPeriodId {
+  return parseDashaPeriodId(value) !== undefined;
 }
 
 /**
