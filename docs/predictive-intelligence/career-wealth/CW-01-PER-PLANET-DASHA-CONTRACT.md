@@ -4,7 +4,7 @@
 **Status:** IMPLEMENTED — APPROVAL PENDING
 **Decision state:** Relationship-aware hierarchy frozen by CW01-DR-08; remaining domain decisions pending
 **Base SHA:** `bfc0ad07bbc8538caa80f6bc6079b9ebc4a77649`
-**Candidate SHA:** PENDING — implementation is uncommitted
+**Candidate SHA:** `39330b28634e36f9b7d0931268ad8d3364d609dc`
 **Prepared:** 2026-12-05
 
 This is the governing contract for the CW-01 v0.2.0 document set. `IMPLEMENTED — APPROVAL PENDING` describes engineering status; it does not imply predictive validation or release certification.

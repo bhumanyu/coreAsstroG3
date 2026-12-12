@@ -3,7 +3,7 @@
 **Status:** IMPLEMENTED — APPROVAL PENDING  
 **Base SHA:** `8f926f0524638c723dc9df88f261891a0f353161`  
 **Branch at reconnaissance:** `main`  
-**Candidate commit SHA:** PENDING — implementation is uncommitted  
+**Candidate commit SHA:** `39330b28634e36f9b7d0931268ad8d3364d609dc`
 **Source/test patch SHA-1:** `d7f2d8167bf0ca7bd359656e7c400c7a3ef38d59`  
 **CW-01E criterion source:** Not present in the supplied brief or repository at the base revision
 
@@ -126,6 +126,19 @@ The pre-change baseline was recorded at base SHA `8f926f0524638c723dc9df88f26189
 
 No test failures were observed in the full Wealth/theme run; there were no candidate regressions to classify against the base results.
 
+### Review follow-up for `b675191f`
+
+The follow-up implementation is committed as `39330b28634e36f9b7d0931268ad8d3364d609dc`. It documents `timingHierarchy` as a non-dimensional compatibility summary, validates canonical period IDs and MD→AD→PD parent chains, aggregates assessment and relationship diagnostics, validates relationship house positions, and pins the overall-linkage/per-dimension-linkage distinction. Production linkage, activation, catalogue, and approval semantics are unchanged.
+
+| Command | Result |
+|---|---|
+| `npx vitest run src/domain/wealth/wealthReasoningHierarchy.test.ts src/domain/wealth/wealthDasha/wealthPerPlanetDashaEvaluator.test.ts` | PASS — 2 files, 56 tests, exit code 0 |
+| `npx vitest run src/domain/wealth src/engine/themeInterpretation` | PASS — 26 files, 414 tests, exit code 0 |
+| `npx tsc --noEmit` | PASS — exit code 0 |
+| `git diff --check` | PASS — exit code 0 |
+
+The full-suite count is 11 tests above the prior 403-test CW-01E run. No failures were observed. CI was not inspected for this follow-up SHA.
+
 ## 6. Remaining limitations and owner decisions
 
 - The Wealth Dasha producer must expose linkage-source completeness before an empty candidate set can mean `NOT_LINKED`.
@@ -134,4 +147,4 @@ No test failures were observed in the full Wealth/theme run; there were no candi
 - `PlanetFact` exposes position but no source occurrence IDs; the MD/AD relationship therefore preserves an empty source-ID list and its existing unavailable-provenance diagnostic.
 - Per-planet assessments are additive to the existing Wealth outputs. CW-05 continues to use its existing `WealthTimingSynthesis` inputs; no new role or activation semantics are forwarded to CW-05.
 - E01–E30 remain unverifiable until their authoritative criterion text is supplied.
-- The candidate worktree is uncommitted. A commit SHA and exact-candidate CI result are not available; do not treat the base SHA or patch digest as a commit SHA.
+- The review follow-up candidate is committed at `39330b28634e36f9b7d0931268ad8d3364d609dc`; CI status for this SHA has not been checked.
