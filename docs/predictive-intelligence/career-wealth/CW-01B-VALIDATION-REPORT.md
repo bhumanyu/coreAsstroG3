@@ -182,6 +182,31 @@ The upstream C5 context contract still has no per-fact occurrence IDs and no gen
 
 These are focused engineering checks only. They do not approve the proposed catalogue, validate predictions, or certify the release.
 
+## 12. CW-01B PR-2 — period-scoped C9 canonical evidence
+
+**Validation base HEAD:** `64ff8a8e`
+**Candidate SHA:** PENDING — changes are uncommitted.
+
+### Implemented scope
+
+- Canonical C9 evidence identity keys include the exact validated activation `periodId`; legacy/no-ID evidence uses `PERIOD:UNSCOPED`.
+- C9 evidence carries `periodIdentityScope`, `periodId`, and `parentPeriodId`. The builder validates level and the MD/AD/PD parent chain, preserves valid producer IDs verbatim, and emits `CAREER_EVIDENCE_PERIOD_IDENTITY_INVALID` when supplied identity is rejected.
+- Canonical evidence merge checks key, level, scope, period ID, parent ID, planet, and role compatibility before merging provenance projections.
+- No Dasha calculation, activation/hierarchy rule, Wealth, C11, or `DomainEvidence` changes were made. No identity is reconstructed from dates or `selectedPeriodId`.
+- Report-level `state` and `reportCompleteness` remain consumed as a gate and discarded at the Career output boundary. Surfacing those verdicts remains deferred to the C9/C11 integration PR (PR-3 or later), as recorded in CW-01 §2.3.
+
+### Validation results
+
+| Validation category | Result |
+|---|---|
+| Focused integration tests | **EXECUTED — PASS:** `npx vitest run --config vitest.standard.config.ts src/domain/career/careerDasha/careerDashaIntegration.test.ts` — 1 file, 66 tests. Includes scoped key generation, exact period/parent propagation, invalid identity diagnostics, same/different-period merge behavior, defensive merge mismatch matrix, and hierarchy-result equivalence. |
+| Type-check | **EXECUTED — PASS:** `npx tsc --noEmit`, exit code 0. |
+| Full Career Dasha test directory | **EXECUTED — PASS:** `npx vitest run --config vitest.standard.config.ts src/domain/career/careerDasha` — 8 files, 326 tests. |
+| Diff hygiene | **EXECUTED — PASS:** `git diff --check`, exit code 0. |
+| Full suite, build, browser acceptance, owner approval, predictive validation | **NOT_RUN / PENDING**. |
+
+This section records engineering evidence only. Contract approval and predictive validation remain separate gates.
+
 ## 11. Linkage completeness and hierarchy contract reconciliation
 
 **Validation base HEAD:** `35cb94ca2ce676e9941b87eff562990f31e419ba`

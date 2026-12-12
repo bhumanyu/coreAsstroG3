@@ -7,7 +7,7 @@
 **Candidate SHA:** PENDING — implementation is uncommitted
 **Prepared:** 2026-12-05
 
-This document defines proposed identity boundaries and assessment states for owner review. The names below are contract vocabulary only; this PR adds no types to `src/`.
+This document defines proposed identity boundaries and assessment states for owner review. The names below are contract vocabulary; implementation status and validation evidence are recorded in §4 and the CW-01B report.
 
 ## 1. Four distinct identities
 
@@ -64,9 +64,11 @@ The conceptual `DashaEvidenceReference` carries:
 
 Any necessary missing-field diagnostic must name the missing provenance component. Evidence that lacks rule or source provenance cannot be silently upgraded to complete or assigned a guessed value.
 
-## 4. Existing Career C9 identity limitations
+## 4. Career C9 identity implementation and limitations
 
-The current C9 implementation documents that C5 relevance and C6 condition evidence IDs are not exposed upstream. It emits empty relevance/condition ID arrays and currently constructs C9 evidence keys from level/planet/role/direction and uses some generated keys as `sourceIds` and `activationRuleIds`. `CareerDashaCanonicalEvidence.identityKey` omits source period identity, and its occurrence `id` is derived from that key plus effect. These strings are existing implementation artifacts, not valid substitutes for upstream source occurrence IDs, rule IDs, or canonical period IDs.
+Career C9 preserves validated producer `periodId` and `parentPeriodId` values on canonical evidence. A canonical evidence `identityKey` contains the exact period ID; evidence without period identity uses the explicit `PERIOD:UNSCOPED` component. Thus evidence from distinct canonical periods cannot deduplicate, while same-period semantic evidence can merge. Canonical IDs are accepted only when they pass the branded ID validator, match the evidence level, and satisfy the MD-parent absence / AD-to-MD / PD-to-AD chain checks. A supplied but invalid identity is emitted as `UNSCOPED` with `CAREER_EVIDENCE_PERIOD_IDENTITY_INVALID`; it is not silently treated as a valid canonical period. The merge boundary rejects entries whose key, level, scope, period/parent IDs, planet, or role differ before provenance unions occur. The output preserves existing provenance projections and role/category merge invariants.
+
+C5 relevance and C6 condition evidence IDs are not exposed upstream. The adapter emits empty relevance/condition ID arrays and still uses some generated keys as `sourceIds` and `activationRuleIds`; these remain known provenance limitations, not valid substitutes for upstream source occurrence IDs or rule IDs. The occurrence `id` is derived from `identityKey` plus effect and is not a source occurrence ID.
 
 The existing natal-root resolver also parses identity-key strings and legacy participant slots. That bridge is a known limitation; CW-01 MUST NOT extend it as a new evidence inference rule. C8 expression occurrence IDs may be preserved where actually supplied. No other absent C5/C6 source identity is to be fabricated.
 

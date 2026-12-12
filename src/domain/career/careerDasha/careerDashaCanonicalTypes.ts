@@ -80,6 +80,14 @@ export const CAREER_DASHA_CANONICAL_ROLES = [
   'TRIGGER'
 ] as const satisfies readonly CareerDashaCanonicalRole[];
 
+export type CareerDashaEvidencePeriodIdentityScope =
+  | 'CANONICAL'
+  | 'UNSCOPED';
+
+export type CareerDashaCanonicalEvidenceDiagnosticCode =
+  | CareerDashaActivationDiagnosticCode
+  | 'CAREER_EVIDENCE_PERIOD_IDENTITY_INVALID';
+
 /**
  * Canonical evidence for C9 Dasha activation.
  * Provides provenance traceability with identityKey, sourceIds, and rootEvidenceIds.
@@ -88,6 +96,10 @@ export interface CareerDashaCanonicalEvidence {
   readonly identityKey: string;
   readonly id: string;
   readonly level: CareerDashaCanonicalLevel;
+  /** Always populated by buildCanonicalEvidence; optional for legacy hand-built inputs. */
+  readonly periodIdentityScope?: CareerDashaEvidencePeriodIdentityScope;
+  readonly periodId?: CanonicalDashaPeriodId;
+  readonly parentPeriodId?: CanonicalDashaPeriodId;
   readonly planet?: Planet;
   readonly role: CareerDashaCanonicalRole;
   readonly effect: CareerDashaCanonicalEffect;
@@ -131,7 +143,7 @@ export interface CareerDashaCanonicalEvidence {
   readonly expressionEvidenceCount?: number;
   readonly evidenceBasis?: CareerDashaEvidenceBasis;
   readonly expressionAnalysisStatus?: CareerDashaExpressionAnalysisStatus;
-  readonly diagnostics?: readonly CareerDashaActivationDiagnosticCode[];
+  readonly diagnostics?: readonly CareerDashaCanonicalEvidenceDiagnosticCode[];
 }
 
 /**

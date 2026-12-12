@@ -1,5 +1,6 @@
 import {
   buildCareerDashaAnalysis,
+  buildCareerDashaEvidenceIdentity,
   buildCanonicalEvidence,
   buildSelectedCareerDashaCanonicalAnalysis,
   mergeCanonicalEvidenceEntries
@@ -2375,9 +2376,10 @@ describe('C9 Dasha Integration', () => {
     const makeCanonicalEvidence = (
       overrides: Partial<CareerDashaCanonicalEvidence> = {}
     ): CareerDashaCanonicalEvidence => Object.freeze({
-      identityKey: 'CAREER_DASHA:MD:SATURN:PRIMARY_DRIVER',
-      id: 'CAREER_DASHA:MD:SATURN:PRIMARY_DRIVER:ACTIVATES',
+      identityKey: buildCareerDashaEvidenceIdentity('MD', Planet.SATURN, 'PRIMARY_DRIVER'),
+      id: `${buildCareerDashaEvidenceIdentity('MD', Planet.SATURN, 'PRIMARY_DRIVER')}:ACTIVATES`,
       level: 'MD',
+      periodIdentityScope: 'UNSCOPED',
       planet: Planet.SATURN,
       role: 'PRIMARY_DRIVER',
       effect: 'ACTIVATES',
@@ -2391,6 +2393,299 @@ describe('C9 Dasha Integration', () => {
         natalRootIds: Object.freeze([])
       }),
       ...overrides
+    });
+
+    const makeCanonicalPeriodId = (
+      level: 'MAHADASHA' | 'ANTARDASHA' | 'PRATYANTARDASHA',
+      planet: Planet,
+      end: string
+    ) => buildDashaPeriodId(level, planet, '2020-01-01T00:00:00.000Z', end);
+
+    const withPeriodIds = (
+      hierarchy: CareerDashaActivationHierarchy,
+      mdPeriodId: ReturnType<typeof buildDashaPeriodId>,
+      adPeriodId: ReturnType<typeof buildDashaPeriodId>,
+      pdPeriodId: ReturnType<typeof buildDashaPeriodId>,
+      adParentPeriodId: ReturnType<typeof buildDashaPeriodId> = mdPeriodId,
+      pdParentPeriodId: ReturnType<typeof buildDashaPeriodId> = adPeriodId
+    ): CareerDashaActivationHierarchy => Object.freeze({
+      ...hierarchy,
+      md: Object.freeze({ ...hierarchy.md, periodId: mdPeriodId }),
+      ad: Object.freeze({
+        ...hierarchy.ad,
+        periodId: adPeriodId,
+        parentPeriodId: adParentPeriodId
+      }),
+      pd: Object.freeze({
+        ...hierarchy.pd,
+        periodId: pdPeriodId,
+        parentPeriodId: pdParentPeriodId
+      })
+    });
+
+    it('builds period-scoped evidence identities for canonical and unscoped cases', () => {
+      const mdPeriodId = makeCanonicalPeriodId(
+        'MAHADASHA',
+        Planet.SATURN,
+        '2025-01-01T00:00:00.000Z'
+      );
+      const otherMdPeriodId = makeCanonicalPeriodId(
+        'MAHADASHA',
+        Planet.SATURN,
+        '2026-01-01T00:00:00.000Z'
+      );
+      const scopedKey = buildCareerDashaEvidenceIdentity(
+        'MD',
+        Planet.SATURN,
+        'PRIMARY_DRIVER',
+        mdPeriodId
+      );
+
+      expect(scopedKey).toContain(mdPeriodId);
+      expect(scopedKey).not.toBe(buildCareerDashaEvidenceIdentity(
+        'MD',
+        Planet.SATURN,
+        'PRIMARY_DRIVER',
+        otherMdPeriodId
+      ));
+      expect(buildCareerDashaEvidenceIdentity(
+        'MD',
+        Planet.SATURN,
+        'PRIMARY_DRIVER'
+      )).toContain('PERIOD:UNSCOPED');
+      expect(scopedKey).not.toBe(buildCareerDashaEvidenceIdentity(
+        'MD',
+        Planet.SATURN,
+        'PRIMARY_DRIVER'
+      ));
+      expect(scopedKey).not.toBe(buildCareerDashaEvidenceIdentity(
+        'MD',
+        Planet.MOON,
+        'PRIMARY_DRIVER',
+        mdPeriodId
+      ));
+      expect(scopedKey).not.toBe(buildCareerDashaEvidenceIdentity(
+        'MD',
+        Planet.SATURN,
+        'MODIFIER',
+        mdPeriodId
+      ));
+    });
+
+    it('propagates validated MD, AD, and PD identities without changing hierarchy results', () => {
+      const mdPeriodId = makeCanonicalPeriodId(
+        'MAHADASHA',
+        Planet.SATURN,
+        '2025-01-01T00:00:00.000Z'
+      );
+      const adPeriodId = makeCanonicalPeriodId(
+        'ANTARDASHA',
+        Planet.SATURN,
+        '2022-01-01T00:00:00.000Z'
+      );
+      const pdPeriodId = makeCanonicalPeriodId(
+        'PRATYANTARDASHA',
+        Planet.SATURN,
+        '2021-01-01T00:00:00.000Z'
+      );
+      const unscoped = buildCanonicalEvidence(
+        makeHierarchy([]),
+        makeMinimalNatalAnalysis()
+      );
+      const scoped = buildCanonicalEvidence(
+        withPeriodIds(makeHierarchy([]), mdPeriodId, adPeriodId, pdPeriodId),
+        makeMinimalNatalAnalysis()
+      );
+      const md = scoped.find(item => item.level === 'MD')!;
+      const ad = scoped.find(item => item.level === 'AD')!;
+      const pd = scoped.find(item => item.level === 'PD')!;
+
+      expect(md).toMatchObject({
+        periodIdentityScope: 'CANONICAL',
+        periodId: mdPeriodId
+      });
+      expect(md).not.toHaveProperty('parentPeriodId');
+      expect(ad).toMatchObject({
+        periodIdentityScope: 'CANONICAL',
+        periodId: adPeriodId,
+        parentPeriodId: mdPeriodId
+      });
+      expect(pd).toMatchObject({
+        periodIdentityScope: 'CANONICAL',
+        periodId: pdPeriodId,
+        parentPeriodId: adPeriodId
+      });
+      expect(scoped.map(({ level, effect, direction, strength }) =>
+        ({ level, effect, direction, strength })
+      )).toEqual(unscoped.map(({ level, effect, direction, strength }) =>
+        ({ level, effect, direction, strength })
+      ));
+    });
+
+    it('diagnoses invalid period identity instead of silently treating it as unscoped', () => {
+      const mdPeriodId = makeCanonicalPeriodId(
+        'MAHADASHA',
+        Planet.SATURN,
+        '2025-01-01T00:00:00.000Z'
+      );
+      const adPeriodId = makeCanonicalPeriodId(
+        'ANTARDASHA',
+        Planet.SATURN,
+        '2022-01-01T00:00:00.000Z'
+      );
+      const pdPeriodId = makeCanonicalPeriodId(
+        'PRATYANTARDASHA',
+        Planet.SATURN,
+        '2021-01-01T00:00:00.000Z'
+      );
+      const wrongMdParentId = makeCanonicalPeriodId(
+        'MAHADASHA',
+        Planet.SATURN,
+        '2026-01-01T00:00:00.000Z'
+      );
+      const wrongAdParentId = makeCanonicalPeriodId(
+        'ANTARDASHA',
+        Planet.SATURN,
+        '2023-01-01T00:00:00.000Z'
+      );
+      const wrongLevelId = makeCanonicalPeriodId(
+        'ANTARDASHA',
+        Planet.SATURN,
+        '2025-01-01T00:00:00.000Z'
+      );
+      const base = makeHierarchy([]);
+      const invalid = Object.freeze({
+        ...base,
+        md: Object.freeze({ ...base.md, periodId: wrongLevelId })
+      });
+      const md = buildCanonicalEvidence(invalid, makeMinimalNatalAnalysis())
+        .find(item => item.level === 'MD')!;
+
+      expect(md.periodIdentityScope).toBe('UNSCOPED');
+      expect(md).not.toHaveProperty('periodId');
+      expect(md.diagnostics).toContain('CAREER_EVIDENCE_PERIOD_IDENTITY_INVALID');
+      expect(md.identityKey).toContain('PERIOD:UNSCOPED');
+
+      const mdWithParent = Object.freeze({
+        ...base,
+        md: Object.freeze({ ...base.md, periodId: mdPeriodId, parentPeriodId: mdPeriodId })
+      });
+      const invalidMd = buildCanonicalEvidence(mdWithParent, makeMinimalNatalAnalysis())
+        .find(item => item.level === 'MD')!;
+      expect(invalidMd.periodIdentityScope).toBe('UNSCOPED');
+      expect(invalidMd.diagnostics).toContain('CAREER_EVIDENCE_PERIOD_IDENTITY_INVALID');
+
+      const invalidAdParent = buildCanonicalEvidence(
+        withPeriodIds(base, mdPeriodId, adPeriodId, pdPeriodId, wrongMdParentId),
+        makeMinimalNatalAnalysis()
+      ).find(item => item.level === 'AD')!;
+      expect(invalidAdParent.periodIdentityScope).toBe('UNSCOPED');
+      expect(invalidAdParent.diagnostics).toContain('CAREER_EVIDENCE_PERIOD_IDENTITY_INVALID');
+
+      const invalidPdParent = buildCanonicalEvidence(
+        withPeriodIds(base, mdPeriodId, adPeriodId, pdPeriodId, mdPeriodId, wrongAdParentId),
+        makeMinimalNatalAnalysis()
+      ).find(item => item.level === 'PD')!;
+      expect(invalidPdParent.periodIdentityScope).toBe('UNSCOPED');
+      expect(invalidPdParent.diagnostics).toContain('CAREER_EVIDENCE_PERIOD_IDENTITY_INVALID');
+    });
+
+    it('merges evidence only within the same canonical period and rejects unscoped mismatches', () => {
+      const mdPeriodId = makeCanonicalPeriodId(
+        'MAHADASHA',
+        Planet.SATURN,
+        '2025-01-01T00:00:00.000Z'
+      );
+      const otherMdPeriodId = makeCanonicalPeriodId(
+        'MAHADASHA',
+        Planet.SATURN,
+        '2026-01-01T00:00:00.000Z'
+      );
+      const identityKey = buildCareerDashaEvidenceIdentity(
+        'MD',
+        Planet.SATURN,
+        'PRIMARY_DRIVER',
+        mdPeriodId
+      );
+      const existing = makeCanonicalEvidence({
+        identityKey,
+        id: `${identityKey}:ACTIVATES`,
+        periodIdentityScope: 'CANONICAL',
+        periodId: mdPeriodId,
+        sourceIds: Object.freeze(['SAME_PERIOD_A'])
+      });
+      const incoming = makeCanonicalEvidence({
+        identityKey,
+        id: `${identityKey}:ACTIVATES`,
+        periodIdentityScope: 'CANONICAL',
+        periodId: mdPeriodId,
+        sourceIds: Object.freeze(['SAME_PERIOD_B'])
+      });
+      const merged = mergeCanonicalEvidenceEntries(existing, incoming, Object.freeze([]));
+      const differentPeriodKey = buildCareerDashaEvidenceIdentity(
+        'MD',
+        Planet.SATURN,
+        'PRIMARY_DRIVER',
+        otherMdPeriodId
+      );
+      const unscopedKey = buildCareerDashaEvidenceIdentity(
+        'MD',
+        Planet.SATURN,
+        'PRIMARY_DRIVER'
+      );
+
+      expect(merged.sourceIds).toEqual(['SAME_PERIOD_A', 'SAME_PERIOD_B']);
+      expect(differentPeriodKey).not.toBe(identityKey);
+      expect(unscopedKey).not.toBe(identityKey);
+      expect(() => mergeCanonicalEvidenceEntries(existing, makeCanonicalEvidence({
+        identityKey: differentPeriodKey,
+        periodIdentityScope: 'CANONICAL',
+        periodId: otherMdPeriodId
+      }), Object.freeze([]))).toThrow(/incompatible period-scoped identity/);
+      expect(() => mergeCanonicalEvidenceEntries(existing, makeCanonicalEvidence(), Object.freeze([])))
+        .toThrow(/incompatible period-scoped identity/);
+    });
+
+    it.each([
+      ['identityKey', { identityKey: 'DIFFERENT_KEY' }],
+      ['level', { level: 'AD' as const }],
+      ['periodIdentityScope', { periodIdentityScope: 'UNSCOPED' as const }],
+      ['periodId', {
+        periodId: makeCanonicalPeriodId('MAHADASHA', Planet.SATURN, '2026-01-01T00:00:00.000Z')
+      }],
+      ['parentPeriodId', {
+        parentPeriodId: makeCanonicalPeriodId('MAHADASHA', Planet.SATURN, '2026-01-01T00:00:00.000Z')
+      }],
+      ['planet', { planet: Planet.MOON }],
+      ['role', { role: 'MODIFIER' as const }]
+    ])('rejects merge when canonical %s differs', (_name, mismatch) => {
+      const periodId = makeCanonicalPeriodId(
+        'MAHADASHA',
+        Planet.SATURN,
+        '2025-01-01T00:00:00.000Z'
+      );
+      const identityKey = buildCareerDashaEvidenceIdentity(
+        'MD',
+        Planet.SATURN,
+        'PRIMARY_DRIVER',
+        periodId
+      );
+      const existing = makeCanonicalEvidence({
+        identityKey,
+        periodIdentityScope: 'CANONICAL',
+        periodId
+      });
+
+      expect(() => mergeCanonicalEvidenceEntries(
+        existing,
+        makeCanonicalEvidence({
+          identityKey,
+          periodIdentityScope: 'CANONICAL',
+          periodId,
+          ...mismatch
+        }),
+        Object.freeze([])
+      )).toThrow(/incompatible period-scoped identity/);
     });
 
     it('merges sourceIdsByEvidenceRole across deduplicated canonical entries', () => {

@@ -22,7 +22,9 @@ import type {
   CareerDashaCanonicalEffect,
   CareerDashaCanonicalLevel,
   CareerDashaCanonicalRole,
-  CareerDashaCanonicalProvenance
+  CareerDashaCanonicalProvenance,
+  CareerDashaCanonicalEvidenceDiagnosticCode,
+  CareerDashaEvidencePeriodIdentityScope
 } from './careerDashaCanonicalTypes';
 
 import type {
@@ -87,6 +89,7 @@ import { buildCareerPlanetaryRelevanceContext } from '../careerPlanetaryRelevanc
 import { assessCareerDashaLinkage } from './careerDashaLinkage';
 import type { CareerLinkageC5FamilyAvailability } from './careerDashaLinkageTypes';
 import { asCanonicalDashaPeriodId } from '../../../engine/dasha/dashaPeriodIdentity';
+import type { CanonicalDashaPeriodId } from '../../../engine/dasha/dashaPeriodIdentity';
 import { validateDashaReportPeriodIdentity } from '../../../engine/dashaInterpretation/dashaReportIdentity';
 
 /**
@@ -983,6 +986,96 @@ function resolveNatalRootEvidenceIds(
  */
 const CAREER_EVIDENCE_SOURCE_ID_UNMAPPED_ROLE: CareerDashaActivationDiagnosticCode =
   'CAREER_EVIDENCE_SOURCE_ID_UNMAPPED_ROLE';
+const CAREER_EVIDENCE_PERIOD_IDENTITY_INVALID:
+  CareerDashaCanonicalEvidenceDiagnosticCode = 'CAREER_EVIDENCE_PERIOD_IDENTITY_INVALID';
+
+/**
+ * Builds a semantic C9 evidence key scoped to one producer period. Legacy
+ * evidence remains explicitly unscoped rather than being assigned a date key.
+ */
+export function buildCareerDashaEvidenceIdentity(
+  level: CareerDashaCanonicalLevel,
+  planet: Planet | undefined,
+  role: CareerDashaCanonicalRole,
+  periodId?: CanonicalDashaPeriodId
+): string {
+  return [
+    'CAREER_DASHA',
+    level,
+    periodId ?? 'PERIOD:UNSCOPED',
+    planet ?? 'none',
+    role
+  ].join(':');
+}
+
+interface ResolvedCareerDashaEvidencePeriodIdentity {
+  readonly periodIdentityScope: CareerDashaEvidencePeriodIdentityScope;
+  readonly periodId?: CanonicalDashaPeriodId;
+  readonly parentPeriodId?: CanonicalDashaPeriodId;
+  readonly diagnostic?: CareerDashaCanonicalEvidenceDiagnosticCode;
+}
+
+function resolveCareerDashaEvidencePeriodIdentity(
+  level: CareerDashaCanonicalLevel,
+  activation: CareerDashaActivation,
+  expectedParentPeriodId?: CanonicalDashaPeriodId
+): ResolvedCareerDashaEvidencePeriodIdentity {
+  const hasMahadashaParent = level === 'MD' &&
+    Object.prototype.hasOwnProperty.call(activation, 'parentPeriodId');
+  const hasIdentity = activation.periodId !== undefined ||
+    activation.parentPeriodId !== undefined ||
+    hasMahadashaParent;
+
+  if (!hasIdentity) {
+    return { periodIdentityScope: 'UNSCOPED' };
+  }
+
+  const dashaLevel = level === 'MD'
+    ? 'MAHADASHA'
+    : level === 'AD'
+      ? 'ANTARDASHA'
+      : 'PRATYANTARDASHA';
+  const periodId = asCanonicalDashaPeriodId(activation.periodId);
+  const parentPeriodId = asCanonicalDashaPeriodId(activation.parentPeriodId);
+  const validIdentity = activation.level === level &&
+    periodId !== undefined &&
+    periodId.startsWith(`DASHA:V1:${dashaLevel}:`) &&
+    (level === 'MD'
+      ? !hasMahadashaParent
+      : expectedParentPeriodId !== undefined && parentPeriodId === expectedParentPeriodId);
+
+  if (!validIdentity) {
+    return {
+      periodIdentityScope: 'UNSCOPED',
+      diagnostic: CAREER_EVIDENCE_PERIOD_IDENTITY_INVALID
+    };
+  }
+
+  return {
+    periodIdentityScope: 'CANONICAL',
+    periodId,
+    ...(level !== 'MD' && parentPeriodId !== undefined ? { parentPeriodId } : {})
+  };
+}
+
+function assertCompatibleCanonicalEvidenceEntries(
+  existing: CareerDashaCanonicalEvidence,
+  incoming: CareerDashaCanonicalEvidence
+): void {
+  if (
+    existing.periodIdentityScope === undefined ||
+    incoming.periodIdentityScope === undefined ||
+    existing.identityKey !== incoming.identityKey ||
+    existing.level !== incoming.level ||
+    existing.periodIdentityScope !== incoming.periodIdentityScope ||
+    existing.periodId !== incoming.periodId ||
+    existing.parentPeriodId !== incoming.parentPeriodId ||
+    existing.planet !== incoming.planet ||
+    existing.role !== incoming.role
+  ) {
+    throw new Error('Cannot merge C9 canonical evidence with incompatible period-scoped identity.');
+  }
+}
 
 /**
  * Merges two canonical evidence entries that share an identityKey.
@@ -999,6 +1092,8 @@ export function mergeCanonicalEvidenceEntries(
   canonicalEvidence: CareerDashaCanonicalEvidence,
   natalRootIds: readonly string[]
 ): CareerDashaCanonicalEvidence {
+  assertCompatibleCanonicalEvidenceEntries(existing, canonicalEvidence);
+
   // Merge sourceIds, ruleIds, and rootEvidenceIds
   const mergedSourceIds = Object.freeze(Array.from(new Set([
     ...existing.sourceIds,
@@ -1092,7 +1187,7 @@ export function mergeCanonicalEvidenceEntries(
  * Builds canonical evidence from the activation hierarchy.
  *
  * This function:
- * - Uses deterministic identityKey = ['CAREER_DASHA', level, planet, role].join(':')
+ * - Uses deterministic identityKey = ['CAREER_DASHA', level, periodId, planet, role].join(':')
  * - id = identityKey + ':' + effect (C9 row identity, not a source occurrence ID)
  * - sourceIds = union of the role and category source projections (aggregate, not row-level attribution)
  * - provenance carries activation rule IDs and natal root identities
@@ -1104,6 +1199,7 @@ export function buildCanonicalEvidence(
   natal: CareerNatalAnalysis
 ): readonly CareerDashaCanonicalEvidence[] {
   const evidenceMap = new Map<string, CareerDashaCanonicalEvidence>();
+  const validatedPeriodIds = new Map<CareerDashaCanonicalLevel, CanonicalDashaPeriodId>();
 
   const levels: Array<{ level: CareerDashaCanonicalLevel; activation: CareerDashaActivation }> = [
     { level: 'MD', activation: hierarchy.md },
@@ -1112,8 +1208,26 @@ export function buildCanonicalEvidence(
   ];
 
   for (const { level, activation } of levels) {
-    // Build identityKey (semantic identity, excludes effect)
-    const identityKey = ['CAREER_DASHA', level, activation.planet ?? 'none', activation.role].join(':');
+    const expectedParentPeriodId = level === 'AD'
+      ? validatedPeriodIds.get('MD')
+      : level === 'PD'
+        ? validatedPeriodIds.get('AD')
+        : undefined;
+    const periodIdentity = resolveCareerDashaEvidencePeriodIdentity(
+      level,
+      activation,
+      expectedParentPeriodId
+    );
+    if (periodIdentity.periodId !== undefined) {
+      validatedPeriodIds.set(level, periodIdentity.periodId);
+    }
+
+    const identityKey = buildCareerDashaEvidenceIdentity(
+      level,
+      activation.planet,
+      activation.role,
+      periodIdentity.periodId
+    );
 
     // Build id (occurrence identity, includes effect)
     const id = `${identityKey}:${activation.effect}`;
@@ -1180,10 +1294,14 @@ export function buildCanonicalEvidence(
     const hasUnmappedCategorySourceIds = categorySourceIds.some(
       id => !roleProjectedSourceIds.has(id)
     );
-    const diagnostics = hasUnmappedCategorySourceIds
+    const addedDiagnostics = [
+      ...(periodIdentity.diagnostic ? [periodIdentity.diagnostic] : []),
+      ...(hasUnmappedCategorySourceIds ? [CAREER_EVIDENCE_SOURCE_ID_UNMAPPED_ROLE] : [])
+    ];
+    const diagnostics = addedDiagnostics.length > 0
       ? Object.freeze(Array.from(new Set([
           ...(activation.diagnostics ?? []),
-          CAREER_EVIDENCE_SOURCE_ID_UNMAPPED_ROLE
+          ...addedDiagnostics
         ])))
       : activation.diagnostics;
 
@@ -1191,6 +1309,11 @@ export function buildCanonicalEvidence(
       identityKey,
       id,
       level,
+      periodIdentityScope: periodIdentity.periodIdentityScope,
+      ...(periodIdentity.periodId !== undefined ? { periodId: periodIdentity.periodId } : {}),
+      ...(periodIdentity.parentPeriodId !== undefined
+        ? { parentPeriodId: periodIdentity.parentPeriodId }
+        : {}),
       planet: activation.planet,
       role: activation.role as CareerDashaCanonicalRole,
       effect: activation.effect as CareerDashaCanonicalEffect,
