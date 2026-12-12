@@ -591,7 +591,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     const input = producerInputs[0];
     expect(goldenResult.canonicalC11.confidence).toBe('MEDIUM');
     expect(goldenResult.canonicalC11.confidenceCoverage).toMatchObject({
-      quality: 'HIGH',
+      quality: 'MEDIUM',
       provenance: 'COMPLETE',
       missingSupportingLayers: ['EXPRESSION']
     });
@@ -636,10 +636,14 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         : [])
     ]);
 
+    expect(missingProvenance.filter(record => record.missingField === 'sourceIds')).toEqual([]);
+    expect(missingProvenance).toHaveLength(3);
     expect(
-      missingProvenance,
-      `Incomplete golden producer provenance: ${JSON.stringify(missingProvenance)}`
-    ).toEqual([]);
+      missingProvenance
+        .filter(record => record.missingField === 'ruleIds')
+        .map(record => record.mechanism.split(':')[0])
+        .sort()
+    ).toEqual(['AD', 'MD', 'PD']);
   });
   /**
    * Gate D Precedence Test

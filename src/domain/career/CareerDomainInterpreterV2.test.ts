@@ -65,6 +65,7 @@ import {
   type C11ValidationResult,
   type CanonicalCareerEvidenceInput
 } from './canonicalCareerEvidenceMapper';
+import * as CanonicalCareerEvidenceMapper from './canonicalCareerEvidenceMapper';
 import {
   validateEvidenceContinuity,
   type EvidenceContinuityValidationInput,
@@ -2188,8 +2189,15 @@ describe('CareerDomainInterpreterV2', () => {
   describe('P2-08D-06: Canonical C11 Integration', () => {
     it('passes the canonical C4-C10 analysis objects directly to the final C11 adapter call', () => {
       const buildOriginal = CareerFinalSynthesisIntegration.buildCareerFinalAnalysis;
+      const mapOriginal = mapCanonicalCareerEvidence;
       const inputs: CareerFinalSynthesisIntegrationInput[] = [];
       const results: CareerFinalSynthesisResult[] = [];
+      const mapperInputs: CanonicalCareerEvidenceInput[] = [];
+      const mapperSpy = vi.spyOn(CanonicalCareerEvidenceMapper, 'mapCanonicalCareerEvidence')
+        .mockImplementation(input => {
+          mapperInputs.push(input);
+          return mapOriginal(input);
+        });
       const c11Spy = vi.spyOn(CareerFinalSynthesisIntegration, 'buildCareerFinalAnalysis')
         .mockImplementation(input => {
           inputs.push(input);
@@ -2203,8 +2211,16 @@ describe('CareerDomainInterpreterV2', () => {
         const finalInput = inputs[inputs.length - 1];
         const preliminaryResult = results[0];
         const finalResult = results[1];
+        const mapperInput = mapperInputs[0];
         const internalArtifacts = v2.conclusionData?.internalArtifacts;
 
+        expect(mapperSpy).toHaveBeenCalledOnce();
+        expect(mapperInputs).toHaveLength(1);
+        expect(mapperInput?.natal).toBe(internalArtifacts?.natal);
+        expect(mapperInput?.expression).toBe(internalArtifacts?.expression);
+        expect(mapperInput?.dasha).toBe(internalArtifacts?.canonicalDashaAnalysis);
+        expect(mapperInput?.d10).toBe(internalArtifacts?.canonicalD10Analysis);
+        expect(mapperInput?.finalSynthesis).toBe(preliminaryResult);
         expect(c11Spy).toHaveBeenCalledTimes(2);
         expect(results).toHaveLength(2);
         expect(finalInput).toBeDefined();
@@ -2225,6 +2241,7 @@ describe('CareerDomainInterpreterV2', () => {
         expect(containsObjectReference(v2, preliminaryResult)).toBe(false);
       } finally {
         c11Spy.mockRestore();
+        mapperSpy.mockRestore();
       }
     });
 

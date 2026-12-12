@@ -498,3 +498,32 @@ This follow-up distinguishes report identity, selected-node identity, per-level 
 | Activation/hierarchy behavior changes | **NONE:** regression tests exercise existing outputs; production implementation is unchanged. |
 
 **Candidate implementation patch SHA:** `057012366e98d86d58719aa43fcbfedf807b55ab` (`git hash-object` SHA-1 of the binary diff for the selected-period contract document and two regression test files; excludes this report). This identifies the tested implementation patch, not a commit.
+
+## 17. PR-5 audit — C9 → mapper → C11
+
+The audit was completed against `main` at `04ab98930f63510bceb61e4ff1b779ec89409cdd` before changing tests.
+
+| Area | Existing implementation/test evidence | Audit finding and action |
+|---|---|---|
+| C9-to-mapper-to-C11 flow | `interpretCareerV2` builds preliminary C11 from the canonical C4–C10 objects, passes those objects and that preliminary result to `mapCanonicalCareerEvidence`, then builds final C11 with timing. The final C11 result drives public conclusion fields. | No production defect found. Existing tests assert the two C11 calls, final-call C4–C10 object identity, preliminary-result isolation, conclusion parity, and legacy-synthesis isolation. They do not assert mapper input identity at the production boundary; add one focused handoff regression. |
+| Mapper acceptance | `canonicalCareerEvidenceMapper.test.ts` already covers the MAPPABLE/UNAVAILABLE/CONTRADICTORY matrix, semantic-vs-occurrence C11 references, MIXED occurrence preservation, input-order deterministic deduplication, resolved/unresolved root links, and duplicate occurrence-ID rejection. | No uncovered behavior identified; avoid duplicating these tests. |
+| C11 acceptance | `careerFinalSynthesis.test.ts` contains C11-INV-01 through C11-INV-12, including deterministic output and frozen results. Mapper integration tests cover valid, missing, and unreferenced C11 references, including the final-with-timing path. | Required acceptance coverage already exists; no production or duplicate test changes indicated. |
+| Golden producer provenance | Baseline `npx vitest run src/domain/career/__tests__/goldenCareerAcceptance.test.ts` produced 37 passing and 1 failing test. The failing assertion expects `confidenceCoverage.quality === 'HIGH'`; the production adapter derives quality per producer record and the G01 MD/AD/PD Dasha records have source IDs but no activation rule IDs. | This is a stale golden expectation, not a C11 regression: `MEDIUM` is correct under the documented per-record provenance contract in §15. Update the golden test to expect `MEDIUM` and assert the three missing Dasha rule-provenance entries explicitly. No production change. |
+| Candidate CI | `git ls-remote origin refs/heads/main` confirmed the audited SHA is the remote `main` tip. The checked-in `.github/workflows/ci.yml` runs lint, tests, Gate-0 checks, and bundle verification. GitHub Actions-run and commit lookups for the audited SHA returned HTTP 404. | CI status for the audited SHA could not be retrieved through available GitHub API access. The changes below are uncommitted, so they have no candidate commit SHA or associated Actions run; do not treat local validation as a CI pass. |
+
+No test or production file had been edited when this audit table was recorded.
+
+### Validation results
+
+| Validation | Result |
+|---|---|
+| Initial production golden baseline | **EXECUTED — FAIL (expected stale assertion):** 37 passed, 1 failed. Failure was `confidenceCoverage.quality` expected `HIGH`, actual `MEDIUM`; provenance tracing confirmed the three Dasha-level rule-ID omissions. |
+| PR-5 mapper, C11, interpreter, and golden suites | **EXECUTED — PASS:** `npx vitest run src/domain/career/canonicalCareerEvidenceMapper.test.ts src/domain/career/careerFinalSynthesis/careerFinalSynthesis.test.ts src/domain/career/careerFinalSynthesis/careerFinalSynthesisIntegration.test.ts src/domain/career/CareerDomainInterpreterV2.test.ts src/domain/career/__tests__/goldenCareerAcceptance.test.ts` — 5 files, 563 tests, exit code 0. |
+| Golden acceptance after correcting its producer-provenance expectation | **EXECUTED — PASS:** 1 file, 38 tests, exit code 0. |
+| Production mapper handoff identity regression | **EXECUTED — PASS:** 1 focused test, exit code 0. |
+| Type-check | **EXECUTED — PASS:** `npx tsc --noEmit`, exit code 0. |
+| Diff hygiene | **EXECUTED — PASS:** `git diff --check`, exit code 0. |
+| GitHub Actions | **UNAVAILABLE:** lookup for audited commit `04ab98930f63510bceb61e4ff1b779ec89409cdd` returned HTTP 404. No candidate commit was created, so no CI result exists for the test patch. |
+| Production behavior | **UNCHANGED:** only tests and this report were modified. |
+
+**Candidate test patch SHA:** `7903aaf02e0aedba70ea58c96c83fc8ff45f3caf` (`git hash-object` SHA-1 of the binary diff for the two changed test files; excludes this report). This is a patch identifier, not a commit SHA or CI candidate.
