@@ -1,5 +1,9 @@
 import type { DashaInterpretationReport } from '../../dashaInterpretation/dashaInterpretationTypes';
-import { collectDashaPeriodIdDiagnostics, type PeriodIdBearing } from '../../dasha/dashaPeriodIdentity';
+import {
+  DASHA_HIERARCHY_INCOMPLETE_CODE,
+  isCanonicalDashaPeriodId
+} from '../../dasha/dashaPeriodIdentity';
+import { validateDashaReportPeriodIdentity } from '../../dashaInterpretation/dashaReportIdentity';
 import type { ThemeInterpretationContext } from '../themeInterpretationContext';
 import type { ThemeTimingEvidence } from '../themeInterpretationTypes';
 import type {
@@ -10,52 +14,66 @@ import type {
 import { evaluateWealthPerPlanetDasha } from '../../../domain/wealth/wealthDasha';
 
 /**
+ * Adapter-level diagnostic codes. These are distinct from the shared
+ * DASHA_HIERARCHY_INCOMPLETE producer diagnostic: they describe how the
+ * adapter treated the report's identity/hierarchy state.
+ */
+export const WEALTH_DASHA_INCOMPLETE_HIERARCHY = 'WEALTH_DASHA_INCOMPLETE_HIERARCHY' as const;
+export const WEALTH_DASHA_PERIOD_IDENTITY_INVALID = 'WEALTH_DASHA_PERIOD_IDENTITY_INVALID' as const;
+export const WEALTH_DASHA_PARTIAL_HIERARCHY_DECLARED = 'WEALTH_DASHA_PARTIAL_HIERARCHY_DECLARED' as const;
+
+export interface WealthDashaAdaptationResult {
+  readonly periods: readonly WealthDashaCanonicalPeriod[];
+  readonly diagnostics: readonly string[];
+}
+
+const EMPTY_ADAPTATION: WealthDashaAdaptationResult = Object.freeze({
+  periods: Object.freeze([]),
+  diagnostics: Object.freeze([])
+});
+
+/**
  * Adapter from the canonical Dasha interpretation already supplied to the
  * Wealth domain. It reads the active nodes only; it never derives periods.
  * Missing nodes are omitted rather than fabricated.
+ *
+ * Identity/completeness contract (centralized validation boundary):
+ * - The shared full-tree validator (`validateDashaReportPeriodIdentity`)
+ *   decides the report's identity state; this adapter never re-implements
+ *   per-node identity checks.
+ * - Canonical periods are emitted only when the state is CANONICAL — which
+ *   includes reports that explicitly declare `periodIdentityScope: 'PARTIAL'`
+ *   and whose emitted nodes still carry a consistent canonical identity.
+ * - LEGACY reports emit nothing (no canonical provenance exists).
+ * - INVALID reports emit nothing and surface a diagnostic. An incomplete
+ *   hierarchy (e.g. MD/AD present but PD unexpectedly absent) is reported as
+ *   WEALTH_DASHA_INCOMPLETE_HIERARCHY rather than silently emitting the
+ *   present nodes; other identity failures report
+ *   WEALTH_DASHA_PERIOD_IDENTITY_INVALID. An explicitly declared partial
+ *   hierarchy that passes identity validation emits its declared subset and
+ *   is marked WEALTH_DASHA_PARTIAL_HIERARCHY_DECLARED.
  */
-export function toWealthDashaCanonicalPeriods(
+export function adaptWealthDashaCanonicalPeriods(
   report?: DashaInterpretationReport
-): readonly WealthDashaCanonicalPeriod[] {
+): WealthDashaAdaptationResult {
   const active = report?.current ?? report?.activePeriods;
-  if (!active) return Object.freeze([]);
+  if (!report || !active) return EMPTY_ADAPTATION;
 
-  // Canonical-identity gate: producer diagnostics or missing/invalid period
-  // identity make the identity state unavailable — emit no canonical periods
-  // rather than correlating unscoped or incomplete identities. Absent nodes
-  // are skipped (never fabricated), matching the previous omission policy.
-  const identityEntries: PeriodIdBearing[] = [];
-  const mdNode = active.mahadasha;
-  const adNode = active.antardasha;
-  const pdNode = active.pratyantardasha;
-  if (mdNode) {
-    identityEntries.push({ periodId: mdNode.periodId, level: 'MAHADASHA' });
-  }
-  if (adNode) {
-    identityEntries.push({
-      periodId: adNode.periodId,
-      level: 'ANTARDASHA',
-      ...(adNode.parentPeriodId !== undefined
-        ? { parentPeriodId: adNode.parentPeriodId }
-        : {})
+  const validation = validateDashaReportPeriodIdentity(report);
+  if (validation.state === 'INVALID') {
+    const incompleteHierarchy = validation.diagnostics.some(
+      diagnostic => diagnostic.code === DASHA_HIERARCHY_INCOMPLETE_CODE
+    );
+    return Object.freeze({
+      periods: Object.freeze([]),
+      diagnostics: Object.freeze([
+        incompleteHierarchy
+          ? WEALTH_DASHA_INCOMPLETE_HIERARCHY
+          : WEALTH_DASHA_PERIOD_IDENTITY_INVALID
+      ])
     });
   }
-  if (pdNode) {
-    identityEntries.push({
-      periodId: pdNode.periodId,
-      level: 'PRATYANTARDASHA',
-      ...(pdNode.parentPeriodId !== undefined
-        ? { parentPeriodId: pdNode.parentPeriodId }
-        : {})
-    });
-  }
-  const propagated = report?.periodIdDiagnostics;
-  const identityDiagnostics = (propagated && propagated.length > 0)
-    ? propagated
-    : collectDashaPeriodIdDiagnostics(identityEntries);
-  if (identityDiagnostics.length > 0) {
-    return Object.freeze([]);
-  }
+  if (validation.state === 'LEGACY') return EMPTY_ADAPTATION;
 
   const candidates: readonly {
     readonly level: WealthDashaCanonicalPeriod['level'];
@@ -73,20 +91,50 @@ export function toWealthDashaCanonicalPeriods(
     { level: 'PRATYANTARDASHA', node: active.pratyantardasha }
   ];
 
-  return Object.freeze(candidates.flatMap(({ level, node }) => {
+  const periods = candidates.flatMap(({ level, node }) => {
     const planet = node?.planet ?? node?.lord;
-    if (!node || !planet || typeof node.periodId !== 'string' || node.periodId.trim().length === 0) {
+    if (
+      !node ||
+      !planet ||
+      !isCanonicalDashaPeriodId(node.periodId)
+    ) {
       return [];
     }
+    const parentPeriodId = isCanonicalDashaPeriodId(node.parentPeriodId)
+      ? node.parentPeriodId
+      : undefined;
     return [Object.freeze({
       periodId: node.periodId,
-      ...(node.parentPeriodId !== undefined ? { parentPeriodId: node.parentPeriodId } : {}),
+      ...(parentPeriodId !== undefined ? { parentPeriodId } : {}),
       level,
       planet,
       start: node.start,
       end: node.end
     })];
-  }));
+  });
+
+  const declaredPartial = report.periodIdentityScope === 'PARTIAL';
+  return Object.freeze({
+    periods: Object.freeze(periods),
+    diagnostics: Object.freeze(
+      declaredPartial ? [WEALTH_DASHA_PARTIAL_HIERARCHY_DECLARED] : []
+    )
+  });
+}
+
+/**
+ * Periods-only view of the adapter for callers that do not need diagnostics.
+ */
+export function toWealthDashaCanonicalPeriods(
+  report?: DashaInterpretationReport
+): readonly WealthDashaCanonicalPeriod[] {
+  return adaptWealthDashaCanonicalPeriods(report).periods;
+}
+
+export interface WealthPerPlanetDashaContextEvaluation {
+  readonly assessments: readonly WealthPerPlanetDashaAssessment[];
+  /** Adapter-level identity/completeness diagnostics (empty when clean). */
+  readonly diagnostics: readonly string[];
 }
 
 /**
@@ -97,8 +145,8 @@ export function toWealthDashaCanonicalPeriods(
 export function evaluateWealthPerPlanetDashaFromContext(
   context: ThemeInterpretationContext,
   legacyTimingEvidence: readonly ThemeTimingEvidence[] = []
-): readonly WealthPerPlanetDashaAssessment[] {
-  const periods = toWealthDashaCanonicalPeriods(context.dashaInterpretation);
+): WealthPerPlanetDashaContextEvaluation {
+  const adaptation = adaptWealthDashaCanonicalPeriods(context.dashaInterpretation);
   const legacyEvidence: readonly WealthDashaLegacyEvidence[] = legacyTimingEvidence.map(timing =>
     Object.freeze({
       sourceRuleId: 'WEALTH_DASHA_TIMING_001' as const,
@@ -108,5 +156,8 @@ export function evaluateWealthPerPlanetDashaFromContext(
       })
     })
   );
-  return evaluateWealthPerPlanetDasha(periods, legacyEvidence);
+  return Object.freeze({
+    assessments: evaluateWealthPerPlanetDasha(adaptation.periods, legacyEvidence),
+    diagnostics: adaptation.diagnostics
+  });
 }

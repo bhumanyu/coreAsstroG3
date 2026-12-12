@@ -1,5 +1,6 @@
 import type { VimshottariTimeline } from '../../engine/dasha/vimshottari';
-import { getActiveDasha } from '../../engine/dasha/vimshottari';
+import { getActiveDasha, vimshottariPeriodIdentityScopes } from '../../engine/dasha/vimshottari';
+import { assessDashaPeriodIdentityScopes } from '../../engine/dasha/dashaPeriodIdentity';
 import type { ActiveDashaState } from '../../engine/dasha/vimshottari';
 import { encodeAntardashaId, encodeMahadashaId, encodePratyantardashaId } from './selectedMdAdPeriod';
 import type { Horoscope, Planet, PlanetPosition } from '../../types';
@@ -103,9 +104,13 @@ export function resolveFutureDasha(
   if (!activeDasha) return { ok: false, error: 'TARGET_OUTSIDE_TIMELINE' };
 
   // Canonical-identity gate: the engine stays non-throwing, but temporal
-  // consumers reject resolution when producer diagnostics are non-empty or
-  // the active periods lack a valid canonical identity chain.
-  if ((timeline.periodIdDiagnostics?.length ?? 0) > 0) {
+  // consumers reject resolution unless the centralized full-tree validator
+  // reports CANONICAL identity across the whole timeline (producer-reported
+  // diagnostics are honored and every MD/AD/PD node is re-collected).
+  const identityAssessment = assessDashaPeriodIdentityScopes(
+    vimshottariPeriodIdentityScopes(timeline.mahadashas, timeline.periodIdDiagnostics)
+  );
+  if (identityAssessment.state !== 'CANONICAL') {
     return { ok: false, error: 'INVALID_DASHA_IDENTITY' };
   }
   const { mahadasha, antardasha, pratyantardasha } = activeDasha;
@@ -116,15 +121,6 @@ export function resolveFutureDasha(
     pratyantardashaPeriodId: pratyantardasha.periodId,
     pratyantardashaParentPeriodId: pratyantardasha.parentPeriodId
   };
-  const identityValues = Object.values(periodIdentity);
-  const identityValid = identityValues.every(
-    (value) => typeof value === 'string' && value.trim().length > 0
-  ) &&
-    antardasha.parentPeriodId === mahadasha.periodId &&
-    pratyantardasha.parentPeriodId === antardasha.periodId;
-  if (!identityValid) {
-    return { ok: false, error: 'INVALID_DASHA_IDENTITY' };
-  }
 
   const mahadashaId = encodeMahadashaId(
     activeDasha.mahadasha.planet,

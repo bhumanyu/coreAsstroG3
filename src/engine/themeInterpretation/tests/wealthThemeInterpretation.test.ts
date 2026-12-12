@@ -5,6 +5,13 @@ import { Planet, DignityStatus } from '../../../types';
 import { WealthEvidenceFamily } from '../wealthThemeInterpretationTypes';
 
 describe('Wealth Theme Interpretation Engine', () => {
+  // Shared reference: the producer aliases the active PD into both
+  // antardasha.pratyantardashas and the top-level pratyantardasha field.
+  const wealthActivePd = {
+    planet: Planet.MERCURY,
+    periodId: 'DASHA:V1:PRATYANTARDASHA:MERCURY:2020-01-01T00:00:00.000Z:2020-07-01T00:00:00.000Z',
+    parentPeriodId: 'DASHA:V1:ANTARDASHA:VENUS:2020-01-01T00:00:00.000Z:2022-01-01T00:00:00.000Z'
+  };
   const baseWealthContext: ThemeInterpretationContextInput = {
     horoscope: {
       planetFacts: {
@@ -61,8 +68,10 @@ describe('Wealth Theme Interpretation Engine', () => {
         antardasha: {
           planet: Planet.VENUS,
           periodId: 'DASHA:V1:ANTARDASHA:VENUS:2020-01-01T00:00:00.000Z:2022-01-01T00:00:00.000Z',
-          parentPeriodId: 'DASHA:V1:MAHADASHA:JUPITER:2020-01-01T00:00:00.000Z:2036-01-01T00:00:00.000Z'
-        }
+          parentPeriodId: 'DASHA:V1:MAHADASHA:JUPITER:2020-01-01T00:00:00.000Z:2036-01-01T00:00:00.000Z',
+          pratyantardashas: [wealthActivePd]
+        },
+        pratyantardasha: wealthActivePd
       }
     } as any,
     natalGrahaDrishti: { aspects: [] } as any
@@ -83,11 +92,13 @@ describe('Wealth Theme Interpretation Engine', () => {
 
     expect(assessments.map(assessment => assessment.period.level)).toEqual([
       'MAHADASHA',
-      'ANTARDASHA'
+      'ANTARDASHA',
+      'PRATYANTARDASHA'
     ]);
     expect(assessments.map(assessment => assessment.period.planet)).toEqual([
       Planet.JUPITER,
-      Planet.VENUS
+      Planet.VENUS,
+      Planet.MERCURY
     ]);
     expect(assessments.every(assessment => assessment.status === 'NOT_ASSESSED')).toBe(true);
     expect(assessments.every(assessment =>

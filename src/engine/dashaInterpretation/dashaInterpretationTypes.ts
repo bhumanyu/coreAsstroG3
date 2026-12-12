@@ -9,7 +9,10 @@ import {
   PlanetaryStrengthReport
 } from '../../types';
 import { VimshottariTimeline } from '../dasha/vimshottari';
-import type { DashaPeriodIdentityDiagnostic } from '../dasha/dashaPeriodIdentity';
+import type {
+  DashaPeriodIdentityDiagnostic,
+  DashaPeriodIdentityState
+} from '../dasha/dashaPeriodIdentity';
 import { FunctionalRole } from '../functionalNature/functionalRoleTypes';
 import { FunctionalNature } from '../functionalNature/functionalNature';
 import { FunctionalRoleAnalysisReport } from '../functionalNature/functionalRoles';
@@ -21,6 +24,14 @@ import {
 } from '../planetInterpretation/planetInterpretationTypes';
 
 export type { InterpretationConfidence };
+
+/**
+ * Explicit report identity state, resolved by the centralized full-tree
+ * validator (`validateDashaReportPeriodIdentity` in dashaReportIdentity.ts).
+ * It is computed from the emitted nodes — never inferred from the absence of
+ * `periodIdDiagnostics`.
+ */
+export type DashaReportIdentityState = DashaPeriodIdentityState;
 import {
   HouseInterpretationEvidence,
   HouseInterpretationReport
@@ -231,6 +242,16 @@ export interface DashaInterpretationReport {
    * report was built by a non-canonical path).
    */
   readonly periodIdDiagnostics?: readonly DashaPeriodIdentityDiagnostic[];
+  /**
+   * Declares whether the report's period hierarchy is the complete canonical
+   * MD→AD→PD tree or an intentionally partial projection. Absent means
+   * 'FULL_TREE' (the canonical producer always emits the full tree).
+   * 'PARTIAL' must only be set by producers that deliberately emit a subset;
+   * it distinguishes a declared partial hierarchy from a malformed one and
+   * never relaxes periodId/parentPeriodId validation. `current`/`activePeriods`
+   * are always validated as the declared active-chain projection regardless.
+   */
+  readonly periodIdentityScope?: 'FULL_TREE' | 'PARTIAL';
 }
 
 export type DashaInterpretationDiagnostic = 'EMPTY_VIMSHOTTARI_TIMELINE';

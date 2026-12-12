@@ -1,3 +1,4 @@
+import { isCanonicalDashaPeriodId } from '../../../engine/dasha/dashaPeriodIdentity';
 import type {
   WealthDashaCanonicalPeriod,
   WealthDashaDimension,
@@ -80,7 +81,10 @@ function recordPeriodId(record: WealthDashaEvidenceRecord): string | undefined {
 }
 
 function hasCanonicalPeriodId(periodId: string | undefined): periodId is string {
-  return periodId !== undefined && periodId.trim().length > 0;
+  // Runtime boundary guard: only canonical DASHA:V1 producer identities are
+  // admissible provenance. Legacy resolver IDs and consumer-invented strings
+  // never satisfy, even if they reach this layer through an unsafe cast.
+  return isCanonicalDashaPeriodId(periodId);
 }
 
 function evidenceRecordSatisfiesFamily(

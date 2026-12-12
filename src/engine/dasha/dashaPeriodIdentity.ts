@@ -72,6 +72,20 @@ export const DASHA_ID_COLLISION_CODE = 'DASHA_ID_COLLISION' as const;
 export const DASHA_ID_MISSING_CODE = 'DASHA_ID_MISSING' as const;
 export const DASHA_ID_LEVEL_COLLISION_CODE = 'DASHA_ID_LEVEL_COLLISION' as const;
 export const DASHA_PARENT_ID_MISMATCH_CODE = 'DASHA_PARENT_ID_MISMATCH' as const;
+export const DASHA_HIERARCHY_INCOMPLETE_CODE = 'DASHA_HIERARCHY_INCOMPLETE' as const;
+
+/**
+ * Report-level identity state. `DashaReportIdentityState` in
+ * dashaInterpretationTypes is an alias of this union.
+ *
+ * - CANONICAL: every emitted MD/AD/PD node carries a valid periodId and all
+ *   AD/PD parentPeriodId chains resolve within their consistency scope.
+ * - LEGACY: no node carries canonical identity; legacy resolver IDs remain
+ *   the only selection keys (migration path).
+ * - INVALID: some nodes carry identity but the tree is inconsistent
+ *   (missing IDs, collisions, parent mismatches) or unexpectedly incomplete.
+ */
+export type DashaPeriodIdentityState = 'CANONICAL' | 'LEGACY' | 'INVALID';
 
 export type DashaPeriodIdentityDiagnostic =
   | {
@@ -98,15 +112,45 @@ export type DashaPeriodIdentityDiagnostic =
       readonly reason: 'MISSING_PARENT' | 'UNMATCHED_PARENT';
       readonly periodId?: string;
       readonly parentPeriodId?: string;
+    }
+  | {
+      readonly code: typeof DASHA_HIERARCHY_INCOMPLETE_CODE;
+      /** Caller-supplied scope label (e.g. 'MAHADASHA_TREE', 'ACTIVE_CHAIN'). */
+      readonly scope: string;
+      /** The hierarchy level that is unexpectedly absent. */
+      readonly missingLevel: DashaPeriodLevel;
+      readonly occurrences: number;
     };
+
+const canonicalDashaPeriodIdBrand: unique symbol = Symbol('canonicalDashaPeriodId');
+
+/**
+ * Branded canonical DASHA:V1 period identity. Only values produced by
+ * `buildDashaPeriodId` or validated by `isCanonicalDashaPeriodId` carry this
+ * brand, so legacy resolver IDs (`v2|VIMSHOTTARI|...`) and consumer-invented
+ * strings are rejected at compile time when a domain API demands canonical
+ * provenance.
+ */
+export type CanonicalDashaPeriodId = string & {
+  readonly [canonicalDashaPeriodIdBrand]: 'DASHA:V1';
+};
 
 /**
  * Returns true when `value` is a canonical DASHA:V1 period identity string.
  * Legacy resolver IDs (e.g. `v2|VIMSHOTTARI|md|...`) are NOT canonical IDs;
  * consumers must keep the two identity systems distinguishable.
  */
-export function isCanonicalDashaPeriodId(value: unknown): value is string {
+export function isCanonicalDashaPeriodId(value: unknown): value is CanonicalDashaPeriodId {
   return typeof value === 'string' && value.startsWith(`${DASHA_PERIOD_ID_PREFIX}:`);
+}
+
+/**
+ * Narrows an unknown value to a branded CanonicalDashaPeriodId, or returns
+ * undefined for legacy resolver IDs and any non-DASHA:V1 string. Use at
+ * domain boundaries that must never accept legacy provenance.
+ */
+export function asCanonicalDashaPeriodId(value: unknown): CanonicalDashaPeriodId | undefined {
+  return isCanonicalDashaPeriodId(value) ? value : undefined;
 }
 
 /**
@@ -118,8 +162,8 @@ export function buildDashaPeriodId(
   planet: string,
   start: string,
   end: string
-): string {
-  return `${DASHA_PERIOD_ID_PREFIX}:${level}:${planet}:${start}:${end}`;
+): CanonicalDashaPeriodId {
+  return `${DASHA_PERIOD_ID_PREFIX}:${level}:${planet}:${start}:${end}` as CanonicalDashaPeriodId;
 }
 
 /**
@@ -224,4 +268,111 @@ export function collectDashaPeriodIdDiagnostics(
   }
 
   return Object.freeze(diagnostics);
+}
+
+/**
+ * One consistency scope for full-tree identity validation. Parent chains are
+ * resolved WITHIN a scope: the canonical MD→AD→PD tree and each declared
+ * active-chain projection are validated independently so that legitimately
+ * repeated periodIds across scopes are not reported as collisions.
+ */
+export interface DashaPeriodIdentityScopeInput {
+  /** Caller-supplied label echoed into DASHA_HIERARCHY_INCOMPLETE diagnostics. */
+  readonly label: string;
+  /** Flat period identities emitted inside this scope. */
+  readonly entries: readonly PeriodIdBearing[];
+  /** Producer-reported diagnostics propagated verbatim for this scope. */
+  readonly reportedDiagnostics?: readonly DashaPeriodIdentityDiagnostic[];
+  /**
+   * True when the producer explicitly declares this scope a partial
+   * hierarchy. Missing descendant levels are then expected rather than
+   * malformed; periodId/parentPeriodId validation is NOT relaxed.
+   */
+  readonly declaredPartial?: boolean;
+  /**
+   * Counts of nodes missing a required child level (e.g. an MD without ADs
+   * contributes { missingLevel: 'ANTARDASHA' }).
+   */
+  readonly incompleteChildren?: readonly {
+    readonly missingLevel: DashaPeriodLevel;
+    readonly occurrences: number;
+  }[];
+}
+
+export interface DashaPeriodIdentityAssessment {
+  readonly state: DashaPeriodIdentityState;
+  readonly diagnostics: readonly DashaPeriodIdentityDiagnostic[];
+}
+
+const EMPTY_IDENTITY_ASSESSMENT: DashaPeriodIdentityAssessment = Object.freeze({
+  state: 'LEGACY',
+  diagnostics: Object.freeze([])
+});
+
+function hasIdentityValue(periodId: unknown): boolean {
+  return typeof periodId === 'string' && periodId.trim().length > 0;
+}
+
+/**
+ * Single validation entry point for canonical period identity. Walks every
+ * supplied consistency scope (full tree plus any declared active-chain
+ * projections), re-collects identity diagnostics from the emitted nodes, and
+ * unions producer-reported diagnostics verbatim.
+ *
+ * State resolution:
+ * - LEGACY when no node carries canonical identity and no diagnostics were
+ *   reported. Legacy reports stay resolvable through legacy IDs.
+ * - INVALID when identity is present but inconsistent: missing/empty IDs,
+ *   collisions, cross-level ID reuse, unresolved parent chains, reported
+ *   producer diagnostics, or an unexpectedly incomplete hierarchy
+ *   (DASHA_HIERARCHY_INCOMPLETE) in a scope not declared partial.
+ * - CANONICAL otherwise: every node carries a valid periodId and all
+ *   AD/PD parentPeriodId chains resolve within their scope.
+ *
+ * Never throws; malformed input degrades to INVALID/LEGACY rather than
+ * propagating exceptions.
+ */
+export function assessDashaPeriodIdentityScopes(
+  scopes: readonly DashaPeriodIdentityScopeInput[] | null | undefined
+): DashaPeriodIdentityAssessment {
+  if (scopes === null || scopes === undefined || !Array.isArray(scopes)) {
+    return EMPTY_IDENTITY_ASSESSMENT;
+  }
+  const list = scopes as readonly DashaPeriodIdentityScopeInput[];
+
+  const entries = list.flatMap(scope => scope?.entries ?? []);
+  const reported = list.flatMap(scope => scope?.reportedDiagnostics ?? []);
+  const hasCanonicalIdentity = entries.some(entry => hasIdentityValue(entry?.periodId));
+  const isBearing = (entry: PeriodIdBearing | null | undefined): entry is PeriodIdBearing =>
+    entry !== null && entry !== undefined && typeof entry === 'object';
+
+  if (!hasCanonicalIdentity && reported.length === 0) {
+    return EMPTY_IDENTITY_ASSESSMENT;
+  }
+
+  const diagnostics: DashaPeriodIdentityDiagnostic[] = [...reported];
+  for (const scope of list) {
+    if (!scope) continue;
+    const scopeEntries = (scope.entries ?? []).filter(isBearing);
+    diagnostics.push(...collectDashaPeriodIdDiagnostics(scopeEntries));
+
+    const scopeHasIdentity = scopeEntries.some(entry => hasIdentityValue(entry?.periodId));
+    if (scopeHasIdentity && scope.declaredPartial !== true) {
+      for (const gap of scope.incompleteChildren ?? []) {
+        if (gap.occurrences > 0) {
+          diagnostics.push(Object.freeze({
+            code: DASHA_HIERARCHY_INCOMPLETE_CODE,
+            scope: scope.label,
+            missingLevel: gap.missingLevel,
+            occurrences: gap.occurrences
+          }));
+        }
+      }
+    }
+  }
+
+  return Object.freeze({
+    state: diagnostics.length > 0 ? 'INVALID' : 'CANONICAL',
+    diagnostics: Object.freeze(diagnostics)
+  });
 }

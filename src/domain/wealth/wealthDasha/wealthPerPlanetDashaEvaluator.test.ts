@@ -14,12 +14,28 @@ import {
   isWealthDashaCatalogueEntryOperative,
   resolveWealthDashaCatalogueApproval
 } from './wealthDashaCatalogue';
+import { buildDashaPeriodId } from '../../../engine/dasha/dashaPeriodIdentity';
+import type { CanonicalDashaPeriodId } from '../../../engine/dasha/dashaPeriodIdentity';
+
+const CANONICAL_MD = buildDashaPeriodId(
+  'MAHADASHA', Planet.JUPITER, '2026-01-01T00:00:00.000Z', '2042-01-01T00:00:00.000Z'
+);
+const CANONICAL_AD = buildDashaPeriodId(
+  'ANTARDASHA', Planet.SATURN, '2026-01-01T00:00:00.000Z', '2028-07-01T00:00:00.000Z'
+);
+const CANONICAL_PD = buildDashaPeriodId(
+  'PRATYANTARDASHA', Planet.MERCURY, '2026-01-01T00:00:00.000Z', '2026-05-01T00:00:00.000Z'
+);
+const CANONICAL_MD_SIBLING = buildDashaPeriodId(
+  'MAHADASHA', Planet.JUPITER, '2026-01-01T00:00:00.000Z', '2043-01-01T00:00:00.000Z'
+);
+const LEGACY_RESOLVER_ID = 'v2|VIMSHOTTARI|md|JUPITER|2026-01-01T00:00:00.000Z|2042-01-01T00:00:00.000Z' as unknown as CanonicalDashaPeriodId;
 
 describe('evaluateWealthPerPlanetDasha', () => {
   const periods: readonly WealthDashaCanonicalPeriod[] = [
-    { periodId: 'canonical-md', level: 'MAHADASHA', planet: Planet.JUPITER, start: '2026-01-01', end: '2042-01-01' },
-    { periodId: 'canonical-ad', level: 'ANTARDASHA', planet: Planet.SATURN, start: '2026-01-01', end: '2028-07-01' },
-    { periodId: 'canonical-pd', level: 'PRATYANTARDASHA', planet: Planet.MERCURY, start: '2026-01-01', end: '2026-05-01' }
+    { periodId: CANONICAL_MD, level: 'MAHADASHA', planet: Planet.JUPITER, start: '2026-01-01', end: '2042-01-01' },
+    { periodId: CANONICAL_AD, level: 'ANTARDASHA', planet: Planet.SATURN, start: '2026-01-01', end: '2028-07-01' },
+    { periodId: CANONICAL_PD, level: 'PRATYANTARDASHA', planet: Planet.MERCURY, start: '2026-01-01', end: '2026-05-01' }
   ];
 
   function approvedEntry(
@@ -87,7 +103,7 @@ describe('evaluateWealthPerPlanetDasha', () => {
   it('emits one independent assessment per canonical period and preserves period identity', () => {
     const result = evaluateWealthPerPlanetDasha(periods);
     expect(result.map(item => item.period.periodId)).toEqual([
-      'canonical-md', 'canonical-ad', 'canonical-pd'
+      CANONICAL_MD, CANONICAL_AD, CANONICAL_PD
     ]);
     expect(result.map(item => item.period.level)).toEqual([
       'MAHADASHA', 'ANTARDASHA', 'PRATYANTARDASHA'
@@ -205,7 +221,7 @@ describe('evaluateWealthPerPlanetDasha', () => {
 
   it('does not match executions recorded for a different periodId at the same level and planet', () => {
     const otherPeriod: WealthDashaCanonicalPeriod = Object.freeze({
-      periodId: 'canonical-md-sibling',
+      periodId: CANONICAL_MD_SIBLING,
       level: 'MAHADASHA',
       planet: Planet.JUPITER
     });
@@ -236,7 +252,7 @@ describe('evaluateWealthPerPlanetDasha', () => {
       evidenceFamily: 'TEST_EVIDENCE_FAMILY',
       planet: Planet.JUPITER,
       periodLevel: 'MAHADASHA',
-      periodId: 'canonical-md'
+      periodId: CANONICAL_MD
     });
 
     const [verified] = evaluateWealthPerPlanetDasha(periods, [], {
@@ -252,7 +268,7 @@ describe('evaluateWealthPerPlanetDasha', () => {
       Object.freeze({ ...matchingRecord, evidenceFamily: 'OTHER_FAMILY' }),
       Object.freeze({ ...matchingRecord, planet: Planet.SATURN }),
       Object.freeze({ ...matchingRecord, periodLevel: 'ANTARDASHA' }),
-      Object.freeze({ ...matchingRecord, periodId: 'canonical-ad' }),
+      Object.freeze({ ...matchingRecord, periodId: CANONICAL_AD }),
       Object.freeze({ ...matchingRecord, periodId: undefined }),
       Object.freeze({ id: 'UNRELATED_RECORD' })
     ];
@@ -297,7 +313,7 @@ describe('evaluateWealthPerPlanetDasha', () => {
 
   it('rejects an evidence record scoped to a sibling period of the same planet', () => {
     const siblingPeriod: WealthDashaCanonicalPeriod = Object.freeze({
-      periodId: 'canonical-md-sibling',
+      periodId: CANONICAL_MD_SIBLING,
       level: 'MAHADASHA',
       planet: Planet.JUPITER
     });
@@ -326,7 +342,7 @@ describe('evaluateWealthPerPlanetDasha', () => {
       evidenceFamily: 'TEST_EVIDENCE_FAMILY',
       planet: Planet.JUPITER,
       periodLevel: 'MAHADASHA',
-      timing: { periodId: 'canonical-md-sibling' }
+      timing: { periodId: CANONICAL_MD_SIBLING }
     });
     const [timingResult] = evaluateWealthPerPlanetDasha(periods, [], {
       catalogue: [entry],
@@ -339,7 +355,7 @@ describe('evaluateWealthPerPlanetDasha', () => {
 
   it('rejects satisfaction when execution and record both lack canonical period identity', () => {
     const identifiedPeriod: WealthDashaCanonicalPeriod = Object.freeze({
-      periodId: 'canonical-md',
+      periodId: CANONICAL_MD,
       level: 'MAHADASHA',
       planet: Planet.JUPITER
     });
@@ -394,7 +410,7 @@ describe('evaluateWealthPerPlanetDasha', () => {
 
     for (const record of [
       recordFor(execution, { periodId: undefined }),
-      recordFor(execution, { periodId: '' })
+      recordFor(execution, { periodId: '' as CanonicalDashaPeriodId })
     ]) {
       const [result] = evaluateWealthPerPlanetDasha(periods, [], {
         catalogue: [entry],
@@ -626,14 +642,53 @@ describe('evaluateWealthPerPlanetDasha', () => {
 
   it('does not synthesize missing intervals', () => {
     const period: WealthDashaCanonicalPeriod = {
-      periodId: 'canonical-md',
+      periodId: CANONICAL_MD,
       level: 'MAHADASHA',
       planet: Planet.JUPITER
     };
     const [result] = evaluateWealthPerPlanetDasha([period]);
     expect(result.period).toEqual(period);
-    expect(result.period.periodId).toBe('canonical-md');
+    expect(result.period.periodId).toBe(CANONICAL_MD);
     expect(result.period.start).toBeUndefined();
     expect(result.period.end).toBeUndefined();
+  });
+
+  it('never accepts legacy resolver IDs as canonical evidence provenance', () => {
+    const entry = approvedEntry();
+    const approval = approvalFor(entry);
+    const legacyPeriod: WealthDashaCanonicalPeriod = Object.freeze({
+      periodId: LEGACY_RESOLVER_ID,
+      level: 'MAHADASHA',
+      planet: Planet.JUPITER
+    });
+    const legacyExecution = executionFor(entry.ruleIds[0], periods[0], {
+      periodId: LEGACY_RESOLVER_ID
+    });
+    const legacyRecord = recordFor(legacyExecution, { periodId: LEGACY_RESOLVER_ID });
+
+    const [result] = evaluateWealthPerPlanetDasha([legacyPeriod], [], {
+      catalogue: [entry],
+      approvalRegistry: [approval],
+      ruleExecutions: [legacyExecution],
+      evidenceRecords: [legacyRecord]
+    });
+
+    expect(result.dimensions.GAINS.status).toBe('BLOCKED');
+    expect(result.dimensions.GAINS.diagnostics)
+      .toContain('WEALTH_DASHA_CATALOGUE_ENTRY_UNIMPLEMENTED');
+    expect(result.dimensions.GAINS.diagnostics)
+      .toContain('WEALTH_DASHA_PERIOD_IDENTITY_MISSING');
+
+    // A canonical execution/record pair cannot be satisfied by a legacy-ID record.
+    const canonicalExecution = executionFor(entry.ruleIds[0]);
+    const [mixed] = evaluateWealthPerPlanetDasha(periods, [], {
+      catalogue: [entry],
+      approvalRegistry: [approval],
+      ruleExecutions: [canonicalExecution],
+      evidenceRecords: [recordFor(canonicalExecution, { periodId: LEGACY_RESOLVER_ID })]
+    });
+    expect(mixed.dimensions.GAINS.status).toBe('NOT_ASSESSED');
+    expect(mixed.dimensions.GAINS.diagnostics)
+      .toContain('WEALTH_DASHA_PERIOD_IDENTITY_MISSING');
   });
 });

@@ -75,12 +75,66 @@ AD/PD. The semantics are fixed by `src/engine/dasha/dashaPeriodIdentity.ts`:
   consumer-invented ID schemes.
 - **Invalid-identity policy.** `calculateVimshottari` remains non-throwing and
   reports `periodIdDiagnostics` (missing IDs, collisions, level collisions,
-  parent mismatches). Canonical consumers — `resolveFutureDasha`,
-  `buildForecastWindows`, `resolveSelectedMdAdPeriod`,
-  `createSelectedPeriodActivationContext`, and the Wealth per-planet Dasha
-  adapter — reject or mark identity unavailable when diagnostics are
-  non-empty.
+  parent mismatches, and `DASHA_HIERARCHY_INCOMPLETE` for unexpectedly absent
+  descendant levels). Canonical consumers gate on the centralized validator
+  described below; they never infer identity state from the absence of
+  `periodIdDiagnostics`.
 - **Legacy compatibility.** Selection resolution still accepts legacy
   `v2|VIMSHOTTARI|...` resolver IDs during migration, but the two identity
   systems are distinguishable (`PeriodIdentitySystem` /
   `identitySystem`); a legacy ID is never silently treated as canonical.
+
+## Explicit report identity state and centralized validation
+
+`DashaInterpretationReport` carries an explicit identity state,
+`DashaReportIdentityState` (`'CANONICAL' | 'LEGACY' | 'INVALID'`), resolved
+by the single full-tree validator `validateDashaReportPeriodIdentity`
+(`src/engine/dashaInterpretation/dashaReportIdentity.ts`; state accessor
+`resolveDashaReportIdentityState`). The validator walks **every** MD/AD/PD
+node in `mahadashas` plus the `current`/`activePeriods` projections (each a
+separate consistency scope, so legitimately repeated `periodId`s across
+scopes are not collisions), re-collects `collectDashaPeriodIdDiagnostics`
+from the emitted nodes, and unions producer-reported `periodIdDiagnostics`
+verbatim. State semantics:
+
+- `CANONICAL` — every emitted node carries a valid `periodId` and all AD/PD
+  `parentPeriodId` chains resolve within their scope.
+- `LEGACY` — no node carries canonical identity; legacy reports remain
+  resolvable through legacy resolver IDs during migration.
+- `INVALID` — some nodes carry identity but the tree is inconsistent
+  (missing IDs, collisions, level collisions, unresolved parents, reported
+  producer diagnostics) or unexpectedly incomplete.
+
+**Declared partial hierarchy.** `DashaInterpretationReport.periodIdentityScope`
+may be `'PARTIAL'` when a producer deliberately emits a subset of the
+MD→AD→PD hierarchy. The declaration distinguishes an intended partial
+report from a malformed one (e.g. MD/AD present but PD unexpectedly absent);
+it never relaxes `periodId`/`parentPeriodId` validation. Absent means
+`'FULL_TREE'`.
+
+**Canonical validation boundaries.** The shared validator is called at every
+canonical boundary: `resolveFutureDasha` (via
+`vimshottariPeriodIdentityScopes` + `assessDashaPeriodIdentityScopes` over
+the whole timeline, replacing the previous active-chain-only check),
+`resolveSelectedMdAdPeriod`/`listSelectableMdAdPeriods` (unified onto the
+same validator; per-consumer identity checks removed), and the Wealth
+per-planet Dasha adapter (`adaptWealthDashaCanonicalPeriods`).
+
+**Wealth adapter semantics.** `adaptWealthDashaCanonicalPeriods` emits
+canonical periods only when the report identity state is `CANONICAL`
+(including explicitly declared partial reports whose emitted nodes remain
+identity-consistent). `LEGACY` reports emit nothing. `INVALID` reports emit
+nothing and surface a diagnostic through
+`WealthThemeInterpretationMetadata.dashaPeriodIdentityDiagnostics`:
+`WEALTH_DASHA_INCOMPLETE_HIERARCHY` when the failure is an unexpectedly
+incomplete hierarchy, otherwise `WEALTH_DASHA_PERIOD_IDENTITY_INVALID`.
+Declared partial hierarchies that emit a subset are marked
+`WEALTH_DASHA_PARTIAL_HIERARCHY_DECLARED`.
+
+**Domain provenance guard.** `WealthDashaCanonicalPeriod.periodId`,
+`WealthDashaRuleExecution.periodId`, and `WealthDashaEvidenceRecord.periodId`
+(and its `timing.periodId` fallback) are typed as the branded
+`CanonicalDashaPeriodId`, which admits only `DASHA:V1` producer identities.
+The evaluator additionally enforces `isCanonicalDashaPeriodId` at runtime, so
+legacy resolver IDs are never accepted as evidence provenance even via
+unsafe casts.

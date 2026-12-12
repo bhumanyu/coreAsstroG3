@@ -362,4 +362,106 @@ describe('Canonical Dasha Period Identity', () => {
       parentPeriodId: mdId
     });
   });
+
+  describe('clipped-level canonical identity', () => {
+    const birth = '1990-01-01T00:00:00.000Z';
+    const input = { birthDateTime: birth, moonSiderealLongitude: 312.5 };
+
+    /** periodId format: DASHA:V1:{LEVEL}:{PLANET}:{startISO}:{endISO} */
+    function canonicalBounds(periodId: string): { start: string; end: string } {
+      // ISO instants are the only timestamp-shaped segments in the ID.
+      const instants = periodId.match(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z/g) ?? [];
+      const [start, end] = instants;
+      if (!start || !end) throw new Error(`periodId missing canonical bounds: ${periodId}`);
+      return { start, end };
+    }
+
+    it('mints the first MD periodId from canonical boundaries preceding birth', () => {
+      const timeline = calculateVimshottari(input);
+      const firstMd = timeline.mahadashas[0];
+      // Emitted interval is birth-clipped; the ID identifies the canonical period.
+      expect(firstMd.start).toBe(birth);
+      const bounds = canonicalBounds(firstMd.periodId);
+      expect(Date.parse(bounds.start)).toBeLessThan(Date.parse(birth));
+      expect(bounds.end).toBe(firstMd.end);
+    });
+
+    it('mints the first AD periodId from canonical boundaries preceding birth', () => {
+      const timeline = calculateVimshottari(input);
+      const firstAd = timeline.mahadashas[0].antardashas[0];
+      expect(firstAd.start).toBe(birth);
+      const bounds = canonicalBounds(firstAd.periodId);
+      expect(Date.parse(bounds.start)).toBeLessThan(Date.parse(birth));
+      expect(firstAd.parentPeriodId).toBe(timeline.mahadashas[0].periodId);
+    });
+
+    it('mints the first PD periodId from canonical boundaries preceding birth', () => {
+      const timeline = calculateVimshottari(input);
+      const firstPd = timeline.mahadashas[0].antardashas[0].pratyantardashas[0];
+      expect(firstPd.start).toBe(birth);
+      const bounds = canonicalBounds(firstPd.periodId);
+      expect(Date.parse(bounds.start)).toBeLessThan(Date.parse(birth));
+      expect(firstPd.parentPeriodId).toBe(
+        timeline.mahadashas[0].antardashas[0].periodId
+      );
+    });
+
+    it('keeps canonical parent IDs resolving on horizon-clipped final MD/AD/PD', () => {
+      const full = calculateVimshottari(input);
+      const anchorMd = full.mahadashas[1];
+      const anchorAd = anchorMd.antardashas[0];
+      const until = new Date(
+        (Date.parse(anchorAd.start) + Date.parse(anchorAd.end)) / 2
+      ).toISOString();
+      const clipped = calculateVimshottari({ ...input, until });
+
+      const lastMd = clipped.mahadashas[clipped.mahadashas.length - 1];
+      const lastAd = lastMd.antardashas[lastMd.antardashas.length - 1];
+      const lastPd = lastAd.pratyantardashas[lastAd.pratyantardashas.length - 1];
+
+      // Every emitted tail interval is clipped at the horizon while each
+      // periodId still carries the unclipped canonical end.
+      for (const node of [lastMd, lastAd, lastPd]) {
+        expect(node.end).toBe(until);
+        expect(Date.parse(canonicalBounds(node.periodId).end))
+          .toBeGreaterThan(Date.parse(until));
+      }
+
+      // Parent chains still resolve to canonical parent periodIds after clipping.
+      expect(lastAd.parentPeriodId).toBe(lastMd.periodId);
+      expect(lastPd.parentPeriodId).toBe(lastAd.periodId);
+      expect(lastMd.periodId).toBe(anchorMd.periodId);
+      expect(lastAd.periodId).toBe(anchorAd.periodId);
+      // The clipped AD's canonical parent is the same MD identity as in the
+      // full timeline — clipping never rewrites parent references.
+      expect(lastAd.parentPeriodId).toBe(anchorMd.periodId);
+      const anchorPd = anchorAd.pratyantardashas.find(
+        pd => pd.periodId === lastPd.periodId
+      );
+      expect(anchorPd).toBeDefined();
+      expect(anchorPd!.parentPeriodId).toBe(anchorAd.periodId);
+    });
+
+    it('preserves periodIds for birth-clipped and interior periods across horizons', () => {
+      const full = calculateVimshottari(input);
+      const until = new Date(
+        (Date.parse(full.mahadashas[0].start) +
+          Date.parse(full.mahadashas[0].end)) / 2
+      ).toISOString();
+      const clipped = calculateVimshottari({ ...input, until });
+
+      // Birth-clipped first MD/AD/PD keep identical periodIds in both timelines.
+      expect(clipped.mahadashas[0].periodId).toBe(full.mahadashas[0].periodId);
+      expect(clipped.mahadashas[0].antardashas[0].periodId)
+        .toBe(full.mahadashas[0].antardashas[0].periodId);
+      expect(clipped.mahadashas[0].antardashas[0].pratyantardashas[0].periodId)
+        .toBe(full.mahadashas[0].antardashas[0].pratyantardashas[0].periodId);
+
+      // Every clipped-timeline periodId resolves to a node in the full timeline.
+      const fullIds = new Set(flattenIds(full));
+      for (const id of flattenIds(clipped)) {
+        expect(fullIds.has(id)).toBe(true);
+      }
+    });
+  });
 });

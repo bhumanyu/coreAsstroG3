@@ -150,6 +150,14 @@ export interface WealthThemeInterpretationMetadata {
   readonly yogaConfirmationStatus: 'CONFIRMS' | 'ABSENT' | 'UNAVAILABLE';
   readonly dataCompleteness: 'COMPLETE' | 'PARTIAL' | 'INSUFFICIENT';
   readonly ruleErrors?: readonly { readonly ruleId: string; readonly error: string }[];
+  /**
+   * Adapter-level canonical period-identity diagnostics from the Wealth
+   * per-planet Dasha boundary (e.g. WEALTH_DASHA_INCOMPLETE_HIERARCHY,
+   * WEALTH_DASHA_PERIOD_IDENTITY_INVALID, WEALTH_DASHA_PARTIAL_HIERARCHY_DECLARED).
+   * Present only when the Dasha report's identity/hierarchy state required
+   * the adapter to suppress or mark canonical periods.
+   */
+  readonly dashaPeriodIdentityDiagnostics?: readonly string[];
 }
 
 export interface WealthThemeInterpretation {

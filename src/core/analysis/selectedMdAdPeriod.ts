@@ -5,12 +5,8 @@ import {
   DashaPratyantardashaInterpretation
 } from '../../engine/dashaInterpretation/dashaInterpretationTypes';
 import { DashaSystem, Planet } from '../../types';
-import {
-  collectDashaPeriodIdDiagnostics,
-  isCanonicalDashaPeriodId,
-  type DashaPeriodIdentityDiagnostic,
-  type PeriodIdBearing
-} from '../../engine/dasha/dashaPeriodIdentity';
+import { isCanonicalDashaPeriodId } from '../../engine/dasha/dashaPeriodIdentity';
+import { validateDashaReportPeriodIdentity } from '../../engine/dashaInterpretation/dashaReportIdentity';
 import {
   validateInterval,
   parseInstant
@@ -252,62 +248,6 @@ function isAntardashaContained(
 }
 
 /**
- * Flatten the canonical period identities carried by a report's nested
- * interpretation nodes. Returns undefined entries' fields verbatim so the
- * collector can report missing IDs and parent mismatches.
- */
-function reportPeriodIdentityEntries(
-  report: DashaInterpretationReport
-): readonly PeriodIdBearing[] {
-  const entries: PeriodIdBearing[] = [];
-  const pushPeriod = (
-    node: DashaMahadashaInterpretation | DashaAntardashaInterpretation | DashaPratyantardashaInterpretation,
-    level: PeriodIdBearing['level']
-  ): void => {
-    const parentPeriodId = 'parentPeriodId' in node ? node.parentPeriodId : undefined;
-    entries.push({
-      periodId: node.periodId,
-      level,
-      ...(parentPeriodId !== undefined ? { parentPeriodId } : {})
-    });
-  };
-  for (const md of report.mahadashas) {
-    pushPeriod(md, 'MAHADASHA');
-    for (const ad of md.antardashas) {
-      pushPeriod(ad, 'ANTARDASHA');
-      for (const pd of ad.pratyantardashas ?? []) {
-        pushPeriod(pd, 'PRATYANTARDASHA');
-      }
-    }
-  }
-  return entries;
-}
-
-/**
- * Canonical-identity gate for consumers. Legacy reports (no node carries a
- * canonical periodId) remain resolvable through legacy IDs during migration.
- * Once any node carries canonical identity, the full canonical contract is
- * enforced: producer-reported diagnostics are honored and the nested nodes
- * are re-collected so foreign reports cannot bypass the check.
- */
-function reportPeriodIdentityDiagnostics(
-  report: DashaInterpretationReport
-): readonly DashaPeriodIdentityDiagnostic[] {
-  const propagated = report.periodIdDiagnostics;
-  if (propagated && propagated.length > 0) {
-    return propagated;
-  }
-  const entries = reportPeriodIdentityEntries(report);
-  const hasCanonicalIdentity = entries.some(
-    entry => typeof entry.periodId === 'string' && entry.periodId.trim().length > 0
-  );
-  if (!hasCanonicalIdentity) {
-    return [];
-  }
-  return collectDashaPeriodIdDiagnostics(entries);
-}
-
-/**
  * List all selectable mahadasha and antardasha periods from a report.
  * Enumerates all periods without filtering by current date.
  * Collects diagnostics for any structural issues found.
@@ -332,9 +272,12 @@ export function listSelectableMdAdPeriods(
     return { mahadashas: [], antardashas: [], diagnostics };
   }
 
-  // Canonical period-identity gate: when the report carries canonical
-  // identities, invalid identity state marks every option unselectable.
-  const identityDiagnosticsInvalid = reportPeriodIdentityDiagnostics(report).length > 0;
+  // Canonical period-identity gate: the centralized full-tree validator
+  // walks every MD/AD/PD node plus the active-chain projections. INVALID
+  // identity state marks every option unselectable; LEGACY reports (no
+  // canonical periodIds) remain resolvable during migration.
+  const identityDiagnosticsInvalid =
+    validateDashaReportPeriodIdentity(report).state === 'INVALID';
   if (identityDiagnosticsInvalid) {
     diagnostics.push('INVALID_DASHA_PERIOD_IDENTITY');
   }
@@ -469,10 +412,11 @@ export function resolveSelectedMdAdPeriod(
     return { ok: false, error: 'UNSUPPORTED_DASHA_SYSTEM' };
   }
 
-  // Canonical-identity gate: non-empty producer diagnostics or invalid
-  // canonical identity state reject resolution. Legacy-only reports (no
-  // canonical periodIds) remain resolvable during migration.
-  if (reportPeriodIdentityDiagnostics(report).length > 0) {
+  // Canonical-identity gate: the centralized full-tree validator rejects
+  // INVALID identity state (including reported producer diagnostics).
+  // LEGACY-only reports (no canonical periodIds) remain resolvable during
+  // migration; CANONICAL and declared-partial consistent reports resolve.
+  if (validateDashaReportPeriodIdentity(report).state === 'INVALID') {
     return { ok: false, error: 'INVALID_DASHA_PERIOD_IDENTITY' };
   }
 

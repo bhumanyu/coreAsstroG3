@@ -446,7 +446,7 @@ export function interpretWealthTheme(
   const subthemes = buildWealthSubthemes(familySummaries);
 
   const conclusion = synthesizeWealthEvidence(sortedEvidence, context, familySummaries, wealthNatalPromise);
-  const perPlanetDashaAssessments = evaluateWealthPerPlanetDashaFromContext(
+  const perPlanetDashaEvaluation = evaluateWealthPerPlanetDashaFromContext(
     context,
     sortedEvidence.flatMap(item =>
       item.ruleId === 'WEALTH_DASHA_TIMING_001' && item.timingEvidence
@@ -454,6 +454,8 @@ export function interpretWealthTheme(
         : []
     )
   );
+  const perPlanetDashaAssessments = perPlanetDashaEvaluation.assessments;
+  const perPlanetDashaDiagnostics = perPlanetDashaEvaluation.diagnostics;
 
   const familiesRepresented = Array.from(
     new Set(sortedEvidence.map((e) => e.evidenceFamily))
@@ -482,7 +484,10 @@ export function interpretWealthTheme(
     vargaConfirmationStatus,
     yogaConfirmationStatus,
     dataCompleteness,
-    ...(ruleErrors.length > 0 ? { ruleErrors: Object.freeze(ruleErrors) } : {})
+    ...(ruleErrors.length > 0 ? { ruleErrors: Object.freeze(ruleErrors) } : {}),
+    ...(perPlanetDashaDiagnostics.length > 0
+      ? { dashaPeriodIdentityDiagnostics: Object.freeze([...perPlanetDashaDiagnostics]) }
+      : {})
   };
 
   return deepFreeze({

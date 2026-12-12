@@ -34,6 +34,16 @@ The conceptual `CanonicalDashaPeriodReference` carries:
 
 Canonical Dasha interpretation nodes now expose `periodId` (MD/AD/PD) and `parentPeriodId` (AD/PD) minted by the Vimshottari producer under the `DASHA:V1` contract. `periodId` identifies the canonical (unclipped) period, not the emitted clipped interval, and is period-local — it is not globally unique across charts. The product layer's encoded selected-period identifier (`pba-period:...` / legacy `v2|VIMSHOTTARI|...` resolver IDs) is a selection key, not a source period ID, evidence ID, or rule ID. Sookshma/Prana periods carry no canonical identity and must not be treated as canonical period nodes.
 
+### 2.1 Explicit report identity state and centralized validation
+
+`DashaInterpretationReport` resolves to an explicit `DashaReportIdentityState` (`'CANONICAL' | 'LEGACY' | 'INVALID'`) via the single full-tree validator `validateDashaReportPeriodIdentity` (`src/engine/dashaInterpretation/dashaReportIdentity.ts`), which delegates to `assessDashaPeriodIdentityScopes` (`src/engine/dasha/dashaPeriodIdentity.ts`). The validator walks every MD/AD/PD node in `mahadashas` and each `current`/`activePeriods` projection as separate consistency scopes, re-collects identity diagnostics from emitted nodes, and unions producer-reported `periodIdDiagnostics` verbatim. `CANONICAL` requires every node to carry a valid `periodId` with resolving AD/PD `parentPeriodId` chains; `LEGACY` means no node carries canonical identity (legacy reports remain resolvable through legacy IDs); `INVALID` means identity is present but inconsistent or the hierarchy is unexpectedly incomplete. The state is computed from the nodes — it is never inferred from absent `periodIdDiagnostics`.
+
+A report may declare `periodIdentityScope: 'PARTIAL'` for a deliberately partial hierarchy; this distinguishes an intended subset from a malformed report (e.g. MD/AD present, PD unexpectedly absent) without relaxing identity validation. Canonical boundaries — `resolveFutureDasha`, `resolveSelectedMdAdPeriod`/`listSelectableMdAdPeriods`, and the Wealth per-planet Dasha adapter — all gate on this shared validator.
+
+### 2.2 Wealth domain provenance guard
+
+`WealthDashaCanonicalPeriod.periodId`, `WealthDashaRuleExecution.periodId`, and `WealthDashaEvidenceRecord.periodId`/`timing.periodId` are typed as the branded `CanonicalDashaPeriodId` (DASHA:V1 only) and re-checked at runtime by `isCanonicalDashaPeriodId` inside the evaluator. Legacy resolver IDs are never accepted as evidence provenance. The Wealth adapter emits canonical periods only for `CANONICAL` reports (including declared-partial consistent reports); `INVALID` reports surface `WEALTH_DASHA_INCOMPLETE_HIERARCHY` or `WEALTH_DASHA_PERIOD_IDENTITY_INVALID` via `WealthThemeInterpretationMetadata.dashaPeriodIdentityDiagnostics`, and declared partial emissions are marked `WEALTH_DASHA_PARTIAL_HIERARCHY_DECLARED`.
+
 ## 3. Dasha evidence reference
 
 The conceptual `DashaEvidenceReference` carries:

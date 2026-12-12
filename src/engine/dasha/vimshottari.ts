@@ -14,6 +14,7 @@ import { calculateNakshatra } from '../nakshatraUtils';
 import { buildDashaPeriodId, collectDashaPeriodIdDiagnostics } from './dashaPeriodIdentity';
 import type {
   DashaPeriodIdentityDiagnostic,
+  DashaPeriodIdentityScopeInput,
   PeriodIdBearing
 } from './dashaPeriodIdentity';
 
@@ -739,6 +740,59 @@ export function calculateVimshottari(input: VimshottariInput): VimshottariTimeli
   });
 
   return timeline;
+}
+
+/**
+ * Builds the single consistency scope consumed by the centralized identity
+ * validator (`assessDashaPeriodIdentityScopes`) for a Vimshottari timeline.
+ * The producer always emits the complete MD→AD→PD tree, so the scope is
+ * never declared partial; `timeline.periodIdDiagnostics` is propagated as
+ * reported diagnostics.
+ */
+export function vimshottariPeriodIdentityScopes(
+  mahadashas: readonly MahadashaPeriod[],
+  reportedDiagnostics?: readonly DashaPeriodIdentityDiagnostic[]
+): readonly DashaPeriodIdentityScopeInput[] {
+  const entries: PeriodIdBearing[] = [];
+  let missingAntardasha = 0;
+  let missingPratyantardasha = 0;
+
+  for (const md of mahadashas ?? []) {
+    entries.push({ periodId: md.periodId, level: 'MAHADASHA' });
+    const antardashas = Array.isArray(md?.antardashas) ? md.antardashas : [];
+    if (antardashas.length === 0) missingAntardasha += 1;
+    for (const ad of antardashas) {
+      entries.push({
+        periodId: ad.periodId,
+        level: 'ANTARDASHA',
+        parentPeriodId: ad.parentPeriodId
+      });
+      const pratyantardashas = Array.isArray(ad?.pratyantardashas) ? ad.pratyantardashas : [];
+      if (pratyantardashas.length === 0) missingPratyantardasha += 1;
+      for (const pd of pratyantardashas) {
+        entries.push({
+          periodId: pd.periodId,
+          level: 'PRATYANTARDASHA',
+          parentPeriodId: pd.parentPeriodId
+        });
+      }
+    }
+  }
+
+  const incompleteChildren = [
+    ...(missingAntardasha > 0 ? [{ missingLevel: 'ANTARDASHA' as const, occurrences: missingAntardasha }] : []),
+    ...(missingPratyantardasha > 0 ? [{ missingLevel: 'PRATYANTARDASHA' as const, occurrences: missingPratyantardasha }] : [])
+  ];
+
+  return Object.freeze([
+    Object.freeze({
+      label: 'MAHADASHA_TREE',
+      entries: Object.freeze(entries),
+      ...(reportedDiagnostics !== undefined ? { reportedDiagnostics } : {}),
+      declaredPartial: false,
+      incompleteChildren: Object.freeze(incompleteChildren)
+    })
+  ]);
 }
 
 /**

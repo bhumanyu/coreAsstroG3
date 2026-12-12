@@ -1,4 +1,5 @@
 import type { Planet } from '../../../types';
+import type { CanonicalDashaPeriodId } from '../../../engine/dasha/dashaPeriodIdentity';
 
 export type WealthDashaPeriodLevel = 'MAHADASHA' | 'ANTARDASHA' | 'PRATYANTARDASHA';
 export type WealthDashaDimension = 'ACCUMULATION' | 'GAINS' | 'FORTUNE' | 'SPECULATION';
@@ -24,10 +25,14 @@ export interface WealthDashaCanonicalPeriod {
    * persisting or correlating these references across runs must attach a
    * stable chart/analysis identity themselves; DASHA:V1 deliberately does
    * not embed one (pending chart-identity contract decision).
+   *
+   * The branded CanonicalDashaPeriodId type admits only DASHA:V1 producer
+   * identities; legacy resolver IDs are rejected at compile time and again
+   * at runtime by the evaluator.
    */
-  readonly periodId: string;
+  readonly periodId: CanonicalDashaPeriodId;
   /** Containing canonical period identity (AD->MD, PD->AD), when supplied. */
-  readonly parentPeriodId?: string;
+  readonly parentPeriodId?: CanonicalDashaPeriodId;
   readonly level: WealthDashaPeriodLevel;
   readonly planet: Planet;
   /** Canonical interval strings are passed through verbatim. */
@@ -65,9 +70,10 @@ export interface WealthDashaRuleExecution {
    * never satisfy a family, and emit WEALTH_DASHA_PERIOD_IDENTITY_MISSING.
    * Executions for different periods never satisfy each other. Optional only
    * until the producer contract lands; it becomes required once that
-   * contract is implemented.
+   * contract is implemented. The branded type admits only canonical
+   * DASHA:V1 identities — legacy resolver IDs are never valid provenance.
    */
-  readonly periodId?: string;
+  readonly periodId?: CanonicalDashaPeriodId;
   readonly producedEvidenceFamilies: readonly string[];
   /**
    * Traceable evidence record IDs produced by the execution. An execution
@@ -94,9 +100,10 @@ export interface WealthDashaEvidenceRecord {
    * only when this equals the execution's `periodId` and both are nonempty.
    * Absent-matches-absent is retained only as a rejection rule — an absent
    * or empty record periodId never satisfies an execution, and an absent or
-   * empty execution periodId never satisfies a record.
+   * empty execution periodId never satisfies a record. Only canonical
+   * DASHA:V1 identities are admissible provenance.
    */
-  readonly periodId?: string;
+  readonly periodId?: CanonicalDashaPeriodId;
   readonly timing?: {
     readonly level?: string;
     readonly period?: string;
@@ -106,7 +113,7 @@ export interface WealthDashaEvidenceRecord {
      * The same nonempty-identity rule applies: absent or empty values never
      * satisfy a family.
      */
-    readonly periodId?: string;
+    readonly periodId?: CanonicalDashaPeriodId;
   };
 }
 
