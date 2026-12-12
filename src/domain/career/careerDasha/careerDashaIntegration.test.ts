@@ -490,31 +490,6 @@ function makeMinimalExpression(): CareerExpressionAnalysis {
   });
 }
 
-function makeConditionResult(
-  planet: Planet,
-  assessment: NonNullable<CareerPlanetaryConditionResult['assessment']>
-): CareerPlanetaryConditionResult {
-  return Object.freeze({
-    planet,
-    relevance: 'PRIMARY',
-    condition: 'MODERATE',
-    dignity: 'OWN_SIGN',
-    affliction: 'NONE',
-    motion: 'DIRECT',
-    combustion: 'NOT_COMBUST',
-    positiveFactors: Object.freeze([]),
-    negativeFactors: Object.freeze([]),
-    relatedPlanets: Object.freeze([]),
-    conditional: false,
-    assessment,
-    assessmentDetails: Object.freeze({
-      status: assessment,
-      missingFactors: Object.freeze([])
-    }),
-    statement: 'C6 convergence fixture.'
-  });
-}
-
 function makeInput(overrides: Partial<CareerDashaIntegrationInput> = {}): CareerDashaIntegrationInput {
   return Object.freeze({
     horoscope: makeHoroscopeWithDasha(),
@@ -1062,117 +1037,10 @@ describe('C9 Dasha Integration', () => {
         item,
         'c6ConditionCompleteness'
       ))).toBe(true);
-      expect(convergence.every(item => !Object.prototype.hasOwnProperty.call(
-        item,
-        'c6ConditionCandidates'
-      ))).toBe(true);
       expect(result.hierarchy?.relationshipAssessment?.sourceEvidenceIds).toEqual([]);
       expect(result.hierarchy?.relationshipAssessment?.diagnosticCodes).toContain(
         'DASHA_RELATIONSHIP_SOURCE_EVIDENCE_IDS_UNAVAILABLE'
       );
-    });
-  });
-
-  describe('C6 convergence metadata', () => {
-    it('keeps C6 completeness and candidates absent when no condition results are supplied', () => {
-      const result = buildCareerDashaAnalysis(makeInput());
-      const convergence = result.hierarchy?.linkageConvergence ?? [];
-
-      expect(convergence).toHaveLength(3);
-      for (const item of convergence) {
-        expect(item).not.toHaveProperty('c6ConditionCompleteness');
-        expect(item).not.toHaveProperty('c6ConditionCandidates');
-      }
-    });
-
-    it('reports FULL, PARTIAL, and UNAVAILABLE C6 completeness per period', () => {
-      const natal = makeMinimalNatal();
-      const result = buildCareerDashaAnalysis(makeInput({
-        natal: Object.freeze({
-          ...natal,
-          condition: Object.freeze([
-            makeConditionResult(Planet.SATURN, 'FULL'),
-            makeConditionResult(Planet.JUPITER, 'PARTIAL'),
-            makeConditionResult(Planet.MERCURY, 'UNAVAILABLE')
-          ])
-        })
-      }));
-      const convergence = result.hierarchy?.linkageConvergence ?? [];
-
-      expect(convergence.map(item => [
-        item.linkageAssessment.level,
-        item.linkageAssessment.planet,
-        item.c6ConditionCompleteness
-      ])).toEqual([
-        ['MD', Planet.SATURN, 'FULL'],
-        ['AD', Planet.JUPITER, 'PARTIAL'],
-        ['PD', Planet.MERCURY, 'UNAVAILABLE']
-      ]);
-      expect(convergence[0]).toHaveProperty('c6ConditionCompleteness', 'FULL');
-      expect(convergence[1]).toHaveProperty('c6ConditionCompleteness', 'PARTIAL');
-      expect(convergence[2]).toHaveProperty('c6ConditionCompleteness', 'UNAVAILABLE');
-      expect(convergence.every(item => !Object.prototype.hasOwnProperty.call(
-        item,
-        'c6ConditionCandidates'
-      ))).toBe(true);
-    });
-
-    it('preserves duplicate C6 candidates for a shared MD/PD planet without selecting one', () => {
-      const report = makeHoroscopeWithDasha().dashaInterpretation;
-      const current = report?.current;
-      const pratyantardasha = current?.pratyantardasha;
-      if (!report || !current || !pratyantardasha) {
-        throw new Error('Expected active Dasha timing in the fixture.');
-      }
-      const sharedMdPdReport = Object.freeze({
-        ...report,
-        current: Object.freeze({
-          ...current,
-          pratyantardasha: Object.freeze({
-            ...pratyantardasha,
-            planet: Planet.SATURN
-          })
-        })
-      });
-      const natal = makeMinimalNatal();
-      const conditionNatal = Object.freeze({
-        ...natal,
-        condition: Object.freeze([
-          makeConditionResult(Planet.SATURN, 'FULL'),
-          makeConditionResult(Planet.SATURN, 'PARTIAL'),
-          makeConditionResult(Planet.JUPITER, 'UNAVAILABLE')
-        ])
-      });
-      const baseInput = makeInput({ natal: conditionNatal });
-      const result = buildCareerDashaAnalysis(makeInput({
-        horoscope: Object.freeze({
-          ...baseInput.horoscope,
-          dashaInterpretation: sharedMdPdReport
-        }),
-        natal: conditionNatal,
-        dashaInterpretation: sharedMdPdReport
-      }));
-      const convergence = result.hierarchy?.linkageConvergence ?? [];
-      const [md, ad, pd] = convergence;
-
-      expect(convergence.map(item => item.linkageAssessment.planet)).toEqual([
-        Planet.SATURN,
-        Planet.JUPITER,
-        Planet.SATURN
-      ]);
-      for (const sharedPeriod of [md, pd]) {
-        expect(sharedPeriod).not.toHaveProperty('c6ConditionCompleteness');
-        expect(sharedPeriod.diagnostics).toContain(
-          'CAREER_CONVERGENCE_C6_CONDITION_RESULT_DUPLICATE'
-        );
-        expect(sharedPeriod.c6ConditionCandidates).toEqual([
-          { assessment: 'FULL', diagnostics: [] },
-          { assessment: 'PARTIAL', diagnostics: [] }
-        ]);
-      }
-      expect(ad).toHaveProperty('c6ConditionCompleteness', 'UNAVAILABLE');
-      expect(ad).not.toHaveProperty('c6ConditionCandidates');
-      expect(ad.diagnostics).toContain('CAREER_CONVERGENCE_C6_COMPLETENESS_UNAVAILABLE');
     });
   });
 

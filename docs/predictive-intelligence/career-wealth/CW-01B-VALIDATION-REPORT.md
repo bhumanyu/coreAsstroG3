@@ -584,7 +584,7 @@ The C4 evidence ID is the single authoritative C7 source-occurrence identity. Th
 
 ### Reconnaissance and source matrix
 
-Implementation base: `891ed9b215cac4bb29a66b0fe5881b64f4a8618a` (CW-01C). CW-01C is an ancestor. CW-01D implementation commit: `dae90745a796d8e3b21d67aa3679896b96195781`; subsequent review follow-up changes are uncommitted.
+Base and current `HEAD`: `891ed9b215cac4bb29a66b0fe5881b64f4a8618a` (CW-01C). CW-01C is an ancestor. No CW-01D commit has been created; the commit SHA is therefore pending.
 
 The convergence boundary is implemented as an adapter around the existing per-period `EvidenceAccumulator`/`evidenceFor` linkage assembly in `careerDashaLinkage.ts`. It resolves source records against each period's explicit planet association, then carries producer metadata beside the unchanged linkage assessment. It does not introduce another linkage evaluator.
 
@@ -598,11 +598,11 @@ The convergence boundary is implemented as an adapter around the existing per-pe
 
 ### Implementation and regressions
 
-- Added `convergeCareerDashaEvidence` in `careerDashaLinkage.ts`, reusing the existing linkage assembly and returning immutable per-period linkage results plus C5 family availability, C6 completeness/candidates/diagnostics, C8 analysis status/provenance, and deterministic producer-scoped duplicate-ID diagnostics.
-- Kept C6 completeness and C8 analysis status reporting-only. `assessCareerDashaLinkage` retains its existing input/output contract and projects the linkage assessment from convergence. Duplicate C6 planet matches retain `CAREER_CONVERGENCE_C6_CONDITION_RESULT_DUPLICATE`, omit `c6ConditionCompleteness`, and expose every competing assessment through `c6ConditionCandidates` without selecting one.
+- Added `convergeCareerDashaEvidence` in `careerDashaLinkage.ts`, reusing the existing linkage assembly and returning immutable per-period linkage results plus C5 family availability, C6 completeness/diagnostics, C8 analysis status/provenance, and deterministic producer-scoped duplicate-ID diagnostics.
+- Kept C6 completeness and C8 analysis status reporting-only. `assessCareerDashaLinkage` retains its existing input/output contract and projects the linkage assessment from convergence.
 - Wired current and selected C9 context construction through the same boundary. Each MD/AD/PD period remains independently resolved; no selected-path fallback to current Dasha was added.
 - Exported the boundary and its contracts from the Career Dasha barrel.
-- Added convergence tests for C5 partial-state preservation, C6/C8 metadata isolation, C8 provenance, producer-scoped ID namespaces/duplicates, repeated C6 records and candidate preservation, and independent MD/AD/PD resolution. Integration tests assert current-path projection, the C6 completeness matrix, duplicate-candidate preservation across shared MD/PD planets, and selected-path isolation.
+- Added convergence tests for C5 partial-state preservation, C6/C8 metadata isolation, C8 provenance, producer-scoped ID namespaces/duplicates, repeated C6 records, and independent MD/AD/PD resolution. Integration tests assert current-path projection and selected-path isolation.
 
 Files changed: `careerDashaLinkage.ts`, `careerDashaLinkage.test.ts`, `careerDashaActivationTypes.ts`, `careerDashaActivation.ts`, `careerDashaIntegration.ts`, `careerDashaIntegration.test.ts`, `careerDasha/index.ts`, and this report. No C4–C8 producer, hierarchy rule, C11 implementation, or Wealth source was changed.
 
@@ -621,57 +621,4 @@ Files changed: `careerDashaLinkage.ts`, `careerDashaLinkage.test.ts`, `careerDas
 - D01–D26 / §12 acceptance text was not present in the repository or supplied conversation. Literal criterion-by-criterion verification remains **PENDING**; no claim of full D01–D26 acceptance is made.
 - C5 general family completeness and some occurrence IDs, C6 rule identity, and C7 source/rule identity remain upstream contract gaps. No identities were synthesized.
 - C7 remains context-only; this boundary does not grant linkage authority or change approval/catalogue behavior.
-- CW-01D implementation commit `dae90745a796d8e3b21d67aa3679896b96195781` is recorded above. Review follow-up changes remain uncommitted; record their resulting commit SHA after commit.
-
-### Review follow-up — `dae90745` findings
-
-#### Finding 1 — full-suite failure triage
-
-The same focused command was run at base `891ed9b215cac4bb29a66b0fe5881b64f4a8618a` and at CW-01D candidate `dae90745a796d8e3b21d67aa3679896b96195781`:
-
-```text
-npx vitest run --config vitest.standard.config.ts src/domain/career/careerPlanetaryInfluenceE2E.test.ts src/domain/career/__tests__/careerDashaReconciliationTrace.test.ts src/domain/career/orchestration/canonicalCareerFoundationBuilder.test.ts
-```
-
-Both revisions produced **5 failed / 32 passed** tests with the same expected-versus-received identity deltas:
-
-| Suite / test | Base `891ed9b2` | Candidate `dae90745` | Classification |
-|---|---:|---:|---|
-| `careerPlanetaryInfluenceE2E.test.ts` — asserts actual MD/AD/PD effects, directions, and evidence IDs | FAIL | FAIL, same delta | Pre-existing; not introduced or changed by CW-01D |
-| `careerPlanetaryInfluenceE2E.test.ts` — produces independent MD/AD/PD outcomes and preserves generated IDs through C11 | FAIL | FAIL, same delta | Pre-existing; not introduced or changed by CW-01D |
-| `careerPlanetaryInfluenceE2E.test.ts` — quarantines malformed aspects and keeps C6/C9 direction unavailable | FAIL | FAIL, same delta | Pre-existing; not introduced or changed by CW-01D |
-| `careerDashaReconciliationTrace.test.ts` — canonical C5-C9 and legacy CW-09 snapshot | FAIL | FAIL, same snapshot delta | Pre-existing; not introduced or changed by CW-01D |
-| `canonicalCareerFoundationBuilder.test.ts` — `interpretCareerV2` golden baseline | FAIL | FAIL, same delta | Pre-existing; not introduced or changed by CW-01D |
-
-The stale expectations still anticipate pre-PR-2 evidence IDs such as `CAREER_DASHA:MD:JUPITER:PRIMARY_DRIVER:...` and legacy generated source/rule IDs. The observed output matches the PR-2 period-scoped identity contract documented in §§12 and 15: canonical `DASHA:V1` IDs are embedded when valid, otherwise `PERIOD:UNSCOPED` is explicit, and C9 source IDs come from producer occurrence IDs rather than C9 row/rule identities. These are **pre-existing failures introduced earlier by the period-scoped evidence-key/source-provenance lineage, not by CW-01D**. No expected IDs were changed in this follow-up; the assertion repair remains a separate PR-2-lineage test update and must preserve the confirmed identity contract rather than force green.
-
-#### Reconciliation and provenance scope
-
-The convergence result reports producer-scoped duplicate diagnostics and preserves source metadata: C4/C5/C6/C7/C8 occurrence IDs remain attached to their producer evidence or candidate projections, C8 mechanism provenance remains separate, and duplicate C6 planet matches remain visible through `c6ConditionCandidates`. It does **not** perform cross-producer semantic deduplication or identity reconciliation. The same textual ID in different producer namespaces is not treated as one identity, and no producer record is selected, merged, or rewritten.
-
-#### C5 partial propagation
-
-`c5FamilyAvailability` is copied verbatim for each resolved period planet, including the per-planet override map. `PARTIAL` and `UNAVAILABLE` family values propagate unchanged, and no assessed-empty inference is made when a producer returns no rows. This was already correct; the follow-up records the confirmation without changing C5 behavior.
-
-#### C6 duplicate provenance and period boundary
-
-When multiple C6 `CareerPlanetaryConditionResult` records match one period planet, convergence retains `CAREER_CONVERGENCE_C6_CONDITION_RESULT_DUPLICATE`, keeps `c6ConditionCompleteness` absent, and exposes `c6ConditionCandidates` containing each competing `assessment` plus that record's C6 producer diagnostics. No candidate is selected.
-
-C6 condition results are natal-scoped producer records and carry no `periodId`; MD/AD/PD periods intentionally match them by planet only. This is an explicit boundary in `convergeCareerDashaEvidence`, not a missing period identity and not a linkage or activation change.
-
-#### C8 analysis-status scope
-
-`CareerDashaConvergenceInput.c8AnalysisStatus` and `CareerDashaConvergenceResult.c8AnalysisStatus` are now JSDoc-documented as analysis-level metadata for the whole C8 run. They are not per-planet expression-completeness verdicts; per-planet expression evidence remains in `c8Expressions` and `c8ExpressionProvenance`.
-
-#### Integration coverage
-
-`careerDashaIntegration.test.ts` now covers the C6 convergence matrix through the production C9 path: no C6 output, `FULL`/`PARTIAL`/`UNAVAILABLE` completeness values, duplicate records for the same planet, MD and PD sharing one planet with a different AD planet, candidate presence/absence, and exact completeness values rather than `hasOwnProperty` alone.
-
-#### Follow-up validation
-
-| Validation | Result |
-|---|---|
-| Type-check | **EXECUTED — PASS:** `npx tsc --noEmit`, exit code 0. |
-| Linkage and integration tests | **EXECUTED — PASS:** `npx vitest run --config vitest.standard.config.ts src/domain/career/careerDasha/careerDashaLinkage.test.ts src/domain/career/careerDasha/careerDashaIntegration.test.ts` — 2 files, 179 tests, exit code 0. |
-| Career Dasha directory | **EXECUTED — PASS:** `npx vitest run --config vitest.standard.config.ts src/domain/career/careerDasha` — 9 files, 410 tests, exit code 0. |
-| Linkage semantics, activation rules, producer contracts | **UNCHANGED** — convergence metadata and tests only; no producer, rule, activation, or hierarchy logic was modified. |
+- No CW-01D commit exists yet. The base SHA above is the exact current `HEAD`; record the resulting commit SHA after commit.

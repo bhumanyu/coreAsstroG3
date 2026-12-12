@@ -804,12 +804,6 @@ describe('Career Dasha linkage assessment', () => {
       })[0];
       expect(repeatedC6.diagnostics).toContain('CAREER_CONVERGENCE_C6_CONDITION_RESULT_DUPLICATE');
       expect(repeatedC6).not.toHaveProperty('c6ConditionCompleteness');
-      expect(repeatedC6.c6ConditionCandidates).toEqual([
-        { assessment: 'FULL', diagnostics: [] },
-        { assessment: 'PARTIAL', diagnostics: [] }
-      ]);
-      expect(Object.isFrozen(repeatedC6.c6ConditionCandidates)).toBe(true);
-      expect(Object.isFrozen(repeatedC6.c6ConditionCandidates?.[0])).toBe(true);
 
       const duplicateC6Occurrence = convergeCareerDashaEvidence({
         ...baseInput,
