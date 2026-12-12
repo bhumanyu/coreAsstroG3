@@ -649,7 +649,8 @@ export const resources = {
           title: 'Dasamsa (D10) Divisional Alignment',
           description: 'Harmonic verification of vocation, status, and societal standing',
           evaluated: 'Dasamsa is evaluated strictly as a qualitative harmonic relationship with the natal Rasi (D1) 10th house.',
-          unavailable: 'Dasamsa (D10) divisional relationship data is unavailable for this calculation.'
+          unavailable: 'Dasamsa (D10) divisional relationship data is unavailable for this calculation.',
+          viewChart: 'Open D10 Chart'
         },
         dasha: {
           title: 'Career Timing & Vimshottari Dasha Hierarchy',
@@ -2722,6 +2723,7 @@ export const resources = {
       hideExplanation: 'Hide Explanation',
       analysisInProgress: 'Analysis in progress',
       searchPlaceholder: 'Search pages…',
+      noResults: 'No pages match your search.',
       continueSession: 'Continue where you left off',
       closeMenu: 'Close navigation menu',
       openMenu: 'Open navigation menu',
@@ -2788,6 +2790,11 @@ export const resources = {
       analysis: {
         loading: 'Your chart analysis is being prepared.',
         error: 'Chart analysis could not be completed. You can still explore the daily snapshot.'
+      },
+      analysisHub: {
+        title: 'Your Horoscope Is Ready',
+        description: 'Open the Analysis Hub to explore your chart insights, life themes, and timing.',
+        cta: 'Open Analysis Hub'
       },
       dailySnapshot: {
         eyebrow: 'Today at a glance',
@@ -2906,7 +2913,9 @@ export const resources = {
       inputLabel: 'Your question',
       placeholder: 'e.g. What does my chart say about career timing?',
       ask: 'Ask',
-      asking: 'Asking…'
+      asking: 'Asking…',
+      requestFailed: 'The request failed. Please try again.',
+      retry: 'Retry'
     }
   },
   hi: {
@@ -3557,7 +3566,8 @@ export const resources = {
           title: 'दशमांश (D10) विभागीय संरेखण',
           description: 'व्यवसाय, स्थिति और सामाजिक प्रतिष्ठा की हार्मोनिक पुष्टि',
           evaluated: 'दशमांश का मूल्यांकन केवल जन्म राशि (D1) के दसवें भाव के साथ गुणात्मक हार्मोनिक संबंध के रूप में होता है।',
-          unavailable: 'इस गणना के लिए दशमांश (D10) विभागीय संबंध डेटा उपलब्ध नहीं है।'
+          unavailable: 'इस गणना के लिए दशमांश (D10) विभागीय संबंध डेटा उपलब्ध नहीं है।',
+          viewChart: 'D10 कुंडली खोलें'
         },
         dasha: {
           title: 'करियर समय और विंशोत्तरी दशा क्रम',
@@ -5630,6 +5640,7 @@ export const resources = {
       hideExplanation: 'व्याख्या छिपाएँ',
       analysisInProgress: 'विश्लेषण जारी है',
       searchPlaceholder: 'पृष्ठ खोजें…',
+      noResults: 'आपकी खोज से कोई पृष्ठ नहीं मिला।',
       continueSession: 'जहाँ छोड़ा था वहीं से जारी रखें',
       closeMenu: 'नेविगेशन मेनू बंद करें',
       openMenu: 'नेविगेशन मेनू खोलें',
@@ -5696,6 +5707,11 @@ export const resources = {
       analysis: {
         loading: 'आपकी कुंडली का विश्लेषण तैयार हो रहा है।',
         error: 'कुंडली का विश्लेषण पूरा नहीं हो सका। आप आज का सारांश फिर भी देख सकते हैं।'
+      },
+      analysisHub: {
+        title: 'आपकी कुंडली तैयार है',
+        description: 'अपने चार्ट की अंतर्दृष्टि, जीवन विषयों और समय का अन्वेषण करने के लिए विश्लेषण केंद्र खोलें।',
+        cta: 'विश्लेषण केंद्र खोलें'
       },
       dailySnapshot: {
         eyebrow: 'आज की झलक',
@@ -5814,7 +5830,9 @@ export const resources = {
       inputLabel: 'आपका प्रश्न',
       placeholder: 'जैसे, मेरी कुंडली करियर के समय के बारे में क्या कहती है?',
       ask: 'पूछें',
-      asking: 'पूछा जा रहा है…'
+      asking: 'पूछा जा रहा है…',
+      requestFailed: 'अनुरोध विफल हो गया। कृपया पुनः प्रयास करें।',
+      retry: 'पुनः प्रयास करें'
     }
   }
 } as const satisfies Record<AppLanguage, Record<string, Record<string, unknown>>>;

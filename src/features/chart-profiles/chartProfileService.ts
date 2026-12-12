@@ -43,6 +43,7 @@ function mapReadError(result: ProfileStoreReadResult): ChartProfileOperationErro
     case 'UNAVAILABLE': return 'UNAVAILABLE';
     case 'UNSUPPORTED_VERSION': return 'UNSUPPORTED_VERSION';
     case 'LEGACY': return 'MIGRATION_REQUIRED';
+    case 'MIGRATION_FAILED': return result.error;
     case 'EMPTY':
     case 'READY': return undefined;
   }
@@ -81,7 +82,7 @@ export class ChartProfileService {
   ) {}
 
   listProfiles(): ChartProfileResult<readonly ChartProfile[]> {
-    const read = readChartProfileStore(this.storage);
+    const read = this.read();
     const readError = mapReadError(read);
     if (readError) return { ok: false, error: readError };
     return { ok: true, value: read.status === 'READY' ? read.store.profiles.map(cloneProfile) : [] };
@@ -89,7 +90,7 @@ export class ChartProfileService {
 
   /** Returns the profile marked active in the V2 store, if any. */
   getActiveProfile(): ChartProfileResult<ChartProfile | undefined> {
-    const read = readChartProfileStore(this.storage);
+    const read = this.read();
     const readError = mapReadError(read);
     if (readError) return { ok: false, error: readError };
     if (read.status !== 'READY' || !read.store.activeProfileId) {
@@ -194,7 +195,7 @@ export class ChartProfileService {
   }
 
   exportProfiles(): ChartProfileResult<string> {
-    const read = readChartProfileStore(this.storage);
+    const read = this.read();
     const readError = mapReadError(read);
     if (readError) return { ok: false, error: readError };
     const store: ChartProfileStoreV2 = read.status === 'READY'
@@ -277,7 +278,7 @@ export class ChartProfileService {
   }
 
   deleteAllProfiles(): ChartProfileResult<void> {
-    const read = readChartProfileStore(this.storage);
+    const read = this.read();
     const readError = mapReadError(read);
     if (readError) return { ok: false, error: readError };
     const write = writeChartProfileStore({
@@ -286,6 +287,26 @@ export class ChartProfileService {
       profiles: []
     }, this.storage);
     return write.status === 'SAVED' ? { ok: true, value: undefined } : { ok: false, error: write.status };
+  }
+
+  /**
+   * Read path with automatic legacy migration: V0/V1 stores are migrated to
+   * the current schema on first read so callers never see MIGRATION_REQUIRED.
+   * Genuine migration failures (quota/unavailable) surface as errors.
+   */
+  private read(): ProfileStoreReadResult {
+    const read = readChartProfileStore(this.storage);
+    if (read.status !== 'LEGACY') return read;
+    const migrated = this.migrateProfileStore();
+    if (!migrated.ok) {
+      return {
+        status: 'MIGRATION_FAILED',
+        error: migrated.error === 'QUOTA' || migrated.error === 'UNAVAILABLE'
+          ? migrated.error
+          : 'UNAVAILABLE'
+      };
+    }
+    return readChartProfileStore(this.storage);
   }
 
   private writeStore(store: MutableStore): ChartProfileOperationError | 'SAVED' {
@@ -298,17 +319,22 @@ export class ChartProfileService {
   }
 
   private readForMutation(): ChartProfileResult<MutableStore> {
-    const read = readChartProfileStore(this.storage);
+    const read = this.read();
     const readError = mapReadError(read);
     if (readError) return { ok: false, error: readError };
+    if (read.status !== 'READY') {
+      return { ok: true, value: { profiles: [], activeProfileId: null } };
+    }
+    // Read-time integrity: a dangling activeProfileId is treated as null.
+    const activeProfileId = read.store.profiles.some((profile) => profile.id === read.store.activeProfileId)
+      ? read.store.activeProfileId
+      : null;
     return {
       ok: true,
-      value: read.status === 'READY'
-        ? {
-          profiles: [...read.store.profiles],
-          activeProfileId: read.store.activeProfileId
-        }
-        : { profiles: [], activeProfileId: null }
+      value: {
+        profiles: [...read.store.profiles],
+        activeProfileId
+      }
     };
   }
 }

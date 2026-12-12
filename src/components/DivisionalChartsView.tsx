@@ -5,9 +5,25 @@ import { useTranslation } from 'react-i18next';
 
 interface DivisionalChartsViewProps {
   horoscope: Horoscope;
+  /** Optional varga code (e.g. 'D10') pre-selecting a single divisional chart. */
+  selectedVarga?: string;
 }
 
-export const DivisionalChartsView: React.FC<DivisionalChartsViewProps> = ({ horoscope }) => {
+const VARGA_TO_CHART_TYPE: Readonly<Record<string, ChartType>> = {
+  D1: ChartType.RASI,
+  D3: ChartType.DREKKANA,
+  D9: ChartType.NAVAMSA,
+  D10: ChartType.DASAMSA
+};
+
+const ALL_CHART_TYPES: readonly ChartType[] = [
+  ChartType.RASI,
+  ChartType.DREKKANA,
+  ChartType.NAVAMSA,
+  ChartType.DASAMSA
+];
+
+export const DivisionalChartsView: React.FC<DivisionalChartsViewProps> = ({ horoscope, selectedVarga }) => {
   const { t } = useTranslation('astrology');
   const chartDescriptionKeys: Record<ChartType, 'rasi' | 'drekkana' | 'navamsa' | 'dasamsa'> = {
     [ChartType.RASI]: 'rasi',
@@ -19,6 +35,11 @@ export const DivisionalChartsView: React.FC<DivisionalChartsViewProps> = ({ horo
     horoscope.rasiChart,
     horoscope.charts?.[ChartType.NAVAMSA]
   );
+
+  const selectedType = selectedVarga
+    ? VARGA_TO_CHART_TYPE[selectedVarga.trim().toUpperCase()]
+    : undefined;
+  const chartTypes = selectedType ? [selectedType] : ALL_CHART_TYPES;
 
   return (
     <div className="space-y-6">
@@ -32,7 +53,7 @@ export const DivisionalChartsView: React.FC<DivisionalChartsViewProps> = ({ horo
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {[ChartType.RASI, ChartType.DREKKANA, ChartType.NAVAMSA, ChartType.DASAMSA].map((type) => {
+        {chartTypes.map((type) => {
           const chart = horoscope.charts[type];
           const descriptionKey = chartDescriptionKeys[type];
           if (!chart || !descriptionKey) return null;

@@ -198,6 +198,25 @@ export const HomePage: React.FC<HomePageProps> = ({
         : <BirthDetailsEmptyState onOpenBirthForm={onOpenBirthForm} />}
       {hasBirthDetails && analysisStatus === 'LOADING' && <p role="status" className="text-xs text-ca-text-muted">{t('analysis.loading')}</p>}
       {hasBirthDetails && analysisStatus === 'ERROR' && <p role="status" className="text-xs text-ca-warning">{t('analysis.error')}</p>}
+      {hasBirthDetails && analysisStatus === 'READY' && (
+        <button
+          type="button"
+          onClick={() => onNavigate('overview')}
+          className="group flex w-full items-center justify-between gap-4 rounded-2xl border border-ca-primary/30 bg-ca-primary/10 px-5 py-4 text-left transition-all hover:border-ca-primary/50 hover:bg-ca-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ca-primary"
+        >
+          <div className="flex items-center gap-3">
+            <Sparkles className="h-5 w-5 shrink-0 text-ca-primary" aria-hidden="true" />
+            <div>
+              <p className="text-sm font-semibold text-ca-text">{t('analysisHub.title')}</p>
+              <p className="text-xs text-ca-text-muted">{t('analysisHub.description')}</p>
+            </div>
+          </div>
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-ca-primary px-3 py-1.5 text-xs font-medium text-ca-bg transition-colors group-hover:bg-ca-primary-soft">
+            {t('analysisHub.cta')}
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
+        </button>
+      )}
       {continuePage && (
         <button
           type="button"

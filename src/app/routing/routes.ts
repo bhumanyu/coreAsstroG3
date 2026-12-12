@@ -1,5 +1,8 @@
 import type { AppPage } from '../navigation/navigationTypes';
 
+/** Concrete parameter values for parameterized routes (e.g. `{ varga: 'D10' }`). */
+export type RouteParams = Readonly<Record<string, string>>;
+
 export type NavigationGroup = 'main' | 'charts' | 'insights' | 'research' | 'reports' | 'settings';
 
 export interface RouteMetadata {
@@ -38,7 +41,7 @@ export const ROUTES: readonly RouteMetadata[] = [
     page: 'overview',
     title: 'overview',
     breadcrumbLabel: 'overview',
-    navigationGroup: 'insights',
+    navigationGroup: 'main',
     requiresChart: true,
     devOnly: false,
     aliases: ['/overview', '/insights']
@@ -268,9 +271,21 @@ export function concretePath(pattern: string): string {
 }
 
 /** Returns the canonical hash path (without `#`) for an AppPage. */
-export function pathForPage(page: AppPage): string {
+export function pathForPage(page: AppPage, params?: RouteParams): string {
   const route = getRouteForPage(page);
-  return route ? concretePath(route.path) : '/';
+  if (!route) return '/';
+  if (!route.path.includes(':')) return concretePath(route.path);
+  const segments = route.path
+    .split('/')
+    .filter(Boolean)
+    .map((segment) => {
+      if (!segment.startsWith(':')) return segment;
+      const name = segment.slice(1).replace(/\?$/, '');
+      const value = params?.[name];
+      return value === undefined || value === '' ? '' : encodeURIComponent(value);
+    })
+    .filter((segment) => segment.length > 0);
+  return `/${segments.join('/')}`;
 }
 
 /**
@@ -280,7 +295,7 @@ export function pathForPage(page: AppPage): string {
 export const GROUP_ROOT_PAGE: Readonly<Record<NavigationGroup, AppPage>> = {
   main: 'home',
   charts: 'horoscope',
-  insights: 'overview',
+  insights: 'career',
   research: 'relationships',
   reports: 'detailed',
   settings: 'home'

@@ -14,7 +14,7 @@ export interface RouteGuardResult {
 }
 
 export function isDevBuild(): boolean {
-  return import.meta.env?.DEV !== false;
+  return import.meta.env?.DEV === true;
 }
 
 /**

@@ -9,8 +9,9 @@
 import React, { Suspense, lazy } from 'react';
 import { Compass, Sun, Moon, Sparkles, FlaskConical } from 'lucide-react';
 import type { AppState } from './AppState';
-import type { BirthDetails } from '../types';
-import type { AppPage, ResearchPage } from './navigation/navigationTypes';
+import type { AppPage } from './navigation/navigationTypes';
+import type { RouteParams } from './routing/routes';
+import type { ChartProfile } from '../features/chart-profiles/chartProfileSchema';
 import { RESEARCH_NAVIGATION } from './navigation/navigation';
 import { LifeAnalysisPage } from '../components/lifeAnalysis/LifeAnalysisPage';
 import { OverviewPage } from '../pages/OverviewPage';
@@ -33,6 +34,7 @@ import { buildBirthContext } from './birthContext';
 import { NoChartEmptyState } from '../components/NoChartEmptyState';
 import { ResearchLabHub } from '../components/ResearchLabHub';
 import { ChartWorkspacePage } from '../pages/ChartWorkspacePage';
+import { RouteStatusPage } from '../pages/RouteStatusPage';
 import { evaluateRouteGuard, isDevBuild } from './routing/routeGuards';
 import { getRouteForPage, matchRoute } from './routing/routes';
 import { getLastVisitedPath } from './routing/useAppRouter';
@@ -60,13 +62,15 @@ export interface ProductPageRouterProps {
   readonly horoscope?: ReturnType<typeof calculateHoroscope>;
   readonly dashaTimingViewModel?: ReturnType<typeof buildDashaTimingViewModel>;
   readonly lifeAnalysisState?: LifeAnalysisProductState;
-  readonly onNavigate: (page: AppPage) => void;
+  readonly onNavigate: (page: AppPage, params?: RouteParams) => void;
   readonly onOpenBirthForm: () => void;
   readonly onRetry: () => void;
   readonly onRetryDashaTiming?: () => Promise<void>;
   readonly onSelectPeriod?: (mahadashaId: string, antardashaId: string) => Promise<void>;
-  /** UX-18: opens a saved profile's birth details as the active chart. */
-  readonly onOpenProfile?: (birthDetails: BirthDetails) => void;
+  /** URL-derived route parameters (e.g. `{ varga: 'D10' }` for divisional). */
+  readonly params?: RouteParams;
+  /** UX-18: activates a saved profile as the displayed chart. */
+  readonly onOpenProfile?: (profile: ChartProfile) => void;
 }
 
 export const ResearchToolsPanel: React.FC<{
@@ -119,6 +123,7 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
   onRetry,
   onRetryDashaTiming,
   onSelectPeriod,
+  params,
   onOpenProfile
 }) => {
   const { t } = useTranslation('navigation');
@@ -139,6 +144,9 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
           subject={t(route.title)}
         />
       );
+    }
+    if (guard.blockedBy === 'DEV_ONLY') {
+      return <RouteStatusPage kind="dev-only" onNavigate={onNavigate} />;
     }
     return null;
   }
@@ -229,10 +237,6 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
       }
       return (
         <div className="space-y-6">
-          <ResearchToolsPanel
-            activePage={activePage}
-            onNavigate={onNavigate}
-          />
           <FullNatalReportView
             report={horoscope.fullNatalAnalysis}
             productAnalysis={state.productAnalysis.analysis}
@@ -260,11 +264,6 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
       );
       return (
         <div className="space-y-6">
-          <ResearchToolsPanel
-            activePage={activePage}
-            onNavigate={onNavigate}
-          />
-
           {/* Quick Summary Bar */}
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
             <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex items-center space-x-3 shadow-md">
@@ -370,10 +369,6 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
       }
       return (
         <div className="space-y-6">
-          <ResearchToolsPanel
-            activePage={activePage}
-            onNavigate={onNavigate}
-          />
           <PlanetFactsTable planetFacts={horoscope.planetFacts} />
         </div>
       );
@@ -405,7 +400,7 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
             onNavigate={onNavigate}
           />
           <Suspense fallback={<ResearchChunkFallback />}>
-            <DivisionalChartsView horoscope={horoscope} />
+            <DivisionalChartsView horoscope={horoscope} selectedVarga={params?.varga} />
           </Suspense>
         </div>
       );
@@ -450,6 +445,9 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
           </ResearchLabHub>
         </div>
       );
+
+    case 'notfound':
+      return <RouteStatusPage kind="not-found" onNavigate={onNavigate} />;
 
     default:
       return (

@@ -10,6 +10,7 @@ import { EvidenceConfidencePanel } from '../components/lifeAnalysis/EvidenceConf
 import { selectEvidenceExperience } from '../product/analysis/evidenceExperienceViewModel';
 import type { ProductAnalysisState } from '../app/AppState';
 import type { AppPage } from '../app/navigation/navigationTypes';
+import type { RouteParams } from '../app/routing/routes';
 import { selectCareerViewModel } from '../product/analysis/careerViewModel';
 import { resolveUserFacingCopy } from '../product/life-analysis/userFacingInterpretation';
 import {
@@ -36,7 +37,7 @@ import {
 export interface CareerPageProps {
   readonly productAnalysisState?: ProductAnalysisState;
   readonly onRetry?: () => void;
-  readonly onNavigate?: (page: AppPage) => void;
+  readonly onNavigate?: (page: AppPage, params?: RouteParams) => void;
 }
 
 export const CareerPage: React.FC<CareerPageProps> = ({
@@ -176,7 +177,10 @@ export const CareerPage: React.FC<CareerPageProps> = ({
       <CareerPathwayComparisonSection pathwayPotential={viewModel.pathwayPotential} />
 
       <section id="career-d10" aria-label={t('sections.d10')} className="scroll-mt-6 space-y-4">
-        <CareerD10Section d10={viewModel.d10} />
+        <CareerD10Section
+          d10={viewModel.d10}
+          onOpenD10Chart={onNavigate ? () => onNavigate('divisional', { varga: 'D10' }) : undefined}
+        />
       </section>
 
       <section id="career-activation" aria-label={t('sections.activation')} className="scroll-mt-6 space-y-4">

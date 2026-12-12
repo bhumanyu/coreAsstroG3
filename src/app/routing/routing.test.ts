@@ -65,9 +65,12 @@ describe('resolveLocationHash', () => {
     expect(resolveLocationHash('#/ai-explanation').page).toBe('overview');
   });
 
-  it('falls back to home for empty, unknown, and non-route hashes', () => {
+  it('falls back to home for empty and non-route hashes; unknown routes render Not Found', () => {
     expect(resolveLocationHash('').page).toBe('home');
-    expect(resolveLocationHash('#/bogus').page).toBe('home');
+    // Unknown route paths resolve to an explicit Not Found page (PR #97).
+    const bogus = resolveLocationHash('#/bogus');
+    expect(bogus.page).toBe('notfound');
+    expect(bogus.redirected).toBe(false);
     // Chart share fragments must not be treated as routes.
     const share = resolveLocationHash('#chart=abc123');
     expect(share.page).toBe('home');

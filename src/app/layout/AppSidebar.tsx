@@ -119,7 +119,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         {!collapsed && searchResults ? (
           <ul className="space-y-1" role="listbox" aria-label={t('searchPlaceholder')}>
             {searchResults.length === 0 && (
-              <li className="px-3 py-2 text-xs text-ca-text-muted">{t('searchPlaceholder')}</li>
+              <li className="px-3 py-2 text-xs text-ca-text-muted">{t('noResults')}</li>
             )}
             {searchResults.map((entry) => {
               const Icon = PAGE_ICONS[entry.page];

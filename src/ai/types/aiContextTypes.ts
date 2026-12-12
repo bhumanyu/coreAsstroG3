@@ -1003,4 +1003,10 @@ export interface AiContext {
    * They are NOT added to the unified context.evidence map.
    */
   readonly selectedPeriod?: AiSelectedPeriodContext;
+  /**
+   * Optional free-text question asked by the user (Ask Your Chart).
+   * Additive field — deterministic evidence remains authoritative; providers
+   * may use it only to condition phrasing, never to alter facts.
+   */
+  readonly userQuestion?: string;
 }

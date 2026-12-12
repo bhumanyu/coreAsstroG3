@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AppPage } from '../navigation/navigationTypes';
 import {
   matchRoute,
   pathForPage,
   type RouteMatch,
-  type RouteMetadata
+  type RouteMetadata,
+  type RouteParams
 } from './routes';
 
 export interface ResolvedRoute {
@@ -73,7 +74,13 @@ export function resolveLocationHash(hash: string): ResolvedRoute {
     return { page: FALLBACK_PAGE, params: {}, path: '/', redirected: false };
   }
   const pathname = hash.slice(1); // keep leading '/'
-  return resolveMatch(matchRoute(pathname), false);
+  const match = matchRoute(pathname);
+  if (!match) {
+    // Unknown route paths render an explicit Not Found state instead of
+    // silently falling back to home.
+    return { page: 'notfound', params: {}, path: pathname, redirected: false };
+  }
+  return resolveMatch(match, false);
 }
 
 function readCurrentRoute(): ResolvedRoute {
@@ -96,7 +103,7 @@ export interface AppRouter {
   readonly path: string;
   readonly route?: RouteMetadata;
   /** Navigate to the canonical route for an AppPage (pushes history). */
-  readonly navigatePage: (page: AppPage) => void;
+  readonly navigatePage: (page: AppPage, params?: RouteParams) => void;
   /** Navigate to a concrete path such as `/charts/divisional/D9` (pushes history). */
   readonly navigatePath: (path: string) => void;
 }
@@ -138,8 +145,24 @@ export function useAppRouter(): AppRouter {
     setResolved(resolvedNext);
   }, []);
 
-  const navigatePage = useCallback((page: AppPage) => {
-    navigatePath(pathForPage(page));
+  const navigatePage = useCallback((page: AppPage, params?: RouteParams) => {
+    navigatePath(pathForPage(page, params));
+  }, [navigatePath]);
+
+  // Session restoration: when the app is relaunched without a route hash,
+  // restore the last visited workspace route (share fragments and explicit
+  // routes are never overridden).
+  const restoredRef = useRef(false);
+  useEffect(() => {
+    if (restoredRef.current || typeof window === 'undefined' || !window.location) return;
+    restoredRef.current = true;
+    const hash = window.location.hash;
+    if (hash !== '' && hash !== '#') return;
+    const last = getLastVisitedPath();
+    if (!last || last === '/') return;
+    const match = matchRoute(last);
+    if (!match || match.route.page === 'home' || match.route.page === 'validator' || match.route.devOnly) return;
+    navigatePath(last);
   }, [navigatePath]);
 
   return useMemo(

@@ -6,6 +6,7 @@ import { Planet } from '../../types';
 import type { BirthContext } from '../birthContext';
 import { ChartProfileManager } from '../../features/chart-profiles/ChartProfileManager';
 import { ChartProfileService } from '../../features/chart-profiles/chartProfileService';
+import { useActiveChart } from '../context/ActiveChartContext';
 
 export interface ActiveChartBarProps {
   readonly birthContext?: BirthContext;
@@ -37,23 +38,11 @@ export const ActiveChartBar: React.FC<ActiveChartBarProps> = ({
 }) => {
   const { t } = useTranslation('settings');
   const { t: tCommon } = useTranslation('common');
+  const { t: tProfiles } = useTranslation('profiles');
+  const activeChart = useActiveChart();
   const service = useMemo(() => suppliedService ?? new ChartProfileService(), [suppliedService]);
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const switcherRef = useRef<HTMLDivElement>(null);
-  const restoredRef = useRef(false);
-
-  // Restore the active chart profile once on mount. Skip the recalc path when
-  // the restored birth details are identical to the current ones.
-  useEffect(() => {
-    if (restoredRef.current) return;
-    restoredRef.current = true;
-    const result = service.getActiveProfile();
-    if (!result.ok || !result.value) return;
-    const profile = result.value;
-    if (sameBirthDetails(profile.birthDetails, birthDetails)) return;
-    onRestoreBirthDetails(profile.birthDetails, profile.id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [service]);
 
   useEffect(() => {
     if (!switcherOpen) return;
@@ -73,7 +62,15 @@ export const ActiveChartBar: React.FC<ActiveChartBarProps> = ({
     };
   }, [switcherOpen]);
 
+  // Every profile-driven chart switch goes through ActiveChartContext's
+  // activateProfile so the persisted active marker and the displayed chart
+  // can never diverge.
   const handleRestore = useCallback((details: BirthDetails, profileId?: string) => {
+    if (profileId && activeChart) {
+      void activeChart.activateProfile(profileId);
+      setSwitcherOpen(false);
+      return;
+    }
     if (profileId) {
       service.setActiveProfile(profileId);
     }
@@ -81,7 +78,7 @@ export const ActiveChartBar: React.FC<ActiveChartBarProps> = ({
       onRestoreBirthDetails(details, profileId);
     }
     setSwitcherOpen(false);
-  }, [birthDetails, onRestoreBirthDetails, service]);
+  }, [activeChart, birthDetails, onRestoreBirthDetails, service]);
 
   const lagna = horoscope?.rasiChart.ascendantSign;
   const moonSign = horoscope?.planetFacts?.[Planet.MOON]?.sign;
@@ -159,12 +156,18 @@ export const ActiveChartBar: React.FC<ActiveChartBarProps> = ({
                   <ChartProfileManager
                     currentBirthDetails={birthDetails}
                     onRestoreBirthDetails={handleRestore}
+                    onActiveProfileChanged={activeChart?.refreshActiveProfile}
                     service={service}
                   />
                 </div>
               )}
             </div>
           </div>
+        )}
+        {activeChart?.profileError && (
+          <p role="alert" className="mt-2 text-xs text-ca-danger">
+            {tProfiles(`errors.${activeChart.profileError}`, { defaultValue: activeChart.profileError })}
+          </p>
         )}
       </div>
       </div>

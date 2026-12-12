@@ -4,17 +4,17 @@ import { BirthContext, buildBirthContext } from './birthContext';
 import { BirthFormModal } from '../components/BirthFormModal';
 import { ProductPageRouter } from './ProductPageRouter';
 import { AppFooter } from './AppFooter';
-import { AppState, INITIAL_APP_STATE, BirthDetails } from './AppState';
+import { AppState, INITIAL_APP_STATE } from './AppState';
 import { createAppController, type AppController } from './AppController';
-import { useAppRouter } from './routing';
+import { useAppRouter, type AppRouter } from './routing';
 import { AppSidebar } from './layout/AppSidebar';
 import { MobileNavDrawer } from './layout/MobileNavDrawer';
 import { ActiveChartBar } from './layout/ActiveChartBar';
 import { PageHeader } from './layout/PageHeader';
 import { AiExplanationPanel } from '../components/ai/AiExplanationPanel';
-import { getRouteForPage } from './routing/routes';
 import { Sparkles, MoreHorizontal, Pencil } from 'lucide-react';
 import type { AppPage } from './navigation/navigationTypes';
+import type { RouteParams } from './routing/routes';
 import { AppErrorBoundary } from './AppErrorBoundary';
 import { ensureSwissEphemerisAdapter } from '../engine/ephemeris/swissEphemerisAdapter';
 import { ThemeProvider } from '../context/ThemeContext';
@@ -23,29 +23,24 @@ import { ChartShareControls } from '../features/chart-sharing/ChartShareControls
 import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import '../i18n/i18n';
+import {
+  ActiveChartProvider,
+  useActiveChart,
+  type SaveBirthDetailsOrigin
+} from './context/ActiveChartContext';
+import type { ChartProfile } from '../features/chart-profiles/chartProfileSchema';
+
+export type { SaveBirthDetailsOrigin };
 
 interface AppShellContentProps {
   readonly controllerFactory?: (setState: React.Dispatch<React.SetStateAction<AppState>>) => AppController;
 }
 
-export type SaveBirthDetailsOrigin = 'create' | 'edit' | 'analyze';
-
 export const AppShellContent: React.FC<AppShellContentProps> = ({
   controllerFactory = createAppController
 }) => {
-  const { t } = useTranslation('errors');
-  const { t: tNav } = useTranslation('navigation');
-  const { t: tSettings } = useTranslation('settings');
   const [state, setState] = useState<AppState>(INITIAL_APP_STATE);
-  const [explainOpen, setExplainOpen] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
   const router = useAppRouter();
-
-  // Close transient header panels when the route changes.
-  useEffect(() => {
-    setExplainOpen(false);
-    setMoreOpen(false);
-  }, [router.page]);
 
   // Keep AppState.activePage synchronized with the URL-derived route so legacy
   // consumers (Header, share/export controls) observe the same page.
@@ -57,7 +52,10 @@ export const AppShellContent: React.FC<AppShellContentProps> = ({
 
   const baseController = useMemo(() => controllerFactory(setState), [controllerFactory]);
   const controller = useMemo<AppController>(
-    () => ({ ...baseController, navigate: (page: AppPage) => router.navigatePage(page) }),
+    () => ({
+      ...baseController,
+      navigate: (page: AppPage, params?: RouteParams) => router.navigatePage(page, params)
+    }),
     [baseController, router.navigatePage]
   );
 
@@ -68,76 +66,79 @@ export const AppShellContent: React.FC<AppShellContentProps> = ({
     void ensureSwissEphemerisAdapter().catch(() => undefined);
   }, []);
 
-  const runAnalysisSafely = useCallback(async (birthDetails: BirthDetails) => {
-    try {
-      await controller.analyze(birthDetails);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : t('analysisCalculationFailed');
-      setState((prev) => ({
-        ...prev,
-        productAnalysis: { status: 'ERROR', error: message },
-        lifeAnalysisState: { status: 'ERROR', errorMessage: message },
-        horoscope: undefined,
-        selectionState: { status: 'IDLE' },
-        dashaTimingViewModel: undefined,
-        dashaTimingProjectionError: undefined,
-        dashaTimingProjectionState: { status: 'IDLE' }
-      }));
-    }
-  }, [controller, t]);
+  return (
+    <ActiveChartProvider
+      state={state}
+      setState={setState}
+      analyze={controller.analyze}
+      navigatePage={router.navigatePage}
+    >
+      <AppShellView state={state} controller={controller} router={router} />
+    </ActiveChartProvider>
+  );
+};
 
+// UX-12: "Explain This Result" is offered on Life Insights pages once the
+// deterministic analysis inputs required by AiExplanationPanel are ready.
+const EXPLAINABLE_PAGES: ReadonlySet<AppPage> = new Set([
+  'overview',
+  'career',
+  'wealth',
+  'reasoning',
+  'dasha'
+]);
+
+interface AppShellViewProps {
+  readonly state: AppState;
+  readonly controller: AppController;
+  readonly router: AppRouter;
+}
+
+const AppShellView: React.FC<AppShellViewProps> = ({ state, controller, router }) => {
+  const { t: tNav } = useTranslation('navigation');
+  const { t: tSettings } = useTranslation('settings');
+  const activeChart = useActiveChart();
+  const [explainOpen, setExplainOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreRef = useRef<HTMLDivElement>(null);
+
+  // Close transient header panels when the route changes.
   useEffect(() => {
-    if (state.birthDetails) {
-      void runAnalysisSafely(state.birthDetails);
-    }
-  }, [runAnalysisSafely, state.birthDetails]);
+    setExplainOpen(false);
+    setMoreOpen(false);
+  }, [router.page]);
 
-  const handleLifeAnalysisRetry = useCallback(() => {
-    if (state.birthDetails) {
-      void runAnalysisSafely(state.birthDetails);
-    }
-  }, [runAnalysisSafely, state.birthDetails]);
-
-  // UX-02: chart creation/analysis flows navigate to the Analysis Hub only
-  // after a successful analysis; edits stay on the current page and errors
-  // never navigate.
-  const pendingAnalysisNavigation = useRef<'create' | 'analyze' | null>(null);
-
+  // Close the "More" menu on outside pointer-down or Escape.
   useEffect(() => {
-    const status = state.productAnalysis.status;
-    if (status === 'READY' && pendingAnalysisNavigation.current) {
-      pendingAnalysisNavigation.current = null;
-      router.navigatePage('overview');
-    } else if (status === 'ERROR') {
-      pendingAnalysisNavigation.current = null;
-    }
-  }, [state.productAnalysis.status, router.navigatePage]);
+    if (!moreOpen) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (moreRef.current && !moreRef.current.contains(event.target as Node)) {
+        setMoreOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMoreOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [moreOpen]);
 
-  const handleSaveBirthDetails = (newDetails: BirthDetails, origin: SaveBirthDetailsOrigin = 'edit') => {
-    pendingAnalysisNavigation.current = origin === 'edit' ? null : origin;
-    setState((prev) => ({
-      ...prev,
-      birthDetails: newDetails,
-      isBirthFormOpen: false,
-      productAnalysis: { status: 'LOADING' },
-      lifeAnalysisState: { status: 'LOADING' },
-      horoscope: undefined,
-      selectionState: { status: 'IDLE' },
-      dashaTimingViewModel: undefined,
-      dashaTimingProjectionError: undefined,
-      dashaTimingProjectionState: { status: 'IDLE' }
-    }));
-  };
+  if (!activeChart) return null;
+
+  const birthDetails = activeChart.birthDetails;
+  const applyBirthDetails = activeChart.applyBirthDetails;
 
   // Derive presentational birth context for Header using shared mapper
   const birthContext: BirthContext | undefined = useMemo(() => {
-    return buildBirthContext(state.birthDetails);
-  }, [state.birthDetails]);
+    return buildBirthContext(birthDetails);
+  }, [birthDetails]);
 
-  const hasBirthDetails = Boolean(state.birthDetails);
+  const hasBirthDetails = Boolean(birthDetails);
 
-  // UX-12: "Explain This Result" is offered on Life Insights pages once the
-  // deterministic analysis inputs required by AiExplanationPanel are ready.
   const lifeState = state.lifeAnalysisState;
   const aiExplanationReady = Boolean(
     state.horoscope &&
@@ -147,12 +148,16 @@ export const AppShellContent: React.FC<AppShellContentProps> = ({
     lifeState?.temporalState &&
     lifeState?.status !== 'ERROR'
   );
-  const isInsightsPage = getRouteForPage(router.page)?.navigationGroup === 'insights';
+  const canExplain = EXPLAINABLE_PAGES.has(router.page);
   const analysis = state.productAnalysis.analysis;
+
+  const handleOpenProfile = useCallback((profile: ChartProfile) => {
+    void activeChart.activateProfile(profile.id);
+  }, [activeChart]);
 
   const headerActions = (
     <>
-      {isInsightsPage && aiExplanationReady && (
+      {canExplain && aiExplanationReady && (
         <button
           type="button"
           onClick={() => setExplainOpen((value) => !value)}
@@ -167,10 +172,10 @@ export const AppShellContent: React.FC<AppShellContentProps> = ({
         <ChartExportControl
           analysis={analysis}
           selectedPeriod={analysis.selectedPeriod}
-          onLoadBirthDetails={(details) => handleSaveBirthDetails(details, 'analyze')}
+          onLoadBirthDetails={(details) => applyBirthDetails(details, 'analyze')}
         />
       )}
-      <div className="relative">
+      <div className="relative" ref={moreRef}>
         <button
           type="button"
           onClick={() => setMoreOpen((value) => !value)}
@@ -223,15 +228,16 @@ export const AppShellContent: React.FC<AppShellContentProps> = ({
           />
         }
         birthContext={birthContext}
-        birthDetails={state.birthDetails}
+        birthDetails={birthDetails}
         onOpenBirthForm={controller.openBirthForm}
+        onNavigate={controller.navigate}
       />
 
       <ActiveChartBar
         birthContext={birthContext}
-        birthDetails={state.birthDetails}
+        birthDetails={birthDetails}
         horoscope={state.horoscope}
-        onRestoreBirthDetails={(details) => handleSaveBirthDetails(details, 'edit')}
+        onRestoreBirthDetails={(details) => applyBirthDetails(details, 'edit')}
         onOpenBirthForm={controller.openBirthForm}
       />
 
@@ -245,13 +251,13 @@ export const AppShellContent: React.FC<AppShellContentProps> = ({
             <div className="h-full w-1/3 animate-pulse rounded-full bg-ca-primary" />
           </div>
         )}
-        {router.page !== 'home' && (
+        {router.page !== 'home' && router.page !== 'notfound' && (
           <PageHeader page={router.page} onNavigate={controller.navigate} actions={headerActions} />
         )}
         <ChartShareControls
-          onLoadBirthDetails={(details) => handleSaveBirthDetails(details, 'analyze')}
+          onLoadBirthDetails={(details) => applyBirthDetails(details, 'analyze')}
         />
-        {explainOpen && aiExplanationReady && state.horoscope && lifeState?.career && lifeState?.wealth && lifeState?.lifeAnalysis && lifeState?.temporalState && (
+        {explainOpen && canExplain && aiExplanationReady && state.horoscope && lifeState?.career && lifeState?.wealth && lifeState?.lifeAnalysis && lifeState?.temporalState && (
           <div className="mb-6">
             <AiExplanationPanel
               analysisId={analysis?.analysisId}
@@ -271,10 +277,11 @@ export const AppShellContent: React.FC<AppShellContentProps> = ({
           lifeAnalysisState={state.lifeAnalysisState}
           onNavigate={controller.navigate}
           onOpenBirthForm={controller.openBirthForm}
-          onRetry={handleLifeAnalysisRetry}
+          onRetry={activeChart.retryAnalysis}
           onRetryDashaTiming={controller.retryDashaTiming}
           onSelectPeriod={controller.selectPeriod}
-          onOpenProfile={(details) => handleSaveBirthDetails(details, 'analyze')}
+          params={router.params}
+          onOpenProfile={handleOpenProfile}
         />
       </main>
 
@@ -283,8 +290,8 @@ export const AppShellContent: React.FC<AppShellContentProps> = ({
       <BirthFormModal
         isOpen={state.isBirthFormOpen}
         onClose={controller.closeBirthForm}
-        currentDetails={state.birthDetails}
-        onSave={(details) => handleSaveBirthDetails(details, state.birthDetails ? 'edit' : 'create')}
+        currentDetails={birthDetails}
+        onSave={(details) => applyBirthDetails(details, birthDetails ? 'edit' : 'create')}
       />
       </div>
     </div>

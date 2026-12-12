@@ -27,7 +27,10 @@ function buildSystemInstructions(request: AiRequest): string {
     'Distinguish deterministic facts from interpretation.',
     'If evidence conflicts, explicitly acknowledge the conflict.',
     'If evidence is insufficient, say so instead of inventing information.',
-    `The requested CoreAstro task is: ${request.task}.`
+    `The requested CoreAstro task is: ${request.task}.`,
+    ...(request.context.userQuestion
+      ? [`The user asked: ${request.context.userQuestion}`]
+      : [])
   ].join(' ');
 }
 
@@ -48,6 +51,7 @@ function buildContextPayload(request: AiRequest): Record<string, unknown> {
     wealth: context.wealth,
     lifeThemes: context.lifeThemes,
     evidence: context.evidence,
+    ...(context.userQuestion ? { userQuestion: context.userQuestion } : {}),
     ...(context.selectedPeriod
       ? {
           selectedPeriod: context.selectedPeriod,

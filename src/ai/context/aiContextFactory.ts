@@ -155,6 +155,11 @@ export interface BuildAiContextOptions {
     readonly careerDashaEvidence?: readonly DomainEvidence[];
     readonly wealthEvidence?: readonly DomainEvidence[];
   };
+  /**
+   * Optional user question (Ask Your Chart). Projected verbatim so the
+   * provider layer can condition its prompt on what was actually asked.
+   */
+  readonly userQuestion?: string;
 }
 
 /**
@@ -182,6 +187,8 @@ export interface ProductAiContextOptions {
     readonly careerDashaEvidence?: readonly DomainEvidence[];
     readonly wealthEvidence?: readonly DomainEvidence[];
   };
+  /** Optional user question projected verbatim into the AI context. */
+  readonly userQuestion?: string;
 }
 
 /**
@@ -2001,7 +2008,8 @@ export function buildAiContext(horoscope: Horoscope, options?: BuildAiContextOpt
     methodology,
     domainInterpretations,
     lifeAnalysis: projectedLifeAnalysis,
-    ...(selectedPeriodContext ? { selectedPeriod: selectedPeriodContext } : {})
+    ...(selectedPeriodContext ? { selectedPeriod: selectedPeriodContext } : {}),
+    ...(options?.userQuestion ? { userQuestion: options.userQuestion } : {})
   };
 
   return deepFreeze(context);
@@ -2024,6 +2032,7 @@ export function buildProductAiContext(
     temporalState: options.temporalState,
     careerProfessionAnalysis: options.careerProfessionAnalysis,
     selectedPeriod: options.selectedPeriod,
-    selectedPeriodEvidence: options.selectedPeriodEvidence
+    selectedPeriodEvidence: options.selectedPeriodEvidence,
+    userQuestion: options.userQuestion
   } as BuildAiContextOptions);
 }

@@ -1,13 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Columns2, GitCompareArrows, Star } from 'lucide-react';
-import type { BirthDetails } from '../types';
 import { ChartProfileService } from '../features/chart-profiles/chartProfileService';
 import type { ChartProfile } from '../features/chart-profiles/chartProfileSchema';
+import { useActiveChart } from '../app/context/ActiveChartContext';
 
 export interface ChartWorkspacePageProps {
-  /** Loads a profile's birth details into the active chart (triggers analysis). */
-  readonly onOpenProfile?: (birthDetails: BirthDetails) => void;
+  /** Activates a saved profile as the displayed chart (triggers analysis). */
+  readonly onOpenProfile?: (profile: ChartProfile) => void;
   readonly service?: ChartProfileService;
 }
 
@@ -23,6 +23,7 @@ export const ChartWorkspacePage: React.FC<ChartWorkspacePageProps> = ({
   service: suppliedService
 }) => {
   const { t } = useTranslation('profiles');
+  const activeChart = useActiveChart();
   const service = useMemo(() => suppliedService ?? new ChartProfileService(), [suppliedService]);
   const [profiles, setProfiles] = useState<readonly ChartProfile[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -52,6 +53,18 @@ export const ChartWorkspacePage: React.FC<ChartWorkspacePageProps> = ({
   const profileB = slotB ? byId.get(slotB) : undefined;
 
   const handleSetActive = (profile: ChartProfile) => {
+    // All chart switches route through ActiveChartContext.activateProfile.
+    if (activeChart) {
+      void activeChart.activateProfile(profile.id).then((result) => {
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
+        setError('');
+        refresh();
+      });
+      return;
+    }
     const result = service.setActiveProfile(profile.id);
     if (!result.ok) {
       setError(result.error);
@@ -108,7 +121,7 @@ export const ChartWorkspacePage: React.FC<ChartWorkspacePageProps> = ({
                 {onOpenProfile && (
                   <button
                     type="button"
-                    onClick={() => onOpenProfile(profile.birthDetails)}
+                    onClick={() => onOpenProfile(profile)}
                     className="rounded-lg bg-ca-primary px-3 py-1.5 text-xs font-medium text-ca-bg transition-colors hover:bg-ca-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ca-primary"
                   >
                     {t('workspace.open')}

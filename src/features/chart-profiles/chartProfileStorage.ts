@@ -20,6 +20,7 @@ export type ProfileStoreReadResult =
   | { readonly status: 'EMPTY' }
   | { readonly status: 'READY'; readonly store: ChartProfileStoreV2 }
   | { readonly status: 'LEGACY'; readonly store: ChartProfileStoreV0 | ChartProfileStoreV1 }
+  | { readonly status: 'MIGRATION_FAILED'; readonly error: 'QUOTA' | 'UNAVAILABLE' }
   | { readonly status: 'CORRUPT' }
   | { readonly status: 'UNAVAILABLE' }
   | { readonly status: 'UNSUPPORTED_VERSION'; readonly version: number };

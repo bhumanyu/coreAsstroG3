@@ -67,6 +67,12 @@ const DEFAULT_AI_PROVIDER_TIMEOUT_MS = 15_000;
 export interface RunProductAiExplanationOptions {
   readonly horoscope: Horoscope;
   readonly task: AiTask;
+  /**
+   * Optional free-text question asked by the user (Ask Your Chart). It is
+   * projected into the AI context verbatim so providers can condition their
+   * prompt on the actual question; deterministic evidence stays authoritative.
+   */
+  readonly question?: string;
   readonly domainInterpretations: readonly DomainInterpretation[];
   readonly lifeAnalysis: LifeAnalysis;
   readonly temporalState: AnalysisTemporalState;
@@ -109,7 +115,8 @@ export async function runAiExplanation(
       lifeAnalysis: options.lifeAnalysis,
       temporalState: options.temporalState,
       selectedPeriod: options.selectedPeriod,
-      selectedPeriodEvidence: options.selectedPeriodEvidence
+      selectedPeriodEvidence: options.selectedPeriodEvidence,
+      userQuestion: options.question
     });
     traceabilityIds = extractTraceabilityIds(context);
   } catch (contextError) {

@@ -496,10 +496,15 @@ describe('App - Life Analysis UI Integration & Navigation', () => {
     navigateToPage('Wealth');
     expect(screen.getByText('Wealth & Financial Prosperity')).toBeInTheDocument();
 
-    navigateToPage('Why This Result?');
+    // Reasoning is no longer a sidebar destination; it is reached through
+    // contextual links on the insight pages (PR #96).
+    fireEvent.click(screen.getAllByRole('button', { name: /Trace Full Evidential Reasoning/ })[0]);
     expect(screen.getByText('Career & Vocational Reasoning')).toBeInTheDocument();
     expect(screen.getAllByText('Deterministic Evidence Framework').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('Total Evidence Items').length).toBeGreaterThanOrEqual(1);
+
+    navigateToPage('Wealth');
+    expect(screen.getByText('Wealth & Financial Prosperity')).toBeInTheDocument();
 
     navigateToPage('Dasha & Timing');
     expect(screen.getByText(/Vimshottari Dasha/i)).toBeInTheDocument();
@@ -509,25 +514,18 @@ describe('App - Life Analysis UI Integration & Navigation', () => {
     // Verify FullNatalReportView content renders
     expect(screen.getByText('Methodology & Engine Scope')).toBeInTheDocument();
 
-    // In Detailed Analysis, the Research Tools panel is present
+    // The Research Tools panel is restricted to research-workspace pages
+    // (PR #96); it is not rendered on Detailed Analysis.
+    navigateToPage('Divisional Vargas');
     expect(screen.getByText('Research & Developer Tools')).toBeInTheDocument();
-
-    // Click Horoscope & Charts research tool from the panel
-    const horoscopeButtons = screen.getAllByRole('button', { name: 'Horoscope & Charts' });
-    fireEvent.click(horoscopeButtons[horoscopeButtons.length - 1]);
-    expect(screen.getByText('Rasi Birth Chart (D1)')).toBeInTheDocument();
-
-    // Click Planets & Dignity research tool from the panel
-    const planetsButtons = screen.getAllByRole('button', { name: 'Planets & Dignity' });
-    fireEvent.click(planetsButtons[planetsButtons.length - 1]);
-    expect(screen.getByText('Planetary Facts & Dignity Analysis')).toBeInTheDocument();
 
     // Click Transit Analysis research tool from the panel
     const transitButtons = screen.getAllByRole('button', { name: 'Transit Analysis' });
     fireEvent.click(transitButtons[transitButtons.length - 1]);
     expect(await screen.findByText('Vedic Planetary Gochara (Transit Analysis)')).toBeInTheDocument();
 
-    // Click Divisional Vargas research tool from the panel
+    // The panel is also present on the transit page; use it to return to
+    // Divisional Vargas.
     const divisionalButtons = screen.getAllByRole('button', { name: 'Divisional Vargas' });
     fireEvent.click(divisionalButtons[divisionalButtons.length - 1]);
     expect(await screen.findByText('Divisional Vargas Inspection (D1, D3, D9, D10)', {}, { timeout: 30000 })).toBeInTheDocument();

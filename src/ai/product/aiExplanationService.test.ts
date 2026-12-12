@@ -3277,4 +3277,53 @@ describe('A06 — AI execution independence and grounding', () => {
     expect(timeout.kind).toBe('ERROR');
     expect(canonicalSnapshot()).toBe(originalCanonicalSnapshot);
   });
+
+  it('threads the original question into the AI request context for the same task', async () => {
+    const seenQuestions: Array<string | undefined> = [];
+    const router: AiRouter = {
+      route: async (request: AiRequest) => {
+        seenQuestions.push(request.context.userQuestion);
+        return {
+          requestId: request.requestId,
+          response: {
+            format: 'STRUCTURED' as const,
+            content: '',
+            structuredOutput: {
+              status: 'SUCCESS',
+              conclusion: 'Grounded conclusion.',
+              supportingEvidenceIds: [],
+              challengingEvidenceIds: [],
+              unresolvedQuestions: [],
+              warnings: []
+            },
+            warnings: []
+          },
+          providerId: 'gate4-test-provider',
+          providerName: 'Gate 4 test provider',
+          providerKind: 'LOCAL_RULES' as const,
+          routingMode: 'LOCAL_ONLY' as const,
+          fallbackUsed: false,
+          selectionReason: 'TASK_MATCH' as const
+        };
+      }
+    } as unknown as AiRouter;
+
+    // Two different questions classified to the same task must reach the
+    // provider as distinct `userQuestion` values.
+    await runAiExplanation(createTestOptions({
+      task: 'CAREER_ANALYSIS',
+      question: 'What does my chart say about a government job?',
+      router
+    }));
+    await runAiExplanation(createTestOptions({
+      task: 'CAREER_ANALYSIS',
+      question: 'When is the best time to change careers?',
+      router
+    }));
+
+    expect(seenQuestions).toEqual([
+      'What does my chart say about a government job?',
+      'When is the best time to change careers?'
+    ]);
+  });
 });

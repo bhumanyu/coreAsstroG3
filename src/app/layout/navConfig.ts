@@ -53,7 +53,7 @@ export const SIDEBAR_NAV_GROUPS: readonly SidebarNavGroup[] = [
   {
     id: 'insights',
     labelKey: 'groups.insights',
-    items: [item('career'), item('wealth'), item('reasoning')]
+    items: [item('career'), item('wealth')]
   },
   {
     id: 'research',

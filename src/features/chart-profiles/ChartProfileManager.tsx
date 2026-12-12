@@ -8,6 +8,8 @@ import { useTranslation } from 'react-i18next';
 export interface ChartProfileManagerProps {
   readonly currentBirthDetails: BirthDetails;
   readonly onRestoreBirthDetails: (birthDetails: BirthDetails, profileId?: string) => void;
+  /** Notifies the active-chart owner that the persisted active marker changed. */
+  readonly onActiveProfileChanged?: () => void;
   readonly service?: ChartProfileService;
 }
 
@@ -28,6 +30,7 @@ const ERROR_MESSAGES: Record<ChartProfileOperationError, string> = {
 export const ChartProfileManager: React.FC<ChartProfileManagerProps> = ({
   currentBirthDetails,
   onRestoreBirthDetails,
+  onActiveProfileChanged,
   service: suppliedService
 }) => {
   const { t } = useTranslation('profiles');
@@ -67,6 +70,16 @@ export const ChartProfileManager: React.FC<ChartProfileManagerProps> = ({
       setStatusMessage(null);
       return;
     }
+    // The just-saved profile becomes the active chart marker; its birth
+    // details are identical to the currently displayed chart.
+    const activated = service.setActiveProfile(result.value.id);
+    if (!activated.ok) {
+      setErrorMessage(ERROR_MESSAGES[activated.error]);
+      setStatusMessage(null);
+      refresh();
+      return;
+    }
+    onActiveProfileChanged?.();
     setLabel('');
     setStatusMessage({ key: 'messages.saved', values: { name: result.value.label } });
     setErrorMessage('');

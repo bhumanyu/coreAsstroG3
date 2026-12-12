@@ -2,6 +2,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import type { AppState, DashaTimingProjectionState } from './AppState';
 import type { BirthDetails } from '../types';
 import type { AppPage } from './navigation/navigationTypes';
+import type { RouteParams } from './routing/routes';
 import i18n from '../i18n/i18n';
 import { ProductAnalysisService, type ProductAnalysisRunSnapshot } from '../product/analysis';
 import { computePranas, computeSookshmas } from '../engine/dasha/vimshottari';
@@ -12,7 +13,7 @@ import {
 } from '../product/dasha-timing';
 
 export interface AppController {
-  navigate: (page: AppPage) => void;
+  navigate: (page: AppPage, params?: RouteParams) => void;
   openBirthForm: () => void;
   closeBirthForm: () => void;
   analyze: (birthDetails: BirthDetails) => Promise<void>;

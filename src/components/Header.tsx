@@ -26,9 +26,9 @@ export interface HeaderProps {
   leading?: React.ReactNode;
 }
 
-export const Brand: React.FC = () => {
+export const Brand: React.FC<{ onNavigate?: (page: AppPage) => void }> = ({ onNavigate }) => {
   const { t } = useTranslation('common');
-  return <div className="flex items-center space-x-3">
+  const content = <>
     <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-violet-500 p-0.5 shadow-lg shadow-indigo-500/25">
       <div className="w-full h-full bg-ca-bg light:bg-ca-surface rounded-[10px] flex items-center justify-center">
         <Compass className="w-5 h-5 text-ca-primary" aria-hidden="true" />
@@ -38,7 +38,14 @@ export const Brand: React.FC = () => {
       <h1 className="text-xl font-bold tracking-wide font-serif-astro text-ca-text ">CoreAstro</h1>
       <p className="text-xs text-ca-text-muted ">{t('brandDescriptor')}</p>
     </div>
-  </div>;
+  </>;
+  const className = 'flex items-center space-x-3 rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ca-primary';
+  if (!onNavigate) return <div className={className}>{content}</div>;
+  return (
+    <button type="button" onClick={() => onNavigate('home')} aria-label={t('appName')} className={className}>
+      {content}
+    </button>
+  );
 };
 
 export interface BirthContextButtonProps {
@@ -73,7 +80,7 @@ export const BirthContextButton: React.FC<BirthContextButtonProps> = ({ birthCon
   );
 };
 
-export const Header: React.FC<HeaderProps> = ({ birthContext: propBirthContext, onOpenBirthForm, birthDetails, leading }) => {
+export const Header: React.FC<HeaderProps> = ({ birthContext: propBirthContext, onOpenBirthForm, birthDetails, leading, onNavigate }) => {
   const { t } = useTranslation('settings');
   const resolvedBirthContext: BirthContext | undefined = useMemo(() => {
     if (propBirthContext) return propBirthContext;
@@ -87,7 +94,7 @@ export const Header: React.FC<HeaderProps> = ({ birthContext: propBirthContext, 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           {leading}
-          <Brand />
+          <Brand onNavigate={onNavigate} />
         </div>
         <div className="flex max-w-full flex-wrap items-center gap-2 sm:gap-2.5">
         {resolvedBirthContext && <BirthContextButton birthContext={resolvedBirthContext} birthDetails={birthDetails} onOpenBirthForm={onOpenBirthForm} />}

@@ -1,5 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { Loader2, Send, Sparkles } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Loader2, RotateCcw, Send, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Horoscope } from '../../types';
 import type { DomainInterpretation } from '../../domain/interpretation';
@@ -21,8 +21,8 @@ export interface AskChartPanelProps {
 
 /**
  * UX-13: "Ask Your Chart" — a free-text question box that classifies the
- * question into an AI task, builds the canonical AI context through
- * aiContextFactory (inside runAiExplanation), and renders the grounded
+ * question into an AI task, preserves the original question text through
+ * runAiExplanation into the AI context, and renders the grounded
  * explanation result.
  */
 export const AskChartPanel: React.FC<AskChartPanelProps> = ({
@@ -37,6 +37,7 @@ export const AskChartPanel: React.FC<AskChartPanelProps> = ({
   const [question, setQuestion] = useState('');
   const [result, setResult] = useState<AiExplanationResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [requestError, setRequestError] = useState<string | null>(null);
   const requestIdRef = useRef(0);
 
   const chartKey = [
@@ -48,6 +49,18 @@ export const AskChartPanel: React.FC<AskChartPanelProps> = ({
   ].join('|');
   const lastChartKeyRef = useRef(chartKey);
 
+  // When the underlying chart changes, invalidate any in-flight request and
+  // clear the loading flag so a stale response can never deadlock the panel.
+  useEffect(() => {
+    requestIdRef.current += 1;
+    setIsLoading(false);
+    setRequestError(null);
+    if (lastChartKeyRef.current !== chartKey) {
+      lastChartKeyRef.current = chartKey;
+      setResult(null);
+    }
+  }, [chartKey]);
+
   const handleAsk = async () => {
     const trimmed = question.trim();
     if (!trimmed || isLoading) return;
@@ -58,16 +71,21 @@ export const AskChartPanel: React.FC<AskChartPanelProps> = ({
     const currentRequestId = ++requestIdRef.current;
     const requestChartKey = chartKey;
     setIsLoading(true);
+    setRequestError(null);
     try {
       const next = await runAiExplanation({
         horoscope,
         task: classifyChartQuestion(trimmed),
+        question: trimmed,
         domainInterpretations: [career, wealth],
         lifeAnalysis,
         temporalState
       });
       if (requestIdRef.current !== currentRequestId || chartKey !== requestChartKey) return;
       setResult(next);
+    } catch (error) {
+      if (requestIdRef.current !== currentRequestId || chartKey !== requestChartKey) return;
+      setRequestError(error instanceof Error ? error.message : t('requestFailed'));
     } finally {
       if (requestIdRef.current === currentRequestId && chartKey === requestChartKey) {
         setIsLoading(false);
@@ -124,6 +142,19 @@ export const AskChartPanel: React.FC<AskChartPanelProps> = ({
             )}
           </button>
         </form>
+        {requestError && (
+          <div role="alert" className="mt-3 flex flex-wrap items-center gap-3 text-sm text-ca-danger">
+            <span>{requestError}</span>
+            <button
+              type="button"
+              onClick={() => void handleAsk()}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-ca-border px-3 py-1.5 text-xs font-medium text-ca-text transition-colors hover:border-ca-primary/50 hover:text-ca-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ca-primary"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              {t('retry')}
+            </button>
+          </div>
+        )}
       </div>
 
       {result && (

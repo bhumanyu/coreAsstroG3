@@ -1,15 +1,17 @@
 import React from 'react';
 import type { CareerD10ViewModel } from '../../product/analysis/careerViewModel';
 import { getD10RelationshipBadgeClass } from './careerFormat';
-import { Layers, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Layers, CheckCircle2, AlertCircle, ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { enumLabel } from '../../i18n/enumLabels';
 
 export interface CareerD10SectionProps {
   readonly d10: CareerD10ViewModel;
+  /** Navigates to the divisional charts workspace pre-selected on D10. */
+  readonly onOpenD10Chart?: () => void;
 }
 
-export const CareerD10Section: React.FC<CareerD10SectionProps> = ({ d10 }) => {
+export const CareerD10Section: React.FC<CareerD10SectionProps> = ({ d10, onOpenD10Chart }) => {
   const { t } = useTranslation('career');
   const { t: tEnum } = useTranslation('enums');
   const formattedRelationship = enumLabel(tEnum, 'divisionalRelationship', d10.relationship);
@@ -51,6 +53,16 @@ export const CareerD10Section: React.FC<CareerD10SectionProps> = ({ d10 }) => {
               {t('ui.d10.evaluated')}
             </span>
           </div>
+          {onOpenD10Chart && (
+            <button
+              type="button"
+              onClick={onOpenD10Chart}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-teal-500/30 bg-teal-500/10 px-3 py-1.5 text-xs font-medium text-teal-300 transition-colors hover:bg-teal-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ca-primary"
+            >
+              {t('ui.d10.viewChart')}
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          )}
         </div>
       ) : (
         <div className="flex items-center gap-2 text-xs text-ca-text-muted bg-ca-bg/40 p-3 rounded-xl border border-ca-border/60">

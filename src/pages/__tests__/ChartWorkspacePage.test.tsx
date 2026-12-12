@@ -39,7 +39,9 @@ describe('ChartWorkspacePage', () => {
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Open' })[0]);
     expect(onOpenProfile).toHaveBeenCalledTimes(1);
-    expect(onOpenProfile.mock.calls[0][0]).toEqual(expect.objectContaining({ name: 'Person 1' }));
+    expect(onOpenProfile.mock.calls[0][0]).toEqual(expect.objectContaining({
+      birthDetails: expect.objectContaining({ name: 'Person 1' })
+    }));
   });
 
   it('compares two selected profiles side by side', () => {
