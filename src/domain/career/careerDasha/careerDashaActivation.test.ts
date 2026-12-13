@@ -1721,4 +1721,112 @@ describe('Career Dasha Activation', () => {
       });
     });
   });
+
+  describe('C9 provenance diagnostic — upstream evidence IDs', () => {
+    const PROVENANCE_DIAGNOSTIC = 'C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE' as const;
+
+    it('emits the diagnostic when planet context is missing', () => {
+      const result = resolveCareerDashaActivation(makeContext({
+        planetContexts: Object.freeze([
+          makePlanet(Planet.JUPITER, 'PRIMARY', Object.freeze(['CAREER_LORD']), 'STRONG')
+        ]),
+        mdTiming: makeTiming(Planet.SATURN, '2020-01-01', '2025-01-01')
+      }));
+
+      expect(result.md.effect).toBe('INSUFFICIENT_DATA');
+      expect(result.md.diagnostics).toEqual([PROVENANCE_DIAGNOSTIC]);
+    });
+
+    it('emits the diagnostic when all four upstream evidence collections are empty', () => {
+      const result = resolveCareerDashaActivation(makeContext({
+        planetContexts: Object.freeze([makePlanet(Planet.SATURN)])
+      }));
+
+      expect(result.md.diagnostics).toContain(PROVENANCE_DIAGNOSTIC);
+    });
+
+    it.each([
+      ['relevance', { relevanceEvidenceIds: Object.freeze(['rel-ev-1']) }],
+      ['condition', { conditionEvidenceIds: Object.freeze(['cond-ev-1']) }],
+      ['mechanism source', { mechanismSourceEvidenceIds: Object.freeze(['mech-ev-1']) }]
+    ])('suppresses the diagnostic when only %s evidence IDs are populated', (_label, ids) => {
+      const result = resolveCareerDashaActivation(makeContext({
+        planetContexts: Object.freeze([
+          Object.freeze({
+            ...makePlanet(Planet.SATURN),
+            ...ids
+          })
+        ])
+      }));
+
+      expect(result.md.diagnostics).not.toContain(PROVENANCE_DIAGNOSTIC);
+    });
+
+    it('suppresses the diagnostic when only expression evidence IDs are populated', () => {
+      const result = resolveCareerDashaActivation(makeContext({
+        planetContexts: Object.freeze([
+          makePlanet(
+            Planet.SATURN,
+            'PRIMARY',
+            Object.freeze(['CAREER_LORD']),
+            'STRONG',
+            Object.freeze([makeExpression('MANAGEMENT', 'SUPPORTED', ['expr-ev-1'])])
+          )
+        ])
+      }));
+
+      expect(result.md.diagnostics).not.toContain(PROVENANCE_DIAGNOSTIC);
+    });
+
+    it('suppresses the diagnostic when multiple upstream evidence collections are populated', () => {
+      const result = resolveCareerDashaActivation(makeContext({
+        planetContexts: Object.freeze([
+          Object.freeze({
+            ...makePlanet(
+              Planet.SATURN,
+              'PRIMARY',
+              Object.freeze(['CAREER_LORD']),
+              'STRONG',
+              Object.freeze([makeExpression('MANAGEMENT', 'SUPPORTED', ['expr-ev-1'])])
+            ),
+            relevanceEvidenceIds: Object.freeze(['rel-ev-1']),
+            conditionEvidenceIds: Object.freeze(['cond-ev-1']),
+            mechanismSourceEvidenceIds: Object.freeze(['mech-ev-1'])
+          })
+        ])
+      }));
+
+      expect(result.md.diagnostics).not.toContain(PROVENANCE_DIAGNOSTIC);
+      expect(result.md.effect).toBe('ACTIVATES');
+      expect(result.md.direction).toBe('SUPPORT');
+      expect(result.md.strength).toBe('VERY_STRONG');
+    });
+
+    it('keeps a valid occurrence ID in condition provenance when the aspect source record is malformed', () => {
+      const result = resolveCareerDashaActivation(makeContext({
+        planetContexts: Object.freeze([
+          Object.freeze({
+            ...makePlanet(Planet.SATURN),
+            conditionEvidenceIds: Object.freeze(['aspect-occurrence-1']),
+            careerHouseAspects: Object.freeze([
+              Object.freeze({
+                aspectType: 'MALFORMED_ASPECT_TYPE',
+                targetHouse: 10,
+                targetPlanet: Planet.JUPITER,
+                occurrenceId: 'aspect-occurrence-1',
+                houseCategory: 'PRIMARY' as const,
+                qualified: true,
+                sourceNature: 'UNASSESSED' as const
+              })
+            ])
+          })
+        ])
+      }));
+
+      expect(result.md.diagnostics).not.toContain(PROVENANCE_DIAGNOSTIC);
+      const conditionEvidence = result.md.evidence.find(item => item.role === 'PLANETARY_CONDITION');
+      expect(conditionEvidence?.conditionEvidenceIds).toContain('aspect-occurrence-1');
+      expect(conditionEvidence?.sourceIds).toContain('aspect-occurrence-1');
+    });
+  });
 });

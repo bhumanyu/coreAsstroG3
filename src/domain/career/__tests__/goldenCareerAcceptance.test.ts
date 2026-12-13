@@ -353,8 +353,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         evidenceBasis: 'CONDITION_AND_RELEVANCE',
         activationEligibility: 'NONE',
         diagnostics: [
-          'C9_PRIMARY_FALLBACK_EXPRESSION_ANALYSIS_UNAVAILABLE',
-          'C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE'
+          'C9_PRIMARY_FALLBACK_EXPRESSION_ANALYSIS_UNAVAILABLE'
         ],
         hasCareerPromise: true,
         planetActivates: false,
@@ -379,7 +378,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         expressionEvidenceCount: 0,
         evidenceBasis: 'CONDITION_AND_RELEVANCE',
         activationEligibility: 'NONE',
-        diagnostics: ['C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE'],
+        diagnostics: [],
         hasCareerPromise: true,
         planetActivates: false,
         planetChallenges: false,
@@ -400,7 +399,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         expressionEvidenceCount: 0,
         evidenceBasis: 'CONDITION_AND_RELEVANCE',
         activationEligibility: 'NONE',
-        diagnostics: ['C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE'],
+        diagnostics: [],
         hasCareerPromise: true,
         planetActivates: false,
         planetChallenges: false,
@@ -431,7 +430,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         afflictionAssessed: false,
         expressionEvidenceCount: 0,
         evidenceBasis: 'CONDITION_AND_RELEVANCE',
-        diagnostics: ['C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE']
+        diagnostics: []
       },
       {
         level: 'MD',
@@ -440,8 +439,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         expressionEvidenceCount: 0,
         evidenceBasis: 'CONDITION_AND_RELEVANCE',
         diagnostics: [
-          'C9_PRIMARY_FALLBACK_EXPRESSION_ANALYSIS_UNAVAILABLE',
-          'C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE'
+          'C9_PRIMARY_FALLBACK_EXPRESSION_ANALYSIS_UNAVAILABLE'
         ]
       },
       {
@@ -450,7 +448,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         afflictionAssessed: false,
         expressionEvidenceCount: 0,
         evidenceBasis: 'CONDITION_AND_RELEVANCE',
-        diagnostics: ['C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE']
+        diagnostics: []
       }
     ]);
     expect(trace).toMatchInlineSnapshot(`
@@ -491,7 +489,6 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
             "contextResolved": true,
             "diagnostics": [
               "C9_PRIMARY_FALLBACK_EXPRESSION_ANALYSIS_UNAVAILABLE",
-              "C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE",
             ],
             "direction": "NEUTRAL",
             "effect": "DOES_NOT_ACTIVATE",
@@ -513,9 +510,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
             "condition": "MODERATE",
             "conditionAssessment": "FULL",
             "contextResolved": true,
-            "diagnostics": [
-              "C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE",
-            ],
+            "diagnostics": [],
             "direction": "NEUTRAL",
             "effect": "DOES_NOT_ACTIVATE",
             "evidenceBasis": "CONDITION_AND_RELEVANCE",
@@ -536,9 +531,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
             "condition": "MODERATE",
             "conditionAssessment": "PARTIAL",
             "contextResolved": true,
-            "diagnostics": [
-              "C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE",
-            ],
+            "diagnostics": [],
             "direction": "NEUTRAL",
             "effect": "DOES_NOT_ACTIVATE",
             "evidenceBasis": "CONDITION_AND_RELEVANCE",

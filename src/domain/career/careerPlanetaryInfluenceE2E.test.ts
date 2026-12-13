@@ -568,7 +568,7 @@ describe('CW-10N independent multi-chart verification', () => {
           level: 'MD',
           expressionAnalysisStatus: 'EXECUTED',
           conditionAssessment: 'FULL',
-          diagnostics: ['C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE']
+          diagnostics: []
         },
         {
           level: 'AD',
@@ -581,8 +581,7 @@ describe('CW-10N independent multi-chart verification', () => {
           expressionAnalysisStatus: 'EXECUTED',
           conditionAssessment: 'PARTIAL',
           diagnostics: [
-            'C9_EFFECTS_BASED_ON_PARTIAL_CONDITION_ASSESSMENT',
-            'C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE'
+            'C9_EFFECTS_BASED_ON_PARTIAL_CONDITION_ASSESSMENT'
           ]
         }
       ]);
