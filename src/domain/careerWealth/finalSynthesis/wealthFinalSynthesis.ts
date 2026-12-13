@@ -360,7 +360,7 @@ export function synthesizeWealthFinal(
     overallStatus = 'MODERATE';
   }
 
-undefined  // 4. Overall Confidence
+  // 4. Overall Confidence
   const allConf = Object.values(isolatedDimensions).map((d) => d.confidence);
   const highConfCount = allConf.filter((c) => c === 'HIGH').length;
   const lowConfCount = allConf.filter((c) => c === 'LOW').length;
