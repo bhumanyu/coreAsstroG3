@@ -19,7 +19,9 @@ import { openSwissEph } from './lib/se.ts';
 const BODY_NAMES = ['SUN', 'MOON', 'MARS', 'MERCURY', 'JUPITER', 'VENUS', 'SATURN', 'RAHU', 'KETU'] as const;
 const NAKSHATRA_SPAN = 360 / 27;
 const MOON_BRACKET_LIMIT_DEG = 0.01;
-// At 0.47°/hour, traversing the 0.01° one-sided band takes about 77s; 120s allows margin.
+// Moon mean motion (~0.55°/hour) traverses the 0.01° bracket band in ~65s;
+// near apogee (~0.47°/hour), a one-sided crossing takes ~77s. 2 minutes (120s)
+// covers the slowest plausible crossing plus margin (see protocol §3a).
 const MOON_BRACKET_MAX_SEPARATION_MS = 2 * 60 * 1000;
 const PROXIMITY_BANDS = [
   { label: '≤0.001°', max: 0.001 },
@@ -106,11 +108,14 @@ function hasAscendantMeasurements(capture: CohortCapture): boolean {
     && Number.isFinite(ascendantSiderealDeg);
 }
 
-export function loadCohortCaptures(timeMath: CohortCaptureTimeMath): readonly CohortCapture[] {
-  const cases = readJsonFile<{ cases: CohortCase[] }>(join(GATE0_ROOT, 'cohort/cases.v1.json')).cases;
-  const manifest = readJsonFile<CaptureManifest>(join(GATE0_ROOT, 'captures/manifest.json'));
+export function loadCohortCaptures(
+  timeMath: CohortCaptureTimeMath,
+  gate0Root: string = GATE0_ROOT
+): readonly CohortCapture[] {
+  const cases = readJsonFile<{ cases: CohortCase[] }>(join(gate0Root, 'cohort/cases.v1.json')).cases;
+  const manifest = readJsonFile<CaptureManifest>(join(gate0Root, 'captures/manifest.json'));
   const activeCases = cases.filter(definition => !definition.utcInstant.startsWith('TBD'));
-  const cohortDirectory = join(GATE0_ROOT, 'captures/cohort');
+  const cohortDirectory = join(gate0Root, 'captures/cohort');
   const artifactPaths = existsSync(cohortDirectory)
     ? readdirSync(cohortDirectory, { withFileTypes: true })
       .filter(entry => entry.isFile())
@@ -120,7 +125,7 @@ export function loadCohortCaptures(timeMath: CohortCaptureTimeMath): readonly Co
 
   const captures: CohortCapture[] = [];
   for (const definition of activeCases) {
-    const path = join(GATE0_ROOT, 'captures/cohort', `${definition.id}.json`);
+    const path = join(gate0Root, 'captures/cohort', `${definition.id}.json`);
     const validated = validateCohortCaptureArtifact<CohortArtifact>({
       manifest,
       relativePath: `cohort/${definition.id}.json`,
