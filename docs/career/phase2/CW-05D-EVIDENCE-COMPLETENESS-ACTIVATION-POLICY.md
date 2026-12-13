@@ -246,10 +246,39 @@ PRIMARY/MODIFIER/REFINEMENT):
 - **Diagnostics are surfaced.** `diagnosticCodes` carries
   `CW05_DASHA_EFFECT_INCONSISTENT` and/or
   `CW05_DASHA_HIERARCHY_ROLES_INCONSISTENT`, and the summary retains the
-  "CW-05 recomputed the activation" annotation.
+  "CW-05 recomputed the activation" annotation. The codes propagate as frozen
+  `diagnosticCodes` on the CW-05 final-synthesis result and are mapped onto
+  the standard `DomainInterpretation.diagnostics` channel (WARNING severity)
+  by `CareerDomainInterpreterV2`; they are structured metadata only and never
+  enter the user-facing statement.
 - **Activation is not blocked.** Inconsistency qualifies confidence; it does
   not veto the resolved effect.
 
 Evidence-source counting follows the same rule: Dasha contributes to
 `evidenceSourceCount` only when the guardrail-resolved effect is defined and
 not `INSUFFICIENT_DATA` — never from the flattened `combinedEffect`.
+
+## 11. Wealth cross-dimension dasha badge aggregation (decision record)
+
+CW-05 wealth dasha activation is dimension-scoped
+(`ACCUMULATION` / `GAINS` / `FORTUNE` / `SPECULATION`); there is no canonical
+cross-dimension dasha verdict. The single domain-level "Current Dasha" badge in
+the life-analysis view model therefore uses an explicit **worst-of aggregate**
+(`CHALLENGE > MIXED > SUPPORT > NEUTRAL`) over resolved dimension
+`activationStatus` values, implemented in
+`aggregateWealthDashaActivationStatus` (`src/product/life-analysis/lifeAnalysisMapper.ts`).
+Dimensions whose status is `INSUFFICIENT_DATA` abstain — missing evidence is
+not negative evidence — and an absent synthesis maps to `UNAVAILABLE`.
+
+**Decision (product, recorded — aggregation logic unchanged):** the badge is a
+*conservative cross-dimension summary*, not a canonical verdict. It must never
+be presented as a unified wealth-dasha activation. The per-dimension statuses
+(`accumulationStatus`, `gainsStatus`, `fortuneStatus`, `speculationStatus`)
+remain the authoritative detail and are already exposed in the view model. A
+future revision may either relabel the badge as a conservative summary or
+replace it with the four dimension statuses; that choice is deferred and does
+not change CW-05 aggregation semantics.
+
+The aggregate rank table is keyed by
+`Exclude<SynthesisAxisStatus, 'INSUFFICIENT_DATA'>` so TypeScript enforces
+exhaustiveness over the ranked status vocabulary.

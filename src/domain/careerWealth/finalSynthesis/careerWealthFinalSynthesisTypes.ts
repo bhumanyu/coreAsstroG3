@@ -142,6 +142,12 @@ export interface CareerWealthFinalSynthesis {
   readonly keySupport: readonly string[];
   readonly keyChallenges: readonly string[];
   readonly summary: string;
+  /**
+   * Structured diagnostic codes emitted by the CW-05 synthesis guardrails
+   * (e.g. dasha activation inconsistencies). Diagnostic metadata only —
+   * these codes must never be rendered into the user-facing `summary`.
+   */
+  readonly diagnosticCodes?: readonly string[];
   readonly ruleIds: readonly string[];
   readonly evidenceIds: readonly string[];
   readonly natalEvidenceIds: readonly string[];

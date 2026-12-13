@@ -1167,6 +1167,25 @@ export function interpretCareerV2(
   });
 
   /**
+   * CW-05 final-synthesis guardrail diagnostics (e.g. dasha activation
+   * inconsistencies recomputed at the synthesis boundary). These are
+   * structured diagnostic metadata only — they ride the standard
+   * DomainInterpretation.diagnostics channel and are never rendered into
+   * the user-facing conclusion statement.
+   */
+  const cw05FinalSynthesisDiagnostics: readonly DomainInterpretationDiagnostic[] =
+    Object.freeze(
+      (legacyCareerFinalSynthesis.diagnosticCodes ?? []).map(
+        (code): DomainInterpretationDiagnostic => Object.freeze({
+          code,
+          severity: 'WARNING',
+          message: `CW-05 career final synthesis guardrail diagnostic: ${code}.`,
+          evidenceFamily: 'DASHA'
+        })
+      )
+    );
+
+  /**
    * P2-08D: Trace Adapter for Canonical C11 → Reasoning Trace Graph
    *
    * The reasoning trace graph builder expects a legacy CareerWealthFinalSynthesis shape.
@@ -1271,7 +1290,10 @@ export function interpretCareerV2(
     vargaConfirmations,
     manifestations: canonicalManifestations,
     conflicts,
-    diagnostics: canonicalManifestationMapping.diagnostics,
+    diagnostics: Object.freeze([
+      ...canonicalManifestationMapping.diagnostics,
+      ...cw05FinalSynthesisDiagnostics
+    ]),
     conclusion: c11AdaptedConclusion, // P2-08D: Use canonical C11 conclusion
     timingActivations,
     dataCompleteness,

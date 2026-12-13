@@ -1076,4 +1076,72 @@ describe('synthesizeCareerFinal (CW-05)', () => {
       expect(result.confidenceBreakdown?.evidenceCoverage).toBe('HIGH');
     });
   });
+
+  describe('CW-05 diagnostic code propagation', () => {
+    it('surfaces both dasha inconsistency diagnostic codes on the final synthesis result', () => {
+      const dasha = createMockCareerDashaSynthesis({
+        mdEffect: 'CHALLENGES',
+        adEffect: 'CHALLENGES',
+        pdEffect: 'CHALLENGES',
+        combinedEffect: 'SUPPORTS', // stale flattened value -> CW05_DASHA_EFFECT_INCONSISTENT
+        combinedConfidence: 'HIGH',
+        combinedScore: -2.0
+      });
+
+      // Intentionally testing runtime-corruption of hierarchy roles
+      const corruptedDasha = {
+        ...dasha,
+        combined: {
+          ...dasha.combined,
+          hierarchy: {
+            mdRole: 'MODIFIER',
+            adRole: 'PRIMARY',
+            pdRole: 'REFINEMENT'
+          }
+        }
+      } as unknown as CareerDashaSynthesis;
+
+      const result = synthesizeCareerFinal({
+        natalPromise: 'STRONG',
+        dashaSynthesis: corruptedDasha,
+        manifestationSynthesis: []
+      });
+
+      expect(result.diagnosticCodes).toContain('CW05_DASHA_EFFECT_INCONSISTENT');
+      expect(result.diagnosticCodes).toContain('CW05_DASHA_HIERARCHY_ROLES_INCONSISTENT');
+      expect(Object.isFrozen(result.diagnosticCodes)).toBe(true);
+      // Structured diagnostic metadata only — never leaks into the summary
+      expect(result.summary).not.toContain('CW05_DASHA');
+    });
+
+    it('yields an empty frozen diagnosticCodes array when the dasha guardrail is consistent', () => {
+      const dasha = createMockCareerDashaSynthesis({
+        mdEffect: 'SUPPORTS',
+        adEffect: 'SUPPORTS',
+        pdEffect: 'SUPPORTS',
+        combinedEffect: 'SUPPORTS',
+        combinedConfidence: 'HIGH',
+        combinedScore: 2.0
+      });
+
+      const result = synthesizeCareerFinal({
+        natalPromise: 'STRONG',
+        dashaSynthesis: dasha,
+        manifestationSynthesis: []
+      });
+
+      // No diagnostics: the field is absent (absent ≡ empty for consumers,
+      // and keeps serialized golden output byte-identical).
+      expect(result.diagnosticCodes ?? []).toEqual([]);
+    });
+
+    it('yields no diagnosticCodes when no dasha synthesis is supplied', () => {
+      const result = synthesizeCareerFinal({
+        natalPromise: 'STRONG',
+        manifestationSynthesis: []
+      });
+
+      expect(result.diagnosticCodes ?? []).toEqual([]);
+    });
+  });
 });

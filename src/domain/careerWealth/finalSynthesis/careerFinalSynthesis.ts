@@ -396,6 +396,12 @@ export function synthesizeCareerFinal(
     keySupport: Object.freeze(keySupport),
     keyChallenges: Object.freeze(keyChallenges),
     summary,
+    // Emit only when non-empty: serialized synthesis output is pinned
+    // byte-for-byte by golden tests, so an always-present empty array would
+    // be a spurious delta. Absent and empty are equivalent downstream.
+    ...(dashaActivation.diagnosticCodes.length > 0
+      ? { diagnosticCodes: Object.freeze([...dashaActivation.diagnosticCodes]) }
+      : {}),
     ruleIds: Object.freeze([...ruleIdSet]),
     evidenceIds: Object.freeze([...evidenceIdSet]),
     natalEvidenceIds: Object.freeze([...new Set(natalEvidenceIds)]),

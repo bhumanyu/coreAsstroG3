@@ -231,6 +231,7 @@ export interface LifeAnalysisCareerDetailViewModel {
   /** Legacy compatibility projection only; use canonicalFinalSynthesis for Career conclusions. */
   readonly finalSynthesis?: CareerWealthFinalSynthesis;
   readonly profession?: CareerProfessionAnalysis;
+  readonly diagnostics?: DomainInterpretation['diagnostics'];
 }
 
 export interface LifeAnalysisWealthDetailViewModel {

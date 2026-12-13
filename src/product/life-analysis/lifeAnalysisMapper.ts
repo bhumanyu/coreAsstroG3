@@ -51,7 +51,9 @@ const WEALTH_DASHA_AGGREGATE_DIMENSIONS = [
   'SPECULATION'
 ] as const;
 
-const WEALTH_DASHA_AGGREGATE_RANK: Readonly<Record<string, number>> = {
+type RankedWealthDashaActivationStatus = Exclude<SynthesisAxisStatus, 'INSUFFICIENT_DATA'>;
+
+const WEALTH_DASHA_AGGREGATE_RANK: Readonly<Record<RankedWealthDashaActivationStatus, number>> = {
   CHALLENGE: 3,
   MIXED: 2,
   SUPPORT: 1,
@@ -84,6 +86,7 @@ function aggregateWealthDashaActivationStatus(
   }
 
   let aggregate: SynthesisAxisStatus = 'INSUFFICIENT_DATA';
+  let aggregateRank = -1;
 
   for (const dim of WEALTH_DASHA_AGGREGATE_DIMENSIONS) {
     const status = dimensions[dim]?.activationStatus;
@@ -94,11 +97,10 @@ function aggregateWealthDashaActivationStatus(
     ) {
       continue;
     }
-    if (
-      aggregate === 'INSUFFICIENT_DATA' ||
-      WEALTH_DASHA_AGGREGATE_RANK[status] > WEALTH_DASHA_AGGREGATE_RANK[aggregate]
-    ) {
+    const rank = WEALTH_DASHA_AGGREGATE_RANK[status];
+    if (rank > aggregateRank) {
       aggregate = status;
+      aggregateRank = rank;
     }
   }
 
@@ -237,6 +239,9 @@ export function buildLifeAnalysisViewModel(
     confidenceReasons: careerConclusionData?.canonicalCareerFinalSynthesis?.confidenceReasons,
     traceCompleteness: careerConclusionData?.reasoningTraceGraph?.traceCompleteness,
     profession: careerConclusionData?.careerProfessionAnalysis,
+    ...(career.diagnostics && career.diagnostics.length > 0
+      ? { diagnostics: career.diagnostics }
+      : {}),
     ...(careerDashaHierarchy ? { dashaHierarchy: careerDashaHierarchy } : {})
   };
 
