@@ -216,6 +216,13 @@ function resolveLevel(
     effect
   );
 
+  const upstreamEvidenceIds = extractUpstreamEvidenceIds(actualPlanetContext);
+  const hasAnyUpstreamEvidenceIds =
+    upstreamEvidenceIds.relevanceEvidenceIds.length > 0 ||
+    upstreamEvidenceIds.conditionEvidenceIds.length > 0 ||
+    upstreamEvidenceIds.expressionEvidenceIds.length > 0 ||
+    upstreamEvidenceIds.mechanismSourceEvidenceIds.length > 0;
+
   const diagnostics: readonly CareerDashaActivationDiagnosticCode[] = Object.freeze([
     ...(conditionAssessment === 'PARTIAL' && (effect === 'ACTIVATES' || effect === 'CHALLENGES')
       ? ['C9_EFFECTS_BASED_ON_PARTIAL_CONDITION_ASSESSMENT' as const]
@@ -230,7 +237,9 @@ function resolveLevel(
         (effect === 'ACTIVATES' || effect === 'PARTIALLY_ACTIVATES')
       ? ['C9_SUPPORTING_QUALIFIED_ASPECT_FALLBACK' as const]
       : []),
-    'C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE'
+    ...(!hasAnyUpstreamEvidenceIds
+      ? ['C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE' as const]
+      : [])
   ]);
   if (diagnostic) {
     diagnostic.relevance = actualPlanetContext.relevance;
@@ -258,7 +267,8 @@ function resolveLevel(
     direction,
     strength,
     conditionAssessment,
-    afflictionAssessed
+    afflictionAssessed,
+    upstreamEvidenceIds
   );
 
   const statement = buildActivationStatement(
@@ -350,6 +360,34 @@ function extractChallengedPromiseEvidenceIds(
  * Extracts expression evidence IDs from the evidence array.
  * Returns IDs from evidence with role 'EXPRESSION'.
  */
+interface UpstreamEvidenceIds {
+  relevanceEvidenceIds: readonly string[];
+  conditionEvidenceIds: readonly string[];
+  expressionEvidenceIds: readonly string[];
+  mechanismSourceEvidenceIds: readonly string[];
+}
+
+function extractUpstreamEvidenceIds(
+  planetContext: CareerDashaPlanetContext
+): UpstreamEvidenceIds {
+  return Object.freeze({
+    relevanceEvidenceIds: Object.freeze([
+      ...new Set(planetContext.relevanceEvidenceIds ?? [])
+    ].sort()),
+    conditionEvidenceIds: Object.freeze([
+      ...new Set(planetContext.conditionEvidenceIds ?? [])
+    ].sort()),
+    expressionEvidenceIds: Object.freeze(
+      Array.from(new Set(
+        planetContext.expressions.flatMap(expr => expr.evidence.map(e => e.id))
+      )).sort()
+    ),
+    mechanismSourceEvidenceIds: Object.freeze([
+      ...new Set(planetContext.mechanismSourceEvidenceIds ?? [])
+    ].sort())
+  });
+}
+
 function extractExpressionEvidenceIds(
   evidence: readonly CareerDashaActivationEvidence[]
 ): readonly string[] {
@@ -368,26 +406,16 @@ function buildActivationEvidence(
   direction: CareerDashaActivationDirection,
   strength: CareerDashaActivationStrength,
   conditionAssessment: CareerPlanetaryConditionAssessment,
-  afflictionAssessed: boolean
+  afflictionAssessed: boolean,
+  upstreamEvidenceIds: UpstreamEvidenceIds
 ): readonly CareerDashaActivationEvidence[] {
   const evidence: CareerDashaActivationEvidence[] = [];
   const seenKeys = new Set<string>();
 
-  // Extract real C8 expression evidence IDs (CareerExpressionEvidence.id)
-  const expressionEvidenceIds = planetContext.expressions.flatMap(expr =>
-    expr.evidence.map(e => e.id)
-  );
-  const sortedExpressionEvidenceIds = Object.freeze(Array.from(new Set(expressionEvidenceIds)).sort());
-
-  const relevanceEvidenceIds = Object.freeze([
-    ...new Set(planetContext.relevanceEvidenceIds ?? [])
-  ].sort());
-  const conditionEvidenceIds = Object.freeze([
-    ...new Set(planetContext.conditionEvidenceIds ?? [])
-  ].sort());
-  const mechanismSourceEvidenceIds = Object.freeze([
-    ...new Set(planetContext.mechanismSourceEvidenceIds ?? [])
-  ].sort());
+  const relevanceEvidenceIds = upstreamEvidenceIds.relevanceEvidenceIds;
+  const conditionEvidenceIds = upstreamEvidenceIds.conditionEvidenceIds;
+  const mechanismSourceEvidenceIds = upstreamEvidenceIds.mechanismSourceEvidenceIds;
+  const sortedExpressionEvidenceIds = upstreamEvidenceIds.expressionEvidenceIds;
   const mechanismRuleIds = Object.freeze([
     ...new Set(planetContext.mechanismRuleIds ?? [])
   ].sort());
