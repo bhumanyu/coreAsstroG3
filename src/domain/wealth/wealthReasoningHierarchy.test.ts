@@ -12,6 +12,7 @@ import { createAnalysisContext } from '../../core/analysis/analysisContextFactor
 import { resolveAnalysisTemporalState } from '../../core/analysis/resolveAnalysisTemporalState';
 import type { DomainReasoningOptions } from '../reasoning/reasoningTypes';
 import { buildDashaPeriodId } from '../../engine/dasha/dashaPeriodIdentity';
+import { assessDashaLordRelationship } from '../reasoning/dashaRelationshipAssessment';
 import type {
   WealthDashaCanonicalPeriod,
   WealthDashaDimension,
@@ -200,6 +201,83 @@ describe('Wealth Reasoning Hierarchy (Golden Scenarios W1-W6 & CW-01 Validation)
     expect(result.timingHierarchy.finalEffect).toBeNull();
     expect(result.currentActivation).toBe('INSUFFICIENT_DATA');
     expect(result.currentPressure).toBe('NONE');
+  });
+
+  it('keeps each dimension on its own assessment effects without cross-dimension activation', () => {
+    const md = makePerPlanetAssessment('MAHADASHA', Planet.JUPITER, 'INSUFFICIENT_DATA');
+    const ad = makePerPlanetAssessment(
+      'ANTARDASHA',
+      Planet.SATURN,
+      'INSUFFICIENT_DATA',
+      md.period.periodId
+    );
+    const pd = makePerPlanetAssessment(
+      'PRATYANTARDASHA',
+      Planet.MARS,
+      'INSUFFICIENT_DATA',
+      ad.period.periodId
+    );
+    const assessments: readonly WealthPerPlanetDashaAssessment[] = [
+      {
+        ...md,
+        dimensions: {
+          ...md.dimensions,
+          ACCUMULATION: {
+            ...md.dimensions.ACCUMULATION,
+            activationEffect: 'CHALLENGES'
+          }
+        }
+      },
+      {
+        ...ad,
+        dimensions: {
+          ...ad.dimensions,
+          ACCUMULATION: {
+            ...ad.dimensions.ACCUMULATION,
+            activationEffect: 'ACTIVATES'
+          }
+        }
+      },
+      {
+        ...pd,
+        dimensions: {
+          ...pd.dimensions,
+          ACCUMULATION: {
+            ...pd.dimensions.ACCUMULATION,
+            activationEffect: 'ACTIVATES'
+          }
+        }
+      }
+    ];
+
+    const result = evaluateWealthReasoningHierarchy({
+      evidence: [],
+      perPlanetDashaAssessments: assessments,
+      relationshipAssessment: assessDashaLordRelationship({
+        mdPlanet: String(Planet.JUPITER),
+        adPlanet: String(Planet.SATURN),
+        mdLordHouse: 1,
+        adLordHouse: 5,
+        positionCompleteness: 'COMPLETE',
+        sourceEvidenceIds: []
+      })
+    });
+
+    expect(result.dimensionResults.ACCUMULATION.dashaHierarchy.finalEffect)
+      .toBe('PARTIALLY_ACTIVATES');
+    expect(result.dimensionResults.ACCUMULATION.dashaHierarchy.md.evidenceIds)
+      .toEqual(['SOURCE_MAHADASHA']);
+    expect(result.dimensionResults.ACCUMULATION.dashaHierarchy.ad.evidenceIds)
+      .toEqual(['SOURCE_ANTARDASHA']);
+    for (const dimension of ['GAINS', 'FORTUNE', 'SPECULATION'] as const) {
+      expect(result.dimensionResults[dimension].dashaHierarchy.md.effect)
+        .toBe('INSUFFICIENT_DATA');
+      expect(result.dimensionResults[dimension].dashaHierarchy.ad.effect)
+        .toBe('INSUFFICIENT_DATA');
+      expect(result.dimensionResults[dimension].dashaHierarchy.finalEffect).toBeNull();
+      expect(result.dimensionResults[dimension].dashaHierarchy.md.evidenceIds).toEqual([]);
+      expect(result.dimensionResults[dimension].dashaHierarchy.ad.evidenceIds).toEqual([]);
+    }
   });
 
   it('marks omitted per-planet assessments when using the compatibility baseline', () => {

@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as careerThemeModule from '../../engine/themeInterpretation/themeInterpretation';
 import * as wealthThemeModule from '../../engine/themeInterpretation/wealthThemeInterpretation';
+import * as canonicalCareerEvidenceMapperModule from '../career/canonicalCareerEvidenceMapper';
+import * as wealthEvidenceProducerModule from '../wealth/wealthEvidenceProducer';
 import { calculateHoroscope } from '../../engine/astroEngine';
 import { CANONICAL_BIRTH_DETAILS } from '../../test/fixtures/canonicalChart';
 import { createAnalysisContext } from '../../core/analysis/analysisContextFactory';
@@ -222,6 +224,101 @@ describe('canonical interpretation independence from legacy theme outputs', () =
     } finally {
       careerThemeSpy.mockRestore();
       wealthThemeSpy.mockRestore();
+    }
+  });
+
+  it('keeps Career and Wealth outputs independent when only the other domain evidence changes', async () => {
+    const horoscope = calculateHoroscope(CANONICAL_BIRTH_DETAILS);
+    const context = createAnalysisContext({ asOf: FIXED_AS_OF, methodology });
+    const baseline = await runLifeAnalysisProduct({
+      horoscope,
+      context,
+      includeAiExplanation: false
+    });
+    expect(baseline.status).not.toBe('ERROR');
+
+    const selection = resolveValidSelection(baseline.temporalState?.dashaInterpretation);
+    const baselineOutputs = projectCanonicalOutputs(baseline, horoscope, context, selection);
+
+    const originalCareerMapper =
+      canonicalCareerEvidenceMapperModule.mapCanonicalCareerEvidence;
+    const careerEvidenceSpy = vi.spyOn(
+      canonicalCareerEvidenceMapperModule,
+      'mapCanonicalCareerEvidence'
+    ).mockImplementation((input) => {
+      const mapped = originalCareerMapper(input);
+      const [first, ...remaining] = mapped.evidence;
+      if (!first) throw new Error('Expected canonical Career evidence for isolation fixture');
+      return {
+        ...mapped,
+        evidence: Object.freeze([
+          { ...first, statement: `${first.statement} Career-only fixture change` },
+          ...remaining
+        ])
+      };
+    });
+
+    try {
+      const careerChanged = await runLifeAnalysisProduct({
+        horoscope,
+        context,
+        includeAiExplanation: false
+      });
+      expect(careerChanged.status).not.toBe('ERROR');
+      const careerChangedOutputs = projectCanonicalOutputs(
+        careerChanged,
+        horoscope,
+        context,
+        selection
+      );
+      expect(careerChangedOutputs.careerEvidence).not.toEqual(baselineOutputs.careerEvidence);
+      expect(careerChangedOutputs.wealthEvidence).toEqual(baselineOutputs.wealthEvidence);
+      expect(careerChangedOutputs.wealthConclusionData)
+        .toEqual(baselineOutputs.wealthConclusionData);
+      expect(careerChangedOutputs.cw05Wealth).toEqual(baselineOutputs.cw05Wealth);
+      expect(careerChangedOutputs.aiCanonical.wealth).toEqual(baselineOutputs.aiCanonical.wealth);
+    } finally {
+      careerEvidenceSpy.mockRestore();
+    }
+
+    const originalWealthProducer = wealthEvidenceProducerModule.produceWealthDomainEvidence;
+    const wealthEvidenceSpy = vi.spyOn(
+      wealthEvidenceProducerModule,
+      'produceWealthDomainEvidence'
+    ).mockImplementation((input) => {
+      const produced = originalWealthProducer(input);
+      const [first, ...remaining] = produced.evidence;
+      if (!first) throw new Error('Expected canonical Wealth evidence for isolation fixture');
+      return {
+        ...produced,
+        evidence: Object.freeze([
+          { ...first, statement: `${first.statement} Wealth-only fixture change` },
+          ...remaining
+        ])
+      };
+    });
+
+    try {
+      const wealthChanged = await runLifeAnalysisProduct({
+        horoscope,
+        context,
+        includeAiExplanation: false
+      });
+      expect(wealthChanged.status).not.toBe('ERROR');
+      const wealthChangedOutputs = projectCanonicalOutputs(
+        wealthChanged,
+        horoscope,
+        context,
+        selection
+      );
+      expect(wealthChangedOutputs.wealthEvidence).not.toEqual(baselineOutputs.wealthEvidence);
+      expect(wealthChangedOutputs.careerEvidence).toEqual(baselineOutputs.careerEvidence);
+      expect(wealthChangedOutputs.careerConclusionData)
+        .toEqual(baselineOutputs.careerConclusionData);
+      expect(wealthChangedOutputs.c11Career).toEqual(baselineOutputs.c11Career);
+      expect(wealthChangedOutputs.aiCanonical.career).toEqual(baselineOutputs.aiCanonical.career);
+    } finally {
+      wealthEvidenceSpy.mockRestore();
     }
   });
 });

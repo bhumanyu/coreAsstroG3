@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as wealthEvidenceProducerModule from './wealthEvidenceProducer';
+import * as wealthReasoningHierarchyModule from './wealthReasoningHierarchy';
+import * as wealthPerPlanetDashaAdapterModule from '../../engine/themeInterpretation/wealthPerPlanetDasha/wealthPerPlanetDashaAdapter';
 import { calculateHoroscope } from '../../engine/astroEngine';
 import { interpretWealthTheme } from '../../engine/themeInterpretation/wealthThemeInterpretation';
 import {
@@ -150,6 +152,39 @@ describe('WealthDomainInterpreterV2', () => {
     const temporalState = resolveAnalysisTemporalState(targetHoroscope, context);
     return { context, temporalState };
   }
+
+  it('passes an explicitly empty canonical assessment list without enabling the legacy baseline', () => {
+    const adapterSpy = vi.spyOn(
+      wealthPerPlanetDashaAdapterModule,
+      'evaluateWealthPerPlanetDashaFromContext'
+    ).mockReturnValue({
+      assessments: Object.freeze([]),
+      diagnostics: Object.freeze([])
+    });
+    const originalHierarchyEvaluator =
+      wealthReasoningHierarchyModule.evaluateWealthReasoningHierarchy;
+    let receivedAssessments: readonly unknown[] | undefined;
+    let legacyBaselineUsed: boolean | undefined;
+    const hierarchySpy = vi.spyOn(
+      wealthReasoningHierarchyModule,
+      'evaluateWealthReasoningHierarchy'
+    ).mockImplementation((input) => {
+      receivedAssessments = input.perPlanetDashaAssessments;
+      const result = originalHierarchyEvaluator(input);
+      legacyBaselineUsed = result.dashaDiagnostics
+        .includes('WEALTH_DASHA_LEGACY_COMPATIBILITY_BASELINE_USED');
+      return result;
+    });
+
+    try {
+      interpretWealthV2(horoscope, makeDomainOptions());
+      expect(receivedAssessments).toEqual([]);
+      expect(legacyBaselineUsed).toBe(false);
+    } finally {
+      hierarchySpy.mockRestore();
+      adapterSpy.mockRestore();
+    }
+  });
 
   it('surfaces producer rule failures as error diagnostics', () => {
     const producer = vi.spyOn(wealthEvidenceProducerModule, 'produceWealthDomainEvidence')
