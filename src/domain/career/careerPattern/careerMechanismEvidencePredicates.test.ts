@@ -301,6 +301,20 @@ describe('career mechanism evidence predicates', () => {
     ]);
   });
 
+  it('pins planet-to-house LORD_OF attribution while lord-to-lord attribution is pending', () => {
+    const relationships = [
+      edge('LORD_OF:MARS:6', 'LORD_OF', 'PLANET:MARS', 'HOUSE:6'),
+      edge('LORD_OF:MARS:11', 'LORD_OF', 'PLANET:MARS', 'HOUSE:11')
+    ];
+    const graph = makeGraph([6, 11], relationships);
+    const pattern = makePattern([6, 11], [
+      'LORD_OF:MARS:6',
+      'LORD_OF:MARS:11'
+    ]);
+
+    expect(getEstablishedHouseSet(pattern, Planet.MARS, graph)).toEqual([6, 11]);
+  });
+
   it('accepts a hub with mixed OCCUPIES and common-lord-promoted LORD_OF edges', () => {
     const relationships = [
       edge('LORD_OF:MARS:6', 'LORD_OF', 'PLANET:MARS', 'HOUSE:6'),

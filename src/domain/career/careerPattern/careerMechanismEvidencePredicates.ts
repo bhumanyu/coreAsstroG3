@@ -164,7 +164,14 @@ export function satisfiesStarNetworkMinimum(
   return relationshipIds.size >= 2;
 }
 
-/** Return the canonical houses established by this hub, in numeric order. */
+/**
+ * Return the canonical houses established by this hub, in numeric order.
+ *
+ * @internal
+ * Attribution semantics for lord↔lord edges are PENDING OWNER DECISION — see
+ * docs/career/phase2/P2-07D-NON-DUSTHANA-MECHANISM-DECISION-REQUEST.md §Lord-to-lord attribution decision.
+ * Do not consume from resolver rules until resolved.
+ */
 export function getEstablishedHouseSet(
   pattern: CareerPattern,
   participant: Planet,

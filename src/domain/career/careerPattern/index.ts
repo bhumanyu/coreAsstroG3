@@ -39,7 +39,11 @@ export type {
 
 export * from './careerPatternIdentity';
 export * from './careerPatternPredicates';
-export * from './careerMechanismEvidencePredicates';
+export {
+    getHubEstablishingEdges,
+    satisfiesStarNetworkMinimum
+} from './careerMechanismEvidencePredicates';
+export type { HubEstablishingEdge } from './careerMechanismEvidencePredicates';
 export * from './careerPatternClassificationRules';
 export * from './careerPatternClassification';
 export * from './careerPatternProvenance';
