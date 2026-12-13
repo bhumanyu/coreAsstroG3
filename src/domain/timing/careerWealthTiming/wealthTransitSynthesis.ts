@@ -1,4 +1,4 @@
-import { Planet, type Horoscope } from '../../../types';
+import { Planet, TransitCondition, type Horoscope } from '../../../types';
 import type { ForecastContext } from '../../../core/analysis';
 import { validateForecastContext } from '../../../core/analysis';
 import { calculateTransit } from '../../../engine/transitEngine';
@@ -20,6 +20,30 @@ import {
   mapWealthDimensionTransitEffect,
   resolveWealthDimensionTransitEffect
 } from './wealthTransitRules';
+
+/**
+ * Resolves the directional valence of a structured transit condition.
+ *
+ * Only conditions with an unambiguous classical classification are mapped here.
+ * Favorable Saturn/Jupiter Moon-relative conditions (SATURN_3RD_FROM_MOON,
+ * SATURN_10TH_FROM_MOON, JUPITER_*_FROM_MOON) are intentionally left unmapped
+ * pending product sign-off; unmapped or absent conditions return undefined so
+ * callers fall through to planet-role direction logic.
+ */
+export function resolveTransitConditionDirection(
+  transitCondition: TransitCondition | undefined
+): 'SUPPORT' | 'CHALLENGE' | 'NEUTRAL' | undefined {
+  switch (transitCondition) {
+    case TransitCondition.SADE_SATI_RISING:
+    case TransitCondition.SADE_SATI_PEAK:
+    case TransitCondition.SADE_SATI_SETTING:
+    case TransitCondition.ASHTAMA_SHANI:
+    case TransitCondition.KANTAKA_SHANI:
+      return 'CHALLENGE';
+    default:
+      return undefined;
+  }
+}
 
 function getNatalMoonLongitude(horoscope: Horoscope): number | undefined {
   if (horoscope.positions?.MOON?.eclipticLongitude !== undefined) {
@@ -367,8 +391,9 @@ export function synthesizeWealthTiming(
           let direction: 'SUPPORT' | 'CHALLENGE' | 'NEUTRAL' = 'NEUTRAL';
 
           if (String(corr.type).includes('TRANSIT_CONDITION')) {
-            if (corr.reason?.toLowerCase().includes('sade sati') || corr.reason?.toLowerCase().includes('saturn over moon')) {
-              direction = 'CHALLENGE';
+            const conditionDirection = resolveTransitConditionDirection(corr.transitCondition);
+            if (conditionDirection !== undefined) {
+              direction = conditionDirection;
             } else {
               direction = (planetRole.ownsTargetHouse || planetRole.isKaraka || planetRole.ownsWealthHouse) ? 'SUPPORT' : 'NEUTRAL';
             }
