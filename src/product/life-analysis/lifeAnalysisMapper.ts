@@ -13,6 +13,11 @@ import {
 import { synthesizeCareerDashaHierarchy } from './dashaCareerHierarchy';
 import { synthesizeWealthDashaHierarchy } from './dashaWealthHierarchy';
 import { indexDashaPeriodActivations } from './dashaHierarchyUtils';
+import type { WealthDimension } from '../../domain/wealth/wealthTypes';
+import type {
+  SynthesisAxisStatus,
+  WealthDimensionFinalSynthesis
+} from '../../domain/careerWealth/finalSynthesis/careerWealthFinalSynthesisTypes';
 import type {
   LifeAnalysis,
   SharedTimingActivation
@@ -38,6 +43,67 @@ import {
   buildWealthWhyExperience
 } from './lifeAnalysisWhy';
 import { deepFreeze } from '../../ai/context/deepFreeze';
+
+const WEALTH_DASHA_AGGREGATE_DIMENSIONS = [
+  'ACCUMULATION',
+  'GAINS',
+  'FORTUNE',
+  'SPECULATION'
+] as const;
+
+const WEALTH_DASHA_AGGREGATE_RANK: Readonly<Record<string, number>> = {
+  CHALLENGE: 3,
+  MIXED: 2,
+  SUPPORT: 1,
+  NEUTRAL: 0
+};
+
+/**
+ * Explicit aggregate contract for the single domain-level "Current Dasha" badge.
+ *
+ * CW-05 wealth dasha activation is dimension-scoped
+ * (ACCUMULATION / GAINS / FORTUNE / SPECULATION); there is no canonical
+ * cross-dimension dasha verdict, so `wealthFinalSynthesis.activationStatus`
+ * must not be projected as a universal badge. This aggregate reports the
+ * most cautionary resolved dimension status (worst-of):
+ *
+ *   CHALLENGE > MIXED > SUPPORT > NEUTRAL
+ *
+ * Dimensions whose activationStatus is INSUFFICIENT_DATA abstain — missing
+ * evidence is not negative evidence. If every dimension is unresolved the
+ * aggregate is INSUFFICIENT_DATA; if the synthesis itself is absent the
+ * mapper emits UNAVAILABLE instead of any legacy value.
+ */
+function aggregateWealthDashaActivationStatus(
+  dimensions?: Readonly<
+    Record<WealthDimension, WealthDimensionFinalSynthesis>
+  >
+): SynthesisAxisStatus | undefined {
+  if (!dimensions) {
+    return undefined;
+  }
+
+  let aggregate: SynthesisAxisStatus = 'INSUFFICIENT_DATA';
+
+  for (const dim of WEALTH_DASHA_AGGREGATE_DIMENSIONS) {
+    const status = dimensions[dim]?.activationStatus;
+    if (
+      status === undefined ||
+      status === 'INSUFFICIENT_DATA' ||
+      !(status in WEALTH_DASHA_AGGREGATE_RANK)
+    ) {
+      continue;
+    }
+    if (
+      aggregate === 'INSUFFICIENT_DATA' ||
+      WEALTH_DASHA_AGGREGATE_RANK[status] > WEALTH_DASHA_AGGREGATE_RANK[aggregate]
+    ) {
+      aggregate = status;
+    }
+  }
+
+  return aggregate;
+}
 
 function formatSharedTimingTitle(st: SharedTimingActivation): string {
   if (st.source === 'DASHA') {
@@ -138,13 +204,22 @@ export function buildLifeAnalysisViewModel(
       careerD10Varga?.relationship ??
       careerConclusionData?.d10Relationship ??
       'UNAVAILABLE',
-    currentDashaEffect: career.dashaActivation.effect,
+    // CW-05 guardrail-resolved activation axis; the legacy CW-01
+    // interpretation.dashaActivation.effect is internal diagnostic data only
+    // and must not reach the user-facing badge.
+    currentDashaEffect:
+      careerConclusionData?.careerFinalSynthesis?.activationStatus ??
+      'UNAVAILABLE',
     currentTransitEffect: career.transitTrigger.effect,
     currentActivation: careerConclusionData?.currentActivation,
     currentPressure: careerConclusionData?.currentPressure,
     dominantManifestations: careerConclusionData?.dominantManifestations,
     headline: careerConclusionData?.headline,
-    statement: career.conclusion.statement,
+    // Canonical C11 statement is authoritative for Career conclusions; the
+    // legacy dashaActivation.statement is never a conclusion source.
+    statement:
+      careerConclusionData?.canonicalCareerFinalSynthesis?.statement ??
+      career.conclusion.statement,
     timing: careerTiming,
     currentTimingEffect: deriveCareerTimingEffect(careerTiming),
     manifestationSynthesis: careerConclusionData?.careerManifestationSynthesis,
@@ -179,7 +254,14 @@ export function buildLifeAnalysisViewModel(
     natalPromise: wealth.natalPromise.strength,
     d2Relationship: 'UNAVAILABLE',
     d2AvailabilityReason: 'D2 calculation and interpretation have not passed independent validation; D2 remains unavailable.',
-    currentDashaEffect: wealth.dashaActivation.effect,
+    // Wealth dasha activation is dimension-scoped in CW-05; the badge uses the
+    // documented worst-of aggregate over resolved dimension statuses rather
+    // than the legacy interpretation.dashaActivation.effect or the
+    // accumulation-only top-level activationStatus.
+    currentDashaEffect:
+      aggregateWealthDashaActivationStatus(
+        wealthConclusionData?.wealthFinalSynthesis?.dimensions
+      ) ?? 'UNAVAILABLE',
     currentTransitEffect: wealth.transitTrigger.effect,
     overallStatus: wealthConclusionData?.overallStatus ?? 'UNAVAILABLE',
     accumulationStatus: wealthConclusionData?.accumulationStatus ?? 'UNAVAILABLE',

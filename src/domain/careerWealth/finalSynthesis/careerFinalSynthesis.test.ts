@@ -995,4 +995,85 @@ describe('synthesizeCareerFinal (CW-05)', () => {
       expect(result.confidence).toBe('HIGH');
     });
   });
+
+  describe('CW-05E Guardrail-Resolved Evidence Counting', () => {
+    const baseTiming: CareerTimingSynthesis = {
+      natalPromise: 'STRONG',
+      dashaEffect: 'SUPPORTS',
+      transitEffect: 'SUPPORTS',
+      overallEffect: 'ACTIVATES',
+      confidence: 0.9,
+      factors: [],
+      summary: 'Timing activates'
+    };
+
+    const baseD10 = [
+      createDomainEvidence({
+        id: 'D10-1',
+        ruleId: 'D10-R-1',
+        sourceType: 'VARGA',
+        domain: 'CAREER',
+        role: 'CONFIRMATION',
+        phase: 'VARGA_CONFIRMATION',
+        polarity: 'SUPPORTING',
+        strength: 'STRONG',
+        statement: 'D10 confirms',
+        priority: 1
+      })
+    ];
+
+    it('does not count Dasha as an evidence source when the flattened combinedEffect is stale', () => {
+      // combinedEffect claims SUPPORTS, but canonical MD/AD/PD recompute to
+      // INSUFFICIENT_DATA — the guardrail-resolved effect is authoritative.
+      const dasha = createMockCareerDashaSynthesis({
+        combinedEffect: 'SUPPORTS',
+        combinedConfidence: 'HIGH',
+        combinedScore: 2.0,
+        mdEffect: 'INSUFFICIENT_DATA',
+        adEffect: 'INSUFFICIENT_DATA',
+        pdEffect: 'INSUFFICIENT_DATA'
+      });
+
+      const result = synthesizeCareerFinal({
+        natalPromise: 'STRONG',
+        natalEvidenceIds: ['NATAL-1'],
+        dashaSynthesis: dasha,
+        timingSynthesis: baseTiming,
+        d10Synthesis: baseD10,
+        d10Relationship: 'CONFIRMS',
+        manifestationSynthesis: []
+      });
+
+      expect(result.dashaEffect).toBe('INSUFFICIENT_DATA');
+      expect(result.activationStatus).toBe('INSUFFICIENT_DATA');
+      // Natal (1) + Timing (1) + D10 (1) = 3 sources; Dasha must NOT add a
+      // fourth source from the stale flattened value (which would yield HIGH).
+      expect(result.confidenceBreakdown?.evidenceCoverage).toBe('MEDIUM');
+    });
+
+    it('counts Dasha as an evidence source when the guardrail recomputes a resolved effect despite an INSUFFICIENT_DATA flattened value', () => {
+      const dasha = createMockCareerDashaSynthesis({
+        combinedEffect: 'INSUFFICIENT_DATA', // stale flattened value
+        combinedConfidence: 'HIGH',
+        combinedScore: 2.0,
+        mdEffect: 'SUPPORTS',
+        adEffect: 'SUPPORTS',
+        pdEffect: 'SUPPORTS'
+      });
+
+      const result = synthesizeCareerFinal({
+        natalPromise: 'STRONG',
+        natalEvidenceIds: ['NATAL-1'],
+        dashaSynthesis: dasha,
+        timingSynthesis: baseTiming,
+        d10Synthesis: baseD10,
+        d10Relationship: 'CONFIRMS',
+        manifestationSynthesis: []
+      });
+
+      expect(result.dashaEffect).not.toBe('INSUFFICIENT_DATA');
+      // Natal (1) + Dasha (1) + Timing (1) + D10 (1) = 4 sources => HIGH coverage
+      expect(result.confidenceBreakdown?.evidenceCoverage).toBe('HIGH');
+    });
+  });
 });

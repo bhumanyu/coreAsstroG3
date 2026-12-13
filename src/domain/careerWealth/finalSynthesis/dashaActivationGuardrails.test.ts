@@ -250,4 +250,88 @@ describe('dashaActivationGuardrails (CW-05 boundary)', () => {
     expect(Object.isFrozen(result.hierarchy?.ad)).toBe(true);
     expect(Object.isFrozen(result.hierarchy?.pd)).toBe(true);
   });
+
+  describe('hierarchy-inconsistency policy', () => {
+    it('inconsistent hierarchy roles: effect preserved, confidence capped at LOW, diagnostic present', () => {
+      const dasha = createMockCareerDashaSynthesis({
+        mdPlanet: Planet.JUPITER,
+        adPlanet: Planet.SUN,
+        pdPlanet: Planet.MARS,
+        mdEffect: 'SUPPORTS',
+        adEffect: 'SUPPORTS',
+        pdEffect: 'SUPPORTS',
+        combinedEffect: 'SUPPORTS',
+        combinedConfidence: 'HIGH',
+        combinedScore: 2.0
+      });
+
+      // Intentionally testing runtime-corruption of hierarchy roles
+      const corruptedDasha = {
+        ...dasha,
+        combined: {
+          ...dasha.combined,
+          hierarchy: {
+            mdRole: 'MODIFIER',
+            adRole: 'PRIMARY',
+            pdRole: 'REFINEMENT'
+          }
+        }
+      } as unknown as CareerDashaSynthesis;
+
+      const result = resolveDashaActivationGuardrail(corruptedDasha);
+
+      // Recomputed effect remains authoritative and is NOT blocked
+      expect(result.effect).toBe('SUPPORTS');
+      expect(result.status).toBe('SUPPORT');
+      // Confidence is capped at LOW
+      expect(result.confidence).toBe('LOW');
+      // Diagnostic code surfaced
+      expect(result.diagnosticCodes).toContain('CW05_DASHA_HIERARCHY_ROLES_INCONSISTENT');
+      expect(result.diagnosticCodes).not.toContain('CW05_DASHA_EFFECT_INCONSISTENT');
+      expect(result.hierarchyConsistent).toBe(false);
+    });
+
+    it('inconsistent flattened combinedEffect: effect recomputed, confidence capped, effect diagnostic present', () => {
+      const dasha = createMockCareerDashaSynthesis({
+        mdPlanet: Planet.SATURN,
+        adPlanet: Planet.MARS,
+        pdPlanet: Planet.RAHU,
+        mdEffect: 'CHALLENGES',
+        adEffect: 'CHALLENGES',
+        pdEffect: 'CHALLENGES',
+        combinedEffect: 'SUPPORTS', // stale flattened value
+        combinedConfidence: 'HIGH',
+        combinedScore: -2.0
+      });
+
+      const result = resolveDashaActivationGuardrail(dasha);
+
+      expect(result.effect).toBe('CHALLENGES');
+      expect(result.status).toBe('CHALLENGE');
+      expect(result.confidence).toBe('LOW');
+      expect(result.diagnosticCodes).toContain('CW05_DASHA_EFFECT_INCONSISTENT');
+      expect(result.diagnosticCodes).not.toContain('CW05_DASHA_HIERARCHY_ROLES_INCONSISTENT');
+    });
+
+    it('consistent hierarchy: confidence and diagnostics unchanged', () => {
+      const dasha = createMockCareerDashaSynthesis({
+        mdPlanet: Planet.JUPITER,
+        adPlanet: Planet.SUN,
+        pdPlanet: Planet.MARS,
+        mdEffect: 'SUPPORTS',
+        adEffect: 'SUPPORTS',
+        pdEffect: 'SUPPORTS',
+        combinedEffect: 'SUPPORTS',
+        combinedConfidence: 'HIGH',
+        combinedScore: 2.0
+      });
+
+      const result = resolveDashaActivationGuardrail(dasha);
+
+      expect(result.hierarchyConsistent).toBe(true);
+      expect(result.effect).toBe('SUPPORTS');
+      expect(result.confidence).toBe('HIGH');
+      expect(result.diagnosticCodes).toEqual([]);
+    });
+  });
 });

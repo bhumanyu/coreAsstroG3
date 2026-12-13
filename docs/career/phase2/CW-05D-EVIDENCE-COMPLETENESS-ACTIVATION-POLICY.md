@@ -228,3 +228,28 @@ intended semantic correction, not a gate bypass.
 - Canonical resolvers only — no duplicate aspect/drishti implementations.
 - `natalGrahaDrishti` is the only aspect source for C5/C6; `grahaDrishti`
   remains legacy and unused.
+
+## 10. Hierarchy-inconsistency policy (addendum)
+
+`resolveDashaActivationGuardrail` (`dashaActivationGuardrails.ts`) recomputes
+the activation effect from the canonical MD/AD/PD inputs via CW-02
+`resolveCombinedCareerDashaEffect` rather than trusting the flattened
+`combined.combinedEffect` or the declared hierarchy roles. The explicit
+policy when `hierarchyConsistent === false` (either the recomputed effect
+disagrees with `combinedEffect`, or the MD/AD/PD roles are not the canonical
+PRIMARY/MODIFIER/REFINEMENT):
+
+- **Effect stays authoritative.** The recomputed effect is retained; it is
+  derived from canonical inputs, not from the inconsistent metadata.
+- **Confidence is capped at `LOW`.** A defined `combinedConfidence` is
+  downgraded to `LOW` whenever the hierarchy is inconsistent.
+- **Diagnostics are surfaced.** `diagnosticCodes` carries
+  `CW05_DASHA_EFFECT_INCONSISTENT` and/or
+  `CW05_DASHA_HIERARCHY_ROLES_INCONSISTENT`, and the summary retains the
+  "CW-05 recomputed the activation" annotation.
+- **Activation is not blocked.** Inconsistency qualifies confidence; it does
+  not veto the resolved effect.
+
+Evidence-source counting follows the same rule: Dasha contributes to
+`evidenceSourceCount` only when the guardrail-resolved effect is defined and
+not `INSUFFICIENT_DATA` — never from the flattened `combinedEffect`.

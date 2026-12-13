@@ -338,4 +338,162 @@ describe('lifeAnalysisMapper & CW-04 View Models', () => {
     expect(screen.getByText('Fortune experiences mixed dasha activation.')).toBeInTheDocument();
     expect(screen.getByText('Speculative investments lack natal backing.')).toBeInTheDocument();
   });
+
+  it('maps career currentDashaEffect from the CW-05 guardrail result, never the legacy dashaActivation', () => {
+    const careerInterp: DomainInterpretation = createDomainInterpretation({
+      domain: 'CAREER',
+      natalPromise: createNatalPromise({ strength: 'STRONG', statement: 'Strong career promise' }),
+      // Legacy CW-01 activation claims ACTIVATES — must not reach the view model
+      dashaActivation: createDashaActivation({ effect: 'ACTIVATES', statement: 'Legacy dasha activates' }),
+      transitTrigger: createTransitTrigger({ effect: 'TRIGGER', statement: 'Jupiter triggers' }),
+      vargaConfirmations: [],
+      manifestations: [],
+      conflicts: [],
+      conclusion: createDomainConclusion({ strength: 'STRONG', confidence: 'HIGH', statement: 'Fallback conclusion' }),
+      conclusionData: {
+        careerFinalSynthesis: {
+          activationStatus: 'INSUFFICIENT_DATA',
+          dashaEffect: 'INSUFFICIENT_DATA',
+          summary: 'CW-05 synthesis summary'
+        } as any,
+        canonicalCareerFinalSynthesis: {
+          statement: 'Canonical C11 career statement'
+        } as any
+      }
+    });
+
+    const wealthInterp: DomainInterpretation = createDomainInterpretation({
+      domain: 'WEALTH',
+      natalPromise: createNatalPromise({ strength: 'STRONG', statement: 'Strong wealth promise' }),
+      dashaActivation: createDashaActivation({ domain: 'WEALTH', effect: 'INSUFFICIENT_DATA' }),
+      transitTrigger: createTransitTrigger({ domain: 'WEALTH', effect: 'NO_MATERIAL_TRIGGER' }),
+      vargaConfirmations: [],
+      manifestations: [],
+      conflicts: [],
+      conclusion: createDomainConclusion({ strength: 'STRONG', confidence: 'HIGH', statement: 'Strong wealth' })
+    });
+
+    const analysis = buildLifeAnalysis([careerInterp, wealthInterp]);
+    const viewModel = buildLifeAnalysisViewModel(analysis, careerInterp, wealthInterp, []);
+
+    expect(viewModel.careerDetail?.currentDashaEffect).toBe('INSUFFICIENT_DATA');
+    expect(viewModel.careerDetail?.currentDashaEffect).not.toBe('ACTIVATES');
+    // Conclusion statement comes from the canonical synthesis, not dashaActivation.statement
+    expect(viewModel.careerDetail?.statement).toBe('Canonical C11 career statement');
+    expect(viewModel.careerDetail?.statement).not.toBe('Legacy dasha activates');
+  });
+
+  it('maps career currentDashaEffect to UNAVAILABLE when no CW-05 synthesis exists', () => {
+    const careerInterp: DomainInterpretation = createDomainInterpretation({
+      domain: 'CAREER',
+      natalPromise: createNatalPromise({ strength: 'STRONG', statement: 'Strong career promise' }),
+      dashaActivation: createDashaActivation({ effect: 'ACTIVATES', statement: 'Legacy dasha activates' }),
+      transitTrigger: createTransitTrigger({ effect: 'TRIGGER', statement: 'Jupiter triggers' }),
+      vargaConfirmations: [],
+      manifestations: [],
+      conflicts: [],
+      conclusion: createDomainConclusion({ strength: 'STRONG', confidence: 'HIGH', statement: 'Strong career' })
+    });
+
+    const wealthInterp: DomainInterpretation = createDomainInterpretation({
+      domain: 'WEALTH',
+      natalPromise: createNatalPromise({ strength: 'STRONG', statement: 'Strong wealth promise' }),
+      dashaActivation: createDashaActivation({ domain: 'WEALTH', effect: 'INSUFFICIENT_DATA' }),
+      transitTrigger: createTransitTrigger({ domain: 'WEALTH', effect: 'NO_MATERIAL_TRIGGER' }),
+      vargaConfirmations: [],
+      manifestations: [],
+      conflicts: [],
+      conclusion: createDomainConclusion({ strength: 'STRONG', confidence: 'HIGH', statement: 'Strong wealth' })
+    });
+
+    const analysis = buildLifeAnalysis([careerInterp, wealthInterp]);
+    const viewModel = buildLifeAnalysisViewModel(analysis, careerInterp, wealthInterp, []);
+
+    expect(viewModel.careerDetail?.currentDashaEffect).toBe('UNAVAILABLE');
+    expect(viewModel.careerDetail?.currentDashaEffect).not.toBe('ACTIVATES');
+  });
+
+  it('maps wealth currentDashaEffect via the documented worst-of dimension aggregate, never the legacy dashaActivation', () => {
+    const careerInterp: DomainInterpretation = createDomainInterpretation({
+      domain: 'CAREER',
+      natalPromise: createNatalPromise({ strength: 'STRONG', statement: 'Strong career promise' }),
+      dashaActivation: createDashaActivation({ effect: 'INSUFFICIENT_DATA' }),
+      transitTrigger: createTransitTrigger({ effect: 'NO_MATERIAL_TRIGGER' }),
+      vargaConfirmations: [],
+      manifestations: [],
+      conflicts: [],
+      conclusion: createDomainConclusion({ strength: 'STRONG', confidence: 'HIGH', statement: 'Strong career' })
+    });
+
+    const wealthInterp: DomainInterpretation = createDomainInterpretation({
+      domain: 'WEALTH',
+      natalPromise: createNatalPromise({ strength: 'STRONG', statement: 'Strong wealth promise' }),
+      // Legacy CW-01 activation claims ACTIVATES — must not reach the badge
+      dashaActivation: createDashaActivation({ domain: 'WEALTH', effect: 'ACTIVATES', statement: 'Jupiter activates' }),
+      transitTrigger: createTransitTrigger({ domain: 'WEALTH', effect: 'NO_MATERIAL_TRIGGER' }),
+      vargaConfirmations: [],
+      manifestations: [],
+      conflicts: [],
+      conclusion: createDomainConclusion({ strength: 'STRONG', confidence: 'HIGH', statement: 'Strong wealth' }),
+      conclusionData: {
+        ...mockWealthConclusionData,
+        wealthFinalSynthesis: {
+          dimensions: {
+            ACCUMULATION: { activationStatus: 'SUPPORT' },
+            GAINS: { activationStatus: 'INSUFFICIENT_DATA' },
+            FORTUNE: { activationStatus: 'CHALLENGE' },
+            SPECULATION: { activationStatus: 'NEUTRAL' }
+          }
+        } as any
+      }
+    });
+
+    const analysis = buildLifeAnalysis([careerInterp, wealthInterp]);
+    const viewModel = buildLifeAnalysisViewModel(analysis, careerInterp, wealthInterp, []);
+
+    // Worst-of aggregate across resolved dimensions: CHALLENGE wins
+    expect(viewModel.wealthDetail?.currentDashaEffect).toBe('CHALLENGE');
+    expect(viewModel.wealthDetail?.currentDashaEffect).not.toBe('ACTIVATES');
+  });
+
+  it('maps wealth currentDashaEffect to INSUFFICIENT_DATA when all dimensions are unresolved', () => {
+    const careerInterp: DomainInterpretation = createDomainInterpretation({
+      domain: 'CAREER',
+      natalPromise: createNatalPromise({ strength: 'STRONG', statement: 'Strong career promise' }),
+      dashaActivation: createDashaActivation({ effect: 'INSUFFICIENT_DATA' }),
+      transitTrigger: createTransitTrigger({ effect: 'NO_MATERIAL_TRIGGER' }),
+      vargaConfirmations: [],
+      manifestations: [],
+      conflicts: [],
+      conclusion: createDomainConclusion({ strength: 'STRONG', confidence: 'HIGH', statement: 'Strong career' })
+    });
+
+    const wealthInterp: DomainInterpretation = createDomainInterpretation({
+      domain: 'WEALTH',
+      natalPromise: createNatalPromise({ strength: 'STRONG', statement: 'Strong wealth promise' }),
+      dashaActivation: createDashaActivation({ domain: 'WEALTH', effect: 'ACTIVATES' }),
+      transitTrigger: createTransitTrigger({ domain: 'WEALTH', effect: 'NO_MATERIAL_TRIGGER' }),
+      vargaConfirmations: [],
+      manifestations: [],
+      conflicts: [],
+      conclusion: createDomainConclusion({ strength: 'STRONG', confidence: 'HIGH', statement: 'Strong wealth' }),
+      conclusionData: {
+        ...mockWealthConclusionData,
+        wealthFinalSynthesis: {
+          dimensions: {
+            ACCUMULATION: { activationStatus: 'INSUFFICIENT_DATA' },
+            GAINS: { activationStatus: 'INSUFFICIENT_DATA' },
+            FORTUNE: { activationStatus: 'INSUFFICIENT_DATA' },
+            SPECULATION: { activationStatus: 'INSUFFICIENT_DATA' }
+          }
+        } as any
+      }
+    });
+
+    const analysis = buildLifeAnalysis([careerInterp, wealthInterp]);
+    const viewModel = buildLifeAnalysisViewModel(analysis, careerInterp, wealthInterp, []);
+
+    expect(viewModel.wealthDetail?.currentDashaEffect).toBe('INSUFFICIENT_DATA');
+    expect(viewModel.wealthDetail?.currentDashaEffect).not.toBe('ACTIVATES');
+  });
 });

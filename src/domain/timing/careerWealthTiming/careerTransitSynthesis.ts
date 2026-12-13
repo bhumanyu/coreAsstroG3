@@ -40,8 +40,8 @@ function getNatalAscendantLongitude(horoscope: Horoscope): number | undefined {
   if (horoscope.ascendant?.longitude !== undefined) {
     return horoscope.ascendant.longitude;
   }
-  if (horoscope.rasiChart?.ascendantDegree !== undefined) {
-    return horoscope.rasiChart.ascendantDegree;
+  if (horoscope.rasiChart?.ascendantLongitude !== undefined) {
+    return horoscope.rasiChart.ascendantLongitude;
   }
   return undefined;
 }
