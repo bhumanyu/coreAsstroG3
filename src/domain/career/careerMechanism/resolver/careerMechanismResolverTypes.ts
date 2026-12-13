@@ -7,6 +7,7 @@ import type {
   CareerMechanismEvidence,
   CareerMechanismEvidenceSource,
   CareerMechanismPathway,
+  ParticipantId,
   CareerMechanismType
 } from '../careerMechanismTypes';
 
@@ -82,6 +83,16 @@ export interface CareerMechanismResolutionInput {
 }
 
 /**
+ * Candidate output with optional participant-scoped structural provenance.
+ */
+export interface CareerMechanismCandidateContribution {
+  readonly mechanismType: CareerMechanismType;
+  readonly participantId?: ParticipantId;
+  readonly houseIds?: readonly number[];
+  readonly relationshipIds?: readonly string[];
+}
+
+/**
  * Mechanism resolution rule.
  * Defines a rule that can apply to a pattern and resolve mechanism types.
  *
@@ -104,6 +115,13 @@ export interface CareerMechanismResolutionRule {
    * Returns an array of mechanism types (must all be valid registry types).
    */
   resolve(input: CareerMechanismResolutionInput): readonly CareerMechanismType[];
+
+  /**
+   * Optional candidate-level outputs for rules whose provenance is scoped per participant.
+   */
+  resolveCandidates?(
+    input: CareerMechanismResolutionInput
+  ): readonly CareerMechanismCandidateContribution[];
 }
 
 /**

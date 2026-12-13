@@ -1,8 +1,17 @@
 import type { CareerMechanismType } from '../careerMechanismTypes';
 import type {
   CareerMechanismResolutionInput,
-  CareerMechanismResolutionRule
+  CareerMechanismResolutionRule,
+  CareerMechanismCandidateContribution
 } from './careerMechanismResolverTypes';
+import type { ParticipantId } from '../careerMechanismTypes';
+import { classifyCareerHouse } from '../../careerTypes';
+import {
+  getEstablishedHouseSet,
+  getHubEstablishingEdges,
+  satisfiesStarNetworkMinimum
+} from '../../careerPattern/careerMechanismEvidencePredicates';
+import { createParticipantId } from '../../careerParticipantRoles/participantRoleUtils';
 import {
   hasDirectedHouseRelationship,
   hasCommonLordRelationship,
@@ -15,11 +24,11 @@ import {
  * P2-07D Career Mechanism Resolver Rules
  *
  * This module defines the resolution rules that map pattern structural facts to
- * mechanism types. Per spec §25: only proven mappings initially, based on
- * dusthana transformation patterns (8↔10, 12↔10, composite 8-12-10).
+ * mechanism types. Per spec §25, rules use approved structural mappings:
+ * dusthana transformations and CAREER_HOUSE_NETWORK.
  *
- * No speculative rules for Kendra-Trikona/Parivartana until their P2-06
- * evidence contract is stable.
+ * Other family rules remain deferred until their P2-06 evidence contracts
+ * and mechanism mappings are approved.
  *
  * BOUNDARY ENFORCEMENT: This module must NOT import from:
  * - careerDasha
@@ -63,6 +72,109 @@ const MECHANISMS_12_TO_10: readonly CareerMechanismType[] = Object.freeze([
 const MECHANISMS_COMPOSITE_8_12_10: readonly CareerMechanismType[] = Object.freeze([
   ...new Set([...MECHANISMS_8_TO_10, ...MECHANISMS_12_TO_10])
 ]);
+
+const CAREER_HOUSE_NETWORK_SUPPORTING_TYPES = [
+  'SERVICE_EMPLOYMENT',
+  'COMPETITION',
+  'WORK_ENVIRONMENT',
+  'ADMINISTRATIVE_FOUNDATION',
+  'STABILITY'
+] as const satisfies readonly CareerMechanismType[];
+
+const CAREER_HOUSE_NETWORK_CHALLENGING_TYPES = [
+  'TRANSFORMATION',
+  'CRISIS_MANAGEMENT',
+  'RESEARCH',
+  'INVESTIGATION',
+  'ISOLATED_ENVIRONMENT',
+  'EXPENDITURE'
+] as const satisfies readonly CareerMechanismType[];
+
+function getCareerHouseNetworkContributions(
+  input: CareerMechanismResolutionInput
+): readonly CareerMechanismCandidateContribution[] {
+  const { pattern } = input;
+  if (
+    pattern.family !== 'CAREER_HOUSE_NETWORK' ||
+    pattern.classification !== 'CAREER_HOUSE_NETWORK' ||
+    pattern.topology !== 'STAR'
+  ) {
+    return [];
+  }
+
+  const networkIds = new Set(pattern.networkIds);
+  const networks = input.networks.filter(network =>
+    networkIds.has(network.networkId) && network.topology === 'STAR'
+  );
+  const contributions = new Map<string, {
+    mechanismType: CareerMechanismType;
+    participantId: ParticipantId;
+    houseIds: Set<number>;
+    relationshipIds: Set<string>;
+  }>();
+
+  for (const graph of networks) {
+    const participants = [...new Set(pattern.planets)].sort();
+    for (const participant of participants) {
+      if (!satisfiesStarNetworkMinimum(pattern, participant, graph)) continue;
+
+      const establishedHouses = getEstablishedHouseSet(pattern, participant, graph);
+      if (establishedHouses.length < 2) continue;
+
+      const supportingHouses = establishedHouses.filter(
+        house => classifyCareerHouse(house) === 'SUPPORTING'
+      );
+      if (supportingHouses.length === 0) continue;
+
+      const challengingHouses = establishedHouses.filter(
+        house => classifyCareerHouse(house) === 'CHALLENGING'
+      );
+      const relationshipIds = new Set(
+        getHubEstablishingEdges(pattern, participant, graph)
+          .map(edge => edge.relationshipId)
+      );
+      const participantId = createParticipantId(participant);
+
+      const addTier = (
+        mechanismTypes: readonly CareerMechanismType[],
+        houseIds: readonly number[]
+      ): void => {
+        if (houseIds.length === 0) return;
+
+        for (const mechanismType of mechanismTypes) {
+          const key = `${mechanismType}\u0000${participantId}`;
+          const existing = contributions.get(key);
+          if (existing) {
+            houseIds.forEach(houseId => existing.houseIds.add(houseId));
+            relationshipIds.forEach(id => existing.relationshipIds.add(id));
+          } else {
+            contributions.set(key, {
+              mechanismType,
+              participantId,
+              houseIds: new Set(houseIds),
+              relationshipIds: new Set(relationshipIds)
+            });
+          }
+        }
+      };
+
+      addTier(CAREER_HOUSE_NETWORK_SUPPORTING_TYPES, supportingHouses);
+      addTier(CAREER_HOUSE_NETWORK_CHALLENGING_TYPES, challengingHouses);
+    }
+  }
+
+  return [...contributions.values()]
+    .map(contribution => ({
+      mechanismType: contribution.mechanismType,
+      participantId: contribution.participantId,
+      houseIds: [...contribution.houseIds].sort((a, b) => a - b),
+      relationshipIds: [...contribution.relationshipIds].sort()
+    }))
+    .sort((a, b) =>
+      a.mechanismType.localeCompare(b.mechanismType) ||
+      a.participantId.localeCompare(b.participantId)
+    );
+}
 
 /**
  * Helper to check if a specific house-pair relationship exists among the pattern's
@@ -214,6 +326,29 @@ const RULE_MECHANISM_PATTERN_DUSTHANA_COMPOSITE_8_12_10: CareerMechanismResoluti
 });
 
 /**
+ * Resolves approved CAREER_HOUSE_NETWORK pathways with per-tier, per-hub provenance.
+ */
+const RULE_MECHANISM_PATTERN_CAREER_HOUSE_NETWORK: CareerMechanismResolutionRule = Object.freeze({
+  ruleId: 'RULE_MECHANISM_PATTERN_CAREER_HOUSE_NETWORK',
+  pathway: 'PATTERN',
+
+  applies(input: CareerMechanismResolutionInput): boolean {
+    return getCareerHouseNetworkContributions(input).length > 0;
+  },
+
+  resolve(input: CareerMechanismResolutionInput): readonly CareerMechanismType[] {
+    return [...new Set(getCareerHouseNetworkContributions(input)
+      .map(contribution => contribution.mechanismType))];
+  },
+
+  resolveCandidates(
+    input: CareerMechanismResolutionInput
+  ): readonly CareerMechanismCandidateContribution[] {
+    return getCareerHouseNetworkContributions(input);
+  }
+});
+
+/**
  * Owner-gated implementation template for future non-dusthana family rules.
  *
  * Do not instantiate or register a family rule until that family's owner-decision
@@ -231,20 +366,19 @@ const RULE_MECHANISM_PATTERN_DUSTHANA_COMPOSITE_8_12_10: CareerMechanismResoluti
  *
  * Before activation, the family's tests must cover valid evidence, absent
  * relationships, supporting-only (LORD_OF-only) evidence, conflicting structures,
- * and input-order stability. The registry below intentionally remains limited to
- * the three proven dusthana rules; no applying-but-empty placeholder is valid.
+ * and input-order stability. No applying-but-empty placeholder is valid.
  */
 /**
  * Frozen registry of mechanism resolution rules.
  * Per spec §25: only proven mappings initially.
- * Only dusthana transformation rules are registered (8↔10, 12↔10, composite 8-12-10).
- * Kendra-Trikona and other pattern families are deferred pending domain owner confirmation
- * of mechanism-type mappings. See PBA-04 DEFERRED section in acceptance matrix.
+ * Dusthana transformation rules and the approved CAREER_HOUSE_NETWORK rule are registered.
+ * Other pattern families remain deferred pending domain owner confirmation.
  */
 export const CAREER_MECHANISM_RESOLUTION_RULES: Readonly<
   ReadonlyArray<CareerMechanismResolutionRule>
 > = Object.freeze([
   RULE_MECHANISM_PATTERN_DUSTHANA_8_10,
   RULE_MECHANISM_PATTERN_DUSTHANA_12_10,
-  RULE_MECHANISM_PATTERN_DUSTHANA_COMPOSITE_8_12_10
+  RULE_MECHANISM_PATTERN_DUSTHANA_COMPOSITE_8_12_10,
+  RULE_MECHANISM_PATTERN_CAREER_HOUSE_NETWORK
 ]);

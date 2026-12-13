@@ -11,7 +11,8 @@ import type {
 import type {
   CareerMechanismResolutionInput,
   CareerMechanismResolver,
-  PatternLevelEstablishingEvidence
+  PatternLevelEstablishingEvidence,
+  CareerMechanismCandidateContribution
 } from './careerMechanismResolverTypes';
 import { CAREER_MECHANISM_RESOLUTION_RULES } from './careerMechanismResolverRules';
 import {
@@ -36,8 +37,8 @@ const ESTABLISHING_EVIDENCE_SOURCES: ReadonlySet<CareerMechanismEvidenceSource> 
  * P2-07D Default Career Mechanism Resolver
  *
  * This module implements the default mechanism resolver that maps pattern structural
- * facts to mechanism candidates. Per spec §25: only proven mappings initially, based on
- * dusthana transformation patterns (8↔10, 12↔10, composite 8-12-10).
+ * facts to mechanism candidates using the approved dusthana and CAREER_HOUSE_NETWORK
+ * mappings.
  *
  * RESOLUTION PIPELINE:
  * 1. Validate input (pattern present, qualification gating)
@@ -110,22 +111,65 @@ export class DefaultCareerMechanismResolver implements CareerMechanismResolver {
       return applies;
     });
 
-    // (c) FlatMap resolve() results from all applicable rules
-    const allMechanismTypes = applicableRules.flatMap((rule) => rule.resolve(input));
+    // (c) Collect rule outputs and dedupe by mechanism type and scoped participant.
+    const contributions = applicableRules.flatMap(rule =>
+      rule.resolveCandidates
+        ? rule.resolveCandidates(input)
+        : rule.resolve(input).map(mechanismType => ({ mechanismType }))
+    );
+    const contributionsByKey = new Map<string, CareerMechanismCandidateContribution>();
+    for (const contribution of contributions) {
+      const key = `${contribution.mechanismType}\u0000${contribution.participantId ?? ''}`;
+      const existing = contributionsByKey.get(key);
+      if (!existing) {
+        contributionsByKey.set(key, contribution);
+        continue;
+      }
 
-    // Dedupe mechanism types preserving deterministic sort
-    const uniqueMechanismTypes = Array.from(new Set(allMechanismTypes)).sort();
+      contributionsByKey.set(key, {
+        mechanismType: contribution.mechanismType,
+        participantId: contribution.participantId,
+        ...(existing.houseIds !== undefined || contribution.houseIds !== undefined
+          ? {
+            houseIds: [...new Set([
+              ...(existing.houseIds ?? []),
+              ...(contribution.houseIds ?? [])
+            ])].sort((a, b) => a - b)
+          }
+          : {}),
+        ...(existing.relationshipIds !== undefined || contribution.relationshipIds !== undefined
+          ? {
+            relationshipIds: [...new Set([
+              ...(existing.relationshipIds ?? []),
+              ...(contribution.relationshipIds ?? [])
+            ])].sort()
+          }
+          : {})
+      });
+    }
+
+    const uniqueContributions = [...contributionsByKey.values()].sort((a, b) =>
+      a.mechanismType.localeCompare(b.mechanismType) ||
+      (a.participantId ?? '').localeCompare(b.participantId ?? '')
+    );
 
     // If no mechanism types resolved, return empty candidate set
-    if (uniqueMechanismTypes.length === 0) {
+    if (uniqueContributions.length === 0) {
       return createCareerMechanismCandidateSet(pattern.patternId, []);
     }
 
     // (d)-(e) Build candidates with evidence and provenance
     const candidates: CareerMechanismCandidate[] = [];
 
-    for (const mechanismType of uniqueMechanismTypes) {
-      const candidateId = createCareerMechanismCandidateId(pattern.patternId, mechanismType);
+    for (const contribution of uniqueContributions) {
+      const { mechanismType } = contribution;
+      const candidateKey = contribution.participantId === undefined
+        ? undefined
+        : `${mechanismType}:${contribution.participantId}`;
+      const candidateId = createCareerMechanismCandidateId(
+        pattern.patternId,
+        candidateKey ?? mechanismType
+      );
       const pathway: CareerMechanismPathway = 'PATTERN';
 
       // Build evidence for this candidate (must be built before provenance)
@@ -134,18 +178,20 @@ export class DefaultCareerMechanismResolver implements CareerMechanismResolver {
         candidateId,
         mechanismType,
         pathway,
-        input
+        input,
+        contribution
       );
 
       // Build provenance for this candidate (uses evidence IDs from built evidence)
       const provenance = this.buildCandidateProvenance(
         pattern.patternId,
         input,
-        evidence
+        evidence,
+        contribution
       );
 
       // Build explanation
-      const explanation = this.buildExplanation(mechanismType, input);
+      const explanation = this.buildExplanation(mechanismType, input, contribution);
 
       // Create candidate with accepted, rejected, and firewall-excluded establishing evidence IDs
       const candidate = createCareerMechanismCandidate(
@@ -157,7 +203,8 @@ export class DefaultCareerMechanismResolver implements CareerMechanismResolver {
         explanation,
         acceptedEstablishingEvidenceIds.length > 0 ? acceptedEstablishingEvidenceIds : undefined,
         _rejectedEstablishingEvidenceIds.length > 0 ? _rejectedEstablishingEvidenceIds : undefined,
-        _firewallExcludedEstablishingEvidenceIds.length > 0 ? _firewallExcludedEstablishingEvidenceIds : undefined
+        _firewallExcludedEstablishingEvidenceIds.length > 0 ? _firewallExcludedEstablishingEvidenceIds : undefined,
+        candidateKey
       );
 
       candidates.push(candidate);
@@ -237,7 +284,8 @@ export class DefaultCareerMechanismResolver implements CareerMechanismResolver {
     candidateId: string,
     mechanismType: CareerMechanismType,
     pathway: CareerMechanismPathway,
-    input: CareerMechanismResolutionInput
+    input: CareerMechanismResolutionInput,
+    contribution: CareerMechanismCandidateContribution
   ): readonly [readonly CareerMechanismEvidence[], readonly string[], readonly string[], readonly string[]] {
     const evidence: CareerMechanismEvidence[] = [];
     const acceptedEstablishingEvidenceIds: string[] = [];
@@ -255,8 +303,11 @@ export class DefaultCareerMechanismResolver implements CareerMechanismResolver {
     evidence.push(patternEvidence);
 
     // Add PARTICIPANT_ROLE evidence if participant roles are present
-    if (input.participantRoles.length > 0) {
-      const participantIds = input.participantRoles.map((role) => role.participantId);
+    const candidateParticipantIds = contribution.participantId === undefined
+      ? input.participantRoles.map(role => role.participantId)
+      : [contribution.participantId];
+    if (candidateParticipantIds.length > 0) {
+      const participantIds = candidateParticipantIds;
       const roleEvidence = buildCareerMechanismEvidence({
         mechanismId: candidateId,
         mechanismType,
@@ -269,7 +320,8 @@ export class DefaultCareerMechanismResolver implements CareerMechanismResolver {
     }
 
     // Add RELATIONSHIP evidence from establishing relationships
-    const establishingRelationshipIds = input.pattern.provenance.establishingRelationshipIds;
+    const establishingRelationshipIds = contribution.relationshipIds ??
+      input.pattern.provenance.establishingRelationshipIds;
     if (establishingRelationshipIds.length > 0) {
       const relationshipEvidence = buildCareerMechanismEvidence({
         mechanismId: candidateId,
@@ -292,6 +344,15 @@ export class DefaultCareerMechanismResolver implements CareerMechanismResolver {
         if (!ESTABLISHING_EVIDENCE_SOURCES.has(ev.source)) {
           // Track as firewall-excluded (distinct from validation rejection)
           firewallExcludedEstablishingEvidenceIds.push(ev.evidenceId);
+          continue;
+        }
+
+        if (
+          contribution.participantId !== undefined &&
+          (ev.relationshipIds.some(id => !establishingRelationshipIds.includes(id)) ||
+            ev.participantIds.some(id => id !== contribution.participantId))
+        ) {
+          rejectedEstablishingEvidenceIds.push(ev.evidenceId);
           continue;
         }
 
@@ -370,13 +431,17 @@ export class DefaultCareerMechanismResolver implements CareerMechanismResolver {
   private buildCandidateProvenance(
     patternId: string,
     input: CareerMechanismResolutionInput,
-    evidence: readonly CareerMechanismEvidence[]
+    evidence: readonly CareerMechanismEvidence[],
+    contribution: CareerMechanismCandidateContribution
   ): CareerMechanismProvenance {
     // Extract participant IDs from participant roles
-    const participantIds = input.participantRoles.map((role) => role.participantId);
+    const participantIds = contribution.participantId === undefined
+      ? input.participantRoles.map(role => role.participantId)
+      : [contribution.participantId];
 
     // Extract relationship IDs from pattern provenance
-    const relationshipIds = input.pattern.provenance.establishingRelationshipIds;
+    const relationshipIds = contribution.relationshipIds ??
+      input.pattern.provenance.establishingRelationshipIds;
 
     // Extract source stages from the actual evidence attached to the candidate
     const sourceStages = evidence.map((ev) => ev.source);
@@ -389,6 +454,7 @@ export class DefaultCareerMechanismResolver implements CareerMechanismResolver {
     return buildCareerMechanismProvenance({
       patternIds: [patternId],
       relationshipIds,
+      ...(contribution.houseIds === undefined ? {} : { houseIds: contribution.houseIds }),
       participantIds,
       evidenceIds,
       sourceStages
@@ -404,11 +470,12 @@ export class DefaultCareerMechanismResolver implements CareerMechanismResolver {
    */
   private buildExplanation(
     mechanismType: CareerMechanismType,
-    input: CareerMechanismResolutionInput
+    input: CareerMechanismResolutionInput,
+    contribution: CareerMechanismCandidateContribution
   ): string {
     const { pattern, qualification } = input;
 
-    const houses = pattern.houses.join(', ');
+    const houses = (contribution.houseIds ?? pattern.houses).join(', ');
     const patternName = pattern.name;
 
     return `Mechanism ${mechanismType} candidate for pattern ${patternName} (houses ${houses}). ` +

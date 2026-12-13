@@ -267,6 +267,8 @@ export interface CareerMechanismEvidence {
 export interface CareerMechanismProvenance {
   readonly patternIds: readonly string[];
   readonly relationshipIds: readonly string[];
+  /** Established houses that support this candidate, when the rule is tier-scoped. */
+  readonly houseIds?: readonly number[];
   readonly participantIds: readonly ParticipantId[];
   readonly evidenceIds: readonly string[];
   readonly sourceStages: readonly CareerMechanismSourceStage[];

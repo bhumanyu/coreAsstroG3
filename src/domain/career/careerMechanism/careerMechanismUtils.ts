@@ -194,12 +194,16 @@ export function createCareerMechanism(
   // Sort and freeze provenance arrays
   const sortedPatternIds = [...provenance.patternIds].sort();
   const sortedRelationshipIds = [...provenance.relationshipIds].sort();
+  const sortedHouseIds = provenance.houseIds === undefined
+    ? undefined
+    : [...new Set(provenance.houseIds)].sort((a, b) => a - b);
   const sortedProvenanceParticipantIds = sortParticipantIds(provenance.participantIds);
   const sortedSourceStages = [...provenance.sourceStages].sort();
 
   const rebuiltProvenance: CareerMechanismProvenance = Object.freeze({
     patternIds: Object.freeze(sortedPatternIds),
     relationshipIds: Object.freeze(sortedRelationshipIds),
+    ...(sortedHouseIds === undefined ? {} : { houseIds: Object.freeze(sortedHouseIds) }),
     participantIds: Object.freeze(sortedProvenanceParticipantIds),
     evidenceIds: Object.freeze(evidenceIds),
     sourceStages: Object.freeze(sortedSourceStages)
@@ -236,6 +240,7 @@ export function createCareerMechanism(
  * @param acceptedEstablishingEvidenceIds - Optional IDs of establishing evidence accepted for this candidate
  * @param rejectedEstablishingEvidenceIds - Optional IDs of establishing evidence rejected for this candidate
  * @param firewallExcludedEstablishingEvidenceIds - Optional IDs of establishing evidence excluded by the source firewall
+ * @param candidateKey - Optional deterministic identity suffix for scoped candidates
  * @returns Frozen career mechanism candidate
  */
 export function createCareerMechanismCandidate(
@@ -247,9 +252,10 @@ export function createCareerMechanismCandidate(
   explanation: string,
   acceptedEstablishingEvidenceIds?: readonly string[],
   rejectedEstablishingEvidenceIds?: readonly string[],
-  firewallExcludedEstablishingEvidenceIds?: readonly string[]
+  firewallExcludedEstablishingEvidenceIds?: readonly string[],
+  candidateKey?: string
 ): CareerMechanismCandidate {
-  const candidateId = createCareerMechanismCandidateId(patternId, mechanismType);
+  const candidateId = createCareerMechanismCandidateId(patternId, candidateKey ?? mechanismType);
 
   // Deduplicate evidence
   const deduplicatedEvidence = deduplicateCareerMechanismEvidence(evidence);
@@ -257,6 +263,9 @@ export function createCareerMechanismCandidate(
   // Sort and freeze provenance arrays
   const sortedPatternIds = [...provenance.patternIds].sort();
   const sortedRelationshipIds = [...provenance.relationshipIds].sort();
+  const sortedHouseIds = provenance.houseIds === undefined
+    ? undefined
+    : [...new Set(provenance.houseIds)].sort((a, b) => a - b);
   const sortedParticipantIds = sortParticipantIds(provenance.participantIds);
   const sortedEvidenceIds = deduplicatedEvidence.map((ev) => ev.evidenceId).sort();
   const sortedSourceStages = [...provenance.sourceStages].sort();
@@ -264,6 +273,7 @@ export function createCareerMechanismCandidate(
   const rebuiltProvenance: CareerMechanismProvenance = Object.freeze({
     patternIds: Object.freeze(sortedPatternIds),
     relationshipIds: Object.freeze(sortedRelationshipIds),
+    ...(sortedHouseIds === undefined ? {} : { houseIds: Object.freeze(sortedHouseIds) }),
     participantIds: Object.freeze(sortedParticipantIds),
     evidenceIds: Object.freeze(sortedEvidenceIds),
     sourceStages: Object.freeze(sortedSourceStages)

@@ -17,6 +17,7 @@ import type {
   CareerNetworkTopology,
   CareerNetworkDirection
 } from '../../careerGraph/careerHouseNetworkTypes';
+import { buildCareerGraphEdgeIdentityKey } from '../../careerGraph/careerAstroGraphIdentity';
 import type {
   QualifiedCareerPattern,
   CareerPatternQualificationStatus
@@ -202,21 +203,16 @@ describe('careerMechanismResolver', () => {
   });
 
   describe('Owner-gated non-dusthana families', () => {
-    it('keeps the registry limited to the three proven dusthana rules', () => {
+    it('registers CAREER_HOUSE_NETWORK after the three dusthana rules', () => {
       expect(CAREER_MECHANISM_RESOLUTION_RULES.map(rule => rule.ruleId)).toEqual([
         'RULE_MECHANISM_PATTERN_DUSTHANA_8_10',
         'RULE_MECHANISM_PATTERN_DUSTHANA_12_10',
-        'RULE_MECHANISM_PATTERN_DUSTHANA_COMPOSITE_8_12_10'
+        'RULE_MECHANISM_PATTERN_DUSTHANA_COMPOSITE_8_12_10',
+        'RULE_MECHANISM_PATTERN_CAREER_HOUSE_NETWORK'
       ]);
     });
 
     it.each([
-      {
-        family: 'CAREER_HOUSE_NETWORK',
-        classification: 'CAREER_HOUSE_NETWORK',
-        houses: [2, 10],
-        establishingRelationshipIds: ['REL:2→10:OCCUPIES']
-      },
       {
         family: 'KENDRA_TRIKONA',
         classification: 'AUTHORITY_PATTERN',
@@ -242,7 +238,7 @@ describe('careerMechanismResolver', () => {
         establishingRelationshipIds: ['REL:9→10:ASPECTS']
       }
     ] as const)(
-      'returns no candidates for structurally evidenced qualified $family patterns',
+      'returns no candidates for deferred structurally evidenced qualified $family patterns',
       ({ family, classification, houses, establishingRelationshipIds }) => {
         const input = createMockInput({
           family,
@@ -268,6 +264,201 @@ describe('careerMechanismResolver', () => {
         expect(result.candidates).toEqual([]);
       }
     );
+  });
+
+  describe('CAREER_HOUSE_NETWORK rule', () => {
+    const supportingTypes = [
+      'SERVICE_EMPLOYMENT',
+      'COMPETITION',
+      'WORK_ENVIRONMENT',
+      'ADMINISTRATIVE_FOUNDATION',
+      'STABILITY'
+    ];
+    const challengingTypes = [
+      'TRANSFORMATION',
+      'CRISIS_MANAGEMENT',
+      'RESEARCH',
+      'INVESTIGATION',
+      'ISOLATED_ENVIRONMENT',
+      'EXPENDITURE'
+    ];
+
+    it('emits supporting types only for a supporting-only network', () => {
+      const edges = createCommonLordEdges([6, 11]);
+      const input = createCareerHouseNetworkInput([6, 11], edges);
+
+      const result = resolver.resolve(input);
+
+      expect(result.candidates.map(candidate => candidate.mechanismType).sort())
+        .toEqual([...supportingTypes].sort());
+      for (const candidate of result.candidates) {
+        expect(candidate.provenance.houseIds).toEqual([6, 11]);
+        expect(candidate.provenance.relationshipIds)
+          .toEqual(edges.map(edge => edge.identityKey).sort());
+        expect(candidate.provenance.participantIds).toEqual(['PLANET:MARS']);
+      }
+    });
+
+    it('emits mixed tiers with provenance limited to each candidate tier (Mars 6/8/11 regression)', () => {
+      const edges = [
+        ...createCommonLordEdges([6, 8, 11]),
+        createCareerGraphEdge('LORD_OF', 'PLANET:SATURN', 'HOUSE:2')
+      ];
+      const input = createCareerHouseNetworkInput([2, 6, 8, 11], edges);
+
+      const result = resolver.resolve(input);
+
+      expect(result.candidates).toHaveLength(
+        supportingTypes.length + challengingTypes.length
+      );
+      for (const candidate of result.candidates) {
+        const tier = supportingTypes.includes(candidate.mechanismType)
+          ? 'SUPPORTING'
+          : 'CHALLENGING';
+        expect(candidate.provenance.houseIds).toEqual(
+          tier === 'SUPPORTING' ? [6, 11] : [8]
+        );
+        expect(candidate.provenance.relationshipIds)
+          .toEqual(createCommonLordEdges([6, 8, 11]).map(edge => edge.identityKey).sort());
+        expect(candidate.provenance.houseIds).not.toContain(2);
+        const relationshipEvidence = candidate.evidence.find(
+          evidence => evidence.source === 'RELATIONSHIP'
+        );
+        expect(relationshipEvidence?.relationshipIds)
+          .toEqual(candidate.provenance.relationshipIds);
+      }
+
+      expect(result.candidates.map(candidate => candidate.mechanismType))
+        .toEqual(expect.arrayContaining(supportingTypes));
+      expect(result.candidates.map(candidate => candidate.mechanismType))
+        .toEqual(expect.arrayContaining(challengingTypes));
+      expect(result.candidates.map(candidate => candidate.mechanismType))
+        .not.toContain('PROFESSIONAL_GAINS');
+    });
+
+    it('emits no candidates for a challenging-only network', () => {
+      const input = createCareerHouseNetworkInput(
+        [8, 12],
+        createCommonLordEdges([8, 12])
+      );
+
+      expect(resolver.resolve(input).candidates).toEqual([]);
+    });
+
+    it('rejects a hub with only one established house even when it has two edges', () => {
+      const edges = [
+        createCareerGraphEdge('LORD_OF', 'PLANET:MARS', 'HOUSE:6'),
+        createCareerGraphEdge('LORD_OF', 'PLANET:SATURN', 'HOUSE:10'),
+        createCareerGraphEdge('OCCUPIES', 'PLANET:MARS', 'HOUSE:10'),
+        createCareerGraphEdge('ASPECTS', 'PLANET:MARS', 'HOUSE:10')
+      ];
+      const establishingIds = edges
+        .filter(edge => edge.type === 'OCCUPIES' || edge.type === 'ASPECTS')
+        .map(edge => edge.identityKey);
+      const input = createCareerHouseNetworkInput([6, 10], edges, establishingIds);
+
+      expect(resolver.resolve(input).candidates).toEqual([]);
+    });
+
+    it('rejects a single-edge hub', () => {
+      const edges = [
+        createCareerGraphEdge('LORD_OF', 'PLANET:MARS', 'HOUSE:6'),
+        createCareerGraphEdge('LORD_OF', 'PLANET:SATURN', 'HOUSE:11'),
+        createCareerGraphEdge('OCCUPIES', 'PLANET:MARS', 'HOUSE:11')
+      ];
+      const input = createCareerHouseNetworkInput(
+        [6, 11],
+        edges,
+        [edges[2].identityKey]
+      );
+
+      expect(resolver.resolve(input).candidates).toEqual([]);
+    });
+
+    it('rejects establishing edges omitted from pattern provenance', () => {
+      const edges = createCommonLordEdges([6, 11]);
+      const input = createCareerHouseNetworkInput(
+        [6, 11],
+        edges,
+        [edges[0].identityKey]
+      );
+
+      expect(resolver.resolve(input).candidates).toEqual([]);
+    });
+
+    it('rejects malformed edge endpoints', () => {
+      const edges = [
+        createCareerGraphEdge('LORD_OF', 'PLANET:MARS', 'HOUSE:6'),
+        createCareerGraphEdge('LORD_OF', 'PLANET:SATURN', 'HOUSE:11'),
+        createCareerGraphEdge('ASPECTS', 'HOUSE:6', 'PLANET:MARS'),
+        createCareerGraphEdge('OCCUPIES', 'PLANET:MARS', 'PLANET:SATURN')
+      ];
+      const input = createCareerHouseNetworkInput(
+        [6, 11],
+        edges,
+        edges.map(edge => edge.identityKey)
+      );
+
+      expect(resolver.resolve(input).candidates).toEqual([]);
+    });
+
+    it('resolves structurally when qualification is INSUFFICIENT_DATA', () => {
+      const input = createCareerHouseNetworkInput(
+        [6, 8, 11],
+        createCommonLordEdges([6, 8, 11]),
+        undefined,
+        'INSUFFICIENT_DATA'
+      );
+
+      expect(resolver.resolve(input).candidates).toHaveLength(
+        supportingTypes.length + challengingTypes.length
+      );
+    });
+
+    it('deduplicates by mechanism type and hub participant', () => {
+      const edges = [
+        ...createCommonLordEdges([6, 11]),
+        ...[6, 11].map(house =>
+          createCareerGraphEdge('LORD_OF', 'PLANET:SATURN', `HOUSE:${house}`)
+        )
+      ];
+      const input = createCareerHouseNetworkInput(
+        [6, 11],
+        edges,
+        undefined,
+        'QUALIFIED',
+        [Planet.MARS, Planet.SATURN]
+      );
+
+      const result = resolver.resolve(input);
+
+      expect(result.candidates).toHaveLength(supportingTypes.length * 2);
+      expect(new Set(result.candidates.map(candidate => candidate.candidateId)).size)
+        .toBe(result.candidates.length);
+      expect(result.candidates.filter(candidate =>
+        candidate.mechanismType === 'SERVICE_EMPLOYMENT'
+      ).map(candidate => candidate.provenance.participantIds)).toEqual([
+        ['PLANET:MARS'],
+        ['PLANET:SATURN']
+      ]);
+      expect(result.candidates.filter(candidate =>
+        candidate.mechanismType === 'SERVICE_EMPLOYMENT'
+      ).map(candidate => candidate.provenance.relationshipIds)).toEqual([
+        createCommonLordEdges([6, 11]).map(edge => edge.identityKey).sort(),
+        [6, 11].map(house =>
+          createCareerGraphEdge('LORD_OF', 'PLANET:SATURN', `HOUSE:${house}`).identityKey
+        ).sort()
+      ]);
+
+      const reversedInput = createCareerHouseNetworkInput(
+        [6, 11],
+        edges,
+        undefined,
+        'QUALIFIED',
+        [Planet.SATURN, Planet.MARS]
+      );
+      expect(resolver.resolve(reversedInput).candidates).toEqual(result.candidates);
+    });
   });
 
   describe('Qualification gating', () => {
@@ -930,6 +1121,10 @@ function createMockInput(overrides: {
   establishingEvidence?: PatternLevelEstablishingEvidence[];
   networkRelationships?: CareerGraphEdge[];
   networkHouses?: number[];
+  topology?: CareerNetworkTopology;
+  networkTopology?: CareerNetworkTopology;
+  planets?: Planet[];
+  networkLords?: Planet[];
   family?: CareerPatternFamily;
   classification?: CareerPatternClassification;
 }): CareerMechanismResolutionInput {
@@ -944,11 +1139,11 @@ function createMockInput(overrides: {
     level: 'HOUSE_NETWORK' as CareerPatternLevel,
     classification,
     name: 'Test Pattern',
-    topology: 'DIRECT_LINK' as CareerNetworkTopology,
+    topology: overrides.topology ?? 'DIRECT_LINK',
     direction: 'FORWARD' as CareerNetworkDirection,
     houses: overrides.houses,
     houseRoles: {},
-    planets: [],
+    planets: overrides.planets ?? [],
     networkIds: ['network-1'],
     relationshipIds: overrides.establishingRelationshipIds,
     mechanisms: [],
@@ -970,11 +1165,11 @@ function createMockInput(overrides: {
     level: 'HOUSE_NETWORK' as CareerPatternLevel,
     classification,
     name: 'Test Pattern',
-    topology: 'DIRECT_LINK' as CareerNetworkTopology,
+    topology: overrides.topology ?? 'DIRECT_LINK',
     direction: 'FORWARD' as CareerNetworkDirection,
     houses: overrides.houses,
     houseRoles: {},
-    planets: [],
+    planets: overrides.planets ?? [],
     networkIds: ['network-1'],
     relationshipIds: overrides.establishingRelationshipIds,
     sourcePattern: pattern,
@@ -1076,9 +1271,9 @@ function createMockInput(overrides: {
     networkId: 'network-1',
     identityKey: 'network-key-1',
     houses: overrides.networkHouses || overrides.houses,
-    lords: [Planet.SUN, Planet.MOON],
+    lords: overrides.networkLords ?? [Planet.SUN, Planet.MOON],
     relationships,
-    topology: 'DIRECT_LINK' as CareerNetworkTopology,
+    topology: overrides.networkTopology ?? overrides.topology ?? 'DIRECT_LINK',
     direction: 'FORWARD' as CareerNetworkDirection,
     provenance: {
       sourceIds: [],
@@ -1095,4 +1290,53 @@ function createMockInput(overrides: {
     establishingEvidence,
     networks: [network]
   };
+}
+
+function createCareerGraphEdge(
+  type: CareerGraphEdge['type'],
+  sourceNodeId: string,
+  targetNodeId: string
+): CareerGraphEdge {
+  const identityKey = buildCareerGraphEdgeIdentityKey(type, sourceNodeId, targetNodeId);
+  return {
+    edgeId: `EDGE:${identityKey}`,
+    type,
+    sourceNodeId,
+    targetNodeId,
+    identityKey,
+    provenance: {
+      sourceIds: [],
+      ruleIds: [],
+      parentIds: []
+    }
+  };
+}
+
+function createCommonLordEdges(houses: readonly number[]): CareerGraphEdge[] {
+  return houses.map(house =>
+    createCareerGraphEdge('LORD_OF', `PLANET:${Planet.MARS}`, `HOUSE:${house}`)
+  );
+}
+
+function createCareerHouseNetworkInput(
+  houses: number[],
+  networkRelationships: CareerGraphEdge[],
+  establishingRelationshipIds?: string[],
+  status: CareerPatternQualificationStatus = 'QUALIFIED',
+  planets: Planet[] = [Planet.MARS]
+): CareerMechanismResolutionInput {
+  return createMockInput({
+    family: 'CAREER_HOUSE_NETWORK',
+    classification: 'CAREER_HOUSE_NETWORK',
+    houses,
+    establishingRelationshipIds: establishingRelationshipIds ??
+      networkRelationships.map(edge => edge.identityKey),
+    status,
+    networkRelationships,
+    networkHouses: houses,
+    topology: 'STAR',
+    networkTopology: 'STAR',
+    planets,
+    networkLords: planets
+  });
 }

@@ -106,12 +106,14 @@ export function mergeCandidateProvenances(
 ): CareerMechanismProvenance {
   const allPatternIds = provenances.flatMap((p) => p.patternIds);
   const allRelationshipIds = provenances.flatMap((p) => p.relationshipIds);
+  const allHouseIds = provenances.flatMap((p) => p.houseIds ?? []);
   const allParticipantIds = provenances.flatMap((p) => p.participantIds);
   const allEvidenceIds = provenances.flatMap((p) => p.evidenceIds);
   const allSourceStages = provenances.flatMap((p) => p.sourceStages);
 
   const uniquePatternIds = Array.from(new Set(allPatternIds)).sort();
   const uniqueRelationshipIds = Array.from(new Set(allRelationshipIds)).sort();
+  const uniqueHouseIds = Array.from(new Set(allHouseIds)).sort((a, b) => a - b);
   const uniqueParticipantIds = Array.from(new Set(allParticipantIds)).sort();
   const uniqueEvidenceIds = Array.from(new Set(allEvidenceIds)).sort();
   const uniqueSourceStages = Array.from(new Set(allSourceStages)).sort();
@@ -119,6 +121,9 @@ export function mergeCandidateProvenances(
   return Object.freeze({
     patternIds: Object.freeze(uniquePatternIds),
     relationshipIds: Object.freeze(uniqueRelationshipIds),
+    ...(provenances.some(p => p.houseIds !== undefined)
+      ? { houseIds: Object.freeze(uniqueHouseIds) }
+      : {}),
     participantIds: Object.freeze(uniqueParticipantIds),
     evidenceIds: Object.freeze(uniqueEvidenceIds),
     sourceStages: Object.freeze(uniqueSourceStages)
