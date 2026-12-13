@@ -7,7 +7,8 @@ import type {
   CareerFinalDirection,
   CareerFinalStrength,
   CareerFinalConfidence,
-  CareerFinalTimingStatus
+  CareerFinalTimingStatus,
+  CareerConfidenceLayerCoverage
 } from '../../domain/career/careerFinalSynthesis/careerFinalSynthesisTypes';
 import type {
   CareerProfessionAnalysis,
@@ -446,7 +447,7 @@ describe('careerIntelligenceProjection', () => {
               status: 'PARTIAL',
               quality: 'LOW',
               layers: [],
-              missingRequiredLayers: ['NATAL_PROMISE'],
+              missingRequiredLayers: ['NATAL'],
               missingSupportingLayers: ['DASHA'],
               missingOptionalLayers: [],
               provenance: 'PARTIAL'
@@ -1448,13 +1449,20 @@ describe('careerIntelligenceProjection', () => {
 
     it('should isolate arrays at projection boundary for canonical C11', () => {
       const mutableStrongestExpressions = ['LEADERSHIP', 'MANAGEMENT'];
-      const mutableChallengedExpressions = ['SERVICE'];
+      const mutableChallengedExpressions = ['SERVICE_EMPLOYMENT'];
       const mutableEvidenceIds = ['ev1', 'ev2'];
       const mutableSourceIds = ['src1'];
       const mutableRuleIds = ['rule1'];
       const mutableTraceEvidenceIds = ['trace-ev1'];
       const mutableTraceSourceIds = ['trace-src1'];
       const mutableTraceRuleIds = ['trace-rule1'];
+      const mutableCoverageLayers: CareerConfidenceLayerCoverage[] = [
+        { layer: 'NATAL' as const, requirement: 'REQUIRED' as const, availability: 'AVAILABLE' as const },
+        { layer: 'DASHA' as const, requirement: 'SUPPORTING' as const, availability: 'UNAVAILABLE' as const }
+      ];
+      const mutableMissingRequiredLayers = ['NATAL'];
+      const mutableMissingSupportingLayers = ['DASHA'];
+      const mutableMissingOptionalLayers = ['TRANSIT'];
 
       const interpretation: DomainInterpretation = {
         domain: 'CAREER',
@@ -1469,10 +1477,10 @@ describe('careerIntelligenceProjection', () => {
         confidenceCoverage: {
           status: 'COMPLETE',
           quality: 'HIGH',
-          layers: [],
-          missingRequiredLayers: [],
-          missingSupportingLayers: [],
-          missingOptionalLayers: [],
+          layers: mutableCoverageLayers,
+          missingRequiredLayers: mutableMissingRequiredLayers,
+          missingSupportingLayers: mutableMissingSupportingLayers,
+          missingOptionalLayers: mutableMissingOptionalLayers,
           provenance: 'COMPLETE'
         },
         confidenceReasons: [],
@@ -1514,16 +1522,28 @@ describe('careerIntelligenceProjection', () => {
       mutableTraceEvidenceIds.push('trace-ev2');
       mutableTraceSourceIds.push('trace-src2');
       mutableTraceRuleIds.push('trace-rule2');
+      mutableCoverageLayers.push({ layer: 'D10' as const, requirement: 'SUPPORTING' as const, availability: 'AVAILABLE' as const });
+      (mutableCoverageLayers[0] as { availability: CareerConfidenceLayerCoverage['availability'] }).availability = 'UNAVAILABLE';
+      mutableMissingRequiredLayers.push('EXPRESSION');
+      mutableMissingSupportingLayers.push('TRANSIT');
+      mutableMissingOptionalLayers.push('D10');
 
       // Projected DTO should be unchanged
       expect(result?.strongestExpressions).toEqual(['LEADERSHIP', 'MANAGEMENT']);
-      expect(result?.challengedExpressions).toEqual(['SERVICE']);
+      expect(result?.challengedExpressions).toEqual(['SERVICE_EMPLOYMENT']);
       expect(result?.canonicalEvidenceIds).toEqual(['ev1', 'ev2']);
       expect(result?.canonicalSourceIds).toEqual(['src1']);
       expect(result?.canonicalRuleIds).toEqual(['rule1']);
       expect(result?.canonicalEvidenceTrace.evidenceIds).toEqual(['trace-ev1']);
       expect(result?.canonicalEvidenceTrace.sourceIds).toEqual(['trace-src1']);
       expect(result?.canonicalEvidenceTrace.ruleIds).toEqual(['trace-rule1']);
+      expect(result?.confidenceCoverage.layers).toEqual([
+        { layer: 'NATAL', requirement: 'REQUIRED', availability: 'AVAILABLE' },
+        { layer: 'DASHA', requirement: 'SUPPORTING', availability: 'UNAVAILABLE' }
+      ]);
+      expect(result?.confidenceCoverage.missingRequiredLayers).toEqual(['NATAL']);
+      expect(result?.confidenceCoverage.missingSupportingLayers).toEqual(['DASHA']);
+      expect(result?.confidenceCoverage.missingOptionalLayers).toEqual(['TRANSIT']);
 
       // Arrays should be frozen
       expect(Object.isFrozen(result?.strongestExpressions)).toBe(true);
@@ -1534,6 +1554,13 @@ describe('careerIntelligenceProjection', () => {
       expect(Object.isFrozen(result?.canonicalEvidenceTrace.evidenceIds)).toBe(true);
       expect(Object.isFrozen(result?.canonicalEvidenceTrace.sourceIds)).toBe(true);
       expect(Object.isFrozen(result?.canonicalEvidenceTrace.ruleIds)).toBe(true);
+      expect(Object.isFrozen(result?.confidenceCoverage)).toBe(true);
+      expect(Object.isFrozen(result?.confidenceCoverage.layers)).toBe(true);
+      expect(Object.isFrozen(result?.confidenceCoverage.layers[0])).toBe(true);
+      expect(Object.isFrozen(result?.confidenceCoverage.layers[1])).toBe(true);
+      expect(Object.isFrozen(result?.confidenceCoverage.missingRequiredLayers)).toBe(true);
+      expect(Object.isFrozen(result?.confidenceCoverage.missingSupportingLayers)).toBe(true);
+      expect(Object.isFrozen(result?.confidenceCoverage.missingOptionalLayers)).toBe(true);
 
       // Mapped expressions and conflicts arrays should be frozen
       expect(Object.isFrozen(result?.expressions)).toBe(true);

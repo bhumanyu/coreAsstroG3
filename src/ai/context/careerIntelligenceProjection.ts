@@ -361,8 +361,18 @@ export function projectCanonicalCareerC11(
     finalDirection: canonicalC11.finalDirection,
     finalStrength: canonicalC11.finalStrength,
     confidence: toAiConfidence(canonicalC11.confidence),
-    confidenceCoverage: canonicalC11.confidenceCoverage,
-    confidenceReasons: Object.freeze([...canonicalC11.confidenceReasons]),
+    confidenceCoverage: Object.freeze({
+      ...canonicalC11.confidenceCoverage,
+      layers: Object.freeze(
+        canonicalC11.confidenceCoverage.layers.map(layer => Object.freeze({ ...layer }))
+      ),
+      missingRequiredLayers: Object.freeze([...canonicalC11.confidenceCoverage.missingRequiredLayers]),
+      missingSupportingLayers: Object.freeze([...canonicalC11.confidenceCoverage.missingSupportingLayers]),
+      missingOptionalLayers: Object.freeze([...canonicalC11.confidenceCoverage.missingOptionalLayers])
+    }),
+    confidenceReasons: Object.freeze(
+      canonicalC11.confidenceReasons.map(reason => Object.freeze({ ...reason }))
+    ),
     ...(interpretation.conclusionData?.reasoningTraceGraph?.traceCompleteness
       ? { traceCompleteness: interpretation.conclusionData.reasoningTraceGraph.traceCompleteness }
       : {}),
