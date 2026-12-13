@@ -35,8 +35,8 @@ function parsePlanetNodeId(nodeId: string): Planet | null {
 
 /**
  * Validate relationship endpoints and map an establishing edge to its pair houses.
- * Lord↔lord attribution follows the current both-house behavior while the owner decision is pending;
- * see docs/career/phase2/P2-07D-NON-DUSTHANA-MECHANISM-DECISION-REQUEST.md#lord-to-lord-attribution-decision.
+ * Lord↔lord edges attribute only pair houses lorded by the participating hub, per the
+ * confirmed CAREER_HOUSE_NETWORK contract in docs/career/phase2/P2-07D-NON-DUSTHANA-MECHANISM-DECISION-REQUEST.md.
  */
 function housesEstablishedByEdge(
   edge: CareerGraphEdge,
@@ -83,15 +83,9 @@ function housesEstablishedByEdge(
     return [];
   }
 
-  const participantHouses = [houseA, houseB].filter(houseId =>
+  return [houseA, houseB].filter(houseId =>
     getLordsOfHouse(graph.relationships, houseId).includes(participant)
   );
-  const otherPlanet = sourcePlanet === participant ? targetPlanet : sourcePlanet;
-  const otherPlanetHouses = [houseA, houseB].filter(houseId =>
-    getLordsOfHouse(graph.relationships, houseId).includes(otherPlanet)
-  );
-
-  return [...new Set([...participantHouses, ...otherPlanetHouses])];
 }
 
 /**
@@ -166,11 +160,7 @@ export function satisfiesStarNetworkMinimum(
 
 /**
  * Return the canonical houses established by this hub, in numeric order.
- *
- * @internal
- * Attribution semantics for lord↔lord edges are PENDING OWNER DECISION — see
- * docs/career/phase2/P2-07D-NON-DUSTHANA-MECHANISM-DECISION-REQUEST.md §Lord-to-lord attribution decision.
- * Do not consume from resolver rules until resolved.
+ * Lord↔lord attribution follows the confirmed hub-lorded-houses-only contract.
  */
 export function getEstablishedHouseSet(
   pattern: CareerPattern,

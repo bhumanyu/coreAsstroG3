@@ -55,6 +55,7 @@ Observed on the canonical Patna chart (`1988-05-08T09:30:00+05:30`, `25.75°N, 8
 | Establishing relationships | **CONFIRMED:** `OCCUPIES`, `ASPECTS` (planet→house and lord↔lord), `CONJUNCT`, and `EXCHANGES` establish binary evidence at the resolver layer. Strength evaluation is deferred to qualification/synthesis; no numeric weights. |
 | `LORD_OF` | **CONFIRMED:** Establishing only through the existing common-lord-only promotion in `careerPatternPredicates.ts`; supporting otherwise. It never substitutes for establishing evidence. |
 | STAR minimum and scope | **CONFIRMED:** The hub must have at least two distinct establishing relationship IDs. Established houses are deduplicated by house ID; mechanism evaluation uses only that hub's established-house set, not all of `pattern.houses`. |
+| Lord-to-lord attribution | **CONFIRMED:** Attribute only pair houses that the participating hub lords. The other planet's house is not attributed to the hub solely because it is the edge's other endpoint. |
 | Incomplete evidence | **CONFIRMED:** Emit a structural candidate, consistent with the resolver's `INSUFFICIENT_DATA` passthrough. |
 | P2-06 evidence contract | **CONFIRMED per this review** for the CAREER_HOUSE_NETWORK predicate/evidence contract. |
 
@@ -66,14 +67,11 @@ Pattern establishment and mechanism establishment are separate decisions. The ex
 
 For a STAR network, the hub must have at least two distinct establishing relationship IDs. The house set is deduplicated by house ID and mechanism evaluation is scoped to the hub's established-house set, not the pattern's full house set. If evidence is incomplete, retain a structural candidate in keeping with the existing `INSUFFICIENT_DATA` passthrough. This contract does not approve any mechanism-type mapping or resolver rule.
 
-#### Lord-to-lord attribution decision
+#### Confirmed lord-to-lord attribution
 
-**PENDING OWNER DECISION.** The current implementation attributes both houses in the evaluated pair to a participating hub when it is a party to a lord-to-lord edge. The owner must choose between:
+**CONFIRMED: Hub-lorded-houses-only attribution.** For a planet↔planet `CONJUNCT`, `ASPECTS`, or `EXCHANGES` edge, `getEstablishedHouseSet` includes only the pair houses that the participating hub itself lords. The other planet's house is not attributed to the hub solely because it is the edge's other endpoint.
 
-1. **Both-house attribution (current behavior):** attribute the house the hub lords and the house the other planet lords.
-2. **Hub-lorded-house-only attribution:** attribute only the pair houses that the hub itself lords.
-
-Eligibility is unaffected either way: `satisfiesStarNetworkMinimum` requires at least two distinct establishing relationship IDs. This decision only scopes `getEstablishedHouseSet` for downstream mechanism evaluation.
+Eligibility remains based on at least two distinct establishing relationship IDs; this attribution decision scopes `getEstablishedHouseSet` for downstream mechanism evaluation. This confirmation does not approve any mechanism-type mapping or resolver rule.
 
 ### KENDRA_TRIKONA family
 
