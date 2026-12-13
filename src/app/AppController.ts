@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react';
-import type { AppState, DashaTimingProjectionState } from './AppState';
+import type { AppState, DashaTimingProjectionState, ProductAnalysisState } from './AppState';
 import type { BirthDetails } from '../types';
 import type { AppPage } from './navigation/navigationTypes';
 import type { RouteParams } from './routing/routes';
@@ -104,15 +104,27 @@ export function createAppController(
           ? analysis.warnings.find(warning => warning.severity === 'ERROR')?.message ?? i18n.t('errors:analysisCalculationFailed')
           : undefined;
 
+        const productAnalysisState: ProductAnalysisState = {
+          status: isCanonicalSuccess ? 'READY' : 'ERROR',
+          analysis,
+          ...(errorMessage ? { error: errorMessage } : {}),
+          requestId,
+          ...(isCanonicalSuccess ? { analysisId: analysis.analysisId, sourceAnalysisId: analysis.analysisId } : {})
+        };
+
+        // TODO(debug): remove after career review
+        if (import.meta.env.DEV || (typeof window !== 'undefined' && (window as any).__CAREER_DEBUG)) {
+          if (productAnalysisState.analysis) {
+            console.log('CAREER_PRODUCT_ANALYSIS', JSON.stringify(productAnalysisState.analysis.career, null, 2));
+          }
+          if (typeof window !== 'undefined') {
+            (window as any).__productAnalysisState = productAnalysisState;
+          }
+        }
+
         setState(prev => ({
           ...prev,
-          productAnalysis: {
-            status: isCanonicalSuccess ? 'READY' : 'ERROR',
-            analysis,
-            ...(errorMessage ? { error: errorMessage } : {}),
-            requestId,
-            ...(isCanonicalSuccess ? { analysisId: analysis.analysisId, sourceAnalysisId: analysis.analysisId } : {})
-          },
+          productAnalysis: productAnalysisState,
           lifeAnalysisState: snapshot.pipelineState ?? (errorMessage
             ? { status: 'ERROR', errorMessage }
             : { status: 'READY' }),
