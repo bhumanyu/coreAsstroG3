@@ -2,7 +2,7 @@
 
 ## Purpose and context
 
-This document records the domain owner's confirmed CAREER_HOUSE_NETWORK evidence contract for non-dusthana career patterns. Mechanism-type mappings and resolver rules remain deferred.
+This document records the domain owner's approved CAREER_HOUSE_NETWORK mechanism mapping and confirmed evidence contract for non-dusthana career patterns. Its resolver rule is implemented separately.
 
 The resolver registry currently contains only the three proven dusthana rules: `RULE_MECHANISM_PATTERN_DUSTHANA_8_10`, `RULE_MECHANISM_PATTERN_DUSTHANA_12_10`, and `RULE_MECHANISM_PATTERN_DUSTHANA_COMPOSITE_8_12_10`. Non-dusthana families currently resolve to no candidates and are effectively `UNAVAILABLE` downstream.
 
@@ -10,19 +10,19 @@ Every emitted mechanism type MUST be an existing member of the `CareerMechanismT
 
 Any future rule must conform to [`CareerMechanismResolutionRule`](../../../src/domain/career/careerMechanism/resolver/careerMechanismResolverTypes.ts): declare its `pathway`; implement `applies()` guarded on real establishing edges using canonical predicates; and implement `resolve()` so it returns only registry-valid mechanism types.
 
-> **Guardrail:** This implementation records the confirmed CAREER_HOUSE_NETWORK evidence contract only. It does not add or register a resolver rule; rule implementation follows after the predicate tests pass. Do not repeat the earlier empty-resolve KENDRA_TRIKONA placeholder.
+> **Guardrail:** The CAREER_HOUSE_NETWORK evidence contract and tier mapping are approved. This record does not itself add or register a resolver rule. Do not repeat the earlier empty-resolve KENDRA_TRIKONA placeholder.
 
 ## Current fail-closed status
 
-**Status: The CAREER_HOUSE_NETWORK evidence contract is CONFIRMED per this review. Its resolver rule remains unimplemented. The other four families remain inactive pending explicit owner confirmation.**
+**Status: The CAREER_HOUSE_NETWORK evidence contract is CONFIRMED and its mechanism mapping is APPROVED. Its resolver rule remains unimplemented. The other four families remain inactive pending explicit owner confirmation.**
 
 `careerMechanismResolverRules.ts` documents the staged per-family implementation template: explicit rule ID and pathway, canonical establishing-edge predicates with the provenance intersection invariant, existing `PatternLevelEstablishingEvidence`/source firewall, existing mechanism types only, deterministic precedence/deduplication, and the required family-specific tests. The template is documentation only; no rule is instantiated or registered.
 
-No mechanism-output mapping or resolver rule is approved for CAREER_HOUSE_NETWORK by this evidence-contract decision. The proposed mapping below remains pending owner sign-off; its predicate contract is confirmed, and resolver implementation remains a separate step. No empty placeholder rule is permitted.
+The CAREER_HOUSE_NETWORK mechanism-output mapping below is APPROVED. Its resolver rule remains a separate implementation step. No empty placeholder rule is permitted.
 
 ## Owner decision register
 
-The CAREER_HOUSE_NETWORK evidence contract below is confirmed; its mechanism-output mapping is proposed and pending owner sign-off. Other family decisions remain open. Any outputs must be selected only from the existing `CareerMechanismType` union. The classifications listed are the known emitted classifications to decide against; they are not proposed mechanism mappings.
+The CAREER_HOUSE_NETWORK evidence contract below is confirmed and its mechanism-output mapping is approved. Other family decisions remain open. Any outputs must be selected only from the existing `CareerMechanismType` union. The classifications listed are the known emitted classifications; they do not imply additional mechanism mappings.
 
 ### CAREER_HOUSE_NETWORK family
 
@@ -50,7 +50,7 @@ Observed on the canonical Patna chart (`1988-05-08T09:30:00+05:30`, `25.75°N, 8
 
 | Owner decision | Decision / status |
 |---|---|
-| `CareerMechanismType[]` outputs, by classification (or explicitly shared across classifications) | **PROPOSED — pending owner sign-off.** See tier-composition mapping below. |
+| `CareerMechanismType[]` outputs, by classification (or explicitly shared across classifications) | **APPROVED:** See the tier-composition mapping and amendments below. |
 | Pattern-establishment vs mechanism-establishment | **CONFIRMED:** Separate concepts. Common-lord promotion is retained conditionally at both layers with explicit provenance; it does not imply career significance or qualification. |
 | Establishing relationships | **CONFIRMED:** `OCCUPIES`, `ASPECTS` (planet→house and lord↔lord), `CONJUNCT`, and `EXCHANGES` establish binary evidence at the resolver layer. Strength evaluation is deferred to qualification/synthesis; no numeric weights. |
 | `LORD_OF` | **CONFIRMED:** Establishing only through the existing common-lord-only promotion in `careerPatternPredicates.ts`; supporting otherwise. It never substitutes for establishing evidence. |
@@ -59,24 +59,28 @@ Observed on the canonical Patna chart (`1988-05-08T09:30:00+05:30`, `25.75°N, 8
 | Incomplete evidence | **CONFIRMED:** Emit a structural candidate, consistent with the resolver's `INSUFFICIENT_DATA` passthrough. |
 | P2-06 evidence contract | **CONFIRMED per this review** for the CAREER_HOUSE_NETWORK predicate/evidence contract. |
 
-#### Proposed mechanism outputs by tier composition
+#### Approved mechanism outputs by tier composition
 
-**Status: PROPOSED — pending owner sign-off.** These outputs are not confirmed.
+**Status: APPROVED.** Candidate emission is gated independently for each mechanism type by the presence of at least one established house in that type's tier.
 
-| Tier composition | Proposed `CareerMechanismType` candidates |
+| Tier composition | Approved `CareerMechanismType` candidates |
 |---|---|
 | Supporting-only | `SERVICE_EMPLOYMENT`, `COMPETITION`, `WORK_ENVIRONMENT`, `ADMINISTRATIVE_FOUNDATION`, `STABILITY` |
-| Challenging-only | `TRANSFORMATION`, `CRISIS_MANAGEMENT`, `RESEARCH`, `INVESTIGATION`, `ISOLATED_ENVIRONMENT`, `EXPENDITURE` |
-| Mixed | The union of the supporting-only and challenging-only candidates, emitted as separate candidates with per-candidate provenance. No `MIXED` mechanism type is emitted; see the [MIXED-type removal rationale in `careerMechanismTypes.ts:42`](../../../src/domain/career/careerMechanism/careerMechanismTypes.ts#L42). |
+| Challenging-only | Taxonomy-complete set: `TRANSFORMATION`, `CRISIS_MANAGEMENT`, `RESEARCH`, `INVESTIGATION`, `ISOLATED_ENVIRONMENT`, `EXPENDITURE`. This composition emits no candidates under this rule because it fails the supporting-tier eligibility requirement. |
+| Mixed | Emit each type from either tier only when at least one established house belongs to that type's tier; each candidate carries its own tier-gated provenance. Do not emit a blanket union. No `MIXED` mechanism type is emitted; see the [MIXED-type removal rationale in `careerMechanismTypes.ts:42`](../../../src/domain/career/careerMechanism/careerMechanismTypes.ts#L42). |
 | Taxonomy-freeze exclusions | **EXCLUDED pending taxonomy freeze:** `PROFESSIONAL_GAINS`, `BANKING_FINANCE`, `INSURANCE`, `TAXATION`, `COMPLIANCE`, `FOREIGN_WORK`, `REMOTE_WORK`, `INSTITUTIONAL_WORK` |
 
-#### Proposed resolver eligibility contract
+#### Approved amendments and resolver eligibility contract
 
-**PROPOSED — pending owner sign-off:**
+**APPROVED:**
 
-`satisfiesStarNetworkMinimum` + `getEstablishedHouseSet().length >= 2` + ≥1 supporting-tier house via `classifyCareerHouse` + only approved existing `CareerMechanismType` values + `INSUFFICIENT_DATA` passthrough + no numeric weighting.
+- **Amendment 1 — per-tier provenance gate:** Each emitted candidate must cite at least one established house of its own tier from `getEstablishedHouseSet`. Candidate provenance includes only that tier's established houses and the qualifying hub's establishing relationship IDs; candidates cannot inherit evidence from the whole network.
+- **Amendment 2 — challenging-only composition:** The challenging-only mapping is taxonomy-complete, but it emits no candidates under this rule because it fails the supporting-tier eligibility requirement.
+- **Amendment 3 — structural meaning:** Mechanism candidates describe structural pathways only. Favorable/unfavorable evaluation belongs to qualification and C11 synthesis.
 
-The supporting-tier house check is scoped to the established-house set and uses `classifyCareerHouse`. This proposal does not add a resolver rule.
+`satisfiesStarNetworkMinimum` + `getEstablishedHouseSet().length >= 2` + ≥1 established house with `classifyCareerHouse(house) === 'SUPPORTING'` + approved types only + INSUFFICIENT_DATA passthrough + no numeric weighting.
+
+The supporting-tier eligibility and each candidate's provenance are scoped to the evaluated hub's established-house set, not the whole network. The resolver rule must preserve the `INSUFFICIENT_DATA` structural passthrough.
 
 **Resolver PR cleanup item:** `CareerMechanismType` currently repeats `RISK`, `CRISIS`, and `CRISIS_MANAGEMENT` in both the Business and Transformation union sections ([`careerMechanismTypes.ts`](../../../src/domain/career/careerMechanism/careerMechanismTypes.ts#L109-L120)). Remove the duplicate-union-membership defect as part of the resolver PR.
 
@@ -86,13 +90,13 @@ Pattern establishment and mechanism establishment are separate decisions. The ex
 
 `OCCUPIES`, `ASPECTS` (both planet→house and lord↔lord), `CONJUNCT`, and `EXCHANGES` are binary establishing relationships at the resolver layer. Their strength is evaluated later during qualification/synthesis; no numeric weights are assigned here. `LORD_OF` establishes only through the existing common-lord-only promotion in `careerPatternPredicates.ts`; otherwise it is supporting context and cannot replace establishing evidence.
 
-For a STAR network, the hub must have at least two distinct establishing relationship IDs. The house set is deduplicated by house ID and mechanism evaluation is scoped to the hub's established-house set, not the pattern's full house set. If evidence is incomplete, retain a structural candidate in keeping with the existing `INSUFFICIENT_DATA` passthrough. This contract does not approve any mechanism-type mapping or resolver rule.
+For a STAR network, the hub must have at least two distinct establishing relationship IDs. The house set is deduplicated by house ID and mechanism evaluation is scoped to the hub's established-house set, not the pattern's full house set. If evidence is incomplete, retain a structural candidate in keeping with the existing `INSUFFICIENT_DATA` passthrough. The approved type mapping and resolver eligibility amendments are recorded above; this contract does not itself instantiate the resolver rule.
 
 #### Confirmed lord-to-lord attribution
 
 **CONFIRMED: Hub-lorded-houses-only attribution.** For a planet↔planet `CONJUNCT`, `ASPECTS`, or `EXCHANGES` edge, `getEstablishedHouseSet` includes only the pair houses that the participating hub itself lords. The other planet's house is not attributed to the hub solely because it is the edge's other endpoint.
 
-Eligibility remains based on at least two distinct establishing relationship IDs; this attribution decision scopes `getEstablishedHouseSet` for downstream mechanism evaluation. This confirmation does not approve any mechanism-type mapping or resolver rule.
+Eligibility remains based on at least two distinct establishing relationship IDs; this attribution decision scopes `getEstablishedHouseSet` for downstream mechanism evaluation. Mechanism output remains subject to the approved tier mapping and eligibility amendments above.
 
 ### KENDRA_TRIKONA family
 
@@ -173,4 +177,4 @@ Known classification from `careerYogaDetector.ts`:
 
 | Owner | Decision date | Confirmed scope | Status | Sign-off reference (user to complete) |
 |---|---|---|---|---|
-| Confirmed per this review; name not recorded | 2026-12-13 | CAREER_HOUSE_NETWORK predicate/evidence contract only; no mechanism mapping or resolver rule | CONFIRMED; resolver rule pending implementation and tests. Other four families remain pending. | TBD — user to provide reference |
+| Confirmed per this review; name not recorded | 2026-12-13 | CAREER_HOUSE_NETWORK predicate/evidence contract, tier mapping, amendments, and eligibility contract; resolver rule implementation | APPROVED; resolver rule pending implementation and tests. Other four families remain pending. | TBD — user to provide reference |
