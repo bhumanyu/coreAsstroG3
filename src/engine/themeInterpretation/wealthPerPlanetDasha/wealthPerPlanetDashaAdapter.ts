@@ -1,7 +1,8 @@
 import type { DashaInterpretationReport } from '../../dashaInterpretation/dashaInterpretationTypes';
 import {
   DASHA_HIERARCHY_INCOMPLETE_CODE,
-  isCanonicalDashaPeriodId
+  isCanonicalDashaPeriodId,
+  parseDashaPeriodId
 } from '../../dasha/dashaPeriodIdentity';
 import { validateDashaReportPeriodIdentity } from '../../dashaInterpretation/dashaReportIdentity';
 import type { ThemeInterpretationContext } from '../themeInterpretationContext';
@@ -113,6 +114,15 @@ export function adaptWealthDashaCanonicalPeriods(
     ) {
       return [];
     }
+    // periodId is minted from the canonical (unclipped) boundaries while
+    // node.start/end carry the emitted clipped interval. Emit the ID-encoded
+    // canonical dates so downstream identity validation
+    // (parsedPeriodId.start === period.start) stays consistent. Report nodes
+    // are never mutated.
+    const parsed = parseDashaPeriodId(node.periodId);
+    if (!parsed || parsed.level !== level || parsed.planet !== String(planet)) {
+      return [];
+    }
     const parentPeriodId = isCanonicalDashaPeriodId(node.parentPeriodId)
       ? node.parentPeriodId
       : undefined;
@@ -121,8 +131,8 @@ export function adaptWealthDashaCanonicalPeriods(
       ...(parentPeriodId !== undefined ? { parentPeriodId } : {}),
       level,
       planet,
-      start: node.start,
-      end: node.end
+      start: parsed.start,
+      end: parsed.end
     })];
   });
 

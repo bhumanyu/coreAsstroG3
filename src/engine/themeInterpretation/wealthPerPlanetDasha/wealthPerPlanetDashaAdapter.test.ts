@@ -8,6 +8,7 @@ import type {
   DashaPratyantardashaInterpretation
 } from '../../dashaInterpretation/dashaInterpretationTypes';
 import type { ThemeInterpretationContext } from '../themeInterpretationContext';
+import { evaluateWealthReasoningHierarchy } from '../../../domain/wealth/wealthReasoningHierarchy';
 import {
   adaptWealthDashaCanonicalPeriods,
   evaluateWealthPerPlanetDashaFromContext,
@@ -215,5 +216,137 @@ describe('evaluateWealthPerPlanetDashaFromContext gate', () => {
     });
     expect(result.assessments[0].dimensions.ACCUMULATION.evidence[0].sourceEvidenceId)
       .toBe('WEALTH_TIMING_PRODUCER_ROW');
+  });
+});
+
+describe('clipped effective boundaries vs canonical ID dates', () => {
+  // Canonical (unclipped) boundaries embedded in the periodIds; the emitted
+  // node start/end carry the clipped effective interval (e.g. birth-anchored
+  // first periods), exactly as produced by buildAntardashasAnchored.
+  const MD_CANONICAL_START = '2019-01-01T00:00:00.000Z';
+  const MD_CANONICAL_END = '2036-01-01T00:00:00.000Z';
+  const AD_CANONICAL_START = '2020-01-01T00:00:00.000Z';
+  const AD_CANONICAL_END = '2023-01-01T00:00:00.000Z';
+  const PD_CANONICAL_START = '2020-01-01T00:00:00.000Z';
+  const PD_CANONICAL_END = '2021-01-01T00:00:00.000Z';
+
+  const MD_CLIPPED_START = '2020-01-01T00:00:00.000Z';
+  const AD_CLIPPED_START = '2020-06-01T00:00:00.000Z';
+  const AD_CLIPPED_END = '2022-06-01T00:00:00.000Z';
+  const PD_CLIPPED_START = '2020-06-01T00:00:00.000Z';
+  const PD_CLIPPED_END = '2020-12-01T00:00:00.000Z';
+
+  const mdCanonicalId = buildDashaPeriodId(
+    'MAHADASHA', Planet.JUPITER, MD_CANONICAL_START, MD_CANONICAL_END
+  );
+  const adCanonicalId = buildDashaPeriodId(
+    'ANTARDASHA', Planet.SATURN, AD_CANONICAL_START, AD_CANONICAL_END
+  );
+  const pdCanonicalId = buildDashaPeriodId(
+    'PRATYANTARDASHA', Planet.MERCURY, PD_CANONICAL_START, PD_CANONICAL_END
+  );
+
+  const clippedPd = {
+    planet: Planet.MERCURY,
+    start: PD_CLIPPED_START,
+    end: PD_CLIPPED_END,
+    periodId: pdCanonicalId,
+    parentPeriodId: adCanonicalId,
+    natal: {},
+    evidence: [],
+    confidence: 'HIGH'
+  } as unknown as DashaPratyantardashaInterpretation;
+
+  const clippedAd = {
+    planet: Planet.SATURN,
+    start: AD_CLIPPED_START,
+    end: AD_CLIPPED_END,
+    periodId: adCanonicalId,
+    parentPeriodId: mdCanonicalId,
+    natal: {},
+    pratyantardashas: [clippedPd],
+    evidence: [],
+    confidence: 'HIGH'
+  } as unknown as DashaAntardashaInterpretation;
+
+  const clippedMd = {
+    planet: Planet.JUPITER,
+    start: MD_CLIPPED_START,
+    end: MD_CANONICAL_END,
+    periodId: mdCanonicalId,
+    natal: {},
+    antardashas: [clippedAd],
+    evidence: [],
+    confidence: 'HIGH'
+  } as unknown as DashaMahadashaInterpretation;
+
+  const clippedReport = {
+    system: DashaSystem.VIMSHOTTARI,
+    birthAnchor: {
+      nakshatra: 'Ashwini',
+      nakshatraLord: Planet.KETU,
+      nakshatraProgress: 0.5,
+      remainingFraction: 0.5
+    },
+    mahadashas: [clippedMd],
+    current: {
+      at: '2021-01-01T00:00:00.000Z',
+      mahadasha: clippedMd,
+      antardasha: clippedAd,
+      pratyantardasha: clippedPd,
+      evidence: [],
+      confidence: 'HIGH'
+    },
+    confidence: 'HIGH'
+  } as unknown as DashaInterpretationReport;
+
+  it('emits ID-encoded canonical dates, not the clipped node dates', () => {
+    const result = adaptWealthDashaCanonicalPeriods(clippedReport);
+    expect(result.diagnostics).toEqual([]);
+    expect(result.periods).toHaveLength(3);
+    expect(result.periods.map(period => period.level)).toEqual([
+      'MAHADASHA',
+      'ANTARDASHA',
+      'PRATYANTARDASHA'
+    ]);
+    expect(result.periods[0]).toMatchObject({
+      periodId: mdCanonicalId,
+      start: MD_CANONICAL_START,
+      end: MD_CANONICAL_END
+    });
+    expect(result.periods[1]).toMatchObject({
+      periodId: adCanonicalId,
+      start: AD_CANONICAL_START,
+      end: AD_CANONICAL_END
+    });
+    expect(result.periods[2]).toMatchObject({
+      periodId: pdCanonicalId,
+      start: PD_CANONICAL_START,
+      end: PD_CANONICAL_END
+    });
+  });
+
+  it('does not mutate the original report nodes', () => {
+    adaptWealthDashaCanonicalPeriods(clippedReport);
+    expect(clippedMd.start).toBe(MD_CLIPPED_START);
+    expect(clippedAd.start).toBe(AD_CLIPPED_START);
+    expect(clippedAd.end).toBe(AD_CLIPPED_END);
+    expect(clippedPd.start).toBe(PD_CLIPPED_START);
+    expect(clippedPd.end).toBe(PD_CLIPPED_END);
+  });
+
+  it('produces no WEALTH_DASHA_ASSESSMENT_IDENTITY_INVALID downstream', () => {
+    const context = { dashaInterpretation: clippedReport } as unknown as ThemeInterpretationContext;
+    const evaluation = evaluateWealthPerPlanetDashaFromContext(context);
+    expect(evaluation.assessments).toHaveLength(3);
+    const reasoning = evaluateWealthReasoningHierarchy({
+      evidence: [],
+      perPlanetDashaAssessments: evaluation.assessments
+    });
+    const allDiagnostics = [
+      ...reasoning.dashaDiagnostics,
+      ...Object.values(reasoning.dimensionResults).flatMap(result => result.diagnostics)
+    ];
+    expect(allDiagnostics).not.toContain('WEALTH_DASHA_ASSESSMENT_IDENTITY_INVALID');
   });
 });
