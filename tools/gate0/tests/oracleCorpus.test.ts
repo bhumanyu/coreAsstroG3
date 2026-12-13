@@ -6,6 +6,7 @@ import {
   ORACLE_SEQUENCE,
   validateOracleCorpusCoverage
 } from '../oracles/vimshottariOracle.ts';
+import { GATE0_ROOT } from '../lib/util.ts';
 
 describe('independent Vimshottari oracle', () => {
   it('derives all nine starting lords from Moon nakshatra indices', () => {
@@ -39,7 +40,7 @@ describe('independent Vimshottari oracle', () => {
 
   it('covers all 27 nakshatra boundary triplets and hierarchy sequence', () => {
     const artifact = JSON.parse(readFileSync(
-      join(process.cwd(), 'captures/boundary-vectors.v1.json'),
+      join(GATE0_ROOT, 'captures/boundary-vectors.v1.json'),
       'utf8'
     ));
     const nakshatra = artifact.boundaryVectors.filter(

@@ -25,7 +25,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SE_BODY_MAP } from './seBodyMap.ts';
 import { utcHourDecimal } from './utc.ts';
-import { sha256Hex } from './util.ts';
+import { GATE0_ROOT, repoRoot, sha256Hex } from './util.ts';
 
 export { SE_BODY_MAP } from './seBodyMap.ts';
 
@@ -81,11 +81,11 @@ export interface SwissEphSession {
   dispose(): void;
 }
 
-function ephemerisDir(): string {
+export function ephemerisDir(): string {
   // tools/gate0/node_modules/@kuntay/swisseph-data/ephe (installed locally in tools/gate0)
   const candidates = [
-    join(process.cwd(), 'tools/gate0/node_modules/@kuntay/swisseph-data/ephe'),
-    join(process.cwd(), 'node_modules/@kuntay/swisseph-data/ephe')
+    join(GATE0_ROOT, 'node_modules/@kuntay/swisseph-data/ephe'),
+    join(repoRoot(), 'node_modules/@kuntay/swisseph-data/ephe')
   ];
   for (const dir of candidates) {
     try {

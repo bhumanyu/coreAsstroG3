@@ -12,7 +12,7 @@ import {
 import { openSwissEph, type SwissEphSession } from '../lib/se.ts';
 import { SE_BODY_MAP } from '../lib/seBodyMap.ts';
 import { utcHourDecimal } from '../lib/utc.ts';
-import { sha256Hex } from '../lib/util.ts';
+import { localRepresentationFor, sha256Hex } from '../lib/util.ts';
 
 let swissEphSession: SwissEphSession;
 
@@ -229,6 +229,7 @@ describe('loadCohortCaptures metadata cross-check', () => {
       utcHourDecimal(date)
     );
     const captureId = `CAPTURE-${baseDefinition.id}-${baseDefinition.utcInstant.slice(0, 10)}`;
+    const ianaTimeZone = overrides.ianaTimeZone ?? baseDefinition.ianaTimeZone;
     const bodies = Object.fromEntries(
       ['SUN', 'MOON', 'MARS', 'MERCURY', 'JUPITER', 'VENUS', 'SATURN', 'RAHU', 'KETU']
         .map(body => [body, {
@@ -263,8 +264,8 @@ describe('loadCohortCaptures metadata cross-check', () => {
         longitude: overrides.longitude ?? baseDefinition.longitude,
         instant: {
           utcInstant: artifactUtcInstant,
-          localRepresentation: '1905-04-12T09:51:10+05:21:10',
-          ianaTimeZone: overrides.ianaTimeZone ?? baseDefinition.ianaTimeZone
+          localRepresentation: localRepresentationFor(artifactUtcInstant, ianaTimeZone),
+          ianaTimeZone
         }
       },
       capture: {
