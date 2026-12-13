@@ -35,7 +35,8 @@ function parsePlanetNodeId(nodeId: string): Planet | null {
 
 /**
  * Validate relationship endpoints and map an establishing edge to its pair houses.
- * The hub establishes the houses on both sides of a lord↔lord link it is a party to.
+ * Lord↔lord attribution follows the current both-house behavior while the owner decision is pending;
+ * see docs/career/phase2/P2-07D-NON-DUSTHANA-MECHANISM-DECISION-REQUEST.md#lord-to-lord-attribution-decision.
  */
 function housesEstablishedByEdge(
   edge: CareerGraphEdge,
@@ -152,7 +153,7 @@ export function getHubEstablishingEdges(
   );
 }
 
-/** True when the hub has at least two distinct establishing edges into two houses. */
+/** True when the hub has at least two distinct establishing relationship IDs. */
 export function satisfiesStarNetworkMinimum(
   pattern: CareerPattern,
   participant: Planet,
@@ -160,8 +161,7 @@ export function satisfiesStarNetworkMinimum(
 ): boolean {
   const edges = getHubEstablishingEdges(pattern, participant, graph);
   const relationshipIds = new Set(edges.map(edge => edge.relationshipId));
-  const houseIds = new Set(edges.map(edge => edge.houseId));
-  return relationshipIds.size >= 2 && houseIds.size >= 2;
+  return relationshipIds.size >= 2;
 }
 
 /** Return the canonical houses established by this hub, in numeric order. */

@@ -54,7 +54,7 @@ Observed on the canonical Patna chart (`1988-05-08T09:30:00+05:30`, `25.75°N, 8
 | Pattern-establishment vs mechanism-establishment | **CONFIRMED:** Separate concepts. Common-lord promotion is retained conditionally at both layers with explicit provenance; it does not imply career significance or qualification. |
 | Establishing relationships | **CONFIRMED:** `OCCUPIES`, `ASPECTS` (planet→house and lord↔lord), `CONJUNCT`, and `EXCHANGES` establish binary evidence at the resolver layer. Strength evaluation is deferred to qualification/synthesis; no numeric weights. |
 | `LORD_OF` | **CONFIRMED:** Establishing only through the existing common-lord-only promotion in `careerPatternPredicates.ts`; supporting otherwise. It never substitutes for establishing evidence. |
-| STAR minimum and scope | **CONFIRMED:** The hub must have at least two establishing edges into at least two distinct canonical houses, deduplicated by house ID. Mechanism evaluation uses only that hub's established houses, not all of `pattern.houses`. |
+| STAR minimum and scope | **CONFIRMED:** The hub must have at least two distinct establishing relationship IDs. Established houses are deduplicated by house ID; mechanism evaluation uses only that hub's established-house set, not all of `pattern.houses`. |
 | Incomplete evidence | **CONFIRMED:** Emit a structural candidate, consistent with the resolver's `INSUFFICIENT_DATA` passthrough. |
 | P2-06 evidence contract | **CONFIRMED per this review** for the CAREER_HOUSE_NETWORK predicate/evidence contract. |
 
@@ -64,7 +64,16 @@ Pattern establishment and mechanism establishment are separate decisions. The ex
 
 `OCCUPIES`, `ASPECTS` (both planet→house and lord↔lord), `CONJUNCT`, and `EXCHANGES` are binary establishing relationships at the resolver layer. Their strength is evaluated later during qualification/synthesis; no numeric weights are assigned here. `LORD_OF` establishes only through the existing common-lord-only promotion in `careerPatternPredicates.ts`; otherwise it is supporting context and cannot replace establishing evidence.
 
-For a STAR network, the hub must hold at least two establishing edges into at least two distinct canonical houses. Houses are deduplicated by house ID. Mechanism evaluation is scoped to the hub's established-house set, not the pattern's full house set. If evidence is incomplete, retain a structural candidate in keeping with the existing `INSUFFICIENT_DATA` passthrough. This contract does not approve any mechanism-type mapping or resolver rule.
+For a STAR network, the hub must have at least two distinct establishing relationship IDs. The house set is deduplicated by house ID and mechanism evaluation is scoped to the hub's established-house set, not the pattern's full house set. If evidence is incomplete, retain a structural candidate in keeping with the existing `INSUFFICIENT_DATA` passthrough. This contract does not approve any mechanism-type mapping or resolver rule.
+
+#### Lord-to-lord attribution decision
+
+**PENDING OWNER DECISION.** The current implementation attributes both houses in the evaluated pair to a participating hub when it is a party to a lord-to-lord edge. The owner must choose between:
+
+1. **Both-house attribution (current behavior):** attribute the house the hub lords and the house the other planet lords.
+2. **Hub-lorded-house-only attribution:** attribute only the pair houses that the hub itself lords.
+
+Eligibility is unaffected either way: `satisfiesStarNetworkMinimum` requires at least two distinct establishing relationship IDs. This decision only scopes `getEstablishedHouseSet` for downstream mechanism evaluation.
 
 ### KENDRA_TRIKONA family
 
