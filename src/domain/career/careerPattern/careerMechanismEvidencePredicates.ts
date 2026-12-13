@@ -33,6 +33,10 @@ function parsePlanetNodeId(nodeId: string): Planet | null {
   return Object.values(Planet).find(value => value === planet) ?? null;
 }
 
+/**
+ * Validate relationship endpoints and map an establishing edge to its pair houses.
+ * The hub establishes the houses on both sides of a lord↔lord link it is a party to.
+ */
 function housesEstablishedByEdge(
   edge: CareerGraphEdge,
   participant: Planet,
@@ -49,27 +53,44 @@ function housesEstablishedByEdge(
     return houseId !== null && (houseId === houseA || houseId === houseB) ? [houseId] : [];
   }
 
-  if (edge.sourceNodeId !== participantNodeId && edge.targetNodeId !== participantNodeId) {
-    return [];
-  }
-
-  const targetHouseId = parseHouseNodeId(edge.targetNodeId);
-  if (targetHouseId !== null) {
-    return edge.sourceNodeId === participantNodeId &&
+  if (edge.type === 'OCCUPIES' || (edge.type === 'ASPECTS' && edge.targetNodeId.startsWith(HOUSE_NODE_PREFIX))) {
+    const sourcePlanet = parsePlanetNodeId(edge.sourceNodeId);
+    const targetHouseId = parseHouseNodeId(edge.targetNodeId);
+    return sourcePlanet === participant &&
+      edge.sourceNodeId === participantNodeId &&
+      targetHouseId !== null &&
       (targetHouseId === houseA || targetHouseId === houseB)
       ? [targetHouseId]
       : [];
   }
 
-  const otherPlanetNodeId = edge.sourceNodeId === participantNodeId
-    ? edge.targetNodeId
-    : edge.sourceNodeId;
-  const otherPlanet = parsePlanetNodeId(otherPlanetNodeId);
-  if (otherPlanet === null) return [];
+  if (
+    edge.type !== 'CONJUNCT' &&
+    edge.type !== 'ASPECTS' &&
+    edge.type !== 'EXCHANGES'
+  ) {
+    return [];
+  }
 
-  return [houseA, houseB].filter(houseId =>
+  const sourcePlanet = parsePlanetNodeId(edge.sourceNodeId);
+  const targetPlanet = parsePlanetNodeId(edge.targetNodeId);
+  if (
+    sourcePlanet === null ||
+    targetPlanet === null ||
+    (sourcePlanet !== participant && targetPlanet !== participant)
+  ) {
+    return [];
+  }
+
+  const participantHouses = [houseA, houseB].filter(houseId =>
+    getLordsOfHouse(graph.relationships, houseId).includes(participant)
+  );
+  const otherPlanet = sourcePlanet === participant ? targetPlanet : sourcePlanet;
+  const otherPlanetHouses = [houseA, houseB].filter(houseId =>
     getLordsOfHouse(graph.relationships, houseId).includes(otherPlanet)
   );
+
+  return [...new Set([...participantHouses, ...otherPlanetHouses])];
 }
 
 /**
