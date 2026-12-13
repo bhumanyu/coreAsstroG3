@@ -7,10 +7,7 @@ import type {
   ManifestationSummary,
   SynthesisAxisStatus
 } from './careerWealthFinalSynthesisTypes';
-import type {
-  CareerDashaSynthesis,
-  CareerDashaEffect
-} from '../../career/careerDasha/careerDashaSynthesisTypes';
+import type { CareerDashaEffect } from '../../career/careerDasha/careerDashaSynthesisTypes';
 import type { CareerTimingSynthesis } from '../../timing/careerWealthTiming/careerWealthTimingTypes';
 import type { DomainEvidence } from '../../interpretation/DomainEvidence';
 import type { CareerManifestationSynthesis } from '../../career/manifestation/careerManifestationSynthesisTypes';
@@ -63,7 +60,7 @@ function deriveAxisStatus(effect: string | undefined): SynthesisAxisStatus {
 
 function calculateCareerEvidenceSourceCount(input: {
   readonly natalEvidenceIds: readonly string[];
-  readonly dashaSynthesis?: CareerDashaSynthesis;
+  readonly dashaEffect?: CareerDashaEffect;
   readonly timingSynthesis?: CareerTimingSynthesis;
   readonly d10Synthesis?: readonly DomainEvidence[];
   readonly manifestationSynthesis: readonly CareerManifestationSynthesis[];
@@ -74,14 +71,12 @@ function calculateCareerEvidenceSourceCount(input: {
     count += 1;
   }
 
-  const dashaEffect =
-    input.dashaSynthesis?.combined?.combinedEffect ??
-    (input.dashaSynthesis as { readonly combinedEffect?: CareerDashaEffect } | undefined)?.combinedEffect;
-
+  // Dasha counts as an evidence source only when the CW-05 guardrail resolved a
+  // real activation effect from the canonical MD/AD/PD inputs — never from the
+  // legacy flattened combinedEffect, which may be stale or inconsistent.
   if (
-    input.dashaSynthesis &&
-    dashaEffect !== undefined &&
-    dashaEffect !== 'INSUFFICIENT_DATA'
+    input.dashaEffect !== undefined &&
+    input.dashaEffect !== 'INSUFFICIENT_DATA'
   ) {
     count += 1;
   }
@@ -298,7 +293,7 @@ export function synthesizeCareerFinal(
     }),
     evidenceSourceCount: calculateCareerEvidenceSourceCount({
       natalEvidenceIds,
-      dashaSynthesis,
+      dashaEffect: dashaActivation.effect,
       timingSynthesis,
       d10Synthesis,
       manifestationSynthesis

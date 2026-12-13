@@ -2195,7 +2195,11 @@ describe('WealthDomainInterpreterV2', () => {
       { ACCUMULATION: 'CHALLENGES' }
     );
     expect(synthesizedChallenge.dimensions.ACCUMULATION.dashaEffect).toBe('CHALLENGES');
-    expect(synthesizedChallenge.dimensions.ACCUMULATION.overallEffect).toBe('CHALLENGES');
+    // Post-A4: the ascendant extractor resolves rasiChart.ascendantLongitude, so
+    // transit synthesis computes a real SUPPORT transit effect for ACCUMULATION.
+    // CW-03 matrix: STRONG natal + CHALLENGES dasha + SUPPORTS transit -> MODIFIES.
+    expect(synthesizedChallenge.dimensions.ACCUMULATION.transitEffect).toBe('SUPPORTS');
+    expect(synthesizedChallenge.dimensions.ACCUMULATION.overallEffect).toBe('MODIFIES');
   });
 
   // End-to-end CW-04 Wealth Manifestation Pipeline Test

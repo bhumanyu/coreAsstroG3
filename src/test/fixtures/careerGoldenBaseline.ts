@@ -241,16 +241,14 @@ export const GOLDEN_C11_BASELINE = {
         {
           layer: 'TRANSIT',
           requirement: 'OPTIONAL',
-          availability: 'UNAVAILABLE'
+          availability: 'AVAILABLE'
         }
       ],
       missingRequiredLayers: [],
       missingSupportingLayers: [
         'EXPRESSION'
       ],
-      missingOptionalLayers: [
-        'TRANSIT'
-      ],
+      missingOptionalLayers: [],
       provenance: 'COMPLETE'
     },
     confidenceReasons: [
@@ -264,12 +262,6 @@ export const GOLDEN_C11_BASELINE = {
         message: 'Supporting evidence layer EXPRESSION is unavailable; confidence is capped at MEDIUM under the C11 coverage policy.',
         capApplied: 'MEDIUM',
         layer: 'EXPRESSION'
-      },
-      {
-        code: 'OPTIONAL_LAYER_UNAVAILABLE',
-        message: 'Optional evidence layer TRANSIT is unavailable and does not reduce confidence.',
-        capApplied: null,
-        layer: 'TRANSIT'
       }
     ],
     natalDirection: 'MIXED',

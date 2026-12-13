@@ -18,6 +18,7 @@ export interface DashaActivationGuardrailResult {
   readonly summary?: string;
   readonly hierarchy?: FinalSynthesisActivationHierarchy;
   readonly hierarchyConsistent: boolean;
+  readonly diagnosticCodes: readonly string[];
   readonly consistency: {
     readonly effectConsistent: boolean;
     readonly hierarchyRolesConsistent: boolean;
@@ -147,6 +148,7 @@ export function resolveDashaActivationGuardrail(
       summary: undefined,
       hierarchy: undefined,
       hierarchyConsistent: false,
+      diagnosticCodes: Object.freeze([]),
       consistency: Object.freeze({
         effectConsistent: false,
         hierarchyRolesConsistent: false
@@ -167,6 +169,20 @@ export function resolveDashaActivationGuardrail(
   const hierarchyRolesConsistent = isCanonicalHierarchy(combined);
   const hierarchyConsistent = effectConsistent && hierarchyRolesConsistent;
 
+  // Hierarchy-inconsistency policy (explicit):
+  // The recomputed effect stays authoritative — it derives from the canonical
+  // MD/AD/PD inputs, not the flattened metadata. But an inconsistent hierarchy
+  // means the supplied combined record cannot be fully trusted, so confidence
+  // is capped at LOW and diagnostic codes are surfaced. Activation is NOT
+  // blocked: inconsistency qualifies confidence, it does not veto the result.
+  const diagnosticCodes: string[] = [];
+  if (!effectConsistent) {
+    diagnosticCodes.push('CW05_DASHA_EFFECT_INCONSISTENT');
+  }
+  if (!hierarchyRolesConsistent) {
+    diagnosticCodes.push('CW05_DASHA_HIERARCHY_ROLES_INCONSISTENT');
+  }
+
   const hierarchy: FinalSynthesisActivationHierarchy = Object.freeze({
     md: Object.freeze({
       effect: combined.md?.effect ?? 'INSUFFICIENT_DATA',
@@ -182,7 +198,11 @@ export function resolveDashaActivationGuardrail(
     })
   });
 
-  const confidence = mapConfidence(combined.combinedConfidence);
+  const resolvedConfidence = mapConfidence(combined.combinedConfidence);
+  const confidence =
+    !hierarchyConsistent && resolvedConfidence !== undefined
+      ? 'LOW'
+      : resolvedConfidence;
   const strength = combined.combinedScore;
   const summary = buildHierarchySummary(combined, hierarchyConsistent);
 
@@ -194,6 +214,7 @@ export function resolveDashaActivationGuardrail(
     summary,
     hierarchy,
     hierarchyConsistent,
+    diagnosticCodes: Object.freeze(diagnosticCodes),
     consistency: Object.freeze({
       effectConsistent,
       hierarchyRolesConsistent
