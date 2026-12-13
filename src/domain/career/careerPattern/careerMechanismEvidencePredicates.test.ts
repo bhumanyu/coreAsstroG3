@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Planet } from '../../../types';
 import type { CareerGraphEdge, CareerGraphProvenance } from '../careerGraph/careerAstroGraphTypes';
 import type { CareerHouseNetwork } from '../careerGraph/careerHouseNetworkTypes';
+import { buildCareerGraphEdgeIdentityKey } from '../careerGraph/careerAstroGraphIdentity';
 import { defaultCareerMechanismResolver } from '../careerMechanism/resolver/defaultCareerMechanismResolver';
 import type { QualifiedCareerPattern } from '../careerPatternQualification/careerPatternQualificationTypes';
 import type { CareerPattern } from './careerPatternTypes';
@@ -18,20 +19,30 @@ const graphProvenance: CareerGraphProvenance = {
   parentIds: []
 };
 
+const identityAliases = new Map<string, string>();
+
 function edge(
-  identityKey: string,
+  alias: string,
   type: CareerGraphEdge['type'],
   sourceNodeId: string,
   targetNodeId: string
 ): CareerGraphEdge {
+  const identityKey = buildCareerGraphEdgeIdentityKey(type, sourceNodeId, targetNodeId);
+  identityAliases.set(alias, identityKey);
   return {
-    edgeId: `EDGE:${identityKey}`,
+    edgeId: identityKey,
     identityKey,
     type,
     sourceNodeId,
     targetNodeId,
     provenance: graphProvenance
   };
+}
+
+function canonicalRelationshipId(alias: string): string {
+  const identityKey = identityAliases.get(alias);
+  if (!identityKey) throw new Error(`Unknown test relationship alias: ${alias}`);
+  return identityKey;
 }
 
 function makeGraph(
@@ -53,8 +64,9 @@ function makeGraph(
 
 function makePattern(
   houses: readonly number[],
-  establishingRelationshipIds: readonly string[]
+  establishingRelationshipAliases: readonly string[]
 ): CareerPattern {
+  const establishingRelationshipIds = establishingRelationshipAliases.map(canonicalRelationshipId);
   return {
     patternId: 'PATTERN:TEST',
     identityKey: 'PATTERN:TEST',
@@ -136,7 +148,7 @@ describe('career mechanism evidence predicates', () => {
     expect(satisfiesStarNetworkMinimum(pattern, Planet.MARS, graph)).toBe(false);
   });
 
-  it('rejects two establishing edges that both enter the same house', () => {
+  it('accepts two distinct establishing edges into the same house', () => {
     const relationships = [
       edge('LORD_OF:MARS:6', 'LORD_OF', 'PLANET:MARS', 'HOUSE:6'),
       edge('LORD_OF:SATURN:10', 'LORD_OF', 'PLANET:SATURN', 'HOUSE:10'),
@@ -151,7 +163,7 @@ describe('career mechanism evidence predicates', () => {
 
     expect(getHubEstablishingEdges(pattern, Planet.MARS, graph)).toHaveLength(2);
     expect(getEstablishedHouseSet(pattern, Planet.MARS, graph)).toEqual([10]);
-    expect(satisfiesStarNetworkMinimum(pattern, Planet.MARS, graph)).toBe(false);
+    expect(satisfiesStarNetworkMinimum(pattern, Planet.MARS, graph)).toBe(true);
   });
 
   it('rejects a supporting-only LORD_OF edge when there is no common lord', () => {
@@ -184,6 +196,55 @@ describe('career mechanism evidence predicates', () => {
     expect(satisfiesStarNetworkMinimum(pattern, Planet.MARS, graph)).toBe(false);
   });
 
+  it('rejects ASPECTS with a house source and planet target', () => {
+    const graph = makeGraph([6, 11], [
+      edge('ASPECTS:HOUSE:MARS', 'ASPECTS', 'HOUSE:6', 'PLANET:MARS')
+    ]);
+    const pattern = makePattern([6, 11], ['ASPECTS:HOUSE:MARS']);
+
+    expect(getHubEstablishingEdges(pattern, Planet.MARS, graph)).toEqual([]);
+  });
+
+  it('rejects OCCUPIES with planet-to-planet endpoints', () => {
+    const graph = makeGraph([6, 11], [
+      edge('OCCUPIES:MARS:SATURN', 'OCCUPIES', 'PLANET:MARS', 'PLANET:SATURN')
+    ]);
+    const pattern = makePattern([6, 11], ['OCCUPIES:MARS:SATURN']);
+
+    expect(getHubEstablishingEdges(pattern, Planet.MARS, graph)).toEqual([]);
+  });
+
+  it('rejects CONJUNCT with planet-to-house endpoints', () => {
+    const graph = makeGraph([6, 11], [
+      edge('CONJUNCT:MARS:HOUSE11', 'CONJUNCT', 'PLANET:MARS', 'HOUSE:11')
+    ]);
+    const pattern = makePattern([6, 11], ['CONJUNCT:MARS:HOUSE11']);
+
+    expect(getHubEstablishingEdges(pattern, Planet.MARS, graph)).toEqual([]);
+  });
+
+  it('rejects EXCHANGES when the participant is not an endpoint', () => {
+    const graph = makeGraph([6, 11], [
+      edge('LORD_OF:SATURN:6', 'LORD_OF', 'PLANET:SATURN', 'HOUSE:6'),
+      edge('LORD_OF:JUPITER:11', 'LORD_OF', 'PLANET:JUPITER', 'HOUSE:11'),
+      edge('EXCHANGES:SATURN:JUPITER', 'EXCHANGES', 'PLANET:SATURN', 'PLANET:JUPITER')
+    ]);
+    const pattern = makePattern([6, 11], ['EXCHANGES:SATURN:JUPITER']);
+
+    expect(getHubEstablishingEdges(pattern, Planet.MARS, graph)).toEqual([]);
+  });
+
+  it('rejects planet-to-house ASPECTS when its source is not the participant', () => {
+    const graph = makeGraph([6, 11], [
+      edge('LORD_OF:SATURN:6', 'LORD_OF', 'PLANET:SATURN', 'HOUSE:6'),
+      edge('LORD_OF:MERCURY:11', 'LORD_OF', 'PLANET:MERCURY', 'HOUSE:11'),
+      edge('ASPECTS:SATURN:11', 'ASPECTS', 'PLANET:SATURN', 'HOUSE:11')
+    ]);
+    const pattern = makePattern([6, 11], ['ASPECTS:SATURN:11']);
+
+    expect(getHubEstablishingEdges(pattern, Planet.MARS, graph)).toEqual([]);
+  });
+
   it('rejects a common-lord edge omitted from pattern establishing provenance', () => {
     const relationships = [
       edge('LORD_OF:MARS:6', 'LORD_OF', 'PLANET:MARS', 'HOUSE:6'),
@@ -214,7 +275,7 @@ describe('career mechanism evidence predicates', () => {
 
     expect(getHubEstablishingEdges(pattern, Planet.MARS, graph)).toEqual([
       {
-        relationshipId: 'OCCUPIES:MARS:11',
+        relationshipId: canonicalRelationshipId('OCCUPIES:MARS:11'),
         houseId: 11,
         edgeType: 'OCCUPIES',
         promotedViaCommonLord: false
@@ -238,18 +299,35 @@ describe('career mechanism evidence predicates', () => {
     expect(getEstablishedHouseSet(pattern, Planet.MARS, graph)).toEqual([6, 11]);
     expect(getHubEstablishingEdges(pattern, Planet.MARS, graph)).toEqual([
       {
-        relationshipId: 'LORD_OF:MARS:6',
+        relationshipId: canonicalRelationshipId('LORD_OF:MARS:6'),
         houseId: 6,
         edgeType: 'LORD_OF',
         promotedViaCommonLord: true
       },
       {
-        relationshipId: 'LORD_OF:MARS:11',
+        relationshipId: canonicalRelationshipId('LORD_OF:MARS:11'),
         houseId: 11,
         edgeType: 'LORD_OF',
         promotedViaCommonLord: true
       }
     ]);
+  });
+
+  it('attributes Mars houses 6 and 11 through common-lord-promoted LORD_OF edges', () => {
+    const relationships = [
+      edge('LORD_OF:MARS:6', 'LORD_OF', 'PLANET:MARS', 'HOUSE:6'),
+      edge('LORD_OF:MARS:11', 'LORD_OF', 'PLANET:MARS', 'HOUSE:11')
+    ];
+    const graph = makeGraph([6, 11], relationships);
+    const pattern = makePattern([6, 11], [
+      'LORD_OF:MARS:6',
+      'LORD_OF:MARS:11'
+    ]);
+
+    expect(getEstablishedHouseSet(pattern, Planet.MARS, graph)).toEqual([6, 11]);
+    expect(getHubEstablishingEdges(pattern, Planet.MARS, graph).map(
+      establishingEdge => establishingEdge.promotedViaCommonLord
+    )).toEqual([true, true]);
   });
 
   it('accepts a hub with mixed OCCUPIES and common-lord-promoted LORD_OF edges', () => {
@@ -271,19 +349,19 @@ describe('career mechanism evidence predicates', () => {
     expect(getHubEstablishingEdges(pattern, Planet.MARS, graph)).toEqual(
       expect.arrayContaining([
         {
-          relationshipId: 'LORD_OF:MARS:6',
+          relationshipId: canonicalRelationshipId('LORD_OF:MARS:6'),
           houseId: 6,
           edgeType: 'LORD_OF',
           promotedViaCommonLord: true
         },
         {
-          relationshipId: 'LORD_OF:MARS:11',
+          relationshipId: canonicalRelationshipId('LORD_OF:MARS:11'),
           houseId: 11,
           edgeType: 'LORD_OF',
           promotedViaCommonLord: true
         },
         {
-          relationshipId: 'OCCUPIES:MARS:10',
+          relationshipId: canonicalRelationshipId('OCCUPIES:MARS:10'),
           houseId: 10,
           edgeType: 'OCCUPIES',
           promotedViaCommonLord: false
@@ -292,7 +370,7 @@ describe('career mechanism evidence predicates', () => {
     );
   });
 
-  it('attributes a lord-link to the hub and other planet house when only one is lorded by the hub', () => {
+  it('attributes a lord-link only to the house the hub lords', () => {
     const relationships = [
       edge('LORD_OF:MARS:6', 'LORD_OF', 'PLANET:MARS', 'HOUSE:6'),
       edge('LORD_OF:SATURN:11', 'LORD_OF', 'PLANET:SATURN', 'HOUSE:11'),
@@ -301,7 +379,7 @@ describe('career mechanism evidence predicates', () => {
     const graph = makeGraph([6, 11], relationships);
     const pattern = makePattern([6, 11], ['CONJUNCT:MARS:SATURN']);
 
-    expect(getEstablishedHouseSet(pattern, Planet.MARS, graph)).toEqual([6, 11]);
+    expect(getEstablishedHouseSet(pattern, Planet.MARS, graph)).toEqual([6]);
     expect(satisfiesStarNetworkMinimum(pattern, Planet.MARS, graph)).toBe(false);
   });
 
@@ -319,7 +397,7 @@ describe('career mechanism evidence predicates', () => {
     expect(getEstablishedHouseSet(pattern, Planet.JUPITER, graph)).toEqual([]);
   });
 
-  it('attributes lord-links across all pair houses when the hub lords multiple houses', () => {
+  it('attributes lord-links only across pair houses the hub lords', () => {
     const relationships = [
       edge('LORD_OF:MARS:6', 'LORD_OF', 'PLANET:MARS', 'HOUSE:6'),
       edge('LORD_OF:MARS:10', 'LORD_OF', 'PLANET:MARS', 'HOUSE:10'),
@@ -329,11 +407,11 @@ describe('career mechanism evidence predicates', () => {
     const graph = makeGraph([6, 10, 11], relationships);
     const pattern = makePattern([6, 10, 11], ['CONJUNCT:MARS:SATURN']);
 
-    expect(getEstablishedHouseSet(pattern, Planet.MARS, graph)).toEqual([6, 10, 11]);
+    expect(getEstablishedHouseSet(pattern, Planet.MARS, graph)).toEqual([6, 10]);
     expect(satisfiesStarNetworkMinimum(pattern, Planet.MARS, graph)).toBe(false);
   });
 
-  it('attributes both houses for a reverse-direction lord ASPECTS edge', () => {
+  it('attributes reverse-direction lord ASPECTS to each hub’s lorded house only', () => {
     const relationships = [
       edge('LORD_OF:MARS:6', 'LORD_OF', 'PLANET:MARS', 'HOUSE:6'),
       edge('LORD_OF:SATURN:11', 'LORD_OF', 'PLANET:SATURN', 'HOUSE:11'),
@@ -342,7 +420,8 @@ describe('career mechanism evidence predicates', () => {
     const graph = makeGraph([6, 11], relationships);
     const pattern = makePattern([6, 11], ['ASPECTS:SATURN:MARS']);
 
-    expect(getEstablishedHouseSet(pattern, Planet.MARS, graph)).toEqual([6, 11]);
+    expect(getEstablishedHouseSet(pattern, Planet.MARS, graph)).toEqual([6]);
+    expect(getEstablishedHouseSet(pattern, Planet.SATURN, graph)).toEqual([11]);
   });
 
   it('evaluates a CAREER_HOUSE_NETWORK even when qualification is INSUFFICIENT_DATA', () => {

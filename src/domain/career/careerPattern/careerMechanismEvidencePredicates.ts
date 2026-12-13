@@ -35,7 +35,8 @@ function parsePlanetNodeId(nodeId: string): Planet | null {
 
 /**
  * Validate relationship endpoints and map an establishing edge to its pair houses.
- * The hub establishes the houses on both sides of a lord↔lord link it is a party to.
+ * Lord↔lord edges attribute only pair houses lorded by the participating hub, per the
+ * confirmed CAREER_HOUSE_NETWORK contract in docs/career/phase2/P2-07D-NON-DUSTHANA-MECHANISM-DECISION-REQUEST.md.
  */
 function housesEstablishedByEdge(
   edge: CareerGraphEdge,
@@ -82,15 +83,9 @@ function housesEstablishedByEdge(
     return [];
   }
 
-  const participantHouses = [houseA, houseB].filter(houseId =>
+  return [houseA, houseB].filter(houseId =>
     getLordsOfHouse(graph.relationships, houseId).includes(participant)
   );
-  const otherPlanet = sourcePlanet === participant ? targetPlanet : sourcePlanet;
-  const otherPlanetHouses = [houseA, houseB].filter(houseId =>
-    getLordsOfHouse(graph.relationships, houseId).includes(otherPlanet)
-  );
-
-  return [...new Set([...participantHouses, ...otherPlanetHouses])];
 }
 
 /**
@@ -152,7 +147,7 @@ export function getHubEstablishingEdges(
   );
 }
 
-/** True when the hub has at least two distinct establishing edges into two houses. */
+/** True when the hub has at least two distinct establishing relationship IDs. */
 export function satisfiesStarNetworkMinimum(
   pattern: CareerPattern,
   participant: Planet,
@@ -160,11 +155,13 @@ export function satisfiesStarNetworkMinimum(
 ): boolean {
   const edges = getHubEstablishingEdges(pattern, participant, graph);
   const relationshipIds = new Set(edges.map(edge => edge.relationshipId));
-  const houseIds = new Set(edges.map(edge => edge.houseId));
-  return relationshipIds.size >= 2 && houseIds.size >= 2;
+  return relationshipIds.size >= 2;
 }
 
-/** Return the canonical houses established by this hub, in numeric order. */
+/**
+ * Return the canonical houses established by this hub, in numeric order.
+ * Lord↔lord attribution follows the confirmed hub-lorded-houses-only contract.
+ */
 export function getEstablishedHouseSet(
   pattern: CareerPattern,
   participant: Planet,
