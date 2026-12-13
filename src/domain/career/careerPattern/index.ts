@@ -39,6 +39,7 @@ export type {
 
 export * from './careerPatternIdentity';
 export * from './careerPatternPredicates';
+export * from './careerMechanismEvidencePredicates';
 export * from './careerPatternClassificationRules';
 export * from './careerPatternClassification';
 export * from './careerPatternProvenance';

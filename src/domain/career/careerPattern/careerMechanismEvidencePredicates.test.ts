@@ -1,0 +1,278 @@
+import { describe, expect, it } from 'vitest';
+import { Planet } from '../../../types';
+import type { CareerGraphEdge, CareerGraphProvenance } from '../careerGraph/careerAstroGraphTypes';
+import type { CareerHouseNetwork } from '../careerGraph/careerHouseNetworkTypes';
+import { defaultCareerMechanismResolver } from '../careerMechanism/resolver/defaultCareerMechanismResolver';
+import type { QualifiedCareerPattern } from '../careerPatternQualification/careerPatternQualificationTypes';
+import type { CareerPattern } from './careerPatternTypes';
+import {
+  getEstablishedHouseSet,
+  getHubEstablishingEdges,
+  satisfiesStarNetworkMinimum
+} from './careerMechanismEvidencePredicates';
+
+const graphProvenance: CareerGraphProvenance = {
+  sourceIds: ['TEST_SOURCE'],
+  ruleIds: [],
+  parentIds: []
+};
+
+function edge(
+  identityKey: string,
+  type: CareerGraphEdge['type'],
+  sourceNodeId: string,
+  targetNodeId: string
+): CareerGraphEdge {
+  return {
+    edgeId: `EDGE:${identityKey}`,
+    identityKey,
+    type,
+    sourceNodeId,
+    targetNodeId,
+    provenance: graphProvenance
+  };
+}
+
+function makeGraph(
+  houses: readonly number[],
+  relationships: readonly CareerGraphEdge[]
+): CareerHouseNetwork {
+  return {
+    networkId: 'NETWORK:TEST',
+    identityKey: 'NETWORK:TEST',
+    houses,
+    lords: [],
+    relationships,
+    topology: 'STAR',
+    direction: 'BIDIRECTIONAL',
+    provenance: graphProvenance,
+    evidenceIds: []
+  };
+}
+
+function makePattern(
+  houses: readonly number[],
+  establishingRelationshipIds: readonly string[]
+): CareerPattern {
+  return {
+    patternId: 'PATTERN:TEST',
+    identityKey: 'PATTERN:TEST',
+    family: 'CAREER_HOUSE_NETWORK',
+    level: 'HOUSE_NETWORK',
+    classification: 'CAREER_HOUSE_NETWORK',
+    name: 'Test career house network',
+    topology: 'STAR',
+    direction: 'BIDIRECTIONAL',
+    houses,
+    houseRoles: {},
+    planets: [Planet.MARS],
+    networkIds: ['NETWORK:TEST'],
+    relationshipIds: establishingRelationshipIds,
+    mechanisms: [],
+    relationships: [],
+    evidence: [],
+    provenance: {
+      sourceNetworkIds: ['NETWORK:TEST'],
+      relationshipIds: establishingRelationshipIds,
+      ruleIds: ['RULE:TEST'],
+      establishingRelationshipIds,
+      supportingRelationshipIds: []
+    }
+  };
+}
+
+describe('career mechanism evidence predicates', () => {
+  it('rejects a hub with only one establishing edge', () => {
+    const relationships = [
+      edge('LORD_OF:MARS:6', 'LORD_OF', 'PLANET:MARS', 'HOUSE:6'),
+      edge('LORD_OF:SATURN:10', 'LORD_OF', 'PLANET:SATURN', 'HOUSE:10'),
+      edge('OCCUPIES:MARS:10', 'OCCUPIES', 'PLANET:MARS', 'HOUSE:10')
+    ];
+    const graph = makeGraph([6, 10], relationships);
+    const pattern = makePattern([6, 10], ['OCCUPIES:MARS:10']);
+
+    expect(satisfiesStarNetworkMinimum(pattern, Planet.MARS, graph)).toBe(false);
+  });
+
+  it('rejects two establishing edges that both enter the same house', () => {
+    const relationships = [
+      edge('LORD_OF:MARS:6', 'LORD_OF', 'PLANET:MARS', 'HOUSE:6'),
+      edge('LORD_OF:SATURN:10', 'LORD_OF', 'PLANET:SATURN', 'HOUSE:10'),
+      edge('OCCUPIES:MARS:10', 'OCCUPIES', 'PLANET:MARS', 'HOUSE:10'),
+      edge('ASPECTS:MARS:10', 'ASPECTS', 'PLANET:MARS', 'HOUSE:10')
+    ];
+    const graph = makeGraph([6, 10], relationships);
+    const pattern = makePattern([6, 10], [
+      'OCCUPIES:MARS:10',
+      'ASPECTS:MARS:10'
+    ]);
+
+    expect(getHubEstablishingEdges(pattern, Planet.MARS, graph)).toHaveLength(2);
+    expect(getEstablishedHouseSet(pattern, Planet.MARS, graph)).toEqual([10]);
+    expect(satisfiesStarNetworkMinimum(pattern, Planet.MARS, graph)).toBe(false);
+  });
+
+  it('rejects a supporting-only LORD_OF edge when there is no common lord', () => {
+    const relationships = [
+      edge('LORD_OF:SATURN:6', 'LORD_OF', 'PLANET:SATURN', 'HOUSE:6'),
+      edge('LORD_OF:MARS:6', 'LORD_OF', 'PLANET:MARS', 'HOUSE:6'),
+      edge('LORD_OF:MERCURY:10', 'LORD_OF', 'PLANET:MERCURY', 'HOUSE:10'),
+      edge('OCCUPIES:SATURN:10', 'OCCUPIES', 'PLANET:SATURN', 'HOUSE:10')
+    ];
+    const graph = makeGraph([6, 10], relationships);
+    const pattern = makePattern([6, 10], [
+      'LORD_OF:MARS:6',
+      'OCCUPIES:SATURN:10'
+    ]);
+
+    expect(getHubEstablishingEdges(pattern, Planet.MARS, graph)).toEqual([]);
+    expect(satisfiesStarNetworkMinimum(pattern, Planet.MARS, graph)).toBe(false);
+  });
+
+  it('rejects graph edges missing from pattern establishing provenance', () => {
+    const relationships = [
+      edge('LORD_OF:MARS:6', 'LORD_OF', 'PLANET:MARS', 'HOUSE:6'),
+      edge('LORD_OF:SATURN:10', 'LORD_OF', 'PLANET:SATURN', 'HOUSE:10'),
+      edge('OCCUPIES:MARS:10', 'OCCUPIES', 'PLANET:MARS', 'HOUSE:10')
+    ];
+    const graph = makeGraph([6, 10], relationships);
+    const pattern = makePattern([6, 10], ['LORD_OF:MARS:6']);
+
+    expect(getHubEstablishingEdges(pattern, Planet.MARS, graph)).toEqual([]);
+    expect(satisfiesStarNetworkMinimum(pattern, Planet.MARS, graph)).toBe(false);
+  });
+
+  it('accepts a common-lord hub with promoted LORD_OF edges into distinct houses', () => {
+    const relationships = [
+      edge('LORD_OF:MARS:6', 'LORD_OF', 'PLANET:MARS', 'HOUSE:6'),
+      edge('LORD_OF:MARS:11', 'LORD_OF', 'PLANET:MARS', 'HOUSE:11')
+    ];
+    const graph = makeGraph([6, 11], relationships);
+    const pattern = makePattern([6, 11], [
+      'LORD_OF:MARS:6',
+      'LORD_OF:MARS:11'
+    ]);
+
+    expect(satisfiesStarNetworkMinimum(pattern, Planet.MARS, graph)).toBe(true);
+    expect(getEstablishedHouseSet(pattern, Planet.MARS, graph)).toEqual([6, 11]);
+    expect(getHubEstablishingEdges(pattern, Planet.MARS, graph)).toEqual([
+      {
+        relationshipId: 'LORD_OF:MARS:6',
+        houseId: 6,
+        edgeType: 'LORD_OF',
+        promotedViaCommonLord: true
+      },
+      {
+        relationshipId: 'LORD_OF:MARS:11',
+        houseId: 11,
+        edgeType: 'LORD_OF',
+        promotedViaCommonLord: true
+      }
+    ]);
+  });
+
+  it('accepts a hub with mixed OCCUPIES and common-lord-promoted LORD_OF edges', () => {
+    const relationships = [
+      edge('LORD_OF:MARS:6', 'LORD_OF', 'PLANET:MARS', 'HOUSE:6'),
+      edge('LORD_OF:SATURN:10', 'LORD_OF', 'PLANET:SATURN', 'HOUSE:10'),
+      edge('LORD_OF:MARS:11', 'LORD_OF', 'PLANET:MARS', 'HOUSE:11'),
+      edge('OCCUPIES:MARS:10', 'OCCUPIES', 'PLANET:MARS', 'HOUSE:10')
+    ];
+    const graph = makeGraph([6, 10, 11], relationships);
+    const pattern = makePattern([6, 10, 11], [
+      'LORD_OF:MARS:6',
+      'LORD_OF:MARS:11',
+      'OCCUPIES:MARS:10'
+    ]);
+
+    expect(satisfiesStarNetworkMinimum(pattern, Planet.MARS, graph)).toBe(true);
+    expect(getEstablishedHouseSet(pattern, Planet.MARS, graph)).toEqual([6, 10, 11]);
+    expect(getHubEstablishingEdges(pattern, Planet.MARS, graph)).toEqual(
+      expect.arrayContaining([
+        {
+          relationshipId: 'LORD_OF:MARS:6',
+          houseId: 6,
+          edgeType: 'LORD_OF',
+          promotedViaCommonLord: true
+        },
+        {
+          relationshipId: 'LORD_OF:MARS:11',
+          houseId: 11,
+          edgeType: 'LORD_OF',
+          promotedViaCommonLord: true
+        },
+        {
+          relationshipId: 'OCCUPIES:MARS:10',
+          houseId: 10,
+          edgeType: 'OCCUPIES',
+          promotedViaCommonLord: false
+        }
+      ])
+    );
+  });
+
+  it('resolves an INSUFFICIENT_DATA pattern structurally', () => {
+    const relationships = [
+      edge('LORD_OF:SUN:8', 'LORD_OF', 'PLANET:SUN', 'HOUSE:8'),
+      edge('LORD_OF:SATURN:10', 'LORD_OF', 'PLANET:SATURN', 'HOUSE:10'),
+      edge('OCCUPIES:SUN:10', 'OCCUPIES', 'PLANET:SUN', 'HOUSE:10')
+    ];
+    const graph = makeGraph([8, 10], relationships);
+    const pattern: CareerPattern = {
+      ...makePattern([8, 10], ['OCCUPIES:SUN:10']),
+      family: 'DUSTHANA_TRANSFORMATION',
+      classification: 'DUSTHANA_CAREER_TRANSFORMATION',
+      topology: 'DIRECT_LINK',
+      direction: 'FORWARD',
+      planets: [Planet.SUN]
+    };
+    const qualification: QualifiedCareerPattern = {
+      patternId: pattern.patternId,
+      identityKey: pattern.identityKey,
+      family: pattern.family,
+      level: pattern.level,
+      classification: pattern.classification,
+      name: pattern.name,
+      topology: pattern.topology,
+      direction: pattern.direction,
+      houses: pattern.houses,
+      houseRoles: pattern.houseRoles,
+      planets: pattern.planets,
+      networkIds: pattern.networkIds,
+      relationshipIds: pattern.relationshipIds,
+      sourcePattern: pattern,
+      dimensions: {
+        structuralStrength: 'NOT_ASSESSED',
+        planetaryCondition: 'UNAVAILABLE',
+        careerRelevance: 'NEUTRAL',
+        coherence: 'INSUFFICIENT_DATA',
+        activationPotential: 'UNKNOWN',
+        divisionalConfirmation: 'NOT_ASSESSED'
+      },
+      participants: [],
+      evidence: [],
+      policyEvidence: [],
+      decisionBlockingReasons: [],
+      deferredDimensions: [],
+      ruleId: 'RULE:TEST',
+      explanation: 'Structural evidence is present while qualification data is incomplete.',
+      provenance: {
+        sourcePatternIds: [pattern.patternId],
+        sourceEvidenceIds: [],
+        ruleIds: ['RULE:TEST']
+      },
+      status: 'INSUFFICIENT_DATA',
+      statement: 'Structural evidence is present.'
+    };
+
+    const result = defaultCareerMechanismResolver.resolve({
+      pattern,
+      qualification,
+      participantRoles: [],
+      establishingEvidence: [],
+      networks: [graph]
+    });
+
+    expect(result.candidates.length).toBeGreaterThan(0);
+  });
+});
