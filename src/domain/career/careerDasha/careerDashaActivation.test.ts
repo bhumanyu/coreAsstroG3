@@ -1800,13 +1800,33 @@ describe('Career Dasha Activation', () => {
             ? Object.freeze(['mech-ev-1'])
             : Object.freeze([])
         });
-        const result = resolveCareerDashaActivation(makeContext({
+        const completePlanet = Object.freeze({
+          ...planet,
+          relevanceEvidenceIds: Object.freeze(['rel-ev-complete']),
+          conditionEvidenceIds: Object.freeze(['cond-ev-complete'])
+        });
+        const incompleteResult = resolveCareerDashaActivation(makeContext({
           planetContexts: Object.freeze([planet])
         }));
+        const completeResult = resolveCareerDashaActivation(makeContext({
+          planetContexts: Object.freeze([completePlanet])
+        }));
 
-        expect(result.md.evidenceBasis).toBe(pathway);
-        expect(result.md.diagnostics?.includes(PROVENANCE_DIAGNOSTIC) ?? false)
+        expect(incompleteResult.md.evidenceBasis).toBe(pathway);
+        expect(incompleteResult.md.diagnostics?.includes(PROVENANCE_DIAGNOSTIC) ?? false)
           .toBe(expectedDiagnostic);
+        expect(completeResult.md.diagnostics).not.toContain(PROVENANCE_DIAGNOSTIC);
+        expect({
+          effect: incompleteResult.md.effect,
+          direction: incompleteResult.md.direction,
+          strength: incompleteResult.md.strength,
+          activationEligibility: incompleteResult.md.activationEligibility
+        }).toEqual({
+          effect: completeResult.md.effect,
+          direction: completeResult.md.direction,
+          strength: completeResult.md.strength,
+          activationEligibility: completeResult.md.activationEligibility
+        });
       }
     );
 

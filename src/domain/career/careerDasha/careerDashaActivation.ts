@@ -217,6 +217,7 @@ function resolveLevel(
   );
 
   const upstreamEvidenceIds = extractUpstreamEvidenceIds(actualPlanetContext);
+  // evidenceBasis is derived from expressionEvidenceCount above, so this expression-ID check is defensive.
   const hasRequiredUpstreamEvidenceIds =
     upstreamEvidenceIds.relevanceEvidenceIds.length > 0 &&
     upstreamEvidenceIds.conditionEvidenceIds.length > 0 &&
