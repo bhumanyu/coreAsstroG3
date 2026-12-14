@@ -111,6 +111,28 @@ describe('Career Expression Resolver (P2-08A)', () => {
       expect(merged.houseIds).toEqual([6, 8, 11]);
     });
 
+    it('deduplicates and numerically sorts house IDs shared across mechanism candidates', () => {
+      const firstCandidate = createMockMechanismCandidate(
+        'SERVICE_EMPLOYMENT',
+        'PATTERN_FIRST',
+        [],
+        [11, 6]
+      );
+      const secondCandidate = createMockMechanismCandidate(
+        'SERVICE_EMPLOYMENT',
+        'PATTERN_SECOND',
+        [],
+        [6]
+      );
+
+      const result = defaultCareerExpressionResolver.resolve({
+        careerMechanismCandidates: [firstCandidate, secondCandidate]
+      });
+
+      expect(result.expressions).toHaveLength(1);
+      expect(result.expressions[0].provenance.houseIds).toEqual([6, 11]);
+    });
+
     it.each([
       ['SERVICE_EMPLOYMENT', 'SERVICE_WORK', [6, 11]],
       ['RESEARCH', 'RESEARCH_WORK', [8]],

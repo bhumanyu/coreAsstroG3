@@ -318,7 +318,7 @@ describe('mechanismExpressionToLegacyAdapter', () => {
             provenance: { ...provenance, houseIds: ['6'] }
           }]
         },
-        ...[[0], [13], [6.5], [-1], [Number.NaN]].map(houseIds => ({
+        ...[[0], [13], [6.5], [-1], [Number.NaN], [1, 6, 13]].map(houseIds => ({
           ...result,
           expressions: [{
             ...expression,
@@ -362,8 +362,8 @@ describe('mechanismExpressionToLegacyAdapter', () => {
           .analysisStatus).toBe('FAILED');
       }
 
-      for (const houseId of [1, 12]) {
-        const boundaryProvenance = { ...provenance, houseIds: [houseId] };
+      for (const houseIds of [[], [1], [12], [6, 6, 11]]) {
+        const boundaryProvenance = { ...provenance, houseIds };
         const boundaryResult = {
           ...result,
           expressions: [{ ...expression, provenance: boundaryProvenance }],
