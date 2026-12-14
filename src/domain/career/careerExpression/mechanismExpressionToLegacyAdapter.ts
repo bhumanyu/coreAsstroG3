@@ -386,9 +386,14 @@ function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every(item => typeof item === 'string');
 }
 
-function isNumberArray(value: unknown): value is number[] {
+function isHouseIdArray(value: unknown): value is number[] {
   return Array.isArray(value) &&
-    value.every(item => typeof item === 'number' && Number.isFinite(item));
+    value.every(item =>
+      typeof item === 'number' &&
+      Number.isInteger(item) &&
+      item >= 1 &&
+      item <= 12
+    );
 }
 
 function isEnumValue<T extends readonly string[]>(value: unknown, values: T): value is T[number] {
@@ -400,7 +405,7 @@ function isExpressionProvenance(value: unknown): boolean {
     isStringArray(value.mechanismIds) &&
     isStringArray(value.patternIds) &&
     isStringArray(value.relationshipIds) &&
-    isNumberArray(value.houseIds) &&
+    isHouseIdArray(value.houseIds) &&
     isStringArray(value.evidenceIds) &&
     isStringArray(value.sourceStages);
 }

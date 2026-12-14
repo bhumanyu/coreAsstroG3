@@ -458,9 +458,11 @@ export class DefaultCareerExpressionResolver {
       mechanismCandidates.flatMap(m => m.provenance.relationshipIds).sort()
     );
 
+    const houseIdGroups = mechanismCandidates
+      .map(candidate => candidate.provenance.houseIds)
+      .filter((ids): ids is readonly number[] => ids !== undefined);
     const houseIds = Object.freeze(
-      [...new Set(mechanismCandidates.flatMap(m => m.provenance.houseIds ?? []))]
-        .sort((left, right) => left - right)
+      [...new Set(houseIdGroups.flat())].sort((left, right) => left - right)
     );
 
     const evidenceIds = Object.freeze(

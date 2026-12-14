@@ -318,6 +318,14 @@ describe('mechanismExpressionToLegacyAdapter', () => {
             provenance: { ...provenance, houseIds: ['6'] }
           }]
         },
+        ...[[0], [13], [6.5], [-1], [Number.NaN]].map(houseIds => ({
+          ...result,
+          expressions: [{
+            ...expression,
+            provenance: { ...provenance, houseIds }
+          }],
+          provenance: { ...provenance, houseIds }
+        })),
         {
           ...result,
           expressions: [{
@@ -352,6 +360,19 @@ describe('mechanismExpressionToLegacyAdapter', () => {
       for (const malformed of malformedResults) {
         expect(adaptMechanismExpressionToLegacy(malformed as unknown as CareerExpressionAnalysisResult, [])
           .analysisStatus).toBe('FAILED');
+      }
+
+      for (const houseId of [1, 12]) {
+        const boundaryProvenance = { ...provenance, houseIds: [houseId] };
+        const boundaryResult = {
+          ...result,
+          expressions: [{ ...expression, provenance: boundaryProvenance }],
+          provenance: boundaryProvenance
+        };
+        expect(adaptMechanismExpressionToLegacy(
+          boundaryResult as unknown as CareerExpressionAnalysisResult,
+          []
+        ).analysisStatus).toBe('EXECUTED');
       }
 
       const unknownExpressionType = {
