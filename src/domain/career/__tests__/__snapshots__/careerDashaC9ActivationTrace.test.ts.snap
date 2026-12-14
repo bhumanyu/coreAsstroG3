@@ -911,7 +911,9 @@ exports[`C9 activation synthetic regression matrix > reports verdict + reason fo
       },
       "verdict": {
         "activationEligibility": "DIRECT",
-        "diagnostics": [],
+        "diagnostics": [
+          "C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE",
+        ],
         "direction": "SUPPORT",
         "effect": "ACTIVATES",
         "strength": "VERY_STRONG",
@@ -939,7 +941,9 @@ exports[`C9 activation synthetic regression matrix > reports verdict + reason fo
       },
       "verdict": {
         "activationEligibility": "DIRECT",
-        "diagnostics": [],
+        "diagnostics": [
+          "C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE",
+        ],
         "direction": "SUPPORT",
         "effect": "ACTIVATES",
         "strength": "VERY_STRONG",
@@ -967,7 +971,9 @@ exports[`C9 activation synthetic regression matrix > reports verdict + reason fo
       },
       "verdict": {
         "activationEligibility": "DIRECT",
-        "diagnostics": [],
+        "diagnostics": [
+          "C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE",
+        ],
         "direction": "SUPPORT",
         "effect": "ACTIVATES",
         "strength": "VERY_STRONG",
@@ -1717,7 +1723,9 @@ exports[`C9 activation trace diagnostic (report-only) > dumps C5-C9 inputs per l
           "activationEligibility": "NONE",
           "afflictionAssessed": false,
           "conditionAssessment": "FULL",
-          "diagnostics": [],
+          "diagnostics": [
+            "C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE",
+          ],
           "direction": "NEUTRAL",
           "effect": "DOES_NOT_ACTIVATE",
           "evidenceBasis": "CONDITION_AND_RELEVANCE",
@@ -1741,7 +1749,9 @@ exports[`C9 activation trace diagnostic (report-only) > dumps C5-C9 inputs per l
           "condition": "MODERATE",
           "conditionAssessment": "FULL",
           "contextResolved": true,
-          "diagnostics": [],
+          "diagnostics": [
+            "C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE",
+          ],
           "direction": "NEUTRAL",
           "effect": "DOES_NOT_ACTIVATE",
           "evidenceBasis": "CONDITION_AND_RELEVANCE",
@@ -2513,7 +2523,9 @@ exports[`C9 activation trace diagnostic (report-only) > dumps C5-C9 inputs per l
           "activationEligibility": "NONE",
           "afflictionAssessed": false,
           "conditionAssessment": "FULL",
-          "diagnostics": [],
+          "diagnostics": [
+            "C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE",
+          ],
           "direction": "NEUTRAL",
           "effect": "DOES_NOT_ACTIVATE",
           "evidenceBasis": "CONDITION_AND_RELEVANCE",
@@ -2537,7 +2549,9 @@ exports[`C9 activation trace diagnostic (report-only) > dumps C5-C9 inputs per l
           "condition": "MODERATE",
           "conditionAssessment": "FULL",
           "contextResolved": true,
-          "diagnostics": [],
+          "diagnostics": [
+            "C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE",
+          ],
           "direction": "NEUTRAL",
           "effect": "DOES_NOT_ACTIVATE",
           "evidenceBasis": "CONDITION_AND_RELEVANCE",

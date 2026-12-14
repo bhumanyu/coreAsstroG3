@@ -129,15 +129,13 @@ function getCareerHouseNetworkContributions(
       const challengingHouses = establishedHouses.filter(
         house => classifyCareerHouse(house) === 'CHALLENGING'
       );
-      const relationshipIds = new Set(
-        getHubEstablishingEdges(pattern, participant, graph)
-          .map(edge => edge.relationshipId)
-      );
+      const establishingEdges = getHubEstablishingEdges(pattern, participant, graph);
       const participantId = createParticipantId(participant);
 
       const addTier = (
         mechanismTypes: readonly CareerMechanismType[],
-        houseIds: readonly number[]
+        houseIds: readonly number[],
+        relationshipIds: ReadonlySet<string>
       ): void => {
         if (houseIds.length === 0) return;
 
@@ -158,8 +156,29 @@ function getCareerHouseNetworkContributions(
         }
       };
 
-      addTier(CAREER_HOUSE_NETWORK_SUPPORTING_TYPES, supportingHouses);
-      addTier(CAREER_HOUSE_NETWORK_CHALLENGING_TYPES, challengingHouses);
+      const supportingHouseIds = new Set(supportingHouses);
+      const supportingRelationshipIds = new Set(
+        establishingEdges
+          .filter(edge => supportingHouseIds.has(edge.houseId))
+          .map(edge => edge.relationshipId)
+      );
+      const challengingHouseIds = new Set(challengingHouses);
+      const challengingRelationshipIds = new Set(
+        establishingEdges
+          .filter(edge => challengingHouseIds.has(edge.houseId))
+          .map(edge => edge.relationshipId)
+      );
+
+      addTier(
+        CAREER_HOUSE_NETWORK_SUPPORTING_TYPES,
+        supportingHouses,
+        supportingRelationshipIds
+      );
+      addTier(
+        CAREER_HOUSE_NETWORK_CHALLENGING_TYPES,
+        challengingHouses,
+        challengingRelationshipIds
+      );
     }
   }
 

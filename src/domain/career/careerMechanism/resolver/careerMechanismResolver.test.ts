@@ -319,7 +319,9 @@ describe('careerMechanismResolver', () => {
           tier === 'SUPPORTING' ? [6, 11] : [8]
         );
         expect(candidate.provenance.relationshipIds)
-          .toEqual(createCommonLordEdges([6, 8, 11]).map(edge => edge.identityKey).sort());
+          .toEqual(createCommonLordEdges(
+            tier === 'SUPPORTING' ? [6, 11] : [8]
+          ).map(edge => edge.identityKey).sort());
         expect(candidate.provenance.houseIds).not.toContain(2);
         const relationshipEvidence = candidate.evidence.find(
           evidence => evidence.source === 'RELATIONSHIP'
@@ -403,16 +405,38 @@ describe('careerMechanismResolver', () => {
     });
 
     it('resolves structurally when qualification is INSUFFICIENT_DATA', () => {
-      const input = createCareerHouseNetworkInput(
+      const baseInput = createCareerHouseNetworkInput(
         [6, 8, 11],
         createCommonLordEdges([6, 8, 11]),
         undefined,
         'INSUFFICIENT_DATA'
       );
+      const qualificationEvidenceId = 'QUALIFICATION:CAREER_PATTERN:ONLY';
+      const input: CareerMechanismResolutionInput = {
+        ...baseInput,
+        qualification: {
+          ...baseInput.qualification,
+          provenance: {
+            ...baseInput.qualification.provenance,
+            sourceEvidenceIds: [qualificationEvidenceId]
+          }
+        }
+      };
 
-      expect(resolver.resolve(input).candidates).toHaveLength(
+      const candidates = resolver.resolve(input).candidates;
+      expect(candidates).toHaveLength(
         supportingTypes.length + challengingTypes.length
       );
+      for (const candidate of candidates) {
+        expect(candidate.evidence.every(evidence =>
+          evidence.source === 'PATTERN' ||
+          evidence.source === 'PARTICIPANT_ROLE' ||
+          evidence.source === 'RELATIONSHIP'
+        )).toBe(true);
+        expect(candidate.provenance.evidenceIds)
+          .toEqual(candidate.evidence.map(evidence => evidence.evidenceId).sort());
+        expect(candidate.provenance.evidenceIds).not.toContain(qualificationEvidenceId);
+      }
     });
 
     it('deduplicates by mechanism type and hub participant', () => {
@@ -528,6 +552,38 @@ describe('careerMechanismResolver', () => {
       // Each should have its own candidates
       expect(results[0].candidates.length).toBeGreaterThan(0);
       expect(results[1].candidates.length).toBeGreaterThan(0);
+    });
+
+    it('assigns distinct candidate IDs for the same participant and mechanism across patterns', () => {
+      const firstInput = createCareerHouseNetworkInput(
+        [6, 11],
+        createCommonLordEdges([6, 11]),
+        undefined,
+        'QUALIFIED',
+        [Planet.MARS],
+        'pattern-network-a'
+      );
+      const secondInput = createCareerHouseNetworkInput(
+        [6, 11],
+        createCommonLordEdges([6, 11]),
+        undefined,
+        'QUALIFIED',
+        [Planet.MARS],
+        'pattern-network-b'
+      );
+
+      const firstCandidate = resolver.resolve(firstInput).candidates.find(
+        candidate => candidate.mechanismType === 'SERVICE_EMPLOYMENT'
+      );
+      const secondCandidate = resolver.resolve(secondInput).candidates.find(
+        candidate => candidate.mechanismType === 'SERVICE_EMPLOYMENT'
+      );
+
+      expect(firstCandidate?.provenance.participantIds).toEqual(['PLANET:MARS']);
+      expect(secondCandidate?.provenance.participantIds).toEqual(['PLANET:MARS']);
+      expect(firstCandidate?.mechanismType).toBe('SERVICE_EMPLOYMENT');
+      expect(secondCandidate?.mechanismType).toBe('SERVICE_EMPLOYMENT');
+      expect(firstCandidate?.candidateId).not.toBe(secondCandidate?.candidateId);
     });
   });
 
@@ -1323,9 +1379,11 @@ function createCareerHouseNetworkInput(
   networkRelationships: CareerGraphEdge[],
   establishingRelationshipIds?: string[],
   status: CareerPatternQualificationStatus = 'QUALIFIED',
-  planets: Planet[] = [Planet.MARS]
+  planets: Planet[] = [Planet.MARS],
+  patternId?: string
 ): CareerMechanismResolutionInput {
   return createMockInput({
+    patternId,
     family: 'CAREER_HOUSE_NETWORK',
     classification: 'CAREER_HOUSE_NETWORK',
     houses,

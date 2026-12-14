@@ -217,11 +217,12 @@ function resolveLevel(
   );
 
   const upstreamEvidenceIds = extractUpstreamEvidenceIds(actualPlanetContext);
-  const hasAnyUpstreamEvidenceIds =
-    upstreamEvidenceIds.relevanceEvidenceIds.length > 0 ||
-    upstreamEvidenceIds.conditionEvidenceIds.length > 0 ||
-    upstreamEvidenceIds.expressionEvidenceIds.length > 0 ||
-    upstreamEvidenceIds.mechanismSourceEvidenceIds.length > 0;
+  // evidenceBasis is derived from expressionEvidenceCount above, so this expression-ID check is defensive.
+  const hasRequiredUpstreamEvidenceIds =
+    upstreamEvidenceIds.relevanceEvidenceIds.length > 0 &&
+    upstreamEvidenceIds.conditionEvidenceIds.length > 0 &&
+    (evidenceBasis !== 'CONDITION_RELEVANCE_AND_C8_EXPRESSION' ||
+      upstreamEvidenceIds.expressionEvidenceIds.length > 0);
 
   const diagnostics: readonly CareerDashaActivationDiagnosticCode[] = Object.freeze([
     ...(conditionAssessment === 'PARTIAL' && (effect === 'ACTIVATES' || effect === 'CHALLENGES')
@@ -237,7 +238,7 @@ function resolveLevel(
         (effect === 'ACTIVATES' || effect === 'PARTIALLY_ACTIVATES')
       ? ['C9_SUPPORTING_QUALIFIED_ASPECT_FALLBACK' as const]
       : []),
-    ...(!hasAnyUpstreamEvidenceIds
+    ...(!hasRequiredUpstreamEvidenceIds
       ? ['C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE' as const]
       : [])
   ]);
