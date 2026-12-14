@@ -1,7 +1,7 @@
 # PR-3A — C9 Dasha Activation Contract Inventory
 
 **Audit baseline:** `main` at `b1888d6f7d405bb014ba61889c3f289c78c3c0c7` (2026-12-14).  
-**Scope:** contract audit only. No runtime code changes. PR-3B remains blocked pending the domain-owner decision on CANDIDATE activation.
+**Scope:** PR-3A inventory update. Owner policy is approved (Option 1); PR-3B/3C may proceed. Production wiring (3D) remains explicitly deferred until the PR-2 canonical builder is available.
 
 ## 1. Current C9 integration input
 
@@ -57,15 +57,24 @@ The minimal intended extension is an optional `canonicalExpression?: CareerExpre
 - Planet association must be validated through candidate `sourceMechanismIds` → mechanism candidate identity → participant IDs → planet. Missing or invalid links must remain diagnostic/incomplete, not silently inferred.
 - The activation authority remains `resolveCareerDashaActivation`; the integration authority remains `buildCareerDashaAnalysis`. No second activation engine is warranted.
 
-## 6. Blocking owner decision
+## 6. Approved owner policy (Option 1 — candidate flows)
 
-No owner approval for either CANDIDATE policy was found in the available project history.
+The domain owner explicitly approved Option 1. The C9 consumer contract is:
 
-1. **Option 1 — candidate flows:** permit candidate expression evidence to flow with a dedicated diagnostic (for example `C9_EXPRESSION_CANDIDATE_ONLY`), while never representing it as `QUALIFIED`.
-2. **Option 2 — candidate blocks:** exclude candidate expressions from expression-based activation until an authoritative promotion/qualification rule exists.
+1. CANDIDATE expressions may contribute to expression-based activation. Candidate status is descriptive qualification metadata; it is not an activation veto.
+2. Emit `C9_EXPRESSION_CANDIDATE_ONLY` for an activation context only when expression-based activation ran and every contributing expression for that context has `qualificationStatus === 'CANDIDATE'`.
+3. Preserve each contributing expression's qualification status in activation provenance. Never promote a CANDIDATE to QUALIFIED.
+4. If at least one contributing expression is QUALIFIED, do not emit the candidate-only diagnostic for that context. Mixed QUALIFIED + CANDIDATE evidence is not candidate-only.
+5. Mapping/association rule IDs are provenance for the source mechanism-to-planet mapping. They are never expression qualification rule IDs and must not be copied into qualification.ruleIds.
+6. The diagnostic is report-only. It must not alter effect, direction, strength, or activationEligibility.
+7. No-expression contexts retain existing behavior and diagnostics.
 
-PR-3B must not implement either policy until the domain owner explicitly selects one. PR-2 currently emits CANDIDATEs only, so option 2 would suppress expression-based activation until promotion rules exist.
+## 7. Verified production-path finding
 
-## 7. Wiring decision for 3D
+In `CareerDomainInterpreterV2.ts`, `mechanismExpressionResult` is the legacy `CareerExpressionAnalysisResult` resolver result shape. It is not a `CareerExpressionCanonicalResult` produced by the canonical C8 qualification builder. The adjacent `canonicalMechanismExpressionResult` assignment does not make it canonical. Do not cast it, relabel it, or pass it to the new `canonicalExpression` input.
 
-Do not populate `mechanismAwareInput` as a second half-wired production input alongside the legacy expression projection. The canonical-C8 path should become the qualification authority, while the existing legacy `expression` remains in the integration input for compatibility with C10/C11. Mechanism participant attribution is needed as a lookup/validation bridge for canonical candidate-to-planet mapping; it should not replace the legacy expression list or be wired as an independent activation source. Selected-period wiring remains owned by PBA-07.
+## 8. Production wiring decision (3D deferred)
+
+The optional canonical consumer input may be implemented and tested independently, but production must not populate it until the actual PR-2 canonical builder output is available and wired. Keep the current legacy `expression` adapter path for production compatibility. Do not pass `mechanismExpressionResult` to `canonicalExpression`. Selected-period wiring remains owned by PBA-07.
+
+
