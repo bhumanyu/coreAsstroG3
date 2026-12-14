@@ -13,7 +13,8 @@ import type {
   CareerDashaEvidenceRole,
   CareerDashaActivationDiagnosticCode,
   CareerDashaEvidenceBasis,
-  CareerDashaTiming
+  CareerDashaTiming,
+  CareerDashaExpressionQualificationProvenance
 } from './careerDashaActivationTypes';
 import type { CareerPlanetaryConditionAssessment } from '../careerPlanetaryCondition';
 import type { CareerDashaExpressionAnalysisStatus } from './careerDashaActivationTypes';
@@ -155,6 +156,7 @@ export interface CareerDashaCanonicalProvenance {
   readonly source: 'C9_DASHA';
   readonly activationLevel: CareerDashaCanonicalLevel;
   readonly ruleIds?: readonly string[];
+  readonly expressionQualificationStatuses?: readonly CareerDashaExpressionQualificationProvenance[];
   /** Canonical natal identityKey values; never occurrence IDs or producer source IDs. */
   readonly natalRootIds: readonly string[];
 }

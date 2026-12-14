@@ -118,4 +118,13 @@ Golden tests in `careerDashaActivation.test.ts`:
 
 - Current-period activation is distinct from hierarchy completeness. A future status must report whether the current MD/AD/PD context is activated separately from whether all three hierarchy levels were assessed; do not infer one from the other.
 - Richer Dasha modeling for target, role, and condition coverage remains deferred. Preserve the canonical C9 hierarchy and evidence gates until a separate contract defines those dimensions.
+
+## PR-3A–3C: Canonical C8 Candidate Contract
+
+- CANDIDATE expressions may contribute to expression-based activation; this does not promote their qualification status.
+- Emit `C9_EXPRESSION_CANDIDATE_ONLY` only when a context's contributing canonical expressions are exclusively CANDIDATE. Mixed QUALIFIED+CANDIDATE evidence does not trigger it.
+- Preserve each contributing expression's qualification status in activation and canonical evidence provenance.
+- The diagnostic is report-only and must not change effect, direction, strength, or activation eligibility.
+- Mapping-rule IDs are not qualification-rule IDs and must never be treated as such.
+- Verified: `CareerDomainInterpreterV2.ts`'s `mechanismExpressionResult` is the legacy `CareerExpressionAnalysisResult` shape, not `CareerExpressionCanonicalResult`; do not cast or pass it as canonical input. Production wiring awaits the PR-2 canonical builder.
 - Transit modeling remains binary-polarity-only until a canonical producer and a versioned target/strength/role contract are available. Missing transit evidence stays UNAVAILABLE, not NEUTRAL.

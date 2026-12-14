@@ -27,6 +27,7 @@ import {
   resolveCareerDashaEffect,
   resolveCareerDashaStrength,
   resolveCareerDashaPlanetDirection,
+  hasCandidateOnlyExpressionProvenance,
   createCanonicalEvidenceKey
 } from './careerDashaActivationRules';
 
@@ -225,6 +226,9 @@ function resolveLevel(
       upstreamEvidenceIds.expressionEvidenceIds.length > 0);
 
   const diagnostics: readonly CareerDashaActivationDiagnosticCode[] = Object.freeze([
+    ...(hasCandidateOnlyExpressionProvenance(actualPlanetContext)
+      ? ['C9_EXPRESSION_CANDIDATE_ONLY' as const]
+      : []),
     ...(conditionAssessment === 'PARTIAL' && (effect === 'ACTIVATES' || effect === 'CHALLENGES')
       ? ['C9_EFFECTS_BASED_ON_PARTIAL_CONDITION_ASSESSMENT' as const]
       : []),
@@ -312,6 +316,12 @@ function resolveLevel(
     expressionAnalysisStatus: actualPlanetContext.expressionAnalysisStatus,
     activationEligibility,
     diagnostics,
+    ...(actualPlanetContext.expressionQualificationStatuses !== undefined
+      ? {
+          expressionQualificationStatuses:
+            actualPlanetContext.expressionQualificationStatuses
+        }
+      : {}),
     evidence,
     statement,
     start: timing.start,

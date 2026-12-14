@@ -165,9 +165,18 @@ export function isSupportingQualifiedAspectFallback(
   return planetContext.relevance === 'SUPPORTING' &&
     (planetContext.condition === 'STRONG' ||
       planetContext.condition === 'MODERATE') &&
-    planetContext.expressions.length === 0 &&
+    (planetContext.expressions.length === 0 ||
+      hasCandidateOnlyExpressionProvenance(planetContext)) &&
     planetContext.expressionAnalysisStatus === 'EXECUTED' &&
     hasQualifiedCareerAspectEligibility(planetContext);
+}
+
+export function hasCandidateOnlyExpressionProvenance(
+  planetContext: Pick<CareerDashaPlanetContext, 'expressionQualificationStatuses'>
+): boolean {
+  const statuses = planetContext.expressionQualificationStatuses ?? [];
+  return statuses.length > 0 &&
+    statuses.every(item => item.qualificationStatus === 'CANDIDATE');
 }
 
 /**
@@ -267,7 +276,8 @@ export function resolveCareerDashaPlanetDirection(
     if (
       relevance === 'PRIMARY' &&
       hasStrongCondition &&
-      expressions.length === 0 &&
+      (expressions.length === 0 ||
+        hasCandidateOnlyExpressionProvenance(planetContext)) &&
       planetContext.expressionAnalysisStatus === 'EXECUTED'
     ) {
       return 'SUPPORT';

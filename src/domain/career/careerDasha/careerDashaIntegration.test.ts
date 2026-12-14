@@ -65,6 +65,12 @@ import type {
 import type {
   CareerExpressionAnalysis
 } from '../careerExpression';
+import type {
+  CareerExpressionCanonicalResult
+} from '../careerExpression/careerExpressionTypes';
+import type {
+  CareerMechanismCandidate
+} from '../careerMechanism/careerMechanismTypes';
 
 import {
   adaptMechanismExpressionToLegacy
@@ -524,6 +530,106 @@ function makeInput(overrides: Partial<CareerDashaIntegrationInput> = {}): Career
   });
 }
 
+function makeCanonicalExpressionInput(
+  qualificationStatuses: readonly ('CANDIDATE' | 'QUALIFIED')[]
+): {
+  readonly canonicalExpression: CareerExpressionCanonicalResult;
+  readonly mechanismCandidates: readonly CareerMechanismCandidate[];
+} {
+  const mechanismCandidate: CareerMechanismCandidate = Object.freeze({
+    candidateId: 'MECH_SATURN_RESEARCH',
+    patternId: 'PATTERN_SATURN_RESEARCH',
+    mechanismType: 'RESEARCH',
+    pathway: 'PATTERN',
+    evidence: Object.freeze([]),
+    provenance: Object.freeze({
+      patternIds: Object.freeze(['PATTERN_SATURN_RESEARCH']),
+      relationshipIds: Object.freeze([]),
+      participantIds: Object.freeze(['PLANET:SATURN' as const]),
+      evidenceIds: Object.freeze([]),
+      sourceStages: Object.freeze(['PATTERN' as const])
+    }),
+    explanation: 'Saturn research expression candidate.'
+  });
+  const expressions: CareerExpressionCanonicalResult['expressions'] =
+    qualificationStatuses.map((qualificationStatus, index) => {
+      const expressionId = `EXPR_SATURN_RESEARCH_${index + 1}`;
+      const qualificationProvenance = {
+        candidateId: mechanismCandidate.candidateId,
+        sourceMechanismIds: Object.freeze([mechanismCandidate.candidateId]),
+        ruleIds: Object.freeze(qualificationStatus === 'QUALIFIED' ? ['QUALIFY_RESEARCH'] : []),
+        sourceEvidenceIds: Object.freeze([]),
+        participantIds: Object.freeze(['PLANET:SATURN' as const])
+      };
+      return {
+        expressionId,
+        expressionType: 'RESEARCH_WORK',
+        sourceMechanismIds: Object.freeze([mechanismCandidate.candidateId]),
+        mechanismTypes: Object.freeze(['RESEARCH']),
+        status: 'CANDIDATE',
+        pathway: 'PATTERN',
+        evidence: Object.freeze([{
+          evidenceId: `EVIDENCE_${expressionId}`,
+          sourceMechanismId: mechanismCandidate.candidateId,
+          sourceEvidenceIds: Object.freeze([]),
+          ruleId: 'MAP_RESEARCH_WORK',
+          role: 'ESTABLISHING'
+        }]),
+        provenance: Object.freeze({
+          mechanismIds: Object.freeze([mechanismCandidate.candidateId]),
+          houseIds: Object.freeze([]),
+          patternIds: Object.freeze([mechanismCandidate.patternId]),
+          relationshipIds: Object.freeze([]),
+          evidenceIds: Object.freeze([]),
+          sourceStages: Object.freeze(['PATTERN'])
+        }),
+        qualificationStatus,
+        direction: qualificationStatus === 'QUALIFIED' ? 'SUPPORTED' : 'UNAVAILABLE',
+        strength: qualificationStatus === 'QUALIFIED' ? 'STRONG' : 'UNAVAILABLE',
+        qualification: qualificationStatus === 'QUALIFIED'
+          ? {
+              qualificationStatus,
+              ruleIds: Object.freeze(['QUALIFY_RESEARCH']),
+              provenance: Object.freeze({
+                ...qualificationProvenance,
+                mechanismId: mechanismCandidate.candidateId
+              })
+            }
+          : {
+              qualificationStatus,
+              ruleIds: Object.freeze([]),
+              provenance: Object.freeze(qualificationProvenance)
+            },
+        trace: Object.freeze([])
+      };
+    });
+
+  return Object.freeze({
+    canonicalExpression: Object.freeze({
+      expressions: Object.freeze(expressions),
+      status: 'COMPLETE',
+      sourceMechanismIds: Object.freeze(
+        qualificationStatuses.length > 0 ? [mechanismCandidate.candidateId] : []
+      ),
+      missingInputs: Object.freeze([]),
+      unmappedMechanismTypes: Object.freeze([]),
+      provenance: Object.freeze({
+        mechanismIds: Object.freeze(
+          qualificationStatuses.length > 0 ? [mechanismCandidate.candidateId] : []
+        ),
+        houseIds: Object.freeze([]),
+        patternIds: Object.freeze(
+          qualificationStatuses.length > 0 ? [mechanismCandidate.patternId] : []
+        ),
+        relationshipIds: Object.freeze([]),
+        evidenceIds: Object.freeze([]),
+        sourceStages: Object.freeze(['PATTERN'])
+      })
+    }),
+    mechanismCandidates: Object.freeze([mechanismCandidate])
+  });
+}
+
 function stripPeriodIdentity<T extends { readonly periodId?: string; readonly parentPeriodId?: string }>(
   node: T
 ): Omit<T, 'periodId' | 'parentPeriodId'> {
@@ -765,6 +871,81 @@ function makeSelectedPeriodWithCanonicalPd(): SelectedPeriodActivationContext {
 }
 
 describe('C9 Dasha Integration', () => {
+  describe('PR-3 canonical expression qualification', () => {
+    it('activates candidate-only expressions, reports them, and preserves verdict parity', () => {
+      const candidateInput = makeCanonicalExpressionInput(['CANDIDATE']);
+      const qualifiedInput = makeCanonicalExpressionInput(['QUALIFIED']);
+      const natal = makeMinimalNatalAnalysis();
+      const candidateResult = buildCareerDashaAnalysis(makeInput({ ...candidateInput, natal }));
+      const qualifiedResult = buildCareerDashaAnalysis(makeInput({ ...qualifiedInput, natal }));
+      const candidateActivation = candidateResult.hierarchy?.md;
+      const qualifiedActivation = qualifiedResult.hierarchy?.md;
+      if (!candidateActivation || !qualifiedActivation) {
+        throw new Error('Expected MD activation hierarchy for canonical expression input.');
+      }
+
+      expect(candidateActivation.expressionQualificationStatuses).toEqual([
+        { expressionId: 'EXPR_SATURN_RESEARCH_1', qualificationStatus: 'CANDIDATE' }
+      ]);
+      expect(candidateActivation.effect).toBe('ACTIVATES');
+      expect(candidateActivation.diagnostics).toContain('C9_EXPRESSION_CANDIDATE_ONLY');
+      expect(candidateActivation.effect).toBe(qualifiedActivation.effect);
+      expect(candidateActivation.direction).toBe(qualifiedActivation.direction);
+      expect(candidateActivation.strength).toBe(qualifiedActivation.strength);
+      expect(candidateActivation.activationEligibility).toBe(qualifiedActivation.activationEligibility);
+      const candidateEvidence = candidateResult.evidence.find(
+        item => item.level === 'MD' &&
+          item.provenance.expressionQualificationStatuses?.length
+      );
+      expect(candidateEvidence?.provenance.expressionQualificationStatuses).toEqual([
+        { expressionId: 'EXPR_SATURN_RESEARCH_1', qualificationStatus: 'CANDIDATE' }
+      ]);
+      expect(candidateEvidence?.provenance.expressionQualificationStatuses)
+        .not.toContainEqual(expect.objectContaining({ qualificationStatus: 'QUALIFIED' }));
+    });
+
+    it('does not report candidate-only when qualified and candidate expressions are mixed', () => {
+      const result = buildCareerDashaAnalysis(makeInput({
+        ...makeCanonicalExpressionInput(['CANDIDATE', 'QUALIFIED']),
+        natal: makeMinimalNatalAnalysis()
+      }));
+      const activation = result.hierarchy?.md;
+      if (!activation) {
+        throw new Error('Expected MD activation hierarchy for mixed canonical expressions.');
+      }
+
+      expect(activation.diagnostics).not.toContain('C9_EXPRESSION_CANDIDATE_ONLY');
+      expect(activation.expressionQualificationStatuses).toEqual([
+        { expressionId: 'EXPR_SATURN_RESEARCH_1', qualificationStatus: 'CANDIDATE' },
+        { expressionId: 'EXPR_SATURN_RESEARCH_2', qualificationStatus: 'QUALIFIED' }
+      ]);
+    });
+
+    it('preserves existing behavior when canonical input has no expressions', () => {
+      const existing = buildCareerDashaAnalysis(makeInput());
+      const emptyCanonical = buildCareerDashaAnalysis(makeInput(
+        makeCanonicalExpressionInput([])
+      ));
+
+      expect(emptyCanonical.md.effect).toBe(existing.md.effect);
+      expect(emptyCanonical.md.direction).toBe(existing.md.direction);
+      expect(emptyCanonical.md.strength).toBe(existing.md.strength);
+      expect(emptyCanonical.hierarchy?.md.activationEligibility)
+        .toBe(existing.hierarchy?.md.activationEligibility);
+      expect(emptyCanonical.hierarchy?.md.diagnostics)
+        .not.toContain('C9_EXPRESSION_CANDIDATE_ONLY');
+      expect(emptyCanonical.hierarchy?.md)
+        .not.toHaveProperty('expressionQualificationStatuses');
+    });
+
+    it('requires mechanism candidates when canonical input is supplied', () => {
+      const { canonicalExpression } = makeCanonicalExpressionInput(['CANDIDATE']);
+
+      expect(() => buildCareerDashaAnalysis(makeInput({ canonicalExpression })))
+        .toThrow('mechanismCandidates are required with canonicalExpression.');
+    });
+  });
+
   it('preserves canonical active-chain period IDs and parent IDs verbatim', () => {
     const horoscope = makeCanonicalActiveDashaHoroscope();
     const currentDasha = horoscope.dashaInterpretation?.current;

@@ -16,6 +16,9 @@ import type {
   CareerExpression,
   CareerExpressionDirection
 } from '../careerExpression';
+import type {
+  CareerExpressionQualificationStatus
+} from '../careerExpression/careerExpressionTypes';
 
 import type {
   CareerStructuralDirection,
@@ -77,9 +80,15 @@ export type CareerDashaEvidenceBasis =
 export type CareerDashaActivationDiagnosticCode =
   | 'C9_EFFECTS_BASED_ON_PARTIAL_CONDITION_ASSESSMENT'
   | 'C9_PRIMARY_FALLBACK_EXPRESSION_ANALYSIS_UNAVAILABLE'
+  | 'C9_EXPRESSION_CANDIDATE_ONLY'
   | 'C9_SUPPORTING_QUALIFIED_ASPECT_FALLBACK'
   | 'C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE'
   | 'CAREER_EVIDENCE_SOURCE_ID_UNMAPPED_ROLE';
+
+export interface CareerDashaExpressionQualificationProvenance {
+  readonly expressionId: string;
+  readonly qualificationStatus: CareerExpressionQualificationStatus;
+}
 
 export type CareerDashaExpressionAnalysisStatus =
   | 'EXECUTED'
@@ -125,6 +134,7 @@ export interface CareerDashaPlanetContext {
   readonly combustionAssessment?: CombustionAssessment;
   readonly expressionAnalysisStatus: CareerDashaExpressionAnalysisStatus;
   readonly expressions: readonly CareerExpression[];
+  readonly expressionQualificationStatuses?: readonly CareerDashaExpressionQualificationProvenance[];
   readonly relatedHouses: readonly number[];
   readonly relatedPlanets: readonly Planet[];
   /**
@@ -180,6 +190,7 @@ export interface CareerDashaActivation {
   readonly expressionAnalysisStatus?: CareerDashaExpressionAnalysisStatus;
   readonly activationEligibility?: CareerDashaActivationEligibility;
   readonly diagnostics?: readonly CareerDashaActivationDiagnosticCode[];
+  readonly expressionQualificationStatuses?: readonly CareerDashaExpressionQualificationProvenance[];
   readonly evidence: readonly CareerDashaActivationEvidence[];
   readonly statement: string;
   readonly start?: string;
@@ -244,7 +255,10 @@ export interface CareerDashaActivationDiagnosticTrace {
 }
 
 export interface CareerDashaExpressionDiagnosticTrace {
-  readonly source: 'EXPRESSION_EVIDENCE_PLANETS' | 'MECHANISM_AWARE_PARTICIPANTS';
+  readonly source:
+    | 'EXPRESSION_EVIDENCE_PLANETS'
+    | 'CANONICAL_EXPRESSION_MECHANISMS'
+    | 'MECHANISM_AWARE_PARTICIPANTS';
   readonly analysisStatus: CareerDashaExpressionAnalysisStatus;
   readonly expressionCount: number;
   readonly evidenceCount: number;
