@@ -591,11 +591,10 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     const goldenResult = runGoldenScenario(scenario);
     const input = producerInputs[0];
     expect(goldenResult.canonicalC11.confidence).toBe('MEDIUM');
-    expect(goldenResult.canonicalC11.confidenceCoverage).toMatchObject({
-      quality: 'MEDIUM',
-      provenance: 'COMPLETE',
-      missingSupportingLayers: ['EXPRESSION']
-    });
+    expect(goldenResult.canonicalC11.confidenceCoverage.quality).toBe('HIGH');
+    expect(goldenResult.canonicalC11.confidenceCoverage.status).toBe('PARTIAL');
+    expect(goldenResult.canonicalC11.confidenceCoverage.provenance).toBe('COMPLETE');
+    expect(goldenResult.canonicalC11.confidenceCoverage.missingSupportingLayers).toEqual(['EXPRESSION']);
     expect(goldenResult.canonicalC11.confidenceReasons).toContainEqual(
       expect.objectContaining({
         code: 'SUPPORTING_LAYER_UNAVAILABLE',
@@ -637,14 +636,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         : [])
     ]);
 
-    expect(missingProvenance.filter(record => record.missingField === 'sourceIds')).toEqual([]);
-    expect(missingProvenance).toHaveLength(3);
-    expect(
-      missingProvenance
-        .filter(record => record.missingField === 'ruleIds')
-        .map(record => record.mechanism.split(':')[0])
-        .sort()
-    ).toEqual(['AD', 'MD', 'PD']);
+    expect(missingProvenance).toEqual([]);
   });
   /**
    * Gate D Precedence Test
