@@ -125,6 +125,8 @@ Golden tests in `careerDashaActivation.test.ts`:
 - Emit `C9_EXPRESSION_CANDIDATE_ONLY` only when a context's contributing canonical expressions are exclusively CANDIDATE. Mixed QUALIFIED+CANDIDATE evidence does not trigger it.
 - Preserve each contributing expression's qualification status in activation and canonical evidence provenance.
 - The diagnostic is report-only and must not change effect, direction, strength, or activation eligibility.
+- Whether a CANDIDATE expression should be treated as absent for primary/supporting fallback is a pending owner decision; current verdict logic requires a genuinely empty expression list.
+- When canonical and legacy C8 analyses are both supplied, canonical expressions are ordered first and legacy expressions are appended; canonical primary-expression selection takes precedence when present.
 - Mapping-rule IDs are not qualification-rule IDs and must never be treated as such.
 - Verified: `CareerDomainInterpreterV2.ts`'s `mechanismExpressionResult` is the legacy `CareerExpressionAnalysisResult` shape, not `CareerExpressionCanonicalResult`; do not cast or pass it as canonical input. Production wiring awaits the PR-2 canonical builder.
 - Transit modeling remains binary-polarity-only until a canonical producer and a versioned target/strength/role contract are available. Missing transit evidence stays UNAVAILABLE, not NEUTRAL.

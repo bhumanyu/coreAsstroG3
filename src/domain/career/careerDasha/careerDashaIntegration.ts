@@ -208,30 +208,48 @@ const CAREER_DASHA_PLANET_BY_PARTICIPANT_ID = new Map<string, Planet>(
 function resolvePlanetsForMechanismIds(
   mechanismIds: readonly string[],
   mechanismsById: ReadonlyMap<string, CareerMechanismCandidate>
-): readonly Planet[] {
+): {
+  readonly planets: readonly Planet[];
+  readonly traceEntries: readonly string[];
+  readonly hasUnknownMechanism: boolean;
+} {
   const planets = new Set<Planet>();
+  const traceEntries: string[] = [];
+  let hasUnknownMechanism = false;
   for (const mechanismId of mechanismIds) {
     const mechanism = mechanismsById.get(mechanismId);
     if (!mechanism) {
-      throw new Error(
-        `Canonical C8 expression references unknown mechanism candidate "${mechanismId}".`
+      hasUnknownMechanism = true;
+      traceEntries.push(
+        `Expression references unknown mechanism candidate "${mechanismId}"; expression skipped.`
       );
+      continue;
     }
+    let contributedPlanet = false;
     for (const participantId of mechanism.provenance.participantIds) {
       const planet = CAREER_DASHA_PLANET_BY_PARTICIPANT_ID.get(participantId);
       if (planet) {
         planets.add(planet);
+        contributedPlanet = true;
       }
     }
+    if (!contributedPlanet) {
+      traceEntries.push(
+        `Mechanism candidate "${mechanismId}" has no planetary participants.`
+      );
+    }
   }
-  return Object.freeze(
-    CAREER_DASHA_PLANET_ORDER.filter(planet => planets.has(planet))
-  );
+  return Object.freeze({
+    planets: Object.freeze(CAREER_DASHA_PLANET_ORDER.filter(planet => planets.has(planet))),
+    traceEntries: Object.freeze(traceEntries),
+    hasUnknownMechanism
+  });
 }
 
 function buildExpressionQualificationStatusesByPlanet(
   canonicalExpression: CareerExpressionCanonicalResult | undefined,
-  mechanismCandidates: readonly CareerMechanismCandidate[] | undefined
+  mechanismCandidates: readonly CareerMechanismCandidate[] | undefined,
+  traceEntries: string[]
 ): ReadonlyMap<Planet, readonly CareerDashaExpressionQualificationProvenance[]> {
   if (!canonicalExpression) {
     return new Map();
@@ -253,11 +271,15 @@ function buildExpressionQualificationStatusesByPlanet(
       expressionId: expression.expressionId,
       qualificationStatus: expression.qualificationStatus
     });
-    const planets = resolvePlanetsForMechanismIds(
+    const resolution = resolvePlanetsForMechanismIds(
       expression.sourceMechanismIds,
       mechanismsById
     );
-    for (const planet of planets) {
+    traceEntries.push(...resolution.traceEntries);
+    if (resolution.hasUnknownMechanism) {
+      continue;
+    }
+    for (const planet of resolution.planets) {
       const statuses = statusesByPlanet.get(planet) ?? new Map();
       statuses.set(expression.expressionId, status);
       statusesByPlanet.set(planet, statuses);
@@ -336,7 +358,8 @@ function getConditionAssessment(
 function buildExpressionDiagnosticTrace(
   expression: CareerExpressionAnalysis | undefined,
   analysisStatus: CareerDashaExpressionAnalysisStatus,
-  source: CareerDashaExpressionDiagnosticTrace['source']
+  source: CareerDashaExpressionDiagnosticTrace['source'],
+  traceEntries: readonly string[] = []
 ): CareerDashaExpressionDiagnosticTrace {
   const planetCounts = new Map<Planet, number>();
   let evidenceCount = 0;
@@ -360,6 +383,9 @@ function buildExpressionDiagnosticTrace(
     expressionCount: expression?.expressions.length ?? 0,
     evidenceCount,
     evidenceWithPlanetAttributions,
+    ...(traceEntries.length > 0
+      ? { traceEntries: Object.freeze(Array.from(new Set(traceEntries))) }
+      : {}),
     planetAttributionCounts: Object.freeze(
       CAREER_DASHA_PLANET_ORDER
         .filter(planet => planetCounts.has(planet))
@@ -371,13 +397,44 @@ function buildExpressionDiagnosticTrace(
   });
 }
 
+function mergeCareerExpressionAnalyses(
+  canonical: CareerExpressionAnalysis | undefined,
+  legacy: CareerExpressionAnalysis | undefined
+): CareerExpressionAnalysis | undefined {
+  if (!canonical) return legacy;
+  if (!legacy) return canonical;
+
+  const statuses = [canonical.analysisStatus, legacy.analysisStatus]
+    .filter((status): status is NonNullable<CareerExpressionAnalysis['analysisStatus']> =>
+      status !== undefined
+    );
+  const analysisStatus = statuses.includes('FAILED')
+    ? 'FAILED'
+    : statuses.includes('PARTIAL')
+      ? 'PARTIAL'
+      : statuses.includes('EXECUTED')
+        ? 'EXECUTED'
+        : statuses.includes('UNAVAILABLE')
+          ? 'UNAVAILABLE'
+          : undefined;
+  const primaryExpression = canonical.primaryExpression ?? legacy.primaryExpression;
+
+  return Object.freeze({
+    expressions: Object.freeze([...canonical.expressions, ...legacy.expressions]),
+    ...(primaryExpression ? { primaryExpression } : {}),
+    statement: [canonical.statement, legacy.statement].filter(Boolean).join(' '),
+    ...(analysisStatus ? { analysisStatus } : {})
+  });
+}
+
 function buildPlanetContexts(
   natal: CareerNatalAnalysis,
   expression: CareerExpressionAnalysis | undefined,
   expressionAnalysisStatus: CareerDashaExpressionAnalysisStatus,
   mechanismCandidates?: readonly CareerMechanismCandidate[],
   expressionQualificationStatusesByPlanet:
-    ReadonlyMap<Planet, readonly CareerDashaExpressionQualificationProvenance[]> = new Map()
+    ReadonlyMap<Planet, readonly CareerDashaExpressionQualificationProvenance[]> = new Map(),
+  traceEntries: string[] = []
 ): readonly CareerDashaPlanetContext[] {
   // Build relevance and condition maps
   const relevanceByPlanet = new Map<Planet, CareerPlanetaryRelevance>();
@@ -404,11 +461,16 @@ function buildPlanetContexts(
         expressionPlanets.add(planet);
       }
     }
-    if (mechanismCandidates && expr.sourceMechanismCandidateIds) {
-      for (const planet of resolvePlanetsForMechanismIds(
-        expr.sourceMechanismCandidateIds,
+    if (mechanismCandidates && (expr.sourceMechanismCandidateIds?.length ?? 0) > 0) {
+      const resolution = resolvePlanetsForMechanismIds(
+        expr.sourceMechanismCandidateIds ?? [],
         mechanismsById
-      )) {
+      );
+      traceEntries.push(...resolution.traceEntries);
+      if (resolution.hasUnknownMechanism) {
+        continue;
+      }
+      for (const planet of resolution.planets) {
         expressionPlanets.add(planet);
       }
     }
@@ -555,10 +617,12 @@ function buildCareerDashaActivationContext(
   if (input.canonicalExpression && !input.mechanismCandidates) {
     throw new Error('mechanismCandidates are required with canonicalExpression.');
   }
+  const expressionTraceEntries: string[] = [];
   const expressionQualificationStatusesByPlanet =
     buildExpressionQualificationStatusesByPlanet(
       input.canonicalExpression,
-      input.mechanismCandidates
+      input.mechanismCandidates,
+      expressionTraceEntries
     );
   let canonicalExpressionAnalysis: CareerExpressionAnalysis | undefined;
   if (input.canonicalExpression && input.mechanismCandidates) {
@@ -570,7 +634,12 @@ function buildCareerDashaActivationContext(
       throw new Error('canonicalExpression could not be adapted for C9 activation.');
     }
   }
-  const expression = canonicalExpressionAnalysis ?? input.expression;
+  // Canonical expressions take precedence in ordering and primary selection;
+  // legacy expressions are appended so supplying both never silently drops data.
+  const expression = mergeCareerExpressionAnalyses(
+    canonicalExpressionAnalysis,
+    input.expression
+  );
 
   // Use timing override if provided, otherwise extract from current Dasha
   let mdTiming: CareerDashaTiming;
@@ -680,14 +749,18 @@ function buildCareerDashaActivationContext(
         natal,
         mechanismAwareInput,
         expressionAnalysisStatus,
-        expressionQualificationStatusesByPlanet
+        expressionQualificationStatusesByPlanet,
+        expression,
+        input.mechanismCandidates,
+        expressionTraceEntries
       )
     : buildPlanetContexts(
         natal,
         expression,
         expressionAnalysisStatus,
-        input.canonicalExpression ? input.mechanismCandidates : undefined,
-        expressionQualificationStatusesByPlanet
+        input.mechanismCandidates,
+        expressionQualificationStatusesByPlanet,
+        expressionTraceEntries
       );
   const expressionTrace = buildExpressionDiagnosticTrace(
     expression,
@@ -696,7 +769,8 @@ function buildCareerDashaActivationContext(
       ? 'MECHANISM_AWARE_PARTICIPANTS'
       : input.canonicalExpression
         ? 'CANONICAL_EXPRESSION_MECHANISMS'
-        : 'EXPRESSION_EVIDENCE_PLANETS'
+        : 'EXPRESSION_EVIDENCE_PLANETS',
+    expressionTraceEntries
   );
   const mdLordHouse = mdTiming.planet
     ? horoscope.planetFacts[mdTiming.planet]?.house ??
@@ -807,7 +881,10 @@ function buildPlanetContextsFromMechanismAware(
   mechanismAwareInput: CareerDashaMechanismAwareInput,
   expressionAnalysisStatus: CareerDashaExpressionAnalysisStatus,
   expressionQualificationStatusesByPlanet:
-    ReadonlyMap<Planet, readonly CareerDashaExpressionQualificationProvenance[]> = new Map()
+    ReadonlyMap<Planet, readonly CareerDashaExpressionQualificationProvenance[]> = new Map(),
+  expression: CareerExpressionAnalysis | undefined,
+  mechanismCandidates: readonly CareerMechanismCandidate[] | undefined,
+  traceEntries: string[]
 ): readonly CareerDashaPlanetContext[] {
   const planetContexts: CareerDashaPlanetContext[] = [];
 
@@ -821,6 +898,39 @@ function buildPlanetContextsFromMechanismAware(
       // Participant ID cannot be resolved to a planet - treat as unavailable
       // Per P2-11C Gate 3: Return explicit UNAVAILABLE, not a fabricated planet
       continue;
+    }
+  }
+
+  const resolvedPlanetSet = new Set(resolvedPlanets);
+  const expressionsByPlanet = new Map<Planet, CareerExpression[]>();
+  const mechanismsById = new Map(
+    (mechanismCandidates ?? []).map(candidate => [candidate.candidateId, candidate])
+  );
+  for (const expressionCandidate of expression?.expressions ?? []) {
+    const expressionPlanets = new Set<Planet>();
+    for (const evidence of expressionCandidate.evidence) {
+      for (const planet of evidence.planets) {
+        expressionPlanets.add(planet);
+      }
+    }
+    const mechanismIds = expressionCandidate.sourceMechanismCandidateIds ?? [];
+    if (mechanismCandidates && mechanismIds.length > 0) {
+      const resolution = resolvePlanetsForMechanismIds(mechanismIds, mechanismsById);
+      traceEntries.push(...resolution.traceEntries);
+      if (resolution.hasUnknownMechanism) {
+        continue;
+      }
+      for (const planet of resolution.planets) {
+        expressionPlanets.add(planet);
+      }
+    }
+    for (const planet of expressionPlanets) {
+      if (!resolvedPlanetSet.has(planet)) {
+        continue;
+      }
+      const planetExpressions = expressionsByPlanet.get(planet) ?? [];
+      planetExpressions.push(expressionCandidate);
+      expressionsByPlanet.set(planet, planetExpressions);
     }
   }
 
@@ -885,7 +995,7 @@ function buildPlanetContextsFromMechanismAware(
         ? { combustionAssessment: condition.combustionAssessment }
         : {}),
       expressionAnalysisStatus,
-      expressions: Object.freeze([]), // No expressions from mechanism-aware path
+      expressions: Object.freeze(expressionsByPlanet.get(planet) ?? []),
       ...(expressionQualificationStatusesByPlanet.get(planet) !== undefined
         ? {
             expressionQualificationStatuses:

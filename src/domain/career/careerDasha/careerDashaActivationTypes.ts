@@ -263,6 +263,7 @@ export interface CareerDashaExpressionDiagnosticTrace {
   readonly expressionCount: number;
   readonly evidenceCount: number;
   readonly evidenceWithPlanetAttributions: number;
+  readonly traceEntries?: readonly string[];
   readonly planetAttributionCounts: readonly {
     readonly planet: Planet;
     readonly count: number;

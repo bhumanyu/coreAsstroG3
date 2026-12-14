@@ -165,8 +165,7 @@ export function isSupportingQualifiedAspectFallback(
   return planetContext.relevance === 'SUPPORTING' &&
     (planetContext.condition === 'STRONG' ||
       planetContext.condition === 'MODERATE') &&
-    (planetContext.expressions.length === 0 ||
-      hasCandidateOnlyExpressionProvenance(planetContext)) &&
+    planetContext.expressions.length === 0 &&
     planetContext.expressionAnalysisStatus === 'EXECUTED' &&
     hasQualifiedCareerAspectEligibility(planetContext);
 }
@@ -272,12 +271,12 @@ export function resolveCareerDashaPlanetDirection(
       return 'NEUTRAL';
     }
 
-    // An empty expression list is evidence of absence only after C8 ran successfully.
+    // Candidate-as-absent fallback semantics are pending owner decision;
+    // only a genuinely empty expression list uses this fallback.
     if (
       relevance === 'PRIMARY' &&
       hasStrongCondition &&
-      (expressions.length === 0 ||
-        hasCandidateOnlyExpressionProvenance(planetContext)) &&
+      expressions.length === 0 &&
       planetContext.expressionAnalysisStatus === 'EXECUTED'
     ) {
       return 'SUPPORT';

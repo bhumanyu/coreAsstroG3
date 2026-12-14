@@ -531,7 +531,12 @@ function makeInput(overrides: Partial<CareerDashaIntegrationInput> = {}): Career
 }
 
 function makeCanonicalExpressionInput(
-  qualificationStatuses: readonly ('CANDIDATE' | 'QUALIFIED')[]
+  qualificationStatuses: readonly (
+    | 'CANDIDATE'
+    | 'QUALIFIED'
+    | 'UNRESOLVED'
+    | 'NOT_APPLICABLE'
+  )[]
 ): {
   readonly canonicalExpression: CareerExpressionCanonicalResult;
   readonly mechanismCandidates: readonly CareerMechanismCandidate[];
@@ -595,7 +600,13 @@ function makeCanonicalExpressionInput(
                 mechanismId: mechanismCandidate.candidateId
               })
             }
-          : {
+          : qualificationStatus === 'CANDIDATE'
+            ? {
+                qualificationStatus,
+                ruleIds: Object.freeze([]),
+                provenance: Object.freeze(qualificationProvenance)
+              }
+            : {
               qualificationStatus,
               ruleIds: Object.freeze([]),
               provenance: Object.freeze(qualificationProvenance)
@@ -872,27 +883,42 @@ function makeSelectedPeriodWithCanonicalPd(): SelectedPeriodActivationContext {
 
 describe('C9 Dasha Integration', () => {
   describe('PR-3 canonical expression qualification', () => {
-    it('activates candidate-only expressions, reports them, and preserves verdict parity', () => {
+    it('reports candidate-only expressions without changing expression-path verdicts', () => {
       const candidateInput = makeCanonicalExpressionInput(['CANDIDATE']);
-      const qualifiedInput = makeCanonicalExpressionInput(['QUALIFIED']);
       const natal = makeMinimalNatalAnalysis();
-      const candidateResult = buildCareerDashaAnalysis(makeInput({ ...candidateInput, natal }));
-      const qualifiedResult = buildCareerDashaAnalysis(makeInput({ ...qualifiedInput, natal }));
+      const adaptedExpression = adaptMechanismExpressionToLegacy(
+        candidateInput.canonicalExpression,
+        candidateInput.mechanismCandidates
+      );
+      const candidateResult = buildCareerDashaAnalysis(makeInput({
+        ...candidateInput,
+        natal
+      }));
+      const legacyBaseline = buildCareerDashaAnalysis(makeInput({
+        natal,
+        expression: adaptedExpression,
+        mechanismCandidates: candidateInput.mechanismCandidates
+      }));
+      const emptyExpressionBaseline = buildCareerDashaAnalysis(makeInput({ natal }));
       const candidateActivation = candidateResult.hierarchy?.md;
-      const qualifiedActivation = qualifiedResult.hierarchy?.md;
-      if (!candidateActivation || !qualifiedActivation) {
+      const legacyActivation = legacyBaseline.hierarchy?.md;
+      const emptyExpressionActivation = emptyExpressionBaseline.hierarchy?.md;
+      if (!candidateActivation || !legacyActivation || !emptyExpressionActivation) {
         throw new Error('Expected MD activation hierarchy for canonical expression input.');
       }
 
+      expect(candidateActivation.diagnostics).toContain('C9_EXPRESSION_CANDIDATE_ONLY');
+      expect(candidateActivation.effect).toBe(legacyActivation.effect);
+      expect(candidateActivation.direction).toBe(legacyActivation.direction);
+      expect(candidateActivation.strength).toBe(legacyActivation.strength);
+      expect(candidateActivation.activationEligibility).toBe(
+        legacyActivation.activationEligibility
+      );
+      expect(candidateActivation.direction).not.toBe(emptyExpressionActivation.direction);
+      expect(candidateActivation.effect).not.toBe(emptyExpressionActivation.effect);
       expect(candidateActivation.expressionQualificationStatuses).toEqual([
         { expressionId: 'EXPR_SATURN_RESEARCH_1', qualificationStatus: 'CANDIDATE' }
       ]);
-      expect(candidateActivation.effect).toBe('ACTIVATES');
-      expect(candidateActivation.diagnostics).toContain('C9_EXPRESSION_CANDIDATE_ONLY');
-      expect(candidateActivation.effect).toBe(qualifiedActivation.effect);
-      expect(candidateActivation.direction).toBe(qualifiedActivation.direction);
-      expect(candidateActivation.strength).toBe(qualifiedActivation.strength);
-      expect(candidateActivation.activationEligibility).toBe(qualifiedActivation.activationEligibility);
       const candidateEvidence = candidateResult.evidence.find(
         item => item.level === 'MD' &&
           item.provenance.expressionQualificationStatuses?.length
@@ -902,6 +928,114 @@ describe('C9 Dasha Integration', () => {
       ]);
       expect(candidateEvidence?.provenance.expressionQualificationStatuses)
         .not.toContainEqual(expect.objectContaining({ qualificationStatus: 'QUALIFIED' }));
+    });
+
+    it('merges candidate expressions into mechanism-aware planet contexts', () => {
+      const expressionInput = makeCanonicalExpressionInput(['CANDIDATE']);
+      const input: CareerDashaIntegrationInputExtended = Object.freeze({
+        ...makeInput({
+          ...expressionInput,
+          natal: makeMinimalNatalAnalysis()
+        }),
+        mechanismAwareInput: Object.freeze({
+          mechanismId: 'MECH_SATURN_RESEARCH',
+          participantIds: Object.freeze(['PLANET:SATURN']),
+          sourceEvidenceIds: Object.freeze([]),
+          ruleIds: Object.freeze([])
+        })
+      });
+      const result = buildCareerDashaAnalysis(input);
+      const activation = result.hierarchy?.md;
+      if (!activation) {
+        throw new Error('Expected MD activation for mechanism-aware canonical expression input.');
+      }
+
+      expect(activation.expressionEvidenceCount).toBeGreaterThan(0);
+      expect(activation.expressionQualificationStatuses).toEqual([
+        { expressionId: 'EXPR_SATURN_RESEARCH_1', qualificationStatus: 'CANDIDATE' }
+      ]);
+      expect(activation.diagnostics).toContain('C9_EXPRESSION_CANDIDATE_ONLY');
+      expect(result.hierarchy?.diagnosticTrace?.expressionTrace?.source)
+        .toBe('MECHANISM_AWARE_PARTICIPANTS');
+    });
+
+    it.each(['UNRESOLVED', 'NOT_APPLICABLE'] as const)(
+      'does not diagnose %s expressions as candidate-only',
+      qualificationStatus => {
+        const expressionInput = makeCanonicalExpressionInput([qualificationStatus]);
+        const result = buildCareerDashaAnalysis(makeInput({
+          ...expressionInput,
+          natal: makeMinimalNatalAnalysis()
+        }));
+
+        expect(result.hierarchy?.md.diagnostics)
+          .not.toContain('C9_EXPRESSION_CANDIDATE_ONLY');
+        expect(result.hierarchy?.md.expressionQualificationStatuses).toEqual([
+          { expressionId: 'EXPR_SATURN_RESEARCH_1', qualificationStatus }
+        ]);
+      }
+    );
+
+    it('traces and skips expressions that reference unknown mechanism candidates', () => {
+      const expressionInput = makeCanonicalExpressionInput(['CANDIDATE']);
+      const canonicalExpression = Object.freeze({
+        ...expressionInput.canonicalExpression,
+        sourceMechanismIds: Object.freeze(['UNKNOWN_MECHANISM']),
+        expressions: Object.freeze(expressionInput.canonicalExpression.expressions.map(item =>
+          Object.freeze({
+            ...item,
+            sourceMechanismIds: Object.freeze(['UNKNOWN_MECHANISM'])
+          })
+        ))
+      });
+      const result = buildCareerDashaAnalysis(makeInput({
+        ...expressionInput,
+        canonicalExpression,
+        natal: makeMinimalNatalAnalysis()
+      }));
+
+      expect(result.md.expressionEvidenceCount ?? 0).toBe(0);
+      expect(result.hierarchy?.diagnosticTrace?.expressionTrace?.traceEntries)
+        .toEqual(expect.arrayContaining([
+          expect.stringContaining('unknown mechanism candidate "UNKNOWN_MECHANISM"')
+        ]));
+    });
+
+    it('traces resolved mechanism candidates that have no planetary participants', () => {
+      const expressionInput = makeCanonicalExpressionInput(['CANDIDATE']);
+      const mechanismCandidates = Object.freeze([Object.freeze({
+        ...expressionInput.mechanismCandidates[0],
+        provenance: Object.freeze({
+          ...expressionInput.mechanismCandidates[0].provenance,
+          participantIds: Object.freeze([])
+        })
+      })]);
+      const result = buildCareerDashaAnalysis(makeInput({
+        ...expressionInput,
+        mechanismCandidates,
+        natal: makeMinimalNatalAnalysis()
+      }));
+
+      expect(result.md.expressionEvidenceCount ?? 0).toBe(0);
+      expect(result.hierarchy?.diagnosticTrace?.expressionTrace?.traceEntries)
+        .toEqual(expect.arrayContaining([
+          expect.stringContaining('has no planetary participants')
+        ]));
+    });
+
+    it('merges canonical and legacy expression analyses instead of discarding either', () => {
+      const expressionInput = makeCanonicalExpressionInput(['CANDIDATE']);
+      const legacyExpression = adaptMechanismExpressionToLegacy(
+        expressionInput.canonicalExpression,
+        expressionInput.mechanismCandidates
+      );
+      const result = buildCareerDashaAnalysis(makeInput({
+        ...expressionInput,
+        expression: legacyExpression,
+        natal: makeMinimalNatalAnalysis()
+      }));
+
+      expect(result.hierarchy?.diagnosticTrace?.expressionTrace?.expressionCount).toBe(2);
     });
 
     it('does not report candidate-only when qualified and candidate expressions are mixed', () => {
