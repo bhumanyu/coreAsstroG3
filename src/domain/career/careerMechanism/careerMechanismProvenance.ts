@@ -79,6 +79,7 @@ export function buildCareerMechanismProvenance({
 
 /**
  * Merges multiple provenance records into one.
+ * This helper should merge only same-scope provenances; never merge across tiers.
  * All arrays are unioned, sorted-unique, and frozen.
  *
  * @param provenances - Array of provenance records to merge

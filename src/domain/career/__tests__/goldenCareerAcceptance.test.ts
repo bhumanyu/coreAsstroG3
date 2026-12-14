@@ -378,7 +378,10 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         expressionEvidenceCount: 0,
         evidenceBasis: 'CONDITION_AND_RELEVANCE',
         activationEligibility: 'NONE',
-        diagnostics: [],
+        // The condition/relevance pathway is missing a required upstream ID collection.
+        diagnostics: [
+          'C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE'
+        ],
         hasCareerPromise: true,
         planetActivates: false,
         planetChallenges: false,
@@ -430,7 +433,10 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         afflictionAssessed: false,
         expressionEvidenceCount: 0,
         evidenceBasis: 'CONDITION_AND_RELEVANCE',
-        diagnostics: []
+        // The condition/relevance pathway is missing a required upstream ID collection.
+        diagnostics: [
+          'C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE'
+        ]
       },
       {
         level: 'MD',
@@ -510,7 +516,9 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
             "condition": "MODERATE",
             "conditionAssessment": "FULL",
             "contextResolved": true,
-            "diagnostics": [],
+            "diagnostics": [
+              "C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE",
+            ],
             "direction": "NEUTRAL",
             "effect": "DOES_NOT_ACTIVATE",
             "evidenceBasis": "CONDITION_AND_RELEVANCE",

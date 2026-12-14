@@ -96,6 +96,7 @@ export function mergeCandidateEvidence(
 
 /**
  * Merges provenance from multiple candidates.
+ * This helper should merge only same-scope provenances; never merge across tiers.
  * Unions all arrays, sorts-unique, and freezes.
  *
  * @param provenances - Array of provenance records to merge

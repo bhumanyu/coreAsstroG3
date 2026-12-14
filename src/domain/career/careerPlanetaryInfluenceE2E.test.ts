@@ -581,7 +581,9 @@ describe('CW-10N independent multi-chart verification', () => {
           expressionAnalysisStatus: 'EXECUTED',
           conditionAssessment: 'PARTIAL',
           diagnostics: [
-            'C9_EFFECTS_BASED_ON_PARTIAL_CONDITION_ASSESSMENT'
+            'C9_EFFECTS_BASED_ON_PARTIAL_CONDITION_ASSESSMENT',
+            // This fallback pathway also lacks one of its required C5/C6 ID collections.
+            'C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE'
           ]
         }
       ]);
