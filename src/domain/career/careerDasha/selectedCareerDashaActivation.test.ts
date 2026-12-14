@@ -341,6 +341,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         unmappedMechanismTypes: Object.freeze([]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze([]),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -450,6 +451,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         ]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -493,6 +495,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         ]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-002']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -525,6 +528,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         unmappedMechanismTypes: Object.freeze([]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001', 'MECH-002']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -1698,6 +1702,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         ]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -1730,6 +1735,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         unmappedMechanismTypes: Object.freeze([]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -1834,6 +1840,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         ]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -1877,6 +1884,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         ]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-002']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -1909,6 +1917,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         unmappedMechanismTypes: Object.freeze([]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001', 'MECH-002']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -2060,6 +2069,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         ]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -2092,6 +2102,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         unmappedMechanismTypes: Object.freeze([]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -2213,6 +2224,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         ]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -2245,6 +2257,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         unmappedMechanismTypes: Object.freeze([]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -2370,6 +2383,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         ]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -2420,6 +2434,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         ]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-002']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -2452,6 +2467,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         unmappedMechanismTypes: Object.freeze([]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001', 'MECH-002']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -2581,6 +2597,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         ]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -2613,6 +2630,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         unmappedMechanismTypes: Object.freeze([]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -2711,6 +2729,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         ]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -2743,6 +2762,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         unmappedMechanismTypes: Object.freeze([]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -2824,6 +2844,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         evidence: Object.freeze([]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -2856,6 +2877,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         unmappedMechanismTypes: Object.freeze([]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -2933,6 +2955,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         evidence: Object.freeze([]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -2965,6 +2988,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         unmappedMechanismTypes: Object.freeze([]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -3001,6 +3025,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         evidence: Object.freeze([]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -3033,6 +3058,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         unmappedMechanismTypes: Object.freeze([]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -3089,6 +3115,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         evidence: Object.freeze([]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -3120,6 +3147,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         unmappedMechanismTypes: Object.freeze([]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -3212,6 +3240,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         ]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -3244,6 +3273,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         unmappedMechanismTypes: Object.freeze([]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -3339,6 +3369,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         ]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -3371,6 +3402,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         unmappedMechanismTypes: Object.freeze([]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -3480,6 +3512,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         ]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -3512,6 +3545,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         unmappedMechanismTypes: Object.freeze([]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -3607,6 +3641,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         ]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -3639,6 +3674,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         unmappedMechanismTypes: Object.freeze([]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -3729,6 +3765,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         ]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -3761,6 +3798,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         unmappedMechanismTypes: Object.freeze([]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -3853,6 +3891,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         ]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -3885,6 +3924,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         unmappedMechanismTypes: Object.freeze([]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -3946,6 +3986,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         unmappedMechanismTypes: Object.freeze([]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze([]),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -3989,6 +4030,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         unmappedMechanismTypes: Object.freeze([]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze([]),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -4091,6 +4133,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         ]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['mech-1']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze(['qualified-evidence']),
@@ -4123,6 +4166,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         unmappedMechanismTypes: Object.freeze([]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['mech-1']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze(['qualified-evidence']),
@@ -4195,6 +4239,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         ]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['mech-1']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze(['candidate-evidence']),
@@ -4227,6 +4272,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         unmappedMechanismTypes: Object.freeze([]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['mech-1']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze(['candidate-evidence']),
@@ -4315,6 +4361,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         ]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['mech-1']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze(['evidence-1']),
@@ -4357,6 +4404,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         ]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['mech-2']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze(['evidence-2']),
@@ -4389,6 +4437,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         unmappedMechanismTypes: Object.freeze([]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['mech-1', 'mech-2']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze(['evidence-1', 'evidence-2']),
@@ -4507,6 +4556,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         ]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -4539,6 +4589,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         unmappedMechanismTypes: Object.freeze([]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -4639,6 +4690,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         ]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -4681,6 +4733,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         ]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-002']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -4723,6 +4776,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         ]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-003']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -4755,6 +4809,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         unmappedMechanismTypes: Object.freeze([]),
         provenance: Object.freeze({
           mechanismIds: Object.freeze(['MECH-001', 'MECH-002', 'MECH-003']),
+          houseIds: Object.freeze([]),
           patternIds: Object.freeze([]),
           relationshipIds: Object.freeze([]),
           evidenceIds: Object.freeze([]),
@@ -4854,6 +4909,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
       evidence: Object.freeze([...evidence]),
       provenance: Object.freeze({
         mechanismIds: Object.freeze([...sourceMechanismIds]),
+        houseIds: Object.freeze([]),
         patternIds: Object.freeze([]),
         relationshipIds: Object.freeze([]),
         evidenceIds: Object.freeze([]),
@@ -4886,6 +4942,7 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
       unmappedMechanismTypes: Object.freeze([]),
       provenance: Object.freeze({
         mechanismIds: Object.freeze([]),
+        houseIds: Object.freeze([]),
         patternIds: Object.freeze([]),
         relationshipIds: Object.freeze([]),
         evidenceIds: Object.freeze([]),
@@ -4939,12 +4996,12 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         expressionId: 'LEGACY-1', expressionType: 'LEADERSHIP_EXPRESSION',
         sourceMechanismIds: Object.freeze(['MECH-2', 'MECH-1']), mechanismTypes: Object.freeze(['AUTHORITY'] as CareerMechanismType[]),
         status: 'CANDIDATE', pathway: 'PLANETARY' as CareerMechanismPathway, evidence: Object.freeze([]),
-        provenance: Object.freeze({ mechanismIds: Object.freeze(['MECH-2', 'MECH-1']), patternIds: Object.freeze([]), relationshipIds: Object.freeze([]), evidenceIds: Object.freeze([]), sourceStages: Object.freeze([]) })
+        provenance: Object.freeze({ mechanismIds: Object.freeze(['MECH-2', 'MECH-1']), houseIds: Object.freeze([]), patternIds: Object.freeze([]), relationshipIds: Object.freeze([]), evidenceIds: Object.freeze([]), sourceStages: Object.freeze([]) })
       });
       const legacyResult: CareerExpressionAnalysisResult = Object.freeze({
         expressions: Object.freeze([legacyCandidate]), status: 'COMPLETE', sourceMechanismIds: Object.freeze(['MECH-2', 'MECH-1']),
         missingInputs: Object.freeze([]), unmappedMechanismTypes: Object.freeze([]),
-        provenance: Object.freeze({ mechanismIds: Object.freeze(['MECH-2', 'MECH-1']), patternIds: Object.freeze([]), relationshipIds: Object.freeze([]), evidenceIds: Object.freeze([]), sourceStages: Object.freeze([]) })
+        provenance: Object.freeze({ mechanismIds: Object.freeze(['MECH-2', 'MECH-1']), houseIds: Object.freeze([]), patternIds: Object.freeze([]), relationshipIds: Object.freeze([]), evidenceIds: Object.freeze([]), sourceStages: Object.freeze([]) })
       });
       const canonicalCandidate = makeCanonicalCandidate('CANONICAL-1', ['MECH-2', 'MECH-1']);
       const canonicalResult = makeResult([canonicalCandidate]);

@@ -459,8 +459,8 @@ export class DefaultCareerExpressionResolver {
     );
 
     const houseIds = Object.freeze(
-      [...new Set(mechanismCandidates.flatMap(m => m.provenance.houseIds ?? [])
-        .map(houseId => String(houseId)))].sort()
+      [...new Set(mechanismCandidates.flatMap(m => m.provenance.houseIds ?? []))]
+        .sort((left, right) => left - right)
     );
 
     const evidenceIds = Object.freeze(

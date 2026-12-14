@@ -35,6 +35,7 @@ describe('mechanismExpressionToLegacyAdapter', () => {
             ],
             provenance: {
               mechanismIds: ['MECH-001'],
+              houseIds: Object.freeze([]),
               patternIds: ['PATTERN-001'],
               relationshipIds: [],
               evidenceIds: ['EVID-001'],
@@ -48,6 +49,7 @@ describe('mechanismExpressionToLegacyAdapter', () => {
         unmappedMechanismTypes: [],
         provenance: {
           mechanismIds: ['MECH-001'],
+          houseIds: Object.freeze([]),
           patternIds: ['PATTERN-001'],
           relationshipIds: [],
           evidenceIds: ['EVID-001'],
@@ -104,6 +106,7 @@ describe('mechanismExpressionToLegacyAdapter', () => {
             ],
             provenance: {
               mechanismIds: ['MECH-001', 'MECH-002'],
+              houseIds: Object.freeze([]),
               patternIds: ['PATTERN-001'],
               relationshipIds: ['REL-001'],
               evidenceIds: ['EVID-001'],
@@ -117,6 +120,7 @@ describe('mechanismExpressionToLegacyAdapter', () => {
         unmappedMechanismTypes: [],
         provenance: {
           mechanismIds: ['MECH-001', 'MECH-002'],
+          houseIds: Object.freeze([]),
           patternIds: ['PATTERN-001'],
           relationshipIds: ['REL-001'],
           evidenceIds: ['EVID-001'],
@@ -179,6 +183,7 @@ describe('mechanismExpressionToLegacyAdapter', () => {
         unmappedMechanismTypes: [],
         provenance: {
           mechanismIds: [],
+          houseIds: Object.freeze([]),
           patternIds: [],
           relationshipIds: [],
           evidenceIds: [],
@@ -206,6 +211,7 @@ describe('mechanismExpressionToLegacyAdapter', () => {
         unmappedMechanismTypes: [],
         provenance: {
           mechanismIds: [],
+          houseIds: Object.freeze([]),
           patternIds: [],
           relationshipIds: [],
           evidenceIds: [],
@@ -232,6 +238,7 @@ describe('mechanismExpressionToLegacyAdapter', () => {
         unmappedMechanismTypes: [],
         provenance: {
           mechanismIds: [],
+          houseIds: Object.freeze([]),
           patternIds: [],
           relationshipIds: [],
           evidenceIds: [],
@@ -260,6 +267,7 @@ describe('mechanismExpressionToLegacyAdapter', () => {
       };
       const provenance = {
         mechanismIds: ['MECH-001'],
+        houseIds: Object.freeze([]),
         patternIds: ['PATTERN-001'],
         relationshipIds: [],
         evidenceIds: ['EVID-001'],
@@ -297,6 +305,17 @@ describe('mechanismExpressionToLegacyAdapter', () => {
           expressions: [{
             ...expression,
             provenance: { ...provenance, relationshipIds: 'REL-001' }
+          }]
+        },
+        {
+          ...result,
+          provenance: { ...provenance, houseIds: undefined }
+        },
+        {
+          ...result,
+          expressions: [{
+            ...expression,
+            provenance: { ...provenance, houseIds: ['6'] }
           }]
         },
         {
@@ -387,6 +406,7 @@ describe('mechanismExpressionToLegacyAdapter', () => {
             ],
             provenance: {
               mechanismIds: ['MECH-001'],
+              houseIds: Object.freeze([]),
               patternIds: ['PATTERN-001'],
               relationshipIds: [],
               evidenceIds: ['EVID-001'],
@@ -400,6 +420,7 @@ describe('mechanismExpressionToLegacyAdapter', () => {
         unmappedMechanismTypes: [],
         provenance: {
           mechanismIds: ['MECH-001'],
+          houseIds: Object.freeze([]),
           patternIds: ['PATTERN-001'],
           relationshipIds: [],
           evidenceIds: ['EVID-001'],
@@ -455,6 +476,7 @@ describe('mechanismExpressionToLegacyAdapter', () => {
             ],
             provenance: {
               mechanismIds: ['MECH-001'],
+              houseIds: Object.freeze([]),
               patternIds: ['PATTERN-001'],
               relationshipIds: [],
               evidenceIds: ['EVID-001'],
@@ -468,6 +490,7 @@ describe('mechanismExpressionToLegacyAdapter', () => {
         unmappedMechanismTypes: [],
         provenance: {
           mechanismIds: ['MECH-001'],
+          houseIds: Object.freeze([]),
           patternIds: ['PATTERN-001'],
           relationshipIds: [],
           evidenceIds: ['EVID-001'],
@@ -521,6 +544,7 @@ describe('mechanismExpressionToLegacyAdapter', () => {
             ],
             provenance: {
               mechanismIds: ['MECH-001'],
+              houseIds: Object.freeze([]),
               patternIds: ['PATTERN-001'],
               relationshipIds: [],
               evidenceIds: ['EVID-001'],
@@ -534,6 +558,7 @@ describe('mechanismExpressionToLegacyAdapter', () => {
         unmappedMechanismTypes: [],
         provenance: {
           mechanismIds: ['MECH-001'],
+          houseIds: Object.freeze([]),
           patternIds: ['PATTERN-001'],
           relationshipIds: [],
           evidenceIds: ['EVID-001'],
@@ -598,6 +623,7 @@ describe('mechanismExpressionToLegacyAdapter', () => {
             ],
             provenance: {
               mechanismIds: ['MECH-001', 'MECH-002'],
+              houseIds: Object.freeze([]),
               patternIds: ['PATTERN-001'],
               relationshipIds: [],
               evidenceIds: ['EVID-001', 'EVID-002'],
@@ -611,6 +637,7 @@ describe('mechanismExpressionToLegacyAdapter', () => {
         unmappedMechanismTypes: [],
         provenance: {
           mechanismIds: ['MECH-001', 'MECH-002'],
+          houseIds: Object.freeze([]),
           patternIds: ['PATTERN-001'],
           relationshipIds: [],
           evidenceIds: ['EVID-001', 'EVID-002'],
@@ -689,6 +716,7 @@ describe('mechanismExpressionToLegacyAdapter', () => {
             ],
             provenance: {
               mechanismIds: ['MECH-001'],
+              houseIds: Object.freeze([]),
               patternIds: ['PATTERN-001'],
               relationshipIds: [],
               evidenceIds: ['EVID-001'],
@@ -702,6 +730,7 @@ describe('mechanismExpressionToLegacyAdapter', () => {
         unmappedMechanismTypes: [],
         provenance: {
           mechanismIds: ['MECH-001'],
+          houseIds: Object.freeze([]),
           patternIds: ['PATTERN-001'],
           relationshipIds: [],
           evidenceIds: ['EVID-001'],
@@ -759,6 +788,7 @@ describe('mechanismExpressionToLegacyAdapter', () => {
             ],
             provenance: {
               mechanismIds: ['MECH-001'],
+              houseIds: Object.freeze([]),
               patternIds: ['PATTERN-001'],
               relationshipIds: [],
               evidenceIds: ['EVID-001'],
@@ -772,6 +802,7 @@ describe('mechanismExpressionToLegacyAdapter', () => {
         unmappedMechanismTypes: [],
         provenance: {
           mechanismIds: ['MECH-001'],
+          houseIds: Object.freeze([]),
           patternIds: ['PATTERN-001'],
           relationshipIds: [],
           evidenceIds: ['EVID-001'],
@@ -833,6 +864,7 @@ describe('mechanismExpressionToLegacyAdapter', () => {
             ],
             provenance: {
               mechanismIds: ['MECH-001'],
+              houseIds: Object.freeze([]),
               patternIds: ['PATTERN-001'],
               relationshipIds: [],
               evidenceIds: ['EVID-001'],
@@ -846,6 +878,7 @@ describe('mechanismExpressionToLegacyAdapter', () => {
         unmappedMechanismTypes: [],
         provenance: {
           mechanismIds: ['MECH-001'],
+          houseIds: Object.freeze([]),
           patternIds: ['PATTERN-001'],
           relationshipIds: [],
           evidenceIds: ['EVID-001'],
@@ -900,6 +933,7 @@ describe('mechanismExpressionToLegacyAdapter', () => {
             ],
             provenance: {
               mechanismIds: ['MECH-001'],
+              houseIds: Object.freeze([]),
               patternIds: ['PATTERN-001'],
               relationshipIds: [],
               evidenceIds: ['EVID-001'],
@@ -928,6 +962,7 @@ describe('mechanismExpressionToLegacyAdapter', () => {
         unmappedMechanismTypes: [],
         provenance: {
           mechanismIds: ['MECH-001'],
+          houseIds: Object.freeze([]),
           patternIds: ['PATTERN-001'],
           relationshipIds: [],
           evidenceIds: ['EVID-001'],
@@ -987,6 +1022,7 @@ describe('mechanismExpressionToLegacyAdapter', () => {
             ],
             provenance: {
               mechanismIds: ['MECH-001'],
+              houseIds: Object.freeze([]),
               patternIds: ['PATTERN-001'],
               relationshipIds: [],
               evidenceIds: ['EVID-001'],
@@ -1016,6 +1052,7 @@ describe('mechanismExpressionToLegacyAdapter', () => {
         unmappedMechanismTypes: [],
         provenance: {
           mechanismIds: ['MECH-001'],
+          houseIds: Object.freeze([]),
           patternIds: ['PATTERN-001'],
           relationshipIds: [],
           evidenceIds: ['EVID-001'],
@@ -1071,6 +1108,7 @@ describe('mechanismExpressionToLegacyAdapter', () => {
             ],
             provenance: {
               mechanismIds: ['MECH-001'],
+              houseIds: Object.freeze([]),
               patternIds: ['PATTERN-001'],
               relationshipIds: [],
               evidenceIds: ['EVID-001'],
@@ -1103,6 +1141,7 @@ describe('mechanismExpressionToLegacyAdapter', () => {
         unmappedMechanismTypes: [],
         provenance: {
           mechanismIds: ['MECH-001'],
+          houseIds: Object.freeze([]),
           patternIds: ['PATTERN-001'],
           relationshipIds: [],
           evidenceIds: ['EVID-001'],
@@ -1160,6 +1199,7 @@ describe('mechanismExpressionToLegacyAdapter', () => {
             ],
             provenance: {
               mechanismIds: ['MECH-001'],
+              houseIds: Object.freeze([]),
               patternIds: ['PATTERN-001'],
               relationshipIds: [],
               evidenceIds: ['EVID-001'],
@@ -1199,6 +1239,7 @@ describe('mechanismExpressionToLegacyAdapter', () => {
             ],
             provenance: {
               mechanismIds: ['MECH-002'],
+              houseIds: Object.freeze([]),
               patternIds: ['PATTERN-002'],
               relationshipIds: [],
               evidenceIds: ['EVID-002'],
@@ -1227,6 +1268,7 @@ describe('mechanismExpressionToLegacyAdapter', () => {
         unmappedMechanismTypes: [],
         provenance: {
           mechanismIds: ['MECH-001', 'MECH-002'],
+          houseIds: Object.freeze([]),
           patternIds: ['PATTERN-001', 'PATTERN-002'],
           relationshipIds: [],
           evidenceIds: ['EVID-001', 'EVID-002'],

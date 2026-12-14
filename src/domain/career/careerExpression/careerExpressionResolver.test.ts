@@ -104,11 +104,11 @@ describe('Career Expression Resolver (P2-08A)', () => {
       };
 
       const merged = mergeExpressionProvenances(
-        { ...baseProvenance, houseIds: ['8', '6'] },
-        { ...baseProvenance, houseIds: ['6', '11'] }
+        { ...baseProvenance, houseIds: [8, 6] },
+        { ...baseProvenance, houseIds: [6, 11] }
       );
 
-      expect(merged.houseIds).toEqual(['11', '6', '8']);
+      expect(merged.houseIds).toEqual([6, 8, 11]);
     });
 
     it.each([
@@ -134,7 +134,7 @@ describe('Career Expression Resolver (P2-08A)', () => {
         expect(result.expressions[0].sourceMechanismIds).toContain(candidate.candidateId);
         expect(result.expressions[0].status).toBe('CANDIDATE');
         expect(result.expressions[0].provenance.houseIds)
-          .toEqual(houseIds.map(String).sort());
+          .toEqual([...houseIds].sort((left, right) => left - right));
       }
     );
 
@@ -198,11 +198,11 @@ describe('Career Expression Resolver (P2-08A)', () => {
 
       expect(serviceExpression?.sourceMechanismIds).toEqual([supportingCandidate.candidateId]);
       expect(serviceExpression?.sourceMechanismIds).not.toContain(challengingCandidate.candidateId);
-      expect(serviceExpression?.provenance.houseIds).toEqual(['11', '6']);
+      expect(serviceExpression?.provenance.houseIds).toEqual([6, 11]);
       expect(researchExpression?.sourceMechanismIds).toEqual([challengingCandidate.candidateId]);
       expect(researchExpression?.sourceMechanismIds).not.toContain(supportingCandidate.candidateId);
-      expect(researchExpression?.provenance.houseIds).toEqual(['8']);
-      expect(result.provenance.houseIds).toEqual(['11', '6', '8']);
+      expect(researchExpression?.provenance.houseIds).toEqual([8]);
+      expect(result.provenance.houseIds).toEqual([6, 8, 11]);
     });
   });
 
@@ -494,7 +494,7 @@ describe('Career Expression Resolver (P2-08A)', () => {
       expect(result.missingInputs).toContain('career10HFoundation');
       expect(result.missingInputs).toContain('career10LFoundation');
       expect(result.expressions).toHaveLength(1); // Still emits expressions
-      expect(result.expressions[0].provenance.houseIds).toEqual(['8']);
+      expect(result.expressions[0].provenance.houseIds).toEqual([8]);
     });
 
     it('should emit COMPLETE status when 10H/10L context is present', () => {

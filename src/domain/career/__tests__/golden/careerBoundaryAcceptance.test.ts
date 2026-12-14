@@ -132,6 +132,7 @@ function makeProfessionInput(
     unmappedMechanismTypes: [],
     provenance: {
       mechanismIds: expression.sourceMechanismIds,
+      houseIds: Object.freeze([]),
       patternIds: expression.provenance.patternIds,
       relationshipIds: expression.provenance.relationshipIds,
       evidenceIds: expression.provenance.evidenceIds,
@@ -175,6 +176,7 @@ function makeAuthorityExpression(sourceMechanismIds: readonly string[]): CareerE
     evidence: [],
     provenance: {
       mechanismIds: sourceMechanismIds,
+      houseIds: Object.freeze([]),
       patternIds: ['PATTERN_1'],
       relationshipIds: [],
       evidenceIds: ['expression-evidence'],

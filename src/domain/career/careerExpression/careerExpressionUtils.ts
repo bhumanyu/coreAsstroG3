@@ -175,7 +175,7 @@ export function mergeExpressionProvenances(
   const allMechanismIds = new Set<string>();
   const allPatternIds = new Set<string>();
   const allRelationshipIds = new Set<string>();
-  const allHouseIds = new Set<string>();
+  const allHouseIds = new Set<number>();
   const allEvidenceIds = new Set<string>();
   const allSourceStages = new Set<string>();
 
@@ -183,7 +183,7 @@ export function mergeExpressionProvenances(
     provenance.mechanismIds.forEach(id => allMechanismIds.add(id));
     provenance.patternIds.forEach(id => allPatternIds.add(id));
     provenance.relationshipIds.forEach(id => allRelationshipIds.add(id));
-    provenance.houseIds?.forEach(id => allHouseIds.add(id));
+    provenance.houseIds.forEach(id => allHouseIds.add(id));
     provenance.evidenceIds.forEach(id => allEvidenceIds.add(id));
     provenance.sourceStages.forEach(stage => allSourceStages.add(stage));
   }
@@ -192,7 +192,7 @@ export function mergeExpressionProvenances(
     mechanismIds: Object.freeze(Array.from(allMechanismIds).sort()),
     patternIds: Object.freeze(Array.from(allPatternIds).sort()),
     relationshipIds: Object.freeze(Array.from(allRelationshipIds).sort()),
-    houseIds: Object.freeze(Array.from(allHouseIds).sort()),
+    houseIds: Object.freeze(Array.from(allHouseIds).sort((left, right) => left - right)),
     evidenceIds: Object.freeze(Array.from(allEvidenceIds).sort()),
     sourceStages: Object.freeze(Array.from(allSourceStages).sort())
   });

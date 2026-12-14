@@ -81,6 +81,44 @@ describe('Career Expression Integration (P2-08A)', () => {
         mechanismResult.candidates
       );
 
+      const supportingTypes = new Set([
+        'SERVICE_EMPLOYMENT',
+        'COMPETITION',
+        'WORK_ENVIRONMENT',
+        'ADMINISTRATIVE_FOUNDATION',
+        'STABILITY'
+      ]);
+      const challengingTypes = new Set([
+        'TRANSFORMATION',
+        'CRISIS_MANAGEMENT',
+        'RESEARCH',
+        'INVESTIGATION',
+        'ISOLATED_ENVIRONMENT',
+        'EXPENDITURE'
+      ]);
+      const relationshipIdsForHouses = (targetHouses: readonly number[]) =>
+        input.networks[0].relationships
+          .filter(edge => targetHouses.some(house => edge.targetNodeId === `HOUSE:${house}`))
+          .map(edge => edge.identityKey)
+          .sort();
+      const supportingCandidates = mechanismResult.candidates.filter(candidate =>
+        supportingTypes.has(candidate.mechanismType)
+      );
+      const challengingCandidates = mechanismResult.candidates.filter(candidate =>
+        challengingTypes.has(candidate.mechanismType)
+      );
+
+      expect(supportingCandidates).toHaveLength(5);
+      expect(challengingCandidates).toHaveLength(6);
+      for (const candidate of supportingCandidates) {
+        expect(candidate.provenance.relationshipIds)
+          .toEqual(relationshipIdsForHouses([6, 11]));
+      }
+      for (const candidate of challengingCandidates) {
+        expect(candidate.provenance.relationshipIds)
+          .toEqual(relationshipIdsForHouses([8]));
+      }
+
       expect(expressionResult.status).toBe('PARTIAL');
       expect(expressionResult.expressions).toHaveLength(4);
       expect(expressionResult.expressions.map(expression => expression.expressionType).sort())
@@ -100,11 +138,11 @@ describe('Career Expression Integration (P2-08A)', () => {
         'WORK_ENVIRONMENT'
       ]);
 
-      const candidateHousesByType: Readonly<Record<string, readonly string[]>> = {
-        SERVICE_WORK: ['11', '6'],
-        CRISIS_MANAGEMENT_WORK: ['8'],
-        RESEARCH_WORK: ['8'],
-        ISOLATED_WORK_EXPRESSION: ['8']
+      const candidateHousesByType: Readonly<Record<string, readonly number[]>> = {
+        SERVICE_WORK: [6, 11],
+        CRISIS_MANAGEMENT_WORK: [8],
+        RESEARCH_WORK: [8],
+        ISOLATED_WORK_EXPRESSION: [8]
       };
       for (const expression of expressionResult.expressions) {
         expect(expression.provenance.houseIds)
@@ -127,6 +165,7 @@ describe('Career Expression Integration (P2-08A)', () => {
     });
   });
 
+  // This fixture covers resolver → C8 → adapter only, not pattern detection or qualification.
   function createMarsCareerHouseNetworkInput(): CareerMechanismResolutionInput {
     const patternId = 'PATTERN_MARS_CAREER_HOUSE_NETWORK';
     const networkId = 'NETWORK_MARS_6_8_11';
@@ -521,6 +560,7 @@ describe('Career Expression Integration (P2-08A)', () => {
             ],
             provenance: {
               mechanismIds: ['MECH-001'],
+              houseIds: Object.freeze([]),
               patternIds: ['PATTERN-001'],
               relationshipIds: [],
               evidenceIds: ['EVID-001'],
@@ -549,6 +589,7 @@ describe('Career Expression Integration (P2-08A)', () => {
         unmappedMechanismTypes: [],
         provenance: {
           mechanismIds: ['MECH-001'],
+          houseIds: Object.freeze([]),
           patternIds: ['PATTERN-001'],
           relationshipIds: [],
           evidenceIds: ['EVID-001'],
@@ -586,6 +627,7 @@ describe('Career Expression Integration (P2-08A)', () => {
             ],
             provenance: {
               mechanismIds: ['MECH-001'],
+              houseIds: Object.freeze([]),
               patternIds: ['PATTERN-001'],
               relationshipIds: [],
               evidenceIds: ['EVID-001'],
@@ -618,6 +660,7 @@ describe('Career Expression Integration (P2-08A)', () => {
         unmappedMechanismTypes: [],
         provenance: {
           mechanismIds: ['MECH-001'],
+          houseIds: Object.freeze([]),
           patternIds: ['PATTERN-001'],
           relationshipIds: [],
           evidenceIds: ['EVID-001'],
@@ -656,6 +699,7 @@ describe('Career Expression Integration (P2-08A)', () => {
             ],
             provenance: {
               mechanismIds: ['MECH-001'],
+              houseIds: Object.freeze([]),
               patternIds: ['PATTERN-001'],
               relationshipIds: [],
               evidenceIds: ['EVID-001'],
@@ -688,6 +732,7 @@ describe('Career Expression Integration (P2-08A)', () => {
         unmappedMechanismTypes: [],
         provenance: {
           mechanismIds: ['MECH-001'],
+          houseIds: Object.freeze([]),
           patternIds: ['PATTERN-001'],
           relationshipIds: [],
           evidenceIds: ['EVID-001'],

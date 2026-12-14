@@ -4368,6 +4368,7 @@ describe('CareerDomainInterpreterV2', () => {
         unmappedMechanismTypes: [],
         provenance: {
           mechanismIds: [],
+          houseIds: Object.freeze([]),
           patternIds: [],
           relationshipIds: [],
           evidenceIds: [],

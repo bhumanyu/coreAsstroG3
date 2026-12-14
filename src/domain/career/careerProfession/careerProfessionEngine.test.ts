@@ -1438,6 +1438,7 @@ function createMockExpressionAnalysisResult(
 ): CareerExpressionAnalysisResult {
   const provenance: CareerExpressionProvenance = {
     mechanismIds: expressions.flatMap(e => e.sourceMechanismIds),
+    houseIds: Object.freeze([]),
     patternIds: expressions.flatMap(e => e.provenance.patternIds),
     relationshipIds: expressions.flatMap(e => e.provenance.relationshipIds),
     evidenceIds: expressions.flatMap(e => e.provenance.evidenceIds),
@@ -1464,6 +1465,7 @@ function createMockExpressionCandidate(
 
   const provenance: CareerExpressionProvenance = {
     mechanismIds: sourceMechanismIds,
+    houseIds: Object.freeze([]),
     patternIds: [patternId],
     relationshipIds: [],
     evidenceIds: ['EVID1'],

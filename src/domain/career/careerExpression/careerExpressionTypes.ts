@@ -340,7 +340,7 @@ export interface CareerExpressionProvenance {
   readonly mechanismIds: readonly string[];
   readonly patternIds: readonly string[];
   readonly relationshipIds: readonly string[];
-  readonly houseIds?: readonly string[];
+  readonly houseIds: readonly number[];
   readonly evidenceIds: readonly string[];
   readonly sourceStages: readonly string[];
 }
