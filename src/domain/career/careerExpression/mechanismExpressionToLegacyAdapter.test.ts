@@ -958,6 +958,10 @@ describe('mechanismExpressionToLegacyAdapter', () => {
       expect(result.expressions).toHaveLength(1);
       expect(result.expressions[0].direction).toBe('UNAVAILABLE');
       expect(result.expressions[0].strength).toBe('UNAVAILABLE');
+      expect(canonicalResult.expressions[0].qualificationStatus).toBe('CANDIDATE');
+      expect(canonicalResult.expressions[0].direction).toBe('UNAVAILABLE');
+      expect(canonicalResult.expressions[0].strength).toBe('UNAVAILABLE');
+      expect(canonicalResult.expressions[0].qualification.ruleIds).toEqual([]);
       expect(result.expressions[0].statement).toContain('CANDIDATE');
       expect(result.expressions[0].statement).toContain('Trace: Candidate derived from mechanism MECH-001 without authoritative qualification');
     });

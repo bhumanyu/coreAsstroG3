@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type {
   CareerExpressionResolverInput,
-  CareerExpressionAnalysisResult
+  CareerExpressionAnalysisResult,
+  CareerExpressionProvenance
 } from './careerExpressionTypes';
 import type {
   CareerMechanismCandidate,
@@ -27,6 +28,7 @@ import type {
 } from './careerExpressionTypes';
 import { Sign, Planet } from '../../../types';
 import { defaultCareerExpressionResolver } from './defaultCareerExpressionResolver';
+import { mergeExpressionProvenances } from './careerExpressionUtils';
 
 describe('Career Expression Resolver (P2-08A)', () => {
   describe('Spec §33.A: Basic mechanism→expression', () => {
@@ -88,6 +90,119 @@ describe('Career Expression Resolver (P2-08A)', () => {
       expect(result.expressions).toHaveLength(1);
       expect(result.expressions[0].expressionType).toBe('AUTHORITY_EXPRESSION');
       expect(result.expressions[0].mechanismTypes).toContain('AUTHORITY');
+    });
+  });
+
+  describe('CAREER_HOUSE_NETWORK mechanism mappings', () => {
+    it('merges house provenance with deduplication and canonical sorting', () => {
+      const baseProvenance: Omit<CareerExpressionProvenance, 'houseIds'> = {
+        mechanismIds: [],
+        patternIds: [],
+        relationshipIds: [],
+        evidenceIds: [],
+        sourceStages: []
+      };
+
+      const merged = mergeExpressionProvenances(
+        { ...baseProvenance, houseIds: ['8', '6'] },
+        { ...baseProvenance, houseIds: ['6', '11'] }
+      );
+
+      expect(merged.houseIds).toEqual(['11', '6', '8']);
+    });
+
+    it.each([
+      ['SERVICE_EMPLOYMENT', 'SERVICE_WORK', [6, 11]],
+      ['RESEARCH', 'RESEARCH_WORK', [8]],
+      ['CRISIS_MANAGEMENT', 'CRISIS_MANAGEMENT_WORK', [8]],
+      ['ISOLATED_ENVIRONMENT', 'ISOLATED_WORK_EXPRESSION', [8]]
+    ] as const)(
+      'maps %s to %s with candidate-scoped house provenance',
+      (mechanismType, expressionType, houseIds) => {
+        const candidate = createMockMechanismCandidate(
+          mechanismType,
+          'PATTERN_HOUSE_NETWORK',
+          [],
+          houseIds
+        );
+        const result = defaultCareerExpressionResolver.resolve({
+          careerMechanismCandidates: [candidate]
+        });
+
+        expect(result.expressions).toHaveLength(1);
+        expect(result.expressions[0].expressionType).toBe(expressionType);
+        expect(result.expressions[0].sourceMechanismIds).toContain(candidate.candidateId);
+        expect(result.expressions[0].status).toBe('CANDIDATE');
+        expect(result.expressions[0].provenance.houseIds)
+          .toEqual(houseIds.map(String).sort());
+      }
+    );
+
+    it.each([
+      'COMPETITION',
+      'WORK_ENVIRONMENT',
+      'ADMINISTRATIVE_FOUNDATION',
+      'STABILITY',
+      'TRANSFORMATION',
+      'INVESTIGATION',
+      'EXPENDITURE'
+    ] as const)(
+      'reports %s as unmapped while retaining its source candidate ID',
+      mechanismType => {
+        const candidate = createMockMechanismCandidate(
+          mechanismType,
+          'PATTERN_HOUSE_NETWORK',
+          [],
+          mechanismType === 'COMPETITION' ||
+            mechanismType === 'WORK_ENVIRONMENT' ||
+            mechanismType === 'ADMINISTRATIVE_FOUNDATION' ||
+            mechanismType === 'STABILITY'
+            ? [6, 11]
+            : [8]
+        );
+        const result = defaultCareerExpressionResolver.resolve({
+          careerMechanismCandidates: [candidate]
+        });
+
+        expect(result.expressions).toHaveLength(0);
+        expect(result.unmappedMechanismTypes).toContain(mechanismType);
+        expect(result.sourceMechanismIds).toContain(candidate.candidateId);
+      }
+    );
+
+    it('keeps supporting and challenging candidates scoped to their own expressions', () => {
+      const supportingCandidate = createMockMechanismCandidate(
+        'SERVICE_EMPLOYMENT',
+        'PATTERN_HOUSE_NETWORK',
+        [],
+        [6, 11]
+      );
+      const challengingCandidate = createMockMechanismCandidate(
+        'RESEARCH',
+        'PATTERN_HOUSE_NETWORK',
+        [],
+        [8]
+      );
+
+      const result = defaultCareerExpressionResolver.resolve({
+        careerMechanismCandidates: [supportingCandidate, challengingCandidate]
+      });
+
+      expect(result.expressions).toHaveLength(2);
+      const serviceExpression = result.expressions.find(
+        expression => expression.expressionType === 'SERVICE_WORK'
+      );
+      const researchExpression = result.expressions.find(
+        expression => expression.expressionType === 'RESEARCH_WORK'
+      );
+
+      expect(serviceExpression?.sourceMechanismIds).toEqual([supportingCandidate.candidateId]);
+      expect(serviceExpression?.sourceMechanismIds).not.toContain(challengingCandidate.candidateId);
+      expect(serviceExpression?.provenance.houseIds).toEqual(['11', '6']);
+      expect(researchExpression?.sourceMechanismIds).toEqual([challengingCandidate.candidateId]);
+      expect(researchExpression?.sourceMechanismIds).not.toContain(supportingCandidate.candidateId);
+      expect(researchExpression?.provenance.houseIds).toEqual(['8']);
+      expect(result.provenance.houseIds).toEqual(['11', '6', '8']);
     });
   });
 
@@ -363,7 +478,9 @@ describe('Career Expression Resolver (P2-08A)', () => {
     it('should emit PARTIAL status when 10H/10L context is missing', () => {
       const mechanismCandidate: CareerMechanismCandidate = createMockMechanismCandidate(
         'RESEARCH',
-        'PATTERN_1'
+        'PATTERN_1',
+        [],
+        [8]
       );
 
       const input: CareerExpressionResolverInput = {
@@ -377,6 +494,7 @@ describe('Career Expression Resolver (P2-08A)', () => {
       expect(result.missingInputs).toContain('career10HFoundation');
       expect(result.missingInputs).toContain('career10LFoundation');
       expect(result.expressions).toHaveLength(1); // Still emits expressions
+      expect(result.expressions[0].provenance.houseIds).toEqual(['8']);
     });
 
     it('should emit COMPLETE status when 10H/10L context is present', () => {
@@ -474,6 +592,8 @@ describe('Career Expression Resolver (P2-08A)', () => {
 
       expect(result.status).toBe('INSUFFICIENT_DATA');
       expect(result.expressions).toHaveLength(0);
+      expect(result.provenance.houseIds).toEqual([]);
+      expect(Object.isFrozen(result.provenance.houseIds)).toBe(true);
     });
 
     it('should not use Dasha/D10/transit/profession as establishing sources', () => {
@@ -812,7 +932,8 @@ describe('Career Expression Resolver (P2-08A)', () => {
 function createMockMechanismCandidate(
   mechanismType: string,
   patternId: string,
-  relationshipIds: string[] = []
+  relationshipIds: string[] = [],
+  houseIds?: readonly number[]
 ): CareerMechanismCandidate {
   const candidateId = `CAREER_MECHANISM_CANDIDATE:${patternId}:${mechanismType}`;
 
@@ -832,6 +953,7 @@ function createMockMechanismCandidate(
   const provenance: CareerMechanismProvenance = {
     patternIds: [patternId],
     relationshipIds,
+    ...(houseIds === undefined ? {} : { houseIds }),
     participantIds: [],
     evidenceIds: evidence.map(e => e.evidenceId),
     sourceStages: ['PATTERN']

@@ -395,6 +395,7 @@ function isExpressionProvenance(value: unknown): boolean {
     isStringArray(value.mechanismIds) &&
     isStringArray(value.patternIds) &&
     isStringArray(value.relationshipIds) &&
+    (value.houseIds === undefined || isStringArray(value.houseIds)) &&
     isStringArray(value.evidenceIds) &&
     isStringArray(value.sourceStages);
 }

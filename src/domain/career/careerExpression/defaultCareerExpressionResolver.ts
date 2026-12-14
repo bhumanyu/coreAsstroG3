@@ -458,6 +458,11 @@ export class DefaultCareerExpressionResolver {
       mechanismCandidates.flatMap(m => m.provenance.relationshipIds).sort()
     );
 
+    const houseIds = Object.freeze(
+      [...new Set(mechanismCandidates.flatMap(m => m.provenance.houseIds ?? [])
+        .map(houseId => String(houseId)))].sort()
+    );
+
     const evidenceIds = Object.freeze(
       evidence.map(e => e.evidenceId).sort()
     );
@@ -470,6 +475,7 @@ export class DefaultCareerExpressionResolver {
       mechanismIds,
       patternIds,
       relationshipIds,
+      houseIds,
       evidenceIds,
       sourceStages
     });
@@ -532,6 +538,7 @@ export class DefaultCareerExpressionResolver {
         mechanismIds: Object.freeze([]),
         patternIds: Object.freeze([]),
         relationshipIds: Object.freeze([]),
+        houseIds: Object.freeze([]),
         evidenceIds: Object.freeze([]),
         sourceStages: Object.freeze([])
       })

@@ -46,6 +46,14 @@ import {
 import type { HouseAnalysisReport } from '../../../types';
 import type { PlanetAnalysisReport } from '../../../types';
 import type { CareerAstroGraph } from '../careerGraph/careerAstroGraphTypes';
+import type { CareerGraphEdge } from '../careerGraph/careerAstroGraphTypes';
+import { buildCareerGraphEdgeIdentityKey } from '../careerGraph/careerAstroGraphIdentity';
+import type { CareerHouseNetwork } from '../careerGraph/careerHouseNetworkTypes';
+import type { CareerPattern } from '../careerPattern/careerPatternTypes';
+import type { QualifiedCareerPattern } from '../careerPatternQualification/careerPatternQualificationTypes';
+import type { CareerMechanismResolutionInput } from '../careerMechanism/resolver/careerMechanismResolverTypes';
+import { DefaultCareerMechanismResolver } from '../careerMechanism/resolver/defaultCareerMechanismResolver';
+import { adaptMechanismExpressionToLegacy } from './mechanismExpressionToLegacyAdapter';
 
 /**
  * True end-to-end integration test for P2-08A.
@@ -61,6 +69,181 @@ import type { CareerAstroGraph } from '../careerGraph/careerAstroGraphTypes';
  * pipeline to verify that provenance IDs flow correctly through the entire stack.
  */
 describe('Career Expression Integration (P2-08A)', () => {
+  describe('CAREER_HOUSE_NETWORK tier-scoped provenance', () => {
+    it('resolves a Mars 6/8/11 common-lord hub through mechanism, C8, and legacy adaptation', () => {
+      const input = createMarsCareerHouseNetworkInput();
+      const mechanismResult = new DefaultCareerMechanismResolver().resolve(input);
+      const expressionResult = defaultCareerExpressionResolver.resolve({
+        careerMechanismCandidates: mechanismResult.candidates
+      });
+      const legacyResult = adaptMechanismExpressionToLegacy(
+        expressionResult,
+        mechanismResult.candidates
+      );
+
+      expect(expressionResult.status).toBe('PARTIAL');
+      expect(expressionResult.expressions).toHaveLength(4);
+      expect(expressionResult.expressions.map(expression => expression.expressionType).sort())
+        .toEqual([
+          'CRISIS_MANAGEMENT_WORK',
+          'ISOLATED_WORK_EXPRESSION',
+          'RESEARCH_WORK',
+          'SERVICE_WORK'
+        ]);
+      expect(expressionResult.unmappedMechanismTypes).toEqual([
+        'ADMINISTRATIVE_FOUNDATION',
+        'COMPETITION',
+        'EXPENDITURE',
+        'INVESTIGATION',
+        'STABILITY',
+        'TRANSFORMATION',
+        'WORK_ENVIRONMENT'
+      ]);
+
+      const candidateHousesByType: Readonly<Record<string, readonly string[]>> = {
+        SERVICE_WORK: ['11', '6'],
+        CRISIS_MANAGEMENT_WORK: ['8'],
+        RESEARCH_WORK: ['8'],
+        ISOLATED_WORK_EXPRESSION: ['8']
+      };
+      for (const expression of expressionResult.expressions) {
+        expect(expression.provenance.houseIds)
+          .toEqual(candidateHousesByType[expression.expressionType]);
+        const adapted = legacyResult.expressions.find(legacy =>
+          legacy.sourceMechanismCandidateIds?.some(candidateId =>
+            expression.sourceMechanismIds.includes(candidateId)
+          )
+        );
+        expect(adapted).toBeDefined();
+        expect(adapted?.sourceMechanismCandidateIds)
+          .toEqual(expression.sourceMechanismIds);
+      }
+
+      expect(legacyResult.expressions).toHaveLength(4);
+      expect(legacyResult.expressions.every(expression =>
+        expression.direction === 'UNAVAILABLE' &&
+        expression.strength === 'UNAVAILABLE'
+      )).toBe(true);
+    });
+  });
+
+  function createMarsCareerHouseNetworkInput(): CareerMechanismResolutionInput {
+    const patternId = 'PATTERN_MARS_CAREER_HOUSE_NETWORK';
+    const networkId = 'NETWORK_MARS_6_8_11';
+    const houses = [6, 8, 11] as const;
+    const relationships: CareerGraphEdge[] = houses.map(house => {
+      const sourceNodeId = `PLANET:${Planet.MARS}`;
+      const targetNodeId = `HOUSE:${house}`;
+      const identityKey = buildCareerGraphEdgeIdentityKey(
+        'LORD_OF',
+        sourceNodeId,
+        targetNodeId
+      );
+      return {
+        edgeId: `EDGE:${identityKey}`,
+        type: 'LORD_OF',
+        sourceNodeId,
+        targetNodeId,
+        identityKey,
+        provenance: {
+          sourceIds: [],
+          ruleIds: [],
+          parentIds: []
+        }
+      };
+    });
+    const relationshipIds = relationships.map(edge => edge.identityKey);
+
+    const pattern: CareerPattern = {
+      patternId,
+      identityKey: `CAREER_HOUSE_NETWORK:${houses.join(',')}:STAR`,
+      family: 'CAREER_HOUSE_NETWORK',
+      level: 'HOUSE_NETWORK',
+      classification: 'CAREER_HOUSE_NETWORK',
+      name: 'Mars common-lord career network',
+      topology: 'STAR',
+      direction: 'FORWARD',
+      houses,
+      houseRoles: {},
+      planets: [Planet.MARS],
+      networkIds: [networkId],
+      relationshipIds,
+      mechanisms: [],
+      relationships: [],
+      evidence: [],
+      provenance: {
+        sourceNetworkIds: [networkId],
+        relationshipIds,
+        ruleIds: ['RULE_TEST_CAREER_HOUSE_NETWORK'],
+        establishingRelationshipIds: relationshipIds,
+        supportingRelationshipIds: []
+      }
+    };
+
+    const qualification: QualifiedCareerPattern = {
+      patternId,
+      identityKey: pattern.identityKey,
+      family: pattern.family,
+      level: pattern.level,
+      classification: pattern.classification,
+      name: pattern.name,
+      topology: pattern.topology,
+      direction: pattern.direction,
+      houses,
+      houseRoles: pattern.houseRoles,
+      planets: pattern.planets,
+      networkIds: pattern.networkIds,
+      relationshipIds,
+      sourcePattern: pattern,
+      dimensions: {
+        structuralStrength: 'NOT_ASSESSED',
+        planetaryCondition: 'UNAVAILABLE',
+        careerRelevance: 'NEUTRAL',
+        coherence: 'INSUFFICIENT_DATA',
+        activationPotential: 'UNKNOWN',
+        divisionalConfirmation: 'NOT_ASSESSED'
+      },
+      participants: [],
+      evidence: [],
+      policyEvidence: [],
+      decisionBlockingReasons: [],
+      deferredDimensions: [],
+      ruleId: 'RULE_TEST_CAREER_HOUSE_NETWORK',
+      explanation: 'Structural Mars hub across houses 6, 8, and 11.',
+      provenance: {
+        sourcePatternIds: [patternId],
+        sourceEvidenceIds: [],
+        ruleIds: ['RULE_TEST_CAREER_HOUSE_NETWORK']
+      },
+      status: 'QUALIFIED',
+      statement: 'Qualified structural common-lord network.'
+    };
+
+    const network: CareerHouseNetwork = {
+      networkId,
+      identityKey: `CAREER_HOUSE_NETWORK:${houses.join(',')}:STAR`,
+      houses,
+      lords: [Planet.MARS],
+      relationships,
+      topology: 'STAR',
+      direction: 'FORWARD',
+      provenance: {
+        sourceIds: [],
+        ruleIds: [],
+        parentIds: []
+      },
+      evidenceIds: []
+    };
+
+    return {
+      pattern,
+      qualification,
+      participantRoles: [],
+      establishingEvidence: [],
+      networks: [network]
+    };
+  }
+
   describe('Full pipeline: engine → 10H/10L foundations → mechanism → expression', () => {
     it('should flow real upstream provenance IDs through to expression evidence', () => {
       // Step 1: Create real engine reports

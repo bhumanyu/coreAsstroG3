@@ -333,12 +333,14 @@ export interface CareerMechanismExpressionEvidence {
  * Per spec §8: provenance tracking for an expression.
  *
  * Tracks the chain from expression → mechanism → pattern → relationship.
+ * houseIds are inherited from the source mechanism candidates' tier-scoped houses.
  * This enables traceability of how an expression was derived.
  */
 export interface CareerExpressionProvenance {
   readonly mechanismIds: readonly string[];
   readonly patternIds: readonly string[];
   readonly relationshipIds: readonly string[];
+  readonly houseIds?: readonly string[];
   readonly evidenceIds: readonly string[];
   readonly sourceStages: readonly string[];
 }
