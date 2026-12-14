@@ -464,7 +464,7 @@ describe('P-030 Deterministic Traceable Why Experience', () => {
     const domainEvidenceById = new Map(
       [...STAGE1_GOLDEN_CAREER.evidence, ...STAGE1_GOLDEN_WEALTH.evidence].map(evidence => [evidence.id, evidence])
     );
-    const dashaEvidenceWithoutSingleRule = domainEvidenceById.get('CAREER_DASHA:AD:SATURN:MODIFIER:DOES_NOT_ACTIVATE');
+    const dashaEvidenceWithoutSingleRule = domainEvidenceById.get('CAREER_DASHA:AD:DASHA:V1:ANTARDASHA:SATURN:2023-09-11T04:33:01.237Z:2026-03-24T11:45:01.237Z:SATURN:MODIFIER:DOES_NOT_ACTIVATE');
     // This aggregate C9 occurrence has multiple activation references, not one DomainEvidence.ruleId.
     expect(dashaEvidenceWithoutSingleRule?.source).toBe('DASHA');
     expect(dashaEvidenceWithoutSingleRule?.ruleId).toBeUndefined();
