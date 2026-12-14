@@ -1480,7 +1480,10 @@ describe('C9 Dasha Integration', () => {
         expect(evidence.sourceIds).toEqual([]);
         expect(evidence.sourceIdsByEvidenceRole).toBeUndefined();
         expect(evidence.sourceIdsByCategory).toBeUndefined();
-        expect(evidence.provenance.ruleIds).toBeUndefined();
+        // provenance.ruleIds carries the canonical activation rule keys that
+        // produced this evidence; it must never self-reference the C9
+        // occurrence id.
+        expect(evidence.provenance.ruleIds ?? []).not.toContain(evidence.id);
         expect(evidence.sourceIds).not.toContain(evidence.id);
       });
     });

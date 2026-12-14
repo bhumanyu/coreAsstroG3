@@ -460,7 +460,7 @@ function buildActivationEvidence(
       relevanceEvidenceIds,
       conditionEvidenceIds,
       expressionEvidenceIds: Object.freeze([]),
-      activationRuleIds: Object.freeze([]),
+      activationRuleIds: Object.freeze([structuralKey]),
       sourceIds: Object.freeze([])
     }));
     seenKeys.add(structuralKey);
@@ -478,7 +478,7 @@ function buildActivationEvidence(
       relevanceEvidenceIds,
       conditionEvidenceIds,
       expressionEvidenceIds: Object.freeze([]),
-      activationRuleIds: Object.freeze([]),
+      activationRuleIds: Object.freeze([relevanceKey]),
       sourceIds: relevanceEvidenceIds
     }));
     seenKeys.add(relevanceKey);
@@ -507,7 +507,7 @@ function buildActivationEvidence(
       relevanceEvidenceIds,
       conditionEvidenceIds,
       expressionEvidenceIds: Object.freeze([]),
-      activationRuleIds: Object.freeze([]),
+      activationRuleIds: Object.freeze([conditionKey]),
       sourceIds: conditionEvidenceIds
     }));
     seenKeys.add(conditionKey);
@@ -532,7 +532,7 @@ function buildActivationEvidence(
         relevanceEvidenceIds,
         conditionEvidenceIds,
         expressionEvidenceIds: exprEvidenceIds,
-        activationRuleIds: Object.freeze([]),
+        activationRuleIds: Object.freeze([exprKey]),
         sourceIds: exprEvidenceIds
       }));
       seenKeys.add(exprKey);
@@ -550,7 +550,7 @@ function buildActivationEvidence(
       relevanceEvidenceIds,
       conditionEvidenceIds,
       expressionEvidenceIds: Object.freeze([]),
-      activationRuleIds: Object.freeze([]),
+      activationRuleIds: Object.freeze([timingKey]),
       sourceIds: Object.freeze([])
     }));
     seenKeys.add(timingKey);
@@ -573,7 +573,7 @@ function buildActivationEvidence(
       ...(mechanismSourceEvidenceIds.length > 0
         ? { mechanismSourceEvidenceIds }
         : {}),
-      activationRuleIds: mechanismRuleIds,
+      activationRuleIds: Object.freeze([...new Set([activationKey, ...mechanismRuleIds])]),
       sourceIds: Object.freeze([
         ...new Set([
           ...relevanceEvidenceIds,

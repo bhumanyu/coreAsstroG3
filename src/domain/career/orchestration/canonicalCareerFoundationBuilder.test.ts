@@ -1091,17 +1091,17 @@ describe('P2-11G Canonical Career Foundation Builder', () => {
         {
           period: 'MD',
           effect: 'UNKNOWN',
-          evidenceIds: ['CAREER_DASHA:MD:JUPITER:PRIMARY_DRIVER:DOES_NOT_ACTIVATE']
+          evidenceIds: ['CAREER_DASHA:MD:DASHA:V1:MAHADASHA:JUPITER:2021-07-23T23:45:01.237Z:2037-07-23T23:45:01.237Z:JUPITER:PRIMARY_DRIVER:DOES_NOT_ACTIVATE']
         },
         {
           period: 'AD',
           effect: 'UNKNOWN',
-          evidenceIds: ['CAREER_DASHA:AD:SATURN:MODIFIER:DOES_NOT_ACTIVATE']
+          evidenceIds: ['CAREER_DASHA:AD:DASHA:V1:ANTARDASHA:SATURN:2023-09-11T04:33:01.237Z:2026-03-24T11:45:01.237Z:SATURN:MODIFIER:DOES_NOT_ACTIVATE']
         },
         {
           period: 'PD',
           effect: 'UNKNOWN',
-          evidenceIds: ['CAREER_DASHA:PD:SATURN:REFINEMENT:DOES_NOT_ACTIVATE']
+          evidenceIds: ['CAREER_DASHA:PD:DASHA:V1:PRATYANTARDASHA:SATURN:2023-09-11T04:33:01.237Z:2024-02-04T16:41:25.237Z:SATURN:REFINEMENT:DOES_NOT_ACTIVATE']
         }
       ]);
 
@@ -1110,9 +1110,9 @@ describe('P2-11G Canonical Career Foundation Builder', () => {
       const currentEvidenceIds = interpretation.evidence.map(e => e.id).sort();
       expect(currentEvidenceIds).toEqual([
         ...GOLDEN_C11_BASELINE.evidenceIds,
-        'CAREER_DASHA:MD:JUPITER:PRIMARY_DRIVER:DOES_NOT_ACTIVATE',
-        'CAREER_DASHA:AD:SATURN:MODIFIER:DOES_NOT_ACTIVATE',
-        'CAREER_DASHA:PD:SATURN:REFINEMENT:DOES_NOT_ACTIVATE'
+        'CAREER_DASHA:MD:DASHA:V1:MAHADASHA:JUPITER:2021-07-23T23:45:01.237Z:2037-07-23T23:45:01.237Z:JUPITER:PRIMARY_DRIVER:DOES_NOT_ACTIVATE',
+        'CAREER_DASHA:AD:DASHA:V1:ANTARDASHA:SATURN:2023-09-11T04:33:01.237Z:2026-03-24T11:45:01.237Z:SATURN:MODIFIER:DOES_NOT_ACTIVATE',
+        'CAREER_DASHA:PD:DASHA:V1:PRATYANTARDASHA:SATURN:2023-09-11T04:33:01.237Z:2024-02-04T16:41:25.237Z:SATURN:REFINEMENT:DOES_NOT_ACTIVATE'
       ].sort());
 
       // Compare canonical C11 synthesis (authoritative conclusion)
@@ -1143,9 +1143,9 @@ describe('P2-11G Canonical Career Foundation Builder', () => {
         identityKey,
         direction
       }))).toEqual([
-        { identityKey: 'CAREER_DASHA:AD:SATURN:MODIFIER', direction: 'NEUTRAL' },
-        { identityKey: 'CAREER_DASHA:MD:JUPITER:PRIMARY_DRIVER', direction: 'NEUTRAL' },
-        { identityKey: 'CAREER_DASHA:PD:SATURN:REFINEMENT', direction: 'NEUTRAL' }
+        { identityKey: 'CAREER_DASHA:AD:DASHA:V1:ANTARDASHA:SATURN:2023-09-11T04:33:01.237Z:2026-03-24T11:45:01.237Z:SATURN:MODIFIER', direction: 'NEUTRAL' },
+        { identityKey: 'CAREER_DASHA:MD:DASHA:V1:MAHADASHA:JUPITER:2021-07-23T23:45:01.237Z:2037-07-23T23:45:01.237Z:JUPITER:PRIMARY_DRIVER', direction: 'NEUTRAL' },
+        { identityKey: 'CAREER_DASHA:PD:DASHA:V1:PRATYANTARDASHA:SATURN:2023-09-11T04:33:01.237Z:2024-02-04T16:41:25.237Z:SATURN:REFINEMENT', direction: 'NEUTRAL' }
       ]);
     });
 

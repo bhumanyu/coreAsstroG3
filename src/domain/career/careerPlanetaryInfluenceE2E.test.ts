@@ -489,12 +489,15 @@ describe('CW-10N independent multi-chart verification', () => {
         { level: 'AD', effect: 'ACTIVATES', direction: 'SUPPORT' },
         { level: 'PD', effect: 'ACTIVATES', direction: 'SUPPORT' }
       ]);
+      // PERIOD:UNSCOPED is expected: these fixtures supply no resolved
+      // canonical period, so identity stays explicitly unscoped rather than
+      // being assigned a date key.
       expect([dasha.md, dasha.ad, dasha.pd].map((period) =>
         dasha.evidence.find((item) => item.level === period.level)?.id
       )).toEqual([
-        'CAREER_DASHA:MD:SATURN:PRIMARY_DRIVER:DOES_NOT_ACTIVATE',
-        'CAREER_DASHA:AD:JUPITER:MODIFIER:ACTIVATES',
-        'CAREER_DASHA:PD:MERCURY:REFINEMENT:ACTIVATES'
+        'CAREER_DASHA:MD:PERIOD:UNSCOPED:SATURN:PRIMARY_DRIVER:DOES_NOT_ACTIVATE',
+        'CAREER_DASHA:AD:PERIOD:UNSCOPED:JUPITER:MODIFIER:ACTIVATES',
+        'CAREER_DASHA:PD:PERIOD:UNSCOPED:MERCURY:REFINEMENT:ACTIVATES'
       ]);
     });
 
@@ -591,10 +594,12 @@ describe('CW-10N independent multi-chart verification', () => {
         { level: 'PD', planet: Planet.MERCURY, resolved: true }
       ]);
 
+      // PERIOD:UNSCOPED is expected: these fixtures supply no resolved
+      // canonical period, so identity stays explicitly unscoped.
       const expectedC9IdentityKeys = [
-        'CAREER_DASHA:MD:SATURN:PRIMARY_DRIVER',
-        'CAREER_DASHA:AD:JUPITER:MODIFIER',
-        'CAREER_DASHA:PD:MERCURY:REFINEMENT'
+        'CAREER_DASHA:MD:PERIOD:UNSCOPED:SATURN:PRIMARY_DRIVER',
+        'CAREER_DASHA:AD:PERIOD:UNSCOPED:JUPITER:MODIFIER',
+        'CAREER_DASHA:PD:PERIOD:UNSCOPED:MERCURY:REFINEMENT'
       ];
       expect([generatedDasha.md, generatedDasha.ad, generatedDasha.pd]
         .map(period => generatedDasha.evidence.find(item => item.level === period.level)?.identityKey))
@@ -794,9 +799,10 @@ describe('CW-10N independent multi-chart verification', () => {
         direction: 'UNAVAILABLE',
         conditionAssessment: 'PARTIAL'
       });
-      expect(mdEvidence?.sourceIds).toContain(
-        'MD:SATURN:PRIMARY_DRIVER:UNAVAILABLE:CONDITION:INSUFFICIENT_DATA'
-      );
+      // sourceIds reference only real upstream C5/C6 producer evidence —
+      // no synthetic C9 condition-row IDs are emitted.
+      expect(mdEvidence?.sourceIds.length).toBeGreaterThan(0);
+      expect(mdEvidence?.sourceIds.every((id) => /^C[56]:/.test(id))).toBe(true);
     });
   });
 });
