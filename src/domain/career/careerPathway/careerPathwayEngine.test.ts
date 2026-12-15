@@ -206,7 +206,7 @@ describe('B05 Career pathway comparison', () => {
     });
 
     expect(result.employment.candidates.map(item => item.candidateId)).toEqual([
-      '_', 'A', 'a', 'employment-a', 'employment-z'
+      'A', '_', 'a', 'employment-a', 'employment-z'
     ]);
   });
 
