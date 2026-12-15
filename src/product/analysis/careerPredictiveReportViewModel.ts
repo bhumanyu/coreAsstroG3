@@ -236,28 +236,23 @@ export function selectCareerPredictiveReportViewModel(
     provenance: EVENT_SOURCE
   }));
 
-  const supporting = career.evidence.filter(item => item.direction === 'SUPPORT').map(item => ({
-    id: item.id,
-    statement: item.explanation,
-    direction: item.direction,
-    role: item.role,
-    source: analysis.career.evidence.find(source => source.id === item.id)?.source ?? 'UNAVAILABLE',
-    ...(analysis.career.evidence.find(source => source.id === item.id)?.ruleId
-      ? { ruleId: analysis.career.evidence.find(source => source.id === item.id)?.ruleId }
-      : {}),
-    provenance: { sourceLayer: analysis.career.evidence.find(source => source.id === item.id)?.source ?? EVIDENCE_SOURCE.sourceLayer, productAnalysisPath: `career.evidence[${item.id}]` }
-  }));
-  const challenging = career.evidence.filter(item => item.direction === 'CHALLENGE').map(item => ({
-    id: item.id,
-    statement: item.explanation,
-    direction: item.direction,
-    role: item.role,
-    source: analysis.career.evidence.find(source => source.id === item.id)?.source ?? 'UNAVAILABLE',
-    ...(analysis.career.evidence.find(source => source.id === item.id)?.ruleId
-      ? { ruleId: analysis.career.evidence.find(source => source.id === item.id)?.ruleId }
-      : {}),
-    provenance: { sourceLayer: analysis.career.evidence.find(source => source.id === item.id)?.source ?? EVIDENCE_SOURCE.sourceLayer, productAnalysisPath: `career.evidence[${item.id}]` }
-  }));
+  const projectFactor = (item: CareerViewModel['evidence'][number]) => {
+    const source = analysis.career.evidence.find(candidate => candidate.id === item.id);
+    return {
+      id: item.id,
+      statement: item.explanation,
+      direction: item.direction,
+      role: item.role,
+      source: source?.source ?? 'UNAVAILABLE',
+      ...(source?.ruleId ? { ruleId: source.ruleId } : {}),
+      provenance: {
+        sourceLayer: source?.source ?? EVIDENCE_SOURCE.sourceLayer,
+        productAnalysisPath: `career.evidence[${item.id}]`
+      }
+    };
+  };
+  const supporting = career.evidence.filter(item => item.direction === 'SUPPORT').map(projectFactor);
+  const challenging = career.evidence.filter(item => item.direction === 'CHALLENGE').map(projectFactor);
 
   const pathway = career.pathwayPotential;
   const limitations = buildLimitations(analysis, career);
