@@ -31,6 +31,8 @@ describe('CareerPeriodPredictions', () => {
     expect(screen.getByText('No established career activation for this period.')).toBeInTheDocument();
     expect(screen.getByText('Career activation is not established from the available period data.')).toBeInTheDocument();
     expect(screen.getByText('Current')).toBeInTheDocument();
+    expect(screen.getByText(/C9 hierarchy assessment: UNKNOWN/i)).toBeInTheDocument();
+    expect(screen.getByText(/overall hierarchy assessment is unresolved/i)).toBeInTheDocument();
   });
 
   it('defaults to five-year view and allows expanding to every supplied period', () => {
