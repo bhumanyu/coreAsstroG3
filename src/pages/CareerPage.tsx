@@ -165,7 +165,7 @@ export const CareerPage: React.FC<CareerPageProps> = ({
 
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-      {predictiveReport && <CareerPredictiveReport report={predictiveReport} />
+      {predictiveReport && <CareerPredictiveReport report={predictiveReport} />}
       <section id="career-overview" aria-label={t('sections.overview')} className="scroll-mt-6 space-y-4">
         <CareerHero hero={viewModel.hero} />
         <CareerJourney steps={journeySteps} />
