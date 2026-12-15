@@ -2238,9 +2238,20 @@ describe('CareerDomainInterpreterV2', () => {
         expect(finalInput?.dasha).toBe(internalArtifacts?.canonicalDashaAnalysis);
         expect(finalInput?.d10).toBe(internalArtifacts?.canonicalD10Analysis);
         expect(finalInput?.timing).toBe(v2.conclusionData?.careerTimingSynthesis);
+        // Preliminary pass carries no timing; only the final pass does.
+        expect(inputs[0]?.timing).toBeUndefined();
+        expect(finalInput?.timing).toBeDefined();
         expect(v2.conclusionData?.canonicalCareerFoundation).toBeDefined();
         expect(v2.conclusionData?.canonicalCareerFinalSynthesis).toBe(finalResult);
         expect(v2.conclusionData?.canonicalCareerFinalSynthesis).not.toBe(preliminaryResult);
+        // 5H: internalArtifacts carries the same final C11 reference downstream consumers see.
+        expect(internalArtifacts?.canonicalCareerFinalSynthesis).toBe(finalResult);
+        expect(internalArtifacts?.canonicalCareerFinalSynthesis)
+          .toBe(v2.conclusionData?.canonicalCareerFinalSynthesis);
+        // 5D: production dasha input carries the canonical hierarchy into C11.
+        expect(internalArtifacts?.canonicalDashaAnalysis?.hierarchy).toBeDefined();
+        expect(finalResult.dashaHierarchy)
+          .toBe(internalArtifacts?.canonicalDashaAnalysis?.hierarchy);
         expect(v2.conclusionData?.canonicalCareerFinalSynthesis?.finalStatus).toBe(finalResult.finalStatus);
         expect(v2.conclusion.strength).toBe(finalResult.finalStrength);
         expect(v2.conclusion.confidence).toBe(
@@ -2421,6 +2432,52 @@ describe('CareerDomainInterpreterV2', () => {
         expect(c11Spy).toHaveBeenCalledTimes(2);
       } finally {
         c11Spy.mockRestore();
+      }
+    });
+
+    it('surfaces a failed required C11 reference as a typed invalid-analysis status', () => {
+      // 5G: Pins the required-reference enforcement at CareerDomainInterpreterV2
+      // lines ~455-496. The mapper validator reports a missing required
+      // reference; the scoped continuity-validator seam isolates the typed
+      // c11ValidationStatus projection (the default validator would hard-fail
+      // at the Gate D acceptance boundary instead).
+      const mapOriginal = mapCanonicalCareerEvidence;
+      const mapperSpy = vi.spyOn(CanonicalCareerEvidenceMapper, 'mapCanonicalCareerEvidence')
+        .mockImplementation(input => {
+          const output = mapOriginal(input);
+          return Object.freeze({
+            ...output,
+            c11Validation: Object.freeze({
+              valid: false,
+              requiredMissing: Object.freeze(['__FORCED_MISSING_REQUIRED__']),
+              optionalMissing: output.c11Validation.optionalMissing,
+              unreferenced: output.c11Validation.unreferenced
+            })
+          });
+        });
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const continuityValidator = (input: EvidenceContinuityValidationInput): EvidenceContinuityReport => ({
+        c11Validation: input.c11Validation,
+        issues: [],
+        provenanceIssueCount: 0,
+        duplicateCountingRiskCount: 0,
+        valid: true
+      });
+
+      try {
+        const v2 = interpretCareerV2(horoscope, {
+          ...makeDomainOptions(),
+          continuityValidator
+        });
+
+        const status = v2.conclusionData?.c11ValidationStatus;
+        expect(status).toBeDefined();
+        expect(status?.valid).toBe(false);
+        expect(status?.requiredMissing).toEqual(['__FORCED_MISSING_REQUIRED__']);
+        expect(status?.diagnostic).toContain('__FORCED_MISSING_REQUIRED__');
+      } finally {
+        errorSpy.mockRestore();
+        mapperSpy.mockRestore();
       }
     });
 

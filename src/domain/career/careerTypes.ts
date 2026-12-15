@@ -197,6 +197,8 @@ export interface CareerInternalArtifacts {
   readonly mechanismCandidates?: readonly CareerMechanismCandidate[];
   readonly canonicalDashaAnalysis?: CareerDashaCanonicalAnalysis;
   readonly canonicalD10Analysis?: CareerD10CanonicalAnalysis;
+  /** Final C11 result (with timing) — identical reference to conclusionData.canonicalCareerFinalSynthesis. */
+  readonly canonicalCareerFinalSynthesis?: import('./careerFinalSynthesis/careerFinalSynthesisTypes').CareerFinalSynthesisResult;
   /** Legacy CW-01 per-level timing confidence; distinct from canonical C9 data. */
   readonly cw01DashaTimingHierarchy?: import('../reasoning/reasoningTypes').TimingHierarchyResult;
   readonly careerDashaEvidence: readonly DomainEvidence[];

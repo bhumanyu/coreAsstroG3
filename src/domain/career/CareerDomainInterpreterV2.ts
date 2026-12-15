@@ -1260,6 +1260,7 @@ export function interpretCareerV2(
     mechanismCandidates: careerMechanismCandidates, // Pass through explicitly (may be empty array)
     canonicalDashaAnalysis,
     canonicalD10Analysis,
+    canonicalCareerFinalSynthesis: canonicalC11Result,
     cw01DashaTimingHierarchy: cw01Result.timingHierarchy,
     careerDashaEvidence: canonicalDashaAnalysis.evidence,
     careerOrchestrationDiagnostics: foundationWithAdapterDiagnostics.diagnostics,
