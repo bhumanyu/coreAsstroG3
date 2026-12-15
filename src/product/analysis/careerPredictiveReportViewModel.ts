@@ -56,7 +56,14 @@ export interface CareerPredictiveReportViewModel {
   };
   readonly development: {
     readonly professionStatus: string;
-    readonly professionFamilies: readonly string[];
+    readonly professionFamilies: readonly {
+      readonly candidateId: string;
+      readonly family: string;
+      readonly basis: string;
+      readonly d10Status: string;
+      readonly ruleId: string;
+      readonly provenance: CareerReportProvenance;
+    }[];
     readonly pathwayStatus?: string;
     readonly pathwayVerdict?: string;
     readonly pathwayStatement?: string;
@@ -69,8 +76,8 @@ export interface CareerPredictiveReportViewModel {
     readonly provenance: CareerReportProvenance;
   };
   readonly factors: {
-    readonly supporting: readonly { readonly id: string; readonly statement: string; readonly provenance: CareerReportProvenance }[];
-    readonly challenging: readonly { readonly id: string; readonly statement: string; readonly provenance: CareerReportProvenance }[];
+    readonly supporting: readonly { readonly id: string; readonly statement: string; readonly direction: ProductDirection; readonly role: string; readonly source: string; readonly ruleId?: string; readonly provenance: CareerReportProvenance }[];
+    readonly challenging: readonly { readonly id: string; readonly statement: string; readonly direction: ProductDirection; readonly role: string; readonly source: string; readonly ruleId?: string; readonly provenance: CareerReportProvenance }[];
     readonly provenance: CareerReportProvenance;
   };
   readonly events: {
@@ -81,6 +88,10 @@ export interface CareerPredictiveReportViewModel {
       readonly start?: string;
       readonly end?: string;
       readonly type: string;
+      readonly status: string;
+      readonly specificEventInference: string;
+      readonly qualificationBasis: string;
+      readonly limitations: readonly string[];
       readonly statement: string;
       readonly provenance: CareerReportProvenance;
     }[];
@@ -205,11 +216,22 @@ export function selectCareerPredictiveReportViewModel(
     provenance: DASHA_SOURCE
   }));
 
-  const professionFamilies = [...new Set(career.profession.candidates.map(candidate => candidate.family))];
+  const professionFamilies = career.profession.candidates.map(candidate => ({
+    candidateId: candidate.candidateId,
+    family: candidate.family,
+    basis: candidate.basis,
+    d10Status: candidate.d10Status,
+    ruleId: candidate.ruleId,
+    provenance: PROFESSION_SOURCE
+  }));
   const eventWindows = (career.eventTimeline?.genericWindows ?? []).map(window => ({
     id: window.windowId,
     ...(window.timing.type === 'DASHA_PERIOD_WINDOW' ? { start: window.timing.start, end: window.timing.end } : {}),
     type: window.genericType,
+    status: window.status,
+    specificEventInference: window.specificEventInference,
+    qualificationBasis: window.qualificationBasis,
+    limitations: [...window.limitations],
     statement: 'Generic career opportunity window only. No specific career event is inferred.',
     provenance: EVENT_SOURCE
   }));
@@ -217,12 +239,24 @@ export function selectCareerPredictiveReportViewModel(
   const supporting = career.evidence.filter(item => item.direction === 'SUPPORT').map(item => ({
     id: item.id,
     statement: item.explanation,
-    provenance: EVIDENCE_SOURCE
+    direction: item.direction,
+    role: item.role,
+    source: analysis.career.evidence.find(source => source.id === item.id)?.source ?? 'UNAVAILABLE',
+    ...(analysis.career.evidence.find(source => source.id === item.id)?.ruleId
+      ? { ruleId: analysis.career.evidence.find(source => source.id === item.id)?.ruleId }
+      : {}),
+    provenance: { sourceLayer: analysis.career.evidence.find(source => source.id === item.id)?.source ?? EVIDENCE_SOURCE.sourceLayer, productAnalysisPath: `career.evidence[${item.id}]` }
   }));
   const challenging = career.evidence.filter(item => item.direction === 'CHALLENGE').map(item => ({
     id: item.id,
     statement: item.explanation,
-    provenance: EVIDENCE_SOURCE
+    direction: item.direction,
+    role: item.role,
+    source: analysis.career.evidence.find(source => source.id === item.id)?.source ?? 'UNAVAILABLE',
+    ...(analysis.career.evidence.find(source => source.id === item.id)?.ruleId
+      ? { ruleId: analysis.career.evidence.find(source => source.id === item.id)?.ruleId }
+      : {}),
+    provenance: { sourceLayer: analysis.career.evidence.find(source => source.id === item.id)?.source ?? EVIDENCE_SOURCE.sourceLayer, productAnalysisPath: `career.evidence[${item.id}]` }
   }));
 
   const pathway = career.pathwayPotential;
