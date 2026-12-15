@@ -245,6 +245,30 @@ describe('career predictive report projection (PR-9)', () => {
     expect(report.periods.items.every(period => period.start === undefined && period.end === undefined)).toBe(true);
   });
 
+
+  it('copies canonical MD/AD/PD timestamps verbatim without recalculating boundaries', () => {
+    const base = createProductAnalysis();
+    const canonicalPeriods = [
+      { level: 'MD' as const, planet: 'Jupiter', role: 'PRIMARY' as const, direction: 'NEUTRAL' as const, effect: 'DOES_NOT_ACTIVATE' as const, evidenceIds: [], start: '2021-07-23T23:45:01.237Z', end: '2037-07-23T23:45:01.237Z' },
+      { level: 'AD' as const, planet: 'Mercury', role: 'MODIFIER' as const, direction: 'NEUTRAL' as const, effect: 'DOES_NOT_ACTIVATE' as const, evidenceIds: [], start: '2026-03-24T11:45:01.237Z', end: '2028-06-29T09:21:01.237Z' },
+      { level: 'PD' as const, planet: 'Venus', role: 'REFINEMENT' as const, direction: 'NEUTRAL' as const, effect: 'DOES_NOT_ACTIVATE' as const, evidenceIds: [], start: '2026-09-06T01:40:13.237Z', end: '2027-01-22T01:16:13.237Z' }
+    ];
+    const analysis = {
+      ...base,
+      career: {
+        ...base.career,
+        activation: {
+          ...base.career.activation,
+          dasha: { ...base.career.activation.dasha, periods: canonicalPeriods }
+        }
+      }
+    };
+    const report = selectCareerPredictiveReportViewModel(analysis, selectCareerViewModel(analysis));
+    expect(report.periods.items.map(({ start, end }) => ({ start, end }))).toEqual(
+      canonicalPeriods.map(({ start, end }) => ({ start, end }))
+    );
+  });
+
   it('keeps the report deterministic when AI state is unavailable', () => {
     const analysis = createProductAnalysis({ ai: { status: 'UNAVAILABLE' } as never });
     const vm = selectCareerViewModel(analysis);
