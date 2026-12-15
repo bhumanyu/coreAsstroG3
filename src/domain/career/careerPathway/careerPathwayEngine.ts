@@ -11,6 +11,10 @@ import type {
   CareerPathwayVerdict
 } from './careerPathwayTypes';
 
+function compareCodePoints(left: string, right: string): number {
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
 function sortedUnique(values: readonly string[]): readonly string[] {
   return Object.freeze([...new Set(values.filter(value => value.trim().length > 0))].sort());
 }
@@ -37,7 +41,7 @@ function assessMode(
   mode: CareerPathwayMode,
   candidates: readonly CareerOutcomeCandidate[]
 ): CareerPathwayModeAssessment {
-  const projected = candidates.map(projectCandidate).sort((a, b) => a.candidateId.localeCompare(b.candidateId));
+  const projected = candidates.map(projectCandidate).sort((a, b) => compareCodePoints(a.candidateId, b.candidateId));
   const supportedCandidateCount = candidates.filter(candidate => candidate.qualification === 'SUPPORTED_CANDIDATE').length;
   const conditionalCandidateCount = candidates.filter(candidate => candidate.qualification === 'CONDITIONALLY_SUPPORTED_CANDIDATE').length;
   return Object.freeze({
