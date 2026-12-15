@@ -157,7 +157,7 @@ export const CareerPage: React.FC<CareerPageProps> = ({
     { id: 'career-professions', title: t('journey.professions'), description: t('journey.professionsDescription'), state: professionState },
     { id: 'career-pathways', title: t('journey.pathways'), description: t('journey.pathwaysDescription'), state: pathwayState },
     { id: 'career-d10', title: t('journey.d10'), description: t('journey.d10Description'), state: viewModel.d10.relationship === 'UNAVAILABLE' ? 'UNAVAILABLE' as const : viewModel.d10.relationship === 'PARTIALLY_CONFIRMS' ? 'PARTIAL' as const : 'AVAILABLE' as const },
-    { id: 'career-activation', title: t('journey.activation'), description: t('journey.activationDescription'), state: viewModel.dasha.status === 'AVAILABLE' ? 'AVAILABLE' as const : viewModel.dasha.status === 'PARTIAL' ? 'PARTIAL' as const : 'UNAVAILABLE' as const },
+    { id: 'career-activation', title: t('journey.dashaAnalysis', { defaultValue: 'Dasha analysis' }), description: t('journey.dashaAnalysisDescription', { defaultValue: 'Availability of the C9 Dasha-period analysis; separate from the B01 Activation axis.' }), state: viewModel.dasha.status === 'AVAILABLE' ? 'AVAILABLE' as const : viewModel.dasha.status === 'PARTIAL' ? 'PARTIAL' as const : 'UNAVAILABLE' as const },
     { id: 'career-events', title: t('journey.events'), description: t('journey.eventsDescription'), state: eventState },
     { id: 'career-risks', title: t('journey.risks'), description: t('journey.risksDescription'), state: axesState },
     { id: 'career-evidence', title: t('journey.evidence'), description: t('journey.evidenceDescription'), state: evidenceExperience ? 'AVAILABLE' as const : 'UNAVAILABLE' as const }
