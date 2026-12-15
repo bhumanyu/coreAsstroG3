@@ -14,7 +14,7 @@ function intersectsDefaultHorizon(period: CareerPredictivePeriod, asOf: string):
   const end = period.end ? Date.parse(period.end) : Number.NaN;
   const asOfTime = Date.parse(asOf);
   if (horizonEnd === undefined || !Number.isFinite(asOfTime)) return false;
-  if (!Number.isFinite(start) || !Number.isFinite(end)) return true;
+  if (!Number.isFinite(start) || !Number.isFinite(end)) return false;
   return end > asOfTime && start < horizonEnd;
 }
 
@@ -35,6 +35,11 @@ export const CareerPeriodPredictions: React.FC<{
   const visible = useMemo(
     () => showAll ? periods.items : periods.items.filter(item => intersectsDefaultHorizon(item, asOf)),
     [showAll, periods.items, asOf]
+  );
+  const undated = useMemo(
+    () => showAll ? [] : periods.items.filter(item => !item.start || !item.end
+      || !Number.isFinite(Date.parse(item.start)) || !Number.isFinite(Date.parse(item.end))),
+    [showAll, periods.items]
   );
 
   return (
@@ -69,6 +74,21 @@ export const CareerPeriodPredictions: React.FC<{
               <p className="text-[11px] text-ca-text-muted">Evidence references: {period.evidenceIds.length} · {period.provenance.sourceLayer} · {period.provenance.productAnalysisPath}</p>
             </article>
           ))}
+        </div>
+      )}
+      {!showAll && undated.length > 0 && (
+        <div className="space-y-2">
+          <h3 className="text-sm font-semibold text-ca-text">Available periods with unavailable dates</h3>
+          <p className="text-xs text-ca-text-muted">These supplied periods are retained, but cannot be assigned to the five-year window without canonical interval dates.</p>
+          <div className="grid gap-3 md:grid-cols-2">
+            {undated.map(period => (
+              <article key={period.id} className="rounded-xl border border-ca-border bg-ca-bg/40 p-4">
+                <p className="font-semibold text-ca-text">{period.level} · {period.planet ?? 'Planet unavailable'}</p>
+                <p className="text-sm text-ca-text-muted">{activationCopy[period.activation]}</p>
+                <p className="text-xs text-ca-text-muted">Effect: {period.effect} · Direction: {period.direction}</p>
+              </article>
+            ))}
+          </div>
         </div>
       )}
       <p className="text-[11px] text-ca-text-muted">Five-year filtering is presentation-only. Dates and period hierarchy are supplied by canonical C9; no Dasha dates are calculated here.</p>
