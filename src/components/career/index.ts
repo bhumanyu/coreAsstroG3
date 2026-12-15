@@ -19,3 +19,5 @@ export * from './CareerEventTimelineSection';
 export * from './CareerJourney';
 export * from './CareerAnalyticalAxesSection';
 export * from './CareerPathwayComparisonSection';
+
+export * from './predictive';

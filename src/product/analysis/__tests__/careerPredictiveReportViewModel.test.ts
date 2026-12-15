@@ -1,0 +1,134 @@
+import { describe, expect, it } from 'vitest';
+import { createProductAnalysis } from './testHelpers';
+import { selectCareerViewModel } from '../careerViewModel';
+import { selectCareerPredictiveReportViewModel } from '../careerPredictiveReportViewModel';
+
+describe('career predictive report projection (PR-9)', () => {
+  it('projects conclusions with source-layer provenance and preserves B04/B05 separation', () => {
+    const base = createProductAnalysis();
+    const analysis = {
+      ...base,
+      career: {
+        ...base.career,
+        synthesis: { ...base.career.synthesis, confidence: 'LOW' as const },
+        profession: {
+          available: true,
+          status: 'COMPLETE' as const,
+          candidates: [{
+            candidateId: 'profession-1',
+            domain: 'TECHNOLOGY',
+            family: 'Software Engineering',
+            basis: 'EXPRESSION_PATTERN',
+            expressionTypes: [],
+            mechanismTypes: [],
+            patternIds: [],
+            d10Status: 'QUALIFIED',
+            evidenceOccurrenceIds: [],
+            semanticIdentityKeys: [],
+            rootIdentityKeys: [],
+            evidence: [],
+            domainEvidenceIds: [],
+            relatedEvidenceIds: [],
+            ruleId: 'B04-TEST'
+          }],
+          unresolvedExpressionTypes: [],
+          mappedTypes: [],
+          missingInputs: [],
+          diagnostics: [],
+          d10Status: 'QUALIFIED',
+          ranking: { policyVersion: 'B04-PROFESSION-RANKING-v1' as const, status: 'AVAILABLE' as const, rankedCandidates: [], diagnostics: [] }
+        },
+        pathwayPotential: {
+          status: 'AVAILABLE' as const,
+          statement: 'Explicit employment and independent candidates are compared.',
+          employmentCandidates: [],
+          independentCandidates: [],
+          diagnostics: []
+        } as never
+      }
+    };
+    const vm = selectCareerViewModel(analysis);
+    const report = selectCareerPredictiveReportViewModel(analysis, vm);
+
+    expect(report.outlook.provenance).toMatchObject({ sourceLayer: 'C11', productAnalysisPath: 'career.synthesis' });
+    expect(report.outlook.confidence).toBe('LOW');
+    expect(report.outlook.confidenceProvenance.sourceLayer).toBe('C11');
+    expect(report.promise.provenance.sourceLayer).toBe('C4-C8 + C11');
+    expect(report.development.professionFamilies).toMatchObject([{ family: 'Software Engineering', basis: 'EXPRESSION_PATTERN', d10Status: 'QUALIFIED', ruleId: 'B04-TEST' }]);
+    expect(report.development.provenance.sourceLayer).toBe('B04');
+    expect(report.development.pathwayProvenance?.sourceLayer).toBe('B05');
+    expect(report.periods.provenance.sourceLayer).toBe('C9');
+    expect(report.events.provenance.sourceLayer).toBe('B06');
+    expect(report.factors.provenance.productAnalysisPath).toBe('career.evidence');
+    expect(report.limitations.provenance.productAnalysisPath).toBe('career + warnings');
+  });
+
+  it('renders an explicit no-career-activation state only for the canonical DOES_NOT_ACTIVATE effect', () => {
+    const base = createProductAnalysis();
+    const analysis = {
+      ...base,
+      career: {
+        ...base.career,
+        activation: {
+          ...base.career.activation,
+          dasha: {
+            ...base.career.activation.dasha,
+            periods: [{
+              level: 'AD' as const,
+              planet: 'Saturn',
+              role: 'MODIFIER' as const,
+              direction: 'NEUTRAL' as const,
+              effect: 'DOES_NOT_ACTIVATE' as const,
+              evidenceIds: [],
+              start: '2026-01-01',
+              end: '2027-01-01'
+            }]
+          }
+        }
+      }
+    };
+    const report = selectCareerPredictiveReportViewModel(analysis, selectCareerViewModel(analysis));
+    expect(report.periods.items[0].activation).toBe('NO_CAREER_ACTIVATION');
+    expect(report.periods.items[0].isCurrent).toBe(true);
+  });
+
+  it('does not turn empty evidence or insufficient data into no activation', () => {
+    const base = createProductAnalysis();
+    const analysis = {
+      ...base,
+      career: {
+        ...base.career,
+        activation: {
+          ...base.career.activation,
+          dasha: {
+            ...base.career.activation.dasha,
+            periods: [{
+              level: 'AD' as const,
+              planet: 'Saturn',
+              role: 'MODIFIER' as const,
+              direction: 'SUPPORT' as const,
+              effect: 'UNKNOWN' as const,
+              evidenceIds: []
+            }]
+          }
+        }
+      }
+    };
+    const report = selectCareerPredictiveReportViewModel(analysis, selectCareerViewModel(analysis));
+    expect(report.periods.items[0].activation).toBe('UNKNOWN');
+  });
+
+  it('retains every canonical MD/AD/PD period and does not invent period dates', () => {
+    const analysis = createProductAnalysis();
+    const report = selectCareerPredictiveReportViewModel(analysis, selectCareerViewModel(analysis));
+    expect(report.periods.items.map(period => period.level)).toEqual(['MD', 'AD', 'PD']);
+    expect(report.periods.items.every(period => period.start === undefined && period.end === undefined)).toBe(true);
+  });
+
+  it('keeps the report deterministic when AI state is unavailable', () => {
+    const analysis = createProductAnalysis({ ai: { status: 'UNAVAILABLE' } as never });
+    const report = selectCareerPredictiveReportViewModel(analysis, selectCareerViewModel(analysis));
+    expect(report.outlook.statement).toContain('Unified vocational trajectory');
+    expect(report.outlook.provenance.sourceLayer).toBe('C11');
+  });
+});
