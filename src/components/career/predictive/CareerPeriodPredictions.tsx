@@ -1,6 +1,26 @@
 import React, { useMemo, useState } from 'react';
 import type { CareerPredictiveReportViewModel, CareerPredictivePeriod } from '../../../product/analysis/careerPredictiveReportViewModel';
 
+function directionCopy(direction: CareerPredictivePeriod['direction']): string {
+  switch (direction) {
+    case 'SUPPORT': return 'Supportive';
+    case 'CHALLENGE': return 'Challenging';
+    case 'MIXED': return 'Mixed';
+    case 'NEUTRAL': return 'Neutral';
+    default: return 'Not assessed';
+  }
+}
+
+function roleCopy(role: string): string {
+  switch (role) {
+    case 'PRIMARY':
+    case 'PRIMARY_DRIVER': return 'Main period';
+    case 'MODIFIER': return 'Modifying period';
+    case 'REFINEMENT': return 'Refining period';
+    default: return 'Period role not specified';
+  }
+}
+
 function addYears(dateValue: string, years: number): number | undefined {
   const date = new Date(dateValue);
   if (!Number.isFinite(date.getTime())) return undefined;
@@ -47,13 +67,19 @@ export const CareerPeriodPredictions: React.FC<{
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 id="career-period-predictions" className="text-lg font-semibold text-ca-text">Career predictions by Dasha period</h2>
-          <p className="text-xs text-ca-text-muted">Complete available MD / AD / PD hierarchy · current period highlighted from the analysis date.</p>
+          <p className="text-xs text-ca-text-muted">One nested Vimshottari hierarchy: Mahadasha → Antardasha → Pratyantardasha. Current badges reflect each supplied interval against the analysis date; they are not separate predictions.</p>
         </div>
         <button type="button" onClick={() => setShowAll(value => !value)} aria-pressed={showAll} className="rounded-lg border border-ca-border px-3 py-2 text-xs text-ca-text">
           {showAll ? 'Show five-year view' : 'Show all available periods'}
         </button>
       </div>
-      {periods.status !== 'AVAILABLE' && <p className="text-sm text-ca-text-muted">Dasha data status: {periods.status}. Unavailable data is not interpreted as a negative result.</p>}
+      <div className="rounded-xl border border-ca-border/70 bg-ca-bg/40 p-3 space-y-1">
+        <p className="text-xs font-semibold text-ca-text">C9 hierarchy assessment: {periods.hierarchyStatus}</p>
+        {periods.hierarchyStatus === 'UNKNOWN' && periods.items.length > 0 && (
+          <p className="text-xs text-ca-text-muted">The overall hierarchy assessment is unresolved. Individual MD, AD and PD period results are shown separately below and are not combined or reinterpreted by this report.</p>
+        )}
+        {periods.status !== 'AVAILABLE' && <p className="text-xs text-ca-text-muted">Period-data availability: {periods.status}. Missing data is not treated as a negative result.</p>}
+      </div>
       {visible.length === 0 ? (
         <p className="rounded-xl border border-ca-border p-4 text-sm text-ca-text-muted">No career-relevant Dasha period is available in this view. No activation is inferred from missing period data.</p>
       ) : (
@@ -64,14 +90,19 @@ export const CareerPeriodPredictions: React.FC<{
                 <h3 className="font-semibold text-ca-text">{period.level} · {period.planet ?? 'Planet unavailable'}</h3>
                 <div className="flex gap-2 text-[11px]">
                   {period.isCurrent && <span className="rounded-full bg-ca-primary/15 px-2 py-1 text-ca-primary">Current</span>}
-                  <span className="rounded-full border border-ca-border px-2 py-1 text-ca-text-muted">{period.direction}</span>
+                  <span className="rounded-full border border-ca-border px-2 py-1 text-ca-text-muted">{directionCopy(period.direction)}</span>
                 </div>
               </div>
               {(period.start || period.end) && <p className="text-xs text-ca-text-muted">{period.start ?? 'Start unavailable'} – {period.end ?? 'End unavailable'}</p>}
               <p className="text-sm text-ca-text">{activationCopy[period.activation]}</p>
-              <p className="text-xs text-ca-text-muted">Canonical effect: {period.effect} · Role: {period.role}</p>
+              <p className="text-xs text-ca-text-muted">{roleCopy(period.role)}</p>
               {period.statement && <p className="text-sm text-ca-text-muted">{period.statement}</p>}
-              <p className="text-[11px] text-ca-text-muted">Evidence references: {period.evidenceIds.length} · {period.provenance.sourceLayer} · {period.provenance.productAnalysisPath}</p>
+              <details className="text-[11px] text-ca-text-muted">
+                <summary className="cursor-pointer">View period assessment and evidence trace</summary>
+                <p className="mt-2">Canonical effect: {period.effect} · Direction: {period.direction} · Role: {period.role}</p>
+                <p>Evidence references: {period.evidenceIds.length}</p>
+                <p>{period.provenance.sourceLayer} · {period.provenance.productAnalysisPath}</p>
+              </details>
             </article>
           ))}
         </div>
@@ -93,7 +124,10 @@ export const CareerPeriodPredictions: React.FC<{
         </div>
       )}
       <p className="text-[11px] text-ca-text-muted">Five-year filtering is presentation-only. Dates and period hierarchy are supplied by canonical C9; no Dasha dates are calculated here.</p>
-      <p className="text-[11px] text-ca-text-muted">Source: {periods.provenance.sourceLayer} · {periods.provenance.productAnalysisPath}</p>
+      <details className="text-[11px] text-ca-text-muted">
+        <summary className="cursor-pointer">View Dasha source</summary>
+        <p className="mt-2">{periods.provenance.sourceLayer} · {periods.provenance.productAnalysisPath}</p>
+      </details>
     </section>
   );
 };

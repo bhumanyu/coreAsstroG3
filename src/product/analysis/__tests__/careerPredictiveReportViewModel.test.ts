@@ -245,12 +245,65 @@ describe('career predictive report projection (PR-9)', () => {
     expect(report.periods.items.every(period => period.start === undefined && period.end === undefined)).toBe(true);
   });
 
+
+  it('copies canonical MD/AD/PD timestamps verbatim without recalculating boundaries', () => {
+    const base = createProductAnalysis();
+    const canonicalPeriods = [
+      { level: 'MD' as const, planet: 'Jupiter', role: 'PRIMARY' as const, direction: 'NEUTRAL' as const, effect: 'DOES_NOT_ACTIVATE' as const, evidenceIds: [], start: '2021-07-23T23:45:01.237Z', end: '2037-07-23T23:45:01.237Z' },
+      { level: 'AD' as const, planet: 'Mercury', role: 'MODIFIER' as const, direction: 'NEUTRAL' as const, effect: 'DOES_NOT_ACTIVATE' as const, evidenceIds: [], start: '2026-03-24T11:45:01.237Z', end: '2028-06-29T09:21:01.237Z' },
+      { level: 'PD' as const, planet: 'Venus', role: 'REFINEMENT' as const, direction: 'NEUTRAL' as const, effect: 'DOES_NOT_ACTIVATE' as const, evidenceIds: [], start: '2026-09-06T01:40:13.237Z', end: '2027-01-22T01:16:13.237Z' }
+    ];
+    const analysis = {
+      ...base,
+      career: {
+        ...base.career,
+        activation: {
+          ...base.career.activation,
+          dasha: { ...base.career.activation.dasha, periods: canonicalPeriods }
+        }
+      }
+    };
+    const report = selectCareerPredictiveReportViewModel(analysis, selectCareerViewModel(analysis));
+    expect(report.periods.items.map(({ start, end }) => ({ start, end }))).toEqual(
+      canonicalPeriods.map(({ start, end }) => ({ start, end }))
+    );
+  });
+
+
+  it('uses half-open canonical Dasha intervals for current-period highlighting', () => {
+    const base = createProductAnalysis();
+    const period = {
+      level: 'AD' as const,
+      planet: 'Mercury',
+      role: 'MODIFIER' as const,
+      direction: 'NEUTRAL' as const,
+      effect: 'DOES_NOT_ACTIVATE' as const,
+      evidenceIds: [],
+      start: '2026-01-01T00:00:00.000Z',
+      end: '2026-02-01T00:00:00.000Z'
+    };
+    const atStart = {
+      ...base,
+      asOf: period.start,
+      career: { ...base.career, activation: { ...base.career.activation, dasha: { ...base.career.activation.dasha, periods: [period] } } }
+    };
+    const atEnd = {
+      ...base,
+      asOf: period.end,
+      career: { ...base.career, activation: { ...base.career.activation, dasha: { ...base.career.activation.dasha, periods: [period] } } }
+    };
+    expect(selectCareerPredictiveReportViewModel(atStart, selectCareerViewModel(atStart)).periods.items[0].isCurrent).toBe(true);
+    expect(selectCareerPredictiveReportViewModel(atEnd, selectCareerViewModel(atEnd)).periods.items[0].isCurrent).toBe(false);
+  });
+
   it('keeps the report deterministic when AI state is unavailable', () => {
     const analysis = createProductAnalysis({ ai: { status: 'UNAVAILABLE' } as never });
     const vm = selectCareerViewModel(analysis);
     const report = selectCareerPredictiveReportViewModel(analysis, vm);
-    expect(report.outlook.statement).toBe(vm.conclusion.statement);
+    expect(report.outlook.statement).toBe('The canonical Career synthesis is supportive overall. This describes the chart assessment; it is not a guarantee of a particular career event or outcome.');
     expect(report.outlook.statement).not.toContain('Unified vocational trajectory');
+    expect(report.outlook.headline).toBe('Supportive career outlook');
     expect(report.outlook.provenance.sourceLayer).toBe('C11');
+    expect(report.periods.hierarchyStatus).toBe(base.career.activation.dasha.currentActivation ?? 'UNKNOWN');
   });
 });

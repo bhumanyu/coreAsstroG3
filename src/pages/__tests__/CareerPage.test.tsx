@@ -140,6 +140,10 @@ describe('CareerPage (P-UI-04)', () => {
     expect(natalPromise).not.toBeNull();
     expect(predictiveReport.compareDocumentPosition(natalPromise!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(within(predictiveReport).getByText('Career predictions by Dasha period')).toBeInTheDocument();
+    expect(within(predictiveReport).getByText('Supportive career outlook')).toBeInTheDocument();
+    expect(within(predictiveReport).queryByText('Unified vocational trajectory indicates high executive capacity.')).not.toBeInTheDocument();
+    expect(screen.getByText('Dasha analysis')).toBeInTheDocument();
+    expect(screen.getByText(/separate from the B01 Activation axis/i)).toBeInTheDocument();
 
     // Hero
     expect(screen.getByText('Career & Professional Trajectory')).toBeInTheDocument();
