@@ -118,6 +118,126 @@ describe('career predictive report projection (PR-9)', () => {
     expect(report.periods.items[0].activation).toBe('UNKNOWN');
   });
 
+  it('marks CHALLENGING only on an explicit C9 challenge effect, not on direction alone', () => {
+    const base = createProductAnalysis();
+    const analysis = {
+      ...base,
+      career: {
+        ...base.career,
+        activation: {
+          ...base.career.activation,
+          dasha: {
+            ...base.career.activation.dasha,
+            periods: [{
+              level: 'AD' as const,
+              planet: 'Saturn',
+              role: 'MODIFIER' as const,
+              direction: 'SUPPORT' as const,
+              effect: 'CONTRADICTS' as const,
+              evidenceIds: []
+            }]
+          }
+        }
+      }
+    };
+    const report = selectCareerPredictiveReportViewModel(analysis, selectCareerViewModel(analysis));
+    expect(report.periods.items[0].activation).toBe('CHALLENGING');
+  });
+
+  it('preserves UNKNOWN when direction is CHALLENGE but the C9 effect is UNKNOWN', () => {
+    const base = createProductAnalysis();
+    const analysis = {
+      ...base,
+      career: {
+        ...base.career,
+        activation: {
+          ...base.career.activation,
+          dasha: {
+            ...base.career.activation.dasha,
+            periods: [{
+              level: 'AD' as const,
+              planet: 'Saturn',
+              role: 'MODIFIER' as const,
+              direction: 'CHALLENGE' as const,
+              effect: 'UNKNOWN' as const,
+              evidenceIds: []
+            }]
+          }
+        }
+      }
+    };
+    const report = selectCareerPredictiveReportViewModel(analysis, selectCareerViewModel(analysis));
+    expect(report.periods.items[0].activation).toBe('UNKNOWN');
+  });
+
+  it('preserves UNAVAILABLE when direction is CHALLENGE but the C9 effect is UNAVAILABLE', () => {
+    const base = createProductAnalysis();
+    const analysis = {
+      ...base,
+      career: {
+        ...base.career,
+        activation: {
+          ...base.career.activation,
+          dasha: {
+            ...base.career.activation.dasha,
+            periods: [{
+              level: 'AD' as const,
+              planet: 'Saturn',
+              role: 'MODIFIER' as const,
+              direction: 'CHALLENGE' as const,
+              effect: 'UNAVAILABLE' as const,
+              evidenceIds: []
+            }]
+          }
+        }
+      }
+    };
+    const report = selectCareerPredictiveReportViewModel(analysis, selectCareerViewModel(analysis));
+    expect(report.periods.items[0].activation).toBe('UNAVAILABLE');
+  });
+
+  it('preserves UNKNOWN when direction is CHALLENGE and no C9 effect is supplied', () => {
+    const base = createProductAnalysis();
+    const analysis = {
+      ...base,
+      career: {
+        ...base.career,
+        activation: {
+          ...base.career.activation,
+          dasha: {
+            ...base.career.activation.dasha,
+            periods: [{
+              level: 'AD' as const,
+              planet: 'Saturn',
+              role: 'MODIFIER' as const,
+              direction: 'CHALLENGE' as const,
+              evidenceIds: []
+            } as never]
+          }
+        }
+      }
+    };
+    const report = selectCareerPredictiveReportViewModel(analysis, selectCareerViewModel(analysis));
+    expect(report.periods.items[0].activation).toBe('UNKNOWN');
+  });
+
+  it('reports promise provenance as C4-C8 only when C11 synthesis is absent', () => {
+    const base = createProductAnalysis();
+    const analysis = {
+      ...base,
+      career: {
+        ...base.career,
+        synthesis: undefined
+      }
+    };
+    const report = selectCareerPredictiveReportViewModel(analysis, selectCareerViewModel(analysis));
+    expect(report.promise.statement).toBeTruthy();
+    expect(report.promise.provenance).toEqual({
+      sourceLayer: 'C4-C8',
+      productAnalysisPath: 'career.promise'
+    });
+  });
+
   it('retains every canonical MD/AD/PD period and does not invent period dates', () => {
     const analysis = createProductAnalysis();
     const report = selectCareerPredictiveReportViewModel(analysis, selectCareerViewModel(analysis));
@@ -127,8 +247,10 @@ describe('career predictive report projection (PR-9)', () => {
 
   it('keeps the report deterministic when AI state is unavailable', () => {
     const analysis = createProductAnalysis({ ai: { status: 'UNAVAILABLE' } as never });
-    const report = selectCareerPredictiveReportViewModel(analysis, selectCareerViewModel(analysis));
-    expect(report.outlook.statement).toContain('Unified vocational trajectory');
+    const vm = selectCareerViewModel(analysis);
+    const report = selectCareerPredictiveReportViewModel(analysis, vm);
+    expect(report.outlook.statement).toBe(vm.conclusion.statement);
+    expect(report.outlook.statement).not.toContain('Unified vocational trajectory');
     expect(report.outlook.provenance.sourceLayer).toBe('C11');
   });
 });

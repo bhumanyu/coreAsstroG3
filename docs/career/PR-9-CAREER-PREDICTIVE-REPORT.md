@@ -79,6 +79,17 @@ Source inspection verified that the existing `CAREER_ANALYSIS` task projects can
 - AI failure never hides the deterministic report and never mutates ProductAnalysis.
 - LocalVedicRulesProvider must be verified for the intended task before it is treated as sufficient fallback. If not proven, use the deterministic view-model template.
 
+### Follow-up: section-scoped AI explanation (deferred)
+
+AI-generated section explanations are explicitly deferred out of PR-9. The existing `CAREER_ANALYSIS` task is NOT wired into the report. A future implementation requires:
+
+- A dedicated section-scoped AI context contract that receives only the concluded fields for the section being explained.
+- Inputs limited to concluded ProductAnalysis fields; no raw astrological evidence reinterpretation.
+- AI output validated against the section's `sourceLayer` provenance before it can be displayed.
+- Deterministic template fallback for provider absence, error, malformed output, or refusal.
+
+Until that contract exists, the deterministic view-model templates are the only shipped explanation path.
+
 ## 7. Presentation
 
 Create `src/components/career/predictive/` with:

@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { createProductAnalysis } from '../../../product/analysis/__tests__/testHelpers';
 import { selectCareerViewModel } from '../../../product/analysis/careerViewModel';
 import { selectCareerPredictiveReportViewModel } from '../../../product/analysis/careerPredictiveReportViewModel';
@@ -55,11 +55,11 @@ describe('CareerPeriodPredictions', () => {
     };
     const report = selectCareerPredictiveReportViewModel(analysis, selectCareerViewModel(analysis));
     render(<CareerPeriodPredictions periods={report.periods} asOf={analysis.asOf} />);
-    expect(screen.getByText('Jupiter')).toBeInTheDocument();
-    expect(screen.getByText('Saturn')).toBeInTheDocument();
-    expect(screen.queryByText('Mercury')).not.toBeInTheDocument();
+    expect(screen.getByText(/Jupiter/)).toBeInTheDocument();
+    expect(screen.getByText(/Saturn/)).toBeInTheDocument();
+    expect(screen.queryByText(/Mercury/)).not.toBeInTheDocument();
 
-    screen.getByRole('button', { name: 'Show all available periods' }).click();
-    expect(screen.getByText('Mercury')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Show all available periods' }));
+    expect(screen.getByText(/Mercury/)).toBeInTheDocument();
   });
 });

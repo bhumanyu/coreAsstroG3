@@ -150,7 +150,7 @@ function periodActivation(effect: string, direction: ProductDirection): CareerRe
   if (effect === 'UNKNOWN' || effect === 'INSUFFICIENT_DATA') return 'UNKNOWN';
   if (direction === 'UNAVAILABLE') return 'UNAVAILABLE';
   if (direction === 'MIXED') return 'MIXED';
-  if (effect === 'CHALLENGES' || effect === 'CONTRADICTS' || direction === 'CHALLENGE') return 'CHALLENGING';
+  if (effect === 'CHALLENGES' || effect === 'CONTRADICTS') return 'CHALLENGING';
   if (effect === 'ACTIVATES' || effect === 'PARTIALLY_ACTIVATES'
     || effect === 'STRONGLY_SUPPORTS' || effect === 'SUPPORTS') return 'ACTIVATED';
   return 'UNKNOWN';
@@ -264,6 +264,13 @@ export function selectCareerPredictiveReportViewModel(
 
   const pathway = career.pathwayPotential;
   const limitations = buildLimitations(analysis, career);
+  const synthesis = analysis.career.synthesis;
+  const promiseSynthesisContributed = Boolean(
+    synthesis?.finalStatus ||
+    synthesis?.natalDirection ||
+    synthesis?.natalStrength ||
+    synthesis?.dashaDirection
+  );
 
   return Object.freeze({
     asOf: analysis.asOf,
@@ -287,7 +294,7 @@ export function selectCareerPredictiveReportViewModel(
       strength: String(career.promise.strength),
       confidence: career.promise.confidence,
       manifestations: [...career.promise.manifestations],
-      provenance: PROMISE_SOURCE
+      provenance: promiseSynthesisContributed ? PROMISE_SOURCE : PROMISE_ONLY_SOURCE
     }),
     development: Object.freeze({
       professionStatus: career.profession.ranking.status,
