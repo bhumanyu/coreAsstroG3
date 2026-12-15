@@ -12,6 +12,8 @@ import type { ProductAnalysisState } from '../app/AppState';
 import type { AppPage } from '../app/navigation/navigationTypes';
 import type { RouteParams } from '../app/routing/routes';
 import { selectCareerViewModel } from '../product/analysis/careerViewModel';
+import { selectCareerPredictiveReportViewModel } from '../product/analysis/careerPredictiveReportViewModel';
+import { CareerPredictiveReport } from '../components/career/predictive/CareerPredictiveReport';
 import { resolveUserFacingCopy } from '../product/life-analysis/userFacingInterpretation';
 import {
   CareerHero,
@@ -55,6 +57,12 @@ export const CareerPage: React.FC<CareerPageProps> = ({
       ? selectCareerViewModel(analysis, resolveUserFacingCopy(i18n.language))
       : undefined),
     [analysis, i18n.language]
+  );
+  const predictiveReport = useMemo(
+    () => (analysis && viewModel
+      ? selectCareerPredictiveReportViewModel(analysis, viewModel)
+      : undefined),
+    [analysis, viewModel]
   );
   const evidenceExperience = useMemo(
     () => (analysis && viewModel
@@ -157,6 +165,7 @@ export const CareerPage: React.FC<CareerPageProps> = ({
 
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      {predictiveReport && <CareerPredictiveReport report={predictiveReport} />
       <section id="career-overview" aria-label={t('sections.overview')} className="scroll-mt-6 space-y-4">
         <CareerHero hero={viewModel.hero} />
         <CareerJourney steps={journeySteps} />
