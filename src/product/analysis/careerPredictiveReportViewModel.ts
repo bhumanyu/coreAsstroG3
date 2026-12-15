@@ -131,8 +131,8 @@ function periodActivation(effect: string, direction: ProductDirection): CareerRe
   if (effect === 'UNKNOWN' || effect === 'INSUFFICIENT_DATA') return 'UNKNOWN';
   if (direction === 'UNAVAILABLE') return 'UNAVAILABLE';
   if (direction === 'MIXED') return 'MIXED';
-  if (direction === 'CHALLENGE' || effect === 'CHALLENGES' || effect === 'CONTRADICTS') return 'CHALLENGING';
-  if (direction === 'SUPPORT' || effect === 'ACTIVATES' || effect === 'PARTIALLY_ACTIVATES'
+  if (effect === 'CHALLENGES' || effect === 'CONTRADICTS' || direction === 'CHALLENGE') return 'CHALLENGING';
+  if (effect === 'ACTIVATES' || effect === 'PARTIALLY_ACTIVATES'
     || effect === 'STRONGLY_SUPPORTS' || effect === 'SUPPORTS') return 'ACTIVATED';
   return 'UNKNOWN';
 }
