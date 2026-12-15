@@ -10,6 +10,7 @@ describe('career predictive report projection (PR-9)', () => {
       ...base,
       career: {
         ...base.career,
+        synthesis: { ...base.career.synthesis, confidence: 'LOW' as const },
         profession: {
           available: true,
           status: 'COMPLETE' as const,
@@ -50,6 +51,8 @@ describe('career predictive report projection (PR-9)', () => {
     const report = selectCareerPredictiveReportViewModel(analysis, vm);
 
     expect(report.outlook.provenance).toMatchObject({ sourceLayer: 'C11', productAnalysisPath: 'career.synthesis' });
+    expect(report.outlook.confidence).toBe('LOW');
+    expect(report.outlook.confidenceProvenance.sourceLayer).toBe('C11');
     expect(report.promise.provenance.sourceLayer).toBe('C4-C8');
     expect(report.development.professionFamilies).toEqual(['Software Engineering']);
     expect(report.development.provenance.sourceLayer).toBe('B04');
