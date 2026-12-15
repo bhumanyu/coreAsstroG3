@@ -58,6 +58,7 @@ export interface CareerPredictiveReportViewModel {
     readonly professionFamilies: readonly string[];
     readonly pathwayStatus?: string;
     readonly pathwayStatement?: string;
+    readonly pathwayProvenance?: CareerReportProvenance;
     readonly provenance: CareerReportProvenance;
   };
   readonly periods: {
@@ -236,7 +237,7 @@ export function selectCareerPredictiveReportViewModel(
     development: Object.freeze({
       professionStatus: career.profession.ranking.status,
       professionFamilies,
-      ...(pathway ? { pathwayStatus: pathway.status, pathwayStatement: pathway.statement } : {}),
+      ...(pathway ? { pathwayStatus: pathway.status, pathwayStatement: pathway.statement, pathwayProvenance: PATHWAY_SOURCE } : {}),
       provenance: PROFESSION_SOURCE
     }),
     periods: Object.freeze({
