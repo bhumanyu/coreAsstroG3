@@ -21,7 +21,7 @@ export const CareerPredictiveReport: React.FC<{
       {report.development.professionFamilies.length > 0
         ? <ul className="list-disc pl-5 text-sm text-ca-text">{report.development.professionFamilies.map(family => <li key={family}>{family}</li>)}</ul>
         : <p className="text-sm text-ca-text-muted">No profession family candidate is available from B04.</p>}
-      {report.development.pathwayStatus && <p className="text-sm text-ca-text-muted">B05 pathway comparison: {report.development.pathwayStatus}. {report.development.pathwayStatement ?? ''}</p>}
+      {report.development.pathwayStatus && <p className="text-sm text-ca-text-muted">B05 pathway comparison: {report.development.pathwayStatus}. {report.development.pathwayStatement ?? ''} <span className="text-[11px]">({report.development.pathwayProvenance?.sourceLayer} · {report.development.pathwayProvenance?.productAnalysisPath})</span></p>}
       <p className="text-[11px] text-ca-text-muted">Sources: {report.development.provenance.sourceLayer} · {report.development.provenance.productAnalysisPath}; B05 · career.pathwayPotential.</p>
     </section>
     <CareerPeriodPredictions periods={report.periods} asOf={report.asOf} />
