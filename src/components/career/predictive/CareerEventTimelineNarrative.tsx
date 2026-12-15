@@ -5,7 +5,7 @@ export const CareerEventTimelineNarrative: React.FC<{
   events: CareerPredictiveReportViewModel['events'];
 }> = ({ events }) => (
   <section aria-labelledby="career-event-narrative" className="rounded-2xl border border-ca-border bg-ca-surface p-5 space-y-3">
-    <h2 id="career-event-narrative" className="text-lg font-semibold text-ca-text">Career opportunity windows</h2>
+    <div className="flex flex-wrap items-center justify-between gap-2"><h2 id="career-event-narrative" className="text-lg font-semibold text-ca-text">Career opportunity windows</h2><span className="rounded-full border border-ca-border px-2 py-1 text-[11px] text-ca-text-muted">B06 · {events.status}</span></div>
     <p className="text-sm text-ca-text-muted">{events.statement}</p>
     {events.windows.length > 0 ? (
       <ul className="space-y-2">
