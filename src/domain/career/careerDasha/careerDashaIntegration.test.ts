@@ -1169,6 +1169,198 @@ describe('C9 Dasha Integration', () => {
       ]);
     });
 
+    it('preserves resolved attribution and candidate provenance for mixed canonical evidence', () => {
+      const expressionInput = makeCanonicalExpressionInput(['CANDIDATE']);
+      const canonicalExpression: CareerExpressionCanonicalResult = Object.freeze({
+        ...expressionInput.canonicalExpression,
+        sourceMechanismIds: Object.freeze([
+          'MECH_SATURN_RESEARCH',
+          'UNKNOWN_MIXED_MECHANISM'
+        ]),
+        expressions: Object.freeze(expressionInput.canonicalExpression.expressions.map(item =>
+          Object.freeze({
+            ...item,
+            sourceMechanismIds: Object.freeze([
+              'MECH_SATURN_RESEARCH',
+              'UNKNOWN_MIXED_MECHANISM'
+            ]),
+            evidence: Object.freeze([
+              Object.freeze({
+                ...item.evidence[0],
+                evidenceId: 'EVIDENCE_RESOLVED_MECHANISM',
+                sourceMechanismId: 'MECH_SATURN_RESEARCH'
+              }),
+              Object.freeze({
+                evidenceId: 'EVIDENCE_UNKNOWN_MECHANISM',
+                sourceMechanismId: 'UNKNOWN_MIXED_MECHANISM',
+                sourceEvidenceIds: Object.freeze([]),
+                ruleId: 'MAP_MIXED_WORK',
+                role: 'REFINING'
+              })
+            ])
+          })
+        ))
+      });
+      const input: CareerDashaIntegrationInputExtended = Object.freeze({
+        ...makeInput({
+          canonicalExpression,
+          mechanismCandidates: expressionInput.mechanismCandidates,
+          natal: makeMinimalNatalAnalysis()
+        }),
+        mechanismAwareInput: Object.freeze({
+          mechanismId: 'MECH_SATURN_RESEARCH',
+          participantIds: Object.freeze(['PLANET:SATURN']),
+          sourceEvidenceIds: Object.freeze([]),
+          ruleIds: Object.freeze([])
+        })
+      });
+      const result = buildCareerDashaAnalysis(input);
+
+      expect(result.hierarchy?.md.diagnostics).toContain('C9_EXPRESSION_CANDIDATE_ONLY');
+      expect(result.hierarchy?.md.expressionQualificationStatuses).toEqual([
+        { expressionId: 'EXPR_SATURN_RESEARCH_1', qualificationStatus: 'CANDIDATE' }
+      ]);
+      expect(result.hierarchy?.md.expressionEvidenceCount).toBeGreaterThan(0);
+      expect(result.hierarchy?.diagnosticTrace?.expressionTrace?.traceEntries)
+        .toEqual(expect.arrayContaining([
+          expect.stringContaining('UNKNOWN_MIXED_MECHANISM'),
+          expect.stringContaining('mechanism attribution skipped')
+        ]));
+      expect(result.hierarchy?.diagnosticTrace?.expressionTrace?.planetAttributionCounts)
+        .toContainEqual({ planet: Planet.SATURN, count: 1 });
+      expect(result.hierarchy?.md.expressionQualificationStatuses).not.toContainEqual(
+        expect.objectContaining({ qualificationStatus: 'QUALIFIED' })
+      );
+    });
+
+    it('omits inputComposition for legacy-only expression input', () => {
+      const expression: CareerExpressionAnalysis = Object.freeze({
+        expressions: Object.freeze([Object.freeze({
+          expressionId: 'EXPR_LEGACY_ONLY',
+          mode: 'EMPLOYMENT' as CareerManifestationMode,
+          direction: 'SUPPORTED' as const,
+          strength: 'STRONG' as const,
+          evidence: Object.freeze([Object.freeze({
+            id: 'EV_LEGACY_ONLY',
+            mode: 'EMPLOYMENT' as CareerManifestationMode,
+            role: 'STRUCTURAL' as const,
+            statement: 'Legacy Saturn evidence.',
+            weight: 1,
+            planets: Object.freeze([Planet.SATURN]),
+            houses: Object.freeze([10])
+          })]),
+          supportingEvidenceIds: Object.freeze(['EV_LEGACY_ONLY']),
+          statement: 'Legacy-only Saturn expression.',
+          conditional: false
+        })]),
+        analysisStatus: 'EXECUTED',
+        statement: 'Legacy-only expression.'
+      });
+      const result = buildCareerDashaAnalysis(makeInput({
+        expression,
+        natal: makeMinimalNatalAnalysis()
+      }));
+
+      expect(result.hierarchy?.diagnosticTrace?.expressionTrace?.source)
+        .toBe('EXPRESSION_EVIDENCE_PLANETS');
+      expect(result.hierarchy?.diagnosticTrace?.expressionTrace)
+        .not.toHaveProperty('inputComposition');
+    });
+
+    it('silently skips zero-attribution expression in mechanism-aware path', () => {
+      const expression: CareerExpressionAnalysis = Object.freeze({
+        expressions: Object.freeze([Object.freeze({
+          expressionId: 'EXPR_ZERO_ATTRIBUTION',
+          mode: 'EMPLOYMENT' as CareerManifestationMode,
+          direction: 'SUPPORTED' as const,
+          strength: 'STRONG' as const,
+          evidence: Object.freeze([Object.freeze({
+            id: 'EV_ZERO_ATTRIBUTION',
+            mode: 'EMPLOYMENT' as CareerManifestationMode,
+            role: 'STRUCTURAL' as const,
+            statement: 'No planet attribution.',
+            weight: 1,
+            planets: Object.freeze([]),
+            houses: Object.freeze([])
+          })]),
+          supportingEvidenceIds: Object.freeze(['EV_ZERO_ATTRIBUTION']),
+          statement: 'Expression with no direct or mechanism planet attribution.',
+          conditional: false
+        })]),
+        analysisStatus: 'EXECUTED',
+        statement: 'Zero-attribution expression.'
+      });
+      const input: CareerDashaIntegrationInputExtended = Object.freeze({
+        ...makeInput({
+          expression,
+          natal: makeMinimalNatalAnalysis()
+        }),
+        mechanismAwareInput: Object.freeze({
+          mechanismId: 'MECH_TEST_ZERO',
+          participantIds: Object.freeze(['PLANET:SATURN']),
+          sourceEvidenceIds: Object.freeze([]),
+          ruleIds: Object.freeze([])
+        })
+      });
+      const result = buildCareerDashaAnalysis(input);
+      const traceEntries =
+        result.hierarchy?.diagnosticTrace?.expressionTrace?.traceEntries ?? [];
+
+      expect(traceEntries).not.toEqual(expect.arrayContaining([
+        expect.stringContaining('EXPR_ZERO_ATTRIBUTION'),
+        expect.stringContaining('outside mechanism-aware participant set')
+      ]));
+      expect(traceEntries).not.toEqual(expect.arrayContaining([
+        expect.stringContaining('no planet attribution')
+      ]));
+      expect(result.hierarchy?.md.expressionEvidenceCount).toBe(0);
+    });
+
+    it('attributes only in-set planets when one expression partially overlaps the participant set', () => {
+      const expression: CareerExpressionAnalysis = Object.freeze({
+        expressions: Object.freeze([Object.freeze({
+          expressionId: 'EXPR_PARTIAL_OVERLAP',
+          mode: 'EMPLOYMENT' as CareerManifestationMode,
+          direction: 'SUPPORTED' as const,
+          strength: 'STRONG' as const,
+          evidence: Object.freeze([Object.freeze({
+            id: 'EV_PARTIAL_OVERLAP',
+            mode: 'EMPLOYMENT' as CareerManifestationMode,
+            role: 'STRUCTURAL' as const,
+            statement: 'Saturn and Jupiter partial overlap evidence.',
+            weight: 1,
+            planets: Object.freeze([Planet.SATURN, Planet.JUPITER]),
+            houses: Object.freeze([10, 7])
+          })]),
+          supportingEvidenceIds: Object.freeze(['EV_PARTIAL_OVERLAP']),
+          statement: 'Partial overlap expression.',
+          conditional: false
+        })]),
+        analysisStatus: 'EXECUTED',
+        statement: 'Partial participant overlap.'
+      });
+      const input: CareerDashaIntegrationInputExtended = Object.freeze({
+        ...makeInput({
+          expression,
+          natal: makeMinimalNatalAnalysis()
+        }),
+        mechanismAwareInput: Object.freeze({
+          mechanismId: 'MECH_TEST_PARTIAL',
+          participantIds: Object.freeze(['PLANET:SATURN']),
+          sourceEvidenceIds: Object.freeze([]),
+          ruleIds: Object.freeze([])
+        })
+      });
+      const result = buildCareerDashaAnalysis(input);
+      const traceEntries =
+        result.hierarchy?.diagnosticTrace?.expressionTrace?.traceEntries ?? [];
+      expect(result.hierarchy?.md.expressionEvidenceCount).toBeGreaterThan(0);
+      expect(traceEntries).not.toEqual(expect.arrayContaining([
+        expect.stringContaining('EXPR_PARTIAL_OVERLAP'),
+        expect.stringContaining('outside mechanism-aware participant set')
+      ]));
+    });
+
     it('preserves existing behavior when canonical input has no expressions', () => {
       const existing = buildCareerDashaAnalysis(makeInput());
       const emptyCanonical = buildCareerDashaAnalysis(makeInput(
