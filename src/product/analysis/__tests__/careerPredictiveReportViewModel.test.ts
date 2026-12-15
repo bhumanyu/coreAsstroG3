@@ -269,6 +269,33 @@ describe('career predictive report projection (PR-9)', () => {
     );
   });
 
+
+  it('uses half-open canonical Dasha intervals for current-period highlighting', () => {
+    const base = createProductAnalysis();
+    const period = {
+      level: 'AD' as const,
+      planet: 'Mercury',
+      role: 'MODIFIER' as const,
+      direction: 'NEUTRAL' as const,
+      effect: 'DOES_NOT_ACTIVATE' as const,
+      evidenceIds: [],
+      start: '2026-01-01T00:00:00.000Z',
+      end: '2026-02-01T00:00:00.000Z'
+    };
+    const atStart = {
+      ...base,
+      asOf: period.start,
+      career: { ...base.career, activation: { ...base.career.activation, dasha: { ...base.career.activation.dasha, periods: [period] } } }
+    };
+    const atEnd = {
+      ...base,
+      asOf: period.end,
+      career: { ...base.career, activation: { ...base.career.activation, dasha: { ...base.career.activation.dasha, periods: [period] } } }
+    };
+    expect(selectCareerPredictiveReportViewModel(atStart, selectCareerViewModel(atStart)).periods.items[0].isCurrent).toBe(true);
+    expect(selectCareerPredictiveReportViewModel(atEnd, selectCareerViewModel(atEnd)).periods.items[0].isCurrent).toBe(false);
+  });
+
   it('keeps the report deterministic when AI state is unavailable', () => {
     const analysis = createProductAnalysis({ ai: { status: 'UNAVAILABLE' } as never });
     const vm = selectCareerViewModel(analysis);
