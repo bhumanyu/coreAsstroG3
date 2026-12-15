@@ -48,6 +48,7 @@ import type {
   CareerDashaActivationDiagnosticCode,
   CareerDashaExpressionDiagnosticTrace,
   CareerDashaEvidenceRole,
+  CareerDashaExpressionInputChannel,
   CareerDashaExpressionQualificationProvenance
 } from './careerDashaActivationTypes';
 
@@ -365,7 +366,8 @@ function buildExpressionDiagnosticTrace(
   expression: CareerExpressionAnalysis | undefined,
   analysisStatus: CareerDashaExpressionAnalysisStatus,
   source: CareerDashaExpressionDiagnosticTrace['source'],
-  traceEntries: readonly string[] = []
+  traceEntries: readonly string[] = [],
+  inputComposition: readonly CareerDashaExpressionInputChannel[] = []
 ): CareerDashaExpressionDiagnosticTrace {
   const planetCounts = new Map<Planet, number>();
   let evidenceCount = 0;
@@ -385,6 +387,9 @@ function buildExpressionDiagnosticTrace(
 
   return Object.freeze({
     source,
+    ...(inputComposition.length > 1
+      ? { inputComposition: Object.freeze([...inputComposition]) }
+      : {}),
     analysisStatus,
     expressionCount: expression?.expressions.length ?? 0,
     evidenceCount,
@@ -474,8 +479,10 @@ function buildPlanetContexts(
   }
 
   // Build expressions-by-planet map with semantic deduplication
-  // Use Map<Planet, Map<string, CareerExpression>> where key is `${mode}:${direction}`
-  // to deduplicate expressions per planet (same mode+direction appears once)
+  // Use Map<Planet, Map<string, CareerExpression>> keyed by expressionId when
+  // defined, otherwise `${mode}:${direction}`, so distinct canonical
+  // expressions sharing mode+direction are not collapsed while legacy
+  // expressions keep mode+direction deduplication.
   const expressionsByPlanet = new Map<Planet, Map<string, CareerExpression>>();
   const mechanismsById = new Map(
     (mechanismCandidates ?? []).map(candidate => [candidate.candidateId, candidate])
@@ -501,7 +508,7 @@ function buildPlanetContexts(
     }
     for (const planet of expressionPlanets) {
       const planetMap = expressionsByPlanet.get(planet) ?? new Map<string, CareerExpression>();
-      const exprKey = `${expr.mode}:${expr.direction}`;
+      const exprKey = expr.expressionId ?? `${expr.mode}:${expr.direction}`;
       if (!planetMap.has(exprKey)) {
         planetMap.set(exprKey, expr);
       }
@@ -788,6 +795,15 @@ function buildCareerDashaActivationContext(
         expressionQualificationStatusesByPlanet,
         expressionTraceEntries
       );
+  const expressionInputChannels = Object.freeze(
+    ([
+      input.canonicalExpression ? 'CANONICAL_EXPRESSION' : undefined,
+      input.expression ? 'LEGACY_EXPRESSION' : undefined,
+      mechanismAwareInput ? 'MECHANISM_AWARE_INPUT' : undefined
+    ] as const).filter(
+      (channel): channel is CareerDashaExpressionInputChannel => channel !== undefined
+    )
+  );
   const expressionTrace = buildExpressionDiagnosticTrace(
     expression,
     expressionAnalysisStatus,
@@ -796,7 +812,8 @@ function buildCareerDashaActivationContext(
       : input.canonicalExpression
         ? 'CANONICAL_EXPRESSION_MECHANISMS'
         : 'EXPRESSION_EVIDENCE_PLANETS',
-    expressionTraceEntries
+    expressionTraceEntries,
+    expressionInputChannels
   );
   const mdLordHouse = mdTiming.planet
     ? horoscope.planetFacts[mdTiming.planet]?.house ??
@@ -949,10 +966,14 @@ function buildPlanetContextsFromMechanismAware(
         }
       }
     }
-    for (const planet of expressionPlanets) {
-      if (!resolvedPlanetSet.has(planet)) {
-        continue;
-      }
+    const contributingPlanets = Array.from(expressionPlanets)
+      .filter(planet => resolvedPlanetSet.has(planet));
+    if (expressionPlanets.size > 0 && contributingPlanets.length === 0) {
+      traceEntries.push(
+        `Expression "${expressionCandidate.expressionId ?? `${expressionCandidate.mode}:${expressionCandidate.direction}`}" attributed to planets outside mechanism-aware participant set; skipped.`
+      );
+    }
+    for (const planet of contributingPlanets) {
       const planetExpressions = expressionsByPlanet.get(planet) ?? [];
       planetExpressions.push(expressionCandidate);
       expressionsByPlanet.set(planet, planetExpressions);

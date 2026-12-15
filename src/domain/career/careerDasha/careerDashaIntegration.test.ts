@@ -1083,6 +1083,75 @@ describe('C9 Dasha Integration', () => {
       expect(result.hierarchy?.diagnosticTrace?.expressionTrace?.expressionCount).toBe(1);
     });
 
+    it('keeps distinct expressions that share mode and direction when expressionId differs', () => {
+      const makeExpression = (
+        expressionId: string | undefined,
+        evidenceId: string
+      ) => Object.freeze({
+        ...(expressionId !== undefined ? { expressionId } : {}),
+        mode: 'EMPLOYMENT' as CareerManifestationMode,
+        direction: 'SUPPORTED' as const,
+        strength: 'STRONG' as const,
+        evidence: Object.freeze([Object.freeze({
+          id: evidenceId,
+          mode: 'EMPLOYMENT' as CareerManifestationMode,
+          role: 'STRUCTURAL' as const,
+          statement: 'Employment expression evidence.',
+          weight: 1,
+          planets: Object.freeze([Planet.SATURN]),
+          houses: Object.freeze([10])
+        })]),
+        supportingEvidenceIds: Object.freeze([evidenceId]),
+        statement: 'Employment is supported.',
+        conditional: false
+      });
+      const expression: CareerExpressionAnalysis = Object.freeze({
+        expressions: Object.freeze([
+          makeExpression('EXPR_EMPLOYMENT_A', 'EV_EMPLOYMENT_A'),
+          makeExpression('EXPR_EMPLOYMENT_B', 'EV_EMPLOYMENT_B'),
+          makeExpression(undefined, 'EV_EMPLOYMENT_C'),
+          makeExpression(undefined, 'EV_EMPLOYMENT_D')
+        ]),
+        analysisStatus: 'EXECUTED',
+        statement: 'Employment expressions.'
+      });
+      const result = buildCareerDashaAnalysis(makeInput({
+        expression,
+        natal: makeMinimalNatalAnalysis()
+      }));
+      const mdTraceLevel = result.hierarchy?.diagnosticTrace?.levels
+        .find(level => level.level === 'MD');
+
+      // Two expressionId-keyed expressions survive; the two anonymous
+      // same-mode expressions still collapse to one legacy dedup entry.
+      expect(mdTraceLevel?.expressionCount).toBe(3);
+    });
+
+    it('records combined expression inputs in the diagnostic trace composition', () => {
+      const expressionInput = makeCanonicalExpressionInput(['CANDIDATE']);
+      const input: CareerDashaIntegrationInputExtended = Object.freeze({
+        ...makeInput({
+          ...expressionInput,
+          natal: makeMinimalNatalAnalysis()
+        }),
+        mechanismAwareInput: Object.freeze({
+          mechanismId: 'MECH_SATURN_RESEARCH',
+          participantIds: Object.freeze(['PLANET:SATURN']),
+          sourceEvidenceIds: Object.freeze([]),
+          ruleIds: Object.freeze([])
+        })
+      });
+      const result = buildCareerDashaAnalysis(input);
+      const expressionTrace = result.hierarchy?.diagnosticTrace?.expressionTrace;
+
+      expect(expressionTrace?.source).toBe('MECHANISM_AWARE_PARTICIPANTS');
+      expect(expressionTrace?.inputComposition).toEqual([
+        'CANONICAL_EXPRESSION',
+        'LEGACY_EXPRESSION',
+        'MECHANISM_AWARE_INPUT'
+      ]);
+    });
+
     it('does not report candidate-only when qualified and candidate expressions are mixed', () => {
       const result = buildCareerDashaAnalysis(makeInput({
         ...makeCanonicalExpressionInput(['CANDIDATE', 'QUALIFIED']),
@@ -2732,6 +2801,79 @@ describe('C9 Dasha Integration', () => {
 
       // Should resolve VENUS from participantId, not from expression mode or candidateId
       expect(result.statement).toContain('MECH_TEST_001');
+    });
+
+    it('should trace expressions attributed to planets outside the participant set', () => {
+      const natal = makeMinimalNatalAnalysis();
+
+      const expression: CareerExpressionAnalysis = Object.freeze({
+        expressions: Object.freeze([
+          Object.freeze({
+            expressionId: 'EXPR_OUTSIDE_PARTICIPANTS',
+            mode: 'EMPLOYMENT' as CareerManifestationMode,
+            direction: 'SUPPORTED' as const,
+            strength: 'STRONG' as const,
+            evidence: Object.freeze([Object.freeze({
+              id: 'EV_OUTSIDE_PARTICIPANTS',
+              mode: 'EMPLOYMENT' as CareerManifestationMode,
+              role: 'STRUCTURAL' as const,
+              statement: 'Jupiter employment evidence.',
+              weight: 1,
+              planets: Object.freeze([Planet.JUPITER]),
+              houses: Object.freeze([7])
+            })]),
+            supportingEvidenceIds: Object.freeze(['EV_OUTSIDE_PARTICIPANTS']),
+            statement: 'Jupiter employment expression.',
+            conditional: false
+          }),
+          Object.freeze({
+            expressionId: 'EXPR_INSIDE_PARTICIPANTS',
+            mode: 'LEADERSHIP' as CareerManifestationMode,
+            direction: 'SUPPORTED' as const,
+            strength: 'STRONG' as const,
+            evidence: Object.freeze([Object.freeze({
+              id: 'EV_INSIDE_PARTICIPANTS',
+              mode: 'LEADERSHIP' as CareerManifestationMode,
+              role: 'STRUCTURAL' as const,
+              statement: 'Saturn leadership evidence.',
+              weight: 1,
+              planets: Object.freeze([Planet.SATURN]),
+              houses: Object.freeze([10])
+            })]),
+            supportingEvidenceIds: Object.freeze(['EV_INSIDE_PARTICIPANTS']),
+            statement: 'Saturn leadership expression.',
+            conditional: false
+          })
+        ]),
+        analysisStatus: 'EXECUTED',
+        statement: 'Mixed participant attribution.'
+      });
+
+      const mechanismAwareInput: CareerDashaMechanismAwareInput = Object.freeze({
+        mechanismId: 'MECH_TEST_001',
+        participantIds: ['PLANET:SATURN'],
+        sourceEvidenceIds: [],
+        ruleIds: []
+      });
+
+      const input: CareerDashaIntegrationInputExtended = Object.freeze({
+        horoscope: makeHoroscopeWithDasha(),
+        natal,
+        expression,
+        mechanismAwareInput
+      });
+
+      const result = buildCareerDashaAnalysis(input);
+      const traceEntries =
+        result.hierarchy?.diagnosticTrace?.expressionTrace?.traceEntries ?? [];
+
+      expect(traceEntries).toEqual(expect.arrayContaining([
+        expect.stringContaining('EXPR_OUTSIDE_PARTICIPANTS'),
+        expect.stringContaining('outside mechanism-aware participant set')
+      ]));
+      expect(traceEntries).not.toEqual(expect.arrayContaining([
+        expect.stringContaining('EXPR_INSIDE_PARTICIPANTS')
+      ]));
     });
   });
 

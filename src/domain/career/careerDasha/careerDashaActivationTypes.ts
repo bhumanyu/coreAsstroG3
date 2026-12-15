@@ -254,11 +254,27 @@ export interface CareerDashaActivationDiagnosticTrace {
   }[];
 }
 
+/**
+ * Expression input channel that contributed to a C9 expression diagnostic
+ * trace. `source` remains the planet-resolution descriptor; `inputComposition`
+ * records which input channels were combined.
+ */
+export type CareerDashaExpressionInputChannel =
+  | 'CANONICAL_EXPRESSION'
+  | 'LEGACY_EXPRESSION'
+  | 'MECHANISM_AWARE_INPUT';
+
 export interface CareerDashaExpressionDiagnosticTrace {
   readonly source:
     | 'EXPRESSION_EVIDENCE_PLANETS'
     | 'CANONICAL_EXPRESSION_MECHANISMS'
     | 'MECHANISM_AWARE_PARTICIPANTS';
+  /**
+   * Present only when more than one expression input channel contributed
+   * (e.g. canonicalExpression together with mechanismAwareInput), so the
+   * combined input is visible without overloading `source`.
+   */
+  readonly inputComposition?: readonly CareerDashaExpressionInputChannel[];
   readonly analysisStatus: CareerDashaExpressionAnalysisStatus;
   readonly expressionCount: number;
   readonly evidenceCount: number;
