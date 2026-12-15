@@ -14,6 +14,8 @@ export const CareerEventTimelineNarrative: React.FC<{
             <p className="text-sm font-medium text-ca-text">{window.type.replaceAll('_', ' ')}</p>
             {(window.start || window.end) && <p className="text-xs text-ca-text-muted">{window.start ?? 'Start unavailable'} – {window.end ?? 'End unavailable'}</p>}
             <p className="text-sm text-ca-text-muted">{window.statement}</p>
+            <p className="text-[11px] text-ca-text-muted">{window.status} · specific event inference: {window.specificEventInference} · {window.qualificationBasis}</p>
+            {window.limitations.length > 0 && <ul className="list-disc pl-5 text-[11px] text-ca-text-muted">{window.limitations.map((limitation, index) => <li key={index}>{limitation}</li>)}</ul>}
             <p className="text-[11px] text-ca-text-muted">{window.provenance.sourceLayer} · {window.provenance.productAnalysisPath}</p>
           </li>
         ))}
