@@ -249,9 +249,9 @@ describe('career predictive report projection (PR-9)', () => {
     const analysis = createProductAnalysis({ ai: { status: 'UNAVAILABLE' } as never });
     const vm = selectCareerViewModel(analysis);
     const report = selectCareerPredictiveReportViewModel(analysis, vm);
-    expect(report.outlook.statement).toBe('The canonical Career synthesis is mixed. The available analysis contains both supportive and challenging indications and does not establish a uniformly supportive or challenging overall result.');
+    expect(report.outlook.statement).toBe('The canonical Career synthesis is supportive overall. This describes the chart assessment; it is not a guarantee of a particular career event or outcome.');
     expect(report.outlook.statement).not.toContain('Unified vocational trajectory');
-    expect(report.outlook.headline).toBe('Mixed career outlook');
+    expect(report.outlook.headline).toBe('Supportive career outlook');
     expect(report.outlook.provenance.sourceLayer).toBe('C11');
     expect(report.periods.hierarchyStatus).toBe(base.career.activation.dasha.currentActivation ?? 'UNKNOWN');
   });
