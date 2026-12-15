@@ -72,6 +72,8 @@ export interface CareerPredictiveReportViewModel {
   };
   readonly periods: {
     readonly status: string;
+    /** Canonical C9 hierarchy-level summary; never derived from individual cards. */
+    readonly hierarchyStatus: string;
     readonly items: readonly CareerPredictivePeriod[];
     readonly provenance: CareerReportProvenance;
   };
@@ -272,11 +274,21 @@ export function selectCareerPredictiveReportViewModel(
     synthesis?.dashaDirection
   );
 
+  const c11Status = analysis.career.synthesis?.finalStatus;
+  const outlookCopy: Record<string, { headline: string; statement: string }> = {
+    SUPPORTED: { headline: 'Supportive career outlook', statement: 'The canonical Career synthesis is supportive overall. This describes the chart assessment; it is not a guarantee of a particular career event or outcome.' },
+    CONDITIONALLY_SUPPORTED: { headline: 'Conditionally supportive career outlook', statement: 'The canonical Career synthesis is conditionally supportive. The conclusion remains qualified and should not be read as an assured career outcome.' },
+    MIXED: { headline: 'Mixed career outlook', statement: 'The canonical Career synthesis is mixed. The available analysis contains both supportive and challenging indications and does not establish a uniformly supportive or challenging overall result.' },
+    CHALLENGED: { headline: 'Challenging career indications', statement: 'The canonical Career synthesis is challenged. This describes the balance of chart indications; it does not by itself predict job loss, career failure, or an adverse event.' },
+    INSUFFICIENT_DATA: { headline: 'Career outlook not established', statement: 'The available canonical analysis does not contain sufficient evidence to establish an overall Career conclusion.' }
+  };
+  const resolvedOutlook = c11Status ? outlookCopy[c11Status] : undefined;
+
   return Object.freeze({
     asOf: analysis.asOf,
     outlook: Object.freeze({
-      headline: career.conclusion.headline ?? 'Career outlook is not established',
-      statement: career.conclusion.statement ?? 'The canonical career synthesis does not provide a user-facing conclusion.',
+      headline: resolvedOutlook?.headline ?? 'Career outlook not established',
+      statement: resolvedOutlook?.statement ?? 'An overall Career conclusion is not available from the supplied canonical synthesis. No integrated conclusion is inferred from partial inputs.',
       ...(analysis.career.synthesis?.finalStatus ? { finalStatus: analysis.career.synthesis.finalStatus } : {}),
       ...(analysis.career.synthesis?.finalDirection ? { finalDirection: analysis.career.synthesis.finalDirection } : {}),
       ...(analysis.career.synthesis?.finalStrength ? { finalStrength: analysis.career.synthesis.finalStrength } : {}),
@@ -304,6 +316,7 @@ export function selectCareerPredictiveReportViewModel(
     }),
     periods: Object.freeze({
       status: career.dasha.status,
+      hierarchyStatus: career.dasha.currentActivation ?? 'UNKNOWN',
       items: periods,
       provenance: DASHA_SOURCE
     }),
