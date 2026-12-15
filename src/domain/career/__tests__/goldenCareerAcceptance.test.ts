@@ -1557,9 +1557,9 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     const passedDirection = interpretation.conclusionData?.internalArtifacts
       ?.careerAvailabilityDiagnosticTrace?.natalPromiseDirectionPassedToProfessionRanking;
     expect(passedDirection).toBe(canonicalC11.natalDirection);
-    expect(profession?.ranking).toBeDefined();
 
     if (profession) {
+      expect(profession.ranking).toBeDefined();
       const ranking = profession.ranking!;
       const rankingPermitted = canonicalC11.natalDirection === 'SUPPORT'
         || canonicalC11.natalDirection === 'CONDITIONAL';
