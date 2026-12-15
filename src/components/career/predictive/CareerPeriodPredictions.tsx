@@ -86,6 +86,7 @@ export const CareerPeriodPredictions: React.FC<{
                 <p className="font-semibold text-ca-text">{period.level} · {period.planet ?? 'Planet unavailable'}</p>
                 <p className="text-sm text-ca-text-muted">{activationCopy[period.activation]}</p>
                 <p className="text-xs text-ca-text-muted">Effect: {period.effect} · Direction: {period.direction}</p>
+                <p className="text-[11px] text-ca-text-muted">{period.provenance.sourceLayer} · {period.provenance.productAnalysisPath}</p>
               </article>
             ))}
           </div>
