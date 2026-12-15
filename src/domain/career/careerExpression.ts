@@ -68,6 +68,8 @@ export interface CareerExpressionMechanismProvenance {
 }
 
 export interface CareerExpression {
+  /** Canonical C8 identity retained by the legacy adapter when available. */
+  readonly expressionId?: string;
   readonly mode: CareerManifestationMode;
   readonly direction: CareerExpressionDirection;
   readonly strength: CareerExpressionStrength;

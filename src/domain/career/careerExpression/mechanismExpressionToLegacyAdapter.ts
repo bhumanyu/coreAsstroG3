@@ -199,6 +199,7 @@ function createLegacyExpression(
   ].join(' ');
 
   return Object.freeze({
+    expressionId: candidate.expressionId,
     mode,
     direction: 'UNAVAILABLE', // Conservative: CANDIDATE status does NOT establish positive direction
     strength: 'UNAVAILABLE', // Conservative: CANDIDATE status does NOT establish strong expression
@@ -266,6 +267,7 @@ function createLegacyExpressionFromCanonical(
   ].join(' ').trim();
 
   return Object.freeze({
+    expressionId: candidate.expressionId,
     mode,
     direction,
     strength,

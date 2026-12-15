@@ -976,7 +976,7 @@ describe('C9 Dasha Integration', () => {
       }
     );
 
-    it('traces and skips expressions that reference unknown mechanism candidates', () => {
+    it('traces unknown mechanism attribution when no direct planet evidence exists', () => {
       const expressionInput = makeCanonicalExpressionInput(['CANDIDATE']);
       const canonicalExpression = Object.freeze({
         ...expressionInput.canonicalExpression,
@@ -984,7 +984,13 @@ describe('C9 Dasha Integration', () => {
         expressions: Object.freeze(expressionInput.canonicalExpression.expressions.map(item =>
           Object.freeze({
             ...item,
-            sourceMechanismIds: Object.freeze(['UNKNOWN_MECHANISM'])
+            sourceMechanismIds: Object.freeze(['UNKNOWN_MECHANISM']),
+            evidence: Object.freeze(item.evidence.map(evidence =>
+              Object.freeze({
+                ...evidence,
+                sourceMechanismId: 'UNKNOWN_MECHANISM'
+              })
+            ))
           })
         ))
       });
@@ -997,8 +1003,65 @@ describe('C9 Dasha Integration', () => {
       expect(result.md.expressionEvidenceCount ?? 0).toBe(0);
       expect(result.hierarchy?.diagnosticTrace?.expressionTrace?.traceEntries)
         .toEqual(expect.arrayContaining([
-          expect.stringContaining('unknown mechanism candidate "UNKNOWN_MECHANISM"')
+          expect.stringContaining('Unknown mechanism candidate "UNKNOWN_MECHANISM"')
         ]));
+    });
+
+    it('uses direct planet evidence while skipping an unknown mechanism attribution', () => {
+      const expressionInput = makeCanonicalExpressionInput(['CANDIDATE']);
+      const canonicalExpression = Object.freeze({
+        ...expressionInput.canonicalExpression,
+        sourceMechanismIds: Object.freeze(['UNKNOWN_MECHANISM']),
+        expressions: Object.freeze(expressionInput.canonicalExpression.expressions.map(item =>
+          Object.freeze({
+            ...item,
+            sourceMechanismIds: Object.freeze(['UNKNOWN_MECHANISM']),
+            evidence: Object.freeze(item.evidence.map(evidence =>
+              Object.freeze({
+                ...evidence,
+                sourceMechanismId: 'UNKNOWN_MECHANISM'
+              })
+            ))
+          })
+        ))
+      });
+      const adaptedLegacy = adaptMechanismExpressionToLegacy(
+        canonicalExpression,
+        expressionInput.mechanismCandidates
+      );
+      const legacyExpression: CareerExpressionAnalysis = Object.freeze({
+        ...adaptedLegacy,
+        expressions: Object.freeze(adaptedLegacy.expressions.map(item =>
+          Object.freeze({
+            ...item,
+            expressionId: 'LEGACY_DIRECT_PLANET_EXPRESSION',
+            sourceMechanismCandidateIds: Object.freeze(['UNKNOWN_MECHANISM']),
+            evidence: Object.freeze(item.evidence.map(evidence =>
+              Object.freeze({
+                ...evidence,
+                planets: Object.freeze([Planet.SATURN])
+              })
+            ))
+          })
+        ))
+      });
+      const result = buildCareerDashaAnalysis(makeInput({
+        ...expressionInput,
+        canonicalExpression,
+        expression: legacyExpression,
+        natal: makeMinimalNatalAnalysis()
+      }));
+
+      expect(result.md.expressionEvidenceCount).toBeGreaterThan(0);
+      expect(result.hierarchy?.md).not.toHaveProperty('expressionQualificationStatuses');
+      expect(result.hierarchy?.md.diagnostics)
+        .not.toContain('C9_EXPRESSION_CANDIDATE_ONLY');
+      expect(result.hierarchy?.diagnosticTrace?.expressionTrace?.traceEntries)
+        .toEqual(expect.arrayContaining([
+          expect.stringContaining('mechanism attribution skipped')
+        ]));
+      expect(result.hierarchy?.diagnosticTrace?.expressionTrace?.planetAttributionCounts)
+        .toContainEqual({ planet: Planet.SATURN, count: 1 });
     });
 
     it('traces resolved mechanism candidates that have no planetary participants', () => {
@@ -1023,7 +1086,7 @@ describe('C9 Dasha Integration', () => {
         ]));
     });
 
-    it('merges canonical and legacy expression analyses instead of discarding either', () => {
+    it('deduplicates a canonical expression and its legacy adaptation', () => {
       const expressionInput = makeCanonicalExpressionInput(['CANDIDATE']);
       const legacyExpression = adaptMechanismExpressionToLegacy(
         expressionInput.canonicalExpression,
@@ -1035,7 +1098,7 @@ describe('C9 Dasha Integration', () => {
         natal: makeMinimalNatalAnalysis()
       }));
 
-      expect(result.hierarchy?.diagnosticTrace?.expressionTrace?.expressionCount).toBe(2);
+      expect(result.hierarchy?.diagnosticTrace?.expressionTrace?.expressionCount).toBe(1);
     });
 
     it('does not report candidate-only when qualified and candidate expressions are mixed', () => {

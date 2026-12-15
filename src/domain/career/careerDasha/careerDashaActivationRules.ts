@@ -170,6 +170,10 @@ export function isSupportingQualifiedAspectFallback(
     hasQualifiedCareerAspectEligibility(planetContext);
 }
 
+/**
+ * Kept available for the pending candidate-as-absent owner decision; currently
+ * used only for the report-only C9 candidate diagnostic.
+ */
 export function hasCandidateOnlyExpressionProvenance(
   planetContext: Pick<CareerDashaPlanetContext, 'expressionQualificationStatuses'>
 ): boolean {

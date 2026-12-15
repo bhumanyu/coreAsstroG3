@@ -221,7 +221,7 @@ function resolvePlanetsForMechanismIds(
     if (!mechanism) {
       hasUnknownMechanism = true;
       traceEntries.push(
-        `Expression references unknown mechanism candidate "${mechanismId}"; expression skipped.`
+        `Unknown mechanism candidate "${mechanismId}"; mechanism attribution skipped.`
       );
       continue;
     }
@@ -418,9 +418,29 @@ function mergeCareerExpressionAnalyses(
           ? 'UNAVAILABLE'
           : undefined;
   const primaryExpression = canonical.primaryExpression ?? legacy.primaryExpression;
+  const expressionsById = new Map<string, CareerExpression>();
+  const expressions: CareerExpression[] = [];
+  for (const expression of canonical.expressions) {
+    const expressionId = expression.expressionId;
+    if (expressionId === undefined) {
+      expressions.push(expression);
+    } else if (!expressionsById.has(expressionId)) {
+      expressionsById.set(expressionId, expression);
+      expressions.push(expression);
+    }
+  }
+  for (const expression of legacy.expressions) {
+    const expressionId = expression.expressionId;
+    if (expressionId === undefined) {
+      expressions.push(expression);
+    } else if (!expressionsById.has(expressionId)) {
+      expressionsById.set(expressionId, expression);
+      expressions.push(expression);
+    }
+  }
 
   return Object.freeze({
-    expressions: Object.freeze([...canonical.expressions, ...legacy.expressions]),
+    expressions: Object.freeze(expressions),
     ...(primaryExpression ? { primaryExpression } : {}),
     statement: [canonical.statement, legacy.statement].filter(Boolean).join(' '),
     ...(analysisStatus ? { analysisStatus } : {})
@@ -467,11 +487,10 @@ function buildPlanetContexts(
         mechanismsById
       );
       traceEntries.push(...resolution.traceEntries);
-      if (resolution.hasUnknownMechanism) {
-        continue;
-      }
-      for (const planet of resolution.planets) {
-        expressionPlanets.add(planet);
+      if (!resolution.hasUnknownMechanism) {
+        for (const planet of resolution.planets) {
+          expressionPlanets.add(planet);
+        }
       }
     }
     for (const planet of expressionPlanets) {
@@ -917,11 +936,10 @@ function buildPlanetContextsFromMechanismAware(
     if (mechanismCandidates && mechanismIds.length > 0) {
       const resolution = resolvePlanetsForMechanismIds(mechanismIds, mechanismsById);
       traceEntries.push(...resolution.traceEntries);
-      if (resolution.hasUnknownMechanism) {
-        continue;
-      }
-      for (const planet of resolution.planets) {
-        expressionPlanets.add(planet);
+      if (!resolution.hasUnknownMechanism) {
+        for (const planet of resolution.planets) {
+          expressionPlanets.add(planet);
+        }
       }
     }
     for (const planet of expressionPlanets) {
