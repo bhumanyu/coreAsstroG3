@@ -111,6 +111,14 @@ const PROMISE_SOURCE: CareerReportProvenance = Object.freeze({
   sourceLayer: 'C4-C8 + C11',
   productAnalysisPath: 'career.promise + career.synthesis'
 });
+const PROMISE_ONLY_SOURCE: CareerReportProvenance = Object.freeze({
+  sourceLayer: 'C4-C8',
+  productAnalysisPath: 'career.promise'
+});
+const OUTLOOK_FALLBACK_SOURCE: CareerReportProvenance = Object.freeze({
+  sourceLayer: 'C11 unavailable; C4-C8 fallback',
+  productAnalysisPath: 'career.synthesis (unavailable) + career.promise'
+});
 const PROFESSION_SOURCE: CareerReportProvenance = Object.freeze({
   sourceLayer: 'B04',
   productAnalysisPath: 'career.profession'
@@ -268,8 +276,10 @@ export function selectCareerPredictiveReportViewModel(
       confidence: analysis.career.synthesis?.confidence ?? career.conclusion.confidence,
       confidenceProvenance: analysis.career.synthesis?.confidence
         ? OUTLOOK_SOURCE
-        : PROMISE_SOURCE,
-      provenance: OUTLOOK_SOURCE
+        : PROMISE_ONLY_SOURCE,
+      provenance: career.conclusion.integratedSynthesisAvailable
+        ? OUTLOOK_SOURCE
+        : OUTLOOK_FALLBACK_SOURCE
     }),
     promise: Object.freeze({
       ...(career.promise.headline ? { headline: career.promise.headline } : {}),
