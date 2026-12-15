@@ -293,3 +293,10 @@ npm test
 - The C9-versus-B01 naming ambiguity and C9 aggregate-versus-period-result presentation are fixed.
 - A universal typed execution/coverage/result adapter and exhaustive status matrix across every C8/B04/B05/B06/B01 section are not included in this first implementation pass. The domain status contracts are intentionally preserved separately; the audit matrix remains the acceptance reference for that additional consistency pass.
 - Exact Dasha dates are copied and regression-tested at the projection boundary; the remaining open question is exact-coordinate replay of the PDF chart and independent reconciliation with the earlier date set.
+
+
+### CI result on the current implementation head
+- GitHub Actions `CI Workflows #1448`: **failed** (`build-and-test`).
+- GitHub Actions `Release Gate #320`: **failed** (`release-gate`).
+- Attempts to retrieve both job logs returned GitHub `BlobNotFound` / HTTP 404, so the failure cause is not established.
+- These are current-head failures and block acceptance. Do not merge based on `mergeable: true`; that flag is not a test result.
