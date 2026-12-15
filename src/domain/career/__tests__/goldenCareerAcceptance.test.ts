@@ -1619,6 +1619,14 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
       const careerViewModel = selectCareerViewModel(product);
       const productCandidates = product.career.profession?.candidates ?? [];
 
+      // Ranking is a first-class B04 projection, not reconstructed by the mapper or view-model.
+      expect(product.career.profession?.ranking).toEqual(profession.ranking);
+      expect(careerViewModel.profession.ranking).toEqual(profession.ranking);
+      expect(aiFailureProduct.career.profession?.ranking).toEqual(profession.ranking);
+      expect(product.career.profession?.ranking?.policyVersion).toBe('B04-PROFESSION-RANKING-v1');
+      expect(product.career.profession?.ranking?.rankedCandidates.map(item => item.candidateId))
+        .toEqual(profession.ranking?.rankedCandidates.map(item => item.candidateId));
+
       expect(aiFailureProduct.career).toEqual(product.career);
       expect(productCandidates.map(candidate => candidate.candidateId).sort())
         .toEqual(profession.candidates.map(candidate => candidate.candidateId).sort());
