@@ -372,8 +372,15 @@ describe('CareerViewModel pure projection selectors (P-UI-04)', () => {
       }
     });
 
-    expect(selectCareerViewModel(analysis).eventTimelineDiagnostics)
+    const viewModel = selectCareerViewModel(analysis);
+    expect(viewModel.eventTimelineDiagnostics)
       .toEqual(['NO_P2_09B_SOURCE_WINDOWS_AVAILABLE']);
+    // The view model passes the B06 artifact through unchanged, including the
+    // closed guarantee/probability flags.
+    expect(viewModel.eventTimeline?.guaranteedEventsAvailable).toBe(false);
+    expect(viewModel.eventTimeline?.numericProbabilityAvailable).toBe(false);
+    expect(viewModel.eventTimeline?.observedOutcomeReportIds).toEqual([]);
+    expect(viewModel.eventTimeline?.genericWindows).toEqual([]);
   });
 
   it('2. manifestations: preserves dominantManifestations array and handles undefined', () => {

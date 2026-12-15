@@ -40,20 +40,23 @@ function challengeEvent(eventId = 'event-challenge', activationId = 'activation-
 
 function makeAxes(overrides: {
   activationConflicts?: string[];
+  activationSupport?: string[];
   riskSupport?: string[];
   riskConflicts?: string[];
+  promiseStatus?: 'AVAILABLE' | 'PARTIAL' | 'UNAVAILABLE' | 'INSUFFICIENT';
+  riskStatus?: 'AVAILABLE' | 'PARTIAL' | 'UNAVAILABLE' | 'INSUFFICIENT';
 } = {}): CareerAnalyticalAxes {
   return {
     version: 'B01-AXIS-PROJECTION-v1',
     promise: {
-      axis: 'PROMISE', status: 'AVAILABLE', result: { direction: 'SUPPORT', strength: 'STRONG' },
+      axis: 'PROMISE', status: overrides.promiseStatus ?? 'AVAILABLE', result: { direction: 'SUPPORT', strength: 'STRONG' },
       supportingEvidenceOccurrenceIds: ['natal-occ-1'], conflictingEvidenceOccurrenceIds: [],
       ruleIds: [], coverage: { status: 'COMPLETE', availableSources: ['C4_C7_NATAL'], missingSources: [], evidenceOccurrenceCount: 1 },
       confidence: { status: 'NOT_ASSESSED', reason: 'test' }, methodVersion: 'B01-AXIS-PROJECTION-v1'
     },
     activation: {
       axis: 'ACTIVATION', status: 'AVAILABLE', result: { direction: 'SUPPORT', effect: 'ACTIVATES', strength: 'STRONG', dominantLevel: 'MD' },
-      supportingEvidenceOccurrenceIds: ['dasha-occ-support'], conflictingEvidenceOccurrenceIds: overrides.activationConflicts ?? [],
+      supportingEvidenceOccurrenceIds: overrides.activationSupport ?? ['dasha-occ-support'], conflictingEvidenceOccurrenceIds: overrides.activationConflicts ?? [],
       ruleIds: [], coverage: { status: 'COMPLETE', availableSources: ['C9_DASHA_EVIDENCE'], missingSources: [], evidenceOccurrenceCount: 1 },
       confidence: { status: 'NOT_ASSESSED', reason: 'test' }, methodVersion: 'B01-AXIS-PROJECTION-v1'
     },
@@ -64,7 +67,7 @@ function makeAxes(overrides: {
       confidence: { status: 'NOT_ASSESSED', reason: 'test' }, methodVersion: 'B01-AXIS-PROJECTION-v1'
     },
     risk: {
-      axis: 'RISK', status: 'AVAILABLE', result: { assessment: 'ADVERSE_EVIDENCE_PRESENT', conflictCount: 1, nonActivationOccurrences: [] },
+      axis: 'RISK', status: overrides.riskStatus ?? 'AVAILABLE', result: { assessment: 'ADVERSE_EVIDENCE_PRESENT', conflictCount: 1, nonActivationOccurrences: [] },
       supportingEvidenceOccurrenceIds: overrides.riskSupport ?? [], conflictingEvidenceOccurrenceIds: overrides.riskConflicts ?? [],
       ruleIds: [], coverage: { status: 'COMPLETE', availableSources: ['C4_C7_NATAL', 'C9_DASHA'], missingSources: [], evidenceOccurrenceCount: 1 },
       confidence: { status: 'NOT_ASSESSED', reason: 'test' }, methodVersion: 'B01-AXIS-PROJECTION-v1'
@@ -103,7 +106,10 @@ function activationEvidence(
   };
 }
 
-function makeOutcomeCandidate(event: CareerEvent): Record<string, unknown> {
+function makeOutcomeCandidate(
+  event: CareerEvent,
+  activationOccurrenceIds: readonly string[] = ['dasha-occ-support']
+): Record<string, unknown> {
   return {
     candidateId: 'b02-' + event.eventId,
     outcomeType: 'GENERAL_CAREER_OPPORTUNITY',
@@ -116,7 +122,7 @@ function makeOutcomeCandidate(event: CareerEvent): Record<string, unknown> {
     timing: event.timing,
     supportingEvidence: {
       natalPromiseOccurrenceIds: ['natal-occ-1'],
-      activationOccurrenceIds: ['dasha-occ-support'],
+      activationOccurrenceIds: [...activationOccurrenceIds],
       candidateEventEvidenceIds: [...event.evidenceIds],
       ruleIds: [...event.ruleIds]
     },
@@ -138,6 +144,7 @@ function makeInput(params: {
   observedOutcomes?: readonly Record<string, unknown>[];
   axes?: CareerAnalyticalAxes;
   conflicts?: readonly Record<string, unknown>[];
+  synthesis?: Record<string, unknown>;
 } = {}): CareerEventTimelineInput {
   const events = params.events ?? [opportunityEvent()];
   return {
@@ -149,7 +156,8 @@ function makeInput(params: {
       finalDirection: 'SUPPORT',
       evidenceIds: ['natal-identity-1'],
       conflicts: params.conflicts ?? [],
-      natalDirection: 'SUPPORT'
+      natalDirection: 'SUPPORT',
+      ...(params.synthesis ?? {})
     } as unknown as CareerFinalSynthesisResult,
     trajectory: {
       reasoningVersion: 'P2-09A',
@@ -176,7 +184,7 @@ function makeInput(params: {
       status: 'CANDIDATES_AVAILABLE',
       candidateOutcomes: params.outcomeCandidates ?? events
         .filter(event => event.eventType === 'CAREER_OPPORTUNITY_WINDOW' || event.eventType === 'CAREER_CONDITIONAL_WINDOW')
-        .map(makeOutcomeCandidate),
+        .map(event => makeOutcomeCandidate(event)),
       observedOutcomes: params.observedOutcomes ?? [],
       diagnostics: [],
       guaranteedOutcomeAvailable: false,
@@ -310,5 +318,325 @@ describe('B06 Career Event-Specific Timeline', () => {
     const inputB = makeInput({ events: [second, first] });
 
     expect(buildCareerEventTimeline(inputA)).toEqual(buildCareerEventTimeline(inputB));
+  });
+
+  // 6B: C9 activation linkage — opportunityOutcome requires the activationId to
+  // resolve to exactly one dasha.evidence record present on BOTH
+  // axes.activation.supportingEvidenceOccurrenceIds and the B02 candidate's
+  // activationOccurrenceIds.
+  it('suppresses an opportunity window when the activation identity resolves to more than one linked C9 SUPPORT record', () => {
+    const event = opportunityEvent();
+    const result = buildCareerEventTimeline(makeInput({
+      events: [event],
+      dashaEvidence: [
+        activationEvidence('activation-support-1', 'dasha-occ-support-a', 'ACTIVATES', 'SUPPORT'),
+        activationEvidence('activation-support-1', 'dasha-occ-support-b', 'ACTIVATES', 'SUPPORT')
+      ],
+      axes: makeAxes({ activationSupport: ['dasha-occ-support-a', 'dasha-occ-support-b'] }),
+      outcomeCandidates: [makeOutcomeCandidate(event, ['dasha-occ-support-a', 'dasha-occ-support-b'])]
+    }));
+
+    expect(result.genericWindows).toEqual([]);
+    expect(result.status).toBe('PARTIAL');
+    expect(result.diagnostics).toContain('C9_ACTIVATION_IDENTITY_AMBIGUOUS');
+    expect(result.diagnostics).toContain('NO_NATAL_LINKED_GENERIC_WINDOWS_AVAILABLE');
+  });
+
+  it('suppresses an opportunity window when the linked C9 occurrence is absent from the B02 candidate activation provenance', () => {
+    const event = opportunityEvent();
+    const result = buildCareerEventTimeline(makeInput({
+      events: [event],
+      outcomeCandidates: [makeOutcomeCandidate(event, ['dasha-occ-unrelated'])]
+    }));
+
+    expect(result.genericWindows).toEqual([]);
+    // Absent linkage is distinct from ambiguous linkage: no ambiguity diagnostic.
+    expect(result.diagnostics).not.toContain('C9_ACTIVATION_IDENTITY_AMBIGUOUS');
+  });
+
+  it('suppresses an opportunity window when the linked C9 occurrence is absent from B01 activation supporting occurrences', () => {
+    const event = opportunityEvent();
+    const result = buildCareerEventTimeline(makeInput({
+      events: [event],
+      axes: makeAxes({ activationSupport: ['dasha-occ-other'] }),
+      outcomeCandidates: [makeOutcomeCandidate(event, ['dasha-occ-support'])]
+    }));
+
+    expect(result.genericWindows).toEqual([]);
+    expect(result.diagnostics).not.toContain('C9_ACTIVATION_IDENTITY_AMBIGUOUS');
+  });
+
+  it('suppresses a challenge window when the activation identity resolves to more than one matching CHALLENGES record', () => {
+    const event = challengeEvent();
+    const result = buildCareerEventTimeline(makeInput({
+      events: [event],
+      dashaEvidence: [
+        activationEvidence('activation-challenge-1', 'dasha-occ-challenge-a', 'CHALLENGES', 'CHALLENGE', ['natal-risk-identity']),
+        activationEvidence('activation-challenge-1', 'dasha-occ-challenge-b', 'CHALLENGES', 'CHALLENGE', ['natal-risk-identity'])
+      ],
+      axes: makeAxes({
+        activationConflicts: ['dasha-occ-challenge-a', 'dasha-occ-challenge-b'],
+        riskSupport: ['dasha-occ-challenge-a', 'dasha-occ-challenge-b']
+      }),
+      conflicts: [{
+        source: 'NATAL', direction: 'CHALLENGE', severity: 'HIGH',
+        evidenceIds: ['natal-risk-identity'], statement: 'Natal counter-indication fixture.'
+      }]
+    }));
+
+    expect(result.genericWindows).toEqual([]);
+    expect(result.diagnostics).toContain('C9_ACTIVATION_IDENTITY_AMBIGUOUS');
+  });
+
+  it('suppresses a challenge window when the matching C9 record has empty natalRootIds', () => {
+    const event = challengeEvent();
+    const result = buildCareerEventTimeline(makeInput({
+      events: [event],
+      dashaEvidence: [activationEvidence('activation-challenge-1', 'dasha-occ-challenge', 'CHALLENGES', 'CHALLENGE', [])],
+      axes: makeAxes({ activationConflicts: ['dasha-occ-challenge'], riskSupport: ['dasha-occ-challenge'] }),
+      conflicts: [{
+        source: 'NATAL', direction: 'CHALLENGE', severity: 'HIGH',
+        evidenceIds: ['natal-risk-identity'], statement: 'Natal counter-indication fixture.'
+      }]
+    }));
+
+    expect(result.genericWindows).toEqual([]);
+    expect(result.diagnostics).not.toContain('C9_ACTIVATION_IDENTITY_AMBIGUOUS');
+  });
+
+  it('suppresses a challenge window when the natal root is only linked to a non-NATAL or non-challenge C11 conflict', () => {
+    const event = challengeEvent();
+    const dashaEvidence = [activationEvidence('activation-challenge-1', 'dasha-occ-challenge', 'CHALLENGES', 'CHALLENGE', ['natal-risk-identity'])];
+    const axes = makeAxes({ activationConflicts: ['dasha-occ-challenge'], riskSupport: ['dasha-occ-challenge'] });
+
+    for (const conflicts of [
+      [{ source: 'DASHA', direction: 'CHALLENGE', severity: 'HIGH', evidenceIds: ['natal-risk-identity'], statement: 'fixture' }],
+      [{ source: 'NATAL', direction: 'SUPPORT', severity: 'HIGH', evidenceIds: ['natal-risk-identity'], statement: 'fixture' }],
+      [{ source: 'NATAL', direction: 'MIXED', severity: 'HIGH', evidenceIds: ['unrelated-identity'], statement: 'fixture' }]
+    ]) {
+      const result = buildCareerEventTimeline(makeInput({ events: [event], dashaEvidence, axes, conflicts }));
+      expect(result.genericWindows).toEqual([]);
+      expect(result.diagnostics).not.toContain('C9_ACTIVATION_IDENTITY_AMBIGUOUS');
+    }
+  });
+
+  // 6C: B02 separation — observedOutcomeReportIds contains only USER_REPORTED
+  // outcomes, and opportunity windows require the C11 synthesis to be in the
+  // SUPPORT/CONDITIONAL family on natal direction, final direction and status.
+  it('carries only USER_REPORTED observed outcomes into observedOutcomeReportIds', () => {
+    const result = buildCareerEventTimeline(makeInput({
+      observedOutcomes: [
+        { reportId: 'user-report-1', outcomeType: 'PROMOTION', statement: 'User reported a promotion.', source: 'USER_REPORTED' },
+        { reportId: 'chart-derived-1', outcomeType: 'PROMOTION', statement: 'Chart-derived fact must not leak.', source: 'CHART_DERIVED' }
+      ]
+    }));
+
+    expect(result.observedOutcomeReportIds).toEqual(['user-report-1']);
+    expect(result.diagnostics).toContain('OBSERVED_OUTCOMES_RETAINED_AS_EXPLICIT_B02_FACTS');
+  });
+
+  it.each([
+    ['natalDirection', { natalDirection: 'CHALLENGE' }],
+    ['natalDirection', { natalDirection: 'MIXED' }],
+    ['finalDirection', { finalDirection: 'CHALLENGE' }],
+    ['finalDirection', { finalDirection: 'NEUTRAL' }],
+    ['finalStatus', { finalStatus: 'CHALLENGED' }],
+    ['finalStatus', { finalStatus: 'INSUFFICIENT_DATA' }]
+  ])('suppresses an opportunity window when C11 %s leaves the SUPPORT/CONDITIONAL family', (_field, synthesis) => {
+    const result = buildCareerEventTimeline(makeInput({ synthesis }));
+
+    expect(result.genericWindows).toEqual([]);
+    expect(result.diagnostics).not.toContain('C9_ACTIVATION_IDENTITY_AMBIGUOUS');
+  });
+
+  it('retains an opportunity window when the C11 synthesis is in the CONDITIONAL support family', () => {
+    const result = buildCareerEventTimeline(makeInput({
+      synthesis: {
+        natalDirection: 'CONDITIONAL',
+        finalDirection: 'CONDITIONAL',
+        finalStatus: 'CONDITIONALLY_SUPPORTED'
+      }
+    }));
+
+    expect(result.genericWindows).toHaveLength(1);
+    expect(result.genericWindows[0].qualificationBasis).toBe('B02_NATAL_PROMISE_AND_LINKED_ACTIVATION');
+  });
+
+  // 6D: timing is copied verbatim from the source event, windowId ordering is
+  // deterministic, and overlapping windows are both retained.
+  it('copies window timing verbatim from the source event without inference', () => {
+    const event = opportunityEvent();
+    const result = buildCareerEventTimeline(makeInput({ events: [event] }));
+    const window = result.genericWindows[0];
+
+    expect(window.timing).toEqual(event.timing);
+    expect(window.timing).not.toBe(event.timing);
+    expect(window.timing.start).toBe('2027-01-01');
+    expect(window.timing.end).toBe('2027-12-31');
+  });
+
+  it('sorts generic windows deterministically by windowId regardless of input event order', () => {
+    const first = opportunityEvent('event-sort-b');
+    const second = opportunityEvent('event-sort-a');
+    const result = buildCareerEventTimeline(makeInput({ events: [first, second] }));
+
+    expect(result.genericWindows.map(item => item.windowId)).toEqual([
+      'B06_GENERIC_WINDOW:event-sort-a',
+      'B06_GENERIC_WINDOW:event-sort-b'
+    ]);
+  });
+
+  it('retains both windows when their source timing intervals overlap', () => {
+    const first = opportunityEvent('event-overlap-a', 'activation-support-1');
+    const second = {
+      ...opportunityEvent('event-overlap-b', 'activation-support-1'),
+      timing: { type: 'DASHA_PERIOD_WINDOW' as const, start: '2027-06-01', end: '2028-03-01' }
+    };
+    const result = buildCareerEventTimeline(makeInput({ events: [first, second] }));
+
+    expect(result.genericWindows).toHaveLength(2);
+    expect(result.genericWindows.map(item => item.timing)).toEqual([first.timing, second.timing]);
+  });
+
+  // 6E: missing/partial evidence status and diagnostics.
+  it('reports UNAVAILABLE with a no-source-windows diagnostic when events.events is empty', () => {
+    const result = buildCareerEventTimeline(makeInput({ events: [] }));
+
+    expect(result.status).toBe('UNAVAILABLE');
+    expect(result.genericWindows).toEqual([]);
+    expect(result.diagnostics).toContain('NO_P2_09B_SOURCE_WINDOWS_AVAILABLE');
+    expect(result.diagnostics).toContain('NO_NATAL_LINKED_GENERIC_WINDOWS_AVAILABLE');
+  });
+
+  it('reports PARTIAL when a retained window coexists with suppressed windows or partial axes', () => {
+    const retained = challengeEvent();
+    const suppressed = opportunityEvent('event-suppressed', 'activation-missing');
+    const result = buildCareerEventTimeline(makeInput({
+      events: [retained, suppressed],
+      dashaEvidence: [
+        activationEvidence('activation-support-1', 'dasha-occ-support', 'ACTIVATES', 'SUPPORT'),
+        activationEvidence('activation-challenge-1', 'dasha-occ-challenge', 'CHALLENGES', 'CHALLENGE', ['natal-risk-identity'])
+      ],
+      axes: makeAxes({
+        activationConflicts: ['dasha-occ-challenge'],
+        riskSupport: ['dasha-occ-challenge']
+      }),
+      conflicts: [{
+        source: 'NATAL', direction: 'CHALLENGE', severity: 'HIGH',
+        evidenceIds: ['natal-risk-identity'], statement: 'Natal counter-indication fixture.'
+      }],
+      outcomeCandidates: []
+    }));
+
+    expect(result.status).toBe('PARTIAL');
+    expect(result.genericWindows).toHaveLength(1);
+    expect(result.diagnostics).toContain('UNLINKED_OR_UNQUALIFIED_GENERIC_WINDOWS_SUPPRESSED');
+  });
+
+  it('reports PARTIAL when a natal-linked challenge window is retained under partial B01 axis coverage', () => {
+    const event = challengeEvent();
+    const result = buildCareerEventTimeline(makeInput({
+      events: [event],
+      dashaEvidence: [activationEvidence('activation-challenge-1', 'dasha-occ-challenge', 'CHALLENGES', 'CHALLENGE', ['natal-risk-identity'])],
+      axes: makeAxes({
+        activationConflicts: ['dasha-occ-challenge'],
+        riskSupport: ['dasha-occ-challenge'],
+        promiseStatus: 'PARTIAL'
+      }),
+      conflicts: [{
+        source: 'NATAL', direction: 'CHALLENGE', severity: 'HIGH',
+        evidenceIds: ['natal-risk-identity'], statement: 'Natal counter-indication fixture.'
+      }]
+    }));
+
+    expect(result.genericWindows).toHaveLength(1);
+    expect(result.status).toBe('PARTIAL');
+  });
+
+  // 6H: deterministic golden fixture covering (a) one qualified opportunity
+  // window, (b) one qualified challenge window, (c) one suppressed unlinked
+  // event, and (d) observed outcomes. Output must be invariant under input
+  // permutation.
+  function makeGoldenTimelineInput(): CareerEventTimelineInput {
+    const opportunity = opportunityEvent('golden-event-opportunity', 'activation-support-1');
+    const challenge = challengeEvent('golden-event-challenge', 'activation-challenge-1');
+    const suppressed = opportunityEvent('golden-event-suppressed', 'activation-unlinked');
+    return makeInput({
+      events: [opportunity, challenge, suppressed],
+      dashaEvidence: [
+        activationEvidence('activation-challenge-1', 'dasha-occ-challenge', 'CHALLENGES', 'CHALLENGE', ['natal-risk-identity']),
+        activationEvidence('activation-support-1', 'dasha-occ-support', 'ACTIVATES', 'SUPPORT')
+      ],
+      axes: makeAxes({
+        activationConflicts: ['dasha-occ-challenge'],
+        riskSupport: ['dasha-occ-challenge']
+      }),
+      conflicts: [
+        {
+          source: 'NATAL', direction: 'MIXED', severity: 'LOW',
+          evidenceIds: ['unrelated-natal-identity'], statement: 'Unrelated natal conflict fixture.'
+        },
+        {
+          source: 'NATAL', direction: 'CHALLENGE', severity: 'HIGH',
+          evidenceIds: ['natal-risk-identity'], statement: 'Natal counter-indication fixture.'
+        }
+      ],
+      outcomeCandidates: [makeOutcomeCandidate(opportunity)],
+      observedOutcomes: [
+        { reportId: 'golden-user-report-2', outcomeType: 'JOB_CHANGE', statement: 'User reported a job change.', source: 'USER_REPORTED' },
+        { reportId: 'golden-user-report-1', outcomeType: 'PROMOTION', statement: 'User explicitly reported a promotion.', source: 'USER_REPORTED' }
+      ]
+    });
+  }
+
+  it('golden fixture retains qualified opportunity and challenge windows, suppresses the unlinked event, and references observed outcomes', () => {
+    const result = buildCareerEventTimeline(makeGoldenTimelineInput());
+
+    expect(result.status).toBe('PARTIAL');
+    expect(result.eventCandidates).toEqual([]);
+    expect(result.genericWindows).toHaveLength(2);
+    expect(result.genericWindows.map(item => item.sourceEventId)).toEqual([
+      'golden-event-challenge',
+      'golden-event-opportunity'
+    ]);
+
+    const opportunityWindow = result.genericWindows.find(item => item.sourceEventId === 'golden-event-opportunity');
+    expect(opportunityWindow?.genericType).toBe('CAREER_OPPORTUNITY_WINDOW');
+    expect(opportunityWindow?.qualificationBasis).toBe('B02_NATAL_PROMISE_AND_LINKED_ACTIVATION');
+    expect(opportunityWindow?.specificEventInference).toBe('NOT_MADE');
+
+    const challengeWindow = result.genericWindows.find(item => item.sourceEventId === 'golden-event-challenge');
+    expect(challengeWindow?.genericType).toBe('CAREER_CHALLENGE_WINDOW');
+    expect(challengeWindow?.qualificationBasis).toBe('B01_NATAL_RISK_AND_LINKED_CHALLENGE_ACTIVATION');
+    expect(challengeWindow?.evidence.rootIdentityKeys).toEqual(['natal-risk-identity']);
+
+    expect(result.genericWindows.some(item => item.sourceEventId === 'golden-event-suppressed')).toBe(false);
+    expect(result.diagnostics).toContain('UNLINKED_OR_UNQUALIFIED_GENERIC_WINDOWS_SUPPRESSED');
+    expect(result.observedOutcomeReportIds).toEqual(['golden-user-report-1', 'golden-user-report-2']);
+    expect(result.guaranteedEventsAvailable).toBe(false);
+    expect(result.numericProbabilityAvailable).toBe(false);
+  });
+
+  it('golden fixture output is deterministic under permutation of events, dasha evidence, conflicts and observed outcomes', () => {
+    const base = makeGoldenTimelineInput();
+    const expected = buildCareerEventTimeline(base);
+
+    const reversed = <T>(items: readonly T[]): T[] => [...items].reverse();
+    const permutations: CareerEventTimelineInput[] = [
+      { ...base, events: { ...base.events, events: reversed(base.events.events) } },
+      { ...base, dasha: { ...base.dasha, evidence: reversed(base.dasha.evidence) } },
+      { ...base, finalSynthesis: { ...base.finalSynthesis, conflicts: reversed(base.finalSynthesis.conflicts) } },
+      { ...base, outcomeAnalysis: { ...base.outcomeAnalysis, observedOutcomes: reversed(base.outcomeAnalysis.observedOutcomes) } },
+      {
+        ...base,
+        events: { ...base.events, events: reversed(base.events.events) },
+        dasha: { ...base.dasha, evidence: reversed(base.dasha.evidence) },
+        outcomeAnalysis: { ...base.outcomeAnalysis, observedOutcomes: reversed(base.outcomeAnalysis.observedOutcomes) }
+      }
+    ];
+
+    for (const permutation of permutations) {
+      expect(buildCareerEventTimeline(permutation)).toEqual(expected);
+    }
   });
 });

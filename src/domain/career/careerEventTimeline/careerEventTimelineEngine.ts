@@ -90,9 +90,12 @@ function compareCodePoints(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
+const C9_ACTIVATION_IDENTITY_AMBIGUOUS = 'C9_ACTIVATION_IDENTITY_AMBIGUOUS';
+
 function isNatalLinkedChallenge(
   event: CareerEvent,
-  input: CareerEventTimelineInput
+  input: CareerEventTimelineInput,
+  diagnostics: string[]
 ): { readonly valid: boolean; readonly occurrenceIds: readonly string[]; readonly rootIds: readonly string[] } {
   if (event.eventType !== 'CAREER_CHALLENGE_WINDOW' || !event.activationId) {
     return { valid: false, occurrenceIds: [], rootIds: [] };
@@ -103,6 +106,12 @@ function isNatalLinkedChallenge(
     item.direction === 'CHALLENGE' &&
     item.provenance.natalRootIds.length > 0
   );
+  // More than one canonical C9 record claiming the same activation identity is
+  // ambiguous suppression, not absent linkage; surface it as a diagnostic.
+  if (matching.length > 1) {
+    diagnostics.push(C9_ACTIVATION_IDENTITY_AMBIGUOUS);
+    return { valid: false, occurrenceIds: [], rootIds: [] };
+  }
   if (matching.length !== 1) return { valid: false, occurrenceIds: [], rootIds: [] };
   if ((input.axes.activation.status !== 'AVAILABLE' && input.axes.activation.status !== 'PARTIAL') ||
       (input.axes.risk.status !== 'AVAILABLE' && input.axes.risk.status !== 'PARTIAL')) {
@@ -128,7 +137,8 @@ function isNatalLinkedChallenge(
 
 function opportunityOutcome(
   event: CareerEvent,
-  input: CareerEventTimelineInput
+  input: CareerEventTimelineInput,
+  diagnostics: string[]
 ): CareerOutcomeTimelineLink | undefined {
   if (event.eventType !== 'CAREER_OPPORTUNITY_WINDOW' && event.eventType !== 'CAREER_CONDITIONAL_WINDOW') return undefined;
   if (!event.activationId || !event.opportunityId) return undefined;
@@ -162,6 +172,12 @@ function opportunityOutcome(
     input.axes.activation.supportingEvidenceOccurrenceIds.includes(item.id) &&
     candidate.supportingEvidence.activationOccurrenceIds.includes(item.id)
   );
+  // More than one canonical C9 record satisfying the B02 activation link is
+  // ambiguous suppression, not absent linkage; surface it as a diagnostic.
+  if (activationRecords.length > 1) {
+    diagnostics.push(C9_ACTIVATION_IDENTITY_AMBIGUOUS);
+    return undefined;
+  }
   if (activationRecords.length !== 1) return undefined;
   const activation = activationRecords[0];
 
@@ -200,13 +216,14 @@ interface CareerOutcomeTimelineLink {
 
 function buildGenericWindow(
   event: CareerEvent,
-  input: CareerEventTimelineInput
+  input: CareerEventTimelineInput,
+  diagnostics: string[]
 ): CareerEventTimelineWindow | undefined {
   if (event.status !== 'CANDIDATE' || event.evidenceIds.length === 0 || event.ruleIds.length === 0 || !event.activationId) {
     return undefined;
   }
-  const opportunity = opportunityOutcome(event, input);
-  const challenge = isNatalLinkedChallenge(event, input);
+  const opportunity = opportunityOutcome(event, input, diagnostics);
+  const challenge = isNatalLinkedChallenge(event, input, diagnostics);
   if (!opportunity && !challenge.valid) return undefined;
   const link = opportunity ?? {
     occurrenceIds: challenge.occurrenceIds,
@@ -260,8 +277,9 @@ function validateInput(input: CareerEventTimelineInput): void {
 
 export function buildCareerEventTimeline(input: CareerEventTimelineInput): CareerEventTimelineAnalysis {
   validateInput(input);
+  const ambiguityDiagnostics: string[] = [];
   const genericWindows = input.events.events
-    .map(event => buildGenericWindow(event, input))
+    .map(event => buildGenericWindow(event, input, ambiguityDiagnostics))
     .filter((item): item is CareerEventTimelineWindow => item !== undefined)
     .sort((a, b) => compareCodePoints(a.windowId, b.windowId));
 
@@ -272,6 +290,7 @@ export function buildCareerEventTimeline(input: CareerEventTimelineInput): Caree
   ) && input.axes.risk.status === 'PARTIAL';
   const diagnostics = [
     'EVENT_SPECIFIC_TAXONOMY_NOT_VALIDATED',
+    ...ambiguityDiagnostics,
     ...(suppressedCount > 0 ? ['UNLINKED_OR_UNQUALIFIED_GENERIC_WINDOWS_SUPPRESSED'] : []),
     ...(genericWindows.length === 0 ? ['NO_NATAL_LINKED_GENERIC_WINDOWS_AVAILABLE'] : []),
     ...(sourceCount === 0 ? ['NO_P2_09B_SOURCE_WINDOWS_AVAILABLE'] : []),
@@ -291,7 +310,13 @@ export function buildCareerEventTimeline(input: CareerEventTimelineInput): Caree
     taxonomy: CAREER_EVENT_SPECIFIC_RULE_CATALOGUE,
     eventCandidates: Object.freeze([]),
     genericWindows: Object.freeze(genericWindows),
-    observedOutcomeReportIds: sortedUnique(input.outcomeAnalysis.observedOutcomes.map(item => item.reportId)),
+    // B02 already rejects non-USER_REPORTED sources; the filter is a defensive
+    // boundary so chart-derived facts can never leak into observed references.
+    observedOutcomeReportIds: sortedUnique(
+      input.outcomeAnalysis.observedOutcomes
+        .filter(item => item.source === 'USER_REPORTED')
+        .map(item => item.reportId)
+    ),
     diagnostics: sortedUnique(diagnostics),
     guaranteedEventsAvailable: false,
     numericProbabilityAvailable: false,

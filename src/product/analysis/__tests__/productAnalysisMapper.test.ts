@@ -482,9 +482,16 @@ describe('Canonical ProductAnalysis Mapper & Selectors (P-UI-02)', () => {
     expect(analysis.wealth.d2.relationship).toBe('UNAVAILABLE');
     expect(analysis.wealth.d2.statement).toContain('independent validation');
     expect(analysis.career.eventTimeline?.reasoningVersion).toBe('B06');
+    expect(analysis.career.eventTimeline?.genericWindows).toHaveLength(1);
     expect(analysis.career.eventTimeline?.genericWindows[0].specificEventInference).toBe('NOT_MADE');
     expect(analysis.career.eventTimeline?.taxonomy[0].releaseEnabled).toBe(false);
     expect(analysis.career.eventTimeline?.observedOutcomeReportIds).toEqual(['report-1']);
+    expect(analysis.career.eventTimeline?.diagnostics).toEqual(['EVENT_SPECIFIC_TAXONOMY_NOT_VALIDATED']);
+    // B06 never guarantees events or emits numeric probability; the mapper must
+    // propagate those closed flags unchanged.
+    expect(analysis.career.eventTimeline?.guaranteedEventsAvailable).toBe(false);
+    expect(analysis.career.eventTimeline?.numericProbabilityAvailable).toBe(false);
+    expect(analysis.career.eventTimeline?.eventCandidates).toEqual([]);
   });
 
   it('projects domain diagnostics into product warnings with their severity and domain', () => {

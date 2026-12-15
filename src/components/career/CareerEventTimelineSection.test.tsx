@@ -69,6 +69,23 @@ describe('CareerEventTimelineSection', () => {
     expect(screen.queryByText('PROMOTION')).not.toBeInTheDocument();
   });
 
+  it('renders generic windows, observed outcome references and diagnostics without implying specific events', () => {
+    render(<CareerEventTimelineSection eventTimeline={timeline({
+      diagnostics: ['EVENT_SPECIFIC_TAXONOMY_NOT_VALIDATED', 'C9_ACTIVATION_IDENTITY_AMBIGUOUS']
+    })} />);
+
+    expect(screen.getByRole('list', { name: 'Qualified generic career windows' })).toBeInTheDocument();
+    expect(screen.getByText(/1 explicitly user-reported outcome reference/)).toBeInTheDocument();
+    expect(screen.getByText(/user-report-1/)).toBeInTheDocument();
+    expect(screen.getByText(/These are separate from chart-derived candidate windows/)).toBeInTheDocument();
+    const diagnosticsList = screen.getByRole('list', { name: 'Career event timeline diagnostics' });
+    expect(diagnosticsList).toHaveTextContent('EVENT_SPECIFIC_TAXONOMY_NOT_VALIDATED');
+    expect(diagnosticsList).toHaveTextContent('C9_ACTIVATION_IDENTITY_AMBIGUOUS');
+    // Diagnostics and observed references never assert a specific event type.
+    expect(screen.getByText(/Event-specific inference: NOT MADE/)).toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Validated event-specific career candidates' })).not.toBeInTheDocument();
+  });
+
   it('shows an unavailable state without converting missing evidence into a negative prediction', () => {
     render(<CareerEventTimelineSection eventTimeline={timeline({
       status: 'UNAVAILABLE',

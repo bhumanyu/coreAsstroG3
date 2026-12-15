@@ -148,6 +148,7 @@ import { synthesizeCareerFinal } from './careerFinalSynthesis/careerFinalSynthes
 import * as LegacyCareerFinalSynthesis from '../careerWealth/finalSynthesis/careerFinalSynthesis';
 import * as CareerTrajectoryEngine from './careerTrajectory/careerTrajectoryEngine';
 import * as CareerEventsEngine from './careerEvents/careerEventEngine';
+import * as CareerEventTimelineEngine from './careerEventTimeline/careerEventTimelineEngine';
 import { projectCanonicalCareerC11 } from '../../ai/context/careerIntelligenceProjection';
 import {
   linkCareerEvidence,
@@ -2411,6 +2412,35 @@ describe('CareerDomainInterpreterV2', () => {
         eventsSpy.mockRestore();
         trajectorySpy.mockRestore();
         legacySpy.mockRestore();
+      }
+    });
+
+    it('feeds B06 the canonical C11 synthesis and canonical C9 Dasha analysis by reference', () => {
+      const timelineOriginal = CareerEventTimelineEngine.buildCareerEventTimeline;
+      const timelineInputs: Parameters<typeof CareerEventTimelineEngine.buildCareerEventTimeline>[0][] = [];
+      const timelineSpy = vi.spyOn(CareerEventTimelineEngine, 'buildCareerEventTimeline')
+        .mockImplementation(input => {
+          timelineInputs.push(input);
+          return timelineOriginal(input);
+        });
+
+      try {
+        const v2 = interpretCareerV2(horoscope, makeDomainOptions());
+        const internalArtifacts = v2.conclusionData?.internalArtifacts;
+
+        expect(timelineSpy).toHaveBeenCalledOnce();
+        expect(timelineInputs).toHaveLength(1);
+        const timelineInput = timelineInputs[0];
+        // B06 must consume the same canonical C11 result reference that
+        // conclusionData.canonicalCareerFinalSynthesis exposes — never a
+        // preliminary, adapted, or re-derived synthesis.
+        expect(timelineInput?.finalSynthesis).toBe(internalArtifacts?.canonicalCareerFinalSynthesis);
+        expect(timelineInput?.finalSynthesis).toBe(v2.conclusionData?.canonicalCareerFinalSynthesis);
+        // B06 must consume the canonical C9 Dasha analysis carried in
+        // internalArtifacts, preserving hierarchy and occurrence identity.
+        expect(timelineInput?.dasha).toBe(internalArtifacts?.canonicalDashaAnalysis);
+      } finally {
+        timelineSpy.mockRestore();
       }
     });
 

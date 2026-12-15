@@ -18,6 +18,20 @@ This is an intentional evidence gate, not an incomplete prediction engine. A fut
 - A05 temporal authority is not changed. B06 does not recalculate current/as-of Dasha state.
 - A07 confidence/coverage conventions are preserved. B06 emits no numeric confidence or probability.
 
+## C11 integration contract
+
+B06 is wired in `CareerDomainInterpreterV2` as a pure downstream consumer. Integration tests pin the following reference identity:
+
+- `input.finalSynthesis` must be the exact same object reference as `conclusionData.canonicalCareerFinalSynthesis` and `internalArtifacts.canonicalCareerFinalSynthesis` — the final C11 pass result, never the preliminary pass, the legacy compatibility synthesis, or a re-derived value.
+- `input.dasha` must be the exact same object reference as `internalArtifacts.canonicalDashaAnalysis`, preserving the canonical C9 hierarchy, occurrence IDs and natal root provenance.
+- `input.events`, `input.trajectory`, `input.axes` and `input.outcomeAnalysis` likewise consume the already-computed P2-09A/P2-09B/B01/B02 artifacts; B06 never recomputes them and never feeds back into C11.
+
+Opportunity/conditional windows additionally require `finalSynthesis.natalDirection`, `finalSynthesis.finalDirection` and `finalSynthesis.finalStatus` to all remain in the SUPPORT/CONDITIONAL family (`SUPPORT`/`CONDITIONAL` directions; `SUPPORTED`/`CONDITIONALLY_SUPPORTED` status). Any other C11 outcome suppresses the window.
+
+## Ambiguity diagnostics
+
+Owner-approved decision: ambiguous C9 activation linkage is surfaced, not silently dropped. When an event `activationId` resolves to more than one qualifying canonical C9 record — multiple `CHALLENGES`/`CHALLENGE` records for a challenge window, or multiple `SUPPORT` activation records satisfying the B02 candidate link for an opportunity/conditional window — B06 emits the `C9_ACTIVATION_IDENTITY_AMBIGUOUS` diagnostic alongside the standard suppression diagnostics. This distinguishes "identity exists but is ambiguous" from "no linkage exists" (`UNLINKED_OR_UNQUALIFIED_GENERIC_WINDOWS_SUPPRESSED` / `NO_NATAL_LINKED_GENERIC_WINDOWS_AVAILABLE`). Exactly-one resolution remains mandatory; ambiguity never retains a window.
+
 ## Proposed event taxonomy and evidence contract
 
 All ten types are currently `UNVALIDATED`, `releaseEnabled = false`, and produce zero event-specific candidates.
@@ -99,8 +113,9 @@ The result is attached as a sibling downstream artifact to `CareerConclusionData
 - Overlapping source windows remain distinct.
 - Distinct source event IDs remain distinct even when their semantic evidence identity lists are equal; source event identity is not deduplicated by matching evidence alone.
 - All ten taxonomy entries remain unvalidated and no specific event candidate is emitted.
-- Observed B02 facts remain separate.
-- Deterministic output under event input permutation.
+- Observed B02 facts remain separate; only `USER_REPORTED` sources are referenced.
+- Ambiguous C9 activation identity (>1 matching record) emits `C9_ACTIVATION_IDENTITY_AMBIGUOUS` and suppresses the window.
+- Deterministic output under event input permutation, including a golden fixture covering a qualified opportunity window, a qualified challenge window, a suppressed unlinked event and observed outcomes.
 - Product mapping and Career UI labels preserve the generic/specific/observed distinction.
 
 ## Non-goals and prohibited behavior
