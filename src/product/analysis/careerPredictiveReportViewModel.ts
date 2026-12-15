@@ -157,11 +157,20 @@ function buildLimitations(analysis: ProductAnalysis, career: CareerViewModel) {
   if (career.profession.ranking.status !== 'AVAILABLE') {
     items.push({ message: 'Profession-family ranking is not fully available; this is not a negative career finding.', provenance: PROFESSION_SOURCE });
   }
-  if (!career.pathwayPotential || career.pathwayPotential.status === 'UNAVAILABLE' || career.pathwayPotential.status === 'UNRESOLVED') {
+  if (!career.pathwayPotential || career.pathwayPotential.status === 'UNAVAILABLE' || career.pathwayPotential.status === 'UNRESOLVED' || career.pathwayPotential.status === 'INSUFFICIENT_DATA') {
     items.push({ message: 'Employment/service versus independent/business pathway comparison is unavailable or unresolved.', provenance: PATHWAY_SOURCE });
   }
-  if (!career.eventTimeline || career.eventTimeline.status === 'UNAVAILABLE') {
+  if (!career.eventTimeline || career.eventTimeline.status !== 'GENERIC_WINDOWS_ONLY') {
     items.push({ message: 'No qualified B06 event window is available in the supplied analysis.', provenance: EVENT_SOURCE });
+  }
+  for (const missingInput of career.profession.missingInputs) {
+    items.push({ message: `Profession analysis input unavailable: ${missingInput}.`, provenance: PROFESSION_SOURCE });
+  }
+  for (const unresolvedType of career.profession.unresolvedExpressionTypes) {
+    items.push({ message: `Profession expression type remains unresolved: ${unresolvedType}.`, provenance: PROFESSION_SOURCE });
+  }
+  if (career.d10.relationship === 'UNAVAILABLE') {
+    items.push({ message: 'D10 qualification is unavailable and has not been used to create or strengthen a natal career promise.', provenance: { sourceLayer: 'C10', productAnalysisPath: 'career.d10' } });
   }
   for (const warning of analysis.warnings ?? []) {
     if (warning.domain?.toUpperCase() === 'CAREER') {
