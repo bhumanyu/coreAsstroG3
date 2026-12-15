@@ -13,7 +13,7 @@ export const CareerUncertaintySection: React.FC<{
     <div className="grid gap-4 md:grid-cols-2">
       <div className="space-y-2">
         <h3 className="text-sm font-semibold text-ca-text">Supporting factors ({factors.supporting.length})</h3>
-        {factors.supporting.length ? <ul className="space-y-2">{factors.supporting.map(item => <li key={item.id} className="text-sm text-ca-text-muted">{item.statement}</li>)}</ul> : <p className="text-sm text-ca-text-muted">No supporting evidence is projected in the available Career evidence.</p>}
+        {factors.supporting.length ? <ul className="space-y-2">{factors.supporting.map(item => <li key={item.id} className="text-sm text-ca-text-muted">{item.statement}<span className="block text-[11px]">{item.direction} · {item.role} · {item.source} · {item.provenance.productAnalysisPath}{item.ruleId ? ` · ${item.ruleId}` : ''}</span></li>)}</ul> : <p className="text-sm text-ca-text-muted">No supporting evidence is projected in the available Career evidence.</p>}
       </div>
       <div className="space-y-2">
         <h3 className="text-sm font-semibold text-ca-text">Challenging factors ({factors.challenging.length})</h3>
