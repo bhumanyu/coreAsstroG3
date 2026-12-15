@@ -71,9 +71,11 @@ export const CareerOutcomeQualificationSection: React.FC<CareerOutcomeQualificat
                   ))}
                 </ul>
               )}
-              <p className="text-xs text-ca-text-muted">
-                {t('ui.outcomes.evidenceRefs')}: Promise [{candidate.supportingEvidence.natalPromiseOccurrenceIds.join(', ') || t('ui.axes.none')}] · Activation [{candidate.supportingEvidence.activationOccurrenceIds.join(', ') || t('ui.axes.none')}]
-              </p>
+              <details className="border-t border-ca-border pt-2 text-[11px] text-ca-text-muted">
+                <summary className="cursor-pointer">{t('ui.outcomes.technicalDetail')}</summary>
+                <p className="mt-2">{t('ui.outcomes.evidenceRefs')}: Promise [{candidate.supportingEvidence.natalPromiseOccurrenceIds.join(', ') || t('ui.axes.none')}] · Activation [{candidate.supportingEvidence.activationOccurrenceIds.join(', ') || t('ui.axes.none')}]</p>
+                <p>{t('ui.outcomes.candidateReference')}: {candidate.candidateId}</p>
+              </details>
             </li>
           ))}
         </ul>
