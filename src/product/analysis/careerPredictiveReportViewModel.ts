@@ -43,6 +43,7 @@ export interface CareerPredictiveReportViewModel {
     readonly finalDirection?: string;
     readonly finalStrength?: string;
     readonly confidence: string;
+    readonly confidenceProvenance: CareerReportProvenance;
     readonly provenance: CareerReportProvenance;
   };
   readonly promise: {
@@ -96,8 +97,8 @@ const OUTLOOK_SOURCE: CareerReportProvenance = Object.freeze({
   productAnalysisPath: 'career.synthesis'
 });
 const PROMISE_SOURCE: CareerReportProvenance = Object.freeze({
-  sourceLayer: 'C4-C8',
-  productAnalysisPath: 'career.promise'
+  sourceLayer: 'C4-C8 + C11',
+  productAnalysisPath: 'career.promise + career.synthesis'
 });
 const PROFESSION_SOURCE: CareerReportProvenance = Object.freeze({
   sourceLayer: 'B04',
@@ -226,7 +227,10 @@ export function selectCareerPredictiveReportViewModel(
       ...(analysis.career.synthesis?.finalStatus ? { finalStatus: analysis.career.synthesis.finalStatus } : {}),
       ...(analysis.career.synthesis?.finalDirection ? { finalDirection: analysis.career.synthesis.finalDirection } : {}),
       ...(analysis.career.synthesis?.finalStrength ? { finalStrength: analysis.career.synthesis.finalStrength } : {}),
-      confidence: career.conclusion.confidence,
+      confidence: analysis.career.synthesis?.confidence ?? career.conclusion.confidence,
+      confidenceProvenance: analysis.career.synthesis?.confidence
+        ? OUTLOOK_SOURCE
+        : PROMISE_SOURCE,
       provenance: OUTLOOK_SOURCE
     }),
     promise: Object.freeze({
