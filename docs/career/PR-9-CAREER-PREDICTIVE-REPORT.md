@@ -72,7 +72,7 @@ Every C9 period supplied by ProductAnalysis remains represented, including perio
 
 The report must render without an AI provider. Deterministic template strings in the report projection are the required baseline and fallback.
 
-The existing AI explanation service and provider routing may be reused only if a dedicated task/context contract can be shown to pass already concluded, section-scoped result fields without raw evidence that the model could reinterpret. The existing general/selected-period evidence-oriented AI task is not automatically suitable for this report. Do not route raw evidence into a new prompt merely to obtain prose.
+Source inspection verified that the existing `CAREER_ANALYSIS` task projects canonical C11 and profession information alongside a broader `AiContext`; the context factory also projects evidence. `LocalVedicRulesProvider` returns a deterministic structured conclusion, but its career task aggregates C11/profession and legacy context and is not a section-scoped report renderer. It therefore does not satisfy the concluded-results-only contract for per-section report copy. PR-9 uses deterministic templates as its shipped fallback and does not wire this broader task into the report. A future AI enhancement requires a dedicated section-scoped concluded-results context/task contract; reusing the current evidence-oriented task would violate this spec.
 
 - AI output is optional explanatory copy and must be checked against the section's allowed concluded fields.
 - AI errors, timeout, malformed output, provider absence or refusal fall back to deterministic template copy.
