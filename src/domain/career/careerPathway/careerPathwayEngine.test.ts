@@ -171,4 +171,108 @@ describe('B05 Career pathway comparison', () => {
     expect(result.employment.candidates.map(item => item.candidateId)).toEqual(['employment-a', 'employment-z']);
     expect(result.employment.ruleIds).toEqual(['rule-employment-a', 'rule-employment-z']);
   });
+
+  it('retains every candidate and aggregates qualification counts without promoting conditional candidates', () => {
+    const result = analyzeCareerPathways({
+      outcomeAnalysis: outcome([
+        candidate('employment-z', 'EMPLOYMENT_OR_SERVICE_OPPORTUNITY', 'CONDITIONALLY_SUPPORTED_CANDIDATE'),
+        candidate('employment-a', 'EMPLOYMENT_OR_SERVICE_OPPORTUNITY', 'SUPPORTED_CANDIDATE'),
+        candidate('business-b', 'INDEPENDENT_OR_BUSINESS_ACTIVITY', 'CONDITIONALLY_SUPPORTED_CANDIDATE'),
+        candidate('business-a', 'INDEPENDENT_OR_BUSINESS_ACTIVITY', 'SUPPORTED_CANDIDATE')
+      ])
+    });
+
+    expect(result.verdict).toBe('DUAL_POTENTIAL');
+    expect(result.employment.candidates.map(item => item.candidateId)).toEqual(['employment-a', 'employment-z']);
+    expect(result.independent.candidates.map(item => item.candidateId)).toEqual(['business-a', 'business-b']);
+    expect(result.employment).toMatchObject({
+      candidateCount: 2,
+      supportedCandidateCount: 1,
+      conditionalCandidateCount: 1,
+      status: 'SUPPORTED_CANDIDATE'
+    });
+    expect(result.independent).toMatchObject({
+      candidateCount: 2,
+      supportedCandidateCount: 1,
+      conditionalCandidateCount: 1,
+      status: 'SUPPORTED_CANDIDATE'
+    });
+  });
+
+  it('uses code-point ordering for candidate identifiers independent of input order', () => {
+    const ids = ['a', '_', 'A', 'employment-z', 'employment-a'];
+    const result = analyzeCareerPathways({
+      outcomeAnalysis: outcome(ids.map(id => candidate(id, 'EMPLOYMENT_OR_SERVICE_OPPORTUNITY')))
+    });
+
+    expect(result.employment.candidates.map(item => item.candidateId)).toEqual([
+      '_', 'A', 'a', 'employment-a', 'employment-z'
+    ]);
+  });
+
+  it('preserves source timing and counter-evidence while returning detached immutable projections', () => {
+    const source = candidate('employment-window', 'EMPLOYMENT_OR_SERVICE_OPPORTUNITY');
+    const timedCandidate: CareerOutcomeCandidate = {
+      ...source,
+      timing: {
+        type: 'DASHA_PERIOD_WINDOW',
+        start: '2027-04-01',
+        end: '2028-03-31'
+      },
+      supportingEvidence: {
+        ...source.supportingEvidence,
+        natalPromiseOccurrenceIds: ['natal-z', 'natal-a', 'natal-a'],
+        activationOccurrenceIds: ['activation-b']
+      },
+      counterIndications: {
+        ...source.counterIndications,
+        severity: 'HIGH',
+        evidenceOccurrenceIds: ['counter-z', 'counter-a', 'counter-a']
+      }
+    };
+    const result = analyzeCareerPathways({
+      outcomeAnalysis: outcome([timedCandidate])
+    });
+    const projected = result.employment.candidates[0];
+
+    expect(projected?.timing).toEqual({ type: 'DASHA_PERIOD_WINDOW', start: '2027-04-01', end: '2028-03-31' });
+    expect(projected?.timing).not.toBe(timedCandidate.timing);
+    expect(Object.isFrozen(projected?.timing)).toBe(true);
+    expect(projected?.supportingEvidenceOccurrenceIds).toEqual([
+      'activation-b', 'natal-a', 'natal-z'
+    ]);
+    expect(projected?.counterEvidenceOccurrenceIds).toEqual(['counter-a', 'counter-z']);
+    expect(projected?.counterIndicationSeverity).toBe('HIGH');
+    expect(timedCandidate.timing).toEqual({ type: 'DASHA_PERIOD_WINDOW', start: '2027-04-01', end: '2028-03-31' });
+  });
+
+  it.each(['PARTIAL', 'CONDITIONAL'] as const)(
+    'retains B02 %s status as partial even when both modes have supported candidates',
+    sourceStatus => {
+      const result = analyzeCareerPathways({
+        outcomeAnalysis: outcome([
+          candidate('employment-1', 'EMPLOYMENT_OR_SERVICE_OPPORTUNITY'),
+          candidate('business-1', 'INDEPENDENT_OR_BUSINESS_ACTIVITY')
+        ], sourceStatus)
+      });
+
+      expect(result.verdict).toBe('DUAL_POTENTIAL');
+      expect(result.status).toBe('PARTIAL');
+    }
+  );
+
+  it('produces identical complete projections for permutations of the same B02 candidate set', () => {
+    const candidates = [
+      candidate('employment-z', 'EMPLOYMENT_OR_SERVICE_OPPORTUNITY'),
+      candidate('business-b', 'INDEPENDENT_OR_BUSINESS_ACTIVITY', 'CONDITIONALLY_SUPPORTED_CANDIDATE'),
+      candidate('employment-a', 'EMPLOYMENT_OR_SERVICE_OPPORTUNITY'),
+      candidate('business-a', 'INDEPENDENT_OR_BUSINESS_ACTIVITY')
+    ];
+
+    const forward = analyzeCareerPathways({ outcomeAnalysis: outcome(candidates) });
+    const reverse = analyzeCareerPathways({ outcomeAnalysis: outcome([...candidates].reverse()) });
+
+    expect(reverse).toEqual(forward);
+  });
+
 });
