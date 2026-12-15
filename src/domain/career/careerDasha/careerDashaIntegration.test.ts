@@ -1015,53 +1015,35 @@ describe('C9 Dasha Integration', () => {
         expressions: Object.freeze(expressionInput.canonicalExpression.expressions.map(item =>
           Object.freeze({
             ...item,
-            sourceMechanismIds: Object.freeze(['UNKNOWN_MECHANISM']),
-            evidence: Object.freeze(item.evidence.map(evidence =>
-              Object.freeze({
-                ...evidence,
-                sourceMechanismId: 'UNKNOWN_MECHANISM'
-              })
-            ))
-          })
-        ))
-      });
-      const adaptedLegacy = adaptMechanismExpressionToLegacy(
-        canonicalExpression,
-        expressionInput.mechanismCandidates
-      );
-      const legacyExpression: CareerExpressionAnalysis = Object.freeze({
-        ...adaptedLegacy,
-        expressions: Object.freeze(adaptedLegacy.expressions.map(item =>
-          Object.freeze({
-            ...item,
-            expressionId: 'LEGACY_DIRECT_PLANET_EXPRESSION',
-            sourceMechanismCandidateIds: Object.freeze(['UNKNOWN_MECHANISM']),
-            evidence: Object.freeze(item.evidence.map(evidence =>
-              Object.freeze({
-                ...evidence,
-                planets: Object.freeze([Planet.SATURN])
-              })
-            ))
+            sourceMechanismIds: Object.freeze(['UNKNOWN_MECHANISM'])
           })
         ))
       });
       const result = buildCareerDashaAnalysis(makeInput({
         ...expressionInput,
         canonicalExpression,
-        expression: legacyExpression,
         natal: makeMinimalNatalAnalysis()
       }));
 
       expect(result.md.expressionEvidenceCount).toBeGreaterThan(0);
-      expect(result.hierarchy?.md).not.toHaveProperty('expressionQualificationStatuses');
-      expect(result.hierarchy?.md.diagnostics)
-        .not.toContain('C9_EXPRESSION_CANDIDATE_ONLY');
+      expect(result.hierarchy?.md.expressionQualificationStatuses).toEqual([
+        { expressionId: 'EXPR_SATURN_RESEARCH_1', qualificationStatus: 'CANDIDATE' }
+      ]);
+      expect(result.hierarchy?.md.diagnostics).toContain('C9_EXPRESSION_CANDIDATE_ONLY');
       expect(result.hierarchy?.diagnosticTrace?.expressionTrace?.traceEntries)
         .toEqual(expect.arrayContaining([
           expect.stringContaining('mechanism attribution skipped')
         ]));
       expect(result.hierarchy?.diagnosticTrace?.expressionTrace?.planetAttributionCounts)
         .toContainEqual({ planet: Planet.SATURN, count: 1 });
+      const attributedEvidence = result.evidence.find(
+        item => item.provenance.expressionQualificationStatuses?.length
+      );
+      expect(attributedEvidence?.provenance.expressionQualificationStatuses).toEqual([
+        { expressionId: 'EXPR_SATURN_RESEARCH_1', qualificationStatus: 'CANDIDATE' }
+      ]);
+      expect(attributedEvidence?.provenance.expressionQualificationStatuses)
+        .not.toContainEqual(expect.objectContaining({ qualificationStatus: 'QUALIFIED' }));
     });
 
     it('traces resolved mechanism candidates that have no planetary participants', () => {

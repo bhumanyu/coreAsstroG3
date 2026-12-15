@@ -249,6 +249,7 @@ function resolvePlanetsForMechanismIds(
 function buildExpressionQualificationStatusesByPlanet(
   canonicalExpression: CareerExpressionCanonicalResult | undefined,
   mechanismCandidates: readonly CareerMechanismCandidate[] | undefined,
+  adaptedExpression: CareerExpressionAnalysis | undefined,
   traceEntries: string[]
 ): ReadonlyMap<Planet, readonly CareerDashaExpressionQualificationProvenance[]> {
   if (!canonicalExpression) {
@@ -276,10 +277,15 @@ function buildExpressionQualificationStatusesByPlanet(
       mechanismsById
     );
     traceEntries.push(...resolution.traceEntries);
-    if (resolution.hasUnknownMechanism) {
-      continue;
-    }
-    for (const planet of resolution.planets) {
+    const directlyAttributedPlanets = new Set(
+      (adaptedExpression?.expressions ?? [])
+        .filter(item => item.expressionId === expression.expressionId)
+        .flatMap(item => item.evidence.flatMap(evidence => evidence.planets))
+    );
+    const attributedPlanets = resolution.hasUnknownMechanism
+      ? Array.from(directlyAttributedPlanets)
+      : [...resolution.planets, ...directlyAttributedPlanets];
+    for (const planet of new Set(attributedPlanets)) {
       const statuses = statusesByPlanet.get(planet) ?? new Map();
       statuses.set(expression.expressionId, status);
       statusesByPlanet.set(planet, statuses);
@@ -636,13 +642,6 @@ function buildCareerDashaActivationContext(
   if (input.canonicalExpression && !input.mechanismCandidates) {
     throw new Error('mechanismCandidates are required with canonicalExpression.');
   }
-  const expressionTraceEntries: string[] = [];
-  const expressionQualificationStatusesByPlanet =
-    buildExpressionQualificationStatusesByPlanet(
-      input.canonicalExpression,
-      input.mechanismCandidates,
-      expressionTraceEntries
-    );
   let canonicalExpressionAnalysis: CareerExpressionAnalysis | undefined;
   if (input.canonicalExpression && input.mechanismCandidates) {
     canonicalExpressionAnalysis = adaptMechanismExpressionToLegacy(
@@ -659,6 +658,14 @@ function buildCareerDashaActivationContext(
     canonicalExpressionAnalysis,
     input.expression
   );
+  const expressionTraceEntries: string[] = [];
+  const expressionQualificationStatusesByPlanet =
+    buildExpressionQualificationStatusesByPlanet(
+      input.canonicalExpression,
+      input.mechanismCandidates,
+      expression,
+      expressionTraceEntries
+    );
 
   // Use timing override if provided, otherwise extract from current Dasha
   let mdTiming: CareerDashaTiming;
