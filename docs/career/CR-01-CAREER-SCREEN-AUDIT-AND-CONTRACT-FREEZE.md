@@ -230,3 +230,58 @@ Browser acceptance must also be run against the exact final PR head. A passing u
 - B06 specific event taxonomy remains disabled until event-specific rules and fixtures are validated.
 - No new job suitability, employability, salary, financial readiness, preference, or recommendation inference is introduced.
 - No astrology calculation correction is made solely to align with previously discussed dates; CR-04 must establish the canonical inputs and trace first.
+
+
+## 10. CR-02 to CR-04 implementation record on `feat/career-screen-cr01-cr04`
+
+The following presentation changes have been made after the CR-01 freeze:
+
+### CR-02 — Customer-facing interpretation
+- Predictive outlook headline and paragraph are now deterministic copy selected from the canonical C11 `finalStatus`; no new astrology inference is performed.
+- The primary outlook no longer prints the diagnostic C11 sentence, nor repeats the full foundation/Dasha/confidence summary.
+- Canonical status, direction, strength and provenance remain available in an expandable analytical detail.
+- Natal promise is summarized by strength/confidence; its full repetitive statement is not shown as another primary paragraph.
+- B04 no-candidate state now explicitly says no profession family is established and does not imply absent potential or unsuitability.
+- B05 `NO_MODE_CANDIDATE` is shown as one inconclusive comparison, not as a verdict that either pathway is unsuitable.
+- Evidence occurrence IDs, rule IDs and source-layer paths were moved into expandable technical details; no evidence records were removed.
+- B06 no-window state is simplified and explicitly avoids event inference from Dasha alone.
+
+### CR-03 — Cross-section status semantics
+- Career Journey tile label changed from “Activation & timing” to “Dasha analysis”.
+- Its description explicitly says this tile reports C9 Dasha-period analysis availability and is separate from the B01 Activation axis.
+- C8 expression execution, B04 profession-family output, B05 pathway comparison, B06 timeline, and B01 axes retain their own status contracts; no domain enums were normalized or overwritten.
+- C9 hierarchy summary is now projected separately from individual period assessments. The UI can therefore state that the aggregate is UNKNOWN while the supplied MD/AD/PD records have explicit results, without synthesizing a new aggregate.
+
+### CR-04 — Dasha presentation and date audit
+- Predictive report now identifies MD → AD → PD as one nested Vimshottari hierarchy; interval-based “Current” badges are explicitly described as interval labels, not independent predictions.
+- Each period card uses customer-readable direction and role labels; canonical effect, raw direction, role, evidence count and provenance are expandable.
+- C9 hierarchy-level status is displayed separately from each period effect. UNKNOWN is not overwritten by period-level DOES_NOT_ACTIVATE.
+- Five-year filtering remains presentation-only and period dates are copied from ProductAnalysis.
+
+#### Date provenance trace established
+- The Career predictive report reads periods from `career.activation.dasha.periods` through `selectCareerViewModel`.
+- `mapCareer()` in `src/product/analysis/productAnalysisMapper.ts` builds the Career activation period collection from `detail.timing` using `mapDashaPeriods()`.
+- `mapDashaPeriods()` copies each supplied MD/AD/PD start and end field verbatim; the mapper does not recalculate Vimshottari boundaries.
+- The Career report's `isCurrent` and five-year filtering are presentation checks over those copied interval values.
+
+#### Date verification limitation
+The supplied PDF does not expose the full birth date/time, birthplace coordinates, timezone, ayanamsa, or a serialized ProductAnalysis/horoscope input. It shows only chart summary signs/nakshatra and the generated Dasha interval values. Therefore the comparison against the previously discussed Jupiter MD / Jupiter–Mercury dates cannot establish that the PDF and the earlier reference used identical input and calculation settings.
+
+**CR-04 date-integrity gate remains OPEN.** To certify the dates, the exact chart JSON/ProductAnalysis used to generate this PDF must be replayed through the canonical chart and Vimshottari pipeline, and the output compared at exact instants. No date or calculation code was changed. This is intentional: a presentation PR must not alter canonical Dasha dates without a demonstrated engine defect and separate approval.
+
+## 11. Verification state
+
+Repository writes were made through GitHub's contents API on branch `feat/career-screen-cr01-cr04`. The current branch has not been executed in a local checkout in this environment.
+
+**Not yet verified:** Vitest suites, TypeScript, lint, production build, PDF export, browser acceptance, exact Dasha replay. No test pass is claimed.
+
+Required commands on the exact branch head:
+```bash
+npx vitest run src/product/analysis/__tests__/careerPredictiveReportViewModel.test.ts
+npx vitest run src/components/career/predictive
+npx vitest run src/pages/__tests__/CareerPage.test.tsx
+npx vitest run src/domain/career/careerDasha
+npx tsc --noEmit
+npm run lint
+npm test
+```
