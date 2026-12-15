@@ -106,8 +106,8 @@ describe('career predictive report projection (PR-9)', () => {
               level: 'AD' as const,
               planet: 'Saturn',
               role: 'MODIFIER' as const,
-              direction: 'UNAVAILABLE' as const,
-              effect: 'INSUFFICIENT_DATA' as const,
+              direction: 'SUPPORT' as const,
+              effect: 'UNKNOWN' as const,
               evidenceIds: []
             }]
           }
