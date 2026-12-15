@@ -265,9 +265,11 @@ The following presentation changes have been made after the CR-01 freeze:
 - The Career report's `isCurrent` and five-year filtering are presentation checks over those copied interval values.
 
 #### Date verification limitation
-The supplied PDF does not expose the full birth date/time, birthplace coordinates, timezone, ayanamsa, or a serialized ProductAnalysis/horoscope input. It shows only chart summary signs/nakshatra and the generated Dasha interval values. Therefore the comparison against the previously discussed Jupiter MD / Jupiter–Mercury dates cannot establish that the PDF and the earlier reference used identical input and calculation settings.
+The PDF does expose the birth identity on page 12: Vaishali, Bihar, India; 8 May 1988, 9:30 AM IST; Lahiri ayanamsa. It does not expose the exact latitude/longitude or the serialized ProductAnalysis/horoscope object used for that browser session. The repository's `careerGoldenBaseline.ts` and C9 reconciliation snapshot contain the same Jupiter MD boundary (`2021-07-23T23:45:01.237Z`) and Mercury AD boundary (`2026-03-24T11:45:01.237Z`) shown in the PDF. This demonstrates that the PDF dates are reproducible in committed regression data, but those fixtures are repository baselines, not an independent ephemeris validation for the exact exported chart.
 
-**CR-04 date-integrity gate remains OPEN.** To certify the dates, the exact chart JSON/ProductAnalysis used to generate this PDF must be replayed through the canonical chart and Vimshottari pipeline, and the output compared at exact instants. No date or calculation code was changed. This is intentional: a presentation PR must not alter canonical Dasha dates without a demonstrated engine defect and separate approval.
+The earlier dates supplied in conversation (Jupiter MD 2021-11-07 and Jupiter–Mercury 2026-03-28) remain different. The repository's `DASHA-GOLDEN-MOON-VERIFICATION.md` records the Swiss Ephemeris Moon longitude and explains that a revised Moon balance changes downstream Dasha boundaries; it does not by itself establish that the earlier user-supplied dates used identical coordinates and calculation settings.
+
+**CR-04 date-integrity gate remains OPEN, but the source trace is narrowed.** The PDF birth date/time/place/ayanamsa are now known, and the PDF MD/AD values match committed golden regression values. To close the gate, replay the exact Vaishali chart input (including exact coordinates) through the canonical chart and Vimshottari pipeline and compare all MD/AD/PD boundaries at exact instants. No date or calculation code was changed; this is intentional until a demonstrated engine defect and separate approval exist.
 
 ## 11. Verification state
 
@@ -285,3 +287,9 @@ npx tsc --noEmit
 npm run lint
 npm test
 ```
+
+
+### CR-03/CR-04 completion boundary
+- The C9-versus-B01 naming ambiguity and C9 aggregate-versus-period-result presentation are fixed.
+- A universal typed execution/coverage/result adapter and exhaustive status matrix across every C8/B04/B05/B06/B01 section are not included in this first implementation pass. The domain status contracts are intentionally preserved separately; the audit matrix remains the acceptance reference for that additional consistency pass.
+- Exact Dasha dates are copied and regression-tested at the projection boundary; the remaining open question is exact-coordinate replay of the PDF chart and independent reconciliation with the earlier date set.
