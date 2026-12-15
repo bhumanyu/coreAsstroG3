@@ -98,3 +98,75 @@ The ranking is projected through `CareerProductAnalysis.profession.ranking` and 
 - source-mechanism bridge qualifies only the matching D1 candidate;
 - input permutation stability;
 - no direct planet-to-job-title inference remains covered by the existing profession engine boundary test.
+
+
+## PR-8 — Production integration acceptance hardening
+
+PR-8 does not add a second profession engine, ranking policy, candidate taxonomy, mapper, or UI component. It verifies the existing B04 production path and its authority boundaries.
+
+### First production gate assertion
+
+The golden production test invokes `interpretCareerV2` and compares
+`internalArtifacts.careerAvailabilityDiagnosticTrace.natalPromiseDirectionPassedToProfessionRanking`
+with the exact `canonicalCareerFinalSynthesis.natalDirection` object value.
+
+Candidate generation and ranking eligibility are asserted separately:
+
+- A generated profession candidate may remain visible when C11 does not permit ranking.
+- Only C11 `SUPPORT` or `CONDITIONAL` permits ranked output.
+- `MIXED` must produce `UNAVAILABLE` ranking with
+  `D1_NATAL_PROMISE_MIXED_CONTESTED`.
+- Other non-permitted directions must produce `UNAVAILABLE` ranking with
+  `D1_NATAL_PROMISE_NOT_ESTABLISHED`.
+- When C11 permits ranking but there are no profession candidates, the engine's
+  `NO_PROFESSION_FAMILY_CANDIDATES_AVAILABLE` diagnostic is distinct from a D1 gate failure.
+
+### Production projection acceptance
+
+The production acceptance test verifies that the B04 ranking is preserved without
+recalculation through:
+
+`interpretCareerV2 → CareerProfessionAnalysis → ProductAnalysis → CareerProfessionViewModel`.
+
+It compares the complete ranking projection, including policy version, rank,
+score contributions, confidence, D10 qualification state, evidence coverage,
+counter-evidence, and alternative explanations. Candidate provenance is checked
+against the producer output. An AI explanation failure must not change the
+deterministic profession ranking.
+
+### Failure semantics
+
+The interpreter failure test verifies that a thrown profession-engine error is
+converted into `conclusionData.professionAnalysisFailure`, leaves
+`careerProfessionAnalysis` absent, and does not alter canonical C11 or the
+user-facing Career conclusion. The failure is not asserted by expecting an
+uncaught exception.
+
+### Acceptance commands
+
+```bash
+npx vitest run src/domain/career/__tests__/goldenCareerAcceptance.test.ts
+npx vitest run src/domain/career/CareerDomainInterpreterV2.test.ts
+npx vitest run src/domain/career/careerProfession
+npx vitest run src/domain/career/__tests__/golden/careerBoundaryAcceptance.test.ts
+npx vitest run src/product/analysis/__tests__/productAnalysisMapper.test.ts
+npx vitest run src/components/career/CareerProfessionStatusSection.test.tsx
+npx vitest run src/pages/__tests__/CareerPage.test.tsx
+npx tsc --noEmit
+npm run lint
+```
+
+A passing fixture verifies the production contract for that fixture; it does not
+establish independent predictive validity, market employability, a specific job
+title, or release readiness. Exact-SHA CI and applicable browser acceptance remain
+separate release gates.
+
+### Explicit acceptance limitation
+
+The existing G12 production fixture is the standard canonical chart; the current
+acceptance audit records its actual C11 natal direction as `MIXED`. It therefore
+proves the production D1-gate rejection path, not a non-empty ranked-candidate
+production path. A positive end-to-end ranking acceptance remains **BLOCKED**
+until an approved golden chart produces C11 `SUPPORT` or `CONDITIONAL` and
+real, fully linked profession candidates. PR-8 does not manufacture a candidate
+or override C11 in order to claim this acceptance.

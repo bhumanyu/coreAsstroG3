@@ -1551,6 +1551,37 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     expect(Boolean(profession)).not.toBe(Boolean(failure));
     expect(interpretation.conclusionData?.canonicalCareerFinalSynthesis).toBe(canonicalC11);
 
+    // PR-8: prove the production interpreter passes the authoritative C11 D1 direction
+    // into B04. Candidate generation and ranking eligibility are separate contracts:
+    // a candidate may remain visible while C11 correctly blocks ranked output.
+    const passedDirection = interpretation.conclusionData?.internalArtifacts
+      ?.careerAvailabilityDiagnosticTrace?.natalPromiseDirectionPassedToProfessionRanking;
+    expect(passedDirection).toBe(canonicalC11.natalDirection);
+
+    if (profession) {
+      expect(profession.ranking).toBeDefined();
+      const ranking = profession.ranking!;
+      const rankingPermitted = canonicalC11.natalDirection === 'SUPPORT'
+        || canonicalC11.natalDirection === 'CONDITIONAL';
+      if (rankingPermitted) {
+        expect(ranking.diagnostics).not.toContain('D1_PROMISE_DIRECTION_NOT_PROVIDED');
+        expect(ranking.diagnostics).not.toContain('D1_NATAL_PROMISE_MIXED_CONTESTED');
+        expect(ranking.diagnostics).not.toContain('D1_NATAL_PROMISE_NOT_ESTABLISHED');
+        // No candidate is not a D1-gate failure; the engine reports that state separately.
+        if (profession.candidates.length === 0) {
+          expect(ranking.diagnostics).toContain('NO_PROFESSION_FAMILY_CANDIDATES_AVAILABLE');
+        }
+      } else {
+        expect(ranking.status).toBe('UNAVAILABLE');
+        expect(ranking.rankedCandidates).toEqual([]);
+        expect(ranking.diagnostics).toContain(
+          canonicalC11.natalDirection === 'MIXED'
+            ? 'D1_NATAL_PROMISE_MIXED_CONTESTED'
+            : 'D1_NATAL_PROMISE_NOT_ESTABLISHED'
+        );
+      }
+    }
+
     if (profession) {
       const wealth = interpretWealthV2(result.horoscope, result.domainOptions);
       const lifeAnalysis = buildLifeAnalysis([interpretation, wealth]);
@@ -1587,6 +1618,14 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
       });
       const careerViewModel = selectCareerViewModel(product);
       const productCandidates = product.career.profession?.candidates ?? [];
+
+      // Ranking is a first-class B04 projection, not reconstructed by the mapper or view-model.
+      expect(product.career.profession?.ranking).toEqual(profession.ranking);
+      expect(careerViewModel.profession.ranking).toEqual(profession.ranking);
+      expect(aiFailureProduct.career.profession?.ranking).toEqual(profession.ranking);
+      expect(product.career.profession?.ranking?.policyVersion).toBe('B04-PROFESSION-RANKING-v1');
+      expect(product.career.profession?.ranking?.rankedCandidates.map(item => item.candidateId))
+        .toEqual(profession.ranking?.rankedCandidates.map(item => item.candidateId));
 
       expect(aiFailureProduct.career).toEqual(product.career);
       expect(productCandidates.map(candidate => candidate.candidateId).sort())
