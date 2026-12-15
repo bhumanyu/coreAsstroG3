@@ -1898,3 +1898,35 @@ describe('resolveCareerD10Qualification', () => {
     });
   });
 });
+
+describe('B03-PR4 4G: NEUTRAL-branch reachability boundary', () => {
+  const reachableContext: CareerD10Context = {
+    natalDirection: 'SUPPORT',
+    natalStrength: 'STRONG',
+    natalPrimarySupport: 5,
+    natalPrimaryChallenge: 0,
+    d10Available: true,
+    d10Houses: [{ house: 10, role: 'PRIMARY', occupied: true, lord: Planet.SUN, lordCondition: 'STRONG', tenants: [], tenantConditions: [] }],
+    d10Planets: [{ planet: Planet.SUN, condition: 'STRONG', d10House: 10, natalHouse: 1, relatedHouses: [10] }],
+    expressions: emptyExpressions
+  };
+
+  it('NEUTRAL natal branches in resolveD10Effect/qualifyNatalCareerWithD10 are helper-level only and unreachable via the production resolver', () => {
+    // Helper-level contract (documented owner decision, see careerD10QualificationRules.ts):
+    // the NEUTRAL natal-direction branches exist for direct helper callers only.
+    expect(resolveD10Effect('NEUTRAL', 'SUPPORT', reachableContext)).toBe('QUALIFIES');
+    expect(resolveD10Effect('NEUTRAL', 'CHALLENGE', reachableContext)).toBe('CONFLICTS');
+
+    // Production reachability boundary: hasNatalCareerPromise rejects NEUTRAL before
+    // resolveD10Effect or qualifyNatalCareerWithD10 are ever invoked.
+    const productionResult = resolveCareerD10Qualification({
+      ...reachableContext,
+      natalDirection: 'NEUTRAL',
+      natalStrength: 'UNDETERMINED'
+    });
+    expect(productionResult.d10Effect).toBe('INSUFFICIENT_DATA');
+    expect(productionResult.d10Direction).toBe('UNDETERMINED');
+    expect(productionResult.qualifiedDirection).toBe('UNDETERMINED');
+    expect(productionResult.natalPromisePreserved).toBe(true);
+  });
+});

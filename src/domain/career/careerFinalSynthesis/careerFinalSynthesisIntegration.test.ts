@@ -1781,3 +1781,135 @@ describe('B03 D1/D10 hierarchy acceptance at C11 boundary', () => {
     expect(JSON.stringify(buildCareerFinalAnalysis(input))).toBe(JSON.stringify(buildCareerFinalAnalysis(input)));
   });
 });
+
+describe('B03-PR4 4F: C11 D1-authority hardening', () => {
+  it('F1: D10 SUPPORT/VERY_STRONG does not promote natal SUPPORT/STRONG strength', () => {
+    const result = buildCareerFinalAnalysis(makeInput({
+      natal: makeMinimalNatal('SUPPORT', 'STRONG'),
+      d10: makeMinimalD10('SUPPORT', 'VERY_STRONG')
+    }));
+
+    expect(result.natalDirection).toBe('SUPPORT');
+    expect(result.natalStrength).toBe('STRONG');
+    expect(result.finalStatus).toBe('SUPPORTED');
+    expect(result.finalStrength).toBe('STRONG');
+  });
+
+  it('F2: D10 SUPPORT/VERY_STRONG does not promote natal SUPPORT/WEAK strength', () => {
+    const result = buildCareerFinalAnalysis(makeInput({
+      natal: makeMinimalNatal('SUPPORT', 'WEAK'),
+      d10: makeMinimalD10('SUPPORT', 'VERY_STRONG')
+    }));
+
+    expect(result.natalDirection).toBe('SUPPORT');
+    expect(result.natalStrength).toBe('WEAK');
+    expect(result.finalStatus).toBe('SUPPORTED');
+    expect(result.finalStrength).toBe('WEAK');
+  });
+
+  it('F3: D10 SUPPORT cannot reverse a natal CHALLENGE promise', () => {
+    const result = buildCareerFinalAnalysis(makeInput({
+      natal: makeMinimalNatal('CHALLENGE', 'MODERATE'),
+      d10: makeMinimalD10('SUPPORT', 'VERY_STRONG')
+    }));
+
+    expect(result.natalDirection).toBe('CHALLENGE');
+    expect(result.finalStatus).toBe('CHALLENGED');
+    expect(result.finalDirection).toBe('CHALLENGE');
+    expect(result.finalStrength).not.toBe('VERY_STRONG');
+  });
+
+  it('F4: strong D10 challenge + conditional expression yields CONDITIONALLY_SUPPORTED with natal preserved', () => {
+    const conditionalExpression: CareerExpression = Object.freeze({
+      mode: 'LEADERSHIP',
+      direction: 'CONDITIONAL',
+      strength: 'STRONG',
+      evidence: Object.freeze([]),
+      supportingEvidenceIds: Object.freeze(['cond-1']),
+      statement: 'Conditional leadership.',
+      conditional: true
+    });
+
+    const result = buildCareerFinalAnalysis(makeInput({
+      natal: makeMinimalNatal('SUPPORT', 'STRONG'),
+      expression: makeMinimalExpression([conditionalExpression]),
+      d10: Object.freeze({
+        ...makeMinimalD10('CHALLENGE', 'STRONG'),
+        d10Effect: 'WEAKENS' as const
+      })
+    }));
+
+    expect(result.natalDirection).toBe('SUPPORT');
+    expect(result.natalStrength).toBe('STRONG');
+    expect(result.finalStatus).toBe('CONDITIONALLY_SUPPORTED');
+  });
+
+  it('F5: missing D10 contributes PARTIAL confidence coverage and no D10 conflict', () => {
+    const result = buildCareerFinalAnalysis(makeInput({
+      natal: makeMinimalNatal('SUPPORT', 'STRONG'),
+      dasha: makeMinimalDasha('UNAVAILABLE'),
+      d10: Object.freeze({
+        ...makeMinimalD10('UNAVAILABLE', 'UNDETERMINED'),
+        availability: 'UNAVAILABLE' as const,
+        d10Effect: 'UNAVAILABLE' as const,
+        relationship: 'UNAVAILABLE' as const
+      })
+    }));
+
+    expect(result.finalStatus).toBe('SUPPORTED');
+    expect(result.confidenceCoverage.status).toBe('PARTIAL');
+    expect(result.confidenceCoverage.missingSupportingLayers).toContain('D10');
+    expect(result.conflicts.every(c => c.source !== 'D10')).toBe(true);
+  });
+
+  it('F6: D10 UNAVAILABLE never produces a D10 conflict entry', () => {
+    const result = buildCareerFinalAnalysis(makeInput({
+      natal: makeMinimalNatal('SUPPORT', 'STRONG'),
+      d10: Object.freeze({
+        ...makeMinimalD10('UNAVAILABLE', 'UNDETERMINED'),
+        availability: 'UNAVAILABLE' as const,
+        d10Effect: 'UNAVAILABLE' as const,
+        relationship: 'UNAVAILABLE' as const
+      })
+    }));
+
+    expect(result.d10Direction).toBe('UNAVAILABLE');
+    expect(result.conflicts.filter(c => c.source === 'D10')).toEqual([]);
+  });
+
+  it('F7: D10 challenge on strong D1 surfaces a D10 conflict without changing final direction', () => {
+    const result = buildCareerFinalAnalysis(makeInput({
+      natal: makeMinimalNatal('SUPPORT', 'STRONG'),
+      d10: Object.freeze({
+        ...makeMinimalD10('CHALLENGE', 'WEAK'),
+        d10Effect: 'WEAKENS' as const
+      })
+    }));
+
+    const d10Conflicts = result.conflicts.filter(c => c.source === 'D10');
+    expect(d10Conflicts).toHaveLength(1);
+    expect(d10Conflicts[0].direction).toBe('CHALLENGE');
+    expect(d10Conflicts[0].severity).toBe('LOW');
+    expect(result.finalDirection).toBe('SUPPORT');
+    expect(result.finalStatus).toBe('SUPPORTED');
+    expect(result.natalStrength).toBe('STRONG');
+  });
+
+  it('F8: weak-but-valid D1 + missing D10 stays SUPPORTED with partial coverage', () => {
+    const result = buildCareerFinalAnalysis(makeInput({
+      natal: makeMinimalNatal('SUPPORT', 'WEAK'),
+      d10: Object.freeze({
+        ...makeMinimalD10('UNAVAILABLE', 'UNDETERMINED'),
+        availability: 'UNAVAILABLE' as const,
+        d10Effect: 'UNAVAILABLE' as const,
+        relationship: 'UNAVAILABLE' as const
+      })
+    }));
+
+    expect(result.finalStatus).toBe('SUPPORTED');
+    expect(result.finalStrength).toBe('WEAK');
+    expect(result.natalDirection).toBe('SUPPORT');
+    expect(result.natalStrength).toBe('WEAK');
+    expect(result.confidenceCoverage.status).toBe('PARTIAL');
+  });
+});

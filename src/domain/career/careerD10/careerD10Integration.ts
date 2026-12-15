@@ -424,10 +424,10 @@ function mergeCanonicalOccurrences(
   // Resolve weight (MAX)
   const resolvedWeight = Math.max(existing.weight, incoming.weight);
 
-  // Merge sourceIds, ruleIds, natalRootIds
-  const mergedSourceIds = Array.from(new Set([...existing.sourceIds, ...incoming.sourceIds]));
-  const mergedRuleIds = Array.from(new Set([...existing.provenance.ruleIds, ...incoming.provenance.ruleIds]));
-  const mergedRootIds = Array.from(new Set([...existing.provenance.natalRootIds, ...incoming.provenance.natalRootIds]));
+  // Merge sourceIds, ruleIds, natalRootIds (sorted for order-invariant output)
+  const mergedSourceIds = Array.from(new Set([...existing.sourceIds, ...incoming.sourceIds])).sort();
+  const mergedRuleIds = Array.from(new Set([...existing.provenance.ruleIds, ...incoming.provenance.ruleIds])).sort();
+  const mergedRootIds = Array.from(new Set([...existing.provenance.natalRootIds, ...incoming.provenance.natalRootIds])).sort();
 
   // Recompute id to reflect resolved state
   const resolvedId = [existing.identityKey, resolvedDirection, existing.d10Effect, existing.d10Strength].join(':');

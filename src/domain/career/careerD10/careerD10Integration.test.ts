@@ -13,8 +13,17 @@ import type {
 } from './careerD10Integration';
 
 import type {
+  CareerD10Evidence,
   CareerD10QualificationResult
 } from './careerD10QualificationTypes';
+
+import {
+  resolveCareerD10ModeFromExpressionType
+} from '../careerD10ModeMapping';
+
+import type {
+  CareerExpressionType
+} from '../careerExpression/careerExpressionTypes';
 
 import {
   Planet,
@@ -1636,5 +1645,640 @@ describe('B03 D1/D10 hierarchy acceptance', () => {
     });
 
     expect(JSON.stringify(buildCareerD10Analysis(input))).toBe(JSON.stringify(buildCareerD10Analysis(input)));
+  });
+});
+
+describe('B03-PR4 4A: D1/D10 authority matrix', () => {
+  it('A1: SUPPORT/STRONG natal + strong D10 passes natal direction/strength through unchanged', () => {
+    const result = buildCareerD10Analysis(makeInput({
+      natal: makeMinimalNatal('SUPPORT', 'STRONG'),
+      horoscope: makeHoroscopeWithD10(
+        { [Planet.SUN]: { house: 10, dignity: DignityStatus.EXALTED } },
+        [{ house: 10, lord: Planet.SUN, occupants: [] }]
+      )
+    }));
+
+    expect(result.natalDirection).toBe('SUPPORT');
+    expect(result.natalStrength).toBe('STRONG');
+    expect(result.natalPromisePreserved).toBe(true);
+    expect(result.d10Effect).toBe('REINFORCES');
+  });
+
+  it('A2: CHALLENGE/MODERATE natal + supportive D10 passes through (CHALLENGE is an established promise per hasNatalCareerPromise)', () => {
+    const result = buildCareerD10Analysis(makeInput({
+      natal: makeMinimalNatal('CHALLENGE', 'MODERATE'),
+      horoscope: makeHoroscopeWithD10(
+        { [Planet.SUN]: { house: 10, dignity: DignityStatus.EXALTED } },
+        [{ house: 10, lord: Planet.SUN, occupants: [] }]
+      )
+    }));
+
+    expect(result.natalDirection).toBe('CHALLENGE');
+    expect(result.natalStrength).toBe('MODERATE');
+    expect(result.natalPromisePreserved).toBe(true);
+    expect(result.d10Effect).toBe('QUALIFIES');
+  });
+
+  it('A3: MIXED/WEAK natal + challenging D10 passes through unchanged', () => {
+    const result = buildCareerD10Analysis(makeInput({
+      natal: makeMinimalNatal('MIXED', 'WEAK'),
+      horoscope: makeHoroscopeWithD10(
+        { [Planet.SUN]: { house: 8, dignity: DignityStatus.DEBILITATED } },
+        [{ house: 8, lord: Planet.SUN, occupants: [] }]
+      )
+    }));
+
+    expect(result.natalDirection).toBe('MIXED');
+    expect(result.natalStrength).toBe('WEAK');
+    expect(result.natalPromisePreserved).toBe(true);
+    expect(result.d10Direction).toBe('CHALLENGE');
+  });
+
+  it('A4: NEUTRAL/UNDETERMINED natal + strong D10 does not promote; INSUFFICIENT_DATA', () => {
+    const result = buildCareerD10Analysis(makeInput({
+      natal: makeMinimalNatal('NEUTRAL', 'UNDETERMINED'),
+      horoscope: makeHoroscopeWithD10(
+        { [Planet.SUN]: { house: 10, dignity: DignityStatus.EXALTED } },
+        [{ house: 10, lord: Planet.SUN, occupants: [] }]
+      )
+    }));
+
+    expect(result.natalDirection).toBe('NEUTRAL');
+    expect(result.natalStrength).toBe('UNDETERMINED');
+    expect(result.d10Effect).toBe('INSUFFICIENT_DATA');
+    expect(result.d10Direction).toBe('UNDETERMINED');
+    expect(result.natalPromisePreserved).toBe(true);
+    expect(result.expressionQualifications).toEqual([]);
+  });
+
+  it('A5: UNAVAILABLE/UNDETERMINED natal + strong D10 stays UNAVAILABLE end-to-end', () => {
+    const result = buildCareerD10Analysis(makeInput({
+      natal: makeMinimalNatal('UNAVAILABLE', 'UNDETERMINED'),
+      horoscope: makeHoroscopeWithD10(
+        { [Planet.SUN]: { house: 10, dignity: DignityStatus.EXALTED } },
+        [{ house: 10, lord: Planet.SUN, occupants: [] }]
+      )
+    }));
+
+    expect(result.natalDirection).toBe('UNAVAILABLE');
+    expect(result.natalStrength).toBe('UNDETERMINED');
+    expect(result.d10Effect).toBe('UNAVAILABLE');
+    expect(result.d10Direction).toBe('UNAVAILABLE');
+    expect(result.qualifiedDirection).toBe('UNAVAILABLE');
+    expect(result.natalPromisePreserved).toBe(true);
+  });
+
+  it('A6: SUPPORT direction with UNDETERMINED strength has no promise → INSUFFICIENT_DATA', () => {
+    const result = buildCareerD10Analysis(makeInput({
+      natal: makeMinimalNatal('SUPPORT', 'UNDETERMINED'),
+      horoscope: makeHoroscopeWithD10(
+        { [Planet.SUN]: { house: 10, dignity: DignityStatus.EXALTED } },
+        [{ house: 10, lord: Planet.SUN, occupants: [] }]
+      )
+    }));
+
+    expect(result.natalDirection).toBe('SUPPORT');
+    expect(result.natalStrength).toBe('UNDETERMINED');
+    expect(result.d10Effect).toBe('INSUFFICIENT_DATA');
+    expect(result.d10Direction).toBe('UNDETERMINED');
+    expect(result.natalPromisePreserved).toBe(true);
+  });
+
+  it('A7: CHALLENGE/VERY_STRONG natal + weak D10 passes through with CONFLICTS effect', () => {
+    const result = buildCareerD10Analysis(makeInput({
+      natal: makeMinimalNatal('CHALLENGE', 'VERY_STRONG'),
+      horoscope: makeHoroscopeWithD10(
+        { [Planet.SUN]: { house: 8, dignity: DignityStatus.DEBILITATED } },
+        [{ house: 8, lord: Planet.SUN, occupants: [] }]
+      )
+    }));
+
+    expect(result.natalDirection).toBe('CHALLENGE');
+    expect(result.natalStrength).toBe('VERY_STRONG');
+    expect(result.d10Direction).toBe('CHALLENGE');
+    expect(result.d10Effect).toBe('CONFLICTS');
+    expect(result.qualifiedDirection).toBe('CHALLENGE');
+    expect(result.natalPromisePreserved).toBe(true);
+  });
+
+  it('A8: MIXED/MODERATE natal + missing D10 preserves natal as qualified output', () => {
+    const baseHoroscope = calculateHoroscope(CANONICAL_BIRTH_DETAILS);
+    const horoscopeWithoutD10 = Object.freeze({
+      ...baseHoroscope,
+      divisionalInterpretation: Object.freeze({
+        ...baseHoroscope.divisionalInterpretation,
+        d10: undefined
+      }) as any
+    });
+
+    const result = buildCareerD10Analysis(makeInput({
+      natal: makeMinimalNatal('MIXED', 'MODERATE'),
+      horoscope: horoscopeWithoutD10
+    }));
+
+    expect(result.natalDirection).toBe('MIXED');
+    expect(result.natalStrength).toBe('MODERATE');
+    expect(result.d10Effect).toBe('UNAVAILABLE');
+    expect(result.qualifiedDirection).toBe('MIXED');
+    expect(result.qualifiedStrength).toBe('MODERATE');
+    expect(result.natalPromisePreserved).toBe(true);
+  });
+});
+
+
+describe('B03-PR4 4B: Expression-specific validation and C8→C10 mapping audit', () => {
+  const strongD10Houses = [{ house: 10, lord: Planet.SUN, occupants: [] as Planet[] }];
+  const strongD10Planets = { [Planet.SUN]: { house: 10, dignity: DignityStatus.EXALTED } };
+
+  function makeExpression(
+    mode: CareerManifestationMode,
+    evidenceId: string,
+    overrides: Partial<CareerExpression> = {}
+  ): CareerExpression {
+    return Object.freeze({
+      mode,
+      direction: 'SUPPORTED',
+      strength: 'STRONG',
+      evidence: Object.freeze([]),
+      supportingEvidenceIds: Object.freeze([evidenceId]),
+      statement: `${mode} expression.`,
+      conditional: false,
+      ...overrides
+    });
+  }
+
+  it('B1: qualifies each C8 expression independently against its own dimension factor set', () => {
+    const result = buildCareerD10Analysis(makeInput({
+      natal: makeMinimalNatal('SUPPORT', 'STRONG'),
+      expression: makeMinimalExpression([
+        makeExpression('LEADERSHIP', 'lead-1'),
+        makeExpression('SERVICE_EMPLOYMENT', 'svc-1')
+      ]),
+      horoscope: makeHoroscopeWithD10(strongD10Planets, strongD10Houses)
+    }));
+
+    expect(result.expressionQualifications).toHaveLength(2);
+    const leadership = result.expressionQualifications.find(q => q.expression?.mode === 'LEADERSHIP');
+    const service = result.expressionQualifications.find(q => q.expression?.mode === 'SERVICE_EMPLOYMENT');
+
+    // LEADERSHIP factors include house 10 + SUN; SERVICE_EMPLOYMENT requires Saturn/Mercury
+    expect(leadership?.qualified).toBe(true);
+    expect(leadership?.effect).toBe('REINFORCES');
+    expect(service?.qualified).toBe(false);
+    expect(service?.effect).toBe('INSUFFICIENT_DATA');
+    expect(service?.evidence).toEqual([]);
+  });
+
+  it('B2: attaches D10 evidence scoped to each qualification\'s own dimension factor set', () => {
+    // LEADERSHIP factors: houses {10,11} × planets {SUN,MARS,JUPITER}
+    // TECHNICAL_SPECIALIZATION factors: houses {10,6,3} × planets {MERCURY,MARS,SATURN}
+    // SUN@10 SUPPORT + MARS@10 AFFLICTED produces dimension-divergent evidence.
+    const result = buildCareerD10Analysis(makeInput({
+      natal: makeMinimalNatal('SUPPORT', 'STRONG'),
+      expression: makeMinimalExpression([
+        makeExpression('LEADERSHIP', 'lead-1'),
+        makeExpression('TECHNICAL_SPECIALIZATION', 'tech-1')
+      ]),
+      horoscope: makeHoroscopeWithD10(
+        {
+          [Planet.SUN]: { house: 10, dignity: DignityStatus.EXALTED },
+          [Planet.MARS]: { house: 10, dignity: DignityStatus.DEBILITATED }
+        },
+        [{ house: 10, lord: Planet.SUN, occupants: [Planet.MARS] }]
+      )
+    }));
+
+    const leadership = result.expressionQualifications.find(q => q.expression?.mode === 'LEADERSHIP');
+    const technical = result.expressionQualifications.find(q => q.expression?.mode === 'TECHNICAL_SPECIALIZATION');
+    expect(leadership?.qualified).toBe(true);
+    expect(technical?.qualified).toBe(true);
+
+    const leadershipSources = leadership!.evidence.flatMap(e => e.sourceIds);
+    const technicalSources = technical!.evidence.flatMap(e => e.sourceIds);
+
+    // LEADERSHIP sees SUN-sourced indicators; TECHNICAL_SPECIALIZATION does not
+    expect(leadershipSources.some(s => s.includes('SUN'))).toBe(true);
+    expect(technicalSources.some(s => s.includes('SUN'))).toBe(false);
+    // Both see the shared MARS indicator
+    expect(leadershipSources.some(s => s.includes('MARS'))).toBe(true);
+    expect(technicalSources.some(s => s.includes('MARS'))).toBe(true);
+
+    // Every attached evidence item is a canonical D10 record traceable to result.evidence,
+    // and its sourceIds preserve the raw D10_* qualification source identifiers.
+    for (const qual of result.expressionQualifications) {
+      for (const item of qual.evidence) {
+        expect(result.evidence).toContain(item);
+        expect(item.sourceIds.every(s => s.includes('D10_'))).toBe(true);
+      }
+    }
+  });
+
+  it('B3: preserves the original C8 expression object identity on the qualification', () => {
+    const expression = makeExpression('LEADERSHIP', 'lead-identity');
+    const result = buildCareerD10Analysis(makeInput({
+      natal: makeMinimalNatal('SUPPORT', 'STRONG'),
+      expression: makeMinimalExpression([expression]),
+      horoscope: makeHoroscopeWithD10(strongD10Planets, strongD10Houses)
+    }));
+
+    expect(result.expressionQualifications[0].expression).toBe(expression);
+    expect(result.expressionQualifications[0].expressionId).toBe('LEADERSHIP:lead-identity');
+  });
+
+  it('B4: mapping-semantics audit — every canonical CareerExpressionType resolves to its declared C10 mode', () => {
+    // Mirrors C8_TO_C10_EXPRESSION_MAPPING in careerD10ModeMapping.ts (shared with profession engine)
+    const expected: Readonly<Record<CareerExpressionType, CareerManifestationMode>> = {
+      AUTHORITY_EXPRESSION: 'AUTHORITY',
+      LEADERSHIP_EXPRESSION: 'LEADERSHIP',
+      TEACHING_EXPRESSION: 'MANAGEMENT',
+      RESEARCH_WORK: 'TECHNICAL_SPECIALIZATION',
+      COMMUNICATION_WORK: 'INDEPENDENT_WORK',
+      WRITING_WORK: 'INDEPENDENT_WORK',
+      INNOVATION_WORK: 'TECHNICAL_SPECIALIZATION',
+      SERVICE_WORK: 'SERVICE_EMPLOYMENT',
+      ANALYTICAL_SPECIALIZED_WORK: 'TECHNICAL_SPECIALIZATION',
+      FINANCIAL_WORK: 'ENTREPRENEURSHIP',
+      INSURANCE_WORK: 'ENTREPRENEURSHIP',
+      TAXATION_WORK: 'ENTREPRENEURSHIP',
+      COMPLIANCE_WORK: 'SERVICE_EMPLOYMENT',
+      CRISIS_MANAGEMENT_WORK: 'SERVICE_EMPLOYMENT',
+      INSTITUTIONAL_WORK_EXPRESSION: 'PUBLIC_INSTITUTIONAL',
+      ISOLATED_WORK_EXPRESSION: 'SERVICE_EMPLOYMENT',
+      FOREIGN_WORK_EXPRESSION: 'INDEPENDENT_WORK',
+      REMOTE_WORK_EXPRESSION: 'INDEPENDENT_WORK'
+    };
+
+    const types = Object.keys(expected) as CareerExpressionType[];
+    expect(types).toHaveLength(18);
+    for (const type of types) {
+      const resolution = resolveCareerD10ModeFromExpressionType(type);
+      expect(resolution.status).toBe('RESOLVED');
+      if (resolution.status === 'RESOLVED') {
+        expect(resolution.c10Mode).toBe(expected[type]);
+      }
+    }
+  });
+
+  it('B5: [OWNER REVIEW FLAG] CRISIS_MANAGEMENT_WORK and ISOLATED_WORK_EXPRESSION currently map to SERVICE_EMPLOYMENT', () => {
+    // Flagged for owner review: these two canonical types collapse into the
+    // SERVICE_EMPLOYMENT mode bucket. The mapping is many-to-one (MODE granularity)
+    // and is recorded here as current audited behavior, not an endorsed semantic.
+    for (const type of ['CRISIS_MANAGEMENT_WORK', 'ISOLATED_WORK_EXPRESSION'] as const) {
+      const resolution = resolveCareerD10ModeFromExpressionType(type);
+      expect(resolution.status).toBe('RESOLVED');
+      if (resolution.status === 'RESOLVED') {
+        expect(resolution.c10Mode).toBe('SERVICE_EMPLOYMENT');
+      }
+    }
+  });
+
+  it('B6: returns UNMAPPED with diagnostic for an invalid/cast CareerExpressionType', () => {
+    // The mapping Record is exhaustive over CareerExpressionType, so an unmapped
+    // outcome can only be reached with a value outside the union (cast).
+    const invalid = 'NOT_A_REAL_EXPRESSION_TYPE' as CareerExpressionType;
+    const resolution = resolveCareerD10ModeFromExpressionType(invalid);
+
+    expect(resolution.status).toBe('UNMAPPED');
+    if (resolution.status === 'UNMAPPED') {
+      expect(resolution.diagnostic).toContain('NOT_A_REAL_EXPRESSION_TYPE');
+      expect(resolution.diagnostic).toContain('no C10 mapping entry');
+    }
+  });
+
+  it('B7: legacy-only C10 modes stay UNMAPPED through the full pipeline with diagnostic', () => {
+    const result = buildCareerD10Analysis(makeInput({
+      natal: makeMinimalNatal('SUPPORT', 'STRONG'),
+      expression: makeMinimalExpression([
+        makeExpression('SPECIALIZATION', 'spec-1')
+      ]),
+      horoscope: makeHoroscopeWithD10(strongD10Planets, strongD10Houses)
+    }));
+
+    const qualification = result.expressionQualifications[0];
+    expect(qualification.mappingStatus).toBe('UNMAPPED');
+    expect(qualification.mappingDiagnostic).toContain('legacy-only mode');
+    expect(qualification.qualified).toBe(false);
+    expect(qualification.effect).toBe('UNAVAILABLE');
+    expect(qualification.evidence).toEqual([]);
+  });
+
+  it('B8: an UNMAPPED qualification contributes no canonical D10 evidence records', () => {
+    const baseline = buildCareerD10Analysis(makeInput({
+      natal: makeMinimalNatal('SUPPORT', 'STRONG'),
+      expression: makeMinimalExpression([]),
+      horoscope: makeHoroscopeWithD10(strongD10Planets, strongD10Houses)
+    }));
+
+    const withUnmapped = buildCareerD10Analysis(makeInput({
+      natal: makeMinimalNatal('SUPPORT', 'STRONG'),
+      expression: makeMinimalExpression([
+        makeExpression('EMPLOYMENT', 'emp-1')
+      ]),
+      horoscope: makeHoroscopeWithD10(strongD10Planets, strongD10Houses)
+    }));
+
+    expect(withUnmapped.expressionQualifications[0].mappingStatus).toBe('UNMAPPED');
+    // UNMAPPED expressions must not inflate the canonical evidence set
+    expect(withUnmapped.evidence).toEqual(baseline.evidence);
+  });
+});
+
+describe('B03-PR4 4C: Missing/incomplete D10 is UNAVAILABLE, never negative', () => {
+  function horoscopeWithoutD10(): Horoscope {
+    const baseHoroscope = calculateHoroscope(CANONICAL_BIRTH_DETAILS);
+    return Object.freeze({
+      ...baseHoroscope,
+      divisionalInterpretation: Object.freeze({
+        ...baseHoroscope.divisionalInterpretation,
+        d10: undefined
+      }) as any
+    });
+  }
+
+  it('C1: absent d10 section → UNAVAILABLE, natal preserved, no negative direction', () => {
+    const result = buildCareerD10Analysis(makeInput({
+      natal: makeMinimalNatal('SUPPORT', 'STRONG'),
+      horoscope: horoscopeWithoutD10()
+    }));
+
+    expect(result.availability).toBe('UNAVAILABLE');
+    expect(result.d10Effect).toBe('UNAVAILABLE');
+    expect(result.d10Direction).toBe('UNAVAILABLE');
+    expect(result.d10Direction).not.toBe('CHALLENGE');
+    expect(result.qualifiedDirection).toBe('SUPPORT');
+    expect(result.qualifiedStrength).toBe('STRONG');
+    expect(result.natalPromisePreserved).toBe(true);
+  });
+
+  it('C2: empty D10 houses array → UNAVAILABLE even when planets exist', () => {
+    const result = buildCareerD10Analysis(makeInput({
+      natal: makeMinimalNatal('SUPPORT', 'STRONG'),
+      horoscope: makeHoroscopeWithD10(
+        { [Planet.SUN]: { house: 10, dignity: DignityStatus.EXALTED } },
+        []
+      )
+    }));
+
+    expect(result.d10Effect).toBe('UNAVAILABLE');
+    expect(result.d10Direction).toBe('UNAVAILABLE');
+    expect(result.qualifiedDirection).toBe('SUPPORT');
+    expect(result.natalDirection).toBe('SUPPORT');
+    expect(result.natalStrength).toBe('STRONG');
+  });
+
+  it('C3: empty D10 planets map → UNAVAILABLE even when houses exist', () => {
+    const result = buildCareerD10Analysis(makeInput({
+      natal: makeMinimalNatal('SUPPORT', 'STRONG'),
+      horoscope: makeHoroscopeWithD10(
+        {},
+        [{ house: 10, lord: Planet.SUN, occupants: [] }]
+      )
+    }));
+
+    expect(result.d10Effect).toBe('UNAVAILABLE');
+    expect(result.d10Direction).toBe('UNAVAILABLE');
+    expect(result.qualifiedDirection).toBe('SUPPORT');
+  });
+
+  it('C4: all-neutral D10 dignities resolve to UNAVAILABLE condition → UNAVAILABLE, not CHALLENGE', () => {
+    const result = buildCareerD10Analysis(makeInput({
+      natal: makeMinimalNatal('SUPPORT', 'STRONG'),
+      horoscope: makeHoroscopeWithD10(
+        { [Planet.SUN]: { house: 10, dignity: DignityStatus.NEUTRAL } },
+        [{ house: 10, lord: Planet.SUN, occupants: [] }]
+      )
+    }));
+
+    expect(result.d10Direction).toBe('UNAVAILABLE');
+    expect(result.d10Effect).toBe('UNAVAILABLE');
+    expect(result.d10Direction).not.toBe('CHALLENGE');
+    expect(result.qualifiedDirection).toBe('SUPPORT');
+    expect(result.qualifiedStrength).toBe('STRONG');
+  });
+
+  it('C5: natal CHALLENGE + missing D10 preserves CHALLENGE (UNAVAILABLE does not flip to SUPPORT)', () => {
+    const result = buildCareerD10Analysis(makeInput({
+      natal: makeMinimalNatal('CHALLENGE', 'MODERATE'),
+      horoscope: horoscopeWithoutD10()
+    }));
+
+    expect(result.d10Effect).toBe('UNAVAILABLE');
+    expect(result.qualifiedDirection).toBe('CHALLENGE');
+    expect(result.qualifiedStrength).toBe('MODERATE');
+    expect(result.natalDirection).toBe('CHALLENGE');
+    expect(result.natalPromisePreserved).toBe(true);
+  });
+
+  it('C6: natal MIXED + missing D10 preserves MIXED direction and strength', () => {
+    const result = buildCareerD10Analysis(makeInput({
+      natal: makeMinimalNatal('MIXED', 'MIXED'),
+      horoscope: horoscopeWithoutD10()
+    }));
+
+    expect(result.d10Effect).toBe('UNAVAILABLE');
+    expect(result.qualifiedDirection).toBe('MIXED');
+    // Current contract: the qualified-strength passthrough chain has no 'MIXED'
+    // mapping and collapses natal MIXED strength to UNDETERMINED. Natal fields
+    // themselves are preserved verbatim; recorded as an audit observation.
+    expect(result.qualifiedStrength).toBe('UNDETERMINED');
+    expect(result.natalDirection).toBe('MIXED');
+    expect(result.natalStrength).toBe('MIXED');
+    expect(result.natalPromisePreserved).toBe(true);
+  });
+});
+
+describe('B03-PR4 4C-bis: Dimension coverage counts (threshold pending owner decision)', () => {
+  // dimensionEvidenceAvailable currently requires only resolvedIndicatorCount > 0.
+  // The minimum coverage ratio for "complete" qualification is a PENDING OWNER DECISION;
+  // these tests pin resolvedIndicatorCount/configuredIndicatorCount only and assert no
+  // adequacy threshold.
+
+  function makeExpressionExpr(
+    mode: CareerManifestationMode,
+    evidenceId: string
+  ): CareerExpression {
+    return Object.freeze({
+      mode,
+      direction: 'SUPPORTED' as const,
+      strength: 'STRONG' as const,
+      evidence: Object.freeze([]),
+      supportingEvidenceIds: Object.freeze([evidenceId]),
+      statement: `${mode} expression.`,
+      conditional: false
+    });
+  }
+
+  it('pins LEADERSHIP coverage at 1 resolved of 6 configured for a single resolved indicator', () => {
+    const result = buildCareerD10Analysis(makeInput({
+      natal: makeMinimalNatal('SUPPORT', 'STRONG'),
+      expression: makeMinimalExpression([makeExpressionExpr('LEADERSHIP', 'lead-cov')]),
+      horoscope: makeHoroscopeWithD10(
+        { [Planet.SUN]: { house: 10, dignity: DignityStatus.EXALTED } },
+        [{ house: 10, lord: Planet.SUN, occupants: [] }]
+      )
+    }));
+
+    const coverage = result.expressionQualifications[0].dimensionCoverage;
+    expect(coverage).toEqual({ resolvedIndicatorCount: 1, configuredIndicatorCount: 6 });
+  });
+
+  it('pins SERVICE_EMPLOYMENT coverage at 0 resolved of 8 configured when no factor indicators resolve', () => {
+    const result = buildCareerD10Analysis(makeInput({
+      natal: makeMinimalNatal('SUPPORT', 'STRONG'),
+      expression: makeMinimalExpression([makeExpressionExpr('SERVICE_EMPLOYMENT', 'svc-cov')]),
+      horoscope: makeHoroscopeWithD10(
+        { [Planet.SUN]: { house: 10, dignity: DignityStatus.EXALTED } },
+        [{ house: 10, lord: Planet.SUN, occupants: [] }]
+      )
+    }));
+
+    const qual = result.expressionQualifications[0];
+    expect(qual.dimensionCoverage).toEqual({ resolvedIndicatorCount: 0, configuredIndicatorCount: 8 });
+    expect(qual.qualified).toBe(false);
+  });
+
+  it('pins partial coverage (1 of 9) still qualifies TECHNICAL_SPECIALIZATION — documents current >0 semantics', () => {
+    const result = buildCareerD10Analysis(makeInput({
+      natal: makeMinimalNatal('SUPPORT', 'STRONG'),
+      expression: makeMinimalExpression([makeExpressionExpr('TECHNICAL_SPECIALIZATION', 'tech-cov')]),
+      horoscope: makeHoroscopeWithD10(
+        { [Planet.MARS]: { house: 10, dignity: DignityStatus.DEBILITATED } },
+        [{ house: 10, lord: Planet.SUN, occupants: [Planet.MARS] }]
+      )
+    }));
+
+    const qual = result.expressionQualifications[0];
+    expect(qual.dimensionCoverage).toEqual({ resolvedIndicatorCount: 1, configuredIndicatorCount: 9 });
+    // Current contract: any resolved indicator is sufficient; no ratio threshold asserted.
+    expect(qual.qualified).toBe(true);
+  });
+});
+
+describe('B03-PR4 4D: Evidence identity, dedup, and conflict semantics', () => {
+  function makeMockD10Result(): CareerD10QualificationResult {
+    return Object.freeze({
+      natalDirection: 'SUPPORT' as const,
+      natalStrength: 'STRONG' as const,
+      dashaEffect: 'UNAVAILABLE' as const,
+      dashaDirection: 'UNAVAILABLE' as const,
+      d10Effect: 'REINFORCES' as const,
+      d10Direction: 'SUPPORT' as const,
+      d10Strength: 'STRONG' as const,
+      qualifiedDirection: 'SUPPORT' as const,
+      qualifiedStrength: 'STRONG' as const,
+      natalPromisePreserved: true,
+      dashaPreserved: false,
+      evidence: Object.freeze([]),
+      expressionQualifications: Object.freeze([]),
+      statement: 'Mock result'
+    });
+  }
+
+  function makeD10Evidence(overrides: Partial<CareerD10Evidence> = {}): CareerD10Evidence {
+    return Object.freeze({
+      id: 'CAREER_D10_QUAL:TEST:SUPPORT:PRIMARY',
+      role: 'PRIMARY' as const,
+      direction: 'SUPPORT' as const,
+      weight: 1,
+      statement: 'Test evidence.',
+      source: 'TEST_SOURCE',
+      ...overrides
+    });
+  }
+
+  it('D1: buildD10EvidenceIdentityKey produces CAREER_D10:<source>:<role> and excludes occurrence attributes', () => {
+    expect(buildD10EvidenceIdentityKey('D10_DIRECTION', 'PRIMARY')).toBe('CAREER_D10:D10_DIRECTION:PRIMARY');
+    expect(buildD10EvidenceIdentityKey('D10_DIRECTION', 'PRIMARY'))
+      .toBe(buildD10EvidenceIdentityKey('D10_DIRECTION', 'PRIMARY'));
+    expect(buildD10EvidenceIdentityKey('D10_EFFECT', 'PRIMARY'))
+      .not.toBe(buildD10EvidenceIdentityKey('D10_DIRECTION', 'PRIMARY'));
+    expect(buildD10EvidenceIdentityKey('D10_DIRECTION', 'SUPPORTING'))
+      .not.toBe(buildD10EvidenceIdentityKey('D10_DIRECTION', 'PRIMARY'));
+  });
+
+  it('D2: buildCanonicalOccurrences keeps identityKey stable across direction while id embeds occurrence attributes', () => {
+    const result = makeMockD10Result();
+    const support = makeD10Evidence({ id: 'ev-sup', direction: 'SUPPORT', weight: 3 });
+    const challenge = makeD10Evidence({ id: 'ev-chal', direction: 'CHALLENGE', weight: 2 });
+
+    const occurrences = buildCanonicalOccurrences([support, challenge], result);
+
+    expect(occurrences).toHaveLength(2);
+    expect(occurrences[0].identityKey).toBe(occurrences[1].identityKey);
+    expect(occurrences[0].id).not.toBe(occurrences[1].id);
+    expect(occurrences[0].id).toContain('SUPPORT');
+    expect(occurrences[1].id).toContain('CHALLENGE');
+    expect(occurrences.map(o => o.sourceIds[0]).sort()).toEqual(['ev-chal', 'ev-sup']);
+    expect(occurrences.every(o => o.provenance.ruleIds.includes('TEST_SOURCE'))).toBe(true);
+    expect(occurrences.every(o => o.provenance.source === 'C10_D10')).toBe(true);
+  });
+
+  it('D3: dedupCanonicalEvidence merges SUPPORT+CHALLENGE same-identity occurrences to MIXED with max weight and merged sourceIds', () => {
+    const result = makeMockD10Result();
+    const support = makeD10Evidence({ id: 'ev-sup', direction: 'SUPPORT', weight: 5 });
+    const challenge = makeD10Evidence({ id: 'ev-chal', direction: 'CHALLENGE', weight: 2 });
+    const occurrences = buildCanonicalOccurrences([support, challenge], result);
+
+    const deduped = dedupCanonicalEvidence(occurrences);
+
+    expect(deduped).toHaveLength(1);
+    expect(deduped[0].direction).toBe('MIXED');
+    expect(deduped[0].weight).toBe(5);
+    expect([...deduped[0].sourceIds].sort()).toEqual(['ev-chal', 'ev-sup']);
+    expect(deduped[0].id).toContain('MIXED');
+  });
+
+  it('D4: dedupCanonicalEvidence is order-invariant', () => {
+    const result = makeMockD10Result();
+    const support = makeD10Evidence({ id: 'ev-sup', direction: 'SUPPORT', weight: 5 });
+    const challenge = makeD10Evidence({ id: 'ev-chal', direction: 'CHALLENGE', weight: 2 });
+    const other = makeD10Evidence({ id: 'ev-other', source: 'OTHER_SOURCE', direction: 'SUPPORT', weight: 1 });
+
+    const forward = dedupCanonicalEvidence(buildCanonicalOccurrences([support, challenge, other], result));
+    const reverse = dedupCanonicalEvidence(buildCanonicalOccurrences([other, challenge, support], result));
+
+    expect(forward).toEqual(reverse);
+    expect(forward).toHaveLength(2);
+  });
+
+  it('D5: buildD10Conflicts emits a genuine same-identity SUPPORT+CHALLENGE conflict with sorted ids and max weights', () => {
+    const result = makeMockD10Result();
+    const supportA = makeD10Evidence({ id: 'ev-sup-b', direction: 'SUPPORT', weight: 4 });
+    const supportB = makeD10Evidence({ id: 'ev-sup-a', direction: 'SUPPORT', weight: 1 });
+    const challenge = makeD10Evidence({ id: 'ev-chal', direction: 'CHALLENGE', weight: 3 });
+    const occurrences = buildCanonicalOccurrences([supportA, supportB, challenge], result);
+
+    const conflicts = buildD10Conflicts(occurrences);
+
+    expect(conflicts).toHaveLength(1);
+    const conflict = conflicts[0];
+    expect(conflict.identityKey).toBe(occurrences[0].identityKey);
+    // supportEvidenceIds are the occurrence ids (identityKey:direction:effect:strength), sorted
+    const expectedSupportIds = occurrences
+      .filter(o => o.direction === 'SUPPORT')
+      .map(o => o.id)
+      .sort();
+    expect([...conflict.supportEvidenceIds]).toEqual(expectedSupportIds);
+    expect(conflict.challengeEvidenceIds).toHaveLength(1);
+    expect(conflict.supportWeight).toBe(4);
+    expect(conflict.challengeWeight).toBe(3);
+  });
+
+  it('D6: buildD10Conflicts emits no conflict for single-direction evidence and sorts conflicts by identityKey', () => {
+    const result = makeMockD10Result();
+    const supportOnly = makeD10Evidence({ id: 'ev-1', direction: 'SUPPORT' });
+    const supportOnly2 = makeD10Evidence({ id: 'ev-2', direction: 'SUPPORT', source: 'OTHER' });
+
+    expect(buildD10Conflicts(buildCanonicalOccurrences([supportOnly, supportOnly2], result))).toEqual([]);
+
+    // Two distinct identityKeys each with SUPPORT+CHALLENGE → two conflicts sorted by key
+    const mixA = makeD10Evidence({ id: 'a-s', source: 'AAA', direction: 'SUPPORT' });
+    const mixA2 = makeD10Evidence({ id: 'a-c', source: 'AAA', direction: 'CHALLENGE' });
+    const mixB = makeD10Evidence({ id: 'b-s', source: 'ZZZ', direction: 'SUPPORT' });
+    const mixB2 = makeD10Evidence({ id: 'b-c', source: 'ZZZ', direction: 'CHALLENGE' });
+
+    const conflicts = buildD10Conflicts(buildCanonicalOccurrences([mixB, mixA2, mixB2, mixA], result));
+    expect(conflicts).toHaveLength(2);
+    expect(conflicts[0].identityKey.localeCompare(conflicts[1].identityKey)).toBeLessThanOrEqual(0);
   });
 });

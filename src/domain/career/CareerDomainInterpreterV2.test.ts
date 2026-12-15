@@ -61,6 +61,7 @@ import type { CareerFinalSynthesisIntegrationInput } from './careerFinalSynthesi
 import {
   mapCanonicalCareerEvidence,
   checkDashaEvidenceMappable,
+  isD10StrengthMappable,
   type ContradictoryEvidenceDiagnostic,
   type C11ValidationResult,
   type CanonicalCareerEvidenceInput
@@ -4439,6 +4440,108 @@ describe('CareerDomainInterpreterV2', () => {
         // Restore the original implementation
         professionSpy.mockRestore();
       }
+    });
+  });
+
+  describe('B03-PR4 4E: C10 production integration', () => {
+    it('passes the same natal and expression aggregates to C10 as to C9 and C11, with no dasha input', async () => {
+      const d10Module = await import('./careerD10/careerD10Integration');
+      const dashaModule = await import('./careerDasha/careerDashaIntegration');
+      const originalD10 = d10Module.buildCareerD10Analysis;
+      const originalDasha = dashaModule.buildCareerDashaAnalysis;
+      const d10Inputs: Parameters<typeof originalD10>[0][] = [];
+      const dashaInputs: Parameters<typeof originalDasha>[0][] = [];
+
+      const d10Spy = vi.spyOn(d10Module, 'buildCareerD10Analysis')
+        .mockImplementation(input => {
+          d10Inputs.push(input);
+          return originalD10(input);
+        });
+      const dashaSpy = vi.spyOn(dashaModule, 'buildCareerDashaAnalysis')
+        .mockImplementation(input => {
+          dashaInputs.push(input);
+          return originalDasha(input);
+        });
+
+      try {
+        const v2 = interpretCareerV2(horoscope, makeDomainOptions());
+        const artifacts = v2.conclusionData?.internalArtifacts;
+
+        expect(d10Inputs).toHaveLength(1);
+        expect(dashaInputs.length).toBeGreaterThanOrEqual(1);
+
+        // C10 receives the identical natal/expression object references as C9
+        expect(d10Inputs[0].natal).toBe(artifacts?.natal);
+        expect(d10Inputs[0].expression).toBe(artifacts?.expression);
+        expect(dashaInputs[0].natal).toBe(artifacts?.natal);
+        expect(dashaInputs[0].expression).toBe(artifacts?.expression);
+        expect(d10Inputs[0].horoscope).toBe(horoscope);
+
+        // C10 input carries no dasha/timing fields
+        expect(Object.keys(d10Inputs[0]).sort()).toEqual(['expression', 'horoscope', 'natal']);
+
+        // C10 output reaches C11 with the same natal authority
+        const d10 = artifacts?.canonicalD10Analysis;
+        const c11 = v2.conclusionData?.canonicalCareerFinalSynthesis;
+        expect(d10).toBeDefined();
+        expect(c11).toBeDefined();
+        expect(d10?.natalDirection).toBe(c11?.natalDirection);
+        expect(d10?.natalStrength).toBe(c11?.natalStrength);
+      } finally {
+        d10Spy.mockRestore();
+        dashaSpy.mockRestore();
+      }
+    });
+
+    it('C10 output has no dasha fields and its evidence reaches C11 and the evidence mapper', () => {
+      const v2 = interpretCareerV2(horoscope, makeDomainOptions());
+      const d10 = v2.conclusionData?.internalArtifacts?.canonicalD10Analysis as CareerD10CanonicalAnalysis | undefined;
+      const c11 = v2.conclusionData?.canonicalCareerFinalSynthesis as CareerFinalSynthesisResult | undefined;
+
+      expect(d10).toBeDefined();
+      expect(d10).not.toHaveProperty('dashaEffect');
+      expect(d10).not.toHaveProperty('dashaDirection');
+      expect(d10).not.toHaveProperty('dashaStrength');
+
+      // D10 evidence identityKeys that are mappable reach the C11 evidenceIds
+      const mappableD10Keys = (d10?.evidence ?? [])
+        .filter(e => isD10StrengthMappable(e.d10Strength))
+        .map(e => e.identityKey);
+      expect(mappableD10Keys.length).toBeGreaterThan(0);
+      for (const key of mappableD10Keys) {
+        expect(c11?.evidenceIds).toContain(key);
+      }
+
+      // The canonical evidence mapper emits D10-sourced DomainEvidence for the same keys
+      const d10DomainEvidence = v2.evidence.filter(e => e.source === 'D10');
+      expect(d10DomainEvidence.length).toBeGreaterThan(0);
+      const domainKeys = new Set(d10DomainEvidence.map(e => e.identityKey));
+      for (const key of mappableD10Keys) {
+        expect(domainKeys.has(key)).toBe(true);
+      }
+
+      // D10 evidence lands in the VARGA_CONFIRMATION phase, never as natal promise
+      expect(d10DomainEvidence.every(e => e.phase === 'VARGA_CONFIRMATION')).toBe(true);
+    });
+
+    it('is deterministic across repeated interpretCareerV2 calls', () => {
+      const v2a = interpretCareerV2(horoscope, makeDomainOptions());
+      const v2b = interpretCareerV2(horoscope, makeDomainOptions());
+
+      expect(v2a.conclusionData?.internalArtifacts?.canonicalD10Analysis)
+        .toEqual(v2b.conclusionData?.internalArtifacts?.canonicalD10Analysis);
+      expect(v2a.conclusionData?.canonicalCareerFinalSynthesis)
+        .toEqual(v2b.conclusionData?.canonicalCareerFinalSynthesis);
+    });
+
+    it('does not mutate the horoscope D10 or dasha sections', () => {
+      const d10Before = structuredClone(horoscope.divisionalInterpretation?.d10);
+      const dashaBefore = structuredClone(horoscope.dashaInterpretation);
+
+      interpretCareerV2(horoscope, makeDomainOptions());
+
+      expect(horoscope.divisionalInterpretation?.d10).toEqual(d10Before);
+      expect(horoscope.dashaInterpretation).toEqual(dashaBefore);
     });
   });
 });

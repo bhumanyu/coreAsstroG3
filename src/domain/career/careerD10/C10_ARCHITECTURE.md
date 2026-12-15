@@ -28,11 +28,11 @@ C10 follows the C9 Dasha integration pattern: an adapter-only wave over the exis
    - `buildD10HouseContexts(horoscope)` - Reads D10 houses with occupants
    - `buildCareerD10Context(input)` - Builds context per spec §10
    - `resolveCanonicalRelationship(effect)` - Maps effects to relationships
-   - `buildD10EvidenceIdentityKey(source, direction, role)` - Evidence identity key generation
-   - `canonicalizeEvidence(evidence, result)` - Canonical evidence attachment
+   - `buildD10EvidenceIdentityKey(source, role)` - Evidence identity key generation (`CAREER_D10:<source>:<role>`; direction/effect/strength are occurrence attributes)
+   - `buildCanonicalOccurrences(evidence, result)` - Raw canonical occurrences (no dedup)
+   - `dedupCanonicalEvidence(occurrences)` - Dedup/merge by identityKey (MIXED resolution, max weight, sorted provenance)
    - `buildD10Conflicts(canonicalEvidence)` - Conflict detection
-   - `resolveExpressionRelationship(expression, d10Direction)` - Expression relationship resolution
-   - `qualifyExpression(expression, result)` - Expression qualification
+   - `canonicalizeExpressionQualification(semanticQual, expression, canonicalEvidence, resolution)` - C8→C10 typed mapping + canonical expression qualification
    - `resolveAvailability(result)` - Availability resolution
    - `resolveNatalRootEvidenceIds` - Conservative empty array (mirror C9)
    - `buildCareerD10Analysis(input)` - Main public function
@@ -280,8 +280,8 @@ This mapping is intentional and not an accidental borrowing of natal semantics. 
 ### Deterministic Evidence IDs
 
 Evidence IDs are derived from source evidence rather than sequential counters:
-- Semantic identityKey: `CAREER_D10:<source>:<direction>:<role>`
-- Occurrence id: `identityKey:<d10Effect>:<d10Strength>`
+- Semantic identityKey: `CAREER_D10:<source>:<role>` (direction/effect/strength excluded)
+- Occurrence id: `identityKey:<direction>:<d10Effect>:<d10Strength>`
 
 This ensures stable IDs for evidence linking across resolver invocations and proper deduplication.
 
