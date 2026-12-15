@@ -160,3 +160,13 @@ A passing fixture verifies the production contract for that fixture; it does not
 establish independent predictive validity, market employability, a specific job
 title, or release readiness. Exact-SHA CI and applicable browser acceptance remain
 separate release gates.
+
+### Explicit acceptance limitation
+
+The existing G12 production fixture is the standard canonical chart; the current
+acceptance audit records its actual C11 natal direction as `MIXED`. It therefore
+proves the production D1-gate rejection path, not a non-empty ranked-candidate
+production path. A positive end-to-end ranking acceptance remains **BLOCKED**
+until an approved golden chart produces C11 `SUPPORT` or `CONDITIONAL` and
+real, fully linked profession candidates. PR-8 does not manufacture a candidate
+or override C11 in order to claim this acceptance.
