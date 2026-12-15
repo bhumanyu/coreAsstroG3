@@ -57,6 +57,7 @@ export interface CareerPredictiveReportViewModel {
     readonly professionStatus: string;
     readonly professionFamilies: readonly string[];
     readonly pathwayStatus?: string;
+    readonly pathwayVerdict?: string;
     readonly pathwayStatement?: string;
     readonly pathwayProvenance?: CareerReportProvenance;
     readonly provenance: CareerReportProvenance;
@@ -162,7 +163,9 @@ function buildLimitations(analysis: ProductAnalysis, career: CareerViewModel) {
     items.push({ message: 'No qualified B06 event window is available in the supplied analysis.', provenance: EVENT_SOURCE });
   }
   for (const warning of analysis.warnings ?? []) {
-    items.push({ message: warning.message, provenance: LIMITATION_SOURCE });
+    if (warning.domain?.toUpperCase() === 'CAREER') {
+      items.push({ message: warning.message, provenance: LIMITATION_SOURCE });
+    }
   }
   return items;
 }
@@ -237,7 +240,7 @@ export function selectCareerPredictiveReportViewModel(
     development: Object.freeze({
       professionStatus: career.profession.ranking.status,
       professionFamilies,
-      ...(pathway ? { pathwayStatus: pathway.status, pathwayStatement: pathway.statement, pathwayProvenance: PATHWAY_SOURCE } : {}),
+      ...(pathway ? { pathwayStatus: pathway.status, pathwayVerdict: pathway.verdict, pathwayStatement: pathway.statement, pathwayProvenance: PATHWAY_SOURCE } : {}),
       provenance: PROFESSION_SOURCE
     }),
     periods: Object.freeze({
