@@ -50,11 +50,16 @@ function ModePanel({ title, assessment, pathwayStatus }: {
               ? `${t('ui.pathways.timing')}: ${candidate.timing.start ?? t('ui.pathways.startUnavailable')} — ${candidate.timing.end ?? t('ui.pathways.endUnavailable')}`
               : `${t('ui.pathways.timing')}: ${t('ui.pathways.untimed')}`}
           </p>
-          <p className="text-xs text-ca-text-muted">{t('ui.pathways.evidenceOccurrences')}: {candidate.supportingEvidenceOccurrenceIds.join(', ') || t('ui.pathways.notLinked')}</p>
-          <p className="text-xs text-ca-text-muted">{t('ui.pathways.rules')}: {candidate.ruleIds.join(', ') || t('ui.pathways.notLinked')} · {t('ui.pathways.counterSeverity')}: {enumLabel(tEnum, 'careerCounterIndicationSeverity', candidate.counterIndicationSeverity)}</p>
+          <p className="text-xs text-ca-text-muted">{t('ui.pathways.counterSeverity')}: {enumLabel(tEnum, 'careerCounterIndicationSeverity', candidate.counterIndicationSeverity)}</p>
           {candidate.counterEvidenceOccurrenceIds.length > 0 && (
-            <p className="text-xs text-amber-300">{t('ui.pathways.counterOccurrences')}: {candidate.counterEvidenceOccurrenceIds.join(', ')}</p>
+            <p className="text-xs text-amber-300">{t('ui.pathways.counterEvidenceAvailable')}</p>
           )}
+          <details className="border-t border-ca-border pt-2 text-[11px] text-ca-text-muted">
+            <summary className="cursor-pointer">{t('ui.pathways.technicalDetail')}</summary>
+            <p className="mt-2">{t('ui.pathways.evidenceOccurrences')}: {candidate.supportingEvidenceOccurrenceIds.join(', ') || t('ui.pathways.notLinked')}</p>
+            <p>{t('ui.pathways.rules')}: {candidate.ruleIds.join(', ') || t('ui.pathways.notLinked')}</p>
+            <p>{t('ui.pathways.counterOccurrences')}: {candidate.counterEvidenceOccurrenceIds.join(', ') || t('ui.pathways.notLinked')}</p>
+          </details>
         </div>
       )) : (
         <p className="text-xs text-ca-text-muted">{t('ui.pathways.noCandidate')}</p>
