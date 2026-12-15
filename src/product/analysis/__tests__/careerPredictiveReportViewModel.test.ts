@@ -53,7 +53,7 @@ describe('career predictive report projection (PR-9)', () => {
     expect(report.outlook.provenance).toMatchObject({ sourceLayer: 'C11', productAnalysisPath: 'career.synthesis' });
     expect(report.outlook.confidence).toBe('LOW');
     expect(report.outlook.confidenceProvenance.sourceLayer).toBe('C11');
-    expect(report.promise.provenance.sourceLayer).toBe('C4-C8');
+    expect(report.promise.provenance.sourceLayer).toBe('C4-C8 + C11');
     expect(report.development.professionFamilies).toEqual(['Software Engineering']);
     expect(report.development.provenance.sourceLayer).toBe('B04');
     expect(report.development.pathwayProvenance?.sourceLayer).toBe('B05');
