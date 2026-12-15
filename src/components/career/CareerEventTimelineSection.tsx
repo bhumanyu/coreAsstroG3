@@ -92,14 +92,17 @@ export const CareerEventTimelineSection: React.FC<CareerEventTimelineSectionProp
               <p className="text-xs text-ca-text-muted">
                 {t('ui.timeline.noInference')}
               </p>
-              <dl className="grid gap-1 text-xs text-ca-text-muted sm:grid-cols-2">
-                <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.timeline.opportunity')}: </dt><dd className="inline">{window.opportunityId ?? t('ui.timeline.notApplicable')}</dd></div>
-                <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.timeline.activation')}: </dt><dd className="inline">{window.activationId}</dd></div>
-                <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.timeline.semanticIdentities')}: </dt><dd className="inline">{window.evidence.semanticIdentityIds.join(', ') || t('ui.timeline.none')}</dd></div>
-                <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.timeline.occurrences')}: </dt><dd className="inline">{window.evidence.occurrenceIds.join(', ') || t('ui.timeline.none')}</dd></div>
-                <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.timeline.natalRoots')}: </dt><dd className="inline">{window.evidence.rootIdentityKeys.join(', ') || t('ui.timeline.none')}</dd></div>
-                <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.timeline.rules')}: </dt><dd className="inline">{window.evidence.ruleIds.join(', ') || t('ui.timeline.none')}</dd></div>
-              </dl>
+              <details className="border-t border-ca-border pt-2 text-[11px] text-ca-text-muted">
+                <summary className="cursor-pointer">{t('ui.timeline.technicalDetail')}</summary>
+                <dl className="mt-2 grid gap-1 sm:grid-cols-2">
+                  <div><dt className="inline font-semibold">{t('ui.timeline.opportunity')}: </dt><dd className="inline">{window.opportunityId ?? t('ui.timeline.notApplicable')}</dd></div>
+                  <div><dt className="inline font-semibold">{t('ui.timeline.activation')}: </dt><dd className="inline">{window.activationId}</dd></div>
+                  <div><dt className="inline font-semibold">{t('ui.timeline.semanticIdentities')}: </dt><dd className="inline">{window.evidence.semanticIdentityIds.join(', ') || t('ui.timeline.none')}</dd></div>
+                  <div><dt className="inline font-semibold">{t('ui.timeline.occurrences')}: </dt><dd className="inline">{window.evidence.occurrenceIds.join(', ') || t('ui.timeline.none')}</dd></div>
+                  <div><dt className="inline font-semibold">{t('ui.timeline.natalRoots')}: </dt><dd className="inline">{window.evidence.rootIdentityKeys.join(', ') || t('ui.timeline.none')}</dd></div>
+                  <div><dt className="inline font-semibold">{t('ui.timeline.rules')}: </dt><dd className="inline">{window.evidence.ruleIds.join(', ') || t('ui.timeline.none')}</dd></div>
+                </dl>
+              </details>
               <ul aria-label={t('ui.timeline.limitations', { id: window.windowId })} className="list-disc pl-4 text-xs text-ca-text-muted">
                 {window.limitations.map((item, index) => <li key={index}>{item}</li>)}
               </ul>
