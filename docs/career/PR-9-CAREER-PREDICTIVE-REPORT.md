@@ -46,14 +46,14 @@ A dedicated presentation projection may be added beside `careerViewModel.ts`. It
 
 Every report section carries explicit provenance. At minimum, provenance identifies the exact source layer(s) and canonical ProductAnalysis field(s), for example:
 
-- Outlook: C11 / `career.synthesis` and `career.promise.confidence`.
+- Outlook: C11 / `career.synthesis` (including C11 confidence); use `career.promise.confidence` only when C11 confidence is absent, and label that fallback provenance.
 - Natal promise: C4-C8 / `career.promise`, with C11 synthesis only where present.
 - Career expression: C8 / `career.expression`.
 - Profession families: B04 / `career.profession`.
 - Pathway comparison: B05 / `career.pathwayPotential` (derived from B02 candidates).
 - Period activation: C9 / `career.activation.dasha.periods`.
 - Event windows: B06 / `career.eventTimeline`.
-- Supporting/challenging factors: canonical Career evidence / `career.evidence`, preserving direction, role and source.
+- Supporting/challenging factors: canonical Career evidence / `career.evidence`, preserving direction, role, source and rule reference where supplied.
 - Limitations: canonical availability, coverage, diagnostics, warnings and confidence fields; each item identifies its source field/layer.
 
 No emitted sentence may claim more than its cited source fields establish. Preserve source direction, strength, qualification, status and dates verbatim in structured fields. Any human-readable copy must be deterministic template copy based on explicit enum/field values.
