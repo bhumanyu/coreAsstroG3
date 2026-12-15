@@ -1,0 +1,263 @@
+import type { ProductAnalysis, ProductDirection } from './productAnalysisTypes';
+import type { CareerViewModel } from './careerViewModel';
+
+/**
+ * Provenance is mandatory on every report section and each projected item.
+ * Paths are canonical ProductAnalysis paths, not domain-engine internals.
+ */
+export interface CareerReportProvenance {
+  readonly sourceLayer: string;
+  readonly productAnalysisPath: string;
+}
+
+export type CareerReportPeriodActivation =
+  | 'ACTIVATED'
+  | 'NO_CAREER_ACTIVATION'
+  | 'CHALLENGING'
+  | 'MIXED'
+  | 'UNKNOWN'
+  | 'UNAVAILABLE';
+
+export interface CareerPredictivePeriod {
+  readonly id: string;
+  readonly level: 'MD' | 'AD' | 'PD';
+  readonly planet?: string;
+  readonly start?: string;
+  readonly end?: string;
+  readonly role: string;
+  readonly direction: ProductDirection;
+  readonly effect: string;
+  readonly activation: CareerReportPeriodActivation;
+  readonly isCurrent: boolean;
+  readonly statement?: string;
+  readonly evidenceIds: readonly string[];
+  readonly provenance: CareerReportProvenance;
+}
+
+export interface CareerPredictiveReportViewModel {
+  readonly asOf: string;
+  readonly outlook: {
+    readonly headline: string;
+    readonly statement: string;
+    readonly finalStatus?: string;
+    readonly finalDirection?: string;
+    readonly finalStrength?: string;
+    readonly confidence: string;
+    readonly provenance: CareerReportProvenance;
+  };
+  readonly promise: {
+    readonly headline?: string;
+    readonly statement?: string;
+    readonly strength: string;
+    readonly confidence: string;
+    readonly manifestations: readonly string[];
+    readonly provenance: CareerReportProvenance;
+  };
+  readonly development: {
+    readonly professionStatus: string;
+    readonly professionFamilies: readonly string[];
+    readonly pathwayStatus?: string;
+    readonly pathwayStatement?: string;
+    readonly provenance: CareerReportProvenance;
+  };
+  readonly periods: {
+    readonly status: string;
+    readonly items: readonly CareerPredictivePeriod[];
+    readonly provenance: CareerReportProvenance;
+  };
+  readonly factors: {
+    readonly supporting: readonly { readonly id: string; readonly statement: string; readonly provenance: CareerReportProvenance }[];
+    readonly challenging: readonly { readonly id: string; readonly statement: string; readonly provenance: CareerReportProvenance }[];
+    readonly provenance: CareerReportProvenance;
+  };
+  readonly events: {
+    readonly status: string;
+    readonly statement: string;
+    readonly windows: readonly {
+      readonly id: string;
+      readonly start?: string;
+      readonly end?: string;
+      readonly type: string;
+      readonly statement: string;
+      readonly provenance: CareerReportProvenance;
+    }[];
+    readonly provenance: CareerReportProvenance;
+  };
+  readonly limitations: {
+    readonly items: readonly { readonly message: string; readonly provenance: CareerReportProvenance }[];
+    readonly provenance: CareerReportProvenance;
+  };
+}
+
+const OUTLOOK_SOURCE: CareerReportProvenance = Object.freeze({
+  sourceLayer: 'C11',
+  productAnalysisPath: 'career.synthesis'
+});
+const PROMISE_SOURCE: CareerReportProvenance = Object.freeze({
+  sourceLayer: 'C4-C8',
+  productAnalysisPath: 'career.promise'
+});
+const PROFESSION_SOURCE: CareerReportProvenance = Object.freeze({
+  sourceLayer: 'B04',
+  productAnalysisPath: 'career.profession'
+});
+const PATHWAY_SOURCE: CareerReportProvenance = Object.freeze({
+  sourceLayer: 'B05',
+  productAnalysisPath: 'career.pathwayPotential'
+});
+const DASHA_SOURCE: CareerReportProvenance = Object.freeze({
+  sourceLayer: 'C9',
+  productAnalysisPath: 'career.activation.dasha.periods'
+});
+const EVIDENCE_SOURCE: CareerReportProvenance = Object.freeze({
+  sourceLayer: 'C4-C11 canonical evidence',
+  productAnalysisPath: 'career.evidence'
+});
+const EVENT_SOURCE: CareerReportProvenance = Object.freeze({
+  sourceLayer: 'B06',
+  productAnalysisPath: 'career.eventTimeline'
+});
+const LIMITATION_SOURCE: CareerReportProvenance = Object.freeze({
+  sourceLayer: 'ProductAnalysis coverage and diagnostics',
+  productAnalysisPath: 'career + warnings'
+});
+
+function periodActivation(effect: string, direction: ProductDirection): CareerReportPeriodActivation {
+  if (effect === 'DOES_NOT_ACTIVATE') return 'NO_CAREER_ACTIVATION';
+  if (effect === 'UNAVAILABLE') return 'UNAVAILABLE';
+  if (effect === 'UNKNOWN' || effect === 'INSUFFICIENT_DATA') return 'UNKNOWN';
+  if (direction === 'UNAVAILABLE') return 'UNAVAILABLE';
+  if (direction === 'MIXED') return 'MIXED';
+  if (direction === 'CHALLENGE' || effect === 'CHALLENGES' || effect === 'CONTRADICTS') return 'CHALLENGING';
+  if (direction === 'SUPPORT' || effect === 'ACTIVATES' || effect === 'PARTIALLY_ACTIVATES'
+    || effect === 'STRONGLY_SUPPORTS' || effect === 'SUPPORTS') return 'ACTIVATED';
+  return 'UNKNOWN';
+}
+
+function isCurrentPeriod(asOf: string, start?: string, end?: string): boolean {
+  if (!start || !end) return false;
+  const point = Date.parse(asOf);
+  const from = Date.parse(start);
+  const until = Date.parse(end);
+  return Number.isFinite(point) && Number.isFinite(from) && Number.isFinite(until)
+    && from <= point && point < until;
+}
+
+function buildLimitations(analysis: ProductAnalysis, career: CareerViewModel) {
+  const items: CareerPredictiveReportViewModel['limitations']['items'][number][] = [];
+  if (!career.conclusion.integratedSynthesisAvailable) {
+    items.push({ message: 'The integrated C11 career synthesis is unavailable; no overall conclusion is inferred.', provenance: OUTLOOK_SOURCE });
+  }
+  if (career.dasha.status !== 'AVAILABLE') {
+    items.push({ message: 'Career Dasha activation is not fully available in the supplied analysis.', provenance: DASHA_SOURCE });
+  }
+  if (career.profession.ranking.status !== 'AVAILABLE') {
+    items.push({ message: 'Profession-family ranking is not fully available; this is not a negative career finding.', provenance: PROFESSION_SOURCE });
+  }
+  if (!career.pathwayPotential || career.pathwayPotential.status === 'UNAVAILABLE' || career.pathwayPotential.status === 'UNRESOLVED') {
+    items.push({ message: 'Employment/service versus independent/business pathway comparison is unavailable or unresolved.', provenance: PATHWAY_SOURCE });
+  }
+  if (!career.eventTimeline || career.eventTimeline.status === 'UNAVAILABLE') {
+    items.push({ message: 'No qualified B06 event window is available in the supplied analysis.', provenance: EVENT_SOURCE });
+  }
+  for (const warning of analysis.warnings ?? []) {
+    items.push({ message: warning.message, provenance: LIMITATION_SOURCE });
+  }
+  return items;
+}
+
+/**
+ * Pure report projection. It does not calculate or reinterpret astrological results.
+ * AI is intentionally not called here: existing AI tasks receive general context/evidence
+ * and are not a section-scoped concluded-results-only contract.
+ */
+export function selectCareerPredictiveReportViewModel(
+  analysis: ProductAnalysis,
+  career: CareerViewModel
+): CareerPredictiveReportViewModel {
+  const periods = career.dasha.periods.map((period, index) => ({
+    id: `${period.level}:${period.planet ?? 'UNKNOWN'}:${period.start ?? index}`,
+    level: period.level,
+    ...(period.planet ? { planet: period.planet } : {}),
+    ...(period.start ? { start: period.start } : {}),
+    ...(period.end ? { end: period.end } : {}),
+    role: period.role,
+    direction: period.direction,
+    effect: String(period.effect),
+    activation: periodActivation(String(period.effect), period.direction),
+    isCurrent: isCurrentPeriod(analysis.asOf, period.start, period.end),
+    ...(period.statement ? { statement: period.statement } : {}),
+    evidenceIds: [...period.evidenceIds],
+    provenance: DASHA_SOURCE
+  }));
+
+  const professionFamilies = [...new Set(career.profession.candidates.map(candidate => candidate.family))];
+  const eventWindows = (career.eventTimeline?.genericWindows ?? []).map(window => ({
+    id: window.windowId,
+    ...(window.timing.type === 'DASHA_PERIOD_WINDOW' ? { start: window.timing.start, end: window.timing.end } : {}),
+    type: window.genericType,
+    statement: 'Generic career opportunity window only. No specific career event is inferred.',
+    provenance: EVENT_SOURCE
+  }));
+
+  const supporting = career.evidence.filter(item => item.direction === 'SUPPORT').map(item => ({
+    id: item.id,
+    statement: item.explanation,
+    provenance: EVIDENCE_SOURCE
+  }));
+  const challenging = career.evidence.filter(item => item.direction === 'CHALLENGE').map(item => ({
+    id: item.id,
+    statement: item.explanation,
+    provenance: EVIDENCE_SOURCE
+  }));
+
+  const pathway = career.pathwayPotential;
+  const limitations = buildLimitations(analysis, career);
+
+  return Object.freeze({
+    asOf: analysis.asOf,
+    outlook: Object.freeze({
+      headline: career.conclusion.headline ?? 'Career outlook is not established',
+      statement: career.conclusion.statement ?? 'The canonical career synthesis does not provide a user-facing conclusion.',
+      ...(analysis.career.synthesis?.finalStatus ? { finalStatus: analysis.career.synthesis.finalStatus } : {}),
+      ...(analysis.career.synthesis?.finalDirection ? { finalDirection: analysis.career.synthesis.finalDirection } : {}),
+      ...(analysis.career.synthesis?.finalStrength ? { finalStrength: analysis.career.synthesis.finalStrength } : {}),
+      confidence: career.conclusion.confidence,
+      provenance: OUTLOOK_SOURCE
+    }),
+    promise: Object.freeze({
+      ...(career.promise.headline ? { headline: career.promise.headline } : {}),
+      ...(career.promise.statement ? { statement: career.promise.statement } : {}),
+      strength: String(career.promise.strength),
+      confidence: career.promise.confidence,
+      manifestations: [...career.promise.manifestations],
+      provenance: PROMISE_SOURCE
+    }),
+    development: Object.freeze({
+      professionStatus: career.profession.ranking.status,
+      professionFamilies,
+      ...(pathway ? { pathwayStatus: pathway.status, pathwayStatement: pathway.statement } : {}),
+      provenance: PROFESSION_SOURCE
+    }),
+    periods: Object.freeze({
+      status: career.dasha.status,
+      items: periods,
+      provenance: DASHA_SOURCE
+    }),
+    factors: Object.freeze({
+      supporting,
+      challenging,
+      provenance: EVIDENCE_SOURCE
+    }),
+    events: Object.freeze({
+      status: career.eventTimeline?.status ?? 'UNAVAILABLE',
+      statement: career.eventTimeline?.statement ?? 'B06 event timeline is unavailable; no event window is inferred.',
+      windows: eventWindows,
+      provenance: EVENT_SOURCE
+    }),
+    limitations: Object.freeze({
+      items: limitations,
+      provenance: LIMITATION_SOURCE
+    })
+  });
+}
