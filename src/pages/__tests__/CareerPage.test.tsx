@@ -134,10 +134,11 @@ describe('CareerPage (P-UI-04)', () => {
     // PR-9: user-facing predictive report leads; existing analytical sections remain below.
     const predictiveReport = screen.getByRole('region', { name: 'Career predictive report' });
     const overview = screen.getByRole('region', { name: 'Career overview' });
-    const natalPromise = screen.getByRole('region', { name: 'Career natal promise' });
+    const natalPromise = screen.getByText('Natal Vocational Promise').closest('section');
     expect(predictiveReport).toBeInTheDocument();
     expect(predictiveReport.compareDocumentPosition(overview) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(predictiveReport.compareDocumentPosition(natalPromise) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(natalPromise).not.toBeNull();
+    expect(predictiveReport.compareDocumentPosition(natalPromise!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(within(predictiveReport).getByText('Career predictions by Dasha period')).toBeInTheDocument();
 
     // Hero
