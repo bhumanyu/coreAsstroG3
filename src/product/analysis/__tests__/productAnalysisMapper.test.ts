@@ -605,6 +605,48 @@ describe('Canonical ProductAnalysis Mapper & Selectors (P-UI-02)', () => {
     expect(analysis.wealth.synthesis?.statement).toBe(sampleViewModel.wealthDetail?.promiseStatement);
   });
 
+  it('passes the resolved currentActivation through to career.activation.dasha without reinterpretation', () => {
+    // detail.currentActivation carries CareerConclusionData.currentActivation
+    // verbatim; detail.timing.currentActivation is preferred only when the
+    // timing projection supplies one. Neither vocabulary is remapped here.
+    const lifeAnalysisViewModel: LifeAnalysisViewModel = {
+      ...sampleViewModel,
+      careerDetail: {
+        ...sampleViewModel.careerDetail!,
+        currentActivation: 'MODERATE',
+        timing: { status: 'AVAILABLE' }
+      }
+    };
+
+    const analysis = mapProductAnalysis({
+      birthDetails: sampleBirth,
+      horoscope: sampleHoroscope,
+      lifeAnalysisViewModel,
+      context: sampleContext
+    });
+
+    expect(analysis.career.activation.dasha.status).toBe('AVAILABLE');
+    expect(analysis.career.activation.dasha.currentActivation).toBe('MODERATE');
+
+    const withTimingOverride: LifeAnalysisViewModel = {
+      ...sampleViewModel,
+      careerDetail: {
+        ...sampleViewModel.careerDetail!,
+        currentActivation: 'MODERATE',
+        timing: { status: 'AVAILABLE', currentActivation: 'Jupiter / Saturn' }
+      }
+    };
+
+    const overridden = mapProductAnalysis({
+      birthDetails: sampleBirth,
+      horoscope: sampleHoroscope,
+      lifeAnalysisViewModel: withTimingOverride,
+      context: sampleContext
+    });
+
+    expect(overridden.career.activation.dasha.currentActivation).toBe('Jupiter / Saturn');
+  });
+
   it('keeps a canonical C11 trace statement out of promise presentation fields', () => {
     const traceStatement = 'MIXED CHALLENGE SUPPORT INSUFFICIENT_DATA NOT_ACTIVE';
     const lifeAnalysisViewModel: LifeAnalysisViewModel = {

@@ -173,6 +173,48 @@ export function formatTransitEffect(effect?: TransitEffect | string): string {
 }
 
 /**
+ * Format the `currentActivation` value that can reach
+ * `ProductAnalysis.career.activation.dasha.currentActivation`.
+ *
+ * Vocabulary finding: two enum vocabularies can arrive at this boundary.
+ * - The canonical pipeline emits the legacy C11 timing-status vocabulary
+ *   ('ACTIVE' | 'PARTIALLY_ACTIVE' | 'INACTIVE' | 'LOW' | 'UNKNOWN') via
+ *   `CareerConclusionData.currentActivation` (mapC11TimingStatusToActivation).
+ * - The CW-01 hierarchy vocabulary ('STRONG' | 'MODERATE' | 'LOW' |
+ *   'INSUFFICIENT_DATA') is retained on `CareerConclusionData` for
+ *   compatibility and passes through the product mapper unchanged.
+ * - `detail.timing.currentActivation` is an untyped free-form string and is
+ *   preferred by the mapper when present, so arbitrary legacy prose can also
+ *   reach this field; unrecognized non-empty values are returned verbatim.
+ */
+export function formatCurrentActivation(value?: string): string {
+  const trimmed = value?.trim();
+  switch (trimmed?.toUpperCase()) {
+    case 'ACTIVE':
+      return 'Active';
+    case 'PARTIALLY_ACTIVE':
+      return 'Partially active';
+    case 'INACTIVE':
+      return 'Inactive';
+    case 'STRONG':
+      return 'Strong';
+    case 'MODERATE':
+      return 'Moderate';
+    case 'LOW':
+      return 'Low';
+    case 'INSUFFICIENT_DATA':
+      return 'Insufficient data';
+    case 'UNKNOWN':
+      return 'Unknown';
+    case 'UNAVAILABLE':
+    case undefined:
+      return 'Unavailable';
+    default:
+      return trimmed || 'Unavailable';
+  }
+}
+
+/**
  * Format qualification severity: 'LOW' | 'MEDIUM' | 'HIGH'
  */
 export function formatSeverity(severity?: 'LOW' | 'MEDIUM' | 'HIGH' | string): string {

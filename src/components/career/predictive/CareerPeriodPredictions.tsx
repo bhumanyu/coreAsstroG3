@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import type { CareerPredictiveReportViewModel, CareerPredictivePeriod } from '../../../product/analysis/careerPredictiveReportViewModel';
+import { formatCurrentActivation } from '../careerFormat';
 
 function directionCopy(direction: CareerPredictivePeriod['direction']): string {
   switch (direction) {
@@ -74,7 +75,7 @@ export const CareerPeriodPredictions: React.FC<{
         </button>
       </div>
       <div className="rounded-xl border border-ca-border/70 bg-ca-bg/40 p-3 space-y-1">
-        <p className="text-xs font-semibold text-ca-text">C9 hierarchy assessment: {periods.hierarchyStatus}</p>
+        <p className="text-xs font-semibold text-ca-text">C9 hierarchy assessment: {formatCurrentActivation(periods.hierarchyStatus)}</p>
         {periods.hierarchyStatus === 'UNKNOWN' && periods.items.length > 0 && (
           <p className="text-xs text-ca-text-muted">The overall hierarchy assessment is unresolved. Individual MD, AD and PD period results are shown separately below and are not combined or reinterpreted by this report.</p>
         )}

@@ -454,6 +454,33 @@ describe('Career Reasoning Hierarchy (Golden Scenarios C1-C7 & CW-01 Validation)
       expect(result.dasha.dominantLevel).toBe('MD');
       expect(result.currentActivation).toBe('MODERATE');
     });
+
+    it('currentActivation follows the MD/AD/PD aggregate, not the MD level alone', () => {
+      // MD alone resolves to full activation.
+      const mdOnly = evaluateCareerReasoningHierarchy({
+        evidence: [ev10H],
+        dashaTimings: {
+          md: { level: 'MD', effect: 'ACTIVATES', evidenceIds: ['MD_1'], confidence: 1 }
+        }
+      });
+      expect(mdOnly.dasha.finalEffect).toBe('ACTIVATES');
+      expect(mdOnly.currentActivation).toBe('STRONG');
+
+      // AD/PD evidence shifts the aggregate: MD+AD activation with a
+      // challenging PD yields PARTIALLY_ACTIVATES, so currentActivation
+      // must follow the aggregate rather than the MD level alone.
+      const aggregated = evaluateCareerReasoningHierarchy({
+        evidence: [ev10H],
+        dashaTimings: {
+          md: { level: 'MD', effect: 'ACTIVATES', evidenceIds: ['MD_1'], confidence: 1 },
+          ad: { level: 'AD', effect: 'ACTIVATES', evidenceIds: ['AD_1'], confidence: 1 },
+          pd: { level: 'PD', effect: 'CHALLENGES', evidenceIds: ['PD_1'], confidence: 1 }
+        }
+      });
+      expect(aggregated.dasha.finalEffect).toBe('PARTIALLY_ACTIVATES');
+      expect(aggregated.dasha.dominantLevel).toBe('AD');
+      expect(aggregated.currentActivation).toBe('MODERATE');
+    });
   });
 
   describe('Manifestation Gating & Independence Resolution', () => {

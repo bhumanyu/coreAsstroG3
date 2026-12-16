@@ -42,6 +42,9 @@ export interface CareerPredictiveReportViewModel {
     readonly finalStatus?: string;
     readonly finalDirection?: string;
     readonly finalStrength?: string;
+    /** C11 conclusion wording preserved verbatim for the technical-details section. */
+    readonly conclusionHeadline?: string;
+    readonly conclusionStatement?: string;
     readonly confidence: string;
     readonly confidenceProvenance: CareerReportProvenance;
     readonly provenance: CareerReportProvenance;
@@ -283,6 +286,11 @@ export function selectCareerPredictiveReportViewModel(
     INSUFFICIENT_DATA: { headline: 'Career outlook not established', statement: 'The available canonical analysis does not contain sufficient evidence to establish an overall Career conclusion.' }
   };
   const resolvedOutlook = c11Status ? outlookCopy[c11Status] : undefined;
+  // The status-generic customer-facing copy in outlookCopy is intentional: this
+  // selector deliberately does not interpret C11 finalDirection/finalStrength
+  // nuance into prose. C11's own wording is preserved verbatim via
+  // conclusionHeadline/conclusionStatement and surfaced in the report's
+  // technical-details section rather than overriding this controlled copy.
 
   return Object.freeze({
     asOf: analysis.asOf,
@@ -292,6 +300,8 @@ export function selectCareerPredictiveReportViewModel(
       ...(analysis.career.synthesis?.finalStatus ? { finalStatus: analysis.career.synthesis.finalStatus } : {}),
       ...(analysis.career.synthesis?.finalDirection ? { finalDirection: analysis.career.synthesis.finalDirection } : {}),
       ...(analysis.career.synthesis?.finalStrength ? { finalStrength: analysis.career.synthesis.finalStrength } : {}),
+      ...(career.conclusion.headline ? { conclusionHeadline: career.conclusion.headline } : {}),
+      ...(career.conclusion.statement ? { conclusionStatement: career.conclusion.statement } : {}),
       confidence: analysis.career.synthesis?.confidence ?? career.conclusion.confidence,
       confidenceProvenance: analysis.career.synthesis?.confidence
         ? OUTLOOK_SOURCE
@@ -316,6 +326,12 @@ export function selectCareerPredictiveReportViewModel(
     }),
     periods: Object.freeze({
       status: career.dasha.status,
+      // Vocabulary note: this passthrough can carry either the legacy C11
+      // timing-status vocabulary emitted by CareerDomainInterpreterV2
+      // (ACTIVE/PARTIALLY_ACTIVE/INACTIVE/LOW/UNKNOWN) or the CW-01 hierarchy
+      // vocabulary retained on CareerConclusionData (STRONG/MODERATE/LOW/
+      // INSUFFICIENT_DATA), plus free-form legacy timing strings. The report
+      // formats all of them via formatCurrentActivation without reinterpreting.
       hierarchyStatus: career.dasha.currentActivation ?? 'UNKNOWN',
       items: periods,
       provenance: DASHA_SOURCE

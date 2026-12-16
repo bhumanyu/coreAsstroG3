@@ -7,7 +7,8 @@ import {
   formatD10Relationship,
   formatActivationEffect,
   formatTransitEffect,
-  formatSeverity
+  formatSeverity,
+  formatCurrentActivation
 } from '../careerFormat';
 
 describe('Career presentation formatters (P-UI-04)', () => {
@@ -118,6 +119,32 @@ describe('Career presentation formatters (P-UI-04)', () => {
     it('returns Unavailable for undefined or UNAVAILABLE', () => {
       expect(formatTransitEffect(undefined)).toBe('Unavailable');
       expect(formatTransitEffect('UNAVAILABLE')).toBe('Unavailable');
+    });
+  });
+
+  describe('formatCurrentActivation', () => {
+    it('formats the legacy C11 timing-status vocabulary', () => {
+      expect(formatCurrentActivation('ACTIVE')).toBe('Active');
+      expect(formatCurrentActivation('PARTIALLY_ACTIVE')).toBe('Partially active');
+      expect(formatCurrentActivation('INACTIVE')).toBe('Inactive');
+      expect(formatCurrentActivation('UNKNOWN')).toBe('Unknown');
+    });
+
+    it('formats the CW-01 hierarchy vocabulary', () => {
+      expect(formatCurrentActivation('STRONG')).toBe('Strong');
+      expect(formatCurrentActivation('MODERATE')).toBe('Moderate');
+      expect(formatCurrentActivation('LOW')).toBe('Low');
+      expect(formatCurrentActivation('INSUFFICIENT_DATA')).toBe('Insufficient data');
+    });
+
+    it('passes free-form legacy timing strings through verbatim', () => {
+      expect(formatCurrentActivation('Jupiter / Saturn')).toBe('Jupiter / Saturn');
+    });
+
+    it('returns Unavailable for undefined, empty, or UNAVAILABLE', () => {
+      expect(formatCurrentActivation(undefined)).toBe('Unavailable');
+      expect(formatCurrentActivation('')).toBe('Unavailable');
+      expect(formatCurrentActivation('UNAVAILABLE')).toBe('Unavailable');
     });
   });
 
