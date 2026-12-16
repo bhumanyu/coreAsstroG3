@@ -15,6 +15,9 @@ export const CareerAnalyticalAxesSection: React.FC<CareerAnalyticalAxesSectionPr
     <header className="space-y-1">
       <h2 id="career-axes-heading" className="text-base font-semibold text-ca-text">{t('ui.axes.title')}</h2>
       <p className="text-xs text-ca-text-muted">{t('ui.axes.description')}</p>
+      <p className="text-xs leading-relaxed text-ca-text-muted">
+        {t('ui.axes.independenceExplanation', { defaultValue: 'These are five separate dimensions, not a combined score: Promise describes natal support; Activation describes canonical Dasha activation; Sustainability remains unassessed because its evidence contract is not validated; Risk describes counter-indications; Timing reflects source-backed Dasha windows only.' })}
+      </p>
     </header>
     {!axes ? (
       <p className="text-sm text-ca-text-muted">{t('ui.axes.unavailable')}</p>
@@ -91,6 +94,11 @@ const AxisCard: React.FC<{ label: string; axis: Axis; renderResult: () => React.
       <span className="rounded-md border border-ca-border px-2 py-1 text-[10px] text-ca-text-muted">{enumLabel(tEnum, 'careerAxisStatus', axis.status)}</span>
     </div>
     <p className="text-xs leading-relaxed text-ca-text-muted">{statusDescription}</p>
+    {axis.status === 'NOT_APPLICABLE' && (
+      <p className="text-xs text-ca-text-muted">
+        {t('ui.axes.notAssessedBoundary', { defaultValue: 'This dimension is intentionally not assessed. No proxy, inferred stability, or confidence value is substituted.' })}
+      </p>
+    )}
     <p className="text-xs text-ca-text-muted">{t('ui.axes.coverage')}: {enumLabel(tEnum, 'careerAxisCoverage', axis.coverage.status)} · {t('ui.axes.occurrences', { count: axis.coverage.evidenceOccurrenceCount })}</p>
     {axis.diagnostic && <p className="text-xs text-amber-300">{axis.diagnostic}</p>}
     {axis.diagnostics?.map(code => diagnosticMessages[code] && (
