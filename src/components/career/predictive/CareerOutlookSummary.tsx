@@ -23,6 +23,8 @@ export const CareerOutlookSummary: React.FC<{
         {outlook.finalStatus && <div><dt className="font-medium">C11 final status</dt><dd>{outlook.finalStatus}</dd></div>}
         {outlook.finalDirection && <div><dt className="font-medium">C11 final direction</dt><dd>{outlook.finalDirection}</dd></div>}
         {outlook.finalStrength && <div><dt className="font-medium">C11 final strength</dt><dd>{outlook.finalStrength}</dd></div>}
+        {outlook.conclusionHeadline && <div><dt className="font-medium">C11 conclusion headline</dt><dd>{outlook.conclusionHeadline}</dd></div>}
+        {outlook.conclusionStatement && <div><dt className="font-medium">C11 conclusion statement</dt><dd>{outlook.conclusionStatement}</dd></div>}
         <div><dt className="font-medium">Confidence source</dt><dd>{outlook.confidenceProvenance.sourceLayer} · {outlook.confidenceProvenance.productAnalysisPath}</dd></div>
         <div><dt className="font-medium">Outlook source</dt><dd>{outlook.provenance.sourceLayer} · {outlook.provenance.productAnalysisPath}</dd></div>
         <div><dt className="font-medium">Natal promise source</dt><dd>{promise.provenance.sourceLayer} · {promise.provenance.productAnalysisPath}</dd></div>

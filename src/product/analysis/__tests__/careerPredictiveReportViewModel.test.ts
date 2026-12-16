@@ -296,6 +296,19 @@ describe('career predictive report projection (PR-9)', () => {
     expect(selectCareerPredictiveReportViewModel(atEnd, selectCareerViewModel(atEnd)).periods.items[0].isCurrent).toBe(false);
   });
 
+  it('preserves the C11 conclusion headline and statement for the technical-details section', () => {
+    const analysis = createProductAnalysis();
+    const vm = selectCareerViewModel(analysis);
+    const report = selectCareerPredictiveReportViewModel(analysis, vm);
+
+    expect(report.outlook.conclusionHeadline).toBe(vm.conclusion.headline);
+    expect(report.outlook.conclusionStatement).toBe(vm.conclusion.statement);
+    // The status-generic outlook copy remains the customer-facing headline;
+    // C11 wording is carried separately, not substituted into it.
+    expect(report.outlook.headline).toBe('Supportive career outlook');
+    expect(report.outlook.conclusionHeadline).not.toBe(report.outlook.headline);
+  });
+
   it('keeps the report deterministic when AI state is unavailable', () => {
     const analysis = createProductAnalysis({ ai: { status: 'UNAVAILABLE' } as never });
     const vm = selectCareerViewModel(analysis);
@@ -304,6 +317,6 @@ describe('career predictive report projection (PR-9)', () => {
     expect(report.outlook.statement).not.toContain('Unified vocational trajectory');
     expect(report.outlook.headline).toBe('Supportive career outlook');
     expect(report.outlook.provenance.sourceLayer).toBe('C11');
-    expect(report.periods.hierarchyStatus).toBe(base.career.activation.dasha.currentActivation ?? 'UNKNOWN');
+    expect(report.periods.hierarchyStatus).toBe(analysis.career.activation.dasha.currentActivation ?? 'UNKNOWN');
   });
 });
