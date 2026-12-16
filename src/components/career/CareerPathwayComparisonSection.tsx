@@ -50,11 +50,16 @@ function ModePanel({ title, assessment, pathwayStatus }: {
               ? `${t('ui.pathways.timing')}: ${candidate.timing.start ?? t('ui.pathways.startUnavailable')} — ${candidate.timing.end ?? t('ui.pathways.endUnavailable')}`
               : `${t('ui.pathways.timing')}: ${t('ui.pathways.untimed')}`}
           </p>
-          <p className="text-xs text-ca-text-muted">{t('ui.pathways.evidenceOccurrences')}: {candidate.supportingEvidenceOccurrenceIds.join(', ') || t('ui.pathways.notLinked')}</p>
-          <p className="text-xs text-ca-text-muted">{t('ui.pathways.rules')}: {candidate.ruleIds.join(', ') || t('ui.pathways.notLinked')} · {t('ui.pathways.counterSeverity')}: {enumLabel(tEnum, 'careerCounterIndicationSeverity', candidate.counterIndicationSeverity)}</p>
+          <p className="text-xs text-ca-text-muted">{t('ui.pathways.counterSeverity')}: {enumLabel(tEnum, 'careerCounterIndicationSeverity', candidate.counterIndicationSeverity)}</p>
           {candidate.counterEvidenceOccurrenceIds.length > 0 && (
-            <p className="text-xs text-amber-300">{t('ui.pathways.counterOccurrences')}: {candidate.counterEvidenceOccurrenceIds.join(', ')}</p>
+            <p className="text-xs text-amber-300">{t('ui.pathways.counterEvidenceAvailable', { defaultValue: 'Counter-indications are present; review the conditions before interpreting this pathway.' })}</p>
           )}
+          <details className="border-t border-ca-border pt-2 text-[11px] text-ca-text-muted">
+            <summary className="cursor-pointer">{t('ui.pathways.technicalDetail', { defaultValue: 'Technical evidence and provenance' })}</summary>
+            <p className="mt-2">{t('ui.pathways.evidenceOccurrences')}: {candidate.supportingEvidenceOccurrenceIds.join(', ') || t('ui.pathways.notLinked')}</p>
+            <p>{t('ui.pathways.rules')}: {candidate.ruleIds.join(', ') || t('ui.pathways.notLinked')}</p>
+            <p>{t('ui.pathways.counterOccurrences')}: {candidate.counterEvidenceOccurrenceIds.join(', ') || t('ui.pathways.notLinked')}</p>
+          </details>
         </div>
       )) : (
         <p className="text-xs text-ca-text-muted">{t('ui.pathways.noCandidate')}</p>
@@ -112,7 +117,7 @@ export const CareerPathwayComparisonSection: React.FC<CareerPathwayComparisonSec
         </ul>
       )}
       <div className="rounded-lg border border-amber-900/60 bg-amber-950/20 p-3 space-y-2">
-        <p className="text-xs text-amber-200">{t('ui.pathways.disclaimer')}</p>
+        <p className="text-xs text-amber-200">{t('ui.pathways.disclaimer', { defaultValue: 'This compares chart-derived candidate modes only. It is not a recommendation, suitability assessment, employment forecast, or business-success prediction.' })}</p>
         <ul className="list-disc space-y-1 pl-4 text-xs text-ca-text-muted">
           {pathwayPotential.limitations.map((limitation, index) => <li key={index}>{limitation}</li>)}
         </ul>
