@@ -2855,3 +2855,45 @@ Results:
 - **Expression taxonomy:** still pending — whether the 7 unmapped mechanism types receive new `CareerExpressionType` values/rules. Do not change C8 rules until that decision is recorded.
 - **B04 evidence linkage:** schedule a fix so canonical `DomainEvidence` can be explicitly linked to C8 expression/mechanism candidate IDs, or formally document `UNAVAILABLE` evidence coverage for candidate-only expressions.
 - **Do not** suppress `C11_DUPLICATE_EXPRESSION_MODE`, deduplicate C11 expressions, or relax product status to reach `READY`; the current `PARTIAL` status is the honest result until the mode-taxonomy contract is enriched.
+
+---
+
+# 69. Career Phase 1 Audit — Evidence-Resolution Status and Producer-Namespace Diagnosis (P1-R1 follow-up)
+
+**Date:** 2026-12-17
+**Scope:** Per-candidate `evidenceResolution` status, duplicate-`DomainEvidence.id` invariant, B04 ranking gate tightening, and diagnosis-only trace of why C8 provenance source IDs never resolve on the owner chart. No producer/mapper contract changes were made.
+
+## Implemented contract changes
+
+- `CareerProfessionCandidate.evidenceResolution: 'RESOLVED' | 'PARTIAL' | 'UNRESOLVED' | 'NOT_AVAILABLE'` is now derived inside `resolveCandidateDomainEvidence` (`careerProfessionUtils.ts`) and carried on every emitted candidate:
+  - `NOT_AVAILABLE` — the candidate's satisfying expressions/mechanisms contributed zero provenance source IDs;
+  - `UNRESOLVED` — source IDs exist but none resolved to a `DomainEvidence.id`/`identityKey`;
+  - `PARTIAL` — some source IDs resolved and some did not;
+  - `RESOLVED` — every source ID resolved.
+- B04 ranking gate (`careerProfessionEngine.ts`) now requires `linkageCoverage === 'FULL'` **and** `evidenceResolution === 'RESOLVED'`. **Decision: PARTIAL candidates may not rank** — fail-closed, consistent with the existing zero-evidence exclusion. `evidenceOccurrenceIds.length > 0` is implied by `RESOLVED` and was replaced.
+- Duplicate-ID invariant: when multiple `DomainEvidence` records share an `id`, they must agree on `polarity`, `identityKey`, and `rootEvidenceIds`. Identical duplicates collapse; conflicting duplicates are excluded from resolution (both occurrence-ID and identityKey channels) and surface via the new `PROFESSION_CONFLICTING_EVIDENCE_OCCURRENCES` analysis diagnostic.
+- `DomainEvidence.id` is a required `string` in the type contract; the resolver now trims defensively (`id?.trim() ?? ''`) and skips records with empty/sentinel occurrence IDs rather than emitting blank occurrence references.
+
+## Producer-namespace diagnosis (no fix implemented)
+
+**Symptom:** on the owner chart all four profession candidates remain `UNRESOLVED`/`NOT_AVAILABLE`, `PROFESSION_ZERO_EVIDENCE_CANDIDATES` and `PROFESSION_UNRESOLVED_SOURCE_REFERENCES` still fire, and `rankedCandidates` stays empty — the actual blocker for clearing `PROFESSION_ZERO_EVIDENCE_CANDIDATES` in production.
+
+**Trace:**
+
+1. C8 `expression.provenance.evidenceIds` contains `CAREER_EXPRESSION_EVIDENCE:{ruleId}:SM[{mechanismId}]:SE[{sourceEvidenceIds}]` values produced by `createExpressionEvidenceId` (`careerExpression/careerExpressionUtils.ts`) and collected by `buildExpressionProvenance` (`careerExpression/defaultCareerExpressionResolver.ts`).
+2. These IDs *can* reach `DomainEvidence`: the legacy adapter copies `CareerMechanismExpressionEvidence.evidenceId` into `CareerExpressionEvidence.id` (`mechanismExpressionToLegacyAdapter.ts` `createLegacyEvidence`), and `mapExpressionEvidence` emits `DomainEvidence.id = evidence.id` with `identityKey = evidence.id` (`canonicalCareerEvidenceMapper.ts`).
+3. **But** `mapExpressionEvidence` skips every expression whose legacy `direction === 'UNAVAILABLE'` or whose strength is unmappable. The adapter conservatively maps every `CANDIDATE` expression to `direction/strength: 'UNAVAILABLE'`. On the owner chart all four expressions are CANDIDATE, so **zero** `CAREER_EXPRESSION_EVIDENCE:*` records are emitted — the provenance IDs reference evidence that was deliberately never materialized.
+4. Mechanism `provenance.relationshipIds` carry pattern establishing-relationship IDs (e.g., `REL:*` house-relationship identities from `getDirectHouseRelationshipIdsWithSeparation`). These are upstream C4 structural *source* references. In mapper output they can appear only inside `relatedEvidenceIds` (normalized colon→underscore `sourceIds`, `normalizeSourceIds`), never as `DomainEvidence.id` or `identityKey` — and the P1-R1A contract deliberately never consults `relatedEvidenceIds`. They are structurally unresolvable under the current contract.
+
+**Owner decision required (pending):** which layer owns the shared namespace between C8/mechanism provenance and canonical `DomainEvidence`?
+
+- **Option A — mapper emits C8-referencing IDs:** emit `DomainEvidence` keyed by `CAREER_EXPRESSION_EVIDENCE:*` (and, if desired, relationship IDs) regardless of the UNAVAILABLE gating, or emit explicit linkage records. Keeps C8 provenance unchanged; requires a mapper contract decision about emitting evidence for UNAVAILABLE-direction expressions (currently "emit nothing, not negative evidence").
+- **Option B — C8 provenance carries canonical IDs:** expression/mechanism provenance would cite the `identityKey`s the mapper will emit. Blocked by ordering: the mapper runs *downstream* of C8 inside `interpretCareerV2`, so C8 cannot know canonical IDs at production time; this would require a post-mapping back-reference pass or relaxing the `relatedEvidenceIds` prohibition.
+
+Until this decision is recorded and implemented, `PROFESSION_ZERO_EVIDENCE_CANDIDATES` correctly remains on candidate-only expressions and `PROFESSION_UNRESOLVED_SOURCE_REFERENCES` continues to fire. Do not fabricate `DomainEvidence` records or relax the RESOLVED-only ranking gate to clear it.
+
+## Verification
+
+- `npx vitest run src/domain/career/careerProfession` — 120/120 passed (new tests cover all four `evidenceResolution` statuses, identical/conflicting duplicate IDs, the new diagnostic, and the fail-closed PARTIAL ranking exclusion).
+- `npx tsc --noEmit` — clean.
+- Targeted regression: `careerIntelligenceProjection`, `careerOutcomeQualification`, `productAnalysisMapper`, `goldenCareerAcceptance`, `CareerDomainInterpreterV2` — 234/234 passed.

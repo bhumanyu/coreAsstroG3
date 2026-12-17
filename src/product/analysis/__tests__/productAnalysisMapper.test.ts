@@ -1285,6 +1285,7 @@ describe('Canonical ProductAnalysis Mapper & Selectors (P-UI-02)', () => {
               patternIds: ['pattern-3'],
               d10Status: 'UNAVAILABLE',
               evidenceOccurrenceIds: [],
+              evidenceResolution: 'NOT_AVAILABLE',
               semanticIdentityKeys: [],
               rootIdentityKeys: [],
               evidence: [

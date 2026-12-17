@@ -205,6 +205,22 @@ export interface CareerProfessionD10Qualification {
   readonly rootIdentityKeys: readonly string[];
 }
 
+/**
+ * Per-candidate canonical DomainEvidence resolution status.
+ * Derived by `resolveCandidateDomainEvidence` from C8 provenance source IDs
+ * (`expression.provenance.evidenceIds` + `mechanism.provenance.relationshipIds`):
+ *
+ * - NOT_AVAILABLE: the candidate carried no source IDs to resolve.
+ * - UNRESOLVED: source IDs exist but none resolved to a DomainEvidence id/identityKey.
+ * - PARTIAL: some source IDs resolved and some did not.
+ * - RESOLVED: every source ID resolved to canonical DomainEvidence.
+ */
+export type CareerProfessionEvidenceResolution =
+  | 'RESOLVED'
+  | 'PARTIAL'
+  | 'UNRESOLVED'
+  | 'NOT_AVAILABLE';
+
 export interface CareerProfessionCandidate {
   readonly candidateId: string;
   readonly domain: CareerProfessionDomain;
@@ -219,6 +235,8 @@ export interface CareerProfessionCandidate {
   readonly d10Qualification?: CareerProfessionD10Qualification;
   /** Canonical DomainEvidence occurrence IDs linked to this candidate. */
   readonly evidenceOccurrenceIds: readonly string[];
+  /** Per-candidate evidence-resolution status derived from C8 provenance source-ID resolution. */
+  readonly evidenceResolution: CareerProfessionEvidenceResolution;
   /** Semantic identity keys for linked DomainEvidence; never occurrence IDs. */
   readonly semanticIdentityKeys: readonly string[];
   /** Root semantic identity keys declared by linked DomainEvidence or D10 evidence. */
@@ -247,8 +265,11 @@ export interface CareerProfessionCandidate {
  * - Source IDs that match no canonical evidence record are reported in
  *   `unresolvedSourceIds` and surfaced via the PROFESSION_UNRESOLVED_SOURCE_REFERENCES
  *   diagnostic; they never fabricate evidence.
- * - Occurrence IDs are deduplicated by `DomainEvidence.id`; all output arrays are
- *   deterministic and code-point sorted.
+ * - Occurrence IDs are deduplicated by `DomainEvidence.id`; duplicate records
+ *   sharing an id must agree on polarity, identityKey, and rootEvidenceIds —
+ *   identical duplicates collapse, conflicting duplicates are excluded from
+ *   resolution and reported via `conflictingOccurrenceIds`.
+ *   All output arrays are deterministic and code-point sorted.
  * - `semanticIdentityKeys` carries only real `identityKey` values (never occurrence
  *   IDs); `rootIdentityKeys` carries declared `rootEvidenceIds` semantic identities.
  * - `supportingOccurrenceIds`/`challengingOccurrenceIds` split resolved occurrences
@@ -267,6 +288,14 @@ export interface CareerCandidateDomainEvidenceResolution {
   readonly supportingOccurrenceIds: readonly string[];
   /** Resolved occurrence IDs whose DomainEvidence polarity is CHALLENGING. */
   readonly challengingOccurrenceIds: readonly string[];
+  /** Per-candidate evidence-resolution status derived from source-ID resolution coverage. */
+  readonly evidenceResolution: CareerProfessionEvidenceResolution;
+  /**
+   * Occurrence IDs whose duplicate DomainEvidence records disagree on polarity,
+   * identityKey, or rootEvidenceIds. Conflicting duplicates are excluded from
+   * resolution rather than silently collapsed.
+   */
+  readonly conflictingOccurrenceIds: readonly string[];
 }
 
 /**
@@ -378,7 +407,8 @@ export type CareerProfessionAnalysisDiagnostic =
   | 'ALL_CANDIDATES_REMOVED_BY_D10_QUALIFICATION'
   | 'PROFESSION_ZERO_EVIDENCE_CANDIDATES'
   | 'PROFESSION_PARTIAL_LINKAGE_CANDIDATES'
-  | 'PROFESSION_UNRESOLVED_SOURCE_REFERENCES';
+  | 'PROFESSION_UNRESOLVED_SOURCE_REFERENCES'
+  | 'PROFESSION_CONFLICTING_EVIDENCE_OCCURRENCES';
 
 /**
  * Career profession provenance.

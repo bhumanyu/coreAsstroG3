@@ -187,6 +187,7 @@ function profession(): CareerProfessionAnalysis {
       patternIds: [],
       d10Status: 'QUALIFIED',
       evidenceOccurrenceIds: [],
+      evidenceResolution: 'NOT_AVAILABLE',
       semanticIdentityKeys: [],
       rootIdentityKeys: [],
       evidence: [],

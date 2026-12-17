@@ -15,6 +15,7 @@ function candidate(params: {
   readonly d10Status?: CareerProfessionCandidate['d10Status'];
   readonly d10Direction?: 'SUPPORT' | 'CHALLENGE' | 'MIXED' | 'UNDETERMINED';
   readonly d10OccurrenceIds?: readonly string[];
+  readonly evidenceResolution?: CareerProfessionCandidate['evidenceResolution'];
 }): CareerProfessionCandidate {
   const d10Status = params.d10Status ?? 'NOT_PROVIDED';
   return {
@@ -37,6 +38,8 @@ function candidate(params: {
       }
     } : {}),
     evidenceOccurrenceIds: params.occurrenceIds ?? [],
+    evidenceResolution: params.evidenceResolution ??
+      ((params.occurrenceIds ?? []).length > 0 ? 'RESOLVED' : 'NOT_AVAILABLE'),
     semanticIdentityKeys: params.semanticIds ?? [],
     rootIdentityKeys: params.rootIds ?? [],
     evidence: [{

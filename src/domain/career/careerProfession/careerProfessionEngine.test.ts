@@ -1722,6 +1722,221 @@ describe('Career Profession Engine (P2-10A)', () => {
       expect(result.candidates[0].d10Status).toBe('NOT_PROVIDED');
       expect(result.candidates[0].evidenceOccurrenceIds).toEqual(['EVID1']);
     });
+
+    it('derives NOT_AVAILABLE when the candidate carries no source IDs', () => {
+      const mechanism = createMockMechanismCandidate('AUTHORITY', 'PATTERN_1');
+      const expression = withExpressionEvidenceIds(
+        createMockExpressionCandidate('AUTHORITY_EXPRESSION', 'PATTERN_1', [mechanism.candidateId]),
+        []
+      );
+
+      const resolution = resolveCandidateDomainEvidence(
+        [expression],
+        [mechanism],
+        [createDomainEvidence({ id: 'EVID1', sourceType: 'STRUCTURAL' })]
+      );
+
+      expect(resolution.evidenceResolution).toBe('NOT_AVAILABLE');
+      expect(resolution.conflictingOccurrenceIds).toEqual([]);
+    });
+
+    it('derives UNRESOLVED when source IDs exist but none resolve', () => {
+      const mechanism = createMockMechanismCandidate('AUTHORITY', 'PATTERN_1');
+      const expression = withExpressionEvidenceIds(
+        createMockExpressionCandidate('AUTHORITY_EXPRESSION', 'PATTERN_1', [mechanism.candidateId]),
+        ['MISSING_EVIDENCE']
+      );
+
+      const resolution = resolveCandidateDomainEvidence(
+        [expression],
+        [mechanism],
+        [createDomainEvidence({ id: 'OTHER', sourceType: 'STRUCTURAL' })]
+      );
+
+      expect(resolution.evidenceResolution).toBe('UNRESOLVED');
+      expect(resolution.unresolvedSourceIds).toEqual(['MISSING_EVIDENCE']);
+    });
+
+    it('derives PARTIAL when only some source IDs resolve', () => {
+      const mechanism = createMockMechanismCandidate('AUTHORITY', 'PATTERN_1');
+      const expression = withExpressionEvidenceIds(
+        createMockExpressionCandidate('AUTHORITY_EXPRESSION', 'PATTERN_1', [mechanism.candidateId]),
+        ['HIT', 'MISS']
+      );
+
+      const resolution = resolveCandidateDomainEvidence(
+        [expression],
+        [mechanism],
+        [createDomainEvidence({ id: 'HIT', sourceType: 'STRUCTURAL' })]
+      );
+
+      expect(resolution.evidenceResolution).toBe('PARTIAL');
+      expect(resolution.occurrenceIds).toEqual(['HIT']);
+      expect(resolution.unresolvedSourceIds).toEqual(['MISS']);
+    });
+
+    it('derives RESOLVED when every source ID resolves', () => {
+      const mechanism = createMockMechanismCandidate('AUTHORITY', 'PATTERN_1');
+      const expression = withExpressionEvidenceIds(
+        createMockExpressionCandidate('AUTHORITY_EXPRESSION', 'PATTERN_1', [mechanism.candidateId]),
+        ['HIT_A', 'HIT_B']
+      );
+
+      const resolution = resolveCandidateDomainEvidence(
+        [expression],
+        [mechanism],
+        [
+          createDomainEvidence({ id: 'HIT_A', sourceType: 'STRUCTURAL' }),
+          createDomainEvidence({ id: 'HIT_B', sourceType: 'STRUCTURAL', identityKey: 'SEM_HIT_B' })
+        ]
+      );
+
+      expect(resolution.evidenceResolution).toBe('RESOLVED');
+      expect(resolution.unresolvedSourceIds).toEqual([]);
+    });
+
+    it('collapses identical duplicate occurrence IDs', () => {
+      const mechanism = createMockMechanismCandidate('AUTHORITY', 'PATTERN_1');
+      const expression = withExpressionEvidenceIds(
+        createMockExpressionCandidate('AUTHORITY_EXPRESSION', 'PATTERN_1', [mechanism.candidateId]),
+        ['DUP_ID']
+      );
+      const duplicateA = createDomainEvidence({
+        id: 'DUP_ID',
+        sourceType: 'STRUCTURAL',
+        polarity: 'SUPPORTING',
+        identityKey: 'SEM_DUP',
+        rootEvidenceIds: ['ROOT_DUP']
+      });
+      const duplicateB = createDomainEvidence({
+        id: 'DUP_ID',
+        sourceType: 'STRUCTURAL',
+        polarity: 'SUPPORTING',
+        identityKey: 'SEM_DUP',
+        rootEvidenceIds: ['ROOT_DUP']
+      });
+
+      const resolution = resolveCandidateDomainEvidence(
+        [expression],
+        [mechanism],
+        [duplicateA, duplicateB]
+      );
+
+      expect(resolution.occurrenceIds).toEqual(['DUP_ID']);
+      expect(resolution.conflictingOccurrenceIds).toEqual([]);
+      expect(resolution.evidenceResolution).toBe('RESOLVED');
+    });
+
+    it('excludes conflicting duplicate occurrence IDs from resolution and reports them', () => {
+      const mechanism = createMockMechanismCandidate('AUTHORITY', 'PATTERN_1');
+      const expression = withExpressionEvidenceIds(
+        createMockExpressionCandidate('AUTHORITY_EXPRESSION', 'PATTERN_1', [mechanism.candidateId]),
+        ['DUP_ID']
+      );
+      const supportingDuplicate = createDomainEvidence({
+        id: 'DUP_ID',
+        sourceType: 'STRUCTURAL',
+        polarity: 'SUPPORTING',
+        identityKey: 'SEM_DUP'
+      });
+      const challengingDuplicate = createDomainEvidence({
+        id: 'DUP_ID',
+        sourceType: 'STRUCTURAL',
+        polarity: 'CHALLENGING',
+        identityKey: 'SEM_DUP'
+      });
+
+      const resolution = resolveCandidateDomainEvidence(
+        [expression],
+        [mechanism],
+        [supportingDuplicate, challengingDuplicate]
+      );
+
+      expect(resolution.occurrenceIds).toEqual([]);
+      expect(resolution.unresolvedSourceIds).toEqual(['DUP_ID']);
+      expect(resolution.conflictingOccurrenceIds).toEqual(['DUP_ID']);
+      expect(resolution.evidenceResolution).toBe('UNRESOLVED');
+    });
+
+    it('emits PROFESSION_CONFLICTING_EVIDENCE_OCCURRENCES and keeps the candidate out of ranking', () => {
+      const mechanism = createMockMechanismCandidate('AUTHORITY', 'PATTERN_1');
+      const expression = withExpressionEvidenceIds(
+        createMockExpressionCandidate('AUTHORITY_EXPRESSION', 'PATTERN_1', [mechanism.candidateId]),
+        ['DUP_ID']
+      );
+      const supportingDuplicate = createDomainEvidence({
+        id: 'DUP_ID',
+        sourceType: 'STRUCTURAL',
+        polarity: 'SUPPORTING'
+      });
+      const conflictingDuplicate = createDomainEvidence({
+        id: 'DUP_ID',
+        sourceType: 'STRUCTURAL',
+        polarity: 'CHALLENGING',
+        identityKey: 'SEM_OTHER'
+      });
+
+      const result = buildCareerProfessionAnalysis({
+        expressions: createMockExpressionAnalysisResult([expression]),
+        mechanisms: [mechanism],
+        career10HFoundation: createMock10HFoundation(),
+        career10LFoundation: createMock10LFoundation(),
+        domainEvidence: [supportingDuplicate, conflictingDuplicate],
+        natalPromiseDirection: 'SUPPORT'
+      });
+
+      expect(result.candidates).toHaveLength(1);
+      expect(result.candidates[0].evidenceResolution).toBe('UNRESOLVED');
+      expect(result.candidates[0].evidenceOccurrenceIds).toEqual([]);
+      expect(result.diagnostics).toContain('PROFESSION_CONFLICTING_EVIDENCE_OCCURRENCES');
+      expect(result.diagnostics).toContain('PROFESSION_UNRESOLVED_SOURCE_REFERENCES');
+      expect(result.stageCounts?.rankingEligibleCandidates).toBe(0);
+      expect(result.ranking?.rankedCandidates).toEqual([]);
+    });
+
+    it('fails closed: PARTIAL evidence resolution does not enter B04 ranking', () => {
+      const mechanism = createMockMechanismCandidate('AUTHORITY', 'PATTERN_1');
+      const expression = withExpressionEvidenceIds(
+        createMockExpressionCandidate('AUTHORITY_EXPRESSION', 'PATTERN_1', [mechanism.candidateId]),
+        ['HIT', 'MISS']
+      );
+
+      const result = buildCareerProfessionAnalysis({
+        expressions: createMockExpressionAnalysisResult([expression]),
+        mechanisms: [mechanism],
+        career10HFoundation: createMock10HFoundation(),
+        career10LFoundation: createMock10LFoundation(),
+        domainEvidence: [createDomainEvidence({ id: 'HIT', sourceType: 'STRUCTURAL' })],
+        natalPromiseDirection: 'SUPPORT'
+      });
+
+      expect(result.candidates).toHaveLength(1);
+      expect(result.candidates[0].evidenceResolution).toBe('PARTIAL');
+      expect(result.candidates[0].evidenceOccurrenceIds).toEqual(['HIT']);
+      expect(result.stageCounts?.rankingEligibleCandidates).toBe(0);
+      expect(result.ranking?.rankedCandidates).toEqual([]);
+    });
+
+    it('admits RESOLVED candidates into B04 ranking', () => {
+      const mechanism = createMockMechanismCandidate('AUTHORITY', 'PATTERN_1');
+      const expression = withExpressionEvidenceIds(
+        createMockExpressionCandidate('AUTHORITY_EXPRESSION', 'PATTERN_1', [mechanism.candidateId]),
+        ['HIT']
+      );
+
+      const result = buildCareerProfessionAnalysis({
+        expressions: createMockExpressionAnalysisResult([expression]),
+        mechanisms: [mechanism],
+        career10HFoundation: createMock10HFoundation(),
+        career10LFoundation: createMock10LFoundation(),
+        domainEvidence: [createDomainEvidence({ id: 'HIT', sourceType: 'STRUCTURAL' })],
+        natalPromiseDirection: 'SUPPORT'
+      });
+
+      expect(result.candidates[0].evidenceResolution).toBe('RESOLVED');
+      expect(result.stageCounts?.rankingEligibleCandidates).toBe(1);
+      expect(result.ranking?.rankedCandidates).toHaveLength(1);
+    });
   });
 });
 

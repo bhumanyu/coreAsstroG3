@@ -1,6 +1,7 @@
 import type {
   CareerProfessionCandidate,
   CareerProfessionEvidence,
+  CareerProfessionEvidenceResolution,
   CareerProfessionProvenance,
   CareerProfessionAnalysis,
   CareerCandidateDomainEvidenceResolution
@@ -304,6 +305,11 @@ export function mergeSourceIds(
  * Deterministic: source IDs are deduplicated, matches are deduplicated by occurrence
  * ID, and every output array is code-point sorted. Source IDs that match nothing are
  * reported in `unresolvedSourceIds` — no evidence is fabricated.
+ *
+ * Duplicate-ID invariant: when multiple DomainEvidence records share an `id`, they
+ * must agree on `polarity`, `identityKey`, and `rootEvidenceIds`. Identical duplicates
+ * collapse to a single occurrence; conflicting duplicates are excluded from resolution
+ * entirely and reported in `conflictingOccurrenceIds`.
  */
 export function resolveCandidateDomainEvidence(
   expressions: readonly CareerExpressionCandidate[],
@@ -330,19 +336,47 @@ export function resolveCandidateDomainEvidence(
 
   // Index canonical evidence by occurrence ID and semantic identityKey.
   // Sort by occurrence ID first so duplicate-ID resolution is deterministic.
-  const byOccurrenceId = new Map<string, DomainEvidence[]>();
-  const byIdentityKey = new Map<string, DomainEvidence[]>();
+  const trimEvidenceId = (value: string | undefined): string => value?.trim() ?? '';
   const orderedEvidence = [...domainEvidence].sort((a, b) =>
-    codePointCompare(a.id ?? '', b.id ?? '')
+    codePointCompare(trimEvidenceId(a.id), trimEvidenceId(b.id))
   );
+
+  const occurrenceBuckets = new Map<string, DomainEvidence[]>();
   for (const item of orderedEvidence) {
-    const occurrenceId = item.id?.trim();
-    if (occurrenceId && occurrenceId !== UNRESOLVED_IDENTITY_SENTINEL) {
-      const bucket = byOccurrenceId.get(occurrenceId) ?? [];
-      bucket.push(item);
-      byOccurrenceId.set(occurrenceId, bucket);
+    const occurrenceId = trimEvidenceId(item.id);
+    if (!occurrenceId || occurrenceId === UNRESOLVED_IDENTITY_SENTINEL) {
+      continue;
     }
-    const identityKey = item.identityKey?.trim();
+    const bucket = occurrenceBuckets.get(occurrenceId) ?? [];
+    bucket.push(item);
+    occurrenceBuckets.set(occurrenceId, bucket);
+  }
+
+  // Collapse identical duplicates; exclude conflicting duplicates from resolution.
+  const byOccurrenceId = new Map<string, DomainEvidence>();
+  const conflictingOccurrenceIds = new Set<string>();
+  for (const [occurrenceId, bucket] of occurrenceBuckets) {
+    const first = bucket[0];
+    const firstRootKey = canonicalRootEvidenceIdsKey(first);
+    const identical = bucket.every(item =>
+      item.polarity === first.polarity &&
+      trimEvidenceId(item.identityKey) === trimEvidenceId(first.identityKey) &&
+      canonicalRootEvidenceIdsKey(item) === firstRootKey
+    );
+    if (identical) {
+      byOccurrenceId.set(occurrenceId, first);
+    } else {
+      conflictingOccurrenceIds.add(occurrenceId);
+    }
+  }
+
+  const byIdentityKey = new Map<string, DomainEvidence[]>();
+  for (const item of orderedEvidence) {
+    const occurrenceId = trimEvidenceId(item.id);
+    if (!occurrenceId || conflictingOccurrenceIds.has(occurrenceId)) {
+      continue;
+    }
+    const identityKey = trimEvidenceId(item.identityKey);
     if (identityKey && identityKey !== UNRESOLVED_IDENTITY_SENTINEL) {
       const bucket = byIdentityKey.get(identityKey) ?? [];
       bucket.push(item);
@@ -354,14 +388,16 @@ export function resolveCandidateDomainEvidence(
   const unresolvedSourceIds = new Set<string>();
 
   for (const sourceId of [...sourceIds].sort(codePointCompare)) {
+    const occurrenceMatch = byOccurrenceId.get(sourceId);
     const candidates = [
-      ...(byOccurrenceId.get(sourceId) ?? []),
+      ...(occurrenceMatch ? [occurrenceMatch] : []),
       ...(byIdentityKey.get(sourceId) ?? [])
     ];
     const seenOccurrenceIds = new Set<string>();
     let resolved = false;
     for (const item of candidates) {
-      const occurrenceId = item.id.trim();
+      const occurrenceId = trimEvidenceId(item.id);
+      if (!occurrenceId || occurrenceId === UNRESOLVED_IDENTITY_SENTINEL) continue;
       if (seenOccurrenceIds.has(occurrenceId)) continue;
       seenOccurrenceIds.add(occurrenceId);
       resolved = true;
@@ -379,9 +415,9 @@ export function resolveCandidateDomainEvidence(
   const semanticIdentityKeys = [
     ...new Set(
       matched
-        .map(item => item.identityKey?.trim())
+        .map(item => trimEvidenceId(item.identityKey))
         .filter((key): key is string =>
-          Boolean(key) && key !== UNRESOLVED_IDENTITY_SENTINEL
+          key.length > 0 && key !== UNRESOLVED_IDENTITY_SENTINEL
         )
     )
   ].sort(codePointCompare);
@@ -390,12 +426,22 @@ export function resolveCandidateDomainEvidence(
   ].sort(codePointCompare);
   const supportingOccurrenceIds = matched
     .filter(item => item.polarity === 'SUPPORTING')
-    .map(item => item.id.trim())
+    .map(item => trimEvidenceId(item.id))
+    .filter(id => id.length > 0)
     .sort(codePointCompare);
   const challengingOccurrenceIds = matched
     .filter(item => item.polarity === 'CHALLENGING')
-    .map(item => item.id.trim())
+    .map(item => trimEvidenceId(item.id))
+    .filter(id => id.length > 0)
     .sort(codePointCompare);
+
+  const totalSourceIds = sourceIds.size;
+  const unresolvedCount = unresolvedSourceIds.size;
+  const evidenceResolution: CareerProfessionEvidenceResolution =
+    totalSourceIds === 0 ? 'NOT_AVAILABLE'
+      : unresolvedCount === totalSourceIds ? 'UNRESOLVED'
+        : unresolvedCount > 0 ? 'PARTIAL'
+          : 'RESOLVED';
 
   return Object.freeze({
     occurrenceIds: Object.freeze(occurrenceIds),
@@ -403,8 +449,22 @@ export function resolveCandidateDomainEvidence(
     rootIdentityKeys: Object.freeze(rootIdentityKeys),
     unresolvedSourceIds: Object.freeze([...unresolvedSourceIds].sort(codePointCompare)),
     supportingOccurrenceIds: Object.freeze(supportingOccurrenceIds),
-    challengingOccurrenceIds: Object.freeze(challengingOccurrenceIds)
+    challengingOccurrenceIds: Object.freeze(challengingOccurrenceIds),
+    evidenceResolution,
+    conflictingOccurrenceIds: Object.freeze([...conflictingOccurrenceIds].sort(codePointCompare))
   });
+}
+
+/**
+ * Canonical comparison key for `rootEvidenceIds`: trimmed, deduplicated,
+ * code-point sorted. Used only for the duplicate-ID conflict check.
+ */
+function canonicalRootEvidenceIdsKey(item: DomainEvidence): string {
+  return [...new Set(
+    (item.rootEvidenceIds ?? [])
+      .map(id => id?.trim() ?? '')
+      .filter(id => id.length > 0)
+  )].sort(codePointCompare).join('|');
 }
 
 /**

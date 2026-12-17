@@ -39,6 +39,7 @@ export type {
   CareerProfessionScoreContribution,
   CareerProfessionRanking,
   CareerProfessionEvidence,
+  CareerProfessionEvidenceResolution,
   CareerProfessionCandidate,
   CareerProfessionAnalysisStatus,
   CareerProfessionAnalysis,
