@@ -2576,3 +2576,140 @@ DETERMINISTIC CONCLUSION
 ```
 
 Once this chain is reliable, UI, AI, reporting, and eventual launch become much safer because they are consuming a trustworthy underlying engine.
+
+---
+
+# 67. Career C8 Availability Diagnosis — Owner Chart
+
+**Date:** 2026-12-17
+**Scope:** Diagnostic only. No calculation or mapping changes were implemented in this pass.
+
+## Reproduction
+
+The canonical owner chart was run through the production Career path (`ProductAnalysisService` → `interpretCareerV2` → `buildCanonicalCareerFoundation` → `defaultCareerExpressionResolver`) using the canonical Patna birth fixture.
+
+Captured `CAREER_AVAILABILITY_TRACE` excerpt:
+
+```text
+CAREER_AVAILABILITY_TRACE {
+  c8ExpressionCoverage: {
+    patternCandidateCount: 1,
+    qualifiedPatternCount: 0,
+    eligiblePatternCount: 1,
+    resolvedMechanismCount: 0,
+    networkResolutionStatus: "RESOLVED",
+    mechanismCandidateCount: 0,
+    expressionCount: 0,
+    expressionsWithEvidenceCount: 0,
+    evidenceCount: 0
+  },
+  c9ExpressionTrace: {
+    source: "EXPRESSION_EVIDENCE_PLANETS",
+    analysisStatus: "UNAVAILABLE",
+    expressionCount: 0,
+    evidenceCount: 0
+  },
+  c9LevelResultsBeforeHierarchy: [
+    { level: "MD", planet: "JUPITER", expressionAnalysisStatus: "UNAVAILABLE", expressionCount: 0, expressionEvidenceCount: 0, activationEligibility: "NONE" },
+    { level: "AD", planet: "MERCURY", expressionAnalysisStatus: "UNAVAILABLE", expressionCount: 0, expressionEvidenceCount: 0, activationEligibility: "NONE" },
+    { level: "PD", planet: "VENUS", expressionAnalysisStatus: "UNAVAILABLE", expressionCount: 0, expressionEvidenceCount: 0, activationEligibility: "NONE" }
+  ],
+  natalPromiseDirectionPassedToProfessionRanking: "MIXED"
+}
+```
+
+Canonical C8 result:
+
+```text
+expressions: []
+status: INSUFFICIENT_DATA
+sourceMechanismIds: []
+unmappedMechanismTypes: []
+```
+
+Per-pattern diagnostics:
+
+```text
+patternId: CAREER_PATTERN:CAREER_HOUSE_NETWORK:CAREER_HOUSE_NETWORK:HOUSES:6,8,11:TOPOLOGY:STAR:RELATIONSHIPS:LORD_OF:PLANET:MARS→HOUSE:11|LORD_OF:PLANET:MARS→HOUSE:6
+family/classification: CAREER_HOUSE_NETWORK
+qualification.status: INSUFFICIENT_DATA
+participantRoleAssignments: PLANET:MARS = CORE
+resolvedMechanisms: []
+mechanismRefinements: []
+orchestration diagnostic: ORCHESTRATION_NO_MECHANISM_RULE_MATCHED_CAREER_PATTERN... (INFO / GATING / MECHANISM)
+```
+
+## Classified cause
+
+**Cause (a): patterns are detected, but the resolver emits no candidates.**
+
+This is not cause (b): `unmappedMechanismTypes` is empty because there are no mechanism candidates to map. This is not cause (c): production wiring is present. `CareerDomainInterpreterV2` builds `canonicalCareerFoundation`, extracts `resolvedMechanisms`, and passes those candidates into `defaultCareerExpressionResolver` (`src/domain/career/CareerDomainInterpreterV2.ts`).
+
+The registered `RULE_MECHANISM_PATTERN_CAREER_HOUSE_NETWORK` is also present in `careerMechanismResolverRules.ts`; the rule simply produces zero contributions for this pattern.
+
+## Exact failing eligibility condition
+
+The detected network is a `STAR` network over houses `[6, 8, 11]` with planets `[MOON, MARS, JUPITER]`. Its graph edges include:
+
+```text
+ASPECTS:PLANET:MARS→HOUSE:11
+ASPECTS:PLANET:MARS→HOUSE:6
+LORD_OF:PLANET:MARS→HOUSE:11
+LORD_OF:PLANET:MARS→HOUSE:6
+OCCUPIES:PLANET:JUPITER→HOUSE:11
+OCCUPIES:PLANET:MARS→HOUSE:8
+OCCUPIES:PLANET:MOON→HOUSE:8
+```
+
+Canonical pair separation via `getDirectHouseRelationshipIdsWithSeparation` shows:
+
+| House pair | Establishing IDs | LORD_OF treatment |
+|---|---|---|
+| 6–8 | `OCCUPIES:PLANET:MARS→HOUSE:8` | supporting context |
+| 6–11 | `ASPECTS:PLANET:MARS→HOUSE:11`, `ASPECTS:PLANET:MARS→HOUSE:6` | supporting context |
+| 8–11 | `OCCUPIES:PLANET:MARS→HOUSE:8` | supporting context |
+
+The pattern provenance, however, contains only:
+
+```text
+establishingRelationshipIds:
+  - LORD_OF:PLANET:MARS→HOUSE:11
+  - LORD_OF:PLANET:MARS→HOUSE:6
+supportingRelationshipIds:
+  - []
+```
+
+`getHubEstablishingEdges` requires an intersection between the pattern's `establishingRelationshipIds` and the canonical pair `establishingIds`. Here that intersection is empty for every participant:
+
+```text
+MOON:    satisfiesStarNetworkMinimum=false, establishedHouseSet=[], hubEstablishingEdges=[]
+MARS:    satisfiesStarNetworkMinimum=false, establishedHouseSet=[], hubEstablishingEdges=[]
+JUPITER: satisfiesStarNetworkMinimum=false, establishedHouseSet=[], hubEstablishingEdges=[]
+```
+
+Therefore `RULE_MECHANISM_PATTERN_CAREER_HOUSE_NETWORK` never reaches the later gates (`establishedHouseSet.length >= 2`, then at least one `SUPPORTING`-tier house). `qualifiedPatternCount: 0` / qualification `INSUFFICIENT_DATA` is not the blocker; the pattern remains eligible for structural mechanism resolution, and the failure occurs inside mechanism-candidate generation.
+
+## Root cause
+
+The root cause is an upstream pattern-provenance mismatch in the generic `CAREER_HOUSE_NETWORK` carrier.
+
+`classifyGenericCareerNetwork` in `src/domain/career/careerPattern/careerPatternClassificationRules.ts` currently emits every `LORD_OF` edge as `establishingRelationshipIds` and emits no `supportingRelationshipIds`. Under the ratified P2-07D contract, `LORD_OF` is establishing only through the existing common-lord-only promotion in `careerPatternPredicates.ts`; otherwise it is supporting context and cannot replace real establishing evidence (`OCCUPIES`, `ASPECTS`, `CONJUNCT`, `EXCHANGES`).
+
+On this chart, the real establishing edges are `ASPECTS`/`OCCUPIES`, while the `LORD_OF` edges are supporting context. Because the pattern provenance does not carry those canonical establishing IDs, the mechanism resolver correctly refuses to treat the `LORD_OF`-only provenance as mechanism-establishing evidence.
+
+## Downstream starvation is consistent
+
+The same root cause explains the downstream gaps; no independent downstream fix is indicated:
+
+- C9: `expressionAnalysisStatus: UNAVAILABLE`, `expressionCount: 0`, `expressionEvidenceCount: 0` for MD/AD/PD because C8 produced no expressions/evidence.
+- C9 trace: `analysisStatus: UNAVAILABLE`, `source: EXPRESSION_EVIDENCE_PLANETS`, `expressionCount: 0`, `evidenceCount: 0`.
+- B04 profession analysis: `inputExpressions: 0`, `matchedRules: 0`, `generatedCandidates: 0`, `rankedCandidates: 0`; no profession-family candidates are available because there are no C8 expressions to map.
+- B06/timeline: `timelineStatus: UNAVAILABLE`, `timelineGenericWindowCount: 0`, `NO_NATAL_LINKED_GENERIC_WINDOWS_AVAILABLE`; no natal-linked expression evidence exists to seed windows.
+
+## Owning layer and required decisions
+
+- **Owning layer:** P2-03/P2-06 Career pattern classification/provenance, specifically the generic `CAREER_HOUSE_NETWORK` carrier provenance. The P2-07D mechanism resolver is behaving according to the approved intersection/LORD_OF contract.
+- **Likely fix direction, not implemented:** generic carrier provenance should carry the canonical establishing relationship IDs for the network (the `establishingIds` produced by `getDirectHouseRelationshipIdsWithSeparation`, including only common-lord-promoted `LORD_OF` edges where applicable) and place remaining `LORD_OF` context in `supportingRelationshipIds`.
+- **Domain decision required:** No new `CareerMechanismType` or `CareerExpressionType` decision is required for this path. The mechanism mapping and LORD_OF semantics are already ratified. The only contract point to confirm before implementation is whether the P2-06D “generic carrier may span the whole network” exception means canonical establishing edges across the network’s house pairs, rather than all `LORD_OF` edges. That clarification should be recorded before changing pattern identity/provenance, because it will alter generic pattern IDs, evidence records, and golden expectations.
+- **Adjacent audit item:** `classifyNineTen` uses the same all-`LORD_OF` establishing convention for its structural carrier. It did not cause this trace, but it should be reviewed when the generic-carrier provenance semantics are corrected.
+- **Do not implement cause (b) yet:** expression-taxonomy gaps cannot be assessed until mechanism candidates actually resolve; `unmappedMechanismTypes` is currently empty because the mechanism layer emitted zero candidates.
