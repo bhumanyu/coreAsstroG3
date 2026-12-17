@@ -75,6 +75,10 @@ export function codePointCompare(a: string, b: string): number {
   return 0;
 }
 
+function trimEvidenceId(value: string | undefined): string {
+  return value?.trim() ?? '';
+}
+
 /**
  * Canonical sort for profession candidates.
  * Sorts by candidateId using code-point comparison.
@@ -193,6 +197,8 @@ export function freezeProfessionCandidate(
     ...candidate,
     expressionTypes: Object.freeze([...candidate.expressionTypes]),
     evidenceOccurrenceIds: Object.freeze([...candidate.evidenceOccurrenceIds]),
+    unresolvedExpressionEvidenceIds: Object.freeze([...candidate.unresolvedExpressionEvidenceIds]),
+    unresolvedMechanismRelationshipIds: Object.freeze([...candidate.unresolvedMechanismRelationshipIds]),
     semanticIdentityKeys: Object.freeze([...candidate.semanticIdentityKeys]),
     rootIdentityKeys: Object.freeze([...candidate.rootIdentityKeys]),
     ...(candidate.d10Qualification ? { d10Qualification: Object.freeze({
@@ -304,12 +310,14 @@ export function mergeSourceIds(
  *
  * Deterministic: source IDs are deduplicated, matches are deduplicated by occurrence
  * ID, and every output array is code-point sorted. Source IDs that match nothing are
- * reported in `unresolvedSourceIds` — no evidence is fabricated.
+ * reported in the namespace-specific unresolved collections (with `unresolvedSourceIds`
+ * retained as the deprecated union) — no evidence is fabricated.
  *
  * Duplicate-ID invariant: when multiple DomainEvidence records share an `id`, they
- * must agree on `polarity`, `identityKey`, and `rootEvidenceIds`. Identical duplicates
- * collapse to a single occurrence; conflicting duplicates are excluded from resolution
- * entirely and reported in `conflictingOccurrenceIds`.
+ * must agree on the full interpretation-bearing equivalence set documented on
+ * `CareerCandidateDomainEvidenceResolution`. Identical duplicates collapse to a
+ * single occurrence; conflicting duplicates are excluded from resolution entirely
+ * and reported in `conflictingOccurrenceIds`.
  */
 export function resolveCandidateDomainEvidence(
   expressions: readonly CareerExpressionCandidate[],
@@ -337,7 +345,6 @@ export function resolveCandidateDomainEvidence(
 
   // Index canonical evidence by occurrence ID and semantic identityKey.
   // Sort by occurrence ID first so duplicate-ID resolution is deterministic.
-  const trimEvidenceId = (value: string | undefined): string => value?.trim() ?? '';
   const orderedEvidence = [...domainEvidence].sort((a, b) =>
     codePointCompare(trimEvidenceId(a.id), trimEvidenceId(b.id))
   );
@@ -358,11 +365,9 @@ export function resolveCandidateDomainEvidence(
   const conflictingOccurrenceIds = new Set<string>();
   for (const [occurrenceId, bucket] of occurrenceBuckets) {
     const first = bucket[0];
-    const firstRootKey = canonicalRootEvidenceIdsKey(first);
+    const firstEquivalenceKey = domainEvidenceEquivalenceKey(first);
     const identical = bucket.every(item =>
-      item.polarity === first.polarity &&
-      trimEvidenceId(item.identityKey) === trimEvidenceId(first.identityKey) &&
-      canonicalRootEvidenceIdsKey(item) === firstRootKey
+      domainEvidenceEquivalenceKey(item) === firstEquivalenceKey
     );
     if (identical) {
       byOccurrenceId.set(occurrenceId, first);
@@ -386,7 +391,7 @@ export function resolveCandidateDomainEvidence(
   }
 
   const matchedByOccurrenceId = new Map<string, DomainEvidence>();
-  const unresolvedSourceIds = new Set<string>();
+  const unresolvedSourceIdSet = new Set<string>();
   const allSourceIds = new Set<string>([
     ...expressionSourceIds,
     ...mechanismSourceIds
@@ -411,9 +416,16 @@ export function resolveCandidateDomainEvidence(
       }
     }
     if (!resolved) {
-      unresolvedSourceIds.add(sourceId);
+      unresolvedSourceIdSet.add(sourceId);
     }
   }
+
+  const unresolvedExpressionEvidenceIds = new Set(
+    [...expressionSourceIds].filter(id => unresolvedSourceIdSet.has(id))
+  );
+  const unresolvedMechanismRelationshipIds = new Set(
+    [...mechanismSourceIds].filter(id => unresolvedSourceIdSet.has(id))
+  );
 
   const matched = [...matchedByOccurrenceId.values()];
   const occurrenceIds = [...matchedByOccurrenceId.keys()].sort(codePointCompare);
@@ -441,23 +453,36 @@ export function resolveCandidateDomainEvidence(
     .sort(codePointCompare);
 
   const resolveNamespaceStatus = (
-    sourceIds: ReadonlySet<string>
+    sourceIds: ReadonlySet<string>,
+    unresolvedIds: ReadonlySet<string>
   ): CareerProfessionEvidenceResolution => {
     if (sourceIds.size === 0) return 'NOT_AVAILABLE';
-    const unresolvedCount = [...sourceIds].filter(id => unresolvedSourceIds.has(id)).length;
+    const unresolvedCount = [...sourceIds].filter(id => unresolvedIds.has(id)).length;
     if (unresolvedCount === sourceIds.size) return 'UNRESOLVED';
     if (unresolvedCount > 0) return 'PARTIAL';
     return 'RESOLVED';
   };
 
-  const evidenceResolution = resolveNamespaceStatus(expressionSourceIds);
-  const mechanismProvenanceResolution = resolveNamespaceStatus(mechanismSourceIds);
+  const evidenceResolution = resolveNamespaceStatus(
+    expressionSourceIds,
+    unresolvedExpressionEvidenceIds
+  );
+  const mechanismProvenanceResolution = resolveNamespaceStatus(
+    mechanismSourceIds,
+    unresolvedMechanismRelationshipIds
+  );
 
   return Object.freeze({
     occurrenceIds: Object.freeze(occurrenceIds),
     semanticIdentityKeys: Object.freeze(semanticIdentityKeys),
     rootIdentityKeys: Object.freeze(rootIdentityKeys),
-    unresolvedSourceIds: Object.freeze([...unresolvedSourceIds].sort(codePointCompare)),
+    unresolvedExpressionEvidenceIds: Object.freeze(
+      [...unresolvedExpressionEvidenceIds].sort(codePointCompare)
+    ),
+    unresolvedMechanismRelationshipIds: Object.freeze(
+      [...unresolvedMechanismRelationshipIds].sort(codePointCompare)
+    ),
+    unresolvedSourceIds: Object.freeze([...unresolvedSourceIdSet].sort(codePointCompare)),
     supportingOccurrenceIds: Object.freeze(supportingOccurrenceIds),
     challengingOccurrenceIds: Object.freeze(challengingOccurrenceIds),
     evidenceResolution,
@@ -467,15 +492,61 @@ export function resolveCandidateDomainEvidence(
 }
 
 /**
- * Canonical comparison key for `rootEvidenceIds`: trimmed, deduplicated,
- * code-point sorted. Used only for the duplicate-ID conflict check.
+ * Canonical comparison key for an unordered string-ID collection:
+ * trimmed, deduplicated, code-point sorted.
  */
-function canonicalRootEvidenceIdsKey(item: DomainEvidence): string {
+function canonicalStringSetKey(values: readonly string[] | undefined): string {
   return [...new Set(
-    (item.rootEvidenceIds ?? [])
+    (values ?? [])
       .map(id => id?.trim() ?? '')
       .filter(id => id.length > 0)
   )].sort(codePointCompare).join('|');
+}
+
+/** Canonical comparison key for `rootEvidenceIds`. */
+function canonicalRootEvidenceIdsKey(item: DomainEvidence): string {
+  return canonicalStringSetKey(item.rootEvidenceIds);
+}
+
+function canonicalOptionalString(value: string | undefined): string {
+  return value?.trim() ?? '';
+}
+
+function canonicalTimingKey(timing: DomainEvidence['timing']): string {
+  if (!timing) return '';
+  return [
+    timing.period,
+    timing.level ?? '',
+    timing.planet ?? ''
+  ].join('|');
+}
+
+/**
+ * Duplicate-ID equivalence key covering every interpretation-bearing
+ * DomainEvidence field. Provenance/trace-only fields are deliberately excluded;
+ * the authoritative field list is documented on CareerCandidateDomainEvidenceResolution.
+ */
+function domainEvidenceEquivalenceKey(item: DomainEvidence): string {
+  return JSON.stringify([
+    item.sourceType,
+    item.domain,
+    item.role,
+    item.phase,
+    item.source,
+    item.statement,
+    item.polarity,
+    item.strength,
+    String(item.priority),
+    trimEvidenceId(item.identityKey),
+    canonicalRootEvidenceIdsKey(item),
+    canonicalTimingKey(item.timing),
+    canonicalOptionalString(item.evidenceFamily),
+    item.dimension ?? '',
+    item.planet ?? '',
+    item.house === undefined ? '' : String(item.house),
+    canonicalOptionalString(item.ruleId),
+    canonicalStringSetKey(item.manifestationRuleIds)
+  ]);
 }
 
 /**

@@ -238,8 +238,12 @@ export interface CareerProfessionCandidate {
   readonly evidenceOccurrenceIds: readonly string[];
   /** Per-candidate evidence-resolution status derived from C8 provenance source-ID resolution. */
   readonly evidenceResolution: CareerProfessionEvidenceResolution;
+  /** Expression `provenance.evidenceIds` that failed canonical DomainEvidence resolution. */
+  readonly unresolvedExpressionEvidenceIds: readonly string[];
+  /** Mechanism `provenance.relationshipIds` that failed canonical DomainEvidence resolution. */
+  readonly unresolvedMechanismRelationshipIds: readonly string[];
   /** Mechanism relationship provenance resolution, kept separate from expression evidence resolution. */
-  readonly mechanismProvenanceResolution?: CareerProfessionEvidenceResolution;
+  readonly mechanismProvenanceResolution: CareerProfessionEvidenceResolution;
   /** Semantic identity keys for linked DomainEvidence; never occurrence IDs. */
   readonly semanticIdentityKeys: readonly string[];
   /** Root semantic identity keys declared by linked DomainEvidence or D10 evidence. */
@@ -265,14 +269,23 @@ export interface CareerProfessionCandidate {
  * - `DomainEvidence.relatedEvidenceIds` is NEVER consulted: it is upstream-only
  *   producer provenance (normalized source IDs emitted by the canonical mapper),
  *   not a candidate-facing linkage channel.
- * - Source IDs that match no canonical evidence record are reported in
- *   `unresolvedSourceIds` and surfaced via the PROFESSION_UNRESOLVED_SOURCE_REFERENCES
- *   diagnostic; they never fabricate evidence.
- * - Occurrence IDs are deduplicated by `DomainEvidence.id`; duplicate records
- *   sharing an id must agree on polarity, identityKey, and rootEvidenceIds —
- *   identical duplicates collapse, conflicting duplicates are excluded from
- *   resolution and reported via `conflictingOccurrenceIds`.
- *   All output arrays are deterministic and code-point sorted.
+ * - Source IDs that match no canonical evidence record are reported in the
+ *   namespace-specific unresolved collections and surfaced via the
+ *   PROFESSION_UNRESOLVED_EXPRESSION_EVIDENCE /
+ *   PROFESSION_UNRESOLVED_MECHANISM_PROVENANCE diagnostics; they never fabricate
+ *   evidence.
+ * - Occurrence IDs are deduplicated by `DomainEvidence.id`. Duplicate-ID
+ *   equivalence is an explicit contract, not an accretion: records sharing an
+ *   id must agree on every interpretation-bearing field — `sourceType`,
+ *   `domain`, `role`, `phase`, `source`, `statement`, `polarity`, `strength`,
+ *   `priority`, `identityKey`, `rootEvidenceIds`, `timing`, `evidenceFamily`,
+ *   `dimension`, `planet`, `house`, `ruleId`, and `manifestationRuleIds`.
+ *   Provenance/trace-only fields (`relatedEvidenceIds`, `sourceRecordId`,
+ *   `sourceStrength`, `sourceStrengths`, `notes`, and `provenance`) do not
+ *   participate in equivalence. Identical duplicates collapse; conflicting
+ *   duplicates are excluded from resolution and reported via
+ *   `conflictingOccurrenceIds`. All output arrays are deterministic and
+ *   code-point sorted.
  * - `semanticIdentityKeys` carries only real `identityKey` values (never occurrence
  *   IDs); `rootIdentityKeys` carries declared `rootEvidenceIds` semantic identities.
  * - `supportingOccurrenceIds`/`challengingOccurrenceIds` split resolved occurrences
@@ -285,7 +298,14 @@ export interface CareerCandidateDomainEvidenceResolution {
   readonly semanticIdentityKeys: readonly string[];
   /** Root semantic identity keys declared by resolved evidence (rootEvidenceIds). */
   readonly rootIdentityKeys: readonly string[];
-  /** C8 provenance source IDs that failed to resolve against any DomainEvidence id/identityKey. */
+  /** Expression `provenance.evidenceIds` namespace: source IDs that failed DomainEvidence resolution. */
+  readonly unresolvedExpressionEvidenceIds: readonly string[];
+  /** Mechanism `provenance.relationshipIds` namespace: source IDs that failed DomainEvidence resolution. */
+  readonly unresolvedMechanismRelationshipIds: readonly string[];
+  /**
+   * @deprecated Compatibility union of `unresolvedExpressionEvidenceIds` and
+   * `unresolvedMechanismRelationshipIds`. Use the namespace-specific collections.
+   */
   readonly unresolvedSourceIds: readonly string[];
   /** Resolved occurrence IDs whose DomainEvidence polarity is SUPPORTING. */
   readonly supportingOccurrenceIds: readonly string[];
@@ -296,8 +316,8 @@ export interface CareerCandidateDomainEvidenceResolution {
   /** Mechanism relationshipIds resolution coverage, independent of expression evidence coverage. */
   readonly mechanismProvenanceResolution: CareerProfessionEvidenceResolution;
   /**
-   * Occurrence IDs whose duplicate DomainEvidence records disagree on polarity,
-   * identityKey, or rootEvidenceIds. Conflicting duplicates are excluded from
+   * Occurrence IDs whose duplicate DomainEvidence records disagree on any field in
+   * the duplicate-ID equivalence contract. Conflicting duplicates are excluded from
    * resolution rather than silently collapsed.
    */
   readonly conflictingOccurrenceIds: readonly string[];
@@ -412,7 +432,8 @@ export type CareerProfessionAnalysisDiagnostic =
   | 'ALL_CANDIDATES_REMOVED_BY_D10_QUALIFICATION'
   | 'PROFESSION_ZERO_EVIDENCE_CANDIDATES'
   | 'PROFESSION_PARTIAL_LINKAGE_CANDIDATES'
-  | 'PROFESSION_UNRESOLVED_SOURCE_REFERENCES'
+  | 'PROFESSION_UNRESOLVED_EXPRESSION_EVIDENCE'
+  | 'PROFESSION_UNRESOLVED_MECHANISM_PROVENANCE'
   | 'PROFESSION_CONFLICTING_EVIDENCE_OCCURRENCES';
 
 /**

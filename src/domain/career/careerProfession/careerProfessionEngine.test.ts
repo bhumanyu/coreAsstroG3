@@ -1572,7 +1572,11 @@ describe('Career Profession Engine (P2-10A)', () => {
       expect(resolution.rootIdentityKeys).toEqual([]);
       expect(resolution.supportingOccurrenceIds).toEqual([]);
       expect(resolution.challengingOccurrenceIds).toEqual([]);
+      expect(resolution.unresolvedExpressionEvidenceIds).toEqual(['MISSING_EXPR_EVIDENCE']);
+      expect(resolution.unresolvedMechanismRelationshipIds).toEqual(['REL:MISSING']);
       expect(resolution.unresolvedSourceIds).toEqual(['MISSING_EXPR_EVIDENCE', 'REL:MISSING']);
+      expect(Object.isFrozen(resolution.unresolvedExpressionEvidenceIds)).toBe(true);
+      expect(Object.isFrozen(resolution.unresolvedMechanismRelationshipIds)).toBe(true);
     });
 
     it('keeps mixed resolved/unresolved references separated', () => {
@@ -1795,6 +1799,83 @@ describe('Career Profession Engine (P2-10A)', () => {
       expect(resolution.unresolvedSourceIds).toEqual([]);
     });
 
+    it.each([
+      {
+        name: 'RESOLVED expression / UNRESOLVED mechanism',
+        expressionIds: ['EXPR_HIT'],
+        mechanismIds: ['REL_MISS'],
+        evidenceIds: ['EXPR_HIT'],
+        expectedExpressionResolution: 'RESOLVED' as const,
+        expectedMechanismResolution: 'UNRESOLVED' as const,
+        expectedUnresolvedExpression: [] as readonly string[],
+        expectedUnresolvedMechanism: ['REL_MISS'],
+        expectedUnresolvedUnion: ['REL_MISS']
+      },
+      {
+        name: 'PARTIAL expression / UNRESOLVED mechanism',
+        expressionIds: ['EXPR_HIT', 'EXPR_MISS'],
+        mechanismIds: ['REL_MISS'],
+        evidenceIds: ['EXPR_HIT'],
+        expectedExpressionResolution: 'PARTIAL' as const,
+        expectedMechanismResolution: 'UNRESOLVED' as const,
+        expectedUnresolvedExpression: ['EXPR_MISS'],
+        expectedUnresolvedMechanism: ['REL_MISS'],
+        expectedUnresolvedUnion: ['EXPR_MISS', 'REL_MISS']
+      },
+      {
+        name: 'UNRESOLVED expression / RESOLVED mechanism',
+        expressionIds: ['EXPR_MISS'],
+        mechanismIds: ['REL_HIT'],
+        evidenceIds: ['REL_HIT'],
+        expectedExpressionResolution: 'UNRESOLVED' as const,
+        expectedMechanismResolution: 'RESOLVED' as const,
+        expectedUnresolvedExpression: ['EXPR_MISS'],
+        expectedUnresolvedMechanism: [] as readonly string[],
+        expectedUnresolvedUnion: ['EXPR_MISS']
+      },
+      {
+        name: 'RESOLVED expression / RESOLVED mechanism',
+        expressionIds: ['EXPR_HIT'],
+        mechanismIds: ['REL_HIT'],
+        evidenceIds: ['EXPR_HIT', 'REL_HIT'],
+        expectedExpressionResolution: 'RESOLVED' as const,
+        expectedMechanismResolution: 'RESOLVED' as const,
+        expectedUnresolvedExpression: [] as readonly string[],
+        expectedUnresolvedMechanism: [] as readonly string[],
+        expectedUnresolvedUnion: [] as readonly string[]
+      }
+    ])('derives namespace-specific unresolved collections for $name', ({
+      expressionIds,
+      mechanismIds,
+      evidenceIds,
+      expectedExpressionResolution,
+      expectedMechanismResolution,
+      expectedUnresolvedExpression,
+      expectedUnresolvedMechanism,
+      expectedUnresolvedUnion
+    }) => {
+      const mechanism = withMechanismRelationshipIds(
+        createMockMechanismCandidate('AUTHORITY', 'PATTERN_1'),
+        mechanismIds
+      );
+      const expression = withExpressionEvidenceIds(
+        createMockExpressionCandidate('AUTHORITY_EXPRESSION', 'PATTERN_1', [mechanism.candidateId]),
+        expressionIds
+      );
+
+      const resolution = resolveCandidateDomainEvidence(
+        [expression],
+        [mechanism],
+        evidenceIds.map(id => createDomainEvidence({ id, sourceType: 'STRUCTURAL' }))
+      );
+
+      expect(resolution.evidenceResolution).toBe(expectedExpressionResolution);
+      expect(resolution.mechanismProvenanceResolution).toBe(expectedMechanismResolution);
+      expect(resolution.unresolvedExpressionEvidenceIds).toEqual(expectedUnresolvedExpression);
+      expect(resolution.unresolvedMechanismRelationshipIds).toEqual(expectedUnresolvedMechanism);
+      expect(resolution.unresolvedSourceIds).toEqual(expectedUnresolvedUnion);
+    });
+
     it('keeps expression evidence RESOLVED when relationshipIds are unresolvable', () => {
       const mechanism = withMechanismRelationshipIds(
         createMockMechanismCandidate('AUTHORITY', 'PATTERN_1'),
@@ -1818,6 +1899,8 @@ describe('Career Profession Engine (P2-10A)', () => {
       expect(resolution.evidenceResolution).toBe('RESOLVED');
       expect(resolution.mechanismProvenanceResolution).toBe('UNRESOLVED');
       expect(resolution.occurrenceIds).toEqual(['HIT']);
+      expect(resolution.unresolvedExpressionEvidenceIds).toEqual([]);
+      expect(resolution.unresolvedMechanismRelationshipIds).toEqual(['UNRESOLVED_RELATIONSHIP']);
       expect(resolution.unresolvedSourceIds).toEqual(['UNRESOLVED_RELATIONSHIP']);
     });
 
@@ -1877,6 +1960,11 @@ describe('Career Profession Engine (P2-10A)', () => {
       expect(result.candidates).toHaveLength(1);
       expect(result.candidates[0].evidenceResolution).toBe('RESOLVED');
       expect(result.candidates[0].evidenceResolution).not.toBe('PARTIAL');
+      expect(result.candidates[0].mechanismProvenanceResolution).toBe('UNRESOLVED');
+      expect(result.candidates[0].unresolvedExpressionEvidenceIds).toEqual([]);
+      expect(result.candidates[0].unresolvedMechanismRelationshipIds).toEqual(['UNRESOLVED_RELATIONSHIP']);
+      expect(result.diagnostics).toContain('PROFESSION_UNRESOLVED_MECHANISM_PROVENANCE');
+      expect(result.diagnostics).not.toContain('PROFESSION_UNRESOLVED_EXPRESSION_EVIDENCE');
       expect(result.diagnostics).not.toContain('PROFESSION_ZERO_EVIDENCE_CANDIDATES');
     });
 
@@ -1908,6 +1996,8 @@ describe('Career Profession Engine (P2-10A)', () => {
       );
 
       expect(resolution.occurrenceIds).toEqual(['DUP_ID']);
+      expect(resolution.unresolvedExpressionEvidenceIds).toEqual([]);
+      expect(resolution.unresolvedMechanismRelationshipIds).toEqual([]);
       expect(resolution.conflictingOccurrenceIds).toEqual([]);
       expect(resolution.evidenceResolution).toBe('RESOLVED');
     });
@@ -1938,6 +2028,8 @@ describe('Career Profession Engine (P2-10A)', () => {
       );
 
       expect(resolution.occurrenceIds).toEqual([]);
+      expect(resolution.unresolvedExpressionEvidenceIds).toEqual(['DUP_ID']);
+      expect(resolution.unresolvedMechanismRelationshipIds).toEqual([]);
       expect(resolution.unresolvedSourceIds).toEqual(['DUP_ID']);
       expect(resolution.conflictingOccurrenceIds).toEqual(['DUP_ID']);
       expect(resolution.evidenceResolution).toBe('UNRESOLVED');
@@ -1974,7 +2066,8 @@ describe('Career Profession Engine (P2-10A)', () => {
       expect(result.candidates[0].evidenceResolution).toBe('UNRESOLVED');
       expect(result.candidates[0].evidenceOccurrenceIds).toEqual([]);
       expect(result.diagnostics).toContain('PROFESSION_CONFLICTING_EVIDENCE_OCCURRENCES');
-      expect(result.diagnostics).toContain('PROFESSION_UNRESOLVED_SOURCE_REFERENCES');
+      expect(result.diagnostics).toContain('PROFESSION_UNRESOLVED_EXPRESSION_EVIDENCE');
+      expect(result.diagnostics).not.toContain('PROFESSION_UNRESOLVED_MECHANISM_PROVENANCE');
       expect(result.stageCounts?.rankingEligibleCandidates).toBe(0);
       expect(result.ranking?.rankedCandidates).toEqual([]);
     });
