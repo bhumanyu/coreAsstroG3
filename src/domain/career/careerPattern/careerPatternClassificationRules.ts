@@ -8,6 +8,7 @@ import {
   isDirectChain,
   getDirectChainRelationshipIds,
   getDirectedHouseRelationshipIds,
+  getDirectHouseRelationshipIdsWithSeparation,
   buildLordshipMap
 } from './careerPatternPredicates';
 import { Planet } from '../../../types';
@@ -259,20 +260,66 @@ export function classifyFiveNineTen(network: CareerHouseNetwork): readonly Caree
 }
 
 /**
+ * Canonical establishing/supporting evidence for a set of carrier houses.
+ *
+ * Per the resolved P2-07D interpretation: establishingRelationshipIds carries only
+ * canonical establishing evidence — the union of getDirectHouseRelationshipIdsWithSeparation
+ * establishing IDs across the carrier's unordered house pairs. LORD_OF edges establish
+ * only through the existing common-lord-only promotion inside that predicate; every
+ * non-promoted LORD_OF edge is demoted to supportingRelationshipIds.
+ */
+interface CanonicalHousePairEvidence {
+  readonly establishingIds: readonly string[];
+  readonly supportingIds: readonly string[];
+}
+
+function collectCanonicalHousePairEvidence(
+  network: CareerHouseNetwork,
+  houses: readonly number[]
+): CanonicalHousePairEvidence {
+  const sortedHouses = [...new Set(houses)].sort((a, b) => a - b);
+  const establishing = new Set<string>();
+  const supporting = new Set<string>();
+
+  for (let i = 0; i < sortedHouses.length; i++) {
+    for (let j = i + 1; j < sortedHouses.length; j++) {
+      const pairResult = getDirectHouseRelationshipIdsWithSeparation(
+        network,
+        sortedHouses[i],
+        sortedHouses[j]
+      );
+      for (const id of pairResult.establishingIds) establishing.add(id);
+      for (const id of pairResult.supportingIds) supporting.add(id);
+    }
+  }
+
+  // Demote every non-promoted LORD_OF edge to supporting context.
+  for (const edge of network.relationships) {
+    if (edge.type === 'LORD_OF' && !establishing.has(edge.identityKey)) {
+      supporting.add(edge.identityKey);
+    }
+  }
+
+  return {
+    establishingIds: [...establishing].sort(),
+    supportingIds: [...supporting].sort()
+  };
+}
+
+/**
  * Classifies a 9-10 network as CAREER_HOUSE_NETWORK (structural carrier).
  * NOTE: Kendra-Trikona verification with real lord relationships is handled by
  * the dedicated kendraTrikonaDetector.ts (P2-06D). This remains a structural carrier.
+ * Establishing evidence is scoped to the 9↔10 house pair only.
  */
 export function classifyNineTen(network: CareerHouseNetwork): readonly CareerPatternRuleMatch[] {
   const houses = network.houses;
   const sortedHouses = [...houses].sort((a, b) => a - b);
 
   if (sortedHouses.join(',') === '9,10') {
-    // Structural carrier only - no pathway predicate, return all LORD_OF edges
-    const lordOfIds = network.relationships
-      .filter(r => r.type === 'LORD_OF')
-      .map(r => r.identityKey)
-      .sort();
+    // Structural carrier only - no pathway predicate; canonical establishing
+    // evidence scoped to the 9↔10 pair (same rule as the generic carrier).
+    const evidence = collectCanonicalHousePairEvidence(network, [9, 10]);
     return [{
       ruleId: 'RULE_9_10',
       classification: 'CAREER_HOUSE_NETWORK',
@@ -281,7 +328,8 @@ export function classifyNineTen(network: CareerHouseNetwork): readonly CareerPat
         9: 'DHARMA_HOUSE',
         10: 'CAREER_HOUSE'
       }),
-      establishingRelationshipIds: lordOfIds
+      establishingRelationshipIds: evidence.establishingIds,
+      supportingRelationshipIds: evidence.supportingIds
     }];
   }
 
@@ -539,18 +587,18 @@ export function classifyGenericCareerNetwork(network: CareerHouseNetwork): reado
     else houseRoles[house] = 'UNKNOWN';
   }
 
-  // Generic: return all LORD_OF edges as establishing
-  const lordOfIds = network.relationships
-    .filter(r => r.type === 'LORD_OF')
-    .map(r => r.identityKey)
-    .sort();
+  // Generic carrier: establishing evidence is the union of canonical
+  // establishing IDs across all of the network's house pairs; non-promoted
+  // LORD_OF edges are demoted to supportingRelationshipIds.
+  const evidence = collectCanonicalHousePairEvidence(network, network.houses);
 
   return [{
     ruleId: 'RULE_GENERIC',
     classification: 'CAREER_HOUSE_NETWORK',
     family: 'CAREER_HOUSE_NETWORK',
     houseRoles: Object.freeze(houseRoles),
-    establishingRelationshipIds: lordOfIds
+    establishingRelationshipIds: evidence.establishingIds,
+    supportingRelationshipIds: evidence.supportingIds
   }];
 }
 

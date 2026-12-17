@@ -298,12 +298,12 @@ function makeCanonicalSelectedPeriod(): SelectedPeriodActivationContext {
 
 describe('PBA-04: Selected Career Dasha Activation', () => {
   describe('Real-chart regression test (Part 2)', () => {
-    it('reproduces UNAVAILABLE qualification basis for CANONICAL_BIRTH_DETAILS with genuinely empty canonical candidates', async () => {
+    it('reproduces CANONICAL_STATUS qualification basis for CANONICAL_BIRTH_DETAILS with resolved canonical candidates', async () => {
       // Use the real CANONICAL_BIRTH_DETAILS horoscope (not mocked)
       const horoscope = await calculateHoroscope(CANONICAL_BIRTH_DETAILS);
 
-      // Build the canonical career foundation to get the actual mechanism candidates
-      // This will be empty for this chart (per Part 1 investigation findings)
+      // Build the canonical career foundation to get the actual mechanism candidates.
+      // Canonical establishing provenance now lets CAREER_HOUSE_NETWORK candidates resolve.
       const canonicalCareerFoundation = buildCanonicalCareerFoundation({
         horoscope,
         enableDispositorContexts: false // Production default
@@ -375,23 +375,15 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
       // Assert the result is successful
       expect(result.ok).toBe(true);
       if (result.ok) {
-        // Per Part 1 investigation findings, canonical candidates are genuinely empty
-        // for this chart due to rule coverage gap (pattern does not match dusthana transformation rules)
-        // Therefore, qualificationBasis should be UNAVAILABLE
-        expect(result.value.qualificationBasis).toBe('UNAVAILABLE');
-        expect(result.value.diagnostics).toContainEqual(expect.objectContaining({
-          code: 'CAREER_UNAVAILABLE_NO_CANONICAL_MECHANISMS',
-          message: expect.stringContaining('may reflect a rule-coverage gap and does not disprove a career promise')
+        // Canonical candidates now resolve for this chart, so the qualification
+        // basis is CANONICAL_STATUS rather than the empty-candidate UNAVAILABLE path.
+        expect(result.value.qualificationBasis).toBe('CANONICAL_STATUS');
+        expect(result.value.diagnostics).not.toContainEqual(expect.objectContaining({
+          code: 'CAREER_UNAVAILABLE_NO_CANONICAL_MECHANISMS'
         }));
 
-        // Verify that mechanism candidates are indeed empty (reproducing the investigation condition)
-        expect(careerMechanismCandidates.length).toBe(0);
-
-        // Verify expression activations are empty (no canonical candidates to link)
-        expect(result.value.expressionActivations).toEqual([]);
-
-        // This test confirms the UNAVAILABLE path is correctly triggered for genuinely empty
-        // canonical candidates, not as a silent fallback from a successful canonical result
+        // Verify that mechanism candidates are indeed non-empty
+        expect(careerMechanismCandidates.length).toBeGreaterThan(0);
       }
     });
   });

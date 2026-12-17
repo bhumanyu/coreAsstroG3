@@ -9,7 +9,7 @@
  * - CANONICAL_BIRTH_DETAILS
  * - asOf = 2024-01-01T00:00:00Z (pinned for determinism; before the next Moon-Moon period)
  * - Selected period: MD=MOON, AD=MOON (via listSelectableMdAdPeriods)
- * - Using UNAVAILABLE basis (canonical inputs supplied, but no mechanisms qualify for this chart)
+ * - Using CANONICAL_STATUS basis (canonical inputs supplied; mechanism candidates now resolve for this chart)
  * - Updated to include identityKey fields on evidence references
  *
  * Approving commit: (document approving commit hash and author when approved)
@@ -20,15 +20,15 @@ import type { ProductSelectedPeriodSynthesis } from '../../product/analysis/prod
 import type { SelectedPeriodAcceptanceProjection } from '../../acceptance/goldenAcceptanceTypes';
 
 /**
- * Fixture 1: Valid selection; career qualification UNAVAILABLE with no linked expressions; mixed wealth dimension states.
+ * Fixture 1: Valid selection; career qualification CANONICAL_STATUS with no linked expressions; mixed wealth dimension states.
  *
  * This fixture represents a successful selected-period synthesis with:
  * - Exact selectedPeriodId, mahadashaId, antardashaId, planets, interval dates
  * - Analysis asOf pinned to 2024-01-01T00:00:00.000Z for determinism
  * - TemporalRelation = FUTURE (period is after the pinned asOf)
- * - Career qualificationBasis = UNAVAILABLE (no canonical mechanisms qualify)
+ * - Career qualificationBasis = CANONICAL_STATUS (mechanism candidates resolve; no expressions link to the MOON-MOON period)
  * - Empty expressions array (no expressions linked to MOON-MOON period)
- * - Career diagnostic for UNAVAILABLE qualification
+ * - No career diagnostics
  * - Wealth dimensions with literal effect/dataStatus/linkedLevels/diagnostics (mixed states)
  * - 12 evidence entries with literal classification, evidenceId, dimension, polarity, etc.
  * - Empty missingInputs array
@@ -38,7 +38,7 @@ import type { SelectedPeriodAcceptanceProjection } from '../../acceptance/golden
  */
 export const VALID_SELECTION_GOLDEN_FIXTURE: ProductSelectedPeriodSynthesis = {
   synthesisVersion: 'PBA-06-v1',
-  qualificationStatus: 'UNAVAILABLE',
+  qualificationStatus: 'CANONICAL',
   period: {
     selectedPeriodId: 'pba-period:v1:v2%7CVIMSHOTTARI%7Cmd%7CMOON%7C2106-07-25T05%3A45%3A01.237Z%7C2108-05-09T04%3A00%3A00.000Z:v2%7CVIMSHOTTARI%7Cad%7CMOON%7C2106-07-25T05%3A45%3A01.237Z%7C2107-05-25T14%3A45%3A01.237Z%7Cv2%257CVIMSHOTTARI%257Cmd%257CMOON%257C2106-07-25T05%253A45%253A01.237Z%257C2108-05-09T04%253A00%253A00.000Z',
     mahadashaId: 'v2|VIMSHOTTARI|md|MOON|2106-07-25T05:45:01.237Z|2108-05-09T04:00:00.000Z',
@@ -63,18 +63,9 @@ export const VALID_SELECTION_GOLDEN_FIXTURE: ProductSelectedPeriodSynthesis = {
     }
   },
   career: {
-    qualificationBasis: 'UNAVAILABLE',
+    qualificationBasis: 'CANONICAL_STATUS',
     expressions: [],
-    diagnostics: [
-      {
-        code: 'CAREER_QUALIFICATION_UNAVAILABLE',
-        message: 'Career qualification unavailable: canonical inputs provided but no qualifying mechanisms for this chart'
-      },
-      {
-        code: 'CAREER_UNAVAILABLE_NO_CANONICAL_MECHANISMS',
-        message: 'Canonical inputs were provided but contained zero mechanism candidates under the currently implemented resolver rules; this may reflect a rule-coverage gap and does not disprove a career promise.'
-      }
-    ]
+    diagnostics: []
   },
   wealth: {
     dimensions: {
@@ -441,7 +432,7 @@ export const VALID_SELECTION_GOLDEN_FIXTURE: ProductSelectedPeriodSynthesis = {
     career: {
       status: 'PRESENT',
       version: 'PBA-04-v1',
-      qualificationBasis: 'UNAVAILABLE'
+      qualificationBasis: 'CANONICAL_STATUS'
     },
     wealth: {
       status: 'PRESENT',
@@ -525,7 +516,7 @@ export const SELECTED_PERIOD_CAREER_ACCEPTANCE_BASELINE: SelectedPeriodAcceptanc
   scope: 'SELECTED_PERIOD',
   subjectId: 'chart:career',
   resultState: 'OK',
-  careerQualificationStatus: 'UNAVAILABLE',
+  careerQualificationStatus: 'CANONICAL_STATUS',
   wealthDimensions: undefined, // CAREER domain does not have wealth dimensions
   evidence: [], // Evidence is resolved from the synthesis, not from this baseline
   provenance: [], // Provenance is resolved from the synthesis, not from this baseline

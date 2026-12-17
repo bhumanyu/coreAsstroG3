@@ -310,7 +310,7 @@ describe('buildProductSelectedPeriodSynthesis (PBA-07)', () => {
   });
 
   it('builds a successful synthesis with canonical career artifacts', () => {
-    expect(canonicalMechanismCandidates).toHaveLength(0);
+    expect(canonicalMechanismCandidates).toHaveLength(11);
     const selectablePeriods = listSelectableMdAdPeriods(mockTemporalState.dashaInterpretation);
     const validMd = selectablePeriods.mahadashas.find(md => md.valid);
     expect(validMd).toBeTruthy();
@@ -342,7 +342,7 @@ describe('buildProductSelectedPeriodSynthesis (PBA-07)', () => {
       expect(result.value.wealth).toBeInstanceOf(Object);
       expect(result.value.provenance.career.qualificationBasis).toMatch(/^(CANONICAL_STATUS|PROXY_DIRECTION|UNAVAILABLE)$/);
       const productSynthesis = mapSelectedPeriodSynthesis(result.value);
-      expect(productSynthesis.qualificationStatus).toBe('UNAVAILABLE');
+      expect(productSynthesis.qualificationStatus).toBe('CANONICAL');
     }
   });
 
@@ -700,8 +700,8 @@ describe('buildProductSelectedPeriodSynthesis (PBA-07)', () => {
 
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.value.career.qualificationBasis).toBe('UNAVAILABLE');
-      expect(mapSelectedPeriodSynthesis(result.value).qualificationStatus).toBe('UNAVAILABLE');
+      expect(result.value.career.qualificationBasis).toBe('CANONICAL_STATUS');
+      expect(mapSelectedPeriodSynthesis(result.value).qualificationStatus).toBe('CANONICAL');
     }
   });
 
@@ -746,7 +746,7 @@ describe('buildProductSelectedPeriodSynthesis (PBA-07)', () => {
 
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.value.career.qualificationBasis).toBe('UNAVAILABLE');
+      expect(result.value.career.qualificationBasis).toBe('CANONICAL_STATUS');
     }
   });
 
@@ -798,7 +798,7 @@ describe('buildProductSelectedPeriodSynthesis (PBA-07)', () => {
       const validAd = selectablePeriods.antardashas.find((ad: any) => ad.valid && ad.mahadashaId === validMd!.id);
       expect(validAd).toBeTruthy();
 
-      // Use canonicalCareerArtifacts which yield qualificationBasis: 'UNAVAILABLE' (not a hard failure)
+      // Use canonicalCareerArtifacts which yield qualificationBasis: 'CANONICAL_STATUS' (not a hard failure)
       const input: BuildProductSelectedPeriodSynthesisInput = {
         selection: {
           mahadashaId: validMd!.id,
@@ -820,8 +820,8 @@ describe('buildProductSelectedPeriodSynthesis (PBA-07)', () => {
       // The orchestration should succeed (domain failures are handled internally)
       expect(result.ok).toBe(true);
       if (result.ok) {
-        // With canonicalCareerArtifacts, career synthesis shows qualificationBasis: 'UNAVAILABLE'
-        expect(result.value.career.qualificationBasis).toBe('UNAVAILABLE');
+        // With canonicalCareerArtifacts, career synthesis shows qualificationBasis: 'CANONICAL_STATUS'
+        expect(result.value.career.qualificationBasis).toBe('CANONICAL_STATUS');
         // Wealth activation is preserved (both domains present)
         expect(result.value.provenance.career.status).toBe('PRESENT');
         expect(result.value.provenance.wealth.status).toBe('PRESENT');
@@ -862,9 +862,9 @@ describe('buildProductSelectedPeriodSynthesis (PBA-07)', () => {
       expect(result.ok).toBe(true);
       if (result.ok) {
         const productSynthesis = mapSelectedPeriodSynthesis(result.value);
-        // With the current canonical artifacts, qualificationBasis is UNAVAILABLE
-        // The mapper should map this to UNAVAILABLE qualificationStatus
-        expect(productSynthesis.qualificationStatus).toBe('UNAVAILABLE');
+        // With the current canonical artifacts, qualificationBasis is CANONICAL_STATUS
+        // The mapper maps this to CANONICAL qualificationStatus
+        expect(productSynthesis.qualificationStatus).toBe('CANONICAL');
       }
     });
   });

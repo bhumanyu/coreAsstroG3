@@ -347,20 +347,18 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         condition: 'MODERATE',
         conditionAssessment: 'FULL',
         afflictionAssessed: false,
-        expressionAnalysisStatus: 'UNAVAILABLE',
+        expressionAnalysisStatus: 'EXECUTED',
         expressionCount: 0,
         expressionEvidenceCount: 0,
         evidenceBasis: 'CONDITION_AND_RELEVANCE',
-        activationEligibility: 'NONE',
-        diagnostics: [
-          'C9_PRIMARY_FALLBACK_EXPRESSION_ANALYSIS_UNAVAILABLE'
-        ],
+        activationEligibility: 'DIRECT',
+        diagnostics: [],
         hasCareerPromise: true,
-        planetActivates: false,
+        planetActivates: true,
         planetChallenges: false,
         isRelevant: true,
-        direction: 'NEUTRAL',
-        effect: 'DOES_NOT_ACTIVATE'
+        direction: 'SUPPORT',
+        effect: 'ACTIVATES'
       },
       {
         level: 'AD',
@@ -373,7 +371,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         condition: 'MODERATE',
         conditionAssessment: 'FULL',
         afflictionAssessed: false,
-        expressionAnalysisStatus: 'UNAVAILABLE',
+        expressionAnalysisStatus: 'EXECUTED',
         expressionCount: 0,
         expressionEvidenceCount: 0,
         evidenceBasis: 'CONDITION_AND_RELEVANCE',
@@ -397,7 +395,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         condition: 'MODERATE',
         conditionAssessment: 'PARTIAL',
         afflictionAssessed: false,
-        expressionAnalysisStatus: 'UNAVAILABLE',
+        expressionAnalysisStatus: 'EXECUTED',
         expressionCount: 0,
         expressionEvidenceCount: 0,
         evidenceBasis: 'CONDITION_AND_RELEVANCE',
@@ -444,9 +442,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         afflictionAssessed: false,
         expressionEvidenceCount: 0,
         evidenceBasis: 'CONDITION_AND_RELEVANCE',
-        diagnostics: [
-          'C9_PRIMARY_FALLBACK_EXPRESSION_ANALYSIS_UNAVAILABLE'
-        ]
+        diagnostics: []
       },
       {
         level: 'PD',
@@ -464,49 +460,52 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
           "conflictedQualificationCount": 0,
           "distinctCandidateIdCount": 1,
           "eligiblePatternCount": 1,
-          "evidenceCount": 0,
-          "evidenceWithPlanetAttributionCount": 0,
-          "expressionCount": 0,
-          "expressionsWithEvidenceCount": 0,
+          "evidenceCount": 4,
+          "evidenceWithPlanetAttributionCount": 4,
+          "expressionCount": 4,
+          "expressionsWithEvidenceCount": 4,
           "invalidRolePatternCount": 0,
-          "mechanismCandidateCount": 0,
+          "mechanismCandidateCount": 11,
           "networkResolutionStatus": "RESOLVED",
           "patternCandidateCount": 1,
           "patternCandidateRecordCount": 1,
           "qualificationResultMissingCount": 0,
           "qualifiedPatternCount": 0,
-          "resolvedMechanismCount": 0,
+          "resolvedMechanismCount": 11,
           "roleAssignmentSkippedPatternCount": 0,
         },
         "c9ExpressionTrace": {
-          "analysisStatus": "UNAVAILABLE",
-          "evidenceCount": 0,
-          "evidenceWithPlanetAttributions": 0,
-          "expressionCount": 0,
-          "planetAttributionCounts": [],
+          "analysisStatus": "EXECUTED",
+          "evidenceCount": 4,
+          "evidenceWithPlanetAttributions": 4,
+          "expressionCount": 4,
+          "planetAttributionCounts": [
+            {
+              "count": 4,
+              "planet": "MARS",
+            },
+          ],
           "source": "EXPRESSION_EVIDENCE_PLANETS",
         },
         "c9LevelResultsBeforeHierarchy": [
           {
-            "activationEligibility": "NONE",
+            "activationEligibility": "DIRECT",
             "afflictionAssessed": false,
             "condition": "MODERATE",
             "conditionAssessment": "FULL",
             "contextResolved": true,
-            "diagnostics": [
-              "C9_PRIMARY_FALLBACK_EXPRESSION_ANALYSIS_UNAVAILABLE",
-            ],
-            "direction": "NEUTRAL",
-            "effect": "DOES_NOT_ACTIVATE",
+            "diagnostics": [],
+            "direction": "SUPPORT",
+            "effect": "ACTIVATES",
             "evidenceBasis": "CONDITION_AND_RELEVANCE",
-            "expressionAnalysisStatus": "UNAVAILABLE",
+            "expressionAnalysisStatus": "EXECUTED",
             "expressionCount": 0,
             "expressionEvidenceCount": 0,
             "hasCareerPromise": true,
             "isRelevant": true,
             "level": "MD",
             "planet": "JUPITER",
-            "planetActivates": false,
+            "planetActivates": true,
             "planetChallenges": false,
             "relevance": "PRIMARY",
           },
@@ -522,7 +521,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
             "direction": "NEUTRAL",
             "effect": "DOES_NOT_ACTIVATE",
             "evidenceBasis": "CONDITION_AND_RELEVANCE",
-            "expressionAnalysisStatus": "UNAVAILABLE",
+            "expressionAnalysisStatus": "EXECUTED",
             "expressionCount": 0,
             "expressionEvidenceCount": 0,
             "hasCareerPromise": true,
@@ -543,7 +542,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
             "direction": "NEUTRAL",
             "effect": "DOES_NOT_ACTIVATE",
             "evidenceBasis": "CONDITION_AND_RELEVANCE",
-            "expressionAnalysisStatus": "UNAVAILABLE",
+            "expressionAnalysisStatus": "EXECUTED",
             "expressionCount": 0,
             "expressionEvidenceCount": 0,
             "hasCareerPromise": true,
@@ -1261,7 +1260,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
   });
 
   /**
-   * G06: Refinement acceptance remains blocked when the chart produces no candidate.
+   * G06: Refinement acceptance remains blocked because no refinement produces a mechanism.
    */
   it('G06: Mechanism refinement acceptance is non-vacuous only with a real candidate', () => {
     const scenario = GOLDEN_SCENARIOS.find((s: GoldenScenarioMetadata) => s.scenarioId === 'G06')!;
@@ -1269,14 +1268,23 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     const foundation = result.interpretation.conclusionData?.canonicalCareerFoundation;
 
     expect(foundation).toBeDefined();
-    expect(foundation!.resolvedMechanisms).toHaveLength(0);
-    expect(foundation!.mechanismRefinements).toHaveLength(0);
+    // Canonical establishing provenance now resolves real mechanism candidates, and the
+    // refinement stage runs non-vacuously over them.
+    expect(foundation!.resolvedMechanisms.length).toBeGreaterThan(0);
     expect(foundation!.mechanismRefinements).toHaveLength(foundation!.resolvedMechanisms.length);
     for (const refinement of foundation!.mechanismRefinements) {
-      expect(refinement.resolution).toBe('UNRESOLVED');
-      expect(refinement.status).toBe('UNAVAILABLE');
-      expect(refinement.mechanism).toBeNull();
+      expect(['REFINED', 'UNCHANGED', 'UNRESOLVED']).toContain(refinement.resolution);
+      if (refinement.resolution === 'REFINED') {
+        expect(refinement.mechanism).not.toBeNull();
+      } else {
+        expect(refinement.mechanism).toBeNull();
+      }
     }
+    // No refinement on this chart produces a mechanism, so there is still no accepted
+    // refinement output to verify.
+    expect(foundation!.mechanismRefinements.every(
+      (refinement: { readonly resolution: string }) => refinement.resolution !== 'REFINED'
+    )).toBe(true);
     // The deferred refinement path cannot silently replace the authoritative C11 result.
     expect(result.interpretation.conclusionData?.canonicalCareerFinalSynthesis)
       .toBe(result.canonicalC11);
@@ -1287,8 +1295,8 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
       productionEntryPoint: 'interpretCareerV2',
       expected: scenario.expectedC11Fields,
       traceCheck: true,
-      reason: 'Production enables dispositor contexts, but this canonical chart emits no mechanism candidate or refinement to accept.',
-      blockedDependency: 'Non-vacuous real-chart candidate→context→refinement fixture'
+      reason: 'Production resolves 11 mechanism candidates and runs non-vacuous refinements, but every refinement is UNCHANGED with mechanism null; no accepted refinement output exists.',
+      blockedDependency: 'Real-chart refinement that produces a mechanism'
     });
   });
 
@@ -1671,8 +1679,8 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
       ?.careerAvailabilityDiagnosticTrace?.c8ExpressionCoverage;
 
     expect(coverage).toMatchObject({
-      mechanismCandidateCount: 0,
-      expressionCount: 0
+      mechanismCandidateCount: 11,
+      expressionCount: 4
     });
 
     const wealth = interpretWealthV2(result.horoscope, result.domainOptions);
@@ -1693,8 +1701,8 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     const careerViewModel = selectCareerViewModel(product);
 
     expect(product.career.expression?.coverageSummary).toEqual(coverage);
-    expect(careerViewModel.expression.status).toBe('EXECUTED_NO_CANDIDATES');
-    expect(careerViewModel.expression.coverageSummary?.mechanismCandidateCount).toBe(0);
+    expect(careerViewModel.expression.status).toBe('AVAILABLE');
+    expect(careerViewModel.expression.coverageSummary?.mechanismCandidateCount).toBe(11);
   });
 
   it('CAR-013: product, AI, and UI consumers follow conflicting canonical C11 over legacy outputs', () => {

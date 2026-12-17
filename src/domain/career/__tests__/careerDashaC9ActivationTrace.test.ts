@@ -165,11 +165,12 @@ function runCareerPipeline(birthDetails: BirthDetails, chartName: string): Chart
         expressions: (canonicalExpression?.expressions ?? []).map((expression) => ({
           expressionId: expression.expressionId,
           expressionType: expression.expressionType,
-          qualificationStatus: expression.qualificationStatus,
-          direction: expression.direction,
-          strength: expression.strength,
+          status: expression.status,
+          pathway: expression.pathway,
+          mechanismTypes: expression.mechanismTypes,
+          sourceMechanismIds: expression.sourceMechanismIds,
           evidenceIds: expression.evidence.map((item) => item.evidenceId),
-          ruleIds: expression.qualification.ruleIds
+          ruleIds: [...new Set(expression.evidence.map((item) => item.ruleId))]
         }))
       },
       c9: {

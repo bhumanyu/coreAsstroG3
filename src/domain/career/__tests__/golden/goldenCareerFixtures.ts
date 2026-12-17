@@ -178,14 +178,15 @@ export const G05_MISSING_OPTIONAL_INPUTS: GoldenScenarioMetadata = Object.freeze
 });
 
 /**
- * G06: Mechanism refinement outputs (BLOCKED - non-vacuous acceptance missing)
+ * G06: Mechanism refinement outputs (BLOCKED - no accepted refinement output)
  *
- * Production enables dispositor contexts, but this chart has no non-vacuous
- * candidate-to-context-to-refinement acceptance evidence.
+ * Canonical establishing provenance now lets the chart produce mechanism
+ * candidates and non-vacuous UNCHANGED refinements, but no refinement produces
+ * a mechanism, so there is still no accepted refinement output to verify.
  */
 export const G06_MECHANISM_REFINEMENT: GoldenScenarioMetadata = Object.freeze({
   scenarioId: 'G06',
-  description: 'Mechanism refinement outputs (BLOCKED - non-vacuous real-chart acceptance missing)',
+  description: 'Mechanism refinement outputs (BLOCKED - candidates resolve but no refinement produces a mechanism)',
   asOf: '2026-01-01T00:00:00.000Z',
   temporalContext: 'Standard canonical chart',
   expectedC11Fields: Object.freeze({
@@ -193,10 +194,9 @@ export const G06_MECHANISM_REFINEMENT: GoldenScenarioMetadata = Object.freeze({
   }),
   blockedFields: Object.freeze([
     'mechanismRefinement',
-    'resolvedMechanism',
     'orchestratorOutput'
   ]),
-  notes: 'BLOCKED: production enables dispositor contexts; the current chart does not establish a non-vacuous candidate→context→refinement result.'
+  notes: 'BLOCKED: the chart now yields 11 resolved mechanism candidates and 11 contract-valid UNCHANGED refinements, but every refinement leaves mechanism null; no accepted refinement output exists to verify.'
 });
 
 /**

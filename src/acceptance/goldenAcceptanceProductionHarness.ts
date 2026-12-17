@@ -134,7 +134,7 @@ export const SURFACE_ALLOWED_DIFFERENCE_KINDS: Readonly<Record<string, readonly 
 });
 
 export const GOLDEN_ACCEPTANCE_SURFACE_STATUS_BASELINES = Object.freeze({
-  CAREER: Object.freeze({ 'career-ui': 'INSUFFICIENT_DATA', 'json-export': 'SUPPORTED' }),
+  CAREER: Object.freeze({ 'career-ui': 'PARTIAL', 'json-export': 'SUPPORTED' }),
   WEALTH: Object.freeze({ 'wealth-ui': 'STRONGLY_SUPPORTED', 'json-export': 'STRONGLY_SUPPORTED' })
 });
 

@@ -92,6 +92,15 @@ Pattern establishment and mechanism establishment are separate decisions. The ex
 
 For a STAR network, the hub must have at least two distinct establishing relationship IDs. The house set is deduplicated by house ID and mechanism evaluation is scoped to the hub's established-house set, not the pattern's full house set. If evidence is incomplete, retain a structural candidate in keeping with the existing `INSUFFICIENT_DATA` passthrough. The approved type mapping and resolver eligibility amendments are recorded above; this contract does not itself instantiate the resolver rule.
 
+#### Resolved interpretation — classification-layer provenance (2026-12-17)
+
+The following interpretation is RESOLVED and recorded here because this document owns carrier semantics (see the GENERIC CARRIER EXCEPTION in `careerPatternProvenance.ts`):
+
+- A generic carrier (`CAREER_HOUSE_NETWORK` via `classifyGenericCareerNetwork`) may span all network houses, but `pattern.provenance.establishingRelationshipIds` must carry only canonical establishing evidence — the union of `getDirectHouseRelationshipIdsWithSeparation` establishing IDs across the carrier's house pairs. Non-promoted `LORD_OF` edges are demoted to `supportingRelationshipIds`.
+- `classifyNineTen` uses the same canonical-establishing rule, scoped to the 9↔10 house pair only.
+- Emitting all `LORD_OF` edges as establishing was incorrect: it let supporting context satisfy the resolver's provenance intersection invariant (`pairEstablishingIds ∩ pattern.provenance.establishingRelationshipIds`) without real establishing evidence. With honest provenance, `getHubEstablishingEdges` intersects correctly and `satisfiesStarNetworkMinimum` can pass for hubs whose canonical establishing edges are present.
+- This clarification does not change `identityKey` derivation; identity continues to consume `establishingRelationshipIds` only, so pattern identity now reflects canonical establishing evidence rather than all `LORD_OF` edges.
+
 #### Confirmed lord-to-lord attribution
 
 **CONFIRMED: Hub-lorded-houses-only attribution.** For a planet↔planet `CONJUNCT`, `ASPECTS`, or `EXCHANGES` edge, `getEstablishedHouseSet` includes only the pair houses that the participating hub itself lords. The other planet's house is not attributed to the hub solely because it is the edge's other endpoint.

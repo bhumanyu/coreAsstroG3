@@ -67,7 +67,7 @@ describe('Canonical Production Analysis Path Regression Suite', () => {
     });
 
     // Verify successful production analysis
-    expect(result.status).toBe('READY');
+    expect(result.status).toBe('PARTIAL');
     expect(result.career).toBeDefined();
     expect(result.wealth).toBeDefined();
     expect(result.ai).toBeDefined();
@@ -342,7 +342,7 @@ describe('Canonical Production Analysis Path Regression Suite', () => {
       includeAiExplanation: true
     });
 
-    expect(result.status).toBe('READY');
+    expect(result.status).toBe('PARTIAL');
     expect(result.ai.status).toBe('AVAILABLE');
     expect(result.ai.explanation).toBeDefined();
 
@@ -492,7 +492,7 @@ describe('Canonical Production Analysis Path Regression Suite', () => {
       includeAiExplanation: true
     });
 
-    expect(result.status).toBe('READY');
+    expect(result.status).toBe('PARTIAL');
     expect(result.career).toBeDefined();
     expect(result.wealth).toBeDefined();
     expect(result.ai).toBeDefined();
@@ -509,7 +509,7 @@ describe('Canonical Production Analysis Path Regression Suite', () => {
         includeAiExplanation: false
       });
 
-      expect(result.status).toBe('READY');
+      expect(result.status).toBe('PARTIAL');
       expect(result.career).toBeDefined();
 
       const careerEvidence = result.career?.evidence ?? [];
@@ -531,7 +531,7 @@ describe('Canonical Production Analysis Path Regression Suite', () => {
         includeAiExplanation: false
       });
 
-      expect(result.status).toBe('READY');
+      expect(result.status).toBe('PARTIAL');
       expect(result.wealth).toBeDefined();
 
       const wealthEvidence = result.wealth?.evidence ?? [];
@@ -551,7 +551,7 @@ describe('Canonical Production Analysis Path Regression Suite', () => {
         includeAiExplanation: true
       });
 
-      expect(result.status).toBe('READY');
+      expect(result.status).toBe('PARTIAL');
       expect(buildAiContextSpy).toHaveBeenCalled();
 
       // Get the AI context that was built
@@ -590,7 +590,7 @@ describe('Canonical Production Analysis Path Regression Suite', () => {
         includeAiExplanation: false
       });
 
-      expect(result.status).toBe('READY');
+      expect(result.status).toBe('PARTIAL');
       expect(result.career).toBeDefined();
       expect(result.wealth).toBeDefined();
     });
@@ -604,7 +604,7 @@ describe('Canonical Production Analysis Path Regression Suite', () => {
         includeAiExplanation: false
       });
 
-      expect(result.status).toBe('READY');
+      expect(result.status).toBe('PARTIAL');
       expect(result.career).toBeDefined();
       expect(result.wealth).toBeDefined();
     });

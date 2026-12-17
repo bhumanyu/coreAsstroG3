@@ -429,8 +429,9 @@ describe('counterReasoningEngine (CW-07)', () => {
 
     const d10Challenge = evaluateCounterReasoning('Does the D10 chart conflict with this?', context);
     // Natural-friendship dignity flipped the D10 PRIMARY tier to CHALLENGE/WEAKENS,
-    // so the conflict claim is now CONFIRMED by canonical D10 evidence rather than REJECTED.
-    expect(d10Challenge.disposition).toBe('CONFIRMED');
+    // and the recovered D10_HOUSE_11_LORD_SATURN record adds SUPPORT-direction evidence,
+    // so the conflict claim is now PARTIALLY_CONFIRMED by mixed canonical D10 evidence.
+    expect(d10Challenge.disposition).toBe('PARTIALLY_CONFIRMED');
     expect(d10Challenge.claim.targetSubjectKey).toBe('D10_CONFIRMATION');
     expect(d10Challenge.conclusionChanged).toBe(false);
 
