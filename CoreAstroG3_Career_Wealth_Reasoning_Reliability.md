@@ -2861,36 +2861,29 @@ Results:
 # 69. Career Phase 1 Audit — Evidence-Resolution Status and Producer-Namespace Diagnosis (P1-R1 follow-up)
 
 **Date:** 2026-12-17
-**Scope:** Per-candidate `evidenceResolution` status, duplicate-`DomainEvidence.id` invariant, B04 ranking gate tightening, and diagnosis-only trace of why C8 provenance source IDs never resolve on the owner chart. No producer/mapper contract changes were made.
+**Scope:** Per-candidate expression `evidenceResolution`, separate mechanism `relationshipIds` provenance resolution, duplicate-`DomainEvidence.id` invariant, B04 ranking gate tightening, and the owner-chart producer-namespace regression. Option A was adopted for C8 expression evidence; mechanism relationship IDs remain upstream structural context.
 
 ## Implemented contract changes
 
-- `CareerProfessionCandidate.evidenceResolution: 'RESOLVED' | 'PARTIAL' | 'UNRESOLVED' | 'NOT_AVAILABLE'` is now derived inside `resolveCandidateDomainEvidence` (`careerProfessionUtils.ts`) and carried on every emitted candidate:
-  - `NOT_AVAILABLE` — the candidate's satisfying expressions/mechanisms contributed zero provenance source IDs;
-  - `UNRESOLVED` — source IDs exist but none resolved to a `DomainEvidence.id`/`identityKey`;
-  - `PARTIAL` — some source IDs resolved and some did not;
-  - `RESOLVED` — every source ID resolved.
+- `CareerProfessionCandidate.evidenceResolution` is derived only from satisfying expression `provenance.evidenceIds`; `mechanismProvenanceResolution` is derived separately from mechanism `provenance.relationshipIds`. Both use `RESOLVED | PARTIAL | UNRESOLVED | NOT_AVAILABLE`.
 - B04 ranking gate (`careerProfessionEngine.ts`) now requires `linkageCoverage === 'FULL'` **and** `evidenceResolution === 'RESOLVED'`. **Decision: PARTIAL candidates may not rank** — fail-closed, consistent with the existing zero-evidence exclusion. `evidenceOccurrenceIds.length > 0` is implied by `RESOLVED` and was replaced.
 - Duplicate-ID invariant: when multiple `DomainEvidence` records share an `id`, they must agree on `polarity`, `identityKey`, and `rootEvidenceIds`. Identical duplicates collapse; conflicting duplicates are excluded from resolution (both occurrence-ID and identityKey channels) and surface via the new `PROFESSION_CONFLICTING_EVIDENCE_OCCURRENCES` analysis diagnostic.
 - `DomainEvidence.id` is a required `string` in the type contract; the resolver now trims defensively (`id?.trim() ?? ''`) and skips records with empty/sentinel occurrence IDs rather than emitting blank occurrence references.
 
-## Producer-namespace diagnosis (no fix implemented)
+## Producer-namespace decision
 
-**Symptom:** on the owner chart all four profession candidates remain `UNRESOLVED`/`NOT_AVAILABLE`, `PROFESSION_ZERO_EVIDENCE_CANDIDATES` and `PROFESSION_UNRESOLVED_SOURCE_REFERENCES` still fire, and `rankedCandidates` stays empty — the actual blocker for clearing `PROFESSION_ZERO_EVIDENCE_CANDIDATES` in production.
+**Option A adopted:** `canonicalCareerEvidenceMapper.mapExpressionEvidence` emits `DomainEvidence` keyed by the existing `CAREER_EXPRESSION_EVIDENCE:*` ID for expressions whose legacy `direction` is `UNAVAILABLE`, with polarity `NEUTRAL`. This is an occurrence record for the structural fact that a CANDIDATE expression exists; it does not assert SUPPORTING or CHALLENGING direction. It does not relax the emit-nothing rule as negative evidence: an unavailable direction produces no directional claim.
+
+**relationshipIds ruling:** mechanism `provenance.relationshipIds` are excluded from the expression `evidenceResolution` denominator and tracked separately as `mechanismProvenanceResolution`. They are upstream C4 structural context, not canonical expression evidence occurrences. Thus a candidate with resolved expression evidence and unresolved relationship IDs reaches expression `RESOLVED` (not `PARTIAL`); mechanism provenance may be `UNRESOLVED`, and the diagnostic may continue to report relationship source references. The split-status outcome is deliberate rather than fabricated mapper linkage.
+
+**Symptom:** on the owner chart, CANDIDATE expression provenance may now resolve to non-directional canonical occurrences, clearing `PROFESSION_ZERO_EVIDENCE_CANDIDATES` where genuine evidence exists. `PROFESSION_UNRESOLVED_SOURCE_REFERENCES` may persist because mechanism relationship IDs remain upstream structural context.
 
 **Trace:**
 
 1. C8 `expression.provenance.evidenceIds` contains `CAREER_EXPRESSION_EVIDENCE:{ruleId}:SM[{mechanismId}]:SE[{sourceEvidenceIds}]` values produced by `createExpressionEvidenceId` (`careerExpression/careerExpressionUtils.ts`) and collected by `buildExpressionProvenance` (`careerExpression/defaultCareerExpressionResolver.ts`).
 2. These IDs *can* reach `DomainEvidence`: the legacy adapter copies `CareerMechanismExpressionEvidence.evidenceId` into `CareerExpressionEvidence.id` (`mechanismExpressionToLegacyAdapter.ts` `createLegacyEvidence`), and `mapExpressionEvidence` emits `DomainEvidence.id = evidence.id` with `identityKey = evidence.id` (`canonicalCareerEvidenceMapper.ts`).
-3. **But** `mapExpressionEvidence` skips every expression whose legacy `direction === 'UNAVAILABLE'` or whose strength is unmappable. The adapter conservatively maps every `CANDIDATE` expression to `direction/strength: 'UNAVAILABLE'`. On the owner chart all four expressions are CANDIDATE, so **zero** `CAREER_EXPRESSION_EVIDENCE:*` records are emitted — the provenance IDs reference evidence that was deliberately never materialized.
-4. Mechanism `provenance.relationshipIds` carry pattern establishing-relationship IDs (e.g., `REL:*` house-relationship identities from `getDirectHouseRelationshipIdsWithSeparation`). These are upstream C4 structural *source* references. In mapper output they can appear only inside `relatedEvidenceIds` (normalized colon→underscore `sourceIds`, `normalizeSourceIds`), never as `DomainEvidence.id` or `identityKey` — and the P1-R1A contract deliberately never consults `relatedEvidenceIds`. They are structurally unresolvable under the current contract.
-
-**Owner decision required (pending):** which layer owns the shared namespace between C8/mechanism provenance and canonical `DomainEvidence`?
-
-- **Option A — mapper emits C8-referencing IDs:** emit `DomainEvidence` keyed by `CAREER_EXPRESSION_EVIDENCE:*` (and, if desired, relationship IDs) regardless of the UNAVAILABLE gating, or emit explicit linkage records. Keeps C8 provenance unchanged; requires a mapper contract decision about emitting evidence for UNAVAILABLE-direction expressions (currently "emit nothing, not negative evidence").
-- **Option B — C8 provenance carries canonical IDs:** expression/mechanism provenance would cite the `identityKey`s the mapper will emit. Blocked by ordering: the mapper runs *downstream* of C8 inside `interpretCareerV2`, so C8 cannot know canonical IDs at production time; this would require a post-mapping back-reference pass or relaxing the `relatedEvidenceIds` prohibition.
-
-Until this decision is recorded and implemented, `PROFESSION_ZERO_EVIDENCE_CANDIDATES` correctly remains on candidate-only expressions and `PROFESSION_UNRESOLVED_SOURCE_REFERENCES` continues to fire. Do not fabricate `DomainEvidence` records or relax the RESOLVED-only ranking gate to clear it.
+3. The mapper now emits `NEUTRAL` `DomainEvidence` for `UNAVAILABLE`-direction expressions keyed by `evidence.id`, while still excluding unavailable-strength for available-direction expressions. The adapter's CANDIDATE-to-UNAVAILABLE projection therefore gains traceable structural occurrence evidence without a directional or promotion effect.
+4. Mechanism `provenance.relationshipIds` carry pattern establishing-relationship IDs (for example `REL:*` house-relationship identities). They remain upstream C4 structural source references. They are not expression evidence and are not matched through `DomainEvidence.relatedEvidenceIds`; their separate resolution status may remain `UNRESOLVED` without degrading expression evidence resolution.
 
 ## Verification
 

@@ -316,20 +316,21 @@ export function resolveCandidateDomainEvidence(
   mechanisms: readonly CareerMechanismCandidate[],
   domainEvidence: readonly DomainEvidence[]
 ): CareerCandidateDomainEvidenceResolution {
-  const sourceIds = new Set<string>();
+  const expressionSourceIds = new Set<string>();
   for (const expression of expressions) {
     for (const id of expression.provenance.evidenceIds) {
       const trimmed = id.trim();
       if (trimmed.length > 0) {
-        sourceIds.add(trimmed);
+        expressionSourceIds.add(trimmed);
       }
     }
   }
+  const mechanismSourceIds = new Set<string>();
   for (const mechanism of mechanisms) {
     for (const id of mechanism.provenance.relationshipIds) {
       const trimmed = id.trim();
       if (trimmed.length > 0) {
-        sourceIds.add(trimmed);
+        mechanismSourceIds.add(trimmed);
       }
     }
   }
@@ -386,8 +387,12 @@ export function resolveCandidateDomainEvidence(
 
   const matchedByOccurrenceId = new Map<string, DomainEvidence>();
   const unresolvedSourceIds = new Set<string>();
+  const allSourceIds = new Set<string>([
+    ...expressionSourceIds,
+    ...mechanismSourceIds
+  ]);
 
-  for (const sourceId of [...sourceIds].sort(codePointCompare)) {
+  for (const sourceId of [...allSourceIds].sort(codePointCompare)) {
     const occurrenceMatch = byOccurrenceId.get(sourceId);
     const candidates = [
       ...(occurrenceMatch ? [occurrenceMatch] : []),
@@ -435,13 +440,18 @@ export function resolveCandidateDomainEvidence(
     .filter(id => id.length > 0)
     .sort(codePointCompare);
 
-  const totalSourceIds = sourceIds.size;
-  const unresolvedCount = unresolvedSourceIds.size;
-  const evidenceResolution: CareerProfessionEvidenceResolution =
-    totalSourceIds === 0 ? 'NOT_AVAILABLE'
-      : unresolvedCount === totalSourceIds ? 'UNRESOLVED'
-        : unresolvedCount > 0 ? 'PARTIAL'
-          : 'RESOLVED';
+  const resolveNamespaceStatus = (
+    sourceIds: ReadonlySet<string>
+  ): CareerProfessionEvidenceResolution => {
+    if (sourceIds.size === 0) return 'NOT_AVAILABLE';
+    const unresolvedCount = [...sourceIds].filter(id => unresolvedSourceIds.has(id)).length;
+    if (unresolvedCount === sourceIds.size) return 'UNRESOLVED';
+    if (unresolvedCount > 0) return 'PARTIAL';
+    return 'RESOLVED';
+  };
+
+  const evidenceResolution = resolveNamespaceStatus(expressionSourceIds);
+  const mechanismProvenanceResolution = resolveNamespaceStatus(mechanismSourceIds);
 
   return Object.freeze({
     occurrenceIds: Object.freeze(occurrenceIds),
@@ -451,6 +461,7 @@ export function resolveCandidateDomainEvidence(
     supportingOccurrenceIds: Object.freeze(supportingOccurrenceIds),
     challengingOccurrenceIds: Object.freeze(challengingOccurrenceIds),
     evidenceResolution,
+    mechanismProvenanceResolution,
     conflictingOccurrenceIds: Object.freeze([...conflictingOccurrenceIds].sort(codePointCompare))
   });
 }

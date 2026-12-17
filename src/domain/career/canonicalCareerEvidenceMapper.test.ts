@@ -439,13 +439,21 @@ describe('CanonicalCareerEvidenceMapper', () => {
       expect(evidence.notes).toContain('CONDITIONAL');
     });
 
-    it('UNAVAILABLE expression emits nothing (not negative evidence)', () => {
+    it('UNAVAILABLE expression emits neutral structural evidence keyed by its C8 evidence ID', () => {
       const expression: CareerExpression = {
         mode: 'LEADERSHIP',
         direction: 'UNAVAILABLE',
         strength: 'UNAVAILABLE',
-        evidence: [],
-        supportingEvidenceIds: [],
+        evidence: [{
+          id: 'CAREER_EXPRESSION_EVIDENCE:RULE_TEST:SM[MECHANISM_TEST]:SE[SOURCE_TEST]',
+          mode: 'LEADERSHIP',
+          role: 'STRUCTURAL',
+          statement: 'Candidate expression exists without a directional qualification',
+          weight: 1,
+          planets: [],
+          houses: []
+        }],
+        supportingEvidenceIds: ['CAREER_EXPRESSION_EVIDENCE:RULE_TEST:SM[MECHANISM_TEST]:SE[SOURCE_TEST]'],
         statement: 'Leadership unavailable',
         conditional: false
       };
@@ -466,9 +474,16 @@ describe('CanonicalCareerEvidenceMapper', () => {
 
       const result = mapCanonicalCareerEvidence(input);
 
-      // UNAVAILABLE expression should emit no evidence
+      // UNAVAILABLE direction emits occurrence evidence as a structural fact, not directional evidence.
       const expressionEvidence = result.evidence.filter(e => e.phase === 'MODIFIER');
-      expect(expressionEvidence).toHaveLength(0);
+      expect(expressionEvidence).toHaveLength(1);
+      expect(expressionEvidence[0].id).toBe(
+        'CAREER_EXPRESSION_EVIDENCE:RULE_TEST:SM[MECHANISM_TEST]:SE[SOURCE_TEST]'
+      );
+      expect(expressionEvidence[0].polarity).toBe('NEUTRAL');
+      expect(expressionEvidence[0].polarity).not.toBe('SUPPORTING');
+      expect(expressionEvidence[0].polarity).not.toBe('CHALLENGING');
+      expect(expressionEvidence[0].notes).toContain('CANDIDATE expression');
     });
   });
 

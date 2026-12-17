@@ -624,7 +624,8 @@ function mapNatalEvidence(
  *   - SUPPORTED → SUPPORTING
  *   - CONDITIONAL → SUPPORTING (preserve conditional via notes)
  *   - NEUTRAL → NEUTRAL
- *   - UNAVAILABLE → emit nothing
+ *   - UNAVAILABLE → NEUTRAL structural evidence for an existing CANDIDATE expression
+ *     (no direction is asserted; this is not a relaxation of fail-closed negative evidence)
  * Strength: derived from parent CareerExpression.strength via exhaustive mapping
  *   - STRONG → STRONG
  *   - MODERATE → MODERATE
@@ -641,22 +642,25 @@ function mapExpressionEvidence(
   const result: DomainEvidence[] = [];
 
   for (const expr of expression.expressions) {
-    // Skip UNAVAILABLE expressions (emit nothing, not negative evidence)
-    if (expr.direction === 'UNAVAILABLE') {
-      continue;
-    }
+    const isUnavailableDirection = expr.direction === 'UNAVAILABLE';
+    const polarity = isUnavailableDirection
+      ? 'NEUTRAL'
+      : mapExpressionDirectionToPolarity(expr.direction);
+    const strength = isUnavailableDirection
+      ? 'WEAK'
+      : mapExpressionStrengthToEvidenceStrength(expr.strength);
 
-    const polarity = mapExpressionDirectionToPolarity(expr.direction);
-    const strength = mapExpressionStrengthToEvidenceStrength(expr.strength);
-
-    // Exclude records with unmappable strength (UNAVAILABLE)
+    // Exclude available-direction records with unmappable strength (UNAVAILABLE).
+    // UNAVAILABLE direction is structural CANDIDATE evidence and remains NEUTRAL.
     if (strength === null) {
       continue;
     }
 
-    const notes = expr.direction === 'CONDITIONAL'
-      ? `Expression direction: CONDITIONAL. Treated as SUPPORTING with conditional flag.`
-      : undefined;
+    const notes = isUnavailableDirection
+      ? 'Structural fact: CANDIDATE expression exists. Legacy direction is UNAVAILABLE; no directional claim is asserted.'
+      : expr.direction === 'CONDITIONAL'
+        ? `Expression direction: CONDITIONAL. Treated as SUPPORTING with conditional flag.`
+        : undefined;
 
     for (const evidence of expr.evidence) {
       const domainEvidence = createDomainEvidence({

@@ -1795,6 +1795,91 @@ describe('Career Profession Engine (P2-10A)', () => {
       expect(resolution.unresolvedSourceIds).toEqual([]);
     });
 
+    it('keeps expression evidence RESOLVED when relationshipIds are unresolvable', () => {
+      const mechanism = withMechanismRelationshipIds(
+        createMockMechanismCandidate('AUTHORITY', 'PATTERN_1'),
+        ['UNRESOLVED_RELATIONSHIP']
+      );
+      const expression = withExpressionEvidenceIds(
+        createMockExpressionCandidate('AUTHORITY_EXPRESSION', 'PATTERN_1', [mechanism.candidateId]),
+        ['HIT']
+      );
+
+      const resolution = resolveCandidateDomainEvidence(
+        [expression],
+        [mechanism],
+        [createDomainEvidence({
+          id: 'HIT',
+          sourceType: 'STRUCTURAL',
+          polarity: 'NEUTRAL'
+        })]
+      );
+
+      expect(resolution.evidenceResolution).toBe('RESOLVED');
+      expect(resolution.mechanismProvenanceResolution).toBe('UNRESOLVED');
+      expect(resolution.occurrenceIds).toEqual(['HIT']);
+      expect(resolution.unresolvedSourceIds).toEqual(['UNRESOLVED_RELATIONSHIP']);
+    });
+
+    it('does not emit a directional claim for CANDIDATE expression evidence', () => {
+      const mechanism = createMockMechanismCandidate('AUTHORITY', 'PATTERN_1');
+      const expression = withExpressionEvidenceIds(
+        createMockExpressionCandidate('AUTHORITY_EXPRESSION', 'PATTERN_1', [mechanism.candidateId]),
+        ['CAREER_EXPRESSION_EVIDENCE:CANDIDATE']
+      );
+      expect(expression.status).toBe('CANDIDATE');
+
+      const neutral = createDomainEvidence({
+        id: 'CAREER_EXPRESSION_EVIDENCE:CANDIDATE',
+        sourceType: 'PLANET',
+        polarity: 'NEUTRAL'
+      });
+      const result = buildCareerProfessionAnalysis({
+        expressions: createMockExpressionAnalysisResult([expression]),
+        mechanisms: [mechanism],
+        career10HFoundation: createMock10HFoundation(),
+        career10LFoundation: createMock10LFoundation(),
+        domainEvidence: [neutral],
+        natalPromiseDirection: 'SUPPORT'
+      });
+
+      expect(result.candidates[0].evidenceResolution).toBe('RESOLVED');
+      expect(result.candidates[0].evidenceOccurrenceIds).toContain(neutral.id);
+      expect(result.candidates[0].evidenceOccurrenceIds).not.toHaveLength(0);
+      expect(neutral.polarity).toBe('NEUTRAL');
+      expect(neutral.polarity).not.toBe('SUPPORTING');
+      expect(neutral.polarity).not.toBe('CHALLENGING');
+    });
+
+    it('keeps a candidate RESOLVED when only relationshipIds are unresolvable', () => {
+      const mechanism = withMechanismRelationshipIds(
+        createMockMechanismCandidate('AUTHORITY', 'PATTERN_1'),
+        ['UNRESOLVED_RELATIONSHIP']
+      );
+      const expression = withExpressionEvidenceIds(
+        createMockExpressionCandidate('AUTHORITY_EXPRESSION', 'PATTERN_1', [mechanism.candidateId]),
+        ['HIT']
+      );
+
+      const result = buildCareerProfessionAnalysis({
+        expressions: createMockExpressionAnalysisResult([expression]),
+        mechanisms: [mechanism],
+        career10HFoundation: createMock10HFoundation(),
+        career10LFoundation: createMock10LFoundation(),
+        domainEvidence: [createDomainEvidence({
+          id: 'HIT',
+          sourceType: 'STRUCTURAL',
+          polarity: 'NEUTRAL'
+        })],
+        natalPromiseDirection: 'SUPPORT'
+      });
+
+      expect(result.candidates).toHaveLength(1);
+      expect(result.candidates[0].evidenceResolution).toBe('RESOLVED');
+      expect(result.candidates[0].evidenceResolution).not.toBe('PARTIAL');
+      expect(result.diagnostics).not.toContain('PROFESSION_ZERO_EVIDENCE_CANDIDATES');
+    });
+
     it('collapses identical duplicate occurrence IDs', () => {
       const mechanism = createMockMechanismCandidate('AUTHORITY', 'PATTERN_1');
       const expression = withExpressionEvidenceIds(

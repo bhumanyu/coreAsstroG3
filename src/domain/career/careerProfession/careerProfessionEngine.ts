@@ -699,6 +699,7 @@ function buildCandidateFromRule(
     d10Status: 'NOT_PROVIDED', // Will be updated by applyD10Qualification
     evidenceOccurrenceIds: Object.freeze([...evidenceOccurrenceIds]),
     evidenceResolution: domainEvidenceResolution.evidenceResolution,
+    mechanismProvenanceResolution: domainEvidenceResolution.mechanismProvenanceResolution,
     semanticIdentityKeys: Object.freeze([...semanticIdentityKeys]),
     rootIdentityKeys: Object.freeze([...rootIdentityKeys]),
     evidence: Object.freeze(canonicalSortProfessionEvidence(evidence)),
