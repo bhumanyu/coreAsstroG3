@@ -2713,3 +2713,145 @@ The same root cause explains the downstream gaps; no independent downstream fix 
 - **Domain decision required:** No new `CareerMechanismType` or `CareerExpressionType` decision is required for this path. The mechanism mapping and LORD_OF semantics are already ratified. The only contract point to confirm before implementation is whether the P2-06D “generic carrier may span the whole network” exception means canonical establishing edges across the network’s house pairs, rather than all `LORD_OF` edges. That clarification should be recorded before changing pattern identity/provenance, because it will alter generic pattern IDs, evidence records, and golden expectations.
 - **Adjacent audit item:** `classifyNineTen` uses the same all-`LORD_OF` establishing convention for its structural carrier. It did not cause this trace, but it should be reviewed when the generic-carrier provenance semantics are corrected.
 - **Do not implement cause (b) yet:** expression-taxonomy gaps cannot be assessed until mechanism candidates actually resolve; `unmappedMechanismTypes` is currently empty because the mechanism layer emitted zero candidates.
+
+---
+
+# 68. Career Phase 1 Audit — Owner Chart at c59783b1
+
+**Date:** 2026-12-17
+**Commit audited:** `c59783b1d954066bfa1cb5e8d49bba9d59170ab8` (`main`)
+**Scope:** Phase 1 audit and remediation record. No production calculation or mapping changes were made in this pass. The only code change is a stale product-status assertion in `src/core/validation/__tests__/birthValidationRegression.test.ts` (`READY` → `PARTIAL`), matching the intentional product status produced by `C11_DUPLICATE_EXPRESSION_MODE`.
+
+## Pipeline counts (owner chart, canonical Patna fixture)
+
+| Stage | Before (section 67 diagnosis) | After c59783b1 |
+|---|---:|---:|
+| `mechanismCandidateCount` | 0 | 11 |
+| `resolvedMechanismCount` | 0 | 11 |
+| `expressionCount` | 0 | 4 |
+| `expressionsWithEvidenceCount` | 0 | 4 |
+| `evidenceCount` | 0 | 4 |
+| `unmappedMechanismTypes` | `[]` | 7 types |
+| C11 `expressions` | `[]` | `SERVICE_EMPLOYMENT` ×3, `TECHNICAL_SPECIALIZATION` ×1 |
+| C11 diagnostic | none | `C11_DUPLICATE_EXPRESSION_MODE` (WARNING) |
+| B04 candidates / ranked candidates | 0 / 0 | 4 / 0 |
+
+## Phase 1A — B04 profession audit
+
+B04 exists and is wired end-to-end; it was audited, not rebuilt.
+
+- Engine: `buildCareerProfessionAnalysis` in `src/domain/career/careerProfession/careerProfessionEngine.ts` consumes the canonical C8 `CareerExpressionAnalysisResult`, mechanism candidates, 10H/10L foundations, `careerD10CanonicalAnalysis`, canonical `domainEvidence`, and `natalPromiseDirection`.
+- Expression→profession mapping: `src/domain/career/careerProfession/careerProfessionRules.ts` maps expression/mechanism types to profession domain+family candidates with pattern-scoped resolution.
+- Ranking: `buildCareerProfessionRanking` in `careerProfessionRanking.ts` implements policy `B04-PROFESSION-RANKING-v1`. The D1 gate returns `UNAVAILABLE` unless C11 `natalDirection` is `SUPPORT` or `CONDITIONAL`.
+- Interpreter wiring: `CareerDomainInterpreterV2.ts` calls `buildCareerProfessionAnalysis` with `natalPromiseDirection: canonicalC11Result.natalDirection`; failures are caught into `conclusionData.professionAnalysisFailure` and do not break C11.
+- Product projection: `careerProfessionAnalysis` is projected through `conclusionData`, `lifeAnalysisMapper.ts`, and `productAnalysisMapper.ts` (candidates, `stageCounts`, `unresolvedExpressionTypes`, `mappedTypes`, `diagnostics`, and `ranking`).
+
+Owner-chart B04 result (`status: PARTIAL`):
+
+```text
+stageCounts:
+  inputExpressions: 4
+  matchedRules: 4
+  generatedCandidates: 4
+  d10QualifiedCandidates: 4
+  d10RemovedCandidates: 0
+  rankingEligibleCandidates: 4
+  rankedCandidates: 0
+diagnostics:
+  - PROFESSION_ZERO_EVIDENCE_CANDIDATES
+  - PROFESSION_RANKING_REJECTED_BY_D1_GATE
+ranking.status: UNAVAILABLE
+ranking.diagnostics: [D1_NATAL_PROMISE_MIXED_CONTESTED]
+```
+
+Actual gaps observed (documented only; no rebuild):
+
+1. **Zero linked canonical `DomainEvidence` occurrences.** All four candidates emit `PROFESSION_ZERO_EVIDENCE_CANDIDATES`. B04 links `DomainEvidence` only when `de.relatedEvidenceIds` contains a candidate expression ID or mechanism candidate ID (`careerProfessionEngine.ts`). On this chart no production `DomainEvidence` record carries those C8 candidate IDs: expression evidence is not emitted while direction/strength are `UNAVAILABLE`, emitted expression evidence records carry empty `relatedEvidenceIds`, and natal/D10 `DomainEvidence` reference structural/Dasha/D10 source IDs rather than C8 expression/mechanism candidate IDs. This is a real evidence-linkage gap to schedule for a later pass.
+2. **D1 gate rejection is expected, not a defect.** C11 `natalDirection` is `MIXED`, so ranking correctly returns `UNAVAILABLE` with `D1_NATAL_PROMISE_MIXED_CONTESTED` and zero ranked candidates.
+3. **D10 status is `UNAVAILABLE` on all four candidates.** D10 qualifies existing candidates only and removed zero candidates; no candidate was fabricated and no D10 contribution was invented.
+
+## Phase 1B — owner-chart expression validation
+
+The four canonical C8 expressions are distinct at the C8 layer and share the same Mars-hub provenance:
+
+| `expressionType` | `ruleId` | mechanism type | C11 mode |
+|---|---|---|---|
+| `SERVICE_WORK` | `RULE_EXPRESSION_SERVICE_EMPLOYMENT` | `SERVICE_EMPLOYMENT` | `SERVICE_EMPLOYMENT` |
+| `CRISIS_MANAGEMENT_WORK` | `RULE_EXPRESSION_CRISIS_MANAGEMENT` | `CRISIS_MANAGEMENT` | `SERVICE_EMPLOYMENT` |
+| `ISOLATED_WORK_EXPRESSION` | `RULE_EXPRESSION_ISOLATED_ENVIRONMENT` | `ISOLATED_ENVIRONMENT` | `SERVICE_EMPLOYMENT` |
+| `RESEARCH_WORK` | `RULE_EXPRESSION_RESEARCH` | `RESEARCH` | `TECHNICAL_SPECIALIZATION` |
+
+Checklist result:
+
+- Each expression has a distinct `expressionId`/`expressionType` and exactly one source mechanism candidate.
+- All four source mechanism candidates share the pattern provenance `CAREER_PATTERN:CAREER_HOUSE_NETWORK:CAREER_HOUSE_NETWORK:HOUSES:6,8,11:TOPOLOGY:STAR:...` with `PLANET:MARS` as the participant.
+- `expressionCount: 4`, `expressionsWithEvidenceCount: 4`, `evidenceCount: 4`, `evidenceWithPlanetAttributionCount: 4` (all attributed to `MARS`).
+- The legacy bridge conservatively emits `direction: UNAVAILABLE` / `strength: UNAVAILABLE` for `CANDIDATE` expressions; the mode collapse happens only in the legacy mode projection (Phase 1E), not in C8 expression identity.
+
+## Phase 1E — C11 expressionType→mode taxonomy
+
+The C8→legacy mode bridge is intentionally many-to-one in two places:
+
+- `src/domain/career/careerD10ModeMapping.ts` (`C8_TO_C10_EXPRESSION_MAPPING`) for D10/profession qualification.
+- `src/domain/career/careerExpression/mechanismExpressionToLegacyAdapter.ts` (`EXPRESSION_TYPE_TO_MANIFESTATION_MODE`) for the legacy `CareerExpression.mode` consumed by C9/C10/C11.
+
+On the owner chart, `SERVICE_WORK`, `CRISIS_MANAGEMENT_WORK`, and `ISOLATED_WORK_EXPRESSION` all resolve to `SERVICE_EMPLOYMENT`, while `RESEARCH_WORK` resolves to `TECHNICAL_SPECIALIZATION`. `CareerFinalExpression` is keyed by `mode` only, so C11 cannot currently distinguish those three canonical expression types.
+
+Classification: **mode-taxonomy granularity, not duplicate expressions.** The four C8 expressions are distinct; the collision is created by the mode-level projection.
+
+`mapC11Manifestations` in `CareerDomainInterpreterV2.ts` groups C11 expressions by `mode` and emits `C11_DUPLICATE_EXPRESSION_MODE`. On this chart the severity is `WARNING` (no `SUPPORT`+`CHALLENGE` pair); it would be `ERROR` for a contradictory pair. Expressions are aggregated by the fail-closed direction contract, not deduplicated, and the diagnostic was not suppressed to reach `READY`. Product status is honestly `PARTIAL`.
+
+**Owner decision recorded:** enrich the C11 vocabulary so canonical C8 expression types remain distinguishable at the C11 expression layer (for example by carrying `expressionType` or granular modes), rather than accepting permanent mode-level dedup. Implementation of that contract change is a follow-up; until it lands, `C11_DUPLICATE_EXPRESSION_MODE` remains visible.
+
+## Relaxed test record
+
+Commit `c59783b1` weakened the C11 mode-uniqueness assertion in `src/domain/career/CareerDomainInterpreterV2.test.ts`: the previous `new Set(c11Modes).size === c11Modes.length` check was replaced by deterministic two-run mode-list equality plus allowlist membership for the seven canonical modes. This relaxation is recorded as pending the mode-taxonomy decision above and must not be read as proof that C11 modes are unique.
+
+## Unmapped mechanism types
+
+Of the 11 owner-chart mechanism candidates, 4 map to expressions and 7 remain unmapped (`unmappedMechanismTypes`):
+
+```text
+ADMINISTRATIVE_FOUNDATION
+COMPETITION
+EXPENDITURE
+INVESTIGATION
+STABILITY
+TRANSFORMATION
+WORK_ENVIRONMENT
+```
+
+The C8 resolver reports `status: COMPLETE` with `missingInputs: []` because mechanisms exist but have no matching expression rule; that is the designed distinction between "no rule" and "insufficient data." Expression coverage for these types is gated on the pending **expression-taxonomy** owner decision (whether new `CareerExpressionType` values and rules are approved), not on C8 rule changes.
+
+## Remaining workstreams (1C / 1F / 1G) — validation record
+
+- **1C ranking validation:** B04 ranking policy `B04-PROFESSION-RANKING-v1`, the D1 `natalPromiseDirection` gate, deterministic ordering, and product/view-model ranking projection are covered by `careerProfession` tests and golden G12. On the owner chart the gate correctly produces `UNAVAILABLE` ranking with zero ranked candidates under `MIXED`.
+- **1F C11/product integration:** `mapC11Manifestations` duplicate-mode diagnostics, canonical C11 authority, and profession/ranking product projection are covered by `goldenCareerAcceptance.test.ts`, `CareerDomainInterpreterV2.test.ts`, and `productAnalysisMapper.test.ts`. Product status is `PARTIAL` because of the visible `C11_DUPLICATE_EXPRESSION_MODE` warning.
+- **1G negative cases:** unmapped mechanism types emit no fabricated expressions; profession engine failures surface as `professionAnalysisFailure` without breaking C11; golden boundary acceptance covers unavailable/missing-input behavior.
+
+## Test sequence
+
+```bash
+npx vitest run src/domain/career/__tests__/goldenCareerAcceptance.test.ts \
+  src/domain/career/CareerDomainInterpreterV2.test.ts \
+  src/domain/career/careerProfession \
+  src/domain/career/__tests__/golden/careerBoundaryAcceptance.test.ts \
+  src/product/analysis/__tests__/productAnalysisMapper.test.ts \
+  src/components/career/CareerProfessionStatusSection.test.tsx \
+  src/pages/__tests__/CareerPage.test.tsx
+npm run lint
+npm test
+```
+
+Results:
+
+- Targeted career/B04 sequence: 7 test files passed, 2 failed; the 5 failures are the pre-existing static-fixture UI assertions recorded in `c59783b1` (`CareerPage.test.tsx` ×3, `CareerProfessionStatusSection.test.tsx` ×2).
+- `npm run lint` (`tsc --noEmit`): clean.
+- `npm test` (full standard suite): 408 files passed, 2 failed; 8064 tests passed, 5 failed, 4 skipped. The only failures are the same 5 pre-existing UI fixture assertions. `birthValidationRegression.test.ts` initially failed on a stale `READY` expectation and was updated to the honest `PARTIAL` status; it now passes 9/9.
+
+## Owner decisions and follow-ups
+
+- **Mode taxonomy:** decided — enrich C11 vocabulary so canonical expression types remain distinguishable. Follow-up contract work is required before the duplicate-mode diagnostic can clear.
+- **Expression taxonomy:** still pending — whether the 7 unmapped mechanism types receive new `CareerExpressionType` values/rules. Do not change C8 rules until that decision is recorded.
+- **B04 evidence linkage:** schedule a fix so canonical `DomainEvidence` can be explicitly linked to C8 expression/mechanism candidate IDs, or formally document `UNAVAILABLE` evidence coverage for candidate-only expressions.
+- **Do not** suppress `C11_DUPLICATE_EXPRESSION_MODE`, deduplicate C11 expressions, or relax product status to reach `READY`; the current `PARTIAL` status is the honest result until the mode-taxonomy contract is enriched.

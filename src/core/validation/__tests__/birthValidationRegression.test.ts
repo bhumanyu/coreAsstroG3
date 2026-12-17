@@ -114,7 +114,7 @@ describe('P0-09 Birth Validation Regression Tests', () => {
         includeAiExplanation: false
       });
 
-      expect(result.status).toBe('READY');
+      expect(result.status).toBe('PARTIAL');
       expect(result.career).toBeDefined();
       expect(result.wealth).toBeDefined();
     });
