@@ -46,8 +46,7 @@ import {
   mergeProfessionProvenances,
   freezeProfessionCandidate,
   freezeProfessionAnalysis,
-  mergeSourceIds,
-  mergeRelatedEvidenceIds
+  resolveCandidateDomainEvidence
 } from './careerProfessionUtils';
 
 /**
@@ -101,6 +100,7 @@ export function buildCareerProfessionAnalysis(
 
   // Resolve candidates within each pattern scope
   const candidates: CareerProfessionCandidate[] = [];
+  const unresolvedDomainSourceIds = new Set<string>();
   const allConsumedExpressionTypes = new Set<CareerExpressionType>();
   let matchedRuleCount = 0;
 
@@ -118,6 +118,9 @@ export function buildCareerProfessionAnalysis(
       domainEvidence
     );
     matchedRuleCount += patternResult.matchedRuleCount;
+    for (const sourceId of patternResult.unresolvedDomainSourceIds) {
+      unresolvedDomainSourceIds.add(sourceId);
+    }
 
     // Track consumed expression types
     for (const candidate of patternResult.candidates) {
@@ -162,7 +165,9 @@ export function buildCareerProfessionAnalysis(
   // Build provenance from emitted candidates' evidence only
   const provenance = buildProvenance(d10QualifiedCandidates);
   const rankingInputCandidates = d10QualifiedCandidates.filter(
-    candidate => candidate.linkageCoverage === 'FULL'
+    candidate =>
+      candidate.linkageCoverage === 'FULL' &&
+      candidate.evidenceOccurrenceIds.length > 0
   );
   const ranking = buildCareerProfessionRanking({
     candidates: rankingInputCandidates,
@@ -200,6 +205,9 @@ export function buildCareerProfessionAnalysis(
   }
   if (partialLinkageCandidateCount > 0) {
     diagnostics.push('PROFESSION_PARTIAL_LINKAGE_CANDIDATES');
+  }
+  if (unresolvedDomainSourceIds.size > 0) {
+    diagnostics.push('PROFESSION_UNRESOLVED_SOURCE_REFERENCES');
   }
   if (candidates.length === 0) {
     if (unresolvedExpressionTypes.length > 0 && mappedTypes.length === 0) {
@@ -341,8 +349,9 @@ function resolveRulesInPattern(
   career10HFoundation?: Career10HFoundation,
   career10LFoundation?: Career10LFoundation,
   domainEvidence?: readonly DomainEvidence[]
-): { candidates: CareerProfessionCandidate[]; matchedRuleCount: number } {
+): { candidates: CareerProfessionCandidate[]; matchedRuleCount: number; unresolvedDomainSourceIds: readonly string[] } {
   const candidates: CareerProfessionCandidate[] = [];
+  const unresolvedDomainSourceIds = new Set<string>();
   let matchedRuleCount = 0;
 
   // Build mechanism ID set for source linkage verification
@@ -373,7 +382,7 @@ function resolveRulesInPattern(
       if (getLinkageCoverage(satisfyingExpressions, patternMechanismIds) === 'UNRESOLVED') {
         continue;
       }
-      const candidate = buildCandidateFromRule(
+      const { candidate, unresolvedSourceIds } = buildCandidateFromRule(
         rule,
         patternId,
         satisfyingExpressions,
@@ -383,11 +392,18 @@ function resolveRulesInPattern(
         domainEvidence,
         patternMechanismIds
       );
+      for (const sourceId of unresolvedSourceIds) {
+        unresolvedDomainSourceIds.add(sourceId);
+      }
       candidates.push(candidate);
     }
   }
 
-  return { candidates, matchedRuleCount };
+  return {
+    candidates,
+    matchedRuleCount,
+    unresolvedDomainSourceIds: Object.freeze([...unresolvedDomainSourceIds].sort(codePointCompare))
+  };
 }
 
 function getLinkageCoverage(
@@ -605,7 +621,7 @@ function buildCandidateFromRule(
   career10LFoundation?: Career10LFoundation,
   domainEvidence?: readonly DomainEvidence[],
   patternMechanismIds?: Set<string>
-): CareerProfessionCandidate {
+): { candidate: CareerProfessionCandidate; unresolvedSourceIds: readonly string[] } {
   // Collect expression types that match the rule
   const matchedExpressionTypes: CareerExpressionType[] = rule.requiredExpressionTypes
     ? [...rule.requiredExpressionTypes]
@@ -630,23 +646,21 @@ function buildCandidateFromRule(
     patternMechanismIds
   );
 
-  // Collect source IDs from satisfying expressions and mechanisms only
-  const expressionIds = satisfyingExpressions.map(e => e.expressionId);
-  const mechanismIds = satisfyingMechanisms.map(m => m.candidateId);
-  const sourceIds = mergeSourceIds([expressionIds, mechanismIds]);
-
-  // Collect only explicitly linked canonical DomainEvidence. Preserve occurrence IDs,
+  // Resolve canonical DomainEvidence via C8 provenance source IDs
+  // (expression.provenance.evidenceIds + mechanism.provenance.relationshipIds)
+  // against DomainEvidence.id/identityKey. relatedEvidenceIds is upstream-only
+  // provenance and is never used for candidate linkage. Preserve occurrence IDs,
   // semantic identity keys, and root identity keys in their own namespaces.
-  const matchedDomainEvidence = (domainEvidence ?? []).filter(de =>
-    de.relatedEvidenceIds.some(id => sourceIds.includes(id))
+  const domainEvidenceResolution = resolveCandidateDomainEvidence(
+    satisfyingExpressions,
+    satisfyingMechanisms,
+    domainEvidence ?? []
   );
-  const domainEvidenceIds = matchedDomainEvidence.map(de => de.id);
-  const relatedEvidenceIds = matchedDomainEvidence.map(de => de.id);
-  const evidenceOccurrenceIds = uniqueProfessionIds(matchedDomainEvidence.map(de => de.id));
-  const semanticIdentityKeys = uniqueProfessionIds(
-    matchedDomainEvidence.map(de => de.identityKey).filter((id): id is string => Boolean(id))
-  );
-  const rootIdentityKeys = uniqueProfessionIds(matchedDomainEvidence.flatMap(de => de.rootEvidenceIds ?? []));
+  const domainEvidenceIds = domainEvidenceResolution.occurrenceIds;
+  const relatedEvidenceIds = domainEvidenceResolution.occurrenceIds;
+  const evidenceOccurrenceIds = domainEvidenceResolution.occurrenceIds;
+  const semanticIdentityKeys = domainEvidenceResolution.semanticIdentityKeys;
+  const rootIdentityKeys = domainEvidenceResolution.rootIdentityKeys;
 
   // Build candidate ID (pattern-scoped with ruleId for identity)
   const candidateId = createProfessionCandidateId(
@@ -658,7 +672,7 @@ function buildCandidateFromRule(
   );
 
   // Build candidate
-  return Object.freeze({
+  const candidate = Object.freeze({
     candidateId,
     domain: rule.domain,
     family: rule.family,
@@ -671,13 +685,18 @@ function buildCandidateFromRule(
       patternMechanismIds ?? new Set<string>()
     ),
     d10Status: 'NOT_PROVIDED', // Will be updated by applyD10Qualification
-    evidenceOccurrenceIds: Object.freeze(evidenceOccurrenceIds),
-    semanticIdentityKeys: Object.freeze(semanticIdentityKeys),
-    rootIdentityKeys: Object.freeze(rootIdentityKeys),
+    evidenceOccurrenceIds: Object.freeze([...evidenceOccurrenceIds]),
+    semanticIdentityKeys: Object.freeze([...semanticIdentityKeys]),
+    rootIdentityKeys: Object.freeze([...rootIdentityKeys]),
     evidence: Object.freeze(canonicalSortProfessionEvidence(evidence)),
-    domainEvidenceIds: Object.freeze(domainEvidenceIds.sort(codePointCompare)),
-    relatedEvidenceIds: Object.freeze(relatedEvidenceIds.sort(codePointCompare)),
+    domainEvidenceIds: Object.freeze([...domainEvidenceIds]),
+    relatedEvidenceIds: Object.freeze([...relatedEvidenceIds]),
     ruleId: rule.ruleId
+  });
+
+  return Object.freeze({
+    candidate,
+    unresolvedSourceIds: domainEvidenceResolution.unresolvedSourceIds
   });
 }
 

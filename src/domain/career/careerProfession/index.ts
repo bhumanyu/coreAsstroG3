@@ -51,6 +51,10 @@ export type {
 export type { CareerProfessionRule } from './careerProfessionRules';
 export { CAREER_PROFESSION_RULES } from './careerProfessionRules';
 
+// P1-R1A evidence-linkage contract + resolver
+export type { CareerCandidateDomainEvidenceResolution } from './careerProfessionTypes';
+export { resolveCandidateDomainEvidence } from './careerProfessionUtils';
+
 // Utils
 export {
   createProfessionCandidateId,

@@ -4428,6 +4428,47 @@ describe('CareerDomainInterpreterV2', () => {
       expect(new Set(provenance.ruleIds)).toEqual(new Set(allCandidateRuleIds));
     });
 
+    it('passes the exact canonical C8 objects and canonical DomainEvidence to B04 by reference', () => {
+      const professionOriginal = CareerProfessionEngine.buildCareerProfessionAnalysis;
+      let professionInput: Parameters<typeof professionOriginal>[0] | undefined;
+      const professionSpy = vi.spyOn(CareerProfessionEngine, 'buildCareerProfessionAnalysis')
+        .mockImplementation(input => {
+          professionInput = input;
+          return professionOriginal(input);
+        });
+
+      try {
+        const v2 = interpretCareerV2(horoscope, makeDomainOptions());
+        const artifacts = v2.conclusionData?.internalArtifacts;
+        const canonicalC11 = v2.conclusionData?.canonicalCareerFinalSynthesis;
+
+        expect(professionSpy).toHaveBeenCalledOnce();
+        expect(professionInput).toBeDefined();
+
+        // Exact C8 resolver output and mechanism candidates reach B04 unadapted.
+        expect(professionInput?.expressions).toBe(artifacts?.canonicalExpression);
+        expect(professionInput?.expressions).toBe(artifacts?.canonicalExpressionAnalysis);
+        expect(professionInput?.mechanisms).toBe(artifacts?.mechanismCandidates);
+
+        // Exact canonical C10 analysis reaches B04 for qualification-only use.
+        expect(professionInput?.careerD10CanonicalAnalysis).toBe(artifacts?.canonicalD10Analysis);
+
+        // Exact canonical DomainEvidence occurrences reach B04: same length and
+        // the same object references as the interpretation evidence (the builder
+        // copies the array but preserves element identity).
+        expect(professionInput?.domainEvidence).toHaveLength(v2.evidence.length);
+        const passedEvidence = professionInput?.domainEvidence ?? [];
+        for (let index = 0; index < v2.evidence.length; index += 1) {
+          expect(passedEvidence[index]).toBe(v2.evidence[index]);
+        }
+
+        // C11 remains the authoritative D1 promise boundary for B04 ranking.
+        expect(professionInput?.natalPromiseDirection).toBe(canonicalC11?.natalDirection);
+      } finally {
+        professionSpy.mockRestore();
+      }
+    });
+
     it('C11 conclusion and canonical evidence are unchanged by profession call', () => {
       const v2 = interpretCareerV2(horoscope, makeDomainOptions());
 

@@ -31,6 +31,7 @@ import {
   buildCareerProfessionAnalysis,
   resolveCareerProfessionAnalysisStatus
 } from './careerProfessionEngine';
+import { resolveCandidateDomainEvidence } from './careerProfessionUtils';
 
 describe('Career Profession Engine (P2-10A)', () => {
   describe('C-21 D10 stage status', () => {
@@ -72,7 +73,8 @@ describe('Career Profession Engine (P2-10A)', () => {
         expressions,
         mechanisms,
         career10HFoundation: createMock10HFoundation(),
-        career10LFoundation: createMock10LFoundation()
+        career10LFoundation: createMock10LFoundation(),
+        domainEvidence: [createDomainEvidence({ id: 'EVID1', sourceType: 'STRUCTURAL' })]
       };
 
       const result = buildCareerProfessionAnalysis(input);
@@ -81,6 +83,7 @@ describe('Career Profession Engine (P2-10A)', () => {
       expect(result.candidates[0].domain).toBe('LEADERSHIP');
       expect(result.candidates[0].family).toBe('EXECUTIVE_MANAGEMENT');
       expect(result.candidates[0].linkageCoverage).toBe('FULL');
+      expect(result.candidates[0].evidenceOccurrenceIds).toEqual(['EVID1']);
       expect(result.stageCounts).toEqual({
         inputExpressions: 1,
         matchedRules: 1,
@@ -646,6 +649,8 @@ describe('Career Profession Engine (P2-10A)', () => {
 
       const mechanisms: CareerMechanismCandidate[] = [authorityMechanism];
 
+      // Referenced via C8 provenance: the mock expression's provenance.evidenceIds
+      // is ['EVID1'], which resolves against this record's identityKey.
       const referencedDomainEvidence: DomainEvidence = {
         id: 'DOMAIN_EVIDENCE_1',
         sourceType: 'PLANET',
@@ -657,7 +662,24 @@ describe('Career Profession Engine (P2-10A)', () => {
         polarity: 'SUPPORTING',
         strength: 'STRONG',
         priority: 1,
-        relatedEvidenceIds: [authorityExpression.expressionId] // Related to expression
+        relatedEvidenceIds: [],
+        identityKey: 'EVID1'
+      };
+
+      // relatedEvidenceIds is upstream-only provenance: it must NOT create linkage
+      // even when it references the candidate's expression ID.
+      const relatedOnlyDomainEvidence: DomainEvidence = {
+        id: 'DOMAIN_EVIDENCE_RELATED_ONLY',
+        sourceType: 'PLANET',
+        domain: 'CAREER',
+        role: 'PRIMARY',
+        phase: 'NATAL_PROMISE',
+        source: 'D1',
+        statement: 'Related-only evidence',
+        polarity: 'SUPPORTING',
+        strength: 'STRONG',
+        priority: 1,
+        relatedEvidenceIds: [authorityExpression.expressionId]
       };
 
       const unreferencedDomainEvidence: DomainEvidence = {
@@ -679,15 +701,18 @@ describe('Career Profession Engine (P2-10A)', () => {
         mechanisms,
         career10HFoundation: createMock10HFoundation(),
         career10LFoundation: createMock10LFoundation(),
-        domainEvidence: [referencedDomainEvidence, unreferencedDomainEvidence]
+        domainEvidence: [referencedDomainEvidence, relatedOnlyDomainEvidence, unreferencedDomainEvidence]
       };
 
       const result = buildCareerProfessionAnalysis(input);
 
       expect(result.candidates).toHaveLength(1);
-      // Only referenced evidence should be included
+      // Only provenance-resolved evidence should be included
       expect(result.candidates[0].domainEvidenceIds).toContain('DOMAIN_EVIDENCE_1');
+      expect(result.candidates[0].domainEvidenceIds).not.toContain('DOMAIN_EVIDENCE_RELATED_ONLY');
       expect(result.candidates[0].domainEvidenceIds).not.toContain('DOMAIN_EVIDENCE_2');
+      expect(result.candidates[0].evidenceOccurrenceIds).toEqual(['DOMAIN_EVIDENCE_1']);
+      expect(result.candidates[0].semanticIdentityKeys).toEqual(['EVID1']);
     });
   });
 
@@ -1430,6 +1455,274 @@ describe('Career Profession Engine (P2-10A)', () => {
       expect(result.stageCounts?.rankingEligibleCandidates).toBe(0);
     });
   });
+
+  describe('P1-R1: Candidate → canonical DomainEvidence linkage', () => {
+    function withExpressionEvidenceIds(
+      expression: CareerExpressionCandidate,
+      evidenceIds: readonly string[]
+    ): CareerExpressionCandidate {
+      return {
+        ...expression,
+        provenance: { ...expression.provenance, evidenceIds: [...evidenceIds] }
+      };
+    }
+
+    function withMechanismRelationshipIds(
+      mechanism: CareerMechanismCandidate,
+      relationshipIds: readonly string[]
+    ): CareerMechanismCandidate {
+      return {
+        ...mechanism,
+        provenance: { ...mechanism.provenance, relationshipIds: [...relationshipIds] }
+      };
+    }
+
+    it('resolves expression provenance evidenceIds against DomainEvidence id and identityKey', () => {
+      const mechanism = createMockMechanismCandidate('AUTHORITY', 'PATTERN_1');
+      const expression = withExpressionEvidenceIds(
+        createMockExpressionCandidate('AUTHORITY_EXPRESSION', 'PATTERN_1', [mechanism.candidateId]),
+        ['SRC_OCCURRENCE', 'SRC_SEMANTIC']
+      );
+      const byId = createDomainEvidence({
+        id: 'SRC_OCCURRENCE',
+        sourceType: 'STRUCTURAL',
+        polarity: 'SUPPORTING',
+        identityKey: 'SEM_A',
+        rootEvidenceIds: ['ROOT_1']
+      });
+      const byKey = createDomainEvidence({
+        id: 'OTHER_OCCURRENCE',
+        sourceType: 'STRUCTURAL',
+        polarity: 'CHALLENGING',
+        identityKey: 'SRC_SEMANTIC'
+      });
+
+      const resolution = resolveCandidateDomainEvidence(
+        [expression],
+        [mechanism],
+        [byId, byKey]
+      );
+
+      expect(resolution.occurrenceIds).toEqual(['OTHER_OCCURRENCE', 'SRC_OCCURRENCE']);
+      expect(resolution.semanticIdentityKeys).toEqual(['SEM_A', 'SRC_SEMANTIC']);
+      expect(resolution.rootIdentityKeys).toEqual(['ROOT_1']);
+      expect(resolution.unresolvedSourceIds).toEqual([]);
+      expect(resolution.supportingOccurrenceIds).toEqual(['SRC_OCCURRENCE']);
+      expect(resolution.challengingOccurrenceIds).toEqual(['OTHER_OCCURRENCE']);
+    });
+
+    it('resolves mechanism provenance relationshipIds against DomainEvidence id/identityKey', () => {
+      const mechanism = withMechanismRelationshipIds(
+        createMockMechanismCandidate('AUTHORITY', 'PATTERN_1'),
+        ['REL:8→10:OCCUPIES']
+      );
+      const expression = withExpressionEvidenceIds(
+        createMockExpressionCandidate('AUTHORITY_EXPRESSION', 'PATTERN_1', [mechanism.candidateId]),
+        []
+      );
+      const evidence = createDomainEvidence({
+        id: 'NATAL_REL_EVIDENCE',
+        sourceType: 'STRUCTURAL',
+        identityKey: 'REL:8→10:OCCUPIES'
+      });
+
+      const resolution = resolveCandidateDomainEvidence(
+        [expression],
+        [mechanism],
+        [evidence]
+      );
+
+      expect(resolution.occurrenceIds).toEqual(['NATAL_REL_EVIDENCE']);
+      expect(resolution.unresolvedSourceIds).toEqual([]);
+    });
+
+    it('deduplicates resolved occurrences when multiple source IDs hit the same record', () => {
+      const mechanism = createMockMechanismCandidate('AUTHORITY', 'PATTERN_1');
+      const expression = withExpressionEvidenceIds(
+        createMockExpressionCandidate('AUTHORITY_EXPRESSION', 'PATTERN_1', [mechanism.candidateId]),
+        ['SHARED_ID', 'SHARED_ID']
+      );
+      const mechanismWithRel = withMechanismRelationshipIds(mechanism, ['SHARED_ID']);
+      const evidence = createDomainEvidence({ id: 'SHARED_ID', sourceType: 'STRUCTURAL' });
+
+      const resolution = resolveCandidateDomainEvidence(
+        [expression],
+        [mechanismWithRel],
+        [evidence, evidence]
+      );
+
+      expect(resolution.occurrenceIds).toEqual(['SHARED_ID']);
+      expect(resolution.unresolvedSourceIds).toEqual([]);
+    });
+
+    it('reports unresolved source IDs and fabricates nothing when evidence is absent', () => {
+      const mechanism = withMechanismRelationshipIds(
+        createMockMechanismCandidate('AUTHORITY', 'PATTERN_1'),
+        ['REL:MISSING']
+      );
+      const expression = withExpressionEvidenceIds(
+        createMockExpressionCandidate('AUTHORITY_EXPRESSION', 'PATTERN_1', [mechanism.candidateId]),
+        ['MISSING_EXPR_EVIDENCE']
+      );
+
+      const resolution = resolveCandidateDomainEvidence([expression], [mechanism], []);
+
+      expect(resolution.occurrenceIds).toEqual([]);
+      expect(resolution.semanticIdentityKeys).toEqual([]);
+      expect(resolution.rootIdentityKeys).toEqual([]);
+      expect(resolution.supportingOccurrenceIds).toEqual([]);
+      expect(resolution.challengingOccurrenceIds).toEqual([]);
+      expect(resolution.unresolvedSourceIds).toEqual(['MISSING_EXPR_EVIDENCE', 'REL:MISSING']);
+    });
+
+    it('keeps mixed resolved/unresolved references separated', () => {
+      const mechanism = createMockMechanismCandidate('AUTHORITY', 'PATTERN_1');
+      const expression = withExpressionEvidenceIds(
+        createMockExpressionCandidate('AUTHORITY_EXPRESSION', 'PATTERN_1', [mechanism.candidateId]),
+        ['RESOLVED_SRC', 'UNRESOLVED_SRC']
+      );
+      const evidence = createDomainEvidence({ id: 'RESOLVED_SRC', sourceType: 'STRUCTURAL' });
+
+      const resolution = resolveCandidateDomainEvidence([expression], [mechanism], [evidence]);
+
+      expect(resolution.occurrenceIds).toEqual(['RESOLVED_SRC']);
+      expect(resolution.unresolvedSourceIds).toEqual(['UNRESOLVED_SRC']);
+    });
+
+    it('never resolves through relatedEvidenceIds (upstream-only provenance)', () => {
+      const mechanism = createMockMechanismCandidate('AUTHORITY', 'PATTERN_1');
+      const expression = withExpressionEvidenceIds(
+        createMockExpressionCandidate('AUTHORITY_EXPRESSION', 'PATTERN_1', [mechanism.candidateId]),
+        ['PROVENANCE_SRC']
+      );
+      const relatedOnly = createDomainEvidence({
+        id: 'UNRELATED_OCCURRENCE',
+        sourceType: 'STRUCTURAL',
+        relatedEvidenceIds: ['PROVENANCE_SRC']
+      });
+
+      const resolution = resolveCandidateDomainEvidence([expression], [mechanism], [relatedOnly]);
+
+      expect(resolution.occurrenceIds).toEqual([]);
+      expect(resolution.unresolvedSourceIds).toEqual(['PROVENANCE_SRC']);
+    });
+
+    it('surfaces unresolved source references as a diagnostic and keeps the candidate evidence-free', () => {
+      const mechanism = createMockMechanismCandidate('AUTHORITY', 'PATTERN_1');
+      const expression = withExpressionEvidenceIds(
+        createMockExpressionCandidate('AUTHORITY_EXPRESSION', 'PATTERN_1', [mechanism.candidateId]),
+        ['DOES_NOT_EXIST']
+      );
+
+      const result = buildCareerProfessionAnalysis({
+        expressions: createMockExpressionAnalysisResult([expression]),
+        mechanisms: [mechanism],
+        career10HFoundation: createMock10HFoundation(),
+        career10LFoundation: createMock10LFoundation(),
+        domainEvidence: [createDomainEvidence({ id: 'OTHER', sourceType: 'STRUCTURAL' })],
+        natalPromiseDirection: 'SUPPORT'
+      });
+
+      expect(result.candidates).toHaveLength(1);
+      expect(result.candidates[0].evidenceOccurrenceIds).toEqual([]);
+      expect(result.candidates[0].domainEvidenceIds).toEqual([]);
+      expect(result.diagnostics).toContain('PROFESSION_UNRESOLVED_SOURCE_REFERENCES');
+      expect(result.diagnostics).toContain('PROFESSION_ZERO_EVIDENCE_CANDIDATES');
+      expect(result.stageCounts?.rankingEligibleCandidates).toBe(0);
+      expect(result.ranking?.rankedCandidates).toEqual([]);
+    });
+
+    it('populates candidate evidence fields from resolved canonical evidence only', () => {
+      const mechanism = createMockMechanismCandidate('AUTHORITY', 'PATTERN_1');
+      const expression = withExpressionEvidenceIds(
+        createMockExpressionCandidate('AUTHORITY_EXPRESSION', 'PATTERN_1', [mechanism.candidateId]),
+        ['EVID1']
+      );
+      const supporting = createDomainEvidence({
+        id: 'EVID1',
+        sourceType: 'STRUCTURAL',
+        polarity: 'SUPPORTING',
+        identityKey: 'SEM_SUPPORT',
+        rootEvidenceIds: ['ROOT_A']
+      });
+      const challenging = createDomainEvidence({
+        id: 'EVID2',
+        sourceType: 'STRUCTURAL',
+        polarity: 'CHALLENGING',
+        identityKey: 'SEM_CHALLENGE'
+      });
+      const expression2 = withExpressionEvidenceIds(
+        createMockExpressionCandidate('AUTHORITY_EXPRESSION', 'PATTERN_1', [mechanism.candidateId]),
+        ['EVID2']
+      );
+
+      const result = buildCareerProfessionAnalysis({
+        expressions: createMockExpressionAnalysisResult([expression, expression2]),
+        mechanisms: [mechanism],
+        career10HFoundation: createMock10HFoundation(),
+        career10LFoundation: createMock10LFoundation(),
+        careerD10CanonicalAnalysis: {
+          availability: 'AVAILABLE',
+          natalDirection: 'STRONG' as any,
+          natalStrength: 'STRONG' as any,
+          d10Effect: 'REINFORCES',
+          d10Direction: 'SUPPORT',
+          d10Strength: 'STRONG',
+          qualifiedDirection: 'SUPPORT',
+          qualifiedStrength: 'STRONG',
+          natalPromisePreserved: true,
+          relationship: 'REINFORCES',
+          evidence: [],
+          conflicts: [],
+          expressionQualifications: [],
+          rootEvidenceIds: [],
+          statement: 'D10 analysis'
+        },
+        domainEvidence: [supporting, challenging],
+        natalPromiseDirection: 'SUPPORT'
+      });
+
+      // Both expressions share the same expressionType/source set → deduplicated
+      // into a single candidate by the expression layer; the profession engine sees
+      // both satisfying expressions for the same rule.
+      const authorityCandidates = result.candidates.filter(
+        c => c.ruleId === 'RULE_PROFESSION_AUTHORITY'
+      );
+      expect(authorityCandidates.length).toBeGreaterThanOrEqual(1);
+      const candidate = authorityCandidates[0];
+      expect(candidate.evidenceOccurrenceIds).toEqual(['EVID1', 'EVID2']);
+      expect(candidate.domainEvidenceIds).toEqual(['EVID1', 'EVID2']);
+      expect(candidate.relatedEvidenceIds).toEqual(['EVID1', 'EVID2']);
+      expect(candidate.semanticIdentityKeys).toEqual(['SEM_CHALLENGE', 'SEM_SUPPORT']);
+      expect(candidate.rootIdentityKeys).toEqual(['ROOT_A']);
+      expect(result.diagnostics ?? []).not.toContain('PROFESSION_ZERO_EVIDENCE_CANDIDATES');
+      expect(result.diagnostics ?? []).not.toContain('PROFESSION_UNRESOLVED_SOURCE_REFERENCES');
+    });
+
+    it('does not promote a CANDIDATE expression via evidence linkage', () => {
+      const mechanism = createMockMechanismCandidate('AUTHORITY', 'PATTERN_1');
+      const expression = withExpressionEvidenceIds(
+        createMockExpressionCandidate('AUTHORITY_EXPRESSION', 'PATTERN_1', [mechanism.candidateId]),
+        ['EVID1']
+      );
+      expect(expression.status).toBe('CANDIDATE');
+
+      const result = buildCareerProfessionAnalysis({
+        expressions: createMockExpressionAnalysisResult([expression]),
+        mechanisms: [mechanism],
+        career10HFoundation: createMock10HFoundation(),
+        career10LFoundation: createMock10LFoundation(),
+        domainEvidence: [createDomainEvidence({ id: 'EVID1', sourceType: 'STRUCTURAL' })],
+        natalPromiseDirection: 'SUPPORT'
+      });
+
+      expect(result.candidates).toHaveLength(1);
+      // Evidence linkage populates traceability fields only; it never qualifies
+      // the candidate or the underlying CANDIDATE expression.
+      expect(result.candidates[0].d10Status).toBe('NOT_PROVIDED');
+      expect(result.candidates[0].evidenceOccurrenceIds).toEqual(['EVID1']);
+    });
+  });
 });
 
 // Helper function to create mock expression analysis result
@@ -1689,7 +1982,7 @@ describe('B04 profession ranking integration and D1/D10 boundaries', () => {
       career10HFoundation: createMock10HFoundation(),
       career10LFoundation: createMock10LFoundation(),
       careerD10CanonicalAnalysis: d10,
-      domainEvidence: [],
+      domainEvidence: [createDomainEvidence({ id: 'EVID1', sourceType: 'STRUCTURAL' })],
       natalPromiseDirection: 'SUPPORT'
     });
 

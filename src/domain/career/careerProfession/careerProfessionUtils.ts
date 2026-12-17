@@ -2,8 +2,15 @@ import type {
   CareerProfessionCandidate,
   CareerProfessionEvidence,
   CareerProfessionProvenance,
-  CareerProfessionAnalysis
+  CareerProfessionAnalysis,
+  CareerCandidateDomainEvidenceResolution
 } from './careerProfessionTypes';
+import type { CareerExpressionCandidate } from '../careerExpression/careerExpressionTypes';
+import type { CareerMechanismCandidate } from '../careerMechanism/careerMechanismTypes';
+import {
+  UNRESOLVED_IDENTITY_SENTINEL,
+  type DomainEvidence
+} from '../../interpretation/DomainEvidence';
 
 /**
  * P2-10A Career Profession Utils
@@ -280,6 +287,124 @@ export function mergeSourceIds(
     }
   }
   return Object.freeze([...ids].sort(codePointCompare));
+}
+
+/**
+ * P1-R1A/R1B: Resolve a candidate's satisfying expressions and mechanisms to
+ * canonical DomainEvidence occurrences.
+ *
+ * Matching uses C8 provenance source IDs only:
+ * - `expression.provenance.evidenceIds`
+ * - `mechanism.provenance.relationshipIds`
+ *
+ * Each source ID resolves against `DomainEvidence.id` (occurrence identity) or
+ * `DomainEvidence.identityKey` (semantic identity). `DomainEvidence.relatedEvidenceIds`
+ * is upstream-only producer provenance and is never consulted.
+ *
+ * Deterministic: source IDs are deduplicated, matches are deduplicated by occurrence
+ * ID, and every output array is code-point sorted. Source IDs that match nothing are
+ * reported in `unresolvedSourceIds` — no evidence is fabricated.
+ */
+export function resolveCandidateDomainEvidence(
+  expressions: readonly CareerExpressionCandidate[],
+  mechanisms: readonly CareerMechanismCandidate[],
+  domainEvidence: readonly DomainEvidence[]
+): CareerCandidateDomainEvidenceResolution {
+  const sourceIds = new Set<string>();
+  for (const expression of expressions) {
+    for (const id of expression.provenance.evidenceIds) {
+      const trimmed = id.trim();
+      if (trimmed.length > 0) {
+        sourceIds.add(trimmed);
+      }
+    }
+  }
+  for (const mechanism of mechanisms) {
+    for (const id of mechanism.provenance.relationshipIds) {
+      const trimmed = id.trim();
+      if (trimmed.length > 0) {
+        sourceIds.add(trimmed);
+      }
+    }
+  }
+
+  // Index canonical evidence by occurrence ID and semantic identityKey.
+  // Sort by occurrence ID first so duplicate-ID resolution is deterministic.
+  const byOccurrenceId = new Map<string, DomainEvidence[]>();
+  const byIdentityKey = new Map<string, DomainEvidence[]>();
+  const orderedEvidence = [...domainEvidence].sort((a, b) =>
+    codePointCompare(a.id ?? '', b.id ?? '')
+  );
+  for (const item of orderedEvidence) {
+    const occurrenceId = item.id?.trim();
+    if (occurrenceId && occurrenceId !== UNRESOLVED_IDENTITY_SENTINEL) {
+      const bucket = byOccurrenceId.get(occurrenceId) ?? [];
+      bucket.push(item);
+      byOccurrenceId.set(occurrenceId, bucket);
+    }
+    const identityKey = item.identityKey?.trim();
+    if (identityKey && identityKey !== UNRESOLVED_IDENTITY_SENTINEL) {
+      const bucket = byIdentityKey.get(identityKey) ?? [];
+      bucket.push(item);
+      byIdentityKey.set(identityKey, bucket);
+    }
+  }
+
+  const matchedByOccurrenceId = new Map<string, DomainEvidence>();
+  const unresolvedSourceIds = new Set<string>();
+
+  for (const sourceId of [...sourceIds].sort(codePointCompare)) {
+    const candidates = [
+      ...(byOccurrenceId.get(sourceId) ?? []),
+      ...(byIdentityKey.get(sourceId) ?? [])
+    ];
+    const seenOccurrenceIds = new Set<string>();
+    let resolved = false;
+    for (const item of candidates) {
+      const occurrenceId = item.id.trim();
+      if (seenOccurrenceIds.has(occurrenceId)) continue;
+      seenOccurrenceIds.add(occurrenceId);
+      resolved = true;
+      if (!matchedByOccurrenceId.has(occurrenceId)) {
+        matchedByOccurrenceId.set(occurrenceId, item);
+      }
+    }
+    if (!resolved) {
+      unresolvedSourceIds.add(sourceId);
+    }
+  }
+
+  const matched = [...matchedByOccurrenceId.values()];
+  const occurrenceIds = [...matchedByOccurrenceId.keys()].sort(codePointCompare);
+  const semanticIdentityKeys = [
+    ...new Set(
+      matched
+        .map(item => item.identityKey?.trim())
+        .filter((key): key is string =>
+          Boolean(key) && key !== UNRESOLVED_IDENTITY_SENTINEL
+        )
+    )
+  ].sort(codePointCompare);
+  const rootIdentityKeys = [
+    ...new Set(matched.flatMap(item => item.rootEvidenceIds ?? []))
+  ].sort(codePointCompare);
+  const supportingOccurrenceIds = matched
+    .filter(item => item.polarity === 'SUPPORTING')
+    .map(item => item.id.trim())
+    .sort(codePointCompare);
+  const challengingOccurrenceIds = matched
+    .filter(item => item.polarity === 'CHALLENGING')
+    .map(item => item.id.trim())
+    .sort(codePointCompare);
+
+  return Object.freeze({
+    occurrenceIds: Object.freeze(occurrenceIds),
+    semanticIdentityKeys: Object.freeze(semanticIdentityKeys),
+    rootIdentityKeys: Object.freeze(rootIdentityKeys),
+    unresolvedSourceIds: Object.freeze([...unresolvedSourceIds].sort(codePointCompare)),
+    supportingOccurrenceIds: Object.freeze(supportingOccurrenceIds),
+    challengingOccurrenceIds: Object.freeze(challengingOccurrenceIds)
+  });
 }
 
 /**

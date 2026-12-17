@@ -230,6 +230,46 @@ export interface CareerProfessionCandidate {
 }
 
 /**
+ * P1-R1A: Candidate → canonical DomainEvidence linkage contract.
+ *
+ * `resolveCandidateDomainEvidence` links a candidate's satisfying expressions and
+ * mechanisms to the canonical `DomainEvidence[]` supplied to the profession engine.
+ *
+ * Matching discipline:
+ * - Source IDs come from C8 provenance only: `expression.provenance.evidenceIds`
+ *   and `mechanism.provenance.relationshipIds`.
+ * - A source ID resolves against `DomainEvidence.id` (occurrence identity) OR
+ *   `DomainEvidence.identityKey` (semantic identity). Both namespaces are accepted;
+ *   a single source ID may resolve multiple occurrences.
+ * - `DomainEvidence.relatedEvidenceIds` is NEVER consulted: it is upstream-only
+ *   producer provenance (normalized source IDs emitted by the canonical mapper),
+ *   not a candidate-facing linkage channel.
+ * - Source IDs that match no canonical evidence record are reported in
+ *   `unresolvedSourceIds` and surfaced via the PROFESSION_UNRESOLVED_SOURCE_REFERENCES
+ *   diagnostic; they never fabricate evidence.
+ * - Occurrence IDs are deduplicated by `DomainEvidence.id`; all output arrays are
+ *   deterministic and code-point sorted.
+ * - `semanticIdentityKeys` carries only real `identityKey` values (never occurrence
+ *   IDs); `rootIdentityKeys` carries declared `rootEvidenceIds` semantic identities.
+ * - `supportingOccurrenceIds`/`challengingOccurrenceIds` split resolved occurrences
+ *   by `DomainEvidence.polarity` (NEUTRAL occurrences appear in neither list).
+ */
+export interface CareerCandidateDomainEvidenceResolution {
+  /** Canonical DomainEvidence occurrence IDs (DomainEvidence.id) resolved for this candidate. */
+  readonly occurrenceIds: readonly string[];
+  /** Semantic identityKey values of resolved evidence; never occurrence IDs. */
+  readonly semanticIdentityKeys: readonly string[];
+  /** Root semantic identity keys declared by resolved evidence (rootEvidenceIds). */
+  readonly rootIdentityKeys: readonly string[];
+  /** C8 provenance source IDs that failed to resolve against any DomainEvidence id/identityKey. */
+  readonly unresolvedSourceIds: readonly string[];
+  /** Resolved occurrence IDs whose DomainEvidence polarity is SUPPORTING. */
+  readonly supportingOccurrenceIds: readonly string[];
+  /** Resolved occurrence IDs whose DomainEvidence polarity is CHALLENGING. */
+  readonly challengingOccurrenceIds: readonly string[];
+}
+
+/**
  * Career profession analysis status.
  * Per spec §3: lifecycle status of a profession analysis.
  *
@@ -337,7 +377,8 @@ export type CareerProfessionAnalysisDiagnostic =
   | 'PROFESSION_D10_CANDIDATES_REMOVED'
   | 'ALL_CANDIDATES_REMOVED_BY_D10_QUALIFICATION'
   | 'PROFESSION_ZERO_EVIDENCE_CANDIDATES'
-  | 'PROFESSION_PARTIAL_LINKAGE_CANDIDATES';
+  | 'PROFESSION_PARTIAL_LINKAGE_CANDIDATES'
+  | 'PROFESSION_UNRESOLVED_SOURCE_REFERENCES';
 
 /**
  * Career profession provenance.

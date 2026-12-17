@@ -1588,7 +1588,33 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
             : 'D1_NATAL_PROMISE_NOT_ESTABLISHED'
         );
       }
+
+      // P1-R1 evidence-linkage regression: PROFESSION_ZERO_EVIDENCE_CANDIDATES is
+      // emitted if and only if at least one candidate resolved zero canonical
+      // evidence occurrences. It clears only when genuine C8 provenance source
+      // references resolve against canonical DomainEvidence id/identityKey.
+      const zeroEvidenceCandidates = profession.candidates.filter(
+        candidate => candidate.evidenceOccurrenceIds.length === 0
+      );
+      const hasResolvedEvidence = profession.candidates.some(
+        candidate => candidate.evidenceOccurrenceIds.length > 0
+      );
+      const diagnostics = profession.diagnostics ?? [];
+      expect(diagnostics.includes('PROFESSION_ZERO_EVIDENCE_CANDIDATES'))
+        .toBe(zeroEvidenceCandidates.length > 0);
+      // When the diagnostic is absent every candidate must carry at least one
+      // genuinely resolved canonical evidence occurrence.
+      if (!diagnostics.includes('PROFESSION_ZERO_EVIDENCE_CANDIDATES')) {
+        expect(hasResolvedEvidence).toBe(true);
+        expect(zeroEvidenceCandidates).toEqual([]);
+      }
+      // C11 MIXED natal promise keeps B04 ranking empty regardless of evidence
+      // resolution; evidence linkage never bypasses the D1 gate.
+      if (canonicalC11.natalDirection === 'MIXED') {
+        expect(ranking.rankedCandidates).toEqual([]);
+      }
     }
+
 
     if (profession) {
       const wealth = interpretWealthV2(result.horoscope, result.domainOptions);
