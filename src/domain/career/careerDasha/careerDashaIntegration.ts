@@ -232,6 +232,10 @@ function resolvePlanetsForMechanismIds(
       if (planet) {
         planets.add(planet);
         contributedPlanet = true;
+      } else {
+        traceEntries.push(
+          `Participant "${participantId}" on mechanism candidate "${mechanismId}" does not resolve to a planet; attribution skipped.`
+        );
       }
     }
     if (!contributedPlanet) {
@@ -245,6 +249,26 @@ function resolvePlanetsForMechanismIds(
     traceEntries: Object.freeze(traceEntries),
     hasUnknownMechanism
   });
+}
+
+function getAdaptableMechanismCandidates(
+  mechanismCandidates: readonly CareerMechanismCandidate[]
+): readonly CareerMechanismCandidate[] {
+  return Object.freeze(mechanismCandidates.map(candidate => {
+    const planetaryParticipants = candidate.provenance.participantIds.filter(
+      participantId => CAREER_DASHA_PLANET_BY_PARTICIPANT_ID.has(participantId)
+    );
+    if (planetaryParticipants.length === candidate.provenance.participantIds.length) {
+      return candidate;
+    }
+    return Object.freeze({
+      ...candidate,
+      provenance: Object.freeze({
+        ...candidate.provenance,
+        participantIds: Object.freeze(planetaryParticipants)
+      })
+    });
+  }));
 }
 
 function buildExpressionQualificationStatusesByPlanet(
@@ -269,6 +293,10 @@ function buildExpressionQualificationStatusesByPlanet(
   >();
 
   for (const expression of canonicalExpression.expressions) {
+    if (typeof expression.expressionId !== 'string' || expression.expressionId.trim().length === 0) {
+      traceEntries.push('Canonical expression is missing a non-empty expressionId; qualification attribution skipped.');
+      continue;
+    }
     const status = Object.freeze({
       expressionId: expression.expressionId,
       qualificationStatus: expression.qualificationStatus
@@ -283,6 +311,14 @@ function buildExpressionQualificationStatusesByPlanet(
         .filter(item => item.expressionId === expression.expressionId)
         .flatMap(item => item.evidence.flatMap(evidence => evidence.planets))
     );
+    if (!resolution.hasUnknownMechanism &&
+      (resolution.planets.length > 0 || directlyAttributedPlanets.size > 0) &&
+      (resolution.planets.length !== directlyAttributedPlanets.size ||
+        resolution.planets.some(planet => !directlyAttributedPlanets.has(planet)))) {
+      traceEntries.push(
+        `Canonical mechanism attribution and adapted-expression attribution disagree for expression "${expression.expressionId}" (canonical: ${resolution.planets.join(', ') || 'none'}; adapted: ${Array.from(directlyAttributedPlanets).join(', ') || 'none'}).`
+      );
+    }
     const attributedPlanets = resolution.hasUnknownMechanism
       ? Array.from(directlyAttributedPlanets)
       : [...resolution.planets, ...directlyAttributedPlanets];
@@ -651,9 +687,12 @@ function buildCareerDashaActivationContext(
   }
   let canonicalExpressionAnalysis: CareerExpressionAnalysis | undefined;
   if (input.canonicalExpression && input.mechanismCandidates) {
+    const adaptableMechanismCandidates = getAdaptableMechanismCandidates(
+      input.mechanismCandidates
+    );
     canonicalExpressionAnalysis = adaptMechanismExpressionToLegacy(
       input.canonicalExpression,
-      input.mechanismCandidates
+      adaptableMechanismCandidates
     );
     if (canonicalExpressionAnalysis.analysisStatus === 'FAILED') {
       throw new Error('canonicalExpression could not be adapted for C9 activation.');
