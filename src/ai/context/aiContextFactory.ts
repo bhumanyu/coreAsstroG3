@@ -99,7 +99,9 @@ import type { AnalysisTemporalState } from '../../core/analysis/AnalysisTemporal
 import { deepFreeze } from './deepFreeze';
 import {
   projectCanonicalCareerC11,
-  projectCareerProfessionAnalysis
+  projectCareerProfessionAnalysis,
+  projectCareerIntegratedInterpretation,
+  classifyCareerIntegratedInterpretationEvidence
 } from './careerIntelligenceProjection';
 import type { CareerProfessionAnalysis } from '../../domain/career/careerProfession/careerProfessionTypes';
 import type { CareerConclusionData } from '../../domain/career/careerTypes';
@@ -984,6 +986,7 @@ function buildCareerFact(
   }
 
   const canonicalC11 = projectCanonicalCareerC11(careerInterpretation);
+  const integratedInterpretation = projectCareerIntegratedInterpretation(careerInterpretation);
   const profession = projectCareerProfessionAnalysis(
     careerInterpretation?.conclusionData?.careerProfessionAnalysis ?? careerProfessionAnalysis
   );
@@ -1014,6 +1017,7 @@ function buildCareerFact(
       ...(enrichedTiming ? { timing: enrichedTiming } : {}),
       ...(careerManifestationSynthesisFacts ? { manifestationSynthesis: careerManifestationSynthesisFacts } : {}),
       ...(canonicalC11 ? { canonicalC11 } : {}),
+      ...(integratedInterpretation ? { integratedInterpretation } : {}),
       profession
     };
   }
@@ -1881,6 +1885,15 @@ export function buildAiContext(horoscope: Horoscope, options?: BuildAiContextOpt
   const currentDasha = options?.temporalState?.dashaInterpretation?.current;
   const evidence = buildAiContextEvidence(horoscope, rawDomainInterpretations, currentDasha);
   const evidenceMap = buildAiContextEvidenceLookup(evidence);
+  const careerWithIntegratedEvidence = career?.integratedInterpretation
+    ? {
+        ...career,
+        integratedInterpretation: classifyCareerIntegratedInterpretationEvidence(
+          career.integratedInterpretation,
+          evidenceMap
+        )
+      }
+    : career;
 
   // Net invariant assertion: every context.domainInterpretations[].evidence[].id MUST exist in context.evidence
   for (const di of domainInterpretations) {
@@ -2001,7 +2014,7 @@ export function buildAiContext(horoscope: Horoscope, options?: BuildAiContextOpt
     yogas,
     dasha,
     divisional,
-    ...(career ? { career } : {}),
+    ...(careerWithIntegratedEvidence ? { career: careerWithIntegratedEvidence } : {}),
     ...(wealth ? { wealth } : {}),
     lifeThemes,
     evidence,

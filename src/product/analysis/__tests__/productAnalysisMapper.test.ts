@@ -1826,4 +1826,53 @@ describe('Canonical ProductAnalysis Mapper & Selectors (P-UI-02)', () => {
       expect(analysis.dasha.current.pratyantardasha?.effect).toBe('ACTIVATES');
     });
   });
+
+  it('P4-07 forwards integrated interpretation without changing existing Career product fields', () => {
+    const context = createAnalysisContext({
+      asOf: '2026-12-22T00:00:00.000Z',
+      methodology: mapMethodology(sampleBirth)
+    });
+    const integrated = Object.freeze({
+      availability: 'PARTIAL' as const,
+      headline: 'Integrated headline',
+      summary: 'Integrated summary',
+      overallExplanation: 'Integrated explanation',
+      sections: Object.freeze([]),
+      claims: Object.freeze([]),
+      limitations: Object.freeze([]),
+      diagnostics: Object.freeze([]),
+      sourceAvailability: Object.freeze({
+        c11: true,
+        c8: true,
+        c9: true,
+        c10: true,
+        transit: false
+      })
+    });
+    const base = mapProductAnalysis({
+      birthDetails: sampleBirth,
+      horoscope: sampleHoroscope,
+      lifeAnalysisViewModel: sampleViewModel,
+      context
+    });
+    const withIntegrated = mapProductAnalysis({
+      birthDetails: sampleBirth,
+      horoscope: sampleHoroscope,
+      lifeAnalysisViewModel: {
+        ...sampleViewModel,
+        careerDetail: {
+          ...sampleViewModel.careerDetail!,
+          integratedInterpretation: integrated
+        }
+      },
+      context
+    });
+
+    expect(withIntegrated.career.integratedInterpretation).toBe(integrated);
+    const careerWithoutIntegrated = Object.fromEntries(
+      Object.entries(withIntegrated.career).filter(([key]) => key !== 'integratedInterpretation')
+    );
+    expect(careerWithoutIntegrated).toEqual(base.career);
+  });
+
 });

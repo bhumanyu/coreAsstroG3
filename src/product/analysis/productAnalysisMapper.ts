@@ -1085,6 +1085,7 @@ function mapCareer(
   const statement = c11?.presentation?.statement;
 
   return {
+    ...(detail?.integratedInterpretation ? { integratedInterpretation: detail.integratedInterpretation } : {}),
     status: careerStatus,
     analyticalAxes: detail?.analyticalAxes
       ? mapCareerAnalyticalAxes(detail.analyticalAxes)

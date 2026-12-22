@@ -25,6 +25,7 @@ import {
   CareerQualificationsSection,
   CareerEvidenceSection,
   CareerConclusionSection,
+  CareerIntegratedInterpretationSection,
   CareerProfessionStatusSection,
   CareerOutcomeQualificationSection,
   CareerEventTimelineSection,
@@ -206,6 +207,17 @@ export const CareerPage: React.FC<CareerPageProps> = ({
           : <div className="rounded-2xl border border-ca-border bg-ca-surface/60 p-5 text-sm text-ca-text-muted">{t('unavailable.timeline')}</div>}
       </section>
 
+      <CareerConclusionSection
+        conclusion={viewModel.conclusion}
+        onOpenReasoning={() => onNavigate?.('reasoning')}
+      />
+
+      {viewModel.integratedInterpretation ? (
+        <CareerIntegratedInterpretationSection
+          interpretation={viewModel.integratedInterpretation}
+        />
+      ) : null}
+
       <section aria-label={t('sections.risks')} className="scroll-mt-6 space-y-4">
         <CareerAnalyticalAxesSection axes={viewModel.analyticalAxes} />
         <CareerQualificationsSection qualifications={viewModel.qualifications} />
@@ -221,10 +233,6 @@ export const CareerPage: React.FC<CareerPageProps> = ({
           : <div className="rounded-2xl border border-ca-border bg-ca-surface/60 p-5 text-sm text-ca-text-muted">{t('unavailable.evidence')}</div>}
       </section>
 
-      <CareerConclusionSection
-        conclusion={viewModel.conclusion}
-        onOpenReasoning={() => onNavigate?.('reasoning')}
-      />
     </main>
   );
 };
