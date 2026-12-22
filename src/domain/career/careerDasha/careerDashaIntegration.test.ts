@@ -1083,9 +1083,123 @@ describe('C9 Dasha Integration', () => {
       expect(result.hierarchy?.md.expressionQualificationStatuses).toEqual([
         { expressionId: original.expressionId, qualificationStatus: 'CANDIDATE' }
       ]);
-      expect(result.hierarchy?.ad.expressionQualificationStatuses).toEqual([
+      expect(result.hierarchy?.ad.expressionQualificationStatuses).toBeUndefined();
+    });
+
+    it('keeps resolved mechanism attribution when another source mechanism is unknown', () => {
+      const expressionInput = makeCanonicalExpressionInput(['CANDIDATE']);
+      const original = expressionInput.canonicalExpression.expressions[0];
+      const unknownMechanismId = 'UNKNOWN_PARTIAL_MECHANISM';
+      const canonicalExpression: CareerExpressionCanonicalResult = Object.freeze({
+        ...expressionInput.canonicalExpression,
+        expressions: Object.freeze([Object.freeze({
+          ...original,
+          sourceMechanismIds: Object.freeze([
+            'MECH_SATURN_RESEARCH',
+            unknownMechanismId
+          ]),
+          evidence: Object.freeze([Object.freeze({
+            ...original.evidence[0],
+            sourceMechanismId: unknownMechanismId
+          })])
+        })])
+      });
+      const result = buildCareerDashaAnalysis(makeInput({
+        canonicalExpression,
+        mechanismCandidates: expressionInput.mechanismCandidates,
+        natal: makeMinimalNatalAnalysis(),
+        expression: makeMinimalExpression()
+      }));
+      const traceEntries =
+        result.hierarchy?.diagnosticTrace?.expressionTrace?.traceEntries ?? [];
+
+      expect(result.hierarchy?.md.expressionQualificationStatuses).toEqual([
         { expressionId: original.expressionId, qualificationStatus: 'CANDIDATE' }
       ]);
+      expect(traceEntries).toEqual(expect.arrayContaining([
+        expect.stringContaining(unknownMechanismId),
+        expect.stringContaining('partial mechanism attribution')
+      ]));
+    });
+
+    it('does not attribute a known mechanism with no planetary participants', () => {
+      const expressionInput = makeCanonicalExpressionInput(['CANDIDATE']);
+      const mechanismCandidates = Object.freeze([Object.freeze({
+        ...expressionInput.mechanismCandidates[0],
+        provenance: Object.freeze({
+          ...expressionInput.mechanismCandidates[0].provenance,
+          participantIds: Object.freeze([])
+        })
+      })]);
+      const result = buildCareerDashaAnalysis(makeInput({
+        ...expressionInput,
+        mechanismCandidates,
+        natal: makeMinimalNatalAnalysis(),
+        expression: makeMinimalExpression()
+      }));
+      const traceEntries =
+        result.hierarchy?.diagnosticTrace?.expressionTrace?.traceEntries ?? [];
+
+      expect(result.hierarchy?.md.expressionQualificationStatuses).toBeUndefined();
+      expect(traceEntries).toEqual(expect.arrayContaining([
+        expect.stringContaining('has no planetary participants')
+      ]));
+    });
+
+    it('attributes valid participants and traces invalid participants on the same mechanism', () => {
+      const expressionInput = makeCanonicalExpressionInput(['CANDIDATE']);
+      const mechanismCandidates = Object.freeze([Object.freeze({
+        ...expressionInput.mechanismCandidates[0],
+        provenance: Object.freeze({
+          ...expressionInput.mechanismCandidates[0].provenance,
+          participantIds: Object.freeze([
+            'PLANET:SATURN' as const,
+            'HOUSE:10' as unknown as CareerMechanismCandidate['provenance']['participantIds'][number]
+          ])
+        })
+      })]);
+      const result = buildCareerDashaAnalysis(makeInput({
+        ...expressionInput,
+        mechanismCandidates,
+        natal: makeMinimalNatalAnalysis(),
+        expression: makeMinimalExpression()
+      }));
+      const traceEntries =
+        result.hierarchy?.diagnosticTrace?.expressionTrace?.traceEntries ?? [];
+
+      expect(result.hierarchy?.md.expressionQualificationStatuses).toEqual([
+        { expressionId: 'EXPR_SATURN_RESEARCH_1', qualificationStatus: 'CANDIDATE' }
+      ]);
+      expect(traceEntries).toEqual(expect.arrayContaining([
+        expect.stringContaining('Participant "HOUSE:10"'),
+        expect.stringContaining('does not resolve to a planet')
+      ]));
+    });
+
+    it('traces participant IDs excluded from the named Dasha adaptation projection', () => {
+      const expressionInput = makeCanonicalExpressionInput(['CANDIDATE']);
+      const mechanismCandidates = Object.freeze([Object.freeze({
+        ...expressionInput.mechanismCandidates[0],
+        provenance: Object.freeze({
+          ...expressionInput.mechanismCandidates[0].provenance,
+          participantIds: Object.freeze([
+            'HOUSE:10' as unknown as CareerMechanismCandidate['provenance']['participantIds'][number]
+          ])
+        })
+      })]);
+      const result = buildCareerDashaAnalysis(makeInput({
+        ...expressionInput,
+        mechanismCandidates,
+        natal: makeMinimalNatalAnalysis(),
+        expression: makeMinimalExpression()
+      }));
+      const traceEntries =
+        result.hierarchy?.diagnosticTrace?.expressionTrace?.traceEntries ?? [];
+
+      expect(traceEntries).toEqual(expect.arrayContaining([
+        expect.stringContaining('Dasha adaptation excluded non-planet participant "HOUSE:10"'),
+        expect.stringContaining('attribution validation retains original provenance')
+      ]));
     });
 
     it('does not turn candidate qualification into positive expression evidence', () => {

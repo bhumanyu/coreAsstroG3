@@ -251,13 +251,20 @@ function resolvePlanetsForMechanismIds(
   });
 }
 
-function getAdaptableMechanismCandidates(
-  mechanismCandidates: readonly CareerMechanismCandidate[]
+function projectMechanismCandidatesForDashaAdaptation(
+  mechanismCandidates: readonly CareerMechanismCandidate[],
+  traceEntries: string[]
 ): readonly CareerMechanismCandidate[] {
   return Object.freeze(mechanismCandidates.map(candidate => {
-    const planetaryParticipants = candidate.provenance.participantIds.filter(
-      participantId => CAREER_DASHA_PLANET_BY_PARTICIPANT_ID.has(participantId)
-    );
+    const planetaryParticipants = candidate.provenance.participantIds.filter(participantId => {
+      if (CAREER_DASHA_PLANET_BY_PARTICIPANT_ID.has(participantId)) {
+        return true;
+      }
+      traceEntries.push(
+        `Dasha adaptation excluded non-planet participant "${participantId}" from mechanism candidate "${candidate.candidateId}"; attribution validation retains original provenance.`
+      );
+      return false;
+    });
     if (planetaryParticipants.length === candidate.provenance.participantIds.length) {
       return candidate;
     }
@@ -319,9 +326,14 @@ function buildExpressionQualificationStatusesByPlanet(
         `Canonical mechanism attribution and adapted-expression attribution disagree for expression "${expression.expressionId}" (canonical: ${resolution.planets.join(', ') || 'none'}; adapted: ${Array.from(directlyAttributedPlanets).join(', ') || 'none'}).`
       );
     }
+    if (resolution.hasUnknownMechanism) {
+      traceEntries.push(
+        `Expression "${expression.expressionId}" has partial mechanism attribution because one or more source mechanism references could not be resolved.`
+      );
+    }
     const attributedPlanets = resolution.hasUnknownMechanism
-      ? Array.from(directlyAttributedPlanets)
-      : [...resolution.planets, ...directlyAttributedPlanets];
+      ? [...resolution.planets, ...directlyAttributedPlanets]
+      : resolution.planets;
     for (const planet of new Set(attributedPlanets)) {
       const statuses = statusesByPlanet.get(planet) ?? new Map();
       statuses.set(expression.expressionId, status);
@@ -685,10 +697,12 @@ function buildCareerDashaActivationContext(
   if (input.canonicalExpression && !input.mechanismCandidates) {
     throw new Error('mechanismCandidates are required with canonicalExpression.');
   }
+  const expressionTraceEntries: string[] = [];
   let canonicalExpressionAnalysis: CareerExpressionAnalysis | undefined;
   if (input.canonicalExpression && input.mechanismCandidates) {
-    const adaptableMechanismCandidates = getAdaptableMechanismCandidates(
-      input.mechanismCandidates
+    const adaptableMechanismCandidates = projectMechanismCandidatesForDashaAdaptation(
+      input.mechanismCandidates,
+      expressionTraceEntries
     );
     canonicalExpressionAnalysis = adaptMechanismExpressionToLegacy(
       input.canonicalExpression,
@@ -704,7 +718,6 @@ function buildCareerDashaActivationContext(
     canonicalExpressionAnalysis,
     input.expression
   );
-  const expressionTraceEntries: string[] = [];
   const expressionQualificationStatusesByPlanet =
     buildExpressionQualificationStatusesByPlanet(
       input.canonicalExpression,
