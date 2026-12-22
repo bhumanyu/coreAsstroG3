@@ -355,11 +355,11 @@ describe('user-facing assessment localization at page boundaries', () => {
     });
     render(
       <CareerJourney steps={[
-        { id: 'absent', title: 'Absent', description: 'Absent state', state: 'ABSENT' },
-        { id: 'not-assessed', title: 'Not assessed', description: 'Not assessed state', state: 'NOT_ASSESSED' },
-        { id: 'executed-empty', title: 'Empty execution', description: 'Executed state', state: 'EXECUTED_NO_CANDIDATES' },
-        { id: 'blocked', title: 'Blocked', description: 'Blocked state', state: 'QUALIFICATION_BLOCKED' }
-      ]} />
+        { id: 'career-overview', layer: 'INSIGHTS', titleKey: 'journey.overview', descriptionKey: 'journey.overviewDescription', navigationIndicator: 'ABSENT' },
+        { id: 'career-promise', layer: 'INSIGHTS', titleKey: 'journey.promise', descriptionKey: 'journey.promiseDescription', navigationIndicator: 'NOT_ASSESSED' },
+        { id: 'career-expressions', layer: 'DETAILED_ANALYSIS', titleKey: 'journey.expressions', descriptionKey: 'journey.expressionsDescription', navigationIndicator: 'EXECUTED_NO_CANDIDATES' },
+        { id: 'career-professions', layer: 'TECHNICAL_EVIDENCE', titleKey: 'journey.professions', descriptionKey: 'journey.professionsDescription', navigationIndicator: 'QUALIFICATION_BLOCKED' }
+      ]} onNavigate={() => undefined} />
     );
 
     await waitFor(() => {

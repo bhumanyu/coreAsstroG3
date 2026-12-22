@@ -343,7 +343,7 @@ export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSecti
         {t('ui.profession.rankingDescription')}
       </p>
       <p className="text-xs leading-relaxed text-ca-text-muted">
-        {t('ui.profession.hierarchyExplanation', { defaultValue: 'D1 establishes whether a career expression is promised. D10 only qualifies or constrains that existing expression; it cannot create a promise. These are broad profession families, not job titles or assessments of employability, salary, or market demand.' })}
+        {t('ui.profession.hierarchyExplanation')}
       </p>
       {profession.ranking.diagnostics.length > 0 && (
         <ul aria-label={t('ui.profession.rankingDiagnostics')} className="list-disc space-y-1 pl-5 text-xs text-ca-text-muted">
@@ -369,7 +369,7 @@ export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSecti
                   </div>
                   <p className="text-xs text-ca-text-muted">{candidate.alternativeExplanation}</p>
                   <details className="border-t border-ca-border pt-2 text-[11px] text-ca-text-muted">
-                    <summary className="cursor-pointer">{t('ui.profession.rankingTrace', { defaultValue: 'Ranking methodology and evidence trace' })}</summary>
+                    <summary className="cursor-pointer">{t('ui.profession.rankingTrace')}</summary>
                     <p className="mt-2">{t('ui.profession.scorePoints', { points: candidate.score })} · {t('ui.profession.confidence', { confidence: enumLabel(tEnum, 'productConfidence', candidate.confidence) })}</p>
                     {candidate.scoreContributions.length > 0 && (
                       <ul aria-label={t('ui.profession.contributionsAria', { domain, family })} className="space-y-1">
@@ -396,8 +396,8 @@ export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSecti
                     </ul>
                   )}
                   <details className="border-t border-ca-border pt-2 text-[11px] text-ca-text-muted">
-                    <summary className="cursor-pointer">{t('ui.profession.provenance', { defaultValue: 'Evidence provenance' })}</summary>
-                    <p className="mt-2">{t('ui.profession.candidateReference', { defaultValue: 'Candidate reference' })}: {candidate.candidateId}</p>
+                    <summary className="cursor-pointer">{t('ui.profession.provenance')}</summary>
+                    <p className="mt-2">{t('ui.profession.candidateReference')}: {candidate.candidateId}</p>
                     <p>{t('ui.profession.supportingOccurrences')}: {candidate.supportingEvidenceOccurrenceIds.join(', ') || t('ui.axes.none')}</p>
                     <p>{t('ui.profession.d10Occurrences')}: {candidate.d10EvidenceOccurrenceIds.join(', ') || t('ui.axes.none')}</p>
                     <p>{t('ui.profession.counterOccurrences')}: {candidate.counterEvidenceOccurrenceIds.join(', ') || t('ui.axes.none')}</p>
@@ -436,7 +436,7 @@ export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSecti
               </h4>
               <p className="text-xs text-ca-text-muted">{t('ui.profession.basis')}: {enumLabel(tEnum, 'professionBasis', candidate.basis)} · {t('ui.profession.d10Status')}: {enumLabel(tEnum, 'professionCandidateStatus', candidate.d10Status)}</p>
               <details className="text-[11px] text-ca-text-muted">
-                <summary className="cursor-pointer">{t('ui.profession.candidateDetail', { defaultValue: 'Candidate classification details' })}</summary>
+                <summary className="cursor-pointer">{t('ui.profession.candidateDetail')}</summary>
                 <dl className="mt-2 grid gap-1 sm:grid-cols-2">
                   <div><dt className="inline font-semibold">{t('ui.profession.patternRefs')}: </dt><dd className="inline">{candidate.patternIds.join(', ') || t('ui.axes.none')}</dd></div>
                   <div><dt className="inline font-semibold">{t('ui.profession.expressions')}: </dt><dd className="inline">{candidate.expressionTypes.map((value) => enumLabel(tEnum, 'professionExpressionType', value)).join(', ') || t('ui.axes.none')}</dd></div>

@@ -42,7 +42,8 @@ describe('P4-07 integrated Career UI', () => {
   it('P4UI-001 renders available integrated interpretation', () => {
     render(<CareerIntegratedInterpretationSection interpretation={interpretation()} />);
     expect(screen.getByRole('heading', { name: 'Career Interpretation' })).toBeInTheDocument();
-    expect(screen.getByText('Career foundation is established')).toBeInTheDocument();
+    expect(screen.queryByText('Career foundation is established')).not.toBeInTheDocument();
+    expect(screen.getByText('Research-oriented work appears as a candidate expression.')).toBeInTheDocument();
   });
 
   it('P4UI-002 supports absence by rendering no integrated section when caller omits it', () => {
@@ -100,12 +101,12 @@ describe('P4-07 integrated Career UI', () => {
   it('P4UI-011 preserves narrative section order', () => {
     render(<CareerIntegratedInterpretationSection interpretation={interpretation({
       sections: Object.freeze([
-        Object.freeze({ id: 'a', title: 'Foundation', status: 'AVAILABLE' as const, paragraphs: Object.freeze(['A']), claimIds: Object.freeze([]), limitationCodes: Object.freeze([]) }),
-        Object.freeze({ id: 'b', title: 'Expression', status: 'PARTIAL' as const, paragraphs: Object.freeze(['B']), claimIds: Object.freeze([]), limitationCodes: Object.freeze([]) })
+        Object.freeze({ id: 'FOUNDATION', title: 'Foundation', status: 'AVAILABLE' as const, paragraphs: Object.freeze(['A']), claimIds: Object.freeze([]), limitationCodes: Object.freeze([]) }),
+        Object.freeze({ id: 'EXPRESSION', title: 'Expression', status: 'PARTIAL' as const, paragraphs: Object.freeze(['B']), claimIds: Object.freeze([]), limitationCodes: Object.freeze([]) })
       ])
     })} />);
     const headings = screen.getAllByRole('heading').map(node => node.textContent);
-    expect(headings.indexOf('Foundation')).toBeLessThan(headings.indexOf('Expression'));
+    expect(headings.indexOf('Natal foundation')).toBeLessThan(headings.indexOf('Career expression'));
   });
 
   it('P4UI-012 established claims are not independently reinterpreted by UI', () => {
@@ -151,11 +152,11 @@ describe('P4-07 integrated Career UI', () => {
     expect(screen.queryByText('P4_CANONICAL_SOURCE_INVALID')).not.toBeInTheDocument();
   });
 
-  it('P4UI-016 preserves the canonical P4 headline supplied by projection', () => {
+  it('P4UI-016 suppresses the duplicate canonical P4 headline in favor of C11', () => {
     render(<CareerIntegratedInterpretationSection interpretation={interpretation({
       headline: 'Canonical integrated headline'
     })} />);
-    expect(screen.getByText('Canonical integrated headline')).toBeInTheDocument();
+    expect(screen.queryByText('Canonical integrated headline')).not.toBeInTheDocument();
   });
 
   it('P4UI-017 renders as explanation subordinate to the conclusion, never as a C11 verdict', () => {

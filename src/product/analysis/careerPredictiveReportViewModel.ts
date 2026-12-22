@@ -37,9 +37,7 @@ export interface CareerPredictivePeriod {
 export interface CareerPredictiveReportViewModel {
   readonly asOf: string;
   readonly outlook: {
-    readonly headline: string;
-    readonly statement: string;
-    readonly finalStatus?: string;
+    readonly finalStatus?: NonNullable<NonNullable<ProductAnalysis['career']['synthesis']>['finalStatus']>;
     readonly finalDirection?: string;
     readonly finalStrength?: string;
     /** C11 conclusion wording preserved verbatim for the technical-details section. */
@@ -87,7 +85,6 @@ export interface CareerPredictiveReportViewModel {
   };
   readonly events: {
     readonly status: string;
-    readonly statement: string;
     readonly windows: readonly {
       readonly id: string;
       readonly start?: string;
@@ -97,13 +94,25 @@ export interface CareerPredictiveReportViewModel {
       readonly specificEventInference: string;
       readonly qualificationBasis: string;
       readonly limitations: readonly string[];
-      readonly statement: string;
       readonly provenance: CareerReportProvenance;
     }[];
     readonly provenance: CareerReportProvenance;
   };
   readonly limitations: {
-    readonly items: readonly { readonly message: string; readonly provenance: CareerReportProvenance }[];
+    readonly items: readonly {
+      readonly messageKey:
+        | 'outlookUnavailable'
+        | 'dashaUnavailable'
+        | 'professionIncomplete'
+        | 'pathwayUnresolved'
+        | 'eventUnavailable'
+        | 'professionInputUnavailable'
+        | 'expressionTypeUnresolved'
+        | 'd10Unavailable'
+        | 'sourceWarning';
+      readonly messageValue?: string;
+      readonly provenance: CareerReportProvenance;
+    }[];
     readonly provenance: CareerReportProvenance;
   };
 }
@@ -173,32 +182,32 @@ function isCurrentPeriod(asOf: string, start?: string, end?: string): boolean {
 function buildLimitations(analysis: ProductAnalysis, career: CareerViewModel) {
   const items: CareerPredictiveReportViewModel['limitations']['items'][number][] = [];
   if (!career.conclusion.integratedSynthesisAvailable) {
-    items.push({ message: 'The integrated C11 career synthesis is unavailable; no overall conclusion is inferred.', provenance: OUTLOOK_SOURCE });
+    items.push({ messageKey: 'outlookUnavailable', provenance: OUTLOOK_SOURCE });
   }
   if (career.dasha.status !== 'AVAILABLE') {
-    items.push({ message: 'Career Dasha activation is not fully available in the supplied analysis.', provenance: DASHA_SOURCE });
+    items.push({ messageKey: 'dashaUnavailable', provenance: DASHA_SOURCE });
   }
   if (career.profession.ranking.status !== 'AVAILABLE') {
-    items.push({ message: 'Profession-family ranking is not fully available; this is not a negative career finding.', provenance: PROFESSION_SOURCE });
+    items.push({ messageKey: 'professionIncomplete', provenance: PROFESSION_SOURCE });
   }
   if (!career.pathwayPotential || career.pathwayPotential.status === 'UNAVAILABLE' || career.pathwayPotential.status === 'UNRESOLVED' || career.pathwayPotential.status === 'INSUFFICIENT_DATA') {
-    items.push({ message: 'Employment/service versus independent/business pathway comparison is unavailable or unresolved.', provenance: PATHWAY_SOURCE });
+    items.push({ messageKey: 'pathwayUnresolved', provenance: PATHWAY_SOURCE });
   }
   if (!career.eventTimeline || career.eventTimeline.status !== 'GENERIC_WINDOWS_ONLY') {
-    items.push({ message: 'No qualified B06 event window is available in the supplied analysis.', provenance: EVENT_SOURCE });
+    items.push({ messageKey: 'eventUnavailable', provenance: EVENT_SOURCE });
   }
   for (const missingInput of career.profession.missingInputs) {
-    items.push({ message: `Profession analysis input unavailable: ${missingInput}.`, provenance: PROFESSION_SOURCE });
+    items.push({ messageKey: 'professionInputUnavailable', messageValue: missingInput, provenance: PROFESSION_SOURCE });
   }
   for (const unresolvedType of career.profession.unresolvedExpressionTypes) {
-    items.push({ message: `Profession expression type remains unresolved: ${unresolvedType}.`, provenance: PROFESSION_SOURCE });
+    items.push({ messageKey: 'expressionTypeUnresolved', messageValue: unresolvedType, provenance: PROFESSION_SOURCE });
   }
   if (career.d10.relationship === 'UNAVAILABLE') {
-    items.push({ message: 'D10 qualification is unavailable and has not been used to create or strengthen a natal career promise.', provenance: { sourceLayer: 'C10', productAnalysisPath: 'career.d10' } });
+    items.push({ messageKey: 'd10Unavailable', provenance: { sourceLayer: 'C10', productAnalysisPath: 'career.d10' } });
   }
   for (const warning of analysis.warnings ?? []) {
     if (warning.domain?.toUpperCase() === 'CAREER') {
-      items.push({ message: warning.message, provenance: LIMITATION_SOURCE });
+      items.push({ messageKey: 'sourceWarning', messageValue: warning.message, provenance: LIMITATION_SOURCE });
     }
   }
   return items;
@@ -245,7 +254,6 @@ export function selectCareerPredictiveReportViewModel(
     specificEventInference: window.specificEventInference,
     qualificationBasis: window.qualificationBasis,
     limitations: [...window.limitations],
-    statement: 'Generic career opportunity window only. No specific career event is inferred.',
     provenance: EVENT_SOURCE
   }));
 
@@ -277,26 +285,9 @@ export function selectCareerPredictiveReportViewModel(
     synthesis?.dashaDirection
   );
 
-  const c11Status = analysis.career.synthesis?.finalStatus;
-  const outlookCopy: Record<string, { headline: string; statement: string }> = {
-    SUPPORTED: { headline: 'Supportive career outlook', statement: 'The canonical Career synthesis is supportive overall. This describes the chart assessment; it is not a guarantee of a particular career event or outcome.' },
-    CONDITIONALLY_SUPPORTED: { headline: 'Conditionally supportive career outlook', statement: 'The canonical Career synthesis is conditionally supportive. The conclusion remains qualified and should not be read as an assured career outcome.' },
-    MIXED: { headline: 'Mixed career outlook', statement: 'The canonical Career synthesis is mixed. The available analysis contains both supportive and challenging indications and does not establish a uniformly supportive or challenging overall result.' },
-    CHALLENGED: { headline: 'Challenging career indications', statement: 'The canonical Career synthesis is challenged. This describes the balance of chart indications; it does not by itself predict job loss, career failure, or an adverse event.' },
-    INSUFFICIENT_DATA: { headline: 'Career outlook not established', statement: 'The available canonical analysis does not contain sufficient evidence to establish an overall Career conclusion.' }
-  };
-  const resolvedOutlook = c11Status ? outlookCopy[c11Status] : undefined;
-  // The status-generic customer-facing copy in outlookCopy is intentional: this
-  // selector deliberately does not interpret C11 finalDirection/finalStrength
-  // nuance into prose. C11's own wording is preserved verbatim via
-  // conclusionHeadline/conclusionStatement and surfaced in the report's
-  // technical-details section rather than overriding this controlled copy.
-
   return Object.freeze({
     asOf: analysis.asOf,
     outlook: Object.freeze({
-      headline: resolvedOutlook?.headline ?? 'Career outlook not established',
-      statement: resolvedOutlook?.statement ?? 'An overall Career conclusion is not available from the supplied canonical synthesis. No integrated conclusion is inferred from partial inputs.',
       ...(analysis.career.synthesis?.finalStatus ? { finalStatus: analysis.career.synthesis.finalStatus } : {}),
       ...(analysis.career.synthesis?.finalDirection ? { finalDirection: analysis.career.synthesis.finalDirection } : {}),
       ...(analysis.career.synthesis?.finalStrength ? { finalStrength: analysis.career.synthesis.finalStrength } : {}),
@@ -343,7 +334,6 @@ export function selectCareerPredictiveReportViewModel(
     }),
     events: Object.freeze({
       status: career.eventTimeline?.status ?? 'UNAVAILABLE',
-      statement: career.eventTimeline?.statement ?? 'B06 event timeline is unavailable; no event window is inferred.',
       windows: eventWindows,
       provenance: EVENT_SOURCE
     }),
