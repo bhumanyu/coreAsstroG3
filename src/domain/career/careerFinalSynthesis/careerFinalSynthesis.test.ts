@@ -1243,3 +1243,56 @@ describe('P3-07 C11 citation integrity', () => {
     expect(result.confidenceCoverage.provenance).toBe('PARTIAL');
   });
 });
+
+describe('P3-08 consistency with canonical inputs', () => {
+  const natal: CareerFinalSynthesisInput = {
+    natalDirection: 'SUPPORT', natalStrength: 'STRONG',
+    expressionDirection: 'SUPPORTED', expressionStrength: 'STRONG',
+    d10Direction: 'SUPPORT', d10Strength: 'STRONG',
+    availableEvidenceIdentities: ['natal'], evidenceIds: ['natal'],
+    sourceIds: ['occurrence'], ruleIds: ['rule']
+  };
+
+  it('retains strong natal support under a D10 challenge', () => {
+    const result = synthesizeCareerFinal({ ...natal, d10Direction: 'CHALLENGE', d10Effect: 'WEAKENS' });
+    expect(result).toMatchObject({
+      natalDirection: 'SUPPORT', natalStrength: 'STRONG', d10Direction: 'CHALLENGE', finalStatus: 'SUPPORTED'
+    });
+  });
+
+  it('does not promote a challenged natal promise on D10 support', () => {
+    const result = synthesizeCareerFinal({ ...natal, natalDirection: 'CHALLENGE', natalStrength: 'WEAK' });
+    expect(result).toMatchObject({
+      natalDirection: 'CHALLENGE', natalStrength: 'WEAK', d10Direction: 'SUPPORT', finalStatus: 'CHALLENGED'
+    });
+  });
+
+  it('reports missing Dasha as unavailable without a negative verdict', () => {
+    const result = synthesizeCareerFinal(natal);
+    expect(result.dashaDirection).toBe('UNAVAILABLE');
+    expect(result.confidenceCoverage.missingSupportingLayers).toContain('DASHA');
+    expect(result.finalStatus).toBe('SUPPORTED');
+  });
+
+  it('keeps contradictory evidence visible and applies the existing confidence cap', () => {
+    const result = synthesizeCareerFinal({
+      ...natal, dashaDirection: 'SUPPORT', dashaEffect: 'ACTIVATES',
+      availableEvidenceIdentities: ['natal', 'challenge'], evidenceIds: ['natal', 'challenge'],
+      d10Direction: 'CHALLENGE', conflicts: [{
+        source: 'D10', direction: 'CHALLENGE', severity: 'HIGH',
+        evidenceIds: ['challenge'], statement: 'D10 challenges natal support.'
+      }]
+    });
+    expect(result.conflicts[0].evidenceIds).toEqual(['challenge']);
+    expect(result.confidence).toBe('LOW');
+    expect(result.natalDirection).toBe('SUPPORT');
+  });
+
+  it('distinguishes a resolved identity from complete producer provenance', () => {
+    const result = synthesizeCareerFinal({ ...natal, ruleIds: [] });
+    expect(result.evidenceIntegrity?.complete).toBe(true);
+    expect(result.confidenceCoverage.provenance).toBe('PARTIAL');
+    expect(result.confidenceReasons.map(reason => reason.code)).toContain('PROVENANCE_PARTIAL');
+    expect(result.finalStrength).toBe('STRONG');
+  });
+});
