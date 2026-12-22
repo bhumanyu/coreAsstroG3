@@ -64,6 +64,22 @@ export interface InterpretationLimitation {
   /** Actual claim IDs, scoped to this interpretation, never free-form prose. */
   readonly preventsClaims: readonly string[];
 }
+export interface CareerInterpretationNarrativeSection {
+  readonly sectionId: string;
+  readonly title: string;
+  readonly status: InterpretationAvailability;
+  readonly headline?: string;
+  readonly paragraphs: readonly string[];
+  readonly claimIds: readonly string[];
+  readonly limitationCodes: readonly LimitationCode[];
+}
+export interface CareerIntegratedNarrative {
+  readonly headline: string;
+  readonly summary: string;
+  readonly sections: readonly CareerInterpretationNarrativeSection[];
+  readonly overallExplanation: string;
+  readonly limitations: readonly string[];
+}
 export interface CareerIntegratedInterpretationResult {
   readonly schemaVersion: 'CAREER_INTERPRETATION_V1';
   readonly interpretationVersion: typeof CAREER_INTERPRETATION_VERSION;
@@ -78,6 +94,6 @@ export interface CareerIntegratedInterpretationResult {
   readonly claims: readonly InterpretationClaim[];
   readonly evidenceReferences: readonly CanonicalEvidenceAccounting[];
   readonly limitations: readonly InterpretationLimitation[];
-  readonly narrative: readonly string[];
+  readonly narrative: CareerIntegratedNarrative;
   readonly diagnostics: readonly CareerInterpretationDiagnosticCode[];
 }
