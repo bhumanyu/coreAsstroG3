@@ -1,5 +1,5 @@
 import type { CareerNatalAnalysis } from '../careerNatalAnalysis';
-import type { CareerDashaCanonicalAnalysis } from '../careerDasha/careerDashaCanonicalTypes';
+import type { CareerDashaCanonicalAnalysis, CareerDashaSemanticStatus } from '../careerDasha/careerDashaCanonicalTypes';
 import type { CareerD10CanonicalAnalysis } from '../careerD10/careerD10CanonicalTypes';
 import type { CareerFinalSynthesisResult } from './careerFinalSynthesisTypes';
 import type { CareerDashaActivationDiagnosticCode } from '../careerDasha/careerDashaActivationTypes';
@@ -51,6 +51,7 @@ export interface CareerPromiseAxisResult {
 }
 
 export interface CareerActivationAxisResult {
+  readonly semanticStatus: CareerDashaSemanticStatus;
   readonly direction: CareerDashaCanonicalAnalysis['overallDirection'];
   readonly effect: CareerDashaCanonicalAnalysis['overallEffect'];
   readonly strength: CareerDashaCanonicalAnalysis['overallStrength'];
@@ -256,6 +257,7 @@ function makeActivationAxis(dasha: CareerDashaCanonicalAnalysis): CareerActivati
     status,
     result: hierarchy
       ? Object.freeze({
+          semanticStatus: dasha.semanticStatus,
           direction: dasha.overallDirection,
           effect: dasha.overallEffect,
           strength: dasha.overallStrength,
