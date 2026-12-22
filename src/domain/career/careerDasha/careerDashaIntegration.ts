@@ -1194,7 +1194,7 @@ function buildCanonicalPeriod(
       effect: activation.effect as CareerDashaCanonicalEffect,
       direction: mapActivationDirection(activation.direction),
       completeness: assessment.completeness,
-      resolutionStatus,
+      resolutionStatus: 'RESOLVED',
       expressionAnalysisStatus: activation.expressionAnalysisStatus
     }),
     ...(activation.periodId !== undefined ? { periodId: activation.periodId } : {}),
@@ -1214,7 +1214,13 @@ function buildCanonicalPeriod(
     expressionEvidenceCount: activation.expressionEvidenceCount,
     evidenceBasis: activation.evidenceBasis,
     expressionAnalysisStatus: activation.expressionAnalysisStatus,
-    diagnostics: activation.diagnostics,
+    diagnostics: Object.freeze(Array.from(new Set([
+      ...(activation.diagnostics ?? []),
+      ...(assessment.completeness === 'PARTIAL' ? ['C9_SEMANTIC_PARTIAL_COVERAGE' as const] : []),
+      ...(assessment.sourceCoverage.expression === 'UNAVAILABLE'
+        ? ['C9_SEMANTIC_REQUIRED_ANALYSIS_UNAVAILABLE' as const]
+        : [])
+    ]))),
     ...(reason !== undefined ? { reason } : {})
   });
 }
@@ -1986,7 +1992,11 @@ function assembleCareerDashaCanonicalAnalysis(
     relationshipAssessment: hierarchy.relationshipAssessment,
     concurrentChallenge: hierarchy.concurrentChallenge,
     subordinateRefinements: hierarchy.subordinateRefinements,
-    diagnosticCodes: hierarchy.diagnosticCodes,
+    diagnosticCodes: Object.freeze(Array.from(new Set([
+      ...(hierarchy.diagnosticCodes ?? []),
+      ...(aggregateCompleteness === 'PARTIAL' ? ['C9_SEMANTIC_PARTIAL_COVERAGE'] : []),
+      ...(aggregateExpressionStatus === 'UNAVAILABLE' ? ['C9_SEMANTIC_REQUIRED_ANALYSIS_UNAVAILABLE'] : [])
+    ]))),
     md,
     ad,
     pd,
