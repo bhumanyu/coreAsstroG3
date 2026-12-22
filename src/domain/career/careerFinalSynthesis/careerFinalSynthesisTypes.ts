@@ -345,6 +345,7 @@ export interface CareerFinalSynthesisResult {
   readonly d10Direction: CareerFinalDirection;
 
   readonly d10Effect: CareerD10QualificationEffect | 'UNKNOWN';
+  readonly d10QualificationValidation?: import('../careerD10/validateD10Qualification').D10QualificationValidation;
 
   readonly dashaEffect: CareerDashaActivationEffect;
 

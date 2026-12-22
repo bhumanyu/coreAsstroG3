@@ -1923,3 +1923,19 @@ it('P3-05 proposed C11 regression preserves WEAKENS independently of MODIFIES', 
   expect(result.d10Direction).toBe('CHALLENGE');
   expect(result.natalDirection).toBe(input.natal.structural.direction);
 });
+
+describe('P3-06 C10 classification boundary', () => {
+  it.each([
+    [makeMinimalD10(), 'VALID'],
+    [undefined, 'MISSING'],
+    [{ ...makeMinimalD10(), d10Effect: 'MODIFIES' }, 'MALFORMED'],
+    [{ ...makeMinimalD10(), relationship: 'WEAKENS' }, 'MALFORMED'],
+    [{ ...makeMinimalD10(), evidence: [null] }, 'MALFORMED'],
+    [{ ...makeMinimalD10(), availability: 'UNAVAILABLE' }, 'UNAVAILABLE']
+  ] as const)('diagnoses qualification %# as %s', (d10, status) => {
+    const result = buildCareerFinalAnalysis(makeInput({ d10: d10 as CareerD10CanonicalAnalysis }));
+    expect(result.d10QualificationValidation?.status).toBe(status);
+    expect(Object.isFrozen(result.d10QualificationValidation?.invalidFields)).toBe(true);
+    if (status !== 'VALID') expect(result.d10Direction).toBe('UNAVAILABLE');
+  });
+});

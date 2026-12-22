@@ -1,3 +1,4 @@
+import { validateD10Qualification } from '../careerD10/validateD10Qualification';
 import type {
   CareerFinalSynthesisIntegrationInput
 } from './careerFinalSynthesisCanonicalTypes';
@@ -631,10 +632,11 @@ export function buildCareerFinalAnalysis(
     : dasha.overallStrength;
   const dashaHierarchy: CareerDashaActivationHierarchy | undefined = dasha.hierarchy;
 
-  // Map d10: pass d10Effect, d10Direction, d10Strength unchanged
-  const d10Effect = d10.d10Effect;
-  const d10Direction = d10.d10Direction;
-  const d10Strength = d10.d10Strength;
+  const d10QualificationValidation = validateD10Qualification(d10);
+  const usable = d10QualificationValidation.status === 'VALID';
+  const d10Effect = usable ? d10.d10Effect : 'UNAVAILABLE';
+  const d10Direction = usable ? d10.d10Direction : 'UNAVAILABLE';
+  const d10Strength = usable ? d10.d10Strength : 'UNDETERMINED';
 
   // Map timing: transitDirection from timing.transitEffect
   const transitDirection = timing ? mapTransitEffectToFinalDirection(timing.transitEffect) : 'UNAVAILABLE';
@@ -648,9 +650,9 @@ export function buildCareerFinalAnalysis(
   const dashaSourceIds = collectDashaSourceIds(dasha);
   const dashaRuleIds = collectDashaRuleIds(dasha);
 
-  const d10EvidenceIds = collectD10EvidenceIds(d10);
-  const d10SourceIds = collectD10SourceIds(d10);
-  const d10RuleIds = collectD10RuleIds(d10);
+  const d10EvidenceIds = usable ? collectD10EvidenceIds(d10) : [];
+  const d10SourceIds = usable ? collectD10SourceIds(d10) : [];
+  const d10RuleIds = usable ? collectD10RuleIds(d10) : [];
 
   const expressionEvidenceIds = collectExpressionEvidenceIds(expression);
 
@@ -675,7 +677,7 @@ export function buildCareerFinalAnalysis(
   const producerEvidenceRecords: CareerProducerEvidenceProvenance[] = [
     ...natal.evidence.map(toProducerProvenance),
     ...dasha.evidence.map(toProducerProvenance),
-    ...d10.evidence.map(toProducerProvenance)
+    ...(usable ? d10.evidence.map(toProducerProvenance) : [])
   ];
   const evidenceQuality = deriveCareerProducerEvidenceQuality(producerEvidenceRecords);
 
@@ -723,6 +725,7 @@ export function buildCareerFinalAnalysis(
   // Add contradictory Dasha evidence diagnostics to the canonical C11 result.
   return Object.freeze({
     ...result,
+    d10QualificationValidation,
     contradictoryDashaEvidence: dashaContradictory
   });
 }

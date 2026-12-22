@@ -19,29 +19,20 @@ import type {
   CareerExpression
 } from '../careerExpression';
 
-export type CareerD10QualificationEffect =
-  | 'QUALIFIES'
-  | 'WEAKENS'
-  | 'REINFORCES'
-  | 'CONFLICTS'
-  | 'INSUFFICIENT_DATA'
-  | 'UNAVAILABLE';
+export const D10_EFFECTS = Object.freeze([
+  'QUALIFIES', 'WEAKENS', 'REINFORCES', 'CONFLICTS', 'INSUFFICIENT_DATA', 'UNAVAILABLE'
+] as const);
+export type CareerD10QualificationEffect = typeof D10_EFFECTS[number];
 
-export type CareerD10QualificationDirection =
-  | 'SUPPORT'
-  | 'CHALLENGE'
-  | 'MIXED'
-  | 'NEUTRAL'
-  | 'UNDETERMINED'
-  | 'UNAVAILABLE';
+export const D10_DIRECTIONS = Object.freeze([
+  'SUPPORT', 'CHALLENGE', 'MIXED', 'NEUTRAL', 'UNDETERMINED', 'UNAVAILABLE'
+] as const);
+export type CareerD10QualificationDirection = typeof D10_DIRECTIONS[number];
 
-export type CareerD10QualificationStrength =
-  | 'VERY_STRONG'
-  | 'STRONG'
-  | 'MODERATE'
-  | 'WEAK'
-  | 'VERY_WEAK'
-  | 'UNDETERMINED';
+export const D10_STRENGTHS = Object.freeze([
+  'VERY_STRONG', 'STRONG', 'MODERATE', 'WEAK', 'VERY_WEAK', 'UNDETERMINED'
+] as const);
+export type CareerD10QualificationStrength = typeof D10_STRENGTHS[number];
 
 export type CareerD10QualificationRole =
   | 'PRIMARY_DRIVER'
