@@ -1,3 +1,4 @@
+import { careerPresentation } from '../life-analysis/careerPresentation';
 /**
  * Canonical ProductAnalysis Aggregate Mapper (P-UI-02)
  *
@@ -1018,7 +1019,6 @@ function mapCareer(
 ): CareerProductAnalysis {
   const detail = viewModel.careerDetail;
 
-
   const evidence =
     explicitEvidence && explicitEvidence.length > 0
       ? explicitEvidence
@@ -1078,7 +1078,7 @@ function mapCareer(
   // DomainSummary.status normalizes natal strength, not the C11 verdict.
   const c11 = detail?.canonicalFinalSynthesis;
   const careerStatus = mapConclusionStatus(c11?.finalStatus);
-  const presentation = (value?: string) => c11 && value !== c11.statement ? value : undefined;
+  const presentation = (value?: string) => c11 ? careerPresentation(value) : undefined;
   const headline = presentation(detail?.promiseHeadline) || presentation(detail?.headline);
   const statement = presentation(detail?.promiseStatement) || presentation(detail?.statement);
 

@@ -695,6 +695,10 @@ describe('Canonical ProductAnalysis Mapper & Selectors (P-UI-02)', () => {
       ...sampleViewModel,
       careerDetail: {
         ...sampleViewModel.careerDetail!,
+        promiseHeadline: 'Career outlook',
+        promiseStatement: 'Career results vary by period.',
+        headline: traceStatement,
+        statement: traceStatement,
         canonicalFinalSynthesis: {
           finalStatus: 'MIXED',
           finalDirection: 'MIXED',

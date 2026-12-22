@@ -381,7 +381,7 @@ describe('lifeAnalysisMapper & CW-04 View Models', () => {
     expect(viewModel.careerDetail?.currentDashaEffect).toBe('CHALLENGES');
     expect(viewModel.careerDetail?.currentDashaEffect).not.toBe('ACTIVATES');
     // Conclusion statement comes from the canonical synthesis, not dashaActivation.statement
-    expect(viewModel.careerDetail?.statement).toBe('Career outlook is mixed.');
+    expect(viewModel.careerDetail?.statement).toBe('Canonical C11 career statement');
     expect(viewModel.careerDetail?.statement).not.toBe('Legacy dasha activates');
   });
 

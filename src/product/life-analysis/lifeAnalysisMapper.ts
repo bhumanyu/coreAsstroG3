@@ -1,3 +1,4 @@
+import { careerPresentation } from './careerPresentation';
 import type { DomainInterpretation } from '../../domain/interpretation';
 import {
   getCareerConclusionData,
@@ -212,14 +213,8 @@ export function buildLifeAnalysisViewModel(
     currentActivation: careerConclusionData?.currentActivation,
     currentPressure: careerConclusionData?.currentPressure,
     dominantManifestations: careerConclusionData?.dominantManifestations,
-    // C11's raw statement is a diagnostic trace. Keep it on canonicalFinalSynthesis.
-    headline: c11 && careerConclusionData?.headline !== c11.statement
-      ? careerConclusionData?.headline : undefined,
-    statement: c11?.finalStatus === 'INSUFFICIENT_DATA'
-      ? 'There is insufficient data to assess the career outlook.'
-      : c11?.finalStatus
-        ? `Career outlook is ${c11.finalStatus.toLowerCase().replaceAll('_', ' ')}.`
-        : undefined,
+    headline: c11 ? careerPresentation(careerConclusionData?.headline) : undefined,
+    statement: careerPresentation(c11?.statement),
     timing: careerTiming,
     currentTimingEffect: deriveCareerTimingEffect(careerTiming),
     manifestationSynthesis: careerConclusionData?.careerManifestationSynthesis,
