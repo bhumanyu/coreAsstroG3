@@ -208,6 +208,8 @@ export interface CareerInternalArtifacts {
 }
 
 export interface CareerConclusionData {
+  /** P4-06: additive interpretation of the final canonical result. */
+  readonly careerIntegratedInterpretation?: import('./careerInterpretation/careerInterpretationTypes').CareerIntegratedInterpretationResult;
   readonly natalStatus: DomainStrength;
   readonly currentActivation: 'ACTIVE' | 'PARTIALLY_ACTIVE' | 'INACTIVE' | 'STRONG' | 'MODERATE' | 'LOW' | 'INSUFFICIENT_DATA' | 'UNKNOWN';
   readonly currentPressure: 'NONE' | 'LOW' | 'MODERATE' | 'HIGH' | 'STRONG' | 'UNKNOWN';
