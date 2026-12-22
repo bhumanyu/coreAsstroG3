@@ -522,7 +522,8 @@ describe('App - Life Analysis UI Integration & Navigation', () => {
     // Click Transit Analysis research tool from the panel
     const transitButtons = screen.getAllByRole('button', { name: 'Transit Analysis' });
     fireEvent.click(transitButtons[transitButtons.length - 1]);
-    expect(await screen.findByText('Vedic Planetary Gochara (Transit Analysis)')).toBeInTheDocument();
+    // Research pages load through React.lazy; allow the same cold-chunk budget as Divisional Vargas.
+    expect(await screen.findByText('Vedic Planetary Gochara (Transit Analysis)', {}, { timeout: 30000 })).toBeInTheDocument();
 
     // The panel is also present on the transit page; use it to return to
     // Divisional Vargas.
