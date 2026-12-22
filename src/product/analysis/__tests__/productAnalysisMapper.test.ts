@@ -1869,7 +1869,9 @@ describe('Canonical ProductAnalysis Mapper & Selectors (P-UI-02)', () => {
     });
 
     expect(withIntegrated.career.integratedInterpretation).toBe(integrated);
-    const { integratedInterpretation: _ignored, ...careerWithoutIntegrated } = withIntegrated.career;
+    const careerWithoutIntegrated = Object.fromEntries(
+      Object.entries(withIntegrated.career).filter(([key]) => key !== 'integratedInterpretation')
+    );
     expect(careerWithoutIntegrated).toEqual(base.career);
   });
 
