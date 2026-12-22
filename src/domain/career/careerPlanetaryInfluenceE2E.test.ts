@@ -561,32 +561,46 @@ describe('CW-10N independent multi-chart verification', () => {
         d10
       });
 
+      // FULL condition coverage alone does not establish FULL multi-source C9 coverage.
       expect([generatedDasha.md, generatedDasha.ad, generatedDasha.pd].map(period => ({
         level: period.level,
         expressionAnalysisStatus: period.expressionAnalysisStatus,
         conditionAssessment: period.conditionAssessment,
+        completeness: period.assessment.completeness,
+        expressionCoverage: period.assessment.sourceCoverage.expression,
         diagnostics: period.diagnostics
       }))).toEqual([
         {
           level: 'MD',
           expressionAnalysisStatus: 'EXECUTED',
           conditionAssessment: 'FULL',
-          diagnostics: []
+          completeness: 'PARTIAL',
+          expressionCoverage: 'FULL',
+          diagnostics: ['C9_SEMANTIC_PARTIAL_COVERAGE']
         },
         {
           level: 'AD',
           expressionAnalysisStatus: 'UNAVAILABLE',
           conditionAssessment: 'UNAVAILABLE',
-          diagnostics: ['C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE']
+          completeness: 'PARTIAL',
+          expressionCoverage: 'UNAVAILABLE',
+          diagnostics: [
+            'C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE',
+            'C9_SEMANTIC_PARTIAL_COVERAGE',
+            'C9_SEMANTIC_REQUIRED_ANALYSIS_UNAVAILABLE'
+          ]
         },
         {
           level: 'PD',
           expressionAnalysisStatus: 'EXECUTED',
           conditionAssessment: 'PARTIAL',
+          completeness: 'PARTIAL',
+          expressionCoverage: 'FULL',
           diagnostics: [
             'C9_EFFECTS_BASED_ON_PARTIAL_CONDITION_ASSESSMENT',
             // This fallback pathway also lacks one of its required C5/C6 ID collections.
-            'C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE'
+            'C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE',
+            'C9_SEMANTIC_PARTIAL_COVERAGE'
           ]
         }
       ]);
