@@ -32,6 +32,7 @@ function makeCanonicalCareerDasha(
     assessment: assessCareerDashaPeriod({ level }),
     planet: source.planet,
     role,
+    semanticStatus: effect === 'CHALLENGES' ? 'CHALLENGING' : effect === 'DOES_NOT_ACTIVATE' ? 'NEUTRAL' : 'SUPPORTIVE',
     effect,
     direction,
     strength: 'MODERATE' as const,
@@ -75,6 +76,7 @@ function makeCanonicalCareerDasha(
   }));
 
   return {
+    semanticStatus: 'CHALLENGING',
     overallEffect: 'CHALLENGES',
     overallDirection: 'CHALLENGE',
     overallStrength: 'MODERATE',
