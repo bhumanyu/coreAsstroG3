@@ -55,7 +55,7 @@ function makeAxes(overrides: {
       confidence: { status: 'NOT_ASSESSED', reason: 'test' }, methodVersion: 'B01-AXIS-PROJECTION-v1'
     },
     activation: {
-      axis: 'ACTIVATION', status: 'AVAILABLE', result: { direction: 'SUPPORT', effect: 'ACTIVATES', strength: 'STRONG', dominantLevel: 'MD' },
+      axis: 'ACTIVATION', status: 'AVAILABLE', result: { direction: 'SUPPORT', effect: 'ACTIVATES', semanticStatus: 'SUPPORTIVE', strength: 'STRONG', dominantLevel: 'MD' },
       supportingEvidenceOccurrenceIds: overrides.activationSupport ?? ['dasha-occ-support'], conflictingEvidenceOccurrenceIds: overrides.activationConflicts ?? [],
       ruleIds: [], coverage: { status: 'COMPLETE', availableSources: ['C9_DASHA_EVIDENCE'], missingSources: [], evidenceOccurrenceCount: 1 },
       confidence: { status: 'NOT_ASSESSED', reason: 'test' }, methodVersion: 'B01-AXIS-PROJECTION-v1'
