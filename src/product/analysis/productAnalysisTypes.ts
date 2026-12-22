@@ -715,6 +715,7 @@ export interface ProductCareerPatternQualification {
 }
 
 export interface CareerProductAnalysis {
+  readonly integratedInterpretation?: import('./careerIntegratedInterpretationViewModel').ProductCareerIntegratedInterpretation;
   readonly status?: ConclusionStatus | string;
   /** B01: Independent, evidence-traceable analytical axes; not a parallel final score. */
   readonly analyticalAxes?: ProductCareerAnalyticalAxes;
