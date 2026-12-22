@@ -36,6 +36,7 @@ import type {
   CareerDashaEvidencePeriodIdentityScope
 } from './careerDashaCanonicalTypes';
 import { assessCareerDashaPeriod } from './careerDashaPeriodAssessment';
+import { resolveCareerDashaSemanticStatus } from './careerDashaSemanticStatus';
 import type { CareerDashaPeriodAssessment } from './careerDashaPeriodAssessment';
 
 import type {
@@ -1182,12 +1183,20 @@ function buildCanonicalPeriod(
   activation: CareerDashaActivation,
   level: CareerDashaCanonicalLevel,
   traceLevel: CareerDashaActivationDiagnosticTrace['levels'][number] | undefined,
-  assessment: CareerDashaPeriodAssessment
+  assessment: CareerDashaPeriodAssessment,
+  resolutionStatus: CareerDashaActivationHierarchy['resolutionStatus']
 ): CareerDashaCanonicalPeriod {
   const reason = resolveCareerDashaPeriodReason(traceLevel);
   return Object.freeze({
     level,
     assessment,
+    semanticStatus: resolveCareerDashaSemanticStatus({
+      effect: activation.effect as CareerDashaCanonicalEffect,
+      direction: mapActivationDirection(activation.direction),
+      completeness: assessment.completeness,
+      resolutionStatus,
+      expressionAnalysisStatus: activation.expressionAnalysisStatus
+    }),
     ...(activation.periodId !== undefined ? { periodId: activation.periodId } : {}),
     ...(activation.parentPeriodId !== undefined
       ? { parentPeriodId: activation.parentPeriodId }
@@ -1788,6 +1797,7 @@ function createUnavailableCareerDashaAnalysis(
     md: Object.freeze({
       level: 'MD',
       assessment: unavailableAssessment('MD'),
+      semanticStatus: 'UNAVAILABLE',
       planet: undefined,
       role: 'PRIMARY_DRIVER',
       effect: 'INSUFFICIENT_DATA',
@@ -1805,6 +1815,7 @@ function createUnavailableCareerDashaAnalysis(
     ad: Object.freeze({
       level: 'AD',
       assessment: unavailableAssessment('AD'),
+      semanticStatus: 'UNAVAILABLE',
       planet: undefined,
       role: 'MODIFIER',
       effect: 'INSUFFICIENT_DATA',
@@ -1822,6 +1833,7 @@ function createUnavailableCareerDashaAnalysis(
     pd: Object.freeze({
       level: 'PD',
       assessment: unavailableAssessment('PD'),
+      semanticStatus: 'UNAVAILABLE',
       planet: undefined,
       role: 'REFINEMENT',
       effect: 'INSUFFICIENT_DATA',
@@ -1876,20 +1888,38 @@ function assembleCareerDashaCanonicalAnalysis(
     hierarchy.md,
     'MD',
     traceLevels?.find((level) => level.level === 'MD'),
-    getAssessment('MD', hierarchy.md)
+    getAssessment('MD', hierarchy.md),
+    hierarchy.resolutionStatus
   );
   const ad = buildCanonicalPeriod(
     hierarchy.ad,
     'AD',
     traceLevels?.find((level) => level.level === 'AD'),
-    getAssessment('AD', hierarchy.ad)
+    getAssessment('AD', hierarchy.ad),
+    hierarchy.resolutionStatus
   );
   const pd = buildCanonicalPeriod(
     hierarchy.pd,
     'PD',
     traceLevels?.find((level) => level.level === 'PD'),
-    getAssessment('PD', hierarchy.pd)
+    getAssessment('PD', hierarchy.pd),
+    hierarchy.resolutionStatus
   );
+
+  const periodAssessments = [md.assessment, ad.assessment, pd.assessment];
+  const aggregateCompleteness =
+    periodAssessments.every(item => item.completeness === 'UNAVAILABLE')
+      ? 'UNAVAILABLE' as const
+      : periodAssessments.every(item => item.completeness === 'FULL')
+        ? 'FULL' as const
+        : 'PARTIAL' as const;
+  const expressionStatuses = [md.expressionAnalysisStatus, ad.expressionAnalysisStatus, pd.expressionAnalysisStatus];
+  const aggregateExpressionStatus: CareerDashaExpressionAnalysisStatus =
+    expressionStatuses.every(item => item === 'UNAVAILABLE' || item === 'FAILED' || item === undefined)
+      ? 'UNAVAILABLE'
+      : expressionStatuses.some(item => item === 'PARTIAL' || item === 'FAILED' || item === 'UNAVAILABLE')
+        ? 'PARTIAL'
+        : 'EXECUTED';
 
   // Build canonical evidence
   const evidence = buildCanonicalEvidence(hierarchy, natal);
@@ -1941,6 +1971,13 @@ function assembleCareerDashaCanonicalAnalysis(
   return Object.freeze({
     ...(reportIdentityValidation ? { reportIdentityValidation } : {}),
     overallEffect: hierarchy.overallEffect,
+    semanticStatus: resolveCareerDashaSemanticStatus({
+      effect: hierarchy.overallEffect,
+      direction: mapOverallDirectionFromEffect(hierarchy.overallEffect),
+      completeness: aggregateCompleteness,
+      resolutionStatus: hierarchy.resolutionStatus,
+      expressionAnalysisStatus: aggregateExpressionStatus
+    }),
     overallDirection: mapOverallDirectionFromEffect(hierarchy.overallEffect),
     overallStrength: mapActivationStrength(hierarchy.overallStrength),
     dominantLevel: hierarchy.dominantLevel,
