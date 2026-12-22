@@ -61,7 +61,7 @@ describe('P4-07 integrated Career UI', () => {
         preventsClaims: Object.freeze(['CLAIM_1'])
       })])
     })} />);
-    expect(screen.getByText('Partial assessment')).toBeInTheDocument();
+    expect(screen.getAllByText('Partial assessment')).toHaveLength(2);
     expect(screen.getByText('Career expression qualification is incomplete.')).toBeInTheDocument();
   });
 
@@ -75,7 +75,7 @@ describe('P4-07 integrated Career UI', () => {
 
   it('P4UI-007 candidate C8 prose is never upgraded by the component', () => {
     render(<CareerIntegratedInterpretationSection interpretation={interpretation()} />);
-    expect(screen.getByText(/candidate expression/i)).toBeInTheDocument();
+    expect(screen.getByText('Research-oriented work appears as a candidate expression.')).toBeInTheDocument();
     expect(screen.queryByText(/qualified expression/i)).not.toBeInTheDocument();
   });
 
