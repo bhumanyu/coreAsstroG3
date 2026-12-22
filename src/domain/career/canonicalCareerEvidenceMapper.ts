@@ -1,4 +1,7 @@
-import { accountEvidence, type CanonicalEvidenceAccounting } from '../reasoning/evidenceAccountingTypes';
+import {
+  accountEvidence, classificationConflicts,
+  type CanonicalEvidenceAccounting, type EvidenceClassificationConflict
+} from '../reasoning/evidenceAccountingTypes';
 import type {
   CareerNatalAnalysis
 } from './careerNatalAnalysis';
@@ -135,6 +138,7 @@ export interface SemanticEvidenceGroup {
   readonly identityKey: string;
   readonly occurrences: readonly EvidenceOccurrenceTrace[];
   readonly merged: boolean; // True if occurrences were merged (same polarity, non-MIXED)
+  readonly classificationConflicts?: readonly EvidenceClassificationConflict[];
   readonly mixed: boolean; // True if group contains both SUPPORTING and CHALLENGING polarities
 }
 
@@ -377,6 +381,9 @@ export function deduplicateCanonicalEvidence(
         identityKey,
         occurrences: Object.freeze(occurrenceTrace),
         merged: false,
+        classificationConflicts: classificationConflicts(
+          identityKey, occurrenceTrace, 'polarity', item => item.id, item => item.polarity
+        ),
         mixed: true
       });
       continue;
@@ -470,7 +477,10 @@ export function deduplicateCanonicalEvidence(
 
   return {
     evidence: result,
-    dedupTrace: Object.freeze(sortedDedupTrace)
+    dedupTrace: Object.freeze(sortedDedupTrace.map(group => Object.freeze({
+      ...group,
+      occurrences: Object.freeze(group.occurrences.map(occurrence => Object.freeze(occurrence)))
+    })))
   };
 }
 

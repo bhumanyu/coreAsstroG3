@@ -1,4 +1,7 @@
-import { accountEvidence, type CanonicalEvidenceAccounting } from './evidenceAccountingTypes';
+import {
+  accountEvidence, classificationConflicts,
+  type CanonicalEvidenceAccounting, type EvidenceClassificationConflict
+} from './evidenceAccountingTypes';
 import type {
   WeightedReasoningEvidence,
   ReasoningLayer,
@@ -28,6 +31,7 @@ const REASONING_LAYER_PRECEDENCE: readonly ReasoningLayer[] = [
  */
 export interface CanonicalReasoningEvidence extends CanonicalEvidenceAccounting {
   /** Deterministic representative occurrence ID; sourceIds retains every occurrence. */
+  readonly classificationConflicts: readonly EvidenceClassificationConflict[];
   readonly representativeOccurrenceId: string;
   readonly ruleId?: string;
   readonly layer: ReasoningLayer;
@@ -203,6 +207,10 @@ export function deduplicateReasoningEvidence(
     const accounting = accountEvidence(identityKey, sourceIds);
     const canonicalItem: CanonicalReasoningEvidence = Object.freeze({
       ...accounting,
+      classificationConflicts: Object.freeze([
+        ...classificationConflicts(identityKey, group, 'direction', item => item.evidenceId.trim(), item => item.direction),
+        ...classificationConflicts(identityKey, group, 'strength', item => item.evidenceId.trim(), item => item.strength)
+      ]),
       representativeOccurrenceId: accounting.sourceIds[0],
       ruleId,
       layer: primaryLayer,

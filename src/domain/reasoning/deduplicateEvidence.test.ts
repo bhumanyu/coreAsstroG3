@@ -665,6 +665,13 @@ describe('P3-02 canonical accounting across layers', () => {
     const result = deduplicateReasoningEvidence([natal, timing, varga]);
     expect(result).toHaveLength(1);
     const [fact] = result;
+    expect(fact.classificationConflicts.map(c => c.field)).toEqual(['direction', 'strength']);
+    expect(fact.classificationConflicts[0].classifications).toEqual([
+      { occurrenceId: 'natal', value: 'SUPPORT' },
+      { occurrenceId: 'timing', value: 'CHALLENGE' },
+      { occurrenceId: 'varga', value: 'SUPPORT' }
+    ]);
+    expect(Object.isFrozen(fact.classificationConflicts[0].classifications)).toBe(true);
     expect(fact.occurrenceCount).toBe(fact.sourceIds.length);
     expect(fact.sourceIds).toEqual(['natal', 'original', 'timing', 'varga']);
     expect(fact.layers).toEqual(['PRIMARY_PROMISE', 'VARGA', 'DASHA']);

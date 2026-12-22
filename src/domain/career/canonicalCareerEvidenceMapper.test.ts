@@ -6091,6 +6091,8 @@ describe('C11 Reference Validation (FINDING 4 regression)', () => {
       expect(trace.occurrences).toHaveLength(2);
       expect(trace.merged).toBe(false);
       expect(trace.mixed).toBe(true);
+      expect(trace.classificationConflicts?.[0].field).toBe('polarity');
+      expect(trace.classificationConflicts?.[0].classifications).toHaveLength(2);
     });
 
     it('preserves multi-rule provenance in trace', () => {
