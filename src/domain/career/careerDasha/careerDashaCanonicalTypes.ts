@@ -34,6 +34,18 @@ import {
  * Canonical effect type for C9 Dasha activation.
  * Maps to the reasoning domain effect types.
  */
+export type CareerDashaSemanticStatus =
+  | 'SUPPORTIVE'
+  | 'CHALLENGING'
+  | 'NEUTRAL'
+  | 'MIXED'
+  | 'PARTIAL'
+  | 'UNAVAILABLE'
+  | 'INSUFFICIENT';
+
+/**
+ * Canonical effect type for C9 Dasha activation.
+ */
 export type CareerDashaCanonicalEffect =
   | 'ACTIVATES'
   | 'PARTIALLY_ACTIVATES'
@@ -168,6 +180,8 @@ export interface CareerDashaCanonicalPeriod {
   readonly level: CareerDashaCanonicalLevel;
   /** Per-level evidence-source completeness; distinct from hierarchy resolution status. */
   readonly assessment: CareerDashaPeriodAssessment;
+  /** Domain-resolved user-facing meaning; never recomputed by product consumers. */
+  readonly semanticStatus: CareerDashaSemanticStatus;
   readonly periodId?: CanonicalDashaPeriodId;
   readonly parentPeriodId?: CanonicalDashaPeriodId;
   readonly planet?: Planet; // Optional to represent unavailable periods
@@ -206,6 +220,8 @@ export interface CareerDashaCanonicalAnalysis {
   readonly reportIdentityValidation?: DashaReportIdentityValidation;
   /** Hierarchy resolution is independent of report identity and per-level assessment. */
   readonly overallEffect: CareerDashaCanonicalEffect | null;
+  /** Canonical semantic classification derived from C9 effect and coverage. */
+  readonly semanticStatus: CareerDashaSemanticStatus;
   readonly overallDirection: ReasoningDirection;
   readonly overallStrength: DomainStrength;
   readonly dominantLevel: 'MD' | 'AD' | 'PD' | 'NONE';
