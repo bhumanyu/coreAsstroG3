@@ -17,6 +17,7 @@ import { Planet } from '../../types';
 import type { CareerManifestationSynthesis } from '../../domain/career/manifestation/careerManifestationSynthesisTypes';
 import type { WealthManifestationSynthesis } from '../../domain/wealth/manifestation/wealthManifestationTypes';
 import type { WealthConclusionData } from '../../domain/wealth/wealthTypes';
+import type { CareerIntegratedInterpretationResult } from '../../domain/career/careerInterpretation/careerInterpretationTypes';
 
 describe('lifeAnalysisMapper & CW-04 View Models', () => {
   const mockCareerManifestations: readonly CareerManifestationSynthesis[] = [
@@ -503,4 +504,90 @@ describe('lifeAnalysisMapper & CW-04 View Models', () => {
     expect(viewModel.wealthDetail?.currentDashaEffect).toBe('INSUFFICIENT_DATA');
     expect(viewModel.wealthDetail?.currentDashaEffect).not.toBe('ACTIVATES');
   });
+
+  it('P4-07 maps integrated interpretation only from Career conclusionData', () => {
+    const integrated: CareerIntegratedInterpretationResult = {
+      schemaVersion: 'CAREER_INTERPRETATION_V1',
+      interpretationVersion: 'P4-INTERPRETATION-V1',
+      availability: 'PARTIAL',
+      canonicalConclusion: null,
+      foundation: null,
+      expression: null,
+      activation: null,
+      d10: null,
+      transit: null,
+      relationships: [],
+      claims: [],
+      evidenceReferences: [],
+      limitations: [],
+      narrative: {
+        headline: 'P4 headline',
+        summary: 'P4 summary',
+        sections: [],
+        overallExplanation: 'P4 explanation',
+        limitations: []
+      },
+      diagnostics: []
+    };
+    const careerInterp = createDomainInterpretation({
+      domain: 'CAREER',
+      natalPromise: createNatalPromise({ strength: 'STRONG', statement: 'Strong career promise' }),
+      dashaActivation: createDashaActivation({ effect: 'ACTIVATES', statement: 'Sun activates' }),
+      transitTrigger: createTransitTrigger({ effect: 'TRIGGER', statement: 'Jupiter triggers' }),
+      vargaConfirmations: [],
+      manifestations: [],
+      conflicts: [],
+      conclusion: createDomainConclusion({ strength: 'STRONG', confidence: 'HIGH', statement: 'Strong career' }),
+      conclusionData: { careerIntegratedInterpretation: integrated }
+    });
+    const wealthInterp = createDomainInterpretation({
+      domain: 'WEALTH',
+      natalPromise: createNatalPromise({ domain: 'WEALTH', strength: 'MODERATE', statement: 'Wealth promise' }),
+      dashaActivation: createDashaActivation({ domain: 'WEALTH', effect: 'ACTIVATES', statement: 'Wealth activates' }),
+      transitTrigger: createTransitTrigger({ domain: 'WEALTH', effect: 'NO_MATERIAL_TRIGGER', statement: 'No wealth trigger' }),
+      vargaConfirmations: [],
+      manifestations: [],
+      conflicts: [],
+      conclusion: createDomainConclusion({ domain: 'WEALTH', strength: 'MODERATE', confidence: 'MEDIUM', statement: 'Wealth' })
+    });
+    const life = buildLifeAnalysis([careerInterp, wealthInterp]);
+    const viewModel = buildLifeAnalysisViewModel(life, careerInterp, wealthInterp, []);
+
+    expect(viewModel.careerDetail?.integratedInterpretation?.headline).toBe('P4 headline');
+    expect(viewModel.careerDetail?.integratedInterpretation?.availability).toBe('PARTIAL');
+  });
+
+  it('P4-07 does not synthesize integrated interpretation from legacy Career fields', () => {
+    const careerInterp = createDomainInterpretation({
+      domain: 'CAREER',
+      natalPromise: createNatalPromise({ strength: 'STRONG', statement: 'Strong career promise' }),
+      dashaActivation: createDashaActivation({ effect: 'ACTIVATES', statement: 'Sun activates' }),
+      transitTrigger: createTransitTrigger({ effect: 'TRIGGER', statement: 'Jupiter triggers' }),
+      vargaConfirmations: [],
+      manifestations: [],
+      conflicts: [],
+      conclusion: createDomainConclusion({ strength: 'STRONG', confidence: 'HIGH', statement: 'Strong career' }),
+      conclusionData: {
+        headline: 'Legacy headline',
+        careerFinalSynthesis: { summary: 'Legacy synthesis' } as NonNullable<
+          import('../../domain/career/careerTypes').CareerConclusionData['careerFinalSynthesis']
+        >
+      }
+    });
+    const wealthInterp = createDomainInterpretation({
+      domain: 'WEALTH',
+      natalPromise: createNatalPromise({ domain: 'WEALTH', strength: 'MODERATE', statement: 'Wealth promise' }),
+      dashaActivation: createDashaActivation({ domain: 'WEALTH', effect: 'ACTIVATES', statement: 'Wealth activates' }),
+      transitTrigger: createTransitTrigger({ domain: 'WEALTH', effect: 'NO_MATERIAL_TRIGGER', statement: 'No wealth trigger' }),
+      vargaConfirmations: [],
+      manifestations: [],
+      conflicts: [],
+      conclusion: createDomainConclusion({ domain: 'WEALTH', strength: 'MODERATE', confidence: 'MEDIUM', statement: 'Wealth' })
+    });
+    const life = buildLifeAnalysis([careerInterp, wealthInterp]);
+    const viewModel = buildLifeAnalysisViewModel(life, careerInterp, wealthInterp, []);
+
+    expect(viewModel.careerDetail?.integratedInterpretation).toBeUndefined();
+  });
+
 });
