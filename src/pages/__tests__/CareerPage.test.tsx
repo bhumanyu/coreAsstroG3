@@ -508,4 +508,51 @@ describe('CareerPage (P-UI-04)', () => {
     fireEvent.click(traceBtn);
     expect(onNavigate).toHaveBeenCalledWith('reasoning');
   });
+
+  it('P4-07 renders integrated interpretation after canonical conclusion and before analytical axes', () => {
+    const base = createProductAnalysis();
+    const analysis = createProductAnalysis({
+      career: {
+        ...base.career,
+        integratedInterpretation: Object.freeze({
+          availability: 'PARTIAL',
+          headline: 'Integrated P4 headline',
+          summary: 'Candidate expressions remain partial.',
+          overallExplanation: 'Canonical C11 remains authoritative.',
+          sections: Object.freeze([]),
+          claims: Object.freeze([]),
+          limitations: Object.freeze([]),
+          diagnostics: Object.freeze([]),
+          sourceAvailability: Object.freeze({
+            c11: true, c8: true, c9: true, c10: true, transit: false
+          })
+        })
+      }
+    });
+
+    render(<CareerPage productAnalysisState={{ status: 'READY', analysis }} />);
+
+    const integratedHeading = screen.getByRole('heading', { name: 'Career Interpretation' });
+    const integratedSection = integratedHeading.closest('section');
+    const conclusionHeading = screen.getByRole('heading', { name: /Integrated Career Conclusion|Career Conclusion/i });
+    const conclusionSection = conclusionHeading.closest('section');
+    const axesHeading = screen.getByText(/Career Reasoning Axes|reasoning axes/i);
+    const axesSection = axesHeading.closest('section');
+
+    expect(integratedSection).not.toBeNull();
+    expect(conclusionSection).not.toBeNull();
+    expect(axesSection).not.toBeNull();
+    expect(conclusionSection!.compareDocumentPosition(integratedSection!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(integratedSection!.compareDocumentPosition(axesSection!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('P4-07 hides the integrated section when the product projection is absent', () => {
+    render(
+      <CareerPage
+        productAnalysisState={{ status: 'READY', analysis: createProductAnalysis() }}
+      />
+    );
+    expect(screen.queryByRole('heading', { name: 'Career Interpretation' })).not.toBeInTheDocument();
+  });
+
 });
