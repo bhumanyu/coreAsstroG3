@@ -15,6 +15,8 @@ export interface CareerInterpretationInput {
   readonly currentPressure?: CareerFinalSynthesisResult['currentPressure'] | null;
   readonly accounting?: readonly CanonicalEvidenceAccounting[];
   readonly classificationConflicts?: readonly EvidenceClassificationConflict[];
+  /** Upstream canonical-source failures already isolated by the production orchestrator. */
+  readonly sourceDiagnostics?: readonly CareerInterpretationDiagnosticCode[];
 }
 export type CareerInterpretationDiagnosticCode =
   | 'P4_C11_UNAVAILABLE' | 'P4_CANONICAL_INPUT_MISSING'

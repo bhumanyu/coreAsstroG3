@@ -127,6 +127,7 @@ import {
 import {
   defaultCareerExpressionResolver
 } from './careerExpression/defaultCareerExpressionResolver';
+import { buildCareerExpressionCanonicalResult } from './careerExpression/careerExpressionCanonicalBuilder';
 import {
   adaptMechanismExpressionToLegacy
 } from './careerExpression/mechanismExpressionToLegacyAdapter';
@@ -339,9 +340,21 @@ export function interpretCareerV2(
     careerMechanismCandidates
   );
 
-  // Store mechanismExpressionResult for upstream source registry construction
-  // This is needed to collect mechanism candidate IDs and expression evidence provenance IDs
-  const canonicalMechanismExpressionResult = mechanismExpressionResult;
+  // Preserve the legacy resolver result for source-registry and compatibility consumers.
+  // This value is CareerExpressionAnalysisResult; it is not the qualification-bearing canonical C8 contract.
+  const legacyMechanismExpressionResult = mechanismExpressionResult;
+
+  // P4-06-FIX-02: build canonical C8 once. Failure is isolated from C9/C10/C11.
+  let canonicalC8Result: CareerExpressionCanonicalResult | null = null;
+  let canonicalC8ProducerFailed = false;
+  try {
+    canonicalC8Result = buildCareerExpressionCanonicalResult({
+      expressionAnalysis: mechanismExpressionResult,
+      mechanismCandidates: careerMechanismCandidates
+    });
+  } catch {
+    canonicalC8ProducerFailed = true;
+  }
 
   /**
    * PBA-07: Selected-Period Builder Wiring (API-Only Status)
@@ -350,7 +363,8 @@ export function interpretCareerV2(
    * in the production path. The following inputs are prepared for future wiring when PBA-07
    * integrates the selected-period feature:
    *
-   * - mechanismExpressionResult: CareerExpressionCanonicalResult (canonical C8 result)
+   * - mechanismExpressionResult: CareerExpressionAnalysisResult (legacy candidate analysis)
+   * - canonicalC8Result: CareerExpressionCanonicalResult | null (qualification-bearing C8 projection)
    * - careerMechanismCandidates: readonly CareerMechanismCandidate[] (from canonical foundation)
    *
    * When the selected-period builder is added to production, it should be called behind the same
@@ -805,14 +819,13 @@ export function interpretCareerV2(
   // P4-06: sibling projection only; never feeds back into C11 or downstream reasoning.
   const careerIntegratedInterpretation = buildCareerIntegratedInterpretation({
     canonicalC11: canonicalC11Result,
-    // The production resolver returns CareerExpressionAnalysisResult, not the
-    // qualification-bearing canonical C8 contract. Fail closed until its producer exists.
-    canonicalC8: null,
+    canonicalC8: canonicalC8Result,
     canonicalC9: canonicalDashaAnalysis,
     canonicalD10: canonicalD10Analysis,
     currentPressure: canonicalC11Result.currentPressure,
     accounting: canonicalEvidenceOutput.accounting,
-    classificationConflicts: canonicalEvidenceOutput.dedupTrace.flatMap(group => group.classificationConflicts ?? [])
+    classificationConflicts: canonicalEvidenceOutput.dedupTrace.flatMap(group => group.classificationConflicts ?? []),
+    sourceDiagnostics: canonicalC8ProducerFailed ? Object.freeze(['P4_CANONICAL_SOURCE_INVALID' as const]) : undefined
   });
   const canonicalManifestationMapping = mapC11Manifestations(
     canonicalC11Result,
@@ -887,7 +900,7 @@ export function interpretCareerV2(
   }
 
   // Collect mechanism candidate IDs from expression analysis
-  for (const expr of canonicalMechanismExpressionResult.expressions) {
+  for (const expr of legacyMechanismExpressionResult.expressions) {
     // sourceMechanismIds are the mechanism candidate IDs
     for (const mechanismId of expr.sourceMechanismIds) {
       upstreamSourceRegistry.add(mechanismId.replace(/:/g, '_'));
@@ -971,11 +984,11 @@ export function interpretCareerV2(
    * P2-11F Gate F: Production Wiring of Profession Engine
    *
    * After Gate D continuity validation, call the standalone profession engine.
-   * This is a downstream consumer of C8 (mechanismExpressionResult), C10 (canonicalD10Analysis),
+   * This is a downstream consumer of C8 (canonicalC8Result when available), C10 (canonicalD10Analysis),
    * and canonical evidence (evidence). It does not feed back into C11, the mapper, or buildDomainInterpretation.
    *
    * Input reuse: Uses the exact existing objects computed earlier in the production path:
-   * - expressions: mechanismExpressionResult (the real canonical C8 resolver result, not the legacy adapter output)
+   * - expressions: canonicalC8Result when available; otherwise the legacy resolver result only on producer failure
    * - mechanisms: careerMechanismCandidates (extracted from canonicalCareerFoundation.resolvedMechanisms)
    * - career10HFoundation/career10LFoundation: conditional spreads from foundation supplements
    * - careerD10CanonicalAnalysis: canonicalD10Analysis (for D10 qualification-only)
@@ -994,7 +1007,7 @@ export function interpretCareerV2(
 
   try {
     careerProfessionAnalysis = buildCareerProfessionAnalysis({
-      expressions: mechanismExpressionResult,
+      expressions: canonicalC8Result ?? mechanismExpressionResult,
       mechanisms: careerMechanismCandidates,
       ...(career10HFoundation ? { career10HFoundation } : {}),
       ...(career10LFoundation ? { career10LFoundation } : {}),
@@ -1263,14 +1276,15 @@ export function interpretCareerV2(
    * - The selected-period builder will emit qualificationBasis: 'UNAVAILABLE' instead of PROXY_DIRECTION.
    * - This preserves fail-closed semantics: canonical inputs genuinely unavailable → explicit unavailable status.
    *
-   * The canonicalExpression is always passed when mechanismCandidates is defined (empty or non-empty),
-   * since it represents the canonical C8 result from the mechanism-based resolver.
+   * canonicalExpression/canonicalExpressionAnalysis expose the validated canonical C8 projection.
+   * They remain undefined only when the canonical producer fails; the legacy resolver result remains
+   * available separately through expression and continues to drive existing C9/C10/C11 compatibility.
    */
   const internalArtifacts = Object.freeze({
     natal: canonicalNatalAnalysis,
     expression: canonicalExpressionAnalysis,
-    canonicalExpression: careerMechanismCandidates !== undefined ? canonicalMechanismExpressionResult : undefined,
-    canonicalExpressionAnalysis: careerMechanismCandidates !== undefined ? canonicalMechanismExpressionResult : undefined,
+    canonicalExpression: canonicalC8Result ?? undefined,
+    canonicalExpressionAnalysis: canonicalC8Result ?? undefined,
     mechanismCandidates: careerMechanismCandidates, // Pass through explicitly (may be empty array)
     canonicalDashaAnalysis,
     canonicalD10Analysis,
