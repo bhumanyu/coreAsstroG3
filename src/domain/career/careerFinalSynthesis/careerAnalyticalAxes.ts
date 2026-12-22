@@ -255,8 +255,7 @@ function makeActivationAxis(dasha: CareerDashaCanonicalAnalysis): CareerActivati
   return Object.freeze({
     axis: 'ACTIVATION',
     status,
-    result: hierarchy
-      ? Object.freeze({
+    result: Object.freeze({
           semanticStatus: dasha.semanticStatus,
           direction: dasha.overallDirection,
           effect: dasha.overallEffect,
@@ -276,8 +275,7 @@ function makeActivationAxis(dasha: CareerDashaCanonicalAnalysis): CareerActivati
           subordinateRefinements: hierarchy.subordinateRefinements,
           diagnosticCodes: hierarchy.diagnosticCodes,
           conditionAssessment: hierarchy?.conditionAssessment ?? 'UNAVAILABLE'
-        })
-      : null,
+        }),
     supportingEvidenceOccurrenceIds: sortedUnique(supporting),
     conflictingEvidenceOccurrenceIds: sortedUnique(conflicting),
     ruleIds: ruleIds(allRuleIds),
