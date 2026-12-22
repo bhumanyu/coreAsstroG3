@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { resolveCareerDashaSemanticStatus } from './careerDashaSemanticStatus';
+import { resolveCareerDashaSemanticStatus, type ResolveCareerDashaSemanticStatusInput } from './careerDashaSemanticStatus';
+import type { CareerDashaSemanticStatus } from './careerDashaCanonicalTypes';
 
-const base = {
+const base: ResolveCareerDashaSemanticStatusInput = {
   effect: 'ACTIVATES' as const,
   direction: 'SUPPORT' as const,
   completeness: 'FULL' as const,
@@ -10,7 +11,7 @@ const base = {
 };
 
 describe('resolveCareerDashaSemanticStatus', () => {
-  it.each([
+  const cases: readonly (readonly [ResolveCareerDashaSemanticStatusInput, CareerDashaSemanticStatus])[] = [
     [{ ...base, effect: null }, 'UNAVAILABLE'],
     [{ ...base, resolutionStatus: 'UNAVAILABLE' }, 'UNAVAILABLE'],
     [{ ...base, completeness: 'UNAVAILABLE' }, 'UNAVAILABLE'],
@@ -26,7 +27,9 @@ describe('resolveCareerDashaSemanticStatus', () => {
     [{ ...base, effect: 'ACTIVATES', direction: 'SUPPORT' }, 'SUPPORTIVE'],
     [{ ...base, effect: 'CHALLENGES', direction: 'CHALLENGE' }, 'CHALLENGING'],
     [{ ...base, effect: 'DOES_NOT_ACTIVATE', direction: 'NEUTRAL' }, 'NEUTRAL']
-  ] as const)('maps canonical state to %s', (input, expected) => {
+  ];
+
+  it.each(cases)('maps canonical state to %s', (input, expected) => {
     expect(resolveCareerDashaSemanticStatus(input)).toBe(expected);
   });
 
