@@ -339,7 +339,7 @@ describe('lifeAnalysisMapper & CW-04 View Models', () => {
     expect(screen.getByText('Speculative investments lack natal backing.')).toBeInTheDocument();
   });
 
-  it('maps career currentDashaEffect from the CW-05 guardrail result, never the legacy dashaActivation', () => {
+  it('maps career currentDashaEffect from C11, never the legacy dashaActivation', () => {
     const careerInterp: DomainInterpretation = createDomainInterpretation({
       domain: 'CAREER',
       natalPromise: createNatalPromise({ strength: 'STRONG', statement: 'Strong career promise' }),
@@ -357,6 +357,8 @@ describe('lifeAnalysisMapper & CW-04 View Models', () => {
           summary: 'CW-05 synthesis summary'
         } as any,
         canonicalCareerFinalSynthesis: {
+          dashaEffect: 'CHALLENGES',
+          finalStatus: 'MIXED',
           statement: 'Canonical C11 career statement'
         } as any
       }
@@ -376,14 +378,14 @@ describe('lifeAnalysisMapper & CW-04 View Models', () => {
     const analysis = buildLifeAnalysis([careerInterp, wealthInterp]);
     const viewModel = buildLifeAnalysisViewModel(analysis, careerInterp, wealthInterp, []);
 
-    expect(viewModel.careerDetail?.currentDashaEffect).toBe('INSUFFICIENT_DATA');
+    expect(viewModel.careerDetail?.currentDashaEffect).toBe('CHALLENGES');
     expect(viewModel.careerDetail?.currentDashaEffect).not.toBe('ACTIVATES');
     // Conclusion statement comes from the canonical synthesis, not dashaActivation.statement
-    expect(viewModel.careerDetail?.statement).toBe('Canonical C11 career statement');
+    expect(viewModel.careerDetail?.statement).toBe('Career outlook is mixed.');
     expect(viewModel.careerDetail?.statement).not.toBe('Legacy dasha activates');
   });
 
-  it('maps career currentDashaEffect to UNAVAILABLE when no CW-05 synthesis exists', () => {
+  it('maps career currentDashaEffect to UNAVAILABLE when C11 is absent', () => {
     const careerInterp: DomainInterpretation = createDomainInterpretation({
       domain: 'CAREER',
       natalPromise: createNatalPromise({ strength: 'STRONG', statement: 'Strong career promise' }),
@@ -409,6 +411,7 @@ describe('lifeAnalysisMapper & CW-04 View Models', () => {
     const analysis = buildLifeAnalysis([careerInterp, wealthInterp]);
     const viewModel = buildLifeAnalysisViewModel(analysis, careerInterp, wealthInterp, []);
 
+    expect(viewModel.careerDetail?.statement).toBeUndefined();
     expect(viewModel.careerDetail?.currentDashaEffect).toBe('UNAVAILABLE');
     expect(viewModel.careerDetail?.currentDashaEffect).not.toBe('ACTIVATES');
   });

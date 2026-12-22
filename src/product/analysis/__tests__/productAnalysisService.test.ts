@@ -77,6 +77,9 @@ describe('ProductAnalysisService (P-UI-02)', () => {
       }
     ],
     careerDetail: {
+      canonicalFinalSynthesis: {
+        finalStatus: 'SUPPORTED', natalStrength: 'STRONG', confidence: 'HIGH'
+      } as NonNullable<LifeAnalysisViewModel['careerDetail']>['canonicalFinalSynthesis'],
       status: 'STRONG',
       natalPromise: 'STRONG',
       d10Relationship: 'CONFIRMS',

@@ -200,28 +200,26 @@ export function buildLifeAnalysisViewModel(
       ? synthesizeCareerDashaHierarchy(mdCareer, adCareer, pdCareer)
       : undefined;
 
+  const c11 = careerConclusionData?.canonicalCareerFinalSynthesis;
   const careerDetail: LifeAnalysisCareerDetailViewModel = {
     natalPromise: career.natalPromise.strength,
     d10Relationship:
       careerD10Varga?.relationship ??
       careerConclusionData?.d10Relationship ??
       'UNAVAILABLE',
-    // CW-05 guardrail-resolved activation axis; the legacy CW-01
-    // interpretation.dashaActivation.effect is internal diagnostic data only
-    // and must not reach the user-facing badge.
-    currentDashaEffect:
-      careerConclusionData?.careerFinalSynthesis?.activationStatus ??
-      'UNAVAILABLE',
+    currentDashaEffect: c11?.dashaEffect ?? 'UNAVAILABLE',
     currentTransitEffect: career.transitTrigger.effect,
     currentActivation: careerConclusionData?.currentActivation,
     currentPressure: careerConclusionData?.currentPressure,
     dominantManifestations: careerConclusionData?.dominantManifestations,
-    headline: careerConclusionData?.headline,
-    // Canonical C11 statement is authoritative for Career conclusions; the
-    // legacy dashaActivation.statement is never a conclusion source.
-    statement:
-      careerConclusionData?.canonicalCareerFinalSynthesis?.statement ??
-      career.conclusion.statement,
+    // C11's raw statement is a diagnostic trace. Keep it on canonicalFinalSynthesis.
+    headline: c11 && careerConclusionData?.headline !== c11.statement
+      ? careerConclusionData?.headline : undefined,
+    statement: c11?.finalStatus === 'INSUFFICIENT_DATA'
+      ? 'There is insufficient data to assess the career outlook.'
+      : c11?.finalStatus
+        ? `Career outlook is ${c11.finalStatus.toLowerCase().replaceAll('_', ' ')}.`
+        : undefined,
     timing: careerTiming,
     currentTimingEffect: deriveCareerTimingEffect(careerTiming),
     manifestationSynthesis: careerConclusionData?.careerManifestationSynthesis,
