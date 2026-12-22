@@ -1,6 +1,6 @@
 import { validateCareerC11EvidenceIntegrity, type CareerC11EvidenceIntegrity } from './careerFinalSynthesis/careerC11EvidenceIntegrity';
 import {
-  accountEvidence, classificationConflicts,
+  accountEvidence, assertUniqueAccountingSourceIds, classificationConflicts,
   type CanonicalEvidenceAccounting, type EvidenceClassificationConflict
 } from '../reasoning/evidenceAccountingTypes';
 import type {
@@ -227,10 +227,17 @@ export function mapCanonicalCareerEvidence(
   // Validation result is surfaced in the output for observability
   const c11Validation = validateAgainstFinalSynthesis(sorted, input.finalSynthesis);
 
+  const accounting = Object.freeze(dedupTrace.map(group =>
+    accountEvidence(group.identityKey, group.occurrences.map(occurrence => occurrence.id))
+  ));
+  // Adapter-boundary enforcement of the CanonicalEvidenceAccounting global
+  // sourceIds uniqueness precondition: one original occurrence may be
+  // accounted to exactly one semantic identity. Overlapping aggregates must
+  // throw here, not silently double-count downstream.
+  assertUniqueAccountingSourceIds(accounting);
+
   return Object.freeze({
-    accounting: Object.freeze(dedupTrace.map(group =>
-      accountEvidence(group.identityKey, group.occurrences.map(occurrence => occurrence.id))
-    )),
+    accounting,
     evidence: Object.freeze(sorted),
     c11Validation,
     dedupTrace,
@@ -374,6 +381,17 @@ export function deduplicateCanonicalEvidence(
       polarity: e.polarity
     }));
 
+    // Classification conflicts are recorded for EVERY multi-occurrence
+    // same-identity group regardless of merge path (diagnostic-only; merge
+    // results are unchanged). Polarity is the only classification axis allowed
+    // to diverge — assertNonPolarityFieldsAgree above throws on strength and
+    // all other semantic-field disagreement, so those can never surface here
+    // as soft conflicts. Single-occurrence groups cannot conflict and emit
+    // no trace field.
+    const groupClassificationConflicts = classificationConflicts(
+      identityKey, occurrenceTrace, 'polarity', item => item.id, item => item.polarity
+    );
+
     // If MIXED split, keep both occurrences separate (don't merge)
     if (isMixedSplit) {
       group.forEach(e => result.push(e));
@@ -381,9 +399,7 @@ export function deduplicateCanonicalEvidence(
         identityKey,
         occurrences: Object.freeze(occurrenceTrace),
         merged: false,
-        classificationConflicts: classificationConflicts(
-          identityKey, occurrenceTrace, 'polarity', item => item.id, item => item.polarity
-        ),
+        classificationConflicts: groupClassificationConflicts,
         mixed: true
       });
       continue;
@@ -468,6 +484,7 @@ export function deduplicateCanonicalEvidence(
       identityKey,
       occurrences: Object.freeze(occurrenceTrace),
       merged: true,
+      classificationConflicts: groupClassificationConflicts,
       mixed: false
     });
   }

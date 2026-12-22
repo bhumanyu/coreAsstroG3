@@ -1,4 +1,3 @@
-import { careerPresentation } from './careerPresentation';
 import type { DomainInterpretation } from '../../domain/interpretation';
 import {
   getCareerConclusionData,
@@ -208,13 +207,23 @@ export function buildLifeAnalysisViewModel(
       careerD10Varga?.relationship ??
       careerConclusionData?.d10Relationship ??
       'UNAVAILABLE',
+    // Dasha badge source: reads C11's synthesized `dashaEffect`, which C11
+    // derives from the canonical C9 hierarchy `overallEffect` (C11-INV-02/09).
+    // It deliberately does NOT read `canonicalDashaAnalysis.overallEffect`
+    // directly: C11 is the authoritative synthesis boundary, so the badge stays
+    // consistent with the verdict it accompanies, and degrades to UNAVAILABLE
+    // when C11 is absent rather than falling back to legacy activation fields.
     currentDashaEffect: c11?.dashaEffect ?? 'UNAVAILABLE',
     currentTransitEffect: career.transitTrigger.effect,
     currentActivation: careerConclusionData?.currentActivation,
     currentPressure: careerConclusionData?.currentPressure,
     dominantManifestations: careerConclusionData?.dominantManifestations,
-    headline: c11 ? careerPresentation(careerConclusionData?.headline) : undefined,
-    statement: careerPresentation(c11?.statement),
+    // Headline/statement are owned exclusively by the C11 presentation object.
+    // The diagnostic `statement` field, `careerConclusionData.headline`, and
+    // any legacy conclusion strings are never presentation sources — canonical
+    // C11 presentation or undefined.
+    headline: c11?.presentation?.headline,
+    statement: c11?.presentation?.statement,
     timing: careerTiming,
     currentTimingEffect: deriveCareerTimingEffect(careerTiming),
     manifestationSynthesis: careerConclusionData?.careerManifestationSynthesis,

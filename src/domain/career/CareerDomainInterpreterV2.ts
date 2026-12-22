@@ -1309,7 +1309,12 @@ export function interpretCareerV2(
           .filter(expression => canonicalC11Result.strongestExpressions.includes(expression.mode))
           .map(expression => expression.mode)
       ),
-      headline: canonicalC11Result.statement,
+      // C11-owned presentation headline when available; otherwise retain the
+      // legacy prose headline already computed in conclusionData. The
+      // diagnostic `statement` field is never a presentation source.
+      ...(canonicalC11Result.presentation?.headline
+        ? { headline: canonicalC11Result.presentation.headline }
+        : {}),
       careerDashaSynthesis,
       careerTimingSynthesis,
       careerManifestationSynthesis,

@@ -2595,6 +2595,10 @@ describe('CareerDomainInterpreterV2', () => {
             timingStatus: 'CHALLENGED',
             currentPressure: 'HIGH',
             statement: 'Injected canonical C11 authority',
+            presentation: {
+              headline: 'Injected canonical C11 authority',
+              statement: 'Injected canonical C11 authority'
+            },
             expressions: Object.freeze(result.expressions.map(expression => Object.freeze({
               ...expression,
               direction: 'CHALLENGE' as const,

@@ -10,7 +10,8 @@ import type {
   CareerFinalConflict,
   CareerConfidenceCoverage,
   CareerConfidenceReason,
-  CareerConfidenceLayerCoverage
+  CareerConfidenceLayerCoverage,
+  CareerC11Presentation
 } from './careerFinalSynthesisTypes';
 import type {
   CareerStructuralDirection,
@@ -557,6 +558,102 @@ function buildStatement(
 }
 
 /**
+ * Plain-language word maps for the C11 presentation contract.
+ * Presentation prose must never contain enum tokens; these maps translate the
+ * canonical verdict vocabulary into user-facing words deterministically.
+ */
+const PRESENTATION_DIRECTION_WORDS: Readonly<Record<CareerFinalDirection, string>> = Object.freeze({
+  SUPPORT: 'supportive',
+  CHALLENGE: 'challenging',
+  CONDITIONAL: 'conditionally supportive',
+  MIXED: 'mixed',
+  NEUTRAL: 'neutral',
+  UNAVAILABLE: 'not yet assessable'
+});
+
+const PRESENTATION_STRENGTH_WORDS: Readonly<Record<CareerFinalStrength, string>> = Object.freeze({
+  VERY_STRONG: 'very strong',
+  STRONG: 'strong',
+  MODERATE: 'moderate',
+  MIXED: 'mixed',
+  WEAK: 'weak',
+  VERY_WEAK: 'very weak',
+  UNDETERMINED: 'undetermined'
+});
+
+const PRESENTATION_STATUS_WORDS: Readonly<Record<CareerFinalStatus, string>> = Object.freeze({
+  SUPPORTED: 'supported',
+  CONDITIONALLY_SUPPORTED: 'conditionally supported',
+  MIXED: 'mixed',
+  CHALLENGED: 'challenged',
+  INSUFFICIENT_DATA: 'not yet determinable from the available evidence'
+});
+
+const PRESENTATION_CONFIDENCE_WORDS: Readonly<Record<CareerFinalConfidence, string>> = Object.freeze({
+  HIGH: 'high',
+  MEDIUM: 'moderate',
+  LOW: 'low'
+});
+
+const PRESENTATION_TIMING_WORDS: Readonly<Record<CareerFinalTimingStatus, string>> = Object.freeze({
+  ACTIVE: 'currently active',
+  PARTIALLY_ACTIVE: 'partially active',
+  CHALLENGED: 'currently challenged',
+  NOT_ACTIVE: 'not currently active',
+  UNKNOWN: 'not yet determined'
+});
+
+const PRESENTATION_HEADLINE_BY_STATUS: Readonly<Record<CareerFinalStatus, string>> = Object.freeze({
+  SUPPORTED: 'Supported Career Outlook',
+  CONDITIONALLY_SUPPORTED: 'Conditional Career Outlook',
+  MIXED: 'Mixed Career Outlook',
+  CHALLENGED: 'Challenged Career Outlook',
+  INSUFFICIENT_DATA: 'Career Outlook Pending Evidence'
+});
+
+/**
+ * Build the C11-owned presentation object.
+ *
+ * Produces the only user-facing headline/statement pair in the career domain.
+ * All wording is derived deterministically from the final verdict fields via
+ * plain-language word maps — diagnostic fields (`statement`, layer
+ * directions, trace values) are never consulted, so enum vocabulary cannot
+ * leak into presentation.
+ */
+function buildPresentation(
+  finalStatus: CareerFinalStatus,
+  finalStrength: CareerFinalStrength,
+  confidence: CareerFinalConfidence,
+  natalDirection: CareerFinalDirection,
+  natalStrength: CareerFinalStrength,
+  timingStatus: CareerFinalTimingStatus
+): CareerC11Presentation {
+  const headline = finalStatus === 'SUPPORTED' &&
+    (finalStrength === 'VERY_STRONG' || finalStrength === 'STRONG')
+    ? 'Strong Career Outlook'
+    : PRESENTATION_HEADLINE_BY_STATUS[finalStatus];
+
+  const parts: string[] = [];
+  if (finalStatus === 'INSUFFICIENT_DATA') {
+    parts.push('The available evidence is not sufficient for a definitive career assessment.');
+  } else {
+    parts.push(
+      `Natal career indicators are ${PRESENTATION_DIRECTION_WORDS[natalDirection]} ` +
+      `with ${PRESENTATION_STRENGTH_WORDS[natalStrength]} strength.`
+    );
+    parts.push(
+      `The overall career assessment is ${PRESENTATION_STATUS_WORDS[finalStatus]} ` +
+      `with ${PRESENTATION_CONFIDENCE_WORDS[confidence]} confidence.`
+    );
+  }
+  if (timingStatus !== 'UNKNOWN') {
+    parts.push(`Current timing is ${PRESENTATION_TIMING_WORDS[timingStatus]}.`);
+  }
+
+  return Object.freeze({ headline, statement: parts.join(' ') });
+}
+
+/**
  * C11 Final Synthesis Implementation
  *
  * Canonical Career Final Synthesis (C11) implementation.
@@ -685,7 +782,7 @@ export function synthesizeCareerFinal(
   // Build evidence trace (C11-INV-06: Evidence traceability)
   const evidenceTrace = buildEvidenceTrace(evidenceIntegrity.referencedIdentities, sourceIds, ruleIds);
 
-  // Build statement
+  // Build statement (diagnostic trace) and the C11-owned presentation object
   const statement = buildStatement(
     finalStatus,
     finalDirection,
@@ -694,6 +791,15 @@ export function synthesizeCareerFinal(
     mappedNatalDirection,
     mappedNatalStrength,
     mappedDashaDirection,
+    timingStatus
+  );
+
+  const presentation = buildPresentation(
+    finalStatus,
+    finalStrength,
+    confidence,
+    mappedNatalDirection,
+    mappedNatalStrength,
     timingStatus
   );
 
@@ -728,6 +834,7 @@ export function synthesizeCareerFinal(
     ruleIds: evidenceTrace.ruleIds,
     evidenceTrace,
     evidenceIntegrity,
+    presentation,
     statement,
     contradictoryDashaEvidence: [] // Filled in by integration adapter from mapper diagnostics
   });

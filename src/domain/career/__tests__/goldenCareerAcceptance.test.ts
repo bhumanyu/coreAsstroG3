@@ -1752,7 +1752,11 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
           confidence: 'LOW',
           natalDirection: 'CHALLENGE',
           natalStrength: 'VERY_WEAK',
-          statement: 'Injected canonical C11 authority'
+          statement: 'Injected canonical C11 authority',
+          presentation: {
+            headline: 'Injected canonical C11 authority',
+            statement: 'Injected canonical C11 authority'
+          }
         });
       });
 
