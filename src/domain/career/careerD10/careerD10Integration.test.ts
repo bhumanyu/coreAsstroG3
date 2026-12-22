@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  resolveCanonicalRelationship,
   buildCareerD10Analysis,
   buildD10EvidenceIdentityKey,
   buildCanonicalOccurrences,
@@ -2280,5 +2281,18 @@ describe('B03-PR4 4D: Evidence identity, dedup, and conflict semantics', () => {
     const conflicts = buildD10Conflicts(buildCanonicalOccurrences([mixB, mixA2, mixB2, mixA], result));
     expect(conflicts).toHaveLength(2);
     expect(conflicts[0].identityKey.localeCompare(conflicts[1].identityKey)).toBeLessThanOrEqual(0);
+  });
+});
+
+describe('P3-05 proposed effect-to-relationship regressions', () => {
+  it.each([
+    ['WEAKENS', 'MODIFIES'],
+    ['REINFORCES', 'REINFORCES'],
+    ['QUALIFIES', 'QUALIFIES'],
+    ['CONFLICTS', 'CONFLICTS'],
+    ['INSUFFICIENT_DATA', 'PRESERVES'],
+    ['UNAVAILABLE', 'UNAVAILABLE']
+  ] as const)('maps %s to %s', (effect, relationship) => {
+    expect(resolveCanonicalRelationship(effect)).toBe(relationship);
   });
 });

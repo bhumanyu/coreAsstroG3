@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { mapSelectedPeriodSynthesis, mapDashaPeriodOptions } from './productAnalysisMapper';
+import { mapD10Relationship, mapSelectedPeriodSynthesis, mapDashaPeriodOptions } from './productAnalysisMapper';
 import type { SelectedPeriodSynthesisValue } from '../../domain/synthesis/selectedPeriodSynthesis';
 
 describe('mapSelectedPeriodSynthesis (PBA-07)', () => {
@@ -527,4 +527,9 @@ describe('mapDashaPeriodOptions (Finding 4: shared interval validation)', () => 
     // The mapper should return UNKNOWN for inverted intervals (not PAST/CURRENT/FUTURE)
     expect(result.mahadashas[0].temporalRelation).toBe('UNKNOWN');
   });
+});
+
+it('P3-05 proposed product regression accepts the D10 relationship only', () => {
+  expect(mapD10Relationship('MODIFIES')).toBe('MODIFIES');
+  expect(mapD10Relationship('WEAKENS')).toBe('UNAVAILABLE');
 });

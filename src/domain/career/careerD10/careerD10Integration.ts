@@ -290,7 +290,7 @@ export function buildCareerD10Context(
  * - INSUFFICIENT_DATA → PRESERVES
  * - UNAVAILABLE/default → UNAVAILABLE
  */
-function resolveCanonicalRelationship(
+export function resolveCanonicalRelationship(
   effect: CareerD10QualificationEffect
 ): 'REINFORCES' | 'QUALIFIES' | 'MODIFIES' | 'CONFLICTS' | 'PRESERVES' | 'UNAVAILABLE' {
   switch (effect) {

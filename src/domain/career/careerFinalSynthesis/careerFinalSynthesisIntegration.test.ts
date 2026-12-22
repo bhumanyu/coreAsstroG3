@@ -1913,3 +1913,13 @@ describe('B03-PR4 4F: C11 D1-authority hardening', () => {
     expect(result.confidenceCoverage.status).toBe('PARTIAL');
   });
 });
+
+it('P3-05 proposed C11 regression preserves WEAKENS independently of MODIFIES', () => {
+  const input = makeInput({
+    d10: { ...makeMinimalD10('CHALLENGE'), d10Effect: 'WEAKENS', relationship: 'MODIFIES' }
+  });
+  const result = buildCareerFinalAnalysis(input);
+  expect(result.d10Effect).toBe('WEAKENS');
+  expect(result.d10Direction).toBe('CHALLENGE');
+  expect(result.natalDirection).toBe(input.natal.structural.direction);
+});
