@@ -2414,6 +2414,41 @@ describe('C9 Dasha Integration', () => {
     expect(result.hierarchy?.diagnosticTrace?.expressionTrace?.analysisStatus).toBe('FAILED');
   });
 
+  it('marks each period PARTIAL but the analysis UNAVAILABLE when all expression analyses FAILED', () => {
+    const natal = makeMinimalNatal();
+    const condition: CareerPlanetaryConditionResult = {
+      planet: Planet.SATURN,
+      relevance: 'PRIMARY',
+      condition: 'STRONG',
+      dignity: 'OWN_SIGN' as any,
+      affliction: 'NONE' as any,
+      motion: 'DIRECT' as any,
+      combustion: 'NOT_COMBUST' as any,
+      positiveFactors: [],
+      negativeFactors: [],
+      relatedPlanets: [],
+      conditional: false,
+      assessment: 'FULL',
+      statement: 'Saturn is fully assessed.'
+    };
+    const result = buildCareerDashaAnalysis(makeInput({
+      expression: Object.freeze({
+        ...makeMinimalExpression(),
+        analysisStatus: 'FAILED'
+      }),
+      natal: Object.freeze({
+        ...natal,
+        condition: Object.freeze([condition])
+      })
+    }));
+
+    for (const period of [result.md, result.ad, result.pd]) {
+      expect(period.expressionAnalysisStatus).toBe('FAILED');
+      expect(period.semanticStatus).toBe('PARTIAL');
+    }
+    expect(result.semanticStatus).toBe('UNAVAILABLE');
+  });
+
   describe('Test 2: Unavailable case', () => {
     it('returns planet: undefined and overallDirection: UNAVAILABLE when no Dasha', () => {
       const input = makeInput({

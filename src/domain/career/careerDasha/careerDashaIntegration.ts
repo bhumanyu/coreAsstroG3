@@ -1917,6 +1917,10 @@ function assembleCareerDashaCanonicalAnalysis(
         ? 'FULL' as const
         : 'PARTIAL' as const;
   const expressionStatuses = [md.expressionAnalysisStatus, ad.expressionAnalysisStatus, pd.expressionAnalysisStatus];
+  // Aggregation asymmetry is intentional: a period-level 'PARTIAL' means the
+  // assessment was attempted but incomplete, while an analysis-level
+  // 'UNAVAILABLE' means no usable expression analysis exists across the full
+  // MD/AD/PD hierarchy.
   const aggregateExpressionStatus: CareerDashaExpressionAnalysisStatus =
     expressionStatuses.every(item => item === 'UNAVAILABLE' || item === 'FAILED' || item === undefined)
       ? 'UNAVAILABLE'

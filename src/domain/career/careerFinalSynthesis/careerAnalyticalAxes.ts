@@ -261,9 +261,9 @@ function makeActivationAxis(dasha: CareerDashaCanonicalAnalysis): CareerActivati
           effect: dasha.overallEffect,
           strength: dasha.overallStrength,
           dominantLevel: dasha.dominantLevel,
-          governingLevel: hierarchy.governingLevel,
-          resolutionStatus: hierarchy.resolutionStatus,
-          relationshipAssessment: hierarchy.relationshipAssessment
+          governingLevel: hierarchy?.governingLevel,
+          resolutionStatus: hierarchy?.resolutionStatus,
+          relationshipAssessment: hierarchy?.relationshipAssessment
             ? {
                 ...hierarchy.relationshipAssessment,
                 appliedRuleIds: Object.freeze([...hierarchy.relationshipAssessment.appliedRuleIds]),
@@ -271,9 +271,9 @@ function makeActivationAxis(dasha: CareerDashaCanonicalAnalysis): CareerActivati
                 diagnosticCodes: Object.freeze([...hierarchy.relationshipAssessment.diagnosticCodes])
               }
             : undefined,
-          concurrentChallenge: hierarchy.concurrentChallenge,
-          subordinateRefinements: hierarchy.subordinateRefinements,
-          diagnosticCodes: hierarchy.diagnosticCodes,
+          concurrentChallenge: hierarchy?.concurrentChallenge,
+          subordinateRefinements: hierarchy?.subordinateRefinements ?? [],
+          diagnosticCodes: hierarchy?.diagnosticCodes ?? [],
           conditionAssessment: hierarchy?.conditionAssessment ?? 'UNAVAILABLE'
         }),
     supportingEvidenceOccurrenceIds: sortedUnique(supporting),

@@ -53,16 +53,32 @@ export function resolveCareerDashaSemanticStatus(
     return 'INSUFFICIENT';
   }
 
-  if (effect === 'PARTIALLY_ACTIVATES' || direction === 'MIXED') {
-    return 'MIXED';
-  }
-  if (effect === 'ACTIVATES' || direction === 'SUPPORT') {
+  // Canonical `effect` is authoritative. `direction` is only a fallback for
+  // effect states that do not conclusively classify (e.g. unexpected runtime
+  // values outside the canonical union).
+  if (effect === 'ACTIVATES') {
     return 'SUPPORTIVE';
   }
-  if (effect === 'CHALLENGES' || direction === 'CHALLENGE') {
+  if (effect === 'CHALLENGES') {
     return 'CHALLENGING';
   }
-  if (effect === 'DOES_NOT_ACTIVATE' && direction === 'NEUTRAL') {
+  if (effect === 'PARTIALLY_ACTIVATES') {
+    return 'MIXED';
+  }
+  if (effect === 'DOES_NOT_ACTIVATE') {
+    return 'NEUTRAL';
+  }
+
+  if (direction === 'MIXED') {
+    return 'MIXED';
+  }
+  if (direction === 'SUPPORT') {
+    return 'SUPPORTIVE';
+  }
+  if (direction === 'CHALLENGE') {
+    return 'CHALLENGING';
+  }
+  if (direction === 'NEUTRAL') {
     return 'NEUTRAL';
   }
   return 'INSUFFICIENT';

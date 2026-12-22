@@ -355,6 +355,17 @@ describe('B01 independent Career analytical axes', () => {
     expect(axes.activation.result?.semanticStatus).toBe('UNAVAILABLE');
   });
 
+  it('builds the activation result without throwing when the Dasha hierarchy is absent', () => {
+    const axes = build({ dasha: dasha('SUPPORT', undefined, []) });
+
+    const result = axes.activation.result as unknown as Record<string, unknown>;
+    expect(result).not.toBeNull();
+    expect(result.semanticStatus).toBe('SUPPORTIVE');
+    expect(result.subordinateRefinements).toEqual([]);
+    expect(result.diagnosticCodes).toEqual([]);
+    expect(result.conditionAssessment).toBe('UNAVAILABLE');
+  });
+
   it('marks timing unavailable when the canonical Dasha hierarchy is absent', () => {
     const axes = build({ dasha: dasha('UNAVAILABLE', undefined, []) });
     expect(axes.timing.status).toBe('UNAVAILABLE');
