@@ -532,12 +532,10 @@ describe('CareerPage (P-UI-04)', () => {
 
     render(<CareerPage productAnalysisState={{ status: 'READY', analysis }} />);
 
-    const integratedHeading = screen.getByRole('heading', { name: 'Career Interpretation' });
-    const integratedSection = integratedHeading.closest('section');
-    const conclusionHeading = screen.getByRole('heading', { name: /Integrated Career Conclusion|Career Conclusion/i });
-    const conclusionSection = conclusionHeading.closest('section');
-    const axesHeading = screen.getByText(/Career Reasoning Axes|reasoning axes/i);
-    const axesSection = axesHeading.closest('section');
+    const integratedSection = document.getElementById('career-integrated-interpretation');
+    const conclusionHeading = document.getElementById('career-conclusion-title');
+    const conclusionSection = conclusionHeading?.closest('section') ?? null;
+    const axesSection = document.getElementById('career-risks');
 
     expect(integratedSection).not.toBeNull();
     expect(conclusionSection).not.toBeNull();
