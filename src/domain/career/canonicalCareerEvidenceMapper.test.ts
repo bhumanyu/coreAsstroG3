@@ -984,6 +984,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
         }
       };
       const dasha: CareerDashaCanonicalAnalysis = {
+        semanticStatus: 'SUPPORTIVE',
         overallEffect: 'ACTIVATES',
         overallDirection: 'SUPPORT',
         overallStrength: 'STRONG',
@@ -1065,6 +1066,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
         }
       };
       const dasha: CareerDashaCanonicalAnalysis = {
+        semanticStatus: 'SUPPORTIVE',
         overallEffect: 'ACTIVATES',
         overallDirection: 'SUPPORT',
         overallStrength: 'STRONG',
