@@ -9,7 +9,7 @@ function context(override: Partial<CareerInterpretationContext> = {}): CareerInt
       finalStatus: 'SUPPORTED', finalDirection: 'SUPPORT', finalStrength: 'STRONG',
       confidence: 'HIGH', natalDirection: 'SUPPORT', natalStrength: 'STRONG',
       timingStatus: 'ACTIVE', currentPressure: 'LOW', evidenceIds: ['NATAL:1']
-    } as CareerInterpretationContext['canonicalConclusion'],
+    } as unknown as CareerInterpretationContext['canonicalConclusion'],
     foundation: { natalDirection: 'SUPPORT', natalStrength: 'STRONG' },
     expression: null, activation: null, d10: null, transit: 'LOW',
     evidenceReferences: [{ identityKey: 'NATAL:1', sourceIds: ['OCC:1'], occurrenceCount: 1 }],
