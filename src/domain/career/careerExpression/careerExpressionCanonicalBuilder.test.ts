@@ -91,6 +91,7 @@ function qualifiedFixture(
 
 describe('P4-06-FIX-02 canonical C8 qualification matrix', () => {
   it('C8Q-001 — no unaudited authority is shipped as a qualified rule', () => {
+    expect(Object.isFrozen(CAREER_EXPRESSION_QUALIFICATION_RULES)).toBe(true);
     expect(Object.keys(CAREER_EXPRESSION_QUALIFICATION_RULES)).toEqual([]);
     expect(built().expressions[0]?.qualificationStatus).toBe('CANDIDATE');
   });
