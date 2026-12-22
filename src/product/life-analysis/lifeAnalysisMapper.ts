@@ -43,6 +43,7 @@ import {
   buildWealthWhyExperience
 } from './lifeAnalysisWhy';
 import { deepFreeze } from '../../ai/context/deepFreeze';
+import { projectCareerIntegratedInterpretation } from '../analysis/careerIntegratedInterpretationViewModel';
 
 const WEALTH_DASHA_AGGREGATE_DIMENSIONS = [
   'ACCUMULATION',
@@ -201,7 +202,11 @@ export function buildLifeAnalysisViewModel(
       : undefined;
 
   const c11 = careerConclusionData?.canonicalCareerFinalSynthesis;
+  const integratedInterpretation = projectCareerIntegratedInterpretation(
+    careerConclusionData?.careerIntegratedInterpretation
+  );
   const careerDetail: LifeAnalysisCareerDetailViewModel = {
+    ...(integratedInterpretation ? { integratedInterpretation } : {}),
     natalPromise: career.natalPromise.strength,
     d10Relationship:
       careerD10Varga?.relationship ??
