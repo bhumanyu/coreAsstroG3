@@ -1,0 +1,5 @@
+# Horoscope and chart functionality
+Purpose: generate shared chart facts from birth details for chart display and downstream interpretation. Input: date/time, coordinates and timezone (BirthDetails in src/types.ts). Place search is optional; manual coordinates/timezone are supported.
+Flow: BirthFormModal -> AppController.analyze -> src/product/analysis/productAnalysisService.ts -> await Swiss adapter readiness -> src/engine/astroEngine.ts calculateHoroscope. Compose planetary positions, sign/house/nakshatra math, dignity/condition, lordship, divisional charts, yogas, drishti, strength, natal analysis and Vimshottari. Output Horoscope feeds domains, charts and report. Inspect actual calculation modules before changing conventions; do not infer active rules from exports.
+Tests: src/engine/validation/calculationValidation.test.ts, src/engine/dasha/vimshottari.test.ts, product service tests, birth form tests. Run npm run test:calculation-validation and relevant temporal tests. Independent validity and every helper's reachability are not established.
+KB: calculation-dependency-map.md, business-logic-catalog.md, feature-to-code-map.md.
