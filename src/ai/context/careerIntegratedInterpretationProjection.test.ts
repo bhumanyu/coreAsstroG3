@@ -22,22 +22,22 @@ function integrated(
     relationships: Object.freeze([]),
     claims: Object.freeze([Object.freeze({
       id: 'CLAIM_1',
-      kind: 'EXPRESSION',
-      status: 'PARTIAL',
+      kind: 'EXPRESSION' as const,
+      status: 'PARTIAL' as const,
       statementCode: 'EXPRESSION_PARTIAL',
-      canonicalSourceReferences: Object.freeze([Object.freeze({ source: 'C8', field: 'expressions' })]),
+      canonicalSourceReferences: Object.freeze([Object.freeze({ source: 'C8' as const, field: 'expressions' })]),
       evidenceIdentityKeys: Object.freeze(['EVIDENCE:1', 'EVIDENCE:2']),
       occurrenceIds: Object.freeze(['OCC:1']),
       relationshipIds: Object.freeze(['REL:1']),
-      limitationCodes: Object.freeze(['EXPRESSION_ASSESSMENT_INCOMPLETE']),
+      limitationCodes: Object.freeze(['EXPRESSION_ASSESSMENT_INCOMPLETE' as const]),
       parameters: Object.freeze({ qualificationStatus: 'CANDIDATE', count: 1, available: true })
     })]),
     evidenceReferences: Object.freeze([]),
     limitations: Object.freeze([Object.freeze({
-      code: 'EXPRESSION_ASSESSMENT_INCOMPLETE',
-      affectedAssessment: 'C8',
-      explanationCode: 'EXPRESSION_ASSESSMENT_INCOMPLETE',
-      canonicalSourceReferences: Object.freeze([Object.freeze({ source: 'C8', field: 'expressions' })]),
+      code: 'EXPRESSION_ASSESSMENT_INCOMPLETE' as const,
+      affectedAssessment: 'C8' as const,
+      explanationCode: 'EXPRESSION_ASSESSMENT_INCOMPLETE' as const,
+      canonicalSourceReferences: Object.freeze([Object.freeze({ source: 'C8' as const, field: 'expressions' })]),
       evidenceIdentityKeys: Object.freeze(['EVIDENCE:1']),
       preventsClaims: Object.freeze(['CLAIM_1'])
     })]),
@@ -47,15 +47,15 @@ function integrated(
       sections: Object.freeze([Object.freeze({
         sectionId: 'expression',
         title: 'Career Expression',
-        status: 'PARTIAL',
+        status: 'PARTIAL' as const,
         paragraphs: Object.freeze(['Candidate expression only.']),
         claimIds: Object.freeze(['CLAIM_1']),
-        limitationCodes: Object.freeze(['EXPRESSION_ASSESSMENT_INCOMPLETE'])
+        limitationCodes: Object.freeze(['EXPRESSION_ASSESSMENT_INCOMPLETE' as const])
       })]),
       overallExplanation: 'C11 remains authoritative.',
       limitations: Object.freeze(['Expression qualification is incomplete.'])
     }),
-    diagnostics: Object.freeze(['P4_EXPRESSION_INCOMPLETE']),
+    diagnostics: Object.freeze(['P4_EXPRESSION_INCOMPLETE' as const]),
     ...overrides
   });
 }
@@ -114,7 +114,7 @@ describe('P4-07 AI integrated Career projection', () => {
     const source = integrated({
       claims: Object.freeze([Object.freeze({
         ...integrated().claims[0],
-        status: 'UNAVAILABLE'
+        status: 'UNAVAILABLE' as const
       })])
     });
     expect(projectCareerIntegratedInterpretation(interpretation(source))?.claims[0].status)
@@ -134,8 +134,19 @@ describe('P4-07 AI integrated Career projection', () => {
       projected,
       new Map<string, unknown>([['EVIDENCE:1', {}]])
     );
-    expect(classified.claims[0].evidenceResolution).toBe('PARTIAL');
+    expect(classified.claims[0].aiContextReferenceResolution).toBe('PARTIAL');
     expect(classified.claims[0].unresolvedEvidenceIdentityKeys).toEqual(['EVIDENCE:2']);
+  });
+
+  it('P4AI-017 keeps claim identity keys absent from the AI evidence map in unresolvedEvidenceIdentityKeys', () => {
+    const projected = projectCareerIntegratedInterpretation(interpretation(integrated()))!;
+    const classified = classifyCareerIntegratedInterpretationEvidence(
+      projected,
+      new Map<string, unknown>()
+    );
+    expect(classified.claims[0].aiContextReferenceResolution).toBe('UNRESOLVED');
+    expect(classified.claims[0].unresolvedEvidenceIdentityKeys)
+      .toEqual(['EVIDENCE:1', 'EVIDENCE:2']);
   });
 
   it('P4AI-011 is deterministic across repeated projection', () => {

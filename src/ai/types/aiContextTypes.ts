@@ -622,7 +622,13 @@ export interface AiCareerIntegratedInterpretationSection {
   readonly limitationCodes: readonly string[];
 }
 
-export type AiCareerClaimEvidenceResolution =
+/**
+ * Resolution of a claim's evidenceIdentityKeys against the AI context
+ * evidence lookup map only. This classifies lookup hit/miss for prompt
+ * traceability; it is NOT a canonical validity verdict — canonical claim
+ * validity is owned by Phase 3 evidence accounting.
+ */
+export type AiCareerClaimContextReferenceResolution =
   | 'UNASSESSED'
   | 'RESOLVED'
   | 'PARTIAL'
@@ -639,7 +645,12 @@ export interface AiCareerIntegratedInterpretationClaim {
   readonly relationshipIds: readonly string[];
   readonly limitationCodes: readonly string[];
   readonly parameters: Readonly<Record<string, string | number | boolean>>;
-  readonly evidenceResolution: AiCareerClaimEvidenceResolution;
+  /**
+   * AI-context reference resolution only: whether each evidenceIdentityKey
+   * was found in the AI evidence lookup map. Canonical claim validity is
+   * owned by Phase 3 evidence accounting, not by this field.
+   */
+  readonly aiContextReferenceResolution: AiCareerClaimContextReferenceResolution;
   readonly unresolvedEvidenceIdentityKeys: readonly string[];
 }
 

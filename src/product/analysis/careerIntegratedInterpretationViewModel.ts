@@ -3,16 +3,39 @@ import type {
   ClaimKind,
   ClaimStatus,
   InterpretationAvailability,
+  InterpretationReference,
   InterpretationSource,
   LimitationCode
 } from '../../domain/career/careerInterpretation/careerInterpretationTypes';
+import type { CareerConfidenceCoverage } from '../../domain/career/careerFinalSynthesis/careerFinalSynthesisTypes';
+import type { CareerExpressionCanonicalResult } from '../../domain/career/careerExpression/careerExpressionTypes';
+import type { CareerD10CanonicalAvailability } from '../../domain/career/careerD10/careerD10CanonicalTypes';
+import type { DashaHierarchyResolutionStatus } from '../../domain/reasoning/reasoningTypes';
 
-export interface ProductCareerInterpretationSourceAvailability {
+/**
+ * Presence of each canonical P4 source, derived only from whether the
+ * canonical object exists. Presence is not a quality or validity verdict.
+ */
+export interface ProductCareerInterpretationSourcePresence {
   readonly c11: boolean;
   readonly c8: boolean;
   readonly c9: boolean;
   readonly c10: boolean;
   readonly transit: boolean;
+}
+
+/**
+ * Canonical status/coverage each source exposes on its own result object.
+ * `null` means the source is absent OR the canonical object exposes no
+ * availability/coverage field (transit is projected as the currentPressure
+ * scalar only, so it has no separate status).
+ */
+export interface ProductCareerInterpretationSourceStatus {
+  readonly c11: CareerConfidenceCoverage['status'] | null;
+  readonly c8: CareerExpressionCanonicalResult['status'] | null;
+  readonly c9: DashaHierarchyResolutionStatus | null;
+  readonly c10: CareerD10CanonicalAvailability | null;
+  readonly transit: null;
 }
 
 export interface ProductCareerInterpretationSection {
@@ -32,6 +55,10 @@ export interface ProductCareerInterpretationClaim {
   readonly statementCode: string;
   readonly sourceAssessments: readonly InterpretationSource[];
   readonly limitationCodes: readonly LimitationCode[];
+  readonly canonicalSourceReferences: readonly InterpretationReference[];
+  readonly evidenceIdentityKeys: readonly string[];
+  readonly occurrenceIds: readonly string[];
+  readonly relationshipIds: readonly string[];
   readonly evidenceReferenceCount: number;
   readonly relationshipCount: number;
 }
@@ -52,7 +79,8 @@ export interface ProductCareerIntegratedInterpretation {
   readonly claims: readonly ProductCareerInterpretationClaim[];
   readonly limitations: readonly ProductCareerInterpretationLimitation[];
   readonly diagnostics: readonly string[];
-  readonly sourceAvailability: ProductCareerInterpretationSourceAvailability;
+  readonly sourcePresent: ProductCareerInterpretationSourcePresence;
+  readonly sourceStatus: ProductCareerInterpretationSourceStatus;
 }
 
 function sortedSources(
@@ -91,7 +119,13 @@ export function projectCareerIntegratedInterpretation(
       kind: claim.kind,
       status: claim.status,
       statementCode: claim.statementCode,
+      canonicalSourceReferences: Object.freeze(
+        claim.canonicalSourceReferences.map(reference => Object.freeze({ ...reference }))
+      ),
       sourceAssessments: sortedSources(claim.canonicalSourceReferences),
+      evidenceIdentityKeys: Object.freeze([...claim.evidenceIdentityKeys]),
+      occurrenceIds: Object.freeze([...claim.occurrenceIds]),
+      relationshipIds: Object.freeze([...claim.relationshipIds]),
       limitationCodes: Object.freeze([...claim.limitationCodes]),
       evidenceReferenceCount: claim.evidenceIdentityKeys.length,
       relationshipCount: claim.relationshipIds.length
@@ -103,12 +137,19 @@ export function projectCareerIntegratedInterpretation(
       preventsClaims: Object.freeze([...limitation.preventsClaims])
     }))),
     diagnostics: Object.freeze([...source.diagnostics]),
-    sourceAvailability: Object.freeze({
+    sourcePresent: Object.freeze({
       c11: source.canonicalConclusion !== null,
       c8: source.expression !== null,
       c9: source.activation !== null,
       c10: source.d10 !== null,
       transit: source.transit !== null
+    }),
+    sourceStatus: Object.freeze({
+      c11: source.canonicalConclusion?.confidenceCoverage.status ?? null,
+      c8: source.expression?.status ?? null,
+      c9: source.activation?.resolutionStatus ?? null,
+      c10: source.d10?.availability ?? null,
+      transit: null
     })
   });
 }

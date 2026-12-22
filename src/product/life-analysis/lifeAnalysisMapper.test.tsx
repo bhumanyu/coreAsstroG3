@@ -548,7 +548,7 @@ describe('lifeAnalysisMapper & CW-04 View Models', () => {
       vargaConfirmations: [],
       manifestations: [],
       conflicts: [],
-      conclusion: createDomainConclusion({ domain: 'WEALTH', strength: 'MODERATE', confidence: 'MEDIUM', statement: 'Wealth' })
+      conclusion: createDomainConclusion({ domain: 'WEALTH', strength: 'MODERATE', confidence: 'MODERATE', statement: 'Wealth' })
     });
     const life = buildLifeAnalysis([careerInterp, wealthInterp]);
     const viewModel = buildLifeAnalysisViewModel(life, careerInterp, wealthInterp, []);
@@ -582,7 +582,7 @@ describe('lifeAnalysisMapper & CW-04 View Models', () => {
       vargaConfirmations: [],
       manifestations: [],
       conflicts: [],
-      conclusion: createDomainConclusion({ domain: 'WEALTH', strength: 'MODERATE', confidence: 'MEDIUM', statement: 'Wealth' })
+      conclusion: createDomainConclusion({ domain: 'WEALTH', strength: 'MODERATE', confidence: 'MODERATE', statement: 'Wealth' })
     });
     const life = buildLifeAnalysis([careerInterp, wealthInterp]);
     const viewModel = buildLifeAnalysisViewModel(life, careerInterp, wealthInterp, []);
