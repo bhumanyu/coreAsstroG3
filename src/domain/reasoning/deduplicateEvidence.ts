@@ -1,3 +1,4 @@
+import { accountEvidence, type CanonicalEvidenceAccounting } from './evidenceAccountingTypes';
 import type {
   WeightedReasoningEvidence,
   ReasoningLayer,
@@ -25,8 +26,7 @@ const REASONING_LAYER_PRECEDENCE: readonly ReasoningLayer[] = [
  * Extends WeightedReasoningEvidence to track how many times the same
  * semantic fact appeared across different layers/representations.
  */
-export interface CanonicalReasoningEvidence {
-  readonly identityKey: string;
+export interface CanonicalReasoningEvidence extends CanonicalEvidenceAccounting {
   /** Deterministic representative occurrence ID; sourceIds retains every occurrence. */
   readonly representativeOccurrenceId: string;
   readonly ruleId?: string;
@@ -37,8 +37,6 @@ export interface CanonicalReasoningEvidence {
   readonly weight: number;
   readonly statement: string;
   readonly relatedEvidenceIds: readonly string[];
-  readonly occurrenceCount: number;
-  readonly sourceIds: readonly string[];
   /** Canonical root semantic identities referenced by the grouped occurrences. */
   readonly rootEvidenceIds: readonly string[];
   readonly layers: readonly ReasoningLayer[];
@@ -202,10 +200,10 @@ export function deduplicateReasoningEvidence(
     // layer = deterministically-chosen canonical layer, layers = full set of all occurrence layers
     const primaryLayer = REASONING_LAYER_PRECEDENCE.find(l => layers.has(l)) ?? group[0].layer;
 
-    const sortedSourceIds = Array.from(sourceIds).sort((a, b) => a.localeCompare(b));
+    const accounting = accountEvidence(identityKey, sourceIds);
     const canonicalItem: CanonicalReasoningEvidence = Object.freeze({
-      identityKey,
-      representativeOccurrenceId: sortedSourceIds[0],
+      ...accounting,
+      representativeOccurrenceId: accounting.sourceIds[0],
       ruleId,
       layer: primaryLayer,
       direction: mergedDirection,
@@ -214,9 +212,6 @@ export function deduplicateReasoningEvidence(
       weight: maxWeight,
       statement,
       relatedEvidenceIds: Object.freeze(Array.from(relatedEvidenceIds).sort((a, b) => a.localeCompare(b))),
-      occurrenceCount: sortedSourceIds.length,
-      // sourceIds = all distinct occurrence IDs; occurrenceCount = valid unique occurrences (duplicate IDs were rejected above).
-      sourceIds: Object.freeze(sortedSourceIds),
       rootEvidenceIds: Object.freeze(Array.from(rootEvidenceIds).sort((a, b) => a.localeCompare(b))),
       layers: Object.freeze(REASONING_LAYER_PRECEDENCE.filter(l => layers.has(l)))
     });

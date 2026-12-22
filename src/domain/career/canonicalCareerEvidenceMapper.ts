@@ -1,3 +1,4 @@
+import { accountEvidence, type CanonicalEvidenceAccounting } from '../reasoning/evidenceAccountingTypes';
 import type {
   CareerNatalAnalysis
 } from './careerNatalAnalysis';
@@ -182,6 +183,7 @@ export interface RootEvidenceValidationResult {
 }
 
 export interface CanonicalCareerEvidenceOutput {
+  readonly accounting: readonly CanonicalEvidenceAccounting[];
   readonly evidence: readonly DomainEvidence[];
   readonly c11Validation: C11ValidationResult;
   readonly dedupTrace: readonly SemanticEvidenceGroup[];
@@ -222,6 +224,9 @@ export function mapCanonicalCareerEvidence(
   const c11Validation = validateAgainstFinalSynthesis(sorted, input.finalSynthesis);
 
   return Object.freeze({
+    accounting: Object.freeze(dedupTrace.map(group =>
+      accountEvidence(group.identityKey, group.occurrences.map(occurrence => occurrence.id))
+    )),
     evidence: Object.freeze(sorted),
     c11Validation,
     dedupTrace,
