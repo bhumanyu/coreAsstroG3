@@ -23,10 +23,12 @@ import type {
   AiCareerD10DimensionCoverageFact,
   AiCareerProfessionFact,
   AiCareerProfessionCandidateFact,
-  AiCareerProfessionEvidenceFact
+  AiCareerProfessionEvidenceFact,
+  AiCareerIntegratedInterpretationFact
 } from '../types/aiContextTypes';
 import type { AiAvailability } from '../types/aiTypes';
 import { toAiConfidence } from './aiConfidence';
+import { deepFreeze } from './deepFreeze';
 
 const CAREER_FINAL_STATUSES: readonly CareerFinalStatus[] = [
   'SUPPORTED', 'CONDITIONALLY_SUPPORTED', 'MIXED', 'CHALLENGED', 'INSUFFICIENT_DATA'
@@ -502,5 +504,79 @@ export function projectCareerProfessionAnalysis(
     mappedTypes: Object.freeze([...analysis.mappedTypes]),
     missingInputs: Object.freeze([...analysis.missingInputs]),
     d10Status: aggregateD10Status
+  });
+}
+
+
+/**
+ * P4-07 AI projection. Reads only the already-produced deterministic
+ * conclusionData.careerIntegratedInterpretation and preserves its claim state.
+ */
+export function projectCareerIntegratedInterpretation(
+  interpretation?: DomainInterpretation
+): AiCareerIntegratedInterpretationFact | undefined {
+  const integrated = interpretation?.conclusionData?.careerIntegratedInterpretation;
+  if (!integrated) return undefined;
+
+  return deepFreeze({
+    availability: integrated.availability,
+    headline: integrated.narrative.headline,
+    summary: integrated.narrative.summary,
+    overallExplanation: integrated.narrative.overallExplanation,
+    sections: integrated.narrative.sections.map(section => ({
+      sectionId: section.sectionId,
+      title: section.title,
+      status: section.status,
+      ...(section.headline ? { headline: section.headline } : {}),
+      paragraphs: [...section.paragraphs],
+      claimIds: [...section.claimIds],
+      limitationCodes: [...section.limitationCodes]
+    })),
+    claims: integrated.claims.map(claim => ({
+      id: claim.id,
+      kind: claim.kind,
+      status: claim.status,
+      statementCode: claim.statementCode,
+      canonicalSources: [...new Set(claim.canonicalSourceReferences.map(ref => ref.source))].sort(),
+      evidenceIdentityKeys: [...claim.evidenceIdentityKeys],
+      occurrenceIds: [...claim.occurrenceIds],
+      relationshipIds: [...claim.relationshipIds],
+      limitationCodes: [...claim.limitationCodes],
+      parameters: { ...claim.parameters },
+      evidenceResolution: claim.evidenceIdentityKeys.length === 0 ? 'RESOLVED' as const : 'UNASSESSED' as const,
+      unresolvedEvidenceIdentityKeys: []
+    })),
+    limitations: integrated.limitations.map(limitation => ({
+      code: limitation.code,
+      affectedAssessment: limitation.affectedAssessment,
+      preventsClaims: [...limitation.preventsClaims]
+    })),
+    diagnostics: [...integrated.diagnostics]
+  });
+}
+
+/**
+ * Classify P4 claim evidence against the existing AI evidence lookup.
+ * Missing references are reported on the claim; no evidence is fabricated.
+ */
+export function classifyCareerIntegratedInterpretationEvidence(
+  fact: AiCareerIntegratedInterpretationFact,
+  evidenceLookup: ReadonlyMap<string, unknown>
+): AiCareerIntegratedInterpretationFact {
+  return deepFreeze({
+    ...fact,
+    claims: fact.claims.map(claim => {
+      const unresolved = claim.evidenceIdentityKeys.filter(id => !evidenceLookup.has(id));
+      const resolution = claim.evidenceIdentityKeys.length === 0 || unresolved.length === 0
+        ? 'RESOLVED' as const
+        : unresolved.length === claim.evidenceIdentityKeys.length
+          ? 'UNRESOLVED' as const
+          : 'PARTIAL' as const;
+      return {
+        ...claim,
+        evidenceResolution: resolution,
+        unresolvedEvidenceIdentityKeys: unresolved
+      };
+    })
   });
 }
