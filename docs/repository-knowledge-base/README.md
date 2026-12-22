@@ -19,6 +19,18 @@ This suite describes the implementation that is present in that revision. It doe
 4. [Astrology, product, and AI logic](04-domain-and-ai.md)
 5. [Operations, quality, risks, and change guide](05-operations-and-risks.md)
 
+## Implementation maps (second pass)
+
+- [Master knowledge map](REPOSITORY_KNOWLEDGE_MAP.md)
+- [Documentation gap analysis](documentation-gap-analysis.md)
+- [Feature-to-code map](feature-to-code-map.md)
+- [UI component catalog](ui-component-catalog.md) and [interaction matrix](ui-interaction-matrix.md)
+- [Business logic catalog](business-logic-catalog.md) and [calculation dependency map](calculation-dependency-map.md)
+- [Career](career-execution-flow.md), [wealth](wealth-execution-flow.md), and [Dasha](dasha-execution-flow.md) execution flows
+- [AI explanation execution flow](ai-explanation-execution-flow.md)
+- [Data-contract map](data-contract-map.md) and [module dependency map](module-dependency-map.md)
+- [Developer change-impact guide](developer-change-impact-guide.md) and [developer onboarding](developer-onboarding.md)
+
 ## Evidence boundaries
 
 - The application source is a browser React application; `workers/horoscopes` is a separately deployable Cloudflare Worker for a forecast API.
