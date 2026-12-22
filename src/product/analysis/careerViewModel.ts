@@ -203,6 +203,7 @@ export interface CareerProfessionViewModel {
 }
 
 export interface CareerViewModel {
+  readonly integratedInterpretation?: import('./careerIntegratedInterpretationViewModel').ProductCareerIntegratedInterpretation;
   readonly confidenceCompleteness: import('./productAnalysisTypes').ProductUnifiedConfidenceProjection;
   /** B01: Five orthogonal, evidence-traceable Career axes from the canonical product projection. */
   readonly analyticalAxes?: ProductCareerAnalyticalAxes;
@@ -487,6 +488,7 @@ export function selectCareerViewModel(
   })();
 
   return {
+    integratedInterpretation: career.integratedInterpretation,
     confidenceCompleteness: selectUnifiedConfidenceProjection(analysis),
     analyticalAxes: career.analyticalAxes,
     outcomeQualification: career.outcomeQualification,
