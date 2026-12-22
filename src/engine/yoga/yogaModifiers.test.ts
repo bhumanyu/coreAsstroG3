@@ -1,3 +1,4 @@
+import { calculateCombustion } from '../astroEngine';
 import { describe, it, expect } from 'vitest';
 import {
   Planet,
@@ -282,6 +283,18 @@ describe('yogaModifiers', () => {
 
     const assessment = evaluateYogaModifiers(yoga, input);
     expect(assessment.cancellationFactors).toEqual([]);
+  });
+
+  it.each([1, 8])('uses one combustion modifier for both state representations at %i degrees', separation => {
+    const state = calculateCombustion(Planet.MERCURY, separation, 0, {
+      speed: 1, stationary: false, retrograde: false
+    });
+    const mercury = { ...createDummyFact(Planet.MERCURY, 1, Sign.ARIES), state };
+    const result = evaluateYogaModifiers(createDummyYogaResult([Planet.MERCURY]), {
+      planetFacts: { [Planet.MERCURY]: mercury } as unknown as Record<Planet, PlanetFact>
+    });
+    expect(state.condition).toBe(state.combustion?.category);
+    expect(result.weakeningFactors.filter(m => m.source === 'COMBUSTION')).toHaveLength(1);
   });
 
   it('shouldDetectDignitySupportAndCombustionWeakening', () => {
