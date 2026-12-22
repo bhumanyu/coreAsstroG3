@@ -612,6 +612,54 @@ export interface AiCareerProfessionFact {
   readonly d10Status: CareerProfessionD10Status;
 }
 
+export interface AiCareerIntegratedInterpretationSection {
+  readonly sectionId: string;
+  readonly title: string;
+  readonly status: 'AVAILABLE' | 'PARTIAL' | 'UNAVAILABLE' | 'INSUFFICIENT';
+  readonly headline?: string;
+  readonly paragraphs: readonly string[];
+  readonly claimIds: readonly string[];
+  readonly limitationCodes: readonly string[];
+}
+
+export type AiCareerClaimEvidenceResolution =
+  | 'UNASSESSED'
+  | 'RESOLVED'
+  | 'PARTIAL'
+  | 'UNRESOLVED';
+
+export interface AiCareerIntegratedInterpretationClaim {
+  readonly id: string;
+  readonly kind: string;
+  readonly status: string;
+  readonly statementCode: string;
+  readonly canonicalSources: readonly string[];
+  readonly evidenceIdentityKeys: readonly string[];
+  readonly occurrenceIds: readonly string[];
+  readonly relationshipIds: readonly string[];
+  readonly limitationCodes: readonly string[];
+  readonly parameters: Readonly<Record<string, string | number | boolean>>;
+  readonly evidenceResolution: AiCareerClaimEvidenceResolution;
+  readonly unresolvedEvidenceIdentityKeys: readonly string[];
+}
+
+export interface AiCareerIntegratedInterpretationLimitation {
+  readonly code: string;
+  readonly affectedAssessment: string;
+  readonly preventsClaims: readonly string[];
+}
+
+export interface AiCareerIntegratedInterpretationFact {
+  readonly availability: 'AVAILABLE' | 'PARTIAL' | 'UNAVAILABLE' | 'INSUFFICIENT';
+  readonly headline: string;
+  readonly summary: string;
+  readonly overallExplanation: string;
+  readonly sections: readonly AiCareerIntegratedInterpretationSection[];
+  readonly claims: readonly AiCareerIntegratedInterpretationClaim[];
+  readonly limitations: readonly AiCareerIntegratedInterpretationLimitation[];
+  readonly diagnostics: readonly string[];
+}
+
 export interface CareerFact {
   readonly status:
   | 'STRONGLY_SUPPORTED'
@@ -631,6 +679,7 @@ export interface CareerFact {
   /** Compatibility shape only; canonical Career conclusions are exposed through canonicalC11. */
   readonly finalSynthesis?: CareerWealthFinalSynthesisFact;
   readonly canonicalC11?: AiCareerCanonicalC11Fact;
+  readonly integratedInterpretation?: AiCareerIntegratedInterpretationFact;
   readonly profession: AiCareerProfessionFact;
 }
 
