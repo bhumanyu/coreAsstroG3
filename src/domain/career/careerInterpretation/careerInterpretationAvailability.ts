@@ -26,8 +26,9 @@ export function assessCareerInterpretationAvailability(input: CareerInterpretati
     : c9.semanticStatus === 'INSUFFICIENT' || c9.overallEffect === 'INSUFFICIENT_DATA' ? 'INSUFFICIENT'
     : c9.semanticStatus === 'PARTIAL' || c9.overallEffect === null || c9.overallEffect === 'UNKNOWN'
       || [c9.md, c9.ad, c9.pd].some(p => p.assessment.completeness !== 'FULL') ? 'PARTIAL' : 'AVAILABLE';
-  const d10: InterpretationAvailability = !c10 || c10.availability === 'UNAVAILABLE' || c10.d10Effect === 'UNAVAILABLE' ? 'UNAVAILABLE'
+  const d10: InterpretationAvailability = !c10 ? 'UNAVAILABLE'
     : c10.d10Effect === 'INSUFFICIENT_DATA' ? 'INSUFFICIENT'
+    : c10.availability === 'UNAVAILABLE' || c10.d10Effect === 'UNAVAILABLE' ? 'UNAVAILABLE'
     : c10.expressionQualifications.some(e => e.mappingStatus === 'UNMAPPED' || e.mappingStatus === 'AMBIGUOUS'
       || (e.dimensionCoverage !== undefined && e.dimensionCoverage.resolvedIndicatorCount < e.dimensionCoverage.configuredIndicatorCount)) ? 'PARTIAL' : 'AVAILABLE';
   const transit: InterpretationAvailability = pressure == null || pressure === 'UNKNOWN' ? 'UNAVAILABLE' : 'AVAILABLE';
