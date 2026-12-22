@@ -70,6 +70,7 @@ function createDashaFixture(
     assessment: assessCareerDashaPeriod({ level: 'MD' }),
     planet: undefined,
     role: 'PRIMARY_DRIVER',
+    semanticStatus: 'INSUFFICIENT',
     effect: 'INSUFFICIENT_DATA',
     direction: 'UNAVAILABLE',
     strength: 'UNDETERMINED',
@@ -79,6 +80,7 @@ function createDashaFixture(
   };
 
   const base: CareerDashaCanonicalAnalysis = {
+    semanticStatus: 'INSUFFICIENT',
     overallEffect: 'INSUFFICIENT_DATA',
     overallDirection: 'UNAVAILABLE',
     overallStrength: 'UNDETERMINED',
@@ -107,6 +109,7 @@ function createPeriod(
     assessment: assessCareerDashaPeriod({ level }),
     planet: Planet.SUN,
     role: level === 'MD' ? 'PRIMARY_DRIVER' : level === 'AD' ? 'MODIFIER' : 'REFINEMENT',
+    semanticStatus: 'SUPPORTIVE',
     effect: 'ACTIVATES',
     direction: 'SUPPORT',
     strength: 'STRONG',
