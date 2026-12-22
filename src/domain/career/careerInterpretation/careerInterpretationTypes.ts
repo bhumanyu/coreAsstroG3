@@ -57,6 +57,11 @@ export interface InterpretationClaim {
 }
 export interface InterpretationLimitation {
   readonly code: LimitationCode;
+  readonly affectedAssessment: InterpretationSource;
+  readonly explanationCode: LimitationCode;
+  readonly canonicalSourceReferences: readonly InterpretationReference[];
+  readonly evidenceIdentityKeys: readonly string[];
+  /** Actual claim IDs, scoped to this interpretation, never free-form prose. */
   readonly preventsClaims: readonly string[];
 }
 export interface CareerIntegratedInterpretationResult {
