@@ -346,7 +346,9 @@ describe('CareerProfessionStatusSection', () => {
     render(<CareerProfessionStatusSection profession={profession} />);
 
     const candidates = screen.getByRole('list', { name: 'Profession candidates' });
-    expect(candidates).toHaveTextContent('Technology · Technical leadership (PROFESSION_TECH_PATTERN_1)');
+    expect(candidates).toHaveTextContent('Technology · Technical leadership');
+    // CR-05: the canonical candidate ID is no longer rendered in the candidate heading.
+    expect(candidates).not.toHaveTextContent('PROFESSION_TECH_PATTERN_1');
     expect(candidates).toHaveTextContent('Basis: Career expression');
     expect(candidates).toHaveTextContent('D10 status: Not provided');
     expect(candidates).toHaveTextContent('Pattern refs: PATTERN_1');
@@ -415,7 +417,9 @@ describe('CareerProfessionStatusSection', () => {
     render(<CareerProfessionStatusSection profession={profession} />);
 
     const rendered = screen.getByRole('list', { name: 'व्यवसाय उम्मीदवार' });
-    expect(rendered).toHaveTextContent('प्रौद्योगिकी · तकनीकी नेतृत्व (PROFESSION_TECH_PATTERN_1)');
+    expect(rendered).toHaveTextContent('प्रौद्योगिकी · तकनीकी नेतृत्व');
+    // CR-05: the canonical candidate ID is no longer rendered in the candidate heading.
+    expect(rendered).not.toHaveTextContent('PROFESSION_TECH_PATTERN_1');
     expect(rendered).toHaveTextContent('करियर अभिव्यक्ति');
     expect(rendered).toHaveTextContent('नेतृत्व अभिव्यक्ति');
     expect(rendered).toHaveTextContent('नेतृत्व');

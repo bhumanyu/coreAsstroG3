@@ -142,8 +142,9 @@ describe('CareerPage (P-UI-04)', () => {
     expect(within(predictiveReport).getByText('Career predictions by Dasha period')).toBeInTheDocument();
     expect(within(predictiveReport).getByText('Supportive career outlook')).toBeInTheDocument();
     expect(within(predictiveReport).queryByText('Unified vocational trajectory indicates high executive capacity.')).not.toBeInTheDocument();
-    expect(screen.getByText('Dasha analysis')).toBeInTheDocument();
-    expect(screen.getByText(/separate from the B01 Activation axis/i)).toBeInTheDocument();
+    const journey = screen.getByRole('navigation', { name: 'Guided career journey' });
+    expect(within(journey).getByRole('link', { name: /Dasha analysis/ })).toBeInTheDocument();
+    expect(within(journey).getByText(/separate from the B01 Activation axis/i)).toBeInTheDocument();
 
     // Hero
     expect(screen.getByText('Career & Professional Trajectory')).toBeInTheDocument();
@@ -328,7 +329,7 @@ describe('CareerPage (P-UI-04)', () => {
     render(<CareerPage productAnalysisState={{ status: 'READY', analysis }} />);
     const journey = screen.getByRole('navigation', { name: 'Guided career journey' });
     expect(within(journey).getByRole('link', { name: /D10 qualification/ })).toHaveTextContent('Unavailable');
-    expect(within(journey).getByRole('link', { name: /Activation & timing/ })).toHaveTextContent('Unavailable');
+    expect(within(journey).getByRole('link', { name: /Dasha analysis/ })).toHaveTextContent('Unavailable');
     expect(within(journey).getByRole('link', { name: /Candidate timeline/ })).toHaveAttribute('data-state', 'ABSENT');
     expect(within(journey).getByRole('link', { name: /Candidate timeline/ })).toHaveTextContent('Absent');
     expect(screen.getByText('B06 event timeline is unavailable. No event window is inferred by the page.')).toBeInTheDocument();
@@ -480,9 +481,10 @@ describe('CareerPage (P-UI-04)', () => {
       }
     };
     render(<CareerPage productAnalysisState={{ status: 'READY', analysis }} />);
-    expect(screen.getByText(/No event-specific or generic window is qualified/)).toBeInTheDocument();
-    expect(screen.getByText(/No generic window passed the B06 natal-linkage checks/)).toBeInTheDocument();
-    expect(screen.getByText(/These windows are indicative candidates, never guarantees/i)).toBeInTheDocument();
+    const timelineSection = screen.getByRole('region', { name: 'Career Event Timeline' });
+    expect(within(timelineSection).getByText(/No event-specific or generic window is qualified/)).toBeInTheDocument();
+    expect(within(timelineSection).getByText(/No generic window passed the B06 natal-linkage checks/)).toBeInTheDocument();
+    expect(within(timelineSection).getByText(/These windows are indicative candidates, never guarantees/i)).toBeInTheDocument();
   });
 
   it('5. Navigation to reasoning: invokes onNavigate with reasoning', () => {

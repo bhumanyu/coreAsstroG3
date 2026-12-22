@@ -40,6 +40,9 @@ function candidate(params: {
     evidenceOccurrenceIds: params.occurrenceIds ?? [],
     evidenceResolution: params.evidenceResolution ??
       ((params.occurrenceIds ?? []).length > 0 ? 'RESOLVED' : 'NOT_AVAILABLE'),
+    unresolvedExpressionEvidenceIds: [],
+    unresolvedMechanismRelationshipIds: [],
+    mechanismProvenanceResolution: 'NOT_AVAILABLE',
     semanticIdentityKeys: params.semanticIds ?? [],
     rootIdentityKeys: params.rootIds ?? [],
     evidence: [{

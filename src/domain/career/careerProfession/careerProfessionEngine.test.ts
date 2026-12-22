@@ -1630,7 +1630,7 @@ describe('Career Profession Engine (P2-10A)', () => {
       expect(result.candidates).toHaveLength(1);
       expect(result.candidates[0].evidenceOccurrenceIds).toEqual([]);
       expect(result.candidates[0].domainEvidenceIds).toEqual([]);
-      expect(result.diagnostics).toContain('PROFESSION_UNRESOLVED_SOURCE_REFERENCES');
+      expect(result.diagnostics).toContain('PROFESSION_UNRESOLVED_EXPRESSION_EVIDENCE');
       expect(result.diagnostics).toContain('PROFESSION_ZERO_EVIDENCE_CANDIDATES');
       expect(result.stageCounts?.rankingEligibleCandidates).toBe(0);
       expect(result.ranking?.rankedCandidates).toEqual([]);
@@ -1700,7 +1700,7 @@ describe('Career Profession Engine (P2-10A)', () => {
       expect(candidate.semanticIdentityKeys).toEqual(['SEM_CHALLENGE', 'SEM_SUPPORT']);
       expect(candidate.rootIdentityKeys).toEqual(['ROOT_A']);
       expect(result.diagnostics ?? []).not.toContain('PROFESSION_ZERO_EVIDENCE_CANDIDATES');
-      expect(result.diagnostics ?? []).not.toContain('PROFESSION_UNRESOLVED_SOURCE_REFERENCES');
+      expect(result.diagnostics ?? []).not.toContain('PROFESSION_UNRESOLVED_EXPRESSION_EVIDENCE');
     });
 
     it('does not promote a CANDIDATE expression via evidence linkage', () => {
@@ -1935,34 +1935,42 @@ describe('Career Profession Engine (P2-10A)', () => {
     });
 
     it('keeps a candidate RESOLVED when only relationshipIds are unresolvable', () => {
-      const mechanism = withMechanismRelationshipIds(
+      // Mechanism provenance is only resolved for candidates built from
+      // mechanism-composite rules; expression-basis rules never consume
+      // mechanism.provenance.relationshipIds (status stays NOT_AVAILABLE).
+      const innovationMechanism = createMockMechanismCandidate('INNOVATION', 'PATTERN_1');
+      const authorityMechanism = withMechanismRelationshipIds(
         createMockMechanismCandidate('AUTHORITY', 'PATTERN_1'),
         ['UNRESOLVED_RELATIONSHIP']
       );
-      const expression = withExpressionEvidenceIds(
-        createMockExpressionCandidate('AUTHORITY_EXPRESSION', 'PATTERN_1', [mechanism.candidateId]),
-        ['HIT']
+      const expression = createMockQualifiedExpressionCandidate(
+        'INNOVATION_WORK',
+        'PATTERN_1',
+        [innovationMechanism.candidateId, authorityMechanism.candidateId]
       );
 
       const result = buildCareerProfessionAnalysis({
         expressions: createMockExpressionAnalysisResult([expression]),
-        mechanisms: [mechanism],
+        mechanisms: [innovationMechanism, authorityMechanism],
         career10HFoundation: createMock10HFoundation(),
         career10LFoundation: createMock10LFoundation(),
         domainEvidence: [createDomainEvidence({
-          id: 'HIT',
+          id: 'EVID1',
           sourceType: 'STRUCTURAL',
           polarity: 'NEUTRAL'
         })],
         natalPromiseDirection: 'SUPPORT'
       });
 
-      expect(result.candidates).toHaveLength(1);
-      expect(result.candidates[0].evidenceResolution).toBe('RESOLVED');
-      expect(result.candidates[0].evidenceResolution).not.toBe('PARTIAL');
-      expect(result.candidates[0].mechanismProvenanceResolution).toBe('UNRESOLVED');
-      expect(result.candidates[0].unresolvedExpressionEvidenceIds).toEqual([]);
-      expect(result.candidates[0].unresolvedMechanismRelationshipIds).toEqual(['UNRESOLVED_RELATIONSHIP']);
+      const candidate = result.candidates.find(
+        c => c.ruleId === 'RULE_PROFESSION_TECHNICAL_LEADERSHIP'
+      );
+      expect(candidate).toBeDefined();
+      expect(candidate!.evidenceResolution).toBe('RESOLVED');
+      expect(candidate!.evidenceResolution).not.toBe('PARTIAL');
+      expect(candidate!.mechanismProvenanceResolution).toBe('UNRESOLVED');
+      expect(candidate!.unresolvedExpressionEvidenceIds).toEqual([]);
+      expect(candidate!.unresolvedMechanismRelationshipIds).toEqual(['UNRESOLVED_RELATIONSHIP']);
       expect(result.diagnostics).toContain('PROFESSION_UNRESOLVED_MECHANISM_PROVENANCE');
       expect(result.diagnostics).not.toContain('PROFESSION_UNRESOLVED_EXPRESSION_EVIDENCE');
       expect(result.diagnostics).not.toContain('PROFESSION_ZERO_EVIDENCE_CANDIDATES');
