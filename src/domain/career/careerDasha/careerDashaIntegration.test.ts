@@ -908,6 +908,8 @@ describe('C9 Dasha Integration', () => {
       expect(candidateActivation.diagnostics).toContain('C9_EXPRESSION_CANDIDATE_ONLY');
       expect(baselineActivation.diagnostics).not.toContain('C9_EXPRESSION_CANDIDATE_ONLY');
       expect(candidateActivation.effect).toBe(baselineActivation.effect);
+      expect(candidateResult.semanticStatus).toBe(noQualificationProvenance.semanticStatus);
+      expect(candidateResult.md.semanticStatus).toBe(noQualificationProvenance.md.semanticStatus);
       expect(candidateActivation.direction).toBe(baselineActivation.direction);
       expect(candidateActivation.strength).toBe(baselineActivation.strength);
       expect(candidateActivation.activationEligibility).toBe(

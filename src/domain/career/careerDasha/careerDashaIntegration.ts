@@ -36,6 +36,7 @@ import type {
   CareerDashaEvidencePeriodIdentityScope
 } from './careerDashaCanonicalTypes';
 import { assessCareerDashaPeriod } from './careerDashaPeriodAssessment';
+import { resolveCareerDashaSemanticStatus } from './careerDashaSemanticStatus';
 import type { CareerDashaPeriodAssessment } from './careerDashaPeriodAssessment';
 
 import type {
@@ -1188,6 +1189,13 @@ function buildCanonicalPeriod(
   return Object.freeze({
     level,
     assessment,
+    semanticStatus: resolveCareerDashaSemanticStatus({
+      effect: activation.effect as CareerDashaCanonicalEffect,
+      direction: mapActivationDirection(activation.direction),
+      completeness: assessment.completeness,
+      resolutionStatus: 'RESOLVED',
+      expressionAnalysisStatus: activation.expressionAnalysisStatus
+    }),
     ...(activation.periodId !== undefined ? { periodId: activation.periodId } : {}),
     ...(activation.parentPeriodId !== undefined
       ? { parentPeriodId: activation.parentPeriodId }
@@ -1205,7 +1213,13 @@ function buildCanonicalPeriod(
     expressionEvidenceCount: activation.expressionEvidenceCount,
     evidenceBasis: activation.evidenceBasis,
     expressionAnalysisStatus: activation.expressionAnalysisStatus,
-    diagnostics: activation.diagnostics,
+    diagnostics: Object.freeze(Array.from(new Set([
+      ...(activation.diagnostics ?? []),
+      ...(assessment.completeness === 'PARTIAL' ? ['C9_SEMANTIC_PARTIAL_COVERAGE' as const] : []),
+      ...(assessment.sourceCoverage.expression === 'UNAVAILABLE'
+        ? ['C9_SEMANTIC_REQUIRED_ANALYSIS_UNAVAILABLE' as const]
+        : [])
+    ]))),
     ...(reason !== undefined ? { reason } : {})
   });
 }
@@ -1778,6 +1792,7 @@ function createUnavailableCareerDashaAnalysis(
   return Object.freeze({
     ...(reportIdentityValidation ? { reportIdentityValidation } : {}),
     overallEffect: null,
+    semanticStatus: 'UNAVAILABLE',
     overallDirection: 'UNAVAILABLE',
     overallStrength: 'UNDETERMINED',
     dominantLevel: 'NONE',
@@ -1788,6 +1803,7 @@ function createUnavailableCareerDashaAnalysis(
     md: Object.freeze({
       level: 'MD',
       assessment: unavailableAssessment('MD'),
+      semanticStatus: 'UNAVAILABLE',
       planet: undefined,
       role: 'PRIMARY_DRIVER',
       effect: 'INSUFFICIENT_DATA',
@@ -1805,6 +1821,7 @@ function createUnavailableCareerDashaAnalysis(
     ad: Object.freeze({
       level: 'AD',
       assessment: unavailableAssessment('AD'),
+      semanticStatus: 'UNAVAILABLE',
       planet: undefined,
       role: 'MODIFIER',
       effect: 'INSUFFICIENT_DATA',
@@ -1822,6 +1839,7 @@ function createUnavailableCareerDashaAnalysis(
     pd: Object.freeze({
       level: 'PD',
       assessment: unavailableAssessment('PD'),
+      semanticStatus: 'UNAVAILABLE',
       planet: undefined,
       role: 'REFINEMENT',
       effect: 'INSUFFICIENT_DATA',
@@ -1891,6 +1909,21 @@ function assembleCareerDashaCanonicalAnalysis(
     getAssessment('PD', hierarchy.pd)
   );
 
+  const periodAssessments = [md.assessment, ad.assessment, pd.assessment];
+  const aggregateCompleteness =
+    periodAssessments.every(item => item.completeness === 'UNAVAILABLE')
+      ? 'UNAVAILABLE' as const
+      : periodAssessments.every(item => item.completeness === 'FULL')
+        ? 'FULL' as const
+        : 'PARTIAL' as const;
+  const expressionStatuses = [md.expressionAnalysisStatus, ad.expressionAnalysisStatus, pd.expressionAnalysisStatus];
+  const aggregateExpressionStatus: CareerDashaExpressionAnalysisStatus =
+    expressionStatuses.every(item => item === 'UNAVAILABLE' || item === 'FAILED' || item === undefined)
+      ? 'UNAVAILABLE'
+      : expressionStatuses.some(item => item === 'PARTIAL' || item === 'FAILED' || item === 'UNAVAILABLE')
+        ? 'PARTIAL'
+        : 'EXECUTED';
+
   // Build canonical evidence
   const evidence = buildCanonicalEvidence(hierarchy, natal);
 
@@ -1941,6 +1974,13 @@ function assembleCareerDashaCanonicalAnalysis(
   return Object.freeze({
     ...(reportIdentityValidation ? { reportIdentityValidation } : {}),
     overallEffect: hierarchy.overallEffect,
+    semanticStatus: resolveCareerDashaSemanticStatus({
+      effect: hierarchy.overallEffect,
+      direction: mapOverallDirectionFromEffect(hierarchy.overallEffect),
+      completeness: aggregateCompleteness,
+      resolutionStatus: hierarchy.resolutionStatus,
+      expressionAnalysisStatus: aggregateExpressionStatus
+    }),
     overallDirection: mapOverallDirectionFromEffect(hierarchy.overallEffect),
     overallStrength: mapActivationStrength(hierarchy.overallStrength),
     dominantLevel: hierarchy.dominantLevel,
@@ -1949,7 +1989,11 @@ function assembleCareerDashaCanonicalAnalysis(
     relationshipAssessment: hierarchy.relationshipAssessment,
     concurrentChallenge: hierarchy.concurrentChallenge,
     subordinateRefinements: hierarchy.subordinateRefinements,
-    diagnosticCodes: hierarchy.diagnosticCodes,
+    diagnosticCodes: Object.freeze(Array.from(new Set([
+      ...(hierarchy.diagnosticCodes ?? []),
+      ...(aggregateCompleteness === 'PARTIAL' ? ['C9_SEMANTIC_PARTIAL_COVERAGE'] : []),
+      ...(aggregateExpressionStatus === 'UNAVAILABLE' ? ['C9_SEMANTIC_REQUIRED_ANALYSIS_UNAVAILABLE'] : [])
+    ]))),
     md,
     ad,
     pd,

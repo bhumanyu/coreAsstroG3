@@ -74,6 +74,15 @@ function dasha(
   overallEffect?: CareerDashaCanonicalAnalysis['overallEffect']
 ): CareerDashaCanonicalAnalysis {
   return {
+    semanticStatus: direction === 'CHALLENGE'
+      ? 'CHALLENGING'
+      : direction === 'NEUTRAL'
+        ? 'NEUTRAL'
+        : direction === 'MIXED'
+          ? 'MIXED'
+          : direction === 'UNAVAILABLE'
+            ? 'UNAVAILABLE'
+            : 'SUPPORTIVE',
     overallEffect: overallEffect ?? (direction === 'CHALLENGE' ? 'CHALLENGES' : 'ACTIVATES'),
     overallDirection: direction,
     overallStrength,
@@ -172,6 +181,12 @@ function build(
 }
 
 describe('B01 independent Career analytical axes', () => {
+  it('passes the canonical C9 semantic status through B01 without recomputing it', () => {
+    const canonical = dasha('NEUTRAL', hierarchy(), undefined, 'STRONG', 'DOES_NOT_ACTIVATE');
+    const axes = build({ dasha: { ...canonical, semanticStatus: 'PARTIAL' } });
+    expect(axes.activation.result?.semanticStatus).toBe('PARTIAL');
+  });
+
   it('keeps strong promise separate from weak activation strength', () => {
     const axes = build({
       natal: natal('SUPPORT', 'VERY_STRONG'),
@@ -332,6 +347,12 @@ describe('B01 independent Career analytical axes', () => {
     expect(axes.sustainability.result?.assessment).toBe('NOT_ASSESSED');
     expect(axes.sustainability.supportingEvidenceOccurrenceIds).toEqual([]);
     expect(axes.sustainability.unavailableReason).toContain('cannot be inferred');
+  });
+
+  it('passes unavailable semantic status through even when the hierarchy is absent', () => {
+    const canonical = dasha('UNAVAILABLE', undefined, [], 'UNDETERMINED', null);
+    const axes = build({ dasha: { ...canonical, semanticStatus: 'UNAVAILABLE' } });
+    expect(axes.activation.result?.semanticStatus).toBe('UNAVAILABLE');
   });
 
   it('marks timing unavailable when the canonical Dasha hierarchy is absent', () => {
