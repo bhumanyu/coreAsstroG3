@@ -228,6 +228,7 @@ function makeMinimalDasha(
   overallEffect: 'ACTIVATES' | 'CHALLENGES' | 'PARTIALLY_ACTIVATES' | 'DOES_NOT_ACTIVATE' | 'INSUFFICIENT_DATA' = 'ACTIVATES'
 ): CareerDashaCanonicalAnalysis {
   return Object.freeze({
+    semanticStatus: ({ ACTIVATES: 'SUPPORTIVE', CHALLENGES: 'CHALLENGING', PARTIALLY_ACTIVATES: 'MIXED', DOES_NOT_ACTIVATE: 'NEUTRAL', INSUFFICIENT_DATA: 'INSUFFICIENT' } as const)[overallEffect],
     overallEffect,
     overallDirection,
     overallStrength: 'STRONG',
@@ -238,6 +239,7 @@ function makeMinimalDasha(
       assessment: makeFullyAssessedPeriod('MD'),
       planet: Planet.SATURN,
       role: 'PRIMARY_DRIVER',
+      semanticStatus: ({ ACTIVATES: 'SUPPORTIVE', CHALLENGES: 'CHALLENGING', PARTIALLY_ACTIVATES: 'MIXED', DOES_NOT_ACTIVATE: 'NEUTRAL', INSUFFICIENT_DATA: 'INSUFFICIENT' } as const)[overallEffect],
       effect: overallEffect,
       direction: overallDirection,
       strength: 'STRONG',
@@ -250,6 +252,7 @@ function makeMinimalDasha(
       assessment: makeFullyAssessedPeriod('AD'),
       planet: Planet.JUPITER,
       role: 'MODIFIER',
+      semanticStatus: ({ ACTIVATES: 'SUPPORTIVE', CHALLENGES: 'CHALLENGING', PARTIALLY_ACTIVATES: 'MIXED', DOES_NOT_ACTIVATE: 'NEUTRAL', INSUFFICIENT_DATA: 'INSUFFICIENT' } as const)[overallEffect],
       effect: overallEffect,
       direction: overallDirection,
       strength: 'STRONG',
@@ -262,6 +265,7 @@ function makeMinimalDasha(
       assessment: makeFullyAssessedPeriod('PD'),
       planet: Planet.MERCURY,
       role: 'REFINEMENT',
+      semanticStatus: ({ ACTIVATES: 'SUPPORTIVE', CHALLENGES: 'CHALLENGING', PARTIALLY_ACTIVATES: 'MIXED', DOES_NOT_ACTIVATE: 'NEUTRAL', INSUFFICIENT_DATA: 'INSUFFICIENT' } as const)[overallEffect],
       effect: overallEffect,
       direction: overallDirection,
       strength: 'STRONG',
@@ -288,6 +292,7 @@ function makeUnavailableDasha(): CareerDashaCanonicalAnalysis {
     assessment: assessCareerDashaPeriod({ level }),
     planet: undefined,
     role: level === 'MD' ? 'PRIMARY_DRIVER' as const : level === 'AD' ? 'MODIFIER' as const : 'REFINEMENT' as const,
+    semanticStatus: 'INSUFFICIENT' as const,
     effect: 'INSUFFICIENT_DATA' as const,
     direction: 'UNAVAILABLE' as const,
     strength: 'UNDETERMINED' as const,
@@ -296,6 +301,7 @@ function makeUnavailableDasha(): CareerDashaCanonicalAnalysis {
     statement: 'No current Dasha period available.'
   });
   return Object.freeze({
+    semanticStatus: 'UNAVAILABLE',
     overallEffect: null,
     overallDirection: 'UNAVAILABLE',
     overallStrength: 'UNDETERMINED',

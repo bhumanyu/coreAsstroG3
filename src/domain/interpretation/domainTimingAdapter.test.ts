@@ -190,6 +190,7 @@ describe('domainTimingAdapter - Period Traceability (Finding 1)', () => {
       assessment: assessCareerDashaPeriod({ level }),
       planet,
       role,
+      semanticStatus: 'CHALLENGING',
       effect: 'CHALLENGES',
       direction: 'CHALLENGE',
       strength: 'WEAK',
@@ -198,6 +199,7 @@ describe('domainTimingAdapter - Period Traceability (Finding 1)', () => {
       afflictionAssessed: level === 'AD'
     });
     const canonicalDashaAnalysis: CareerDashaCanonicalAnalysis = {
+      semanticStatus: 'CHALLENGING',
       overallEffect: 'CHALLENGES',
       overallDirection: 'CHALLENGE',
       overallStrength: 'WEAK',
@@ -354,6 +356,7 @@ describe('domainTimingAdapter - Period Traceability (Finding 1)', () => {
       assessment: assessCareerDashaPeriod({ level }),
       planet: level === 'MD' ? Planet.JUPITER : level === 'AD' ? Planet.SATURN : Planet.MARS,
       role: level === 'MD' ? 'PRIMARY_DRIVER' : level === 'AD' ? 'MODIFIER' : 'REFINEMENT',
+      semanticStatus: 'SUPPORTIVE',
       effect: 'ACTIVATES',
       direction: 'SUPPORT',
       strength: 'STRONG',
@@ -384,6 +387,7 @@ describe('domainTimingAdapter - Period Traceability (Finding 1)', () => {
       }
     });
     const canonicalDashaAnalysis: CareerDashaCanonicalAnalysis = {
+      semanticStatus: 'SUPPORTIVE',
       overallEffect: 'ACTIVATES',
       overallDirection: 'SUPPORT',
       overallStrength: 'STRONG',

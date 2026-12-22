@@ -392,3 +392,7 @@ Spec files in `specs/` follow a structured naming convention:
 ---
 
 This PLAYBOOK is the single reference for planning and safely making changes. When in doubt, consult the relevant spec file and verify that the change preserves the non-negotiable invariants.
+
+## Phase 4 branch-only validation exception
+
+For P4-00 through P4-06 on `feat/phase4-career-interpretation` only, the repository owner authorizes commits before local compilation and regression execution when the editing environment cannot execute tests. All unexecuted checks must be recorded as pending. This exception supersedes the pre-commit timing requirement in section 6.3 only; all semantic invariants and test requirements remain in force. Before merge, run `npm ci`, `npm run lint`, focused Career Vitest tests and `npm test`, resolve regressions and document results. Do not regenerate unrelated snapshots. P4-07 is excluded.

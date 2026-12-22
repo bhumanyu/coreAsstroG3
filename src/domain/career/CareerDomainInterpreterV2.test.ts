@@ -4111,6 +4111,7 @@ describe('CareerDomainInterpreterV2', () => {
         assessment: assessCareerDashaPeriod({ level: 'MD' }),
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
+        semanticStatus: 'CHALLENGING',
         effect: 'CHALLENGES' as CareerDashaCanonicalEffect,
         direction: 'SUPPORT' as ReasoningDirection,
         strength: 'STRONG' as DomainStrength,
@@ -4118,6 +4119,7 @@ describe('CareerDomainInterpreterV2', () => {
       };
 
       const dasha: CareerDashaCanonicalAnalysis = {
+        semanticStatus: 'CHALLENGING',
         overallEffect: 'CHALLENGES' as CareerDashaCanonicalEffect,
         overallDirection: 'SUPPORT' as ReasoningDirection,
         overallStrength: 'STRONG' as DomainStrength,
@@ -4128,6 +4130,7 @@ describe('CareerDomainInterpreterV2', () => {
           level: 'AD',
           assessment: assessCareerDashaPeriod({ level: 'AD' }),
           role: 'MODIFIER',
+          semanticStatus: 'UNAVAILABLE',
           effect: 'UNKNOWN' as CareerDashaCanonicalEffect,
           direction: 'NEUTRAL' as ReasoningDirection,
           strength: 'UNDETERMINED' as DomainStrength,
@@ -4137,6 +4140,7 @@ describe('CareerDomainInterpreterV2', () => {
           level: 'PD',
           assessment: assessCareerDashaPeriod({ level: 'PD' }),
           role: 'REFINEMENT',
+          semanticStatus: 'UNAVAILABLE',
           effect: 'UNKNOWN' as CareerDashaCanonicalEffect,
           direction: 'NEUTRAL' as ReasoningDirection,
           strength: 'UNDETERMINED' as DomainStrength,
@@ -4286,6 +4290,7 @@ describe('CareerDomainInterpreterV2', () => {
         assessment: assessCareerDashaPeriod({ level: 'MD' }),
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
+        semanticStatus: 'CHALLENGING',
         effect: 'CHALLENGES' as CareerDashaCanonicalEffect,
         direction: 'SUPPORT' as ReasoningDirection,
         strength: 'STRONG' as DomainStrength,
@@ -4293,6 +4298,7 @@ describe('CareerDomainInterpreterV2', () => {
       };
 
       const contradictoryDashaAnalysis: CareerDashaCanonicalAnalysis = Object.freeze({
+        semanticStatus: 'CHALLENGING',
         overallEffect: 'CHALLENGES' as CareerDashaCanonicalEffect,
         overallDirection: 'SUPPORT' as ReasoningDirection,
         overallStrength: 'STRONG' as DomainStrength,
@@ -4303,6 +4309,7 @@ describe('CareerDomainInterpreterV2', () => {
           level: 'AD',
           assessment: assessCareerDashaPeriod({ level: 'AD' }),
           role: 'MODIFIER',
+          semanticStatus: 'UNAVAILABLE',
           effect: 'UNKNOWN' as CareerDashaCanonicalEffect,
           direction: 'NEUTRAL' as ReasoningDirection,
           strength: 'UNDETERMINED' as DomainStrength,
@@ -4312,6 +4319,7 @@ describe('CareerDomainInterpreterV2', () => {
           level: 'PD',
           assessment: assessCareerDashaPeriod({ level: 'PD' }),
           role: 'REFINEMENT',
+          semanticStatus: 'UNAVAILABLE',
           effect: 'UNKNOWN' as CareerDashaCanonicalEffect,
           direction: 'NEUTRAL' as ReasoningDirection,
           strength: 'UNDETERMINED' as DomainStrength,

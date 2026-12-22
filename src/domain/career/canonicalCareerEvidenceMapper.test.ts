@@ -520,6 +520,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
+        semanticStatus: 'NEUTRAL',
         effect: 'DOES_NOT_ACTIVATE',
         direction: 'MIXED' as ReasoningDirection,
         strength: 'MODERATE' as DomainStrength,
@@ -527,6 +528,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       };
 
       const dasha: CareerDashaCanonicalAnalysis = {
+        semanticStatus: 'NEUTRAL',
         overallEffect: 'DOES_NOT_ACTIVATE',
         overallDirection: 'MIXED' as ReasoningDirection,
         overallStrength: 'MODERATE' as DomainStrength,
@@ -588,6 +590,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
+        semanticStatus: 'MIXED',
         effect: 'PARTIALLY_ACTIVATES',
         direction: 'MIXED' as ReasoningDirection,
         strength: 'MODERATE' as DomainStrength,
@@ -595,6 +598,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       };
 
       const dasha: CareerDashaCanonicalAnalysis = {
+        semanticStatus: 'MIXED',
         overallEffect: 'PARTIALLY_ACTIVATES',
         overallDirection: 'MIXED' as ReasoningDirection,
         overallStrength: 'MODERATE' as DomainStrength,
@@ -664,6 +668,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
+        semanticStatus: 'MIXED',
         effect: 'PARTIALLY_ACTIVATES',
         direction: 'MIXED' as ReasoningDirection,
         strength: 'MODERATE' as DomainStrength,
@@ -671,6 +676,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       };
 
       const dasha: CareerDashaCanonicalAnalysis = {
+        semanticStatus: 'MIXED',
         overallEffect: 'PARTIALLY_ACTIVATES',
         overallDirection: 'MIXED' as ReasoningDirection,
         overallStrength: 'MODERATE' as DomainStrength,
@@ -750,6 +756,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
+        semanticStatus: 'CHALLENGING',
         effect: 'CHALLENGES',
         direction: 'SUPPORT' as ReasoningDirection,
         strength: 'MODERATE' as DomainStrength,
@@ -757,6 +764,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       };
 
       const dasha: CareerDashaCanonicalAnalysis = {
+        semanticStatus: 'CHALLENGING',
         overallEffect: 'CHALLENGES',
         overallDirection: 'SUPPORT' as ReasoningDirection,
         overallStrength: 'MODERATE' as DomainStrength,
@@ -819,6 +827,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
+        semanticStatus: 'SUPPORTIVE',
         effect: 'ACTIVATES',
         direction: 'CHALLENGE' as ReasoningDirection,
         strength: 'MODERATE' as DomainStrength,
@@ -826,6 +835,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       };
 
       const dasha: CareerDashaCanonicalAnalysis = {
+        semanticStatus: 'SUPPORTIVE',
         overallEffect: 'ACTIVATES',
         overallDirection: 'CHALLENGE' as ReasoningDirection,
         overallStrength: 'MODERATE' as DomainStrength,
@@ -888,6 +898,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
+        semanticStatus: 'SUPPORTIVE',
         effect: 'ACTIVATES',
         direction: 'SUPPORT' as ReasoningDirection,
         strength: 'STRONG' as DomainStrength,
@@ -895,6 +906,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       };
 
       const dasha: CareerDashaCanonicalAnalysis = {
+        semanticStatus: 'SUPPORTIVE',
         overallEffect: 'ACTIVATES',
         overallDirection: 'SUPPORT' as ReasoningDirection,
         overallStrength: 'STRONG' as DomainStrength,
@@ -972,6 +984,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
         }
       };
       const dasha: CareerDashaCanonicalAnalysis = {
+        semanticStatus: 'SUPPORTIVE',
         overallEffect: 'ACTIVATES',
         overallDirection: 'SUPPORT',
         overallStrength: 'STRONG',
@@ -982,6 +995,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
           assessment: makeFullyAssessedPeriod('MD'),
           planet: Planet.SATURN,
           role: 'PRIMARY_DRIVER',
+          semanticStatus: 'SUPPORTIVE',
           effect: 'ACTIVATES',
           direction: 'SUPPORT',
           strength: 'STRONG',
@@ -1052,6 +1066,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
         }
       };
       const dasha: CareerDashaCanonicalAnalysis = {
+        semanticStatus: 'SUPPORTIVE',
         overallEffect: 'ACTIVATES',
         overallDirection: 'SUPPORT',
         overallStrength: 'STRONG',
@@ -1062,6 +1077,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
           assessment: assessCareerDashaPeriod({ level: 'MD' }),
           planet: Planet.SATURN,
           role: 'PRIMARY_DRIVER',
+          semanticStatus: 'SUPPORTIVE',
           effect: 'ACTIVATES',
           direction: 'SUPPORT',
           strength: 'STRONG',
@@ -1335,6 +1351,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       ];
 
       const dasha: CareerDashaCanonicalAnalysis = {
+        semanticStatus: 'SUPPORTIVE',
         overallEffect: 'ACTIVATES',
         overallDirection: 'SUPPORT' as ReasoningDirection,
         overallStrength: 'UNDETERMINED' as DomainStrength,
@@ -2523,6 +2540,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
+        semanticStatus: 'SUPPORTIVE',
         effect: 'ACTIVATES',
         direction: 'SUPPORT' as ReasoningDirection,
         strength: 'STRONG' as DomainStrength,
@@ -2530,6 +2548,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       };
 
       const dasha: CareerDashaCanonicalAnalysis = {
+        semanticStatus: 'SUPPORTIVE',
         overallEffect: 'ACTIVATES',
         overallDirection: 'SUPPORT' as ReasoningDirection,
         overallStrength: 'STRONG' as DomainStrength,
@@ -2588,6 +2607,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
+        semanticStatus: 'SUPPORTIVE',
         effect: 'ACTIVATES',
         direction: 'SUPPORT' as ReasoningDirection,
         strength: 'STRONG' as DomainStrength,
@@ -2595,6 +2615,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       };
 
       const dasha: CareerDashaCanonicalAnalysis = {
+        semanticStatus: 'SUPPORTIVE',
         overallEffect: 'ACTIVATES',
         overallDirection: 'SUPPORT' as ReasoningDirection,
         overallStrength: 'STRONG' as DomainStrength,
@@ -2653,6 +2674,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
+        semanticStatus: 'CHALLENGING',
         effect: 'CHALLENGES',
         direction: 'SUPPORT' as ReasoningDirection,
         strength: 'STRONG' as DomainStrength,
@@ -2660,6 +2682,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       };
 
       const dasha: CareerDashaCanonicalAnalysis = {
+        semanticStatus: 'CHALLENGING',
         overallEffect: 'CHALLENGES',
         overallDirection: 'SUPPORT' as ReasoningDirection,
         overallStrength: 'STRONG' as DomainStrength,
@@ -3095,6 +3118,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
+        semanticStatus: 'SUPPORTIVE',
         effect: 'ACTIVATES',
         direction: 'SUPPORT' as ReasoningDirection,
         strength: 'STRONG' as DomainStrength,
@@ -3102,6 +3126,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       };
 
       const dasha: CareerDashaCanonicalAnalysis = {
+        semanticStatus: 'SUPPORTIVE',
         overallEffect: 'ACTIVATES',
         overallDirection: 'SUPPORT' as ReasoningDirection,
         overallStrength: 'STRONG' as DomainStrength,
@@ -3160,6 +3185,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
+        semanticStatus: 'SUPPORTIVE',
         effect: 'ACTIVATES',
         direction: 'SUPPORT' as ReasoningDirection,
         strength: 'STRONG' as DomainStrength,
@@ -3167,6 +3193,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       };
 
       const dasha: CareerDashaCanonicalAnalysis = {
+        semanticStatus: 'SUPPORTIVE',
         overallEffect: 'ACTIVATES',
         overallDirection: 'SUPPORT' as ReasoningDirection,
         overallStrength: 'STRONG' as DomainStrength,
@@ -3225,6 +3252,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
+        semanticStatus: 'CHALLENGING',
         effect: 'CHALLENGES',
         direction: 'SUPPORT' as ReasoningDirection,
         strength: 'STRONG' as DomainStrength,
@@ -3232,6 +3260,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       };
 
       const dasha: CareerDashaCanonicalAnalysis = {
+        semanticStatus: 'CHALLENGING',
         overallEffect: 'CHALLENGES',
         overallDirection: 'SUPPORT' as ReasoningDirection,
         overallStrength: 'STRONG' as DomainStrength,
@@ -3792,6 +3821,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
+        semanticStatus: 'SUPPORTIVE',
         effect: 'ACTIVATES',
         direction: 'SUPPORT' as ReasoningDirection,
         strength: 'STRONG' as DomainStrength,
@@ -3799,6 +3829,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       };
 
       const dasha: CareerDashaCanonicalAnalysis = {
+        semanticStatus: 'SUPPORTIVE',
         overallEffect: 'ACTIVATES',
         overallDirection: 'SUPPORT' as ReasoningDirection,
         overallStrength: 'STRONG' as DomainStrength,
@@ -3869,6 +3900,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
+        semanticStatus: 'MIXED',
         effect: 'PARTIALLY_ACTIVATES',
         direction: 'MIXED' as ReasoningDirection,
         strength: 'MODERATE' as DomainStrength,
@@ -3876,6 +3908,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       };
 
       const dasha: CareerDashaCanonicalAnalysis = {
+        semanticStatus: 'MIXED',
         overallEffect: 'PARTIALLY_ACTIVATES',
         overallDirection: 'MIXED' as ReasoningDirection,
         overallStrength: 'MODERATE' as DomainStrength,
@@ -4290,6 +4323,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
         level: 'MD',
         planet: Planet.SATURN,
         role: 'PRIMARY_DRIVER',
+        semanticStatus: 'SUPPORTIVE',
         effect: 'ACTIVATES',
         direction: 'SUPPORT' as ReasoningDirection,
         strength: 'STRONG' as DomainStrength,
@@ -4297,6 +4331,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       };
 
       const dasha: CareerDashaCanonicalAnalysis = {
+        semanticStatus: 'SUPPORTIVE',
         overallEffect: 'ACTIVATES',
         overallDirection: 'SUPPORT' as ReasoningDirection,
         overallStrength: 'STRONG' as DomainStrength,
@@ -4431,6 +4466,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
         level: 'MD',
         planet: Planet.SUN,
         role: 'PRIMARY_DRIVER',
+        semanticStatus: 'SUPPORTIVE',
         effect: 'ACTIVATES',
         direction: 'SUPPORT' as ReasoningDirection,
         strength: 'STRONG' as DomainStrength,
@@ -4438,6 +4474,7 @@ describe('CanonicalCareerEvidenceMapper', () => {
       };
 
       const dasha: CareerDashaCanonicalAnalysis = {
+        semanticStatus: 'SUPPORTIVE',
         overallEffect: 'ACTIVATES',
         overallDirection: 'SUPPORT' as ReasoningDirection,
         overallStrength: 'STRONG' as DomainStrength,
@@ -4857,6 +4894,7 @@ function createEmptyDashaPeriod(level: 'MD' | 'AD' | 'PD'): CareerDashaCanonical
     level,
     assessment: assessCareerDashaPeriod({ level }),
     role: 'TRIGGER',
+    semanticStatus: 'UNAVAILABLE',
     effect: 'UNKNOWN',
     direction: 'NEUTRAL' as ReasoningDirection,
     strength: 'UNDETERMINED' as DomainStrength,
@@ -4866,6 +4904,7 @@ function createEmptyDashaPeriod(level: 'MD' | 'AD' | 'PD'): CareerDashaCanonical
 
 function createEmptyDashaAnalysis(): CareerDashaCanonicalAnalysis {
   return {
+    semanticStatus: 'UNAVAILABLE',
     overallEffect: 'UNKNOWN',
     overallDirection: 'NEUTRAL' as ReasoningDirection,
     overallStrength: 'UNDETERMINED' as DomainStrength,

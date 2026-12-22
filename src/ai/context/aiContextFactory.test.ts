@@ -63,6 +63,7 @@ function makeCanonicalDashaAnalysis(
     assessment: assessCareerDashaPeriod({ level }),
     planet,
     role,
+    semanticStatus: 'SUPPORTIVE' as const,
     effect: 'ACTIVATES' as const,
     direction: 'SUPPORT' as const,
     strength: 'STRONG' as const,
@@ -71,6 +72,7 @@ function makeCanonicalDashaAnalysis(
   });
 
   return {
+    semanticStatus: 'SUPPORTIVE',
     overallEffect: 'ACTIVATES',
     overallDirection: 'SUPPORT',
     overallStrength: 'STRONG',

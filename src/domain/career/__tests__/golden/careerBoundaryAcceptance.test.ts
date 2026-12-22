@@ -420,7 +420,7 @@ describe('Career production-boundary acceptance (CAR)', () => {
       const identities = new Set(interpretation.evidence.map(item => item.identityKey));
       expect(integrity.referencedIdentities).toEqual(c11.evidenceIds);
       expect(integrity.resolvedIdentities.length).toBeGreaterThan(0);
-      expect(integrity.resolvedIdentities.every(id => identities.has(id))).toBe(true);
+      expect(integrity.resolvedIdentities.every((id: string) => identities.has(id))).toBe(true);
       expect(integrity.unresolvedIds).toEqual([]);
       expect(integrity.malformedIds).toEqual([]);
       expect(integrity.duplicateIds).toEqual([]);
