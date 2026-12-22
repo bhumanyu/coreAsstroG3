@@ -90,8 +90,10 @@ function sourceContinuity(
       return { valid: false, diagnostic: 'C8_SOURCE_MECHANISM_UNRESOLVED' };
     }
     const mechanismEvidenceIds = new Set(mechanism.evidence.map(evidence => evidence.evidenceId));
-    if (item.sourceEvidenceIds.length === 0 ||
-        item.sourceEvidenceIds.some(id => !mechanismEvidenceIds.has(id))) {
+    if (item.sourceEvidenceIds.length === 0) {
+      return { valid: false, diagnostic: 'C8_SOURCE_EVIDENCE_MISSING' };
+    }
+    if (item.sourceEvidenceIds.some(id => !mechanismEvidenceIds.has(id))) {
       return { valid: false, diagnostic: 'C8_SOURCE_EVIDENCE_INVALID' };
     }
   }
