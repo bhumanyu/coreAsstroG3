@@ -1276,8 +1276,9 @@ export function interpretCareerV2(
    * - The selected-period builder will emit qualificationBasis: 'UNAVAILABLE' instead of PROXY_DIRECTION.
    * - This preserves fail-closed semantics: canonical inputs genuinely unavailable → explicit unavailable status.
    *
-   * The canonicalExpression is always passed when mechanismCandidates is defined (empty or non-empty),
-   * since it represents the canonical C8 result from the mechanism-based resolver.
+   * canonicalExpression/canonicalExpressionAnalysis expose the validated canonical C8 projection.
+   * They remain undefined only when the canonical producer fails; the legacy resolver result remains
+   * available separately through expression and continues to drive existing C9/C10/C11 compatibility.
    */
   const internalArtifacts = Object.freeze({
     natal: canonicalNatalAnalysis,
