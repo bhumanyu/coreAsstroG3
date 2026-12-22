@@ -1,3 +1,8 @@
+import { validateCareerC11EvidenceIntegrity, type CareerC11EvidenceIntegrity } from './careerFinalSynthesis/careerC11EvidenceIntegrity';
+import {
+  accountEvidence, classificationConflicts,
+  type CanonicalEvidenceAccounting, type EvidenceClassificationConflict
+} from '../reasoning/evidenceAccountingTypes';
 import type {
   CareerNatalAnalysis
 } from './careerNatalAnalysis';
@@ -48,8 +53,7 @@ import {
   validateDomainEvidenceRootLinks,
   type DomainEvidence,
   tryResolveSemanticIdentity,
-  tryResolveC11SemanticIdentity,
-  UNRESOLVED_IDENTITY_SENTINEL
+  tryResolveC11SemanticIdentity
 } from '../interpretation/DomainEvidence';
 
 import type {
@@ -134,6 +138,7 @@ export interface SemanticEvidenceGroup {
   readonly identityKey: string;
   readonly occurrences: readonly EvidenceOccurrenceTrace[];
   readonly merged: boolean; // True if occurrences were merged (same polarity, non-MIXED)
+  readonly classificationConflicts?: readonly EvidenceClassificationConflict[];
   readonly mixed: boolean; // True if group contains both SUPPORTING and CHALLENGING polarities
 }
 
@@ -182,6 +187,7 @@ export interface RootEvidenceValidationResult {
 }
 
 export interface CanonicalCareerEvidenceOutput {
+  readonly accounting: readonly CanonicalEvidenceAccounting[];
   readonly evidence: readonly DomainEvidence[];
   readonly c11Validation: C11ValidationResult;
   readonly dedupTrace: readonly SemanticEvidenceGroup[];
@@ -222,6 +228,9 @@ export function mapCanonicalCareerEvidence(
   const c11Validation = validateAgainstFinalSynthesis(sorted, input.finalSynthesis);
 
   return Object.freeze({
+    accounting: Object.freeze(dedupTrace.map(group =>
+      accountEvidence(group.identityKey, group.occurrences.map(occurrence => occurrence.id))
+    )),
     evidence: Object.freeze(sorted),
     c11Validation,
     dedupTrace,
@@ -372,6 +381,9 @@ export function deduplicateCanonicalEvidence(
         identityKey,
         occurrences: Object.freeze(occurrenceTrace),
         merged: false,
+        classificationConflicts: classificationConflicts(
+          identityKey, occurrenceTrace, 'polarity', item => item.id, item => item.polarity
+        ),
         mixed: true
       });
       continue;
@@ -465,7 +477,10 @@ export function deduplicateCanonicalEvidence(
 
   return {
     evidence: result,
-    dedupTrace: Object.freeze(sortedDedupTrace)
+    dedupTrace: Object.freeze(sortedDedupTrace.map(group => Object.freeze({
+      ...group,
+      occurrences: Object.freeze(group.occurrences.map(occurrence => Object.freeze(occurrence)))
+    })))
   };
 }
 
@@ -1133,6 +1148,7 @@ function sortCanonicalEvidence(
  * - unreferenced: Evidence IDs the mapper produced but C11 does not reference (informational)
  */
 export interface C11ValidationResult {
+  readonly integrity?: CareerC11EvidenceIntegrity;
   /**
    * Evidence IDs referenced in C11 as required that are not produced by the mapper.
    * This is a validation failure - required references must be satisfied.
@@ -1218,45 +1234,15 @@ function validateAgainstFinalSynthesis(
       .filter((id): id is string => id !== null)
   );
 
-  // Filter out reserved sentinel and empty/whitespace values from finalIds
-  // to prevent malformed C11 data from being treated as ordinary missing evidence IDs
-  // Trim each id once and compare the trimmed value against both '' and UNRESOLVED_IDENTITY_SENTINEL
-  // so that whitespace-padded sentinel values (e.g., '  __UNRESOLVED_IDENTITY__  ') are also excluded
-  const finalIds = new Set(
-    finalSynthesis.evidenceIds
-      .map(id => id.trim()) // Normalize by trimming first
-      .filter(id => {
-        // Exclude the reserved sentinel (after trimming)
-        if (id === UNRESOLVED_IDENTITY_SENTINEL) {
-          return false;
-        }
-        // Exclude empty strings (after trimming)
-        if (id === '') {
-          return false;
-        }
-        return true;
-      })
-  );
-
-  // Check for produced IDs not referenced in C11 (informational only)
-  const unreferenced = [...producedIds].filter(id => !finalIds.has(id));
-
-  // Check for C11 IDs not produced by mapper
-  // Per P2-11C Gate 4 Finding 3: Treat all C11 evidenceIds as required
-  // (C11 does not currently distinguish required vs optional in its type contract)
-  const requiredMissing = [...finalIds].filter(id => !producedIds.has(id));
-
-  // Optional missing is empty since C11 doesn't distinguish required vs optional
-  const optionalMissing: readonly string[] = Object.freeze([]);
-
-  // Validation is valid only if there are no required missing references
-  const valid = requiredMissing.length === 0;
-
+  const integrity = validateCareerC11EvidenceIntegrity(finalSynthesis.evidenceIds, [...producedIds]);
+  const cited = new Set(integrity.referencedIdentities);
   return Object.freeze({
-    requiredMissing,
-    optionalMissing,
-    unreferenced,
-    valid
+    integrity,
+    requiredMissing: integrity.unresolvedIds,
+    optionalMissing: Object.freeze([]),
+    unreferenced: Object.freeze([...producedIds].filter(id => !cited.has(id)).sort()),
+    // Empty citations may satisfy required-reference validation without being complete.
+    valid: !integrity.unresolvedIds.length && !integrity.malformedIds.length
   });
 }
 

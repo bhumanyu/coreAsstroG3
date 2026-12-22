@@ -796,7 +796,8 @@ export function interpretCareerV2(
     expression: canonicalExpressionAnalysis,
     dasha: canonicalDashaAnalysis,
     d10: canonicalD10Analysis,
-    timing: careerTimingSynthesis
+    timing: careerTimingSynthesis,
+    availableEvidenceIdentities: Object.freeze(canonicalEvidenceOutput.accounting.map(group => group.identityKey))
   });
 
   const canonicalC11Result: CareerFinalSynthesisResult = buildCareerFinalAnalysis(finalCanonicalC11Input);

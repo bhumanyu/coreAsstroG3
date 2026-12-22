@@ -24,20 +24,18 @@ import type {
 /**
  * Canonical availability status for D10 data.
  */
-export type CareerD10CanonicalAvailability =
-  | 'AVAILABLE'
-  | 'UNAVAILABLE';
+export const D10_AVAILABILITY = Object.freeze([
+  'AVAILABLE', 'UNAVAILABLE'
+] as const);
+export type CareerD10CanonicalAvailability = typeof D10_AVAILABILITY[number];
 
 /**
  * Canonical relationship type for D10 qualification.
  */
-export type CareerD10CanonicalRelationship =
-  | 'REINFORCES'
-  | 'QUALIFIES'
-  | 'MODIFIES'
-  | 'CONFLICTS'
-  | 'PRESERVES'
-  | 'UNAVAILABLE';
+export const D10_RELATIONSHIPS = Object.freeze([
+  'REINFORCES', 'QUALIFIES', 'MODIFIES', 'CONFLICTS', 'PRESERVES', 'UNAVAILABLE'
+] as const);
+export type CareerD10CanonicalRelationship = typeof D10_RELATIONSHIPS[number];
 
 /**
  * Canonical provenance for D10 evidence.

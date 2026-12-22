@@ -313,6 +313,9 @@ describe('Canonical ProductAnalysis Mapper & Selectors (P-UI-02)', () => {
       }
     ],
     careerDetail: {
+      canonicalFinalSynthesis: {
+        finalStatus: 'SUPPORTED', natalStrength: 'STRONG', confidence: 'HIGH'
+      } as NonNullable<LifeAnalysisViewModel['careerDetail']>['canonicalFinalSynthesis'],
       status: 'STRONG',
       natalPromise: 'STRONG',
       d10Relationship: 'CONFIRMS',
@@ -647,12 +650,55 @@ describe('Canonical ProductAnalysis Mapper & Selectors (P-UI-02)', () => {
     expect(overridden.career.activation.dasha.currentActivation).toBe('Jupiter / Saturn');
   });
 
+  describe('P3-09 C11 authority (proposed regression set)', () => {
+    const project = (fields?: Partial<NonNullable<NonNullable<LifeAnalysisViewModel['careerDetail']>['canonicalFinalSynthesis']>>) =>
+      mapProductAnalysis({
+        birthDetails: sampleBirth,
+        horoscope: sampleHoroscope,
+        context: sampleContext,
+        lifeAnalysisViewModel: {
+          ...sampleViewModel,
+          careerDetail: {
+            ...sampleViewModel.careerDetail!,
+            canonicalFinalSynthesis: fields as NonNullable<LifeAnalysisViewModel['careerDetail']>['canonicalFinalSynthesis']
+          }
+        }
+      }).career;
+
+    it('ignores contradictory natal summary and detail status', () => {
+      expect(project({ finalStatus: 'CHALLENGED' }).status).toBe('CHALLENGED');
+    });
+
+    it('leaves missing canonical conclusions unavailable', () => {
+      expect(project().promise).toMatchObject({
+        status: 'UNAVAILABLE', strength: 'UNAVAILABLE', confidence: 'UNAVAILABLE'
+      });
+      expect(project().synthesis?.statement).toBeUndefined();
+    });
+
+    it('does not infer a verdict from canonical natal strength', () => {
+      expect(project({ natalStrength: 'STRONG' }).status).toBe('UNAVAILABLE');
+    });
+
+    it('does not infer strength from a verdict or legacy promise', () => {
+      expect(project({ finalStatus: 'SUPPORTED' }).promise.strength).toBe('UNAVAILABLE');
+    });
+
+    it('keeps low confidence independent of a supported verdict', () => {
+      expect(project({ finalStatus: 'SUPPORTED', confidence: 'LOW' }).promise.confidence).toBe('LOW');
+    });
+  });
+
   it('keeps a canonical C11 trace statement out of promise presentation fields', () => {
     const traceStatement = 'MIXED CHALLENGE SUPPORT INSUFFICIENT_DATA NOT_ACTIVE';
     const lifeAnalysisViewModel: LifeAnalysisViewModel = {
       ...sampleViewModel,
       careerDetail: {
         ...sampleViewModel.careerDetail!,
+        promiseHeadline: 'Career outlook',
+        promiseStatement: 'Career results vary by period.',
+        headline: traceStatement,
+        statement: traceStatement,
         canonicalFinalSynthesis: {
           finalStatus: 'MIXED',
           finalDirection: 'MIXED',

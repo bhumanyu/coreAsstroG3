@@ -839,10 +839,9 @@ describe('C11 Final Career Synthesis Integration', () => {
       expect(result.evidenceIds).not.toContain('evidence-occurrence-id');
     });
 
-    it('natal evidence with empty identityKey falls back to evidenceId', () => {
-      // Create natal evidence with empty identityKey (fallback case)
+    it('missing natal identity cannot promote an occurrence ID', () => {
       const natalEvidenceWithEmptyIdentityKey: WeightedReasoningEvidence = Object.freeze({
-        identityKey: '', // Empty string - falsy, triggers fallback
+        identityKey: '',
         evidenceId: 'fallback-evidence-id',
         ruleId: 'rule-2',
         layer: 'PRIMARY_PROMISE',
@@ -861,8 +860,8 @@ describe('C11 Final Career Synthesis Integration', () => {
 
       const result = buildCareerFinalAnalysis(input);
 
-      // Should fall back to evidenceId when identityKey is empty
-      expect(result.evidenceIds).toContain('fallback-evidence-id');
+      expect(result.evidenceIds).not.toContain('fallback-evidence-id');
+      expect(result.evidenceIntegrity?.malformedIds).toContain('');
     });
   });
 
@@ -1911,5 +1910,31 @@ describe('B03-PR4 4F: C11 D1-authority hardening', () => {
     expect(result.natalDirection).toBe('SUPPORT');
     expect(result.natalStrength).toBe('WEAK');
     expect(result.confidenceCoverage.status).toBe('PARTIAL');
+  });
+});
+
+it('P3-05 proposed C11 regression preserves WEAKENS independently of MODIFIES', () => {
+  const input = makeInput({
+    d10: { ...makeMinimalD10('CHALLENGE'), d10Effect: 'WEAKENS', relationship: 'MODIFIES' }
+  });
+  const result = buildCareerFinalAnalysis(input);
+  expect(result.d10Effect).toBe('WEAKENS');
+  expect(result.d10Direction).toBe('CHALLENGE');
+  expect(result.natalDirection).toBe(input.natal.structural.direction);
+});
+
+describe('P3-06 C10 classification boundary', () => {
+  it.each([
+    [makeMinimalD10(), 'VALID'],
+    [undefined, 'MISSING'],
+    [{ ...makeMinimalD10(), d10Effect: 'MODIFIES' }, 'MALFORMED'],
+    [{ ...makeMinimalD10(), relationship: 'WEAKENS' }, 'MALFORMED'],
+    [{ ...makeMinimalD10(), evidence: [null] }, 'MALFORMED'],
+    [{ ...makeMinimalD10(), availability: 'UNAVAILABLE' }, 'UNAVAILABLE']
+  ] as const)('diagnoses qualification %# as %s', (d10, status) => {
+    const result = buildCareerFinalAnalysis(makeInput({ d10: d10 as CareerD10CanonicalAnalysis }));
+    expect(result.d10QualificationValidation?.status).toBe(status);
+    expect(Object.isFrozen(result.d10QualificationValidation?.invalidFields)).toBe(true);
+    if (status !== 'VALID') expect(result.d10Direction).toBe('UNAVAILABLE');
   });
 });

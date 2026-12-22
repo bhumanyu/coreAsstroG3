@@ -644,6 +644,7 @@ describe('C11 Final Synthesis', () => {
           }
         ],
         conflicts: [],
+        availableEvidenceIdentities: ['ev-1', 'ev-2'],
         evidenceIds: ['ev-1', 'ev-2'],
         sourceIds: ['src-1', 'src-2'],
         ruleIds: ['rule-1', 'rule-2']
@@ -1093,6 +1094,7 @@ describe('A07 — C11 confidence coverage and provenance policy', () => {
     expressionDirection: 'SUPPORTED',
     expressionStrength: 'STRONG',
     transitDirection: 'SUPPORT',
+    availableEvidenceIdentities: ['natal-semantic-1'],
     evidenceIds: ['natal-semantic-1'],
     sourceIds: ['natal-occurrence-1'],
     ruleIds: ['RULE-NATAL-1']
@@ -1211,5 +1213,86 @@ describe('A07 — C11 confidence coverage and provenance policy', () => {
     expect(second.confidence).toBe(first.confidence);
     expect(second.confidenceCoverage).toEqual(first.confidenceCoverage);
     expect(second.confidenceReasons).toEqual(first.confidenceReasons);
+  });
+});
+
+describe('P3-07 C11 citation integrity', () => {
+  const input = {
+    natalDirection: 'SUPPORT', natalStrength: 'STRONG',
+    sourceIds: ['occurrence'], ruleIds: ['rule'],
+    availableEvidenceIdentities: ['semantic']
+  } as const;
+
+  it('reports malformed, repeated and unresolved citations without counting occurrences', () => {
+    const evidenceIds = ['semantic', ' semantic ', 'occurrence', ' ', '__UNRESOLVED_IDENTITY__'];
+    const result = synthesizeCareerFinal({ ...input, evidenceIds });
+    expect(result.evidenceIntegrity).toEqual({
+      referencedIdentities: ['occurrence', 'semantic'],
+      resolvedIdentities: ['semantic'], unresolvedIds: ['occurrence'],
+      duplicateIds: ['semantic'], malformedIds: [' ', '__UNRESOLVED_IDENTITY__'], complete: false
+    });
+    expect(Object.isFrozen(result.evidenceIntegrity?.unresolvedIds)).toBe(true);
+    expect(result.confidenceCoverage.provenance).toBe('PARTIAL');
+    expect(synthesizeCareerFinal({ ...input, evidenceIds: evidenceIds.reverse() }).evidenceIntegrity)
+      .toEqual(result.evidenceIntegrity);
+  });
+
+  it('cannot claim complete provenance from populated arrays without resolution', () => {
+    const result = synthesizeCareerFinal({ ...input, availableEvidenceIdentities: [], evidenceIds: ['semantic'] });
+    expect(result.evidenceIntegrity?.complete).toBe(false);
+    expect(result.confidenceCoverage.provenance).toBe('PARTIAL');
+  });
+});
+
+describe('P3-08 consistency with canonical inputs', () => {
+  const natal: CareerFinalSynthesisInput = {
+    natalDirection: 'SUPPORT', natalStrength: 'STRONG',
+    expressionDirection: 'SUPPORTED', expressionStrength: 'STRONG',
+    d10Direction: 'SUPPORT', d10Strength: 'STRONG',
+    availableEvidenceIdentities: ['natal'], evidenceIds: ['natal'],
+    sourceIds: ['occurrence'], ruleIds: ['rule']
+  };
+
+  it('retains strong natal support under a D10 challenge', () => {
+    const result = synthesizeCareerFinal({ ...natal, d10Direction: 'CHALLENGE', d10Effect: 'WEAKENS' });
+    expect(result).toMatchObject({
+      natalDirection: 'SUPPORT', natalStrength: 'STRONG', d10Direction: 'CHALLENGE', finalStatus: 'SUPPORTED'
+    });
+  });
+
+  it('does not promote a challenged natal promise on D10 support', () => {
+    const result = synthesizeCareerFinal({ ...natal, natalDirection: 'CHALLENGE', natalStrength: 'WEAK' });
+    expect(result).toMatchObject({
+      natalDirection: 'CHALLENGE', natalStrength: 'WEAK', d10Direction: 'SUPPORT', finalStatus: 'CHALLENGED'
+    });
+  });
+
+  it('reports missing Dasha as unavailable without a negative verdict', () => {
+    const result = synthesizeCareerFinal(natal);
+    expect(result.dashaDirection).toBe('UNAVAILABLE');
+    expect(result.confidenceCoverage.missingSupportingLayers).toContain('DASHA');
+    expect(result.finalStatus).toBe('SUPPORTED');
+  });
+
+  it('keeps contradictory evidence visible and applies the existing confidence cap', () => {
+    const result = synthesizeCareerFinal({
+      ...natal, dashaDirection: 'SUPPORT', dashaEffect: 'ACTIVATES',
+      availableEvidenceIdentities: ['natal', 'challenge'], evidenceIds: ['natal', 'challenge'],
+      d10Direction: 'CHALLENGE', conflicts: [{
+        source: 'D10', direction: 'CHALLENGE', severity: 'HIGH',
+        evidenceIds: ['challenge'], statement: 'D10 challenges natal support.'
+      }]
+    });
+    expect(result.conflicts[0].evidenceIds).toEqual(['challenge']);
+    expect(result.confidence).toBe('LOW');
+    expect(result.natalDirection).toBe('SUPPORT');
+  });
+
+  it('distinguishes a resolved identity from complete producer provenance', () => {
+    const result = synthesizeCareerFinal({ ...natal, ruleIds: [] });
+    expect(result.evidenceIntegrity?.complete).toBe(true);
+    expect(result.confidenceCoverage.provenance).toBe('PARTIAL');
+    expect(result.confidenceReasons.map(reason => reason.code)).toContain('PROVENANCE_PARTIAL');
+    expect(result.finalStrength).toBe('STRONG');
   });
 });

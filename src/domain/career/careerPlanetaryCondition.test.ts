@@ -1,3 +1,4 @@
+import { calculateCombustion } from '../../engine/astroEngine';
 import { Planet } from '../../types';
 
 import {
@@ -11,6 +12,20 @@ import type {
 } from './careerPlanetaryRelevance';
 
 describe('Career Planetary Condition (C6)', () => {
+  it.each([1, 8])('keeps combustion on the planetary condition at %i degrees', separation => {
+    const state = calculateCombustion(Planet.MERCURY, separation, 0, {
+      speed: 1, stationary: false, retrograde: false
+    });
+    const result = interpretCareerPlanetaryCondition({
+      planet: Planet.MERCURY, relevance: 'PRIMARY', dignity: 'OWN_SIGN',
+      affliction: 'NONE', motion: 'DIRECT', combustion: separation === 1 ? 'DEEP_COMBUST' : 'COMBUST',
+      combustionAssessment: state.combustion, combustionSeparationDegrees: separation,
+      beneficSupport: false, maleficPressure: false, dataAvailable: true, assessmentStatus: 'FULL'
+    });
+    expect(result.combustion).toBe(state.combustion?.category);
+    expect(result.negativeFactors.map(factor => factor.type)).toEqual(['COMBUSTION']);
+  });
+
   // Group A — relevance boundary
   describe('Group A — relevance boundary', () => {
     it('A1: PRIMARY + valid condition → condition evaluated', () => {

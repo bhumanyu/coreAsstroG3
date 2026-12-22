@@ -1,3 +1,4 @@
+import { careerPresentation } from './careerPresentation';
 import type { DomainInterpretation } from '../../domain/interpretation';
 import {
   getCareerConclusionData,
@@ -200,28 +201,20 @@ export function buildLifeAnalysisViewModel(
       ? synthesizeCareerDashaHierarchy(mdCareer, adCareer, pdCareer)
       : undefined;
 
+  const c11 = careerConclusionData?.canonicalCareerFinalSynthesis;
   const careerDetail: LifeAnalysisCareerDetailViewModel = {
     natalPromise: career.natalPromise.strength,
     d10Relationship:
       careerD10Varga?.relationship ??
       careerConclusionData?.d10Relationship ??
       'UNAVAILABLE',
-    // CW-05 guardrail-resolved activation axis; the legacy CW-01
-    // interpretation.dashaActivation.effect is internal diagnostic data only
-    // and must not reach the user-facing badge.
-    currentDashaEffect:
-      careerConclusionData?.careerFinalSynthesis?.activationStatus ??
-      'UNAVAILABLE',
+    currentDashaEffect: c11?.dashaEffect ?? 'UNAVAILABLE',
     currentTransitEffect: career.transitTrigger.effect,
     currentActivation: careerConclusionData?.currentActivation,
     currentPressure: careerConclusionData?.currentPressure,
     dominantManifestations: careerConclusionData?.dominantManifestations,
-    headline: careerConclusionData?.headline,
-    // Canonical C11 statement is authoritative for Career conclusions; the
-    // legacy dashaActivation.statement is never a conclusion source.
-    statement:
-      careerConclusionData?.canonicalCareerFinalSynthesis?.statement ??
-      career.conclusion.statement,
+    headline: c11 ? careerPresentation(careerConclusionData?.headline) : undefined,
+    statement: careerPresentation(c11?.statement),
     timing: careerTiming,
     currentTimingEffect: deriveCareerTimingEffect(careerTiming),
     manifestationSynthesis: careerConclusionData?.careerManifestationSynthesis,

@@ -410,6 +410,23 @@ describe('Career production-boundary acceptance (CAR)', () => {
     expect(unlinkedMdEvidence.length).toBeGreaterThan(0);
     expect(unlinkedMdEvidence.every(item => item.provenance.natalRootIds.length === 0)).toBe(true);
     expect(unlinkedArtifacts?.cw01DashaTimingHierarchy?.md.confidence).toBe(0);
+
+    // P3-10 extends this existing fixture only. Root linkage and citation resolution
+    // are separate checks, even when a timing occurrence has no eligible natal root.
+    for (const interpretation of [seed, linkedInterpretation, unlinkedInterpretation]) {
+      const c11 = interpretation.conclusionData?.canonicalCareerFinalSynthesis;
+      const integrity = c11?.evidenceIntegrity;
+      if (!c11 || !integrity) throw new Error('Expected final C11 citation diagnostics');
+      const identities = new Set(interpretation.evidence.map(item => item.identityKey));
+      expect(integrity.referencedIdentities).toEqual(c11.evidenceIds);
+      expect(integrity.resolvedIdentities.length).toBeGreaterThan(0);
+      expect(integrity.resolvedIdentities.every(id => identities.has(id))).toBe(true);
+      expect(integrity.unresolvedIds).toEqual([]);
+      expect(integrity.malformedIds).toEqual([]);
+      expect(integrity.duplicateIds).toEqual([]);
+      expect(integrity.complete).toBe(true);
+      expect(Object.isFrozen(integrity)).toBe(true);
+    }
   });
 
   it('CAR-005: absent transit evidence produces UNAVAILABLE direction', () => {

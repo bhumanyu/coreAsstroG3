@@ -40,6 +40,9 @@ import type {
  * - Evidence identity (evidenceIds/sourceIds/ruleIds) kept distinct with no new global dedup mechanism
  */
 export interface CareerFinalSynthesisIntegrationInput {
+  /** Semantic identities from the mapped evidence graph, available on the final pass. */
+  readonly availableEvidenceIdentities?: readonly string[];
+
   /**
    * C4–C7 natal analysis aggregate.
    * Provides natalDirection from natal.structural.direction and natalStrength from natal.structural.strength.

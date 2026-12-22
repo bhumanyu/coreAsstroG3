@@ -1,3 +1,4 @@
+import { validateD10Qualification } from '../careerD10/validateD10Qualification';
 import type {
   CareerFinalSynthesisIntegrationInput
 } from './careerFinalSynthesisCanonicalTypes';
@@ -186,20 +187,10 @@ function mapTransitEffectToFinalDirection(
 
 /**
  * Collects evidence IDs from natal analysis.
- * From natal.evidence (WeightedReasoningEvidence.identityKey, falling back to evidenceId).
- * These are semantic identity IDs (one per evidence item).
- *
- * Emits identityKey when present and non-empty (the canonical semantic identity field),
- * falling back to evidenceId when identityKey is absent or empty. This mirrors the
- * trajectory resolver's identityKey ?? id logic in careerTrajectoryEngine.ts.
- *
- * NOTE: This function does NOT use resolveSemanticIdentity from DomainEvidence.ts because
- * it operates on WeightedReasoningEvidence (C4-C7 contract) which has a different field
- * structure (identityKey + evidenceId) vs DomainEvidence (identityKey + id). The semantic
- * logic is identical but the field names differ, so inline implementation is required here.
+ * Retain missing identities for integrity diagnostics. Never promote occurrence IDs.
  *
  * P2-09A NAMESPACE CONTRACT: C11 evidenceIds are canonical semantic identity keys.
- * - Natal: identityKey (semantic identity, falls back to evidenceId when absent/empty)
+ * - Natal: identityKey (semantic identity)
  * - Dasha: identityKey (semantic identity)
  * - D10: identityKey (semantic identity)
  * - Expression: supportingEvidenceIds (CareerExpressionEvidence.id, used as semantic identity)
@@ -220,9 +211,7 @@ function collectNatalEvidenceIds(
       continue;
     }
 
-    const trimmed = e.identityKey?.trim();
-    const id = (trimmed && trimmed.length > 0) ? trimmed : e.evidenceId;
-    allIds.push(id);
+    allIds.push(e.identityKey?.trim() ?? '');
   }
   return Object.freeze(
     allIds.sort((a, b) => a.localeCompare(b))
@@ -268,7 +257,7 @@ function collectNatalRuleIds(
  * These are semantic identity IDs (one per evidence item).
  *
  * P2-09A NAMESPACE CONTRACT: C11 evidenceIds are canonical semantic identity keys.
- * - Natal: identityKey (semantic identity, falls back to evidenceId when absent)
+ * - Natal: identityKey (semantic identity)
  * - Dasha: identityKey (semantic identity)
  * - D10: identityKey (semantic identity)
  * - Expression: supportingEvidenceIds (CareerExpressionEvidence.id, used as semantic identity)
@@ -350,7 +339,7 @@ function collectDashaRuleIds(
  * These are semantic identity IDs (one per evidence item).
  *
  * P2-09A NAMESPACE CONTRACT: C11 evidenceIds are canonical semantic identity keys.
- * - Natal: identityKey (semantic identity, falls back to evidenceId when absent)
+ * - Natal: identityKey (semantic identity)
  * - Dasha: identityKey (semantic identity)
  * - D10: identityKey (semantic identity)
  * - Expression: supportingEvidenceIds (CareerExpressionEvidence.id, used as semantic identity)
@@ -423,7 +412,7 @@ function collectD10RuleIds(
  * This ensures C11 evidenceIds resolve against DomainEvidence.identityKey (no dangling references).
  *
  * P2-09A NAMESPACE CONTRACT: C11 evidenceIds are canonical semantic identity keys.
- * - Natal: identityKey (semantic identity, falls back to evidenceId when absent)
+ * - Natal: identityKey (semantic identity)
  * - Dasha: identityKey (semantic identity)
  * - D10: identityKey (semantic identity)
  * - Expression: supportingEvidenceIds (CareerExpressionEvidence.id, used as semantic identity)
@@ -631,10 +620,11 @@ export function buildCareerFinalAnalysis(
     : dasha.overallStrength;
   const dashaHierarchy: CareerDashaActivationHierarchy | undefined = dasha.hierarchy;
 
-  // Map d10: pass d10Effect, d10Direction, d10Strength unchanged
-  const d10Effect = d10.d10Effect;
-  const d10Direction = d10.d10Direction;
-  const d10Strength = d10.d10Strength;
+  const d10QualificationValidation = validateD10Qualification(d10);
+  const usable = d10QualificationValidation.status === 'VALID';
+  const d10Effect = usable ? d10.d10Effect : 'UNAVAILABLE';
+  const d10Direction = usable ? d10.d10Direction : 'UNAVAILABLE';
+  const d10Strength = usable ? d10.d10Strength : 'UNDETERMINED';
 
   // Map timing: transitDirection from timing.transitEffect
   const transitDirection = timing ? mapTransitEffectToFinalDirection(timing.transitEffect) : 'UNAVAILABLE';
@@ -648,9 +638,9 @@ export function buildCareerFinalAnalysis(
   const dashaSourceIds = collectDashaSourceIds(dasha);
   const dashaRuleIds = collectDashaRuleIds(dasha);
 
-  const d10EvidenceIds = collectD10EvidenceIds(d10);
-  const d10SourceIds = collectD10SourceIds(d10);
-  const d10RuleIds = collectD10RuleIds(d10);
+  const d10EvidenceIds = usable ? collectD10EvidenceIds(d10) : [];
+  const d10SourceIds = usable ? collectD10SourceIds(d10) : [];
+  const d10RuleIds = usable ? collectD10RuleIds(d10) : [];
 
   const expressionEvidenceIds = collectExpressionEvidenceIds(expression);
 
@@ -675,7 +665,7 @@ export function buildCareerFinalAnalysis(
   const producerEvidenceRecords: CareerProducerEvidenceProvenance[] = [
     ...natal.evidence.map(toProducerProvenance),
     ...dasha.evidence.map(toProducerProvenance),
-    ...d10.evidence.map(toProducerProvenance)
+    ...(usable ? d10.evidence.map(toProducerProvenance) : [])
   ];
   const evidenceQuality = deriveCareerProducerEvidenceQuality(producerEvidenceRecords);
 
@@ -714,7 +704,8 @@ export function buildCareerFinalAnalysis(
     evidenceIds,
     sourceIds,
     ruleIds,
-    evidenceQuality
+    evidenceQuality,
+    availableEvidenceIdentities: input.availableEvidenceIdentities
   });
 
   // C11 remains the only final conclusion authority.
@@ -723,6 +714,7 @@ export function buildCareerFinalAnalysis(
   // Add contradictory Dasha evidence diagnostics to the canonical C11 result.
   return Object.freeze({
     ...result,
+    d10QualificationValidation,
     contradictoryDashaEvidence: dashaContradictory
   });
 }

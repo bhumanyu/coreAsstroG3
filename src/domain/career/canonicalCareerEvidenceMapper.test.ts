@@ -164,6 +164,11 @@ describe('CanonicalCareerEvidenceMapper', () => {
       expect(evidence.source).toBe('C4_STRUCTURAL_REASONING');
       expect(evidence.role).toBe('PRIMARY');
       expect(evidence.identityKey).toBe('natal-identity-1');
+      expect(result.accounting).toEqual([{
+        identityKey: evidence.identityKey, sourceIds: [evidence.id], occurrenceCount: 1
+      }]);
+      expect(Object.isFrozen(result.accounting)).toBe(true);
+      expect(Object.isFrozen(result.accounting[0].sourceIds)).toBe(true);
       expect(evidence.ruleId).toBe('RULE_NATAL_1');
       expect(evidence.relatedEvidenceIds).toEqual(['source-1']);
     });
@@ -6086,6 +6091,8 @@ describe('C11 Reference Validation (FINDING 4 regression)', () => {
       expect(trace.occurrences).toHaveLength(2);
       expect(trace.merged).toBe(false);
       expect(trace.mixed).toBe(true);
+      expect(trace.classificationConflicts?.[0].field).toBe('polarity');
+      expect(trace.classificationConflicts?.[0].classifications).toHaveLength(2);
     });
 
     it('preserves multi-rule provenance in trace', () => {

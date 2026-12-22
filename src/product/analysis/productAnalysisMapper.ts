@@ -1,3 +1,4 @@
+import { careerPresentation } from '../life-analysis/careerPresentation';
 /**
  * Canonical ProductAnalysis Aggregate Mapper (P-UI-02)
  *
@@ -1017,7 +1018,6 @@ function mapCareer(
   canonicalCareerFoundation?: CanonicalCareerFoundation
 ): CareerProductAnalysis {
   const detail = viewModel.careerDetail;
-  const summary = viewModel.domains.find((d) => d.domain === 'CAREER');
 
   const evidence =
     explicitEvidence && explicitEvidence.length > 0
@@ -1075,15 +1075,12 @@ function mapCareer(
           }))
       : undefined;
 
-  const rawStatus =
-    detail?.canonicalFinalSynthesis?.finalStatus ??
-    summary?.status ??
-    detail?.finalSynthesis?.finalStatus ??
-    detail?.finalSynthesis?.status ??
-    detail?.status;
-  const careerStatus: ConclusionStatus = mapConclusionStatus(
-    rawStatus ? String(rawStatus) : undefined
-  );
+  // DomainSummary.status normalizes natal strength, not the C11 verdict.
+  const c11 = detail?.canonicalFinalSynthesis;
+  const careerStatus = mapConclusionStatus(c11?.finalStatus);
+  const presentation = (value?: string) => c11 ? careerPresentation(value) : undefined;
+  const headline = presentation(detail?.promiseHeadline) || presentation(detail?.headline);
+  const statement = presentation(detail?.promiseStatement) || presentation(detail?.statement);
 
   return {
     status: careerStatus,
@@ -1113,20 +1110,10 @@ function mapCareer(
       : {}),
     promise: {
       status: careerStatus,
-      strength: detail?.canonicalFinalSynthesis?.natalStrength
-        ? String(detail.canonicalFinalSynthesis.natalStrength)
-        : detail?.status
-        ? String(detail.status)
-        : detail?.natalPromise
-          ? String(detail.natalPromise)
-          : 'UNAVAILABLE',
-      confidence: detail?.canonicalFinalSynthesis
-        ? detail.canonicalFinalSynthesis.confidence
-          ? mapConfidence(detail.canonicalFinalSynthesis.confidence)
-          : 'UNAVAILABLE'
-        : mapConfidence(summary?.confidence),
-      headline: detail?.promiseHeadline || detail?.headline || summary?.headline,
-      statement: detail?.promiseStatement || detail?.statement || summary?.statement || summary?.conclusion,
+      strength: c11?.natalStrength ?? 'UNAVAILABLE',
+      confidence: c11?.confidence ? mapConfidence(c11.confidence) : 'UNAVAILABLE',
+      headline,
+      statement,
       dominantManifestations: detail?.dominantManifestations
         ? [...detail.dominantManifestations]
         : detail?.manifestations
@@ -1217,8 +1204,8 @@ function mapCareer(
     qualifications: mapQualifications(detail?.qualifications),
     evidence,
     synthesis: {
-      headline: detail?.promiseHeadline || detail?.headline || summary?.headline,
-      statement: detail?.promiseStatement || detail?.statement || summary?.statement || summary?.conclusion,
+      headline,
+      statement,
       ...(detail?.canonicalFinalSynthesis?.statement
         ? { canonicalTraceStatement: detail.canonicalFinalSynthesis.statement }
         : {}),

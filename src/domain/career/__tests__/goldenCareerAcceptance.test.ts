@@ -1101,8 +1101,15 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     expect(c11WithUnavailableEvidence.evidenceIds).not.toEqual(c11WithMappableEvidence.evidenceIds);
     expect(c11WithUnavailableEvidence.natalDirection).toBe(c11WithMappableEvidence.natalDirection);
     expect(c11WithUnavailableEvidence.natalStrength).toBe(c11WithMappableEvidence.natalStrength);
+    // These isolated builds have no mapped identity registry. Each citation is unresolved.
+    for (const c11 of [c11WithMappableEvidence, c11WithUnavailableEvidence]) {
+      expect(c11.evidenceIntegrity?.referencedIdentities).toEqual(c11.evidenceIds);
+      expect(c11.evidenceIntegrity?.unresolvedIds).toEqual(c11.evidenceIds);
+      expect(c11.evidenceIntegrity?.complete).toBe(false);
+    }
     const withoutCitedEvidenceIds = (c11: CareerFinalSynthesisResult) => ({
       ...c11,
+      evidenceIntegrity: { ...c11.evidenceIntegrity, referencedIdentities: [], unresolvedIds: [] },
       evidenceIds: [],
       evidenceTrace: { ...c11.evidenceTrace, evidenceIds: [] },
       expressions: c11.expressions.map(expression => ({ ...expression, evidenceIds: [] })),
