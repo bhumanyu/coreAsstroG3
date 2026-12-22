@@ -644,6 +644,7 @@ describe('C11 Final Synthesis', () => {
           }
         ],
         conflicts: [],
+        availableEvidenceIdentities: ['ev-1', 'ev-2'],
         evidenceIds: ['ev-1', 'ev-2'],
         sourceIds: ['src-1', 'src-2'],
         ruleIds: ['rule-1', 'rule-2']
@@ -1093,6 +1094,7 @@ describe('A07 — C11 confidence coverage and provenance policy', () => {
     expressionDirection: 'SUPPORTED',
     expressionStrength: 'STRONG',
     transitDirection: 'SUPPORT',
+    availableEvidenceIdentities: ['natal-semantic-1'],
     evidenceIds: ['natal-semantic-1'],
     sourceIds: ['natal-occurrence-1'],
     ruleIds: ['RULE-NATAL-1']
@@ -1211,5 +1213,33 @@ describe('A07 — C11 confidence coverage and provenance policy', () => {
     expect(second.confidence).toBe(first.confidence);
     expect(second.confidenceCoverage).toEqual(first.confidenceCoverage);
     expect(second.confidenceReasons).toEqual(first.confidenceReasons);
+  });
+});
+
+describe('P3-07 C11 citation integrity', () => {
+  const input = {
+    natalDirection: 'SUPPORT', natalStrength: 'STRONG',
+    sourceIds: ['occurrence'], ruleIds: ['rule'],
+    availableEvidenceIdentities: ['semantic']
+  } as const;
+
+  it('reports malformed, repeated and unresolved citations without counting occurrences', () => {
+    const evidenceIds = ['semantic', ' semantic ', 'occurrence', ' ', '__UNRESOLVED_IDENTITY__'];
+    const result = synthesizeCareerFinal({ ...input, evidenceIds });
+    expect(result.evidenceIntegrity).toEqual({
+      referencedIdentities: ['occurrence', 'semantic'],
+      resolvedIdentities: ['semantic'], unresolvedIds: ['occurrence'],
+      duplicateIds: ['semantic'], malformedIds: [' ', '__UNRESOLVED_IDENTITY__'], complete: false
+    });
+    expect(Object.isFrozen(result.evidenceIntegrity?.unresolvedIds)).toBe(true);
+    expect(result.confidenceCoverage.provenance).toBe('PARTIAL');
+    expect(synthesizeCareerFinal({ ...input, evidenceIds: evidenceIds.reverse() }).evidenceIntegrity)
+      .toEqual(result.evidenceIntegrity);
+  });
+
+  it('cannot claim complete provenance from populated arrays without resolution', () => {
+    const result = synthesizeCareerFinal({ ...input, availableEvidenceIdentities: [], evidenceIds: ['semantic'] });
+    expect(result.evidenceIntegrity?.complete).toBe(false);
+    expect(result.confidenceCoverage.provenance).toBe('PARTIAL');
   });
 });

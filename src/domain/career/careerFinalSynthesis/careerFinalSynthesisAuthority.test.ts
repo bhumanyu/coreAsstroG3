@@ -909,6 +909,7 @@ describe('5F C11 confidence independence', () => {
       dashaDirection: 'SUPPORT',
       d10Direction: 'SUPPORT',
       d10Strength: 'STRONG',
+      availableEvidenceIdentities: ['ev-1', 'ev-2'],
       evidenceIds: ['ev-1', 'ev-2'],
       sourceIds: ['src-1'],
       ruleIds: ['rule-1']

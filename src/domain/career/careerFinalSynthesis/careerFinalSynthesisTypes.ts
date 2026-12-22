@@ -175,6 +175,9 @@ export interface CareerFinalEvidenceTrace {
  * - ruleIds: Rule identity (deduplicated)
  */
 export interface CareerFinalSynthesisInput {
+  /** Semantic identities from the mapped evidence graph, available on the final pass. */
+  readonly availableEvidenceIdentities?: readonly string[];
+
   /**
    * C4 Structural Reasoning output: natal career direction.
    * This is the authoritative foundation; all secondary layers qualify but cannot override.
@@ -320,6 +323,7 @@ export interface CareerFinalSynthesisInput {
  * - statement: Human-readable summary
  */
 export interface CareerFinalSynthesisResult {
+  readonly evidenceIntegrity?: import('./careerC11EvidenceIntegrity').CareerC11EvidenceIntegrity;
   readonly reasoningVersion: 'C11';
 
   readonly domain: 'CAREER';

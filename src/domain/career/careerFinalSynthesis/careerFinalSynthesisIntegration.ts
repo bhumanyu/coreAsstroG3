@@ -187,20 +187,10 @@ function mapTransitEffectToFinalDirection(
 
 /**
  * Collects evidence IDs from natal analysis.
- * From natal.evidence (WeightedReasoningEvidence.identityKey, falling back to evidenceId).
- * These are semantic identity IDs (one per evidence item).
- *
- * Emits identityKey when present and non-empty (the canonical semantic identity field),
- * falling back to evidenceId when identityKey is absent or empty. This mirrors the
- * trajectory resolver's identityKey ?? id logic in careerTrajectoryEngine.ts.
- *
- * NOTE: This function does NOT use resolveSemanticIdentity from DomainEvidence.ts because
- * it operates on WeightedReasoningEvidence (C4-C7 contract) which has a different field
- * structure (identityKey + evidenceId) vs DomainEvidence (identityKey + id). The semantic
- * logic is identical but the field names differ, so inline implementation is required here.
+ * Retain missing identities for integrity diagnostics. Never promote occurrence IDs.
  *
  * P2-09A NAMESPACE CONTRACT: C11 evidenceIds are canonical semantic identity keys.
- * - Natal: identityKey (semantic identity, falls back to evidenceId when absent/empty)
+ * - Natal: identityKey (semantic identity)
  * - Dasha: identityKey (semantic identity)
  * - D10: identityKey (semantic identity)
  * - Expression: supportingEvidenceIds (CareerExpressionEvidence.id, used as semantic identity)
@@ -221,9 +211,7 @@ function collectNatalEvidenceIds(
       continue;
     }
 
-    const trimmed = e.identityKey?.trim();
-    const id = (trimmed && trimmed.length > 0) ? trimmed : e.evidenceId;
-    allIds.push(id);
+    allIds.push(e.identityKey?.trim() ?? '');
   }
   return Object.freeze(
     allIds.sort((a, b) => a.localeCompare(b))
@@ -269,7 +257,7 @@ function collectNatalRuleIds(
  * These are semantic identity IDs (one per evidence item).
  *
  * P2-09A NAMESPACE CONTRACT: C11 evidenceIds are canonical semantic identity keys.
- * - Natal: identityKey (semantic identity, falls back to evidenceId when absent)
+ * - Natal: identityKey (semantic identity)
  * - Dasha: identityKey (semantic identity)
  * - D10: identityKey (semantic identity)
  * - Expression: supportingEvidenceIds (CareerExpressionEvidence.id, used as semantic identity)
@@ -351,7 +339,7 @@ function collectDashaRuleIds(
  * These are semantic identity IDs (one per evidence item).
  *
  * P2-09A NAMESPACE CONTRACT: C11 evidenceIds are canonical semantic identity keys.
- * - Natal: identityKey (semantic identity, falls back to evidenceId when absent)
+ * - Natal: identityKey (semantic identity)
  * - Dasha: identityKey (semantic identity)
  * - D10: identityKey (semantic identity)
  * - Expression: supportingEvidenceIds (CareerExpressionEvidence.id, used as semantic identity)
@@ -424,7 +412,7 @@ function collectD10RuleIds(
  * This ensures C11 evidenceIds resolve against DomainEvidence.identityKey (no dangling references).
  *
  * P2-09A NAMESPACE CONTRACT: C11 evidenceIds are canonical semantic identity keys.
- * - Natal: identityKey (semantic identity, falls back to evidenceId when absent)
+ * - Natal: identityKey (semantic identity)
  * - Dasha: identityKey (semantic identity)
  * - D10: identityKey (semantic identity)
  * - Expression: supportingEvidenceIds (CareerExpressionEvidence.id, used as semantic identity)
@@ -716,7 +704,8 @@ export function buildCareerFinalAnalysis(
     evidenceIds,
     sourceIds,
     ruleIds,
-    evidenceQuality
+    evidenceQuality,
+    availableEvidenceIdentities: input.availableEvidenceIdentities
   });
 
   // C11 remains the only final conclusion authority.

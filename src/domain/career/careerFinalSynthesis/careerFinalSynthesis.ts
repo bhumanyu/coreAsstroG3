@@ -1,3 +1,4 @@
+import { validateCareerC11EvidenceIntegrity } from './careerC11EvidenceIntegrity';
 import type {
   CareerFinalSynthesisInput,
   CareerFinalSynthesisResult,
@@ -426,6 +427,7 @@ function deriveConfidence(
   suppliedEvidenceQuality: 'HIGH' | 'MEDIUM' | 'LOW' | undefined,
   layers: { readonly natal: boolean; readonly dasha: boolean; readonly d10: boolean; readonly expression: boolean; readonly transit: boolean },
   conflicts: readonly CareerFinalConflict[],
+  evidenceComplete: boolean,
   evidenceIds: readonly string[],
   sourceIds: readonly string[],
   ruleIds: readonly string[]
@@ -440,13 +442,13 @@ function deriveConfidence(
   const missingRequiredLayers = layerCoverage.filter(x => x.requirement === 'REQUIRED' && x.availability === 'UNAVAILABLE').map(x => x.layer);
   const missingSupportingLayers = layerCoverage.filter(x => x.requirement === 'SUPPORTING' && x.availability === 'UNAVAILABLE').map(x => x.layer);
   const missingOptionalLayers = layerCoverage.filter(x => x.requirement === 'OPTIONAL' && x.availability === 'UNAVAILABLE').map(x => x.layer);
-  const hasEvidenceIds = evidenceIds.some(id => id.trim().length > 0);
+  const hasEvidenceIds = evidenceIds.some(id => typeof id === 'string' && id.trim().length > 0);
   const hasSourceIds = sourceIds.some(id => id.trim().length > 0);
   const hasRuleIds = ruleIds.some(id => id.trim().length > 0);
   const provenanceProvided = hasEvidenceIds || hasSourceIds || hasRuleIds;
   const provenance: CareerConfidenceCoverage['provenance'] = !provenanceProvided
     ? 'NOT_PROVIDED'
-    : hasEvidenceIds && hasSourceIds && hasRuleIds
+    : evidenceComplete && hasSourceIds && hasRuleIds
       ? 'COMPLETE'
       : 'PARTIAL';
   const evidenceQuality: CareerConfidenceCoverage['quality'] = suppliedEvidenceQuality ?? (provenance === 'COMPLETE' ? 'HIGH' : 'MEDIUM');
@@ -652,6 +654,7 @@ export function synthesizeCareerFinal(
   const currentPressure = deriveCurrentPressure(mappedDashaDirection, mappedD10Direction, transitDirection);
 
   // Derive confidence (C11-INV-05: Missing evidence ≠ negative evidence)
+  const evidenceIntegrity = validateCareerC11EvidenceIntegrity(evidenceIds, input.availableEvidenceIdentities ?? []);
   const confidenceAssessment = deriveConfidence(input.evidenceQuality, {
     natal: mappedNatalDirection !== 'UNAVAILABLE' && mappedNatalStrength !== 'UNDETERMINED',
     dasha: dashaHierarchy
@@ -663,7 +666,7 @@ export function synthesizeCareerFinal(
     d10: mappedD10Direction !== 'UNAVAILABLE',
     expression: mappedExpressionStatus !== 'UNAVAILABLE',
     transit: transitDirection !== undefined && transitDirection !== 'UNAVAILABLE'
-  }, conflicts, evidenceIds, sourceIds, ruleIds);
+  }, conflicts, evidenceIntegrity.complete, evidenceIds, sourceIds, ruleIds);
   const confidence = confidenceAssessment.confidence;
 
   // Extract strongest and challenged expressions
@@ -680,7 +683,7 @@ export function synthesizeCareerFinal(
   );
 
   // Build evidence trace (C11-INV-06: Evidence traceability)
-  const evidenceTrace = buildEvidenceTrace(evidenceIds, sourceIds, ruleIds);
+  const evidenceTrace = buildEvidenceTrace(evidenceIntegrity.referencedIdentities, sourceIds, ruleIds);
 
   // Build statement
   const statement = buildStatement(
@@ -720,10 +723,11 @@ export function synthesizeCareerFinal(
     strongestExpressions,
     challengedExpressions,
     conflicts: Object.freeze([...conflicts]),
-    evidenceIds: Object.freeze([...evidenceIds]),
-    sourceIds: Object.freeze([...sourceIds]),
-    ruleIds: Object.freeze([...ruleIds]),
+    evidenceIds: evidenceTrace.evidenceIds,
+    sourceIds: evidenceTrace.sourceIds,
+    ruleIds: evidenceTrace.ruleIds,
     evidenceTrace,
+    evidenceIntegrity,
     statement,
     contradictoryDashaEvidence: [] // Filled in by integration adapter from mapper diagnostics
   });

@@ -839,10 +839,9 @@ describe('C11 Final Career Synthesis Integration', () => {
       expect(result.evidenceIds).not.toContain('evidence-occurrence-id');
     });
 
-    it('natal evidence with empty identityKey falls back to evidenceId', () => {
-      // Create natal evidence with empty identityKey (fallback case)
+    it('missing natal identity cannot promote an occurrence ID', () => {
       const natalEvidenceWithEmptyIdentityKey: WeightedReasoningEvidence = Object.freeze({
-        identityKey: '', // Empty string - falsy, triggers fallback
+        identityKey: '',
         evidenceId: 'fallback-evidence-id',
         ruleId: 'rule-2',
         layer: 'PRIMARY_PROMISE',
@@ -861,8 +860,8 @@ describe('C11 Final Career Synthesis Integration', () => {
 
       const result = buildCareerFinalAnalysis(input);
 
-      // Should fall back to evidenceId when identityKey is empty
-      expect(result.evidenceIds).toContain('fallback-evidence-id');
+      expect(result.evidenceIds).not.toContain('fallback-evidence-id');
+      expect(result.evidenceIntegrity?.malformedIds).toContain('');
     });
   });
 
