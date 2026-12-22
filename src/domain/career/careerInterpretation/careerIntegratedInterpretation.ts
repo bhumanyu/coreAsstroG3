@@ -27,7 +27,7 @@ export function buildSafePartialInterpretation(
     evidenceReferences: Object.freeze([...(input.accounting ?? [])]), limitations: Object.freeze([]),
     narrative: Object.freeze({ headline, summary: headline, sections: Object.freeze([]),
       overallExplanation: '', limitations: Object.freeze(['Integrated interpretation could not be validated.']) }),
-    diagnostics: diagnosticsOf(diagnostics, ['P4_DETERMINISTIC_FALLBACK_USED'],
+    diagnostics: diagnosticsOf(input.sourceDiagnostics ?? [], diagnostics, ['P4_DETERMINISTIC_FALLBACK_USED'],
       c11 ? [] : ['P4_C11_UNAVAILABLE'])
   });
 }
@@ -49,7 +49,7 @@ export function buildCareerIntegratedInterpretation(input: CareerInterpretationI
       d10: context.d10, transit: context.transit, evidenceReferences: context.evidenceReferences,
       relationships: relationships.relationships, claims: limited.claims, limitations: limited.limitations,
       narrative: narrative.narrative, diagnostics: diagnosticsOf(relationships.diagnostics, claims.diagnostics,
-        narrative.diagnostics, limited.suppressedClaimIds.length ? ['P4_NARRATIVE_CLAIM_REJECTED'] : [])
+        input.sourceDiagnostics ?? [], narrative.diagnostics, limited.suppressedClaimIds.length ? ['P4_NARRATIVE_CLAIM_REJECTED'] : [])
     });
     const checked = validateCareerIntegratedInterpretation(context, result);
     return checked.valid ? result : buildSafePartialInterpretation(input, diagnosticsOf(result.diagnostics, checked.diagnostics));
