@@ -1,3 +1,4 @@
+import { buildCareerIntegratedInterpretation } from './careerInterpretation/careerIntegratedInterpretation';
 import type { Horoscope, Planet } from '../../types';
 import {
   createHoroscopeForecastContext
@@ -801,6 +802,16 @@ export function interpretCareerV2(
   });
 
   const canonicalC11Result: CareerFinalSynthesisResult = buildCareerFinalAnalysis(finalCanonicalC11Input);
+  // P4-06: sibling projection only; never feeds back into C11 or downstream reasoning.
+  const careerIntegratedInterpretation = buildCareerIntegratedInterpretation({
+    canonicalC11: canonicalC11Result,
+    canonicalC8: canonicalMechanismExpressionResult,
+    canonicalC9: canonicalDashaAnalysis,
+    canonicalD10: canonicalD10Analysis,
+    currentPressure: canonicalC11Result.currentPressure,
+    accounting: canonicalEvidenceOutput.accounting,
+    classificationConflicts: canonicalEvidenceOutput.dedupTrace.flatMap(group => group.classificationConflicts ?? [])
+  });
   const canonicalManifestationMapping = mapC11Manifestations(
     canonicalC11Result,
     // CW-01 supplies only the compatibility mode list; C11 supplies all displayed values.
@@ -1320,6 +1331,7 @@ export function interpretCareerV2(
       careerManifestationSynthesis,
       careerFinalSynthesis: legacyCareerFinalSynthesis, // P2-08D: Legacy compatibility artifact (not authoritative)
       canonicalCareerFinalSynthesis: canonicalC11Result, // P2-08D: Canonical C11 result (authoritative)
+      careerIntegratedInterpretation,
       careerAnalyticalAxes, // B01: sibling projection; does not alter C11
       reasoningTraceGraph,
       evidenceContinuityReport, // Gate D: Evidence continuity validation report
