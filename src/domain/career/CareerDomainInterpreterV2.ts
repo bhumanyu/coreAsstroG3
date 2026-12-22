@@ -805,7 +805,9 @@ export function interpretCareerV2(
   // P4-06: sibling projection only; never feeds back into C11 or downstream reasoning.
   const careerIntegratedInterpretation = buildCareerIntegratedInterpretation({
     canonicalC11: canonicalC11Result,
-    canonicalC8: canonicalMechanismExpressionResult,
+    // The production resolver returns CareerExpressionAnalysisResult, not the
+    // qualification-bearing canonical C8 contract. Fail closed until its producer exists.
+    canonicalC8: null,
     canonicalC9: canonicalDashaAnalysis,
     canonicalD10: canonicalD10Analysis,
     currentPressure: canonicalC11Result.currentPressure,
