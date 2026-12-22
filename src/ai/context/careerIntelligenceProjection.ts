@@ -515,7 +515,8 @@ export function projectCareerProfessionAnalysis(
 export function projectCareerIntegratedInterpretation(
   interpretation?: DomainInterpretation
 ): AiCareerIntegratedInterpretationFact | undefined {
-  const integrated = interpretation?.conclusionData?.careerIntegratedInterpretation;
+  if (interpretation?.domain !== 'CAREER') return undefined;
+  const integrated = interpretation.conclusionData?.careerIntegratedInterpretation;
   if (!integrated) return undefined;
 
   return deepFreeze({
