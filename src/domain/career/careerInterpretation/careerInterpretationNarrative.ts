@@ -197,7 +197,7 @@ export function composeCareerIntegratedNarrative(input: CareerInterpretationNarr
   const usedRelationships = new Set<string>();
   const usedClaims = new Set<string>();
   const usedText = new Set<string>();
-  for (const claim of [...approved.claims].sort((a, b) => compare(a.id, b.id))) {
+  for (const claim of [...approved.claims].sort((a, b) => (a.kind === 'TIMING' ? -1 : 0) - (b.kind === 'TIMING' ? -1 : 0) || compare(a.id, b.id))) {
     if (claim.kind === 'LIMITATION') continue;
     if (usedClaims.has(claim.id) || claim.relationshipIds.some(id => usedRelationships.has(id))) continue;
     const rendered = renderClaim(claim, input);
