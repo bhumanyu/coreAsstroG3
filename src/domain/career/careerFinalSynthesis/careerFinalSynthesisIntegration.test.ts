@@ -150,6 +150,7 @@ function makeMinimalDasha(
   evidenceItems: readonly any[] = Object.freeze([])
 ): CareerDashaCanonicalAnalysis {
   return Object.freeze({
+    semanticStatus: 'SUPPORTIVE',
     overallEffect: 'ACTIVATES',
     overallDirection,
     overallStrength: 'STRONG',
@@ -160,6 +161,7 @@ function makeMinimalDasha(
       assessment: makeFullyAssessedPeriod('MD'),
       planet: Planet.SATURN,
       role: 'PRIMARY_DRIVER',
+      semanticStatus: 'SUPPORTIVE',
       effect: 'ACTIVATES',
       direction: overallDirection,
       strength: 'STRONG',
@@ -172,6 +174,7 @@ function makeMinimalDasha(
       assessment: makeFullyAssessedPeriod('AD'),
       planet: Planet.JUPITER,
       role: 'MODIFIER',
+      semanticStatus: 'SUPPORTIVE',
       effect: 'ACTIVATES',
       direction: overallDirection,
       strength: 'STRONG',
@@ -184,6 +187,7 @@ function makeMinimalDasha(
       assessment: makeFullyAssessedPeriod('PD'),
       planet: Planet.MERCURY,
       role: 'REFINEMENT',
+      semanticStatus: 'SUPPORTIVE',
       effect: 'ACTIVATES',
       direction: overallDirection,
       strength: 'STRONG',
