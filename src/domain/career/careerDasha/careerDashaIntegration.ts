@@ -1183,8 +1183,7 @@ function buildCanonicalPeriod(
   activation: CareerDashaActivation,
   level: CareerDashaCanonicalLevel,
   traceLevel: CareerDashaActivationDiagnosticTrace['levels'][number] | undefined,
-  assessment: CareerDashaPeriodAssessment,
-  resolutionStatus: CareerDashaActivationHierarchy['resolutionStatus']
+  assessment: CareerDashaPeriodAssessment
 ): CareerDashaCanonicalPeriod {
   const reason = resolveCareerDashaPeriodReason(traceLevel);
   return Object.freeze({
@@ -1793,6 +1792,7 @@ function createUnavailableCareerDashaAnalysis(
   return Object.freeze({
     ...(reportIdentityValidation ? { reportIdentityValidation } : {}),
     overallEffect: null,
+    semanticStatus: 'UNAVAILABLE',
     overallDirection: 'UNAVAILABLE',
     overallStrength: 'UNDETERMINED',
     dominantLevel: 'NONE',
@@ -1894,22 +1894,19 @@ function assembleCareerDashaCanonicalAnalysis(
     hierarchy.md,
     'MD',
     traceLevels?.find((level) => level.level === 'MD'),
-    getAssessment('MD', hierarchy.md),
-    hierarchy.resolutionStatus
+    getAssessment('MD', hierarchy.md)
   );
   const ad = buildCanonicalPeriod(
     hierarchy.ad,
     'AD',
     traceLevels?.find((level) => level.level === 'AD'),
-    getAssessment('AD', hierarchy.ad),
-    hierarchy.resolutionStatus
+    getAssessment('AD', hierarchy.ad)
   );
   const pd = buildCanonicalPeriod(
     hierarchy.pd,
     'PD',
     traceLevels?.find((level) => level.level === 'PD'),
-    getAssessment('PD', hierarchy.pd),
-    hierarchy.resolutionStatus
+    getAssessment('PD', hierarchy.pd)
   );
 
   const periodAssessments = [md.assessment, ad.assessment, pd.assessment];
