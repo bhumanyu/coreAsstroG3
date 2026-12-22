@@ -8,6 +8,7 @@ import type {
   CareerFinalTimingStatus
 } from '../../domain/career/careerFinalSynthesis/careerFinalSynthesisTypes';
 import type { CareerD10QualificationEffect } from '../../domain/career/careerD10/careerD10QualificationTypes';
+import type { CareerIntegratedInterpretationResult } from '../../domain/career/careerInterpretation/careerInterpretationTypes';
 import type { CareerDashaActivationEffect } from '../../domain/career/careerDasha/careerDashaActivationTypes';
 import type { CareerManifestationMode } from '../../domain/career/careerTypes';
 import type {
@@ -516,7 +517,9 @@ export function projectCareerIntegratedInterpretation(
   interpretation?: DomainInterpretation
 ): AiCareerIntegratedInterpretationFact | undefined {
   if (interpretation?.domain !== 'CAREER') return undefined;
-  const integrated = interpretation.conclusionData?.careerIntegratedInterpretation;
+  const integrated = interpretation.conclusionData?.careerIntegratedInterpretation as
+    | CareerIntegratedInterpretationResult
+    | undefined;
   if (!integrated) return undefined;
 
   return deepFreeze({
@@ -544,7 +547,7 @@ export function projectCareerIntegratedInterpretation(
       relationshipIds: [...claim.relationshipIds],
       limitationCodes: [...claim.limitationCodes],
       parameters: { ...claim.parameters },
-      evidenceResolution: claim.evidenceIdentityKeys.length === 0 ? 'RESOLVED' as const : 'UNASSESSED' as const,
+      aiContextReferenceResolution: claim.evidenceIdentityKeys.length === 0 ? 'RESOLVED' as const : 'UNASSESSED' as const,
       unresolvedEvidenceIdentityKeys: []
     })),
     limitations: integrated.limitations.map(limitation => ({
@@ -557,8 +560,11 @@ export function projectCareerIntegratedInterpretation(
 }
 
 /**
- * Classify P4 claim evidence against the existing AI evidence lookup.
- * Missing references are reported on the claim; no evidence is fabricated.
+ * Classify P4 claim evidenceIdentityKeys against the AI context evidence
+ * lookup map. This is lookup resolution only — it says whether each key was
+ * found in the map the AI prompt will see; canonical claim validity remains
+ * owned by Phase 3 evidence accounting. Missing references are reported on
+ * the claim; no evidence is fabricated.
  */
 export function classifyCareerIntegratedInterpretationEvidence(
   fact: AiCareerIntegratedInterpretationFact,
@@ -575,7 +581,7 @@ export function classifyCareerIntegratedInterpretationEvidence(
           : 'PARTIAL' as const;
       return {
         ...claim,
-        evidenceResolution: resolution,
+        aiContextReferenceResolution: resolution,
         unresolvedEvidenceIdentityKeys: unresolved
       };
     })

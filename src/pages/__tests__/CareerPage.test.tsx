@@ -523,8 +523,12 @@ describe('CareerPage (P-UI-04)', () => {
           claims: Object.freeze([]),
           limitations: Object.freeze([]),
           diagnostics: Object.freeze([]),
-          sourceAvailability: Object.freeze({
+          sourcePresent: Object.freeze({
             c11: true, c8: true, c9: true, c10: true, transit: false
+          }),
+          sourceStatus: Object.freeze({
+            c11: 'PARTIAL' as const, c8: 'PARTIAL' as const, c9: 'RESOLVED' as const,
+            c10: 'AVAILABLE' as const, transit: null
           })
         })
       }

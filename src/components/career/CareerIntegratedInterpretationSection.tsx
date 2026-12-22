@@ -33,6 +33,9 @@ export const CareerIntegratedInterpretationSection: React.FC<
           {formatCareerInterpretationAvailability(interpretation.availability)}
         </span>
       </div>
+      <p className="text-xs text-ca-text-muted">
+        Explanation of the canonical career conclusion; it is not a separate verdict.
+      </p>
       <h3 className="text-base font-medium text-ca-text">{interpretation.headline}</h3>
       <p className="text-sm leading-6 text-ca-text-muted">{interpretation.summary}</p>
     </header>

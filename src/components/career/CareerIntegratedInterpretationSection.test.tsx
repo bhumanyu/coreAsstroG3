@@ -19,16 +19,20 @@ function interpretation(
     sections: Object.freeze([Object.freeze({
       id: 'expression',
       title: 'Career Expression',
-      status: 'PARTIAL',
+      status: 'PARTIAL' as const,
       paragraphs: Object.freeze(['Research-oriented work appears as a candidate expression.']),
       claimIds: Object.freeze(['CLAIM_1']),
-      limitationCodes: Object.freeze(['EXPRESSION_ASSESSMENT_INCOMPLETE'])
+      limitationCodes: Object.freeze(['EXPRESSION_ASSESSMENT_INCOMPLETE' as const])
     })]),
     claims: Object.freeze([]),
     limitations: Object.freeze([]),
     diagnostics: Object.freeze([]),
-    sourceAvailability: Object.freeze({
+    sourcePresent: Object.freeze({
       c11: true, c8: true, c9: true, c10: true, transit: false
+    }),
+    sourceStatus: Object.freeze({
+      c11: 'COMPLETE' as const, c8: 'PARTIAL' as const, c9: 'RESOLVED' as const,
+      c10: 'AVAILABLE' as const, transit: null
     }),
     ...overrides
   });
@@ -55,9 +59,9 @@ describe('P4-07 integrated Career UI', () => {
     render(<CareerIntegratedInterpretationSection interpretation={interpretation({
       availability: 'PARTIAL',
       limitations: Object.freeze([Object.freeze({
-        code: 'EXPRESSION_ASSESSMENT_INCOMPLETE',
-        affectedAssessment: 'C8',
-        explanationCode: 'EXPRESSION_ASSESSMENT_INCOMPLETE',
+        code: 'EXPRESSION_ASSESSMENT_INCOMPLETE' as const,
+        affectedAssessment: 'C8' as const,
+        explanationCode: 'EXPRESSION_ASSESSMENT_INCOMPLETE' as const,
         preventsClaims: Object.freeze(['CLAIM_1'])
       })])
     })} />);
@@ -96,8 +100,8 @@ describe('P4-07 integrated Career UI', () => {
   it('P4UI-011 preserves narrative section order', () => {
     render(<CareerIntegratedInterpretationSection interpretation={interpretation({
       sections: Object.freeze([
-        Object.freeze({ id: 'a', title: 'Foundation', status: 'AVAILABLE', paragraphs: Object.freeze(['A']), claimIds: Object.freeze([]), limitationCodes: Object.freeze([]) }),
-        Object.freeze({ id: 'b', title: 'Expression', status: 'PARTIAL', paragraphs: Object.freeze(['B']), claimIds: Object.freeze([]), limitationCodes: Object.freeze([]) })
+        Object.freeze({ id: 'a', title: 'Foundation', status: 'AVAILABLE' as const, paragraphs: Object.freeze(['A']), claimIds: Object.freeze([]), limitationCodes: Object.freeze([]) }),
+        Object.freeze({ id: 'b', title: 'Expression', status: 'PARTIAL' as const, paragraphs: Object.freeze(['B']), claimIds: Object.freeze([]), limitationCodes: Object.freeze([]) })
       ])
     })} />);
     const headings = screen.getAllByRole('heading').map(node => node.textContent);
@@ -107,8 +111,12 @@ describe('P4-07 integrated Career UI', () => {
   it('P4UI-012 established claims are not independently reinterpreted by UI', () => {
     render(<CareerIntegratedInterpretationSection interpretation={interpretation({
       claims: Object.freeze([Object.freeze({
-        id: 'C1', kind: 'FOUNDATION', status: 'ESTABLISHED', statementCode: 'FOUNDATION_ESTABLISHED',
-        sourceAssessments: Object.freeze(['C11']), limitationCodes: Object.freeze([]),
+        id: 'C1', kind: 'FOUNDATION' as const, status: 'ESTABLISHED' as const, statementCode: 'FOUNDATION_ESTABLISHED',
+        sourceAssessments: Object.freeze(['C11' as const]), limitationCodes: Object.freeze([]),
+        canonicalSourceReferences: Object.freeze([Object.freeze({ source: 'C11' as const, field: 'finalStatus' })]),
+        evidenceIdentityKeys: Object.freeze(['EVIDENCE:1']),
+        occurrenceIds: Object.freeze(['OCC:1']),
+        relationshipIds: Object.freeze([]),
         evidenceReferenceCount: 1, relationshipCount: 0
       })])
     })} />);
@@ -118,8 +126,13 @@ describe('P4-07 integrated Career UI', () => {
   it('P4UI-013 partial claims are not styled or relabelled as established', () => {
     render(<CareerIntegratedInterpretationSection interpretation={interpretation({
       claims: Object.freeze([Object.freeze({
-        id: 'C1', kind: 'EXPRESSION', status: 'PARTIAL', statementCode: 'EXPRESSION_PARTIAL',
-        sourceAssessments: Object.freeze(['C8']), limitationCodes: Object.freeze(['EXPRESSION_ASSESSMENT_INCOMPLETE']),
+        id: 'C1', kind: 'EXPRESSION' as const, status: 'PARTIAL' as const, statementCode: 'EXPRESSION_PARTIAL',
+        sourceAssessments: Object.freeze(['C8' as const]),
+        limitationCodes: Object.freeze(['EXPRESSION_ASSESSMENT_INCOMPLETE' as const]),
+        canonicalSourceReferences: Object.freeze([Object.freeze({ source: 'C8' as const, field: 'expressions' })]),
+        evidenceIdentityKeys: Object.freeze(['EVIDENCE:1']),
+        occurrenceIds: Object.freeze(['OCC:1']),
+        relationshipIds: Object.freeze([]),
         evidenceReferenceCount: 1, relationshipCount: 0
       })])
     })} />);
@@ -143,6 +156,25 @@ describe('P4-07 integrated Career UI', () => {
       headline: 'Canonical integrated headline'
     })} />);
     expect(screen.getByText('Canonical integrated headline')).toBeInTheDocument();
+  });
+
+  it('P4UI-017 renders as explanation subordinate to the conclusion, never as a C11 verdict', () => {
+    render(<CareerIntegratedInterpretationSection interpretation={interpretation({
+      claims: Object.freeze([Object.freeze({
+        id: 'OVERALL', kind: 'OVERALL_CONCLUSION' as const, status: 'ESTABLISHED' as const,
+        statementCode: 'OVERALL_CONCLUSION_ESTABLISHED',
+        sourceAssessments: Object.freeze(['C11' as const]), limitationCodes: Object.freeze([]),
+        canonicalSourceReferences: Object.freeze([Object.freeze({ source: 'C11' as const, field: 'finalStatus' })]),
+        evidenceIdentityKeys: Object.freeze(['EVIDENCE:C11']),
+        occurrenceIds: Object.freeze([]),
+        relationshipIds: Object.freeze([]),
+        evidenceReferenceCount: 1, relationshipCount: 0
+      })])
+    })} />);
+    expect(screen.getByText(/explanation of the canonical career conclusion/i)).toBeInTheDocument();
+    for (const verdict of ['SUPPORTED', 'CONDITIONALLY_SUPPORTED', 'MIXED', 'CHALLENGED', 'INSUFFICIENT_DATA']) {
+      expect(screen.queryByText(verdict)).not.toBeInTheDocument();
+    }
   });
 
   it('covers all nine frozen limitation codes', () => {
