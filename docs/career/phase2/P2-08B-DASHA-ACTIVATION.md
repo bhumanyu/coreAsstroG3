@@ -128,5 +128,9 @@ Golden tests in `careerDashaActivation.test.ts`:
 - Whether a CANDIDATE expression should be treated as absent for primary/supporting fallback is a pending owner decision; current verdict logic requires a genuinely empty expression list.
 - When canonical and legacy C8 analyses are both supplied, canonical expressions are ordered first and legacy expressions are appended; canonical primary-expression selection takes precedence when present.
 - Mapping-rule IDs are not qualification-rule IDs and must never be treated as such.
+- Canonical expression qualification attribution uses a three-tier policy:
+  - **Complete:** when every `sourceMechanismId` resolves, assign qualification status to planets resolved from canonical mechanism participants only. Adapted-expression attribution is a compatibility cross-check, not an additional attribution source; disagreements are traced.
+  - **Partial:** when at least one `sourceMechanismId` is unresolved, assign status to the union of resolved canonical planets and planets attributed by the adapted expression, and record a partial-attribution diagnostic in the expression trace.
+  - **None:** when neither resolved canonical mechanisms nor adapted-expression evidence attributes a planet, do not assign qualification status to any planet.
 - Verified: `CareerDomainInterpreterV2.ts`'s `mechanismExpressionResult` is the legacy `CareerExpressionAnalysisResult` shape, not `CareerExpressionCanonicalResult`; do not cast or pass it as canonical input. Production wiring awaits the PR-2 canonical builder.
 - Transit modeling remains binary-polarity-only until a canonical producer and a versioned target/strength/role contract are available. Missing transit evidence stays UNAVAILABLE, not NEUTRAL.

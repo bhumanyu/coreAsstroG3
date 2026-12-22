@@ -1122,6 +1122,58 @@ describe('C9 Dasha Integration', () => {
       ]));
     });
 
+    it('supplements partial canonical attribution with adapted planets and traces the partial result', () => {
+      const expressionInput = makeCanonicalExpressionInput(['CANDIDATE']);
+      const jupiterMechanism: CareerMechanismCandidate = Object.freeze({
+        ...expressionInput.mechanismCandidates[0],
+        candidateId: 'MECH_JUPITER_PARTIAL',
+        provenance: Object.freeze({
+          ...expressionInput.mechanismCandidates[0].provenance,
+          participantIds: Object.freeze(['PLANET:JUPITER' as const])
+        })
+      });
+      const original = expressionInput.canonicalExpression.expressions[0];
+      const unknownMechanismId = 'UNKNOWN_PARTIAL_SUPPLEMENT_MECHANISM';
+      const canonicalExpression: CareerExpressionCanonicalResult = Object.freeze({
+        ...expressionInput.canonicalExpression,
+        expressions: Object.freeze([Object.freeze({
+          ...original,
+          sourceMechanismIds: Object.freeze([
+            'MECH_SATURN_RESEARCH',
+            unknownMechanismId
+          ]),
+          evidence: Object.freeze([Object.freeze({
+            ...original.evidence[0],
+            sourceMechanismId: jupiterMechanism.candidateId
+          })])
+        })])
+      });
+      const result = buildCareerDashaAnalysis(makeInput({
+        canonicalExpression,
+        mechanismCandidates: Object.freeze([
+          ...expressionInput.mechanismCandidates,
+          jupiterMechanism
+        ]),
+        natal: makeMinimalNatal(),
+        expression: makeMinimalExpression()
+      }));
+      const traceEntries =
+        result.hierarchy?.diagnosticTrace?.expressionTrace?.traceEntries ?? [];
+      const qualification = {
+        expressionId: original.expressionId,
+        qualificationStatus: 'CANDIDATE'
+      };
+
+      expect(result.hierarchy?.md.expressionQualificationStatuses).toEqual([qualification]);
+      expect(result.hierarchy?.ad.expressionQualificationStatuses).toEqual([qualification]);
+      expect(traceEntries).toEqual(expect.arrayContaining([
+        expect.stringContaining(unknownMechanismId),
+        expect.stringContaining(
+          `Expression "${original.expressionId}" has partial mechanism attribution`
+        )
+      ]));
+    });
+
     it('does not attribute a known mechanism with no planetary participants', () => {
       const expressionInput = makeCanonicalExpressionInput(['CANDIDATE']);
       const mechanismCandidates = Object.freeze([Object.freeze({
