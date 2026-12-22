@@ -5,6 +5,8 @@ import { createAnalysisContext } from '../../../core/analysis/analysisContextFac
 import { resolveAnalysisTemporalState } from '../../../core/analysis/resolveAnalysisTemporalState';
 import { interpretCareerV2 } from '../CareerDomainInterpreterV2';
 import { buildCareerIntegratedInterpretation } from '../careerInterpretation/careerIntegratedInterpretation';
+import type { InterpretationClaim } from '../careerInterpretation/careerInterpretationTypes';
+import type { CareerExpressionCanonicalCandidate } from './careerExpressionTypes';
 import type { DomainReasoningOptions } from '../../reasoning/reasoningTypes';
 
 const testMethodology = {
@@ -96,13 +98,15 @@ describe('P4-06-FIX-02 canonical C8 production integration', () => {
 
   it('C8I-010 — candidate-only C8 cannot create an established Phase 4 expression claim', () => {
     const establishedExpressionClaims = p4.claims.filter(
-      claim => claim.kind === 'EXPRESSION' && claim.status === 'ESTABLISHED'
+      (claim: InterpretationClaim) => claim.kind === 'EXPRESSION' && claim.status === 'ESTABLISHED'
     );
     expect(establishedExpressionClaims).toEqual([]);
   });
 
   it('C8I-011 — no qualified Phase 4 expression is fabricated while the authority registry is empty', () => {
-    expect(canonicalC8.expressions.some(item => item.qualificationStatus === 'QUALIFIED')).toBe(false);
+    expect(canonicalC8.expressions.some(
+      (item: CareerExpressionCanonicalCandidate) => item.qualificationStatus === 'QUALIFIED'
+    )).toBe(false);
   });
 
   it('C8I-012 — Phase 4 evidence accounting remains deterministic and immutable', () => {
