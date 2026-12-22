@@ -984,11 +984,11 @@ export function interpretCareerV2(
    * P2-11F Gate F: Production Wiring of Profession Engine
    *
    * After Gate D continuity validation, call the standalone profession engine.
-   * This is a downstream consumer of C8 (mechanismExpressionResult), C10 (canonicalD10Analysis),
+   * This is a downstream consumer of C8 (canonicalC8Result when available), C10 (canonicalD10Analysis),
    * and canonical evidence (evidence). It does not feed back into C11, the mapper, or buildDomainInterpretation.
    *
    * Input reuse: Uses the exact existing objects computed earlier in the production path:
-   * - expressions: mechanismExpressionResult (the real canonical C8 resolver result, not the legacy adapter output)
+   * - expressions: canonicalC8Result when available; otherwise the legacy resolver result only on producer failure
    * - mechanisms: careerMechanismCandidates (extracted from canonicalCareerFoundation.resolvedMechanisms)
    * - career10HFoundation/career10LFoundation: conditional spreads from foundation supplements
    * - careerD10CanonicalAnalysis: canonicalD10Analysis (for D10 qualification-only)
@@ -1007,7 +1007,7 @@ export function interpretCareerV2(
 
   try {
     careerProfessionAnalysis = buildCareerProfessionAnalysis({
-      expressions: mechanismExpressionResult,
+      expressions: canonicalC8Result ?? mechanismExpressionResult,
       mechanisms: careerMechanismCandidates,
       ...(career10HFoundation ? { career10HFoundation } : {}),
       ...(career10LFoundation ? { career10LFoundation } : {}),
