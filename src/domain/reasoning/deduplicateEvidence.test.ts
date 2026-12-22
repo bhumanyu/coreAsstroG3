@@ -650,3 +650,34 @@ describe('deduplicateReasoningEvidence', () => {
     });
   });
 });
+
+describe('P3-02 canonical accounting across layers', () => {
+  const identityKey = 'same-fact';
+  const natal = createWeightedEvidence('natal', { identityKey, strength: 'WEAK' });
+  const timing = createWeightedEvidence('timing', {
+    identityKey, direction: 'CHALLENGE', layer: 'DASHA', weight: 4
+  });
+  const varga = createWeightedEvidence('varga', {
+    identityKey, layer: 'VARGA', strength: 'MODERATE', sourceIds: ['varga', 'original']
+  });
+
+  it('retains every occurrence exactly once while counting a single fact', () => {
+    const result = deduplicateReasoningEvidence([natal, timing, varga]);
+    expect(result).toHaveLength(1);
+    const [fact] = result;
+    expect(fact.occurrenceCount).toBe(fact.sourceIds.length);
+    expect(fact.sourceIds).toEqual(['natal', 'original', 'timing', 'varga']);
+    expect(fact.layers).toEqual(['PRIMARY_PROMISE', 'VARGA', 'DASHA']);
+    expect(fact).toMatchObject({ identityKey, direction: 'MIXED', strength: 'STRONG', weight: 7.5 });
+  });
+
+  it('preserves the full record under all input permutations', () => {
+    const expected = deduplicateReasoningEvidence([natal, timing, varga]);
+    for (const input of [
+      [natal, varga, timing], [timing, natal, varga], [timing, varga, natal],
+      [varga, natal, timing], [varga, timing, natal]
+    ]) {
+      expect(deduplicateReasoningEvidence(input)).toEqual(expected);
+    }
+  });
+});
