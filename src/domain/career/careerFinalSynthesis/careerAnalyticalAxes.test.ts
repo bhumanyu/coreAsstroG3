@@ -349,6 +349,12 @@ describe('B01 independent Career analytical axes', () => {
     expect(axes.sustainability.unavailableReason).toContain('cannot be inferred');
   });
 
+  it('passes unavailable semantic status through even when the hierarchy is absent', () => {
+    const canonical = dasha('UNAVAILABLE', undefined, [], 'UNDETERMINED', null);
+    const axes = build({ dasha: { ...canonical, semanticStatus: 'UNAVAILABLE' } });
+    expect(axes.activation.result?.semanticStatus).toBe('UNAVAILABLE');
+  });
+
   it('marks timing unavailable when the canonical Dasha hierarchy is absent', () => {
     const axes = build({ dasha: dasha('UNAVAILABLE', undefined, []) });
     expect(axes.timing.status).toBe('UNAVAILABLE');
