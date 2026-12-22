@@ -1226,15 +1226,29 @@ describe('P3-07 C11 citation integrity', () => {
   it('reports malformed, repeated and unresolved citations without counting occurrences', () => {
     const evidenceIds = ['semantic', ' semantic ', 'occurrence', ' ', '__UNRESOLVED_IDENTITY__'];
     const result = synthesizeCareerFinal({ ...input, evidenceIds });
+    // ' semantic ' violates the canonical reference format (whitespace) and is
+    // preserved verbatim in malformedIds rather than trimmed into a duplicate
+    // of 'semantic'.
     expect(result.evidenceIntegrity).toEqual({
       referencedIdentities: ['occurrence', 'semantic'],
       resolvedIdentities: ['semantic'], unresolvedIds: ['occurrence'],
-      duplicateIds: ['semantic'], malformedIds: [' ', '__UNRESOLVED_IDENTITY__'], complete: false
+      duplicateIds: [], malformedIds: [' ', ' semantic ', '__UNRESOLVED_IDENTITY__'],
+      referenceState: 'INCOMPLETE_REFERENCES', complete: false
     });
     expect(Object.isFrozen(result.evidenceIntegrity?.unresolvedIds)).toBe(true);
     expect(result.confidenceCoverage.provenance).toBe('PARTIAL');
     expect(synthesizeCareerFinal({ ...input, evidenceIds: evidenceIds.reverse() }).evidenceIntegrity)
       .toEqual(result.evidenceIntegrity);
+  });
+
+  it('distinguishes NO_EVIDENCE_REFERENCED from INCOMPLETE_REFERENCES', () => {
+    const none = synthesizeCareerFinal({ ...input, evidenceIds: [] });
+    expect(none.evidenceIntegrity?.referenceState).toBe('NO_EVIDENCE_REFERENCED');
+    expect(none.evidenceIntegrity?.complete).toBe(false);
+
+    const resolved = synthesizeCareerFinal({ ...input, evidenceIds: ['semantic'] });
+    expect(resolved.evidenceIntegrity?.referenceState).toBe('RESOLVED');
+    expect(resolved.evidenceIntegrity?.complete).toBe(true);
   });
 
   it('cannot claim complete provenance from populated arrays without resolution', () => {

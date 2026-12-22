@@ -6045,6 +6045,9 @@ describe('C11 Reference Validation (FINDING 4 regression)', () => {
       expect(trace.occurrences[1].id).toBe('evidence-2');
       expect(trace.merged).toBe(true);
       expect(trace.mixed).toBe(false);
+      // Classification conflicts are recorded uniformly on every multi-occurrence
+      // group regardless of merge path; agreeing polarities yield an empty list.
+      expect(trace.classificationConflicts).toEqual([]);
     });
 
     it('preserves occurrence trace for MIXED groups', () => {

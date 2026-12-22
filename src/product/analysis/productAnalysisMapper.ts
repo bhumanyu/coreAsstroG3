@@ -1,4 +1,3 @@
-import { careerPresentation } from '../life-analysis/careerPresentation';
 /**
  * Canonical ProductAnalysis Aggregate Mapper (P-UI-02)
  *
@@ -1078,9 +1077,12 @@ function mapCareer(
   // DomainSummary.status normalizes natal strength, not the C11 verdict.
   const c11 = detail?.canonicalFinalSynthesis;
   const careerStatus = mapConclusionStatus(c11?.finalStatus);
-  const presentation = (value?: string) => c11 ? careerPresentation(value) : undefined;
-  const headline = presentation(detail?.promiseHeadline) || presentation(detail?.headline);
-  const statement = presentation(detail?.promiseStatement) || presentation(detail?.statement);
+  // Headline/statement come exclusively from the C11-owned presentation
+  // object. Diagnostic fields (c11.statement, detail.headline/statement,
+  // promiseHeadline/promiseStatement) are never presentation sources, so no
+  // enum-bearing text can reach the product surface.
+  const headline = c11?.presentation?.headline;
+  const statement = c11?.presentation?.statement;
 
   return {
     status: careerStatus,

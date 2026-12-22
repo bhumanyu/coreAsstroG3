@@ -359,7 +359,11 @@ describe('lifeAnalysisMapper & CW-04 View Models', () => {
         canonicalCareerFinalSynthesis: {
           dashaEffect: 'CHALLENGES',
           finalStatus: 'MIXED',
-          statement: 'Canonical C11 career statement'
+          statement: 'Canonical C11 career statement',
+          presentation: {
+            headline: 'Mixed Career Outlook',
+            statement: 'Canonical C11 career statement'
+          }
         } as any
       }
     });

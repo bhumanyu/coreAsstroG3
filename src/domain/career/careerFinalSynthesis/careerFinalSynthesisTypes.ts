@@ -150,6 +150,21 @@ export interface CareerFinalEvidenceTrace {
 }
 
 /**
+ * C11-owned presentation contract.
+ *
+ * User-facing headline/statement prose produced exclusively by the canonical
+ * C11 synthesis. Diagnostic and enum surfaces (`statement`, per-layer
+ * directions, trace fields) are NEVER presentation sources: consumers must
+ * read these fields instead of scanning diagnostic strings for enum tokens.
+ * Both fields are plain-language summaries derived deterministically from the
+ * final synthesis verdict; they carry no enum vocabulary.
+ */
+export interface CareerC11Presentation {
+  readonly headline: string;
+  readonly statement: string;
+}
+
+/**
  * C11 Final Synthesis Input Contract
  *
  * Canonical input contract for Career Final Synthesis (C11).
@@ -389,6 +404,19 @@ export interface CareerFinalSynthesisResult {
 
   readonly evidenceTrace: CareerFinalEvidenceTrace;
 
+  /**
+   * User-facing presentation owned by C11 (see {@link CareerC11Presentation}).
+   * Produced by the canonical synthesis engine; absent only on results built
+   * outside `synthesizeCareerFinal` (e.g. test doubles), in which case
+   * presentation consumers must render nothing rather than fall back to
+   * diagnostic fields.
+   */
+  readonly presentation?: CareerC11Presentation;
+
+  /**
+   * Diagnostic trace statement (enum-bearing layer vocabulary). NOT a
+   * presentation source — exposed for traceability as `canonicalTraceStatement`.
+   */
   readonly statement: string;
 
   /**

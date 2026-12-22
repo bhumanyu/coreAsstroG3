@@ -314,7 +314,11 @@ describe('Canonical ProductAnalysis Mapper & Selectors (P-UI-02)', () => {
     ],
     careerDetail: {
       canonicalFinalSynthesis: {
-        finalStatus: 'SUPPORTED', natalStrength: 'STRONG', confidence: 'HIGH'
+        finalStatus: 'SUPPORTED', natalStrength: 'STRONG', confidence: 'HIGH',
+        presentation: {
+          headline: 'Executive Trajectory',
+          statement: 'High vocational promise across 10th lord and Lagna.'
+        }
       } as NonNullable<LifeAnalysisViewModel['careerDetail']>['canonicalFinalSynthesis'],
       status: 'STRONG',
       natalPromise: 'STRONG',
@@ -550,7 +554,11 @@ describe('Canonical ProductAnalysis Mapper & Selectors (P-UI-02)', () => {
           natalDirection: 'MIXED',
           natalStrength: 'STRONG',
           dashaDirection: 'SUPPORT',
-          timingStatus: 'NOT_ACTIVE'
+          timingStatus: 'NOT_ACTIVE',
+          presentation: {
+            headline: 'Executive Trajectory',
+            statement: 'High vocational promise across 10th lord and Lagna.'
+          }
         } as NonNullable<LifeAnalysisViewModel['careerDetail']>['canonicalFinalSynthesis']
       },
       wealthDetail: {
@@ -708,7 +716,11 @@ describe('Canonical ProductAnalysis Mapper & Selectors (P-UI-02)', () => {
           natalStrength: 'STRONG',
           dashaDirection: 'SUPPORT',
           timingStatus: 'NOT_ACTIVE',
-          statement: traceStatement
+          statement: traceStatement,
+          presentation: {
+            headline: 'Mixed Career Outlook',
+            statement: 'Career results vary by period.'
+          }
         } as NonNullable<LifeAnalysisViewModel['careerDetail']>['canonicalFinalSynthesis']
       }
     };
@@ -720,10 +732,12 @@ describe('Canonical ProductAnalysis Mapper & Selectors (P-UI-02)', () => {
       context: sampleContext
     }).career;
 
+    // Presentation fields come exclusively from the C11-owned presentation
+    // object — never from diagnostic statements or enum-bearing detail strings.
+    expect(career.promise.headline).toBe('Mixed Career Outlook');
+    expect(career.promise.statement).toBe('Career results vary by period.');
     expect(career.promise.headline).not.toBe(traceStatement);
     expect(career.promise.statement).not.toBe(traceStatement);
-    expect(career.promise.headline).not.toMatch(/\b(MIXED|CHALLENGE|SUPPORT|INSUFFICIENT_DATA|NOT_ACTIVE)\b/);
-    expect(career.promise.statement).not.toMatch(/\b(MIXED|CHALLENGE|SUPPORT|INSUFFICIENT_DATA|NOT_ACTIVE)\b/);
     expect(career.synthesis?.canonicalTraceStatement).toBe(traceStatement);
   });
 

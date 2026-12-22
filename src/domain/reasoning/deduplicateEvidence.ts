@@ -207,6 +207,12 @@ export function deduplicateReasoningEvidence(
     const accounting = accountEvidence(identityKey, sourceIds);
     const canonicalItem: CanonicalReasoningEvidence = Object.freeze({
       ...accounting,
+      // Classification conflicts are recorded for every same-identity group on
+      // the axes this model carries: direction and strength.
+      // (WeightedReasoningEvidence has no separate polarity field — direction is
+      // its polarity axis. The DomainEvidence dedup path in
+      // canonicalCareerEvidenceMapper records polarity conflicts instead.)
+      // Diagnostic-only: conflicts never alter the merge result.
       classificationConflicts: Object.freeze([
         ...classificationConflicts(identityKey, group, 'direction', item => item.evidenceId.trim(), item => item.direction),
         ...classificationConflicts(identityKey, group, 'strength', item => item.evidenceId.trim(), item => item.strength)
