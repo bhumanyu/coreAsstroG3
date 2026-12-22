@@ -2,7 +2,7 @@ import React from 'react';
 import type { CareerConclusionViewModel } from '../../product/analysis/careerViewModel';
 import { Sparkles, Network, ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { formatEvidenceConfidence } from '../../product/life-analysis/userFacingInterpretation';
+import { enumLabel } from '../../i18n/enumLabels';
 
 export interface CareerConclusionSectionProps {
   readonly conclusion: CareerConclusionViewModel;
@@ -14,16 +14,17 @@ export const CareerConclusionSection: React.FC<CareerConclusionSectionProps> = (
   onOpenReasoning
 }) => {
   const { t } = useTranslation('career');
+  const { t: tEnum } = useTranslation('enums');
   const title = conclusion.integratedSynthesisAvailable
     ? t('ui.conclusion.integratedTitle')
     : t('ui.conclusion.title');
   const subtitle = conclusion.integratedSynthesisAvailable
     ? t('ui.conclusion.integratedSubtitle')
     : t('ui.conclusion.subtitle');
-  const confidenceLabel = formatEvidenceConfidence(conclusion.confidence);
+  const confidenceLabel = enumLabel(tEnum, 'productConfidence', conclusion.confidence);
 
   return (
-    <section aria-labelledby="career-conclusion-title" className="bg-ca-surface/70 border border-ca-border rounded-2xl p-6 space-y-4">
+    <section id="career-conclusion" tabIndex={-1} aria-labelledby="career-conclusion-title" className="bg-ca-surface/70 border border-ca-border rounded-2xl p-6 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-ca-border/80">
         <div className="flex items-center gap-2.5">
           <div className="p-2 rounded-xl bg-ca-primary/10 border border-ca-primary/20 text-ca-primary">
@@ -35,12 +36,12 @@ export const CareerConclusionSection: React.FC<CareerConclusionSectionProps> = (
           </div>
         </div>
         <span className="px-2.5 py-1 rounded-lg text-xs bg-ca-surface-raised/60 border border-ca-border/80 text-ca-text-muted">
-          {confidenceLabel}
+          {t('ui.conclusion.confidenceLabel')}: {confidenceLabel}
         </span>
       </div>
 
       {conclusion.headline && (
-        <h3 className="text-base font-semibold text-ca-text">{conclusion.headline}</h3>
+        <h3 data-verdict-level-headline="true" className="text-base font-semibold text-ca-text">{conclusion.headline}</h3>
       )}
       {conclusion.statement && (
         <p className="text-sm text-ca-text-muted leading-relaxed font-sans">{conclusion.statement}</p>

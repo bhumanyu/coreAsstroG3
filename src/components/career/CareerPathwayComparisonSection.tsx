@@ -52,10 +52,10 @@ function ModePanel({ title, assessment, pathwayStatus }: {
           </p>
           <p className="text-xs text-ca-text-muted">{t('ui.pathways.counterSeverity')}: {enumLabel(tEnum, 'careerCounterIndicationSeverity', candidate.counterIndicationSeverity)}</p>
           {candidate.counterEvidenceOccurrenceIds.length > 0 && (
-            <p className="text-xs text-amber-300">{t('ui.pathways.counterEvidenceAvailable', { defaultValue: 'Counter-indications are present; review the conditions before interpreting this pathway.' })}</p>
+            <p className="text-xs text-amber-300">{t('ui.pathways.counterEvidenceAvailable')}</p>
           )}
           <details className="border-t border-ca-border pt-2 text-[11px] text-ca-text-muted">
-            <summary className="cursor-pointer">{t('ui.pathways.technicalDetail', { defaultValue: 'Technical evidence and provenance' })}</summary>
+            <summary className="cursor-pointer">{t('ui.pathways.technicalDetail')}</summary>
             <p className="mt-2">{t('ui.pathways.evidenceOccurrences')}: {candidate.supportingEvidenceOccurrenceIds.join(', ') || t('ui.pathways.notLinked')}</p>
             <p>{t('ui.pathways.rules')}: {candidate.ruleIds.join(', ') || t('ui.pathways.notLinked')}</p>
             <p>{t('ui.pathways.counterOccurrences')}: {candidate.counterEvidenceOccurrenceIds.join(', ') || t('ui.pathways.notLinked')}</p>
@@ -76,7 +76,7 @@ export const CareerPathwayComparisonSection: React.FC<CareerPathwayComparisonSec
   const { t: tEnum } = useTranslation('enums');
   if (!pathwayPotential) {
     return (
-      <section id="career-pathways" aria-labelledby="career-pathways-heading" className="scroll-mt-6 rounded-2xl border border-ca-border bg-ca-surface/70 p-5 space-y-3">
+      <section id="career-pathways" tabIndex={-1} aria-labelledby="career-pathways-heading" className="scroll-mt-6 rounded-2xl border border-ca-border bg-ca-surface/70 p-5 space-y-3">
         <h2 id="career-pathways-heading" className="text-base font-semibold text-ca-text">{t('ui.pathways.title')}</h2>
         <p className="text-sm text-ca-text-muted">{t('ui.pathways.unavailable')}</p>
       </section>
@@ -89,7 +89,7 @@ export const CareerPathwayComparisonSection: React.FC<CareerPathwayComparisonSec
     otherCareerCandidateCount > 0;
 
   return (
-    <section id="career-pathways" aria-labelledby="career-pathways-heading" className="scroll-mt-6 rounded-2xl border border-ca-border bg-ca-surface/70 p-5 space-y-4">
+    <section id="career-pathways" tabIndex={-1} aria-labelledby="career-pathways-heading" className="scroll-mt-6 rounded-2xl border border-ca-border bg-ca-surface/70 p-5 space-y-4">
       <header className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="career-pathways-heading" className="text-base font-semibold text-ca-text">{t('ui.pathways.title')}</h2>
@@ -117,7 +117,7 @@ export const CareerPathwayComparisonSection: React.FC<CareerPathwayComparisonSec
         </ul>
       )}
       <div className="rounded-lg border border-amber-900/60 bg-amber-950/20 p-3 space-y-2">
-        <p className="text-xs text-amber-200">{t('ui.pathways.disclaimer', { defaultValue: 'This compares chart-derived candidate modes only. It is not a recommendation, suitability assessment, employment forecast, or business-success prediction.' })}</p>
+        <p className="text-xs text-amber-200">{t('ui.pathways.disclaimer')}</p>
         <ul className="list-disc space-y-1 pl-4 text-xs text-ca-text-muted">
           {pathwayPotential.limitations.map((limitation, index) => <li key={index}>{limitation}</li>)}
         </ul>

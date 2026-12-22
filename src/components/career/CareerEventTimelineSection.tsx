@@ -33,7 +33,7 @@ export const CareerEventTimelineSection: React.FC<CareerEventTimelineSectionProp
 
     <p className="text-sm text-ca-text-muted">{eventTimeline.statement}</p>
     <p className="text-xs text-amber-300">
-      {t('ui.timeline.disclaimer', { defaultValue: 'These are generic, source-linked timing windows—not predictions of a promotion, job change, business launch, interruption, or other specific event.' })}
+      {t('ui.timeline.disclaimer')}
     </p>
 
     {eventTimeline.eventCandidates.length > 0 && (
@@ -75,7 +75,7 @@ export const CareerEventTimelineSection: React.FC<CareerEventTimelineSectionProp
             <li key={window.windowId} className="rounded-lg border border-ca-border bg-ca-bg/40 p-3 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="text-sm font-medium text-ca-text">{enumLabel(tEnum, 'careerGenericWindowType', window.genericType)}</h4>
-                <span className="text-xs text-ca-text-muted">{t('ui.timeline.genericCandidateOnly', { defaultValue: 'Generic timing candidate · no specific event inferred' })}</span>
+                <span className="text-xs text-ca-text-muted">{t('ui.timeline.genericCandidateOnly')}</span>
               </div>
               <p className="text-xs text-ca-text-muted">{formatTiming(window.timing, t('ui.timeline.untimed'))}</p>
               <p className="text-xs text-ca-text-muted">
@@ -90,10 +90,10 @@ export const CareerEventTimelineSection: React.FC<CareerEventTimelineSectionProp
                 </p>
               )}
               <p className="text-xs text-ca-text-muted">
-                {t('ui.timeline.noInference', { defaultValue: 'The source supports a generic window only. No event-specific inference is made.' })}
+                {t('ui.timeline.noInference')}
               </p>
               <details className="border-t border-ca-border pt-2 text-[11px] text-ca-text-muted">
-                <summary className="cursor-pointer">{t('ui.timeline.technicalDetail', { defaultValue: 'Technical linkage and provenance' })}</summary>
+                <summary className="cursor-pointer">{t('ui.timeline.technicalDetail')}</summary>
                 <dl className="mt-2 grid gap-1 sm:grid-cols-2">
                   <div><dt className="inline font-semibold">{t('ui.timeline.opportunity')}: </dt><dd className="inline">{window.opportunityId ?? t('ui.timeline.notApplicable')}</dd></div>
                   <div><dt className="inline font-semibold">{t('ui.timeline.activation')}: </dt><dd className="inline">{window.activationId}</dd></div>
@@ -115,7 +115,7 @@ export const CareerEventTimelineSection: React.FC<CareerEventTimelineSectionProp
     <div className="space-y-2 border-t border-ca-border pt-3">
       <h3 className="text-xs font-semibold text-ca-text">{t('ui.timeline.taxonomy')}</h3>
       <p className="text-xs text-ca-text-muted">
-        {t('ui.timeline.taxonomyDescription', { defaultValue: 'The event-specific categories below remain disabled until their individual evidence contracts are validated. A generic Dasha window cannot enable them.' })}
+        {t('ui.timeline.taxonomyDescription')}
       </p>
       <ul aria-label={t('ui.timeline.taxonomyAria')} className="space-y-2">
         {eventTimeline.taxonomy.map(item => (

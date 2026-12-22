@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import * as ts from 'typescript';
 import { registeredNamespaces } from './i18n';
 import { resources } from './resources';
 import { ENUM_LABEL_KEYS, type EnumLabelFamily } from './enumLabels';
@@ -33,6 +34,44 @@ function hasTranslationKey(language: 'en' | 'hi', namespace: string, key: string
     value = (value as Record<string, unknown>)[segment];
   }
   return typeof value === 'string';
+}
+
+function findHardcodedJsxCopy(file: string): string[] {
+  const sourceText = readFileSync(file, 'utf8');
+  const source = ts.createSourceFile(file, sourceText, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const violations: string[] = [];
+  const userFacingAttributes = new Set(['aria-label', 'alt', 'title', 'placeholder']);
+
+  const isNonEmptyCopy = (value: string) => /[A-Za-z\u0900-\u097F]/.test(value.trim());
+  const visit = (node: ts.Node) => {
+    if (ts.isJsxText(node) && isNonEmptyCopy(node.text)) {
+      const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
+      violations.push(`${relative(process.cwd(), file)}:${line}: JSX text "${node.text.trim()}"`);
+    }
+    if (ts.isJsxAttribute(node)) {
+      const name = node.name.getText(source);
+      const initializer = node.initializer;
+      if (userFacingAttributes.has(name) && initializer) {
+        const value = ts.isStringLiteral(initializer)
+          ? initializer.text
+          : ts.isJsxExpression(initializer) && initializer.expression && ts.isStringLiteral(initializer.expression)
+            ? initializer.expression.text
+            : undefined;
+        if (value && isNonEmptyCopy(value)) {
+          const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
+          violations.push(`${relative(process.cwd(), file)}:${line}: ${name}="${value}"`);
+        }
+      }
+    }
+    if (ts.isPropertyAssignment(node) && node.name.getText(source) === 'defaultValue'
+      && ts.isStringLiteral(node.initializer) && isNonEmptyCopy(node.initializer.text)) {
+      const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
+      violations.push(`${relative(process.cwd(), file)}:${line}: defaultValue="${node.initializer.text}"`);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return violations;
 }
 
 describe('English/Hindi localization resource parity', () => {
@@ -97,6 +136,67 @@ describe('English/Hindi localization resource parity', () => {
     }
 
     expect(missing).toEqual([]);
+  });
+
+  it('keeps Career layer copy out of JSX literals and defaultValue fallbacks', () => {
+    const sourceDirectory = join(dirname(fileURLToPath(import.meta.url)), '..');
+    const careerComponents = listSourceFiles(join(sourceDirectory, 'components', 'career'))
+      .filter((file) => file.endsWith('.tsx'));
+    const files = [...careerComponents, join(sourceDirectory, 'pages', 'CareerPage.tsx')];
+    const violations = files.flatMap(findHardcodedJsxCopy);
+
+    expect(violations).toEqual([]);
+  });
+
+  it('provides bilingual entries for computed Career layer and report copy', () => {
+    const states = [
+      'SUPPORTED',
+      'CONDITIONALLY_SUPPORTED',
+      'MIXED',
+      'CHALLENGED',
+      'INSUFFICIENT_DATA',
+      'NO_CANONICAL_CONCLUSION'
+    ];
+    const keys = [
+      'ui.journey.dashaAnalysis',
+      'ui.journey.dashaAnalysisDescription',
+      'ui.experienceLayer.aria',
+      'ui.experienceLayer.insights',
+      'ui.experienceLayer.insightsPanel',
+      'ui.experienceLayer.detailedAnalysis',
+      'ui.experienceLayer.detailedAnalysisPanel',
+      'ui.experienceLayer.technicalEvidence',
+      'ui.experienceLayer.technicalEvidencePanel',
+      ...['AVAILABLE', 'PARTIAL', 'UNAVAILABLE', 'INSUFFICIENT'].map(
+        (state) => `ui.integratedInterpretation.availability.${state}`
+      ),
+      ...['OVERALL', 'FOUNDATION', 'EXPRESSION', 'D10', 'PERIOD', 'TRANSIT', 'LIMITATIONS'].map(
+        (section) => `ui.integratedInterpretation.sections.${section}`
+      ),
+      ...states.flatMap((state) => [
+        `ui.predictiveReport.outlook.headline.${state}`,
+        `ui.predictiveReport.outlook.statement.${state}`
+      ]),
+      ...['AVAILABLE', 'PARTIAL', 'INSUFFICIENT_DATA', 'UNAVAILABLE', 'UNKNOWN'].map(
+        (state) => `ui.predictiveReport.professionStatus.${state}`
+      ),
+      ...[
+        'outlookUnavailable',
+        'dashaUnavailable',
+        'professionIncomplete',
+        'pathwayUnresolved',
+        'eventUnavailable',
+        'professionInputUnavailable',
+        'expressionTypeUnresolved',
+        'd10Unavailable',
+        'sourceWarning'
+      ].map((key) => `ui.predictiveReport.limitations.${key}`)
+    ];
+
+    for (const key of keys) {
+      expect(hasTranslationKey('en', 'career', key), `en:career:${key}`).toBe(true);
+      expect(hasTranslationKey('hi', 'career', key), `hi:career:${key}`).toBe(true);
+    }
   });
 
   it('covers every typed enum-label registry key in both locales', () => {

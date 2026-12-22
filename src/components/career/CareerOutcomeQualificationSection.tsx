@@ -49,7 +49,7 @@ export const CareerOutcomeQualificationSection: React.FC<CareerOutcomeQualificat
                 <span className="text-xs text-ca-text-muted">{enumLabel(tEnum, 'careerOutcomeQualification', candidate.qualification)}</span>
               </div>
               <p className="text-xs text-ca-text-muted">
-                {t('ui.outcomes.candidateOnly', { defaultValue: 'A qualified chart-derived opportunity candidate only' })} · {t('ui.outcomes.noGuarantee', { defaultValue: 'Not a guaranteed real-world event' })} · {timingLabel(candidate.timing, t('ui.outcomes.untimed'))}
+                {t('ui.outcomes.candidateOnly')} · {t('ui.outcomes.noGuarantee')} · {timingLabel(candidate.timing, t('ui.outcomes.untimed'))}
               </p>
               <dl className="grid gap-1 text-xs text-ca-text-muted sm:grid-cols-2">
                 <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.outcomes.d10Qualification')}: </dt><dd className="inline">{enumLabel(tEnum, 'careerOutcomeD10Qualification', candidate.executionConditions.d10Qualification)}</dd></div>
@@ -72,9 +72,9 @@ export const CareerOutcomeQualificationSection: React.FC<CareerOutcomeQualificat
                 </ul>
               )}
               <details className="border-t border-ca-border pt-2 text-[11px] text-ca-text-muted">
-                <summary className="cursor-pointer">{t('ui.outcomes.technicalDetail', { defaultValue: 'Technical evidence and provenance' })}</summary>
-                <p className="mt-2">{t('ui.outcomes.evidenceRefs')}: Promise [{candidate.supportingEvidence.natalPromiseOccurrenceIds.join(', ') || t('ui.axes.none')}] · Activation [{candidate.supportingEvidence.activationOccurrenceIds.join(', ') || t('ui.axes.none')}]</p>
-                <p>{t('ui.outcomes.candidateReference', { defaultValue: 'Candidate reference' })}: {candidate.candidateId}</p>
+                <summary className="cursor-pointer">{t('ui.outcomes.technicalDetail')}</summary>
+                <p className="mt-2">{t('ui.outcomes.evidenceRefs')}: {t('ui.outcomes.promiseEvidence')} [{candidate.supportingEvidence.natalPromiseOccurrenceIds.join(', ') || t('ui.axes.none')}] · {t('ui.outcomes.activationEvidence')} [{candidate.supportingEvidence.activationOccurrenceIds.join(', ') || t('ui.axes.none')}]</p>
+                <p>{t('ui.outcomes.candidateReference')}: {candidate.candidateId}</p>
               </details>
             </li>
           ))}
@@ -104,7 +104,7 @@ export const CareerOutcomeQualificationSection: React.FC<CareerOutcomeQualificat
     </div>
 
     <p className="text-xs text-ca-text-muted">
-      {t('ui.outcomes.noSuccessRate', { defaultValue: 'No success probability or guarantee is calculated. Practical execution, skills, employer demand, available opportunities, personal preferences and resources are not assessed by this analysis.' })}
+      {t('ui.outcomes.noSuccessRate')}
     </p>
   </section>
   );

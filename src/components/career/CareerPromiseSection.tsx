@@ -23,6 +23,7 @@ export const CareerPromiseSection: React.FC<CareerPromiseSectionProps> = ({ prom
           </div>
           <div>
             <h2 className="text-base font-semibold text-ca-text">{t('ui.promise.title')}</h2>
+            <p className="text-[11px] font-medium uppercase tracking-wide text-ca-primary">{t('ui.promise.supportingContext')}</p>
             <p className="text-xs text-ca-text-muted">{t('ui.promise.description')}</p>
             <p className="text-xs text-ca-text-muted">{t('ui.promise.strengthDisclaimer')}</p>
           </div>
@@ -33,6 +34,7 @@ export const CareerPromiseSection: React.FC<CareerPromiseSectionProps> = ({ prom
           <span className="px-2.5 py-1 rounded-lg text-xs font-semibold uppercase tracking-wider bg-ca-primary-soft/60 border border-ca-primary/80 text-ca-primary">
             {formattedStrength}
           </span>
+          <span className="text-xs text-ca-text-muted">{t('ui.promise.confidenceLabel')}</span>
           <span className="px-2.5 py-1 rounded-lg text-xs font-mono-code bg-ca-surface-raised/60 border border-ca-border/80 text-ca-text-muted">
             {formattedConfidence}
           </span>
