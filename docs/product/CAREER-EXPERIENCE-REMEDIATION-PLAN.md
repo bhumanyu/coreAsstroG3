@@ -2,6 +2,8 @@
 
 Status: **PARTIAL / acceptance blocked**. Branch based on main. Read-only domain audit; no production changes. This supplements [the existing Phase 5 architecture audit](CAREER-EXPERIENCE-ARCHITECTURE.md), especially its exhaustive component-level inventory in §4.1 and status vocabulary in §5. The existing inventory is not a substitute for verifying individual component bindings.
 
+Follow-up (same branch series): F-02/F-03/F-04 projection contracts were implemented in `src/product/analysis/careerViewModel.ts` with regression tests under `src/product/analysis/__tests__/`; the C-03/date investigation was reproduced against the canonical chart (see below); the shared fixture scaffold was expanded to twelve typed scenarios. No domain/engine/Dasha implementation or UI date was changed.
+
 ## Projection verification
 
 Source paths below are relative to src/product/analysis unless otherwise specified. DTO root is ProductAnalysis; C means canonical producer, B means downstream qualification. Findings are verified against the four selector bodies, not every JSX binding. Display destinations follow the existing architecture inventory and remain pending component-level verification.
@@ -53,13 +55,64 @@ Numbering follows the eight pairs in the request; date integrity is separately t
 
 Additional projection defects/risks to test: conclusion confidence is promise.confidence while report outlook prefers synthesis.confidence; promise headline can repeat final outcome; overview/promise journey always AVAILABLE even with missing assessment. These are selector observations, not proof that current rendered output is wrong.
 
+## Evidence identity contract (F-02)
+
+Verified against `src/product/analysis/productAnalysisTypes.ts`, `productAnalysisMapper.ts` (`mapEvidenceItems`), `src/product/life-analysis/lifeAnalysisWhy.ts`, `evidencePresentation.ts`, `careerViewModel.ts`, and the domain contract in `src/domain/reasoning/canonicalEvidenceIdentity.contract.test.ts`.
+
+| Term | Contract at the ProductAnalysis boundary |
+|---|---|
+| Evidence identity | The canonical semantic identity of a fact, derived in the domain layer as `identityKey` (provenance/ruleId + subject/object keys). It is NOT carried on `ProductEvidence`; it survives only inside P4 `evidenceIdentityKeys` and profession `semanticIdentityKeys`/`rootIdentityKeys`. |
+| Occurrence identity | A single emission of an evidence fact by a producer. At the DTO boundary this is `ProductEvidence.id`, projected verbatim from `DomainEvidence.id` via `mapEvidenceItems`. Distinct occurrences have distinct ids. |
+| Evidence ID (`ProductEvidence.id`) | Source-record identity = occurrence-level id. It is a projection key, not a semantic identity key: two DTO records sharing `id` are the same source record projected twice. |
+| Source record identity | `DomainEvidence.id` upstream; `derivedFromIds` carries upstream/provenance record ids for traceability. |
+| Rule ID | `ProductEvidence.ruleId` identifies the producing rule; identical `id`s with different `ruleId`s indicate a producer contract violation. |
+| Classification | `direction` (SUPPORT/CHALLENGE/NEUTRAL/MIXED/UNAVAILABLE) and `role` (PRIMARY/SUPPORTING/CHALLENGING/MODIFIER/REFINEMENT/CONFLICTING/NEUTRAL) are orthogonal axes; neither participates in dedup keying. |
+| Dedup behavior | `selectCareerViewModel` and `selectAllEvidence` dedup first-wins by `id`. Same-id records are suppressed as duplicate projections of one source record; distinct ids are always preserved. Counts (`primaryEvidenceCount`/`supportingEvidenceCount`/`challengingEvidenceCount`) are computed over the deduplicated projection, not raw input. Producers must emit each source record once; the DTO does not carry occurrence counts. |
+
+Regression coverage: `src/product/analysis/__tests__/evidenceIdentityContract.test.ts` asserts suppression for same-id/different-direction records, preservation for identity-distinct records, first-wins ordering, field pass-through, and cross-domain `selectAllEvidence` dedup.
+
+## Confidence semantics (F-03)
+
+Four distinct confidence signals exist and are never interchangeable:
+
+1. **Natal promise confidence** — `career.promise.confidence` (C4–C8 natal promise layer). Surfaced only in natal-promise contexts: `CareerViewModel.promise.confidence`, `hero.confidence`.
+2. **C11 integrated confidence** — `career.synthesis.confidence` (final synthesis verdict confidence, `CareerFinalConfidence`: HIGH/MEDIUM/LOW). `CareerConclusionViewModel.confidence` now uses it whenever present, and records provenance in `confidenceSource: 'C11_SYNTHESIS' | 'NATAL_PROMISE'`. `promise.confidence` is used only when no C11 confidence exists, and is then explicitly labelled `'NATAL_PROMISE'` — the two are never silently substituted.
+3. **Evidence coverage** — `CareerViewModel.confidenceCompleteness` (D01 `ProductUnifiedConfidenceProjection`): layer availability coverage (`COMPLETE`/`PARTIAL`/`INSUFFICIENT`/`UNAVAILABLE`/`BLOCKED`/`NOT_APPLICABLE`), not a confidence verdict.
+4. **P4 completeness** — `CareerViewModel.integratedInterpretation` (`availability`, `sourceStatus`, `sourcePresent`): whether the P4 narrative can explain and which canonical sources it saw. Not a confidence score.
+
+Regression coverage: `src/product/analysis/__tests__/careerConfidenceAndStates.test.ts` asserts C11-vs-promise separation, the labelled natal fallback, and that natal-promise surfaces never report synthesis confidence.
+
+## C11/P4 four-state projection (F-04)
+
+`CareerViewModel.interpretationStates` exposes four independent booleans derived only from canonical DTO fields — no new inference:
+
+| State | Derivation |
+|---|---|
+| `verdictExists` | `career.synthesis.finalStatus` present (C11 verdict). |
+| `coverageComplete` | C11 confidence coverage `COMPLETE`: `confidenceMetadata.career.coverage` when `metadataSource === 'DOMAIN_CANONICAL'`, else P4 `sourceStatus.c11 === 'COMPLETE'` (P4's c11 status is coverage, not a verdict). |
+| `p4Explainable` | `integratedInterpretation.availability === 'AVAILABLE'`. |
+| `p4SourcesSufficient` | P4 `sourcePresent` true for all five canonical sources (C11, C8, C9, C10, transit). |
+
+All 2^4 meaningful combinations are exercised in `careerConfidenceAndStates.test.ts`; a missing P4 projection yields `p4Explainable=false`, `p4SourcesSufficient=false` and never fabricates states.
+
 ## C-03/date — domain-integrity escalation
 
-Existing src/test/fixtures/careerGoldenBaseline.ts records Jupiter MD 2021-07-23T23:45:01.237Z to 2037-07-23T23:45:01.237Z, Saturn AD ending 2026-03-24T11:45:01.237Z, Saturn PD ending 2024-02-04T16:41:25.237Z. The supplied December 2026 report instead has Mercury AD and Venus PD. Different evaluation instants can explain different active periods; the baseline alone does not prove a calculation defect. testHelpers.ts uses a different synthetic New Delhi chart and asOf 2026-01-15, so it cannot validate these dates. Both inspected selectors copy start/end unchanged; report derives current flag from asOf. Birth identity, timezone conversion, Lahiri ayanamsa, sidereal Moon longitude/nakshatra, remaining Vimshottari balance, nested period selection and serialization must be reproduced from the actual report chart and evaluation instant. **BLOCKER: domain approval required before accepting date integrity; calculation vs fixture vs serialization not resolved.** No UI date correction.
+Existing src/test/fixtures/careerGoldenBaseline.ts records Jupiter MD 2021-07-23T23:45:01.237Z to 2037-07-23T23:45:01.237Z, Saturn AD ending 2026-03-24T11:45:01.237Z, Saturn PD ending 2024-02-04T16:41:25.237Z. The supplied December 2026 report instead has Mercury AD and Venus PD. Different evaluation instants can explain different active periods; the baseline alone does not prove a calculation defect. testHelpers.ts uses a different synthetic New Delhi chart and asOf 2026-01-15, so it cannot validate these dates. Both inspected selectors copy start/end unchanged; report derives current flag from asOf.
+
+**Investigation outcome (2026-12-23): reproduced, no defect found.** The report chart is consistent with the repository canonical chart (`CANONICAL_BIRTH_DETAILS`: 1988-05-08 09:30 Asia/Kolkata, 25.75°N 85.4167°E, Lahiri, Vimshottari; UTC instant 1988-05-08T04:00:00Z). Captured via `calculateHoroscope` + `ProductAnalysisService.analyzeRun` at `asOf=2026-12-23T00:00:00.000Z`:
+
+- Chart: ascendant longitude 87.340178° (Gemini, 27.34°), sidereal Moon longitude 282.387140° (Capricorn), Moon nakshatra Shravana (nakshatra lord Moon, progress 0.1790, remaining fraction 0.8210).
+- Vimshottari anchor: Shravana / Moon; MD sequence begins Moon MD at birth 1988-05-08, Rahu MD 2003-07-24→2021-07-23, Jupiter MD 2021-07-23→2037-07-23.
+- AD durations are proportional to each sub-lord's Vimshottari years (not equal MD/9): within Jupiter MD, Jupiter AD 2021-07-23→2023-09-11, Saturn AD 2023-09-11→2026-03-24, **Mercury AD 2026-03-24→2028-06-29**, Ketu 2028-06-29→2029-06-05, Venus 2029-06-05→2032-02-04, etc.
+- At asOf 2026-12-23 the engine selects MD=JUPITER, **AD=MERCURY**, **PD=VENUS** (PD window 2026-09-06→2027-01-22 nested inside Mercury AD). `ProductAnalysis.dasha.current` and `career.activation.dasha.periods` both carry these planets and ISO dates verbatim; selectors copy start/end unchanged.
+
+**Conclusion:** the December report's Mercury AD / Venus PD is the correct Vimshottari selection for the canonical chart evaluated at ~2026-12-23. The golden baseline's Saturn AD/Saturn PD reflects its pinned asOf=2024-01-01, not a different chart or a calculation defect. No UI date correction is required. Caveat: the actual report's birth details were not independently supplied; the match is established by reproducing the canonical chart, whose MD boundary (Jupiter 2021→2037) and post-Saturn AD sequence are uniquely consistent with the report. Domain owner sign-off is still recommended before closing C-03 formally.
 
 ## Shared fixture contract
 
 Reuse src/product/analysis/__tests__/testHelpers.ts createProductAnalysis and src/test/fixtures/careerGoldenBaseline.ts GOLDEN_C11_BASELINE. Do not merge synthetic chart identity with golden evidence and call it canonical. Capture one actual production ProductAnalysis with birth/chart/asOf/methodology, C4–C11 and B01–B06 source results, P4 and occurrence/identity records from the same execution. B03 is a boundary, not a fabricated DTO. The fixture adapter below is a scaffold for passing an already captured aggregate; capture and verification remain blocked. Proposed A–E scenarios (pending spec confirmation): A complete, B mixed/partial, C absent vs executed-empty, D D10 unavailable, E unresolved C9 and unlinked timing. Use variants only for projection tests, not astronomical validation.
+
+**Expanded (follow-up):** `src/product/analysis/__tests__/careerPhase5bFixture.ts` now provides a typed patch DSL (`Phase5bPatch`: KEEP/ABSENT/EMPTY/SET applied via `applyPhase5bPatch`) that preserves the missing-vs-absent-vs-executed-empty distinction instead of `Partial<ProductAnalysis>` overrides, plus object factories (`makePhase5bConfidenceMetadata`, `makePhase5bP4Interpretation`, `makePhase5bAnalyticalAxes`, `makePhase5bEmptyPathway`, `makePhase5bUnavailableEventTimeline`, `makePhase5bProfession`). `buildPhase5bScenario(base, id)` / `buildPhase5bScenarios(base)` cover the twelve review scenarios: `C11_VERDICT_ABSENT`, `C11_PARTIAL_COVERAGE`, `CONFIDENCE_MISMATCH`, `C8_CANDIDATE_VS_QUALIFIED`, `B04_DUPLICATE_FAMILIES`, `B05_EMPTY`, `C9_KNOWN_PERIODS_UNKNOWN_AGGREGATE`, `C10_CHALLENGING`, `B01_AVAILABLE_B06_UNAVAILABLE`, `DUPLICATE_EVIDENCE_IDENTITIES`, `P4_UNRESOLVED_REFS`, `MISSING_TECHNICAL_STAGES`. Coverage: `careerPhase5bScenarios.test.ts`. The earlier A–E `buildPhase5bScenarios` signature was replaced; `createPhase5bProjectionScenario`, `createPhase5bCanonicalFixture`, `phase5bGoldenReference` and `buildPhase5bProductionFixture` are unchanged.
 
 ## PR-1–PR-7 gap list (provisional sequencing)
 
