@@ -52,7 +52,7 @@ describe('CareerEventTimelineSection', () => {
 
     expect(screen.getByRole('heading', { name: 'Career Event Timeline' })).toBeInTheDocument();
     expect(screen.getByRole('list', { name: 'Qualified generic career windows' })).toHaveTextContent('Career opportunity window');
-    expect(screen.getByText(/Event-specific inference: NOT MADE/)).toBeInTheDocument();
+    expect(screen.getByText('These windows do not identify a specific event, guarantee an outcome, or calculate a probability.')).toBeInTheDocument();
     expect(screen.getByText(/Conditions: B02 CANDIDATE OUTCOME QUALIFIED/)).toBeInTheDocument();
     expect(screen.getByText(/Counter-evidence occurrences: counter-occ-1/)).toBeInTheDocument();
     expect(screen.getByText(/not a specific career event/i)).toBeInTheDocument();
@@ -82,7 +82,7 @@ describe('CareerEventTimelineSection', () => {
     expect(diagnosticsList).toHaveTextContent('EVENT_SPECIFIC_TAXONOMY_NOT_VALIDATED');
     expect(diagnosticsList).toHaveTextContent('C9_ACTIVATION_IDENTITY_AMBIGUOUS');
     // Diagnostics and observed references never assert a specific event type.
-    expect(screen.getByText(/Event-specific inference: NOT MADE/)).toBeInTheDocument();
+    expect(screen.getByText('These windows do not identify a specific event, guarantee an outcome, or calculate a probability.')).toBeInTheDocument();
     expect(screen.queryByRole('list', { name: 'Validated event-specific career candidates' })).not.toBeInTheDocument();
   });
 
@@ -90,6 +90,9 @@ describe('CareerEventTimelineSection', () => {
     render(<CareerEventTimelineSection eventTimeline={timeline()} displayMode="FINDINGS" />);
 
     expect(screen.getByRole('list', { name: 'Qualified generic career windows' })).toBeInTheDocument();
+    expect(screen.getByText('These windows do not identify a specific event, guarantee an outcome, or calculate a probability.')).toBeInTheDocument();
+    expect(screen.getByText('User-reported outcomes are listed separately from chart-derived candidate windows.')).toBeInTheDocument();
+    expect(screen.queryByText(/NOT MADE|1 explicitly user-reported outcome reference/)).not.toBeInTheDocument();
     expect(screen.queryByText('B06_GENERIC_WINDOW:event-1')).not.toBeInTheDocument();
     expect(screen.queryByText('user-report-1')).not.toBeInTheDocument();
     expect(screen.queryByRole('list', { name: 'Event-specific taxonomy validation status' })).not.toBeInTheDocument();

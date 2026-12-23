@@ -40,11 +40,11 @@ function ModePanel({ title, assessment, pathwayStatus, displayMode }: {
             : enumLabel(tEnum, 'careerPathwayModeStatus', assessment.status)}
         </span>
       </header>
-      <div className="grid grid-cols-3 gap-2 text-xs">
+      {displayMode === 'TECHNICAL' && <div className="grid grid-cols-3 gap-2 text-xs">
         <div><span className="block text-ca-text-muted">{t('ui.pathways.candidates')}</span><span className="text-ca-text">{assessment.candidateCount}</span></div>
         <div><span className="block text-ca-text-muted">{t('ui.pathways.supported')}</span><span className="text-ca-text">{assessment.supportedCandidateCount}</span></div>
         <div><span className="block text-ca-text-muted">{t('ui.pathways.conditional')}</span><span className="text-ca-text">{assessment.conditionalCandidateCount}</span></div>
-      </div>
+      </div>}
       {assessment.candidates.length > 0 ? assessment.candidates.map(candidate => (
         <div key={candidate.candidateId} className="border-t border-ca-border pt-3 space-y-1">
           <p className="text-xs font-semibold text-ca-text">
@@ -56,7 +56,9 @@ function ModePanel({ title, assessment, pathwayStatus, displayMode }: {
               ? `${t('ui.pathways.timing')}: ${candidate.timing.start ?? t('ui.pathways.startUnavailable')} — ${candidate.timing.end ?? t('ui.pathways.endUnavailable')}`
               : `${t('ui.pathways.timing')}: ${t('ui.pathways.untimed')}`}
           </p>
-          <p className="text-xs text-ca-text-muted">{t('ui.pathways.counterSeverity')}: {enumLabel(tEnum, 'careerCounterIndicationSeverity', candidate.counterIndicationSeverity)}</p>
+          <p className="text-xs text-ca-text-muted">{displayMode === 'TECHNICAL'
+            ? `${t('ui.pathways.counterSeverity')}: ${enumLabel(tEnum, 'careerCounterIndicationSeverity', candidate.counterIndicationSeverity)}`
+            : t(`ui.pathways.counterQualificationNature.${candidate.counterIndicationSeverity}`)}</p>
           {candidate.counterEvidenceOccurrenceIds.length > 0 && (
             <p className="text-xs text-amber-300">{t('ui.pathways.counterEvidenceAvailable')}</p>
           )}
@@ -73,7 +75,7 @@ function ModePanel({ title, assessment, pathwayStatus, displayMode }: {
       )) : (
         <p className="text-xs text-ca-text-muted">{t('ui.pathways.noCandidate')}</p>
       )}
-      {displayMode === 'FINDINGS' && <p className="text-[11px] text-ca-text-muted">
+      {displayMode === 'TECHNICAL' && <p className="text-[11px] text-ca-text-muted">
         {t('ui.pathways.execution')}: {enumLabel(tEnum, 'careerPathwayAssessment', assessment.practicalExecution)} · {t('ui.pathways.financialReadiness')}: {enumLabel(tEnum, 'careerPathwayAssessment', assessment.financialReadiness)} · {t('ui.pathways.personalPreference')}: {enumLabel(tEnum, 'careerPathwayAssessment', assessment.personalPreference)}
       </p>}
     </article>
@@ -118,9 +120,12 @@ export const CareerPathwayComparisonSection: React.FC<CareerPathwayComparisonSec
         <ModePanel title={t('ui.pathways.employment')} assessment={pathwayPotential.employment} pathwayStatus={pathwayPotential.status} displayMode={displayMode} />
         <ModePanel title={t('ui.pathways.independent')} assessment={pathwayPotential.independent} pathwayStatus={pathwayPotential.status} displayMode={displayMode} />
       </div>
+      {!technical && <p className="text-xs text-ca-text-muted">{t('ui.pathways.executionNotAssessed')}</p>}
       {hasOtherCareerCandidateCount && (
         <p className="text-xs text-ca-text-muted">
-          {t('ui.pathways.otherCareerCandidates', { count: otherCareerCandidateCount })}
+          {technical
+            ? t('ui.pathways.otherCareerCandidates', { count: otherCareerCandidateCount })
+            : t('ui.pathways.otherCareerCandidatesPresent')}
         </p>
       )}
       {technical && pathwayPotential.diagnostics.length > 0 && (

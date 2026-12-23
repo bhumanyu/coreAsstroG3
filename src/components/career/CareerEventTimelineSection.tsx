@@ -150,8 +150,9 @@ export const CareerEventTimelineSection: React.FC<CareerEventTimelineSectionProp
         <p className="text-xs text-ca-text-muted">{t('ui.timeline.noOutcomeReferences')}</p>
       ) : (
         <p className="text-xs text-ca-text-muted">
-          {t('ui.timeline.outcomeReferences', { count: eventTimeline.observedOutcomeReportIds.length })}
-          {technical ? `: ${eventTimeline.observedOutcomeReportIds.join(', ')}` : ''}. {t('ui.timeline.separateCandidates')}
+          {technical
+            ? `${t('ui.timeline.outcomeReferences', { count: eventTimeline.observedOutcomeReportIds.length })}: ${eventTimeline.observedOutcomeReportIds.join(', ')}. ${t('ui.timeline.separateCandidates')}`
+            : t('ui.timeline.outcomeReferencesSummary')}
         </p>
       )}
     </div>

@@ -59,8 +59,10 @@ describe('CareerOutcomeQualificationSection', () => {
     expect(screen.getByRole('heading', { name: 'Career Outcome Qualification' })).toBeInTheDocument();
     expect(screen.getByRole('list', { name: 'Career outcome candidates' })).toHaveTextContent('Role or authority expansion');
     expect(screen.getByText(/Candidate only · No guaranteed outcome/)).toBeInTheDocument();
-    expect(screen.getByText('Not assessed')).toBeInTheDocument();
-    expect(screen.getByText('D10 chart: Challenging (High)')).toBeInTheDocument();
+    expect(screen.getByText('Practical execution has not been assessed; the real-world checks below remain to be considered.')).toBeInTheDocument();
+    expect(screen.getByText('Substantial counter-indications qualify this candidate; they do not determine the outcome by themselves.')).toBeInTheDocument();
+    expect(screen.queryByText(/D10: Challenging|Direction: Challenging|Severity: High/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/d10-conflict-1/)).not.toBeInTheDocument();
     expect(screen.getByText(/Candidate windows are not recorded as observed events/)).toBeInTheDocument();
     expect(screen.queryByRole('list', { name: 'User-reported observed career outcomes' })).not.toBeInTheDocument();
     expect(screen.getByRole('list', { name: 'Career outcome candidates' })).not.toHaveTextContent('candidate-1');
@@ -102,6 +104,8 @@ describe('CareerOutcomeQualificationSection', () => {
     expect(screen.getByText(/B02-OUTCOME-QUALIFICATION-01/)).toBeInTheDocument();
     expect(screen.getByText(/natal-occ-1/)).toBeInTheDocument();
     expect(screen.getByText(/report-1/)).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Counter-indications for candidate-1' }))
+      .toHaveTextContent('Source: D10 chart · Direction: Challenging · Counter-indication severity: High · Evidence identity references: d10-conflict-1');
   });
 
   it('renders an unresolved state without manufacturing candidate outcomes', () => {

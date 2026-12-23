@@ -21,7 +21,7 @@ export const CareerUncertaintySection: React.FC<{
 
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2">
-          <h3 className="text-sm font-semibold text-ca-text">{t('ui.predictiveReport.uncertainty.supporting', { count: factors.supporting.length })}</h3>
+          <h3 className="text-sm font-semibold text-ca-text">{t('ui.predictiveReport.uncertainty.supporting')}</h3>
           {factors.supporting.length ? (
             <ul className="space-y-3">
               {factors.supporting.map(item => (
@@ -40,7 +40,7 @@ export const CareerUncertaintySection: React.FC<{
         </div>
 
         <div className="space-y-2">
-          <h3 className="text-sm font-semibold text-ca-text">{t('ui.predictiveReport.uncertainty.challenging', { count: factors.challenging.length })}</h3>
+          <h3 className="text-sm font-semibold text-ca-text">{t('ui.predictiveReport.uncertainty.challenging')}</h3>
           {factors.challenging.length ? (
             <ul className="space-y-3">
               {factors.challenging.map(item => (

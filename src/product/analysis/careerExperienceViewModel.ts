@@ -256,12 +256,10 @@ export function selectCareerExperienceViewModel(
       layer: 'DETAILED_ANALYSIS',
       titleKey: 'journey.d10',
       descriptionKey: 'journey.d10Description',
-      // CONFLICTS maps to neutral ASSESSED pending a separate presentation decision; C10 remains authoritative.
+      // Available D10 relationships share a neutral navigation indicator; C10 remains authoritative.
       navigationIndicator: source.d10.relationship === 'UNAVAILABLE'
         ? 'UNAVAILABLE'
-        : source.d10.relationship === 'PARTIALLY_CONFIRMS'
-          ? 'PARTIAL'
-          : 'ASSESSED'
+        : 'ASSESSED'
     },
     {
       id: 'career-activation',
