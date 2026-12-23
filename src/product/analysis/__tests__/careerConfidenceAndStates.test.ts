@@ -89,6 +89,89 @@ describe('F-03 confidence semantics', () => {
     expect(vm.conclusion.confidence).toBe('HIGH');
     expect(vm.conclusion.confidence).not.toBe(vm.promise.confidence);
   });
+
+  it('F-03A: conclusion confidence is always derivable — NATAL_PROMISE is the only non-C11 path', () => {
+    // `CareerPromiseProduct.confidence` is a required DTO field, so
+    // `conclusion.confidence` can never be absent and `confidenceSource`
+    // has no 'NONE' state. The labelled natal-promise fallback is the only
+    // non-C11 path.
+    const base = createProductAnalysis();
+    const variants: ReadonlyArray<{
+      name: string;
+      career: ProductAnalysis['career'];
+      expectedSource: 'C11_SYNTHESIS' | 'NATAL_PROMISE';
+    }> = [
+      { name: 'C11 confidence present', career: base.career, expectedSource: 'C11_SYNTHESIS' },
+      {
+        name: 'C11 confidence absent, synthesis present',
+        career: { ...base.career, synthesis: { ...base.career.synthesis, confidence: undefined } },
+        expectedSource: 'NATAL_PROMISE'
+      },
+      {
+        name: 'synthesis absent entirely',
+        career: { ...base.career, synthesis: undefined },
+        expectedSource: 'NATAL_PROMISE'
+      }
+    ];
+
+    for (const variant of variants) {
+      const vm = selectCareerViewModel(createProductAnalysis({ career: variant.career }));
+      expect(vm.conclusion.confidence, variant.name).toBeDefined();
+      expect(['LOW', 'MEDIUM', 'HIGH', 'UNAVAILABLE'], variant.name).toContain(vm.conclusion.confidence);
+      expect(vm.conclusion.confidenceSource, variant.name).toBe(variant.expectedSource);
+      // The fallback value is always the natal promise confidence.
+      if (variant.expectedSource === 'NATAL_PROMISE') {
+        expect(vm.conclusion.confidence, variant.name).toBe(vm.promise.confidence);
+      }
+    }
+  });
+});
+
+/**
+ * F-03B — headline provenance.
+ *
+ * `CareerConclusionViewModel.headlineSource` records whether the conclusion
+ * headline came from the C11 synthesis or fell back to the natal promise.
+ * Contract: the five-section Insights UI must not render a
+ * 'NATAL_PROMISE'-sourced headline as the integrated verdict.
+ */
+describe('F-03B headline provenance', () => {
+  it('labels a C11 synthesis headline as C11_SYNTHESIS', () => {
+    const vm = selectCareerViewModel(createProductAnalysis());
+
+    expect(vm.conclusion.headline).toBe('Strong Career Outlook');
+    expect(vm.conclusion.headlineSource).toBe('C11_SYNTHESIS');
+  });
+
+  it('labels the natal-promise fallback headline even when C11 confidence is present', () => {
+    const base = createProductAnalysis();
+    const analysis = createProductAnalysis({
+      career: {
+        ...base.career,
+        synthesis: { ...base.career.synthesis, headline: undefined }
+      }
+    });
+
+    const vm = selectCareerViewModel(analysis);
+
+    expect(vm.conclusion.headline).toBe('Executive Trajectory');
+    expect(vm.conclusion.headlineSource).toBe('NATAL_PROMISE');
+    // Headline and confidence provenance are independent signals.
+    expect(vm.conclusion.confidenceSource).toBe('C11_SYNTHESIS');
+  });
+
+  it('labels a natal-promise headline when the synthesis is absent', () => {
+    const base = createProductAnalysis();
+    const analysis = createProductAnalysis({
+      career: { ...base.career, synthesis: undefined }
+    });
+
+    const vm = selectCareerViewModel(analysis);
+
+    expect(vm.conclusion.headline).toBe('Executive Trajectory');
+    expect(vm.conclusion.headlineSource).toBe('NATAL_PROMISE');
+    expect(vm.conclusion.integratedSynthesisAvailable).toBe(false);
+  });
 });
 
 /**

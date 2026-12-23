@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { selectCareerViewModel } from '../careerViewModel';
+import {
+  CAREER_EVIDENCE_IDENTITY_CONFLICT,
+  collectCareerEvidenceIdentityDiagnostics,
+  selectCareerViewModel
+} from '../careerViewModel';
 import { selectAllEvidence, selectEvidenceById } from '../productAnalysisSelectors';
 import { createProductAnalysis } from './testHelpers';
 import type { ProductEvidence } from '../productAnalysisTypes';
@@ -62,6 +66,78 @@ describe('F-02 ProductEvidence identity contract', () => {
     expect(vm.conclusion.supportingEvidenceCount).toBe(1);
     expect(vm.conclusion.challengingEvidenceCount).toBe(0);
     expect(vm.conclusion.primaryEvidenceCount).toBe(1);
+
+    // F-02A: disagreeing identity fields on a shared id are a producer
+    // contract violation and are diagnosed; suppression still applies.
+    expect(vm.evidenceDiagnostics).toEqual([CAREER_EVIDENCE_IDENTITY_CONFLICT]);
+  });
+
+  it('F-02A: emits CAREER_EVIDENCE_IDENTITY_CONFLICT for same-id duplicates with a conflicting ruleId', () => {
+    const analysis = withCareerEvidence([
+      baseEvidence({ id: 'ev_rule_conflict', ruleId: 'RULE_A', direction: 'SUPPORT', role: 'PRIMARY' }),
+      baseEvidence({ id: 'ev_rule_conflict', ruleId: 'RULE_B', direction: 'SUPPORT', role: 'PRIMARY' })
+    ]);
+
+    const vm = selectCareerViewModel(analysis);
+
+    expect(vm.evidenceDiagnostics).toEqual([CAREER_EVIDENCE_IDENTITY_CONFLICT]);
+    // First-wins suppression is unchanged by the diagnostic.
+    expect(vm.evidence).toHaveLength(1);
+    expect(vm.evidence[0].ruleId).toBe('RULE_A');
+  });
+
+  it('F-02A: suppresses identical-identity-field duplicates silently with no diagnostic', () => {
+    const analysis = withCareerEvidence([
+      baseEvidence({ id: 'ev_identical', title: 'First projection', statement: 'First statement.' }),
+      baseEvidence({ id: 'ev_identical', title: 'Second projection', statement: 'Second statement.' })
+    ]);
+
+    const vm = selectCareerViewModel(analysis);
+
+    expect(vm.evidence).toHaveLength(1);
+    expect(vm.evidence[0].title).toBeTruthy();
+    expect(vm.evidenceDiagnostics).toEqual([]);
+  });
+
+  it('F-02A: differing derivedFromIds are provenance, not identity — suppressed silently', () => {
+    const analysis = withCareerEvidence([
+      baseEvidence({ id: 'ev_provenance', derivedFromIds: ['src_a'] }),
+      baseEvidence({ id: 'ev_provenance', derivedFromIds: ['src_b', 'src_c'] })
+    ]);
+
+    const vm = selectCareerViewModel(analysis);
+
+    expect(vm.evidence).toHaveLength(1);
+    expect(vm.evidenceDiagnostics).toEqual([]);
+  });
+
+  it('F-02A: emits one diagnostic per conflicting id group and none for clean groups', () => {
+    const analysis = withCareerEvidence([
+      baseEvidence({ id: 'ev_conflict_a', ruleId: 'RULE_A' }),
+      baseEvidence({ id: 'ev_conflict_a', ruleId: 'RULE_B' }),
+      baseEvidence({ id: 'ev_conflict_b', direction: 'SUPPORT', role: 'PRIMARY' }),
+      baseEvidence({ id: 'ev_conflict_b', direction: 'CHALLENGE', role: 'PRIMARY' }),
+      baseEvidence({ id: 'ev_clean', ruleId: 'RULE_C' }),
+      baseEvidence({ id: 'ev_clean', ruleId: 'RULE_C' })
+    ]);
+
+    const vm = selectCareerViewModel(analysis);
+
+    expect(vm.evidenceDiagnostics).toEqual([
+      CAREER_EVIDENCE_IDENTITY_CONFLICT,
+      CAREER_EVIDENCE_IDENTITY_CONFLICT
+    ]);
+    expect(vm.evidence.map(e => e.id)).toEqual(['ev_conflict_a', 'ev_conflict_b', 'ev_clean']);
+  });
+
+  it('F-02A: collectCareerEvidenceIdentityDiagnostics is a pure pre-dedup pass over raw input', () => {
+    const raw: readonly ProductEvidence[] = [
+      baseEvidence({ id: 'ev_raw', ruleId: 'RULE_A' }),
+      baseEvidence({ id: 'ev_raw', ruleId: 'RULE_B' })
+    ];
+
+    expect(collectCareerEvidenceIdentityDiagnostics(raw)).toEqual([CAREER_EVIDENCE_IDENTITY_CONFLICT]);
+    expect(collectCareerEvidenceIdentityDiagnostics(raw.slice(0, 1))).toEqual([]);
   });
 
   it('preserves identity-distinct records even when content is identical', () => {
@@ -131,5 +207,27 @@ describe('F-02 ProductEvidence identity contract', () => {
     const all = selectAllEvidence(analysis);
     expect(all.filter(e => e.id === 'ev_cross_domain')).toHaveLength(1);
     expect(selectEvidenceById(analysis, 'ev_cross_domain')?.direction).toBe('SUPPORT');
+  });
+
+  it('F-02A: career evidenceDiagnostics stay scoped to career.evidence while selectAllEvidence keeps cross-domain parity', () => {
+    const conflictA = baseEvidence({ id: 'ev_scoped', ruleId: 'RULE_A', direction: 'SUPPORT' });
+    const conflictB = baseEvidence({ id: 'ev_scoped', ruleId: 'RULE_B', direction: 'SUPPORT' });
+    const analysis = createProductAnalysis({
+      career: { ...base.career, evidence: [conflictA, conflictB] },
+      wealth: {
+        ...base.wealth,
+        evidence: [{ ...conflictA, source: 'WEALTH_ENGINE' }]
+      }
+    });
+
+    const vm = selectCareerViewModel(analysis);
+    // The conflict lives inside career.evidence, so the view model diagnoses it.
+    expect(vm.evidenceDiagnostics).toEqual([CAREER_EVIDENCE_IDENTITY_CONFLICT]);
+    expect(vm.evidence).toHaveLength(1);
+
+    // Cross-domain dedup is unaffected: first occurrence (career) wins.
+    const all = selectAllEvidence(analysis);
+    expect(all.filter(e => e.id === 'ev_scoped')).toHaveLength(1);
+    expect(all.find(e => e.id === 'ev_scoped')?.source).toBe('CAREER_ENGINE');
   });
 });

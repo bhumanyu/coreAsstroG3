@@ -75,6 +75,12 @@ export function buildPhase5bProductionFixture() {
  * that ABSENT (field removed), EMPTY (executed with an empty collection) and
  * SET (explicit value) stay distinct — a missing field is never confused with
  * an executed-empty result.
+ *
+ * EMPTY contract: `EMPTY` applies to array fields only — it produces `[]`
+ * ("executed, zero items"). On a non-array field (or a missing target) it
+ * behaves as `ABSENT`: the field is removed rather than set to a placeholder,
+ * because "empty" is meaningless for scalars/objects. Use `SET` with an
+ * explicit value when a non-array field must be present.
  */
 export type Phase5bPatch<T> =
   | { readonly kind: 'KEEP' }
@@ -84,6 +90,11 @@ export type Phase5bPatch<T> =
 
 export const keep = <T>(): Phase5bPatch<T> => Object.freeze({ kind: 'KEEP' as const });
 export const absent = <T>(): Phase5bPatch<T> => Object.freeze({ kind: 'ABSENT' as const });
+/**
+ * `EMPTY` = "the stage executed and produced an empty collection". Only valid
+ * on array-valued fields; on non-array fields it degrades to `ABSENT` (see
+ * `Phase5bPatch`).
+ */
 export const empty = <T>(): Phase5bPatch<T> => Object.freeze({ kind: 'EMPTY' as const });
 export const set = <T>(value: T): Phase5bPatch<T> => Object.freeze({ kind: 'SET' as const, value });
 
