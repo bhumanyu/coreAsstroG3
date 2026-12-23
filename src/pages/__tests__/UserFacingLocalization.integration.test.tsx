@@ -293,9 +293,9 @@ describe('user-facing assessment localization at page boundaries', () => {
     };
     const confidence = { status: 'NOT_ASSESSED' as const, reason: 'Test fixture.' };
     const common = {
-      supportingEvidenceOccurrenceIds: [],
-      conflictingEvidenceOccurrenceIds: [],
-      ruleIds: [],
+      supportingEvidenceOccurrenceIds: ['axis-occurrence-1'],
+      conflictingEvidenceOccurrenceIds: ['axis-conflict-1'],
+      ruleIds: ['axis-rule-1'],
       coverage,
       confidence,
       methodVersion: 'B01-test'
@@ -342,11 +342,17 @@ describe('user-facing assessment localization at page boundaries', () => {
         result: { candidateWindows: [], untimedLevels: [], guarantee: 'NONE' }
       }
     };
-    render(<CareerAnalyticalAxesSection axes={axes} />);
+    const { rerender } = render(<CareerAnalyticalAxesSection axes={axes} displayMode="TECHNICAL" />);
 
     const diagnostic = screen.getByText('सक्रियता साक्ष्य को अभी व्यक्तिगत जन्म-कुंडली अभिलेखों तक नहीं खोजा जा सकता।');
     expect(diagnostic).toHaveAttribute('title', 'C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE');
     expect(screen.getByText('सक्रिय न करने वाली अवधियाँ: SATURN · महादशा (MD)')).toBeInTheDocument();
+    expect(screen.getAllByText(/axis-rule-1/).length).toBeGreaterThan(0);
+
+    rerender(<CareerAnalyticalAxesSection axes={axes} displayMode="FINDINGS" />);
+    expect(screen.getByText('सक्रिय न करने वाली अवधियाँ: SATURN · महादशा (MD)')).toBeInTheDocument();
+    expect(screen.queryByText('सक्रियता साक्ष्य को अभी व्यक्तिगत जन्म-कुंडली अभिलेखों तक नहीं खोजा जा सकता।')).not.toBeInTheDocument();
+    expect(screen.queryByText(/axis-rule-1|axis-occurrence-1|axis-conflict-1|B01-test/)).not.toBeInTheDocument();
   });
 
   it('renders all expanded Career journey states with Hindi labels', async () => {
@@ -358,7 +364,8 @@ describe('user-facing assessment localization at page boundaries', () => {
         { id: 'career-overview', layer: 'INSIGHTS', titleKey: 'journey.overview', descriptionKey: 'journey.overviewDescription', navigationIndicator: 'ABSENT' },
         { id: 'career-promise', layer: 'INSIGHTS', titleKey: 'journey.promise', descriptionKey: 'journey.promiseDescription', navigationIndicator: 'NOT_ASSESSED' },
         { id: 'career-expressions', layer: 'DETAILED_ANALYSIS', titleKey: 'journey.expressions', descriptionKey: 'journey.expressionsDescription', navigationIndicator: 'EXECUTED_NO_CANDIDATES' },
-        { id: 'career-professions', layer: 'TECHNICAL_EVIDENCE', titleKey: 'journey.professions', descriptionKey: 'journey.professionsDescription', navigationIndicator: 'QUALIFICATION_BLOCKED' }
+        { id: 'career-professions', layer: 'DETAILED_ANALYSIS', titleKey: 'journey.professions', descriptionKey: 'journey.professionsDescription', navigationIndicator: 'QUALIFICATION_BLOCKED' },
+        { id: 'career-d10', layer: 'DETAILED_ANALYSIS', titleKey: 'journey.d10', descriptionKey: 'journey.d10Description', navigationIndicator: 'ASSESSED' }
       ]} onNavigate={() => undefined} />
     );
 
@@ -367,6 +374,7 @@ describe('user-facing assessment localization at page boundaries', () => {
       expect(screen.getByText('डिज़ाइन के अनुसार आकलन नहीं किया गया')).toBeInTheDocument();
       expect(screen.getByText('विश्लेषण चला; कोई उम्मीदवार नहीं')).toBeInTheDocument();
       expect(screen.getByText('पुष्टि-प्रवेश अवरुद्ध')).toBeInTheDocument();
+      expect(screen.getByText('आकलित')).toBeInTheDocument();
     });
     expect(screen.queryByText('ui.journey.absent')).not.toBeInTheDocument();
     expect(screen.queryByText('ui.journey.notAssessed')).not.toBeInTheDocument();

@@ -18,6 +18,7 @@ export const CareerJourney: React.FC<CareerJourneyProps> = ({ steps, onNavigate 
     PARTIAL: t('ui.journey.partial'),
     UNAVAILABLE: t('ui.journey.unavailable'),
     ABSENT: t('ui.journey.absent'),
+    ASSESSED: t('ui.journey.assessed'),
     NOT_ASSESSED: t('ui.journey.notAssessed'),
     EXECUTED_NO_CANDIDATES: t('ui.journey.executedNoCandidates'),
     QUALIFICATION_BLOCKED: t('ui.journey.qualificationBlocked')

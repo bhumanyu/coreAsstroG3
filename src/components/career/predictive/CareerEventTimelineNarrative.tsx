@@ -2,12 +2,15 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { enumLabel } from '../../../i18n/enumLabels';
 import type { CareerPredictiveReportViewModel } from '../../../product/analysis/careerPredictiveReportViewModel';
+import type { CareerExperienceDisplayMode } from '../../../product/analysis/careerExperienceViewModel';
 
 export const CareerEventTimelineNarrative: React.FC<{
   events: CareerPredictiveReportViewModel['events'];
-}> = ({ events }) => {
+  displayMode?: CareerExperienceDisplayMode;
+}> = ({ events, displayMode = 'FINDINGS' }) => {
   const { t } = useTranslation('career');
   const { t: tEnum } = useTranslation('enums');
+  const technical = displayMode === 'TECHNICAL';
   return (
     <section aria-labelledby="career-event-narrative" className="rounded-2xl border border-ca-border bg-ca-surface p-5 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -22,11 +25,11 @@ export const CareerEventTimelineNarrative: React.FC<{
               <p className="text-sm font-medium text-ca-text">{enumLabel(tEnum, 'careerGenericWindowType', window.type)}</p>
               {(window.start || window.end) && <p className="text-xs text-ca-text-muted">{window.start ?? t('ui.predictiveReport.events.startUnavailable')} – {window.end ?? t('ui.predictiveReport.events.endUnavailable')}</p>}
               <p className="text-sm text-ca-text-muted">{t('ui.predictiveReport.events.windowStatement')}</p>
-              <details className="mt-2 text-xs text-ca-text-muted">
+              <details open={technical} className="mt-2 text-xs text-ca-text-muted">
                 <summary className="cursor-pointer">{t('ui.predictiveReport.events.qualificationDetails')}</summary>
                 <p className="mt-2">{t('ui.predictiveReport.events.windowStatus')}: {t('ui.predictiveReport.events.genericCandidateWindow')} · {t('ui.predictiveReport.events.specificEventInference')}: {t('ui.predictiveReport.events.notMade')} · {enumLabel(tEnum, 'careerWindowQualificationBasis', window.qualificationBasis)}</p>
                 {window.limitations.map((limitation, index) => <p key={index}>{limitation}</p>)}
-                <p>{window.provenance.sourceLayer} · {window.provenance.productAnalysisPath}</p>
+                {technical && <p>{t('ui.predictiveReport.events.windowReference')}: {window.id} · {window.provenance.sourceLayer} · {window.provenance.productAnalysisPath}</p>}
               </details>
             </li>
           ))}
@@ -38,10 +41,10 @@ export const CareerEventTimelineNarrative: React.FC<{
         </div>
       )}
 
-      <details className="text-xs text-ca-text-muted">
+      {technical && <details open className="text-xs text-ca-text-muted">
         <summary className="cursor-pointer">{t('ui.predictiveReport.events.source')}</summary>
         <p>{events.provenance.sourceLayer} · {events.provenance.productAnalysisPath}</p>
-      </details>
+      </details>}
     </section>
   );
 };

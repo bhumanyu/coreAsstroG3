@@ -1,11 +1,13 @@
 import type { CareerViewModel } from './careerViewModel';
 import type {
+  ProductEvidenceExperienceViewModel,
   ProductCareerAxisStatus,
   ProductCareerEventTimeline,
   ProductCareerPathwayAnalysis
 } from './productAnalysisTypes';
 
 export type CareerExperienceLayer = 'INSIGHTS' | 'DETAILED_ANALYSIS' | 'TECHNICAL_EVIDENCE';
+export type CareerExperienceDisplayMode = 'FINDINGS' | 'TECHNICAL';
 
 export type CareerExperienceSectionId =
   | 'career-overview'
@@ -14,18 +16,26 @@ export type CareerExperienceSectionId =
   | 'career-integrated-interpretation'
   | 'career-expressions'
   | 'career-professions'
+  | 'career-professions-technical'
   | 'career-pathways'
+  | 'career-pathways-technical'
   | 'career-d10'
   | 'career-activation'
   | 'career-events'
+  | 'career-events-technical'
   | 'career-risks'
+  | 'career-risks-technical'
+  | 'career-outcomes'
+  | 'career-outcomes-technical'
   | 'career-qualifications'
   | 'career-evidence'
-  | 'career-predictive-report';
+  | 'career-predictive-report'
+  | 'career-predictive-report-technical';
 
 export type CareerExperienceNavigationIndicator =
   | 'AVAILABLE'
   | 'PARTIAL'
+  | 'ASSESSED'
   | 'UNAVAILABLE'
   | 'ABSENT'
   | 'NOT_ASSESSED'
@@ -71,7 +81,7 @@ export interface CareerExperienceProjectionSource {
   };
   readonly d10: Pick<CareerViewModel['d10'], 'relationship'>;
   readonly dasha: Pick<CareerViewModel['dasha'], 'status'>;
-  readonly hasEvidenceExperience: boolean;
+  readonly evidenceExperience?: Pick<ProductEvidenceExperienceViewModel, 'coverage'>;
 }
 
 export const CAREER_EXPERIENCE_LAYERS: readonly CareerExperienceLayerDefinition[] = Object.freeze([
@@ -92,8 +102,14 @@ export const CAREER_EXPERIENCE_LAYERS: readonly CareerExperienceLayerDefinition[
     panelLabelKey: 'ui.experienceLayer.detailedAnalysisPanel',
     sectionIds: Object.freeze([
       'career-expressions',
+      'career-professions',
+      'career-pathways',
       'career-d10',
-      'career-activation'
+      'career-activation',
+      'career-outcomes',
+      'career-events',
+      'career-risks',
+      'career-predictive-report'
     ] as const)
   }),
   Object.freeze({
@@ -101,13 +117,14 @@ export const CAREER_EXPERIENCE_LAYERS: readonly CareerExperienceLayerDefinition[
     labelKey: 'ui.experienceLayer.technicalEvidence',
     panelLabelKey: 'ui.experienceLayer.technicalEvidencePanel',
     sectionIds: Object.freeze([
-      'career-professions',
-      'career-pathways',
-      'career-events',
-      'career-risks',
+      'career-professions-technical',
+      'career-pathways-technical',
+      'career-events-technical',
+      'career-risks-technical',
+      'career-outcomes-technical',
       'career-qualifications',
       'career-evidence',
-      'career-predictive-report'
+      'career-predictive-report-technical'
     ] as const)
   })
 ]);
@@ -222,14 +239,14 @@ export function selectCareerExperienceViewModel(
     },
     {
       id: 'career-professions',
-      layer: 'TECHNICAL_EVIDENCE',
+      layer: 'DETAILED_ANALYSIS',
       titleKey: 'journey.professions',
       descriptionKey: 'journey.professionsDescription',
       navigationIndicator: professionState
     },
     {
       id: 'career-pathways',
-      layer: 'TECHNICAL_EVIDENCE',
+      layer: 'DETAILED_ANALYSIS',
       titleKey: 'journey.pathways',
       descriptionKey: 'journey.pathwaysDescription',
       navigationIndicator: pathwayState
@@ -239,13 +256,12 @@ export function selectCareerExperienceViewModel(
       layer: 'DETAILED_ANALYSIS',
       titleKey: 'journey.d10',
       descriptionKey: 'journey.d10Description',
-      // Preserve the current lossy journey indicator: only UNAVAILABLE and PARTIALLY_CONFIRMS
-      // receive distinct indicators; CONFLICTS remains AVAILABLE pending a presentation decision.
+      // CONFLICTS maps to neutral ASSESSED pending a separate presentation decision; C10 remains authoritative.
       navigationIndicator: source.d10.relationship === 'UNAVAILABLE'
         ? 'UNAVAILABLE'
         : source.d10.relationship === 'PARTIALLY_CONFIRMS'
           ? 'PARTIAL'
-          : 'AVAILABLE'
+          : 'ASSESSED'
     },
     {
       id: 'career-activation',
@@ -256,18 +272,20 @@ export function selectCareerExperienceViewModel(
         ? 'AVAILABLE'
         : source.dasha.status === 'PARTIAL'
           ? 'PARTIAL'
-          : 'UNAVAILABLE'
+          : source.dasha.status === 'CONDITIONAL'
+            ? 'ASSESSED'
+            : 'UNAVAILABLE'
     },
     {
       id: 'career-events',
-      layer: 'TECHNICAL_EVIDENCE',
+      layer: 'DETAILED_ANALYSIS',
       titleKey: 'journey.events',
       descriptionKey: 'journey.eventsDescription',
       navigationIndicator: eventState
     },
     {
       id: 'career-risks',
-      layer: 'TECHNICAL_EVIDENCE',
+      layer: 'DETAILED_ANALYSIS',
       titleKey: 'journey.risks',
       descriptionKey: 'journey.risksDescription',
       navigationIndicator: axesState
@@ -277,7 +295,19 @@ export function selectCareerExperienceViewModel(
       layer: 'TECHNICAL_EVIDENCE',
       titleKey: 'journey.evidence',
       descriptionKey: 'journey.evidenceDescription',
-      navigationIndicator: source.hasEvidenceExperience ? 'AVAILABLE' : 'UNAVAILABLE'
+      navigationIndicator: source.evidenceExperience
+        ? source.evidenceExperience.coverage === 'COMPLETE'
+          ? 'AVAILABLE'
+          : source.evidenceExperience.coverage === 'PARTIAL'
+            ? 'PARTIAL'
+            : source.evidenceExperience.coverage === 'INSUFFICIENT'
+              ? 'ASSESSED'
+              : source.evidenceExperience.coverage === 'BLOCKED'
+                ? 'QUALIFICATION_BLOCKED'
+                : source.evidenceExperience.coverage === 'NOT_APPLICABLE'
+                  ? 'NOT_ASSESSED'
+                  : 'UNAVAILABLE'
+        : 'UNAVAILABLE'
     }
   ]);
 

@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { enumLabel } from '../../../i18n/enumLabels';
 import type { CareerPredictiveReportViewModel, CareerPredictivePeriod } from '../../../product/analysis/careerPredictiveReportViewModel';
+import type { CareerExperienceDisplayMode } from '../../../product/analysis/careerExperienceViewModel';
 
 function directionCopy(
   t: (key: string) => string,
@@ -63,9 +64,11 @@ function intersectsDefaultHorizon(period: CareerPredictivePeriod, asOf: string):
 export const CareerPeriodPredictions: React.FC<{
   periods: CareerPredictiveReportViewModel['periods'];
   asOf: string;
-}> = ({ periods, asOf }) => {
+  displayMode?: CareerExperienceDisplayMode;
+}> = ({ periods, asOf, displayMode = 'FINDINGS' }) => {
   const { t } = useTranslation('career');
   const { t: tEnum } = useTranslation('enums');
+  const technical = displayMode === 'TECHNICAL';
   const [showAll, setShowAll] = useState(false);
   const visible = useMemo(
     () => showAll ? periods.items : periods.items.filter(item => intersectsDefaultHorizon(item, asOf)),
@@ -121,12 +124,13 @@ export const CareerPeriodPredictions: React.FC<{
               <p className="text-sm text-ca-text">{t(`ui.predictiveReport.periods.activation.${period.activation}`)}</p>
               <p className="text-xs text-ca-text-muted">{roleCopy(t, period.role)}</p>
               {period.statement && <p className="text-sm text-ca-text-muted">{period.statement}</p>}
-              <details className="text-[11px] text-ca-text-muted">
+              {technical && <details open className="text-[11px] text-ca-text-muted">
                 <summary className="cursor-pointer">{t('ui.predictiveReport.periods.technicalDetail')}</summary>
+                <p className="mt-2">{t('ui.predictiveReport.periods.periodReference')}: {period.id}</p>
                 <p className="mt-2">{t('ui.predictiveReport.periods.effect')}: {enumLabel(tEnum, 'activationEffect', period.effect)} · {t('ui.predictiveReport.periods.directionLabel')}: {enumLabel(tEnum, 'productDirection', period.direction)} · {t('ui.predictiveReport.periods.roleLabel')}: {enumLabel(tEnum, 'productEvidenceRole', period.role)}</p>
-                <p>{t('ui.predictiveReport.periods.evidenceReferences')}: {period.evidenceIds.length}</p>
+                <p>{t('ui.predictiveReport.periods.evidenceReferences')}: {period.evidenceIds.join(', ') || t('ui.axes.none')}</p>
                 <p>{period.provenance.sourceLayer} · {period.provenance.productAnalysisPath}</p>
-              </details>
+              </details>}
             </article>
           ))}
         </div>
@@ -141,17 +145,17 @@ export const CareerPeriodPredictions: React.FC<{
                 <p className="font-semibold text-ca-text">{t(`ui.dasha.levels.${period.level}`)} · {period.planet ?? t('ui.predictiveReport.periods.planetUnavailable')}</p>
                 <p className="text-sm text-ca-text-muted">{t(`ui.predictiveReport.periods.activation.${period.activation}`)}</p>
                 <p className="text-xs text-ca-text-muted">{t('ui.predictiveReport.periods.effect')}: {enumLabel(tEnum, 'activationEffect', period.effect)} · {t('ui.predictiveReport.periods.directionLabel')}: {enumLabel(tEnum, 'productDirection', period.direction)}</p>
-                <p className="text-[11px] text-ca-text-muted">{period.provenance.sourceLayer} · {period.provenance.productAnalysisPath}</p>
+                {technical && <p className="text-[11px] text-ca-text-muted">{period.id} · {period.provenance.sourceLayer} · {period.provenance.productAnalysisPath}</p>}
               </article>
             ))}
           </div>
         </div>
       )}
       <p className="text-[11px] text-ca-text-muted">{t('ui.predictiveReport.periods.filteringDisclaimer')}</p>
-      <details className="text-[11px] text-ca-text-muted">
+      {technical && <details open className="text-[11px] text-ca-text-muted">
         <summary className="cursor-pointer">{t('ui.predictiveReport.periods.source')}</summary>
         <p className="mt-2">{periods.provenance.sourceLayer} · {periods.provenance.productAnalysisPath}</p>
-      </details>
+      </details>}
     </section>
   );
 };

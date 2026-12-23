@@ -187,6 +187,9 @@ describe('CareerPage (P-UI-04)', () => {
 
     expect(within(detailed).getByText('Dasamsa (D10) Divisional Alignment')).toBeInTheDocument();
     expect(within(detailed).getByText('Confirms')).toBeInTheDocument();
+    expect(within(detailed).getByRole('heading', { name: 'Profession Analysis Status' })).toBeInTheDocument();
+    expect(within(detailed).getByRole('heading', { name: 'Corporate & Independent Pathways' })).toBeInTheDocument();
+    expect(within(detailed).queryByText(/career\.profession\.candidates/)).not.toBeInTheDocument();
 
     expect(within(detailed).getByText('Career Timing & Vimshottari Dasha Hierarchy')).toBeInTheDocument();
     expect(within(detailed).getByText('Jupiter')).toBeInTheDocument();
@@ -212,7 +215,7 @@ describe('CareerPage (P-UI-04)', () => {
 
     expect(within(technical).getByText('Evidential Reasoning Provenance')).toBeInTheDocument();
     const predictiveReport = within(technical).getByRole('region', { name: 'Career predictive report' });
-    expect(within(predictiveReport).getByText('Career predictions by Dasha period')).toBeInTheDocument();
+    expect(within(predictiveReport).getByText('Report source references and provenance')).toBeInTheDocument();
     expect(within(predictiveReport).queryByText('Supportive career outlook')).not.toBeInTheDocument();
   });
 
@@ -249,6 +252,32 @@ describe('CareerPage (P-UI-04)', () => {
     }
   });
 
+  it('keeps the layer selected and announces a conditionally absent Journey target', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    try {
+      render(<CareerPage productAnalysisState={{ status: 'READY', analysis: createProductAnalysis() }} />);
+      const target = document.getElementById('career-pathways');
+      expect(target).not.toBeNull();
+      target?.remove();
+
+      fireEvent.click(screen.getByRole('link', { name: /Pathway comparison/ }));
+
+      const detailedTab = screen.getByRole('tab', { name: 'Detailed analysis' });
+      expect(detailedTab).toHaveAttribute('aria-selected', 'true');
+      expect(document.activeElement).toBe(detailedTab);
+      expect(document.activeElement?.closest('[hidden]')).toBeNull();
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'The Pathway comparison section is not available in this analysis.'
+      );
+      expect(warn).toHaveBeenCalledWith('[CareerPage] Journey destination was not rendered', {
+        stepId: 'career-pathways',
+        layer: 'DETAILED_ANALYSIS'
+      });
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
   it('preserves D10 chart navigation from Detailed Analysis', () => {
     const onNavigate = vi.fn();
     render(
@@ -260,6 +289,24 @@ describe('CareerPage (P-UI-04)', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Detailed analysis' }));
     fireEvent.click(screen.getByRole('button', { name: 'Open D10 Chart' }));
     expect(onNavigate).toHaveBeenCalledWith('divisional', { varga: 'D10' });
+  });
+
+  it('uses neutral D10 Journey status while retaining the source relationship in findings', () => {
+    const base = createProductAnalysis();
+    const analysis = createProductAnalysis({
+      career: {
+        ...base.career,
+        d10: { ...base.career.d10, relationship: 'CONFLICTS' }
+      }
+    });
+    render(<CareerPage productAnalysisState={{ status: 'READY', analysis }} />);
+
+    const d10Step = screen.getByRole('link', { name: /D10 qualification/ });
+    expect(d10Step).toHaveAttribute('data-navigation-indicator', 'ASSESSED');
+    expect(d10Step).toHaveTextContent('Assessed');
+    fireEvent.click(d10Step);
+    expect(screen.getByRole('tab', { name: 'Detailed analysis' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByText('Conflicts')).toBeInTheDocument();
   });
 
   it('4A. Outcome qualification: renders candidate windows and separate observed facts when supplied', () => {
@@ -287,12 +334,16 @@ describe('CareerPage (P-UI-04)', () => {
       }
     };
     render(<CareerPage productAnalysisState={{ status: 'READY', analysis }} />);
-    fireEvent.click(screen.getByRole('tab', { name: 'Technical evidence' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Detailed analysis' }));
+    const detailedPanel = screen.getByRole('tabpanel');
 
-    expect(screen.getByRole('heading', { name: 'Career Outcome Qualification' })).toBeInTheDocument();
-    expect(screen.getByText('Outcome qualification remains conditional.')).toBeInTheDocument();
-    expect(screen.getByRole('list', { name: 'User-reported observed career outcomes' })).toHaveTextContent('User reported a promotion.');
-    expect(screen.getByText(/No outcome candidate is qualified/)).toBeInTheDocument();
+    expect(within(detailedPanel).getByRole('heading', { name: 'Career Outcome Qualification' })).toBeInTheDocument();
+    expect(within(detailedPanel).getByText('Outcome qualification remains conditional.')).toBeInTheDocument();
+    expect(within(detailedPanel).getByRole('list', { name: 'User-reported observed career outcomes' })).toHaveTextContent('User reported a promotion.');
+    expect(within(detailedPanel).getByText(/No outcome candidate is qualified/)).toBeInTheDocument();
+    expect(within(detailedPanel).queryByText('career-report-1')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: 'Technical evidence' }));
+    expect(within(screen.getByRole('tabpanel')).getByText(/career-report-1/)).toBeInTheDocument();
   });
 
   it('4B. B06 timeline: renders generic windows and keeps specific taxonomy gated', () => {
@@ -344,11 +395,15 @@ describe('CareerPage (P-UI-04)', () => {
     render(<CareerPage productAnalysisState={{ status: 'READY', analysis }} />);
 
     expect(screen.getByRole('link', { name: /Candidate timeline/ })).toHaveAttribute('data-navigation-indicator', 'AVAILABLE');
+    fireEvent.click(screen.getByRole('tab', { name: 'Detailed analysis' }));
+    const detailedPanel = screen.getByRole('tabpanel');
+    expect(within(detailedPanel).getByRole('heading', { name: 'Career Event Timeline' })).toBeInTheDocument();
+    expect(within(detailedPanel).getByRole('list', { name: 'Qualified generic career windows' })).toHaveTextContent('Career opportunity window');
+    expect(within(detailedPanel).queryByRole('list', { name: 'Event-specific taxonomy validation status' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: 'Technical evidence' }));
-    expect(screen.getByRole('heading', { name: 'Career Event Timeline' })).toBeInTheDocument();
-    expect(screen.getByRole('list', { name: 'Qualified generic career windows' })).toHaveTextContent('Career opportunity window');
-    expect(screen.getByRole('list', { name: 'Event-specific taxonomy validation status' })).toHaveTextContent('Promotion or role expansion');
-    expect(screen.getByText(/No explicit B02 user-reported outcome references/)).toBeInTheDocument();
+    const technicalPanel = screen.getByRole('tabpanel');
+    expect(within(technicalPanel).getByRole('list', { name: 'Event-specific taxonomy validation status' })).toHaveTextContent('Promotion or role expansion');
+    expect(within(technicalPanel).getByText(/No explicit B02 user-reported outcome references/)).toBeInTheDocument();
   });
 
   it('D05: renders the ten-step guided journey and anchors each step to canonical sections', () => {
@@ -412,9 +467,9 @@ describe('CareerPage (P-UI-04)', () => {
     expect(within(journey).getByRole('link', { name: /Candidate timeline/ })).toHaveAttribute('data-navigation-indicator', 'ABSENT');
     expect(within(journey).getByRole('link', { name: /Candidate timeline/ })).toHaveTextContent('Absent');
     fireEvent.click(screen.getByRole('tab', { name: 'Technical evidence' }));
-    expect(screen.getByText('B06 event timeline is unavailable. No event window is inferred by the page.')).toBeInTheDocument();
+    expect(within(screen.getByRole('tabpanel')).getByText('B06 event timeline is unavailable. No event window is inferred by the page.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: 'Detailed analysis' }));
-    expect(screen.getByText(/Vimshottari dasha timing calculations are currently unavailable/)).toBeInTheDocument();
+    expect(within(screen.getByRole('tabpanel')).getByText(/Vimshottari dasha timing calculations are currently unavailable/)).toBeInTheDocument();
   });
 
   it('distinguishes an executed B06 analysis with no source windows from unavailability', () => {
@@ -462,7 +517,7 @@ describe('CareerPage (P-UI-04)', () => {
 
     expect(risksStep).toHaveAttribute('data-navigation-indicator', 'PARTIAL');
     fireEvent.click(screen.getByRole('tab', { name: 'Technical evidence' }));
-    expect(screen.getByText(/Assessment: Not assessed/)).toBeInTheDocument();
+    expect(within(screen.getByRole('tabpanel')).getByText(/Assessment: Not assessed/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('tab', { name: 'Insights' }));
     rerender(<CareerPage productAnalysisState={{ status: 'READY', analysis: completeAnalysis }} />);

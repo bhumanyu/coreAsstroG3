@@ -65,14 +65,23 @@ function makePathway(): ProductCareerPathwayAnalysis {
 }
 
 describe('CareerPathwayComparisonSection', () => {
-  it('renders the canonical B05 dual-potential verdict with both evidence trails', () => {
+  it('renders the canonical B05 findings without technical identifiers', () => {
     const { container } = render(<CareerPathwayComparisonSection pathwayPotential={makePathway()} />);
     const region = screen.getByRole('region', { name: 'Corporate & Independent Pathways' });
     expect(within(region).getByText('Dual potential')).toBeInTheDocument();
-    expect(within(region).getByText('employment-1 · Supported candidate')).toBeInTheDocument();
-    expect(within(region).getByText('business-1 · Supported candidate')).toBeInTheDocument();
+    expect(within(region).getAllByText('Supported candidate').length).toBeGreaterThan(0);
     expect(within(region).getByText(/not a recommendation/i)).toBeInTheDocument();
     expect(container).toHaveTextContent('Financial readiness: Not assessed');
+    expect(region).not.toHaveTextContent('employment-1');
+    expect(region).not.toHaveTextContent('rule-employment-1');
+  });
+
+  it('exposes candidate and evidence references only in technical mode', () => {
+    render(<CareerPathwayComparisonSection pathwayPotential={makePathway()} displayMode="TECHNICAL" />);
+    const region = screen.getByRole('region', { name: 'Corporate & Independent Pathways' });
+    expect(region).toHaveTextContent('employment-1');
+    expect(region).toHaveTextContent('evidence-employment-1');
+    expect(region).toHaveTextContent('rule-employment-1');
   });
 
   it('keeps an absent pathway as NOT_IDENTIFIED rather than unsuitable', () => {
@@ -141,7 +150,7 @@ describe('CareerPathwayComparisonSection', () => {
       employment: { ...base.employment, status: 'SUPPORTED_CANDIDATE' },
       independent: { ...base.independent, status: 'CONDITIONAL_CANDIDATE' }
     }} />);
-    expect(screen.getByText('Supported candidate')).toBeInTheDocument();
+    expect(screen.getAllByText('Supported candidate').length).toBeGreaterThan(0);
     expect(screen.getByText('Conditional candidate')).toBeInTheDocument();
     expect(screen.queryByText('Assessment incomplete')).not.toBeInTheDocument();
   });
@@ -163,7 +172,7 @@ describe('CareerPathwayComparisonSection', () => {
     const { container } = render(<CareerPathwayComparisonSection pathwayPotential={{
       ...makePathway(),
       diagnostics
-    }} />);
+    }} displayMode="TECHNICAL" />);
     const list = screen.getByRole('list', { name: 'Pathway diagnostics' });
     expect(list).toHaveTextContent('A natal career promise has not been established.');
     expect(list).toHaveTextContent('A linked dasha activation has not been established.');
@@ -185,10 +194,10 @@ describe('CareerPathwayComparisonSection', () => {
       ...base,
       otherCareerCandidateCount: 2,
       diagnostics: ['OTHER_CAREER_CANDIDATE_NOT_CLASSIFIED_TO_EITHER_MODE']
-    }} />);
+    }} displayMode="TECHNICAL" />);
     expect(screen.getByText('Other career candidates not classified to either pathway: 2.')).toBeInTheDocument();
     expect(screen.getByText('Some career candidates are not classified to either pathway.')).toBeInTheDocument();
-    rerender(<CareerPathwayComparisonSection pathwayPotential={{ ...base, otherCareerCandidateCount: 0.5 }} />);
+    rerender(<CareerPathwayComparisonSection pathwayPotential={{ ...base, otherCareerCandidateCount: 0.5 }} displayMode="TECHNICAL" />);
     expect(screen.queryByText(/Other career candidates not classified/)).not.toBeInTheDocument();
   });
 
@@ -203,7 +212,7 @@ describe('CareerPathwayComparisonSection', () => {
     render(<CareerPathwayComparisonSection pathwayPotential={{
       ...makePathway(),
       diagnostics: ['B02_OUTCOME_ANALYSIS_NOT_PROVIDED', 'UNRECOGNIZED_INTERNAL_CODE']
-    }} />);
+    }} displayMode="TECHNICAL" />);
     const diagnostics = screen.getByRole('list', { name: 'कार्य-पथ निदान' });
     expect(diagnostics).toHaveTextContent('प्रामाणिक B02 परिणाम विश्लेषण उपलब्ध नहीं कराया गया।');
     expect(diagnostics).toHaveTextContent('कार्य-पथ निदान दिया गया है, लेकिन उसका विवरण उपलब्ध नहीं है।');

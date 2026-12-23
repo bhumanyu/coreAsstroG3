@@ -2,10 +2,12 @@ import React from 'react';
 import type { ProductCareerEventTimeline } from '../../product/analysis/productAnalysisTypes';
 import { useTranslation } from 'react-i18next';
 import { enumLabel } from '../../i18n/enumLabels';
+import type { CareerExperienceDisplayMode } from '../../product/analysis/careerExperienceViewModel';
 
 export interface CareerEventTimelineSectionProps {
   readonly eventTimeline: ProductCareerEventTimeline;
   readonly diagnostics?: readonly string[];
+  readonly displayMode?: CareerExperienceDisplayMode;
 }
 
 function formatTiming(timing: ProductCareerEventTimeline['genericWindows'][number]['timing'], untimedLabel: string): string {
@@ -14,16 +16,22 @@ function formatTiming(timing: ProductCareerEventTimeline['genericWindows'][numbe
     : untimedLabel;
 }
 
-export const CareerEventTimelineSection: React.FC<CareerEventTimelineSectionProps> = ({ eventTimeline, diagnostics = eventTimeline.diagnostics }) => {
+export const CareerEventTimelineSection: React.FC<CareerEventTimelineSectionProps> = ({
+  eventTimeline,
+  diagnostics = eventTimeline.diagnostics,
+  displayMode = 'FINDINGS'
+}) => {
   const { t } = useTranslation('career');
   const { t: tEnum } = useTranslation('enums');
+  const technical = displayMode === 'TECHNICAL';
+  const headingId = `career-event-timeline-heading-${displayMode.toLowerCase()}`;
   return (
   <section
-    aria-labelledby="career-event-timeline-heading"
+    aria-labelledby={headingId}
     className="bg-ca-surface/70 border border-ca-border rounded-2xl p-5 space-y-4"
   >
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <h2 id="career-event-timeline-heading" className="text-sm font-semibold text-ca-text">
+      <h2 id={headingId} className="text-sm font-semibold text-ca-text">
         {t('ui.timeline.title')}
       </h2>
       <span className="rounded-md border border-ca-border bg-ca-surface-raised/60 px-2 py-1 text-xs text-ca-text-muted">
@@ -47,11 +55,11 @@ export const CareerEventTimelineSection: React.FC<CareerEventTimelineSectionProp
                 <span className="text-xs text-ca-text-muted">{t('ui.timeline.candidateNoGuarantee')}</span>
               </div>
               <p className="text-xs text-ca-text-muted">{formatTiming(candidate.timing, t('ui.timeline.untimed'))}</p>
-              <p className="text-xs text-ca-text-muted">
+              {technical && <p className="text-xs text-ca-text-muted">
                 {t('ui.timeline.evidenceOccurrences')}: {candidate.evidenceOccurrenceIds.join(', ') || t('ui.timeline.none')} · {t('ui.timeline.rootIdentities')}: {candidate.rootIdentityKeys.join(', ') || t('ui.timeline.none')}
-              </p>
-              <p className="text-xs text-ca-text-muted">{t('ui.timeline.rules')}: {candidate.ruleIds.join(', ') || t('ui.timeline.none')}</p>
-              {candidate.counterEvidenceOccurrenceIds.length > 0 && (
+              </p>}
+              {technical && <p className="text-xs text-ca-text-muted">{t('ui.timeline.rules')}: {candidate.ruleIds.join(', ') || t('ui.timeline.none')}</p>}
+              {technical && candidate.counterEvidenceOccurrenceIds.length > 0 && (
                 <p className="text-xs text-amber-300">{t('ui.timeline.counterEvidence')}: {candidate.counterEvidenceOccurrenceIds.join(', ')}</p>
               )}
               <ul className="list-disc pl-4 text-xs text-ca-text-muted">
@@ -81,10 +89,10 @@ export const CareerEventTimelineSection: React.FC<CareerEventTimelineSectionProp
               <p className="text-xs text-ca-text-muted">
                 {t('ui.timeline.qualification')}: {enumLabel(tEnum, 'careerWindowQualificationBasis', window.qualificationBasis)}
               </p>
-              <p className="text-xs text-ca-text-muted">
+              {technical && <p className="text-xs text-ca-text-muted">
                 {t('ui.timeline.conditions')}: {window.conditions.join(', ').replaceAll('_', ' ')}
-              </p>
-              {window.counterEvidenceOccurrenceIds.length > 0 && (
+              </p>}
+              {technical && window.counterEvidenceOccurrenceIds.length > 0 && (
                 <p className="text-xs text-amber-300">
                   {t('ui.timeline.counterOccurrences')}: {window.counterEvidenceOccurrenceIds.join(', ')}
                 </p>
@@ -92,9 +100,10 @@ export const CareerEventTimelineSection: React.FC<CareerEventTimelineSectionProp
               <p className="text-xs text-ca-text-muted">
                 {t('ui.timeline.noInference')}
               </p>
-              <details className="border-t border-ca-border pt-2 text-[11px] text-ca-text-muted">
+              {technical && <details open className="border-t border-ca-border pt-2 text-[11px] text-ca-text-muted">
                 <summary className="cursor-pointer">{t('ui.timeline.technicalDetail')}</summary>
                 <dl className="mt-2 grid gap-1 sm:grid-cols-2">
+                  <div><dt className="inline font-semibold">{t('ui.timeline.windowReference')}: </dt><dd className="inline">{window.windowId}</dd></div>
                   <div><dt className="inline font-semibold">{t('ui.timeline.opportunity')}: </dt><dd className="inline">{window.opportunityId ?? t('ui.timeline.notApplicable')}</dd></div>
                   <div><dt className="inline font-semibold">{t('ui.timeline.activation')}: </dt><dd className="inline">{window.activationId}</dd></div>
                   <div><dt className="inline font-semibold">{t('ui.timeline.semanticIdentities')}: </dt><dd className="inline">{window.evidence.semanticIdentityIds.join(', ') || t('ui.timeline.none')}</dd></div>
@@ -102,8 +111,10 @@ export const CareerEventTimelineSection: React.FC<CareerEventTimelineSectionProp
                   <div><dt className="inline font-semibold">{t('ui.timeline.natalRoots')}: </dt><dd className="inline">{window.evidence.rootIdentityKeys.join(', ') || t('ui.timeline.none')}</dd></div>
                   <div><dt className="inline font-semibold">{t('ui.timeline.rules')}: </dt><dd className="inline">{window.evidence.ruleIds.join(', ') || t('ui.timeline.none')}</dd></div>
                 </dl>
-              </details>
-              <ul aria-label={t('ui.timeline.limitations', { id: window.windowId })} className="list-disc pl-4 text-xs text-ca-text-muted">
+              </details>}
+              <ul aria-label={technical
+                ? t('ui.timeline.limitations', { id: window.windowId })
+                : t('ui.timeline.limitationsAria')} className="list-disc pl-4 text-xs text-ca-text-muted">
                 {window.limitations.map((item, index) => <li key={index}>{item}</li>)}
               </ul>
             </li>
@@ -112,7 +123,7 @@ export const CareerEventTimelineSection: React.FC<CareerEventTimelineSectionProp
       )}
     </div>
 
-    <div className="space-y-2 border-t border-ca-border pt-3">
+    {technical && <div className="space-y-2 border-t border-ca-border pt-3">
       <h3 className="text-xs font-semibold text-ca-text">{t('ui.timeline.taxonomy')}</h3>
       <p className="text-xs text-ca-text-muted">
         {t('ui.timeline.taxonomyDescription')}
@@ -131,7 +142,7 @@ export const CareerEventTimelineSection: React.FC<CareerEventTimelineSectionProp
           </li>
         ))}
       </ul>
-    </div>
+    </div>}
 
     <div className="space-y-1 border-t border-ca-border pt-3">
       <h3 className="text-xs font-semibold text-ca-text">{t('ui.timeline.observed')}</h3>
@@ -139,12 +150,13 @@ export const CareerEventTimelineSection: React.FC<CareerEventTimelineSectionProp
         <p className="text-xs text-ca-text-muted">{t('ui.timeline.noOutcomeReferences')}</p>
       ) : (
         <p className="text-xs text-ca-text-muted">
-          {t('ui.timeline.outcomeReferences', { count: eventTimeline.observedOutcomeReportIds.length })}: {eventTimeline.observedOutcomeReportIds.join(', ')}. {t('ui.timeline.separateCandidates')}
+          {t('ui.timeline.outcomeReferences', { count: eventTimeline.observedOutcomeReportIds.length })}
+          {technical ? `: ${eventTimeline.observedOutcomeReportIds.join(', ')}` : ''}. {t('ui.timeline.separateCandidates')}
         </p>
       )}
     </div>
 
-    {diagnostics.length > 0 && (
+    {technical && diagnostics.length > 0 && (
       <ul aria-label={t('ui.timeline.diagnostics')} className="list-disc pl-4 text-xs text-ca-text-muted">
         {diagnostics.map(item => <li key={item}>{item}</li>)}
       </ul>

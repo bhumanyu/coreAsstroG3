@@ -48,7 +48,7 @@ function timeline(overrides: Partial<ProductCareerEventTimeline> = {}): ProductC
 
 describe('CareerEventTimelineSection', () => {
   it('labels generic windows as indicative candidates and displays event-specific validation gaps', () => {
-    render(<CareerEventTimelineSection eventTimeline={timeline()} />);
+    render(<CareerEventTimelineSection eventTimeline={timeline()} displayMode="TECHNICAL" />);
 
     expect(screen.getByRole('heading', { name: 'Career Event Timeline' })).toBeInTheDocument();
     expect(screen.getByRole('list', { name: 'Qualified generic career windows' })).toHaveTextContent('Career opportunity window');
@@ -72,7 +72,7 @@ describe('CareerEventTimelineSection', () => {
   it('renders generic windows, observed outcome references and diagnostics without implying specific events', () => {
     render(<CareerEventTimelineSection eventTimeline={timeline({
       diagnostics: ['EVENT_SPECIFIC_TAXONOMY_NOT_VALIDATED', 'C9_ACTIVATION_IDENTITY_AMBIGUOUS']
-    })} />);
+    })} displayMode="TECHNICAL" />);
 
     expect(screen.getByRole('list', { name: 'Qualified generic career windows' })).toBeInTheDocument();
     expect(screen.getByText(/1 explicitly user-reported outcome reference/)).toBeInTheDocument();
@@ -84,6 +84,16 @@ describe('CareerEventTimelineSection', () => {
     // Diagnostics and observed references never assert a specific event type.
     expect(screen.getByText(/Event-specific inference: NOT MADE/)).toBeInTheDocument();
     expect(screen.queryByRole('list', { name: 'Validated event-specific career candidates' })).not.toBeInTheDocument();
+  });
+
+  it('keeps event IDs, diagnostics, and taxonomy trace out of findings', () => {
+    render(<CareerEventTimelineSection eventTimeline={timeline()} displayMode="FINDINGS" />);
+
+    expect(screen.getByRole('list', { name: 'Qualified generic career windows' })).toBeInTheDocument();
+    expect(screen.queryByText('B06_GENERIC_WINDOW:event-1')).not.toBeInTheDocument();
+    expect(screen.queryByText('user-report-1')).not.toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Event-specific taxonomy validation status' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Career event timeline diagnostics' })).not.toBeInTheDocument();
   });
 
   it('shows an unavailable state without converting missing evidence into a negative prediction', () => {
