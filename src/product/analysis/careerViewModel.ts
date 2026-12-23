@@ -134,6 +134,17 @@ export type CareerEvidenceViewModel = UserFacingEvidence;
 export const CAREER_EVIDENCE_IDENTITY_CONFLICT = 'CAREER_EVIDENCE_IDENTITY_CONFLICT';
 
 /**
+ * Structured producer-identity diagnostic for one conflicting evidence `id`
+ * group. `conflictingFields` is the union of identity fields on which any
+ * non-surviving record differs from the first record (the dedup survivor).
+ */
+export interface CareerEvidenceDiagnostic {
+  readonly code: 'CAREER_EVIDENCE_IDENTITY_CONFLICT';
+  readonly evidenceId: string;
+  readonly conflictingFields: readonly ('ruleId' | 'direction' | 'role')[];
+}
+
+/**
  * F-02A pre-dedup validation pass over raw `career.evidence`.
  *
  * Groups records by `id` (the source-record/occurrence identity). Within a
@@ -148,7 +159,7 @@ export const CAREER_EVIDENCE_IDENTITY_CONFLICT = 'CAREER_EVIDENCE_IDENTITY_CONFL
  */
 export function collectCareerEvidenceIdentityDiagnostics(
   evidence: readonly ProductEvidence[]
-): readonly string[] {
+): readonly CareerEvidenceDiagnostic[] {
   const groups = new Map<string, ProductEvidence[]>();
   for (const item of evidence) {
     const group = groups.get(item.id);
@@ -159,17 +170,23 @@ export function collectCareerEvidenceIdentityDiagnostics(
     }
   }
 
-  const diagnostics: string[] = [];
+  const diagnostics: CareerEvidenceDiagnostic[] = [];
   for (const group of groups.values()) {
     if (group.length < 2) continue;
     const first = group[0];
-    const conflicts = group.slice(1).some(
-      (item) =>
-        item.ruleId !== first.ruleId ||
-        item.direction !== first.direction ||
-        item.role !== first.role
-    );
-    if (conflicts) diagnostics.push(CAREER_EVIDENCE_IDENTITY_CONFLICT);
+    const conflictingFields = new Set<'ruleId' | 'direction' | 'role'>();
+    for (const item of group.slice(1)) {
+      if (item.ruleId !== first.ruleId) conflictingFields.add('ruleId');
+      if (item.direction !== first.direction) conflictingFields.add('direction');
+      if (item.role !== first.role) conflictingFields.add('role');
+    }
+    if (conflictingFields.size > 0) {
+      diagnostics.push({
+        code: CAREER_EVIDENCE_IDENTITY_CONFLICT,
+        evidenceId: first.id,
+        conflictingFields: [...conflictingFields]
+      });
+    }
   }
   return diagnostics;
 }
@@ -324,11 +341,14 @@ export interface CareerViewModel {
    * evidence `id` group whose records disagree on the identity fields
    * `ruleId`/`direction`/`role` — a producer contract violation. First-wins
    * suppression still applies; the diagnostic never changes the projection.
+   * Each diagnostic carries the conflicting evidence `id` and the exact
+   * identity fields on which the non-surviving records disagree with the
+   * surviving first record.
    * Same-id records that agree on all identity fields (including differing
    * `derivedFromIds`, which is provenance rather than identity) are valid
    * duplicate projections and are suppressed silently.
    */
-  readonly evidenceDiagnostics: readonly string[];
+  readonly evidenceDiagnostics: readonly CareerEvidenceDiagnostic[];
   readonly conclusion: CareerConclusionViewModel;
   readonly profession: CareerProfessionViewModel;
   readonly warnings: readonly ProductWarning[];

@@ -46,6 +46,15 @@ describe('F-02 ProductEvidence identity contract', () => {
   const withCareerEvidence = (evidence: readonly ProductEvidence[]) =>
     createProductAnalysis({ career: { ...base.career, evidence: [...evidence] } });
 
+  const identityConflict = (
+    evidenceId: string,
+    conflictingFields: readonly ('ruleId' | 'direction' | 'role')[]
+  ) => ({
+    code: CAREER_EVIDENCE_IDENTITY_CONFLICT,
+    evidenceId,
+    conflictingFields
+  });
+
   it('suppresses a later record that reuses the same id but differs in direction and role', () => {
     const analysis = withCareerEvidence([
       baseEvidence({ id: 'ev_dup', direction: 'SUPPORT', role: 'PRIMARY', ruleId: 'RULE_A' }),
@@ -69,7 +78,9 @@ describe('F-02 ProductEvidence identity contract', () => {
 
     // F-02A: disagreeing identity fields on a shared id are a producer
     // contract violation and are diagnosed; suppression still applies.
-    expect(vm.evidenceDiagnostics).toEqual([CAREER_EVIDENCE_IDENTITY_CONFLICT]);
+    expect(vm.evidenceDiagnostics).toEqual([
+      identityConflict('ev_dup', ['ruleId', 'direction', 'role'])
+    ]);
   });
 
   it('F-02A: emits CAREER_EVIDENCE_IDENTITY_CONFLICT for same-id duplicates with a conflicting ruleId', () => {
@@ -80,7 +91,9 @@ describe('F-02 ProductEvidence identity contract', () => {
 
     const vm = selectCareerViewModel(analysis);
 
-    expect(vm.evidenceDiagnostics).toEqual([CAREER_EVIDENCE_IDENTITY_CONFLICT]);
+    expect(vm.evidenceDiagnostics).toEqual([
+      identityConflict('ev_rule_conflict', ['ruleId'])
+    ]);
     // First-wins suppression is unchanged by the diagnostic.
     expect(vm.evidence).toHaveLength(1);
     expect(vm.evidence[0].ruleId).toBe('RULE_A');
@@ -124,8 +137,8 @@ describe('F-02 ProductEvidence identity contract', () => {
     const vm = selectCareerViewModel(analysis);
 
     expect(vm.evidenceDiagnostics).toEqual([
-      CAREER_EVIDENCE_IDENTITY_CONFLICT,
-      CAREER_EVIDENCE_IDENTITY_CONFLICT
+      identityConflict('ev_conflict_a', ['ruleId']),
+      identityConflict('ev_conflict_b', ['direction'])
     ]);
     expect(vm.evidence.map(e => e.id)).toEqual(['ev_conflict_a', 'ev_conflict_b', 'ev_clean']);
   });
@@ -136,7 +149,9 @@ describe('F-02 ProductEvidence identity contract', () => {
       baseEvidence({ id: 'ev_raw', ruleId: 'RULE_B' })
     ];
 
-    expect(collectCareerEvidenceIdentityDiagnostics(raw)).toEqual([CAREER_EVIDENCE_IDENTITY_CONFLICT]);
+    expect(collectCareerEvidenceIdentityDiagnostics(raw)).toEqual([
+      identityConflict('ev_raw', ['ruleId'])
+    ]);
     expect(collectCareerEvidenceIdentityDiagnostics(raw.slice(0, 1))).toEqual([]);
   });
 
@@ -222,7 +237,9 @@ describe('F-02 ProductEvidence identity contract', () => {
 
     const vm = selectCareerViewModel(analysis);
     // The conflict lives inside career.evidence, so the view model diagnoses it.
-    expect(vm.evidenceDiagnostics).toEqual([CAREER_EVIDENCE_IDENTITY_CONFLICT]);
+    expect(vm.evidenceDiagnostics).toEqual([
+      identityConflict('ev_scoped', ['ruleId'])
+    ]);
     expect(vm.evidence).toHaveLength(1);
 
     // Cross-domain dedup is unaffected: first occurrence (career) wins.

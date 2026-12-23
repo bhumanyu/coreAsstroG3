@@ -811,6 +811,7 @@ export const resources = {
           primaryDrivers: 'Primary Drivers',
           supportingFactors: 'Supporting Factors',
           challengingFactors: 'Challenging Factors',
+          natalIndicationLabel: 'Natal indication',
           traceReasoning: 'Trace Full Evidential Reasoning'
         },
         axes: {
@@ -3990,6 +3991,7 @@ export const resources = {
           primaryDrivers: 'प्रमुख कारक',
           supportingFactors: 'समर्थक कारक',
           challengingFactors: 'चुनौतीपूर्ण कारक',
+          natalIndicationLabel: 'जन्म-कुंडली संकेत',
           traceReasoning: 'पूर्ण साक्ष्य-आधारित तर्क देखें'
         },
         axes: {
