@@ -33,3 +33,40 @@ export function createPhase5bCanonicalFixture(captured: ProductAnalysis) {
     evidence: captured.career.evidence
   };
 }
+
+import {
+  createGoldenAcceptanceProductionPipeline,
+  type GoldenAcceptanceProductionResult
+} from '../../../acceptance/goldenAcceptanceProductionHarness';
+
+export function buildPhase5bProductionFixture() {
+  const production = createGoldenAcceptanceProductionPipeline('CAREER').run() as GoldenAcceptanceProductionResult;
+  return {
+    ...createPhase5bCanonicalFixture(production.productAnalysis),
+    production,
+    canonicalCareer: production.career,
+    goldenReference: phase5bGoldenReference
+  };
+}
+
+/** Synthetic projection variants, not independent astronomical calculations. */
+export function buildPhase5bScenarios(base: ProductAnalysis) {
+  const career = base.career;
+  return {
+    A: base,
+    B: createPhase5bProjectionScenario({
+      ...base, career: { ...career, expression: { ...career.expression, analysisStatus: 'EXECUTED', candidates: [] } }
+    }),
+    C: createPhase5bProjectionScenario({
+      ...base, career: { ...career, expression: { analysisStatus: 'ABSENT' } }
+    }),
+    D: createPhase5bProjectionScenario({
+      ...base, career: { ...career, d10: { ...career.d10, relationship: 'UNAVAILABLE' } }
+    }),
+    E: createPhase5bProjectionScenario({
+      ...base, career: { ...career, activation: { ...career.activation, dasha: {
+        ...career.activation.dasha, currentActivation: 'UNKNOWN'
+      } } }
+    })
+  };
+}
