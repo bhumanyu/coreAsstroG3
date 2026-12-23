@@ -47,7 +47,9 @@ export const CareerAnalyticalAxesSection: React.FC<CareerAnalyticalAxesSectionPr
             <div className="space-y-1">
               <p className="text-xs text-ca-text-muted">{technical
                 ? enumLabel(tEnum, 'careerRiskAssessment', axes.risk.result.assessment)
-                : t(`ui.axes.riskAssessmentSummary.${axes.risk.result.assessment}`)}</p>
+                : t(`ui.axes.riskAssessmentSummary.${axes.risk.result.assessment}`, {
+                  defaultValue: t('ui.axes.riskAssessmentSummary.FALLBACK')
+                })}</p>
               {technical && <p className="text-xs text-ca-text-muted">{t('ui.axes.conflictCount', { count: axes.risk.result.conflictCount })}</p>}
               {axes.risk.result.nonActivationOccurrences.length > 0 && (
                 <p className="text-xs text-ca-text-muted">

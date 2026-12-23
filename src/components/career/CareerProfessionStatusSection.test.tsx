@@ -883,6 +883,104 @@ describe('CareerProfessionStatusSection', () => {
       .toHaveTextContent('योग्यता का कारण दर्ज है, लेकिन उसका विवरण उपलब्ध नहीं है।');
   });
 
+  it.each([
+    ['en', 'No establishing structural relationships were found.'],
+    ['hi', 'कोई स्थापित करने वाला संरचनात्मक संबंध नहीं मिला।']
+  ] as const)('shows structural evidence reasons as findings in %s', async (language, expected) => {
+    await i18n.changeLanguage(language);
+    const profession = {
+      ...selectCareerViewModel(createProductAnalysis()).profession,
+      patternQualifications: [{
+        ...unqualifiedPattern,
+        decisionReasonCodes: [{ code: 'NO_ESTABLISHING_RELATIONSHIPS', role: 'DECISIVE' as const }]
+      }]
+    };
+    render(<CareerProfessionStatusSection profession={profession} />);
+
+    expect(screen.getByText(expected)).toBeInTheDocument();
+    expect(screen.queryByText('NO_ESTABLISHING_RELATIONSHIPS')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['en', 'Jupiter has a fully assessed weak condition, which weighs against this pattern.'],
+    ['hi', 'बृहस्पति की स्थिति का पूर्ण आकलन कमजोर है, जो इस पैटर्न के विरुद्ध जाता है।']
+  ] as const)('presents only fully assessed weak participants as adverse in %s', async (language, expected) => {
+    await i18n.changeLanguage(language);
+    const profession = {
+      ...selectCareerViewModel(createProductAnalysis()).profession,
+      patternQualifications: [{
+        ...unqualifiedPattern,
+        participants: [
+          { ...unqualifiedPattern.participants[0]!, planet: Planet.JUPITER, condition: 'WEAK' as const, conditionAssessment: 'FULL' as const },
+          { ...unqualifiedPattern.participants[0]!, planet: Planet.SATURN, condition: 'WEAK' as const, conditionAssessment: 'PARTIAL' as const },
+          { ...unqualifiedPattern.participants[0]!, planet: Planet.MARS, condition: 'UNAVAILABLE' as const, sourceCondition: 'AFFLICTED' as const, conditionAssessment: 'UNAVAILABLE' as const }
+        ]
+      }]
+    };
+    render(<CareerProfessionStatusSection profession={profession} />);
+
+    expect(screen.getByText(expected)).toBeInTheDocument();
+    expect(screen.queryByText(/Saturn|Mars|शनि|मंगल/)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['en', 'A required input is missing.', 'Inputs are insufficient to complete this pattern assessment.'],
+    ['hi', 'आवश्यक इनपुट अनुपलब्ध है।', 'इस पैटर्न का आकलन पूरा करने के लिए इनपुट अपर्याप्त हैं।']
+  ] as const)('describes unavailable and incomplete assessments without adverse wording in %s', async (language, missingInput, incompleteAssessment) => {
+    await i18n.changeLanguage(language);
+    const profession = {
+      ...selectCareerViewModel(createProductAnalysis()).profession,
+      patternQualifications: [{
+        ...unqualifiedPattern,
+        participants: [
+          { ...unqualifiedPattern.participants[0]!, planet: Planet.SATURN, condition: 'WEAK' as const, conditionAssessment: 'PARTIAL' as const },
+          { ...unqualifiedPattern.participants[0]!, planet: Planet.MARS, condition: 'UNAVAILABLE' as const, sourceCondition: 'AFFLICTED' as const, conditionAssessment: 'UNAVAILABLE' as const }
+        ],
+        decisionReasonCodes: [
+          { code: 'MISSING_INPUT', role: 'DECISIVE' as const },
+          { code: 'INSUFFICIENT_INPUTS', role: 'CONTRIBUTING' as const }
+        ]
+      }]
+    };
+    const { container } = render(<CareerProfessionStatusSection profession={profession} />);
+
+    expect(screen.getByText(missingInput)).toBeInTheDocument();
+    expect(screen.getByText(incompleteAssessment)).toBeInTheDocument();
+    expect(container).not.toHaveTextContent(/weighs against this pattern|इस पैटर्न के विरुद्ध जाता है/);
+    expect(container).not.toHaveTextContent('Saturn');
+    expect(container).not.toHaveTextContent('Mars');
+  });
+
+  it.each([
+    ['en', 'No establishing structural relationships were found.', 'Career relevance is neutral.'],
+    ['hi', 'कोई स्थापित करने वाला संरचनात्मक संबंध नहीं मिला।', 'करियर प्रासंगिकता तटस्थ है।']
+  ] as const)('keeps contributing reasons separate from decisive reasons in %s', async (language, decisive, contributing) => {
+    await i18n.changeLanguage(language);
+    const profession = {
+      ...selectCareerViewModel(createProductAnalysis()).profession,
+      patternQualifications: [{
+        ...unqualifiedPattern,
+        participants: [],
+        decisionReasonCodes: [
+          { code: 'NO_ESTABLISHING_RELATIONSHIPS', role: 'DECISIVE' as const },
+          { code: 'NEUTRAL_CAREER_RELEVANCE', role: 'CONTRIBUTING' as const }
+        ]
+      }]
+    };
+    render(<CareerProfessionStatusSection profession={profession} />);
+
+    const reasonList = screen.getByRole('list', {
+      name: language === 'en' ? 'Pattern qualification reasons' : 'पैटर्न योग्यता के कारण'
+    });
+    const observationList = screen.getByRole('list', {
+      name: language === 'en' ? 'Related observations' : 'संबंधित अवलोकन'
+    });
+    expect(reasonList).toHaveTextContent(decisive);
+    expect(reasonList).not.toHaveTextContent(contributing);
+    expect(observationList).toHaveTextContent(contributing);
+    expect(observationList).not.toHaveTextContent(decisive);
+  });
+
   it('hides the stage funnel when legacy records omit stage counts', () => {
     const profession = selectCareerViewModel(createProductAnalysis()).profession;
     render(<CareerProfessionStatusSection profession={profession} />);

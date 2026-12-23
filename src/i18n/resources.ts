@@ -544,7 +544,7 @@ export const resources = {
         pathways: 'Pathway comparison',
         pathwaysDescription: 'B05 comparison of explicit B02 employment/service and independent/business candidates.',
         d10: 'D10 qualification',
-        d10Description: 'D10 qualifies an existing expression; it does not create promise.',
+        d10Description: 'A D10 assessment is available for an existing expression; it does not create a new promise.',
         activation: 'Activation & timing',
         activationDescription: 'Canonical Dasha and transit activation.',
         events: 'Candidate timeline',
@@ -840,7 +840,8 @@ export const resources = {
           requiredEvidenceFamily: 'Required evidence family',
           riskAssessmentSummary: {
             ADVERSE_EVIDENCE_PRESENT: 'Some adverse evidence is present in the assessed sources; review its context before drawing a conclusion.',
-            NO_ADVERSE_EVIDENCE_IN_AVAILABLE_SOURCES: 'No adverse evidence was identified in the available sources. This does not establish that risk is absent.'
+            NO_ADVERSE_EVIDENCE_IN_AVAILABLE_SOURCES: 'No adverse evidence was identified in the available sources. This does not establish that risk is absent.',
+            FALLBACK: 'The risk assessment is available, but its meaning is not described.'
           },
           conflictCount: '{{count}} conflicts',
           candidateWindows: '{{count}} indicative candidate windows',
@@ -1097,7 +1098,8 @@ export const resources = {
             NONE: 'No counter-indication is recorded for this candidate.',
             LOW: 'Limited counter-indications qualify this candidate; they do not make the pathway unsuitable.',
             MODERATE: 'Some counter-indications qualify this candidate; they do not by themselves make the pathway unsuitable.',
-            HIGH: 'Substantial counter-indications qualify this candidate; they do not by themselves make the pathway unsuitable.'
+            HIGH: 'Substantial counter-indications qualify this candidate; they do not by themselves make the pathway unsuitable.',
+            FALLBACK: 'Counter-indication context is available, but its degree is not described.'
           },
           executionNotAssessed: 'Practical execution, financial readiness, and personal preference have not been assessed.',
           otherCareerCandidatesPresent: 'Some career candidates are not classified into either pathway.',
@@ -1129,7 +1131,8 @@ export const resources = {
             PRESENT: 'Counter-indications qualify this candidate; they do not determine the outcome by themselves.',
             LOW: 'Limited counter-indications qualify this candidate; they do not determine the outcome by themselves.',
             MODERATE: 'Some counter-indications qualify this candidate; they do not determine the outcome by themselves.',
-            HIGH: 'Substantial counter-indications qualify this candidate; they do not determine the outcome by themselves.'
+            HIGH: 'Substantial counter-indications qualify this candidate; they do not determine the outcome by themselves.',
+            FALLBACK: 'Counter-indications qualify this candidate, but their level is not described.'
           },
           outcomeReference: 'Outcome report reference',
           d10Qualification: 'D10 qualification',
@@ -3719,8 +3722,8 @@ export const resources = {
         professionsDescription: 'B04 के क्रमबद्ध समूह और अनिर्णीत उम्मीदवार।',
         pathways: 'कार्य-पथ तुलना',
         pathwaysDescription: 'स्पष्ट B02 नौकरी/सेवा और स्वतंत्र व्यवसाय उम्मीदवारों की B05 तुलना।',
-        d10: 'D10 पुष्टि',
-        d10Description: 'D10 मौजूदा अभिव्यक्ति की पुष्टि करता है; नया संकेत नहीं बनाता।',
+        d10: 'D10 आकलन',
+        d10Description: 'मौजूदा अभिव्यक्ति के लिए D10 आकलन उपलब्ध है; यह नया संकेत नहीं बनाता।',
         activation: 'सक्रियता और समय',
         activationDescription: 'प्रामाणिक दशा और गोचर सक्रियता।',
         events: 'संभावित समयरेखा',
@@ -4016,7 +4019,8 @@ export const resources = {
           requiredEvidenceFamily: 'आवश्यक साक्ष्य समूह',
           riskAssessmentSummary: {
             ADVERSE_EVIDENCE_PRESENT: 'आकलित स्रोतों में कुछ प्रतिकूल साक्ष्य हैं; निष्कर्ष निकालने से पहले उनका संदर्भ देखें।',
-            NO_ADVERSE_EVIDENCE_IN_AVAILABLE_SOURCES: 'उपलब्ध स्रोतों में प्रतिकूल साक्ष्य नहीं मिले। इससे यह स्थापित नहीं होता कि जोखिम अनुपस्थित है।'
+            NO_ADVERSE_EVIDENCE_IN_AVAILABLE_SOURCES: 'उपलब्ध स्रोतों में प्रतिकूल साक्ष्य नहीं मिले। इससे यह स्थापित नहीं होता कि जोखिम अनुपस्थित है।',
+            FALLBACK: 'जोखिम आकलन उपलब्ध है, लेकिन उसका अर्थ विवरणित नहीं है।'
           },
           conflictCount: '{{count}} विरोध',
           candidateWindows: '{{count}} संकेतात्मक संभावित अवधियाँ',
@@ -4272,7 +4276,8 @@ export const resources = {
             NONE: 'इस उम्मीदवार के लिए कोई विरोधी संकेत दर्ज नहीं है।',
             LOW: 'सीमित विरोधी संकेत इस उम्मीदवार को योग्य बनाते हैं; वे मार्ग को अनुपयुक्त नहीं बनाते।',
             MODERATE: 'कुछ विरोधी संकेत इस उम्मीदवार को योग्य बनाते हैं; वे अपने आप में मार्ग को अनुपयुक्त नहीं बनाते।',
-            HIGH: 'महत्वपूर्ण विरोधी संकेत इस उम्मीदवार को योग्य बनाते हैं; वे अपने आप में मार्ग को अनुपयुक्त नहीं बनाते।'
+            HIGH: 'महत्वपूर्ण विरोधी संकेत इस उम्मीदवार को योग्य बनाते हैं; वे अपने आप में मार्ग को अनुपयुक्त नहीं बनाते।',
+            FALLBACK: 'विरोधी संकेतों का संदर्भ उपलब्ध है, लेकिन उनकी मात्रा का विवरण नहीं है।'
           },
           executionNotAssessed: 'व्यावहारिक क्रियान्वयन, वित्तीय तैयारी और व्यक्तिगत पसंद का आकलन नहीं किया गया है।',
           otherCareerCandidatesPresent: 'कुछ करियर उम्मीदवार किसी भी कार्य-पथ में वर्गीकृत नहीं हैं।',
@@ -4305,7 +4310,8 @@ export const resources = {
             PRESENT: 'विरोधी संकेत इस उम्मीदवार को योग्य बनाते हैं; वे अपने आप में परिणाम निर्धारित नहीं करते।',
             LOW: 'सीमित विरोधी संकेत इस उम्मीदवार को योग्य बनाते हैं; वे अपने आप में परिणाम निर्धारित नहीं करते।',
             MODERATE: 'कुछ विरोधी संकेत इस उम्मीदवार को योग्य बनाते हैं; वे अपने आप में परिणाम निर्धारित नहीं करते।',
-            HIGH: 'महत्वपूर्ण विरोधी संकेत इस उम्मीदवार को योग्य बनाते हैं; वे अपने आप में परिणाम निर्धारित नहीं करते।'
+            HIGH: 'महत्वपूर्ण विरोधी संकेत इस उम्मीदवार को योग्य बनाते हैं; वे अपने आप में परिणाम निर्धारित नहीं करते।',
+            FALLBACK: 'विरोधी संकेत इस उम्मीदवार को योग्य बनाते हैं, लेकिन उनके स्तर का विवरण उपलब्ध नहीं है।'
           },
           outcomeReference: 'परिणाम रिपोर्ट संदर्भ',
           d10Qualification: 'D10 योग्यता',

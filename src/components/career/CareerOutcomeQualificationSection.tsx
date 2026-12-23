@@ -82,7 +82,9 @@ export const CareerOutcomeQualificationSection: React.FC<CareerOutcomeQualificat
                     ))}
                   </ul>
                   : <p className="text-xs text-amber-300">
-                    {t(`ui.outcomes.counterIndicationNature.${candidate.counterIndications.severity === 'NONE' ? 'PRESENT' : candidate.counterIndications.severity}`)}
+                    {t(`ui.outcomes.counterIndicationNature.${candidate.counterIndications.severity === 'NONE' ? 'PRESENT' : candidate.counterIndications.severity}`, {
+                      defaultValue: t('ui.outcomes.counterIndicationNature.FALLBACK')
+                    })}
                   </p>
               )}
               {technical && <details open className="border-t border-ca-border pt-2 text-[11px] text-ca-text-muted">

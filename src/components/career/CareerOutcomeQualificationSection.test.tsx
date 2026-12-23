@@ -108,6 +108,24 @@ describe('CareerOutcomeQualificationSection', () => {
       .toHaveTextContent('Source: D10 chart · Direction: Challenging · Counter-indication severity: High · Evidence identity references: d10-conflict-1');
   });
 
+  it('uses explanatory fallback copy for an unmapped counter-indication level', () => {
+    const base = analysis();
+    const outcomeQualification = analysis({
+      candidateOutcomes: [{
+        ...base.candidateOutcomes[0]!,
+        counterIndications: {
+          severity: 'FUTURE_SEVERITY' as never,
+          evidenceOccurrenceIds: [],
+          conflicts: []
+        }
+      }]
+    });
+    const { container } = render(<CareerOutcomeQualificationSection outcomeQualification={outcomeQualification} />);
+
+    expect(container).toHaveTextContent('Counter-indications qualify this candidate, but their level is not described.');
+    expect(container).not.toHaveTextContent('FUTURE_SEVERITY');
+  });
+
   it('renders an unresolved state without manufacturing candidate outcomes', () => {
     render(<CareerOutcomeQualificationSection outcomeQualification={analysis({
       status: 'UNRESOLVED',

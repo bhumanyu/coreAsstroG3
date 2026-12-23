@@ -1,8 +1,9 @@
 import React from 'react';
-import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
 import { CareerJourney } from './CareerJourney';
 import type { CareerExperienceJourneyStep } from '../../product/analysis/careerExperienceViewModel';
+import i18n from '../../i18n/i18n';
 
 const steps: readonly CareerExperienceJourneyStep[] = [
   {
@@ -28,6 +29,15 @@ const steps: readonly CareerExperienceJourneyStep[] = [
   }
 ];
 
+beforeEach(async () => {
+  await i18n.changeLanguage('en');
+});
+
+afterEach(async () => {
+  cleanup();
+  await i18n.changeLanguage('en');
+});
+
 describe('CareerJourney indicator icons', () => {
   it('gives ASSESSED a distinct neutral icon and retains its text label', () => {
     const { container } = render(<CareerJourney steps={steps} onNavigate={() => undefined} />);
@@ -42,5 +52,24 @@ describe('CareerJourney indicator icons', () => {
     expect(assessedIcon?.getAttribute('class')).not.toBe(unavailableLink.querySelector('svg')?.getAttribute('class'));
     expect(assessedIcon?.closest('[aria-hidden="true"]')).not.toBeNull();
     expect(container.querySelector('svg.lucide-circle-dashed')).toBeInTheDocument();
+  });
+
+  it('describes D10 as an available assessment, not confirmation of promise', () => {
+    render(<CareerJourney steps={steps} onNavigate={() => undefined} />);
+
+    const d10Step = screen.getByRole('link', { name: /D10 qualification/ });
+    expect(d10Step).toHaveTextContent(
+      'A D10 assessment is available for an existing expression; it does not create a new promise.'
+    );
+    expect(d10Step).not.toHaveTextContent(/confirms promise/i);
+  });
+
+  it('localizes the D10 assessment description in Hindi without implying confirmation', async () => {
+    await i18n.changeLanguage('hi');
+    render(<CareerJourney steps={steps} onNavigate={() => undefined} />);
+
+    const d10Step = screen.getByRole('link', { name: /D10 आकलन/ });
+    expect(d10Step).toHaveTextContent('मौजूदा अभिव्यक्ति के लिए D10 आकलन उपलब्ध है; यह नया संकेत नहीं बनाता।');
+    expect(d10Step).not.toHaveTextContent(/पुष्टि करता है/);
   });
 });
