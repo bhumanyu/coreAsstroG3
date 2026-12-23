@@ -479,13 +479,17 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
           "evidenceCount": 4,
           "evidenceWithPlanetAttributions": 4,
           "expressionCount": 4,
+          "inputComposition": [
+            "CANONICAL_EXPRESSION",
+            "LEGACY_EXPRESSION",
+          ],
           "planetAttributionCounts": [
             {
               "count": 4,
               "planet": "MARS",
             },
           ],
-          "source": "EXPRESSION_EVIDENCE_PLANETS",
+          "source": "CANONICAL_EXPRESSION_MECHANISMS",
         },
         "c9LevelResultsBeforeHierarchy": [
           {

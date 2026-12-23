@@ -23,6 +23,8 @@ Keep one deduplication engine and one synthesis engine. Natal promise retains au
 
 The original eight D10 cases, full five UI cases, seventeen golden scenarios and PR-1 through PR-10 grouping were not supplied. Additional contract-derived regression examples are proposals only. No proposed test establishes an approved acceptance matrix. Leave unspecified golden scenarios open.
 
+Update (feat/c9-c8-wiring-and-disposition): the 17-scenario acceptance matrix was reconstructed from the P2-11G golden catalogue descriptions in `P3-10-ACCEPTANCE.md`, and the C9-semantic-diagnostic baseline snapshot difference received an explicit disposition entry there. The reconstruction is best-faith and superseded if the owner supplies the original list.
+
 ## Validation and delivery
 
 Record a clean baseline before implementation. Run each command after each implementation commit, including when an earlier check fails.

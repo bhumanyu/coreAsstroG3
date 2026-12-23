@@ -21,10 +21,25 @@ export interface CareerExpressionQualificationRuleContract {
 }
 
 /**
- * No independently authorized C8 qualification rules exist in the audited
- * production contracts. Empty is deliberate: mapped expressions remain CANDIDATE.
+ * Phase 1 qualification authority ruling (recorded 2026-12-23):
  *
- * Additions require a durable source reference and semantic-freeze coverage.
+ * The domain contract docs were audited for authorized C8 qualification rule
+ * sources: specs/P4-06-FIX-02-CANONICAL-C8-QUALIFICATION.md (rule audit),
+ * docs/PR-3A-C9-contract-inventory.md, docs/career/phase2/P2-08A-MECHANISM-EXPRESSION.md,
+ * docs/career/phase2/P2-08B-DASHA-ACTIVATION.md, and
+ * docs/career/audit/CAREER-RULE-AUDIT-REGISTER.md.
+ *
+ * Ruling: NO authorized C8 qualification rule source exists. CAREER_EXPRESSION_RULES
+ * is candidate-discovery/mapping provenance only; a mapping rule ID is never a
+ * qualification rule ID. P2-07A pattern QUALIFIED is unreachable pending its own
+ * methodology freeze and governs C7 patterns, not C8 expressions.
+ *
+ * Consequence: QUALIFIED is unreachable by design on the production path. Every
+ * resolved expression remains CANDIDATE (or UNRESOLVED on continuity failure)
+ * until a separately approved rule is registered here with a durable
+ * authorityReference and semantic-freeze coverage. Product/UI copy was verified
+ * to render qualificationStatus as a neutral enum label only; nothing implies
+ * qualification is pending.
  */
 export const CAREER_EXPRESSION_QUALIFICATION_RULES: Readonly<
   Record<string, CareerExpressionQualificationRuleContract>
