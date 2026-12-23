@@ -82,7 +82,7 @@ describe('CareerProfessionStatusSection', () => {
       missingInputs: ['career10HFoundation'],
       statusCopy: getCareerProfessionStatusCopy('INSUFFICIENT_DATA')
     };
-    render(<CareerProfessionStatusSection profession={profession} />);
+    render(<CareerProfessionStatusSection profession={profession} displayMode="TECHNICAL" />);
 
     const renderedText = screen.getByRole('region', {
       name: 'Profession Analysis Status'
@@ -255,7 +255,7 @@ describe('CareerProfessionStatusSection', () => {
       ],
       statusCopy: getCareerProfessionStatusCopy('PARTIAL')
     };
-    render(<CareerProfessionStatusSection profession={profession} />);
+    render(<CareerProfessionStatusSection profession={profession} displayMode="TECHNICAL" />);
 
     expect(screen.getByText(profession.statusCopy.explanation)).toBeInTheDocument();
     const list = screen.getByRole('list', { name: 'Missing profession analysis inputs' });
@@ -273,7 +273,7 @@ describe('CareerProfessionStatusSection', () => {
         'PROFESSION_RANKING_REJECTED_BY_D1_GATE'
       ]
     };
-    render(<CareerProfessionStatusSection profession={profession} />);
+    render(<CareerProfessionStatusSection profession={profession} displayMode="TECHNICAL" />);
 
     const list = screen.getByRole('list', { name: 'Profession analysis diagnostics' });
     expect(list).toHaveTextContent('Expression candidates were present, but no profession rule matched');
@@ -298,7 +298,7 @@ describe('CareerProfessionStatusSection', () => {
       missingInputs: ['futureEngineInput'],
       statusCopy: getCareerProfessionStatusCopy('PARTIAL')
     };
-    render(<CareerProfessionStatusSection profession={profession} />);
+    render(<CareerProfessionStatusSection profession={profession} displayMode="TECHNICAL" />);
 
     expect(screen.getByRole('list', { name: 'Missing profession analysis inputs' }))
       .toHaveTextContent('futureEngineInput');
@@ -343,7 +343,7 @@ describe('CareerProfessionStatusSection', () => {
       }]
     };
 
-    render(<CareerProfessionStatusSection profession={profession} />);
+    render(<CareerProfessionStatusSection profession={profession} displayMode="TECHNICAL" />);
 
     const candidates = screen.getByRole('list', { name: 'Profession candidates' });
     expect(candidates).toHaveTextContent('Technology · Technical leadership');
@@ -361,6 +361,40 @@ describe('CareerProfessionStatusSection', () => {
     expect(candidates).toHaveTextContent('Unresolved mechanism IDs: MECHANISM_UNRESOLVED_1');
     expect(screen.getByRole('list', { name: 'Profession analysis stages' })).toHaveTextContent('Ranking-eligible0');
     expect(screen.queryByRole('list', { name: 'Ranked profession families' })).not.toBeInTheDocument();
+  });
+
+  it('keeps technical profession IDs and provenance out of findings', () => {
+    const profession = {
+      ...selectCareerViewModel(createProductAnalysis()).profession,
+      candidates: [{
+        candidateId: 'candidate-technical-only',
+        domain: 'TECHNOLOGY',
+        family: 'TECHNICAL_LEADERSHIP',
+        basis: 'EXPRESSION',
+        expressionTypes: ['LEADERSHIP_EXPRESSION'],
+        mechanismTypes: ['LEADERSHIP'],
+        patternIds: ['pattern-technical-only'],
+        d10Status: 'NOT_PROVIDED',
+        evidenceOccurrenceIds: ['occurrence-technical-only'],
+        semanticIdentityKeys: [],
+        rootIdentityKeys: [],
+        evidence: [{
+          evidenceId: 'evidence-technical-only',
+          basis: 'EXPRESSION',
+          sourceIds: ['source-technical-only'],
+          ruleId: 'rule-technical-only',
+          statement: 'Leadership expression links to a technology family.'
+        }],
+        domainEvidenceIds: [],
+        relatedEvidenceIds: [],
+        ruleId: 'rule-technical-only'
+      }]
+    };
+    render(<CareerProfessionStatusSection profession={profession} displayMode="FINDINGS" />);
+
+    expect(screen.getByRole('list', { name: 'Profession candidates' })).toHaveTextContent('Technology · Technical leadership');
+    expect(screen.getByText('Leadership expression links to a technology family.')).toBeInTheDocument();
+    expect(screen.queryByText(/candidate-technical-only|pattern-technical-only|occurrence-technical-only|evidence-technical-only|source-technical-only|rule-technical-only/)).not.toBeInTheDocument();
   });
 
   it('preserves the D1 gate diagnostic and unavailable ranking when the D1 promise is mixed', () => {
@@ -383,7 +417,7 @@ describe('CareerProfessionStatusSection', () => {
         rankedCandidates: []
       }
     };
-    render(<CareerProfessionStatusSection profession={profession} />);
+    render(<CareerProfessionStatusSection profession={profession} displayMode="TECHNICAL" />);
 
     expect(screen.getByRole('list', { name: 'Profession ranking diagnostics' }))
       .toHaveTextContent('Candidates exist, but the D1 promise gate rejected ranking');
@@ -447,7 +481,7 @@ describe('CareerProfessionStatusSection', () => {
     };
 
     expect(profession.stageCounts).toBe(engineStageCounts);
-    render(<CareerProfessionStatusSection profession={profession} />);
+    render(<CareerProfessionStatusSection profession={profession} displayMode="TECHNICAL" />);
 
     const funnel = screen.getByRole('list', { name: 'Profession analysis stages' });
     expect(screen.getByRole('heading', { name: 'Profession engine stage counts' })).toBeInTheDocument();
@@ -946,7 +980,7 @@ describe('CareerProfessionStatusSection', () => {
       diagnostics,
       stageCounts: { ...engineStageCounts, matchedRules: 0 }
     };
-    render(<CareerProfessionStatusSection profession={profession} />);
+    render(<CareerProfessionStatusSection profession={profession} displayMode="TECHNICAL" />);
 
     expect(screen.getByText(profession.statusCopy.explanation)).toBeInTheDocument();
     expect(screen.queryByText(/No profession rule matched the resolved expressions/)).not.toBeInTheDocument();
@@ -1004,7 +1038,7 @@ describe('CareerProfessionStatusSection', () => {
         evidenceWithPlanetAttributionCount: 0
       }
     };
-    render(<CareerProfessionStatusSection profession={profession} />);
+    render(<CareerProfessionStatusSection profession={profession} displayMode="TECHNICAL" />);
 
     expect(screen.getByText(
       'Upstream coverage: 2 patterns detected → 1 qualified → 1 eligible → 0 mechanisms resolved → 0 expressions.'
@@ -1016,7 +1050,7 @@ describe('CareerProfessionStatusSection', () => {
       ...selectCareerViewModel(createProductAnalysis()).profession,
       stageCounts: { ...engineStageCounts, inputExpressions: 2 }
     };
-    render(<CareerProfessionStatusSection profession={profession} />);
+    render(<CareerProfessionStatusSection profession={profession} displayMode="TECHNICAL" />);
 
     expect(screen.getByRole('list', { name: 'Profession analysis stages' })).toBeInTheDocument();
     expect(screen.getByText('5')).toBeInTheDocument();
@@ -1029,7 +1063,7 @@ describe('CareerProfessionStatusSection', () => {
       stageCounts
     });
     const profession = makeProfession({ ...engineStageCounts, matchedRules: 0 });
-    const { rerender } = render(<CareerProfessionStatusSection profession={profession} />);
+    const { rerender } = render(<CareerProfessionStatusSection profession={profession} displayMode="TECHNICAL" />);
 
     const funnel = screen.getByRole('list', { name: 'व्यवसाय विश्लेषण के चरण' });
     expect(funnel).toHaveTextContent('इनपुट अभिव्यक्तियाँ');
@@ -1050,7 +1084,7 @@ describe('CareerProfessionStatusSection', () => {
       d10RemovedCandidates: 0,
       rankingEligibleCandidates: 0,
       rankedCandidates: 0
-    })} />);
+    })} displayMode="TECHNICAL" />);
     expect(screen.getByText(/नियम मेल खाए, लेकिन कोई व्यवसाय उम्मीदवार नहीं बना/)).toBeInTheDocument();
     expect(screen.getByText(/यह नकारात्मक करियर पूर्वानुमान नहीं है/)).toBeInTheDocument();
 
@@ -1061,7 +1095,7 @@ describe('CareerProfessionStatusSection', () => {
       d10RemovedCandidates: 4,
       rankingEligibleCandidates: 0,
       rankedCandidates: 0
-    })} />);
+    })} displayMode="TECHNICAL" />);
     expect(screen.getByText(/उम्मीदवार बने, लेकिन कोई भी D10 योग्यता में सफल नहीं हुआ/)).toBeInTheDocument();
     expect(screen.getByText(/यह नकारात्मक करियर पूर्वानुमान नहीं है/)).toBeInTheDocument();
 
@@ -1069,7 +1103,7 @@ describe('CareerProfessionStatusSection', () => {
       ...engineStageCounts,
       rankingEligibleCandidates: 0,
       rankedCandidates: 0
-    })} />);
+    })} displayMode="TECHNICAL" />);
     expect(screen.getByText(/क्रम निर्धारण के लिए पूर्ण साक्ष्य-संबंध आवश्यकता पूरी नहीं कर सका/)).toBeInTheDocument();
     expect(screen.getByText(/यह नकारात्मक करियर पूर्वानुमान नहीं है/)).toBeInTheDocument();
 
@@ -1102,7 +1136,7 @@ describe('CareerProfessionStatusSection', () => {
         evidenceCount: 0,
         evidenceWithPlanetAttributionCount: 0
       }
-    }} />);
+    }} displayMode="TECHNICAL" />);
     expect(screen.getByText(/ऊपरी चरण में कोई करियर अभिव्यक्ति नहीं बनी/)).toBeInTheDocument();
     expect(screen.getByText(
       'पूर्ववर्ती कवरेज: 2 पैटर्न मिले → 1 योग्य → 1 पात्र → 0 तंत्र हल हुए → 0 अभिव्यक्तियाँ।'
@@ -1168,7 +1202,7 @@ describe('CareerProfessionStatusSection', () => {
       }
     };
 
-    render(<CareerProfessionStatusSection profession={profession} />);
+    render(<CareerProfessionStatusSection profession={profession} displayMode="TECHNICAL" />);
 
     const ranking = screen.getByRole('list', { name: 'Ranked profession families' });
     expect(ranking).toHaveTextContent('#1 · Technology / Technical leadership');

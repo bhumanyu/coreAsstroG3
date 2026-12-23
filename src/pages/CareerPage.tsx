@@ -58,6 +58,7 @@ export const CareerPage: React.FC<CareerPageProps> = ({
   const analysis = productAnalysisState?.analysis;
   const errorMessage = productAnalysisState?.error;
   const [activeLayer, setActiveLayer] = useState<CareerExperienceLayer>('INSIGHTS');
+  const [journeyAnnouncement, setJourneyAnnouncement] = useState('');
   const pendingJourneyTarget = useRef<CareerExperienceSectionId | null>(null);
   const layerTabRefs = useRef<Record<CareerExperienceLayer, HTMLButtonElement | null>>({
     INSIGHTS: null,
@@ -93,16 +94,25 @@ export const CareerPage: React.FC<CareerPageProps> = ({
       expression: viewModel.expression,
       d10: viewModel.d10,
       dasha: viewModel.dasha,
-      hasEvidenceExperience: Boolean(evidenceExperience)
+      evidenceExperience: evidenceExperience
+        ? { coverage: evidenceExperience.coverage }
+        : undefined
     }) : undefined,
     [viewModel, evidenceExperience]
   );
 
-  const focusJourneyTarget = (stepId: CareerExperienceSectionId) => {
+  const focusJourneyTarget = (stepId: CareerExperienceSectionId, layer: CareerExperienceLayer) => {
     const target = document.getElementById(stepId);
     if (!target) {
-      throw new Error(`Career journey target was not rendered: ${stepId}`);
+      const destination = experience?.journeySteps.find(step => step.id === stepId);
+      console.warn('[CareerPage] Journey destination was not rendered', { stepId, layer });
+      setJourneyAnnouncement(t('ui.journey.destinationUnavailable', {
+        destination: destination ? t(destination.titleKey) : stepId
+      }));
+      layerTabRefs.current[layer]?.focus();
+      return;
     }
+    setJourneyAnnouncement('');
     target.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
     target.focus({ preventScroll: true });
   };
@@ -116,8 +126,8 @@ export const CareerPage: React.FC<CareerPageProps> = ({
     }
     if (destination.layer !== activeLayer) return;
     pendingJourneyTarget.current = null;
-    focusJourneyTarget(stepId);
-  }, [activeLayer, experience]);
+    focusJourneyTarget(stepId, activeLayer);
+  }, [activeLayer, experience, t]);
 
   if (status === 'ERROR' && !analysis) {
     return <CareerErrorState errorMessage={errorMessage} onRetry={onRetry} />;
@@ -141,7 +151,7 @@ export const CareerPage: React.FC<CareerPageProps> = ({
     pendingJourneyTarget.current = stepId;
     if (destination.layer === activeLayer) {
       pendingJourneyTarget.current = null;
-      focusJourneyTarget(stepId);
+      focusJourneyTarget(stepId, activeLayer);
       return;
     }
     setActiveLayer(destination.layer);
@@ -202,23 +212,43 @@ export const CareerPage: React.FC<CareerPageProps> = ({
           <CareerDashaSection dasha={viewModel.dasha} />
           <CareerTransitSection transit={viewModel.transit} />
         </section>
+        <section id="career-professions" tabIndex={-1} aria-label={t('sections.professions')} className="scroll-mt-6">
+          <CareerProfessionStatusSection profession={viewModel.profession} displayMode="FINDINGS" />
+        </section>
+        <CareerPathwayComparisonSection pathwayPotential={viewModel.pathwayPotential} displayMode="FINDINGS" />
+        <section id="career-outcomes" tabIndex={-1} aria-label={t('ui.outcomes.title')} className="scroll-mt-6">
+          {viewModel.outcomeQualification
+            ? <CareerOutcomeQualificationSection outcomeQualification={viewModel.outcomeQualification} displayMode="FINDINGS" />
+            : <div className="rounded-2xl border border-ca-border bg-ca-surface/60 p-5 text-sm text-ca-text-muted">{t('unavailable.outcome')}</div>}
+        </section>
+        <section id="career-events" tabIndex={-1} aria-label={t('sections.events')} className="scroll-mt-6">
+          {viewModel.eventTimeline
+            ? <CareerEventTimelineSection eventTimeline={viewModel.eventTimeline} diagnostics={viewModel.eventTimelineDiagnostics} displayMode="FINDINGS" />
+            : <div className="rounded-2xl border border-ca-border bg-ca-surface/60 p-5 text-sm text-ca-text-muted">{t('unavailable.timeline')}</div>}
+        </section>
+        <CareerAnalyticalAxesSection axes={viewModel.analyticalAxes} displayMode="FINDINGS" />
+        {predictiveReport && (
+          <CareerPredictiveReport report={predictiveReport} displayMode="FINDINGS" showOutlookSummary={false} />
+        )}
       </>
     ),
     TECHNICAL_EVIDENCE: (
       <>
-        <section id="career-professions" tabIndex={-1} aria-label={t('sections.professions')} className="scroll-mt-6">
-          <CareerProfessionStatusSection profession={viewModel.profession} />
+        <section id="career-professions-technical" tabIndex={-1} aria-label={t('sections.professions')} className="scroll-mt-6">
+          <CareerProfessionStatusSection profession={viewModel.profession} displayMode="TECHNICAL" />
         </section>
-        <CareerPathwayComparisonSection pathwayPotential={viewModel.pathwayPotential} />
-        <section id="career-events" tabIndex={-1} aria-label={t('sections.events')} className="scroll-mt-6 space-y-4">
+        <CareerPathwayComparisonSection pathwayPotential={viewModel.pathwayPotential} displayMode="TECHNICAL" />
+        <section id="career-outcomes-technical" tabIndex={-1} aria-label={t('ui.outcomes.title')} className="scroll-mt-6">
           {viewModel.outcomeQualification
-            ? <CareerOutcomeQualificationSection outcomeQualification={viewModel.outcomeQualification} />
+            ? <CareerOutcomeQualificationSection outcomeQualification={viewModel.outcomeQualification} displayMode="TECHNICAL" />
             : <div className="rounded-2xl border border-ca-border bg-ca-surface/60 p-5 text-sm text-ca-text-muted">{t('unavailable.outcome')}</div>}
+        </section>
+        <section id="career-events-technical" tabIndex={-1} aria-label={t('sections.events')} className="scroll-mt-6">
           {viewModel.eventTimeline
-            ? <CareerEventTimelineSection eventTimeline={viewModel.eventTimeline} diagnostics={viewModel.eventTimelineDiagnostics} />
+            ? <CareerEventTimelineSection eventTimeline={viewModel.eventTimeline} diagnostics={viewModel.eventTimelineDiagnostics} displayMode="TECHNICAL" />
             : <div className="rounded-2xl border border-ca-border bg-ca-surface/60 p-5 text-sm text-ca-text-muted">{t('unavailable.timeline')}</div>}
         </section>
-        <CareerAnalyticalAxesSection axes={viewModel.analyticalAxes} />
+        <CareerAnalyticalAxesSection axes={viewModel.analyticalAxes} displayMode="TECHNICAL" />
         <section id="career-qualifications" tabIndex={-1} aria-label={t('ui.qualifications.title')} className="scroll-mt-6">
           <CareerQualificationsSection qualifications={viewModel.qualifications} />
         </section>
@@ -234,6 +264,7 @@ export const CareerPage: React.FC<CareerPageProps> = ({
         {predictiveReport && (
           <CareerPredictiveReport
             report={predictiveReport}
+            displayMode="TECHNICAL"
             showOutlookSummary={false}
           />
         )}
@@ -258,7 +289,10 @@ export const CareerPage: React.FC<CareerPageProps> = ({
               aria-selected={selected}
               aria-controls={panelId}
               tabIndex={selected ? 0 : -1}
-              onClick={() => setActiveLayer(layer.id)}
+              onClick={() => {
+                setJourneyAnnouncement('');
+                setActiveLayer(layer.id);
+              }}
               onKeyDown={event => handleLayerKeyDown(event, layer.id)}
               className="rounded-lg border border-ca-border px-3 py-2 text-sm text-ca-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 aria-selected:border-ca-primary aria-selected:bg-ca-primary/10"
             >
@@ -267,6 +301,9 @@ export const CareerPage: React.FC<CareerPageProps> = ({
           );
         })}
       </div>
+      <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+        {journeyAnnouncement}
+      </p>
       {experience.layers.map(layer => {
         const isActive = layer.id === activeLayer;
         const tabId = `career-layer-tab-${layer.id.toLowerCase().replace('_', '-')}`;

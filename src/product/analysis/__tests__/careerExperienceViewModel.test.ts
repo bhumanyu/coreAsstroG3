@@ -49,7 +49,7 @@ const availableSource: CareerExperienceProjectionSource = {
   expression: { status: 'AVAILABLE', candidates: [{ qualificationStatus: 'QUALIFIED' }] },
   d10: { relationship: 'CONFIRMS' },
   dasha: { status: 'AVAILABLE' },
-  hasEvidenceExperience: true
+  evidenceExperience: { coverage: 'COMPLETE' }
 };
 
 function navigationIndicator(
@@ -66,7 +66,7 @@ describe('career experience projection', () => {
     );
 
     expect(new Set(layerSections).size).toBe(layerSections.length);
-    expect(layerSections).toHaveLength(14);
+    expect(layerSections).toHaveLength(21);
     expect(layerSections).toEqual(expect.arrayContaining([
       'career-overview',
       'career-promise',
@@ -74,23 +74,34 @@ describe('career experience projection', () => {
       'career-integrated-interpretation',
       'career-expressions',
       'career-professions',
+      'career-professions-technical',
       'career-pathways',
+      'career-pathways-technical',
       'career-d10',
       'career-activation',
       'career-events',
+      'career-events-technical',
       'career-risks',
+      'career-risks-technical',
+      'career-outcomes',
+      'career-outcomes-technical',
       'career-qualifications',
       'career-evidence',
-      'career-predictive-report'
+      'career-predictive-report',
+      'career-predictive-report-technical'
     ]));
+    expect(selectCareerExperienceViewModel(availableSource).layers[1].sectionIds)
+      .toEqual(expect.arrayContaining(['career-professions', 'career-pathways', 'career-events', 'career-risks', 'career-outcomes', 'career-predictive-report']));
+    expect(selectCareerExperienceViewModel(availableSource).layers[2].sectionIds)
+      .toEqual(expect.arrayContaining(['career-professions-technical', 'career-pathways-technical', 'career-events-technical', 'career-risks-technical', 'career-outcomes-technical', 'career-predictive-report-technical']));
   });
 
-  it('projects navigation indicators for every D10 source relationship without changing the legacy predicate', () => {
+  it('projects neutral D10 navigation indicators without changing the source relationship', () => {
     const expected = {
-      CONFIRMS: 'AVAILABLE',
+      CONFIRMS: 'ASSESSED',
       PARTIALLY_CONFIRMS: 'PARTIAL',
-      MODIFIES: 'AVAILABLE',
-      CONFLICTS: 'AVAILABLE',
+      MODIFIES: 'ASSESSED',
+      CONFLICTS: 'ASSESSED',
       UNAVAILABLE: 'UNAVAILABLE'
     } as const;
 
@@ -104,9 +115,9 @@ describe('career experience projection', () => {
       expect(step).not.toHaveProperty('status');
     }
 
-    // Known lossy navigation-only indicator: CONFLICTS remains AVAILABLE pending a separate presentation decision.
+    // Known lossy navigation-only indicator: CONFLICTS maps to neutral ASSESSED, not a positive result.
     expect(navigationIndicator({ ...availableSource, d10: { relationship: 'CONFLICTS' } }, 'career-d10'))
-      .toBe('AVAILABLE');
+      .toBe('ASSESSED');
   });
 
   it('covers every B05 pathway status and the absent-source state', () => {
@@ -234,17 +245,34 @@ describe('career experience projection', () => {
     }
   });
 
-  it('maps all C9 availability values and evidence-experience presence', () => {
+  it('maps C9 conditional status to a neutral assessed indicator', () => {
     const cases = [
       ['AVAILABLE', 'AVAILABLE'],
       ['PARTIAL', 'PARTIAL'],
       ['UNAVAILABLE', 'UNAVAILABLE'],
-      ['CONDITIONAL', 'UNAVAILABLE']
+      ['CONDITIONAL', 'ASSESSED']
     ] as const;
     for (const [status, expected] of cases) {
       expect(navigationIndicator({ ...availableSource, dasha: { status } }, 'career-activation')).toBe(expected);
     }
-    expect(navigationIndicator({ ...availableSource, hasEvidenceExperience: false }, 'career-evidence'))
+  });
+
+  it.each([
+    ['COMPLETE', 'AVAILABLE'],
+    ['PARTIAL', 'PARTIAL'],
+    ['INSUFFICIENT', 'ASSESSED'],
+    ['BLOCKED', 'QUALIFICATION_BLOCKED'],
+    ['NOT_APPLICABLE', 'NOT_ASSESSED'],
+    ['UNAVAILABLE', 'UNAVAILABLE']
+  ] as const)('maps evidence coverage %s to %s without inferring from projection presence', (coverage, expected) => {
+    expect(navigationIndicator({
+      ...availableSource,
+      evidenceExperience: { coverage }
+    }, 'career-evidence')).toBe(expected);
+  });
+
+  it('marks missing evidence projection unavailable', () => {
+    expect(navigationIndicator({ ...availableSource, evidenceExperience: undefined }, 'career-evidence'))
       .toBe('UNAVAILABLE');
   });
 });

@@ -2,18 +2,26 @@ import React from 'react';
 import type { ProductCareerAnalyticalAxes, ProductCareerAxisStatus } from '../../product/analysis/productAnalysisTypes';
 import { useTranslation } from 'react-i18next';
 import { enumLabel } from '../../i18n/enumLabels';
+import type { CareerExperienceDisplayMode } from '../../product/analysis/careerExperienceViewModel';
 
 export interface CareerAnalyticalAxesSectionProps {
   readonly axes?: ProductCareerAnalyticalAxes;
+  readonly displayMode?: CareerExperienceDisplayMode;
 }
 
-export const CareerAnalyticalAxesSection: React.FC<CareerAnalyticalAxesSectionProps> = ({ axes }) => {
+export const CareerAnalyticalAxesSection: React.FC<CareerAnalyticalAxesSectionProps> = ({
+  axes,
+  displayMode = 'FINDINGS'
+}) => {
   const { t } = useTranslation('career');
   const { t: tEnum } = useTranslation('enums');
+  const technical = displayMode === 'TECHNICAL';
+  const sectionId = technical ? 'career-risks-technical' : 'career-risks';
+  const headingId = `${sectionId}-heading`;
   return (
-  <section id="career-risks" tabIndex={-1} aria-labelledby="career-axes-heading" className="scroll-mt-6 rounded-2xl border border-ca-border bg-ca-surface/70 p-5 space-y-4">
+  <section id={sectionId} tabIndex={-1} aria-labelledby={headingId} className="scroll-mt-6 rounded-2xl border border-ca-border bg-ca-surface/70 p-5 space-y-4">
     <header className="space-y-1">
-      <h2 id="career-axes-heading" className="text-base font-semibold text-ca-text">{t('ui.axes.title')}</h2>
+      <h2 id={headingId} className="text-base font-semibold text-ca-text">{t('ui.axes.title')}</h2>
       <p className="text-xs text-ca-text-muted">{t('ui.axes.description')}</p>
       <p className="text-xs leading-relaxed text-ca-text-muted">
         {t('ui.axes.independenceExplanation')}
@@ -23,16 +31,16 @@ export const CareerAnalyticalAxesSection: React.FC<CareerAnalyticalAxesSectionPr
       <p className="text-sm text-ca-text-muted">{t('ui.axes.unavailable')}</p>
     ) : (
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        <AxisCard label={t('ui.axes.promise')} axis={axes.promise} renderResult={() => (
+        <AxisCard label={t('ui.axes.promise')} axis={axes.promise} displayMode={displayMode} renderResult={() => (
           axes.promise.result ? <p className="text-xs text-ca-text-muted">{enumLabel(tEnum, 'productDirection', axes.promise.result.direction)} · {enumLabel(tEnum, 'promiseStrength', axes.promise.result.strength)}</p> : null
         )} />
-        <AxisCard label={t('ui.axes.activation')} axis={axes.activation} renderResult={() => (
+        <AxisCard label={t('ui.axes.activation')} axis={axes.activation} displayMode={displayMode} renderResult={() => (
           axes.activation.result ? <p className="text-xs text-ca-text-muted">{enumLabel(tEnum, 'productDirection', axes.activation.result.direction)} · {enumLabel(tEnum, 'activationEffect', axes.activation.result.effect)} · {t('ui.axes.dominantLevel')}: {enumLabel(tEnum, 'dashaLevel', axes.activation.result.dominantLevel)}</p> : null
         )} />
-        <AxisCard label={t('ui.axes.sustainability')} axis={axes.sustainability} renderResult={() => (
-          axes.sustainability.result ? <p className="text-xs text-ca-text-muted">{t('ui.axes.assessment')}: {enumLabel(tEnum, 'careerSustainabilityAssessment', axes.sustainability.result.assessment)}. {t('ui.axes.requiredEvidenceFamily')}: {axes.sustainability.result.requiredEvidenceFamily}.</p> : null
+        <AxisCard label={t('ui.axes.sustainability')} axis={axes.sustainability} displayMode={displayMode} renderResult={() => (
+          axes.sustainability.result ? <p className="text-xs text-ca-text-muted">{t('ui.axes.assessment')}: {enumLabel(tEnum, 'careerSustainabilityAssessment', axes.sustainability.result.assessment)}{technical ? `. ${t('ui.axes.requiredEvidenceFamily')}: ${axes.sustainability.result.requiredEvidenceFamily}.` : ''}</p> : null
         )} />
-        <AxisCard label={t('ui.axes.risk')} axis={axes.risk} renderResult={() => (
+        <AxisCard label={t('ui.axes.risk')} axis={axes.risk} displayMode={displayMode} renderResult={() => (
           axes.risk.result ? (
             <div className="space-y-1">
               <p className="text-xs text-ca-text-muted">{enumLabel(tEnum, 'careerRiskAssessment', axes.risk.result.assessment)} · {t('ui.axes.conflictCount', { count: axes.risk.result.conflictCount })}</p>
@@ -46,7 +54,7 @@ export const CareerAnalyticalAxesSection: React.FC<CareerAnalyticalAxesSectionPr
             </div>
           ) : null
         )} />
-        <AxisCard label={t('ui.axes.timing')} axis={axes.timing} renderResult={() => (
+        <AxisCard label={t('ui.axes.timing')} axis={axes.timing} displayMode={displayMode} renderResult={() => (
           axes.timing.result ? (
             <div className="space-y-1">
               <p className="text-xs text-ca-text-muted">{t('ui.axes.candidateWindows', { count: axes.timing.result.candidateWindows.length })} · {t('ui.axes.untimedLevels', { count: axes.timing.result.untimedLevels.length })} · {t('ui.axes.guarantee')}: {enumLabel(tEnum, 'guarantee', axes.timing.result.guarantee)}</p>
@@ -70,9 +78,10 @@ type Axis = ProductCareerAnalyticalAxes['promise']
   | ProductCareerAnalyticalAxes['risk']
   | ProductCareerAnalyticalAxes['timing'];
 
-const AxisCard: React.FC<{ label: string; axis: Axis; renderResult: () => React.ReactNode }> = ({ label, axis, renderResult }) => {
+const AxisCard: React.FC<{ label: string; axis: Axis; displayMode: CareerExperienceDisplayMode; renderResult: () => React.ReactNode }> = ({ label, axis, displayMode, renderResult }) => {
   const { t } = useTranslation('career');
   const { t: tEnum } = useTranslation('enums');
+  const technical = displayMode === 'TECHNICAL';
   const statusKey: Record<ProductCareerAxisStatus, string> = {
     AVAILABLE: 'ui.axes.available',
     PARTIAL: 'ui.axes.partial',
@@ -100,20 +109,20 @@ const AxisCard: React.FC<{ label: string; axis: Axis; renderResult: () => React.
       </p>
     )}
     <p className="text-xs text-ca-text-muted">{t('ui.axes.coverage')}: {enumLabel(tEnum, 'careerAxisCoverage', axis.coverage.status)} · {t('ui.axes.occurrences', { count: axis.coverage.evidenceOccurrenceCount })}</p>
-    {axis.diagnostic && <p className="text-xs text-amber-300">{axis.diagnostic}</p>}
-    {axis.diagnostics?.map(code => diagnosticMessages[code] && (
+    {technical && axis.diagnostic && <p className="text-xs text-amber-300">{axis.diagnostic}</p>}
+    {technical && axis.diagnostics?.map(code => diagnosticMessages[code] && (
       <p key={code} className="text-xs text-amber-300" title={code}>{diagnosticMessages[code]}</p>
     ))}
-    {axis.coverage.missingSources.length > 0 && <p className="text-xs text-amber-300">{t('ui.axes.missingSources')}: {axis.coverage.missingSources.join(', ')}</p>}
-    {axis.conflictingEvidenceOccurrenceIds.length > 0 && <p className="text-xs text-amber-300">{t('ui.axes.conflictingOccurrences')}: {axis.conflictingEvidenceOccurrenceIds.join(', ')}</p>}
+    {technical && axis.coverage.missingSources.length > 0 && <p className="text-xs text-amber-300">{t('ui.axes.missingSources')}: {axis.coverage.missingSources.join(', ')}</p>}
+    {technical && axis.conflictingEvidenceOccurrenceIds.length > 0 && <p className="text-xs text-amber-300">{t('ui.axes.conflictingOccurrences')}: {axis.conflictingEvidenceOccurrenceIds.join(', ')}</p>}
     {renderResult()}
-    <details className="text-[11px] text-ca-text-muted">
+    {technical && <details open className="text-[11px] text-ca-text-muted">
       <summary className="cursor-pointer">{t('ui.axes.trace')}</summary>
       <p className="mt-2">{t('ui.axes.supporting')}: {axis.supportingEvidenceOccurrenceIds.join(', ') || t('ui.axes.none')}</p>
       <p>{t('ui.axes.conflicting')}: {axis.conflictingEvidenceOccurrenceIds.join(', ') || t('ui.axes.none')}</p>
       <p>{t('ui.axes.rules')}: {axis.ruleIds.join(', ') || t('ui.axes.none')}</p>
       <p>{t('ui.axes.method')}: {axis.methodVersion}</p>
-    </details>
+    </details>}
   </article>
   );
 };

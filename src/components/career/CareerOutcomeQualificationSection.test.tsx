@@ -63,6 +63,8 @@ describe('CareerOutcomeQualificationSection', () => {
     expect(screen.getByText('D10 chart: Challenging (High)')).toBeInTheDocument();
     expect(screen.getByText(/Candidate windows are not recorded as observed events/)).toBeInTheDocument();
     expect(screen.queryByRole('list', { name: 'User-reported observed career outcomes' })).not.toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Career outcome candidates' })).not.toHaveTextContent('candidate-1');
+    expect(screen.getByRole('list', { name: 'Career outcome candidates' })).not.toHaveTextContent('natal-occ-1');
   });
 
   it('renders explicit user-reported outcomes in a separate section', () => {
@@ -82,6 +84,24 @@ describe('CareerOutcomeQualificationSection', () => {
     expect(observed).toHaveTextContent('User reported a promotion.');
     expect(observed).toHaveTextContent('User reported');
     expect(observed).not.toHaveTextContent('candidate-1');
+    expect(observed).not.toHaveTextContent('report-1');
+  });
+
+  it('exposes candidate, rule, evidence, and report references only in technical mode', () => {
+    render(<CareerOutcomeQualificationSection outcomeQualification={analysis({
+      observedOutcomes: [{
+        reportId: 'report-1',
+        outcomeType: 'PROMOTION',
+        statement: 'User reported a promotion.',
+        source: 'USER_REPORTED',
+        occurredAt: '2025-07-01'
+      }]
+    })} displayMode="TECHNICAL" />);
+
+    expect(screen.getByText(/candidate-1/)).toBeInTheDocument();
+    expect(screen.getByText(/B02-OUTCOME-QUALIFICATION-01/)).toBeInTheDocument();
+    expect(screen.getByText(/natal-occ-1/)).toBeInTheDocument();
+    expect(screen.getByText(/report-1/)).toBeInTheDocument();
   });
 
   it('renders an unresolved state without manufacturing candidate outcomes', () => {

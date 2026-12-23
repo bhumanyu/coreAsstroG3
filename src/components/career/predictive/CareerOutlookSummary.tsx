@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { enumLabel, enumLabelWithFallback } from '../../../i18n/enumLabels';
 import type { CareerPredictiveReportViewModel } from '../../../product/analysis/careerPredictiveReportViewModel';
+import type { CareerExperienceDisplayMode } from '../../../product/analysis/careerExperienceViewModel';
 
 function outlookCopyKey(
   status?: CareerPredictiveReportViewModel['outlook']['finalStatus']
@@ -12,7 +13,8 @@ function outlookCopyKey(
 export const CareerOutlookSummary: React.FC<{
   outlook: CareerPredictiveReportViewModel['outlook'];
   promise: CareerPredictiveReportViewModel['promise'];
-}> = ({ outlook, promise }) => {
+  displayMode?: CareerExperienceDisplayMode;
+}> = ({ outlook, promise, displayMode = 'FINDINGS' }) => {
   const { t } = useTranslation('career');
   const { t: tEnum } = useTranslation('enums');
   const outlookStatusKey = outlookCopyKey(outlook.finalStatus);
@@ -29,7 +31,7 @@ export const CareerOutlookSummary: React.FC<{
         <span className="rounded-full border border-ca-border px-3 py-1 text-ca-text-muted">{t('ui.predictiveReport.outlook.promise')}: {enumLabelWithFallback(tEnum, 'promiseStrength', 'productDirection', promise.strength)}</span>
       </div>
 
-      <details className="rounded-xl border border-ca-border/70 p-3 text-xs text-ca-text-muted">
+      {displayMode === 'TECHNICAL' && <details open className="rounded-xl border border-ca-border/70 p-3 text-xs text-ca-text-muted">
         <summary className="cursor-pointer font-medium text-ca-text">{t('ui.predictiveReport.outlook.classification')}</summary>
         <dl className="mt-3 grid gap-2 sm:grid-cols-2">
           {outlook.finalStatus && <div><dt className="font-medium">{t('ui.predictiveReport.outlook.finalStatus')}</dt><dd>{enumLabel(tEnum, 'conclusionStatus', outlook.finalStatus)}</dd></div>}
@@ -41,7 +43,7 @@ export const CareerOutlookSummary: React.FC<{
           <div><dt className="font-medium">{t('ui.predictiveReport.outlook.outlookSource')}</dt><dd>{outlook.provenance.sourceLayer} · {outlook.provenance.productAnalysisPath}</dd></div>
           <div><dt className="font-medium">{t('ui.predictiveReport.outlook.promiseSource')}</dt><dd>{promise.provenance.sourceLayer} · {promise.provenance.productAnalysisPath}</dd></div>
         </dl>
-      </details>
+      </details>}
     </section>
   );
 };
