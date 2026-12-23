@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { CareerAnalyticalAxesSection } from './CareerAnalyticalAxesSection';
 import type { ProductCareerAnalyticalAxes } from '../../product/analysis/productAnalysisTypes';
 import i18n from '../../i18n/i18n';
@@ -98,5 +98,51 @@ describe('CareerAnalyticalAxesSection findings copy', () => {
 
     expect(screen.getByText('स्थिरता का आकलन नहीं किया गया है; कोई विकल्प या अनुमानित स्थिरता प्रतिस्थापित नहीं की गई है।')).toBeInTheDocument();
     expect(screen.getByText('नीचे दी गई अवधियाँ समय के संकेत हैं, किसी विशिष्ट करियर घटना की गारंटी नहीं।')).toBeInTheDocument();
+  });
+
+  it('renders each B01 axis with its own coverage status', () => {
+    const mixedCoverageAxes: ProductCareerAnalyticalAxes = {
+      ...axes,
+      promise: { ...axes.promise, coverage: { ...axes.promise.coverage, status: 'COMPLETE' } },
+      activation: { ...axes.activation, coverage: { ...axes.activation.coverage, status: 'PARTIAL' } },
+      sustainability: { ...axes.sustainability, coverage: { ...axes.sustainability.coverage, status: 'INSUFFICIENT' } },
+      risk: { ...axes.risk, coverage: { ...axes.risk.coverage, status: 'PARTIAL' } },
+      timing: { ...axes.timing, coverage: { ...axes.timing.coverage, status: 'INSUFFICIENT' } }
+    };
+    render(<CareerAnalyticalAxesSection axes={mixedCoverageAxes} />);
+
+    const expectedCoverage = [
+      ['Natal promise', 'Complete'],
+      ['Activation', 'Partial'],
+      ['Sustainability', 'Insufficient'],
+      ['Risk and counter-evidence', 'Partial'],
+      ['Timing', 'Insufficient']
+    ] as const;
+
+    for (const [axisName, coverage] of expectedCoverage) {
+      const card = screen.getByRole('heading', { name: axisName }).closest('article');
+      expect(card).not.toBeNull();
+      if (card) {
+        expect(within(card).getByText(`Evidence coverage is ${coverage}.`)).toBeInTheDocument();
+      }
+    }
+  });
+
+  it('uses explanatory fallback copy for an unmapped risk assessment', () => {
+    const unknownRiskAxes: ProductCareerAnalyticalAxes = {
+      ...axes,
+      risk: {
+        ...axes.risk,
+        result: {
+          assessment: 'FUTURE_RISK_ASSESSMENT' as never,
+          conflictCount: 0,
+          nonActivationOccurrences: []
+        }
+      }
+    };
+    const { container } = render(<CareerAnalyticalAxesSection axes={unknownRiskAxes} />);
+
+    expect(container).toHaveTextContent('The risk assessment is available, but its meaning is not described.');
+    expect(container).not.toHaveTextContent('FUTURE_RISK_ASSESSMENT');
   });
 });

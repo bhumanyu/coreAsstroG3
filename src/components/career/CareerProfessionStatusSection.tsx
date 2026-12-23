@@ -229,9 +229,7 @@ export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSecti
                 >
                   {pattern.decisionBlockingReasons.map((reason, index) => (
                     <li key={`${reason.kind}-${index}`}>
-                      {t(technical
-                        ? 'ui.profession.patternBlockingReasonTechnicalLine'
-                        : 'ui.profession.patternBlockingReasonLine', {
+                      {t('ui.profession.patternBlockingReasonTechnicalLine', {
                         kind: tEnum(`careerPatternBlockingReasonKind.${reason.kind}`),
                         reason: reason.reason
                       })}

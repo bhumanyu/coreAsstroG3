@@ -58,7 +58,9 @@ function ModePanel({ title, assessment, pathwayStatus, displayMode }: {
           </p>
           <p className="text-xs text-ca-text-muted">{displayMode === 'TECHNICAL'
             ? `${t('ui.pathways.counterSeverity')}: ${enumLabel(tEnum, 'careerCounterIndicationSeverity', candidate.counterIndicationSeverity)}`
-            : t(`ui.pathways.counterQualificationNature.${candidate.counterIndicationSeverity}`)}</p>
+            : t(`ui.pathways.counterQualificationNature.${candidate.counterIndicationSeverity}`, {
+              defaultValue: t('ui.pathways.counterQualificationNature.FALLBACK')
+            })}</p>
           {candidate.counterEvidenceOccurrenceIds.length > 0 && (
             <p className="text-xs text-amber-300">{t('ui.pathways.counterEvidenceAvailable')}</p>
           )}

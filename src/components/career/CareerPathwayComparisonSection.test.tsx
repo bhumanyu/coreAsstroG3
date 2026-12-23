@@ -97,6 +97,24 @@ describe('CareerPathwayComparisonSection', () => {
     expect(region).not.toHaveTextContent('Counter-evidence severity: High');
   });
 
+  it('uses explanatory fallback copy for an unmapped counter-indication level', () => {
+    const base = makePathway();
+    const pathway: ProductCareerPathwayAnalysis = {
+      ...base,
+      employment: {
+        ...base.employment,
+        candidates: [{
+          ...base.employment.candidates[0]!,
+          counterIndicationSeverity: 'FUTURE_SEVERITY' as never
+        }]
+      }
+    };
+    const { container } = render(<CareerPathwayComparisonSection pathwayPotential={pathway} />);
+
+    expect(container).toHaveTextContent('Counter-indication context is available, but its degree is not described.');
+    expect(container).not.toHaveTextContent('FUTURE_SEVERITY');
+  });
+
   it('exposes candidate and evidence references only in technical mode', () => {
     render(<CareerPathwayComparisonSection pathwayPotential={makePathway()} displayMode="TECHNICAL" />);
     const region = screen.getByRole('region', { name: 'Corporate & Independent Pathways' });
