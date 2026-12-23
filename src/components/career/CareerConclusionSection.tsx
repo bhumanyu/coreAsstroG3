@@ -40,8 +40,13 @@ export const CareerConclusionSection: React.FC<CareerConclusionSectionProps> = (
         </span>
       </div>
 
-      {conclusion.headline && (
+      {conclusion.headline && conclusion.headlineSource === 'C11_SYNTHESIS' && (
         <h3 data-verdict-level-headline="true" className="text-base font-semibold text-ca-text">{conclusion.headline}</h3>
+      )}
+      {conclusion.headline && conclusion.headlineSource === 'NATAL_PROMISE' && (
+        <p className="text-xs text-ca-text-muted leading-relaxed font-sans">
+          <span className="font-medium">{t('ui.conclusion.natalIndicationLabel')}:</span> {conclusion.headline}
+        </p>
       )}
       {conclusion.statement && (
         <p className="text-sm text-ca-text-muted leading-relaxed font-sans">{conclusion.statement}</p>

@@ -1058,5 +1058,26 @@ describe('Career Section Components Suite (P-UI-04)', () => {
       expect(screen.getByText('2 Supporting Factors')).toBeInTheDocument();
       expect(screen.getByText('0 Challenging Factors')).toBeInTheDocument();
     });
+
+    it('does not render a natal-promise headline as the integrated verdict', () => {
+      const conclusion: CareerConclusionViewModel = {
+        headline: 'Natal Trajectory',
+        statement: 'Integrated synthesis statement.',
+        confidence: 'HIGH',
+        confidenceSource: 'C11_SYNTHESIS',
+        headlineSource: 'NATAL_PROMISE',
+        integratedSynthesisAvailable: true,
+        primaryEvidenceCount: 1,
+        supportingEvidenceCount: 1,
+        challengingEvidenceCount: 0
+      };
+
+      const { container } = render(<CareerConclusionSection conclusion={conclusion} />);
+
+      expect(screen.getByText('Integrated Vocational Synthesis')).toBeInTheDocument();
+      expect(container.querySelector('[data-verdict-level-headline]')).toBeNull();
+      expect(screen.getByText(/Natal indication/)).toBeInTheDocument();
+      expect(screen.getByText('Natal Trajectory')).toBeInTheDocument();
+    });
   });
 });
