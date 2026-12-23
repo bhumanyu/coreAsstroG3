@@ -48,6 +48,8 @@ Every listed component has one destination. Reuse means the existing component i
 
 Layer ownership is mutually exclusive for the UI placement of each component. Components rendering technical IDs, rules, diagnostics, or provenance stay in TECHNICAL_EVIDENCE. Insights contains one C11 verdict block, labelled promise context, and subordinate P4 explanation/limitations; the predictive report cannot add a second verdict headline there.
 
+Planet-naming policy for pattern-qualification findings: Findings mode may name a participant as adverse only when its condition assessment is `FULL` and its assessed condition is `WEAK` or `AFFLICTED`. `PARTIAL` and `UNAVAILABLE` participant conditions must not be presented as adverse findings or used to name participants. `reasonText()` may interpolate only the participant planet name and the assessed condition; evidence IDs, source/occurrence identifiers, rule IDs, and other technical tokens remain TECHNICAL_EVIDENCE-only. Unmapped decision reason codes fall back to the generic localized `UNKNOWN` copy and never render the raw code.
+
 ## 4. Source-to-display mapping and status derivation
 
 ### 4.1 Visible-fact inventory
