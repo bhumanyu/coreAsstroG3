@@ -38,12 +38,17 @@ export const CareerAnalyticalAxesSection: React.FC<CareerAnalyticalAxesSectionPr
           axes.activation.result ? <p className="text-xs text-ca-text-muted">{enumLabel(tEnum, 'productDirection', axes.activation.result.direction)} · {enumLabel(tEnum, 'activationEffect', axes.activation.result.effect)} · {t('ui.axes.dominantLevel')}: {enumLabel(tEnum, 'dashaLevel', axes.activation.result.dominantLevel)}</p> : null
         )} />
         <AxisCard label={t('ui.axes.sustainability')} axis={axes.sustainability} displayMode={displayMode} renderResult={() => (
-          axes.sustainability.result ? <p className="text-xs text-ca-text-muted">{t('ui.axes.assessment')}: {enumLabel(tEnum, 'careerSustainabilityAssessment', axes.sustainability.result.assessment)}{technical ? `. ${t('ui.axes.requiredEvidenceFamily')}: ${axes.sustainability.result.requiredEvidenceFamily}.` : ''}</p> : null
+          axes.sustainability.result ? <p className="text-xs text-ca-text-muted">{technical
+            ? `${t('ui.axes.assessment')}: ${enumLabel(tEnum, 'careerSustainabilityAssessment', axes.sustainability.result.assessment)}. ${t('ui.axes.requiredEvidenceFamily')}: ${axes.sustainability.result.requiredEvidenceFamily}.`
+            : t('ui.axes.sustainabilityNotAssessed')}</p> : null
         )} />
         <AxisCard label={t('ui.axes.risk')} axis={axes.risk} displayMode={displayMode} renderResult={() => (
           axes.risk.result ? (
             <div className="space-y-1">
-              <p className="text-xs text-ca-text-muted">{enumLabel(tEnum, 'careerRiskAssessment', axes.risk.result.assessment)} · {t('ui.axes.conflictCount', { count: axes.risk.result.conflictCount })}</p>
+              <p className="text-xs text-ca-text-muted">{technical
+                ? enumLabel(tEnum, 'careerRiskAssessment', axes.risk.result.assessment)
+                : t(`ui.axes.riskAssessmentSummary.${axes.risk.result.assessment}`)}</p>
+              {technical && <p className="text-xs text-ca-text-muted">{t('ui.axes.conflictCount', { count: axes.risk.result.conflictCount })}</p>}
               {axes.risk.result.nonActivationOccurrences.length > 0 && (
                 <p className="text-xs text-ca-text-muted">
                   {t('ui.axes.nonActivationOccurrences')}: {axes.risk.result.nonActivationOccurrences
@@ -57,10 +62,21 @@ export const CareerAnalyticalAxesSection: React.FC<CareerAnalyticalAxesSectionPr
         <AxisCard label={t('ui.axes.timing')} axis={axes.timing} displayMode={displayMode} renderResult={() => (
           axes.timing.result ? (
             <div className="space-y-1">
-              <p className="text-xs text-ca-text-muted">{t('ui.axes.candidateWindows', { count: axes.timing.result.candidateWindows.length })} · {t('ui.axes.untimedLevels', { count: axes.timing.result.untimedLevels.length })} · {t('ui.axes.guarantee')}: {enumLabel(tEnum, 'guarantee', axes.timing.result.guarantee)}</p>
+              <p className="text-xs text-ca-text-muted">{technical
+                ? `${t('ui.axes.candidateWindows', { count: axes.timing.result.candidateWindows.length })} · ${t('ui.axes.untimedLevels', { count: axes.timing.result.untimedLevels.length })} · ${t('ui.axes.guarantee')}: ${enumLabel(tEnum, 'guarantee', axes.timing.result.guarantee)}`
+                : t(axes.timing.result.candidateWindows.length > 0 ? 'ui.axes.timingCandidateSummary' : 'ui.axes.timingNoCandidatesSummary')}</p>
               {axes.timing.result.candidateWindows.map((window, index) => (
                 <p key={`${window.level}-${window.planet ?? 'unknown'}-${index}`} className="text-xs text-ca-text-muted">
-                  {enumLabel(tEnum, 'dashaLevel', window.level)} {window.planet ?? ''}: {window.dated ? `${window.start ?? t('ui.axes.unknown')} — ${window.end ?? t('ui.axes.unknown')}` : t('ui.axes.untimed')} · {enumLabel(tEnum, 'activationEffect', window.effect)} · {enumLabel(tEnum, 'productDirection', window.direction)}
+                  {technical
+                    ? `${enumLabel(tEnum, 'dashaLevel', window.level)} ${window.planet ?? ''}: ${window.dated ? `${window.start ?? t('ui.axes.unknown')} — ${window.end ?? t('ui.axes.unknown')}` : t('ui.axes.untimed')} · ${enumLabel(tEnum, 'activationEffect', window.effect)} · ${enumLabel(tEnum, 'productDirection', window.direction)}`
+                    : t('ui.axes.timingWindowSummary', {
+                      period: `${enumLabel(tEnum, 'dashaLevel', window.level)} ${window.planet ?? ''}`.trim(),
+                      dates: window.dated
+                        ? `${window.start ?? t('ui.axes.unknown')} — ${window.end ?? t('ui.axes.unknown')}`
+                        : t('ui.axes.untimed'),
+                      effect: enumLabel(tEnum, 'activationEffect', window.effect),
+                      direction: enumLabel(tEnum, 'productDirection', window.direction)
+                    })}
                 </p>
               ))}
             </div>
@@ -108,7 +124,9 @@ const AxisCard: React.FC<{ label: string; axis: Axis; displayMode: CareerExperie
         {t('ui.axes.notAssessedBoundary')}
       </p>
     )}
-    <p className="text-xs text-ca-text-muted">{t('ui.axes.coverage')}: {enumLabel(tEnum, 'careerAxisCoverage', axis.coverage.status)} · {t('ui.axes.occurrences', { count: axis.coverage.evidenceOccurrenceCount })}</p>
+    <p className="text-xs text-ca-text-muted">{technical
+      ? `${t('ui.axes.coverage')}: ${enumLabel(tEnum, 'careerAxisCoverage', axis.coverage.status)} · ${t('ui.axes.occurrences', { count: axis.coverage.evidenceOccurrenceCount })}`
+      : t('ui.axes.coverageSummary', { coverage: enumLabel(tEnum, 'careerAxisCoverage', axis.coverage.status) })}</p>
     {technical && axis.diagnostic && <p className="text-xs text-amber-300">{axis.diagnostic}</p>}
     {technical && axis.diagnostics?.map(code => diagnosticMessages[code] && (
       <p key={code} className="text-xs text-amber-300" title={code}>{diagnosticMessages[code]}</p>

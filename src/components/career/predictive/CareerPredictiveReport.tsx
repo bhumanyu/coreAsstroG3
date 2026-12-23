@@ -163,12 +163,6 @@ export const CareerPredictiveReport: React.FC<{
                 {t('ui.predictiveReport.pathwayStatus')}: {enumLabel(tEnum, 'careerPathwayStatus', report.development.pathwayStatus)}. {report.development.pathwayStatement ?? t('ui.predictiveReport.pathwayStatementFallback')}
               </p>
             )}
-            <details className="text-xs text-ca-text-muted">
-              <summary className="cursor-pointer">{t('ui.predictiveReport.pathwayVerdict')}</summary>
-              <p className="mt-2">{t('ui.predictiveReport.verdict')}: {report.development.pathwayVerdict
-                ? enumLabel(tEnum, 'careerPathwayVerdict', report.development.pathwayVerdict)
-                : t('ui.predictiveReport.notSupplied')}</p>
-            </details>
           </div>
         )}
       </section>

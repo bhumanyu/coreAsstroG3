@@ -99,7 +99,7 @@ describe('career experience projection', () => {
   it('projects neutral D10 navigation indicators without changing the source relationship', () => {
     const expected = {
       CONFIRMS: 'ASSESSED',
-      PARTIALLY_CONFIRMS: 'PARTIAL',
+      PARTIALLY_CONFIRMS: 'ASSESSED',
       MODIFIES: 'ASSESSED',
       CONFLICTS: 'ASSESSED',
       UNAVAILABLE: 'UNAVAILABLE'
@@ -115,7 +115,7 @@ describe('career experience projection', () => {
       expect(step).not.toHaveProperty('status');
     }
 
-    // Known lossy navigation-only indicator: CONFLICTS maps to neutral ASSESSED, not a positive result.
+    // Navigation summarizes all available relationships neutrally; it does not imply a positive result.
     expect(navigationIndicator({ ...availableSource, d10: { relationship: 'CONFLICTS' } }, 'career-d10'))
       .toBe('ASSESSED');
   });

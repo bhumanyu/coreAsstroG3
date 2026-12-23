@@ -1,5 +1,5 @@
 import React from 'react';
-import { Compass, CheckCircle2, CircleDashed } from 'lucide-react';
+import { Compass, CheckCircle2, CircleDashed, CircleMinus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type {
   CareerExperienceJourneyStep,
@@ -43,7 +43,11 @@ export const CareerJourney: React.FC<CareerJourneyProps> = ({ steps, onNavigate 
             className="group flex h-full min-h-16 items-start gap-2 rounded-xl border border-ca-border bg-ca-bg/50 p-3 text-left transition-colors hover:border-ca-primary/60 hover:bg-ca-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
           >
             <span className="mt-0.5 shrink-0 text-ca-text-muted" aria-hidden="true">
-              {step.navigationIndicator === 'AVAILABLE' ? <CheckCircle2 className="h-4 w-4 text-emerald-400" /> : <CircleDashed className="h-4 w-4 text-amber-300" />}
+              {step.navigationIndicator === 'AVAILABLE'
+                ? <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                : step.navigationIndicator === 'ASSESSED'
+                  ? <CircleMinus className="h-4 w-4" />
+                  : <CircleDashed className="h-4 w-4 text-amber-300" />}
             </span>
             <span className="min-w-0">
               <span className="block text-xs font-medium text-ca-text">{index + 1}. {t(step.titleKey)}</span>

@@ -222,14 +222,16 @@ export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSecti
                   </ul>
                 </div>
               )}
-              {pattern.decisionBlockingReasons.length > 0 && (
+              {technical && pattern.decisionBlockingReasons.length > 0 && (
                 <ul
                   aria-label={t('ui.profession.patternBlockingReasons')}
                   className="list-disc space-y-1 pl-5 text-xs text-ca-text-muted"
                 >
                   {pattern.decisionBlockingReasons.map((reason, index) => (
                     <li key={`${reason.kind}-${index}`}>
-                      {t('ui.profession.patternBlockingReasonLine', {
+                      {t(technical
+                        ? 'ui.profession.patternBlockingReasonTechnicalLine'
+                        : 'ui.profession.patternBlockingReasonLine', {
                         kind: tEnum(`careerPatternBlockingReasonKind.${reason.kind}`),
                         reason: reason.reason
                       })}
@@ -237,7 +239,7 @@ export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSecti
                   ))}
                 </ul>
               )}
-              {pattern.deferredDimensions.length > 0 && (
+              {technical && pattern.deferredDimensions.length > 0 && (
                 <p className="text-xs text-ca-text-muted">
                   {t('ui.profession.patternDeferredDimensions', {
                     dimensions: pattern.deferredDimensions
@@ -246,7 +248,7 @@ export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSecti
                   })}
                 </p>
               )}
-              {pattern.participants.length > 0 && (
+              {technical && pattern.participants.length > 0 && (
                 <ul
                   aria-label={t('ui.profession.patternParticipantEvidence')}
                   className="space-y-1 text-xs text-ca-text-muted"

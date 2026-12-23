@@ -10,6 +10,20 @@ function outlookCopyKey(
   return status ?? 'NO_CANONICAL_CONCLUSION';
 }
 
+function confidenceLabel(
+  tEnum: (key: string) => string,
+  tCareer: (key: string) => string,
+  confidence: string
+): string {
+  switch (confidence) {
+    case 'LOW': return tEnum('productConfidence.LOW');
+    case 'MEDIUM': return tEnum('productConfidence.MEDIUM');
+    case 'HIGH': return tEnum('productConfidence.HIGH');
+    case 'UNAVAILABLE': return tEnum('productConfidence.UNAVAILABLE');
+    default: return tCareer('ui.predictiveReport.outlook.confidenceUnavailable');
+  }
+}
+
 export const CareerOutlookSummary: React.FC<{
   outlook: CareerPredictiveReportViewModel['outlook'];
   promise: CareerPredictiveReportViewModel['promise'];
@@ -26,10 +40,12 @@ export const CareerOutlookSummary: React.FC<{
         <p className="text-sm leading-relaxed text-ca-text">{t(`ui.predictiveReport.outlook.statement.${outlookStatusKey}`)}</p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span className="rounded-full border border-ca-border px-3 py-1 text-ca-text-muted">{t('ui.predictiveReport.outlook.confidence')}: {outlook.confidence}</span>
-        <span className="rounded-full border border-ca-border px-3 py-1 text-ca-text-muted">{t('ui.predictiveReport.outlook.promise')}: {enumLabelWithFallback(tEnum, 'promiseStrength', 'productDirection', promise.strength)}</span>
-      </div>
+      <p className="text-xs text-ca-text-muted">
+        {t('ui.predictiveReport.outlook.confidenceAndPromise', {
+          confidence: confidenceLabel(tEnum, t, outlook.confidence),
+          promise: enumLabelWithFallback(tEnum, 'promiseStrength', 'productDirection', promise.strength)
+        })}
+      </p>
 
       {displayMode === 'TECHNICAL' && <details open className="rounded-xl border border-ca-border/70 p-3 text-xs text-ca-text-muted">
         <summary className="cursor-pointer font-medium text-ca-text">{t('ui.predictiveReport.outlook.classification')}</summary>

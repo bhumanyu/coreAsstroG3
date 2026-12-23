@@ -82,7 +82,7 @@ describe('CareerProfessionStatusSection', () => {
       missingInputs: ['career10HFoundation'],
       statusCopy: getCareerProfessionStatusCopy('INSUFFICIENT_DATA')
     };
-    render(<CareerProfessionStatusSection profession={profession} displayMode="TECHNICAL" />);
+    const { rerender } = render(<CareerProfessionStatusSection profession={profession} />);
 
     const renderedText = screen.getByRole('region', {
       name: 'Profession Analysis Status'
@@ -90,7 +90,11 @@ describe('CareerProfessionStatusSection', () => {
     expect(renderedText).not.toContain('no career promise');
     expect(renderedText).not.toContain('no career potential');
     expect(renderedText).toContain('not a negative career prediction');
-    expect(renderedText).toContain('10th-house career foundation');
+    expect(renderedText).not.toContain('10th-house career foundation');
+
+    rerender(<CareerProfessionStatusSection profession={profession} displayMode="TECHNICAL" />);
+    expect(screen.getByRole('region', { name: 'Profession Analysis Status' }))
+      .toHaveTextContent('10th-house career foundation');
   });
 
   it('does not label a partial profession analysis as mixed or neutral', () => {
@@ -113,7 +117,7 @@ describe('CareerProfessionStatusSection', () => {
       missingInputs: [],
       statusCopy: getCareerProfessionStatusCopy('INSUFFICIENT_DATA')
     };
-    render(<CareerProfessionStatusSection profession={profession} />);
+    render(<CareerProfessionStatusSection profession={profession} displayMode="TECHNICAL" />);
 
     expect(screen.getByText(profession.statusCopy.explanation)).toBeInTheDocument();
     expect(screen.queryByText(/No resolved career mechanisms/)).not.toBeInTheDocument();
@@ -286,7 +290,7 @@ describe('CareerProfessionStatusSection', () => {
       status: 'PARTIAL' as const,
       statusCopy: getCareerProfessionStatusCopy('COMPLETE')
     };
-    render(<CareerProfessionStatusSection profession={profession} />);
+    render(<CareerProfessionStatusSection profession={profession} displayMode="TECHNICAL" />);
 
     expect(screen.getByText('Partial analysis')).toBeInTheDocument();
     expect(screen.queryByText('Analysis complete')).not.toBeInTheDocument();
@@ -448,7 +452,7 @@ describe('CareerProfessionStatusSection', () => {
       }]
     };
 
-    render(<CareerProfessionStatusSection profession={profession} />);
+    render(<CareerProfessionStatusSection profession={profession} displayMode="TECHNICAL" />);
 
     const rendered = screen.getByRole('list', { name: 'व्यवसाय उम्मीदवार' });
     expect(rendered).toHaveTextContent('प्रौद्योगिकी · तकनीकी नेतृत्व');
@@ -504,7 +508,7 @@ describe('CareerProfessionStatusSection', () => {
       ...selectCareerViewModel(createProductAnalysis()).profession,
       patternQualifications: [unqualifiedPattern]
     };
-    render(<CareerProfessionStatusSection profession={profession} />);
+    render(<CareerProfessionStatusSection profession={profession} displayMode="TECHNICAL" />);
 
     const breakdown = screen.getByRole('list', { name: 'Pattern qualification breakdown' });
     expect(screen.getByRole('heading', { name: 'Pattern Qualification Breakdown' })).toBeInTheDocument();
@@ -518,6 +522,22 @@ describe('CareerProfessionStatusSection', () => {
     expect(screen.getByRole('list', { name: 'Pattern participant evidence' }))
       .toHaveTextContent('Jupiter — Primary relevance, Weak condition (Full assessment): combustion: Combust; affliction: Mild; dignity: Enemy sign; positive factors: Dignity; negative factors: Combustion, Malefic pressure');
     expect(breakdown).toHaveTextContent('Deferred dimensions: Activation potential');
+  });
+
+  it('keeps the pattern verdict and explanation in findings while gating structured evidence details', () => {
+    const profession = {
+      ...selectCareerViewModel(createProductAnalysis()).profession,
+      patternQualifications: [unqualifiedPattern]
+    };
+    render(<CareerProfessionStatusSection profession={profession} displayMode="FINDINGS" />);
+
+    const breakdown = screen.getByRole('list', { name: 'Pattern qualification breakdown' });
+    expect(breakdown).toHaveTextContent('Unqualified');
+    expect(screen.getByRole('list', { name: 'Pattern qualification reasons' }))
+      .toHaveTextContent('Jupiter has a fully assessed weak condition, which weighs against this pattern.');
+    expect(screen.queryByRole('list', { name: 'Decision-blocking reasons' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Pattern participant evidence' })).not.toBeInTheDocument();
+    expect(breakdown).not.toHaveTextContent('Deferred dimensions');
   });
 
   it('renders INSUFFICIENT_DATA distinctly from UNQUALIFIED in mixed pattern results', () => {
@@ -565,7 +585,7 @@ describe('CareerProfessionStatusSection', () => {
         }]
       }]
     };
-    render(<CareerProfessionStatusSection profession={profession} />);
+    render(<CareerProfessionStatusSection profession={profession} displayMode="TECHNICAL" />);
 
     const breakdown = screen.getByRole('list', { name: 'पैटर्न योग्यता विवरण' });
     expect(screen.getByRole('heading', { name: 'पैटर्न योग्यता विवरण' })).toBeInTheDocument();
@@ -595,7 +615,7 @@ describe('CareerProfessionStatusSection', () => {
         }]
       }]
     };
-    render(<CareerProfessionStatusSection profession={profession} />);
+    render(<CareerProfessionStatusSection profession={profession} displayMode="TECHNICAL" />);
 
     const reasons = screen.getByRole('list', { name: 'Pattern qualification reasons' });
     expect(reasons).toHaveTextContent('Jupiter has a fully assessed weak condition, which weighs against this pattern.');

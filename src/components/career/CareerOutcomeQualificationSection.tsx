@@ -59,24 +59,31 @@ export const CareerOutcomeQualificationSection: React.FC<CareerOutcomeQualificat
               <dl className="grid gap-1 text-xs text-ca-text-muted sm:grid-cols-2">
                 <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.outcomes.d10Qualification')}: </dt><dd className="inline">{enumLabel(tEnum, 'careerOutcomeD10Qualification', candidate.executionConditions.d10Qualification)}</dd></div>
                 <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.outcomes.professionAnalysis')}: </dt><dd className="inline">{enumLabel(tEnum, 'careerOutcomeProfessionAnalysis', candidate.executionConditions.professionAnalysisStatus)}</dd></div>
-                <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.outcomes.practicalExecution')}: </dt><dd className="inline">{enumLabel(tEnum, 'careerPathwayAssessment', candidate.executionConditions.practicalExecution)}</dd></div>
-                <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.outcomes.counterSeverity')}: </dt><dd className="inline">{enumLabel(tEnum, 'careerCounterIndicationSeverity', candidate.counterIndications.severity)}</dd></div>
+                {technical
+                  ? <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.outcomes.practicalExecution')}: </dt><dd className="inline">{enumLabel(tEnum, 'careerPathwayAssessment', candidate.executionConditions.practicalExecution)}</dd></div>
+                  : null}
+                {technical && <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.outcomes.counterSeverity')}: </dt><dd className="inline">{enumLabel(tEnum, 'careerCounterIndicationSeverity', candidate.counterIndications.severity)}</dd></div>}
               </dl>
+              {!technical && <p className="text-xs text-ca-text-muted">{t('ui.outcomes.practicalExecutionNotAssessed')}</p>}
               <p className="text-xs text-ca-text-muted">
                 {t('ui.outcomes.practicalChecks')}: {candidate.executionConditions.requiredChecks.map((check) =>
                   enumLabel(tEnum, 'careerRequiredCheck', check)
                 ).join(', ')}
               </p>
-              {candidate.counterIndications.conflicts.length > 0 && (
-                <ul aria-label={technical
-                  ? t('ui.outcomes.counterIndications', { id: candidate.candidateId })
-                  : t('ui.outcomes.counterIndicationsAria')} className="space-y-1 text-xs text-amber-300">
-                  {candidate.counterIndications.conflicts.map((conflict, index) => (
-                    <li key={`${conflict.source}-${conflict.evidenceIdentityIds.join('|')}-${index}`}>
-                      {enumLabel(tEnum, 'careerConflictSource', conflict.source)}: {enumLabel(tEnum, 'productDirection', conflict.direction)} ({enumLabel(tEnum, 'careerCounterIndicationSeverity', conflict.severity)})
-                    </li>
-                  ))}
-                </ul>
+              {(candidate.counterIndications.severity !== 'NONE' ||
+                candidate.counterIndications.evidenceOccurrenceIds.length > 0 ||
+                candidate.counterIndications.conflicts.length > 0) && (
+                technical
+                  ? <ul aria-label={t('ui.outcomes.counterIndications', { id: candidate.candidateId })} className="space-y-1 text-xs text-amber-300">
+                    {candidate.counterIndications.conflicts.map((conflict, index) => (
+                      <li key={`${conflict.source}-${conflict.evidenceIdentityIds.join('|')}-${index}`}>
+                        {t('ui.outcomes.conflictSource')}: {enumLabel(tEnum, 'careerConflictSource', conflict.source)} · {t('ui.outcomes.conflictDirection')}: {enumLabel(tEnum, 'productDirection', conflict.direction)} · {t('ui.outcomes.counterSeverity')}: {enumLabel(tEnum, 'careerCounterIndicationSeverity', conflict.severity)} · {t('ui.outcomes.evidenceIdentityRefs')}: {conflict.evidenceIdentityIds.join(', ') || t('ui.axes.none')}
+                      </li>
+                    ))}
+                  </ul>
+                  : <p className="text-xs text-amber-300">
+                    {t(`ui.outcomes.counterIndicationNature.${candidate.counterIndications.severity === 'NONE' ? 'PRESENT' : candidate.counterIndications.severity}`)}
+                  </p>
               )}
               {technical && <details open className="border-t border-ca-border pt-2 text-[11px] text-ca-text-muted">
                 <summary className="cursor-pointer">{t('ui.outcomes.technicalDetail')}</summary>

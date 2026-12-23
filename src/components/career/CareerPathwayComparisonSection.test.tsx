@@ -66,14 +66,35 @@ function makePathway(): ProductCareerPathwayAnalysis {
 
 describe('CareerPathwayComparisonSection', () => {
   it('renders the canonical B05 findings without technical identifiers', () => {
-    const { container } = render(<CareerPathwayComparisonSection pathwayPotential={makePathway()} />);
+    render(<CareerPathwayComparisonSection pathwayPotential={makePathway()} />);
     const region = screen.getByRole('region', { name: 'Corporate & Independent Pathways' });
     expect(within(region).getByText('Dual potential')).toBeInTheDocument();
     expect(within(region).getAllByText('Supported candidate').length).toBeGreaterThan(0);
     expect(within(region).getByText(/not a recommendation/i)).toBeInTheDocument();
-    expect(container).toHaveTextContent('Financial readiness: Not assessed');
+    expect(within(region).getByText('Practical execution, financial readiness, and personal preference have not been assessed.')).toBeInTheDocument();
+    expect(within(region).queryByText('Candidates')).not.toBeInTheDocument();
     expect(region).not.toHaveTextContent('employment-1');
     expect(region).not.toHaveTextContent('rule-employment-1');
+  });
+
+  it('describes counter-indications as qualification context in findings', () => {
+    const base = makePathway();
+    const pathway: ProductCareerPathwayAnalysis = {
+      ...base,
+      employment: {
+        ...base.employment,
+        candidates: [{
+          ...base.employment.candidates[0]!,
+          counterIndicationSeverity: 'HIGH'
+        }]
+      }
+    };
+    render(<CareerPathwayComparisonSection pathwayPotential={pathway} />);
+    const region = screen.getByRole('region', { name: 'Corporate & Independent Pathways' });
+    expect(within(region).getByText(
+      'Substantial counter-indications qualify this candidate; they do not by themselves make the pathway unsuitable.'
+    )).toBeInTheDocument();
+    expect(region).not.toHaveTextContent('Counter-evidence severity: High');
   });
 
   it('exposes candidate and evidence references only in technical mode', () => {
@@ -82,6 +103,9 @@ describe('CareerPathwayComparisonSection', () => {
     expect(region).toHaveTextContent('employment-1');
     expect(region).toHaveTextContent('evidence-employment-1');
     expect(region).toHaveTextContent('rule-employment-1');
+    expect(region).toHaveTextContent('Candidates1');
+    expect(region).toHaveTextContent('Counter-evidence severity: None');
+    expect(region).toHaveTextContent('Practical execution: Not assessed');
   });
 
   it('keeps an absent pathway as NOT_IDENTIFIED rather than unsuitable', () => {
@@ -217,5 +241,28 @@ describe('CareerPathwayComparisonSection', () => {
     expect(diagnostics).toHaveTextContent('प्रामाणिक B02 परिणाम विश्लेषण उपलब्ध नहीं कराया गया।');
     expect(diagnostics).toHaveTextContent('कार्य-पथ निदान दिया गया है, लेकिन उसका विवरण उपलब्ध नहीं है।');
     expect(diagnostics).not.toHaveTextContent('UNRECOGNIZED_INTERNAL_CODE');
+  });
+
+  it('localizes findings explanations for counter-indications and unassessed conditions in Hindi', async () => {
+    const base = makePathway();
+    const pathway: ProductCareerPathwayAnalysis = {
+      ...base,
+      employment: {
+        ...base.employment,
+        candidates: [{
+          ...base.employment.candidates[0]!,
+          counterIndicationSeverity: 'HIGH'
+        }]
+      }
+    };
+    await i18n.changeLanguage('hi');
+    try {
+      render(<CareerPathwayComparisonSection pathwayPotential={pathway} />);
+      const region = screen.getByRole('region', { name: 'नौकरी और स्वतंत्र कार्य-पथ' });
+      expect(region).toHaveTextContent('व्यावहारिक क्रियान्वयन, वित्तीय तैयारी और व्यक्तिगत पसंद का आकलन नहीं किया गया है।');
+      expect(region).toHaveTextContent('महत्वपूर्ण विरोधी संकेत इस उम्मीदवार को योग्य बनाते हैं; वे अपने आप में मार्ग को अनुपयुक्त नहीं बनाते।');
+    } finally {
+      await i18n.changeLanguage('en');
+    }
   });
 });
