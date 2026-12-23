@@ -4,9 +4,10 @@ import { render, screen, within } from '@testing-library/react';
 import { CareerProfessionStatusSection } from './CareerProfessionStatusSection';
 import { CareerExpressionSection } from './CareerExpressionSection';
 import { getCareerProfessionStatusCopy, type CareerProfessionStatus } from '../../product/analysis/careerQualificationPresentation';
+import { selectPatternQualificationReasons } from './patternQualificationReasons';
 import { selectCareerViewModel } from '../../product/analysis/careerViewModel';
 import type { CareerProfessionViewModel } from '../../product/analysis/careerViewModel';
-import type { ProductCareerPatternQualification } from '../../product/analysis/productAnalysisTypes';
+import type { ProductCareerPatternQualification, ProductCareerPatternQualificationParticipant } from '../../product/analysis/productAnalysisTypes';
 import { createProductAnalysis } from '../../product/analysis/__tests__/testHelpers';
 import { Planet } from '../../types';
 import i18n from '../../i18n/i18n';
@@ -1259,6 +1260,97 @@ describe('CareerProfessionStatusSection', () => {
     expect(screen.getByText(
       'पूर्ववर्ती कवरेज: 2 पैटर्न मिले → 1 योग्य → 1 पात्र → 0 तंत्र हल हुए → 0 अभिव्यक्तियाँ।'
     )).toBeInTheDocument();
+  });
+
+  it('maps an unmapped decision code to UNKNOWN and renders only generic localized copy', async () => {
+    const unknownCode = 'ZZZ_FUTURE_UNMAPPED_REASON_CODE';
+    const pattern: ProductCareerPatternQualification = {
+      ...unqualifiedPattern,
+      decisionReasonCodes: [{ code: unknownCode, role: 'DECISIVE' as const }]
+    };
+    const reasons = selectPatternQualificationReasons(pattern);
+    expect(reasons).toHaveLength(1);
+    expect(reasons[0]?.category).toBe('UNKNOWN');
+    expect(reasons[0]?.role).toBe('DECISIVE');
+
+    const profession = {
+      ...selectCareerViewModel(createProductAnalysis()).profession,
+      patternQualifications: [pattern]
+    };
+    const { rerender } = render(
+      <CareerProfessionStatusSection profession={profession} displayMode="FINDINGS" />
+    );
+
+    expect(screen.getByText('A qualification reason was recorded but could not be described.')).toBeInTheDocument();
+    expect(screen.queryByText(unknownCode)).not.toBeInTheDocument();
+
+    await i18n.changeLanguage('hi');
+    rerender(<CareerProfessionStatusSection profession={profession} displayMode="FINDINGS" />);
+
+    expect(screen.getByText('योग्यता का कारण दर्ज है, लेकिन उसका विवरण उपलब्ध नहीं है।')).toBeInTheDocument();
+    expect(screen.queryByText(unknownCode)).not.toBeInTheDocument();
+  });
+
+  it('keeps participant identifiers and technical tokens out of findings output', () => {
+    const tokens = {
+      evidenceId: 'EVT-TOKEN-7F3A-9Q',
+      sourceId: 'SRC-TOKEN-2B8D-4K',
+      occurrenceId: 'OCC-TOKEN-ALPHA-11',
+      rootIdentityKey: 'ROOT-TOKEN-IDENT-77'
+    };
+    const pattern: ProductCareerPatternQualification = {
+      ...unqualifiedPattern,
+      participants: [{
+        ...unqualifiedPattern.participants[0]!,
+        planet: Planet.JUPITER,
+        condition: 'WEAK' as const,
+        sourceCondition: 'WEAK' as const,
+        conditionAssessment: 'FULL' as const,
+        evidenceIds: [tokens.evidenceId],
+        sourceId: tokens.sourceId,
+        occurrenceId: tokens.occurrenceId,
+        rootIdentityKey: tokens.rootIdentityKey
+      } as unknown as ProductCareerPatternQualificationParticipant]
+    };
+    const profession = {
+      ...selectCareerViewModel(createProductAnalysis()).profession,
+      patternQualifications: [pattern]
+    };
+    const { container } = render(
+      <CareerProfessionStatusSection profession={profession} displayMode="FINDINGS" />
+    );
+
+    expect(screen.getByRole('list', { name: 'Pattern qualification reasons' }))
+      .toHaveTextContent('Jupiter has a fully assessed weak condition, which weighs against this pattern.');
+    for (const token of Object.values(tokens)) {
+      expect(screen.queryByText(token)).not.toBeInTheDocument();
+      expect(container.textContent).not.toContain(token);
+    }
+  });
+
+  it('names a participant as adverse only for FULL assessment with WEAK or AFFLICTED condition', () => {
+    const pattern: ProductCareerPatternQualification = {
+      ...unqualifiedPattern,
+      participants: [
+        { ...unqualifiedPattern.participants[0]!, planet: Planet.JUPITER, condition: 'WEAK' as const, conditionAssessment: 'FULL' as const },
+        { ...unqualifiedPattern.participants[0]!, planet: Planet.MARS, condition: 'UNAVAILABLE' as const, sourceCondition: 'AFFLICTED' as const, conditionAssessment: 'FULL' as const },
+        { ...unqualifiedPattern.participants[0]!, planet: Planet.SATURN, condition: 'WEAK' as const, conditionAssessment: 'PARTIAL' as const },
+        { ...unqualifiedPattern.participants[0]!, planet: Planet.VENUS, condition: 'UNAVAILABLE' as const, conditionAssessment: 'UNAVAILABLE' as const }
+      ]
+    };
+    const profession = {
+      ...selectCareerViewModel(createProductAnalysis()).profession,
+      patternQualifications: [pattern]
+    };
+    render(<CareerProfessionStatusSection profession={profession} displayMode="FINDINGS" />);
+
+    const reasons = screen.getByRole('list', { name: 'Pattern qualification reasons' });
+    expect(reasons).toHaveTextContent('Jupiter has a fully assessed weak condition, which weighs against this pattern.');
+    expect(reasons).toHaveTextContent('Mars has a fully assessed afflicted condition, which weighs against this pattern.');
+    expect(reasons.children).toHaveLength(2);
+    expect(reasons).not.toHaveTextContent('Saturn');
+    expect(reasons).not.toHaveTextContent('Venus');
+    expect(screen.queryByText(/Saturn|Venus/)).not.toBeInTheDocument();
   });
 });
 
