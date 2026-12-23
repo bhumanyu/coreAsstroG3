@@ -375,10 +375,24 @@ export function interpretCareerV2(
    * of this context and the production wiring of the selected-period builder.
    */
 
+  /**
+   * P4-06-FIX-02 C9 follow-up: wire the validated canonical C8 result into the
+   * dormant canonicalExpression channel. Fail-closed: when the canonical C8
+   * producer fails, canonicalExpression stays absent and C9 continues on the
+   * legacy expression channel only (matching the B04 producer-failure pattern).
+   * mechanismCandidates is required alongside canonicalExpression and is passed
+   * as the same already-computed array; C9 verdict logic is unchanged.
+   */
   const canonicalDashaAnalysis = buildCareerDashaAnalysis({
     horoscope,
     natal: canonicalNatalAnalysis,
     expression: canonicalExpressionAnalysis,
+    ...(canonicalC8Result
+      ? {
+          canonicalExpression: canonicalC8Result,
+          mechanismCandidates: careerMechanismCandidates
+        }
+      : {}),
     dashaInterpretation: options.temporalState.dashaInterpretation
   });
 

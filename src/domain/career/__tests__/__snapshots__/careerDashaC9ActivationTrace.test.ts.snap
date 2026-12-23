@@ -1238,8 +1238,12 @@ exports[`C9 activation trace diagnostic (report-only) > dumps C5-C9 inputs per l
           "evidenceCount": 0,
           "evidenceWithPlanetAttributions": 0,
           "expressionCount": 0,
+          "inputComposition": [
+            "CANONICAL_EXPRESSION",
+            "LEGACY_EXPRESSION",
+          ],
           "planetAttributionCounts": [],
-          "source": "EXPRESSION_EVIDENCE_PLANETS",
+          "source": "CANONICAL_EXPRESSION_MECHANISMS",
         },
         "expressions": [],
         "status": "INSUFFICIENT_DATA",
@@ -1352,8 +1356,12 @@ exports[`C9 activation trace diagnostic (report-only) > dumps C5-C9 inputs per l
           "evidenceCount": 0,
           "evidenceWithPlanetAttributions": 0,
           "expressionCount": 0,
+          "inputComposition": [
+            "CANONICAL_EXPRESSION",
+            "LEGACY_EXPRESSION",
+          ],
           "planetAttributionCounts": [],
-          "source": "EXPRESSION_EVIDENCE_PLANETS",
+          "source": "CANONICAL_EXPRESSION_MECHANISMS",
         },
         "expressions": [],
         "status": "INSUFFICIENT_DATA",
@@ -1466,8 +1474,12 @@ exports[`C9 activation trace diagnostic (report-only) > dumps C5-C9 inputs per l
           "evidenceCount": 0,
           "evidenceWithPlanetAttributions": 0,
           "expressionCount": 0,
+          "inputComposition": [
+            "CANONICAL_EXPRESSION",
+            "LEGACY_EXPRESSION",
+          ],
           "planetAttributionCounts": [],
-          "source": "EXPRESSION_EVIDENCE_PLANETS",
+          "source": "CANONICAL_EXPRESSION_MECHANISMS",
         },
         "expressions": [],
         "status": "INSUFFICIENT_DATA",
@@ -1599,13 +1611,17 @@ exports[`C9 activation trace diagnostic (report-only) > dumps C5-C9 inputs per l
           "evidenceCount": 4,
           "evidenceWithPlanetAttributions": 4,
           "expressionCount": 4,
+          "inputComposition": [
+            "CANONICAL_EXPRESSION",
+            "LEGACY_EXPRESSION",
+          ],
           "planetAttributionCounts": [
             {
               "count": 4,
               "planet": "MARS",
             },
           ],
-          "source": "EXPRESSION_EVIDENCE_PLANETS",
+          "source": "CANONICAL_EXPRESSION_MECHANISMS",
         },
         "expressions": [
           {
@@ -1786,13 +1802,17 @@ exports[`C9 activation trace diagnostic (report-only) > dumps C5-C9 inputs per l
           "evidenceCount": 4,
           "evidenceWithPlanetAttributions": 4,
           "expressionCount": 4,
+          "inputComposition": [
+            "CANONICAL_EXPRESSION",
+            "LEGACY_EXPRESSION",
+          ],
           "planetAttributionCounts": [
             {
               "count": 4,
               "planet": "MARS",
             },
           ],
-          "source": "EXPRESSION_EVIDENCE_PLANETS",
+          "source": "CANONICAL_EXPRESSION_MECHANISMS",
         },
         "expressions": [
           {
@@ -1979,13 +1999,17 @@ exports[`C9 activation trace diagnostic (report-only) > dumps C5-C9 inputs per l
           "evidenceCount": 4,
           "evidenceWithPlanetAttributions": 4,
           "expressionCount": 4,
+          "inputComposition": [
+            "CANONICAL_EXPRESSION",
+            "LEGACY_EXPRESSION",
+          ],
           "planetAttributionCounts": [
             {
               "count": 4,
               "planet": "MARS",
             },
           ],
-          "source": "EXPRESSION_EVIDENCE_PLANETS",
+          "source": "CANONICAL_EXPRESSION_MECHANISMS",
         },
         "expressions": [
           {
@@ -2227,13 +2251,17 @@ exports[`C9 activation trace diagnostic (report-only) > dumps C5-C9 inputs per l
           "evidenceCount": 4,
           "evidenceWithPlanetAttributions": 4,
           "expressionCount": 4,
+          "inputComposition": [
+            "CANONICAL_EXPRESSION",
+            "LEGACY_EXPRESSION",
+          ],
           "planetAttributionCounts": [
             {
               "count": 4,
               "planet": "SATURN",
             },
           ],
-          "source": "EXPRESSION_EVIDENCE_PLANETS",
+          "source": "CANONICAL_EXPRESSION_MECHANISMS",
         },
         "expressions": [
           {
@@ -2412,13 +2440,17 @@ exports[`C9 activation trace diagnostic (report-only) > dumps C5-C9 inputs per l
           "evidenceCount": 4,
           "evidenceWithPlanetAttributions": 4,
           "expressionCount": 4,
+          "inputComposition": [
+            "CANONICAL_EXPRESSION",
+            "LEGACY_EXPRESSION",
+          ],
           "planetAttributionCounts": [
             {
               "count": 4,
               "planet": "SATURN",
             },
           ],
-          "source": "EXPRESSION_EVIDENCE_PLANETS",
+          "source": "CANONICAL_EXPRESSION_MECHANISMS",
         },
         "expressions": [
           {
@@ -2652,13 +2684,17 @@ exports[`C9 activation trace diagnostic (report-only) > dumps C5-C9 inputs per l
           "evidenceCount": 4,
           "evidenceWithPlanetAttributions": 4,
           "expressionCount": 4,
+          "inputComposition": [
+            "CANONICAL_EXPRESSION",
+            "LEGACY_EXPRESSION",
+          ],
           "planetAttributionCounts": [
             {
               "count": 4,
               "planet": "SATURN",
             },
           ],
-          "source": "EXPRESSION_EVIDENCE_PLANETS",
+          "source": "CANONICAL_EXPRESSION_MECHANISMS",
         },
         "expressions": [
           {
@@ -2863,13 +2899,17 @@ exports[`C9 activation trace diagnostic (report-only) > dumps C5-C9 inputs per l
           "evidenceCount": 4,
           "evidenceWithPlanetAttributions": 4,
           "expressionCount": 4,
+          "inputComposition": [
+            "CANONICAL_EXPRESSION",
+            "LEGACY_EXPRESSION",
+          ],
           "planetAttributionCounts": [
             {
               "count": 4,
               "planet": "MARS",
             },
           ],
-          "source": "EXPRESSION_EVIDENCE_PLANETS",
+          "source": "CANONICAL_EXPRESSION_MECHANISMS",
         },
         "expressions": [
           {
@@ -3050,13 +3090,17 @@ exports[`C9 activation trace diagnostic (report-only) > dumps C5-C9 inputs per l
           "evidenceCount": 4,
           "evidenceWithPlanetAttributions": 4,
           "expressionCount": 4,
+          "inputComposition": [
+            "CANONICAL_EXPRESSION",
+            "LEGACY_EXPRESSION",
+          ],
           "planetAttributionCounts": [
             {
               "count": 4,
               "planet": "MARS",
             },
           ],
-          "source": "EXPRESSION_EVIDENCE_PLANETS",
+          "source": "CANONICAL_EXPRESSION_MECHANISMS",
         },
         "expressions": [
           {
@@ -3243,13 +3287,17 @@ exports[`C9 activation trace diagnostic (report-only) > dumps C5-C9 inputs per l
           "evidenceCount": 4,
           "evidenceWithPlanetAttributions": 4,
           "expressionCount": 4,
+          "inputComposition": [
+            "CANONICAL_EXPRESSION",
+            "LEGACY_EXPRESSION",
+          ],
           "planetAttributionCounts": [
             {
               "count": 4,
               "planet": "MARS",
             },
           ],
-          "source": "EXPRESSION_EVIDENCE_PLANETS",
+          "source": "CANONICAL_EXPRESSION_MECHANISMS",
         },
         "expressions": [
           {
@@ -3442,8 +3490,12 @@ exports[`C9 activation trace diagnostic (report-only) > dumps C5-C9 inputs per l
           "evidenceCount": 0,
           "evidenceWithPlanetAttributions": 0,
           "expressionCount": 0,
+          "inputComposition": [
+            "CANONICAL_EXPRESSION",
+            "LEGACY_EXPRESSION",
+          ],
           "planetAttributionCounts": [],
-          "source": "EXPRESSION_EVIDENCE_PLANETS",
+          "source": "CANONICAL_EXPRESSION_MECHANISMS",
         },
         "expressions": [],
         "status": "INSUFFICIENT_DATA",
@@ -3552,8 +3604,12 @@ exports[`C9 activation trace diagnostic (report-only) > dumps C5-C9 inputs per l
           "evidenceCount": 0,
           "evidenceWithPlanetAttributions": 0,
           "expressionCount": 0,
+          "inputComposition": [
+            "CANONICAL_EXPRESSION",
+            "LEGACY_EXPRESSION",
+          ],
           "planetAttributionCounts": [],
-          "source": "EXPRESSION_EVIDENCE_PLANETS",
+          "source": "CANONICAL_EXPRESSION_MECHANISMS",
         },
         "expressions": [],
         "status": "INSUFFICIENT_DATA",
@@ -3663,8 +3719,12 @@ exports[`C9 activation trace diagnostic (report-only) > dumps C5-C9 inputs per l
           "evidenceCount": 0,
           "evidenceWithPlanetAttributions": 0,
           "expressionCount": 0,
+          "inputComposition": [
+            "CANONICAL_EXPRESSION",
+            "LEGACY_EXPRESSION",
+          ],
           "planetAttributionCounts": [],
-          "source": "EXPRESSION_EVIDENCE_PLANETS",
+          "source": "CANONICAL_EXPRESSION_MECHANISMS",
         },
         "expressions": [],
         "status": "INSUFFICIENT_DATA",
