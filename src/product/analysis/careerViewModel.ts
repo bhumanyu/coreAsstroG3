@@ -129,6 +129,15 @@ export interface CareerConclusionViewModel {
   readonly headline?: string;
   readonly statement?: string;
   readonly confidence: ProductConfidence;
+  /**
+   * Provenance of `confidence`. The conclusion presents the integrated C11
+   * outlook, so `confidence` is `career.synthesis.confidence` (C11) whenever a
+   * C11 confidence exists. `promise.confidence` (natal promise, C4–C8) is used
+   * only when no C11 confidence is present, and is always labelled
+   * 'NATAL_PROMISE' — the two confidence sources are never silently
+   * substituted.
+   */
+  readonly confidenceSource: 'C11_SYNTHESIS' | 'NATAL_PROMISE';
   readonly integratedSynthesisAvailable: boolean;
   /**
    * Count of evidence items on the role dimension where role is PRIMARY.
@@ -202,8 +211,33 @@ export interface CareerProfessionViewModel {
   readonly ranking: ProductCareerProfessionRanking;
 }
 
+/**
+ * Four independent C11/P4 states for the Insights layer. Each flag is derived
+ * from a distinct canonical signal and may legitimately diverge:
+ *
+ * - `verdictExists`: a C11 final verdict exists (`career.synthesis.finalStatus`).
+ * - `coverageComplete`: C11 confidence coverage is COMPLETE. Read from the
+ *   DOMAIN_CANONICAL confidence metadata when present, otherwise from the P4
+ *   projection's `sourceStatus.c11` (which is C11 confidence coverage, not a
+ *   verdict).
+ * - `p4Explainable`: the P4 integrated interpretation reports availability
+ *   'AVAILABLE' (its narrative can explain the conclusion).
+ * - `p4SourcesSufficient`: every canonical P4 source (C11, C8, C9, C10,
+ *   transit) is present on the P4 result.
+ *
+ * A missing P4 projection yields `p4Explainable=false` and
+ * `p4SourcesSufficient=false`; it never fabricates states.
+ */
+export interface CareerInterpretationStates {
+  readonly verdictExists: boolean;
+  readonly coverageComplete: boolean;
+  readonly p4Explainable: boolean;
+  readonly p4SourcesSufficient: boolean;
+}
+
 export interface CareerViewModel {
   readonly integratedInterpretation?: import('./careerIntegratedInterpretationViewModel').ProductCareerIntegratedInterpretation;
+  readonly interpretationStates: CareerInterpretationStates;
   readonly confidenceCompleteness: import('./productAnalysisTypes').ProductUnifiedConfidenceProjection;
   /** B01: Five orthogonal, evidence-traceable Career axes from the canonical product projection. */
   readonly analyticalAxes?: ProductCareerAnalyticalAxes;
@@ -397,7 +431,8 @@ export function selectCareerViewModel(
   const conclusion: CareerConclusionViewModel = {
     headline: career.synthesis?.headline ?? career.promise.headline,
     statement: assessment.summary,
-    confidence: career.promise.confidence,
+    confidence: career.synthesis?.confidence ?? career.promise.confidence,
+    confidenceSource: career.synthesis?.confidence ? 'C11_SYNTHESIS' : 'NATAL_PROMISE',
     integratedSynthesisAvailable: Boolean(
       career.synthesis?.finalStatus ||
       career.synthesis?.finalDirection ||
@@ -487,8 +522,24 @@ export function selectCareerViewModel(
     };
   })();
 
+  const p4 = career.integratedInterpretation;
+  const canonicalC11Coverage = analysis.confidenceMetadata?.career?.metadataSource === 'DOMAIN_CANONICAL'
+    ? analysis.confidenceMetadata.career.coverage
+    : undefined;
+  const c11Coverage = canonicalC11Coverage ?? p4?.sourceStatus.c11 ?? null;
+  const interpretationStates: CareerInterpretationStates = {
+    verdictExists: Boolean(career.synthesis?.finalStatus),
+    coverageComplete: c11Coverage === 'COMPLETE',
+    p4Explainable: p4?.availability === 'AVAILABLE',
+    p4SourcesSufficient: p4
+      ? p4.sourcePresent.c11 && p4.sourcePresent.c8 && p4.sourcePresent.c9 &&
+        p4.sourcePresent.c10 && p4.sourcePresent.transit
+      : false
+  };
+
   return {
     integratedInterpretation: career.integratedInterpretation,
+    interpretationStates,
     confidenceCompleteness: selectUnifiedConfidenceProjection(analysis),
     analyticalAxes: career.analyticalAxes,
     outcomeQualification: career.outcomeQualification,
