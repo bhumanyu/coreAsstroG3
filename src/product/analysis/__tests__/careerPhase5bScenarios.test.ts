@@ -153,6 +153,28 @@ describe('Phase 5B typed scenario builders', () => {
     expect(vm.interpretationStates.p4SourcesSufficient).toBe(false);
   });
 
+  it('EMPTY applies to array fields; on non-array fields it behaves as ABSENT', () => {
+    const patched = applyPhase5bPatch(base, {
+      asOf: empty(),
+      career: {
+        promise: { headline: empty() },
+        evidence: empty(),
+        qualifications: empty()
+      }
+    });
+
+    // Non-array fields: EMPTY removes the field entirely (ABSENT semantics).
+    expect('asOf' in patched).toBe(false);
+    expect(patched.career.promise.headline).toBeUndefined();
+    expect('headline' in patched.career.promise).toBe(false);
+
+    // Array fields: EMPTY produces an executed-empty collection, which stays
+    // distinguishable from ABSENT.
+    expect(patched.career.evidence).toEqual([]);
+    expect('evidence' in patched.career).toBe(true);
+    expect(patched.career.qualifications).toEqual([]);
+  });
+
   it('MISSING_TECHNICAL_STAGES removes optional stage fields instead of emptying them', () => {
     const analysis = buildPhase5bScenario(base, 'MISSING_TECHNICAL_STAGES');
     const profession = analysis.career.profession;

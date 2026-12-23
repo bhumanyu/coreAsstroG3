@@ -21,6 +21,7 @@ import type {
   ProductCareerEventTimeline,
   ProductCareerProfessionRanking,
   ProductCareerPatternQualification,
+  ProductEvidence,
   PromiseStrength,
   ActivationEffect,
   TransitEffect,
@@ -125,6 +126,54 @@ export interface CareerQualificationViewModel {
 
 export type CareerEvidenceViewModel = UserFacingEvidence;
 
+/**
+ * Diagnostic code emitted when records sharing one `ProductEvidence.id`
+ * disagree on a producer-identity field (`ruleId`, `direction`, or `role`).
+ * Emitted once per conflicting id group; see `CareerViewModel.evidenceDiagnostics`.
+ */
+export const CAREER_EVIDENCE_IDENTITY_CONFLICT = 'CAREER_EVIDENCE_IDENTITY_CONFLICT';
+
+/**
+ * F-02A pre-dedup validation pass over raw `career.evidence`.
+ *
+ * Groups records by `id` (the source-record/occurrence identity). Within a
+ * group, `ruleId`, `direction`, and `role` are the producer-identity fields:
+ * any disagreement means the same source record was projected with conflicting
+ * producer semantics — a contract violation reported as
+ * `CAREER_EVIDENCE_IDENTITY_CONFLICT`. `derivedFromIds` is upstream provenance,
+ * not identity, so it does not participate. Groups whose records agree on all
+ * identity fields are valid duplicate projections and produce no diagnostic.
+ *
+ * This pass is diagnostic-only: it never alters the first-wins dedup.
+ */
+export function collectCareerEvidenceIdentityDiagnostics(
+  evidence: readonly ProductEvidence[]
+): readonly string[] {
+  const groups = new Map<string, ProductEvidence[]>();
+  for (const item of evidence) {
+    const group = groups.get(item.id);
+    if (group) {
+      group.push(item);
+    } else {
+      groups.set(item.id, [item]);
+    }
+  }
+
+  const diagnostics: string[] = [];
+  for (const group of groups.values()) {
+    if (group.length < 2) continue;
+    const first = group[0];
+    const conflicts = group.slice(1).some(
+      (item) =>
+        item.ruleId !== first.ruleId ||
+        item.direction !== first.direction ||
+        item.role !== first.role
+    );
+    if (conflicts) diagnostics.push(CAREER_EVIDENCE_IDENTITY_CONFLICT);
+  }
+  return diagnostics;
+}
+
 export interface CareerConclusionViewModel {
   readonly headline?: string;
   readonly statement?: string;
@@ -135,9 +184,22 @@ export interface CareerConclusionViewModel {
    * C11 confidence exists. `promise.confidence` (natal promise, C4–C8) is used
    * only when no C11 confidence is present, and is always labelled
    * 'NATAL_PROMISE' — the two confidence sources are never silently
-   * substituted.
+   * substituted. `CareerPromiseProduct.confidence` is a required DTO field,
+   * so a conclusion confidence is always derivable; there is no 'NONE' state.
    */
   readonly confidenceSource: 'C11_SYNTHESIS' | 'NATAL_PROMISE';
+  /**
+   * Provenance of `headline`, derived the same way as `confidenceSource`:
+   * 'C11_SYNTHESIS' when `career.synthesis.headline` supplies the conclusion
+   * headline, 'NATAL_PROMISE' when the natal promise headline is the fallback.
+   *
+   * Contract note (F-03B): a 'NATAL_PROMISE'-sourced headline is a natal
+   * indication, NOT the integrated C11 verdict. The five-section Insights UI
+   * must not render it as the integrated verdict; surfaces that present the
+   * integrated conclusion must check `integratedSynthesisAvailable` /
+   * `headlineSource` before treating `headline` as the C11 outcome.
+   */
+  readonly headlineSource: 'C11_SYNTHESIS' | 'NATAL_PROMISE';
   readonly integratedSynthesisAvailable: boolean;
   /**
    * Count of evidence items on the role dimension where role is PRIMARY.
@@ -256,6 +318,17 @@ export interface CareerViewModel {
   readonly transit: CareerTransitViewModel;
   readonly qualifications: readonly CareerQualificationViewModel[];
   readonly evidence: readonly CareerEvidenceViewModel[];
+  /**
+   * Pre-dedup producer-identity diagnostics over the raw `career.evidence`
+   * input (F-02A). `CAREER_EVIDENCE_IDENTITY_CONFLICT` is emitted once per
+   * evidence `id` group whose records disagree on the identity fields
+   * `ruleId`/`direction`/`role` — a producer contract violation. First-wins
+   * suppression still applies; the diagnostic never changes the projection.
+   * Same-id records that agree on all identity fields (including differing
+   * `derivedFromIds`, which is provenance rather than identity) are valid
+   * duplicate projections and are suppressed silently.
+   */
+  readonly evidenceDiagnostics: readonly string[];
   readonly conclusion: CareerConclusionViewModel;
   readonly profession: CareerProfessionViewModel;
   readonly warnings: readonly ProductWarning[];
@@ -349,8 +422,10 @@ export function selectCareerViewModel(
     statement: career.d10.statement
   };
 
+  const careerEvidence = career.evidence ?? [];
+  const evidenceDiagnostics = collectCareerEvidenceIdentityDiagnostics(careerEvidence);
   const uniqueEvidence = new Map<string, ProductAnalysis['career']['evidence'][number]>();
-  for (const item of career.evidence ?? []) {
+  for (const item of careerEvidence) {
     if (!uniqueEvidence.has(item.id)) uniqueEvidence.set(item.id, item);
   }
   const evidence: CareerEvidenceViewModel[] = [...uniqueEvidence.values()].map((item) =>
@@ -433,6 +508,7 @@ export function selectCareerViewModel(
     statement: assessment.summary,
     confidence: career.synthesis?.confidence ?? career.promise.confidence,
     confidenceSource: career.synthesis?.confidence ? 'C11_SYNTHESIS' : 'NATAL_PROMISE',
+    headlineSource: career.synthesis?.headline ? 'C11_SYNTHESIS' : 'NATAL_PROMISE',
     integratedSynthesisAvailable: Boolean(
       career.synthesis?.finalStatus ||
       career.synthesis?.finalDirection ||
@@ -554,6 +630,7 @@ export function selectCareerViewModel(
     transit,
     qualifications,
     evidence,
+    evidenceDiagnostics,
     conclusion,
     profession,
     warnings: analysis.warnings ?? []

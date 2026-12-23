@@ -14,7 +14,7 @@ Source paths below are relative to src/product/analysis unless otherwise specifi
 | Insights readiness/warnings/confidence | envelope status/warnings; career.promise.confidence | hero copies each | no selector fallback |
 | Insights promise strength/confidence/manifestations | C4–C8 → career.promise | direct strength/confidence, dominantManifestations | empty manifestations |
 | Insights promise headline/statement | C11 synthesis + promise | buildUserFacingAssessment; outcome, foundation, dasha support, confidence labels | finalStatus falls back to promise.status; natalStrength to promise.strength; legacy token headline becomes notAssessed |
-| Insights conclusion | C11 → career.synthesis | assessment summary; headline; integratedSynthesisAvailable | headline falls back to promise; availability is any of seven synthesis fields, not completeness; confidence uses promise confidence |
+| Insights conclusion | C11 → career.synthesis | assessment summary; headline; integratedSynthesisAvailable; confidenceSource/headlineSource provenance | headline falls back to promise; availability is any of seven synthesis fields, not completeness; confidence prefers synthesis.confidence, falls back to labelled promise.confidence |
 | Insights counts | canonical evidence → career.evidence | first record per id, then count PRIMARY, SUPPORT, CHALLENGE independently | empty array; counts are identity-view counts, not guaranteed occurrence counts |
 | Insights P4 | integrated interpretation → career.integratedInterpretation | projectCareerIntegratedInterpretation copies availability, narrative headline/summary/overallExplanation, section id/title/status/headline/paragraphs/claimIds/limitationCodes | absent source returns undefined; no invented narrative |
 | Insights journey | careerViewModel + evidence experience | careerExperienceViewModel navigationIndicator | overview/promise hard-coded AVAILABLE; navigation is not canonical assessment |
@@ -71,12 +71,16 @@ Verified against `src/product/analysis/productAnalysisTypes.ts`, `productAnalysi
 
 Regression coverage: `src/product/analysis/__tests__/evidenceIdentityContract.test.ts` asserts suppression for same-id/different-direction records, preservation for identity-distinct records, first-wins ordering, field pass-through, and cross-domain `selectAllEvidence` dedup.
 
+**F-02A follow-up (producer identity validation):** `selectCareerViewModel` now runs a pre-dedup validation pass (`collectCareerEvidenceIdentityDiagnostics`) over the raw `career.evidence` input, grouped by `id`. Same-id records that disagree on the producer-identity fields `ruleId`/`direction`/`role` emit `CAREER_EVIDENCE_IDENTITY_CONFLICT` on `CareerViewModel.evidenceDiagnostics` (once per conflicting id group) — a producer contract violation — while first-wins suppression still applies unchanged. Same-id records that agree on all identity fields are valid duplicate projections and are suppressed silently; `derivedFromIds` is upstream provenance, not identity, so it does not participate in the conflict check. The diagnostic is scoped to `career.evidence`; cross-domain `selectAllEvidence` dedup parity is unchanged. Coverage: `evidenceIdentityContract.test.ts` (identical-field duplicates, conflicting-ruleId duplicates, same-id different `derivedFromIds`, per-group diagnostic counts, cross-domain parity).
+
 ## Confidence semantics (F-03)
 
 Four distinct confidence signals exist and are never interchangeable:
 
 1. **Natal promise confidence** — `career.promise.confidence` (C4–C8 natal promise layer). Surfaced only in natal-promise contexts: `CareerViewModel.promise.confidence`, `hero.confidence`.
-2. **C11 integrated confidence** — `career.synthesis.confidence` (final synthesis verdict confidence, `CareerFinalConfidence`: HIGH/MEDIUM/LOW). `CareerConclusionViewModel.confidence` now uses it whenever present, and records provenance in `confidenceSource: 'C11_SYNTHESIS' | 'NATAL_PROMISE'`. `promise.confidence` is used only when no C11 confidence exists, and is then explicitly labelled `'NATAL_PROMISE'` — the two are never silently substituted.
+2. **C11 integrated confidence** — `career.synthesis.confidence` (final synthesis verdict confidence, `CareerFinalConfidence`: HIGH/MEDIUM/LOW). `CareerConclusionViewModel.confidence` now uses it whenever present, and records provenance in `confidenceSource: 'C11_SYNTHESIS' | 'NATAL_PROMISE'`. `promise.confidence` is used only when no C11 confidence exists, and is then explicitly labelled `'NATAL_PROMISE'` — the two are never silently substituted. `CareerPromiseProduct.confidence` is a **required** DTO field, so conclusion confidence is always derivable and there is no `'NONE'`/unavailable state; the labelled natal-promise fallback is the only non-C11 path (asserted in `careerConfidenceAndStates.test.ts`).
+
+**F-03B follow-up (headline provenance):** `CareerConclusionViewModel.headlineSource: 'C11_SYNTHESIS' | 'NATAL_PROMISE'` records which source supplied `conclusion.headline` (`career.synthesis.headline` vs the `career.promise.headline` fallback), independently of `confidenceSource` — a synthesis can supply confidence while the headline still falls back to the natal promise. Contract note: a `'NATAL_PROMISE'`-sourced headline is a natal indication, not the integrated C11 verdict; the five-section Insights UI must not render it as the integrated verdict and must gate on `integratedSynthesisAvailable`/`headlineSource` before treating `headline` as the C11 outcome. Coverage: `careerConfidenceAndStates.test.ts` "F-03B headline provenance".
 3. **Evidence coverage** — `CareerViewModel.confidenceCompleteness` (D01 `ProductUnifiedConfidenceProjection`): layer availability coverage (`COMPLETE`/`PARTIAL`/`INSUFFICIENT`/`UNAVAILABLE`/`BLOCKED`/`NOT_APPLICABLE`), not a confidence verdict.
 4. **P4 completeness** — `CareerViewModel.integratedInterpretation` (`availability`, `sourceStatus`, `sourcePresent`): whether the P4 narrative can explain and which canonical sources it saw. Not a confidence score.
 
@@ -94,6 +98,14 @@ Regression coverage: `src/product/analysis/__tests__/careerConfidenceAndStates.t
 | `p4SourcesSufficient` | P4 `sourcePresent` true for all five canonical sources (C11, C8, C9, C10, transit). |
 
 All 2^4 meaningful combinations are exercised in `careerConfidenceAndStates.test.ts`; a missing P4 projection yields `p4Explainable=false`, `p4SourcesSufficient=false` and never fabricates states.
+
+## D10 DTO gap (F-05)
+
+`D10ProductResult` (`productAnalysisTypes.ts`) carries only `relationship` (`CONFIRMS`/`PARTIALLY_CONFIRMS`/`MODIFIES`/`CONFLICTS`/`UNAVAILABLE`) and an optional `statement`. It has **no** `direction`, `effect`, or `strength` fields, so the `C10_CHALLENGING` fixture cannot populate them and the view model cannot expose them — this is a DTO gap, not a projection loss. Per contract, the fields are not manufactured in fixtures or the view model; exposing C10 direction/effect/strength requires a domain/DTO change owned by the C10 producer. `CareerD10ViewModel` continues to surface `relationship`/`statement` verbatim.
+
+## Patch DSL contract note
+
+`Phase5bPatch.EMPTY` applies to **array fields only**: it produces `[]` ("the stage executed and produced an empty collection"). On a non-array field — or a missing target — it behaves as `ABSENT` (the field is removed), because "empty" is meaningless for scalars/objects; use `SET` with an explicit value when a non-array field must be present. Documented on `Phase5bPatch`/`empty()` in `careerPhase5bFixture.ts` and asserted in `careerPhase5bScenarios.test.ts`.
 
 ## C-03/date — domain-integrity escalation
 
