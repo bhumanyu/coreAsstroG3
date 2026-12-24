@@ -8,6 +8,7 @@ import { Network, ArrowRight, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { resolveUserFacingCopy } from '../../product/life-analysis/userFacingInterpretation';
 import { TechnicalEvidenceDetails } from '../reasoning/TechnicalEvidenceDetails';
+import { CareerTechnicalEvidenceExplorer } from './CareerTechnicalEvidenceExplorer';
 
 export interface CareerEvidenceSectionProps {
   readonly evidence: readonly CareerEvidenceViewModel[];
@@ -108,8 +109,22 @@ export const CareerEvidenceSection: React.FC<CareerEvidenceSectionProps> = ({
                         {t('ui.evidence.identityConflictBadge')}
                       </span>
                     )}
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${getEvidenceRoleBadgeClass(item.role)}`}>{copy.evidenceRoleLabels[item.role] ?? copy.unknownEvidenceRoleLabel}</span>
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${getDirectionBadgeClass(item.direction)}`}>{copy.evidenceDirectionLabels[item.direction] ?? copy.unknownEvidenceDirectionLabel}</span>
+                    {conflicted ? (
+                      <span className="flex flex-col items-end gap-0.5">
+                        <span className="text-[9px] font-medium uppercase tracking-wide text-amber-300/90">
+                          {t('ui.evidence.survivingProjectionLabel')}
+                        </span>
+                        <span className="flex items-center gap-1.5">
+                          <span className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${getEvidenceRoleBadgeClass(item.role)}`}>{copy.evidenceRoleLabels[item.role] ?? copy.unknownEvidenceRoleLabel}</span>
+                          <span className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${getDirectionBadgeClass(item.direction)}`}>{copy.evidenceDirectionLabels[item.direction] ?? copy.unknownEvidenceDirectionLabel}</span>
+                        </span>
+                      </span>
+                    ) : (
+                      <>
+                        <span className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${getEvidenceRoleBadgeClass(item.role)}`}>{copy.evidenceRoleLabels[item.role] ?? copy.unknownEvidenceRoleLabel}</span>
+                        <span className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${getDirectionBadgeClass(item.direction)}`}>{copy.evidenceDirectionLabels[item.direction] ?? copy.unknownEvidenceDirectionLabel}</span>
+                      </>
+                    )}
                   </div>
                 </div>
                 <p className="text-sm text-ca-text-muted leading-relaxed font-sans">{item.explanation}</p>
@@ -122,6 +137,10 @@ export const CareerEvidenceSection: React.FC<CareerEvidenceSectionProps> = ({
             );
           })}
         </div>
+      )}
+
+      {evidence.length > 0 && (
+        <CareerTechnicalEvidenceExplorer evidence={evidence} evidenceDiagnostics={evidenceDiagnostics} />
       )}
 
       {unmatchedDiagnostics.length > 0 && (

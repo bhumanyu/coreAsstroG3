@@ -749,7 +749,8 @@ describe('CareerPage (P-UI-04)', () => {
     const technical = screen.getByRole('tabpanel', { name: 'Technical evidence' });
     expect(within(technical).getAllByText('CAREER_EVIDENCE_IDENTITY_CONFLICT').length).toBeGreaterThan(0);
     expect(within(technical).getAllByText('Producer identity conflict').length).toBeGreaterThan(0);
-    expect(within(technical).getByText('ruleId, direction, role')).toBeInTheDocument();
+    // The explorer repeats the conflicting-fields text alongside the narrative card.
+    expect(within(technical).getAllByText('ruleId, direction, role').length).toBeGreaterThan(0);
     expect(within(technical).getAllByText('ev_identity_conflict').length).toBeGreaterThan(0);
   });
 

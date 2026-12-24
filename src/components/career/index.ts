@@ -7,6 +7,8 @@ export * from './CareerDashaSection';
 export * from './CareerTransitSection';
 export * from './CareerQualificationsSection';
 export * from './CareerEvidenceSection';
+export * from './CareerTechnicalEvidenceExplorer';
+export * from './careerEvidenceExplorer';
 export * from './CareerConclusionSection';
 export * from './CareerIntegratedInterpretationSection';
 export * from './CareerProfessionStatusSection';
