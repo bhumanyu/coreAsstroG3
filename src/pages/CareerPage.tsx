@@ -255,6 +255,7 @@ export const CareerPage: React.FC<CareerPageProps> = ({
         <section id="career-evidence" tabIndex={-1} aria-label={t('sections.evidence')} className="scroll-mt-6 space-y-4">
           <CareerEvidenceSection
             evidence={viewModel.evidence}
+            evidenceDiagnostics={viewModel.evidenceDiagnostics}
             onOpenReasoning={() => onNavigate?.('reasoning')}
           />
           {evidenceExperience

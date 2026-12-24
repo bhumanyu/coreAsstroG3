@@ -31,7 +31,8 @@ import type {
   CareerTransitViewModel,
   CareerQualificationViewModel,
   CareerEvidenceViewModel,
-  CareerConclusionViewModel
+  CareerConclusionViewModel,
+  CareerEvidenceDiagnostic
 } from '../../../product/analysis/careerViewModel';
 
 const dashaRoleValues = {
@@ -995,6 +996,99 @@ describe('Career Section Components Suite (P-UI-04)', () => {
       expect(screen.getByText('सहायक')).toBeInTheDocument();
       expect(screen.queryByText('PRIMARY', { selector: 'span' })).not.toBeInTheDocument();
       expect(screen.queryByText('SUPPORT', { selector: 'span' })).not.toBeInTheDocument();
+    });
+
+    const makeEvidence = (id: string): CareerEvidenceViewModel => ({
+      id,
+      title: `Evidence ${id}`,
+      roleLabel: 'Main factor',
+      directionLabel: 'Supportive',
+      explanation: `Explanation for ${id}.`,
+      sourceLabel: 'Chart analysis',
+      role: 'PRIMARY',
+      direction: 'SUPPORT',
+      ruleId: 'RULE_A',
+      derivedFromIds: [],
+      technical: {
+        id,
+        ruleId: 'RULE_A',
+        source: 'CAREER_ENGINE',
+        direction: 'SUPPORT',
+        role: 'PRIMARY',
+        statement: `Explanation for ${id}.`
+      }
+    });
+
+    const makeDiagnostic = (
+      evidenceId: string,
+      conflictingFields: CareerEvidenceDiagnostic['conflictingFields']
+    ): CareerEvidenceDiagnostic => ({
+      code: 'CAREER_EVIDENCE_IDENTITY_CONFLICT',
+      evidenceId,
+      conflictingFields
+    });
+
+    it('resolves each diagnostic to its own evidence record and marks it conflicted', () => {
+      const evidence = [makeEvidence('ev_conflict_a'), makeEvidence('ev_conflict_b'), makeEvidence('ev_clean')];
+      const diagnostics = [
+        makeDiagnostic('ev_conflict_a', ['ruleId']),
+        makeDiagnostic('ev_conflict_b', ['direction', 'role'])
+      ];
+
+      const { container } = render(
+        <CareerEvidenceSection evidence={evidence} evidenceDiagnostics={diagnostics} />
+      );
+
+      const conflictedArticles = container.querySelectorAll('[data-evidence-conflict="true"]');
+      expect(conflictedArticles).toHaveLength(2);
+
+      // Each record shows its own diagnostic code and exact conflicting fields.
+      const articleA = screen.getByText('Evidence ev_conflict_a').closest('article');
+      const articleB = screen.getByText('Evidence ev_conflict_b').closest('article');
+      const articleClean = screen.getByText('Evidence ev_clean').closest('article');
+      expect(articleA).not.toBeNull();
+      expect(articleB).not.toBeNull();
+      expect(articleClean).not.toBeNull();
+      expect(within(articleA as HTMLElement).getAllByText('Producer identity conflict').length).toBeGreaterThan(0);
+      expect(within(articleB as HTMLElement).getAllByText('Producer identity conflict').length).toBeGreaterThan(0);
+      expect(within(articleA as HTMLElement).getByText('CAREER_EVIDENCE_IDENTITY_CONFLICT')).toBeInTheDocument();
+      expect(within(articleA as HTMLElement).getByText('ruleId')).toBeInTheDocument();
+      expect(within(articleB as HTMLElement).getByText('direction, role')).toBeInTheDocument();
+      expect(within(articleClean as HTMLElement).queryByText('CAREER_EVIDENCE_IDENTITY_CONFLICT')).not.toBeInTheDocument();
+      expect(within(articleClean as HTMLElement).queryByText('Producer identity conflict')).not.toBeInTheDocument();
+
+      // Technical metadata disclosure is preserved on conflicted records.
+      expect(within(articleA as HTMLElement).getByText('Technical evidence details')).toBeInTheDocument();
+    });
+
+    it('renders a diagnostic standalone when its evidenceId matches no rendered record', () => {
+      const evidence = [makeEvidence('ev_clean')];
+      const diagnostics = [makeDiagnostic('ev_missing', ['ruleId', 'direction'])];
+
+      render(<CareerEvidenceSection evidence={evidence} evidenceDiagnostics={diagnostics} />);
+
+      expect(screen.getByText('Unmatched evidence diagnostic')).toBeInTheDocument();
+      expect(screen.getByText(/reference evidence records that are not rendered/)).toBeInTheDocument();
+      expect(screen.getByText('CAREER_EVIDENCE_IDENTITY_CONFLICT')).toBeInTheDocument();
+      expect(screen.getByText('ruleId, direction')).toBeInTheDocument();
+      expect(screen.getByText('ev_missing')).toBeInTheDocument();
+      // The rendered record itself stays unmarked.
+      expect(screen.queryByText('Evidence ev_clean')?.closest('article')).not.toBeNull();
+      expect(document.querySelectorAll('[data-evidence-conflict="true"]')).toHaveLength(0);
+    });
+
+    it('renders clean evidence with no diagnostics without any conflict affordance', () => {
+      const evidence = [makeEvidence('ev_clean_a'), makeEvidence('ev_clean_b')];
+
+      const { container } = render(
+        <CareerEvidenceSection evidence={evidence} evidenceDiagnostics={[]} />
+      );
+
+      expect(container.querySelectorAll('[data-evidence-conflict]')).toHaveLength(0);
+      expect(screen.queryByText('Producer identity conflict')).not.toBeInTheDocument();
+      expect(screen.queryByText('CAREER_EVIDENCE_IDENTITY_CONFLICT')).not.toBeInTheDocument();
+      expect(screen.getByText('Evidence ev_clean_a')).toBeInTheDocument();
+      expect(screen.getByText('Evidence ev_clean_b')).toBeInTheDocument();
     });
   });
 
