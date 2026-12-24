@@ -107,6 +107,7 @@ describe('Career evidence explorer helpers', () => {
     // C11 synthesis reasoningVersion, and B-series presentation layers.
     expect(deriveEvidenceStage('C8')).toBe('C8');
     expect(deriveEvidenceStage('C9_DASHA')).toBe('C9');
+    expect(deriveEvidenceStage('CAREER_C9_DASHA_RESULT')).toBe('C9');
     expect(deriveEvidenceStage('C10_D10')).toBe('C10');
     expect(deriveEvidenceStage('C10_D10_NATAL_PROMISE_CHECK')).toBe('C10');
     expect(deriveEvidenceStage('C11')).toBe('C11');

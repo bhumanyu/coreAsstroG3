@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Check, Copy, Search } from 'lucide-react';
 import type {
@@ -51,6 +51,15 @@ export const CareerTechnicalEvidenceExplorer: React.FC<CareerTechnicalEvidenceEx
   const [copyFailedId, setCopyFailedId] = useState<string | null>(null);
 
   const tabRefs = useRef<Partial<Record<StageSelection, HTMLButtonElement | null>>>({});
+  const copyFeedbackTimeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyFeedbackTimeoutRef.current !== null) {
+        window.clearTimeout(copyFeedbackTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const stageLabel = (stage: CareerEvidenceExplorerStage): string =>
     stage === 'OTHER' ? t('ui.evidence.explorer.otherStage') : displayStageCode(stage);
@@ -122,6 +131,17 @@ export const CareerTechnicalEvidenceExplorer: React.FC<CareerTechnicalEvidenceEx
     tabRefs.current[next]?.focus();
   };
 
+  const scheduleCopyFeedbackReset = () => {
+    if (copyFeedbackTimeoutRef.current !== null) {
+      window.clearTimeout(copyFeedbackTimeoutRef.current);
+    }
+    copyFeedbackTimeoutRef.current = window.setTimeout(() => {
+      copyFeedbackTimeoutRef.current = null;
+      setCopiedId(null);
+      setCopyFailedId(null);
+    }, 1500);
+  };
+
   const copyValue = async (value: string, key: string) => {
     try {
       if (!navigator.clipboard?.writeText) {
@@ -130,12 +150,12 @@ export const CareerTechnicalEvidenceExplorer: React.FC<CareerTechnicalEvidenceEx
       await navigator.clipboard.writeText(value);
       setCopiedId(key);
       setCopyFailedId(null);
-      window.setTimeout(() => setCopiedId(current => (current === key ? null : current)), 1500);
+      scheduleCopyFeedbackReset();
     } catch {
       // Clipboard rejected or unavailable (e.g. insecure context); the full ID stays visible.
       setCopyFailedId(key);
       setCopiedId(null);
-      window.setTimeout(() => setCopyFailedId(current => (current === key ? null : current)), 1500);
+      scheduleCopyFeedbackReset();
     }
   };
 
