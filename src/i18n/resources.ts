@@ -914,7 +914,30 @@ export const resources = {
           evidenceIdLabel: 'Evidence ID',
           unmatchedDiagnosticsLabel: 'Evidence diagnostics without a rendered record',
           unmatchedDiagnosticsNote: 'These diagnostics reference evidence records that are not rendered in this list.',
-          unmatchedDiagnosticTitle: 'Unmatched evidence diagnostic'
+          unmatchedDiagnosticTitle: 'Unmatched evidence diagnostic',
+          survivingProjectionLabel: 'Surviving projection',
+          explorer: {
+            title: 'Technical Evidence Explorer',
+            description: 'Inspect canonical career evidence grouped by pipeline stage, with full identifiers for audit.',
+            p4Note: 'P4 is the narrative interpretation layer; it is not a calculation stage and is not listed as one.',
+            stageNavigationLabel: 'Evidence pipeline stages',
+            allStages: 'All stages',
+            otherStage: 'Other / unstaged provenance',
+            searchLabel: 'Search evidence',
+            searchPlaceholder: 'Evidence ID, occurrence ID, or rule ID',
+            directionFilterLabel: 'Direction',
+            roleFilterLabel: 'Role',
+            allOption: 'All',
+            conflictsOnlyLabel: 'Conflicted records only',
+            resultsLabel: '{{total}} matching evidence records',
+            noResults: 'No evidence records match the current stage, search, or filters.',
+            copyLabel: 'Copy',
+            copiedLabel: 'Copied',
+            copyButtonLabel: 'Copy {{id}} to clipboard',
+            occurrenceIdsLabel: 'Occurrence IDs',
+            ruleIdLabel: 'Rule ID',
+            conflictSrDescription: 'Conflicting producer fields: {{fields}}.'
+          }
         },
         expression: {
           unavailableTitle: 'Vocational Expression & Style',
@@ -4102,7 +4125,30 @@ export const resources = {
           evidenceIdLabel: 'साक्ष्य ID',
           unmatchedDiagnosticsLabel: 'प्रस्तुत अभिलेख के बिना साक्ष्य निदान',
           unmatchedDiagnosticsNote: 'ये निदान ऐसे साक्ष्य अभिलेखों का संदर्भ देते हैं जो इस सूची में प्रस्तुत नहीं हैं।',
-          unmatchedDiagnosticTitle: 'बिना मेल खाता साक्ष्य निदान'
+          unmatchedDiagnosticTitle: 'बिना मेल खाता साक्ष्य निदान',
+          survivingProjectionLabel: 'उत्तरजीवी प्रक्षेपण',
+          explorer: {
+            title: 'तकनीकी साक्ष्य अन्वेषक',
+            description: 'पाइपलाइन चरण के अनुसार समूहित प्रामाणिक करियर साक्ष्य और पूर्ण पहचानकर्ता देखें।',
+            p4Note: 'P4 वर्णनात्मक व्याख्या परत है; यह गणना चरण नहीं है और यहाँ चरण के रूप में सूचीबद्ध नहीं है।',
+            stageNavigationLabel: 'साक्ष्य पाइपलाइन चरण',
+            allStages: 'सभी चरण',
+            otherStage: 'अन्य / चरण-रहित स्रोत',
+            searchLabel: 'साक्ष्य खोजें',
+            searchPlaceholder: 'साक्ष्य ID, आवृत्ति ID या नियम ID',
+            directionFilterLabel: 'दिशा',
+            roleFilterLabel: 'भूमिका',
+            allOption: 'सभी',
+            conflictsOnlyLabel: 'केवल विरोधी अभिलेख',
+            resultsLabel: '{{total}} मेल खाते साक्ष्य अभिलेख',
+            noResults: 'वर्तमान चरण, खोज या फ़िल्टर से कोई साक्ष्य अभिलेख मेल नहीं खाता।',
+            copyLabel: 'कॉपी',
+            copiedLabel: 'कॉपी हुआ',
+            copyButtonLabel: '{{id}} क्लिपबोर्ड पर कॉपी करें',
+            occurrenceIdsLabel: 'आवृत्ति ID',
+            ruleIdLabel: 'नियम ID',
+            conflictSrDescription: 'परस्पर विरोधी उत्पादक फ़ील्ड: {{fields}}।'
+          }
         },
         expression: {
           unavailableTitle: 'व्यावसायिक अभिव्यक्ति और शैली',
