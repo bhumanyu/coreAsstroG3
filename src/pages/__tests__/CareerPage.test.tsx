@@ -700,4 +700,57 @@ describe('CareerPage (P-UI-04)', () => {
     expect(screen.queryByRole('heading', { name: 'Career Interpretation' })).not.toBeInTheDocument();
   });
 
+  it('scopes evidence identity diagnostics to the Technical evidence layer only', () => {
+    const base = createProductAnalysis();
+    const analysis = createProductAnalysis({
+      career: {
+        ...base.career,
+        evidence: [
+          {
+            id: 'ev_identity_conflict',
+            title: 'Conflicting projection',
+            statement: 'First projection.',
+            direction: 'SUPPORT',
+            role: 'PRIMARY',
+            source: 'CAREER_ENGINE',
+            ruleId: 'RULE_A'
+          },
+          {
+            id: 'ev_identity_conflict',
+            title: 'Conflicting projection',
+            statement: 'Second projection.',
+            direction: 'CHALLENGE',
+            role: 'MODIFIER',
+            source: 'CAREER_ENGINE',
+            ruleId: 'RULE_B'
+          },
+          ...base.career.evidence
+        ]
+      }
+    });
+
+    render(<CareerPage productAnalysisState={{ status: 'READY', analysis }} />);
+
+    // Insights is the default layer: diagnostics must never surface as
+    // user-facing challenges or warnings there.
+    const insights = screen.getByRole('tabpanel', { name: 'Insights' });
+    expect(within(insights).queryByText('CAREER_EVIDENCE_IDENTITY_CONFLICT')).not.toBeInTheDocument();
+    expect(within(insights).queryByText('Producer identity conflict')).not.toBeInTheDocument();
+    expect(within(insights).queryByText('ruleId, direction, role')).not.toBeInTheDocument();
+
+    // Detailed analysis does not render the evidence list either.
+    fireEvent.click(screen.getByRole('tab', { name: 'Detailed analysis' }));
+    const detailed = screen.getByRole('tabpanel', { name: 'Detailed analysis' });
+    expect(within(detailed).queryByText('CAREER_EVIDENCE_IDENTITY_CONFLICT')).not.toBeInTheDocument();
+    expect(within(detailed).queryByText('Producer identity conflict')).not.toBeInTheDocument();
+
+    // Technical evidence resolves the diagnostic onto the surviving record.
+    fireEvent.click(screen.getByRole('tab', { name: 'Technical evidence' }));
+    const technical = screen.getByRole('tabpanel', { name: 'Technical evidence' });
+    expect(within(technical).getAllByText('CAREER_EVIDENCE_IDENTITY_CONFLICT').length).toBeGreaterThan(0);
+    expect(within(technical).getAllByText('Producer identity conflict').length).toBeGreaterThan(0);
+    expect(within(technical).getByText('ruleId, direction, role')).toBeInTheDocument();
+    expect(within(technical).getAllByText('ev_identity_conflict').length).toBeGreaterThan(0);
+  });
+
 });

@@ -175,6 +175,79 @@ describe('F-03B headline provenance', () => {
 });
 
 /**
+ * F-03C — conclusion.statement provenance (pinning).
+ *
+ * `CareerConclusionViewModel.statement` is `buildUserFacingAssessment(...).summary`
+ * over `career.synthesis` fields ONLY (`finalStatus`, `natalDirection`,
+ * `natalStrength`, `dashaDirection`, `timingStatus`, `confidence`). It never
+ * reads `career.promise.*`, so it is always C11-synthesis-derived — or fully
+ * "not assessed" when the synthesis is absent. Unlike `headline`, it has no
+ * natal-promise fallback and therefore needs no `statementSource` gate.
+ */
+describe('F-03C statement provenance', () => {
+  it('derives conclusion.statement from career.synthesis fields even when headlineSource is NATAL_PROMISE', () => {
+    const base = createProductAnalysis();
+    const analysis = createProductAnalysis({
+      career: {
+        ...base.career,
+        promise: {
+          ...base.career.promise,
+          status: 'SUPPORTED',
+          strength: 'STRONG',
+          statement: 'Promise-layer statement sentinel.'
+        },
+        synthesis: {
+          ...base.career.synthesis,
+          // Mixed provenance: no C11 headline, so the conclusion headline
+          // falls back to the natal promise — but the statement must still
+          // track the C11 synthesis fields, not the promise layer.
+          headline: undefined,
+          finalStatus: 'CHALLENGED',
+          natalDirection: 'CHALLENGE',
+          natalStrength: 'WEAK',
+          dashaDirection: 'CHALLENGE',
+          timingStatus: 'NOT_ACTIVE',
+          confidence: 'LOW'
+        }
+      }
+    });
+
+    const vm = selectCareerViewModel(analysis);
+
+    expect(vm.conclusion.headlineSource).toBe('NATAL_PROMISE');
+    expect(vm.conclusion.statement).toBeDefined();
+    // The statement never surfaces promise-layer prose.
+    expect(vm.conclusion.statement).not.toContain('Promise-layer statement sentinel');
+    // It reflects the C11 synthesis classifications, not promise.status/strength.
+    expect(vm.conclusion.statement).toContain('Challenging outlook');
+    expect(vm.conclusion.statement).toContain('Limited foundation with challenging indications');
+    expect(vm.conclusion.statement).not.toContain('Strong foundation');
+    expect(vm.conclusion.statement).not.toContain('Supportive outlook');
+  });
+
+  it('keeps conclusion.statement synthesis-derived (all not-assessed) when synthesis is absent', () => {
+    const base = createProductAnalysis();
+    const analysis = createProductAnalysis({
+      career: {
+        ...base.career,
+        promise: {
+          ...base.career.promise,
+          statement: 'Promise-layer statement sentinel.'
+        },
+        synthesis: undefined
+      }
+    });
+
+    const vm = selectCareerViewModel(analysis);
+
+    expect(vm.conclusion.headlineSource).toBe('NATAL_PROMISE');
+    expect(vm.conclusion.statement).toBeDefined();
+    expect(vm.conclusion.statement).not.toContain('Promise-layer statement sentinel');
+    expect(vm.conclusion.statement).toContain('Not assessed');
+  });
+});
+
+/**
  * F-04 — C11/P4 four-state UI distinction.
  *
  * The projection exposes four independent states on

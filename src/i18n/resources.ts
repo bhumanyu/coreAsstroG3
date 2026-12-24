@@ -906,7 +906,15 @@ export const resources = {
           source: 'Source',
           ruleLabel: 'Rule',
           provenance: 'Provenance',
-          derivedFrom: 'Derived from'
+          derivedFrom: 'Derived from',
+          identityConflictBadge: 'Producer identity conflict',
+          identityConflictCodeLabel: 'Diagnostic code',
+          conflictingFieldsLabel: 'Conflicting fields',
+          conflictingFieldsEmpty: 'None recorded',
+          evidenceIdLabel: 'Evidence ID',
+          unmatchedDiagnosticsLabel: 'Evidence diagnostics without a rendered record',
+          unmatchedDiagnosticsNote: 'These diagnostics reference evidence records that are not rendered in this list.',
+          unmatchedDiagnosticTitle: 'Unmatched evidence diagnostic'
         },
         expression: {
           unavailableTitle: 'Vocational Expression & Style',
@@ -4086,7 +4094,15 @@ export const resources = {
           source: 'स्रोत',
           ruleLabel: 'नियम',
           provenance: 'स्रोत विवरण',
-          derivedFrom: 'इससे व्युत्पन्न'
+          derivedFrom: 'इससे व्युत्पन्न',
+          identityConflictBadge: 'उत्पादक पहचान संघर्ष',
+          identityConflictCodeLabel: 'निदान कोड',
+          conflictingFieldsLabel: 'परस्पर विरोधी फ़ील्ड',
+          conflictingFieldsEmpty: 'कोई दर्ज नहीं',
+          evidenceIdLabel: 'साक्ष्य ID',
+          unmatchedDiagnosticsLabel: 'प्रस्तुत अभिलेख के बिना साक्ष्य निदान',
+          unmatchedDiagnosticsNote: 'ये निदान ऐसे साक्ष्य अभिलेखों का संदर्भ देते हैं जो इस सूची में प्रस्तुत नहीं हैं।',
+          unmatchedDiagnosticTitle: 'बिना मेल खाता साक्ष्य निदान'
         },
         expression: {
           unavailableTitle: 'व्यावसायिक अभिव्यक्ति और शैली',
