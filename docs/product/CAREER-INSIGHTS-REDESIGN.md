@@ -1,0 +1,225 @@
+# Phase 5B — Career Insights redesign
+
+Status: proposed for review before PR-133. Documentation only.
+
+Normative dependencies: [Career Experience Architecture §4.1](CAREER-EXPERIENCE-ARCHITECTURE.md#41-visible-fact-inventory), [§4.2](CAREER-EXPERIENCE-ARCHITECTURE.md#42-existing-inline-journey-state-logic-to-move), [§5](CAREER-EXPERIENCE-ARCHITECTURE.md#5-status-and-copy-contract). This is an authored extension, not a verbatim recovered review-thread contract. The exact four enum literals were not supplied in the accessible thread; the proposed literals below require review. Source vocabulary remains frozen.
+
+## 1. Objective and frozen constraints
+
+Present a readable career overview without a second reasoning engine. C11 alone owns the integrated verdict. P4 explains, never replaces or upgrades it. Natal promise is separately labelled context. Preserve verdict existence, C11 coverage, P4 explainability and P4 source sufficiency independently (CareerViewModel.interpretationStates). No scoring, ranking, timing calculation, inferred adverse evidence, or new domain enums. No raw enum tokens, IDs, rule names or diagnostics in copy. Existing Detailed Analysis and Technical Evidence remain unchanged; the new Insights summary is an explicit placement exception to §4.1, not a change in source ownership.
+
+## 2. Five sections
+
+1. Overall Outlook: C11 verdict, final direction/strength, confidence, labelled natal strength/headline and confidence when available, P4 explanation and limitations, completeness note.
+2. Strengths: existing SUPPORT evidence titles and safe explanations, separately labelled natal manifestations. No inferred strengths from missing challenge evidence.
+3. Challenges: existing CHALLENGE evidence titles and safe explanations, B01 risk assessment and limitations. No adverse inference from incomplete sources, nonactivation or unavailable D10.
+4. Career Direction: C8 style/leadership/traits and expression candidates with qualification; C10 relationship; B04 candidate families and independent ranking availability; B05 comparison and per-mode candidate status. No career recommendation or suitability inference.
+5. Timing: C9 aggregate activation and pressure, MD/AD/PD planet/date/effect/direction/condition; B01 indicative timing windows and B06 generic candidate windows separately; transit context; no specific event prediction.
+
+Remove Journey from Insights; retain accessible layer tabs and compact links to Detailed Analysis and Technical Evidence. P4 is a subordinate explanation slot, not a sixth section.
+
+## 3. Proposed TypeScript contract
+
+All properties readonly. Source-native types are referenced rather than redefined. Undefined means not supplied, never negative. The four-value assessment is a display availability/completeness summary only; it does not replace a result. Copy keys are resolved by components. Internal source tokens are never rendered directly.
+
+```ts
+import type { ProductAnalysis } from '../../product/analysis/productAnalysisTypes';
+import type { CareerViewModel } from './careerViewModel';
+import type { CareerExperienceNavigationIndicator } from './careerExperienceViewModel';
+
+type VM = CareerViewModel;
+type Career = ProductAnalysis['career'];
+type Synthesis = NonNullable<Career['synthesis']>;
+type Axes = NonNullable<VM['analyticalAxes']>;
+type Pathway = NonNullable<VM['pathwayPotential']>;
+type Timeline = NonNullable<VM['eventTimeline']>;
+type P4 = NonNullable<VM['integratedInterpretation']>;
+type Period = VM['dasha']['periods'][number];
+type Evidence = VM['evidence'][number];
+
+export type CareerAssessmentStatus =
+  | 'ASSESSED' | 'PARTIAL' | 'UNAVAILABLE' | 'NOT_ASSESSED';
+
+type Assessment<T> = Readonly<{
+  status: CareerAssessmentStatus;
+  source?: T;
+  navigationIndicator?: CareerExperienceNavigationIndicator;
+  emptyKey?: string;
+}>;
+type Factor = Readonly<Pick<Evidence, 'title' | 'explanation' | 'direction'>>;
+type Expression = VM['expression']['candidates'][number];
+type Profession = VM['profession']['candidates'][number];
+type TimingWindow = NonNullable<Axes['timing']['result']>['candidateWindows'][number];
+
+export interface CareerInsightsViewModel {
+  readonly outlook: {
+    readonly status: CareerAssessmentStatus;
+    readonly finalStatus?: Synthesis['finalStatus'];
+    readonly finalDirection?: Synthesis['finalDirection'];
+    readonly finalStrength?: Synthesis['finalStrength'];
+    readonly headline?: string;
+    readonly headlineSource?: VM['conclusion']['headlineSource'];
+    readonly confidence?: VM['conclusion']['confidence'];
+    readonly confidenceSource: 'C11_SYNTHESIS' | 'NATAL_PROMISE' | 'UNAVAILABLE';
+    readonly natal: Readonly<Pick<VM['promise'], 'strength' | 'confidence'>> &
+      Readonly<{ headline?: string }>;
+    readonly interpretationStates: VM['interpretationStates'];
+    readonly explanation?: Readonly<Pick<P4, 'availability' | 'summary' | 'overallExplanation' | 'limitations'>>;
+  };
+  readonly strengths: {
+    readonly factors: readonly Factor[];
+    readonly manifestations: VM['promise']['manifestations'];
+  };
+  readonly challenges: {
+    readonly factors: readonly Factor[];
+    readonly risk: Assessment<Pick<Axes['risk'], 'status' | 'result'>>;
+  };
+  readonly direction: {
+    readonly expression: Assessment<Pick<VM['expression'], 'status' | 'primaryStyle' | 'leadershipPotential' | 'secondaryTraits'>> &
+      Readonly<{ candidates: readonly Pick<Expression, 'expressionType' | 'qualificationStatus'>[] }>;
+    readonly d10: Assessment<VM['d10']>;
+    readonly professions: Assessment<Pick<VM['profession'], 'status' | 'available' | 'd10Status'>> &
+      Readonly<{
+        rankingStatus: VM['profession']['ranking']['status'];
+        candidates: readonly Pick<Profession, 'family' | 'd10Status'>[];
+      }>;
+    readonly pathways: Assessment<Pick<Pathway, 'status' | 'verdict' | 'statement' | 'limitations'>> &
+      Readonly<{
+        employmentStatus?: Pathway['employment']['status'];
+        independentStatus?: Pathway['independent']['status'];
+      }>;
+  };
+  readonly timing: {
+    readonly dasha: Assessment<Pick<VM['dasha'], 'status' | 'currentActivation' | 'currentPressure'>> &
+      Readonly<{ periods: readonly Pick<Period, 'level' | 'planet' | 'start' | 'end' | 'direction' | 'effect' | 'conditionAssessment'>[] }>;
+    readonly indicative: Assessment<Pick<Axes['timing'], 'status'>> &
+      Readonly<{ windows: readonly Pick<TimingWindow, 'level' | 'planet' | 'start' | 'end' | 'dated' | 'effect' | 'direction' | 'strength'>[] }>;
+    readonly events: Assessment<Pick<Timeline, 'status'>> &
+      Readonly<{ windows: readonly Pick<Timeline['genericWindows'][number], 'genericType' | 'status' | 'timing' | 'limitations'>[] }>;
+    readonly transit: Assessment<VM['transit']>;
+  };
+  /** Internal only; never passed into visible copy. */
+  readonly evidenceDiagnostics: VM['evidenceDiagnostics'];
+}
+export declare function selectCareerInsightsViewModel(
+  analysis: ProductAnalysis
+): CareerInsightsViewModel;
+```
+
+Selector uses selectCareerViewModel and existing experience predicates, plus direct read-only DTO fields where the existing VM loses source distinctions (notably finalStatus and raw natal headline). No modifications to either existing selector. Do not pass entire technical records into presentational cards; risk result above is internal and only assessment is visible. Source-native fields are retained for copy selection, not displayed as tokens. Source-specific emptyKey distinguishes absence, executed empty, qualification blocked and insufficient data.
+
+## 4. Assessment mapping
+
+ASSESSED = source result assessed, not positive. PARTIAL = explicitly partial or conditional coverage/qualification. UNAVAILABLE = absent, unavailable, insufficient or unresolved source. NOT_ASSESSED = explicitly not assessed/not applicable. This proposed display enum is not a unified canonical status, consistent with §5. Apply each row independently; no aggregate rollup. Unknown tokens map to UNAVAILABLE with neutral copy.
+
+| Owner / dimension | ASSESSED | PARTIAL | UNAVAILABLE | NOT_ASSESSED | Preserve separately |
+|---|---|---|---|---|---|
+| C11 verdict | SUPPORTED, CONDITIONALLY_SUPPORTED, MIXED, CHALLENGED | — | INSUFFICIENT_DATA or missing (distinct copy) | — | All five native verdicts; missing sixth display state; direction, strength, confidence, coverage |
+| C8 execution/qualification | executed with qualified candidates only | mixed qualified and other candidates | absent; executed empty; candidates with no qualified (distinct keys) | all candidates NOT_APPLICABLE | EXECUTED/ABSENT, COMPLETE/PARTIAL/INSUFFICIENT_DATA coverage, network result, individual QUALIFIED/CANDIDATE/UNRESOLVED/NOT_APPLICABLE |
+| C9 availability | AVAILABLE | PARTIAL, CONDITIONAL | UNAVAILABLE or absent | — | semantic SUPPORTIVE/CHALLENGING/NEUTRAL/MIXED/PARTIAL/UNAVAILABLE/INSUFFICIENT, effect ACTIVATES/PARTIALLY_ACTIVATES/CHALLENGES/DOES_NOT_ACTIVATE/UNKNOWN/INSUFFICIENT_DATA, hierarchy and FULL/PARTIAL/UNAVAILABLE condition |
+| C10 relationship | CONFIRMS, PARTIALLY_CONFIRMS, MODIFIES, CONFLICTS | — | UNAVAILABLE or absent | — | canonical REINFORCES/QUALIFIES/MODIFIES/CONFLICTS/PRESERVES/UNAVAILABLE are not a scale; product relationship retained |
+| B01 each axis | AVAILABLE | PARTIAL | UNAVAILABLE, INSUFFICIENT, BLOCKED (distinct copy) | NOT_APPLICABLE; sustainability NOT_ASSESSED | axis result, coverage COMPLETE/PARTIAL/INSUFFICIENT, confidence NOT_ASSESSED |
+| B04 analysis/ranking | COMPLETE + AVAILABLE ranking | PARTIAL analysis or ranking | absent, executed empty, D1 blocked, INSUFFICIENT_DATA, UNAVAILABLE ranking (distinct keys; use §4.2 precedence) | — | candidate list, analysis status, ranking status, D10 qualification |
+| B05 comparison | AVAILABLE | PARTIAL, UNRESOLVED (per §4.2 navigation) | UNAVAILABLE, INSUFFICIENT_DATA or absent | practical assessments NOT_ASSESSED | all seven verdicts, mode SUPPORTED_CANDIDATE/CONDITIONAL_CANDIDATE/NOT_IDENTIFIED; NO_MODE_CANDIDATE neutral |
+| B06 timeline | GENERIC_WINDOWS_ONLY with windows | PARTIAL | absent, no source windows, suppressed windows, UNAVAILABLE (distinct keys; §4.2 precedence) | specific taxonomy UNVALIDATED/release disabled, not an assessment | native status, GENERIC_CANDIDATE_WINDOW, timing type |
+| P4 explanation | AVAILABLE | PARTIAL | UNAVAILABLE, INSUFFICIENT or absent | — | source presence, coverage, claim status; no verdict |
+| Transit availability | AVAILABLE | PARTIAL, CONDITIONAL | UNAVAILABLE or absent | — | effect independent |
+
+C8 executed-empty is an executed source, not absent; the summary UNAVAILABLE means no displayable qualified result, not failure to execute. B04 candidates remain visible even when ranking unavailable. B05 NO_MODE_CANDIDATE is inconclusive, never unsuitable. B06 no windows is not no career activity. C9 per-period semantics do not resolve aggregate hierarchy. B01 timing is not B06 event qualification.
+
+## 5. Input-condition inventory
+
+Paths relative to career unless specified; VM refers to CareerViewModel. Each row defines the only authorized display behavior. Empty text uses localized keys, not raw source fallback.
+
+| Display field | Source | Owner | Render condition | Empty behavior |
+|---|---|---|---|---|
+| Outlook headline | synthesis.finalStatus; VM.conclusion.headlineSource/headline | C11 | finalStatus present; source headline only if C11 provenance and localized/safe | §5.2 missing conclusion label; never natal fallback |
+| Final direction/strength | synthesis.finalDirection/finalStrength | C11 | present with verdict | omit or not assessed |
+| Outlook confidence | synthesis.confidence; VM.conclusion.confidenceSource | C11 | C11 confidence present | confidence unavailable; natal confidence separately labelled |
+| Natal headline | promise.headline (raw DTO, not VM.promise.headline which can contain C11 copy) | C4–C8 | present and safely localized | omit |
+| Natal strength/confidence | VM.promise.strength/confidence | C4–C8 | independently present | not assessed |
+| Coverage note | VM.interpretationStates.coverageComplete; confidenceCompleteness | C11/D01 | known coverage; false alone does not distinguish absent/partial | coverage not established |
+| P4 explanation | VM.integratedInterpretation.summary/overallExplanation/availability | P4 | AVAILABLE or PARTIAL and safe validated text | explanation unavailable |
+| P4 limitations | integratedInterpretation.limitations | P4 | recognized localized limitation | generic limitation or omit unsafe text |
+| Strength titles/explanations | VM.evidence direction SUPPORT, title/explanation | evidence owners C4–C11 | first-wins occurrence projection; safe localized text | no supporting findings available, not weak |
+| Natal manifestations | VM.promise.manifestations | C4–C8 | recognized nonempty values | omit |
+| Challenge titles/explanations | VM.evidence direction CHALLENGE, title/explanation | evidence owners C4–C11 | same occurrence policy; no role-based inference | no challenging findings available, not risk-free |
+| Risk assessment | VM.analyticalAxes.risk.result.assessment/status | B01 | explicit assessed result | risk not established; no adverse claim |
+| C8 style/leadership/traits | VM.expression.primaryStyle/leadershipPotential/secondaryTraits | C8 | recognized values present | omit individual missing fields |
+| C8 candidate type/qualification | VM.expression.candidates | C8 | each supplied candidate, preserve qualification | absent vs executed-empty copy per §5.1 |
+| C8 assessment label | VM.expression.status/candidates and §4.2 | C8 | always | source unavailable, empty, or unqualified distinct |
+| D10 relationship/statement | VM.d10.relationship/statement | C10 | relationship available; statement safe | §5.1 D10 unavailable |
+| Profession family/D10 status | VM.profession.candidates | B04/C10 | each candidate, not ranked recommendation | absent vs no candidates vs blocked |
+| Profession assessment/ranking | VM.profession.status/available/ranking.status/diagnostics | B04 | always; §4.2 precedence | ranking not established; keep candidates |
+| Pathway verdict/status | VM.pathwayPotential.verdict/status | B05 | source present | comparison unavailable |
+| Employment/independent status | VM.pathwayPotential.employment.status/independent.status | B05 | source present | mode not assessed; NOT_IDENTIFIED is not unsuitable |
+| Pathway statement/limitations | VM.pathwayPotential.statement/limitations | B05 | recognized localized text; NO_MODE_CANDIDATE §5.1 | neutral comparison limitation |
+| Aggregate activation/pressure | VM.dasha.currentActivation/currentPressure/status | C9 | supplied recognized values | aggregate not established; do not derive from MD |
+| Period level/planet | VM.dasha.periods[].level/planet | C9 | supplied MD/AD/PD rows | period unavailable; no fabricated planet |
+| Period dates | VM.dasha.periods[].start/end | C9 | valid supplied ISO values; format only | date unavailable, never estimate |
+| Period direction/effect/condition | VM.dasha.periods[].direction/effect/conditionAssessment | C9 | independent supplied values | not assessed; missing evidence not nonactivation |
+| Indicative window level/planet/dates | VM.analyticalAxes.timing.result.candidateWindows | B01 | supplied window; dates only when dated and valid | no indicative window or undated |
+| Indicative effect/direction/strength | same window fields | B01 | supplied recognized values | not assessed |
+| B01 timing status | VM.analyticalAxes.timing.status | B01 | always | timing unavailable |
+| Generic window type/status/dates/limitations | VM.eventTimeline.genericWindows | B06 | supplied candidate; dates only DASHA_PERIOD_WINDOW | no generic windows vs suppressed vs unavailable |
+| B06 assessment | VM.eventTimeline.status/eventTimelineDiagnostics | B06 | always | distinct empty keys per §4.2 |
+| Transit effect/statement/status | VM.transit | transit | available or partial, safe copy | transit unavailable |
+| Section headings, assessment labels, navigation, accessibility, no-guarantee note | resource keys | i18n | always as applicable | localized generic fallback |
+
+No technical identifiers, counts of evidence as scores, rule diagnostics, taxonomy rows, or P4 headline are visible. Evidence diagnostics are retained unchanged internally. No standalone C5–C7 status, career suitability, numeric probability, guaranteed event, or sustainability assessment exists for these fields. No new source data is authorized. If safe bilingual source narrative is absent, use a localized structured label or omit narrative; do not fabricate a translation or claim. C9 canonical hierarchy status is not guaranteed on the legacy aggregate VM; use B01 activation resolutionStatus or P4 sourceStatus.c9 only when explicitly labelled as that source, otherwise omit hierarchy. Dasha date integrity remains a separate audit concern; this selector does not repair dates.
+
+## 6. Provenance
+
+Gate source headline on headlineSource === 'C11_SYNTHESIS' AND finalStatus present. When a canonical finalStatus exists without a source headline, use the existing §5.2 localized status headline. Never use VM.conclusion.statement as a C11-only explanation because it combines dimensions. integratedSynthesisAvailable alone is insufficient. confidenceSource is C11_SYNTHESIS only for supplied C11 confidence; otherwise UNAVAILABLE for the outlook. NATAL_PROMISE is permitted by the contract for explicitly labelled secondary context only, never an outlook confidence fallback. Existing VM currently exposes only C11_SYNTHESIS/NATAL_PROMISE; UNAVAILABLE is an Insights presentation extension, not a domain enum. Raw natal headline must be secondary and pass localization safety. P4 availability and source sufficiency do not determine C11 verdict or confidence. Preserve first-wins occurrence identity; never deduplicate by semantic identity in the selector.
+
+## 7. Localization
+
+Use career.ui.insights namespace in resources.ts, EN and HI parity. Proposed base copy (review wording before implementation):
+
+| Key suffix | EN | HI |
+|---|---|---|
+| outlook.title | Overall Outlook | समग्र करियर दृष्टिकोण |
+| strengths.title | Strengths | मजबूत पक्ष |
+| challenges.title | Challenges | चुनौतियाँ |
+| direction.title | Career Direction | करियर की दिशा |
+| timing.title | Timing | समय के संकेत |
+| status.assessed | Assessed | आकलित |
+| status.partial | Partially assessed | आंशिक आकलन |
+| status.unavailable | Unavailable | उपलब्ध नहीं |
+| status.notAssessed | Not assessed | आकलन नहीं किया गया |
+| empty.absent | Analysis unavailable | विश्लेषण उपलब्ध नहीं |
+| empty.executedNoCandidates | No candidates identified in this analysis | इस विश्लेषण में कोई उम्मीदवार नहीं मिला |
+| empty.qualificationBlocked | Candidates identified; qualification not established | उम्मीदवार मिले; योग्यता स्थापित नहीं हुई |
+| empty.insufficient | Insufficient evidence | अपर्याप्त साक्ष्य |
+| empty.support | No supporting findings available | सहायक निष्कर्ष उपलब्ध नहीं |
+| empty.challenge | No challenging findings available | चुनौती संबंधी निष्कर्ष उपलब्ध नहीं |
+| confidence.unavailable | Outlook confidence unavailable | दृष्टिकोण का विश्वास स्तर उपलब्ध नहीं |
+| confidence.high | High evidence confidence | साक्ष्य पर उच्च विश्वास |
+| confidence.medium | Medium evidence confidence | साक्ष्य पर मध्यम विश्वास |
+| confidence.low | Low evidence confidence | साक्ष्य पर कम विश्वास |
+| natal.label | Natal indications (not overall verdict) | जन्म कुंडली के संकेत (समग्र निष्कर्ष नहीं) |
+| candidate.label | Candidate, not a recommendation | उम्मीदवार, अनुशंसा नहीं |
+| candidate.unqualified | Qualification not established | योग्यता स्थापित नहीं |
+| limitation.noGuarantee | These are indications, not guaranteed events. | ये संकेत हैं, निश्चित घटनाएँ नहीं। |
+| limitation.explanationUnavailable | Explanation unavailable | व्याख्या उपलब्ध नहीं |
+| limitation.coverage | Evidence coverage not established | साक्ष्य की पूर्णता स्थापित नहीं |
+| timing.md | Mahadasha | महादशा |
+| timing.ad | Antardasha | अंतर्दशा |
+| timing.pd | Pratyantardasha | प्रत्यंतरदशा |
+| timing.undated | Dates unavailable | तिथियाँ उपलब्ध नहीं |
+| timing.indicative | Indicative timing | संभावित समय संकेत |
+| timing.generic | Generic candidate window | सामान्य संभावित समय अवधि |
+| navigation.details | Detailed Analysis | विस्तृत विश्लेषण |
+| navigation.technical | Technical Evidence | तकनीकी साक्ष्य |
+| navigation.aria | Career analysis layers | करियर विश्लेषण के स्तर |
+
+Reuse §5.1/§5.2 existing bilingual keys for source-specific empty and verdict copy. Every displayed native token (directions, strengths, qualification, planet, family, pathway verdict, effects, condition, window type, transit) must have an existing verified bilingual lookup or new bilingual key in PR-133; unknown values use neutral localized unavailable copy. Dynamic narrative without bilingual support is a gap, not permission to render English in Hindi. Dates use locale-aware formatting with unchanged instants. No hard-coded English in JSX, including aria-label, empty messages and navigation announcements.
+
+## 8. PR-133 acceptance
+
+- Review and approve this proposed contract and four display literals before coding. Implement pure selector and five-section skeleton with shared card/status/empty/limitation components. No changes to domain, existing selectors, or canonical DTOs.
+- Unit-test every row of §§4–5 including all six C11 display states, missing C11 with natal fallback, missing/partial P4, all confidence provenance, C8 absent/empty/unqualified/mixed, C10 unavailable vs conflicts, B04 absent/blocked/empty/unranked/partial/ranked, B05 no mode vs unresolved vs dual, C9 aggregate unknown with supportive MD, B01 timing with zero B06 windows, B06 suppressed vs absent, occurrence duplicate vs semantic identity, missing dates, unknown tokens.
+- Test section order, one verdict headline, P4 subordinate explanation, neutral empty states, EN/HI parity and rendering, no technical IDs or raw enum tokens, accessible layer links and focus. Preserve existing Detailed Analysis and Technical Evidence components and actions; update only Insights-specific regression expectations.
+- Use existing canonical production/golden fixtures and testHelpers; synthetic variants must be labelled as projection-only. No mutation, recomputation or new domain reasoning.
+- Run npx vitest run src/product src/components/career src/pages, npx tsc --noEmit, npm run lint; report actual counts, failures and CI status. Documentation commit itself requests tsc/lint; do not claim success without execution.
+- Unresolved review gaps: original review-thread interface and exact enum literals unavailable; this proposal is source-derived. Bilingual narrative availability must be verified in implementation. Canonical date integrity is not resolved by this spec.
