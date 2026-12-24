@@ -45,6 +45,19 @@ const makeDiagnostic = (
   conflictingFields
 });
 
+const explorerCard = (id: string): HTMLElement | null =>
+  document.querySelector<HTMLElement>(`[data-evidence-explorer-item="${id}"]`);
+
+const expectExplorerCard = (id: string): HTMLElement => {
+  const card = explorerCard(id);
+  if (!card) throw new Error(`Explorer card ${id} not rendered`);
+  return card;
+};
+
+const expectNoExplorerCard = (id: string) => {
+  expect(explorerCard(id)).toBeNull();
+};
+
 const explorerEvidence: CareerEvidenceViewModel[] = [
   makeEvidence('ev_c9', {
     direction: 'CHALLENGE',
@@ -88,22 +101,33 @@ describe('Career evidence explorer helpers', () => {
   it('derives stage buckets from existing technical.source provenance only', () => {
     expect(deriveEvidenceStage('C4_STRUCTURAL_REASONING')).toBe('C4_C7');
     expect(deriveEvidenceStage('C7')).toBe('C4_C7');
+    // Literal producer source strings: canonicalCareerEvidenceMapper natal layer,
+    // careerDashaLinkage context evidence ('C8'), careerDashaIntegration canonical
+    // evidence ('C9_DASHA'), careerD10Integration canonical evidence ('C10_D10'),
+    // C11 synthesis reasoningVersion, and B-series presentation layers.
     expect(deriveEvidenceStage('C8')).toBe('C8');
     expect(deriveEvidenceStage('C9_DASHA')).toBe('C9');
     expect(deriveEvidenceStage('C10_D10')).toBe('C10');
     expect(deriveEvidenceStage('C10_D10_NATAL_PROMISE_CHECK')).toBe('C10');
     expect(deriveEvidenceStage('C11')).toBe('C11');
+    expect(deriveEvidenceStage('B01-AXIS-PROJECTION-v1')).toBe('B01');
     expect(deriveEvidenceStage('B01_NATAL_RISK_AND_LINKED_CHALLENGE_ACTIVATION')).toBe('B01');
     expect(deriveEvidenceStage('B02_NATAL_PROMISE_AND_LINKED_ACTIVATION')).toBe('B02');
+    expect(deriveEvidenceStage('B02-OUTCOME-QUALIFICATION-01')).toBe('B02');
+    expect(deriveEvidenceStage('B04-PROFESSION-RANKING-v1')).toBe('B04');
     expect(deriveEvidenceStage('B04')).toBe('B04');
     expect(deriveEvidenceStage('B05-DUAL-POTENTIAL-v1')).toBe('B05');
     expect(deriveEvidenceStage('B06-EVENT-SPECIFIC-TIMELINE-v1')).toBe('B06');
+    expect(deriveEvidenceStage('B06')).toBe('B06');
+    // Non-stage provenance literals emitted onto DomainEvidence.source stay in OTHER.
     expect(deriveEvidenceStage('D1')).toBe('OTHER');
     expect(deriveEvidenceStage('D10')).toBe('OTHER');
     expect(deriveEvidenceStage('DASHA')).toBe('OTHER');
     expect(deriveEvidenceStage('TRANSIT')).toBe('OTHER');
     expect(deriveEvidenceStage('CAREER_ENGINE')).toBe('OTHER');
+    expect(deriveEvidenceStage('USER_REPORTED')).toBe('OTHER');
     expect(deriveEvidenceStage(undefined)).toBe('OTHER');
+    expect(deriveEvidenceStage('')).toBe('OTHER');
   });
 });
 
@@ -120,8 +144,8 @@ describe('CareerEvidenceSection surviving projection qualifier', () => {
       <CareerEvidenceSection evidence={evidence} evidenceDiagnostics={diagnostics} />
     );
 
-    const conflictedArticle = screen.getAllByText('Evidence ev_conflict')[0].closest('article');
-    const cleanArticle = screen.getAllByText('Evidence ev_clean')[0].closest('article');
+    const conflictedArticle = screen.getByText('Evidence ev_conflict').closest('article');
+    const cleanArticle = screen.getByText('Evidence ev_clean').closest('article');
     expect(conflictedArticle).not.toBeNull();
     expect(cleanArticle).not.toBeNull();
 
@@ -180,9 +204,9 @@ describe('CareerTechnicalEvidenceExplorer', () => {
     expect(c47Tab).toHaveAttribute('aria-selected', 'false');
     const c9Tab = screen.getByRole('tab', { name: /C9/ });
     expect(c9Tab).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByText('Evidence ev_c9')).toBeInTheDocument();
-    expect(screen.queryByText('Evidence ev_c10')).not.toBeInTheDocument();
-    expect(screen.queryByText('Evidence ev_unstaged')).not.toBeInTheDocument();
+    expectExplorerCard('ev_c9');
+    expectNoExplorerCard('ev_c10');
+    expectNoExplorerCard('ev_unstaged');
   });
 
   it('searches by evidence ID, occurrence ID, and rule ID', () => {
@@ -190,16 +214,16 @@ describe('CareerTechnicalEvidenceExplorer', () => {
     const search = screen.getByLabelText('Search evidence');
 
     fireEvent.change(search, { target: { value: 'ev_b02' } });
-    expect(screen.getByText('Evidence ev_b02')).toBeInTheDocument();
-    expect(screen.queryByText('Evidence ev_c9')).not.toBeInTheDocument();
+    expectExplorerCard('ev_b02');
+    expectNoExplorerCard('ev_c9');
 
     fireEvent.change(search, { target: { value: 'occ_c10_beta' } });
-    expect(screen.getByText('Evidence ev_c10')).toBeInTheDocument();
-    expect(screen.queryByText('Evidence ev_b02')).not.toBeInTheDocument();
+    expectExplorerCard('ev_c10');
+    expectNoExplorerCard('ev_b02');
 
     fireEvent.change(search, { target: { value: 'rule_c9_a' } });
-    expect(screen.getByText('Evidence ev_c9')).toBeInTheDocument();
-    expect(screen.queryByText('Evidence ev_c10')).not.toBeInTheDocument();
+    expectExplorerCard('ev_c9');
+    expectNoExplorerCard('ev_c10');
 
     fireEvent.change(search, { target: { value: 'no-such-id' } });
     expect(screen.getByText('No evidence records match the current stage, search, or filters.')).toBeInTheDocument();
@@ -209,15 +233,15 @@ describe('CareerTechnicalEvidenceExplorer', () => {
     render(<CareerTechnicalEvidenceExplorer evidence={explorerEvidence} />);
 
     fireEvent.change(screen.getByLabelText('Direction'), { target: { value: 'CHALLENGE' } });
-    expect(screen.getByText('Evidence ev_c9')).toBeInTheDocument();
-    expect(screen.queryByText('Evidence ev_c10')).not.toBeInTheDocument();
+    expectExplorerCard('ev_c9');
+    expectNoExplorerCard('ev_c10');
 
     fireEvent.change(screen.getByLabelText('Direction'), { target: { value: 'ALL' } });
     fireEvent.change(screen.getByLabelText('Role'), { target: { value: 'MODIFIER' } });
-    expect(screen.getByText('Evidence ev_b02')).toBeInTheDocument();
-    expect(screen.queryByText('Evidence ev_c9')).not.toBeInTheDocument();
-    expect(screen.queryByText('Evidence ev_c10')).not.toBeInTheDocument();
-    expect(screen.queryByText('Evidence ev_unstaged')).not.toBeInTheDocument();
+    expectExplorerCard('ev_b02');
+    expectNoExplorerCard('ev_c9');
+    expectNoExplorerCard('ev_c10');
+    expectNoExplorerCard('ev_unstaged');
   });
 
   it('lists conflicted records distinctly in the diagnostic filter view', () => {
@@ -229,13 +253,12 @@ describe('CareerTechnicalEvidenceExplorer', () => {
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-pressed', 'true');
 
-    expect(screen.getByText('Evidence ev_c9')).toBeInTheDocument();
-    expect(screen.queryByText('Evidence ev_c10')).not.toBeInTheDocument();
-    expect(screen.queryByText('Evidence ev_b02')).not.toBeInTheDocument();
-    expect(screen.queryByText('Evidence ev_unstaged')).not.toBeInTheDocument();
+    expectExplorerCard('ev_c9');
+    expectNoExplorerCard('ev_c10');
+    expectNoExplorerCard('ev_b02');
+    expectNoExplorerCard('ev_unstaged');
 
-    const conflictedCard = screen.getByText('Evidence ev_c9').closest('article');
-    expect(conflictedCard).not.toBeNull();
+    const conflictedCard = expectExplorerCard('ev_c9');
     expect(conflictedCard).toHaveAttribute('data-evidence-conflict', 'true');
     // Semantic (non-color-only) conflict state for screen readers.
     expect(within(conflictedCard as HTMLElement).getByText(/Conflicting producer fields/)).toBeInTheDocument();
@@ -264,5 +287,95 @@ describe('CareerTechnicalEvidenceExplorer', () => {
     expect(idCode.className).toContain('break-all');
     expect(within(card).getByText('RULE_C9_A', { selector: 'code' }).className).toContain('break-all');
     expect(within(card).getByText('occ_c9_alpha', { selector: 'code' }).className).toContain('break-all');
+  });
+
+  it('labels role/direction badges as a surviving projection only on conflicted explorer cards', () => {
+    const diagnostics = [makeDiagnostic('ev_c9', ['ruleId'])];
+    render(<CareerTechnicalEvidenceExplorer evidence={explorerEvidence} evidenceDiagnostics={diagnostics} />);
+
+    const conflictedCard = expectExplorerCard('ev_c9');
+    const cleanCard = expectExplorerCard('ev_c10');
+    expect(within(conflictedCard).getByText('Surviving projection')).toBeInTheDocument();
+    expect(within(cleanCard).queryByText('Surviving projection')).not.toBeInTheDocument();
+  });
+
+  it('keeps the raw technical.source string inspectable via the overview Technical evidence details', () => {
+    render(<CareerEvidenceSection evidence={explorerEvidence} />);
+
+    // The explorer card centers on stage/identifiers/diagnostics; the raw source
+    // remains available once per record in the narrative overview card.
+    const narrativeDetails = screen.getAllByText('Technical evidence details');
+    expect(narrativeDetails).toHaveLength(explorerEvidence.length);
+    const firstDetails = narrativeDetails[0].closest('details') as HTMLElement;
+    fireEvent.click(narrativeDetails[0]);
+    expect(within(firstDetails).getByText('C9_DASHA')).toBeInTheDocument();
+    const lastDetails = narrativeDetails[narrativeDetails.length - 1].closest('details') as HTMLElement;
+    fireEvent.click(narrativeDetails[narrativeDetails.length - 1]);
+    expect(within(lastDetails).getByText('CAREER_ENGINE')).toBeInTheDocument();
+  });
+
+  it('shows a localized failure state when clipboard writeText rejects', async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error('denied'));
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true
+    });
+
+    render(<CareerTechnicalEvidenceExplorer evidence={explorerEvidence} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Copy ev_c9 to clipboard' }));
+    await vi.waitFor(() =>
+      expect(screen.getAllByText('Copy failed').length).toBeGreaterThan(0)
+    );
+    expect(screen.queryByText('Copied')).not.toBeInTheDocument();
+  });
+
+  it('shows a localized failure state when the clipboard API is unavailable', async () => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: undefined,
+      configurable: true
+    });
+
+    render(<CareerTechnicalEvidenceExplorer evidence={explorerEvidence} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Copy ev_c9 to clipboard' }));
+    await vi.waitFor(() =>
+      expect(screen.getAllByText('Copy failed').length).toBeGreaterThan(0)
+    );
+  });
+
+  it('groups unknown or unstaged provenance under the OTHER stage bucket', () => {
+    render(<CareerTechnicalEvidenceExplorer evidence={explorerEvidence} />);
+
+    const otherTab = screen.getByRole('tab', { name: /Other \/ unstaged provenance/ });
+    expect(otherTab).toHaveTextContent('1');
+    fireEvent.click(otherTab);
+
+    expect(otherTab).toHaveAttribute('aria-selected', 'true');
+    const card = expectExplorerCard('ev_unstaged');
+    expect(within(card).getByText('Other / unstaged provenance')).toBeInTheDocument();
+    // The raw source string remains visible inside Technical evidence details.
+    expect(within(card).queryByText('Technical evidence details')).not.toBeInTheDocument();
+    expectNoExplorerCard('ev_c9');
+    expectNoExplorerCard('ev_c10');
+    expectNoExplorerCard('ev_b02');
+  });
+
+  it('renders the empty state for an empty evidence array', () => {
+    render(<CareerTechnicalEvidenceExplorer evidence={[]} />);
+
+    expect(screen.getByText('0 matching evidence records')).toBeInTheDocument();
+    expect(screen.getByText('No evidence records match the current stage, search, or filters.')).toBeInTheDocument();
+    expect(document.querySelectorAll('[data-evidence-explorer-item]')).toHaveLength(0);
+  });
+
+  it('shows no results when the conflicts-only filter has zero diagnostics', () => {
+    render(<CareerTechnicalEvidenceExplorer evidence={explorerEvidence} evidenceDiagnostics={[]} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Conflicted records only' }));
+
+    expect(screen.getByText('0 matching evidence records')).toBeInTheDocument();
+    expect(screen.getByText('No evidence records match the current stage, search, or filters.')).toBeInTheDocument();
+    expect(document.querySelectorAll('[data-evidence-explorer-item]')).toHaveLength(0);
   });
 });

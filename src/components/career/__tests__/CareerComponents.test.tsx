@@ -924,14 +924,15 @@ describe('Career Section Components Suite (P-UI-04)', () => {
       );
 
       expect(screen.getByText('Evidential Reasoning Provenance')).toBeInTheDocument();
-      // The technical explorer repeats badges/IDs; scope assertions to the narrative card.
-      const narrativeCard = screen.getAllByText('10th Lord Exaltation')[0].closest('article') as HTMLElement;
+      expect(screen.getByText('10th Lord Exaltation')).toBeInTheDocument();
+      // Role/direction badges also render in the technical explorer; scope to the narrative card.
+      const narrativeCard = screen.getByText('10th Lord Exaltation').closest('article') as HTMLElement;
       expect(narrativeCard).not.toBeNull();
       expect(within(narrativeCard).getByText('Main factor')).toBeInTheDocument();
       expect(within(narrativeCard).getByText('Supportive')).toBeInTheDocument();
       expect(within(narrativeCard).getByText('Chart analysis')).toBeInTheDocument();
 
-      const technicalSummary = within(narrativeCard).getByText('Technical evidence details');
+      const technicalSummary = screen.getByText('Technical evidence details');
       const technicalDetails = technicalSummary.closest('details');
       if (!technicalDetails) {
         throw new Error('Technical evidence disclosure is not rendered as a details section');
@@ -1046,10 +1047,9 @@ describe('Career Section Components Suite (P-UI-04)', () => {
       expect(conflictedArticles).toHaveLength(2);
 
       // Each record shows its own diagnostic code and exact conflicting fields.
-      // The technical explorer repeats titles; the narrative card renders first.
-      const articleA = screen.getAllByText('Evidence ev_conflict_a')[0].closest('article');
-      const articleB = screen.getAllByText('Evidence ev_conflict_b')[0].closest('article');
-      const articleClean = screen.getAllByText('Evidence ev_clean')[0].closest('article');
+      const articleA = screen.getByText('Evidence ev_conflict_a').closest('article');
+      const articleB = screen.getByText('Evidence ev_conflict_b').closest('article');
+      const articleClean = screen.getByText('Evidence ev_clean').closest('article');
       expect(articleA).not.toBeNull();
       expect(articleB).not.toBeNull();
       expect(articleClean).not.toBeNull();
@@ -1077,7 +1077,7 @@ describe('Career Section Components Suite (P-UI-04)', () => {
       expect(screen.getByText('ruleId, direction')).toBeInTheDocument();
       expect(screen.getByText('ev_missing')).toBeInTheDocument();
       // The rendered record itself stays unmarked.
-      expect(screen.getAllByText('Evidence ev_clean')[0]?.closest('article')).not.toBeNull();
+      expect(screen.getByText('Evidence ev_clean')?.closest('article')).not.toBeNull();
       expect(document.querySelectorAll('[data-evidence-conflict="true"]')).toHaveLength(0);
     });
 
@@ -1091,8 +1091,8 @@ describe('Career Section Components Suite (P-UI-04)', () => {
       expect(container.querySelectorAll('[data-evidence-conflict]')).toHaveLength(0);
       expect(screen.queryByText('Producer identity conflict')).not.toBeInTheDocument();
       expect(screen.queryByText('CAREER_EVIDENCE_IDENTITY_CONFLICT')).not.toBeInTheDocument();
-      expect(screen.getAllByText('Evidence ev_clean_a').length).toBeGreaterThanOrEqual(1);
-      expect(screen.getAllByText('Evidence ev_clean_b').length).toBeGreaterThanOrEqual(1);
+      expect(screen.getByText('Evidence ev_clean_a')).toBeInTheDocument();
+      expect(screen.getByText('Evidence ev_clean_b')).toBeInTheDocument();
     });
   });
 
