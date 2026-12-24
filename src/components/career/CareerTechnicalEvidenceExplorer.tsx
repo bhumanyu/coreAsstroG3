@@ -13,7 +13,6 @@ import {
   type CareerEvidenceExplorerStage
 } from './careerEvidenceExplorer';
 import { resolveUserFacingCopy } from '../../product/life-analysis/userFacingInterpretation';
-import { TechnicalEvidenceDetails } from '../reasoning/TechnicalEvidenceDetails';
 
 export interface CareerTechnicalEvidenceExplorerProps {
   readonly evidence: readonly CareerEvidenceViewModel[];
@@ -49,6 +48,7 @@ export const CareerTechnicalEvidenceExplorer: React.FC<CareerTechnicalEvidenceEx
   const [role, setRole] = useState<'ALL' | ProductEvidenceRole>('ALL');
   const [conflictsOnly, setConflictsOnly] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copyFailedId, setCopyFailedId] = useState<string | null>(null);
 
   const tabRefs = useRef<Partial<Record<StageSelection, HTMLButtonElement | null>>>({});
 
@@ -124,11 +124,18 @@ export const CareerTechnicalEvidenceExplorer: React.FC<CareerTechnicalEvidenceEx
 
   const copyValue = async (value: string, key: string) => {
     try {
-      await navigator.clipboard?.writeText(value);
+      if (!navigator.clipboard?.writeText) {
+        throw new Error('Clipboard API unavailable');
+      }
+      await navigator.clipboard.writeText(value);
       setCopiedId(key);
+      setCopyFailedId(null);
       window.setTimeout(() => setCopiedId(current => (current === key ? null : current)), 1500);
     } catch {
-      // Clipboard unavailable (e.g. insecure context); the full ID stays visible.
+      // Clipboard rejected or unavailable (e.g. insecure context); the full ID stays visible.
+      setCopyFailedId(key);
+      setCopiedId(null);
+      window.setTimeout(() => setCopyFailedId(current => (current === key ? null : current)), 1500);
     }
   };
 
@@ -148,6 +155,11 @@ export const CareerTechnicalEvidenceExplorer: React.FC<CareerTechnicalEvidenceEx
             : <Copy className="w-3 h-3" aria-hidden="true" />}
           <span>{copiedId === copyKey ? t('ui.evidence.explorer.copiedLabel') : t('ui.evidence.explorer.copyLabel')}</span>
         </button>
+        {copyFailedId === copyKey && (
+          <span role="status" className="text-[10px] font-medium text-rose-400">
+            {t('ui.evidence.explorer.copyFailedLabel')}
+          </span>
+        )}
       </dd>
     </div>
   );
@@ -168,12 +180,30 @@ export const CareerTechnicalEvidenceExplorer: React.FC<CareerTechnicalEvidenceEx
           <span className="rounded border border-ca-border/80 bg-ca-surface-raised/60 px-1.5 py-0.5 font-mono-code text-[10px] font-semibold text-ca-text-muted">
             {stageLabel(itemStage)}
           </span>
-          <span className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${getEvidenceRoleBadgeClass(item.role)}`}>
-            {copy.evidenceRoleLabels[item.role] ?? copy.unknownEvidenceRoleLabel}
-          </span>
-          <span className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${getDirectionBadgeClass(item.direction)}`}>
-            {copy.evidenceDirectionLabels[item.direction] ?? copy.unknownEvidenceDirectionLabel}
-          </span>
+          {conflicted ? (
+            <span className="flex flex-col items-start gap-0.5">
+              <span className="text-[9px] font-medium uppercase tracking-wide text-amber-300/90">
+                {t('ui.evidence.survivingProjectionLabel')}
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${getEvidenceRoleBadgeClass(item.role)}`}>
+                  {copy.evidenceRoleLabels[item.role] ?? copy.unknownEvidenceRoleLabel}
+                </span>
+                <span className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${getDirectionBadgeClass(item.direction)}`}>
+                  {copy.evidenceDirectionLabels[item.direction] ?? copy.unknownEvidenceDirectionLabel}
+                </span>
+              </span>
+            </span>
+          ) : (
+            <>
+              <span className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${getEvidenceRoleBadgeClass(item.role)}`}>
+                {copy.evidenceRoleLabels[item.role] ?? copy.unknownEvidenceRoleLabel}
+              </span>
+              <span className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${getDirectionBadgeClass(item.direction)}`}>
+                {copy.evidenceDirectionLabels[item.direction] ?? copy.unknownEvidenceDirectionLabel}
+              </span>
+            </>
+          )}
           {conflicted && (
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold border bg-amber-950/60 border-amber-800/80 text-amber-300">
               <AlertTriangle className="w-3 h-3" aria-hidden="true" />
@@ -186,7 +216,6 @@ export const CareerTechnicalEvidenceExplorer: React.FC<CareerTechnicalEvidenceEx
             </span>
           )}
         </div>
-        <h4 className="min-w-0 break-words text-sm font-medium text-ca-text">{item.title}</h4>
         {conflicted && (
           <div className="rounded-md border border-amber-500/40 bg-amber-500/10 p-2">
             <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-[11px]">
@@ -221,7 +250,6 @@ export const CareerTechnicalEvidenceExplorer: React.FC<CareerTechnicalEvidenceEx
               `${item.id}-rule-id`
             )}
         </dl>
-        <TechnicalEvidenceDetails evidence={item} />
       </article>
     );
   };
