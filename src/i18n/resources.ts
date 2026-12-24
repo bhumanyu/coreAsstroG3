@@ -3755,7 +3755,8 @@ export const resources = {
       }
     },
     career: {
-      insights:     verdict: { stronglySupported: 'मज़बूत समर्थन', supported: 'समर्थित', conditionallySupported: 'शर्तों के साथ समर्थित', mixed: 'मिश्रित संकेत', challenged: 'चुनौतीपूर्ण संकेत', insufficient: 'पर्याप्त जानकारी नहीं', unavailable: 'करियर का समग्र निष्कर्ष अभी उपलब्ध नहीं है' },
+      insights: {
+        verdict: { stronglySupported: 'मज़बूत समर्थन', supported: 'समर्थित', conditionallySupported: 'शर्तों के साथ समर्थित', mixed: 'मिश्रित संकेत', challenged: 'चुनौतीपूर्ण संकेत', insufficient: 'पर्याप्त जानकारी नहीं', unavailable: 'करियर का समग्र निष्कर्ष अभी उपलब्ध नहीं है' },
         outlook: { title: 'आपका करियर दृष्टिकोण', c11Owned: 'यह करियर आकलन का समेकित निष्कर्ष है।', noVerdict: 'अंतिम समेकित करियर निष्कर्ष अभी उपलब्ध नहीं है।', confidence: 'विश्वास स्तर', direction: 'समग्र दिशा', strength: 'समग्र मजबूती', natalContext: 'जन्मकुंडली का करियर आधार', natalStrength: 'जन्मकुंडली की मजबूती', explanation: 'इसका अर्थ', coverageComplete: 'आवश्यक करियर आकलन पूरा है।', coverageNotComplete: 'करियर आकलन के कुछ आवश्यक हिस्से अधूरे या अनुपलब्ध हैं।' },
         strengths: { title: 'आपकी खूबियाँ', empty: 'इस आकलन में कोई पात्र सहायक निष्कर्ष उपलब्ध नहीं है।', natalManifestations: 'जन्मकुंडली में दिखाई देने वाले संकेत' },
         challenges: { title: 'ध्यान देने योग्य चुनौतियाँ', empty: 'कोई पात्र चुनौतीपूर्ण निष्कर्ष उपलब्ध नहीं है। इसका अर्थ यह नहीं कि जोखिम नहीं है।', risk: 'अलग करियर जोखिम आकलन', riskValue: 'आकलन: {{value}}', riskUnavailable: 'अलग जोखिम आकलन उपलब्ध नहीं है।', riskBoundary: 'जोखिम अलग से बताया गया है; अनुपलब्ध साक्ष्य से जोखिम नहीं माना गया है।' },
