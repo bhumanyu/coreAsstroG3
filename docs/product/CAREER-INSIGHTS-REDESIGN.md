@@ -11,12 +11,50 @@ Present a readable career overview without a second reasoning engine. C11 alone 
 ## 2. Five sections
 
 1. Overall Outlook: C11 verdict, final direction/strength, confidence, labelled natal strength/headline and confidence when available, P4 explanation and limitations, completeness note.
-2. Strengths: existing SUPPORT evidence titles and safe explanations, separately labelled natal manifestations. No inferred strengths from missing challenge evidence.
-3. Challenges: existing CHALLENGE evidence titles and safe explanations, B01 risk assessment and limitations. No adverse inference from incomplete sources, nonactivation or unavailable D10.
+2. Strengths: eligible SUPPORT evidence titles and safe explanations (see §2.1), separately labelled natal manifestations. No inferred strengths from missing challenge evidence.
+3. Challenges: eligible CHALLENGE evidence titles and safe explanations (see §2.1), B01 risk assessment and limitations. No adverse inference from incomplete sources, nonactivation or unavailable D10.
 4. Career Direction: C8 style/leadership/traits and expression candidates with qualification; C10 relationship; B04 candidate families and independent ranking availability; B05 comparison and per-mode candidate status. No career recommendation or suitability inference.
 5. Timing: C9 aggregate activation and pressure, MD/AD/PD planet/date/effect/direction/condition; B01 indicative timing windows and B06 generic candidate windows separately; transit context; no specific event prediction.
 
 Remove Journey from Insights; retain accessible layer tabs and compact links to Detailed Analysis and Technical Evidence. P4 is a subordinate explanation slot, not a sixth section.
+
+### 2.1 Strengths and Challenges eligibility
+
+Evaluate in the following order, short-circuiting at the first match. Eligibility is presentation-only and does not modify canonical evidence.
+
+| Priority | Predicate | Eligibility |
+|---|---|---|
+| 1 | Occurrence ID appears in evidenceDiagnostics with CAREER_EVIDENCE_IDENTITY_CONFLICT | SUPPRESSED |
+| 2 | Explicit sourcePresent flag for the record's verified owning source is false | SUPPRESSED |
+| 3 | Applicable conditionAssessment is UNAVAILABLE | SUPPRESSED |
+| 4 | Applicable conditionAssessment is PARTIAL | PARTIAL |
+| 5 | Applicable conditionAssessment is FULL | DISPLAYABLE |
+| 6 | Condition assessment is not applicable by the source contract | DISPLAYABLE |
+| 7 | Applicable conditionAssessment is missing or malformed | SUPPRESSED |
+
+An absent P4 projection or unmapped source flag is not an explicit false flag. Only use a verified source-owner mapping; do not guess from free-text source names. Unknown condition applicability must fail closed (SUPPRESSED), not be treated as not applicable.
+
+#### Type-level applicability and source boundaries
+
+The source types on this branch establish the following distinctions:
+
+| Category | Real interface/path | Applicability |
+|---|---|---|
+| Ordinary canonical evidence occurrence | ProductEvidence; CareerViewModel.evidence[number] (UserFacingEvidence) | Neither interface exposes conditionAssessment. For ordinary non-condition-dependent findings, assessment is not applicable by contract. This does not authorize condition-dependent claims. |
+| C9 period-condition finding | CareerDashaPeriodViewModel.conditionAssessment; ProductAnalysis.career.activation.dasha.periods[].conditionAssessment | Applicable to period-condition findings; optional field is FULL/PARTIAL/UNAVAILABLE. Link through exact period evidenceIds, never planet-name matching. Missing field or unresolved required linkage is SUPPRESSED. |
+| Pattern participant condition finding | ProductCareerPatternQualificationParticipant.conditionAssessment, sourceCondition and condition; VM.profession.patternQualifications[].participants[] | Applicable to participant-condition findings; assessment and sourceCondition are optional source fields. Missing assessment or unresolved participant linkage is SUPPRESSED. |
+| B01 activation condition finding | ProductCareerAnalyticalAxes.activation.result.conditionAssessment | Applicable to aggregate activation-condition findings only; not a substitute for individual C9 or participant assessment. |
+| Other source summaries (C8 candidates, C10 relationship, B04 ranking, B05 comparison, B06 windows, P4 narrative) | Corresponding source-native DTOs | Not condition assessments themselves; retain their own statuses. Do not convert qualification, availability or coverage into conditionAssessment. |
+
+ProductEvidence does not carry a universal condition-applicability discriminator or participant-to-occurrence link. Pattern qualification participants do not expose an occurrence ID in their interface. Therefore a condition-dependent factor without verified canonical linkage cannot be safely displayed; record this as a projection gap, suppress that factor, and leave the canonical DTO unchanged. Do not infer applicability solely from whether an optional field is present. Where multiple applicable linked assessments are required, evaluate each and retain the most restrictive eligibility (SUPPRESSED before PARTIAL before DISPLAYABLE); never select the most favorable assessment.
+
+#### Separate adverse-finding presentation gate
+
+In addition to eligibility, the component must permit naming a participant as adverse only if that participant's conditionAssessment is FULL and its assessed condition is WEAK or AFFLICTED, consistent with the architecture's pattern-qualification policy. This gate is independent of record eligibility. SUPPRESSED records never render. PARTIAL records render as qualified, neutral findings with a partial-assessment limitation, but never name a participant as adverse, even when the supplied condition is WEAK or AFFLICTED. Missing/malformed participant assessment or condition fails the naming gate. Do not reuse an unsafe title or explanation that indirectly names the adverse participant; use neutral localized copy instead.
+
+#### Occurrence and risk handling
+
+Preserve first-wins occurrence deduplication from CareerViewModel; a conflict suppresses the surviving occurrence as well. Distinct occurrence IDs remain distinct even when semantic identity is shared. SUPPORT and CHALLENGE route to their respective sections; MIXED, NEUTRAL and unknown directions must not be split or recast as strengths or challenges. Mixed findings remain available in Detailed Analysis. B01 risk is a separate aggregate assessment, not an additional adverse occurrence: do not repeat a linked adverse evidence finding as a second card or add its count to evidence counts. Keep the aggregate risk label distinct and do not derive new risk from filtered findings.
 
 ## 3. Proposed TypeScript contract
 
@@ -46,7 +84,21 @@ type Assessment<T> = Readonly<{
   navigationIndicator?: CareerExperienceNavigationIndicator;
   emptyKey?: string;
 }>;
-type Factor = Readonly<Pick<Evidence, 'title' | 'explanation' | 'direction'>>;
+type ConditionApplicability =
+  | Readonly<{ applicable: false }>
+  | Readonly<{ applicable: true; conditionAssessment?: unknown }>;
+
+export type CareerInsightFactor = Readonly<
+  Pick<Evidence, 'title' | 'explanation' | 'direction'> & {
+    source: Evidence['technical']['source'];
+    eligibility: 'DISPLAYABLE' | 'PARTIAL' | 'SUPPRESSED';
+  }
+>;
+
+// ConditionApplicability is an internal selector input, not a canonical DTO.
+// Unknown applicability must be suppressed before constructing this input.
+// Only recognized source assessments may pass the eligibility predicate.
+// Participant naming permission is a separate presentation gate.
 type Expression = VM['expression']['candidates'][number];
 type Profession = VM['profession']['candidates'][number];
 type TimingWindow = NonNullable<Axes['timing']['result']>['candidateWindows'][number];
@@ -67,11 +119,11 @@ export interface CareerInsightsViewModel {
     readonly explanation?: Readonly<Pick<P4, 'availability' | 'summary' | 'overallExplanation' | 'limitations'>>;
   };
   readonly strengths: {
-    readonly factors: readonly Factor[];
+    readonly factors: readonly CareerInsightFactor[];
     readonly manifestations: VM['promise']['manifestations'];
   };
   readonly challenges: {
-    readonly factors: readonly Factor[];
+    readonly factors: readonly CareerInsightFactor[];
     readonly risk: Assessment<Pick<Axes['risk'], 'status' | 'result'>>;
   };
   readonly direction: {
@@ -141,9 +193,9 @@ Paths relative to career unless specified; VM refers to CareerViewModel. Each ro
 | Coverage note | VM.interpretationStates.coverageComplete; confidenceCompleteness | C11/D01 | known coverage; false alone does not distinguish absent/partial | coverage not established |
 | P4 explanation | VM.integratedInterpretation.summary/overallExplanation/availability | P4 | AVAILABLE or PARTIAL and safe validated text | explanation unavailable |
 | P4 limitations | integratedInterpretation.limitations | P4 | recognized localized limitation | generic limitation or omit unsafe text |
-| Strength titles/explanations | VM.evidence direction SUPPORT, title/explanation | evidence owners C4–C11 | first-wins occurrence projection; safe localized text | no supporting findings available, not weak |
+| Strength titles/explanations | VM.evidence direction SUPPORT, title/explanation | evidence owners C4–C11 | §2.1 eligibility; DISPLAYABLE or PARTIAL; safe localized text | no supporting findings available, not weak |
 | Natal manifestations | VM.promise.manifestations | C4–C8 | recognized nonempty values | omit |
-| Challenge titles/explanations | VM.evidence direction CHALLENGE, title/explanation | evidence owners C4–C11 | same occurrence policy; no role-based inference | no challenging findings available, not risk-free |
+| Challenge titles/explanations | VM.evidence direction CHALLENGE, title/explanation | evidence owners C4–C11 | §2.1 eligibility and separate adverse naming gate; no role-based inference | no challenging findings available, not risk-free |
 | Risk assessment | VM.analyticalAxes.risk.result.assessment/status | B01 | explicit assessed result | risk not established; no adverse claim |
 | C8 style/leadership/traits | VM.expression.primaryStyle/leadershipPotential/secondaryTraits | C8 | recognized values present | omit individual missing fields |
 | C8 candidate type/qualification | VM.expression.candidates | C8 | each supplied candidate, preserve qualification | absent vs executed-empty copy per §5.1 |
@@ -219,6 +271,8 @@ Reuse §5.1/§5.2 existing bilingual keys for source-specific empty and verdict 
 
 - Review and approve this proposed contract and four display literals before coding. Implement pure selector and five-section skeleton with shared card/status/empty/limitation components. No changes to domain, existing selectors, or canonical DTOs.
 - Unit-test every row of §§4–5 including all six C11 display states, missing C11 with natal fallback, missing/partial P4, all confidence provenance, C8 absent/empty/unqualified/mixed, C10 unavailable vs conflicts, B04 absent/blocked/empty/unranked/partial/ranked, B05 no mode vs unresolved vs dual, C9 aggregate unknown with supportive MD, B01 timing with zero B06 windows, B06 suppressed vs absent, occurrence duplicate vs semantic identity, missing dates, unknown tokens.
+- Unit-test all seven §2.1 precedence rows individually, including FULL, UNAVAILABLE, PARTIAL, explicitly not applicable, applicable missing and malformed, explicit source false, and identity conflict. Assert conflict + PARTIAL is SUPPRESSED; source false + FULL is SUPPRESSED; absent source flag is not false. Distinguish not applicable from applicable missing and unknown applicability; verify unresolved condition-dependent linkage fails closed. Test duplicate occurrence conflict suppression, distinct semantic-identity occurrences, mixed-direction handling and B01 risk dedup.
+- Component-test the separate adverse naming gate: FULL + WEAK and FULL + AFFLICTED may name a participant only on an eligible record; PARTIAL + WEAK shows a neutral finding without naming the adverse participant; PARTIAL + AFFLICTED, unavailable/missing/malformed assessments and FULL + non-adverse condition cannot name a participant as adverse. SUPPRESSED records render nothing, regardless of condition. Assert no unsafe title/explanation bypasses the gate.
 - Test section order, one verdict headline, P4 subordinate explanation, neutral empty states, EN/HI parity and rendering, no technical IDs or raw enum tokens, accessible layer links and focus. Preserve existing Detailed Analysis and Technical Evidence components and actions; update only Insights-specific regression expectations.
 - Use existing canonical production/golden fixtures and testHelpers; synthetic variants must be labelled as projection-only. No mutation, recomputation or new domain reasoning.
 - Run npx vitest run src/product src/components/career src/pages, npx tsc --noEmit, npm run lint; report actual counts, failures and CI status. Documentation commit itself requests tsc/lint; do not claim success without execution.
