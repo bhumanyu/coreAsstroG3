@@ -567,3 +567,33 @@ describe('PR-139 follow-up: B06 state precedence in the panel', () => {
     expect(screen.queryByText(/candidate windows were withheld/)).not.toBeInTheDocument();
   });
 });
+
+describe('PR-139 follow-up: factor locale gate', () => {
+  it('shows localized unavailable copy for English-only explanation while Devanagari title and neutral copy still render', async () => {
+    await i18n.changeLanguage('hi');
+    renderInsights(withCareer({
+      evidence: [
+        {
+          ...evidence('hi-gated-factor', 'C4_STRUCTURAL_REASONING', 'CHALLENGE'),
+          planet: 'Saturn',
+          house: 10,
+          statement: 'Saturn holds a steady structural pattern in the tenth house.'
+        },
+        {
+          ...evidence('hi-neutral-factor', 'C4_STRUCTURAL_REASONING', 'CHALLENGE'),
+          planet: 'Saturn',
+          statement: 'Saturn is weak.'
+        }
+      ]
+    }), 'hi');
+
+    const gatedCard = screen.getByRole('heading', { name: '10वें भाव में शनि' }).closest('li') as HTMLElement;
+    expect(within(gatedCard).getByText('अनुपलब्ध')).toBeInTheDocument();
+    expect(within(gatedCard).queryByText('Saturn holds a steady structural pattern in the tenth house.')).not.toBeInTheDocument();
+
+    const neutralCard = screen.getByRole('heading', { name: 'चुनौती संबंधी निष्कर्ष' }).closest('li') as HTMLElement;
+    expect(within(neutralCard).getByText('यह निष्कर्ष किसी विशेष ग्रह की प्रतिकूल स्थिति का दावा किए बिना प्रस्तुत किया गया है।')).toBeInTheDocument();
+    expect(within(neutralCard).queryByText('अनुपलब्ध')).not.toBeInTheDocument();
+    expect(within(neutralCard).queryByText('Saturn is weak.')).not.toBeInTheDocument();
+  });
+});
