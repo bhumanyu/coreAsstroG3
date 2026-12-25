@@ -13,7 +13,12 @@ import {
 } from '../careerInsightsViewModel';
 import { resolveUserFacingCopy } from '../../life-analysis/userFacingInterpretation';
 import type { CareerEventTimelineAnalysis } from '../../../domain/career/careerEventTimeline/careerEventTimelineTypes';
-import { projectCareerViewModelForLocaleParity } from './careerLocaleFieldInventory';
+import {
+  CAREER_INSIGHTS_STRING_FIELDS,
+  NO_PRODUCER_TEXT_PARITY,
+  projectCareerViewModelForLocaleParity,
+  projectForLocaleParity
+} from './careerLocaleFieldInventory';
 
 // Independent expectation inventory, deliberately not imported from the
 // selector's classifier. Unverified generic source literals remain closed
@@ -69,58 +74,17 @@ const B06_EXPECTATIONS: Readonly<Record<GoldenAcceptanceFixtureKind, {
   MISSING_EVIDENCE: { state: 'UNAVAILABLE', timeline: { status: 'UNAVAILABLE', genericWindows: [] } }
 };
 
-// Explicit narrative exclusions, audited against CareerInsightNarrative
-// (text + localeAvailable only) and each enclosing Insights interface:
-// - natalHeadline: display copy; retain natalStrength/natalConfidence and
-//   every C11 verdict/provenance field. P4 summary/explanation are prose;
-//   retain availability, explainability, source sufficiency and limitation codes.
-// - primaryStyle, leadershipPotential, secondaryTraits: display strings;
-//   retain expression.status and all candidate IDs/types/qualifications.
-//   No separate style, leadership or trait enum exists in this DTO.
-// - statement (D10, transit, pathways, periods): narrative only; retain
-//   relationship, present/status/effect, verdict and per-pathway status,
-//   and period level/planet/dates/direction/effect/conditionAssessment.
-// - title/explanation: display strings; retain exact evidence ID/direction,
-//   eligibility, neutralCopy and suppression flags. No structured fields
-//   live inside either narrative object.
-// - manifestations: narrative list only, without per-item IDs or status
-//   codes; retain natal context in outlook. Do not derive enums from prose.
-// Rest projections preserve every structured sibling and future fields;
-// any newly localized field requires an explicit exclusion review.
-function structuredInsights(model: CareerInsightsViewModel) {
-  const { natalHeadline: _natal, p4Summary: _summary, p4Explanation: _explanation, ...outlook } = model.outlook;
-  const { primaryStyle: _style, leadershipPotential: _leadership, secondaryTraits: _traits, ...expression } = model.expression;
-  const { statement: _d10Statement, ...d10 } = model.d10;
-  const { statement: _transitStatement, ...transit } = model.transit;
-  const { manifestations: _manifestations, ...rest } = model;
-  const section = (value: CareerInsightsViewModel['strengths']) => ({
-    ...value,
-    factors: value.factors.map(factor => {
-      const { title: _title, explanation: _text, ...evidence } = factor.evidence;
-      return { ...factor, evidence };
-    })
-  });
-  const pathways = model.pathways && (() => {
-    const { statement: _statement, ...structured } = model.pathways;
-    return structured;
-  })();
-  return {
-    ...rest, outlook, expression, d10, transit, pathways,
-    strengths: section(model.strengths),
-    challenges: section(model.challenges),
-    dasha: {
-      ...model.dasha,
-      periods: model.dasha.periods.map(({ statement: _statement, ...period }) => period)
-    }
-  };
-}
-
-// CareerViewModel EN/HI parity is derived from the shared string-field
-// inventory (careerLocaleFieldInventory.ts): LOCALIZED fields and
-// LOCALE_PERMITTED producer prose are projected out, while STRUCTURED values
-// and IDENTICAL_ACROSS_LOCALES producer prose are compared verbatim. There is
-// no hand-maintained exclusion list — a newly classified field joins the
-// comparison automatically.
+// Insights EN/HI parity is derived from CAREER_INSIGHTS_STRING_FIELDS via
+// projectForLocaleParity — the same inventory-driven mechanism as the
+// CareerViewModel projection, with NO_PRODUCER_TEXT_PARITY because the
+// Insights DTO carries no PRODUCER_TEXT fields. LOCALIZED narrative leaves
+// (and their { text, localeAvailable } shells, whose localeAvailable flag is
+// itself locale-dependent) are projected out; every STRUCTURED field —
+// factor membership, eligibility, neutralCopy, suppressionDiagnostics,
+// outlook fields, eventTimelineState — is retained verbatim. There is no
+// hand-maintained exclusion list: a newly classified field joins the
+// comparison automatically, and an unclassified locale-varying field fails
+// parity loudly.
 
 describe.each(fixtureKinds)('PR-148 canonical production Career Insights acceptance: %s', fixtureKind => {
   let production: GoldenAcceptanceProductionResult;
@@ -298,7 +262,8 @@ describe.each(fixtureKinds)('PR-148 canonical production Career Insights accepta
     const hiVm = selectCareerViewModel(analysis, resolveUserFacingCopy('hi'));
     const en = selectCareerInsightsViewModel(analysis, enVm, { language: 'en' });
     const hi = selectCareerInsightsViewModel(analysis, hiVm, { language: 'hi' });
-    expect(structuredInsights(hi)).toEqual(structuredInsights(en));
+    expect(projectForLocaleParity(hi, CAREER_INSIGHTS_STRING_FIELDS, NO_PRODUCER_TEXT_PARITY))
+      .toEqual(projectForLocaleParity(en, CAREER_INSIGHTS_STRING_FIELDS, NO_PRODUCER_TEXT_PARITY));
     expect(projectCareerViewModelForLocaleParity(hiVm))
       .toEqual(projectCareerViewModelForLocaleParity(enVm));
   });
