@@ -694,3 +694,29 @@ describe('CareerViewModel pure projection selectors (P-UI-04)', () => {
     expect(vm.conclusion.statement).toContain('Custom supportive outlook');
   });
 });
+
+describe('structured career occurrence diagnostic forwarding', () => {
+  const warning = { code: 'CAREER_EVIDENCE_IDENTITY_CONFLICT', domain: 'CAREER', message: 'Career evidence occurrence identity conflict.', evidenceId: 'occurrence-1' };
+  const expected = { code: warning.code, evidenceId: 'occurrence-1', conflictingFields: [] };
+  it.each(['INFO', 'WARNING', 'ERROR'] as const)('forwards %s independently of retained evidence', severity => {
+    const base = createProductAnalysis();
+    const vm = selectCareerViewModel(createProductAnalysis({ career: { ...base.career, evidence: [] }, warnings: [{ ...warning, severity, evidenceId: ' occurrence-1 ' }] }));
+    expect(vm.evidenceDiagnostics).toEqual([expected]);
+  });
+  it.each([undefined, '', '   '])('ignores missing or blank identity %s without parsing message', evidenceId => {
+    expect(selectCareerViewModel(createProductAnalysis({ warnings: [{ ...warning, evidenceId, message: 'occurrence-1' }] })).evidenceDiagnostics).toEqual([]);
+  });
+  it('ignores unrelated code and domain', () => {
+    expect(selectCareerViewModel(createProductAnalysis({ warnings: [{ ...warning, code: 'OTHER' }, { ...warning, domain: 'WEALTH' }] })).evidenceDiagnostics).toEqual([]);
+  });
+  it('merges repeated mapper warnings and preserves richer pre-dedup fields', () => {
+    const base = createProductAnalysis();
+    const first = { ...base.career.evidence[0], id: 'occurrence-1', direction: 'SUPPORT' as const };
+    const vm = selectCareerViewModel(createProductAnalysis({
+      career: { ...base.career, evidence: [first, { ...first, direction: 'CHALLENGE' }] },
+      warnings: [warning, warning]
+    }));
+    expect(vm.evidenceDiagnostics).toEqual([{ ...expected, conflictingFields: ['direction'] }]);
+    expect(vm.evidence.map(e => [e.id, e.direction])).toEqual([['occurrence-1', 'SUPPORT']]);
+  });
+});
