@@ -185,13 +185,15 @@ export const CareerPage: React.FC<CareerPageProps> = ({
   };
 
   const layerContent: Record<CareerExperienceLayer, React.ReactNode> = {
-    INSIGHTS: (
+    INSIGHTS: insightsViewModel ? (
       <CareerInsights
-        model={insightsViewModel!}
+        model={insightsViewModel}
         onOpenDetailedAnalysis={() => setActiveLayer('DETAILED_ANALYSIS')}
         onOpenTechnicalEvidence={() => setActiveLayer('TECHNICAL_EVIDENCE')}
         onOpenReasoning={() => onNavigate?.('reasoning')}
       />
+    ) : (
+      <p className="text-sm text-ca-text-muted">{t('insights.unavailablePanel')}</p>
     ),
     DETAILED_ANALYSIS: (
       <>
