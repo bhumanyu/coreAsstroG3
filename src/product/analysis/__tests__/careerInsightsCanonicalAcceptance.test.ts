@@ -42,17 +42,23 @@ function expectedOccurrence(vm: CareerViewModel, evidence: CareerViewModel['evid
 // No separately approved reproducible D10-present availability variant,
 // B06-active variant or alternate-current-dasha input has been established.
 // The selected-period golden is not an alternate current-period run.
-// Do not manufacture these scenarios by modifying ProductAnalysis.
+// Per-source degraded states also require separate reproducible canonical
+// inputs: C9 UNAVAILABLE condition assessment, C9 PARTIAL condition
+// assessment, absent D10 and absent B01. MISSING_EVIDENCE degrades multiple
+// career inputs together; it does not establish independent coverage of
+// those states. Do not manufacture them by modifying ProductAnalysis.
 const fixtureKinds: readonly GoldenAcceptanceFixtureKind[] = ['STANDARD', 'MISSING_EVIDENCE'];
 
 // Source-derived fixture expectations, not a second implementation of B06
 // precedence. STANDARD's pinned C11 baseline has only unqualified expressions;
 // its MD activates and AD/PD do not activate, so P2-09B emits no candidates.
 // MISSING_EVIDENCE removes the career natal inputs, leaving no qualified
-// opportunity or supported challenge event. B06 executes with no source
-// windows in either case. SUPPRESSED, EXECUTED_EMPTY and WINDOWS_AVAILABLE
-// need other reproducible canonical inputs; these fixtures do not claim them.
-// Verify these literals locally before treating them as observed baselines.
+// opportunity or supported challenge event. buildCareerEventTimeline returns
+// UNAVAILABLE (not an executed-empty status) when P2-09B sourceCount is zero.
+// These remain source-derived expectations, not observed fixture results:
+// the test below checks the actual interpreter B06 output before checking
+// the Insights projection. SUPPRESSED, EXECUTED_EMPTY and WINDOWS_AVAILABLE
+// are not established by these fixtures and need separate canonical inputs.
 const B06_EXPECTATIONS: Readonly<Record<GoldenAcceptanceFixtureKind, {
   state: CareerInsightsViewModel['eventTimelineState'];
   timeline: CareerInsightsViewModel['eventTimeline'];
@@ -61,8 +67,24 @@ const B06_EXPECTATIONS: Readonly<Record<GoldenAcceptanceFixtureKind, {
   MISSING_EVIDENCE: { state: 'UNAVAILABLE', timeline: { status: 'UNAVAILABLE', genericWindows: [] } }
 };
 
-// Remove only the explicitly typed narrative fields. Preserve every other
-// Insights field (including new structured fields added in the future).
+// Explicit narrative exclusions, audited against CareerInsightNarrative
+// (text + localeAvailable only) and each enclosing Insights interface:
+// - natalHeadline: display copy; retain natalStrength/natalConfidence and
+//   every C11 verdict/provenance field. P4 summary/explanation are prose;
+//   retain availability, explainability, source sufficiency and limitation codes.
+// - primaryStyle, leadershipPotential, secondaryTraits: display strings;
+//   retain expression.status and all candidate IDs/types/qualifications.
+//   No separate style, leadership or trait enum exists in this DTO.
+// - statement (D10, transit, pathways, periods): narrative only; retain
+//   relationship, present/status/effect, verdict and per-pathway status,
+//   and period level/planet/dates/direction/effect/conditionAssessment.
+// - title/explanation: display strings; retain exact evidence ID/direction,
+//   eligibility, neutralCopy and suppression flags. No structured fields
+//   live inside either narrative object.
+// - manifestations: narrative list only, without per-item IDs or status
+//   codes; retain natal context in outlook. Do not derive enums from prose.
+// Rest projections preserve every structured sibling and future fields;
+// any newly localized field requires an explicit exclusion review.
 function structuredInsights(model: CareerInsightsViewModel) {
   const { natalHeadline: _natal, p4Summary: _summary, p4Explanation: _explanation, ...outlook } = model.outlook;
   const { primaryStyle: _style, leadershipPotential: _leadership, secondaryTraits: _traits, ...expression } = model.expression;
@@ -91,12 +113,30 @@ function structuredInsights(model: CareerInsightsViewModel) {
   };
 }
 
-// Detailed-layer provenance is not added to Insights just for a parity test.
-// These canonical structures are forwarded unchanged by CareerViewModel;
-// comparing them whole also protects all nested status/identity/diagnostic
-// fields (their producer prose is locale-independent).
+// Detailed-layer provenance stays at its owning CareerViewModel boundary.
+// Explicit display-copy exclusions in this projection:
+// - conclusion.headline/statement: presentation prose; confidenceSource,
+//   headlineSource, integratedSynthesisAvailable and counts remain.
+// - promise.headline/statement/manifestations: narrative strings; retain
+//   natal strength/confidence (manifestations have no structured item IDs).
+// - expression.primaryStyle/leadershipPotential/secondaryTraits: prose;
+//   retain availability/status/coverage and candidate IDs/types/qualifications.
+// - d10.statement and transit.statement: prose; retain relationship/status/effect.
+// - period.statement and reasonText: producer/display prose; retain the
+//   structured reason, diagnostics, assessments, identity and membership.
+// - period.evidence[].title/explanation: localized labels/prose; retain each ID.
+// - profession.statusCopy: display-only status copy; retain profession.status
+//   and every structured candidate/ranking/coverage field.
+// - evidence.title/explanation/roleLabel/directionLabel/sourceLabel: display
+//   copy; retain occurrence identity, role, direction, rule and provenance,
+//   including the original technical payload (not localized).
+// Canonical B01/B02/B05/B06 structures are forwarded unchanged; their
+// producer prose is locale-independent and is compared along with metadata.
+// Any future localized CareerViewModel field must be deliberately added to
+// this exclusion list and projection, never silently absorbed or stripped.
 function structuredCareer(vm: CareerViewModel) {
   const { headline: _headline, statement: _statement, ...conclusion } = vm.conclusion;
+  const { headline: _natalHeadline, statement: _natalStatement, manifestations: _manifestations, ...promise } = vm.promise;
   const { primaryStyle: _style, leadershipPotential: _leadership, secondaryTraits: _traits, ...expression } = vm.expression;
   const { statement: _d10, ...d10 } = vm.d10;
   const { statement: _transit, ...transit } = vm.transit;
@@ -107,7 +147,11 @@ function structuredCareer(vm: CareerViewModel) {
   };
   const { statusCopy: _statusCopy, ...profession } = vm.profession;
   return {
-    conclusion, expression, d10, transit, profession,
+    conclusion, promise, expression, d10, transit, profession,
+    evidence: vm.evidence.map(({
+      title: _title, explanation: _explanation, roleLabel: _roleLabel,
+      directionLabel: _directionLabel, sourceLabel: _sourceLabel, ...structured
+    }) => structured),
     professionFamilies: profession.candidates.map(c => ({ candidateId: c.candidateId, family: c.family })),
     pathwayComparison: vm.pathwayPotential,
     outcomeQualification: vm.outcomeQualification,
@@ -273,6 +317,13 @@ describe.each(fixtureKinds)('PR-148 canonical production Career Insights accepta
     const vm = selectCareerViewModel(analysis);
     const model = selectCareerInsightsViewModel(analysis, vm);
     const expected = B06_EXPECTATIONS[fixtureKind];
+    // The actual chart-to-interpreter run invokes buildCareerEventTimeline.
+    // Assert its result directly, not the downstream VM or a recomputed state.
+    const timeline = production.career.conclusionData?.careerEventTimeline;
+    expect(timeline, fixtureKind + ': canonical B06 output').toBeDefined();
+    expect(timeline?.status, fixtureKind + ': producer B06 status').toBe(expected.timeline?.status);
+    expect(timeline?.genericWindows.map(({ genericType, timing }) => ({ genericType, timing })),
+      fixtureKind + ': producer B06 window membership').toEqual(expected.timeline?.genericWindows);
     expect(model.eventTimelineState).toBe(expected.state);
     expect(model.eventTimeline).toEqual(expected.timeline);
   });
