@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type {
+  CareerProfessionCandidate,
   CareerProfessionInput,
   CareerProfessionAnalysis
 } from './careerProfessionTypes';
@@ -2123,6 +2124,113 @@ describe('Career Profession Engine (P2-10A)', () => {
       expect(result.stageCounts?.rankingEligibleCandidates).toBe(1);
       expect(result.ranking?.rankedCandidates).toHaveLength(1);
     });
+  });
+});
+
+describe('B04 producer-side ranking eligibility invariant (CAREER-INSIGHTS-REDESIGN §3.2)', () => {
+  function expressionWithEvidenceIds(
+    expression: CareerExpressionCandidate,
+    evidenceIds: readonly string[]
+  ): CareerExpressionCandidate {
+    return {
+      ...expression,
+      provenance: { ...expression.provenance, evidenceIds: [...evidenceIds] }
+    };
+  }
+
+  function linkedExpression(
+    expressionType: string,
+    patternId: string,
+    mechanism: CareerMechanismCandidate,
+    evidenceIds: readonly string[]
+  ): CareerExpressionCandidate {
+    return expressionWithEvidenceIds(
+      createMockExpressionCandidate(expressionType, patternId, [mechanism.candidateId]),
+      evidenceIds
+    );
+  }
+
+  it('represents only gate-passing candidates, each in exactly one ranked group', () => {
+    // Eligible: PATTERN_1/3/4 share LEADERSHIP/EXECUTIVE_MANAGEMENT (one ranked
+    // group via supportingCandidateIds), PATTERN_2 maps to EDUCATION.
+    const mechanism1 = createMockMechanismCandidate('AUTHORITY', 'PATTERN_1');
+    const mechanism2 = createMockMechanismCandidate('TEACHING', 'PATTERN_2');
+    const mechanism3 = createMockMechanismCandidate('AUTHORITY', 'PATTERN_3');
+    const mechanism4 = createMockMechanismCandidate('AUTHORITY', 'PATTERN_4');
+    const mechanism5 = createMockMechanismCandidate('RESEARCH', 'PATTERN_5');
+    const mechanism6 = createMockMechanismCandidate('SERVICE_EMPLOYMENT', 'PATTERN_6');
+
+    // Fails the gate on linkageCoverage: one source mechanism is unresolved.
+    const partialLinkageExpression = expressionWithEvidenceIds(
+      createMockExpressionCandidate('RESEARCH_WORK', 'PATTERN_5', [mechanism5.candidateId, 'GHOST_MECHANISM']),
+      ['E5']
+    );
+
+    const expressions = createMockExpressionAnalysisResult([
+      linkedExpression('AUTHORITY_EXPRESSION', 'PATTERN_1', mechanism1, ['E1']),
+      linkedExpression('TEACHING_EXPRESSION', 'PATTERN_2', mechanism2, ['E2']),
+      linkedExpression('AUTHORITY_EXPRESSION', 'PATTERN_3', mechanism3, ['E3']),
+      linkedExpression('AUTHORITY_EXPRESSION', 'PATTERN_4', mechanism4, ['E4']),
+      partialLinkageExpression,
+      // Fails the gate on evidenceResolution: one provenance evidence id misses.
+      linkedExpression('FINANCIAL_WORK', 'PATTERN_6', mechanism6, ['E6', 'MISS'])
+    ]);
+
+    const result = buildCareerProfessionAnalysis({
+      expressions,
+      mechanisms: [mechanism1, mechanism2, mechanism3, mechanism4, mechanism5, mechanism6],
+      career10HFoundation: createMock10HFoundation(),
+      career10LFoundation: createMock10LFoundation(),
+      domainEvidence: ['E1', 'E2', 'E3', 'E4', 'E5', 'E6'].map(id =>
+        createDomainEvidence({ id, sourceType: 'STRUCTURAL' })
+      ),
+      natalPromiseDirection: 'SUPPORT'
+    });
+
+    const byCandidateId = new Map(result.candidates.map(candidate => [candidate.candidateId, candidate]));
+    const passesGate = (candidate: CareerProfessionCandidate) =>
+      candidate.linkageCoverage === 'FULL' && candidate.evidenceResolution === 'RESOLVED';
+    const eligible = result.candidates.filter(passesGate);
+    const ineligible = result.candidates.filter(candidate => !passesGate(candidate));
+
+    // Sanity: the fixture exercises both gate halves and the shared-family group.
+    expect(eligible).toHaveLength(4);
+    expect(ineligible).toHaveLength(2);
+    expect(ineligible.some(candidate => candidate.linkageCoverage === 'PARTIAL')).toBe(true);
+    expect(ineligible.some(candidate => candidate.evidenceResolution === 'PARTIAL')).toBe(true);
+    expect(result.stageCounts?.rankingEligibleCandidates).toBe(4);
+
+    const ranked = result.ranking?.rankedCandidates ?? [];
+    expect(ranked).toHaveLength(2);
+    const leadershipGroup = ranked.find(entry => entry.domain === 'LEADERSHIP');
+    const educationGroup = ranked.find(entry => entry.domain === 'EDUCATION');
+    expect(leadershipGroup?.supportingCandidateIds).toHaveLength(3);
+    expect(educationGroup?.supportingCandidateIds).toHaveLength(1);
+
+    // Every represented candidate passed the eligibility gate.
+    for (const entry of ranked) {
+      for (const memberId of entry.supportingCandidateIds) {
+        const member = byCandidateId.get(memberId);
+        expect(member, `ranked member ${memberId} must be a produced candidate`).toBeDefined();
+        expect(passesGate(member!), `ranked member ${memberId} must pass the B04 eligibility gate`).toBe(true);
+      }
+      expect(byCandidateId.has(entry.candidateId)).toBe(false);
+    }
+
+    // Every eligible candidate appears in exactly one ranked group; no
+    // eligible candidate is omitted and none appears in two groups.
+    const representedIds = ranked.flatMap(entry => [...entry.supportingCandidateIds]);
+    expect([...representedIds].sort()).toEqual(eligible.map(candidate => candidate.candidateId).sort());
+    expect(new Set(representedIds).size).toBe(representedIds.length);
+
+    // A candidate failing the gate never appears in rankedCandidates.
+    const ineligibleIds = new Set(ineligible.map(candidate => candidate.candidateId));
+    for (const entry of ranked) {
+      expect(ineligibleIds.has(entry.candidateId)).toBe(false);
+      for (const memberId of entry.supportingCandidateIds) {
+        expect(ineligibleIds.has(memberId)).toBe(false);
+      }
+    }
   });
 });
 
