@@ -464,11 +464,17 @@ export function selectCareerViewModel(
       continue;
     }
 
-    const evidenceId = warning.evidenceId?.trim();
+    const evidenceId = warning.evidenceId;
 
     // Fail closed: a conflict diagnostic without a valid occurrence reference
-    // cannot be associated with an evidence occurrence.
-    if (!evidenceId) {
+    // cannot be associated with an evidence occurrence. The reference must be
+    // an exact occurrence identity — whitespace-padded values are not
+    // normalized into valid references.
+    if (
+      typeof evidenceId !== 'string' ||
+      evidenceId.length === 0 ||
+      evidenceId !== evidenceId.trim()
+    ) {
       continue;
     }
 
