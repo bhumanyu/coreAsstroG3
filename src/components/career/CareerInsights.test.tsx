@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import i18n from '../../i18n/i18n';
 import { CareerInsights } from './CareerInsights';
 import { selectCareerViewModel } from '../../product/analysis/careerViewModel';
@@ -539,9 +539,10 @@ describe('PR-139 follow-up: P4 explanation and C11 headline stay separate', () =
       interpretationStates: { ...vm.interpretationStates, p4Explainable, p4SourcesSufficient }
     }, { language: 'en' });
     render(<CareerInsights model={model} onOpenDetailedAnalysis={() => undefined} onOpenTechnicalEvidence={() => undefined} />);
-    const outlook = screen.getByRole('heading', { name: 'Overall Outlook' }).closest('section');
+    const outlook = screen.getByRole('heading', { name: 'Your Career Outlook' }).closest('section');
     expect(outlook).not.toBeNull();
-    expect(outlook).toHaveTextContent(verdictExists ? 'Supported' : 'Career outlook is not yet established');
+    expect(within(outlook!).getByText(verdictExists ? 'Supported' : 'Career outlook is not yet established', { exact: true })).toBeInTheDocument();
+    expect(within(outlook!).queryByText(verdictExists ? 'Career outlook is not yet established' : 'Supported', { exact: true })).not.toBeInTheDocument();
     expect(screen.queryByText('P4 headline sentinel')).not.toBeInTheDocument();
     const canExplain = p4Explainable && (availability === 'AVAILABLE' || availability === 'PARTIAL');
     const explanation = screen.queryByText('P4 explanation sentinel');
