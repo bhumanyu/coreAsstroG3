@@ -24,3 +24,5 @@ export * from './CareerAnalyticalAxesSection';
 export * from './CareerPathwayComparisonSection';
 
 export * from './predictive';
+
+export * from './CareerInsights';
