@@ -38,10 +38,12 @@ function expectedOccurrence(vm: CareerViewModel, evidence: CareerViewModel['evid
   return { eligibility: assessments.includes('PARTIAL') ? 'PARTIAL' : 'DISPLAYABLE' };
 }
 
-describe('PR-143 canonical production Career Insights acceptance', () => {
+const fixtureKinds: readonly GoldenAcceptanceFixtureKind[] = ['STANDARD', 'MISSING_EVIDENCE'];
+
+describe.each(fixtureKinds)('PR-148 canonical production Career Insights acceptance: %s', fixtureKind => {
   let production: GoldenAcceptanceProductionResult;
   beforeAll(() => {
-    production = createGoldenAcceptanceProductionPipeline('CAREER').run() as GoldenAcceptanceProductionResult;
+    production = createGoldenAcceptanceProductionPipeline('CAREER', fixtureKind).run() as GoldenAcceptanceProductionResult;
   });
 
   it.each(['en', 'hi'])('preserves every expected occurrence and its provenance under %s', language => {
@@ -63,7 +65,8 @@ describe('PR-143 canonical production Career Insights acceptance', () => {
     const expected = directional.map(e => ({ id: e.id, direction: e.direction, ...expectedOccurrence(vm, e) }));
     const eligibleOrdinary = directional.filter(e => ordinary.has(e.technical.source.trim().toUpperCase()) &&
       !vm.evidenceDiagnostics.some(d => d.code === 'CAREER_EVIDENCE_IDENTITY_CONFLICT' && d.evidenceId === e.id));
-    expect(eligibleOrdinary.length).toBeGreaterThan(0);
+    if (fixtureKind === 'STANDARD') expect(eligibleOrdinary.length).toBeGreaterThan(0);
+    else expect(vm.evidence.map(e => e.id)).toEqual(first.map(e => e.id));
     for (const [direction, section] of [['SUPPORT', model.strengths], ['CHALLENGE', model.challenges]] as const) {
       expect(section.factors.map(f => ({ id: f.evidence.id, direction: f.evidence.direction, eligibility: f.eligibility })))
         .toEqual(expected.filter(e => e.direction === direction && e.eligibility)
@@ -96,7 +99,7 @@ describe('PR-143 canonical production Career Insights acceptance', () => {
     const model = selectCareerInsightsViewModel(analysis, vm);
     const synthesis = analysis.career.synthesis;
     const canonical = production.career.conclusionData?.canonicalCareerFinalSynthesis;
-    expect(canonical).toBeDefined();
+    if (fixtureKind === 'STANDARD') expect(canonical).toBeDefined();
     expect(synthesis?.finalStatus).toBe(canonical?.finalStatus);
     expect(model.outlook.finalStatus).toBe(synthesis?.finalStatus);
     expect(model.outlook.finalDirection).toBe(synthesis?.finalDirection);
@@ -143,6 +146,40 @@ describe('PR-143 canonical production Career Insights acceptance', () => {
     }
   });
 
+  it('preserves B06 presentation precedence and exact available window membership', () => {
+    const analysis = production.productAnalysis;
+    const vm = selectCareerViewModel(analysis);
+    const model = selectCareerInsightsViewModel(analysis, vm);
+    const timeline = vm.eventTimeline;
+    const suppressed = vm.eventTimelineDiagnostics.some(code =>
+      code === 'UNLINKED_OR_UNQUALIFIED_GENERIC_WINDOWS_SUPPRESSED' ||
+      code === 'NO_NATAL_LINKED_GENERIC_WINDOWS_AVAILABLE');
+    const expected = !timeline ? 'ABSENT' : timeline.status === 'UNAVAILABLE' ? 'UNAVAILABLE' :
+      suppressed ? 'SUPPRESSED' : timeline.genericWindows.length === 0 ? 'EXECUTED_EMPTY' : 'WINDOWS_AVAILABLE';
+    expect(model.eventTimelineState).toBe(expected);
+    expect(model.eventTimeline?.genericWindows ?? []).toEqual(expected === 'WINDOWS_AVAILABLE'
+      ? timeline!.genericWindows.map(w => ({ genericType: w.genericType, timing: {
+        type: w.timing.type, start: w.timing.start, end: w.timing.end
+      } })) : []);
+  });
+
+  it('keeps EN/HI occurrence membership, suppression and verdict authority identical', () => {
+    const analysis = production.productAnalysis;
+    const en = selectCareerInsightsViewModel(analysis, selectCareerViewModel(analysis, resolveUserFacingCopy('en')), { language: 'en' });
+    const hi = selectCareerInsightsViewModel(analysis, selectCareerViewModel(analysis, resolveUserFacingCopy('hi')), { language: 'hi' });
+    for (const section of ['strengths', 'challenges'] as const) {
+      const membership = (model: typeof en) => model[section].factors.map(f => [f.evidence.id, f.eligibility, f.neutralCopy]);
+      expect(membership(hi)).toEqual(membership(en));
+    }
+    expect(hi.suppressionDiagnostics).toEqual(en.suppressionDiagnostics);
+    expect(hi.outlook.finalStatus).toBe(en.outlook.finalStatus);
+    expect(hi.outlook.confidence).toBe(en.outlook.confidence);
+    expect(hi.outlook.confidenceSource).toBe(en.outlook.confidenceSource);
+    expect(hi.eventTimelineState).toBe(en.eventTimelineState);
+  });
+});
+
+describe('PR-148 independent emitted source inventory', () => {
   // Pinned inventory of every technical.source literal the canonical
   // fixtures emit through selectCareerViewModel, mapped to the family
   // classifyEvidenceFamily must return. D1/D10/DASHA are the documented
@@ -164,7 +201,6 @@ describe('PR-143 canonical production Career Insights acceptance', () => {
     // harness grows a variant, add it here: any new technical.source literal
     // it emits fails the pinned EXPECTED_SOURCE_FAMILIES inventory explicitly
     // instead of silently classifying as UNKNOWN.
-    const fixtureKinds: readonly GoldenAcceptanceFixtureKind[] = ['STANDARD', 'MISSING_EVIDENCE'];
     const emitted = new Set<string>();
     for (const fixtureKind of fixtureKinds) {
       const run = createGoldenAcceptanceProductionPipeline('CAREER', fixtureKind).run() as GoldenAcceptanceProductionResult;
