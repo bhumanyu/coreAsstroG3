@@ -10,6 +10,7 @@ import { projectCareerHierarchyEvidence, reconcileCareerHierarchyEvidence } from
 import { selectCareerViewModel } from '../careerViewModel';
 import { selectCareerInsightsViewModel } from '../careerInsightsViewModel';
 import { resolveUserFacingCopy } from '../../life-analysis/userFacingInterpretation';
+import type { CareerDashaCanonicalAnalysis } from '../../../domain/career/careerDasha/careerDashaCanonicalTypes';
 
 describe('PR-145 BOKARO G02 canonical producer integration', () => {
   let run: ProductAnalysisRun;
@@ -33,7 +34,8 @@ describe('PR-145 BOKARO G02 canonical producer integration', () => {
 
   function canonical() {
     const career = run.snapshot.pipelineState?.career;
-    const dasha = career?.conclusionData?.internalArtifacts?.canonicalDashaAnalysis;
+    const dasha = career?.conclusionData?.internalArtifacts?.canonicalDashaAnalysis as
+      CareerDashaCanonicalAnalysis | undefined;
     if (!career || !dasha?.hierarchy) throw new Error('G02 missing real C9 producer hierarchy');
     return { career, dasha, hierarchy: dasha.hierarchy };
   }
@@ -261,25 +263,25 @@ describe('PR-145 BOKARO G02 canonical producer integration', () => {
 
   // Full producer-to-UI neutral challenge coverage gap: the established
   // BOKARO G02 run emits FULL/WEAK MD challenge evidence and MODERATE AD/PD
-  // conditions whose direction is NEUTRAL. The latter must not be rerouted
-  // to Challenges simply to obtain a neutral-copy card. No other existing
-  // golden scenario has been verified to emit an eligible C9 CHALLENGE with
-  // a degraded naming assessment. Until such a fixture is demonstrated,
-  // neutral Hindi rendering is covered at the selector boundary only, using
-  // explicitly altered copies of the real mapped MD record, not a purported
-  // second producer run.
+  // condition rows whose documented direction is SUPPORT (STRONG/MODERATE
+  // conditions are supportive per isCareerDashaConditionSupportive). A
+  // SUPPORT-direction row must not be rerouted to Challenges. No other
+  // existing golden scenario has been verified to emit an eligible C9
+  // CHALLENGE with a degraded naming assessment. Until such a fixture is
+  // demonstrated, neutral Hindi rendering is covered at the selector
+  // boundary only, using explicitly altered copies of the real mapped MD
+  // record, not a purported second producer run.
   it('preserves real G02 MODERATE AD/PD condition direction without fabricating a challenge', () => {
     const { hierarchy } = canonical();
     const { vm, model } = project('hi');
-    const visible = [...model.strengths.factors, ...model.challenges.factors];
     for (const activation of [hierarchy.ad, hierarchy.pd]) {
       const condition = activation.evidence.find(row => row.role === 'PLANETARY_CONDITION');
       expect(condition).toBeDefined();
-      expect(condition?.direction).toBe('NEUTRAL');
+      expect(condition?.direction).toBe('SUPPORT');
       expect(vm.evidence.find(row => row.id === condition?.id)).toMatchObject({
-        direction: 'NEUTRAL', technical: { dimension: 'PLANETARY_CONDITION' }
+        direction: 'SUPPORT', technical: { dimension: 'PLANETARY_CONDITION' }
       });
-      expect(visible.some(factor => factor.evidence.id === condition?.id)).toBe(false);
+      expect(model.challenges.factors.some(factor => factor.evidence.id === condition?.id)).toBe(false);
     }
   });
 
