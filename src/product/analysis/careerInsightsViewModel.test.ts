@@ -165,6 +165,28 @@ describe('selectCareerInsightsViewModel evidence eligibility', () => {
     ]);
   });
 
+  it('does not suppress a canonical occurrence for a whitespace-padded diagnostic identity', () => {
+    const base = createProductAnalysis();
+    const analysis = createProductAnalysis({
+      career: {
+        ...base.career,
+        evidence: [evidence('occurrence-1', 'C4_STRUCTURAL_REASONING', 'SUPPORT')]
+      },
+      warnings: [{
+        code: 'CAREER_EVIDENCE_IDENTITY_CONFLICT',
+        domain: 'CAREER',
+        severity: 'INFO',
+        message: 'Career evidence occurrence identity conflict.',
+        evidenceId: ' occurrence-1 '
+      }]
+    });
+
+    const model = insights(analysis);
+    expect(model.suppressionDiagnostics).toEqual([]);
+    expect(model.strengths.factors).toHaveLength(1);
+    expect(model.strengths.hasSuppressedFactors).toBe(false);
+  });
+
   it('sets hasSuppressedFactors only on the section the suppressed occurrence routed to', () => {
     const analysis = analysisWith([
       evidence('ev_ok', 'C4_STRUCTURAL_REASONING', 'SUPPORT'),
