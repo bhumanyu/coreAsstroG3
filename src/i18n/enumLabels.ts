@@ -65,6 +65,10 @@ import type {
   ThemeEvidencePriority,
   ThemeEvidenceStrength
 } from '../engine/themeInterpretation/themeInterpretationTypes';
+import type {
+  CareerFinalDirection,
+  CareerFinalStrength
+} from '../domain/career/careerFinalSynthesis/careerFinalSynthesisTypes';
 
 type CareerAxisCoverageStatus = ProductCareerAnalyticalAxes['promise']['coverage']['status'];
 type QualificationSeverity = 'LOW' | 'MEDIUM' | 'HIGH';
@@ -680,6 +684,32 @@ export const ENUM_LABEL_KEYS = {
   guarantee: {
     NONE: 'guarantee.NONE'
   } satisfies Record<'NONE', string>,
+  careerFinalDirection: {
+    SUPPORT: 'careerFinalDirection.SUPPORT',
+    CHALLENGE: 'careerFinalDirection.CHALLENGE',
+    CONDITIONAL: 'careerFinalDirection.CONDITIONAL',
+    MIXED: 'careerFinalDirection.MIXED',
+    NEUTRAL: 'careerFinalDirection.NEUTRAL',
+    UNAVAILABLE: 'careerFinalDirection.UNAVAILABLE'
+  } satisfies Record<CareerFinalDirection, string>,
+  careerFinalStrength: {
+    VERY_STRONG: 'careerFinalStrength.VERY_STRONG',
+    STRONG: 'careerFinalStrength.STRONG',
+    MODERATE: 'careerFinalStrength.MODERATE',
+    MIXED: 'careerFinalStrength.MIXED',
+    WEAK: 'careerFinalStrength.WEAK',
+    VERY_WEAK: 'careerFinalStrength.VERY_WEAK',
+    UNDETERMINED: 'careerFinalStrength.UNDETERMINED'
+  } satisfies Record<CareerFinalStrength, string>,
+  careerConditionAssessment: {
+    FULL: 'careerConditionAssessment.FULL',
+    PARTIAL: 'careerConditionAssessment.PARTIAL',
+    UNAVAILABLE: 'careerConditionAssessment.UNAVAILABLE'
+  } satisfies Record<'FULL' | 'PARTIAL' | 'UNAVAILABLE', string>,
+  careerWindowTimingType: {
+    DASHA_PERIOD_WINDOW: 'careerWindowTimingType.DASHA_PERIOD_WINDOW',
+    UNTIMED: 'careerWindowTimingType.UNTIMED'
+  } satisfies Record<ProductCareerEventTimeline['genericWindows'][number]['timing']['type'], string>,
   reasoningNodeType: {
     PROMISE: 'reasoningNodeType.PROMISE',
     VARGA: 'reasoningNodeType.VARGA',
