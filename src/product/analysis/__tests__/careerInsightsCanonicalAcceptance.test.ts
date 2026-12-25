@@ -13,6 +13,7 @@ import {
 } from '../careerInsightsViewModel';
 import { resolveUserFacingCopy } from '../../life-analysis/userFacingInterpretation';
 import type { CareerEventTimelineAnalysis } from '../../../domain/career/careerEventTimeline/careerEventTimelineTypes';
+import { projectCareerViewModelForLocaleParity } from './careerLocaleFieldInventory';
 
 // Independent expectation inventory, deliberately not imported from the
 // selector's classifier. Unverified generic source literals remain closed
@@ -114,61 +115,12 @@ function structuredInsights(model: CareerInsightsViewModel) {
   };
 }
 
-// Detailed-layer provenance stays at its owning CareerViewModel boundary.
-// Explicit display-copy exclusions in this projection:
-// - conclusion.headline/statement: presentation prose; confidenceSource,
-//   headlineSource, integratedSynthesisAvailable and counts remain.
-// - promise.headline/statement/manifestations: narrative strings; retain
-//   natal strength/confidence (manifestations have no structured item IDs).
-// - expression.primaryStyle/leadershipPotential/secondaryTraits: prose;
-//   retain availability/status/coverage and candidate IDs/types/qualifications.
-// - d10.statement and transit.statement: prose; retain relationship/status/effect.
-// - period.statement and reasonText: producer/display prose; retain the
-//   structured reason, diagnostics, assessments, identity and membership.
-// - period.evidence[].title/explanation: localized labels/prose; retain each ID.
-// - profession.statusCopy: display-only status copy; retain profession.status
-//   and every structured candidate/ranking/coverage field.
-// - evidence.title/explanation/roleLabel/directionLabel/sourceLabel: display
-//   copy; retain occurrence identity, role, direction, rule and provenance,
-//   including the original technical payload (not localized).
-// Canonical B01/B02/B05/B06 structures are forwarded unchanged; their
-// producer prose is locale-independent and is compared along with metadata.
-// Any future localized CareerViewModel field must be deliberately added to
-// this exclusion list and projection, never silently absorbed or stripped.
-function structuredCareer(vm: CareerViewModel) {
-  const { headline: _headline, statement: _statement, ...conclusion } = vm.conclusion;
-  const { headline: _natalHeadline, statement: _natalStatement, manifestations: _manifestations, ...promise } = vm.promise;
-  const { primaryStyle: _style, leadershipPotential: _leadership, secondaryTraits: _traits, ...expression } = vm.expression;
-  const { statement: _d10, ...d10 } = vm.d10;
-  const { statement: _transit, ...transit } = vm.transit;
-  const period = (value: CareerViewModel['dasha']['md']) => {
-    if (!value) return undefined;
-    const { statement: _statement, reasonText: _reasonText, evidence, ...structured } = value;
-    return { ...structured, evidence: evidence.map(e => e.id) };
-  };
-  const { statusCopy: _statusCopy, ...profession } = vm.profession;
-  return {
-    conclusion, promise, expression, d10, transit, profession,
-    evidence: vm.evidence.map(({
-      title: _title, explanation: _explanation, roleLabel: _roleLabel,
-      directionLabel: _directionLabel, sourceLabel: _sourceLabel, ...structured
-    }) => structured),
-    professionFamilies: profession.candidates.map(c => ({ candidateId: c.candidateId, family: c.family })),
-    pathwayComparison: vm.pathwayPotential,
-    outcomeQualification: vm.outcomeQualification,
-    analyticalAxes: vm.analyticalAxes,
-    interpretationStates: vm.interpretationStates,
-    confidenceCompleteness: vm.confidenceCompleteness,
-    evidenceDiagnostics: vm.evidenceDiagnostics,
-    eventTimeline: vm.eventTimeline,
-    eventTimelineDiagnostics: vm.eventTimelineDiagnostics,
-    dasha: {
-      ...vm.dasha,
-      periods: vm.dasha.periods.map(period),
-      md: period(vm.dasha.md), ad: period(vm.dasha.ad), pd: period(vm.dasha.pd)
-    }
-  };
-}
+// CareerViewModel EN/HI parity is derived from the shared string-field
+// inventory (careerLocaleFieldInventory.ts): LOCALIZED fields and
+// LOCALE_PERMITTED producer prose are projected out, while STRUCTURED values
+// and IDENTICAL_ACROSS_LOCALES producer prose are compared verbatim. There is
+// no hand-maintained exclusion list — a newly classified field joins the
+// comparison automatically.
 
 describe.each(fixtureKinds)('PR-148 canonical production Career Insights acceptance: %s', fixtureKind => {
   let production: GoldenAcceptanceProductionResult;
@@ -347,7 +299,8 @@ describe.each(fixtureKinds)('PR-148 canonical production Career Insights accepta
     const en = selectCareerInsightsViewModel(analysis, enVm, { language: 'en' });
     const hi = selectCareerInsightsViewModel(analysis, hiVm, { language: 'hi' });
     expect(structuredInsights(hi)).toEqual(structuredInsights(en));
-    expect(structuredCareer(hiVm)).toEqual(structuredCareer(enVm));
+    expect(projectCareerViewModelForLocaleParity(hiVm))
+      .toEqual(projectCareerViewModelForLocaleParity(enVm));
   });
 });
 
