@@ -1107,8 +1107,8 @@ export function projectCareerHierarchyEvidence(
  * Unverified collisions retain the existing record for technical inspection,
  * reject the new row/link and emit one occurrence-scoped diagnostic.
  *
- * The existing ProductWarning envelope carries the exact occurrence ID in its
- * message for this diagnostic code only; no DTO field or domain rule is added.
+ * ProductWarning.evidenceId carries the exact occurrence reference;
+ * message is descriptive copy only.
  */
 export function reconcileCareerHierarchyEvidence(
   existing: readonly ProductEvidence[],
@@ -1159,11 +1159,12 @@ export function reconcileCareerHierarchyEvidence(
   return {
     evidence: [...evidence, ...additions.filter(row => !conflicts.has(row.id))],
     periods,
-    warnings: [...conflicts].map(id => ({
+    warnings: [...conflicts].map(evidenceId => ({
       code: 'CAREER_EVIDENCE_IDENTITY_CONFLICT',
       domain: 'CAREER',
       severity: 'INFO',
-      message: id
+      message: 'Career evidence occurrence identity conflict.',
+      evidenceId
     }))
   };
 }

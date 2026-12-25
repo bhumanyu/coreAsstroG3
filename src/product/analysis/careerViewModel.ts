@@ -445,22 +445,49 @@ export function selectCareerViewModel(
   };
 
   const careerEvidence = career.evidence ?? [];
-  const evidenceDiagnostics = [...collectCareerEvidenceIdentityDiagnostics(careerEvidence)];
-  // The mapper rejects incompatible hierarchy collisions before appending
-  // evidence. Its existing ProductWarning envelope carries the exact ID;
-  // forward it to the same suppression contract even when no duplicate row
-  // survives. Empty conflictingFields means a provenance/membership conflict
-  // rather than a disagreement in the three legacy comparison fields.
+
+  const evidenceDiagnosticsById = new Map<string, CareerEvidenceDiagnostic>();
+
+  // Preserve diagnostics discovered directly from duplicate ProductEvidence rows.
+  for (const diagnostic of collectCareerEvidenceIdentityDiagnostics(careerEvidence)) {
+    evidenceDiagnosticsById.set(diagnostic.evidenceId, diagnostic);
+  }
+
+  // Merge mapper-originated diagnostics using their explicit occurrence identity.
+  // Severity is deliberately not consulted: INFO diagnostics can still represent
+  // a mandatory evidence quarantine condition.
   for (const warning of analysis.warnings ?? []) {
-    if (warning.code !== CAREER_EVIDENCE_IDENTITY_CONFLICT || warning.domain !== 'CAREER' ||
-      !careerEvidence.some(item => item.id === warning.message) ||
-      evidenceDiagnostics.some(item => item.evidenceId === warning.message)) continue;
-    evidenceDiagnostics.push({
+    if (
+      warning.code !== CAREER_EVIDENCE_IDENTITY_CONFLICT ||
+      warning.domain !== 'CAREER'
+    ) {
+      continue;
+    }
+
+    const evidenceId = warning.evidenceId?.trim();
+
+    // Fail closed: a conflict diagnostic without a valid occurrence reference
+    // cannot be associated with an evidence occurrence.
+    if (!evidenceId) {
+      continue;
+    }
+
+    const existing = evidenceDiagnosticsById.get(evidenceId);
+
+    if (existing) {
+      // Preserve the actual conflicting fields already established by the
+      // pre-dedup validation. Do not replace them with an empty field list.
+      continue;
+    }
+
+    evidenceDiagnosticsById.set(evidenceId, {
       code: CAREER_EVIDENCE_IDENTITY_CONFLICT,
-      evidenceId: warning.message,
+      evidenceId,
       conflictingFields: []
     });
   }
+
+  const evidenceDiagnostics = [...evidenceDiagnosticsById.values()];
   const uniqueEvidence = new Map<string, ProductAnalysis['career']['evidence'][number]>();
   for (const item of careerEvidence) {
     if (!uniqueEvidence.has(item.id)) uniqueEvidence.set(item.id, item);

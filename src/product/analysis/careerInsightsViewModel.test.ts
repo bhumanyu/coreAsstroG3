@@ -1541,3 +1541,28 @@ describe('source-family eligibility matrix', () => {
     expect(model.suppressionDiagnostics).toEqual([{ evidenceId: 'ev_unknown', reason: 'LINKAGE_UNRESOLVED' }]);
   });
 });
+
+describe('structured mapper conflict exact occurrence suppression', () => {
+  const warning = { code: 'CAREER_EVIDENCE_IDENTITY_CONFLICT', domain: 'CAREER', severity: 'INFO' as const, message: 'Career evidence occurrence identity conflict.' };
+  it.each([
+    { ids: ['support'], support: ['support-extra'], challenge: ['challenge', 'challenge-extra'] },
+    { ids: ['challenge'], support: ['support', 'support-extra'], challenge: ['challenge-extra'] },
+    { ids: ['support', 'challenge', 'support'], support: ['support-extra'], challenge: ['challenge-extra'] },
+    { ids: ['unrelated'], support: ['support', 'support-extra'], challenge: ['challenge', 'challenge-extra'] },
+    { ids: [undefined, ' '], support: ['support', 'support-extra'], challenge: ['challenge', 'challenge-extra'] }
+  ])('suppresses only $ids', ({ ids, support, challenge }) => {
+    const base = analysisWith([
+      evidence('support', 'C4'), evidence('support-extra', 'C4'),
+      evidence('challenge', 'C4', 'CHALLENGE'), evidence('challenge-extra', 'C4', 'CHALLENGE')
+    ]);
+    const analysis = { ...base, warnings: ids.map(evidenceId => ({ ...warning, evidenceId })) };
+    const model = insights(analysis);
+    expect(model.strengths.factors.map(f => f.evidence.id)).toEqual(support);
+    expect(model.challenges.factors.map(f => f.evidence.id)).toEqual(challenge);
+    expect(model.suppressionDiagnostics).toEqual(['support', 'challenge'].filter(id => ids.includes(id)).map(evidenceId => ({ evidenceId, reason: 'IDENTITY_CONFLICT' })));
+  });
+  it.each(['C9_DASHA', 'B04', 'UNKNOWN'])('identity conflict takes precedence for %s', source => {
+    const base = analysisWith([evidence('target', source)], [period('MD', ['target'], 'UNAVAILABLE')]);
+    expect(insights({ ...base, warnings: [{ ...warning, evidenceId: 'target' }] }).suppressionDiagnostics).toEqual([{ evidenceId: 'target', reason: 'IDENTITY_CONFLICT' }]);
+  });
+});

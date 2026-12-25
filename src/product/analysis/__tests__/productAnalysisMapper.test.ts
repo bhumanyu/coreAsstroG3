@@ -1975,8 +1975,9 @@ describe('C9 hierarchy projection collision and role contract', () => {
       expect(result.evidence).toEqual([aggregate]);
       expect(result.periods[0].evidenceIds).toEqual(original[0].evidenceIds);
       expect(result.warnings).toEqual([{
-        code: 'CAREER_EVIDENCE_IDENTITY_CONFLICT', domain: 'CAREER', severity: 'INFO', message: input.id
+        code: 'CAREER_EVIDENCE_IDENTITY_CONFLICT', domain: 'CAREER', severity: 'INFO', message: 'Career evidence occurrence identity conflict.', evidenceId: input.id
       }]);
+      expect(result.warnings[0].message).not.toContain(input.id);
       const base = createProductAnalysis();
       const analysis = createProductAnalysis({
         warnings: result.warnings,
@@ -1992,4 +1993,17 @@ describe('C9 hierarchy projection collision and role contract', () => {
       expect([...insights.strengths.factors, ...insights.challenges.factors].map(f => f.evidence.id)).not.toContain(input.id);
     }
   );
+  it('emits one structured warning per unique conflicting occurrence', () => {
+    const projected = project([row('occurrence-1', 'CHALLENGE'), row('occurrence-2', 'SUPPORT'), row('valid-row', 'SUPPORT')]);
+    const existing = projected.evidence.slice(0, 2).map(e => ({ ...e, source: 'C4' }));
+    const result = reconcileCareerHierarchyEvidence([...existing, existing[0]], [period], projected);
+    expect(result.warnings).toEqual(existing.map(e => ({
+      code: 'CAREER_EVIDENCE_IDENTITY_CONFLICT', domain: 'CAREER', severity: 'INFO',
+      message: 'Career evidence occurrence identity conflict.', evidenceId: e.id
+    })));
+    for (const warning of result.warnings) expect(warning.message).not.toContain(warning.evidenceId!);
+    expect(result.periods[0].evidenceIds).toEqual(['valid-row']);
+    expect(result.evidence).toEqual([...existing, existing[0], projected.evidence[2]]);
+  });
+
 });

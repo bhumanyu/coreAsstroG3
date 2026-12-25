@@ -63,9 +63,21 @@ export type ProductEvidenceRole =
 
 export interface ProductWarning {
   readonly code: string;
+  /**
+   * Human-readable diagnostic description.
+   * Must not be overloaded with entity or occurrence identity.
+   */
   readonly message: string;
   readonly severity?: 'INFO' | 'WARNING' | 'ERROR';
   readonly domain?: string;
+
+  /**
+   * Exact ProductEvidence occurrence associated with a diagnostic.
+   *
+   * Currently used by CAREER_EVIDENCE_IDENTITY_CONFLICT.
+   * This is structured diagnostic metadata, not display copy.
+   */
+  readonly evidenceId?: string;
 }
 
 export interface ProductBirth {
