@@ -12,6 +12,8 @@ import type { ProductAnalysisState } from '../app/AppState';
 import type { AppPage } from '../app/navigation/navigationTypes';
 import type { RouteParams } from '../app/routing/routes';
 import { selectCareerViewModel } from '../product/analysis/careerViewModel';
+import { selectCareerInsightsViewModel } from '../product/analysis/careerInsightsViewModel';
+import { CareerInsights } from '../components/career/CareerInsights';
 import {
   selectCareerExperienceViewModel,
   type CareerExperienceLayer,
@@ -71,6 +73,10 @@ export const CareerPage: React.FC<CareerPageProps> = ({
       ? selectCareerViewModel(analysis, resolveUserFacingCopy(i18n.language))
       : undefined),
     [analysis, i18n.language]
+  );
+  const insightsViewModel = useMemo(
+    () => analysis && viewModel ? selectCareerInsightsViewModel(analysis, viewModel) : undefined,
+    [analysis, viewModel]
   );
   const predictiveReport = useMemo(
     () => (analysis && viewModel
@@ -180,22 +186,12 @@ export const CareerPage: React.FC<CareerPageProps> = ({
 
   const layerContent: Record<CareerExperienceLayer, React.ReactNode> = {
     INSIGHTS: (
-      <>
-        <section id="career-overview" tabIndex={-1} aria-label={t('sections.overview')} className="scroll-mt-6 space-y-4">
-          <CareerHero hero={viewModel.hero} />
-          <CareerJourney steps={experience.journeySteps} onNavigate={navigateToJourneyStep} />
-        </section>
-        <CareerConclusionSection
-          conclusion={viewModel.conclusion}
-          onOpenReasoning={() => onNavigate?.('reasoning')}
-        />
-        <section id="career-promise" tabIndex={-1} aria-label={t('sections.promise')} className="scroll-mt-6">
-          <CareerPromiseSection promise={viewModel.promise} />
-        </section>
-        {viewModel.integratedInterpretation ? (
-          <CareerIntegratedInterpretationSection interpretation={viewModel.integratedInterpretation} />
-        ) : null}
-      </>
+      <CareerInsights
+        model={insightsViewModel!}
+        onOpenDetailedAnalysis={() => setActiveLayer('DETAILED_ANALYSIS')}
+        onOpenTechnicalEvidence={() => setActiveLayer('TECHNICAL_EVIDENCE')}
+        onOpenReasoning={() => onNavigate?.('reasoning')}
+      />
     ),
     DETAILED_ANALYSIS: (
       <>

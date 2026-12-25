@@ -532,6 +532,17 @@ export const resources = {
       }
     },
     career: {
+      insights: {
+        verdict: { stronglySupported: 'Strongly supported', supported: 'Supported', conditionallySupported: 'Conditionally supported', mixed: 'Mixed indications', challenged: 'Challenged', insufficient: 'Insufficient information', unavailable: 'Career outlook is not yet established' },
+        outlook: { title: 'Your Career Outlook', c11Owned: 'This is the integrated conclusion from the career assessment.', noVerdict: 'A final integrated career conclusion is not available yet.', confidence: 'Confidence', direction: 'Overall direction', strength: 'Overall strength', natalContext: 'Natal career foundation', natalStrength: 'Natal strength', explanation: 'What this means', coverageComplete: 'The required career assessment coverage is complete.', coverageNotComplete: 'Some required career assessment coverage is incomplete or unavailable.' },
+        strengths: { title: 'Your Strengths', empty: 'No eligible supporting findings are available in this assessment.', natalManifestations: 'Natal manifestations' },
+        challenges: { title: 'Challenges to consider', empty: 'No eligible challenging findings are available. This does not mean that risk is absent.', risk: 'Separate career risk assessment', riskValue: 'Assessment: {{value}}', riskUnavailable: 'A separate risk assessment is not available.', riskBoundary: 'Risk is reported separately and is not inferred from missing evidence.' },
+        direction: { title: 'Career Direction', expression: 'Career expression', d10: 'D10 qualification', professions: 'Profession families', pathways: 'Career pathways', unavailable: 'This assessment is unavailable.', expressionEmpty: 'Expression analysis ran but did not produce candidates.', qualification: { qualified: 'Qualified', candidate: 'Candidate', unresolved: 'Unresolved', not_applicable: 'Not assessed' }, qualifiedCount: '{{count}} expression(s) qualified.', rankingStatus: 'Ranking status', rankingAvailable: 'Available', rankingUnavailable: 'Not established', pathwayStatus: 'Comparison status', candidateBoundary: 'These are evidence-backed candidates and comparisons, not career recommendations or suitability verdicts.', d10Relationship: 'Relationship: {{value}}' },
+        timing: { title: 'Career Timing', dasha: 'Current Dasha activation', indicative: 'Indicative timing windows (B01)', events: 'Candidate event windows (B06)', transit: 'Transit context', unavailable: 'Timing information is unavailable.', noIndicative: 'No indicative timing windows are available.', noEvents: 'No generic event windows are available. This does not establish that no career activity will occur.', untimed: 'Dates not supplied', boundary: 'Timing layers are separate assessments. Candidate windows are not specific event predictions or guarantees.' },
+        partialAssessment: 'This finding is based on a partial assessment and should be read cautiously.',
+        navigation: 'Career analysis navigation', openDetailed: 'Open Detailed Analysis', openTechnical: 'Explore Technical Evidence'
+      },
+
       journey: {
         overview: 'Overview',
         overviewDescription: 'Canonical career summary and natal context.',
@@ -3744,6 +3755,16 @@ export const resources = {
       }
     },
     career: {
+      insights: {
+        verdict: { stronglySupported: 'मज़बूत समर्थन', supported: 'समर्थित', conditionallySupported: 'शर्तों के साथ समर्थित', mixed: 'मिश्रित संकेत', challenged: 'चुनौतीपूर्ण संकेत', insufficient: 'पर्याप्त जानकारी नहीं', unavailable: 'करियर का समग्र निष्कर्ष अभी उपलब्ध नहीं है' },
+        outlook: { title: 'आपका करियर दृष्टिकोण', c11Owned: 'यह करियर आकलन का समेकित निष्कर्ष है।', noVerdict: 'अंतिम समेकित करियर निष्कर्ष अभी उपलब्ध नहीं है।', confidence: 'विश्वास स्तर', direction: 'समग्र दिशा', strength: 'समग्र मजबूती', natalContext: 'जन्मकुंडली का करियर आधार', natalStrength: 'जन्मकुंडली की मजबूती', explanation: 'इसका अर्थ', coverageComplete: 'आवश्यक करियर आकलन पूरा है।', coverageNotComplete: 'करियर आकलन के कुछ आवश्यक हिस्से अधूरे या अनुपलब्ध हैं।' },
+        strengths: { title: 'आपकी खूबियाँ', empty: 'इस आकलन में कोई पात्र सहायक निष्कर्ष उपलब्ध नहीं है।', natalManifestations: 'जन्मकुंडली में दिखाई देने वाले संकेत' },
+        challenges: { title: 'ध्यान देने योग्य चुनौतियाँ', empty: 'कोई पात्र चुनौतीपूर्ण निष्कर्ष उपलब्ध नहीं है। इसका अर्थ यह नहीं कि जोखिम नहीं है।', risk: 'अलग करियर जोखिम आकलन', riskValue: 'आकलन: {{value}}', riskUnavailable: 'अलग जोखिम आकलन उपलब्ध नहीं है।', riskBoundary: 'जोखिम अलग से बताया गया है; अनुपलब्ध साक्ष्य से जोखिम नहीं माना गया है।' },
+        direction: { title: 'करियर की दिशा', expression: 'करियर अभिव्यक्ति', d10: 'D10 योग्यता', professions: 'पेशे के क्षेत्र', pathways: 'करियर के रास्ते', unavailable: 'यह आकलन उपलब्ध नहीं है।', expressionEmpty: 'अभिव्यक्ति विश्लेषण चला, लेकिन कोई उम्मीदवार नहीं मिला।', qualification: { qualified: 'योग्य', candidate: 'संभावित', unresolved: 'अनिर्णीत', not_applicable: 'आकलित नहीं' }, qualifiedCount: '{{count}} अभिव्यक्ति योग्य पाई गईं।', rankingStatus: 'रैंकिंग स्थिति', rankingAvailable: 'उपलब्ध', rankingUnavailable: 'स्थापित नहीं', pathwayStatus: 'तुलना स्थिति', candidateBoundary: 'ये साक्ष्य-आधारित संभावनाएँ हैं, करियर की सिफारिश या उपयुक्तता का अंतिम निर्णय नहीं।', d10Relationship: 'संबंध: {{value}}' },
+        timing: { title: 'करियर का समय', dasha: 'वर्तमान दशा सक्रियता', indicative: 'संकेतात्मक समय अवधि (B01)', events: 'संभावित घटना अवधि (B06)', transit: 'गोचर संदर्भ', unavailable: 'समय संबंधी जानकारी उपलब्ध नहीं है।', noIndicative: 'कोई संकेतात्मक समय अवधि उपलब्ध नहीं है।', noEvents: 'कोई सामान्य घटना अवधि उपलब्ध नहीं है। इससे यह निष्कर्ष नहीं निकलता कि करियर गतिविधि नहीं होगी।', untimed: 'तिथियाँ उपलब्ध नहीं', boundary: 'समय के अलग-अलग स्तर स्वतंत्र आकलन हैं। संभावित अवधि किसी विशिष्ट घटना की भविष्यवाणी या गारंटी नहीं है।' },
+        partialAssessment: 'यह निष्कर्ष आंशिक आकलन पर आधारित है; इसे सावधानी से समझें।',
+        navigation: 'करियर विश्लेषण नेविगेशन', openDetailed: 'विस्तृत विश्लेषण खोलें', openTechnical: 'तकनीकी साक्ष्य देखें'
+      },
       journey: {
         overview: 'अवलोकन',
         overviewDescription: 'प्रामाणिक करियर सारांश और जन्म-कुंडली संदर्भ।',
