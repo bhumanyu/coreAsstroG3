@@ -213,9 +213,30 @@ describe('PR-145 BOKARO G02 canonical producer integration', () => {
     }
   });
 
-  // G02 emits MODERATE AD/PD conditions, but those are NEUTRAL, not
-  // adverse candidates. Exercise degraded adverse conditions only as
-  // explicit selector-boundary variations of the real mapped MD record.
+  // Full producer-to-UI neutral challenge coverage gap: the established
+  // BOKARO G02 run emits FULL/WEAK MD challenge evidence and MODERATE AD/PD
+  // conditions whose direction is NEUTRAL. The latter must not be rerouted
+  // to Challenges simply to obtain a neutral-copy card. No other existing
+  // golden scenario has been verified to emit an eligible C9 CHALLENGE with
+  // a degraded naming assessment. Until such a fixture is demonstrated,
+  // neutral Hindi rendering is covered at the selector boundary only, using
+  // explicitly altered copies of the real mapped MD record, not a purported
+  // second producer run.
+  it('preserves real G02 MODERATE AD/PD condition direction without fabricating a challenge', () => {
+    const { hierarchy } = canonical();
+    const { vm, model } = project('hi');
+    const visible = [...model.strengths.factors, ...model.challenges.factors];
+    for (const activation of [hierarchy.ad, hierarchy.pd]) {
+      const condition = activation.evidence.find(row => row.role === 'PLANETARY_CONDITION');
+      expect(condition).toBeDefined();
+      expect(condition?.direction).toBe('NEUTRAL');
+      expect(vm.evidence.find(row => row.id === condition?.id)).toMatchObject({
+        direction: 'NEUTRAL', technical: { dimension: 'PLANETARY_CONDITION' }
+      });
+      expect(visible.some(factor => factor.evidence.id === condition?.id)).toBe(false);
+    }
+  });
+
   it.each(['MODERATE', 'PARTIAL'] as const)('renders neutral Hindi for a mapped adverse occurrence with %s at selector boundary', async mode => {
     await i18n.changeLanguage('hi');
     const id = adverseId();
