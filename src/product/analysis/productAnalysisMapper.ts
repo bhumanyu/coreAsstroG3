@@ -545,6 +545,8 @@ function mapDashaPeriods(
       direction: mapDirection(md.effect),
       effect: md.effect || 'UNAVAILABLE',
       evidenceIds: Array.isArray(md.evidenceIds) ? [...md.evidenceIds] : [],
+      ...('periodId' in md && md.periodId !== undefined ? { periodId: md.periodId } : {}),
+      ...('parentPeriodId' in md && md.parentPeriodId !== undefined ? { parentPeriodId: md.parentPeriodId } : {}),
       statement: md.statement,
       start: 'start' in md ? md.start : undefined,
       end: 'end' in md ? md.end : undefined,
@@ -578,6 +580,8 @@ function mapDashaPeriods(
       direction: mapDirection(ad.effect),
       effect: ad.effect || 'UNAVAILABLE',
       evidenceIds: Array.isArray(ad.evidenceIds) ? [...ad.evidenceIds] : [],
+      ...('periodId' in ad && ad.periodId !== undefined ? { periodId: ad.periodId } : {}),
+      ...('parentPeriodId' in ad && ad.parentPeriodId !== undefined ? { parentPeriodId: ad.parentPeriodId } : {}),
       statement: ad.statement,
       start: 'start' in ad ? ad.start : undefined,
       end: 'end' in ad ? ad.end : undefined,
@@ -611,6 +615,8 @@ function mapDashaPeriods(
       direction: mapDirection(pd.effect),
       effect: pd.effect || 'UNAVAILABLE',
       evidenceIds: Array.isArray(pd.evidenceIds) ? [...pd.evidenceIds] : [],
+      ...('periodId' in pd && pd.periodId !== undefined ? { periodId: pd.periodId } : {}),
+      ...('parentPeriodId' in pd && pd.parentPeriodId !== undefined ? { parentPeriodId: pd.parentPeriodId } : {}),
       statement: pd.statement,
       start: 'start' in pd ? pd.start : undefined,
       end: 'end' in pd ? pd.end : undefined,
@@ -1020,18 +1026,52 @@ function mapCareerPathwayAnalysis(source: CareerPathwayAnalysis): ProductCareerP
  * map the hierarchy's direction to the existing presentation role, while
  * keeping its original category in dimension.
  */
-function projectCareerHierarchyEvidence(
+export function projectCareerHierarchyEvidence(
   canonical: import('../../domain/career/careerDasha/careerDashaCanonicalTypes').CareerDashaCanonicalAnalysis | undefined,
   periods: readonly ProductDashaPeriod[]
 ): { evidence: readonly ProductEvidence[]; periods: readonly ProductDashaPeriod[] } {
   const hierarchy = canonical?.hierarchy;
   if (!hierarchy) return { evidence: [], periods };
   const evidence: ProductEvidence[] = [];
+  // Detect ambiguous membership before accepting any row. A duplicate ID in
+  // different activations is not resolved by traversal order or by its planet.
+  const owners = new Map<string, Set<string>>();
+  for (const activation of [hierarchy.md, hierarchy.ad, hierarchy.pd]) {
+    if (!activation) continue;
+    for (const row of activation.evidence) {
+      const levels = owners.get(row.id) ?? new Set<string>();
+      levels.add(activation.level);
+      owners.set(row.id, levels);
+    }
+  }
   const mappedPeriods = periods.map(period => {
     const activation = period.level === 'MD' ? hierarchy.md :
       period.level === 'AD' ? hierarchy.ad : hierarchy.pd;
-    if (!activation || activation.level !== period.level) return period;
-    const rows = activation.evidence.filter(row => row.level === period.level);
+    if (!activation || activation.level !== period.level ||
+      !activation.periodId || !period.periodId ||
+      activation.periodId !== period.periodId ||
+      activation.parentPeriodId !== period.parentPeriodId) return period;
+
+    // MD has no parent. AD and PD require the actual parent identity, not
+    // merely equality between two absent values.
+    if (period.level === 'MD') {
+      if (period.parentPeriodId !== undefined) return period;
+    } else {
+      const parentLevel = period.level === 'AD' ? 'MD' : 'AD';
+      const parent = periods.find(candidate => candidate.level === parentLevel);
+      const parentActivation = parentLevel === 'MD' ? hierarchy.md : hierarchy.ad;
+      if (!period.parentPeriodId || period.parentPeriodId !== parent?.periodId ||
+        period.parentPeriodId !== parentActivation?.periodId) return period;
+    }
+
+    const seen = new Set<string>();
+    const rows = activation.evidence.filter(row => {
+      if (row.level !== period.level || !row.id || owners.get(row.id)?.size !== 1 ||
+        periods.some(other => other.level !== period.level && other.evidenceIds.includes(row.id)) ||
+        seen.has(row.id)) return false;
+      seen.add(row.id);
+      return true;
+    });
     for (const row of rows) {
       const direction = row.direction ?? 'UNAVAILABLE';
       const role: ProductEvidenceRole = direction === 'CHALLENGE' ? 'CHALLENGING' :
@@ -1053,16 +1093,87 @@ function projectCareerHierarchyEvidence(
         derivedFromIds: [...row.sourceIds]
       });
     }
-    return { ...period, evidenceIds: [...period.evidenceIds, ...rows.map(row => row.id)] };
+    return { ...period, evidenceIds: [...new Set([...period.evidenceIds, ...rows.map(row => row.id)])] };
   });
   return { evidence, periods: mappedPeriods };
+}
+
+/**
+ * Reconcile collisions at the owning product boundary, before CareerViewModel
+ * first-wins deduplication. A same-ID aggregate is replaceable only when it
+ * already belongs to the same verified period and agrees with the hierarchy
+ * finding's direction, statement and any supplied participant/rule/category.
+ * A matching ID alone, planet alone, or rule alone is not identity proof.
+ * Unverified collisions retain the existing record for technical inspection,
+ * reject the new row/link and emit one occurrence-scoped diagnostic.
+ *
+ * The existing ProductWarning envelope carries the exact occurrence ID in its
+ * message for this diagnostic code only; no DTO field or domain rule is added.
+ */
+export function reconcileCareerHierarchyEvidence(
+  existing: readonly ProductEvidence[],
+  originalPeriods: readonly ProductDashaPeriod[],
+  projection: { evidence: readonly ProductEvidence[]; periods: readonly ProductDashaPeriod[] }
+): { evidence: readonly ProductEvidence[]; periods: readonly ProductDashaPeriod[]; warnings: readonly ProductWarning[] } {
+  const replacements = new Map<string, ProductEvidence>();
+  const additions: ProductEvidence[] = [];
+  const conflicts = new Set<string>();
+  for (const row of projection.evidence) {
+    const matches = existing.filter(item => item.id === row.id);
+    if (matches.length === 0) {
+      additions.push(row);
+      continue;
+    }
+    const originalOwners = originalPeriods.filter(period => period.evidenceIds.includes(row.id));
+    const projectedOwners = projection.periods.filter(period => period.evidenceIds.includes(row.id));
+    const sameMembership = originalOwners.length === 1 && projectedOwners.length === 1 &&
+      originalOwners[0].level === projectedOwners[0].level &&
+      Boolean(originalOwners[0].periodId) &&
+      originalOwners[0].periodId === projectedOwners[0].periodId;
+    const sameOccurrence = sameMembership && matches.every(item =>
+      (item.source === 'DASHA' || item.source === 'C9_DASHA') &&
+      item.phase === 'DASHA_ACTIVATION' &&
+      item.direction === row.direction && item.statement === row.statement &&
+      (item.planet === undefined || item.planet === row.planet) &&
+      (item.ruleId === undefined || item.ruleId === row.ruleId) &&
+      (item.dimension === undefined || item.dimension === row.dimension) &&
+      (item.source !== 'C9_DASHA' || item.role === row.role)
+    );
+    if (sameOccurrence) replacements.set(row.id, row);
+    else conflicts.add(row.id);
+  }
+  const replaced = new Set<string>();
+  const evidence = existing.flatMap(item => {
+    const replacement = replacements.get(item.id);
+    if (!replacement || conflicts.has(item.id)) return [item];
+    if (replaced.has(item.id)) return [];
+    replaced.add(item.id);
+    return [replacement];
+  });
+  const periods = projection.periods.map(period => ({
+    ...period,
+    // Never authorize a conflicting occurrence through a newly projected link.
+    evidenceIds: period.evidenceIds.filter(id => !conflicts.has(id) ||
+      originalPeriods.some(original => original.level === period.level && original.evidenceIds.includes(id)))
+  }));
+  return {
+    evidence: [...evidence, ...additions.filter(row => !conflicts.has(row.id))],
+    periods,
+    warnings: [...conflicts].map(id => ({
+      code: 'CAREER_EVIDENCE_IDENTITY_CONFLICT',
+      domain: 'CAREER',
+      severity: 'INFO',
+      message: id
+    }))
+  };
 }
 
 function mapCareer(
   viewModel: LifeAnalysisViewModel,
   explicitEvidence?: readonly ProductEvidence[],
   canonicalCareerFoundation?: CanonicalCareerFoundation,
-  canonicalDasha?: import('../../domain/career/careerDasha/careerDashaCanonicalTypes').CareerDashaCanonicalAnalysis
+  canonicalDasha?: import('../../domain/career/careerDasha/careerDashaCanonicalTypes').CareerDashaCanonicalAnalysis,
+  projectionWarnings: ProductWarning[] = []
 ): CareerProductAnalysis {
   const detail = viewModel.careerDetail;
 
@@ -1075,8 +1186,11 @@ function mapCareer(
           ? mapEvidenceItems(viewModel.careerWhy.evidence, 'CAREER')
           : mapEvidenceItems(viewModel.evidence.filter((e) => e.domain === 'CAREER'), 'CAREER');
 
-  const hierarchyProjection = projectCareerHierarchyEvidence(canonicalDasha, mapDashaPeriods(detail?.timing));
-  const dashaPeriods = hierarchyProjection.periods;
+  const originalPeriods = mapDashaPeriods(detail?.timing);
+  const hierarchyProjection = projectCareerHierarchyEvidence(canonicalDasha, originalPeriods);
+  const reconciled = reconcileCareerHierarchyEvidence(evidence, originalPeriods, hierarchyProjection);
+  projectionWarnings.push(...reconciled.warnings);
+  const dashaPeriods = reconciled.periods;
   const quarantinedPatternIds = new Set(
     canonicalCareerFoundation?.quarantineRecords.map(record => record.patternId) ?? []
   );
@@ -1254,7 +1368,7 @@ function mapCareer(
       }
     },
     qualifications: mapQualifications(detail?.qualifications),
-    evidence: [...evidence, ...hierarchyProjection.evidence],
+    evidence: reconciled.evidence,
     synthesis: {
       headline,
       statement,
@@ -2038,7 +2152,7 @@ export function mapProductAnalysis(input: ProductAnalysisMapperInput): ProductAn
   );
   const careerConclusion = getCareerConclusionData(careerInterpretation);
   const career = mapCareer(input.lifeAnalysisViewModel, input.careerEvidence, careerConclusion?.canonicalCareerFoundation,
-    careerConclusion?.internalArtifacts?.canonicalDashaAnalysis);
+    careerConclusion?.internalArtifacts?.canonicalDashaAnalysis, warnings);
   const wealth = mapWealth(input.lifeAnalysisViewModel, input.wealthEvidence, input.wealthFinancialData, input.wealthLifecycle);
 
   const dasha = mapDashaState(input.horoscope, career, wealth, asOf, input.temporalState);

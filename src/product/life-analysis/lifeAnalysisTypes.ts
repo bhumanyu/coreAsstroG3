@@ -120,6 +120,9 @@ export interface LifeAnalysisQualification {
 export type TraceabilityStatus = 'RESOLVED' | 'DEGRADED';
 
 export interface CareerPeriodTimingProduct {
+  /** Producer period identity, scoped to this analysis run. Never inferred. */
+  readonly periodId?: string;
+  readonly parentPeriodId?: string;
   readonly period?: 'MD' | 'AD' | 'PD';
   readonly planet?: Planet;
   readonly effect: TimingActivationEffect;

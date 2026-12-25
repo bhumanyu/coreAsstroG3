@@ -199,6 +199,8 @@ export function buildNormalizedCareerTiming(
       const evidence = mapPeriodToCanonicalEvidenceIds(career, level, period.planet);
       return {
         period: level,
+        ...(period.periodId !== undefined ? { periodId: period.periodId } : {}),
+        ...(period.parentPeriodId !== undefined ? { parentPeriodId: period.parentPeriodId } : {}),
         planet: period.planet,
         effect: period.effect,
         direction: period.direction,

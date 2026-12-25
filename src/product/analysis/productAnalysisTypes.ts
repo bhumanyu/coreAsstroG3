@@ -220,6 +220,9 @@ export interface DashaEvidenceTally {
 }
 
 export interface ProductDashaPeriod {
+  /** Canonical producer identity, scoped to this analysis; optional for legacy periods. */
+  readonly periodId?: string;
+  readonly parentPeriodId?: string;
   readonly level: 'MD' | 'AD' | 'PD';
   readonly planet?: string;
   readonly role: ProductEvidenceRole;

@@ -1,18 +1,21 @@
-import { beforeAll, describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { render, screen, within } from '@testing-library/react';
 import i18n from '../../../i18n/i18n';
 import { CareerInsights } from '../../../components/career/CareerInsights';
 import { createAnalysisContext } from '../../../core/analysis/analysisContextFactory';
 import { G02_CHALLENGING_DASHA, GOLDEN_TEST_METHODOLOGY } from '../../../domain/career/__tests__/golden/goldenCareerFixtures';
 import { BOKARO_BIRTH_DETAILS } from '../../../test/fixtures/canonicalChart';
 import { createProductAnalysisService, type ProductAnalysisRun } from '../productAnalysisService';
+import { projectCareerHierarchyEvidence } from '../productAnalysisMapper';
 import { selectCareerViewModel } from '../careerViewModel';
 import { selectCareerInsightsViewModel } from '../careerInsightsViewModel';
 import { resolveUserFacingCopy } from '../../life-analysis/userFacingInterpretation';
 
 describe('PR-145 BOKARO G02 canonical producer integration', () => {
   let run: ProductAnalysisRun;
+  let originalLanguage: string;
   beforeAll(async () => {
+    originalLanguage = i18n.language;
     const context = createAnalysisContext({
       asOf: G02_CHALLENGING_DASHA.asOf,
       methodology: GOLDEN_TEST_METHODOLOGY
@@ -26,6 +29,7 @@ describe('PR-145 BOKARO G02 canonical producer integration', () => {
     expect(run.analysis.status).not.toBe('ERROR');
     expect(run.snapshot.pipelineState?.temporalState).toBeDefined();
   }, 120000);
+  afterEach(async () => { await i18n.changeLanguage(originalLanguage); });
 
   function canonical() {
     const career = run.snapshot.pipelineState?.career;
@@ -40,7 +44,7 @@ describe('PR-145 BOKARO G02 canonical producer integration', () => {
   }
 
   it('preserves emitted canonical period-row occurrence IDs across the timing adapter and product mapper', () => {
-    const { career, dasha } = canonical();
+    const { career, dasha, hierarchy } = canonical();
     const timing = run.snapshot.pipelineState?.analysis?.careerDetail?.timing;
     const product = run.analysis.career;
     const { vm } = project();
@@ -49,16 +53,24 @@ describe('PR-145 BOKARO G02 canonical producer integration', () => {
       expect(emitted.length, level).toBeGreaterThan(0);
       const expected = emitted.map(e => e.id).sort((a, b) => a.localeCompare(b));
       const canonicalRows = dasha.evidence.filter(e => e.level === level);
-      for (const row of canonicalRows) {
-        // Aggregate C9 row identity is distinct from hierarchy evidence IDs.
-        expect(emitted.some(e => e.id === row.id ||
-          e.id === row.id + ':SUPPORTING' || e.id === row.id + ':CHALLENGING')).toBe(true);
-      }
+      // Separate aggregate convention: mapCanonicalCareerEvidence splits
+      // MIXED aggregate rows into two directional occurrences. This is not
+      // a fallback identity match for hierarchy findings.
+      const aggregateIds = canonicalRows.flatMap(row => row.direction === 'MIXED'
+        ? [row.id + ':SUPPORTING', row.id + ':CHALLENGING'] : [row.id]);
+      expect(expected).toEqual(aggregateIds.sort((a, b) => a.localeCompare(b)));
+      const activation = level === 'MD' ? hierarchy.md : level === 'AD' ? hierarchy.ad : hierarchy.pd;
+      const hierarchyIds = activation.evidence.map(row => row.id);
+      const expectedCombined = [...new Set([...expected, ...hierarchyIds])];
       const lifePeriod = level === 'MD' ? timing?.mahadasha : level === 'AD' ? timing?.antardasha : timing?.pratyantardasha;
       expect(lifePeriod?.evidenceIds).toEqual(expected);
-      expect(product.activation.dasha.periods.find(p => p.level === level)?.evidenceIds).toEqual(expected);
-      expect(vm.dasha.periods.find(p => p.level === level)?.evidenceIds).toEqual(expected);
-      for (const id of expected) {
+      expect(product.activation.dasha.periods.find(p => p.level === level)?.evidenceIds).toEqual(expectedCombined);
+      expect(vm.dasha.periods.find(p => p.level === level)?.evidenceIds).toEqual(expectedCombined);
+      const mapped = product.activation.dasha.periods.find(p => p.level === level);
+      expect(mapped?.periodId).toBe(activation.periodId);
+      expect(mapped?.parentPeriodId).toBe(activation.parentPeriodId);
+      expect(mapped?.periodId).toBeTruthy();
+      for (const id of expectedCombined) {
         expect(product.evidence.some(e => e.id === id)).toBe(true);
         expect(vm.evidence.some(e => e.id === id)).toBe(true);
       }
@@ -85,6 +97,73 @@ describe('PR-145 BOKARO G02 canonical producer integration', () => {
         }
       }
     }
+  });
+
+  // Isolated mapper-boundary variations of captured production data.
+  // These deliberately inconsistent inputs are not new producer runs.
+  function mapperInputs() {
+    const { dasha, hierarchy } = canonical();
+    const hierarchyIds = new Set([hierarchy.md, hierarchy.ad, hierarchy.pd].flatMap(a => a.evidence.map(e => e.id)));
+    const periods = run.analysis.career.activation.dasha.periods.map(p => ({
+      ...p, evidenceIds: p.evidenceIds.filter(id => !hierarchyIds.has(id))
+    }));
+    return { dasha, hierarchy, periods };
+  }
+
+  it('fails closed when either period identity is missing or mismatched', () => {
+    const { dasha, hierarchy, periods } = mapperInputs();
+    const md = periods.find(p => p.level === 'MD')!;
+    for (const periodId of [undefined, 'mismatched-period']) {
+      const changed = periods.map(p => p.level === 'MD' ? { ...p, periodId } : p);
+      const projected = projectCareerHierarchyEvidence(dasha, changed);
+      expect(projected.periods.find(p => p.level === 'MD')).toEqual({ ...md, periodId });
+      expect(projected.evidence.some(e => hierarchy.md.evidence.some(row => row.id === e.id))).toBe(false);
+    }
+    const missing = { ...dasha, hierarchy: { ...hierarchy, md: { ...hierarchy.md, periodId: undefined } } };
+    expect(projectCareerHierarchyEvidence(missing, periods).periods.find(p => p.level === 'MD')).toEqual(md);
+  });
+
+  it('rejects AD parent mismatch and absent parent identity', () => {
+    const { dasha, hierarchy, periods } = mapperInputs();
+    const ad = periods.find(p => p.level === 'AD')!;
+    for (const parentPeriodId of [undefined, 'mismatched-parent']) {
+      const changed = periods.map(p => p.level === 'AD' ? { ...p, parentPeriodId } : p);
+      const projected = projectCareerHierarchyEvidence(dasha, changed);
+      expect(projected.periods.find(p => p.level === 'AD')).toEqual({ ...ad, parentPeriodId });
+      expect(projected.evidence.some(e => hierarchy.ad.evidence.some(row => row.id === e.id))).toBe(false);
+    }
+  });
+
+  it('rejects an occurrence claimed by multiple activations and cross-level rows', () => {
+    const { dasha, hierarchy, periods } = mapperInputs();
+    const row = hierarchy.md.evidence[0];
+    const wrongLevel = hierarchy.pd.evidence[0];
+    const changed = {
+      ...dasha, hierarchy: {
+        ...hierarchy,
+        md: { ...hierarchy.md, evidence: [...hierarchy.md.evidence, wrongLevel] },
+        ad: { ...hierarchy.ad, evidence: [...hierarchy.ad.evidence, { ...row, level: 'AD' as const }] }
+      }
+    };
+    const projected = projectCareerHierarchyEvidence(changed, periods);
+    expect(projected.evidence.map(e => e.id)).not.toContain(row.id);
+    expect(projected.evidence.map(e => e.id)).not.toContain(wrongLevel.id);
+    for (const period of projected.periods) {
+      expect(period.evidenceIds).not.toContain(row.id);
+      expect(period.evidenceIds).not.toContain(wrongLevel.id);
+    }
+  });
+
+  it('does not duplicate an already linked occurrence or repeat identical rows', () => {
+    const { dasha, hierarchy, periods } = mapperInputs();
+    const row = hierarchy.md.evidence[0];
+    const changed = { ...dasha, hierarchy: {
+      ...hierarchy, md: { ...hierarchy.md, evidence: [...hierarchy.md.evidence, row] }
+    } };
+    const input = periods.map(p => p.level === 'MD' ? { ...p, evidenceIds: [...p.evidenceIds, row.id] } : p);
+    const projected = projectCareerHierarchyEvidence(changed, input);
+    expect(projected.periods.find(p => p.level === 'MD')?.evidenceIds.filter(id => id === row.id)).toEqual([row.id]);
+    expect(projected.evidence.filter(e => e.id === row.id)).toHaveLength(1);
   });
 
   function adverseId() {
@@ -132,6 +211,54 @@ describe('PR-145 BOKARO G02 canonical producer integration', () => {
       expect(container.textContent).not.toContain(diagnostic.reason);
       expect(container.textContent).not.toContain(diagnostic.evidenceId);
     }
+  });
+
+  // Full producer-to-UI neutral challenge coverage gap: the established
+  // BOKARO G02 run emits FULL/WEAK MD challenge evidence and MODERATE AD/PD
+  // conditions whose direction is NEUTRAL. The latter must not be rerouted
+  // to Challenges simply to obtain a neutral-copy card. No other existing
+  // golden scenario has been verified to emit an eligible C9 CHALLENGE with
+  // a degraded naming assessment. Until such a fixture is demonstrated,
+  // neutral Hindi rendering is covered at the selector boundary only, using
+  // explicitly altered copies of the real mapped MD record, not a purported
+  // second producer run.
+  it('preserves real G02 MODERATE AD/PD condition direction without fabricating a challenge', () => {
+    const { hierarchy } = canonical();
+    const { vm, model } = project('hi');
+    const visible = [...model.strengths.factors, ...model.challenges.factors];
+    for (const activation of [hierarchy.ad, hierarchy.pd]) {
+      const condition = activation.evidence.find(row => row.role === 'PLANETARY_CONDITION');
+      expect(condition).toBeDefined();
+      expect(condition?.direction).toBe('NEUTRAL');
+      expect(vm.evidence.find(row => row.id === condition?.id)).toMatchObject({
+        direction: 'NEUTRAL', technical: { dimension: 'PLANETARY_CONDITION' }
+      });
+      expect(visible.some(factor => factor.evidence.id === condition?.id)).toBe(false);
+    }
+  });
+
+  it.each(['MODERATE', 'PARTIAL'] as const)('renders neutral Hindi for a mapped adverse occurrence with %s at selector boundary', async mode => {
+    await i18n.changeLanguage('hi');
+    const id = adverseId();
+    const { vm } = project('hi');
+    const source = {
+      ...vm,
+      dasha: { ...vm.dasha, periods: vm.dasha.periods.map(p => p.level !== 'MD' ? p :
+        mode === 'PARTIAL' ? { ...p, conditionAssessment: 'PARTIAL' as const } :
+          { ...p, reason: { ...p.reason!, condition: 'MODERATE' as const } }) }
+    };
+    const model = selectCareerInsightsViewModel(run.analysis, source, { language: 'hi' });
+    const factor = model.challenges.factors.find(f => f.evidence.id === id);
+    expect(factor).toMatchObject({ neutralCopy: true, eligibility: mode === 'PARTIAL' ? 'PARTIAL' : 'DISPLAYABLE' });
+    const { container } = render(<CareerInsights model={model} onOpenDetailedAnalysis={() => undefined} onOpenTechnicalEvidence={() => undefined} />);
+    const neutralTitle = i18n.t('career:insights.neutralChallengeFinding');
+    const neutralExplanation = i18n.t('career:insights.neutralFindingExplanation');
+    const cards = screen.getAllByText(neutralTitle, { exact: true }).map(e => e.closest('li'));
+    const card = cards.find(e => e && within(e).queryByText(neutralExplanation, { exact: true }));
+    expect(card).toBeDefined();
+    expect(card).not.toHaveTextContent(i18n.t('career:insights.valueUnavailable'));
+    expect(card).not.toHaveTextContent(/Mercury|बुध|weak condition/i);
+    expect(container.textContent).not.toContain(id);
   });
 
   it('keeps first-wins occurrence identity, existing source suppression and C11/P4 authority', () => {
