@@ -75,8 +75,10 @@ export const CareerPage: React.FC<CareerPageProps> = ({
     [analysis, i18n.language]
   );
   const insightsViewModel = useMemo(
-    () => analysis && viewModel ? selectCareerInsightsViewModel(analysis, viewModel) : undefined,
-    [analysis, viewModel]
+    () => analysis && viewModel
+      ? selectCareerInsightsViewModel(analysis, viewModel, { language: i18n.language })
+      : undefined,
+    [analysis, viewModel, i18n.language]
   );
   const predictiveReport = useMemo(
     () => (analysis && viewModel

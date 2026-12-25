@@ -2,7 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { enumLabel, type EnumLabelFamily } from '../../i18n/enumLabels';
 import { isB06SuppressedWindows } from '../../product/analysis/careerInsightsViewModel';
-import type { CareerInsightsViewModel, CareerInsightFactor } from '../../product/analysis/careerInsightsViewModel';
+import type { CareerInsightsViewModel, CareerInsightFactor, CareerInsightNarrative } from '../../product/analysis/careerInsightsViewModel';
 
 export interface CareerInsightsProps {
   readonly model: CareerInsightsViewModel;
@@ -52,6 +52,10 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
   const { t } = useTranslation('career');
   const { t: te } = useTranslation('enums');
   const unavailable = t('insights.valueUnavailable');
+  // Narrative contract: producer text renders only when a locale-available
+  // copy exists; otherwise the localized unavailable fallback is shown.
+  const narrativeText = (narrative: CareerInsightNarrative): string =>
+    narrative.localeAvailable ? narrative.text : unavailable;
   // Allowlisted enum rendering: unrecognized or missing values fall back to
   // neutral localized copy, never a raw enum token.
   const label = (family: EnumLabelFamily, value: string | null | undefined): string => {
@@ -90,6 +94,7 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
   const pathways = model.pathways;
   const transit = model.transit;
   const transitEffectLabel = knownLabel('transitEffect', transit.effect);
+  const transitStatement = transit.statement ? narrativeText(transit.statement) : undefined;
 
   const indicativeMessage = !model.axes || !timingAxis
     ? t('insights.timing.indicativeAbsent')
@@ -129,12 +134,12 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
         <div className="rounded-xl bg-ca-bg/50 p-4 space-y-1">
           <h3 className="text-sm font-semibold text-ca-text">{t('insights.outlook.natalContext')}</h3>
           <p className="text-sm text-ca-text-muted">{t('insights.outlook.natalStrength')}: {natalStrength} · {t('insights.outlook.natalConfidence')}: {natalConfidence}</p>
-          {model.outlook.natalHeadline && <p className="text-sm text-ca-text-muted">{model.outlook.natalHeadline}</p>}
+          {model.outlook.natalHeadline && <p className="text-sm text-ca-text-muted">{narrativeText(model.outlook.natalHeadline)}</p>}
         </div>
         {model.outlook.p4Available && (model.outlook.p4Summary || model.outlook.p4Explanation) && <div className="space-y-2">
           <h3 className="text-sm font-semibold text-ca-text">{t('insights.outlook.explanation')}</h3>
-          {model.outlook.p4Summary && <p className="text-sm text-ca-text-muted">{model.outlook.p4Summary}</p>}
-          {model.outlook.p4Explanation && <p className="text-sm text-ca-text-muted">{model.outlook.p4Explanation}</p>}
+          {model.outlook.p4Summary && <p className="text-sm text-ca-text-muted">{narrativeText(model.outlook.p4Summary)}</p>}
+          {model.outlook.p4Explanation && <p className="text-sm text-ca-text-muted">{narrativeText(model.outlook.p4Explanation)}</p>}
         </div>}
         <p className="text-xs text-ca-text-muted">{model.outlook.coverageComplete ? t('insights.outlook.coverageComplete') : t('insights.outlook.coverageNotComplete')}</p>
         {p4Limitations.length > 0 && <ul className="list-disc pl-5 text-xs text-ca-text-muted">{p4Limitations.map(code => <li key={code}>{t(`ui.integratedInterpretation.limitations.${code}`)}</li>)}</ul>}
@@ -148,7 +153,7 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
         partial={t('insights.partialAssessment')}
         suppressedLimitation={model.strengths.hasSuppressedFactors ? t('insights.strengths.suppressedLimitation') : undefined}
       />
-      {model.manifestations.length > 0 && <div className="space-y-2"><h3 className="text-sm font-semibold text-ca-text">{t('insights.strengths.natalManifestations')}</h3><ul className="list-disc pl-5 text-sm text-ca-text-muted">{model.manifestations.map((item, i) => <li key={i}>{item}</li>)}</ul></div>}
+      {model.manifestations.length > 0 && <div className="space-y-2"><h3 className="text-sm font-semibold text-ca-text">{t('insights.strengths.natalManifestations')}</h3><ul className="list-disc pl-5 text-sm text-ca-text-muted">{model.manifestations.map((item, i) => <li key={i}>{narrativeText(item)}</li>)}</ul></div>}
     </Panel>
 
     <Panel title={t('insights.challenges.title')}>
@@ -168,15 +173,15 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
     <Panel title={t('insights.direction.title')}>
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2"><h3 className="text-sm font-semibold text-ca-text">{t('insights.direction.expression')}</h3>
-          {model.expression.primaryStyle && <p className="text-sm text-ca-text-muted">{model.expression.primaryStyle}</p>}
-          {model.expression.leadershipPotential && <p className="text-sm text-ca-text-muted">{model.expression.leadershipPotential}</p>}
-          {(model.expression.secondaryTraits ?? []).map((item, i) => <p key={i} className="text-sm text-ca-text-muted">{item}</p>)}
+          {model.expression.primaryStyle && <p className="text-sm text-ca-text-muted">{narrativeText(model.expression.primaryStyle)}</p>}
+          {model.expression.leadershipPotential && <p className="text-sm text-ca-text-muted">{narrativeText(model.expression.leadershipPotential)}</p>}
+          {model.expression.secondaryTraits.map((item, i) => <p key={i} className="text-sm text-ca-text-muted">{narrativeText(item)}</p>)}
           {model.expression.candidates.length > 0 ? <ul className="list-disc pl-5 text-sm text-ca-text-muted">{model.expression.candidates.map(item => <li key={item.expressionId}>{label('professionExpressionType', item.expressionType)} — {t('insights.direction.qualification.' + item.qualificationStatus.toLowerCase())}</li>)}</ul> : <p className="text-sm text-ca-text-muted">{model.expression.status === 'EXECUTED_NO_CANDIDATES' ? t('insights.direction.expressionEmpty') : t('insights.direction.unavailable')}</p>}
           {expressionQualified.length > 0 && <p className="text-xs text-ca-text-muted">{t('insights.direction.qualifiedCount', { count: expressionQualified.length })}</p>}
         </div>
         <div className="space-y-2"><h3 className="text-sm font-semibold text-ca-text">{t('insights.direction.d10')}</h3>
           <p className="text-sm text-ca-text-muted">{t('insights.direction.d10Relationship', { value: label('divisionalRelationship', model.d10.relationship) })}</p>
-          {model.d10.statement && <p className="text-sm text-ca-text-muted">{model.d10.statement}</p>}
+          {model.d10.statement && <p className="text-sm text-ca-text-muted">{narrativeText(model.d10.statement)}</p>}
         </div>
         <div className="space-y-2"><h3 className="text-sm font-semibold text-ca-text">{t('insights.direction.professions')}</h3>
           {model.profession.candidates.length ? <ul className="space-y-2">
@@ -198,7 +203,7 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
         <div className="space-y-2"><h3 className="text-sm font-semibold text-ca-text">{t('insights.direction.pathways')}</h3>
           {pathways ? <>
             <p className="text-sm text-ca-text-muted">{pathways.verdict === 'NO_MODE_CANDIDATE' ? t('insights.direction.pathwayInconclusive') : label('careerPathwayVerdict', pathways.verdict)}</p>
-            {pathways.statement && <p className="text-sm text-ca-text-muted">{pathways.statement}</p>}
+            {pathways.statement && <p className="text-sm text-ca-text-muted">{narrativeText(pathways.statement)}</p>}
             <p className="text-xs text-ca-text-muted">{t('insights.direction.pathwayStatus')}: {label('careerPathwayStatus', pathways.status)}</p>
             <p className="text-xs text-ca-text-muted">{t('insights.direction.modeEmployment')}: {label('careerPathwayModeStatus', pathways.employment.status)} · {t('insights.direction.modeIndependent')}: {label('careerPathwayModeStatus', pathways.independent.status)}</p>
           </> : <p className="text-sm text-ca-text-muted">{t('insights.direction.unavailable')}</p>}
@@ -211,7 +216,7 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
       <div className="space-y-3">
         <div><h3 className="text-sm font-semibold text-ca-text">{t('insights.timing.dasha')}</h3>
           <p className="text-sm text-ca-text-muted">{model.dasha.currentActivation ? label('careerActivationState', model.dasha.currentActivation) : t('insights.timing.unavailable')}</p>
-          {periods.length > 0 && <div className="grid gap-2 sm:grid-cols-3">{periods.map((p, i) => <div key={p.level + String(i)} className="rounded-xl border border-ca-border p-3 space-y-1"><p className="text-xs font-semibold text-ca-text">{t('ui.dasha.levels.' + p.level)} · {p.planet ?? t('ui.dasha.unknownPlanet')}</p><p className="text-xs text-ca-text-muted">{p.start ?? '—'} – {p.end ?? '—'}</p><p className="text-xs text-ca-text-muted">{label('productDirection', p.direction)} · {label('activationEffect', String(p.effect))}</p><p className="text-xs text-ca-text-muted">{p.statement ?? label('activationEffect', String(p.effect))}</p><p className="text-xs text-ca-text-muted">{p.conditionAssessment ? label('careerConditionAssessment', p.conditionAssessment) : t('insights.timing.conditionNotAssessed')}</p></div>)}</div>}
+          {periods.length > 0 && <div className="grid gap-2 sm:grid-cols-3">{periods.map((p, i) => <div key={p.level + String(i)} className="rounded-xl border border-ca-border p-3 space-y-1"><p className="text-xs font-semibold text-ca-text">{t('ui.dasha.levels.' + p.level)} · {p.planet ?? t('ui.dasha.unknownPlanet')}</p><p className="text-xs text-ca-text-muted">{p.start ?? '—'} – {p.end ?? '—'}</p><p className="text-xs text-ca-text-muted">{label('productDirection', p.direction)} · {label('activationEffect', String(p.effect))}</p><p className="text-xs text-ca-text-muted">{p.statement ? narrativeText(p.statement) : label('activationEffect', String(p.effect))}</p><p className="text-xs text-ca-text-muted">{p.conditionAssessment ? label('careerConditionAssessment', p.conditionAssessment) : t('insights.timing.conditionNotAssessed')}</p></div>)}</div>}
         </div>
         <div><h3 className="text-sm font-semibold text-ca-text">{t('insights.timing.indicative')}</h3>
           {indicativeMessage ?? timingWindows.map((w, i) => <p key={i} className="text-sm text-ca-text-muted">{t('ui.dasha.levels.' + w.level)} · {w.planet ?? ''} · {w.dated && w.start && w.end ? `${w.start} – ${w.end}` : t('insights.timing.untimed')} · {label('productDirection', w.direction)}{w.effect ? ` · ${label('activationEffect', w.effect)}` : ''}</p>)}
@@ -224,8 +229,8 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
             ? <p className="text-sm text-ca-text-muted">{t('insights.timing.transitAbsent')}</p>
             : transit.status === 'UNAVAILABLE'
               ? <p className="text-sm text-ca-text-muted">{t('insights.timing.transitUnavailable')}</p>
-              : transit.statement || transitEffectLabel
-                ? <p className="text-sm text-ca-text-muted">{transit.statement ?? ''}{transit.statement && transitEffectLabel ? ' · ' : ''}{transitEffectLabel ?? ''}</p>
+              : transitStatement || transitEffectLabel
+                ? <p className="text-sm text-ca-text-muted">{transitStatement ?? ''}{transitStatement && transitEffectLabel ? ' · ' : ''}{transitEffectLabel ?? ''}</p>
                 : <p className="text-sm text-ca-text-muted">{t('insights.timing.transitUnavailable')}</p>}
         </div>
         <p className="text-xs text-ca-text-muted">{t('insights.timing.boundary')}</p>

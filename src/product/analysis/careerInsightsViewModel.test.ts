@@ -75,6 +75,14 @@ function insights(analysis: ProductAnalysis) {
   return selectCareerInsightsViewModel(analysis, selectCareerViewModel(analysis));
 }
 
+function insightsInLanguage(analysis: ProductAnalysis, language: string) {
+  return selectCareerInsightsViewModel(
+    analysis,
+    selectCareerViewModel(analysis),
+    { language }
+  );
+}
+
 describe('classifyEvidenceFamily', () => {
   it('maps verified ordinary literals', () => {
     expect(classifyEvidenceFamily('C4_STRUCTURAL_REASONING')).toBe('ORDINARY');
@@ -413,6 +421,44 @@ describe('selectCareerInsightsViewModel direction candidates (§3.2)', () => {
     expect(candidate.rankingResult).toEqual({ rank: 1, partial: false });
   });
 
+  it('resolves multiple ranked entries referencing the same candidate by rankedCandidates order', () => {
+    // cand_1 appears in supportingCandidateIds of two entries; the earliest
+    // entry in rankedCandidates order wins (documented deterministic
+    // resolution — the producer emits a total order and disjoint groups).
+    const profession = makePhase5bProfession();
+    const analysis = withProfession({
+      ...profession,
+      ranking: ranking('AVAILABLE', [
+        rankedEntry('cand_a', 1, ['cand_1']),
+        rankedEntry('cand_b', 2, ['cand_1'])
+      ])
+    });
+
+    const model = insights(analysis);
+    const candidate = model.profession.candidates[0];
+    expect(candidate.candidateId).toBe('cand_1');
+    expect(candidate.rankingEligibility).toBe('ELIGIBLE');
+    expect(candidate.rankingResult).toEqual({ rank: 1, partial: false });
+  });
+
+  it('resolves conflicting direct and supporting links by rankedCandidates order', () => {
+    // cand_1 is the direct candidateId of a later entry and a supporting id
+    // of an earlier one; the earlier entry still wins regardless of match kind.
+    const profession = makePhase5bProfession();
+    const analysis = withProfession({
+      ...profession,
+      ranking: ranking('PARTIAL', [
+        rankedEntry('cand_primary', 3, ['cand_1']),
+        rankedEntry('cand_1', 1)
+      ])
+    });
+
+    const model = insights(analysis);
+    const candidate = model.profession.candidates[0];
+    expect(candidate.rankingEligibility).toBe('ELIGIBLE');
+    expect(candidate.rankingResult).toEqual({ rank: 3, partial: true });
+  });
+
   it('keeps D10 qualification independent of ranking result', () => {
     const base = makePhase5bProfession();
     const candidates = base.candidates.map(c => ({
@@ -485,7 +531,8 @@ describe('selectCareerInsightsViewModel timing states', () => {
     expect(model.transit.present).toBe(true);
     expect(model.transit.status).toBe('AVAILABLE');
     expect(model.transit.effect).toBe('TRIGGER');
-    expect(model.transit.statement).toBe('Saturn transits natal 3rd house.');
+    expect(model.transit.statement?.text).toBe('Saturn transits natal 3rd house.');
+    expect(model.transit.statement?.localeAvailable).toBe(true);
   });
 
   it('keeps transit unavailable distinct from present', () => {
@@ -526,5 +573,79 @@ describe('selectCareerInsightsViewModel timing states', () => {
     const model = insights(analysis);
     expect(model.outlook.natalHeadline).toBeUndefined();
     expect(model.d10.statement).toBeUndefined();
+  });
+});
+
+describe('selectCareerInsightsViewModel narrative locale gate', () => {
+  it('marks English-only narrative locale-unavailable under hi', () => {
+    const model = insightsInLanguage(createProductAnalysis(), 'hi');
+    expect(model.outlook.natalHeadline?.text).toBe('Executive Trajectory');
+    expect(model.outlook.natalHeadline?.localeAvailable).toBe(false);
+    expect(model.d10.statement?.localeAvailable).toBe(false);
+    expect(model.manifestations[0]?.localeAvailable).toBe(false);
+    expect(model.expression.primaryStyle?.localeAvailable).toBe(false);
+    expect(model.transit.statement?.localeAvailable).toBe(false);
+    expect(model.dasha.periods.every(period => period.statement?.localeAvailable === false)).toBe(true);
+  });
+
+  it('marks narrative locale-available under en and when the default is used', () => {
+    const explicit = insightsInLanguage(createProductAnalysis(), 'en');
+    const implicit = insights(createProductAnalysis());
+    for (const model of [explicit, implicit]) {
+      expect(model.outlook.natalHeadline?.localeAvailable).toBe(true);
+      expect(model.d10.statement?.localeAvailable).toBe(true);
+      expect(model.transit.statement?.localeAvailable).toBe(true);
+    }
+  });
+
+  it('accepts Devanagari narrative under hi', () => {
+    const base = createProductAnalysis();
+    const analysis = createProductAnalysis({
+      career: {
+        ...base.career,
+        promise: { ...base.career.promise, headline: 'मजबूत करियर संकेत' }
+      }
+    });
+
+    const model = insightsInLanguage(analysis, 'hi');
+    expect(model.outlook.natalHeadline).toEqual({
+      text: 'मजबूत करियर संकेत',
+      localeAvailable: true
+    });
+  });
+
+  it('still drops unsafe enum-token narrative under hi', () => {
+    const base = createProductAnalysis();
+    const analysis = createProductAnalysis({
+      career: {
+        ...base.career,
+        promise: { ...base.career.promise, headline: 'CAREER_ENGINE_BROKEN' }
+      }
+    });
+
+    const model = insightsInLanguage(analysis, 'hi');
+    expect(model.outlook.natalHeadline).toBeUndefined();
+  });
+});
+
+describe('selectCareerInsightsViewModel DTO narrowing', () => {
+  it('does not leak source projection fields into expression, dasha, d10 or pathways', () => {
+    const model = insights(createProductAnalysis());
+
+    expect(model.expression).not.toHaveProperty('available');
+    expect(model.expression).not.toHaveProperty('coverageSummary');
+    expect(model.dasha).not.toHaveProperty('md');
+    expect(model.dasha).not.toHaveProperty('ad');
+    expect(model.dasha).not.toHaveProperty('pd');
+    expect(model.dasha.periods.length).toBeGreaterThan(0);
+    for (const period of model.dasha.periods) {
+      expect(period).not.toHaveProperty('evidence');
+      expect(period).not.toHaveProperty('evidenceIds');
+      expect(period).not.toHaveProperty('diagnostics');
+      expect(period).not.toHaveProperty('reasonText');
+    }
+    expect(Object.keys(model.d10).sort()).toEqual(
+      model.d10.statement ? ['relationship', 'statement'] : ['relationship']
+    );
   });
 });

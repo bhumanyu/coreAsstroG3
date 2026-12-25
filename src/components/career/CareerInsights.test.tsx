@@ -5,6 +5,7 @@ import i18n from '../../i18n/i18n';
 import { CareerInsights } from './CareerInsights';
 import { selectCareerViewModel } from '../../product/analysis/careerViewModel';
 import { selectCareerInsightsViewModel } from '../../product/analysis/careerInsightsViewModel';
+import { resolveUserFacingCopy } from '../../product/life-analysis/userFacingInterpretation';
 import { createProductAnalysis } from '../../product/analysis/__tests__/testHelpers';
 import {
   makePhase5bAnalyticalAxes,
@@ -28,9 +29,9 @@ function evidence(
   return { id, title: `Finding ${id}`, statement: `Statement ${id}`, direction, role: 'PRIMARY', source };
 }
 
-function renderInsights(analysis: ProductAnalysis) {
-  const viewModel = selectCareerViewModel(analysis);
-  const model = selectCareerInsightsViewModel(analysis, viewModel);
+function renderInsights(analysis: ProductAnalysis, language = 'en') {
+  const viewModel = selectCareerViewModel(analysis, resolveUserFacingCopy(language));
+  const model = selectCareerInsightsViewModel(analysis, viewModel, { language });
   return render(
     <CareerInsights
       model={model}
@@ -345,6 +346,23 @@ describe('CareerInsights B01/B06 timing distinctions', () => {
     };
     renderInsights(withCareer({ eventTimeline: empty }));
     expect(screen.getByText('Event-window analysis ran but produced no generic candidate windows.')).toBeInTheDocument();
+  });
+
+  it('renders the localized unavailable fallback for English-only narrative in Hindi mode', async () => {
+    await i18n.changeLanguage('hi');
+    renderInsights(createProductAnalysis(), 'hi');
+
+    // English-only producer narrative must not leak into the Hindi UI.
+    for (const english of [
+      'Executive Trajectory',
+      'Dasamsa confirms strong 10th house status.',
+      'Corporate Leadership',
+      'Strategic Leadership',
+      'Saturn transits natal 3rd house.'
+    ]) {
+      expect(screen.queryByText(english)).not.toBeInTheDocument();
+    }
+    expect(screen.getAllByText('अनुपलब्ध').length).toBeGreaterThan(0);
   });
 
   it('renders distinct transit states', () => {

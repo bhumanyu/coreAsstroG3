@@ -32,10 +32,24 @@ export interface CareerInsightSuppressionDiagnostic {
 }
 
 type CareerPathwayPotential = NonNullable<CareerViewModel['pathwayPotential']>;
-/** Pathway comparison with `statement` relaxed to optional so unsafe text can be dropped. */
-export type CareerInsightPathways = Omit<CareerPathwayPotential, 'statement'> & {
-  readonly statement?: string;
-};
+/**
+ * Producer narrative gated for presentation. `text` is the defensive-filtered
+ * producer string; `localeAvailable` records whether a locale-available copy
+ * exists for the resolved UI language. Components render localized fallback
+ * copy when `localeAvailable` is false — never the raw text.
+ */
+export interface CareerInsightNarrative {
+  readonly text: string;
+  readonly localeAvailable: boolean;
+}
+/** Pathway comparison narrowed to the fields Insights renders; `statement` is narrative-gated. */
+export type CareerInsightPathways = Readonly<{
+  readonly verdict: CareerPathwayPotential['verdict'];
+  readonly status: CareerPathwayPotential['status'];
+  readonly statement?: CareerInsightNarrative;
+  readonly employment: Readonly<{ readonly status: CareerPathwayPotential['employment']['status'] }>;
+  readonly independent: Readonly<{ readonly status: CareerPathwayPotential['independent']['status'] }>;
+}>;
 
 /**
  * §3.2 per-candidate direction row. `candidateId` is an internal React key
@@ -61,7 +75,50 @@ export interface CareerInsightTransit {
   readonly present: boolean;
   readonly status?: string;
   readonly effect?: string;
-  readonly statement?: string;
+  readonly statement?: CareerInsightNarrative;
+}
+
+/**
+ * Expression projection narrowed to the fields Insights renders. Narrative
+ * fields are `CareerInsightNarrative`; candidate rows keep only identity,
+ * type and qualification — no technical payload.
+ */
+export interface CareerInsightExpression {
+  readonly status: CareerViewModel['expression']['status'];
+  readonly primaryStyle?: CareerInsightNarrative;
+  readonly leadershipPotential?: CareerInsightNarrative;
+  readonly secondaryTraits: readonly CareerInsightNarrative[];
+  readonly candidates: readonly {
+    readonly expressionId: string;
+    readonly expressionType: string;
+    readonly qualificationStatus: 'QUALIFIED' | 'CANDIDATE' | 'UNRESOLVED' | 'NOT_APPLICABLE';
+  }[];
+}
+
+/** D10 projection narrowed to relationship plus narrative-gated statement. */
+export interface CareerInsightD10 {
+  readonly relationship: CareerViewModel['d10']['relationship'];
+  readonly statement?: CareerInsightNarrative;
+}
+
+/** Period row narrowed to the fields the Insights timing panel renders. */
+export interface CareerInsightDashaPeriod {
+  readonly level: 'MD' | 'AD' | 'PD';
+  readonly planet?: string;
+  readonly direction: CareerViewModel['dasha']['periods'][number]['direction'];
+  readonly effect: CareerViewModel['dasha']['periods'][number]['effect'];
+  readonly start?: string;
+  readonly end?: string;
+  readonly statement?: CareerInsightNarrative;
+  readonly conditionAssessment?: 'FULL' | 'PARTIAL' | 'UNAVAILABLE';
+}
+
+/** Dasha projection narrowed to aggregate state plus picked period fields. */
+export interface CareerInsightDasha {
+  readonly status: CareerViewModel['dasha']['status'];
+  readonly currentActivation?: string;
+  readonly currentPressure?: string;
+  readonly periods: readonly CareerInsightDashaPeriod[];
 }
 
 /**
@@ -132,10 +189,13 @@ export function classifyEvidenceFamily(source: string | undefined): CareerEviden
 }
 
 /**
- * Copy-safety boundary: producer narrative is only passed through when it
- * cannot carry a raw enum token. UPPER_SNAKE tokens (e.g. `CAREER_ENGINE`,
- * `B04_PROFESSION`) are the signature of technical identifiers; ordinary
- * prose, planet names and localized strings never contain them.
+ * Defensive copy filter, NOT a safety proof: producer narrative is only
+ * passed through when it cannot carry a raw enum token. UPPER_SNAKE tokens
+ * (e.g. `CAREER_ENGINE`, `B04_PROFESSION`) are the signature of technical
+ * identifiers; ordinary prose, planet names and localized strings never
+ * contain them. Presentation safety is established by the producer contract
+ * (structured field or documented builder such as `buildUserFacingEvidence`)
+ * plus the `localeAvailable` gate; this regex is an additional guard.
  */
 const ENUM_TOKEN_PATTERN = /\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b/;
 
@@ -143,8 +203,26 @@ export function isPresentationSafeText(text: string | null | undefined): text is
   return typeof text === 'string' && text.trim().length > 0 && !ENUM_TOKEN_PATTERN.test(text);
 }
 
-function safeText(text: string | null | undefined): string | undefined {
-  return isPresentationSafeText(text) ? text : undefined;
+/** True when the text contains at least one Devanagari code point (U+0900–U+097F). */
+function containsDevanagari(text: string): boolean {
+  for (const ch of text) {
+    const code = ch.codePointAt(0) ?? 0;
+    if (code >= 0x0900 && code <= 0x097f) return true;
+  }
+  return false;
+}
+
+/**
+ * Locale-availability gate for producer narrative. In Hindi mode a narrative
+ * string is locale-available only when it actually contains Devanagari copy;
+ * English-only producer prose must not leak into the Hindi UI. English and
+ * unrecognized locales accept any presentation-safe text because English is
+ * the producer narrative language.
+ */
+function isLocaleAvailableNarrative(text: string, language: string): boolean {
+  const base = language.trim().toLowerCase().split(/[-_]/, 1)[0];
+  if (base === 'hi') return containsDevanagari(text);
+  return true;
 }
 
 export interface CareerInsightsViewModel {
@@ -163,10 +241,10 @@ export interface CareerInsightsViewModel {
     readonly confidenceSource: 'C11_SYNTHESIS' | 'UNAVAILABLE';
     readonly natalStrength: string;
     readonly natalConfidence: string;
-    readonly natalHeadline?: string;
+    readonly natalHeadline?: CareerInsightNarrative;
     readonly p4Available: boolean;
-    readonly p4Summary?: string;
-    readonly p4Explanation?: string;
+    readonly p4Summary?: CareerInsightNarrative;
+    readonly p4Explanation?: CareerInsightNarrative;
     readonly p4Limitations: readonly NonNullable<CareerViewModel['integratedInterpretation']>['limitations'][number]['code'][];
     readonly coverageComplete: boolean;
   };
@@ -178,10 +256,10 @@ export interface CareerInsightsViewModel {
     readonly factors: readonly CareerInsightFactor[];
     readonly hasSuppressedFactors: boolean;
   };
-  readonly manifestations: readonly string[];
+  readonly manifestations: readonly CareerInsightNarrative[];
   readonly riskAssessment?: string;
-  readonly expression: CareerViewModel['expression'];
-  readonly d10: CareerViewModel['d10'];
+  readonly expression: CareerInsightExpression;
+  readonly d10: CareerInsightD10;
   readonly profession: {
     readonly available: boolean;
     readonly status: CareerViewModel['profession']['status'];
@@ -190,7 +268,7 @@ export interface CareerInsightsViewModel {
     readonly candidates: readonly CareerInsightDirectionCandidate[];
   };
   readonly pathways?: CareerInsightPathways;
-  readonly dasha: CareerViewModel['dasha'];
+  readonly dasha: CareerInsightDasha;
   readonly transit: CareerInsightTransit;
   readonly axes?: CareerViewModel['analyticalAxes'];
   readonly eventTimeline?: CareerViewModel['eventTimeline'];
@@ -214,15 +292,29 @@ export function isB06SuppressedWindows(diagnostics: readonly string[]): boolean 
   return diagnostics.some(diagnostic => B06_SUPPRESSED_WINDOW_DIAGNOSTICS.has(diagnostic));
 }
 
+export interface CareerInsightsSelectorOptions {
+  /**
+   * Resolved UI language (e.g. `i18n.language`). Used only for the narrative
+   * locale-availability gate; defaults to 'en'.
+   */
+  readonly language?: string;
+}
+
 /**
  * Presentation-only Insights projection. It never recalculates domain results.
  * Occurrence identity remains the first-wins identity established by CareerViewModel.
  */
 export function selectCareerInsightsViewModel(
   analysis: ProductAnalysis,
-  source: CareerViewModel
+  source: CareerViewModel,
+  options?: CareerInsightsSelectorOptions
 ): CareerInsightsViewModel {
+  const language = options?.language ?? 'en';
   const career = analysis.career;
+  const narrativeText = (value: string | null | undefined): CareerInsightNarrative | undefined =>
+    isPresentationSafeText(value)
+      ? { text: value, localeAvailable: isLocaleAvailableNarrative(value, language) }
+      : undefined;
   const conflicted = new Set(source.evidenceDiagnostics.map(item => item.evidenceId));
   const periodsByEvidence = new Map<string, CareerViewModel['dasha']['periods'][number][]>();
   for (const period of source.dasha.periods) {
@@ -287,7 +379,11 @@ export function selectCareerInsightsViewModel(
   // §3.2 direction candidates: per-candidate rows keyed on candidateId,
   // matched to ranking.rankedCandidates via candidateId/supportingCandidateIds
   // only. Candidates are preserved even when ranking is unavailable; eligibility
-  // is never inferred from aggregate stageCounts.
+  // is never inferred from aggregate stageCounts. Membership in a ranked entry
+  // guarantees ranking eligibility (the B04 producer partitions every eligible
+  // candidate into exactly one ranked group); when several entries reference
+  // the same candidate the earliest entry in rankedCandidates order wins —
+  // deterministic documented resolution, matching producer total order.
   const ranking = source.profession.ranking;
   const ranked = ranking.status === 'AVAILABLE' || ranking.status === 'PARTIAL'
     ? ranking.rankedCandidates
@@ -310,30 +406,63 @@ export function selectCareerInsightsViewModel(
   // neutral states. The raw activation payload is read defensively because the
   // type marks it required while producers may omit it.
   const transitSource = (career.activation as { transit?: CareerViewModel['transit'] } | undefined)?.transit;
+  const transitStatement = transitSource === undefined ? undefined : narrativeText(transitSource.statement);
   const transit: CareerInsightTransit = transitSource === undefined
     ? { present: false }
     : {
         present: true,
         status: transitSource.status,
         ...(transitSource.effect !== undefined ? { effect: String(transitSource.effect) } : {}),
-        ...(safeText(transitSource.statement) ? { statement: safeText(transitSource.statement) } : {})
+        ...(transitStatement ? { statement: transitStatement } : {})
       };
 
   const synthesis = career.synthesis;
   const p4 = source.integratedInterpretation;
   const c11Confidence = synthesis?.confidence;
   const confidenceSource: 'C11_SYNTHESIS' | 'UNAVAILABLE' = c11Confidence ? 'C11_SYNTHESIS' : 'UNAVAILABLE';
-  const natalHeadline = safeText(career.promise.headline);
-  const p4Summary = safeText(p4?.summary);
-  const p4Explanation = safeText(p4?.overallExplanation);
-  const expression = source.expression;
-  const pathways = source.pathwayPotential;
-  const dasha = {
-    ...source.dasha,
-    periods: source.dasha.periods.map(period => ({
-      ...period,
-      ...(period.statement !== undefined ? { statement: safeText(period.statement) } : {})
+  const natalHeadline = narrativeText(career.promise.headline);
+  const p4Summary = narrativeText(p4?.summary);
+  const p4Explanation = narrativeText(p4?.overallExplanation);
+  const sourceExpression = source.expression;
+  const expressionPrimaryStyle = narrativeText(sourceExpression.primaryStyle);
+  const expressionLeadership = narrativeText(sourceExpression.leadershipPotential);
+  const expression: CareerInsightExpression = {
+    status: sourceExpression.status,
+    ...(expressionPrimaryStyle ? { primaryStyle: expressionPrimaryStyle } : {}),
+    ...(expressionLeadership ? { leadershipPotential: expressionLeadership } : {}),
+    secondaryTraits: (sourceExpression.secondaryTraits ?? [])
+      .map(item => narrativeText(item))
+      .filter((item): item is CareerInsightNarrative => item !== undefined),
+    candidates: sourceExpression.candidates.map(item => ({
+      expressionId: item.expressionId,
+      expressionType: item.expressionType,
+      qualificationStatus: item.qualificationStatus
     }))
+  };
+  const d10Statement = narrativeText(source.d10.statement);
+  const d10: CareerInsightD10 = {
+    relationship: source.d10.relationship,
+    ...(d10Statement ? { statement: d10Statement } : {})
+  };
+  const pathways = source.pathwayPotential;
+  const pathwayStatement = pathways ? narrativeText(pathways.statement) : undefined;
+  const dasha: CareerInsightDasha = {
+    status: source.dasha.status,
+    ...(source.dasha.currentActivation !== undefined ? { currentActivation: source.dasha.currentActivation } : {}),
+    ...(source.dasha.currentPressure !== undefined ? { currentPressure: source.dasha.currentPressure } : {}),
+    periods: source.dasha.periods.map(period => {
+      const statement = narrativeText(period.statement);
+      return {
+        level: period.level,
+        ...(period.planet !== undefined ? { planet: period.planet } : {}),
+        direction: period.direction,
+        effect: period.effect,
+        ...(period.start !== undefined ? { start: period.start } : {}),
+        ...(period.end !== undefined ? { end: period.end } : {}),
+        ...(statement ? { statement } : {}),
+        ...(period.conditionAssessment !== undefined ? { conditionAssessment: period.conditionAssessment } : {})
+      };
+    })
   };
   return Object.freeze({
     outlook: {
@@ -355,21 +484,11 @@ export function selectCareerInsightsViewModel(
     strengths: { factors: visible.support, hasSuppressedFactors: supportSuppressed },
     challenges: { factors: visible.challenge, hasSuppressedFactors: challengeSuppressed },
     manifestations: source.promise.manifestations
-      .map(item => safeText(item))
-      .filter((item): item is string => item !== undefined),
+      .map(item => narrativeText(item))
+      .filter((item): item is CareerInsightNarrative => item !== undefined),
     riskAssessment: source.analyticalAxes?.risk.result?.assessment,
-    expression: {
-      ...expression,
-      ...(expression.primaryStyle !== undefined ? { primaryStyle: safeText(expression.primaryStyle) } : { primaryStyle: undefined }),
-      ...(expression.leadershipPotential !== undefined ? { leadershipPotential: safeText(expression.leadershipPotential) } : { leadershipPotential: undefined }),
-      secondaryTraits: (expression.secondaryTraits ?? [])
-        .map(item => safeText(item))
-        .filter((item): item is string => item !== undefined)
-    },
-    d10: {
-      ...source.d10,
-      ...(source.d10.statement !== undefined ? { statement: safeText(source.d10.statement) } : {})
-    },
+    expression,
+    d10,
     profession: {
       available: source.profession.available,
       status: source.profession.status,
@@ -380,8 +499,11 @@ export function selectCareerInsightsViewModel(
     ...(pathways
       ? {
           pathways: {
-            ...pathways,
-            ...(pathways.statement !== undefined ? { statement: safeText(pathways.statement) } : {})
+            verdict: pathways.verdict,
+            status: pathways.status,
+            ...(pathwayStatement ? { statement: pathwayStatement } : {}),
+            employment: { status: pathways.employment.status },
+            independent: { status: pathways.independent.status }
           }
         }
       : {}),
