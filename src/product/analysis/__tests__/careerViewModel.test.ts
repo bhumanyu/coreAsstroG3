@@ -604,11 +604,11 @@ describe('CareerViewModel pure projection selectors (P-UI-04)', () => {
     expect(vm.evidence).toHaveLength(2);
     expect(vm.evidence.find(item => item.id === jupiterChallenge.id)).toMatchObject({
       direction: 'CHALLENGE',
-      explanation: 'Jupiter challenge component: 1.50'
+      explanation: 'Jupiter challenge component: 1.50.'
     });
     expect(vm.dasha.md?.evidence).toContainEqual(expect.objectContaining({
       id: jupiterChallenge.id,
-      explanation: 'Jupiter challenge component: 1.50'
+      explanation: 'Jupiter challenge component: 1.50.'
     }));
     expect(vm.conclusion.supportingEvidenceCount).toBe(1);
     expect(vm.conclusion.challengingEvidenceCount).toBe(1);

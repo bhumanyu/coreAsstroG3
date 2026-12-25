@@ -335,6 +335,8 @@ Use career.ui.insights namespace in resources.ts, EN and HI parity. Proposed bas
 
 Reuse §5.1/§5.2 existing bilingual keys for source-specific empty and verdict copy. Every displayed native token (directions, strengths, qualification, planet, family, pathway verdict, effects, condition, window type, transit) must have an existing verified bilingual lookup or new bilingual key in PR-133; unknown values use neutral localized unavailable copy. Dynamic narrative without bilingual support is a gap, not permission to render English in Hindi. Dates use locale-aware formatting with unchanged instants. No hard-coded English in JSX, including aria-label, empty messages and navigation announcements.
 
+Punctuation decision (follow-up): producer narrative is preserved verbatim. `buildUserFacingEvidence.cleanStatement` removes trailing `Label: UPPERCASE_ENUM` provenance clauses and normalizes whitespace, but does not strip terminal punctuation; this spec documents no punctuation normalization, so `narrativeText` in `careerInsightsViewModel` and the evidence projection both pass producer text through unchanged. Tests asserting verbatim producer sentences (including their terminal period) are the contract.
+
 ## 7.1 Copy-safety audit (implemented boundary)
 
 Every string rendered by `CareerInsights` was audited. Resolution paths:

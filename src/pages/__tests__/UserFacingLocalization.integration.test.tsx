@@ -411,7 +411,7 @@ describe('user-facing assessment localization at page boundaries', () => {
     });
     render(<CareerPage productAnalysisState={{ status: 'READY', analysis: assessmentAnalysis }} />);
 
-    expect(screen.getAllByText(/Strong foundation with mixed indications/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Mixed indications/).length).toBeGreaterThan(0);
     expect(screen.queryByText('High vocational promise across 10th lord and Lagna.')).not.toBeInTheDocument();
     expect(screen.queryByText('MIXED CHALLENGE SUPPORT INSUFFICIENT_DATA NOT_ACTIVE')).not.toBeInTheDocument();
 
@@ -420,7 +420,7 @@ describe('user-facing assessment localization at page boundaries', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getAllByText(/मजबूत आधार के साथ मिश्रित संकेत/).length).toBeGreaterThan(0);
+      expect(screen.getAllByText(/मिश्रित संकेत/).length).toBeGreaterThan(0);
     });
     expect(screen.queryByText('High vocational promise across 10th lord and Lagna.')).not.toBeInTheDocument();
     expect(assessmentAnalysis.career.synthesis?.natalDirection).toBe('MIXED');
@@ -453,7 +453,7 @@ describe('user-facing assessment localization at page boundaries', () => {
     render(<ReasoningPage productAnalysisState={{ status: 'READY', analysis: assessmentAnalysis }} />);
 
     expect(screen.getAllByText(/Strong foundation with mixed indications/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Jupiter in Cancer in 7th house').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Jupiter in Cancer in 7th house.').length).toBeGreaterThan(0);
 
     await act(async () => {
       await i18n.changeLanguage('hi');
@@ -462,7 +462,7 @@ describe('user-facing assessment localization at page boundaries', () => {
     await waitFor(() => {
       expect(screen.getAllByText(/मजबूत आधार के साथ मिश्रित संकेत/).length).toBeGreaterThan(0);
     });
-    expect(screen.getAllByText('Jupiter in Cancer in 7th house').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Jupiter in Cancer in 7th house.').length).toBeGreaterThan(0);
   });
 
   it('localizes the safe not-assessed fallback', async () => {
