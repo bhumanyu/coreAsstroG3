@@ -1,7 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { enumLabel, type EnumLabelFamily } from '../../i18n/enumLabels';
-import { isB06SuppressedWindows } from '../../product/analysis/careerInsightsViewModel';
 import type { CareerInsightsViewModel, CareerInsightFactor, CareerInsightNarrative } from '../../product/analysis/careerInsightsViewModel';
 
 export interface CareerInsightsProps {
@@ -35,12 +34,12 @@ const Panel: React.FC<{ title: string; children: React.ReactNode }> = ({ title, 
   </section>
 );
 
-const FactorList: React.FC<{ items: readonly CareerInsightFactor[]; empty: string; partial: string; suppressedLimitation?: string }> = ({ items, empty, partial, suppressedLimitation }) => (
+const FactorList: React.FC<{ items: readonly CareerInsightFactor[]; empty: string; partial: string; unavailable: string; suppressedLimitation?: string }> = ({ items, empty, partial, unavailable, suppressedLimitation }) => (
   <div className="space-y-3">
     {items.length ? <ul className="grid gap-3 sm:grid-cols-2">
       {items.map(({ evidence, eligibility }) => <li key={evidence.id} className="rounded-xl border border-ca-border bg-ca-bg/50 p-4 space-y-2">
-        <h3 className="text-sm font-semibold text-ca-text">{evidence.title}</h3>
-        <p className="text-sm leading-relaxed text-ca-text-muted">{evidence.explanation}</p>
+        <h3 className="text-sm font-semibold text-ca-text">{evidence.title.localeAvailable ? evidence.title.text : unavailable}</h3>
+        <p className="text-sm leading-relaxed text-ca-text-muted">{evidence.explanation.localeAvailable ? evidence.explanation.text : unavailable}</p>
         {eligibility === 'PARTIAL' && <p className="text-xs text-ca-text-muted">{partial}</p>}
       </li>)}
     </ul> : <p className="text-sm text-ca-text-muted">{empty}</p>}
@@ -110,13 +109,13 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
               ? t('insights.timing.indicativeEmpty')
               : null;
 
-  const eventsSuppressed = isB06SuppressedWindows(model.eventTimelineDiagnostics);
+  const eventsSuppressed = model.eventsSuppressed;
   const eventsMessage = !eventTimeline
     ? t('insights.timing.eventsAbsent')
-    : eventTimeline.status === 'UNAVAILABLE'
-      ? t('insights.timing.eventsUnavailable')
-      : eventWindows.length === 0 && eventsSuppressed
-        ? t('insights.timing.eventsSuppressed')
+    : eventsSuppressed
+      ? t('insights.timing.eventsSuppressed')
+      : eventTimeline.status === 'UNAVAILABLE'
+        ? t('insights.timing.eventsUnavailable')
         : eventWindows.length === 0
           ? t('insights.timing.eventsEmpty')
           : null;
@@ -151,6 +150,7 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
         items={model.strengths.factors}
         empty={t('insights.strengths.empty')}
         partial={t('insights.partialAssessment')}
+        unavailable={unavailable}
         suppressedLimitation={model.strengths.hasSuppressedFactors ? t('insights.strengths.suppressedLimitation') : undefined}
       />
       {model.manifestations.length > 0 && <div className="space-y-2"><h3 className="text-sm font-semibold text-ca-text">{t('insights.strengths.natalManifestations')}</h3><ul className="list-disc pl-5 text-sm text-ca-text-muted">{model.manifestations.map((item, i) => <li key={i}>{narrativeText(item)}</li>)}</ul></div>}
@@ -161,6 +161,7 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
         items={model.challenges.factors}
         empty={t('insights.challenges.empty')}
         partial={t('insights.partialAssessment')}
+        unavailable={unavailable}
         suppressedLimitation={model.challenges.hasSuppressedFactors ? t('insights.challenges.suppressedLimitation') : undefined}
       />
       <div className="rounded-xl border border-ca-border bg-ca-bg/50 p-4 space-y-1">
