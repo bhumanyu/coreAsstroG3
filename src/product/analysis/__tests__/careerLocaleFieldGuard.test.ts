@@ -10,8 +10,11 @@ import {
   CAREER_INSIGHTS_STRING_FIELDS,
   CAREER_PRODUCER_TEXT_PARITY,
   CAREER_VIEW_MODEL_STRING_FIELDS,
+  LOCALE_EXCLUDED_SENTINEL,
   NO_PRODUCER_TEXT_PARITY,
   collectStringLeaves,
+  projectForLocaleParity,
+  type LocaleFieldClassification,
   type ProducerTextParity
 } from './careerLocaleFieldInventory';
 
@@ -90,5 +93,44 @@ describe('Career fixture-emitted string-field inventory', () => {
 
   it('classifies every emitted CareerInsightsViewModel string field', () => {
     assertInventory(insightsPaths, CAREER_INSIGHTS_STRING_FIELDS, NO_PRODUCER_TEXT_PARITY, 'CareerInsightsViewModel');
+  });
+});
+
+describe('locale parity projection array membership', () => {
+  // Excluded array elements are replaced by a stable sentinel, never removed:
+  // array length and ordering must stay comparable across locales.
+  const inventory: Readonly<Record<string, LocaleFieldClassification>> = {
+    'items[]': 'PRODUCER_TEXT',
+    'kept[]': 'STRUCTURED'
+  };
+  const parity: Readonly<Record<string, ProducerTextParity>> = {
+    'items[]': 'LOCALE_PERMITTED'
+  };
+
+  it('preserves array length when elements are excluded', () => {
+    expect(projectForLocaleParity({ items: ['a', 'b', 'c'] }, inventory, parity))
+      .toEqual({ items: [LOCALE_EXCLUDED_SENTINEL, LOCALE_EXCLUDED_SENTINEL, LOCALE_EXCLUDED_SENTINEL] });
+  });
+
+  it('does not project arrays of different lengths equal', () => {
+    const shorter = projectForLocaleParity({ items: ['a'] }, inventory, parity);
+    const longer = projectForLocaleParity({ items: ['a', 'b', 'c'] }, inventory, parity);
+    expect(shorter).not.toEqual(longer);
+  });
+
+  it('projects same-length arrays with different localized content equal', () => {
+    const first = projectForLocaleParity({ items: ['alpha', 'beta'] }, inventory, parity);
+    const second = projectForLocaleParity({ items: ['gamma', 'delta'] }, inventory, parity);
+    expect(first).toEqual(second);
+  });
+
+  it('keeps excluded and retained elements in position', () => {
+    const projected = projectForLocaleParity(
+      { items: ['x', 'y'], kept: ['k1', 'k2'] },
+      inventory,
+      parity
+    ) as Record<string, unknown[]>;
+    expect(projected.items).toEqual([LOCALE_EXCLUDED_SENTINEL, LOCALE_EXCLUDED_SENTINEL]);
+    expect(projected.kept).toEqual(['k1', 'k2']);
   });
 });

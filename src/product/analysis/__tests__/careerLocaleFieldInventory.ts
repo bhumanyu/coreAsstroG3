@@ -1,6 +1,11 @@
 import type { CareerViewModel } from '../careerViewModel';
 
 /**
+ * TEST-ONLY module — part of the `__tests__` harness. It must never be
+ * imported by production code: it classifies fixture-emitted DTO fields and
+ * projects view models for EN/HI parity assertions only. Any production use
+ * would couple runtime behaviour to test fixtures.
+ *
  * Fixture-emitted string-field inventory for the Career presentation DTOs.
  *
  * Shared by careerLocaleFieldGuard.test.ts (which pins every emitted string
@@ -504,31 +509,63 @@ export function collectStringLeaves(value: unknown, path: string, out: Set<strin
 }
 
 
-function isLocaleExcluded(path: string): boolean {
-  const classification = CAREER_VIEW_MODEL_STRING_FIELDS[path];
+export type LocaleFieldClassification = 'LOCALIZED' | 'STRUCTURED' | 'PRODUCER_TEXT';
+
+function isLocaleExcluded(
+  path: string,
+  inventory: Readonly<Record<string, LocaleFieldClassification>>,
+  producerTextParity: Readonly<Record<string, ProducerTextParity>>
+): boolean {
+  const classification = inventory[path];
   if (classification === 'LOCALIZED') return true;
   if (classification === 'PRODUCER_TEXT') {
-    return CAREER_PRODUCER_TEXT_PARITY[path] === 'LOCALE_PERMITTED';
+    return producerTextParity[path] === 'LOCALE_PERMITTED';
   }
   return false;
 }
 
 const DROP = Symbol('locale-parity-drop');
 
-function projectValue(value: unknown, path: string): unknown {
+/**
+ * Stable stand-in for an excluded array element. Dropped leaves keep their
+ * position so array length, membership and ordering stay comparable across
+ * locales; a real excluded value can never equal the sentinel.
+ */
+export const LOCALE_EXCLUDED_SENTINEL = '__LOCALE_EXCLUDED__';
+
+function projectValue(
+  value: unknown,
+  path: string,
+  inventory: Readonly<Record<string, LocaleFieldClassification>>,
+  producerTextParity: Readonly<Record<string, ProducerTextParity>>
+): unknown {
+  const childPath = (key: string) => (path ? path + '.' + key : key);
   if (typeof value === 'string') {
-    return isLocaleExcluded(path) ? DROP : value;
+    return isLocaleExcluded(path, inventory, producerTextParity) ? DROP : value;
   }
   if (Array.isArray(value)) {
-    const items = value
-      .map(item => projectValue(item, path + '[]'))
-      .filter(item => item !== DROP);
-    return items;
+    return value.map(item => {
+      const projected = projectValue(item, path + '[]', inventory, producerTextParity);
+      return projected === DROP ? LOCALE_EXCLUDED_SENTINEL : projected;
+    });
   }
   if (value !== null && typeof value === 'object') {
+    const record = value as Record<string, unknown>;
+    // A CareerInsightNarrative shell ({ text, localeAvailable }) carries no
+    // structured content once its text leaf is excluded, and
+    // `localeAvailable` is itself locale-dependent — the whole shell is
+    // dropped rather than compared, matching the previous manual Insights
+    // projection which removed these objects entirely.
+    if (
+      typeof record.text === 'string' &&
+      typeof record.localeAvailable === 'boolean' &&
+      isLocaleExcluded(childPath('text'), inventory, producerTextParity)
+    ) {
+      return DROP;
+    }
     const out: Record<string, unknown> = {};
-    for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
-      const projected = projectValue(child, path ? path + '.' + key : key);
+    for (const [key, child] of Object.entries(record)) {
+      const projected = projectValue(child, childPath(key), inventory, producerTextParity);
       if (projected !== DROP) out[key] = projected;
     }
     return out;
@@ -537,12 +574,29 @@ function projectValue(value: unknown, path: string): unknown {
 }
 
 /**
- * CareerViewModel projection for EN/HI parity: every string leaf classified
- * LOCALIZED or annotated LOCALE_PERMITTED is removed; STRUCTURED values and
+ * Generic locale-parity projection: every string leaf classified LOCALIZED
+ * or annotated LOCALE_PERMITTED is removed; STRUCTURED values and
  * IDENTICAL_ACROSS_LOCALES producer prose are retained verbatim. Unclassified
  * string leaves are retained so a new locale-varying field fails parity
  * loudly (the inventory guard separately requires its classification).
+ *
+ * Array elements that project to DROP are replaced by
+ * LOCALE_EXCLUDED_SENTINEL so length and ordering survive; object properties
+ * that project to DROP are removed. A { text, localeAvailable } narrative
+ * shell whose text leaf is excluded is dropped as a unit.
+ */
+export function projectForLocaleParity(
+  value: unknown,
+  inventory: Readonly<Record<string, LocaleFieldClassification>>,
+  producerTextParity: Readonly<Record<string, ProducerTextParity>>
+): unknown {
+  return projectValue(value, '', inventory, producerTextParity);
+}
+
+/**
+ * CareerViewModel projection for EN/HI parity driven by
+ * CAREER_VIEW_MODEL_STRING_FIELDS + CAREER_PRODUCER_TEXT_PARITY.
  */
 export function projectCareerViewModelForLocaleParity(vm: CareerViewModel): unknown {
-  return projectValue(vm, '');
+  return projectForLocaleParity(vm, CAREER_VIEW_MODEL_STRING_FIELDS, CAREER_PRODUCER_TEXT_PARITY);
 }
