@@ -13,6 +13,10 @@ import {
 import { BOKARO_BIRTH_DETAILS } from '../../../test/fixtures/canonicalChart';
 import { mapEvidenceItems } from '../productAnalysisMapper';
 import { buildUserFacingEvidence } from '../../life-analysis/evidencePresentation';
+import {
+  HINDI_USER_FACING_COPY,
+  type UserFacingCopyProvider
+} from '../../life-analysis/userFacingInterpretation';
 import { createProductAnalysis } from './testHelpers';
 import { selectCareerViewModel } from '../careerViewModel';
 import { selectCareerInsightsViewModel } from '../careerInsightsViewModel';
@@ -119,7 +123,16 @@ function toProductPeriod(
   };
 }
 
-function insightsFor(evidence: readonly ProductEvidence[], periods: readonly ProductDashaPeriod[]) {
+interface InsightsOptions {
+  readonly copy?: UserFacingCopyProvider;
+  readonly language?: string;
+}
+
+function insightsFor(
+  evidence: readonly ProductEvidence[],
+  periods: readonly ProductDashaPeriod[],
+  options?: InsightsOptions
+) {
   const base = createProductAnalysis();
   const analysis = createProductAnalysis({
     career: {
@@ -131,8 +144,16 @@ function insightsFor(evidence: readonly ProductEvidence[], periods: readonly Pro
       }
     }
   });
-  const vm = selectCareerViewModel(analysis);
-  return { analysis, vm, model: selectCareerInsightsViewModel(analysis, vm) };
+  const vm = selectCareerViewModel(analysis, options?.copy);
+  return {
+    analysis,
+    vm,
+    model: selectCareerInsightsViewModel(
+      analysis,
+      vm,
+      options?.language ? { language: options.language } : undefined
+    )
+  };
 }
 
 describe('producer-to-Insights adverse participant prose', () => {
@@ -283,5 +304,62 @@ describe('producer-to-Insights adverse participant prose', () => {
     expect(factor!.eligibility).toBe('DISPLAYABLE');
     expect(factor!.neutralCopy).toBe(false);
     expect(factor!.evidence.explanation.text).toBe(projection.explanation);
+  });
+
+  it('applies the adverse-naming gate identically to mixed-script Hindi participant prose', () => {
+    const { evidence: adverse, period } = adverseConditionEvidence();
+    const productEvidence = toProductEvidence(adverse);
+    const mdPeriod = toProductPeriod(period, productEvidence.id);
+
+    // Coverage limitation: no C9 producer path emits Devanagari adverse prose
+    // in `evidence.statement` — producer statements are always English
+    // ("Planet X has weak condition ..."), so `buildUserFacingEvidence`'s
+    // `explanation` can never contain a Devanagari planet name. The genuine
+    // mixed-script surface is the localized title: under
+    // HINDI_USER_FACING_COPY (the provider CareerPage resolves for `hi`) the
+    // planet label renders in Devanagari while the explanation keeps the
+    // English adverse condition wording. The selector scans
+    // title + explanation + technical.statement, so this exercises the same
+    // adverse-naming gate on real mixed-script producer output rather than
+    // fabricated statement text.
+    const hindiProjection = buildUserFacingEvidence(productEvidence, HINDI_USER_FACING_COPY);
+    const planetKey = String(adverse.planet ?? period.planet).toUpperCase();
+    const hindiPlanetLabel = HINDI_USER_FACING_COPY.evidencePlanetLabels[planetKey];
+    expect(hindiPlanetLabel).toBeDefined();
+    expect(hindiProjection.title).toContain(hindiPlanetLabel!);
+    expect(hindiProjection.title).toMatch(/[ऀ-ॿ]/);
+    expect(hindiProjection.explanation).toContain('weak condition');
+    expect(hasAdverseParticipantProse(hindiProjection.explanation)).toBe(true);
+
+    const { model } = insightsFor([productEvidence], [mdPeriod], {
+      copy: HINDI_USER_FACING_COPY,
+      language: 'hi'
+    });
+
+    const factor = model.challenges.factors.find(entry => entry.evidence.id === productEvidence.id);
+    expect(factor).toBeDefined();
+    expect(factor!.eligibility).toBe('DISPLAYABLE');
+    expect(factor!.neutralCopy).toBe(false);
+    expect(factor!.evidence.title.text).toBe(hindiProjection.title);
+    expect(factor!.evidence.title.localeAvailable).toBe(true);
+    // The English-only producer explanation fails the `hi` Devanagari script
+    // heuristic; the text still renders, flagged localeAvailable=false.
+    expect(factor!.evidence.explanation.text).toBe(hindiProjection.explanation);
+    expect(factor!.evidence.explanation.localeAvailable).toBe(false);
+    expect(model.suppressionDiagnostics).toEqual([]);
+
+    // The gate is linkage-authorized, not script-dependent: degrading the
+    // recorded condition withholds the same mixed-script naming.
+    const degraded = insightsFor(
+      [productEvidence],
+      [{ ...mdPeriod, reason: { ...mdPeriod.reason!, condition: 'MODERATE' } }],
+      { copy: HINDI_USER_FACING_COPY, language: 'hi' }
+    );
+    const degradedFactor = degraded.model.challenges.factors
+      .find(entry => entry.evidence.id === productEvidence.id);
+    expect(degradedFactor).toBeDefined();
+    expect(degradedFactor!.neutralCopy).toBe(true);
+    expect(degradedFactor!.evidence.title.text).toBe('');
+    expect(degradedFactor!.evidence.explanation.text).toBe('');
   });
 });
