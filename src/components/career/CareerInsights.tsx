@@ -34,12 +34,12 @@ const Panel: React.FC<{ title: string; children: React.ReactNode }> = ({ title, 
   </section>
 );
 
-const FactorList: React.FC<{ items: readonly CareerInsightFactor[]; empty: string; partial: string; unavailable: string; suppressedLimitation?: string }> = ({ items, empty, partial, unavailable, suppressedLimitation }) => (
+const FactorList: React.FC<{ items: readonly CareerInsightFactor[]; empty: string; partial: string; neutralSupport: string; neutralChallenge: string; neutralExplanation: string; unavailable: string; suppressedLimitation?: string }> = ({ items, empty, partial, neutralSupport, neutralChallenge, neutralExplanation, unavailable, suppressedLimitation }) => (
   <div className="space-y-3">
     {items.length ? <ul className="grid gap-3 sm:grid-cols-2">
-      {items.map(({ evidence, eligibility }) => <li key={evidence.id} className="rounded-xl border border-ca-border bg-ca-bg/50 p-4 space-y-2">
-        <h3 className="text-sm font-semibold text-ca-text">{evidence.title.localeAvailable ? evidence.title.text : unavailable}</h3>
-        <p className="text-sm leading-relaxed text-ca-text-muted">{evidence.explanation.localeAvailable ? evidence.explanation.text : unavailable}</p>
+      {items.map(({ evidence, eligibility, neutralCopy }) => <li key={evidence.id} className="rounded-xl border border-ca-border bg-ca-bg/50 p-4 space-y-2">
+        <h3 className="text-sm font-semibold text-ca-text">{neutralCopy ? (evidence.direction === 'CHALLENGE' ? neutralChallenge : neutralSupport) : evidence.title.localeAvailable ? evidence.title.text : unavailable}</h3>
+        <p className="text-sm leading-relaxed text-ca-text-muted">{neutralCopy ? neutralExplanation : evidence.explanation.localeAvailable ? evidence.explanation.text : unavailable}</p>
         {eligibility === 'PARTIAL' && <p className="text-xs text-ca-text-muted">{partial}</p>}
       </li>)}
     </ul> : <p className="text-sm text-ca-text-muted">{empty}</p>}
@@ -109,16 +109,14 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
               ? t('insights.timing.indicativeEmpty')
               : null;
 
-  const eventsSuppressed = model.eventsSuppressed;
-  const eventsMessage = !eventTimeline
-    ? t('insights.timing.eventsAbsent')
-    : eventsSuppressed
-      ? t('insights.timing.eventsSuppressed')
-      : eventTimeline.status === 'UNAVAILABLE'
-        ? t('insights.timing.eventsUnavailable')
-        : eventWindows.length === 0
-          ? t('insights.timing.eventsEmpty')
-          : null;
+  const eventsMessages: Record<Exclude<CareerInsightsViewModel['eventTimelineState'], 'WINDOWS_AVAILABLE'>, string> = {
+    ABSENT: t('insights.timing.eventsAbsent'),
+    UNAVAILABLE: t('insights.timing.eventsUnavailable'),
+    SUPPRESSED: t('insights.timing.eventsSuppressed'),
+    EXECUTED_EMPTY: t('insights.timing.eventsEmpty')
+  };
+  const eventsMessage = model.eventTimelineState === 'WINDOWS_AVAILABLE'
+    ? null : eventsMessages[model.eventTimelineState];
 
   return <div className="space-y-5">
     <Panel title={t('insights.outlook.title')}>
@@ -139,6 +137,7 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
           <h3 className="text-sm font-semibold text-ca-text">{t('insights.outlook.explanation')}</h3>
           {model.outlook.p4Summary && <p className="text-sm text-ca-text-muted">{narrativeText(model.outlook.p4Summary)}</p>}
           {model.outlook.p4Explanation && <p className="text-sm text-ca-text-muted">{narrativeText(model.outlook.p4Explanation)}</p>}
+          {!model.outlook.p4SourcesSufficient && <p className="text-xs text-ca-text-muted">{t('insights.p4SourceLimitation')}</p>}
         </div>}
         <p className="text-xs text-ca-text-muted">{model.outlook.coverageComplete ? t('insights.outlook.coverageComplete') : t('insights.outlook.coverageNotComplete')}</p>
         {p4Limitations.length > 0 && <ul className="list-disc pl-5 text-xs text-ca-text-muted">{p4Limitations.map(code => <li key={code}>{t(`ui.integratedInterpretation.limitations.${code}`)}</li>)}</ul>}
@@ -150,6 +149,9 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
         items={model.strengths.factors}
         empty={t('insights.strengths.empty')}
         partial={t('insights.partialAssessment')}
+        neutralSupport={t('insights.neutralSupportFinding')}
+        neutralChallenge={t('insights.neutralChallengeFinding')}
+        neutralExplanation={t('insights.neutralFindingExplanation')}
         unavailable={unavailable}
         suppressedLimitation={model.strengths.hasSuppressedFactors ? t('insights.strengths.suppressedLimitation') : undefined}
       />
@@ -161,6 +163,9 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
         items={model.challenges.factors}
         empty={t('insights.challenges.empty')}
         partial={t('insights.partialAssessment')}
+        neutralSupport={t('insights.neutralSupportFinding')}
+        neutralChallenge={t('insights.neutralChallengeFinding')}
+        neutralExplanation={t('insights.neutralFindingExplanation')}
         unavailable={unavailable}
         suppressedLimitation={model.challenges.hasSuppressedFactors ? t('insights.challenges.suppressedLimitation') : undefined}
       />
