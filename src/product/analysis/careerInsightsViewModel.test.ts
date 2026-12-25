@@ -760,6 +760,37 @@ describe('PR-139 follow-up: adverse naming is independent of eligibility', () =>
     expect(factor.neutralCopy).toBe(true);
   });
 
+  it('never lets the condition of one linked planet authorize adverse prose about another', () => {
+    const item = {
+      ...evidence('other-planet', 'C9_DASHA', 'CHALLENGE'),
+      planet: 'Jupiter',
+      statement: 'Saturn is afflicted.'
+    };
+    const linkedPeriod: ProductDashaPeriod = {
+      ...period('MD', [item.id], 'FULL'),
+      reason: { code: 'CONDITION_CHALLENGES', planet: 'Jupiter', condition: 'WEAK' }
+    };
+    const factor = insights(analysisWith([item], [linkedPeriod])).challenges.factors[0];
+    expect(factor.eligibility).toBe('DISPLAYABLE');
+    expect(factor.neutralCopy).toBe(true);
+    expect(factor.evidence.explanation.text).toBe('');
+  });
+
+  it('does not borrow a C9 period condition to authorize an ordinary participant claim', () => {
+    const item = {
+      ...evidence('ordinary-planet', 'C4_STRUCTURAL_REASONING', 'CHALLENGE'),
+      planet: 'Jupiter',
+      statement: 'Jupiter is weak.'
+    };
+    const linkedPeriod: ProductDashaPeriod = {
+      ...period('MD', [item.id], 'FULL'),
+      reason: { code: 'CONDITION_CHALLENGES', planet: 'Jupiter', condition: 'WEAK' }
+    };
+    const factor = insights(analysisWith([item], [linkedPeriod])).challenges.factors[0];
+    expect(factor.eligibility).toBe('DISPLAYABLE');
+    expect(factor.neutralCopy).toBe(true);
+  });
+
   it('ignores a non-identity diagnostic at the same occurrence ID', () => {
     const analysis = analysisWith([evidence('ev_valid', 'C4_STRUCTURAL_REASONING')]);
     const vm = selectCareerViewModel(analysis);
@@ -800,7 +831,8 @@ describe('PR-139 follow-up: B06 presentation state precedence', () => {
     [],
     ['EVENT_SPECIFIC_TAXONOMY_NOT_VALIDATED'],
     ['UNLINKED_OR_UNQUALIFIED_GENERIC_WINDOWS_SUPPRESSED'],
-    ['NO_NATAL_LINKED_GENERIC_WINDOWS_AVAILABLE']
+    ['NO_NATAL_LINKED_GENERIC_WINDOWS_AVAILABLE'],
+    ['EVENT_SPECIFIC_TAXONOMY_NOT_VALIDATED', 'UNLINKED_OR_UNQUALIFIED_GENERIC_WINDOWS_SUPPRESSED', 'NO_NATAL_LINKED_GENERIC_WINDOWS_AVAILABLE']
   ] as const;
   const matrix = statuses.flatMap(status =>
     [false, true].flatMap(hasWindows => diagnostics.map(codes => ({
