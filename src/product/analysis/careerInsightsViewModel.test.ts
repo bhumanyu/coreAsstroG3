@@ -4,11 +4,12 @@ import {
   classifyEvidenceFamily,
   isB06SuppressedWindows,
   isPresentationSafeText,
-  evaluateParticipantAdverseNaming
+  evaluateParticipantAdverseNaming,
+  type CareerInsightEventTimelineState
 } from './careerInsightsViewModel';
-import { selectCareerViewModel } from './careerViewModel';
+import { selectCareerViewModel, type CareerEvidenceViewModel } from './careerViewModel';
 import { createProductAnalysis } from './__tests__/testHelpers';
-import { makePhase5bAnalyticalAxes, makePhase5bProfession, makePhase5bP4Interpretation, makePhase5bUnavailableEventTimeline } from './__tests__/careerPhase5bFixture';
+import { makePhase5bAnalyticalAxes, makePhase5bConfidenceMetadata, makePhase5bProfession, makePhase5bP4Interpretation, makePhase5bUnavailableEventTimeline } from './__tests__/careerPhase5bFixture';
 import type {
   ProductAnalysis,
   ProductCareerProfessionRanking,
@@ -993,12 +994,50 @@ describe('PR-143 exact occurrence identity regressions', () => {
     expect(model.suppressionDiagnostics).toEqual([{ evidenceId: 'occurrence', reason: 'IDENTITY_CONFLICT' }]);
   });
 
-  it('does not deduplicate the supplied VM a second time', () => {
+  it('does not deduplicate the supplied VM a second time (selector-ownership boundary test)', () => {
+    // Selector-ownership boundary: this deliberately violates the selector's
+    // input contract by feeding it a VM whose evidence list was already
+    // projected AND then duplicated. It documents that occurrence dedup is
+    // owned by selectCareerViewModel — the Insights selector must not
+    // re-deduplicate a supplied view model. The production-path counterpart
+    // (duplicate canonical evidence through selectCareerViewModel) is the
+    // next test.
     const analysis = analysisWith([evidence('exact', 'C4_STRUCTURAL_REASONING')]);
     const vm = selectCareerViewModel(analysis);
-    // Deliberately exercise the input boundary; CareerViewModel owns dedup.
     const model = selectCareerInsightsViewModel(analysis, { ...vm, evidence: [...vm.evidence, ...vm.evidence] });
     expect(model.strengths.factors.map(f => f.evidence.id)).toEqual(['exact', 'exact']);
+  });
+
+  it('production path: duplicate canonical evidence survives exactly once through selectCareerViewModel', () => {
+    // Two canonical records share one occurrence id and agree on every
+    // producer-identity field (ruleId/direction/role), differing only in
+    // provenance (derivedFromIds) and statement — a valid duplicate
+    // projection per collectCareerEvidenceIdentityDiagnostics. The
+    // first-wins survivor must appear exactly once in the Insights output.
+    const first = {
+      ...evidence('dup-prod', 'C4_STRUCTURAL_REASONING', 'SUPPORT'),
+      statement: 'First canonical occurrence statement.',
+      derivedFromIds: ['src_a']
+    };
+    const second = {
+      ...first,
+      statement: 'Second canonical occurrence statement.',
+      derivedFromIds: ['src_b']
+    };
+    const analysis = analysisWith([first, second]);
+
+    const vm = selectCareerViewModel(analysis);
+    expect(vm.evidence.filter(item => item.id === 'dup-prod')).toHaveLength(1);
+    expect(vm.evidenceDiagnostics).toEqual([]);
+
+    const model = insights(analysis);
+    expect(model.strengths.factors).toHaveLength(1);
+    const factor = model.strengths.factors[0];
+    expect(factor.evidence.id).toBe('dup-prod');
+    // First-wins: the surviving occurrence is the first canonical record.
+    expect(factor.evidence.explanation.text).toBe('First canonical occurrence statement.');
+    expect(JSON.stringify(model.strengths.factors)).not.toContain('Second canonical occurrence statement.');
+    expect(model.suppressionDiagnostics).toEqual([]);
   });
 
   it('requires exact C9 occurrence linkage rather than a prefix or a shared planet', () => {
@@ -1059,5 +1098,446 @@ describe('PR-143 P4 cannot fill missing C11 confidence', () => {
     expect(model.outlook.p4Explainable).toBe(true);
     expect(model.outlook.p4SourcesSufficient).toBe(true);
     expect(model.outlook.natalConfidence).toBe(base.career.promise.confidence);
+  });
+});
+
+describe('B06 eventTimeline five-state precedence cross-product', () => {
+  const SUPPRESSION_DIAGNOSTIC = 'UNLINKED_OR_UNQUALIFIED_GENERIC_WINDOWS_SUPPRESSED';
+  const NEUTRAL_DIAGNOSTIC = 'EVENT_SPECIFIC_TAXONOMY_NOT_VALIDATED';
+
+  const makeWindow = (): ProductCareerEventTimeline['genericWindows'][number] => ({
+    windowId: 'b06-window',
+    sourceEventId: 'b06-event',
+    genericType: 'CAREER_CONDITIONAL_WINDOW',
+    status: 'GENERIC_CANDIDATE_WINDOW',
+    specificEventInference: 'NOT_MADE',
+    timing: { type: 'DASHA_PERIOD_WINDOW', start: '2025-01-01T00:00:00.000Z', end: '2025-02-01T00:00:00.000Z' },
+    opportunityId: null,
+    activationId: 'b06-activation',
+    qualificationBasis: 'B02_NATAL_PROMISE_AND_LINKED_ACTIVATION',
+    conditions: [],
+    counterEvidenceOccurrenceIds: [],
+    evidence: { semanticIdentityIds: [], occurrenceIds: [], rootIdentityKeys: [], ruleIds: [] },
+    limitations: []
+  });
+
+  type TimelineKind = 'ABSENT' | 'UNAVAILABLE' | 'PARTIAL' | 'GENERIC_WINDOWS_ONLY';
+  const kinds: readonly TimelineKind[] = ['ABSENT', 'UNAVAILABLE', 'PARTIAL', 'GENERIC_WINDOWS_ONLY'];
+  const diagnosticVariants = [
+    { label: 'none', codes: [] as string[], suppresses: false },
+    { label: 'unrelated', codes: [NEUTRAL_DIAGNOSTIC], suppresses: false },
+    { label: 'suppression', codes: [SUPPRESSION_DIAGNOSTIC], suppresses: true },
+    { label: 'suppression+unrelated', codes: [NEUTRAL_DIAGNOSTIC, SUPPRESSION_DIAGNOSTIC], suppresses: true }
+  ] as const;
+
+  // First-match precedence: ABSENT -> UNAVAILABLE -> SUPPRESSED ->
+  // EXECUTED_EMPTY -> WINDOWS_AVAILABLE.
+  function expectedState(kind: TimelineKind, suppresses: boolean, hasWindows: boolean): CareerInsightEventTimelineState {
+    if (kind === 'ABSENT') return 'ABSENT';
+    if (kind === 'UNAVAILABLE') return 'UNAVAILABLE';
+    if (suppresses) return 'SUPPRESSED';
+    return hasWindows ? 'WINDOWS_AVAILABLE' : 'EXECUTED_EMPTY';
+  }
+
+  function modelFor(kind: TimelineKind, diagnostics: readonly string[], hasWindows: boolean) {
+    const base = createProductAnalysis();
+    const eventTimeline = kind === 'ABSENT' ? undefined : (() => {
+      const status = kind === 'UNAVAILABLE' ? 'UNAVAILABLE' as const
+        : kind === 'PARTIAL' ? 'PARTIAL' as const
+        : 'GENERIC_WINDOWS_ONLY' as const;
+      return {
+        ...makePhase5bUnavailableEventTimeline(),
+        status,
+        genericWindows: hasWindows ? [makeWindow()] : [],
+        diagnostics
+      };
+    })();
+    const analysis = createProductAnalysis({ career: { ...base.career, eventTimeline } });
+    const vm = selectCareerViewModel(analysis);
+    // An absent timeline carries no diagnostics upstream; inject them at the
+    // selector boundary to exercise the contradictory input, matching the
+    // established ABSENT-boundary pattern above.
+    const source = kind === 'ABSENT' ? { ...vm, eventTimelineDiagnostics: [...diagnostics] } : vm;
+    return selectCareerInsightsViewModel(analysis, source);
+  }
+
+  const rows = kinds.flatMap(kind =>
+    diagnosticVariants.flatMap(variant =>
+      [false, true].map(hasWindows => ({
+        label: `${kind} diag=${variant.label} windows=${hasWindows}`,
+        kind, variant, hasWindows,
+        expected: expectedState(kind, variant.suppresses, hasWindows)
+      }))
+    )
+  );
+
+  it.each(rows)('$label -> $expected', ({ kind, variant, hasWindows, expected }) => {
+    const model = modelFor(kind, variant.codes, hasWindows);
+    expect(model.eventTimelineState).toBe(expected);
+    if (kind === 'ABSENT') {
+      expect(model.eventTimeline).toBeUndefined();
+      return;
+    }
+    expect(model.eventTimeline?.status).toBe(kind);
+    expect(model.eventTimeline?.genericWindows).toEqual(expected === 'WINDOWS_AVAILABLE'
+      ? [{
+          genericType: 'CAREER_CONDITIONAL_WINDOW',
+          timing: { type: 'DASHA_PERIOD_WINDOW', start: '2025-01-01T00:00:00.000Z', end: '2025-02-01T00:00:00.000Z' }
+        }]
+      : []);
+    // Diagnostics never leak into the presentation projection.
+    expect(model).not.toHaveProperty('eventTimelineDiagnostics');
+    expect(model.eventTimeline).not.toHaveProperty('diagnostics');
+  });
+
+  it.each(['PARTIAL', 'GENERIC_WINDOWS_ONLY'] as const)(
+    'SUPPRESSED takes precedence over window presence for non-UNAVAILABLE status %s',
+    status => {
+      const model = modelFor(status, [SUPPRESSION_DIAGNOSTIC], true);
+      expect(model.eventTimelineState).toBe('SUPPRESSED');
+      expect(model.eventTimeline?.genericWindows).toEqual([]);
+    }
+  );
+
+  it('UNAVAILABLE takes precedence over suppression diagnostics and windows', () => {
+    const model = modelFor('UNAVAILABLE', [SUPPRESSION_DIAGNOSTIC], true);
+    expect(model.eventTimelineState).toBe('UNAVAILABLE');
+    expect(model.eventTimeline?.genericWindows).toEqual([]);
+  });
+});
+
+describe('selector-level adverse-prose boundary', () => {
+  const BENIGN = {
+    title: 'Tenth-house structural observation',
+    explanation: 'A neutral structural note about the career house.',
+    statement: 'Neutral canonical producer statement.'
+  };
+  const ADVERSE = 'Jupiter is afflicted by this period.';
+
+  const c9DeniedPeriod: ProductDashaPeriod = {
+    ...period('MD', ['ev_boundary'], 'FULL'),
+    // evaluateParticipantAdverseNaming(true, 'FULL', 'STRONG') === false: the
+    // recorded condition is not adverse, so the structured-linkage gate must
+    // deny participant naming regardless of what the prose claims.
+    reason: { code: 'CONDITION_CHALLENGES', planet: 'Jupiter', condition: 'STRONG' }
+  };
+  const c9AllowedPeriod: ProductDashaPeriod = {
+    ...period('MD', ['ev_verified'], 'FULL'),
+    reason: { code: 'CONDITION_CHALLENGES', planet: 'Jupiter', condition: 'WEAK' }
+  };
+
+  interface BoundaryScenario {
+    readonly name: string;
+    readonly source: string;
+    readonly direction: 'SUPPORT' | 'CHALLENGE';
+    readonly planet?: string;
+    readonly periods: readonly ProductDashaPeriod[];
+    readonly section: 'strengths' | 'challenges';
+  }
+
+  const scenarios: readonly BoundaryScenario[] = (['CHALLENGE', 'SUPPORT'] as const).flatMap(direction => [
+    {
+      name: `ordinary ${direction} (no participant linkage exists)`,
+      source: 'C4_STRUCTURAL_REASONING',
+      direction,
+      periods: [] as readonly ProductDashaPeriod[],
+      section: direction === 'SUPPORT' ? 'strengths' as const : 'challenges' as const
+    },
+    {
+      name: `C9 ${direction} FULL-linked but recorded condition STRONG`,
+      source: 'C9_DASHA',
+      direction,
+      planet: 'Jupiter',
+      periods: [c9DeniedPeriod],
+      section: direction === 'SUPPORT' ? 'strengths' as const : 'challenges' as const
+    }
+  ]);
+
+  type Placement = 'title' | 'explanation' | 'technical.statement';
+  const placements: readonly Placement[] = ['title', 'explanation', 'technical.statement'];
+
+  const rows = scenarios.flatMap(scenario =>
+    placements.map(placement => ({
+      label: `${scenario.name} — adverse prose only in ${placement}`,
+      scenario, placement
+    }))
+  );
+
+  it.each(rows)('$label', ({ scenario, placement }) => {
+    const item: ProductEvidence = {
+      ...evidence('ev_boundary', scenario.source, scenario.direction),
+      ...(scenario.planet ? { planet: scenario.planet } : {}),
+      statement: BENIGN.statement
+    };
+    const analysis = analysisWith([item], scenario.periods);
+    const vm = selectCareerViewModel(analysis);
+    const target = vm.evidence.find(entry => entry.id === 'ev_boundary');
+    expect(target).toBeDefined();
+    // Adversarial prose is injected at the view-model boundary so each of the
+    // three prose carriers participantConditionProse scans can be varied
+    // independently: title, explanation and technical.statement.
+    const mutated: CareerEvidenceViewModel = {
+      ...target!,
+      title: placement === 'title' ? ADVERSE : BENIGN.title,
+      explanation: placement === 'explanation' ? ADVERSE : BENIGN.explanation,
+      technical: {
+        ...target!.technical,
+        statement: placement === 'technical.statement' ? ADVERSE : BENIGN.statement
+      }
+    };
+    const model = selectCareerInsightsViewModel(analysis, {
+      ...vm,
+      evidence: vm.evidence.map(entry => (entry.id === target!.id ? mutated : entry))
+    });
+
+    const section = model[scenario.section];
+    expect(section.factors).toHaveLength(1);
+    const factor = section.factors[0];
+    expect(factor.neutralCopy).toBe(true);
+    expect(factor.evidence.title).toEqual({ text: '', localeAvailable: false });
+    expect(factor.evidence.explanation).toEqual({ text: '', localeAvailable: false });
+    const serialized = JSON.stringify(section.factors);
+    expect(serialized).not.toContain('afflicted');
+    expect(serialized).not.toContain('Jupiter');
+  });
+
+  it('retains benign ordinary prose in all three carriers', () => {
+    const item: ProductEvidence = {
+      ...evidence('ev_benign', 'C4_STRUCTURAL_REASONING', 'CHALLENGE'),
+      statement: BENIGN.statement
+    };
+    const analysis = analysisWith([item]);
+    const vm = selectCareerViewModel(analysis);
+    const target = vm.evidence.find(entry => entry.id === 'ev_benign')!;
+    const mutated: CareerEvidenceViewModel = {
+      ...target,
+      title: BENIGN.title,
+      explanation: BENIGN.explanation,
+      technical: { ...target.technical, statement: BENIGN.statement }
+    };
+    const model = selectCareerInsightsViewModel(analysis, {
+      ...vm,
+      evidence: vm.evidence.map(entry => (entry.id === target.id ? mutated : entry))
+    });
+    const factor = model.challenges.factors[0];
+    expect(factor.neutralCopy).toBe(false);
+    expect(factor.evidence.title.text).toBe(BENIGN.title);
+    expect(factor.evidence.explanation.text).toBe(BENIGN.explanation);
+  });
+
+  it('retains adverse wording that names no participant (boundary precision)', () => {
+    // Adverse-condition wording alone is not participant-specific adverse
+    // naming: with no planet reference in prose or technical.planet, the
+    // requiresGate path stays closed and ordinary structural prose survives.
+    const genericAdverse = 'The house shows affliction pressure in this period.';
+    const item: ProductEvidence = {
+      ...evidence('ev_generic', 'C4_STRUCTURAL_REASONING', 'CHALLENGE'),
+      statement: BENIGN.statement
+    };
+    const analysis = analysisWith([item]);
+    const vm = selectCareerViewModel(analysis);
+    const target = vm.evidence.find(entry => entry.id === 'ev_generic')!;
+    const mutated: CareerEvidenceViewModel = {
+      ...target,
+      title: BENIGN.title,
+      explanation: genericAdverse,
+      technical: { ...target.technical, statement: BENIGN.statement }
+    };
+    const model = selectCareerInsightsViewModel(analysis, {
+      ...vm,
+      evidence: vm.evidence.map(entry => (entry.id === target.id ? mutated : entry))
+    });
+    const factor = model.challenges.factors[0];
+    expect(factor.neutralCopy).toBe(false);
+    expect(factor.evidence.explanation.text).toBe(genericAdverse);
+  });
+
+  it('retains verified FULL adverse C9 prose — the structured gate opens only with linkage', () => {
+    const item: ProductEvidence = {
+      ...evidence('ev_verified', 'C9_DASHA', 'CHALLENGE'),
+      planet: 'Jupiter',
+      statement: ADVERSE
+    };
+    const model = insights(analysisWith([item], [c9AllowedPeriod]));
+    const factor = model.challenges.factors[0];
+    expect(factor.eligibility).toBe('DISPLAYABLE');
+    expect(factor.neutralCopy).toBe(false);
+    expect(factor.evidence.explanation.text).toContain('afflicted');
+  });
+});
+
+describe('C11/P4/natal confidence independence matrix', () => {
+  const verdicts = [false, true] as const;
+  const confidences = [false, true] as const;
+  const p4Availabilities = ['UNAVAILABLE', 'AVAILABLE'] as const;
+  const sourceSufficiency = [false, true] as const;
+  const coverages = ['PARTIAL', 'COMPLETE'] as const;
+  const natalConfidences = ['LOW', 'HIGH'] as const;
+
+  const rows = verdicts.flatMap(verdict =>
+    confidences.flatMap(confidence =>
+      p4Availabilities.flatMap(p4 =>
+        sourceSufficiency.flatMap(sufficient =>
+          coverages.flatMap(coverage =>
+            natalConfidences.map(natal => ({ verdict, confidence, p4, sufficient, coverage, natal }))
+          )
+        )
+      )
+    )
+  );
+
+  it.each(rows)(
+    'verdict=$verdict c11Confidence=$confidence p4=$p4 sufficient=$sufficient coverage=$coverage natal=$natal',
+    ({ verdict, confidence, p4, sufficient, coverage, natal }) => {
+      const base = createProductAnalysis();
+      const baseSynthesis = base.career.synthesis!;
+      const synthesis = verdict || confidence
+        ? {
+            ...baseSynthesis,
+            finalStatus: verdict ? baseSynthesis.finalStatus : undefined,
+            confidence: confidence ? baseSynthesis.confidence : undefined
+          }
+        : undefined;
+      const analysis = createProductAnalysis({
+        career: {
+          ...base.career,
+          promise: { ...base.career.promise, confidence: natal },
+          synthesis,
+          integratedInterpretation: makePhase5bP4Interpretation({
+            availability: p4,
+            sourcePresent: { c11: true, c8: true, c9: true, c10: true, transit: sufficient }
+          })
+        },
+        confidenceMetadata: makePhase5bConfidenceMetadata(coverage)
+      });
+
+      const model = insights(analysis);
+      const outlook = model.outlook;
+
+      // C11 verdict and confidence are independent channels: P4 availability,
+      // source sufficiency, coverage and natal confidence never create a
+      // verdict and never substitute for C11 confidence.
+      expect(outlook.verdictExists).toBe(verdict);
+      expect(outlook.finalStatus).toBe(verdict ? baseSynthesis.finalStatus : undefined);
+      expect(outlook.confidence).toBe(confidence ? baseSynthesis.confidence : undefined);
+      expect(outlook.confidenceSource).toBe(confidence ? 'C11_SYNTHESIS' : 'UNAVAILABLE');
+
+      // P4 explainability depends only on its own availability token;
+      // sufficiency is reported independently and cannot open explanation.
+      expect(outlook.p4Available).toBe(p4 === 'AVAILABLE');
+      expect(outlook.p4Explainable).toBe(p4 === 'AVAILABLE');
+      expect(outlook.p4SourcesSufficient).toBe(sufficient);
+      expect(outlook.p4Summary !== undefined).toBe(p4 === 'AVAILABLE');
+      expect(outlook.p4Explanation !== undefined).toBe(p4 === 'AVAILABLE');
+
+      // Coverage is the C11 coverage signal only.
+      expect(outlook.coverageComplete).toBe(coverage === 'COMPLETE');
+
+      // Natal context is always labelled natal — never an outlook fallback.
+      expect(outlook.natalConfidence).toBe(natal);
+      expect(outlook.natalStrength).toBe(base.career.promise.strength);
+    }
+  );
+});
+
+describe('source-family eligibility matrix', () => {
+  const ORDINARY_SOURCES = [
+    'C4', 'C4_STRUCTURAL_REASONING', 'C5', 'C6', 'C7', 'C8',
+    'C10_D10', 'C10_D10_NATAL_PROMISE_CHECK', 'C11',
+    'B01-AXIS-PROJECTION-V1', 'B01_NATAL_RISK_AND_LINKED_CHALLENGE_ACTIVATION',
+    'B02_NATAL_PROMISE_AND_LINKED_ACTIVATION', 'B02-OUTCOME-QUALIFICATION-01',
+    'B05-DUAL-POTENTIAL-V1', 'B06', 'B06-EVENT-SPECIFIC-TIMELINE-V1',
+    // Case variants normalize to verified literals.
+    'c4_structural_reasoning', 'b06-event-specific-timeline-v1'
+  ] as const;
+  const C9_SOURCES = ['C9_DASHA', 'CAREER_C9_DASHA_RESULT', 'c9_dasha'] as const;
+  const B04_SOURCES = ['B04', 'B04-PROFESSION-RANKING-v1', 'B04-PROFESSION-RANKING-V1'] as const;
+  const UNKNOWN_SOURCES = ['CAREER_ENGINE', 'USER_REPORTED', 'C9_DASHA_EXTRA', 'DASHA', 'D1', ''] as const;
+
+  it.each(ORDINARY_SOURCES)('ordinary family %s is DISPLAYABLE with and without period linkage', source => {
+    const item = evidence('ev_ord', source, 'SUPPORT');
+
+    const unlinked = insights(analysisWith([item]));
+    expect(unlinked.strengths.factors).toHaveLength(1);
+    expect(unlinked.strengths.factors[0].eligibility).toBe('DISPLAYABLE');
+    expect(unlinked.suppressionDiagnostics).toEqual([]);
+
+    // Ordinary evidence is eligible under its own contract even when a
+    // period linkage carries an inapplicable assessment.
+    const linked = insights(analysisWith([item], [period('MD', ['ev_ord'], 'UNAVAILABLE')]));
+    expect(linked.strengths.factors).toHaveLength(1);
+    expect(linked.strengths.factors[0].eligibility).toBe('DISPLAYABLE');
+    expect(linked.suppressionDiagnostics).toEqual([]);
+  });
+
+  const c9AssessmentCases = [
+    { label: 'FULL', periods: [period('MD', ['ev_c9'], 'FULL')], eligibility: 'DISPLAYABLE' as const, reason: undefined },
+    { label: 'PARTIAL', periods: [period('MD', ['ev_c9'], 'PARTIAL')], eligibility: 'PARTIAL' as const, reason: undefined },
+    { label: 'UNAVAILABLE', periods: [period('MD', ['ev_c9'], 'UNAVAILABLE')], eligibility: undefined, reason: 'ASSESSMENT_UNAVAILABLE' as const },
+    { label: 'missing', periods: [period('MD', ['ev_c9'])], eligibility: undefined, reason: 'ASSESSMENT_MISSING' as const },
+    { label: 'malformed', periods: [period('MD', ['ev_c9'], 'malformed')], eligibility: undefined, reason: 'ASSESSMENT_MISSING' as const },
+    { label: 'no linkage', periods: [period('MD', ['ev_other'], 'FULL')], eligibility: undefined, reason: 'LINKAGE_UNRESOLVED' as const }
+  ];
+  const c9Rows = C9_SOURCES.flatMap(source =>
+    c9AssessmentCases.map(assessment => ({ source, ...assessment }))
+  );
+
+  it.each(c9Rows)('C9 source $source with linked assessment $label', ({ source, periods, eligibility, reason }) => {
+    const item = evidence('ev_c9', source, 'SUPPORT');
+    const model = insights(analysisWith([item], periods));
+    if (eligibility === undefined) {
+      expect(model.strengths.factors).toHaveLength(0);
+      expect(model.suppressionDiagnostics).toEqual([{ evidenceId: 'ev_c9', reason }]);
+    } else {
+      expect(model.strengths.factors).toHaveLength(1);
+      expect(model.strengths.factors[0].eligibility).toBe(eligibility);
+      expect(model.suppressionDiagnostics).toEqual([]);
+    }
+  });
+
+  const multiPeriodRows = [
+    { label: 'FULL+PARTIAL', assessments: ['FULL', 'PARTIAL'] as const, eligibility: 'PARTIAL' as const, reason: undefined },
+    { label: 'FULL+FULL+PARTIAL', assessments: ['FULL', 'FULL', 'PARTIAL'] as const, eligibility: 'PARTIAL' as const, reason: undefined },
+    { label: 'FULL+UNAVAILABLE', assessments: ['FULL', 'UNAVAILABLE'] as const, eligibility: undefined, reason: 'ASSESSMENT_UNAVAILABLE' as const },
+    { label: 'PARTIAL+UNAVAILABLE', assessments: ['PARTIAL', 'UNAVAILABLE'] as const, eligibility: undefined, reason: 'ASSESSMENT_UNAVAILABLE' as const },
+    { label: 'FULL+missing', assessments: ['FULL', undefined] as const, eligibility: undefined, reason: 'ASSESSMENT_MISSING' as const },
+    { label: 'FULL+malformed', assessments: ['FULL', 'malformed'] as const, eligibility: undefined, reason: 'ASSESSMENT_MISSING' as const },
+    { label: 'PARTIAL+missing', assessments: ['PARTIAL', undefined] as const, eligibility: undefined, reason: 'ASSESSMENT_MISSING' as const },
+    { label: 'UNAVAILABLE+missing', assessments: ['UNAVAILABLE', undefined] as const, eligibility: undefined, reason: 'ASSESSMENT_UNAVAILABLE' as const },
+    { label: 'FULL+PARTIAL+UNAVAILABLE', assessments: ['FULL', 'PARTIAL', 'UNAVAILABLE'] as const, eligibility: undefined, reason: 'ASSESSMENT_UNAVAILABLE' as const }
+  ];
+
+  it.each(multiPeriodRows)('multi-period most-restrictive: $label', ({ assessments, eligibility, reason }) => {
+    const levels = ['MD', 'AD', 'PD'] as const;
+    const periods = assessments.map((assessment, index) =>
+      period(levels[index], ['ev_c9'], assessment)
+    );
+    const model = insights(analysisWith([evidence('ev_c9', 'CAREER_C9_DASHA_RESULT', 'SUPPORT')], periods));
+    if (eligibility === undefined) {
+      expect(model.strengths.factors).toHaveLength(0);
+      expect(model.suppressionDiagnostics).toEqual([{ evidenceId: 'ev_c9', reason }]);
+    } else {
+      expect(model.strengths.factors).toHaveLength(1);
+      expect(model.strengths.factors[0].eligibility).toBe(eligibility);
+    }
+  });
+
+  it.each(B04_SOURCES)('B04 participant source %s fails closed even when period-linked', source => {
+    for (const direction of ['SUPPORT', 'CHALLENGE'] as const) {
+      const item = evidence('ev_b04', source, direction);
+      const model = insights(analysisWith([item], [period('MD', ['ev_b04'], 'FULL')]));
+      const section = direction === 'SUPPORT' ? model.strengths : model.challenges;
+      expect(section.factors).toHaveLength(0);
+      expect(section.hasSuppressedFactors).toBe(true);
+      expect(model.suppressionDiagnostics).toEqual([{ evidenceId: 'ev_b04', reason: 'LINKAGE_UNRESOLVED' }]);
+    }
+  });
+
+  it.each(UNKNOWN_SOURCES)('unknown family source %s fails closed', source => {
+    const item = evidence('ev_unknown', source, 'SUPPORT');
+    const model = insights(analysisWith([item], [period('MD', ['ev_unknown'], 'FULL')]));
+    expect(model.strengths.factors).toHaveLength(0);
+    expect(model.strengths.hasSuppressedFactors).toBe(true);
+    expect(model.suppressionDiagnostics).toEqual([{ evidenceId: 'ev_unknown', reason: 'LINKAGE_UNRESOLVED' }]);
   });
 });
