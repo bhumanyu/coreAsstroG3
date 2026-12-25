@@ -12,6 +12,7 @@ import {
   type CareerInsightsViewModel
 } from '../careerInsightsViewModel';
 import { resolveUserFacingCopy } from '../../life-analysis/userFacingInterpretation';
+import type { CareerEventTimelineAnalysis } from '../../../domain/career/careerEventTimeline/careerEventTimelineTypes';
 
 // Independent expectation inventory, deliberately not imported from the
 // selector's classifier. Unverified generic source literals remain closed
@@ -319,7 +320,8 @@ describe.each(fixtureKinds)('PR-148 canonical production Career Insights accepta
     const expected = B06_EXPECTATIONS[fixtureKind];
     // The actual chart-to-interpreter run invokes buildCareerEventTimeline.
     // Assert its result directly, not the downstream VM or a recomputed state.
-    const timeline = production.career.conclusionData?.careerEventTimeline;
+    const timeline: CareerEventTimelineAnalysis | undefined =
+      production.career.conclusionData?.careerEventTimeline;
     expect(timeline, fixtureKind + ': canonical B06 output').toBeDefined();
     expect(timeline?.status, fixtureKind + ': producer B06 status').toBe(expected.timeline?.status);
     expect(timeline?.genericWindows.map(({ genericType, timing }) => ({ genericType, timing })),
@@ -329,8 +331,9 @@ describe.each(fixtureKinds)('PR-148 canonical production Career Insights accepta
     // does not expose sourceCount; the closest producer diagnostic is
     // NO_P2_09B_SOURCE_WINDOWS_AVAILABLE, emitted iff sourceCount === 0. The
     // upstream CareerEventsAnalysis.events array is the exact source input.
-    const sourceEvents = production.career.conclusionData?.careerEvents?.events ?? [];
-    expect(sourceEvents.length, fixtureKind + ': P2-09B source event count').toBe(0);
+    expect(production.career.conclusionData?.careerEvents).toBeDefined();
+    const sourceEvents = production.career.conclusionData?.careerEvents?.events;
+    expect(sourceEvents?.length, fixtureKind + ': P2-09B source event count').toBe(0);
     expect(timeline?.diagnostics, fixtureKind + ': producer B06 zero-source diagnostic')
       .toContain('NO_P2_09B_SOURCE_WINDOWS_AVAILABLE');
     expect(model.eventTimelineState).toBe(expected.state);

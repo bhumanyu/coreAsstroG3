@@ -8,38 +8,39 @@ import { selectCareerViewModel } from '../careerViewModel';
 import { selectCareerInsightsViewModel } from '../careerInsightsViewModel';
 
 /**
- * Locale-field guard for the Career presentation DTOs.
+ * Fixture-emitted string-field inventory for the Career presentation DTOs.
  *
  * `structuredInsights`/`structuredCareer` in
- * careerInsightsCanonicalAcceptance.test.ts exclude the known localized
- * (display-copy) fields before the EN/HI parity comparison. This inventory
- * pins EVERY string-typed leaf emitted on CareerViewModel and
- * CareerInsightsViewModel by the approved golden fixtures, classified as:
+ * careerInsightsCanonicalAcceptance.test.ts own locale parity by projecting
+ * locale-permitted display/narrative copy out before the EN/HI comparison.
+ * This inventory classifies text ownership and pins EVERY string-typed leaf
+ * emitted by the approved golden fixtures:
  *
  * - LOCALIZED: locale-dependent display copy — copy-provider output or a
  *   field already on the parity exclusion list. A new LOCALIZED field must
  *   be added to the exclusion lists AND this inventory deliberately.
- * - STRUCTURED: locale-independent content — IDs, enums, codes, dates,
- *   diagnostics, and producer prose forwarded unchanged (B01/B02/B05/B06,
- *   P4 narrative, profession evidence statements). These are compared
- *   verbatim across locales.
+ * - STRUCTURED: IDs, enums, codes, dates, diagnostics, and other non-prose
+ *   contract values.
+ * - PRODUCER_TEXT: producer-owned prose; its locale parity is explicitly
+ *   annotated in CAREER_PRODUCER_TEXT_PARITY.
  *
  * Path templates normalize every array index to `[]`. The inventory is the
  * union of both approved fixture kinds (STANDARD, MISSING_EVIDENCE); a
  * string field that only materializes under a different fixture still fails
- * this guard until it is classified. Optional fields absent from BOTH
- * fixtures (e.g. `warnings`, `qualifications`, `transit.statement`) are not
- * enumerable at runtime and are covered only once a fixture emits them.
+ * this guard until it is classified. Fields absent from both approved
+ * fixtures (`warnings`, `qualifications`, `transit.statement`) are outside
+ * runtime coverage and require either a new fixture or a type-level schema
+ * inventory.
  */
 
-const CAREER_VIEW_MODEL_STRING_FIELDS: Readonly<Record<string, 'LOCALIZED' | 'STRUCTURED'>> = {
+const CAREER_VIEW_MODEL_STRING_FIELDS: Readonly<Record<string, 'LOCALIZED' | 'STRUCTURED' | 'PRODUCER_TEXT'>> = {
   'analyticalAxes.activation.axis': 'STRUCTURED',
-  'analyticalAxes.activation.confidence.reason': 'STRUCTURED',
+  'analyticalAxes.activation.confidence.reason': 'PRODUCER_TEXT',
   'analyticalAxes.activation.confidence.status': 'STRUCTURED',
   'analyticalAxes.activation.coverage.availableSources[]': 'STRUCTURED',
   'analyticalAxes.activation.coverage.missingSources[]': 'STRUCTURED',
   'analyticalAxes.activation.coverage.status': 'STRUCTURED',
-  'analyticalAxes.activation.diagnostic': 'STRUCTURED',
+  'analyticalAxes.activation.diagnostic': 'PRODUCER_TEXT',
   'analyticalAxes.activation.diagnostics[]': 'STRUCTURED',
   'analyticalAxes.activation.methodVersion': 'STRUCTURED',
   'analyticalAxes.activation.result.conditionAssessment': 'STRUCTURED',
@@ -65,7 +66,7 @@ const CAREER_VIEW_MODEL_STRING_FIELDS: Readonly<Record<string, 'LOCALIZED' | 'ST
   'analyticalAxes.activation.status': 'STRUCTURED',
   'analyticalAxes.activation.supportingEvidenceOccurrenceIds[]': 'STRUCTURED',
   'analyticalAxes.promise.axis': 'STRUCTURED',
-  'analyticalAxes.promise.confidence.reason': 'STRUCTURED',
+  'analyticalAxes.promise.confidence.reason': 'PRODUCER_TEXT',
   'analyticalAxes.promise.confidence.status': 'STRUCTURED',
   'analyticalAxes.promise.conflictingEvidenceOccurrenceIds[]': 'STRUCTURED',
   'analyticalAxes.promise.coverage.availableSources[]': 'STRUCTURED',
@@ -77,14 +78,14 @@ const CAREER_VIEW_MODEL_STRING_FIELDS: Readonly<Record<string, 'LOCALIZED' | 'ST
   'analyticalAxes.promise.ruleIds[]': 'STRUCTURED',
   'analyticalAxes.promise.status': 'STRUCTURED',
   'analyticalAxes.promise.supportingEvidenceOccurrenceIds[]': 'STRUCTURED',
-  'analyticalAxes.promise.unavailableReason': 'STRUCTURED',
+  'analyticalAxes.promise.unavailableReason': 'PRODUCER_TEXT',
   'analyticalAxes.risk.axis': 'STRUCTURED',
-  'analyticalAxes.risk.confidence.reason': 'STRUCTURED',
+  'analyticalAxes.risk.confidence.reason': 'PRODUCER_TEXT',
   'analyticalAxes.risk.confidence.status': 'STRUCTURED',
   'analyticalAxes.risk.coverage.availableSources[]': 'STRUCTURED',
   'analyticalAxes.risk.coverage.missingSources[]': 'STRUCTURED',
   'analyticalAxes.risk.coverage.status': 'STRUCTURED',
-  'analyticalAxes.risk.diagnostic': 'STRUCTURED',
+  'analyticalAxes.risk.diagnostic': 'PRODUCER_TEXT',
   'analyticalAxes.risk.methodVersion': 'STRUCTURED',
   'analyticalAxes.risk.result.assessment': 'STRUCTURED',
   'analyticalAxes.risk.result.nonActivationOccurrences[].level': 'STRUCTURED',
@@ -94,7 +95,7 @@ const CAREER_VIEW_MODEL_STRING_FIELDS: Readonly<Record<string, 'LOCALIZED' | 'ST
   'analyticalAxes.risk.status': 'STRUCTURED',
   'analyticalAxes.risk.supportingEvidenceOccurrenceIds[]': 'STRUCTURED',
   'analyticalAxes.sustainability.axis': 'STRUCTURED',
-  'analyticalAxes.sustainability.confidence.reason': 'STRUCTURED',
+  'analyticalAxes.sustainability.confidence.reason': 'PRODUCER_TEXT',
   'analyticalAxes.sustainability.confidence.status': 'STRUCTURED',
   'analyticalAxes.sustainability.coverage.missingSources[]': 'STRUCTURED',
   'analyticalAxes.sustainability.coverage.status': 'STRUCTURED',
@@ -102,9 +103,9 @@ const CAREER_VIEW_MODEL_STRING_FIELDS: Readonly<Record<string, 'LOCALIZED' | 'ST
   'analyticalAxes.sustainability.result.assessment': 'STRUCTURED',
   'analyticalAxes.sustainability.result.requiredEvidenceFamily': 'STRUCTURED',
   'analyticalAxes.sustainability.status': 'STRUCTURED',
-  'analyticalAxes.sustainability.unavailableReason': 'STRUCTURED',
+  'analyticalAxes.sustainability.unavailableReason': 'PRODUCER_TEXT',
   'analyticalAxes.timing.axis': 'STRUCTURED',
-  'analyticalAxes.timing.confidence.reason': 'STRUCTURED',
+  'analyticalAxes.timing.confidence.reason': 'PRODUCER_TEXT',
   'analyticalAxes.timing.confidence.status': 'STRUCTURED',
   'analyticalAxes.timing.coverage.availableSources[]': 'STRUCTURED',
   'analyticalAxes.timing.coverage.missingSources[]': 'STRUCTURED',
@@ -124,7 +125,7 @@ const CAREER_VIEW_MODEL_STRING_FIELDS: Readonly<Record<string, 'LOCALIZED' | 'ST
   'analyticalAxes.timing.ruleIds[]': 'STRUCTURED',
   'analyticalAxes.timing.status': 'STRUCTURED',
   'analyticalAxes.timing.supportingEvidenceOccurrenceIds[]': 'STRUCTURED',
-  'analyticalAxes.timing.unavailableReason': 'STRUCTURED',
+  'analyticalAxes.timing.unavailableReason': 'PRODUCER_TEXT',
   'analyticalAxes.version': 'STRUCTURED',
   'conclusion.confidence': 'STRUCTURED',
   'conclusion.confidenceSource': 'STRUCTURED',
@@ -136,26 +137,26 @@ const CAREER_VIEW_MODEL_STRING_FIELDS: Readonly<Record<string, 'LOCALIZED' | 'ST
   'confidenceCompleteness.domains.CAREER.evidenceIds[]': 'STRUCTURED',
   'confidenceCompleteness.domains.CAREER.layers[].evidenceIds[]': 'STRUCTURED',
   'confidenceCompleteness.domains.CAREER.layers[].id': 'STRUCTURED',
-  'confidenceCompleteness.domains.CAREER.layers[].reason': 'STRUCTURED',
+  'confidenceCompleteness.domains.CAREER.layers[].reason': 'PRODUCER_TEXT',
   'confidenceCompleteness.domains.CAREER.layers[].state': 'STRUCTURED',
   'confidenceCompleteness.domains.CAREER.metadataSource': 'STRUCTURED',
   'confidenceCompleteness.domains.CAREER.owner': 'STRUCTURED',
-  'confidenceCompleteness.domains.CAREER.reasons[]': 'STRUCTURED',
+  'confidenceCompleteness.domains.CAREER.reasons[]': 'PRODUCER_TEXT',
   'confidenceCompleteness.domains.CAREER.ruleIds[]': 'STRUCTURED',
   'confidenceCompleteness.domains.WEALTH.confidence': 'STRUCTURED',
   'confidenceCompleteness.domains.WEALTH.coverage': 'STRUCTURED',
   'confidenceCompleteness.domains.WEALTH.evidenceIds[]': 'STRUCTURED',
   'confidenceCompleteness.domains.WEALTH.layers[].evidenceIds[]': 'STRUCTURED',
   'confidenceCompleteness.domains.WEALTH.layers[].id': 'STRUCTURED',
-  'confidenceCompleteness.domains.WEALTH.layers[].reason': 'STRUCTURED',
+  'confidenceCompleteness.domains.WEALTH.layers[].reason': 'PRODUCER_TEXT',
   'confidenceCompleteness.domains.WEALTH.layers[].state': 'STRUCTURED',
   'confidenceCompleteness.domains.WEALTH.metadataSource': 'STRUCTURED',
   'confidenceCompleteness.domains.WEALTH.owner': 'STRUCTURED',
-  'confidenceCompleteness.domains.WEALTH.reasons[]': 'STRUCTURED',
+  'confidenceCompleteness.domains.WEALTH.reasons[]': 'PRODUCER_TEXT',
   'confidenceCompleteness.domains.WEALTH.ruleIds[]': 'STRUCTURED',
   'confidenceCompleteness.unavailableLayers[].domain': 'STRUCTURED',
   'confidenceCompleteness.unavailableLayers[].layer': 'STRUCTURED',
-  'confidenceCompleteness.unavailableLayers[].reason': 'STRUCTURED',
+  'confidenceCompleteness.unavailableLayers[].reason': 'PRODUCER_TEXT',
   'confidenceCompleteness.version': 'STRUCTURED',
   'd10.relationship': 'STRUCTURED',
   'dasha.ad.conditionAssessment': 'STRUCTURED',
@@ -252,11 +253,11 @@ const CAREER_VIEW_MODEL_STRING_FIELDS: Readonly<Record<string, 'LOCALIZED' | 'ST
   'eventTimeline.diagnostics[]': 'STRUCTURED',
   'eventTimeline.methodVersion': 'STRUCTURED',
   'eventTimeline.reasoningVersion': 'STRUCTURED',
-  'eventTimeline.statement': 'STRUCTURED',
+  'eventTimeline.statement': 'PRODUCER_TEXT',
   'eventTimeline.status': 'STRUCTURED',
   'eventTimeline.taxonomy[].eventType': 'STRUCTURED',
   'eventTimeline.taxonomy[].requiredEvidence[]': 'STRUCTURED',
-  'eventTimeline.taxonomy[].validationGap': 'STRUCTURED',
+  'eventTimeline.taxonomy[].validationGap': 'PRODUCER_TEXT',
   'eventTimeline.taxonomy[].validationStatus': 'STRUCTURED',
   'eventTimelineDiagnostics[]': 'STRUCTURED',
   'evidence[].derivedFromIds[]': 'STRUCTURED',
@@ -276,7 +277,7 @@ const CAREER_VIEW_MODEL_STRING_FIELDS: Readonly<Record<string, 'LOCALIZED' | 'ST
   'evidence[].technical.ruleId': 'STRUCTURED',
   'evidence[].technical.source': 'STRUCTURED',
   'evidence[].technical.sourceType': 'STRUCTURED',
-  'evidence[].technical.statement': 'STRUCTURED',
+  'evidence[].technical.statement': 'PRODUCER_TEXT',
   'evidence[].title': 'LOCALIZED',
   'expression.candidates[].expressionId': 'STRUCTURED',
   'expression.candidates[].expressionType': 'STRUCTURED',
@@ -300,29 +301,29 @@ const CAREER_VIEW_MODEL_STRING_FIELDS: Readonly<Record<string, 'LOCALIZED' | 'ST
   'integratedInterpretation.claims[].statementCode': 'STRUCTURED',
   'integratedInterpretation.claims[].status': 'STRUCTURED',
   'integratedInterpretation.diagnostics[]': 'STRUCTURED',
-  'integratedInterpretation.headline': 'STRUCTURED',
+  'integratedInterpretation.headline': 'PRODUCER_TEXT',
   'integratedInterpretation.limitations[].affectedAssessment': 'STRUCTURED',
   'integratedInterpretation.limitations[].code': 'STRUCTURED',
   'integratedInterpretation.limitations[].explanationCode': 'STRUCTURED',
-  'integratedInterpretation.overallExplanation': 'STRUCTURED',
+  'integratedInterpretation.overallExplanation': 'PRODUCER_TEXT',
   'integratedInterpretation.sections[].claimIds[]': 'STRUCTURED',
-  'integratedInterpretation.sections[].headline': 'STRUCTURED',
+  'integratedInterpretation.sections[].headline': 'PRODUCER_TEXT',
   'integratedInterpretation.sections[].id': 'STRUCTURED',
   'integratedInterpretation.sections[].limitationCodes[]': 'STRUCTURED',
-  'integratedInterpretation.sections[].paragraphs[]': 'STRUCTURED',
+  'integratedInterpretation.sections[].paragraphs[]': 'PRODUCER_TEXT',
   'integratedInterpretation.sections[].status': 'STRUCTURED',
-  'integratedInterpretation.sections[].title': 'STRUCTURED',
+  'integratedInterpretation.sections[].title': 'PRODUCER_TEXT',
   'integratedInterpretation.sourceStatus.c10': 'STRUCTURED',
   'integratedInterpretation.sourceStatus.c11': 'STRUCTURED',
   'integratedInterpretation.sourceStatus.c8': 'STRUCTURED',
   'integratedInterpretation.sourceStatus.c9': 'STRUCTURED',
-  'integratedInterpretation.summary': 'STRUCTURED',
+  'integratedInterpretation.summary': 'PRODUCER_TEXT',
   'outcomeQualification.diagnostics[]': 'STRUCTURED',
   'outcomeQualification.methodVersion': 'STRUCTURED',
   'outcomeQualification.reasoningVersion': 'STRUCTURED',
-  'outcomeQualification.statement': 'STRUCTURED',
+  'outcomeQualification.statement': 'PRODUCER_TEXT',
   'outcomeQualification.status': 'STRUCTURED',
-  'pathwayPotential.confidence.reason': 'STRUCTURED',
+  'pathwayPotential.confidence.reason': 'PRODUCER_TEXT',
   'pathwayPotential.confidence.status': 'STRUCTURED',
   'pathwayPotential.diagnostics[]': 'STRUCTURED',
   'pathwayPotential.employment.financialReadiness': 'STRUCTURED',
@@ -335,15 +336,15 @@ const CAREER_VIEW_MODEL_STRING_FIELDS: Readonly<Record<string, 'LOCALIZED' | 'ST
   'pathwayPotential.independent.personalPreference': 'STRUCTURED',
   'pathwayPotential.independent.practicalExecution': 'STRUCTURED',
   'pathwayPotential.independent.status': 'STRUCTURED',
-  'pathwayPotential.limitations[]': 'STRUCTURED',
+  'pathwayPotential.limitations[]': 'PRODUCER_TEXT',
   'pathwayPotential.methodVersion': 'STRUCTURED',
   'pathwayPotential.reasoningVersion': 'STRUCTURED',
   'pathwayPotential.sourceMethodVersion': 'STRUCTURED',
   'pathwayPotential.sourceReasoningVersion': 'STRUCTURED',
-  'pathwayPotential.statement': 'STRUCTURED',
+  'pathwayPotential.statement': 'PRODUCER_TEXT',
   'pathwayPotential.status': 'STRUCTURED',
   'pathwayPotential.verdict': 'STRUCTURED',
-  'profession.candidates[].basis': 'STRUCTURED',
+  'profession.candidates[].basis': 'PRODUCER_TEXT',
   'profession.candidates[].candidateId': 'STRUCTURED',
   'profession.candidates[].d10Qualification.counterEvidenceOccurrenceIds[]': 'STRUCTURED',
   'profession.candidates[].d10Qualification.direction': 'STRUCTURED',
@@ -354,13 +355,13 @@ const CAREER_VIEW_MODEL_STRING_FIELDS: Readonly<Record<string, 'LOCALIZED' | 'ST
   'profession.candidates[].domain': 'STRUCTURED',
   'profession.candidates[].domainEvidenceIds[]': 'STRUCTURED',
   'profession.candidates[].evidenceOccurrenceIds[]': 'STRUCTURED',
-  'profession.candidates[].evidence[].basis': 'STRUCTURED',
+  'profession.candidates[].evidence[].basis': 'PRODUCER_TEXT',
   'profession.candidates[].evidence[].evidenceId': 'STRUCTURED',
   'profession.candidates[].evidence[].linkage': 'STRUCTURED',
   'profession.candidates[].evidence[].resolvedMechanismIds[]': 'STRUCTURED',
   'profession.candidates[].evidence[].ruleId': 'STRUCTURED',
   'profession.candidates[].evidence[].sourceIds[]': 'STRUCTURED',
-  'profession.candidates[].evidence[].statement': 'STRUCTURED',
+  'profession.candidates[].evidence[].statement': 'PRODUCER_TEXT',
   'profession.candidates[].expressionTypes[]': 'STRUCTURED',
   'profession.candidates[].family': 'STRUCTURED',
   'profession.candidates[].patternIds[]': 'STRUCTURED',
@@ -386,7 +387,47 @@ const CAREER_VIEW_MODEL_STRING_FIELDS: Readonly<Record<string, 'LOCALIZED' | 'ST
   'transit.status': 'STRUCTURED',
 };
 
-const CAREER_INSIGHTS_STRING_FIELDS: Readonly<Record<string, 'LOCALIZED' | 'STRUCTURED'>> = {
+type ProducerTextParity = 'IDENTICAL_ACROSS_LOCALES' | 'LOCALE_PERMITTED';
+
+const CAREER_PRODUCER_TEXT_PARITY: Readonly<Record<string, ProducerTextParity>> = {
+  // P4 narrative is omitted from the parity projections; other producer prose
+  // remains in structuredCareer and is required to match across locales.
+  'analyticalAxes.activation.confidence.reason': 'IDENTICAL_ACROSS_LOCALES',
+  'analyticalAxes.activation.diagnostic': 'IDENTICAL_ACROSS_LOCALES',
+  'analyticalAxes.promise.confidence.reason': 'IDENTICAL_ACROSS_LOCALES',
+  'analyticalAxes.promise.unavailableReason': 'IDENTICAL_ACROSS_LOCALES',
+  'analyticalAxes.risk.confidence.reason': 'IDENTICAL_ACROSS_LOCALES',
+  'analyticalAxes.risk.diagnostic': 'IDENTICAL_ACROSS_LOCALES',
+  'analyticalAxes.sustainability.confidence.reason': 'IDENTICAL_ACROSS_LOCALES',
+  'analyticalAxes.sustainability.unavailableReason': 'IDENTICAL_ACROSS_LOCALES',
+  'analyticalAxes.timing.confidence.reason': 'IDENTICAL_ACROSS_LOCALES',
+  'analyticalAxes.timing.unavailableReason': 'IDENTICAL_ACROSS_LOCALES',
+  'confidenceCompleteness.domains.CAREER.layers[].reason': 'IDENTICAL_ACROSS_LOCALES',
+  'confidenceCompleteness.domains.CAREER.reasons[]': 'IDENTICAL_ACROSS_LOCALES',
+  'confidenceCompleteness.domains.WEALTH.layers[].reason': 'IDENTICAL_ACROSS_LOCALES',
+  'confidenceCompleteness.domains.WEALTH.reasons[]': 'IDENTICAL_ACROSS_LOCALES',
+  'confidenceCompleteness.unavailableLayers[].reason': 'IDENTICAL_ACROSS_LOCALES',
+  'eventTimeline.statement': 'IDENTICAL_ACROSS_LOCALES',
+  'eventTimeline.taxonomy[].validationGap': 'IDENTICAL_ACROSS_LOCALES',
+  'evidence[].technical.statement': 'IDENTICAL_ACROSS_LOCALES',
+  'integratedInterpretation.headline': 'LOCALE_PERMITTED',
+  'integratedInterpretation.overallExplanation': 'LOCALE_PERMITTED',
+  'integratedInterpretation.sections[].headline': 'LOCALE_PERMITTED',
+  'integratedInterpretation.sections[].paragraphs[]': 'LOCALE_PERMITTED',
+  'integratedInterpretation.sections[].title': 'LOCALE_PERMITTED',
+  'integratedInterpretation.summary': 'LOCALE_PERMITTED',
+  'outcomeQualification.statement': 'IDENTICAL_ACROSS_LOCALES',
+  'pathwayPotential.confidence.reason': 'IDENTICAL_ACROSS_LOCALES',
+  'pathwayPotential.limitations[]': 'IDENTICAL_ACROSS_LOCALES',
+  'pathwayPotential.statement': 'IDENTICAL_ACROSS_LOCALES',
+  'profession.candidates[].basis': 'IDENTICAL_ACROSS_LOCALES',
+  'profession.candidates[].evidence[].basis': 'IDENTICAL_ACROSS_LOCALES',
+  'profession.candidates[].evidence[].statement': 'IDENTICAL_ACROSS_LOCALES',
+};
+
+const NO_PRODUCER_TEXT_PARITY: Readonly<Record<string, ProducerTextParity>> = {};
+
+const CAREER_INSIGHTS_STRING_FIELDS: Readonly<Record<string, 'LOCALIZED' | 'STRUCTURED' | 'PRODUCER_TEXT'>> = {
   'axes.timing.result.candidateWindows[].direction': 'STRUCTURED',
   'axes.timing.result.candidateWindows[].effect': 'STRUCTURED',
   'axes.timing.result.candidateWindows[].end': 'STRUCTURED',
@@ -470,16 +511,26 @@ function collectStringLeaves(value: unknown, path: string, out: Set<string>): vo
 
 function assertInventory(
   emitted: ReadonlySet<string>,
-  classified: Readonly<Record<string, 'LOCALIZED' | 'STRUCTURED'>>,
+  classified: Readonly<Record<string, 'LOCALIZED' | 'STRUCTURED' | 'PRODUCER_TEXT'>>,
+  producerTextParity: Readonly<Record<string, ProducerTextParity>>,
   dtoName: string
 ): void {
   const unclassified = [...emitted].filter(path => !(path in classified)).sort();
   const stale = Object.keys(classified).filter(path => !emitted.has(path)).sort();
-  expect(unclassified, `${dtoName}: new string-typed field(s) require an explicit LOCALIZED/STRUCTURED classification`).toEqual([]);
+  const producerTextPaths = Object.keys(classified).filter(path => classified[path] === 'PRODUCER_TEXT');
+  const missingParity = producerTextPaths.filter(path => !(path in producerTextParity)).sort();
+  const nonProducerParity = Object.keys(producerTextParity)
+    .filter(path => classified[path] !== 'PRODUCER_TEXT')
+    .sort();
+  expect(unclassified, `${dtoName}: new string-typed field(s) require an explicit LOCALIZED/STRUCTURED/PRODUCER_TEXT classification`).toEqual([]);
   expect(stale, `${dtoName}: classified field(s) no longer emitted; remove stale inventory entries`).toEqual([]);
+  expect(
+    { missingParity, nonProducerParity },
+    `${dtoName}: each PRODUCER_TEXT field requires an explicit IDENTICAL_ACROSS_LOCALES or LOCALE_PERMITTED annotation`
+  ).toEqual({ missingParity: [], nonProducerParity: [] });
 }
 
-describe('Career DTO locale-field guard', () => {
+describe('Career fixture-emitted string-field inventory', () => {
   const fixtureKinds: readonly GoldenAcceptanceFixtureKind[] = ['STANDARD', 'MISSING_EVIDENCE'];
   let careerVmPaths: Set<string>;
   let insightsPaths: Set<string>;
@@ -497,10 +548,10 @@ describe('Career DTO locale-field guard', () => {
   });
 
   it('classifies every emitted CareerViewModel string field', () => {
-    assertInventory(careerVmPaths, CAREER_VIEW_MODEL_STRING_FIELDS, 'CareerViewModel');
+    assertInventory(careerVmPaths, CAREER_VIEW_MODEL_STRING_FIELDS, CAREER_PRODUCER_TEXT_PARITY, 'CareerViewModel');
   });
 
   it('classifies every emitted CareerInsightsViewModel string field', () => {
-    assertInventory(insightsPaths, CAREER_INSIGHTS_STRING_FIELDS, 'CareerInsightsViewModel');
+    assertInventory(insightsPaths, CAREER_INSIGHTS_STRING_FIELDS, NO_PRODUCER_TEXT_PARITY, 'CareerInsightsViewModel');
   });
 });
