@@ -129,6 +129,7 @@ export type CareerEvidenceViewModel = UserFacingEvidence;
 /**
  * Diagnostic code emitted when records sharing one `ProductEvidence.id`
  * disagree on a producer-identity field (`ruleId`, `direction`, or `role`).
+ * Also forwarded for mapper-rejected hierarchy provenance/membership collisions.
  * Emitted once per conflicting id group; see `CareerViewModel.evidenceDiagnostics`.
  */
 export const CAREER_EVIDENCE_IDENTITY_CONFLICT = 'CAREER_EVIDENCE_IDENTITY_CONFLICT';
@@ -137,6 +138,7 @@ export const CAREER_EVIDENCE_IDENTITY_CONFLICT = 'CAREER_EVIDENCE_IDENTITY_CONFL
  * Structured producer-identity diagnostic for one conflicting evidence `id`
  * group. `conflictingFields` is the union of identity fields on which any
  * non-surviving record differs from the first record (the dedup survivor).
+ * Empty for mapper-rejected provenance/membership conflicts without a legacy field comparison.
  */
 export interface CareerEvidenceDiagnostic {
   readonly code: 'CAREER_EVIDENCE_IDENTITY_CONFLICT';
@@ -443,7 +445,22 @@ export function selectCareerViewModel(
   };
 
   const careerEvidence = career.evidence ?? [];
-  const evidenceDiagnostics = collectCareerEvidenceIdentityDiagnostics(careerEvidence);
+  const evidenceDiagnostics = [...collectCareerEvidenceIdentityDiagnostics(careerEvidence)];
+  // The mapper rejects incompatible hierarchy collisions before appending
+  // evidence. Its existing ProductWarning envelope carries the exact ID;
+  // forward it to the same suppression contract even when no duplicate row
+  // survives. Empty conflictingFields means a provenance/membership conflict
+  // rather than a disagreement in the three legacy comparison fields.
+  for (const warning of analysis.warnings ?? []) {
+    if (warning.code !== CAREER_EVIDENCE_IDENTITY_CONFLICT || warning.domain !== 'CAREER' ||
+      !careerEvidence.some(item => item.id === warning.message) ||
+      evidenceDiagnostics.some(item => item.evidenceId === warning.message)) continue;
+    evidenceDiagnostics.push({
+      code: CAREER_EVIDENCE_IDENTITY_CONFLICT,
+      evidenceId: warning.message,
+      conflictingFields: []
+    });
+  }
   const uniqueEvidence = new Map<string, ProductAnalysis['career']['evidence'][number]>();
   for (const item of careerEvidence) {
     if (!uniqueEvidence.has(item.id)) uniqueEvidence.set(item.id, item);
