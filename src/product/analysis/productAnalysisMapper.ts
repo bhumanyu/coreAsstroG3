@@ -545,6 +545,8 @@ function mapDashaPeriods(
       direction: mapDirection(md.effect),
       effect: md.effect || 'UNAVAILABLE',
       evidenceIds: Array.isArray(md.evidenceIds) ? [...md.evidenceIds] : [],
+      ...('periodId' in md && md.periodId !== undefined ? { periodId: md.periodId } : {}),
+      ...('parentPeriodId' in md && md.parentPeriodId !== undefined ? { parentPeriodId: md.parentPeriodId } : {}),
       statement: md.statement,
       start: 'start' in md ? md.start : undefined,
       end: 'end' in md ? md.end : undefined,
@@ -578,6 +580,8 @@ function mapDashaPeriods(
       direction: mapDirection(ad.effect),
       effect: ad.effect || 'UNAVAILABLE',
       evidenceIds: Array.isArray(ad.evidenceIds) ? [...ad.evidenceIds] : [],
+      ...('periodId' in ad && ad.periodId !== undefined ? { periodId: ad.periodId } : {}),
+      ...('parentPeriodId' in ad && ad.parentPeriodId !== undefined ? { parentPeriodId: ad.parentPeriodId } : {}),
       statement: ad.statement,
       start: 'start' in ad ? ad.start : undefined,
       end: 'end' in ad ? ad.end : undefined,
@@ -611,6 +615,8 @@ function mapDashaPeriods(
       direction: mapDirection(pd.effect),
       effect: pd.effect || 'UNAVAILABLE',
       evidenceIds: Array.isArray(pd.evidenceIds) ? [...pd.evidenceIds] : [],
+      ...('periodId' in pd && pd.periodId !== undefined ? { periodId: pd.periodId } : {}),
+      ...('parentPeriodId' in pd && pd.parentPeriodId !== undefined ? { parentPeriodId: pd.parentPeriodId } : {}),
       statement: pd.statement,
       start: 'start' in pd ? pd.start : undefined,
       end: 'end' in pd ? pd.end : undefined,
@@ -1020,18 +1026,52 @@ function mapCareerPathwayAnalysis(source: CareerPathwayAnalysis): ProductCareerP
  * map the hierarchy's direction to the existing presentation role, while
  * keeping its original category in dimension.
  */
-function projectCareerHierarchyEvidence(
+export function projectCareerHierarchyEvidence(
   canonical: import('../../domain/career/careerDasha/careerDashaCanonicalTypes').CareerDashaCanonicalAnalysis | undefined,
   periods: readonly ProductDashaPeriod[]
 ): { evidence: readonly ProductEvidence[]; periods: readonly ProductDashaPeriod[] } {
   const hierarchy = canonical?.hierarchy;
   if (!hierarchy) return { evidence: [], periods };
   const evidence: ProductEvidence[] = [];
+  // Detect ambiguous membership before accepting any row. A duplicate ID in
+  // different activations is not resolved by traversal order or by its planet.
+  const owners = new Map<string, Set<string>>();
+  for (const activation of [hierarchy.md, hierarchy.ad, hierarchy.pd]) {
+    if (!activation) continue;
+    for (const row of activation.evidence) {
+      const levels = owners.get(row.id) ?? new Set<string>();
+      levels.add(activation.level);
+      owners.set(row.id, levels);
+    }
+  }
   const mappedPeriods = periods.map(period => {
     const activation = period.level === 'MD' ? hierarchy.md :
       period.level === 'AD' ? hierarchy.ad : hierarchy.pd;
-    if (!activation || activation.level !== period.level) return period;
-    const rows = activation.evidence.filter(row => row.level === period.level);
+    if (!activation || activation.level !== period.level ||
+      !activation.periodId || !period.periodId ||
+      activation.periodId !== period.periodId ||
+      activation.parentPeriodId !== period.parentPeriodId) return period;
+
+    // MD has no parent. AD and PD require the actual parent identity, not
+    // merely equality between two absent values.
+    if (period.level === 'MD') {
+      if (period.parentPeriodId !== undefined) return period;
+    } else {
+      const parentLevel = period.level === 'AD' ? 'MD' : 'AD';
+      const parent = periods.find(candidate => candidate.level === parentLevel);
+      const parentActivation = parentLevel === 'MD' ? hierarchy.md : hierarchy.ad;
+      if (!period.parentPeriodId || period.parentPeriodId !== parent?.periodId ||
+        period.parentPeriodId !== parentActivation?.periodId) return period;
+    }
+
+    const seen = new Set<string>();
+    const rows = activation.evidence.filter(row => {
+      if (row.level !== period.level || !row.id || owners.get(row.id)?.size !== 1 ||
+        periods.some(other => other.level !== period.level && other.evidenceIds.includes(row.id)) ||
+        seen.has(row.id)) return false;
+      seen.add(row.id);
+      return true;
+    });
     for (const row of rows) {
       const direction = row.direction ?? 'UNAVAILABLE';
       const role: ProductEvidenceRole = direction === 'CHALLENGE' ? 'CHALLENGING' :
@@ -1053,7 +1093,7 @@ function projectCareerHierarchyEvidence(
         derivedFromIds: [...row.sourceIds]
       });
     }
-    return { ...period, evidenceIds: [...period.evidenceIds, ...rows.map(row => row.id)] };
+    return { ...period, evidenceIds: [...new Set([...period.evidenceIds, ...rows.map(row => row.id)])] };
   });
   return { evidence, periods: mappedPeriods };
 }
