@@ -10,6 +10,8 @@ export type CareerInsightEligibility = 'DISPLAYABLE' | 'PARTIAL' | 'SUPPRESSED';
 export interface CareerInsightFactor {
   readonly evidence: Pick<CareerEvidenceViewModel, 'id' | 'direction'> & { readonly title: CareerInsightNarrative; readonly explanation: CareerInsightNarrative };
   readonly eligibility: Exclude<CareerInsightEligibility, 'SUPPRESSED'>;
+  /** Neutral finding copy is distinct from unavailable narrative. */
+  readonly neutralCopy: boolean;
 }
 
 /**
@@ -215,10 +217,9 @@ function containsDevanagari(text: string): boolean {
 /**
  * Locales with an explicit narrative-availability policy. `en` accepts any
  * presentation-safe producer narrative (English is the producer narrative
- * language); `hi` additionally requires Devanagari script content. Any other
- * locale is unsupported and takes the documented English-safe fallback —
- * adding a locale is a deliberate policy change here, never an accident of a
- * fallthrough branch.
+ * language); `hi` additionally requires Devanagari script content. Other
+ * locales fail closed to localized unavailable copy; registering a new UI
+ * locale requires an explicit narrative-support policy here.
  */
 const SUPPORTED_NARRATIVE_LOCALES: ReadonlySet<string> = new Set(['en', 'hi']);
 
@@ -226,21 +227,44 @@ const SUPPORTED_NARRATIVE_LOCALES: ReadonlySet<string> = new Set(['en', 'hi']);
  * Locale-availability gate for producer narrative. `hi` requires Devanagari
  * content so English-only producer prose cannot leak into the Hindi UI; the
  * Devanagari check is a script heuristic, not a language detector — it
- * verifies script presence, not Hindi fluency. `en` accepts any
- * presentation-safe text. Unsupported locales fall back to the same
- * English-safe path as `en` (producer narrative is English), which is a
- * documented fallback rather than an implicit else.
+ * verifies script presence, not Hindi fluency or the language of the whole
+ * string. Mixed-script Hindi is allowed. `en` accepts presentation-safe text;
+ * unsupported locales cannot render producer narrative.
  */
 function isLocaleAvailableNarrative(text: string, language: string): boolean {
   const base = language.trim().toLowerCase().split(/[-_]/, 1)[0];
-  if (base === 'hi') return containsDevanagari(text) && !/[A-Za-z]/.test(text);
-  if (SUPPORTED_NARRATIVE_LOCALES.has(base)) return true;
-  // Unsupported locale: fall back to the English-safe path. The resolved UI
-  // language has no verified narrative locale, so availability is decided by
-  // the same rule as 'en'. Components must not treat this as proof of
-  // localization — `localeAvailable` only means "safe to render the producer
-  // narrative", which is English regardless of the UI locale.
-  return false;
+  if (base === 'hi') return containsDevanagari(text);
+  return SUPPORTED_NARRATIVE_LOCALES.has(base);
+}
+
+export type CareerInsightEventTimelineState =
+  | 'ABSENT' | 'UNAVAILABLE' | 'SUPPRESSED' | 'EXECUTED_EMPTY' | 'WINDOWS_AVAILABLE';
+
+/**
+ * Independent participant naming gate. A planet mentioned in prose is not
+ * evidence of linkage. Callers must resolve the exact occurrence first.
+ * Pattern participants currently have no occurrence linkage in the DTO.
+ */
+export function evaluateParticipantAdverseNaming(
+  verifiedLinkage: boolean,
+  assessment: string | undefined,
+  condition: string | undefined
+): boolean {
+  return verifiedLinkage && assessment === 'FULL' &&
+    (condition === 'WEAK' || condition === 'AFFLICTED');
+}
+
+// Defense in depth for legacy producer prose: these patterns only identify
+// potentially participant-specific condition wording to withhold; they never
+// establish linkage or infer a condition. Structural challenge prose is not
+// adverse participant naming merely because its direction is CHALLENGE.
+const PARTICIPANT_NAMES = /\b(?:sun|moon|mars|mercury|jupiter|venus|saturn|rahu|ketu|surya|chandra|mangal|budh|guru|shukra|shani)\b|सूर्य|चंद्र|चन्द्र|मंगल|बुध|गुरु|बृहस्पति|शुक्र|शनि|राहु|केतु/iu;
+const ADVERSE_CONDITION_WORDS = /\b(?:weak(?:ness|ened)?|afflict(?:ed|ion|ions)?|debilitat(?:ed|ion)|combust(?:ion)?|malefic|adverse|harmful)\b|कमजोर|कमज़ोर|दुर्बल|पीड़ित|पीड़ित|नीच|अस्त|पापग्रह|प्रतिकूल/iu;
+
+function hasParticipantConditionProse(evidence: CareerEvidenceViewModel): boolean {
+  const text = [evidence.title, evidence.explanation, evidence.technical.statement].join(' ');
+  return ADVERSE_CONDITION_WORDS.test(text) &&
+    (Boolean(evidence.technical.planet) || PARTICIPANT_NAMES.test(text));
 }
 
 export interface CareerInsightsViewModel {
@@ -302,7 +326,7 @@ export interface CareerInsightsViewModel {
     status: NonNullable<CareerViewModel['eventTimeline']>['status'];
     genericWindows: readonly Pick<NonNullable<CareerViewModel['eventTimeline']>['genericWindows'][number], 'genericType' | 'timing'>[];
   }>;
-  readonly eventsSuppressed: boolean;
+  readonly eventTimelineState: CareerInsightEventTimelineState;
   /** Internal only; never rendered, counted or otherwise surfaced. */
   readonly suppressionDiagnostics: readonly CareerInsightSuppressionDiagnostic[];
 }
@@ -319,6 +343,17 @@ const B06_SUPPRESSED_WINDOW_DIAGNOSTICS: ReadonlySet<string> = new Set([
 
 export function isB06SuppressedWindows(diagnostics: readonly string[]): boolean {
   return diagnostics.some(diagnostic => B06_SUPPRESSED_WINDOW_DIAGNOSTICS.has(diagnostic));
+}
+
+/** First match wins: absent, unavailable, suppressed, empty, available. */
+export function deriveEventTimelineState(
+  timeline: CareerViewModel['eventTimeline'],
+  diagnostics: readonly string[]
+): CareerInsightEventTimelineState {
+  if (!timeline) return 'ABSENT';
+  if (timeline.status === 'UNAVAILABLE') return 'UNAVAILABLE';
+  if (isB06SuppressedWindows(diagnostics)) return 'SUPPRESSED';
+  return timeline.genericWindows.length === 0 ? 'EXECUTED_EMPTY' : 'WINDOWS_AVAILABLE';
 }
 
 export interface CareerInsightsSelectorOptions {
@@ -400,14 +435,26 @@ export function selectCareerInsightsViewModel(
       else challengeSuppressed = true;
       continue;
     }
-    const safeFactorText = (value: string): CareerInsightNarrative => {
-      const narrative = narrativeText(value);
-      // Never display participant-specific adverse prose without verified linkage.
-      if (evidence.direction === 'CHALLENGE' || eligibility === 'PARTIAL') {
-        return { text: '', localeAvailable: false };
-      }
-      return narrative ?? { text: '', localeAvailable: false };
-    };
+    // B04 participant factors have already failed closed at eligibility.
+    // For C9, an exact occurrence link is necessary but not sufficient to
+    // name an adverse participant: the recorded reason must also identify
+    // that participant and its fully assessed adverse condition. Ordinary
+    // structural evidence cannot borrow C9 assessments.
+    const linked = classifyEvidenceFamily(evidence.technical.source) === 'C9_PERIOD_CONDITION'
+      ? periodsByEvidence.get(evidence.id) ?? [] : [];
+    const participant = evidence.technical.planet?.trim().toUpperCase();
+    const participantNamingAllowed = Boolean(participant) && linked.length > 0 &&
+      linked.every(period => evaluateParticipantAdverseNaming(
+        period.planet?.trim().toUpperCase() === participant &&
+          period.reason?.planet?.trim().toUpperCase() === participant,
+        period.conditionAssessment,
+        period.reason?.condition
+      ));
+    const neutralCopy = eligibility === 'PARTIAL' ||
+      (hasParticipantConditionProse(evidence) && !participantNamingAllowed);
+    const safeFactorText = (value: string): CareerInsightNarrative =>
+      neutralCopy ? { text: '', localeAvailable: false } :
+        narrativeText(value) ?? { text: '', localeAvailable: false };
     const factor: CareerInsightFactor = {
       evidence: {
         id: evidence.id,
@@ -415,7 +462,8 @@ export function selectCareerInsightsViewModel(
         title: safeFactorText(evidence.title),
         explanation: safeFactorText(evidence.explanation)
       },
-      eligibility
+      eligibility,
+      neutralCopy
     };
     if (evidence.direction === 'SUPPORT') visible.support.push(factor);
     else visible.challenge.push(factor);
@@ -466,8 +514,11 @@ export function selectCareerInsightsViewModel(
   const c11Confidence = synthesis?.confidence;
   const confidenceSource: 'C11_SYNTHESIS' | 'UNAVAILABLE' = c11Confidence ? 'C11_SYNTHESIS' : 'UNAVAILABLE';
   const natalHeadline = narrativeText(career.promise.headline);
-  const p4Summary = narrativeText(p4?.summary);
-  const p4Explanation = narrativeText(p4?.overallExplanation);
+  const p4Available = source.interpretationStates.p4Explainable &&
+    Boolean(p4 && (p4.availability === 'AVAILABLE' || p4.availability === 'PARTIAL'));
+  const p4Summary = p4Available ? narrativeText(p4?.summary) : undefined;
+  const p4Explanation = p4Available ? narrativeText(p4?.overallExplanation) : undefined;
+  const eventTimelineState = deriveEventTimelineState(source.eventTimeline, source.eventTimelineDiagnostics);
   const sourceExpression = source.expression;
   const expressionPrimaryStyle = narrativeText(sourceExpression.primaryStyle);
   const expressionLeadership = narrativeText(sourceExpression.leadershipPotential);
@@ -520,7 +571,7 @@ export function selectCareerInsightsViewModel(
       natalStrength: career.promise.strength,
       natalConfidence: career.promise.confidence,
       ...(natalHeadline ? { natalHeadline } : {}),
-      p4Available: source.interpretationStates.p4Explainable && Boolean(p4 && (p4.availability === 'AVAILABLE' || p4.availability === 'PARTIAL')),
+      p4Available,
       ...(p4Summary ? { p4Summary } : {}),
       ...(p4Explanation ? { p4Explanation } : {}),
       p4Limitations: (p4?.limitations ?? []).map(limitation => limitation.code),
@@ -568,13 +619,13 @@ export function selectCareerInsightsViewModel(
     } : undefined,
     eventTimeline: source.eventTimeline ? {
       status: source.eventTimeline.status,
-      genericWindows: isB06SuppressedWindows(source.eventTimelineDiagnostics) ? [] :
+      genericWindows: eventTimelineState !== 'WINDOWS_AVAILABLE' ? [] :
         source.eventTimeline.genericWindows.map(w => ({
           genericType: w.genericType,
           timing: { type: w.timing.type, start: w.timing.start, end: w.timing.end }
         }))
     } : undefined,
-    eventsSuppressed: isB06SuppressedWindows(source.eventTimelineDiagnostics),
+    eventTimelineState,
     suppressionDiagnostics: Object.freeze(suppressionDiagnostics)
   });
 }
