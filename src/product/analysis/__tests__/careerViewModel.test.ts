@@ -700,8 +700,23 @@ describe('structured career occurrence diagnostic forwarding', () => {
   const expected = { code: warning.code, evidenceId: 'occurrence-1', conflictingFields: [] };
   it.each(['INFO', 'WARNING', 'ERROR'] as const)('forwards %s independently of retained evidence', severity => {
     const base = createProductAnalysis();
-    const vm = selectCareerViewModel(createProductAnalysis({ career: { ...base.career, evidence: [] }, warnings: [{ ...warning, severity, evidenceId: ' occurrence-1 ' }] }));
+    const vm = selectCareerViewModel(createProductAnalysis({ career: { ...base.career, evidence: [] }, warnings: [{ ...warning, severity }] }));
     expect(vm.evidenceDiagnostics).toEqual([expected]);
+  });
+  it.each(['INFO', 'WARNING', 'ERROR'] as const)('ignores whitespace-padded identity %s without normalizing it', severity => {
+    const base = createProductAnalysis();
+    const vm = selectCareerViewModel(createProductAnalysis({ career: { ...base.career, evidence: [] }, warnings: [{ ...warning, severity, evidenceId: ' occurrence-1 ' }] }));
+    expect(vm.evidenceDiagnostics).toEqual([]);
+  });
+  it('a whitespace-padded identity does not suppress the canonical occurrence', () => {
+    const base = createProductAnalysis();
+    const occurrence = { ...base.career.evidence[0], id: 'occurrence-1' };
+    const vm = selectCareerViewModel(createProductAnalysis({
+      career: { ...base.career, evidence: [occurrence] },
+      warnings: [{ ...warning, evidenceId: ' occurrence-1 ' }]
+    }));
+    expect(vm.evidenceDiagnostics).toEqual([]);
+    expect(vm.evidence.map(e => e.id)).toContain('occurrence-1');
   });
   it.each([undefined, '', '   '])('ignores missing or blank identity %s without parsing message', evidenceId => {
     expect(selectCareerViewModel(createProductAnalysis({ warnings: [{ ...warning, evidenceId, message: 'occurrence-1' }] })).evidenceDiagnostics).toEqual([]);

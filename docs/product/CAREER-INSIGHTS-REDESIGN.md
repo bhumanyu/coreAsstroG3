@@ -90,7 +90,12 @@ Consume VM.evidence and VM.evidenceDiagnostics directly. CareerViewModel owns fi
 
 The diagnostic carries the occurrence reference in the structured
 `ProductWarning.evidenceId` field. `ProductWarning.message` is descriptive
-copy and must never be parsed as an occurrence identifier.
+copy and must never be parsed as an occurrence identifier. `evidenceId` is
+valid only for warning codes whose contract explicitly defines an occurrence
+reference (currently `CAREER_EVIDENCE_IDENTITY_CONFLICT`); other codes must
+not reuse this field without a defined contract. The reference must match an
+occurrence identity exactly: non-string, empty, or whitespace-padded values
+are rejected, never normalized.
 
 The mapper may retain the original evidence record for technical inspection
 while rejecting a conflicting projected record and its unauthorized period

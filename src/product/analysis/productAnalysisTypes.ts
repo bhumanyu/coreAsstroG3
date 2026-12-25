@@ -74,7 +74,9 @@ export interface ProductWarning {
   /**
    * Exact ProductEvidence occurrence associated with a diagnostic.
    *
-   * Currently used by CAREER_EVIDENCE_IDENTITY_CONFLICT.
+   * Valid only for warning codes whose contract explicitly defines an
+   * occurrence reference (currently `CAREER_EVIDENCE_IDENTITY_CONFLICT`).
+   * Other codes must not reuse this field without a defined contract.
    * This is structured diagnostic metadata, not display copy.
    */
   readonly evidenceId?: string;
