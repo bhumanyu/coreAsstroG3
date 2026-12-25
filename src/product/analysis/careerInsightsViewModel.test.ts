@@ -791,6 +791,40 @@ describe('PR-139 follow-up: adverse naming is independent of eligibility', () =>
     expect(factor.neutralCopy).toBe(true);
   });
 
+  it('neutralizes C9 challenge prose with adverse phrasing outside ADVERSE_CONDITION_WORDS', () => {
+    // "difficult dignity" is not a requiresGate token, so the prose-based
+    // path alone would retain the narrative. Structured linkage is the sole
+    // naming authority for C9 challenges: without a verified adverse
+    // condition the copy must still be neutralized.
+    const item = {
+      ...evidence('unlisted-adverse', 'C9_DASHA', 'CHALLENGE'),
+      planet: 'Jupiter',
+      statement: 'Jupiter sits in a difficult dignity'
+    };
+    const factor = insights(analysisWith([item], [
+      period('MD', [item.id], 'FULL')
+    ])).challenges.factors[0];
+    expect(factor.eligibility).toBe('DISPLAYABLE');
+    expect(factor.neutralCopy).toBe(true);
+    expect(factor.evidence.explanation.text).toBe('');
+  });
+
+  it('retains named C9 challenge prose when verified linkage establishes FULL adverse naming', () => {
+    const item = {
+      ...evidence('verified-adverse', 'C9_DASHA', 'CHALLENGE'),
+      planet: 'Jupiter',
+      statement: 'Jupiter is weak'
+    };
+    const linkedPeriod: ProductDashaPeriod = {
+      ...period('MD', [item.id], 'FULL'),
+      reason: { code: 'CONDITION_CHALLENGES', planet: 'Jupiter', condition: 'WEAK' }
+    };
+    const factor = insights(analysisWith([item], [linkedPeriod])).challenges.factors[0];
+    expect(factor.eligibility).toBe('DISPLAYABLE');
+    expect(factor.neutralCopy).toBe(false);
+    expect(factor.evidence.explanation.text).toBe(item.statement);
+  });
+
   it('ignores a non-identity diagnostic at the same occurrence ID', () => {
     const analysis = analysisWith([evidence('ev_valid', 'C4_STRUCTURAL_REASONING')]);
     const vm = selectCareerViewModel(analysis);

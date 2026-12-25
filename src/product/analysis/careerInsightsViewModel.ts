@@ -462,7 +462,8 @@ export function selectCareerInsightsViewModel(
     // name an adverse participant: the recorded reason must also identify
     // that participant and its fully assessed adverse condition. Ordinary
     // structural evidence cannot borrow C9 assessments.
-    const linked = classifyEvidenceFamily(evidence.technical.source) === 'C9_PERIOD_CONDITION'
+    const family = classifyEvidenceFamily(evidence.technical.source);
+    const linked = family === 'C9_PERIOD_CONDITION'
       ? periodsByEvidence.get(evidence.id) ?? [] : [];
     const participant = normalizeParticipant(evidence.technical.planet);
     const conditionProse = participantConditionProse(evidence);
@@ -477,8 +478,17 @@ export function selectCareerInsightsViewModel(
         period.conditionAssessment,
         period.reason?.condition
       ));
+    // For C9 condition-dependent challenges, structured linkage is the sole
+    // naming authority: adverse participant wording is withheld unless the
+    // verified linkage above permits it, whatever the prose contains. The
+    // prose-based requiresGate path is restriction-only — it may force
+    // neutral copy for ordinary families but can never waive the C9
+    // structured requirement.
+    const c9ConditionChallenge = family === 'C9_PERIOD_CONDITION' &&
+      evidence.direction === 'CHALLENGE';
     const neutralCopy = eligibility === 'PARTIAL' ||
-      (conditionProse.requiresGate && !participantNamingAllowed);
+      (c9ConditionChallenge ? !participantNamingAllowed
+                            : conditionProse.requiresGate && !participantNamingAllowed);
     const safeFactorText = (value: string): CareerInsightNarrative =>
       neutralCopy ? { text: '', localeAvailable: false } :
         narrativeText(value) ?? { text: '', localeAvailable: false };
