@@ -640,3 +640,85 @@ describe('B06 Career Event-Specific Timeline', () => {
     }
   });
 });
+
+describe('B06 suppression diagnostic literals (selector contract)', () => {
+  // isB06SuppressedWindows / deriveEventTimelineState in
+  // src/product/analysis/careerInsightsViewModel.ts recognize exactly these
+  // two producer literals. A string drift on either side silently disables
+  // suppression, so the emitted diagnostics are pinned byte-for-byte here.
+  const SUPPRESSED_LITERAL = 'UNLINKED_OR_UNQUALIFIED_GENERIC_WINDOWS_SUPPRESSED';
+  const NO_NATAL_LITERAL = 'NO_NATAL_LINKED_GENERIC_WINDOWS_AVAILABLE';
+
+  it('emits both suppression literals when a source window fails natal counter-evidence linkage', () => {
+    const event = challengeEvent();
+    const result = buildCareerEventTimeline(makeInput({
+      events: [event],
+      dashaEvidence: [activationEvidence('activation-challenge-1', 'dasha-occ-challenge', 'CHALLENGES', 'CHALLENGE')],
+      axes: makeAxes({ activationConflicts: ['dasha-occ-challenge'], riskSupport: ['dasha-occ-challenge'] })
+    }));
+
+    expect(result.status).toBe('PARTIAL');
+    expect(result.genericWindows).toEqual([]);
+    expect(result.diagnostics).toEqual([
+      'EVENT_SPECIFIC_TAXONOMY_NOT_VALIDATED',
+      NO_NATAL_LITERAL,
+      SUPPRESSED_LITERAL
+    ]);
+  });
+
+  it('emits both suppression literals when a source window fails B02 natal-promise qualification', () => {
+    const result = buildCareerEventTimeline(makeInput({
+      events: [opportunityEvent()],
+      outcomeCandidates: []
+    }));
+
+    expect(result.status).toBe('PARTIAL');
+    expect(result.genericWindows).toEqual([]);
+    expect(result.diagnostics).toEqual([
+      'EVENT_SPECIFIC_TAXONOMY_NOT_VALIDATED',
+      NO_NATAL_LITERAL,
+      SUPPRESSED_LITERAL
+    ]);
+  });
+
+  it('emits only the suppressed-windows literal when qualified windows coexist with suppressed ones', () => {
+    const retained = challengeEvent();
+    const suppressed = opportunityEvent('event-suppressed', 'activation-missing');
+    const result = buildCareerEventTimeline(makeInput({
+      events: [retained, suppressed],
+      dashaEvidence: [
+        activationEvidence('activation-support-1', 'dasha-occ-support', 'ACTIVATES', 'SUPPORT'),
+        activationEvidence('activation-challenge-1', 'dasha-occ-challenge', 'CHALLENGES', 'CHALLENGE', ['natal-risk-identity'])
+      ],
+      axes: makeAxes({
+        activationConflicts: ['dasha-occ-challenge'],
+        riskSupport: ['dasha-occ-challenge']
+      }),
+      conflicts: [{
+        source: 'NATAL', direction: 'CHALLENGE', severity: 'HIGH',
+        evidenceIds: ['natal-risk-identity'], statement: 'Natal counter-indication fixture.'
+      }],
+      outcomeCandidates: []
+    }));
+
+    expect(result.status).toBe('PARTIAL');
+    expect(result.genericWindows).toHaveLength(1);
+    expect(result.diagnostics).toEqual([
+      'EVENT_SPECIFIC_TAXONOMY_NOT_VALIDATED',
+      SUPPRESSED_LITERAL
+    ]);
+  });
+
+  it('does not emit the suppressed-windows literal when no P2-09B source windows exist', () => {
+    const result = buildCareerEventTimeline(makeInput({ events: [] }));
+
+    expect(result.status).toBe('UNAVAILABLE');
+    expect(result.genericWindows).toEqual([]);
+    expect(result.diagnostics).toEqual([
+      'EVENT_SPECIFIC_TAXONOMY_NOT_VALIDATED',
+      NO_NATAL_LITERAL,
+      'NO_P2_09B_SOURCE_WINDOWS_AVAILABLE'
+    ]);
+    expect(result.diagnostics).not.toContain(SUPPRESSED_LITERAL);
+  });
+});

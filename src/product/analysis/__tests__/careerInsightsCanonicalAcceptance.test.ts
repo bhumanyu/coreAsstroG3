@@ -4,7 +4,11 @@ import {
   type GoldenAcceptanceProductionResult
 } from '../../../acceptance/goldenAcceptanceProductionHarness';
 import { selectCareerViewModel, type CareerViewModel } from '../careerViewModel';
-import { selectCareerInsightsViewModel } from '../careerInsightsViewModel';
+import {
+  classifyEvidenceFamily,
+  selectCareerInsightsViewModel,
+  type CareerEvidenceFamily
+} from '../careerInsightsViewModel';
 import { resolveUserFacingCopy } from '../../life-analysis/userFacingInterpretation';
 
 // Independent expectation inventory, deliberately not imported from the
@@ -135,6 +139,37 @@ describe('PR-143 canonical production Career Insights acceptance', () => {
     for (const period of model.dasha.periods) {
       expect(period).not.toHaveProperty('evidenceIds');
       expect(period).not.toHaveProperty('reasonText');
+    }
+  });
+
+  // Pinned inventory of every technical.source literal the canonical
+  // fixtures emit through selectCareerViewModel, mapped to the family
+  // classifyEvidenceFamily must return. D1/D10/DASHA are the documented
+  // unverified literals from CAREER-INSIGHTS-REDESIGN.md §2.1: the canonical
+  // mapper emits them but the applicability contract has not admitted them,
+  // so they fail closed as LINKAGE_UNRESOLVED. A newly emitted literal fails
+  // this test explicitly instead of silently suppressing as UNKNOWN.
+  const EXPECTED_SOURCE_FAMILIES: Readonly<Record<string, CareerEvidenceFamily>> = {
+    C4_STRUCTURAL_REASONING: 'ORDINARY',
+    D1: 'UNKNOWN',
+    D10: 'UNKNOWN',
+    DASHA: 'UNKNOWN'
+  };
+
+  it('pins every emitted technical.source literal to its classified family', () => {
+    const emitted = new Set<string>();
+    for (const fixtureKind of ['STANDARD', 'MISSING_EVIDENCE'] as const) {
+      const run = createGoldenAcceptanceProductionPipeline('CAREER', fixtureKind).run() as GoldenAcceptanceProductionResult;
+      const vm = selectCareerViewModel(run.productAnalysis);
+      for (const item of vm.evidence) {
+        emitted.add(item.technical.source.trim().toUpperCase());
+      }
+    }
+
+    expect(emitted.size).toBeGreaterThan(0);
+    expect([...emitted].sort()).toEqual(Object.keys(EXPECTED_SOURCE_FAMILIES).sort());
+    for (const literal of emitted) {
+      expect(classifyEvidenceFamily(literal)).toBe(EXPECTED_SOURCE_FAMILIES[literal]);
     }
   });
 });
