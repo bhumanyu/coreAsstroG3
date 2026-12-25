@@ -1,9 +1,20 @@
 import { describe, it, expect } from 'vitest';
-import { selectCareerInsightsViewModel, classifyEvidenceFamily } from './careerInsightsViewModel';
+import {
+  selectCareerInsightsViewModel,
+  classifyEvidenceFamily,
+  isB06SuppressedWindows,
+  isPresentationSafeText
+} from './careerInsightsViewModel';
 import { selectCareerViewModel } from './careerViewModel';
 import { createProductAnalysis } from './__tests__/testHelpers';
-import { makePhase5bAnalyticalAxes } from './__tests__/careerPhase5bFixture';
-import type { ProductAnalysis, ProductDashaPeriod, ProductEvidence } from './productAnalysisTypes';
+import { makePhase5bAnalyticalAxes, makePhase5bProfession } from './__tests__/careerPhase5bFixture';
+import type {
+  ProductAnalysis,
+  ProductCareerProfessionRanking,
+  ProductDashaPeriod,
+  ProductEvidence
+} from './productAnalysisTypes';
+import type { CareerProductAnalysis } from './productAnalysisTypes';
 
 function evidence(
   id: string,
@@ -96,6 +107,27 @@ describe('classifyEvidenceFamily', () => {
   });
 });
 
+describe('isPresentationSafeText', () => {
+  it('rejects UPPER_SNAKE enum tokens and accepts prose', () => {
+    expect(isPresentationSafeText('CAREER_ENGINE')).toBe(false);
+    expect(isPresentationSafeText('B04_PROFESSION_RANKING')).toBe(false);
+    expect(isPresentationSafeText('Executive Trajectory')).toBe(true);
+    expect(isPresentationSafeText('D10 confirms strong status.')).toBe(true);
+    expect(isPresentationSafeText('')).toBe(false);
+    expect(isPresentationSafeText(undefined)).toBe(false);
+  });
+});
+
+describe('isB06SuppressedWindows', () => {
+  it('detects suppression diagnostics only', () => {
+    expect(isB06SuppressedWindows(['UNLINKED_OR_UNQUALIFIED_GENERIC_WINDOWS_SUPPRESSED'])).toBe(true);
+    expect(isB06SuppressedWindows(['NO_NATAL_LINKED_GENERIC_WINDOWS_AVAILABLE'])).toBe(true);
+    expect(isB06SuppressedWindows(['NO_P2_09B_SOURCE_WINDOWS_AVAILABLE'])).toBe(false);
+    expect(isB06SuppressedWindows(['EVENT_SPECIFIC_TAXONOMY_NOT_VALIDATED'])).toBe(false);
+    expect(isB06SuppressedWindows([])).toBe(false);
+  });
+});
+
 describe('selectCareerInsightsViewModel evidence eligibility', () => {
   it('suppresses evidence whose occurrence id has an identity conflict', () => {
     const base = createProductAnalysis();
@@ -111,8 +143,31 @@ describe('selectCareerInsightsViewModel evidence eligibility', () => {
     });
 
     const model = insights(analysis);
-    expect(model.strengths).toHaveLength(0);
-    expect(model.challenges).toHaveLength(0);
+    expect(model.strengths.factors).toHaveLength(0);
+    expect(model.challenges.factors).toHaveLength(0);
+    // First-wins dedup keeps the SUPPORT survivor; only its routed section
+    // reports suppression.
+    expect(model.strengths.hasSuppressedFactors).toBe(true);
+    expect(model.challenges.hasSuppressedFactors).toBe(false);
+    expect(model.suppressionDiagnostics).toEqual([
+      { evidenceId: 'ev_conflict', reason: 'IDENTITY_CONFLICT' }
+    ]);
+  });
+
+  it('sets hasSuppressedFactors only on the section the suppressed occurrence routed to', () => {
+    const analysis = analysisWith([
+      evidence('ev_ok', 'C4_STRUCTURAL_REASONING', 'SUPPORT'),
+      evidence('ev_bad', 'CAREER_ENGINE', 'CHALLENGE')
+    ]);
+
+    const model = insights(analysis);
+    expect(model.strengths.hasSuppressedFactors).toBe(false);
+    expect(model.challenges.hasSuppressedFactors).toBe(true);
+    expect(model.strengths.factors).toHaveLength(1);
+    expect(model.challenges.factors).toHaveLength(0);
+    expect(model.suppressionDiagnostics).toEqual([
+      { evidenceId: 'ev_bad', reason: 'LINKAGE_UNRESOLVED' }
+    ]);
   });
 
   it('does not treat ordinary evidence as condition-dependent even when period-linked', () => {
@@ -122,8 +177,10 @@ describe('selectCareerInsightsViewModel evidence eligibility', () => {
     ]);
 
     const model = insights(analysis);
-    expect(model.strengths).toHaveLength(1);
-    expect(model.strengths[0].eligibility).toBe('DISPLAYABLE');
+    expect(model.strengths.factors).toHaveLength(1);
+    expect(model.strengths.factors[0].eligibility).toBe('DISPLAYABLE');
+    expect(model.strengths.hasSuppressedFactors).toBe(false);
+    expect(model.suppressionDiagnostics).toHaveLength(0);
   });
 
   it('suppresses unknown-family evidence regardless of period linkage', () => {
@@ -133,8 +190,10 @@ describe('selectCareerInsightsViewModel evidence eligibility', () => {
     ]);
 
     const model = insights(analysis);
-    expect(model.strengths).toHaveLength(0);
-    expect(model.challenges).toHaveLength(0);
+    expect(model.strengths.factors).toHaveLength(0);
+    expect(model.suppressionDiagnostics).toEqual([
+      { evidenceId: 'ev_unknown', reason: 'LINKAGE_UNRESOLVED' }
+    ]);
   });
 
   it('suppresses B04 participant evidence without verified participant linkage', () => {
@@ -144,7 +203,10 @@ describe('selectCareerInsightsViewModel evidence eligibility', () => {
     ]);
 
     const model = insights(analysis);
-    expect(model.challenges).toHaveLength(0);
+    expect(model.challenges.factors).toHaveLength(0);
+    expect(model.suppressionDiagnostics).toEqual([
+      { evidenceId: 'ev_b04', reason: 'LINKAGE_UNRESOLVED' }
+    ]);
   });
 
   it('marks C9 evidence DISPLAYABLE only when every linked period is FULL', () => {
@@ -155,8 +217,8 @@ describe('selectCareerInsightsViewModel evidence eligibility', () => {
     ]);
 
     const model = insights(analysis);
-    expect(model.strengths).toHaveLength(1);
-    expect(model.strengths[0].eligibility).toBe('DISPLAYABLE');
+    expect(model.strengths.factors).toHaveLength(1);
+    expect(model.strengths.factors[0].eligibility).toBe('DISPLAYABLE');
   });
 
   it('marks C9 evidence PARTIAL when any linked period is PARTIAL', () => {
@@ -167,22 +229,25 @@ describe('selectCareerInsightsViewModel evidence eligibility', () => {
     ]);
 
     const model = insights(analysis);
-    expect(model.challenges).toHaveLength(1);
-    expect(model.challenges[0].eligibility).toBe('PARTIAL');
+    expect(model.challenges.factors).toHaveLength(1);
+    expect(model.challenges.factors[0].eligibility).toBe('PARTIAL');
+    expect(model.challenges.hasSuppressedFactors).toBe(false);
   });
 
   it.each([
-    ['UNAVAILABLE', 'UNAVAILABLE'],
-    ['missing', undefined],
-    ['malformed', 'BOGUS']
-  ])('suppresses C9 evidence when the linked assessment is %s', (_label, assessment) => {
+    ['UNAVAILABLE', 'ASSESSMENT_UNAVAILABLE'],
+    ['missing', 'ASSESSMENT_MISSING'],
+    ['malformed', 'ASSESSMENT_MISSING']
+  ])('suppresses C9 evidence with reason %s -> %s', (_label, reason) => {
+    const assessment = _label === 'missing' ? undefined : _label;
     const c9 = evidence('ev_c9', 'C9_DASHA', 'SUPPORT');
     const analysis = analysisWith([c9], [
       period('MD', ['ev_c9'], assessment)
     ]);
 
     const model = insights(analysis);
-    expect(model.strengths).toHaveLength(0);
+    expect(model.strengths.factors).toHaveLength(0);
+    expect(model.suppressionDiagnostics).toEqual([{ evidenceId: 'ev_c9', reason }]);
   });
 
   it('suppresses C9 evidence with no verified period linkage', () => {
@@ -192,7 +257,10 @@ describe('selectCareerInsightsViewModel evidence eligibility', () => {
     ]);
 
     const model = insights(analysis);
-    expect(model.strengths).toHaveLength(0);
+    expect(model.strengths.factors).toHaveLength(0);
+    expect(model.suppressionDiagnostics).toEqual([
+      { evidenceId: 'ev_c9', reason: 'LINKAGE_UNRESOLVED' }
+    ]);
   });
 
   it('applies the most restrictive assessment across multiple linked periods', () => {
@@ -204,17 +272,23 @@ describe('selectCareerInsightsViewModel evidence eligibility', () => {
     ]);
 
     const model = insights(analysis);
-    expect(model.strengths).toHaveLength(0);
+    expect(model.strengths.factors).toHaveLength(0);
+    expect(model.suppressionDiagnostics).toEqual([
+      { evidenceId: 'ev_c9', reason: 'ASSESSMENT_UNAVAILABLE' }
+    ]);
   });
 
-  it('excludes non-SUPPORT/CHALLENGE directions from both sections', () => {
+  it('excludes non-SUPPORT/CHALLENGE directions from both sections and diagnostics', () => {
     const mixed = evidence('ev_mixed', 'C4_STRUCTURAL_REASONING', 'MIXED');
-    const neutral = evidence('ev_neutral', 'C4_STRUCTURAL_REASONING', 'NEUTRAL');
+    const neutral = evidence('ev_neutral', 'CAREER_ENGINE', 'NEUTRAL');
     const analysis = analysisWith([mixed, neutral]);
 
     const model = insights(analysis);
-    expect(model.strengths).toHaveLength(0);
-    expect(model.challenges).toHaveLength(0);
+    expect(model.strengths.factors).toHaveLength(0);
+    expect(model.challenges.factors).toHaveLength(0);
+    expect(model.suppressionDiagnostics).toHaveLength(0);
+    expect(model.strengths.hasSuppressedFactors).toBe(false);
+    expect(model.challenges.hasSuppressedFactors).toBe(false);
   });
 
   it('keeps B01 risk as a separate aggregate, not an evidence occurrence', () => {
@@ -229,7 +303,228 @@ describe('selectCareerInsightsViewModel evidence eligibility', () => {
 
     const model = insights(analysis);
     expect(model.riskAssessment).toBe('NO_ADVERSE_EVIDENCE_IN_AVAILABLE_SOURCES');
-    expect(model.strengths).toHaveLength(1);
-    expect(model.challenges).toHaveLength(0);
+    expect(model.strengths.factors).toHaveLength(1);
+    expect(model.challenges.factors).toHaveLength(0);
+  });
+});
+
+describe('selectCareerInsightsViewModel direction candidates (§3.2)', () => {
+  function withProfession(
+    profession: NonNullable<CareerProductAnalysis['profession']>
+  ): ProductAnalysis {
+    const base = createProductAnalysis();
+    return createProductAnalysis({
+      career: { ...base.career, profession }
+    });
+  }
+
+  function ranking(
+    status: ProductCareerProfessionRanking['status'],
+    rankedCandidates: ProductCareerProfessionRanking['rankedCandidates'] = []
+  ): ProductCareerProfessionRanking {
+    return { policyVersion: 'B04-PROFESSION-RANKING-v1', status, rankedCandidates, diagnostics: [] };
+  }
+
+  function rankedEntry(candidateId: string, rank: number, supportingCandidateIds: readonly string[] = []) {
+    return {
+      candidateId,
+      domain: 'LEADERSHIP',
+      family: 'EXECUTIVE_MANAGEMENT',
+      rank,
+      score: 10,
+      scoreContributions: [],
+      confidence: 'MEDIUM' as const,
+      confidenceReasons: [],
+      evidenceCoverage: { status: 'COMPLETE' as const, occurrenceCount: 1, semanticIdentityCount: 1, rootIdentityCount: 1, linkedSourceCount: 1 },
+      supportingCandidateIds,
+      ruleIds: [],
+      supportingEvidenceOccurrenceIds: [],
+      d10EvidenceOccurrenceIds: [],
+      d10Direction: 'SUPPORT' as const,
+      counterEvidenceOccurrenceIds: [],
+      semanticIdentityKeys: [],
+      rootIdentityKeys: [],
+      d10Status: 'QUALIFIED' as const,
+      reasons: [],
+      counterEvidenceReasons: [],
+      alternativeExplanation: ''
+    };
+  }
+
+  it('preserves candidates with independent labels when ranking is UNAVAILABLE', () => {
+    const profession = makePhase5bProfession();
+    const analysis = withProfession({
+      ...profession,
+      ranking: ranking('UNAVAILABLE')
+    });
+
+    const model = insights(analysis);
+    expect(model.profession.candidates).toHaveLength(1);
+    const candidate = model.profession.candidates[0];
+    expect(candidate.candidateId).toBe('cand_1');
+    expect(candidate.family).toBe('EXECUTIVE_LEADERSHIP');
+    expect(candidate.d10Status).toBe('QUALIFIED');
+    expect(candidate.rankingEligibility).toBe('NOT_ESTABLISHED');
+    expect(candidate.rankingResult).toBeUndefined();
+    expect(model.profession.rankingStatus).toBe('UNAVAILABLE');
+  });
+
+  it('does not infer ranking eligibility from aggregate stageCounts', () => {
+    const profession = makePhase5bProfession();
+    // stageCounts claim every candidate was ranking-eligible and ranked, but
+    // rankedCandidates is empty — eligibility must stay NOT_ESTABLISHED.
+    const analysis = withProfession({
+      ...profession,
+      ranking: ranking('AVAILABLE', [])
+    });
+
+    const model = insights(analysis);
+    const candidate = model.profession.candidates[0];
+    expect(candidate.rankingEligibility).toBe('NOT_ESTABLISHED');
+    expect(candidate.rankingResult).toBeUndefined();
+  });
+
+  it('links a ranked candidate by candidateId and reports rank with partial flag', () => {
+    const profession = makePhase5bProfession();
+    const analysis = withProfession({
+      ...profession,
+      ranking: ranking('PARTIAL', [rankedEntry('cand_1', 2)])
+    });
+
+    const model = insights(analysis);
+    const candidate = model.profession.candidates[0];
+    expect(candidate.rankingEligibility).toBe('ELIGIBLE');
+    expect(candidate.rankingResult).toEqual({ rank: 2, partial: true });
+  });
+
+  it('matches candidates through supportingCandidateIds only', () => {
+    // Default fixture candidate is 'cand_1'; it appears only in the ranked
+    // entry's supportingCandidateIds, never as the ranked candidateId.
+    const profession = makePhase5bProfession();
+    const analysis = withProfession({
+      ...profession,
+      ranking: ranking('AVAILABLE', [rankedEntry('cand_primary', 1, ['cand_1'])])
+    });
+
+    const model = insights(analysis);
+    const candidate = model.profession.candidates[0];
+    expect(candidate.candidateId).toBe('cand_1');
+    expect(candidate.rankingEligibility).toBe('ELIGIBLE');
+    expect(candidate.rankingResult).toEqual({ rank: 1, partial: false });
+  });
+
+  it('keeps D10 qualification independent of ranking result', () => {
+    const base = makePhase5bProfession();
+    const candidates = base.candidates.map(c => ({
+      ...c,
+      d10Qualification: {
+        status: 'PARTIAL',
+        direction: 'SUPPORT' as const,
+        effects: ['QUALIFIES' as const],
+        evidenceOccurrenceIds: [],
+        counterEvidenceOccurrenceIds: [],
+        rootIdentityKeys: []
+      }
+    }));
+    const analysis = withProfession({
+      ...base,
+      candidates: candidates as unknown as typeof base.candidates,
+      ranking: ranking('UNAVAILABLE')
+    });
+
+    const model = insights(analysis);
+    const candidate = model.profession.candidates[0];
+    expect(candidate.d10QualificationStatus).toBe('PARTIAL');
+    expect(candidate.rankingResult).toBeUndefined();
+    expect(candidate.rankingEligibility).toBe('NOT_ESTABLISHED');
+  });
+});
+
+describe('selectCareerInsightsViewModel confidence provenance', () => {
+  it('reports C11_SYNTHESIS only when a C11 confidence is supplied', () => {
+    const model = insights(createProductAnalysis());
+    expect(model.outlook.confidenceSource).toBe('C11_SYNTHESIS');
+    expect(model.outlook.confidence).toBe('HIGH');
+  });
+
+  it('reports UNAVAILABLE — never a natal fallback — when C11 confidence is absent', () => {
+    const base = createProductAnalysis();
+    const analysis = createProductAnalysis({
+      career: {
+        ...base.career,
+        synthesis: {
+          ...base.career.synthesis,
+          confidence: undefined
+        } as CareerProductAnalysis['synthesis']
+      }
+    });
+
+    const model = insights(analysis);
+    expect(model.outlook.confidenceSource).toBe('UNAVAILABLE');
+    expect(model.outlook.confidence).toBeUndefined();
+    // Natal confidence remains available only as labelled natal context.
+    expect(model.outlook.natalConfidence).toBe('HIGH');
+    expect(model.outlook.natalStrength).toBe('STRONG');
+  });
+
+  it('reports UNAVAILABLE when the whole synthesis is absent', () => {
+    const base = createProductAnalysis();
+    const analysis = createProductAnalysis({
+      career: { ...base.career, synthesis: undefined }
+    });
+
+    const model = insights(analysis);
+    expect(model.outlook.confidenceSource).toBe('UNAVAILABLE');
+    expect(model.outlook.verdictExists).toBe(false);
+  });
+});
+
+describe('selectCareerInsightsViewModel timing states', () => {
+  it('marks transit present with status, effect and safe statement', () => {
+    const model = insights(createProductAnalysis());
+    expect(model.transit.present).toBe(true);
+    expect(model.transit.status).toBe('AVAILABLE');
+    expect(model.transit.effect).toBe('TRIGGER');
+    expect(model.transit.statement).toBe('Saturn transits natal 3rd house.');
+  });
+
+  it('keeps transit unavailable distinct from present', () => {
+    const base = createProductAnalysis();
+    const analysis = createProductAnalysis({
+      career: {
+        ...base.career,
+        activation: {
+          ...base.career.activation,
+          transit: { status: 'UNAVAILABLE', effect: 'UNKNOWN' }
+        }
+      }
+    });
+
+    const model = insights(analysis);
+    expect(model.transit.present).toBe(true);
+    expect(model.transit.status).toBe('UNAVAILABLE');
+    expect(model.transit.statement).toBeUndefined();
+  });
+
+  it('drops unsafe enum-token prose from user-facing narrative fields', () => {
+    const base = createProductAnalysis();
+    const analysis = createProductAnalysis({
+      career: {
+        ...base.career,
+        promise: {
+          ...base.career.promise,
+          headline: 'CAREER_ENGINE_BROKEN'
+        },
+        d10: { relationship: 'CONFIRMS', statement: 'HAS_UNDERSCORE_TOKEN' },
+        synthesis: {
+          ...base.career.synthesis!,
+          headline: 'B04_PROFESSION_RANKING_V1'
+        }
+      }
+    });
+
+    const model = insights(analysis);
+    expect(model.outlook.natalHeadline).toBeUndefined();
+    expect(model.d10.statement).toBeUndefined();
   });
 });

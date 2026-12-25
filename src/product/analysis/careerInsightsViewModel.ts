@@ -13,6 +13,58 @@ export interface CareerInsightFactor {
 }
 
 /**
+ * First-match suppression reasons (CAREER-INSIGHTS-REDESIGN.md §3.1).
+ * Internal only — never rendered. `SOURCE_ABSENT` is reserved for an
+ * explicit verified `sourcePresent === false` owner flag; the current
+ * `CareerEvidenceViewModel` DTO exposes no such verified mapping, so the
+ * selector never emits it (an absent flag is not an explicit false).
+ */
+export type CareerInsightSuppressionReason =
+  | 'IDENTITY_CONFLICT'
+  | 'SOURCE_ABSENT'
+  | 'ASSESSMENT_UNAVAILABLE'
+  | 'ASSESSMENT_MISSING'
+  | 'LINKAGE_UNRESOLVED';
+
+export interface CareerInsightSuppressionDiagnostic {
+  readonly evidenceId: string;
+  readonly reason: CareerInsightSuppressionReason;
+}
+
+type CareerPathwayPotential = NonNullable<CareerViewModel['pathwayPotential']>;
+/** Pathway comparison with `statement` relaxed to optional so unsafe text can be dropped. */
+export type CareerInsightPathways = Omit<CareerPathwayPotential, 'statement'> & {
+  readonly statement?: string;
+};
+
+/**
+ * §3.2 per-candidate direction row. `candidateId` is an internal React key
+ * and ranking-match identity only — it must never reach the DOM.
+ * Eligibility and result are independent labels: a candidate can be
+ * preserved with eligibility NOT_ESTABLISHED and no ranking result.
+ */
+export interface CareerInsightDirectionCandidate {
+  readonly candidateId: string;
+  readonly family: string;
+  readonly d10Status?: string;
+  readonly d10QualificationStatus?: string;
+  readonly rankingEligibility: 'ELIGIBLE' | 'NOT_ESTABLISHED';
+  readonly rankingResult?: Readonly<{ rank: number; partial: boolean }>;
+}
+
+/**
+ * Transit presentation projection. `present` distinguishes a supplied
+ * transit assessment from an absent one; `status` carries the source
+ * availability token for the component to map to neutral copy.
+ */
+export interface CareerInsightTransit {
+  readonly present: boolean;
+  readonly status?: string;
+  readonly effect?: string;
+  readonly statement?: string;
+}
+
+/**
  * Verified producer families for `CareerEvidenceViewModel.technical.source`.
  * Mirrors the literal-allowlist approach of `deriveEvidenceStage`: the
  * normalized source literal must match a verified producer literal exactly —
@@ -79,6 +131,22 @@ export function classifyEvidenceFamily(source: string | undefined): CareerEviden
   return 'UNKNOWN';
 }
 
+/**
+ * Copy-safety boundary: producer narrative is only passed through when it
+ * cannot carry a raw enum token. UPPER_SNAKE tokens (e.g. `CAREER_ENGINE`,
+ * `B04_PROFESSION`) are the signature of technical identifiers; ordinary
+ * prose, planet names and localized strings never contain them.
+ */
+const ENUM_TOKEN_PATTERN = /\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b/;
+
+export function isPresentationSafeText(text: string | null | undefined): text is string {
+  return typeof text === 'string' && text.trim().length > 0 && !ENUM_TOKEN_PATTERN.test(text);
+}
+
+function safeText(text: string | null | undefined): string | undefined {
+  return isPresentationSafeText(text) ? text : undefined;
+}
+
 export interface CareerInsightsViewModel {
   readonly outlook: {
     readonly verdictExists: boolean;
@@ -86,7 +154,13 @@ export interface CareerInsightsViewModel {
     readonly finalDirection?: CareerFinalDirection;
     readonly finalStrength?: CareerFinalStrength;
     readonly confidence?: string;
-    readonly confidenceSource: 'C11_SYNTHESIS' | 'NATAL_PROMISE';
+    /**
+     * Presentation-level provenance for `confidence`. 'C11_SYNTHESIS' only
+     * when a C11 synthesis confidence was supplied; otherwise 'UNAVAILABLE'.
+     * Natal confidence is never an outlook-confidence fallback — it lives in
+     * the explicitly labelled natal context fields below.
+     */
+    readonly confidenceSource: 'C11_SYNTHESIS' | 'UNAVAILABLE';
     readonly natalStrength: string;
     readonly natalConfidence: string;
     readonly natalHeadline?: string;
@@ -96,18 +170,48 @@ export interface CareerInsightsViewModel {
     readonly p4Limitations: readonly NonNullable<CareerViewModel['integratedInterpretation']>['limitations'][number]['code'][];
     readonly coverageComplete: boolean;
   };
-  readonly strengths: readonly CareerInsightFactor[];
-  readonly challenges: readonly CareerInsightFactor[];
+  readonly strengths: {
+    readonly factors: readonly CareerInsightFactor[];
+    readonly hasSuppressedFactors: boolean;
+  };
+  readonly challenges: {
+    readonly factors: readonly CareerInsightFactor[];
+    readonly hasSuppressedFactors: boolean;
+  };
   readonly manifestations: readonly string[];
   readonly riskAssessment?: string;
   readonly expression: CareerViewModel['expression'];
   readonly d10: CareerViewModel['d10'];
-  readonly profession: CareerViewModel['profession'];
-  readonly pathways?: CareerViewModel['pathwayPotential'];
+  readonly profession: {
+    readonly available: boolean;
+    readonly status: CareerViewModel['profession']['status'];
+    readonly d10Status: string;
+    readonly rankingStatus: CareerViewModel['profession']['ranking']['status'];
+    readonly candidates: readonly CareerInsightDirectionCandidate[];
+  };
+  readonly pathways?: CareerInsightPathways;
   readonly dasha: CareerViewModel['dasha'];
-  readonly transit: CareerViewModel['transit'];
+  readonly transit: CareerInsightTransit;
   readonly axes?: CareerViewModel['analyticalAxes'];
   readonly eventTimeline?: CareerViewModel['eventTimeline'];
+  /** Internal B06 diagnostics used only to select neutral empty states. */
+  readonly eventTimelineDiagnostics: readonly string[];
+  /** Internal only; never rendered, counted or otherwise surfaced. */
+  readonly suppressionDiagnostics: readonly CareerInsightSuppressionDiagnostic[];
+}
+
+/**
+ * B06 diagnostics that mean candidate windows existed upstream but were
+ * suppressed before display (blocked), as opposed to an executed analysis
+ * that simply produced no windows.
+ */
+const B06_SUPPRESSED_WINDOW_DIAGNOSTICS: ReadonlySet<string> = new Set([
+  'UNLINKED_OR_UNQUALIFIED_GENERIC_WINDOWS_SUPPRESSED',
+  'NO_NATAL_LINKED_GENERIC_WINDOWS_AVAILABLE'
+]);
+
+export function isB06SuppressedWindows(diagnostics: readonly string[]): boolean {
+  return diagnostics.some(diagnostic => B06_SUPPRESSED_WINDOW_DIAGNOSTICS.has(diagnostic));
 }
 
 /**
@@ -129,36 +233,108 @@ export function selectCareerInsightsViewModel(
     }
   }
 
-  const classify = (evidence: CareerEvidenceViewModel): CareerInsightEligibility => {
-    if (conflicted.has(evidence.id)) return 'SUPPRESSED';
+  const classify = (evidence: CareerEvidenceViewModel): {
+    eligibility: CareerInsightEligibility;
+    reason?: CareerInsightSuppressionReason;
+  } => {
+    if (conflicted.has(evidence.id)) return { eligibility: 'SUPPRESSED', reason: 'IDENTITY_CONFLICT' };
     const family = classifyEvidenceFamily(evidence.technical.source);
     // Unknown families and B04 participant factors fail closed: the DTO does
     // not carry verified participant linkage, so no condition assessment can
     // be resolved for them.
-    if (family === 'UNKNOWN' || family === 'B04_PARTICIPANT') return 'SUPPRESSED';
-    if (family === 'ORDINARY') return 'DISPLAYABLE';
+    if (family === 'UNKNOWN' || family === 'B04_PARTICIPANT') {
+      return { eligibility: 'SUPPRESSED', reason: 'LINKAGE_UNRESOLVED' };
+    }
+    if (family === 'ORDINARY') return { eligibility: 'DISPLAYABLE' };
     // C9 period-condition findings require verified linkage to every exact
     // linked period assessment; the most restrictive result wins.
     const linkedPeriods = periodsByEvidence.get(evidence.id) ?? [];
-    if (linkedPeriods.length === 0) return 'SUPPRESSED';
-    // Missing, UNAVAILABLE or malformed assessments fail closed; PARTIAL is
-    // the weakest displayable eligibility across all linked periods.
-    if (linkedPeriods.some(period => period.conditionAssessment !== 'FULL'
-      && period.conditionAssessment !== 'PARTIAL')) return 'SUPPRESSED';
-    if (linkedPeriods.some(period => period.conditionAssessment === 'PARTIAL')) return 'PARTIAL';
-    return 'DISPLAYABLE';
+    if (linkedPeriods.length === 0) return { eligibility: 'SUPPRESSED', reason: 'LINKAGE_UNRESOLVED' };
+    const assessments = linkedPeriods.map(period => period.conditionAssessment);
+    if (assessments.some(assessment => assessment === 'UNAVAILABLE')) {
+      return { eligibility: 'SUPPRESSED', reason: 'ASSESSMENT_UNAVAILABLE' };
+    }
+    // Missing or malformed applicable assessments fail closed. A present but
+    // unrecognized token is malformed, never "not applicable".
+    if (assessments.some(assessment => assessment !== 'FULL' && assessment !== 'PARTIAL')) {
+      return { eligibility: 'SUPPRESSED', reason: 'ASSESSMENT_MISSING' };
+    }
+    if (assessments.some(assessment => assessment === 'PARTIAL')) return { eligibility: 'PARTIAL' };
+    return { eligibility: 'DISPLAYABLE' };
   };
 
-  const factors = source.evidence.flatMap(evidence => {
-    if (evidence.direction !== 'SUPPORT' && evidence.direction !== 'CHALLENGE') return [];
-    const eligibility = classify(evidence);
-    return eligibility === 'SUPPRESSED' ? [] : [{ evidence, eligibility }];
+  const suppressionDiagnostics: CareerInsightSuppressionDiagnostic[] = [];
+  const visible: { support: CareerInsightFactor[]; challenge: CareerInsightFactor[] } = {
+    support: [],
+    challenge: []
+  };
+  let supportSuppressed = false;
+  let challengeSuppressed = false;
+  for (const evidence of source.evidence) {
+    if (evidence.direction !== 'SUPPORT' && evidence.direction !== 'CHALLENGE') continue;
+    const { eligibility, reason } = classify(evidence);
+    if (eligibility === 'SUPPRESSED') {
+      if (reason) suppressionDiagnostics.push({ evidenceId: evidence.id, reason });
+      if (evidence.direction === 'SUPPORT') supportSuppressed = true;
+      else challengeSuppressed = true;
+      continue;
+    }
+    const factor: CareerInsightFactor = { evidence, eligibility };
+    if (evidence.direction === 'SUPPORT') visible.support.push(factor);
+    else visible.challenge.push(factor);
+  }
+
+  // §3.2 direction candidates: per-candidate rows keyed on candidateId,
+  // matched to ranking.rankedCandidates via candidateId/supportingCandidateIds
+  // only. Candidates are preserved even when ranking is unavailable; eligibility
+  // is never inferred from aggregate stageCounts.
+  const ranking = source.profession.ranking;
+  const ranked = ranking.status === 'AVAILABLE' || ranking.status === 'PARTIAL'
+    ? ranking.rankedCandidates
+    : [];
+  const directionCandidates: CareerInsightDirectionCandidate[] = source.profession.candidates.map(candidate => {
+    const match = ranked.find(entry =>
+      entry.candidateId === candidate.candidateId ||
+      entry.supportingCandidateIds.includes(candidate.candidateId));
+    return {
+      candidateId: candidate.candidateId,
+      family: candidate.family,
+      ...(candidate.d10Status ? { d10Status: candidate.d10Status } : {}),
+      ...(candidate.d10Qualification?.status ? { d10QualificationStatus: candidate.d10Qualification.status } : {}),
+      rankingEligibility: match ? 'ELIGIBLE' : 'NOT_ESTABLISHED',
+      ...(match ? { rankingResult: { rank: match.rank, partial: ranking.status === 'PARTIAL' } } : {})
+    };
   });
+
+  // Transit: absent (no source result) vs unavailable vs present are distinct
+  // neutral states. The raw activation payload is read defensively because the
+  // type marks it required while producers may omit it.
+  const transitSource = (career.activation as { transit?: CareerViewModel['transit'] } | undefined)?.transit;
+  const transit: CareerInsightTransit = transitSource === undefined
+    ? { present: false }
+    : {
+        present: true,
+        status: transitSource.status,
+        ...(transitSource.effect !== undefined ? { effect: String(transitSource.effect) } : {}),
+        ...(safeText(transitSource.statement) ? { statement: safeText(transitSource.statement) } : {})
+      };
 
   const synthesis = career.synthesis;
   const p4 = source.integratedInterpretation;
   const c11Confidence = synthesis?.confidence;
-  const confidenceSource: 'C11_SYNTHESIS' | 'NATAL_PROMISE' = c11Confidence ? 'C11_SYNTHESIS' : 'NATAL_PROMISE';
+  const confidenceSource: 'C11_SYNTHESIS' | 'UNAVAILABLE' = c11Confidence ? 'C11_SYNTHESIS' : 'UNAVAILABLE';
+  const natalHeadline = safeText(career.promise.headline);
+  const p4Summary = safeText(p4?.summary);
+  const p4Explanation = safeText(p4?.overallExplanation);
+  const expression = source.expression;
+  const pathways = source.pathwayPotential;
+  const dasha = {
+    ...source.dasha,
+    periods: source.dasha.periods.map(period => ({
+      ...period,
+      ...(period.statement !== undefined ? { statement: safeText(period.statement) } : {})
+    }))
+  };
   return Object.freeze({
     outlook: {
       verdictExists: Boolean(synthesis?.finalStatus),
@@ -169,24 +345,51 @@ export function selectCareerInsightsViewModel(
       confidenceSource,
       natalStrength: career.promise.strength,
       natalConfidence: career.promise.confidence,
-      ...(career.promise.headline ? { natalHeadline: career.promise.headline } : {}),
+      ...(natalHeadline ? { natalHeadline } : {}),
       p4Available: Boolean(p4 && (p4.availability === 'AVAILABLE' || p4.availability === 'PARTIAL')),
-      ...(p4?.summary ? { p4Summary: p4.summary } : {}),
-      ...(p4?.overallExplanation ? { p4Explanation: p4.overallExplanation } : {}),
+      ...(p4Summary ? { p4Summary } : {}),
+      ...(p4Explanation ? { p4Explanation } : {}),
       p4Limitations: (p4?.limitations ?? []).map(limitation => limitation.code),
       coverageComplete: source.interpretationStates.coverageComplete
     },
-    strengths: factors.filter(item => item.evidence.direction === 'SUPPORT'),
-    challenges: factors.filter(item => item.evidence.direction === 'CHALLENGE'),
-    manifestations: source.promise.manifestations,
+    strengths: { factors: visible.support, hasSuppressedFactors: supportSuppressed },
+    challenges: { factors: visible.challenge, hasSuppressedFactors: challengeSuppressed },
+    manifestations: source.promise.manifestations
+      .map(item => safeText(item))
+      .filter((item): item is string => item !== undefined),
     riskAssessment: source.analyticalAxes?.risk.result?.assessment,
-    expression: source.expression,
-    d10: source.d10,
-    profession: source.profession,
-    pathways: source.pathwayPotential,
-    dasha: source.dasha,
-    transit: source.transit,
+    expression: {
+      ...expression,
+      ...(expression.primaryStyle !== undefined ? { primaryStyle: safeText(expression.primaryStyle) } : { primaryStyle: undefined }),
+      ...(expression.leadershipPotential !== undefined ? { leadershipPotential: safeText(expression.leadershipPotential) } : { leadershipPotential: undefined }),
+      secondaryTraits: (expression.secondaryTraits ?? [])
+        .map(item => safeText(item))
+        .filter((item): item is string => item !== undefined)
+    },
+    d10: {
+      ...source.d10,
+      ...(source.d10.statement !== undefined ? { statement: safeText(source.d10.statement) } : {})
+    },
+    profession: {
+      available: source.profession.available,
+      status: source.profession.status,
+      d10Status: source.profession.d10Status,
+      rankingStatus: ranking.status,
+      candidates: directionCandidates
+    },
+    ...(pathways
+      ? {
+          pathways: {
+            ...pathways,
+            ...(pathways.statement !== undefined ? { statement: safeText(pathways.statement) } : {})
+          }
+        }
+      : {}),
+    dasha,
+    transit,
     axes: source.analyticalAxes,
-    eventTimeline: source.eventTimeline
+    eventTimeline: source.eventTimeline,
+    eventTimelineDiagnostics: source.eventTimelineDiagnostics,
+    suppressionDiagnostics: Object.freeze(suppressionDiagnostics)
   });
 }
