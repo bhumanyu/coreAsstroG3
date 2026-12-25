@@ -217,4 +217,71 @@ describe('producer-to-Insights adverse participant prose', () => {
     expect(factor!.evidence.title.text).toBe('');
     expect(factor!.evidence.explanation.text).toBe('');
   });
+
+  it('carries real canonical C9 period evidenceIds into verified adverse naming', () => {
+    const { dasha } = runBokaroChallengingDasha();
+    const { evidence: adverseRow, period: mdPeriod } = adverseConditionEvidence();
+
+    // Real canonical periods and their actual evidenceIds: each hierarchy
+    // activation's emitted evidence rows ARE the period's occurrence IDs.
+    // They are carried verbatim — never reconstructed as a single-element
+    // list and never re-derived from planet or rule matching.
+    const levels = [
+      { level: 'MD' as const, period: dasha.md, activation: dasha.hierarchy?.md },
+      { level: 'AD' as const, period: dasha.ad, activation: dasha.hierarchy?.ad },
+      { level: 'PD' as const, period: dasha.pd, activation: dasha.hierarchy?.pd }
+    ];
+    const periods: ProductDashaPeriod[] = [];
+    const mappedEvidence: ProductEvidence[] = [];
+    for (const { level, period, activation } of levels) {
+      if (!activation) {
+        throw new Error(`BOKARO G02 canonical Dasha analysis is missing the ${level} activation hierarchy.`);
+      }
+      const periodEvidenceIds = activation.evidence.map(item => item.id);
+      // Hierarchy rows carry no `source` field; the mapper's fallbackDomain
+      // supplies the producer-declared canonical provenance literal.
+      const mapped = mapEvidenceItems(activation.evidence, 'C9_DASHA');
+      expect(mapped.map(item => item.id)).toEqual(periodEvidenceIds);
+      for (const item of mapped) buildUserFacingEvidence(item);
+      mappedEvidence.push(...mapped);
+      periods.push({
+        level,
+        planet: period.planet ? String(period.planet) : undefined,
+        role: level === 'MD' ? 'PRIMARY' : level === 'AD' ? 'MODIFIER' : 'REFINEMENT',
+        direction: period.direction,
+        effect: period.effect,
+        evidenceIds: periodEvidenceIds,
+        statement: period.statement,
+        start: period.start,
+        end: period.end,
+        ...(period.conditionAssessment !== undefined
+          ? { conditionAssessment: period.conditionAssessment }
+          : {}),
+        ...(period.reason !== undefined ? { reason: period.reason } : {})
+      });
+    }
+
+    // The adverse participant finding is a real emitted occurrence: its id is
+    // one of the MD period's actual evidenceIds, not a fabricated link.
+    const adverseId = adverseRow.id;
+    const mdProductPeriod = periods.find(entry => entry.level === 'MD');
+    expect(mdProductPeriod?.evidenceIds).toContain(adverseId);
+    expect(mdPeriod.conditionAssessment).toBe('FULL');
+    expect(['WEAK', 'AFFLICTED']).toContain(mdPeriod.reason?.condition);
+    expect(mdPeriod.reason?.planet).toBe(mdPeriod.planet);
+
+    const adverse = mappedEvidence.find(item => item.id === adverseId);
+    expect(adverse).toBeDefined();
+    const projection = buildUserFacingEvidence(adverse!);
+    expect(adverse!.direction).toBe('CHALLENGE');
+    expect(projection.explanation).toContain('weak condition');
+    expect(hasAdverseParticipantProse(projection.explanation)).toBe(true);
+
+    const { model } = insightsFor(mappedEvidence, periods);
+    const factor = model.challenges.factors.find(entry => entry.evidence.id === adverseId);
+    expect(factor).toBeDefined();
+    expect(factor!.eligibility).toBe('DISPLAYABLE');
+    expect(factor!.neutralCopy).toBe(false);
+    expect(factor!.evidence.explanation.text).toBe(projection.explanation);
+  });
 });

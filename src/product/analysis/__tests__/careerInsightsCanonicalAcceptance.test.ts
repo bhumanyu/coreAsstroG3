@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   createGoldenAcceptanceProductionPipeline,
+  type GoldenAcceptanceFixtureKind,
   type GoldenAcceptanceProductionResult
 } from '../../../acceptance/goldenAcceptanceProductionHarness';
 import { selectCareerViewModel, type CareerViewModel } from '../careerViewModel';
@@ -157,8 +158,15 @@ describe('PR-143 canonical production Career Insights acceptance', () => {
   };
 
   it('pins every emitted technical.source literal to its classified family', () => {
+    // goldenAcceptanceProductionHarness exposes exactly the
+    // GoldenAcceptanceFixtureKind variants below — there are no
+    // D10-present, B06-active, or alternate-dasha fixture kinds. If the
+    // harness grows a variant, add it here: any new technical.source literal
+    // it emits fails the pinned EXPECTED_SOURCE_FAMILIES inventory explicitly
+    // instead of silently classifying as UNKNOWN.
+    const fixtureKinds: readonly GoldenAcceptanceFixtureKind[] = ['STANDARD', 'MISSING_EVIDENCE'];
     const emitted = new Set<string>();
-    for (const fixtureKind of ['STANDARD', 'MISSING_EVIDENCE'] as const) {
+    for (const fixtureKind of fixtureKinds) {
       const run = createGoldenAcceptanceProductionPipeline('CAREER', fixtureKind).run() as GoldenAcceptanceProductionResult;
       const vm = selectCareerViewModel(run.productAnalysis);
       for (const item of vm.evidence) {
