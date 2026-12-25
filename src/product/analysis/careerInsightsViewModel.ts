@@ -258,13 +258,35 @@ export function evaluateParticipantAdverseNaming(
 // potentially participant-specific condition wording to withhold; they never
 // establish linkage or infer a condition. Structural challenge prose is not
 // adverse participant naming merely because its direction is CHALLENGE.
-const PARTICIPANT_NAMES = /\b(?:sun|moon|mars|mercury|jupiter|venus|saturn|rahu|ketu|surya|chandra|mangal|budh|guru|shukra|shani)\b|सूर्य|चंद्र|चन्द्र|मंगल|बुध|गुरु|बृहस्पति|शुक्र|शनि|राहु|केतु/iu;
-const ADVERSE_CONDITION_WORDS = /\b(?:weak(?:ness|ened)?|afflict(?:ed|ion|ions)?|debilitat(?:ed|ion)|combust(?:ion)?|malefic|adverse|harmful)\b|कमजोर|कमज़ोर|दुर्बल|पीड़ित|पीड़ित|नीच|अस्त|पापग्रह|प्रतिकूल/iu;
+const PARTICIPANT_NAMES = /\b(?:sun|moon|mars|mercury|jupiter|venus|saturn|rahu|ketu|surya|chandra|mangal|budh|guru|shukra|shani)\b|सूर्य|चंद्र|चन्द्र|मंगल|बुध|गुरु|बृहस्पति|शुक्र|शनि|राहु|केतु/giu;
+const PARTICIPANT_ALIASES: Readonly<Record<string, string>> = {
+  SURYA: 'SUN', 'सूर्य': 'SUN',
+  CHANDRA: 'MOON', 'चंद्र': 'MOON', 'चन्द्र': 'MOON',
+  MANGAL: 'MARS', 'मंगल': 'MARS',
+  BUDH: 'MERCURY', 'बुध': 'MERCURY',
+  GURU: 'JUPITER', 'गुरु': 'JUPITER', 'बृहस्पति': 'JUPITER',
+  SHUKRA: 'VENUS', 'शुक्र': 'VENUS',
+  SHANI: 'SATURN', 'शनि': 'SATURN',
+  'राहु': 'RAHU', 'केतु': 'KETU'
+};
+const ADVERSE_CONDITION_WORDS = /\b(?:weak(?:ness|ened)?|afflict(?:ed|ion|ions)?|debilitat(?:ed|ion)|combust(?:ion)?|malefic|adverse\s+(?:planetary\s+)?condition)\b|कमजोर|कमज़ोर|दुर्बल|पीड़ित|पीड़ित|नीच|अस्त|पापग्रह|प्रतिकूल\s+स्थिति/iu;
 
-function hasParticipantConditionProse(evidence: CareerEvidenceViewModel): boolean {
+function normalizeParticipant(value: string | undefined): string | undefined {
+  const name = value?.trim().toUpperCase();
+  return name ? PARTICIPANT_ALIASES[name] ?? name : undefined;
+}
+
+function participantConditionProse(evidence: CareerEvidenceViewModel): {
+  readonly requiresGate: boolean;
+  readonly namedParticipants: readonly (string | undefined)[];
+} {
   const text = [evidence.title, evidence.explanation, evidence.technical.statement].join(' ');
-  return ADVERSE_CONDITION_WORDS.test(text) &&
-    (Boolean(evidence.technical.planet) || PARTICIPANT_NAMES.test(text));
+  const namedParticipants = Array.from(text.matchAll(PARTICIPANT_NAMES), match => normalizeParticipant(match[0]));
+  return {
+    requiresGate: ADVERSE_CONDITION_WORDS.test(text) &&
+      (Boolean(evidence.technical.planet) || namedParticipants.length > 0),
+    namedParticipants
+  };
 }
 
 export interface CareerInsightsViewModel {
@@ -442,16 +464,21 @@ export function selectCareerInsightsViewModel(
     // structural evidence cannot borrow C9 assessments.
     const linked = classifyEvidenceFamily(evidence.technical.source) === 'C9_PERIOD_CONDITION'
       ? periodsByEvidence.get(evidence.id) ?? [] : [];
-    const participant = evidence.technical.planet?.trim().toUpperCase();
+    const participant = normalizeParticipant(evidence.technical.planet);
+    const conditionProse = participantConditionProse(evidence);
+    // Even a verified occurrence may not authorize adverse wording about
+    // another planet mentioned in the same prose. Names only restrict an
+    // already verified linkage; they never establish one.
     const participantNamingAllowed = Boolean(participant) && linked.length > 0 &&
+      conditionProse.namedParticipants.every(name => name === participant) &&
       linked.every(period => evaluateParticipantAdverseNaming(
-        period.planet?.trim().toUpperCase() === participant &&
-          period.reason?.planet?.trim().toUpperCase() === participant,
+        normalizeParticipant(period.planet) === participant &&
+          normalizeParticipant(period.reason?.planet) === participant,
         period.conditionAssessment,
         period.reason?.condition
       ));
     const neutralCopy = eligibility === 'PARTIAL' ||
-      (hasParticipantConditionProse(evidence) && !participantNamingAllowed);
+      (conditionProse.requiresGate && !participantNamingAllowed);
     const safeFactorText = (value: string): CareerInsightNarrative =>
       neutralCopy ? { text: '', localeAvailable: false } :
         narrativeText(value) ?? { text: '', localeAvailable: false };
