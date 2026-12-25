@@ -76,7 +76,7 @@ describe('buildUserFacingEvidence', () => {
   it('keeps ordinary prose that is not an uppercase provenance clause', () => {
     const statement = 'Note: A benefic placement supports growth.';
     const result = buildUserFacingEvidence(evidence({ statement }));
-    expect(result.explanation).toBe('Note: A benefic placement supports growth');
+    expect(result.explanation).toBe('Note: A benefic placement supports growth.');
   });
 
   it('uses fallback labels for unknown role, direction, and source', () => {

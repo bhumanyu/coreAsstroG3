@@ -491,7 +491,7 @@ describe('App - Life Analysis UI Integration & Navigation', () => {
 
     // Navigate through grouped product views and assert each page consumes the aggregate.
     navigateToPage('Career');
-    expect(screen.getByText('Career & Professional Trajectory')).toBeInTheDocument();
+    expect(screen.getByText('Your Career Outlook')).toBeInTheDocument();
 
     navigateToPage('Wealth');
     expect(screen.getByText('Wealth & Financial Prosperity')).toBeInTheDocument();

@@ -57,8 +57,7 @@ function cleanStatement(statement: string): string {
     .replace(/\s+([,.])/g, '$1')
     .replace(/([,.])\s*([,.])/g, '$1')
     .replace(/\s{2,}/g, ' ')
-    .trim()
-    .replace(/[,.]\s*$/, '');
+    .trim();
 }
 
 export function buildUserFacingEvidence(
