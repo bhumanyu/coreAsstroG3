@@ -213,15 +213,33 @@ function containsDevanagari(text: string): boolean {
 }
 
 /**
- * Locale-availability gate for producer narrative. In Hindi mode a narrative
- * string is locale-available only when it actually contains Devanagari copy;
- * English-only producer prose must not leak into the Hindi UI. English and
- * unrecognized locales accept any presentation-safe text because English is
- * the producer narrative language.
+ * Locales with an explicit narrative-availability policy. `en` accepts any
+ * presentation-safe producer narrative (English is the producer narrative
+ * language); `hi` additionally requires Devanagari script content. Any other
+ * locale is unsupported and takes the documented English-safe fallback —
+ * adding a locale is a deliberate policy change here, never an accident of a
+ * fallthrough branch.
+ */
+const SUPPORTED_NARRATIVE_LOCALES: ReadonlySet<string> = new Set(['en', 'hi']);
+
+/**
+ * Locale-availability gate for producer narrative. `hi` requires Devanagari
+ * content so English-only producer prose cannot leak into the Hindi UI; the
+ * Devanagari check is a script heuristic, not a language detector — it
+ * verifies script presence, not Hindi fluency. `en` accepts any
+ * presentation-safe text. Unsupported locales fall back to the same
+ * English-safe path as `en` (producer narrative is English), which is a
+ * documented fallback rather than an implicit else.
  */
 function isLocaleAvailableNarrative(text: string, language: string): boolean {
   const base = language.trim().toLowerCase().split(/[-_]/, 1)[0];
   if (base === 'hi') return containsDevanagari(text);
+  if (SUPPORTED_NARRATIVE_LOCALES.has(base)) return true;
+  // Unsupported locale: fall back to the English-safe path. The resolved UI
+  // language has no verified narrative locale, so availability is decided by
+  // the same rule as 'en'. Components must not treat this as proof of
+  // localization — `localeAvailable` only means "safe to render the producer
+  // narrative", which is English regardless of the UI locale.
   return true;
 }
 

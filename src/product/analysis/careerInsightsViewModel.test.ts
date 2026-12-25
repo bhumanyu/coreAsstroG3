@@ -626,6 +626,35 @@ describe('selectCareerInsightsViewModel narrative locale gate', () => {
     const model = insightsInLanguage(analysis, 'hi');
     expect(model.outlook.natalHeadline).toBeUndefined();
   });
+
+  it('applies the hi policy to region-tagged Hindi locales', () => {
+    const model = insightsInLanguage(createProductAnalysis(), 'hi-IN');
+    expect(model.outlook.natalHeadline?.localeAvailable).toBe(false);
+  });
+
+  it('falls back to the English-safe path for unsupported locales', () => {
+    // 'fr' has no narrative-locale policy: presentation-safe producer
+    // narrative (English) is treated as locale-available exactly as under
+    // 'en'. This is the documented SUPPORTED_NARRATIVE_LOCALES fallback, not
+    // an accident of an else branch — extending it requires a policy change.
+    const model = insightsInLanguage(createProductAnalysis(), 'fr');
+    expect(model.outlook.natalHeadline?.localeAvailable).toBe(true);
+    expect(model.d10.statement?.localeAvailable).toBe(true);
+    expect(model.transit.statement?.localeAvailable).toBe(true);
+  });
+
+  it('does not apply the Devanagari requirement to unsupported locales', () => {
+    const base = createProductAnalysis();
+    const analysis = createProductAnalysis({
+      career: {
+        ...base.career,
+        promise: { ...base.career.promise, headline: 'Career signal is strong.' }
+      }
+    });
+
+    const model = insightsInLanguage(analysis, 'fr-FR');
+    expect(model.outlook.natalHeadline?.localeAvailable).toBe(true);
+  });
 });
 
 describe('selectCareerInsightsViewModel DTO narrowing', () => {
