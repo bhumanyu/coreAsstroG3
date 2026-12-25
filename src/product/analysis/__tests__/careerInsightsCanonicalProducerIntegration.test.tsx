@@ -6,7 +6,7 @@ import { createAnalysisContext } from '../../../core/analysis/analysisContextFac
 import { G02_CHALLENGING_DASHA, GOLDEN_TEST_METHODOLOGY } from '../../../domain/career/__tests__/golden/goldenCareerFixtures';
 import { BOKARO_BIRTH_DETAILS } from '../../../test/fixtures/canonicalChart';
 import { createProductAnalysisService, type ProductAnalysisRun } from '../productAnalysisService';
-import { projectCareerHierarchyEvidence } from '../productAnalysisMapper';
+import { projectCareerHierarchyEvidence, reconcileCareerHierarchyEvidence } from '../productAnalysisMapper';
 import { selectCareerViewModel } from '../careerViewModel';
 import { selectCareerInsightsViewModel } from '../careerInsightsViewModel';
 import { resolveUserFacingCopy } from '../../life-analysis/userFacingInterpretation';
@@ -175,6 +175,52 @@ describe('PR-145 BOKARO G02 canonical producer integration', () => {
     expect(adverse.direction).toBe('CHALLENGE');
     return adverse.id;
   }
+
+  it('preserves valid G02 membership and transports a boundary-only hierarchy collision by exact occurrence ID', () => {
+    const id = adverseId();
+    const { dasha, periods } = mapperInputs();
+    const projection = projectCareerHierarchyEvidence(dasha, periods);
+    const original = run.analysis.career;
+    const target = projection.evidence.find(e => e.id === id)!;
+    expect(target).toBeDefined();
+    // No conflict is manufactured in the producer. Reconcile captured rows
+    // against explicit boundary-only aggregate/competing projections.
+    const otherRows = original.evidence.filter(e => !projection.evidence.some(row => row.id === e.id));
+    const linked = periods.map(p => p.level === 'MD' ? { ...p, evidenceIds: [...p.evidenceIds, id] } : p);
+    const replacement = reconcileCareerHierarchyEvidence(
+      [...otherRows, { ...target, source: 'DASHA', role: 'PRIMARY', dimension: undefined }],
+      linked, projectCareerHierarchyEvidence(dasha, linked)
+    );
+    expect(replacement.warnings).toEqual([]);
+    expect(replacement.evidence.filter(e => e.id === id)).toEqual([target]);
+    expect(replacement.periods.map(p => ({ ...p, evidenceIds: [...p.evidenceIds].sort() })))
+      .toEqual(original.activation.dasha.periods.map(p => ({ ...p, evidenceIds: [...p.evidenceIds].sort() })));
+
+    const competing = { ...target, source: 'C4_STRUCTURAL_REASONING' };
+    const rejected = reconcileCareerHierarchyEvidence([...otherRows, competing], periods, projection);
+    expect(rejected.warnings).toEqual([{
+      code: 'CAREER_EVIDENCE_IDENTITY_CONFLICT', domain: 'CAREER', severity: 'INFO',
+      message: 'Career evidence occurrence identity conflict.', evidenceId: id
+    }]);
+    expect(rejected.warnings[0].message).not.toContain(id);
+    expect(rejected.evidence.filter(e => e.id === id)).toEqual([competing]);
+    expect(rejected.periods.map(p => p.evidenceIds)).toEqual(original.activation.dasha.periods.map(p => p.evidenceIds.filter(value => value !== id)));
+    const analysis = {
+      ...run.analysis, warnings: [...run.analysis.warnings, ...rejected.warnings],
+      career: { ...original, evidence: rejected.evidence,
+        activation: { ...original.activation, dasha: { ...original.activation.dasha, periods: rejected.periods } } }
+    };
+    const baseline = project().model;
+    const { vm, model } = project('en', analysis);
+    expect(vm.evidenceDiagnostics).toContainEqual({
+      code: 'CAREER_EVIDENCE_IDENTITY_CONFLICT', evidenceId: id, conflictingFields: []
+    });
+    expect(model.suppressionDiagnostics).toContainEqual({ evidenceId: id, reason: 'IDENTITY_CONFLICT' });
+    for (const section of ['strengths', 'challenges'] as const) {
+      expect(model[section].factors.map(f => f.evidence.id))
+        .toEqual(baseline[section].factors.map(f => f.evidence.id).filter(value => value !== id));
+    }
+  });
 
   it('requires the actual adverse MD occurrence to reach the selector without manual linkage', () => {
     const id = adverseId();
