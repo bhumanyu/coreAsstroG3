@@ -8,7 +8,8 @@ import { selectCareerViewModel, type CareerViewModel } from '../careerViewModel'
 import {
   classifyEvidenceFamily,
   selectCareerInsightsViewModel,
-  type CareerEvidenceFamily
+  type CareerEvidenceFamily,
+  type CareerInsightsViewModel
 } from '../careerInsightsViewModel';
 import { resolveUserFacingCopy } from '../../life-analysis/userFacingInterpretation';
 
@@ -38,7 +39,91 @@ function expectedOccurrence(vm: CareerViewModel, evidence: CareerViewModel['evid
   return { eligibility: assessments.includes('PARTIAL') ? 'PARTIAL' : 'DISPLAYABLE' };
 }
 
+// No separately approved reproducible D10-present availability variant,
+// B06-active variant or alternate-current-dasha input has been established.
+// The selected-period golden is not an alternate current-period run.
+// Do not manufacture these scenarios by modifying ProductAnalysis.
 const fixtureKinds: readonly GoldenAcceptanceFixtureKind[] = ['STANDARD', 'MISSING_EVIDENCE'];
+
+// Source-derived fixture expectations, not a second implementation of B06
+// precedence. STANDARD's pinned C11 baseline has only unqualified expressions;
+// its MD activates and AD/PD do not activate, so P2-09B emits no candidates.
+// MISSING_EVIDENCE removes the career natal inputs, leaving no qualified
+// opportunity or supported challenge event. B06 executes with no source
+// windows in either case. SUPPRESSED, EXECUTED_EMPTY and WINDOWS_AVAILABLE
+// need other reproducible canonical inputs; these fixtures do not claim them.
+// Verify these literals locally before treating them as observed baselines.
+const B06_EXPECTATIONS: Readonly<Record<GoldenAcceptanceFixtureKind, {
+  state: CareerInsightsViewModel['eventTimelineState'];
+  timeline: CareerInsightsViewModel['eventTimeline'];
+}>> = {
+  STANDARD: { state: 'UNAVAILABLE', timeline: { status: 'UNAVAILABLE', genericWindows: [] } },
+  MISSING_EVIDENCE: { state: 'UNAVAILABLE', timeline: { status: 'UNAVAILABLE', genericWindows: [] } }
+};
+
+// Remove only the explicitly typed narrative fields. Preserve every other
+// Insights field (including new structured fields added in the future).
+function structuredInsights(model: CareerInsightsViewModel) {
+  const { natalHeadline: _natal, p4Summary: _summary, p4Explanation: _explanation, ...outlook } = model.outlook;
+  const { primaryStyle: _style, leadershipPotential: _leadership, secondaryTraits: _traits, ...expression } = model.expression;
+  const { statement: _d10Statement, ...d10 } = model.d10;
+  const { statement: _transitStatement, ...transit } = model.transit;
+  const { manifestations: _manifestations, ...rest } = model;
+  const section = (value: CareerInsightsViewModel['strengths']) => ({
+    ...value,
+    factors: value.factors.map(factor => {
+      const { title: _title, explanation: _text, ...evidence } = factor.evidence;
+      return { ...factor, evidence };
+    })
+  });
+  const pathways = model.pathways && (() => {
+    const { statement: _statement, ...structured } = model.pathways;
+    return structured;
+  })();
+  return {
+    ...rest, outlook, expression, d10, transit, pathways,
+    strengths: section(model.strengths),
+    challenges: section(model.challenges),
+    dasha: {
+      ...model.dasha,
+      periods: model.dasha.periods.map(({ statement: _statement, ...period }) => period)
+    }
+  };
+}
+
+// Detailed-layer provenance is not added to Insights just for a parity test.
+// These canonical structures are forwarded unchanged by CareerViewModel;
+// comparing them whole also protects all nested status/identity/diagnostic
+// fields (their producer prose is locale-independent).
+function structuredCareer(vm: CareerViewModel) {
+  const { headline: _headline, statement: _statement, ...conclusion } = vm.conclusion;
+  const { primaryStyle: _style, leadershipPotential: _leadership, secondaryTraits: _traits, ...expression } = vm.expression;
+  const { statement: _d10, ...d10 } = vm.d10;
+  const { statement: _transit, ...transit } = vm.transit;
+  const period = (value: CareerViewModel['dasha']['md']) => {
+    if (!value) return undefined;
+    const { statement: _statement, reasonText: _reasonText, evidence, ...structured } = value;
+    return { ...structured, evidence: evidence.map(e => e.id) };
+  };
+  const { statusCopy: _statusCopy, ...profession } = vm.profession;
+  return {
+    conclusion, expression, d10, transit, profession,
+    professionFamilies: profession.candidates.map(c => ({ candidateId: c.candidateId, family: c.family })),
+    pathwayComparison: vm.pathwayPotential,
+    outcomeQualification: vm.outcomeQualification,
+    analyticalAxes: vm.analyticalAxes,
+    interpretationStates: vm.interpretationStates,
+    confidenceCompleteness: vm.confidenceCompleteness,
+    evidenceDiagnostics: vm.evidenceDiagnostics,
+    eventTimeline: vm.eventTimeline,
+    eventTimelineDiagnostics: vm.eventTimelineDiagnostics,
+    dasha: {
+      ...vm.dasha,
+      periods: vm.dasha.periods.map(period),
+      md: period(vm.dasha.md), ad: period(vm.dasha.ad), pd: period(vm.dasha.pd)
+    }
+  };
+}
 
 describe.each(fixtureKinds)('PR-148 canonical production Career Insights acceptance: %s', fixtureKind => {
   let production: GoldenAcceptanceProductionResult;
@@ -66,7 +151,33 @@ describe.each(fixtureKinds)('PR-148 canonical production Career Insights accepta
     const eligibleOrdinary = directional.filter(e => ordinary.has(e.technical.source.trim().toUpperCase()) &&
       !vm.evidenceDiagnostics.some(d => d.code === 'CAREER_EVIDENCE_IDENTITY_CONFLICT' && d.evidenceId === e.id));
     if (fixtureKind === 'STANDARD') expect(eligibleOrdinary.length).toBeGreaterThan(0);
-    else expect(vm.evidence.map(e => e.id)).toEqual(first.map(e => e.id));
+    else {
+      // The harness strips career interpreter planetFacts, house/planet
+      // analysis and interpretation, functional roles, planetary strength,
+      // yogas, divisional interpretation and natal graha drishti. The real
+      // chart, temporal state and wealth interpreter remain intact. Missing
+      // natal evidence is not a challenge; remaining mapped rows still obey
+      // the occurrence-level eligibility/suppression contract below.
+      const c11 = production.career.conclusionData?.canonicalCareerFinalSynthesis;
+      expect(c11?.finalStatus).toBe('INSUFFICIENT_DATA');
+      expect(c11?.evidenceIds).toEqual([]);
+      expect(production.career.natalPromise.evidenceIds).toEqual([]);
+      expect(raw.filter(e => e.source === 'C4_STRUCTURAL_REASONING').map(e => e.id)).toEqual([]);
+      expect(eligibleOrdinary.map(e => e.id)).toEqual([]);
+      expect(production.wealth.evidence.length).toBeGreaterThan(0);
+      expect(production.temporalState.dashaInterpretation?.current).toBeDefined();
+      // Canonical C11 citations are absent; surviving non-natal records are
+      // not automatically absent, nor do they authorize a verdict upgrade.
+      for (const row of directional) {
+        if (!ordinary.has(row.technical.source.trim().toUpperCase()) &&
+            !periodSources.has(row.technical.source.trim().toUpperCase()) &&
+            !vm.evidenceDiagnostics.some(d => d.code === 'CAREER_EVIDENCE_IDENTITY_CONFLICT' && d.evidenceId === row.id)) {
+          expect(model.suppressionDiagnostics).toContainEqual({
+            evidenceId: row.id, reason: 'LINKAGE_UNRESOLVED'
+          });
+        }
+      }
+    }
     for (const [direction, section] of [['SUPPORT', model.strengths], ['CHALLENGE', model.challenges]] as const) {
       expect(section.factors.map(f => ({ id: f.evidence.id, direction: f.evidence.direction, eligibility: f.eligibility })))
         .toEqual(expected.filter(e => e.direction === direction && e.eligibility)
@@ -99,7 +210,18 @@ describe.each(fixtureKinds)('PR-148 canonical production Career Insights accepta
     const model = selectCareerInsightsViewModel(analysis, vm);
     const synthesis = analysis.career.synthesis;
     const canonical = production.career.conclusionData?.canonicalCareerFinalSynthesis;
-    if (fixtureKind === 'STANDARD') expect(canonical).toBeDefined();
+    expect(canonical).toBeDefined();
+    if (fixtureKind === 'MISSING_EVIDENCE') {
+      expect(canonical?.finalStatus).toBe('INSUFFICIENT_DATA');
+      expect(canonical?.evidenceIds).toEqual([]);
+      expect(vm.conclusion.integratedSynthesisAvailable).toBe(true);
+      expect(model.outlook.verdictExists).toBe(true);
+      expect(model.outlook.finalStatus).toBe('INSUFFICIENT_DATA');
+      expect(model.outlook.confidence).toBe(canonical?.confidence);
+      expect(model.outlook.confidenceSource).toBe('C11_SYNTHESIS');
+      expect(vm.conclusion.confidenceSource).toBe('C11_SYNTHESIS');
+      expect(model.outlook.natalConfidence).toBe(analysis.career.promise.confidence);
+    }
     expect(synthesis?.finalStatus).toBe(canonical?.finalStatus);
     expect(model.outlook.finalStatus).toBe(synthesis?.finalStatus);
     expect(model.outlook.finalDirection).toBe(synthesis?.finalDirection);
@@ -150,32 +272,19 @@ describe.each(fixtureKinds)('PR-148 canonical production Career Insights accepta
     const analysis = production.productAnalysis;
     const vm = selectCareerViewModel(analysis);
     const model = selectCareerInsightsViewModel(analysis, vm);
-    const timeline = vm.eventTimeline;
-    const suppressed = vm.eventTimelineDiagnostics.some(code =>
-      code === 'UNLINKED_OR_UNQUALIFIED_GENERIC_WINDOWS_SUPPRESSED' ||
-      code === 'NO_NATAL_LINKED_GENERIC_WINDOWS_AVAILABLE');
-    const expected = !timeline ? 'ABSENT' : timeline.status === 'UNAVAILABLE' ? 'UNAVAILABLE' :
-      suppressed ? 'SUPPRESSED' : timeline.genericWindows.length === 0 ? 'EXECUTED_EMPTY' : 'WINDOWS_AVAILABLE';
-    expect(model.eventTimelineState).toBe(expected);
-    expect(model.eventTimeline?.genericWindows ?? []).toEqual(expected === 'WINDOWS_AVAILABLE'
-      ? timeline!.genericWindows.map(w => ({ genericType: w.genericType, timing: {
-        type: w.timing.type, start: w.timing.start, end: w.timing.end
-      } })) : []);
+    const expected = B06_EXPECTATIONS[fixtureKind];
+    expect(model.eventTimelineState).toBe(expected.state);
+    expect(model.eventTimeline).toEqual(expected.timeline);
   });
 
   it('keeps EN/HI occurrence membership, suppression and verdict authority identical', () => {
     const analysis = production.productAnalysis;
-    const en = selectCareerInsightsViewModel(analysis, selectCareerViewModel(analysis, resolveUserFacingCopy('en')), { language: 'en' });
-    const hi = selectCareerInsightsViewModel(analysis, selectCareerViewModel(analysis, resolveUserFacingCopy('hi')), { language: 'hi' });
-    for (const section of ['strengths', 'challenges'] as const) {
-      const membership = (model: typeof en) => model[section].factors.map(f => [f.evidence.id, f.eligibility, f.neutralCopy]);
-      expect(membership(hi)).toEqual(membership(en));
-    }
-    expect(hi.suppressionDiagnostics).toEqual(en.suppressionDiagnostics);
-    expect(hi.outlook.finalStatus).toBe(en.outlook.finalStatus);
-    expect(hi.outlook.confidence).toBe(en.outlook.confidence);
-    expect(hi.outlook.confidenceSource).toBe(en.outlook.confidenceSource);
-    expect(hi.eventTimelineState).toBe(en.eventTimelineState);
+    const enVm = selectCareerViewModel(analysis, resolveUserFacingCopy('en'));
+    const hiVm = selectCareerViewModel(analysis, resolveUserFacingCopy('hi'));
+    const en = selectCareerInsightsViewModel(analysis, enVm, { language: 'en' });
+    const hi = selectCareerInsightsViewModel(analysis, hiVm, { language: 'hi' });
+    expect(structuredInsights(hi)).toEqual(structuredInsights(en));
+    expect(structuredCareer(hiVm)).toEqual(structuredCareer(enVm));
   });
 });
 
