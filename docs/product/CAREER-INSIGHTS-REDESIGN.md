@@ -329,6 +329,20 @@ Use career.ui.insights namespace in resources.ts, EN and HI parity. Proposed bas
 
 Reuse §5.1/§5.2 existing bilingual keys for source-specific empty and verdict copy. Every displayed native token (directions, strengths, qualification, planet, family, pathway verdict, effects, condition, window type, transit) must have an existing verified bilingual lookup or new bilingual key in PR-133; unknown values use neutral localized unavailable copy. Dynamic narrative without bilingual support is a gap, not permission to render English in Hindi. Dates use locale-aware formatting with unchanged instants. No hard-coded English in JSX, including aria-label, empty messages and navigation announcements.
 
+## 7.1 Copy-safety audit (implemented boundary)
+
+Every string rendered by `CareerInsights` was audited. Resolution paths:
+
+| Rendered source | Resolution |
+|---|---|
+| Verdict, assessment labels, section headings, empty/limitation/navigation copy | Verified bilingual `career.insights.*` / `career.ui.*` keys (EN+HI parity) |
+| Enum-valued fields (finalStatus, finalDirection, finalStrength, confidence, promiseStrength, d10 relationship, expression qualification, profession family/status/d10Status, pathway verdict/status/mode status, productAvailability, productDirection, activationEffect, transitEffect, careerActivationState, careerConditionAssessment, dasha level, generic window type, window timing type, risk assessment, P4 limitation codes) | `enumLabel()` allowlist families; unrecognized or missing values render neutral `insights.valueUnavailable`, never the raw token |
+| `candidateId`, `expressionId`, `ruleId`, evidence occurrence IDs, ranking scores, diagnostics, `technical.*` | Never rendered; `candidateId`/`expressionId` are React keys and ranking-match identity only |
+| `natalHeadline`, `p4Summary`, `p4Explanation`, `d10.statement`, `pathways.statement`, `expression.primaryStyle`/`leadershipPotential`/`secondaryTraits`, `manifestations`, period `statement`, transit `statement` | Producer narrative gated by `isPresentationSafeText` (rejects UPPER_SNAKE enum tokens); unsafe text is dropped, not translated |
+| `evidence.title` / `evidence.explanation` | Approved user-facing prose: produced by `buildUserFacingEvidence` under the resolved bilingual `UserFacingCopyProvider` (titles are derived from structured fields, never raw `ProductEvidence.title`) |
+| `expression.primaryStyle`/`leadershipPotential`/`secondaryTraits` residual prose | Approved user-facing prose (C8 capacity level + actionable takeaways); bilingual narrative remains a documented gap per §7 — structured labels are used wherever an enum exists |
+| ISO period/window dates | Formatted as supplied instants; not copy |
+
 ## 8. PR-133 acceptance
 
 - Review and approve this proposed contract and four display literals before coding. Implement pure selector and five-section skeleton with shared card/status/empty/limitation components. No changes to domain, existing selectors, or canonical DTOs.

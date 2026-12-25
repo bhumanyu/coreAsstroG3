@@ -706,6 +706,12 @@ export const ENUM_LABEL_KEYS = {
     PARTIAL: 'careerConditionAssessment.PARTIAL',
     UNAVAILABLE: 'careerConditionAssessment.UNAVAILABLE'
   } satisfies Record<'FULL' | 'PARTIAL' | 'UNAVAILABLE', string>,
+  careerActivationState: {
+    ACTIVE: 'careerActivationState.ACTIVE',
+    PARTIALLY_ACTIVE: 'careerActivationState.PARTIALLY_ACTIVE',
+    INACTIVE: 'careerActivationState.INACTIVE',
+    UNKNOWN: 'careerActivationState.UNKNOWN'
+  } satisfies Record<'ACTIVE' | 'PARTIALLY_ACTIVE' | 'INACTIVE' | 'UNKNOWN', string>,
   careerWindowTimingType: {
     DASHA_PERIOD_WINDOW: 'careerWindowTimingType.DASHA_PERIOD_WINDOW',
     UNTIMED: 'careerWindowTimingType.UNTIMED'
