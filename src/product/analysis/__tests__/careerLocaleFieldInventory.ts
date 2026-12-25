@@ -529,9 +529,11 @@ const DROP = Symbol('locale-parity-drop');
 /**
  * Stable stand-in for an excluded array element. Dropped leaves keep their
  * position so array length, membership and ordering stay comparable across
- * locales; a real excluded value can never equal the sentinel.
+ * locales; a real excluded value is always a string (or a nested structure of
+ * them), and a string can never `toEqual` a frozen object, so collision is
+ * structurally impossible.
  */
-export const LOCALE_EXCLUDED_SENTINEL = '__LOCALE_EXCLUDED__';
+export const LOCALE_EXCLUDED_SENTINEL = Object.freeze({ __localeExcluded: true });
 
 function projectValue(
   value: unknown,

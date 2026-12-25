@@ -133,4 +133,40 @@ describe('locale parity projection array membership', () => {
     expect(projected.items).toEqual([LOCALE_EXCLUDED_SENTINEL, LOCALE_EXCLUDED_SENTINEL]);
     expect(projected.kept).toEqual(['k1', 'k2']);
   });
+
+  it('keeps object-array element identity when a structured leaf differs', () => {
+    const objectInventory: Readonly<Record<string, LocaleFieldClassification>> = {
+      'factors[].id': 'STRUCTURED',
+      'factors[].title': 'LOCALIZED'
+    };
+    const first = projectForLocaleParity(
+      { factors: [{ id: 'a', title: 'alpha' }] },
+      objectInventory,
+      NO_PRODUCER_TEXT_PARITY
+    );
+    const second = projectForLocaleParity(
+      { factors: [{ id: 'b', title: 'beta' }] },
+      objectInventory,
+      NO_PRODUCER_TEXT_PARITY
+    );
+    expect(first).not.toEqual(second);
+  });
+
+  it('treats object-array elements with same structured leaves but different localized leaves equal', () => {
+    const objectInventory: Readonly<Record<string, LocaleFieldClassification>> = {
+      'factors[].id': 'STRUCTURED',
+      'factors[].title': 'LOCALIZED'
+    };
+    const first = projectForLocaleParity(
+      { factors: [{ id: 'a', title: 'alpha' }] },
+      objectInventory,
+      NO_PRODUCER_TEXT_PARITY
+    );
+    const second = projectForLocaleParity(
+      { factors: [{ id: 'a', title: 'beta' }] },
+      objectInventory,
+      NO_PRODUCER_TEXT_PARITY
+    );
+    expect(first).toEqual(second);
+  });
 });
