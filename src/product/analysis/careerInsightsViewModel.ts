@@ -8,7 +8,7 @@ import type {
 
 export type CareerInsightEligibility = 'DISPLAYABLE' | 'PARTIAL' | 'SUPPRESSED';
 export interface CareerInsightFactor {
-  readonly evidence: CareerEvidenceViewModel;
+  readonly evidence: Pick<CareerEvidenceViewModel, 'id' | 'direction'> & { readonly title: CareerInsightNarrative; readonly explanation: CareerInsightNarrative };
   readonly eligibility: Exclude<CareerInsightEligibility, 'SUPPRESSED'>;
 }
 
@@ -233,14 +233,14 @@ const SUPPORTED_NARRATIVE_LOCALES: ReadonlySet<string> = new Set(['en', 'hi']);
  */
 function isLocaleAvailableNarrative(text: string, language: string): boolean {
   const base = language.trim().toLowerCase().split(/[-_]/, 1)[0];
-  if (base === 'hi') return containsDevanagari(text);
+  if (base === 'hi') return containsDevanagari(text) && !/[A-Za-z]/.test(text);
   if (SUPPORTED_NARRATIVE_LOCALES.has(base)) return true;
   // Unsupported locale: fall back to the English-safe path. The resolved UI
   // language has no verified narrative locale, so availability is decided by
   // the same rule as 'en'. Components must not treat this as proof of
   // localization — `localeAvailable` only means "safe to render the producer
   // narrative", which is English regardless of the UI locale.
-  return true;
+  return false;
 }
 
 export interface CareerInsightsViewModel {
@@ -265,6 +265,8 @@ export interface CareerInsightsViewModel {
     readonly p4Explanation?: CareerInsightNarrative;
     readonly p4Limitations: readonly NonNullable<CareerViewModel['integratedInterpretation']>['limitations'][number]['code'][];
     readonly coverageComplete: boolean;
+    readonly p4Explainable: boolean;
+    readonly p4SourcesSufficient: boolean;
   };
   readonly strengths: {
     readonly factors: readonly CareerInsightFactor[];
@@ -279,7 +281,6 @@ export interface CareerInsightsViewModel {
   readonly expression: CareerInsightExpression;
   readonly d10: CareerInsightD10;
   readonly profession: {
-    readonly available: boolean;
     readonly status: CareerViewModel['profession']['status'];
     readonly d10Status: string;
     readonly rankingStatus: CareerViewModel['profession']['ranking']['status'];
@@ -288,10 +289,20 @@ export interface CareerInsightsViewModel {
   readonly pathways?: CareerInsightPathways;
   readonly dasha: CareerInsightDasha;
   readonly transit: CareerInsightTransit;
-  readonly axes?: CareerViewModel['analyticalAxes'];
-  readonly eventTimeline?: CareerViewModel['eventTimeline'];
-  /** Internal B06 diagnostics used only to select neutral empty states. */
-  readonly eventTimelineDiagnostics: readonly string[];
+  readonly axes?: Readonly<{
+    timing: Readonly<{
+      status: NonNullable<CareerViewModel['analyticalAxes']>['timing']['status'];
+      result?: Readonly<{ candidateWindows: readonly Pick<
+        NonNullable<NonNullable<CareerViewModel['analyticalAxes']>['timing']['result']>['candidateWindows'][number],
+        'level' | 'planet' | 'dated' | 'start' | 'end' | 'direction' | 'effect'
+      >[] }>;
+    }>;
+  }>;
+  readonly eventTimeline?: Readonly<{
+    status: NonNullable<CareerViewModel['eventTimeline']>['status'];
+    genericWindows: readonly Pick<NonNullable<CareerViewModel['eventTimeline']>['genericWindows'][number], 'genericType' | 'timing'>[];
+  }>;
+  readonly eventsSuppressed: boolean;
   /** Internal only; never rendered, counted or otherwise surfaced. */
   readonly suppressionDiagnostics: readonly CareerInsightSuppressionDiagnostic[];
 }
@@ -333,7 +344,7 @@ export function selectCareerInsightsViewModel(
     isPresentationSafeText(value)
       ? { text: value, localeAvailable: isLocaleAvailableNarrative(value, language) }
       : undefined;
-  const conflicted = new Set(source.evidenceDiagnostics.map(item => item.evidenceId));
+  const conflicted = new Set(source.evidenceDiagnostics.filter(item => item.code === 'CAREER_EVIDENCE_IDENTITY_CONFLICT').map(item => item.evidenceId));
   const periodsByEvidence = new Map<string, CareerViewModel['dasha']['periods'][number][]>();
   for (const period of source.dasha.periods) {
     for (const id of period.evidenceIds) {
@@ -389,7 +400,23 @@ export function selectCareerInsightsViewModel(
       else challengeSuppressed = true;
       continue;
     }
-    const factor: CareerInsightFactor = { evidence, eligibility };
+    const safeFactorText = (value: string): CareerInsightNarrative => {
+      const narrative = narrativeText(value);
+      // Never display participant-specific adverse prose without verified linkage.
+      if (evidence.direction === 'CHALLENGE' || eligibility === 'PARTIAL') {
+        return { text: '', localeAvailable: false };
+      }
+      return narrative ?? { text: '', localeAvailable: false };
+    };
+    const factor: CareerInsightFactor = {
+      evidence: {
+        id: evidence.id,
+        direction: evidence.direction,
+        title: safeFactorText(evidence.title),
+        explanation: safeFactorText(evidence.explanation)
+      },
+      eligibility
+    };
     if (evidence.direction === 'SUPPORT') visible.support.push(factor);
     else visible.challenge.push(factor);
   }
@@ -493,11 +520,13 @@ export function selectCareerInsightsViewModel(
       natalStrength: career.promise.strength,
       natalConfidence: career.promise.confidence,
       ...(natalHeadline ? { natalHeadline } : {}),
-      p4Available: Boolean(p4 && (p4.availability === 'AVAILABLE' || p4.availability === 'PARTIAL')),
+      p4Available: source.interpretationStates.p4Explainable && Boolean(p4 && (p4.availability === 'AVAILABLE' || p4.availability === 'PARTIAL')),
       ...(p4Summary ? { p4Summary } : {}),
       ...(p4Explanation ? { p4Explanation } : {}),
       p4Limitations: (p4?.limitations ?? []).map(limitation => limitation.code),
-      coverageComplete: source.interpretationStates.coverageComplete
+      coverageComplete: source.interpretationStates.coverageComplete,
+      p4Explainable: source.interpretationStates.p4Explainable,
+      p4SourcesSufficient: source.interpretationStates.p4SourcesSufficient
     },
     strengths: { factors: visible.support, hasSuppressedFactors: supportSuppressed },
     challenges: { factors: visible.challenge, hasSuppressedFactors: challengeSuppressed },
@@ -508,7 +537,6 @@ export function selectCareerInsightsViewModel(
     expression,
     d10,
     profession: {
-      available: source.profession.available,
       status: source.profession.status,
       d10Status: source.profession.d10Status,
       rankingStatus: ranking.status,
@@ -527,9 +555,26 @@ export function selectCareerInsightsViewModel(
       : {}),
     dasha,
     transit,
-    axes: source.analyticalAxes,
-    eventTimeline: source.eventTimeline,
-    eventTimelineDiagnostics: source.eventTimelineDiagnostics,
+    axes: source.analyticalAxes ? {
+      timing: {
+        status: source.analyticalAxes.timing.status,
+        result: source.analyticalAxes.timing.result ? {
+          candidateWindows: source.analyticalAxes.timing.result.candidateWindows.map(w => ({
+            level: w.level, planet: w.planet, dated: w.dated,
+            start: w.start, end: w.end, direction: w.direction, effect: w.effect
+          }))
+        } : undefined
+      }
+    } : undefined,
+    eventTimeline: source.eventTimeline ? {
+      status: source.eventTimeline.status,
+      genericWindows: isB06SuppressedWindows(source.eventTimelineDiagnostics) ? [] :
+        source.eventTimeline.genericWindows.map(w => ({
+          genericType: w.genericType,
+          timing: { type: w.timing.type, start: w.timing.start, end: w.timing.end }
+        }))
+    } : undefined,
+    eventsSuppressed: isB06SuppressedWindows(source.eventTimelineDiagnostics),
     suppressionDiagnostics: Object.freeze(suppressionDiagnostics)
   });
 }
