@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import i18n from '../../i18n/i18n';
 import { CareerInsights } from './CareerInsights';
 import { selectCareerViewModel } from '../../product/analysis/careerViewModel';
@@ -10,7 +10,8 @@ import { createProductAnalysis } from '../../product/analysis/__tests__/testHelp
 import {
   makePhase5bAnalyticalAxes,
   makePhase5bEmptyPathway,
-  makePhase5bUnavailableEventTimeline
+  makePhase5bUnavailableEventTimeline,
+  makePhase5bP4Interpretation
 } from '../../product/analysis/__tests__/careerPhase5bFixture';
 import type {
   ProductAnalysis,
@@ -439,5 +440,130 @@ describe('CareerInsights copy safety', () => {
     ]) {
       expect(text).not.toContain(token);
     }
+  });
+});
+
+
+describe('PR-139 follow-up: factor copy and adverse naming', () => {
+  it('renders ordinary displayable challenge narrative without an unavailable placeholder', async () => {
+    await i18n.changeLanguage('en');
+    renderInsights(withCareer({
+      evidence: [{
+        ...evidence('ordinary-challenge', 'C4_STRUCTURAL_REASONING', 'CHALLENGE'),
+        planet: 'Saturn',
+        statement: 'Saturn forms a challenging relationship with the tenth house.'
+      }]
+    }));
+    expect(screen.getByText('Saturn forms a challenging relationship with the tenth house.')).toBeInTheDocument();
+    expect(screen.queryByText('Challenging finding')).not.toBeInTheDocument();
+  });
+
+  it.each(['en', 'hi'])('renders localized neutral copy for a partial adverse finding under %s', async language => {
+    await i18n.changeLanguage(language);
+    const base = createProductAnalysis();
+    const item = {
+      ...evidence('partial-adverse', 'C9_DASHA', 'CHALLENGE'),
+      planet: 'Jupiter',
+      statement: 'Jupiter is weak.'
+    };
+    renderInsights(withCareer({
+      evidence: [item],
+      activation: {
+        ...base.career.activation,
+        dasha: {
+          ...base.career.activation.dasha,
+          periods: [{
+            level: 'MD',
+            planet: 'Jupiter',
+            role: 'PRIMARY',
+            direction: 'CHALLENGE',
+            effect: 'CHALLENGES',
+            evidenceIds: [item.id],
+            conditionAssessment: 'PARTIAL',
+            reason: { code: 'CONDITION_CHALLENGES', planet: 'Jupiter', condition: 'WEAK' }
+          }]
+        }
+      }
+    }), language);
+    const neutral = screen.getByRole('heading', {
+      name: language === 'hi' ? 'चुनौती संबंधी निष्कर्ष' : 'Challenging finding'
+    });
+    expect(neutral).toBeInTheDocument();
+    expect(neutral.closest('li')).not.toHaveTextContent(language === 'hi' ? 'अनुपलब्ध' : 'Unavailable');
+    expect(neutral.closest('li')).not.toHaveTextContent(/Jupiter|गुरु|बृहस्पति|weak/i);
+    expect(screen.queryByText('Jupiter is weak.')).not.toBeInTheDocument();
+    expect(screen.getByText(language === 'hi'
+      ? 'यह निष्कर्ष आंशिक आकलन पर आधारित है; इसे सावधानी से समझें।'
+      : 'This finding is based on a partial assessment and should be read cautiously.')).toBeInTheDocument();
+  });
+
+  it('keeps English-only factor explanations out of Hindi while allowing mixed-script Hindi', async () => {
+    await i18n.changeLanguage('hi');
+    renderInsights(withCareer({
+      evidence: [
+        { ...evidence('english-factor', 'C4_STRUCTURAL_REASONING'), statement: 'English only structural finding.' },
+        { ...evidence('hindi-factor', 'C4_STRUCTURAL_REASONING'), statement: 'करियर में leadership के संकेत।' }
+      ]
+    }), 'hi');
+    expect(screen.queryByText('English only structural finding.')).not.toBeInTheDocument();
+    expect(screen.getByText('करियर में leadership के संकेत।')).toBeInTheDocument();
+  });
+});
+
+describe('PR-139 follow-up: P4 explanation and C11 headline stay separate', () => {
+  const matrix = (['AVAILABLE', 'PARTIAL', 'UNAVAILABLE', 'INSUFFICIENT'] as const).flatMap(availability =>
+    [false, true].flatMap(p4Explainable =>
+      [false, true].flatMap(p4SourcesSufficient =>
+        [false, true].map(verdictExists => ({ availability, p4Explainable, p4SourcesSufficient, verdictExists }))
+      )
+    )
+  );
+  it.each(matrix)('keeps the verdict headline unchanged: $availability $p4Explainable $p4SourcesSufficient $verdictExists', async ({
+    availability, p4Explainable, p4SourcesSufficient, verdictExists
+  }) => {
+    await i18n.changeLanguage('en');
+    const base = createProductAnalysis();
+    const analysis = withCareer({
+      synthesis: verdictExists ? base.career.synthesis : undefined,
+      integratedInterpretation: makePhase5bP4Interpretation({
+        availability,
+        headline: 'P4 headline sentinel',
+        summary: 'P4 summary sentinel',
+        overallExplanation: 'P4 explanation sentinel',
+        sourcePresent: { c11: true, c8: true, c9: true, c10: true, transit: p4SourcesSufficient }
+      })
+    });
+    const vm = selectCareerViewModel(analysis, resolveUserFacingCopy('en'));
+    const model = selectCareerInsightsViewModel(analysis, {
+      ...vm,
+      interpretationStates: { ...vm.interpretationStates, p4Explainable, p4SourcesSufficient }
+    }, { language: 'en' });
+    render(<CareerInsights model={model} onOpenDetailedAnalysis={() => undefined} onOpenTechnicalEvidence={() => undefined} />);
+    const outlook = screen.getByRole('heading', { name: 'Your Career Outlook' }).closest('section');
+    expect(outlook).not.toBeNull();
+    expect(within(outlook!).getByText(verdictExists ? 'Supported' : 'Career outlook is not yet established', { exact: true })).toBeInTheDocument();
+    expect(within(outlook!).queryByText(verdictExists ? 'Career outlook is not yet established' : 'Supported', { exact: true })).not.toBeInTheDocument();
+    expect(screen.queryByText('P4 headline sentinel')).not.toBeInTheDocument();
+    const canExplain = p4Explainable && (availability === 'AVAILABLE' || availability === 'PARTIAL');
+    const explanation = screen.queryByText('P4 explanation sentinel');
+    const sourceLimitation = screen.queryByText('The explanation has incomplete source coverage. This does not change the integrated verdict.');
+    if (canExplain) expect(explanation).toBeInTheDocument();
+    else expect(explanation).not.toBeInTheDocument();
+    if (canExplain && !p4SourcesSufficient) expect(sourceLimitation).toBeInTheDocument();
+    else expect(sourceLimitation).not.toBeInTheDocument();
+  });
+});
+
+describe('PR-139 follow-up: B06 state precedence in the panel', () => {
+  it('prefers unavailable copy when the source is unavailable and also carries suppression diagnostics', async () => {
+    await i18n.changeLanguage('en');
+    renderInsights(withCareer({
+      eventTimeline: {
+        ...makePhase5bUnavailableEventTimeline(),
+        diagnostics: ['UNLINKED_OR_UNQUALIFIED_GENERIC_WINDOWS_SUPPRESSED']
+      }
+    }));
+    expect(screen.getByText('Generic event windows are unavailable.')).toBeInTheDocument();
+    expect(screen.queryByText(/candidate windows were withheld/)).not.toBeInTheDocument();
   });
 });
