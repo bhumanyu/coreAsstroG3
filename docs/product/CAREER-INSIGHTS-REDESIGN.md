@@ -82,6 +82,30 @@ For C9 period-condition findings with direction CHALLENGE, verified structured l
 
 Consume VM.evidence and VM.evidenceDiagnostics directly. CareerViewModel owns first-wins occurrence deduplication; the Insights selector performs no deduplication whatsoever. Match identity-conflict diagnostics by evidenceId only (equal to VM.evidence item.id), never rule, semantic identity, planet or title. A conflict suppresses the surviving occurrence as well. Distinct occurrence IDs remain distinct even when semantic identity is shared. SUPPORT and CHALLENGE route to their respective sections; MIXED, NEUTRAL and unknown directions must not be split or recast as strengths or challenges. Mixed findings remain available in Detailed Analysis. B01 risk is a separate aggregate assessment, not an additional adverse occurrence: do not repeat a linked adverse evidence finding as a second card or add its count to evidence counts. Keep the aggregate risk label distinct and do not derive new risk from filtered findings.
 
+
+### Career evidence identity-conflict diagnostic contract
+
+`CAREER_EVIDENCE_IDENTITY_CONFLICT` identifies a specific
+`ProductEvidence` occurrence.
+
+The diagnostic carries the occurrence reference in the structured
+`ProductWarning.evidenceId` field. `ProductWarning.message` is descriptive
+copy and must never be parsed as an occurrence identifier.
+
+The mapper may retain the original evidence record for technical inspection
+while rejecting a conflicting projected record and its unauthorized period
+membership.
+
+The CareerViewModel normalizes mapper-originated and pre-dedup identity
+diagnostics into `CareerEvidenceDiagnostic` records.
+
+Career Insights suppresses the exact occurrence identified by the diagnostic.
+Suppression is independent of warning severity. Missing or malformed
+occurrence identity cannot authorize suppression of another occurrence.
+
+Diagnostic identity is internal technical metadata and must not be rendered
+as ordinary-user copy.
+
 ## 3. Proposed TypeScript contract
 
 All properties readonly. Source-native types are referenced rather than redefined. Undefined means not supplied, never negative. The four-value assessment is a display availability/completeness summary only; it does not replace a result. Copy keys are resolved by components. Internal source tokens are never rendered directly.
