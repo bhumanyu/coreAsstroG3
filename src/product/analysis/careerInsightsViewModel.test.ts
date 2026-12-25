@@ -972,3 +972,92 @@ describe('PR-139 follow-up: P4 flags qualify explanation only', () => {
     expect(model.outlook.p4Explanation).toBeUndefined();
   });
 });
+
+
+describe('PR-143 exact occurrence identity regressions', () => {
+  it('does not suppress another occurrence sharing rule, planet, prose or an ID prefix', () => {
+    const common = {
+      ...evidence('occurrence', 'C4_STRUCTURAL_REASONING'),
+      ruleId: 'RULE_SHARED',
+      planet: 'Jupiter',
+      statement: 'A structural relationship supports career development.'
+    };
+    const analysis = analysisWith([
+      common, { ...common, direction: 'CHALLENGE' },
+      { ...common, id: 'occurrence-extra' },
+      { ...common, id: 'other-occurrence' }
+    ]);
+    const model = insights(analysis);
+    expect(model.strengths.factors.map(f => f.evidence.id)).toEqual(['occurrence-extra', 'other-occurrence']);
+    expect(model.challenges.factors).toEqual([]);
+    expect(model.suppressionDiagnostics).toEqual([{ evidenceId: 'occurrence', reason: 'IDENTITY_CONFLICT' }]);
+  });
+
+  it('does not deduplicate the supplied VM a second time', () => {
+    const analysis = analysisWith([evidence('exact', 'C4_STRUCTURAL_REASONING')]);
+    const vm = selectCareerViewModel(analysis);
+    // Deliberately exercise the input boundary; CareerViewModel owns dedup.
+    const model = selectCareerInsightsViewModel(analysis, { ...vm, evidence: [...vm.evidence, ...vm.evidence] });
+    expect(model.strengths.factors.map(f => f.evidence.id)).toEqual(['exact', 'exact']);
+  });
+
+  it('requires exact C9 occurrence linkage rather than a prefix or a shared planet', () => {
+    const analysis = analysisWith([
+      { ...evidence('c9-occurrence', 'C9_DASHA', 'CHALLENGE'), planet: 'Jupiter' },
+      { ...evidence('c9-occurrence-extra', 'C9_DASHA', 'CHALLENGE'), planet: 'Jupiter' }
+    ], [{
+      ...period('MD', ['c9-occurrence-extra'], 'FULL'),
+      reason: { code: 'CONDITION_CHALLENGES', planet: 'Jupiter', condition: 'AFFLICTED' }
+    }]);
+    const model = insights(analysis);
+    expect(model.challenges.factors.map(f => f.evidence.id)).toEqual(['c9-occurrence-extra']);
+    expect(model.suppressionDiagnostics).toEqual([{ evidenceId: 'c9-occurrence', reason: 'LINKAGE_UNRESOLVED' }]);
+  });
+
+  it('prioritizes an exact identity conflict over a linked partial assessment', () => {
+    const item = evidence('c9-conflict', 'C9_DASHA', 'CHALLENGE');
+    const model = insights(analysisWith([item, { ...item, role: 'SUPPORTING' }], [
+      period('MD', [item.id], 'PARTIAL')
+    ]));
+    expect(model.challenges.factors).toEqual([]);
+    expect(model.suppressionDiagnostics).toEqual([{ evidenceId: item.id, reason: 'IDENTITY_CONFLICT' }]);
+  });
+});
+
+describe('PR-143 independent adverse naming predicate cross-product', () => {
+  const cases = [false, true].flatMap(linkage =>
+    ['FULL', 'PARTIAL', 'UNAVAILABLE', undefined, 'malformed'].flatMap(assessment =>
+      ['WEAK', 'AFFLICTED', 'STRONG', 'NEUTRAL', undefined, 'malformed'].map(condition => ({
+        linkage, assessment, condition
+      }))
+    )
+  );
+  it.each(cases)('requires all three conditions: $linkage $assessment $condition', ({ linkage, assessment, condition }) => {
+    expect(evaluateParticipantAdverseNaming(linkage, assessment, condition)).toBe(
+      linkage === true && assessment === 'FULL' && (condition === 'WEAK' || condition === 'AFFLICTED')
+    );
+  });
+});
+
+describe('PR-143 P4 cannot fill missing C11 confidence', () => {
+  it.each([false, true])('preserves confidence absence with C11 verdict present=%s and fully explainable P4', verdictExists => {
+    const base = createProductAnalysis();
+    const analysis = createProductAnalysis({
+      career: {
+        ...base.career,
+        synthesis: { ...base.career.synthesis, finalStatus: verdictExists ? base.career.synthesis?.finalStatus : undefined, confidence: undefined },
+        integratedInterpretation: makePhase5bP4Interpretation({
+          availability: 'AVAILABLE',
+          sourcePresent: { c11: true, c8: true, c9: true, c10: true, transit: true }
+        })
+      }
+    });
+    const model = insights(analysis);
+    expect(model.outlook.verdictExists).toBe(verdictExists);
+    expect(model.outlook.confidenceSource).toBe('UNAVAILABLE');
+    expect(model.outlook.confidence).toBeUndefined();
+    expect(model.outlook.p4Explainable).toBe(true);
+    expect(model.outlook.p4SourcesSufficient).toBe(true);
+    expect(model.outlook.natalConfidence).toBe(base.career.promise.confidence);
+  });
+});
