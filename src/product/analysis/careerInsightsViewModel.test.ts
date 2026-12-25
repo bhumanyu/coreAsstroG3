@@ -3,14 +3,16 @@ import {
   selectCareerInsightsViewModel,
   classifyEvidenceFamily,
   isB06SuppressedWindows,
-  isPresentationSafeText
+  isPresentationSafeText,
+  evaluateParticipantAdverseNaming
 } from './careerInsightsViewModel';
 import { selectCareerViewModel } from './careerViewModel';
 import { createProductAnalysis } from './__tests__/testHelpers';
-import { makePhase5bAnalyticalAxes, makePhase5bProfession } from './__tests__/careerPhase5bFixture';
+import { makePhase5bAnalyticalAxes, makePhase5bProfession, makePhase5bP4Interpretation, makePhase5bUnavailableEventTimeline } from './__tests__/careerPhase5bFixture';
 import type {
   ProductAnalysis,
   ProductCareerProfessionRanking,
+  ProductCareerEventTimeline,
   ProductDashaPeriod,
   ProductEvidence
 } from './productAnalysisTypes';
@@ -632,28 +634,25 @@ describe('selectCareerInsightsViewModel narrative locale gate', () => {
     expect(model.outlook.natalHeadline?.localeAvailable).toBe(false);
   });
 
-  it('falls back to the English-safe path for unsupported locales', () => {
-    // 'fr' has no narrative-locale policy: presentation-safe producer
-    // narrative (English) is treated as locale-available exactly as under
-    // 'en'. This is the documented SUPPORTED_NARRATIVE_LOCALES fallback, not
-    // an accident of an else branch — extending it requires a policy change.
-    const model = insightsInLanguage(createProductAnalysis(), 'fr');
-    expect(model.outlook.natalHeadline?.localeAvailable).toBe(true);
-    expect(model.d10.statement?.localeAvailable).toBe(true);
-    expect(model.transit.statement?.localeAvailable).toBe(true);
+  it.each(['fr', 'fr-FR', 'es'])('fails closed for unsupported narrative locale %s', language => {
+    const model = insightsInLanguage(createProductAnalysis(), language);
+    expect(model.outlook.natalHeadline?.localeAvailable).toBe(false);
+    expect(model.d10.statement?.localeAvailable).toBe(false);
+    expect(model.transit.statement?.localeAvailable).toBe(false);
   });
 
-  it('does not apply the Devanagari requirement to unsupported locales', () => {
+  it('allows mixed-script Hindi under the documented script heuristic', () => {
     const base = createProductAnalysis();
     const analysis = createProductAnalysis({
       career: {
         ...base.career,
-        promise: { ...base.career.promise, headline: 'Career signal is strong.' }
+        promise: { ...base.career.promise, headline: 'करियर में leadership के संकेत' }
       }
     });
-
-    const model = insightsInLanguage(analysis, 'fr-FR');
-    expect(model.outlook.natalHeadline?.localeAvailable).toBe(true);
+    expect(insightsInLanguage(analysis, 'hi').outlook.natalHeadline).toEqual({
+      text: 'करियर में leadership के संकेत',
+      localeAvailable: true
+    });
   });
 });
 
@@ -676,5 +675,234 @@ describe('selectCareerInsightsViewModel DTO narrowing', () => {
     expect(Object.keys(model.d10).sort()).toEqual(
       model.d10.statement ? ['relationship', 'statement'] : ['relationship']
     );
+  });
+});
+
+
+describe('PR-139 follow-up: adverse naming is independent of eligibility', () => {
+  it.each([
+    [true, 'FULL', 'WEAK', true],
+    [true, 'FULL', 'AFFLICTED', true],
+    [true, 'FULL', 'STRONG', false],
+    [true, 'FULL', 'NEUTRAL', false],
+    [true, 'PARTIAL', 'WEAK', false],
+    [true, 'PARTIAL', 'AFFLICTED', false],
+    [true, 'UNAVAILABLE', 'WEAK', false],
+    [true, undefined, 'WEAK', false],
+    [true, 'malformed', 'WEAK', false],
+    [true, 'FULL', undefined, false],
+    [true, 'FULL', 'malformed', false],
+    [false, 'FULL', 'WEAK', false],
+    [false, 'FULL', 'AFFLICTED', false]
+  ] as const)('permits naming for linkage=%s assessment=%s condition=%s: %s',
+    (linkage, assessment, condition, expected) => {
+      expect(evaluateParticipantAdverseNaming(linkage, assessment, condition)).toBe(expected);
+    });
+
+  it('retains ordinary DISPLAYABLE challenge narrative rather than blanking the whole direction', () => {
+    const item = {
+      ...evidence('ordinary-challenge', 'C4_STRUCTURAL_REASONING', 'CHALLENGE'),
+      statement: 'The tenth-house relationship challenges career development.'
+    };
+    const factor = insights(analysisWith([item])).challenges.factors[0];
+    expect(factor.eligibility).toBe('DISPLAYABLE');
+    expect(factor.neutralCopy).toBe(false);
+    expect(factor.evidence.explanation).toEqual({ text: item.statement, localeAvailable: true });
+  });
+
+  it('retains an ordinary structural challenge that mentions a planet without asserting an adverse condition', () => {
+    const item = {
+      ...evidence('structural-challenge', 'C4_STRUCTURAL_REASONING', 'CHALLENGE'),
+      planet: 'Saturn',
+      statement: 'Saturn forms a challenging relationship with the tenth house.'
+    };
+    const factor = insights(analysisWith([item])).challenges.factors[0];
+    expect(factor.neutralCopy).toBe(false);
+    expect(factor.evidence.explanation.text).toBe(item.statement);
+  });
+
+  it('does not treat ordinary missing assessment as suppression, but withholds unverified named adverse prose', () => {
+    const item = {
+      ...evidence('unverified-adverse', 'C4_STRUCTURAL_REASONING', 'CHALLENGE'),
+      planet: 'Saturn',
+      statement: 'Saturn is weak.'
+    };
+    const model = insights(analysisWith([item]));
+    expect(model.challenges.factors[0]).toMatchObject({ eligibility: 'DISPLAYABLE', neutralCopy: true });
+    expect(model.challenges.factors[0].evidence.explanation.text).toBe('');
+    expect(model.suppressionDiagnostics).toEqual([]);
+  });
+
+  it.each(['FULL', 'PARTIAL'] as const)('gates named C9 prose on linked reason and %s assessment', assessment => {
+    const item = {
+      ...evidence('linked-adverse', 'C9_DASHA', 'CHALLENGE'),
+      planet: 'Jupiter',
+      statement: 'Jupiter is afflicted.'
+    };
+    const linkedPeriod: ProductDashaPeriod = {
+      ...period('MD', [item.id], assessment),
+      reason: { code: 'CONDITION_CHALLENGES', planet: 'Jupiter', condition: 'AFFLICTED' }
+    };
+    const factor = insights(analysisWith([item], [linkedPeriod])).challenges.factors[0];
+    expect(factor.eligibility).toBe(assessment === 'FULL' ? 'DISPLAYABLE' : 'PARTIAL');
+    expect(factor.neutralCopy).toBe(assessment !== 'FULL');
+    expect(factor.evidence.explanation.text).toBe(assessment === 'FULL' ? item.statement : '');
+  });
+
+  it('does not allow named C9 prose solely on a FULL period without the recorded condition', () => {
+    const item = {
+      ...evidence('no-condition', 'C9_DASHA', 'CHALLENGE'),
+      planet: 'Jupiter',
+      statement: 'Jupiter is weak.'
+    };
+    const factor = insights(analysisWith([item], [period('MD', [item.id], 'FULL')])).challenges.factors[0];
+    expect(factor.eligibility).toBe('DISPLAYABLE');
+    expect(factor.neutralCopy).toBe(true);
+  });
+
+  it('ignores a non-identity diagnostic at the same occurrence ID', () => {
+    const analysis = analysisWith([evidence('ev_valid', 'C4_STRUCTURAL_REASONING')]);
+    const vm = selectCareerViewModel(analysis);
+    // Deliberately exercise an unexpected future/foreign diagnostic at the
+    // runtime input boundary. Do not extend the canonical diagnostic union.
+    const source = {
+      ...vm,
+      evidenceDiagnostics: [{
+        code: 'UNRELATED_TEST_DIAGNOSTIC', evidenceId: 'ev_valid', conflictingFields: ['direction']
+      }]
+    } as unknown as typeof vm;
+    const model = selectCareerInsightsViewModel(analysis, source);
+    expect(model.strengths.factors.map(factor => factor.evidence.id)).toEqual(['ev_valid']);
+    expect(model.suppressionDiagnostics).toEqual([]);
+    expect(model.strengths.hasSuppressedFactors).toBe(false);
+  });
+});
+
+describe('PR-139 follow-up: B06 presentation state precedence', () => {
+  const candidateWindow: ProductCareerEventTimeline['genericWindows'][number] = {
+    windowId: 'test-window',
+    sourceEventId: 'test-event',
+    genericType: 'CAREER_CONDITIONAL_WINDOW',
+    status: 'GENERIC_CANDIDATE_WINDOW',
+    specificEventInference: 'NOT_MADE',
+    timing: { type: 'DASHA_PERIOD_WINDOW', start: '2025-01-01T00:00:00.000Z', end: '2025-02-01T00:00:00.000Z' },
+    opportunityId: null,
+    activationId: 'test-activation',
+    qualificationBasis: 'B02_NATAL_PROMISE_AND_LINKED_ACTIVATION',
+    conditions: [],
+    counterEvidenceOccurrenceIds: [],
+    evidence: { semanticIdentityIds: [], occurrenceIds: [], rootIdentityKeys: [], ruleIds: [] },
+    limitations: []
+  };
+
+  const statuses = ['UNAVAILABLE', 'PARTIAL', 'GENERIC_WINDOWS_ONLY'] as const;
+  const diagnostics = [
+    [],
+    ['EVENT_SPECIFIC_TAXONOMY_NOT_VALIDATED'],
+    ['UNLINKED_OR_UNQUALIFIED_GENERIC_WINDOWS_SUPPRESSED'],
+    ['NO_NATAL_LINKED_GENERIC_WINDOWS_AVAILABLE']
+  ] as const;
+  const matrix = statuses.flatMap(status =>
+    [false, true].flatMap(hasWindows => diagnostics.map(codes => ({
+      status, hasWindows, codes,
+      expected: status === 'UNAVAILABLE' ? 'UNAVAILABLE' :
+        codes.some(code => code !== 'EVENT_SPECIFIC_TAXONOMY_NOT_VALIDATED') ? 'SUPPRESSED' :
+        hasWindows ? 'WINDOWS_AVAILABLE' : 'EXECUTED_EMPTY'
+    })))
+  );
+
+  it.each(matrix)('maps $status windows=$hasWindows diagnostics=$codes to $expected', ({ status, hasWindows, codes, expected }) => {
+    const base = createProductAnalysis();
+    const analysis = createProductAnalysis({ career: {
+      ...base.career,
+      eventTimeline: {
+        ...makePhase5bUnavailableEventTimeline(),
+        status,
+        genericWindows: hasWindows ? [candidateWindow] : [],
+        diagnostics: codes
+      }
+    } });
+    const model = insights(analysis);
+    expect(model.eventTimelineState).toBe(expected);
+    expect(model.eventTimeline?.status).toBe(status);
+    expect(model.eventTimeline?.genericWindows).toEqual(expected === 'WINDOWS_AVAILABLE'
+      ? [{ genericType: candidateWindow.genericType, timing: candidateWindow.timing }]
+      : []);
+    expect(model).not.toHaveProperty('eventTimelineDiagnostics');
+    expect(model.eventTimeline).not.toHaveProperty('diagnostics');
+    expect(model).not.toHaveProperty('eventsSuppressed');
+  });
+
+  it.each(diagnostics.map(codes => ({ codes })))('keeps absent source ABSENT even with diagnostics $codes', ({ codes }) => {
+    // Supply diagnostics at the view-model boundary to exercise the
+    // intentionally contradictory input without inventing a source result.
+    const base = createProductAnalysis();
+    const analysis = createProductAnalysis({ career: { ...base.career, eventTimeline: undefined } });
+    const vm = selectCareerViewModel(analysis);
+    const model = selectCareerInsightsViewModel(analysis, {
+      ...vm, eventTimelineDiagnostics: codes
+    });
+    expect(model.eventTimelineState).toBe('ABSENT');
+    expect(model.eventTimeline).toBeUndefined();
+  });
+});
+
+describe('PR-139 follow-up: P4 flags qualify explanation only', () => {
+  const availabilityValues = ['AVAILABLE', 'PARTIAL', 'UNAVAILABLE', 'INSUFFICIENT'] as const;
+  const matrix = availabilityValues.flatMap(availability =>
+    [false, true].flatMap(p4Explainable =>
+      [false, true].flatMap(p4SourcesSufficient =>
+        [false, true].map(verdictExists => ({ availability, p4Explainable, p4SourcesSufficient, verdictExists }))
+      )
+    )
+  );
+
+  it.each(matrix)('keeps C11 unchanged for $availability explainable=$p4Explainable sufficient=$p4SourcesSufficient verdict=$verdictExists', ({
+    availability, p4Explainable, p4SourcesSufficient, verdictExists
+  }) => {
+    const base = createProductAnalysis();
+    const analysis = createProductAnalysis({ career: {
+      ...base.career,
+      synthesis: verdictExists ? base.career.synthesis : undefined,
+      integratedInterpretation: makePhase5bP4Interpretation({
+        availability,
+        sourcePresent: { c11: true, c8: true, c9: true, c10: true, transit: p4SourcesSufficient }
+      })
+    } });
+    const vm = selectCareerViewModel(analysis);
+    // Inject independent flags only at the selector boundary to test every
+    // cross-product, including states the current producer does not emit.
+    const source = { ...vm, interpretationStates: { ...vm.interpretationStates, p4Explainable, p4SourcesSufficient } };
+    const model = selectCareerInsightsViewModel(analysis, source);
+    const outlook = model.outlook;
+    expect(outlook.verdictExists).toBe(verdictExists);
+    expect(outlook.finalStatus).toBe(analysis.career.synthesis?.finalStatus);
+    expect(outlook.finalDirection).toBe(analysis.career.synthesis?.finalDirection);
+    expect(outlook.finalStrength).toBe(analysis.career.synthesis?.finalStrength);
+    expect(outlook.confidence).toBe(analysis.career.synthesis?.confidence);
+    expect(outlook.confidenceSource).toBe(verdictExists ? 'C11_SYNTHESIS' : 'UNAVAILABLE');
+    expect(outlook.natalStrength).toBe(analysis.career.promise.strength);
+    expect(outlook.natalConfidence).toBe(analysis.career.promise.confidence);
+    expect(outlook.coverageComplete).toBe(vm.interpretationStates.coverageComplete);
+    expect(outlook.p4Explainable).toBe(p4Explainable);
+    expect(outlook.p4SourcesSufficient).toBe(p4SourcesSufficient);
+    const canExplain = p4Explainable && (availability === 'AVAILABLE' || availability === 'PARTIAL');
+    expect(outlook.p4Available).toBe(canExplain);
+    expect(outlook.p4Explanation?.text).toBe(canExplain ? 'Integrated career explanation.' : undefined);
+    expect(outlook.p4Summary?.text).toBe(canExplain ? 'Integrated career summary' : undefined);
+    expect(outlook).not.toHaveProperty('headline');
+  });
+
+  it.each([false, true])('does not create explanation or change verdict when P4 is absent (%s)', verdictExists => {
+    const base = createProductAnalysis();
+    const model = insights(createProductAnalysis({ career: {
+      ...base.career, synthesis: verdictExists ? base.career.synthesis : undefined,
+      integratedInterpretation: undefined
+    } }));
+    expect(model.outlook.verdictExists).toBe(verdictExists);
+    expect(model.outlook.p4Available).toBe(false);
+    expect(model.outlook.p4Explainable).toBe(false);
+    expect(model.outlook.p4SourcesSufficient).toBe(false);
+    expect(model.outlook.p4Explanation).toBeUndefined();
   });
 });
