@@ -542,6 +542,10 @@ export const resources = {
         valueUnavailable: 'Unavailable',
         unavailablePanel: 'Career insights are not available for this analysis.',
         partialAssessment: 'This finding is based on a partial assessment and should be read cautiously.',
+        neutralSupportFinding: 'Supporting finding',
+        neutralChallengeFinding: 'Challenging finding',
+        neutralFindingExplanation: 'This finding is presented without attributing an adverse condition to an individual participant.',
+        p4SourceLimitation: 'The explanation has incomplete source coverage. This does not change the integrated verdict.',
         navigation: 'Career analysis navigation', openDetailed: 'Open Detailed Analysis', openTechnical: 'Explore Technical Evidence'
       },
 
@@ -3799,6 +3803,10 @@ export const resources = {
         valueUnavailable: 'अनुपलब्ध',
         unavailablePanel: 'इस विश्लेषण के लिए करियर अंतर्दृष्टि उपलब्ध नहीं है।',
         partialAssessment: 'यह निष्कर्ष आंशिक आकलन पर आधारित है; इसे सावधानी से समझें।',
+        neutralSupportFinding: 'सहायक निष्कर्ष',
+        neutralChallengeFinding: 'चुनौती संबंधी निष्कर्ष',
+        neutralFindingExplanation: 'यह निष्कर्ष किसी विशेष ग्रह की प्रतिकूल स्थिति का दावा किए बिना प्रस्तुत किया गया है।',
+        p4SourceLimitation: 'व्याख्या के लिए सभी स्रोत उपलब्ध नहीं हैं। इससे समग्र निष्कर्ष नहीं बदलता।',
         navigation: 'करियर विश्लेषण नेविगेशन', openDetailed: 'विस्तृत विश्लेषण खोलें', openTechnical: 'तकनीकी साक्ष्य देखें'
       },
       journey: {
