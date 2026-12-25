@@ -1011,10 +1011,58 @@ function mapCareerPathwayAnalysis(source: CareerPathwayAnalysis): ProductCareerP
   };
 }
 
+/**
+ * Preserve the original C9 hierarchy findings at the product boundary.
+ * Aggregate DomainEvidence rows remain intact for existing consumers. The
+ * hierarchy already owns each finding's ID and level membership; neither
+ * planet matching nor the aggregate row's identity establishes this link.
+ * The product role vocabulary cannot represent C9 evidence categories;
+ * map the hierarchy's direction to the existing presentation role, while
+ * keeping its original category in dimension.
+ */
+function projectCareerHierarchyEvidence(
+  canonical: import('../../domain/career/careerDasha/careerDashaCanonicalTypes').CareerDashaCanonicalAnalysis | undefined,
+  periods: readonly ProductDashaPeriod[]
+): { evidence: readonly ProductEvidence[]; periods: readonly ProductDashaPeriod[] } {
+  const hierarchy = canonical?.hierarchy;
+  if (!hierarchy) return { evidence: [], periods };
+  const evidence: ProductEvidence[] = [];
+  const mappedPeriods = periods.map(period => {
+    const activation = period.level === 'MD' ? hierarchy.md :
+      period.level === 'AD' ? hierarchy.ad : hierarchy.pd;
+    if (!activation || activation.level !== period.level) return period;
+    const rows = activation.evidence.filter(row => row.level === period.level);
+    for (const row of rows) {
+      const direction = row.direction ?? 'UNAVAILABLE';
+      const role: ProductEvidenceRole = direction === 'CHALLENGE' ? 'CHALLENGING' :
+        direction === 'SUPPORT' ? 'SUPPORTING' :
+          direction === 'MIXED' ? 'CONFLICTING' : 'NEUTRAL';
+      evidence.push({
+        id: row.id,
+        title: '',
+        statement: row.statement,
+        source: 'C9_DASHA',
+        sourceType: row.planet ? 'PLANET' : undefined,
+        phase: 'DASHA_ACTIVATION',
+        dimension: row.role,
+        direction,
+        role,
+        planet: row.planet,
+        // Do not select an arbitrary rule when several contributed.
+        ruleId: row.activationRuleIds.length === 1 ? row.activationRuleIds[0] : undefined,
+        derivedFromIds: [...row.sourceIds]
+      });
+    }
+    return { ...period, evidenceIds: [...period.evidenceIds, ...rows.map(row => row.id)] };
+  });
+  return { evidence, periods: mappedPeriods };
+}
+
 function mapCareer(
   viewModel: LifeAnalysisViewModel,
   explicitEvidence?: readonly ProductEvidence[],
-  canonicalCareerFoundation?: CanonicalCareerFoundation
+  canonicalCareerFoundation?: CanonicalCareerFoundation,
+  canonicalDasha?: import('../../domain/career/careerDasha/careerDashaCanonicalTypes').CareerDashaCanonicalAnalysis
 ): CareerProductAnalysis {
   const detail = viewModel.careerDetail;
 
@@ -1027,7 +1075,8 @@ function mapCareer(
           ? mapEvidenceItems(viewModel.careerWhy.evidence, 'CAREER')
           : mapEvidenceItems(viewModel.evidence.filter((e) => e.domain === 'CAREER'), 'CAREER');
 
-  const dashaPeriods = mapDashaPeriods(detail?.timing);
+  const hierarchyProjection = projectCareerHierarchyEvidence(canonicalDasha, mapDashaPeriods(detail?.timing));
+  const dashaPeriods = hierarchyProjection.periods;
   const quarantinedPatternIds = new Set(
     canonicalCareerFoundation?.quarantineRecords.map(record => record.patternId) ?? []
   );
@@ -1205,7 +1254,7 @@ function mapCareer(
       }
     },
     qualifications: mapQualifications(detail?.qualifications),
-    evidence,
+    evidence: [...evidence, ...hierarchyProjection.evidence],
     synthesis: {
       headline,
       statement,
@@ -1987,8 +2036,9 @@ export function mapProductAnalysis(input: ProductAnalysisMapperInput): ProductAn
   const careerInterpretation = input.domainInterpretations?.find(
     interpretation => interpretation.domain === 'CAREER'
   );
-  const careerFoundation = getCareerConclusionData(careerInterpretation)?.canonicalCareerFoundation;
-  const career = mapCareer(input.lifeAnalysisViewModel, input.careerEvidence, careerFoundation);
+  const careerConclusion = getCareerConclusionData(careerInterpretation);
+  const career = mapCareer(input.lifeAnalysisViewModel, input.careerEvidence, careerConclusion?.canonicalCareerFoundation,
+    careerConclusion?.internalArtifacts?.canonicalDashaAnalysis);
   const wealth = mapWealth(input.lifeAnalysisViewModel, input.wealthEvidence, input.wealthFinancialData, input.wealthLifecycle);
 
   const dasha = mapDashaState(input.horoscope, career, wealth, asOf, input.temporalState);
