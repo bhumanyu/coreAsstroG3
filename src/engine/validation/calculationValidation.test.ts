@@ -21,6 +21,41 @@ import { calculateVimshottari, VIMSHOTTARI_YEAR_DAYS } from '../dasha/vimshottar
 import { Nakshatra, Planet, Sign } from '../../types';
 import { NAKSHATRAS_ORDER, ZODIAC_SIGNS_ORDER } from './calculationReferenceFixtures';
 
+const FIXTURE_RUNNER_ENV_KEYS = [
+  'PR9_FIXTURE_RESULTS_PATH',
+  'PR9_FIXTURE_INVOCATION_ID',
+  'PR9_FIXTURE_COMMAND_STARTED_AT'
+] as const;
+
+function resolveFixtureInvocationId(): string {
+  const invocationId = process.env.PR9_FIXTURE_INVOCATION_ID;
+  if (invocationId) return invocationId;
+  if (process.env.PR9_FIXTURE_RESULTS_PATH) {
+    throw new Error('PR9_FIXTURE_INVOCATION_ID must be set by the release runner.');
+  }
+  return 'local';
+}
+
+function withFixtureRunnerEnv<T>(
+  env: Partial<Record<(typeof FIXTURE_RUNNER_ENV_KEYS)[number], string>>,
+  run: () => T
+): T {
+  const saved = FIXTURE_RUNNER_ENV_KEYS.map(key => [key, process.env[key]] as const);
+  try {
+    for (const key of FIXTURE_RUNNER_ENV_KEYS) {
+      const value = env[key];
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+    return run();
+  } finally {
+    for (const [key, value] of saved) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
+}
+
 const fixtureResults: Array<{
   fixtureId: string;
   kind: string;
@@ -117,10 +152,26 @@ describe('RG-09 calculation reference validation', () => {
     });
   });
 
+  describe('fixture runner correlation env handling', () => {
+    it('runs in local mode without release-runner env vars', () => {
+      withFixtureRunnerEnv({}, () => {
+        expect(resolveFixtureInvocationId()).toBe('local');
+      });
+    });
+
+    it('still requires PR9_FIXTURE_INVOCATION_ID when fixture results are written', () => {
+      withFixtureRunnerEnv({
+        PR9_FIXTURE_RESULTS_PATH: join(tmpdir(), 'unused-fixture-results.json')
+      }, () => {
+        expect(() => resolveFixtureInvocationId())
+          .toThrow('PR9_FIXTURE_INVOCATION_ID must be set by the release runner.');
+      });
+    });
+  });
+
   for (const fixture of CALCULATION_REFERENCE_FIXTURES) {
     it(`validates captured reference ${fixture.id} through ${fixture.entryPoint}`, () => {
-      const invocationId = process.env.PR9_FIXTURE_INVOCATION_ID;
-      if (!invocationId) throw new Error('PR9_FIXTURE_INVOCATION_ID must be set by the release runner.');
+      const invocationId = resolveFixtureInvocationId();
       const fixtureResult = {
         fixtureId: fixture.id,
         kind: fixture.kind,
