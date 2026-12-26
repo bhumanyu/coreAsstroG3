@@ -1,0 +1,114 @@
+import type { AiContext, AiEvidence } from '../types/aiContextTypes';
+import type { AiTask } from '../types/aiRequestTypes';
+import { EXPLANATION_CONTEXT_VERSION, type ExplanationContext, type ExplanationCanonicalConclusion, type ExplanationFinding, type ExplanationDiagnostic, type ExplanationRelationship, type ExplanationOwner, type ExplanationAssessmentId, type ExplanationAssessmentStatus } from '../types/explanationContextTypes';
+import { buildDomainEvidenceOwners, classifyEvidenceOwnership } from './evidenceOwnership';
+import { deepFreeze } from './deepFreeze';
+
+export interface BuildExplanationContextOptions {
+  /** Pass the producing AnalysisContext.rulesVersion, not a guessed default. */
+  readonly ruleVersion: string;
+  /** Caller-recorded policy version; no implicit default. */
+  readonly interpretationPolicyVersion: string;
+  readonly maxSupplementalEvidence?: number;
+}
+const compare = (a: string, b: string): number => a < b ? -1 : a > b ? 1 : 0;
+const rank: Record<AiEvidence['strength'], number> = { STRONG: 3, MODERATE: 2, WEAK: 1, UNKNOWN: 0 };
+// Clone plain DTOs before freezing, so projection never freezes caller-owned objects.
+function clone<T>(value: T): T {
+  if (Array.isArray(value)) return value.map(item => clone(item)) as T;
+  if (value !== null && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, clone(item)])) as T;
+  }
+  return value;
+}
+function canonical(context: AiContext, task: AiTask): ExplanationCanonicalConclusion | null {
+  if (task === 'CAREER_ANALYSIS' && context.career?.canonicalC11) return { ...clone(context.career.canonicalC11), sourceModule: 'C11' };
+  if (task === 'WEALTH_ANALYSIS' && context.wealth?.finalSynthesis) return { ...clone(context.wealth.finalSynthesis), sourceModule: 'CW-05' };
+  if ((task === 'CHART_SYNTHESIS' || task === 'LIFE_ANALYSIS_EXPLANATION') && context.lifeAnalysis) return { ...clone(context.lifeAnalysis), sourceModule: 'LIFE_ANALYSIS' };
+  return null;
+}
+function assessmentStatus(status: string): ExplanationAssessmentStatus {
+  if (status === 'UNAVAILABLE') return 'UNAVAILABLE';
+  if (status === 'INSUFFICIENT_DATA' || status === 'UNDETERMINED') return 'INSUFFICIENT_DATA';
+  if (status === 'PARTIAL' || status === 'LIMITED' || status === 'LIMITED_EVIDENCE') return 'PARTIAL';
+  if (status === 'CONDITIONAL') return 'CONDITIONAL';
+  return 'EVALUATED';
+}
+
+export function buildExplanationContext(context: AiContext, task: AiTask, options: BuildExplanationContextOptions): ExplanationContext {
+  if (!options?.ruleVersion?.trim() || !options?.interpretationPolicyVersion?.trim()) throw new Error('Explanation context requires ruleVersion and interpretationPolicyVersion');
+  const limit = options.maxSupplementalEvidence ?? 60;
+  if (!Number.isSafeInteger(limit) || limit < 0) throw new Error('Invalid maxSupplementalEvidence');
+  const diagnostics: ExplanationDiagnostic[] = [];
+  const findings: ExplanationFinding[] = [];
+  const relationships: ExplanationRelationship[] = [];
+  const conclusion = canonical(context, task);
+  if (!conclusion) diagnostics.push({ code: 'MISSING_CANONICAL_CONCLUSION' });
+  const owners = buildDomainEvidenceOwners(context.domainInterpretations, context.selectedPeriod, context.evidence);
+  const permitted = (owner: ExplanationOwner) => !!classifyEvidenceOwnership(new Set([owner]), task).allowedOwners;
+  const assessments = new Map<ExplanationOwner, ExplanationAssessmentId>();
+  const addAssessment = (owner: ExplanationOwner, status: string, statement: string) => {
+    if (!permitted(owner) || assessments.has(owner)) return;
+    const id: ExplanationAssessmentId = `finding:assessment:${owner}:domain`;
+    assessments.set(owner, id);
+    findings.push({ id, kind: 'ASSESSMENT', owner, assessmentStatus: assessmentStatus(status), statement });
+  };
+  if (context.career?.canonicalC11) addAssessment('CAREER', context.career.canonicalC11.finalStatus, context.career.canonicalC11.statement);
+  if (context.wealth?.finalSynthesis) addAssessment('WEALTH', context.wealth.finalSynthesis.finalStatus ?? context.wealth.finalSynthesis.status, context.wealth.finalSynthesis.summary);
+  for (const domain of context.domainInterpretations ?? []) {
+    if (domain.domain === 'CAREER' || domain.domain === 'WEALTH') addAssessment(domain.domain, domain.conclusion.strength, domain.conclusion.statement);
+  }
+  for (const theme of [...context.lifeThemes].sort((a,b) => compare(a.theme,b.theme))) {
+    if (permitted('LIFE_THEME')) {
+      const id: ExplanationAssessmentId = `finding:assessment:LIFE_THEME:${encodeURIComponent(theme.theme)}`;
+      if (!findings.some(f => f.id === id)) findings.push({ id, kind: 'ASSESSMENT', owner: 'LIFE_THEME', assessmentStatus: theme.effect === 'UNKNOWN' ? 'UNAVAILABLE' : 'EVALUATED', statement: theme.theme });
+    }
+  }
+  if (context.dasha.interpretation && permitted('DASHA')) {
+    addAssessment('DASHA', context.dasha.interpretation.status, context.dasha.interpretation.status);
+  }
+  const selected = task === 'SELECTED_PERIOD_ANALYSIS' ? context.selectedPeriod : undefined;
+  const candidates = selected ? [...selected.availableEvidence, ...context.evidence] : [...context.evidence];
+  const groups = new Map<string, AiEvidence[]>();
+  for (const item of candidates) {
+    const group = groups.get(item.id) ?? [];
+    group.push(item); groups.set(item.id, group);
+  }
+  const accepted: { item: AiEvidence; owner: ExplanationOwner; primary: boolean }[] = [];
+  for (const [id, group] of [...groups].sort(([a],[b]) => compare(a,b))) {
+    const item = group[0];
+    if (group.some(other => JSON.stringify(other) !== JSON.stringify(item))) {
+      diagnostics.push({ code: 'DUPLICATE_EVIDENCE_CONFLICT', evidenceId: id }); continue;
+    }
+    const itemOwners = new Set<string>();
+    for (const key of [item.id, item.identityKey]) if (key) for (const owner of owners.get(key) ?? []) itemOwners.add(owner);
+    const classification = classifyEvidenceOwnership(itemOwners, task);
+    if (!classification.allowedOwners) {
+      const code = itemOwners.size === 0 ? 'OWNER_MISSING' : itemOwners.size > 1 ? 'OWNER_AMBIGUOUS' : 'TASK_SCOPE_MISMATCH';
+      diagnostics.push({ code, evidenceId: id }); continue;
+    }
+    const owner = classification.allowedOwners[0];
+    accepted.push({ item, owner, primary: item.priority === 'PRIMARY' });
+  }
+  accepted.sort((a,b) => Number(b.primary)-Number(a.primary) || rank[b.item.strength]-rank[a.item.strength] || compare(a.item.id,b.item.id));
+  let supplemental = 0;
+  for (const { item, owner, primary } of accepted) {
+    if (!primary && supplemental++ >= limit) {
+      diagnostics.push({ code: 'SUPPLEMENTAL_EVIDENCE_TRUNCATED', evidenceId: item.id }); continue;
+    }
+    const id = `finding:evidence:${encodeURIComponent(item.id)}` as const;
+    findings.push({ id, kind: 'EVIDENCE', owner, evidence: clone(item) });
+    const target = assessments.get(owner);
+    if (!target) continue;
+    // A selected-period polarity must be explicitly established in that namespace.
+    let effect = item.effect;
+    if (task === 'SELECTED_PERIOD_ANALYSIS') {
+      const refs = selected?.evidence.filter(r => r.evidenceId === item.id || (!!item.identityKey && r.identityKey === item.identityKey)) ?? [];
+      if (refs.length !== 1) continue;
+      const polarity = refs[0].classification ?? refs[0].polarity;
+      effect = polarity === 'SUPPORTING' ? 'SUPPORT' : polarity === 'CHALLENGING' ? 'CHALLENGE' : 'UNKNOWN';
+    }
+    if (effect === 'SUPPORT' || effect === 'CHALLENGE') relationships.push({ sourceFindingId: id, targetFindingId: target, type: effect === 'SUPPORT' ? 'SUPPORTS' : 'CHALLENGES', evidenceId: item.id });
+  }
+  return deepFreeze({ schemaVersion: EXPLANATION_CONTEXT_VERSION, task, ruleVersion: options.ruleVersion, interpretationPolicyVersion: options.interpretationPolicyVersion, canonicalConclusion: conclusion, findings, relationships, diagnostics });
+}

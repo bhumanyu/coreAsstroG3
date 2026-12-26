@@ -1,3 +1,4 @@
+import type { ExplanationContext } from './explanationContextTypes';
 import type { AiContext } from './aiContextTypes';
 import type { AiContextSchemaVersion } from './aiTypes';
 
@@ -12,6 +13,7 @@ export type AiTask =
   | 'GENERAL_QUERY';
 
 export interface AiRequest {
+  readonly explanationContext?: ExplanationContext;
   readonly requestId: string;
   readonly schemaVersion: AiContextSchemaVersion;
   readonly task: AiTask;

@@ -1,0 +1,39 @@
+import type { AiCareerCanonicalC11Fact, AiEvidence, AiLifeAnalysisProjection, CareerWealthFinalSynthesisFact } from './aiContextTypes';
+import type { AiTask } from './aiRequestTypes';
+
+export const EXPLANATION_CONTEXT_VERSION = 'AI-01-v1' as const;
+export type ExplanationOwner = 'CAREER' | 'WEALTH' | 'LIFE_THEME' | 'DASHA';
+export type ExplanationAssessmentStatus = 'EVALUATED' | 'CONDITIONAL' | 'UNAVAILABLE' | 'INSUFFICIENT_DATA' | 'PARTIAL';
+export type ExplanationCanonicalConclusion =
+  | ({ readonly sourceModule: 'C11' } & AiCareerCanonicalC11Fact)
+  | ({ readonly sourceModule: 'CW-05' } & CareerWealthFinalSynthesisFact)
+  | ({ readonly sourceModule: 'LIFE_ANALYSIS' } & AiLifeAnalysisProjection);
+
+// Assessment IDs are finding:assessment:<owner>:<assessment-key>.
+// Evidence IDs are finding:evidence:<encoded occurrence ID>. Identity aliases
+// are provenance, not separate finding IDs. Relationships target these nodes.
+export type ExplanationAssessmentId = `finding:assessment:${string}`;
+export type ExplanationEvidenceId = `finding:evidence:${string}`;
+export type ExplanationFinding =
+  | { readonly id: ExplanationAssessmentId; readonly kind: 'ASSESSMENT'; readonly owner: ExplanationOwner; readonly assessmentStatus: ExplanationAssessmentStatus; readonly statement: string }
+  | { readonly id: ExplanationEvidenceId; readonly kind: 'EVIDENCE'; readonly owner: ExplanationOwner; readonly evidence: AiEvidence };
+export interface ExplanationRelationship {
+  readonly sourceFindingId: ExplanationEvidenceId;
+  readonly targetFindingId: ExplanationAssessmentId;
+  readonly type: 'SUPPORTS' | 'CHALLENGES' | 'QUALIFIES' | 'MODIFIES' | 'DOES_NOT_ESTABLISH';
+  readonly evidenceId: string;
+}
+export interface ExplanationDiagnostic {
+  readonly code: 'MISSING_CANONICAL_CONCLUSION' | 'OWNER_MISSING' | 'OWNER_AMBIGUOUS' | 'TASK_SCOPE_MISMATCH' | 'DUPLICATE_EVIDENCE_CONFLICT' | 'SUPPLEMENTAL_EVIDENCE_TRUNCATED';
+  readonly evidenceId?: string;
+}
+export interface ExplanationContext {
+  readonly schemaVersion: typeof EXPLANATION_CONTEXT_VERSION;
+  readonly task: AiTask;
+  readonly ruleVersion: string;
+  readonly interpretationPolicyVersion: string;
+  readonly canonicalConclusion: ExplanationCanonicalConclusion | null;
+  readonly findings: readonly ExplanationFinding[];
+  readonly relationships: readonly ExplanationRelationship[];
+  readonly diagnostics: readonly ExplanationDiagnostic[];
+}
