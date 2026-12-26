@@ -29,7 +29,8 @@ import {
   type AiExplanationEvidenceNamespace,
   type AiExplanationStructuredOutput,
   type EvidenceResolutionDiagnostic,
-  type EvidenceResolutionFailure
+  type EvidenceResolutionFailure,
+  type AiExplanationEvidenceOwner
 } from './aiExplanationTypes';
 
 /**
@@ -204,7 +205,8 @@ function mapRoutingResultToViewModel(
   const selectedPeriod = context.selectedPeriod;
   const domainEvidenceOwners = buildDomainEvidenceOwners(
     context.domainInterpretations,
-    selectedPeriod
+    selectedPeriod,
+    evidence
   );
   const rawStructured = result.response.structuredOutput;
   const structured = extractStructuredOutput(rawStructured);
@@ -522,14 +524,14 @@ function taskAllowsCareerCanonicalIdentity(task: AiTask): boolean {
     || task === 'GENERAL_QUERY';
 }
 
-type AiEvidenceTaskScope = 'CAREER' | 'WEALTH' | 'MULTI_DOMAIN' | 'EXPLICIT_OWNER';
+type AiEvidenceTaskScope = 'CAREER' | 'WEALTH' | 'LIFE_THEME' | 'DASHA' | 'MULTI_DOMAIN' | 'EXPLICIT_OWNER';
 
 const AI_EVIDENCE_TASK_SCOPE: Record<AiTask, AiEvidenceTaskScope> = {
   CAREER_ANALYSIS: 'CAREER',
   WEALTH_ANALYSIS: 'WEALTH',
   CHART_SYNTHESIS: 'MULTI_DOMAIN',
-  DASHA_ANALYSIS: 'MULTI_DOMAIN',
-  LIFE_THEME_ANALYSIS: 'MULTI_DOMAIN',
+  DASHA_ANALYSIS: 'DASHA',
+  LIFE_THEME_ANALYSIS: 'LIFE_THEME',
   LIFE_ANALYSIS_EXPLANATION: 'MULTI_DOMAIN',
   SELECTED_PERIOD_ANALYSIS: 'MULTI_DOMAIN',
   GENERAL_QUERY: 'EXPLICIT_OWNER'
@@ -537,7 +539,8 @@ const AI_EVIDENCE_TASK_SCOPE: Record<AiTask, AiEvidenceTaskScope> = {
 
 function buildDomainEvidenceOwners(
   domainInterpretations: AiContext['domainInterpretations'],
-  selectedPeriod: AiContext['selectedPeriod']
+  selectedPeriod: AiContext['selectedPeriod'],
+  evidence: readonly AiEvidence[]
 ): ReadonlyMap<string, ReadonlySet<string>> {
   const owners = new Map<string, Set<string>>();
   const addOwner = (id: string | undefined, domain: string) => {
@@ -559,6 +562,13 @@ function buildDomainEvidenceOwners(
       addOwner(evidence.id, interpretation.domain);
       addOwner(evidence.identityKey, interpretation.domain);
     }
+  }
+
+  // Independent horoscope evidence is not present in Career/Wealth domain projections.
+  // Only exact owned namespaces are granted these first-class owners.
+  for (const item of evidence) {
+    if (item.id.startsWith('LIFE_THEME:')) addOwner(item.id, 'LIFE_THEME');
+    else if (item.id.startsWith('DASHA:') && item.source === 'DASHA') addOwner(item.id, 'DASHA');
   }
 
   for (const reference of selectedPeriod?.evidence ?? []) {
@@ -587,18 +597,20 @@ function buildDomainEvidenceOwners(
 export function classifyEvidenceOwnership(
   owners: ReadonlySet<string>,
   task: AiTask
-): { readonly allowedOwners?: readonly ('CAREER' | 'WEALTH')[]; readonly failureReason?: EvidenceResolutionFailure } {
+): { readonly allowedOwners?: readonly AiExplanationEvidenceOwner[]; readonly failureReason?: EvidenceResolutionFailure } {
   if (owners.size === 0) return { failureReason: 'OWNER_MISSING' };
   if (owners.size > 1) return { failureReason: 'OWNER_AMBIGUOUS' };
   const owner = owners.values().next().value;
-  if (owner !== 'CAREER' && owner !== 'WEALTH') {
+  if (owner !== 'CAREER' && owner !== 'WEALTH' &&
+      owner !== 'LIFE_THEME' && owner !== 'DASHA') {
     return { failureReason: 'TASK_SCOPE_MISMATCH' };
   }
   const scope = AI_EVIDENCE_TASK_SCOPE[task];
-  if ((scope === 'CAREER' && owner !== 'CAREER') ||
-      (scope === 'WEALTH' && owner !== 'WEALTH')) {
+  if (scope !== 'MULTI_DOMAIN' && scope !== 'EXPLICIT_OWNER' && scope !== owner) {
     return { failureReason: 'TASK_SCOPE_MISMATCH' };
   }
+  // GENERAL_QUERY still requires a single explicit owner; prefix-based owners
+  // are concrete projected source owners, not a global unowned allowlist.
   return { allowedOwners: [owner] };
 }
 
@@ -607,7 +619,7 @@ function resolveDomainEvidenceOwnership(
   item: AiEvidence,
   domainEvidenceOwners: ReadonlyMap<string, ReadonlySet<string>>,
   task: AiTask
-): { readonly allowedOwners?: readonly ('CAREER' | 'WEALTH')[]; readonly failureReason?: EvidenceResolutionFailure } {
+): { readonly allowedOwners?: readonly AiExplanationEvidenceOwner[]; readonly failureReason?: EvidenceResolutionFailure } {
   const owners = new Set<string>();
   for (const key of [id, item.id, item.identityKey]) {
     if (!key) continue;
@@ -812,7 +824,12 @@ function resolveEvidence(
         reject('AMBIGUOUS_IDENTITY', 'IDENTITY', 'MULTIPLE');
         continue;
       }
-      if (namespaceCount !== 1) {
+      // Same-record occurrence/identity aliases are safe. Different records
+      // continue to be rejected as namespace collisions.
+      const sameRecordAlias = !hasSelectedPeriodNamespaceCollision &&
+        occurrenceMatches.length === 1 && identityMatches.length === 1 &&
+        occurrenceMatches[0].id === identityMatches[0].id;
+      if (namespaceCount !== 1 && !sameRecordAlias) {
         reject(namespaceCount === 0 ? 'NOT_FOUND' : 'NAMESPACE_COLLISION', 'NAMESPACE', namespaceCount === 0 ? 'NONE' : 'MULTIPLE');
         continue;
       }
