@@ -2,6 +2,32 @@
 
 > **Audit-only report.** No fixes to `aiContextFactory`, the deterministic engine, or provider behavior are included here.
 
+## Post-fix audit — same Vaishali chart and default local provider
+
+**Execution:** [GitHub Actions post-fix replay](https://github.com/bhumanyu/coreAsstroG3/actions/runs/51918909695), commit `a44e0b35`.
+
+| Failure reason | Before | After |
+|---|---:|---:|
+| OWNER_MISSING | 26 | 0 |
+| NAMESPACE_COLLISION | 5 | 0 |
+| NOT_FOUND | 0 | 0 |
+| AMBIGUOUS_IDENTITY | 0 | 0 |
+| POLARITY_MISMATCH | 0 | 0 |
+| OWNER_AMBIGUOUS | 0 | 0 |
+| TASK_SCOPE_MISMATCH | 0 | 0 |
+| SELECTED_PERIOD_MISMATCH | 0 | 0 |
+| **Total unresolved** | **31** | **0** |
+
+- **Reproduced task:** `CHART_SYNTHESIS` with `VAISHALI_BIRTH_DETAILS` and as-of `2026-12-26T11:47:00+05:30`.
+- **After:** `unresolvedEvidenceCount = 0`, `diagnosticRecordCount = 0`, and empty failure histogram.
+- **Important:** Overall provider `status = PARTIAL` remains even though every cited evidence reference now resolves. Provider `PARTIAL` is not evidence-resolution failure and must not be rewritten to SUCCESS.
+- **Life-theme root cause confirmed:** `buildLifeThemeEvidence` supplied projected `LIFE_THEME:` occurrences without ownership entries. The resolver now explicitly indexes those records under `LIFE_THEME` and restricts them to the appropriate task scopes.
+- **Wealth collision root cause confirmed:** Pre-fix namespace inspection showed that *each of the five* Wealth records had exactly one occurrence match and exactly one identity-key match **with the same `item.id` and `identityKey`**. These were safe same-record aliases, not conflicts between different evidence. Alias resolution is now permitted only for a single convergent record; genuine cross-record collisions remain rejected. No context ID-generation changes were needed.
+- **Scope boundary:** CAREER and WEALTH tasks still reject LIFE_THEME/DASHA evidence; LIFE_THEME_ANALYSIS and DASHA_ANALYSIS are narrow scopes, while multi-domain tasks may use owned Life Theme/Dasha evidence. Zero-owner and multi-owner evidence remain rejected.
+- **Follow-up validation:** The extended test workflow includes typechecking and the complete `aiExplanationService.test.ts` regression suite; check its latest run before merging.
+
+---
+
 ## Reproduction
 
 - **Fixture:** `VAISHALI_BIRTH_DETAILS` (`src/test/fixtures/canonicalChart.ts`).
