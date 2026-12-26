@@ -11,6 +11,7 @@ import {
   type CareerInsightsViewModel
 } from '../careerInsightsViewModel';
 import type { CareerIntegratedInterpretationResult } from '../../../domain/career/careerInterpretation/careerInterpretationTypes';
+import type { CareerFinalSynthesisResult } from '../../../domain/career/careerFinalSynthesis/careerFinalSynthesisTypes';
 import type { CareerProfessionAnalysis } from '../../../domain/career/careerProfession/careerProfessionTypes';
 import {
   CAREER_INSIGHTS_STRING_FIELDS,
@@ -52,6 +53,7 @@ type ExpectedPeriod = {
 };
 
 type ExpectedScenario = {
+  readonly natalPromiseConfidence: string;
   readonly c11: {
     readonly finalStatus: string;
     readonly finalDirection: string;
@@ -103,7 +105,7 @@ type ExpectedScenario = {
     readonly availability: string;
     readonly claims: readonly (readonly [string, string])[];
   };
-  readonly evidence: { readonly count: number; readonly firstIds: readonly string[] };
+  readonly evidence: { readonly ids: readonly string[] };
   readonly currentActivation: string | null | undefined;
   readonly insightsEventTimelineState: string;
   readonly insightP4Flags: {
@@ -117,6 +119,7 @@ type ExpectedScenario = {
 // production-pipeline outputs, then pinned here independently of the selector.
 const EXPECTATIONS = {
   STANDARD: {
+    natalPromiseConfidence: 'MEDIUM',
     c11: {
       finalStatus: 'MIXED',
       finalDirection: 'MIXED',
@@ -220,11 +223,34 @@ const EXPECTATIONS = {
       ]
     },
     evidence: {
-      count: 27,
-      firstIds: [
+      ids: [
         'CAREER_STRUCTURAL:COMMON_LORD:6:11:MARS:MARS:::SUPPORTING:SUPPORT:STRONG:false',
         'CAREER_STRUCTURAL:HOUSE_ASPECT:6:11:MARS:MARS:8:8:SUPPORTING:SUPPORT:WEAK:false',
-        'CAREER_STRUCTURAL:LORD_ASPECT:10:11:JUPITER:MARS:11:8:PRIMARY:SUPPORT:MODERATE:false'
+        'CAREER_STRUCTURAL:LORD_ASPECT:10:11:JUPITER:MARS:11:8:PRIMARY:SUPPORT:MODERATE:false',
+        'CAREER_STRUCTURAL:LORD_ASPECT:6:10:JUPITER:MARS:11:8:PRIMARY:SUPPORT:MODERATE:false',
+        'CAREER_STRUCTURAL:LORD_ASPECT:8:10:JUPITER:SATURN:11:7:PRIMARY:CHALLENGE:MODERATE:false',
+        'CAREER_STRUCTURAL:LORD_ASPECT:8:12:SATURN:VENUS:7:1:CHALLENGING:CHALLENGE:MODERATE:false',
+        'CAREER_STRUCTURAL:LORD_CONJUNCTION:2:11:MARS:MOON:8:8:SUPPORTING:SUPPORT:MODERATE:false',
+        'CAREER_STRUCTURAL:LORD_CONJUNCTION:2:6:MARS:MOON:8:8:SUPPORTING:SUPPORT:MODERATE:false',
+        'CAREER_STRUCTURAL:LORD_IN_HOUSE:10:11:JUPITER:MARS:11:8:PRIMARY:SUPPORT:MODERATE:false',
+        'CAREER_STRUCTURAL:LORD_IN_HOUSE:2:8:MOON:SATURN:8:7:MIXED:MIXED:MODERATE:false:CHALLENGING:CHALLENGING',
+        'CAREER_STRUCTURAL:LORD_IN_HOUSE:2:8:MOON:SATURN:8:7:MIXED:MIXED:MODERATE:false:CHALLENGING:SUPPORTING',
+        'CAREER_STRUCTURAL:LORD_IN_HOUSE:6:8:MARS:SATURN:8:7:MIXED:MIXED:MODERATE:false:CHALLENGING:CHALLENGING',
+        'CAREER_STRUCTURAL:LORD_IN_HOUSE:6:8:MARS:SATURN:8:7:MIXED:MIXED:MODERATE:false:CHALLENGING:SUPPORTING',
+        'CAREER_STRUCTURAL:LORD_IN_HOUSE:8:11:MARS:SATURN:8:7:MIXED:MIXED:MODERATE:false:CHALLENGING:CHALLENGING',
+        'CAREER_STRUCTURAL:LORD_IN_HOUSE:8:11:MARS:SATURN:8:7:MIXED:MIXED:MODERATE:false:CHALLENGING:SUPPORTING',
+        'CAREER_EXPRESSION_EVIDENCE:RULE_EXPRESSION_CRISIS_MANAGEMENT:SM[CAREER_MECHANISM_CANDIDATE:CAREER_PATTERN:CAREER_HOUSE_NETWORK:CAREER_HOUSE_NETWORK:HOUSES:6,8,11:TOPOLOGY:STAR:RELATIONSHIPS:ASPECTS:PLANET:MARS→HOUSE:11|ASPECTS:PLANET:MARS→HOUSE:6|OCCUPIES:PLANET:MARS→HOUSE:8:CRISIS_MANAGEMENT:PLANET:MARS]:SE[CAREER_MECHANISM_EVIDENCE:CAREER_MECHANISM_CANDIDATE:CAREER_PATTERN:CAREER_HOUSE_NETWORK:CAREER_HOUSE_NETWORK:HOUSES:6,8,11:TOPOLOGY:STAR:RELATIONSHIPS:ASPECTS:PLANET:MARS→HOUSE:11|ASPECTS:PLANET:MARS→HOUSE:6|OCCUPIES:PLANET:MARS→HOUSE:8:CRISIS_MANAGEMENT:PLANET:MARS:PARTICIPANT_ROLE:P[PLANET:MARS]:R[],CAREER_MECHANISM_EVIDENCE:CAREER_MECHANISM_CANDIDATE:CAREER_PATTERN:CAREER_HOUSE_NETWORK:CAREER_HOUSE_NETWORK:HOUSES:6,8,11:TOPOLOGY:STAR:RELATIONSHIPS:ASPECTS:PLANET:MARS→HOUSE:11|ASPECTS:PLANET:MARS→HOUSE:6|OCCUPIES:PLANET:MARS→HOUSE:8:CRISIS_MANAGEMENT:PLANET:MARS:PATTERN:P[]:R[],CAREER_MECHANISM_EVIDENCE:CAREER_MECHANISM_CANDIDATE:CAREER_PATTERN:CAREER_HOUSE_NETWORK:CAREER_HOUSE_NETWORK:HOUSES:6,8,11:TOPOLOGY:STAR:RELATIONSHIPS:ASPECTS:PLANET:MARS→HOUSE:11|ASPECTS:PLANET:MARS→HOUSE:6|OCCUPIES:PLANET:MARS→HOUSE:8:CRISIS_MANAGEMENT:PLANET:MARS:RELATIONSHIP:P[]:R[OCCUPIES:PLANET:MARS→HOUSE:8],P2-03-EVIDENCE:RULE_GENERIC:6,8,11:STAR:BIDIRECTIONAL:ASPECTS:PLANET:MARS→HOUSE:11,ASPECTS:PLANET:MARS→HOUSE:6,LORD_OF:PLANET:MARS→HOUSE:11,LORD_OF:PLANET:MARS→HOUSE:6,OCCUPIES:PLANET:JUPITER→HOUSE:11,OCCUPIES:PLANET:MARS→HOUSE:8,OCCUPIES:PLANET:MOON→HOUSE:8,P2-06D-EVIDENCE:RULE_GENERIC:6,8,11:STAR:BIDIRECTIONAL:ASPECTS:PLANET:MARS→HOUSE:11,ASPECTS:PLANET:MARS→HOUSE:6,LORD_OF:PLANET:MARS→HOUSE:11,LORD_OF:PLANET:MARS→HOUSE:6,OCCUPIES:PLANET:JUPITER→HOUSE:11,OCCUPIES:PLANET:MARS→HOUSE:8,OCCUPIES:PLANET:MOON→HOUSE:8:OCCUPIES:PLANET:MARS→HOUSE:8]',
+        'CAREER_EXPRESSION_EVIDENCE:RULE_EXPRESSION_ISOLATED_ENVIRONMENT:SM[CAREER_MECHANISM_CANDIDATE:CAREER_PATTERN:CAREER_HOUSE_NETWORK:CAREER_HOUSE_NETWORK:HOUSES:6,8,11:TOPOLOGY:STAR:RELATIONSHIPS:ASPECTS:PLANET:MARS→HOUSE:11|ASPECTS:PLANET:MARS→HOUSE:6|OCCUPIES:PLANET:MARS→HOUSE:8:ISOLATED_ENVIRONMENT:PLANET:MARS]:SE[CAREER_MECHANISM_EVIDENCE:CAREER_MECHANISM_CANDIDATE:CAREER_PATTERN:CAREER_HOUSE_NETWORK:CAREER_HOUSE_NETWORK:HOUSES:6,8,11:TOPOLOGY:STAR:RELATIONSHIPS:ASPECTS:PLANET:MARS→HOUSE:11|ASPECTS:PLANET:MARS→HOUSE:6|OCCUPIES:PLANET:MARS→HOUSE:8:ISOLATED_ENVIRONMENT:PLANET:MARS:PARTICIPANT_ROLE:P[PLANET:MARS]:R[],CAREER_MECHANISM_EVIDENCE:CAREER_MECHANISM_CANDIDATE:CAREER_PATTERN:CAREER_HOUSE_NETWORK:CAREER_HOUSE_NETWORK:HOUSES:6,8,11:TOPOLOGY:STAR:RELATIONSHIPS:ASPECTS:PLANET:MARS→HOUSE:11|ASPECTS:PLANET:MARS→HOUSE:6|OCCUPIES:PLANET:MARS→HOUSE:8:ISOLATED_ENVIRONMENT:PLANET:MARS:PATTERN:P[]:R[],CAREER_MECHANISM_EVIDENCE:CAREER_MECHANISM_CANDIDATE:CAREER_PATTERN:CAREER_HOUSE_NETWORK:CAREER_HOUSE_NETWORK:HOUSES:6,8,11:TOPOLOGY:STAR:RELATIONSHIPS:ASPECTS:PLANET:MARS→HOUSE:11|ASPECTS:PLANET:MARS→HOUSE:6|OCCUPIES:PLANET:MARS→HOUSE:8:ISOLATED_ENVIRONMENT:PLANET:MARS:RELATIONSHIP:P[]:R[OCCUPIES:PLANET:MARS→HOUSE:8],P2-03-EVIDENCE:RULE_GENERIC:6,8,11:STAR:BIDIRECTIONAL:ASPECTS:PLANET:MARS→HOUSE:11,ASPECTS:PLANET:MARS→HOUSE:6,LORD_OF:PLANET:MARS→HOUSE:11,LORD_OF:PLANET:MARS→HOUSE:6,OCCUPIES:PLANET:JUPITER→HOUSE:11,OCCUPIES:PLANET:MARS→HOUSE:8,OCCUPIES:PLANET:MOON→HOUSE:8,P2-06D-EVIDENCE:RULE_GENERIC:6,8,11:STAR:BIDIRECTIONAL:ASPECTS:PLANET:MARS→HOUSE:11,ASPECTS:PLANET:MARS→HOUSE:6,LORD_OF:PLANET:MARS→HOUSE:11,LORD_OF:PLANET:MARS→HOUSE:6,OCCUPIES:PLANET:JUPITER→HOUSE:11,OCCUPIES:PLANET:MARS→HOUSE:8,OCCUPIES:PLANET:MOON→HOUSE:8:OCCUPIES:PLANET:MARS→HOUSE:8]',
+        'CAREER_EXPRESSION_EVIDENCE:RULE_EXPRESSION_RESEARCH:SM[CAREER_MECHANISM_CANDIDATE:CAREER_PATTERN:CAREER_HOUSE_NETWORK:CAREER_HOUSE_NETWORK:HOUSES:6,8,11:TOPOLOGY:STAR:RELATIONSHIPS:ASPECTS:PLANET:MARS→HOUSE:11|ASPECTS:PLANET:MARS→HOUSE:6|OCCUPIES:PLANET:MARS→HOUSE:8:RESEARCH:PLANET:MARS]:SE[CAREER_MECHANISM_EVIDENCE:CAREER_MECHANISM_CANDIDATE:CAREER_PATTERN:CAREER_HOUSE_NETWORK:CAREER_HOUSE_NETWORK:HOUSES:6,8,11:TOPOLOGY:STAR:RELATIONSHIPS:ASPECTS:PLANET:MARS→HOUSE:11|ASPECTS:PLANET:MARS→HOUSE:6|OCCUPIES:PLANET:MARS→HOUSE:8:RESEARCH:PLANET:MARS:PARTICIPANT_ROLE:P[PLANET:MARS]:R[],CAREER_MECHANISM_EVIDENCE:CAREER_MECHANISM_CANDIDATE:CAREER_PATTERN:CAREER_HOUSE_NETWORK:CAREER_HOUSE_NETWORK:HOUSES:6,8,11:TOPOLOGY:STAR:RELATIONSHIPS:ASPECTS:PLANET:MARS→HOUSE:11|ASPECTS:PLANET:MARS→HOUSE:6|OCCUPIES:PLANET:MARS→HOUSE:8:RESEARCH:PLANET:MARS:PATTERN:P[]:R[],CAREER_MECHANISM_EVIDENCE:CAREER_MECHANISM_CANDIDATE:CAREER_PATTERN:CAREER_HOUSE_NETWORK:CAREER_HOUSE_NETWORK:HOUSES:6,8,11:TOPOLOGY:STAR:RELATIONSHIPS:ASPECTS:PLANET:MARS→HOUSE:11|ASPECTS:PLANET:MARS→HOUSE:6|OCCUPIES:PLANET:MARS→HOUSE:8:RESEARCH:PLANET:MARS:RELATIONSHIP:P[]:R[OCCUPIES:PLANET:MARS→HOUSE:8],P2-03-EVIDENCE:RULE_GENERIC:6,8,11:STAR:BIDIRECTIONAL:ASPECTS:PLANET:MARS→HOUSE:11,ASPECTS:PLANET:MARS→HOUSE:6,LORD_OF:PLANET:MARS→HOUSE:11,LORD_OF:PLANET:MARS→HOUSE:6,OCCUPIES:PLANET:JUPITER→HOUSE:11,OCCUPIES:PLANET:MARS→HOUSE:8,OCCUPIES:PLANET:MOON→HOUSE:8,P2-06D-EVIDENCE:RULE_GENERIC:6,8,11:STAR:BIDIRECTIONAL:ASPECTS:PLANET:MARS→HOUSE:11,ASPECTS:PLANET:MARS→HOUSE:6,LORD_OF:PLANET:MARS→HOUSE:11,LORD_OF:PLANET:MARS→HOUSE:6,OCCUPIES:PLANET:JUPITER→HOUSE:11,OCCUPIES:PLANET:MARS→HOUSE:8,OCCUPIES:PLANET:MOON→HOUSE:8:OCCUPIES:PLANET:MARS→HOUSE:8]',
+        'CAREER_EXPRESSION_EVIDENCE:RULE_EXPRESSION_SERVICE_EMPLOYMENT:SM[CAREER_MECHANISM_CANDIDATE:CAREER_PATTERN:CAREER_HOUSE_NETWORK:CAREER_HOUSE_NETWORK:HOUSES:6,8,11:TOPOLOGY:STAR:RELATIONSHIPS:ASPECTS:PLANET:MARS→HOUSE:11|ASPECTS:PLANET:MARS→HOUSE:6|OCCUPIES:PLANET:MARS→HOUSE:8:SERVICE_EMPLOYMENT:PLANET:MARS]:SE[CAREER_MECHANISM_EVIDENCE:CAREER_MECHANISM_CANDIDATE:CAREER_PATTERN:CAREER_HOUSE_NETWORK:CAREER_HOUSE_NETWORK:HOUSES:6,8,11:TOPOLOGY:STAR:RELATIONSHIPS:ASPECTS:PLANET:MARS→HOUSE:11|ASPECTS:PLANET:MARS→HOUSE:6|OCCUPIES:PLANET:MARS→HOUSE:8:SERVICE_EMPLOYMENT:PLANET:MARS:PARTICIPANT_ROLE:P[PLANET:MARS]:R[],CAREER_MECHANISM_EVIDENCE:CAREER_MECHANISM_CANDIDATE:CAREER_PATTERN:CAREER_HOUSE_NETWORK:CAREER_HOUSE_NETWORK:HOUSES:6,8,11:TOPOLOGY:STAR:RELATIONSHIPS:ASPECTS:PLANET:MARS→HOUSE:11|ASPECTS:PLANET:MARS→HOUSE:6|OCCUPIES:PLANET:MARS→HOUSE:8:SERVICE_EMPLOYMENT:PLANET:MARS:PATTERN:P[]:R[],CAREER_MECHANISM_EVIDENCE:CAREER_MECHANISM_CANDIDATE:CAREER_PATTERN:CAREER_HOUSE_NETWORK:CAREER_HOUSE_NETWORK:HOUSES:6,8,11:TOPOLOGY:STAR:RELATIONSHIPS:ASPECTS:PLANET:MARS→HOUSE:11|ASPECTS:PLANET:MARS→HOUSE:6|OCCUPIES:PLANET:MARS→HOUSE:8:SERVICE_EMPLOYMENT:PLANET:MARS:RELATIONSHIP:P[]:R[ASPECTS:PLANET:MARS→HOUSE:11,ASPECTS:PLANET:MARS→HOUSE:6],P2-03-EVIDENCE:RULE_GENERIC:6,8,11:STAR:BIDIRECTIONAL:ASPECTS:PLANET:MARS→HOUSE:11,ASPECTS:PLANET:MARS→HOUSE:6,LORD_OF:PLANET:MARS→HOUSE:11,LORD_OF:PLANET:MARS→HOUSE:6,OCCUPIES:PLANET:JUPITER→HOUSE:11,OCCUPIES:PLANET:MARS→HOUSE:8,OCCUPIES:PLANET:MOON→HOUSE:8,P2-06D-EVIDENCE:RULE_GENERIC:6,8,11:STAR:BIDIRECTIONAL:ASPECTS:PLANET:MARS→HOUSE:11,ASPECTS:PLANET:MARS→HOUSE:6,LORD_OF:PLANET:MARS→HOUSE:11,LORD_OF:PLANET:MARS→HOUSE:6,OCCUPIES:PLANET:JUPITER→HOUSE:11,OCCUPIES:PLANET:MARS→HOUSE:8,OCCUPIES:PLANET:MOON→HOUSE:8:ASPECTS:PLANET:MARS→HOUSE:11,P2-06D-EVIDENCE:RULE_GENERIC:6,8,11:STAR:BIDIRECTIONAL:ASPECTS:PLANET:MARS→HOUSE:11,ASPECTS:PLANET:MARS→HOUSE:6,LORD_OF:PLANET:MARS→HOUSE:11,LORD_OF:PLANET:MARS→HOUSE:6,OCCUPIES:PLANET:JUPITER→HOUSE:11,OCCUPIES:PLANET:MARS→HOUSE:8,OCCUPIES:PLANET:MOON→HOUSE:8:ASPECTS:PLANET:MARS→HOUSE:6]',
+        'CAREER_DASHA:AD:DASHA:V1:ANTARDASHA:SATURN:2023-09-11T04:33:01.237Z:2026-03-24T11:45:01.237Z:SATURN:MODIFIER:DOES_NOT_ACTIVATE',
+        'CAREER_DASHA:MD:DASHA:V1:MAHADASHA:JUPITER:2021-07-23T23:45:01.237Z:2037-07-23T23:45:01.237Z:JUPITER:PRIMARY_DRIVER:ACTIVATES',
+        'CAREER_DASHA:PD:DASHA:V1:PRATYANTARDASHA:SATURN:2023-09-11T04:33:01.237Z:2024-02-04T16:41:25.237Z:SATURN:REFINEMENT:DOES_NOT_ACTIVATE',
+        'CAREER_D10:D10_C10_D10_DIRECTION:PRIMARY:CHALLENGE:WEAKENS:VERY_WEAK',
+        'CAREER_D10:D10_C10_D10_EFFECT:PRIMARY:CHALLENGE:WEAKENS:VERY_WEAK',
+        'CAREER_D10:D10_C10_D10_QUALIFICATION:PRIMARY:CHALLENGE:WEAKENS:VERY_WEAK',
+        'CAREER_D10:D10_C10_D10_STRENGTH:SUPPORTING:CHALLENGE:WEAKENS:VERY_WEAK',
+        'CAREER_D10:D10_D10_HOUSE_11_LORD_SATURN:PRIMARY:SUPPORT:WEAKENS:VERY_WEAK'
       ]
     },
     currentActivation: 'UNKNOWN',
@@ -232,6 +258,7 @@ const EXPECTATIONS = {
     insightP4Flags: { available: false, explainable: false, sourcesSufficient: true }
   },
   MISSING_EVIDENCE: {
+    natalPromiseConfidence: 'LOW',
     c11: {
       finalStatus: 'INSUFFICIENT_DATA',
       finalDirection: 'UNAVAILABLE',
@@ -326,7 +353,7 @@ const EXPECTATIONS = {
         ['LIMITATION:EXPRESSION_NATAL', 'PARTIAL']
       ]
     },
-    evidence: { count: 0, firstIds: [] },
+    evidence: { ids: [] },
     currentActivation: undefined,
     insightsEventTimelineState: 'UNAVAILABLE',
     insightP4Flags: { available: false, explainable: false, sourcesSufficient: true }
@@ -374,6 +401,57 @@ function expressionRows(
 function requireValue<T>(value: T | null | undefined, label: string): T {
   if (value === null || value === undefined) throw new Error(`Expected canonical ${label} to be present`);
   return value;
+}
+
+const INTERPRETATION_AVAILABILITIES = ['AVAILABLE', 'PARTIAL', 'UNAVAILABLE', 'INSUFFICIENT'] as const;
+
+/**
+ * P4 must preserve C11 verdict authority: the canonical conclusion object is
+ * carried by reference, the OVERALL_CONCLUSION claim restates only C11-owned
+ * parameters, every canonical source reference cites C11, the OVERALL
+ * narrative section lists the claim, and no natal-authority diagnostic fires.
+ */
+function assertP4PreservesC11Authority(
+  c11: CareerFinalSynthesisResult,
+  p4: CareerIntegratedInterpretationResult
+): void {
+  if (p4.canonicalConclusion === c11) {
+    expect(p4.canonicalConclusion).toBe(c11);
+  } else {
+    // Cloned projection: reference identity is not preserved, so pin structure.
+    expect(p4.canonicalConclusion).toEqual(c11);
+  }
+
+  const claim = requireValue(
+    p4.claims.find(candidate => candidate.id === 'OVERALL_CONCLUSION'),
+    'P4 OVERALL_CONCLUSION claim'
+  );
+  expect(claim.kind).toBe('OVERALL_CONCLUSION');
+  expect(claim.status).toBe(c11.finalStatus === 'INSUFFICIENT_DATA' ? 'INSUFFICIENT' : 'ESTABLISHED');
+  expect(claim.statementCode).toBe('OVERALL_CANONICAL');
+  expect(claim.parameters.finalStatus).toBe(c11.finalStatus);
+  expect(claim.parameters.finalDirection).toBe(c11.finalDirection);
+  expect(claim.parameters.finalStrength).toBe(c11.finalStrength);
+  if ('confidence' in claim.parameters) {
+    expect(claim.parameters.confidence).toBe(c11.confidence);
+  }
+
+  const references = claim.canonicalSourceReferences;
+  expect(references.length).toBeGreaterThan(0);
+  expect(references.every(reference => reference.source === 'C11')).toBe(true);
+  for (const field of ['finalStatus', 'finalDirection', 'finalStrength', 'confidence']) {
+    expect(references).toContainEqual({ source: 'C11', field });
+  }
+
+  const section = requireValue(
+    p4.narrative.sections.find(candidate => candidate.sectionId === 'OVERALL'),
+    'P4 OVERALL narrative section'
+  );
+  expect(INTERPRETATION_AVAILABILITIES).toContain(section.status);
+  expect(section.status).toBe(c11.finalStatus === 'INSUFFICIENT_DATA' ? 'INSUFFICIENT' : 'AVAILABLE');
+  expect(section.claimIds).toContain('OVERALL_CONCLUSION');
+
+  expect(p4.diagnostics).not.toContain('P4_NATAL_AUTHORITY_PROTECTED');
 }
 
 function structuredViewModel(vm: CareerViewModel) {
@@ -529,6 +607,7 @@ describe.each(fixtureKinds)('Phase 5B canonical production acceptance: %s', fixt
       availability: p4.availability,
       claims: p4.claims.map(({ id, status }) => [id, status] as const)
     }).toEqual(expected.p4);
+    assertP4PreservesC11Authority(c11, p4);
   });
 
   it('pins the ProductAnalysis projection against the canonical expectations', () => {
@@ -560,6 +639,7 @@ describe.each(fixtureKinds)('Phase 5B canonical production acceptance: %s', fixt
       status: expected.b06.status,
       genericWindows: expected.b06.windows
     });
+    expect(career.promise.confidence).toBe(expected.natalPromiseConfidence);
     expect(career.activation.dasha.periods.map(period => ({
       level: period.level,
       planet: period.planet,
@@ -567,24 +647,33 @@ describe.each(fixtureKinds)('Phase 5B canonical production acceptance: %s', fixt
       end: period.end,
       direction: period.direction,
       effect: period.effect,
+      periodId: period.periodId,
       conditionAssessment: period.conditionAssessment
-    }))).toEqual(expected.c9.periods.map(({ periodId: _id, strength: _strength, ...period }) => period));
+    }))).toEqual(expected.c9.periods.map(({ strength: _strength, ...period }) => period));
   });
 
   it('pins the Career and Insights selectors, keeping C11 confidence authoritative', () => {
     const vm = selectCareerViewModel(production.productAnalysis);
     const insights = selectCareerInsightsViewModel(production.productAnalysis, vm, { language: 'en' });
     const expectedPeriods = expected.c9.periods.map(({ periodId: _id, strength: _strength, ...period }) => period);
+    const canonicalC11 = requireValue(
+      production.career.conclusionData?.canonicalCareerFinalSynthesis,
+      'canonical C11'
+    );
+    const natalPromise = production.productAnalysis.career.promise;
 
+    expect(canonicalC11.confidence).toBe(expected.c11.confidence);
     expect(vm.conclusion).toMatchObject({
       confidence: expected.c11.confidence,
       confidenceSource: 'C11_SYNTHESIS',
       headlineSource: 'C11_SYNTHESIS',
       integratedSynthesisAvailable: true
     });
-    expect(vm.promise.confidence).toBe(expected.c11.confidence);
-    expect(vm.promise.confidence).toBe(production.productAnalysis.career.promise.confidence);
+    expect(vm.conclusion.confidence).toBe(canonicalC11.confidence);
     expect(vm.conclusion.confidence).toBe(production.productAnalysis.career.synthesis?.confidence);
+    expect(natalPromise.confidence).toBe(expected.natalPromiseConfidence);
+    expect(vm.promise.confidence).toBe(expected.natalPromiseConfidence);
+    expect(vm.promise.confidence).toBe(natalPromise.confidence);
     expect(expressionRows(vm.expression.candidates)).toEqual(expected.c8.expressions);
     expect(vm.d10.relationship).toBe(expected.c10.relationship);
     expect(axisStatuses(vm.analyticalAxes)).toEqual(expected.axes);
@@ -607,13 +696,15 @@ describe.each(fixtureKinds)('Phase 5B canonical production acceptance: %s', fixt
       confidence: expected.c11.confidence,
       confidenceSource: 'C11_SYNTHESIS',
       natalStrength: expected.c11.natalStrength,
-      natalConfidence: expected.c11.confidence,
+      natalConfidence: expected.natalPromiseConfidence,
       p4Available: expected.insightP4Flags.available,
       p4Explainable: expected.insightP4Flags.explainable,
       p4SourcesSufficient: expected.insightP4Flags.sourcesSufficient
     });
     expect(insights.outlook.confidence).toBe(production.productAnalysis.career.synthesis?.confidence);
+    expect(insights.outlook.natalConfidence).toBe(expected.natalPromiseConfidence);
     expect(insights.outlook.natalConfidence).toBe(production.productAnalysis.career.promise.confidence);
+    expect(insights.outlook.natalConfidence).toBe(vm.promise.confidence);
     expect(expressionRows(insights.expression.candidates)).toEqual(expected.c8.expressions);
     expect(insights.d10.relationship).toBe(expected.c10.relationship);
     expect(insights.profession.candidates.map(candidate => candidate.candidateId)).toEqual(expected.profession.candidateIds);
@@ -628,6 +719,37 @@ describe.each(fixtureKinds)('Phase 5B canonical production acceptance: %s', fixt
     expect(periodPresentation(insights.dasha.periods)).toEqual(expectedPeriods);
     expect(insights.eventTimelineState).toBe(expected.insightsEventTimelineState);
     expect(insights.eventTimeline?.genericWindows).toEqual(expected.b06.windows);
+
+    // P4 selector projection: the product boundary drops claim parameters, so
+    // C11 authority is asserted on kind/status/statementCode/references here.
+    const p4Projection = requireValue(vm.integratedInterpretation, 'P4 CareerViewModel projection');
+    expect(p4Projection.availability).toBe(expected.p4.availability);
+    expect(p4Projection.sourcePresent.c11).toBe(true);
+    expect(p4Projection.sourceStatus.c11).toBe(expected.c11.coverage);
+    expect(p4Projection.diagnostics).not.toContain('P4_NATAL_AUTHORITY_PROTECTED');
+    const projectedOverall = requireValue(
+      p4Projection.claims.find(claim => claim.id === 'OVERALL_CONCLUSION'),
+      'P4 OVERALL_CONCLUSION selector claim'
+    );
+    expect(projectedOverall).toMatchObject({
+      kind: 'OVERALL_CONCLUSION',
+      status: canonicalC11.finalStatus === 'INSUFFICIENT_DATA' ? 'INSUFFICIENT' : 'ESTABLISHED',
+      statementCode: 'OVERALL_CANONICAL',
+      sourceAssessments: ['C11']
+    });
+    const projectedReferences = projectedOverall.canonicalSourceReferences;
+    expect(projectedReferences.length).toBeGreaterThan(0);
+    expect(projectedReferences.every(reference => reference.source === 'C11')).toBe(true);
+    for (const field of ['finalStatus', 'finalDirection', 'finalStrength', 'confidence']) {
+      expect(projectedReferences).toContainEqual({ source: 'C11', field });
+    }
+    const projectedSection = requireValue(
+      p4Projection.sections.find(section => section.id === 'OVERALL'),
+      'P4 OVERALL selector section'
+    );
+    expect(INTERPRETATION_AVAILABILITIES).toContain(projectedSection.status);
+    expect(projectedSection.status).toBe(canonicalC11.finalStatus === 'INSUFFICIENT_DATA' ? 'INSUFFICIENT' : 'AVAILABLE');
+    expect(projectedSection.claimIds).toContain('OVERALL_CONCLUSION');
   });
 
   it('preserves canonical evidence occurrence identity and first-wins mapping', () => {
@@ -636,11 +758,11 @@ describe.each(fixtureKinds)('Phase 5B canonical production acceptance: %s', fixt
     const vm = selectCareerViewModel(production.productAnalysis);
     const firstOccurrences = raw.filter((item, index) => raw.findIndex(other => other.id === item.id) === index);
 
-    expect(raw).toHaveLength(expected.evidence.count);
-    expect(raw.slice(0, expected.evidence.firstIds.length).map(item => item.id)).toEqual(expected.evidence.firstIds);
-    expect(producerEvidence.map(item => item.id)).toEqual(raw.map(item => item.id));
+    expect(producerEvidence.map(item => item.id)).toEqual(expected.evidence.ids);
+    expect(raw.map(item => item.id)).toEqual(expected.evidence.ids);
     expect(vm.evidence.map(item => item.id)).toEqual(firstOccurrences.map(item => item.id));
-    expect(new Set(vm.evidence.map(item => item.id)).size).toBe(firstOccurrences.length);
+    expect(vm.evidence.map(item => item.id)).toEqual(expected.evidence.ids);
+    expect(new Set(vm.evidence.map(item => item.id)).size).toBe(vm.evidence.length);
     for (const mapped of vm.evidence) {
       const first = firstOccurrences.find(item => item.id === mapped.id);
       expect(first).toBeDefined();
