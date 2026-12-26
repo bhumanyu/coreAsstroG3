@@ -23,9 +23,22 @@ export interface ExplanationRelationship {
   readonly type: 'SUPPORTS' | 'CHALLENGES' | 'QUALIFIES' | 'MODIFIES' | 'DOES_NOT_ESTABLISH';
   readonly evidenceId: string;
 }
+export interface ExplanationRule {
+  readonly ruleId: string;
+  /** Explicit rule-to-finding links only; aggregate rule lists do not prove individual assessment linkage. */
+  readonly findingIds: readonly (ExplanationAssessmentId | ExplanationEvidenceId)[];
+}
+export interface ExplanationConstraints {
+  readonly authoritative: true;
+  readonly allowProviderAddedFindings: false;
+  readonly allowProviderAddedRelationships: false;
+  readonly allowPredictionsOrRecommendations: false;
+}
 export interface ExplanationDiagnostic {
-  readonly code: 'MISSING_CANONICAL_CONCLUSION' | 'OWNER_MISSING' | 'OWNER_AMBIGUOUS' | 'TASK_SCOPE_MISMATCH' | 'DUPLICATE_EVIDENCE_CONFLICT' | 'SUPPLEMENTAL_EVIDENCE_TRUNCATED';
+  readonly code: 'MISSING_CANONICAL_CONCLUSION' | 'OWNER_MISSING' | 'OWNER_AMBIGUOUS' | 'TASK_SCOPE_MISMATCH' | 'DUPLICATE_EVIDENCE_CONFLICT' | 'SUPPLEMENTAL_EVIDENCE_TRUNCATED' | 'ASSESSMENT_LINK_UNRESOLVED' | 'RULE_LINK_UNRESOLVED';
   readonly evidenceId?: string;
+  readonly ruleId?: string;
+  readonly detail?: string;
 }
 export interface ExplanationContext {
   readonly schemaVersion: typeof EXPLANATION_CONTEXT_VERSION;
@@ -33,6 +46,8 @@ export interface ExplanationContext {
   readonly ruleVersion: string;
   readonly interpretationPolicyVersion: string;
   readonly canonicalConclusion: ExplanationCanonicalConclusion | null;
+  readonly constraints: ExplanationConstraints;
+  readonly rules: readonly ExplanationRule[];
   readonly findings: readonly ExplanationFinding[];
   readonly relationships: readonly ExplanationRelationship[];
   readonly diagnostics: readonly ExplanationDiagnostic[];
