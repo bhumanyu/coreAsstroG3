@@ -291,7 +291,11 @@ describe('CW-05D Wealth isolation regression', () => {
       for (const entry of readdirSync(dir)) {
         const path = join(dir, entry);
         if (statSync(path).isDirectory()) {
-          scan(path);
+          // The guard targets source files; test-infrastructure files under
+          // __tests__ (e.g., src/product/analysis/__tests__/careerLocaleFieldInventory.ts)
+          // legitimately reference Career field names and are not Wealth-domain
+          // source surfaces.
+          if (entry !== '__tests__') scan(path);
           continue;
         }
         if (!/\.(ts|tsx)$/.test(entry)) continue;
