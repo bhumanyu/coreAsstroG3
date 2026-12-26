@@ -524,14 +524,16 @@ function taskAllowsCareerCanonicalIdentity(task: AiTask): boolean {
     || task === 'GENERAL_QUERY';
 }
 
-type AiEvidenceTaskScope = 'CAREER' | 'WEALTH' | 'LIFE_THEME' | 'DASHA' | 'MULTI_DOMAIN' | 'EXPLICIT_OWNER';
+type AiEvidenceTaskScope = 'CAREER' | 'WEALTH' | 'MULTI_DOMAIN' | 'EXPLICIT_OWNER';
 
 const AI_EVIDENCE_TASK_SCOPE: Record<AiTask, AiEvidenceTaskScope> = {
   CAREER_ANALYSIS: 'CAREER',
   WEALTH_ANALYSIS: 'WEALTH',
   CHART_SYNTHESIS: 'MULTI_DOMAIN',
-  DASHA_ANALYSIS: 'DASHA',
-  LIFE_THEME_ANALYSIS: 'LIFE_THEME',
+  // These explanations may cite natal Career/Wealth findings as well as their
+  // own Dasha/Life Theme evidence; narrowing them would break existing synthesis.
+  DASHA_ANALYSIS: 'MULTI_DOMAIN',
+  LIFE_THEME_ANALYSIS: 'MULTI_DOMAIN',
   LIFE_ANALYSIS_EXPLANATION: 'MULTI_DOMAIN',
   SELECTED_PERIOD_ANALYSIS: 'MULTI_DOMAIN',
   GENERAL_QUERY: 'EXPLICIT_OWNER'
@@ -566,6 +568,8 @@ function buildDomainEvidenceOwners(
 
   // Independent horoscope evidence is not present in Career/Wealth domain projections.
   // Only exact owned namespaces are granted these first-class owners.
+  // Index by occurrence ID only; after an identity-key match, the resolver
+  // consults the resolved item's occurrence ID for its authoritative owner.
   for (const item of evidence) {
     if (item.id.startsWith('LIFE_THEME:')) addOwner(item.id, 'LIFE_THEME');
     else if (item.id.startsWith('DASHA:') && item.source === 'DASHA') addOwner(item.id, 'DASHA');
@@ -609,8 +613,8 @@ export function classifyEvidenceOwnership(
   if (scope !== 'MULTI_DOMAIN' && scope !== 'EXPLICIT_OWNER' && scope !== owner) {
     return { failureReason: 'TASK_SCOPE_MISMATCH' };
   }
-  // GENERAL_QUERY still requires a single explicit owner; prefix-based owners
-  // are concrete projected source owners, not a global unowned allowlist.
+  // GENERAL_QUERY deliberately permits any one explicitly owned source,
+  // including LIFE_THEME and DASHA, but rejects unowned or ambiguous evidence.
   return { allowedOwners: [owner] };
 }
 
