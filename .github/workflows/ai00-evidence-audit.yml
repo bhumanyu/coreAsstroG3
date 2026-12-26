@@ -1,0 +1,26 @@
+name: AI-00 evidence-resolution audit
+
+on:
+  push:
+    branches:
+      - feature/ai-explanation-grounding-audit
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm install --global npm@10.9.2
+      - run: npm ci
+      - name: Typecheck AI-00 changes
+        run: npm run lint
+      - name: Run AI-00 replay and resolver regressions
+        run: npx vitest run --config vitest.standard.config.ts src/ai/product/ai00EvidenceResolutionAudit.test.ts src/ai/product/aiExplanationService.test.ts

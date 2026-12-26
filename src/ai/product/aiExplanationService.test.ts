@@ -3400,6 +3400,21 @@ describe('AI-00 ownership rejection diagnostics', () => {
     expect(classifyEvidenceOwnership(new Set(['WEALTH']), 'WEALTH_ANALYSIS')).toEqual({
       allowedOwners: ['WEALTH']
     });
+    expect(classifyEvidenceOwnership(new Set(['LIFE_THEME']), 'CHART_SYNTHESIS')).toEqual({allowedOwners:['LIFE_THEME']});
+    expect(classifyEvidenceOwnership(new Set(['DASHA']), 'DASHA_ANALYSIS')).toEqual({allowedOwners:['DASHA']});
+    expect(classifyEvidenceOwnership(new Set(['LIFE_THEME']), 'CAREER_ANALYSIS').failureReason).toBe('TASK_SCOPE_MISMATCH');
+    // Both explanatory tasks retain their previous cross-domain authority.
+    expect(classifyEvidenceOwnership(new Set(['DASHA']), 'LIFE_THEME_ANALYSIS')).toEqual({allowedOwners:['DASHA']});
+    expect(classifyEvidenceOwnership(new Set(['CAREER']), 'DASHA_ANALYSIS')).toEqual({allowedOwners:['CAREER']});
+    expect(classifyEvidenceOwnership(new Set(['WEALTH']), 'DASHA_ANALYSIS')).toEqual({allowedOwners:['WEALTH']});
+    expect(classifyEvidenceOwnership(new Set(['CAREER']), 'LIFE_THEME_ANALYSIS')).toEqual({allowedOwners:['CAREER']});
+    expect(classifyEvidenceOwnership(new Set(['WEALTH']), 'LIFE_THEME_ANALYSIS')).toEqual({allowedOwners:['WEALTH']});
+    // Ask Your Chart accepts all four explicit owners, but never unowned sources.
+    for (const owner of ['CAREER','WEALTH','LIFE_THEME','DASHA']) {
+      expect(classifyEvidenceOwnership(new Set([owner]), 'GENERAL_QUERY')).toEqual({allowedOwners:[owner]});
+    }
+    expect(classifyEvidenceOwnership(new Set(), 'GENERAL_QUERY').failureReason).toBe('OWNER_MISSING');
+    expect(classifyEvidenceOwnership(new Set(['CAREER','DASHA']), 'GENERAL_QUERY').failureReason).toBe('OWNER_AMBIGUOUS');
   });
 
   it('classifies a cited opposite-polarity evidence ID as POLARITY_MISMATCH', async () => {
@@ -3452,4 +3467,98 @@ describe('AI-00 ownership rejection diagnostics', () => {
       resolutionStage: 'SELECTED_PERIOD'
     }));
   });
+});
+
+describe('AI-00 post-fix ownership and alias regressions', () => {
+  it('resolves cited LIFE_THEME evidence under CHART_SYNTHESIS and restricts CAREER_ANALYSIS', async () => {
+    const options = createTestOptions();
+    const context = buildProductAiContext(options.horoscope, {
+      domainInterpretations: options.domainInterpretations,
+      lifeAnalysis: options.lifeAnalysis,
+      temporalState: options.temporalState
+    });
+    const item = context.evidence.find(e => e.id.startsWith('LIFE_THEME:') && e.effect === 'SUPPORT');
+    expect(item).toBeDefined();
+    if (!item) return;
+    const output = {
+      status: 'SUCCESS', conclusion: 'A life-theme explanation.', supportingEvidenceIds: [item.id],
+      challengingEvidenceIds: [], unresolvedQuestions: [], warnings: []
+    };
+    const chart = await runAiExplanation({...options, task:'CHART_SYNTHESIS', router:createStructuredTestRouter(output)});
+    expect(chart.kind).toBe('SUCCESS');
+    if (chart.kind === 'SUCCESS') {
+      expect(chart.supportingEvidence).toContainEqual(expect.objectContaining({
+        referenceId:item.id, ownerDomains:['LIFE_THEME']
+      }));
+    }
+    const career = await runAiExplanation({...options, task:'CAREER_ANALYSIS', router:createStructuredTestRouter(output)});
+    expect(career.kind).toBe('SUCCESS');
+    if (career.kind === 'SUCCESS') {
+      expect(career.evidenceDiagnostics).toContainEqual(expect.objectContaining({
+        requestedId:item.id, failureReason:'TASK_SCOPE_MISMATCH'
+      }));
+      expect(career.supportingEvidence).toEqual([]);
+    }
+  });
+
+  it('resolves same-record Wealth occurrence/identity aliases', async () => {
+    const options = createTestOptions();
+    const context = buildProductAiContext(options.horoscope, {
+      domainInterpretations:options.domainInterpretations,lifeAnalysis:options.lifeAnalysis,temporalState:options.temporalState
+    });
+    const candidate = context.evidence.find(e => e.id.startsWith('WEALTH_') && e.identityKey === e.id && e.effect === 'SUPPORT');
+    expect(candidate).toBeDefined();
+    if (!candidate) return;
+    const result = await runAiExplanation({...options,router:createStructuredTestRouter({
+      status:'SUCCESS',conclusion:'Alias evidence.',supportingEvidenceIds:[candidate.id],
+      challengingEvidenceIds:[],unresolvedQuestions:[],warnings:[]
+    })});
+    expect(result.kind).toBe('SUCCESS');
+    if (result.kind === 'SUCCESS') {
+      expect(result.supportingEvidence.map(e=>e.referenceId)).toContain(candidate.id);
+      expect(result.evidenceDiagnostics?.some(d=>d.requestedId===candidate.id)).toBe(false);
+    }
+  });
+});
+
+describe('AI-00 multi-domain scope backward compatibility', () => {
+  it.each(['DASHA_ANALYSIS', 'LIFE_THEME_ANALYSIS'] as const)(
+    '%s may cite an existing Career-owned natal finding',
+    async (task) => {
+      const options = createTestOptions();
+      const context = buildProductAiContext(options.horoscope, {
+        domainInterpretations: options.domainInterpretations,
+        lifeAnalysis: options.lifeAnalysis,
+        temporalState: options.temporalState
+      });
+      const career = context.domainInterpretations?.find(x => x.domain === 'CAREER');
+      const careerOccurrenceIds = new Set(career?.evidenceOccurrenceIds ?? []);
+      const item = context.evidence.find(
+        e => careerOccurrenceIds.has(e.id) && e.effect === 'SUPPORT' && !e.identityKey
+      ) ?? context.evidence.find(
+        e => careerOccurrenceIds.has(e.id) && e.effect === 'SUPPORT'
+      );
+      expect(item, 'Expected supporting Career evidence for golden fixture').toBeDefined();
+      if (!item) return;
+      const result = await runAiExplanation({
+        ...options,
+        task,
+        router: createStructuredTestRouter({
+          status: 'SUCCESS',
+          conclusion: 'Canonical natal Career evidence remains available.',
+          supportingEvidenceIds: [item.id],
+          challengingEvidenceIds: [],
+          unresolvedQuestions: [],
+          warnings: []
+        })
+      });
+      expect(result.kind).toBe('SUCCESS');
+      if (result.kind !== 'SUCCESS') return;
+      expect(result.supportingEvidence).toContainEqual(expect.objectContaining({
+        referenceId: item.id,
+        ownerDomains: ['CAREER']
+      }));
+      expect(result.evidenceDiagnostics?.some(d => d.requestedId === item.id)).toBe(false);
+    }
+  );
 });

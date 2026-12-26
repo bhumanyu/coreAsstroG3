@@ -27,6 +27,8 @@ export type AiExplanationEvidenceNamespace =
   | 'SELECTED_PERIOD_INDEX'
   | 'CANONICAL_C11_ID';
 
+export type AiExplanationEvidenceOwner = 'CAREER' | 'WEALTH' | 'LIFE_THEME' | 'DASHA';
+
 export interface AiExplanationEvidence {
   readonly evidence: AiEvidence;
   readonly role: 'SUPPORTING' | 'CHALLENGING';
@@ -34,7 +36,7 @@ export interface AiExplanationEvidence {
   readonly referenceId: string;
   readonly referenceNamespace: AiExplanationEvidenceNamespace;
   /** Empty only when the evidence has no domain owner in the supplied context. */
-  readonly ownerDomains: readonly ('CAREER' | 'WEALTH')[];
+  readonly ownerDomains: readonly AiExplanationEvidenceOwner[];
 }
 
 export type EvidenceResolutionFailure =
