@@ -580,31 +580,40 @@ function buildDomainEvidenceOwners(
   return owners;
 }
 
-function isDomainEvidenceAllowed(
+/**
+ * Ownership resolution is shared by acceptance and diagnostics. A single
+ * non-domain owner exists but is out of scope; it is not missing.
+ */
+export function classifyEvidenceOwnership(
+  owners: ReadonlySet<string>,
+  task: AiTask
+): { readonly allowedOwners?: readonly ('CAREER' | 'WEALTH')[]; readonly failureReason?: EvidenceResolutionFailure } {
+  if (owners.size === 0) return { failureReason: 'OWNER_MISSING' };
+  if (owners.size > 1) return { failureReason: 'OWNER_AMBIGUOUS' };
+  const owner = owners.values().next().value;
+  if (owner !== 'CAREER' && owner !== 'WEALTH') {
+    return { failureReason: 'TASK_SCOPE_MISMATCH' };
+  }
+  const scope = AI_EVIDENCE_TASK_SCOPE[task];
+  if ((scope === 'CAREER' && owner !== 'CAREER') ||
+      (scope === 'WEALTH' && owner !== 'WEALTH')) {
+    return { failureReason: 'TASK_SCOPE_MISMATCH' };
+  }
+  return { allowedOwners: [owner] };
+}
+
+function resolveDomainEvidenceOwnership(
   id: string,
   item: AiEvidence,
   domainEvidenceOwners: ReadonlyMap<string, ReadonlySet<string>>,
   task: AiTask
-): readonly ('CAREER' | 'WEALTH')[] | undefined {
-  const ownerDomains = new Set<string>();
+): { readonly allowedOwners?: readonly ('CAREER' | 'WEALTH')[]; readonly failureReason?: EvidenceResolutionFailure } {
+  const owners = new Set<string>();
   for (const key of [id, item.id, item.identityKey]) {
     if (!key) continue;
-    for (const owner of domainEvidenceOwners.get(key) ?? []) {
-      ownerDomains.add(owner);
-    }
+    for (const owner of domainEvidenceOwners.get(key) ?? []) owners.add(owner);
   }
-
-  // Evidence without one unambiguous Career/Wealth owner is never treated as
-  // shared. General queries use only explicitly owned evidence, not an
-  // unrestricted context-wide allowlist.
-  if (ownerDomains.size > 1) return undefined;
-  if (ownerDomains.size !== 1) return undefined;
-  const owner = ownerDomains.values().next().value;
-  if (owner !== 'CAREER' && owner !== 'WEALTH') return undefined;
-  const taskScope = AI_EVIDENCE_TASK_SCOPE[task];
-  if (taskScope === 'CAREER' && owner !== 'CAREER') return undefined;
-  if (taskScope === 'WEALTH' && owner !== 'WEALTH') return undefined;
-  return [owner];
+  return classifyEvidenceOwnership(owners, task);
 }
 
 /**
@@ -829,20 +838,12 @@ function resolveEvidence(
       continue;
     }
 
-    const ownerDomains = isDomainEvidenceAllowed(id, item, domainEvidenceOwners, task);
-    if (!ownerDomains) {
-      const owners = new Set<string>();
-      for (const key of [id, item.id, item.identityKey]) {
-        if (!key) continue;
-        for (const owner of domainEvidenceOwners.get(key) ?? []) owners.add(owner);
-      }
-      const failureReason: EvidenceResolutionFailure = owners.size === 0
-        ? 'OWNER_MISSING'
-        : owners.size > 1 ? 'OWNER_AMBIGUOUS' : owners.has('CAREER') || owners.has('WEALTH')
-          ? 'TASK_SCOPE_MISMATCH' : 'OWNER_MISSING';
-      reject(failureReason, 'OWNERSHIP', namespace, [item.id]);
+    const ownership = resolveDomainEvidenceOwnership(id, item, domainEvidenceOwners, task);
+    if (!ownership.allowedOwners) {
+      reject(ownership.failureReason ?? 'OWNER_MISSING', 'OWNERSHIP', namespace, [item.id]);
       continue;
     }
+    const ownerDomains = ownership.allowedOwners;
     resolved.push(Object.freeze({
       evidence: item,
       role,
