@@ -415,12 +415,7 @@ function assertP4PreservesC11Authority(
   c11: CareerFinalSynthesisResult,
   p4: CareerIntegratedInterpretationResult
 ): void {
-  if (p4.canonicalConclusion === c11) {
-    expect(p4.canonicalConclusion).toBe(c11);
-  } else {
-    // Cloned projection: reference identity is not preserved, so pin structure.
-    expect(p4.canonicalConclusion).toEqual(c11);
-  }
+  expect(p4.canonicalConclusion).toBe(c11);
 
   const claim = requireValue(
     p4.claims.find(candidate => candidate.id === 'OVERALL_CONCLUSION'),
@@ -429,12 +424,12 @@ function assertP4PreservesC11Authority(
   expect(claim.kind).toBe('OVERALL_CONCLUSION');
   expect(claim.status).toBe(c11.finalStatus === 'INSUFFICIENT_DATA' ? 'INSUFFICIENT' : 'ESTABLISHED');
   expect(claim.statementCode).toBe('OVERALL_CANONICAL');
-  expect(claim.parameters.finalStatus).toBe(c11.finalStatus);
-  expect(claim.parameters.finalDirection).toBe(c11.finalDirection);
-  expect(claim.parameters.finalStrength).toBe(c11.finalStrength);
-  if ('confidence' in claim.parameters) {
-    expect(claim.parameters.confidence).toBe(c11.confidence);
-  }
+  expect(claim.parameters).toMatchObject({
+    finalStatus: c11.finalStatus,
+    finalDirection: c11.finalDirection,
+    finalStrength: c11.finalStrength,
+    confidence: c11.confidence
+  });
 
   const references = claim.canonicalSourceReferences;
   expect(references.length).toBeGreaterThan(0);
