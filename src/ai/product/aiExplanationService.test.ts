@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { runAiExplanation, type RunProductAiExplanationOptions } from './aiExplanationService';
+import { runAiExplanation, classifyEvidenceOwnership, type RunProductAiExplanationOptions } from './aiExplanationService';
 import { calculateHoroscope } from '../../engine/astroEngine';
 import {
   BOKARO_BIRTH_DETAILS,
@@ -3371,5 +3371,79 @@ describe('AI-00 structured resolution diagnostics', () => {
     }));
     expect(result.kind).toBe('ERROR');
     expect(result.unresolvedEvidenceCount).toBe(0);
+  });
+});
+
+describe('AI-00 ownership rejection diagnostics', () => {
+  it.each([
+    { owners: [], task: 'CHART_SYNTHESIS', reason: 'OWNER_MISSING' },
+    { owners: ['CAREER', 'WEALTH'], task: 'CHART_SYNTHESIS', reason: 'OWNER_AMBIGUOUS' },
+    { owners: ['PERIOD_STAGE'], task: 'SELECTED_PERIOD_ANALYSIS', reason: 'TASK_SCOPE_MISMATCH' },
+    { owners: ['WEALTH'], task: 'CAREER_ANALYSIS', reason: 'TASK_SCOPE_MISMATCH' },
+    { owners: ['CAREER'], task: 'WEALTH_ANALYSIS', reason: 'TASK_SCOPE_MISMATCH' }
+  ] as const)('classifies $owners for $task as $reason', ({ owners, task, reason }) => {
+    const resolution = classifyEvidenceOwnership(new Set<string>(owners), task);
+    expect(resolution.failureReason).toBe(reason);
+    expect(resolution.allowedOwners).toBeUndefined();
+  });
+
+  it('allows exactly one owned domain when scope permits it', () => {
+    expect(classifyEvidenceOwnership(new Set(['CAREER']), 'CHART_SYNTHESIS')).toEqual({
+      allowedOwners: ['CAREER']
+    });
+    expect(classifyEvidenceOwnership(new Set(['WEALTH']), 'WEALTH_ANALYSIS')).toEqual({
+      allowedOwners: ['WEALTH']
+    });
+  });
+
+  it('classifies a cited opposite-polarity evidence ID as POLARITY_MISMATCH', async () => {
+    const options = createTestOptions();
+    const context = buildProductAiContext(options.horoscope, {
+      domainInterpretations: options.domainInterpretations,
+      lifeAnalysis: options.lifeAnalysis,
+      temporalState: options.temporalState
+    });
+    const item = context.evidence.find((e) => e.effect === 'CHALLENGE' && !e.identityKey);
+    const candidate = item ?? context.evidence.find((e) => e.effect === 'CHALLENGE' && e.id !== e.identityKey);
+    expect(candidate).toBeDefined();
+    if (!candidate) return;
+    const result = await runAiExplanation({
+      ...options,
+      router: createStructuredTestRouter({
+        status: 'SUCCESS',
+        conclusion: 'Wrong evidence polarity must not pass validation.',
+        supportingEvidenceIds: [candidate.id],
+        challengingEvidenceIds: [],
+        unresolvedQuestions: [],
+        warnings: []
+      })
+    });
+    expect(result.kind).toBe('SUCCESS');
+    if (result.kind !== 'SUCCESS') return;
+    expect(result.evidenceDiagnostics).toContainEqual(expect.objectContaining({
+      requestedId: candidate.id, failureReason: 'POLARITY_MISMATCH', resolutionStage: 'POLARITY'
+    }));
+  });
+
+  it('classifies a missing selected-period reference as SELECTED_PERIOD_MISMATCH', async () => {
+    const options = createTestOptions({ task: 'SELECTED_PERIOD_ANALYSIS' });
+    const result = await runAiExplanation({
+      ...options,
+      router: createStructuredTestRouter({
+        status: 'SUCCESS',
+        conclusion: 'An unprovided selected-period reference cannot resolve.',
+        supportingEvidenceIds: ['AI_00_MISSING_PERIOD_REFERENCE'],
+        challengingEvidenceIds: [],
+        unresolvedQuestions: [],
+        warnings: []
+      })
+    });
+    expect(result.kind).toBe('SUCCESS');
+    if (result.kind !== 'SUCCESS') return;
+    expect(result.evidenceDiagnostics).toContainEqual(expect.objectContaining({
+      requestedId: 'AI_00_MISSING_PERIOD_REFERENCE',
+      failureReason: 'SELECTED_PERIOD_MISMATCH',
+      resolutionStage: 'SELECTED_PERIOD'
+    }));
   });
 });
