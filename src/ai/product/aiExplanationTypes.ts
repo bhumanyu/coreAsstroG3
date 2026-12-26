@@ -37,10 +37,30 @@ export interface AiExplanationEvidence {
   readonly ownerDomains: readonly ('CAREER' | 'WEALTH')[];
 }
 
+export type EvidenceResolutionFailure =
+  | 'NOT_FOUND'
+  | 'NAMESPACE_COLLISION'
+  | 'AMBIGUOUS_IDENTITY'
+  | 'POLARITY_MISMATCH'
+  | 'OWNER_MISSING'
+  | 'OWNER_AMBIGUOUS'
+  | 'TASK_SCOPE_MISMATCH'
+  | 'SELECTED_PERIOD_MISMATCH';
+
+export interface EvidenceResolutionDiagnostic {
+  readonly requestedId: string;
+  readonly task: AiTask;
+  readonly attemptedNamespace: AiExplanationEvidenceNamespace | 'NONE' | 'MULTIPLE';
+  readonly resolutionStage: 'NAMESPACE' | 'IDENTITY' | 'SELECTED_PERIOD' | 'POLARITY' | 'OWNERSHIP';
+  readonly candidateMatchIds: readonly string[];
+  readonly failureReason: EvidenceResolutionFailure;
+}
+
 export interface AiExplanationOutcome {
   readonly providerExecutionOutcome: 'SUCCESS' | 'ERROR' | 'NOT_STARTED';
   readonly evidenceResolutionOutcome: 'SUCCESS' | 'PARTIAL' | 'ERROR' | 'NOT_AVAILABLE';
   readonly unresolvedEvidenceCount: number;
+  readonly evidenceDiagnostics?: readonly EvidenceResolutionDiagnostic[];
 }
 
 export interface AiExplanationViewModel extends AiExplanationOutcome {

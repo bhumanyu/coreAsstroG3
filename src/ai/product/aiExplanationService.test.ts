@@ -3327,3 +3327,49 @@ describe('A06 — AI execution independence and grounding', () => {
     ]);
   });
 });
+
+describe('AI-00 structured resolution diagnostics', () => {
+  it('classifies missing evidence without changing the unresolved question contract', async () => {
+    const result = await runAiExplanation(createTestOptions({
+      task: 'CHART_SYNTHESIS',
+      router: createStructuredTestRouter({
+        status: 'SUCCESS',
+        conclusion: 'Only the provided deterministic findings can be explained.',
+        supportingEvidenceIds: ['AI_00_NONEXISTENT_EVIDENCE'],
+        challengingEvidenceIds: [],
+        unresolvedQuestions: [],
+        warnings: []
+      })
+    }));
+    expect(result.kind).toBe('SUCCESS');
+    if (result.kind !== 'SUCCESS') return;
+    expect(result.status).toBe('PARTIAL');
+    expect(result.unresolvedEvidenceCount).toBe(1);
+    expect(result.evidenceDiagnostics).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        requestedId: 'AI_00_NONEXISTENT_EVIDENCE',
+        task: 'CHART_SYNTHESIS',
+        attemptedNamespace: 'NONE',
+        resolutionStage: 'NAMESPACE',
+        candidateMatchIds: [],
+        failureReason: 'NOT_FOUND'
+      })
+    ]));
+    expect(result.unresolvedQuestions.join(' ')).toContain('AI_00_NONEXISTENT_EVIDENCE');
+  });
+
+  it('keeps diagnostics optional for provider error results', async () => {
+    const result = await runAiExplanation(createTestOptions({
+      router: createStructuredTestRouter({
+        status: 'ERROR',
+        conclusion: 'Unavailable',
+        supportingEvidenceIds: [],
+        challengingEvidenceIds: [],
+        unresolvedQuestions: [],
+        warnings: []
+      })
+    }));
+    expect(result.kind).toBe('ERROR');
+    expect(result.unresolvedEvidenceCount).toBe(0);
+  });
+});
