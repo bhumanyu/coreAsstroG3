@@ -57,7 +57,9 @@ export function buildExplanationContext(context: AiContext, task: AiTask, option
   const conclusion = canonical(context, task);
   if (!conclusion) {
     const source = expectedConclusionSource[task];
-    diagnostics.push({ code: 'MISSING_CANONICAL_CONCLUSION', detail: source ? `Missing ${source} for ${task}.` : `No canonical conclusion source defined for ${task}.` });
+    diagnostics.push(source === null
+      ? { code: 'CANONICAL_CONCLUSION_NOT_DEFINED_FOR_TASK', detail: `No canonical conclusion source defined for ${task}.` }
+      : { code: 'MISSING_CANONICAL_CONCLUSION', detail: `Missing ${source} for ${task}.` });
   }
   const owners = buildDomainEvidenceOwners(context.domainInterpretations, context.selectedPeriod, context.evidence);
   const permitted = (owner: ExplanationOwner) => !!classifyEvidenceOwnership(new Set([owner]), task).allowedOwners;
@@ -109,6 +111,9 @@ export function buildExplanationContext(context: AiContext, task: AiTask, option
     accepted.push({ item, owner, primary: item.priority === 'PRIMARY' });
   }
   accepted.sort((a,b) => Number(b.primary)-Number(a.primary) || rank[b.item.strength]-rank[a.item.strength] || compare(a.item.id,b.item.id));
+  const assessmentFindings = new Map(findings.flatMap(finding =>
+    finding.kind === 'ASSESSMENT' ? [[finding.id, finding] as const] : []
+  ));
   let supplemental = 0;
   for (const { item, owner, primary } of accepted) {
     if (!primary && supplemental++ >= limit) {
@@ -124,6 +129,11 @@ export function buildExplanationContext(context: AiContext, task: AiTask, option
     const target = owner === 'LIFE_THEME' ? (themeTargets.length === 1 ? themeTargets[0] : undefined) : assessments.get(owner);
     if (!target) {
       diagnostics.push({ code: 'ASSESSMENT_LINK_UNRESOLVED', evidenceId: item.id, detail: `No unique ${owner} assessment target for evidence occurrence.` });
+      continue;
+    }
+    const targetAssessment = assessmentFindings.get(target);
+    if (!targetAssessment || targetAssessment.assessmentStatus === 'UNAVAILABLE') {
+      diagnostics.push({ code: 'ASSESSMENT_LINK_UNRESOLVED', evidenceId: item.id, detail: `Assessment ${target} is ${targetAssessment ? 'UNAVAILABLE (provisional or unavailable)' : 'missing'}; no conclusion relationship emitted.` });
       continue;
     }
     // A selected-period polarity must be explicitly established in that namespace.
@@ -148,8 +158,12 @@ export function buildExplanationContext(context: AiContext, task: AiTask, option
   const rules = [...ruleLinks].sort(([a], [b]) => compare(a, b)).map(([ruleId, ids]) => ({ ruleId, findingIds: [...ids].sort(compare) }));
   const canonicalRuleIds = conclusion?.sourceModule === 'C11' ? conclusion.canonicalRuleIds
     : conclusion?.sourceModule === 'CW-05' ? conclusion.ruleIds : [];
+  const inputRuleIds = new Set(context.evidence.map(item => item.ruleId));
   for (const ruleId of [...new Set(canonicalRuleIds)].sort(compare)) {
-    if (!ruleLinks.has(ruleId)) diagnostics.push({ code: 'RULE_LINK_UNRESOLVED', ruleId, detail: 'Canonical rule has no explicit retained evidence finding link.' });
+    if (ruleLinks.has(ruleId)) continue;
+    diagnostics.push(inputRuleIds.has(ruleId)
+      ? { code: 'RULE_EVIDENCE_NOT_SELECTED', ruleId, detail: 'Canonical rule has evidence in the input context, but no matching evidence finding was retained.' }
+      : { code: 'RULE_LINK_UNRESOLVED', ruleId, detail: 'Canonical rule has no explicit rule-bearing evidence in the input context.' });
   }
   return deepFreeze({ schemaVersion: EXPLANATION_CONTEXT_VERSION, task, ruleVersion: options.ruleVersion, interpretationPolicyVersion: options.interpretationPolicyVersion, canonicalConclusion: conclusion, constraints: { authoritative: true, allowProviderAddedFindings: false, allowProviderAddedRelationships: false, allowPredictionsOrRecommendations: false }, rules, findings, relationships, diagnostics });
 }
