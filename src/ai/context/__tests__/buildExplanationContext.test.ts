@@ -61,6 +61,41 @@ describe('AI-01 Vaishali explanation context', () => {
     const original = buildExplanationContext(context, 'CHART_SYNTHESIS', options);
     expect(buildExplanationContext({ ...context, evidence: [...context.evidence, ...context.evidence] }, 'CHART_SYNTHESIS', options)).toEqual(original);
   });
+  it('links life-theme occurrences only to their exact theme and diagnoses missing targets', () => {
+    const { context, options } = golden();
+    const evidence = [
+      { id: 'LIFE_THEME:ALPHA:R1:statement::', source: 'LIFE_THEME' as const, effect: 'SUPPORT' as const, strength: 'STRONG' as const, statement: 'support', ruleId: 'R1' },
+      { id: 'LIFE_THEME:BETA:R2:statement::', source: 'LIFE_THEME' as const, effect: 'CHALLENGE' as const, strength: 'STRONG' as const, statement: 'challenge', ruleId: 'R2' },
+      { id: 'LIFE_THEME:MISSING:R3:statement::', source: 'LIFE_THEME' as const, effect: 'SUPPORT' as const, strength: 'STRONG' as const, statement: 'missing', ruleId: 'R3' }
+    ];
+    const result = buildExplanationContext({ ...context, evidence, lifeThemes: [{ theme: 'ALPHA', effect: 'SUPPORT', evidenceCount: 1 }, { theme: 'BETA', effect: 'CHALLENGE', evidenceCount: 1 }] }, 'CHART_SYNTHESIS', options);
+    expect(result.relationships).toEqual(expect.arrayContaining([
+      expect.objectContaining({ evidenceId: evidence[0].id, targetFindingId: 'finding:assessment:LIFE_THEME:ALPHA', type: 'SUPPORTS' }),
+      expect.objectContaining({ evidenceId: evidence[1].id, targetFindingId: 'finding:assessment:LIFE_THEME:BETA', type: 'CHALLENGES' })
+    ]));
+    expect(result.relationships).toHaveLength(2);
+    expect(result.diagnostics).toContainEqual(expect.objectContaining({ code: 'ASSESSMENT_LINK_UNRESOLVED', evidenceId: evidence[2].id }));
+    expect(result.rules).toEqual(evidence.map(e => ({ ruleId: e.ruleId, findingIds: [`finding:evidence:${encodeURIComponent(e.id)}`] })));
+    expect(result.constraints).toEqual({ authoritative: true, allowProviderAddedFindings: false, allowProviderAddedRelationships: false, allowPredictionsOrRecommendations: false });
+  });
+  it('uses explicit retained rule provenance and conservative missing-canonical assessments', () => {
+    const { context, options } = golden();
+    const result = buildExplanationContext(context, 'CAREER_ANALYSIS', options);
+    for (const rule of result.rules) {
+      expect(rule.findingIds.length).toBeGreaterThan(0);
+      for (const id of rule.findingIds) {
+        const finding = result.findings.find(f => f.id === id);
+        expect(finding?.kind).toBe('EVIDENCE');
+        if (finding?.kind === 'EVIDENCE') expect(finding.evidence.ruleId).toBe(rule.ruleId);
+      }
+    }
+    for (const ruleId of context.career?.canonicalC11?.canonicalRuleIds ?? []) {
+      expect(result.rules.some(r => r.ruleId === ruleId) || result.diagnostics.some(d => d.code === 'RULE_LINK_UNRESOLVED' && d.ruleId === ruleId)).toBe(true);
+    }
+    const missing = buildExplanationContext({ ...context, career: undefined }, 'CAREER_ANALYSIS', options);
+    expect(missing.findings).toContainEqual(expect.objectContaining({ kind: 'ASSESSMENT', owner: 'CAREER', assessmentStatus: 'UNAVAILABLE' }));
+    expect(missing.diagnostics).toContainEqual(expect.objectContaining({ code: 'MISSING_CANONICAL_CONCLUSION', detail: expect.stringContaining('context.career.canonicalC11') }));
+  });
   it('deep-freezes result and adds it only to opted-in requests', () => {
     const { context, options } = golden();
     const result = buildExplanationContext(context, 'CAREER_ANALYSIS', options);
@@ -79,7 +114,7 @@ describe('AI-01 Vaishali explanation context', () => {
     for (const task of ['DASHA_ANALYSIS', 'LIFE_THEME_ANALYSIS', 'SELECTED_PERIOD_ANALYSIS', 'GENERAL_QUERY'] as const) {
       const result = buildExplanationContext(context, task, options);
       expect(result.canonicalConclusion).toBeNull();
-      expect(result.diagnostics).toContainEqual({ code: 'MISSING_CANONICAL_CONCLUSION' });
+      expect(result.diagnostics).toContainEqual(expect.objectContaining({ code: 'MISSING_CANONICAL_CONCLUSION', detail: expect.stringContaining(task) }));
     }
     expect(buildExplanationContext({ ...context, career: undefined }, 'CAREER_ANALYSIS', options).canonicalConclusion).toBeNull();
     expect(() => buildExplanationContext(context, 'CAREER_ANALYSIS', { ...options, ruleVersion: '' })).toThrow(/ruleVersion/);

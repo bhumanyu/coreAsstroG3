@@ -2,6 +2,8 @@ import type { AiContext, AiEvidence } from '../types/aiContextTypes';
 import type { AiTask } from '../types/aiRequestTypes';
 import type { AiExplanationEvidenceOwner, EvidenceResolutionFailure } from '../product/aiExplanationTypes';
 
+export type EvidenceOwnershipFailure = Extract<EvidenceResolutionFailure, 'OWNER_MISSING' | 'OWNER_AMBIGUOUS' | 'TASK_SCOPE_MISMATCH'>;
+
 type AiEvidenceTaskScope = 'CAREER' | 'WEALTH' | 'MULTI_DOMAIN' | 'EXPLICIT_OWNER';
 
 const AI_EVIDENCE_TASK_SCOPE: Record<AiTask, AiEvidenceTaskScope> = {
@@ -79,7 +81,7 @@ export function buildDomainEvidenceOwners(
 export function classifyEvidenceOwnership(
   owners: ReadonlySet<string>,
   task: AiTask
-): { readonly allowedOwners?: readonly AiExplanationEvidenceOwner[]; readonly failureReason?: EvidenceResolutionFailure } {
+): { readonly allowedOwners: readonly AiExplanationEvidenceOwner[]; readonly failureReason?: never } | { readonly allowedOwners?: never; readonly failureReason: EvidenceOwnershipFailure } {
   if (owners.size === 0) return { failureReason: 'OWNER_MISSING' };
   if (owners.size > 1) return { failureReason: 'OWNER_AMBIGUOUS' };
   const owner = owners.values().next().value;

@@ -32,8 +32,20 @@ function assessmentStatus(status: string): ExplanationAssessmentStatus {
   if (status === 'INSUFFICIENT_DATA' || status === 'UNDETERMINED') return 'INSUFFICIENT_DATA';
   if (status === 'PARTIAL' || status === 'LIMITED' || status === 'LIMITED_EVIDENCE') return 'PARTIAL';
   if (status === 'CONDITIONAL') return 'CONDITIONAL';
-  return 'EVALUATED';
+  if (['AVAILABLE', 'EVALUATED', 'STRONGLY_SUPPORTED', 'SUPPORTED', 'NEUTRAL', 'MIXED', 'CHALLENGED', 'COMPLETE', 'CONFLICTED', 'STRONG', 'WEAK'].includes(status)) return 'EVALUATED';
+  return 'UNAVAILABLE';
 }
+
+const expectedConclusionSource: Record<AiTask, string | null> = {
+  CAREER_ANALYSIS: 'context.career.canonicalC11 (C11)',
+  WEALTH_ANALYSIS: 'context.wealth.finalSynthesis (CW-05)',
+  CHART_SYNTHESIS: 'context.lifeAnalysis (LIFE_ANALYSIS)',
+  LIFE_ANALYSIS_EXPLANATION: 'context.lifeAnalysis (LIFE_ANALYSIS)',
+  DASHA_ANALYSIS: null,
+  LIFE_THEME_ANALYSIS: null,
+  SELECTED_PERIOD_ANALYSIS: null,
+  GENERAL_QUERY: null
+};
 
 export function buildExplanationContext(context: AiContext, task: AiTask, options: BuildExplanationContextOptions): ExplanationContext {
   if (!options?.ruleVersion?.trim() || !options?.interpretationPolicyVersion?.trim()) throw new Error('Explanation context requires ruleVersion and interpretationPolicyVersion');
@@ -43,10 +55,14 @@ export function buildExplanationContext(context: AiContext, task: AiTask, option
   const findings: ExplanationFinding[] = [];
   const relationships: ExplanationRelationship[] = [];
   const conclusion = canonical(context, task);
-  if (!conclusion) diagnostics.push({ code: 'MISSING_CANONICAL_CONCLUSION' });
+  if (!conclusion) {
+    const source = expectedConclusionSource[task];
+    diagnostics.push({ code: 'MISSING_CANONICAL_CONCLUSION', detail: source ? `Missing ${source} for ${task}.` : `No canonical conclusion source defined for ${task}.` });
+  }
   const owners = buildDomainEvidenceOwners(context.domainInterpretations, context.selectedPeriod, context.evidence);
   const permitted = (owner: ExplanationOwner) => !!classifyEvidenceOwnership(new Set([owner]), task).allowedOwners;
   const assessments = new Map<ExplanationOwner, ExplanationAssessmentId>();
+  const themeAssessments = new Map<string, ExplanationAssessmentId>();
   const addAssessment = (owner: ExplanationOwner, status: string, statement: string) => {
     if (!permitted(owner) || assessments.has(owner)) return;
     const id: ExplanationAssessmentId = `finding:assessment:${owner}:domain`;
@@ -56,12 +72,15 @@ export function buildExplanationContext(context: AiContext, task: AiTask, option
   if (context.career?.canonicalC11) addAssessment('CAREER', context.career.canonicalC11.finalStatus, context.career.canonicalC11.statement);
   if (context.wealth?.finalSynthesis) addAssessment('WEALTH', context.wealth.finalSynthesis.finalStatus ?? context.wealth.finalSynthesis.status, context.wealth.finalSynthesis.summary);
   for (const domain of context.domainInterpretations ?? []) {
-    if (domain.domain === 'CAREER' || domain.domain === 'WEALTH') addAssessment(domain.domain, domain.conclusion.strength, domain.conclusion.statement);
+    if (domain.domain === 'CAREER' || domain.domain === 'WEALTH') addAssessment(domain.domain, 'UNKNOWN', domain.conclusion.statement);
   }
   for (const theme of [...context.lifeThemes].sort((a,b) => compare(a.theme,b.theme))) {
     if (permitted('LIFE_THEME')) {
       const id: ExplanationAssessmentId = `finding:assessment:LIFE_THEME:${encodeURIComponent(theme.theme)}`;
-      if (!findings.some(f => f.id === id)) findings.push({ id, kind: 'ASSESSMENT', owner: 'LIFE_THEME', assessmentStatus: theme.effect === 'UNKNOWN' ? 'UNAVAILABLE' : 'EVALUATED', statement: theme.theme });
+      if (!themeAssessments.has(theme.theme)) {
+        themeAssessments.set(theme.theme, id);
+        findings.push({ id, kind: 'ASSESSMENT', owner: 'LIFE_THEME', assessmentStatus: theme.effect === 'UNKNOWN' ? 'UNAVAILABLE' : 'EVALUATED', statement: theme.theme });
+      }
     }
   }
   if (context.dasha.interpretation && permitted('DASHA')) {
@@ -84,8 +103,7 @@ export function buildExplanationContext(context: AiContext, task: AiTask, option
     for (const key of [item.id, item.identityKey]) if (key) for (const owner of owners.get(key) ?? []) itemOwners.add(owner);
     const classification = classifyEvidenceOwnership(itemOwners, task);
     if (!classification.allowedOwners) {
-      const code = itemOwners.size === 0 ? 'OWNER_MISSING' : itemOwners.size > 1 ? 'OWNER_AMBIGUOUS' : 'TASK_SCOPE_MISMATCH';
-      diagnostics.push({ code, evidenceId: id }); continue;
+      diagnostics.push({ code: classification.failureReason, evidenceId: id }); continue;
     }
     const owner = classification.allowedOwners[0];
     accepted.push({ item, owner, primary: item.priority === 'PRIMARY' });
@@ -98,8 +116,16 @@ export function buildExplanationContext(context: AiContext, task: AiTask, option
     }
     const id = `finding:evidence:${encodeURIComponent(item.id)}` as const;
     findings.push({ id, kind: 'EVIDENCE', owner, evidence: clone(item) });
-    const target = assessments.get(owner);
-    if (!target) continue;
+    // Match the exact producer namespace LIFE_THEME:<theme>:<rule>:...;
+    // ambiguous prefixes or missing assessments are not grounds to invent links.
+    const themeTargets = owner === 'LIFE_THEME'
+      ? [...themeAssessments].filter(([theme]) => item.id.startsWith(`LIFE_THEME:${theme}:`)).map(([, target]) => target)
+      : [];
+    const target = owner === 'LIFE_THEME' ? (themeTargets.length === 1 ? themeTargets[0] : undefined) : assessments.get(owner);
+    if (!target) {
+      diagnostics.push({ code: 'ASSESSMENT_LINK_UNRESOLVED', evidenceId: item.id, detail: `No unique ${owner} assessment target for evidence occurrence.` });
+      continue;
+    }
     // A selected-period polarity must be explicitly established in that namespace.
     let effect = item.effect;
     if (task === 'SELECTED_PERIOD_ANALYSIS') {
@@ -110,5 +136,20 @@ export function buildExplanationContext(context: AiContext, task: AiTask, option
     }
     if (effect === 'SUPPORT' || effect === 'CHALLENGE') relationships.push({ sourceFindingId: id, targetFindingId: target, type: effect === 'SUPPORT' ? 'SUPPORTS' : 'CHALLENGES', evidenceId: item.id });
   }
-  return deepFreeze({ schemaVersion: EXPLANATION_CONTEXT_VERSION, task, ruleVersion: options.ruleVersion, interpretationPolicyVersion: options.interpretationPolicyVersion, canonicalConclusion: conclusion, findings, relationships, diagnostics });
+  // Only emitted evidence with an explicit producer ruleId establishes a rule link.
+  // Canonical aggregate rule lists are retained as provenance, not guessed links.
+  const ruleLinks = new Map<string, Set<ExplanationFinding['id']>>();
+  for (const finding of findings) {
+    if (finding.kind !== 'EVIDENCE' || !finding.evidence.ruleId?.trim()) continue;
+    const ids = ruleLinks.get(finding.evidence.ruleId) ?? new Set<ExplanationFinding['id']>();
+    ids.add(finding.id);
+    ruleLinks.set(finding.evidence.ruleId, ids);
+  }
+  const rules = [...ruleLinks].sort(([a], [b]) => compare(a, b)).map(([ruleId, ids]) => ({ ruleId, findingIds: [...ids].sort(compare) }));
+  const canonicalRuleIds = conclusion?.sourceModule === 'C11' ? conclusion.canonicalRuleIds
+    : conclusion?.sourceModule === 'CW-05' ? conclusion.ruleIds : [];
+  for (const ruleId of [...new Set(canonicalRuleIds)].sort(compare)) {
+    if (!ruleLinks.has(ruleId)) diagnostics.push({ code: 'RULE_LINK_UNRESOLVED', ruleId, detail: 'Canonical rule has no explicit retained evidence finding link.' });
+  }
+  return deepFreeze({ schemaVersion: EXPLANATION_CONTEXT_VERSION, task, ruleVersion: options.ruleVersion, interpretationPolicyVersion: options.interpretationPolicyVersion, canonicalConclusion: conclusion, constraints: { authoritative: true, allowProviderAddedFindings: false, allowProviderAddedRelationships: false, allowPredictionsOrRecommendations: false }, rules, findings, relationships, diagnostics });
 }
