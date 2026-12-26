@@ -20,5 +20,7 @@ jobs:
           cache: npm
       - run: npm install --global npm@10.9.2
       - run: npm ci
-      - name: Run only AI-00 replay audit
-        run: npx vitest run --config vitest.standard.config.ts src/ai/product/ai00EvidenceResolutionAudit.test.ts
+      - name: Typecheck AI-00 changes
+        run: npm run lint
+      - name: Run AI-00 replay and resolver regressions
+        run: npx vitest run --config vitest.standard.config.ts src/ai/product/ai00EvidenceResolutionAudit.test.ts src/ai/product/aiExplanationService.test.ts
