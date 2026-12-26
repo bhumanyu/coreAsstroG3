@@ -27,7 +27,9 @@ import {
   type AiExplanationViewModel,
   type AiExplanationEvidence,
   type AiExplanationEvidenceNamespace,
-  type AiExplanationStructuredOutput
+  type AiExplanationStructuredOutput,
+  type EvidenceResolutionDiagnostic,
+  type EvidenceResolutionFailure
 } from './aiExplanationTypes';
 
 /**
@@ -275,6 +277,7 @@ function mapRoutingResultToViewModel(
       domainEvidenceOwners
     );
     const unresolvedReasonIds: string[] = [];
+    const unresolvedReasonDiagnostics: EvidenceResolutionDiagnostic[] = [];
     const supportingReasons = (structured.supportingReasons ?? []).flatMap((reason) => {
       const resolved = resolveEvidence(
         reason.evidenceIds,
@@ -286,6 +289,7 @@ function mapRoutingResultToViewModel(
         domainEvidenceOwners
       );
       unresolvedReasonIds.push(...resolved.unresolvedIds);
+      unresolvedReasonDiagnostics.push(...resolved.diagnostics);
       const evidenceReferences = resolved.evidence;
       const evidenceIds = evidenceReferences.map(({ referenceId }) => referenceId);
       return evidenceIds.length > 0
@@ -323,6 +327,11 @@ function mapRoutingResultToViewModel(
       providerExecutionOutcome: 'SUCCESS',
       evidenceResolutionOutcome: status,
       unresolvedEvidenceCount: unresolvedIds.length,
+      evidenceDiagnostics: Object.freeze([
+        ...resolvedSupporting.diagnostics,
+        ...resolvedChallenging.diagnostics,
+        ...unresolvedReasonDiagnostics
+      ]),
       conclusion: structured.conclusion,
       supportingEvidence: resolvedSupporting.evidence,
       challengingEvidence: resolvedChallenging.evidence,
@@ -654,7 +663,7 @@ function resolveEvidence(
   role: 'SUPPORTING' | 'CHALLENGING',
   canonicalIdentityIds: ReadonlySet<string>,
   domainEvidenceOwners: ReadonlyMap<string, ReadonlySet<string>>
-): { evidence: readonly AiExplanationEvidence[]; unresolvedIds: readonly string[] } {
+): { evidence: readonly AiExplanationEvidence[]; unresolvedIds: readonly string[]; diagnostics: readonly EvidenceResolutionDiagnostic[] } {
   const evidenceById = new Map<string, AiEvidence[]>();
   for (const item of evidence) {
     const matches = evidenceById.get(item.id) ?? [];
@@ -682,6 +691,7 @@ function resolveEvidence(
 
   const resolved: AiExplanationEvidence[] = [];
   const unresolvedIds: string[] = [];
+  const diagnostics: EvidenceResolutionDiagnostic[] = [];
 
   /*
    * Namespace precedence is deliberately narrow:
@@ -696,6 +706,22 @@ function resolveEvidence(
   for (const id of new Set(ids)) {
     let item: AiEvidence | undefined;
     let namespace: AiExplanationEvidenceNamespace | undefined;
+    const candidateIds = () => [
+      ...(evidenceById.get(id) ?? []).map((match) => match.id),
+      ...(evidenceByIdentityKey.get(id) ?? []).map((match) => match.id)
+    ];
+    const reject = (
+      failureReason: EvidenceResolutionFailure,
+      resolutionStage: EvidenceResolutionDiagnostic['resolutionStage'],
+      attemptedNamespace: EvidenceResolutionDiagnostic['attemptedNamespace'] = namespace ?? 'NONE',
+      candidates: readonly string[] = candidateIds()
+    ) => {
+      unresolvedIds.push(id);
+      diagnostics.push(Object.freeze({
+        requestedId: id, task, attemptedNamespace, resolutionStage,
+        candidateMatchIds: Object.freeze([...new Set(candidates)]), failureReason
+      }));
+    };
 
     if (task === 'SELECTED_PERIOD_ANALYSIS') {
       const selectedPeriodId = selectedPeriod?.selectedPeriodId;
@@ -703,24 +729,26 @@ function resolveEvidence(
       const references = selectedPeriod?.evidence.filter((reference) =>
         reference.evidenceId === id || reference.identityKey === id
       ) ?? [];
-      if (
-        !selectedPeriodEvidenceResult ||
-        selectedPeriodEvidenceResult.ambiguousIds.includes(id) ||
-        selectedPeriodId === id ||
-        isCanonicalIdentityReference ||
-        references.length !== 1
-      ) {
-        unresolvedIds.push(id);
+      if (!selectedPeriodEvidenceResult || references.length !== 1) {
+        reject('SELECTED_PERIOD_MISMATCH', 'SELECTED_PERIOD');
+        continue;
+      }
+      if (selectedPeriodEvidenceResult.ambiguousIds.includes(id)) {
+        reject('AMBIGUOUS_IDENTITY', 'SELECTED_PERIOD');
+        continue;
+      }
+      if (selectedPeriodId === id || isCanonicalIdentityReference) {
+        reject('NAMESPACE_COLLISION', 'NAMESPACE');
         continue;
       }
 
       const selectedReference = references[0];
       if (!selectedReference.evidenceId || selectedReference.referenceKind === 'RULE') {
-        unresolvedIds.push(id);
+        reject('SELECTED_PERIOD_MISMATCH', 'SELECTED_PERIOD');
         continue;
       }
       if (selectedPeriodEvidenceResult.ambiguousIds.includes(selectedReference.evidenceId)) {
-        unresolvedIds.push(id);
+        reject('AMBIGUOUS_IDENTITY', 'SELECTED_PERIOD');
         continue;
       }
       item = selectedPeriodEvidenceResult.index.get(selectedReference.evidenceId);
@@ -733,14 +761,15 @@ function resolveEvidence(
         occurrenceMatches.some((match) => match.id !== item?.id) ||
         identityMatches.some((match) => match.id !== item?.id)
       ) {
-        unresolvedIds.push(id);
+        reject('NAMESPACE_COLLISION', 'NAMESPACE');
         continue;
       }
-      if (
-        !item ||
-        !selectedPeriodEvidenceMatchesRole(item, id, role, selectedPeriod, task)
-      ) {
-        unresolvedIds.push(id);
+      if (!item) {
+        reject('NOT_FOUND', 'SELECTED_PERIOD');
+        continue;
+      }
+      if (!selectedPeriodEvidenceMatchesRole(item, id, role, selectedPeriod, task)) {
+        reject('POLARITY_MISMATCH', 'POLARITY');
         continue;
       }
     } else if (canonicalIdentityIds.has(id)) {
@@ -748,12 +777,16 @@ function resolveEvidence(
       // occurrence ID, but not over a selected-period namespace collision.
       // They are resolved only through the identity-key namespace.
       if (isSelectedPeriodNamespaceId(id, selectedPeriod)) {
-        unresolvedIds.push(id);
+        reject('NAMESPACE_COLLISION', 'NAMESPACE');
         continue;
       }
       const identityMatches = evidenceByIdentityKey.get(id) ?? [];
-      if (identityMatches.length !== 1 || !matchesEvidenceRole(identityMatches[0], role)) {
-        unresolvedIds.push(id);
+      if (identityMatches.length !== 1) {
+        reject(identityMatches.length === 0 ? 'NOT_FOUND' : 'AMBIGUOUS_IDENTITY', 'IDENTITY', 'CANONICAL_C11_ID');
+        continue;
+      }
+      if (!matchesEvidenceRole(identityMatches[0], role)) {
+        reject('POLARITY_MISMATCH', 'POLARITY', 'CANONICAL_C11_ID');
         continue;
       }
       item = identityMatches[0];
@@ -766,12 +799,12 @@ function resolveEvidence(
         Number(occurrenceMatches.length > 0) +
         Number(identityMatches.length > 0) +
         Number(hasSelectedPeriodNamespaceCollision);
-      if (
-        namespaceCount !== 1 ||
-        occurrenceMatches.length > 1 ||
-        identityMatches.length > 1
-      ) {
-        unresolvedIds.push(id);
+      if (occurrenceMatches.length > 1 || identityMatches.length > 1) {
+        reject('AMBIGUOUS_IDENTITY', 'IDENTITY', 'MULTIPLE');
+        continue;
+      }
+      if (namespaceCount !== 1) {
+        reject(namespaceCount === 0 ? 'NOT_FOUND' : 'NAMESPACE_COLLISION', 'NAMESPACE', namespaceCount === 0 ? 'NONE' : 'MULTIPLE');
         continue;
       }
       if (occurrenceMatches.length === 1) {
@@ -781,20 +814,33 @@ function resolveEvidence(
         item = identityMatches[0];
         namespace = 'IDENTITY_KEY';
       }
-      if (!item || !matchesEvidenceRole(item, role)) {
-        unresolvedIds.push(id);
+      if (!item) {
+        reject('NOT_FOUND', 'IDENTITY');
+        continue;
+      }
+      if (!matchesEvidenceRole(item, role)) {
+        reject('POLARITY_MISMATCH', 'POLARITY');
         continue;
       }
     }
 
     if (!namespace) {
-      unresolvedIds.push(id);
+      reject('NOT_FOUND', 'IDENTITY');
       continue;
     }
 
     const ownerDomains = isDomainEvidenceAllowed(id, item, domainEvidenceOwners, task);
     if (!ownerDomains) {
-      unresolvedIds.push(id);
+      const owners = new Set<string>();
+      for (const key of [id, item.id, item.identityKey]) {
+        if (!key) continue;
+        for (const owner of domainEvidenceOwners.get(key) ?? []) owners.add(owner);
+      }
+      const failureReason: EvidenceResolutionFailure = owners.size === 0
+        ? 'OWNER_MISSING'
+        : owners.size > 1 ? 'OWNER_AMBIGUOUS' : owners.has('CAREER') || owners.has('WEALTH')
+          ? 'TASK_SCOPE_MISMATCH' : 'OWNER_MISSING';
+      reject(failureReason, 'OWNERSHIP', namespace, [item.id]);
       continue;
     }
     resolved.push(Object.freeze({
@@ -808,7 +854,8 @@ function resolveEvidence(
 
   return {
     evidence: Object.freeze(resolved),
-    unresolvedIds: Object.freeze(unresolvedIds)
+    unresolvedIds: Object.freeze(unresolvedIds),
+    diagnostics: Object.freeze(diagnostics)
   };
 }
 
