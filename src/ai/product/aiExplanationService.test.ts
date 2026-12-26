@@ -2355,6 +2355,12 @@ describe('A06 — AI execution independence and grounding', () => {
       expect(result.status).toBe('PARTIAL');
       expect(result.supportingEvidence).toEqual([]);
       expect(result.unresolvedQuestions.join(' ')).toContain(candidate.identityKey);
+      expect(result.evidenceDiagnostics).toContainEqual(expect.objectContaining({
+        requestedId: candidate.identityKey,
+        failureReason: 'NAMESPACE_COLLISION',
+        resolutionStage: 'NAMESPACE',
+        attemptedNamespace: 'MULTIPLE'
+      }));
     }
   });
 
