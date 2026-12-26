@@ -729,16 +729,16 @@ function resolveEvidence(
       const references = selectedPeriod?.evidence.filter((reference) =>
         reference.evidenceId === id || reference.identityKey === id
       ) ?? [];
+      if (selectedPeriodId === id || isCanonicalIdentityReference) {
+        reject('NAMESPACE_COLLISION', 'NAMESPACE');
+        continue;
+      }
       if (!selectedPeriodEvidenceResult || references.length !== 1) {
         reject('SELECTED_PERIOD_MISMATCH', 'SELECTED_PERIOD');
         continue;
       }
       if (selectedPeriodEvidenceResult.ambiguousIds.includes(id)) {
         reject('AMBIGUOUS_IDENTITY', 'SELECTED_PERIOD');
-        continue;
-      }
-      if (selectedPeriodId === id || isCanonicalIdentityReference) {
-        reject('NAMESPACE_COLLISION', 'NAMESPACE');
         continue;
       }
 
