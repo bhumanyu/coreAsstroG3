@@ -1,3 +1,4 @@
+import type { ExplanationContext } from '../types/explanationContextTypes';
 import type { AiRequest, AiTask } from '../types/aiRequestTypes';
 import type { AiContext } from '../types/aiContextTypes';
 import { deepFreeze } from '../context/deepFreeze';
@@ -10,7 +11,8 @@ export function createAiRequest(
     ? crypto.randomUUID()
     : `req-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
   traceabilityIds?: readonly string[],
-  promptVersion?: string
+  promptVersion?: string,
+  explanationContext?: ExplanationContext
 ): AiRequest {
   const request: AiRequest = {
     requestId,
@@ -19,7 +21,8 @@ export function createAiRequest(
     context,
     responseFormat,
     ...(traceabilityIds ? { traceabilityIds } : {}),
-    ...(promptVersion ? { promptVersion } : {})
+    ...(promptVersion ? { promptVersion } : {}),
+    ...(explanationContext ? { explanationContext } : {})
   };
 
   return deepFreeze(request);
