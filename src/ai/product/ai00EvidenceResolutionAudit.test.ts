@@ -8,6 +8,7 @@ import { interpretCareerV2 } from '../../domain/career/CareerDomainInterpreterV2
 import { interpretWealthV2 } from '../../domain/wealth/WealthDomainInterpreterV2';
 import { buildLifeAnalysis } from '../../domain/synthesis';
 import { runAiExplanation } from './aiExplanationService';
+import { buildProductAiContext } from '../context/aiContextFactory';
 
 /**
  * AI-00 audit-only replay. Do not alter the local provider or the
@@ -42,6 +43,12 @@ describe('AI-00 Vaishali chart evidence resolution audit', () => {
       histogram[item.failureReason] = (histogram[item.failureReason] ?? 0) + 1;
       (groups[item.failureReason] ??= []).push(item);
     }
+    const projected = buildProductAiContext(horoscope, {domainInterpretations:[career,wealth],lifeAnalysis,temporalState});
+    const collisionDetails = diagnostics.filter(d => d.failureReason === 'NAMESPACE_COLLISION').map(d => ({
+      requestedId: d.requestedId,
+      occurrence: projected.evidence.filter(e=>e.id===d.requestedId).map(e=>({id:e.id,identityKey:e.identityKey,source:e.source})),
+      identity: projected.evidence.filter(e=>e.identityKey===d.requestedId).map(e=>({id:e.id,identityKey:e.identityKey,source:e.source}))
+    }));
     const audit = {
       fixture: 'VAISHALI_BIRTH_DETAILS',
       birthDetails: VAISHALI_BIRTH_DETAILS,
@@ -53,6 +60,7 @@ describe('AI-00 Vaishali chart evidence resolution audit', () => {
       diagnosticRecordCount: diagnostics.length,
       uniqueRequestedIdCount: new Set(diagnostics.map((x) => x.requestedId)).size,
       histogram,
+      collisionDetails,
       groups,
       unresolvedQuestions: result.unresolvedQuestions
     };
