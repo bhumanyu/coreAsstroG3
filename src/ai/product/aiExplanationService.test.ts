@@ -3403,7 +3403,18 @@ describe('AI-00 ownership rejection diagnostics', () => {
     expect(classifyEvidenceOwnership(new Set(['LIFE_THEME']), 'CHART_SYNTHESIS')).toEqual({allowedOwners:['LIFE_THEME']});
     expect(classifyEvidenceOwnership(new Set(['DASHA']), 'DASHA_ANALYSIS')).toEqual({allowedOwners:['DASHA']});
     expect(classifyEvidenceOwnership(new Set(['LIFE_THEME']), 'CAREER_ANALYSIS').failureReason).toBe('TASK_SCOPE_MISMATCH');
-    expect(classifyEvidenceOwnership(new Set(['DASHA']), 'LIFE_THEME_ANALYSIS').failureReason).toBe('TASK_SCOPE_MISMATCH');
+    // Both explanatory tasks retain their previous cross-domain authority.
+    expect(classifyEvidenceOwnership(new Set(['DASHA']), 'LIFE_THEME_ANALYSIS')).toEqual({allowedOwners:['DASHA']});
+    expect(classifyEvidenceOwnership(new Set(['CAREER']), 'DASHA_ANALYSIS')).toEqual({allowedOwners:['CAREER']});
+    expect(classifyEvidenceOwnership(new Set(['WEALTH']), 'DASHA_ANALYSIS')).toEqual({allowedOwners:['WEALTH']});
+    expect(classifyEvidenceOwnership(new Set(['CAREER']), 'LIFE_THEME_ANALYSIS')).toEqual({allowedOwners:['CAREER']});
+    expect(classifyEvidenceOwnership(new Set(['WEALTH']), 'LIFE_THEME_ANALYSIS')).toEqual({allowedOwners:['WEALTH']});
+    // Ask Your Chart accepts all four explicit owners, but never unowned sources.
+    for (const owner of ['CAREER','WEALTH','LIFE_THEME','DASHA']) {
+      expect(classifyEvidenceOwnership(new Set([owner]), 'GENERAL_QUERY')).toEqual({allowedOwners:[owner]});
+    }
+    expect(classifyEvidenceOwnership(new Set(), 'GENERAL_QUERY').failureReason).toBe('OWNER_MISSING');
+    expect(classifyEvidenceOwnership(new Set(['CAREER','DASHA']), 'GENERAL_QUERY').failureReason).toBe('OWNER_AMBIGUOUS');
   });
 
   it('classifies a cited opposite-polarity evidence ID as POLARITY_MISMATCH', async () => {
@@ -3508,4 +3519,46 @@ describe('AI-00 post-fix ownership and alias regressions', () => {
       expect(result.evidenceDiagnostics?.some(d=>d.requestedId===candidate.id)).toBe(false);
     }
   });
+});
+
+describe('AI-00 multi-domain scope backward compatibility', () => {
+  it.each(['DASHA_ANALYSIS', 'LIFE_THEME_ANALYSIS'] as const)(
+    '%s may cite an existing Career-owned natal finding',
+    async (task) => {
+      const options = createTestOptions();
+      const context = buildProductAiContext(options.horoscope, {
+        domainInterpretations: options.domainInterpretations,
+        lifeAnalysis: options.lifeAnalysis,
+        temporalState: options.temporalState
+      });
+      const career = context.domainInterpretations?.find(x => x.domain === 'CAREER');
+      const careerOccurrenceIds = new Set(career?.evidenceOccurrenceIds ?? []);
+      const item = context.evidence.find(
+        e => careerOccurrenceIds.has(e.id) && e.effect === 'SUPPORT' && !e.identityKey
+      ) ?? context.evidence.find(
+        e => careerOccurrenceIds.has(e.id) && e.effect === 'SUPPORT'
+      );
+      expect(item, 'Expected supporting Career evidence for golden fixture').toBeDefined();
+      if (!item) return;
+      const result = await runAiExplanation({
+        ...options,
+        task,
+        router: createStructuredTestRouter({
+          status: 'SUCCESS',
+          conclusion: 'Canonical natal Career evidence remains available.',
+          supportingEvidenceIds: [item.id],
+          challengingEvidenceIds: [],
+          unresolvedQuestions: [],
+          warnings: []
+        })
+      });
+      expect(result.kind).toBe('SUCCESS');
+      if (result.kind !== 'SUCCESS') return;
+      expect(result.supportingEvidence).toContainEqual(expect.objectContaining({
+        referenceId: item.id,
+        ownerDomains: ['CAREER']
+      }));
+      expect(result.evidenceDiagnostics?.some(d => d.requestedId === item.id)).toBe(false);
+    }
+  );
 });
