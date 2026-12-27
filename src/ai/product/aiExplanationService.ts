@@ -1,3 +1,6 @@
+import { DEFAULT_RULES_VERSION } from '../../core/analysis/analysisContextFactory';
+import type { ExplanationContext } from '../types/explanationContextTypes';
+import { validateAi02Claims, rejectAi02Submission, relationshipTargetId } from '../validation/validateAi02Claims';
 import { buildDomainEvidenceOwners, classifyEvidenceOwnership } from '../context/evidenceOwnership';
 export { classifyEvidenceOwnership } from '../context/evidenceOwnership';
 import { buildExplanationContext, type BuildExplanationContextOptions } from '../context/buildExplanationContext';
@@ -72,6 +75,8 @@ const DEFAULT_AI_PROVIDER_TIMEOUT_MS = 15_000;
 
 export interface RunProductAiExplanationOptions {
   readonly explanationContextOptions?: BuildExplanationContextOptions;
+  /** ENFORCE supports local AI-02 providers only; legacy remote outputs are rejected. */
+  readonly claimValidationMode?: 'OFF' | 'ENFORCE';
   readonly horoscope: Horoscope;
   readonly task: AiTask;
   /**
@@ -144,6 +149,12 @@ export async function runAiExplanation(
   }
 
   try {
+    const enforce = options.claimValidationMode === 'ENFORCE';
+    const explanationOptions = options.explanationContextOptions ?? (enforce ? {
+      ruleVersion: DEFAULT_RULES_VERSION,
+      interpretationPolicyVersion: AI_EXPLANATION_PROMPT_VERSION
+    } : undefined);
+    const explanationContext = explanationOptions ? buildExplanationContext(context, options.task, explanationOptions) : undefined;
     const request = createAiRequest(
       options.task,
       context,
@@ -151,9 +162,8 @@ export async function runAiExplanation(
       requestId,
       traceabilityIds,
       AI_EXPLANATION_PROMPT_VERSION,
-      options.explanationContextOptions
-        ? buildExplanationContext(context, options.task, options.explanationContextOptions)
-        : undefined
+      explanationContext,
+      enforce ? 'AI-02-v1' : undefined
     );
 
     const router = options.router ?? createDefaultAiRouter();
@@ -175,6 +185,7 @@ export async function runAiExplanation(
       options.providerTimeoutMs ?? DEFAULT_AI_PROVIDER_TIMEOUT_MS
     );
 
+    if (enforce && explanationContext) return mapAi02Result(routingResult, context, explanationContext, options.task);
     return mapRoutingResultToViewModel(
       routingResult,
       context,
@@ -199,6 +210,51 @@ export async function runAiExplanation(
       warnings: Object.freeze([])
     });
   }
+}
+
+function mapAi02Result(result: AiRoutingResult, context: AiContext, explanation: ExplanationContext, task: AiTask): AiExplanationResult {
+  const validation = result.providerKind !== 'LOCAL_RULES' || result.response.format !== 'STRUCTURED'
+    ? rejectAi02Submission('PROVIDER_PROTOCOL_UNSUPPORTED')
+    : result.response.content?.trim() ? rejectAi02Submission('UNSUPPORTED_PROSE')
+    : validateAi02Claims(result.response.structuredOutput, explanation, task);
+  const claimValidation = Object.freeze({ mode: 'ENFORCE' as const, outcome: validation.outcome, acceptedCount: validation.acceptedClaims.length, rejectedCount: validation.rejectedClaims.length, diagnostics: validation.diagnostics });
+  if (validation.outcome === 'REJECT') return Object.freeze({ kind: 'ERROR', requestId: result.requestId, task, status: 'ERROR', message: 'AI claim validation rejected the explanation.', providerExecutionOutcome: 'SUCCESS', evidenceResolutionOutcome: 'ERROR', unresolvedEvidenceCount: 0, warnings: Object.freeze([]), ...getProviderProvenance(result, AI_EXPLANATION_PROMPT_VERSION), claimValidation });
+  const supporting = new Set<string>(), challenging = new Set<string>(), ruleIds = new Set<string>();
+  const statements = new Set<string>();
+  const findings = new Map(explanation.findings.map(f => [f.id as string, f]));
+  const period = new Map((explanation.selectedPeriodReferences ?? []).map(r => [r.evidenceId, r.effect]));
+  const addFinding = (id: string, forcedEffect?: string) => {
+    const f = findings.get(id);
+    if (!f) return;
+    if (f.kind === 'ASSESSMENT') { statements.add(f.statement); return; }
+    const effect = forcedEffect ?? (task === 'SELECTED_PERIOD_ANALYSIS' ? period.get(f.evidence.id) : f.evidence.effect);
+    if (effect === 'SUPPORT') supporting.add(f.evidence.id);
+    if (effect === 'CHALLENGE') challenging.add(f.evidence.id);
+    statements.add(f.evidence.statement);
+  };
+  for (const claim of validation.acceptedClaims) {
+    if (claim.kind === 'FINDING') addFinding(claim.targetId);
+    else if (claim.kind === 'RELATIONSHIP') {
+      const edge = explanation.relationships.find(e => relationshipTargetId(e) === claim.targetId);
+      if (edge) addFinding(edge.sourceFindingId, edge.type === 'SUPPORTS' ? 'SUPPORT' : 'CHALLENGE');
+    } else if (claim.kind === 'RULE') {
+      const rule = explanation.rules.find(r => r.ruleId === claim.targetId);
+      if (rule) { ruleIds.add(rule.ruleId); rule.findingIds.forEach(id => addFinding(id)); }
+    } else if (claim.kind === 'CANONICAL' && explanation.canonicalConclusion) {
+      const c = explanation.canonicalConclusion;
+      statements.add(c.sourceModule === 'C11' ? c.statement : c.sourceModule === 'CW-05' ? c.summary : c.overallStatement);
+      const ids = new Set(c.sourceModule === 'C11' ? c.canonicalEvidenceIds : c.evidenceIds);
+      for (const f of explanation.findings) if (f.kind === 'EVIDENCE' && (ids.has(f.evidence.id) || (!!f.evidence.identityKey && ids.has(f.evidence.identityKey)))) addFinding(f.id);
+    }
+  }
+  const structured: AiExplanationStructuredOutput = {
+    status: validation.outcome === 'PARTIAL' || !validation.acceptedClaims.length ? 'PARTIAL' : 'SUCCESS',
+    conclusion: [...statements].filter(Boolean).join('\n') || 'Insufficient validated evidence for an explanation.',
+    supportingEvidenceIds: [...supporting], challengingEvidenceIds: [...challenging], triggeredRuleIds: [...ruleIds], unresolvedQuestions: [], warnings: []
+  };
+  // Only engine statements and validated references cross into the legacy resolver.
+  const mapped = mapRoutingResultToViewModel({ ...result, response: { requestId: result.requestId, format: 'STRUCTURED', structuredOutput: structured, warnings: [] } }, context, task, AI_EXPLANATION_PROMPT_VERSION);
+  return Object.freeze({ ...mapped, claimValidation });
 }
 
 function mapRoutingResultToViewModel(

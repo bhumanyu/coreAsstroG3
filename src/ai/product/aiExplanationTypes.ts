@@ -1,3 +1,4 @@
+import type { Ai02ValidationResult } from '../validation/ai02ClaimTypes';
 import type { AiEvidence } from '../types/aiContextTypes';
 import type { AiTask } from '../types/aiRequestTypes';
 import type { AiProviderKind } from '../types/aiProviderTypes';
@@ -59,6 +60,7 @@ export interface EvidenceResolutionDiagnostic {
 }
 
 export interface AiExplanationOutcome {
+  readonly claimValidation?: { readonly mode: 'ENFORCE'; readonly outcome: Ai02ValidationResult['outcome']; readonly acceptedCount: number; readonly rejectedCount: number; readonly diagnostics: Ai02ValidationResult['diagnostics'] };
   readonly providerExecutionOutcome: 'SUCCESS' | 'ERROR' | 'NOT_STARTED';
   readonly evidenceResolutionOutcome: 'SUCCESS' | 'PARTIAL' | 'ERROR' | 'NOT_AVAILABLE';
   readonly unresolvedEvidenceCount: number;
