@@ -24,6 +24,7 @@ requires sign-in again. UI flow is intended for HTTPS web or loopback developmen
 | Method | Path | JWT scope | Body / result |
 | --- | --- | --- | --- |
 | GET | /v1/auth/me | coreastro:read | internal user and verified tenant |
+| GET | /v1/analyses/:analysisId/access | coreastro:read | AI-05C ownership/access probe; authorized true or 404, no chart data |
 | GET | /v1/ai/capabilities | coreastro:read | remote enabled, allowed tasks via UI, create/explain permissions, consent version |
 | GET | /v1/ai/usage | coreastro:read | own UTC window, reserved requests/cost, active leases, own limits, halted |
 | POST | /v1/analyses | coreastro:analysis:create | birth + consentVersion -> 201 trusted receipt |
@@ -37,6 +38,13 @@ Fastify assigns request UUID; caller requestId, identity, cost, lease, raw chart
 question, and additional fields are rejected. The browser validates the server
 returned request ID and immutable revision on explanations. Server checks
 readiness, JWT scope, active membership, and final exact provenance authorization.
+Application handlers verify the JWT once per HTTP request and reuse only its
+immutable verified claims for the same token. Before successful delivery they
+re-query active membership, check token expiry/scope and recheck exact revision
+authorization where applicable. Nothing is cached across requests; failures
+are not cached. Issuer key/claim changes are evaluated at the next request,
+not mid-request (existing JWKS cache policy still applies). Local DB revocation
+continues to be checked before delivery.
 Read receipts do not decompress raw snapshots; generation still loads and
 verifies the full snapshot behind the quota lease. Inaccessible/expired/unknown
 revisions are indistinguishable (404); unauthorized identity is 401, missing

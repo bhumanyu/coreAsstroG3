@@ -4,6 +4,7 @@ const methods:Readonly<Record<string,readonly string[]>>={
   '/v1/auth/me':['GET'],'/v1/ai/capabilities':['GET'],'/v1/ai/usage':['GET'],
   '/v1/analyses':['POST'],'/v1/ai/explanations':['POST']
 };
+// The access probe is registered by auth/authRoutes.ts, not applicationRoutes.ts.
 const methodFor=(path:string):readonly string[]|undefined=>methods[path]??
   (/^\/v1\/analyses\/[a-zA-Z0-9_-]+\/(?:access|revisions\/[a-zA-Z0-9_-]+)$/.test(path)?['GET']:undefined);
 const headers=new Set(['authorization','x-coreastro-tenant','content-type']);

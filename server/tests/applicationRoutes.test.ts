@@ -2,7 +2,9 @@ import { describe,it,expect,vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { createApp } from '../src/app';
 import { parseServerConfig } from '../src/config/serverConfig';
-import type { AuthService } from '../src/auth/authService';
+import { createAuthService,type AuthService } from '../src/auth/authService';
+import type { IdentityRepository } from '../src/auth/identityRepository';
+import type { VerifyToken } from '../src/auth/tokenVerifier';
 import type { ApplicationServices } from '../src/application/applicationRoutes';
 import { APPLICATION_CONSENT_VERSION,APPLICATION_SCOPES } from '../../src/ai/application/applicationContract';
 import { CANONICAL_BIRTH_DETAILS } from '../../src/test/fixtures/canonicalChart';
@@ -14,9 +16,10 @@ const receipt={analysisId:randomUUID(),revisionId:randomUUID(),snapshotHash:'b'.
 const principal={subject:'user-a',tenantId:'tenant-a',expiresAtMs:Date.now()+60000,scopes:Object.values(APPLICATION_SCOPES)};
 const usage={windowStart:new Date().toISOString(),windowEnd:new Date(Date.now()+86400000).toISOString(),chargedRequests:1,
   chargedCostMicrousd:'50000',activeLeases:0,limits:{dailyRequests:20,dailyCostMicrousd:250000,concurrent:1},halted:false};
-function setup(remote=true){
+function setup(remote=true,actualAuth?:AuthService){
   const authenticate=vi.fn<AuthService['authenticate']>().mockResolvedValue({ok:true,principal});
-  const auth={authenticate,canAccessAnalysis:vi.fn<AuthService['canAccessAnalysis']>().mockResolvedValue(true)};
+  const canAccessAnalysis=vi.fn<AuthService['canAccessAnalysis']>().mockResolvedValue(true);
+  const auth=actualAuth??{authenticate,canAccessAnalysis};
   const analysis={create:vi.fn<ApplicationServices['analysis']['create']>().mockResolvedValue(receipt)};
   const trusted={readReceipt:vi.fn<ApplicationServices['trusted']['readReceipt']>().mockResolvedValue(receipt),
     recheckAuthorization:vi.fn<ApplicationServices['trusted']['recheckAuthorization']>().mockResolvedValue(true)};
@@ -28,7 +31,7 @@ function setup(remote=true){
     app.inject({url:'/v1/analyses',method:'POST',headers,payload:JSON.stringify(payload)});
   const explain=(payload:unknown={analysisId:receipt.analysisId,revisionId:receipt.revisionId,snapshotHash:receipt.snapshotHash,task:'CAREER_ANALYSIS',consentVersion:APPLICATION_CONSENT_VERSION})=>
     app.inject({url:'/v1/ai/explanations',method:'POST',headers,payload:JSON.stringify(payload)});
-  return {app,authenticate,analysis,trusted,governance,explanation,ready,create,explain};
+  return {app,authenticate,canAccessAnalysis,analysis,trusted,governance,explanation,ready,create,explain};
 }
 describe('AI-05G authenticated application boundary',()=>{
   it('keeps endpoints unmounted without explicit configuration',async()=>{
@@ -45,6 +48,44 @@ describe('AI-05G authenticated application boundary',()=>{
         const denied=await s.app.inject({url:'/v1/ai/explanations',method:'OPTIONS',headers:{origin,'access-control-request-method':'POST',...override}});
         expect(denied.statusCode).toBe(403);
       }
+    }finally{await s.app.close();}
+  });
+  it('supports preflight and GET for the AI-05C access probe',async()=>{
+    const s=setup();
+    try{
+      const url='/v1/analyses/'+receipt.analysisId+'/access';
+      const preflight=await s.app.inject({url,method:'OPTIONS',headers:{origin,'access-control-request-method':'GET','access-control-request-headers':'authorization,x-coreastro-tenant'}});
+      expect(preflight.statusCode).toBe(204);
+      expect(preflight.headers['access-control-allow-methods']).toBe('GET');
+      expect(preflight.headers['access-control-allow-origin']).toBe(origin);
+      expect(s.authenticate).not.toHaveBeenCalled();
+      const allowed=await s.app.inject({url,headers});
+      expect(allowed.statusCode).toBe(200);
+      expect(allowed.headers['access-control-allow-origin']).toBe(origin);
+      expect(allowed.json()).toEqual({authorized:true});
+      s.canAccessAnalysis.mockResolvedValueOnce(false);
+      expect((await s.app.inject({url,headers})).statusCode).toBe(404);
+    }finally{await s.app.close();}
+  });
+  it('verifies once per HTTP request while rechecking membership before delivery',async()=>{
+    const fresh={...principal,expiresAtMs:Date.now()+60000};
+    const verify=vi.fn<VerifyToken>().mockResolvedValue({ok:true,identity:{
+      issuer:'https://issuer.example.invalid/',externalSubject:'external-a',expiresAtMs:fresh.expiresAtMs,scopes:fresh.scopes}});
+    const resolve=vi.fn<IdentityRepository['resolve']>().mockResolvedValue(fresh);
+    const s=setup(true,createAuthService(verify,{resolve,canAccessAnalysis:vi.fn(async()=>true)}));
+    try{
+      const url='/v1/ai/usage';
+      const result=await s.app.inject({url,headers});
+      expect(result.statusCode).toBe(200);
+      expect(result.json()).toEqual(usage);
+      expect(verify).toHaveBeenCalledTimes(1);
+      expect(resolve).toHaveBeenCalledTimes(2);
+      resolve.mockResolvedValueOnce(fresh).mockResolvedValueOnce(null);
+      const revoked=await s.app.inject({url,headers});
+      expect(revoked.statusCode).toBe(403);
+      expect(revoked.json()).toEqual({error:'FORBIDDEN'});
+      expect(verify).toHaveBeenCalledTimes(2);
+      expect(resolve).toHaveBeenCalledTimes(4);
     }finally{await s.app.close();}
   });
   it('requires verified write scopes, consent and sanitized strict input before work',async()=>{
@@ -77,12 +118,30 @@ describe('AI-05G authenticated application boundary',()=>{
       expect((await s.app.inject({url,headers})).statusCode).toBe(404);
     }finally{await s.app.close();}
   });
+  it('does not deliver a receipt if the token expires during final revision authorization',async()=>{
+    const s=setup();
+    const fresh={...principal,expiresAtMs:Date.now()+60000};
+    s.authenticate.mockResolvedValue({ok:true,principal:fresh});
+    const clock=vi.spyOn(Date,'now');
+    try{
+      s.trusted.recheckAuthorization.mockImplementationOnce(async()=>{
+        clock.mockReturnValue(fresh.expiresAtMs);
+        return true;
+      });
+      const response=await s.app.inject({url:'/v1/analyses/'+receipt.analysisId+'/revisions/'+receipt.revisionId,headers});
+      expect(response.statusCode).toBe(401);
+      expect(response.json()).toEqual({error:'UNAUTHENTICATED'});
+    }finally{clock.mockRestore();await s.app.close();}
+  });
   it('never dispatches when remote disabled or arbitrary chart/question/task supplied; maps governance outcomes',async()=>{
     const s=setup(),off=setup(false);
     try{
-      expect((await off.explain()).statusCode).toBe(503);expect(off.explanation.execute).not.toHaveBeenCalled();
+      const disabled=await off.explain();
+      expect(disabled.statusCode).toBe(503);expect(disabled.json()).toEqual({error:'REMOTE_DISABLED'});
+      expect(off.explanation.execute).not.toHaveBeenCalled();
       const base={analysisId:receipt.analysisId,revisionId:receipt.revisionId,snapshotHash:receipt.snapshotHash,task:'CAREER_ANALYSIS',consentVersion:APPLICATION_CONSENT_VERSION};
-      for(const extra of [{question:'arbitrary text'},{tenantId:'other'},{task:'GENERAL_QUERY'},{snapshotHash:'bad'}])
+      expect((await s.explain({...base,consentVersion:undefined})).statusCode).toBe(400);
+      for(const extra of [{consentVersion:'AI-05G-unknown'},{question:'arbitrary text'},{tenantId:'other'},{task:'GENERAL_QUERY'},{snapshotHash:'bad'}])
         expect((await s.explain({...base,...extra})).statusCode).toBe(400);
       expect(s.explanation.execute).not.toHaveBeenCalled();
       for(const [reason,status] of [['LIMIT',429],['UNAVAILABLE',404],['REJECTED',422],['HALTED',503]] as const){

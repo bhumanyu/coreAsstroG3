@@ -106,6 +106,38 @@ describe('AI-05C configuration and HTTP boundaries', () => {
     expect(() => parseAuthConfig({ ...env, COREASTRO_AUTH_JWKS_URL: 'http://localhost/key' })).toThrow();
   });
 
+  it('reuses only successful verification within a request, never tenant authorization', async () => {
+    const { auth, verify, repository } = setup();
+    const authenticate = auth.createRequestAuthenticator!();
+    expect(await authenticate(headers.authorization, 'tenant-a')).toMatchObject({ ok: true });
+    expect(await authenticate(headers.authorization, 'tenant-b')).toEqual({ ok: false, reason: 'FORBIDDEN' });
+    expect(verify).toHaveBeenCalledTimes(1);
+    expect(repository.resolve).toHaveBeenCalledTimes(2);
+    expect(await authenticate('Bearer d.e.f', 'tenant-a')).toMatchObject({ ok: true });
+    expect(verify).toHaveBeenCalledTimes(2);
+    expect(await auth.createRequestAuthenticator!()('Bearer d.e.f', 'tenant-a')).toMatchObject({ ok: true });
+    expect(verify).toHaveBeenCalledTimes(3);
+  });
+
+  it('rejects expired cached claims and cancellation; does not cache verifier failures', async () => {
+    const { auth, verify, repository } = setup();
+    const authenticate = auth.createRequestAuthenticator!();
+    const expiry = Date.now()+60000;
+    verify.mockResolvedValueOnce({ok:false,reason:'IDENTITY_UNAVAILABLE'})
+      .mockResolvedValueOnce({ok:true,identity:{issuer:authConfig.issuer,externalSubject:'external-1',expiresAtMs:expiry}});
+    expect(await authenticate(headers.authorization, 'tenant-a')).toEqual({ok:false,reason:'IDENTITY_UNAVAILABLE'});
+    expect(await authenticate(headers.authorization, 'tenant-a')).toMatchObject({ok:true});
+    const dateNow=vi.spyOn(Date,'now').mockReturnValue(expiry);
+    try {
+      expect(await authenticate(headers.authorization, 'tenant-a')).toEqual({ok:false,reason:'UNAUTHENTICATED'});
+      expect(repository.resolve).toHaveBeenCalledTimes(1);
+      const controller=new AbortController();
+      controller.abort();
+      await expect(authenticate(headers.authorization, 'tenant-a',controller.signal)).rejects.toThrow();
+      expect(verify).toHaveBeenCalledTimes(2);
+    } finally { dateNow.mockRestore(); }
+  });
+
   it('rejects missing or malformed bearer and verifies tenant membership', async () => {
     const { auth, verify, repository } = setup();
     const app = createApp(serverConfig, { ready: async () => true, auth });

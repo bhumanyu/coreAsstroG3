@@ -8,6 +8,7 @@ import { buildClaimCatalog } from '../src/ai/claimCatalog';
 import { buildProductAiContext } from '../../src/ai/context/aiContextFactory';
 import * as explanationContextModule from '../../src/ai/context/buildExplanationContext';
 import type { ExplanationContext } from '../../src/ai/types/explanationContextTypes';
+import { APPLICATION_CONSENT_VERSION } from '../../src/ai/application/applicationContract';
 import type { GovernanceService } from '../src/governance/governanceService';
 
 const json=(v:unknown)=>new Response(JSON.stringify(v),{headers:{'content-type':'application/json'}});
@@ -141,7 +142,11 @@ describe('AI-05F trusted chart -> real adapter -> AI-02 renderer (mock OpenAI)',
   }
   it('renders validated engine statements, binds immutable revision, and settles measured usage',async()=>{
     const s=setup();
-    const result=await s.service.execute(principal,s.input);
+    const result=await s.service.execute(principal,{...s.input,consentVersion:APPLICATION_CONSENT_VERSION});
+    expect(s.governance.reserve).toHaveBeenCalledExactlyOnceWith(principal,{
+      kind:'EXPLANATION',analysisId:s.input.analysisId,revisionId:s.input.revisionId,
+      snapshotHash:s.input.snapshotHash,task:s.input.task,consentVersion:'AI-05G-v1'
+    },s.input.requestId,undefined);
     expect(result.ok).toBe(true);
     if(!result.ok) return;
     expect(result.result).toMatchObject({providerKind:'REMOTE_LLM',model:AI05F_MODEL,fallbackUsed:false,claimValidation:{outcome:'PASS',rejectedCount:0}});
@@ -155,6 +160,12 @@ describe('AI-05F trusted chart -> real adapter -> AI-02 renderer (mock OpenAI)',
     s.governance.reserve.mockResolvedValueOnce({ok:false,reason:'LIMIT'});
     expect(await s.service.execute(principal,s.input)).toEqual({ok:false,reason:'LIMIT'});
     expect(await s.service.execute(principal,{...s.input,question:'override'})).toEqual({ok:false,reason:'INVALID_REQUEST'});
+    expect(s.fetcher).not.toHaveBeenCalled();
+  });
+  it('rejects an unknown consent version before reserving or calling the provider',async()=>{
+    const s=setup();
+    expect(await s.service.execute(principal,{...s.input,consentVersion:'AI-05G-unknown'})).toEqual({ok:false,reason:'INVALID_REQUEST'});
+    expect(s.governance.reserve).not.toHaveBeenCalled();
     expect(s.fetcher).not.toHaveBeenCalled();
   });
   it('does not label a cost-only overrun as a provider contract violation',async()=>{

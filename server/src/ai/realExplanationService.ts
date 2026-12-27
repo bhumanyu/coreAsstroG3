@@ -39,6 +39,7 @@ export function createRealExplanationService(trusted:Trusted,governance:Governan
       if (!principal) return fail('UNAVAILABLE');
       const parsed=inputSchema.safeParse(input);
       if (!parsed.success) return fail('INVALID_REQUEST');
+      // operation includes the validated consentVersion; reserve persists it with the lease.
       const {requestId,...operation}=parsed.data, p={...principal};
       if (signal?.aborted) return fail('CANCELLED');
       let admission;
