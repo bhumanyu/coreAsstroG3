@@ -1,7 +1,7 @@
 import { describe,it,expect,vi } from 'vitest';
 import { executeAi03Explanation, type Ai03StoredAnalysis, type Ai03ExecutionDependencies } from './ai03Execution';
 import { createAi03ServerComposition } from './createAi03ServerComposition';
-import { handleAi03Http } from './ai03HttpHandler';
+import { handleAi03Http, AI03_INBOUND_BODY_TIMEOUT_MS } from './ai03HttpHandler';
 import type { Ai03Task } from '../types/ai03Task';
 import type { AiRouter } from '../routing/AiRouter';
 vi.mock('../product/aiExplanationService',()=>({runAiExplanation:vi.fn()}));
@@ -41,6 +41,23 @@ describe('AI-03 trusted execution',()=>{
   it('requires explicit server configuration',()=>{
     expect(()=>createAi03ServerComposition({})).toThrow();
     expect(()=>createAi03ServerComposition({COREASTRO_REMOTE_AI_ENABLED:'true',OPENAI_API_KEY:'fake',OPENAI_MODEL:'not-allowed',OPENAI_TIMEOUT_MS:'1000'})).toThrow();
+  });
+  it('terminates a stalled inbound body before authorization loading or quota reservation',async()=>{
+    vi.useFakeTimers();
+    try {
+      const {deps,loadAuthorized,reserve}=setup();
+      const cancel=vi.fn();
+      const stream=new ReadableStream<Uint8Array>({start(c){c.enqueue(new TextEncoder().encode('{'));},cancel});
+      const init: RequestInit & {duplex:'half'}={method:'POST',headers:{origin:'https://host.test','content-type':'application/json'},body:stream,duplex:'half'};
+      const request=new Request('https://host.test/v1/ai/explanations',init);
+      const pending=handleAi03Http(request,{...deps,auth:{authenticate:async()=>principal},allowedOrigins:['https://host.test']});
+      await vi.advanceTimersByTimeAsync(AI03_INBOUND_BODY_TIMEOUT_MS);
+      const response=await pending;
+      expect(response.status).toBe(408);
+      expect(cancel).toHaveBeenCalled();
+      expect(loadAuthorized).not.toHaveBeenCalled();
+      expect(reserve).not.toHaveBeenCalled();
+    } finally { vi.useRealTimers(); }
   });
   it('never returns HTTP 200 for rejected execution',async()=>{
     const {deps}=setup();

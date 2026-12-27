@@ -3679,6 +3679,17 @@ describe('AI-03 remote enforcement', () => {
     expect(result).toMatchObject({ kind: 'SUCCESS', providerKind: 'REMOTE_LLM', routingMode: 'REMOTE_ONLY', fallbackUsed: false, claimValidation: { outcome: 'PARTIAL', acceptedCount: 1, rejectedCount: 1 } });
     if (result.kind === 'SUCCESS') { expect(result.conclusion).not.toContain('invented'); expect(result.warnings).not.toContain('untrusted provider warning'); }
   });
+  it('does not invoke any provider when the pinned remote lacks required capabilities', async () => {
+    const unavailableGenerate = vi.fn(async (): Promise<AiResponse> => { throw new Error('must not execute'); });
+    const eligibleGenerate = vi.fn(async (): Promise<AiResponse> => { throw new Error('must not execute'); });
+    const preferred: AiProvider = { ...remote(unavailableGenerate), capabilities: ['STRUCTURED_OUTPUT'] };
+    const eligible: AiProvider = { ...remote(eligibleGenerate), identity: { id: 'other-remote', name: 'Other remote', kind: 'REMOTE_LLM' } };
+    const router = new AiRouter(new AiProviderRegistry([preferred,eligible]));
+    const result = await runAiExplanation(createTestOptions({ claimValidationMode: 'ENFORCE', routingMode: 'REMOTE_ONLY', preferredProviderId: 'openai', router }));
+    expect(result).toMatchObject({ kind:'ERROR', message:'AI-03 provider unavailable', providerExecutionOutcome:'NOT_STARTED' });
+    expect(unavailableGenerate).not.toHaveBeenCalled();
+    expect(eligibleGenerate).not.toHaveBeenCalled();
+  });
   it('does not fall back to local rules on remote failure', async () => {
     const generate = vi.fn(async (): Promise<AiResponse> => { throw new Error('secret test error'); });
     const result = await runAiExplanation(createTestOptions({ claimValidationMode: 'ENFORCE', routingMode: 'REMOTE_ONLY', preferredProviderId: 'openai', router: createDefaultAiRouter({ remoteProvider: remote(generate) }) }));
