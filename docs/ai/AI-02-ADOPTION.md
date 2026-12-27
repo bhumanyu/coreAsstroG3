@@ -18,5 +18,22 @@ it cannot disable enforcement for an `ENFORCE` task or enable AI-02 for a
 Enforced tasks require recorded analysis provenance for both the producing rule
 version and interpretation policy version. Missing provenance or deployment
 support fails closed; the service does not silently fall back to legacy mode.
-The current interpretation policy version is recorded with each newly created
-product analysis and is not supplied by UI callers.
+Every newly computed `ProductAnalysisService` run records the active
+interpretation policy version, including runs created from a supplied context
+or a partial version configuration. This does not backfill or rewrite stored
+historical analyses; missing provenance on those analyses continues to fail
+closed.
+
+## Remote execution boundary
+
+Remote-provider substitution is never permitted. `REMOTE_PRIMARY` is treated
+as a local-execution request for both enforced and `LOCAL_LEGACY` tasks. A
+generic `runAiExplanation` call cannot execute a remote provider, including
+when passed `REMOTE_ONLY`.
+
+Remote execution for an enforced task is available only through the server-side
+`executeAi03Explanation` flow. That flow requires a server-approved
+`preferredProviderId`, pins execution to that provider with `REMOTE_ONLY`, and
+disables fallback; another eligible provider or a local provider is never a
+substitute. `REMOTE_ONLY` remains rejected for `LOCAL_LEGACY` tasks before
+provider invocation.

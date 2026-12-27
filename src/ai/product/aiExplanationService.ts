@@ -96,7 +96,7 @@ export interface RunProductAiExplanationOptions {
   readonly lifeAnalysis: LifeAnalysis;
   readonly temporalState: AnalysisTemporalState;
   readonly router?: AiRouter;
-  /** Remote routing is enabled only with the explicit REMOTE_PRIMARY opt-in. */
+  /** REMOTE_PRIMARY resolves locally; REMOTE_ONLY is reserved for AI-03 server execution. */
   readonly routingMode?: 'LOCAL_ONLY' | 'REMOTE_PRIMARY' | 'REMOTE_ONLY';
   readonly preferredProviderId?: string;
   /** Maximum time allowed for the provider/router execution. */
@@ -120,8 +120,22 @@ export interface RunProductAiExplanationOptions {
 
 export type RunAiExplanationOptions = RunProductAiExplanationOptions;
 
-export async function runAiExplanation(
+export function runAiExplanation(
   options: RunProductAiExplanationOptions
+): Promise<AiExplanationResult> {
+  return runAiExplanationInternal(options, false);
+}
+
+/** @internal Call only from executeAi03Explanation after server authorization and quota checks. */
+export function runAi03ExplanationFromServer(
+  options: RunProductAiExplanationOptions
+): Promise<AiExplanationResult> {
+  return runAiExplanationInternal(options, true);
+}
+
+async function runAiExplanationInternal(
+  options: RunProductAiExplanationOptions,
+  ai03ServerExecution: boolean
 ): Promise<AiExplanationResult> {
   const requestId = createRequestId();
 
@@ -194,32 +208,23 @@ export async function runAiExplanation(
       enforce ? 'AI-02-v1' : undefined
     );
 
-    if (
-      executionPolicy.mode === 'LOCAL_LEGACY' &&
-      options.routingMode !== undefined &&
-      options.routingMode !== 'LOCAL_ONLY'
-    ) {
-      throw new Error('Remote execution is not allowed for LOCAL_LEGACY tasks.');
-    }
     const routingMode = options.routingMode ?? 'LOCAL_ONLY';
     const remoteOnly = routingMode === 'REMOTE_ONLY';
-    if (remoteOnly && (!enforce || !isAi03Task(options.task) || !options.router)) throw new Error('AI-03 remote execution not allowed');
+    if (remoteOnly && (
+      !ai03ServerExecution ||
+      !enforce ||
+      !isAi03Task(options.task) ||
+      !options.router ||
+      !options.preferredProviderId?.trim()
+    )) throw new Error('AI-03 remote execution not allowed');
+    if (ai03ServerExecution && !remoteOnly) throw new Error('AI-03 remote execution requires REMOTE_ONLY.');
     const router = options.router ?? createDefaultAiRouter();
-    const remoteProviderId = routingMode === 'REMOTE_PRIMARY'
-      ? getConfiguredRemoteProviderId(router, request)
-      : undefined;
-    const explicitRemoteId = remoteOnly ? (options.preferredProviderId ?? getConfiguredRemoteProviderId(router, request)) : undefined;
+    const explicitRemoteId = remoteOnly ? options.preferredProviderId : undefined;
     if (remoteOnly && (!explicitRemoteId || !router.getEligibleRemoteProviderIds?.(request).includes(explicitRemoteId))) {
       return Object.freeze({ kind: 'ERROR', requestId, task: options.task, status: 'ERROR', message: 'AI-03 provider unavailable', providerExecutionOutcome: 'NOT_STARTED', evidenceResolutionOutcome: 'NOT_AVAILABLE', unresolvedEvidenceCount: 0, warnings: Object.freeze([]) });
     }
     const routingOptions = remoteOnly
       ? { mode: 'REMOTE_ONLY' as const, preferredProviderId: explicitRemoteId, fallbackPolicy: 'NO_FALLBACK' as const }
-      : remoteProviderId
-      ? {
-          mode: 'AUTO' as const,
-          preferredProviderId: remoteProviderId,
-          fallbackPolicy: 'ALLOW_FALLBACK' as const
-        }
       : {
           mode: 'LOCAL_ONLY' as const,
           fallbackPolicy: 'NO_FALLBACK' as const
@@ -909,19 +914,6 @@ function createRequestId(): string {
   return `ai-ui-${Date.now()}-${Math.random()
     .toString(36)
     .slice(2, 9)}`;
-}
-
-function getConfiguredRemoteProviderId(
-  router: AiRouter,
-  request: ReturnType<typeof createAiRequest>
-): string | undefined {
-  if (
-    'getConfiguredRemoteProviderId' in router &&
-    typeof router.getConfiguredRemoteProviderId === 'function'
-  ) {
-    return router.getConfiguredRemoteProviderId(request);
-  }
-  return undefined;
 }
 
 function extractTraceabilityIds(context: AiContext): readonly string[] {

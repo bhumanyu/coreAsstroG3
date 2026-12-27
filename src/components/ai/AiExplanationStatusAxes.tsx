@@ -31,6 +31,7 @@ export const AiExplanationStatusAxes: React.FC<AiExplanationStatusAxesProps> = (
     <dl
       data-testid="ai-explanation-status-axes"
       data-task={explanation?.task}
+      data-provider-outcome={providerOutcome}
       className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs"
     >
       <div className="rounded-lg border border-ca-border bg-ca-bg/70 p-3">

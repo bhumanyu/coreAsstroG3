@@ -15,6 +15,7 @@ import { listSelectableMdAdPeriods } from '../../core/analysis/selectedMdAdPerio
 import { VALID_SELECTION_GOLDEN_FIXTURE } from '../../test/fixtures/selectedPeriodGoldenFixtures';
 import { CANONICAL_BIRTH_DETAILS } from '../../test/fixtures/canonicalChart';
 import { createDefaultAiRouter } from '../../ai/routing/createDefaultAiRouter';
+import { AI_ASSISTANT_INTERPRETATION_POLICY_VERSION } from '../../ai/policy/aiAssistantTaskPolicy';
 import type { AiRouter } from '../../ai/routing/AiRouter';
 import type { AiProvider } from '../../ai/types/aiProviderTypes';
 import type { AiResponse } from '../../ai/types/aiResponseTypes';
@@ -39,6 +40,67 @@ describe('ProductAnalysisService integration (PBA-07)', () => {
       calculateHoroscope,
       runPipeline: runLifeAnalysisProduct
     });
+  });
+
+  it('records and forwards active policy provenance for every analysis context path', async () => {
+    const asOf = new Date('2024-01-01T00:00:00Z');
+    const baseline = await service.analyzeRun(CANONICAL_BIRTH_DETAILS, {
+      includeAiExplanation: false,
+      asOf
+    });
+    const report = baseline.snapshot.pipelineState?.temporalState?.dashaInterpretation;
+    expect(report).toBeDefined();
+    if (!report) throw new Error('Expected the baseline analysis to include Dasha provenance.');
+    const selection = getValidMdAdSelection(report);
+    const { versionConfiguration: _versionConfiguration, ...contextWithoutVersionConfiguration } =
+      baseline.snapshot.context;
+    const suppliedContext = Object.freeze(contextWithoutVersionConfiguration);
+    const paths = [
+      { name: 'service-created context', options: {} },
+      { name: 'service-created context with partial version configuration', options: { versionConfiguration: { outputSchema: 'TEST_SCHEMA' } } },
+      { name: 'supplied context', options: { context: suppliedContext } },
+      { name: 'supplied context with partial version configuration', options: { context: suppliedContext, versionConfiguration: { outputSchema: 'TEST_SCHEMA' } } }
+    ];
+    const aiExplanationModule = await import('../../ai/product/aiExplanationService');
+    const aiExplanationSpy = vi.spyOn(aiExplanationModule, 'runAiExplanation').mockResolvedValue({
+      kind: 'ERROR',
+      requestId: 'provenance-test',
+      task: 'SELECTED_PERIOD_ANALYSIS',
+      status: 'ERROR',
+      message: 'Controlled provenance test result.',
+      providerExecutionOutcome: 'ERROR',
+      evidenceResolutionOutcome: 'NOT_AVAILABLE',
+      unresolvedEvidenceCount: 0,
+      warnings: []
+    });
+
+    try {
+      for (const path of paths) {
+        aiExplanationSpy.mockClear();
+        const run = await service.analyzeRun(CANONICAL_BIRTH_DETAILS, {
+          ...path.options,
+          asOf,
+          includeAiExplanation: false,
+          selectedPeriod: {
+            mahadashaId: selection.mahadashaId,
+            antardashaId: selection.antardashaId
+          },
+          includeSelectedPeriodAiExplanation: true
+        });
+        expect(run.analysis.versionManifest?.deterministic.interpretationPolicy, path.name).toMatchObject({
+          status: 'RECORDED',
+          version: AI_ASSISTANT_INTERPRETATION_POLICY_VERSION
+        });
+        expect(aiExplanationSpy, path.name).toHaveBeenCalledWith(expect.objectContaining({
+          analysisProvenance: {
+            ruleVersion: run.snapshot.context.rulesVersion,
+            interpretationPolicyVersion: AI_ASSISTANT_INTERPRETATION_POLICY_VERSION
+          }
+        }));
+      }
+    } finally {
+      aiExplanationSpy.mockRestore();
+    }
   });
 
   it('calculateHoroscope and runPipeline called exactly once when selectedPeriod is provided', async () => {
@@ -1123,7 +1185,7 @@ describe('ProductAnalysisService integration (PBA-07)', () => {
       }
     });
 
-    it('does not route legacy selected-period explanations to a configured remote provider', async () => {
+    it('resolves legacy selected-period REMOTE_PRIMARY requests to local execution', async () => {
       // First, get a baseline to obtain canonical IDs with pinned asOf
       const baseline = await service.analyze(CANONICAL_BIRTH_DETAILS, {
         includeAiExplanation: false,
@@ -1188,8 +1250,14 @@ describe('ProductAnalysisService integration (PBA-07)', () => {
 
       expect(analysis.selectedPeriod?.status).toBe('OK');
       const synthesis = (analysis.selectedPeriod as Extract<typeof analysis.selectedPeriod, { status: 'OK' }>).synthesis;
-      expect(synthesis.aiExplanationStatus).toBe('ERROR');
-      expect(synthesis.aiExplanation?.kind).toBe('ERROR');
+      expect(synthesis.aiExplanationStatus).toBe('OK');
+      expect(synthesis.aiExplanation).toMatchObject({
+        kind: 'SUCCESS',
+        providerId: 'local-vedic-rules',
+        providerKind: 'LOCAL_RULES',
+        routingMode: 'LOCAL_ONLY',
+        fallbackUsed: false
+      });
       expect(remoteGenerate).not.toHaveBeenCalled();
     });
 

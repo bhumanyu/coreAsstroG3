@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { runAiExplanation, classifyEvidenceOwnership, type RunProductAiExplanationOptions } from './aiExplanationService';
+import { runAi03ExplanationFromServer, runAiExplanation, classifyEvidenceOwnership, type RunProductAiExplanationOptions } from './aiExplanationService';
 import { calculateHoroscope } from '../../engine/astroEngine';
 import {
   BOKARO_BIRTH_DETAILS,
@@ -81,12 +81,13 @@ function createStructuredTestRouter(
 }
 
 describe('runAiExplanation', () => {
-  it('uses a configured remote provider first and falls back to local rules on failure', async () => {
+  it('keeps REMOTE_PRIMARY local for enforced tasks', async () => {
+    const remoteGenerate = vi.fn(async () => { throw new Error('remote must not run'); });
     const remoteProvider: AiProvider = {
       identity: { id: 'test-remote-primary', name: 'Test remote', kind: 'REMOTE_LLM' },
       capabilities: ['CHART_SYNTHESIS', 'STRUCTURED_OUTPUT'],
       getStatus: () => ({ availability: 'AVAILABLE' }),
-      generate: async () => { throw new Error('remote unavailable'); }
+      generate: remoteGenerate
     };
     const result = await runAiExplanation(createTestOptions({
       task: 'CHART_SYNTHESIS',
@@ -94,11 +95,12 @@ describe('runAiExplanation', () => {
       routingMode: 'REMOTE_PRIMARY'
     }));
 
+    expect(remoteGenerate).not.toHaveBeenCalled();
     expect(result.kind).toBe('SUCCESS');
     if (result.kind === 'SUCCESS') {
       expect(result.providerId).toBe('local-vedic-rules');
-      expect(result.routingMode).toBe('AUTO');
-      expect(result.fallbackUsed).toBe(true);
+      expect(result.routingMode).toBe('LOCAL_ONLY');
+      expect(result.fallbackUsed).toBe(false);
     }
   });
 
@@ -3619,12 +3621,35 @@ describe('AI-03 remote enforcement', () => {
     capabilities: ['CHART_SYNTHESIS', 'STRUCTURED_OUTPUT'],
     getStatus: () => ({ availability: 'AVAILABLE' }), generate
   });
+  it('rejects REMOTE_ONLY outside AI-03 server execution before provider invocation', async () => {
+    const generate = vi.fn(async (): Promise<AiResponse> => { throw new Error('must not execute'); });
+    const result = await runAiExplanation(createTestOptions({
+      task: 'CHART_SYNTHESIS',
+      requestedMode: 'ENFORCE',
+      routingMode: 'REMOTE_ONLY',
+      preferredProviderId: 'openai',
+      router: createDefaultAiRouter({ remoteProvider: remote(generate) })
+    }));
+    expect(result).toMatchObject({ kind: 'ERROR', providerExecutionOutcome: 'ERROR' });
+    expect(generate).not.toHaveBeenCalled();
+  });
+  it('rejects REMOTE_ONLY for LOCAL_LEGACY tasks before provider invocation', async () => {
+    const generate = vi.fn(async (): Promise<AiResponse> => { throw new Error('must not execute'); });
+    const result = await runAiExplanation(createTestOptions({
+      task: 'SELECTED_PERIOD_ANALYSIS',
+      routingMode: 'REMOTE_ONLY',
+      preferredProviderId: 'openai',
+      router: createDefaultAiRouter({ remoteProvider: remote(generate) })
+    }));
+    expect(result.kind).toBe('ERROR');
+    expect(generate).not.toHaveBeenCalled();
+  });
   it('validates remote claims and reconstructs only engine statements', async () => {
     const generate = vi.fn(async (request: AiRequest): Promise<AiResponse> => ({
       requestId: request.requestId, format: 'STRUCTURED', content: '', warnings: ['untrusted provider warning'],
       structuredOutput: { schemaVersion: 'AI-02-v1', claims: [{ kind: 'CANONICAL', claimId: 'one', targetId: 'conclusion:LIFE_ANALYSIS' }, { kind: 'FINDING', claimId: 'two', targetId: 'invented' }] }
     }));
-    const result = await runAiExplanation(createTestOptions({ task: 'CHART_SYNTHESIS', requestedMode: 'ENFORCE', routingMode: 'REMOTE_ONLY', preferredProviderId: 'openai', router: createDefaultAiRouter({ remoteProvider: remote(generate) }) }));
+    const result = await runAi03ExplanationFromServer(createTestOptions({ task: 'CHART_SYNTHESIS', requestedMode: 'ENFORCE', routingMode: 'REMOTE_ONLY', preferredProviderId: 'openai', router: createDefaultAiRouter({ remoteProvider: remote(generate) }) }));
     expect(generate).toHaveBeenCalledOnce();
     expect(result).toMatchObject({ kind: 'SUCCESS', providerKind: 'REMOTE_LLM', routingMode: 'REMOTE_ONLY', fallbackUsed: false, claimValidation: { outcome: 'PARTIAL', acceptedCount: 1, rejectedCount: 1 } });
     if (result.kind === 'SUCCESS') { expect(result.conclusion).not.toContain('invented'); expect(result.warnings).not.toContain('untrusted provider warning'); }
@@ -3635,14 +3660,25 @@ describe('AI-03 remote enforcement', () => {
     const preferred: AiProvider = { ...remote(unavailableGenerate), capabilities: ['STRUCTURED_OUTPUT'] };
     const eligible: AiProvider = { ...remote(eligibleGenerate), identity: { id: 'other-remote', name: 'Other remote', kind: 'REMOTE_LLM' } };
     const router = new AiRouter(new AiProviderRegistry([preferred,eligible]));
-    const result = await runAiExplanation(createTestOptions({ task: 'CHART_SYNTHESIS', requestedMode: 'ENFORCE', routingMode: 'REMOTE_ONLY', preferredProviderId: 'openai', router }));
+    const result = await runAi03ExplanationFromServer(createTestOptions({ task: 'CHART_SYNTHESIS', requestedMode: 'ENFORCE', routingMode: 'REMOTE_ONLY', preferredProviderId: 'openai', router }));
     expect(result).toMatchObject({ kind:'ERROR', message:'AI-03 provider unavailable', providerExecutionOutcome:'NOT_STARTED' });
     expect(unavailableGenerate).not.toHaveBeenCalled();
     expect(eligibleGenerate).not.toHaveBeenCalled();
   });
+  it('requires a pinned provider ID instead of selecting a remote provider', async () => {
+    const generate = vi.fn(async (): Promise<AiResponse> => { throw new Error('must not execute'); });
+    const result = await runAi03ExplanationFromServer(createTestOptions({
+      task: 'CHART_SYNTHESIS',
+      requestedMode: 'ENFORCE',
+      routingMode: 'REMOTE_ONLY',
+      router: createDefaultAiRouter({ remoteProvider: remote(generate) })
+    }));
+    expect(result).toMatchObject({ kind: 'ERROR', providerExecutionOutcome: 'ERROR' });
+    expect(generate).not.toHaveBeenCalled();
+  });
   it('does not fall back to local rules on remote failure', async () => {
     const generate = vi.fn(async (): Promise<AiResponse> => { throw new Error('secret test error'); });
-    const result = await runAiExplanation(createTestOptions({ task: 'CHART_SYNTHESIS', requestedMode: 'ENFORCE', routingMode: 'REMOTE_ONLY', preferredProviderId: 'openai', router: createDefaultAiRouter({ remoteProvider: remote(generate) }) }));
+    const result = await runAi03ExplanationFromServer(createTestOptions({ task: 'CHART_SYNTHESIS', requestedMode: 'ENFORCE', routingMode: 'REMOTE_ONLY', preferredProviderId: 'openai', router: createDefaultAiRouter({ remoteProvider: remote(generate) }) }));
     expect(generate).toHaveBeenCalledOnce();
     expect(result.kind).toBe('ERROR');
     expect(JSON.stringify(result)).not.toContain('secret test error');
@@ -3650,7 +3686,7 @@ describe('AI-03 remote enforcement', () => {
   it('denies disallowed remote tasks before provider invocation', async () => {
     const generate = vi.fn(async (): Promise<AiResponse> => { throw new Error(); });
     for (const task of ['GENERAL_QUERY', 'SELECTED_PERIOD_ANALYSIS'] as const) {
-      const result = await runAiExplanation(createTestOptions({ task, requestedMode: 'ENFORCE', routingMode: 'REMOTE_ONLY', router: createDefaultAiRouter({ remoteProvider: remote(generate) }) }));
+      const result = await runAi03ExplanationFromServer(createTestOptions({ task, requestedMode: 'ENFORCE', routingMode: 'REMOTE_ONLY', preferredProviderId: 'openai', router: createDefaultAiRouter({ remoteProvider: remote(generate) }) }));
       expect(result.kind).toBe('ERROR');
     }
     expect(generate).not.toHaveBeenCalled();

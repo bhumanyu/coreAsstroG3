@@ -4,8 +4,8 @@ import { createAi03ServerComposition } from './createAi03ServerComposition';
 import { handleAi03Http, AI03_INBOUND_BODY_TIMEOUT_MS } from './ai03HttpHandler';
 import type { Ai03Task } from '../types/ai03Task';
 import type { AiRouter } from '../routing/AiRouter';
-vi.mock('../product/aiExplanationService',()=>({runAiExplanation:vi.fn()}));
-import { runAiExplanation } from '../product/aiExplanationService';
+vi.mock('../product/aiExplanationService',()=>({runAi03ExplanationFromServer:vi.fn()}));
+import { runAi03ExplanationFromServer } from '../product/aiExplanationService';
 const principal={subject:'user'};
 function setup(){
   const analysis={ruleVersion:'recorded-rules',interpretationPolicyVersion:'recorded-policy'} as Ai03StoredAnalysis;
@@ -33,10 +33,10 @@ describe('AI-03 trusted execution',()=>{
   });
   it('charges rejected attempts and releases concurrency',async()=>{
     const {deps,reserve,release}=setup();
-    vi.mocked(runAiExplanation).mockResolvedValueOnce({kind:'ERROR'} as Awaited<ReturnType<typeof runAiExplanation>>);
+    vi.mocked(runAi03ExplanationFromServer).mockResolvedValueOnce({kind:'ERROR'} as Awaited<ReturnType<typeof runAi03ExplanationFromServer>>);
     await executeAi03Explanation(principal,'a','CAREER_ANALYSIS',deps);
     expect(reserve).toHaveBeenCalledOnce();expect(release).toHaveBeenCalledWith('reservation');
-    expect(runAiExplanation).toHaveBeenLastCalledWith(expect.objectContaining({
+    expect(runAi03ExplanationFromServer).toHaveBeenLastCalledWith(expect.objectContaining({
       routingMode:'REMOTE_ONLY',
       requestedMode:'ENFORCE',
       analysisProvenance:{ruleVersion:'recorded-rules',interpretationPolicyVersion:'recorded-policy'}
@@ -65,7 +65,7 @@ describe('AI-03 trusted execution',()=>{
   });
   it('never returns HTTP 200 for rejected execution',async()=>{
     const {deps}=setup();
-    vi.mocked(runAiExplanation).mockResolvedValueOnce({kind:'ERROR'} as Awaited<ReturnType<typeof runAiExplanation>>);
+    vi.mocked(runAi03ExplanationFromServer).mockResolvedValueOnce({kind:'ERROR'} as Awaited<ReturnType<typeof runAi03ExplanationFromServer>>);
     const r=await handleAi03Http(new Request('https://host.test/v1/ai/explanations',{method:'POST',headers:{origin:'https://host.test','content-type':'application/json'},body:JSON.stringify({analysisId:'a',task:'CAREER_ANALYSIS'})}),{...deps,auth:{authenticate:async()=>principal},allowedOrigins:['https://host.test']});
     expect(r.status).toBe(502);
   });

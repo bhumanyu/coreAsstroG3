@@ -132,35 +132,51 @@ export class ProductAnalysisService {
     options?: AnalyzeOptions
   ): Promise<ProductAnalysisRun> {
     const methodology = mapMethodology(birthDetails);
-    const versionConfiguration = {
-      ...(options?.versionConfiguration ?? {}),
-      interpretationPolicyVersion:
-        options?.versionConfiguration?.interpretationPolicyVersion ??
-        AI_ASSISTANT_INTERPRETATION_POLICY_VERSION
-    };
+    const suppliedVersionConfiguration = options?.versionConfiguration ?? {};
     const baseContext = options?.context ?? createAnalysisContext({
       asOf: options?.asOf,
       methodology,
       engineVersion: methodology.calculationEngine,
       rulesVersion: methodology.rulesEngine,
       versionConfiguration: {
-        ...versionConfiguration,
-        calculationEngine: options?.versionConfiguration?.calculationEngine || methodology.calculationEngine
+        ...suppliedVersionConfiguration,
+        interpretationPolicyVersion:
+          suppliedVersionConfiguration.interpretationPolicyVersion ??
+          AI_ASSISTANT_INTERPRETATION_POLICY_VERSION,
+        calculationEngine:
+          suppliedVersionConfiguration.calculationEngine || methodology.calculationEngine
       }
     }, this.deps.clock ?? systemClock);
-    const context: AnalysisContext = options?.context && options.versionConfiguration
-      ? Object.freeze({
-        ...baseContext,
-        versionConfiguration: Object.freeze({
-          ...options.versionConfiguration,
-          calculationEngine: options.versionConfiguration.calculationEngine || baseContext.engineVersion,
-          ...(options.versionConfiguration.referenceDatasets
-            ? { referenceDatasets: Object.freeze({ ...options.versionConfiguration.referenceDatasets }) } : {}),
-          ...(options.versionConfiguration.configuration
-            ? { configuration: Object.freeze({ ...options.versionConfiguration.configuration }) } : {})
-        })
-      })
-      : baseContext;
+    const baseVersionConfiguration = baseContext.versionConfiguration ?? {};
+    const referenceDatasets = {
+      ...baseVersionConfiguration.referenceDatasets,
+      ...suppliedVersionConfiguration.referenceDatasets
+    };
+    const configuration = {
+      ...baseVersionConfiguration.configuration,
+      ...suppliedVersionConfiguration.configuration
+    };
+    const versionConfiguration: AnalysisVersionConfiguration = Object.freeze({
+      ...baseVersionConfiguration,
+      ...suppliedVersionConfiguration,
+      interpretationPolicyVersion:
+        suppliedVersionConfiguration.interpretationPolicyVersion ??
+        AI_ASSISTANT_INTERPRETATION_POLICY_VERSION,
+      calculationEngine:
+        suppliedVersionConfiguration.calculationEngine ||
+        baseVersionConfiguration.calculationEngine ||
+        baseContext.engineVersion,
+      ...(Object.keys(referenceDatasets).length > 0
+        ? { referenceDatasets: Object.freeze(referenceDatasets) }
+        : {}),
+      ...(Object.keys(configuration).length > 0
+        ? { configuration: Object.freeze(configuration) }
+        : {})
+    });
+    const context: AnalysisContext = Object.freeze({
+      ...baseContext,
+      versionConfiguration
+    });
 
     let horoscope: Horoscope | undefined;
     let pipelineState: LifeAnalysisProductState | undefined;
@@ -304,6 +320,10 @@ export class ProductAnalysisService {
                 horoscope,
                 task: 'SELECTED_PERIOD_ANALYSIS',
                 requestedMode: 'AUTO',
+                analysisProvenance: {
+                  ruleVersion: context.rulesVersion,
+                  interpretationPolicyVersion: context.versionConfiguration?.interpretationPolicyVersion
+                },
                 domainInterpretations: pipelineState.domainInterpretations ?? [],
                 lifeAnalysis: pipelineState.lifeAnalysis!,
                 temporalState: pipelineState.temporalState!,
@@ -533,6 +553,10 @@ export class ProductAnalysisService {
             horoscope,
             task: 'SELECTED_PERIOD_ANALYSIS',
             requestedMode: 'AUTO',
+            analysisProvenance: {
+              ruleVersion: context.rulesVersion,
+              interpretationPolicyVersion: context.versionConfiguration?.interpretationPolicyVersion
+            },
             domainInterpretations: pipelineState.domainInterpretations ?? [],
             lifeAnalysis: pipelineState.lifeAnalysis!,
             temporalState: pipelineState.temporalState!,

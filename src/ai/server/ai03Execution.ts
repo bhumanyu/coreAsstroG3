@@ -1,4 +1,4 @@
-import { runAiExplanation, type RunProductAiExplanationOptions } from '../product/aiExplanationService';
+import { runAi03ExplanationFromServer, type RunProductAiExplanationOptions } from '../product/aiExplanationService';
 import type { AiExplanationResult } from '../product/aiExplanationTypes';
 import { isAi03Task, type Ai03Task } from '../types/ai03Task';
 import type { Ai03ServerComposition } from './createAi03ServerComposition';
@@ -40,7 +40,7 @@ export async function executeAi03Explanation(principal: Ai03Principal | null, an
     const reservation = await deps.quota.reserve(principal, analysisId);
     if (!reservation) return { ok: false, reason: 'QUOTA_EXCEEDED' };
     try {
-      const result = await runAiExplanation({
+      const result = await runAi03ExplanationFromServer({
         horoscope: analysis.horoscope, domainInterpretations: analysis.domainInterpretations,
         lifeAnalysis: analysis.lifeAnalysis, temporalState: analysis.temporalState,
         task, requestedMode: 'ENFORCE', router: deps.composition.aiRouter, routingMode: 'REMOTE_ONLY',

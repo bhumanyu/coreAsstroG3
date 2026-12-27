@@ -342,7 +342,13 @@ const AiExplanationSuccessView: React.FC<AiExplanationSuccessViewProps> = ({
 
         <Ai04ExplanationExperience key={result.requestId} result={result} />
 
-        <div className="mt-4 flex flex-wrap gap-2 text-[10px] font-mono-code">
+        <div
+          data-testid="ai-explanation-provider-metadata"
+          data-provider-id={result.providerId}
+          data-provider-kind={result.providerKind}
+          data-routing-mode={result.routingMode}
+          className="mt-4 flex flex-wrap gap-2 text-[10px] font-mono-code"
+        >
           <span className="px-2 py-1 rounded-md bg-ca-surface-raised text-ca-text-muted">
             {tReports('selectedPeriodReport.aiTask')}: {result.task}
           </span>
