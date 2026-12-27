@@ -1,7 +1,7 @@
 import {describe,expect,it,vi} from 'vitest';
 import {createOllamaDevelopmentProvider} from './ollamaDevelopment';
 import {mapAi03ClaimResponse} from '../../../src/ai/providers/openai/mapAi03ClaimResponse';
-import {createAiRequest} from '../../../src/ai/api/createAiRequest';
+import type {AiRequest} from '../../../src/ai/types/aiRequestTypes';
 
 const model='qwen2.5:3b';
 const valid={schemaVersion:'AI-02-v1',claims:[{kind:'CANONICAL',claimId:'a1',targetId:'c1'}]};
@@ -45,12 +45,13 @@ describe('Ollama local-only development adapter',()=>{
     const p=createOllamaDevelopmentProvider(model,5000,async()=>new Response('not json',{headers:{'Content-Type':'text/plain'}}));
     await expect(p.select(fixture,async()=>{},new AbortController().signal)).rejects.toThrow();
   });
-  it('does not silently accept synthetic forged evidence: AI-03 structural validation rejects malformed claims',async()=>{
+  it('rejects native forged JSON fields through the unchanged AI-03 parser',async()=>{
     const p=createOllamaDevelopmentProvider(model,5000,async()=>response(native({
-      message:{role:'assistant',content:JSON.stringify({schemaVersion:'AI-02-v1',claims:[{kind:'FINDING',claimId:'x',targetId:'c1',prose:'invented'}]})}
+      message:{role:'assistant',content:JSON.stringify({schemaVersion:'AI-02-v1',
+        claims:[{kind:'FINDING',claimId:'x',targetId:'c1',prose:'invented'}]})}
     })));
     const result=await p.select(fixture,async()=>{},new AbortController().signal);
-    // The adapter never trusts native claims. Existing downstream AI-03 and AI-02 validators must reject them.
-    expect((result.body as {output:Array<{content:Array<{text:string}>}>}).output[0].content[0].text).toContain('invented');
+    const request={claimProtocol:'AI-02-v1',responseFormat:'STRUCTURED',requestId:'test'} as unknown as AiRequest;
+    expect(()=>mapAi03ClaimResponse(request,{status:200,headers:{},body:result.body},model)).toThrow('Invalid AI-03 response');
   });
 });
