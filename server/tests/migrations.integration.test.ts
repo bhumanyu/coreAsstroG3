@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { randomUUID } from 'node:crypto';
+import { createGovernanceService, type ReservationResult } from '../src/governance/governanceService';
 import { createTrustedAnalysisService } from '../src/analysis/trustedAnalysisService';
 import { CANONICAL_BIRTH_DETAILS } from '../../src/test/fixtures/canonicalChart';
 import pg from 'pg';
@@ -301,5 +302,103 @@ run('postgres migration integration', () => {
     expect(await service.loadAuthorized(owner, legacyId, revisionId)).toBeNull();
     await expect(p.query('UPDATE analyses SET revision_id=$2 WHERE id=$1', [legacyId,randomUUID()])).rejects.toThrow('legacy');
   }, 120000);
+
+  it('serializes distributed governance admission, charges budgets, expires leases and audits settlement', async () => {
+    const p=pool(), p2=pool();
+    await migrate(p,await readMigrations(new URL('../migrations/',import.meta.url)));
+    await p.query("INSERT INTO tenants(id) VALUES ('e_a'),('e_b'),('e_c')");
+    await p.query("INSERT INTO users(id,issuer,subject) VALUES ('e_u','test','e-u'),('e_v','test','e-v'),('e_w','test','e-w')");
+    await p.query("INSERT INTO tenant_memberships(tenant_id,user_id) VALUES ('e_a','e_u'),('e_a','e_v'),('e_a','e_w'),('e_b','e_u'),('e_c','e_u')");
+    const policy={
+      global:{dailyRequests:30,dailyCostMicrousd:1000,concurrent:3},
+      tenant:{dailyRequests:15,dailyCostMicrousd:500,concurrent:2},
+      principal:{dailyRequests:5,dailyCostMicrousd:200,concurrent:1},
+      leaseMs:3000,explanationCostMicrousd:100,
+    };
+    const g=createGovernanceService(p,policy), other=createGovernanceService(p2,policy);
+    const pa={tenantId:'e_a',subject:'e_u',expiresAtMs:Date.now()+120_000};
+    const pv={...pa,subject:'e_v'}, pw={...pa,subject:'e_w'}, pb={...pa,tenantId:'e_b'}, pc={...pa,tenantId:'e_c'};
+    const create={kind:'ANALYSIS_CREATE'} as const;
+    const get=(r:ReservationResult)=>{if(!r.ok)throw new Error('Expected admission: '+r.reason);return r.lease;};
+    const req=()=>randomUUID();
+    const pair=await Promise.all([g.reserve(pa,create,req()),other.reserve(pa,create,req())]);
+    expect(pair.filter(r=>r.ok)).toHaveLength(1);
+    expect(pair.filter(r=>!r.ok)).toEqual([{ok:false,reason:'LIMIT'}]);
+    const first=get(pair.find(r=>r.ok)!);
+    expect(await other.reserve(pa,create,first.requestId)).toEqual({ok:false,reason:'DUPLICATE'});
+    expect(await other.isActive(first)).toBe(true);
+    const second=get(await other.reserve(pv,create,req()));
+    expect(await g.reserve(pw,create,req())).toEqual({ok:false,reason:'LIMIT'}); // tenant cap
+    const third=get(await g.reserve(pb,create,req()));
+    expect(await other.reserve(pc,create,req())).toEqual({ok:false,reason:'LIMIT'}); // global cap
+    expect(await g.finish(first,'REJECTED')).toEqual({outcome:'REJECTED',newlySettled:true});
+    expect(await other.finish(first,'SUCCEEDED')).toEqual({outcome:'REJECTED',newlySettled:false});
+    expect(await g.isActive(first)).toBe(false);
+    await g.finish(second,'FAILED');
+    await other.finish(third,'CANCELLED');
+    const global=async()=> (await p.query<{charged_count:string;charged_cost_microusd:string}>(
+      "SELECT charged_count,charged_cost_microusd FROM quota_buckets WHERE scope='GLOBAL' AND scope_key='AI-05E-v1:global' ORDER BY window_start DESC LIMIT 1")).rows[0];
+    expect(await global()).toEqual({charged_count:'3',charged_cost_microusd:'0'});
+    await expect(createGovernanceService(p2,{...policy,leaseMs:4000}).reserve(pa,create,req())).rejects.toThrow('policy mismatch');
+    const expired=get(await g.reserve(pc,create,req()));
+    await new Promise(resolve=>setTimeout(resolve,Math.max(0,expired.expiresAtMs-Date.now()+80)));
+    expect(await other.isActive(expired)).toBe(false);
+    expect(await g.recordExpired()).toBe(1);
+    expect(await other.recordExpired()).toBe(0);
+    const replacement=get(await other.reserve(pc,create,req()));
+    expect(await g.finish(expired,'SUCCEEDED')).toEqual({outcome:'EXPIRED',newlySettled:true});
+    await other.finish(replacement,'SUCCEEDED');
+    // Exact revision authorization is metadata-only at admission. The AI-05D
+    // integrity loader is still mandatory before any provider call.
+    const analysisId=randomUUID(), revisionId=randomUUID(), snapshotHash='a'.repeat(64);
+    await p.query(`INSERT INTO analyses(id,tenant_id,owner_user_id,snapshot,snapshot_hash,rule_version,
+      interpretation_policy_version,engine_version,schema_version,expires_at,revision_id,analysis_as_of,input_fingerprint,configuration_fingerprint)
+      VALUES($1,'e_a','e_u','{}',$2,'rules','policy','engine','AI-05D-v1',now()+interval '1 day',$3,now(),$2,$2)`,
+      [analysisId,snapshotHash,revisionId]);
+    const explain={kind:'EXPLANATION',analysisId,revisionId,snapshotHash,task:'CAREER_ANALYSIS'} as const;
+    expect(await g.reserve(pv,explain,req())).toEqual({ok:false,reason:'UNAVAILABLE'});
+    expect(await g.reserve(pb,explain,req())).toEqual({ok:false,reason:'UNAVAILABLE'});
+    expect(await g.reserve({...pa,expiresAtMs:0},explain,req())).toEqual({ok:false,reason:'UNAVAILABLE'});
+    expect(await g.reserve(pa,{...explain,revisionId:randomUUID()},req())).toEqual({ok:false,reason:'UNAVAILABLE'});
+    expect(await g.reserve(pa,{...explain,snapshotHash:'b'.repeat(64)},req())).toEqual({ok:false,reason:'UNAVAILABLE'});
+    const e1=get(await g.reserve(pa,explain,req()));
+    expect(e1.reservedCostMicrousd).toBe(100);
+    await p.query("UPDATE tenant_memberships SET revoked_at=now() WHERE tenant_id='e_a' AND user_id='e_u'");
+    expect(await other.isActive(e1)).toBe(false);
+    expect(await g.finish(e1,'SUCCEEDED',20)).toEqual({outcome:'ACCESS_REVOKED',newlySettled:true});
+    await p.query("UPDATE tenant_memberships SET revoked_at=NULL WHERE tenant_id='e_a' AND user_id='e_u'");
+    const e2=get(await other.reserve(pa,explain,req()));
+    expect(await g.finish(e2,'REJECTED',0)).toEqual({outcome:'REJECTED',newlySettled:true});
+    expect(await g.reserve(pa,explain,req())).toEqual({ok:false,reason:'LIMIT'}); // 200 budget, no refund
+    expect(await global()).toEqual({charged_count:'7',charged_cost_microusd:'200'});
+    expect(await g.readOwnUsage(pa)).toMatchObject({chargedRequests:3,chargedCostMicrousd:'200',activeLeases:0});
+    expect(await g.readOwnUsage(pb)).toMatchObject({chargedRequests:1,chargedCostMicrousd:'0'});
+    expect(await g.readOwnUsage({...pa,expiresAtMs:0})).toBeNull();
+    for (let i=0;i<3;i++) {
+      const counted=get(await g.reserve(pc,create,req()));
+      await other.finish(counted,'FAILED');
+    }
+    expect(await g.reserve(pc,create,req())).toEqual({ok:false,reason:'LIMIT'}); // count cap, zero cost
+    expect(await g.readOwnUsage(pc)).toMatchObject({chargedRequests:5,chargedCostMicrousd:'0'});
+    // An overrun is accounted against the original bucket and latches future admission.
+    const analysisB=randomUUID(), revisionB=randomUUID();
+    await p.query(`INSERT INTO analyses(id,tenant_id,owner_user_id,snapshot,snapshot_hash,rule_version,
+      interpretation_policy_version,engine_version,schema_version,expires_at,revision_id,analysis_as_of,input_fingerprint,configuration_fingerprint)
+      VALUES($1,'e_a','e_v','{}',$2,'rules','policy','engine','AI-05D-v1',now()+interval '1 day',$3,now(),$2,$2)`,
+      [analysisB,snapshotHash,revisionB]);
+    const unaffected=get(await other.reserve(pb,create,req()));
+    const e3=get(await g.reserve(pv,{...explain,analysisId:analysisB,revisionId:revisionB},req()));
+    expect(await other.finish(e3,'SUCCEEDED',150)).toEqual({outcome:'COST_OVERRUN',newlySettled:true});
+    expect(await g.finish(e3,'SUCCEEDED',150)).toEqual({outcome:'COST_OVERRUN',newlySettled:false});
+    expect(await global()).toEqual({charged_count:'12',charged_cost_microusd:'350'});
+    expect(await other.finish(unaffected,'SUCCEEDED')).toEqual({outcome:'HALTED',newlySettled:true});
+    expect(await g.finish(unaffected,'SUCCEEDED')).toEqual({outcome:'HALTED',newlySettled:false});
+    expect((await p.query("SELECT event FROM ai_governance_audit WHERE lease_id=$1 ORDER BY id",[unaffected.leaseId])).rows).toEqual([{event:'RESERVED'},{event:'HALTED'}]);
+    expect(await g.reserve(pb,create,req())).toEqual({ok:false,reason:'HALTED'});
+    expect((await p.query("SELECT 1 FROM ai_governance_audit WHERE event='COST_OVERRUN'")).rowCount).toBe(1);
+    expect((await p.query("SELECT 1 FROM ai_governance_audit WHERE event='EXPIRED' AND lease_id=$1",[expired.leaseId])).rowCount).toBe(1);
+    await expect(p.query('UPDATE ai_governance_operations SET expires_at=now() WHERE lease_id=$1',[first.leaseId])).rejects.toThrow('immutable');
+    await expect(p.query("UPDATE ai_governance_audit SET event='FAILED' WHERE lease_id=$1",[first.leaseId])).rejects.toThrow('append-only');
+  },60000);
 
 });
