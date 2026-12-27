@@ -1,6 +1,6 @@
 # AI-05B server foundation
 
-Health-only host. No AI execution route is mounted, including when the remote flag is true. AI-05C–G remain separate increments. Do not expose an explanation endpoint until the AI-03 production readiness checklist is met.
+Health-only by default. AI-05C adds optional, default-off JWT identity and owner-access probe routes; see [AI-05C authentication](../docs/ai/AI-05C-AUTHENTICATION.md). No AI execution route is mounted, including when the remote flag is true. AI-05D–G remain separate increments. Do not expose an explanation endpoint until the AI-03 production readiness checklist is met.
 
 ## Local setup (Node 22.20.x, npm 10.9.2)
 
@@ -30,4 +30,4 @@ See .env.example and serverConfig.ts. DATABASE_URL and ALLOWED_ORIGINS are requi
 
 ## Review limitations
 
-The detailed approved configuration table and DDL were not accessible during implementation. The environment names, defaults and schema are proposed foundations and require comparison before adoption. Migration tests use a simulated database ledger, not real PostgreSQL. Verify on a disposable PostgreSQL instance before deployment. Engine smoke verification bundles a separate Node entry using a static production import.meta.env shim; it calculates the canonical and Vaishali golden charts after initializing Swiss Ephemeris, without executing AI. No engine code is modified. Browser bundle exclusion and all runtime checks require local execution.
+The detailed approved configuration table and DDL were not accessible during implementation. The environment names, defaults and schema are proposed foundations and require comparison before adoption. Migration unit tests use a simulated ledger; CI also runs real PostgreSQL integration tests against a uniquely named disposable database. Never point the integration test URL at production. Verify on a disposable PostgreSQL instance before deployment. Engine smoke verification bundles a separate Node entry using a static production import.meta.env shim; it calculates the canonical and Vaishali golden charts after initializing Swiss Ephemeris, without executing AI. No engine code is modified. Browser bundle exclusion and all runtime checks require local execution.

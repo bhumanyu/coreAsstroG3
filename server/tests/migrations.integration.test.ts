@@ -3,6 +3,8 @@ import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import type { Pool } from 'pg';
 import { createApp } from '../src/app';
+import { createIdentityRepository } from '../src/auth/identityRepository';
+import { createAuthService } from '../src/auth/authService';
 import { parseServerConfig } from '../src/config/serverConfig';
 import { migrate, migrationsReady, readMigrations } from '../src/database/migrate';
 
@@ -195,5 +197,61 @@ run('postgres migration integration', () => {
     await app.close();
     expect(p.ended).toBe(true);
     await expect(p.query('SELECT 1')).rejects.toThrow();
+  }, 30000);
+  it('enforces issuer identity, tenant membership, ownership and revocation in PostgreSQL', async () => {
+    const p = pool();
+    await migrate(p, await readMigrations(new URL('../migrations/', import.meta.url)));
+    await p.query("INSERT INTO tenants(id) VALUES ('auth_tenant_a'),('auth_tenant_b')");
+    await p.query(`INSERT INTO users(id,issuer,subject) VALUES
+      ('auth_user_a','https://issuer.example.invalid/','subject-a'),
+      ('auth_user_b','https://issuer.example.invalid/','subject-b'),
+      ('auth_user_other','https://other.example.invalid/','subject-a')`);
+    await p.query(`INSERT INTO tenant_memberships(tenant_id,user_id) VALUES
+      ('auth_tenant_a','auth_user_a'),('auth_tenant_a','auth_user_b'),
+      ('auth_tenant_b','auth_user_a'),('auth_tenant_b','auth_user_other')`);
+    await p.query(`INSERT INTO analyses
+      (id,tenant_id,owner_user_id,snapshot,snapshot_hash,rule_version,
+       interpretation_policy_version,engine_version,schema_version,expires_at)
+      VALUES
+      ('auth_chart_a','auth_tenant_a','auth_user_a','{}',repeat('a',64),'r','p','e','s',now()+interval '1 hour'),
+      ('auth_chart_b','auth_tenant_a','auth_user_b','{}',repeat('b',64),'r','p','e','s',now()+interval '1 hour'),
+      ('auth_chart_c','auth_tenant_b','auth_user_a','{}',repeat('c',64),'r','p','e','s',now()+interval '1 hour'),
+      ('auth_chart_expired','auth_tenant_a','auth_user_a','{}',repeat('d',64),'r','p','e','s',now()-interval '1 hour'),
+      ('auth_chart_null','auth_tenant_a','auth_user_a','{}',repeat('e',64),'r','p','e','s',NULL)`);
+    const repo = createIdentityRepository(p);
+    const identity = { issuer: 'https://issuer.example.invalid/', externalSubject: 'subject-a', expiresAtMs: Date.now()+60000 };
+    const principal = await repo.resolve(identity, 'auth_tenant_a');
+    expect(principal?.subject).toBe('auth_user_a');
+    expect(await repo.resolve({...identity, issuer:'https://other.example.invalid/'}, 'auth_tenant_a')).toBeNull();
+    expect(await repo.resolve({...identity, issuer:'https://other.example.invalid/'}, 'auth_tenant_b')).toMatchObject({ subject:'auth_user_other' });
+    expect(await repo.resolve(identity,'missing')).toBeNull();
+    expect(await repo.canAccessAnalysis(principal!, 'auth_chart_a')).toBe(true);
+    for (const id of ['auth_chart_b','auth_chart_c','auth_chart_expired','auth_chart_null','missing']) {
+      expect(await repo.canAccessAnalysis(principal!, id)).toBe(false);
+    }
+    const auth = createAuthService(async () => ({ ok:true, identity }), repo);
+    const app = createApp(config, { ready: async () => true, auth });
+    const headers = { authorization:'Bearer a.b.c', 'x-coreastro-tenant':'auth_tenant_a' };
+    try {
+      expect((await app.inject({url:'/v1/analyses/auth_chart_a/access',headers})).statusCode).toBe(200);
+      expect((await app.inject({url:'/v1/analyses/auth_chart_b/access',headers})).statusCode).toBe(404);
+      await p.query("UPDATE analyses SET revoked_at=now() WHERE id='auth_chart_a'");
+      expect(await repo.canAccessAnalysis(principal!, 'auth_chart_a')).toBe(false);
+      await p.query("UPDATE analyses SET revoked_at=NULL, deleted_at=now() WHERE id='auth_chart_a'");
+      expect(await repo.canAccessAnalysis(principal!, 'auth_chart_a')).toBe(false);
+      await p.query("UPDATE analyses SET deleted_at=NULL WHERE id='auth_chart_a'");
+      await p.query("UPDATE users SET disabled_at=now() WHERE id='auth_user_a'");
+      expect(await repo.resolve(identity,'auth_tenant_a')).toBeNull();
+      expect(await repo.canAccessAnalysis(principal!, 'auth_chart_a')).toBe(false);
+      await p.query("UPDATE users SET disabled_at=NULL WHERE id='auth_user_a'");
+      await p.query("UPDATE tenants SET disabled_at=now() WHERE id='auth_tenant_a'");
+      expect(await repo.resolve(identity,'auth_tenant_a')).toBeNull();
+      expect(await repo.canAccessAnalysis(principal!, 'auth_chart_a')).toBe(false);
+      await p.query("UPDATE tenants SET disabled_at=NULL WHERE id='auth_tenant_a'");
+      await p.query("UPDATE tenant_memberships SET revoked_at=now() WHERE tenant_id='auth_tenant_a' AND user_id='auth_user_a'");
+      expect(await repo.canAccessAnalysis(principal!, 'auth_chart_a')).toBe(false);
+      expect((await app.inject({url:'/v1/auth/me',headers})).statusCode).toBe(403);
+      expect(await repo.resolve(identity,'auth_tenant_b')).not.toBeNull();
+    } finally { await app.close(); }
   }, 30000);
 });

@@ -4,8 +4,10 @@ import type { ServerConfig } from './config/serverConfig';
 import { installOriginPolicy } from './security/originPolicy';
 import { installRequestDeadline } from './security/requestDeadline';
 import { installIngressLimiter, trackIngressWork } from './security/ingressLimiter';
+import { registerAuthRoutes } from './auth/authRoutes';
+import type { AuthService } from './auth/authService';
 import { logEvent } from './observability/logger';
-export function createApp(config: ServerConfig, dependencies: {ready: (signal: AbortSignal) => Promise<boolean>; close?: () => Promise<void>}) {
+export function createApp(config: ServerConfig, dependencies: {ready: (signal: AbortSignal) => Promise<boolean>; close?: () => Promise<void>; auth?: AuthService}) {
   const app = Fastify({logger:false,disableRequestLogging:true,genReqId:()=>randomUUID(),requestIdHeader:false,bodyLimit:4096,requestTimeout:30000,connectionTimeout:30000,trustProxy:false,exposeHeadRoutes:false});
   installIngressLimiter(app,config.GLOBAL_INGRESS_LIMIT);
   installRequestDeadline(app,config.REQUEST_DEADLINE_MS);
@@ -33,6 +35,7 @@ export function createApp(config: ServerConfig, dependencies: {ready: (signal: A
     if (reply.sent || reply.raw.destroyed || request.deadlineSignal.aborted) return;
     return reply.code(ready?200:503).send({status:ready?'ready':'not_ready'});
   });
+  if (dependencies.auth) registerAuthRoutes(app, dependencies.auth);
   app.addHook('onClose',async()=>{await dependencies.close?.();});
   return app;
 }
