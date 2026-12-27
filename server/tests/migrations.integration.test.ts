@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { randomUUID } from 'node:crypto';
+import { AI05F_MODEL, AI05F_PRICING_VERSION } from '../src/ai/openAiResponses';
 import { createGovernanceService, type ReservationResult } from '../src/governance/governanceService';
 import { createTrustedAnalysisService } from '../src/analysis/trustedAnalysisService';
 import { CANONICAL_BIRTH_DETAILS } from '../../src/test/fixtures/canonicalChart';
@@ -368,7 +369,11 @@ run('postgres migration integration', () => {
     expect(await g.finish(e1,'SUCCEEDED',20)).toEqual({outcome:'ACCESS_REVOKED',newlySettled:true});
     await p.query("UPDATE tenant_memberships SET revoked_at=NULL WHERE tenant_id='e_a' AND user_id='e_u'");
     const e2=get(await other.reserve(pa,explain,req()));
-    expect(await g.finish(e2,'REJECTED',0)).toEqual({outcome:'REJECTED',newlySettled:true});
+    expect(await g.finish(e2,'FAILED',undefined,{holdUntilExpiry:true})).toEqual({outcome:'FAILED',newlySettled:true});
+    expect(await g.readOwnUsage(pa)).toMatchObject({activeLeases:1});
+    expect(await other.isActive(e2)).toBe(false);
+    expect(await other.reserve(pa,create,req())).toEqual({ok:false,reason:'LIMIT'});
+    await new Promise(resolve=>setTimeout(resolve,Math.max(0,e2.expiresAtMs-Date.now()+80)));
     expect(await g.reserve(pa,explain,req())).toEqual({ok:false,reason:'LIMIT'}); // 200 budget, no refund
     expect(await global()).toEqual({charged_count:'7',charged_cost_microusd:'200'});
     expect(await g.readOwnUsage(pa)).toMatchObject({chargedRequests:3,chargedCostMicrousd:'200',activeLeases:0});
@@ -388,7 +393,10 @@ run('postgres migration integration', () => {
       [analysisB,snapshotHash,revisionB]);
     const unaffected=get(await other.reserve(pb,create,req()));
     const e3=get(await g.reserve(pv,{...explain,analysisId:analysisB,revisionId:revisionB},req()));
-    expect(await other.finish(e3,'SUCCEEDED',150)).toEqual({outcome:'COST_OVERRUN',newlySettled:true});
+    expect(await other.finish(e3,'FAILED',150,{usage:{model:AI05F_MODEL,pricingVersion:AI05F_PRICING_VERSION,countTokens:250,inputTokens:250,outputTokens:0},contractViolation:true})).toEqual({outcome:'COST_OVERRUN',newlySettled:true});
+    expect((await p.query('SELECT provider_model,provider_count_tokens,provider_input_tokens,provider_output_tokens,actual_cost_microusd FROM ai_governance_operations WHERE lease_id=$1',[e3.leaseId])).rows[0]).toEqual({
+      provider_model:AI05F_MODEL,provider_count_tokens:250,provider_input_tokens:250,provider_output_tokens:0,actual_cost_microusd:'150'});
+    await expect(p.query('UPDATE ai_governance_operations SET provider_input_tokens=1 WHERE lease_id=$1',[e3.leaseId])).rejects.toThrow('immutable');
     expect(await g.finish(e3,'SUCCEEDED',150)).toEqual({outcome:'COST_OVERRUN',newlySettled:false});
     expect(await global()).toEqual({charged_count:'12',charged_cost_microusd:'350'});
     expect(await other.finish(unaffected,'SUCCEEDED')).toEqual({outcome:'HALTED',newlySettled:true});

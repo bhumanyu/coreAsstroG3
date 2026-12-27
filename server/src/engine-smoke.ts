@@ -51,3 +51,10 @@ assert.equal(typeof createGovernanceService, 'function');
 assert.equal(typeof createGovernedAnalysisService, 'function');
 assert.match(validateGovernancePolicy(DEFAULT_GOVERNANCE_POLICY).fingerprint,/^[0-9a-f]{64}$/);
 console.log('Node governance policy smoke passed');
+
+// AI-05F: import the real composition in the Node build without contacting OpenAI.
+const { createAi05fComposition } = await import('./ai/realExplanationService');
+const { MAX_ESTIMATED_COST } = await import('./ai/openAiResponses');
+assert.equal(typeof createAi05fComposition,'function');
+assert.ok(MAX_ESTIMATED_COST <= DEFAULT_GOVERNANCE_POLICY.explanationCostMicrousd);
+console.log('Node real LLM integration contract smoke passed (no network)');

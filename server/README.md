@@ -38,3 +38,9 @@ Migrations 006–007 add distributed admission, exact integer cost ceilings,
 lease accounting and privacy-minimized audit records. No remote explanation
 or generation route is activated. See [AI-05E governance](../docs/ai/AI-05E-GOVERNANCE.md)
 for the policy, internal service contract and production activation requirements.
+
+### AI-05F real LLM integration (internal only)
+
+See [AI-05F real LLM integration](../docs/ai/AI-05F-REAL-LLM.md) for the
+server-only composition, provider contract, token/cost accounting, migration
+008, privacy conditions and local verification. No new HTTP route is mounted.
