@@ -5,13 +5,14 @@ import { isOpaqueId, type Principal } from '../auth/identityRepository';
 import { isRevisionId, SNAPSHOT_SCHEMA } from '../analysis/trustedSnapshot';
 import { isAi03Task, type Ai03Task } from '../../../src/ai/types/ai03Task';
 import { AI05F_MODEL, AI05F_PRICING_VERSION, estimatedCost, isProviderTokenCount, MAX_INPUT_TOKENS, type ProviderUsage } from '../ai/openAiResponses';
+import { APPLICATION_CONSENT_VERSION } from '../../../src/ai/application/applicationContract';
 import { validateGovernancePolicy, utcQuotaWindow, type GovernancePolicy } from './governancePolicy';
 
 const operationSchema = z.discriminatedUnion('kind', [
-  z.object({kind:z.literal('ANALYSIS_CREATE')}).strict(),
+  z.object({kind:z.literal('ANALYSIS_CREATE'),consentVersion:z.literal(APPLICATION_CONSENT_VERSION).optional()}).strict(),
   z.object({kind:z.literal('EXPLANATION'),analysisId:z.string().refine(isRevisionId),
     revisionId:z.string().refine(isRevisionId),snapshotHash:z.string().regex(/^[0-9a-f]{64}$/),
-    task:z.custom<Ai03Task>(isAi03Task)}).strict(),
+    task:z.custom<Ai03Task>(isAi03Task),consentVersion:z.literal(APPLICATION_CONSENT_VERSION).optional()}).strict(),
 ]);
 export type GovernanceOperation = Readonly<z.infer<typeof operationSchema>>;
 export type GovernanceLease = Readonly<{ leaseId: string; requestId: string; expiresAtMs: number; reservedCostMicrousd: number }>;
@@ -165,11 +166,11 @@ export function createGovernanceService(pool: Pool, configuredPolicy: unknown) {
         const leaseId = randomUUID(), expiresAt = new Date(instant.getTime()+policy.leaseMs);
         await client.query(`INSERT INTO ai_governance_operations
           (lease_id,request_id,tenant_id,user_id,kind,analysis_id,revision_id,snapshot_hash,task,policy_fingerprint,
-           window_start,created_at,expires_at,token_expires_at,reserved_cost_microusd)
-          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
+           window_start,created_at,expires_at,token_expires_at,reserved_cost_microusd,consent_version)
+          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`,
           [leaseId,requestId,p.tenantId,p.subject,op.kind,op.kind==='EXPLANATION'?op.analysisId:null,
             op.kind==='EXPLANATION'?op.revisionId:null,op.kind==='EXPLANATION'?op.snapshotHash:null,
-            op.kind==='EXPLANATION'?op.task:null,fingerprint,windowStart,instant,expiresAt,new Date(p.expiresAtMs),cost]);
+            op.kind==='EXPLANATION'?op.task:null,fingerprint,windowStart,instant,expiresAt,new Date(p.expiresAtMs),cost,op.consentVersion??null]);
         await audit(client,requestId,leaseId,p.tenantId,p.subject,op.kind,'RESERVED',fingerprint);
         signal?.throwIfAborted();
         const finalTime=await now(client);

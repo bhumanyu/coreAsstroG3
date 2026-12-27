@@ -10,7 +10,7 @@ type Response = { status: number; body: Record<string, unknown> };
 const unavailable = (): Response => ({ status: 503, body: { error: 'IDENTITY_UNAVAILABLE' } });
 const denied = (reason: AuthFailure): Response => ({ status: failureStatus[reason], body: { error: reason } });
 
-function singleHeader(request: FastifyRequest, name: string): string | undefined {
+export function singleHeader(request: FastifyRequest, name: string): string | undefined {
   const raw = request.raw.rawHeaders;
   let count = 0;
   for (let i = 0; i < raw.length; i += 2) if (raw[i].toLowerCase() === name) count++;

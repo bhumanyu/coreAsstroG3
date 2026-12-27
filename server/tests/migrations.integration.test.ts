@@ -362,11 +362,13 @@ run('postgres migration integration', () => {
     expect(await g.reserve({...pa,expiresAtMs:0},explain,req())).toEqual({ok:false,reason:'UNAVAILABLE'});
     expect(await g.reserve(pa,{...explain,revisionId:randomUUID()},req())).toEqual({ok:false,reason:'UNAVAILABLE'});
     expect(await g.reserve(pa,{...explain,snapshotHash:'b'.repeat(64)},req())).toEqual({ok:false,reason:'UNAVAILABLE'});
-    const e1=get(await g.reserve(pa,explain,req()));
+    const e1=get(await g.reserve(pa,{...explain,consentVersion:'AI-05G-v1'},req()));
+    expect((await p.query('SELECT consent_version FROM ai_governance_operations WHERE lease_id=$1',[e1.leaseId])).rows[0]).toEqual({consent_version:'AI-05G-v1'});
     expect(e1.reservedCostMicrousd).toBe(100);
     await p.query("UPDATE tenant_memberships SET revoked_at=now() WHERE tenant_id='e_a' AND user_id='e_u'");
     expect(await other.isActive(e1)).toBe(false);
     expect(await g.finish(e1,'SUCCEEDED',20)).toEqual({outcome:'ACCESS_REVOKED',newlySettled:true});
+    await expect(p.query('UPDATE ai_governance_operations SET consent_version=NULL WHERE lease_id=$1',[e1.leaseId])).rejects.toThrow('immutable');
     await p.query("UPDATE tenant_memberships SET revoked_at=NULL WHERE tenant_id='e_a' AND user_id='e_u'");
     const e2=get(await other.reserve(pa,explain,req()));
     expect(await g.finish(e2,'FAILED',undefined,{holdUntilExpiry:true})).toEqual({outcome:'FAILED',newlySettled:true});

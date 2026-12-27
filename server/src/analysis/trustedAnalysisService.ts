@@ -65,6 +65,19 @@ export function createTrustedAnalysisService(pool: Pool, buildRevision: string) 
   }
   return {
     recheckAuthorization,
+    // Metadata-only retrieval: never decompress an unmetered snapshot on a read.
+    async readReceipt(principal:Principal,analysisId:string,revisionId:string,signal?:AbortSignal):Promise<TrustedAnalysisReceipt|null> {
+      signal?.throwIfAborted();
+      if (!principalValid(principal)||!isRevisionId(analysisId)||!isRevisionId(revisionId)) return null;
+      const p={...principal};
+      const row=(await pool.query<{snapshot_hash:string;analysis_as_of:Date;expires_at:Date}>(`
+        SELECT snapshot_hash,analysis_as_of,expires_at FROM analyses WHERE tenant_id=$1 AND owner_user_id=$2
+          AND id=$3 AND revision_id=$4 AND schema_version=$5 AND deleted_at IS NULL AND revoked_at IS NULL
+          AND expires_at>clock_timestamp()`,[p.tenantId,p.subject,analysisId,revisionId,SNAPSHOT_SCHEMA])).rows[0];
+      if (!row || !await recheckAuthorization(p,analysisId,revisionId,row.snapshot_hash,signal)) return null;
+      signal?.throwIfAborted();
+      return Object.freeze({analysisId,revisionId,snapshotHash:row.snapshot_hash,asOf:row.analysis_as_of.toISOString(),expiresAt:row.expires_at.toISOString()});
+    },
     async create(principal: Principal, input: unknown, signal?: AbortSignal): Promise<TrustedAnalysisReceipt> {
       signal?.throwIfAborted();
       if (!principalValid(principal)) throw new AnalysisAccessDenied();

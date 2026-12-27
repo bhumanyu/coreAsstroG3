@@ -33,7 +33,7 @@ export function createAuthService(verify: VerifyToken, repository: IdentityRepos
         if (verified.identity.expiresAtMs <= Date.now()) return { ok: false, reason: 'UNAUTHENTICATED' };
         if (!principal) return { ok: false, reason: 'FORBIDDEN' };
         if (principal.expiresAtMs <= Date.now()) return { ok: false, reason: 'UNAUTHENTICATED' };
-        return { ok: true, principal };
+        return { ok: true, principal: { ...principal, ...(verified.identity.scopes?{scopes:Object.freeze([...verified.identity.scopes])}:{}) } };
       } catch {
         signal?.throwIfAborted();
         return { ok: false, reason: 'IDENTITY_UNAVAILABLE' };

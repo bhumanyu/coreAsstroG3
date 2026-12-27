@@ -11,6 +11,7 @@ import { AppSidebar } from './layout/AppSidebar';
 import { MobileNavDrawer } from './layout/MobileNavDrawer';
 import { ActiveChartBar } from './layout/ActiveChartBar';
 import { PageHeader } from './layout/PageHeader';
+import { RemoteAssistantProvider } from '../ai/application/RemoteAssistantContext';
 import { AiExplanationPanel } from '../components/ai/AiExplanationPanel';
 import { Sparkles, MoreHorizontal, Pencil } from 'lucide-react';
 import type { AppPage } from './navigation/navigationTypes';
@@ -311,7 +312,7 @@ export const AppShell: React.FC = () => {
     <ThemeProvider>
       <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-sm text-ca-text-muted" role="status" aria-live="polite">{t('loadingLanguageResources')}</div>}>
         <AppErrorBoundary>
-          <AppShellContent />
+          <RemoteAssistantProvider><AppShellContent /></RemoteAssistantProvider>
         </AppErrorBoundary>
       </Suspense>
     </ThemeProvider>

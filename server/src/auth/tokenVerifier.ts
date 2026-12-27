@@ -5,6 +5,7 @@ export type VerifiedIdentity = {
   readonly issuer: string;
   readonly externalSubject: string;
   readonly expiresAtMs: number;
+  readonly scopes?: readonly string[];
 };
 export type Verification =
   | { readonly ok: true; readonly identity: VerifiedIdentity }
@@ -59,7 +60,7 @@ export function createTokenVerifier(
       }
       return { ok: true, identity: {
         issuer: config.issuer, externalSubject: payload.sub,
-        expiresAtMs: payload.exp * 1000
+        expiresAtMs: payload.exp * 1000, scopes: Object.freeze(payload.scope.split(/\s+/))
       } };
     } catch (error) {
       signal?.throwIfAborted();

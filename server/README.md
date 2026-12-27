@@ -44,3 +44,9 @@ for the policy, internal service contract and production activation requirements
 See [AI-05F real LLM integration](../docs/ai/AI-05F-REAL-LLM.md) for the
 server-only composition, provider contract, token/cost accounting, migration
 008, privacy conditions and local verification. No new HTTP route is mounted.
+
+### AI-05G application integration (default off)
+
+See [AI-05G application integration](../docs/ai/AI-05G-APPLICATION-INTEGRATION.md)
+for endpoint contracts, scope and consent, migration 009, web OAuth/PKCE setup,
+explicit activation flags, local verification and production limitations.

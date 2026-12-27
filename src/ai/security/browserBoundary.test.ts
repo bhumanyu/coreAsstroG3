@@ -75,6 +75,12 @@ describe('browser AI boundary', () => {
     expect(reachableFiles.some((path) => /[\\/]ai[\\/]server[\\/]/i.test(path))).toBe(false);
   });
 
+  it('keeps the new application API and OAuth entry free of server and provider code',()=>{
+    const entry=resolve(sourceRoot,'application','RemoteAssistantContext.tsx');
+    const reachable=[...collectRelativeImportGraph(entry)];
+    expect(reachable.some(path=>/[\\/]server[\\/]src[\\/]|[\\/]ai[\\/]server[\\/]|[\\/]providers[\\/](?:remote|openai)(?:[\\/]|\.|$)/i.test(path))).toBe(false);
+  });
+
   it('does not inject provider keys or remote construction code through Vite or the built client bundle', () => {
     const viteConfig = readFileSync(resolve(repositoryRoot, 'vite.config.ts'), 'utf8');
     expect(viteConfig).not.toMatch(/VITE_[A-Z0-9_]*(?:OPENAI|ANTHROPIC|AI)[A-Z0-9_]*(?:KEY|TOKEN)/i);
