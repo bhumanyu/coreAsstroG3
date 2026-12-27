@@ -1,9 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it, vi, beforeAll } from 'vitest';
-import { createOpenAiResponses, AI05F_MODEL, AI05F_PRICING_VERSION, estimatedCost, MAX_ESTIMATED_COST } from '../src/ai/openAiResponses';
+import { createOpenAiResponses, AI05F_MODEL, AI05F_PRICING_VERSION, estimatedCost, MAX_ESTIMATED_COST, MAX_PROVIDER_TOKEN_COUNT, MAX_INPUT_TOKENS, isProviderTokenCount } from '../src/ai/openAiResponses';
 import { createRealExplanationService } from '../src/ai/realExplanationService';
 import { calculateTrustedSnapshot, type SnapshotRecord } from '../src/analysis/trustedSnapshot';
 import { CANONICAL_BIRTH_DETAILS } from '../../src/test/fixtures/canonicalChart';
+import { buildClaimCatalog } from '../src/ai/claimCatalog';
+import { buildProductAiContext } from '../../src/ai/context/aiContextFactory';
+import * as explanationContextModule from '../../src/ai/context/buildExplanationContext';
+import type { ExplanationContext } from '../../src/ai/types/explanationContextTypes';
 import type { GovernanceService } from '../src/governance/governanceService';
 
 const json=(v:unknown)=>new Response(JSON.stringify(v),{headers:{'content-type':'application/json'}});
@@ -29,6 +33,19 @@ describe('AI-05F Responses transport (no network)',()=>{
     expect(result.usage).toEqual({model:AI05F_MODEL,pricingVersion:AI05F_PRICING_VERSION,countTokens:100,inputTokens:100,outputTokens:20});
     expect(MAX_ESTIMATED_COST).toBeLessThan(50000);
   });
+  it('shares telemetry bounds but allows aggregate preflight plus generation input', async()=>{
+    const max=MAX_PROVIDER_TOKEN_COUNT;
+    expect(isProviderTokenCount(max)).toBe(true);
+    for(const invalid of [max+1,-1,NaN,Infinity,1.5,'1']) expect(isProviderTokenCount(invalid)).toBe(false);
+    expect(estimatedCost(max+MAX_INPUT_TOKENS,max)).toBe(Math.ceil(((max+MAX_INPUT_TOKENS)*300+max*900)/1000));
+    expect(()=>estimatedCost(max+MAX_INPUT_TOKENS+1,0)).toThrow('Invalid provider usage');
+    expect(()=>estimatedCost(0,max+1)).toThrow('Invalid provider usage');
+    for(const tokens of [max+1,1.5,-1]) {
+      const fetcher=vi.fn<typeof fetch>().mockResolvedValueOnce(json({input_tokens:100}))
+        .mockResolvedValueOnce(json(envelope([],{usage:{input_tokens:tokens,output_tokens:0,total_tokens:tokens}})));
+      await expect(createOpenAiResponses('key',1000,fetcher).select(input,async()=>{},signal())).rejects.toMatchObject({contractViolation:true});
+    }
+  });
   it('never generates after excess input count or revocation',async()=>{
     const fetcher=vi.fn<typeof fetch>().mockResolvedValueOnce(json({input_tokens:24001}));
     await expect(createOpenAiResponses('key',1000,fetcher).select(input,async()=>{},signal())).rejects.toMatchObject({contractViolation:true});
@@ -51,9 +68,58 @@ describe('AI-05F Responses transport (no network)',()=>{
 });
 
 describe('AI-05F trusted chart -> real adapter -> AI-02 renderer (mock OpenAI)',()=>{
-  let chart:SnapshotRecord;
+  let chart:SnapshotRecord, graph:ExplanationContext;
   const principal={subject:'f-user',tenantId:'f-tenant',expiresAtMs:Date.now()+300000};
-  beforeAll(async()=>{chart=await calculateTrustedSnapshot(principal,CANONICAL_BIRTH_DETAILS,new Date('2026-12-27T00:00:00Z'),'a'.repeat(40));},30000);
+  beforeAll(async()=>{
+    chart=await calculateTrustedSnapshot(principal,CANONICAL_BIRTH_DETAILS,new Date('2026-12-27T00:00:00Z'),'a'.repeat(40));
+    const d=chart.snapshot.data;
+    graph=explanationContextModule.buildExplanationContext(buildProductAiContext(d.horoscope,{domainInterpretations:d.domainInterpretations,
+      lifeAnalysis:d.lifeAnalysis,temporalState:d.temporalState}),'CAREER_ANALYSIS',{ruleVersion:d.ruleVersion,interpretationPolicyVersion:d.interpretationPolicyVersion});
+  },30000);
+  function canonicalGraph(statement:string):ExplanationContext {
+    const canonical=graph.canonicalConclusion;
+    if(canonical?.sourceModule!=='C11') throw new Error('Golden fixture must contain C11');
+    return {...graph,canonicalConclusion:{...canonical,statement},findings:[
+      {id:'finding:assessment:CAREER:good',kind:'ASSESSMENT',owner:'CAREER',assessmentStatus:'EVALUATED',statement:'Valid career assessment'},
+      {id:'finding:assessment:CAREER:bad',kind:'ASSESSMENT',owner:'CAREER',assessmentStatus:'UNAVAILABLE',statement:'Unavailable assessment'},
+    ],relationships:[],rules:[{ruleId:'missing-rule',findingIds:['finding:evidence:missing']}]};
+  }
+  it('counts validation and dependent omissions, enforces canonical even after projection failure',()=>{
+    const base=canonicalGraph('Canonical statement');
+    const catalog=buildClaimCatalog(base);
+    expect(catalog.size).toBe(2);
+    expect(catalog.omitted).toBe(2);
+    expect(catalog.canonicalOmitted).toBe(false);
+    const onlyFinding={schemaVersion:'AI-02-v1' as const,claims:[{kind:'FINDING' as const,claimId:'f',targetId:'c2'}]};
+    expect(()=>catalog.translate(onlyFinding)).toThrow('Missing canonical conclusion');
+    for(const candidate of [canonicalGraph(''),canonicalGraph('é'.repeat(1025)),
+      {...base,task:'WEALTH_ANALYSIS' as const,findings:[{id:'finding:assessment:WEALTH:good' as const,kind:'ASSESSMENT' as const,
+        owner:'WEALTH' as const,assessmentStatus:'EVALUATED' as const,statement:'Valid wealth finding'}],rules:[]}]) {
+      const dropped=buildClaimCatalog(candidate);
+      expect(dropped.canonicalOmitted).toBe(true);
+      expect(dropped.omitted).toBe(1+candidate.findings.length+candidate.rules.length-dropped.size);
+      expect(dropped.size).toBe(1);
+      expect(()=>dropped.translate({...onlyFinding,claims:[{...onlyFinding.claims[0],targetId:'c1'}]})).toThrow('Missing canonical conclusion');
+    }
+    const without=buildClaimCatalog({...base,canonicalConclusion:null});
+    expect(without.canonicalOmitted).toBe(false);
+    expect(without.translate({...onlyFinding,claims:[{...onlyFinding.claims[0],targetId:'c1'}]}).claims[0].targetId).toBe('finding:assessment:CAREER:good');
+    const real=buildClaimCatalog(graph);
+    expect(real.omitted+real.size).toBe(Number(!!graph.canonicalConclusion)+graph.findings.length+graph.relationships.length+graph.rules.length);
+  });
+  it('rejects dropped canonical before provider dispatch, and marks noncanonical omissions partial',async()=>{
+    const dropped=setup(), partial=setup();
+    const spy=vi.spyOn(explanationContextModule,'buildExplanationContext');
+    try {
+      spy.mockReturnValueOnce(canonicalGraph('x'.repeat(2049)));
+      expect(await dropped.service.execute(principal,dropped.input)).toEqual({ok:false,reason:'REJECTED'});
+      expect(dropped.fetcher).not.toHaveBeenCalled();
+      expect(dropped.governance.finish).toHaveBeenCalledExactlyOnceWith(expect.anything(),'REJECTED',undefined,undefined);
+      spy.mockReturnValueOnce(canonicalGraph('Canonical statement'));
+      const result=await partial.service.execute(principal,partial.input);
+      expect(result).toMatchObject({ok:true,result:{status:'PARTIAL'},provenance:{catalogOmitted:2}});
+    } finally {spy.mockRestore();}
+  });
   function setup(mode:'valid'|'invented'|'unknown'|'http'='valid') {
     const requestId=randomUUID(), input={requestId,analysisId:chart.snapshot.metadata.analysisId,revisionId:chart.snapshot.metadata.revisionId,snapshotHash:chart.hash,task:'CAREER_ANALYSIS'};
     const trusted={loadAuthorized:vi.fn(async()=>chart),recheckAuthorization:vi.fn(async()=>true)};
@@ -90,6 +156,20 @@ describe('AI-05F trusted chart -> real adapter -> AI-02 renderer (mock OpenAI)',
     expect(await s.service.execute(principal,s.input)).toEqual({ok:false,reason:'LIMIT'});
     expect(await s.service.execute(principal,{...s.input,question:'override'})).toEqual({ok:false,reason:'INVALID_REQUEST'});
     expect(s.fetcher).not.toHaveBeenCalled();
+  });
+  it('does not label a cost-only overrun as a provider contract violation',async()=>{
+    const s=setup();
+    const provider=createOpenAiResponses('test',10000,s.fetcher);
+    const select=vi.spyOn(provider,'select');
+    // Simulate a future pricing change/adapter mismatch without a telemetry violation.
+    const cost=50001;
+    select.mockResolvedValueOnce({body:envelope([]),usage:{model:AI05F_MODEL,pricingVersion:AI05F_PRICING_VERSION,
+      countTokens:100,inputTokens:100,outputTokens:20},cost,contractViolation:false});
+    s.governance.finish.mockResolvedValueOnce({outcome:'COST_OVERRUN',newlySettled:true});
+    const service=createRealExplanationService(s.trusted,s.governance,provider);
+    expect(await service.execute(principal,s.input)).toEqual({ok:false,reason:'HALTED'});
+    expect(s.governance.finish).toHaveBeenCalledExactlyOnceWith(expect.anything(),'FAILED',cost,
+      expect.objectContaining({contractViolation:false,holdUntilExpiry:false}));
   });
   it('rejects invented claims, retains ambiguous leases, and never publishes after settlement failure',async()=>{
     const bad=setup('invented');

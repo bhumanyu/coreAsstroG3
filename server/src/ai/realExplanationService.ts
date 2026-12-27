@@ -66,12 +66,15 @@ export function createRealExplanationService(trusted:Trusted,governance:Governan
         const context=buildProductAiContext(d.horoscope,{domainInterpretations:d.domainInterpretations,lifeAnalysis:d.lifeAnalysis,temporalState:d.temporalState});
         const graph=buildExplanationContext(context,operation.task,{ruleVersion:d.ruleVersion,interpretationPolicyVersion:d.interpretationPolicyVersion});
         const catalog=buildClaimCatalog(graph);
-        if (!catalog.size) { outcome='REJECTED'; answer=fail('REJECTED'); }
+        if (!catalog.size || catalog.canonicalOmitted) { outcome='REJECTED'; answer=fail('REJECTED'); }
         else {
           const request=createAiRequest(operation.task,context,'STRUCTURED',requestId,undefined,AI05F_PROMPT_VERSION,graph,'AI-02-v1');
           const remote=await provider.select(catalog.input,check,activeSignal);
           cost=remote.cost; details={usage:remote.usage,contractViolation:remote.contractViolation};
-          if (remote.contractViolation || cost>lease.reservedCostMicrousd) throw new ProviderFailure(false,true);
+          if (remote.contractViolation) throw new ProviderFailure(false,true);
+          // A cost-only overrun is not a protocol violation. Pass the measured
+          // cost to finish(), which owns atomic charging and terminal precedence.
+          if (cost>lease.reservedCostMicrousd) throw new ProviderFailure(false);
           try {
             const response=mapAi03ClaimResponse(request,{status:200,headers:{},body:remote.body},AI05F_MODEL);
             const selection=catalog.translate(response.structuredOutput as Ai02ClaimSubmission);
