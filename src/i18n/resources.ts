@@ -1508,6 +1508,8 @@ export const resources = {
         "helpful": "Helpful",
         "notHelpful": "Not helpful",
         "feedbackThanks": "Thank you for your feedback.",
+        "summaryOnly": "Summary only — additional details are available",
+        "feedbackFailed": "Feedback could not be submitted. Please try again.",
         "localDefault": "Local • Offline",
         "remoteProvider": "Remote provider",
         "validation": {
@@ -4807,6 +4809,8 @@ export const resources = {
         "helpful": "उपयोगी",
         "notHelpful": "उपयोगी नहीं",
         "feedbackThanks": "आपकी प्रतिक्रिया के लिए धन्यवाद।",
+        "summaryOnly": "केवल सारांश — अतिरिक्त विवरण उपलब्ध हैं",
+        "feedbackFailed": "प्रतिक्रिया भेजी नहीं जा सकी। कृपया पुनः प्रयास करें।",
         "localDefault": "स्थानीय • ऑफ़लाइन",
         "remoteProvider": "दूरस्थ प्रदाता",
         "validation": {
