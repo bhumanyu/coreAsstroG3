@@ -80,7 +80,7 @@ describe('ProductAnalysisService integration (PBA-07)', () => {
         const run = await service.analyzeRun(CANONICAL_BIRTH_DETAILS, {
           ...path.options,
           asOf,
-          includeAiExplanation: false,
+          includeAiExplanation: true,
           selectedPeriod: {
             mahadashaId: selection.mahadashaId,
             antardashaId: selection.antardashaId
@@ -91,12 +91,17 @@ describe('ProductAnalysisService integration (PBA-07)', () => {
           status: 'RECORDED',
           version: AI_ASSISTANT_INTERPRETATION_POLICY_VERSION
         });
-        expect(aiExplanationSpy, path.name).toHaveBeenCalledWith(expect.objectContaining({
-          analysisProvenance: {
-            ruleVersion: run.snapshot.context.rulesVersion,
-            interpretationPolicyVersion: AI_ASSISTANT_INTERPRETATION_POLICY_VERSION
-          }
-        }));
+        expect(run.snapshot.versionConfiguration?.interpretationPolicyVersion, path.name)
+          .toBe(AI_ASSISTANT_INTERPRETATION_POLICY_VERSION);
+        expect(aiExplanationSpy.mock.calls.length, path.name).toBe(2);
+        for (const [callOptions] of aiExplanationSpy.mock.calls) {
+          expect(callOptions, path.name).toMatchObject({
+            analysisProvenance: {
+              ruleVersion: run.snapshot.context.rulesVersion,
+              interpretationPolicyVersion: AI_ASSISTANT_INTERPRETATION_POLICY_VERSION
+            }
+          });
+        }
       }
     } finally {
       aiExplanationSpy.mockRestore();

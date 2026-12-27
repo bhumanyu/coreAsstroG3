@@ -14,7 +14,7 @@ import type {
   LifeAnalysisProductStatus
 } from './lifeAnalysisTypes';
 import { deepFreeze } from '../../ai/context/deepFreeze';
-import type { AnalysisContext } from '../../core/analysis/AnalysisContext';
+import type { AnalysisContext, AnalysisVersionConfiguration } from '../../core/analysis/AnalysisContext';
 import { resolveAnalysisTemporalState } from '../../core/analysis/resolveAnalysisTemporalState';
 import type { CareerConclusionData } from '../../domain/career/careerTypes';
 import type { CareerObservedOutcomeInput } from '../../domain/career/careerOutcomeQualification/careerOutcomeTypes';
@@ -22,6 +22,7 @@ import type { CareerObservedOutcomeInput } from '../../domain/career/careerOutco
 export interface RunLifeAnalysisProductOptions {
   readonly horoscope: Horoscope;
   readonly context: AnalysisContext;
+  readonly versionConfiguration?: AnalysisVersionConfiguration;
   readonly router?: AiRouter;
   /** 'LOCAL_ONLY' forces local rules; 'REMOTE_PRIMARY'/unset prefers a configured remote provider. */
   readonly routingMode?: 'LOCAL_ONLY' | 'REMOTE_PRIMARY';
@@ -126,7 +127,9 @@ export async function runLifeAnalysisProduct(
     const aiExplanation = await runAiExplanation({
       analysisProvenance: {
         ruleVersion: options.context.rulesVersion,
-        interpretationPolicyVersion: options.context.versionConfiguration?.interpretationPolicyVersion
+        interpretationPolicyVersion:
+          options.versionConfiguration?.interpretationPolicyVersion ??
+          options.context.versionConfiguration?.interpretationPolicyVersion
       },
       horoscope: options.horoscope,
       task: 'LIFE_ANALYSIS_EXPLANATION',

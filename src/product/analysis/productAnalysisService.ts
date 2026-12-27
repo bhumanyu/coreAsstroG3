@@ -40,6 +40,7 @@ export interface ProductAnalysisDependencies {
   readonly runPipeline: (options: {
     readonly horoscope: Horoscope;
     readonly context: AnalysisContext;
+    readonly versionConfiguration?: AnalysisVersionConfiguration;
     readonly includeAiExplanation?: boolean;
     readonly router?: AiRouter;
     readonly routingMode?: 'LOCAL_ONLY' | 'REMOTE_PRIMARY';
@@ -94,6 +95,7 @@ export interface AnalyzeOptions {
 export interface ProductAnalysisRunSnapshot {
   readonly birthDetails: BirthDetails;
   readonly context: AnalysisContext;
+  readonly versionConfiguration?: AnalysisVersionConfiguration;
   readonly horoscope?: Horoscope;
   readonly pipelineState?: LifeAnalysisProductState;
 }
@@ -109,6 +111,7 @@ export class ProductAnalysisService {
   private _lastHoroscope?: Horoscope;
   private _lastBirthDetails?: BirthDetails;
   private _lastContext?: AnalysisContext;
+  private _lastVersionConfiguration?: AnalysisVersionConfiguration;
 
   constructor(
     private readonly deps: ProductAnalysisDependencies = defaultProductAnalysisDependencies
@@ -133,7 +136,7 @@ export class ProductAnalysisService {
   ): Promise<ProductAnalysisRun> {
     const methodology = mapMethodology(birthDetails);
     const suppliedVersionConfiguration = options?.versionConfiguration ?? {};
-    const baseContext = options?.context ?? createAnalysisContext({
+    const context = options?.context ?? createAnalysisContext({
       asOf: options?.asOf,
       methodology,
       engineVersion: methodology.calculationEngine,
@@ -147,7 +150,7 @@ export class ProductAnalysisService {
           suppliedVersionConfiguration.calculationEngine || methodology.calculationEngine
       }
     }, this.deps.clock ?? systemClock);
-    const baseVersionConfiguration = baseContext.versionConfiguration ?? {};
+    const baseVersionConfiguration = context.versionConfiguration ?? {};
     const referenceDatasets = {
       ...baseVersionConfiguration.referenceDatasets,
       ...suppliedVersionConfiguration.referenceDatasets
@@ -165,7 +168,7 @@ export class ProductAnalysisService {
       calculationEngine:
         suppliedVersionConfiguration.calculationEngine ||
         baseVersionConfiguration.calculationEngine ||
-        baseContext.engineVersion,
+        context.engineVersion,
       ...(Object.keys(referenceDatasets).length > 0
         ? { referenceDatasets: Object.freeze(referenceDatasets) }
         : {}),
@@ -173,8 +176,8 @@ export class ProductAnalysisService {
         ? { configuration: Object.freeze(configuration) }
         : {})
     });
-    const context: AnalysisContext = Object.freeze({
-      ...baseContext,
+    const analysisContext: AnalysisContext = Object.freeze({
+      ...context,
       versionConfiguration
     });
 
@@ -184,6 +187,7 @@ export class ProductAnalysisService {
       const snapshot: ProductAnalysisRunSnapshot = Object.freeze({
         birthDetails,
         context,
+        versionConfiguration,
         ...(horoscope ? { horoscope } : {}),
         ...(pipelineState ? { pipelineState } : {})
       });
@@ -211,6 +215,7 @@ export class ProductAnalysisService {
       pipelineState = await this.deps.runPipeline({
         horoscope,
         context,
+        versionConfiguration,
         includeAiExplanation: options?.includeAiExplanation ?? true,
         router: this.deps.aiRouter,
         routingMode: this.deps.aiRoutingMode,
@@ -221,7 +226,7 @@ export class ProductAnalysisService {
         return finish(buildFailedProductAnalysis(
           birthDetails,
           pipelineState.errorMessage || 'Life analysis computation failed.',
-          context
+          analysisContext
         ));
       }
 
@@ -237,7 +242,7 @@ export class ProductAnalysisService {
         wealthEvidence: pipelineState.wealth?.evidence
           ? mapEvidenceItems(pipelineState.wealth.evidence, 'WEALTH')
           : undefined,
-        context,
+        context: analysisContext,
         temporalState: pipelineState.temporalState,
         confidenceMetadata: Object.freeze({
           career: mapCareerConfidenceMetadata(pipelineState.career?.conclusionData as CareerConclusionData | undefined),
@@ -322,7 +327,7 @@ export class ProductAnalysisService {
                 requestedMode: 'AUTO',
                 analysisProvenance: {
                   ruleVersion: context.rulesVersion,
-                  interpretationPolicyVersion: context.versionConfiguration?.interpretationPolicyVersion
+                  interpretationPolicyVersion: versionConfiguration.interpretationPolicyVersion
                 },
                 domainInterpretations: pipelineState.domainInterpretations ?? [],
                 lifeAnalysis: pipelineState.lifeAnalysis!,
@@ -424,7 +429,7 @@ export class ProductAnalysisService {
 
       return finish(productAnalysis);
     } catch (error: unknown) {
-      return finish(buildFailedProductAnalysis(birthDetails, error, context));
+      return finish(buildFailedProductAnalysis(birthDetails, error, analysisContext));
     }
   }
 
@@ -441,6 +446,7 @@ export class ProductAnalysisService {
     this._lastHoroscope = run.snapshot.horoscope;
     this._lastBirthDetails = run.snapshot.birthDetails;
     this._lastContext = run.snapshot.context;
+    this._lastVersionConfiguration = run.snapshot.versionConfiguration;
     this._lastPipelineState = run.snapshot.pipelineState;
     return run.analysis;
   }
@@ -459,6 +465,10 @@ export class ProductAnalysisService {
     includeAiExplanation?: boolean
   ): Promise<ProductAnalysis> {
     const { horoscope, birthDetails, context, pipelineState } = snapshot;
+    const versionConfiguration = snapshot.versionConfiguration ?? context.versionConfiguration;
+    const analysisContext = versionConfiguration
+      ? Object.freeze({ ...context, versionConfiguration })
+      : context;
     if (!horoscope) {
       throw new Error('Cannot select period: no horoscope available. Call analyze() first.');
     }
@@ -497,7 +507,7 @@ export class ProductAnalysisService {
       wealthEvidence: pipelineState.wealth?.evidence
         ? mapEvidenceItems(pipelineState.wealth.evidence, 'WEALTH')
         : undefined,
-      context,
+      context: analysisContext,
       temporalState,
       confidenceMetadata: Object.freeze({
         career: mapCareerConfidenceMetadata(pipelineState.career?.conclusionData as CareerConclusionData | undefined),
@@ -555,7 +565,7 @@ export class ProductAnalysisService {
             requestedMode: 'AUTO',
             analysisProvenance: {
               ruleVersion: context.rulesVersion,
-              interpretationPolicyVersion: context.versionConfiguration?.interpretationPolicyVersion
+              interpretationPolicyVersion: versionConfiguration?.interpretationPolicyVersion
             },
             domainInterpretations: pipelineState.domainInterpretations ?? [],
             lifeAnalysis: pipelineState.lifeAnalysis!,
@@ -672,6 +682,7 @@ export class ProductAnalysisService {
     const snapshot: ProductAnalysisRunSnapshot = Object.freeze({
       birthDetails: this._lastBirthDetails,
       context: this._lastContext,
+      versionConfiguration: this._lastVersionConfiguration,
       horoscope: this._lastHoroscope,
       pipelineState: this._lastPipelineState
     });
