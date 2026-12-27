@@ -31,3 +31,10 @@ See .env.example and serverConfig.ts. DATABASE_URL and ALLOWED_ORIGINS are requi
 ## Review limitations
 
 The detailed approved configuration table and DDL were not accessible during implementation. The environment names, defaults and schema are proposed foundations and require comparison before adoption. Migration unit tests use a simulated ledger; CI also runs real PostgreSQL integration tests against a uniquely named disposable database. Never point the integration test URL at production. Verify on a disposable PostgreSQL instance before deployment. Engine smoke verification bundles a separate Node entry using a static production import.meta.env shim; it calculates the canonical and Vaishali golden charts after initializing Swiss Ephemeris, without executing AI. No engine code is modified. Browser bundle exclusion and all runtime checks require local execution.
+
+### AI-05E governance (internal only)
+
+Migration 006 adds distributed admission, exact integer cost ceilings,
+lease accounting and privacy-minimized audit records. No remote explanation
+or generation route is activated. See [AI-05E governance](../docs/ai/AI-05E-GOVERNANCE.md)
+for the policy, internal service contract and production activation requirements.

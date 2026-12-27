@@ -42,3 +42,12 @@ assert.equal(restored.snapshot.data.temporalState.asOf, '2026-12-27T00:00:00.000
 assertAngle(restored.snapshot.data.horoscope.rasiChart.ascendantLongitude,
   CANONICAL_GOLDEN_EXPECTED.ascendantLongitude, 0.000001, 'Trusted snapshot ascendant');
 console.log('Node trusted snapshot smoke passed');
+
+// AI-05E compiles the governance services into the production-mode Node smoke.
+const { createGovernanceService } = await import('./governance/governanceService');
+const { createGovernedAnalysisService } = await import('./governance/governedAnalysisService');
+const { DEFAULT_GOVERNANCE_POLICY, validateGovernancePolicy } = await import('./governance/governancePolicy');
+assert.equal(typeof createGovernanceService, 'function');
+assert.equal(typeof createGovernedAnalysisService, 'function');
+assert.match(validateGovernancePolicy(DEFAULT_GOVERNANCE_POLICY).fingerprint,/^[0-9a-f]{64}$/);
+console.log('Node governance policy smoke passed');
