@@ -1,5 +1,6 @@
 import type { FastifyInstance,FastifyRequest,FastifyReply } from 'fastify';
 import { z } from 'zod';
+import type { RemoteTerms } from '../../../src/ai/application/applicationContract';
 import type { AuthService,AuthFailure } from '../auth/authService';
 import { singleHeader } from '../auth/authRoutes';
 import type { Principal } from '../auth/identityRepository';
@@ -16,6 +17,7 @@ export type ApplicationServices = {
   analysis:Pick<ReturnType<typeof createGovernedAnalysisService>,'create'>;
   trusted:Pick<ReturnType<typeof createTrustedAnalysisService>,'readReceipt'|'recheckAuthorization'>;
   governance:Pick<GovernanceService,'readOwnUsage'>;
+  terms?:RemoteTerms;
   explanation:Pick<ReturnType<typeof createRealExplanationService>,'execute'>|null;
 };
 const consent=z.literal(APPLICATION_CONSENT_VERSION);
@@ -78,6 +80,7 @@ export function registerApplicationRoutes(app:FastifyInstance,auth:AuthService,s
     return reply.code(response.status).send(response.body);
   }
   app.get('/v1/ai/capabilities',wrap(APPLICATION_SCOPES.read,async p=>ok({
+    ...(services.explanation&&services.terms?{terms:services.terms}:{}),
     remoteEnabled:!!services.explanation,canCreate:allowed(p,APPLICATION_SCOPES.create),
     canExplain:allowed(p,APPLICATION_SCOPES.explain),consentVersion:APPLICATION_CONSENT_VERSION
   })));

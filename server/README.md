@@ -58,3 +58,7 @@ Migration 010 protects the governance halt latch and adds maintenance indexes. S
 ### Live activation LA-01 through LA-03
 
 Follow [the activation guide](../docs/ai/LA-01-03-ACTIVATION.md) for OAuth discovery, local PKCE sign-in, separate operator provisioning and authenticated API verification with generation disabled. The new CLI tools require an explicit command. No new migration is necessary.
+
+### Live activation LA-04 through LA-06
+
+Use [browser login, provider checks and first live explanation](../docs/ai/LA-04-06-LIVE-EXPLANATION.md) after the LA-03 probe. The first-live command persists a synthetic chart, uses quota and can incur provider charges. It is excluded from automated verification.

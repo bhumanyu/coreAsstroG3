@@ -40,14 +40,24 @@ export function RemoteAssistantProvider({children}:{children:React.ReactNode}){
       const capabilities=await client.capabilities(c.signal);
       if(active&&generation.current===stamp&&access.expiresAtMs>Date.now())
         setSession({client,...identity,capabilities,expiresAtMs:access.expiresAtMs});
-    }).catch(()=>{if(active&&generation.current===stamp)setError('UNAUTHENTICATED');})
+    }).catch((e:unknown)=>{
+      if(!active||generation.current!==stamp)return;
+      c.abort();
+      setError(e instanceof RemoteApiError&&e.status===403?'FORBIDDEN':
+        e instanceof RemoteApiError&&e.status===503?'IDENTITY_UNAVAILABLE':'UNAUTHENTICATED');
+    })
       .finally(()=>{if(active&&generation.current===stamp)setBusy(false);});
     return()=>{active=false;c.abort();};
   },[config]);
   useEffect(()=>{
     if(!session)return;
-    const timer=window.setTimeout(signOut,Math.max(0,session.expiresAtMs-Date.now()));
-    return()=>window.clearTimeout(timer);
+    const expire=()=>{
+      if(session.expiresAtMs<=Date.now()){signOut();setError('EXPIRED');}
+    };
+    const timer=window.setTimeout(expire,Math.max(0,session.expiresAtMs-Date.now()));
+    window.addEventListener('pageshow',expire);
+    document.addEventListener('visibilitychange',expire);
+    return()=>{window.clearTimeout(timer);window.removeEventListener('pageshow',expire);document.removeEventListener('visibilitychange',expire);};
   },[session,signOut]);
   const signIn=useCallback(async(tenant:string)=>{
     if(!config)return;

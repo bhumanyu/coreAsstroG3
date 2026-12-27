@@ -12,6 +12,7 @@ import { createGovernanceService } from './governance/governanceService';
 import { createGovernedAnalysisService } from './governance/governedAnalysisService';
 import { resolveReleaseConfig } from './production/releaseConfig';
 import { assertRuntimeRole } from './production/runtimeRole';
+import { AI05F_MODEL,AI05F_PRICING_VERSION } from './ai/providerContract';
 import { createAi05fComposition } from './ai/realExplanationService';
 let startupStage='configuration';
 async function main() {
@@ -45,7 +46,10 @@ async function main() {
     if(config.COREASTRO_APPLICATION_AI_ENABLED) {
       const trusted=createTrustedAnalysisService(pool,config.COREASTRO_BUILD_REVISION!);
       const governance=createGovernanceService(pool,release.policy);
-      application={trusted,governance,analysis:createGovernedAnalysisService(governance,trusted),
+      application={trusted,governance,
+        terms:{model:AI05F_MODEL,pricingVersion:AI05F_PRICING_VERSION,buildRevision:config.COREASTRO_BUILD_REVISION!,
+          reservationMicrousd:release.policy.explanationCostMicrousd},
+        analysis:createGovernedAnalysisService(governance,trusted),
         explanation:createAi05fComposition(config,pool,config.COREASTRO_BUILD_REVISION!,release.policy)};
     }
   } catch(e) {await pool.end();throw e;}

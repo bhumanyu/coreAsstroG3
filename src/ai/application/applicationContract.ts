@@ -11,4 +11,5 @@ export type ExplanationProvenance = Readonly<{analysisId:string;revisionId:strin
 export type ApplicationExplanation = {ok:true;result:AiExplanationViewModel;provenance:ExplanationProvenance};
 export type ApplicationUsage = Readonly<{windowStart:string;windowEnd:string;chargedRequests:number;chargedCostMicrousd:string;activeLeases:number;
   limits:{dailyRequests:number;dailyCostMicrousd:number;concurrent:number};halted:boolean}>;
-export type ApplicationCapabilities = {remoteEnabled:boolean;canCreate:boolean;canExplain:boolean;consentVersion:typeof APPLICATION_CONSENT_VERSION};
+export type RemoteTerms=Readonly<{model:string;buildRevision:string;reservationMicrousd:number;pricingVersion:string}>;
+export type ApplicationCapabilities = {terms?:RemoteTerms;remoteEnabled:boolean;canCreate:boolean;canExplain:boolean;consentVersion:typeof APPLICATION_CONSENT_VERSION};

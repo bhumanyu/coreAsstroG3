@@ -24,6 +24,11 @@ export const estimatedCost = (input:number,output:number):number => {
 export const MAX_ESTIMATED_COST = estimatedCost(2*MAX_INPUT_TOKENS,MAX_OUTPUT_TOKENS);
 const record = (v:unknown):v is Record<string,unknown> => !!v&&typeof v==='object'&&!Array.isArray(v);
 
+export function selectionPayload(input:string){
+  return {model:AI05F_MODEL,instructions:INSTRUCTIONS,input,reasoning:{effort:'none'},
+    text:{format:{type:'json_schema',name:'coreastro_claims',schema:AI03_CLAIM_SCHEMA,strict:true}}};
+}
+
 export class ProviderFailure extends Error {
   constructor(readonly uncertain: boolean, readonly contractViolation = false) { super('Remote provider unavailable'); }
 }
@@ -32,8 +37,7 @@ export function createOpenAiResponses(apiKey:string, timeoutMs:number, fetcher:t
   return {
     async select(input:string, beforeDispatch:(signal:AbortSignal)=>Promise<void>, outerSignal:AbortSignal) {
       const signal = AbortSignal.any([outerSignal,AbortSignal.timeout(timeoutMs)]);
-      const common = {model:AI05F_MODEL,instructions:INSTRUCTIONS,input,reasoning:{effort:'none'},
-        text:{format:{type:'json_schema',name:'coreastro_claims',schema:AI03_CLAIM_SCHEMA,strict:true}}};
+      const common=selectionPayload(input);
       const post = async (url:string,body:unknown):Promise<unknown> => {
         const payload=JSON.stringify(body);
         if (Buffer.byteLength(payload)>MAX_REQUEST_BYTES) throw new ProviderFailure(false);

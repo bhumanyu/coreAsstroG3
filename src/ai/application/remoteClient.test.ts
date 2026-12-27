@@ -19,6 +19,22 @@ const result={kind:'SUCCESS',requestId,task:'CAREER_ANALYSIS',status:'SUCCESS',c
 const answer={ok:true,result,provenance:{analysisId:receipt.analysisId,revisionId:receipt.revisionId,snapshotHash:receipt.snapshotHash,asOf:receipt.asOf,buildRevision:'a'.repeat(40),catalogOmitted:0}};
 const json=(v:unknown,status=200)=>new Response(JSON.stringify(v),{status,headers:{'content-type':'application/json','x-request-id':requestId}});
 describe('AI-05G browser wire contract',()=>{
+  it('rejects ambiguous OAuth targets',()=>{
+    const audience={...env,VITE_COREASTRO_AUTH_AUDIENCE:'coreastro'};
+    expect(parseRemoteConfig(audience,'http://localhost:3000')?.audience).toBe('coreastro');
+    expect(parseRemoteConfig({...audience,VITE_COREASTRO_AUTH_RESOURCE:'https://api.example.org'},'http://localhost:3000')).toBeNull();
+  });
+  it('validates the remote model, build and amount before showing terms',async()=>{
+    const terms={model:'model',buildRevision:'a'.repeat(40),reservationMicrousd:50000,pricingVersion:'v1'};
+    const caps={remoteEnabled:true,canCreate:true,canExplain:true,consentVersion:APPLICATION_CONSENT_VERSION,terms};
+    const fetcher=vi.fn<typeof fetch>().mockResolvedValueOnce(json(caps));
+    const client=createApplicationClient(config,'a.b.c','tenant-a',new AbortController().signal,fetcher);
+    expect(await client.capabilities()).toEqual(caps);
+    for(const bad of [{model:''},{reservationMicrousd:-1},{buildRevision:'unknown'},{pricingVersion:null}]){
+      fetcher.mockResolvedValueOnce(json({...caps,terms:{...terms,...bad}}));
+      await expect(client.capabilities()).rejects.toMatchObject({code:'INVALID_RESPONSE'});
+    }
+  });
   it('defaults disabled, refuses insecure origins and cross-issuer token endpoints',()=>{
     expect(parseRemoteConfig({},'http://localhost:3000')).toBeNull();
     expect(config).not.toBeNull();

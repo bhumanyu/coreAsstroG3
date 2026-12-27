@@ -79,6 +79,16 @@ export function createApplicationClient(config:RemoteConfig,token:string,tenant:
       if(!record(data)||!isTenant(data.userId)||data.tenantId!==tenant)throw new RemoteApiError('INVALID_RESPONSE');return {userId:data.userId,tenantId:tenant};},
     async capabilities(signal?:AbortSignal):Promise<ApplicationCapabilities>{const {data}=await request('/v1/ai/capabilities',undefined,signal);
       if(!record(data)||typeof data.remoteEnabled!=='boolean'||typeof data.canCreate!=='boolean'||typeof data.canExplain!=='boolean'||data.consentVersion!==APPLICATION_CONSENT_VERSION)throw new RemoteApiError('INVALID_RESPONSE');
+      const terms=data.terms;
+      if(terms!==undefined){
+        if(!data.remoteEnabled||!record(terms)||typeof terms.model!=='string'||!terms.model.trim()||terms.model.length>128||
+          typeof terms.pricingVersion!=='string'||!terms.pricingVersion.trim()||terms.pricingVersion.length>128||
+          typeof terms.buildRevision!=='string'||!/^[0-9a-f]{40}$/.test(terms.buildRevision)||
+          !natural(terms.reservationMicrousd)||terms.reservationMicrousd<1||terms.reservationMicrousd>1_000_000_000)
+          throw new RemoteApiError('INVALID_RESPONSE');
+        return {remoteEnabled:true,canCreate:data.canCreate,canExplain:data.canExplain,consentVersion:APPLICATION_CONSENT_VERSION,
+          terms:{model:terms.model,buildRevision:terms.buildRevision,pricingVersion:terms.pricingVersion,reservationMicrousd:terms.reservationMicrousd}};
+      }
       return {remoteEnabled:data.remoteEnabled,canCreate:data.canCreate,canExplain:data.canExplain,consentVersion:APPLICATION_CONSENT_VERSION};},
     async usage(signal?:AbortSignal):Promise<ApplicationUsage>{const {data}=await request('/v1/ai/usage',undefined,signal);
       if(!record(data)||!date(data.windowStart)||!date(data.windowEnd)||!natural(data.chargedRequests)||typeof data.chargedCostMicrousd!=='string'||!/^\d{1,30}$/.test(data.chargedCostMicrousd)||

@@ -122,7 +122,7 @@ describe('AiExplanationPanel', () => {
     const receipt={analysisId:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',revisionId:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',snapshotHash:'c'.repeat(64),
       asOf:new Date().toISOString(),expiresAt:new Date(Date.now()+3600000).toISOString()};
     const result:AiExplanationViewModel={...successfulOutcome,kind:'SUCCESS',requestId:'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
-      task:'CHART_SYNTHESIS',status:'SUCCESS',conclusion:'Server-grounded chart explanation',supportingEvidence:[],challengingEvidence:[],
+      task:'CHART_SYNTHESIS',model:'fixture-model',status:'SUCCESS',conclusion:'Server-grounded chart explanation',supportingEvidence:[],challengingEvidence:[],
       unresolvedQuestions:[],warnings:[],triggeredRuleIds:[],providerId:'openai',providerName:'OpenAI',providerKind:'REMOTE_LLM',
       routingMode:'REMOTE_ONLY',fallbackUsed:false,selectionReason:'PREFERRED_PROVIDER',generatedAt:receipt.asOf,
       claimValidation:{mode:'ENFORCE',outcome:'PASS',acceptedCount:1,rejectedCount:0,diagnostics:[]}};
@@ -135,7 +135,9 @@ describe('AiExplanationPanel', () => {
         asOf:receipt.asOf,buildRevision:'a'.repeat(40),catalogOmitted:0}})
     };
     const session={client,tenantId:'tenant-a',userId:'user-a',expiresAtMs:Date.now()+60000,
-      capabilities:{remoteEnabled:true,canCreate:true,canExplain:true,consentVersion:APPLICATION_CONSENT_VERSION}};
+      capabilities:{remoteEnabled:true,canCreate:true,canExplain:true,consentVersion:APPLICATION_CONSENT_VERSION,
+        terms:{model:'fixture-model',buildRevision:'a'.repeat(40),reservationMicrousd:50000,pricingVersion:'v1'}}};
+    vi.mocked(client.capabilities).mockResolvedValue(session.capabilities);
     vi.spyOn(remoteModule,'useRemoteAssistant').mockReturnValue({configured:true,session,busy:false,error:null,signIn:vi.fn(),signOut:vi.fn()});
     render(<AiExplanationPanel horoscope={horoscope} career={mockCareer} wealth={mockWealth} lifeAnalysis={mockLifeAnalysis} temporalState={mockTemporalState}/>);
     fireEvent.click(screen.getByRole('button',{name:'Remote · server AI'}));
@@ -147,9 +149,18 @@ describe('AiExplanationPanel', () => {
     expect(client.create).toHaveBeenCalledWith(horoscope.birthDetails,APPLICATION_CONSENT_VERSION,expect.any(AbortSignal));
     expect(client.explain).toHaveBeenCalledWith(receipt,'CHART_SYNTHESIS',APPLICATION_CONSENT_VERSION,expect.any(AbortSignal));
     expect(aiModule.runAiExplanation).not.toHaveBeenCalled();
+    expect(screen.getByRole('checkbox')).not.toBeChecked();
+    fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(screen.getByRole('button',{name:/regenerate/i}));
     await waitFor(()=>expect(client.explain).toHaveBeenCalledTimes(2));
     expect(client.create).toHaveBeenCalledTimes(1);
+    await waitFor(()=>expect(screen.getByRole('checkbox')).toBeEnabled());
+    vi.mocked(client.capabilities).mockResolvedValueOnce({...session.capabilities,
+      terms:{...session.capabilities.terms,reservationMicrousd:55000}});
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('button',{name:/regenerate/i}));
+    await screen.findByText(/Remote settings changed/i);
+    expect(client.explain).toHaveBeenCalledTimes(2);
   });
 
   it('renders initial state with task options and generate button', () => {

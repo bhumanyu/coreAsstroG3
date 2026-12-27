@@ -128,7 +128,7 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
   const taskOptions=mode==='REMOTE'?[...AI_EXPLANATION_TASKS.filter(option=>isAi03Task(option.task)),
     {task:'LIFE_ANALYSIS_EXPLANATION' as const,label:tReports('ai04.tasks.lifeAnalysis'),description:tReports('ai05g.lifeDescription')}]:AI_EXPLANATION_TASKS;
   const remoteSupported=isAi03Task(selectedTask)&&APPLICATION_TASKS.includes(selectedTask);
-  const remoteReady=!!session&&session.capabilities.remoteEnabled&&session.capabilities.canCreate&&session.capabilities.canExplain&&
+  const remoteReady=!!session?.capabilities.terms&&session.capabilities.remoteEnabled&&session.capabilities.canCreate&&session.capabilities.canExplain&&
     consent&&remoteSupported&&session.expiresAtMs>Date.now()&&!usage?.halted;
   const handleGenerate = async () => {
     if(isLoading||controller.current&&!controller.current.signal.aborted)return;
@@ -141,18 +141,41 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
       let nextResult:AiExplanationResult;
       if(mode==='REMOTE'&&session&&isAi03Task(selectedTask)){
         let value=receipt.current?.key===chartKey&&receipt.current.session===session?receipt.current.value:null;
-        if(!value||Date.parse(value.expiresAt)<=Date.now()){
+        const terms=session.capabilities.terms;
+        const needsChart=!value||Date.parse(value.expiresAt)<=Date.now();
+        // Reconfirm displayed terms before committing a new request. The server
+        // owns atomic admission and may still deny a concurrent reservation.
+        if(!terms)throw new RemoteApiError('TERMS_CHANGED');
+        {
+          const [caps,currentUsage]=await Promise.all([session.client.capabilities(c.signal),session.client.usage(c.signal)]);
+          if(!current())return;
+          setUsage(currentUsage);
+          if(!caps.remoteEnabled||!caps.canCreate||!caps.canExplain||!caps.terms||
+             caps.terms.model!==terms.model||caps.terms.buildRevision!==terms.buildRevision||
+             caps.terms.pricingVersion!==terms.pricingVersion||caps.terms.reservationMicrousd!==terms.reservationMicrousd){
+            setConsent(false);throw new RemoteApiError('TERMS_CHANGED');
+          }
+          if(currentUsage.halted)throw new RemoteApiError('HALTED');
+          if(currentUsage.activeLeases>=currentUsage.limits.concurrent||
+            currentUsage.chargedRequests+(needsChart?2:1)>currentUsage.limits.dailyRequests||
+            BigInt(currentUsage.chargedCostMicrousd)+BigInt(terms.reservationMicrousd)>BigInt(currentUsage.limits.dailyCostMicrousd))
+            throw new RemoteApiError('LIMIT');
+          setConsent(false);
+        }
+        if(!value||needsChart){
           value=await session.client.create(horoscope.birthDetails,APPLICATION_CONSENT_VERSION,c.signal);
           if(!current())return;
           receipt.current={key:chartKey,session,value};
         }else{
           const existing=await session.client.get(value.analysisId,value.revisionId,c.signal);
           if(!current())return;
-          if(existing.snapshotHash!==value.snapshotHash||existing.asOf!==value.asOf)throw new RemoteApiError('UNAVAILABLE');
+          if(existing.snapshotHash!==value.snapshotHash||existing.asOf!==value.asOf||existing.expiresAt!==value.expiresAt)throw new RemoteApiError('UNAVAILABLE');
           value=existing;
         }
         const answer=await session.client.explain(value,selectedTask,APPLICATION_CONSENT_VERSION,c.signal);
         if(!current())return;
+        if(answer.result.providerId!=='openai'||answer.result.model!==terms.model||answer.provenance.buildRevision!==terms.buildRevision)
+          throw new RemoteApiError('TERMS_CHANGED');
         nextResult=answer.result;setProvenance(answer.provenance);
       }else{
         nextResult=await runAiExplanation({
