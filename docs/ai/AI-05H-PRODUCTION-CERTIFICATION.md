@@ -70,7 +70,12 @@ SELECT name, applied_at FROM schema_migrations ORDER BY name;
 
 Migration 010 only adds indexes and the governance policy update guard. It does
 not delete data, rewrite old migrations or reset existing policy/quota records.
-The runtime role can latch a halt but cannot clear it or change a fingerprint.
+The runtime role grant set covers the service's reservation and own-usage reads;
+CI authenticates with that login against the migrated database and exercises one
+`ANALYSIS_CREATE` reservation, policy/usage read and settlement. The guard permits
+the first null-to-set halt transition without owner membership, while preventing
+the runtime role from clearing a halt or changing the policy fingerprint. No
+additional runtime grant is needed for this path.
 Existing owner accounts are still capable of administrative changes; keep them
 off the runtime application. Creating indexes can block writes: migrate offline,
 plan duration/space on a restored staging database. Build, smoke and test

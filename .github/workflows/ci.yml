@@ -177,12 +177,24 @@ jobs:
           if DATABASE_URL="$COREASTRO_TEST_DATABASE_URL" node server/dist/runtime-check.js; then
             echo "Elevated role unexpectedly allowed"; exit 1
           fi
+      - name: Runtime role reserve and policy read smoke
+        env:
+          DATABASE_URL: postgresql://coreastro_ci_runtime:ci-only-runtime@localhost:5432/coreastro_test
+          ALLOWED_ORIGINS: http://localhost
+          COREASTRO_RUNTIME_SMOKE_TENANT: coreastro-ci-runtime-smoke
+          COREASTRO_RUNTIME_SMOKE_USER: coreastro-ci-runtime-smoke
+        run: |
+          set -eu
+          docker run --rm --network host -e PGPASSWORD=postgres postgres:16 \
+            psql -h 127.0.0.1 -U postgres -d coreastro_test -v ON_ERROR_STOP=1 \
+            -c "INSERT INTO tenants(id) VALUES ('coreastro-ci-runtime-smoke') ON CONFLICT DO NOTHING; INSERT INTO users(id,issuer,subject) VALUES ('coreastro-ci-runtime-smoke','https://runtime-smoke.example.invalid/','ci-smoke') ON CONFLICT DO NOTHING; INSERT INTO tenant_memberships(tenant_id,user_id) VALUES ('coreastro-ci-runtime-smoke','coreastro-ci-runtime-smoke') ON CONFLICT DO NOTHING"
+          node server/dist/runtime-role-smoke.js
       - name: Runtime policy halt cannot be cleared by runtime SQL role
         run: |
           set -eu
           docker run --rm --network host -e PGPASSWORD=ci-only-runtime postgres:16 \
             psql -h 127.0.0.1 -U coreastro_ci_runtime -d coreastro_test -v ON_ERROR_STOP=1 \
-            -c "INSERT INTO ai_governance_policy(singleton,fingerprint) VALUES(true,repeat('a',64)); UPDATE ai_governance_policy SET halted_at=now()"
+            -c "INSERT INTO ai_governance_policy(singleton,fingerprint) VALUES(true,repeat('a',64)) ON CONFLICT(singleton) DO NOTHING; UPDATE ai_governance_policy SET halted_at=now()"
           if docker run --rm --network host -e PGPASSWORD=ci-only-runtime postgres:16 \
             psql -h 127.0.0.1 -U coreastro_ci_runtime -d coreastro_test -v ON_ERROR_STOP=1 \
             -c "UPDATE ai_governance_policy SET halted_at=NULL"; then

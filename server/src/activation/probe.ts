@@ -23,6 +23,7 @@ export async function checkApi(api:string,web:string,token:string,t:MembershipTa
     }
     return r;
   };
+  // Authorization and token URLs are unused because this probe already holds the access token.
   const client=(tenant:string)=>createApplicationClient({apiOrigin,issuer:t.issuer,clientId:'probe',
     authorizationUrl:t.issuer,tokenUrl:t.issuer,redirectUri:origin+'/'},token,tenant,new AbortController().signal,transport);
   const a=client(t.tenantId);

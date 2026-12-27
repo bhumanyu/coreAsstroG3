@@ -20,6 +20,7 @@ export class LiveFailure extends Error{
 export async function firstLive(client:ApplicationClient,before:ApplicationUsage,approval:LiveApproval){
   let stage:LiveFailure['stage']='quota';
   try{
+    // The +2 preflight assumes ANALYSIS_CREATE costs exactly one request under the quota policy.
     if(before.halted||before.activeLeases!==0||before.chargedRequests+2>before.limits.dailyRequests||
        BigInt(before.chargedCostMicrousd)+BigInt(approval.reservation)>BigInt(before.limits.dailyCostMicrousd)||
        Date.parse(before.windowEnd)<=Date.now()+90000)throw new Error();
