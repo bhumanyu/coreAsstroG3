@@ -1,3 +1,4 @@
+import type { RemoteAiTransport } from '../providers/remote/remoteAiTypes';
 /**
  * Server-side AI composition boundary.
  *
@@ -70,7 +71,8 @@ export interface ServerAiComposition {
  * enablement flag and credential presence come from trusted configuration.
  */
 export function createServerAiComposition(
-  config: ServerAiConfiguration
+  config: ServerAiConfiguration,
+  transport?: RemoteAiTransport
 ): ServerAiComposition {
   const apiKey = config.openAiApiKey?.trim() ?? '';
 
@@ -96,7 +98,7 @@ export function createServerAiComposition(
     ...(config.openAiModel !== undefined ? { model: config.openAiModel } : {}),
     ...(config.openAiEndpoint !== undefined ? { endpoint: config.openAiEndpoint } : {}),
     ...(config.openAiTimeoutMs !== undefined ? { timeoutMs: config.openAiTimeoutMs } : {})
-  });
+  }, transport);
 
   return Object.freeze({
     aiRouter: createDefaultAiRouter({ remoteProvider }),
