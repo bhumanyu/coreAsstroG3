@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import type { Pool } from 'pg';
-export const MIGRATION_NAMES = ['001_identity.sql','002_analyses.sql','003_ai_quota.sql','004_ai_audit.sql'] as const;
+export const MIGRATION_NAMES = ['001_identity.sql','002_analyses.sql','003_ai_quota.sql','004_ai_audit.sql','005_trusted_analysis.sql'] as const;
 export type Migration = { name: string; sql: string; checksum: string };
 export async function readMigrations(directory = new URL('../migrations/', import.meta.url)) {
   return Promise.all(MIGRATION_NAMES.map(async name => {

@@ -492,7 +492,7 @@ export function interpretCareerV2(
 
   if (!c11Validation.valid) {
     // Log validation failure for observability
-    console.error(`[CareerDomainInterpreterV2] C11 reference validation FAILED: ${c11Validation.requiredMissing.length} required missing evidence IDs: ${c11Validation.requiredMissing.join(', ')}`);
+    console.error(`[CareerDomainInterpreterV2] C11 reference validation FAILED: ${c11Validation.requiredMissing.length} required missing evidence IDs`);
 
     // Surface validation failure as typed invalid-analysis status
     c11ValidationStatus = Object.freeze({
@@ -507,7 +507,7 @@ export function interpretCareerV2(
     // The failure status will be surfaced in conclusionData
   } else if (c11Validation.unreferenced.length > 0) {
     // Log unreferenced evidence for observability (informational, non-fatal)
-    console.warn(`[CareerDomainInterpreterV2] C11 reference validation: ${c11Validation.unreferenced.length} unreferenced evidence IDs: ${c11Validation.unreferenced.join(', ')}`);
+    console.warn(`[CareerDomainInterpreterV2] C11 reference validation: ${c11Validation.unreferenced.length} unreferenced evidence IDs`);
 
     c11ValidationStatus = Object.freeze({
       valid: true,
