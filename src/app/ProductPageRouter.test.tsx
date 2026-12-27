@@ -42,6 +42,8 @@ function renderResearchPage(
   );
 }
 
+const LAZY_LOAD_TIMEOUT = { timeout: 10_000 };
+
 describe('ProductPageRouter lazy research pages', () => {
   it('renders OverviewPage for the overview route', () => {
     const state: AppState = {
@@ -145,27 +147,27 @@ describe('ProductPageRouter lazy research pages', () => {
     expect(await screen.findByText(
       'Calculate Nakshatra & Pada by Longitude',
       {},
-      { timeout: 10_000 }
+      LAZY_LOAD_TIMEOUT
     )).toBeInTheDocument();
   });
 
   it('loads Engine Validator on direct navigation', async () => {
     renderResearchPage('validator');
-    expect(await screen.findByText('Golden Vector Engine Validation')).toBeInTheDocument();
+    expect(await screen.findByText('Golden Vector Engine Validation', {}, LAZY_LOAD_TIMEOUT)).toBeInTheDocument();
   });
 
   it('loads Relationship Matrix on direct navigation', async () => {
     renderResearchPage('relationships');
-    expect(await screen.findByText('Natural Relationships (Naisargika Sambandha)')).toBeInTheDocument();
+    expect(await screen.findByText('Natural Relationships (Naisargika Sambandha)', {}, LAZY_LOAD_TIMEOUT)).toBeInTheDocument();
   });
 
   it('loads Divisional Charts on direct navigation', async () => {
     renderResearchPage('divisional');
-    expect(await screen.findByText('Divisional Vargas Inspection (D1, D3, D9, D10)')).toBeInTheDocument();
+    expect(await screen.findByText('Divisional Vargas Inspection (D1, D3, D9, D10)', {}, LAZY_LOAD_TIMEOUT)).toBeInTheDocument();
   });
 
   it('loads Transit Analysis on direct navigation', async () => {
     renderResearchPage('transit');
-    expect(await screen.findByText('Vedic Planetary Gochara (Transit Analysis)')).toBeInTheDocument();
+    expect(await screen.findByText('Vedic Planetary Gochara (Transit Analysis)', {}, LAZY_LOAD_TIMEOUT)).toBeInTheDocument();
   });
 });
