@@ -12,7 +12,7 @@ const operationSchema = z.discriminatedUnion('kind', [
   z.object({kind:z.literal('ANALYSIS_CREATE'),consentVersion:z.literal(APPLICATION_CONSENT_VERSION).optional()}).strict(),
   z.object({kind:z.literal('EXPLANATION'),analysisId:z.string().refine(isRevisionId),
     revisionId:z.string().refine(isRevisionId),snapshotHash:z.string().regex(/^[0-9a-f]{64}$/),
-    task:z.custom<Ai03Task>(isAi03Task),consentVersion:z.literal(APPLICATION_CONSENT_VERSION).optional()}).strict(),
+    task:z.custom<Ai03Task>(isAi03Task),providerTarget:z.enum(['openai','ollama-dev']).optional(),consentVersion:z.literal(APPLICATION_CONSENT_VERSION).optional()}).strict(),
 ]);
 export type GovernanceOperation = Readonly<z.infer<typeof operationSchema>>;
 export type GovernanceLease = Readonly<{ leaseId: string; requestId: string; expiresAtMs: number; reservedCostMicrousd: number }>;
@@ -28,7 +28,7 @@ type OperationRow = {
   lease_id: string; request_id: string; tenant_id: string; user_id: string; kind: GovernanceOperation['kind'];
   analysis_id: string|null; revision_id: string|null; snapshot_hash: string|null;
   task: Ai03Task|null; policy_fingerprint: string; window_start: Date; expires_at: Date;
-  token_expires_at: Date; reserved_cost_microusd: string; outcome: Terminal|null;
+  token_expires_at: Date; reserved_cost_microusd: string; outcome: Terminal|null; provider_target:'openai'|'ollama-dev'|null;
 };
 const NAMESPACE = 'AI-05E-v1:';
 const LOCK_KEY = NAMESPACE + 'admission';
@@ -166,11 +166,11 @@ export function createGovernanceService(pool: Pool, configuredPolicy: unknown) {
         const leaseId = randomUUID(), expiresAt = new Date(instant.getTime()+policy.leaseMs);
         await client.query(`INSERT INTO ai_governance_operations
           (lease_id,request_id,tenant_id,user_id,kind,analysis_id,revision_id,snapshot_hash,task,policy_fingerprint,
-           window_start,created_at,expires_at,token_expires_at,reserved_cost_microusd,consent_version)
-          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`,
+           window_start,created_at,expires_at,token_expires_at,reserved_cost_microusd,consent_version,provider_target)
+          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`,
           [leaseId,requestId,p.tenantId,p.subject,op.kind,op.kind==='EXPLANATION'?op.analysisId:null,
             op.kind==='EXPLANATION'?op.revisionId:null,op.kind==='EXPLANATION'?op.snapshotHash:null,
-            op.kind==='EXPLANATION'?op.task:null,fingerprint,windowStart,instant,expiresAt,new Date(p.expiresAtMs),cost,op.consentVersion??null]);
+            op.kind==='EXPLANATION'?op.task:null,fingerprint,windowStart,instant,expiresAt,new Date(p.expiresAtMs),cost,op.consentVersion??null,op.kind==='EXPLANATION'?op.providerTarget??null:null]);
         await audit(client,requestId,leaseId,p.tenantId,p.subject,op.kind,'RESERVED',fingerprint);
         signal?.throwIfAborted();
         const finalTime=await now(client);
@@ -263,6 +263,8 @@ export function createGovernanceService(pool: Pool, configuredPolicy: unknown) {
         if (row.outcome) return {outcome:row.outcome,newlySettled:false};
         if (row.kind==='ANALYSIS_CREATE' && (details || (actualCostMicrousd!==undefined && actualCostMicrousd!==0)))
           throw new Error('Analysis creation cannot report provider cost');
+        if(row.provider_target==='ollama-dev' && (u || (actualCostMicrousd!==undefined && actualCostMicrousd!==0)))
+          throw new Error('Ollama cannot report OpenAI cost or usage');
         const reserved=BigInt(row.reserved_cost_microusd);
         const overrun=actualCostMicrousd!==undefined && BigInt(actualCostMicrousd)>reserved;
         let terminal:Terminal=outcome;
