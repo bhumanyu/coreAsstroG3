@@ -1,6 +1,6 @@
-# AI-05B server foundation
+# CoreAstro backend — AI-05B through AI-05H
 
-Health-only by default. AI-05C adds optional, default-off JWT identity and owner-access probe routes; see [AI-05C authentication](../docs/ai/AI-05C-AUTHENTICATION.md). No AI execution route is mounted, including when the remote flag is true. AI-05D–G remain separate increments. Do not expose an explanation endpoint until the AI-03 production readiness checklist is met.
+Health-only by default. AI-05C optionally mounts identity/access probes; AI-05G optionally mounts authenticated application endpoints. Remote execution requires both application and provider activation, and AI-05H production startup additionally requires explicit governance policy, verified DB TLS, a least-privilege role, matching baked build revision, and remote release acknowledgement. See the [production certification runbook](../docs/ai/AI-05H-PRODUCTION-CERTIFICATION.md). Automated tests do not certify a real IdP, provider, or deployment.
 
 ## Local setup (Node 22.20.x, npm 10.9.2)
 
@@ -26,7 +26,7 @@ Docker: build from repo root with docker build -f server/Dockerfile . (the build
 
 ## Configuration
 
-See .env.example and serverConfig.ts. DATABASE_URL and ALLOWED_ORIGINS are required. Remote flag defaults false; true requires allowlisted model and API key but does not mount any AI route. Request deadline is capped at 30s, provider deadline at 15s. Database connection, statement and lock deadlines are bounded. Ingress limit is process-global, not distributed. Future host adapters must honor deadlineSignal and enforce distributed quotas.
+See .env.example and serverConfig.ts. DATABASE_URL and ALLOWED_ORIGINS are required. Remote flag defaults false; true requires allowlisted model and API key, and only an enabled authenticated application mounts execution. Request deadline is capped at 30s, provider deadline at 15s. Database connection, statement and lock deadlines are bounded. Ingress limit is process-global, not distributed. Future host adapters must honor deadlineSignal and enforce distributed quotas.
 
 ## Review limitations
 
@@ -50,3 +50,7 @@ server-only composition, provider contract, token/cost accounting, migration
 See [AI-05G application integration](../docs/ai/AI-05G-APPLICATION-INTEGRATION.md)
 for endpoint contracts, scope and consent, migration 009, web OAuth/PKCE setup,
 explicit activation flags, local verification and production limitations.
+
+### AI-05H production certification
+
+Migration 010 protects the governance halt latch and adds maintenance indexes. See the [production runbook](../docs/ai/AI-05H-PRODUCTION-CERTIFICATION.md) for release gating, least-privilege role grants, TLS deployment, expiry auditing, retention, staging acceptance and rollback. Run migrations separately; old binaries cannot serve against a newer migration ledger.

@@ -8,6 +8,8 @@ const schema = z.object({
   PORT: integer(1,65535,8080),
   DATABASE_URL: z.string().refine(v => { try { return ['postgres:','postgresql:'].includes(new URL(v).protocol); } catch { return false; } }),
   ALLOWED_ORIGINS: z.string().min(1).transform(v => v.split(',').map(x => x.trim())).pipe(z.array(origin).min(1)),
+  DB_TLS_REQUIRED: z.enum(['true','false']).default('false').transform(v=>v==='true'),
+  SHUTDOWN_TIMEOUT_MS: integer(1000,120000,45000),
   DB_POOL_MAX: integer(1,100,10),
   DB_CONNECT_TIMEOUT_MS: integer(1,10000,3000),
   DB_STATEMENT_TIMEOUT_MS: integer(1,15000,5000),
@@ -24,6 +26,14 @@ const schema = z.object({
 }).superRefine((v,ctx) => {
   if (v.COREASTRO_APPLICATION_AI_ENABLED && !v.COREASTRO_BUILD_REVISION) ctx.addIssue({code:'custom',path:['COREASTRO_BUILD_REVISION'],message:'Required when application AI enabled'});
   if (v.COREASTRO_REMOTE_AI_ENABLED) for (const key of ['OPENAI_API_KEY','OPENAI_MODEL'] as const) if (!v[key]) ctx.addIssue({code:'custom',path:[key],message:'Required when remote enabled'});
+  if (v.DB_TLS_REQUIRED) {
+    try {
+      const url=new URL(v.DATABASE_URL);
+      // pg connection-string TLS parameters can override the explicit SSL object.
+      if ([...url.searchParams.keys()].some(k=>/^(ssl|uselibpqcompat)/i.test(k)))
+        ctx.addIssue({code:'custom',path:['DATABASE_URL'],message:'Use explicit DB_TLS_REQUIRED without URL SSL parameters'});
+    } catch {/* DATABASE_URL already validated */}
+  }
   if (v.DB_LOCK_TIMEOUT_MS > v.DB_STATEMENT_TIMEOUT_MS) ctx.addIssue({code:'custom',path:['DB_LOCK_TIMEOUT_MS'],message:'Exceeds statement timeout'});
 });
 export type ServerConfig = z.infer<typeof schema>;

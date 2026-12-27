@@ -10,6 +10,7 @@ import { createApp } from '../src/app';
 import { createIdentityRepository } from '../src/auth/identityRepository';
 import { createAuthService } from '../src/auth/authService';
 import { parseServerConfig } from '../src/config/serverConfig';
+import { runRetention } from '../src/production/retention';
 import { migrate, migrationsReady, readMigrations } from '../src/database/migrate';
 
 const url = process.env.COREASTRO_TEST_DATABASE_URL;
@@ -410,5 +411,49 @@ run('postgres migration integration', () => {
     await expect(p.query('UPDATE ai_governance_operations SET expires_at=now() WHERE lease_id=$1',[first.leaseId])).rejects.toThrow('immutable');
     await expect(p.query("UPDATE ai_governance_audit SET event='FAILED' WHERE lease_id=$1",[first.leaseId])).rejects.toThrow('append-only');
   },60000);
+
+  it('retains unresolved leases, quota counters and referenced charts; dry-run rolls back',async()=>{
+    const p=pool();
+    await migrate(p,await readMigrations(new URL('../migrations/',import.meta.url)));
+    await p.query("INSERT INTO tenants(id) VALUES ('h_tenant')");
+    await p.query("INSERT INTO users(id,issuer,subject) VALUES ('h_user','test','h-user')");
+    await p.query("INSERT INTO tenant_memberships(tenant_id,user_id) VALUES ('h_tenant','h_user')");
+    // Seed old fixture rows directly; immutable trusted rows cannot be aged by UPDATE.
+    const old=randomUUID(),retained=randomUUID(),rev1=randomUUID(),rev2=randomUUID(),hash='a'.repeat(64);
+    for(const [id,rev] of [[old,rev1],[retained,rev2]]){
+      await p.query(`INSERT INTO analyses(id,tenant_id,owner_user_id,snapshot,snapshot_hash,rule_version,
+        interpretation_policy_version,engine_version,schema_version,created_at,expires_at,revision_id,analysis_as_of,input_fingerprint,configuration_fingerprint)
+        VALUES($1,'h_tenant','h_user','{}',$2,'rules','policy','engine','AI-05D-v1',
+          now()-interval '90 days',now()-interval '89 days',$3,now()-interval '91 days',$2,$2)`,[id,hash,rev]);
+    }
+    const settled=randomUUID(),unresolved=randomUUID(),settledRequest=randomUUID(),unresolvedRequest=randomUUID();
+    for(const [lease,request,analysis,revision,finished] of [[settled,settledRequest,old,rev1,true],[unresolved,unresolvedRequest,retained,rev2,false]]){
+      await p.query(`INSERT INTO ai_governance_operations(lease_id,request_id,tenant_id,user_id,kind,analysis_id,revision_id,snapshot_hash,task,
+        policy_fingerprint,window_start,created_at,expires_at,token_expires_at,reserved_cost_microusd,finished_at,outcome)
+        VALUES($1,$2,'h_tenant','h_user','EXPLANATION',$3,$4,$5,'CAREER_ANALYSIS',$5,
+          now()-interval '90 days',now()-interval '90 days',now()-interval '90 days'+interval '1 minute',
+          now()-interval '90 days'+interval '15 minutes',50000,
+          CASE WHEN $6 THEN now()-interval '90 days'+interval '1 second' ELSE NULL END,
+          CASE WHEN $6 THEN 'SUCCEEDED' ELSE NULL END)`,[lease,request,analysis,revision,hash,finished]);
+      await p.query(`INSERT INTO ai_governance_audit(request_id,lease_id,tenant_id,user_id,kind,event,policy_fingerprint,created_at)
+         VALUES($1,$2,'h_tenant','h_user','EXPLANATION','RESERVED',$3,now()-interval '90 days')`,[request,lease,hash]);
+    }
+    const cut=new Date(Date.now()-40*86400000);
+    const counts=async()=>({
+      charts:(await p.query("SELECT count(*)::int AS n FROM analyses WHERE tenant_id='h_tenant'")).rows[0].n,
+      ops:(await p.query("SELECT count(*)::int AS n FROM ai_governance_operations WHERE tenant_id='h_tenant'")).rows[0].n,
+      buckets:(await p.query('SELECT count(*)::int AS n FROM quota_buckets')).rows[0].n
+    });
+    const before=await counts();
+    await expect(runRetention(p,new Date(),100,true)).rejects.toThrow('cutoff');
+    expect(await counts()).toEqual(before);
+    expect(await runRetention(p,cut,100,false)).toEqual({operations:1,audit:1,analyses:1,applied:false});
+    expect(await counts()).toEqual(before);
+    expect(await runRetention(p,cut,100,true)).toEqual({operations:1,audit:1,analyses:1,applied:true});
+    expect(await counts()).toEqual({...before,charts:1,ops:1});
+    expect((await p.query('SELECT id FROM analyses WHERE tenant_id=$1',['h_tenant'])).rows).toEqual([{id:retained}]);
+    expect((await p.query('SELECT lease_id FROM ai_governance_operations WHERE tenant_id=$1',['h_tenant'])).rows).toEqual([{lease_id:unresolved}]);
+    expect(await runRetention(p,cut,100,true)).toEqual({operations:0,audit:0,analyses:0,applied:true});
+  },30000);
 
 });
