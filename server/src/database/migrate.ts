@@ -2,14 +2,15 @@ import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import type { Pool } from 'pg';
 export const MIGRATION_NAMES = ['001_identity.sql','002_analyses.sql','003_ai_quota.sql','004_ai_audit.sql'] as const;
+export type Migration = { name: string; sql: string; checksum: string };
 export async function readMigrations(directory = new URL('../migrations/', import.meta.url)) {
   return Promise.all(MIGRATION_NAMES.map(async name => {
     const sql = await readFile(new URL(name,directory),'utf8');
     return {name,sql,checksum:createHash('sha256').update(sql).digest('hex')};
   }));
 }
-export async function migrate(pool: Pool, migrations: Awaited<ReturnType<typeof readMigrations>>): Promise<void> {
-  if (migrations.map(m=>m.name).join(',') !== MIGRATION_NAMES.join(',')) throw new Error('Unexpected migration set');
+export async function migrate(pool: Pool, migrations: Migration[], expectedNames: readonly string[] = MIGRATION_NAMES): Promise<void> {
+  if (migrations.map(m=>m.name).join(',') !== expectedNames.join(',')) throw new Error('Unexpected migration set');
   const client = await pool.connect();
   let destroy = false;
   try {
@@ -30,7 +31,7 @@ export async function migrate(pool: Pool, migrations: Awaited<ReturnType<typeof 
     throw error;
   } finally { client.release(destroy); }
 }
-export async function migrationsReady(pool: Pool, migrations: Awaited<ReturnType<typeof readMigrations>>, signal?: AbortSignal): Promise<boolean> {
+export async function migrationsReady(pool: Pool, migrations: Migration[], signal?: AbortSignal): Promise<boolean> {
   try {
     signal?.throwIfAborted();
     // Do not race the query against cancellation: await its actual settlement.

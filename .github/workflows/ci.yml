@@ -106,18 +106,22 @@ jobs:
       - run: npm ci
       - name: Assert server lockfile is tracked
         run: git ls-files --error-unmatch server/package-lock.json
+      - name: Assert integration database URL is configured
+        run: test -n "$COREASTRO_TEST_DATABASE_URL"
       - run: npm --prefix server ci && npm --prefix server run verify
       - name: Build server image
         run: docker build -f server/Dockerfile -t coreastro-server:ci .
       - name: Engine smoke inside image
         run: docker run --rm --entrypoint node coreastro-server:ci dist/engine-smoke.js
       - name: Migrate CI database from container
-        run: >-
-          docker run --rm
-          --add-host=host.docker.internal:host-gateway
-          -e DATABASE_URL=${{ env.CI_DATABASE_URL_CONTAINER }} \
-          -e ALLOWED_ORIGINS=http://localhost \
-          --entrypoint node coreastro-server:ci dist/migrate-cli.js
+        env:
+          CI_DATABASE_URL_CONTAINER: ${{ env.CI_DATABASE_URL_CONTAINER }}
+        run: |
+          docker run --rm \
+            --add-host=host.docker.internal:host-gateway \
+            -e "DATABASE_URL=${CI_DATABASE_URL_CONTAINER}" \
+            -e ALLOWED_ORIGINS=http://localhost \
+            --entrypoint node coreastro-server:ci dist/migrate-cli.js
       - name: Health and AI-exclusion certification
         run: |
           set -e
