@@ -18,6 +18,15 @@ describe('AI-03 bounded transport',()=>{
     const fetcher=vi.fn(async()=>new Response(body,{headers:{'content-type':'application/json'}}));
     await expect(new Ai03BoundedTransport(fetcher as unknown as typeof fetch).send(request,1000)).rejects.toMatchObject({code:'INVALID_RESPONSE'});
   });
+  it('distinguishes mid-stream network failure from malformed JSON',async()=>{
+    const encoder = new TextEncoder();
+    let reads = 0;
+    const body = new ReadableStream<Uint8Array>({ pull(c) { if (reads++ === 0) c.enqueue(encoder.encode('{')); else c.error(new Error('PRIVATE_STREAM_ERROR')); } });
+    const broken = vi.fn(async()=>new Response(body,{headers:{'content-type':'application/json'}}));
+    await expect(new Ai03BoundedTransport(broken as unknown as typeof fetch).send(request,1000)).rejects.toMatchObject({code:'NETWORK_ERROR',message:'AI-03 transport failed.'});
+    const malformed = vi.fn(async()=>new Response('{',{headers:{'content-type':'application/json'}}));
+    await expect(new Ai03BoundedTransport(malformed as unknown as typeof fetch).send(request,1000)).rejects.toMatchObject({code:'INVALID_RESPONSE',message:'AI-03 transport failed.'});
+  });
   it('does not expose provider error bodies',async()=>{
     for(const status of [429,500,503]){
       const fetcher=vi.fn(async()=>new Response('PRIVATE_ERROR_BODY',{status}));

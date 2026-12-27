@@ -176,7 +176,9 @@ export async function runAiExplanation(
       ? getConfiguredRemoteProviderId(router, request)
       : undefined;
     const explicitRemoteId = remoteOnly ? (options.preferredProviderId ?? getConfiguredRemoteProviderId(router, request)) : undefined;
-    if (remoteOnly && !explicitRemoteId) throw new Error('AI-03 provider unavailable');
+    if (remoteOnly && (!explicitRemoteId || !router.getEligibleRemoteProviderIds?.(request).includes(explicitRemoteId))) {
+      return Object.freeze({ kind: 'ERROR', requestId, task: options.task, status: 'ERROR', message: 'AI-03 provider unavailable', providerExecutionOutcome: 'NOT_STARTED', evidenceResolutionOutcome: 'NOT_AVAILABLE', unresolvedEvidenceCount: 0, warnings: Object.freeze([]) });
+    }
     const routingOptions = remoteOnly
       ? { mode: 'REMOTE_ONLY' as const, preferredProviderId: explicitRemoteId, fallbackPolicy: 'NO_FALLBACK' as const }
       : remoteProviderId

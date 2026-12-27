@@ -6,9 +6,11 @@ export const AI03_MAX_REQUEST_BYTES = 96 * 1024;
 export const AI03_MAX_RESPONSE_BYTES = 256 * 1024;
 export const AI03_MAX_TIMEOUT_MS = 15000;
 
+class Ai03BodyFormatError extends Error {}
+
 /** Bounded stream reader shared with the inbound HTTP boundary. */
 export async function readAi03BoundedBody(body: ReadableStream<Uint8Array> | null, limit: number, signal?: AbortSignal): Promise<string> {
-  if (!body) throw new Error('Missing body');
+  if (!body) throw new Ai03BodyFormatError('Missing body');
   const reader = body.getReader();
   const decoder = new TextDecoder('utf-8', { fatal: true });
   const parts: string[] = [];
@@ -23,10 +25,12 @@ export async function readAi03BoundedBody(body: ReadableStream<Uint8Array> | nul
       if (signal?.aborted) throw new Error('Aborted');
       if (done) { complete = true; break; }
       total += value.byteLength;
-      if (total > limit) throw new Error('Body limit exceeded');
-      parts.push(decoder.decode(value, { stream: true }));
+      if (total > limit) throw new Ai03BodyFormatError('Body limit exceeded');
+      try { parts.push(decoder.decode(value, { stream: true })); }
+      catch { throw new Ai03BodyFormatError('Invalid UTF-8'); }
     }
-    parts.push(decoder.decode());
+    try { parts.push(decoder.decode()); }
+    catch { throw new Ai03BodyFormatError('Invalid UTF-8'); }
     return parts.join('');
   } finally {
     signal?.removeEventListener('abort', cancel);
@@ -73,10 +77,17 @@ export class Ai03BoundedTransport implements RemoteAiTransport {
           void response.body?.cancel().catch(() => undefined);
           throw new RemoteAiError('INVALID_RESPONSE', 'AI-03 response invalid.');
         }
+        let text: string;
         try {
-          const text = await readAi03BoundedBody(response.body, AI03_MAX_RESPONSE_BYTES, controller.signal);
+          text = await readAi03BoundedBody(response.body, AI03_MAX_RESPONSE_BYTES, controller.signal);
+        } catch (error) {
+          if (controller.signal.aborted) throw new RemoteAiError('TIMEOUT', 'AI-03 response read cancelled.');
+          if (error instanceof Ai03BodyFormatError) throw new RemoteAiError('INVALID_RESPONSE', 'AI-03 response invalid or too large.');
+          throw new RemoteAiError('NETWORK_ERROR', 'AI-03 response read failed.');
+        }
+        try {
           return { status: response.status, headers: {}, body: JSON.parse(text) };
-        } catch { throw new RemoteAiError('INVALID_RESPONSE', 'AI-03 response invalid or too large.'); }
+        } catch { throw new RemoteAiError('INVALID_RESPONSE', 'AI-03 response JSON invalid.'); }
       };
       return await Promise.race([operation(), aborted]);
     } catch (error) {

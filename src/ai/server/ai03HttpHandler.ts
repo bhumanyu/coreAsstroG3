@@ -8,6 +8,7 @@ export interface Ai03HttpDependencies extends Ai03ExecutionDependencies {
   readonly allowedOrigins: readonly string[];
 }
 const MAX_BODY = 4096;
+export const AI03_INBOUND_BODY_TIMEOUT_MS = 10_000;
 const statusByReason: Record<Ai03ExecutionFailure, number> = {
   UNAUTHENTICATED: 401, INVALID_REQUEST: 400, NOT_FOUND: 404,
   QUOTA_EXCEEDED: 429, VERSION_PROVENANCE_REQUIRED: 409, EXECUTION_FAILED: 503
@@ -24,7 +25,21 @@ export async function handleAi03Http(request: Request, deps: Ai03HttpDependencie
     const principal = await deps.auth.authenticate(request);
     if (!principal) return json(401, { error: 'UNAUTHENTICATED' });
     let raw: string;
-    try { raw = await readAi03BoundedBody(request.body, MAX_BODY, request.signal); } catch { return json(413, { error: 'BODY_INVALID_OR_TOO_LARGE' }); }
+    const bodyController = new AbortController();
+    const cancel = () => bodyController.abort();
+    request.signal.addEventListener('abort', cancel, { once: true });
+    const timer = setTimeout(cancel, AI03_INBOUND_BODY_TIMEOUT_MS);
+    try {
+      if (request.signal.aborted) cancel();
+      raw = await readAi03BoundedBody(request.body, MAX_BODY, bodyController.signal);
+    } catch {
+      return bodyController.signal.aborted
+        ? json(408, { error: 'BODY_READ_TIMEOUT_OR_CANCELLED' })
+        : json(413, { error: 'BODY_INVALID_OR_TOO_LARGE' });
+    } finally {
+      clearTimeout(timer);
+      request.signal.removeEventListener('abort', cancel);
+    }
     let value: unknown;
     try { value = JSON.parse(raw); } catch { return json(400, { error: 'INVALID_REQUEST' }); }
     if (!value || typeof value !== 'object' || Array.isArray(value)) return json(400, { error: 'INVALID_REQUEST' });

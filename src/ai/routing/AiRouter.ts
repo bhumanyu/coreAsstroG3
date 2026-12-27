@@ -17,7 +17,7 @@ export class AiRouter {
     private readonly selector: AiProviderSelector = new AiProviderSelector()
   ) {}
 
-  getConfiguredRemoteProviderId(request: AiRequest): string | undefined {
+  getEligibleRemoteProviderIds(request: AiRequest): readonly string[] {
     const requiredCapabilities = requiredCapabilitiesForRequest(request);
     return this.registry.list()
       .filter((provider) =>
@@ -26,7 +26,11 @@ export class AiRouter {
         requiredCapabilities.every((capability) => provider.capabilities.includes(capability))
       )
       .map((provider) => provider.identity.id)
-      .sort((left, right) => left.localeCompare(right))[0];
+      .sort((left, right) => left.localeCompare(right));
+  }
+
+  getConfiguredRemoteProviderId(request: AiRequest): string | undefined {
+    return this.getEligibleRemoteProviderIds(request)[0];
   }
 
   /**
@@ -51,7 +55,12 @@ export class AiRouter {
       );
     }
 
-    const selection = this.selector.select(allProviders, request, options);
+    // Explicit AI-03 requests must never substitute another provider, even if
+    // eligibility changes after service preflight. Legacy selection is unchanged.
+    const pinned = request.claimProtocol === 'AI-02-v1' && options.mode === 'REMOTE_ONLY' && options.fallbackPolicy === 'NO_FALLBACK';
+    const candidates = pinned ? allProviders.filter(provider => provider.identity.id === options.preferredProviderId) : allProviders;
+    if (pinned && !candidates.length) throw new AiRoutingError('NO_ELIGIBLE_PROVIDER', 'AI-03 provider unavailable', request.requestId);
+    const selection = this.selector.select(candidates, request, options);
     const mode: AiRoutingMode = options.mode ?? 'AUTO';
     const allowFallback = options.fallbackPolicy !== 'NO_FALLBACK';
 
