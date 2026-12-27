@@ -1,18 +1,23 @@
 import { randomUUID } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
+import { z } from 'zod';
 import { isOpaqueId, type Principal } from '../auth/identityRepository';
 import { isRevisionId, SNAPSHOT_SCHEMA } from '../analysis/trustedSnapshot';
 import { isAi03Task, type Ai03Task } from '../../../src/ai/types/ai03Task';
 import { validateGovernancePolicy, utcQuotaWindow, type GovernancePolicy } from './governancePolicy';
 
-export type GovernanceOperation = { readonly kind: 'ANALYSIS_CREATE' } |
-  { readonly kind: 'EXPLANATION'; readonly analysisId: string; readonly revisionId: string;
-    readonly snapshotHash: string; readonly task: Ai03Task };
+const operationSchema = z.discriminatedUnion('kind', [
+  z.object({kind:z.literal('ANALYSIS_CREATE')}).strict(),
+  z.object({kind:z.literal('EXPLANATION'),analysisId:z.string().refine(isRevisionId),
+    revisionId:z.string().refine(isRevisionId),snapshotHash:z.string().regex(/^[0-9a-f]{64}$/),
+    task:z.custom<Ai03Task>(isAi03Task)}).strict(),
+]);
+export type GovernanceOperation = Readonly<z.infer<typeof operationSchema>>;
 export type GovernanceLease = Readonly<{ leaseId: string; requestId: string; expiresAtMs: number; reservedCostMicrousd: number }>;
 export type ReservationResult = { ok: true; lease: GovernanceLease } |
   { ok: false; reason: 'UNAVAILABLE' | 'LIMIT' | 'HALTED' | 'DUPLICATE' };
 export type FinishOutcome = 'SUCCEEDED' | 'REJECTED' | 'FAILED' | 'CANCELLED';
-type Terminal = FinishOutcome | 'EXPIRED' | 'ACCESS_REVOKED' | 'COST_OVERRUN';
+type Terminal = FinishOutcome | 'EXPIRED' | 'ACCESS_REVOKED' | 'COST_OVERRUN' | 'HALTED';
 type FinishResult = Readonly<{ outcome: Terminal; newlySettled: boolean }>;
 type Scope = 'GLOBAL' | 'TENANT' | 'PRINCIPAL';
 type ScopeLimit = { scope: Scope; key: string; dailyRequests: number; dailyCostMicrousd: number; concurrent: number };
@@ -24,12 +29,10 @@ type OperationRow = {
 };
 const NAMESPACE = 'AI-05E-v1:';
 const LOCK_KEY = NAMESPACE + 'admission';
-const hashValid = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{64}$/.test(v);
+// Private rollback sentinel; only a confirmed rollback can become a typed denial.
+const RESERVATION_EXPIRED = Symbol('reservation-expired');
 const validPrincipal = (p: Principal) => isOpaqueId(p.subject) && isOpaqueId(p.tenantId) &&
   Number.isSafeInteger(p.expiresAtMs) && p.expiresAtMs > Date.now();
-const validOperation = (op: GovernanceOperation) => !!op && op.kind === 'ANALYSIS_CREATE' ?
-  Object.keys(op).length === 1 : !!op && op.kind === 'EXPLANATION' && Object.keys(op).length===5 && isRevisionId(op.analysisId) &&
-  isRevisionId(op.revisionId) && hashValid(op.snapshotHash) && isAi03Task(op.task);
 
 function scopes(policy: GovernancePolicy, tenantId: string, userId: string): ScopeLimit[] {
   return [
@@ -52,7 +55,11 @@ async function transaction<T>(pool: Pool, work: (client: PoolClient) => Promise<
     await client.query('COMMIT');
     return result;
   } catch (error) {
-    try { await client.query('ROLLBACK'); } catch { destroy = true; }
+    try { await client.query('ROLLBACK'); } catch (rollbackError) {
+      destroy = true;
+      // Do not misreport an uncertain rollback as an ordinary denial.
+      if (error === RESERVATION_EXPIRED) throw new Error('Governance rollback failed', {cause:rollbackError});
+    }
     throw error;
   } finally { client.release(destroy); }
 }
@@ -111,9 +118,10 @@ export function createGovernanceService(pool: Pool, configuredPolicy: unknown) {
   return {
     async reserve(principal: Principal, operation: GovernanceOperation, requestId: string, signal?: AbortSignal): Promise<ReservationResult> {
       signal?.throwIfAborted();
-      if (!validPrincipal(principal) || !validOperation(operation) || !isRevisionId(requestId)) return {ok:false,reason:'UNAVAILABLE'};
-      const p = {...principal}, op = {...operation};
-      return transaction(pool, async client => {
+      const parsed = operationSchema.safeParse(operation);
+      if (!validPrincipal(principal) || !parsed.success || !isRevisionId(requestId)) return {ok:false,reason:'UNAVAILABLE'};
+      const p = {...principal}, op = parsed.data;
+      return transaction<ReservationResult>(pool, async client => {
         signal?.throwIfAborted();
         const state = await readPolicy(client,fingerprint);
         if (!await authorized(client,p,op)) return {ok:false,reason:'UNAVAILABLE'};
@@ -162,8 +170,13 @@ export function createGovernanceService(pool: Pool, configuredPolicy: unknown) {
             op.kind==='EXPLANATION'?op.task:null,fingerprint,windowStart,instant,expiresAt,new Date(p.expiresAtMs),cost]);
         await audit(client,requestId,leaseId,p.tenantId,p.subject,op.kind,'RESERVED',fingerprint);
         signal?.throwIfAborted();
-        if (p.expiresAtMs <= (await now(client)).getTime()) throw new Error('Authorization expired during reservation');
+        const finalTime=await now(client);
+        signal?.throwIfAborted();
+        if (p.expiresAtMs <= finalTime.getTime()) throw RESERVATION_EXPIRED;
         return {ok:true,lease:Object.freeze({leaseId,requestId,expiresAtMs:expiresAt.getTime(),reservedCostMicrousd:cost})};
+      }).catch((error:unknown):ReservationResult=>{
+        if (error===RESERVATION_EXPIRED) return {ok:false,reason:'UNAVAILABLE'};
+        throw error;
       });
     },
 
@@ -252,10 +265,11 @@ export function createGovernanceService(pool: Pool, configuredPolicy: unknown) {
           await client.query('UPDATE ai_governance_policy SET halted_at=COALESCE(halted_at,clock_timestamp()) WHERE singleton=true');
         } else if (row.expires_at<=await now(client)) terminal='EXPIRED';
         else if (outcome==='SUCCEEDED') {
-          if (state.halted_at || !await authorized(client,principalOf(row),operationOf(row))) terminal='ACCESS_REVOKED';
+          if (state.halted_at) terminal='HALTED';
+          else if (!await authorized(client,principalOf(row),operationOf(row))) terminal='ACCESS_REVOKED';
           const time=await now(client);
           if (row.expires_at<=time) terminal='EXPIRED';
-          else if(row.token_expires_at<=time) terminal='ACCESS_REVOKED';
+          else if(terminal!=='HALTED' && row.token_expires_at<=time) terminal='ACCESS_REVOKED';
         }
         await client.query('UPDATE ai_governance_operations SET finished_at=clock_timestamp(),outcome=$2,actual_cost_microusd=$3 WHERE lease_id=$1',
           [row.lease_id,terminal,actualCostMicrousd??null]);

@@ -386,10 +386,14 @@ run('postgres migration integration', () => {
       interpretation_policy_version,engine_version,schema_version,expires_at,revision_id,analysis_as_of,input_fingerprint,configuration_fingerprint)
       VALUES($1,'e_a','e_v','{}',$2,'rules','policy','engine','AI-05D-v1',now()+interval '1 day',$3,now(),$2,$2)`,
       [analysisB,snapshotHash,revisionB]);
+    const unaffected=get(await other.reserve(pb,create,req()));
     const e3=get(await g.reserve(pv,{...explain,analysisId:analysisB,revisionId:revisionB},req()));
     expect(await other.finish(e3,'SUCCEEDED',150)).toEqual({outcome:'COST_OVERRUN',newlySettled:true});
     expect(await g.finish(e3,'SUCCEEDED',150)).toEqual({outcome:'COST_OVERRUN',newlySettled:false});
-    expect(await global()).toEqual({charged_count:'11',charged_cost_microusd:'350'});
+    expect(await global()).toEqual({charged_count:'12',charged_cost_microusd:'350'});
+    expect(await other.finish(unaffected,'SUCCEEDED')).toEqual({outcome:'HALTED',newlySettled:true});
+    expect(await g.finish(unaffected,'SUCCEEDED')).toEqual({outcome:'HALTED',newlySettled:false});
+    expect((await p.query("SELECT event FROM ai_governance_audit WHERE lease_id=$1 ORDER BY id",[unaffected.leaseId])).rows).toEqual([{event:'RESERVED'},{event:'HALTED'}]);
     expect(await g.reserve(pb,create,req())).toEqual({ok:false,reason:'HALTED'});
     expect((await p.query("SELECT 1 FROM ai_governance_audit WHERE event='COST_OVERRUN'")).rowCount).toBe(1);
     expect((await p.query("SELECT 1 FROM ai_governance_audit WHERE event='EXPIRED' AND lease_id=$1",[expired.leaseId])).rowCount).toBe(1);

@@ -34,7 +34,7 @@ The detailed approved configuration table and DDL were not accessible during imp
 
 ### AI-05E governance (internal only)
 
-Migration 006 adds distributed admission, exact integer cost ceilings,
+Migrations 006–007 add distributed admission, exact integer cost ceilings,
 lease accounting and privacy-minimized audit records. No remote explanation
 or generation route is activated. See [AI-05E governance](../docs/ai/AI-05E-GOVERNANCE.md)
 for the policy, internal service contract and production activation requirements.

@@ -50,7 +50,9 @@ all three scopes must fit concurrently. A denied reservation charges nothing.
 Quota charge, operation row and reservation audit are committed atomically.
 Duplicate accepted or denied request IDs cannot be admitted again. UUID request
 IDs are server generated; a replay gets a denial, not an existing capability.
-Errors, lock timeouts and uncertain commits fail closed. If the caller loses an
+Post-insert token expiry rolls back all charges, lease and audit writes before
+returning UNAVAILABLE. A failed rollback, other database errors, lock timeouts
+and uncertain commits fail closed as exceptions. If the caller loses an
 accepted lease during commit, its charge remains and capacity recovers at expiry.
 
 Actual provider cost above the reserved ceiling is charged as an additional
@@ -78,7 +80,9 @@ budgets and reconciliation remain necessary.
 - `finish(lease, outcome, actualCostMicrousd?)`: settles exactly once; no
   authorization is required to release an internal capability after revocation.
   Valid caller outcomes SUCCEEDED/REJECTED/FAILED/CANCELLED; terminal overrides
-  EXPIRED/ACCESS_REVOKED/COST_OVERRUN. Success must be newly settled, still valid,
+  EXPIRED/ACCESS_REVOKED/COST_OVERRUN/HALTED. HALTED distinguishes a cluster-wide
+  admission stop during successful work from revoked access; an expired lease
+  remains EXPIRED. Success must be newly settled, still valid,
   and followed by the AI-05D exact authorization recheck before disclosure.
   Do not report success to the client if settlement fails.
 - `readOwnUsage(principal, signal)`: authorized own-principal UTC-day counters,
@@ -92,7 +96,7 @@ budgets and reconciliation remain necessary.
 
 `createGovernedAnalysisService(governance, trusted)` wraps AI-05D creation:
 reserve before CPU/IO, recheck lease, propagate a combined caller/lease abort
-signal, settle on failure or success, then recheck the returned exact snapshot
+signal, settle on failure or success (a secondary settlement failure attaches an internal cause when available, emits a fixed diagnostic code and preserves the original error or abort reason), then recheck the returned exact snapshot
 before disclosure. Invalid birth input after reservation consumes a request
 count. Late/aborted creation may leave an unreturned valid snapshot until
 retention cleanup; no public route is introduced. Future request handlers must
@@ -107,7 +111,9 @@ physical concurrency when a stale worker ignores cancellation.
 
 ## Migration, privacy and operations
 
-Migration 006 extends quota_buckets and uses the existing quota_locks table.
+Migration 007 additively adds the HALTED outcome and audit event, preserving
+the existing 006 checksum for already migrated local databases. Migration 006
+extends quota_buckets and uses the existing quota_locks table.
 It introduces ai_governance_policy, ai_governance_operations and
 ai_governance_audit. Legacy quota_leases and ai_audit placeholders are not
 reinterpreted as governed activity; previous migrations remain unchanged.

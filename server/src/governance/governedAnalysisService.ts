@@ -27,7 +27,21 @@ export function createGovernedAnalysisService(governance: GovernanceService,
         receipt=await trusted.create(p,birthInput,effectiveSignal);
         effectiveSignal.throwIfAborted();
       } catch (error) {
-        await governance.finish(lease,effectiveSignal.aborted?'CANCELLED':'FAILED');
+        try {
+          await governance.finish(lease,effectiveSignal.aborted?'CANCELLED':'FAILED');
+        } catch (settlementError) {
+          // Attach the secondary failure when possible without replacing an
+          // existing cause or mutating frozen/non-Error abort reasons. Errors
+          // are internal only; do not serialize their causes to clients.
+          try {
+            if (error instanceof Error && !('cause' in error)) {
+              Object.defineProperty(error,'cause',{value:settlementError,configurable:true,writable:true});
+            }
+          } catch { /* preserve primary failure */ }
+          // Log only a stable operational code, never raw errors or birth/
+          // snapshot details. An unreturned lease expires naturally.
+          try { process.stderr.write('GOVERNANCE_SETTLEMENT_FAILED_AFTER_ANALYSIS_ERROR\n'); } catch { /* preserve primary failure */ }
+        }
         throw error;
       }
       const settled=await governance.finish(lease,'SUCCEEDED');
