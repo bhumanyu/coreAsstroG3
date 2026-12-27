@@ -1,3 +1,4 @@
+import { SelectedPeriodAiExplanation } from '../SelectedPeriodAiExplanation';
 import React from 'react';
 import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
@@ -853,7 +854,7 @@ describe('Dasha Presentational Components (P-UI-07)', () => {
       expect(screen.getByText(/RAW-RULE-ID/)).toBeInTheDocument();
     });
 
-    it('shows a plain-language local-provider summary and factors on the card face', () => {
+    it('shows a plain-language local-provider summary and expandable factors', () => {
       const synthesis = makeSynthesis({
         aiExplanation: {
           kind: 'SUCCESS',
@@ -900,12 +901,23 @@ describe('Dasha Presentational Components (P-UI-07)', () => {
       render(<SelectedPeriodReport synthesis={synthesis} />);
 
       expect(screen.getByText('Local provider summary for this period.')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button',{name:/show evidence/i}));
       expect(screen.getByText('A plain-language supporting factor.')).toBeInTheDocument();
       expect(screen.getAllByText(/local-evidence-id/).length).toBeGreaterThan(0);
       expect(screen.queryByText('LOCAL_RULE_ID')).not.toBeInTheDocument();
       openTechnicalEvidence();
       expect(screen.getAllByText(/local-evidence-id/).length).toBeGreaterThan(0);
       expect(screen.getByText(/LOCAL_RULE_ID/)).toBeInTheDocument();
+    });
+
+    it('hides the prior AI-04 view on a selected period mismatch', () => {
+      const period={mahadashaId:'md-a',antardashaId:'ad-a'};
+      const synthesis={period,aiExplanationStatus:'OK' as const,aiExplanation:{kind:'SUCCESS' as const,requestId:'period-result',task:'SELECTED_PERIOD_ANALYSIS' as const,status:'SUCCESS' as const,providerExecutionOutcome:'SUCCESS' as const,evidenceResolutionOutcome:'SUCCESS' as const,unresolvedEvidenceCount:0,conclusion:'Prior period explanation.',supportingEvidence:[],challengingEvidence:[],unresolvedQuestions:[],warnings:[],triggeredRuleIds:[],providerId:'local',providerName:'Local',providerKind:'LOCAL_RULES' as const,routingMode:'LOCAL_ONLY' as const,fallbackUsed:false,selectionReason:'ONLY_ELIGIBLE_PROVIDER' as const,generatedAt:'2026-01-01T00:00:00Z'}};
+      const {rerender}=render(<SelectedPeriodAiExplanation synthesis={synthesis} submittedPeriod={period}/>);
+      expect(screen.getByTestId('ai04-explanation-experience')).toBeInTheDocument();
+      rerender(<SelectedPeriodAiExplanation synthesis={synthesis} submittedPeriod={{...period,antardashaId:'ad-b'}}/>);
+      expect(screen.queryByTestId('ai04-explanation-experience')).not.toBeInTheDocument();
+      expect(screen.queryByText('Prior period explanation.')).not.toBeInTheDocument();
     });
 
     it('localizes the Technical evidence disclosure and summary in Hindi', async () => {

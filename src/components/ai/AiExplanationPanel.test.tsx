@@ -537,6 +537,7 @@ describe('AiExplanationPanel', () => {
     });
     fireEvent.click(generateBtn);
 
+    fireEvent.click(await screen.findByRole('button', { name: /show evidence/i }));
     await waitFor(() => {
       expect(screen.getByText('Supporting Synthesis Factors')).toBeInTheDocument();
       expect(screen.getByText('E-CAREER-001')).toBeInTheDocument();
@@ -560,6 +561,26 @@ describe('AiExplanationPanel', () => {
         screen.getByText('Combust Mercury may alter timing accuracy.')
       ).toBeInTheDocument();
     });
+  });
+
+  it('resets AI-04 detail and feedback state on task switch while retaining warnings and unresolved questions', async () => {
+    const first: AiExplanationViewModel = { kind:'SUCCESS',requestId:'first',task:'CHART_SYNTHESIS',status:'SUCCESS',...successfulOutcome,conclusion:'First paragraph.\n\nComplete detail.',supportingEvidence:[],challengingEvidence:[],unresolvedQuestions:['Question retained'],warnings:['Warning retained'],triggeredRuleIds:[],providerId:'local',providerName:'Local',providerKind:'LOCAL_RULES',routingMode:'LOCAL_ONLY',fallbackUsed:false,selectionReason:'ONLY_ELIGIBLE_PROVIDER',generatedAt:'2026-01-01T00:00:00Z' };
+    vi.mocked(aiModule.runAiExplanation).mockResolvedValueOnce(first).mockResolvedValueOnce({...first,requestId:'second',task:'CAREER_ANALYSIS'});
+    render(<AiExplanationPanel horoscope={horoscope} career={mockCareer} wealth={mockWealth} lifeAnalysis={mockLifeAnalysis} temporalState={mockTemporalState} />);
+    fireEvent.click(screen.getByRole('button',{name:/generate explanation/i}));
+    await screen.findByTestId('ai04-explanation-experience');
+    fireEvent.click(screen.getByRole('button',{name:'Complete'}));
+    fireEvent.click(screen.getByRole('button',{name:'Helpful'}));
+    expect(screen.getByRole('button',{name:'Helpful'})).toBeDisabled();
+    expect(screen.getByText('Question retained')).toBeInTheDocument();
+    expect(screen.getByText('Warning retained')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Career').closest('button')!);
+    expect(screen.queryByTestId('ai04-explanation-experience')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button',{name:/generate explanation/i}));
+    await screen.findByTestId('ai04-explanation-experience');
+    expect(screen.getByRole('button',{name:'Concise'})).toHaveAttribute('aria-pressed','true');
+    expect(screen.getByRole('button',{name:'Helpful'})).not.toBeDisabled();
+    expect(screen.queryByText(/Complete detail/)).not.toBeInTheDocument();
   });
 
   it('resets result when canonical analysis changes', async () => {
@@ -619,6 +640,7 @@ describe('AiExplanationPanel', () => {
 
     await waitFor(() => {
       expect(screen.queryByText('Chart A explanation')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('ai04-explanation-experience')).not.toBeInTheDocument();
     });
   });
 
@@ -830,6 +852,7 @@ describe('AiExplanationPanel', () => {
       screen.queryByText('Stale Chart A explanation that should be ignored')
     ).not.toBeInTheDocument();
     expect(screen.getByText('Current Chart B explanation')).toBeInTheDocument();
+    expect(screen.getAllByTestId('ai04-explanation-experience')).toHaveLength(1);
   });
 
   it('invalidates in-flight request when canonical analysis (analysisId) changes with the same horoscope and asOf', async () => {

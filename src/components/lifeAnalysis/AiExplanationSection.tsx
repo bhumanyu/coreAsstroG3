@@ -2,7 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sparkles, Brain, AlertCircle } from 'lucide-react';
 import type { AiExplanationResult } from '../../ai/browser';
-import { AiExplanationEvidenceList } from '../ai/AiExplanationEvidenceList';
+import { Ai04ExplanationExperience } from '../ai/Ai04ExplanationExperience';
 import { AiExplanationStatusAxes } from '../ai/AiExplanationStatusAxes';
 import { AiExplanationSupportingReasons } from '../ai/AiExplanationSupportingReasons';
 import { enumLabel } from '../../i18n/enumLabels';
@@ -170,16 +170,7 @@ export const AiExplanationSection: React.FC<AiExplanationSectionProps> = ({
         )}
       </div>
 
-      {/* Conclusion Statement */}
-      <div className="bg-ca-bg/70 border border-ca-border rounded-xl p-5 space-y-2">
-        <h3 className="text-xs font-semibold uppercase tracking-wider font-mono-code text-purple-400 flex items-center gap-1.5">
-          <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-          {t('lifeAnalysis.synthesizedInterpretation')}
-        </h3>
-        <p className="text-sm sm:text-base text-ca-text leading-relaxed font-serif-astro">
-          {explanation.conclusion}
-        </p>
-      </div>
+      <Ai04ExplanationExperience key={explanation.requestId} result={explanation} />
 
       {explanation.unresolvedQuestions.length > 0 && (
         <div className="rounded-xl border border-amber-500/20 bg-amber-950/10 p-4 space-y-2">
@@ -211,24 +202,6 @@ export const AiExplanationSection: React.FC<AiExplanationSectionProps> = ({
         <AiExplanationSupportingReasons reasons={explanation.supportingReasons} />
       )}
 
-      {/* Supporting / Challenging Evidence Lists */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {explanation.supportingEvidence.length > 0 && (
-          <AiExplanationEvidenceList
-            title={t('lifeAnalysis.supportingFactors')}
-            items={explanation.supportingEvidence}
-            variant="supporting"
-          />
-        )}
-
-        {explanation.challengingEvidence.length > 0 && (
-          <AiExplanationEvidenceList
-            title={t('lifeAnalysis.challengingFactors')}
-            items={explanation.challengingEvidence}
-            variant="challenging"
-          />
-        )}
-      </div>
     </section>
   );
 };
