@@ -1,4 +1,3 @@
-import { DEFAULT_RULES_VERSION } from '../../core/analysis/analysisContextFactory';
 import type { ExplanationContext } from '../types/explanationContextTypes';
 import { validateAi02Claims, rejectAi02Submission, relationshipTargetId } from '../validation/validateAi02Claims';
 import { buildDomainEvidenceOwners, classifyEvidenceOwnership } from '../context/evidenceOwnership';
@@ -150,10 +149,12 @@ export async function runAiExplanation(
 
   try {
     const enforce = options.claimValidationMode === 'ENFORCE';
-    const explanationOptions = options.explanationContextOptions ?? (enforce ? {
-      ruleVersion: DEFAULT_RULES_VERSION,
-      interpretationPolicyVersion: AI_EXPLANATION_PROMPT_VERSION
-    } : undefined);
+    // The input interpretation DTOs do not record the producing ruleset version.
+    // Require caller-recorded provenance instead of substituting runtime defaults.
+    const explanationOptions = options.explanationContextOptions;
+    if (enforce && (!explanationOptions?.ruleVersion?.trim() || !explanationOptions?.interpretationPolicyVersion?.trim())) {
+      return Object.freeze({ kind: 'ERROR', requestId, task: options.task, status: 'ERROR', message: 'AI-02 requires recorded rule and interpretation policy versions.', providerExecutionOutcome: 'NOT_STARTED', evidenceResolutionOutcome: 'NOT_AVAILABLE', unresolvedEvidenceCount: 0, warnings: Object.freeze([]), claimValidation: Object.freeze({ mode: 'ENFORCE' as const, outcome: 'REJECT' as const, acceptedCount: 0, rejectedCount: 0, diagnostics: rejectAi02Submission('VERSION_PROVENANCE_REQUIRED').diagnostics }) });
+    }
     const explanationContext = explanationOptions ? buildExplanationContext(context, options.task, explanationOptions) : undefined;
     const request = createAiRequest(
       options.task,
@@ -218,7 +219,7 @@ function mapAi02Result(result: AiRoutingResult, context: AiContext, explanation:
     : result.response.content?.trim() ? rejectAi02Submission('UNSUPPORTED_PROSE')
     : validateAi02Claims(result.response.structuredOutput, explanation, task);
   const claimValidation = Object.freeze({ mode: 'ENFORCE' as const, outcome: validation.outcome, acceptedCount: validation.acceptedClaims.length, rejectedCount: validation.rejectedClaims.length, diagnostics: validation.diagnostics });
-  if (validation.outcome === 'REJECT') return Object.freeze({ kind: 'ERROR', requestId: result.requestId, task, status: 'ERROR', message: 'AI claim validation rejected the explanation.', providerExecutionOutcome: 'SUCCESS', evidenceResolutionOutcome: 'ERROR', unresolvedEvidenceCount: 0, warnings: Object.freeze([]), ...getProviderProvenance(result, AI_EXPLANATION_PROMPT_VERSION), claimValidation });
+  if (validation.outcome === 'REJECT') return Object.freeze({ kind: 'ERROR', requestId: result.requestId, task, status: 'ERROR', message: 'AI claim validation rejected the explanation.', providerExecutionOutcome: 'SUCCESS', evidenceResolutionOutcome: 'NOT_AVAILABLE', unresolvedEvidenceCount: 0, warnings: Object.freeze([]), ...getProviderProvenance(result, AI_EXPLANATION_PROMPT_VERSION), claimValidation });
   const supporting = new Set<string>(), challenging = new Set<string>(), ruleIds = new Set<string>();
   const statements = new Set<string>();
   const findings = new Map(explanation.findings.map(f => [f.id as string, f]));
@@ -253,7 +254,7 @@ function mapAi02Result(result: AiRoutingResult, context: AiContext, explanation:
     supportingEvidenceIds: [...supporting], challengingEvidenceIds: [...challenging], triggeredRuleIds: [...ruleIds], unresolvedQuestions: [], warnings: []
   };
   // Only engine statements and validated references cross into the legacy resolver.
-  const mapped = mapRoutingResultToViewModel({ ...result, response: { requestId: result.requestId, format: 'STRUCTURED', structuredOutput: structured, warnings: [] } }, context, task, AI_EXPLANATION_PROMPT_VERSION);
+  const mapped = mapRoutingResultToViewModel({ ...result, response: { requestId: result.requestId, format: 'STRUCTURED', structuredOutput: structured, warnings: [] } }, context, task, AI_EXPLANATION_PROMPT_VERSION, taskAllowsCareerCanonicalIdentity(task) ? new Set(context.career?.canonicalC11?.canonicalEvidenceIds ?? []) : new Set<string>());
   return Object.freeze({ ...mapped, claimValidation });
 }
 

@@ -48,6 +48,7 @@ function createTestOptions(
     domainInterpretations: [career, wealth],
     lifeAnalysis,
     temporalState,
+    ...(overrides.claimValidationMode === 'ENFORCE' ? { explanationContextOptions: { ruleVersion: context.rulesVersion, interpretationPolicyVersion: 'TEST_POLICY' } } : {}),
     ...overrides
   };
 }
@@ -2429,6 +2430,66 @@ describe('A06 — AI execution independence and grounding', () => {
     }
   });
 
+  it('preserves canonical C11 namespace precedence under AI-02 enforcement', async () => {
+    const options = createTestOptions({ task: 'LIFE_ANALYSIS_EXPLANATION', claimValidationMode: 'ENFORCE' });
+    const context = buildProductAiContext(options.horoscope, {
+      domainInterpretations: options.domainInterpretations,
+      lifeAnalysis: options.lifeAnalysis,
+      temporalState: options.temporalState
+    });
+    // canonicalEvidenceIds[0] may be a CHALLENGE-polarity D10 record; select the
+    // first canonical id that resolves as SUPPORTING evidence for this citation.
+    const canonicalId = context.career?.canonicalC11?.canonicalEvidenceIds.find((id) =>
+      context.evidence.some((item) => item.identityKey === id && item.effect === 'SUPPORT')
+    );
+    expect(canonicalId).toBeTruthy();
+    if (!canonicalId) return;
+
+    const candidate = context.evidence.find((item) => item.identityKey === canonicalId);
+    expect(candidate).toBeDefined();
+    if (!candidate) return;
+    expect(candidate.identityKey).toBe(canonicalId);
+    const owner = options.domainInterpretations.find((interpretation) =>
+      interpretation.evidence.some((item) => item.identityKey === canonicalId)
+    );
+    const sourceEvidence = owner?.evidence.find((item) => item.identityKey === canonicalId);
+    expect(owner).toBeDefined();
+    expect(sourceEvidence).toBeDefined();
+    if (!owner || !sourceEvidence) return;
+
+    const collidingOccurrence = Object.freeze({
+      ...sourceEvidence,
+      id: canonicalId,
+      identityKey: `${canonicalId}:occurrence`,
+      statement: 'A legacy occurrence ID collides with the canonical C11 ID.'
+    });
+    const domainInterpretations = options.domainInterpretations.map((interpretation) =>
+      interpretation === owner
+        ? Object.freeze({
+            ...interpretation,
+            evidence: Object.freeze([...interpretation.evidence, collidingOccurrence])
+          })
+        : interpretation
+    );
+    const result = await runAiExplanation({
+      ...options,
+      domainInterpretations,
+      explanationContextOptions: { ...options.explanationContextOptions!, maxSupplementalEvidence: 100000 },
+      router: createStructuredTestRouter({ schemaVersion: 'AI-02-v1', claims: [{ kind: 'FINDING', claimId: 'collision', targetId: `finding:evidence:${encodeURIComponent(canonicalId)}` }] })
+    });
+
+    expect(result.kind).toBe('SUCCESS');
+    if (result.kind === 'SUCCESS') {
+      expect(result.status).toBe('SUCCESS');
+      expect(result.claimValidation?.outcome).toBe('PASS');
+      expect(result.supportingEvidence).toContainEqual(expect.objectContaining({
+        referenceId: canonicalId,
+        referenceNamespace: 'CANONICAL_C11_ID',
+        evidence: expect.objectContaining({ id: candidate.id })
+      }));
+    }
+  });
+
   it('isolates Career and Wealth evidence namespaces for domain tasks', async () => {
     const options = createTestOptions({ task: 'CAREER_ANALYSIS' });
     const context = buildProductAiContext(options.horoscope, {
@@ -3564,6 +3625,16 @@ describe('AI-00 multi-domain scope backward compatibility', () => {
 });
 
 describe('AI-02 enforcement', () => {
+  it('fails closed before routing without recorded version provenance', async () => {
+    const route = vi.fn();
+    const result = await runAiExplanation(createTestOptions({ claimValidationMode: 'ENFORCE', explanationContextOptions: undefined, router: { route } as unknown as AiRouter }));
+    expect(route).not.toHaveBeenCalled();
+    expect(result).toMatchObject({ kind: 'ERROR', providerExecutionOutcome: 'NOT_STARTED', evidenceResolutionOutcome: 'NOT_AVAILABLE', claimValidation: { outcome: 'REJECT', diagnostics: [{ reason: 'VERSION_PROVENANCE_REQUIRED' }] } });
+  });
+  it('rejects an empty protocol submission without attempting evidence resolution', async () => {
+    const result = await runAiExplanation(createTestOptions({ claimValidationMode: 'ENFORCE', router: createStructuredTestRouter({ schemaVersion: 'AI-02-v1', claims: [] }) }));
+    expect(result).toMatchObject({ kind: 'ERROR', evidenceResolutionOutcome: 'NOT_AVAILABLE', claimValidation: { outcome: 'REJECT', diagnostics: [{ reason: 'INSUFFICIENT_CLAIMS' }] } });
+  });
   it('enforces default local claims end-to-end', async () => {
     const result = await runAiExplanation(createTestOptions({ claimValidationMode: 'ENFORCE' }));
     expect(result.kind).toBe('SUCCESS');
@@ -3574,6 +3645,7 @@ describe('AI-02 enforcement', () => {
     const result = await runAiExplanation(createTestOptions({ claimValidationMode: 'ENFORCE', router: createStructuredTestRouter({ status: 'SUCCESS', conclusion: 'unvalidated', supportingEvidenceIds: [], challengingEvidenceIds: [], unresolvedQuestions: [], warnings: [] }) }));
     expect(result.kind).toBe('ERROR');
     expect(result.claimValidation?.diagnostics).toContainEqual({ reason: 'PROVIDER_PROTOCOL_UNSUPPORTED' });
+    expect(result.evidenceResolutionOutcome).toBe('NOT_AVAILABLE');
   });
   it('accepts valid claims partially without rendering rejected claims', async () => {
     const result = await runAiExplanation(createTestOptions({ claimValidationMode: 'ENFORCE', router: createStructuredTestRouter({ schemaVersion: 'AI-02-v1', claims: [{ kind: 'CANONICAL', claimId: 'a', targetId: 'conclusion:LIFE_ANALYSIS' }, { kind: 'FINDING', claimId: 'b', targetId: 'invented' }] }) }));

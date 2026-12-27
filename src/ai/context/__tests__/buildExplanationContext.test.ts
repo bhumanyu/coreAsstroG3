@@ -149,6 +149,20 @@ describe('AI-01 Vaishali explanation context', () => {
     expect(truncated.diagnostics.some(d => d.code === 'RULE_LINK_UNRESOLVED' && d.ruleId === unownedRule)).toBe(false);
     expect(truncated.diagnostics.some(d => d.code === 'RULE_EVIDENCE_NOT_SELECTED' && d.ruleId === absentRule)).toBe(false);
   });
+  it('never authorizes selected-period RULE references as evidence', () => {
+    const { context, options } = golden();
+    const evidenceId = 'TEST_PERIOD_RULE_REFERENCE';
+    const evidence = { id: evidenceId, source: 'CAREER' as const, effect: 'SUPPORT' as const, strength: 'STRONG' as const, statement: 'Test occurrence', priority: 'PRIMARY' as const };
+    // Isolate the projection boundary with only the selected-period fields it consumes.
+    const selectedPeriod = { evidence: [{ stage: 'CAREER', evidenceId, referenceKind: 'RULE', classification: 'SUPPORTING' }], availableEvidence: [evidence] } as NonNullable<typeof context.selectedPeriod>;
+    const input = { ...context, evidence: [evidence], selectedPeriod };
+    const result = buildExplanationContext(input, 'SELECTED_PERIOD_ANALYSIS', options);
+    expect(result.findings).toContainEqual(expect.objectContaining({ kind: 'EVIDENCE', evidence: expect.objectContaining({ id: evidenceId }) }));
+    expect(result.selectedPeriodReferences).toEqual([]);
+    expect(result.relationships.some(e => e.evidenceId === evidenceId)).toBe(false);
+    const valid = buildExplanationContext({ ...input, selectedPeriod: { ...selectedPeriod, evidence: [{ stage: 'CAREER', evidenceId, referenceKind: 'EVIDENCE', classification: 'SUPPORTING' }] } }, 'SELECTED_PERIOD_ANALYSIS', options);
+    expect(valid.selectedPeriodReferences).toEqual([{ evidenceId, effect: 'SUPPORT' }]);
+  });
   it('deep-freezes result and adds it only to opted-in requests', () => {
     const { context, options } = golden();
     const result = buildExplanationContext(context, 'CAREER_ANALYSIS', options);

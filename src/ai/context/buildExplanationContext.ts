@@ -152,7 +152,7 @@ export function buildExplanationContext(context: AiContext, task: AiTask, option
     let effect = item.effect;
     if (task === 'SELECTED_PERIOD_ANALYSIS') {
       const refs = selected?.evidence.filter(r => r.evidenceId === item.id || (!!item.identityKey && r.identityKey === item.identityKey)) ?? [];
-      if (refs.length !== 1) continue;
+      if (refs.length !== 1 || refs[0].referenceKind === 'RULE' || !refs[0].evidenceId) continue;
       const polarity = refs[0].classification ?? refs[0].polarity;
       effect = polarity === 'SUPPORTING' ? 'SUPPORT' : polarity === 'CHALLENGING' ? 'CHALLENGE' : 'UNKNOWN';
     }
@@ -202,7 +202,7 @@ export function buildExplanationContext(context: AiContext, task: AiTask, option
   const selectedPeriodReferences = selected ? findings.flatMap(f => {
     if (f.kind !== 'EVIDENCE') return [];
     const refs = selected.evidence.filter(r => r.evidenceId === f.evidence.id || (!!f.evidence.identityKey && r.identityKey === f.evidence.identityKey));
-    if (refs.length !== 1) return [];
+    if (refs.length !== 1 || refs[0].referenceKind === 'RULE' || !refs[0].evidenceId) return [];
     const polarity = refs[0].classification ?? refs[0].polarity;
     if (polarity !== 'SUPPORTING' && polarity !== 'CHALLENGING' && polarity !== 'NEUTRAL') return [];
     return [{ evidenceId: f.evidence.id, effect: polarity === 'SUPPORTING' ? 'SUPPORT' as const : polarity === 'CHALLENGING' ? 'CHALLENGE' as const : 'NEUTRAL' as const }];

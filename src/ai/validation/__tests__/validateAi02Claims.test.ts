@@ -62,6 +62,9 @@ describe('AI-02 reference-only claim validator', () => {
     expect(validate([claim('FINDING',evidence.id)],selected).diagnostics[0].reason).toBe('SELECTED_PERIOD_REFERENCE_REQUIRED');
     const period: ExplanationContext = {...selected,selectedPeriodReferences:[{evidenceId:'e1',effect:'CHALLENGE'}]};
     expect(validate([claim('FINDING',evidence.id)],period).outcome).toBe('PASS');
+    const neutral: ExplanationContext = {...selected,selectedPeriodReferences:[{evidenceId:'e1',effect:'NEUTRAL'}]};
+    expect(validate([claim('FINDING',evidence.id)],neutral)).toMatchObject({outcome:'REJECT',diagnostics:[{claimIndex:0,reason:'POLARITY_MISMATCH'}]});
+    expect(validate([claim('RULE','R1')],neutral).outcome).toBe('REJECT');
     expect(validate([claim('RELATIONSHIP',relationshipTargetId(edge))],period).diagnostics[0].reason).toBe('POLARITY_MISMATCH');
   });
   it('rejects unsupported protocol, additional envelope fields and size limits', () => {
@@ -73,6 +76,10 @@ describe('AI-02 reference-only claim validator', () => {
   it('selects local relationship claims, evidence fallback and an empty submission when insufficient', () => {
     expect(buildLocalAi02Claims(context).claims.map(c=>c.kind)).toEqual(['RELATIONSHIP']);
     expect(buildLocalAi02Claims({...context,relationships:[]}).claims.map(c=>c.kind)).toEqual(['FINDING']);
-    expect(buildLocalAi02Claims({...context,relationships:[],findings:[],rules:[]}).claims).toEqual([]);
+    const insufficient = {...context,relationships:[],findings:[],rules:[]};
+    const empty = buildLocalAi02Claims(insufficient);
+    expect(empty.claims).toEqual([]);
+    expect(validateAi02Claims(empty,insufficient,insufficient.task)).toMatchObject({outcome:'REJECT',diagnostics:[{reason:'INSUFFICIENT_CLAIMS'}]});
+    expect(validate([])).toMatchObject({outcome:'REJECT',acceptedClaims:[],diagnostics:[{reason:'INSUFFICIENT_CLAIMS'}]});
   });
 });
