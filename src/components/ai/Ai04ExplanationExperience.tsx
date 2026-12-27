@@ -22,6 +22,7 @@ export const Ai04ExplanationExperience: React.FC<Ai04ExplanationExperienceProps>
   const [rating, setRating] = useState<Ai04FeedbackRating | null>(null);
   const submitted = useRef(false);
   const submitting = useRef(false);
+  const [submittingState, setSubmittingState] = useState(false);
   const [feedbackFailed, setFeedbackFailed] = useState(false);
   const evidenceId = React.useId();
   const titleId = React.useId();
@@ -29,19 +30,21 @@ export const Ai04ExplanationExperience: React.FC<Ai04ExplanationExperienceProps>
   const q = evaluateAi04Result(result);
   const count = q.supportingEvidenceCount + q.challengingEvidenceCount;
   const badge = !q.grounded ? 'ai04.ungrounded' : q.claimValidationOutcome === 'PARTIAL' ? 'ai04.partiallyValidated' : q.claimValidationOutcome === 'PASS' ? 'ai04.validated' : 'ai04.evidenceGrounded';
-  const submit = (value: Ai04FeedbackRating) => {
+  const submit = async (value: Ai04FeedbackRating) => {
     if (!feedbackSink || submitted.current || submitting.current) return;
     submitting.current = true;
+    setSubmittingState(true);
     setFeedbackFailed(false);
-    // Acknowledge only a successful synchronous host callback; no client persistence.
+    // Acknowledge only a successful host callback; no client persistence.
     try {
-      feedbackSink(createAi04FeedbackEvent(result, value));
+      await feedbackSink(createAi04FeedbackEvent(result, value));
       submitted.current = true;
       setRating(value);
     } catch {
       setFeedbackFailed(true);
     } finally {
       submitting.current = false;
+      setSubmittingState(false);
     }
   };
   return (
@@ -88,8 +91,8 @@ export const Ai04ExplanationExperience: React.FC<Ai04ExplanationExperienceProps>
       {result.kind === 'SUCCESS' && feedbackSink && (
         <div role="group" aria-label={t('ai04.feedback')} className="flex flex-wrap items-center gap-2">
           <span className="text-xs text-ca-text-muted">{t('ai04.feedback')}</span>
-          <button type="button" disabled={rating !== null} aria-pressed={rating === 'HELPFUL'} onClick={() => submit('HELPFUL')} className="rounded-lg border border-ca-border px-3 py-1 text-xs text-ca-text">{t('ai04.helpful')}</button>
-          <button type="button" disabled={rating !== null} aria-pressed={rating === 'NOT_HELPFUL'} onClick={() => submit('NOT_HELPFUL')} className="rounded-lg border border-ca-border px-3 py-1 text-xs text-ca-text">{t('ai04.notHelpful')}</button>
+          <button type="button" disabled={rating !== null || submittingState} aria-pressed={rating === 'HELPFUL'} onClick={() => submit('HELPFUL')} className="rounded-lg border border-ca-border px-3 py-1 text-xs text-ca-text">{t('ai04.helpful')}</button>
+          <button type="button" disabled={rating !== null || submittingState} aria-pressed={rating === 'NOT_HELPFUL'} onClick={() => submit('NOT_HELPFUL')} className="rounded-lg border border-ca-border px-3 py-1 text-xs text-ca-text">{t('ai04.notHelpful')}</button>
           {rating !== null && <span role="status" className="text-xs text-ca-text-muted">{t('ai04.feedbackThanks')}</span>}
           {feedbackFailed && <span role="alert" className="text-xs text-amber-300">{t('ai04.feedbackFailed')}</span>}
         </div>

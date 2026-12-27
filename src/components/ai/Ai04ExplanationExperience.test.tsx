@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe,it,expect,vi } from 'vitest';
-import { render,screen,fireEvent,within } from '@testing-library/react';
+import { render,screen,fireEvent,within,act } from '@testing-library/react';
 import { Ai04ExplanationExperience } from './Ai04ExplanationExperience';
 import type { AiExplanationViewModel } from '../../ai/product/aiExplanationTypes';
 import '../../i18n/i18n';
@@ -40,7 +40,7 @@ describe('Ai04ExplanationExperience',()=>{
     expect(screen.queryByRole('button',{name:'Not helpful'})).not.toBeInTheDocument();
     expect(screen.queryByText('Thank you for your feedback.')).not.toBeInTheDocument();
   });
-  it('allows retry after a throwing sink without acknowledging failure',()=>{
+  it('allows retry after a throwing sink without acknowledging failure',async()=>{
     const sink=vi.fn().mockImplementationOnce(()=>{throw new Error('sink failure');});
     render(<Ai04ExplanationExperience result={result} feedbackSink={sink}/>);
     fireEvent.click(screen.getByRole('button',{name:'Helpful'}));
@@ -50,9 +50,44 @@ describe('Ai04ExplanationExperience',()=>{
     expect(screen.getByRole('alert')).toHaveTextContent('Feedback could not be submitted. Please try again.');
     fireEvent.click(screen.getByRole('button',{name:'Not helpful'}));
     expect(sink).toHaveBeenCalledTimes(2);
-    expect(screen.getByText('Thank you for your feedback.')).toBeInTheDocument();
+    expect(await screen.findByText('Thank you for your feedback.')).toBeInTheDocument();
     expect(screen.getByRole('button',{name:'Helpful'})).toBeDisabled();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+  it('shows failure alert and re-enables buttons when sink rejects',async()=>{
+    const sink=vi.fn().mockRejectedValue(new Error('sink failure'));
+    render(<Ai04ExplanationExperience result={result} feedbackSink={sink}/>);
+    fireEvent.click(screen.getByRole('button',{name:'Helpful'}));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Feedback could not be submitted. Please try again.');
+    expect(screen.queryByText('Thank you for your feedback.')).not.toBeInTheDocument();
+    expect(screen.getByRole('button',{name:'Helpful'})).not.toBeDisabled();
+    expect(screen.getByRole('button',{name:'Not helpful'})).not.toBeDisabled();
+    fireEvent.click(screen.getByRole('button',{name:'Helpful'}));
+    expect(sink).toHaveBeenCalledTimes(2);
+  });
+  it('disables feedback buttons while an async submission is pending',async()=>{
+    let resolve!:()=>void;
+    const sink=vi.fn().mockImplementation(()=>new Promise<void>(r=>{resolve=r;}));
+    render(<Ai04ExplanationExperience result={result} feedbackSink={sink}/>);
+    fireEvent.click(screen.getByRole('button',{name:'Helpful'}));
+    expect(screen.getByRole('button',{name:'Helpful'})).toBeDisabled();
+    expect(screen.getByRole('button',{name:'Not helpful'})).toBeDisabled();
+    expect(screen.queryByText('Thank you for your feedback.')).not.toBeInTheDocument();
+    await act(async()=>{resolve();});
+    expect(screen.getByText('Thank you for your feedback.')).toBeInTheDocument();
+    expect(screen.getByRole('button',{name:'Helpful'})).toBeDisabled();
+  });
+  it('shows thanks only after an async sink resolves',async()=>{
+    let resolve!:()=>void;
+    const sink=vi.fn().mockImplementation(()=>new Promise<void>(r=>{resolve=r;}));
+    render(<Ai04ExplanationExperience result={result} feedbackSink={sink}/>);
+    fireEvent.click(screen.getByRole('button',{name:'Not helpful'}));
+    expect(screen.queryByText('Thank you for your feedback.')).not.toBeInTheDocument();
+    expect(screen.getByRole('button',{name:'Not helpful'})).toBeDisabled();
+    await act(async()=>{resolve();});
+    expect(await screen.findByText('Thank you for your feedback.')).toBeInTheDocument();
+    expect(sink).toHaveBeenCalledTimes(1);
+    expect(sink.mock.calls[0][0].rating).toBe('NOT_HELPFUL');
   });
   it('uses unique evidence disclosure IDs and renders original evidence',()=>{
     render(<><Ai04ExplanationExperience result={result}/><Ai04ExplanationExperience result={result}/></>);

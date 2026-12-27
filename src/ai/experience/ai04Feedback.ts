@@ -14,7 +14,7 @@ export interface Ai04FeedbackEvent {
   readonly grounded: boolean;
   readonly claimValidationOutcome: Ai04QualityReport['claimValidationOutcome'];
 }
-export type Ai04FeedbackSink = (event: Ai04FeedbackEvent) => void;
+export type Ai04FeedbackSink = (event: Ai04FeedbackEvent) => void | Promise<void>;
 export function createAi04FeedbackEvent(result: AiExplanationResult, rating: Ai04FeedbackRating): Ai04FeedbackEvent {
   const quality = evaluateAi04Result(result);
   return Object.freeze({ version: AI04_PRESENTATION_VERSION, rating, task: result.task, providerKind: result.providerKind ?? 'UNKNOWN', displayOutcome: quality.displayOutcome, grounded: quality.grounded, claimValidationOutcome: quality.claimValidationOutcome });
