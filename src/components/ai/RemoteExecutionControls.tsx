@@ -13,7 +13,7 @@ export function RemoteExecutionControls({mode,setMode,consent,setConsent,loading
   const [tenant,setTenant]=useState('');
   if(!remote.configured)return null;
   const session=remote.session;
-  const available=!!session?.capabilities.remoteEnabled&&session.capabilities.canCreate&&session.capabilities.canExplain;
+  const available=!!session?.capabilities.terms&&session.capabilities.remoteEnabled&&session.capabilities.canCreate&&session.capabilities.canExplain;
   return <section className="mt-5 rounded-xl border border-ca-border p-3 space-y-3" aria-label={t('ai05g.mode')}>
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div role="group" aria-label={t('ai05g.mode')} className="flex flex-wrap gap-2">
@@ -33,11 +33,15 @@ export function RemoteExecutionControls({mode,setMode,consent,setConsent,loading
           <button type="button" disabled={!isTenant(tenant)||remote.busy} onClick={()=>void remote.signIn(tenant)} className="rounded-lg bg-ca-primary px-3 py-2 text-sm text-white disabled:opacity-50">
             {t(remote.busy?'ai05g.signingIn':'ai05g.signIn')}</button>
         </div>
-        {remote.error&&<p role="alert" className="text-xs text-rose-400">{t('ai05g.signInError')}</p>}
+        {remote.error&&<p role="alert" className="text-xs text-rose-400">{t(remote.error==='FORBIDDEN'?'ai05g.accessDenied':remote.error==='EXPIRED'?'ai05g.sessionExpired':remote.error==='IDENTITY_UNAVAILABLE'?'ai05g.serviceUnavailable':'ai05g.signInError')}</p>}
       </div>:<>
         <p className="text-xs text-ca-text-muted">{t('ai05g.signedIn',{tenant:session.tenantId})}</p>
-        {!available&&<p role="status" className="text-xs text-amber-300">{t('ai05g.disabled')}</p>}
+        <p className="text-xs text-ca-text-muted">{t('ai05g.sessionUntil',{time:new Date(session.expiresAtMs).toLocaleTimeString()})}</p>
+        {!available&&<p role="status" className="text-xs text-amber-300">{t(!session.capabilities.remoteEnabled?'ai05g.disabled':!session.capabilities.terms?'ai05g.serviceUnavailable':'ai05g.scopeMissing')}</p>}
         {!taskSupported&&<p role="status" className="text-xs text-amber-300">{t('ai05g.unsupported')}</p>}
+        {available&&session.capabilities.terms&&<p className="text-xs text-ca-text-muted">
+          {t('ai05g.reservation',{model:session.capabilities.terms.model,amount:(session.capabilities.terms.reservationMicrousd/1e6).toFixed(6)})}
+        </p>}
         {available&&<label className="flex gap-2 items-start text-xs leading-relaxed text-ca-text-muted">
           <input type="checkbox" checked={consent} disabled={loading} onChange={e=>setConsent(e.target.checked)} className="mt-0.5 accent-indigo-500"/>
           <span>{t('ai05g.consent')}</span>
@@ -52,7 +56,7 @@ export function RemoteExecutionControls({mode,setMode,consent,setConsent,loading
         <button type="button" disabled={loading} onClick={onRefresh} className="text-xs text-ca-primary">{t('ai05g.refresh')}</button>
       </>}
       {loading&&<button type="button" onClick={cancel} className="rounded-lg border border-ca-border px-3 py-2 text-sm text-ca-text">{t('ai05g.cancel')}</button>}
-      {error&&<p role="alert" className="text-xs text-rose-400">{t('ai05g.errors.'+error,{defaultValue:t('ai05g.errors.FAILED')})}</p>}
+      {error&&<p role="alert" className="text-xs text-rose-400">{t(error==='TERMS_CHANGED'?'ai05g.termsChanged':'ai05g.errors.'+error,{defaultValue:t('ai05g.errors.FAILED')})}</p>}
       {provenance&&<details className="text-xs text-ca-text-muted break-all">
         <summary>{t('ai05g.provenance')}</summary>
         <dl className="mt-2 space-y-1">

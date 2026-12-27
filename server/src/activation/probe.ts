@@ -1,6 +1,8 @@
 import {createApplicationClient,RemoteApiError,isTenant,readBoundedJson} from '../../../src/ai/application/remoteClient';
 import {APPLICATION_CONSENT_VERSION} from '../../../src/ai/application/applicationContract';
 import {AyanamsaType} from '../../../src/types';
+import {AI05F_MODEL,AI05F_PRICING_VERSION} from '../ai/providerContract';
+import {firstLive,type LiveApproval} from './firstLive';
 import type {MembershipTarget} from './membership';
 
 export function exactOrigin(value:string|undefined){
@@ -9,7 +11,7 @@ export function exactOrigin(value:string|undefined){
     throw new Error('Invalid API or web origin');
   return u.origin;
 }
-export async function checkApi(api:string,web:string,token:string,t:MembershipTarget,other:string,chart:boolean,fetcher:typeof fetch=fetch){
+export async function checkApi(api:string,web:string,token:string,t:MembershipTarget,other:string,chart:boolean,fetcher:typeof fetch=fetch,live?:LiveApproval){
   const apiOrigin=exactOrigin(api),origin=exactOrigin(web);
   if(!isTenant(other)||other===t.tenantId)throw new Error('Distinct nonmember tenant required');
   const transport:typeof fetch=async(input,init)=>{
@@ -36,6 +38,13 @@ export async function checkApi(api:string,web:string,token:string,t:MembershipTa
   try{await client(other).me();}catch(e){denied=e instanceof RemoteApiError&&e.status===403&&e.code==='FORBIDDEN';}
   if(!denied)throw new Error('Tenant isolation');
   const caps=await a.capabilities(),before=await a.usage();
+  if(live){
+    if(!caps.remoteEnabled||!caps.canCreate||!caps.canExplain||before.halted)throw new Error('Flags, scopes or halt');
+    if(caps.terms?.model!==AI05F_MODEL||caps.terms.pricingVersion!==AI05F_PRICING_VERSION||
+      caps.terms.buildRevision!==live.revision||caps.terms.reservationMicrousd!==live.reservation)
+      throw new Error('Remote activation mismatch');
+    return firstLive(a,before,live);
+  }
   if(caps.remoteEnabled||!caps.canCreate||!caps.canExplain||before.halted)throw new Error('Flags, scopes or halt');
   // Invalid body cannot dispatch a generation, even if the switch changes mid-probe.
   const off=await transport(apiOrigin+'/v1/ai/explanations',{method:'POST',body:'{}',signal:AbortSignal.timeout(10000),

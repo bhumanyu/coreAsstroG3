@@ -33,6 +33,23 @@ describe('AI-05G OAuth PKCE callback',()=>{
       expect(fetcher).toHaveBeenCalledTimes(1);
     }finally{vi.unstubAllGlobals();}
   });
+  it('binds the callback to the requested audience and API',async()=>{
+    vi.stubGlobal('crypto',webcrypto);
+    try{
+      const cfg={...config,audience:'https://api.example.org'};
+      for(const change of [{audience:'other'},{apiOrigin:'https://other.example.org'}]){
+        const h=host();
+        const url=new URL(await beginAuthorization(cfg,'tenant-a',h));
+        expect(url.searchParams.get('audience')).toBe(cfg.audience);
+        expect(url.searchParams.has('resource')).toBe(false);
+        h.location.href=config.redirectUri+'?code=one&state='+url.searchParams.get('state');
+        const exchange=vi.fn<typeof fetch>();
+        await expect(completeAuthorization({...cfg,...change},h,exchange)).rejects.toMatchObject({code:'UNAUTHENTICATED'});
+        expect(exchange).not.toHaveBeenCalled();
+        expect(h.values.size).toBe(0);
+      }
+    }finally{vi.unstubAllGlobals();}
+  });
   it('rejects wrong state before exchange and consumes pending transaction',async()=>{
     vi.stubGlobal('crypto',webcrypto);
     try{
