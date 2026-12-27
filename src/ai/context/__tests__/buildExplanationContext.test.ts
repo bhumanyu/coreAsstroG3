@@ -112,13 +112,18 @@ describe('AI-01 Vaishali explanation context', () => {
     if (!domain) throw new Error('Expected golden career interpretation');
     const selectedRule = 'TEST_RULE_WITH_EVIDENCE';
     const absentRule = 'TEST_RULE_WITHOUT_EVIDENCE';
+    const unownedRule = 'TEST_RULE_OWNER_MISSING';
     const evidenceId = 'TEST_CAREER_RULE_OCCURRENCE';
-    // Controlled derivative of the golden context: one explicitly owned supplemental occurrence.
+    const unownedEvidenceId = 'TEST_CAREER_UNOWNED_OCCURRENCE';
+    // Controlled derivative of the golden context: one owned supplemental occurrence and one unowned primary occurrence.
     const input = {
       ...context,
-      career: { ...career, canonicalC11: { ...career.canonicalC11, canonicalRuleIds: [selectedRule, absentRule] } },
+      career: { ...career, canonicalC11: { ...career.canonicalC11, canonicalRuleIds: [selectedRule, absentRule, unownedRule] } },
       domainInterpretations: [{ ...domain, evidenceOccurrenceIds: [evidenceId] }],
-      evidence: [{ id: evidenceId, source: 'CAREER' as const, effect: 'SUPPORT' as const, strength: 'STRONG' as const, statement: 'Test evidence', ruleId: selectedRule, priority: 'SECONDARY' as const }]
+      evidence: [
+        { id: evidenceId, source: 'CAREER' as const, effect: 'SUPPORT' as const, strength: 'STRONG' as const, statement: 'Test evidence', ruleId: selectedRule, priority: 'SECONDARY' as const },
+        { id: unownedEvidenceId, source: 'CAREER' as const, effect: 'SUPPORT' as const, strength: 'STRONG' as const, statement: 'Unowned test evidence', ruleId: unownedRule, priority: 'PRIMARY' as const }
+      ]
     };
     const retained = buildExplanationContext(input, 'CAREER_ANALYSIS', { ...options, maxSupplementalEvidence: 1 });
     expect(retained.rules).toContainEqual({ ruleId: selectedRule, findingIds: [`finding:evidence:${encodeURIComponent(evidenceId)}`] });
@@ -126,9 +131,22 @@ describe('AI-01 Vaishali explanation context', () => {
     const truncated = buildExplanationContext(input, 'CAREER_ANALYSIS', { ...options, maxSupplementalEvidence: 0 });
     expect(truncated.rules).toHaveLength(0);
     expect(truncated.diagnostics).toContainEqual(expect.objectContaining({ code: 'SUPPLEMENTAL_EVIDENCE_TRUNCATED', evidenceId }));
-    expect(truncated.diagnostics).toContainEqual(expect.objectContaining({ code: 'RULE_EVIDENCE_NOT_SELECTED', ruleId: selectedRule }));
+    expect(truncated.diagnostics).toContainEqual(expect.objectContaining({ code: 'OWNER_MISSING', evidenceId: unownedEvidenceId }));
+    expect(truncated.diagnostics).toContainEqual(expect.objectContaining({
+      code: 'RULE_EVIDENCE_NOT_SELECTED',
+      ruleId: selectedRule,
+      exclusionReasons: ['SUPPLEMENTAL_EVIDENCE_TRUNCATED'],
+      relatedEvidenceIds: [evidenceId]
+    }));
+    expect(truncated.diagnostics).toContainEqual(expect.objectContaining({
+      code: 'RULE_EVIDENCE_NOT_SELECTED',
+      ruleId: unownedRule,
+      exclusionReasons: ['OWNER_MISSING'],
+      relatedEvidenceIds: [unownedEvidenceId]
+    }));
     expect(truncated.diagnostics).toContainEqual(expect.objectContaining({ code: 'RULE_LINK_UNRESOLVED', ruleId: absentRule }));
     expect(truncated.diagnostics.some(d => d.code === 'RULE_LINK_UNRESOLVED' && d.ruleId === selectedRule)).toBe(false);
+    expect(truncated.diagnostics.some(d => d.code === 'RULE_LINK_UNRESOLVED' && d.ruleId === unownedRule)).toBe(false);
     expect(truncated.diagnostics.some(d => d.code === 'RULE_EVIDENCE_NOT_SELECTED' && d.ruleId === absentRule)).toBe(false);
   });
   it('deep-freezes result and adds it only to opted-in requests', () => {

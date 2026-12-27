@@ -96,16 +96,26 @@ export function buildExplanationContext(context: AiContext, task: AiTask, option
     group.push(item); groups.set(item.id, group);
   }
   const accepted: { item: AiEvidence; owner: ExplanationOwner; primary: boolean }[] = [];
+  const evidenceExclusions = new Map<string, Set<ExplanationDiagnostic['code']>>();
+  const recordEvidenceExclusion = (evidenceId: string, code: ExplanationDiagnostic['code']) => {
+    const codes = evidenceExclusions.get(evidenceId) ?? new Set<ExplanationDiagnostic['code']>();
+    codes.add(code);
+    evidenceExclusions.set(evidenceId, codes);
+  };
   for (const [id, group] of [...groups].sort(([a],[b]) => compare(a,b))) {
     const item = group[0];
     if (group.some(other => JSON.stringify(other) !== JSON.stringify(item))) {
-      diagnostics.push({ code: 'DUPLICATE_EVIDENCE_CONFLICT', evidenceId: id }); continue;
+      diagnostics.push({ code: 'DUPLICATE_EVIDENCE_CONFLICT', evidenceId: id });
+      recordEvidenceExclusion(id, 'DUPLICATE_EVIDENCE_CONFLICT');
+      continue;
     }
     const itemOwners = new Set<string>();
     for (const key of [item.id, item.identityKey]) if (key) for (const owner of owners.get(key) ?? []) itemOwners.add(owner);
     const classification = classifyEvidenceOwnership(itemOwners, task);
     if (!classification.allowedOwners) {
-      diagnostics.push({ code: classification.failureReason, evidenceId: id }); continue;
+      diagnostics.push({ code: classification.failureReason, evidenceId: id });
+      recordEvidenceExclusion(id, classification.failureReason);
+      continue;
     }
     const owner = classification.allowedOwners[0];
     accepted.push({ item, owner, primary: item.priority === 'PRIMARY' });
@@ -117,7 +127,9 @@ export function buildExplanationContext(context: AiContext, task: AiTask, option
   let supplemental = 0;
   for (const { item, owner, primary } of accepted) {
     if (!primary && supplemental++ >= limit) {
-      diagnostics.push({ code: 'SUPPLEMENTAL_EVIDENCE_TRUNCATED', evidenceId: item.id }); continue;
+      diagnostics.push({ code: 'SUPPLEMENTAL_EVIDENCE_TRUNCATED', evidenceId: item.id });
+      recordEvidenceExclusion(item.id, 'SUPPLEMENTAL_EVIDENCE_TRUNCATED');
+      continue;
     }
     const id = `finding:evidence:${encodeURIComponent(item.id)}` as const;
     findings.push({ id, kind: 'EVIDENCE', owner, evidence: clone(item) });
@@ -161,9 +173,31 @@ export function buildExplanationContext(context: AiContext, task: AiTask, option
   const inputRuleIds = new Set(context.evidence.map(item => item.ruleId));
   for (const ruleId of [...new Set(canonicalRuleIds)].sort(compare)) {
     if (ruleLinks.has(ruleId)) continue;
-    diagnostics.push(inputRuleIds.has(ruleId)
-      ? { code: 'RULE_EVIDENCE_NOT_SELECTED', ruleId, detail: 'Canonical rule has evidence in the input context, but no matching evidence finding was retained.' }
-      : { code: 'RULE_LINK_UNRESOLVED', ruleId, detail: 'Canonical rule has no explicit rule-bearing evidence in the input context.' });
+    if (!inputRuleIds.has(ruleId)) {
+      diagnostics.push({ code: 'RULE_LINK_UNRESOLVED', ruleId, detail: 'Canonical rule has no explicit rule-bearing evidence in the input context.' });
+      continue;
+    }
+    const ruleEvidence = context.evidence.filter(item => item.ruleId === ruleId);
+    const relatedEvidenceIds = [...new Set(ruleEvidence.map(item => item.id))].sort(compare);
+    const exclusionReasons = new Set<ExplanationDiagnostic['code']>();
+    const undiagnosedEvidenceIds = new Set<string>();
+    for (const item of ruleEvidence) {
+      const codes = evidenceExclusions.get(item.id);
+      if (!codes?.size) {
+        undiagnosedEvidenceIds.add(item.id);
+        continue;
+      }
+      for (const code of codes) exclusionReasons.add(code);
+    }
+    const exclusionReasonList = [...exclusionReasons].sort(compare);
+    const missingDiagnosticIds = [...undiagnosedEvidenceIds].sort(compare);
+    diagnostics.push({
+      code: 'RULE_EVIDENCE_NOT_SELECTED',
+      ruleId,
+      ...(exclusionReasonList.length ? { exclusionReasons: exclusionReasonList } : {}),
+      relatedEvidenceIds,
+      detail: `Canonical rule has evidence in the input context, but no matching evidence finding was retained.${missingDiagnosticIds.length ? ` Missing exclusion diagnostic for evidence: ${missingDiagnosticIds.join(', ')}.` : ''}`
+    });
   }
   return deepFreeze({ schemaVersion: EXPLANATION_CONTEXT_VERSION, task, ruleVersion: options.ruleVersion, interpretationPolicyVersion: options.interpretationPolicyVersion, canonicalConclusion: conclusion, constraints: { authoritative: true, allowProviderAddedFindings: false, allowProviderAddedRelationships: false, allowPredictionsOrRecommendations: false }, rules, findings, relationships, diagnostics });
 }
