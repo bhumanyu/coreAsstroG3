@@ -14,6 +14,7 @@ export type AiTask =
 
 export interface AiRequest {
   readonly explanationContext?: ExplanationContext;
+  readonly claimProtocol?: 'AI-02-v1';
   readonly requestId: string;
   readonly schemaVersion: AiContextSchemaVersion;
   readonly task: AiTask;

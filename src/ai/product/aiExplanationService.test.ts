@@ -3562,3 +3562,31 @@ describe('AI-00 multi-domain scope backward compatibility', () => {
     }
   );
 });
+
+describe('AI-02 enforcement', () => {
+  it('enforces default local claims end-to-end', async () => {
+    const result = await runAiExplanation(createTestOptions({ claimValidationMode: 'ENFORCE' }));
+    expect(result.kind).toBe('SUCCESS');
+    expect(result.claimValidation?.outcome).toBe('PASS');
+    expect(result.claimValidation?.acceptedCount).toBeGreaterThan(0);
+  });
+  it('rejects legacy structured output in ENFORCE', async () => {
+    const result = await runAiExplanation(createTestOptions({ claimValidationMode: 'ENFORCE', router: createStructuredTestRouter({ status: 'SUCCESS', conclusion: 'unvalidated', supportingEvidenceIds: [], challengingEvidenceIds: [], unresolvedQuestions: [], warnings: [] }) }));
+    expect(result.kind).toBe('ERROR');
+    expect(result.claimValidation?.diagnostics).toContainEqual({ reason: 'PROVIDER_PROTOCOL_UNSUPPORTED' });
+  });
+  it('accepts valid claims partially without rendering rejected claims', async () => {
+    const result = await runAiExplanation(createTestOptions({ claimValidationMode: 'ENFORCE', router: createStructuredTestRouter({ schemaVersion: 'AI-02-v1', claims: [{ kind: 'CANONICAL', claimId: 'a', targetId: 'conclusion:LIFE_ANALYSIS' }, { kind: 'FINDING', claimId: 'b', targetId: 'invented' }] }) }));
+    expect(result.kind).toBe('SUCCESS');
+    expect(result.status).toBe('PARTIAL');
+    expect(result.claimValidation).toMatchObject({ outcome: 'PARTIAL', acceptedCount: 1, rejectedCount: 1 });
+    if (result.kind === 'SUCCESS') expect(result.conclusion).not.toContain('invented');
+  });
+  it('keeps OFF equivalent to omitted mode except request identity and time', async () => {
+    const options = createTestOptions();
+    const a = await runAiExplanation(options);
+    const b = await runAiExplanation({ ...options, claimValidationMode: 'OFF' });
+    const normalize = (r: typeof a) => ({ ...r, requestId: '', ...('generatedAt' in r ? { generatedAt: '' } : {}) });
+    expect(normalize(a)).toEqual(normalize(b));
+  });
+});

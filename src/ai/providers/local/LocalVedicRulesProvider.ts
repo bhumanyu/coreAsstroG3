@@ -1,3 +1,4 @@
+import { buildLocalAi02Claims } from './buildLocalAi02Claims';
 import type {
   AiProvider,
   AiProviderIdentity,
@@ -48,6 +49,10 @@ export class LocalVedicRulesProvider implements AiProvider {
    * still stops waiting for this provider after its request timeout.
    */
   async generate(request: AiRequest): Promise<AiResponse> {
+    if (request.claimProtocol === 'AI-02-v1') {
+      if (!request.explanationContext || request.explanationContext.task !== request.task) throw new Error('AI-02 explanation context required');
+      return Object.freeze({ requestId: request.requestId, structuredOutput: buildLocalAi02Claims(request.explanationContext), format: 'STRUCTURED' as const, warnings: Object.freeze([]), metadata: Object.freeze({ provider: this.identity.id, model: 'LOCAL_RULES', ruleEngineVersion: this.identity.version }) });
+    }
     const reasoning = this.reason(request);
 
     return Object.freeze({

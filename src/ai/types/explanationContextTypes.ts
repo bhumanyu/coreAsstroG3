@@ -48,6 +48,8 @@ export interface ExplanationContext {
   readonly ruleVersion: string;
   readonly interpretationPolicyVersion: string;
   readonly canonicalConclusion: ExplanationCanonicalConclusion | null;
+  /** Explicit period classification for retained occurrences; absent outside selected-period tasks. */
+  readonly selectedPeriodReferences?: readonly { readonly evidenceId: string; readonly effect: 'SUPPORT' | 'CHALLENGE' | 'NEUTRAL' }[];
   readonly constraints: ExplanationConstraints;
   readonly rules: readonly ExplanationRule[];
   readonly findings: readonly ExplanationFinding[];

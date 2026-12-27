@@ -12,8 +12,10 @@ export function createAiRequest(
     : `req-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
   traceabilityIds?: readonly string[],
   promptVersion?: string,
-  explanationContext?: ExplanationContext
+  explanationContext?: ExplanationContext,
+  claimProtocol?: AiRequest['claimProtocol']
 ): AiRequest {
+  if (claimProtocol && (!explanationContext || explanationContext.task !== task || responseFormat !== 'STRUCTURED')) throw new Error('AI-02 requires a matching structured explanation context');
   const request: AiRequest = {
     requestId,
     schemaVersion: context.schemaVersion,
@@ -22,7 +24,8 @@ export function createAiRequest(
     responseFormat,
     ...(traceabilityIds ? { traceabilityIds } : {}),
     ...(promptVersion ? { promptVersion } : {}),
-    ...(explanationContext ? { explanationContext } : {})
+    ...(explanationContext ? { explanationContext } : {}),
+    ...(claimProtocol ? { claimProtocol } : {})
   };
 
   return deepFreeze(request);

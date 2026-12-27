@@ -199,5 +199,13 @@ export function buildExplanationContext(context: AiContext, task: AiTask, option
       detail: `Canonical rule has evidence in the input context, but no matching evidence finding was retained.${missingDiagnosticIds.length ? ` Missing exclusion diagnostic for evidence: ${missingDiagnosticIds.join(', ')}.` : ''}`
     });
   }
-  return deepFreeze({ schemaVersion: EXPLANATION_CONTEXT_VERSION, task, ruleVersion: options.ruleVersion, interpretationPolicyVersion: options.interpretationPolicyVersion, canonicalConclusion: conclusion, constraints: { authoritative: true, allowProviderAddedFindings: false, allowProviderAddedRelationships: false, allowPredictionsOrRecommendations: false }, rules, findings, relationships, diagnostics });
+  const selectedPeriodReferences = selected ? findings.flatMap(f => {
+    if (f.kind !== 'EVIDENCE') return [];
+    const refs = selected.evidence.filter(r => r.evidenceId === f.evidence.id || (!!f.evidence.identityKey && r.identityKey === f.evidence.identityKey));
+    if (refs.length !== 1) return [];
+    const polarity = refs[0].classification ?? refs[0].polarity;
+    if (polarity !== 'SUPPORTING' && polarity !== 'CHALLENGING' && polarity !== 'NEUTRAL') return [];
+    return [{ evidenceId: f.evidence.id, effect: polarity === 'SUPPORTING' ? 'SUPPORT' as const : polarity === 'CHALLENGING' ? 'CHALLENGE' as const : 'NEUTRAL' as const }];
+  }) : undefined;
+  return deepFreeze({ ...(selectedPeriodReferences ? { selectedPeriodReferences } : {}), schemaVersion: EXPLANATION_CONTEXT_VERSION, task, ruleVersion: options.ruleVersion, interpretationPolicyVersion: options.interpretationPolicyVersion, canonicalConclusion: conclusion, constraints: { authoritative: true, allowProviderAddedFindings: false, allowProviderAddedRelationships: false, allowPredictionsOrRecommendations: false }, rules, findings, relationships, diagnostics });
 }
