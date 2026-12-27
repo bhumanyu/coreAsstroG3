@@ -268,13 +268,13 @@ async function runAiExplanationInternal(
   }
 }
 
-function mapAi02Result(result: AiRoutingResult, context: AiContext, explanation: ExplanationContext, task: AiTask): AiExplanationResult {
+export function mapAi02Result(result: AiRoutingResult, context: AiContext, explanation: ExplanationContext, task: AiTask, promptVersion = AI_EXPLANATION_PROMPT_VERSION): AiExplanationResult {
   const validation = (result.providerKind !== 'LOCAL_RULES' && result.providerKind !== 'REMOTE_LLM') || result.response.format !== 'STRUCTURED'
     ? rejectAi02Submission('PROVIDER_PROTOCOL_UNSUPPORTED')
     : result.response.content?.trim() ? rejectAi02Submission('UNSUPPORTED_PROSE')
     : validateAi02Claims(result.response.structuredOutput, explanation, task);
   const claimValidation = Object.freeze({ mode: 'ENFORCE' as const, outcome: validation.outcome, acceptedCount: validation.acceptedClaims.length, rejectedCount: validation.rejectedClaims.length, diagnostics: validation.diagnostics });
-  if (validation.outcome === 'REJECT') return Object.freeze({ kind: 'ERROR', requestId: result.requestId, task, status: 'ERROR', message: 'AI claim validation rejected the explanation.', providerExecutionOutcome: 'SUCCESS', evidenceResolutionOutcome: 'NOT_AVAILABLE', unresolvedEvidenceCount: 0, warnings: Object.freeze([]), ...getProviderProvenance(result, AI_EXPLANATION_PROMPT_VERSION), claimValidation });
+  if (validation.outcome === 'REJECT') return Object.freeze({ kind: 'ERROR', requestId: result.requestId, task, status: 'ERROR', message: 'AI claim validation rejected the explanation.', providerExecutionOutcome: 'SUCCESS', evidenceResolutionOutcome: 'NOT_AVAILABLE', unresolvedEvidenceCount: 0, warnings: Object.freeze([]), ...getProviderProvenance(result, promptVersion), claimValidation });
   const supporting = new Set<string>(), challenging = new Set<string>(), ruleIds = new Set<string>();
   const statements = new Set<string>();
   const findings = new Map(explanation.findings.map(f => [f.id as string, f]));
@@ -309,7 +309,7 @@ function mapAi02Result(result: AiRoutingResult, context: AiContext, explanation:
     supportingEvidenceIds: [...supporting], challengingEvidenceIds: [...challenging], triggeredRuleIds: [...ruleIds], unresolvedQuestions: [], warnings: []
   };
   // Only engine statements and validated references cross into the legacy resolver.
-  const mapped = mapRoutingResultToViewModel({ ...result, response: { requestId: result.requestId, format: 'STRUCTURED', structuredOutput: structured, warnings: [], metadata: result.response.metadata } }, context, task, AI_EXPLANATION_PROMPT_VERSION, taskAllowsCareerCanonicalIdentity(task) ? new Set(context.career?.canonicalC11?.canonicalEvidenceIds ?? []) : new Set<string>());
+  const mapped = mapRoutingResultToViewModel({ ...result, response: { requestId: result.requestId, format: 'STRUCTURED', structuredOutput: structured, warnings: [], metadata: result.response.metadata } }, context, task, promptVersion, taskAllowsCareerCanonicalIdentity(task) ? new Set(context.career?.canonicalC11?.canonicalEvidenceIds ?? []) : new Set<string>());
   return Object.freeze({ ...mapped, claimValidation });
 }
 

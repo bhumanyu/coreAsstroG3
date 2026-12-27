@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { isOpaqueId, type Principal } from '../auth/identityRepository';
 import { isRevisionId, SNAPSHOT_SCHEMA } from '../analysis/trustedSnapshot';
 import { isAi03Task, type Ai03Task } from '../../../src/ai/types/ai03Task';
+import { AI05F_MODEL, AI05F_PRICING_VERSION, estimatedCost, MAX_INPUT_TOKENS, type ProviderUsage } from '../ai/openAiResponses';
 import { validateGovernancePolicy, utcQuotaWindow, type GovernancePolicy } from './governancePolicy';
 
 const operationSchema = z.discriminatedUnion('kind', [
@@ -17,7 +18,8 @@ export type GovernanceLease = Readonly<{ leaseId: string; requestId: string; exp
 export type ReservationResult = { ok: true; lease: GovernanceLease } |
   { ok: false; reason: 'UNAVAILABLE' | 'LIMIT' | 'HALTED' | 'DUPLICATE' };
 export type FinishOutcome = 'SUCCEEDED' | 'REJECTED' | 'FAILED' | 'CANCELLED';
-type Terminal = FinishOutcome | 'EXPIRED' | 'ACCESS_REVOKED' | 'COST_OVERRUN' | 'HALTED';
+export type ProviderSettlement = Readonly<{usage?:ProviderUsage; holdUntilExpiry?:boolean; contractViolation?:boolean}>;
+type Terminal = FinishOutcome | 'PROVIDER_CONTRACT_VIOLATION' | 'EXPIRED' | 'ACCESS_REVOKED' | 'COST_OVERRUN' | 'HALTED';
 type FinishResult = Readonly<{ outcome: Terminal; newlySettled: boolean }>;
 type Scope = 'GLOBAL' | 'TENANT' | 'PRINCIPAL';
 type ScopeLimit = { scope: Scope; key: string; dailyRequests: number; dailyCostMicrousd: number; concurrent: number };
@@ -142,7 +144,7 @@ export function createGovernanceService(pool: Pool, configuredPolicy: unknown) {
           SELECT count(*) AS global_count,
             count(*) FILTER (WHERE tenant_id=$1) AS tenant_count,
             count(*) FILTER (WHERE tenant_id=$1 AND user_id=$2) AS principal_count
-          FROM ai_governance_operations WHERE finished_at IS NULL AND expires_at>$3`,
+          FROM ai_governance_operations WHERE (finished_at IS NULL OR hold_until_expiry) AND expires_at>$3`,
           [p.tenantId,p.subject,instant])).rows[0];
         const active = [concurrency.global_count,concurrency.tenant_count,concurrency.principal_count];
         for (let i=0;i<limits.length;i++) {
@@ -195,7 +197,7 @@ export function createGovernanceService(pool: Pool, configuredPolicy: unknown) {
           'SELECT charged_count,charged_cost_microusd FROM quota_buckets WHERE scope=$1 AND scope_key=$2 AND window_start=$3',
           [scope.scope,scope.key,start])).rows[0];
         const active=(await client.query<{count:string}>(`SELECT count(*) AS count FROM ai_governance_operations
-          WHERE tenant_id=$1 AND user_id=$2 AND finished_at IS NULL AND expires_at>$3`,[p.tenantId,p.subject,instant])).rows[0];
+          WHERE tenant_id=$1 AND user_id=$2 AND (finished_at IS NULL OR hold_until_expiry) AND expires_at>$3`,[p.tenantId,p.subject,instant])).rows[0];
         signal?.throwIfAborted();
         if (p.expiresAtMs<=(await now(client)).getTime()) return null;
         return Object.freeze({ windowStart:start.toISOString(),windowEnd:end.toISOString(),
@@ -239,17 +241,25 @@ export function createGovernanceService(pool: Pool, configuredPolicy: unknown) {
 
     // Settling does not require a still-active principal: cleanup must work
     // after revocation, expiration, and caller abort. Requests/cost are never refunded.
-    async finish(lease: GovernanceLease, outcome: FinishOutcome, actualCostMicrousd?: number): Promise<FinishResult> {
+    async finish(lease: GovernanceLease, outcome: FinishOutcome, actualCostMicrousd?: number, provider?: ProviderSettlement): Promise<FinishResult> {
       checkLease(lease);
       if (!['SUCCEEDED','REJECTED','FAILED','CANCELLED'].includes(outcome) ||
           (actualCostMicrousd!==undefined && (!Number.isSafeInteger(actualCostMicrousd) || actualCostMicrousd<0)))
         throw new Error('Invalid governance settlement');
+      const details=provider ? {...provider,usage:provider.usage ? {...provider.usage}:undefined}:undefined;
+      const u=details?.usage;
+      if ((details?.holdUntilExpiry || details?.contractViolation) && outcome==='SUCCEEDED') throw new Error('Invalid provider settlement');
+      if (u && (u.model!==AI05F_MODEL || u.pricingVersion!==AI05F_PRICING_VERSION ||
+          !Number.isInteger(u.countTokens) || u.countTokens<1 || u.countTokens>MAX_INPUT_TOKENS ||
+          !Number.isInteger(u.inputTokens) || u.inputTokens<0 || !Number.isInteger(u.outputTokens) || u.outputTokens<0 ||
+          estimatedCost(u.countTokens+u.inputTokens,u.outputTokens)!==actualCostMicrousd))
+        throw new Error('Invalid provider usage');
       return transaction(pool,async client=>{
         const state=await readPolicy(client,fingerprint);
         const row=await selectLease(client,lease);
         if (!row || row.policy_fingerprint!==fingerprint) throw new Error('Unknown governance lease');
         if (row.outcome) return {outcome:row.outcome,newlySettled:false};
-        if (row.kind==='ANALYSIS_CREATE' && actualCostMicrousd!==undefined && actualCostMicrousd!==0)
+        if (row.kind==='ANALYSIS_CREATE' && (details || (actualCostMicrousd!==undefined && actualCostMicrousd!==0)))
           throw new Error('Analysis creation cannot report provider cost');
         const reserved=BigInt(row.reserved_cost_microusd);
         const overrun=actualCostMicrousd!==undefined && BigInt(actualCostMicrousd)>reserved;
@@ -263,6 +273,9 @@ export function createGovernanceService(pool: Pool, configuredPolicy: unknown) {
             if (updated.rowCount!==1) throw new Error('Missing governance charge');
           }
           await client.query('UPDATE ai_governance_policy SET halted_at=COALESCE(halted_at,clock_timestamp()) WHERE singleton=true');
+        } else if (details?.contractViolation) {
+          terminal='PROVIDER_CONTRACT_VIOLATION';
+          await client.query('UPDATE ai_governance_policy SET halted_at=COALESCE(halted_at,clock_timestamp()) WHERE singleton=true');
         } else if (row.expires_at<=await now(client)) terminal='EXPIRED';
         else if (outcome==='SUCCEEDED') {
           if (state.halted_at) terminal='HALTED';
@@ -271,8 +284,10 @@ export function createGovernanceService(pool: Pool, configuredPolicy: unknown) {
           if (row.expires_at<=time) terminal='EXPIRED';
           else if(terminal!=='HALTED' && row.token_expires_at<=time) terminal='ACCESS_REVOKED';
         }
-        await client.query('UPDATE ai_governance_operations SET finished_at=clock_timestamp(),outcome=$2,actual_cost_microusd=$3 WHERE lease_id=$1',
-          [row.lease_id,terminal,actualCostMicrousd??null]);
+        await client.query(`UPDATE ai_governance_operations SET finished_at=clock_timestamp(),outcome=$2,actual_cost_microusd=$3,
+          provider_model=$4,provider_pricing_version=$5,provider_count_tokens=$6,provider_input_tokens=$7,provider_output_tokens=$8,hold_until_expiry=$9 WHERE lease_id=$1`,
+          [row.lease_id,terminal,actualCostMicrousd??null,u?.model??null,u?.pricingVersion??null,u?.countTokens??null,
+            u?.inputTokens??null,u?.outputTokens??null,details?.holdUntilExpiry??false]);
         await audit(client,row.request_id,row.lease_id,row.tenant_id,row.user_id,row.kind,terminal,fingerprint);
         return {outcome:terminal,newlySettled:true};
       });
