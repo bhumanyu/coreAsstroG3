@@ -30,9 +30,13 @@ export async function migrate(pool: Pool, migrations: Awaited<ReturnType<typeof 
     throw error;
   } finally { client.release(destroy); }
 }
-export async function migrationsReady(pool: Pool, migrations: Awaited<ReturnType<typeof readMigrations>>): Promise<boolean> {
+export async function migrationsReady(pool: Pool, migrations: Awaited<ReturnType<typeof readMigrations>>, signal?: AbortSignal): Promise<boolean> {
   try {
+    signal?.throwIfAborted();
+    // Do not race the query against cancellation: await its actual settlement.
+    // Pool connection/query/statement timeouts bound this single operation.
     const {rows}=await pool.query<{name:string;checksum:string}>('SELECT name,checksum FROM schema_migrations');
+    signal?.throwIfAborted();
     return rows.length===migrations.length && migrations.length===MIGRATION_NAMES.length && migrations.every(m=>rows.some(r=>r.name===m.name && r.checksum===m.checksum));
   } catch { return false; }
 }

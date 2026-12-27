@@ -26,6 +26,30 @@ describe('health-only host',()=>{
   try {const response=await app.inject('/health/ready');expect(response.statusCode).toBe(408);expect(response.json()).toEqual({error:'REQUEST_DEADLINE'});}
   finally {finish?.(false);await app.close();}
  });
+ it('holds the ingress slot after deadline until underlying readiness settles and propagates abort',async()=>{
+  let finish!: (value:boolean)=>void;
+  let signal!:AbortSignal;
+  const ready=vi.fn((s:AbortSignal)=>{signal=s;return new Promise<boolean>(resolve=>{finish=resolve;});});
+  const app=createApp({...config,REQUEST_DEADLINE_MS:30,GLOBAL_INGRESS_LIMIT:1},{ready});
+  try {
+   const response=await app.inject('/health/ready');
+   expect(response.statusCode).toBe(408);expect(signal.aborted).toBe(true);
+   expect((await app.inject('/health/live')).statusCode).toBe(503);
+   finish(false);
+   await vi.waitFor(async()=>expect((await app.inject('/health/live')).statusCode).toBe(200));
+  } finally {finish?.(false);await app.close();}
+ });
+ it('preserves body limit errors and sanitizes unknown failures',async()=>{
+  const app=createApp(config,{ready:async()=>true});
+  // Test-only routes exercise the host error boundary; production exposes health only.
+  app.post('/test-body',async()=>({ok:true}));
+  app.get('/test-error',async()=>{throw new Error('PRIVATE_SECRET');});
+  try {
+   const tooLarge=await app.inject({method:'POST',url:'/test-body',headers:{origin:config.ALLOWED_ORIGINS[0],'content-type':'application/json'},payload:JSON.stringify({value:'x'.repeat(5000)})});
+   expect(tooLarge.statusCode).toBe(413);expect(tooLarge.json()).toEqual({error:'BODY_TOO_LARGE'});
+   const unknown=await app.inject('/test-error');expect(unknown.statusCode).toBe(500);expect(unknown.json()).toEqual({error:'INTERNAL_ERROR'});
+  } finally {await app.close();}
+ });
  it('limits concurrent ingress',async()=>{
   let finish!: (value:boolean)=>void;let entered!:()=>void;
   const started=new Promise<void>(r=>{entered=r;});
