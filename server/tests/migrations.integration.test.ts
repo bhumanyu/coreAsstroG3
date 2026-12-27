@@ -1,3 +1,4 @@
+import {manageMembership} from '../src/activation/membership';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { AI05F_MODEL, AI05F_PRICING_VERSION } from '../src/ai/openAiResponses';
@@ -456,4 +457,28 @@ run('postgres migration integration', () => {
     expect(await runRetention(p,cut,100,true)).toEqual({operations:0,audit:0,analyses:0,applied:true});
   },30000);
 
+  it('provisions exact issuer identities atomically, isolates tenants and never silently restores access',async()=>{
+    const p=pool(),p2=pool();
+    await migrate(p,await readMigrations(new URL('../migrations/',import.meta.url)));
+    const t={issuer:'https://id.example.invalid/',subject:'auth0|la-user',userId:'la_user',tenantId:'la_tenant'};
+    const repo=createIdentityRepository(p);
+    const principal={issuer:t.issuer,externalSubject:t.subject,expiresAtMs:Date.now()+60000};
+    await expect(manageMembership(p,t,'grant',true)).rejects.toThrow('Tenant absent');
+    expect((await manageMembership(p,t,'grant',false,true)).changes).toEqual({createUser:true,createTenant:true,grant:true,revoke:false});
+    expect((await manageMembership(p,t,'inspect',false)).before).toEqual({user:'absent',tenant:'absent',membership:'absent'});
+    const grants=await Promise.all([p,p2].map(db=>manageMembership(db,t,'grant',true,true)));
+    expect(grants.filter(r=>r.changes.grant)).toHaveLength(1);
+    expect(await repo.resolve(principal,t.tenantId)).toMatchObject({subject:t.userId,tenantId:t.tenantId});
+    expect(await repo.resolve(principal,'la_other')).toBeNull();
+    for(const change of [{userId:'la_other'},{issuer:'https://other.invalid/'},{subject:'other'}])
+      await expect(manageMembership(p,{...t,...change},'grant',true)).rejects.toThrow('Identity conflict');
+    await manageMembership(p,t,'revoke',false);
+    expect(await repo.resolve(principal,t.tenantId)).not.toBeNull();
+    await manageMembership(p,t,'revoke',true);
+    expect(await repo.resolve(principal,t.tenantId)).toBeNull();
+    expect((await manageMembership(p,t,'revoke',true)).changes.revoke).toBe(false);
+    await expect(manageMembership(p,t,'grant',true)).rejects.toThrow('Disabled or revoked');
+    await p.query("UPDATE tenants SET disabled_at=now() WHERE id='la_tenant'");
+    await expect(manageMembership(p,{...t,userId:'la_other',subject:'new'},'grant',true)).rejects.toThrow('Disabled or revoked');
+  },30000);
 });

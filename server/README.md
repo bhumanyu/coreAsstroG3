@@ -54,3 +54,7 @@ explicit activation flags, local verification and production limitations.
 ### AI-05H production certification
 
 Migration 010 protects the governance halt latch and adds maintenance indexes. See the [production runbook](../docs/ai/AI-05H-PRODUCTION-CERTIFICATION.md) for release gating, least-privilege role grants, TLS deployment, expiry auditing, retention, staging acceptance and rollback. Run migrations separately; old binaries cannot serve against a newer migration ledger.
+
+### Live activation LA-01 through LA-03
+
+Follow [the activation guide](../docs/ai/LA-01-03-ACTIVATION.md) for OAuth discovery, local PKCE sign-in, separate operator provisioning and authenticated API verification with generation disabled. The new CLI tools require an explicit command. No new migration is necessary.
