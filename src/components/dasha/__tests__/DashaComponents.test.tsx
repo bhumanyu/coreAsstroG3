@@ -854,7 +854,7 @@ describe('Dasha Presentational Components (P-UI-07)', () => {
       expect(screen.getByText(/RAW-RULE-ID/)).toBeInTheDocument();
     });
 
-    it('shows a plain-language local-provider summary and expandable factors', () => {
+    it('shows the local-provider summary and expandable technical evidence', () => {
       const synthesis = makeSynthesis({
         aiExplanation: {
           kind: 'SUCCESS',
@@ -901,7 +901,6 @@ describe('Dasha Presentational Components (P-UI-07)', () => {
       render(<SelectedPeriodReport synthesis={synthesis} />);
 
       expect(screen.getByText('Local provider summary for this period.')).toBeInTheDocument();
-      fireEvent.click(screen.getByRole('button',{name:/show evidence/i}));
       expect(screen.getByText('A plain-language supporting factor.')).toBeInTheDocument();
       expect(screen.getAllByText(/local-evidence-id/).length).toBeGreaterThan(0);
       expect(screen.queryByText('LOCAL_RULE_ID')).not.toBeInTheDocument();

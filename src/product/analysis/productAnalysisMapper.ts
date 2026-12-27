@@ -1776,6 +1776,7 @@ function buildDeterministicVersionManifest(context: AnalysisContext): ProductDet
     wealthLogic: make(config?.wealthLogic, 'ANALYSIS_CONTEXT', 'WEALTH_LOGIC_VERSION_NOT_SUPPLIED'),
     careerSynthesis: make(config?.careerSynthesis, 'ANALYSIS_CONTEXT', 'C11_VERSION_NOT_SUPPLIED'),
     wealthSynthesis: make(config?.wealthSynthesis, 'ANALYSIS_CONTEXT', 'CW05_VERSION_NOT_SUPPLIED'),
+    interpretationPolicy: make(config?.interpretationPolicyVersion, 'ANALYSIS_CONTEXT', 'INTERPRETATION_POLICY_VERSION_NOT_SUPPLIED'),
     outputSchema: make(config?.outputSchema, 'ANALYSIS_CONTEXT', 'OUTPUT_SCHEMA_VERSION_NOT_SUPPLIED'),
     methodology: Object.freeze({
       zodiacSystem: context.methodology.zodiacSystem,

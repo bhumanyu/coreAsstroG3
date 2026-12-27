@@ -43,10 +43,13 @@ export async function executeAi03Explanation(principal: Ai03Principal | null, an
       const result = await runAiExplanation({
         horoscope: analysis.horoscope, domainInterpretations: analysis.domainInterpretations,
         lifeAnalysis: analysis.lifeAnalysis, temporalState: analysis.temporalState,
-        task, router: deps.composition.aiRouter, routingMode: 'REMOTE_ONLY',
+        task, requestedMode: 'ENFORCE', router: deps.composition.aiRouter, routingMode: 'REMOTE_ONLY',
         preferredProviderId: deps.composition.preferredProviderId,
-        providerTimeoutMs: deps.composition.timeoutMs, claimValidationMode: 'ENFORCE',
-        explanationContextOptions: { ruleVersion: analysis.ruleVersion, interpretationPolicyVersion: analysis.interpretationPolicyVersion }
+        providerTimeoutMs: deps.composition.timeoutMs,
+        analysisProvenance: {
+          ruleVersion: analysis.ruleVersion,
+          interpretationPolicyVersion: analysis.interpretationPolicyVersion
+        }
       });
       return { ok: true, result };
     } finally { await deps.quota.release(reservation); }

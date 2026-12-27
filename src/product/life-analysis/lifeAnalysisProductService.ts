@@ -124,8 +124,13 @@ export async function runLifeAnalysisProduct(
 
     // Pass pre-computed domain interpretations and life analysis to avoid double calculation
     const aiExplanation = await runAiExplanation({
+      analysisProvenance: {
+        ruleVersion: options.context.rulesVersion,
+        interpretationPolicyVersion: options.context.versionConfiguration?.interpretationPolicyVersion
+      },
       horoscope: options.horoscope,
       task: 'LIFE_ANALYSIS_EXPLANATION',
+      requestedMode: 'AUTO',
       router: options.router,
       routingMode: options.routingMode,
       providerTimeoutMs: options.providerTimeoutMs,

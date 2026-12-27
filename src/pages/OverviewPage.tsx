@@ -86,6 +86,13 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
       {horoscope && lifeAnalysisState?.career && lifeAnalysisState?.wealth &&
         lifeAnalysisState?.lifeAnalysis && lifeAnalysisState?.temporalState && (
         <AskChartPanel
+          analysisProvenance={{
+            ruleVersion: analysis.rulesVersion,
+            interpretationPolicyVersion:
+              analysis.versionManifest?.deterministic.interpretationPolicy?.status === 'RECORDED'
+                ? analysis.versionManifest.deterministic.interpretationPolicy.version
+                : undefined
+          }}
           analysisId={analysis.analysisId}
           horoscope={horoscope}
           career={lifeAnalysisState.career}

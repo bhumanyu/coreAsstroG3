@@ -21,6 +21,7 @@ export interface AnalysisVersionConfiguration {
   readonly wealthLogic?: string;
   readonly careerSynthesis?: string;
   readonly wealthSynthesis?: string;
+  readonly interpretationPolicyVersion?: string;
   readonly outputSchema?: string;
   readonly configuration?: Readonly<Record<string, string | number | boolean | null>>;
   readonly inputRetention?: 'RETAINED_BY_CALLER' | 'NOT_RETAINED' | 'UNKNOWN';

@@ -24,6 +24,7 @@ import type { DomainEvidence } from '../../domain/interpretation';
 import { mapProductAnalysis, buildFailedProductAnalysis, mapMethodology, mapEvidenceItems, mapSelectedPeriodSynthesis, mapCareerConfidenceMetadata, mapWealthConfidenceMetadata, appendAiExplanationVersion } from './productAnalysisMapper';
 import type { AnalysisContext, AnalysisVersionConfiguration } from '../../core/analysis/AnalysisContext';
 import { createAnalysisContext, normalizeAsOf } from '../../core/analysis/analysisContextFactory';
+import { AI_ASSISTANT_INTERPRETATION_POLICY_VERSION } from '../../ai/policy/aiAssistantTaskPolicy';
 import { systemClock } from '../../core/analysis/Clock';
 import type { Clock } from '../../core/analysis/Clock';
 import {
@@ -131,15 +132,21 @@ export class ProductAnalysisService {
     options?: AnalyzeOptions
   ): Promise<ProductAnalysisRun> {
     const methodology = mapMethodology(birthDetails);
+    const versionConfiguration = {
+      ...(options?.versionConfiguration ?? {}),
+      interpretationPolicyVersion:
+        options?.versionConfiguration?.interpretationPolicyVersion ??
+        AI_ASSISTANT_INTERPRETATION_POLICY_VERSION
+    };
     const baseContext = options?.context ?? createAnalysisContext({
       asOf: options?.asOf,
       methodology,
       engineVersion: methodology.calculationEngine,
       rulesVersion: methodology.rulesEngine,
-      ...(options?.versionConfiguration ? { versionConfiguration: {
-        ...options.versionConfiguration,
-        calculationEngine: options.versionConfiguration.calculationEngine || methodology.calculationEngine
-      } } : {})
+      versionConfiguration: {
+        ...versionConfiguration,
+        calculationEngine: options?.versionConfiguration?.calculationEngine || methodology.calculationEngine
+      }
     }, this.deps.clock ?? systemClock);
     const context: AnalysisContext = options?.context && options.versionConfiguration
       ? Object.freeze({
@@ -296,6 +303,7 @@ export class ProductAnalysisService {
               aiExplanation = await runAiExplanation({
                 horoscope,
                 task: 'SELECTED_PERIOD_ANALYSIS',
+                requestedMode: 'AUTO',
                 domainInterpretations: pipelineState.domainInterpretations ?? [],
                 lifeAnalysis: pipelineState.lifeAnalysis!,
                 temporalState: pipelineState.temporalState!,
@@ -524,6 +532,7 @@ export class ProductAnalysisService {
           aiExplanation = await runAiExplanation({
             horoscope,
             task: 'SELECTED_PERIOD_ANALYSIS',
+            requestedMode: 'AUTO',
             domainInterpretations: pipelineState.domainInterpretations ?? [],
             lifeAnalysis: pipelineState.lifeAnalysis!,
             temporalState: pipelineState.temporalState!,

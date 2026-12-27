@@ -61,6 +61,7 @@ import type {
 import type { BirthDetails, Horoscope } from '../../types';
 import { createAnalysisContext } from '../../core/analysis/analysisContextFactory';
 import type { AnalysisContext, ProductMethodology } from '../../core/analysis/AnalysisContext';
+import { AI_ASSISTANT_INTERPRETATION_POLICY_VERSION } from '../../ai/policy/aiAssistantTaskPolicy';
 
 export function createTestHoroscope(overrideBirthDetails?: Partial<BirthDetails>): Horoscope {
   const details: BirthDetails = {
@@ -87,13 +88,24 @@ export const STAGE1_TEST_METHODOLOGY: ProductMethodology = Object.freeze({
 export function createStage1TestContext(asOf?: string | Date): AnalysisContext {
   return createAnalysisContext({
     asOf: asOf ?? '2026-01-01T00:00:00.000Z',
-    methodology: STAGE1_TEST_METHODOLOGY
+    methodology: STAGE1_TEST_METHODOLOGY,
+    versionConfiguration: {
+      interpretationPolicyVersion: AI_ASSISTANT_INTERPRETATION_POLICY_VERSION
+    }
   });
 }
 
 export const STAGE1_GOLDEN_CONTEXT: AnalysisContext = Object.freeze(
   createStage1TestContext('2026-01-01T00:00:00.000Z')
 );
+const stage1InterpretationPolicyVersion = STAGE1_GOLDEN_CONTEXT.versionConfiguration?.interpretationPolicyVersion;
+if (!stage1InterpretationPolicyVersion) {
+  throw new Error('Stage-1 golden context requires recorded interpretation policy provenance.');
+}
+export const STAGE1_GOLDEN_AI_PROVENANCE = Object.freeze({
+  ruleVersion: STAGE1_GOLDEN_CONTEXT.rulesVersion,
+  interpretationPolicyVersion: stage1InterpretationPolicyVersion
+});
 
 export const STAGE1_GOLDEN_OPTIONS: DomainReasoningOptions = Object.freeze({
   context: STAGE1_GOLDEN_CONTEXT,

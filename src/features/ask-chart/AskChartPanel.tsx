@@ -6,11 +6,13 @@ import type { DomainInterpretation } from '../../domain/interpretation';
 import type { LifeAnalysis } from '../../domain/synthesis';
 import type { AnalysisTemporalState } from '../../core/analysis/AnalysisTemporalState';
 import type { AiExplanationResult } from '../../ai/browser';
+import type { AiAssistantAnalysisProvenance } from '../../ai/policy/aiAssistantTaskPolicy';
 import { runAiExplanation } from '../../ai/browser';
 import { AiExplanationSection } from '../../components/lifeAnalysis/AiExplanationSection';
 import { classifyChartQuestion } from './questionClassifier';
 
 export interface AskChartPanelProps {
+  readonly analysisProvenance?: AiAssistantAnalysisProvenance;
   readonly analysisId?: string;
   readonly horoscope: Horoscope;
   readonly career: DomainInterpretation;
@@ -26,6 +28,7 @@ export interface AskChartPanelProps {
  * explanation result.
  */
 export const AskChartPanel: React.FC<AskChartPanelProps> = ({
+  analysisProvenance,
   analysisId,
   horoscope,
   career,
@@ -74,8 +77,10 @@ export const AskChartPanel: React.FC<AskChartPanelProps> = ({
     setRequestError(null);
     try {
       const next = await runAiExplanation({
+        analysisProvenance,
         horoscope,
         task: classifyChartQuestion(trimmed),
+        requestedMode: 'AUTO',
         question: trimmed,
         domainInterpretations: [career, wealth],
         lifeAnalysis,

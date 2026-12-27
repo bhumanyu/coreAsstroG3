@@ -31,6 +31,7 @@ describe('D02 analysis version manifest', () => {
         wealthLogic: 'WEALTH-6',
         careerSynthesis: 'C11-3',
         wealthSynthesis: 'CW05-2',
+        interpretationPolicyVersion: 'AI-02-ADOPTION-v1',
         outputSchema: 'ProductAnalysis-v2',
         configuration: { housePolicy: 'WHOLE_SIGN', strictDashaValidation: true },
         inputRetention: 'RETAINED_BY_CALLER',
@@ -49,6 +50,7 @@ describe('D02 analysis version manifest', () => {
     expect(projected?.referenceDatasets.ephemeris).toMatchObject({ status: 'RECORDED', version: 'SE-2026.2' });
     expect(projected?.careerSynthesis).toMatchObject({ status: 'RECORDED', version: 'C11-3' });
     expect(projected?.wealthSynthesis).toMatchObject({ status: 'RECORDED', version: 'CW05-2' });
+    expect(projected?.interpretationPolicy).toMatchObject({ status: 'RECORDED', version: 'AI-02-ADOPTION-v1' });
   });
 
   it('migrates legacy records without inventing missing historical versions', () => {

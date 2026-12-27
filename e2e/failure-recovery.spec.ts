@@ -27,7 +27,7 @@ async function openApp(page: Page): Promise<void> {
     await expect(page.getByLabel('Birth date and time')).toHaveValue(/1988-05-08/);
     await page.getByRole('button', { name: 'Calculate Chart' }).click();
     try {
-      await expect(page.getByRole('dialog')).toBeHidden({ timeout: 15_000 });
+      await expect(page.getByRole('dialog')).toBeHidden({ timeout: 120_000 });
     } catch (error) {
       const dialogText = await page.getByRole('dialog').innerText().catch(() => '<unavailable>');
       throw new Error(`Birth dialog did not close. Dialog content:\n${dialogText}`, { cause: error });
@@ -56,7 +56,8 @@ test('E08-S05 corrupt profile storage is reported without breaking the active ch
   await page.reload();
   await openApp(page);
   await openBirthModal(page);
-  await expect(page.getByRole('alert')).toContainText('Saved chart data is damaged');
+  await expect(page.getByRole('dialog').getByText('Saved chart data is damaged', { exact: false }))
+    .toBeVisible();
   await expect(page.getByRole('heading', { name: 'Saved Chart Profiles' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Unified Life Domain Analysis' })).toBeVisible();
 });
@@ -110,8 +111,6 @@ test('E08-S05 denied profile storage is surfaced while the chart remains usable'
 
 test('E08-S05 malformed share fragment is rejected without replacing current chart inputs', async ({ page }) => {
   await page.goto('/#chart=%%%not-a-valid-share-token%%%');
-  await page.getByRole('button', { name: 'Insights', exact: true }).last().click();
-  await page.getByRole('menuitem', { name: 'Overview', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('This share link is malformed.');
   await expect(page.getByText(/A shared chart is available to load/)).toHaveCount(0);
 

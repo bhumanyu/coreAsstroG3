@@ -10,6 +10,7 @@ import { resolveAnalysisTemporalState } from '../../../core/analysis/resolveAnal
 import { interpretCareerV2 } from '../../../domain/career/CareerDomainInterpreterV2';
 import { interpretWealthV2 } from '../../../domain/wealth/WealthDomainInterpreterV2';
 import { buildLifeAnalysis } from '../../../domain/synthesis';
+import { buildLocalAi02Claims } from '../../providers/local/buildLocalAi02Claims';
 import type { AnalysisTemporalState } from '../../../core/analysis/AnalysisTemporalState';
 import type { AiRouter } from '../../routing/AiRouter';
 import type { AiRequest } from '../../types/aiRequestTypes';
@@ -176,15 +177,18 @@ describe('buildProductAiContext and runAiExplanation temporalState enforcement',
         capturedRequest = request;
         return {
           response: {
+            format: 'STRUCTURED',
             content: '',
-            structuredOutput: {
-              status: 'SUCCESS',
-              conclusion: 'Explanation verified.',
-              supportingEvidenceIds: [],
-              challengingEvidenceIds: [],
-              unresolvedQuestions: [],
-              warnings: []
-            },
+            structuredOutput: request.claimProtocol === 'AI-02-v1' && request.explanationContext
+              ? buildLocalAi02Claims(request.explanationContext)
+              : {
+                  status: 'SUCCESS',
+                  conclusion: 'Explanation verified.',
+                  supportingEvidenceIds: [],
+                  challengingEvidenceIds: [],
+                  unresolvedQuestions: [],
+                  warnings: []
+                },
             warnings: []
           },
           providerId: 'mock-provider',
@@ -199,8 +203,13 @@ describe('buildProductAiContext and runAiExplanation temporalState enforcement',
     } as unknown as AiRouter;
 
     const result = await runAiExplanation({
+      analysisProvenance: {
+        ruleVersion: context.rulesVersion,
+        interpretationPolicyVersion: 'TEST_POLICY'
+      },
       horoscope: staleHoroscope,
       task: 'LIFE_ANALYSIS_EXPLANATION',
+      requestedMode: 'AUTO',
       domainInterpretations,
       lifeAnalysis,
       temporalState: canonicalTemporalState,

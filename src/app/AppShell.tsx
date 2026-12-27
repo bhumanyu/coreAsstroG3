@@ -260,6 +260,13 @@ const AppShellView: React.FC<AppShellViewProps> = ({ state, controller, router }
         {explainOpen && canExplain && aiExplanationReady && state.horoscope && lifeState?.career && lifeState?.wealth && lifeState?.lifeAnalysis && lifeState?.temporalState && (
           <div className="mb-6">
             <AiExplanationPanel
+              analysisProvenance={{
+                ruleVersion: analysis?.rulesVersion,
+                interpretationPolicyVersion:
+                  analysis?.versionManifest?.deterministic.interpretationPolicy?.status === 'RECORDED'
+                    ? analysis.versionManifest.deterministic.interpretationPolicy.version
+                    : undefined
+              }}
               analysisId={analysis?.analysisId}
               horoscope={state.horoscope}
               career={lifeState.career}

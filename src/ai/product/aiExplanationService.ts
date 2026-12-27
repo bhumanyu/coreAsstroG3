@@ -10,6 +10,13 @@ import { buildProductAiContext } from '../context/aiContextFactory';
 import { buildSelectedPeriodEvidenceIndex } from '../context/selectedPeriodEvidenceHelper';
 import { createAiRequest } from '../api/createAiRequest';
 import { createDefaultAiRouter } from '../routing/createDefaultAiRouter';
+import {
+  DEFAULT_AI_ASSISTANT_DEPLOYMENT_CAPABILITIES,
+  resolveExecutionPolicy,
+  type AiAssistantAnalysisProvenance,
+  type AiAssistantDeploymentCapabilities,
+  type AiAssistantRequestedMode
+} from '../policy/aiAssistantTaskPolicy';
 import type { AiRouter } from '../routing/AiRouter';
 import type { AiTask } from '../types/aiRequestTypes';
 import type { AiRoutingResult } from '../routing/aiRoutingTypes';
@@ -74,9 +81,9 @@ export const AI_EXPLANATION_PROMPT_VERSION = 'A06-GROUNDING-1';
 const DEFAULT_AI_PROVIDER_TIMEOUT_MS = 15_000;
 
 export interface RunProductAiExplanationOptions {
-  readonly explanationContextOptions?: BuildExplanationContextOptions;
-  /** ENFORCE validates reference-only local or explicitly enabled remote claims. */
-  readonly claimValidationMode?: 'OFF' | 'ENFORCE';
+  readonly analysisProvenance?: AiAssistantAnalysisProvenance;
+  readonly deploymentCapabilities?: AiAssistantDeploymentCapabilities;
+  readonly requestedMode?: AiAssistantRequestedMode;
   readonly horoscope: Horoscope;
   readonly task: AiTask;
   /**
@@ -150,13 +157,31 @@ export async function runAiExplanation(
   }
 
   try {
-    const enforce = options.claimValidationMode === 'ENFORCE';
-    // The input interpretation DTOs do not record the producing ruleset version.
-    // Require caller-recorded provenance instead of substituting runtime defaults.
-    const explanationOptions = options.explanationContextOptions;
-    if (enforce && (!explanationOptions?.ruleVersion?.trim() || !explanationOptions?.interpretationPolicyVersion?.trim())) {
+    const executionPolicy = resolveExecutionPolicy(
+      options.task,
+      options.requestedMode ?? 'AUTO',
+      options.deploymentCapabilities ?? DEFAULT_AI_ASSISTANT_DEPLOYMENT_CAPABILITIES,
+      options.analysisProvenance
+    );
+    const enforce = executionPolicy.claimValidationMode === 'ENFORCE';
+    if (!executionPolicy.enforcementAvailable) {
+      return Object.freeze({
+        kind: 'ERROR',
+        requestId,
+        task: options.task,
+        status: 'ERROR',
+        message: 'AI-02 enforcement is required but unavailable in this deployment.',
+        providerExecutionOutcome: 'NOT_STARTED',
+        evidenceResolutionOutcome: 'NOT_AVAILABLE',
+        unresolvedEvidenceCount: 0,
+        warnings: Object.freeze([])
+      });
+    }
+    if (enforce && !executionPolicy.provenanceAvailable) {
       return Object.freeze({ kind: 'ERROR', requestId, task: options.task, status: 'ERROR', message: 'AI-02 requires recorded rule and interpretation policy versions.', providerExecutionOutcome: 'NOT_STARTED', evidenceResolutionOutcome: 'NOT_AVAILABLE', unresolvedEvidenceCount: 0, warnings: Object.freeze([]), claimValidation: Object.freeze({ mode: 'ENFORCE' as const, outcome: 'REJECT' as const, acceptedCount: 0, rejectedCount: 0, diagnostics: rejectAi02Submission('VERSION_PROVENANCE_REQUIRED').diagnostics }) });
     }
+    const explanationOptions: BuildExplanationContextOptions | undefined =
+      executionPolicy.explanationContextOptions;
     const explanationContext = explanationOptions ? buildExplanationContext(context, options.task, explanationOptions) : undefined;
     const request = createAiRequest(
       options.task,
@@ -169,10 +194,18 @@ export async function runAiExplanation(
       enforce ? 'AI-02-v1' : undefined
     );
 
-    const remoteOnly = options.routingMode === 'REMOTE_ONLY' || (enforce && options.routingMode === 'REMOTE_PRIMARY');
+    if (
+      executionPolicy.mode === 'LOCAL_LEGACY' &&
+      options.routingMode !== undefined &&
+      options.routingMode !== 'LOCAL_ONLY'
+    ) {
+      throw new Error('Remote execution is not allowed for LOCAL_LEGACY tasks.');
+    }
+    const routingMode = options.routingMode ?? 'LOCAL_ONLY';
+    const remoteOnly = routingMode === 'REMOTE_ONLY';
     if (remoteOnly && (!enforce || !isAi03Task(options.task) || !options.router)) throw new Error('AI-03 remote execution not allowed');
     const router = options.router ?? createDefaultAiRouter();
-    const remoteProviderId = options.routingMode === 'REMOTE_PRIMARY'
+    const remoteProviderId = routingMode === 'REMOTE_PRIMARY'
       ? getConfiguredRemoteProviderId(router, request)
       : undefined;
     const explicitRemoteId = remoteOnly ? (options.preferredProviderId ?? getConfiguredRemoteProviderId(router, request)) : undefined;
@@ -197,7 +230,9 @@ export async function runAiExplanation(
     );
 
     if (remoteOnly && (routingResult.providerKind !== 'REMOTE_LLM' || routingResult.providerId !== explicitRemoteId || routingResult.fallbackUsed)) throw new Error('AI-03 routing boundary violated');
-    if (enforce && !remoteOnly && routingResult.providerKind !== 'LOCAL_RULES') throw new Error('Unexpected remote provider');
+    if (enforce && routingResult.providerKind === 'REMOTE_LLM' && !isAi03Task(options.task)) {
+      throw new Error('AI-03 task not allowed');
+    }
     if (enforce && explanationContext) return mapAi02Result(routingResult, context, explanationContext, options.task);
     return mapRoutingResultToViewModel(
       routingResult,

@@ -634,11 +634,12 @@ function isD02VersionManifest(value: unknown): boolean {
     || !isRecord(value.deterministic) || !Array.isArray(value.aiExplanations)) return false;
   const d = value.deterministic;
   if (!onlyKeys(d, ['manifestVersion', 'calculationEngine', 'referenceDatasets', 'ruleCatalogue',
-    'careerLogic', 'wealthLogic', 'careerSynthesis', 'wealthSynthesis', 'outputSchema',
+    'careerLogic', 'wealthLogic', 'careerSynthesis', 'wealthSynthesis', 'interpretationPolicy', 'outputSchema',
     'methodology', 'configuration', 'inputRetention', 'retainedInputSnapshotRef', 'replay']) || d.manifestVersion !== 'D02-v1') return false;
   if (!isVersionComponent(d.calculationEngine) || !isVersionComponent(d.ruleCatalogue)
     || !isVersionComponent(d.careerLogic) || !isVersionComponent(d.wealthLogic)
     || !isVersionComponent(d.careerSynthesis) || !isVersionComponent(d.wealthSynthesis)
+    || (d.interpretationPolicy !== undefined && !isVersionComponent(d.interpretationPolicy))
     || !isVersionComponent(d.outputSchema) || !isRecord(d.referenceDatasets)
     || !Object.values(d.referenceDatasets).every(isVersionComponent)
     || !isRecord(d.methodology) || !onlyKeys(d.methodology, ['zodiacSystem', 'houseSystem', 'ayanamsa', 'vargaRules', 'dashaSystem'])

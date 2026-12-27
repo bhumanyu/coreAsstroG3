@@ -82,6 +82,7 @@ describe('chart export projection', () => {
         wealthLogic: { status: 'NOT_RECORDED' as const, reason: 'not exposed' },
         careerSynthesis: { status: 'NOT_RECORDED' as const, reason: 'not exposed' },
         wealthSynthesis: { status: 'NOT_RECORDED' as const, reason: 'not exposed' },
+        interpretationPolicy: { status: 'RECORDED' as const, version: 'AI-02-ADOPTION-v1' },
         outputSchema: { status: 'RECORDED' as const, version: 'ProductAnalysis-v1' },
         methodology: { zodiacSystem: 'SIDEREAL', houseSystem: 'WHOLE_SIGN', ayanamsa: 'LAHIRI', vargaRules: 'PARASHARA_D10_D2', dashaSystem: 'VIMSHOTTARI' },
         configuration: {},

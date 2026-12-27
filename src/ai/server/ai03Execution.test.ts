@@ -36,7 +36,11 @@ describe('AI-03 trusted execution',()=>{
     vi.mocked(runAiExplanation).mockResolvedValueOnce({kind:'ERROR'} as Awaited<ReturnType<typeof runAiExplanation>>);
     await executeAi03Explanation(principal,'a','CAREER_ANALYSIS',deps);
     expect(reserve).toHaveBeenCalledOnce();expect(release).toHaveBeenCalledWith('reservation');
-    expect(runAiExplanation).toHaveBeenLastCalledWith(expect.objectContaining({routingMode:'REMOTE_ONLY',claimValidationMode:'ENFORCE',explanationContextOptions:{ruleVersion:'recorded-rules',interpretationPolicyVersion:'recorded-policy'}}));
+    expect(runAiExplanation).toHaveBeenLastCalledWith(expect.objectContaining({
+      routingMode:'REMOTE_ONLY',
+      requestedMode:'ENFORCE',
+      analysisProvenance:{ruleVersion:'recorded-rules',interpretationPolicyVersion:'recorded-policy'}
+    }));
   });
   it('requires explicit server configuration',()=>{
     expect(()=>createAi03ServerComposition({})).toThrow();

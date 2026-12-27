@@ -1123,7 +1123,7 @@ describe('ProductAnalysisService integration (PBA-07)', () => {
       }
     });
 
-    it('injected aiRouter routes selected-period explanation to a configured remote provider', async () => {
+    it('does not route legacy selected-period explanations to a configured remote provider', async () => {
       // First, get a baseline to obtain canonical IDs with pinned asOf
       const baseline = await service.analyze(CANONICAL_BIRTH_DETAILS, {
         includeAiExplanation: false,
@@ -1140,6 +1140,20 @@ describe('ProductAnalysisService integration (PBA-07)', () => {
       const validAd = selectablePeriods.antardashas.find((ad: any) => ad.valid && ad.mahadashaId === validMd!.id);
       expect(validAd).toBeDefined();
 
+      const remoteGenerate = vi.fn(async (request): Promise<AiResponse> => ({
+        requestId: request.requestId,
+        format: 'STRUCTURED',
+        content: 'Remote period interpretation.',
+        structuredOutput: {
+          status: 'SUCCESS',
+          conclusion: 'Remote period interpretation.',
+          supportingEvidenceIds: [],
+          challengingEvidenceIds: [],
+          unresolvedQuestions: [],
+          warnings: []
+        },
+        warnings: []
+      }));
       const remoteProvider: AiProvider = {
         identity: { id: 'test-remote-llm', name: 'Test Remote LLM', kind: 'REMOTE_LLM' },
         capabilities: Object.freeze([
@@ -1152,20 +1166,7 @@ describe('ProductAnalysisService integration (PBA-07)', () => {
           'LIFE_ANALYSIS'
         ] as const),
         getStatus: () => ({ availability: 'AVAILABLE' as const }),
-        generate: async (request): Promise<AiResponse> => ({
-          requestId: request.requestId,
-          format: 'STRUCTURED',
-          content: 'Remote period interpretation.',
-          structuredOutput: {
-            status: 'SUCCESS',
-            conclusion: 'Remote period interpretation.',
-            supportingEvidenceIds: [],
-            challengingEvidenceIds: [],
-            unresolvedQuestions: [],
-            warnings: []
-          },
-          warnings: []
-        })
+        generate: remoteGenerate
       };
 
       const routerService = new ProductAnalysisService({
@@ -1187,13 +1188,9 @@ describe('ProductAnalysisService integration (PBA-07)', () => {
 
       expect(analysis.selectedPeriod?.status).toBe('OK');
       const synthesis = (analysis.selectedPeriod as Extract<typeof analysis.selectedPeriod, { status: 'OK' }>).synthesis;
-      expect(synthesis.aiExplanationStatus).toBe('OK');
-      expect(synthesis.aiExplanation?.kind).toBe('SUCCESS');
-      if (synthesis.aiExplanation?.kind === 'SUCCESS') {
-        expect(synthesis.aiExplanation.providerId).toBe('test-remote-llm');
-        expect(synthesis.aiExplanation.providerKind).toBe('REMOTE_LLM');
-        expect(synthesis.aiExplanation.fallbackUsed).toBe(false);
-      }
+      expect(synthesis.aiExplanationStatus).toBe('ERROR');
+      expect(synthesis.aiExplanation?.kind).toBe('ERROR');
+      expect(remoteGenerate).not.toHaveBeenCalled();
     });
 
     it('parity: selectedPeriod in AI context projects to DTO (canonical projection with explicit dropped fields)', async () => {

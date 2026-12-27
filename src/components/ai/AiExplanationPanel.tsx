@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import type { Horoscope } from '../../types';
 import type { AiTask } from '../../ai/types/aiRequestTypes';
+import type { AiAssistantAnalysisProvenance } from '../../ai/policy/aiAssistantTaskPolicy';
 import {
   AI_EXPLANATION_TASKS,
   runAiExplanation
@@ -36,6 +37,7 @@ import { useTranslation } from 'react-i18next';
 import { enumLabel } from '../../i18n/enumLabels';
 
 export interface AiExplanationPanelProps {
+  readonly analysisProvenance?: AiAssistantAnalysisProvenance;
   readonly analysisId?: string;
   readonly horoscope: Horoscope;
   readonly career: DomainInterpretation;
@@ -45,6 +47,7 @@ export interface AiExplanationPanelProps {
 }
 
 export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
+  analysisProvenance,
   analysisId,
   horoscope,
   career,
@@ -91,8 +94,10 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
 
     try {
       const nextResult = await runAiExplanation({
+        analysisProvenance,
         horoscope,
         task: selectedTask,
+        requestedMode: 'AUTO',
         domainInterpretations: [career, wealth],
         lifeAnalysis,
         temporalState

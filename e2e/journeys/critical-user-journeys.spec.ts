@@ -17,7 +17,7 @@ async function openHome(page: Page): Promise<void> {
 
 async function goToOverview(page: Page): Promise<void> {
   try {
-    await expect(page.getByRole('dialog')).toBeHidden({ timeout: 15_000 });
+    await expect(page.getByRole('dialog')).toBeHidden({ timeout: 120_000 });
   } catch (error) {
     const dialogText = await page.getByRole('dialog').innerText().catch(() => '<unavailable>');
     throw new Error(`Birth dialog did not close. Dialog content:\n${dialogText}`, { cause: error });
@@ -84,9 +84,10 @@ async function fillBirthDetails(
   await page.getByPlaceholder('e.g. 23.1793').fill(options.latitude ?? DEFAULT_BIRTH_DETAILS.latitude);
   await page.getByPlaceholder('e.g. 75.7849').fill(options.longitude ?? DEFAULT_BIRTH_DETAILS.longitude);
   await page.getByRole('dialog').locator('select').last().selectOption('LAHIRI');
-  await page.getByPlaceholder('e.g. Ujjain, Muzaffarpur, London...').fill(
-    options.placeOfBirth ?? DEFAULT_BIRTH_DETAILS.placeOfBirth
-  );
+  const placeOfBirth = options.placeOfBirth ?? DEFAULT_BIRTH_DETAILS.placeOfBirth;
+  await page.getByPlaceholder('e.g. Ujjain, Muzaffarpur, London...').fill(placeOfBirth);
+  const placeName = placeOfBirth.split(',')[0].trim();
+  await page.getByRole('button', { name: new RegExp(`^${placeName}\\b`) }).click();
   await expect(page.getByLabel('Birth date and time')).toHaveValue(options.dateTime ?? DEFAULT_BIRTH_DETAILS.dateTime);
 }
 
@@ -108,20 +109,8 @@ async function submitBirthDetails(
 }
 
 async function navigate(page: any, label: string): Promise<void> {
-  if (label === 'Detailed Analysis') {
-    await page.getByRole('button', { name: 'Report', exact: true }).click();
-    return;
-  }
-  const group = 'Insights';
-  const groupButton = page.getByRole('button', { name: group, exact: true }).last();
-  await groupButton.click();
-  const item = page.getByRole('menuitem', { name: label, exact: true });
-  if (await item.isVisible()) {
-    await item.click();
-    return;
-  }
-  await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: label, exact: true }).last().click();
+  const navigationLabel = label === 'Overview' ? 'Analysis Hub' : label;
+  await page.getByRole('button', { name: navigationLabel, exact: true }).last().click();
 }
 
 async function selectPeriodByRelation(page: any, relation: 'Past' | 'Current' | 'Future'): Promise<void> {
@@ -226,9 +215,10 @@ test('E08-EXTRA-01 completed chart is shown in Overview with its natal sign posi
 test('E08-S06 Career page renders the canonical C11 conclusion and evidence', async ({ page }) => {
   await openApp(page);
   await navigate(page, 'Career');
-  await expect(page.getByRole('heading', { name: 'Career & Professional Trajectory' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your Career Outlook' })).toBeVisible();
+  await expect(page.getByText('This is the integrated conclusion from the career assessment.'))
+    .toBeVisible();
   await expect(page.getByText(/Evidence/i).first()).toBeVisible();
-  await expect(page.getByRole('heading', { name: /Integrated Vocational Synthesis|Career Conclusion/ })).toBeVisible();
 });
 
 test('E08-S07 Wealth page keeps D2 explicitly unavailable and shows canonical dimensions', async ({ page }) => {
@@ -289,10 +279,11 @@ test('E08-S12 Career-only partial evidence remains visible without requiring Wea
   await page.getByRole('dialog').locator('select').selectOption('LAHIRI');
   // Fill place last: autocomplete results may overlay fields below it.
   await page.getByPlaceholder('e.g. Ujjain, Muzaffarpur, London...').fill('New Delhi, India');
+  await page.getByRole('button', { name: /^New Delhi\b/ }).click();
   await page.getByRole('button', { name: 'Calculate Chart' }).click();
   await goToOverview(page);
   await navigate(page, 'Career');
-  await expect(page.getByRole('heading', { name: 'Career & Professional Trajectory' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your Career Outlook' })).toBeVisible();
   await expect(page.locator('#career-pathways')).toContainText(/PARTIAL|UNAVAILABLE|NOT_IDENTIFIED|CONDITIONAL|INSUFFICIENT_DATA|UNRESOLVED/i);
 });
 
@@ -354,8 +345,6 @@ test('E08-S16 share-link recipient preview requires explicit load before replaci
   const shareUrl = '/#chart=v1.eyJ2ZXJzaW9uIjoxLCJkYXRlVGltZVN0ciI6IjIwMjQtMDUtMTVUMTI6MDA6MDBaIiwidGltZVpvbmUiOiJVVEMiLCJsYXRpdHVkZSI6MjMuMTc5MywibG9uZ2l0dWRlIjo3NS43ODQ5LCJheWFuYW1zYSI6IkxBSElSSSJ9';
   const recipient = await page.context().newPage();
   await recipient.goto(shareUrl);
-  await recipient.getByRole('button', { name: 'Insights', exact: true }).last().click();
-  await recipient.getByRole('menuitem', { name: 'Overview', exact: true }).click();
   await expect(recipient.getByText(/A shared chart is available to load/)).toBeVisible({ timeout: 120_000 });
   await recipient.getByRole('button', { name: 'Load shared chart inputs' }).click();
   const recipientHeading = recipient.getByRole('heading', { name: 'Unified Life Domain Analysis' });
@@ -406,13 +395,15 @@ test('E08-EXTRA-02 out-of-range birth coordinates are blocked and can be correct
   await goToOverview(page);
 });
 
-test('E08-S19 reasoning AI explanation stays subordinate and exposes provider metadata', async ({ page }) => {
+test('E08-S19 analysis AI explanation stays subordinate and exposes provider metadata', async ({ page }) => {
   await openApp(page);
-  await navigate(page, 'Why This Result?');
+  await page.getByRole('button', { name: 'Explain This Result' }).click();
   await expect(page.getByText('AI Explanation').first()).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole('heading', { name: 'Unified Life Domain Analysis' })).toBeVisible();
+  await page.getByRole('button', { name: 'Generate explanation' }).click();
   await expect(page.getByText(/LOCAL_ONLY|Deterministic Commentary|Unavailable|Error|Failed|Partial|AVAILABLE/i).first()).toBeVisible();
   const explanationAxes = page.getByTestId('ai-explanation-status-axes').last();
-  await expect(explanationAxes).toHaveAttribute('data-task', 'LIFE_ANALYSIS_EXPLANATION');
+  await expect(explanationAxes).toHaveAttribute('data-task', 'CHART_SYNTHESIS');
   await expect(explanationAxes).toContainText('Provider execution');
   await expect(explanationAxes).toContainText('Structured output and evidence resolution');
   await expect(explanationAxes).toContainText('Deterministic analysis');

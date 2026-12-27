@@ -5,6 +5,7 @@ import {
   STAGE1_GOLDEN_HOROSCOPE,
   STAGE1_GOLDEN_CAREER,
   STAGE1_GOLDEN_WEALTH,
+  STAGE1_GOLDEN_AI_PROVENANCE,
   STAGE1_GOLDEN_OPTIONS
 } from './stage1GoldenFixture';
 import { buildLifeAnalysis } from '../../domain/synthesis';
@@ -19,6 +20,7 @@ describe('Stage-1 AI Explanation Service Integration', () => {
     const explanation = await runAiExplanation({
       horoscope: STAGE1_GOLDEN_HOROSCOPE,
       task: 'CHART_SYNTHESIS',
+      analysisProvenance: STAGE1_GOLDEN_AI_PROVENANCE,
       domainInterpretations: [STAGE1_GOLDEN_CAREER, STAGE1_GOLDEN_WEALTH],
       lifeAnalysis: buildLifeAnalysis([STAGE1_GOLDEN_CAREER, STAGE1_GOLDEN_WEALTH]),
       temporalState: STAGE1_GOLDEN_OPTIONS.temporalState!
@@ -95,7 +97,7 @@ describe('Stage-1 AI Explanation Service Integration', () => {
 
     const explanation = await runAiExplanation({
       horoscope: STAGE1_GOLDEN_HOROSCOPE,
-      task: 'CHART_SYNTHESIS',
+      task: 'GENERAL_QUERY',
       domainInterpretations: [STAGE1_GOLDEN_CAREER, STAGE1_GOLDEN_WEALTH],
       lifeAnalysis: buildLifeAnalysis([STAGE1_GOLDEN_CAREER, STAGE1_GOLDEN_WEALTH]),
       temporalState: STAGE1_GOLDEN_OPTIONS.temporalState!,
@@ -154,7 +156,7 @@ describe('Stage-1 AI Explanation Service Integration', () => {
 
     const result = await runAiExplanation({
       horoscope: STAGE1_GOLDEN_HOROSCOPE,
-      task: 'LIFE_ANALYSIS_EXPLANATION',
+      task: 'GENERAL_QUERY',
       domainInterpretations,
       lifeAnalysis,
       temporalState: STAGE1_GOLDEN_OPTIONS.temporalState!,
@@ -184,6 +186,7 @@ describe('Stage-1 AI Explanation Service Integration', () => {
     const result = await runAiExplanation({
       horoscope: STAGE1_GOLDEN_HOROSCOPE,
       task: 'LIFE_ANALYSIS_EXPLANATION',
+      analysisProvenance: STAGE1_GOLDEN_AI_PROVENANCE,
       domainInterpretations,
       lifeAnalysis,
       temporalState: STAGE1_GOLDEN_OPTIONS.temporalState!
@@ -208,6 +211,7 @@ describe('Stage-1 AI Explanation Service Integration', () => {
     const result = await runAiExplanation({
       horoscope: STAGE1_GOLDEN_HOROSCOPE,
       task: 'LIFE_ANALYSIS_EXPLANATION',
+      analysisProvenance: STAGE1_GOLDEN_AI_PROVENANCE,
       domainInterpretations,
       lifeAnalysis,
       temporalState: STAGE1_GOLDEN_OPTIONS.temporalState!

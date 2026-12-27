@@ -20,7 +20,8 @@ describe('AI-00 Vaishali chart evidence resolution audit', () => {
     const horoscope = calculateHoroscope(VAISHALI_BIRTH_DETAILS);
     const analysisContext = createAnalysisContext({
       asOf,
-      methodology: mapMethodology(VAISHALI_BIRTH_DETAILS)
+      methodology: mapMethodology(VAISHALI_BIRTH_DETAILS),
+      versionConfiguration: { interpretationPolicyVersion: 'AI-02-ADOPTION-v1' }
     });
     const temporalState = resolveAnalysisTemporalState(horoscope, analysisContext);
     const career = interpretCareerV2(horoscope, { context: analysisContext, temporalState });
@@ -28,8 +29,13 @@ describe('AI-00 Vaishali chart evidence resolution audit', () => {
     const lifeAnalysis = buildLifeAnalysis([career, wealth]);
 
     const result = await runAiExplanation({
+      analysisProvenance: {
+        ruleVersion: analysisContext.rulesVersion,
+        interpretationPolicyVersion: analysisContext.versionConfiguration?.interpretationPolicyVersion
+      },
       horoscope,
       task: 'CHART_SYNTHESIS',
+      requestedMode: 'AUTO',
       domainInterpretations: [career, wealth],
       lifeAnalysis,
       temporalState

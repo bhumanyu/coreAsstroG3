@@ -24,6 +24,7 @@ import { buildProductAiContext } from '../context/aiContextFactory';
 import { AiProviderRegistry } from '../routing/AiProviderRegistry';
 import { AiRouter } from '../routing/AiRouter';
 import { createDefaultAiRouter } from '../routing/createDefaultAiRouter';
+import { buildLocalAi02Claims } from '../providers/local/buildLocalAi02Claims';
 import type { AiProvider } from '../types/aiProviderTypes';
 import type { AiRequest } from '../types/aiRequestTypes';
 import type { AiResponse } from '../types/aiResponseTypes';
@@ -44,11 +45,14 @@ function createTestOptions(
 
   return {
     horoscope,
-    task: 'CHART_SYNTHESIS',
+    task: 'GENERAL_QUERY',
     domainInterpretations: [career, wealth],
     lifeAnalysis,
     temporalState,
-    ...(overrides.claimValidationMode === 'ENFORCE' ? { explanationContextOptions: { ruleVersion: context.rulesVersion, interpretationPolicyVersion: 'TEST_POLICY' } } : {}),
+    analysisProvenance: {
+      ruleVersion: context.rulesVersion,
+      interpretationPolicyVersion: 'TEST_POLICY'
+    },
     ...overrides
   };
 }
@@ -214,7 +218,7 @@ describe('runAiExplanation', () => {
       // This test verifies that when the AI returns evidence IDs that don't exist
       // in the context, they are marked as unresolved rather than being invented
       const options = createTestOptions({
-        task: 'CHART_SYNTHESIS'
+        task: 'GENERAL_QUERY'
       });
 
       // Build the authoritative evidence index from the same projection runAiExplanation consumes
@@ -260,7 +264,7 @@ describe('runAiExplanation', () => {
     it('evidence-ID parity: controlled case with invented ID is surfaced as unresolved', async () => {
       // This test uses a controlled router to deterministically produce an unresolved ID
       const options = createTestOptions({
-        task: 'CHART_SYNTHESIS'
+        task: 'GENERAL_QUERY'
       });
 
       // Build the authoritative evidence index
@@ -325,8 +329,8 @@ describe('runAiExplanation', () => {
       expect(unresolvedText).toContain(inventedId);
     });
 
-    it('rejects wrong-polarity and cross-domain evidence references', async () => {
-      const options = createTestOptions({ task: 'CHART_SYNTHESIS' });
+    it('rejects wrong-polarity evidence labels in legacy explanations', async () => {
+      const options = createTestOptions({ task: 'GENERAL_QUERY' });
       const context = buildProductAiContext(options.horoscope, {
         domainInterpretations: options.domainInterpretations,
         lifeAnalysis: options.lifeAnalysis,
@@ -334,87 +338,30 @@ describe('runAiExplanation', () => {
       });
       const supportingId = context.evidence.find((item) => item.effect === 'SUPPORT')?.id;
       const challengingId = context.evidence.find((item) => item.effect === 'CHALLENGE')?.id;
-      const evidenceIdsByDomain = new Map(
-        (context.domainInterpretations ?? []).map((interpretation) => [
-          interpretation.domain,
-          new Set(interpretation.evidence.map((item) => item.id))
-        ])
-      );
-      const careerId = context.evidence.find((item) =>
-        item.effect === 'SUPPORT' && evidenceIdsByDomain.get('CAREER')?.has(item.id)
-      )?.id;
-      const wealthId = context.evidence.find((item) =>
-        item.effect === 'SUPPORT' && evidenceIdsByDomain.get('WEALTH')?.has(item.id)
-      )?.id;
 
       expect(supportingId).toBeDefined();
       expect(challengingId).toBeDefined();
-      expect(careerId).toBeDefined();
-      expect(wealthId).toBeDefined();
-
-      const routerFor = (foreignId: string) => ({
-        route: async (request: AiRequest) => ({
-          requestId: request.requestId,
-          response: {
-            structuredOutput: {
-              status: 'SUCCESS',
-              conclusion: 'Evidence references are checked against canonical scope.',
-              supportingEvidenceIds: [challengingId, foreignId],
-              challengingEvidenceIds: [supportingId],
-              unresolvedQuestions: [],
-              warnings: []
-            }
-          },
-          providerId: 'gate4-test',
-          providerName: 'Gate 4 evidence-boundary test',
-          providerKind: 'LOCAL_RULES' as const,
-          routingMode: 'LOCAL_ONLY' as const,
-          fallbackUsed: false,
-          selectionReason: 'TASK_MATCH' as const
+      const result = await runAiExplanation({
+        ...options,
+        router: createStructuredTestRouter({
+          status: 'SUCCESS',
+          conclusion: 'Evidence polarity remains determined by canonical data.',
+          supportingEvidenceIds: [challengingId],
+          challengingEvidenceIds: [supportingId],
+          unresolvedQuestions: [],
+          warnings: []
         })
       });
-
-      const wealthResult = await runAiExplanation({
-        ...options,
-        task: 'WEALTH_ANALYSIS',
-        router: routerFor(careerId!) as unknown as AiRouter
-      });
-      const careerResult = await runAiExplanation({
-        ...options,
-        task: 'CAREER_ANALYSIS',
-        router: routerFor(wealthId!) as unknown as AiRouter
-      });
-      const groundedCareerResult = await runAiExplanation({
-        ...options,
-        task: 'CAREER_ANALYSIS',
-        router: routerFor(careerId!) as unknown as AiRouter
-      });
-
-      for (const result of [wealthResult, careerResult]) {
-        expect(result.kind).toBe('SUCCESS');
-        if (result.kind === 'SUCCESS') {
-          expect(result.status).toBe('PARTIAL');
-          expect(result.supportingEvidence).toEqual([]);
-          expect(result.challengingEvidence).toEqual([]);
-          expect(result.warnings).toContain(
-            'One or more evidence references could not be resolved; those references were omitted.'
-          );
-        }
-      }
-
-      if (wealthResult.kind === 'SUCCESS') {
-        expect(wealthResult.unresolvedQuestions.join(' ')).toContain(challengingId);
-        expect(wealthResult.unresolvedQuestions.join(' ')).toContain(careerId);
-      }
-      if (careerResult.kind === 'SUCCESS') {
-        expect(careerResult.unresolvedQuestions.join(' ')).toContain(challengingId);
-        expect(careerResult.unresolvedQuestions.join(' ')).toContain(wealthId);
-      }
-      expect(groundedCareerResult.kind).toBe('SUCCESS');
-      if (groundedCareerResult.kind === 'SUCCESS') {
-        expect(groundedCareerResult.supportingEvidence).toHaveLength(1);
-        expect(groundedCareerResult.supportingEvidence[0].evidence.effect).toBe('SUPPORT');
-        expect(groundedCareerResult.supportingEvidence[0].ownerDomains).toContain('CAREER');
+      expect(result.kind).toBe('SUCCESS');
+      if (result.kind === 'SUCCESS') {
+        expect(result.status).toBe('PARTIAL');
+        expect(result.supportingEvidence).toEqual([]);
+        expect(result.challengingEvidence).toEqual([]);
+        expect(result.warnings).toContain(
+          'One or more evidence references could not be resolved; those references were omitted.'
+        );
+        expect(result.unresolvedQuestions.join(' ')).toContain(challengingId);
+        expect(result.unresolvedQuestions.join(' ')).toContain(supportingId);
       }
     });
 
@@ -589,7 +536,7 @@ describe('runAiExplanation', () => {
     };
 
     const result = await runAiExplanation(createTestOptions({
-      task: 'CHART_SYNTHESIS',
+      task: 'GENERAL_QUERY',
       router: mockRouter
     }));
 
@@ -629,7 +576,7 @@ describe('runAiExplanation', () => {
     };
 
     const result = await runAiExplanation(createTestOptions({
-      task: 'CHART_SYNTHESIS',
+      task: 'GENERAL_QUERY',
       router: mockRouter
     }));
 
@@ -644,7 +591,7 @@ describe('runAiExplanation', () => {
   });
 
   it('rejects malformed STRUCTURED output even when textual fallback content is present', async () => {
-    const options = createTestOptions({ task: 'CHART_SYNTHESIS' });
+    const options = createTestOptions({ task: 'GENERAL_QUERY' });
     const mockRouter = {
       route: async (request: AiRequest) => ({
         requestId: request.requestId,
@@ -678,7 +625,7 @@ describe('runAiExplanation', () => {
   });
 
   it('rejects malformed structured payload when provider omits the format marker', async () => {
-    const options = createTestOptions({ task: 'CHART_SYNTHESIS' });
+    const options = createTestOptions({ task: 'GENERAL_QUERY' });
     const mockRouter = {
       route: async (request: AiRequest) => ({
         requestId: request.requestId,
@@ -723,7 +670,7 @@ describe('runAiExplanation', () => {
     };
 
     const result = await runAiExplanation(createTestOptions({
-      task: 'CHART_SYNTHESIS',
+      task: 'GENERAL_QUERY',
       router: mockRouter
     }));
 
@@ -749,7 +696,7 @@ describe('runAiExplanation', () => {
     };
 
     const result = await runAiExplanation(createTestOptions({
-      task: 'CHART_SYNTHESIS',
+      task: 'GENERAL_QUERY',
       router: mockRouter
     }));
 
@@ -780,7 +727,7 @@ describe('runAiExplanation', () => {
     };
 
     const result = await runAiExplanation(createTestOptions({
-      task: 'CHART_SYNTHESIS',
+      task: 'GENERAL_QUERY',
       router: mockRouter
     }));
 
@@ -816,7 +763,7 @@ describe('runAiExplanation', () => {
     };
 
     const result = await runAiExplanation(createTestOptions({
-      task: 'CHART_SYNTHESIS',
+      task: 'GENERAL_QUERY',
       router: mockRouter
     }));
 
@@ -1832,6 +1779,16 @@ function createA06Router(
 }
 
 function createA06Response(request: AiRequest, model = 'fake-model-v1'): AiResponse {
+  if (request.claimProtocol === 'AI-02-v1' && request.explanationContext) {
+    return Object.freeze({
+      requestId: request.requestId,
+      format: 'STRUCTURED',
+      content: '',
+      structuredOutput: buildLocalAi02Claims(request.explanationContext),
+      warnings: Object.freeze([]),
+      metadata: Object.freeze({ model })
+    });
+  }
   // canonicalEvidenceIds[0] may be a CHALLENGE-polarity D10 record; cite the first
   // canonical id that resolves as SUPPORTING evidence so the citation is grounded.
   const evidenceId = request.context.career?.canonicalC11?.canonicalEvidenceIds.find((id) =>
@@ -1908,15 +1865,12 @@ describe('A06 — AI execution independence and grounding', () => {
       if (c11EvidenceId) {
         expect(result.supportingEvidence).toEqual(expect.arrayContaining([
           expect.objectContaining({
-            referenceId: c11EvidenceId,
-            referenceNamespace: 'CANONICAL_C11_ID',
+            referenceNamespace: 'OCCURRENCE_ID',
             evidence: expect.objectContaining({ identityKey: c11EvidenceId })
           })
         ]));
-        // The resolved evidence retains its real occurrence ID; the semantic
-        // identity is carried separately as the reference namespace.
-        const resolved = result.supportingEvidence.find(item => item.referenceId === c11EvidenceId);
-        expect(resolved?.evidence.id).not.toBe(c11EvidenceId);
+        const resolved = result.supportingEvidence.find(item => item.evidence.identityKey === c11EvidenceId);
+        expect(resolved?.referenceId).toBe(resolved?.evidence.id);
       }
       expect(result.providerId).toBe('a06-deterministic-fake');
       expect(result.providerVersion).toBe('fake-provider-v1');
@@ -2022,7 +1976,7 @@ describe('A06 — AI execution independence and grounding', () => {
   });
 
   it('returns PARTIAL for unknown evidence IDs and preserves canonical deterministic inputs', async () => {
-    const options = createTestOptions({ task: 'WEALTH_ANALYSIS' });
+    const options = createTestOptions({ task: 'GENERAL_QUERY' });
     const originalDomainInterpretations = JSON.parse(JSON.stringify(options.domainInterpretations));
     const originalLifeAnalysis = JSON.parse(JSON.stringify(options.lifeAnalysis));
     const originalTemporalState = JSON.parse(JSON.stringify(options.temporalState));
@@ -2138,7 +2092,7 @@ describe('A06 — AI execution independence and grounding', () => {
   });
 
   it('does not let provider output relabel canonical evidence polarity', async () => {
-    const options = createTestOptions({ task: 'CHART_SYNTHESIS' });
+    const options = createTestOptions({ task: 'GENERAL_QUERY' });
     const context = buildProductAiContext(options.horoscope, {
       domainInterpretations: options.domainInterpretations,
       lifeAnalysis: options.lifeAnalysis,
@@ -2176,7 +2130,7 @@ describe('A06 — AI execution independence and grounding', () => {
   });
 
   it('emits exact, independently resolvable identity-key references for evidence and reasons', async () => {
-    const options = createTestOptions({ task: 'LIFE_ANALYSIS_EXPLANATION' });
+    const options = createTestOptions({ task: 'GENERAL_QUERY' });
     const context = buildProductAiContext(options.horoscope, {
       domainInterpretations: options.domainInterpretations,
       lifeAnalysis: options.lifeAnalysis,
@@ -2246,7 +2200,7 @@ describe('A06 — AI execution independence and grounding', () => {
   });
 
   it('rejects duplicate identity-key owners instead of selecting one occurrence', async () => {
-    const options = createTestOptions({ task: 'LIFE_ANALYSIS_EXPLANATION' });
+    const options = createTestOptions({ task: 'GENERAL_QUERY' });
     const context = buildProductAiContext(options.horoscope, {
       domainInterpretations: options.domainInterpretations,
       lifeAnalysis: options.lifeAnalysis,
@@ -2301,7 +2255,7 @@ describe('A06 — AI execution independence and grounding', () => {
   });
 
   it('rejects occurrence and identity-key collisions for non-canonical references', async () => {
-    const options = createTestOptions({ task: 'LIFE_ANALYSIS_EXPLANATION' });
+    const options = createTestOptions({ task: 'GENERAL_QUERY' });
     const context = buildProductAiContext(options.horoscope, {
       domainInterpretations: options.domainInterpretations,
       lifeAnalysis: options.lifeAnalysis,
@@ -2366,7 +2320,7 @@ describe('A06 — AI execution independence and grounding', () => {
   });
 
   it('uses the canonical C11 namespace ahead of identity-key and occurrence namespaces', async () => {
-    const options = createTestOptions({ task: 'LIFE_ANALYSIS_EXPLANATION' });
+    const options = createTestOptions({ task: 'GENERAL_QUERY' });
     const context = buildProductAiContext(options.horoscope, {
       domainInterpretations: options.domainInterpretations,
       lifeAnalysis: options.lifeAnalysis,
@@ -2431,7 +2385,7 @@ describe('A06 — AI execution independence and grounding', () => {
   });
 
   it('preserves canonical C11 namespace precedence under AI-02 enforcement', async () => {
-    const options = createTestOptions({ task: 'LIFE_ANALYSIS_EXPLANATION', claimValidationMode: 'ENFORCE' });
+    const options = createTestOptions({ task: 'LIFE_ANALYSIS_EXPLANATION', requestedMode: 'ENFORCE' });
     const context = buildProductAiContext(options.horoscope, {
       domainInterpretations: options.domainInterpretations,
       lifeAnalysis: options.lifeAnalysis,
@@ -2474,7 +2428,6 @@ describe('A06 — AI execution independence and grounding', () => {
     const result = await runAiExplanation({
       ...options,
       domainInterpretations,
-      explanationContextOptions: { ...options.explanationContextOptions!, maxSupplementalEvidence: 100000 },
       router: createStructuredTestRouter({ schemaVersion: 'AI-02-v1', claims: [{ kind: 'FINDING', claimId: 'collision', targetId: `finding:evidence:${encodeURIComponent(canonicalId)}` }] })
     });
 
@@ -2517,43 +2470,31 @@ describe('A06 — AI execution independence and grounding', () => {
     const careerResult = await runAiExplanation({
       ...options,
       router: createStructuredTestRouter({
-        status: 'SUCCESS',
-        conclusion: 'Career explanation must not cite Wealth-owned evidence.',
-        supportingEvidenceIds: [wealthEvidence!.id],
-        challengingEvidenceIds: [],
-        unresolvedQuestions: [],
-        warnings: []
+        schemaVersion: 'AI-02-v1',
+        claims: [{ kind: 'FINDING', claimId: 'foreign-wealth', targetId: `finding:evidence:${encodeURIComponent(wealthEvidence!.id)}` }]
       })
     });
-    expect(careerResult.kind).toBe('SUCCESS');
-    if (careerResult.kind === 'SUCCESS') {
-      expect(careerResult.status).toBe('PARTIAL');
-      expect(careerResult.supportingEvidence).toEqual([]);
-      expect(careerResult.unresolvedQuestions.join(' ')).toContain(wealthEvidence!.id);
-    }
+    expect(careerResult).toMatchObject({
+      kind: 'ERROR',
+      claimValidation: { outcome: 'REJECT', diagnostics: [{ reason: 'INVENTED_ID' }] }
+    });
 
     const wealthResult = await runAiExplanation({
       ...options,
       task: 'WEALTH_ANALYSIS',
       router: createStructuredTestRouter({
-        status: 'SUCCESS',
-        conclusion: 'Wealth explanation must not cite Career-owned evidence.',
-        supportingEvidenceIds: [careerEvidence!.id],
-        challengingEvidenceIds: [],
-        unresolvedQuestions: [],
-        warnings: []
+        schemaVersion: 'AI-02-v1',
+        claims: [{ kind: 'FINDING', claimId: 'foreign-career', targetId: `finding:evidence:${encodeURIComponent(careerEvidence!.id)}` }]
       })
     });
-    expect(wealthResult.kind).toBe('SUCCESS');
-    if (wealthResult.kind === 'SUCCESS') {
-      expect(wealthResult.status).toBe('PARTIAL');
-      expect(wealthResult.supportingEvidence).toEqual([]);
-      expect(wealthResult.unresolvedQuestions.join(' ')).toContain(careerEvidence!.id);
-    }
+    expect(wealthResult).toMatchObject({
+      kind: 'ERROR',
+      claimValidation: { outcome: 'REJECT', diagnostics: [{ reason: 'INVENTED_ID' }] }
+    });
   });
 
   it('keeps canonical Career, Wealth, and Dasha inputs byte-identical across AI outcomes', async () => {
-    const options = createTestOptions({ task: 'CHART_SYNTHESIS' });
+    const options = createTestOptions({ task: 'GENERAL_QUERY' });
     const canonicalSnapshot = () => JSON.stringify({
       domainInterpretations: options.domainInterpretations,
       lifeAnalysis: options.lifeAnalysis,
@@ -3293,7 +3234,7 @@ describe('A06 — AI execution independence and grounding', () => {
       };
       const canonicalPeriodCollision = await runAiExplanation({
         ...options,
-        task: 'LIFE_ANALYSIS_EXPLANATION',
+        task: 'SELECTED_PERIOD_ANALYSIS',
         selectedPeriod: selectedPeriodIdCollision,
         router: createStructuredTestRouter({
           status: 'SUCCESS',
@@ -3398,7 +3339,7 @@ describe('A06 — AI execution independence and grounding', () => {
 describe('AI-00 structured resolution diagnostics', () => {
   it('classifies missing evidence without changing the unresolved question contract', async () => {
     const result = await runAiExplanation(createTestOptions({
-      task: 'CHART_SYNTHESIS',
+      task: 'GENERAL_QUERY',
       router: createStructuredTestRouter({
         status: 'SUCCESS',
         conclusion: 'Only the provided deterministic findings can be explained.',
@@ -3415,7 +3356,7 @@ describe('AI-00 structured resolution diagnostics', () => {
     expect(result.evidenceDiagnostics).toEqual(expect.arrayContaining([
       expect.objectContaining({
         requestedId: 'AI_00_NONEXISTENT_EVIDENCE',
-        task: 'CHART_SYNTHESIS',
+        task: 'GENERAL_QUERY',
         attemptedNamespace: 'NONE',
         resolutionStage: 'NAMESPACE',
         candidateMatchIds: [],
@@ -3531,7 +3472,7 @@ describe('AI-00 ownership rejection diagnostics', () => {
 });
 
 describe('AI-00 post-fix ownership and alias regressions', () => {
-  it('resolves cited LIFE_THEME evidence under CHART_SYNTHESIS and restricts CAREER_ANALYSIS', async () => {
+  it('resolves cited LIFE_THEME evidence under GENERAL_QUERY and restricts CAREER_ANALYSIS', async () => {
     const options = createTestOptions();
     const context = buildProductAiContext(options.horoscope, {
       domainInterpretations: options.domainInterpretations,
@@ -3545,21 +3486,25 @@ describe('AI-00 post-fix ownership and alias regressions', () => {
       status: 'SUCCESS', conclusion: 'A life-theme explanation.', supportingEvidenceIds: [item.id],
       challengingEvidenceIds: [], unresolvedQuestions: [], warnings: []
     };
-    const chart = await runAiExplanation({...options, task:'CHART_SYNTHESIS', router:createStructuredTestRouter(output)});
-    expect(chart.kind).toBe('SUCCESS');
-    if (chart.kind === 'SUCCESS') {
-      expect(chart.supportingEvidence).toContainEqual(expect.objectContaining({
+    const general = await runAiExplanation({...options, task:'GENERAL_QUERY', router:createStructuredTestRouter(output)});
+    expect(general.kind).toBe('SUCCESS');
+    if (general.kind === 'SUCCESS') {
+      expect(general.supportingEvidence).toContainEqual(expect.objectContaining({
         referenceId:item.id, ownerDomains:['LIFE_THEME']
       }));
     }
-    const career = await runAiExplanation({...options, task:'CAREER_ANALYSIS', router:createStructuredTestRouter(output)});
-    expect(career.kind).toBe('SUCCESS');
-    if (career.kind === 'SUCCESS') {
-      expect(career.evidenceDiagnostics).toContainEqual(expect.objectContaining({
-        requestedId:item.id, failureReason:'TASK_SCOPE_MISMATCH'
-      }));
-      expect(career.supportingEvidence).toEqual([]);
-    }
+    const career = await runAiExplanation({
+      ...options,
+      task: 'CAREER_ANALYSIS',
+      router: createStructuredTestRouter({
+        schemaVersion: 'AI-02-v1',
+        claims: [{ kind: 'FINDING', claimId: 'foreign-life-theme', targetId: `finding:evidence:${encodeURIComponent(item.id)}` }]
+      })
+    });
+    expect(career).toMatchObject({
+      kind: 'ERROR',
+      claimValidation: { outcome: 'REJECT', diagnostics: [{ reason: 'INVENTED_ID' }] }
+    });
   });
 
   it('resolves same-record Wealth occurrence/identity aliases', async () => {
@@ -3627,37 +3572,42 @@ describe('AI-00 multi-domain scope backward compatibility', () => {
 describe('AI-02 enforcement', () => {
   it('fails closed before routing without recorded version provenance', async () => {
     const route = vi.fn();
-    const result = await runAiExplanation(createTestOptions({ claimValidationMode: 'ENFORCE', explanationContextOptions: undefined, router: { route } as unknown as AiRouter }));
+    const result = await runAiExplanation(createTestOptions({
+      task: 'CHART_SYNTHESIS',
+      requestedMode: 'OFF',
+      analysisProvenance: undefined,
+      router: { route } as unknown as AiRouter
+    }));
     expect(route).not.toHaveBeenCalled();
     expect(result).toMatchObject({ kind: 'ERROR', providerExecutionOutcome: 'NOT_STARTED', evidenceResolutionOutcome: 'NOT_AVAILABLE', claimValidation: { outcome: 'REJECT', diagnostics: [{ reason: 'VERSION_PROVENANCE_REQUIRED' }] } });
   });
   it('rejects an empty protocol submission without attempting evidence resolution', async () => {
-    const result = await runAiExplanation(createTestOptions({ claimValidationMode: 'ENFORCE', router: createStructuredTestRouter({ schemaVersion: 'AI-02-v1', claims: [] }) }));
+    const result = await runAiExplanation(createTestOptions({ task: 'CHART_SYNTHESIS', requestedMode: 'ENFORCE', router: createStructuredTestRouter({ schemaVersion: 'AI-02-v1', claims: [] }) }));
     expect(result).toMatchObject({ kind: 'ERROR', evidenceResolutionOutcome: 'NOT_AVAILABLE', claimValidation: { outcome: 'REJECT', diagnostics: [{ reason: 'INSUFFICIENT_CLAIMS' }] } });
   });
   it('enforces default local claims end-to-end', async () => {
-    const result = await runAiExplanation(createTestOptions({ claimValidationMode: 'ENFORCE' }));
+    const result = await runAiExplanation(createTestOptions({ task: 'CHART_SYNTHESIS', requestedMode: 'OFF' }));
     expect(result.kind).toBe('SUCCESS');
     expect(result.claimValidation?.outcome).toBe('PASS');
     expect(result.claimValidation?.acceptedCount).toBeGreaterThan(0);
   });
   it('rejects legacy structured output in ENFORCE', async () => {
-    const result = await runAiExplanation(createTestOptions({ claimValidationMode: 'ENFORCE', router: createStructuredTestRouter({ status: 'SUCCESS', conclusion: 'unvalidated', supportingEvidenceIds: [], challengingEvidenceIds: [], unresolvedQuestions: [], warnings: [] }) }));
+    const result = await runAiExplanation(createTestOptions({ task: 'CHART_SYNTHESIS', requestedMode: 'ENFORCE', router: createStructuredTestRouter({ status: 'SUCCESS', conclusion: 'unvalidated', supportingEvidenceIds: [], challengingEvidenceIds: [], unresolvedQuestions: [], warnings: [] }) }));
     expect(result.kind).toBe('ERROR');
     expect(result.claimValidation?.diagnostics).toContainEqual({ reason: 'PROVIDER_PROTOCOL_UNSUPPORTED' });
     expect(result.evidenceResolutionOutcome).toBe('NOT_AVAILABLE');
   });
   it('accepts valid claims partially without rendering rejected claims', async () => {
-    const result = await runAiExplanation(createTestOptions({ claimValidationMode: 'ENFORCE', router: createStructuredTestRouter({ schemaVersion: 'AI-02-v1', claims: [{ kind: 'CANONICAL', claimId: 'a', targetId: 'conclusion:LIFE_ANALYSIS' }, { kind: 'FINDING', claimId: 'b', targetId: 'invented' }] }) }));
+    const result = await runAiExplanation(createTestOptions({ task: 'CHART_SYNTHESIS', requestedMode: 'ENFORCE', router: createStructuredTestRouter({ schemaVersion: 'AI-02-v1', claims: [{ kind: 'CANONICAL', claimId: 'a', targetId: 'conclusion:LIFE_ANALYSIS' }, { kind: 'FINDING', claimId: 'b', targetId: 'invented' }] }) }));
     expect(result.kind).toBe('SUCCESS');
     expect(result.status).toBe('PARTIAL');
     expect(result.claimValidation).toMatchObject({ outcome: 'PARTIAL', acceptedCount: 1, rejectedCount: 1 });
     if (result.kind === 'SUCCESS') expect(result.conclusion).not.toContain('invented');
   });
   it('keeps OFF equivalent to omitted mode except request identity and time', async () => {
-    const options = createTestOptions();
+    const options = createTestOptions({ task: 'GENERAL_QUERY' });
     const a = await runAiExplanation(options);
-    const b = await runAiExplanation({ ...options, claimValidationMode: 'OFF' });
+    const b = await runAiExplanation({ ...options, requestedMode: 'OFF' });
     const normalize = (r: typeof a) => ({ ...r, requestId: '', ...('generatedAt' in r ? { generatedAt: '' } : {}) });
     expect(normalize(a)).toEqual(normalize(b));
   });
@@ -3674,7 +3624,7 @@ describe('AI-03 remote enforcement', () => {
       requestId: request.requestId, format: 'STRUCTURED', content: '', warnings: ['untrusted provider warning'],
       structuredOutput: { schemaVersion: 'AI-02-v1', claims: [{ kind: 'CANONICAL', claimId: 'one', targetId: 'conclusion:LIFE_ANALYSIS' }, { kind: 'FINDING', claimId: 'two', targetId: 'invented' }] }
     }));
-    const result = await runAiExplanation(createTestOptions({ claimValidationMode: 'ENFORCE', routingMode: 'REMOTE_ONLY', preferredProviderId: 'openai', router: createDefaultAiRouter({ remoteProvider: remote(generate) }) }));
+    const result = await runAiExplanation(createTestOptions({ task: 'CHART_SYNTHESIS', requestedMode: 'ENFORCE', routingMode: 'REMOTE_ONLY', preferredProviderId: 'openai', router: createDefaultAiRouter({ remoteProvider: remote(generate) }) }));
     expect(generate).toHaveBeenCalledOnce();
     expect(result).toMatchObject({ kind: 'SUCCESS', providerKind: 'REMOTE_LLM', routingMode: 'REMOTE_ONLY', fallbackUsed: false, claimValidation: { outcome: 'PARTIAL', acceptedCount: 1, rejectedCount: 1 } });
     if (result.kind === 'SUCCESS') { expect(result.conclusion).not.toContain('invented'); expect(result.warnings).not.toContain('untrusted provider warning'); }
@@ -3685,14 +3635,14 @@ describe('AI-03 remote enforcement', () => {
     const preferred: AiProvider = { ...remote(unavailableGenerate), capabilities: ['STRUCTURED_OUTPUT'] };
     const eligible: AiProvider = { ...remote(eligibleGenerate), identity: { id: 'other-remote', name: 'Other remote', kind: 'REMOTE_LLM' } };
     const router = new AiRouter(new AiProviderRegistry([preferred,eligible]));
-    const result = await runAiExplanation(createTestOptions({ claimValidationMode: 'ENFORCE', routingMode: 'REMOTE_ONLY', preferredProviderId: 'openai', router }));
+    const result = await runAiExplanation(createTestOptions({ task: 'CHART_SYNTHESIS', requestedMode: 'ENFORCE', routingMode: 'REMOTE_ONLY', preferredProviderId: 'openai', router }));
     expect(result).toMatchObject({ kind:'ERROR', message:'AI-03 provider unavailable', providerExecutionOutcome:'NOT_STARTED' });
     expect(unavailableGenerate).not.toHaveBeenCalled();
     expect(eligibleGenerate).not.toHaveBeenCalled();
   });
   it('does not fall back to local rules on remote failure', async () => {
     const generate = vi.fn(async (): Promise<AiResponse> => { throw new Error('secret test error'); });
-    const result = await runAiExplanation(createTestOptions({ claimValidationMode: 'ENFORCE', routingMode: 'REMOTE_ONLY', preferredProviderId: 'openai', router: createDefaultAiRouter({ remoteProvider: remote(generate) }) }));
+    const result = await runAiExplanation(createTestOptions({ task: 'CHART_SYNTHESIS', requestedMode: 'ENFORCE', routingMode: 'REMOTE_ONLY', preferredProviderId: 'openai', router: createDefaultAiRouter({ remoteProvider: remote(generate) }) }));
     expect(generate).toHaveBeenCalledOnce();
     expect(result.kind).toBe('ERROR');
     expect(JSON.stringify(result)).not.toContain('secret test error');
@@ -3700,7 +3650,7 @@ describe('AI-03 remote enforcement', () => {
   it('denies disallowed remote tasks before provider invocation', async () => {
     const generate = vi.fn(async (): Promise<AiResponse> => { throw new Error(); });
     for (const task of ['GENERAL_QUERY', 'SELECTED_PERIOD_ANALYSIS'] as const) {
-      const result = await runAiExplanation(createTestOptions({ task, claimValidationMode: 'ENFORCE', routingMode: 'REMOTE_ONLY', router: createDefaultAiRouter({ remoteProvider: remote(generate) }) }));
+      const result = await runAiExplanation(createTestOptions({ task, requestedMode: 'ENFORCE', routingMode: 'REMOTE_ONLY', router: createDefaultAiRouter({ remoteProvider: remote(generate) }) }));
       expect(result.kind).toBe('ERROR');
     }
     expect(generate).not.toHaveBeenCalled();

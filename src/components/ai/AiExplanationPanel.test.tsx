@@ -293,6 +293,10 @@ describe('AiExplanationPanel', () => {
 
     render(
       <AiExplanationPanel
+        analysisProvenance={{
+          ruleVersion: 'TEST_RULES',
+          interpretationPolicyVersion: 'TEST_POLICY'
+        }}
         analysisId="canonical-career-analysis"
         horoscope={horoscope}
         career={mockCareer}

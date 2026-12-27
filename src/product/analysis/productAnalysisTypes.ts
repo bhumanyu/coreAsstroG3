@@ -1282,6 +1282,7 @@ export interface ProductDeterministicVersionManifest {
   readonly wealthLogic: ProductVersionComponent;
   readonly careerSynthesis: ProductVersionComponent;
   readonly wealthSynthesis: ProductVersionComponent;
+  readonly interpretationPolicy?: ProductVersionComponent;
   readonly outputSchema: ProductVersionComponent;
   readonly methodology: Readonly<{
     readonly zodiacSystem: string;
