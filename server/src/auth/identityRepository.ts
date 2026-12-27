@@ -9,6 +9,7 @@ export type Principal = {
   readonly subject: string;
   readonly tenantId: string;
   readonly expiresAtMs: number;
+  readonly scopes?: readonly string[];
 };
 
 export interface IdentityRepository {

@@ -1,3 +1,4 @@
+import type { APPLICATION_CONSENT_VERSION } from '../../../src/ai/application/applicationContract';
 import type { Principal } from '../auth/identityRepository';
 import type { createTrustedAnalysisService, TrustedAnalysisReceipt } from '../analysis/trustedAnalysisService';
 import type { GovernanceService, ReservationResult } from './governanceService';
@@ -13,9 +14,9 @@ export class GovernanceDenied extends Error {
 export function createGovernedAnalysisService(governance: GovernanceService,
   trusted: ReturnType<typeof createTrustedAnalysisService>) {
   return {
-    async create(principal: Principal, birthInput: unknown, requestId: string, signal?: AbortSignal): Promise<TrustedAnalysisReceipt> {
+    async create(principal: Principal, birthInput: unknown, requestId: string, signal?: AbortSignal, consentVersion?:typeof APPLICATION_CONSENT_VERSION): Promise<TrustedAnalysisReceipt> {
       const p={...principal};
-      const reservation=await governance.reserve(p,{kind:'ANALYSIS_CREATE'},requestId,signal);
+      const reservation=await governance.reserve(p,{kind:'ANALYSIS_CREATE',...(consentVersion?{consentVersion}:{})},requestId,signal);
       if (!reservation.ok) throw new GovernanceDenied(reservation.reason);
       const lease=reservation.lease;
       const deadline=AbortSignal.timeout(Math.max(0,lease.expiresAtMs-Date.now()));

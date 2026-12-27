@@ -34,6 +34,11 @@ import type { DomainInterpretation } from '../../domain/interpretation';
 import type { LifeAnalysis } from '../../domain/synthesis';
 import type { AnalysisTemporalState } from '../../core/analysis/AnalysisTemporalState';
 import { useTranslation } from 'react-i18next';
+import { useRemoteAssistant } from '../../ai/application/RemoteAssistantContext';
+import { APPLICATION_CONSENT_VERSION,APPLICATION_TASKS,type AnalysisReceipt,type ExplanationProvenance,type ApplicationUsage } from '../../ai/application/applicationContract';
+import { RemoteApiError } from '../../ai/application/remoteClient';
+import { isAi03Task } from '../../ai/types/ai03Task';
+import { RemoteExecutionControls } from './RemoteExecutionControls';
 import { enumLabel } from '../../i18n/enumLabels';
 
 export interface AiExplanationPanelProps {
@@ -62,64 +67,116 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
   const { t: tReports } = useTranslation('reports');
 
   const requestIdRef = useRef(0);
-
+  const remote=useRemoteAssistant();
+  const session=remote.session;
+  const [mode,setMode]=useState<'LOCAL'|'REMOTE'>('LOCAL');
+  const [consent,setConsent]=useState(false);
+  const [remoteError,setRemoteError]=useState<string|null>(null);
+  const [usage,setUsage]=useState<ApplicationUsage|null>(null);
+  const [provenance,setProvenance]=useState<ExplanationProvenance|null>(null);
+  const receipt=useRef<{key:string;session:typeof session;value:AnalysisReceipt}|null>(null);
+  const controller=useRef<AbortController|null>(null);
+  const usageController=useRef<AbortController|null>(null);
   const chartKey = useMemo(
-    () =>
-      analysisId ??
-      [
-        temporalState.asOf,
-        horoscope.birthDetails?.dateTimeStr ?? '',
-        horoscope.birthDetails?.latitude ?? '',
-        horoscope.birthDetails?.longitude ?? '',
-        horoscope.birthDetails?.ayanamsa ?? '',
-        horoscope.birthDetails?.timeZone ?? '',
-        horoscope.ascendant?.longitude ?? ''
-      ].join('|'),
+    () => [
+      analysisId ?? '',
+      temporalState.asOf,
+      horoscope.birthDetails?.dateTimeStr ?? '',
+      horoscope.birthDetails?.latitude ?? '',
+      horoscope.birthDetails?.longitude ?? '',
+      horoscope.birthDetails?.ayanamsa ?? '',
+      horoscope.birthDetails?.timeZone ?? '',
+      horoscope.ascendant?.longitude ?? ''
+    ].join('|'),
     [analysisId, temporalState.asOf, horoscope]
   );
-
+  const binding=useRef({chartKey,session});
+  binding.current={chartKey,session};
+  const resultBinding=useRef<{chartKey:string;session:typeof session}|null>(null);
+  const visibleResult=resultBinding.current?.chartKey===chartKey&&resultBinding.current.session===session?result:null;
   useEffect(() => {
     requestIdRef.current += 1;
-    setResult(null);
-    setHasGenerated(false);
-    setIsLoading(false);
-  }, [chartKey]);
-
-  const handleGenerate = async () => {
-    const currentRequestId = ++requestIdRef.current;
-    const requestChartKey = chartKey;
-
-    setIsLoading(true);
-    setResult(null);
-
+    controller.current?.abort();usageController.current?.abort();receipt.current=null;
+    setResult(null);setProvenance(null);setRemoteError(null);setConsent(false);
+    setHasGenerated(false);setIsLoading(false);setUsage(null);
+    return ()=>{requestIdRef.current++;controller.current?.abort();usageController.current?.abort();};
+  }, [chartKey,session]);
+  const refreshUsage=async()=>{
+    if(!session)return;
+    usageController.current?.abort();
+    const c=new AbortController();usageController.current=c;
     try {
-      const nextResult = await runAiExplanation({
-        analysisProvenance,
-        horoscope,
-        task: selectedTask,
-        requestedMode: 'AUTO',
-        domainInterpretations: [career, wealth],
-        lifeAnalysis,
-        temporalState
-      });
-
-      // Guard against chart change or newer request initiated during in-flight async call
-      if (
-        requestIdRef.current !== currentRequestId ||
-        chartKey !== requestChartKey
-      ) {
-        return;
+      const next=await session.client.usage(c.signal);
+      if(!c.signal.aborted&&binding.current.session===session)setUsage(next);
+    }catch(e){
+      if(!c.signal.aborted&&binding.current.session===session){
+        setUsage(null);
+        if(e instanceof RemoteApiError&&(e.status===401||e.status===403)){remote.signOut();return;}
+        setRemoteError(e instanceof RemoteApiError?e.code:'FAILED');
       }
+    }
+  };
+  useEffect(()=>{if(session&&mode==='REMOTE')void refreshUsage();return()=>usageController.current?.abort();},[session,mode,chartKey]);
 
-      setResult(nextResult);
-      setHasGenerated(true);
+  const changeMode=(next:'LOCAL'|'REMOTE')=>{
+    if(next===mode||isLoading)return;
+    requestIdRef.current++;setMode(next);if((next==='LOCAL'&&selectedTask==='LIFE_ANALYSIS_EXPLANATION')||(next==='REMOTE'&&!isAi03Task(selectedTask)))setSelectedTask('CHART_SYNTHESIS');setConsent(false);setResult(null);setProvenance(null);setRemoteError(null);setHasGenerated(false);
+  };
+  const cancel=()=>{
+    requestIdRef.current++;controller.current?.abort();setIsLoading(false);setResult(null);setProvenance(null);setRemoteError('CANCELLED');
+  };
+  const taskOptions=mode==='REMOTE'?[...AI_EXPLANATION_TASKS.filter(option=>isAi03Task(option.task)),
+    {task:'LIFE_ANALYSIS_EXPLANATION' as const,label:tReports('ai04.tasks.lifeAnalysis'),description:tReports('ai05g.lifeDescription')}]:AI_EXPLANATION_TASKS;
+  const remoteSupported=isAi03Task(selectedTask)&&APPLICATION_TASKS.includes(selectedTask);
+  const remoteReady=!!session&&session.capabilities.remoteEnabled&&session.capabilities.canCreate&&session.capabilities.canExplain&&
+    consent&&remoteSupported&&session.expiresAtMs>Date.now()&&!usage?.halted;
+  const handleGenerate = async () => {
+    if(isLoading||controller.current&&!controller.current.signal.aborted)return;
+    if(mode==='REMOTE'&&(!remoteReady||!session||!isAi03Task(selectedTask)))return;
+    const currentRequestId = ++requestIdRef.current, requestChartKey=chartKey;
+    const c=new AbortController();controller.current=c;
+    const current=()=>requestIdRef.current===currentRequestId&&!c.signal.aborted&&binding.current.chartKey===requestChartKey&&binding.current.session===session;
+    setIsLoading(true);setResult(null);setProvenance(null);setRemoteError(null);
+    try {
+      let nextResult:AiExplanationResult;
+      if(mode==='REMOTE'&&session&&isAi03Task(selectedTask)){
+        let value=receipt.current?.key===chartKey&&receipt.current.session===session?receipt.current.value:null;
+        if(!value||Date.parse(value.expiresAt)<=Date.now()){
+          value=await session.client.create(horoscope.birthDetails,APPLICATION_CONSENT_VERSION,c.signal);
+          if(!current())return;
+          receipt.current={key:chartKey,session,value};
+        }else{
+          const existing=await session.client.get(value.analysisId,value.revisionId,c.signal);
+          if(!current())return;
+          if(existing.snapshotHash!==value.snapshotHash||existing.asOf!==value.asOf)throw new RemoteApiError('UNAVAILABLE');
+          value=existing;
+        }
+        const answer=await session.client.explain(value,selectedTask,APPLICATION_CONSENT_VERSION,c.signal);
+        if(!current())return;
+        nextResult=answer.result;setProvenance(answer.provenance);
+      }else{
+        nextResult=await runAiExplanation({
+          analysisProvenance,horoscope,task:selectedTask,requestedMode:'AUTO',
+          domainInterpretations:[career,wealth],lifeAnalysis,temporalState
+        });
+      }
+      if(!current())return;
+      resultBinding.current={chartKey,session};setResult(nextResult);setHasGenerated(true);
+    } catch(e) {
+      if(!current())return;
+      if(mode==='REMOTE'){
+        const code=e instanceof RemoteApiError?e.code:'FAILED';
+        setRemoteError(code);
+        if(e instanceof RemoteApiError&&(e.status===401||e.status===403)){remote.signOut();return;}
+        if(code==='UNAVAILABLE'||code==='NOT_FOUND')receipt.current=null;
+      }else{
+        resultBinding.current={chartKey,session};
+        setResult({kind:'ERROR',requestId:String(currentRequestId),task:selectedTask,status:'ERROR',message:tReports('ai.unavailable'),
+          providerExecutionOutcome:'ERROR',evidenceResolutionOutcome:'NOT_AVAILABLE',unresolvedEvidenceCount:0,warnings:[]});
+      }
     } finally {
-      if (
-        requestIdRef.current === currentRequestId &&
-        chartKey === requestChartKey
-      ) {
-        setIsLoading(false);
-      }
+      if(controller.current===c)controller.current=null;
+      if(current()){setIsLoading(false);if(mode==='REMOTE')void refreshUsage();}
     }
   };
 
@@ -139,7 +196,7 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
                 </h2>
 
                 <span className="px-2 py-0.5 rounded-full text-[10px] uppercase tracking-wide font-mono-code bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
-                  {tReports(result?.providerKind === 'REMOTE_LLM' ? 'ai04.remoteProvider' : 'ai04.localDefault')}
+                  {tReports(visibleResult?.providerKind === 'REMOTE_LLM' ? 'ai04.remoteProvider' : mode==='REMOTE'?'ai05g.remote':'ai04.localDefault')}
                 </span>
               </div>
 
@@ -153,7 +210,7 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
         </div>
 
         <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
-          {AI_EXPLANATION_TASKS.map((option) => {
+          {taskOptions.map((option) => {
             const active = selectedTask === option.task;
 
             return (
@@ -167,6 +224,7 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
                   setSelectedTask(option.task);
                   setResult(null);
                   setHasGenerated(false);
+                  setProvenance(null);setRemoteError(null);
                 }}
                 className={[
                   'text-left rounded-xl border p-3 transition-all',
@@ -196,10 +254,13 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
           })}
         </div>
 
+        <RemoteExecutionControls mode={mode} setMode={changeMode} consent={consent} setConsent={setConsent}
+          loading={isLoading} usage={usage} onRefresh={()=>void refreshUsage()} provenance={visibleResult?provenance:null}
+          error={remoteError} cancel={cancel} taskSupported={remoteSupported} />
         <button
           type="button"
           onClick={handleGenerate}
-          disabled={isLoading}
+          disabled={isLoading || (mode==='REMOTE'&&!remoteReady)}
           className="mt-5 inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 disabled:opacity-50 disabled:cursor-not-allowed px-4 py-2.5 text-sm font-medium text-white transition-all cursor-pointer shadow-md shadow-indigo-600/20"
         >
           {isLoading ? (
@@ -220,7 +281,7 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
         </button>
       </div>
 
-      {result && <AiExplanationResultView result={result} />}
+      {visibleResult && <AiExplanationResultView result={visibleResult} />}
     </section>
   );
 };

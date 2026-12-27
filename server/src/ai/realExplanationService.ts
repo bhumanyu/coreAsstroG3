@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { APPLICATION_CONSENT_VERSION } from '../../../src/ai/application/applicationContract';
 import type { Pool } from 'pg';
 import type { Principal } from '../auth/identityRepository';
 import { createTrustedAnalysisService } from '../analysis/trustedAnalysisService';
@@ -20,7 +21,7 @@ import { createOpenAiResponses, ProviderFailure, AI05F_MODEL, AI05F_PROMPT_VERSI
 
 const inputSchema=z.object({analysisId:z.string().refine(isRevisionId),revisionId:z.string().refine(isRevisionId),
   snapshotHash:z.string().regex(/^[0-9a-f]{64}$/),task:z.custom<Ai03Task>(isAi03Task),
-  requestId:z.string().refine(isRevisionId)}).strict();
+  requestId:z.string().refine(isRevisionId),consentVersion:z.literal(APPLICATION_CONSENT_VERSION).optional()}).strict();
 type Failure = 'INVALID_REQUEST'|'UNAVAILABLE'|'LIMIT'|'HALTED'|'DUPLICATE'|'REJECTED'|'FAILED'|'CANCELLED';
 export type RealExplanationResult = {ok:false;reason:Failure} | {ok:true;result:AiExplanationViewModel;
   provenance:{analysisId:string;revisionId:string;snapshotHash:string;asOf:string;buildRevision:string;catalogOmitted:number}};

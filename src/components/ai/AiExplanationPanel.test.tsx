@@ -26,6 +26,9 @@ import * as temporalModule from '../../core/analysis/resolveAnalysisTemporalStat
 import * as synthesisModule from '../../domain/synthesis';
 import * as aiContextFactory from '../../ai/context/aiContextFactory';
 import i18n from '../../i18n/i18n';
+import * as remoteModule from '../../ai/application/RemoteAssistantContext';
+import { APPLICATION_CONSENT_VERSION } from '../../ai/application/applicationContract';
+import type { ApplicationClient } from '../../ai/application/remoteClient';
 
 vi.mock('../../ai/browser', async () => {
   const actual = await vi.importActual<typeof import('../../ai/browser')>('../../ai/browser');
@@ -113,6 +116,40 @@ describe('AiExplanationPanel', () => {
   afterEach(async () => {
     vi.restoreAllMocks();
     await i18n.changeLanguage('en');
+  });
+
+  it('requires explicit remote consent, creates a trusted receipt and reuses it for regeneration',async()=>{
+    const receipt={analysisId:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',revisionId:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',snapshotHash:'c'.repeat(64),
+      asOf:new Date().toISOString(),expiresAt:new Date(Date.now()+3600000).toISOString()};
+    const result:AiExplanationViewModel={...successfulOutcome,kind:'SUCCESS',requestId:'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+      task:'CHART_SYNTHESIS',status:'SUCCESS',conclusion:'Server-grounded chart explanation',supportingEvidence:[],challengingEvidence:[],
+      unresolvedQuestions:[],warnings:[],triggeredRuleIds:[],providerId:'openai',providerName:'OpenAI',providerKind:'REMOTE_LLM',
+      routingMode:'REMOTE_ONLY',fallbackUsed:false,selectionReason:'PREFERRED_PROVIDER',generatedAt:receipt.asOf,
+      claimValidation:{mode:'ENFORCE',outcome:'PASS',acceptedCount:1,rejectedCount:0,diagnostics:[]}};
+    const client:ApplicationClient={
+      me:vi.fn(),capabilities:vi.fn(),get:vi.fn().mockResolvedValue(receipt),
+      usage:vi.fn().mockResolvedValue({windowStart:receipt.asOf,windowEnd:receipt.expiresAt,chargedRequests:1,chargedCostMicrousd:'50000',
+        activeLeases:0,limits:{dailyRequests:20,dailyCostMicrousd:250000,concurrent:1},halted:false}),
+      create:vi.fn().mockResolvedValue(receipt),
+      explain:vi.fn().mockResolvedValue({ok:true,result,provenance:{analysisId:receipt.analysisId,revisionId:receipt.revisionId,snapshotHash:receipt.snapshotHash,
+        asOf:receipt.asOf,buildRevision:'a'.repeat(40),catalogOmitted:0}})
+    };
+    const session={client,tenantId:'tenant-a',userId:'user-a',expiresAtMs:Date.now()+60000,
+      capabilities:{remoteEnabled:true,canCreate:true,canExplain:true,consentVersion:APPLICATION_CONSENT_VERSION}};
+    vi.spyOn(remoteModule,'useRemoteAssistant').mockReturnValue({configured:true,session,busy:false,error:null,signIn:vi.fn(),signOut:vi.fn()});
+    render(<AiExplanationPanel horoscope={horoscope} career={mockCareer} wealth={mockWealth} lifeAnalysis={mockLifeAnalysis} temporalState={mockTemporalState}/>);
+    fireEvent.click(screen.getByRole('button',{name:'Remote · server AI'}));
+    expect(screen.getByRole('button',{name:/generate explanation/i})).toBeDisabled();
+    expect(client.create).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('button',{name:/generate explanation/i}));
+    await screen.findByText('Server-grounded chart explanation');
+    expect(client.create).toHaveBeenCalledWith(horoscope.birthDetails,APPLICATION_CONSENT_VERSION,expect.any(AbortSignal));
+    expect(client.explain).toHaveBeenCalledWith(receipt,'CHART_SYNTHESIS',APPLICATION_CONSENT_VERSION,expect.any(AbortSignal));
+    expect(aiModule.runAiExplanation).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button',{name:/regenerate/i}));
+    await waitFor(()=>expect(client.explain).toHaveBeenCalledTimes(2));
+    expect(client.create).toHaveBeenCalledTimes(1);
   });
 
   it('renders initial state with task options and generate button', () => {
