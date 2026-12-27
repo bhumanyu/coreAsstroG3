@@ -1,0 +1,33 @@
+# AI-05B server foundation
+
+Health-only host. No AI execution route is mounted, including when the remote flag is true. AI-05C–G remain separate increments. Do not expose an explanation endpoint until the AI-03 production readiness checklist is met.
+
+## Local setup (Node 22.20.x, npm 10.9.2)
+
+From repository root:
+
+    npm ci
+    npm --prefix server install
+    npm --prefix server run verify
+    npm test
+    npm run lint
+    npm run verify:bundle
+
+Generate and review server/package-lock.json on the first install; commit it before production builds. The initial skeleton does not include a generated lockfile.
+
+Copy server/.env.example to server/.env, set actual DB credentials and allowed origins; do not commit secrets. Build with npm --prefix server run build, then from server/:
+
+    node --env-file=.env dist/migrate-cli.js
+    node --env-file=.env dist/index.js
+
+GET /health/live checks process health; GET /health/ready verifies the migration ledger and database availability. Run migrations as a separate deployment job with DDL rights; runtime credentials should have least privilege. The runner takes a transaction-scoped advisory lock and verifies SHA-256 checksums. No automatic migrations on HTTP startup.
+
+Docker: build from repo root with docker build -f server/Dockerfile . (the build context must exclude local .env files and node_modules). Supply configuration at runtime. Run the migration command separately before readiness succeeds.
+
+## Configuration
+
+See .env.example and serverConfig.ts. DATABASE_URL and ALLOWED_ORIGINS are required. Remote flag defaults false; true requires allowlisted model and API key but does not mount any AI route. Request deadline is capped at 30s, provider deadline at 15s. Database connection, statement and lock deadlines are bounded. Ingress limit is process-global, not distributed. Future host adapters must honor deadlineSignal and enforce distributed quotas.
+
+## Review limitations
+
+The detailed approved configuration table and DDL were not accessible during implementation. The environment names, defaults and schema are proposed foundations and require comparison before adoption. Migration tests use a simulated database ledger, not real PostgreSQL. Verify on a disposable PostgreSQL instance before deployment. Engine smoke verification bundles a separate Node entry using a static production import.meta.env shim; it does not calculate charts or execute AI. No engine code is modified. Browser bundle exclusion and all runtime checks require local execution.

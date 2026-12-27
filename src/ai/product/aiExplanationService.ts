@@ -101,6 +101,7 @@ export interface RunProductAiExplanationOptions {
   readonly preferredProviderId?: string;
   /** Maximum time allowed for the provider/router execution. */
   readonly providerTimeoutMs?: number;
+  readonly signal?: AbortSignal;
   /**
    * Optional selected-period synthesis for SELECTED_PERIOD_ANALYSIS task.
    * When provided, this is projected into AI context as an additive field.
@@ -144,6 +145,7 @@ async function runAiExplanationInternal(
   let context: AiContext;
   let traceabilityIds: readonly string[];
   try {
+    options.signal?.throwIfAborted();
     context = buildProductAiContext(options.horoscope, {
       domainInterpretations: options.domainInterpretations,
       lifeAnalysis: options.lifeAnalysis,
@@ -231,7 +233,8 @@ async function runAiExplanationInternal(
         };
     const routingResult = await withTimeout(
       (signal) => router.route(request, routingOptions, signal),
-      options.providerTimeoutMs ?? DEFAULT_AI_PROVIDER_TIMEOUT_MS
+      options.providerTimeoutMs ?? DEFAULT_AI_PROVIDER_TIMEOUT_MS,
+      options.signal
     );
 
     if (remoteOnly && (routingResult.providerKind !== 'REMOTE_LLM' || routingResult.providerId !== explicitRemoteId || routingResult.fallbackUsed)) throw new Error('AI-03 routing boundary violated');
@@ -582,12 +585,15 @@ function matchesEvidenceRole(
 
 async function withTimeout<T>(
   operation: (signal: AbortSignal) => Promise<T>,
-  timeoutMs: number
+  timeoutMs: number,
+  parentSignal?: AbortSignal
 ): Promise<T> {
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
     throw new Error('AI provider timeout must be a positive finite number.');
   }
   const controller = new AbortController();
+  parentSignal?.throwIfAborted();
+  let detach: (() => void) | undefined;
   let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
   try {
     const timeout = new Promise<never>((_, reject) => {
@@ -597,8 +603,15 @@ async function withTimeout<T>(
         controller.abort(timeoutError);
       }, timeoutMs);
     });
-    return await Promise.race([operation(controller.signal), timeout]);
+    const cancelled = new Promise<never>((_, reject) => {
+      const abort = () => { controller.abort(); reject(new Error('AI provider cancelled.')); };
+      parentSignal?.addEventListener('abort', abort, { once: true });
+      detach = () => parentSignal?.removeEventListener('abort', abort);
+      if (parentSignal?.aborted) abort();
+    });
+    return await Promise.race([operation(controller.signal), timeout, cancelled]);
   } finally {
+    detach?.();
     if (timeoutHandle !== undefined) clearTimeout(timeoutHandle);
   }
 }
