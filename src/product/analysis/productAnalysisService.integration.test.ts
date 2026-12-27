@@ -108,6 +108,73 @@ describe('ProductAnalysisService integration (PBA-07)', () => {
     }
   });
 
+  it('rejects unsupported policy versions for newly computed analyses', async () => {
+    await expect(service.analyzeRun(CANONICAL_BIRTH_DETAILS, {
+      versionConfiguration: { interpretationPolicyVersion: 'OLD_POLICY' }
+    })).rejects.toThrow(/Cannot create a new analysis with interpretation policy version "OLD_POLICY"/);
+  });
+
+  it('preserves the recorded policy version when replaying a stored run snapshot', async () => {
+    const baseline = await service.analyzeRun(CANONICAL_BIRTH_DETAILS, {
+      includeAiExplanation: false,
+      asOf: new Date('2024-01-01T00:00:00Z')
+    });
+    const report = baseline.snapshot.pipelineState?.temporalState?.dashaInterpretation;
+    expect(report).toBeDefined();
+    if (!report) throw new Error('Expected the baseline analysis to include Dasha provenance.');
+    const selection = getValidMdAdSelection(report);
+    const recordedConfiguration = baseline.snapshot.versionConfiguration;
+    if (!recordedConfiguration) throw new Error('Expected the baseline snapshot to include version provenance.');
+    const oldPolicyConfiguration = Object.freeze({
+      ...recordedConfiguration,
+      interpretationPolicyVersion: 'OLD_POLICY'
+    });
+    const storedSnapshot = Object.freeze({
+      ...baseline.snapshot,
+      context: Object.freeze({
+        ...baseline.snapshot.context,
+        versionConfiguration: oldPolicyConfiguration
+      }),
+      versionConfiguration: oldPolicyConfiguration
+    });
+
+    const aiExplanationModule = await import('../../ai/product/aiExplanationService');
+    const aiExplanationSpy = vi.spyOn(aiExplanationModule, 'runAiExplanation').mockResolvedValue({
+      kind: 'ERROR',
+      requestId: 'snapshot-replay-provenance-test',
+      task: 'SELECTED_PERIOD_ANALYSIS',
+      status: 'ERROR',
+      message: 'Controlled snapshot replay test result.',
+      providerExecutionOutcome: 'ERROR',
+      evidenceResolutionOutcome: 'NOT_AVAILABLE',
+      unresolvedEvidenceCount: 0,
+      warnings: []
+    });
+
+    try {
+      const result = await service.selectPeriodForRun(
+        storedSnapshot,
+        selection.mahadashaId,
+        selection.antardashaId,
+        true
+      );
+
+      expect(aiExplanationSpy).toHaveBeenCalledWith(expect.objectContaining({
+        analysisProvenance: {
+          ruleVersion: storedSnapshot.context.rulesVersion,
+          interpretationPolicyVersion: 'OLD_POLICY'
+        }
+      }));
+      expect(result.versionManifest?.deterministic.interpretationPolicy).toMatchObject({
+        status: 'RECORDED',
+        version: 'OLD_POLICY'
+      });
+      expect(storedSnapshot.versionConfiguration?.interpretationPolicyVersion).toBe('OLD_POLICY');
+    } finally {
+      aiExplanationSpy.mockRestore();
+    }
+  });
+
   it('calculateHoroscope and runPipeline called exactly once when selectedPeriod is provided', async () => {
     const spyCalculateHoroscope = vi.fn(calculateHoroscope);
     const spyRunPipeline = vi.fn(runLifeAnalysisProduct);

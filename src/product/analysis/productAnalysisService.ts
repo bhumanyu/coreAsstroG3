@@ -47,17 +47,14 @@ export interface ProductAnalysisDependencies {
     readonly providerTimeoutMs?: number;
   }) => Promise<LifeAnalysisProductState>;
   /**
-   * Optional pre-configured AI router supplied by the composition boundary.
-   * When provided, AI explanations (including selected-period analysis) route
-   * through it, so a trusted server-side composition root can register remote
-   * providers. When omitted, runAiExplanation builds a local-only default
-   * router. Provider credentials must never reach this layer from a client.
+   * Optional pre-configured router. Supplying it does not activate remote AI
+   * for product explanations; remote execution is reserved for the AI-03
+   * server path after its authorization and quota checks.
    */
   readonly aiRouter?: AiRouter;
   /**
-   * Routing preference for AI explanation. 'LOCAL_ONLY' forces the local
-   * rules provider; 'REMOTE_PRIMARY' explicitly opts into a configured remote
-   * provider with deterministic local fallback. Unset is local-only.
+   * 'REMOTE_PRIMARY' is retained for compatibility but resolves locally here.
+   * Configuring a router alone does not activate remote AI.
    */
   readonly aiRoutingMode?: 'LOCAL_ONLY' | 'REMOTE_PRIMARY';
   /** Maximum time allowed for AI provider/router execution. */
@@ -134,6 +131,17 @@ export class ProductAnalysisService {
     birthDetails: BirthDetails,
     options?: AnalyzeOptions
   ): Promise<ProductAnalysisRun> {
+    const requestedPolicyVersion = options?.versionConfiguration?.interpretationPolicyVersion;
+    if (
+      requestedPolicyVersion !== undefined &&
+      requestedPolicyVersion !== AI_ASSISTANT_INTERPRETATION_POLICY_VERSION
+    ) {
+      throw new Error(
+        `Cannot create a new analysis with interpretation policy version "${requestedPolicyVersion}". ` +
+        `Only "${AI_ASSISTANT_INTERPRETATION_POLICY_VERSION}" is supported for new analyses.`
+      );
+    }
+
     const methodology = mapMethodology(birthDetails);
     const suppliedVersionConfiguration = options?.versionConfiguration ?? {};
     const context = options?.context ?? createAnalysisContext({

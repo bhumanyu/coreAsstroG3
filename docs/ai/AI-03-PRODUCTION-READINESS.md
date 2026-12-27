@@ -12,6 +12,7 @@
 ## Deployment and verification
 
 - [ ] Keep remote AI disabled until the host integrations above pass security review. Store provider credentials server-side only; confirm endpoint/model allowlists and secret rotation.
+- Remote execution must flow only through `executeAi03Explanation`, after authentication, authorized analysis loading, and quota checks succeed. Generic product explanation routing remains local; a configured router does not bypass this boundary.
 - [ ] Review outbound catalog statements and identifiers for embedded personal data; verify no raw chart inputs, credentials or caller instructions are transmitted.
 - [ ] Verify error responses and logs contain no provider bodies, secrets or private analysis data. Configure safe monitoring, abuse alerts and a kill switch.
 - [ ] Run TypeScript, AI-01/02/03 regression tests, browserBoundary tests, production bundle checks and `npm run verify`. Record results and host authorization/quota/concurrency test evidence.

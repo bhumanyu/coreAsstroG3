@@ -24,7 +24,7 @@ export interface RunLifeAnalysisProductOptions {
   readonly context: AnalysisContext;
   readonly versionConfiguration?: AnalysisVersionConfiguration;
   readonly router?: AiRouter;
-  /** 'LOCAL_ONLY' forces local rules; 'REMOTE_PRIMARY'/unset prefers a configured remote provider. */
+  /** REMOTE_PRIMARY resolves locally; remote execution is available only through AI-03 server execution. */
   readonly routingMode?: 'LOCAL_ONLY' | 'REMOTE_PRIMARY';
   readonly providerTimeoutMs?: number;
   readonly includeAiExplanation?: boolean;

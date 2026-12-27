@@ -51,7 +51,7 @@ function collectRelativeImportGraph(entryPath: string): Set<string> {
 }
 
 describe('browser AI boundary', () => {
-  it('does not export or transitively import remote provider construction modules', () => {
+  it('does not reach AI-03 server or remote provider modules from the browser entry', () => {
     const browserEntry = resolve(sourceRoot, 'browser.ts');
     const entrySource = readFileSync(browserEntry, 'utf8');
     const forbiddenExports = [
@@ -59,7 +59,10 @@ describe('browser AI boundary', () => {
       'createOpenAiProvider',
       'RemoteAiProvider',
       'createRemoteAiProvider',
-      'FetchRemoteAiTransport'
+      'FetchRemoteAiTransport',
+      'executeAi03Explanation',
+      'handleAi03Http',
+      'runAi03ExplanationFromServer'
     ];
     for (const symbol of forbiddenExports) {
       expect(entrySource).not.toMatch(new RegExp(`\\b${symbol}\\b`));
@@ -69,6 +72,7 @@ describe('browser AI boundary', () => {
     expect(reachableFiles.some((path) =>
       /[\\/]providers[\\/](?:remote|openai)(?:[\\/]|\.|$)|[\\/]reliability(?:[\\/]|\.|$)/i.test(path)
     )).toBe(false);
+    expect(reachableFiles.some((path) => /[\\/]ai[\\/]server[\\/]/i.test(path))).toBe(false);
   });
 
   it('does not inject provider keys or remote construction code through Vite or the built client bundle', () => {
@@ -90,7 +94,12 @@ describe('browser AI boundary', () => {
       'createOpenAiProvider',
       'RemoteAiProvider',
       'createRemoteAiProvider',
-      'FetchRemoteAiTransport'
+      'FetchRemoteAiTransport',
+      'executeAi03Explanation',
+      'handleAi03Http',
+      'Ai03BoundedTransport',
+      'ai03ClaimIntegration',
+      'runAi03ExplanationFromServer'
     ];
     const javascriptAssets = readdirSync(assetsDirectory)
       .filter((assetName) => /\.(?:m?js|cjs)$/i.test(assetName));
