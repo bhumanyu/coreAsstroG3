@@ -1,3 +1,4 @@
+import { mapAi03ClaimResponse } from './mapAi03ClaimResponse';
 import type { AiRequest } from '../../types/aiRequestTypes';
 import type { AiResponse } from '../../types/aiResponseTypes';
 import type {
@@ -214,6 +215,7 @@ export class OpenAiResponseMapper implements RemoteAiResponseMapper {
   constructor(private readonly configuredModel?: string) {}
 
   map(request: AiRequest, response: RemoteAiHttpResponse): AiResponse {
+    if (request.claimProtocol === 'AI-02-v1') return mapAi03ClaimResponse(request, response, this.configuredModel);
     const openAiResponse = asOpenAiResponse(response.body);
 
     if (openAiResponse.status === 'failed') {

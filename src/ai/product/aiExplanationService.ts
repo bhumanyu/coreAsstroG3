@@ -1,3 +1,4 @@
+import { isAi03Task } from '../types/ai03Task';
 import type { ExplanationContext } from '../types/explanationContextTypes';
 import { validateAi02Claims, rejectAi02Submission, relationshipTargetId } from '../validation/validateAi02Claims';
 import { buildDomainEvidenceOwners, classifyEvidenceOwnership } from '../context/evidenceOwnership';
@@ -74,7 +75,7 @@ const DEFAULT_AI_PROVIDER_TIMEOUT_MS = 15_000;
 
 export interface RunProductAiExplanationOptions {
   readonly explanationContextOptions?: BuildExplanationContextOptions;
-  /** ENFORCE supports local AI-02 providers only; legacy remote outputs are rejected. */
+  /** ENFORCE validates reference-only local or explicitly enabled remote claims. */
   readonly claimValidationMode?: 'OFF' | 'ENFORCE';
   readonly horoscope: Horoscope;
   readonly task: AiTask;
@@ -89,7 +90,8 @@ export interface RunProductAiExplanationOptions {
   readonly temporalState: AnalysisTemporalState;
   readonly router?: AiRouter;
   /** Remote routing is enabled only with the explicit REMOTE_PRIMARY opt-in. */
-  readonly routingMode?: 'LOCAL_ONLY' | 'REMOTE_PRIMARY';
+  readonly routingMode?: 'LOCAL_ONLY' | 'REMOTE_PRIMARY' | 'REMOTE_ONLY';
+  readonly preferredProviderId?: string;
   /** Maximum time allowed for the provider/router execution. */
   readonly providerTimeoutMs?: number;
   /**
@@ -167,11 +169,17 @@ export async function runAiExplanation(
       enforce ? 'AI-02-v1' : undefined
     );
 
+    const remoteOnly = options.routingMode === 'REMOTE_ONLY' || (enforce && options.routingMode === 'REMOTE_PRIMARY');
+    if (remoteOnly && (!enforce || !isAi03Task(options.task) || !options.router)) throw new Error('AI-03 remote execution not allowed');
     const router = options.router ?? createDefaultAiRouter();
     const remoteProviderId = options.routingMode === 'REMOTE_PRIMARY'
       ? getConfiguredRemoteProviderId(router, request)
       : undefined;
-    const routingOptions = remoteProviderId
+    const explicitRemoteId = remoteOnly ? (options.preferredProviderId ?? getConfiguredRemoteProviderId(router, request)) : undefined;
+    if (remoteOnly && !explicitRemoteId) throw new Error('AI-03 provider unavailable');
+    const routingOptions = remoteOnly
+      ? { mode: 'REMOTE_ONLY' as const, preferredProviderId: explicitRemoteId, fallbackPolicy: 'NO_FALLBACK' as const }
+      : remoteProviderId
       ? {
           mode: 'AUTO' as const,
           preferredProviderId: remoteProviderId,
@@ -186,6 +194,8 @@ export async function runAiExplanation(
       options.providerTimeoutMs ?? DEFAULT_AI_PROVIDER_TIMEOUT_MS
     );
 
+    if (remoteOnly && (routingResult.providerKind !== 'REMOTE_LLM' || routingResult.providerId !== explicitRemoteId || routingResult.fallbackUsed)) throw new Error('AI-03 routing boundary violated');
+    if (enforce && !remoteOnly && routingResult.providerKind !== 'LOCAL_RULES') throw new Error('Unexpected remote provider');
     if (enforce && explanationContext) return mapAi02Result(routingResult, context, explanationContext, options.task);
     return mapRoutingResultToViewModel(
       routingResult,
@@ -214,7 +224,7 @@ export async function runAiExplanation(
 }
 
 function mapAi02Result(result: AiRoutingResult, context: AiContext, explanation: ExplanationContext, task: AiTask): AiExplanationResult {
-  const validation = result.providerKind !== 'LOCAL_RULES' || result.response.format !== 'STRUCTURED'
+  const validation = (result.providerKind !== 'LOCAL_RULES' && result.providerKind !== 'REMOTE_LLM') || result.response.format !== 'STRUCTURED'
     ? rejectAi02Submission('PROVIDER_PROTOCOL_UNSUPPORTED')
     : result.response.content?.trim() ? rejectAi02Submission('UNSUPPORTED_PROSE')
     : validateAi02Claims(result.response.structuredOutput, explanation, task);
@@ -254,7 +264,7 @@ function mapAi02Result(result: AiRoutingResult, context: AiContext, explanation:
     supportingEvidenceIds: [...supporting], challengingEvidenceIds: [...challenging], triggeredRuleIds: [...ruleIds], unresolvedQuestions: [], warnings: []
   };
   // Only engine statements and validated references cross into the legacy resolver.
-  const mapped = mapRoutingResultToViewModel({ ...result, response: { requestId: result.requestId, format: 'STRUCTURED', structuredOutput: structured, warnings: [] } }, context, task, AI_EXPLANATION_PROMPT_VERSION, taskAllowsCareerCanonicalIdentity(task) ? new Set(context.career?.canonicalC11?.canonicalEvidenceIds ?? []) : new Set<string>());
+  const mapped = mapRoutingResultToViewModel({ ...result, response: { requestId: result.requestId, format: 'STRUCTURED', structuredOutput: structured, warnings: [], metadata: result.response.metadata } }, context, task, AI_EXPLANATION_PROMPT_VERSION, taskAllowsCareerCanonicalIdentity(task) ? new Set(context.career?.canonicalC11?.canonicalEvidenceIds ?? []) : new Set<string>());
   return Object.freeze({ ...mapped, claimValidation });
 }
 

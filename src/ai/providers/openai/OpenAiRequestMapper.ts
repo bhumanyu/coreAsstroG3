@@ -1,3 +1,5 @@
+import { AI03_CLAIM_SCHEMA } from './ai03ClaimSchema';
+import { buildAi03Input, AI03_CLAIM_INSTRUCTIONS } from './ai03Prompt';
 import type { AiRequest } from '../../types/aiRequestTypes';
 import type {
   RemoteAiHttpRequest,
@@ -88,6 +90,10 @@ export class OpenAiRequestMapper implements RemoteAiRequestMapper {
       throw new Error('OpenAI API key is required.');
     }
 
+    if (request.claimProtocol === 'AI-02-v1') {
+      if (request.responseFormat !== 'STRUCTURED' || !request.explanationContext || request.explanationContext.task !== request.task) throw new Error('AI-03 requires matching structured context');
+      return Object.freeze({ url: this.endpoint, method: 'POST', headers: Object.freeze({ 'content-type': 'application/json', authorization: `Bearer ${apiKey}` }), body: Object.freeze({ model: this.model, instructions: AI03_CLAIM_INSTRUCTIONS, input: buildAi03Input(request.explanationContext), store: false, max_output_tokens: 2048, text: { format: { type: 'json_schema', name: 'coreastro_claims', strict: true, schema: AI03_CLAIM_SCHEMA } } }) });
+    }
     const body: Record<string, unknown> = {
       model: this.model,
       instructions: buildSystemInstructions(request),
