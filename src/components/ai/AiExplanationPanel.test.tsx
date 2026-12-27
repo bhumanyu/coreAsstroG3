@@ -563,15 +563,14 @@ describe('AiExplanationPanel', () => {
     });
   });
 
-  it('resets AI-04 detail and feedback state on task switch while retaining warnings and unresolved questions', async () => {
+  it('resets AI-04 detail on task switch while retaining warnings and unresolved questions and hiding unconnected feedback', async () => {
     const first: AiExplanationViewModel = { kind:'SUCCESS',requestId:'first',task:'CHART_SYNTHESIS',status:'SUCCESS',...successfulOutcome,conclusion:'First paragraph.\n\nComplete detail.',supportingEvidence:[],challengingEvidence:[],unresolvedQuestions:['Question retained'],warnings:['Warning retained'],triggeredRuleIds:[],providerId:'local',providerName:'Local',providerKind:'LOCAL_RULES',routingMode:'LOCAL_ONLY',fallbackUsed:false,selectionReason:'ONLY_ELIGIBLE_PROVIDER',generatedAt:'2026-01-01T00:00:00Z' };
     vi.mocked(aiModule.runAiExplanation).mockResolvedValueOnce(first).mockResolvedValueOnce({...first,requestId:'second',task:'CAREER_ANALYSIS'});
     render(<AiExplanationPanel horoscope={horoscope} career={mockCareer} wealth={mockWealth} lifeAnalysis={mockLifeAnalysis} temporalState={mockTemporalState} />);
     fireEvent.click(screen.getByRole('button',{name:/generate explanation/i}));
     await screen.findByTestId('ai04-explanation-experience');
     fireEvent.click(screen.getByRole('button',{name:'Complete'}));
-    fireEvent.click(screen.getByRole('button',{name:'Helpful'}));
-    expect(screen.getByRole('button',{name:'Helpful'})).toBeDisabled();
+    expect(screen.queryByRole('button',{name:'Helpful'})).not.toBeInTheDocument();
     expect(screen.getByText('Question retained')).toBeInTheDocument();
     expect(screen.getByText('Warning retained')).toBeInTheDocument();
     fireEvent.click(screen.getByText('Career').closest('button')!);
@@ -579,7 +578,7 @@ describe('AiExplanationPanel', () => {
     fireEvent.click(screen.getByRole('button',{name:/generate explanation/i}));
     await screen.findByTestId('ai04-explanation-experience');
     expect(screen.getByRole('button',{name:'Concise'})).toHaveAttribute('aria-pressed','true');
-    expect(screen.getByRole('button',{name:'Helpful'})).not.toBeDisabled();
+    expect(screen.queryByRole('button',{name:'Helpful'})).not.toBeInTheDocument();
     expect(screen.queryByText(/Complete detail/)).not.toBeInTheDocument();
   });
 

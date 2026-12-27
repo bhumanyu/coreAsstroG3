@@ -13,9 +13,16 @@ export interface Ai04ExplanationExperienceProps {
 }
 export const Ai04ExplanationExperience: React.FC<Ai04ExplanationExperienceProps> = ({ result, feedbackSink }) => {
   const { t } = useTranslation('reports');
-  const [preferences, setPreferences] = useState<Ai04Preferences>(AI04_DEFAULT_PREFERENCES);
+  const [preferences, setPreferences] = useState<Ai04Preferences>(() => ({
+    ...AI04_DEFAULT_PREFERENCES,
+    detail: result.kind === 'SUCCESS' && (result.status === 'PARTIAL' ||
+      (result.supportingEvidence.length > 0 && result.challengingEvidence.length > 0))
+      ? 'COMPLETE' : AI04_DEFAULT_PREFERENCES.detail
+  }));
   const [rating, setRating] = useState<Ai04FeedbackRating | null>(null);
   const submitted = useRef(false);
+  const submitting = useRef(false);
+  const [feedbackFailed, setFeedbackFailed] = useState(false);
   const evidenceId = React.useId();
   const titleId = React.useId();
   const p = createAi04Presentation(result, preferences);
@@ -23,11 +30,19 @@ export const Ai04ExplanationExperience: React.FC<Ai04ExplanationExperienceProps>
   const count = q.supportingEvidenceCount + q.challengingEvidenceCount;
   const badge = !q.grounded ? 'ai04.ungrounded' : q.claimValidationOutcome === 'PARTIAL' ? 'ai04.partiallyValidated' : q.claimValidationOutcome === 'PASS' ? 'ai04.validated' : 'ai04.evidenceGrounded';
   const submit = (value: Ai04FeedbackRating) => {
-    if (submitted.current) return;
-    submitted.current = true;
-    setRating(value);
-    // Optional host-owned callback only: no client telemetry or persistence.
-    try { feedbackSink?.(createAi04FeedbackEvent(result, value)); } catch { /* Feedback cannot break explanation rendering. */ }
+    if (!feedbackSink || submitted.current || submitting.current) return;
+    submitting.current = true;
+    setFeedbackFailed(false);
+    // Acknowledge only a successful synchronous host callback; no client persistence.
+    try {
+      feedbackSink(createAi04FeedbackEvent(result, value));
+      submitted.current = true;
+      setRating(value);
+    } catch {
+      setFeedbackFailed(true);
+    } finally {
+      submitting.current = false;
+    }
   };
   return (
     <section data-testid="ai04-explanation-experience" aria-labelledby={titleId} className="mt-4 rounded-xl border border-ca-border bg-ca-bg/70 p-4 space-y-3">
@@ -44,6 +59,9 @@ export const Ai04ExplanationExperience: React.FC<Ai04ExplanationExperienceProps>
             </button>
           ))}
         </div>
+      )}
+      {p.hasCompleteDetail && preferences.detail === 'CONCISE' && (
+        <p role="status" className="text-xs font-medium text-amber-300">{t('ai04.summaryOnly')}</p>
       )}
       <p className="whitespace-pre-wrap text-sm leading-relaxed text-ca-text">{p.text}</p>
       {result.kind === 'SUCCESS' && count > 0 && (
@@ -67,12 +85,13 @@ export const Ai04ExplanationExperience: React.FC<Ai04ExplanationExperienceProps>
         </dl>
         {q.codes.length > 0 && <ul className="mt-2 list-disc pl-4">{q.codes.map(code => <li key={code}>{code}</li>)}</ul>}
       </details>
-      {result.kind === 'SUCCESS' && (
+      {result.kind === 'SUCCESS' && feedbackSink && (
         <div role="group" aria-label={t('ai04.feedback')} className="flex flex-wrap items-center gap-2">
           <span className="text-xs text-ca-text-muted">{t('ai04.feedback')}</span>
           <button type="button" disabled={rating !== null} aria-pressed={rating === 'HELPFUL'} onClick={() => submit('HELPFUL')} className="rounded-lg border border-ca-border px-3 py-1 text-xs text-ca-text">{t('ai04.helpful')}</button>
           <button type="button" disabled={rating !== null} aria-pressed={rating === 'NOT_HELPFUL'} onClick={() => submit('NOT_HELPFUL')} className="rounded-lg border border-ca-border px-3 py-1 text-xs text-ca-text">{t('ai04.notHelpful')}</button>
           {rating !== null && <span role="status" className="text-xs text-ca-text-muted">{t('ai04.feedbackThanks')}</span>}
+          {feedbackFailed && <span role="alert" className="text-xs text-amber-300">{t('ai04.feedbackFailed')}</span>}
         </div>
       )}
     </section>

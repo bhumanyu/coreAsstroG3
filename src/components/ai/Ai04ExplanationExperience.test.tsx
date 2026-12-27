@@ -10,13 +10,49 @@ const result:AiExplanationViewModel={
 };
 describe('Ai04ExplanationExperience',()=>{
   it('switches exact text using accessible pressed state',()=>{
-    render(<Ai04ExplanationExperience result={result}/>);
+    render(<Ai04ExplanationExperience result={{...result,status:'SUCCESS',conclusion:'Exact first paragraph.\n\nExact second paragraph qualifies the first.'}}/>);
     expect(screen.getByText('Exact first paragraph.')).toBeInTheDocument();
+    expect(screen.getByText('Summary only — additional details are available')).toBeInTheDocument();
     expect(screen.queryByText(/Exact second paragraph/)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button',{name:'Complete'}));
     expect(screen.getByRole('button',{name:'Complete'})).toHaveAttribute('aria-pressed','true');
-    expect(screen.getByText(/Exact second paragraph/)).toBeInTheDocument();
+    expect(screen.getByText(/Exact second paragraph qualifies the first/)).toBeInTheDocument();
+    expect(screen.queryByText('Summary only — additional details are available')).not.toBeInTheDocument();
     expect(screen.getByText('Claims partially validated')).toBeInTheDocument();
+  });
+  it('defaults PARTIAL results to complete detail',()=>{
+    render(<Ai04ExplanationExperience result={result}/>);
+    expect(screen.getByRole('button',{name:'Complete'})).toHaveAttribute('aria-pressed','true');
+    expect(screen.getByText(/Exact second paragraph/)).toBeInTheDocument();
+    expect(screen.queryByText('Summary only — additional details are available')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button',{name:'Concise'}));
+    expect(screen.getByText('Summary only — additional details are available')).toBeInTheDocument();
+  });
+  it('defaults mixed evidence to complete even for SUCCESS',()=>{
+    const supporting=result.supportingEvidence[0];
+    render(<Ai04ExplanationExperience result={{...result,status:'SUCCESS',challengingEvidence:[{...supporting,role:'CHALLENGING',evidence:{...supporting.evidence,effect:'CHALLENGE'}}]}}/>);
+    expect(screen.getByRole('button',{name:'Complete'})).toHaveAttribute('aria-pressed','true');
+    expect(screen.getByText(/Exact second paragraph/)).toBeInTheDocument();
+  });
+  it('hides feedback controls and acknowledgment without a sink',()=>{
+    render(<Ai04ExplanationExperience result={result}/>);
+    expect(screen.queryByRole('button',{name:'Helpful'})).not.toBeInTheDocument();
+    expect(screen.queryByRole('button',{name:'Not helpful'})).not.toBeInTheDocument();
+    expect(screen.queryByText('Thank you for your feedback.')).not.toBeInTheDocument();
+  });
+  it('allows retry after a throwing sink without acknowledging failure',()=>{
+    const sink=vi.fn().mockImplementationOnce(()=>{throw new Error('sink failure');});
+    render(<Ai04ExplanationExperience result={result} feedbackSink={sink}/>);
+    fireEvent.click(screen.getByRole('button',{name:'Helpful'}));
+    expect(screen.getByRole('button',{name:'Helpful'})).not.toBeDisabled();
+    expect(screen.getByRole('button',{name:'Not helpful'})).not.toBeDisabled();
+    expect(screen.queryByText('Thank you for your feedback.')).not.toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('Feedback could not be submitted. Please try again.');
+    fireEvent.click(screen.getByRole('button',{name:'Not helpful'}));
+    expect(sink).toHaveBeenCalledTimes(2);
+    expect(screen.getByText('Thank you for your feedback.')).toBeInTheDocument();
+    expect(screen.getByRole('button',{name:'Helpful'})).toBeDisabled();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
   it('uses unique evidence disclosure IDs and renders original evidence',()=>{
     render(<><Ai04ExplanationExperience result={result}/><Ai04ExplanationExperience result={result}/></>);
