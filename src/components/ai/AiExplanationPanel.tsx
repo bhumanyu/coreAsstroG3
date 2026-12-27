@@ -70,6 +70,7 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
   const remote=useRemoteAssistant();
   const session=remote.session;
   const [mode,setMode]=useState<'LOCAL'|'REMOTE'>('LOCAL');
+  const ollamaDevelopment=mode==='REMOTE'&&session?.capabilities.terms?.pricingVersion==='OLLAMA-local-development-no-api-charge-v1';
   const [consent,setConsent]=useState(false);
   const [remoteError,setRemoteError]=useState<string|null>(null);
   const [usage,setUsage]=useState<ApplicationUsage|null>(null);
@@ -174,7 +175,8 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
         }
         const answer=await session.client.explain(value,selectedTask,APPLICATION_CONSENT_VERSION,c.signal);
         if(!current())return;
-        if(answer.result.providerId!=='openai'||answer.result.model!==terms.model||answer.provenance.buildRevision!==terms.buildRevision)
+        const expectedProvider=terms.pricingVersion==='OLLAMA-local-development-no-api-charge-v1'?'ollama-dev':'openai';
+        if(answer.result.providerId!==expectedProvider||answer.result.model!==terms.model||answer.provenance.buildRevision!==terms.buildRevision)
           throw new RemoteApiError('TERMS_CHANGED');
         nextResult=answer.result;setProvenance(answer.provenance);
       }else{
@@ -219,7 +221,8 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
                 </h2>
 
                 <span className="px-2 py-0.5 rounded-full text-[10px] uppercase tracking-wide font-mono-code bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
-                  {tReports(visibleResult?.providerKind === 'REMOTE_LLM' ? 'ai04.remoteProvider' : mode==='REMOTE'?'ai05g.remote':'ai04.localDefault')}
+                  {ollamaDevelopment ? 'Ollama · local dev' :
+                    tReports(visibleResult?.providerKind === 'REMOTE_LLM' ? 'ai04.remoteProvider' : mode==='REMOTE'?'ai05g.remote':'ai04.localDefault')}
                 </span>
               </div>
 
