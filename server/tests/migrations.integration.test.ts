@@ -1,5 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { randomUUID } from 'node:crypto';
+import { createTrustedAnalysisService } from '../src/analysis/trustedAnalysisService';
+import { CANONICAL_BIRTH_DETAILS } from '../../src/test/fixtures/canonicalChart';
 import pg from 'pg';
 import type { Pool } from 'pg';
 import { createApp } from '../src/app';
@@ -254,4 +256,50 @@ run('postgres migration integration', () => {
       expect(await repo.resolve(identity,'auth_tenant_b')).not.toBeNull();
     } finally { await app.close(); }
   }, 30000);
+  it('creates and loads an immutable trusted revision under active owner authorization', async () => {
+    const p = pool();
+    await migrate(p, await readMigrations(new URL('../migrations/', import.meta.url)));
+    await p.query("INSERT INTO tenants(id) VALUES ('d_tenant_a'),('d_tenant_b')");
+    await p.query("INSERT INTO users(id,issuer,subject) VALUES ('d_owner','test','d-owner'),('d_other','test','d-other')");
+    await p.query("INSERT INTO tenant_memberships(tenant_id,user_id) VALUES ('d_tenant_a','d_owner'),('d_tenant_a','d_other'),('d_tenant_b','d_owner')");
+    const owner = { subject: 'd_owner', tenantId: 'd_tenant_a', expiresAtMs: Date.now() + 120000 };
+    const service = createTrustedAnalysisService(p, 'a'.repeat(40));
+    await expect(service.create({ ...owner, subject: 'missing' }, CANONICAL_BIRTH_DETAILS)).rejects.toThrow('Analysis unavailable');
+    await expect(service.create({ ...owner, expiresAtMs: 0 }, CANONICAL_BIRTH_DETAILS)).rejects.toThrow('Analysis unavailable');
+    await expect(service.create(owner, { ...CANONICAL_BIRTH_DETAILS, snapshot: {} })).rejects.toThrow('Invalid trusted birth input');
+    const receipt = await service.create(owner, CANONICAL_BIRTH_DETAILS);
+    const { analysisId, revisionId, snapshotHash } = receipt;
+    expect(receipt).not.toHaveProperty('snapshot');
+    const loaded = await service.loadAuthorized(owner, analysisId, revisionId);
+    expect(loaded?.hash).toBe(snapshotHash);
+    expect(loaded?.snapshot.metadata.asOf).toBe(receipt.asOf);
+    expect(loaded?.snapshot.data.domainInterpretations.length).toBeGreaterThanOrEqual(2);
+    expect(await service.recheckAuthorization(owner, analysisId, revisionId, snapshotHash)).toBe(true);
+    expect(await service.recheckAuthorization(owner, analysisId, revisionId, '0'.repeat(64))).toBe(false);
+    for (const unauthorized of [{ ...owner, subject: 'd_other' }, { ...owner, tenantId: 'd_tenant_b' },
+      { ...owner, expiresAtMs: 0 }]) {
+      expect(await service.loadAuthorized(unauthorized, analysisId, revisionId)).toBeNull();
+      expect(await service.recheckAuthorization(unauthorized, analysisId, revisionId, snapshotHash)).toBe(false);
+    }
+    expect(await service.loadAuthorized(owner, analysisId, randomUUID())).toBeNull();
+    for (const assignment of ["snapshot = '{}'::jsonb", "snapshot_hash = repeat('0',64)",
+      "revision_id = NULL", "expires_at = now()", "owner_user_id = 'd_other'", "rule_version = 'fake'"]) {
+      await expect(p.query('UPDATE analyses SET ' + assignment + ' WHERE id=$1', [analysisId])).rejects.toThrow('immutable');
+    }
+    await p.query("UPDATE tenant_memberships SET revoked_at=now() WHERE tenant_id='d_tenant_a' AND user_id='d_owner'");
+    expect(await service.loadAuthorized(owner, analysisId, revisionId)).toBeNull();
+    expect(await service.recheckAuthorization(owner, analysisId, revisionId, snapshotHash)).toBe(false);
+    await p.query("UPDATE tenant_memberships SET revoked_at=NULL WHERE tenant_id='d_tenant_a' AND user_id='d_owner'");
+    await p.query('UPDATE analyses SET revoked_at=now() WHERE id=$1', [analysisId]);
+    expect(await service.loadAuthorized(owner, analysisId, revisionId)).toBeNull();
+    await expect(p.query('UPDATE analyses SET revoked_at=NULL WHERE id=$1', [analysisId])).rejects.toThrow('immutable');
+    // Legacy snapshots remain untrusted even if owned and unexpired.
+    const legacyId = randomUUID();
+    await p.query(`INSERT INTO analyses (id,tenant_id,owner_user_id,snapshot,snapshot_hash,rule_version,
+      interpretation_policy_version,engine_version,schema_version,expires_at)
+      VALUES ($1,'d_tenant_a','d_owner','{}',repeat('a',64),'legacy','legacy','legacy','legacy',now()+interval '1 day')`, [legacyId]);
+    expect(await service.loadAuthorized(owner, legacyId, revisionId)).toBeNull();
+    await expect(p.query('UPDATE analyses SET revision_id=$2 WHERE id=$1', [legacyId,randomUUID()])).rejects.toThrow('legacy');
+  }, 120000);
+
 });

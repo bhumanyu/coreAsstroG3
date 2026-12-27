@@ -26,3 +26,19 @@ for (const planet of Object.values(Planet)) {
 assertAngle(vaishali.rasiChart.ascendantLongitude,CANONICAL_GOLDEN_EXPECTED.ascendantLongitude,1,'Vaishali ascendant proximity');
 assert.notEqual(vaishali.rasiChart.ascendantLongitude,canonical.rasiChart.ascendantLongitude);
 console.log('Node golden chart smoke passed');
+
+// AI-05D: exercise the actual production-bundled calculation and serialization.
+const { createTrustedAnalysisService } = await import('./analysis/trustedAnalysisService');
+assert.equal(typeof createTrustedAnalysisService, 'function');
+const { calculateTrustedSnapshot } = await import('./analysis/trustedSnapshot');
+const { encodeSnapshot, decodeSnapshot } = await import('./analysis/snapshotStorage');
+const trusted = await calculateTrustedSnapshot(
+  { subject: 'smoke-user', tenantId: 'smoke-tenant', expiresAtMs: Date.now() + 60000 },
+  CANONICAL_BIRTH_DETAILS, new Date('2026-12-27T00:00:00.000Z'), 'a'.repeat(40),
+);
+const restored = decodeSnapshot(JSON.parse(encodeSnapshot(trusted)), trusted.hash);
+assert.ok(restored, 'Trusted snapshot storage round trip');
+assert.equal(restored.snapshot.data.temporalState.asOf, '2026-12-27T00:00:00.000Z');
+assertAngle(restored.snapshot.data.horoscope.rasiChart.ascendantLongitude,
+  CANONICAL_GOLDEN_EXPECTED.ascendantLongitude, 0.000001, 'Trusted snapshot ascendant');
+console.log('Node trusted snapshot smoke passed');
