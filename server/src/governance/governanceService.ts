@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { isOpaqueId, type Principal } from '../auth/identityRepository';
 import { isRevisionId, SNAPSHOT_SCHEMA } from '../analysis/trustedSnapshot';
 import { isAi03Task, type Ai03Task } from '../../../src/ai/types/ai03Task';
-import { AI05F_MODEL, AI05F_PRICING_VERSION, estimatedCost, MAX_INPUT_TOKENS, type ProviderUsage } from '../ai/openAiResponses';
+import { AI05F_MODEL, AI05F_PRICING_VERSION, estimatedCost, isProviderTokenCount, MAX_INPUT_TOKENS, type ProviderUsage } from '../ai/openAiResponses';
 import { validateGovernancePolicy, utcQuotaWindow, type GovernancePolicy } from './governancePolicy';
 
 const operationSchema = z.discriminatedUnion('kind', [
@@ -251,7 +251,8 @@ export function createGovernanceService(pool: Pool, configuredPolicy: unknown) {
       if ((details?.holdUntilExpiry || details?.contractViolation) && outcome==='SUCCEEDED') throw new Error('Invalid provider settlement');
       if (u && (u.model!==AI05F_MODEL || u.pricingVersion!==AI05F_PRICING_VERSION ||
           !Number.isInteger(u.countTokens) || u.countTokens<1 || u.countTokens>MAX_INPUT_TOKENS ||
-          !Number.isInteger(u.inputTokens) || u.inputTokens<0 || !Number.isInteger(u.outputTokens) || u.outputTokens<0 ||
+          !isProviderTokenCount(u.inputTokens) || !isProviderTokenCount(u.outputTokens) ||
+          !isProviderTokenCount(u.inputTokens+u.outputTokens) ||
           estimatedCost(u.countTokens+u.inputTokens,u.outputTokens)!==actualCostMicrousd))
         throw new Error('Invalid provider usage');
       return transaction(pool,async client=>{

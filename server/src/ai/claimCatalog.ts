@@ -18,17 +18,20 @@ export function buildClaimCatalog(context: ExplanationContext) {
     const id = 'c' + (choices.length + 1);
     if (choices.length >= MAX_CHOICES) { omitted++; return; }
     const validation = validateAi02Claims({schemaVersion:'AI-02-v1',claims:[{kind,targetId,claimId:id}]},context,context.task);
-    if (validation.outcome !== 'PASS') return;
+    if (validation.outcome !== 'PASS') { omitted++; return; }
     const choice = {id,kind,text:statement};
-    if (!statement.trim() || Buffer.byteLength(statement) > 2048 || choices.length >= MAX_CHOICES ||
+    if (!statement.trim() || Buffer.byteLength(statement) > 2048 ||
         Buffer.byteLength(JSON.stringify({task:context.task,choices:[...choices,choice]})) > MAX_BYTES) {
       omitted++; return;
     }
     choices.push(choice); targets.set(id,{kind,targetId}); return id;
   };
   const c = context.canonicalConclusion;
-  if (c) add('CANONICAL',canonicalTargetId(c.sourceModule),
-    c.sourceModule === 'C11' ? c.statement : c.sourceModule === 'CW-05' ? c.summary : c.overallStatement);
+  const canonicalAlias = c ? add('CANONICAL',canonicalTargetId(c.sourceModule),
+    c.sourceModule === 'C11' ? c.statement : c.sourceModule === 'CW-05' ? c.summary : c.overallStatement) : undefined;
+  // A graph-provided canonical conclusion is required even if the projection
+  // rejected it. Never silently downgrade that requirement to an optional one.
+  const canonicalOmitted = c !== null && canonicalAlias === undefined;
   for (const f of [...context.findings.filter(f=>f.kind==='ASSESSMENT'),...context.findings.filter(f=>f.kind==='EVIDENCE')]) {
     const alias = add('FINDING',f.id,f.kind==='ASSESSMENT' ?
       f.owner + ' / ' + f.assessmentStatus + ': ' + f.statement :
@@ -46,11 +49,11 @@ export function buildClaimCatalog(context: ExplanationContext) {
     else omitted++;
   }
   return {
-    input: JSON.stringify({task:context.task,choices}), size:choices.length, omitted,
+    input: JSON.stringify({task:context.task,choices}), size:choices.length, omitted, canonicalOmitted,
     translate(submission: Ai02ClaimSubmission): Ai02ClaimSubmission {
       if (!submission.claims.length || submission.claims.length > MAX_SELECTED_CLAIMS) throw new Error('Invalid selection');
-      const canonical = choices.find(c=>c.kind==='CANONICAL');
-      if (canonical && !submission.claims.some(c=>c.kind==='CANONICAL' && c.targetId===canonical.id)) throw new Error('Missing canonical conclusion');
+      if (canonicalOmitted || (canonicalAlias && !submission.claims.some(c=>c.kind==='CANONICAL' && c.targetId===canonicalAlias)))
+        throw new Error('Missing canonical conclusion');
       const used = new Set<string>();
       return {schemaVersion:'AI-02-v1',claims:submission.claims.map((claim,i)=>{
         const target = targets.get(claim.targetId);

@@ -97,3 +97,24 @@ create disposable databases and connect to postgres. AI-05F tests use injected
 mock fetch; a live API key is not needed. Migrate the local application database
 after tests, then run readiness checks. The ledger must include 008 alongside
 the original seven migrations (unchanged checksums).
+
+### Post-merge hardening
+
+Every graph candidate not projected into the catalog is counted in
+`catalogOmitted` (including AI-02 validation rejections and dependent
+relationships/rules). If a graph-provided canonical conclusion cannot be
+cataloged, execution settles as REJECTED before any provider dispatch; a
+graph without a canonical conclusion retains the existing task policy.
+An included canonical conclusion remains mandatory in the provider selection.
+
+Model and pricing literals are centralized in `server/src/ai/providerContract.ts`
+and imported by the adapter and configuration. Migration 008's CHECK explicitly
+pins the historical model/pricing pair and per-field telemetry bounds. Never
+edit 008 after application, including comments: its checksum is part of
+readiness. A new pair or bounds change needs an additive migration preserving
+historical settlements and a coordinated deployment. The aggregate billable
+input bound is the per-field telemetry maximum plus the preflight cap; output
+uses the same per-field telemetry maximum. The original generation and
+preflight limits stay unchanged. A cost-only overrun is classified by
+governance settlement, which gives COST_OVERRUN precedence even when a
+provider contract violation also occurs.

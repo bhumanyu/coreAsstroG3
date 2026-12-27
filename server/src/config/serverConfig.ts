@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { AI05F_MODEL } from '../ai/providerContract';
 const integer = (min: number, max: number, fallback: number) => z.string().regex(/^\d+$/).default(String(fallback)).transform(Number).pipe(z.number().int().min(min).max(max));
 const origin = z.string().refine(v => { try { const u = new URL(v); return ['http:', 'https:'].includes(u.protocol) && u.origin === v; } catch { return false; } }, 'Expected exact HTTP origin');
 const schema = z.object({
@@ -15,7 +16,7 @@ const schema = z.object({
   REQUEST_DEADLINE_MS: integer(1,30000,30000),
   COREASTRO_REMOTE_AI_ENABLED: z.enum(['true','false']).default('false').transform(v => v === 'true'),
   OPENAI_API_KEY: z.string().trim().min(1).optional(),
-  OPENAI_MODEL: z.enum(['gpt-5.6','gpt-5-mini','gpt-4.1-mini','gpt-6-luna']).optional(),
+  OPENAI_MODEL: z.enum(['gpt-5.6','gpt-5-mini','gpt-4.1-mini',AI05F_MODEL]).optional(),
   OPENAI_TIMEOUT_MS: integer(1,15000,15000),
   OPENAI_ENDPOINT: z.literal('https://api.openai.com/v1/responses').default('https://api.openai.com/v1/responses')
 }).superRefine((v,ctx) => {
