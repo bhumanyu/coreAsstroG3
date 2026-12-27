@@ -25,7 +25,7 @@ const explainSchema=z.object({analysisId:z.string().refine(isRevisionId),revisio
 const receiptSchema=z.object({analysisId:z.string().refine(isRevisionId),revisionId:z.string().refine(isRevisionId)}).strict();
 const authStatus:Record<AuthFailure,number>={UNAUTHENTICATED:401,FORBIDDEN:403,INVALID_TENANT:400,IDENTITY_UNAVAILABLE:503};
 const errorStatus:Record<string,number>={INVALID_REQUEST:400,UNAVAILABLE:404,LIMIT:429,HALTED:503,DUPLICATE:409,
-  REJECTED:422,FAILED:503,CANCELLED:408,LEASE_LOST:503};
+  REJECTED:422,FAILED:503,CANCELLED:408,LEASE_LOST:503,REMOTE_DISABLED:503};
 type Response={status:number;body:unknown};
 const error=(code:string,status=errorStatus[code]??503):Response=>({status,body:{error:code}});
 const ok=(body:unknown,status=200):Response=>({status,body});
@@ -39,7 +39,8 @@ export function registerApplicationRoutes(app:FastifyInstance,auth:AuthService,s
     try {
       response=await trackIngressWork(request,async()=>{
         const signal=request.deadlineSignal;
-        const identity=await auth.authenticate(singleHeader(request,'authorization'),singleHeader(request,'x-coreastro-tenant'),signal);
+        const authenticate=auth.createRequestAuthenticator?.()??auth.authenticate.bind(auth);
+        const identity=await authenticate(singleHeader(request,'authorization'),singleHeader(request,'x-coreastro-tenant'),signal);
         signal.throwIfAborted();
         if (!identity.ok) return error(identity.reason,authStatus[identity.reason]);
         const p=identity.principal;
@@ -50,13 +51,14 @@ export function registerApplicationRoutes(app:FastifyInstance,auth:AuthService,s
         signal.throwIfAborted();
         const next=await work(p,request);
         signal.throwIfAborted();
-        // Re-resolve the signed token and active membership before delivering any
-        // authenticated successful payload. Exact chart checks happen in services.
+        // Reuse only verified claims within this request. Re-resolve active membership
+        // and expiry before success; exact revision authorization remains fresh.
         if(next.status<300) {
-          const final=await auth.authenticate(singleHeader(request,'authorization'),singleHeader(request,'x-coreastro-tenant'),signal);
+          const final=await authenticate(singleHeader(request,'authorization'),singleHeader(request,'x-coreastro-tenant'),signal);
           signal.throwIfAborted();
           if(!final.ok) return error(final.reason,authStatus[final.reason]);
-          if(final.principal.subject!==p.subject||final.principal.tenantId!==p.tenantId||!allowed(final.principal,scope)||final.principal.expiresAtMs<=Date.now())
+          if(final.principal.expiresAtMs<=Date.now())return error('UNAUTHENTICATED',401);
+          if(final.principal.subject!==p.subject||final.principal.tenantId!==p.tenantId||!allowed(final.principal,scope))
             return error('FORBIDDEN',403);
           const body=next.body as {analysisId?:unknown;revisionId?:unknown;snapshotHash?:unknown;provenance?:{analysisId?:unknown;revisionId?:unknown;snapshotHash?:unknown}};
           const revision=body.provenance??body;
@@ -64,6 +66,7 @@ export function registerApplicationRoutes(app:FastifyInstance,auth:AuthService,s
             !await services.trusted.recheckAuthorization(final.principal,revision.analysisId,revision.revisionId,revision.snapshotHash,signal))
             return error('UNAVAILABLE');
           signal.throwIfAborted();
+          if(final.principal.expiresAtMs<=Date.now())return error('UNAUTHENTICATED',401);
         }
         return next;
       });
@@ -97,7 +100,7 @@ export function registerApplicationRoutes(app:FastifyInstance,auth:AuthService,s
     return receipt?ok(receipt):error('UNAVAILABLE');
   }));
   app.post('/v1/ai/explanations',wrap(APPLICATION_SCOPES.explain,async(p,r)=>{
-    if(!services.explanation)return error('REMOTE_DISABLED',503);
+    if(!services.explanation)return error('REMOTE_DISABLED');
     const parsed=explainSchema.safeParse(r.body);
     if(!parsed.success)return error('INVALID_REQUEST');
     const result=await services.explanation.execute(p,{...parsed.data,requestId:r.id},r.deadlineSignal);
