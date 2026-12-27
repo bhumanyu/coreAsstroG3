@@ -110,7 +110,7 @@ jobs:
         run: test -n "$COREASTRO_TEST_DATABASE_URL"
       - run: npm --prefix server ci && npm --prefix server run verify
       - name: Build server image
-        run: docker build -f server/Dockerfile -t coreastro-server:ci .
+        run: docker build --build-arg BUILD_REVISION="$GITHUB_SHA" -f server/Dockerfile -t coreastro-server:ci .
       - name: Engine smoke inside image
         run: docker run --rm --entrypoint node coreastro-server:ci dist/engine-smoke.js
       - name: Migrate CI database from container
@@ -158,3 +158,61 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8081/v1/ai/explanations -H 'Origin: http://localhost' -H 'Content-Type: application/json' -d '{}')" = "404"
           docker logs coreastro-ci-remote | tee /dev/stderr
           docker rm -f coreastro-ci-remote >/dev/null
+      - name: Provision disposable least-privilege runtime role
+        run: |
+          set -eu
+          docker run --rm --network host -e PGPASSWORD=postgres postgres:16 \
+            psql -h 127.0.0.1 -U postgres -d coreastro_test -v ON_ERROR_STOP=1 \
+            -c "CREATE ROLE coreastro_ci_runtime LOGIN PASSWORD 'ci-only-runtime' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS"
+          docker run --rm --network host -e PGPASSWORD=postgres \
+            -v "$PWD/server/ops:/ops:ro" postgres:16 \
+            psql -h 127.0.0.1 -U postgres -d coreastro_test -v runtime_role=coreastro_ci_runtime -f /ops/runtime-role.sql
+      - name: Certify runtime grants and reject elevated credentials
+        env:
+          DATABASE_URL: postgresql://coreastro_ci_runtime:ci-only-runtime@localhost:5432/coreastro_test
+          ALLOWED_ORIGINS: http://localhost
+        run: |
+          set -eu
+          node server/dist/runtime-check.js
+          if DATABASE_URL="$COREASTRO_TEST_DATABASE_URL" node server/dist/runtime-check.js; then
+            echo "Elevated role unexpectedly allowed"; exit 1
+          fi
+      - name: Runtime policy halt cannot be cleared by runtime SQL role
+        run: |
+          set -eu
+          docker run --rm --network host -e PGPASSWORD=ci-only-runtime postgres:16 \
+            psql -h 127.0.0.1 -U coreastro_ci_runtime -d coreastro_test -v ON_ERROR_STOP=1 \
+            -c "INSERT INTO ai_governance_policy(singleton,fingerprint) VALUES(true,repeat('a',64)); UPDATE ai_governance_policy SET halted_at=now()"
+          if docker run --rm --network host -e PGPASSWORD=ci-only-runtime postgres:16 \
+            psql -h 127.0.0.1 -U coreastro_ci_runtime -d coreastro_test -v ON_ERROR_STOP=1 \
+            -c "UPDATE ai_governance_policy SET halted_at=NULL"; then
+            echo "Runtime halt clearing unexpectedly allowed"; exit 1
+          fi
+          docker run --rm --network host -e PGPASSWORD=postgres postgres:16 \
+            psql -h 127.0.0.1 -U postgres -d coreastro_test -v ON_ERROR_STOP=1 \
+            -c "DELETE FROM ai_governance_policy WHERE singleton=true"
+      - name: Container authenticated surface smoke (no IdP or provider call)
+        run: |
+          set -eu
+          docker run -d --name coreastro-ci-app --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+            --cap-drop=ALL --security-opt=no-new-privileges \
+            --add-host=host.docker.internal:host-gateway -p 127.0.0.1:8082:8080 \
+            -e NODE_ENV=development \
+            -e DATABASE_URL=postgresql://coreastro_ci_runtime:ci-only-runtime@host.docker.internal:5432/coreastro_test \
+            -e ALLOWED_ORIGINS=http://localhost \
+            -e COREASTRO_APPLICATION_AI_ENABLED=true -e COREASTRO_BUILD_REVISION="$GITHUB_SHA" \
+            -e COREASTRO_AUTH_ENABLED=true -e COREASTRO_AUTH_ISSUER=https://issuer.example.invalid/ \
+            -e COREASTRO_AUTH_AUDIENCE=coreastro-api -e COREASTRO_AUTH_CLIENT_ID=coreastro-web \
+            -e COREASTRO_AUTH_JWKS_URL=https://issuer.example.invalid/jwks \
+            coreastro-server:ci
+          trap 'docker rm -f coreastro-ci-app >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8082/health/ready >/dev/null; then break; fi
+            sleep 1
+          done
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8082/health/ready)" = 200
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8082/v1/ai/usage)" = 401
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X OPTIONS http://localhost:8082/v1/ai/explanations -H 'Origin: http://localhost' -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: authorization,x-coreastro-tenant,content-type')" = 204
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8082/v1/ai/explanations -H 'Origin: http://localhost' -H 'Content-Type: application/json' -d '{}')" = 401
+          docker stop --time 50 coreastro-ci-app
+          test "$(docker inspect -f '{{.State.ExitCode}}' coreastro-ci-app)" = 0
