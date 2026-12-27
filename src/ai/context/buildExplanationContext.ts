@@ -1,6 +1,6 @@
 import type { AiContext, AiEvidence } from '../types/aiContextTypes';
 import type { AiTask } from '../types/aiRequestTypes';
-import { EXPLANATION_CONTEXT_VERSION, type ExplanationContext, type ExplanationCanonicalConclusion, type ExplanationFinding, type ExplanationDiagnostic, type ExplanationRelationship, type ExplanationOwner, type ExplanationAssessmentId, type ExplanationAssessmentStatus } from '../types/explanationContextTypes';
+import { EXPLANATION_CONTEXT_VERSION, type ExplanationContext, type ExplanationCanonicalConclusion, type ExplanationFinding, type ExplanationDiagnostic, type ExplanationRelationship, type ExplanationOwner, type ExplanationAssessmentId, type ExplanationAssessmentStatus, type ExplanationEvidenceExclusionReason } from '../types/explanationContextTypes';
 import { buildDomainEvidenceOwners, classifyEvidenceOwnership } from './evidenceOwnership';
 import { deepFreeze } from './deepFreeze';
 
@@ -96,9 +96,9 @@ export function buildExplanationContext(context: AiContext, task: AiTask, option
     group.push(item); groups.set(item.id, group);
   }
   const accepted: { item: AiEvidence; owner: ExplanationOwner; primary: boolean }[] = [];
-  const evidenceExclusions = new Map<string, Set<ExplanationDiagnostic['code']>>();
-  const recordEvidenceExclusion = (evidenceId: string, code: ExplanationDiagnostic['code']) => {
-    const codes = evidenceExclusions.get(evidenceId) ?? new Set<ExplanationDiagnostic['code']>();
+  const evidenceExclusions = new Map<string, Set<ExplanationEvidenceExclusionReason>>();
+  const recordEvidenceExclusion = (evidenceId: string, code: ExplanationEvidenceExclusionReason) => {
+    const codes = evidenceExclusions.get(evidenceId) ?? new Set<ExplanationEvidenceExclusionReason>();
     codes.add(code);
     evidenceExclusions.set(evidenceId, codes);
   };
@@ -179,7 +179,7 @@ export function buildExplanationContext(context: AiContext, task: AiTask, option
     }
     const ruleEvidence = context.evidence.filter(item => item.ruleId === ruleId);
     const relatedEvidenceIds = [...new Set(ruleEvidence.map(item => item.id))].sort(compare);
-    const exclusionReasons = new Set<ExplanationDiagnostic['code']>();
+    const exclusionReasons = new Set<ExplanationEvidenceExclusionReason>();
     const undiagnosedEvidenceIds = new Set<string>();
     for (const item of ruleEvidence) {
       const codes = evidenceExclusions.get(item.id);

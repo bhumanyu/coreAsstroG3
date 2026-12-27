@@ -34,11 +34,12 @@ export interface ExplanationConstraints {
   readonly allowProviderAddedRelationships: false;
   readonly allowPredictionsOrRecommendations: false;
 }
+export type ExplanationEvidenceExclusionReason = 'OWNER_MISSING' | 'OWNER_AMBIGUOUS' | 'TASK_SCOPE_MISMATCH' | 'DUPLICATE_EVIDENCE_CONFLICT' | 'SUPPLEMENTAL_EVIDENCE_TRUNCATED';
 export interface ExplanationDiagnostic {
   readonly code: 'MISSING_CANONICAL_CONCLUSION' | 'CANONICAL_CONCLUSION_NOT_DEFINED_FOR_TASK' | 'OWNER_MISSING' | 'OWNER_AMBIGUOUS' | 'TASK_SCOPE_MISMATCH' | 'DUPLICATE_EVIDENCE_CONFLICT' | 'SUPPLEMENTAL_EVIDENCE_TRUNCATED' | 'ASSESSMENT_LINK_UNRESOLVED' | 'RULE_LINK_UNRESOLVED' | 'RULE_EVIDENCE_NOT_SELECTED';
   readonly evidenceId?: string;
   readonly ruleId?: string;
-  readonly exclusionReasons?: readonly string[];
+  readonly exclusionReasons?: readonly ExplanationEvidenceExclusionReason[];
   readonly relatedEvidenceIds?: readonly string[];
   readonly detail?: string;
 }
