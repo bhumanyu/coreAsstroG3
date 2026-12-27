@@ -38,7 +38,11 @@ export function validateAi02Claims(submission: unknown, context: ExplanationCont
   const findingFailure = (f: ExplanationFinding): Ai02ClaimRejectionReason | undefined => {
     if (!classifyEvidenceOwnership(new Set([f.owner]),task).allowedOwners) return 'OWNER_VIOLATION';
     if (f.kind === 'ASSESSMENT' && f.assessmentStatus === 'UNAVAILABLE') return 'UNAVAILABLE_TARGET';
-    if (task === 'SELECTED_PERIOD_ANALYSIS' && (f.kind !== 'EVIDENCE' || !period.has(f.evidence.id))) return 'SELECTED_PERIOD_REFERENCE_REQUIRED';
+    if (task === 'SELECTED_PERIOD_ANALYSIS') {
+      if (f.kind !== 'EVIDENCE' || !period.has(f.evidence.id)) return 'SELECTED_PERIOD_REFERENCE_REQUIRED';
+      const effect = period.get(f.evidence.id)?.effect;
+      if (effect !== 'SUPPORT' && effect !== 'CHALLENGE') return 'POLARITY_MISMATCH';
+    }
     return undefined;
   };
   const edgeFailure = (e: ExplanationRelationship): Ai02ClaimRejectionReason | undefined => {
@@ -94,5 +98,6 @@ export function validateAi02Claims(submission: unknown, context: ExplanationCont
       acceptedClaims.push({ kind: claim.kind, claimId: claim.claimId, targetId: claim.targetId });
     }
   }
-  return deepFreeze({ outcome: rejectedClaims.length ? (acceptedClaims.length ? 'PARTIAL' : 'REJECT') : 'PASS', acceptedClaims, rejectedClaims, diagnostics: rejectedClaims.map(r => ({ ...r })) });
+  if (!acceptedClaims.length && !rejectedClaims.length) return rejectAi02Submission('INSUFFICIENT_CLAIMS');
+  return deepFreeze({ outcome: !acceptedClaims.length ? 'REJECT' : rejectedClaims.length ? 'PARTIAL' : 'PASS', acceptedClaims, rejectedClaims, diagnostics: rejectedClaims.map(r => ({ ...r })) });
 }
