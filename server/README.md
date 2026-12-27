@@ -7,13 +7,13 @@ Health-only host. No AI execution route is mounted, including when the remote fl
 From repository root:
 
     npm ci
-    npm --prefix server install
+    npm --prefix server ci
     npm --prefix server run verify
     npm test
     npm run lint
     npm run verify:bundle
 
-Generate and review server/package-lock.json on the first install; commit it before production builds. The initial skeleton does not include a generated lockfile.
+The server requires a committed server/package-lock.json. If absent, generate it using npm 10.9.2 with npm --prefix server install --package-lock-only and commit it before running CI or Docker builds.
 
 Copy server/.env.example to server/.env, set actual DB credentials and allowed origins; do not commit secrets. Build with npm --prefix server run build, then from server/:
 
@@ -30,4 +30,4 @@ See .env.example and serverConfig.ts. DATABASE_URL and ALLOWED_ORIGINS are requi
 
 ## Review limitations
 
-The detailed approved configuration table and DDL were not accessible during implementation. The environment names, defaults and schema are proposed foundations and require comparison before adoption. Migration tests use a simulated database ledger, not real PostgreSQL. Verify on a disposable PostgreSQL instance before deployment. Engine smoke verification bundles a separate Node entry using a static production import.meta.env shim; it does not calculate charts or execute AI. No engine code is modified. Browser bundle exclusion and all runtime checks require local execution.
+The detailed approved configuration table and DDL were not accessible during implementation. The environment names, defaults and schema are proposed foundations and require comparison before adoption. Migration tests use a simulated database ledger, not real PostgreSQL. Verify on a disposable PostgreSQL instance before deployment. Engine smoke verification bundles a separate Node entry using a static production import.meta.env shim; it calculates the canonical and Vaishali golden charts after initializing Swiss Ephemeris, without executing AI. No engine code is modified. Browser bundle exclusion and all runtime checks require local execution.

@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": "22.20.x"
+    "node": "22.20.x",
+    "npm": "10.9.2"
   },
   "scripts": {
     "build": "tsup",
@@ -25,5 +26,6 @@
     "typescript": "^5.7.3",
     "tsup": "^8.5.0",
     "vitest": "^4.1.10"
-  }
+  },
+  "packageManager": "npm@10.9.2"
 }

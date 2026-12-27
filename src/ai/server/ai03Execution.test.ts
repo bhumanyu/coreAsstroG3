@@ -10,10 +10,11 @@ const principal={subject:'user',tenantId:'tenant'};
 function setup(){
   const analysis={ruleVersion:'recorded-rules',interpretationPolicyVersion:'recorded-policy'} as Ai03StoredAnalysis;
   const loadAuthorized=vi.fn(async()=>analysis as Ai03StoredAnalysis|null);
+  const recheckAuthorization=vi.fn(async()=>true);
   const reserve=vi.fn(async()=> 'reservation' as string|null);
   const release=vi.fn(async()=>{});
-  const deps:Ai03ExecutionDependencies={analysisLoader:{loadAuthorized},quota:{reserve,release},composition:{aiRouter:{} as AiRouter,preferredProviderId:'openai',timeoutMs:1000}};
-  return {deps,analysis,loadAuthorized,reserve,release};
+  const deps:Ai03ExecutionDependencies={analysisLoader:{loadAuthorized,recheckAuthorization},quota:{reserve,release},composition:{aiRouter:{} as AiRouter,preferredProviderId:'openai',timeoutMs:1000}};
+  return {deps,analysis,loadAuthorized,recheckAuthorization,reserve,release};
 }
 describe('AI-03 trusted execution',()=>{
   it('rejects unauthenticated and disallowed tasks before loading',async()=>{
@@ -43,6 +44,13 @@ describe('AI-03 trusted execution',()=>{
     vi.mocked(runAi03ExplanationFromServer).mockResolvedValueOnce({kind:'SUCCESS'} as Awaited<ReturnType<typeof runAi03ExplanationFromServer>>);
     expect(await executeAi03Explanation(principal,'a','CAREER_ANALYSIS',{...deps,analysisLoader:{...deps.analysisLoader,recheckAuthorization}})).toEqual({ok:false,reason:'NOT_FOUND'});
     expect(recheckAuthorization).toHaveBeenCalledWith(principal,'a');expect(release).toHaveBeenCalledWith('reservation');
+  });
+  it('fails closed if mandatory authorization recheck throws',async()=>{
+    const {deps,release,recheckAuthorization}=setup();
+    recheckAuthorization.mockRejectedValueOnce(new Error('private database failure'));
+    vi.mocked(runAi03ExplanationFromServer).mockResolvedValueOnce({kind:'SUCCESS'} as Awaited<ReturnType<typeof runAi03ExplanationFromServer>>);
+    expect(await executeAi03Explanation(principal,'a','CAREER_ANALYSIS',deps)).toEqual({ok:false,reason:'EXECUTION_FAILED'});
+    expect(release).toHaveBeenCalledWith('reservation');
   });
   it('rejects unauthorized, missing metadata and quota exhausted',async()=>{
     const {deps,analysis,loadAuthorized,reserve}=setup();

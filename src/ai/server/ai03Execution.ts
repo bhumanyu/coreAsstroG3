@@ -17,7 +17,7 @@ export interface Ai03StoredAnalysis {
 export interface Ai03AnalysisLoader {
   /** Must atomically authorize access for this principal and load immutable stored analysis. */
   loadAuthorized(principal: Ai03Principal, analysisId: string, signal?: AbortSignal): Promise<Ai03StoredAnalysis | null>;
-  recheckAuthorization?(principal: Ai03Principal, analysisId: string): Promise<boolean>;
+  recheckAuthorization(principal: Ai03Principal, analysisId: string): Promise<boolean>;
 }
 export interface Ai03Quota {
   /** Atomically charge a quota unit and reserve concurrency; null denotes exhaustion. */
@@ -57,7 +57,7 @@ export async function executeAi03Explanation(principal: Ai03Principal | null, an
         }
       });
       signal?.throwIfAborted();
-      if (deps.analysisLoader.recheckAuthorization && !await deps.analysisLoader.recheckAuthorization(principal, analysisId)) return { ok: false, reason: 'NOT_FOUND' };
+      if (await deps.analysisLoader.recheckAuthorization(principal, analysisId) !== true) return { ok: false, reason: 'NOT_FOUND' };
       signal?.throwIfAborted();
       return { ok: true, result };
     } finally { await deps.quota.release(reservation); }
