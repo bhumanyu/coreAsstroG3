@@ -13,7 +13,7 @@ import { createGovernedAnalysisService } from './governance/governedAnalysisServ
 import { resolveReleaseConfig } from './production/releaseConfig';
 import { assertRuntimeRole } from './production/runtimeRole';
 import { AI05F_MODEL,AI05F_PRICING_VERSION } from './ai/providerContract';
-import { createAi05fComposition } from './ai/realExplanationService';
+import { createAi05fComposition, createOllamaDevComposition } from './ai/realExplanationService';
 let startupStage='configuration';
 async function main() {
   const config=parseServerConfig(process.env);
@@ -47,10 +47,14 @@ async function main() {
       const trusted=createTrustedAnalysisService(pool,config.COREASTRO_BUILD_REVISION!);
       const governance=createGovernanceService(pool,release.policy);
       application={trusted,governance,
-        terms:{model:AI05F_MODEL,pricingVersion:AI05F_PRICING_VERSION,buildRevision:config.COREASTRO_BUILD_REVISION!,
+        terms:{model:config.COREASTRO_DEV_OLLAMA_ENABLED ? config.COREASTRO_DEV_OLLAMA_MODEL : AI05F_MODEL,
+          pricingVersion:config.COREASTRO_DEV_OLLAMA_ENABLED ? 'OLLAMA-local-development-no-api-charge-v1' : AI05F_PRICING_VERSION,
+          buildRevision:config.COREASTRO_BUILD_REVISION!,
           reservationMicrousd:release.policy.explanationCostMicrousd},
         analysis:createGovernedAnalysisService(governance,trusted),
-        explanation:createAi05fComposition(config,pool,config.COREASTRO_BUILD_REVISION!,release.policy)};
+        explanation:config.COREASTRO_DEV_OLLAMA_ENABLED
+          ? createOllamaDevComposition(config,pool,config.COREASTRO_BUILD_REVISION!,release.policy)
+          : createAi05fComposition(config,pool,config.COREASTRO_BUILD_REVISION!,release.policy)};
     }
   } catch(e) {await pool.end();throw e;}
   const ready=async(signal:AbortSignal)=>{

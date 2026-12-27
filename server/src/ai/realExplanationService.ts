@@ -18,6 +18,7 @@ import type { AiExplanationViewModel } from '../../../src/ai/product/aiExplanati
 import { AI_ASSISTANT_INTERPRETATION_POLICY_VERSION } from '../../../src/ai/policy/aiAssistantTaskPolicy';
 import { buildClaimCatalog } from './claimCatalog';
 import { createOpenAiResponses, ProviderFailure, AI05F_MODEL, AI05F_PROMPT_VERSION, MAX_ESTIMATED_COST } from './openAiResponses';
+import { createOllamaDevelopmentProvider } from './ollamaDevelopment';
 
 const inputSchema=z.object({analysisId:z.string().refine(isRevisionId),revisionId:z.string().refine(isRevisionId),
   snapshotHash:z.string().regex(/^[0-9a-f]{64}$/),task:z.custom<Ai03Task>(isAi03Task),
@@ -27,7 +28,7 @@ export type RealExplanationResult = {ok:false;reason:Failure} | {ok:true;result:
   provenance:{analysisId:string;revisionId:string;snapshotHash:string;asOf:string;buildRevision:string;catalogOmitted:number}};
 type Trusted=Pick<ReturnType<typeof createTrustedAnalysisService>,'loadAuthorized'|'recheckAuthorization'>;
 type Governance=Pick<GovernanceService,'reserve'|'isActive'|'finish'>;
-type Provider=ReturnType<typeof createOpenAiResponses>;
+type Provider=ReturnType<typeof createOpenAiResponses> | ReturnType<typeof createOllamaDevelopmentProvider>;
 class AccessLost extends Error {}
 
 /** Internal only. A future authenticated route must supply the verified principal,
@@ -70,7 +71,9 @@ export function createRealExplanationService(trusted:Trusted,governance:Governan
         const catalog=buildClaimCatalog(graph);
         if (!catalog.size || catalog.canonicalOmitted) { outcome='REJECTED'; answer=fail('REJECTED'); }
         else {
-          const request=createAiRequest(operation.task,context,'STRUCTURED',requestId,undefined,AI05F_PROMPT_VERSION,graph,'AI-02-v1');
+          const dev = 'identity' in provider ? provider.identity : undefined;
+          const promptVersion=dev?.promptVersion ?? AI05F_PROMPT_VERSION;
+          const request=createAiRequest(operation.task,context,'STRUCTURED',requestId,undefined,promptVersion,graph,'AI-02-v1');
           const remote=await provider.select(catalog.input,check,activeSignal);
           cost=remote.cost; details={usage:remote.usage,contractViolation:remote.contractViolation};
           if (remote.contractViolation) throw new ProviderFailure(false,true);
@@ -78,11 +81,14 @@ export function createRealExplanationService(trusted:Trusted,governance:Governan
           // cost to finish(), which owns atomic charging and terminal precedence.
           if (cost>lease.reservedCostMicrousd) throw new ProviderFailure(false);
           try {
-            const response=mapAi03ClaimResponse(request,{status:200,headers:{},body:remote.body},AI05F_MODEL);
+            // Both providers must pass the same strict AI-03 structure and AI-02 evidence validation.
+            // The local adapter uses this parser only as a structural validator: never claim OpenAI provenance.
+            const response=mapAi03ClaimResponse(request,{status:200,headers:{},body:remote.body},dev?.model ?? AI05F_MODEL);
             const selection=catalog.translate(response.structuredOutput as Ai02ClaimSubmission);
-            const mapped=mapAi02Result({requestId,providerId:'openai',providerName:'OpenAI',providerKind:'REMOTE_LLM',
-              providerVersion:AI05F_MODEL,routingMode:'REMOTE_ONLY',fallbackUsed:false,selectionReason:'PREFERRED_PROVIDER',candidates:[],
-              response:{...response,structuredOutput:selection}},context,graph,operation.task,AI05F_PROMPT_VERSION);
+            const mapped=mapAi02Result({requestId,providerId:dev?.id ?? 'openai',providerName:dev?.name ?? 'OpenAI',providerKind:'REMOTE_LLM',
+              providerVersion:dev?.model ?? AI05F_MODEL,routingMode:'REMOTE_ONLY',fallbackUsed:false,selectionReason:'PREFERRED_PROVIDER',candidates:[],
+              response:{...response,metadata:dev?{...response.metadata,provider:'ollama',model:dev.model}:response.metadata,
+                structuredOutput:selection}},context,graph,operation.task,promptVersion);
             if (mapped.kind!=='SUCCESS'||mapped.claimValidation?.outcome!=='PASS'||mapped.claimValidation.rejectedCount!==0||
                 mapped.claimValidation.acceptedCount<1) throw new Error('Invalid grounded response');
             const result:AiExplanationViewModel=catalog.omitted||snap.status==='PARTIAL'?
@@ -123,4 +129,19 @@ export function createAi05fComposition(config:ServerConfig,pool:Pool,buildRevisi
     throw new Error('AI-05F governance policy insufficient');
   return createRealExplanationService(createTrustedAnalysisService(pool,buildRevision),createGovernanceService(pool,validated),
     createOpenAiResponses(config.OPENAI_API_KEY,config.OPENAI_TIMEOUT_MS,fetcher));
+}
+
+/** Explicitly opt-in, development-only composition. Reuses authenticated routes, trusted
+ * snapshots, governance leases and AI-02 validation; never enables OpenAI remotely. */
+export function createOllamaDevComposition(config:ServerConfig,pool:Pool,buildRevision:string,policy:unknown,fetcher:typeof fetch=fetch) {
+  if (!config.COREASTRO_DEV_OLLAMA_ENABLED) return null;
+  if (config.NODE_ENV!=='development' || config.COREASTRO_REMOTE_AI_ENABLED)
+    throw new Error('Ollama is restricted to local development');
+  const validated=validateGovernancePolicy(policy).policy;
+  if (validated.explanationCostMicrousd<MAX_ESTIMATED_COST ||
+      validated.leaseMs<=config.COREASTRO_DEV_OLLAMA_TIMEOUT_MS)
+    throw new Error('Ollama development governance policy insufficient');
+  return createRealExplanationService(createTrustedAnalysisService(pool,buildRevision),
+    createGovernanceService(pool,validated),
+    createOllamaDevelopmentProvider(config.COREASTRO_DEV_OLLAMA_MODEL,config.COREASTRO_DEV_OLLAMA_TIMEOUT_MS,fetcher));
 }

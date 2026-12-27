@@ -19,6 +19,10 @@ const schema = z.object({
   COREASTRO_APPLICATION_AI_ENABLED: z.enum(['true','false']).default('false').transform(v => v === 'true'),
   COREASTRO_BUILD_REVISION: z.string().regex(/^[0-9a-f]{40}$/).optional(),
   COREASTRO_REMOTE_AI_ENABLED: z.enum(['true','false']).default('false').transform(v => v === 'true'),
+  // This is an entirely separate, loopback-only development provider. Never a production fallback.
+  COREASTRO_DEV_OLLAMA_ENABLED: z.enum(['true','false']).default('false').transform(v => v === 'true'),
+  COREASTRO_DEV_OLLAMA_MODEL: z.literal('qwen2.5:3b').default('qwen2.5:3b'),
+  COREASTRO_DEV_OLLAMA_TIMEOUT_MS: integer(1000,29000,25000),
   OPENAI_API_KEY: z.string().trim().min(1).optional(),
   OPENAI_MODEL: z.enum(['gpt-5.6','gpt-5-mini','gpt-4.1-mini',AI05F_MODEL]).optional(),
   OPENAI_TIMEOUT_MS: integer(1,15000,15000),
@@ -26,6 +30,18 @@ const schema = z.object({
 }).superRefine((v,ctx) => {
   if (v.COREASTRO_APPLICATION_AI_ENABLED && !v.COREASTRO_BUILD_REVISION) ctx.addIssue({code:'custom',path:['COREASTRO_BUILD_REVISION'],message:'Required when application AI enabled'});
   if (v.COREASTRO_REMOTE_AI_ENABLED) for (const key of ['OPENAI_API_KEY','OPENAI_MODEL'] as const) if (!v[key]) ctx.addIssue({code:'custom',path:[key],message:'Required when remote enabled'});
+  if (v.COREASTRO_DEV_OLLAMA_ENABLED) {
+    // No reachable LAN bind, production use, remote-OpenAI fallback, or browser origins outside loopback.
+    const loopback = (value:string) => {
+      try { return ['localhost','127.0.0.1','[::1]'].includes(new URL(value).hostname); }
+      catch { return false; }
+    };
+    if (v.NODE_ENV!=='development' || v.COREASTRO_REMOTE_AI_ENABLED || !v.COREASTRO_APPLICATION_AI_ENABLED ||
+        !['localhost','127.0.0.1','::1','[::1]'].includes(v.HOST) ||
+        v.ALLOWED_ORIGINS.some(origin => !loopback(origin)) ||
+        v.COREASTRO_DEV_OLLAMA_TIMEOUT_MS>=v.REQUEST_DEADLINE_MS)
+      ctx.addIssue({code:'custom',path:['COREASTRO_DEV_OLLAMA_ENABLED'],message:'Local development only: loopback bind/origins, app AI enabled, OpenAI remote disabled, timeout below deadline'});
+  }
   if (v.DB_TLS_REQUIRED) {
     try {
       const url=new URL(v.DATABASE_URL);
