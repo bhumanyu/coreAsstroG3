@@ -1,0 +1,38 @@
+import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import type { Pool } from 'pg';
+export const MIGRATION_NAMES = ['001_identity.sql','002_analyses.sql','003_ai_quota.sql','004_ai_audit.sql'] as const;
+export async function readMigrations(directory = new URL('../migrations/', import.meta.url)) {
+  return Promise.all(MIGRATION_NAMES.map(async name => {
+    const sql = await readFile(new URL(name,directory),'utf8');
+    return {name,sql,checksum:createHash('sha256').update(sql).digest('hex')};
+  }));
+}
+export async function migrate(pool: Pool, migrations: Awaited<ReturnType<typeof readMigrations>>): Promise<void> {
+  if (migrations.map(m=>m.name).join(',') !== MIGRATION_NAMES.join(',')) throw new Error('Unexpected migration set');
+  const client = await pool.connect();
+  let destroy = false;
+  try {
+    await client.query('BEGIN');
+    await client.query('SELECT pg_advisory_xact_lock(50305)');
+    await client.query('CREATE TABLE IF NOT EXISTS schema_migrations (name text PRIMARY KEY, checksum text NOT NULL, applied_at timestamptz NOT NULL DEFAULT now())');
+    const {rows} = await client.query<{name:string;checksum:string}>('SELECT name, checksum FROM schema_migrations');
+    const applied = new Map(rows.map(r=>[r.name,r.checksum]));
+    if (rows.some(r=>!migrations.some(m=>m.name===r.name && m.checksum===r.checksum))) throw new Error('Migration history mismatch');
+    for (const m of migrations) {
+      if (applied.has(m.name)) continue;
+      await client.query(m.sql);
+      await client.query('INSERT INTO schema_migrations(name,checksum) VALUES ($1,$2)',[m.name,m.checksum]);
+    }
+    await client.query('COMMIT');
+  } catch (error) {
+    try { await client.query('ROLLBACK'); } catch { destroy = true; }
+    throw error;
+  } finally { client.release(destroy); }
+}
+export async function migrationsReady(pool: Pool, migrations: Awaited<ReturnType<typeof readMigrations>>): Promise<boolean> {
+  try {
+    const {rows}=await pool.query<{name:string;checksum:string}>('SELECT name,checksum FROM schema_migrations');
+    return rows.length===migrations.length && migrations.length===MIGRATION_NAMES.length && migrations.every(m=>rows.some(r=>r.name===m.name && r.checksum===m.checksum));
+  } catch { return false; }
+}
