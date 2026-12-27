@@ -67,6 +67,15 @@ describe('AI-02 reference-only claim validator', () => {
     expect(validate([claim('RULE','R1')],neutral).outcome).toBe('REJECT');
     expect(validate([claim('RELATIONSHIP',relationshipTargetId(edge))],period).diagnostics[0].reason).toBe('POLARITY_MISMATCH');
   });
+  it('rejects period claims when the reference bridged only via identityKey', () => {
+    // AI-01 emits no selectedPeriodReferences entry for e1 when the period
+    // reference's evidenceId differs from the retained occurrence id, even if
+    // identityKey matches; a reference recorded under the other id must not
+    // authorize claims on e1.
+    const selected: ExplanationContext = {...context,task:'SELECTED_PERIOD_ANALYSIS',selectedPeriodReferences:[{evidenceId:'period-ref-other-occurrence',effect:'SUPPORT'}]};
+    expect(validate([claim('FINDING',evidence.id)],selected).diagnostics[0].reason).toBe('SELECTED_PERIOD_REFERENCE_REQUIRED');
+    expect(validate([claim('RELATIONSHIP',relationshipTargetId(edge))],selected).diagnostics[0].reason).toBe('SELECTED_PERIOD_REFERENCE_REQUIRED');
+  });
   it('rejects unsupported protocol, additional envelope fields and size limits', () => {
     expect(validateAi02Claims({schemaVersion:'legacy',claims:[]},context,context.task).diagnostics[0].reason).toBe('PROVIDER_PROTOCOL_UNSUPPORTED');
     expect(validateAi02Claims({...submit(),prose:'x'},context,context.task).diagnostics[0].reason).toBe('ADDITIONAL_PROPERTIES');

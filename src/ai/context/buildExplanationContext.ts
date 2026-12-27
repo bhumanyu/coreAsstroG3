@@ -102,6 +102,10 @@ export function buildExplanationContext(context: AiContext, task: AiTask, option
     codes.add(code);
     evidenceExclusions.set(evidenceId, codes);
   };
+  const recordSelectedPeriodReferenceMismatch = (evidenceId: string, referenceEvidenceId: string | undefined) => {
+    if (diagnostics.some(d => d.code === 'SELECTED_PERIOD_REFERENCE_MISMATCH' && d.evidenceId === evidenceId)) return;
+    diagnostics.push({ code: 'SELECTED_PERIOD_REFERENCE_MISMATCH', evidenceId, detail: `Selected-period reference evidenceId '${referenceEvidenceId ?? '<missing>'}' does not match the retained occurrence id; an identityKey bridge alone does not authorize period classification.` });
+  };
   for (const [id, group] of [...groups].sort(([a],[b]) => compare(a,b))) {
     const item = group[0];
     if (group.some(other => JSON.stringify(other) !== JSON.stringify(item))) {
@@ -152,8 +156,13 @@ export function buildExplanationContext(context: AiContext, task: AiTask, option
     let effect = item.effect;
     if (task === 'SELECTED_PERIOD_ANALYSIS') {
       const refs = selected?.evidence.filter(r => r.evidenceId === item.id || (!!item.identityKey && r.identityKey === item.identityKey)) ?? [];
-      if (refs.length !== 1 || refs[0].referenceKind === 'RULE' || !refs[0].evidenceId) continue;
-      const polarity = refs[0].classification ?? refs[0].polarity;
+      if (refs.length !== 1 || refs[0].referenceKind === 'RULE') continue;
+      const ref = refs[0];
+      if (ref.evidenceId !== item.id) {
+        recordSelectedPeriodReferenceMismatch(item.id, ref.evidenceId);
+        continue;
+      }
+      const polarity = ref.classification ?? ref.polarity;
       effect = polarity === 'SUPPORTING' ? 'SUPPORT' : polarity === 'CHALLENGING' ? 'CHALLENGE' : 'UNKNOWN';
     }
     if (effect === 'SUPPORT' || effect === 'CHALLENGE') relationships.push({ sourceFindingId: id, targetFindingId: target, type: effect === 'SUPPORT' ? 'SUPPORTS' : 'CHALLENGES', evidenceId: item.id });
@@ -202,8 +211,13 @@ export function buildExplanationContext(context: AiContext, task: AiTask, option
   const selectedPeriodReferences = selected ? findings.flatMap(f => {
     if (f.kind !== 'EVIDENCE') return [];
     const refs = selected.evidence.filter(r => r.evidenceId === f.evidence.id || (!!f.evidence.identityKey && r.identityKey === f.evidence.identityKey));
-    if (refs.length !== 1 || refs[0].referenceKind === 'RULE' || !refs[0].evidenceId) return [];
-    const polarity = refs[0].classification ?? refs[0].polarity;
+    if (refs.length !== 1 || refs[0].referenceKind === 'RULE') return [];
+    const ref = refs[0];
+    if (ref.evidenceId !== f.evidence.id) {
+      recordSelectedPeriodReferenceMismatch(f.evidence.id, ref.evidenceId);
+      return [];
+    }
+    const polarity = ref.classification ?? ref.polarity;
     if (polarity !== 'SUPPORTING' && polarity !== 'CHALLENGING' && polarity !== 'NEUTRAL') return [];
     return [{ evidenceId: f.evidence.id, effect: polarity === 'SUPPORTING' ? 'SUPPORT' as const : polarity === 'CHALLENGING' ? 'CHALLENGE' as const : 'NEUTRAL' as const }];
   }) : undefined;

@@ -154,7 +154,7 @@ describe('AI-01 Vaishali explanation context', () => {
     const evidenceId = 'TEST_PERIOD_RULE_REFERENCE';
     const evidence = { id: evidenceId, source: 'CAREER' as const, effect: 'SUPPORT' as const, strength: 'STRONG' as const, statement: 'Test occurrence', priority: 'PRIMARY' as const };
     // Isolate the projection boundary with only the selected-period fields it consumes.
-    const selectedPeriod = { evidence: [{ stage: 'CAREER', evidenceId, referenceKind: 'RULE', classification: 'SUPPORTING' }], availableEvidence: [evidence] } as NonNullable<typeof context.selectedPeriod>;
+    const selectedPeriod = { evidence: [{ stage: 'CAREER', evidenceId, referenceKind: 'RULE', classification: 'SUPPORTING' }], availableEvidence: [evidence] } as unknown as NonNullable<typeof context.selectedPeriod>;
     const input = { ...context, evidence: [evidence], selectedPeriod };
     const result = buildExplanationContext(input, 'SELECTED_PERIOD_ANALYSIS', options);
     expect(result.findings).toContainEqual(expect.objectContaining({ kind: 'EVIDENCE', evidence: expect.objectContaining({ id: evidenceId }) }));
@@ -162,6 +162,22 @@ describe('AI-01 Vaishali explanation context', () => {
     expect(result.relationships.some(e => e.evidenceId === evidenceId)).toBe(false);
     const valid = buildExplanationContext({ ...input, selectedPeriod: { ...selectedPeriod, evidence: [{ stage: 'CAREER', evidenceId, referenceKind: 'EVIDENCE', classification: 'SUPPORTING' }] } }, 'SELECTED_PERIOD_ANALYSIS', options);
     expect(valid.selectedPeriodReferences).toEqual([{ evidenceId, effect: 'SUPPORT' }]);
+  });
+  it('rejects selected-period references that bridge only via identityKey', () => {
+    const { context, options } = golden();
+    const evidenceId = 'TEST_PERIOD_IDENTITY_BRIDGE_OCCURRENCE';
+    const identityKey = 'TEST_PERIOD_IDENTITY_BRIDGE_KEY';
+    const evidence = { id: evidenceId, source: 'CAREER' as const, effect: 'UNKNOWN' as const, strength: 'STRONG' as const, statement: 'Test occurrence', priority: 'PRIMARY' as const, identityKey };
+    // The reference matches the retained occurrence only through identityKey; its evidenceId names a different occurrence.
+    const selectedPeriod = { evidence: [{ stage: 'CAREER', evidenceId: 'TEST_PERIOD_OTHER_OCCURRENCE', identityKey, referenceKind: 'EVIDENCE', classification: 'SUPPORTING' }], availableEvidence: [evidence] } as unknown as NonNullable<typeof context.selectedPeriod>;
+    const result = buildExplanationContext({ ...context, evidence: [evidence], selectedPeriod }, 'SELECTED_PERIOD_ANALYSIS', options);
+    expect(result.findings).toContainEqual(expect.objectContaining({ kind: 'EVIDENCE', evidence: expect.objectContaining({ id: evidenceId }) }));
+    expect(result.selectedPeriodReferences).toEqual([]);
+    expect(result.relationships.some(e => e.evidenceId === evidenceId)).toBe(false);
+    expect(result.diagnostics).toContainEqual(expect.objectContaining({ code: 'SELECTED_PERIOD_REFERENCE_MISMATCH', evidenceId }));
+    const valid = buildExplanationContext({ ...context, evidence: [evidence], selectedPeriod: { ...selectedPeriod, evidence: [{ stage: 'CAREER', evidenceId, identityKey, referenceKind: 'EVIDENCE', classification: 'SUPPORTING' }] } }, 'SELECTED_PERIOD_ANALYSIS', options);
+    expect(valid.selectedPeriodReferences).toEqual([{ evidenceId, effect: 'SUPPORT' }]);
+    expect(valid.diagnostics.some(d => d.code === 'SELECTED_PERIOD_REFERENCE_MISMATCH')).toBe(false);
   });
   it('deep-freezes result and adds it only to opted-in requests', () => {
     const { context, options } = golden();
