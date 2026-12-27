@@ -430,6 +430,7 @@ function assertP4PreservesC11Authority(
     finalStrength: c11.finalStrength,
     confidence: c11.confidence
   });
+  expect(claim.parameters.confidence).toBe(c11.confidence);
 
   const references = claim.canonicalSourceReferences;
   expect(references.length).toBeGreaterThan(0);

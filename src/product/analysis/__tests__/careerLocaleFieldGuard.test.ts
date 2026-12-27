@@ -169,4 +169,30 @@ describe('locale parity projection array membership', () => {
     );
     expect(first).toEqual(second);
   });
+
+  it('compares a real string equal to the legacy sentinel text by value in STRUCTURED fields', () => {
+    // Regression: the sentinel is a frozen object, so a producer string that
+    // happens to equal the old '__LOCALE_EXCLUDED__' marker must still be
+    // compared verbatim — never treated as an excluded leaf.
+    const structuredInventory: Readonly<Record<string, LocaleFieldClassification>> = {
+      'code': 'STRUCTURED',
+      'codes[]': 'STRUCTURED'
+    };
+    const projected = projectForLocaleParity(
+      { code: '__LOCALE_EXCLUDED__', codes: ['__LOCALE_EXCLUDED__'] },
+      structuredInventory,
+      NO_PRODUCER_TEXT_PARITY
+    );
+    expect(projected).toEqual({ code: '__LOCALE_EXCLUDED__', codes: ['__LOCALE_EXCLUDED__'] });
+    expect(projected).not.toEqual({
+      code: LOCALE_EXCLUDED_SENTINEL,
+      codes: [LOCALE_EXCLUDED_SENTINEL]
+    });
+    const different = projectForLocaleParity(
+      { code: 'OTHER_CODE', codes: ['__LOCALE_EXCLUDED__'] },
+      structuredInventory,
+      NO_PRODUCER_TEXT_PARITY
+    );
+    expect(projected).not.toEqual(different);
+  });
 });
