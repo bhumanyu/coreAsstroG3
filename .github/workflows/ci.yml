@@ -76,6 +76,23 @@ jobs:
 
   server-verify:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: coreastro_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d coreastro_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      COREASTRO_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/coreastro_test
+      CI_DATABASE_URL_CONTAINER: postgresql://postgres:postgres@host.docker.internal:5432/coreastro_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -87,5 +104,53 @@ jobs:
             server/package-lock.json
       - run: npm install --global npm@10.9.2
       - run: npm ci
+      - name: Assert server lockfile is tracked
+        run: git ls-files --error-unmatch server/package-lock.json
       - run: npm --prefix server ci && npm --prefix server run verify
-      - run: docker build -f server/Dockerfile .
+      - name: Build server image
+        run: docker build -f server/Dockerfile -t coreastro-server:ci .
+      - name: Engine smoke inside image
+        run: docker run --rm --entrypoint node coreastro-server:ci dist/engine-smoke.js
+      - name: Migrate CI database from container
+        run: >-
+          docker run --rm
+          --add-host=host.docker.internal:host-gateway
+          -e DATABASE_URL=${{ env.CI_DATABASE_URL_CONTAINER }} \
+          -e ALLOWED_ORIGINS=http://localhost \
+          --entrypoint node coreastro-server:ci dist/migrate-cli.js
+      - name: Health and AI-exclusion certification
+        run: |
+          set -e
+          CID=$(docker run -d --name coreastro-ci \
+            --add-host=host.docker.internal:host-gateway \
+            -p 8080:8080 \
+            -e DATABASE_URL=${{ env.CI_DATABASE_URL_CONTAINER }} \
+            -e ALLOWED_ORIGINS=http://localhost \
+            coreastro-server:ci)
+          trap 'docker rm -f coreastro-ci >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8080/health/live >/dev/null; then break; fi
+            sleep 1
+          done
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/health/live)" = "200"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/health/ready)" = "200"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8080/v1/ai/explanations -H 'Origin: http://localhost' -H 'Content-Type: application/json' -d '{}')" = "404"
+          docker rm -f coreastro-ci >/dev/null
+          CID2=$(docker run -d --name coreastro-ci-remote \
+            --add-host=host.docker.internal:host-gateway \
+            -p 8081:8080 \
+            -e DATABASE_URL=${{ env.CI_DATABASE_URL_CONTAINER }} \
+            -e ALLOWED_ORIGINS=http://localhost \
+            -e COREASTRO_REMOTE_AI_ENABLED=true \
+            -e OPENAI_API_KEY=ci-dummy-key \
+            -e OPENAI_MODEL=gpt-5-mini \
+            coreastro-server:ci)
+          trap 'docker rm -f coreastro-ci-remote >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8081/health/live >/dev/null; then break; fi
+            sleep 1
+          done
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8081/health/ready)" = "200"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8081/v1/ai/explanations -H 'Origin: http://localhost' -H 'Content-Type: application/json' -d '{}')" = "404"
+          docker logs coreastro-ci-remote | tee /dev/stderr
+          docker rm -f coreastro-ci-remote >/dev/null
