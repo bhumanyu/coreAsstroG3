@@ -26,7 +26,7 @@ import {
   AI_UNRESOLVED_EVIDENCE_WARNING,
   AI_UNRESOLVED_REASON_EVIDENCE_WARNING
 } from '../../ai/product/aiExplanationTypes';
-import { AiExplanationEvidenceList } from './AiExplanationEvidenceList';
+import { Ai04ExplanationExperience } from './Ai04ExplanationExperience';
 import { AiExplanationStatusAxes } from './AiExplanationStatusAxes';
 import { AiExplanationSupportingReasons } from './AiExplanationSupportingReasons';
 import type { DomainInterpretation } from '../../domain/interpretation';
@@ -134,7 +134,7 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
                 </h2>
 
                 <span className="px-2 py-0.5 rounded-full text-[10px] uppercase tracking-wide font-mono-code bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
-                  Local • Offline
+                  {tReports(result?.providerKind === 'REMOTE_LLM' ? 'ai04.remoteProvider' : 'ai04.localDefault')}
                 </span>
               </div>
 
@@ -156,7 +156,13 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
                 key={option.task}
                 type="button"
                 disabled={isLoading}
-                onClick={() => setSelectedTask(option.task)}
+                onClick={() => {
+                  if (option.task === selectedTask) return;
+                  requestIdRef.current += 1;
+                  setSelectedTask(option.task);
+                  setResult(null);
+                  setHasGenerated(false);
+                }}
                 className={[
                   'text-left rounded-xl border p-3 transition-all',
                   isLoading
@@ -329,14 +335,7 @@ const AiExplanationSuccessView: React.FC<AiExplanationSuccessViewProps> = ({
           </span>
         </div>
 
-        <div className="mt-4 rounded-xl bg-ca-bg/70 border border-ca-border p-4">
-          <div className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-purple-300">
-            {tReports('ai.explanation')}
-          </div>
-          <p className="text-sm leading-7 text-ca-text">
-            {result.conclusion}
-          </p>
-        </div>
+        <Ai04ExplanationExperience key={result.requestId} result={result} />
 
         <div className="mt-4 flex flex-wrap gap-2 text-[10px] font-mono-code">
           <span className="px-2 py-1 rounded-md bg-ca-surface-raised text-ca-text-muted">
@@ -370,22 +369,6 @@ const AiExplanationSuccessView: React.FC<AiExplanationSuccessViewProps> = ({
 
       {result.supportingReasons && (
         <AiExplanationSupportingReasons reasons={result.supportingReasons} />
-      )}
-
-      {result.supportingEvidence.length > 0 && (
-        <AiExplanationEvidenceList
-          title={tReports('lifeAnalysis.supportingFactors')}
-          items={result.supportingEvidence}
-          variant="supporting"
-        />
-      )}
-
-      {result.challengingEvidence.length > 0 && (
-        <AiExplanationEvidenceList
-          title={tReports('lifeAnalysis.challengingFactors')}
-          items={result.challengingEvidence}
-          variant="challenging"
-        />
       )}
 
       {result.unresolvedQuestions.length > 0 && (

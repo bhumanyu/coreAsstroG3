@@ -1488,6 +1488,45 @@ export const resources = {
       }
     },
     reports: {
+      ai04: {
+        "concise": "Concise",
+        "complete": "Complete",
+        "detailPreference": "Explanation detail",
+        "showEvidence": "Show evidence ({{count}})",
+        "hideEvidence": "Hide evidence ({{count}})",
+        "validated": "Claims validated",
+        "partiallyValidated": "Claims partially validated",
+        "evidenceGrounded": "Evidence references resolved",
+        "ungrounded": "Grounding not established",
+        "authorityNote": "This explanation does not replace the deterministic analysis.",
+        "technicalDetails": "Technical details",
+        "claimValidation": "Claim validation",
+        "acceptedClaims": "Accepted claims",
+        "rejectedClaims": "Rejected claims",
+        "unresolvedEvidence": "Unresolved evidence",
+        "feedback": "Was this explanation helpful?",
+        "helpful": "Helpful",
+        "notHelpful": "Not helpful",
+        "feedbackThanks": "Thank you for your feedback.",
+        "localDefault": "Local • Offline",
+        "remoteProvider": "Remote provider",
+        "validation": {
+          "PASS": "Pass",
+          "PARTIAL": "Partial",
+          "REJECT": "Rejected",
+          "NOT_VALIDATED": "Not validated"
+        },
+        "tasks": {
+          "chartSynthesis": "Chart synthesis explanation",
+          "career": "Career explanation",
+          "wealth": "Wealth explanation",
+          "dasha": "Current dasha explanation",
+          "lifeThemes": "Life themes explanation",
+          "lifeAnalysis": "Life analysis explanation",
+          "selectedPeriod": "Selected period explanation",
+          "generalQuery": "Chart question explanation"
+        }
+      },
       selectedPeriodReport: {
         aiTask: 'AI task'
       },
@@ -4748,6 +4787,45 @@ export const resources = {
       }
     },
     reports: {
+      ai04: {
+        "concise": "संक्षिप्त",
+        "complete": "पूर्ण",
+        "detailPreference": "व्याख्या का विस्तार",
+        "showEvidence": "साक्ष्य दिखाएँ ({{count}})",
+        "hideEvidence": "साक्ष्य छिपाएँ ({{count}})",
+        "validated": "दावे सत्यापित",
+        "partiallyValidated": "दावे आंशिक रूप से सत्यापित",
+        "evidenceGrounded": "साक्ष्य संदर्भों का समाधान हुआ",
+        "ungrounded": "साक्ष्य आधार स्थापित नहीं है",
+        "authorityNote": "यह व्याख्या नियतात्मक विश्लेषण का स्थान नहीं लेती।",
+        "technicalDetails": "तकनीकी विवरण",
+        "claimValidation": "दावों का सत्यापन",
+        "acceptedClaims": "स्वीकृत दावे",
+        "rejectedClaims": "अस्वीकृत दावे",
+        "unresolvedEvidence": "अनसुलझे साक्ष्य",
+        "feedback": "क्या यह व्याख्या उपयोगी थी?",
+        "helpful": "उपयोगी",
+        "notHelpful": "उपयोगी नहीं",
+        "feedbackThanks": "आपकी प्रतिक्रिया के लिए धन्यवाद।",
+        "localDefault": "स्थानीय • ऑफ़लाइन",
+        "remoteProvider": "दूरस्थ प्रदाता",
+        "validation": {
+          "PASS": "सफल",
+          "PARTIAL": "आंशिक",
+          "REJECT": "अस्वीकृत",
+          "NOT_VALIDATED": "सत्यापित नहीं"
+        },
+        "tasks": {
+          "chartSynthesis": "कुंडली संश्लेषण की व्याख्या",
+          "career": "करियर की व्याख्या",
+          "wealth": "धन की व्याख्या",
+          "dasha": "वर्तमान दशा की व्याख्या",
+          "lifeThemes": "जीवन विषयों की व्याख्या",
+          "lifeAnalysis": "जीवन विश्लेषण की व्याख्या",
+          "selectedPeriod": "चयनित अवधि की व्याख्या",
+          "generalQuery": "कुंडली प्रश्न की व्याख्या"
+        }
+      },
       selectedPeriodReport: {
         aiTask: 'AI कार्य'
       },

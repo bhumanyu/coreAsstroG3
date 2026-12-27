@@ -20,7 +20,7 @@ import { Brain, AlertCircle, CheckCircle2, TriangleAlert } from 'lucide-react';
 import type { AiExplanationResult } from '../../ai/browser';
 import { useTranslation } from 'react-i18next';
 import { enumLabel } from '../../i18n/enumLabels';
-import { AiExplanationEvidenceList } from '../ai/AiExplanationEvidenceList';
+import { Ai04ExplanationExperience } from '../ai/Ai04ExplanationExperience';
 import { AiExplanationStatusAxes } from '../ai/AiExplanationStatusAxes';
 import { AiExplanationSupportingReasons } from '../ai/AiExplanationSupportingReasons';
 import {
@@ -173,9 +173,7 @@ export const SelectedPeriodAiExplanation: React.FC<SelectedPeriodAiExplanationPr
           </div>
         </div>
 
-        <div className="text-xs text-ca-text-muted leading-relaxed">
-          {explanation.conclusion}
-        </div>
+        <Ai04ExplanationExperience key={`${synthesis.period.mahadashaId}:${synthesis.period.antardashaId}:${explanation.requestId}`} result={explanation} />
         <div className="text-[10px] text-ca-text-muted font-mono-code">
           {tReports('selectedPeriodReport.aiTask')}: {explanation.task}
         </div>
@@ -196,21 +194,6 @@ export const SelectedPeriodAiExplanation: React.FC<SelectedPeriodAiExplanationPr
               ))}
             </div>
           </div>
-        )}
-
-        {explanation.supportingEvidence.length > 0 && (
-          <AiExplanationEvidenceList
-            title={t('selectedPeriodAi.supportingEvidence', { count: explanation.supportingEvidence.length })}
-            items={explanation.supportingEvidence}
-            variant="supporting"
-          />
-        )}
-        {explanation.challengingEvidence.length > 0 && (
-          <AiExplanationEvidenceList
-            title={t('selectedPeriodAi.challengingEvidence', { count: explanation.challengingEvidence.length })}
-            items={explanation.challengingEvidence}
-            variant="challenging"
-          />
         )}
 
         {explanation.warnings.length > 0 && (

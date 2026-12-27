@@ -1,0 +1,80 @@
+import React, { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { AiExplanationResult } from '../../ai/product/aiExplanationTypes';
+import { AI04_DEFAULT_PREFERENCES, createAi04Presentation, type Ai04Preferences } from '../../ai/experience/ai04Presentation';
+import { evaluateAi04Result } from '../../ai/experience/ai04Evaluation';
+import { createAi04FeedbackEvent } from '../../ai/experience/ai04Feedback';
+import type { Ai04FeedbackRating, Ai04FeedbackSink } from '../../ai/experience/ai04Feedback';
+import { AiExplanationEvidenceList } from './AiExplanationEvidenceList';
+
+export interface Ai04ExplanationExperienceProps {
+  readonly result: AiExplanationResult;
+  readonly feedbackSink?: Ai04FeedbackSink;
+}
+export const Ai04ExplanationExperience: React.FC<Ai04ExplanationExperienceProps> = ({ result, feedbackSink }) => {
+  const { t } = useTranslation('reports');
+  const [preferences, setPreferences] = useState<Ai04Preferences>(AI04_DEFAULT_PREFERENCES);
+  const [rating, setRating] = useState<Ai04FeedbackRating | null>(null);
+  const submitted = useRef(false);
+  const evidenceId = React.useId();
+  const titleId = React.useId();
+  const p = createAi04Presentation(result, preferences);
+  const q = evaluateAi04Result(result);
+  const count = q.supportingEvidenceCount + q.challengingEvidenceCount;
+  const badge = !q.grounded ? 'ai04.ungrounded' : q.claimValidationOutcome === 'PARTIAL' ? 'ai04.partiallyValidated' : q.claimValidationOutcome === 'PASS' ? 'ai04.validated' : 'ai04.evidenceGrounded';
+  const submit = (value: Ai04FeedbackRating) => {
+    if (submitted.current) return;
+    submitted.current = true;
+    setRating(value);
+    // Optional host-owned callback only: no client telemetry or persistence.
+    try { feedbackSink?.(createAi04FeedbackEvent(result, value)); } catch { /* Feedback cannot break explanation rendering. */ }
+  };
+  return (
+    <section data-testid="ai04-explanation-experience" aria-labelledby={titleId} className="mt-4 rounded-xl border border-ca-border bg-ca-bg/70 p-4 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 id={titleId} className="font-semibold text-ca-text">{t(p.titleKey)}</h3>
+        <span className={q.grounded ? 'text-xs text-emerald-300' : 'text-xs text-amber-300'}>{t(badge)}</span>
+      </div>
+      <p className="text-xs text-ca-text-muted">{t('ai04.authorityNote')}</p>
+      {result.kind === 'SUCCESS' && (
+        <div role="group" aria-label={t('ai04.detailPreference')} className="flex gap-2">
+          {(['CONCISE', 'COMPLETE'] as const).map(detail => (
+            <button key={detail} type="button" aria-pressed={preferences.detail === detail} onClick={() => setPreferences(previous => ({ ...previous, detail }))} className="rounded-lg border border-ca-border px-3 py-1 text-xs text-ca-text aria-pressed:border-ca-primary">
+              {t(detail === 'CONCISE' ? 'ai04.concise' : 'ai04.complete')}
+            </button>
+          ))}
+        </div>
+      )}
+      <p className="whitespace-pre-wrap text-sm leading-relaxed text-ca-text">{p.text}</p>
+      {result.kind === 'SUCCESS' && count > 0 && (
+        <>
+          <button type="button" aria-expanded={preferences.showEvidence} aria-controls={evidenceId} onClick={() => setPreferences(previous => ({ ...previous, showEvidence: !previous.showEvidence }))} className="text-sm font-medium text-ca-primary">
+            {t(preferences.showEvidence ? 'ai04.hideEvidence' : 'ai04.showEvidence', { count })}
+          </button>
+          <div id={evidenceId} hidden={!preferences.showEvidence} className="space-y-3">
+            {preferences.showEvidence && p.supportingEvidence.length > 0 && <AiExplanationEvidenceList title={t('lifeAnalysis.supportingFactors')} items={p.supportingEvidence} variant="supporting" />}
+            {preferences.showEvidence && p.challengingEvidence.length > 0 && <AiExplanationEvidenceList title={t('lifeAnalysis.challengingFactors')} items={p.challengingEvidence} variant="challenging" />}
+          </div>
+        </>
+      )}
+      <details className="text-xs text-ca-text-muted">
+        <summary className="cursor-pointer">{t('ai04.technicalDetails')}</summary>
+        <dl className="mt-2 space-y-1">
+          <div><dt className="inline">{t('ai04.claimValidation')}: </dt><dd className="inline">{t('ai04.validation.' + q.claimValidationOutcome)}</dd></div>
+          <div><dt className="inline">{t('ai04.acceptedClaims')}: </dt><dd className="inline">{q.acceptedClaimCount}</dd></div>
+          <div><dt className="inline">{t('ai04.rejectedClaims')}: </dt><dd className="inline">{q.rejectedClaimCount}</dd></div>
+          <div><dt className="inline">{t('ai04.unresolvedEvidence')}: </dt><dd className="inline">{q.unresolvedEvidenceCount}</dd></div>
+        </dl>
+        {q.codes.length > 0 && <ul className="mt-2 list-disc pl-4">{q.codes.map(code => <li key={code}>{code}</li>)}</ul>}
+      </details>
+      {result.kind === 'SUCCESS' && (
+        <div role="group" aria-label={t('ai04.feedback')} className="flex flex-wrap items-center gap-2">
+          <span className="text-xs text-ca-text-muted">{t('ai04.feedback')}</span>
+          <button type="button" disabled={rating !== null} aria-pressed={rating === 'HELPFUL'} onClick={() => submit('HELPFUL')} className="rounded-lg border border-ca-border px-3 py-1 text-xs text-ca-text">{t('ai04.helpful')}</button>
+          <button type="button" disabled={rating !== null} aria-pressed={rating === 'NOT_HELPFUL'} onClick={() => submit('NOT_HELPFUL')} className="rounded-lg border border-ca-border px-3 py-1 text-xs text-ca-text">{t('ai04.notHelpful')}</button>
+          {rating !== null && <span role="status" className="text-xs text-ca-text-muted">{t('ai04.feedbackThanks')}</span>}
+        </div>
+      )}
+    </section>
+  );
+};
