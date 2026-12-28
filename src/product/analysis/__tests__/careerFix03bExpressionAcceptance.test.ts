@@ -12,9 +12,11 @@ describe('CAREER-FIX-03B production acceptance (remote AI disabled)', () => {
       { expressionId: 'ID_A', expressionType: 'RESEARCH_WORK', qualificationStatus: 'CANDIDATE' as const }
     ];
     const expected = [{ expressionType: 'RESEARCH_WORK', expressionIds: ['ID_A', 'ID_B'],
-      qualificationStatuses: ['CANDIDATE', 'UNRESOLVED'] }];
+      qualificationStatuses: ['CANDIDATE', 'UNRESOLVED'],
+      qualificationCounts: [{ status: 'CANDIDATE', occurrenceCount: 1 }, { status: 'UNRESOLVED', occurrenceCount: 1 }] }];
     expect(groupCareerExpressionPresentation(rows)).toEqual(expected);
     expect(groupCareerExpressionPresentation([...rows].reverse())).toEqual(expected);
+    expect(groupCareerExpressionPresentation([...rows, rows[0]])).toEqual(expected);
   });
 
   it('reuses actual production C8 source inventory and keeps B04/P4 candidate qualification separate', async () => {

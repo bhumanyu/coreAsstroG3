@@ -40,6 +40,7 @@ export interface CareerExpressionCanonicalBuilderInput {
 export interface CareerExpressionCanonicalValidationResult {
   readonly result: CareerExpressionCanonicalResult;
   readonly valid: boolean;
+  /** Rejected source/qualification claims; benign exact duplicates are not rejections. */
   readonly rejectedExpressionIds: readonly string[];
   readonly diagnostics: readonly CareerExpressionQualificationDiagnosticCode[];
 }
@@ -87,8 +88,15 @@ function sourceContinuity(
   readonly diagnostic?: CareerExpressionQualificationDiagnosticCode;
 } {
   const byId = new Map(mechanisms.map(item => [item.candidateId, item] as const));
-  if (expression.sourceMechanismIds.length === 0 ||
-      expression.sourceMechanismIds.some(id => !byId.has(id))) {
+  // Resolve declared sources once, before reading types or provenance.
+  // Missing IDs are an ordinary continuity failure, never a thrown TypeError.
+  const sourceRecords: CareerMechanismCandidate[] = [];
+  for (const id of expression.sourceMechanismIds) {
+    const mechanism = byId.get(id);
+    if (!mechanism) return { valid: false, diagnostic: 'C8_SOURCE_MECHANISM_UNRESOLVED' };
+    sourceRecords.push(mechanism);
+  }
+  if (sourceRecords.length === 0) {
     return { valid: false, diagnostic: 'C8_SOURCE_MECHANISM_UNRESOLVED' };
   }
   if (expression.evidence.length === 0) {
@@ -98,7 +106,7 @@ function sourceContinuity(
   if (declaredSourceIds.size !== expression.sourceMechanismIds.length) {
     return { valid: false, diagnostic: 'C8_SOURCE_MAPPING_INVALID' };
   }
-  const sourceTypes = new Set(expression.sourceMechanismIds.map(id => byId.get(id)!.mechanismType));
+  const sourceTypes = new Set(sourceRecords.map(source => source.mechanismType));
   if (sourceTypes.size !== new Set(expression.mechanismTypes).size ||
       expression.mechanismTypes.some(type => !sourceTypes.has(type))) {
     return { valid: false, diagnostic: 'C8_SOURCE_MAPPING_INVALID' };
@@ -145,7 +153,6 @@ function sourceContinuity(
   if ([...declaredSourceIds].some(id => !evidencedSourceIds.has(id) || !establishedSourceIds.has(id))) {
     return { valid: false, diagnostic: 'C8_SOURCE_EVIDENCE_MISSING' };
   }
-  const sourceRecords = expression.sourceMechanismIds.map(id => byId.get(id)!);
   const expected = {
     mechanismIds: expression.sourceMechanismIds,
     patternIds: sourceRecords.flatMap(item => item.provenance.patternIds),
@@ -289,7 +296,8 @@ function candidateMatrixDiagnostic(
       return 'C8_QUALIFICATION_MATRIX_INVALID';
     }
     if (candidate.qualification.ruleIds.some(
-      id => CAREER_EXPRESSION_QUALIFICATION_RULES[id] === undefined
+      id => !Object.prototype.hasOwnProperty.call(CAREER_EXPRESSION_QUALIFICATION_RULES, id) ||
+        CAREER_EXPRESSION_QUALIFICATION_RULES[id] === undefined
     )) {
       return 'C8_QUALIFICATION_RULE_UNKNOWN';
     }
@@ -299,6 +307,37 @@ function candidateMatrixDiagnostic(
       candidate.qualification.ruleIds.length !== 0 ||
       candidate.qualification.qualificationStatus !== candidate.qualificationStatus) {
     return 'C8_QUALIFICATION_MATRIX_INVALID';
+  }
+  return undefined;
+}
+
+/** Verify the shared source fields without equating a resolved mechanism ID or
+ * authorized rule IDs with candidate-only provenance. C7's candidate inventory
+ * cannot certify a resolved mechanismId itself; FIX-03C owns that authority.
+ */
+function qualificationProvenanceDiagnostic(
+  candidate: CareerExpressionCanonicalCandidate,
+  mechanisms: readonly CareerMechanismCandidate[]
+): CareerExpressionQualificationDiagnosticCode | undefined {
+  if (candidate.qualificationStatus !== 'CANDIDATE' && candidate.qualificationStatus !== 'QUALIFIED') {
+    return undefined;
+  }
+  const expected = candidateProvenance(candidate, mechanisms);
+  const actual = candidate.qualification.provenance;
+  if (!actual || !expected) return 'C8_SOURCE_PROVENANCE_INVALID';
+  if (candidate.qualificationStatus === 'CANDIDATE') {
+    return sourceFingerprint(actual) === sourceFingerprint(expected)
+      ? undefined : 'C8_SOURCE_PROVENANCE_INVALID';
+  }
+  // QUALIFIED records legitimately carry a resolved mechanismId and authorizing
+  // rules. Compare the source-backed fields against the candidate inventory,
+  // and ensure the rule IDs in the two qualification representations agree.
+  const { mechanismId, identityKey: _identityKey, ...actualSource } = actual;
+  if (typeof mechanismId !== 'string' || !mechanismId.trim() ||
+      sourceFingerprint(actualSource) !== sourceFingerprint({
+        ...expected, ruleIds: candidate.qualification.ruleIds
+      })) {
+    return 'C8_SOURCE_PROVENANCE_INVALID';
   }
   return undefined;
 }
@@ -318,6 +357,9 @@ export function validateCareerExpressionCanonicalResult(
     group.push(candidate);
     groups.set(candidate.expressionId, group);
   }
+  // Strict collision policy: an evidence identity has one payload across the
+  // supplied batch, including diagnostic-only rows. A conflict cannot become
+  // trustworthy merely because one occurrence was already UNRESOLVED.
   const evidenceFingerprints = new Map<string, Set<string>>();
   for (const candidate of result.expressions) {
     for (const item of candidate.evidence) {
@@ -334,7 +376,7 @@ export function validateCareerExpressionCanonicalResult(
       continue; // no arbitrary winner, including diagnostic-only variants
     }
     if (group.length > 1) {
-      rejected.push(id);
+      // Warning-only: the equivalent representative is still validated.
       diagnostics.push('C8_DUPLICATE_EXPRESSION_ID');
     }
     const representative = [...group].sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))[0];
@@ -343,9 +385,8 @@ export function validateCareerExpressionCanonicalResult(
     const continuityDiagnostic = candidate.qualificationStatus === 'CANDIDATE' ||
       candidate.qualificationStatus === 'QUALIFIED'
       ? sourceContinuity(candidate, mechanisms).diagnostic : undefined;
-    const provenanceDiagnostic = !continuityDiagnostic && candidate.qualificationStatus === 'CANDIDATE' &&
-      sourceFingerprint(candidate.qualification.provenance) !== sourceFingerprint(candidateProvenance(candidate, mechanisms))
-      ? 'C8_SOURCE_PROVENANCE_INVALID' as const : undefined;
+    const provenanceDiagnostic = !matrixDiagnostic && !continuityDiagnostic
+      ? qualificationProvenanceDiagnostic(candidate, mechanisms) : undefined;
     const conflictingEvidence = candidate.evidence.some(item =>
       (evidenceFingerprints.get(item.evidenceId)?.size ?? 0) > 1);
     const diagnostic = conflictingEvidence ? 'C8_CONFLICTING_EXPRESSION_EVIDENCE_ID'

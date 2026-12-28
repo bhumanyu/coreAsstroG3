@@ -117,6 +117,9 @@ describe('CAREER-FIX-03B expression source integrity', () => {
     const row = canonical.expressions[0];
     const duplicate = validateCareerExpressionCanonicalResult({ ...canonical, expressions: [row, row] }, [a]);
     expect(duplicate.result.expressions).toHaveLength(1);
+    expect(duplicate.valid).toBe(true);
+    expect(duplicate.rejectedExpressionIds).toEqual([]);
+    expect(duplicate.result.intelligence?.rejectedExpressionIds).toEqual([]);
     expect(duplicate.diagnostics).toContain('C8_DUPLICATE_EXPRESSION_ID');
     const conflict = { ...row, direction: 'SUPPORTED' as const };
     const first = validateCareerExpressionCanonicalResult({ ...canonical, expressions: [row, conflict] }, [a]);
@@ -126,6 +129,26 @@ describe('CAREER-FIX-03B expression source integrity', () => {
     expect(first.rejectedExpressionIds).toEqual([row.expressionId]);
     expect(resolveExpressionIdentityConflicts([row, conflict]).candidates).toEqual([]);
   });
+  it('strict evidence-ID collisions include pre-existing diagnostic rows, without invalidating unrelated siblings', () => {
+    const a = mechanism('A');
+    const sibling = mechanism('B', 'SERVICE_EMPLOYMENT');
+    const original = build([a, sibling]).canonical;
+    const valid = original.expressions.find(row => row.expressionType === 'RESEARCH_WORK')!;
+    const diagnostic = { ...valid, expressionId: 'DIAGNOSTIC_CONFLICT',
+      qualificationStatus: 'UNRESOLVED' as const, direction: 'UNAVAILABLE' as const,
+      strength: 'UNAVAILABLE' as const, qualification: { qualificationStatus: 'UNRESOLVED' as const, ruleIds: [] },
+      evidence: valid.evidence.map(item => ({ ...item, role: 'REFINING' as const }))
+    };
+    const rows = [...original.expressions, diagnostic];
+    const checked = validateCareerExpressionCanonicalResult({ ...original, expressions: rows }, [a, sibling]);
+    expect(checked.result.expressions.find(row => row.expressionId === valid.expressionId)?.qualificationStatus).toBe('UNRESOLVED');
+    expect(checked.result.expressions.find(row => row.expressionId === diagnostic.expressionId)?.qualificationStatus).toBe('UNRESOLVED');
+    expect(checked.result.expressions.find(row => row.expressionType === 'SERVICE_WORK')?.qualificationStatus).toBe('CANDIDATE');
+    expect(checked.rejectedExpressionIds).toEqual([valid.expressionId, diagnostic.expressionId].sort());
+    expect(checked.diagnostics).toContain('C8_CONFLICTING_EXPRESSION_EVIDENCE_ID');
+    expect(checked).toEqual(validateCareerExpressionCanonicalResult({ ...original, expressions: [...rows].reverse() }, [sibling, a]));
+  });
+
   it('rejects a fabricated mapping rule or a pattern provenance mismatch', () => {
     const a = mechanism('A');
     const result = build([a]);

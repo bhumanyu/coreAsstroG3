@@ -149,7 +149,7 @@ export const CareerExpressionSection: React.FC<CareerExpressionSectionProps> = (
             {groupCareerExpressionPresentation(expression.candidates).map(candidate => (
               <li key={candidate.expressionType} className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="text-ca-text">{enumLabel(tEnum, 'professionExpressionType', candidate.expressionType)}</span>
-                <span className="text-ca-text-muted">{candidate.qualificationStatuses.map(status => enumLabel(tEnum, 'careerExpressionQualification', status)).join(' · ')}</span>
+                <span className="text-ca-text-muted">{candidate.qualificationCounts.map(({ status, occurrenceCount }) => `${enumLabel(tEnum, 'careerExpressionQualification', status)}${candidate.qualificationCounts.length > 1 ? ` (${occurrenceCount})` : ''}`).join(' · ')}</span>
               </li>
             ))}
           </ul>

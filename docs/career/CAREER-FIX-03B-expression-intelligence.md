@@ -98,3 +98,19 @@ If branch already exists, switch to it without --track. Compare the authorized F
 ## 5. Next
 
 After merge, FIX-03C is a methodology decision: resolved mechanism authority, positive/negative criteria, direction and strength, counter-evidence, conflict rules and source authority. If no approved rules, retain candidate-only output and move to independently scoped FIX-04 mapping/count improvements with owner approval of policy changes.
+
+
+## 6. PR #193 review follow-up
+
+| Finding | Resolution |
+|---|---|
+| R1 missing declared source with nonempty evidence | The reviewed head already had a missing-ID guard before reading types; simplify to a single checked lookup loop and reuse resolved records for both type and provenance checks. No non-null assertion. Test both builder and direct validator with a real nonempty multi-source candidate and one missing mechanism. |
+| R2 exact duplicate reported as rejection | Identical duplicates collapse to one representative with `C8_DUPLICATE_EXPRESSION_ID` warning only. The representative still undergoes source and qualification validation. A valid exact repeat leaves `valid: true` and both rejection registries empty. Conflicting identities remain rejected. Rejected IDs describe failed source/qualification claims, which may persist as downgraded diagnostic rows, not necessarily removed occurrences. |
+| R3 qualified provenance | Verify candidate ID, declared source IDs, source evidence IDs and participant IDs against source-derived provenance; verify authorizing rule IDs agree in qualification and its provenance. A QUALIFIED record must supply a nonblank resolved mechanism ID; do not synthesize it or claim that C7 candidate inventory verifies the resolved ID itself. Preserve optional supplied semantic identity. Only own, registered rule IDs count as authority (not inherited object properties). Test positive and tampered QUALIFIED inputs using a file-local mocked synthetic rule; the real production registry remains empty. |
+| R4 cross-expression evidence conflict | Keep the strict policy. One occurrence ID cannot have different payloads within a batch, even when one row was already UNRESOLVED. Both affected claims fail closed; unrelated siblings remain intact. Test both orders. This deliberately prefers evidence integrity over salvaging either conflicting identity; investigate the shared ID at its producer. |
+| R5 mixed-status presentation | A group displays all localized statuses with distinct occurrence counts when mixed (e.g. Candidate (1) · Unresolved (1)); uniform groups keep the existing label. Do not choose a best status that would hide uncertainty. Counts are per status, not independent astrological support or ranking. |
+| R6 real fixture continuity | No user/chart-specific exceptions, changed thresholds, or golden rewrites. Run the authorized real fixture acceptance and FIX-01 baseline, then manually compare private baseline capture. For any CANDIDATE→UNRESOLVED change, inspect its trace, mapping rule/evidence ID formula, effective mechanism inventory and establishing root references before accepting a new baseline. |
+
+The QUALIFIED branch is still dormant with the actual registry. FIX-03C must establish a verifiable resolved-mechanism identity and approved rule methodology; the synthetic test is a software-contract test only.
+
+No local execution performed in this review follow-up. Execute the same PowerShell sequence in §4, including the complete C8 directory (which now includes `careerExpressionQualifiedProvenance.test.ts`), the product acceptance suite and regression baseline.
