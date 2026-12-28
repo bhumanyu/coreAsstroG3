@@ -579,15 +579,17 @@ describe('CW-10N independent multi-chart verification', () => {
           diagnostics: ['C9_SEMANTIC_PARTIAL_COVERAGE']
         },
         {
+          // Jupiter has no C5 relevance entry but is the AD timing planet, so
+          // it still resolves an assessed context: C6 condition and the
+          // executed C8 analysis flow through instead of UNAVAILABLE.
           level: 'AD',
-          expressionAnalysisStatus: 'UNAVAILABLE',
-          conditionAssessment: 'UNAVAILABLE',
+          expressionAnalysisStatus: 'EXECUTED',
+          conditionAssessment: 'FULL',
           completeness: 'PARTIAL',
-          expressionCoverage: 'UNAVAILABLE',
+          expressionCoverage: 'FULL',
           diagnostics: [
             'C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE',
-            'C9_SEMANTIC_PARTIAL_COVERAGE',
-            'C9_SEMANTIC_REQUIRED_ANALYSIS_UNAVAILABLE'
+            'C9_SEMANTIC_PARTIAL_COVERAGE'
           ]
         },
         {
@@ -606,7 +608,7 @@ describe('CW-10N independent multi-chart verification', () => {
       ]);
       expect(generatedDasha.hierarchy?.diagnosticTrace?.planetContextResolution).toEqual([
         { level: 'MD', planet: Planet.SATURN, resolved: true },
-        { level: 'AD', planet: Planet.JUPITER, resolved: false },
+        { level: 'AD', planet: Planet.JUPITER, resolved: true },
         { level: 'PD', planet: Planet.MERCURY, resolved: true }
       ]);
 
@@ -620,11 +622,9 @@ describe('CW-10N independent multi-chart verification', () => {
       expect([generatedDasha.md, generatedDasha.ad, generatedDasha.pd]
         .map(period => generatedDasha.evidence.find(item => item.level === period.level)?.identityKey))
         .toEqual(expectedC9IdentityKeys);
-      expect(c11.evidenceIds).toEqual(expect.arrayContaining([
-        expectedC9IdentityKeys[0],
-        expectedC9IdentityKeys[2]
-      ]));
-      expect(c11.evidenceIds).not.toContain(expectedC9IdentityKeys[1]);
+      // All three levels resolve assessed contexts now, so C11 carries every
+      // generated C9 period identity — including the non-activating AD.
+      expect(c11.evidenceIds).toEqual(expect.arrayContaining(expectedC9IdentityKeys));
       expect(c11.sourceIds).toEqual(expect.arrayContaining(
         generatedDasha.evidence.flatMap(item => item.sourceIds)
       ));

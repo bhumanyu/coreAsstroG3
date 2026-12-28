@@ -110,11 +110,14 @@ export function resolveCareerDashaPeriodReason(
   if (trace.contextResolved === false || !trace.planet) {
     return Object.freeze({ code: 'PERIOD_UNAVAILABLE' as const });
   }
-  if (trace.hasCareerPromise === false) {
-    return Object.freeze({ code: 'NO_CAREER_PROMISE' as const, ...base });
-  }
+  // An assessed planet without career relevance is NOT_CAREER_RELEVANT
+  // regardless of whether a natal career promise exists — relevance is the
+  // primary gate, and this keeps it distinct from PERIOD_UNAVAILABLE.
   if (trace.isRelevant !== true) {
     return Object.freeze({ code: 'NOT_CAREER_RELEVANT' as const, ...base });
+  }
+  if (trace.hasCareerPromise === false) {
+    return Object.freeze({ code: 'NO_CAREER_PROMISE' as const, ...base });
   }
   if (
     trace.condition === 'UNAVAILABLE' ||
