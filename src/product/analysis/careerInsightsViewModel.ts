@@ -290,6 +290,7 @@ function participantConditionProse(evidence: CareerEvidenceViewModel): {
 }
 
 export interface CareerInsightsViewModel {
+  readonly natalFoundationSummary?: CareerViewModel['natalFoundationSummary'];
   readonly outlook: {
     readonly verdictExists: boolean;
     readonly finalStatus?: CareerFinalStatus;
@@ -598,6 +599,9 @@ export function selectCareerInsightsViewModel(
     })
   };
   return Object.freeze({
+    ...(source.natalFoundationSummary
+      ? { natalFoundationSummary: source.natalFoundationSummary }
+      : {}),
     outlook: {
       verdictExists: Boolean(synthesis?.finalStatus),
       ...(synthesis?.finalStatus ? { finalStatus: synthesis.finalStatus } : {}),

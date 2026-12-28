@@ -42,6 +42,7 @@ import type {
 import type {
   CareerFinalSynthesisResult
 } from './careerFinalSynthesis/careerFinalSynthesisTypes';
+import type { CareerNatalFoundation } from './natalFoundation/careerNatalFoundationTypes';
 
 /**
  * C8 stage attribution is valid only when every field is present and neither candidate nor
@@ -210,6 +211,8 @@ export interface CareerInternalArtifacts {
 export interface CareerConclusionData {
   /** P4-06: additive interpretation of the final canonical result. */
   readonly careerIntegratedInterpretation?: import('./careerInterpretation/careerInterpretationTypes').CareerIntegratedInterpretationResult;
+  /** Additive D1 condition/evidence projection; does not alter canonical C11 synthesis. */
+  readonly natalFoundation?: CareerNatalFoundation;
   readonly natalStatus: DomainStrength;
   readonly currentActivation: 'ACTIVE' | 'PARTIALLY_ACTIVE' | 'INACTIVE' | 'STRONG' | 'MODERATE' | 'LOW' | 'INSUFFICIENT_DATA' | 'UNKNOWN';
   readonly currentPressure: 'NONE' | 'LOW' | 'MODERATE' | 'HIGH' | 'STRONG' | 'UNKNOWN';

@@ -124,6 +124,18 @@ export interface CareerQualificationViewModel {
   readonly description: string;
 }
 
+export interface CareerNatalFoundationSummaryViewModel {
+  readonly coverageStatus: 'FULL' | 'PARTIAL' | 'UNAVAILABLE' | 'INVALID';
+  readonly assessedDimensionCount: number;
+  readonly requiredAssessmentCount: number;
+  readonly applicablePlanetCount: number;
+  readonly relevantPlanetCount: number;
+  readonly knownCombustionPlanets: readonly string[];
+  readonly detectedConditionCount: number;
+  readonly modifierApplicationAssessed: boolean;
+  readonly appliedModifierCount: number;
+}
+
 export type CareerEvidenceViewModel = UserFacingEvidence;
 
 /**
@@ -318,6 +330,8 @@ export interface CareerInterpretationStates {
 
 export interface CareerViewModel {
   readonly integratedInterpretation?: import('./careerIntegratedInterpretationViewModel').ProductCareerIntegratedInterpretation;
+  readonly natalFoundation?: import('./productAnalysisTypes').CareerProductAnalysis['natalFoundation'];
+  readonly natalFoundationSummary?: CareerNatalFoundationSummaryViewModel;
   readonly interpretationStates: CareerInterpretationStates;
   readonly confidenceCompleteness: import('./productAnalysisTypes').ProductUnifiedConfidenceProjection;
   /** B01: Five orthogonal, evidence-traceable Career axes from the canonical product projection. */
@@ -558,6 +572,35 @@ export function selectCareerViewModel(
       description: q.description
     })
   );
+  const natalFoundation = career.natalFoundation;
+  const relevantFoundationPlanets = natalFoundation?.planets.filter(
+    planet => planet.relevance !== 'NEUTRAL' && planet.relevance !== 'UNKNOWN'
+  ) ?? [];
+  const natalFoundationSummary: CareerNatalFoundationSummaryViewModel | undefined = natalFoundation
+    ? {
+        coverageStatus: natalFoundation.coverage.status,
+        assessedDimensionCount: natalFoundation.coverage.assessedDimensionCount,
+        requiredAssessmentCount: natalFoundation.coverage.requiredAssessmentCount,
+        applicablePlanetCount: natalFoundation.coverage.applicablePlanetCount,
+        relevantPlanetCount: relevantFoundationPlanets.length,
+        knownCombustionPlanets: relevantFoundationPlanets
+          .filter(planet => planet.assessments.some(
+            assessment => assessment.dimension === 'combustion' && assessment.detected === 'DETECTED'
+          ))
+          .map(planet => String(planet.planet)),
+        detectedConditionCount: relevantFoundationPlanets.reduce(
+          (count, planet) => count + planet.modifiers.filter(item => item.detected === 'DETECTED').length,
+          0
+        ),
+        modifierApplicationAssessed: relevantFoundationPlanets.some(planet =>
+          planet.modifiers.some(item => item.applied === 'APPLIED' || item.applied === 'NOT_APPLIED')
+        ),
+        appliedModifierCount: relevantFoundationPlanets.reduce(
+          (count, planet) => count + planet.modifiers.filter(item => item.applied === 'APPLIED').length,
+          0
+        )
+      }
+    : undefined;
 
   const assessment = buildUserFacingAssessment({
     outcome: career.synthesis?.finalStatus,
@@ -685,6 +728,8 @@ export function selectCareerViewModel(
 
   return {
     integratedInterpretation: career.integratedInterpretation,
+    ...(natalFoundation ? { natalFoundation } : {}),
+    ...(natalFoundationSummary ? { natalFoundationSummary } : {}),
     interpretationStates,
     confidenceCompleteness: selectUnifiedConfidenceProjection(analysis),
     analyticalAxes: career.analyticalAxes,

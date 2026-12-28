@@ -201,6 +201,7 @@ export interface LifeAnalysisDomainSummaryViewModel {
 
 export interface LifeAnalysisCareerDetailViewModel {
   readonly integratedInterpretation?: import('../analysis/careerIntegratedInterpretationViewModel').ProductCareerIntegratedInterpretation;
+  readonly natalFoundation?: import('../../domain/career/natalFoundation/careerNatalFoundationTypes').CareerNatalFoundation;
   readonly canonicalFinalSynthesis?: import('../../domain/career/careerFinalSynthesis/careerFinalSynthesisTypes').CareerFinalSynthesisResult;
   readonly canonicalExpressionAnalysis?: import('../../domain/career/careerExpression/careerExpressionTypes').CareerExpressionCanonicalResult;
   readonly c8ExpressionCoverage?: CareerC8ExpressionCoverage;

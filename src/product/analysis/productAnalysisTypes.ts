@@ -733,6 +733,8 @@ export interface ProductCareerPatternQualification {
 
 export interface CareerProductAnalysis {
   readonly integratedInterpretation?: import('./careerIntegratedInterpretationViewModel').ProductCareerIntegratedInterpretation;
+  /** Optional additive D1 condition projection; absent in older persisted analyses. */
+  readonly natalFoundation?: import('../../domain/career/natalFoundation/careerNatalFoundationTypes').CareerNatalFoundation;
   readonly status?: ConclusionStatus | string;
   /** B01: Independent, evidence-traceable analytical axes; not a parallel final score. */
   readonly analyticalAxes?: ProductCareerAnalyticalAxes;
