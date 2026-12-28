@@ -294,18 +294,10 @@ function getDimensionEvidenceCoverage(
     return Object.freeze({ resolvedIndicatorCount: 0, configuredIndicatorCount: 0 });
   }
 
-  const resolvedIndicators = new Set(
-    buildCanonicalD10Facts(context).facts
-      .filter(fact =>
-        factors.houses.includes(fact.house) &&
-        factors.planets.includes(fact.planet) &&
-        isUsableD10Condition(fact.condition)
-      )
-      .map(fact => `${fact.house}:${fact.planet}`)
-  );
+  const resolvedIndicators = collectDimensionFacts(mode, context);
 
   return Object.freeze({
-    resolvedIndicatorCount: resolvedIndicators.size,
+    resolvedIndicatorCount: resolvedIndicators.length,
     configuredIndicatorCount: factors.houses.length * factors.planets.length
   });
 }
@@ -1019,9 +1011,56 @@ const DIMENSION_FACTORS: Readonly<Record<CareerManifestationMode, DimensionFacto
  * Evaluates a dimension against D10 context.
  * Returns matched status, direction, strength, and source/rule IDs.
  */
+export interface CareerD10DimensionFact extends CareerD10CanonicalFact {
+  readonly factId: string;
+  readonly sourceId: string;
+  readonly ruleId: string;
+  readonly direction: CareerD10QualificationDirection;
+}
+
+/** One indicator per planet/house, not one vote per input representation.
+ * Existing mode factor sets and strength rules are unchanged.
+ * Lord house is the ruled house; planet/tenant house is a placement.
+ */
+function collectDimensionFacts(
+  mode: CareerManifestationMode,
+  context: CareerD10Context,
+  sourcePlanets?: ReadonlySet<Planet>
+): readonly CareerD10DimensionFact[] {
+  const config = DIMENSION_FACTORS[mode];
+  if (!config || !chartStructureAvailable(context)) return Object.freeze([]);
+  const inventory = buildCanonicalD10Facts(context);
+  const priority = { planet: 0, lord: 1, tenant: 2 } as const;
+  const chosen = new Map<string, CareerD10CanonicalFact>();
+  for (const fact of inventory.facts) {
+    const key = `${fact.planet}:${fact.house}`;
+    if (!config.houses.includes(fact.house) || !config.planets.includes(fact.planet) ||
+      (sourcePlanets && !sourcePlanets.has(fact.planet)) ||
+      inventory.conflictedIndicators.has(key)) continue;
+    const previous = chosen.get(key);
+    if (!previous || priority[fact.source] < priority[previous.source]) chosen.set(key, fact);
+  }
+  return Object.freeze([...chosen.entries()].sort(([a], [b]) => a.localeCompare(b))
+    .filter(([, fact]) => isUsableD10Condition(fact.condition))
+    .map(([key, fact]) => {
+      const sourceId = fact.source === 'planet' ? `D10_PLANET_${fact.planet}_HOUSE_${fact.house}`
+        : `D10_HOUSE_${fact.house}_${fact.source === 'lord' ? 'LORD' : 'OCCUPANT'}_${fact.planet}`;
+      const ruleId = fact.source === 'planet' ? `C10_D10_${mode}_${fact.planet}`
+        : `C10_D10_${mode}_${fact.house}_${fact.source === 'lord' ? 'LORD' : 'OCCUPANT'}`;
+      return Object.freeze({
+        ...fact, factId: `C10:FACT:${key}`, sourceId, ruleId,
+        direction: resolveD10PlanetDirection({
+          planet: fact.planet, condition: fact.condition, d10House: fact.house,
+          natalHouse: 0, relatedHouses: [fact.house]
+        })
+      });
+    }));
+}
+
 export function evaluateDimensionQualification(
   mode: CareerManifestationMode,
-  context: CareerD10Context
+  context: CareerD10Context,
+  sourcePlanets?: ReadonlySet<Planet>
 ): {
   matched: boolean;
   direction: CareerD10QualificationDirection;
@@ -1029,8 +1068,14 @@ export function evaluateDimensionQualification(
   dimensionCoverage: CareerD10DimensionCoverage;
   sourceIds: readonly string[];
   ruleIds: readonly string[];
+  factors: readonly CareerD10DimensionFact[];
 } {
-  const dimensionCoverage = getDimensionEvidenceCoverage(mode, context);
+  const facts = collectDimensionFacts(mode, context, sourcePlanets);
+  const config = DIMENSION_FACTORS[mode];
+  const dimensionCoverage = Object.freeze({
+    resolvedIndicatorCount: facts.length,
+    configuredIndicatorCount: config ? config.houses.length * config.planets.length : 0
+  });
   if (!isD10DataAvailable(context)) {
     return {
       matched: false,
@@ -1038,118 +1083,31 @@ export function evaluateDimensionQualification(
       strength: 'UNDETERMINED',
       dimensionCoverage,
       sourceIds: Object.freeze([]),
-      ruleIds: Object.freeze([])
+      ruleIds: Object.freeze([]),
+      factors: Object.freeze([])
     };
   }
 
-  const factors = DIMENSION_FACTORS[mode];
-  if (!factors || !dimensionEvidenceAvailable(mode, context)) {
-    return {
-      matched: false,
-      direction: 'UNAVAILABLE',
-      strength: 'UNDETERMINED',
-      dimensionCoverage,
-      sourceIds: Object.freeze([]),
-      ruleIds: Object.freeze([])
-    };
-  }
-
-  const sourceIds: string[] = [];
-  const ruleIds: string[] = [];
-  let supportCount = 0;
-  let challengeCount = 0;
-  let strongCount = 0;
-  let weakCount = 0;
-  const conflictedIndicators = buildCanonicalD10Facts(context).conflictedIndicators;
-
-  // Check house lords and occupants
-  for (const house of context.d10Houses) {
-    if (factors.houses.includes(house.house)) {
-      // Check lord
-      if (factors.planets.includes(house.lord) &&
-        !conflictedIndicators.has(`${house.lord}:${house.house}`)) {
-        const lordDirection = resolveD10PlanetDirection({
-          planet: house.lord,
-          condition: house.lordCondition,
-          d10House: house.house,
-          natalHouse: 0,
-          relatedHouses: [house.house]
-        });
-
-        if (lordDirection === 'SUPPORT') {
-          supportCount++;
-          if (house.lordCondition === 'STRONG') strongCount++;
-        } else if (lordDirection === 'CHALLENGE') {
-          challengeCount++;
-          if (house.lordCondition === 'WEAK' || house.lordCondition === 'AFFLICTED') weakCount++;
-        }
-
-        sourceIds.push(`D10_HOUSE_${house.house}_LORD_${house.lord}`);
-        ruleIds.push(`C10_D10_${mode}_${house.house}_LORD`);
-      }
-
-      // Check occupants
-      for (let i = 0; i < house.tenants.length; i++) {
-        const tenant = house.tenants[i];
-        const tenantCondition = house.tenantConditions[i];
-
-        if (factors.planets.includes(tenant) &&
-          !conflictedIndicators.has(`${tenant}:${house.house}`)) {
-          const tenantDirection = resolveD10PlanetDirection({
-            planet: tenant,
-            condition: tenantCondition,
-            d10House: house.house,
-            natalHouse: 0,
-            relatedHouses: [house.house]
-          });
-
-          if (tenantDirection === 'SUPPORT') {
-            supportCount++;
-            if (tenantCondition === 'STRONG') strongCount++;
-          } else if (tenantDirection === 'CHALLENGE') {
-            challengeCount++;
-            if (tenantCondition === 'WEAK' || tenantCondition === 'AFFLICTED') weakCount++;
-          }
-
-          sourceIds.push(`D10_HOUSE_${house.house}_OCCUPANT_${tenant}`);
-          ruleIds.push(`C10_D10_${mode}_${house.house}_OCCUPANT`);
-        }
-      }
-    }
-  }
-
-  // Check planets in D10
-  for (const planetContext of context.d10Planets) {
-    if (
-      factors.planets.includes(planetContext.planet) &&
-      factors.houses.includes(planetContext.d10House) &&
-      !conflictedIndicators.has(`${planetContext.planet}:${planetContext.d10House}`)
-    ) {
-      const planetDirection = resolveD10PlanetDirection(planetContext);
-
-      if (planetDirection === 'SUPPORT') {
-        supportCount++;
-        if (planetContext.condition === 'STRONG') strongCount++;
-      } else if (planetDirection === 'CHALLENGE') {
-        challengeCount++;
-        if (planetContext.condition === 'WEAK' || planetContext.condition === 'AFFLICTED') weakCount++;
-      }
-
-      sourceIds.push(`D10_PLANET_${planetContext.planet}_HOUSE_${planetContext.d10House}`);
-      ruleIds.push(`C10_D10_${mode}_${planetContext.planet}`);
-    }
-  }
+  const sourceIds = facts.map(fact => fact.sourceId);
+  const ruleIds = facts.map(fact => fact.ruleId);
+  const support = facts.filter(fact => fact.direction === 'SUPPORT');
+  const challenge = facts.filter(fact => fact.direction === 'CHALLENGE');
+  const supportCount = support.length;
+  const challengeCount = challenge.length;
+  const strongCount = support.filter(fact => fact.condition === 'STRONG').length;
+  const weakCount = challenge.filter(fact => fact.condition === 'WEAK' || fact.condition === 'AFFLICTED').length;
 
   const matched = supportCount > 0 || challengeCount > 0;
 
   if (!matched) {
     return {
       matched: false,
-      direction: 'UNAVAILABLE',
+      direction: facts.length > 0 ? 'NEUTRAL' : 'UNAVAILABLE',
       strength: 'UNDETERMINED',
       dimensionCoverage,
-      sourceIds: Object.freeze([]),
-      ruleIds: Object.freeze([])
+      sourceIds: Object.freeze(sourceIds),
+      ruleIds: Object.freeze(ruleIds),
+      factors: facts
     };
   }
 
@@ -1195,6 +1153,7 @@ export function evaluateDimensionQualification(
     strength,
     dimensionCoverage,
     sourceIds: Object.freeze(sourceIds),
-    ruleIds: Object.freeze(ruleIds)
+    ruleIds: Object.freeze(ruleIds),
+    factors: facts
   };
 }

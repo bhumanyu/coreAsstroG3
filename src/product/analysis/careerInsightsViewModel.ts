@@ -101,6 +101,7 @@ export interface CareerInsightExpression {
 
 /** D10 projection narrowed to relationship plus narrative-gated statement. */
 export interface CareerInsightD10 {
+  readonly analyticalQualification?: CareerViewModel['d10']['analyticalQualification'];
   readonly relationship: CareerViewModel['d10']['relationship'];
   readonly statement?: CareerInsightNarrative;
 }
@@ -576,6 +577,7 @@ export function selectCareerInsightsViewModel(
   const d10Statement = narrativeText(source.d10.statement);
   const d10: CareerInsightD10 = {
     relationship: source.d10.relationship,
+    ...(source.d10.analyticalQualification ? { analyticalQualification: source.d10.analyticalQualification } : {}),
     ...(d10Statement ? { statement: d10Statement } : {})
   };
   const pathways = source.pathwayPotential;

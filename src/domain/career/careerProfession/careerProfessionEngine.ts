@@ -891,12 +891,56 @@ function applyD10Qualification(
         ? item.sourceIds
         : (item.resolvedMechanismIds ?? [])
     ));
+    // Canonical channel: match exact consumed C8 IDs and complete C7 ownership.
+    // Mode-only observations never become ranking bonuses or penalties.
+    if (careerD10CanonicalAnalysis.expressionAssessments !== undefined) {
+      const expressionIds = uniqueProfessionIds(candidate.evidence.filter(item => item.basis === 'EXPRESSION')
+        .flatMap(item => item.sourceIds));
+      const inventory = careerD10CanonicalAnalysis.expressionAssessments;
+      const rows = inventory.filter(row =>
+        inventory.filter(item => item.expressionId === row.expressionId).length === 1 &&
+        expressionIds.includes(row.expressionId) && candidate.expressionTypes.includes(row.expressionType) &&
+        (row.c8Status === 'CANDIDATE' || row.c8Status === 'QUALIFIED') &&
+        resolveCareerD10ModeFromExpressionType(row.expressionType).status === 'RESOLVED' &&
+        Array.isArray(row.links) && Array.isArray(row.factors) && Array.isArray(row.sourceMechanismIds) &&
+        row.valid && row.sourceMechanismIds.length > 0 &&
+        row.sourceMechanismIds.every(id => candidateMechanismIds.has(id)) &&
+        row.links.length > 0 && row.links.every(link => row.sourceMechanismIds.includes(link.mechanismId)) &&
+        row.factors.every(factor => row.links.some(link => link.planet === factor.planet)));
+      const assessed = rows.filter(row => row.reason === 'ASSESSED' &&
+        row.factors.length > 0 && row.status !== 'UNRESOLVED' && row.status !== 'UNAVAILABLE');
+      const authoritative = assessed.filter(row => row.qualified && row.scope === 'EXPRESSION_TYPE' && row.c8Status === 'QUALIFIED');
+      const complete = expressionIds.length > 0 && expressionIds.every(id =>
+        authoritative.filter(row => row.expressionId === id).length === 1);
+      const supports = authoritative.some(row => row.direction === 'SUPPORT');
+      const challenges = authoritative.some(row => row.direction === 'CHALLENGE');
+      const mixed = authoritative.some(row => row.direction === 'MIXED');
+      const direction = mixed || (supports && challenges) ? 'MIXED' as const
+        : challenges ? 'CHALLENGE' as const : complete && supports ? 'SUPPORT' as const : 'UNDETERMINED' as const;
+      const status = complete && direction === 'SUPPORT' ? 'QUALIFIED' as const
+        : challenges && !supports && !mixed ? 'CONFLICTED' as const
+        : assessed.length > 0 ? 'PARTIAL' as const : 'UNAVAILABLE' as const;
+      return Object.freeze({
+        ...candidate, d10Status: status,
+        d10Qualification: Object.freeze({
+          status, direction,
+          effects: Object.freeze(uniqueProfessionIds(authoritative.map(row => row.effect)) as CareerProfessionD10Qualification['effects']),
+          // Factor IDs are C10 analytical identifiers, not global evidence occurrences.
+          evidenceOccurrenceIds: Object.freeze([]),
+          counterEvidenceOccurrenceIds: Object.freeze([]),
+          rootIdentityKeys: Object.freeze([]),
+          assessmentExpressionIds: Object.freeze(uniqueProfessionIds(assessed.map(row => row.expressionId))),
+          assessmentFactorIds: Object.freeze(uniqueProfessionIds(assessed.flatMap(row => row.factors.map(factor => factor.factId))))
+        })
+      });
+    }
+
     const candidateC10Modes = new Set(candidate.expressionTypes.flatMap(expressionType => {
       const resolution = resolveCareerD10ModeFromExpressionType(expressionType);
       return resolution.status === 'RESOLVED' ? [resolution.c10Mode] : [];
     }));
     const matchedQualifications = careerD10CanonicalAnalysis.expressionQualifications.filter(qualification => {
-      if (qualification.mappingStatus !== 'RESOLVED' || !qualification.expression) return false;
+      if (qualification.mappingStatus !== 'RESOLVED' || !qualification.expression || !qualification.qualified) return false;
       if (!candidateC10Modes.has(qualification.expression.mode)) return false;
       const sourceMechanismIds = qualification.expression.sourceMechanismCandidateIds ?? [];
       // Require complete source ownership, not a single coincidental mechanism overlap.

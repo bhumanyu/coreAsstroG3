@@ -78,6 +78,7 @@ export interface CareerExpressionViewModel {
 }
 
 export interface CareerD10ViewModel {
+  readonly analyticalQualification?: import('./productAnalysisTypes').CareerProductAnalysis['d10']['analyticalQualification'];
   readonly relationship: 'CONFIRMS' | 'PARTIALLY_CONFIRMS' | 'MODIFIES' | 'CONFLICTS' | 'UNAVAILABLE' | string;
   readonly statement?: string;
 }
@@ -267,6 +268,8 @@ export interface CareerProfessionCandidateViewModel {
   readonly semanticIdentityKeys: readonly string[];
   readonly rootIdentityKeys: readonly string[];
   readonly d10Qualification?: {
+        readonly assessmentExpressionIds?: readonly string[];
+        readonly assessmentFactorIds?: readonly string[];
     readonly status: string;
     readonly direction: string;
     readonly effects: readonly string[];
@@ -458,7 +461,8 @@ export function selectCareerViewModel(
 
   const d10: CareerD10ViewModel = {
     relationship: career.d10.relationship,
-    statement: career.d10.statement
+    statement: career.d10.statement,
+    ...(career.d10.analyticalQualification ? { analyticalQualification: career.d10.analyticalQualification } : {})
   };
 
   const careerEvidence = career.evidence ?? [];
