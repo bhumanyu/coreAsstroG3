@@ -1,0 +1,748 @@
+/**
+ * CAREER-FIX-01 versioned baseline expectation registry.
+ *
+ * Every value in this file was recorded from a REAL
+ * `ProductAnalysisService.analyzeRun` execution against the named repository
+ * fixture at the fixed `asOf` — never invented, never copied from reports.
+ * Regenerate by running the focused baseline test locally; see
+ * `docs/career/audit/CAREER-FIX-01-SOURCE-AUDIT.md` §6.
+ *
+ * Two deliberately separate sections per fixture:
+ *
+ * - `producers`: ARCHITECTURAL expectations. Which canonical artifacts the
+ *   production path is contractually expected to emit for this input. These
+ *   are not scores — they assert availability/failure boundaries only.
+ * - `baseline`: INTENTIONALLY CHANGEABLE expectations. Semantic projections
+ *   (C8/C9/C10/C11/B-series, selector outputs, occurrence counts) recorded at
+ *   `registryVersion`. CAREER-FIX-02..11 are expected to change some of these;
+ *   an intentional change requires a NEW registry version entry (or an
+ *   in-place update with an audit-doc note), never a silent edit.
+ *
+ * This file contains no birth data beyond the repository fixture IDs it keys
+ * on, and no private chart material.
+ */
+
+export const CAREER_BASELINE_REGISTRY_VERSION = 'career-fix-01-baseline-v1' as const;
+
+export type ProducerPresence = 'PRESENT' | 'ABSENT';
+
+export interface CareerFixtureProducers {
+  readonly c8ExpressionAnalysis: ProducerPresence;
+  readonly c9DashaAnalysis: ProducerPresence;
+  readonly c10D10Analysis: ProducerPresence;
+  readonly b01AnalyticalAxes: ProducerPresence;
+  readonly b02OutcomeAnalysis: ProducerPresence;
+  readonly b04ProfessionAnalysis: ProducerPresence;
+  /** Typed non-fatal failure channel; XOR with b04ProfessionAnalysis. */
+  readonly b04ProfessionFailure: ProducerPresence;
+  readonly b05PathwayPotential: ProducerPresence;
+  readonly b06EventTimeline: ProducerPresence;
+}
+
+export interface CareerDashaLevelExpectation {
+  readonly planet: string;
+  readonly role: string;
+  readonly effect: string;
+  readonly direction: string;
+  readonly strength: string;
+  readonly conditionAssessment: string;
+  readonly afflictionAssessed: boolean;
+  readonly evidenceBasis: string;
+  readonly expressionAnalysisStatus: string;
+  readonly periodId: string;
+}
+
+export interface CareerBaselineExpectation {
+  readonly registryVersion: typeof CAREER_BASELINE_REGISTRY_VERSION;
+  readonly fixtureId: string;
+  readonly asOf: string;
+  readonly producers: CareerFixtureProducers;
+  readonly baseline: {
+    readonly productStatus: string;
+    readonly c11: {
+      readonly finalStatus: string;
+      readonly finalDirection: string;
+      readonly finalStrength: string;
+      readonly confidence: string;
+      readonly confidenceCoverage: string;
+      readonly natalDirection: string;
+      readonly natalStrength: string;
+      readonly expressionStatus: string;
+      readonly d10Direction: string;
+      readonly d10Effect: string;
+      readonly dashaEffect: string;
+      readonly dashaResolutionStatus: string;
+      readonly dashaDirection: string;
+      readonly timingStatus: string;
+      readonly transitDirection: string;
+      readonly currentPressure: string;
+      readonly evidenceIdCount: number;
+      readonly expressionCount: number;
+      readonly strongestExpressionCount: number;
+      readonly challengedExpressionCount: number;
+      readonly confidenceReasonCodes: readonly string[];
+    };
+    readonly c9: {
+      readonly resolutionStatus: string;
+      readonly overallEffect: string | null;
+      readonly overallDirection: string;
+      readonly overallStrength: string;
+      readonly dominantLevel: string;
+      readonly governingLevel: string;
+      readonly semanticStatus: string;
+      readonly diagnosticCodes: readonly string[];
+      readonly levels: {
+        readonly md: CareerDashaLevelExpectation;
+        readonly ad: CareerDashaLevelExpectation;
+        readonly pd: CareerDashaLevelExpectation;
+      };
+    };
+    readonly c10: {
+      readonly availability: string;
+      readonly relationship: string;
+      readonly natalDirection: string;
+      readonly natalStrength: string;
+      readonly d10Effect: string;
+      readonly d10Direction: string;
+      readonly d10Strength: string;
+      readonly qualifiedDirection: string;
+      readonly qualifiedStrength: string;
+      readonly natalPromisePreserved: boolean;
+      readonly expressionQualificationCount: number;
+      readonly diagnostics: readonly string[];
+    };
+    readonly c8: {
+      readonly status: string;
+      readonly expressions: readonly {
+        readonly expressionType: string;
+        readonly qualificationStatus: string;
+      }[];
+    };
+    readonly b01: {
+      readonly version: string;
+      readonly promise: string;
+      readonly activation: string;
+      readonly sustainability: string;
+      readonly risk: string;
+      readonly timing: string;
+    };
+    readonly b02: {
+      readonly status: string;
+      readonly candidateOutcomeCount: number;
+      readonly observedOutcomeCount: number;
+      readonly diagnostics: readonly string[];
+      readonly guaranteedOutcomeAvailable: boolean;
+      readonly numericProbabilityAvailable: boolean;
+    };
+    readonly b04: {
+      readonly status: string;
+      readonly diagnostics: readonly string[];
+      readonly stageCounts: {
+        readonly inputExpressions: number;
+        readonly matchedRules: number;
+        readonly generatedCandidates: number;
+        readonly d10QualifiedCandidates: number;
+        readonly d10RemovedCandidates: number;
+        readonly rankingEligibleCandidates: number;
+        readonly rankedCandidates: number;
+      };
+      readonly candidates: readonly {
+        readonly domain: string;
+        readonly family: string;
+        readonly d10Status: string;
+        readonly basis: string;
+        readonly ruleId: string;
+      }[];
+      readonly mappedTypes: readonly string[];
+      readonly unresolvedExpressionTypes: readonly string[];
+      readonly missingInputs: readonly string[];
+      readonly ranking: {
+        readonly policyVersion: string;
+        readonly status: string;
+        readonly rankedCandidateCount: number;
+        readonly diagnostics: readonly string[];
+      };
+    };
+    readonly b05: {
+      readonly status: string;
+      readonly verdict: string;
+      readonly employmentStatus: string;
+      readonly independentStatus: string;
+    };
+    readonly b06: {
+      readonly status: string;
+      readonly eventCandidateCount: number;
+      readonly genericWindowCount: number;
+      readonly observedOutcomeReportIdCount: number;
+      readonly allTaxonomyReleaseDisabled: boolean;
+      readonly guaranteedEventsAvailable: boolean;
+      readonly diagnostics: readonly string[];
+    };
+    readonly counts: {
+      readonly canonicalOccurrenceCount: number;
+      readonly uniqueCanonicalOccurrenceIds: number;
+      readonly uniqueResolvedCanonicalIdentities: number;
+      readonly productOccurrenceRowCount: number;
+      readonly explorerOccurrenceRowCount: number;
+      readonly technicalStages: Readonly<Record<string, number>>;
+    };
+    readonly selectors: {
+      readonly viewConclusion: {
+        readonly confidence: string;
+        readonly confidenceSource: string;
+        readonly headlineSource: string;
+        readonly integratedSynthesisAvailable: boolean;
+        readonly primaryEvidenceCount: number;
+        readonly supportingEvidenceCount: number;
+        readonly challengingEvidenceCount: number;
+      };
+      readonly insights: {
+        readonly strengthFactorCount: number;
+        readonly challengeFactorCount: number;
+        readonly strengthsHasSuppressed: boolean;
+        readonly challengesHasSuppressed: boolean;
+        readonly riskAssessment: string;
+        readonly manifestationCount: number;
+        readonly expressionStatus: string;
+        readonly expressionCandidateCount: number;
+        readonly d10Relationship: string;
+        readonly professionStatus: string;
+        readonly professionD10Status: string;
+        readonly professionRankingStatus: string;
+        readonly professionCandidateCount: number;
+        readonly pathwayVerdict: string;
+        readonly pathwayStatus: string;
+        readonly employmentStatus: string;
+        readonly independentStatus: string;
+        readonly dashaStatus: string;
+        readonly dashaCurrentActivation: string;
+        readonly dashaCurrentPressure: string;
+        readonly dashaPeriods: readonly {
+          readonly level: string;
+          readonly planet: string;
+          readonly direction: string;
+          readonly effect: string;
+          readonly conditionAssessment: string;
+        }[];
+        readonly transitPresent: boolean;
+        readonly transitStatus: string;
+        readonly transitEffect: string;
+        readonly timingAxisStatus: string;
+        readonly timingCandidateWindowCount: number;
+        readonly eventTimelineStatus: string;
+        readonly eventTimelineWindowCount: number;
+        readonly eventTimelineState: string;
+        readonly suppressionDiagnosticCount: number;
+        readonly p4Limitations: readonly string[];
+      };
+      readonly report: {
+        readonly finalStatus: string;
+        readonly finalDirection: string;
+        readonly finalStrength: string;
+        readonly confidence: string;
+        readonly promiseStrength: string;
+        readonly professionStatus: string;
+        readonly professionFamilyCount: number;
+        readonly pathwayVerdict: string;
+        readonly pathwayStatus: string;
+        readonly periodStatus: string;
+        readonly periodHierarchyStatus: string;
+        readonly periodItemCount: number;
+        readonly supportingFactorCount: number;
+        readonly challengingFactorCount: number;
+        readonly eventStatus: string;
+        readonly eventWindowCount: number;
+        readonly limitationKeys: readonly string[];
+      };
+    };
+  };
+}
+
+const ALL_PRODUCERS_PRESENT: CareerFixtureProducers = Object.freeze({
+  c8ExpressionAnalysis: 'PRESENT',
+  c9DashaAnalysis: 'PRESENT',
+  c10D10Analysis: 'PRESENT',
+  b01AnalyticalAxes: 'PRESENT',
+  b02OutcomeAnalysis: 'PRESENT',
+  b04ProfessionAnalysis: 'PRESENT',
+  b04ProfessionFailure: 'ABSENT',
+  b05PathwayPotential: 'PRESENT',
+  b06EventTimeline: 'PRESENT'
+});
+
+function level(
+  planet: string,
+  role: string,
+  effect: string,
+  direction: string,
+  strength: string,
+  conditionAssessment: string,
+  expressionAnalysisStatus: string,
+  periodId: string
+): CareerDashaLevelExpectation {
+  return Object.freeze({
+    planet, role, effect, direction, strength,
+    conditionAssessment,
+    afflictionAssessed: false,
+    evidenceBasis: 'CONDITION_AND_RELEVANCE',
+    expressionAnalysisStatus,
+    periodId
+  });
+}
+
+const C9_DIAGNOSTIC_BASE = 'DASHA_RELATIONSHIP_SOURCE_EVIDENCE_IDS_UNAVAILABLE';
+const C9_PARTIAL = 'C9_SEMANTIC_PARTIAL_COVERAGE';
+const C9_REQUIRED_UNAVAILABLE = 'C9_SEMANTIC_REQUIRED_ANALYSIS_UNAVAILABLE';
+
+const B01_BASELINE = Object.freeze({
+  version: 'B01-AXIS-PROJECTION-v1',
+  promise: 'AVAILABLE',
+  activation: 'PARTIAL',
+  sustainability: 'UNAVAILABLE',
+  risk: 'AVAILABLE',
+  timing: 'AVAILABLE'
+});
+
+const B02_BASELINE = Object.freeze({
+  status: 'PARTIAL',
+  candidateOutcomeCount: 0,
+  observedOutcomeCount: 0,
+  diagnostics: Object.freeze([
+    'C11_FINAL_CONCLUSION_NOT_SUPPORTIVE',
+    'DASHA_ACTIVATION_NOT_ESTABLISHED',
+    'NATAL_PROMISE_NOT_ESTABLISHED'
+  ]),
+  guaranteedOutcomeAvailable: false,
+  numericProbabilityAvailable: false
+});
+
+const B05_BASELINE = Object.freeze({
+  status: 'PARTIAL',
+  verdict: 'NO_MODE_CANDIDATE',
+  employmentStatus: 'NOT_IDENTIFIED',
+  independentStatus: 'NOT_IDENTIFIED'
+});
+
+const B04_EMPTY_BASELINE = Object.freeze({
+  status: 'INSUFFICIENT_DATA',
+  diagnostics: Object.freeze(['NO_PROFESSION_CANDIDATES_AVAILABLE']),
+  stageCounts: Object.freeze({
+    inputExpressions: 0,
+    matchedRules: 0,
+    generatedCandidates: 0,
+    d10QualifiedCandidates: 0,
+    d10RemovedCandidates: 0,
+    rankingEligibleCandidates: 0,
+    rankedCandidates: 0
+  }),
+  candidates: Object.freeze([]),
+  mappedTypes: Object.freeze([]),
+  unresolvedExpressionTypes: Object.freeze([]),
+  missingInputs: Object.freeze([]),
+  ranking: Object.freeze({
+    policyVersion: 'B04-PROFESSION-RANKING-v1',
+    status: 'UNAVAILABLE',
+    rankedCandidateCount: 0,
+    diagnostics: Object.freeze(['D1_NATAL_PROMISE_MIXED_CONTESTED'])
+  })
+});
+
+const B06_PARTIAL_BASELINE = Object.freeze({
+  status: 'PARTIAL',
+  eventCandidateCount: 0,
+  genericWindowCount: 0,
+  observedOutcomeReportIdCount: 0,
+  allTaxonomyReleaseDisabled: true,
+  guaranteedEventsAvailable: false,
+  diagnostics: Object.freeze([
+    'EVENT_SPECIFIC_TAXONOMY_NOT_VALIDATED',
+    'NO_NATAL_LINKED_GENERIC_WINDOWS_AVAILABLE',
+    'UNLINKED_OR_UNQUALIFIED_GENERIC_WINDOWS_SUPPRESSED'
+  ])
+});
+
+const C11_CONFIDENCE_REASONS = Object.freeze(['SUPPORTING_LAYER_UNAVAILABLE']);
+const P4_LIMITATIONS_FULL = Object.freeze([
+  'NATAL_ASSESSMENT_PARTIAL',
+  'EXPRESSION_ASSESSMENT_INCOMPLETE',
+  'DASHA_ACTIVATION_INCOMPLETE',
+  'D10_ASSESSMENT_PARTIAL',
+  'EVIDENCE_CLASSIFICATION_CONFLICT'
+]);
+const P4_LIMITATIONS_NO_D10 = Object.freeze([
+  'NATAL_ASSESSMENT_PARTIAL',
+  'EXPRESSION_ASSESSMENT_INCOMPLETE',
+  'DASHA_ACTIVATION_INCOMPLETE',
+  'EVIDENCE_CLASSIFICATION_CONFLICT'
+]);
+
+export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselineExpectation>> = Object.freeze({
+  'existing-chart-a': Object.freeze({
+    registryVersion: CAREER_BASELINE_REGISTRY_VERSION,
+    fixtureId: 'existing-chart-a',
+    asOf: '2040-01-01T00:00:00.000Z',
+    producers: ALL_PRODUCERS_PRESENT,
+    baseline: {
+      productStatus: 'READY',
+      c11: {
+        finalStatus: 'MIXED', finalDirection: 'MIXED', finalStrength: 'MIXED',
+        confidence: 'MEDIUM', confidenceCoverage: 'PARTIAL',
+        natalDirection: 'MIXED', natalStrength: 'MIXED',
+        expressionStatus: 'UNAVAILABLE',
+        d10Direction: 'MIXED', d10Effect: 'INSUFFICIENT_DATA',
+        dashaEffect: 'INSUFFICIENT_DATA', dashaResolutionStatus: 'NOT_ASSESSED',
+        dashaDirection: 'UNAVAILABLE', timingStatus: 'UNKNOWN',
+        transitDirection: 'SUPPORT', currentPressure: 'NONE',
+        evidenceIdCount: 18, expressionCount: 0,
+        strongestExpressionCount: 0, challengedExpressionCount: 0,
+        confidenceReasonCodes: C11_CONFIDENCE_REASONS
+      },
+      c9: {
+        resolutionStatus: 'NOT_ASSESSED', overallEffect: null,
+        overallDirection: 'UNAVAILABLE', overallStrength: 'UNDETERMINED',
+        dominantLevel: 'NONE', governingLevel: 'MD', semanticStatus: 'UNAVAILABLE',
+        diagnosticCodes: Object.freeze([
+          C9_DIAGNOSTIC_BASE,
+          'DASHA_HIERARCHY_CHALLENGING_MD_AD_DOES_NOT_ACTIVATE',
+          C9_PARTIAL,
+          C9_REQUIRED_UNAVAILABLE
+        ]),
+        levels: Object.freeze({
+          md: level('MERCURY', 'PRIMARY_DRIVER', 'CHALLENGES', 'CHALLENGE', 'VERY_WEAK', 'FULL', 'UNAVAILABLE',
+            'DASHA:V1:MAHADASHA:MERCURY:2023-04-04T13:13:03.349Z:2040-04-03T19:13:03.349Z'),
+          ad: level('SATURN', 'MODIFIER', 'DOES_NOT_ACTIVATE', 'NEUTRAL', 'MODERATE', 'FULL', 'UNAVAILABLE',
+            'DASHA:V1:ANTARDASHA:SATURN:2037-07-25T16:04:03.349Z:2040-04-03T19:13:03.349Z'),
+          pd: level('JUPITER', 'REFINEMENT', 'DOES_NOT_ACTIVATE', 'NEUTRAL', 'MODERATE', 'FULL', 'UNAVAILABLE',
+            'DASHA:V1:PRATYANTARDASHA:JUPITER:2039-11-24T17:11:51.349Z:2040-04-03T19:13:03.349Z')
+        })
+      },
+      c10: {
+        availability: 'AVAILABLE', relationship: 'PRESERVES',
+        natalDirection: 'MIXED', natalStrength: 'MIXED',
+        d10Effect: 'INSUFFICIENT_DATA', d10Direction: 'MIXED', d10Strength: 'MODERATE',
+        qualifiedDirection: 'UNDETERMINED', qualifiedStrength: 'UNDETERMINED',
+        natalPromisePreserved: true, expressionQualificationCount: 0, diagnostics: Object.freeze([])
+      },
+      c8: { status: 'INSUFFICIENT_DATA', expressions: Object.freeze([]) },
+      b01: B01_BASELINE,
+      b02: B02_BASELINE,
+      b04: B04_EMPTY_BASELINE,
+      b05: B05_BASELINE,
+      b06: B06_PARTIAL_BASELINE,
+      counts: {
+        canonicalOccurrenceCount: 23,
+        uniqueCanonicalOccurrenceIds: 23,
+        uniqueResolvedCanonicalIdentities: 18,
+        productOccurrenceRowCount: 38,
+        explorerOccurrenceRowCount: 38,
+        technicalStages: Object.freeze({
+          C4_C7: 13, C8: 0, C9: 15, C10: 0, C11: 0,
+          B01: 0, B02: 0, B04: 0, B05: 0, B06: 0, OTHER: 10
+        })
+      },
+      selectors: {
+        viewConclusion: {
+          confidence: 'MEDIUM', confidenceSource: 'C11_SYNTHESIS',
+          headlineSource: 'C11_SYNTHESIS', integratedSynthesisAvailable: true,
+          primaryEvidenceCount: 5, supportingEvidenceCount: 8, challengingEvidenceCount: 11
+        },
+        insights: {
+          strengthFactorCount: 8, challengeFactorCount: 7,
+          strengthsHasSuppressed: false, challengesHasSuppressed: true,
+          riskAssessment: 'ADVERSE_EVIDENCE_PRESENT', manifestationCount: 0,
+          expressionStatus: 'EXECUTED_NO_CANDIDATES', expressionCandidateCount: 0,
+          d10Relationship: 'PARTIALLY_CONFIRMS',
+          professionStatus: 'INSUFFICIENT_DATA', professionD10Status: 'NOT_PROVIDED',
+          professionRankingStatus: 'UNAVAILABLE', professionCandidateCount: 0,
+          pathwayVerdict: 'NO_MODE_CANDIDATE', pathwayStatus: 'PARTIAL',
+          employmentStatus: 'NOT_IDENTIFIED', independentStatus: 'NOT_IDENTIFIED',
+          dashaStatus: 'AVAILABLE', dashaCurrentActivation: 'UNKNOWN', dashaCurrentPressure: 'NONE',
+          dashaPeriods: Object.freeze([
+            Object.freeze({ level: 'MD', planet: 'MERCURY', direction: 'CHALLENGE', effect: 'CHALLENGES', conditionAssessment: 'FULL' }),
+            Object.freeze({ level: 'AD', planet: 'SATURN', direction: 'NEUTRAL', effect: 'DOES_NOT_ACTIVATE', conditionAssessment: 'FULL' }),
+            Object.freeze({ level: 'PD', planet: 'JUPITER', direction: 'NEUTRAL', effect: 'DOES_NOT_ACTIVATE', conditionAssessment: 'FULL' })
+          ]),
+          transitPresent: true, transitStatus: 'AVAILABLE', transitEffect: 'NO_MATERIAL_TRIGGER',
+          timingAxisStatus: 'AVAILABLE', timingCandidateWindowCount: 1,
+          eventTimelineStatus: 'PARTIAL', eventTimelineWindowCount: 0,
+          eventTimelineState: 'SUPPRESSED', suppressionDiagnosticCount: 4,
+          p4Limitations: P4_LIMITATIONS_FULL
+        },
+        report: {
+          finalStatus: 'MIXED', finalDirection: 'MIXED', finalStrength: 'MIXED', confidence: 'MEDIUM',
+          promiseStrength: 'MIXED',
+          professionStatus: 'UNAVAILABLE', professionFamilyCount: 0,
+          pathwayVerdict: 'NO_MODE_CANDIDATE', pathwayStatus: 'PARTIAL',
+          periodStatus: 'AVAILABLE', periodHierarchyStatus: 'UNKNOWN', periodItemCount: 3,
+          supportingFactorCount: 8, challengingFactorCount: 11,
+          eventStatus: 'PARTIAL', eventWindowCount: 0,
+          limitationKeys: Object.freeze(['professionIncomplete', 'eventUnavailable'])
+        }
+      }
+    }
+  }),
+
+  'existing-chart-b': Object.freeze({
+    registryVersion: CAREER_BASELINE_REGISTRY_VERSION,
+    fixtureId: 'existing-chart-b',
+    asOf: '2026-01-01T00:00:00.000Z',
+    producers: ALL_PRODUCERS_PRESENT,
+    baseline: {
+      productStatus: 'READY',
+      c11: {
+        finalStatus: 'MIXED', finalDirection: 'MIXED', finalStrength: 'MIXED',
+        confidence: 'MEDIUM', confidenceCoverage: 'PARTIAL',
+        natalDirection: 'MIXED', natalStrength: 'MODERATE',
+        expressionStatus: 'UNAVAILABLE',
+        d10Direction: 'SUPPORT', d10Effect: 'QUALIFIES',
+        dashaEffect: 'INSUFFICIENT_DATA', dashaResolutionStatus: 'NOT_ASSESSED',
+        dashaDirection: 'UNAVAILABLE', timingStatus: 'UNKNOWN',
+        transitDirection: 'SUPPORT', currentPressure: 'NONE',
+        evidenceIdCount: 15, expressionCount: 0,
+        strongestExpressionCount: 0, challengedExpressionCount: 0,
+        confidenceReasonCodes: C11_CONFIDENCE_REASONS
+      },
+      c9: {
+        resolutionStatus: 'NOT_ASSESSED', overallEffect: null,
+        overallDirection: 'UNAVAILABLE', overallStrength: 'UNDETERMINED',
+        dominantLevel: 'NONE', governingLevel: 'MD', semanticStatus: 'UNAVAILABLE',
+        diagnosticCodes: Object.freeze([
+          C9_DIAGNOSTIC_BASE,
+          'DASHA_HIERARCHY_NON_ACTIVATING_MD_AD_CHALLENGES_NOT_APPROVED',
+          C9_PARTIAL,
+          C9_REQUIRED_UNAVAILABLE
+        ]),
+        levels: Object.freeze({
+          md: level('RAHU', 'PRIMARY_DRIVER', 'DOES_NOT_ACTIVATE', 'NEUTRAL', 'MODERATE', 'FULL', 'UNAVAILABLE',
+            'DASHA:V1:MAHADASHA:RAHU:2011-07-27T05:52:15.352Z:2029-07-26T17:52:15.352Z'),
+          ad: level('VENUS', 'MODIFIER', 'CHALLENGES', 'CHALLENGE', 'VERY_WEAK', 'FULL', 'UNAVAILABLE',
+            'DASHA:V1:ANTARDASHA:VENUS:2023-02-12T21:10:15.352Z:2026-02-12T15:10:15.352Z'),
+          pd: level('KETU', 'REFINEMENT', 'DOES_NOT_ACTIVATE', 'NEUTRAL', 'MODERATE', 'FULL', 'UNAVAILABLE',
+            'DASHA:V1:PRATYANTARDASHA:KETU:2025-12-10T17:07:15.352Z:2026-02-12T15:10:15.352Z')
+        })
+      },
+      c10: {
+        availability: 'AVAILABLE', relationship: 'QUALIFIES',
+        natalDirection: 'MIXED', natalStrength: 'MODERATE',
+        d10Effect: 'QUALIFIES', d10Direction: 'SUPPORT', d10Strength: 'WEAK',
+        qualifiedDirection: 'SUPPORT', qualifiedStrength: 'WEAK',
+        natalPromisePreserved: true, expressionQualificationCount: 0, diagnostics: Object.freeze([])
+      },
+      c8: { status: 'INSUFFICIENT_DATA', expressions: Object.freeze([]) },
+      b01: B01_BASELINE,
+      b02: B02_BASELINE,
+      b04: B04_EMPTY_BASELINE,
+      b05: B05_BASELINE,
+      b06: B06_PARTIAL_BASELINE,
+      counts: {
+        canonicalOccurrenceCount: 17,
+        uniqueCanonicalOccurrenceIds: 17,
+        uniqueResolvedCanonicalIdentities: 15,
+        productOccurrenceRowCount: 32,
+        explorerOccurrenceRowCount: 32,
+        technicalStages: Object.freeze({
+          C4_C7: 10, C8: 0, C9: 15, C10: 0, C11: 0,
+          B01: 0, B02: 0, B04: 0, B05: 0, B06: 0, OTHER: 7
+        })
+      },
+      selectors: {
+        viewConclusion: {
+          confidence: 'MEDIUM', confidenceSource: 'C11_SYNTHESIS',
+          headlineSource: 'C11_SYNTHESIS', integratedSynthesisAvailable: true,
+          primaryEvidenceCount: 4, supportingEvidenceCount: 10, challengingEvidenceCount: 7
+        },
+        insights: {
+          strengthFactorCount: 6, challengeFactorCount: 6,
+          strengthsHasSuppressed: true, challengesHasSuppressed: true,
+          riskAssessment: 'ADVERSE_EVIDENCE_PRESENT', manifestationCount: 0,
+          expressionStatus: 'EXECUTED_NO_CANDIDATES', expressionCandidateCount: 0,
+          d10Relationship: 'PARTIALLY_CONFIRMS',
+          professionStatus: 'INSUFFICIENT_DATA', professionD10Status: 'NOT_PROVIDED',
+          professionRankingStatus: 'UNAVAILABLE', professionCandidateCount: 0,
+          pathwayVerdict: 'NO_MODE_CANDIDATE', pathwayStatus: 'PARTIAL',
+          employmentStatus: 'NOT_IDENTIFIED', independentStatus: 'NOT_IDENTIFIED',
+          dashaStatus: 'AVAILABLE', dashaCurrentActivation: 'UNKNOWN', dashaCurrentPressure: 'NONE',
+          dashaPeriods: Object.freeze([
+            Object.freeze({ level: 'MD', planet: 'RAHU', direction: 'NEUTRAL', effect: 'DOES_NOT_ACTIVATE', conditionAssessment: 'FULL' }),
+            Object.freeze({ level: 'AD', planet: 'VENUS', direction: 'CHALLENGE', effect: 'CHALLENGES', conditionAssessment: 'FULL' }),
+            Object.freeze({ level: 'PD', planet: 'KETU', direction: 'NEUTRAL', effect: 'DOES_NOT_ACTIVATE', conditionAssessment: 'FULL' })
+          ]),
+          transitPresent: true, transitStatus: 'AVAILABLE', transitEffect: 'NO_MATERIAL_TRIGGER',
+          timingAxisStatus: 'AVAILABLE', timingCandidateWindowCount: 1,
+          eventTimelineStatus: 'PARTIAL', eventTimelineWindowCount: 0,
+          eventTimelineState: 'SUPPRESSED', suppressionDiagnosticCount: 5,
+          p4Limitations: P4_LIMITATIONS_NO_D10
+        },
+        report: {
+          finalStatus: 'MIXED', finalDirection: 'MIXED', finalStrength: 'MIXED', confidence: 'MEDIUM',
+          promiseStrength: 'MODERATE',
+          professionStatus: 'UNAVAILABLE', professionFamilyCount: 0,
+          pathwayVerdict: 'NO_MODE_CANDIDATE', pathwayStatus: 'PARTIAL',
+          periodStatus: 'AVAILABLE', periodHierarchyStatus: 'UNKNOWN', periodItemCount: 3,
+          supportingFactorCount: 10, challengingFactorCount: 7,
+          eventStatus: 'PARTIAL', eventWindowCount: 0,
+          limitationKeys: Object.freeze(['professionIncomplete', 'eventUnavailable'])
+        }
+      }
+    }
+  }),
+
+  'existing-chart-c': Object.freeze({
+    registryVersion: CAREER_BASELINE_REGISTRY_VERSION,
+    fixtureId: 'existing-chart-c',
+    asOf: '2026-01-01T00:00:00.000Z',
+    producers: ALL_PRODUCERS_PRESENT,
+    baseline: {
+      productStatus: 'PARTIAL',
+      c11: {
+        finalStatus: 'MIXED', finalDirection: 'MIXED', finalStrength: 'MIXED',
+        confidence: 'MEDIUM', confidenceCoverage: 'PARTIAL',
+        natalDirection: 'MIXED', natalStrength: 'STRONG',
+        expressionStatus: 'UNAVAILABLE',
+        d10Direction: 'CHALLENGE', d10Effect: 'WEAKENS',
+        dashaEffect: 'INSUFFICIENT_DATA', dashaResolutionStatus: 'NOT_ASSESSED',
+        dashaDirection: 'UNAVAILABLE', timingStatus: 'UNKNOWN',
+        transitDirection: 'SUPPORT', currentPressure: 'LOW',
+        evidenceIdCount: 20, expressionCount: 4,
+        strongestExpressionCount: 0, challengedExpressionCount: 0,
+        confidenceReasonCodes: C11_CONFIDENCE_REASONS
+      },
+      c9: {
+        resolutionStatus: 'NOT_ASSESSED', overallEffect: null,
+        overallDirection: 'UNAVAILABLE', overallStrength: 'UNDETERMINED',
+        dominantLevel: 'NONE', governingLevel: 'MD', semanticStatus: 'UNAVAILABLE',
+        diagnosticCodes: Object.freeze([
+          C9_DIAGNOSTIC_BASE,
+          'DASHA_HIERARCHY_COMBINATION_NOT_ASSESSED',
+          C9_PARTIAL
+        ]),
+        levels: Object.freeze({
+          md: level('JUPITER', 'PRIMARY_DRIVER', 'ACTIVATES', 'SUPPORT', 'STRONG', 'FULL', 'EXECUTED',
+            'DASHA:V1:MAHADASHA:JUPITER:2021-07-23T23:45:01.237Z:2037-07-23T23:45:01.237Z'),
+          ad: level('SATURN', 'MODIFIER', 'DOES_NOT_ACTIVATE', 'NEUTRAL', 'MODERATE', 'PARTIAL', 'EXECUTED',
+            'DASHA:V1:ANTARDASHA:SATURN:2023-09-11T04:33:01.237Z:2026-03-24T11:45:01.237Z'),
+          pd: level('JUPITER', 'REFINEMENT', 'ACTIVATES', 'SUPPORT', 'STRONG', 'FULL', 'EXECUTED',
+            'DASHA:V1:PRATYANTARDASHA:JUPITER:2025-11-21T02:47:25.237Z:2026-03-24T11:45:01.237Z')
+        })
+      },
+      c10: {
+        availability: 'AVAILABLE', relationship: 'MODIFIES',
+        natalDirection: 'MIXED', natalStrength: 'STRONG',
+        d10Effect: 'WEAKENS', d10Direction: 'CHALLENGE', d10Strength: 'VERY_WEAK',
+        qualifiedDirection: 'CHALLENGE', qualifiedStrength: 'VERY_WEAK',
+        natalPromisePreserved: true, expressionQualificationCount: 4, diagnostics: Object.freeze([])
+      },
+      c8: {
+        status: 'COMPLETE',
+        expressions: Object.freeze([
+          Object.freeze({ expressionType: 'CRISIS_MANAGEMENT_WORK', qualificationStatus: 'CANDIDATE' }),
+          Object.freeze({ expressionType: 'ISOLATED_WORK_EXPRESSION', qualificationStatus: 'CANDIDATE' }),
+          Object.freeze({ expressionType: 'RESEARCH_WORK', qualificationStatus: 'CANDIDATE' }),
+          Object.freeze({ expressionType: 'SERVICE_WORK', qualificationStatus: 'CANDIDATE' })
+        ])
+      },
+      b01: B01_BASELINE,
+      b02: B02_BASELINE,
+      b04: {
+        status: 'PARTIAL',
+        diagnostics: Object.freeze(['PROFESSION_RANKING_REJECTED_BY_D1_GATE']),
+        stageCounts: Object.freeze({
+          inputExpressions: 4,
+          matchedRules: 4,
+          generatedCandidates: 4,
+          d10QualifiedCandidates: 4,
+          d10RemovedCandidates: 0,
+          rankingEligibleCandidates: 4,
+          rankedCandidates: 0
+        }),
+        candidates: Object.freeze([
+          Object.freeze({ domain: 'INSTITUTIONAL', family: 'GOVERNMENT_ADMINISTRATION', d10Status: 'UNAVAILABLE', basis: 'EXPRESSION', ruleId: 'RULE_PROFESSION_ISOLATED' }),
+          Object.freeze({ domain: 'RESEARCH', family: 'ANALYTICAL_RESEARCH', d10Status: 'UNAVAILABLE', basis: 'EXPRESSION', ruleId: 'RULE_PROFESSION_RESEARCH' }),
+          Object.freeze({ domain: 'SERVICE', family: 'PUBLIC_SERVICE', d10Status: 'UNAVAILABLE', basis: 'EXPRESSION', ruleId: 'RULE_PROFESSION_CRISIS_MANAGEMENT' }),
+          Object.freeze({ domain: 'SERVICE', family: 'PUBLIC_SERVICE', d10Status: 'UNAVAILABLE', basis: 'EXPRESSION', ruleId: 'RULE_PROFESSION_SERVICE' })
+        ]),
+        mappedTypes: Object.freeze(['CRISIS_MANAGEMENT_WORK', 'ISOLATED_WORK_EXPRESSION', 'RESEARCH_WORK', 'SERVICE_WORK']),
+        unresolvedExpressionTypes: Object.freeze([]),
+        missingInputs: Object.freeze([]),
+        ranking: Object.freeze({
+          policyVersion: 'B04-PROFESSION-RANKING-v1',
+          status: 'UNAVAILABLE',
+          rankedCandidateCount: 0,
+          diagnostics: Object.freeze(['D1_NATAL_PROMISE_MIXED_CONTESTED'])
+        })
+      },
+      b05: B05_BASELINE,
+      b06: Object.freeze({
+        status: 'UNAVAILABLE',
+        eventCandidateCount: 0,
+        genericWindowCount: 0,
+        observedOutcomeReportIdCount: 0,
+        allTaxonomyReleaseDisabled: true,
+        guaranteedEventsAvailable: false,
+        diagnostics: Object.freeze([
+          'EVENT_SPECIFIC_TAXONOMY_NOT_VALIDATED',
+          'NO_NATAL_LINKED_GENERIC_WINDOWS_AVAILABLE',
+          'NO_P2_09B_SOURCE_WINDOWS_AVAILABLE'
+        ])
+      }),
+      counts: {
+        canonicalOccurrenceCount: 27,
+        uniqueCanonicalOccurrenceIds: 27,
+        uniqueResolvedCanonicalIdentities: 24,
+        productOccurrenceRowCount: 42,
+        explorerOccurrenceRowCount: 42,
+        technicalStages: Object.freeze({
+          C4_C7: 15, C8: 0, C9: 15, C10: 0, C11: 0,
+          B01: 0, B02: 0, B04: 0, B05: 0, B06: 0, OTHER: 12
+        })
+      },
+      selectors: {
+        viewConclusion: {
+          confidence: 'MEDIUM', confidenceSource: 'C11_SYNTHESIS',
+          headlineSource: 'C11_SYNTHESIS', integratedSynthesisAvailable: true,
+          primaryEvidenceCount: 4, supportingEvidenceCount: 15, challengingEvidenceCount: 9
+        },
+        insights: {
+          strengthFactorCount: 12, challengeFactorCount: 5,
+          strengthsHasSuppressed: true, challengesHasSuppressed: true,
+          riskAssessment: 'ADVERSE_EVIDENCE_PRESENT', manifestationCount: 0,
+          expressionStatus: 'AVAILABLE', expressionCandidateCount: 4,
+          d10Relationship: 'MODIFIES',
+          professionStatus: 'PARTIAL', professionD10Status: 'UNAVAILABLE',
+          professionRankingStatus: 'UNAVAILABLE', professionCandidateCount: 4,
+          pathwayVerdict: 'NO_MODE_CANDIDATE', pathwayStatus: 'PARTIAL',
+          employmentStatus: 'NOT_IDENTIFIED', independentStatus: 'NOT_IDENTIFIED',
+          dashaStatus: 'AVAILABLE', dashaCurrentActivation: 'UNKNOWN', dashaCurrentPressure: 'LOW',
+          dashaPeriods: Object.freeze([
+            Object.freeze({ level: 'MD', planet: 'JUPITER', direction: 'SUPPORT', effect: 'ACTIVATES', conditionAssessment: 'FULL' }),
+            Object.freeze({ level: 'AD', planet: 'SATURN', direction: 'NEUTRAL', effect: 'DOES_NOT_ACTIVATE', conditionAssessment: 'PARTIAL' }),
+            Object.freeze({ level: 'PD', planet: 'JUPITER', direction: 'SUPPORT', effect: 'ACTIVATES', conditionAssessment: 'FULL' })
+          ]),
+          transitPresent: true, transitStatus: 'AVAILABLE', transitEffect: 'NO_MATERIAL_TRIGGER',
+          timingAxisStatus: 'AVAILABLE', timingCandidateWindowCount: 2,
+          eventTimelineStatus: 'UNAVAILABLE', eventTimelineWindowCount: 0,
+          eventTimelineState: 'UNAVAILABLE', suppressionDiagnosticCount: 7,
+          p4Limitations: P4_LIMITATIONS_FULL
+        },
+        report: {
+          finalStatus: 'MIXED', finalDirection: 'MIXED', finalStrength: 'MIXED', confidence: 'MEDIUM',
+          promiseStrength: 'STRONG',
+          professionStatus: 'UNAVAILABLE', professionFamilyCount: 4,
+          pathwayVerdict: 'NO_MODE_CANDIDATE', pathwayStatus: 'PARTIAL',
+          periodStatus: 'AVAILABLE', periodHierarchyStatus: 'UNKNOWN', periodItemCount: 3,
+          supportingFactorCount: 15, challengingFactorCount: 9,
+          eventStatus: 'UNAVAILABLE', eventWindowCount: 0,
+          limitationKeys: Object.freeze(['professionIncomplete', 'eventUnavailable', 'sourceWarning'])
+        }
+      }
+    }
+  })
+});
+
+export function getCareerBaselineExpectation(fixtureId: string): CareerBaselineExpectation {
+  const expectation = CAREER_BASELINE_EXPECTATIONS[fixtureId];
+  if (!expectation) {
+    throw new Error(`CAREER-FIX-01 baseline: no registry entry for fixture '${fixtureId}'`);
+  }
+  return expectation;
+}
