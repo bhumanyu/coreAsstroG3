@@ -87,11 +87,18 @@ describe('Career Profession Engine (P2-10A)', () => {
       expect(result.candidates[0].evidenceOccurrenceIds).toEqual(['EVID1']);
       expect(result.stageCounts).toEqual({
         inputExpressions: 1,
+        examinedExpressions: 1,
         matchedRules: 1,
         generatedCandidates: 1,
-        d10QualifiedCandidates: 1,
+        d10ProcessedCandidates: 1,
+        retainedCandidates: 1,
+        deduplicatedCandidates: 0,
+        uniqueCandidateFamilies: 1,
+        d10QualifiedCandidates: 0,
         d10RemovedCandidates: 0,
         rankingEligibleCandidates: 1,
+        promotedCandidates: 0,
+        rankedUniqueFamilies: 0,
         rankedCandidates: 0
       });
     });
@@ -2199,6 +2206,8 @@ describe('B04 producer-side ranking eligibility invariant (CAREER-INSIGHTS-REDES
     expect(ineligible.some(candidate => candidate.linkageCoverage === 'PARTIAL')).toBe(true);
     expect(ineligible.some(candidate => candidate.evidenceResolution === 'PARTIAL')).toBe(true);
     expect(result.stageCounts?.rankingEligibleCandidates).toBe(4);
+    expect(result.stageCounts?.promotedCandidates).toBe(4);
+    expect(result.stageCounts?.rankedUniqueFamilies).toBe(2);
 
     const ranked = result.ranking?.rankedCandidates ?? [];
     expect(ranked).toHaveLength(2);
@@ -2497,6 +2506,7 @@ describe('B04 profession ranking integration and D1/D10 boundaries', () => {
 
     expect(result.candidates).toHaveLength(1);
     expect(result.candidates[0].d10Status).toBe('QUALIFIED');
+    expect(result.stageCounts).toMatchObject({ d10ProcessedCandidates: 1, retainedCandidates: 1, d10QualifiedCandidates: 1 });
     expect(result.candidates[0].d10Qualification?.evidenceOccurrenceIds).toEqual(['occurrence:d10:authority']);
     expect(result.candidates[0].d10Qualification?.rootIdentityKeys).toEqual(['identity:d1:career:authority']);
     expect(result.ranking!.rankedCandidates).toHaveLength(1);
@@ -2524,4 +2534,50 @@ describe('B04 profession ranking integration and D1/D10 boundaries', () => {
     expect(result.ranking!.rankedCandidates).toEqual([]);
     expect(result.ranking!.diagnostics).toContain('D1_NATAL_PROMISE_NOT_ESTABLISHED');
   });
+});
+
+describe('CAREER-FIX-04 withholding sector overreach and reconciling counts', () => {
+  it.each([
+    ['SERVICE_WORK', 'SERVICE_EMPLOYMENT'],
+    ['CRISIS_MANAGEMENT_WORK', 'CRISIS_MANAGEMENT'],
+    ['ISOLATED_WORK_EXPRESSION', 'ISOLATED_ENVIRONMENT'],
+    ['INSTITUTIONAL_WORK_EXPRESSION', 'INSTITUTIONAL_WORK']
+  ] as const)('preserves %s as an unmapped expression rather than a public-sector family', (type, mechanismType) => {
+    const mechanism = createMockMechanismCandidate(mechanismType, 'PATTERN_1');
+    const expression = createMockExpressionCandidate(type, 'PATTERN_1', [mechanism.candidateId]);
+    const analysis = createMockExpressionAnalysisResult([expression]);
+    const result = buildCareerProfessionAnalysis({
+      expressions: analysis, mechanisms: [mechanism], natalPromiseDirection: 'SUPPORT',
+      domainEvidence: [createDomainEvidence({ id: 'EVID1', sourceType: 'STRUCTURAL' })]
+    });
+    expect(result.candidates).toEqual([]);
+    expect(result.unresolvedExpressionTypes).toContain(type);
+    expect(result.diagnostics).toContain('PROFESSION_SECTOR_MAPPING_WITHHELD');
+    expect(result.stageCounts?.examinedExpressions).toBe(1);
+    expect(result.stageCounts?.generatedCandidates).toBe(0);
+    expect(analysis.expressions).toEqual([expression]);
+  });
+
+  it.each(['SUPPORT', 'CONDITIONAL', 'MIXED', 'UNAVAILABLE'] as const)(
+    'distinguishes D10 retention, candidate eligibility and global promotion for %s', natalPromiseDirection => {
+      const mechanism = createMockMechanismCandidate('AUTHORITY', 'PATTERN_1');
+      const expression = createMockExpressionCandidate('AUTHORITY_EXPRESSION', 'PATTERN_1', [mechanism.candidateId]);
+      const result = buildCareerProfessionAnalysis({
+        expressions: createMockExpressionAnalysisResult([expression]), mechanisms: [mechanism],
+        domainEvidence: [createDomainEvidence({ id: 'EVID1', sourceType: 'STRUCTURAL' })],
+        natalPromiseDirection
+      });
+      const promoted = natalPromiseDirection === 'SUPPORT' || natalPromiseDirection === 'CONDITIONAL';
+      expect(result.stageCounts).toMatchObject({
+        generatedCandidates: 1, d10ProcessedCandidates: 1, retainedCandidates: 1,
+        d10QualifiedCandidates: 0, rankingEligibleCandidates: 1,
+        promotedCandidates: promoted ? 1 : 0, rankedUniqueFamilies: promoted ? 1 : 0
+      });
+      expect(result.candidates[0].d10Status).toBe('NOT_PROVIDED');
+      expect(result.candidates[0].rankingAssessment).toMatchObject({ eligible: true, promoted });
+      if (natalPromiseDirection === 'MIXED') {
+        expect(result.candidates[0].rankingAssessment?.reasons).toContain('D1_NATAL_PROMISE_MIXED_CONTESTED');
+      }
+    }
+  );
 });

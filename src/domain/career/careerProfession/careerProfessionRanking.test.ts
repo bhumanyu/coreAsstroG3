@@ -26,6 +26,7 @@ function candidate(params: {
     expressionTypes: ['RESEARCH_WORK'],
     mechanismTypes: ['RESEARCH'],
     patternIds: ['PATTERN_1'],
+    linkageCoverage: 'FULL',
     d10Status,
     ...(params.d10Direction ? {
       d10Qualification: {
@@ -283,12 +284,14 @@ describe('B04 deterministic profession-family ranking', () => {
       id: 'candidate-d10-challenge',
       domain: 'TECHNOLOGY',
       family: 'TECHNICAL_LEADERSHIP',
+      occurrenceIds: ['occ-d1-challenge'],
       d10Status: 'CONFLICTED',
       d10Direction: 'CHALLENGE',
       d10OccurrenceIds: ['d10-challenge-occ']
     });
     const result = buildCareerProfessionRanking({
       candidates: [item],
+      domainEvidence: [evidence({id: 'occ-d1-challenge', identityKey: 'identity-d1-challenge'})],
       natalPromiseDirection: 'SUPPORT'
     });
 
@@ -363,10 +366,12 @@ describe('B04 deterministic profession-family ranking', () => {
     const item = candidate({
       id: 'candidate-broad-technology',
       domain: 'TECHNOLOGY',
-      family: 'TECHNICAL_LEADERSHIP'
+      family: 'TECHNICAL_LEADERSHIP',
+      occurrenceIds: ['occ-broad']
     });
     const result = buildCareerProfessionRanking({
       candidates: [item],
+      domainEvidence: [evidence({id: 'occ-broad', identityKey: 'identity-broad'})],
       natalPromiseDirection: 'SUPPORT'
     });
     const ranked = result.rankedCandidates[0];
@@ -378,4 +383,27 @@ describe('B04 deterministic profession-family ranking', () => {
     expect(ranked).not.toHaveProperty('jobTitle');
   });
 
+});
+describe('CAREER-FIX-04 ranking entry and deterministic accounting', () => {
+  it('does not rank rule-only candidates even with an established global promise', () => {
+    const item = candidate({ id: 'rule-only', domain: 'RESEARCH', family: 'ANALYTICAL_RESEARCH' });
+    const result = buildCareerProfessionRanking({ candidates: [item], natalPromiseDirection: 'SUPPORT' });
+    expect(result.rankedCandidates).toEqual([]);
+    expect(result.diagnostics).toContain('NO_PROFESSION_RANKING_ELIGIBLE_CANDIDATES');
+  });
+
+  it('does not count the same D10 proof twice when its occurrence order changes', () => {
+    const first = candidate({ id: 'a', domain: 'RESEARCH', family: 'ANALYTICAL_RESEARCH',
+      occurrenceIds: ['occ'], d10Status: 'QUALIFIED', d10Direction: 'SUPPORT', d10OccurrenceIds: ['d1', 'd2'] });
+    const second = candidate({ id: 'b', domain: 'RESEARCH', family: 'ANALYTICAL_RESEARCH',
+      occurrenceIds: ['occ'], d10Status: 'QUALIFIED', d10Direction: 'SUPPORT', d10OccurrenceIds: ['d2', 'd1'] });
+    const domainEvidence = [evidence({ id: 'occ', identityKey: 'identity' })];
+    const run = (candidates: CareerProfessionCandidate[]) => buildCareerProfessionRanking({
+      candidates, domainEvidence, natalPromiseDirection: 'SUPPORT'
+    });
+    const ranking = run([first, second]);
+    expect(ranking.rankedCandidates[0].scoreContributions.filter(item => item.referenceType === 'D10_QUALIFICATION')).toHaveLength(1);
+    expect(ranking.rankedCandidates[0].scoreContributions.filter(item => item.referenceType === 'DOMAIN_EVIDENCE')).toHaveLength(1);
+    expect(run([second, first])).toEqual(ranking);
+  });
 });

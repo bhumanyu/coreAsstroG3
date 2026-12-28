@@ -254,6 +254,7 @@ export interface CareerConclusionViewModel {
 }
 
 export interface CareerProfessionCandidateViewModel {
+  readonly rankingAssessment?: CareerProfessionAnalysis['candidates'][number]['rankingAssessment'];
   readonly candidateId: string;
   readonly domain: string;
   readonly family: string;
@@ -673,6 +674,7 @@ export function selectCareerViewModel(
       domain: c.domain,
       family: c.family,
       basis: c.basis,
+      ...(c.rankingAssessment ? { rankingAssessment: c.rankingAssessment } : {}),
       expressionTypes: c.expressionTypes,
       mechanismTypes: c.mechanismTypes,
       patternIds: c.patternIds,

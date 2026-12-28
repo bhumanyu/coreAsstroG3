@@ -1309,6 +1309,7 @@ function mapCareer(
         domain: c.domain,
         family: c.family,
         basis: c.basis,
+        ...(c.rankingAssessment ? { rankingAssessment: c.rankingAssessment } : {}),
         expressionTypes: c.expressionTypes,
         mechanismTypes: c.mechanismTypes,
         patternIds: c.patternIds,

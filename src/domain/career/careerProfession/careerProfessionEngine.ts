@@ -33,9 +33,9 @@ import type {
 } from './careerProfessionTypes';
 import type { CareerProfessionRule } from './careerProfessionRules';
 import { resolveCareerD10ModeFromExpressionType } from '../careerD10ModeMapping';
-import { buildCareerProfessionRanking } from './careerProfessionRanking';
+import { buildCareerProfessionRanking, getProfessionRankingBlockers } from './careerProfessionRanking';
 
-import { CAREER_PROFESSION_RULES } from './careerProfessionRules';
+import { CAREER_PROFESSION_RULES, WITHHELD_PROFESSION_SECTOR_RULES } from './careerProfessionRules';
 import {
   createProfessionCandidateId,
   createProfessionEvidenceId,
@@ -87,7 +87,8 @@ export function buildCareerProfessionAnalysis(
   const { expressions, mechanisms, career10HFoundation, career10LFoundation, careerD10CanonicalAnalysis, domainEvidence } = input;
 
   // Build index maps for pattern-scoped resolution
-  const expressionsByPattern = indexExpressionsByPattern(expressions.expressions.filter(isConsumableCareerExpression));
+  const examinedExpressions = expressions.expressions.filter(isConsumableCareerExpression);
+  const expressionsByPattern = indexExpressionsByPattern(examinedExpressions);
   const mechanismsByPattern = indexMechanismsByPattern(mechanisms);
 
   // Collect all pattern IDs from expressions and mechanisms
@@ -142,7 +143,8 @@ export function buildCareerProfessionAnalysis(
   }
 
   // Apply D10 qualification to existing candidates only
-  const d10QualifiedCandidates = applyD10Qualification(candidates, careerD10CanonicalAnalysis);
+  const d10Inputs = canonicalSortProfessionCandidates(deduplicateProfessionCandidates(candidates));
+  const retainedCandidates = applyD10Qualification(d10Inputs, careerD10CanonicalAnalysis);
 
   // Compute unresolved expression types
   const allExpressionTypes = new Set<CareerExpressionType>();
@@ -172,32 +174,36 @@ export function buildCareerProfessionAnalysis(
   }
 
   // Build provenance from emitted candidates' evidence only
-  const provenance = buildProvenance(d10QualifiedCandidates);
-  const rankingInputCandidates = d10QualifiedCandidates.filter(
-    candidate =>
-      candidate.linkageCoverage === 'FULL' &&
-      candidate.evidenceResolution === 'RESOLVED'
-  );
+  const provenance = buildProvenance(retainedCandidates);
+  const evidenceIds = new Set((domainEvidence ?? []).map(item => item.id));
+  const blockersById = new Map(retainedCandidates.map(candidate => [candidate.candidateId, getProfessionRankingBlockers(candidate, evidenceIds)]));
+  const rankingInputCandidates = retainedCandidates.filter(candidate => blockersById.get(candidate.candidateId)!.length === 0);
   const ranking = buildCareerProfessionRanking({
-    candidates: rankingInputCandidates,
+    candidates: retainedCandidates,
     domainEvidence,
     natalPromiseDirection: input.natalPromiseDirection
   });
 
-  const d10RemovedCandidateCount = candidates.length - d10QualifiedCandidates.length;
-  const allCandidatesRemovedByD10 = candidates.length > 0 && d10QualifiedCandidates.length === 0;
-  const status = resolveCareerProfessionAnalysisStatus({
+  const d10RemovedCandidateCount = d10Inputs.length - retainedCandidates.length;
+  const allCandidatesRemovedByD10 = candidates.length > 0 && retainedCandidates.length === 0;
+  const sectorMappingWithheld = examinedExpressions.some(expression => WITHHELD_PROFESSION_SECTOR_RULES.some(rule =>
+    rule.requiredExpressionTypes?.includes(expression.expressionType)));
+  const baseStatus = resolveCareerProfessionAnalysisStatus({
     generatedCandidateCount: candidates.length,
-    d10QualifiedCandidateCount: d10QualifiedCandidates.length,
+    d10QualifiedCandidateCount: retainedCandidates.length,
     missingInputCount: missingInputs.length,
     rankingStatus: ranking.status
   });
 
+  const status = sectorMappingWithheld && baseStatus === 'COMPLETE' ? 'PARTIAL' : baseStatus;
   const diagnostics: CareerProfessionAnalysisDiagnostic[] = [];
-  const zeroEvidenceCandidateCount = d10QualifiedCandidates.filter(
+  if (sectorMappingWithheld) {
+    diagnostics.push('PROFESSION_SECTOR_MAPPING_WITHHELD');
+  }
+  const zeroEvidenceCandidateCount = retainedCandidates.filter(
     candidate => candidate.evidenceOccurrenceIds.length === 0
   ).length;
-  const partialLinkageCandidateCount = d10QualifiedCandidates.filter(
+  const partialLinkageCandidateCount = retainedCandidates.filter(
     candidate => candidate.linkageCoverage === 'PARTIAL'
   ).length;
   if (missingInputs.length > 0) {
@@ -244,9 +250,20 @@ export function buildCareerProfessionAnalysis(
   }
 
   // Sort and deduplicate candidates
-  const sortedCandidates = canonicalSortProfessionCandidates(
-    deduplicateProfessionCandidates(d10QualifiedCandidates)
-  );
+  const promotedIds = new Set(ranking.rankedCandidates.flatMap(item => item.supportingCandidateIds));
+  const sortedCandidates = retainedCandidates.map(candidate => {
+    const blockers = blockersById.get(candidate.candidateId)!;
+    const promoted = promotedIds.has(candidate.candidateId);
+    return Object.freeze({
+      ...candidate,
+      rankingAssessment: Object.freeze({
+        eligible: blockers.length === 0,
+        promoted,
+        reasons: Object.freeze(blockers.length ? [...blockers]
+          : promoted ? [] : [...ranking.diagnostics])
+      })
+    });
+  });
   // Freeze and return
   return freezeProfessionAnalysis({
     candidates: sortedCandidates,
@@ -255,11 +272,18 @@ export function buildCareerProfessionAnalysis(
     diagnostics,
     stageCounts: {
       inputExpressions: expressions.expressions.length,
+      examinedExpressions: examinedExpressions.length,
       matchedRules: matchedRuleCount,
       generatedCandidates: candidates.length,
-      d10QualifiedCandidates: d10QualifiedCandidates.length,
+      d10ProcessedCandidates: d10Inputs.length,
+      retainedCandidates: retainedCandidates.length,
+      deduplicatedCandidates: candidates.length - d10Inputs.length,
+      uniqueCandidateFamilies: new Set(retainedCandidates.map(item => JSON.stringify([item.domain, item.family]))).size,
+      d10QualifiedCandidates: retainedCandidates.filter(item => item.d10Status === 'QUALIFIED').length,
       d10RemovedCandidates: d10RemovedCandidateCount,
       rankingEligibleCandidates: rankingInputCandidates.length,
+      promotedCandidates: promotedIds.size,
+      rankedUniqueFamilies: ranking.rankedCandidates.length,
       rankedCandidates: ranking.rankedCandidates.length
     },
     unresolvedExpressionTypes,
@@ -270,8 +294,9 @@ export function buildCareerProfessionAnalysis(
 }
 
 /**
- * An empty D10-qualified set after candidates were generated is insufficient data:
- * the generation succeeded, but D10 rejected every candidate.
+ * An empty retained set after candidates were generated is insufficient data.
+ * d10QualifiedCandidateCount is the historical parameter name for retained
+ * candidates; actual D10 qualification counts are calculated independently.
  */
 export function resolveCareerProfessionAnalysisStatus(input: {
   readonly generatedCandidateCount: number;

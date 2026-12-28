@@ -346,15 +346,24 @@ export const CAREER_PROFESSION_RULES: Readonly<
   RULE_PROFESSION_COMMUNICATION,
   RULE_PROFESSION_WRITING,
   RULE_PROFESSION_INNOVATION,
-  RULE_PROFESSION_SERVICE,
   RULE_PROFESSION_FINANCIAL,
   RULE_PROFESSION_INSURANCE,
   RULE_PROFESSION_TAXATION,
   RULE_PROFESSION_COMPLIANCE,
-  RULE_PROFESSION_CRISIS_MANAGEMENT,
-  RULE_PROFESSION_INSTITUTIONAL,
-  RULE_PROFESSION_ISOLATED,
   RULE_PROFESSION_FOREIGN,
   RULE_PROFESSION_REMOTE,
   RULE_PROFESSION_ANALYTICAL_SPECIALIZED
+]);
+
+/**
+ * FIX-04 audit: these historical mappings are NOT active rules. Work function
+ * or environment alone does not establish public-sector employment.
+ * Retain their original identifiers for diagnosis and review; do not emit
+ * a substitute family until an approved dedicated mapping exists.
+ */
+export const WITHHELD_PROFESSION_SECTOR_RULES: readonly CareerProfessionRule[] = Object.freeze([
+  RULE_PROFESSION_SERVICE,
+  RULE_PROFESSION_CRISIS_MANAGEMENT,
+  RULE_PROFESSION_INSTITUTIONAL,
+  RULE_PROFESSION_ISOLATED
 ]);

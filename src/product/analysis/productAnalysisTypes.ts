@@ -774,6 +774,7 @@ export interface CareerProductAnalysis {
       readonly domain: string;
       readonly family: string;
       readonly basis: string;
+      readonly rankingAssessment?: CareerProfessionAnalysis['candidates'][number]['rankingAssessment'];
       readonly expressionTypes: readonly string[];
       readonly mechanismTypes: readonly string[];
       readonly patternIds: readonly string[];

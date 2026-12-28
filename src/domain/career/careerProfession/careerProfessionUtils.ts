@@ -195,6 +195,9 @@ export function freezeProfessionCandidate(
 ): CareerProfessionCandidate {
   return Object.freeze({
     ...candidate,
+    ...(candidate.rankingAssessment ? { rankingAssessment: Object.freeze({
+      ...candidate.rankingAssessment, reasons: Object.freeze([...candidate.rankingAssessment.reasons])
+    }) } : {}),
     expressionTypes: Object.freeze([...candidate.expressionTypes]),
     evidenceOccurrenceIds: Object.freeze([...candidate.evidenceOccurrenceIds]),
     unresolvedExpressionEvidenceIds: Object.freeze([...candidate.unresolvedExpressionEvidenceIds]),
