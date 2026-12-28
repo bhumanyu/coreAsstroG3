@@ -55,6 +55,6 @@ describe('CAREER-FIX-03B production acceptance (remote AI disabled)', () => {
       natalPromiseDirection: conclusion.canonicalCareerFinalSynthesis?.natalDirection
     });
     expect(b04.candidates.filter(item => item.basis === 'EXPRESSION')).toEqual([]);
-    expect(b04.stageCounts.inputExpressions).toBe(c8.expressions.length);
+    expect(b04.stageCounts?.inputExpressions).toBe(c8.expressions.length);
   }, 30000);
 });
