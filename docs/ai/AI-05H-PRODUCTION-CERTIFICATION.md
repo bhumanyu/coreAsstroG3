@@ -6,6 +6,9 @@ this document as authority to expose production AI. No live external system is
 provisioned automatically. AI-05G consent is an acknowledgement, not a legal basis.
 Keep application and remote flags off until the corresponding deployment gates pass.
 
+For the final LA-08 workflow use [live production certification](LA-08-LIVE-PRODUCTION-CERTIFICATION.md),
+which binds a strict staging probe to LA-07 audit and records human release review.
+
 ## 1. Responsibility and architecture
 
 | Workstream | Implementation | Evidence required before launch |
@@ -47,7 +50,7 @@ npm.cmd audit
 ```
 
 For manual database validation, stop the local backend, build, and run the migration
-runner from server/. Verify ten ledger rows; never manually alter migration history.
+runner from server/. Verify all eleven ledger rows through 011_activation_audit.sql; never manually alter migration history.
 The current local setup should use NODE_ENV=development and DB_TLS_REQUIRED=false
 for loopback PostgreSQL; do not use those settings on an exposed deployment.
 
@@ -381,7 +384,7 @@ release artifact store. Do not store tokens, raw charts or identity records.
 - [ ] CI server/container and existing release-gate jobs green on exact release SHA.
 - [ ] Dependency/image scan triaged; no unapproved high/critical vulnerabilities.
 - [ ] Security review including XSS, TLS, CSP, secrets, role and tenant isolation.
-- [ ] Fresh install + migration of backup to 010, checksum verification, restore drill.
+- [ ] Fresh install + migration of backup through 011, checksum verification, restore drill.
 - [ ] Real provider contract + privacy + billing approved; one synthetic live call passed.
 - [ ] Real IdP/browser OAuth, scopes, consent, chart expiry and cross-tenant denial passed.
 - [ ] Peak multi-replica writes/reads, RSS, timeouts, outages, shutdown and cost measured.
@@ -390,11 +393,11 @@ release artifact store. Do not store tokens, raw charts or identity records.
 - [ ] Explicit production activation decision separately signed off.
 
 If any gate fails, leave remote off. For rollback first disable remote and drain.
-Migration ledger is exact: binaries before migration 010 will fail readiness
-against a DB with 010. Prefer a forward fix and the current schema; reverting to
+Migration ledger is exact: binaries before migration 011 will fail readiness
+against a DB with 011. Prefer a forward fix and the current schema; reverting to
 an older binary requires an approved compatible DB restore with associated data
 loss/reconciliation risk and outage. Never manually delete ledger rows or edit
-001–010 to make older software pass. Rehearse restoring DB and immutable image
+001–011 to make older software pass. Rehearse restoring DB and immutable image
 in isolated staging before rollout.
 
 Known open evidence: the existing C11 diagnostic reports four unreferenced

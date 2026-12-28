@@ -69,3 +69,11 @@ Migration 011 records selected provider identity on future explanation reservati
 Use [the LA-07 audit guide](../docs/ai/LA-07-AUDIT-RECONCILIATION.md) for a dedicated
 read-only audit login, request-level checks and principal UTC-day reconciliation.
 No provider calls or automatic retries are performed by the audit CLI.
+
+### LA-08 live production certification
+
+Follow [the release-evidence runbook](../docs/ai/LA-08-LIVE-PRODUCTION-CERTIFICATION.md)
+for the HTTPS staging probe, LA-07 audit correlation, evidence-file review and
+controlled rollout. The live step is explicitly billable and never runs in CI.
+The review command does not deploy or activate production. No migration after
+011 is required.
