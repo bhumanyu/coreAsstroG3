@@ -14,14 +14,17 @@ import {
 } from './careerExpressionSourceIntegrity';
 import { buildCareerExpressionIntelligence } from './careerExpressionIntelligence';
 import {
-  CAREER_EXPRESSION_QUALIFICATION_RULES,
-  type CareerExpressionQualificationRuleContract
+  CAREER_EXPRESSION_QUALIFICATION_RULES
 } from './careerExpressionQualificationRules';
+import {
+  resolveCareerExpressionQualification,
+  type CareerExpressionQualificationAuthority,
+  type CareerExpressionQualificationAuthorityDiagnostic
+} from './careerExpressionQualificationAuthority';
 
 export type CareerExpressionQualificationDiagnosticCode =
-  | 'C8_QUALIFICATION_RULE_UNAVAILABLE'
+  | CareerExpressionQualificationAuthorityDiagnostic
   | 'C8_QUALIFICATION_RULE_UNKNOWN'
-  | 'C8_QUALIFICATION_RULE_CONFLICT'
   | 'C8_SOURCE_MECHANISM_UNRESOLVED'
   | 'C8_SOURCE_EVIDENCE_MISSING'
   | 'C8_SOURCE_EVIDENCE_INVALID'
@@ -35,6 +38,8 @@ export type CareerExpressionQualificationDiagnosticCode =
 export interface CareerExpressionCanonicalBuilderInput {
   readonly expressionAnalysis: CareerExpressionAnalysisResult;
   readonly mechanismCandidates: readonly CareerMechanismCandidate[];
+  /** Internal trusted-producer input only. Absent on the current production path. */
+  readonly qualificationAuthority?: CareerExpressionQualificationAuthority;
 }
 
 export interface CareerExpressionCanonicalValidationResult {
@@ -167,19 +172,6 @@ function sourceContinuity(
   return { valid: true };
 }
 
-function matchingQualificationRules(
-  expression: CareerExpressionCandidate
-): readonly CareerExpressionQualificationRuleContract[] {
-  return Object.freeze(
-    Object.values(CAREER_EXPRESSION_QUALIFICATION_RULES)
-      .filter(rule =>
-        rule.expressionType === expression.expressionType &&
-        rule.requiredMechanismTypes.every(type => expression.mechanismTypes.includes(type))
-      )
-      .sort((a, b) => a.ruleId.localeCompare(b.ruleId))
-  );
-}
-
 function rebuildUnqualified(
   expression: CareerExpressionCandidate,
   mechanisms: readonly CareerMechanismCandidate[],
@@ -223,7 +215,8 @@ function deduplicateEquivalentEvidence<T extends CareerExpressionCandidate>(cand
 
 function buildCandidate(
   inputExpression: CareerExpressionCandidate,
-  mechanisms: readonly CareerMechanismCandidate[]
+  mechanisms: readonly CareerMechanismCandidate[],
+  authority?: CareerExpressionQualificationAuthority
 ): CareerExpressionCanonicalCandidate {
   const expression = deduplicateEquivalentEvidence(inputExpression);
   const continuity = sourceContinuity(expression, mechanisms);
@@ -236,29 +229,28 @@ function buildCandidate(
     );
   }
 
-  const rules = matchingQualificationRules(expression);
-  if (rules.length === 0) {
-    return rebuildUnqualified(
-      expression,
-      mechanisms,
-      'CANDIDATE',
-      Object.freeze(['C8_EXPRESSION_CANDIDATE_RESOLVED', 'C8_QUALIFICATION_RULE_UNAVAILABLE'])
-    );
+  const provenance = candidateProvenance(expression, mechanisms)!;
+  const resolution = resolveCareerExpressionQualification(expression, mechanisms, provenance, authority);
+  if (resolution.status !== 'QUALIFIED') {
+    return rebuildUnqualified(expression, mechanisms, resolution.status,
+      ['C8_EXPRESSION_CANDIDATE_RESOLVED', resolution.diagnostic]);
   }
-
-  // A registered rule is necessary but not sufficient: the frozen canonical
-  // contract also requires a producer-supplied resolved mechanismId. The current
-  // C7 candidate contract does not expose one, so no qualification is fabricated.
-  // Multiple matching authorities are likewise unresolved until a conflict rule exists.
-  return rebuildUnqualified(
-    expression,
-    mechanisms,
-    'UNRESOLVED',
-    Object.freeze([
-      'C8_EXPRESSION_CANDIDATE_RESOLVED',
-      rules.length > 1 ? 'C8_QUALIFICATION_RULE_CONFLICT' : 'C8_SOURCE_MECHANISM_UNRESOLVED'
-    ])
-  );
+  const ruleIds = Object.freeze([resolution.rule.ruleId]);
+  return Object.freeze({
+    ...expression,
+    qualificationStatus: 'QUALIFIED',
+    direction: resolution.rule.direction,
+    strength: resolution.rule.strength,
+    qualification: Object.freeze({
+      qualificationStatus: 'QUALIFIED',
+      ruleIds,
+      provenance: Object.freeze({
+        ...provenance, ruleIds, mechanismId: resolution.mechanismId,
+        ...(resolution.identityKey === undefined ? {} : { identityKey: resolution.identityKey })
+      })
+    }),
+    trace: Object.freeze(['C8_EXPRESSION_CANDIDATE_RESOLVED', 'C8_QUALIFICATION_AUTHORITY_VERIFIED'])
+  });
 }
 
 function downgradeInvalidCanonicalCandidate(
@@ -311,13 +303,13 @@ function candidateMatrixDiagnostic(
   return undefined;
 }
 
-/** Verify the shared source fields without equating a resolved mechanism ID or
- * authorized rule IDs with candidate-only provenance. C7's candidate inventory
- * cannot certify a resolved mechanismId itself; FIX-03C owns that authority.
+/** Recompute a qualified claim against the same independent producer input.
+ * Never infer authority from the candidate's own qualification or trace.
  */
 function qualificationProvenanceDiagnostic(
   candidate: CareerExpressionCanonicalCandidate,
-  mechanisms: readonly CareerMechanismCandidate[]
+  mechanisms: readonly CareerMechanismCandidate[],
+  authority?: CareerExpressionQualificationAuthority
 ): CareerExpressionQualificationDiagnosticCode | undefined {
   if (candidate.qualificationStatus !== 'CANDIDATE' && candidate.qualificationStatus !== 'QUALIFIED') {
     return undefined;
@@ -329,22 +321,24 @@ function qualificationProvenanceDiagnostic(
     return sourceFingerprint(actual) === sourceFingerprint(expected)
       ? undefined : 'C8_SOURCE_PROVENANCE_INVALID';
   }
-  // QUALIFIED records legitimately carry a resolved mechanismId and authorizing
-  // rules. Compare the source-backed fields against the candidate inventory,
-  // and ensure the rule IDs in the two qualification representations agree.
-  const { mechanismId, identityKey: _identityKey, ...actualSource } = actual;
-  if (typeof mechanismId !== 'string' || !mechanismId.trim() ||
-      sourceFingerprint(actualSource) !== sourceFingerprint({
-        ...expected, ruleIds: candidate.qualification.ruleIds
-      })) {
-    return 'C8_SOURCE_PROVENANCE_INVALID';
+  const resolution = resolveCareerExpressionQualification(candidate, mechanisms, expected, authority);
+  if (resolution.status !== 'QUALIFIED') return resolution.diagnostic;
+  const ruleIds = [resolution.rule.ruleId];
+  if (candidate.qualification.ruleIds.length !== 1 ||
+      candidate.qualification.ruleIds[0] !== resolution.rule.ruleId ||
+      candidate.direction !== resolution.rule.direction || candidate.strength !== resolution.rule.strength) {
+    return 'C8_QUALIFICATION_MATRIX_INVALID';
   }
-  return undefined;
+  return actual.ruleIds.length === 1 && sourceFingerprint(actual) === sourceFingerprint({
+    ...expected, ruleIds, mechanismId: resolution.mechanismId,
+    ...(resolution.identityKey === undefined ? {} : { identityKey: resolution.identityKey })
+  }) ? undefined : 'C8_SOURCE_PROVENANCE_INVALID';
 }
 
 export function validateCareerExpressionCanonicalResult(
   result: CareerExpressionCanonicalResult,
-  mechanismCandidates: readonly CareerMechanismCandidate[]
+  mechanismCandidates: readonly CareerMechanismCandidate[],
+  authority?: CareerExpressionQualificationAuthority
 ): CareerExpressionCanonicalValidationResult {
   const inventory = normalizeCareerExpressionSources(mechanismCandidates);
   const sourceDiagnostics = freezeExpressionSourceDiagnostics([...(result.sourceDiagnostics ?? []), ...inventory.diagnostics]);
@@ -386,7 +380,7 @@ export function validateCareerExpressionCanonicalResult(
       candidate.qualificationStatus === 'QUALIFIED'
       ? sourceContinuity(candidate, mechanisms).diagnostic : undefined;
     const provenanceDiagnostic = !matrixDiagnostic && !continuityDiagnostic
-      ? qualificationProvenanceDiagnostic(candidate, mechanisms) : undefined;
+      ? qualificationProvenanceDiagnostic(candidate, mechanisms, authority) : undefined;
     const conflictingEvidence = candidate.evidence.some(item =>
       (evidenceFingerprints.get(item.evidenceId)?.size ?? 0) > 1);
     const diagnostic = conflictingEvidence ? 'C8_CONFLICTING_EXPRESSION_EVIDENCE_ID'
@@ -439,7 +433,7 @@ export function buildCareerExpressionCanonicalResult(
   const canonical: CareerExpressionCanonicalResult = Object.freeze({
     expressions: Object.freeze(
       input.expressionAnalysis.expressions.map(expression =>
-        buildCandidate(expression, inventory.candidates)
+        buildCandidate(expression, inventory.candidates, input.qualificationAuthority)
       )
     ),
     status: input.expressionAnalysis.status,
@@ -449,5 +443,5 @@ export function buildCareerExpressionCanonicalResult(
     provenance: input.expressionAnalysis.provenance,
     ...(sourceDiagnostics.length ? { sourceDiagnostics } : {})
   });
-  return validateCareerExpressionCanonicalResult(canonical, inventory.candidates).result;
+  return validateCareerExpressionCanonicalResult(canonical, inventory.candidates, input.qualificationAuthority).result;
 }

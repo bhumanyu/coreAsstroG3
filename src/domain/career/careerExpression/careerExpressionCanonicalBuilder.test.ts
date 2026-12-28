@@ -9,7 +9,7 @@ import {
   buildCareerExpressionCanonicalResult,
   validateCareerExpressionCanonicalResult
 } from './careerExpressionCanonicalBuilder';
-import { CAREER_EXPRESSION_QUALIFICATION_RULES } from './careerExpressionQualificationRules';
+import { CAREER_EXPRESSION_QUALIFICATION_RULES, getCareerExpressionQualificationRule } from './careerExpressionQualificationRules';
 
 function mechanism(
   candidateId = 'MECH_CANDIDATE_1',
@@ -93,7 +93,18 @@ describe('P4-06-FIX-02 canonical C8 qualification matrix', () => {
   it('C8Q-001 — no unaudited authority is shipped as a qualified rule', () => {
     expect(Object.isFrozen(CAREER_EXPRESSION_QUALIFICATION_RULES)).toBe(true);
     expect(Object.keys(CAREER_EXPRESSION_QUALIFICATION_RULES)).toEqual([]);
+    expect(getCareerExpressionQualificationRule('toString')).toBeUndefined();
     expect(built().expressions[0]?.qualificationStatus).toBe('CANDIDATE');
+  });
+
+  it('CF03C — supplying an authority inventory cannot bypass the empty production registry', () => {
+    const source = mechanism();
+    const result = buildCareerExpressionCanonicalResult({
+      expressionAnalysis: legacyAnalysis([source]), mechanismCandidates: [source],
+      qualificationAuthority: { resolvedMechanisms: [], assessments: [] }
+    });
+    expect(result).toEqual(built([source]));
+    expect(result.expressions[0].trace).toContain('C8_QUALIFICATION_RULE_UNAVAILABLE');
   });
 
   it('C8Q-002 — mechanism mapping alone remains CANDIDATE', () => {

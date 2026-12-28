@@ -8,7 +8,8 @@ import type { CareerMechanismType } from '../careerMechanism';
 /**
  * P4-06-FIX-02 canonical C8 qualification authority.
  *
- * Presence in this registry is the sole authority for a rule to emit QUALIFIED.
+ * Presence in this registry is necessary but not sufficient to emit QUALIFIED.
+ * FIX-03C additionally requires resolved C7 identity and evidence-backed criterion assessments.
  * CAREER_EXPRESSION_RULES remains candidate-discovery only.
  */
 export interface CareerExpressionQualificationRuleContract {
@@ -18,6 +19,11 @@ export interface CareerExpressionQualificationRuleContract {
   readonly direction: Exclude<CareerExpressionCanonicalDirection, 'UNAVAILABLE'>;
   readonly strength: Exclude<CareerExpressionCanonicalStrength, 'UNAVAILABLE'>;
   readonly authorityReference: string;
+  /** Approved criterion IDs and their explicit roles; never inferred from mapping evidence. */
+  readonly criteria: readonly {
+    readonly criterionId: string;
+    readonly kind: 'REQUIRED_SUPPORT' | 'COUNTER_EVIDENCE_CLEARANCE';
+  }[];
 }
 
 /**
@@ -48,5 +54,6 @@ export const CAREER_EXPRESSION_QUALIFICATION_RULES: Readonly<
 export function getCareerExpressionQualificationRule(
   ruleId: string
 ): CareerExpressionQualificationRuleContract | undefined {
-  return CAREER_EXPRESSION_QUALIFICATION_RULES[ruleId];
+  return Object.prototype.hasOwnProperty.call(CAREER_EXPRESSION_QUALIFICATION_RULES, ruleId)
+    ? CAREER_EXPRESSION_QUALIFICATION_RULES[ruleId] : undefined;
 }
