@@ -197,6 +197,9 @@ export interface CareerProfessionEvidence {
  * Missing/unavailable D10 is NOT_PROVIDED/UNAVAILABLE, not negative evidence.
  */
 export interface CareerProfessionD10Qualification {
+  /** Canonical analytical references, deliberately not DomainEvidence IDs. */
+  readonly assessmentExpressionIds?: readonly string[];
+  readonly assessmentFactorIds?: readonly string[];
   readonly status: CareerProfessionD10Status;
   readonly direction: 'SUPPORT' | 'CHALLENGE' | 'MIXED' | 'UNDETERMINED';
   readonly effects: readonly ('REINFORCES' | 'QUALIFIES' | 'MODIFIES' | 'WEAKENS' | 'CONFLICTS' | 'PRESERVES' | 'INSUFFICIENT_DATA' | 'UNAVAILABLE')[];
@@ -222,7 +225,20 @@ export type CareerProfessionEvidenceResolution =
   | 'UNRESOLVED'
   | 'NOT_AVAILABLE';
 
+export type CareerProfessionRankingBlocker =
+  | 'PROFESSION_RANKING_SOURCE_LINKAGE_INCOMPLETE'
+  | 'PROFESSION_RANKING_EVIDENCE_UNRESOLVED'
+  | 'PROFESSION_RANKING_EVIDENCE_MISSING';
+
+export interface CareerProfessionRankingAssessment {
+  readonly eligible: boolean;
+  readonly promoted: boolean;
+  readonly reasons: readonly string[];
+}
+
 export interface CareerProfessionCandidate {
+  /** Independent candidate eligibility and actual global ranking membership. */
+  readonly rankingAssessment?: CareerProfessionRankingAssessment;
   readonly candidateId: string;
   readonly domain: CareerProfessionDomain;
   readonly family: CareerProfessionFamily;
@@ -410,11 +426,22 @@ export interface CareerProfessionAnalysis {
   /** Stage counts are populated by the engine; optional for legacy external fixtures. */
   readonly stageCounts?: {
     readonly inputExpressions: number;
+    /** Consumable expression rows actually examined (not diagnostic-only rows). */
+    readonly examinedExpressions?: number;
     readonly matchedRules: number;
     readonly generatedCandidates: number;
+    /** FIX-04: actual QUALIFIED statuses; legacy snapshots without processed count used retained count. */
     readonly d10QualifiedCandidates: number;
+    readonly d10ProcessedCandidates?: number;
+    readonly retainedCandidates?: number;
+    readonly deduplicatedCandidates?: number;
+    readonly uniqueCandidateFamilies?: number;
     readonly d10RemovedCandidates: number;
     readonly rankingEligibleCandidates: number;
+    /** Source-level candidates represented by the final ranking. */
+    readonly promotedCandidates?: number;
+    /** Unique domain/family ranking rows (legacy rankedCandidates alias). */
+    readonly rankedUniqueFamilies?: number;
     readonly rankedCandidates: number;
   };
   readonly unresolvedExpressionTypes: readonly CareerExpressionType[];
@@ -424,6 +451,7 @@ export interface CareerProfessionAnalysis {
 }
 
 export type CareerProfessionAnalysisDiagnostic =
+  | 'PROFESSION_SECTOR_MAPPING_WITHHELD'
   | 'PROFESSION_INPUTS_MISSING'
   | 'NO_PROFESSION_RULE_MATCHED'
   | 'NO_PROFESSION_CANDIDATES_AVAILABLE'

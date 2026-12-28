@@ -280,8 +280,8 @@ describe('careerD10QualificationRules', () => {
     });
     expect(result).toMatchObject({
       matched: false,
-      direction: 'UNAVAILABLE',
-      sourceIds: []
+      direction: 'NEUTRAL',
+      sourceIds: ['D10_PLANET_JUPITER_HOUSE_11']
     });
   });
 
@@ -1742,7 +1742,7 @@ describe('resolveCareerD10Qualification', () => {
 
       expect(result.matched).toBe(true);
       expect(result.direction).toBe('SUPPORT');
-      expect(result.strength).toBe('VERY_STRONG');
+      expect(result.strength).toBe('STRONG');
       expect(result.dimensionCoverage).toEqual({
         resolvedIndicatorCount: 1,
         configuredIndicatorCount: 6
@@ -1806,7 +1806,7 @@ describe('resolveCareerD10Qualification', () => {
       expect(result.qualifiedDirection).toBe('SUPPORT');
       expect(result.expressionQualifications[0]).toMatchObject({
         qualified: false,
-        direction: 'SUPPORT',
+        direction: 'UNAVAILABLE',
         effect: 'INSUFFICIENT_DATA'
       });
     });
@@ -1827,8 +1827,8 @@ describe('resolveCareerD10Qualification', () => {
 
       expect(result.matched).toBe(true);
       expect(result.direction).toBe('SUPPORT');
-      // Mercury is both lord and planet in 6H, so it counts as 2 strong indicators → VERY_STRONG
-      expect(result.strength).toBe('VERY_STRONG');
+      // A lord and placement representation of the same indicator counts once.
+      expect(result.strength).toBe('STRONG');
     });
 
     it('dimension qualification: EMPLOYMENT with 6H Saturn STRONG', () => {
@@ -1847,8 +1847,8 @@ describe('resolveCareerD10Qualification', () => {
 
       expect(result.matched).toBe(true);
       expect(result.direction).toBe('SUPPORT');
-      // Saturn is both lord and planet in 6H, so it counts as 2 strong indicators → VERY_STRONG
-      expect(result.strength).toBe('VERY_STRONG');
+      // A lord and placement representation of the same indicator counts once.
+      expect(result.strength).toBe('STRONG');
     });
 
     it('dimension qualification: INDEPENDENT_WORK distinct from BUSINESS_ENTREPRENEURSHIP', () => {

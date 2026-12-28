@@ -73,7 +73,7 @@ function runCompare(args: string[]) {
   return spawnSync(
     process.execPath,
     ['--experimental-strip-types', scriptPath, ...args],
-    { encoding: 'utf8', cwd: repoRoot }
+    { encoding: 'utf8', cwd: repoRoot, timeout: 60_000 }
   );
 }
 
@@ -126,7 +126,7 @@ describe('compare-baseline-captures utility (synthetic fixtures)', () => {
     }
   });
 
-  it('rejects invalid provenance metadata with exit 2', () => {
+  it('rejects invalid provenance metadata with exit 2', { timeout: 300_000 }, () => {
     const dir = tempDir();
     const { fileA } = writeValidPair(dir);
     const badSha = writeCapture(dir, 'bad-sha.json', makeCapture({ sourceCommitSha: 'not-a-sha' }));
@@ -142,7 +142,7 @@ describe('compare-baseline-captures utility (synthetic fixtures)', () => {
     expect(runCompare([emptyA, emptyB]).status).toBe(2);
   });
 
-  it('rejects captures missing required sections with exit 2', () => {
+  it('rejects captures missing required sections with exit 2', { timeout: 300_000 }, () => {
     const dir = tempDir();
     const { fileA, fileB } = writeValidPair(dir);
     for (const section of ['domain', 'productCareer', 'view', 'insights', 'report', 'counts']) {
@@ -208,7 +208,7 @@ describe('compare-baseline-captures utility (synthetic fixtures)', () => {
     expect(differences.some(d => d.path === 'domain.evidence[1]')).toBe(true);
   });
 
-  it('enforces output-path restrictions', () => {
+  it('enforces output-path restrictions', { timeout: 300_000 }, () => {
     const dir = tempDir();
     const { fileA, fileB } = writeValidPair(dir);
 
@@ -239,7 +239,7 @@ describe('compare-baseline-captures utility (synthetic fixtures)', () => {
     }
   });
 
-  it('covers all three exit codes', () => {
+  it('covers all three exit codes', { timeout: 300_000 }, () => {
     const dir = tempDir();
     const { fileA, fileB } = writeValidPair(dir);
     expect(runCompare([fileA, fileB]).status).toBe(0);

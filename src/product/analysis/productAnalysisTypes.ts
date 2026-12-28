@@ -748,7 +748,11 @@ export interface CareerProductAnalysis {
   readonly quarantineRecords?: readonly ProductCareerOrchestrationQuarantineRecord[];
   readonly promise: CareerPromiseProduct;
   readonly expression?: CareerExpressionProduct;
-  readonly d10: D10ProductResult;
+  readonly d10: D10ProductResult & {
+    readonly analyticalQualification?: Pick<import('../../domain/career/careerD10/careerD10CanonicalTypes').CareerD10CanonicalAnalysis,
+      'availability' | 'd10Direction' | 'd10Effect' | 'd10Strength' | 'natalPromisePreserved' |
+      'assessmentCoverage' | 'expressionAssessments' | 'chartFacts' | 'chartAssessment'>;
+  };
   readonly activation: CareerActivationProduct;
   readonly qualifications?: readonly ProductQualification[];
   readonly evidence: readonly ProductEvidence[];
@@ -774,6 +778,7 @@ export interface CareerProductAnalysis {
       readonly domain: string;
       readonly family: string;
       readonly basis: string;
+      readonly rankingAssessment?: CareerProfessionAnalysis['candidates'][number]['rankingAssessment'];
       readonly expressionTypes: readonly string[];
       readonly mechanismTypes: readonly string[];
       readonly patternIds: readonly string[];
@@ -782,6 +787,8 @@ export interface CareerProductAnalysis {
       readonly semanticIdentityKeys: readonly string[];
       readonly rootIdentityKeys: readonly string[];
       readonly d10Qualification?: {
+        readonly assessmentExpressionIds?: readonly string[];
+        readonly assessmentFactorIds?: readonly string[];
         readonly status: string;
         readonly direction: string;
         readonly effects: readonly string[];

@@ -17,7 +17,9 @@ import type {
   CareerD10Conflict,
   CareerD10ExpressionQualificationCanonical,
   CareerD10CanonicalProvenance,
-  C8ToC10MappingGranularity
+  C8ToC10MappingGranularity,
+  CareerD10ExpressionSourceLink,
+  CareerD10ChartFacts
 } from './careerD10CanonicalTypes';
 
 import type {
@@ -60,13 +62,15 @@ import {
 } from './careerD10Qualification';
 
 import {
-  evaluateDimensionQualification
+  getCanonicalD10Facts,
+  resolveD10DirectionAssessment
 } from './careerD10QualificationRules';
 
 import {
   resolveCareerD10ModeFromExpressionType,
   type CareerExpressionToD10ModeResolution
 } from '../careerD10ModeMapping';
+import { assessCareerD10Expressions, summarizeCareerD10Assessments } from './careerD10ExpressionAssessment';
 import type { CareerExpressionType } from '../careerExpression/careerExpressionTypes';
 
 
@@ -83,6 +87,8 @@ export interface CareerD10IntegrationInput {
   readonly horoscope: Horoscope;
   readonly natal: CareerNatalAnalysis;
   readonly expression: CareerExpressionAnalysis;
+  /** Presence selects canonical source-linked processing, even when empty. */
+  readonly expressionSources?: readonly CareerD10ExpressionSourceLink[];
 }
 
 /**
@@ -168,14 +174,14 @@ function buildD10PlanetContexts(
 
   for (const planet of CANONICAL_D10_PLANETS) {
     const info = d10Planets[planet];
-    if (!info || !info.house) {
+    if (!info || !Number.isInteger(info.house) || info.house < 1 || info.house > 12) {
       continue;
     }
 
     const condition = mapD10Condition(info.dignity);
 
     // Map natal house from horoscope.planetFacts
-    const natalPlanetFact = horoscope.planetFacts[planet];
+    const natalPlanetFact = horoscope.planetFacts?.[planet];
     const natalHouse = natalPlanetFact?.house;
 
     const planetContext: CareerD10PlanetContext = Object.freeze({
@@ -220,6 +226,7 @@ function buildD10HouseContexts(
   const houseContexts: CareerD10HouseContext[] = [];
 
   for (const house of sortedHouses) {
+    if (!Number.isInteger(house.house) || house.house < 1 || house.house > 12) continue;
     const classifiedRole = classifyCareerHouse(house.house, CAREER_D10_HOUSE_PORTFOLIO);
     const role: CareerD10HouseRole = classifiedRole === 'SECONDARY' ? 'NEUTRAL' : classifiedRole;
     const lordCondition = mapD10Condition(d10Planets?.[house.lord]?.dignity);
@@ -679,7 +686,7 @@ export function buildCareerD10Analysis(
     qualification => qualification.evidence
   );
   const rawOccurrences = buildCanonicalOccurrences(
-    [...result.evidence, ...expressionEvidence],
+    [...result.evidence, ...(input.expressionSources === undefined ? expressionEvidence : [])],
     result
   );
 
@@ -760,6 +767,8 @@ export function buildCareerD10Analysis(
 
   // Resolve availability
   const availability = resolveAvailability(result);
+  const expressionAssessments = input.expressionSources === undefined ? undefined
+    : assessCareerD10Expressions(input.expressionSources, context);
 
   // Resolve relationship
   const relationship = resolveCanonicalRelationship(result.d10Effect);
@@ -803,7 +812,44 @@ export function buildCareerD10Analysis(
     conflicts,
     diagnostics: result.diagnostics ?? Object.freeze([]),
     expressionQualifications,
+    ...(expressionAssessments !== undefined ? {
+      expressionAssessments, assessmentCoverage: summarizeCareerD10Assessments(expressionAssessments)
+    } : {}),
+    chartFacts: buildD10ChartFacts(input.horoscope),
+    chartAssessment: Object.freeze({
+      facts: getCanonicalD10Facts(context),
+      evaluatedTiers: result.d10Effect === 'UNAVAILABLE' || result.d10Direction === 'UNDETERMINED'
+        ? Object.freeze([]) : resolveD10DirectionAssessment(context).evaluatedTiers
+    }),
     rootEvidenceIds,
     statement
+  });
+}
+
+/** Descriptive inventory includes the D10 lagna, its lord, tenth lord and all
+ * available houses/placements without introducing new scoring or yoga rules. */
+function buildD10ChartFacts(horoscope: Horoscope): CareerD10ChartFacts {
+  const chart = horoscope.divisionalInterpretation?.d10;
+  return Object.freeze({
+    ascendantSign: chart?.ascendant?.sign,
+    houses: Object.freeze([...(chart?.houses ?? [])].sort((a, b) => a.house - b.house)
+      .filter(house => Number.isInteger(house.house) && house.house >= 1 && house.house <= 12)
+      .map(house => {
+        const placement = chart?.planets?.[house.lord];
+        return Object.freeze({
+          house: house.house, sign: house.sign, lord: house.lord,
+          lordPlacementHouse: placement?.house, lordPlacementSign: placement?.sign,
+          lordDignity: placement?.dignity, occupants: Object.freeze([...house.occupants].sort())
+        });
+      })),
+    planets: Object.freeze(CANONICAL_D10_PLANETS.flatMap(planet => {
+      const placement = chart?.planets?.[planet];
+      return placement && Number.isInteger(placement.house) && placement.house >= 1 && placement.house <= 12
+        ? [Object.freeze({ planet, house: placement.house, sign: placement.sign,
+          dignity: placement.dignity, retrograde: placement.retrograde,
+          natalSign: placement.d1Anchor?.sign, natalHouse: placement.d1Anchor?.house,
+          isD10Vargottama: horoscope.divisionalInterpretation?.d1Comparisons?.[planet]?.isD10Vargottama })] : [];
+    })),
+    yogasAvailability: chart?.yogasAvailability ?? 'UNAVAILABLE'
   });
 }

@@ -1174,7 +1174,8 @@ function mapCareer(
   explicitEvidence?: readonly ProductEvidence[],
   canonicalCareerFoundation?: CanonicalCareerFoundation,
   canonicalDasha?: import('../../domain/career/careerDasha/careerDashaCanonicalTypes').CareerDashaCanonicalAnalysis,
-  projectionWarnings: ProductWarning[] = []
+  projectionWarnings: ProductWarning[] = [],
+  canonicalD10?: import('../../domain/career/careerD10/careerD10CanonicalTypes').CareerD10CanonicalAnalysis
 ): CareerProductAnalysis {
   const detail = viewModel.careerDetail;
 
@@ -1309,6 +1310,7 @@ function mapCareer(
         domain: c.domain,
         family: c.family,
         basis: c.basis,
+        ...(c.rankingAssessment ? { rankingAssessment: c.rankingAssessment } : {}),
         expressionTypes: c.expressionTypes,
         mechanismTypes: c.mechanismTypes,
         patternIds: c.patternIds,
@@ -1318,6 +1320,8 @@ function mapCareer(
         rootIdentityKeys: [...(c.rootIdentityKeys ?? [])],
         d10Qualification: c.d10Qualification ? {
           status: c.d10Qualification.status,
+          assessmentExpressionIds: c.d10Qualification.assessmentExpressionIds,
+          assessmentFactorIds: c.d10Qualification.assessmentFactorIds,
           direction: c.d10Qualification.direction,
           effects: [...c.d10Qualification.effects],
           evidenceOccurrenceIds: [...c.d10Qualification.evidenceOccurrenceIds],
@@ -1349,7 +1353,14 @@ function mapCareer(
     } : undefined,
     d10: {
       relationship: mapD10Relationship(detail?.d10Relationship ? String(detail.d10Relationship) : undefined),
-      statement: detail?.d10Statement
+      statement: detail?.d10Statement,
+      ...(canonicalD10 ? { analyticalQualification: {
+        availability: canonicalD10.availability, d10Direction: canonicalD10.d10Direction,
+        d10Effect: canonicalD10.d10Effect, d10Strength: canonicalD10.d10Strength,
+        natalPromisePreserved: canonicalD10.natalPromisePreserved,
+        assessmentCoverage: canonicalD10.assessmentCoverage, expressionAssessments: canonicalD10.expressionAssessments,
+        chartFacts: canonicalD10.chartFacts, chartAssessment: canonicalD10.chartAssessment
+      } } : {})
     },
     activation: {
       dasha: {
@@ -2155,7 +2166,7 @@ export function mapProductAnalysis(input: ProductAnalysisMapperInput): ProductAn
   );
   const careerConclusion = getCareerConclusionData(careerInterpretation);
   const career = mapCareer(input.lifeAnalysisViewModel, input.careerEvidence, careerConclusion?.canonicalCareerFoundation,
-    careerConclusion?.internalArtifacts?.canonicalDashaAnalysis, warnings);
+    careerConclusion?.internalArtifacts?.canonicalDashaAnalysis, warnings, careerConclusion?.internalArtifacts?.canonicalD10Analysis);
   const wealth = mapWealth(input.lifeAnalysisViewModel, input.wealthEvidence, input.wealthFinancialData, input.wealthLifecycle);
 
   const dasha = mapDashaState(input.horoscope, career, wealth, asOf, input.temporalState);

@@ -61,6 +61,8 @@ export type CareerInsightPathways = Readonly<{
  */
 export interface CareerInsightDirectionCandidate {
   readonly candidateId: string;
+  readonly domain?: string;
+  readonly rankingReasons?: readonly string[];
   readonly family: string;
   readonly d10Status?: string;
   readonly d10QualificationStatus?: string;
@@ -99,6 +101,7 @@ export interface CareerInsightExpression {
 
 /** D10 projection narrowed to relationship plus narrative-gated statement. */
 export interface CareerInsightD10 {
+  readonly analyticalQualification?: CareerViewModel['d10']['analyticalQualification'];
   readonly relationship: CareerViewModel['d10']['relationship'];
   readonly statement?: CareerInsightNarrative;
 }
@@ -331,6 +334,8 @@ export interface CareerInsightsViewModel {
     readonly status: CareerViewModel['profession']['status'];
     readonly d10Status: string;
     readonly rankingStatus: CareerViewModel['profession']['ranking']['status'];
+    readonly rankingDiagnostics?: readonly string[];
+    readonly classificationDiagnostics?: readonly string[];
     readonly candidates: readonly CareerInsightDirectionCandidate[];
   };
   readonly pathways?: CareerInsightPathways;
@@ -507,14 +512,9 @@ export function selectCareerInsightsViewModel(
     else visible.challenge.push(factor);
   }
 
-  // §3.2 direction candidates: per-candidate rows keyed on candidateId,
-  // matched to ranking.rankedCandidates via candidateId/supportingCandidateIds
-  // only. Candidates are preserved even when ranking is unavailable; eligibility
-  // is never inferred from aggregate stageCounts. Membership in a ranked entry
-  // guarantees ranking eligibility (the B04 producer partitions every eligible
-  // candidate into exactly one ranked group); when several entries reference
-  // the same candidate the earliest entry in rankedCandidates order wins —
-  // deterministic documented resolution, matching producer total order.
+  // FIX-04: actual candidate eligibility comes from the producer's independent
+  // assessment; rank membership is a separate fact. Legacy inputs without an
+  // assessment can only establish eligibility through actual ranked membership.
   const ranking = source.profession.ranking;
   const ranked = ranking.status === 'AVAILABLE' || ranking.status === 'PARTIAL'
     ? ranking.rankedCandidates
@@ -525,10 +525,11 @@ export function selectCareerInsightsViewModel(
       entry.supportingCandidateIds.includes(candidate.candidateId));
     return {
       candidateId: candidate.candidateId,
+      ...(candidate.rankingAssessment ? { domain: candidate.domain, rankingReasons: candidate.rankingAssessment.reasons } : {}),
       family: candidate.family,
       ...(candidate.d10Status ? { d10Status: candidate.d10Status } : {}),
       ...(candidate.d10Qualification?.status ? { d10QualificationStatus: candidate.d10Qualification.status } : {}),
-      rankingEligibility: match ? 'ELIGIBLE' : 'NOT_ESTABLISHED',
+      rankingEligibility: (candidate.rankingAssessment?.eligible ?? Boolean(match)) ? 'ELIGIBLE' : 'NOT_ESTABLISHED',
       ...(match ? { rankingResult: { rank: match.rank, partial: ranking.status === 'PARTIAL' } } : {})
     };
   });
@@ -576,6 +577,7 @@ export function selectCareerInsightsViewModel(
   const d10Statement = narrativeText(source.d10.statement);
   const d10: CareerInsightD10 = {
     relationship: source.d10.relationship,
+    ...(source.d10.analyticalQualification ? { analyticalQualification: source.d10.analyticalQualification } : {}),
     ...(d10Statement ? { statement: d10Statement } : {})
   };
   const pathways = source.pathwayPotential;
@@ -632,6 +634,8 @@ export function selectCareerInsightsViewModel(
       status: source.profession.status,
       d10Status: source.profession.d10Status,
       rankingStatus: ranking.status,
+      ...(source.profession.stageCounts?.d10ProcessedCandidates !== undefined ? { rankingDiagnostics: ranking.diagnostics,
+        classificationDiagnostics: source.profession.diagnostics.filter(code => code === 'PROFESSION_SECTOR_MAPPING_WITHHELD') } : {}),
       candidates: directionCandidates
     },
     ...(pathways

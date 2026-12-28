@@ -364,6 +364,9 @@ export interface CareerFinalSynthesisResult {
   readonly d10Direction: CareerFinalDirection;
 
   readonly d10Effect: CareerD10QualificationEffect | 'UNKNOWN';
+  /** C10 linked assessments are a separate diagnostic handoff, never natal promise or extra votes. */
+  readonly d10ExpressionAssessmentCoverage?: import('../careerD10/careerD10CanonicalTypes').CareerD10AssessmentCoverage;
+  readonly d10QualifiedExpressionIds?: readonly string[];
   readonly d10QualificationValidation?: import('../careerD10/validateD10Qualification').D10QualificationValidation;
 
   readonly dashaEffect: CareerDashaActivationEffect;

@@ -41,6 +41,8 @@ const STAGE_TOKEN = /(?:^|[^A-Z0-9])(C10|C11|C[4-9]|B0[12456])(?=$|[^A-Z0-9])/;
 
 export function deriveEvidenceStage(source: string | undefined): CareerEvidenceExplorerStage {
   if (!source) return 'OTHER';
+  // DomainEvidence uses the canonical varga source token D10 rather than C10.
+  if (source.trim().toUpperCase() === 'D10') return 'C10';
   const match = source.toUpperCase().match(STAGE_TOKEN);
   const token = match?.[1];
   if (!token) return 'OTHER';

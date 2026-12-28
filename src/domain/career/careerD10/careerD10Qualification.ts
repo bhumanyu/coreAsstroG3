@@ -14,7 +14,6 @@ import type {
   CareerD10QualificationResult,
   CareerD10Evidence,
   CareerD10ExpressionQualification,
-  CareerD10QualificationDirection,
   CareerD10QualificationEffect
 } from './careerD10QualificationTypes';
 
@@ -79,9 +78,7 @@ function createQualificationStatement(
  */
 function qualifyExpressionSemantically(
   expression: CareerExpression,
-  context: CareerD10Context,
-  d10Direction: CareerD10QualificationDirection,
-  d10Effect: CareerD10QualificationEffect
+  context: CareerD10Context
 ): CareerD10ExpressionQualification {
   // Order-independent, non-empty identity: mode + sorted supporting ids
   // Per P2-11C Gate 4 Finding 5: expressionId is now a compatibility projection
@@ -111,26 +108,20 @@ function qualifyExpressionSemantically(
   const qualified = relationship !== 'INSUFFICIENT_DATA';
 
   // Build evidence from dimension result sourceIds
-  const qualificationEvidence: CareerD10Evidence[] = dimensionResult.sourceIds.map((sourceId, idx) =>
-    createEvidence(
-      'PRIMARY',
-      dimensionResult.direction,
-      1,
-      `Expression ${expressionId} qualified by D10 factor ${sourceId}.`,
-      sourceId
-    )
-  );
+  const qualificationEvidence: CareerD10Evidence[] = qualified
+    ? dimensionResult.factors.map(factor => createEvidence(
+        'PRIMARY', factor.direction, 1,
+        `D10 mode factor ${factor.sourceId}: ${factor.direction}.`, factor.sourceId
+      ))
+    : [];
 
   const qualification: CareerD10ExpressionQualification = Object.freeze({
     expressionId,
     expression, // Per P2-11C Gate 4 Finding 5: Carry the typed expression reference
     qualified,
     effect: relationship,
-    direction: qualified ? dimensionResult.direction : expression.direction === 'SUPPORTED' ? 'SUPPORT' :
-      expression.direction === 'CONDITIONAL' ? 'MIXED' : 'UNAVAILABLE',
-    strength: qualified ? dimensionResult.strength : expression.strength === 'STRONG' ? 'STRONG' :
-      expression.strength === 'MODERATE' ? 'MODERATE' :
-        expression.strength === 'WEAK' ? 'WEAK' : 'UNDETERMINED',
+    direction: qualified ? dimensionResult.direction : dimensionResult.direction === 'NEUTRAL' ? 'NEUTRAL' : 'UNAVAILABLE',
+    strength: qualified ? dimensionResult.strength : 'UNDETERMINED',
     dimensionCoverage: dimensionResult.dimensionCoverage,
     evidence: Object.freeze(qualificationEvidence),
     statement: qualified
@@ -186,35 +177,6 @@ export function resolveCareerD10Qualification(
     });
   }
 
-  if (!hasNatalCareerPromise(natalDirection, natalStrength)) {
-    const insufficientEvidence = createEvidence(
-      'PRIMARY',
-      'UNDETERMINED',
-      0,
-      'Natal career has no promise; D10 cannot create promise where none exists.',
-      'C10_D10_NATAL_PROMISE_CHECK'
-    );
-    evidence.push(insufficientEvidence);
-
-    return Object.freeze({
-      natalDirection,
-      natalStrength,
-      dashaEffect,
-      dashaDirection,
-      d10Effect: 'INSUFFICIENT_DATA',
-      d10Direction: 'UNDETERMINED',
-      d10Strength: 'UNDETERMINED',
-      qualifiedDirection: 'UNDETERMINED',
-      qualifiedStrength: 'UNDETERMINED',
-      natalPromisePreserved: true,
-      dashaPreserved,
-      evidence: Object.freeze(evidence),
-      expressionQualifications: Object.freeze([]),
-      diagnostics,
-      statement: 'Natal career has no promise; D10 qualification is insufficient.'
-    });
-  }
-
   if (!isD10DataAvailable(context)) {
     const unavailableEvidence = createEvidence(
       'PRIMARY',
@@ -247,6 +209,35 @@ export function resolveCareerD10Qualification(
       expressionQualifications: Object.freeze([]),
       diagnostics,
       statement: 'D10 data is unavailable; preserving natal direction and strength.'
+    });
+  }
+
+  if (!hasNatalCareerPromise(natalDirection, natalStrength)) {
+    const insufficientEvidence = createEvidence(
+      'PRIMARY',
+      'UNDETERMINED',
+      0,
+      'Natal career has no promise; D10 cannot create promise where none exists.',
+      'C10_D10_NATAL_PROMISE_CHECK'
+    );
+    evidence.push(insufficientEvidence);
+
+    return Object.freeze({
+      natalDirection,
+      natalStrength,
+      dashaEffect,
+      dashaDirection,
+      d10Effect: 'INSUFFICIENT_DATA',
+      d10Direction: 'UNDETERMINED',
+      d10Strength: 'UNDETERMINED',
+      qualifiedDirection: 'UNDETERMINED',
+      qualifiedStrength: 'UNDETERMINED',
+      natalPromisePreserved: true,
+      dashaPreserved,
+      evidence: Object.freeze(evidence),
+      expressionQualifications: Object.freeze([]),
+      diagnostics,
+      statement: 'Natal career has no promise; D10 qualification is insufficient.'
     });
   }
 
@@ -305,7 +296,7 @@ export function resolveCareerD10Qualification(
   // Populate expressionQualifications using the semantic resolver
   const expressionQualifications: readonly CareerD10ExpressionQualification[] = Object.freeze(
     context.expressions.map(expr =>
-      qualifyExpressionSemantically(expr, context, d10Direction, d10Effect)
+      qualifyExpressionSemantically(expr, context)
     )
   );
 

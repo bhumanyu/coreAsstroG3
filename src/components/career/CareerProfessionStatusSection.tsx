@@ -1,3 +1,4 @@
+import { groupProfessionCandidates } from '../../product/analysis/careerProfessionPresentation';
 import React from 'react';
 import type { CareerProfessionViewModel } from '../../product/analysis/careerViewModel';
 import { getMissingInputLabel } from '../../product/analysis/careerQualificationPresentation';
@@ -19,21 +20,34 @@ const isValidStageCounts = (
     return false;
   }
 
-  const countsAreNonNegativeIntegers = [
-    stageCounts.inputExpressions,
-    stageCounts.matchedRules,
-    stageCounts.generatedCandidates,
-    stageCounts.d10QualifiedCandidates,
-    stageCounts.d10RemovedCandidates,
-    stageCounts.rankingEligibleCandidates,
-    stageCounts.rankedCandidates
-  ].every(count => Number.isInteger(count) && count >= 0);
-
-  return countsAreNonNegativeIntegers &&
-    stageCounts.d10QualifiedCandidates + stageCounts.d10RemovedCandidates === stageCounts.generatedCandidates &&
-    stageCounts.d10QualifiedCandidates <= stageCounts.generatedCandidates &&
-    stageCounts.rankingEligibleCandidates <= stageCounts.d10QualifiedCandidates &&
-    stageCounts.rankedCandidates <= stageCounts.rankingEligibleCandidates;
+  const valid = (count: number | undefined): count is number =>
+    typeof count === 'number' && Number.isInteger(count) && count >= 0;
+  const base = [stageCounts.inputExpressions, stageCounts.matchedRules, stageCounts.generatedCandidates,
+    stageCounts.d10QualifiedCandidates, stageCounts.d10RemovedCandidates,
+    stageCounts.rankingEligibleCandidates, stageCounts.rankedCandidates];
+  if (!base.every(valid)) return false;
+  const { examinedExpressions, d10ProcessedCandidates, retainedCandidates, deduplicatedCandidates,
+    uniqueCandidateFamilies, promotedCandidates, rankedUniqueFamilies } = stageCounts;
+  const modern = [examinedExpressions, d10ProcessedCandidates, retainedCandidates, deduplicatedCandidates,
+    uniqueCandidateFamilies, promotedCandidates, rankedUniqueFamilies];
+  if (modern.every(value => value === undefined)) {
+    // Historical snapshots used d10QualifiedCandidates as retained count.
+    return stageCounts.d10QualifiedCandidates + stageCounts.d10RemovedCandidates === stageCounts.generatedCandidates &&
+      stageCounts.rankingEligibleCandidates <= stageCounts.d10QualifiedCandidates &&
+      stageCounts.rankedCandidates <= stageCounts.rankingEligibleCandidates;
+  }
+  return valid(examinedExpressions) && valid(d10ProcessedCandidates) && valid(retainedCandidates) &&
+    valid(deduplicatedCandidates) && valid(uniqueCandidateFamilies) && valid(promotedCandidates) &&
+    valid(rankedUniqueFamilies) &&
+    examinedExpressions <= stageCounts.inputExpressions &&
+    d10ProcessedCandidates + deduplicatedCandidates === stageCounts.generatedCandidates &&
+    retainedCandidates + stageCounts.d10RemovedCandidates === d10ProcessedCandidates &&
+    stageCounts.d10QualifiedCandidates <= retainedCandidates &&
+    uniqueCandidateFamilies <= retainedCandidates &&
+    stageCounts.rankingEligibleCandidates <= retainedCandidates &&
+    promotedCandidates <= stageCounts.rankingEligibleCandidates &&
+    rankedUniqueFamilies <= promotedCandidates && rankedUniqueFamilies <= uniqueCandidateFamilies &&
+    rankedUniqueFamilies === stageCounts.rankedCandidates;
 };
 
 export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSectionProps> = ({
@@ -80,6 +94,8 @@ export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSecti
     coverage?.resolvedMechanismCount === 0;
   const stageCounts = profession.stageCounts;
   const hasValidStageCounts = isValidStageCounts(stageCounts);
+  const modernCounts = hasValidStageCounts && stageCounts.d10ProcessedCandidates !== undefined;
+  const retainedCount = hasValidStageCounts ? stageCounts.retainedCandidates ?? stageCounts.d10QualifiedCandidates : undefined;
   const hasMissingProfessionInputs =
     profession.missingInputs.length > 0 ||
     profession.diagnostics.includes('PROFESSION_INPUTS_MISSING');
@@ -90,10 +106,10 @@ export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSecti
         ? 'noMatchedRulesExplanation'
         : stageCounts.generatedCandidates === 0
           ? 'noGeneratedCandidatesExplanation'
-          : stageCounts.d10QualifiedCandidates === 0 &&
-              stageCounts.d10RemovedCandidates === stageCounts.generatedCandidates
+          : retainedCount === 0 &&
+              stageCounts.d10RemovedCandidates > 0
             ? 'noD10QualifiedCandidatesExplanation'
-            : stageCounts.d10QualifiedCandidates > 0 && stageCounts.rankingEligibleCandidates === 0
+            : (retainedCount ?? 0) > 0 && stageCounts.rankingEligibleCandidates === 0
               ? 'noRankingEligibleCandidatesExplanation'
               : undefined
     : undefined;
@@ -104,11 +120,25 @@ export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSecti
       : hasNoResolvedMechanisms
         ? t('ui.profession.noResolvedMechanismsExplanation')
         : t(`ui.profession.${statusCopyKey}Explanation`);
-  const stageLabels = [
+  const stageLabels = modernCounts ? [
+    ['inputExpressions', 'stageInputExpressions'],
+    ['examinedExpressions', 'stageExaminedExpressions'],
+    ['matchedRules', 'stageMatchedRules'],
+    ['generatedCandidates', 'stageGeneratedCandidates'],
+    ['deduplicatedCandidates', 'stageDeduplicatedCandidates'],
+    ['d10ProcessedCandidates', 'stageD10ProcessedCandidates'],
+    ['retainedCandidates', 'stageRetainedCandidates'],
+    ['d10QualifiedCandidates', 'stageD10QualifiedCandidates'],
+    ['d10RemovedCandidates', 'stageD10RemovedCandidates'],
+    ['uniqueCandidateFamilies', 'stageUniqueCandidateFamilies'],
+    ['rankingEligibleCandidates', 'stageRankingEligibleCandidates'],
+    ['promotedCandidates', 'stagePromotedCandidates'],
+    ['rankedUniqueFamilies', 'stageRankedUniqueFamilies']
+  ] as const : [
     ['inputExpressions', 'stageInputExpressions'],
     ['matchedRules', 'stageMatchedRules'],
     ['generatedCandidates', 'stageGeneratedCandidates'],
-    ['d10QualifiedCandidates', 'stageD10QualifiedCandidates'],
+    ['d10QualifiedCandidates', 'stageRetainedCandidates'],
     ['d10RemovedCandidates', 'stageD10RemovedCandidates'],
     ['rankingEligibleCandidates', 'stageRankingEligibleCandidates'],
     ['rankedCandidates', 'stageRankedCandidates']
@@ -133,6 +163,9 @@ export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSecti
       </span>
     </div>
     <p className="text-xs leading-relaxed text-ca-text-muted">{statusExplanation}</p>
+    {!technical && profession.diagnostics.includes('PROFESSION_SECTOR_MAPPING_WITHHELD') && (
+      <p className="text-xs text-ca-text-muted">{enumLabel(tEnum, 'professionDiagnostic', 'PROFESSION_SECTOR_MAPPING_WITHHELD')}</p>
+    )}
     {technical && hasCompleteCoverage && hasValidStageCounts && stageCounts.inputExpressions === 0 && coverage && (
       <p className="text-[11px] leading-relaxed text-ca-text-muted">
         {t('ui.profession.upstreamCoverageSummary', {
@@ -301,6 +334,7 @@ export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSecti
                   })}
                 </ul>
               )}
+              </div>)}
             </li>
             );
           })}
@@ -352,7 +386,7 @@ export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSecti
       <p className="text-xs leading-relaxed text-ca-text-muted">
         {t('ui.profession.hierarchyExplanation')}
       </p>
-      {technical && profession.ranking.diagnostics.length > 0 && (
+      {(technical || (modernCounts && profession.ranking.status === 'UNAVAILABLE')) && profession.ranking.diagnostics.length > 0 && (
         <ul aria-label={t('ui.profession.rankingDiagnostics')} className="list-disc space-y-1 pl-5 text-xs text-ca-text-muted">
           {profession.ranking.diagnostics.map((diagnostic) => (
             <li key={diagnostic} title={diagnostic}>
@@ -430,21 +464,25 @@ export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSecti
         </p>
       ) : (
         <ul aria-label={t('ui.profession.candidatesAria')} className="space-y-3">
-          {profession.candidates.map((candidate) => {
-            const domain = enumLabel(tEnum, 'professionDomain', candidate.domain);
-            const family = enumLabel(tEnum, 'professionFamily', candidate.family);
+          {groupProfessionCandidates(profession.candidates).map(group => {
+            const domain = enumLabel(tEnum, 'professionDomain', group.domain ?? '');
+            const family = enumLabel(tEnum, 'professionFamily', group.family);
             return (
               <li
-              key={candidate.candidateId}
+              key={group.key}
               className="rounded-lg border border-ca-border bg-ca-bg/40 p-3 space-y-2"
             >
               <h4 className="text-sm font-medium text-ca-text">
                 {domain} · {family}
               </h4>
+              {group.members.map(candidate => <div key={candidate.candidateId} className="space-y-2">
               <p className="text-xs text-ca-text-muted">{t('ui.profession.basis')}: {enumLabel(tEnum, 'professionBasis', candidate.basis)} · {t('ui.profession.d10Status')}: {enumLabel(tEnum, 'professionCandidateStatus', candidate.d10Status)}</p>
+              {candidate.rankingAssessment && <p className="text-xs text-ca-text-muted">{t(candidate.rankingAssessment.promoted ? 'ui.profession.candidatePromoted' : candidate.rankingAssessment.eligible ? 'ui.profession.candidateEligibleNotPromoted' : 'ui.profession.candidateIneligible')}</p>}
+              {candidate.rankingAssessment?.reasons.filter(reason => !profession.ranking.diagnostics.includes(reason)).map(reason => <p key={reason} className="text-xs text-ca-text-muted">{enumLabel(tEnum, 'professionDiagnostic', reason)}</p>)}
               {technical ? <details open className="text-[11px] text-ca-text-muted">
                 <summary className="cursor-pointer">{t('ui.profession.candidateDetail')}</summary>
                 <dl className="mt-2 grid gap-1 sm:grid-cols-2">
+                  {candidate.rankingAssessment && <div><dt className="inline font-semibold">{t('ui.profession.candidateReference')}: </dt><dd className="inline">{candidate.candidateId}</dd></div>}
                   <div><dt className="inline font-semibold">{t('ui.profession.patternRefs')}: </dt><dd className="inline">{candidate.patternIds.join(', ') || t('ui.axes.none')}</dd></div>
                   <div><dt className="inline font-semibold">{t('ui.profession.expressions')}: </dt><dd className="inline">{candidate.expressionTypes.map((value) => enumLabel(tEnum, 'professionExpressionType', value)).join(', ') || t('ui.axes.none')}</dd></div>
                   <div><dt className="inline font-semibold">{t('ui.profession.mechanismTypes')}: </dt><dd className="inline">{candidate.mechanismTypes.map((value) => enumLabel(tEnum, 'professionMechanismType', value)).join(', ') || t('ui.axes.none')}</dd></div>
@@ -471,6 +509,7 @@ export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSecti
                   ))}
                 </ul>
               )}
+              </div>)}
             </li>
             );
           })}

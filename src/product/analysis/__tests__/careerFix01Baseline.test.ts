@@ -536,9 +536,9 @@ function assertBaselineExpectations(run: ProductAnalysisRun, result: Characteriz
   const timeline = requireValue(conclusion.careerEventTimeline, 'B06 careerEventTimeline');
   const pathway = requireValue(analysis.career.pathwayPotential, 'B05 pathwayPotential');
 
-  expect(analysis.status).toBe(baseline.productStatus);
+  expect.soft(analysis.status).toBe(baseline.productStatus);
 
-  expect({
+  expect.soft({
     finalStatus: c11.finalStatus,
     finalDirection: c11.finalDirection,
     finalStrength: c11.finalStrength,
@@ -562,7 +562,7 @@ function assertBaselineExpectations(run: ProductAnalysisRun, result: Characteriz
     confidenceReasonCodes: c11.confidenceReasons?.map(reason => reason.code)
   }).toEqual(baseline.c11);
 
-  expect({
+  expect.soft({
     resolutionStatus: c9.resolutionStatus,
     overallEffect: c9.overallEffect,
     overallDirection: c9.overallDirection,
@@ -588,7 +588,7 @@ function assertBaselineExpectations(run: ProductAnalysisRun, result: Characteriz
     }))
   }).toEqual(baseline.c9);
 
-  expect({
+  expect.soft({
     availability: c10.availability,
     relationship: c10.relationship,
     natalDirection: c10.natalDirection,
@@ -603,13 +603,13 @@ function assertBaselineExpectations(run: ProductAnalysisRun, result: Characteriz
     diagnostics: c10.diagnostics
   }).toEqual(baseline.c10);
 
-  expect(c8.status).toBe(baseline.c8.status);
-  expect(c8.expressions.map(expression => ({
+  expect.soft(c8.status).toBe(baseline.c8.status);
+  expect.soft(c8.expressions.map(expression => ({
     expressionType: expression.expressionType,
     qualificationStatus: expression.qualificationStatus
   }))).toEqual(baseline.c8.expressions);
 
-  expect({
+  expect.soft({
     version: axes.version,
     promise: axes.promise.status,
     activation: axes.activation.status,
@@ -618,7 +618,7 @@ function assertBaselineExpectations(run: ProductAnalysisRun, result: Characteriz
     timing: axes.timing.status
   }).toEqual(baseline.b01);
 
-  expect({
+  expect.soft({
     status: outcome.status,
     candidateOutcomeCount: outcome.candidateOutcomes.length,
     observedOutcomeCount: outcome.observedOutcomes.length,
@@ -627,7 +627,7 @@ function assertBaselineExpectations(run: ProductAnalysisRun, result: Characteriz
     numericProbabilityAvailable: outcome.numericProbabilityAvailable
   }).toEqual(baseline.b02);
 
-  expect({
+  expect.soft({
     status: profession.status,
     diagnostics: profession.diagnostics,
     stageCounts: profession.stageCounts,
@@ -649,14 +649,14 @@ function assertBaselineExpectations(run: ProductAnalysisRun, result: Characteriz
     }
   }).toEqual(baseline.b04);
 
-  expect({
+  expect.soft({
     status: pathway.status,
     verdict: pathway.verdict,
     employmentStatus: pathway.employment.status,
     independentStatus: pathway.independent.status
   }).toEqual(baseline.b05);
 
-  expect({
+  expect.soft({
     status: timeline.status,
     eventCandidateCount: timeline.eventCandidates.length,
     genericWindowCount: timeline.genericWindows.length,
@@ -666,7 +666,7 @@ function assertBaselineExpectations(run: ProductAnalysisRun, result: Characteriz
     diagnostics: timeline.diagnostics
   }).toEqual(baseline.b06);
 
-  expect({
+  expect.soft({
     canonicalOccurrenceCount: counts.canonicalOccurrenceCount,
     uniqueCanonicalOccurrenceIds: counts.uniqueCanonicalOccurrenceIds,
     uniqueResolvedCanonicalIdentities: counts.uniqueResolvedCanonicalIdentities,
@@ -676,7 +676,7 @@ function assertBaselineExpectations(run: ProductAnalysisRun, result: Characteriz
   }).toEqual(baseline.counts);
 
   const selectorBaseline = baseline.selectors;
-  expect({
+  expect.soft({
     confidence: view.conclusion.confidence,
     confidenceSource: view.conclusion.confidenceSource,
     headlineSource: view.conclusion.headlineSource,
@@ -686,7 +686,7 @@ function assertBaselineExpectations(run: ProductAnalysisRun, result: Characteriz
     challengingEvidenceCount: view.conclusion.challengingEvidenceCount
   }).toEqual(selectorBaseline.viewConclusion);
 
-  expect({
+  expect.soft({
     strengthFactorCount: insights.strengths.factors.length,
     challengeFactorCount: insights.challenges.factors.length,
     strengthsHasSuppressed: insights.strengths.hasSuppressedFactors,
@@ -723,7 +723,7 @@ function assertBaselineExpectations(run: ProductAnalysisRun, result: Characteriz
     p4Limitations: insights.outlook.p4Limitations
   }).toEqual(selectorBaseline.insights);
 
-  expect({
+  expect.soft({
     finalStatus: report.outlook.finalStatus,
     finalDirection: report.outlook.finalDirection,
     finalStrength: report.outlook.finalStrength,

@@ -1,5 +1,7 @@
 import { groupCareerExpressionPresentation } from '../../product/analysis/careerExpressionPresentation';
+import { groupProfessionCandidates } from '../../product/analysis/careerProfessionPresentation';
 import React from 'react';
+import { CareerD10AnalyticalDetails } from './CareerD10AnalyticalDetails';
 import { useTranslation } from 'react-i18next';
 import { enumLabel, type EnumLabelFamily } from '../../i18n/enumLabels';
 import type { CareerInsightsViewModel, CareerInsightFactor, CareerInsightNarrative } from '../../product/analysis/careerInsightsViewModel';
@@ -192,24 +194,33 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
         </div>
         <div className="space-y-2"><h3 className="text-sm font-semibold text-ca-text">{t('insights.direction.d10')}</h3>
           <p className="text-sm text-ca-text-muted">{t('insights.direction.d10Relationship', { value: label('divisionalRelationship', model.d10.relationship) })}</p>
+          {model.d10.analyticalQualification && <CareerD10AnalyticalDetails qualification={model.d10.analyticalQualification} />}
           {model.d10.statement && <p className="text-sm text-ca-text-muted">{narrativeText(model.d10.statement)}</p>}
         </div>
         <div className="space-y-2"><h3 className="text-sm font-semibold text-ca-text">{t('insights.direction.professions')}</h3>
           {model.profession.candidates.length ? <ul className="space-y-2">
-            {model.profession.candidates.map(candidate => {
-              const d10Value = candidate.d10QualificationStatus ?? candidate.d10Status;
-              return <li key={candidate.candidateId} className="rounded-xl border border-ca-border bg-ca-bg/50 p-3 space-y-1">
-                <p className="text-sm font-semibold text-ca-text">{label('professionFamily', candidate.family)}</p>
-                <p className="text-xs text-ca-text-muted">{t('insights.direction.candidateD10')}: {d10Value ? label('professionCandidateStatus', d10Value) : t('insights.direction.d10QualificationUnavailable')}</p>
-                <p className="text-xs text-ca-text-muted">{t('insights.direction.rankingEligibility')}: {candidate.rankingEligibility === 'ELIGIBLE' ? t('insights.direction.rankingEligible') : t('insights.direction.rankingEligibilityNotEstablished')}</p>
-                <p className="text-xs text-ca-text-muted">{t('insights.direction.rankingResult')}: {candidate.rankingResult
-                  ? t('insights.direction.rankResult', { rank: candidate.rankingResult.rank }) + (candidate.rankingResult.partial ? ` ${t('insights.direction.rankPartial')}` : '')
-                  : t('insights.direction.rankingNotEstablished')}</p>
-              </li>;
-            })}
+            {groupProfessionCandidates(model.profession.candidates).map(group => (
+              <li key={group.key} className="rounded-xl border border-ca-border bg-ca-bg/50 p-3 space-y-1">
+                <p className="text-sm font-semibold text-ca-text">{label('professionFamily', group.family)}{group.domain ? ` · ${label('professionDomain', group.domain)}` : ''}</p>
+                {group.members.map(candidate => {
+                  const d10Value = candidate.d10QualificationStatus ?? candidate.d10Status;
+                  return <div key={candidate.candidateId} className="space-y-1">
+                    <p className="text-xs text-ca-text-muted">{t('insights.direction.candidateD10')}: {d10Value ? label('professionCandidateStatus', d10Value) : t('insights.direction.d10QualificationUnavailable')}</p>
+                    <p className="text-xs text-ca-text-muted">{t('insights.direction.rankingEligibility')}: {candidate.rankingEligibility === 'ELIGIBLE' ? t('insights.direction.rankingEligible') : t('insights.direction.rankingEligibilityNotEstablished')}</p>
+                    <p className="text-xs text-ca-text-muted">{t('insights.direction.rankingResult')}: {candidate.rankingResult
+                      ? t('insights.direction.rankResult', { rank: candidate.rankingResult.rank }) + (candidate.rankingResult.partial ? ` ${t('insights.direction.rankPartial')}` : '')
+                      : t('insights.direction.rankingNotEstablished')}</p>
+                    {candidate.rankingReasons?.filter(reason => !model.profession.rankingDiagnostics?.includes(reason)).map(reason =>
+                      <p key={reason} className="text-xs text-ca-text-muted">{label('professionDiagnostic', reason)}</p>)}
+                  </div>;
+                })}
+              </li>
+            ))}
           </ul> : <p className="text-sm text-ca-text-muted">{t('insights.direction.unavailable')}</p>}
+          {model.profession.classificationDiagnostics?.map(reason => <p key={reason} className="text-xs text-ca-text-muted">{label('professionDiagnostic', reason)}</p>)}
           <p className="text-xs text-ca-text-muted">{t('insights.direction.candidateAnalysis')}: {label('professionStatus', model.profession.status)}</p>
           <p className="text-xs text-ca-text-muted">{t('insights.direction.rankingStatus')}: {label('productAvailability', model.profession.rankingStatus)}</p>
+          {model.profession.rankingStatus === 'UNAVAILABLE' && model.profession.rankingDiagnostics?.map(reason => <p key={reason} className="text-xs text-ca-text-muted">{label('professionDiagnostic', reason)}</p>)}
         </div>
         <div className="space-y-2"><h3 className="text-sm font-semibold text-ca-text">{t('insights.direction.pathways')}</h3>
           {pathways ? <>
