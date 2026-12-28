@@ -426,7 +426,24 @@ run('postgres migration integration', () => {
   },60000);
 
   it('retains unresolved leases, quota counters and referenced charts; dry-run rolls back',async()=>{
-    const p=pool();
+    // Retention has a deliberately global safety gate. Other tests in this
+    // file create temporary held/active leases; share no database with them.
+    const retentionDatabase=`coreastro_migration_test_ret_${randomUUID().replaceAll('-', '').slice(0,12)}`;
+    assertDisposableDatabaseName(retentionDatabase);
+    await adminPool!.query(`CREATE DATABASE ${pg.escapeIdentifier(retentionDatabase)}`);
+    const retentionUrl=new URL(databaseUrl);
+    retentionUrl.pathname='/'+retentionDatabase;
+    retentionUrl.hash='';
+    const p=new pg.Pool({
+      connectionString:retentionUrl.toString(),max:2,
+      connectionTimeoutMillis:config.DB_CONNECT_TIMEOUT_MS,
+      statement_timeout:config.DB_STATEMENT_TIMEOUT_MS,
+      lock_timeout:config.DB_LOCK_TIMEOUT_MS,
+      query_timeout:config.DB_STATEMENT_TIMEOUT_MS+1000,
+      idleTimeoutMillis:10000,
+    });
+    p.on('error',()=>{});
+    try {
     await migrate(p,await readMigrations(new URL('../migrations/',import.meta.url)));
     await p.query("INSERT INTO tenants(id) VALUES ('h_tenant')");
     await p.query("INSERT INTO users(id,issuer,subject) VALUES ('h_user','test','h-user')");
@@ -467,6 +484,11 @@ run('postgres migration integration', () => {
     expect((await p.query('SELECT id FROM analyses WHERE tenant_id=$1',['h_tenant'])).rows).toEqual([{id:retained}]);
     expect((await p.query('SELECT lease_id FROM ai_governance_operations WHERE tenant_id=$1',['h_tenant'])).rows).toEqual([{lease_id:unresolved}]);
     expect(await runRetention(p,cut,100,true)).toEqual({operations:0,audit:0,analyses:0,applied:true});
+    } finally {
+      await p.end();
+      // No shared test database is touched, even when an assertion fails.
+      await adminPool!.query(`DROP DATABASE IF EXISTS ${pg.escapeIdentifier(retentionDatabase)} WITH (FORCE)`);
+    }
   },30000);
 
   it('provisions exact issuer identities atomically, isolates tenants and never silently restores access',async()=>{
