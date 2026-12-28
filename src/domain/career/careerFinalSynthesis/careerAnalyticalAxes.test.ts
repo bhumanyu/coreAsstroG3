@@ -355,6 +355,24 @@ describe('B01 independent Career analytical axes', () => {
     expect(axes.activation.result?.semanticStatus).toBe('UNAVAILABLE');
   });
 
+  it('uses the canonical hierarchy rationale for unresolved activation diagnostics', () => {
+    const rationale = 'No approved hierarchy rule covers this MD/AD combination; all level evidence is preserved.';
+    const unresolvedHierarchy = {
+      ...hierarchy(),
+      overallEffect: null,
+      overallDirection: 'UNAVAILABLE',
+      resolutionStatus: 'NOT_ASSESSED',
+      rationale,
+      diagnosticCodes: ['DASHA_HIERARCHY_COMBINATION_NOT_ASSESSED']
+    } as unknown as CareerDashaActivationHierarchy;
+
+    const axes = build({
+      dasha: dasha('UNAVAILABLE', unresolvedHierarchy, [], 'UNDETERMINED', null)
+    });
+
+    expect(axes.activation.diagnostic).toBe(rationale);
+  });
+
   it('builds the activation result without throwing when the Dasha hierarchy is absent', () => {
     const axes = build({ dasha: dasha('SUPPORT', undefined, []) });
 

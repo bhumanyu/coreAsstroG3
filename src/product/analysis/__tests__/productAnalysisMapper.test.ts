@@ -108,6 +108,26 @@ describe('Canonical ProductAnalysis Mapper & Selectors (P-UI-02)', () => {
       temporalState,
       domainInterpretations: [careerInterpretation]
     });
+    const hierarchy = canonicalDasha!.hierarchy;
+    expect(product.career.activation.dasha.hierarchyAssessment).toEqual(
+      hierarchy
+        ? {
+            overallEffect: hierarchy.overallEffect,
+            overallDirection: hierarchy.overallDirection,
+            resolutionStatus: hierarchy.resolutionStatus,
+            statement: hierarchy.statement,
+            diagnosticCodes: [...(hierarchy.diagnosticCodes ?? [])],
+            ...(hierarchy.rationale ? { rationale: hierarchy.rationale } : {})
+          }
+        : undefined
+    );
+    const careerView = selectCareerViewModel(product);
+    expect(careerView.dasha.hierarchyAssessment).toEqual(
+      product.career.activation.dasha.hierarchyAssessment
+    );
+    expect(
+      selectCareerInsightsViewModel(product, careerView).dasha.hierarchyAssessment
+    ).toEqual(product.career.activation.dasha.hierarchyAssessment);
     const nonQuarantinedQualifications = canonicalFoundation!.patternQualifications.filter(
       ({ qualifiedPattern }) => !canonicalFoundation!.quarantineRecords.some(
         record => record.patternId === qualifiedPattern.patternId

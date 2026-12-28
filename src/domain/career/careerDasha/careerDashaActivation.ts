@@ -707,6 +707,7 @@ function resolveCareerDashaHierarchy(
     concurrentChallenge: hierarchyResult.concurrentChallenge,
     subordinateRefinements: hierarchyResult.subordinateRefinements,
     diagnosticCodes: hierarchyResult.diagnosticCodes,
+    rationale: hierarchyResult.rationale,
     ...(linkageAssessments ? { linkageAssessments } : {}),
     ...(linkageConvergence ? { linkageConvergence } : {}),
     statement,

@@ -220,6 +220,37 @@ describe('CareerInsights C11 verdict states', () => {
   });
 });
 
+describe('CareerInsights Dasha hierarchy assessment', () => {
+  it('renders canonical unresolved status and rationale beside level results', () => {
+    const base = createProductAnalysis();
+    const rationale = 'No approved hierarchy rule covers this MD/AD combination; all level evidence is preserved.';
+    const analysis = createProductAnalysis({
+      career: {
+        ...base.career,
+        activation: {
+          ...base.career.activation,
+          dasha: {
+            ...base.career.activation.dasha,
+            hierarchyAssessment: {
+              overallEffect: null,
+              overallDirection: 'UNAVAILABLE',
+              resolutionStatus: 'NOT_ASSESSED',
+              statement: 'Career Dasha hierarchy is NOT_ASSESSED; MD, AD, PD, and relationship evidence are preserved.',
+              rationale,
+              diagnosticCodes: ['DASHA_HIERARCHY_COMBINATION_NOT_ASSESSED']
+            }
+          }
+        }
+      }
+    });
+
+    renderInsights(analysis);
+
+    expect(screen.getByText('Combined hierarchy assessment: Not assessed')).toBeInTheDocument();
+    expect(screen.getByText(rationale)).toBeInTheDocument();
+  });
+});
+
 describe('CareerInsights confidence provenance', () => {
   it('shows C11 confidence when supplied', () => {
     renderInsights(createProductAnalysis());

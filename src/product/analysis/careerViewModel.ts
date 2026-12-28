@@ -107,6 +107,7 @@ export interface CareerDashaViewModel {
   readonly status: ProductAvailability;
   readonly currentActivation?: string;
   readonly currentPressure?: string;
+  readonly hierarchyAssessment?: ProductAnalysis['career']['activation']['dasha']['hierarchyAssessment'];
   readonly periods: readonly CareerDashaPeriodViewModel[];
   readonly md?: CareerDashaPeriodViewModel;
   readonly ad?: CareerDashaPeriodViewModel;
@@ -560,6 +561,9 @@ export function selectCareerViewModel(
     status: career.activation.dasha.status,
     currentActivation: career.activation.dasha.currentActivation,
     currentPressure: career.activation.dasha.currentPressure,
+    ...(career.activation.dasha.hierarchyAssessment
+      ? { hierarchyAssessment: career.activation.dasha.hierarchyAssessment }
+      : {}),
     periods,
     md: periods.find((p) => p.level === 'MD'),
     ad: periods.find((p) => p.level === 'AD'),

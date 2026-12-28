@@ -219,6 +219,7 @@ export interface CareerDashaActivationHierarchy {
   readonly concurrentChallenge?: ConcurrentChallenge;
   readonly subordinateRefinements?: readonly SubordinateRefinement[];
   readonly diagnosticCodes?: readonly string[];
+  readonly rationale?: string;
   readonly linkageAssessments?: readonly CareerDashaLinkageAssessment[];
   readonly linkageConvergence?: readonly CareerDashaConvergenceResult[];
   readonly statement: string;

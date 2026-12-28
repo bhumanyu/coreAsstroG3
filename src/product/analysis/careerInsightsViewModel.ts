@@ -123,6 +123,7 @@ export interface CareerInsightDasha {
   readonly status: CareerViewModel['dasha']['status'];
   readonly currentActivation?: string;
   readonly currentPressure?: string;
+  readonly hierarchyAssessment?: CareerViewModel['dasha']['hierarchyAssessment'];
   readonly periods: readonly CareerInsightDashaPeriod[];
 }
 
@@ -586,6 +587,9 @@ export function selectCareerInsightsViewModel(
     status: source.dasha.status,
     ...(source.dasha.currentActivation !== undefined ? { currentActivation: source.dasha.currentActivation } : {}),
     ...(source.dasha.currentPressure !== undefined ? { currentPressure: source.dasha.currentPressure } : {}),
+    ...(source.dasha.hierarchyAssessment
+      ? { hierarchyAssessment: source.dasha.hierarchyAssessment }
+      : {}),
     periods: source.dasha.periods.map(period => {
       const statement = narrativeText(period.statement);
       return {

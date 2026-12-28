@@ -1366,6 +1366,20 @@ function mapCareer(
       dasha: {
         status: (dashaPeriods.length > 0 || detail?.timing?.status === 'AVAILABLE') ? 'AVAILABLE' : 'UNAVAILABLE',
         periods: dashaPeriods,
+        ...(canonicalDasha?.hierarchy
+          ? {
+              hierarchyAssessment: {
+                overallEffect: canonicalDasha.hierarchy.overallEffect,
+                overallDirection: canonicalDasha.hierarchy.overallDirection,
+                resolutionStatus: canonicalDasha.hierarchy.resolutionStatus,
+                statement: canonicalDasha.hierarchy.statement,
+                diagnosticCodes: [...(canonicalDasha.hierarchy.diagnosticCodes ?? [])],
+                ...(canonicalDasha.hierarchy.rationale
+                  ? { rationale: canonicalDasha.hierarchy.rationale }
+                  : {})
+              }
+            }
+          : {}),
         currentActivation: detail?.timing?.status === 'AVAILABLE'
           ? detail.timing.currentActivation || detail.currentActivation
           : undefined,

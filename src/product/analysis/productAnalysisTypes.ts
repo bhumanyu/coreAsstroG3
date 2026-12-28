@@ -24,6 +24,7 @@ import type {
   CareerDashaActivationDiagnosticCode,
   CareerDashaExpressionAnalysisStatus
 } from '../../domain/career/careerDasha/careerDashaActivationTypes';
+import type { CareerDashaCanonicalAnalysis } from '../../domain/career/careerDasha/careerDashaCanonicalTypes';
 import type { CareerDashaPeriodReason } from '../../domain/career/careerDasha/careerDashaPeriodStatement';
 import type { CareerProfessionAnalysis } from '../../domain/career/careerProfession/careerProfessionTypes';
 import type { CareerPatternClassification } from '../../domain/career/careerPattern/careerPatternTypes';
@@ -315,6 +316,10 @@ export interface CareerActivationProduct {
     readonly periods: readonly ProductDashaPeriod[];
     readonly currentActivation?: string;
     readonly currentPressure?: string;
+    readonly hierarchyAssessment?: Pick<
+      NonNullable<CareerDashaCanonicalAnalysis['hierarchy']>,
+      'overallEffect' | 'overallDirection' | 'resolutionStatus' | 'statement' | 'diagnosticCodes' | 'rationale'
+    >;
   };
   readonly transit: TransitProductResult;
 }
