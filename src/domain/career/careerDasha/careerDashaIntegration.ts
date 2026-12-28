@@ -383,7 +383,12 @@ function getCurrentDasha(
  * - Builds relevanceByPlanet and conditionByPlanet maps from natal.relevance / natal.condition
  * - Builds an expressions-by-planet map derived from expression.expressions[].evidence[].planets
  * - Iterates CAREER_DASHA_PLANET_ORDER
- * - Skips planets with no C5 relevance (missing evidence is not negative evidence)
+ * - Skips planets with no C5 relevance and no C6 condition data, unless the
+ *   planet appears in the MD/AD/PD timing (missing evidence is not negative
+ *   evidence, but timing planets always get an assessed context)
+ * - Builds NEUTRAL-relevance contexts (empty roles/relatedHouses) for planets
+ *   that have condition data or timing presence but no career relevance, so
+ *   C6 dignity/condition still flows through to activation
  * - Preserves unavailable/insufficient C6 conditions without coercing them to direction.
  * - Sorts relatedHouses numerically and relatedPlanets by canonical order
  * - Freezes each context
@@ -515,7 +520,8 @@ function buildPlanetContexts(
   mechanismCandidates?: readonly CareerMechanismCandidate[],
   expressionQualificationStatusesByPlanet:
     ReadonlyMap<Planet, readonly CareerDashaExpressionQualificationProvenance[]> = new Map(),
-  traceEntries: string[] = []
+  traceEntries: string[] = [],
+  timingPlanets: ReadonlySet<Planet> = new Set()
 ): readonly CareerDashaPlanetContext[] {
   // Build relevance and condition maps
   const relevanceByPlanet = new Map<Planet, CareerPlanetaryRelevance>();
@@ -571,13 +577,21 @@ function buildPlanetContexts(
 
   for (const planet of CAREER_DASHA_PLANET_ORDER) {
     const relevance = relevanceByPlanet.get(planet);
+    const condition = conditionByPlanet.get(planet);
 
-    // Skip planets with no C5 relevance (missing evidence is not negative evidence)
-    if (!relevance || relevance.relevance === 'NEUTRAL') {
+    // Skip planets with no C5 relevance and no C6 condition data — missing
+    // evidence is not negative evidence. A planet is still contextualized
+    // when C6 condition data exists (dignity/combustion/affliction must flow
+    // through even without career relevance) or when it appears in the
+    // MD/AD/PD timing, where an assessed-but-not-career-relevant context is
+    // required instead of INSUFFICIENT_DATA.
+    if (!relevance && !condition && !timingPlanets.has(planet)) {
       continue;
     }
 
-    const condition = conditionByPlanet.get(planet);
+    // Planets without C5 relevance are NEUTRAL with no roles/houses; their
+    // C6 condition is preserved so dignity/condition still surface.
+    const planetRelevance = relevance?.relevance ?? 'NEUTRAL';
 
     // Preserve C6 UNAVAILABLE — do NOT default to WEAK/MODERATE
     const planetCondition = condition?.condition ?? 'UNAVAILABLE';
@@ -585,7 +599,7 @@ function buildPlanetContexts(
     const conditionAssessment = getConditionAssessment(condition, afflictionAssessed);
 
     // Merge relatedPlanets from relevance and condition, deduped and sorted by canonical order
-    const relevanceRelatedPlanets = relevance.relatedPlanets;
+    const relevanceRelatedPlanets = relevance?.relatedPlanets ?? [];
     const conditionRelatedPlanets = condition?.relatedPlanets ?? [];
     const mergedRelatedPlanets = Array.from(new Set([...relevanceRelatedPlanets, ...conditionRelatedPlanets]));
 
@@ -599,7 +613,7 @@ function buildPlanetContexts(
     });
 
     // Sort relatedHouses numerically
-    const sortedRelatedHouses = Array.from(relevance.relatedHouses).sort((a, b) => a - b);
+    const sortedRelatedHouses = Array.from(relevance?.relatedHouses ?? []).sort((a, b) => a - b);
 
     // Get expressions for this planet (deduplicated)
     const planetExpressionsMap = expressionsByPlanet.get(planet);
@@ -610,8 +624,8 @@ function buildPlanetContexts(
     // Build planet context
     const planetContext: CareerDashaPlanetContext = Object.freeze({
       planet,
-      relevance: relevance.relevance,
-      roles: Object.freeze([...relevance.roles]),
+      relevance: planetRelevance,
+      roles: Object.freeze([...(relevance?.roles ?? [])]),
       condition: planetCondition,
       conditionAssessment,
       afflictionAssessed,
@@ -631,14 +645,14 @@ function buildPlanetContexts(
         : {}),
       relatedHouses: Object.freeze(sortedRelatedHouses),
       relatedPlanets: Object.freeze(mergedRelatedPlanets),
-      ...(relevance.careerHouseAspects !== undefined
+      ...(relevance?.careerHouseAspects !== undefined
         ? { careerHouseAspects: relevance.careerHouseAspects }
         : {}),
-      ...(relevance.careerAspectFeedAvailability !== undefined
+      ...(relevance?.careerAspectFeedAvailability !== undefined
         ? { careerAspectFeedAvailability: relevance.careerAspectFeedAvailability }
         : {}),
       relevanceEvidenceIds: Object.freeze(Array.from(new Set(
-        (relevance.evidenceOccurrences ?? [])
+        (relevance?.evidenceOccurrences ?? [])
           .flatMap(item => item.occurrenceId ? [item.occurrenceId] : [])
       )).sort()),
       conditionEvidenceIds: Object.freeze(
@@ -842,6 +856,14 @@ function buildCareerDashaActivationContext(
     });
   }
 
+  // Planets appearing in the MD/AD/PD timing always receive a planet context
+  // so an assessed-but-not-career-relevant planet resolves DOES_NOT_ACTIVATE
+  // instead of INSUFFICIENT_DATA.
+  const timingPlanets = new Set<Planet>(
+    [mdTiming.planet, adTiming.planet, pdTiming.planet]
+      .filter((planet): planet is Planet => planet !== undefined)
+  );
+
   // Build planet contexts
   // Per P2-11C Gate 3: Use mechanism-aware planet resolution when available
   const expressionAnalysisStatus = expression?.analysisStatus ?? 'UNAVAILABLE';
@@ -853,7 +875,8 @@ function buildCareerDashaActivationContext(
         expressionQualificationStatusesByPlanet,
         expression,
         input.mechanismCandidates,
-        expressionTraceEntries
+        expressionTraceEntries,
+        timingPlanets
       )
     : buildPlanetContexts(
         natal,
@@ -861,7 +884,8 @@ function buildCareerDashaActivationContext(
         expressionAnalysisStatus,
         input.mechanismCandidates,
         expressionQualificationStatusesByPlanet,
-        expressionTraceEntries
+        expressionTraceEntries,
+        timingPlanets
       );
   const expressionInputChannels = Object.freeze(
     ([
@@ -995,7 +1019,8 @@ function buildPlanetContextsFromMechanismAware(
     ReadonlyMap<Planet, readonly CareerDashaExpressionQualificationProvenance[]> = new Map(),
   expression: CareerExpressionAnalysis | undefined,
   mechanismCandidates: readonly CareerMechanismCandidate[] | undefined,
-  traceEntries: string[]
+  traceEntries: string[],
+  timingPlanets: ReadonlySet<Planet> = new Set()
 ): readonly CareerDashaPlanetContext[] {
   const planetContexts: CareerDashaPlanetContext[] = [];
 
@@ -1059,8 +1084,15 @@ function buildPlanetContextsFromMechanismAware(
     conditionByPlanet.set(condition.planet, condition);
   }
 
-  // Build planet contexts for resolved planets
-  for (const planet of resolvedPlanets) {
+  // Context planets are the mechanism-resolved participants plus any planet
+  // appearing in the MD/AD/PD timing, so a timing planet always resolves an
+  // assessed context instead of INSUFFICIENT_DATA.
+  const contextPlanets = Array.from(
+    new Set<Planet>([...resolvedPlanets, ...timingPlanets])
+  );
+
+  // Build planet contexts for resolved and timing planets
+  for (const planet of contextPlanets) {
     const relevance = relevanceByPlanet.get(planet);
     const condition = conditionByPlanet.get(planet);
 
@@ -1071,8 +1103,10 @@ function buildPlanetContextsFromMechanismAware(
     const afflictionAssessed = isAfflictionAssessed(condition);
     const conditionAssessment = getConditionAssessment(condition, afflictionAssessed);
 
-    // Skip planets with no relevance (missing evidence is not negative evidence)
-    if (planetRelevance === 'NEUTRAL') {
+    // Skip planets with no C5 relevance and no C6 condition data unless they
+    // appear in the timing (missing evidence is not negative evidence, but a
+    // conditioned or timing planet still gets an assessed context).
+    if (!relevance && !condition && !timingPlanets.has(planet)) {
       continue;
     }
 

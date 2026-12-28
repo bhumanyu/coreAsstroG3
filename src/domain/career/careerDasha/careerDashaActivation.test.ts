@@ -253,8 +253,11 @@ describe('Career Dasha Activation', () => {
       const result = resolveCareerDashaActivation(context);
 
       expect(result.md.effect).toBe('DOES_NOT_ACTIVATE');
-      expect(result.md.direction).toBe('UNAVAILABLE');
-      expect(result.md.strength).toBe('UNDETERMINED');
+      // Assessed but not career-relevant: NEUTRAL direction with a real
+      // strength derived from condition — UNAVAILABLE is reserved for
+      // unassessed condition evidence.
+      expect(result.md.direction).toBe('NEUTRAL');
+      expect(result.md.strength).toBe('MODERATE');
     });
 
     it('INSUFFICIENT_DATA when only NATURAL_KARAKA with no career promise', () => {
@@ -1406,7 +1409,8 @@ describe('Career Dasha Activation', () => {
 
       const result = resolveCareerDashaActivation(context);
 
-      expect(result.md.direction).toBe('UNAVAILABLE');
+      expect(result.md.direction).toBe('NEUTRAL');
+      expect(result.md.strength).toBe('MODERATE');
       expect(result.md.effect).toBe('DOES_NOT_ACTIVATE');
       expect(result.md.activationEligibility).toBe('NONE');
     });

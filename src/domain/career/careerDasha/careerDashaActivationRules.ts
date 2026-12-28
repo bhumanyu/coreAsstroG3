@@ -301,7 +301,10 @@ export function resolveCareerDashaPlanetDirection(
     return 'NEUTRAL';
   }
 
-  return 'UNAVAILABLE';
+  // Planet was assessed (usable condition checked above) but carries no
+  // career relevance: NEUTRAL direction with a real strength, not
+  // UNAVAILABLE — UNAVAILABLE is reserved for unassessed condition evidence.
+  return 'NEUTRAL';
 }
 
 export function isCareerDashaRelevant(

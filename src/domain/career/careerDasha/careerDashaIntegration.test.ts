@@ -2256,6 +2256,81 @@ describe('C9 Dasha Integration', () => {
     });
   });
 
+  it('resolves an assessed context for an exalted dasha planet without C5 relevance', () => {
+    // Regression: a timing planet (e.g. Rahu) with EXALTED dignity and strong
+    // C6 condition but no career relevance must not collapse to
+    // INSUFFICIENT_DATA — the condition flows through and the period reports
+    // DOES_NOT_ACTIVATE / NEUTRAL direction / real strength with a
+    // NOT_CAREER_RELEVANT reason.
+    const baseHoroscope = makeHoroscopeWithDasha();
+    const horoscope = Object.freeze({
+      ...baseHoroscope,
+      dashaInterpretation: Object.freeze({
+        current: Object.freeze({
+          mahadasha: Object.freeze({
+            planet: Planet.RAHU,
+            start: '2020-01-01',
+            end: '2025-01-01'
+          }),
+          antardasha: Object.freeze({
+            planet: Planet.JUPITER,
+            start: '2020-01-01',
+            end: '2022-01-01'
+          }),
+          pratyantardasha: Object.freeze({
+            planet: Planet.MERCURY,
+            start: '2020-01-01',
+            end: '2021-01-01'
+          })
+        })
+      })
+    }) as Horoscope;
+
+    const rahuCondition: CareerPlanetaryConditionResult = Object.freeze({
+      planet: Planet.RAHU,
+      relevance: 'NEUTRAL',
+      condition: 'STRONG',
+      dignity: 'EXALTED',
+      affliction: 'NONE' as any,
+      motion: 'DIRECT' as any,
+      combustion: 'NOT_COMBUST' as any,
+      positiveFactors: Object.freeze([]),
+      negativeFactors: Object.freeze([]),
+      relatedPlanets: Object.freeze([]),
+      conditional: false,
+      assessment: 'FULL',
+      afflictionAssessed: true,
+      statement: 'Rahu is exalted and strongly conditioned.'
+    });
+
+    const natal = makeMinimalNatal();
+    const result = buildCareerDashaAnalysis(makeInput({
+      horoscope,
+      natal: Object.freeze({
+        ...natal,
+        // No C5 relevance entry for RAHU — C6 condition data only.
+        condition: Object.freeze([rahuCondition])
+      })
+    }));
+
+    expect(result.md.planet).toBe(Planet.RAHU);
+    expect(result.md.effect).toBe('DOES_NOT_ACTIVATE');
+    expect(result.md.direction).toBe('NEUTRAL');
+    expect(result.md.strength).toBe('MODERATE');
+    expect(result.md.reason?.code).toBe('NOT_CAREER_RELEVANT');
+    expect(result.hierarchy?.diagnosticTrace?.planetContextResolution).toContainEqual(
+      expect.objectContaining({ level: 'MD', planet: Planet.RAHU, resolved: true })
+    );
+    expect(result.hierarchy?.diagnosticTrace?.levels[0]).toMatchObject({
+      level: 'MD',
+      contextResolved: true,
+      relevance: 'NEUTRAL',
+      condition: 'STRONG',
+      isRelevant: false,
+      effect: 'DOES_NOT_ACTIVATE'
+    });
+  });
+
   it('applies the C8 producer status contract to the C9 empty-expression fallback', () => {
     const natal = makeMinimalNatal();
     const primaryCondition: CareerPlanetaryConditionResult = {
@@ -4074,14 +4149,19 @@ describe('C9 Dasha Integration', () => {
               analysisStatus: 'EXECUTED'
             })
           }),
-          selectedPeriod: makeSelectedPeriodWithCanonicalPd()
+          // MD_AD selection: MD=SATURN (NEUTRAL relevance), AD=JUPITER
+          // (PRIMARY), no PD planet — each level must use its own trace.
+          selectedPeriod: makeSelectedPeriodWithCanonicalIds()
         });
 
         if (!result) {
           throw new Error('Expected result to be defined');
         }
 
-        expect(result.md.assessment.sourceCoverage.expression).toBe('UNAVAILABLE');
+        // NEUTRAL-relevance timing planets still resolve a context, so the
+        // executed C8 analysis reports FULL expression coverage per level;
+        // only the planet-less PD level remains UNAVAILABLE.
+        expect(result.md.assessment.sourceCoverage.expression).toBe('FULL');
         expect(result.ad.assessment.sourceCoverage.expression).toBe('FULL');
         expect(result.pd.assessment.sourceCoverage.expression).toBe('UNAVAILABLE');
       });
