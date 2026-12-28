@@ -229,7 +229,7 @@ describe('Career Expression Resolver (P2-08A)', () => {
   });
 
   describe('Spec §33.B: Dispositor-refined mechanism→expression', () => {
-    it('should include dispositor-refined mechanisms in expression resolution', () => {
+    it('rejects a refinement without its own base candidate identity', () => {
       const baseCandidate: CareerMechanismCandidate = createMockMechanismCandidate(
         'RESEARCH',
         'PATTERN_1'
@@ -254,12 +254,14 @@ describe('Career Expression Resolver (P2-08A)', () => {
 
       const result = defaultCareerExpressionResolver.resolve(input);
 
-      expect(result.status).toBe('COMPLETE');
-      expect(result.sourceMechanismIds).toHaveLength(2);
-      // Both RESEARCH mechanisms are grouped into one RESEARCH_WORK expression
+      expect(result.status).toBe('PARTIAL');
+      expect(result.sourceMechanismIds).toEqual([baseCandidate.candidateId]);
+      expect(result.sourceDiagnostics).toContainEqual(expect.objectContaining({
+        code: 'C8_REFINEMENT_SOURCE_MISSING', candidateId: refinedCandidateWithCustomId.candidateId
+      }));
       expect(result.expressions).toHaveLength(1);
       expect(result.expressions[0].expressionType).toBe('RESEARCH_WORK');
-      expect(result.expressions[0].sourceMechanismIds).toHaveLength(2);
+      expect(result.expressions[0].sourceMechanismIds).toEqual([baseCandidate.candidateId]);
     });
   });
 

@@ -16,12 +16,13 @@ import type {
 import type {
   Career10LFoundation
 } from '../career10h/career10LFoundationTypes';
+import { freezeExpressionSourceDiagnostics, normalizeCareerExpressionSources } from './careerExpressionSourceIntegrity';
 import { CAREER_EXPRESSION_RULES } from './careerExpressionRules';
 import type { CareerExpressionRule } from './careerExpressionRules';
 import {
   createCareerExpressionId,
   createExpressionEvidenceId,
-  deduplicateExpressionCandidates,
+  resolveExpressionIdentityConflicts,
   canonicalSortExpressionCandidates,
   mergeExpressionProvenances
 } from './careerExpressionUtils';
@@ -66,6 +67,14 @@ export class DefaultCareerExpressionResolver {
    * @returns Frozen CareerExpressionAnalysisResult
    */
   resolve(input: CareerExpressionResolverInput): CareerExpressionAnalysisResult {
+    return this.resolveWithSources(input).analysis;
+  }
+
+  /** Production and compatibility consumers reuse the same effective source inventory. */
+  resolveWithSources(input: CareerExpressionResolverInput): {
+    readonly analysis: CareerExpressionAnalysisResult;
+    readonly mechanisms: readonly CareerMechanismCandidate[];
+  } {
     const {
       careerMechanismCandidates,
       careerMechanismRefinements,
@@ -85,14 +94,16 @@ export class DefaultCareerExpressionResolver {
     }
 
     // Normalize candidates: combine base candidates with refinements
-    const allMechanismCandidates = this.normalizeMechanismCandidates(
-      careerMechanismCandidates,
-      careerMechanismRefinements
-    );
+    const inventory = normalizeCareerExpressionSources(careerMechanismCandidates, careerMechanismRefinements);
+    const allMechanismCandidates = inventory.candidates;
+    const sourceDiagnostics = inventory.diagnostics;
 
     // Check for insufficient data (no mechanism candidates at all)
     if (allMechanismCandidates.length === 0) {
-      return this.createInsufficientDataResult(missingInputs);
+      return Object.freeze({
+        analysis: Object.freeze({ ...this.createInsufficientDataResult(missingInputs), ...(sourceDiagnostics.length ? { sourceDiagnostics } : {}) }),
+        mechanisms: allMechanismCandidates
+      });
     }
 
     // Match rules against mechanism types and emit candidates
@@ -103,13 +114,16 @@ export class DefaultCareerExpressionResolver {
     );
 
     // Dedupe by (expressionType, canonical-source-set) merging provenance
-    const deduplicatedCandidates = deduplicateExpressionCandidates(expressionCandidates);
+    const identity = resolveExpressionIdentityConflicts(expressionCandidates);
+    const deduplicatedCandidates = identity.candidates;
+    const allDiagnostics = freezeExpressionSourceDiagnostics([...sourceDiagnostics, ...identity.diagnostics]);
 
     // Canonical sort
     const sortedCandidates = canonicalSortExpressionCandidates(deduplicatedCandidates);
 
     // Determine status based on missing inputs
-    const status = this.determineStatus(missingInputs, sortedCandidates);
+    const status = allDiagnostics.some(item => item.severity === 'ERROR')
+      ? 'PARTIAL' : this.determineStatus(missingInputs, sortedCandidates);
 
     // Build aggregate provenance
     const aggregateProvenance = this.buildAggregateProvenance(sortedCandidates);
@@ -127,47 +141,17 @@ export class DefaultCareerExpressionResolver {
 
     // Return frozen result
     return Object.freeze({
-      expressions: sortedCandidates,
-      status,
-      sourceMechanismIds,
-      missingInputs: Object.freeze(missingInputs),
-      unmappedMechanismTypes,
-      provenance: aggregateProvenance
+      analysis: Object.freeze({
+        expressions: sortedCandidates,
+        status,
+        sourceMechanismIds,
+        missingInputs: Object.freeze(missingInputs),
+        unmappedMechanismTypes,
+        provenance: aggregateProvenance,
+        ...(allDiagnostics.length ? { sourceDiagnostics: allDiagnostics } : {})
+      }),
+      mechanisms: allMechanismCandidates
     });
-  }
-
-  /**
-   * Normalizes mechanism candidates by combining base candidates with refinements.
-   * Refinements are treated as additional sources for expression resolution.
-   *
-   * @param baseCandidates - Base mechanism candidates
-   * @param refinements - Optional refined mechanism candidates
-   * @returns Combined array of mechanism candidates
-   */
-  private normalizeMechanismCandidates(
-    baseCandidates: readonly CareerMechanismCandidate[],
-    refinements?: readonly CareerMechanismCandidate[]
-  ): readonly CareerMechanismCandidate[] {
-    if (!refinements || refinements.length === 0) {
-      return baseCandidates;
-    }
-
-    // Combine and deduplicate by candidateId
-    const candidateMap = new Map<string, CareerMechanismCandidate>();
-
-    for (const candidate of baseCandidates) {
-      candidateMap.set(candidate.candidateId, candidate);
-    }
-
-    for (const refinement of refinements) {
-      candidateMap.set(refinement.candidateId, refinement);
-    }
-
-    return Object.freeze(
-      Array.from(candidateMap.values()).sort((a, b) =>
-        a.candidateId.localeCompare(b.candidateId)
-      )
-    );
   }
 
   /**

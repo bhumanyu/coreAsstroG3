@@ -21,7 +21,8 @@ export function assessCareerInterpretationAvailability(input: CareerInterpretati
     : c11.confidenceCoverage.status === 'PARTIAL' ? 'PARTIAL' : 'AVAILABLE';
   const expression: InterpretationAvailability = !c8 ? 'UNAVAILABLE'
     : c8.status === 'INSUFFICIENT_DATA' ? 'INSUFFICIENT'
-    : c8.status === 'PARTIAL' || c8.expressions.some(e => e.qualificationStatus !== 'QUALIFIED') ? 'PARTIAL' : 'AVAILABLE';
+    : c8.status === 'PARTIAL' || c8.expressions.length === 0 ||
+      c8.expressions.some(e => e.qualificationStatus !== 'QUALIFIED') ? 'PARTIAL' : 'AVAILABLE';
   const activation: InterpretationAvailability = !c9 || c9.semanticStatus === 'UNAVAILABLE' ? 'UNAVAILABLE'
     : c9.semanticStatus === 'INSUFFICIENT' || c9.overallEffect === 'INSUFFICIENT_DATA' ? 'INSUFFICIENT'
     : c9.semanticStatus === 'PARTIAL' || c9.overallEffect === null || c9.overallEffect === 'UNKNOWN'

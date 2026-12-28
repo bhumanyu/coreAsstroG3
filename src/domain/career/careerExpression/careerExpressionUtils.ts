@@ -1,8 +1,10 @@
 import type {
   CareerExpressionCandidate,
   CareerMechanismExpressionEvidence,
-  CareerExpressionProvenance
+  CareerExpressionProvenance,
+  CareerExpressionSourceDiagnostic
 } from './careerExpressionTypes';
+import { freezeExpressionSourceDiagnostics, sourceFingerprint } from './careerExpressionSourceIntegrity';
 import type { ParticipantId } from '../careerParticipantRoles';
 import { compareParticipantIds } from '../careerMechanism/careerMechanismUtils';
 
@@ -87,8 +89,8 @@ export function createExpressionRuleId(ruleId: string): string {
 }
 
 /**
- * Deduplicates expression candidates by (expressionType, canonical-source-set).
- * Merges provenance from duplicates and returns a frozen array sorted by expressionId.
+ * Deduplicates equivalent expression occurrences by expressionId.
+ * Conflicting occurrences are withheld; distinct source sets retain their IDs.
  *
  * @param candidates - Array of expression candidates
  * @returns Deduplicated, merged, and frozen expression candidate array
@@ -96,45 +98,36 @@ export function createExpressionRuleId(ruleId: string): string {
 export function deduplicateExpressionCandidates(
   candidates: readonly CareerExpressionCandidate[]
 ): readonly CareerExpressionCandidate[] {
-  const candidateMap = new Map<string, CareerExpressionCandidate>();
+  return resolveExpressionIdentityConflicts(candidates).candidates;
+}
 
+/** Same occurrence identity is not the same thing as a semantic group.
+ * Exact repeats collapse; conflicting identities are withheld with a diagnostic.
+ */
+export function resolveExpressionIdentityConflicts(candidates: readonly CareerExpressionCandidate[]): {
+  readonly candidates: readonly CareerExpressionCandidate[];
+  readonly diagnostics: readonly CareerExpressionSourceDiagnostic[];
+} {
+  const groups = new Map<string, CareerExpressionCandidate[]>();
   for (const candidate of candidates) {
-    // Canonical key: expressionType + sorted sourceMechanismIds
-    const key = `${candidate.expressionType}:${[...candidate.sourceMechanismIds].sort().join(',')}`;
-
-    if (candidateMap.has(key)) {
-      // Merge provenance with existing candidate
-      const existing = candidateMap.get(key)!;
-      const mergedProvenance = mergeExpressionProvenances(
-        existing.provenance,
-        candidate.provenance
-      );
-
-      // Merge evidence (deduplicate by evidenceId)
-      const mergedEvidence = deduplicateExpressionEvidence([
-        ...existing.evidence,
-        ...candidate.evidence
-      ]);
-
-      // Rebuild candidate with merged provenance and evidence
-      const mergedCandidate: CareerExpressionCandidate = Object.freeze({
-        ...existing,
-        evidence: mergedEvidence,
-        provenance: mergedProvenance
-      });
-
-      candidateMap.set(key, mergedCandidate);
-    } else {
-      candidateMap.set(key, candidate);
-    }
+    const group = groups.get(candidate.expressionId) ?? [];
+    group.push(candidate);
+    groups.set(candidate.expressionId, group);
   }
-
-  // Sort by expressionId and freeze
-  const deduplicated = Array.from(candidateMap.values()).sort((a, b) =>
-    a.expressionId.localeCompare(b.expressionId)
-  );
-
-  return Object.freeze(deduplicated);
+  const retained: CareerExpressionCandidate[] = [];
+  const diagnostics: CareerExpressionSourceDiagnostic[] = [];
+  for (const [candidateId, group] of groups) {
+    const conflict = !candidateId.trim() || new Set(group.map(sourceFingerprint)).size > 1;
+    if (conflict || group.length > 1) diagnostics.push({
+      code: conflict ? 'C8_CONFLICTING_EXPRESSION_ID' : 'C8_DUPLICATE_EXPRESSION_ID',
+      severity: conflict ? 'ERROR' : 'WARNING', candidateId
+    });
+    if (!conflict) retained.push([...group].sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))[0]);
+  }
+  return Object.freeze({
+    candidates: Object.freeze(retained.sort((a, b) => a.expressionId.localeCompare(b.expressionId))),
+    diagnostics: freezeExpressionSourceDiagnostics(diagnostics)
+  });
 }
 
 /**
@@ -147,15 +140,16 @@ export function deduplicateExpressionCandidates(
 export function deduplicateExpressionEvidence(
   evidence: readonly CareerMechanismExpressionEvidence[]
 ): readonly CareerMechanismExpressionEvidence[] {
-  const evidenceMap = new Map<string, CareerMechanismExpressionEvidence>();
-
+  const groups = new Map<string, CareerMechanismExpressionEvidence[]>();
   for (const ev of evidence) {
-    if (!evidenceMap.has(ev.evidenceId)) {
-      evidenceMap.set(ev.evidenceId, ev);
-    }
+    const group = groups.get(ev.evidenceId) ?? [];
+    group.push(ev);
+    groups.set(ev.evidenceId, group);
   }
-
-  const deduplicated = Array.from(evidenceMap.values()).sort((a, b) =>
+  const deduplicated = [...groups.values()]
+    .filter(group => new Set(group.map(sourceFingerprint)).size === 1)
+    .map(group => [...group].sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))[0])
+    .sort((a, b) =>
     a.evidenceId.localeCompare(b.evidenceId)
   );
 

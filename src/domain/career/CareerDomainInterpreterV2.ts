@@ -130,6 +130,9 @@ import {
 } from './careerExpression/defaultCareerExpressionResolver';
 import { buildCareerExpressionCanonicalResult } from './careerExpression/careerExpressionCanonicalBuilder';
 import {
+  freezeExpressionSourceDiagnostics, isConsumableCareerExpression, normalizeCareerExpressionSources
+} from './careerExpression/careerExpressionSourceIntegrity';
+import {
   adaptMechanismExpressionToLegacy
 } from './careerExpression/mechanismExpressionToLegacyAdapter';
 import type {
@@ -281,9 +284,10 @@ export function interpretCareerV2(
    * When resolvedMechanisms is empty or INSUFFICIENT_DATA, the bridge emits an explicit
    * unavailable expression analysis rather than falling back to the legacy natal-derived path.
    */
-  const careerMechanismCandidates = Object.freeze(
+  const baseExpressionInventory = normalizeCareerExpressionSources(
     canonicalCareerFoundation.resolvedMechanisms.map(m => m.candidate)
   );
+  const baseMechanismCandidates = baseExpressionInventory.candidates;
 
   // Extract 10H foundation from supplements (when AVAILABLE)
   const supplement10H = canonicalCareerFoundation.careerFoundationSupplements.find(
@@ -302,7 +306,7 @@ export function interpretCareerV2(
   ) ? supplement10L.foundation10L : undefined;
 
   const adaptedRefinements = adaptCareerMechanismRefinements(
-    careerMechanismCandidates,
+    baseMechanismCandidates,
     canonicalCareerFoundation.mechanismRefinements
   );
   const careerMechanismRefinements = Object.freeze(adaptedRefinements.candidates);
@@ -329,22 +333,32 @@ export function interpretCareerV2(
     : canonicalCareerFoundation;
 
   // Call the mechanism-based resolver
-  const mechanismExpressionResult = defaultCareerExpressionResolver.resolve({
-    careerMechanismCandidates,
+  const resolvedExpressions = defaultCareerExpressionResolver.resolveWithSources({
+    careerMechanismCandidates: baseMechanismCandidates,
     careerMechanismRefinements,
     career10HFoundation,
     career10LFoundation
   });
-
-  // Bridge to legacy format for C9/C10/C11 consumption
-  const canonicalExpressionAnalysis = adaptMechanismExpressionToLegacy(
-    mechanismExpressionResult,
-    careerMechanismCandidates
-  );
-
-  // Preserve the legacy resolver result for source-registry and compatibility consumers.
-  // This value is CareerExpressionAnalysisResult; it is not the qualification-bearing canonical C8 contract.
-  const legacyMechanismExpressionResult = mechanismExpressionResult;
+  // Both source continuity and every expression consumer must see the exact
+  // effective mechanism inventory used during candidate discovery.
+  const careerMechanismCandidates = resolvedExpressions.mechanisms;
+  const sourceDiagnostics = freezeExpressionSourceDiagnostics([
+    ...baseExpressionInventory.diagnostics,
+    ...(resolvedExpressions.analysis.sourceDiagnostics ?? []),
+    ...adaptedRefinements.diagnostics.filter(item => item.severity === 'ERROR').map(item => ({
+      code: 'C8_REFINEMENT_CONFLICT' as const, severity: 'ERROR' as const,
+      candidateId: item.candidateId, ...(item.evidenceId ? { evidenceId: item.evidenceId } : {})
+    })),
+    ...canonicalCareerFoundation.mechanismRefinements.filter(item => item.resolution === 'UNRESOLVED').map(item => ({
+      code: 'C8_REFINEMENT_UNAVAILABLE' as const, severity: 'WARNING' as const, candidateId: item.candidateId
+    }))
+  ]);
+  const mechanismExpressionResult = Object.freeze({
+    ...resolvedExpressions.analysis,
+    ...(sourceDiagnostics.length ? { sourceDiagnostics } : {}),
+    ...(sourceDiagnostics.some(item => item.severity === 'ERROR') &&
+      resolvedExpressions.analysis.status === 'COMPLETE' ? { status: 'PARTIAL' as const } : {})
+  });
 
   // P4-06-FIX-02: build canonical C8 once. Failure is isolated from C9/C10/C11.
   let canonicalC8Result: CareerExpressionCanonicalResult | null = null;
@@ -357,6 +371,24 @@ export function interpretCareerV2(
   } catch {
     canonicalC8ProducerFailed = true;
   }
+
+  // Preserve the legacy compatibility shape and identities for valid C8 rows.
+  // Diagnostic-only rows stay on canonical C8, never on active C10/C11/legacy
+  // evidence assembly. Do not silently reintroduce a row rejected by C8.
+  const consumableIds = canonicalC8Result
+    ? new Set(canonicalC8Result.expressions.filter(isConsumableCareerExpression).map(item => item.expressionId))
+    : undefined;
+  const legacyExpressions = mechanismExpressionResult.expressions.filter(item =>
+    consumableIds === undefined || consumableIds.has(item.expressionId));
+  const legacyMechanismExpressionResult = Object.freeze({
+    ...mechanismExpressionResult,
+    expressions: Object.freeze(legacyExpressions),
+    ...(legacyExpressions.length !== mechanismExpressionResult.expressions.length
+      ? { status: 'PARTIAL' as const } : {})
+  });
+  const canonicalExpressionAnalysis = adaptMechanismExpressionToLegacy(
+    legacyMechanismExpressionResult, careerMechanismCandidates
+  );
 
   /**
    * PBA-07: Selected-Period Builder Wiring (API-Only Status)
@@ -986,7 +1018,7 @@ export function interpretCareerV2(
     evidence: new Set(evidence)
   });
 
-  const c8ExpressionsWithEvidence = mechanismExpressionResult.expressions.filter(
+  const c8ExpressionsWithEvidence = legacyMechanismExpressionResult.expressions.filter(
     expression => expression.evidence.length > 0
   ).length;
   const c8Evidence = canonicalExpressionAnalysis.expressions.flatMap(expression => expression.evidence);

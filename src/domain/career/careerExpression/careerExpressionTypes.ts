@@ -363,7 +363,24 @@ export interface CareerExpressionProvenance {
  * unmappedMechanismTypes: Mechanism types with no matching rule (distinguishes no-rule from insufficient-data).
  * provenance: Aggregate provenance for the entire analysis.
  */
+export interface CareerExpressionSourceDiagnostic {
+  readonly code:
+    | 'C8_DUPLICATE_MECHANISM_ID'
+    | 'C8_CONFLICTING_MECHANISM_ID'
+    | 'C8_DUPLICATE_MECHANISM_EVIDENCE_ID'
+    | 'C8_CONFLICTING_MECHANISM_EVIDENCE_ID'
+    | 'C8_REFINEMENT_SOURCE_MISSING'
+    | 'C8_REFINEMENT_CONFLICT'
+    | 'C8_REFINEMENT_UNAVAILABLE'
+    | 'C8_DUPLICATE_EXPRESSION_ID'
+    | 'C8_CONFLICTING_EXPRESSION_ID';
+  readonly severity: 'WARNING' | 'ERROR';
+  readonly candidateId: string;
+  readonly evidenceId?: string;
+}
+
 export interface CareerExpressionAnalysisResult {
+  readonly sourceDiagnostics?: readonly CareerExpressionSourceDiagnostic[];
   readonly expressions: readonly CareerExpressionCandidate[];
   readonly status: 'COMPLETE' | 'PARTIAL' | 'INSUFFICIENT_DATA';
   readonly sourceMechanismIds: readonly string[];
@@ -392,6 +409,9 @@ export interface CareerExpressionAnalysisResult {
  * - Directional evidence is only emitted for QUALIFIED expressions
  */
 export interface CareerExpressionCanonicalResult {
+  /** Additive diagnostic projection; no scoring or qualification authority. */
+  readonly intelligence?: CareerExpressionIntelligence;
+  readonly sourceDiagnostics?: readonly CareerExpressionSourceDiagnostic[];
   readonly expressions: readonly CareerExpressionCanonicalCandidate[];
   readonly status: 'COMPLETE' | 'PARTIAL' | 'INSUFFICIENT_DATA';
   readonly sourceMechanismIds: readonly string[];
@@ -437,4 +457,36 @@ export interface CareerExpressionResolverInput {
   readonly careerMechanismRefinements?: readonly CareerMechanismCandidate[];
   readonly career10HFoundation?: Career10HFoundation;
   readonly career10LFoundation?: Career10LFoundation;
+}
+
+/** Semantic projection, not a new astrological rule or independent support count. */
+export interface CareerExpressionIntelligence {
+  readonly discoveryCoverage: CareerExpressionCanonicalResult['status'];
+  readonly qualificationAvailability: 'AVAILABLE' | 'PARTIAL' | 'UNAVAILABLE';
+  readonly unmappedMechanismTypes: readonly CareerMechanismType[];
+  readonly missingInputs: readonly string[];
+  readonly rejectedExpressionIds: readonly string[];
+  readonly diagnostics: readonly string[];
+  readonly groups: readonly CareerExpressionSemanticGroup[];
+}
+
+export interface CareerExpressionSemanticGroup {
+  readonly expressionType: CareerExpressionType;
+  readonly dimension: 'WORK_FUNCTION' | 'WORK_ENVIRONMENT' | 'RESPONSIBILITY' | 'DOMAIN_CONTEXT';
+  readonly expressionIds: readonly string[];
+  readonly qualificationStatuses: readonly CareerExpressionQualificationStatus[];
+  readonly members: readonly {
+    readonly expressionId: string;
+    readonly qualificationStatus: CareerExpressionQualificationStatus;
+    readonly blockers: readonly string[];
+    readonly sourceDiagnostics: readonly CareerExpressionSourceDiagnostic[];
+    readonly mappingRuleIds: readonly string[];
+    readonly sources: readonly {
+      readonly candidateId: string;
+      readonly patternIds: readonly string[];
+      readonly establishingEvidenceIds: readonly string[];
+      readonly establishingRelationshipIds: readonly string[];
+      readonly refiningEvidenceIds: readonly string[];
+    }[];
+  }[];
 }

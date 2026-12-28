@@ -1,3 +1,4 @@
+import { isConsumableCareerExpression } from '../careerExpression/careerExpressionSourceIntegrity';
 import type {
   Horoscope
 } from '../../../types';
@@ -715,7 +716,7 @@ function buildCareerDashaActivationContext(
   }
   // Canonical expressions take precedence in ordering and primary selection;
   // legacy expressions are appended so supplying both never silently drops data.
-  const expression = mergeCareerExpressionAnalyses(
+  const diagnosticExpression = mergeCareerExpressionAnalyses(
     canonicalExpressionAnalysis,
     input.expression
   );
@@ -723,9 +724,23 @@ function buildCareerDashaActivationContext(
     buildExpressionQualificationStatusesByPlanet(
       input.canonicalExpression,
       input.mechanismCandidates,
-      expression,
+      diagnosticExpression,
       expressionTraceEntries
     );
+  // Attribution statuses remain diagnostic (including UNRESOLVED), but an
+  // explicitly non-consumable canonical identity cannot re-enter activation
+  // through either the canonical adapter or appended legacy channel.
+  const blockedExpressionIds = new Set((input.canonicalExpression?.expressions ?? [])
+    .filter(item => !isConsumableCareerExpression(item)).map(item => item.expressionId));
+  const activeExpressions = diagnosticExpression?.expressions.filter(item =>
+    item.expressionId === undefined || !blockedExpressionIds.has(item.expressionId));
+  const expression = diagnosticExpression && activeExpressions &&
+    activeExpressions.length !== diagnosticExpression.expressions.length
+    ? Object.freeze({
+        ...diagnosticExpression, expressions: Object.freeze(activeExpressions),
+        primaryExpression: activeExpressions[0], analysisStatus: 'PARTIAL' as const
+      })
+    : diagnosticExpression;
 
   // Use timing override if provided, otherwise extract from current Dasha
   let mdTiming: CareerDashaTiming;

@@ -112,6 +112,27 @@ describe('P4-06-FIX-02 canonical C8 qualification matrix', () => {
     expect(result.expressions[0]?.trace).toContain('C8_SOURCE_MECHANISM_UNRESOLVED');
   });
 
+  it('CF03B-R1 — missing declared source with nonempty evidence returns a diagnostic in both paths', () => {
+    const first = mechanism('MECH_A', ['EVIDENCE_A']);
+    const missing = mechanism('MECH_B', ['EVIDENCE_B']);
+    const analysis = legacyAnalysis([first, missing]);
+    expect(analysis.expressions[0].evidence.length).toBeGreaterThan(0);
+    expect(analysis.expressions[0].sourceMechanismIds).toContain(missing.candidateId);
+
+    const rebuilt = buildCareerExpressionCanonicalResult({
+      expressionAnalysis: analysis, mechanismCandidates: [first]
+    });
+    expect(rebuilt.expressions[0]?.qualificationStatus).toBe('UNRESOLVED');
+    expect(rebuilt.expressions[0]?.trace).toContain('C8_SOURCE_MECHANISM_UNRESOLVED');
+
+    const valid = built([first, missing]);
+    const checked = validateCareerExpressionCanonicalResult(valid, [first]);
+    expect(checked.valid).toBe(false);
+    expect(checked.diagnostics).toContain('C8_SOURCE_MECHANISM_UNRESOLVED');
+    expect(checked.result.expressions[0]?.qualificationStatus).toBe('UNRESOLVED');
+    expect(checked.rejectedExpressionIds).toEqual([valid.expressions[0].expressionId]);
+  });
+
   it('C8Q-004 — missing source evidence resolves to UNRESOLVED', () => {
     const source = mechanism('MECH_CANDIDATE_1', []);
     const result = built([source]);
@@ -148,6 +169,18 @@ describe('P4-06-FIX-02 canonical C8 qualification matrix', () => {
     );
     expect(checked.valid).toBe(false);
     expect(checked.result.expressions[0].qualificationStatus).toBe('CANDIDATE');
+  });
+
+  it('CF03B-R3 — inherited object properties are not registered qualification authority', () => {
+    const source = mechanism();
+    const base = built([source]);
+    for (const id of ['toString', '__proto__', 'constructor']) {
+      const checked = validateCareerExpressionCanonicalResult(
+        resultWith(base, [qualifiedFixture(base.expressions[0], [id])]), [source]
+      );
+      expect(checked.diagnostics).toContain('C8_QUALIFICATION_RULE_UNKNOWN');
+      expect(checked.result.expressions[0].qualificationStatus).toBe('CANDIDATE');
+    }
   });
 
   it('C8Q-007 — unknown qualification rule is rejected', () => {
@@ -262,8 +295,11 @@ describe('P4-06-FIX-02 canonical C8 qualification matrix', () => {
       resultWith(base, [candidate, candidate]),
       [source]
     );
-    expect(checked.valid).toBe(false);
+    expect(checked.valid).toBe(true);
+    expect(checked.rejectedExpressionIds).toEqual([]);
+    expect(checked.result.intelligence?.rejectedExpressionIds).toEqual([]);
     expect(checked.diagnostics).toContain('C8_DUPLICATE_EXPRESSION_ID');
+    expect(checked.result.expressions).toEqual([candidate]);
   });
 
   it('C8Q-016 — multiple source mechanisms preserve source provenance', () => {
@@ -283,8 +319,7 @@ describe('P4-06-FIX-02 canonical C8 qualification matrix', () => {
     const splitAnalysis = Object.freeze({
       ...analysis,
       expressions: Object.freeze([
-        Object.freeze({ ...expression, expressionId: 'VALID', sourceMechanismIds: Object.freeze(['MECH_A']),
-          evidence: Object.freeze(expression.evidence.filter(item => item.sourceMechanismId === 'MECH_A')) }),
+        Object.freeze({ ...legacyAnalysis([first]).expressions[0]!, expressionId: 'VALID' }),
         Object.freeze({ ...expression, expressionId: 'INVALID', sourceMechanismIds: Object.freeze(['MISSING']) })
       ])
     });

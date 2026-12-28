@@ -1,3 +1,4 @@
+import { isConsumableCareerExpression } from '../careerExpression/careerExpressionSourceIntegrity';
 import type {
   CareerExpressionAnalysisResult,
   CareerExpressionCandidate,
@@ -86,7 +87,7 @@ export function buildCareerProfessionAnalysis(
   const { expressions, mechanisms, career10HFoundation, career10LFoundation, careerD10CanonicalAnalysis, domainEvidence } = input;
 
   // Build index maps for pattern-scoped resolution
-  const expressionsByPattern = indexExpressionsByPattern(expressions.expressions);
+  const expressionsByPattern = indexExpressionsByPattern(expressions.expressions.filter(isConsumableCareerExpression));
   const mechanismsByPattern = indexMechanismsByPattern(mechanisms);
 
   // Collect all pattern IDs from expressions and mechanisms
