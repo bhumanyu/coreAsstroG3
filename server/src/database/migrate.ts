@@ -1,11 +1,30 @@
-import { readFile } from 'node:fs/promises';
+import { access, readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import type { Pool } from 'pg';
 export const MIGRATION_NAMES = ['001_identity.sql','002_analyses.sql','003_ai_quota.sql','004_ai_audit.sql','005_trusted_analysis.sql','006_ai_governance.sql','007_governance_halt_outcome.sql','008_provider_settlement.sql','009_application_consent.sql','010_production_controls.sql','011_activation_audit.sql'] as const;
 export type Migration = { name: string; sql: string; checksum: string };
-export async function readMigrations(directory = new URL('../migrations/', import.meta.url)) {
+/** Both source-loaded tests (src/database/) and bundled CLIs (dist/) read
+ * the same immutable server/migrations directory. Explicit callers retain
+ * their selected path and receive ordinary read errors if it is wrong. */
+export async function readMigrations(directory?: URL) {
+  let selected = directory;
+  if (!selected) {
+    const candidates = [
+      new URL('../../migrations/', import.meta.url), // server/src/database -> server/migrations
+      new URL('../migrations/', import.meta.url),    // server/dist -> server/migrations
+    ];
+    for (const candidate of candidates) {
+      try {
+        await access(new URL('001_identity.sql',candidate));
+        selected = candidate;
+        break;
+      } catch { /* Test only the documented layouts, never an arbitrary cwd. */ }
+    }
+    if (!selected) throw new Error('Migration directory not found; tried: ' +
+      candidates.map(candidate => new URL('001_identity.sql',candidate).href).join(', '));
+  }
   return Promise.all(MIGRATION_NAMES.map(async name => {
-    const sql = await readFile(new URL(name,directory),'utf8');
+    const sql = await readFile(new URL(name,selected),'utf8');
     return {name,sql,checksum:createHash('sha256').update(sql).digest('hex')};
   }));
 }
