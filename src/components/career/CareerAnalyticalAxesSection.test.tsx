@@ -128,6 +128,24 @@ describe('CareerAnalyticalAxesSection findings copy', () => {
     }
   });
 
+  it('shows the canonical unresolved hierarchy rationale in technical mode', () => {
+    const unresolvedAxes: ProductCareerAnalyticalAxes = {
+      ...axes,
+      activation: {
+        ...axes.activation,
+        status: 'PARTIAL',
+        diagnostic: 'No approved hierarchy rule covers this MD/AD combination; all level evidence is preserved.'
+      }
+    };
+    const { container } = render(
+      <CareerAnalyticalAxesSection axes={unresolvedAxes} displayMode="TECHNICAL" />
+    );
+
+    expect(container).toHaveTextContent(
+      'No approved hierarchy rule covers this MD/AD combination; all level evidence is preserved.'
+    );
+  });
+
   it('uses explanatory fallback copy for an unmapped risk assessment', () => {
     const unknownRiskAxes: ProductCareerAnalyticalAxes = {
       ...axes,

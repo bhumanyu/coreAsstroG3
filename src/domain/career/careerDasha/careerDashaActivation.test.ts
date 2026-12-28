@@ -143,6 +143,15 @@ function makeActivation(
 }
 
 describe('Career Dasha Activation', () => {
+  it('preserves the canonical hierarchy resolver rationale', () => {
+    const result = resolveCareerDashaActivation(makeContext());
+
+    expect(result.resolutionStatus).toBe('INSUFFICIENT_DATA');
+    expect(result.rationale).toBe(
+      'MD evidence is insufficient; lower levels are preserved but cannot resolve the hierarchy.'
+    );
+  });
+
   it('carries linkage assessments without changing existing activation effects', () => {
     const linkageAssessment: CareerDashaLinkageAssessment = Object.freeze({
       level: 'MD',

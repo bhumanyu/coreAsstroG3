@@ -69,6 +69,7 @@ import type {
   CareerFinalDirection,
   CareerFinalStrength
 } from '../domain/career/careerFinalSynthesis/careerFinalSynthesisTypes';
+import type { DashaHierarchyResolutionStatus } from '../domain/reasoning/reasoningTypes';
 
 type CareerAxisCoverageStatus = ProductCareerAnalyticalAxes['promise']['coverage']['status'];
 type QualificationSeverity = 'LOW' | 'MEDIUM' | 'HIGH';
@@ -178,6 +179,14 @@ export const ENUM_LABEL_KEYS = {
     CONDITIONAL: 'dashaAvailability.CONDITIONAL',
     PARTIAL: 'dashaAvailability.PARTIAL'
   } satisfies Record<ProductAvailability, string>,
+  dashaHierarchyResolutionStatus: {
+    RESOLVED: 'dashaHierarchyResolutionStatus.RESOLVED',
+    UNKNOWN: 'dashaHierarchyResolutionStatus.UNKNOWN',
+    NOT_ASSESSED: 'dashaHierarchyResolutionStatus.NOT_ASSESSED',
+    INSUFFICIENT_DATA: 'dashaHierarchyResolutionStatus.INSUFFICIENT_DATA',
+    UNAVAILABLE: 'dashaHierarchyResolutionStatus.UNAVAILABLE',
+    BLOCKED: 'dashaHierarchyResolutionStatus.BLOCKED'
+  } satisfies Record<DashaHierarchyResolutionStatus, string>,
   temporalRelation: {
     PAST: 'temporalRelation.PAST',
     CURRENT: 'temporalRelation.CURRENT',

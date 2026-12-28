@@ -661,6 +661,48 @@ describe('Career Section Components Suite (P-UI-04)', () => {
       expect(screen.queryByText('STRONGLY_SUPPORTS')).not.toBeInTheDocument();
     });
 
+    it('shows the canonical unresolved hierarchy reason without replacing the period results', () => {
+      const dasha: CareerDashaViewModel = {
+        status: 'AVAILABLE',
+        hierarchyAssessment: {
+          overallEffect: null,
+          overallDirection: 'UNAVAILABLE',
+          resolutionStatus: 'NOT_ASSESSED',
+          statement: 'Career Dasha hierarchy is NOT_ASSESSED; MD, AD, PD, and relationship evidence are preserved.',
+          rationale: 'No approved hierarchy rule covers this MD/AD combination; all level evidence is preserved.',
+          diagnosticCodes: ['DASHA_HIERARCHY_COMBINATION_NOT_ASSESSED']
+        },
+        periods: [{
+          level: 'MD',
+          planet: 'Jupiter',
+          role: 'PRIMARY',
+          direction: 'SUPPORT',
+          effect: 'ACTIVATES',
+          evidenceIds: [],
+          evidence: [],
+          statement: 'Jupiter activates a linked natal career indication.'
+        }, {
+          level: 'AD',
+          planet: 'Mercury',
+          role: 'MODIFIER',
+          direction: 'NEUTRAL',
+          effect: 'DOES_NOT_ACTIVATE',
+          evidenceIds: [],
+          evidence: []
+        }]
+      };
+
+      render(<CareerDashaSection dasha={dasha} />);
+
+      expect(screen.getByText('Combined hierarchy: Not assessed')).toBeInTheDocument();
+      expect(screen.getByText(
+        'No approved hierarchy rule covers this MD/AD combination; all level evidence is preserved.'
+      )).toBeInTheDocument();
+      expect(screen.getByText('Jupiter activates a linked natal career indication.')).toBeInTheDocument();
+      expect(screen.getByText('Mercury')).toBeInTheDocument();
+      expect(screen.queryByText(/ADVERSE|CHALLENGE/i)).not.toBeInTheDocument();
+    });
+
     it('renders the localized evidence tally line and omits zero-count buckets', () => {
       const dasha: CareerDashaViewModel = {
         status: 'AVAILABLE',
@@ -723,6 +765,14 @@ describe('Career Section Components Suite (P-UI-04)', () => {
       await i18n.changeLanguage('hi');
       render(<CareerDashaSection dasha={{
         status: 'AVAILABLE',
+        hierarchyAssessment: {
+          overallEffect: null,
+          overallDirection: 'UNAVAILABLE',
+          resolutionStatus: 'NOT_ASSESSED',
+          statement: 'Hierarchy assessment remains unresolved.',
+          rationale: 'No approved hierarchy rule covers this combination.',
+          diagnosticCodes: []
+        },
         periods: ([
           ['MD', 'PRIMARY'],
           ['AD', 'MODIFIER'],
@@ -745,6 +795,7 @@ describe('Career Section Components Suite (P-UI-04)', () => {
       expect(screen.getByText('आंशिक रूप से आकलित')).toBeInTheDocument();
       expect(screen.getByText('अभिव्यक्ति विश्लेषण उपलब्ध नहीं था; इस अवधि को आकलित तटस्थ नहीं माना गया है।')).toBeInTheDocument();
       expect(screen.getByText('2 समर्थक · 1 तटस्थ साक्ष्य कारक')).toBeInTheDocument();
+      expect(screen.getByText('संयुक्त दशा क्रम: आकलित नहीं')).toBeInTheDocument();
       expect(screen.queryByText('ui.dasha.mahadasha')).not.toBeInTheDocument();
     });
 

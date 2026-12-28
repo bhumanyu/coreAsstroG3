@@ -234,6 +234,9 @@ function makeActivationAxis(dasha: CareerDashaCanonicalAnalysis): CareerActivati
   const partialConditionEffect = Boolean(hierarchy && [hierarchy.md, hierarchy.ad, hierarchy.pd].some(
     item => item.conditionAssessment === 'PARTIAL' && (item.effect === 'ACTIVATES' || item.effect === 'CHALLENGES')
   ));
+  const hierarchyRationale = hierarchy?.resolutionStatus !== 'RESOLVED'
+    ? hierarchy?.rationale
+    : undefined;
   const status: CareerAnalyticalAxisStatus = partialConditionEffect
     ? 'PARTIAL'
     : !hierarchy
@@ -297,9 +300,11 @@ function makeActivationAxis(dasha: CareerDashaCanonicalAnalysis): CareerActivati
     ...(!hierarchy
       ? { unavailableReason: 'Canonical MD/AD/PD activation hierarchy is unavailable.' }
       : {}),
-    ...(hierarchy && status === 'PARTIAL'
-      ? { diagnostic: 'The canonical hierarchy is present, but the overall classification, period-level evidence, or occurrence provenance is incomplete.' }
-      : {}),
+    ...(hierarchyRationale
+      ? { diagnostic: hierarchyRationale }
+      : hierarchy && status === 'PARTIAL'
+        ? { diagnostic: 'The canonical hierarchy is present, but the overall classification, period-level evidence, or occurrence provenance is incomplete.' }
+        : {}),
     ...(hierarchy?.diagnostics ? { diagnostics: hierarchy.diagnostics } : {})
   });
 }
