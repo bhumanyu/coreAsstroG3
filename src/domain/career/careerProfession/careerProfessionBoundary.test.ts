@@ -35,15 +35,15 @@ describe('careerProfession Boundary Enforcement', () => {
       it('should not import AI runtime modules', () => {
         const filePath = join(modulePath, file);
         const content = readFileSync(filePath, 'utf-8');
-        const forbiddenAiImport = /import\s+(?!type\b)[\s\S]*?from\s+['"][^'"]*(?:\/ai\/|^ai\/)[^'"]*['"]/i;
+        const forbiddenAiImport = /import\s+(?!type\b)[^;]*?from\s+['"][^'"]*(?:\/ai\/|^ai\/)[^'"]*['"]/i;
         expect(content).not.toMatch(forbiddenAiImport);
       });
 
       it('may import only canonical D10 types, never the D10 calculation integration', () => {
         const filePath = join(modulePath, file);
         const content = readFileSync(filePath, 'utf-8');
-        const forbiddenD10RuntimeImport = /import\s+(?!type\b)[\s\S]*?from\s+['"][^'"]*careerD10\/[^'"]*['"]/i;
-        const forbiddenD10TypeImport = /import\s+type[\s\S]*?from\s+['"][^'"]*careerD10\/(?!careerD10CanonicalTypes)[^'"]*['"]/i;
+        const forbiddenD10RuntimeImport = /import\s+(?!type\b)[^;]*?from\s+['"][^'"]*careerD10\/[^'"]*['"]/i;
+        const forbiddenD10TypeImport = /import\s+type[^;]*?from\s+['"][^'"]*careerD10\/(?!careerD10CanonicalTypes)[^'"]*['"]/i;
         expect(content).not.toMatch(forbiddenD10RuntimeImport);
         expect(content).not.toMatch(forbiddenD10TypeImport);
       });
@@ -56,7 +56,7 @@ describe('careerProfession Boundary Enforcement', () => {
         // Pattern matches standalone uppercase AI path segments only (e.g. '../AI/engine')
         // Does not match lowercase 'ai' or names like 'openai'/'ai-engine'
         // The 's' flag allows '.' to match newlines for multi-line import statements
-        const aiPattern = /import\s+.*\s+from\s+['"][^'"]*\bAI\b[^'"]*['"]/s;
+        const aiPattern = /import\s+[^;]*?\s+from\s+['"][^'"]*\bAI\b[^'"]*['"]/;
         expect(content).not.toMatch(aiPattern);
       });
 
@@ -99,4 +99,25 @@ describe('careerProfession Boundary Enforcement', () => {
       });
     });
   }
+
+  it('does not let a runtime import span across a permitted type-only D10 import', () => {
+    const fixture = [
+      "import { something } from '../career/otherModule';",
+      "import type { X } from '../careerD10/careerD10CanonicalTypes';",
+    ].join('\n');
+
+    const forbiddenD10RuntimeImport = /import\s+(?!type\b)[^;]*?from\s+['"][^'"]*careerD10\/[^'"]*['"]/i;
+    const forbiddenD10TypeImport = /import\s+type[^;]*?from\s+['"][^'"]*careerD10\/(?!careerD10CanonicalTypes)[^'"]*['"]/i;
+
+    expect(fixture).not.toMatch(forbiddenD10RuntimeImport);
+    expect(fixture).not.toMatch(forbiddenD10TypeImport);
+  });
+
+  it('still flags a non-type runtime import from the canonical D10 types module', () => {
+    const fixture = "import { x } from '../careerD10/careerD10CanonicalTypes';";
+
+    const forbiddenD10RuntimeImport = /import\s+(?!type\b)[^;]*?from\s+['"][^'"]*careerD10\/[^'"]*['"]/i;
+
+    expect(fixture).toMatch(forbiddenD10RuntimeImport);
+  });
 });
