@@ -1,7 +1,8 @@
-import { isConsumableCareerExpression } from '../careerExpression/careerExpressionSourceIntegrity';
+import { isConsumableCareerExpression, isEstablishingMechanismEvidence } from '../careerExpression/careerExpressionSourceIntegrity';
 import type {
   CareerExpressionAnalysisResult,
   CareerExpressionCandidate,
+  CareerExpressionCanonicalCandidate,
   CareerExpressionType
 } from '../careerExpression/careerExpressionTypes';
 import type {
@@ -32,7 +33,7 @@ import type {
   CareerProfessionD10Qualification
 } from './careerProfessionTypes';
 import type { CareerProfessionRule } from './careerProfessionRules';
-import { resolveCareerD10ModeFromExpressionType } from '../careerD10ModeMapping';
+import { resolveCareerD10ModeFromExpressionType, resolveCareerD10MappingGranularity } from '../careerD10ModeMapping';
 import { buildCareerProfessionRanking, getProfessionRankingBlockers } from './careerProfessionRanking';
 
 import { CAREER_PROFESSION_RULES, WITHHELD_PROFESSION_SECTOR_RULES } from './careerProfessionRules';
@@ -144,7 +145,7 @@ export function buildCareerProfessionAnalysis(
 
   // Apply D10 qualification to existing candidates only
   const d10Inputs = canonicalSortProfessionCandidates(deduplicateProfessionCandidates(candidates));
-  const retainedCandidates = applyD10Qualification(d10Inputs, careerD10CanonicalAnalysis);
+  const retainedCandidates = applyD10Qualification(d10Inputs, careerD10CanonicalAnalysis, examinedExpressions, mechanisms);
 
   // Compute unresolved expression types
   const allExpressionTypes = new Set<CareerExpressionType>();
@@ -868,7 +869,9 @@ function buildEvidence(
  */
 function applyD10Qualification(
   candidates: CareerProfessionCandidate[],
-  careerD10CanonicalAnalysis?: CareerD10CanonicalAnalysis
+  careerD10CanonicalAnalysis: CareerD10CanonicalAnalysis | undefined,
+  expressions: readonly CareerExpressionCandidate[],
+  mechanisms: readonly CareerMechanismCandidate[]
 ): CareerProfessionCandidate[] {
   return candidates.map(candidate => {
     if (!careerD10CanonicalAnalysis) {
@@ -897,6 +900,30 @@ function applyD10Qualification(
       const expressionIds = uniqueProfessionIds(candidate.evidence.filter(item => item.basis === 'EXPRESSION')
         .flatMap(item => item.sourceIds));
       const inventory = careerD10CanonicalAnalysis.expressionAssessments;
+      const sourceMatches = (row: NonNullable<CareerD10CanonicalAnalysis['expressionAssessments']>[number]): boolean => {
+        const matches = expressions.filter(expression => expression.expressionId === row.expressionId);
+        if (matches.length !== 1) return false;
+        const source = matches[0];
+        const c8Status = 'qualificationStatus' in source
+          ? (source as CareerExpressionCanonicalCandidate).qualificationStatus : 'CANDIDATE';
+        if (source.expressionType !== row.expressionType || row.c8Status !== c8Status ||
+          source.sourceMechanismIds.length !== row.sourceMechanismIds.length ||
+          !source.sourceMechanismIds.every(id => row.sourceMechanismIds.includes(id))) return false;
+        const mapping = resolveCareerD10ModeFromExpressionType(row.expressionType);
+        if (mapping.status !== 'RESOLVED' || mapping.c10Mode !== row.mode ||
+          row.scope !== resolveCareerD10MappingGranularity(row.expressionType)) return false;
+        return row.links.every(link => {
+          const c8Evidence = source.evidence.find(item => item.evidenceId === link.expressionEvidenceId &&
+            item.sourceMechanismId === link.mechanismId && item.role === 'ESTABLISHING' &&
+            item.sourceEvidenceIds.includes(link.mechanismEvidenceId));
+          const matchingMechanisms = mechanisms.filter(item => item.candidateId === link.mechanismId);
+          if (!c8Evidence || matchingMechanisms.length !== 1) return false;
+          const mechanism = matchingMechanisms[0];
+          return mechanism.evidence.some(item => item.evidenceId === link.mechanismEvidenceId &&
+            isEstablishingMechanismEvidence(mechanism, item) &&
+            item.participantIds.includes(`PLANET:${link.planet}`));
+        });
+      };
       const rows = inventory.filter(row =>
         inventory.filter(item => item.expressionId === row.expressionId).length === 1 &&
         expressionIds.includes(row.expressionId) && candidate.expressionTypes.includes(row.expressionType) &&
@@ -906,7 +933,9 @@ function applyD10Qualification(
         row.valid && row.sourceMechanismIds.length > 0 &&
         row.sourceMechanismIds.every(id => candidateMechanismIds.has(id)) &&
         row.links.length > 0 && row.links.every(link => row.sourceMechanismIds.includes(link.mechanismId)) &&
-        row.factors.every(factor => row.links.some(link => link.planet === factor.planet)));
+        row.sourceMechanismIds.every(id => row.links.some(link => link.mechanismId === id)) &&
+        row.factors.every(factor => row.links.some(link => link.planet === factor.planet)) &&
+        sourceMatches(row));
       const assessed = rows.filter(row => row.reason === 'ASSESSED' &&
         row.factors.length > 0 && row.status !== 'UNRESOLVED' && row.status !== 'UNAVAILABLE');
       const authoritative = assessed.filter(row => row.qualified && row.scope === 'EXPRESSION_TYPE' && row.c8Status === 'QUALIFIED');

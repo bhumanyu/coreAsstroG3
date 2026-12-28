@@ -40,7 +40,8 @@ export type CareerExpressionToD10ModeResolution =
 export function resolveCareerD10ModeFromExpressionType(
   expressionType: CareerExpressionType
 ): CareerExpressionToD10ModeResolution {
-  const c10Mode = C8_TO_C10_EXPRESSION_MAPPING[expressionType];
+  const c10Mode = Object.prototype.hasOwnProperty.call(C8_TO_C10_EXPRESSION_MAPPING, expressionType)
+    ? C8_TO_C10_EXPRESSION_MAPPING[expressionType] : undefined;
   if (c10Mode) {
     return Object.freeze({ status: 'RESOLVED', c10Mode });
   }
@@ -48,4 +49,13 @@ export function resolveCareerD10ModeFromExpressionType(
     status: 'UNMAPPED',
     diagnostic: `C8 expression type "${expressionType}" has no C10 mapping entry`
   });
+}
+
+/** Exact only where the current C8 meaning corresponds to the existing C10 mode.
+ * Other mappings (including Teaching -> Management) remain proxy-level. */
+export function resolveCareerD10MappingGranularity(
+  expressionType: CareerExpressionType
+): 'MODE' | 'EXPRESSION_TYPE' {
+  return expressionType === 'AUTHORITY_EXPRESSION' || expressionType === 'LEADERSHIP_EXPRESSION' ||
+    expressionType === 'INSTITUTIONAL_WORK_EXPRESSION' ? 'EXPRESSION_TYPE' : 'MODE';
 }

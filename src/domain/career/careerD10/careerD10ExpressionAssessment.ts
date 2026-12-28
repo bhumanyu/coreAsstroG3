@@ -1,7 +1,7 @@
 import type { CareerD10ExpressionSourceLink, CareerD10ExpressionAssessment, CareerD10AssessmentCoverage } from './careerD10CanonicalTypes';
 import type { CareerD10Context, CareerD10QualificationEffect } from './careerD10QualificationTypes';
-import { evaluateDimensionQualification, hasNatalCareerPromise } from './careerD10QualificationRules';
-import { resolveCareerD10ModeFromExpressionType } from '../careerD10ModeMapping';
+import { evaluateDimensionQualification, hasNatalCareerPromise, chartStructureAvailable } from './careerD10QualificationRules';
+import { resolveCareerD10ModeFromExpressionType, resolveCareerD10MappingGranularity } from '../careerD10ModeMapping';
 
 /** Source-linked assessment, not a C8 promotion, job inference, or independent vote in C11. */
 export function assessCareerD10Expressions(
@@ -19,21 +19,20 @@ export function assessCareerD10Expressions(
     const blocked = (reason: CareerD10ExpressionAssessment['reason'], status: 'UNAVAILABLE' | 'UNRESOLVED' = 'UNAVAILABLE'): CareerD10ExpressionAssessment =>
       Object.freeze({ ...base, reason, status });
     if (row.c8Status !== 'CANDIDATE' && row.c8Status !== 'QUALIFIED') return blocked('C8_NOT_ESTABLISHED', 'UNRESOLVED');
-    if (!row.valid || counts.get(row.expressionId) !== 1 || !row.sourceMechanismIds.length ||
+    if (!row.valid || counts.get(row.expressionId) !== 1 || !Array.isArray(row.sourceMechanismIds) ||
+      !Array.isArray(row.links) || !row.sourceMechanismIds.length ||
       !row.links.length || row.links.some(link => !row.sourceMechanismIds.includes(link.mechanismId) ||
         !link.expressionEvidenceId || !link.mechanismEvidenceId) ||
       row.sourceMechanismIds.some(id => !row.links.some(link => link.mechanismId === id))) {
       return blocked('INVALID_SOURCE_LINK', 'UNRESOLVED');
     }
-    if (!context.d10Available) return blocked('D10_UNAVAILABLE');
+    if (!chartStructureAvailable(context)) return blocked('D10_UNAVAILABLE');
     if (!hasNatalCareerPromise(context.natalDirection, context.natalStrength)) return blocked('NO_NATAL_PROMISE');
     if (mapping.status !== 'RESOLVED') return blocked('UNMAPPED_MODE', 'UNRESOLVED');
 
     const mode = mapping.c10Mode;
     // Teaching→management is also a proxy, not a teaching-specific rule.
-    const scope = row.expressionType === 'AUTHORITY_EXPRESSION' ||
-      row.expressionType === 'LEADERSHIP_EXPRESSION' ||
-      row.expressionType === 'INSTITUTIONAL_WORK_EXPRESSION' ? 'EXPRESSION_TYPE' : 'MODE';
+    const scope = resolveCareerD10MappingGranularity(row.expressionType);
     const evaluation = evaluateDimensionQualification(mode, context, new Set(row.links.map(link => link.planet)));
     const status = evaluation.direction === 'SUPPORT' ? 'SUPPORTED'
       : evaluation.direction === 'CHALLENGE' ? 'CHALLENGED'
