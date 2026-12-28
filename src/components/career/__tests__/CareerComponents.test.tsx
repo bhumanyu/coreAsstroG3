@@ -881,7 +881,7 @@ describe('Career Section Components Suite (P-UI-04)', () => {
     it('renders empty state when qualifications array is empty', () => {
       render(<CareerQualificationsSection qualifications={[]} />);
       expect(
-        screen.getByText('No modifying afflictions, combustions, or debility mitigations detected for this career profile.')
+        screen.getByText('No linked qualification records are available. This does not establish that natal conditions are absent.')
       ).toBeInTheDocument();
     });
   });

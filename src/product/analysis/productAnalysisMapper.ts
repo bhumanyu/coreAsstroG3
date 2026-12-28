@@ -1369,6 +1369,7 @@ function mapCareer(
       }
     },
     qualifications: mapQualifications(detail?.qualifications),
+    ...(detail?.natalFoundation ? { natalFoundation: detail.natalFoundation } : {}),
     evidence: reconciled.evidence,
     synthesis: {
       headline,

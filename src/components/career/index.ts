@@ -5,6 +5,7 @@ export * from './CareerExpressionSection';
 export * from './CareerD10Section';
 export * from './CareerDashaSection';
 export * from './CareerTransitSection';
+export * from './CareerNatalFoundationSection';
 export * from './CareerQualificationsSection';
 export * from './CareerEvidenceSection';
 export * from './CareerTechnicalEvidenceExplorer';

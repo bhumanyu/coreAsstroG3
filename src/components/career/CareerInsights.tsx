@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { enumLabel, type EnumLabelFamily } from '../../i18n/enumLabels';
 import type { CareerInsightsViewModel, CareerInsightFactor, CareerInsightNarrative } from '../../product/analysis/careerInsightsViewModel';
+import { CareerNatalFoundationSection } from './CareerNatalFoundationSection';
 
 export interface CareerInsightsProps {
   readonly model: CareerInsightsViewModel;
@@ -133,6 +134,9 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
           <p className="text-sm text-ca-text-muted">{t('insights.outlook.natalStrength')}: {natalStrength} · {t('insights.outlook.natalConfidence')}: {natalConfidence}</p>
           {model.outlook.natalHeadline && <p className="text-sm text-ca-text-muted">{narrativeText(model.outlook.natalHeadline)}</p>}
         </div>
+        {model.natalFoundationSummary && (
+          <CareerNatalFoundationSection summary={model.natalFoundationSummary} />
+        )}
         {model.outlook.p4Available && (model.outlook.p4Summary || model.outlook.p4Explanation) && <div className="space-y-2">
           <h3 className="text-sm font-semibold text-ca-text">{t('insights.outlook.explanation')}</h3>
           {model.outlook.p4Summary && <p className="text-sm text-ca-text-muted">{narrativeText(model.outlook.p4Summary)}</p>}

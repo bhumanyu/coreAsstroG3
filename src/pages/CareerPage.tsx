@@ -29,6 +29,7 @@ import {
   CareerD10Section,
   CareerDashaSection,
   CareerTransitSection,
+  CareerNatalFoundationSection,
   CareerQualificationsSection,
   CareerEvidenceSection,
   CareerConclusionSection,
@@ -215,6 +216,12 @@ export const CareerPage: React.FC<CareerPageProps> = ({
         <section id="career-professions" tabIndex={-1} aria-label={t('sections.professions')} className="scroll-mt-6">
           <CareerProfessionStatusSection profession={viewModel.profession} displayMode="FINDINGS" />
         </section>
+        {viewModel.natalFoundationSummary && (
+          <CareerNatalFoundationSection
+            foundation={viewModel.natalFoundation}
+            summary={viewModel.natalFoundationSummary}
+          />
+        )}
         <CareerPathwayComparisonSection pathwayPotential={viewModel.pathwayPotential} displayMode="FINDINGS" />
         <section id="career-outcomes" tabIndex={-1} aria-label={t('ui.outcomes.title')} className="scroll-mt-6">
           {viewModel.outcomeQualification
@@ -249,6 +256,13 @@ export const CareerPage: React.FC<CareerPageProps> = ({
             : <div className="rounded-2xl border border-ca-border bg-ca-surface/60 p-5 text-sm text-ca-text-muted">{t('unavailable.timeline')}</div>}
         </section>
         <CareerAnalyticalAxesSection axes={viewModel.analyticalAxes} displayMode="TECHNICAL" />
+        <section id="career-natal-foundation" tabIndex={-1} aria-label={t('ui.natalFoundation.title')} className="scroll-mt-6">
+          <CareerNatalFoundationSection
+            foundation={viewModel.natalFoundation}
+            summary={viewModel.natalFoundationSummary}
+            technical
+          />
+        </section>
         <section id="career-qualifications" tabIndex={-1} aria-label={t('ui.qualifications.title')} className="scroll-mt-6">
           <CareerQualificationsSection qualifications={viewModel.qualifications} />
         </section>

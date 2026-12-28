@@ -112,6 +112,7 @@ import type {
 import {
   buildCareerNatalAnalysis
 } from './careerNatalConvergence';
+import { normalizeCareerNatalFoundation } from './natalFoundation/careerNatalFoundation';
 import type {
   CareerExpressionAnalysis
 } from './careerExpression';
@@ -232,6 +233,7 @@ export function interpretCareerV2(
   const canonicalNatalAnalysis: CareerNatalAnalysis = buildCareerNatalAnalysis({
     horoscope
   });
+  const careerNatalFoundation = normalizeCareerNatalFoundation(canonicalNatalAnalysis);
 
   /**
    * P2-08D: Build Canonical Career Foundation BEFORE C8
@@ -1363,6 +1365,7 @@ export function interpretCareerV2(
       canonicalCareerFinalSynthesis: canonicalC11Result, // P2-08D: Canonical C11 result (authoritative)
       careerIntegratedInterpretation,
       careerAnalyticalAxes, // B01: sibling projection; does not alter C11
+      natalFoundation: careerNatalFoundation,
       reasoningTraceGraph,
       evidenceContinuityReport, // Gate D: Evidence continuity validation report
       careerTrajectory, // P2-11G: Career trajectory analysis (downstream consumer of C11)
