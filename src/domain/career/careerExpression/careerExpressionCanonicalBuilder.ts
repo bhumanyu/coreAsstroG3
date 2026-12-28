@@ -7,6 +7,12 @@ import type {
   CareerExpressionQualification
 } from './careerExpressionTypes';
 import type { CareerMechanismCandidate } from '../careerMechanism';
+import { CAREER_EXPRESSION_RULES } from './careerExpressionRules';
+import { createExpressionEvidenceId, mergeExpressionProvenances } from './careerExpressionUtils';
+import {
+  freezeExpressionSourceDiagnostics, isEstablishingMechanismEvidence, normalizeCareerExpressionSources, sourceFingerprint
+} from './careerExpressionSourceIntegrity';
+import { buildCareerExpressionIntelligence } from './careerExpressionIntelligence';
 import {
   CAREER_EXPRESSION_QUALIFICATION_RULES,
   type CareerExpressionQualificationRuleContract
@@ -20,7 +26,11 @@ export type CareerExpressionQualificationDiagnosticCode =
   | 'C8_SOURCE_EVIDENCE_MISSING'
   | 'C8_SOURCE_EVIDENCE_INVALID'
   | 'C8_QUALIFICATION_MATRIX_INVALID'
-  | 'C8_DUPLICATE_EXPRESSION_ID';
+  | 'C8_DUPLICATE_EXPRESSION_ID'
+  | 'C8_CONFLICTING_EXPRESSION_ID'
+  | 'C8_CONFLICTING_EXPRESSION_EVIDENCE_ID'
+  | 'C8_SOURCE_MAPPING_INVALID'
+  | 'C8_SOURCE_PROVENANCE_INVALID';
 
 export interface CareerExpressionCanonicalBuilderInput {
   readonly expressionAnalysis: CareerExpressionAnalysisResult;
@@ -85,7 +95,17 @@ function sourceContinuity(
     return { valid: false, diagnostic: 'C8_SOURCE_EVIDENCE_MISSING' };
   }
   const declaredSourceIds = new Set(expression.sourceMechanismIds);
+  if (declaredSourceIds.size !== expression.sourceMechanismIds.length) {
+    return { valid: false, diagnostic: 'C8_SOURCE_MAPPING_INVALID' };
+  }
+  const sourceTypes = new Set(expression.sourceMechanismIds.map(id => byId.get(id)!.mechanismType));
+  if (sourceTypes.size !== new Set(expression.mechanismTypes).size ||
+      expression.mechanismTypes.some(type => !sourceTypes.has(type))) {
+    return { valid: false, diagnostic: 'C8_SOURCE_MAPPING_INVALID' };
+  }
   const evidencedSourceIds = new Set<string>();
+  const evidenceById = new Map<string, string>();
+  const establishedSourceIds = new Set<string>();
   for (const item of expression.evidence) {
     const mechanism = byId.get(item.sourceMechanismId);
     // Existence elsewhere in the mechanism inventory is not continuity for
@@ -93,19 +113,49 @@ function sourceContinuity(
     if (!mechanism || !declaredSourceIds.has(item.sourceMechanismId)) {
       return { valid: false, diagnostic: 'C8_SOURCE_MECHANISM_UNRESOLVED' };
     }
+    const fingerprint = sourceFingerprint(item);
+    if (!item.evidenceId.trim() || (evidenceById.has(item.evidenceId) && evidenceById.get(item.evidenceId) !== fingerprint)) {
+      return { valid: false, diagnostic: 'C8_CONFLICTING_EXPRESSION_EVIDENCE_ID' };
+    }
+    evidenceById.set(item.evidenceId, fingerprint);
+    const rule = CAREER_EXPRESSION_RULES.find(rule => rule.ruleId === item.ruleId);
+    if (!rule || rule.expressionType !== expression.expressionType ||
+        !rule.mechanismTypes.includes(mechanism.mechanismType) ||
+        !rule.mechanismTypes.every(type => sourceTypes.has(type))) {
+      return { valid: false, diagnostic: 'C8_SOURCE_MAPPING_INVALID' };
+    }
     const mechanismEvidenceIds = new Set(mechanism.evidence.map(evidence => evidence.evidenceId));
     if (item.sourceEvidenceIds.length === 0) {
       return { valid: false, diagnostic: 'C8_SOURCE_EVIDENCE_MISSING' };
     }
-    if (item.sourceEvidenceIds.some(id => !mechanismEvidenceIds.has(id))) {
+    if (item.sourceEvidenceIds.some(id => !mechanismEvidenceIds.has(id) || !mechanism.provenance.evidenceIds.includes(id))) {
       return { valid: false, diagnostic: 'C8_SOURCE_EVIDENCE_INVALID' };
+    }
+    if (item.evidenceId !== createExpressionEvidenceId(item.ruleId, item.sourceMechanismId, item.sourceEvidenceIds)) {
+      return { valid: false, diagnostic: 'C8_SOURCE_EVIDENCE_INVALID' };
+    }
+    if (item.role === 'ESTABLISHING' && mechanism.evidence.some(evidence =>
+      item.sourceEvidenceIds.includes(evidence.evidenceId) && isEstablishingMechanismEvidence(mechanism, evidence))) {
+      establishedSourceIds.add(item.sourceMechanismId);
     }
     evidencedSourceIds.add(item.sourceMechanismId);
   }
   // A composite/multi-source candidate cannot borrow the evidence of only
   // one member to imply that all declared source mechanisms are established.
-  if ([...declaredSourceIds].some(id => !evidencedSourceIds.has(id))) {
+  if ([...declaredSourceIds].some(id => !evidencedSourceIds.has(id) || !establishedSourceIds.has(id))) {
     return { valid: false, diagnostic: 'C8_SOURCE_EVIDENCE_MISSING' };
+  }
+  const sourceRecords = expression.sourceMechanismIds.map(id => byId.get(id)!);
+  const expected = {
+    mechanismIds: expression.sourceMechanismIds,
+    patternIds: sourceRecords.flatMap(item => item.provenance.patternIds),
+    relationshipIds: sourceRecords.flatMap(item => item.provenance.relationshipIds),
+    houseIds: sourceRecords.flatMap(item => item.provenance.houseIds ?? []),
+    evidenceIds: expression.evidence.map(item => item.evidenceId),
+    sourceStages: sourceRecords.flatMap(item => item.provenance.sourceStages)
+  };
+  if (sourceFingerprint(expected) !== sourceFingerprint(expression.provenance)) {
+    return { valid: false, diagnostic: 'C8_SOURCE_PROVENANCE_INVALID' };
   }
   return { valid: true };
 }
@@ -129,7 +179,7 @@ function rebuildUnqualified(
   status: 'CANDIDATE' | 'UNRESOLVED',
   trace: readonly string[]
 ): CareerExpressionCanonicalCandidate {
-  const provenance = candidateProvenance(expression, mechanisms);
+  const provenance = status === 'CANDIDATE' ? candidateProvenance(expression, mechanisms) : undefined;
   const qualification: CareerExpressionQualification = status === 'CANDIDATE' && provenance
     ? Object.freeze({
         qualificationStatus: 'CANDIDATE',
@@ -152,10 +202,23 @@ function rebuildUnqualified(
   });
 }
 
+function deduplicateEquivalentEvidence<T extends CareerExpressionCandidate>(candidate: T): T {
+  const evidence = new Map<string, CareerExpressionCandidate['evidence'][number]>();
+  for (const item of candidate.evidence) {
+    const existing = evidence.get(item.evidenceId);
+    if (existing && sourceFingerprint(existing) !== sourceFingerprint(item)) return candidate;
+    if (!existing || JSON.stringify(item) < JSON.stringify(existing)) evidence.set(item.evidenceId, item);
+  }
+  return evidence.size === candidate.evidence.length ? candidate : Object.freeze({
+    ...candidate, evidence: Object.freeze([...evidence.values()].sort((a, b) => a.evidenceId.localeCompare(b.evidenceId)))
+  });
+}
+
 function buildCandidate(
-  expression: CareerExpressionCandidate,
+  inputExpression: CareerExpressionCandidate,
   mechanisms: readonly CareerMechanismCandidate[]
 ): CareerExpressionCanonicalCandidate {
+  const expression = deduplicateEquivalentEvidence(inputExpression);
   const continuity = sourceContinuity(expression, mechanisms);
   if (!continuity.valid) {
     return rebuildUnqualified(
@@ -210,7 +273,7 @@ function downgradeInvalidCanonicalCandidate(
   return rebuildUnqualified(
     base,
     mechanisms,
-    continuity.valid ? 'CANDIDATE' : 'UNRESOLVED',
+    continuity.valid && candidate.qualificationStatus !== 'UNRESOLVED' && candidate.qualificationStatus !== 'NOT_APPLICABLE' ? 'CANDIDATE' : 'UNRESOLVED',
     Object.freeze([...candidate.trace, diagnostic])
   );
 }
@@ -244,43 +307,83 @@ export function validateCareerExpressionCanonicalResult(
   result: CareerExpressionCanonicalResult,
   mechanismCandidates: readonly CareerMechanismCandidate[]
 ): CareerExpressionCanonicalValidationResult {
-  const seen = new Set<string>();
+  const inventory = normalizeCareerExpressionSources(mechanismCandidates);
+  const sourceDiagnostics = freezeExpressionSourceDiagnostics([...(result.sourceDiagnostics ?? []), ...inventory.diagnostics]);
+  const mechanisms = inventory.candidates;
   const rejected: string[] = [];
   const diagnostics: CareerExpressionQualificationDiagnosticCode[] = [];
-  const expressions = result.expressions.map(candidate => {
-    if (seen.has(candidate.expressionId)) {
-      rejected.push(candidate.expressionId);
-      diagnostics.push('C8_DUPLICATE_EXPRESSION_ID');
-      return downgradeInvalidCanonicalCandidate(
-        candidate,
-        mechanismCandidates,
-        'C8_DUPLICATE_EXPRESSION_ID'
-      );
+  const groups = new Map<string, CareerExpressionCanonicalCandidate[]>();
+  for (const candidate of result.expressions) {
+    const group = groups.get(candidate.expressionId) ?? [];
+    group.push(candidate);
+    groups.set(candidate.expressionId, group);
+  }
+  const evidenceFingerprints = new Map<string, Set<string>>();
+  for (const candidate of result.expressions) {
+    for (const item of candidate.evidence) {
+      const fingerprints = evidenceFingerprints.get(item.evidenceId) ?? new Set<string>();
+      fingerprints.add(sourceFingerprint(item));
+      evidenceFingerprints.set(item.evidenceId, fingerprints);
     }
-    seen.add(candidate.expressionId);
-    // Validate externally supplied canonical candidates too; a well-formed
-    // qualification matrix does not establish source continuity by itself.
-    // UNRESOLVED / NOT_APPLICABLE records may intentionally lack evidence.
+  }
+  const expressions: CareerExpressionCanonicalCandidate[] = [];
+  for (const [id, group] of [...groups].sort(([a], [b]) => a.localeCompare(b))) {
+    if (!id.trim() || new Set(group.map(sourceFingerprint)).size > 1) {
+      rejected.push(id);
+      diagnostics.push('C8_CONFLICTING_EXPRESSION_ID');
+      continue; // no arbitrary winner, including diagnostic-only variants
+    }
+    if (group.length > 1) {
+      rejected.push(id);
+      diagnostics.push('C8_DUPLICATE_EXPRESSION_ID');
+    }
+    const representative = [...group].sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))[0];
+    const candidate = deduplicateEquivalentEvidence(representative);
     const matrixDiagnostic = candidateMatrixDiagnostic(candidate);
     const continuityDiagnostic = candidate.qualificationStatus === 'CANDIDATE' ||
       candidate.qualificationStatus === 'QUALIFIED'
-      ? sourceContinuity(candidate, mechanismCandidates).diagnostic
-      : undefined;
-    const diagnostic = matrixDiagnostic ?? continuityDiagnostic;
-    if (!diagnostic) return candidate;
-    rejected.push(candidate.expressionId);
+      ? sourceContinuity(candidate, mechanisms).diagnostic : undefined;
+    const provenanceDiagnostic = !continuityDiagnostic && candidate.qualificationStatus === 'CANDIDATE' &&
+      sourceFingerprint(candidate.qualification.provenance) !== sourceFingerprint(candidateProvenance(candidate, mechanisms))
+      ? 'C8_SOURCE_PROVENANCE_INVALID' as const : undefined;
+    const conflictingEvidence = candidate.evidence.some(item =>
+      (evidenceFingerprints.get(item.evidenceId)?.size ?? 0) > 1);
+    const diagnostic = conflictingEvidence ? 'C8_CONFLICTING_EXPRESSION_EVIDENCE_ID'
+      : matrixDiagnostic ?? continuityDiagnostic ?? provenanceDiagnostic;
+    if (!diagnostic) {
+      expressions.push(candidate);
+      continue;
+    }
+    rejected.push(id);
     diagnostics.push(diagnostic);
-    return downgradeInvalidCanonicalCandidate(candidate, mechanismCandidates, diagnostic);
-  });
-
-  const normalized = Object.freeze({
+    expressions.push(diagnostic === 'C8_CONFLICTING_EXPRESSION_EVIDENCE_ID'
+      ? rebuildUnqualified(candidate, mechanisms, 'UNRESOLVED', [...candidate.trace, diagnostic])
+      : downgradeInvalidCanonicalCandidate(candidate, mechanisms, diagnostic));
+  }
+  const ordered = Object.freeze(expressions.sort((a, b) =>
+    a.expressionType.localeCompare(b.expressionType) || a.expressionId.localeCompare(b.expressionId)));
+  const retained = ordered.filter(item => item.qualificationStatus === 'CANDIDATE' || item.qualificationStatus === 'QUALIFIED');
+  const hadConflict = diagnostics.includes('C8_CONFLICTING_EXPRESSION_ID');
+  const previouslyRejected = result.intelligence?.rejectedExpressionIds ?? [];
+  const allRejected = sortedUnique([...previouslyRejected, ...rejected]);
+  const allDiagnostics = sortedUnique([...(result.intelligence?.diagnostics ?? []), ...diagnostics]);
+  const normalizedBase: CareerExpressionCanonicalResult = Object.freeze({
     ...result,
-    expressions: Object.freeze(expressions)
+    expressions: ordered,
+    ...((hadConflict || sourceDiagnostics.some(item => item.severity === 'ERROR')) &&
+      result.status === 'COMPLETE' ? { status: 'PARTIAL' as const } : {}),
+    sourceMechanismIds: Object.freeze(mechanisms.map(item => item.candidateId)),
+    provenance: mergeExpressionProvenances(...retained.map(item => item.provenance)),
+    ...(sourceDiagnostics.length ? { sourceDiagnostics } : {})
+  });
+  const normalized = Object.freeze({
+    ...normalizedBase,
+    intelligence: buildCareerExpressionIntelligence(normalizedBase, mechanisms, allRejected, allDiagnostics)
   });
   return Object.freeze({
     result: normalized,
-    valid: rejected.length === 0,
-    rejectedExpressionIds: sortedUnique(rejected),
+    valid: allRejected.length === 0 && !sourceDiagnostics.some(item => item.severity === 'ERROR'),
+    rejectedExpressionIds: allRejected,
     diagnostics: Object.freeze([...new Set(diagnostics)].sort())
   });
 }
@@ -288,17 +391,22 @@ export function validateCareerExpressionCanonicalResult(
 export function buildCareerExpressionCanonicalResult(
   input: CareerExpressionCanonicalBuilderInput
 ): CareerExpressionCanonicalResult {
+  const inventory = normalizeCareerExpressionSources(input.mechanismCandidates);
+  const sourceDiagnostics = freezeExpressionSourceDiagnostics([
+    ...(input.expressionAnalysis.sourceDiagnostics ?? []), ...inventory.diagnostics
+  ]);
   const canonical: CareerExpressionCanonicalResult = Object.freeze({
     expressions: Object.freeze(
       input.expressionAnalysis.expressions.map(expression =>
-        buildCandidate(expression, input.mechanismCandidates)
+        buildCandidate(expression, inventory.candidates)
       )
     ),
     status: input.expressionAnalysis.status,
     sourceMechanismIds: Object.freeze([...input.expressionAnalysis.sourceMechanismIds]),
     missingInputs: Object.freeze([...input.expressionAnalysis.missingInputs]),
     unmappedMechanismTypes: Object.freeze([...input.expressionAnalysis.unmappedMechanismTypes]),
-    provenance: input.expressionAnalysis.provenance
+    provenance: input.expressionAnalysis.provenance,
+    ...(sourceDiagnostics.length ? { sourceDiagnostics } : {})
   });
-  return validateCareerExpressionCanonicalResult(canonical, input.mechanismCandidates).result;
+  return validateCareerExpressionCanonicalResult(canonical, inventory.candidates).result;
 }

@@ -1,3 +1,4 @@
+import { groupCareerExpressionPresentation } from '../../product/analysis/careerExpressionPresentation';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { enumLabel, type EnumLabelFamily } from '../../i18n/enumLabels';
@@ -186,7 +187,7 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
           {model.expression.primaryStyle && <p className="text-sm text-ca-text-muted">{narrativeText(model.expression.primaryStyle)}</p>}
           {model.expression.leadershipPotential && <p className="text-sm text-ca-text-muted">{narrativeText(model.expression.leadershipPotential)}</p>}
           {model.expression.secondaryTraits.map((item, i) => <p key={i} className="text-sm text-ca-text-muted">{narrativeText(item)}</p>)}
-          {model.expression.candidates.length > 0 ? <ul className="list-disc pl-5 text-sm text-ca-text-muted">{model.expression.candidates.map(item => <li key={item.expressionId}>{label('professionExpressionType', item.expressionType)} — {t('insights.direction.qualification.' + item.qualificationStatus.toLowerCase())}</li>)}</ul> : <p className="text-sm text-ca-text-muted">{model.expression.status === 'EXECUTED_NO_CANDIDATES' ? t('insights.direction.expressionEmpty') : t('insights.direction.unavailable')}</p>}
+          {model.expression.candidates.length > 0 ? <ul className="list-disc pl-5 text-sm text-ca-text-muted">{groupCareerExpressionPresentation(model.expression.candidates).map(item => <li key={item.expressionType}>{label('professionExpressionType', item.expressionType)} — {item.qualificationStatuses.map(status => t('insights.direction.qualification.' + status.toLowerCase())).join(' · ')}</li>)}</ul> : <p className="text-sm text-ca-text-muted">{model.expression.status === 'EXECUTED_NO_CANDIDATES' ? t('insights.direction.expressionEmpty') : t('insights.direction.unavailable')}</p>}
           {expressionQualified.length > 0 && <p className="text-xs text-ca-text-muted">{t('insights.direction.qualifiedCount', { count: expressionQualified.length })}</p>}
         </div>
         <div className="space-y-2"><h3 className="text-sm font-semibold text-ca-text">{t('insights.direction.d10')}</h3>

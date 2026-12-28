@@ -1378,6 +1378,9 @@ describe('C9 Dasha Integration', () => {
         expect(result.hierarchy?.md.expressionQualificationStatuses).toEqual([
           { expressionId: 'EXPR_SATURN_RESEARCH_1', qualificationStatus }
         ]);
+        // The diagnostic attribution is retained, but no invalid expression
+        // participates in active period evidence, including the legacy channel.
+        expect(result.md.expressionEvidenceCount ?? 0).toBe(0);
       }
     );
 

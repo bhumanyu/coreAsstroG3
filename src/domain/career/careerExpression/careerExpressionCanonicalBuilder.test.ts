@@ -283,8 +283,7 @@ describe('P4-06-FIX-02 canonical C8 qualification matrix', () => {
     const splitAnalysis = Object.freeze({
       ...analysis,
       expressions: Object.freeze([
-        Object.freeze({ ...expression, expressionId: 'VALID', sourceMechanismIds: Object.freeze(['MECH_A']),
-          evidence: Object.freeze(expression.evidence.filter(item => item.sourceMechanismId === 'MECH_A')) }),
+        Object.freeze({ ...legacyAnalysis([first]).expressions[0]!, expressionId: 'VALID' }),
         Object.freeze({ ...expression, expressionId: 'INVALID', sourceMechanismIds: Object.freeze(['MISSING']) })
       ])
     });
