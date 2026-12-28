@@ -428,7 +428,7 @@ run('postgres migration integration', () => {
   it('retains unresolved leases, quota counters and referenced charts; dry-run rolls back',async()=>{
     // Retention has a deliberately global safety gate. Other tests in this
     // file create temporary held/active leases; share no database with them.
-    const retentionDatabase=`coreastro_migration_test_ret_${randomUUID().replaceAll('-', '').slice(0,12)}`;
+    const retentionDatabase=`coreastro_migration_test_${randomUUID().replaceAll('-', '').slice(0,12)}`;
     assertDisposableDatabaseName(retentionDatabase);
     await adminPool!.query(`CREATE DATABASE ${pg.escapeIdentifier(retentionDatabase)}`);
     const retentionUrl=new URL(databaseUrl);
