@@ -60,8 +60,9 @@ export const REVIEW_GATES=['automatedCi','artifactSignatureAndScan','securityAnd
   'providerPrivacyAndBilling','claimCoverageAndC11','capacityAndResilience','retentionAndLegalHold','monitoringAndIncidentDrill',
   'productionActivationAndRollback'] as const;
 const ref=z.string().min(1).max(240).refine(v=>v.trim()===v&&!/[\x00-\x1f\x7f]/.test(v));
-const gates=z.object(Object.fromEntries(REVIEW_GATES.map(k=>[k,z.object({passed:z.literal(true),evidenceRef:ref}).strict()])) as
-  Record<typeof REVIEW_GATES[number],z.ZodType<{passed:true;evidenceRef:string}>>).strict();
+const gateSchema=z.object({passed:z.literal(true),evidenceRef:ref}).strict();
+const gates=z.object(Object.fromEntries(REVIEW_GATES.map(k=>[k,gateSchema])) as
+  unknown as Record<typeof REVIEW_GATES[number],typeof gateSchema>).strict();
 const reviewSchema=z.object({schemaVersion:z.literal(RELEASE_SCHEMA),environment:z.string().regex(labelPattern),
   productionTarget:z.string().regex(labelPattern),revision:z.string().regex(revisionPattern),imageDigest:z.string().regex(digestPattern),
   readSha256:sha,liveSha256:sha,reviewedAt:iso,reviewer:z.string().regex(labelPattern),decision:z.literal('APPROVE'),gates}).strict();
