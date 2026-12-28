@@ -134,7 +134,11 @@ describe('CareerAnalyticalAxesSection findings copy', () => {
       activation: {
         ...axes.activation,
         status: 'PARTIAL',
-        diagnostic: 'No approved hierarchy rule covers this MD/AD combination; all level evidence is preserved.'
+        diagnostic: 'No approved hierarchy rule covers this MD/AD combination; all level evidence is preserved. One or more contributing Dasha effects use partially assessed condition evidence. Canonical C9 source provenance is incomplete; missing references were not inferred.',
+        diagnostics: [
+          'C9_EFFECTS_BASED_ON_PARTIAL_CONDITION_ASSESSMENT',
+          'C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE'
+        ]
       }
     };
     const { container } = render(
@@ -142,7 +146,13 @@ describe('CareerAnalyticalAxesSection findings copy', () => {
     );
 
     expect(container).toHaveTextContent(
-      'No approved hierarchy rule covers this MD/AD combination; all level evidence is preserved.'
+      'No approved hierarchy rule covers this MD/AD combination; all level evidence is preserved. One or more contributing Dasha effects use partially assessed condition evidence. Canonical C9 source provenance is incomplete; missing references were not inferred.'
+    );
+    expect(container).toHaveTextContent(
+      'Some activation effects rely on partially assessed planetary conditions.'
+    );
+    expect(container).toHaveTextContent(
+      'Activation evidence cannot yet be traced to individual natal records.'
     );
   });
 

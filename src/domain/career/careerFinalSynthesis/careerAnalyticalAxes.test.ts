@@ -160,6 +160,19 @@ function hierarchy(options: {
   } as unknown as CareerDashaActivationHierarchy;
 }
 
+function withPartialCondition(
+  candidate: CareerDashaActivationHierarchy
+): CareerDashaActivationHierarchy {
+  return {
+    ...candidate,
+    md: {
+      ...candidate.md,
+      conditionAssessment: 'PARTIAL'
+    },
+    diagnostics: ['C9_EFFECTS_BASED_ON_PARTIAL_CONDITION_ASSESSMENT']
+  };
+}
+
 function build(
   options: {
     natal?: CareerNatalAnalysis;
@@ -371,6 +384,98 @@ describe('B01 independent Career analytical axes', () => {
     });
 
     expect(axes.activation.diagnostic).toBe(rationale);
+  });
+
+  it.each([
+    {
+      name: 'unresolved only',
+      hierarchy: {
+        ...hierarchy(),
+        overallEffect: null,
+        overallDirection: 'UNAVAILABLE',
+        resolutionStatus: 'NOT_ASSESSED',
+        rationale: 'No approved hierarchy row covers the levels.'
+      },
+      direction: 'UNAVAILABLE' as const,
+      expectedDiagnostic: 'No approved hierarchy row covers the levels.',
+      expectedCodes: []
+    },
+    {
+      name: 'partial condition only',
+      hierarchy: withPartialCondition(hierarchy({
+        md: period('MD', 'CHALLENGE', 'CHALLENGES', 'md')
+      })),
+      direction: 'CHALLENGE' as const,
+      expectedDiagnostic: 'partially assessed condition evidence',
+      expectedCodes: ['C9_EFFECTS_BASED_ON_PARTIAL_CONDITION_ASSESSMENT']
+    },
+    {
+      name: 'incomplete provenance only',
+      hierarchy: {
+        ...hierarchy(),
+        resolutionStatus: 'RESOLVED',
+        diagnostics: ['C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE']
+      },
+      direction: 'SUPPORT' as const,
+      expectedDiagnostic: 'source provenance is incomplete',
+      expectedCodes: ['C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE']
+    },
+    {
+      name: 'unresolved with partial condition',
+      hierarchy: {
+        ...withPartialCondition(hierarchy({
+          md: period('MD', 'CHALLENGE', 'CHALLENGES', 'md')
+        })),
+        overallEffect: null,
+        overallDirection: 'UNAVAILABLE',
+        resolutionStatus: 'NOT_ASSESSED',
+        rationale: 'No approved hierarchy row covers the levels.',
+      },
+      direction: 'UNAVAILABLE' as const,
+      expectedDiagnostic: 'No approved hierarchy row covers the levels.',
+      expectedCodes: ['C9_EFFECTS_BASED_ON_PARTIAL_CONDITION_ASSESSMENT'],
+      alsoContains: 'partially assessed condition evidence'
+    },
+    {
+      name: 'unresolved with incomplete provenance',
+      hierarchy: {
+        ...hierarchy(),
+        overallEffect: null,
+        overallDirection: 'UNAVAILABLE',
+        resolutionStatus: 'NOT_ASSESSED',
+        rationale: 'No approved hierarchy row covers the levels.',
+        diagnostics: ['C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE']
+      },
+      direction: 'UNAVAILABLE' as const,
+      expectedDiagnostic: 'No approved hierarchy row covers the levels.',
+      expectedCodes: ['C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE'],
+      alsoContains: 'source provenance is incomplete'
+    }
+  ] as const)('preserves $name diagnostics without adverse inference', ({
+    hierarchy: candidateHierarchy,
+    direction,
+    expectedDiagnostic,
+    expectedCodes,
+    alsoContains
+  }) => {
+    const axes = build({
+      dasha: dasha(
+        direction,
+        candidateHierarchy as unknown as CareerDashaActivationHierarchy,
+        undefined,
+        direction === 'UNAVAILABLE' ? 'UNDETERMINED' : 'STRONG',
+        direction === 'UNAVAILABLE' ? null : direction === 'CHALLENGE' ? 'CHALLENGES' : 'ACTIVATES'
+      )
+    });
+
+    expect(axes.activation.status).toBe('PARTIAL');
+    expect(axes.activation.diagnostic).toContain(expectedDiagnostic);
+    if (alsoContains) expect(axes.activation.diagnostic).toContain(alsoContains);
+    expectedCodes.forEach(code => expect(axes.activation.diagnostics).toContain(code));
+    if (direction === 'UNAVAILABLE') {
+      expect(axes.activation.result?.direction).toBe('UNAVAILABLE');
+    }
+    expect(axes.risk.result?.assessment).toBe('NO_ADVERSE_EVIDENCE_IN_AVAILABLE_SOURCES');
   });
 
   it('builds the activation result without throwing when the Dasha hierarchy is absent', () => {

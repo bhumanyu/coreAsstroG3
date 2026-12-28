@@ -221,7 +221,8 @@ describe('CareerInsights C11 verdict states', () => {
 });
 
 describe('CareerInsights Dasha hierarchy assessment', () => {
-  it('renders canonical unresolved status and rationale beside level results', () => {
+  it('renders the localized unresolved reason beside level results', async () => {
+    await i18n.changeLanguage('en');
     const base = createProductAnalysis();
     const rationale = 'No approved hierarchy rule covers this MD/AD combination; all level evidence is preserved.';
     const analysis = createProductAnalysis({
@@ -247,7 +248,45 @@ describe('CareerInsights Dasha hierarchy assessment', () => {
     renderInsights(analysis);
 
     expect(screen.getByText('Combined hierarchy assessment: Not assessed')).toBeInTheDocument();
-    expect(screen.getByText(rationale)).toBeInTheDocument();
+    expect(screen.getByText(
+      'No approved rule covers this MD/AD/PD combination; each period assessment is retained.'
+    )).toBeInTheDocument();
+    expect(screen.queryByText(rationale)).not.toBeInTheDocument();
+  });
+
+  it('localizes the hierarchy reason in Hindi and retains canonical English in the view model', async () => {
+    await i18n.changeLanguage('hi');
+    const base = createProductAnalysis();
+    const rationale = 'No approved hierarchy rule covers this MD/AD combination; all level evidence is preserved.';
+    const analysis = createProductAnalysis({
+      career: {
+        ...base.career,
+        activation: {
+          ...base.career.activation,
+          dasha: {
+            ...base.career.activation.dasha,
+            hierarchyAssessment: {
+              overallEffect: null,
+              overallDirection: 'UNAVAILABLE',
+              resolutionStatus: 'NOT_ASSESSED',
+              statement: 'Career Dasha hierarchy is not assessed.',
+              rationale,
+              diagnosticCodes: ['DASHA_HIERARCHY_COMBINATION_NOT_ASSESSED']
+            }
+          }
+        }
+      }
+    });
+    const careerViewModel = selectCareerViewModel(analysis);
+    const insightsViewModel = selectCareerInsightsViewModel(analysis, careerViewModel, { language: 'hi' });
+
+    expect(insightsViewModel.dasha.hierarchyAssessment?.rationale).toBe(rationale);
+    renderInsights(analysis, 'hi');
+
+    expect(screen.getByText(
+      'MD/AD/PD के इस संयोजन के लिए स्वीकृत नियम नहीं है; प्रत्येक अवधि का आकलन सुरक्षित है।'
+    )).toBeInTheDocument();
+    expect(screen.queryByText(rationale)).not.toBeInTheDocument();
   });
 });
 

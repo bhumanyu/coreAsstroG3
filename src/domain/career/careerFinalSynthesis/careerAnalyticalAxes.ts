@@ -234,10 +234,15 @@ function makeActivationAxis(dasha: CareerDashaCanonicalAnalysis): CareerActivati
   const partialConditionEffect = Boolean(hierarchy && [hierarchy.md, hierarchy.ad, hierarchy.pd].some(
     item => item.conditionAssessment === 'PARTIAL' && (item.effect === 'ACTIVATES' || item.effect === 'CHALLENGES')
   ));
+  const incompleteProvenance = Boolean(hierarchy?.diagnostics?.some(
+    code =>
+      code === 'C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE' ||
+      code === 'CAREER_EVIDENCE_SOURCE_ID_UNMAPPED_ROLE'
+  ));
   const hierarchyRationale = hierarchy?.resolutionStatus !== 'RESOLVED'
     ? hierarchy?.rationale
     : undefined;
-  const status: CareerAnalyticalAxisStatus = partialConditionEffect
+  const status: CareerAnalyticalAxisStatus = partialConditionEffect || incompleteProvenance
     ? 'PARTIAL'
     : !hierarchy
     ? (hasEvidence ? 'PARTIAL' : 'UNAVAILABLE')
@@ -254,6 +259,20 @@ function makeActivationAxis(dasha: CareerDashaCanonicalAnalysis): CareerActivati
     .filter(item => item.direction === 'CHALLENGE' || item.direction === 'MIXED')
     .map(item => item.id);
   const allRuleIds = evidence.flatMap(item => item.provenance.ruleIds ?? []);
+  const activationDiagnosticParts = [
+    hierarchyRationale,
+    ...(partialConditionEffect
+      ? ['One or more contributing Dasha effects use partially assessed condition evidence.']
+      : []),
+    ...(incompleteProvenance
+      ? ['Canonical C9 source provenance is incomplete; missing references were not inferred.']
+      : [])
+  ].filter((item): item is string => Boolean(item));
+  const activationDiagnostic = activationDiagnosticParts.length > 0
+    ? activationDiagnosticParts.join(' ')
+    : hierarchy && status === 'PARTIAL'
+      ? 'The canonical hierarchy is present, but the overall classification, period-level evidence, or occurrence provenance is incomplete.'
+      : undefined;
 
   return Object.freeze({
     axis: 'ACTIVATION',
@@ -290,7 +309,8 @@ function makeActivationAxis(dasha: CareerDashaCanonicalAnalysis): CareerActivati
             ...(completeLevels < 3 ? ['C9_DASHA_PERIOD_LEVELS'] : []),
             ...(canonicalEvidenceOccurrences.length === 0 ? ['C9_DASHA_EVIDENCE_PROVENANCE'] : []),
             ...(!validDirection || !validEffect ? ['C9_DASHA_OVERALL_CLASSIFICATION'] : []),
-            ...(partialConditionEffect ? ['C9_PARTIAL_CONDITION_ASSESSMENT'] : [])
+            ...(partialConditionEffect ? ['C9_PARTIAL_CONDITION_ASSESSMENT'] : []),
+            ...(incompleteProvenance ? ['C9_DASHA_EVIDENCE_PROVENANCE'] : [])
           ]
         : ['C9_DASHA_HIERARCHY'],
       canonicalEvidenceOccurrences.length
@@ -300,11 +320,7 @@ function makeActivationAxis(dasha: CareerDashaCanonicalAnalysis): CareerActivati
     ...(!hierarchy
       ? { unavailableReason: 'Canonical MD/AD/PD activation hierarchy is unavailable.' }
       : {}),
-    ...(hierarchyRationale
-      ? { diagnostic: hierarchyRationale }
-      : hierarchy && status === 'PARTIAL'
-        ? { diagnostic: 'The canonical hierarchy is present, but the overall classification, period-level evidence, or occurrence provenance is incomplete.' }
-        : {}),
+    ...(activationDiagnostic ? { diagnostic: activationDiagnostic } : {}),
     ...(hierarchy?.diagnostics ? { diagnostics: hierarchy.diagnostics } : {})
   });
 }

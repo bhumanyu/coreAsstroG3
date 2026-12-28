@@ -689,6 +689,14 @@ describe('Career Section Components Suite (P-UI-04)', () => {
           effect: 'DOES_NOT_ACTIVATE',
           evidenceIds: [],
           evidence: []
+        }, {
+          level: 'PD',
+          planet: 'Venus',
+          role: 'REFINEMENT',
+          direction: 'NEUTRAL',
+          effect: 'DOES_NOT_ACTIVATE',
+          evidenceIds: [],
+          evidence: []
         }]
       };
 
@@ -696,11 +704,124 @@ describe('Career Section Components Suite (P-UI-04)', () => {
 
       expect(screen.getByText('Combined hierarchy: Not assessed')).toBeInTheDocument();
       expect(screen.getByText(
-        'No approved hierarchy rule covers this MD/AD combination; all level evidence is preserved.'
+        'No approved rule covers this MD/AD/PD combination; each period assessment is retained.'
       )).toBeInTheDocument();
       expect(screen.getByText('Jupiter activates a linked natal career indication.')).toBeInTheDocument();
       expect(screen.getByText('Mercury')).toBeInTheDocument();
+      expect(screen.getByText('Venus')).toBeInTheDocument();
       expect(screen.queryByText(/ADVERSE|CHALLENGE/i)).not.toBeInTheDocument();
+    });
+
+    it.each([
+      {
+        name: 'Available + 3 + Resolved',
+        status: 'AVAILABLE',
+        periodCount: 3,
+        resolutionStatus: 'RESOLVED',
+        overallEffect: 'ACTIVATES',
+        overallDirection: 'SUPPORT'
+      },
+      {
+        name: 'Available + 3 + Not assessed',
+        status: 'AVAILABLE',
+        periodCount: 3,
+        resolutionStatus: 'NOT_ASSESSED',
+        overallEffect: null,
+        overallDirection: 'UNAVAILABLE'
+      },
+      {
+        name: 'Available + 0 + Insufficient data',
+        status: 'AVAILABLE',
+        periodCount: 0,
+        resolutionStatus: 'INSUFFICIENT_DATA',
+        overallEffect: null,
+        overallDirection: 'UNAVAILABLE'
+      },
+      {
+        name: 'Unavailable + 0 + Unavailable',
+        status: 'UNAVAILABLE',
+        periodCount: 0,
+        resolutionStatus: 'UNAVAILABLE',
+        overallEffect: null,
+        overallDirection: 'UNAVAILABLE'
+      },
+      {
+        name: 'Partial + 1 + Insufficient data',
+        status: 'PARTIAL',
+        periodCount: 1,
+        resolutionStatus: 'INSUFFICIENT_DATA',
+        overallEffect: null,
+        overallDirection: 'UNAVAILABLE'
+      }
+    ] as const)('renders hierarchy independently for $name', ({
+      status,
+      periodCount,
+      resolutionStatus,
+      overallEffect,
+      overallDirection
+    }) => {
+      const periods = ([
+        {
+          level: 'MD',
+          planet: 'Jupiter',
+          role: 'PRIMARY',
+          direction: 'SUPPORT',
+          effect: 'ACTIVATES',
+          evidenceIds: [],
+          evidence: []
+        },
+        {
+          level: 'AD',
+          planet: 'Mercury',
+          role: 'MODIFIER',
+          direction: 'NEUTRAL',
+          effect: 'DOES_NOT_ACTIVATE',
+          evidenceIds: [],
+          evidence: []
+        },
+        {
+          level: 'PD',
+          planet: 'Venus',
+          role: 'REFINEMENT',
+          direction: 'NEUTRAL',
+          effect: 'DOES_NOT_ACTIVATE',
+          evidenceIds: [],
+          evidence: []
+        }
+      ] satisfies CareerDashaViewModel['periods']).slice(0, periodCount);
+      const dasha: CareerDashaViewModel = {
+        status,
+        periods,
+        hierarchyAssessment: {
+          overallEffect,
+          overallDirection,
+          resolutionStatus,
+          statement: 'Hierarchy assessment statement.',
+          rationale: 'Matrix resolver rationale.',
+          diagnosticCodes: []
+        }
+      };
+
+      render(<CareerDashaSection dasha={dasha} />);
+
+      expect(screen.getByText(/Combined hierarchy:/)).toBeInTheDocument();
+      expect(screen.getByText('Matrix resolver rationale.')).toBeInTheDocument();
+      if (status !== 'AVAILABLE' || periodCount === 0) {
+        expect(screen.getByText(
+          'Vimshottari dasha timing calculations are currently unavailable for this career analysis.'
+        )).toBeInTheDocument();
+      } else {
+        expect(screen.getByText('Jupiter')).toBeInTheDocument();
+      }
+    });
+
+    it('shows only the unavailable state when hierarchy assessment is absent', () => {
+      render(<CareerDashaSection dasha={{ status: 'UNAVAILABLE', periods: [] }} />);
+
+      expect(screen.queryByText(/Combined hierarchy:/)).not.toBeInTheDocument();
+      expect(screen.getByText(
+        'Vimshottari dasha timing calculations are currently unavailable for this career analysis.'
+      )).toBeInTheDocument();
     });
 
     it('renders the localized evidence tally line and omits zero-count buckets', () => {
@@ -771,7 +892,7 @@ describe('Career Section Components Suite (P-UI-04)', () => {
           resolutionStatus: 'NOT_ASSESSED',
           statement: 'Hierarchy assessment remains unresolved.',
           rationale: 'No approved hierarchy rule covers this combination.',
-          diagnosticCodes: []
+          diagnosticCodes: ['DASHA_HIERARCHY_COMBINATION_NOT_ASSESSED']
         },
         periods: ([
           ['MD', 'PRIMARY'],
@@ -796,6 +917,10 @@ describe('Career Section Components Suite (P-UI-04)', () => {
       expect(screen.getByText('अभिव्यक्ति विश्लेषण उपलब्ध नहीं था; इस अवधि को आकलित तटस्थ नहीं माना गया है।')).toBeInTheDocument();
       expect(screen.getByText('2 समर्थक · 1 तटस्थ साक्ष्य कारक')).toBeInTheDocument();
       expect(screen.getByText('संयुक्त दशा क्रम: आकलित नहीं')).toBeInTheDocument();
+      expect(screen.getByText(
+        'MD/AD/PD के इस संयोजन के लिए स्वीकृत नियम नहीं है; प्रत्येक अवधि का आकलन सुरक्षित है।'
+      )).toBeInTheDocument();
+      expect(screen.queryByText('No approved hierarchy rule covers this combination.')).not.toBeInTheDocument();
       expect(screen.queryByText('ui.dasha.mahadasha')).not.toBeInTheDocument();
     });
 

@@ -52,9 +52,19 @@ const FactorList: React.FC<{ items: readonly CareerInsightFactor[]; empty: strin
 );
 
 export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDetailedAnalysis, onOpenTechnicalEvidence, onOpenReasoning }) => {
-  const { t } = useTranslation('career');
+  const { t, i18n } = useTranslation('career');
   const { t: te } = useTranslation('enums');
   const unavailable = t('insights.valueUnavailable');
+  const hierarchyAssessment = model.dasha.hierarchyAssessment;
+  const hierarchyReason = hierarchyAssessment
+    ? hierarchyAssessment.diagnosticCodes
+      ?.map(code => {
+        const key = `ui.dasha.hierarchyReasons.${code}`;
+        return i18n.exists(key, { ns: 'career' }) ? t(key) : undefined;
+      })
+      .filter((reason): reason is string => Boolean(reason))
+      .join(' · ') || hierarchyAssessment.rationale || hierarchyAssessment.statement
+    : undefined;
   // Narrative contract: producer text renders only when a locale-available
   // copy exists; otherwise the localized unavailable fallback is shown.
   const narrativeText = (narrative: CareerInsightNarrative): string =>
@@ -238,17 +248,15 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
       <div className="space-y-3">
         <div><h3 className="text-sm font-semibold text-ca-text">{t('insights.timing.dasha')}</h3>
           <p className="text-sm text-ca-text-muted">{model.dasha.currentActivation ? label('careerActivationState', model.dasha.currentActivation) : t('insights.timing.unavailable')}</p>
-          {model.dasha.hierarchyAssessment && (
+          {hierarchyAssessment && (
             <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-3 space-y-1">
               <p className="text-xs font-semibold text-ca-text">
-                {t('insights.timing.hierarchyAssessment')}: {label('dashaHierarchyResolutionStatus', model.dasha.hierarchyAssessment.resolutionStatus)}
-                {model.dasha.hierarchyAssessment.overallEffect
-                  ? ` · ${label('activationEffect', model.dasha.hierarchyAssessment.overallEffect)}`
+                {t('insights.timing.hierarchyAssessment')}: {label('dashaHierarchyResolutionStatus', hierarchyAssessment.resolutionStatus)}
+                {hierarchyAssessment.overallEffect
+                  ? ` · ${label('activationEffect', hierarchyAssessment.overallEffect)}`
                   : ''}
               </p>
-              <p className="text-xs text-ca-text-muted">
-                {model.dasha.hierarchyAssessment.rationale ?? model.dasha.hierarchyAssessment.statement}
-              </p>
+              {hierarchyReason && <p className="text-xs text-ca-text-muted">{hierarchyReason}</p>}
             </div>
           )}
           {periods.length > 0 && <div className="grid gap-2 sm:grid-cols-3">{periods.map((p, i) => <div key={p.level + String(i)} className="rounded-xl border border-ca-border p-3 space-y-1"><p className="text-xs font-semibold text-ca-text">{t('ui.dasha.levels.' + p.level)} · {p.planet ?? t('ui.dasha.unknownPlanet')}</p><p className="text-xs text-ca-text-muted">{p.start ?? '—'} – {p.end ?? '—'}</p><p className="text-xs text-ca-text-muted">{label('productDirection', p.direction)} · {label('activationEffect', String(p.effect))}</p><p className="text-xs text-ca-text-muted">{p.statement ? narrativeText(p.statement) : label('activationEffect', String(p.effect))}</p><p className="text-xs text-ca-text-muted">{p.conditionAssessment ? label('careerConditionAssessment', p.conditionAssessment) : t('insights.timing.conditionNotAssessed')}</p></div>)}</div>}
