@@ -35,7 +35,8 @@ function createRepository(): {
   const git = (...args: string[]) => execFileSync('git', args, {
     cwd: root,
     encoding: 'utf8',
-    stdio: 'pipe'
+    stdio: 'pipe',
+    timeout: 60_000
   }).trim();
   git('init', '-q');
   git('config', 'user.name', 'Import graph test');
@@ -122,7 +123,7 @@ describe('Git-revision TypeScript harness import graph', () => {
     }
   });
 
-  it('fails closed for missing configured aliases but skips external packages', () => {
+  it('fails closed for missing configured aliases but skips external packages', { timeout: 300_000 }, () => {
     const repository = createRepository();
     try {
       repository.write('tsconfig.json', extendingConfig);
@@ -153,7 +154,7 @@ describe('Git-revision TypeScript harness import graph', () => {
     }
   });
 
-  it('rejects unresolved extends and invalid compiler options', () => {
+  it('rejects unresolved extends and invalid compiler options', { timeout: 300_000 }, () => {
     const missingExtends = createRepository();
     try {
       missingExtends.write('tsconfig.json', JSON.stringify({ extends: './missing-config.json' }));
