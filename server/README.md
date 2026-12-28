@@ -62,3 +62,10 @@ Follow [the activation guide](../docs/ai/LA-01-03-ACTIVATION.md) for OAuth disco
 ### Live activation LA-04 through LA-06
 
 Use [browser login, provider checks and first live explanation](../docs/ai/LA-04-06-LIVE-EXPLANATION.md) after the LA-03 probe. The first-live command persists a synthetic chart, uses quota and can incur provider charges. It is excluded from automated verification.
+
+### LA-07 live audit and reconciliation
+
+Migration 011 records selected provider identity on future explanation reservations.
+Use [the LA-07 audit guide](../docs/ai/LA-07-AUDIT-RECONCILIATION.md) for a dedicated
+read-only audit login, request-level checks and principal UTC-day reconciliation.
+No provider calls or automatic retries are performed by the audit CLI.

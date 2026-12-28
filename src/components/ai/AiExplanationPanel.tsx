@@ -73,6 +73,7 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
   const ollamaDevelopment=mode==='REMOTE'&&session?.capabilities.terms?.pricingVersion==='OLLAMA-local-development-no-api-charge-v1';
   const [consent,setConsent]=useState(false);
   const [remoteError,setRemoteError]=useState<string|null>(null);
+  const [remoteFailureId,setRemoteFailureId]=useState<string|null>(null);
   const [usage,setUsage]=useState<ApplicationUsage|null>(null);
   const [provenance,setProvenance]=useState<ExplanationProvenance|null>(null);
   const receipt=useRef<{key:string;session:typeof session;value:AnalysisReceipt}|null>(null);
@@ -98,7 +99,7 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
   useEffect(() => {
     requestIdRef.current += 1;
     controller.current?.abort();usageController.current?.abort();receipt.current=null;
-    setResult(null);setProvenance(null);setRemoteError(null);setConsent(false);
+    setResult(null);setProvenance(null);setRemoteError(null);setRemoteFailureId(null);setConsent(false);
     setHasGenerated(false);setIsLoading(false);setUsage(null);
     return ()=>{requestIdRef.current++;controller.current?.abort();usageController.current?.abort();};
   }, [chartKey,session]);
@@ -113,7 +114,7 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
       if(!c.signal.aborted&&binding.current.session===session){
         setUsage(null);
         if(e instanceof RemoteApiError&&(e.status===401||e.status===403)){remote.signOut();return;}
-        setRemoteError(e instanceof RemoteApiError?e.code:'FAILED');
+        setRemoteError(e instanceof RemoteApiError?e.code:'FAILED');setRemoteFailureId(null);
       }
     }
   };
@@ -121,10 +122,10 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
 
   const changeMode=(next:'LOCAL'|'REMOTE')=>{
     if(next===mode||isLoading)return;
-    requestIdRef.current++;setMode(next);if((next==='LOCAL'&&selectedTask==='LIFE_ANALYSIS_EXPLANATION')||(next==='REMOTE'&&!isAi03Task(selectedTask)))setSelectedTask('CHART_SYNTHESIS');setConsent(false);setResult(null);setProvenance(null);setRemoteError(null);setHasGenerated(false);
+    requestIdRef.current++;setMode(next);if((next==='LOCAL'&&selectedTask==='LIFE_ANALYSIS_EXPLANATION')||(next==='REMOTE'&&!isAi03Task(selectedTask)))setSelectedTask('CHART_SYNTHESIS');setConsent(false);setResult(null);setProvenance(null);setRemoteError(null);setRemoteFailureId(null);setHasGenerated(false);
   };
   const cancel=()=>{
-    requestIdRef.current++;controller.current?.abort();setIsLoading(false);setResult(null);setProvenance(null);setRemoteError('CANCELLED');
+    requestIdRef.current++;controller.current?.abort();setIsLoading(false);setResult(null);setProvenance(null);setRemoteError('CANCELLED');setRemoteFailureId(null);
   };
   const taskOptions=mode==='REMOTE'?[...AI_EXPLANATION_TASKS.filter(option=>isAi03Task(option.task)),
     {task:'LIFE_ANALYSIS_EXPLANATION' as const,label:tReports('ai04.tasks.lifeAnalysis'),description:tReports('ai05g.lifeDescription')}]:AI_EXPLANATION_TASKS;
@@ -137,7 +138,7 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
     const currentRequestId = ++requestIdRef.current, requestChartKey=chartKey;
     const c=new AbortController();controller.current=c;
     const current=()=>requestIdRef.current===currentRequestId&&!c.signal.aborted&&binding.current.chartKey===requestChartKey&&binding.current.session===session;
-    setIsLoading(true);setResult(null);setProvenance(null);setRemoteError(null);
+    setIsLoading(true);setResult(null);setProvenance(null);setRemoteError(null);setRemoteFailureId(null);
     try {
       let nextResult:AiExplanationResult;
       if(mode==='REMOTE'&&session&&isAi03Task(selectedTask)){
@@ -192,6 +193,7 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
       if(mode==='REMOTE'){
         const code=e instanceof RemoteApiError?e.code:'FAILED';
         setRemoteError(code);
+        setRemoteFailureId(e instanceof RemoteApiError?e.requestId??null:null);
         if(e instanceof RemoteApiError&&(e.status===401||e.status===403)){remote.signOut();return;}
         if(code==='UNAVAILABLE'||code==='NOT_FOUND')receipt.current=null;
       }else{
@@ -250,7 +252,7 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
                   setSelectedTask(option.task);
                   setResult(null);
                   setHasGenerated(false);
-                  setProvenance(null);setRemoteError(null);
+                  setProvenance(null);setRemoteError(null);setRemoteFailureId(null);
                 }}
                 className={[
                   'text-left rounded-xl border p-3 transition-all',
@@ -282,7 +284,7 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
 
         <RemoteExecutionControls mode={mode} setMode={changeMode} consent={consent} setConsent={setConsent}
           loading={isLoading} usage={usage} onRefresh={()=>void refreshUsage()} provenance={visibleResult?provenance:null}
-          error={remoteError} cancel={cancel} taskSupported={remoteSupported} />
+          requestId={visibleResult&&provenance?visibleResult.requestId:remoteFailureId} error={remoteError} cancel={cancel} taskSupported={remoteSupported} />
         <button
           type="button"
           onClick={handleGenerate}

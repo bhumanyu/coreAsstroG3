@@ -145,7 +145,7 @@ describe('AI-05F trusted chart -> real adapter -> AI-02 renderer (mock OpenAI)',
     const result=await s.service.execute(principal,{...s.input,consentVersion:APPLICATION_CONSENT_VERSION});
     expect(s.governance.reserve).toHaveBeenCalledExactlyOnceWith(principal,{
       kind:'EXPLANATION',analysisId:s.input.analysisId,revisionId:s.input.revisionId,
-      snapshotHash:s.input.snapshotHash,task:s.input.task,consentVersion:'AI-05G-v1'
+      snapshotHash:s.input.snapshotHash,task:s.input.task,consentVersion:'AI-05G-v1',providerTarget:'openai'
     },s.input.requestId,undefined);
     expect(result.ok).toBe(true);
     if(!result.ok) return;

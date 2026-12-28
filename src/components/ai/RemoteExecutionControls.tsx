@@ -4,9 +4,9 @@ import { useRemoteAssistant } from '../../ai/application/RemoteAssistantContext'
 import type { ApplicationUsage,ExplanationProvenance } from '../../ai/application/applicationContract';
 import { isTenant } from '../../ai/application/remoteClient';
 
-export function RemoteExecutionControls({mode,setMode,consent,setConsent,loading,usage,onRefresh,provenance,error,cancel,taskSupported}:{
+export function RemoteExecutionControls({mode,setMode,consent,setConsent,loading,usage,onRefresh,provenance,error,cancel,taskSupported,requestId}:{
   mode:'LOCAL'|'REMOTE';setMode:(mode:'LOCAL'|'REMOTE')=>void;consent:boolean;setConsent:(v:boolean)=>void;loading:boolean;
-  usage:ApplicationUsage|null;onRefresh:()=>void;provenance:ExplanationProvenance|null;error:string|null;cancel:()=>void;taskSupported:boolean;
+  usage:ApplicationUsage|null;onRefresh:()=>void;provenance:ExplanationProvenance|null;error:string|null;cancel:()=>void;taskSupported:boolean;requestId?:string|null;
 }){
   const {t}=useTranslation('reports');
   const remote=useRemoteAssistant();
@@ -63,6 +63,8 @@ export function RemoteExecutionControls({mode,setMode,consent,setConsent,loading
       </>}
       {loading&&<button type="button" onClick={cancel} className="rounded-lg border border-ca-border px-3 py-2 text-sm text-ca-text">{t('ai05g.cancel')}</button>}
       {error&&<p role="alert" className="text-xs text-rose-400">{t(error==='TERMS_CHANGED'?'ai05g.termsChanged':'ai05g.errors.'+error,{defaultValue:t('ai05g.errors.FAILED')})}</p>}
+      {session&&requestId&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(requestId)&&
+        <p className="text-xs text-ca-text-muted break-all">{t('ai05g.requestId')}: <code>{requestId}</code></p>}
       {provenance&&<details className="text-xs text-ca-text-muted break-all">
         <summary>{t('ai05g.provenance')}</summary>
         <dl className="mt-2 space-y-1">

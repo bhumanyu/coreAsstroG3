@@ -1,3 +1,4 @@
+import {auditReport} from '../src/activation/auditReport';
 import {manageMembership} from '../src/activation/membership';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { randomUUID } from 'node:crypto';
@@ -364,7 +365,9 @@ run('postgres migration integration', () => {
     expect(await g.reserve({...pa,expiresAtMs:0},explain,req())).toEqual({ok:false,reason:'UNAVAILABLE'});
     expect(await g.reserve(pa,{...explain,revisionId:randomUUID()},req())).toEqual({ok:false,reason:'UNAVAILABLE'});
     expect(await g.reserve(pa,{...explain,snapshotHash:'b'.repeat(64)},req())).toEqual({ok:false,reason:'UNAVAILABLE'});
-    const e1=get(await g.reserve(pa,{...explain,consentVersion:'AI-05G-v1'},req()));
+    const e1=get(await g.reserve(pa,{...explain,consentVersion:'AI-05G-v1',providerTarget:'openai'},req()));
+    expect((await p.query('SELECT provider_target FROM ai_governance_operations WHERE lease_id=$1',[e1.leaseId])).rows[0]).toEqual({provider_target:'openai'});
+    await expect(p.query("UPDATE ai_governance_operations SET provider_target='ollama-dev' WHERE lease_id=$1",[e1.leaseId])).rejects.toThrow('immutable');
     expect((await p.query('SELECT consent_version FROM ai_governance_operations WHERE lease_id=$1',[e1.leaseId])).rows[0]).toEqual({consent_version:'AI-05G-v1'});
     expect(e1.reservedCostMicrousd).toBe(100);
     await p.query("UPDATE tenant_memberships SET revoked_at=now() WHERE tenant_id='e_a' AND user_id='e_u'");
@@ -372,10 +375,12 @@ run('postgres migration integration', () => {
     expect(await g.finish(e1,'SUCCEEDED',20)).toEqual({outcome:'ACCESS_REVOKED',newlySettled:true});
     await expect(p.query('UPDATE ai_governance_operations SET consent_version=NULL WHERE lease_id=$1',[e1.leaseId])).rejects.toThrow('immutable');
     await p.query("UPDATE tenant_memberships SET revoked_at=NULL WHERE tenant_id='e_a' AND user_id='e_u'");
-    const e2=get(await other.reserve(pa,explain,req()));
-    expect(await g.finish(e2,'FAILED',undefined,{holdUntilExpiry:true})).toEqual({outcome:'FAILED',newlySettled:true});
+    const e2=get(await other.reserve(pa,{...explain,providerTarget:'ollama-dev'},req()));
+    await expect(g.finish(e2,'FAILED',20)).rejects.toThrow('Ollama cannot report OpenAI cost or usage');
+    expect(await g.finish(e2,'FAILED',0,{holdUntilExpiry:true})).toEqual({outcome:'FAILED',newlySettled:true});
     expect(await g.readOwnUsage(pa)).toMatchObject({activeLeases:1});
     expect(await other.isActive(e2)).toBe(false);
+    expect(await auditReport(p,{tenant:'e_a',user:'e_u'},{kind:'request',id:e2.requestId},databaseName)).toMatchObject({selectedProvider:'ollama-dev',costEvidence:'LOCAL_ZERO_EXTERNAL_COST',chargedMicrousd:'100',reportedCostMicrousd:'0',status:'REVIEW'});
     expect(await other.reserve(pa,create,req())).toEqual({ok:false,reason:'LIMIT'});
     await new Promise(resolve=>setTimeout(resolve,Math.max(0,e2.expiresAtMs-Date.now()+80)));
     expect(await g.reserve(pa,explain,req())).toEqual({ok:false,reason:'LIMIT'}); // 200 budget, no refund
@@ -409,6 +414,13 @@ run('postgres migration integration', () => {
     expect(await g.reserve(pb,create,req())).toEqual({ok:false,reason:'HALTED'});
     expect((await p.query("SELECT 1 FROM ai_governance_audit WHERE event='COST_OVERRUN'")).rowCount).toBe(1);
     expect((await p.query("SELECT 1 FROM ai_governance_audit WHERE event='EXPIRED' AND lease_id=$1",[expired.leaseId])).rowCount).toBe(1);
+    const report=await auditReport(p,{tenant:'e_a',user:'e_v'},{kind:'request',id:e3.requestId},databaseName);
+    expect(report).toMatchObject({status:'REVIEW',costEvidence:'OPENAI_TELEMETRY',chargedMicrousd:'150',auditConsistent:true,outcome:'COST_OVERRUN',policyHalted:true});
+    const day=new Date().toISOString().slice(0,10);
+    expect(await auditReport(p,{tenant:'e_a',user:'e_v'},{kind:'day',day},databaseName)).toMatchObject({
+      quotaMatches:true,expectedRequests:'2',chargedMicrousd:'150',openAiEstimatedMicrousd:'150',auditAnomalies:'0'});
+    expect(await auditReport(p,{tenant:'e_a',user:'e_u'},{kind:'request',id:e3.requestId},databaseName)).toMatchObject({status:'NOT_FOUND'});
+    await expect(auditReport(p,{tenant:'e_a',user:'e_u'},{kind:'day',day},'wrong_database')).rejects.toThrow('Unexpected database');
     await expect(p.query('UPDATE ai_governance_operations SET expires_at=now() WHERE lease_id=$1',[first.leaseId])).rejects.toThrow('immutable');
     await expect(p.query("UPDATE ai_governance_audit SET event='FAILED' WHERE lease_id=$1",[first.leaseId])).rejects.toThrow('append-only');
   },60000);

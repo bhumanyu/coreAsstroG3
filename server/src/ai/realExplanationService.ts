@@ -43,8 +43,9 @@ export function createRealExplanationService(trusted:Trusted,governance:Governan
       // operation includes the validated consentVersion; reserve persists it with the lease.
       const {requestId,...operation}=parsed.data, p={...principal};
       if (signal?.aborted) return fail('CANCELLED');
+      const dev = 'identity' in provider ? provider.identity : undefined;
       let admission;
-      try { admission=await governance.reserve(p,{kind:'EXPLANATION',...operation},requestId,signal); }
+      try { admission=await governance.reserve(p,{kind:'EXPLANATION',...operation,providerTarget:dev?'ollama-dev':'openai'},requestId,signal); }
       catch { return fail(signal?.aborted?'CANCELLED':'FAILED'); }
       if (!admission.ok) return fail(admission.reason);
       const lease=admission.lease;
@@ -71,7 +72,6 @@ export function createRealExplanationService(trusted:Trusted,governance:Governan
         const catalog=buildClaimCatalog(graph);
         if (!catalog.size || catalog.canonicalOmitted) { outcome='REJECTED'; answer=fail('REJECTED'); }
         else {
-          const dev = 'identity' in provider ? provider.identity : undefined;
           const promptVersion=dev?.promptVersion ?? AI05F_PROMPT_VERSION;
           const request=createAiRequest(operation.task,context,'STRUCTURED',requestId,undefined,promptVersion,graph,'AI-02-v1');
           const remote=await provider.select(catalog.input,check,activeSignal);
