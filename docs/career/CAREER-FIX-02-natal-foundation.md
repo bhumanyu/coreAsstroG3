@@ -1,110 +1,112 @@
 # CAREER-FIX-02 — Natal condition and evidence foundation
 
-Status: implementation in progress; keep the pull request open for owner verification.
+Status: hardening implementation is on a follow-up branch for owner verification. Do not merge before that verification.
 
-## Phase 1 — Audit (completed before production edits)
+## Branch and audit record
 
-### Base and scope
+- Follow-up branch: `feat/career-fix-02-natal-foundation-hardening`
+- Base SHA: `7a06d5f4c33e1485581d2761a638515cb72519e8` (the then-current `main`, already containing the merged CAREER-FIX-02 branch)
+- Original branch `feat/career-fix-02-natal-foundation` pointed to `8b8161e5` and its PR (#190) was already merged before this hardening pass. The follow-up branch is local and has not been merged or published as a PR.
+- No private chart data was added. Authorized fixture constants are `BOKARO_BIRTH_DETAILS`, `VARUN_BIRTH_DETAILS`, and `VAISHALI_BIRTH_DETAILS` in `src/test/fixtures/canonicalChart.ts`.
+- The initial audit references remain [CAREER-FIX-01 source audit](audit/CAREER-FIX-01-SOURCE-AUDIT.md), [CAREER-FIX-01 spec](../../specs/CAREER-FIX-01-SOURCE-AUDIT-AND-BASELINE.md), [baseline test](../../src/product/analysis/__tests__/careerFix01Baseline.test.ts), [baseline expectation registry](../../src/product/analysis/__tests__/careerBaselineExpectations.ts), [capture comparator](../../scripts/career/compare-baseline-captures.ts), and [Career & Wealth Reasoning Reliability master plan](../../CoreAstroG3_Career_Wealth_Reasoning_Reliability.md).
 
-- Feature branch: `feat/career-fix-02-natal-foundation`
-- Base SHA: `be0bc48750e41761d339921bd7fb1126c322989c` (`main` / `origin/main`)
-- Worktree was clean when the branch was created.
-- Reference materials: [CAREER-FIX-01 source audit](audit/CAREER-FIX-01-SOURCE-AUDIT.md), [CAREER-FIX-01 spec](../../specs/CAREER-FIX-01-SOURCE-AUDIT-AND-BASELINE.md), [baseline test](../../src/product/analysis/__tests__/careerFix01Baseline.test.ts), [baseline expectation registry](../../src/product/analysis/__tests__/careerBaselineExpectations.ts), [capture comparator](../../scripts/career/compare-baseline-captures.ts), and [Career & Wealth Reasoning Reliability master plan](../../CoreAstroG3_Career_Wealth_Reasoning_Reliability.md).
-- The requested audit file is under `docs/career/audit/`. The authorized repository fixtures in CAREER-FIX-01 are Bokaro, Varun, and Vaishali (`BOKARO_BIRTH_DETAILS`, `VARUN_BIRTH_DETAILS`, `VAISHALI_BIRTH_DETAILS`); no private report inputs are available in the worktree.
+### CF-01 production trace and root cause
 
-### CF-01 trace and verified root cause
+1. **C6 producer.** `careerPlanetaryConditionIntegration.ts::mapCareerCombustion` prefers the engine's canonical `CombustionAssessment`; the legacy C6 `combustion` union maps both `NOT_COMBUST` and `NOT_APPLICABLE` to `NOT_COMBUST`, while the canonical assessment retains the distinct category. The legacy `PlanetStateCondition` value is only a compatibility fallback. C6 does not turn absence of a condition into a negative result. C6's `assessment` is broad completeness, not a scoped assessment for every dimension.
+2. **Canonical C11.** `CareerDomainInterpreterV2.ts::interpretCareerV2` assembles `canonicalNatalAnalysis` once and passes it to the canonical foundation/C11 pipeline. `canonicalC11Input` and `finalCanonicalC11Input` preserve the C11 input contract. `canonicalCareerEvidenceMapper.ts::mapNatalEvidence` maps existing natal evidence; it does not create C11 evidence or an application record for each C6 condition. C11 remains the authoritative career conclusion.
+3. **Product and views.** The pre-hardening product path exposed some condition facts through scoped pattern participants, but did not provide a complete natal condition inventory. The legacy qualifications projection is based on `LifeAnalysisQualification[]`; an empty list does not establish that a natal condition was absent or applied. Insights did not have a condition summary.
+4. **Verified classification.** CF-01's zero/contradiction is a propagation and modifier-scope gap, made misleading by presentation—not a combustion calculation defect. A C6 finding can exist without a C11 eligibility/application ledger. No evidence supports inferring C11 application from a detected condition or the qualifications count. A chart-specific interpretation beyond the authorized repository fixtures remains an owner check.
 
-1. **Producer and condition contract.** `careerPlanetaryConditionIntegration.ts::mapCareerCombustion` prioritizes the engine's `state.combustion` assessment and preserves `COMBUST`, `DEEP_COMBUST`, `NOT_COMBUST`, and `NOT_APPLICABLE`; it consults `state.condition` only as the documented legacy fallback. `buildCareerPlanetaryConditionContext` retains combustion assessment/separation, maps dignity and motion from the planetary influence trace, and marks standalone affliction `UNAVAILABLE` rather than deriving it from other facts. `careerPlanetaryCondition.ts::resolveConditionAssessment` reports C6 `FULL`/`PARTIAL`/`UNAVAILABLE`; it is a broad C6 completeness status, not an assessment for every condition dimension. Missing C6 input does not mean a negative condition.
-2. **Canonical natal and C11.** `CareerDomainInterpreterV2.ts::interpretCareerV2` builds one `canonicalNatalAnalysis` containing `condition`, and passes that same analysis to `buildCanonicalCareerFoundation`. The canonical C11 inputs at `canonicalC11Input` and `finalCanonicalC11Input` carry `natal`, expression, Dasha, D10 and timing. C11 remains the authoritative synthesis. The C11 evidence mapper's `mapNatalEvidence` maps `natal.evidence`; C6 condition results are not independently converted into C11 evidence occurrences or applied-modifier records. Although `CareerNatalAnalysis` carries the C6 results, there is no C11 input field or rule that reports detected/relevant/eligible/applied condition modifiers.
-3. **Foundation and product projection.** The foundation's pattern participants retain a `conditionSource`. `productAnalysisMapper.ts::mapCareer` projects those participants' source condition, C6 assessment, combustion, affliction, dignity and positive/negative factor labels into `ProductCareerPatternQualification.participants`. This is a scoped participant diagnostic path, not a complete natal condition inventory and not evidence that a modifier was applied to C11.
-4. **Qualifications projection and views.** `lifeAnalysisMapper.ts::buildLifeAnalysisViewModel` creates `careerDetail` without `qualifications`. `productAnalysisMapper.ts::mapCareer` calls `mapQualifications(detail?.qualifications)`, which returns `[]` when absent. `careerViewModel.ts::selectCareerViewModel` passes that empty list to `CareerQualificationsSection`; the Technical layer renders its empty-state claim. Detailed/Technical profession sections can separately show the scoped pattern-participant combustion from the mapped B04 participants. `careerInsightsViewModel.ts` does not expose those condition records as an Insights modifier inventory.
-5. **Interpretation.** The observed zero in the Career qualifications panel is **not** a negative combustion assessment: it counts a legacy qualifications DTO that has no verified modifier linkage. The source path preserves combustion, but only participant-scoped Technical presentation reaches it. CF-01 is therefore a **scope/propagation gap at the canonical evidence and product-projection boundaries, compounded by misleading empty-state presentation**. No source evidence establishes that C11 applied or should apply a combustion modifier; the zero must not be presented as such. A true runtime chart-specific contradiction remains unverified without the owner's private report inputs.
+### Producer-to-consumer map
 
-### Is “modifier” an engine field?
+| Boundary | Source and contract |
+|---|---|
+| Engine facts → C6 | `src/domain/career/careerPlanetaryConditionIntegration.ts` (`mapCareerCombustion`, `buildCareerPlanetaryConditionContext`): consumes canonical combustion, dignity, motion, and existing aspect traces; does not recalculate them. |
+| C6 scoped results | `src/domain/career/careerPlanetaryCondition.ts` (`resolveConditionAssessment`, `interpretCareerPlanetaryConditionBatch`): produces condition/factor records and broad completeness. |
+| Natal and canonical C11 | `src/domain/career/careerNatalConvergence.ts` (`buildCareerNatalAnalysis`), `src/domain/career/CareerDomainInterpreterV2.ts::interpretCareerV2`, `src/domain/career/orchestration/canonicalCareerFoundationBuilder.ts`, and `src/domain/career/careerFinalSynthesis/careerFinalSynthesisIntegration.ts`: one canonical natal input; C11 stays authoritative. |
+| CAREER-FIX-02 normalizer | `src/domain/career/natalFoundation/careerNatalFoundation.ts::normalizeCareerNatalFoundation`: normalizes existing D1 C4/C6/C7 and weighted-evidence results only. |
+| Product projections | `src/product/life-analysis/lifeAnalysisMapper.ts`, `src/product/analysis/productAnalysisMapper.ts`, `src/product/analysis/careerViewModel.ts`, and `src/product/analysis/careerInsightsViewModel.ts`: optional foundation pass-through and summary projection. |
+| UI | `src/components/career/CareerNatalFoundationSection.tsx`, `src/pages/CareerPage.tsx`, and `src/components/career/CareerInsights.tsx`: present existing values and states; React adds no astrological interpretation. |
 
-There is an existing `CareerEvidenceClassification.modifiers`/`ReasoningTrace.modifiers` collection, but it is a broad evidence-role bucket, not a typed C6 condition assessment or an applied modifier ledger. C11 also has established modifier behavior for C8/C9/C10/transit, but no field that separately records a condition as detected, relevant, eligible, and applied. The Career qualifications count is a UI projection of `LifeAnalysisQualification[]`, not an engine count of natal modifiers. The fix must add an explicit, provenance-preserving condition/reconciliation model and project it to UI; it must not reinterpret the legacy count or change C11 scoring rules.
+## Review-hardening record
 
-### Producer-to-consumer source map
+### Condition states and coverage
 
-| Boundary | Source | CF-01 behavior |
-|---|---|---|
-| Engine facts → C6 | `src/domain/career/careerPlanetaryConditionIntegration.ts` (`mapCareerCombustion`, `mapCareerAffliction`, `buildCareerPlanetaryConditionContext`) | Combustion uses canonical assessment before legacy fallback; affliction remains unavailable. |
-| C6 assessment | `src/domain/career/careerPlanetaryCondition.ts` (`resolveConditionAssessment`, `interpretCareerPlanetaryConditionBatch`) | Produces condition result and broad assessment; no scoped state for every requested dimension. |
-| Natal/foundation | `src/domain/career/careerNatalConvergence.ts` (`buildCareerNatalAnalysis`), `src/domain/career/CareerDomainInterpreterV2.ts::interpretCareerV2`, `src/domain/career/orchestration/canonicalCareerFoundationBuilder.ts` | Same C6 results feed natal aggregate and foundation participants. |
-| Canonical evidence/C11 | `src/domain/career/canonicalCareerEvidenceMapper.ts::mapNatalEvidence`; `src/domain/career/careerFinalSynthesis/careerFinalSynthesisIntegration.ts::buildCareerFinalAnalysis` | Natal evidence maps to canonical evidence; C6 condition results have no individual C11 evidence or modifier application record. C11 remains authoritative. |
-| Product | `src/product/life-analysis/lifeAnalysisMapper.ts::buildLifeAnalysisViewModel`; `src/product/analysis/productAnalysisMapper.ts::mapCareer`, `mapQualifications` | B04 participant diagnostics flow through; legacy qualification list is empty when the optional detail field is missing. |
-| Insights/Detailed/Technical | `src/product/analysis/careerInsightsViewModel.ts::selectCareerInsightsViewModel`; `src/product/analysis/careerViewModel.ts::selectCareerViewModel`; `src/pages/CareerPage.tsx`; `CareerProfessionStatusSection`; `CareerQualificationsSection` | Insights has no condition inventory. Profession participant facts are technical-scoped; qualification panel displays the unrelated empty DTO as its empty state. |
+The result is D1-only and declares seven dimensions: dignity, combustion, retrogression, affliction, pressure, relationships, and `beneficSupport`. Each assessment keeps state, value/effect, detection, `requiredForCoverage`, source coverage, source reference, source occurrences, correlation keys, and diagnostics. Invalid values are available as `reportedValue` for diagnosis; an invalid record has effective `detected: INVALID` and `effect: UNAVAILABLE`, never a consumable positive or negative finding.
 
-### Coverage and compatibility constraints carried into implementation
+Coverage is calculated from the four declared required dimensions: dignity, combustion, retrogression, and pressure.
 
-- Keep condition status separate from dimensional assessment status; only declared required dimensions contribute to coverage. An optional unavailable dimension must not make a required assessment negative or incomplete.
-- Preserve positive, negative, unknown, not-assessed, and invalid distinctly; missing values never normalize into negative findings.
-- Keep source identity/provenance and every occurrence. Group by existing validated natal relationships and conditions without multiplying independent support, discarding counter-evidence, or merging D1 with D10.
-- Treat detected/relevant/eligible/applied as distinct. Preserve existing modifier rules/weights and C11 synthesis authority; do not infer application from a zero-valued qualifications projection.
-- CAREER-FIX-01 uses `career-fix-01-baseline-v1`. Do not regenerate it wholesale. Any measured semantic difference must record original and corrected output, source producer, root cause, and justification. No global snapshot version change is planned; old snapshots and absent optional fields must remain valid/unavailable.
+- The denominator contains those required dimensions only for planets independently established as Career-relevant by a validated C4 structural occurrence whose C4 semantic relevance is not `NEUTRAL`.
+- Such a planet remains in the denominator when its C6 condition record is absent; its dimensions remain `NOT_ASSESSED`.
+- A C6 condition planet without independently established C4 relevance is `relevance: UNKNOWN`, counted separately in `unknownRelevancePlanetCount`, not silently treated as relevant or irrelevant.
+- `NOT_APPLICABLE` combustion is preserved from the existing canonical combustion assessment even though the legacy C6 combustion field collapses it to `NOT_COMBUST`. It is excluded from the required denominator and is not counted as assessed.
+- Only positive, negative, or neutral assessed states increment `assessedDimensionCount`. A partial aspect source may retain a detected pressure finding while `sourceCoverage: PARTIAL` increments `incompleteSourceAssessmentCount`; overall coverage remains `PARTIAL`. Invalid required assessments make coverage `INVALID`.
+- Affliction, relationships, and benefic aspect support are contextual/non-required dimensions. Their unavailable or partial state does not change the required-dimension denominator.
 
-## Phases 2–7 — implementation record
+### Normalization and occurrence integrity
 
-Status: implemented; complete regression/build results are recorded below after validation.
+The normalizer validates input shapes, existing producer references, C6 factor/source consistency, C4 structural semantics, C7 relationship keys, and weighted-evidence source IDs. It does not calculate astronomy, infer conditions, or invent occurrence IDs.
 
-### Condition and coverage contract
+- Structural occurrences deduplicate only when their identity and serialized values are semantically identical. A repeated identity with conflicting values (including an invalid duplicate alongside a valid record) is excluded and diagnosed.
+- Planetary condition records deduplicate identical records by planet. Conflicting or malformed records for the same planet are invalidated instead of selecting whichever appeared first.
+- Weighted evidence is unique by `evidenceId`: identical repeats deduplicate, conflicting records are rejected and diagnosed. Different evidence IDs remain separate legitimate rule occurrences. Source IDs are linked only by exact identity; weighted evidence IDs are not treated as C4 occurrence IDs.
+- C7 relationship occurrences expose `sourceStatus`: `VALID`, `MISSING`, `DANGLING`, `CONFLICTING`, or `DUPLICATE`. Classification checks source ID, validated C4 membership, unique source count, C4 conflict state, identity diagnostic, relationship key, and semantic match. Only `VALID` occurrences produce detected relationship assessments or carry C4 correlation keys. Invalid occurrences remain visible with invalid effective assessments and diagnostic status; they do not become established findings or themes.
+- Unordered evidence IDs, correlation keys, occurrences, and diagnostic codes are sorted deterministically. Reversing condition, relationship, structural-evidence, or weighted-evidence inputs yields the same semantic result and diagnostics. Distinct rule occurrences and correlated evidence are retained; no independent-support count, score, or weight is added.
 
-`src/domain/career/natalFoundation/careerNatalFoundationTypes.ts` defines seven D1 dimensions: dignity, combustion, retrogression, affliction, pressure, relationships, and mitigation. Each assessment retains its state, value/effect, detection status, required-for-coverage flag, producer/path reference, source occurrences, correlation identities, and diagnostics.
+### Modifier reconciliation, mitigation, and themes
 
-- `ASSESSED_POSITIVE`, `ASSESSED_NEGATIVE`, and `ASSESSED_NEUTRAL` are separate from `UNKNOWN`, `NOT_ASSESSED`, and `INVALID`. Missing values do not become negative findings.
-- Only the declared required dimensions dignity, combustion, retrogression, and pressure contribute to coverage. For each applicable planet, those four dimensions are the denominator. A dimension counts as assessed only in a positive, negative, or neutral state. Any invalid required dimension makes coverage `INVALID`; no applicable planets or no assessed required dimensions is `UNAVAILABLE`; partial assessments are `PARTIAL`; all required assessments are `FULL`.
-- Affliction, relationships, and mitigation are reported but do not change the required-coverage denominator.
-- Combustion uses the existing C6 combustion result and validates a supplied canonical assessment against it; it does not recalculate combustion. Pressure and mitigation are normalized only from existing C6 aspect-trace sources. Missing/unavailable traces remain not assessed; partial traces remain unknown.
-- D10 is not an input to this normalizer. The result is explicitly scoped to D1.
+- `conditionRelevance` is a diagnostic classification of the existing C6 relevance (`RELEVANT_CONDITION`, `NOT_RELEVANT`, `UNASSESSED`). It does not claim C11 modifier eligibility.
+- Both `eligible` and `applied` remain `NOT_ASSESSED`: no validated C6→C11 eligibility/application ledger exists. Existing modifier rules, weights, and C11 synthesis are unchanged. A known combustion can remain visible while application is unassessed or zero.
+- Benefic aspects are labeled `beneficSupport`, not mitigation. There is no certified rule that maps benefic support to mitigation of a specific adverse condition; mitigation therefore remains unassessed.
+- `CareerNatalFoundation.themes` is a source-backed typed collection with supporting, challenging, contextual occurrence IDs and correlation keys. It is currently empty. Existing C4/C7 producers do not emit validated semantics that identify `PROFESSION_GAINS_CONNECTION`, `EMPLOYMENT_GAINS_CONNECTION`, `EIGHTH_HOUSE_COUNTER_INDICATION`, or `PLANETARY_CONDITION_CONTEXT`. In particular, house numbers alone are not used to infer those meanings. A future theme producer rule requires methodology approval; this change creates no mappings, interpretations, predictions, scores, or weights.
 
-### Normalization, sources, and grouping
+## Before/after and regression impact
 
-`careerNatalFoundation.ts::normalizeCareerNatalFoundation` consumes existing `CareerNatalAnalysis` data. It checks C6 condition/factor shapes and combustion consistency, validates trace source targets/nature/occurrence IDs, and checks C7 relationship references against existing C4 source occurrences and relationship identity. Weighted evidence IDs, source IDs, layers, directions, weights, and statements are validated and preserved as distinct occurrences grouped by their existing identity keys. They are attached to a C4 structural occurrence only when an existing source ID exactly matches that C4 occurrence. This avoids treating the C4-derived weighted evidence ID namespace as interchangeable with C4 relationship occurrence IDs. Invalid/conflicting/missing relationship references produce diagnostic codes; malformed top-level input returns an invalid result rather than fabricated negative evidence.
-
-The result preserves every validated C4 occurrence and every C7 lordship role, including two lordships held by the same planet. Weighted evidence retains every existing record's occurrence/source IDs, identity key, direction, layer, weight, and statement; grouping does not create new evidence, independent-support counts, scores, or weights. C6 aspect occurrence IDs are retained only when supplied by the existing trace producer. No IDs are generated by this feature.
-
-### Modifier reconciliation and canonical/UI integration
-
-Every C6 condition dimension has a separate reconciliation record:
-
-- `detected` comes from the normalized condition assessment.
-- `relevant` is based on the C6 planet relevance; `NEUTRAL` is reported as unrelated and cannot become eligible.
-- `eligible` requires a relevant, detected support/challenge condition. Neutral, non-detected, and unrelated conditions are ineligible; unknown/not-assessed/invalid remain distinct.
-- `applied` remains `NOT_ASSESSED`: no validated C11 application record exists for these C6 rows. The feature does not alter C11 rules, modifiers, weights, or synthesis authority.
-
-`CareerDomainInterpreterV2::interpretCareerV2` attaches this additive foundation beside the canonical C11 result; it is not an input to C11. Optional fields pass through the life-analysis and product mappers. `CareerNatalFoundationSection` presents the precomputed states in Insights, Detailed, and Technical; React does not infer astrology. Insights and Detailed show known combustion independently of the legacy qualifications count, including when applied modifiers are zero. The qualifications empty state now explicitly says that no linked records do not establish absence of natal condition evidence.
-
-### Before/after and intentional baseline difference
-
-| Surface | CAREER-FIX-01 behavior | CAREER-FIX-02 result | Producer / root cause / justification |
+| Evidence | Base result before this hardening | Corrected result | Producer / root cause / justification |
 |---|---|---|---|
-| Canonical domain and product career | No scoped natal-foundation field; the legacy qualifications projection may be empty and cannot establish combustion absence. | Additive optional `natalFoundation` with D1 assessments, coverage, source references, relationships, correlations, and reconciliation. The real Bokaro pipeline acceptance test confirms existing known combustion survives to the selector/UI while applied modifiers remain unassessed. | `CareerDomainInterpreterV2::interpretCareerV2` → `lifeAnalysisMapper.ts` → `productAnalysisMapper.ts`; CF-01 established that C6 condition rows were not individually mapped into C11 evidence or an applied-modifier ledger. This adds traceable presentation without changing C11. |
-| Insights / Detailed / Technical | Insights had no scoped C6 inventory; Technical participant facts were narrower than the natal condition inventory; the empty qualifications message could be read as evidence of absence. | Add a scoped summary in Insights and Detailed, full source/state/reconciliation details in Technical, and an explicit qualifications empty-state boundary. | `careerViewModel.ts`, `careerInsightsViewModel.ts`, `CareerNatalFoundationSection.tsx`, `CareerPage.tsx`, and career translations. Corrects the verified propagation/presentation gap; adds no React-side interpretation. |
+| Bokaro Jupiter combustion | The base normalizer copied `condition.relevance`, so Jupiter was `RELEVANT`; a detected, directional combustion was classified `eligible: ELIGIBLE` and emitted `C6_CONDITION_APPLICATION_NOT_LINKED_TO_C11`. The Insights summary listed Jupiter. | C4 relevance is `UNKNOWN`; the separate C6 `conditionRelevance` is `RELEVANT_CONDITION`. The known combustion remains visible, while `eligible` and `applied` are both `NOT_ASSESSED` and no unvalidated eligibility claim is emitted. | `careerNatalFoundation.ts` previously derived planet relevance from C6 and inferred eligibility from detected+relevant+directional. That did not establish C4 relevance or a C6→C11 ledger. The corrected summary uses C6 condition relevance only for diagnostic visibility; it does not claim structural relevance or C11 application. |
+| Required coverage | The denominator used four required dimensions per C6-relevant condition planet, conflating condition presence with independent Career relevance; `NOT_APPLICABLE` could also arrive through C6 as `NOT_COMBUST`. | Validated, non-neutral C4 structural relevance defines the denominator. Missing C6 conditions stay unassessed; unknown relevance is separately counted; canonical combustion `NOT_APPLICABLE` is excluded and not counted as assessed. | `normalizeCareerNatalFoundation` fixes P1-04/P2-02 without recalculation or new thresholds. |
+| C7 relationships / weighted evidence | A nonempty source ID did not establish complete reference integrity; duplicate/conflicting records could be order-sensitive. | Per-occurrence source status, invalid-assessment semantics, conflict rejection, deterministic deduplication, and sorted output. Invalid occurrences remain diagnostic only. | `normalizeCareerNatalFoundation` fixes P1-02/P1-03/P2-03/P2-04. |
+| Frozen CAREER-FIX-01 results | Registry `career-fix-01-baseline-v1` pins C8/C9/C10/C11/B-series and selectors; it does not pin the additive natal-foundation fields. | No registry or expected baseline value was changed. The focused baseline suite passes. No intentional difference to a frozen expectation was observed. | `careerBaselineExpectations.ts` remains unchanged. Private chart captures were not available, so no capture-to-capture claim is made. |
 
-No CAREER-FIX-01 registry expectation was regenerated. The frozen baseline suite passes. No C11 verdict, C8/C9/C10 result, B-series methodology, scoring, ranking, astronomy, threshold, or Dasha-date change is intended. Private before/after capture files were not available and were not created; the comparator's synthetic CLI suite was run instead.
+No astronomy, Dasha dates, C11, C8/C9/C10, B-series methodology, scoring, ranking, AI/provider/auth/database code, or dependencies were changed. The 12-ascendant matrix resolves house lords dynamically from `SIGN_LORDSHIP`, varies placements and condition states, and does not encode chart-specific production logic.
 
-### Compatibility assessment
+## Compatibility
 
-- `CareerConclusionData.natalFoundation`, `LifeAnalysisCareerDetailViewModel.natalFoundation`, and `CareerProductAnalysis.natalFoundation` are optional. The mapper omits the property when an older input lacks it; selectors then omit the summary rather than treating absence as negative. A legacy-analysis selector acceptance case covers this behavior.
-- No global product, snapshot, export, or AI schema version was changed. Chart export uses a fixed explicit career projection and does not add natal-foundation fields. The AI context code has no `natalFoundation` consumer or payload field; the deterministic AI input path was not changed.
-- No digest/hash implementation was changed. There is no digest-specific compatibility test in this change; any external consumer hashing the complete serialized in-memory snapshot may naturally observe the additive nested field and should be verified by the owner.
-- CAREER-FIX-01 compatibility, export, digest, and AI assertions outside the recorded suites are not represented as verified by this report.
+- `natalFoundation` remains optional in the canonical/product contracts. The acceptance suite verifies a legacy product analysis without the field projects it as unavailable rather than negative. No global snapshot/product version was changed.
+- The CAREER-FIX-02 acceptance test verifies the explicit chart-export projection does not add `natalFoundation`. No AI-context consumer references this field; AI/provider code is unchanged.
+- No digest implementation is changed. The in-memory snapshot gains an additive optional field when the producer supplies it; there is no evidence here that an external consumer's whole-object digest excludes additive fields. External digest consumers still require owner verification.
+- The full frozen baseline and comparator suites are run below; there are no registry rewrites. Compatibility of external serialized snapshots, deployment exports, digests, and AI consumers remains an owner/integration check beyond the in-repository selector/export assertions.
 
-## Phase 8 — regression and compatibility record
+## Executed validation
 
-### Executed
+Record results from the hardening worktree; the private capture test is intentionally skipped when `CAREER_FIX01_EXPORT` is unset.
 
-- `npm.cmd test -- src/domain/career/natalFoundation/__tests__/careerNatalFoundation.test.ts src/product/analysis/__tests__/careerFix02NatalFoundationAcceptance.test.ts src/product/analysis/__tests__/careerLocaleFieldGuard.test.ts src/components/career/__tests__/CareerComponents.test.tsx` — **92 passed**. Includes synthetic state/source/coverage, multiple-lordship, correlation, D1/D10 isolation, determinism, mitigation, modifier relevance, real Bokaro product-pipeline/selector/UI checks, locale parity, and Career component tests.
-- `npm.cmd test -- src/product/analysis/__tests__/careerFix01Baseline.test.ts` — **11 passed, 1 skipped**; the frozen registry was not changed.
-- `npm.cmd test -- src/product/analysis/__tests__/careerFix01CompareUtility.test.ts` — **14 passed** using synthetic captures.
-- `npm.cmd run lint` (`tsc --noEmit`) — passed after the final TypeScript test-fixture typing correction.
-- `npm.cmd run build` — passed; Vite reported the existing Node-module browser externalization and large-chunk warnings.
-- `git diff --check` — passed on the final worktree.
-- `npm.cmd test` — **453 test files passed; 9,137 passed, 5 skipped**.
+- Domain normalizer + production acceptance (Bokaro, Varun, Vaishali): **34 passed**.
+- CAREER-FIX-01 baseline: **11 passed, 1 skipped**; registry unchanged.
+- CAREER-FIX-01 comparator: **14 passed** using synthetic captures.
+- Locale guard and related Career components: **78 passed**.
+- `npm.cmd run lint` (`tsc --noEmit`): **passed** after typing the authorized-fixture acceptance test and locale inventory.
+- `npm.cmd run build`: **passed**. Vite emitted Node-module browser-externalization and large-chunk warnings; there were no build errors.
+- Full `npm.cmd test`: **453 test files passed; 9,157 passed, 5 skipped**. The five skips include the private-capture test, which is conditional on `CAREER_FIX01_EXPORT`.
+- `git diff --check`: passed after the final documentation edit.
 
-### Pending owner verification / limitations
+## Owner verification and remaining blockers
 
-- Production build, TypeScript check, full standard test suite, and final whitespace check completed successfully.
-- Manual `npm run dev` verification on the owner's reference chart across Insights, Detailed, and Technical with remote AI disabled remains pending. No private chart data was added to the repository.
-- Private capture-to-capture comparison, any external whole-snapshot digest consumer, and production export/AI deployment checks remain pending; no claim of those validations is made.
-- Do not merge this branch. Keep the PR open for owner verification.
+The original CAREER-FIX-02 PR was merged before hardening; this follow-up branch has not yet been published and has no open PR. To keep owner verification separate from the merged PR, publish/open a follow-up PR for `feat/career-fix-02-natal-foundation-hardening` before running the owner sequence:
+
+```powershell
+git fetch origin
+git switch feat/career-fix-02-natal-foundation-hardening
+git pull --ff-only origin feat/career-fix-02-natal-foundation-hardening
+npm.cmd test -- --run src/domain/career/natalFoundation/__tests__/careerNatalFoundation.test.ts src/product/analysis/__tests__/careerFix02NatalFoundationAcceptance.test.ts
+npm.cmd test -- --run src/product/analysis/__tests__/careerFix01Baseline.test.ts
+npm.cmd test -- --run src/product/analysis/__tests__/careerFix01CompareUtility.test.ts
+npm.cmd run lint
+npm.cmd test
+npm.cmd run build
+git diff --check
+npm.cmd run dev
+```
+
+With remote AI disabled, manually verify the owner's reference chart in Career Insights, Detailed, and Technical. No private birth data should be committed or pasted into output. Confirm any external whole-snapshot digest, snapshot reload, export, or AI-evidence integration that is not covered by the current in-repository tests. Do not merge until those checks are complete.

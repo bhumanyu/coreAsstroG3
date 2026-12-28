@@ -129,6 +129,8 @@ export interface CareerNatalFoundationSummaryViewModel {
   readonly assessedDimensionCount: number;
   readonly requiredAssessmentCount: number;
   readonly applicablePlanetCount: number;
+  readonly unknownRelevancePlanetCount: number;
+  readonly incompleteSourceAssessmentCount: number;
   readonly relevantPlanetCount: number;
   readonly knownCombustionPlanets: readonly string[];
   readonly detectedConditionCount: number;
@@ -574,7 +576,12 @@ export function selectCareerViewModel(
   );
   const natalFoundation = career.natalFoundation;
   const relevantFoundationPlanets = natalFoundation?.planets.filter(
-    planet => planet.relevance !== 'NEUTRAL' && planet.relevance !== 'UNKNOWN'
+    planet => planet.relevance === 'RELEVANT'
+  ) ?? [];
+  const conditionRelevantFoundationPlanets = natalFoundation?.planets.filter(
+    planet => planet.modifiers.some(modifier =>
+      modifier.conditionRelevance === 'RELEVANT_CONDITION'
+    )
   ) ?? [];
   const natalFoundationSummary: CareerNatalFoundationSummaryViewModel | undefined = natalFoundation
     ? {
@@ -582,23 +589,22 @@ export function selectCareerViewModel(
         assessedDimensionCount: natalFoundation.coverage.assessedDimensionCount,
         requiredAssessmentCount: natalFoundation.coverage.requiredAssessmentCount,
         applicablePlanetCount: natalFoundation.coverage.applicablePlanetCount,
+        unknownRelevancePlanetCount: natalFoundation.coverage.unknownRelevancePlanetCount,
+        incompleteSourceAssessmentCount: natalFoundation.coverage.incompleteSourceAssessmentCount,
         relevantPlanetCount: relevantFoundationPlanets.length,
-        knownCombustionPlanets: relevantFoundationPlanets
+        knownCombustionPlanets: conditionRelevantFoundationPlanets
           .filter(planet => planet.assessments.some(
             assessment => assessment.dimension === 'combustion' && assessment.detected === 'DETECTED'
           ))
           .map(planet => String(planet.planet)),
-        detectedConditionCount: relevantFoundationPlanets.reduce(
-          (count, planet) => count + planet.modifiers.filter(item => item.detected === 'DETECTED').length,
+        detectedConditionCount: conditionRelevantFoundationPlanets.reduce(
+          (count, planet) => count + planet.modifiers.filter(item =>
+            item.conditionRelevance === 'RELEVANT_CONDITION' && item.detected === 'DETECTED'
+          ).length,
           0
         ),
-        modifierApplicationAssessed: relevantFoundationPlanets.some(planet =>
-          planet.modifiers.some(item => item.applied === 'APPLIED' || item.applied === 'NOT_APPLIED')
-        ),
-        appliedModifierCount: relevantFoundationPlanets.reduce(
-          (count, planet) => count + planet.modifiers.filter(item => item.applied === 'APPLIED').length,
-          0
-        )
+        modifierApplicationAssessed: false,
+        appliedModifierCount: 0
       }
     : undefined;
 

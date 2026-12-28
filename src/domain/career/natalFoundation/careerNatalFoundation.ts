@@ -2,7 +2,8 @@ import { Planet, type CombustionAssessment } from '../../../types';
 import type { CareerNatalAnalysis } from '../careerNatalAnalysis';
 import type { CareerPlanetaryConditionResult } from '../careerPlanetaryCondition';
 import type { CareerLordRelationshipSemantic } from '../careerLordRelationshipSemantics';
-import { careerHouseRelationshipKey } from '../careerHouseRelationship';
+import { careerHouseRelationshipKey, type CareerHouseRelationship } from '../careerHouseRelationship';
+import type { CareerHouseRelationshipSemantic } from '../careerHouseRelationshipSemantics';
 import {
   CAREER_NATAL_FOUNDATION_DIMENSIONS,
   CAREER_NATAL_FOUNDATION_REQUIRED_DIMENSIONS,
@@ -14,6 +15,8 @@ import {
   type CareerNatalFoundationEvidenceOccurrence,
   type CareerNatalFoundationPlanet,
   type CareerNatalFoundationRelationshipOccurrence,
+  type CareerNatalFoundationSourceCoverage,
+  type CareerNatalTheme,
   type CareerNatalModifierReconciliation,
   type CareerNatalFoundationSourceReference
 } from './careerNatalFoundationTypes';
@@ -26,12 +29,13 @@ const C6_CONDITIONS = new Set([
 const DIGNITY_VALUES = new Set([
   'EXALTED', 'OWN_SIGN', 'FRIENDLY_SIGN', 'NEUTRAL_SIGN', 'ENEMY_SIGN', 'DEBILITATED', 'UNAVAILABLE'
 ]);
-const COMBUSTION_VALUES = new Set(['NOT_COMBUST', 'COMBUST', 'DEEP_COMBUST', 'UNAVAILABLE']);
+const COMBUSTION_VALUES = new Set(['NOT_COMBUST', 'COMBUST', 'DEEP_COMBUST', 'NOT_APPLICABLE', 'UNAVAILABLE']);
 const AFFLICTION_VALUES = new Set(['NONE', 'MILD', 'MODERATE', 'SEVERE', 'UNAVAILABLE']);
 const MOTION_VALUES = new Set(['DIRECT', 'RETROGRADE', 'STATIONARY', 'UNKNOWN']);
 const RELATIONSHIP_EFFECTS = new Set(['SUPPORT', 'CHALLENGE', 'MIXED', 'NEUTRAL']);
 const RELATIONSHIP_RELEVANCE = new Set(['PRIMARY', 'SUPPORTING', 'CHALLENGING', 'MIXED', 'NEUTRAL']);
 const RELATIONSHIP_STRENGTH = new Set(['STRONG', 'MODERATE', 'WEAK']);
+const CAREER_RELEVANCE = new Set(['PRIMARY', 'SUPPORTING', 'CHALLENGING', 'MIXED', 'NEUTRAL']);
 const RELATIONSHIP_ROLES = new Set([
   'PRIMARY_LORD', 'SUPPORTING_LORD', 'CHALLENGING_LORD', 'NEUTRAL_LORD', 'SHARED_LORD'
 ]);
@@ -46,18 +50,27 @@ const STRUCTURAL_RELATIONSHIPS = new Set([
 const DIAGNOSTIC = Object.freeze({
   MALFORMED_INPUT: 'NATAL_FOUNDATION_MALFORMED_INPUT',
   INVALID_CONDITION: 'NATAL_FOUNDATION_INVALID_CONDITION',
-  DUPLICATE_CONDITION_PLANET: 'NATAL_FOUNDATION_DUPLICATE_CONDITION_PLANET',
+  CONFLICTING_CONDITION: 'NATAL_FOUNDATION_CONFLICTING_CONDITION',
   INVALID_STRUCTURAL_EVIDENCE: 'NATAL_FOUNDATION_INVALID_STRUCTURAL_EVIDENCE',
-  DUPLICATE_STRUCTURAL_EVIDENCE: 'NATAL_FOUNDATION_DUPLICATE_STRUCTURAL_EVIDENCE',
+  CONFLICTING_STRUCTURAL_EVIDENCE: 'NATAL_FOUNDATION_CONFLICTING_STRUCTURAL_EVIDENCE',
   INVALID_WEIGHTED_EVIDENCE: 'NATAL_FOUNDATION_INVALID_WEIGHTED_EVIDENCE',
+  CONFLICTING_WEIGHTED_EVIDENCE: 'NATAL_FOUNDATION_CONFLICTING_WEIGHTED_EVIDENCE',
   INVALID_RELATIONSHIP: 'NATAL_FOUNDATION_INVALID_RELATIONSHIP',
   MISSING_RELATIONSHIP_SOURCE: 'NATAL_FOUNDATION_MISSING_RELATIONSHIP_SOURCE',
+  DANGLING_RELATIONSHIP_SOURCE: 'NATAL_FOUNDATION_DANGLING_RELATIONSHIP_SOURCE',
+  DUPLICATE_RELATIONSHIP_SOURCE: 'NATAL_FOUNDATION_DUPLICATE_RELATIONSHIP_SOURCE',
   CONFLICTING_RELATIONSHIP_SOURCE: 'NATAL_FOUNDATION_CONFLICTING_RELATIONSHIP_SOURCE',
   INVALID_CONDITION_TRACE: 'NATAL_FOUNDATION_INVALID_CONDITION_TRACE',
   CONFLICTING_CONDITION_FACT: 'NATAL_FOUNDATION_CONFLICTING_CONDITION_FACT'
 } as const);
 
 type RecordValue = Record<string, unknown>;
+type CareerNatalFoundationRawInput = RecordValue & {
+  readonly structural: RecordValue & { readonly evidence: readonly unknown[] };
+  readonly condition: readonly unknown[];
+  readonly lordRelationships: readonly unknown[];
+  readonly evidence: readonly unknown[];
+};
 
 function isRecord(value: unknown): value is RecordValue {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -65,6 +78,18 @@ function isRecord(value: unknown): value is RecordValue {
 
 function nonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;
+}
+
+function stableSerialize(value: unknown): string {
+  if (Array.isArray(value)) {
+    return `[${value.map(stableSerialize).sort().join(',')}]`;
+  }
+  if (isRecord(value)) {
+    return `{${Object.keys(value).sort().map(key =>
+      `${JSON.stringify(key)}:${stableSerialize(value[key])}`
+    ).join(',')}}`;
+  }
+  return JSON.stringify(value) ?? String(value);
 }
 
 function isPlanet(value: unknown): value is Planet {
@@ -75,6 +100,28 @@ function isHouse(value: unknown): value is number {
   return Number.isInteger(value) && (value as number) >= 1 && (value as number) <= 12;
 }
 
+function isHouseRelationship(value: unknown): value is CareerHouseRelationship {
+  return isRecord(value) &&
+    typeof value.type === 'string' && STRUCTURAL_RELATIONSHIPS.has(value.type) &&
+    isHouse(value.houseA) && isHouse(value.houseB) &&
+    (value.lordA === undefined || isPlanet(value.lordA)) &&
+    (value.lordB === undefined || isPlanet(value.lordB)) &&
+    (value.lordAHouse === undefined || isHouse(value.lordAHouse)) &&
+    (value.lordBHouse === undefined || isHouse(value.lordBHouse)) &&
+    typeof value.reason === 'string';
+}
+
+function isC4Semantic(value: unknown, relationship: CareerHouseRelationship): value is CareerHouseRelationshipSemantic {
+  return isRecord(value) && isHouseRelationship(value.relationship) &&
+    careerHouseRelationshipKey(value.relationship) === careerHouseRelationshipKey(relationship) &&
+    value.relationshipType === relationship.type &&
+    typeof value.relevance === 'string' && CAREER_RELEVANCE.has(value.relevance) &&
+    typeof value.effect === 'string' && RELATIONSHIP_EFFECTS.has(value.effect) &&
+    typeof value.strength === 'string' && RELATIONSHIP_STRENGTH.has(value.strength) &&
+    typeof value.conditional === 'boolean' &&
+    typeof value.statement === 'string';
+}
+
 function invalidFoundation(code: string): CareerNatalFoundation {
   return Object.freeze({
     scope: 'D1',
@@ -83,27 +130,25 @@ function invalidFoundation(code: string): CareerNatalFoundation {
       status: 'INVALID',
       requiredDimensions: CAREER_NATAL_FOUNDATION_REQUIRED_DIMENSIONS,
       applicablePlanetCount: 0,
+      unknownRelevancePlanetCount: 0,
       assessedDimensionCount: 0,
+      incompleteSourceAssessmentCount: 0,
       requiredAssessmentCount: 0
     }),
     planets: Object.freeze([]),
     evidenceOccurrences: Object.freeze([]),
     evidenceCorrelationGroups: Object.freeze([]),
+    themes: Object.freeze([]),
     diagnostics: Object.freeze([code])
   });
 }
 
 function isRelationship(value: unknown): value is CareerLordRelationshipSemantic {
-  if (!isRecord(value) || !isRecord(value.relationship)) return false;
+  if (!isRecord(value) || !isHouseRelationship(value.relationship)) return false;
   const relationship = value.relationship;
   return (value.occurrenceId === undefined || nonEmptyString(value.occurrenceId)) &&
     (value.sourceOccurrenceId === undefined || nonEmptyString(value.sourceOccurrenceId)) &&
     (value.identityDiagnostic === undefined || value.identityDiagnostic === 'DUPLICATE_OCCURRENCE_ID') &&
-    typeof relationship.type === 'string' && STRUCTURAL_RELATIONSHIPS.has(relationship.type) &&
-    isHouse(relationship.houseA) && isHouse(relationship.houseB) &&
-    (relationship.lordA === undefined || isPlanet(relationship.lordA)) &&
-    (relationship.lordB === undefined || isPlanet(relationship.lordB)) &&
-    typeof relationship.reason === 'string' &&
     value.relationshipType === relationship.type &&
     value.lordA === relationship.lordA &&
     value.lordB === relationship.lordB &&
@@ -124,15 +169,29 @@ function isConditionResult(value: unknown): value is CareerPlanetaryConditionRes
       typeof value.condition === 'string' && C6_CONDITIONS.has(value.condition));
 }
 
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every(nonEmptyString);
+}
+
+function isWeightedEvidenceRecord(
+  value: unknown
+): value is CareerNatalAnalysis['evidence'][number] {
+  return isRecord(value) &&
+    nonEmptyString(value.identityKey) &&
+    nonEmptyString(value.evidenceId) &&
+    isStringArray(value.sourceIds) &&
+    new Set(value.sourceIds).size === value.sourceIds.length &&
+    typeof value.layer === 'string' && EVIDENCE_LAYERS.has(value.layer) &&
+    typeof value.direction === 'string' && STRUCTURAL_DIRECTIONS.has(value.direction) &&
+    typeof value.weight === 'number' && Number.isFinite(value.weight) &&
+    typeof value.statement === 'string';
+}
+
 function isStructuralEvidence(value: unknown): boolean {
   if (!isRecord(value) || !isRecord(value.relationship)) return false;
   const relationship = value.relationship;
-  return nonEmptyString(value.id) &&
-    typeof relationship.type === 'string' && STRUCTURAL_RELATIONSHIPS.has(relationship.type) &&
-    isHouse(relationship.houseA) && isHouse(relationship.houseB) &&
-    (relationship.lordA === undefined || isPlanet(relationship.lordA)) &&
-    (relationship.lordB === undefined || isPlanet(relationship.lordB)) &&
-    typeof relationship.reason === 'string' &&
+  return nonEmptyString(value.id) && isHouseRelationship(relationship) &&
+    isC4Semantic(value.semantic, relationship) &&
     typeof value.direction === 'string' && STRUCTURAL_DIRECTIONS.has(value.direction) &&
     typeof value.role === 'string' && STRUCTURAL_ROLES.has(value.role) &&
     typeof value.weight === 'number' && Number.isFinite(value.weight) &&
@@ -166,15 +225,17 @@ function combustionEffect(value: string): CareerNatalFoundationEffect {
 
 function validateCombustionAssessment(
   value: unknown,
-  combustion: string | undefined
+  combustion: string | undefined,
+  planet: Planet
 ): boolean {
   if (value === undefined) return true;
   if (!isRecord(value) || typeof value.category !== 'string' ||
+    value.planet !== planet ||
     !['COMBUST', 'DEEP_COMBUST', 'NOT_COMBUST', 'NOT_APPLICABLE'].includes(value.category)) {
     return false;
   }
-  const mapped = value.category === 'NOT_APPLICABLE' ? 'NOT_COMBUST' : value.category;
-  return combustion === mapped &&
+  const legacyNotApplicable = combustion === 'NOT_COMBUST' && value.category === 'NOT_APPLICABLE';
+  return (combustion === value.category || legacyNotApplicable) &&
     typeof value.separationDegrees === 'number' &&
     Number.isFinite(value.separationDegrees) &&
     typeof value.ruleVersion === 'string' &&
@@ -214,43 +275,91 @@ function traceAspectCondition(
   readonly detected: CareerNatalFoundationAssessment['detected'];
   readonly effect: CareerNatalFoundationEffect;
   readonly occurrenceIds: readonly string[];
+  readonly sourceCoverage: CareerNatalFoundationSourceCoverage;
   readonly valid: boolean;
 } {
   const trace = result.planetaryInfluenceTrace;
   if (!trace) {
-    return { state: 'NOT_ASSESSED', detected: 'NOT_ASSESSED', effect: 'UNAVAILABLE', occurrenceIds: [], valid: true };
+    return {
+      state: 'NOT_ASSESSED',
+      detected: 'NOT_ASSESSED',
+      effect: 'UNAVAILABLE',
+      occurrenceIds: [],
+      sourceCoverage: 'UNAVAILABLE',
+      valid: true
+    };
   }
   if (trace.planet !== result.planet || !isRecord(trace.evidenceAvailability) ||
       !isRecord(trace.evidenceAvailability.factors)) {
-    return { state: 'INVALID', detected: 'INVALID', effect: 'UNAVAILABLE', occurrenceIds: [], valid: false };
+    return {
+      state: 'INVALID',
+      detected: 'INVALID',
+      effect: 'UNAVAILABLE',
+      occurrenceIds: [],
+      sourceCoverage: 'INVALID',
+      valid: false
+    };
   }
   const factor = trace.evidenceAvailability.factors.aspectSources;
   if (!isRecord(factor) || !['AVAILABLE', 'PARTIAL', 'UNAVAILABLE'].includes(String(factor.status))) {
-    return { state: 'INVALID', detected: 'INVALID', effect: 'UNAVAILABLE', occurrenceIds: [], valid: false };
+    return {
+      state: 'INVALID',
+      detected: 'INVALID',
+      effect: 'UNAVAILABLE',
+      occurrenceIds: [],
+      sourceCoverage: 'INVALID',
+      valid: false
+    };
   }
   if (factor.status === 'UNAVAILABLE') {
-    return { state: 'NOT_ASSESSED', detected: 'NOT_ASSESSED', effect: 'UNAVAILABLE', occurrenceIds: [], valid: true };
+    return {
+      state: 'NOT_ASSESSED',
+      detected: 'NOT_ASSESSED',
+      effect: 'UNAVAILABLE',
+      occurrenceIds: [],
+      sourceCoverage: 'UNAVAILABLE',
+      valid: true
+    };
   }
-  if (factor.status === 'PARTIAL') {
-    return { state: 'UNKNOWN', detected: 'UNKNOWN', effect: 'UNAVAILABLE', occurrenceIds: [], valid: true };
-  }
+  const partial = factor.status === 'PARTIAL';
   const sources = nature === 'BENEFIC'
     ? trace.environmentalInfluence?.beneficAspectSources
     : trace.environmentalInfluence?.maleficAspectSources;
   if (!Array.isArray(sources)) {
-    return { state: 'INVALID', detected: 'INVALID', effect: 'UNAVAILABLE', occurrenceIds: [], valid: false };
+    return {
+      state: 'INVALID',
+      detected: 'INVALID',
+      effect: 'UNAVAILABLE',
+      occurrenceIds: [],
+      sourceCoverage: 'INVALID',
+      valid: false
+    };
   }
   const ids: string[] = [];
   for (const source of sources) {
     if (!isRecord(source) || source.targetPlanet !== result.planet ||
         source.naturalNature !== nature ||
         (source.occurrenceId !== undefined && !nonEmptyString(source.occurrenceId))) {
-      return { state: 'INVALID', detected: 'INVALID', effect: 'UNAVAILABLE', occurrenceIds: [], valid: false };
+      return {
+        state: 'INVALID',
+        detected: 'INVALID',
+        effect: 'UNAVAILABLE',
+        occurrenceIds: [],
+        sourceCoverage: 'INVALID',
+        valid: false
+      };
     }
     if (source.occurrenceId) ids.push(source.occurrenceId);
   }
   if (new Set(ids).size !== ids.length) {
-    return { state: 'INVALID', detected: 'INVALID', effect: 'UNAVAILABLE', occurrenceIds: [], valid: false };
+    return {
+      state: 'INVALID',
+      detected: 'INVALID',
+      effect: 'UNAVAILABLE',
+      occurrenceIds: [],
+      sourceCoverage: 'INVALID',
+      valid: false
+    };
   }
   const conditionFound = sources.length > 0;
   const factorType = nature === 'BENEFIC' ? 'BENEFIC_SUPPORT' : 'MALEFIC_PRESSURE';
@@ -259,7 +368,24 @@ function traceAspectCondition(
     factorType,
     conditionFound ? nature === 'BENEFIC' ? 'SUPPORT' : 'CHALLENGE' : undefined
   )) {
-    return { state: 'INVALID', detected: 'INVALID', effect: 'UNAVAILABLE', occurrenceIds: ids, valid: false };
+    return {
+      state: 'INVALID',
+      detected: 'INVALID',
+      effect: 'UNAVAILABLE',
+      occurrenceIds: ids,
+      sourceCoverage: 'INVALID',
+      valid: false
+    };
+  }
+  if (partial && sources.length === 0) {
+    return {
+      state: 'UNKNOWN',
+      detected: 'UNKNOWN',
+      effect: 'UNAVAILABLE',
+      occurrenceIds: Object.freeze(ids),
+      sourceCoverage: 'PARTIAL',
+      valid: true
+    };
   }
   return {
     state: nature === 'BENEFIC'
@@ -267,7 +393,8 @@ function traceAspectCondition(
       : conditionFound ? 'ASSESSED_NEGATIVE' : 'ASSESSED_NEUTRAL',
     detected: conditionFound ? 'DETECTED' : 'NOT_DETECTED',
     effect: conditionFound ? nature === 'BENEFIC' ? 'SUPPORT' : 'CHALLENGE' : 'NEUTRAL',
-    occurrenceIds: Object.freeze(ids),
+    occurrenceIds: Object.freeze(ids.sort()),
+    sourceCoverage: partial ? 'PARTIAL' : 'COMPLETE',
     valid: true
   };
 }
@@ -282,27 +409,32 @@ function makeAssessment(
   sourceOccurrenceIds: readonly string[],
   correlationIdentityKeys: readonly string[],
   diagnosticCodes: readonly string[] = [],
-  forcedState?: CareerNatalFoundationAssessmentState
+  forcedState?: CareerNatalFoundationAssessmentState,
+  sourceCoverage?: CareerNatalFoundationSourceCoverage
 ): CareerNatalFoundationAssessment {
   const state = forcedState ?? directionForEffect(effect);
+  const invalid = state === 'INVALID';
   return Object.freeze({
     scope: 'D1',
     dimension,
     state,
-    ...(value !== undefined ? { value } : {}),
-    effect,
-    detected,
+    ...(!invalid && value !== undefined ? { value } : {}),
+    ...(invalid && value !== undefined ? { reportedValue: value } : {}),
+    effect: invalid ? 'UNAVAILABLE' : effect,
+    detected: invalid ? 'INVALID' : detected,
     requiredForCoverage,
+    sourceCoverage: invalid ? 'INVALID' : sourceCoverage ??
+      (state === 'NOT_ASSESSED' ? 'UNAVAILABLE' : 'COMPLETE'),
     sourceReference: Object.freeze(sourceReference),
     sourceOccurrenceIds: Object.freeze([...sourceOccurrenceIds]),
     correlationIdentityKeys: Object.freeze([...correlationIdentityKeys]),
-    diagnosticCodes: Object.freeze([...diagnosticCodes])
+    diagnosticCodes: Object.freeze([...new Set(diagnosticCodes)].sort())
   });
 }
 
 function conditionAssessments(
   result: CareerPlanetaryConditionResult,
-  correlationByOccurrence: ReadonlyMap<string, readonly string[]>,
+  correlationByOccurrence: ReadonlyMap<string, ReadonlySet<string>>,
   diagnostics: string[]
 ): readonly CareerNatalFoundationAssessment[] {
   const raw = result as unknown as RecordValue;
@@ -313,12 +445,12 @@ function conditionAssessments(
     planet: result.planet
   });
   const assessmentCorrelations = (ids: readonly string[]) =>
-    ids.flatMap(id => correlationByOccurrence.get(id) ?? []);
+    [...new Set(ids.flatMap(id => [...(correlationByOccurrence.get(id) ?? [])]))].sort();
   const output: CareerNatalFoundationAssessment[] = [];
   const factorArraysValid = Array.isArray(raw.positiveFactors) && Array.isArray(raw.negativeFactors);
   const invalidFactorDimensions = new Set<CareerNatalFoundationDimension>();
   if (relevant && !factorArraysValid) {
-    for (const dimension of ['dignity', 'combustion', 'retrogression', 'affliction', 'pressure', 'mitigation'] as const) {
+    for (const dimension of ['dignity', 'combustion', 'retrogression', 'affliction', 'pressure', 'beneficSupport'] as const) {
       invalidFactorDimensions.add(dimension);
     }
   } else if (relevant) {
@@ -332,13 +464,13 @@ function conditionAssessments(
           COMBUSTION: 'combustion',
           MOTION: 'retrogression',
           AFFLICTION: 'affliction',
-          BENEFIC_SUPPORT: 'mitigation',
+          BENEFIC_SUPPORT: 'beneficSupport',
           MALEFIC_PRESSURE: 'pressure'
         };
         const dimension = isRecord(factor) ? dimensionByFactor[String(factor.type)] : undefined;
         if (dimension) invalidFactorDimensions.add(dimension);
         else {
-          for (const item of ['dignity', 'combustion', 'retrogression', 'affliction', 'pressure', 'mitigation'] as const) {
+          for (const item of ['dignity', 'combustion', 'retrogression', 'affliction', 'pressure', 'beneficSupport'] as const) {
             invalidFactorDimensions.add(item);
           }
         }
@@ -382,11 +514,16 @@ function conditionAssessments(
       : dignityValid ? undefined : 'NOT_ASSESSED'
   ));
 
-  const combustion = raw.combustion;
+  const reportedCombustion = raw.combustion;
+  const combustion = reportedCombustion === 'NOT_COMBUST' &&
+      isRecord(raw.combustionAssessment) &&
+      raw.combustionAssessment.category === 'NOT_APPLICABLE'
+    ? 'NOT_APPLICABLE'
+    : reportedCombustion;
   const combustionValid = typeof combustion === 'string' && COMBUSTION_VALUES.has(combustion);
   const combustionConsistent = combustion === undefined
     ? raw.combustionAssessment === undefined
-    : combustionValid && validateCombustionAssessment(raw.combustionAssessment, combustion);
+    : combustionValid && validateCombustionAssessment(raw.combustionAssessment, combustion, result.planet);
   const combustionDirection = combustionValid ? combustionEffect(combustion) : 'UNAVAILABLE';
   const combustionFactorConsistent = !relevant || (combustion === undefined
     ? factorMatches(result, 'COMBUSTION')
@@ -405,7 +542,7 @@ function conditionAssessments(
       combustion === 'COMBUST' || combustion === 'DEEP_COMBUST' ? 'DETECTED' :
         combustion === 'NOT_COMBUST' ? 'NOT_DETECTED' :
           combustion === 'UNAVAILABLE' ? 'UNKNOWN' : 'NOT_ASSESSED',
-    true,
+    combustion !== 'NOT_APPLICABLE',
     source('combustion'),
     [],
     [],
@@ -415,7 +552,10 @@ function conditionAssessments(
     ],
     invalidFactorDimensions.has('combustion') || !combustionSourceConsistent
       ? 'INVALID'
-      : combustion === undefined ? 'NOT_ASSESSED' : combustion === 'UNAVAILABLE' ? 'UNKNOWN' : undefined
+      : combustion === undefined ? 'NOT_ASSESSED' :
+        combustion === 'UNAVAILABLE' ? 'UNKNOWN' :
+          combustion === 'NOT_APPLICABLE' ? 'NOT_ASSESSED' : undefined,
+    combustion === 'NOT_APPLICABLE' ? 'NOT_APPLICABLE' : undefined
   ));
 
   const motion = raw.motion;
@@ -497,32 +637,34 @@ function conditionAssessments(
       ...(pressure.valid ? [] : [DIAGNOSTIC.INVALID_CONDITION_TRACE]),
       ...factorDiagnosticsFor('pressure')
     ],
-    invalidFactorDimensions.has('pressure') || !pressure.valid ? 'INVALID' : pressure.state
+    invalidFactorDimensions.has('pressure') || !pressure.valid ? 'INVALID' : pressure.state,
+    pressure.sourceCoverage
   ));
 
-  const mitigation = traceAspectCondition(result, 'BENEFIC', relevant);
-  if (!mitigation.valid) diagnostics.push(DIAGNOSTIC.INVALID_CONDITION_TRACE);
-  const mitigationSource: CareerNatalFoundationSourceReference = {
+  const beneficSupport = traceAspectCondition(result, 'BENEFIC', relevant);
+  if (!beneficSupport.valid) diagnostics.push(DIAGNOSTIC.INVALID_CONDITION_TRACE);
+  const beneficSupportSource: CareerNatalFoundationSourceReference = {
     producer: 'C6',
     path: 'CareerNatalAnalysis.condition[].planetaryInfluenceTrace.environmentalInfluence.beneficAspectSources',
     planet: result.planet,
-    ...(mitigation.occurrenceIds[0] ? { occurrenceId: mitigation.occurrenceIds[0] } : {})
+    ...(beneficSupport.occurrenceIds[0] ? { occurrenceId: beneficSupport.occurrenceIds[0] } : {})
   };
   output.push(makeAssessment(
-    'mitigation',
-    mitigation.valid ? mitigation.detected === 'DETECTED' ? 'PRESENT' :
-      mitigation.detected === 'NOT_DETECTED' ? 'ABSENT' : undefined : undefined,
-    mitigation.effect,
-    mitigation.detected,
+    'beneficSupport',
+    beneficSupport.valid ? beneficSupport.detected === 'DETECTED' ? 'PRESENT' :
+      beneficSupport.detected === 'NOT_DETECTED' ? 'ABSENT' : undefined : undefined,
+    beneficSupport.effect,
+    beneficSupport.detected,
     false,
-    mitigationSource,
-    mitigation.occurrenceIds,
-    assessmentCorrelations(mitigation.occurrenceIds),
+    beneficSupportSource,
+    beneficSupport.occurrenceIds,
+    assessmentCorrelations(beneficSupport.occurrenceIds),
     [
-      ...(mitigation.valid ? [] : [DIAGNOSTIC.INVALID_CONDITION_TRACE]),
-      ...factorDiagnosticsFor('mitigation')
+      ...(beneficSupport.valid ? [] : [DIAGNOSTIC.INVALID_CONDITION_TRACE]),
+      ...factorDiagnosticsFor('beneficSupport')
     ],
-    invalidFactorDimensions.has('mitigation') || !mitigation.valid ? 'INVALID' : mitigation.state
+    invalidFactorDimensions.has('beneficSupport') || !beneficSupport.valid ? 'INVALID' : beneficSupport.state,
+    beneficSupport.sourceCoverage
   ));
 
   if (!factorArraysValid || !factorShapeIsValid(result) || !relevant && factorDetectedForIrrelevant(result)) {
@@ -548,28 +690,63 @@ function matchedPlanets(relationship: CareerLordRelationshipSemantic): readonly 
     .filter((planet): planet is Planet => planet !== undefined))]);
 }
 
+function relationshipSourceStatus(
+  relationship: CareerLordRelationshipSemantic,
+  sourceId: string | undefined,
+  sourceCounts: ReadonlyMap<string, number>,
+  sourceEvidence: ReadonlyMap<string, CareerNatalFoundationEvidenceOccurrence>,
+  structuralEvidence: ReadonlyMap<string, CareerNatalAnalysis['structural']['evidence'][number]>,
+  conflictingStructuralIds: ReadonlySet<string>
+): CareerNatalFoundationRelationshipOccurrence['sourceStatus'] {
+  if (relationship.identityDiagnostic === 'DUPLICATE_OCCURRENCE_ID' ||
+      sourceId !== undefined && sourceCounts.get(sourceId) !== 1) {
+    return 'DUPLICATE';
+  }
+  if (sourceId === undefined) return 'MISSING';
+  if (conflictingStructuralIds.has(sourceId)) return 'CONFLICTING';
+  const source = structuralEvidence.get(sourceId);
+  if (!sourceEvidence.has(sourceId) || !source) return 'DANGLING';
+  const sameRelationship = careerHouseRelationshipKey(source.relationship) ===
+    careerHouseRelationshipKey(relationship.relationship);
+  const sameSemantics = source.semantic.relevance === relationship.relevance &&
+    source.semantic.effect === relationship.effect &&
+    source.semantic.strength === relationship.strength &&
+    source.semantic.conditional === relationship.conditional;
+  return sameRelationship && sameSemantics ? 'VALID' : 'CONFLICTING';
+}
+
 function makeRelationshipOccurrences(
   relationships: readonly CareerLordRelationshipSemantic[],
   sourceEvidence: ReadonlyMap<string, CareerNatalFoundationEvidenceOccurrence>,
   structuralEvidence: ReadonlyMap<string, CareerNatalAnalysis['structural']['evidence'][number]>,
+  conflictingStructuralIds: ReadonlySet<string>,
   diagnostics: string[]
 ): readonly CareerNatalFoundationRelationshipOccurrence[] {
   const sourceCounts = new Map<string, number>();
   for (const relationship of relationships) {
-    if (relationship.sourceOccurrenceId) {
+    if (nonEmptyString(relationship.sourceOccurrenceId) &&
+        relationship.sourceOccurrenceId !== 'NOT_RECORDED') {
       sourceCounts.set(relationship.sourceOccurrenceId, (sourceCounts.get(relationship.sourceOccurrenceId) ?? 0) + 1);
     }
   }
   const result: CareerNatalFoundationRelationshipOccurrence[] = [];
   for (const relationship of relationships) {
-    const sourceId = relationship.sourceOccurrenceId;
-    if (!sourceId) diagnostics.push(DIAGNOSTIC.MISSING_RELATIONSHIP_SOURCE);
-    else if (!sourceEvidence.has(sourceId) || !structuralEvidence.has(sourceId) || sourceCounts.get(sourceId) !== 1 ||
-      relationship.identityDiagnostic === 'DUPLICATE_OCCURRENCE_ID' ||
-      careerHouseRelationshipKey(structuralEvidence.get(sourceId)!.relationship) !==
-        careerHouseRelationshipKey(relationship.relationship)) {
-      diagnostics.push(DIAGNOSTIC.CONFLICTING_RELATIONSHIP_SOURCE);
-    }
+    const sourceId = nonEmptyString(relationship.sourceOccurrenceId) &&
+      relationship.sourceOccurrenceId !== 'NOT_RECORDED'
+      ? relationship.sourceOccurrenceId
+      : undefined;
+    const sourceStatus = relationshipSourceStatus(
+      relationship,
+      sourceId,
+      sourceCounts,
+      sourceEvidence,
+      structuralEvidence,
+      conflictingStructuralIds
+    );
+    if (sourceStatus === 'MISSING') diagnostics.push(DIAGNOSTIC.MISSING_RELATIONSHIP_SOURCE);
+    if (sourceStatus === 'DANGLING') diagnostics.push(DIAGNOSTIC.DANGLING_RELATIONSHIP_SOURCE);
+    if (sourceStatus === 'DUPLICATE') diagnostics.push(DIAGNOSTIC.DUPLICATE_RELATIONSHIP_SOURCE);
+    if (sourceStatus === 'CONFLICTING') diagnostics.push(DIAGNOSTIC.CONFLICTING_RELATIONSHIP_SOURCE);
     for (const planet of matchedPlanets(relationship)) {
       const houses: Array<{ house: number; role: string }> = [];
       if (relationship.lordA === planet) houses.push({ house: relationship.relationship.houseA, role: relationship.lordARole });
@@ -582,17 +759,23 @@ function makeRelationshipOccurrences(
           house: lordship.house,
           lordshipRole: lordship.role,
           relationship,
-          correlationIdentityKeys: Object.freeze(sourceId
+          sourceStatus,
+          correlationIdentityKeys: Object.freeze(sourceStatus === 'VALID' && sourceId
             ? [...(sourceEvidence.get(sourceId)?.correlationIdentityKeys ?? [])]
             : [])
         }));
       }
     }
   }
-  return Object.freeze(result);
+  return Object.freeze(result.sort((first, second) =>
+    `${first.sourceOccurrenceId ?? ''}:${first.occurrenceId ?? ''}:${first.planet}:${first.house}:${first.lordshipRole}:${first.sourceStatus}`
+      .localeCompare(
+        `${second.sourceOccurrenceId ?? ''}:${second.occurrenceId ?? ''}:${second.planet}:${second.house}:${second.lordshipRole}:${second.sourceStatus}`
+      )
+  ));
 }
 
-function validInput(value: unknown): value is CareerNatalAnalysis {
+function validInput(value: unknown): value is CareerNatalFoundationRawInput {
   return isRecord(value) &&
     isRecord(value.structural) &&
     Array.isArray(value.structural.evidence) &&
@@ -603,7 +786,7 @@ function validInput(value: unknown): value is CareerNatalAnalysis {
 
 function getEvidenceOccurrence(
   evidence: unknown,
-  correlationByOccurrence: ReadonlyMap<string, readonly string[]>
+  correlationByOccurrence: ReadonlyMap<string, ReadonlySet<string>>
 ): CareerNatalFoundationEvidenceOccurrence | undefined {
   if (!isStructuralEvidence(evidence)) return undefined;
   const structuralEvidence = evidence as CareerNatalAnalysis['structural']['evidence'][number];
@@ -613,7 +796,7 @@ function getEvidenceOccurrence(
     role: structuralEvidence.role,
     weight: structuralEvidence.weight,
     statement: structuralEvidence.statement,
-    correlationIdentityKeys: Object.freeze([...(correlationByOccurrence.get(structuralEvidence.id) ?? [])])
+    correlationIdentityKeys: Object.freeze([...(correlationByOccurrence.get(structuralEvidence.id) ?? [])].sort())
   });
 }
 
@@ -626,21 +809,81 @@ export function normalizeCareerNatalFoundation(input: unknown): CareerNatalFound
 
   const diagnostics: string[] = [];
   const structuralEvidenceById = new Map<string, CareerNatalAnalysis['structural']['evidence'][number]>();
+  const conflictingStructuralIds = new Set<string>();
   const evidenceOccurrences: CareerNatalFoundationEvidenceOccurrence[] = [];
+  const structuralCandidates = new Map<
+    string,
+    CareerNatalAnalysis['structural']['evidence'][number][]
+  >();
+  const invalidStructuralIds = new Set<string>();
   for (const item of input.structural.evidence) {
     if (!isStructuralEvidence(item)) {
       diagnostics.push(DIAGNOSTIC.INVALID_STRUCTURAL_EVIDENCE);
+      if (isRecord(item) && nonEmptyString(item.id)) invalidStructuralIds.add(item.id);
       continue;
     }
     const evidence = item as CareerNatalAnalysis['structural']['evidence'][number];
-    if (structuralEvidenceById.has(evidence.id)) {
-      diagnostics.push(DIAGNOSTIC.DUPLICATE_STRUCTURAL_EVIDENCE);
+    const candidates = structuralCandidates.get(evidence.id) ?? [];
+    candidates.push(evidence);
+    structuralCandidates.set(evidence.id, candidates);
+  }
+  for (const id of [...structuralCandidates.keys()].sort()) {
+    const candidates = structuralCandidates.get(id)!;
+    const distinct = new Set(candidates.map(stableSerialize));
+    if (distinct.size > 1 || invalidStructuralIds.has(id)) {
+      conflictingStructuralIds.add(id);
+      diagnostics.push(DIAGNOSTIC.CONFLICTING_STRUCTURAL_EVIDENCE);
       continue;
     }
-    structuralEvidenceById.set(evidence.id, evidence);
+    structuralEvidenceById.set(id, candidates[0]);
+  }
+  for (const id of invalidStructuralIds) {
+    if (!structuralCandidates.has(id)) conflictingStructuralIds.add(id);
   }
 
-  const correlationByOccurrence = new Map<string, string[]>();
+  const weightedCandidatesById = new Map<
+    string,
+    CareerNatalAnalysis['evidence'][number][]
+  >();
+  const invalidWeightedEvidenceIds = new Set<string>();
+  for (const item of input.evidence) {
+    if (!isWeightedEvidenceRecord(item)) {
+      diagnostics.push(DIAGNOSTIC.INVALID_WEIGHTED_EVIDENCE);
+      if (isRecord(item) && nonEmptyString(item.evidenceId)) {
+        invalidWeightedEvidenceIds.add(item.evidenceId);
+      }
+      continue;
+    }
+    const candidates = weightedCandidatesById.get(item.evidenceId) ?? [];
+    candidates.push(Object.freeze({
+      ...item,
+      sourceIds: Object.freeze([...item.sourceIds].sort())
+    }));
+    weightedCandidatesById.set(item.evidenceId, candidates);
+  }
+
+  const acceptedWeightedEvidence: CareerNatalAnalysis['evidence'][number][] = [];
+  for (const evidenceId of [...weightedCandidatesById.keys()].sort()) {
+    const candidates = weightedCandidatesById.get(evidenceId)!;
+    if (new Set(candidates.map(stableSerialize)).size > 1 ||
+        invalidWeightedEvidenceIds.has(evidenceId)) {
+      diagnostics.push(DIAGNOSTIC.CONFLICTING_WEIGHTED_EVIDENCE);
+      continue;
+    }
+    acceptedWeightedEvidence.push(candidates[0]);
+  }
+
+  const correlationByOccurrence = new Map<string, Set<string>>();
+  for (const item of acceptedWeightedEvidence) {
+    for (const id of item.sourceIds) {
+      if (structuralEvidenceById.has(id)) {
+        const identities = correlationByOccurrence.get(id) ?? new Set<string>();
+        identities.add(item.identityKey);
+        correlationByOccurrence.set(id, identities);
+      }
+    }
+  }
+
   const correlationGroupsByIdentity = new Map<string, {
     readonly occurrences: {
       readonly occurrenceId: string;
@@ -651,27 +894,11 @@ export function normalizeCareerNatalFoundation(input: unknown): CareerNatalFound
       readonly statement: string;
     }[];
   }>();
-  for (const item of input.evidence) {
-    if (!isRecord(item) || !nonEmptyString(item.identityKey) || !nonEmptyString(item.evidenceId) || !Array.isArray(item.sourceIds) ||
-        !item.sourceIds.every(nonEmptyString) || new Set(item.sourceIds).size !== item.sourceIds.length ||
-        typeof item.layer !== 'string' || !EVIDENCE_LAYERS.has(item.layer) ||
-        typeof item.direction !== 'string' || !STRUCTURAL_DIRECTIONS.has(item.direction) ||
-        typeof item.weight !== 'number' || !Number.isFinite(item.weight) ||
-        typeof item.statement !== 'string') {
-      diagnostics.push(DIAGNOSTIC.INVALID_WEIGHTED_EVIDENCE);
-      continue;
-    }
-    for (const id of item.sourceIds) {
-      if (structuralEvidenceById.has(id)) {
-        const identities = correlationByOccurrence.get(id) ?? [];
-        if (!identities.includes(item.identityKey)) identities.push(item.identityKey);
-        correlationByOccurrence.set(id, identities);
-      }
-    }
+  for (const item of acceptedWeightedEvidence) {
     const group = correlationGroupsByIdentity.get(item.identityKey) ?? { occurrences: [] };
     group.occurrences.push(Object.freeze({
       occurrenceId: item.evidenceId,
-      sourceOccurrenceIds: Object.freeze([...item.sourceIds]),
+      sourceOccurrenceIds: Object.freeze([...item.sourceIds].sort()),
       layer: item.layer,
       direction: item.direction,
       weight: item.weight,
@@ -686,24 +913,43 @@ export function normalizeCareerNatalFoundation(input: unknown): CareerNatalFound
       occurrences: Object.freeze([...group.occurrences])
     })));
 
-  for (const evidence of structuralEvidenceById.values()) {
+  for (const evidence of [...structuralEvidenceById.values()].sort((first, second) =>
+    first.id.localeCompare(second.id)
+  )) {
     const occurrence = getEvidenceOccurrence(evidence, correlationByOccurrence);
     if (occurrence) evidenceOccurrences.push(occurrence);
   }
 
-  const conditions: CareerPlanetaryConditionResult[] = [];
-  const conditionPlanets = new Set<Planet>();
+  const conditionCandidatesByPlanet = new Map<Planet, CareerPlanetaryConditionResult[]>();
+  const invalidConditionPlanets = new Set<Planet>();
   for (const item of input.condition) {
     if (!isConditionResult(item)) {
       diagnostics.push(DIAGNOSTIC.INVALID_CONDITION);
+      if (isRecord(item) && isPlanet(item.planet)) invalidConditionPlanets.add(item.planet);
       continue;
     }
-    if (conditionPlanets.has(item.planet)) {
-      diagnostics.push(DIAGNOSTIC.DUPLICATE_CONDITION_PLANET);
+    const candidates = conditionCandidatesByPlanet.get(item.planet) ?? [];
+    candidates.push(item);
+    conditionCandidatesByPlanet.set(item.planet, candidates);
+  }
+
+  const conditionsByPlanet = new Map<Planet, CareerPlanetaryConditionResult>();
+  const conflictingConditionPlanets = new Set<Planet>(invalidConditionPlanets);
+  const conditionPlanets = new Set([
+    ...conditionCandidatesByPlanet.keys(),
+    ...invalidConditionPlanets
+  ]);
+  for (const planet of [...conditionPlanets].sort((first, second) =>
+    String(first).localeCompare(String(second))
+  )) {
+    const candidates = conditionCandidatesByPlanet.get(planet) ?? [];
+    const distinct = new Set(candidates.map(stableSerialize));
+    if (invalidConditionPlanets.has(planet) || distinct.size > 1) {
+      conflictingConditionPlanets.add(planet);
+      diagnostics.push(DIAGNOSTIC.CONFLICTING_CONDITION);
       continue;
     }
-    conditionPlanets.add(item.planet);
-    conditions.push(item);
+    if (candidates.length > 0) conditionsByPlanet.set(planet, candidates[0]);
   }
 
   const relationships: CareerLordRelationshipSemantic[] = [];
@@ -714,6 +960,7 @@ export function normalizeCareerNatalFoundation(input: unknown): CareerNatalFound
     }
     relationships.push(item);
   }
+  relationships.sort((first, second) => stableSerialize(first).localeCompare(stableSerialize(second)));
 
   const baseOccurrences = new Map(
     evidenceOccurrences.map(item => [item.occurrenceId, item] as const)
@@ -722,24 +969,50 @@ export function normalizeCareerNatalFoundation(input: unknown): CareerNatalFound
     relationships,
     baseOccurrences,
     structuralEvidenceById,
+    conflictingStructuralIds,
     diagnostics
   );
+  const careerRelevantPlanets = new Set<Planet>();
+  for (const evidence of structuralEvidenceById.values()) {
+    if (evidence.semantic.relevance === 'NEUTRAL') continue;
+    for (const planet of [evidence.relationship.lordA, evidence.relationship.lordB]) {
+      if (planet !== undefined) careerRelevantPlanets.add(planet);
+    }
+  }
+  const conflictingStructuralPlanets = new Set<Planet>();
+  for (const item of input.structural.evidence) {
+    if (!isRecord(item) || typeof item.id !== 'string' || !conflictingStructuralIds.has(item.id) ||
+        !isRecord(item.relationship)) continue;
+    if (isPlanet(item.relationship.lordA)) conflictingStructuralPlanets.add(item.relationship.lordA);
+    if (isPlanet(item.relationship.lordB)) conflictingStructuralPlanets.add(item.relationship.lordB);
+  }
   const planets = new Set<Planet>([
-    ...conditions.map(item => item.planet),
+    ...conditionsByPlanet.keys(),
+    ...conflictingConditionPlanets,
     ...relationshipOccurrences.map(item => item.planet),
-    ...evidenceOccurrences.flatMap(item => {
-      const source = structuralEvidenceById.get(item.occurrenceId);
-      const relationship = source?.relationship;
-      return relationship
-        ? [relationship.lordA, relationship.lordB].filter((planet): planet is Planet => planet !== undefined)
-        : [];
-    })
+    ...careerRelevantPlanets,
+    ...conflictingStructuralPlanets
   ]);
 
   const normalizedPlanets: CareerNatalFoundationPlanet[] = [];
   for (const planet of [...planets].sort((a, b) => String(a).localeCompare(String(b)))) {
-    const condition = conditions.find(item => item.planet === planet);
-    const conditionRecords = condition
+    const condition = conditionsByPlanet.get(planet);
+    const conditionRecords = conflictingConditionPlanets.has(planet)
+      ? Object.freeze(CAREER_NATAL_FOUNDATION_DIMENSIONS.map(dimension => makeAssessment(
+          dimension,
+          undefined,
+          'UNAVAILABLE',
+          'INVALID',
+          CAREER_NATAL_FOUNDATION_REQUIRED_DIMENSIONS.includes(
+            dimension as typeof CAREER_NATAL_FOUNDATION_REQUIRED_DIMENSIONS[number]
+          ),
+          { producer: dimension === 'relationships' ? 'C7' : 'C6', path: `CareerNatalAnalysis.${dimension}`, planet },
+          [],
+          [],
+          [invalidConditionPlanets.has(planet) ? DIAGNOSTIC.INVALID_CONDITION : DIAGNOSTIC.CONFLICTING_CONDITION],
+          'INVALID'
+        )))
+      : condition
       ? conditionAssessments(condition, correlationByOccurrence, diagnostics)
       : Object.freeze(CAREER_NATAL_FOUNDATION_DIMENSIONS.map(dimension => makeAssessment(
           dimension,
@@ -755,58 +1028,56 @@ export function normalizeCareerNatalFoundation(input: unknown): CareerNatalFound
           [],
           'NOT_ASSESSED'
         )));
-    const modifiers: readonly CareerNatalModifierReconciliation[] = condition
-      ? conditionRecords.map(assessment => {
-          const relevant = condition.relevance !== 'NEUTRAL';
-          const eligible = !relevant
-            ? 'INELIGIBLE' as const
-            : assessment.state === 'INVALID'
-              ? 'INVALID' as const
-              : assessment.state === 'UNKNOWN' || assessment.state === 'NOT_ASSESSED'
-                ? 'NOT_ASSESSED' as const
-                : assessment.detected === 'DETECTED' &&
-                    (assessment.effect === 'SUPPORT' || assessment.effect === 'CHALLENGE')
-                  ? 'ELIGIBLE' as const
-                  : 'INELIGIBLE' as const;
-          return Object.freeze({
-            scope: 'D1' as const,
-            dimension: assessment.dimension,
-            detected: assessment.detected,
-            relevant: relevant ? 'RELEVANT' as const : 'UNRELATED' as const,
-            eligible,
-            applied: assessment.state === 'INVALID' ? 'INVALID' as const : 'NOT_ASSESSED' as const,
-            sourceReference: assessment.sourceReference,
-            sourceOccurrenceIds: assessment.sourceOccurrenceIds,
-            correlationIdentityKeys: assessment.correlationIdentityKeys,
-            diagnosticCodes: Object.freeze([
-              ...assessment.diagnosticCodes,
-              ...(relevant && eligible === 'ELIGIBLE'
-                ? ['C6_CONDITION_APPLICATION_NOT_LINKED_TO_C11']
-                : [])
-            ])
-          });
-        })
-      : Object.freeze([]);
+    const modifiers: readonly CareerNatalModifierReconciliation[] = conditionRecords
+      .filter(assessment => assessment.dimension !== 'relationships')
+      .map(assessment => Object.freeze({
+        scope: 'D1' as const,
+        dimension: assessment.dimension,
+        detected: assessment.detected,
+        conditionRelevance: !condition
+          ? 'UNASSESSED' as const
+          : condition.relevance === 'NEUTRAL'
+            ? 'NOT_RELEVANT' as const
+            : 'RELEVANT_CONDITION' as const,
+        eligible: 'NOT_ASSESSED' as const,
+        applied: 'NOT_ASSESSED' as const,
+        sourceReference: assessment.sourceReference,
+        sourceOccurrenceIds: assessment.sourceOccurrenceIds,
+        correlationIdentityKeys: assessment.correlationIdentityKeys,
+        diagnosticCodes: assessment.diagnosticCodes
+      }));
     const relevantRelationships = relationshipOccurrences.filter(item => item.planet === planet);
-    const relationAssessments = relevantRelationships.map(item => makeAssessment(
-      'relationships',
-      item.relationship.effect,
-      item.relationship.effect === 'SUPPORT' || item.relationship.effect === 'CHALLENGE'
-        ? item.relationship.effect
-        : item.relationship.effect === 'NEUTRAL' ? 'NEUTRAL' : 'MIXED',
-      'DETECTED',
-      false,
-      {
-        producer: 'C7',
-        path: 'CareerNatalAnalysis.lordRelationships[]',
-        planet,
-        ...(item.sourceOccurrenceId ? { occurrenceId: item.sourceOccurrenceId } : {})
-      },
-      item.sourceOccurrenceId ? [item.sourceOccurrenceId] : [],
-      item.correlationIdentityKeys,
-      item.sourceOccurrenceId ? [] : [DIAGNOSTIC.MISSING_RELATIONSHIP_SOURCE],
-      item.sourceOccurrenceId ? undefined : 'INVALID'
-    ));
+    const relationAssessments = relevantRelationships.map(item => {
+      const valid = item.sourceStatus === 'VALID';
+      const diagnostic = item.sourceStatus === 'MISSING'
+        ? DIAGNOSTIC.MISSING_RELATIONSHIP_SOURCE
+        : item.sourceStatus === 'DANGLING'
+          ? DIAGNOSTIC.DANGLING_RELATIONSHIP_SOURCE
+          : item.sourceStatus === 'DUPLICATE'
+            ? DIAGNOSTIC.DUPLICATE_RELATIONSHIP_SOURCE
+            : item.sourceStatus === 'CONFLICTING'
+              ? DIAGNOSTIC.CONFLICTING_RELATIONSHIP_SOURCE
+              : undefined;
+      return makeAssessment(
+        'relationships',
+        valid ? item.relationship.effect : undefined,
+        !valid ? 'UNAVAILABLE' : item.relationship.effect === 'SUPPORT' || item.relationship.effect === 'CHALLENGE'
+          ? item.relationship.effect
+          : item.relationship.effect === 'NEUTRAL' ? 'NEUTRAL' : 'MIXED',
+        valid ? 'DETECTED' : 'INVALID',
+        false,
+        {
+          producer: 'C7',
+          path: 'CareerNatalAnalysis.lordRelationships[]',
+          planet,
+          ...(item.sourceOccurrenceId ? { occurrenceId: item.sourceOccurrenceId } : {})
+        },
+        item.sourceOccurrenceId ? [item.sourceOccurrenceId] : [],
+        item.correlationIdentityKeys,
+        diagnostic ? [diagnostic] : [],
+        valid ? undefined : 'INVALID'
+      );
+    });
     const assessments = Object.freeze([
       ...conditionRecords.filter(item => item.dimension !== 'relationships'),
       ...(relationAssessments.length > 0
@@ -824,7 +1095,7 @@ export function normalizeCareerNatalFoundation(input: unknown): CareerNatalFound
     normalizedPlanets.push(Object.freeze({
       scope: 'D1',
       planet,
-      relevance: condition?.relevance ?? 'UNKNOWN',
+      relevance: careerRelevantPlanets.has(planet) ? 'RELEVANT' : 'UNKNOWN',
       assessments,
       modifiers,
       relationships: Object.freeze(relevantRelationships),
@@ -832,30 +1103,32 @@ export function normalizeCareerNatalFoundation(input: unknown): CareerNatalFound
     }));
   }
 
-  const applicablePlanets = normalizedPlanets.filter(planet => planet.relevance !== 'NEUTRAL' && planet.relevance !== 'UNKNOWN');
-  const requiredAssessmentCount = applicablePlanets.length * CAREER_NATAL_FOUNDATION_REQUIRED_DIMENSIONS.length;
+  const applicablePlanets = normalizedPlanets.filter(planet => planet.relevance === 'RELEVANT');
+  const unknownRelevancePlanetCount = normalizedPlanets.filter(planet => planet.relevance === 'UNKNOWN').length;
   const requiredAssessments = applicablePlanets.flatMap(planet =>
-    planet.assessments.filter(assessment =>
-      CAREER_NATAL_FOUNDATION_REQUIRED_DIMENSIONS.includes(
-        assessment.dimension as typeof CAREER_NATAL_FOUNDATION_REQUIRED_DIMENSIONS[number]
-      )
-    )
+    planet.assessments.filter(assessment => assessment.requiredForCoverage)
   );
+  const requiredAssessmentCount = requiredAssessments.length;
   const assessedDimensionCount = requiredAssessments.filter(assessment =>
     assessment.state === 'ASSESSED_POSITIVE' ||
     assessment.state === 'ASSESSED_NEGATIVE' ||
     assessment.state === 'ASSESSED_NEUTRAL'
+  ).length;
+  const incompleteSourceAssessmentCount = requiredAssessments.filter(
+    assessment => assessment.sourceCoverage === 'PARTIAL'
   ).length;
   const hasInvalidRequired = requiredAssessments.some(assessment => assessment.state === 'INVALID');
   const coverageStatus = hasInvalidRequired
     ? 'INVALID' as const
     : requiredAssessmentCount === 0
       ? 'UNAVAILABLE' as const
-      : assessedDimensionCount === requiredAssessmentCount
+      : assessedDimensionCount === requiredAssessmentCount && incompleteSourceAssessmentCount === 0
         ? 'FULL' as const
-        : assessedDimensionCount === 0 ? 'UNAVAILABLE' as const : 'PARTIAL' as const;
+        : assessedDimensionCount === 0 && incompleteSourceAssessmentCount === 0
+          ? 'UNAVAILABLE' as const
+          : 'PARTIAL' as const;
 
-  const uniqueDiagnostics = [...new Set(diagnostics)];
+  const uniqueDiagnostics = [...new Set(diagnostics)].sort();
   return Object.freeze({
     scope: 'D1',
     status: uniqueDiagnostics.length > 0 ? 'INVALID' : 'VALID',
@@ -863,12 +1136,15 @@ export function normalizeCareerNatalFoundation(input: unknown): CareerNatalFound
       status: coverageStatus,
       requiredDimensions: CAREER_NATAL_FOUNDATION_REQUIRED_DIMENSIONS,
       applicablePlanetCount: applicablePlanets.length,
+      unknownRelevancePlanetCount,
       assessedDimensionCount,
+      incompleteSourceAssessmentCount,
       requiredAssessmentCount
     }),
     planets: Object.freeze(normalizedPlanets),
     evidenceOccurrences: Object.freeze(evidenceOccurrences),
     evidenceCorrelationGroups,
+    themes: Object.freeze([] as CareerNatalTheme[]),
     diagnostics: Object.freeze(uniqueDiagnostics)
   });
 }

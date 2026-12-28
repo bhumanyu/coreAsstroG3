@@ -1,11 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { Planet } from '../../../../types';
+import { Planet, Sign } from '../../../../types';
+import { SIGN_LORDSHIP } from '../../../../data/astroData';
 import type { CareerPlanetaryConditionResult } from '../../careerPlanetaryCondition';
 import { createCareerNatalAnalysis, type CareerNatalAnalysis } from '../../careerNatalAnalysis';
 import { interpretCareerLordRelationship } from '../../careerLordRelationshipSemantics';
+import {
+  careerHouseRelationshipKey,
+  detectCareerHouseRelationships,
+  type CareerHouseRelationshipContext
+} from '../../careerHouseRelationship';
 import { interpretCareerHouseRelationships } from '../../careerHouseRelationshipSemantics';
 import type { CareerHouseRelationship } from '../../careerHouseRelationship';
 import type { CareerStructuralReasoning } from '../../careerStructuralReasoning';
+import { CAREER_HOUSE_PORTFOLIO } from '../../careerTypes';
 import type { WeightedReasoningEvidence } from '../../../reasoning/reasoningTypes';
 import { buildReasoningTrace } from '../../../reasoning/reasoningTrace';
 import { normalizeCareerNatalFoundation } from '../careerNatalFoundation';
@@ -35,8 +42,9 @@ function c4Evidence(id: string, relationship: CareerHouseRelationship = BASE_REL
 function condition(
   overrides: Partial<CareerPlanetaryConditionResult> = {}
 ): CareerPlanetaryConditionResult {
+  const planet = overrides.planet ?? Planet.MERCURY;
   return Object.freeze({
-    planet: Planet.MERCURY,
+    planet,
     relevance: 'PRIMARY',
     condition: 'MODERATE',
     dignity: 'EXALTED',
@@ -44,7 +52,7 @@ function condition(
     motion: 'DIRECT',
     combustion: 'COMBUST',
     combustionAssessment: {
-      planet: Planet.MERCURY,
+      planet,
       category: 'COMBUST',
       separationDegrees: 4,
       appliedOrbDegrees: null,
@@ -75,7 +83,7 @@ function natal(options: {
   readonly relationships?: ReturnType<typeof interpretCareerLordRelationship>[];
   readonly evidence?: readonly WeightedReasoningEvidence[];
 } = {}): CareerNatalAnalysis {
-  const structuralEvidence = options.structural ?? [];
+  const structuralEvidence = options.structural ?? [c4Evidence('C4-ONE')];
   const weightedEvidence = options.evidence ?? [];
   const structural: CareerStructuralReasoning = Object.freeze({
     direction: 'SUPPORT',
@@ -154,6 +162,102 @@ function completeAspectTrace(planet = Planet.MERCURY) {
   } as PlanetaryInfluenceTrace;
 }
 
+function crossAscendantInput(ascendantIndex: number): CareerNatalAnalysis {
+  const signs = Object.values(Sign) as Sign[];
+  const planets = Object.values(Planet);
+  const careerHouses = [...new Set([
+    ...CAREER_HOUSE_PORTFOLIO.primary,
+    ...CAREER_HOUSE_PORTFOLIO.supporting,
+    ...CAREER_HOUSE_PORTFOLIO.challenging
+  ])].sort((first, second) => first - second);
+  const houseLord = (house: number) =>
+    SIGN_LORDSHIP[signs[(ascendantIndex + house - 1) % signs.length]];
+  const planetHouse = new Map<Planet, number>(
+    planets.map((planet, index) => [planet, (index * 5 + ascendantIndex * 3) % 12 + 1])
+  );
+  const context: CareerHouseRelationshipContext = {
+    getHouseLord: houseLord,
+    getHouseOccupants: house => planets.filter(planet => planetHouse.get(planet) === house),
+    getPlanetHouse: planet => planetHouse.get(planet),
+    lordAspectsLord: () => false,
+    lordAspectsHouse: () => false
+  };
+  const relationshipByKey = new Map<string, CareerHouseRelationship>();
+  for (let firstIndex = 0; firstIndex < careerHouses.length; firstIndex += 1) {
+    for (let secondIndex = firstIndex + 1; secondIndex < careerHouses.length; secondIndex += 1) {
+      const firstHouse = careerHouses[firstIndex];
+      const secondHouse = careerHouses[secondIndex];
+      for (const relationship of detectCareerHouseRelationships(context, firstHouse, secondHouse)) {
+        relationshipByKey.set(careerHouseRelationshipKey(relationship), relationship);
+      }
+    }
+  }
+  const relationships = [...relationshipByKey.values()].sort((first, second) =>
+    careerHouseRelationshipKey(first).localeCompare(careerHouseRelationshipKey(second))
+  );
+  const structural = relationships.map((relationship, index) => {
+    const semantic = interpretCareerHouseRelationships([relationship])[0];
+    const role = semantic.relevance === 'PRIMARY' || semantic.relevance === 'SUPPORTING' ||
+      semantic.relevance === 'CHALLENGING' || semantic.relevance === 'MIXED'
+      ? semantic.relevance
+      : 'MODIFIER';
+    return Object.freeze({
+      id: `ASC-${ascendantIndex}-C4-${index}`,
+      relationship,
+      semantic,
+      role,
+      direction: semantic.effect,
+      weight: 3,
+      statement: semantic.statement
+    });
+  });
+  const conditionPlanets = [...new Set(relationships.flatMap(relationship =>
+    [relationship.lordA, relationship.lordB].filter((planet): planet is Planet => planet !== undefined)
+  ))].sort((first, second) => String(first).localeCompare(String(second)));
+  const dignityValues = ['EXALTED', 'DEBILITATED', 'NEUTRAL_SIGN'] as const;
+  const combustionValues = ['COMBUST', 'NOT_COMBUST', 'NOT_APPLICABLE'] as const;
+  const conditions = conditionPlanets.map((planet, index) => {
+    const dignity = dignityValues[(index + ascendantIndex) % dignityValues.length];
+    const combustion = combustionValues[(index * 2 + ascendantIndex) % combustionValues.length];
+    const positiveFactors = dignity === 'EXALTED'
+      ? [{ type: 'DIGNITY' as const, effect: 'SUPPORT' as const, statement: 'Existing dignity factor.' }]
+      : [];
+    const negativeFactors = [
+      ...(dignity === 'DEBILITATED'
+        ? [{ type: 'DIGNITY' as const, effect: 'CHALLENGE' as const, statement: 'Existing dignity factor.' }]
+        : []),
+      ...(combustion === 'COMBUST'
+        ? [{ type: 'COMBUSTION' as const, effect: 'CHALLENGE' as const, statement: 'Existing combustion factor.' }]
+        : [])
+    ];
+    return condition({
+      planet,
+      relevance: 'PRIMARY',
+      dignity,
+      affliction: 'NONE',
+      motion: (index + ascendantIndex) % 2 === 0 ? 'DIRECT' : 'RETROGRADE',
+      combustion: combustion === 'NOT_APPLICABLE' ? 'NOT_COMBUST' : combustion,
+      combustionAssessment: {
+        planet,
+        category: combustion,
+        separationDegrees: combustion === 'NOT_APPLICABLE' ? 0 : 4,
+        appliedOrbDegrees: null,
+        deepOrbDegrees: null,
+        retrograde: false,
+        ruleVersion: 'existing-rule',
+        provenance: 'engine'
+      },
+      positiveFactors,
+      negativeFactors,
+      planetaryInfluenceTrace: completeAspectTrace(planet)
+    });
+  });
+  const lordRelationships = relationships.map((relationship, index) =>
+    interpretCareerLordRelationship(relationship, structural[index].id)
+  );
+  return natal({ structural, relationships: lordRelationships, conditions });
+}
+
 describe('Career natal foundation normalization', () => {
   it('keeps known combustion visible while no C11 modifier application is claimed', () => {
     const c6 = condition({
@@ -167,9 +271,10 @@ describe('Career natal foundation normalization', () => {
 
     expect(combustion.state).toBe('ASSESSED_NEGATIVE');
     expect(combustion.detected).toBe('DETECTED');
-    expect(modifier.eligible).toBe('ELIGIBLE');
+    expect(modifier.conditionRelevance).toBe('RELEVANT_CONDITION');
+    expect(modifier.eligible).toBe('NOT_ASSESSED');
     expect(modifier.applied).toBe('NOT_ASSESSED');
-    expect(modifier.diagnosticCodes).toContain('C6_CONDITION_APPLICATION_NOT_LINKED_TO_C11');
+    expect(modifier.diagnosticCodes).not.toContain('C6_CONDITION_APPLICATION_NOT_LINKED_TO_C11');
     expect(dignity.state).toBe('ASSESSED_POSITIVE');
     expect(foundation.coverage.status).toBe('FULL');
   });
@@ -196,6 +301,35 @@ describe('Career natal foundation normalization', () => {
     expect(assessment.state).toBe('ASSESSED_NEUTRAL');
     expect(assessment.detected).toBe('NOT_DETECTED');
     expect(assessment.value).toBe('NOT_COMBUST');
+  });
+
+  it('preserves combustion not-applicable separately and excludes it from coverage', () => {
+    const notApplicable = condition({
+      combustion: 'NOT_COMBUST',
+      combustionAssessment: {
+        planet: Planet.MERCURY,
+        category: 'NOT_APPLICABLE',
+        separationDegrees: 0,
+        appliedOrbDegrees: null,
+        deepOrbDegrees: null,
+        retrograde: false,
+        ruleVersion: 'existing-rule',
+        provenance: 'engine'
+      },
+      positiveFactors: Object.freeze([
+        Object.freeze({ type: 'DIGNITY', effect: 'SUPPORT', statement: 'Existing dignity factor.' })
+      ]),
+      negativeFactors: Object.freeze([])
+    });
+    const result = normalizeCareerNatalFoundation(natal({ conditions: [notApplicable] }));
+    const combustion = result.planets[0].assessments.find(item => item.dimension === 'combustion')!;
+
+    expect(combustion.value).toBe('NOT_APPLICABLE');
+    expect(combustion.state).toBe('NOT_ASSESSED');
+    expect(combustion.detected).toBe('NOT_ASSESSED');
+    expect(combustion.requiredForCoverage).toBe(false);
+    expect(combustion.sourceCoverage).toBe('NOT_APPLICABLE');
+    expect(result.coverage.requiredAssessmentCount).toBe(3);
   });
 
   it('keeps unknown and not-assessed sources apart, and rejects conflicting source facts', () => {
@@ -236,7 +370,49 @@ describe('Career natal foundation normalization', () => {
       .toBe('UNKNOWN');
     expect(invalid.planets[0].assessments.find(item => item.dimension === 'combustion')?.state)
       .toBe('INVALID');
+    expect(invalid.planets[0].assessments.find(item => item.dimension === 'combustion')).toMatchObject({
+      detected: 'INVALID',
+      effect: 'UNAVAILABLE',
+      reportedValue: 'NOT_COMBUST'
+    });
     expect(invalid.diagnostics).toContain('NATAL_FOUNDATION_CONFLICTING_CONDITION_FACT');
+  });
+
+  it('preserves known aspect findings with partial source coverage', () => {
+    const trace: PlanetaryInfluenceTrace = {
+      ...completeAspectTrace(),
+      environmentalInfluence: {
+        ...completeAspectTrace().environmentalInfluence,
+        maleficAspectSources: [{
+          targetPlanet: Planet.MERCURY,
+          naturalNature: 'MALEFIC',
+          occurrenceId: 'C6-PARTIAL-MALEFIC-OCCURRENCE'
+        } as PlanetaryInfluenceTrace['environmentalInfluence']['maleficAspectSources'][number]]
+      },
+      evidenceAvailability: {
+        ...completeAspectTrace().evidenceAvailability,
+        factors: {
+          ...completeAspectTrace().evidenceAvailability.factors,
+          aspectSources: { status: 'PARTIAL' }
+        }
+      }
+    };
+    const partial = condition({
+      planetaryInfluenceTrace: trace,
+      negativeFactors: Object.freeze([
+        Object.freeze({ type: 'COMBUSTION', effect: 'CHALLENGE', statement: 'Existing combustion factor.' }),
+        Object.freeze({ type: 'MALEFIC_PRESSURE', effect: 'CHALLENGE', statement: 'Existing pressure factor.' })
+      ])
+    });
+    const result = normalizeCareerNatalFoundation(natal({ conditions: [partial] }));
+    const pressure = result.planets[0].assessments.find(item => item.dimension === 'pressure')!;
+
+    expect(pressure.state).toBe('ASSESSED_NEGATIVE');
+    expect(pressure.detected).toBe('DETECTED');
+    expect(pressure.sourceCoverage).toBe('PARTIAL');
+    expect(pressure.sourceOccurrenceIds).toEqual(['C6-PARTIAL-MALEFIC-OCCURRENCE']);
+    expect(result.coverage.incompleteSourceAssessmentCount).toBe(1);
+    expect(result.coverage.status).toBe('PARTIAL');
   });
 
   it('marks affected dimensions invalid when producer factor collections are malformed', () => {
@@ -270,7 +446,7 @@ describe('Career natal foundation normalization', () => {
     expect(result.coverage.status).toBe('PARTIAL');
   });
 
-  it('normalizes existing benefic aspect support as mitigation with its producer occurrence', () => {
+  it('normalizes benefic aspect support as condition context, not mitigation', () => {
     const trace: PlanetaryInfluenceTrace = {
       ...completeAspectTrace(),
       environmentalInfluence: {
@@ -290,11 +466,11 @@ describe('Career natal foundation normalization', () => {
       ])
     });
     const result = normalizeCareerNatalFoundation(natal({ conditions: [supported] }));
-    const mitigation = result.planets[0].assessments.find(item => item.dimension === 'mitigation')!;
+    const support = result.planets[0].assessments.find(item => item.dimension === 'beneficSupport')!;
 
-    expect(mitigation.state).toBe('ASSESSED_POSITIVE');
-    expect(mitigation.sourceOccurrenceIds).toEqual(['C6-BENEFIC-OCCURRENCE']);
-    expect(mitigation.sourceReference.producer).toBe('C6');
+    expect(support.state).toBe('ASSESSED_POSITIVE');
+    expect(support.sourceOccurrenceIds).toEqual(['C6-BENEFIC-OCCURRENCE']);
+    expect(support.sourceReference.producer).toBe('C6');
   });
 
   it('keeps detected conditions unrelated and ineligible outside their declared scope', () => {
@@ -312,14 +488,14 @@ describe('Career natal foundation normalization', () => {
     const dignity = result.planets[0].modifiers.find(item => item.dimension === 'dignity')!;
 
     expect(dignity.detected).toBe('DETECTED');
-    expect(dignity.relevant).toBe('UNRELATED');
-    expect(dignity.eligible).toBe('INELIGIBLE');
+    expect(dignity.conditionRelevance).toBe('NOT_RELEVANT');
+    expect(dignity.eligible).toBe('NOT_ASSESSED');
     expect(dignity.applied).toBe('NOT_ASSESSED');
     const combustion = result.planets[0].modifiers.find(item => item.dimension === 'combustion')!;
     expect(combustion.detected).toBe('DETECTED');
-    expect(combustion.relevant).toBe('UNRELATED');
-    expect(combustion.eligible).toBe('INELIGIBLE');
-    expect(result.coverage.applicablePlanetCount).toBe(0);
+    expect(combustion.conditionRelevance).toBe('NOT_RELEVANT');
+    expect(combustion.eligible).toBe('NOT_ASSESSED');
+    expect(result.coverage.applicablePlanetCount).toBe(1);
   });
 
   it('diagnoses missing relationship sources and preserves weighted evidence identities separately', () => {
@@ -366,7 +542,7 @@ describe('Career natal foundation normalization', () => {
     }));
 
     expect(missing.diagnostics).toContain('NATAL_FOUNDATION_MISSING_RELATIONSHIP_SOURCE');
-    expect(unresolved.diagnostics).toContain('NATAL_FOUNDATION_CONFLICTING_RELATIONSHIP_SOURCE');
+    expect(unresolved.diagnostics).toContain('NATAL_FOUNDATION_DANGLING_RELATIONSHIP_SOURCE');
     expect(unresolved.diagnostics).toContain('NATAL_FOUNDATION_INVALID_WEIGHTED_EVIDENCE');
     expect(inconsistent.diagnostics).toContain('NATAL_FOUNDATION_INVALID_RELATIONSHIP');
     expect(unresolved.evidenceCorrelationGroups).toContainEqual(expect.objectContaining({
@@ -376,6 +552,73 @@ describe('Career natal foundation normalization', () => {
         sourceOccurrenceIds: ['MISSING-C4-SOURCE']
       })]
     }));
+  });
+
+  it('keeps relevant planets with absent condition records in coverage and reports unknown relevance separately', () => {
+    const relevantWithoutCondition = normalizeCareerNatalFoundation(natal({
+      conditions: [],
+      structural: [c4Evidence('C4-RELEVANT')]
+    }));
+    const unknownRelevance = normalizeCareerNatalFoundation(natal({
+      conditions: [condition()],
+      structural: [],
+      relationships: []
+    }));
+
+    expect(relevantWithoutCondition.coverage.applicablePlanetCount).toBe(1);
+    expect(relevantWithoutCondition.coverage.requiredAssessmentCount).toBe(4);
+    expect(relevantWithoutCondition.coverage.assessedDimensionCount).toBe(0);
+    expect(relevantWithoutCondition.planets[0].relevance).toBe('RELEVANT');
+    expect(relevantWithoutCondition.planets[0].assessments
+      .filter(item => item.dimension !== 'relationships').every(item =>
+      item.state === 'NOT_ASSESSED'
+    )).toBe(true);
+    expect(unknownRelevance.coverage.applicablePlanetCount).toBe(0);
+    expect(unknownRelevance.coverage.requiredAssessmentCount).toBe(0);
+    expect(unknownRelevance.coverage.unknownRelevancePlanetCount).toBe(1);
+    expect(unknownRelevance.planets[0].relevance).toBe('UNKNOWN');
+  });
+
+  it('classifies relationship source integrity and consumes only valid occurrences', () => {
+    const conflictingRelationship: CareerHouseRelationship = {
+      ...BASE_RELATIONSHIP,
+      type: 'LORD_IN_HOUSE',
+      houseB: 11,
+      reason: 'Different existing C4 relationship.'
+    };
+    const duplicateOne = interpretCareerLordRelationship(BASE_RELATIONSHIP, 'C4-DUPLICATE');
+    const duplicateTwo = interpretCareerLordRelationship(BASE_RELATIONSHIP, 'C4-DUPLICATE');
+    const relationshipInput = [
+      interpretCareerLordRelationship(BASE_RELATIONSHIP, 'C4-VALID'),
+      interpretCareerLordRelationship(BASE_RELATIONSHIP),
+      interpretCareerLordRelationship(BASE_RELATIONSHIP, 'C4-MISSING'),
+      interpretCareerLordRelationship(BASE_RELATIONSHIP, 'C4-CONFLICT'),
+      duplicateOne,
+      duplicateTwo
+    ];
+    const result = normalizeCareerNatalFoundation(natal({
+      structural: [
+        c4Evidence('C4-VALID'),
+        c4Evidence('C4-DUPLICATE'),
+        c4Evidence('C4-CONFLICT', conflictingRelationship)
+      ],
+      relationships: relationshipInput
+    }));
+    const planet = result.planets.find(item => item.planet === Planet.MERCURY)!;
+    const statuses = new Set(planet.relationships.map(item => item.sourceStatus));
+    const invalidRelationshipAssessments = planet.assessments.filter(item =>
+      item.dimension === 'relationships' &&
+      item.sourceOccurrenceIds.includes('C4-CONFLICT')
+    );
+
+    expect(statuses).toEqual(new Set(['VALID', 'MISSING', 'DANGLING', 'CONFLICTING', 'DUPLICATE']));
+    expect(invalidRelationshipAssessments.length).toBeGreaterThan(0);
+    expect(invalidRelationshipAssessments.every(item =>
+      item.state === 'INVALID' && item.detected === 'INVALID' && item.effect === 'UNAVAILABLE'
+    )).toBe(true);
+    expect(result.diagnostics).toContain('NATAL_FOUNDATION_CONFLICTING_RELATIONSHIP_SOURCE');
+    expect(result.diagnostics).toContain('NATAL_FOUNDATION_DUPLICATE_RELATIONSHIP_SOURCE');
+    expect(result.themes).toEqual([]);
   });
 
   it('retains multiple lordships and correlated evidence occurrences without collapsing them', () => {
@@ -453,6 +696,184 @@ describe('Career natal foundation normalization', () => {
       ]
     }));
   });
+
+  it('deduplicates identical records and rejects conflicting identities', () => {
+    const secondRelationship: CareerHouseRelationship = {
+      ...BASE_RELATIONSHIP,
+      type: 'LORD_IN_HOUSE',
+      houseB: 11,
+      reason: 'Conflicting identity variant.'
+    };
+    const weighted: WeightedReasoningEvidence = {
+      identityKey: 'DUPLICATE-CORRELATION',
+      evidenceId: 'WEIGHT-DUPLICATE',
+      layer: 'PRIMARY_PROMISE',
+      direction: 'SUPPORT',
+      strength: 'STRONG',
+      priority: 1,
+      weight: 3,
+      statement: 'Identical weighted occurrence.',
+      relatedEvidenceIds: [],
+      sourceIds: ['C4-ONE']
+    };
+    const deduplicated = normalizeCareerNatalFoundation(natal({
+      structural: [c4Evidence('C4-ONE'), c4Evidence('C4-ONE')],
+      conditions: [condition(), condition()],
+      evidence: [weighted, weighted]
+    }));
+    const conflictedCondition = condition({
+      combustion: 'NOT_COMBUST',
+      combustionAssessment: {
+        planet: Planet.MERCURY,
+        category: 'NOT_COMBUST',
+        separationDegrees: 18,
+        appliedOrbDegrees: null,
+        deepOrbDegrees: null,
+        retrograde: false,
+        ruleVersion: 'existing-rule',
+        provenance: 'engine'
+      },
+      negativeFactors: Object.freeze([])
+    });
+    const conflicted = normalizeCareerNatalFoundation(natal({
+      structural: [
+        c4Evidence('C4-CONFLICT'),
+        c4Evidence('C4-CONFLICT', secondRelationship)
+      ],
+      conditions: [condition(), conflictedCondition],
+      relationships: [interpretCareerLordRelationship(BASE_RELATIONSHIP, 'C4-CONFLICT')],
+      evidence: [
+        weighted,
+        { ...weighted, statement: 'Conflicting weighted occurrence.' }
+      ]
+    }));
+
+    expect(deduplicated.evidenceOccurrences).toHaveLength(1);
+    expect(deduplicated.evidenceCorrelationGroups[0].occurrences).toHaveLength(1);
+    expect(deduplicated.diagnostics).toEqual([]);
+    expect(conflicted.diagnostics).toEqual([
+      'NATAL_FOUNDATION_CONFLICTING_CONDITION',
+      'NATAL_FOUNDATION_CONFLICTING_STRUCTURAL_EVIDENCE',
+      'NATAL_FOUNDATION_CONFLICTING_WEIGHTED_EVIDENCE',
+      'NATAL_FOUNDATION_CONFLICTING_RELATIONSHIP_SOURCE'
+    ].sort());
+    expect(conflicted.evidenceOccurrences).toEqual([]);
+    expect(conflicted.planets.find(item => item.planet === Planet.MERCURY)?.relevance)
+      .toBe('UNKNOWN');
+    expect(conflicted.planets.find(item => item.planet === Planet.MERCURY)?.assessments
+      .every(item => item.state === 'INVALID')).toBe(true);
+  });
+
+  it('produces identical semantic output and diagnostics for reversed unordered inputs', () => {
+    const secondRelationship: CareerHouseRelationship = {
+      ...BASE_RELATIONSHIP,
+      type: 'LORD_IN_HOUSE',
+      houseB: 11,
+      reason: 'Independent rule occurrence.'
+    };
+    const structural = [
+      c4Evidence('C4-ONE'),
+      c4Evidence('C4-CONFLICT'),
+      c4Evidence('C4-CONFLICT', secondRelationship),
+      c4Evidence('C4-TWO', secondRelationship)
+    ];
+    const weightedEvidence: WeightedReasoningEvidence[] = [{
+      identityKey: 'CONFLICTING-WEIGHTED-IDENTITY',
+      evidenceId: 'WEIGHT-CONFLICT',
+      layer: 'PRIMARY_PROMISE',
+      direction: 'SUPPORT',
+      strength: 'STRONG',
+      priority: 1,
+      weight: 3,
+      statement: 'Weighted occurrence A.',
+      relatedEvidenceIds: [],
+      sourceIds: ['C4-ONE']
+    }, {
+      identityKey: 'CONFLICTING-WEIGHTED-IDENTITY',
+      evidenceId: 'WEIGHT-CONFLICT',
+      layer: 'PRIMARY_PROMISE',
+      direction: 'CHALLENGE',
+      strength: 'STRONG',
+      priority: 1,
+      weight: 2,
+      statement: 'Weighted occurrence B.',
+      relatedEvidenceIds: [],
+      sourceIds: ['C4-TWO']
+    }];
+    const firstCondition = condition();
+    const conflictingCondition = condition({
+      combustion: 'NOT_COMBUST',
+      combustionAssessment: {
+        planet: Planet.MERCURY,
+        category: 'NOT_COMBUST',
+        separationDegrees: 18,
+        appliedOrbDegrees: null,
+        deepOrbDegrees: null,
+        retrograde: false,
+        ruleVersion: 'existing-rule',
+        provenance: 'engine'
+      },
+      negativeFactors: Object.freeze([])
+    });
+    const input = natal({
+      structural,
+      conditions: [firstCondition, conflictingCondition],
+      relationships: [
+        interpretCareerLordRelationship(BASE_RELATIONSHIP, 'C4-ONE'),
+        interpretCareerLordRelationship(secondRelationship, 'C4-TWO')
+      ],
+      evidence: weightedEvidence
+    });
+    const reversed = {
+      ...input,
+      structural: {
+        ...input.structural,
+        evidence: [...input.structural.evidence].reverse()
+      },
+      condition: [...input.condition].reverse(),
+      lordRelationships: [...input.lordRelationships].reverse(),
+      evidence: [...input.evidence].reverse()
+    };
+
+    const forwardResult = normalizeCareerNatalFoundation(input);
+    const reversedResult = normalizeCareerNatalFoundation(reversed);
+    expect(reversedResult).toEqual(forwardResult);
+    expect(forwardResult.diagnostics).toEqual([...forwardResult.diagnostics].sort());
+  });
+
+  it.each((Object.values(Sign) as Sign[]).map((sign, index) => ({ sign, index })))(
+    'resolves dynamic career lordships and normalizes conditions for %s ascendant',
+    ({ sign, index }) => {
+      const input = crossAscendantInput(index);
+      const signs = Object.values(Sign) as Sign[];
+      const houseLord = (house: number) =>
+        SIGN_LORDSHIP[signs[(index + house - 1) % signs.length]];
+      const expectedCareerHouses = [
+        ...CAREER_HOUSE_PORTFOLIO.primary,
+        ...CAREER_HOUSE_PORTFOLIO.supporting,
+        ...CAREER_HOUSE_PORTFOLIO.challenging
+      ];
+      const foundation = normalizeCareerNatalFoundation(input);
+
+      expect(sign).toBe(signs[index]);
+      expect(input.structural.evidence.length).toBeGreaterThan(0);
+      expect(input.structural.evidence.every(item =>
+        item.relationship.lordA === houseLord(item.relationship.houseA) &&
+        item.relationship.lordB === houseLord(item.relationship.houseB)
+      )).toBe(true);
+      expect(input.condition.map(item => item.planet)).toEqual(
+        [...new Set(input.condition.map(item => item.planet))].sort((first, second) =>
+          String(first).localeCompare(String(second))
+        )
+      );
+      expect(expectedCareerHouses.every(house => houseLord(house) !== undefined)).toBe(true);
+      expect(foundation.planets.every(item => item.relevance === 'RELEVANT')).toBe(true);
+      expect(foundation.planets.flatMap(item => item.relationships)
+        .every(item => item.sourceStatus === 'VALID')).toBe(true);
+      expect(foundation.coverage.status).toBe('FULL');
+      expect(normalizeCareerNatalFoundation(input)).toEqual(foundation);
+    }
+  );
 
   it('isolates the foundation to its D1 inputs and is deterministic', () => {
     const input = {
