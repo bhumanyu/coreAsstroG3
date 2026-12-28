@@ -89,6 +89,15 @@ export const CareerDashaSection: React.FC<CareerDashaSectionProps> = ({ dasha })
   const copy = resolveUserFacingCopy(i18n.language);
   const isAvailable = dasha.status === 'AVAILABLE';
   const hierarchyAssessment = dasha.hierarchyAssessment;
+  const hierarchyReason = hierarchyAssessment
+    ? hierarchyAssessment.diagnosticCodes
+      ?.map(code => {
+        const key = `ui.dasha.hierarchyReasons.${code}`;
+        return i18n.exists(key, { ns: 'career' }) ? t(key) : undefined;
+      })
+      .filter((reason): reason is string => Boolean(reason))
+      .join(' · ') || hierarchyAssessment.rationale || hierarchyAssessment.statement
+    : undefined;
 
   return (
     <section aria-labelledby="career-dasha-title" className="bg-ca-surface/70 border border-ca-border rounded-2xl p-6 space-y-4">
@@ -108,21 +117,21 @@ export const CareerDashaSection: React.FC<CareerDashaSectionProps> = ({ dasha })
           {isAvailable ? t('ui.dasha.activeWindow') : formatClassificationLabel(dasha.status, copy)}
         </span>
       </div>
+      {hierarchyAssessment && (
+        <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 space-y-1">
+          <p className="text-xs font-semibold text-ca-text">
+            {t('ui.dasha.combinedHierarchy')}: {enumLabel(tEnum, 'dashaHierarchyResolutionStatus', hierarchyAssessment.resolutionStatus)}
+            {hierarchyAssessment.overallEffect
+              ? ` · ${formatClassificationLabel(hierarchyAssessment.overallEffect, copy)}`
+              : ''}
+          </p>
+          {hierarchyReason && (
+            <p className="text-xs text-ca-text-muted leading-relaxed">{hierarchyReason}</p>
+          )}
+        </div>
+      )}
       {isAvailable && dasha.periods.length > 0 ? (
         <div className="space-y-3">
-          {hierarchyAssessment && (
-            <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 space-y-1">
-              <p className="text-xs font-semibold text-ca-text">
-                {t('ui.dasha.combinedHierarchy')}: {enumLabel(tEnum, 'dashaHierarchyResolutionStatus', hierarchyAssessment.resolutionStatus)}
-                {hierarchyAssessment.overallEffect
-                  ? ` · ${formatClassificationLabel(hierarchyAssessment.overallEffect, copy)}`
-                  : ''}
-              </p>
-              <p className="text-xs text-ca-text-muted leading-relaxed">
-                {hierarchyAssessment.rationale ?? hierarchyAssessment.statement}
-              </p>
-            </div>
-          )}
           {dasha.currentActivation && (
             <p className="text-sm text-ca-text-muted leading-relaxed">{dasha.currentActivation}</p>
           )}

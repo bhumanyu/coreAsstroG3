@@ -926,6 +926,27 @@ export const resources = {
             neutral: '{{count}} neutral',
             suffix: 'evidence factors'
           },
+          hierarchyReasons: {
+            DASHA_HIERARCHY_RELATIONSHIP_ASSESSMENT_UNAVAILABLE: 'The MD–AD relationship could not be assessed; the combined hierarchy remains unresolved.',
+            DASHA_HIERARCHY_RELATIONSHIP_COMPLETENESS_INVALID: 'The MD–AD relationship assessment is incomplete or invalid; hierarchy composition is unresolved.',
+            DASHA_HIERARCHY_COMPATIBILITY_BASELINE: 'A legacy compatibility baseline was used; it is not an approved Career Dasha conclusion.',
+            DASHA_RELATIONSHIP_IDENTITY_MISMATCH: 'The assessed MD–AD relationship does not match the selected period identities.',
+            DASHA_HIERARCHY_NON_ACTIVATING_MD_AD_CHALLENGES_NOT_APPROVED: 'No approved hierarchy rule covers this non-activating MD and challenging AD combination.',
+            DASHA_HIERARCHY_NON_ACTIVATING_MD_AD_CONTRADICTS_NOT_APPROVED: 'No approved hierarchy rule covers this non-activating MD and contradicting AD combination.',
+            DASHA_HIERARCHY_ALIGNED_NON_ACTIVATION_NOT_APPROVED: 'No approved hierarchy rule covers aligned non-activation at these levels.',
+            DASHA_HIERARCHY_COMBINATION_NOT_ASSESSED: 'No approved rule covers this MD/AD/PD combination; each period assessment is retained.',
+            DASHA_HIERARCHY_CHALLENGING_MD_AD_DOES_NOT_ACTIVATE: 'No approved hierarchy rule covers a challenging MD with a non-activating AD.',
+            DASHA_HIERARCHY_CHALLENGING_MD_AD_CHALLENGES: 'No approved hierarchy rule covers a challenging MD with a challenging AD.',
+            DASHA_HIERARCHY_CHALLENGING_MD_AD_CONTRADICTS: 'No approved hierarchy rule covers a challenging MD with a contradicting AD.',
+            DASHA_HIERARCHY_CHALLENGING_MD_AD_EFFECT_NOT_APPROVED: 'No approved hierarchy rule covers this challenging MD and AD effect combination.',
+            DASHA_RELATIONSHIP_POSITION_EVIDENCE_INCOMPLETE: 'Evidence needed to assess the MD–AD positional relationship is incomplete.',
+            DASHA_RELATIONSHIP_POSITION_UNAVAILABLE: 'The MD–AD positional relationship is unavailable.',
+            DASHA_RELATIONSHIP_POSITION_INVALID: 'The MD–AD positional relationship data is invalid.',
+            DASHA_RELATIONSHIP_POSITION_UNCLASSIFIED: 'The MD–AD positional relationship could not be classified.',
+            DASHA_RELATIONSHIP_COMPOUND_FRIENDSHIP_CONFLICT: 'Compound friendship evidence conflicts; the relationship assessment is unresolved.',
+            DASHA_RELATIONSHIP_COMPOUND_FRIENDSHIP_MIXED: 'Compound friendship evidence is mixed; the relationship assessment remains qualified.',
+            DASHA_RELATIONSHIP_SOURCE_EVIDENCE_IDS_UNAVAILABLE: 'Source evidence references for the MD–AD relationship are unavailable.'
+          },
           unavailableMessage: 'Vimshottari dasha timing calculations are currently unavailable for this career analysis.'
         },
         evidence: {
@@ -4426,6 +4447,27 @@ export const resources = {
             challenging: '{{count}} चुनौतीपूर्ण',
             neutral: '{{count}} तटस्थ',
             suffix: 'साक्ष्य कारक'
+          },
+          hierarchyReasons: {
+            DASHA_HIERARCHY_RELATIONSHIP_ASSESSMENT_UNAVAILABLE: 'MD–AD संबंध का आकलन नहीं हो सका; संयुक्त दशा क्रम अनिर्धारित है।',
+            DASHA_HIERARCHY_RELATIONSHIP_COMPLETENESS_INVALID: 'MD–AD संबंध का आकलन अधूरा या अमान्य है; दशा क्रम का संयोजन अनिर्धारित है।',
+            DASHA_HIERARCHY_COMPATIBILITY_BASELINE: 'पुराना संगतता आधार उपयोग हुआ; यह स्वीकृत करियर दशा निष्कर्ष नहीं है।',
+            DASHA_RELATIONSHIP_IDENTITY_MISMATCH: 'आकलित MD–AD संबंध चुनी गई अवधि की पहचान से मेल नहीं खाता।',
+            DASHA_HIERARCHY_NON_ACTIVATING_MD_AD_CHALLENGES_NOT_APPROVED: 'निष्क्रिय MD और चुनौतीपूर्ण AD के इस संयोजन के लिए स्वीकृत दशा नियम नहीं है।',
+            DASHA_HIERARCHY_NON_ACTIVATING_MD_AD_CONTRADICTS_NOT_APPROVED: 'निष्क्रिय MD और विरोधी AD के इस संयोजन के लिए स्वीकृत दशा नियम नहीं है।',
+            DASHA_HIERARCHY_ALIGNED_NON_ACTIVATION_NOT_APPROVED: 'इन स्तरों पर समान निष्क्रियता के लिए स्वीकृत दशा नियम नहीं है।',
+            DASHA_HIERARCHY_COMBINATION_NOT_ASSESSED: 'MD/AD/PD के इस संयोजन के लिए स्वीकृत नियम नहीं है; प्रत्येक अवधि का आकलन सुरक्षित है।',
+            DASHA_HIERARCHY_CHALLENGING_MD_AD_DOES_NOT_ACTIVATE: 'चुनौतीपूर्ण MD और निष्क्रिय AD के संयोजन के लिए स्वीकृत दशा नियम नहीं है।',
+            DASHA_HIERARCHY_CHALLENGING_MD_AD_CHALLENGES: 'चुनौतीपूर्ण MD और चुनौतीपूर्ण AD के संयोजन के लिए स्वीकृत दशा नियम नहीं है।',
+            DASHA_HIERARCHY_CHALLENGING_MD_AD_CONTRADICTS: 'चुनौतीपूर्ण MD और विरोधी AD के संयोजन के लिए स्वीकृत दशा नियम नहीं है।',
+            DASHA_HIERARCHY_CHALLENGING_MD_AD_EFFECT_NOT_APPROVED: 'चुनौतीपूर्ण MD और इस AD प्रभाव के संयोजन के लिए स्वीकृत दशा नियम नहीं है।',
+            DASHA_RELATIONSHIP_POSITION_EVIDENCE_INCOMPLETE: 'MD–AD स्थानिक संबंध के आकलन हेतु साक्ष्य अधूरे हैं।',
+            DASHA_RELATIONSHIP_POSITION_UNAVAILABLE: 'MD–AD स्थानिक संबंध उपलब्ध नहीं है।',
+            DASHA_RELATIONSHIP_POSITION_INVALID: 'MD–AD स्थानिक संबंध का डेटा अमान्य है।',
+            DASHA_RELATIONSHIP_POSITION_UNCLASSIFIED: 'MD–AD स्थानिक संबंध का वर्गीकरण नहीं हो सका।',
+            DASHA_RELATIONSHIP_COMPOUND_FRIENDSHIP_CONFLICT: 'मिश्रित मित्रता-साक्ष्य में विरोध है; संबंध का आकलन अनिर्धारित है।',
+            DASHA_RELATIONSHIP_COMPOUND_FRIENDSHIP_MIXED: 'मिश्रित मित्रता-साक्ष्य के कारण संबंध का आकलन सशर्त है।',
+            DASHA_RELATIONSHIP_SOURCE_EVIDENCE_IDS_UNAVAILABLE: 'MD–AD संबंध के स्रोत-साक्ष्य संदर्भ उपलब्ध नहीं हैं।'
           },
           unavailableMessage: 'इस करियर विश्लेषण के लिए विंशोत्तरी दशा समय की गणना अभी उपलब्ध नहीं है।'
         },

@@ -58,6 +58,7 @@ import { interpretWealthV2 } from '../../wealth/WealthDomainInterpreterV2';
 import { buildLifeAnalysisViewModel } from '../../../product/life-analysis/lifeAnalysisMapper';
 import { mapProductAnalysis } from '../../../product/analysis/productAnalysisMapper';
 import { selectCareerViewModel } from '../../../product/analysis/careerViewModel';
+import { selectCareerInsightsViewModel } from '../../../product/analysis/careerInsightsViewModel';
 import { buildAiContext } from '../../../ai/context/aiContextFactory';
 import type { ProductAnalysis } from '../../../product/analysis/productAnalysisTypes';
 import type { EvidenceContinuityReport, EvidenceContinuityIssueCode, EvidenceContinuitySeverity } from '../evidenceContinuity';
@@ -326,6 +327,9 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     const conclusionData = result.interpretation.conclusionData as Record<string, unknown>;
     const internalArtifacts = conclusionData.internalArtifacts as Record<string, unknown>;
     const trace = internalArtifacts.careerAvailabilityDiagnosticTrace as Record<string, unknown>;
+    const canonicalDasha = internalArtifacts.canonicalDashaAnalysis as CareerDashaCanonicalAnalysis;
+    const hierarchy = canonicalDasha.hierarchy;
+    if (!hierarchy) throw new Error('The live C9 diagnostic fixture did not produce its canonical hierarchy.');
 
     expect(result.canonicalC11.natalDirection).toBe('MIXED');
     expect(result.canonicalC11.natalStrength).toBe('STRONG');
@@ -453,6 +457,46 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         diagnostics: []
       }
     ]);
+    expect(canonicalDasha).toMatchObject({
+      overallEffect: null,
+      resolutionStatus: 'NOT_ASSESSED',
+      md: { planet: Planet.JUPITER, direction: 'SUPPORT', effect: 'ACTIVATES' },
+      ad: { planet: Planet.MERCURY, direction: 'NEUTRAL', effect: 'DOES_NOT_ACTIVATE' },
+      pd: { planet: Planet.VENUS, direction: 'NEUTRAL', effect: 'DOES_NOT_ACTIVATE' }
+    });
+    expect(hierarchy).toMatchObject({
+      overallEffect: null,
+      resolutionStatus: 'NOT_ASSESSED',
+      md: { planet: Planet.JUPITER, direction: 'SUPPORT', effect: 'ACTIVATES' },
+      ad: { planet: Planet.MERCURY, direction: 'NEUTRAL', effect: 'DOES_NOT_ACTIVATE' },
+      pd: { planet: Planet.VENUS, direction: 'NEUTRAL', effect: 'DOES_NOT_ACTIVATE' }
+    });
+    expect(hierarchy.rationale?.trim()).not.toBe('');
+    expect(hierarchy.diagnosticCodes).toContain('DASHA_HIERARCHY_COMBINATION_NOT_ASSESSED');
+    expect(hierarchy.ad.diagnostics).toContain('C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE');
+
+    const supportingFactorIdentityKeys = new Set(
+      canonicalDasha.evidence
+        .filter(item => item.direction === 'SUPPORT')
+        .map(item => item.identityKey)
+    );
+    const evaluatedRuleOccurrenceIds = new Set(hierarchy.md.evidence.map(item => item.id));
+    const canonicalSourceReferenceIds = new Set(canonicalDasha.evidence.flatMap(item => item.sourceIds));
+    const jupiterMdSourceReferenceIds = new Set(
+      canonicalDasha.evidence
+        .filter(item => item.level === 'MD')
+        .flatMap(item => item.sourceIds)
+    );
+    expect(new Set(canonicalDasha.evidence.map(item => item.identityKey)).size)
+      .toBe(canonicalDasha.evidence.length);
+    expect(supportingFactorIdentityKeys.size).toBe(1);
+    expect(evaluatedRuleOccurrenceIds.size).toBe(5);
+    expect(canonicalSourceReferenceIds.size).toBe(9);
+    expect(jupiterMdSourceReferenceIds.size).toBe(4);
+    expect(canonicalDasha.rootEvidenceIds).toHaveLength(4);
+    expect(new Set(canonicalDasha.rootEvidenceIds).size).toBe(4);
+    expect(trace.structuralPrimarySupportPassedToC9).toBe(6);
+
     expect(trace).toMatchInlineSnapshot(`
       {
         "c8ExpressionCoverage": {
@@ -579,6 +623,64 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         "structuralPrimarySupportPassedToC9": 6,
       }
     `);
+
+    const wealth = interpretWealthV2(result.horoscope, result.domainOptions);
+    const lifeAnalysis = buildLifeAnalysis([result.interpretation, wealth]);
+    const lifeAnalysisViewModel = buildLifeAnalysisViewModel(
+      lifeAnalysis,
+      result.interpretation,
+      wealth,
+      []
+    );
+    const product = mapProductAnalysis({
+      birthDetails: result.birthDetails,
+      horoscope: result.horoscope,
+      lifeAnalysisViewModel,
+      context: result.domainOptions.context,
+      temporalState: result.domainOptions.temporalState,
+      domainInterpretations: [result.interpretation]
+    });
+    const careerViewModel = selectCareerViewModel(product);
+    const insightsViewModel = selectCareerInsightsViewModel(product, careerViewModel);
+    const canonicalRationale = hierarchy.rationale;
+    const analyticalAxes = careerViewModel.analyticalAxes;
+    if (!analyticalAxes) throw new Error('The live C9 diagnostic fixture did not project analytical axes.');
+
+    expect(careerViewModel.dasha.periods.map(period => period.level).sort()).toEqual(['AD', 'MD', 'PD']);
+    expect(insightsViewModel.dasha.periods.map(period => period.level).sort()).toEqual(['AD', 'MD', 'PD']);
+    const expectedPeriodAssessments = [
+      { level: 'MD', direction: 'SUPPORT', effect: 'ACTIVATES' },
+      { level: 'AD', direction: 'NEUTRAL', effect: 'DOES_NOT_ACTIVATE' },
+      { level: 'PD', direction: 'NEUTRAL', effect: 'DOES_NOT_ACTIVATE' }
+    ];
+    const hierarchyLevelOrder = ['MD', 'AD', 'PD'];
+    for (const periods of [careerViewModel.dasha.periods, insightsViewModel.dasha.periods]) {
+      expect(periods.map(({ level, direction, effect }) => ({ level, direction, effect }))
+        .sort((left, right) =>
+          hierarchyLevelOrder.indexOf(left.level) - hierarchyLevelOrder.indexOf(right.level)
+        ))
+        .toEqual(expectedPeriodAssessments);
+      expect(periods.every(period => Boolean(period.start && period.end))).toBe(true);
+    }
+    expect(careerViewModel.dasha.hierarchyAssessment).toMatchObject({
+      resolutionStatus: 'NOT_ASSESSED',
+      overallEffect: null,
+      rationale: canonicalRationale
+    });
+    expect(insightsViewModel.dasha.hierarchyAssessment?.rationale).toBe(canonicalRationale);
+    expect(analyticalAxes.activation.status).toBe('PARTIAL');
+    expect(analyticalAxes.activation.diagnostic).toContain(canonicalRationale);
+    expect(analyticalAxes.activation.diagnostic)
+      .toContain('Canonical C9 source provenance is incomplete');
+    expect(analyticalAxes.activation.diagnostics)
+      .toContain('C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE');
+    const neutralCanonicalIds = canonicalDasha.evidence
+      .filter(item => item.level !== 'MD' && item.direction === 'NEUTRAL')
+      .map(item => item.id);
+    for (const id of neutralCanonicalIds) {
+      expect(analyticalAxes.risk.supportingEvidenceOccurrenceIds).not.toContain(id);
+    }
+    expect(product.career.eventTimeline?.eventCandidates ?? []).toEqual([]);
   });
 
   it('diagnoses producer provenance on the golden C11 path', () => {
