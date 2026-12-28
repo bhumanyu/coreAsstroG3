@@ -55,7 +55,7 @@ export function buildCareerExpressionIntelligence(
     const member = Object.freeze({
       expressionId: expression.expressionId,
       qualificationStatus: expression.qualificationStatus,
-      blockers: unique(expression.trace.filter(code => code !== 'C8_EXPRESSION_CANDIDATE_RESOLVED')),
+      blockers: unique(expression.trace.filter(code => code !== 'C8_EXPRESSION_CANDIDATE_RESOLVED' && code !== 'C8_QUALIFICATION_AUTHORITY_VERIFIED')),
       sourceDiagnostics: Object.freeze((result.sourceDiagnostics ?? []).filter(item =>
         expression.sourceMechanismIds.includes(item.candidateId) || expression.expressionId === item.candidateId)),
       mappingRuleIds: consumable ? unique(expression.evidence.map(item => item.ruleId)) : Object.freeze([]),
