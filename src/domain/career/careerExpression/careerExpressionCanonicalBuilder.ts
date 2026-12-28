@@ -84,9 +84,13 @@ function sourceContinuity(
   if (expression.evidence.length === 0) {
     return { valid: false, diagnostic: 'C8_SOURCE_EVIDENCE_MISSING' };
   }
+  const declaredSourceIds = new Set(expression.sourceMechanismIds);
+  const evidencedSourceIds = new Set<string>();
   for (const item of expression.evidence) {
     const mechanism = byId.get(item.sourceMechanismId);
-    if (!mechanism) {
+    // Existence elsewhere in the mechanism inventory is not continuity for
+    // this expression. Each evidence row must link to a declared source.
+    if (!mechanism || !declaredSourceIds.has(item.sourceMechanismId)) {
       return { valid: false, diagnostic: 'C8_SOURCE_MECHANISM_UNRESOLVED' };
     }
     const mechanismEvidenceIds = new Set(mechanism.evidence.map(evidence => evidence.evidenceId));
@@ -96,6 +100,12 @@ function sourceContinuity(
     if (item.sourceEvidenceIds.some(id => !mechanismEvidenceIds.has(id))) {
       return { valid: false, diagnostic: 'C8_SOURCE_EVIDENCE_INVALID' };
     }
+    evidencedSourceIds.add(item.sourceMechanismId);
+  }
+  // A composite/multi-source candidate cannot borrow the evidence of only
+  // one member to imply that all declared source mechanisms are established.
+  if ([...declaredSourceIds].some(id => !evidencedSourceIds.has(id))) {
+    return { valid: false, diagnostic: 'C8_SOURCE_EVIDENCE_MISSING' };
   }
   return { valid: true };
 }
@@ -248,7 +258,15 @@ export function validateCareerExpressionCanonicalResult(
       );
     }
     seen.add(candidate.expressionId);
-    const diagnostic = candidateMatrixDiagnostic(candidate);
+    // Validate externally supplied canonical candidates too; a well-formed
+    // qualification matrix does not establish source continuity by itself.
+    // UNRESOLVED / NOT_APPLICABLE records may intentionally lack evidence.
+    const matrixDiagnostic = candidateMatrixDiagnostic(candidate);
+    const continuityDiagnostic = candidate.qualificationStatus === 'CANDIDATE' ||
+      candidate.qualificationStatus === 'QUALIFIED'
+      ? sourceContinuity(candidate, mechanismCandidates).diagnostic
+      : undefined;
+    const diagnostic = matrixDiagnostic ?? continuityDiagnostic;
     if (!diagnostic) return candidate;
     rejected.push(candidate.expressionId);
     diagnostics.push(diagnostic);
