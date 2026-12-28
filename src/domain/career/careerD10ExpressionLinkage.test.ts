@@ -90,7 +90,7 @@ describe('CAREER-FIX-05 B04 exact-link consumption', () => {
       assessmentExpressionIds: [expressions.expressions[0].expressionId],
       assessmentFactorIds: ['C10:FACT:MERCURY:10'], evidenceOccurrenceIds: []
     });
-    expect(result.stageCounts.d10QualifiedCandidates).toBe(0);
+    expect(result.stageCounts).toMatchObject({ d10QualifiedCandidates: 0 });
     const wrongId = { ...d10, expressionAssessments: expressionAssessments.map(row => ({ ...row, expressionId: 'WRONG' })) };
     const rejected = buildCareerProfessionAnalysis({ ...input, careerD10CanonicalAnalysis: wrongId });
     expect(rejected.candidates[0].d10Status).toBe('UNAVAILABLE');
