@@ -356,6 +356,88 @@ describe('P4-06-FIX-02 canonical C8 qualification matrix', () => {
     expect(b).toEqual(a);
   });
 
+  it('CF03A-001 — evidence from an existing but undeclared mechanism is unresolved', () => {
+    const first = mechanism('MECH_A', ['EVIDENCE_A']);
+    const second = mechanism('MECH_B', ['EVIDENCE_B']);
+    const analysis = legacyAnalysis([first, second]);
+    const expression = analysis.expressions[0]!;
+    const altered = Object.freeze({
+      ...analysis,
+      expressions: Object.freeze([Object.freeze({
+        ...expression,
+        sourceMechanismIds: Object.freeze(['MECH_A'])
+      })])
+    });
+    const result = buildCareerExpressionCanonicalResult({
+      expressionAnalysis: altered,
+      mechanismCandidates: [first, second]
+    });
+    expect(result.expressions[0]?.qualificationStatus).toBe('UNRESOLVED');
+    expect(result.expressions[0]?.trace).toContain('C8_SOURCE_MECHANISM_UNRESOLVED');
+    expect(result.expressions[0]?.direction).toBe('UNAVAILABLE');
+    expect(result.expressions[0]?.strength).toBe('UNAVAILABLE');
+  });
+
+  it('CF03A-002 — every declared source must have its own linked evidence', () => {
+    const first = mechanism('MECH_A', ['EVIDENCE_A']);
+    const second = mechanism('MECH_B', ['EVIDENCE_B']);
+    const analysis = legacyAnalysis([first, second]);
+    const expression = analysis.expressions[0]!;
+    const altered = Object.freeze({
+      ...analysis,
+      expressions: Object.freeze([Object.freeze({
+        ...expression,
+        evidence: Object.freeze(expression.evidence.filter(item => item.sourceMechanismId === 'MECH_A'))
+      })])
+    });
+    const result = buildCareerExpressionCanonicalResult({
+      expressionAnalysis: altered,
+      mechanismCandidates: [first, second]
+    });
+    expect(result.expressions[0]?.qualificationStatus).toBe('UNRESOLVED');
+    expect(result.expressions[0]?.trace).toContain('C8_SOURCE_EVIDENCE_MISSING');
+    expect(result.expressions[0]?.qualification.ruleIds).toEqual([]);
+  });
+
+  it('CF03A-003 — direct canonical validation rejects dangling source evidence even with a valid matrix', () => {
+    const source = mechanism();
+    const base = built([source]);
+    const candidate = base.expressions[0]!;
+    const tampered = Object.freeze({
+      ...candidate,
+      evidence: Object.freeze(candidate.evidence.map(item => Object.freeze({
+        ...item,
+        sourceEvidenceIds: Object.freeze(['DANGLING_EVIDENCE'])
+      })))
+    });
+    const checked = validateCareerExpressionCanonicalResult(resultWith(base, [tampered]), [source]);
+    expect(checked.valid).toBe(false);
+    expect(checked.rejectedExpressionIds).toEqual([candidate.expressionId]);
+    expect(checked.diagnostics).toContain('C8_SOURCE_EVIDENCE_INVALID');
+    expect(checked.result.expressions[0]?.qualificationStatus).toBe('UNRESOLVED');
+    expect(checked.result.expressions[0]?.qualification.ruleIds).toEqual([]);
+  });
+
+  it('CF03A-004 — direct canonical validation requires all declared mechanisms to resolve', () => {
+    const source = mechanism();
+    const base = built([source]);
+    const checked = validateCareerExpressionCanonicalResult(base, []);
+    expect(checked.valid).toBe(false);
+    expect(checked.diagnostics).toContain('C8_SOURCE_MECHANISM_UNRESOLVED');
+    expect(checked.result.expressions[0]?.qualificationStatus).toBe('UNRESOLVED');
+  });
+
+  it('CF03A-005 — valid multi-source candidate is unchanged by repeated validation', () => {
+    const first = mechanism('MECH_A', ['EVIDENCE_A']);
+    const second = mechanism('MECH_B', ['EVIDENCE_B']);
+    const base = built([first, second]);
+    const checked = validateCareerExpressionCanonicalResult(base, [second, first]);
+    expect(checked.valid).toBe(true);
+    expect(checked.result).toEqual(base);
+    expect(checked.result.expressions[0]?.qualificationStatus).toBe('CANDIDATE');
+    expect(checked.result.expressions[0]?.qualification.ruleIds).toEqual([]);
+  });
+
   it('C8Q-025 — producer does not mutate its inputs', () => {
     const source = mechanism();
     const analysis = legacyAnalysis([source]);
