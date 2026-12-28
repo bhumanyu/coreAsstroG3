@@ -334,7 +334,6 @@ export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSecti
                   })}
                 </ul>
               )}
-              </div>)}
             </li>
             );
           })}
