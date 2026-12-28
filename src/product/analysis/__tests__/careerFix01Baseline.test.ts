@@ -2,7 +2,7 @@ import { execSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { isAbsolute, join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { BirthDetails } from '../../../types';
 import type { CareerConclusionData } from '../../../domain/career/careerTypes';
 import {
@@ -112,7 +112,10 @@ function assertProducerAvailability(run: ProductAnalysisRun, result: Characteriz
   const hasFailure = conclusion.professionAnalysisFailure !== undefined;
   expect(hasProfession !== hasFailure).toBe(true);
   if (hasFailure) {
-    expect(analysis.career.profession).toBeDefined();
+    // Typed failure must not fabricate product-level profession candidates;
+    // the product mapper emits no profession object when the B04 analysis
+    // is absent (verified by the induced-failure test below).
+    expect(analysis.career.profession?.candidates ?? []).toEqual([]);
   }
   if (!expectation) return;
 
@@ -824,6 +827,59 @@ describe('CAREER-FIX-01 production Career characterization (AI execution disable
     }
   });
 
+  // P1-02: exercise the B04 typed-failure boundary through the existing
+  // module seam (the same vi.spyOn boundary used by
+  // CareerDomainInterpreterV2.test.ts). No production seam is added; the
+  // induced failure must propagate through the real product path so that
+  // conclusion, product mapping and all three selectors preserve their
+  // documented unavailable states.
+  it('surfaces an induced B04 typed failure without fabricating profession output', async () => {
+    const professionEngine = await import('../../../domain/career/careerProfession/careerProfessionEngine');
+    const spy = vi.spyOn(professionEngine, 'buildCareerProfessionAnalysis')
+      .mockImplementation(() => {
+        throw new Error('CAREER-FIX-01 induced profession engine failure');
+      });
+    try {
+      const fixture = FIXTURES[0];
+      const run = await analyze(fixture.birth, fixture.asOf);
+      const result = characterize(run);
+
+      // XOR contract: exactly one channel carries the B04 outcome.
+      const hasProfession = result.conclusion.careerProfessionAnalysis !== undefined;
+      const hasFailure = result.conclusion.professionAnalysisFailure !== undefined;
+      expect(hasProfession).toBe(false);
+      expect(hasFailure).toBe(true);
+      expect(hasProfession !== hasFailure).toBe(true);
+
+      // The typed failure retains the thrown error identity and message.
+      const failure = result.conclusion.professionAnalysisFailure;
+      expect(failure?.error).toBe('Error');
+      expect(failure?.message).toContain('CAREER-FIX-01 induced profession engine failure');
+
+      // No profession candidates are fabricated at any layer.
+      expect(run.analysis.career.profession).toBeUndefined();
+      expect(result.view.profession.candidates).toEqual([]);
+      expect(result.insights.profession.candidates).toEqual([]);
+      expect(result.report.development.professionFamilies).toEqual([]);
+
+      // Downstream selectors preserve unavailable states end-to-end.
+      expect(result.view.profession.available).toBe(false);
+      expect(result.view.profession.status).toBe('INSUFFICIENT_DATA');
+      expect(result.view.profession.d10Status).toBe('NOT_PROVIDED');
+      expect(result.view.profession.ranking.status).toBe('UNAVAILABLE');
+      expect(result.view.profession.diagnostics).toContain('PROFESSION_ANALYSIS_NOT_PROVIDED');
+      expect(result.insights.profession.status).toBe(result.view.profession.status);
+      expect(result.insights.profession.d10Status).toBe(result.view.profession.d10Status);
+      expect(result.insights.profession.rankingStatus).toBe(result.view.profession.ranking.status);
+      expect(result.report.development.professionStatus).toBe(result.view.profession.ranking.status);
+
+      // The failure is non-fatal: every other authority/invariant still holds.
+      assertAuthority(run, result);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   it('fails closed when canonical C11 artifacts are absent (producer-unavailable guard)', () => {
     const blocked = {
       analysis: { career: {} },
@@ -872,12 +928,16 @@ it.skipIf(!privateExport)('captures an owner-supplied local Career reference (pr
   // Recompute from birth input only. Never trust conclusions in an imported export.
   const run = await analyze(imported.birthDetails, asOf);
   const result = characterize(run);
+  const provenance = resolveCaptureProvenance();
   const folder = mkdtempSync(join(tmpdir(), 'coreastro-career-fix01-'));
   const output = join(folder, 'career-baseline.json');
   writeFileSync(output, JSON.stringify({
     captureSchema: 'CAREER-FIX-01-diagnostic-v2',
     registryVersion: CAREER_BASELINE_REGISTRY_VERSION,
-    sourceCommitSha: resolveSourceCommitSha(),
+    sourceCommitSha: provenance.sourceCommitSha,
+    workingTreeClean: provenance.workingTreeClean,
+    workingTreeDirtyEntries: provenance.workingTreeDirtyEntries,
+    captureAuthority: provenance.captureAuthority,
     asOf: run.analysis.asOf,
     engineVersion: run.analysis.engineVersion,
     rulesVersion: run.analysis.rulesVersion,
@@ -898,11 +958,35 @@ it.skipIf(!privateExport)('captures an owner-supplied local Career reference (pr
   assertAuthority(run, result);
 });
 
-/** Actual source commit for capture metadata; never fabricated. */
-function resolveSourceCommitSha(): string {
+/**
+ * Actual source provenance for capture metadata; never fabricated.
+ * Records both the HEAD commit and working-tree cleanliness. A dirty tree
+ * does not block the opt-in diagnostic capture, but the capture is marked
+ * NON_AUTHORITATIVE so it cannot be mistaken for a verified baseline.
+ */
+function resolveCaptureProvenance(): {
+  readonly sourceCommitSha: string;
+  readonly workingTreeClean: boolean;
+  readonly workingTreeDirtyEntries: number;
+  readonly captureAuthority: 'AUTHORITATIVE' | 'NON_AUTHORITATIVE_DIRTY_WORKING_TREE' | 'NON_AUTHORITATIVE_UNKNOWN';
+} {
   try {
-    return execSync('git rev-parse HEAD', { encoding: 'utf8' }).trim();
+    const sourceCommitSha = execSync('git rev-parse HEAD', { encoding: 'utf8' }).trim();
+    const porcelain = execSync('git status --porcelain', { encoding: 'utf8' }).trim();
+    const workingTreeClean = porcelain === '';
+    const workingTreeDirtyEntries = workingTreeClean ? 0 : porcelain.split('\n').length;
+    return {
+      sourceCommitSha: sourceCommitSha === '' ? 'UNAVAILABLE' : sourceCommitSha,
+      workingTreeClean,
+      workingTreeDirtyEntries,
+      captureAuthority: workingTreeClean ? 'AUTHORITATIVE' : 'NON_AUTHORITATIVE_DIRTY_WORKING_TREE'
+    };
   } catch {
-    return 'UNAVAILABLE';
+    return {
+      sourceCommitSha: 'UNAVAILABLE',
+      workingTreeClean: false,
+      workingTreeDirtyEntries: -1,
+      captureAuthority: 'NON_AUTHORITATIVE_UNKNOWN'
+    };
   }
 }

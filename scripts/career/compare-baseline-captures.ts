@@ -12,22 +12,98 @@
  * (gitignored). This script never writes inside the repository unless the
  * output path resolves under `artifacts/`.
  *
+ * Capture contract (schema CAREER-FIX-01-diagnostic-v2): every capture must
+ * be a non-null JSON object with provenance metadata (captureSchema,
+ * registryVersion, sourceCommitSha), compatibility metadata (asOf,
+ * engineVersion, rulesVersion, optional versionManifest) and the producer
+ * sections domain, productCareer, view, insights, report and counts.
+ * Malformed JSON, empty objects, unsupported schemas, invalid provenance or
+ * missing required sections are rejected before any comparison runs.
+ *
+ * Difference classification (three categories):
+ *   - PROVENANCE: captureSchema, registryVersion, sourceCommitSha,
+ *     workingTreeClean, workingTreeDirtyEntries, captureAuthority.
+ *     Reported as comparability metadata; never semantic regressions.
+ *   - COMPATIBILITY: asOf, engineVersion, rulesVersion, versionManifest.
+ *     Reported as comparability limitations (e.g. a differing asOf means
+ *     timing-derived fields are expected to differ); never semantic
+ *     regressions by themselves.
+ *   - SEMANTIC: everything else in the capture body (domain, productCareer,
+ *     view, insights, report, counts, methodology, productStatus, ...).
+ *
+ * Category -> exit-code mapping:
+ *   - exit 0: captures are valid and no SEMANTIC differences were found.
+ *     Provenance/compatibility differences may still be reported as
+ *     comparability limitations; they do not change the exit code.
+ *   - exit 1: one or more SEMANTIC differences were found.
+ *   - exit 2: usage error, I/O error, or invalid capture input (malformed
+ *     JSON, empty object, unsupported captureSchema/registryVersion,
+ *     invalid sourceCommitSha/asOf, missing required section). Invalid
+ *     input never reaches the semantic-diff path.
+ *
  * Usage (Node >= 22.6, no dependencies):
  *   node --experimental-strip-types scripts/career/compare-baseline-captures.ts <captureA.json> <captureB.json> [--out <report.json>]
- *
- * Exit code: 0 = no semantic differences, 1 = semantic differences found,
- * 2 = usage/IO error.
  */
 
 import { execSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { isAbsolute, resolve, sep } from 'node:path';
+import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+const SUPPORTED_CAPTURE_SCHEMAS: ReadonlySet<string> = new Set([
+  'CAREER-FIX-01-diagnostic-v2'
+]);
+
+const REGISTRY_VERSION_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
+const SOURCE_COMMIT_SHA_PATTERN = /^[0-9a-f]{40}$/i;
+
+/** Provenance metadata compared as PROVENANCE (comparability metadata). */
+const PROVENANCE_KEYS = [
+  'captureSchema',
+  'registryVersion',
+  'sourceCommitSha',
+  'workingTreeClean',
+  'workingTreeDirtyEntries',
+  'captureAuthority'
+] as const;
+
+/** Compatibility metadata compared as COMPATIBILITY (comparability limits). */
+const COMPATIBILITY_KEYS = [
+  'asOf',
+  'engineVersion',
+  'rulesVersion',
+  'versionManifest'
+] as const;
+
+/** Required provenance/compatibility fields per the capture contract. */
+const REQUIRED_STRING_FIELDS = [
+  'captureSchema',
+  'registryVersion',
+  'sourceCommitSha',
+  'asOf',
+  'engineVersion',
+  'rulesVersion'
+] as const;
+
+/** Required producer sections per the capture contract. */
+const REQUIRED_SECTIONS = [
+  'domain',
+  'productCareer',
+  'view',
+  'insights',
+  'report',
+  'counts'
+] as const;
+
+type DifferenceCategory = 'PROVENANCE' | 'COMPATIBILITY' | 'SEMANTIC';
 
 interface CaptureMetadata {
   readonly captureSchema?: string;
   readonly registryVersion?: string;
   readonly sourceCommitSha?: string;
+  readonly workingTreeClean?: boolean;
+  readonly workingTreeDirtyEntries?: number;
+  readonly captureAuthority?: string;
   readonly asOf?: string;
   readonly engineVersion?: string;
   readonly rulesVersion?: string;
@@ -38,6 +114,7 @@ interface FieldDifference {
   readonly path: string;
   readonly section: string;
   readonly kind: 'VALUE' | 'TYPE' | 'MISSING_A' | 'MISSING_B';
+  readonly category: DifferenceCategory;
   readonly a?: unknown;
   readonly b?: unknown;
 }
@@ -59,10 +136,14 @@ interface CompareReport {
     readonly sameRegistryVersion: boolean;
     readonly notes: readonly string[];
   };
+  readonly comparabilityLimited: boolean;
+  readonly provenanceDifferenceCount: number;
+  readonly compatibilityDifferenceCount: number;
   readonly summary: readonly SectionSummary[];
   readonly semanticDifferenceCount: number;
-  readonly metadataDifferenceCount: number;
   readonly differences: readonly FieldDifference[];
+  readonly provenanceDifferences: readonly FieldDifference[];
+  readonly compatibilityDifferences: readonly FieldDifference[];
 }
 
 const MAX_VALUE_LENGTH = 400;
@@ -101,63 +182,99 @@ function classifySection(path: string): string {
   return 'OTHER';
 }
 
-function isSemantic(section: string): boolean {
-  return section !== 'METADATA';
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function diffValues(path: string, a: unknown, b: unknown, out: FieldDifference[]): void {
-  if (Object.is(a, b)) return;
-  const section = classifySection(path);
-  if (a === undefined) {
-    out.push({ path, section, kind: 'MISSING_A', b: truncate(b) });
-    return;
-  }
-  if (b === undefined) {
-    out.push({ path, section, kind: 'MISSING_B', a: truncate(a) });
-    return;
-  }
-  const aObj = a !== null && typeof a === 'object';
-  const bObj = b !== null && typeof b === 'object';
-  if (aObj !== bObj) {
-    out.push({ path, section, kind: 'TYPE', a: truncate(a), b: truncate(b) });
-    return;
-  }
-  if (Array.isArray(a) || Array.isArray(b)) {
-    if (!Array.isArray(a) || !Array.isArray(b)) {
-      out.push({ path, section, kind: 'TYPE', a: truncate(a), b: truncate(b) });
-      return;
-    }
-    const length = Math.max(a.length, b.length);
-    for (let i = 0; i < length; i++) {
-      diffValues(`${path}[${i}]`, a[i], b[i], out);
-    }
-    return;
-  }
-  if (aObj) {
-    const aRecord = a as Record<string, unknown>;
-    const bRecord = b as Record<string, unknown>;
-    const keys = new Set([...Object.keys(aRecord), ...Object.keys(bRecord)]);
-    for (const key of [...keys].sort()) {
-      diffValues(path ? `${path}.${key}` : key, aRecord[key], bRecord[key], out);
-    }
-    return;
-  }
-  out.push({ path, section, kind: 'VALUE', a: truncate(a), b: truncate(b) });
+function fail(file: string, reason: string): never {
+  throw new Error(`Invalid CAREER-FIX-01 capture ${file}: ${reason}`);
 }
 
-function readCapture(file: string): { readonly metadata: CaptureMetadata; readonly body: unknown } {
-  const raw = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
+function requireNonEmptyString(record: Record<string, unknown>, key: string, file: string): string {
+  const value = record[key];
+  if (typeof value !== 'string' || value.length === 0) {
+    fail(file, `missing or invalid required field '${key}'`);
+  }
+  return value;
+}
+
+function validateCaptureShape(raw: unknown, file: string): Record<string, unknown> {
+  if (!isPlainObject(raw)) {
+    fail(file, 'top-level value must be a non-null JSON object');
+  }
+  if (Object.keys(raw).length === 0) {
+    fail(file, 'capture is an empty object');
+  }
+  for (const key of REQUIRED_STRING_FIELDS) {
+    requireNonEmptyString(raw, key, file);
+  }
+  const captureSchema = raw.captureSchema as string;
+  if (!SUPPORTED_CAPTURE_SCHEMAS.has(captureSchema)) {
+    fail(file, `unsupported captureSchema '${captureSchema}' (supported: ${[...SUPPORTED_CAPTURE_SCHEMAS].join(', ')})`);
+  }
+  const registryVersion = raw.registryVersion as string;
+  if (!REGISTRY_VERSION_PATTERN.test(registryVersion)) {
+    fail(file, `invalid registryVersion '${registryVersion}'`);
+  }
+  const sourceCommitSha = raw.sourceCommitSha as string;
+  if (!SOURCE_COMMIT_SHA_PATTERN.test(sourceCommitSha)) {
+    fail(file, `invalid sourceCommitSha '${sourceCommitSha}' (expected a 40-char git SHA)`);
+  }
+  const asOf = raw.asOf as string;
+  if (!Number.isFinite(Date.parse(asOf)) || new Date(asOf).toISOString() !== asOf) {
+    fail(file, `asOf '${asOf}' is not a canonical UTC ISO-8601 timestamp`);
+  }
+  for (const key of REQUIRED_SECTIONS) {
+    if (!isPlainObject(raw[key])) {
+      fail(file, `missing required section '${key}'`);
+    }
+  }
+  return raw;
+}
+
+function readCapture(file: string): {
+  readonly metadata: CaptureMetadata;
+  readonly provenance: Record<string, unknown>;
+  readonly compatibility: Record<string, unknown>;
+  readonly body: unknown;
+} {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(readFileSync(file, 'utf8'));
+  } catch (error) {
+    fail(file, `unreadable or malformed JSON (${error instanceof Error ? error.message : String(error)})`);
+  }
+  const raw = validateCaptureShape(parsed, file);
+
+  const pick = (keys: readonly string[]): Record<string, unknown> => {
+    const out: Record<string, unknown> = {};
+    for (const key of keys) {
+      if (raw[key] !== undefined) out[key] = raw[key];
+    }
+    return out;
+  };
+  const provenance = pick(PROVENANCE_KEYS);
+  const compatibility = pick(COMPATIBILITY_KEYS);
+
   const metadata: CaptureMetadata = {
-    captureSchema: raw.captureSchema as string | undefined,
-    registryVersion: raw.registryVersion as string | undefined,
-    sourceCommitSha: raw.sourceCommitSha as string | undefined,
-    asOf: raw.asOf as string | undefined,
-    engineVersion: raw.engineVersion as string | undefined,
-    rulesVersion: raw.rulesVersion as string | undefined,
+    captureSchema: raw.captureSchema as string,
+    registryVersion: raw.registryVersion as string,
+    sourceCommitSha: raw.sourceCommitSha as string,
+    workingTreeClean: raw.workingTreeClean as boolean | undefined,
+    workingTreeDirtyEntries: raw.workingTreeDirtyEntries as number | undefined,
+    captureAuthority: raw.captureAuthority as string | undefined,
+    asOf: raw.asOf as string,
+    engineVersion: raw.engineVersion as string,
+    rulesVersion: raw.rulesVersion as string,
     productStatus: raw.productStatus as string | undefined
   };
-  const { captureSchema: _s, registryVersion: _r, sourceCommitSha: _c, ...rest } = raw;
-  return { metadata, body: rest };
+
+  const consumed = new Set<string>([...PROVENANCE_KEYS, ...COMPATIBILITY_KEYS]);
+  const body: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (!consumed.has(key)) body[key] = value;
+  }
+  return { metadata, provenance, compatibility, body };
 }
 
 function toolSourceCommitSha(): string {
@@ -176,17 +293,102 @@ function repoRoot(): string {
   }
 }
 
+/**
+ * Resolve symlinks/junctions/case aliases by realpath-ing the deepest
+ * existing ancestor of `target` and re-appending the missing segments.
+ */
+function nearestRealPath(target: string): string {
+  let current = resolve(target);
+  const missing: string[] = [];
+  while (!existsSync(current)) {
+    const parent = dirname(current);
+    if (parent === current) break;
+    missing.unshift(basename(current));
+    current = parent;
+  }
+  let real = realpathSync(current);
+  for (const segment of missing) real = join(real, segment);
+  return real;
+}
+
+function isInside(parent: string, child: string): boolean {
+  const rel = relative(parent, child);
+  return rel !== '' && !rel.startsWith('..') && !isAbsolute(rel);
+}
+
 function assertSafeOutputPath(outPath: string): void {
   const resolved = resolve(outPath);
-  const root = resolve(repoRoot());
-  const insideRepo = resolved === root || resolved.startsWith(root + sep);
-  if (!insideRepo) return;
-  const artifactsDir = resolve(root, 'artifacts') + sep;
-  if (!resolved.startsWith(artifactsDir)) {
+  if (existsSync(resolved)) {
+    throw new Error(`Refusing to overwrite existing file: ${resolved}`);
+  }
+  const realTarget = nearestRealPath(resolved);
+  const realRoot = nearestRealPath(repoRoot());
+  if (!isInside(realRoot, realTarget)) return;
+  const artifactsReal = nearestRealPath(join(realRoot, 'artifacts'));
+  if (!isInside(artifactsReal, realTarget)) {
     throw new Error(
       `Refusing to write report inside the repository outside artifacts/ (gitignored): ${resolved}`
     );
   }
+}
+
+function diffValues(
+  path: string,
+  a: unknown,
+  b: unknown,
+  category: DifferenceCategory,
+  out: FieldDifference[]
+): void {
+  if (Object.is(a, b)) return;
+  const section = classifySection(path);
+  if (a === undefined) {
+    out.push({ path, section, kind: 'MISSING_A', category, b: truncate(b) });
+    return;
+  }
+  if (b === undefined) {
+    out.push({ path, section, kind: 'MISSING_B', category, a: truncate(a) });
+    return;
+  }
+  const aObj = a !== null && typeof a === 'object';
+  const bObj = b !== null && typeof b === 'object';
+  if (aObj !== bObj) {
+    out.push({ path, section, kind: 'TYPE', category, a: truncate(a), b: truncate(b) });
+    return;
+  }
+  if (Array.isArray(a) || Array.isArray(b)) {
+    if (!Array.isArray(a) || !Array.isArray(b)) {
+      out.push({ path, section, kind: 'TYPE', category, a: truncate(a), b: truncate(b) });
+      return;
+    }
+    const length = Math.max(a.length, b.length);
+    for (let i = 0; i < length; i++) {
+      diffValues(`${path}[${i}]`, a[i], b[i], category, out);
+    }
+    return;
+  }
+  if (aObj) {
+    const aRecord = a as Record<string, unknown>;
+    const bRecord = b as Record<string, unknown>;
+    const keys = new Set([...Object.keys(aRecord), ...Object.keys(bRecord)]);
+    for (const key of [...keys].sort()) {
+      diffValues(path ? `${path}.${key}` : key, aRecord[key], bRecord[key], category, out);
+    }
+    return;
+  }
+  out.push({ path, section, kind: 'VALUE', category, a: truncate(a), b: truncate(b) });
+}
+
+function diffMetadata(
+  a: Record<string, unknown>,
+  b: Record<string, unknown>,
+  category: DifferenceCategory
+): FieldDifference[] {
+  const out: FieldDifference[] = [];
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  for (const key of [...keys].sort()) {
+    diffValues(`metadata.${key}`, a[key], b[key], category, out);
+  }
+  return out;
 }
 
 function main(): number {
@@ -213,19 +415,27 @@ function main(): number {
   const captureA = readCapture(fileA);
   const captureB = readCapture(fileB);
 
-  const differences: FieldDifference[] = [];
-  diffValues('', captureA.body, captureB.body, differences);
-
-  const semantic = differences.filter(d => isSemantic(d.section));
-  const metadataOnly = differences.filter(d => !isSemantic(d.section));
+  const semanticDifferences: FieldDifference[] = [];
+  diffValues('', captureA.body, captureB.body, 'SEMANTIC', semanticDifferences);
+  const provenanceDifferences = diffMetadata(captureA.provenance, captureB.provenance, 'PROVENANCE');
+  const compatibilityDifferences = diffMetadata(captureA.compatibility, captureB.compatibility, 'COMPATIBILITY');
+  const differences = [...semanticDifferences];
 
   const bySection = new Map<string, number>();
-  for (const d of differences) bySection.set(d.section, (bySection.get(d.section) ?? 0) + 1);
+  for (const d of semanticDifferences) bySection.set(d.section, (bySection.get(d.section) ?? 0) + 1);
   const summary: SectionSummary[] = [...bySection.entries()]
     .map(([section, count]) => ({ section, differences: count }))
     .sort((a, b) => b.differences - a.differences || a.section.localeCompare(b.section));
 
   const notes: string[] = [];
+  for (const d of provenanceDifferences) {
+    notes.push(`provenance difference at ${d.path}: captures are not from identical provenance.`);
+  }
+  for (const d of compatibilityDifferences) {
+    notes.push(`comparability limitation at ${d.path}: ${d.path === 'metadata.asOf'
+      ? 'captures use different as-of timestamps; timing-derived fields are expected to differ.'
+      : 'capture compatibility metadata differs; interpret semantic differences with care.'}`);
+  }
   if (captureA.metadata.sourceCommitSha !== captureB.metadata.sourceCommitSha) {
     notes.push('Captures were produced at different source commits; differences may include intentional code changes.');
   }
@@ -234,6 +444,10 @@ function main(): number {
   }
   if (captureA.metadata.registryVersion !== captureB.metadata.registryVersion) {
     notes.push('Captures declare different baseline registry versions.');
+  }
+  if (captureA.metadata.captureAuthority === 'NON_AUTHORITATIVE_DIRTY_WORKING_TREE' ||
+      captureB.metadata.captureAuthority === 'NON_AUTHORITATIVE_DIRTY_WORKING_TREE') {
+    notes.push('At least one capture was produced from a dirty working tree and is marked non-authoritative.');
   }
   if (!captureA.metadata.sourceCommitSha || captureA.metadata.sourceCommitSha === 'UNAVAILABLE') {
     notes.push('Capture A has no usable sourceCommitSha metadata.');
@@ -254,24 +468,32 @@ function main(): number {
       sameRegistryVersion: captureA.metadata.registryVersion === captureB.metadata.registryVersion,
       notes
     },
+    comparabilityLimited: provenanceDifferences.length > 0 || compatibilityDifferences.length > 0,
+    provenanceDifferenceCount: provenanceDifferences.length,
+    compatibilityDifferenceCount: compatibilityDifferences.length,
     summary,
-    semanticDifferenceCount: semantic.length,
-    metadataDifferenceCount: metadataOnly.length,
-    differences
+    semanticDifferenceCount: semanticDifferences.length,
+    differences,
+    provenanceDifferences,
+    compatibilityDifferences
   };
 
   const json = JSON.stringify(report, null, 2);
   if (outPath) {
     assertSafeOutputPath(outPath);
-    writeFileSync(resolve(outPath), json, { encoding: 'utf8', flag: 'wx' });
+    writeFileSync(resolve(outPath), json, { encoding: 'utf8', flag: 'wx', mode: 0o600 });
     console.info(`Compare report written: ${resolve(outPath)}`);
   } else {
     console.log(json);
   }
 
-  console.info(`Semantic differences: ${semantic.length}; metadata differences: ${metadataOnly.length}`);
+  console.info(
+    `Semantic differences: ${semanticDifferences.length}; ` +
+    `provenance differences: ${provenanceDifferences.length}; ` +
+    `compatibility differences: ${compatibilityDifferences.length}`
+  );
   for (const note of notes) console.info(`note: ${note}`);
-  return semantic.length === 0 ? 0 : 1;
+  return semanticDifferences.length === 0 ? 0 : 1;
 }
 
 try {
