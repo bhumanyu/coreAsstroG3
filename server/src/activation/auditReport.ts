@@ -101,9 +101,13 @@ async function dayReport(c:PoolClient,t:AuditTarget,day:string){
 
 /** Offline operator tool only. A single repeatable-read snapshot prevents a
  * settlement between reads from appearing as a false accounting discrepancy. */
-export async function auditReport(pool:Pool,target:AuditTarget,selection:AuditSelection,database:string){
+export async function auditReport(pool:Pool,target:AuditTarget,selection:AuditSelection,database:string,
+  migrationDirectory:URL=new URL('../../migrations/',import.meta.url)){
   if(!isOpaqueId(target.tenant)||!isOpaqueId(target.user)||!database)throw new Error('Invalid audit target');
-  const migrations=await readMigrations();
+  // Tests load this module from server/src/activation; the operator CLI is bundled
+  // into server/dist. The caller supplies the directory relative to its entrypoint.
+  // Never fall back to a partial ledger or skip checksum comparison.
+  const migrations=await readMigrations(migrationDirectory);
   const c=await pool.connect();let destroy=false;
   try{
     await c.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
