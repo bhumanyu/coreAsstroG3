@@ -3,7 +3,8 @@ import type {
   CareerProfessionCandidate,
   CareerProfessionRanking,
   CareerProfessionRankedCandidate,
-  CareerProfessionScoreContribution
+  CareerProfessionScoreContribution,
+  CareerProfessionRankingBlocker
 } from './careerProfessionTypes';
 import { codePointCompare } from './careerProfessionUtils';
 
@@ -32,6 +33,24 @@ function strengthPoints(strength: DomainEvidence['strength']): number {
 function boundedPriority(priority: number): number {
   if (!Number.isFinite(priority)) return 1;
   return Math.max(1, Math.min(3, Math.trunc(priority)));
+}
+
+/** Existing production eligibility contract, also enforced at direct ranking callers.
+ * Checking linked occurrence existence closes the rule-only shortcut; no new
+ * astrological gate, score threshold or D10 requirement is introduced.
+ */
+export function getProfessionRankingBlockers(
+  candidate: CareerProfessionCandidate,
+  evidenceIds: ReadonlySet<string>
+): readonly CareerProfessionRankingBlocker[] {
+  const blockers: CareerProfessionRankingBlocker[] = [];
+  if (candidate.linkageCoverage !== 'FULL') blockers.push('PROFESSION_RANKING_SOURCE_LINKAGE_INCOMPLETE');
+  if (candidate.evidenceResolution !== 'RESOLVED') blockers.push('PROFESSION_RANKING_EVIDENCE_UNRESOLVED');
+  if (candidate.evidenceOccurrenceIds.length === 0 ||
+      candidate.evidenceOccurrenceIds.some(id => !id.trim() || !evidenceIds.has(id))) {
+    blockers.push('PROFESSION_RANKING_EVIDENCE_MISSING');
+  }
+  return Object.freeze(blockers);
 }
 
 function groupCandidates(candidates: readonly CareerProfessionCandidate[]): CandidateGroup[] {
@@ -97,15 +116,17 @@ export function buildCareerProfessionRanking(params: {
     });
   }
   const evidenceById = new Map(domainEvidence.map(item => [item.id, item]));
-  const groups = groupCandidates(candidates);
+  const evidenceIds = new Set(evidenceById.keys());
+  const eligible = candidates.filter(candidate => getProfessionRankingBlockers(candidate, evidenceIds).length === 0);
+  const groups = groupCandidates(eligible);
   if (groups.length === 0) {
-    return Object.freeze({ policyVersion: POLICY_VERSION, status: 'UNAVAILABLE', rankedCandidates: Object.freeze([]), diagnostics: Object.freeze(['NO_PROFESSION_FAMILY_CANDIDATES_AVAILABLE']) });
+    return Object.freeze({ policyVersion: POLICY_VERSION, status: 'UNAVAILABLE', rankedCandidates: Object.freeze([]), diagnostics: Object.freeze([candidates.length ? 'NO_PROFESSION_RANKING_ELIGIBLE_CANDIDATES' : 'NO_PROFESSION_FAMILY_CANDIDATES_AVAILABLE']) });
   }
   const ranked: Array<Omit<CareerProfessionRankedCandidate, 'rank' | 'alternativeExplanation'>> = [];
   let partial = natalPromiseDirection === 'CONDITIONAL';
 
   for (const group of groups) {
-    const groupCandidates = group.candidates;
+    const groupCandidates = [...group.candidates].sort((a, b) => codePointCompare(a.candidateId, b.candidateId));
     const supportIds = uniqueSorted(groupCandidates.map(candidate => candidate.candidateId));
     const linkedSourceIds = uniqueSorted(groupCandidates.flatMap(candidate => candidate.evidence.flatMap(item => [
       ...item.sourceIds,
@@ -176,7 +197,7 @@ export function buildCareerProfessionRanking(params: {
     for (const candidate of groupCandidates) {
       const qualification = candidate.d10Qualification;
       const key = qualification
-        ? [qualification.status, qualification.direction, ...qualification.evidenceOccurrenceIds, 'COUNTER', ...qualification.counterEvidenceOccurrenceIds].join('|')
+        ? JSON.stringify([qualification.status, qualification.direction, uniqueSorted(qualification.evidenceOccurrenceIds), uniqueSorted(qualification.counterEvidenceOccurrenceIds)])
         : 'NO_D10_INPUT';
       if (seenD10QualificationKeys.has(key)) continue;
       seenD10QualificationKeys.add(key);
@@ -186,7 +207,7 @@ export function buildCareerProfessionRanking(params: {
       const direction: CareerProfessionScoreContribution['direction'] = isSupport ? 'SUPPORT'
         : isChallenge ? 'CHALLENGE' : 'NEUTRAL';
       const points = isSupport ? 3 : isChallenge ? -3 : 0;
-      const referenceId = qualification?.evidenceOccurrenceIds[0] ??
+      const referenceId = (qualification ? uniqueSorted(qualification.evidenceOccurrenceIds)[0] : undefined) ??
         (qualification ? `D10_${qualification.status}` : 'D10_NOT_PROVIDED');
       const explanation = isSupport
         ? 'Resolved expression-linked D10 support contributes +3 qualification points; it does not create a D1 promise.'
@@ -299,10 +320,11 @@ export function buildCareerProfessionRanking(params: {
     const rank = previous && previous.score === candidate.score
       ? (rankedCandidatesRankAt(ranked, index - 1))
       : index + 1;
-    const alternativeExplanation = index === 0
-      ? 'Primary-ranked broad profession-family candidate; this is a comparative evidence ranking, not a job-title prediction.'
-      : candidate.score === top.score
-        ? `Tied with ${top.domain}/${top.family}; retain both as equal-ranked alternatives.`
+    const tiedPeer = ranked.find(peer => peer.candidateId !== candidate.candidateId && peer.score === candidate.score);
+    const alternativeExplanation = tiedPeer
+      ? `Tied with ${tiedPeer.domain}/${tiedPeer.family}; retain both as equal-ranked alternatives.`
+      : index === 0
+        ? 'Primary-ranked broad profession-family candidate; this is a comparative evidence ranking, not a job-title prediction.'
         : `Retained as an alternative below ${top.domain}/${top.family} because its weighted evidence score is lower by ${top.score - candidate.score} policy point(s).`;
     return Object.freeze({
       ...candidate,

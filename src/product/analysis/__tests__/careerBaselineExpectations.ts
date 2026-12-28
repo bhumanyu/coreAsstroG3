@@ -139,6 +139,13 @@ export interface CareerBaselineExpectation {
       readonly diagnostics: readonly string[];
       readonly stageCounts: {
         readonly inputExpressions: number;
+        readonly examinedExpressions: number;
+        readonly d10ProcessedCandidates: number;
+        readonly retainedCandidates: number;
+        readonly deduplicatedCandidates: number;
+        readonly uniqueCandidateFamilies: number;
+        readonly promotedCandidates: number;
+        readonly rankedUniqueFamilies: number;
         readonly matchedRules: number;
         readonly generatedCandidates: number;
         readonly d10QualifiedCandidates: number;
@@ -328,8 +335,15 @@ const B04_EMPTY_BASELINE = Object.freeze({
   diagnostics: Object.freeze(['NO_PROFESSION_CANDIDATES_AVAILABLE']),
   stageCounts: Object.freeze({
     inputExpressions: 0,
+    examinedExpressions: 0,
     matchedRules: 0,
     generatedCandidates: 0,
+    d10ProcessedCandidates: 0,
+    retainedCandidates: 0,
+    deduplicatedCandidates: 0,
+    uniqueCandidateFamilies: 0,
+    promotedCandidates: 0,
+    rankedUniqueFamilies: 0,
     d10QualifiedCandidates: 0,
     d10RemovedCandidates: 0,
     rankingEligibleCandidates: 0,
@@ -645,24 +659,28 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
       b02: B02_BASELINE,
       b04: {
         status: 'PARTIAL',
-        diagnostics: Object.freeze(['PROFESSION_RANKING_REJECTED_BY_D1_GATE']),
+        diagnostics: Object.freeze(['PROFESSION_SECTOR_MAPPING_WITHHELD', 'PROFESSION_RANKING_REJECTED_BY_D1_GATE']),
         stageCounts: Object.freeze({
           inputExpressions: 4,
-          matchedRules: 4,
-          generatedCandidates: 4,
-          d10QualifiedCandidates: 4,
+          examinedExpressions: 4,
+          matchedRules: 1,
+          generatedCandidates: 1,
+          d10ProcessedCandidates: 1,
+          retainedCandidates: 1,
+          deduplicatedCandidates: 0,
+          uniqueCandidateFamilies: 1,
+          d10QualifiedCandidates: 0,
           d10RemovedCandidates: 0,
-          rankingEligibleCandidates: 4,
+          rankingEligibleCandidates: 1,
+          promotedCandidates: 0,
+          rankedUniqueFamilies: 0,
           rankedCandidates: 0
         }),
         candidates: Object.freeze([
-          Object.freeze({ domain: 'INSTITUTIONAL', family: 'GOVERNMENT_ADMINISTRATION', d10Status: 'UNAVAILABLE', basis: 'EXPRESSION', ruleId: 'RULE_PROFESSION_ISOLATED' }),
           Object.freeze({ domain: 'RESEARCH', family: 'ANALYTICAL_RESEARCH', d10Status: 'UNAVAILABLE', basis: 'EXPRESSION', ruleId: 'RULE_PROFESSION_RESEARCH' }),
-          Object.freeze({ domain: 'SERVICE', family: 'PUBLIC_SERVICE', d10Status: 'UNAVAILABLE', basis: 'EXPRESSION', ruleId: 'RULE_PROFESSION_CRISIS_MANAGEMENT' }),
-          Object.freeze({ domain: 'SERVICE', family: 'PUBLIC_SERVICE', d10Status: 'UNAVAILABLE', basis: 'EXPRESSION', ruleId: 'RULE_PROFESSION_SERVICE' })
         ]),
-        mappedTypes: Object.freeze(['CRISIS_MANAGEMENT_WORK', 'ISOLATED_WORK_EXPRESSION', 'RESEARCH_WORK', 'SERVICE_WORK']),
-        unresolvedExpressionTypes: Object.freeze([]),
+        mappedTypes: Object.freeze(['RESEARCH_WORK']),
+        unresolvedExpressionTypes: Object.freeze(['CRISIS_MANAGEMENT_WORK', 'ISOLATED_WORK_EXPRESSION', 'SERVICE_WORK']),
         missingInputs: Object.freeze([]),
         ranking: Object.freeze({
           policyVersion: 'B04-PROFESSION-RANKING-v1',
@@ -709,7 +727,7 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
           expressionStatus: 'AVAILABLE', expressionCandidateCount: 4,
           d10Relationship: 'MODIFIES',
           professionStatus: 'PARTIAL', professionD10Status: 'UNAVAILABLE',
-          professionRankingStatus: 'UNAVAILABLE', professionCandidateCount: 4,
+          professionRankingStatus: 'UNAVAILABLE', professionCandidateCount: 1,
           pathwayVerdict: 'NO_MODE_CANDIDATE', pathwayStatus: 'PARTIAL',
           employmentStatus: 'NOT_IDENTIFIED', independentStatus: 'NOT_IDENTIFIED',
           dashaStatus: 'AVAILABLE', dashaCurrentActivation: 'UNKNOWN', dashaCurrentPressure: 'LOW',

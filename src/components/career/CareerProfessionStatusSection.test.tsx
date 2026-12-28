@@ -497,7 +497,7 @@ describe('CareerProfessionStatusSection', () => {
       '1. Input expressions',
       '2. Matched rules',
       '3. Generated candidates',
-      '4. D10-qualified',
+      '4. Candidates retained after D10',
       '5. D10-removed',
       '6. Ranking-eligible',
       '7. Ranked'
@@ -1036,7 +1036,7 @@ describe('CareerProfessionStatusSection', () => {
         rankingEligibleCandidates: 0,
         rankedCandidates: 0
       },
-      'Candidates were generated, but none passed D10 qualification.'
+      'Candidates were generated, but none were retained after D10 processing.'
     ],
     [
       {
@@ -1045,7 +1045,7 @@ describe('CareerProfessionStatusSection', () => {
         rankingEligibleCandidates: 0,
         rankedCandidates: 0
       },
-      'Candidates passed D10, but none met the full evidence-linkage requirement for ranking'
+      'Candidates were retained after D10 processing, but none met the full evidence-linkage requirement for ranking'
     ]
   ])('explains the pipeline stage without changing status for %s', (stageCounts, expectedExplanation) => {
     const profession = {
@@ -1427,3 +1427,24 @@ describe('CareerProfessionStatusSection', () => {
     expect(diagnostics).toHaveTextContent('D10 qualification is partial');
     expect(diagnostics.querySelector('li')).toHaveAttribute('title', 'D10_QUALIFICATION_PARTIAL');
   });
+
+describe('CAREER-FIX-04 truthful stage counts', () => {
+  it('shows retained candidates, actual D10 qualification and global promotion independently', () => {
+    const profession = {
+      ...selectCareerViewModel(createProductAnalysis()).profession,
+      stageCounts: {
+        inputExpressions: 4, examinedExpressions: 4, matchedRules: 1, generatedCandidates: 1,
+        deduplicatedCandidates: 0, d10ProcessedCandidates: 1, retainedCandidates: 1,
+        d10QualifiedCandidates: 0, d10RemovedCandidates: 0, uniqueCandidateFamilies: 1,
+        rankingEligibleCandidates: 1, promotedCandidates: 0, rankedUniqueFamilies: 0, rankedCandidates: 0
+      }
+    };
+    render(<CareerProfessionStatusSection profession={profession} displayMode="TECHNICAL" />);
+    const funnel = screen.getByRole('list', { name: 'Profession analysis stages' });
+    expect(funnel).toHaveTextContent('Candidates processed by D10');
+    expect(funnel).toHaveTextContent('Candidates retained after D101');
+    expect(funnel).toHaveTextContent('D10-qualified0');
+    expect(funnel).toHaveTextContent('Source candidates represented in ranking0');
+    expect(funnel).toHaveTextContent('Unique ranked families0');
+  });
+});
