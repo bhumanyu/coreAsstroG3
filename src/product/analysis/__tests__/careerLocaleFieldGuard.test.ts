@@ -40,13 +40,11 @@ import {
  * field fails parity if EN/HI values differ — there is no separate exclusion
  * list to forget.
  *
- * Path templates normalize every array index to `[]`. The inventory is the
- * union of both approved fixture kinds (STANDARD, MISSING_EVIDENCE); a
- * string field that only materializes under a different fixture still fails
- * this guard until it is classified. Fields absent from both approved
- * fixtures (`warnings`, `qualifications`, `transit.statement`) are outside
- * runtime coverage and require either a new fixture or a type-level schema
- * inventory.
+ * Path templates normalize every array index to `[]`. Runtime fields come
+ * from both approved fixture kinds (STANDARD, MISSING_EVIDENCE); a minimal
+ * optional-contract sample additionally covers invalid diagnostics and
+ * currently-unproduced theme records without claiming those occur in the
+ * authorized charts.
  */
 
 function assertInventory(
@@ -85,6 +83,21 @@ describe('Career fixture-emitted string-field inventory', () => {
       collectStringLeaves(vm, '', careerVmPaths);
       collectStringLeaves(model, '', insightsPaths);
     }
+    collectStringLeaves({
+      natalFoundation: {
+        themes: [{
+          kind: 'PLANETARY_CONDITION_CONTEXT',
+          supportingOccurrenceIds: ['C4-SYNTHETIC-SUPPORT'],
+          challengingOccurrenceIds: ['C4-SYNTHETIC-CHALLENGE'],
+          contextualOccurrenceIds: ['C6-SYNTHETIC-CONTEXT'],
+          correlationIdentityKeys: ['SYNTHETIC-CORRELATION']
+        }],
+        planets: [{
+          assessments: [{ reportedValue: 'COMBUST' }],
+          modifiers: [{ diagnosticCodes: ['SYNTHETIC-DIAGNOSTIC'] }]
+        }]
+      }
+    }, '', careerVmPaths);
   });
 
   it('classifies every emitted CareerViewModel string field', () => {

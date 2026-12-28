@@ -999,12 +999,14 @@ export const resources = {
         },
         natalFoundation: {
           title: 'D1 natal conditions and evidence',
-          coverage: 'Required condition coverage: {{status}} ({{assessed}} / {{required}} assessments across {{planets}} relevant planets).',
+          coverage: 'Required condition coverage: {{status}} ({{assessed}} / {{required}} assessments across {{planets}} structurally relevant planets); {{unknown}} planets have unknown relevance and {{incomplete}} assessments have partial source coverage.',
           applicationNotAssessed: 'Modifier application is not assessed by C11 for these condition records.',
           appliedCount: 'Applied modifiers recorded: {{count}}.',
-          reconciliation: 'Detected: {{detected}} · relevant: {{relevant}} · eligible: {{eligible}} · applied: {{applied}}',
+          reconciliation: 'Detected: {{detected}} · condition relevance: {{relevant}} · eligibility: {{eligible}} · application: {{applied}}',
           empty: 'No relevant D1 condition records are available.',
           noKnownCombustion: 'No known combustion records.',
+          reportedValue: 'Invalid reported value (diagnostic only): {{value}}',
+          relationshipSourceStatus: 'Relationship source status: {{status}}',
           dimension: {
             dignity: 'Dignity',
             combustion: 'Combustion',
@@ -1012,7 +1014,7 @@ export const resources = {
             affliction: 'Affliction',
             pressure: 'Pressure',
             relationships: 'Relationships',
-            mitigation: 'Mitigation'
+            beneficSupport: 'Benefic aspect support'
           },
           state: {
             ASSESSED_POSITIVE: 'Assessed positive',
@@ -3133,6 +3135,13 @@ export const resources = {
         UNAVAILABLE: 'Unavailable',
         INVALID: 'Invalid'
       },
+      careerNatalFoundationSourceCoverage: {
+        COMPLETE: 'Complete source coverage',
+        PARTIAL: 'Partial source coverage',
+        UNAVAILABLE: 'Source unavailable',
+        INVALID: 'Invalid source',
+        NOT_APPLICABLE: 'Not applicable'
+      },
       careerNatalFoundationValue: {
         PRIMARY: 'Primary',
         SUPPORTING: 'Supporting',
@@ -3150,6 +3159,7 @@ export const resources = {
         NOT_COMBUST: 'Not combust',
         COMBUST: 'Combust',
         DEEP_COMBUST: 'Deep combust',
+        NOT_APPLICABLE: 'Not applicable',
         DIRECT: 'Direct',
         RETROGRADE: 'Retrograde',
         STATIONARY: 'Stationary',
@@ -3169,11 +3179,26 @@ export const resources = {
         NOT_ASSESSED: 'Not assessed',
         INVALID: 'Invalid',
         RELEVANT: 'Relevant',
+        RELEVANT_CONDITION: 'Relevant condition',
+        UNASSESSED: 'Unassessed',
         UNRELATED: 'Unrelated',
         ELIGIBLE: 'Eligible',
         INELIGIBLE: 'Ineligible',
         APPLIED: 'Applied',
         NOT_APPLIED: 'Not applied'
+      },
+      careerNatalFoundationSourceStatus: {
+        VALID: 'Valid',
+        MISSING: 'Missing',
+        DANGLING: 'Dangling',
+        CONFLICTING: 'Conflicting',
+        DUPLICATE: 'Duplicate'
+      },
+      careerNatalFoundationTheme: {
+        PROFESSION_GAINS_CONNECTION: 'Profession–gains connection',
+        EMPLOYMENT_GAINS_CONNECTION: 'Employment–gains connection',
+        EIGHTH_HOUSE_COUNTER_INDICATION: 'Eighth-house counter-indication',
+        PLANETARY_CONDITION_CONTEXT: 'Planetary condition context'
       },
       careerActivationState: {
         ACTIVE: 'Active',
@@ -4435,12 +4460,14 @@ export const resources = {
         },
         natalFoundation: {
           title: 'D1 जन्मकुंडली की स्थितियाँ और साक्ष्य',
-          coverage: 'आवश्यक स्थिति कवरेज: {{status}} ({{planets}} प्रासंगिक ग्रहों में {{assessed}} / {{required}} आकलन)।',
+          coverage: 'आवश्यक स्थिति कवरेज: {{status}} ({{planets}} संरचनात्मक रूप से प्रासंगिक ग्रहों में {{assessed}} / {{required}} आकलन); {{unknown}} ग्रहों की प्रासंगिकता अज्ञात है और {{incomplete}} आकलनों का स्रोत कवरेज आंशिक है।',
           applicationNotAssessed: 'इन स्थिति रिकॉर्डों के लिए C11 में संशोधक का अनुप्रयोग आकलित नहीं है।',
           appliedCount: 'दर्ज लागू संशोधक: {{count}}।',
-          reconciliation: 'पता चला: {{detected}} · प्रासंगिक: {{relevant}} · पात्र: {{eligible}} · लागू: {{applied}}',
+          reconciliation: 'पता चला: {{detected}} · स्थिति प्रासंगिकता: {{relevant}} · पात्रता: {{eligible}} · अनुप्रयोग: {{applied}}',
           empty: 'कोई प्रासंगिक D1 स्थिति रिकॉर्ड उपलब्ध नहीं है।',
           noKnownCombustion: 'कोई ज्ञात अस्त रिकॉर्ड नहीं है।',
+          reportedValue: 'अमान्य रिपोर्ट किया गया मान (केवल निदान): {{value}}',
+          relationshipSourceStatus: 'संबंध स्रोत स्थिति: {{status}}',
           dimension: {
             dignity: 'गरिमा',
             combustion: 'अस्त',
@@ -4448,7 +4475,7 @@ export const resources = {
             affliction: 'पीड़ा',
             pressure: 'दबाव',
             relationships: 'संबंध',
-            mitigation: 'शमन'
+            beneficSupport: 'शुभ दृष्टि समर्थन'
           },
           state: {
             ASSESSED_POSITIVE: 'सकारात्मक आकलन',
@@ -6569,6 +6596,13 @@ export const resources = {
         UNAVAILABLE: 'अनुपलब्ध',
         INVALID: 'अमान्य'
       },
+      careerNatalFoundationSourceCoverage: {
+        COMPLETE: 'पूर्ण स्रोत कवरेज',
+        PARTIAL: 'आंशिक स्रोत कवरेज',
+        UNAVAILABLE: 'स्रोत अनुपलब्ध',
+        INVALID: 'अमान्य स्रोत',
+        NOT_APPLICABLE: 'लागू नहीं'
+      },
       careerNatalFoundationValue: {
         PRIMARY: 'मुख्य',
         SUPPORTING: 'सहायक',
@@ -6586,6 +6620,7 @@ export const resources = {
         NOT_COMBUST: 'अस्त नहीं',
         COMBUST: 'अस्त',
         DEEP_COMBUST: 'गहन अस्त',
+        NOT_APPLICABLE: 'लागू नहीं',
         DIRECT: 'मार्गी',
         RETROGRADE: 'वक्री',
         STATIONARY: 'स्थिर',
@@ -6605,11 +6640,26 @@ export const resources = {
         NOT_ASSESSED: 'आकलित नहीं',
         INVALID: 'अमान्य',
         RELEVANT: 'प्रासंगिक',
+        RELEVANT_CONDITION: 'प्रासंगिक स्थिति',
+        UNASSESSED: 'आकलित नहीं',
         UNRELATED: 'असंबंधित',
         ELIGIBLE: 'पात्र',
         INELIGIBLE: 'अपात्र',
         APPLIED: 'लागू',
         NOT_APPLIED: 'लागू नहीं'
+      },
+      careerNatalFoundationSourceStatus: {
+        VALID: 'मान्य',
+        MISSING: 'अनुपस्थित',
+        DANGLING: 'असंबद्ध',
+        CONFLICTING: 'विरोधाभासी',
+        DUPLICATE: 'दोहराया गया'
+      },
+      careerNatalFoundationTheme: {
+        PROFESSION_GAINS_CONNECTION: 'पेशा–लाभ संबंध',
+        EMPLOYMENT_GAINS_CONNECTION: 'रोज़गार–लाभ संबंध',
+        EIGHTH_HOUSE_COUNTER_INDICATION: 'अष्टम भाव का प्रतिकूल संकेत',
+        PLANETARY_CONDITION_CONTEXT: 'ग्रह स्थिति संदर्भ'
       },
       careerActivationState: {
         ACTIVE: 'सक्रिय',
