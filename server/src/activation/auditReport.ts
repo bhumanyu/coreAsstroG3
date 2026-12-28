@@ -101,7 +101,7 @@ async function dayReport(c:PoolClient,t:AuditTarget,day:string){
 
 /** Offline operator tool only. A single repeatable-read snapshot prevents a
  * settlement between reads from appearing as a false accounting discrepancy. */
-export async function auditReport(pool:Pool,target:AuditTarget,selection:AuditSelection,database:string){
+export async function auditReport(pool:Pool,target:AuditTarget,selection:AuditSelection,database:string,requireVerifiedTls=false){
   if(!isOpaqueId(target.tenant)||!isOpaqueId(target.user)||!database)throw new Error('Invalid audit target');
   const migrations=await readMigrations();
   const c=await pool.connect();let destroy=false;
@@ -109,15 +109,19 @@ export async function auditReport(pool:Pool,target:AuditTarget,selection:AuditSe
     await c.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
     const db=await c.query('SELECT current_database() AS name');
     if(db.rows[0]?.name!==database)throw new Error('Unexpected database');
+    if(requireVerifiedTls){
+      const tls=await c.query<{ssl:boolean}>('SELECT ssl FROM pg_stat_ssl WHERE pid=pg_backend_pid()');
+      if(tls.rows[0]?.ssl!==true)throw new Error('Audit TLS required');
+    }
     const ledger=await c.query<{name:string;checksum:string}>('SELECT name, checksum FROM schema_migrations');
     if(ledger.rows.length!==migrations.length||!migrations.every(m=>ledger.rows.some(r=>r.name===m.name&&r.checksum===m.checksum)))
       throw new Error('Migration ledger mismatch');
     const member=await c.query('SELECT 1 FROM tenant_memberships WHERE tenant_id=$1 AND user_id=$2',[target.tenant,target.user]);
     if(member.rowCount!==1)throw new Error('Unknown audit principal');
-    const policy=await c.query('SELECT halted_at IS NOT NULL AS halted FROM ai_governance_policy WHERE singleton=true');
+    const policy=await c.query('SELECT halted_at IS NOT NULL AS halted,fingerprint FROM ai_governance_policy WHERE singleton=true');
     const data=selection.kind==='request'?await requestReport(c,target,selection.id):await dayReport(c,target,selection.day);
     await c.query('COMMIT');
-    return {schemaVersion:'LA-07-v1',policyHalted:policy.rows[0]?.halted??null,...data};
+    return {schemaVersion:'LA-07-v1',policyHalted:policy.rows[0]?.halted??null,policyFingerprint:policy.rows[0]?.fingerprint??null,...data};
   }catch(e){try{await c.query('ROLLBACK');}catch{destroy=true;}throw e;}
   finally{c.release(destroy);}
 }
