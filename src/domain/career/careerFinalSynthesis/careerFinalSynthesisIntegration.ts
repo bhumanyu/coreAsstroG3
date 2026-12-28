@@ -715,6 +715,19 @@ export function buildCareerFinalAnalysis(
   return Object.freeze({
     ...result,
     d10QualificationValidation,
+    ...(d10.assessmentCoverage ? {
+      d10ExpressionAssessmentCoverage: d10.assessmentCoverage,
+      d10QualifiedExpressionIds: Object.freeze(usable
+        ? [...new Set((d10.expressionAssessments ?? [])
+          .filter(row => row.valid && row.qualified && row.scope === 'EXPRESSION_TYPE' &&
+            row.c8Status === 'QUALIFIED' && row.reason === 'ASSESSED' &&
+            input.expression.expressions.some(expression => expression.expressionId === row.expressionId &&
+              row.sourceMechanismIds.length > 0 &&
+              row.sourceMechanismIds.every(id => expression.sourceMechanismCandidateIds?.includes(id))) &&
+            row.factors.length > 0 && row.factors.every(factor => row.links.some(link => link.planet === factor.planet)))
+          .map(row => row.expressionId))].sort()
+        : [])
+    } : {}),
     contradictoryDashaEvidence: dashaContradictory
   });
 }

@@ -1,7 +1,8 @@
-import { isConsumableCareerExpression } from '../careerExpression/careerExpressionSourceIntegrity';
+import { isConsumableCareerExpression, isEstablishingMechanismEvidence } from '../careerExpression/careerExpressionSourceIntegrity';
 import type {
   CareerExpressionAnalysisResult,
   CareerExpressionCandidate,
+  CareerExpressionCanonicalCandidate,
   CareerExpressionType
 } from '../careerExpression/careerExpressionTypes';
 import type {
@@ -32,7 +33,7 @@ import type {
   CareerProfessionD10Qualification
 } from './careerProfessionTypes';
 import type { CareerProfessionRule } from './careerProfessionRules';
-import { resolveCareerD10ModeFromExpressionType } from '../careerD10ModeMapping';
+import { resolveCareerD10ModeFromExpressionType, resolveCareerD10MappingGranularity } from '../careerD10ModeMapping';
 import { buildCareerProfessionRanking, getProfessionRankingBlockers } from './careerProfessionRanking';
 
 import { CAREER_PROFESSION_RULES, WITHHELD_PROFESSION_SECTOR_RULES } from './careerProfessionRules';
@@ -144,7 +145,7 @@ export function buildCareerProfessionAnalysis(
 
   // Apply D10 qualification to existing candidates only
   const d10Inputs = canonicalSortProfessionCandidates(deduplicateProfessionCandidates(candidates));
-  const retainedCandidates = applyD10Qualification(d10Inputs, careerD10CanonicalAnalysis);
+  const retainedCandidates = applyD10Qualification(d10Inputs, careerD10CanonicalAnalysis, examinedExpressions, mechanisms);
 
   // Compute unresolved expression types
   const allExpressionTypes = new Set<CareerExpressionType>();
@@ -868,7 +869,9 @@ function buildEvidence(
  */
 function applyD10Qualification(
   candidates: CareerProfessionCandidate[],
-  careerD10CanonicalAnalysis?: CareerD10CanonicalAnalysis
+  careerD10CanonicalAnalysis: CareerD10CanonicalAnalysis | undefined,
+  expressions: readonly CareerExpressionCandidate[],
+  mechanisms: readonly CareerMechanismCandidate[]
 ): CareerProfessionCandidate[] {
   return candidates.map(candidate => {
     if (!careerD10CanonicalAnalysis) {
@@ -891,12 +894,82 @@ function applyD10Qualification(
         ? item.sourceIds
         : (item.resolvedMechanismIds ?? [])
     ));
+    // Canonical channel: match exact consumed C8 IDs and complete C7 ownership.
+    // Mode-only observations never become ranking bonuses or penalties.
+    if (careerD10CanonicalAnalysis.expressionAssessments !== undefined) {
+      const expressionIds = uniqueProfessionIds(candidate.evidence.filter(item => item.basis === 'EXPRESSION')
+        .flatMap(item => item.sourceIds));
+      const inventory = careerD10CanonicalAnalysis.expressionAssessments;
+      const sourceMatches = (row: NonNullable<CareerD10CanonicalAnalysis['expressionAssessments']>[number]): boolean => {
+        const matches = expressions.filter(expression => expression.expressionId === row.expressionId);
+        if (matches.length !== 1) return false;
+        const source = matches[0];
+        const c8Status = 'qualificationStatus' in source
+          ? (source as CareerExpressionCanonicalCandidate).qualificationStatus : 'CANDIDATE';
+        if (source.expressionType !== row.expressionType || row.c8Status !== c8Status ||
+          source.sourceMechanismIds.length !== row.sourceMechanismIds.length ||
+          !source.sourceMechanismIds.every(id => row.sourceMechanismIds.includes(id))) return false;
+        const mapping = resolveCareerD10ModeFromExpressionType(row.expressionType);
+        if (mapping.status !== 'RESOLVED' || mapping.c10Mode !== row.mode ||
+          row.scope !== resolveCareerD10MappingGranularity(row.expressionType)) return false;
+        return row.links.every(link => {
+          const c8Evidence = source.evidence.find(item => item.evidenceId === link.expressionEvidenceId &&
+            item.sourceMechanismId === link.mechanismId && item.role === 'ESTABLISHING' &&
+            item.sourceEvidenceIds.includes(link.mechanismEvidenceId));
+          const matchingMechanisms = mechanisms.filter(item => item.candidateId === link.mechanismId);
+          if (!c8Evidence || matchingMechanisms.length !== 1) return false;
+          const mechanism = matchingMechanisms[0];
+          return mechanism.evidence.some(item => item.evidenceId === link.mechanismEvidenceId &&
+            isEstablishingMechanismEvidence(mechanism, item) &&
+            item.participantIds.includes(`PLANET:${link.planet}`));
+        });
+      };
+      const rows = inventory.filter(row =>
+        inventory.filter(item => item.expressionId === row.expressionId).length === 1 &&
+        expressionIds.includes(row.expressionId) && candidate.expressionTypes.includes(row.expressionType) &&
+        (row.c8Status === 'CANDIDATE' || row.c8Status === 'QUALIFIED') &&
+        resolveCareerD10ModeFromExpressionType(row.expressionType).status === 'RESOLVED' &&
+        Array.isArray(row.links) && Array.isArray(row.factors) && Array.isArray(row.sourceMechanismIds) &&
+        row.valid && row.sourceMechanismIds.length > 0 &&
+        row.sourceMechanismIds.every(id => candidateMechanismIds.has(id)) &&
+        row.links.length > 0 && row.links.every(link => row.sourceMechanismIds.includes(link.mechanismId)) &&
+        row.sourceMechanismIds.every(id => row.links.some(link => link.mechanismId === id)) &&
+        row.factors.every(factor => row.links.some(link => link.planet === factor.planet)) &&
+        sourceMatches(row));
+      const assessed = rows.filter(row => row.reason === 'ASSESSED' &&
+        row.factors.length > 0 && row.status !== 'UNRESOLVED' && row.status !== 'UNAVAILABLE');
+      const authoritative = assessed.filter(row => row.qualified && row.scope === 'EXPRESSION_TYPE' && row.c8Status === 'QUALIFIED');
+      const complete = expressionIds.length > 0 && expressionIds.every(id =>
+        authoritative.filter(row => row.expressionId === id).length === 1);
+      const supports = authoritative.some(row => row.direction === 'SUPPORT');
+      const challenges = authoritative.some(row => row.direction === 'CHALLENGE');
+      const mixed = authoritative.some(row => row.direction === 'MIXED');
+      const direction = mixed || (supports && challenges) ? 'MIXED' as const
+        : challenges ? 'CHALLENGE' as const : complete && supports ? 'SUPPORT' as const : 'UNDETERMINED' as const;
+      const status = complete && direction === 'SUPPORT' ? 'QUALIFIED' as const
+        : challenges && !supports && !mixed ? 'CONFLICTED' as const
+        : assessed.length > 0 ? 'PARTIAL' as const : 'UNAVAILABLE' as const;
+      return Object.freeze({
+        ...candidate, d10Status: status,
+        d10Qualification: Object.freeze({
+          status, direction,
+          effects: Object.freeze(uniqueProfessionIds(authoritative.map(row => row.effect)) as CareerProfessionD10Qualification['effects']),
+          // Factor IDs are C10 analytical identifiers, not global evidence occurrences.
+          evidenceOccurrenceIds: Object.freeze([]),
+          counterEvidenceOccurrenceIds: Object.freeze([]),
+          rootIdentityKeys: Object.freeze([]),
+          assessmentExpressionIds: Object.freeze(uniqueProfessionIds(assessed.map(row => row.expressionId))),
+          assessmentFactorIds: Object.freeze(uniqueProfessionIds(assessed.flatMap(row => row.factors.map(factor => factor.factId))))
+        })
+      });
+    }
+
     const candidateC10Modes = new Set(candidate.expressionTypes.flatMap(expressionType => {
       const resolution = resolveCareerD10ModeFromExpressionType(expressionType);
       return resolution.status === 'RESOLVED' ? [resolution.c10Mode] : [];
     }));
     const matchedQualifications = careerD10CanonicalAnalysis.expressionQualifications.filter(qualification => {
-      if (qualification.mappingStatus !== 'RESOLVED' || !qualification.expression) return false;
+      if (qualification.mappingStatus !== 'RESOLVED' || !qualification.expression || !qualification.qualified) return false;
       if (!candidateC10Modes.has(qualification.expression.mode)) return false;
       const sourceMechanismIds = qualification.expression.sourceMechanismCandidateIds ?? [];
       // Require complete source ownership, not a single coincidental mechanism overlap.

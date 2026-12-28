@@ -197,6 +197,9 @@ export interface CareerProfessionEvidence {
  * Missing/unavailable D10 is NOT_PROVIDED/UNAVAILABLE, not negative evidence.
  */
 export interface CareerProfessionD10Qualification {
+  /** Canonical analytical references, deliberately not DomainEvidence IDs. */
+  readonly assessmentExpressionIds?: readonly string[];
+  readonly assessmentFactorIds?: readonly string[];
   readonly status: CareerProfessionD10Status;
   readonly direction: 'SUPPORT' | 'CHALLENGE' | 'MIXED' | 'UNDETERMINED';
   readonly effects: readonly ('REINFORCES' | 'QUALIFIES' | 'MODIFIES' | 'WEAKENS' | 'CONFLICTS' | 'PRESERVES' | 'INSUFFICIENT_DATA' | 'UNAVAILABLE')[];

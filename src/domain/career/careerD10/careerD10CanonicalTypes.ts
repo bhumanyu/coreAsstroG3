@@ -18,7 +18,9 @@ import type {
 } from '../careerStructuralReasoning';
 
 import type {
-  Planet
+  Planet,
+  Sign,
+  DignityStatus
 } from '../../../types';
 
 /**
@@ -143,7 +145,85 @@ export interface CareerD10CanonicalAnalysis {
   readonly conflicts: readonly CareerD10Conflict[];
   readonly diagnostics?: readonly CareerD10FactDiagnostic[];
   readonly expressionQualifications: readonly CareerD10ExpressionQualificationCanonical[];
+  /** Undefined means legacy caller; [] means canonical inputs were processed with no expressions. */
+  readonly expressionAssessments?: readonly CareerD10ExpressionAssessment[];
+  readonly assessmentCoverage?: CareerD10AssessmentCoverage;
+  readonly chartFacts?: CareerD10ChartFacts;
+  readonly chartAssessment?: {
+    readonly facts: readonly import('./careerD10QualificationRules').CareerD10CanonicalFact[];
+    readonly evaluatedTiers: readonly import('./careerD10QualificationRules').CareerD10EvidenceTier[];
+  };
   /** Aggregate of explicit canonical root identityKey references from D10 evidence. */
   readonly rootEvidenceIds: readonly string[];
   readonly statement: string;
+}
+
+/** C8 records validated upstream; C10 has no authority to create an expression. */
+export interface CareerD10ExpressionSourceLink {
+  readonly expressionId: string;
+  readonly expressionType: import('../careerExpression/careerExpressionTypes').CareerExpressionType;
+  readonly c8Status: import('../careerExpression/careerExpressionTypes').CareerExpressionQualificationStatus;
+  readonly sourceMechanismIds: readonly string[];
+  readonly links: readonly {
+    readonly planet: Planet;
+    readonly mechanismId: string;
+    readonly expressionEvidenceId: string;
+    readonly mechanismEvidenceId: string;
+  }[];
+  readonly valid: boolean;
+}
+
+export type CareerD10ExpressionAssessmentStatus =
+  | 'SUPPORTED' | 'CHALLENGED' | 'MIXED' | 'NEUTRAL' | 'UNAVAILABLE' | 'UNRESOLVED';
+
+export interface CareerD10ExpressionAssessment extends CareerD10ExpressionSourceLink {
+  readonly mode?: import('../careerTypes').CareerManifestationMode;
+  readonly scope?: C8ToC10MappingGranularity;
+  readonly status: CareerD10ExpressionAssessmentStatus;
+  /** True only for a directional, exact-type assessment of an already qualified C8 expression. */
+  readonly qualified: boolean;
+  readonly direction: CareerD10QualificationDirection;
+  readonly strength: CareerD10QualificationStrength;
+  readonly effect: CareerD10QualificationEffect;
+  readonly coverage: CareerD10DimensionCoverage;
+  readonly factors: readonly import('./careerD10QualificationRules').CareerD10DimensionFact[];
+  readonly reason: 'ASSESSED' | 'C8_NOT_ESTABLISHED' | 'INVALID_SOURCE_LINK' |
+    'NO_NATAL_PROMISE' | 'D10_UNAVAILABLE' | 'UNMAPPED_MODE' | 'NO_LINKED_INDICATOR';
+}
+
+export interface CareerD10AssessmentCoverage {
+  readonly total: number;
+  readonly assessed: number;
+  readonly qualified: number;
+  readonly supported: number;
+  readonly challenged: number;
+  readonly mixed: number;
+  readonly neutral: number;
+  readonly unavailable: number;
+  readonly unresolved: number;
+}
+
+/** Observed chart facts, not additional directional rules. */
+export interface CareerD10ChartFacts {
+  readonly ascendantSign?: Sign;
+  readonly houses: readonly {
+    readonly house: number;
+    readonly sign: Sign;
+    readonly lord: Planet;
+    readonly lordPlacementHouse?: number;
+    readonly lordPlacementSign?: Sign;
+    readonly lordDignity?: DignityStatus;
+    readonly occupants: readonly Planet[];
+  }[];
+  readonly planets: readonly {
+    readonly planet: Planet;
+    readonly house: number;
+    readonly sign: Sign;
+    readonly dignity?: DignityStatus;
+    readonly retrograde: boolean;
+    readonly natalSign?: Sign;
+    readonly natalHouse?: number;
+    readonly isD10Vargottama?: boolean;
+  }[];
+  readonly yogasAvailability: 'NOT_CALCULATED' | 'UNAVAILABLE';
 }

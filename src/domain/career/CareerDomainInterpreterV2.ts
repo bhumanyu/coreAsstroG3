@@ -1,3 +1,4 @@
+import { buildCareerD10ExpressionLinks } from './careerD10ExpressionLinkage';
 import { buildCareerIntegratedInterpretation } from './careerInterpretation/careerIntegratedInterpretation';
 import type { Horoscope, Planet } from '../../types';
 import {
@@ -433,7 +434,8 @@ export function interpretCareerV2(
   const canonicalD10Analysis = buildCareerD10Analysis({
     horoscope,
     natal: canonicalNatalAnalysis,
-    expression: canonicalExpressionAnalysis
+    expression: canonicalExpressionAnalysis,
+    expressionSources: buildCareerD10ExpressionLinks(canonicalC8Result, careerMechanismCandidates)
   });
 
   const canonicalC11Input: CareerFinalSynthesisIntegrationInput = Object.freeze({

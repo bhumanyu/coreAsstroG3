@@ -1,6 +1,7 @@
 import { groupCareerExpressionPresentation } from '../../product/analysis/careerExpressionPresentation';
 import { groupProfessionCandidates } from '../../product/analysis/careerProfessionPresentation';
 import React from 'react';
+import { CareerD10AnalyticalDetails } from './CareerD10AnalyticalDetails';
 import { useTranslation } from 'react-i18next';
 import { enumLabel, type EnumLabelFamily } from '../../i18n/enumLabels';
 import type { CareerInsightsViewModel, CareerInsightFactor, CareerInsightNarrative } from '../../product/analysis/careerInsightsViewModel';
@@ -193,6 +194,7 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
         </div>
         <div className="space-y-2"><h3 className="text-sm font-semibold text-ca-text">{t('insights.direction.d10')}</h3>
           <p className="text-sm text-ca-text-muted">{t('insights.direction.d10Relationship', { value: label('divisionalRelationship', model.d10.relationship) })}</p>
+          {model.d10.analyticalQualification && <CareerD10AnalyticalDetails qualification={model.d10.analyticalQualification} />}
           {model.d10.statement && <p className="text-sm text-ca-text-muted">{narrativeText(model.d10.statement)}</p>}
         </div>
         <div className="space-y-2"><h3 className="text-sm font-semibold text-ca-text">{t('insights.direction.professions')}</h3>

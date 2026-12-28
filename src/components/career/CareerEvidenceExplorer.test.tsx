@@ -109,6 +109,8 @@ describe('Career evidence explorer helpers', () => {
     expect(deriveEvidenceStage('C9_DASHA')).toBe('C9');
     expect(deriveEvidenceStage('CAREER_C9_DASHA_RESULT')).toBe('C9');
     expect(deriveEvidenceStage('C10_D10')).toBe('C10');
+    expect(deriveEvidenceStage('D10')).toBe('C10');
+    expect(deriveEvidenceStage('D10_OTHER')).toBe('OTHER');
     expect(deriveEvidenceStage('C10_D10_NATAL_PROMISE_CHECK')).toBe('C10');
     expect(deriveEvidenceStage('C11')).toBe('C11');
     expect(deriveEvidenceStage('B01-AXIS-PROJECTION-v1')).toBe('B01');

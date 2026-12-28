@@ -1,4 +1,5 @@
 import React from 'react';
+import { CareerD10AnalyticalDetails } from './CareerD10AnalyticalDetails';
 import type { CareerD10ViewModel } from '../../product/analysis/careerViewModel';
 import { getD10RelationshipBadgeClass } from './careerFormat';
 import { Layers, CheckCircle2, AlertCircle, ArrowRight } from 'lucide-react';
@@ -39,6 +40,8 @@ export const CareerD10Section: React.FC<CareerD10SectionProps> = ({ d10, onOpenD
           </span>
         </div>
       </div>
+
+      {d10.analyticalQualification && <CareerD10AnalyticalDetails qualification={d10.analyticalQualification} />}
 
       {isAvailable ? (
         <div className="space-y-3">
