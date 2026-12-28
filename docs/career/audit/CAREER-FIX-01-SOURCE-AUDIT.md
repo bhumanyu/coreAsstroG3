@@ -183,7 +183,7 @@ Existing documents: `docs/career/phase2/P2-07A-QUALIFICATION.md`, `P2-07D-MECHAN
 
 ## 6. Reproduction / private baseline and manual owner checks
 
-Use a clean working tree. New test file `src/product/analysis/__tests__/careerFix01Baseline.test.ts` invokes actual service, existing fixture inputs and as-of dates, no AI provider, and tests C11 propagation, row-scoped counts, repeated determinism and unresolved hierarchy policy. It intentionally does not assert captured bad labels, suspicious sector mappings or particular profession counts as future correct goldens.
+Use a clean working tree. `src/product/analysis/__tests__/careerFix01Baseline.test.ts` invokes actual service, existing fixture inputs and as-of dates, no AI provider, and tests C11 propagation, row-scoped counts, repeated determinism and unresolved hierarchy policy. It intentionally does not assert captured bad labels, suspicious sector mappings or particular profession counts as future correct goldens. Review hardening (see §8) added a third existing fixture (`VAISHALI_BIRTH_DETAILS`, same instant as `CANONICAL_BIRTH_DETAILS` — identical Career output, retained because it exercises the C8-candidate/B04-candidate path that the first two fixtures do not), a versioned expectation registry, selector-level parity assertions, Dasha availability/parity preconditions, semantic-identity/C11 reference integrity checks and a local-only capture differ.
 
 Windows PowerShell, from the repository root:
 
@@ -198,6 +198,9 @@ npm.cmd --version
 # npm.cmd ci
 npm.cmd run lint
 npx.cmd --no-install vitest run --config vitest.standard.config.ts src/product/analysis/__tests__/careerFix01Baseline.test.ts
+# The registry file is imported by the test; tsc covers it via npm run lint.
+# Baseline registry regeneration (only when an approved change requires new verified values):
+# run the focused test above, record actual outputs into careerBaselineExpectations.ts under a NEW registryVersion, never invent values.
 npx.cmd --no-install vitest run --config vitest.standard.config.ts src/domain/career src/domain/reasoning/dashaHierarchy.test.ts src/product/analysis/__tests__/careerInsightsCanonicalProducerIntegration.test.tsx src/product/analysis/__tests__/careerConfidenceAndStates.test.ts src/product/analysis/careerInsightsViewModel.test.ts src/components/career src/pages/__tests__/CareerPage.test.tsx src/ai/context/careerIntelligenceProjection.test.ts src/ai/context/careerIntegratedInterpretationProjection.test.ts src/features/chart-export/chartExportMapper.test.ts
 npm.cmd test
 npm.cmd run build
@@ -219,7 +222,16 @@ try {
 }
 ```
 
-Report structure: `domain` is actual DomainInterpretation (including conclusionData, evidence, C11, internalArtifacts, B-series, continuity, P4, natal and Dasha); `productCareer`, `confidenceMetadata`, `view`, `insights`, `report` reflect actual selectors; `counts` is observational. Data is JSON-serializable diagnostic material, not restoration of in-memory Sets or Maps, not an export format and not a trusted snapshot. Failure to produce canonical C11 is a blocker, not a passing empty result. If an authority assertion fails after capture, retained report is for diagnosis only.
+Report structure (schema `CAREER-FIX-01-diagnostic-v2`): `registryVersion` and `sourceCommitSha` record the actual `git rev-parse HEAD` of the producing checkout; `domain` is actual DomainInterpretation (including conclusionData, evidence, C11, internalArtifacts, B-series, continuity, P4, natal and Dasha); `productCareer`, `confidenceMetadata`, `view`, `insights`, `report` reflect actual selectors; `counts` is observational. Data is JSON-serializable diagnostic material, not restoration of in-memory Sets or Maps, not an export format and not a trusted snapshot. Failure to produce canonical C11 is a blocker, not a passing empty result. If an authority assertion fails after capture, retained report is for diagnosis only.
+
+### Local-only capture comparison (dev utility, no dependencies)
+
+`scripts/career/compare-baseline-captures.ts` diffs two private captures field-by-field across C8, C9, C10, C11, B01/B02/B04/B05/B06, evidence and the Insights/Detailed/Technical projections, grouping differences by producer section and flagging metadata mismatches (source commit SHA, as-of, registry version). It writes only under `artifacts/` (gitignored) or outside the repository; reports to stdout by default. Node >= 22.6 type stripping is used — no new dependencies, no production code path touched.
+
+```powershell
+node --experimental-strip-types scripts/career/compare-baseline-captures.ts <captureA.json> <captureB.json> --out artifacts/career-baseline/compare-report.json
+# exit 0 = no semantic differences; exit 1 = semantic differences; exit 2 = usage/IO error
+```
 
 ### Baseline comparison worksheet (fill locally, do not commit personal data)
 
@@ -241,3 +253,29 @@ Then `npm.cmd run dev`, open Career in browser. Use original fixture locally and
 Recommended dependency order stays 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 → 10 → 11. B04 counter clarification can precede D10 methodology but do not claim actual D10 fixes until 05. CF-05 and CF-09 contract work should inform 02–08 so new DTOs distinguish scope/counts, then consolidate in 09. C8 must settle qualification authority before C11 confidence or B04 gate changes. Hierarchy 06 precedes outcome/event 08; B05 natal method must remain separate from B02 outcome. First safe fixes are projection/seam corrections, not loosening constraints. Each future PR starts from latest merged main, includes source-specific fixtures and an explicit compatibility review.
 
 Merge gate: source audit documented; test-only code and no runtime changes; owner run focused and full suite + lint/build and private baseline comparison; resolve failures or record blockers accurately. Confirm branch diff and no private artifacts. No new methodology accepted and no findings marked fixed except audit/diagnostic delivery. All test execution, build, UI/PDF re-render, exact reference output reconciliation and owner approvals remain pending. Rollback: revert this PR; no runtime schema/hash/DB migration involved.
+
+## 8. Review hardening delivered in this PR (CAREER-FIX-01 baseline contract)
+
+The characterization baseline was strengthened after review so it can anchor CAREER-FIX-02..11. All changes are test/audit infrastructure only; no production engine, VM, DTO, dependency or private-data change.
+
+| Item | Delivered |
+|---|---|
+| P1-01 versioned registry | `src/product/analysis/__tests__/careerBaselineExpectations.ts` — keyed by fixture ID + `CAREER_BASELINE_REGISTRY_VERSION` (`career-fix-01-baseline-v1`). Separates `producers` (architectural availability: which canonical artifacts each fixture must emit, including the B04 typed-failure XOR channel) from `baseline` (intentionally changeable C8/C9/C10/C11/B-series semantic projections, occurrence counts and selector spot values). Every recorded value was produced by executing the real `ProductAnalysisService.analyzeRun` locally on this machine (Node v22.20.0, vitest 4.1.11) — no invented numbers. Intentional semantic changes require a new registry version with an audit note. |
+| P1-02 vacuous coverage removed | `if (result.c8)`/`if (profession)` guards replaced by fixture-declared producer expectations asserted for every run. B04 result-vs-`professionAnalysisFailure` is asserted as a strict XOR on every fixture, plus a dedicated typed-failure case test. Producer-absent behavior is covered by the fail-closed `characterize` guard test (missing C11/artifacts throws `CAREER-FIX-01 baseline blocked`) and a registry-miss rejection test. No repository fixture currently produces a missing C8/C9/C10 artifact or a B04 engine failure through `analyzeRun`; that gap is documented here rather than simulated with mocks. |
+| P1-03 local-only differ | `scripts/career/compare-baseline-captures.ts` — zero-dependency Node script (`node --experimental-strip-types`, Node >= 22.6) diffing two private captures field-by-field across C8/C9/C10/C11/B-series/evidence/presentation with per-section summaries and metadata comparison (source commit SHA, as-of, registry version). `--out` refuses paths inside the repo unless under gitignored `artifacts/`; default output is stdout. Private captures remain outside Git (test writes to OS temp only). |
+| P2-01 semantic identity + C11 integrity | Asserts every canonical occurrence resolves a non-null semantic identity (sentinel never leaks), `validateDomainEvidenceRootLinks` is valid, every `c11.evidenceIds` entry resolves in the `identityKey` namespace via `tryResolveC11SemanticIdentity` (occurrence IDs cannot satisfy C11 references), `validateC11References` reports valid with empty `requiredMissing`, and stored `c11ValidationStatus`/`evidenceContinuityReport` agree. |
+| P2-02 selector parity | Insights/Detailed/Technical assertions mapped to actual VM fields: outlook provenance and natal-vs-C11 separation, factor gating (every rendered factor traces to a view evidence occurrence, eligibility/neutralCopy contracts, suppression diagnostic reasons), narrowed expression/d10/profession/pathways/dasha/transit/axes/eventTimeline projections, report outlook/promise/development/periods/factors/events/limitations parity including `professionStatus === ranking.status` and deterministic `messageKey` lists, and Technical conclusion counts recomputed over explorer rows plus qualifications passthrough. |
+| P2-03 Dasha preconditions | Before any evidence-reference check: exactly one C9 result per MD/AD/PD with unique levels, exactly three unique product periods, bidirectional parity of planet/effect/direction/periodId (with the documented `PRIMARY_DRIVER -> PRIMARY` role mapping), C11-embedded hierarchy parity per level, and exact period-evidence set equality (C9 aggregate occurrence + that level's hierarchy rule rows, both directions). |
+| P2-04 determinism | Repeatability now compares the full stable projection: `analysis` (minus nothing volatile — `analysisId` is deterministic from birth+asOf), canonical evidence, C11, C8/C9/C10 artifacts, all B-series domain results, product `career`, `view`, `insights`, `report` and `counts`. No volatile fields were found; documented exclusions remain limited to service envelopes, wall-clock/request IDs and disabled AI payloads. |
+| Fixtures | Three existing repository fixtures: `existing-chart-a` (Bokaro), `existing-chart-b` (Varun), `existing-chart-c` (Vaishali — added because it is the only fixture exercising C8 candidates (4× CANDIDATE), B04 candidates (4, all D10 UNAVAILABLE), `productStatus: PARTIAL` and the `C11_DUPLICATE_EXPRESSION_MODE` warning). `CANONICAL_BIRTH_DETAILS` produces byte-identical Career output to Vaishali and was not duplicated. |
+
+### Contracts intentionally NOT asserted (unrepresentable in current VMs — documented, not extended)
+
+- **CF-02 hierarchy reason transport:** C9 `resolutionStatus`/`diagnosticCodes` (e.g., `DASHA_HIERARCHY_COMBINATION_NOT_ASSESSED`) are not carried into product `activation.dasha.periods` or `view.dasha`; the report exposes only `hierarchyStatus` = legacy `currentActivation` vocabulary. The baseline pins the canonical values and the product/view parity that does exist; transporting the precise reason is CAREER-FIX-06 scope.
+- **CF-01 modifier/condition presentation:** `view.qualifications` is a pure passthrough of `career.qualifications`, which the current DTO leaves empty because no verified participant/modifier linkage exists. Parity is asserted; emptiness is not treated as correctness.
+- **CF-12 punctuation-only explanations:** `counts.punctuationOnlyEvidenceIds` remains diagnostic-only inside `characterize`/capture output — deliberately not pinned as a golden.
+- **B04 candidate IDs / C8 expression IDs:** registry stores semantic fields (domain/family/d10Status/basis/ruleId; expressionType/qualificationStatus); the giant occurrence-scoped IDs are still asserted via product↔domain↔view equality invariants, not frozen as goldens.
+
+### Verification status of this hardening
+
+Executed locally by the implementer on this branch: `npx vitest run --config vitest.standard.config.ts src/product/analysis/__tests__/careerFix01Baseline.test.ts` → 10 passed, 1 skipped (private capture), ~10s; `tsc --noEmit` clean; capture-differ smoke-tested against synthetic local captures (exit 1 on injected semantic diffs, correct section grouping). Full `npm test`, `npm run build` and owner UI/PDF verification remain pending per the merge gate. PR stays in draft until owner validation completes.
