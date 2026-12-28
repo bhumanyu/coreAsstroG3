@@ -10,7 +10,7 @@ async function main(){
     throw new Error('Verified database TLS required');
   const pool=createDatabasePool(config);
   try{
-    const report=await auditReport(pool,{tenant:env.COREASTRO_AUDIT_TENANT_ID??'',user:env.COREASTRO_AUDIT_USER_ID??''},selection,env.COREASTRO_AUDIT_DATABASE_NAME??'',new URL('../migrations/',import.meta.url));
+    const report=await auditReport(pool,{tenant:env.COREASTRO_AUDIT_TENANT_ID??'',user:env.COREASTRO_AUDIT_USER_ID??''},selection,env.COREASTRO_AUDIT_DATABASE_NAME??'');
     console.log(JSON.stringify(report));
     if(!['VERIFIED','RECONCILED'].includes(report.status)||report.policyHalted!==false)process.exitCode=2;
   }finally{await pool.end();}
