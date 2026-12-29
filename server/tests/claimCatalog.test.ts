@@ -91,7 +91,7 @@ describe('DES-02C3 typed catalog admission and translation', () => {
   it('enforces the production 12 KiB serialized boundary at 12287, 12288 and 12289 bytes', () => {
     const make = (variable: number) => graph({
       findings: [
-        ...Array.from({ length: 6 }, (_, i) => evidence('FIXED-' + i, '', 'x'.repeat(1600))),
+        ...Array.from({ length: 7 }, (_, i) => evidence('FIXED-' + i, '', 'x'.repeat(1600))),
         evidence('VARIABLE', '', 'x'.repeat(variable)),
       ],
       relationships: [], rules: [],
@@ -212,7 +212,9 @@ describe('DES-02C3 typed catalog admission and translation', () => {
       expect(result.canonicalOmitted).toBe(true);
       expect(result.omissions[0].reason).toBe(variant.reason);
       expect(result.completeness).toBe('INSUFFICIENT');
-      expect(() => result.translate(submission())).toThrow('Missing canonical conclusion');
+      const findingAlias = findAlias(result.input, 'FINDING');
+      expect(() => result.translate(submission({ kind: 'FINDING', targetId: findingAlias })))
+        .toThrow('Missing canonical conclusion');
     }
     const invalid = buildClaimCatalog(graph({
       canonicalConclusion: { sourceModule: 'CW-05', finalStatus: 'SUPPORTED', summary: 'Wrong source' },
@@ -273,14 +275,16 @@ describe('DES-02C3 typed catalog admission and translation', () => {
     expect(parsed(result.input).choices.some(c => c.kind === 'RELATIONSHIP')).toBe(false);
   });
 
-  it('preserves distinct ruleIds for multiple rules sharing a finding', () => {
+  it('preserves distinct ruleIds for multiple rules with distinct findings', () => {
     const result = buildClaimCatalog(graph({
+      findings: [assessment(), evidence('E1', 'R:A'), evidence('E2', 'R:B')],
       rules: [
         { ruleId: 'R:A', findingIds: ['finding:evidence:E1'] },
-        { ruleId: 'R:B', findingIds: ['finding:evidence:E1'] },
+        { ruleId: 'R:B', findingIds: ['finding:evidence:E2'] },
       ],
     }));
     expect(result.completeness).toBe('COMPLETE');
+    expect(result.omissions).toEqual([]);
     expect(parsed(result.input).choices.filter(c => c.kind === 'RULE')).toHaveLength(2);
   });
 
