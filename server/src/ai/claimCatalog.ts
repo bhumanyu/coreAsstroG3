@@ -25,6 +25,9 @@ export interface BuildClaimCatalogOptions {
   readonly capacity?: Partial<ClaimCatalogCapacity>;
   readonly submissionDependencies?: readonly CatalogSubmissionDependency[];
   readonly activeConditions?: readonly string[];
+  /** Explicitly disables *additional* category-aware metadata checks when absent.
+   * Adapter-defined REQUIRED graph edges remain enforced in every mode. */
+  readonly missingMetadataPolicy?: 'DISABLE_ADDITIONAL_CHECKS' | 'REJECT';
 }
 
 const canonicalRequired: ReadonlySet<AiTask> = new Set<AiTask>([
@@ -147,12 +150,16 @@ export function buildClaimCatalog(context: ExplanationContext, options: BuildCla
   ];
   // Extra conditional/optional dependencies must be explicit; the graph
   // carries no condition metadata. Never infer a transitive closure.
+  const missingMetadata = options.submissionDependencies === undefined;
+  const missingMetadataPolicy = options.missingMetadataPolicy ?? 'DISABLE_ADDITIONAL_CHECKS';
   const dependencies = [...graphDependencies, ...(options.submissionDependencies ?? [])];
   const activeConditions = new Set(options.activeConditions ?? []);
   return {
     input, size: choices.length, bytes,
     omitted: omissions.length, omissions, canonicalOmitted, completeness,
     translate(submission: Ai02ClaimSubmission): Ai02ClaimSubmission {
+      if (missingMetadata && missingMetadataPolicy === 'REJECT')
+        throw new Error('Missing submission dependency metadata');
       if (!submission.claims.length || submission.claims.length > capacity.maxSelectedClaims)
         throw new Error('Invalid selection');
       if (requiredCanonical && !canonicalAlias || canonicalOmitted ||
