@@ -1,8 +1,9 @@
-import { DignityStatus, Planet, Sign, ShadbalaAggregationStatus, type PlanetaryStrength, PlanetStateCondition, ShadbalaComponent, StrengthComponentStatus } from '../../../types';
+import { DignityStatus, Planet, Sign, ShadbalaAggregationStatus, type PlanetaryStrength, PlanetStateCondition } from '../../../types';
 import type { Factor, PlanetFactorKind, PlanetStrengthDiagnostic, PlanetStrengthFactor, PlanetStrengthProvenance, PlanetStrengthQualificationInput, PlanetStrengthQualificationResult } from './planetStrengthQualificationTypes';
 import type { PlanetaryInfluenceTrace } from '../../../engine/planetaryInfluence/planetaryInfluenceTrace';
 import type { PlanetLordship } from '../../../engine/houseLordship/houseLordship';
 import { RAHU_DIGNITY_CONVENTION, JUPITER_COMBUSTION_SOURCE_RULE } from './planetStrengthQualificationRules';
+import { hasApplicableShadbala, isStrengthAggregationValid, validatePlanetaryContext } from './planetStrengthSourceValidation';
 import { immutableCopy, planetSource } from './planetStrengthQualificationProvenance';
 
 export function qualifyPlanetStrength(input: PlanetStrengthQualificationInput): PlanetStrengthQualificationResult {
@@ -69,27 +70,10 @@ export function qualifyPlanetStrengthWithTrace(input: PlanetStrengthQualificatio
   const combustionDetected = combustion.value?.category === 'COMBUST' || combustion.value?.category === 'DEEP_COMBUST'
     ? 'DETECTED' : combustion.value?.category === 'NOT_COMBUST' ? 'NOT_DETECTED'
     : combustion.value?.category === 'NOT_APPLICABLE' ? 'NOT_APPLICABLE' : 'NOT_ASSESSED';
-  const finite = (value: unknown) => typeof value === 'number' && Number.isFinite(value);
   const strength: PlanetaryStrength | undefined = horoscope.planetaryStrength?.planets?.[planet];
-  const aggregation = strength?.shadbala;
-  const strengthIdentity = !strength || (strength.planet === planet && matches(aggregation?.planet) &&
-    (!Array.isArray(strength.evidence) || strength.evidence.every(e => e && matches(e.planet))));
-  const validComponents = (components: unknown) => Array.isArray(components) && components.every(c =>
-    c && Object.values(ShadbalaComponent).includes(c.component) && Object.values(StrengthComponentStatus).includes(c.status) &&
-    [c.value, c.shastiamsaValue, c.rupaValue].every(n => n === undefined || finite(n)));
-  const validStrength = !strength || (!!aggregation &&
-    Object.values(ShadbalaAggregationStatus).includes(aggregation.status) &&
-    validComponents(strength.components) && Array.isArray(strength.evidence) &&
-    strength.evidence.every(e => e && typeof e.ruleId === 'string' && e.ruleId.length > 0) &&
-    (aggregation.components === undefined || validComponents(aggregation.components)) &&
-    [aggregation.totalRupa, aggregation.totalShastiamsa, aggregation.minimumRequiredRupa,
-      aggregation.ratioToMinimum, aggregation.percentageOfMinimum].every(n => n === undefined || finite(n)) &&
-    (aggregation.meetsMinimum === undefined || typeof aggregation.meetsMinimum === 'boolean') &&
-    (aggregation.missingComponents === undefined || (Array.isArray(aggregation.missingComponents) &&
-      aggregation.missingComponents.every(c => typeof c === 'string'))) &&
-    (aggregation.status !== ShadbalaAggregationStatus.COMPLETE ||
-      (finite(aggregation.totalRupa) && finite(aggregation.totalShastiamsa) &&
-       typeof aggregation.meetsMinimum === 'boolean' && !aggregation.missingComponents?.length)));
+  const strengthIdentity = !strength || (strength.planet === planet && matches(strength.shadbala?.planet) &&
+    (!Array.isArray(strength.evidence) || strength.evidence.every(e => e && e.planet === planet)));
+  const validStrength = !strength || isStrengthAggregationValid(strength);
   const shadbala = add('SHADBALA', `horoscope.planetaryStrength.planets[${planet}]`, strength,
     strengthIdentity, validStrength,
     strength?.shadbala?.status !== ShadbalaAggregationStatus.COMPLETE);
@@ -136,23 +120,17 @@ export function qualifyPlanetStrengthWithTrace(input: PlanetStrengthQualificatio
     (!dispositorDignity || Object.values(DignityStatus).includes(dispositorDignity.status)) &&
     (!dispositorCondition || Object.values(PlanetStateCondition).includes(dispositorCondition)),
     !dispositorDignity || !dispositorCondition);
-  const traceMatches = !trace || trace.planet === planet;
-  const env = traceMatches ? trace?.environmentalInfluence : undefined;
-  const aspectRows = env ? [...env.beneficAspectSources, ...env.maleficAspectSources, ...env.mixedAspectSources, ...env.unassessedAspectSources] : undefined;
-  const aspectStatus = traceMatches ? trace?.evidenceAvailability.factors.aspectSources.status : undefined;
+  const traceState = trace ? validatePlanetaryContext(planet, horoscope, trace) : undefined;
+  const env = trace?.environmentalInfluence;
+  const aspectRows = traceState?.aspects === 'AVAILABLE' && env
+    ? [...env.beneficAspectSources, ...env.maleficAspectSources, ...env.mixedAspectSources, ...env.unassessedAspectSources] : undefined;
   const aspects = add('ASPECTS', `C6.planetaryInfluenceTrace[${planet}].environmentalInfluence.aspectSources`,
-    aspectStatus === 'UNAVAILABLE' ? undefined : aspectRows, traceMatches &&
-    (!aspectRows || aspectRows.every(row => row.targetPlanet === planet && Object.values(Planet).includes(row.sourcePlanet))),
-    true, aspectStatus === 'PARTIAL');
-  const coLocationStatus = traceMatches ? trace?.evidenceAvailability.factors.coLocationByHouseSign.status : undefined;
-  const relationshipStatus = traceMatches ? trace?.evidenceAvailability.factors.relationships.status : undefined;
-  const conjunctionRows = traceMatches ? trace?.structuralRelationships.relationshipEvidence.filter(row => row.relationship === 'CONJUNCTION') : undefined;
+    aspectRows, !trace || trace.planet === planet, traceState?.aspects !== 'INVALID_SOURCE');
   const conjunctions = add('CONJUNCTIONS', `C6.planetaryInfluenceTrace[${planet}].relationships`,
-    env && conjunctionRows && (coLocationStatus !== 'UNAVAILABLE' || relationshipStatus !== 'UNAVAILABLE') ?
-      { coLocatedPlanets: env.coLocatedPlanets, relationships: conjunctionRows } : undefined,
-    traceMatches && (!conjunctionRows || conjunctionRows.every(row => row.planets.includes(planet))) &&
-      (!env || env.coLocatedPlanets.every(row => row.planet !== planet && Object.values(Planet).includes(row.planet))),
-    true, coLocationStatus !== 'AVAILABLE' || relationshipStatus !== 'AVAILABLE');
+    traceState?.conjunctions === 'AVAILABLE' && env ? {
+      coLocatedPlanets: env.coLocatedPlanets,
+      relationships: trace!.structuralRelationships.relationshipEvidence.filter(row => row.relationship === 'CONJUNCTION')
+    } : undefined, !trace || trace.planet === planet, traceState?.conjunctions !== 'INVALID_SOURCE');
   // Missing contextual sources are not assessed, not negative evidence.
   const notAssessed = <T>(factor: Factor<T>): Factor<T> => factor.status === 'UNAVAILABLE' ? { status: 'NOT_ASSESSED' } : factor;
   for (const factor of factors) {
@@ -160,9 +138,21 @@ export function qualifyPlanetStrengthWithTrace(input: PlanetStrengthQualificatio
       factors[factors.indexOf(factor)] = { ...factor, status: 'NOT_ASSESSED' };
     }
   }
-  const coverage = factors.some(f => f.status === 'INVALID_SOURCE') ? 'INVALID_SOURCE'
-    : factors.every(f => f.status === 'AVAILABLE') ? 'FULL'
-    : factors.some(f => f.status === 'AVAILABLE' || f.status === 'PARTIAL') ? 'PARTIAL' : 'UNAVAILABLE';
+  const coreKinds: PlanetFactorKind[] = ['DIGNITY', 'COMBUSTION', 'PLACEMENT', 'LORDSHIP',
+    ...(hasApplicableShadbala(planet) ? ['SHADBALA' as const] : [])];
+  const contextualKinds: PlanetFactorKind[] = ['CAREER_RELEVANCE', 'DISPOSITOR', 'ASPECTS', 'CONJUNCTIONS'];
+  const axis = (kinds: readonly PlanetFactorKind[]): PlanetStrengthQualificationResult['coverage']['core'] => {
+    const rows = factors.filter(f => kinds.includes(f.kind));
+    return rows.some(f => f.status === 'INVALID_SOURCE') ? 'INVALID_SOURCE'
+      : rows.every(f => f.status === 'AVAILABLE') ? 'FULL'
+      : rows.some(f => f.status === 'AVAILABLE' || f.status === 'PARTIAL') ? 'PARTIAL' : 'UNAVAILABLE';
+  };
+  const coverage: PlanetStrengthQualificationResult['coverage'] = {
+    core: axis(coreKinds), contextual: axis(contextualKinds),
+    provenance: factors.some(f => f.status === 'INVALID_SOURCE') ? 'INVALID_SOURCE'
+      : traceState && (traceState.aspects === 'INCOMPLETE' || traceState.conjunctions === 'INCOMPLETE') ? 'PARTIAL'
+      : provenance.length ? 'FULL' : 'UNAVAILABLE'
+  };
   return immutableCopy({ planet, dignity, combustion, combustionDetected, combustionCareerEffect: 'NOT_ASSESSED', shadbala, placement, lordship, careerRelevance: careerRelevanceFactor,
     dispositor: notAssessed(dispositor), aspects: notAssessed(aspects), conjunctions: notAssessed(conjunctions), factors,
     qualification: 'NOT_ASSESSED', coverage, provenance, diagnostics } satisfies PlanetStrengthQualificationResult);

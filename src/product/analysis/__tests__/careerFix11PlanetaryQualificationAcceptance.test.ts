@@ -1,6 +1,10 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { projectPlanetaryQualification } from '../../../domain/career/planetaryQualification/planetStrengthQualificationIntegration';
 import { qualifyPlanetStrengthWithTrace } from '../../../domain/career/planetaryQualification/planetStrengthQualification';
+import { buildLifeAnalysisViewModel } from '../../life-analysis/lifeAnalysisMapper';
+import type { LifeAnalysisCareerDetailViewModel } from '../../life-analysis/lifeAnalysisTypes';
+import { mapEvidenceItems, mapProductAnalysis } from '../productAnalysisMapper';
+import type { CareerProductAnalysis } from '../productAnalysisTypes';
 import type { CareerConclusionData } from '../../../domain/career/careerTypes';
 import { Planet } from '../../../types';
 import { BOKARO_BIRTH_DETAILS } from '../../../test/fixtures/canonicalChart';
@@ -60,13 +64,112 @@ describe('FIX-11E production planetary source projection', () => {
     expect(rejected.aspects.status).toBe('INVALID_SOURCE');
     expect(rejected.conjunctions.status).toBe('INVALID_SOURCE');
     expect(rejected.shadbala).toEqual(jupiter.qualification.shadbala);
-    expect(jupiter.qualification.aspects.value?.every(row => row.targetPlanet === Planet.JUPITER)).toBe(true);
+    if (jupiter.qualification.aspects.status === 'AVAILABLE') {
+      expect(jupiter.qualification.aspects.value?.every(row => row.targetPlanet === Planet.JUPITER)).toBe(true);
+    } else {
+      expect(jupiter.qualification.aspects.value).toBeUndefined();
+    }
     const missing = projectPlanetaryQualification(Planet.JUPITER, horoscope, {
       ...artifacts.natal, condition: artifacts.natal.condition.filter(row => row.planet !== Planet.JUPITER)
     }, foundation, c11);
     expect(missing.combustionLink.status).toBe('NOT_ASSESSED');
     expect(missing.qualification.combustionDetected).toBe('DETECTED');
     expect(missing.qualification.aspects.status).toBe('NOT_ASSESSED');
+  });
+
+  it('preserves canonical combustion detection on every failed C6 linkage', () => {
+    const career = run.snapshot.pipelineState!.career!.conclusionData! as CareerConclusionData;
+    const natal = career.internalArtifacts!.natal;
+    const foundation = career.natalFoundation!;
+    const c11 = career.canonicalCareerFinalSynthesis!;
+    const planet = Planet.JUPITER;
+    const condition = natal.condition.find(row => row.planet === planet)!;
+    const foundationPlanet = foundation.planets.find(row => row.planet === planet)!;
+    const assessment = foundationPlanet.assessments.find(row => row.dimension === 'combustion')!;
+    const replaceCondition = (replacement: typeof condition) => ({
+      ...natal, condition: natal.condition.map(row => row.planet === planet ? replacement : row)
+    });
+    const replaceAssessment = (replacement: typeof assessment) => ({
+      ...foundation, planets: foundation.planets.map(row => row.planet === planet ? {
+        ...row, assessments: row.assessments.map(item => item.dimension === 'combustion' ? replacement : item)
+      } : row)
+    });
+    const assertLink = (status: 'NOT_ASSESSED' | 'INVALID_SOURCE', n = natal, f = foundation, c = c11) => {
+      const result = projectPlanetaryQualification(planet, run.snapshot.horoscope!, n, f, c);
+      expect(result.qualification.combustionDetected).toBe('DETECTED');
+      expect(result.combustionLink).toEqual({ status, sourceOccurrenceIds: [], careerEffectApplied: 'NOT_ASSESSED' });
+      expect(result.c11Application).toBe('NOT_ASSESSED');
+    };
+    assertLink('NOT_ASSESSED', { ...natal, condition: natal.condition.filter(row => row.planet !== planet) });
+    assertLink('NOT_ASSESSED', replaceCondition({ ...condition, combustionAssessment: undefined, planetaryInfluenceTrace: undefined }));
+    assertLink('NOT_ASSESSED', natal, { ...foundation, planets: foundation.planets.map(row => row.planet === planet
+      ? { ...row, assessments: row.assessments.filter(item => item.dimension !== 'combustion') } : row) });
+    assertLink('INVALID_SOURCE', replaceCondition({ ...condition, combustion: 'NOT_COMBUST' }));
+    assertLink('INVALID_SOURCE', { ...natal, condition: [...natal.condition, condition] });
+    assertLink('INVALID_SOURCE', natal, replaceAssessment({ ...assessment, value: 'NOT_COMBUST' }));
+    assertLink('INVALID_SOURCE', natal, replaceAssessment({ ...assessment, sourceReference: { ...assessment.sourceReference, planet: Planet.RAHU } }));
+    assertLink('INVALID_SOURCE', natal, replaceAssessment({ ...assessment, sourceReference: { ...assessment.sourceReference, producer: 'C4' } }));
+    assertLink('INVALID_SOURCE', natal, replaceAssessment({ ...assessment, sourceReference: { ...assessment.sourceReference, path: 'unresolvable.path' } }));
+    assertLink('INVALID_SOURCE', natal, { ...foundation, planets: foundation.planets.map(row => row.planet === planet
+      ? { ...row, assessments: [...row.assessments, assessment] } : row) });
+    // Use an existing eligible natal occurrence to exercise declared-reference validation.
+    // This is a negative linkage fixture, not a new canonical combustion occurrence.
+    const occurrence = foundationPlanet.evidenceOccurrences.find(row =>
+      c11.sourceIds.includes(row.occurrenceId) && natal.evidence.some(item => item.sourceIds.includes(row.occurrenceId) &&
+        c11.evidenceIds.includes(item.identityKey) && c11.evidenceIntegrity?.resolvedIdentities.includes(item.identityKey))) ??
+      foundation.evidenceOccurrences.find(row => c11.sourceIds.includes(row.occurrenceId));
+    expect(occurrence).toBeDefined();
+    const id = occurrence!.occurrenceId;
+    const linkedFoundation = replaceAssessment({ ...assessment, sourceOccurrenceIds: [id] });
+    const f = { ...linkedFoundation, planets: linkedFoundation.planets.map(row => row.planet === planet &&
+      !row.evidenceOccurrences.some(item => item.occurrenceId === id) ? { ...row, evidenceOccurrences: [...row.evidenceOccurrences, occurrence!] } : row) };
+    assertLink('INVALID_SOURCE', natal, f, { ...c11, sourceIds: c11.sourceIds.filter(sourceId => sourceId !== id) });
+    assertLink('INVALID_SOURCE', natal, f, { ...c11, sourceIds: [...c11.sourceIds, id] });
+    assertLink('INVALID_SOURCE', natal, f, { ...c11, evidenceScopeCoverage: c11.evidenceScopeCoverage?.map(row =>
+      row.scope === 'NATAL' ? { ...row, excludedIdentityIds: [...row.excludedIdentityIds, id,
+        ...natal.evidence.filter(item => item.sourceIds.includes(id)).map(item => item.identityKey)] } : row) });
+    assertLink('INVALID_SOURCE', natal, replaceAssessment({ ...assessment, sourceOccurrenceIds: [id, id] }));
+  });
+
+  it('preserves backward-compatible DTOs and exact detached source projections', () => {
+    const state = run.snapshot.pipelineState!;
+    const career = state.career!;
+    const conclusion = career.conclusionData! as CareerConclusionData;
+    const { planetaryQualifications, ...legacyConclusion } = conclusion;
+    const build = (data: CareerConclusionData) => buildLifeAnalysisViewModel(state.lifeAnalysis!,
+      { ...career, conclusionData: data }, state.wealth!, state.analysis!.evidence, state.temporalState?.dashaInterpretation?.current);
+    const legacy = build(legacyConclusion);
+    const current = build(conclusion);
+    const legacyDetail: LifeAnalysisCareerDetailViewModel = legacy.careerDetail!;
+    const currentDetail: LifeAnalysisCareerDetailViewModel = current.careerDetail!;
+    expect(legacyConclusion).not.toHaveProperty('planetaryQualifications');
+    expect(legacyDetail).not.toHaveProperty('planetaryQualifications');
+    expect(currentDetail.planetaryQualifications).toEqual(planetaryQualifications);
+    const { planetaryQualifications: detailProjection, ...detailWithout } = currentDetail;
+    expect(detailProjection).toEqual(planetaryQualifications);
+    expect(detailWithout).toEqual(legacyDetail);
+    const map = (lifeAnalysisViewModel: typeof legacy) => mapProductAnalysis({
+      birthDetails: run.snapshot.birthDetails, horoscope: run.snapshot.horoscope!, context: run.snapshot.context,
+      lifeAnalysisViewModel, careerEvidence: mapEvidenceItems(career.evidence, 'CAREER'),
+      temporalState: state.temporalState
+    }).career;
+    const oldProduct: CareerProductAnalysis = map(legacy);
+    const newProduct: CareerProductAnalysis = map(current);
+    expect(oldProduct).not.toHaveProperty('planetaryQualifications');
+    expect(JSON.parse(JSON.stringify(oldProduct))).not.toHaveProperty('planetaryQualifications');
+    const { planetaryQualifications: projected, ...productWithout } = newProduct;
+    expect(productWithout).toEqual(oldProduct);
+    expect(projected).toEqual(planetaryQualifications);
+    expect(JSON.parse(JSON.stringify(projected))).toEqual(JSON.parse(JSON.stringify(planetaryQualifications)));
+    for (const row of projected!) {
+      expect(row.qualification).not.toHaveProperty('horoscope');
+      expect(row.qualification).not.toHaveProperty('planetFacts');
+      expect(row.qualification).not.toHaveProperty('birthDetails');
+      expect(row.qualification.factors).toEqual(planetaryQualifications!.find(p => p.planet === row.planet)!.qualification.factors);
+      expect(row.qualification.provenance).toEqual(planetaryQualifications!.find(p => p.planet === row.planet)!.qualification.provenance);
+    }
+    expect(newProduct.evidence).toEqual(oldProduct.evidence);
+    expect(conclusion.planetaryQualifications).toEqual(planetaryQualifications);
   });
 
   it('does not introduce new C6/C11 evidence identities, source IDs, rule IDs or product votes', () => {

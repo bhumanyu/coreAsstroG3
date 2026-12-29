@@ -19,7 +19,7 @@ describe('FIX-11A single-planet source projection', () => {
   it('never interprets missing facts as neutral or zero', () => {
     const result = qualifyPlanetStrength({ planet: Planet.JUPITER, horoscope: syntheticHoroscope() });
     expect(result.planet).toBe(Planet.JUPITER);
-    expect(result.coverage).toBe('UNAVAILABLE');
+    expect(result.coverage).toEqual({ core: 'UNAVAILABLE', contextual: 'UNAVAILABLE', provenance: 'UNAVAILABLE' });
     expect(result.factors.every(f => ['UNAVAILABLE', 'NOT_ASSESSED'].includes(f.status) && f.careerEffect === 'NOT_ASSESSED')).toBe(true);
     expect(result.provenance).toEqual([]);
   });
@@ -29,7 +29,7 @@ describe('FIX-11A single-planet source projection', () => {
     const result = qualifyPlanetStrength({ planet: Planet.JUPITER, horoscope });
     expect(result.dignity).toEqual({ status: 'INVALID_SOURCE' });
     expect(result.shadbala).toEqual({ status: 'INVALID_SOURCE' });
-    expect(result.coverage).toBe('INVALID_SOURCE');
+    expect(result.coverage).toEqual({ core: 'INVALID_SOURCE', contextual: 'UNAVAILABLE', provenance: 'INVALID_SOURCE' });
   });
   it('returns detached, recursively frozen and deterministic records in either call order', () => {
     const horoscope = syntheticHoroscope({ JUPITER: jupiterFact(), RAHU: { planet: Planet.RAHU } });
