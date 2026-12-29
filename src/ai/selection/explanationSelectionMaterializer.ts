@@ -119,9 +119,9 @@ export function materializeExplanationContext(input: MaterializeExplanationConte
         if (dep.dependencyKind !== 'RELATIONSHIP_ENDPOINT' || dep.category !== 'REQUIRED' ||
           !selectedById.has(dep.targetCandidateId) || !materialized.has(dep.targetCandidateId)) missing(candidate.candidateId);
       }
-      if ((candidate.dependencies ?? []).length !== 2 ||
-        !candidate.dependencies?.some(d => d.targetCandidateId === evidenceId) ||
-        !candidate.dependencies?.some(d => d.targetCandidateId === target)) missing(candidate.candidateId);
+      const targets = candidate.dependencies?.map(d => d.targetCandidateId) ?? [];
+      if (targets.length !== 2 || new Set(targets).size !== 2 ||
+        !targets.includes(evidenceId) || !targets.includes(target)) missing(candidate.candidateId);
       relationships.push({ sourceFindingId: source as ExplanationEvidenceId, targetFindingId: target as ExplanationAssessmentId, evidenceId, type });
     }
     if (candidate.kind === 'RULE') {
@@ -177,10 +177,12 @@ export function materializeExplanationContext(input: MaterializeExplanationConte
           context.lifeThemes.some(t => a.id === 'finding:assessment:LIFE_THEME:' +
             encodeURIComponent(t.theme) && finding.evidence.id.startsWith('LIFE_THEME:' + t.theme + ':')))
       : [...assessments.values()].filter(a => a.owner === finding.owner);
-    if (targets.length !== 1 || targets[0].assessmentStatus === 'UNAVAILABLE' ||
-      !findingIds.has(targets[0].id)) {
+    if (targets.length !== 1 || targets[0].assessmentStatus === 'UNAVAILABLE') {
       diagnostics.push({ code: 'ASSESSMENT_LINK_UNRESOLVED', evidenceId: finding.evidence.id,
-        detail: 'No unique selected available assessment target for retained occurrence.' });
+        detail: 'No unique available assessment target exists in the producer context.' });
+    } else if (!findingIds.has(targets[0].id)) {
+      diagnostics.push({ code: 'SELECTION_ENDPOINT_OMITTED', evidenceId: finding.evidence.id,
+        detail: 'Producer assessment endpoint exists but was omitted by deterministic selection.' });
     }
   }
   const canonicalRuleIds = canonicalConclusion?.sourceModule === 'C11'
@@ -198,6 +200,12 @@ export function materializeExplanationContext(input: MaterializeExplanationConte
     const reasons = new Set<ExplanationEvidenceExclusionReason>();
     for (const id of relatedEvidenceIds) {
       for (const reason of exclusions.get(id) ?? []) reasons.add(reason);
+    }
+    const selectedRuleCandidates = adapted.candidates.filter(c => c.kind === 'RULE' && c.provenance?.ruleId === ruleId);
+    if (selectedRuleCandidates.length && selectedRuleCandidates.every(c => !selectedById.has(c.candidateId))) {
+      diagnostics.push({ code: 'SELECTION_RULE_OMITTED', ruleId, relatedEvidenceIds,
+        detail: 'Producer rule candidate exists but was omitted by deterministic selection.' });
+      continue;
     }
     diagnostics.push({ code: 'RULE_EVIDENCE_NOT_SELECTED', ruleId, relatedEvidenceIds,
       ...(reasons.size ? { exclusionReasons: [...reasons].sort(compare) } : {}),
