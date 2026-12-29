@@ -24,11 +24,13 @@ This is a **proposed placement decision pending DES-02B/DES-02C evidence**, not 
 |---|---|
 | Repository | `bhumanyu/coreAsstroG3` |
 | Branch | `main` |
-| HEAD commit inspected | `96ca404d549c81be1952a6dae4c208fccd83b318` |
+| HEAD commit inspected | `08b69de29bd8920b8bc98380614ec65dfa587398` |
 | `git status` at inspection | `## main...origin/main`; no working-tree changes reported |
 | DES-01 revision cited | `docs/architecture/DES-01-deterministic-evidence-selection-audit.md` at the same HEAD |
 
 All source line numbers below cite the checked-out revision above. DES-01 line numbers cite the revised audit at commit `96ca404d549c81be1952a6dae4c208fccd83b318`.
+
+**Revision pass at HEAD `08b69de29bd8920b8bc98380614ec65dfa587398`:** this document was revised to incorporate five review findings — (1) the Option B candidate-representation ordering constraint (§4.2), (2) separation of task relevance from evidence strength (§5.1, §5.4, §7), (3) the four-category typed dependency policy (§5.3, §7), (4) the single-owner rule for the 60-item supplemental cap (§7 row 12), and (5) the three-valued selection outcome (§5.2, §5.3, §5.5, §8.6). Traceability is recorded in §10.3.
 
 ### 2.2 Method and labels
 
@@ -140,6 +142,12 @@ The matrix below records the **current deterministic boundaries** relevant to se
 - Rule links are currently derived only from retained `ruleId` values (`buildExplanationContext.ts:170-179`). A selector that admits a rule-bearing candidate must preserve the invariant that rule records never reference omitted findings.
 - Capacity inputs currently known to `buildExplanationContext` are `ruleVersion`, `interpretationPolicyVersion`, and `maxSupplementalEvidence` (`buildExplanationContext.ts:7-13,50-53`). Catalog limits (`MAX_CHOICES`, `MAX_SELECTED_CLAIMS`, `MAX_BYTES`, statement byte cap) live in `server/src/ai/claimCatalog.ts:5-7,17-27` and are not currently inputs to graph construction. A selector inside the graph boundary needs an explicit capacity contract or must remain scoped to graph admission only.
 
+**Ordering constraint at the proposed insertion point (Observed):** at `buildExplanationContext.ts:127-137`, the Option B boundary sits at a point where (a) evidence candidates have already been grouped, ownership-classified, and admitted or excluded (`buildExplanationContext.ts:93-125`); (b) conflicting duplicate IDs have already been diagnosed and excluded (lines 109-115); (c) final graph finding IDs have NOT yet been minted for evidence — `finding:evidence:...` IDs are assigned only during the retention loop at line 138 (assessment finding IDs are minted earlier, at lines 70-84); (d) selected-period reference validation and polarity resolution happen later, during finding emission at lines 155-167 and `selectedPeriodReferences` construction at lines 211-223; and (e) `ExplanationRelationship` records (line 168) and rule records (lines 172-179) are materialized only after evidence retention is decided. Consequently the selector cannot operate on final graph nodes; it requires a well-defined intermediate candidate representation that preserves everything later graph construction requires — candidate identity, resolved owner, PRIMARY flag, task, selected-period reference inputs, rule-bearing `ruleId`, and the ordering inputs consumed by the `accepted.sort` at line 127.
+
+**Unresolved design question (DES-02B):** how will the selector identify candidate relationship and rule dependencies before graph node IDs and relationship records are materialized? At the insertion point there is no `ExplanationFinding.id` for evidence candidates, no `relationships` array, and no `rules` array. Dependency identification must therefore work on candidate-level identifiers (occurrence `id`/`identityKey`, `ruleId`, selected-period reference fields) or on an enrichment map supplied by the builder; the exact mechanism is unresolved.
+
+**Hard constraint:** the selector must NOT reconstruct dependency logic independently of the existing graph-building code. Dependency materialization — assessment-link resolution (`buildExplanationContext.ts:140-154`), selected-period polarity/reference validation (lines 155-167, 211-223), relationship emission (line 168), and rule-link construction (lines 170-179) — must remain owned by the existing graph-construction path. The selector may consume dependency information or request it through a defined interface, but it must not duplicate or fork that logic; an independent reimplementation would recreate the implicit-selection divergence DES-01 documented.
+
 **Upstream-truncation effect:** directly addresses the truncation because it runs before lines 131-137. It does not recover candidates already excluded for ownership or duplicate conflicts; those remain eligibility outcomes, not selection-ranking outcomes.
 
 ### 4.3 Option C — after `ExplanationContext`, before `buildClaimCatalog`
@@ -177,14 +185,15 @@ The matrix below records the **current deterministic boundaries** relevant to se
 
 The proposed contract is an internal, deterministic, side-effect-free selection model. It does not change `ExplanationContext`, `AiEvidence`, persistence, provider protocols, or governance. Its purpose is to make ranking, dependency sufficiency, capacity, provenance, and omission reasons explicit before any provider-visible catalog is built.
 
-The contract must preserve these distinct concepts:
+The contract must preserve these distinct concepts. Items 1-5 are the five selection axes and must remain separate; they must NOT be combined into an invented numerical score (§5.4):
 
 1. **Eligibility** — whether a candidate may enter the task-scoped graph at all (ownership, conflict policy, canonical authority, task scope).
-2. **Relevance** — whether an eligible candidate is useful for the requested task under existing deterministic projections.
-3. **Dependency sufficiency** — whether selected relationships/rules have the endpoint or associated findings required for a useful package.
-4. **Capacity** — catalog choices, selected-claim count, serialized byte budget, per-statement byte cap, and any graph supplemental limit.
-5. **Provenance** — enough identity/source/rule/version information to explain why a candidate was eligible or omitted.
-6. **Omission reason** — a typed reason for every non-selected candidate; omissions must not be silent.
+2. **Task relevance** — whether an eligible candidate is useful for the requested task under existing deterministic projections. This is distinct from evidence strength: a strong evidence item can be irrelevant to the requested explanation.
+3. **Existing evidence strength** — the candidate's existing deterministic strength/priority/dimension fields, carried as data. Strength is not recomputed into relevance and is not a task-relevance signal by itself.
+4. **Dependency sufficiency** — whether selected relationships/rules have the endpoint or associated findings required for a useful package, under the four-category dependency policy in §7.
+5. **Capacity priority** — how candidates compete for bounded capacity (catalog choices, selected-claim count, serialized byte budget, per-statement byte cap, and any graph supplemental limit) once eligibility, relevance, dependency, and strength are known.
+6. **Provenance** — enough identity/source/rule/version information to explain why a candidate was eligible or omitted.
+7. **Omission reason** — a typed reason for every non-selected candidate; omissions must not be silent.
 
 ### 5.2 Illustrative contract shape
 
@@ -206,6 +215,7 @@ interface SelectionCandidate {
   readonly eligibility: 'ELIGIBLE' | 'INELIGIBLE';
   readonly eligibilityReasons?: readonly string[];
   readonly relevance?: 'REQUIRED' | 'RELEVANT' | 'UNKNOWN';
+  readonly strength?: AiEvidence['strength']; // existing field carried verbatim; NOT a relevance score
   readonly dependencyIds?: readonly string[];
   readonly provenance?: Readonly<Record<string, string | readonly string[]>>;
 }
@@ -259,6 +269,7 @@ interface SelectionDiagnostic {
 }
 
 interface SelectionResult {
+  readonly outcome: 'COMPLETE' | 'PARTIAL' | 'INSUFFICIENT'; // PROPOSED; exact TS representation deferred to DES-02B (§5.5)
   readonly selectedIds: readonly string[];
   readonly omissions: readonly SelectionOmission[];
   readonly diagnostics: readonly SelectionDiagnostic[];
@@ -276,6 +287,35 @@ The exact field names may change in DES-02B; the required distinctions may not.
 - **Dependencies before optional capacity:** any candidate declared dependency-sufficient must have its dependencies selected first or produce a typed omission. The exact closure policy remains open in §9.
 - **Omissions are first-class:** every candidate not selected must have exactly one primary omission reason, with additional diagnostics allowed. Aggregate counts alone are insufficient for DES-02 diagnostics.
 - **No silent dedup/conflict merging:** conflicting identities or duplicate IDs must remain distinct diagnostic outcomes unless an existing boundary-specific dedup policy has already resolved them before the selector sees the candidate.
+- **No invented composite score:** eligibility, task relevance, existing evidence strength, dependency sufficiency, and capacity priority are separate axes (§5.1, §5.4). The selector must not collapse them into a single invented numerical score; any deterministic ordering must be a documented policy over the separate axes.
+- **Typed dependency categories, not binary mandatory/optional:** every dependency is classified REQUIRED, CONDITIONAL, OPTIONAL, or UNKNOWN per §7. Transitive closure is NOT implemented automatically.
+- **Three-valued outcome:** `SelectionResult.outcome` distinguishes COMPLETE, PARTIAL, and INSUFFICIENT (§5.5). INSUFFICIENT must never be silently downgraded to PARTIAL.
+
+### 5.4 Task relevance is distinct from strength — PROPOSED
+
+**Observed:** `AiEvidence` carries `strength`, `priority`, `dimension`, `source`, `effect`, and related ordering fields (`src/ai/types/aiContextTypes.ts:859-885`), and `buildExplanationContext` sorts accepted candidates by PRIMARY flag, then strength rank, then id (`buildExplanationContext.ts:15,127`). None of these fields encode task relevance. Strength/priority fields are NOT task relevance: a strong evidence item can be irrelevant to the requested explanation.
+
+Per-task relevance needs, enumerated only from existing deterministic projections:
+
+| Task | Relevance basis required |
+|---|---|
+| `CAREER_ANALYSIS` | Career promise and qualification evidence — CAREER-owned candidates bearing on the C11 canonical conclusion and its career assessment (`buildExplanationContext.ts:24-28,74`; owner scope `evidenceOwnership.ts:9-20`). |
+| `WEALTH_ANALYSIS` | Wealth-specific evidence — WEALTH-owned candidates bearing on the CW-05 `finalSynthesis` assessment (`buildExplanationContext.ts:25,75`). |
+| `DASHA_ANALYSIS` | Activation/timing relevance — DASHA-owned candidates and timing facts relevant to the requested dasha interpretation (`buildExplanationContext.ts:88-90`; dasha facts `aiContextTypes.ts:1052-1053`). |
+| `SELECTED_PERIOD_ANALYSIS` | Exact period linkage and polarity — candidates must resolve to exactly one matching selected-period `EVIDENCE` reference with matching occurrence `evidenceId`; `classification`/`polarity` determines effect (`buildExplanationContext.ts:91-92,155-167,211-223`). |
+| `CHART_SYNTHESIS` | Multiple evidence owners — `MULTI_DOMAIN` scope admits CAREER, WEALTH, LIFE_THEME, and DASHA owners (`evidenceOwnership.ts:9-20`); relevance must be established per owner/assessment target without collapsing owners into one score (`buildExplanationContext.ts:68-90`). |
+
+`LIFE_ANALYSIS_EXPLANATION`, `LIFE_THEME_ANALYSIS`, and `GENERAL_QUERY` follow the same `MULTI_DOMAIN`/`EXPLICIT_OWNER` scope rules (`evidenceOwnership.ts:9-20,85-98`); their per-candidate relevance bases remain task-policy questions for DES-02B. Where no deterministic relevance basis exists, the candidate must be `UNKNOWN`/unranked rather than assigned invented astrology semantics (consistent with §7 row 2).
+
+### 5.5 Three-valued selection outcome — PROPOSED
+
+In addition to `selectedIds`, `omissions`, and `diagnostics`, `SelectionResult` must carry a three-valued `outcome`:
+
+- **Complete** — all mandatory claims and dependencies fit within capacity (24 selected claims / 80 catalog choices / 12 KiB serialized catalog, per `server/src/ai/claimCatalog.ts:5-7,17-27,53-65`).
+- **Partial** — a valid package was selected, but optional eligible evidence was omitted; every omission carries a typed reason.
+- **Insufficient** — mandatory claims or dependencies cannot fit within the capacity limits; the package cannot satisfy task sufficiency.
+
+An **Insufficient** outcome must NOT be silently downgraded to Partial: a package missing a mandatory claim or dependency is not a valid-but-incomplete package. The exact TypeScript representation (enum vs. discriminated union vs. derived field) is deferred to DES-02B; the three-valued distinction itself is required. All interfaces in §5 remain **PROPOSED — NOT IMPLEMENTED**.
 
 ## 6. Candidate Sufficiency Analysis
 
@@ -323,15 +363,18 @@ The minimum information below is what DES-02A believes a deterministic selector 
 | 1 | PRIMARY handling: upstream cap exemption versus downstream 24-claim / 80-choice / 12 KiB limits | **Resolved invariant; exact cap policy deferred** | PRIMARY exemption is current graph behavior (`buildExplanationContext.ts:125,131-137`), not a universal capacity entitlement. Downstream limits remain hard: `MAX_BYTES`, `MAX_CHOICES`, `MAX_SELECTED_CLAIMS`, and 2048-byte statement cap at `claimCatalog.ts:5-7,17-27`, and `translate` enforces 1-24 claims at lines 53-65. DES-02B must decide whether the internal selector preserves, replaces, or parameterizes the upstream exemption. |
 | 2 | Task relevance sourcing without inventing new astrology rules | **Resolved constraint** | Relevance must be derived only from existing deterministic projections: owner/task scope, canonical membership IDs, selected-period references, domain occurrence/identity lists, life-theme/Dasha facts, rule IDs, and existing evidence fields. If no deterministic relevance basis exists, the candidate must be `UNKNOWN`/unranked rather than assigned invented astrology semantics. |
 | 3 | Ranking authority: reuse `evidenceScorer.rankEvidence` / `reasoningWeights` or separate selection policy | **Deferred** | `rankEvidence` is a real AI-layer ordering (`evidenceScorer.ts:48-57`) but DES-01 warns it must not become universal authority without per-task semantics (`DES-01-deterministic-evidence-selection-audit.md:130-140`). Domain weights are a separate system (`reasoningWeights.ts:7-36`; `reasoningHierarchy.ts:115-119,229`). DES-02B must define selection ordering semantics per task before reuse. |
-| 4 | Relationship endpoint closure | **Admission dependency resolved; package sufficiency deferred** | Current catalog already omits a relationship choice unless both endpoint aliases were minted (`claimCatalog.ts:41-45`). AI-02 validates the relationship against the graph but does not require co-submitted endpoint FINDING claims (`validateAi02Claims.ts:34-37,48-58,77-80`; DES-01 §7.4 lines 252-264). DES-02 must decide when endpoint findings are required for a useful explanation package. |
-| 5 | Rule-to-finding closure | **Admission dependency resolved; package sufficiency deferred** | Current catalog adds a RULE choice only when every `findingId` has an alias (`claimCatalog.ts:46-49`), and AI-02 validates each rule finding reference (`validateAi02Claims.ts:81-90`), but it does not require those findings to be co-submitted. DES-02 must decide whether a selected RULE claim requires its associated FINDING claims. |
+| 4 | Relationship endpoint closure | **Typed dependency policy defined; per-relationship category deferred to DES-02B** | Dependency classification is four-category, not binary mandatory/optional: REQUIRED (selection invalid without the dependency), CONDITIONAL (required under a defined condition), OPTIONAL (omittable without invalidating package sufficiency), UNKNOWN (engine semantics cannot establish the requirement). A relationship endpoint can be necessary for explanation completeness without being mandatory for every relationship — necessity is per-candidate, not per-kind. Observed admission/validation facts (unchanged, per DES-01): the catalog admits a relationship choice only when both endpoint aliases were minted (`claimCatalog.ts:41-45`), and AI-02 validates the relationship against the graph without requiring co-submitted endpoint FINDING claims (`validateAi02Claims.ts:34-37,48-58,77-80`; DES-01 §7.4 lines 252-264). These are admission/validation facts, not selection-sufficiency policy; DES-02B must assign each dependency a category with evidence. |
+| 5 | Rule-to-finding closure | **Typed dependency policy defined; per-rule category deferred to DES-02B** | Same four-category policy applies. A rule may be independently meaningful in one explanation while requiring associated findings in another — the category is per rule/explanation pair, not a global property of RULE candidates. Observed facts (unchanged): the catalog adds a RULE choice only when every `findingId` has an alias (`claimCatalog.ts:46-49`), and AI-02 validates each rule finding reference (`validateAi02Claims.ts:81-90`), but neither enforces package closure. DES-02B must decide, per task and per rule, whether a selected RULE claim requires its associated FINDING claims (REQUIRED/CONDITIONAL) or may stand alone (OPTIONAL/UNKNOWN). |
 | 6 | Conflict handling and dedup | **Resolved: preserve boundary-specific policies** | Do not unify dedup/conflict implementations without proving they perform the same semantic operation. `aiContextFactory` throws on conflicting IDs, `buildExplanationContext` diagnoses/excludes, and selected-period indexing marks ambiguity (`DES-01-deterministic-evidence-selection-audit.md:161-187`). Selection must preserve canonical identity and emit typed conflict/omission diagnostics; no silent merging. |
 | 7 | Minimum provenance fields | **Resolved minimum; deep fields conditional** | Minimum request-level provenance is task, rule version, interpretation policy version, candidate identity/semantic identity, owner, source/rule references needed for eligibility, and omission reasons. Deep fields (`relatedEvidenceIds`, `rootEvidenceIds`, `sourceRecordId`, `provenance`, reasoning-trace links) remain internal unless dependency reconstruction proves them necessary — consistent with DES-01 §3.3.1 (`DES-01-deterministic-evidence-selection-audit.md:77-90`). |
 | 8 | Deterministic capacity behavior when dependencies exceed 24 claims / 80 choices / 12 KiB | **Partially resolved; algorithm deferred to DES-02B** | Capacity behavior must be deterministic, total, and typed. Canonical authority must not be silently omitted; mandatory dependencies must be reserved before optional candidates or produce an explicit insufficiency/omission diagnostic. The exact reservation algorithm and behavior when mandatory dependencies alone exceed capacity must be defined and tested in DES-02B. |
 | 9 | In-memory omission diagnostics versus persistence | **Resolved: in-memory first** | `SelectionResult.omissions`/`diagnostics` should remain internal unless a later audit requirement proves persistence necessary. Current catalog already exposes only aggregate `omitted` (`claimCatalog.ts:16,51-52`), and DES-01 lists persistence as an open option, not a prerequisite (`DES-01-deterministic-evidence-selection-audit.md:419,430-431`). |
 | 10 | Preserve AI-02 / AI-03 / governance | **Resolved invariant** | Selection must occur before provider dispatch and must not weaken strict AI-03 parsing (`mapAi03ClaimResponse.ts:10-34`), catalog translation (`claimCatalog.ts:53-65`), AI-02 validation (`validateAi02Claims.ts:26-103`), or governance settlement (`server/src/governance/governanceService.ts:245-297`; server path at `realExplanationService.ts:220-338`). |
 | 11 | `LOCAL_LEGACY` task coverage | **Deferred** | Only four tasks are AI-03/enforced by default (`aiAssistantTaskPolicy.ts:31-40,57`; `ai03Task.ts:2-5`). DES-02 must decide whether the selector applies only to enforced server tasks or also to local-legacy tasks; if the latter, it must define how selection interacts with non-AI-02 paths. |
-| 12 | Interaction with `maxSupplementalEvidence` | **Open placement dependency** | The current cap is implicit selection (`buildExplanationContext.ts:52-53,127-137`). DES-02 must decide whether the proposed selector replaces it, parameterizes it, or leaves it as an upstream eligibility bound. Option C cannot treat post-cap findings as complete. |
+| 12 | Interaction with `maxSupplementalEvidence` | **Single-owner rule established; end-state choice is an explicit DES-02B decision** | There must be ONE documented owner for candidate selection at this boundary — DES-02B must not create two competing selection mechanisms. The current cap is implicit selection (`buildExplanationContext.ts:52,127-137`, default 60 via `options.maxSupplementalEvidence ?? 60` at line 52). Two acceptable end-states: **(a)** the selector chooses the complete bounded candidate set and the existing cap is demoted to a safety limit that only guards against selector defects; or **(b)** the selector implements the cap itself via a deterministic capacity policy and the builder's truncation loop is removed or bypassed for selector-managed candidates. DES-02A recommends end-state (a) — selection policy lives in one place and the cap becomes a defensive bound — but the final choice is deferred to DES-02B with required evidence: proof that the non-selected mechanism cannot silently re-truncate or re-order selector output, plus differential tests against current truncation diagnostics (`SUPPLEMENTAL_EVIDENCE_TRUNCATED`, `buildExplanationContext.ts:133-136`). Keeping both as independent selection authorities would recreate the implicit-selection problem DES-01 discovered (`DES-01-deterministic-evidence-selection-audit.md:123,136-140`). Option C cannot treat post-cap findings as complete regardless of end-state. |
+| 13 | Transitive dependency closure | **Resolved: do NOT implement automatically** | The selector must not compute transitive dependency closure on its own. Only explicitly declared, per-candidate dependency categories (§7 rows 4-5) participate in sufficiency; any deeper closure requires DES-02B evidence that the existing graph-construction path exposes the needed references, per the hard constraint in §4.2. |
+| 14 | Task relevance vs. evidence strength conflation | **Resolved constraint** | Strength/priority fields are NOT task relevance (§5.4). The five axes — eligibility, task relevance, existing evidence strength, dependency sufficiency, capacity priority — remain separate and must not be fused into an invented numerical score (§5.1, §5.3). A STRONG/PRIMARY candidate may still be irrelevant or ineligible for the requested task. |
+| 15 | Selection outcome cardinality | **Resolved shape; representation deferred** | `SelectionResult` carries a three-valued outcome — COMPLETE / PARTIAL / INSUFFICIENT (§5.5). INSUFFICIENT must not be silently downgraded to PARTIAL. Exact TypeScript representation is deferred to DES-02B. |
 
 ## 8. Representative Scenarios
 
@@ -374,7 +417,7 @@ All scenarios are synthetic and contain no personal data. IDs such as `E1`, `A_C
 ### 8.6 Mandatory dependencies exceeding limits
 
 - **Input:** canonical + assessment + relationship endpoints + rule-associated findings exceed 80 choices, exceed 12 KiB serialized catalog bytes, or exceed 24 final claims.
-- **Required deterministic behavior:** never exceed the relevant limit; never silently omit canonical authority; reserve mandatory dependencies before optional candidates; if mandatory dependencies alone cannot fit, emit an explicit insufficiency diagnostic/omission outcome rather than arbitrary dropping. Exact algorithm is deferred to DES-02B.
+- **Required deterministic behavior:** never exceed the relevant limit; never silently omit canonical authority; reserve mandatory dependencies before optional candidates; if mandatory dependencies alone cannot fit, emit an explicit insufficiency diagnostic/omission outcome rather than arbitrary dropping. The `SelectionResult.outcome` for this scenario is **INSUFFICIENT** (§5.5) and must not be reported as PARTIAL. Exact algorithm is deferred to DES-02B.
 - **Current behavior:** catalog omits candidates that fail choice, validation, statement-size, or cumulative byte checks and increments only aggregate `omitted` (`claimCatalog.ts:16-27,51-52`).
 
 ### 8.7 Byte budget exhausted early
@@ -404,6 +447,9 @@ The following are explicitly **DES-02 decisions**, not DES-01 defects:
 3. **Whether relationship/rule closure is always desirable.** AI-02 does not enforce package closure today (`validateAi02Claims.ts:34-37,77-90`; DES-01 §7.4/§12). Required evidence: explanation-quality criteria per task and capacity impact analysis.
 4. **Whether selection needs additional provenance fields.** Minimum fields are defined in §6, but `relatedEvidenceIds`, `rootEvidenceIds`, `sourceRecordId`, `provenance`, and reasoning-trace links may or may not be necessary for dependency sufficiency. Required evidence: dependency-reconstruction tests showing which fields are actually consumed.
 5. **Whether a selector can replace catalog admission without behavior change.** Current catalog admission already enforces per-candidate AI-02 validity and byte/choice limits (`claimCatalog.ts:17-28`). Required evidence: differential tests proving identical admitted catalog choices or an approved intentional behavior change.
+6. **How the selector identifies relationship and rule dependencies before graph materialization (Option B).** At the §4.2 insertion point, evidence finding IDs, relationships, and rules do not yet exist; dependency identification must use candidate-level identifiers or a builder-supplied enrichment map, and must not reimplement graph dependency logic (§4.2 hard constraint). Required evidence: a candidate-representation design and DES-02B contract tests demonstrating dependency references resolvable without final graph node IDs.
+7. **Which end-state owns the 60-item supplemental cap.** End-state (a) — selector chooses the bounded set, cap demoted to safety limit — versus end-state (b) — selector implements the cap via deterministic capacity policy (§7 row 12). DES-02A recommends (a); final choice requires evidence that the non-selected mechanism cannot silently re-truncate selector output.
+8. **Exact TypeScript representation of the three-valued outcome.** COMPLETE / PARTIAL / INSUFFICIENT semantics are fixed (§5.5); enum vs. discriminated union vs. derived field is deferred to DES-02B.
 
 ## 10. PR Sequence and Acceptance Criteria
 
@@ -431,6 +477,16 @@ The request did not provide a separate numbered list titled "DES-02A acceptance 
 | 9 | "Explicitly record as open DES-02 decisions (not DES-01 defects)" | §9 | Met |
 | 10 | "At completion: `git diff --check`, verify only the doc file was added, report exact commit inspected and working-tree status." | §11 | Met |
 
+### 10.3 Revision traceability — five findings applied in this pass
+
+| Finding | Topic | Section(s) |
+|---|---|---|
+| 1 | Option B candidate-representation problem: ordering constraint, unresolved dependency-identification question, hard constraint against independent dependency reconstruction | §4.2; §9 item 6 |
+| 2 | Task relevance distinct from strength; five separate selection axes; per-task relevance enumeration; no invented composite score | §5.1, §5.3, §5.4; §7 rows 2, 14 |
+| 3 | Four-category typed dependency policy (REQUIRED / CONDITIONAL / OPTIONAL / UNKNOWN); no automatic transitive closure; DES-01 admission/validation facts kept separate | §5.3; §7 rows 4, 5, 13; §8.3, §8.4 |
+| 4 | Single owner for the 60-item `maxSupplementalEvidence` cap; end-states (a)/(b); DES-02B decision with required evidence | §7 row 12; §9 item 7 |
+| 5 | Three-valued selection outcome (COMPLETE / PARTIAL / INSUFFICIENT); no silent downgrade; TS representation deferred to DES-02B | §5.2, §5.3, §5.5; §7 row 15; §8.6; §9 item 8 |
+
 ## 11. Post-Write Verification
 
 Executed after writing this document at HEAD `96ca404d549c81be1952a6dae4c208fccd83b318`:
@@ -441,3 +497,13 @@ Executed after writing this document at HEAD `96ca404d549c81be1952a6dae4c208fccd
 - `git diff --name-only` / `git diff --cached --name-only` → no tracked or staged changes.
 - `git ls-files --others --exclude-standard` → only `docs/architecture/DES-02A-deterministic-selection-contract-placement-policy.md`.
 - Confirmed: no production source, test, fixture, config, manifest, or lockfile was created, modified, or deleted.
+
+### 11.1 Revision-pass verification (HEAD `08b69de29bd8920b8bc98380614ec65dfa587398`)
+
+Executed after applying the five findings at HEAD `08b69de29bd8920b8bc98380614ec65dfa587398` on branch `main`:
+
+- `git status --porcelain` at inspection → clean (no output) before editing.
+- `git diff --check` → clean (no output).
+- `git status --porcelain` after editing → ` M docs/architecture/DES-02A-deterministic-selection-contract-placement-policy.md` — the only working-tree entry.
+- `git diff --stat` → `1 file changed, 77 insertions(+), 11 deletions(-)` for the same single documentation file.
+- Confirmed: no production source, test, fixture, config, manifest, or lockfile was created, modified, or deleted; all contract shapes remain labeled PROPOSED — NOT IMPLEMENTED.
