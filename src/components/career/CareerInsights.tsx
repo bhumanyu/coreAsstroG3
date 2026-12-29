@@ -269,6 +269,8 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
         </div>
         <div><h3 className="text-sm font-semibold text-ca-text">{t('insights.timing.events')}</h3>
           {eventsMessage ?? eventWindows.map((w, i) => <p key={i} className="text-sm text-ca-text-muted">{label('careerGenericWindowType', w.genericType)} · {label('careerWindowTimingType', w.timing.type)}{w.timing.type === 'DASHA_PERIOD_WINDOW' && w.timing.start && w.timing.end ? ` · ${w.timing.start} – ${w.timing.end}` : ''}</p>)}
+          {eventTimeline?.status === 'PARTIAL' && eventWindows.length > 0 && <p className="text-xs text-ca-text-muted">{t('ui.timeline.partialWindows')}</p>}
+          {eventTimeline?.reasonCodes.map(code => <p key={code} className="text-xs text-ca-text-muted">{t('ui.timeline.reasons.' + code)}</p>)}
         </div>
         <div><h3 className="text-sm font-semibold text-ca-text">{t('insights.timing.transit')}</h3>
           {!transit.present
@@ -279,6 +281,7 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
                 ? <p className="text-sm text-ca-text-muted">{transitStatement ?? ''}{transitStatement && transitEffectLabel ? ' · ' : ''}{transitEffectLabel ?? ''}</p>
                 : <p className="text-sm text-ca-text-muted">{t('insights.timing.transitUnavailable')}</p>}
         </div>
+        {model.axes && <p className="text-xs text-ca-text-muted">{t('ui.axes.sustainabilityNotAssessed')}</p>}
         <p className="text-xs text-ca-text-muted">{t('insights.timing.boundary')}</p>
       </div>
     </Panel>

@@ -99,3 +99,5 @@ The B02 suite covers:
 - Inferring a real-world outcome from a chart.
 - Building a statistical career-outcome model without a suitable labelled dataset.
 - Replacing or modifying P2-09A trajectory or P2-09B candidate-window generation.
+
+FIX-08: [source continuity review](CAREER-FIX-08-SUSTAINABILITY-TIMING-EVENTS.md) requires unique activation/opportunity linkage and a shared natal root for a candidate. Observed outcomes remain exclusively explicit USER_REPORTED records; timing qualification is independently checked by B06.

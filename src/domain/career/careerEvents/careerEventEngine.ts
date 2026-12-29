@@ -1,10 +1,12 @@
+import { isValidCareerSourceDate, matchesCareerActivationPeriod } from './careerTimingContinuity';
 import type {
   CareerEventsInput,
   CareerEventsAnalysis,
   CareerEvent,
   CareerEventType,
   CareerEventTiming,
-  CareerEventTimingType
+  CareerEventTimingType,
+  CareerEventSourceDiagnostic
 } from './careerEventTypes';
 
 import type {
@@ -51,7 +53,7 @@ import {
  * Missing evidence is not negative evidence.
  *
  * EVT-03: Use source dates as-is; never infer/interpolate/extend. Missing/partial dates → UNTIMED.
- * Malformed or start>end dates → throw.
+ * Malformed dates → UNTIMED; start>end dates → throw.
  */
 
 /**
@@ -64,40 +66,6 @@ import {
  * Rejects impossible calendar dates (e.g., '2020-02-31') by validating round-trip.
  * Returns true if the date is valid, false otherwise.
  */
-function isValidDate(dateStr: string | undefined): boolean {
-  if (!dateStr) {
-    return false;
-  }
-
-  // Try ISO format first (from vimshottari.ts: toISOString())
-  const isoRegex = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/;
-  if (isoRegex.test(dateStr)) {
-    const parsed = new Date(dateStr);
-    if (isNaN(parsed.getTime())) {
-      return false;
-    }
-    // Round-trip validation for ISO
-    return parsed.toISOString() === dateStr;
-  }
-
-  // Try YYYY-MM-DD format (from test fixtures)
-  const yyyyMmDdRegex = /^\d{4}-\d{2}-\d{2}$/;
-  if (yyyyMmDdRegex.test(dateStr)) {
-    const parsed = new Date(dateStr);
-    if (isNaN(parsed.getTime())) {
-      return false;
-    }
-    // Round-trip validation for YYYY-MM-DD to catch impossible dates like 2020-02-31
-    const year = parsed.getFullYear();
-    const month = String(parsed.getMonth() + 1).padStart(2, '0');
-    const day = String(parsed.getDate()).padStart(2, '0');
-    const roundTrip = `${year}-${month}-${day}`;
-    return roundTrip === dateStr;
-  }
-
-  return false;
-}
-
 /**
  * Checks if a Dasha period is activating (ACTIVATES or PARTIALLY_ACTIVATES) with SUPPORT direction.
  */
@@ -177,12 +145,7 @@ function isOpportunityRelevantToPeriod(
   dashaEvidence: readonly CareerDashaCanonicalEvidence[]
 ): boolean {
   // Collect matching Dasha evidence for this period
-  const matchingEvidence = dashaEvidence.filter(e =>
-    e.level === period.level &&
-    e.planet === period.planet &&
-    e.effect === period.effect &&
-    e.direction === period.direction &&
-    e.role === period.role
+  const matchingEvidence = dashaEvidence.filter(e => matchesCareerActivationPeriod(e, period)
   );
 
   // If no matching evidence, cannot establish relevance
@@ -223,8 +186,8 @@ function isOpportunityRelevantToPeriod(
  * Malformed dates (e.g., '2020-02-31') produce UNTIMED.
  */
 function buildTiming(period: CareerDashaCanonicalPeriod): CareerEventTiming {
-  const hasStart = isValidDate(period.start);
-  const hasEnd = isValidDate(period.end);
+  const hasStart = isValidCareerSourceDate(period.start);
+  const hasEnd = isValidCareerSourceDate(period.end);
 
   if (!hasStart || !hasEnd) {
     return Object.freeze({
@@ -273,12 +236,7 @@ function collectDashaEvidenceIds(
   dashaEvidence: readonly CareerDashaCanonicalEvidence[],
   period: CareerDashaCanonicalPeriod
 ): readonly string[] {
-  const relevantEvidence = dashaEvidence.filter(e =>
-    e.level === period.level &&
-    e.planet === period.planet &&
-    e.effect === period.effect &&
-    e.direction === period.direction &&
-    e.role === period.role
+  const relevantEvidence = dashaEvidence.filter(e => matchesCareerActivationPeriod(e, period)
   );
   const identityKeys = relevantEvidence.map(e => e.identityKey);
   const uniqueIdentityKeys = [...new Set(identityKeys)];
@@ -537,7 +495,8 @@ function generateEvents(
     ad: CareerDashaCanonicalPeriod;
     pd: CareerDashaCanonicalPeriod;
     evidence: readonly CareerDashaCanonicalEvidence[];
-  }
+  },
+  diagnostics: Set<CareerEventSourceDiagnostic>
 ): CareerEvent[] {
   const events: CareerEvent[] = [];
   const periods = [
@@ -546,15 +505,25 @@ function generateEvents(
     { level: 'PD' as const, period: dashaAnalysis.pd }
   ];
 
-  for (const { level, period } of periods) {
+  for (const { period } of periods) {
     // EVT-02: Skip periods with UNKNOWN/INSUFFICIENT_DATA/UNAVAILABLE/NEUTRAL
     if (shouldSkipPeriod(period)) {
+      diagnostics.add(period.effect === 'DOES_NOT_ACTIVATE'
+        ? 'P2_09B_NON_ACTIVATION' : 'P2_09B_PERIOD_EVIDENCE_UNAVAILABLE');
       continue;
     }
 
     const isActivating = isActivatingPeriod(period);
     const isChallenging = isChallengingPeriod(period);
 
+    if (!isActivating && !isChallenging) diagnostics.add('P2_09B_NO_SUPPORTED_ACTIVATION_DIRECTION');
+    if ((isActivating || isChallenging) && !periodHasMatchingEvidence(period, dashaAnalysis.evidence)) {
+      diagnostics.add('P2_09B_ACTIVATION_EVIDENCE_MISSING');
+      continue;
+    }
+    if (isActivating && !opportunities.some(o => isQualifiedOpportunity(o) && o.evidenceIds.length > 0)) {
+      diagnostics.add('P2_09B_QUALIFIED_OPPORTUNITY_MISSING');
+    }
     // Generate challenge events independently of opportunities
     if (isChallenging) {
       const challengeEvidenceIds = collectDashaEvidenceIds(dashaAnalysis.evidence, period);
@@ -576,14 +545,10 @@ function generateEvents(
           continue;
         }
 
-        // Check if period has matching Dasha evidence
-        if (!periodHasMatchingEvidence(period, dashaAnalysis.evidence)) {
-          continue;
-        }
-
         // LINKAGE RULE: Check evidence-identity overlap between opportunity and activation
         if (!isOpportunityRelevantToPeriod(opportunity, period, dashaAnalysis.evidence)) {
-          continue; // No relevance established, skip this opportunity-activation pair
+          diagnostics.add('P2_09B_NATAL_LINKAGE_MISSING');
+          continue; // No relevance established
         }
 
         if (opportunity.direction === 'CONDITIONAL') {
@@ -811,15 +776,17 @@ export function buildCareerEvents(
   validateDashaAnalysis(dasha);
 
   // Generate events from opportunities and Dasha periods
+  const diagnostics = new Set<CareerEventSourceDiagnostic>();
   const rawEvents = generateEvents(trajectory.opportunities, {
     md: dasha.md,
     ad: dasha.ad,
     pd: dasha.pd,
     evidence: dasha.evidence
-  });
+  }, diagnostics);
 
   // Dedupe and sort events
   const events = dedupeEvents(rawEvents);
+  if (events.some(event => event.timing.type === 'UNTIMED')) diagnostics.add('P2_09B_SOURCE_DATES_UNAVAILABLE');
 
   // Collect all evidence IDs
   const allEvidenceIds = events.flatMap(e => e.evidenceIds);
@@ -834,6 +801,7 @@ export function buildCareerEvents(
     domain: 'CAREER',
     guaranteedEventsAvailable: false,
     events,
+    diagnostics: Object.freeze([...diagnostics].sort()),
     evidenceIds: sortedEvidenceIds,
     statement
   });

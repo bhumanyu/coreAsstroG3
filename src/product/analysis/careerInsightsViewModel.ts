@@ -354,6 +354,7 @@ export interface CareerInsightsViewModel {
   }>;
   readonly eventTimeline?: Readonly<{
     status: NonNullable<CareerViewModel['eventTimeline']>['status'];
+    reasonCodes: readonly CareerTimingReasonCode[];
     genericWindows: readonly Pick<NonNullable<CareerViewModel['eventTimeline']>['genericWindows'][number], 'genericType' | 'timing'>[];
   }>;
   readonly eventTimelineState: CareerInsightEventTimelineState;
@@ -375,15 +376,30 @@ export function isB06SuppressedWindows(diagnostics: readonly string[]): boolean 
   return diagnostics.some(diagnostic => B06_SUPPRESSED_WINDOW_DIAGNOSTICS.has(diagnostic));
 }
 
-/** First match wins: absent, unavailable, suppressed, empty, available. */
+export const CAREER_TIMING_REASON_CODES = [
+  'P2_09B_NON_ACTIVATION', 'P2_09B_PERIOD_EVIDENCE_UNAVAILABLE',
+  'P2_09B_NO_SUPPORTED_ACTIVATION_DIRECTION', 'P2_09B_ACTIVATION_EVIDENCE_MISSING',
+  'P2_09B_QUALIFIED_OPPORTUNITY_MISSING', 'P2_09B_NATAL_LINKAGE_MISSING',
+  'P2_09B_SOURCE_DATES_UNAVAILABLE', 'B06_SOURCE_TIMING_UNRESOLVED',
+  'B06_ACTIVATION_LINK_UNRESOLVED', 'B06_EVENT_PROVENANCE_UNRESOLVED',
+  'B06_DUPLICATE_SOURCE_CONFLICT', 'C9_ACTIVATION_IDENTITY_AMBIGUOUS',
+  'B06_B02_OUTCOME_LINK_UNRESOLVED', 'B06_NATAL_CHALLENGE_LINK_UNRESOLVED'
+] as const;
+export type CareerTimingReasonCode = typeof CAREER_TIMING_REASON_CODES[number];
+export function careerTimingReasonCodes(diagnostics: readonly string[]): readonly CareerTimingReasonCode[] {
+  return CAREER_TIMING_REASON_CODES.filter(code => diagnostics.includes(code));
+}
+
+/** Unavailable is authoritative; retained windows survive sibling suppression. */
 export function deriveEventTimelineState(
   timeline: CareerViewModel['eventTimeline'],
   diagnostics: readonly string[]
 ): CareerInsightEventTimelineState {
   if (!timeline) return 'ABSENT';
   if (timeline.status === 'UNAVAILABLE') return 'UNAVAILABLE';
+  if (timeline.genericWindows.length > 0) return 'WINDOWS_AVAILABLE';
   if (isB06SuppressedWindows(diagnostics)) return 'SUPPRESSED';
-  return timeline.genericWindows.length === 0 ? 'EXECUTED_EMPTY' : 'WINDOWS_AVAILABLE';
+  return 'EXECUTED_EMPTY';
 }
 
 export interface CareerInsightsSelectorOptions {
@@ -670,6 +686,7 @@ export function selectCareerInsightsViewModel(
     } : undefined,
     eventTimeline: source.eventTimeline ? {
       status: source.eventTimeline.status,
+      reasonCodes: careerTimingReasonCodes(source.eventTimelineDiagnostics),
       genericWindows: eventTimelineState !== 'WINDOWS_AVAILABLE' ? [] :
         source.eventTimeline.genericWindows.map(w => ({
           genericType: w.genericType,

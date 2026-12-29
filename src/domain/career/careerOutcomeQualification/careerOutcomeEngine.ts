@@ -132,7 +132,8 @@ function findOpportunity(
   event: CareerEvent
 ): CareerTrajectoryOpportunity | undefined {
   if (!event.opportunityId) return undefined;
-  return trajectory.opportunities.find(opportunity => opportunity.opportunityId === event.opportunityId);
+  const matches = trajectory.opportunities.filter(opportunity => opportunity.opportunityId === event.opportunityId);
+  return matches.length === 1 ? matches[0] : undefined;
 }
 
 function matchingActivationEvidence(
@@ -141,8 +142,9 @@ function matchingActivationEvidence(
   axes: CareerAnalyticalAxes
 ): readonly CareerDashaCanonicalAnalysis['evidence'][number][] {
   if (!event.activationId) return [];
-  return dasha.evidence.filter(item =>
-    item.identityKey === event.activationId &&
+  const records = dasha.evidence.filter(item => item.identityKey === event.activationId);
+  if (records.length !== 1) return [];
+  return records.filter(item =>
     item.direction === 'SUPPORT' &&
     (item.effect === 'ACTIVATES' || item.effect === 'PARTIALLY_ACTIVATES') &&
     axes.activation.supportingEvidenceOccurrenceIds.includes(item.id)
@@ -160,7 +162,8 @@ function isEligibleEvent(
   if (opportunity.evidenceIds.length === 0 || event.evidenceIds.length === 0 || activationEvidence.length === 0) return false;
   const eventEvidence = new Set(event.evidenceIds);
   return eventEvidence.has(event.activationId) &&
-    opportunity.evidenceIds.some(id => eventEvidence.has(id));
+    opportunity.evidenceIds.some(id => eventEvidence.has(id) &&
+      activationEvidence[0].provenance?.natalRootIds.includes(id));
 }
 
 function validateObservedDate(value: string, field: string): void {
@@ -289,7 +292,19 @@ export function buildCareerOutcomeAnalysis(input: CareerOutcomeAnalysisInput): C
 
   const candidateOutcomes: CareerOutcomeCandidate[] = [];
   if (promiseReady && activationReady) {
+    const groups = new Map<string, CareerEvent[]>();
     for (const event of events.events) {
+      const group = groups.get(event.eventId) ?? [];
+      group.push(event);
+      groups.set(event.eventId, group);
+    }
+    const fingerprint = (event: CareerEvent) => JSON.stringify([
+      event.eventType, event.status, event.timing.type, event.timing.start, event.timing.end,
+      event.opportunityId, event.activationId, sortedUnique(event.evidenceIds), sortedUnique(event.ruleIds)
+    ]);
+    for (const group of groups.values()) {
+      const event = group[0];
+      if (group.some(item => fingerprint(item) !== fingerprint(event))) continue;
       const opportunity = findOpportunity(trajectory, event);
       const activationEvidence = matchingActivationEvidence(event, dasha, axes);
       if (!isEligibleEvent(event, opportunity, activationEvidence)) continue;

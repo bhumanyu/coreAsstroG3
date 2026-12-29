@@ -2172,3 +2172,27 @@ describe('Event ID null vs literal "none" distinction', () => {
     expect(resultUndefined.events[0].eventId).not.toBe(resultLiteralNone.events[0].eventId);
   });
 });
+
+describe('FIX-08: producer-side timing blockers', () => {
+  it('reports no matching activation rather than fabricating a source event', () => {
+    const result = buildCareerEvents({
+      trajectory: createTrajectoryFixture(),
+      dasha: createDashaFixture({ md: createPeriod('MD'), evidence: [] })
+    });
+    expect(result.events).toEqual([]);
+    expect(result.diagnostics).toContain('P2_09B_ACTIVATION_EVIDENCE_MISSING');
+  });
+
+  it('does not attach evidence scoped to a different source period', () => {
+    const result = buildCareerEvents({
+      trajectory: createTrajectoryFixture(),
+      dasha: createDashaFixture({
+        md: createPeriod('MD'),
+        evidence: [createDashaEvidence('MD', { periodIdentityScope: 'CANONICAL',
+          periodId: 'other-period' as NonNullable<CareerDashaCanonicalPeriod['periodId']> })]
+      })
+    });
+    expect(result.events).toEqual([]);
+    expect(result.diagnostics).toContain('P2_09B_ACTIVATION_EVIDENCE_MISSING');
+  });
+});

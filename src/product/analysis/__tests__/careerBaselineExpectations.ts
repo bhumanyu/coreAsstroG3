@@ -22,7 +22,7 @@
  * on, and no private chart material.
  */
 
-export const CAREER_BASELINE_REGISTRY_VERSION = 'career-fix-01-baseline-v1' as const;
+export const CAREER_BASELINE_REGISTRY_VERSION = 'career-fix-01-baseline-v2-fix08-timing-diagnostics' as const;
 
 export type ProducerPresence = 'PRESENT' | 'ABSENT';
 
@@ -369,8 +369,10 @@ const B06_PARTIAL_BASELINE = Object.freeze({
   allTaxonomyReleaseDisabled: true,
   guaranteedEventsAvailable: false,
   diagnostics: Object.freeze([
+    'B06_NATAL_CHALLENGE_LINK_UNRESOLVED',
     'EVENT_SPECIFIC_TAXONOMY_NOT_VALIDATED',
     'NO_NATAL_LINKED_GENERIC_WINDOWS_AVAILABLE',
+    'P2_09B_NON_ACTIVATION',
     'UNLINKED_OR_UNQUALIFIED_GENERIC_WINDOWS_SUPPRESSED'
   ])
 });
@@ -700,7 +702,9 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
         diagnostics: Object.freeze([
           'EVENT_SPECIFIC_TAXONOMY_NOT_VALIDATED',
           'NO_NATAL_LINKED_GENERIC_WINDOWS_AVAILABLE',
-          'NO_P2_09B_SOURCE_WINDOWS_AVAILABLE'
+          'NO_P2_09B_SOURCE_WINDOWS_AVAILABLE',
+          'P2_09B_NON_ACTIVATION',
+          'P2_09B_QUALIFIED_OPPORTUNITY_MISSING'
         ])
       }),
       counts: {

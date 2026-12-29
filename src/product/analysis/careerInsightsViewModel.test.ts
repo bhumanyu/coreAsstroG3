@@ -895,8 +895,8 @@ describe('PR-139 follow-up: B06 presentation state precedence', () => {
     [false, true].flatMap(hasWindows => diagnostics.map(codes => ({
       status, hasWindows, codes,
       expected: status === 'UNAVAILABLE' ? 'UNAVAILABLE' :
-        codes.some(code => code !== 'EVENT_SPECIFIC_TAXONOMY_NOT_VALIDATED') ? 'SUPPRESSED' :
-        hasWindows ? 'WINDOWS_AVAILABLE' : 'EXECUTED_EMPTY'
+        hasWindows ? 'WINDOWS_AVAILABLE' :
+        codes.some(code => code !== 'EVENT_SPECIFIC_TAXONOMY_NOT_VALIDATED') ? 'SUPPRESSED' : 'EXECUTED_EMPTY'
     })))
   );
 
@@ -1157,8 +1157,8 @@ describe('B06 eventTimeline five-state precedence cross-product', () => {
   function expectedState(kind: TimelineKind, suppresses: boolean, hasWindows: boolean): CareerInsightEventTimelineState {
     if (kind === 'ABSENT') return 'ABSENT';
     if (kind === 'UNAVAILABLE') return 'UNAVAILABLE';
-    if (suppresses) return 'SUPPRESSED';
-    return hasWindows ? 'WINDOWS_AVAILABLE' : 'EXECUTED_EMPTY';
+    if (hasWindows) return 'WINDOWS_AVAILABLE';
+    return suppresses ? 'SUPPRESSED' : 'EXECUTED_EMPTY';
   }
 
   function modelFor(kind: TimelineKind, diagnostics: readonly string[], hasWindows: boolean) {
@@ -1213,11 +1213,11 @@ describe('B06 eventTimeline five-state precedence cross-product', () => {
   });
 
   it.each(['PARTIAL', 'GENERIC_WINDOWS_ONLY'] as const)(
-    'SUPPRESSED takes precedence over window presence for non-UNAVAILABLE status %s',
+    'retains verified windows despite sibling suppression for %s',
     status => {
       const model = modelFor(status, [SUPPRESSION_DIAGNOSTIC], true);
-      expect(model.eventTimelineState).toBe('SUPPRESSED');
-      expect(model.eventTimeline?.genericWindows).toEqual([]);
+      expect(model.eventTimelineState).toBe('WINDOWS_AVAILABLE');
+      expect(model.eventTimeline?.genericWindows).toHaveLength(1);
     }
   );
 

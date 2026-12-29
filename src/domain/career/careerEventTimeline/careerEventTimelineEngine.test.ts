@@ -1,3 +1,4 @@
+import { Planet } from '../../../types';
 import { describe, expect, it } from 'vitest';
 import { buildCareerEventTimeline, CAREER_EVENT_SPECIFIC_RULE_CATALOGUE } from './careerEventTimelineEngine';
 import type {
@@ -82,7 +83,16 @@ function makeAxes(overrides: {
 }
 
 function makeDasha(evidence: readonly Record<string, unknown>[]): CareerDashaCanonicalAnalysis {
-  return { evidence } as unknown as CareerDashaCanonicalAnalysis;
+  const period = (level: 'MD' | 'AD' | 'PD', start: string, end: string) => {
+    const activation = evidence.find(item => item.level === level);
+    return { level, planet: activation?.planet, role: activation?.role, effect: activation?.effect, direction: activation?.direction, start, end };
+  };
+  return {
+    evidence,
+    md: period('MD', '2027-01-01', '2027-12-31'),
+    ad: period('AD', '2028-01-01', '2028-06-30'),
+    pd: period('PD', '2027-06-01', '2027-07-01')
+  } as unknown as CareerDashaCanonicalAnalysis;
 }
 
 function activationEvidence(
@@ -95,14 +105,16 @@ function activationEvidence(
   return {
     identityKey,
     id,
-    level: 'MD',
+    level: effect === 'CHALLENGES' ? 'AD' : 'MD',
+    periodIdentityScope: 'UNSCOPED',
+    planet: Planet.SUN,
     role: 'PRIMARY_DRIVER',
     effect,
     direction,
     strength: 'STRONG',
     statement: 'Canonical C9 test evidence.',
     sourceIds: ['source-' + id],
-    provenance: { source: 'C9_DASHA', activationLevel: 'MD', natalRootIds }
+    provenance: { source: 'C9_DASHA', activationLevel: effect === 'CHALLENGES' ? 'AD' : 'MD', natalRootIds }
   };
 }
 
@@ -275,22 +287,19 @@ describe('B06 Career Event-Specific Timeline', () => {
     expect(result.genericWindows).toEqual([]);
   });
 
-  it('C11 semantic identity: preserves distinct source windows sharing the same evidence identities', () => {
+  it('rejects a changed interval even when the activation and natal evidence match', () => {
     const first = opportunityEvent('event-overlap-1');
     const second = { ...opportunityEvent('event-overlap-2'), timing: { type: 'DASHA_PERIOD_WINDOW' as const, start: '2027-06-01', end: '2028-03-01' } };
     const result = buildCareerEventTimeline(makeInput({ events: [first, second] }));
-
-    expect(result.genericWindows).toHaveLength(2);
-    expect(new Set(result.genericWindows.map(item => item.windowId)).size).toBe(2);
-    expect(result.genericWindows[0].evidence.semanticIdentityIds)
-      .toEqual(result.genericWindows[1].evidence.semanticIdentityIds);
-    expect(result.genericWindows.map(item => item.timing.start)).toEqual(['2027-01-01', '2027-06-01']);
+    expect(result.genericWindows.map(item => item.sourceEventId)).toEqual([first.eventId]);
+    expect(result.diagnostics).toContain('B06_SOURCE_TIMING_UNRESOLVED');
   });
 
   it('retains the proposed taxonomy as unvalidated and emits no unsupported specific event type', () => {
     const result = buildCareerEventTimeline(makeInput());
 
     expect(CAREER_EVENT_SPECIFIC_RULE_CATALOGUE).toHaveLength(10);
+    expect(CAREER_EVENT_SPECIFIC_RULE_CATALOGUE.every(rule => Object.isFrozen(rule) && Object.isFrozen(rule.requiredEvidence))).toBe(true);
     expect(result.taxonomy.every(item => item.validationStatus === 'UNVALIDATED' && item.releaseEnabled === false)).toBe(true);
     expect(result.eventCandidates).toEqual([]);
     expect(result.diagnostics).toContain('EVENT_SPECIFIC_TAXONOMY_NOT_VALIDATED');
@@ -475,27 +484,66 @@ describe('B06 Career Event-Specific Timeline', () => {
     expect(window.timing.end).toBe('2027-12-31');
   });
 
-  it('sorts generic windows deterministically by windowId regardless of input event order', () => {
+  it('collapses alias windows deterministically regardless of input event order', () => {
     const first = opportunityEvent('event-sort-b');
     const second = opportunityEvent('event-sort-a');
     const result = buildCareerEventTimeline(makeInput({ events: [first, second] }));
 
     expect(result.genericWindows.map(item => item.windowId)).toEqual([
-      'B06_GENERIC_WINDOW:event-sort-a',
-      'B06_GENERIC_WINDOW:event-sort-b'
+      'B06_GENERIC_WINDOW:event-sort-a'
     ]);
   });
 
-  it('retains both windows when their source timing intervals overlap', () => {
-    const first = opportunityEvent('event-overlap-a', 'activation-support-1');
-    const second = {
-      ...opportunityEvent('event-overlap-b', 'activation-support-1'),
-      timing: { type: 'DASHA_PERIOD_WINDOW' as const, start: '2027-06-01', end: '2028-03-01' }
-    };
-    const result = buildCareerEventTimeline(makeInput({ events: [first, second] }));
-
-    expect(result.genericWindows).toHaveLength(2);
+  it('retains genuinely distinct nested canonical periods without merging dates', () => {
+    const first = opportunityEvent('event-overlap-a');
+    const second = { ...opportunityEvent('event-overlap-b', 'activation-support-pd'),
+      timing: { type: 'DASHA_PERIOD_WINDOW' as const, start: '2027-06-01', end: '2027-07-01' } };
+    const pd = { ...activationEvidence('activation-support-pd', 'dasha-occ-pd', 'ACTIVATES', 'SUPPORT'),
+      level: 'PD', provenance: { source: 'C9_DASHA', activationLevel: 'PD', natalRootIds: ['natal-identity-1'] } };
+    const result = buildCareerEventTimeline(makeInput({
+      events: [first, second],
+      dashaEvidence: [activationEvidence('activation-support-1', 'dasha-occ-support', 'ACTIVATES', 'SUPPORT'), pd],
+      axes: makeAxes({ activationSupport: ['dasha-occ-support', 'dasha-occ-pd'] }),
+      outcomeCandidates: [makeOutcomeCandidate(first), makeOutcomeCandidate(second, ['dasha-occ-pd'])]
+    }));
     expect(result.genericWindows.map(item => item.timing)).toEqual([first.timing, second.timing]);
+  });
+
+  it.each([
+    { type: 'UNTIMED' as const },
+    { type: 'DASHA_PERIOD_WINDOW' as const, start: '2027-02-31', end: '2027-12-31' },
+    { type: 'DASHA_PERIOD_WINDOW' as const, start: '2027-12-31', end: '2027-01-01' }
+  ])('withholds unverified or invalid source intervals: %o', timing => {
+    const event = { ...opportunityEvent(), timing };
+    const result = buildCareerEventTimeline(makeInput({ events: [event] }));
+    expect(result.genericWindows).toEqual([]);
+    expect(result.diagnostics).toContain('B06_SOURCE_TIMING_UNRESOLVED');
+  });
+
+  it('withholds conflicting duplicate event IDs and collapses exact duplicates', () => {
+    const event = opportunityEvent();
+    const valid = makeInput({ events: [event, event], outcomeCandidates: [makeOutcomeCandidate(event)] });
+    const collapsed = buildCareerEventTimeline(valid);
+    expect(collapsed.genericWindows).toHaveLength(1);
+    expect(collapsed.status).toBe('GENERIC_WINDOWS_ONLY');
+    expect(collapsed.diagnostics).toContain('B06_DUPLICATE_WINDOW_COLLAPSED');
+    const conflicting = buildCareerEventTimeline(makeInput({ events: [event, { ...event, ruleIds: ['invalid'] }] }));
+    expect(conflicting.genericWindows).toEqual([]);
+    expect(conflicting.diagnostics).toContain('B06_DUPLICATE_SOURCE_CONFLICT');
+  });
+
+  it('withholds a candidate whose B02 timing is inconsistent with its verified source', () => {
+    const event = opportunityEvent();
+    const result = buildCareerEventTimeline(makeInput({
+      events: [event], outcomeCandidates: [{ ...makeOutcomeCandidate(event), timing: { type: 'UNTIMED' } }]
+    }));
+    expect(result.genericWindows).toEqual([]);
+  });
+
+  it('preserves producer blockers when no source windows exist', () => {
+    const input = makeInput({ events: [] });
+    const result = buildCareerEventTimeline({ ...input, events: { ...input.events, diagnostics: ['P2_09B_QUALIFIED_OPPORTUNITY_MISSING'] } });
+    expect(result.diagnostics).toContain('P2_09B_QUALIFIED_OPPORTUNITY_MISSING');
   });
 
   // 6E: missing/partial evidence status and diagnostics.
@@ -660,6 +708,7 @@ describe('B06 suppression diagnostic literals (selector contract)', () => {
     expect(result.status).toBe('PARTIAL');
     expect(result.genericWindows).toEqual([]);
     expect(result.diagnostics).toEqual([
+      'B06_NATAL_CHALLENGE_LINK_UNRESOLVED',
       'EVENT_SPECIFIC_TAXONOMY_NOT_VALIDATED',
       NO_NATAL_LITERAL,
       SUPPRESSED_LITERAL
@@ -675,6 +724,7 @@ describe('B06 suppression diagnostic literals (selector contract)', () => {
     expect(result.status).toBe('PARTIAL');
     expect(result.genericWindows).toEqual([]);
     expect(result.diagnostics).toEqual([
+      'B06_B02_OUTCOME_LINK_UNRESOLVED',
       'EVENT_SPECIFIC_TAXONOMY_NOT_VALIDATED',
       NO_NATAL_LITERAL,
       SUPPRESSED_LITERAL
@@ -704,6 +754,7 @@ describe('B06 suppression diagnostic literals (selector contract)', () => {
     expect(result.status).toBe('PARTIAL');
     expect(result.genericWindows).toHaveLength(1);
     expect(result.diagnostics).toEqual([
+      'B06_ACTIVATION_LINK_UNRESOLVED',
       'EVENT_SPECIFIC_TAXONOMY_NOT_VALIDATED',
       SUPPRESSED_LITERAL
     ]);

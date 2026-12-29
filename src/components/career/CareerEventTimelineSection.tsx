@@ -1,3 +1,4 @@
+import { careerTimingReasonCodes } from '../../product/analysis/careerInsightsViewModel';
 import React from 'react';
 import type { ProductCareerEventTimeline } from '../../product/analysis/productAnalysisTypes';
 import { useTranslation } from 'react-i18next';
@@ -73,6 +74,8 @@ export const CareerEventTimelineSection: React.FC<CareerEventTimelineSectionProp
 
     <div className="space-y-2">
       <h3 className="text-xs font-semibold text-ca-text">{t('ui.timeline.genericWindows')}</h3>
+      {eventTimeline.status === 'PARTIAL' && eventTimeline.genericWindows.length > 0 && <p className="text-xs text-ca-text-muted">{t('ui.timeline.partialWindows')}</p>}
+      {careerTimingReasonCodes(diagnostics).map(code => <p key={code} className="text-xs text-ca-text-muted">{t('ui.timeline.reasons.' + code)}</p>)}
       {eventTimeline.genericWindows.length === 0 ? (
         <p className="text-xs text-ca-text-muted">
           {t('ui.timeline.noGeneric')}

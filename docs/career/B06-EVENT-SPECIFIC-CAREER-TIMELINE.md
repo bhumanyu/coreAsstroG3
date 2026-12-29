@@ -126,3 +126,7 @@ The result is attached as a sibling downstream artifact to `CareerConclusionData
 - No Dasha-only event.
 - No change to C11, P2-09A/P2-09B temporal authority, or A05 `asOf` resolution.
 - No changes to Dasha dates or interval boundaries.
+
+### FIX-08 continuity hardening
+
+See [CAREER-FIX-08](CAREER-FIX-08-SUSTAINABILITY-TIMING-EVENTS.md) for the superseding dated-interval contract, exact scoped C9 source match, duplicate policy, producer/qualification reason codes, and localized partial-window projection. Earlier language about overlapping source event IDs does not permit altered dates or duplicate aliases. Untimed P2-09B candidates may remain upstream but are not B06 intervals. All specific event rules remain disabled.
