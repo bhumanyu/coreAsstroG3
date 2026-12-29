@@ -3,7 +3,7 @@ import type { ExplanationContext } from '../types/explanationContextTypes';
 import { validateAi02Claims, rejectAi02Submission, relationshipTargetId } from '../validation/validateAi02Claims';
 import { buildDomainEvidenceOwners, classifyEvidenceOwnership } from '../context/evidenceOwnership';
 export { classifyEvidenceOwnership } from '../context/evidenceOwnership';
-import { buildExplanationContext, type BuildExplanationContextOptions } from '../context/buildExplanationContext';
+import { buildSelectedExplanationContext, type BuildSelectedExplanationContextOptions } from '../selection/buildSelectedExplanationContext';
 import type { Horoscope } from '../../types';
 import { systemClock } from '../../core/analysis/Clock';
 import { buildProductAiContext } from '../context/aiContextFactory';
@@ -196,9 +196,23 @@ async function runAiExplanationInternal(
     if (enforce && !executionPolicy.provenanceAvailable) {
       return Object.freeze({ kind: 'ERROR', requestId, task: options.task, status: 'ERROR', message: 'AI-02 requires recorded rule and interpretation policy versions.', providerExecutionOutcome: 'NOT_STARTED', evidenceResolutionOutcome: 'NOT_AVAILABLE', unresolvedEvidenceCount: 0, warnings: Object.freeze([]), claimValidation: Object.freeze({ mode: 'ENFORCE' as const, outcome: 'REJECT' as const, acceptedCount: 0, rejectedCount: 0, diagnostics: rejectAi02Submission('VERSION_PROVENANCE_REQUIRED').diagnostics }) });
     }
-    const explanationOptions: BuildExplanationContextOptions | undefined =
+    const explanationOptions: BuildSelectedExplanationContextOptions | undefined =
       executionPolicy.explanationContextOptions;
-    const explanationContext = explanationOptions ? buildExplanationContext(context, options.task, explanationOptions) : undefined;
+    const selectedGraph = explanationOptions
+      ? buildSelectedExplanationContext(context, options.task, explanationOptions)
+      : undefined;
+    if (selectedGraph?.outcome === 'INSUFFICIENT') {
+      return Object.freeze({
+        kind: 'ERROR', requestId, task: options.task, status: 'ERROR',
+        message: 'Insufficient mandatory evidence for a grounded explanation.',
+        providerExecutionOutcome: 'NOT_STARTED',
+        evidenceResolutionOutcome: 'NOT_AVAILABLE',
+        unresolvedEvidenceCount: 0,
+        warnings: Object.freeze([])
+      });
+    }
+    const explanationContext = selectedGraph?.outcome === 'READY'
+      ? selectedGraph.explanationContext : undefined;
     const request = createAiRequest(
       options.task,
       context,
