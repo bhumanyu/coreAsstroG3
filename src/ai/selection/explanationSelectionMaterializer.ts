@@ -185,54 +185,47 @@ export function materializeExplanationContext(input: MaterializeExplanationConte
         detail: 'Producer assessment endpoint exists but was omitted by deterministic selection.' });
     }
   }
-  // Adapter RULE candidates are minted only from accepted producer evidence.
-  // Include non-canonical tasks; canonical aggregate rule IDs add diagnostics
-  // even when no accepted evidence produced a RULE candidate.
-  const acceptedRuleGroups = new Map<string, Set<string>>();
-  for (const [id, evidence] of adapted.sourceReferences) {
-    const ruleId = evidence.ruleId?.trim();
-    if (!ruleId) continue;
-    const ids = acceptedRuleGroups.get(ruleId) ?? new Set<string>();
-    ids.add(id);
-    acceptedRuleGroups.set(ruleId, ids);
+  // The adapter's actual RULE candidates, not inferred evidence groups, are
+  // the producer authority. Canonical aggregate IDs are an additional source.
+  const producerRuleGroups = new Map<string, typeof adapted.candidates[number][]>();
+  for (const candidate of adapted.candidates) {
+    if (candidate.kind !== 'RULE') continue;
+    const ruleId = candidate.provenance?.ruleId;
+    if (typeof ruleId !== 'string' || !ruleId.trim()) missing(candidate.candidateId);
+    const members = producerRuleGroups.get(ruleId) ?? [];
+    members.push(candidate);
+    producerRuleGroups.set(ruleId, members);
   }
   const canonicalRuleIds = canonicalConclusion?.sourceModule === 'C11'
     ? canonicalConclusion.canonicalRuleIds
     : canonicalConclusion?.sourceModule === 'CW-05' ? canonicalConclusion.ruleIds : [];
-  const allRuleIds = new Set([...acceptedRuleGroups.keys(), ...canonicalRuleIds]);
+  const allRuleIds = new Set([...producerRuleGroups.keys(), ...canonicalRuleIds]);
   for (const ruleId of [...allRuleIds].sort(compare)) {
-    const relatedEvidenceIds = [...(acceptedRuleGroups.get(ruleId) ?? [])].sort(compare);
-    const producerRuleCandidates = adapted.candidates.filter(
-      c => c.kind === 'RULE' && c.provenance?.ruleId === ruleId,
-    );
-    const selectedRuleCandidates = producerRuleCandidates.filter(
-      c => selectedById.has(c.candidateId),
-    );
-    const selectedRuleEvidenceIds = new Set<string>();
-    for (const candidate of selectedRuleCandidates) {
-      for (const dependency of candidate.dependencies ?? []) {
-        if (dependency.dependencyKind === 'RULE_ASSOCIATED_FINDING') {
-          selectedRuleEvidenceIds.add(dependency.targetCandidateId);
-        }
-      }
-    }
-    if (producerRuleCandidates.length && selectedRuleCandidates.length === 0) {
+    const producerCandidates = producerRuleGroups.get(ruleId) ?? [];
+    const selectedCandidates = producerCandidates.filter(c => selectedById.has(c.candidateId));
+    const expectedIds = new Set(producerCandidates.flatMap(c =>
+      (c.dependencies ?? []).filter(d => d.dependencyKind === 'RULE_ASSOCIATED_FINDING')
+        .map(d => d.targetCandidateId)));
+    const relatedEvidenceIds = [...expectedIds].sort(compare);
+    if (producerCandidates.length && selectedCandidates.length === 0) {
       diagnostics.push({ code: 'SELECTION_RULE_OMITTED', ruleId, relatedEvidenceIds,
-        detail: 'Accepted producer rule exists but all of its candidates were omitted by selection.' });
+        detail: 'Producer RULE candidates exist but selection omitted all of them.' });
       continue;
     }
-    const missingIds = relatedEvidenceIds.filter(id => !selectedRuleEvidenceIds.has(id));
+    const selectedIds = new Set(selectedCandidates.flatMap(c =>
+      (c.dependencies ?? []).filter(d => d.dependencyKind === 'RULE_ASSOCIATED_FINDING')
+        .map(d => d.targetCandidateId)));
+    const missingIds = relatedEvidenceIds.filter(id => !selectedIds.has(id));
     if (missingIds.length) {
-      diagnostics.push({ code: 'RULE_EVIDENCE_NOT_SELECTED', ruleId,
-        relatedEvidenceIds: missingIds,
-        detail: 'Accepted producer rule evidence was not retained in the selected rule graph.' });
+      diagnostics.push({ code: 'RULE_EVIDENCE_NOT_SELECTED', ruleId, relatedEvidenceIds: missingIds,
+        detail: 'Producer RULE evidence dependencies were not selected.' });
       continue;
     }
     if (rules.has(ruleId)) continue;
     const rawEvidenceIds = [...new Set(context.evidence.filter(e => e.ruleId?.trim() === ruleId).map(e => e.id))].sort(compare);
     if (!rawEvidenceIds.length) {
       diagnostics.push({ code: 'RULE_LINK_UNRESOLVED', ruleId,
-        detail: 'Canonical rule has no explicit rule-bearing evidence in the producer context.' });
+        detail: 'Canonical aggregate rule has no explicit rule-bearing evidence in the producer context.' });
       continue;
     }
     const reasons = new Set<ExplanationEvidenceExclusionReason>();
@@ -242,7 +235,7 @@ export function materializeExplanationContext(input: MaterializeExplanationConte
     diagnostics.push({ code: 'RULE_EVIDENCE_NOT_SELECTED', ruleId,
       relatedEvidenceIds: rawEvidenceIds,
       ...(reasons.size ? { exclusionReasons: [...reasons].sort(compare) } : {}),
-      detail: 'Canonical aggregate rule references evidence not retained in the graph.' });
+      detail: 'Canonical aggregate rule evidence did not survive selection.' });
   }
   if (!canonicalConclusion) {
     const expected: Partial<Record<AiTask, string>> = {
