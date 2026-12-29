@@ -134,7 +134,12 @@ describe('AI-05F trusted chart -> real adapter -> AI-02 renderer (mock OpenAI)',
       expect(dropped.governance.finish).toHaveBeenCalledExactlyOnceWith(expect.anything(),'REJECTED',undefined,undefined);
       spy.mockReturnValueOnce(ready({...canonicalGraph('Canonical statement'),rules:[]}));
       const result=await partial.service.execute(principal,partial.input);
-      expect(result).toMatchObject({ok:true,result:{status:'PARTIAL'},provenance:{catalogOmitted:2}});
+      expect(result).toMatchObject({ok:true,result:{status:'PARTIAL'},provenance:{catalogOmitted:1}});
+      expect(partial.fetcher).toHaveBeenCalledTimes(2);
+      expect(partial.governance.finish).toHaveBeenCalledExactlyOnceWith(
+        expect.anything(), 'SUCCEEDED', expect.any(Number), expect.anything(),
+      );
+      if (result.ok) expect(result.result.warnings.length).toBeGreaterThan(0);
     } finally {spy.mockRestore();}
   });
   it('rejects catalog INSUFFICIENT before provider and settles exactly once', async () => {
