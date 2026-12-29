@@ -34,3 +34,4 @@ artifacts/
 
 # Vite timestamp files
 vite.config.ts.timestamp-*.mjs
+nul
