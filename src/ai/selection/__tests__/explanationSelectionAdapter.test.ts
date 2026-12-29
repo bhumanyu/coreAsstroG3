@@ -437,6 +437,36 @@ describe('DES-02C1B — assessment, relationship and rule candidates', () => {
     ]));
   });
 
+  it('encodes every (ruleId, owner) pair injectively, including punctuation and owner-like suffixes', () => {
+    const ruleIds = ['R:CAREER', 'R%CAREER', 'R CAREER', 'R:WEALTH', 'R', 'R:CAREER:WEALTH'];
+    const entries = ruleIds.flatMap((ruleId, i) => [
+      evidence('ENC-C-' + i, { ruleId }),
+      evidence('ENC-W-' + i, { ruleId }),
+    ]);
+    const result = adaptExplanationSelectionInput({
+      task: 'CHART_SYNTHESIS',
+      context: context(entries, {
+        owners: [
+          owner('CAREER', ...entries.filter(e => e.id.startsWith('ENC-C-')).map(e => e.id))[0],
+          owner('WEALTH', ...entries.filter(e => e.id.startsWith('ENC-W-')).map(e => e.id))[0],
+        ],
+      }),
+    });
+    const rules = result.candidates.filter(c => c.kind === 'RULE');
+    expect(rules).toHaveLength(ruleIds.length * 2);
+    expect(new Set(rules.map(c => c.candidateId)).size).toBe(rules.length);
+    for (const rule of rules) {
+      expect(rule.candidateId).toBe(
+        'rule:' + encodeURIComponent(rule.provenance?.ruleId as string) +
+        ':' + encodeURIComponent(rule.owner as string),
+      );
+      expect(ruleIds).toContain(rule.provenance?.ruleId);
+    }
+    expect(rules.map(r => r.candidateId)).toContain('rule:R%3ACAREER:CAREER');
+    expect(rules.map(r => r.candidateId)).toContain('rule:R%25CAREER:WEALTH');
+    expect(rules.map(r => r.candidateId)).toContain('rule:R%20CAREER:CAREER');
+  });
+
   it('splits a multi-owner ruleId into per-owner RULE candidates', () => {
     const careerItem = evidence('R-CAREER', { ruleId: 'R-SHARED' });
     const wealthItem = evidence('R-WEALTH', { ruleId: 'R-SHARED' });
@@ -450,6 +480,7 @@ describe('DES-02C1B — assessment, relationship and rule candidates', () => {
       }),
     });
     const rules = result.candidates.filter(c => c.kind === 'RULE');
+    // Components are encoded independently; the hyphenated ruleId needs no escaping.
     expect(rules.map(c => c.candidateId)).toEqual(['rule:R-SHARED:CAREER', 'rule:R-SHARED:WEALTH']);
     expect(rules[0].dependencies).toEqual([
       expect.objectContaining({ targetCandidateId: 'R-CAREER', dependencyKind: 'RULE_ASSOCIATED_FINDING' }),
