@@ -557,6 +557,9 @@ export interface ProductCareerPathwayModeAssessment {
   readonly personalPreference: 'NOT_ASSESSED';
 }
 
+/** Evidence/reference-only DTO; contains no Horoscope or executable engine objects. */
+export type ProductCareerNatalPathwayAssessment = import('../../domain/career/careerPathway/careerNatalPathwayTypes').CareerNatalPathwayAssessment;
+
 export interface ProductCareerPathwayAnalysis {
   readonly reasoningVersion: 'B05';
   readonly methodVersion: 'B05-DUAL-POTENTIAL-v1';
@@ -747,6 +750,8 @@ export interface CareerProductAnalysis {
   readonly outcomeQualification?: ProductCareerOutcomeAnalysis;
   /** B05: compares explicit B02 employment/service and independent/business candidates; not suitability. */
   readonly pathwayPotential?: ProductCareerPathwayAnalysis;
+  /** FIX-07: Independent natal source indicators. No B02 gate or B05 verdict is applied. */
+  readonly natalPathways?: ProductCareerNatalPathwayAssessment;
   /** B06: specific event taxonomy is gated; only qualified generic windows are projected. */
   readonly eventTimeline?: ProductCareerEventTimeline;
   /** C8 orchestration conflicts retained for audit and persistence. */

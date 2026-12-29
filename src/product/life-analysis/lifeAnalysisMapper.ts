@@ -244,6 +244,7 @@ export function buildLifeAnalysisViewModel(
       careerConclusionData?.internalArtifacts?.careerOrchestrationQuarantineRecords,
     analyticalAxes: careerConclusionData?.careerAnalyticalAxes,
     careerOutcomeAnalysis: careerConclusionData?.careerOutcomeAnalysis,
+    ...(careerConclusionData?.careerNatalPathwayAssessment ? { careerNatalPathwayAssessment: careerConclusionData.careerNatalPathwayAssessment } : {}),
     careerEventTimeline: careerConclusionData?.careerEventTimeline,
     confidenceCoverage: careerConclusionData?.canonicalCareerFinalSynthesis?.confidenceCoverage,
     confidenceReasons: careerConclusionData?.canonicalCareerFinalSynthesis?.confidenceReasons,

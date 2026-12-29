@@ -68,6 +68,7 @@ export interface CareerExperienceProjectionSource {
     readonly ranking: Pick<CareerViewModel['profession']['ranking'], 'status' | 'diagnostics'>;
   };
   readonly pathwayPotential?: Pick<NonNullable<ProductCareerPathwayAnalysis>, 'status'>;
+  readonly natalPathways?: CareerViewModel['natalPathways'];
   readonly eventTimeline?: Pick<ProductCareerEventTimeline, 'status' | 'genericWindows'>;
   readonly eventTimelineDiagnostics: readonly string[];
   readonly analyticalAxes?: {
@@ -149,14 +150,13 @@ export function selectCareerExperienceViewModel(
               ? 'PARTIAL'
               : 'UNAVAILABLE';
 
-  const pathwayState: CareerExperienceNavigationIndicator = !source.pathwayPotential
-    ? 'ABSENT'
-    : source.pathwayPotential.status === 'AVAILABLE'
-      ? 'AVAILABLE'
-      : source.pathwayPotential.status === 'PARTIAL'
-        || source.pathwayPotential.status === 'UNRESOLVED'
-        ? 'PARTIAL'
-        : 'UNAVAILABLE';
+  const hasNatalPathwayContext = source.natalPathways?.modes.some(item =>
+    item.status === 'HYPOTHESIS_IDENTIFIED' || item.status === 'CONTEXT_ONLY') === true;
+  const pathwayState: CareerExperienceNavigationIndicator = source.pathwayPotential?.status === 'AVAILABLE'
+    ? 'AVAILABLE'
+    : hasNatalPathwayContext || source.pathwayPotential?.status === 'PARTIAL' || source.pathwayPotential?.status === 'UNRESOLVED'
+      ? 'PARTIAL'
+      : source.pathwayPotential || source.natalPathways ? 'UNAVAILABLE' : 'ABSENT';
 
   const eventState: CareerExperienceNavigationIndicator = !source.eventTimeline
     ? 'ABSENT'

@@ -1,3 +1,4 @@
+import { analyzeCareerNatalPathways } from './careerPathway/careerNatalPathwayEngine';
 import { buildCareerD10ExpressionLinks } from './careerD10ExpressionLinkage';
 import { buildCareerIntegratedInterpretation } from './careerInterpretation/careerIntegratedInterpretation';
 import type { Horoscope, Planet } from '../../types';
@@ -1077,6 +1078,10 @@ export function interpretCareerV2(
     // Profession analysis is the only engine with a typed failure diagnostic for non-fatal handling.
   }
 
+  // FIX-07: Discover unqualified natal arrangement/context hypotheses from
+  // the original D1 foundation, independently of B02/B05 outcome timing.
+  const careerNatalPathwayAssessment = analyzeCareerNatalPathways({ foundation: canonicalCareerFoundation });
+
   // B02: Qualify P2-09B candidate windows only when B01 natal promise and activation
   // are independently established. Explicit observed facts are passed through separately;
   // no observed outcome is inferred from chart or candidate-window data.
@@ -1404,6 +1409,7 @@ export function interpretCareerV2(
       evidenceContinuityReport, // Gate D: Evidence continuity validation report
       careerTrajectory, // P2-11G: Career trajectory analysis (downstream consumer of C11)
       careerEvents, // P2-11G: Career events analysis (downstream consumer of trajectory and C9)
+      careerNatalPathwayAssessment, // FIX-07: natal-only, never qualifies B02/B05
       careerOutcomeAnalysis, // B02: qualified candidates + explicitly supplied observed facts
       careerEventTimeline, // B06: natal-linked generic windows; specific event taxonomy gated
       careerProfessionAnalysis, // P2-11F Gate F: Career profession analysis (downstream consumer of C8, C10, evidence)

@@ -18,6 +18,7 @@ import type {
   ProductCareerExpressionCoverageSummary,
   ProductCareerOutcomeAnalysis,
   ProductCareerPathwayAnalysis,
+  ProductCareerNatalPathwayAssessment,
   ProductCareerEventTimeline,
   ProductCareerProfessionRanking,
   ProductCareerPatternQualification,
@@ -347,6 +348,7 @@ export interface CareerViewModel {
   readonly outcomeQualification?: ProductCareerOutcomeAnalysis;
   /** B05: Evidence-bounded comparison of explicit employment/service and independent/business candidates. */
   readonly pathwayPotential?: ProductCareerPathwayAnalysis;
+  readonly natalPathways?: ProductCareerNatalPathwayAssessment;
   /** B06: source-backed generic windows and explicit unvalidated event taxonomy. */
   readonly eventTimeline?: ProductCareerEventTimeline;
   readonly eventTimelineDiagnostics: readonly string[];
@@ -751,6 +753,7 @@ export function selectCareerViewModel(
     analyticalAxes: career.analyticalAxes,
     outcomeQualification: career.outcomeQualification,
     pathwayPotential: career.pathwayPotential,
+    ...(career.natalPathways ? { natalPathways: career.natalPathways } : {}),
     eventTimeline: career.eventTimeline,
     eventTimelineDiagnostics: career.eventTimeline?.diagnostics ?? [],
     hero,

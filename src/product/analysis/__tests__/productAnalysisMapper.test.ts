@@ -1,3 +1,4 @@
+import { analyzeCareerNatalPathways } from '../../../domain/career/careerPathway/careerNatalPathwayEngine';
 import { describe, it, expect } from 'vitest';
 import type { BirthDetails, Horoscope } from '../../../types';
 import { AyanamsaType, Planet, Sign } from '../../../types';
@@ -1026,6 +1027,26 @@ describe('Canonical ProductAnalysis Mapper & Selectors (P-UI-02)', () => {
     expect(analysis.career.pathwayPotential?.suitabilityAvailable).toBe(false);
     expect(analysis.career.pathwayPotential?.otherCareerCandidateCount).toBe(0);
     expect(selectCareer(analysis).pathwayPotential).toEqual(analysis.career.pathwayPotential);
+  });
+
+  it('projects natal pathway assessment without B02 or B05 and preserves the exact source DTO', () => {
+    const natal = analyzeCareerNatalPathways({});
+    const viewModel: LifeAnalysisViewModel = {
+      ...sampleViewModel,
+      careerDetail: {
+        ...sampleViewModel.careerDetail!,
+        careerOutcomeAnalysis: undefined,
+        careerNatalPathwayAssessment: natal
+      }
+    };
+    const analysis = mapProductAnalysis({ birthDetails: sampleBirth, horoscope: sampleHoroscope,
+      lifeAnalysisViewModel: viewModel, context: sampleContext });
+    expect(analysis.career.natalPathways).toEqual(natal);
+    expect(analysis.career.natalPathways).not.toBe(natal);
+    expect(analysis.career.pathwayPotential).toBeUndefined();
+    const career = selectCareerViewModel(analysis);
+    expect(career.natalPathways).toEqual(natal);
+    expect(selectCareerInsightsViewModel(analysis, career).natalPathways).toEqual(natal);
   });
 
   it('2. D10 relationship mapping preserves semantics and never returns percentage', () => {
