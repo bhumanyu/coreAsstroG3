@@ -28,7 +28,7 @@ function canonical(context: AiContext, task: AiTask): ExplanationCanonicalConclu
   if ((task === 'CHART_SYNTHESIS' || task === 'LIFE_ANALYSIS_EXPLANATION') && context.lifeAnalysis) return { ...clone(context.lifeAnalysis), sourceModule: 'LIFE_ANALYSIS' };
   return null;
 }
-function assessmentStatus(status: string): ExplanationAssessmentStatus {
+export function assessmentStatus(status: string): ExplanationAssessmentStatus {
   if (status === 'UNAVAILABLE') return 'UNAVAILABLE';
   if (status === 'INSUFFICIENT_DATA' || status === 'UNDETERMINED') return 'INSUFFICIENT_DATA';
   if (status === 'PARTIAL' || status === 'LIMITED' || status === 'LIMITED_EVIDENCE') return 'PARTIAL';

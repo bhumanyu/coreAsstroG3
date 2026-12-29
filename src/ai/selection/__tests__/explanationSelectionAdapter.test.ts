@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { AiContext, AiEvidence } from '../../types/aiContextTypes';
 import type { AiTask } from '../../types/aiRequestTypes';
 import { adaptExplanationSelectionInput } from '../explanationSelectionAdapter';
+import { buildExplanationContext } from '../../context/buildExplanationContext';
 
 const TASKS: readonly AiTask[] = [
   'CAREER_ANALYSIS', 'WEALTH_ANALYSIS', 'CHART_SYNTHESIS',
@@ -62,9 +63,13 @@ describe('DES-02C1A — canonical and evidence candidate adapter', () => {
       expect(result.candidates).toEqual([]);
       expect(result.diagnostics.map((d) => d.code)).toContain('TASK_SCOPE_MISMATCH');
     } else {
-      expect(result.candidates.map((c) => c.candidateId)).toEqual(['OCC-1']);
-      expect(result.sourceReferences.get('OCC-1')).toBe(e);
+      // C1B: the CAREER domain-interpretation fallback also mints an
+      // ASSESSMENT finding candidate (UNAVAILABLE status, so no relationship).
+      expect(result.candidates.map((c) => c.candidateId)).toEqual([
+        'OCC-1', 'finding:assessment:CAREER:domain',
+      ]);
       expect(result.candidates[0].kind).toBe('FINDING');
+      expect(result.sourceReferences.get('OCC-1')).toBe(e);
     }
   });
 
@@ -75,9 +80,15 @@ describe('DES-02C1A — canonical and evidence candidate adapter', () => {
     ['LIFE_ANALYSIS_EXPLANATION', 'LIFE', 'context.lifeAnalysis'],
   ] as const)('maps existing canonical source for %s, never fabricating evidence', (task, source, id) => {
     const result = adaptExplanationSelectionInput({ task, context: context([], { canonical: source }) });
-    expect(result.candidates).toEqual([expect.objectContaining({
+    // C1B: CAREER/WEALTH canonical sources also mint their domain assessment.
+    const assessmentId = source === 'CAREER' ? 'finding:assessment:CAREER:domain'
+      : source === 'WEALTH' ? 'finding:assessment:WEALTH:domain' : undefined;
+    expect(result.candidates.map((c) => c.candidateId)).toEqual(
+      assessmentId ? [id, assessmentId] : [id],
+    );
+    expect(result.candidates[0]).toEqual(expect.objectContaining({
       candidateId: id, kind: 'CANONICAL', provenance: { canonicalSourcePath: id },
-    })]);
+    }));
     expect(result.sourceReferences.size).toBe(0);
     // A canonical source locator is NEVER an evidence occurrence lookup ID.
     expect(result.sourceReferences.has(id)).toBe(false);
@@ -100,7 +111,7 @@ describe('DES-02C1A — canonical and evidence candidate adapter', () => {
       task: 'CAREER_ANALYSIS',
       context: context([e, clone], { owners: owner('CAREER', 'SAME') }),
     });
-    expect(result.candidates.map((c) => c.candidateId)).toEqual(['SAME']);
+    expect(result.candidates.map((c) => c.candidateId)).toEqual(['SAME', 'finding:assessment:CAREER:domain']);
     expect(result.sourceReferences.get('SAME')).toBe(e);
     expect(result.diagnostics).toEqual([]);
   });
@@ -116,9 +127,18 @@ describe('DES-02C1A — canonical and evidence candidate adapter', () => {
       task: 'CAREER_ANALYSIS',
       context: context([first, reordered], { owners: owner('CAREER', 'ORDERED') }),
     });
-    expect(result.candidates.map(c => c.candidateId)).toEqual(['ORDERED']);
+    expect(result.candidates.map(c => c.candidateId)).toEqual([
+      'ORDERED', 'finding:assessment:CAREER:domain', 'rule:RULE',
+    ]);
     expect(result.diagnostics).toEqual([]);
     expect(result.sourceReferences.get('ORDERED')).toBe(first);
+    expect(result.candidates.find(c => c.candidateId === 'rule:RULE')).toEqual(expect.objectContaining({
+      kind: 'RULE',
+      dependencies: [expect.objectContaining({
+        targetCandidateId: 'ORDERED',
+        dependencyKind: 'RULE_ASSOCIATED_FINDING',
+      })],
+    }));
   });
 
   it('excludes conflicting same-ID occurrences with a typed diagnostic', () => {
@@ -128,7 +148,7 @@ describe('DES-02C1A — canonical and evidence candidate adapter', () => {
         owners: owner('CAREER', 'CONFLICT'),
       }),
     });
-    expect(result.candidates).toEqual([]);
+    expect(result.candidates.map(c => c.candidateId)).toEqual(['finding:assessment:CAREER:domain']);
     expect(result.sourceReferences.size).toBe(0);
     expect(result.diagnostics).toEqual([expect.objectContaining({
       code: 'DUPLICATE_EVIDENCE_CONFLICT', candidateId: 'CONFLICT',
@@ -145,7 +165,7 @@ describe('DES-02C1A — canonical and evidence candidate adapter', () => {
         ],
       }),
     });
-    expect(result.candidates).toEqual([]);
+    expect(result.candidates.map(c => c.candidateId)).toEqual(['finding:assessment:CAREER:domain']);
     expect(result.diagnostics.map((d) => [d.candidateId, d.code])).toEqual([
       ['AMBIGUOUS', 'OWNER_AMBIGUOUS'],
       ['MISSING', 'OWNER_MISSING'],
@@ -214,6 +234,8 @@ describe('DES-02C1A — canonical and evidence candidate adapter', () => {
   ] as const)('distinguishes selected-period reference outcome %s', (_label, references, code) => {
     const e = evidence('ACTUAL');
     const ctx = context([], {
+      // ABSENT references confer no ownership; the domain projection supplies it.
+      owners: owner('CAREER', 'ACTUAL'),
       selected: {
         availableEvidence: [e],
         evidence: references.map(ref => ({ ...ref, stage: 'CAREER' as const })),
@@ -225,16 +247,24 @@ describe('DES-02C1A — canonical and evidence candidate adapter', () => {
     expect(result.diagnostics).toEqual([expect.objectContaining({ code, candidateId: 'ACTUAL' })]);
   });
 
-  it('never creates relationship/rule candidates or dependency edges in C1A', () => {
+  it('maps rule-bearing evidence to a RULE candidate with occurrence-level dependencies (C1B)', () => {
     const e = evidence('RULE-EVIDENCE', { ruleId: 'R1' });
     const result = adaptExplanationSelectionInput({
       task: 'CAREER_ANALYSIS',
       context: context([e], { owners: owner('CAREER', e.id) }),
     });
-    expect(result.candidates).toEqual([expect.objectContaining({
-      kind: 'FINDING', provenance: { ruleId: 'R1' },
-    })]);
-    expect(result.candidates[0].dependencies).toBeUndefined();
+    const rule = result.candidates.find(c => c.candidateId === 'rule:R1');
+    expect(rule).toEqual(expect.objectContaining({
+      kind: 'RULE', owner: 'CAREER', taskRelevance: 'UNKNOWN',
+      provenance: { ruleId: 'R1' },
+      dependencies: [{
+        targetCandidateId: 'RULE-EVIDENCE',
+        category: 'REQUIRED',
+        dependencyKind: 'RULE_ASSOCIATED_FINDING',
+      }],
+    }));
+    // The FINDING candidate itself carries no dependency edges.
+    expect(result.candidates.find(c => c.candidateId === 'RULE-EVIDENCE')?.dependencies).toBeUndefined();
   });
 
   it('does not mutate inputs and is permutation-invariant for distinct occurrences', () => {
@@ -251,9 +281,213 @@ describe('DES-02C1A — canonical and evidence candidate adapter', () => {
     expect(x.candidates).toEqual(y.candidates);
     expect(x.diagnostics).toEqual(y.diagnostics);
     expect([...x.sourceReferences.keys()]).toEqual([...y.sourceReferences.keys()]);
-    for (const candidate of x.candidates) {
-      expect(x.sourceReferences.get(candidate.candidateId)).toBeDefined();
-      expect(x.sourceReferences.get(candidate.candidateId)?.id).toBe(candidate.candidateId);
+    // sourceReferences covers only evidence-occurrence FINDING candidates;
+    // assessment/relationship/rule candidates are graph-level and have none.
+    for (const [id, ref] of x.sourceReferences) {
+      const candidate = x.candidates.find(c => c.candidateId === id);
+      expect(candidate).toBeDefined();
+      expect(candidate?.kind).toBe('FINDING');
+      expect(ref.id).toBe(id);
+    }
+    // Graph-level candidates (assessment/relationship/rule) never appear in
+    // sourceReferences, which maps only evidence occurrences.
+    const assessment = x.candidates.find(c => c.candidateId === 'finding:assessment:CAREER:domain');
+    expect(assessment).toBeDefined();
+    expect(x.sourceReferences.has('finding:assessment:CAREER:domain')).toBe(false);
+  });
+});
+
+describe('DES-02C1B — assessment, relationship and rule candidates', () => {
+  const CAREER_ASSESSMENT = 'finding:assessment:CAREER:domain';
+
+  it('mints assessment FINDING candidates for every producer assessment source', () => {
+    const result = adaptExplanationSelectionInput({
+      task: 'CAREER_ANALYSIS',
+      context: context([], {
+        canonical: 'CAREER',
+        owners: [{ domain: 'WEALTH', ids: ['W-1'] }],
+      }),
+    });
+    // CAREER canonical + CAREER domain fallback dedup to one CAREER
+    // assessment; the WEALTH domain interpretation is out of scope for
+    // CAREER_ANALYSIS and mints nothing.
+    expect(result.candidates.map(c => c.candidateId)).toEqual([
+      'context.career.canonicalC11', CAREER_ASSESSMENT,
+    ]);
+    expect(result.candidates.find(c => c.candidateId === CAREER_ASSESSMENT)).toEqual(expect.objectContaining({
+      kind: 'FINDING', owner: 'CAREER', taskRelevance: 'UNKNOWN',
+      provenance: { assessmentStatus: 'EVALUATED' },
+    }));
+  });
+
+  it('emits RELATIONSHIP candidates only for SUPPORT/CHALLENGE effects with a live assessment target', () => {
+    const support = evidence('SUP-1', { effect: 'SUPPORT', priority: 'PRIMARY' });
+    const challenge = evidence('CHAL-1', { effect: 'CHALLENGE' });
+    const neutral = evidence('NEU-1', { effect: 'NEUTRAL' });
+    const result = adaptExplanationSelectionInput({
+      task: 'CAREER_ANALYSIS',
+      context: context([support, challenge, neutral], {
+        canonical: 'CAREER',
+        owners: owner('CAREER', 'SUP-1', 'CHAL-1', 'NEU-1'),
+      }),
+    });
+    const relationships = result.candidates.filter(c => c.kind === 'RELATIONSHIP');
+    expect(relationships.map(c => c.candidateId)).toEqual([
+      `relationship:CHAL-1:${CAREER_ASSESSMENT}`,
+      `relationship:SUP-1:${CAREER_ASSESSMENT}`,
+    ]);
+    expect(relationships[0]).toEqual(expect.objectContaining({
+      owner: 'CAREER', taskRelevance: 'UNKNOWN',
+      provenance: expect.objectContaining({
+        evidenceId: 'CHAL-1',
+        sourceFindingId: 'finding:evidence:CHAL-1',
+        targetFindingId: CAREER_ASSESSMENT,
+        relationshipType: 'CHALLENGES',
+      }),
+      dependencies: [
+        { targetCandidateId: 'CHAL-1', category: 'REQUIRED', dependencyKind: 'RELATIONSHIP_ENDPOINT' },
+        { targetCandidateId: CAREER_ASSESSMENT, category: 'REQUIRED', dependencyKind: 'RELATIONSHIP_ENDPOINT' },
+      ],
+    }));
+    expect(relationships[1].provenance?.relationshipType).toBe('SUPPORTS');
+  });
+
+  it('emits no RELATIONSHIP candidate when the assessment target is UNAVAILABLE or unresolved', () => {
+    // Domain-interpretation fallback assessments are always UNAVAILABLE, so
+    // polarized evidence produces no relationship — mirroring the builder.
+    const polarized = evidence('POL-1', { effect: 'SUPPORT' });
+    const withoutCanonical = adaptExplanationSelectionInput({
+      task: 'CAREER_ANALYSIS',
+      context: context([polarized], { owners: owner('CAREER', 'POL-1') }),
+    });
+    expect(withoutCanonical.candidates.filter(c => c.kind === 'RELATIONSHIP')).toEqual([]);
+    expect(withoutCanonical.candidates.map(c => c.candidateId)).toContain(CAREER_ASSESSMENT);
+
+    // LIFE_THEME evidence with no matching theme assessment: no target.
+    const themeEvidence = evidence('LIFE_THEME:MISSING:R1:x::', { effect: 'SUPPORT' });
+    const themed = adaptExplanationSelectionInput({
+      task: 'LIFE_THEME_ANALYSIS',
+      context: { ...context([themeEvidence]), lifeThemes: [] } as AiContext,
+    });
+    expect(themed.candidates.filter(c => c.kind === 'RELATIONSHIP')).toEqual([]);
+  });
+
+  it('targets LIFE_THEME relationships only at the exact prefixed theme assessment', () => {
+    const alpha = evidence('LIFE_THEME:ALPHA:R1:x::', { effect: 'SUPPORT' });
+    const beta = evidence('LIFE_THEME:BETA:R2:x::', { effect: 'CHALLENGE' });
+    const result = adaptExplanationSelectionInput({
+      task: 'CHART_SYNTHESIS',
+      context: {
+        ...context([alpha, beta]),
+        lifeThemes: [
+          { theme: 'ALPHA', effect: 'SUPPORT', evidenceCount: 1 },
+          { theme: 'BETA', effect: 'CHALLENGE', evidenceCount: 1 },
+        ],
+      } as AiContext,
+    });
+    const relationships = result.candidates.filter(c => c.kind === 'RELATIONSHIP');
+    expect(relationships.map(c => c.provenance?.targetFindingId).sort()).toEqual([
+      'finding:assessment:LIFE_THEME:ALPHA',
+      'finding:assessment:LIFE_THEME:BETA',
+    ]);
+    expect(result.candidates.filter(c => c.candidateId.startsWith('finding:assessment:LIFE_THEME:'))).toHaveLength(2);
+  });
+
+  it('gates selected-period relationships on the strict occurrence-level reference', () => {
+    const valid = evidence('PER-OK', { effect: 'UNKNOWN' });
+    const ruleKind = evidence('PER-RULE', { effect: 'UNKNOWN' });
+    const mismatched = evidence('PER-MIS', { effect: 'UNKNOWN', identityKey: 'SHARED-KEY' });
+    const ctx = context([], {
+      canonical: 'CAREER',
+      selected: {
+        availableEvidence: [valid, ruleKind, mismatched],
+        evidence: [
+          { evidenceId: 'PER-OK', stage: 'CAREER', classification: 'SUPPORTING' },
+          { evidenceId: 'PER-RULE', stage: 'CAREER', referenceKind: 'RULE', classification: 'SUPPORTING' },
+          { evidenceId: 'OTHER-OCC', identityKey: 'SHARED-KEY', stage: 'CAREER', classification: 'CHALLENGING' },
+        ],
+      },
+    });
+    const result = adaptExplanationSelectionInput({ task: 'SELECTED_PERIOD_ANALYSIS', context: ctx });
+    const relationships = result.candidates.filter(c => c.kind === 'RELATIONSHIP');
+    // Only the exact-evidenceId SUPPORTING reference produces a relationship;
+    // RULE-kind and identityKey-bridge references never do.
+    expect(relationships).toHaveLength(1);
+    expect(relationships[0].candidateId).toBe(`relationship:PER-OK:${CAREER_ASSESSMENT}`);
+    expect(relationships[0].provenance?.relationshipType).toBe('SUPPORTS');
+    expect(result.diagnostics.map(d => d.code)).toEqual(expect.arrayContaining([
+      'SELECTED_PERIOD_REFERENCE_RULE_KIND',
+      'SELECTED_PERIOD_REFERENCE_MISMATCH',
+    ]));
+  });
+
+  it('splits a multi-owner ruleId into per-owner RULE candidates', () => {
+    const careerItem = evidence('R-CAREER', { ruleId: 'R-SHARED' });
+    const wealthItem = evidence('R-WEALTH', { ruleId: 'R-SHARED' });
+    const result = adaptExplanationSelectionInput({
+      task: 'CHART_SYNTHESIS',
+      context: context([careerItem, wealthItem], {
+        owners: [
+          { domain: 'CAREER', ids: ['R-CAREER'] },
+          { domain: 'WEALTH', ids: ['R-WEALTH'] },
+        ],
+      }),
+    });
+    const rules = result.candidates.filter(c => c.kind === 'RULE');
+    expect(rules.map(c => c.candidateId)).toEqual(['rule:R-SHARED:CAREER', 'rule:R-SHARED:WEALTH']);
+    expect(rules[0].dependencies).toEqual([
+      expect.objectContaining({ targetCandidateId: 'R-CAREER', dependencyKind: 'RULE_ASSOCIATED_FINDING' }),
+    ]);
+    expect(rules[1].dependencies).toEqual([
+      expect.objectContaining({ targetCandidateId: 'R-WEALTH', dependencyKind: 'RULE_ASSOCIATED_FINDING' }),
+    ]);
+  });
+
+  it('matches buildExplanationContext relationship and rule materialization when nothing is truncated', () => {
+    const items = [
+      evidence('P-SUP', { effect: 'SUPPORT', ruleId: 'RA', priority: 'PRIMARY' }),
+      evidence('P-CHAL', { effect: 'CHALLENGE', ruleId: 'RB' }),
+      evidence('P-NEU', { effect: 'NEUTRAL' }),
+    ];
+    const ctx = context(items, {
+      canonical: 'CAREER',
+      owners: owner('CAREER', 'P-SUP', 'P-CHAL', 'P-NEU'),
+    });
+    // The builder requires the full AiContext shape; supply the fields it reads.
+    const graphContext = {
+      ...ctx,
+      lifeThemes: [],
+      dasha: {},
+      domainInterpretations: ctx.domainInterpretations?.map(d => ({
+        ...d, conclusion: { statement: 'Synthetic assessment' },
+      })),
+    } as unknown as AiContext;
+    const graph = buildExplanationContext(graphContext, 'CAREER_ANALYSIS', {
+      ruleVersion: 'TEST_RULES', interpretationPolicyVersion: 'TEST_POLICY',
+      maxSupplementalEvidence: 100,
+    });
+    const adapted = adaptExplanationSelectionInput({ task: 'CAREER_ANALYSIS', context: ctx });
+
+    const adaptedRelationships = adapted.candidates.filter(c => c.kind === 'RELATIONSHIP');
+    expect(adaptedRelationships).toHaveLength(graph.relationships.length);
+    for (const rel of graph.relationships) {
+      const candidate = adaptedRelationships.find(c => c.provenance?.evidenceId === rel.evidenceId);
+      expect(candidate).toBeDefined();
+      expect(candidate?.provenance?.targetFindingId).toBe(rel.targetFindingId);
+      expect(candidate?.provenance?.relationshipType).toBe(rel.type);
+      expect(candidate?.provenance?.sourceFindingId).toBe(rel.sourceFindingId);
+    }
+
+    const adaptedRules = adapted.candidates.filter(c => c.kind === 'RULE');
+    expect(adaptedRules).toHaveLength(graph.rules.length);
+    for (const rule of graph.rules) {
+      const candidate = adaptedRules.find(c => c.provenance?.ruleId === rule.ruleId);
+      expect(candidate).toBeDefined();
+      const depIds = (candidate?.dependencies ?? []).map(d => d.targetCandidateId).sort();
+      const occurrenceIds = rule.findingIds
+        .map(id => decodeURIComponent(id.slice('finding:evidence:'.length)))
+        .sort();
+      expect(depIds).toEqual(occurrenceIds);
     }
   });
 });
