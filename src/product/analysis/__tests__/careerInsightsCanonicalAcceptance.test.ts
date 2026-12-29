@@ -70,8 +70,8 @@ const B06_EXPECTATIONS: Readonly<Record<GoldenAcceptanceFixtureKind, {
   state: CareerInsightsViewModel['eventTimelineState'];
   timeline: CareerInsightsViewModel['eventTimeline'];
 }>> = {
-  STANDARD: { state: 'UNAVAILABLE', timeline: { status: 'UNAVAILABLE', genericWindows: [] } },
-  MISSING_EVIDENCE: { state: 'UNAVAILABLE', timeline: { status: 'UNAVAILABLE', genericWindows: [] } }
+  STANDARD: { state: 'UNAVAILABLE', timeline: { status: 'UNAVAILABLE', reasonCodes: ['P2_09B_NON_ACTIVATION', 'P2_09B_QUALIFIED_OPPORTUNITY_MISSING'], genericWindows: [] } },
+  MISSING_EVIDENCE: { state: 'UNAVAILABLE', timeline: { status: 'UNAVAILABLE', reasonCodes: ['P2_09B_PERIOD_EVIDENCE_UNAVAILABLE'], genericWindows: [] } }
 };
 
 // Insights EN/HI parity is derived from CAREER_INSIGHTS_STRING_FIELDS via

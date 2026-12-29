@@ -27,7 +27,7 @@ import type {
  * Missing evidence is not negative evidence.
  *
  * EVT-03: Use source dates as-is; never infer/interpolate/extend. Missing/partial dates → UNTIMED.
- * Malformed or start>end dates → throw.
+ * Malformed dates → UNTIMED; start>end dates → throw.
  */
 
 /**
@@ -150,7 +150,18 @@ export interface CareerEvent {
  *
  * Output contract for the P2-09B Career Events & Timing layer.
  */
+export type CareerEventSourceDiagnostic =
+  | 'P2_09B_NON_ACTIVATION'
+  | 'P2_09B_PERIOD_EVIDENCE_UNAVAILABLE'
+  | 'P2_09B_NO_SUPPORTED_ACTIVATION_DIRECTION'
+  | 'P2_09B_ACTIVATION_EVIDENCE_MISSING'
+  | 'P2_09B_QUALIFIED_OPPORTUNITY_MISSING'
+  | 'P2_09B_NATAL_LINKAGE_MISSING'
+  | 'P2_09B_SOURCE_DATES_UNAVAILABLE';
+
 export interface CareerEventsAnalysis {
+  /** Producer-side reasons; optional for earlier serialized analyses. */
+  readonly diagnostics?: readonly CareerEventSourceDiagnostic[];
   readonly reasoningVersion: 'P2-09B';
 
   readonly domain: 'CAREER';

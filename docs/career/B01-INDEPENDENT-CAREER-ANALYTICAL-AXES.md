@@ -81,3 +81,5 @@ npm test -- src/domain/career/CareerDomainInterpreterV2.test.ts
 npm test -- src/product/analysis/__tests__/productAnalysisMapper.test.ts
 npm run verify
 ```
+
+FIX-08: [sustainability and timing continuity contract](CAREER-FIX-08-SUSTAINABILITY-TIMING-EVENTS.md) keeps sustainability unassessed and independent, validates indicative date ordering, and preserves non-activation as a limiting, not adverse, occurrence.

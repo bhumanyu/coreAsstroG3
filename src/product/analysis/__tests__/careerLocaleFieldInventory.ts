@@ -572,6 +572,7 @@ export const CAREER_INSIGHTS_STRING_FIELDS: Readonly<Record<string, 'LOCALIZED' 
   'dasha.periods[].statement.text': 'LOCALIZED',
   'dasha.status': 'STRUCTURED',
   'eventTimeline.status': 'STRUCTURED',
+  'eventTimeline.reasonCodes[]': 'STRUCTURED',
   'eventTimelineState': 'STRUCTURED',
   'natalFoundationSummary.coverageStatus': 'STRUCTURED',
   'natalFoundationSummary.knownCombustionPlanets[]': 'STRUCTURED',

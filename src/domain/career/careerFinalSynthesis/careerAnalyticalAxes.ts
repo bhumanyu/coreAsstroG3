@@ -1,3 +1,4 @@
+import { hasOrderedCareerSourceDates } from '../careerEvents/careerTimingContinuity';
 import type { CareerNatalAnalysis } from '../careerNatalAnalysis';
 import type { CareerDashaCanonicalAnalysis, CareerDashaSemanticStatus } from '../careerDasha/careerDashaCanonicalTypes';
 import type { CareerD10CanonicalAnalysis } from '../careerD10/careerD10CanonicalTypes';
@@ -339,7 +340,7 @@ function makeSustainabilityAxis(): CareerSustainabilityAxis {
     coverage: coverage('INSUFFICIENT', [], ['CAREER_SUSTAINABILITY_EVIDENCE'], 0),
     confidence: confidenceNotAssessed('No canonical sustainability evidence family or validated continuity/repeatability contract is present.'),
     methodVersion: CAREER_ANALYTICAL_AXES_VERSION,
-    unavailableReason: 'Sustainability cannot be inferred from a single positive event, C8 expression, C10 D10 qualification, or C11 promise.'
+    unavailableReason: 'No validated longitudinal continuity or repeatability evidence family exists. Sustainability cannot be inferred from C8 expression, C10 D10 qualification, C11 promise, activation, risk absence, rank, or a single positive event.'
   });
 }
 
@@ -353,7 +354,7 @@ function makeRiskAxis(
     .filter(item => item.direction === 'CHALLENGE' || item.direction === 'MIXED')
     .flatMap(item => item.sourceIds);
   const dashaRisk = dasha.evidence
-    .filter(item => item.direction === 'CHALLENGE' || item.direction === 'MIXED' || item.effect === 'CHALLENGES')
+    .filter(item => item.effect !== 'DOES_NOT_ACTIVATE' && (item.direction === 'CHALLENGE' || item.direction === 'MIXED' || item.effect === 'CHALLENGES'))
     .map(item => item.id);
   const nonActivationById = new Map<string, CareerRiskAxisResult['nonActivationOccurrences'][number]>();
   dasha.evidence
@@ -374,7 +375,7 @@ function makeRiskAxis(
   const adverseOccurrences = sortedUnique([...natalRisk, ...dashaRisk, ...d10Risk]);
   const hasAdverseRecords =
     natal.evidence.some(item => item.direction === 'CHALLENGE' || item.direction === 'MIXED') ||
-    dasha.evidence.some(item => item.direction === 'CHALLENGE' || item.direction === 'MIXED' || item.effect === 'CHALLENGES') ||
+    dasha.evidence.some(item => item.effect !== 'DOES_NOT_ACTIVATE' && (item.direction === 'CHALLENGE' || item.direction === 'MIXED' || item.effect === 'CHALLENGES')) ||
     d10.evidence.some(item => item.direction === 'CHALLENGE' || item.d10Effect === 'CONFLICTS' || item.d10Effect === 'WEAKENS');
 
   const natalIdentityToOccurrences = new Map<string, string[]>();
@@ -410,9 +411,16 @@ function makeRiskAxis(
       conflict.evidenceIds.some(identity => (sourceMap.get(identity) ?? []).length === 0);
     return { conflict, occurrences: sortedUnique(occurrences), unresolved };
   });
-  const c11RiskSupport = conflictResolutions
-    .filter(item => item.conflict.direction === 'CHALLENGE' || item.conflict.direction === 'MIXED')
-    .flatMap(item => item.occurrences);
+  // Non-activation is not an adverse occurrence, even if referenced by a
+  // broader C11 conflict. Unresolved conflicts remain visible, not inferred.
+  const adverseConflictResolutions = conflictResolutions.filter(item =>
+    (item.conflict.direction === 'CHALLENGE' || item.conflict.direction === 'MIXED') &&
+    !(item.conflict.source === 'DASHA' && !item.unresolved && item.occurrences.length > 0 &&
+      item.occurrences.every(id => nonActivationById.has(id)))
+  );
+  const c11RiskSupport = adverseConflictResolutions.flatMap(item =>
+    item.conflict.source === 'DASHA' ? item.occurrences.filter(id => !nonActivationById.has(id)) : item.occurrences
+  );
   const c11RiskCounterEvidence = conflictResolutions
     .filter(item => item.conflict.direction === 'SUPPORT')
     .flatMap(item => item.occurrences);
@@ -456,7 +464,7 @@ function makeRiskAxis(
     result: Object.freeze({
       assessment: hasAdverseRecords ||
         c11RiskSupport.length > 0 ||
-        finalSynthesis.conflicts.some(conflict => conflict.direction === 'CHALLENGE' || conflict.direction === 'MIXED')
+        adverseConflictResolutions.length > 0
         ? 'ADVERSE_EVIDENCE_PRESENT'
         : 'NO_ADVERSE_EVIDENCE_IN_AVAILABLE_SOURCES',
       conflictCount: finalSynthesis.conflicts.length,
@@ -466,7 +474,7 @@ function makeRiskAxis(
     conflictingEvidenceOccurrenceIds: riskConflictingOccurrences,
     ruleIds: ruleIds([
       ...natal.evidence.filter(item => item.direction === 'CHALLENGE' || item.direction === 'MIXED').map(item => item.ruleId ?? ''),
-      ...dasha.evidence.filter(item => item.direction === 'CHALLENGE' || item.direction === 'MIXED' || item.effect === 'CHALLENGES').flatMap(item => item.provenance.ruleIds ?? []),
+      ...dasha.evidence.filter(item => item.effect !== 'DOES_NOT_ACTIVATE' && (item.direction === 'CHALLENGE' || item.direction === 'MIXED' || item.effect === 'CHALLENGES')).flatMap(item => item.provenance.ruleIds ?? []),
       ...d10.evidence.filter(item => item.direction === 'CHALLENGE' || item.d10Effect === 'CONFLICTS' || item.d10Effect === 'WEAKENS').flatMap(item => item.provenance.ruleIds)
     ]),
     coverage: coverage(
@@ -514,14 +522,13 @@ function makeTimingAxis(dasha: CareerDashaCanonicalAnalysis): CareerTimingAxis {
     const periodOccurrenceIds = occurrenceIds(periodEvidence);
     if (periodOccurrenceIds.length === 0) continue;
     const periodRuleIds = ruleIds(periodEvidence.flatMap(item => item.activationRuleIds));
-    const dated = Boolean(period.start && period.end);
+    const dated = hasOrderedCareerSourceDates(period.start, period.end);
 
     if (!dated) untimedLevels.push(period.level);
     windows.push(Object.freeze({
       level: period.level,
       ...(period.planet ? { planet: String(period.planet) } : {}),
-      ...(period.start ? { start: period.start } : {}),
-      ...(period.end ? { end: period.end } : {}),
+      ...(dated ? { start: period.start, end: period.end } : {}),
       dated,
       effect: period.effect,
       direction: period.direction,

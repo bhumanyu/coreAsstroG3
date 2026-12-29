@@ -79,7 +79,7 @@ describe('CareerAnalyticalAxesSection findings copy', () => {
   it('uses explanatory prose and reserves coverage and conflict counts for technical mode', () => {
     const { container, rerender } = render(<CareerAnalyticalAxesSection axes={axes} />);
 
-    expect(screen.getByText('Sustainability has not been assessed; no proxy or inferred stability is substituted.')).toBeInTheDocument();
+    expect(screen.getByText('Sustainability has not been assessed; a validated continuity evidence family is unavailable. No stability is inferred from promise, D10, or isolated events.')).toBeInTheDocument();
     expect(screen.getByText('Some adverse evidence is present in the assessed sources; review its context before drawing a conclusion.')).toBeInTheDocument();
     expect(screen.getByText('The periods below are timing indications, not guarantees of a specific career event.')).toBeInTheDocument();
     expect(screen.getByText(/Jupiter/)).toBeInTheDocument();
@@ -96,7 +96,7 @@ describe('CareerAnalyticalAxesSection findings copy', () => {
     await i18n.changeLanguage('hi');
     render(<CareerAnalyticalAxesSection axes={axes} />);
 
-    expect(screen.getByText('स्थिरता का आकलन नहीं किया गया है; कोई विकल्प या अनुमानित स्थिरता प्रतिस्थापित नहीं की गई है।')).toBeInTheDocument();
+    expect(screen.getByText('स्थिरता का आकलन नहीं किया गया है; निरंतरता के सत्यापित साक्ष्य उपलब्ध नहीं हैं। जन्मकालीन संकेत, D10 या अलग-अलग घटनाओं से स्थिरता का अनुमान नहीं लगाया गया है।')).toBeInTheDocument();
     expect(screen.getByText('नीचे दी गई अवधियाँ समय के संकेत हैं, किसी विशिष्ट करियर घटना की गारंटी नहीं।')).toBeInTheDocument();
   });
 

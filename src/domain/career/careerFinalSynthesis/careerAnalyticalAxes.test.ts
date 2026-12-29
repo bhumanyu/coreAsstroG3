@@ -326,7 +326,7 @@ describe('B01 independent Career analytical axes', () => {
     );
   });
 
-  it('keeps non-activating Dasha occurrences visible without classifying them as adverse', () => {
+  it.each(['NEUTRAL', 'CHALLENGE', 'MIXED'])('keeps non-activation visible without classifying it as adverse (%s direction)', direction => {
     const nonActivatingEvidence = {
       identityKey: 'dasha-non-activation-semantic',
       id: 'dasha-non-activation-occurrence',
@@ -334,7 +334,7 @@ describe('B01 independent Career analytical axes', () => {
       planet: Planet.SATURN,
       role: 'PRIMARY_DRIVER',
       effect: 'DOES_NOT_ACTIVATE',
-      direction: 'NEUTRAL',
+      direction,
       strength: 'WEAK',
       statement: 'This period does not activate the promise.',
       sourceIds: ['raw-dasha-non-activation'],
@@ -510,6 +510,17 @@ describe('B01 independent Career analytical axes', () => {
     expect(axes.timing.result?.candidateWindows[0]?.supportingEvidenceOccurrenceIds).not.toContain('occurrence-md');
   });
 
+  it.each([['2025-02-31', '2026-01-01'], ['2026-01-01', '2025-01-01']])(
+    'marks invalid or reversed indicative timing as untimed (%s, %s)', (start, end) => {
+      const axes = build({ dasha: dasha('SUPPORT', hierarchy({
+        md: period('MD', 'SUPPORT', 'ACTIVATES', 'md', start, end)
+      })) });
+      const md = axes.timing.result?.candidateWindows.find(window => window.level === 'MD');
+      expect(md?.dated).toBe(false);
+      expect(md?.start).toBeUndefined();
+      expect(md?.end).toBeUndefined();
+      expect(axes.timing.result?.untimedLevels).toContain('MD');
+    });
   it('marks timing not applicable when all canonical periods are assessed as neutral/non-activating', () => {
     const axes = build({
       dasha: dasha('NEUTRAL', hierarchy({

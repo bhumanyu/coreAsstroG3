@@ -1,3 +1,4 @@
+import { hasOrderedCareerSourceDates, matchesCareerActivationPeriod } from '../careerEvents/careerTimingContinuity';
 import type {
   CareerEventTimelineInput,
   CareerEventTimelineAnalysis,
@@ -6,7 +7,7 @@ import type {
 } from './careerEventTimelineTypes';
 import type { CareerEvent } from '../careerEvents/careerEventTypes';
 
-export const CAREER_EVENT_SPECIFIC_RULE_CATALOGUE: readonly CareerEventSpecificRuleContract[] = Object.freeze([
+export const CAREER_EVENT_SPECIFIC_RULE_CATALOGUE: readonly CareerEventSpecificRuleContract[] = Object.freeze(([
   {
     eventType: 'CAREER_ENTRY_START',
     validationStatus: 'UNVALIDATED',
@@ -77,7 +78,7 @@ export const CAREER_EVENT_SPECIFIC_RULE_CATALOGUE: readonly CareerEventSpecificR
     validationGap: 'No retirement/exit rule or independently confirmed active-career context exists. Age or Dasha alone cannot establish retirement.',
     releaseEnabled: false
   }
-] as const);
+] satisfies CareerEventSpecificRuleContract[]).map(rule => Object.freeze(rule)));
 
 function sortedUnique(values: readonly string[]): readonly string[] {
   return Object.freeze(
@@ -94,10 +95,9 @@ const C9_ACTIVATION_IDENTITY_AMBIGUOUS = 'C9_ACTIVATION_IDENTITY_AMBIGUOUS';
 
 function isNatalLinkedChallenge(
   event: CareerEvent,
-  input: CareerEventTimelineInput,
-  diagnostics: string[]
+  input: CareerEventTimelineInput
 ): { readonly valid: boolean; readonly occurrenceIds: readonly string[]; readonly rootIds: readonly string[] } {
-  if (event.eventType !== 'CAREER_CHALLENGE_WINDOW' || !event.activationId) {
+  if (event.eventType !== 'CAREER_CHALLENGE_WINDOW' || !event.activationId || event.opportunityId !== null) {
     return { valid: false, occurrenceIds: [], rootIds: [] };
   }
   const matching = input.dasha.evidence.filter(item =>
@@ -106,19 +106,13 @@ function isNatalLinkedChallenge(
     item.direction === 'CHALLENGE' &&
     item.provenance.natalRootIds.length > 0
   );
-  // More than one canonical C9 record claiming the same activation identity is
-  // ambiguous suppression, not absent linkage; surface it as a diagnostic.
-  if (matching.length > 1) {
-    diagnostics.push(C9_ACTIVATION_IDENTITY_AMBIGUOUS);
-    return { valid: false, occurrenceIds: [], rootIds: [] };
-  }
   if (matching.length !== 1) return { valid: false, occurrenceIds: [], rootIds: [] };
   if ((input.axes.activation.status !== 'AVAILABLE' && input.axes.activation.status !== 'PARTIAL') ||
       (input.axes.risk.status !== 'AVAILABLE' && input.axes.risk.status !== 'PARTIAL')) {
     return { valid: false, occurrenceIds: [], rootIds: [] };
   }
   const activation = matching[0];
-  if (!event.evidenceIds.includes(activation.identityKey)) {
+  if (!event.evidenceIds.includes(activation.identityKey) || event.evidenceIds.some(id => id !== activation.identityKey)) {
     return { valid: false, occurrenceIds: [], rootIds: [] };
   }
   if (!input.axes.activation.conflictingEvidenceOccurrenceIds.includes(activation.id) ||
@@ -137,18 +131,23 @@ function isNatalLinkedChallenge(
 
 function opportunityOutcome(
   event: CareerEvent,
-  input: CareerEventTimelineInput,
-  diagnostics: string[]
+  input: CareerEventTimelineInput
 ): CareerOutcomeTimelineLink | undefined {
   if (event.eventType !== 'CAREER_OPPORTUNITY_WINDOW' && event.eventType !== 'CAREER_CONDITIONAL_WINDOW') return undefined;
   if (!event.activationId || !event.opportunityId) return undefined;
 
-  const candidate = input.outcomeAnalysis.candidateOutcomes.find(item =>
+  const candidates = input.outcomeAnalysis.candidateOutcomes.filter(item => item.sourceEventId === event.eventId);
+  if (candidates.length !== 1) return undefined;
+  const candidate = candidates.find(item =>
     item.sourceEventId === event.eventId &&
     item.opportunityId === event.opportunityId &&
     item.activationId === event.activationId &&
     item.status === 'CANDIDATE' &&
     item.guarantee === 'NONE' &&
+    item.timing.type === event.timing.type && item.timing.start === event.timing.start && item.timing.end === event.timing.end &&
+    item.supportingEvidence.candidateEventEvidenceIds.length === event.evidenceIds.length &&
+    event.evidenceIds.every(id => item.supportingEvidence.candidateEventEvidenceIds.includes(id)) &&
+    event.ruleIds.every(id => item.supportingEvidence.ruleIds.includes(id)) &&
     item.supportingEvidence.natalPromiseOccurrenceIds.length > 0 &&
     item.supportingEvidence.activationOccurrenceIds.length > 0
   );
@@ -172,23 +171,19 @@ function opportunityOutcome(
     input.axes.activation.supportingEvidenceOccurrenceIds.includes(item.id) &&
     candidate.supportingEvidence.activationOccurrenceIds.includes(item.id)
   );
-  // More than one canonical C9 record satisfying the B02 activation link is
-  // ambiguous suppression, not absent linkage; surface it as a diagnostic.
-  if (activationRecords.length > 1) {
-    diagnostics.push(C9_ACTIVATION_IDENTITY_AMBIGUOUS);
-    return undefined;
-  }
   if (activationRecords.length !== 1) return undefined;
   const activation = activationRecords[0];
 
-  const opportunity = input.trajectory.opportunities.find(item => item.opportunityId === candidate.opportunityId);
+  const opportunities = input.trajectory.opportunities.filter(item => item.opportunityId === candidate.opportunityId);
+  const opportunity = opportunities.length === 1 ? opportunities[0] : undefined;
   if (!opportunity || !opportunity.qualified ||
       (opportunity.direction !== 'SUPPORT' && opportunity.direction !== 'CONDITIONAL') ||
       opportunity.evidenceIds.length === 0) return undefined;
 
-  const rootIds = sortedUnique(activation.provenance.natalRootIds);
-  if (rootIds.length === 0 || !rootIds.some(root => opportunity.evidenceIds.includes(root))) return undefined;
+  const rootIds = sortedUnique(activation.provenance.natalRootIds.filter(root => opportunity.evidenceIds.includes(root) && event.evidenceIds.includes(root) && input.finalSynthesis.evidenceIds.includes(root)));
+  if (rootIds.length === 0) return undefined;
   if (!event.evidenceIds.includes(activation.identityKey) ||
+      event.evidenceIds.some(id => id !== activation.identityKey && !opportunity.evidenceIds.includes(id)) ||
       !opportunity.evidenceIds.some(id => event.evidenceIds.includes(id))) return undefined;
 
   return {
@@ -219,12 +214,44 @@ function buildGenericWindow(
   input: CareerEventTimelineInput,
   diagnostics: string[]
 ): CareerEventTimelineWindow | undefined {
-  if (event.status !== 'CANDIDATE' || event.evidenceIds.length === 0 || event.ruleIds.length === 0 || !event.activationId) {
+  if (event.status !== 'CANDIDATE' || event.evidenceIds.length === 0 || event.ruleIds.length === 0) {
+    diagnostics.push('B06_EVENT_PROVENANCE_UNRESOLVED');
     return undefined;
   }
-  const opportunity = opportunityOutcome(event, input, diagnostics);
-  const challenge = isNatalLinkedChallenge(event, input, diagnostics);
-  if (!opportunity && !challenge.valid) return undefined;
+  if (!event.activationId) {
+    diagnostics.push('B06_ACTIVATION_LINK_UNRESOLVED');
+    return undefined;
+  }
+  const records = input.dasha.evidence.filter(item => item.identityKey === event.activationId);
+  if (records.length !== 1) {
+    diagnostics.push(records.length > 1 ? C9_ACTIVATION_IDENTITY_AMBIGUOUS : 'B06_ACTIVATION_LINK_UNRESOLVED');
+    return undefined;
+  }
+  const activation = records[0];
+  const period = [input.dasha.md, input.dasha.ad, input.dasha.pd].find(item =>
+    item && matchesCareerActivationPeriod(activation, item));
+  if (!period) {
+    diagnostics.push('B06_ACTIVATION_LINK_UNRESOLVED');
+    return undefined;
+  }
+  if (event.timing.type !== 'DASHA_PERIOD_WINDOW' ||
+      !hasOrderedCareerSourceDates(period.start, period.end) ||
+      event.timing.start !== period.start || event.timing.end !== period.end) {
+    diagnostics.push('B06_SOURCE_TIMING_UNRESOLVED');
+    return undefined;
+  }
+  const expectedRule = event.eventType === 'CAREER_CHALLENGE_WINDOW' ? 'P2-09B-EVT-02' : 'P2-09B-EVT-01';
+  if (!event.ruleIds.includes(expectedRule) || event.ruleIds.some(rule => rule !== expectedRule)) {
+    diagnostics.push('B06_EVENT_PROVENANCE_UNRESOLVED');
+    return undefined;
+  }
+  const opportunity = opportunityOutcome(event, input);
+  const challenge = isNatalLinkedChallenge(event, input);
+  if (!opportunity && !challenge.valid) {
+    diagnostics.push(event.eventType === 'CAREER_CHALLENGE_WINDOW'
+      ? 'B06_NATAL_CHALLENGE_LINK_UNRESOLVED' : 'B06_B02_OUTCOME_LINK_UNRESOLVED');
+    return undefined;
+  }
   const link = opportunity ?? {
     occurrenceIds: challenge.occurrenceIds,
     rootIds: challenge.rootIds,
@@ -277,24 +304,53 @@ function validateInput(input: CareerEventTimelineInput): void {
 
 export function buildCareerEventTimeline(input: CareerEventTimelineInput): CareerEventTimelineAnalysis {
   validateInput(input);
-  const ambiguityDiagnostics: string[] = [];
-  const genericWindows = input.events.events
-    .map(event => buildGenericWindow(event, input, ambiguityDiagnostics))
-    .filter((item): item is CareerEventTimelineWindow => item !== undefined)
-    .sort((a, b) => compareCodePoints(a.windowId, b.windowId));
-
+  const windowDiagnostics: string[] = [];
+  const groups = new Map<string, CareerEvent[]>();
+  for (const event of input.events.events) {
+    const group = groups.get(event.eventId) ?? [];
+    group.push(event);
+    groups.set(event.eventId, group);
+  }
+  const genericWindows: CareerEventTimelineWindow[] = [];
+  const seen = new Set<string>();
+  let suppressedCount = 0;
+  for (const [, group] of [...groups].sort(([a], [b]) => compareCodePoints(a, b))) {
+    const event = group[0];
+    const fingerprint = (item: CareerEvent) => JSON.stringify([
+      item.eventType, item.status, item.timing.type, item.timing.start, item.timing.end,
+      item.activationId, item.opportunityId, sortedUnique(item.evidenceIds), sortedUnique(item.ruleIds)
+    ]);
+    if (group.some(item => fingerprint(item) !== fingerprint(event))) {
+      windowDiagnostics.push('B06_DUPLICATE_SOURCE_CONFLICT');
+      suppressedCount += group.length;
+      continue;
+    }
+    if (group.length > 1) windowDiagnostics.push('B06_DUPLICATE_WINDOW_COLLAPSED');
+    const window = buildGenericWindow(event, input, windowDiagnostics);
+    if (!window) {
+      suppressedCount += group.length;
+      continue;
+    }
+    const key = JSON.stringify([window.genericType, window.activationId, window.opportunityId, window.timing.start, window.timing.end]);
+    if (seen.has(key)) {
+      windowDiagnostics.push('B06_DUPLICATE_WINDOW_COLLAPSED');
+      continue;
+    }
+    seen.add(key);
+    genericWindows.push(window);
+  }
   const sourceCount = input.events.events.length;
-  const suppressedCount = sourceCount - genericWindows.length;
   const hasPartialRiskCoverage = genericWindows.some(window =>
     window.genericType === 'CAREER_CHALLENGE_WINDOW'
   ) && input.axes.risk.status === 'PARTIAL';
   const diagnostics = [
     'EVENT_SPECIFIC_TAXONOMY_NOT_VALIDATED',
-    ...ambiguityDiagnostics,
+    ...windowDiagnostics,
+    ...(input.events.diagnostics ?? []),
     ...(suppressedCount > 0 ? ['UNLINKED_OR_UNQUALIFIED_GENERIC_WINDOWS_SUPPRESSED'] : []),
     ...(genericWindows.length === 0 ? ['NO_NATAL_LINKED_GENERIC_WINDOWS_AVAILABLE'] : []),
     ...(sourceCount === 0 ? ['NO_P2_09B_SOURCE_WINDOWS_AVAILABLE'] : []),
-    ...(input.outcomeAnalysis.observedOutcomes.length > 0 ? ['OBSERVED_OUTCOMES_RETAINED_AS_EXPLICIT_B02_FACTS'] : [])
+    ...(input.outcomeAnalysis.observedOutcomes.some(item => item.source === 'USER_REPORTED') ? ['OBSERVED_OUTCOMES_RETAINED_AS_EXPLICIT_B02_FACTS'] : [])
   ];
   const status = sourceCount === 0
     ? 'UNAVAILABLE'

@@ -169,7 +169,8 @@ function dashaAnalysis(evidence: readonly object[] = [{
   id: 'dasha-occ-1',
   identityKey: 'dasha-semantic-1',
   direction: 'SUPPORT',
-  effect: 'ACTIVATES'
+  effect: 'ACTIVATES',
+  provenance: { source: 'C9_DASHA', activationLevel: 'MD', natalRootIds: ['opportunity-semantic-1'] }
 }]): CareerDashaCanonicalAnalysis {
   return { evidence } as unknown as CareerDashaCanonicalAnalysis;
 }
@@ -437,5 +438,17 @@ describe('B02 Career outcome and success qualification', () => {
     expect('probability' in result).toBe(false);
     expect('successPercentage' in result).toBe(false);
     expect(result.candidateOutcomes[0]).not.toHaveProperty('probability');
+  });
+});
+
+describe('FIX-08 B02 source continuity', () => {
+  it('does not qualify an activation whose roots are unrelated to the opportunity', () => {
+    const result = buildCareerOutcomeAnalysis({
+      axes: axes(), finalSynthesis: finalSynthesis(), trajectory: trajectory(), events: events(),
+      dasha: dashaAnalysis([{ id: 'dasha-occ-1', identityKey: 'dasha-semantic-1', direction: 'SUPPORT',
+        effect: 'ACTIVATES', provenance: { natalRootIds: ['unrelated-root'] } }])
+    });
+    expect(result.candidateOutcomes).toEqual([]);
+    expect(result.observedOutcomes).toEqual([]);
   });
 });

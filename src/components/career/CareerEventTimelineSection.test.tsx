@@ -1,4 +1,5 @@
 import React from 'react';
+import i18n from '../../i18n/i18n';
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { CareerEventTimelineSection } from './CareerEventTimelineSection';
@@ -61,6 +62,22 @@ describe('CareerEventTimelineSection', () => {
     expect(screen.getByText(
       /Event-specific predictions are disabled until each event type has its own validated natal and activation evidence rules/
     )).toBeInTheDocument();
+  });
+
+  it('keeps retained windows visible alongside localized qualification limitations', async () => {
+    const value = timeline({ status: 'PARTIAL', diagnostics: ['B06_SOURCE_TIMING_UNRESOLVED'] });
+    const { unmount } = render(<CareerEventTimelineSection eventTimeline={value} displayMode="FINDINGS" />);
+    expect(screen.getByRole('list', { name: 'Qualified generic career windows' })).toHaveTextContent('Career opportunity window');
+    expect(screen.getByText('Some source candidates or evidence remain unresolved; retained windows are shown separately.')).toBeInTheDocument();
+    expect(screen.getByText('A candidate lacks verified source dates or its dates do not match the canonical period.')).toBeInTheDocument();
+    unmount();
+    await i18n.changeLanguage('hi');
+    try {
+      render(<CareerEventTimelineSection eventTimeline={value} displayMode="FINDINGS" />);
+      expect(screen.getByText('उम्मीदवार की स्रोत तिथियाँ सत्यापित नहीं हैं या प्रामाणिक दशा से मेल नहीं खातीं।')).toBeInTheDocument();
+    } finally {
+      await i18n.changeLanguage('en');
+    }
   });
 
   it('does not fabricate observed outcomes when no B02 report references exist', () => {
