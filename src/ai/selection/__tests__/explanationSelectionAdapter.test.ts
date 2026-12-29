@@ -53,7 +53,7 @@ function context(
 
 const owner = (domain: string, ...ids: string[]) => [{ domain, ids }];
 
-describe('DES-02C1 — standalone producer evidence adapter', () => {
+describe('DES-02C1A — canonical and evidence candidate adapter', () => {
   it.each(TASKS)('maps evidence for %s without invoking the selector', (task) => {
     const e = evidence('OCC-1');
     const ctx = context([e], { owners: owner('CAREER', e.id) });
@@ -79,6 +79,9 @@ describe('DES-02C1 — standalone producer evidence adapter', () => {
       candidateId: id, kind: 'CANONICAL', provenance: { canonicalSourcePath: id },
     })]);
     expect(result.sourceReferences.size).toBe(0);
+    // A canonical source locator is NEVER an evidence occurrence lookup ID.
+    expect(result.sourceReferences.has(id)).toBe(false);
+    expect(result.candidates[0].candidateId).not.toBe('SYNTHETIC-EVIDENCE');
     expect(adaptExplanationSelectionInput({ task, context: context([]) }).candidates).toEqual([]);
   });
 
@@ -100,6 +103,22 @@ describe('DES-02C1 — standalone producer evidence adapter', () => {
     expect(result.candidates.map((c) => c.candidateId)).toEqual(['SAME']);
     expect(result.sourceReferences.get('SAME')).toBe(e);
     expect(result.diagnostics).toEqual([]);
+  });
+
+  it('accepts identical fields with different insertion order without merging conflicting values', () => {
+    const first = evidence('ORDERED', { identityKey: 'KEY', ruleId: 'RULE' });
+    const reordered = {
+      ruleId: 'RULE', identityKey: 'KEY', statement: first.statement,
+      priority: first.priority, strength: first.strength, effect: first.effect,
+      source: first.source, id: first.id,
+    } as AiEvidence;
+    const result = adaptExplanationSelectionInput({
+      task: 'CAREER_ANALYSIS',
+      context: context([first, reordered], { owners: owner('CAREER', 'ORDERED') }),
+    });
+    expect(result.candidates.map(c => c.candidateId)).toEqual(['ORDERED']);
+    expect(result.diagnostics).toEqual([]);
+    expect(result.sourceReferences.get('ORDERED')).toBe(first);
   });
 
   it('excludes conflicting same-ID occurrences with a typed diagnostic', () => {
@@ -163,6 +182,9 @@ describe('DES-02C1 — standalone producer evidence adapter', () => {
     const result = adaptExplanationSelectionInput({ task: 'SELECTED_PERIOD_ANALYSIS', context: ctx });
     expect(result.candidates[0]).toMatchObject({ candidateId: 'ACTUAL', taskRelevance: 'UNKNOWN' });
     expect(result.candidates[0].periodReference).toBeUndefined();
+    expect(result.diagnostics).toEqual([expect.objectContaining({
+      code: 'SELECTED_PERIOD_REFERENCE_MISMATCH', candidateId: 'ACTUAL',
+    })]);
     expect(result.sourceReferences.get('ACTUAL')).toBe(e);
   });
 
@@ -179,6 +201,40 @@ describe('DES-02C1 — standalone producer evidence adapter', () => {
       evidenceId: 'ACTUAL', classification: 'CHALLENGING',
     });
     expect(result.candidates[0].taskRelevance).toBe('UNKNOWN');
+  });
+
+  it.each([
+    ['ABSENT', [], 'SELECTED_PERIOD_REFERENCE_ABSENT'],
+    ['MULTIPLE', [
+      { evidenceId: 'ACTUAL', stage: 'CAREER', classification: 'SUPPORTING' },
+      { evidenceId: 'ACTUAL', stage: 'CAREER', classification: 'CHALLENGING' },
+    ], 'SELECTED_PERIOD_REFERENCE_MULTIPLE'],
+    ['RULE', [{ evidenceId: 'ACTUAL', stage: 'CAREER', referenceKind: 'RULE', classification: 'SUPPORTING' }], 'SELECTED_PERIOD_REFERENCE_RULE_KIND'],
+    ['UNRESOLVED', [{ evidenceId: 'ACTUAL', stage: 'CAREER', classification: 'UNRESOLVED' }], 'SELECTED_PERIOD_REFERENCE_CLASSIFICATION_UNRESOLVED'],
+  ] as const)('distinguishes selected-period reference outcome %s', (_label, references, code) => {
+    const e = evidence('ACTUAL');
+    const ctx = context([], {
+      selected: {
+        availableEvidence: [e],
+        evidence: references.map(ref => ({ ...ref, stage: 'CAREER' as const })),
+      },
+    });
+    const result = adaptExplanationSelectionInput({ task: 'SELECTED_PERIOD_ANALYSIS', context: ctx });
+    expect(result.candidates[0].periodReference).toBeUndefined();
+    expect(result.candidates[0].taskRelevance).toBe('UNKNOWN');
+    expect(result.diagnostics).toEqual([expect.objectContaining({ code, candidateId: 'ACTUAL' })]);
+  });
+
+  it('never creates relationship/rule candidates or dependency edges in C1A', () => {
+    const e = evidence('RULE-EVIDENCE', { ruleId: 'R1' });
+    const result = adaptExplanationSelectionInput({
+      task: 'CAREER_ANALYSIS',
+      context: context([e], { owners: owner('CAREER', e.id) }),
+    });
+    expect(result.candidates).toEqual([expect.objectContaining({
+      kind: 'FINDING', provenance: { ruleId: 'R1' },
+    })]);
+    expect(result.candidates[0].dependencies).toBeUndefined();
   });
 
   it('does not mutate inputs and is permutation-invariant for distinct occurrences', () => {
