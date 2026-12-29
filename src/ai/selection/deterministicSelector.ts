@@ -14,6 +14,7 @@ import {
   type SelectionDependency,
   type SelectionDependencyCategory,
   type SelectionDependencyKind,
+  type SelectionDiagnostic,
   type SelectionOmission,
   type SelectionOmissionReason,
   type SelectionPolicy,
@@ -46,10 +47,12 @@ import {
  *   level, consistent with the no-transitive-closure policy: direct
  *   REQUIRED / active-CONDITIONAL targets of evaluated mandatory seeds are
  *   evaluated even when they fall outside the first `maxCandidates` slice,
- *   and each extension is recorded with EVALUATION_BUDGET_EXCEEDED. Any
- *   other admissible-but-unevaluated dependency target blocks its parent
- *   with a CAPACITY omission and an EVALUATION_BUDGET_EXCEEDED diagnostic —
- *   never a misleading DEPENDENCY_UNSATISFIED.
+ *   and each extension is recorded with EVALUATION_BUDGET_EXTENDED —
+ *   evaluation eligibility, not admission. Any other admissible-but-
+ *   unevaluated dependency target cannot be evaluated under the extension
+ *   policy: it blocks its parent with a CAPACITY omission and an
+ *   EVALUATION_BUDGET_EXCEEDED diagnostic — a budget limitation, never a
+ *   misleading DEPENDENCY_UNSATISFIED.
  * - UNKNOWN dependencies are never silently treated as satisfied; a
  *   CONDITIONAL dependency without a condition token has unresolved
  *   condition semantics and is treated as UNKNOWN, never silently OPTIONAL.
@@ -372,7 +375,10 @@ export function select(request: SelectionRequest): SelectionResult {
   // evaluated even when they fall outside the first `maxCandidates` slice,
   // so an admissible dependency is never reported DEPENDENCY_UNSATISFIED
   // merely because of budget position. Each extended member is recorded
-  // with EVALUATION_BUDGET_EXCEEDED.
+  // with EVALUATION_BUDGET_EXTENDED — it was evaluated for admission, not
+  // admitted; its own dependency and capacity checks still apply. An
+  // admissible target the extension cannot reach keeps
+  // EVALUATION_BUDGET_EXCEEDED, reserved for the cannot-be-evaluated case.
   const evaluatedIds = new Set(
     mandatoryFirst.slice(0, capacity.maxCandidates).map((e) => e.candidate.candidateId),
   );
@@ -395,13 +401,15 @@ export function select(request: SelectionRequest): SelectionResult {
   for (const targetId of [...budgetExtensionSeeds.keys()].sort(compareStrings)) {
     const seedIds = [...(budgetExtensionSeeds.get(targetId) ?? [])].sort(compareStrings);
     diagnostics.push(
-      makeDiagnostic('EVALUATION_BUDGET_EXCEEDED', {
+      makeDiagnostic('EVALUATION_BUDGET_EXTENDED', {
         candidateId: targetId,
         relatedCandidateIds: seedIds,
         detail:
           `Admissible REQUIRED dependency '${targetId}' of evaluated mandatory seed(s) ` +
           `${seedIds.join(', ')} lies outside the first maxCandidates=${capacity.maxCandidates} ` +
-          `evaluation slice; it is evaluated via the dependency-aware budget extension.`,
+          `evaluation slice; it is evaluated via the dependency-aware budget extension. ` +
+          `Evaluation eligibility is not admission: '${targetId}' is still subject to its ` +
+          `own dependency and capacity checks before selection.`,
       }),
     );
   }
@@ -549,7 +557,7 @@ export function select(request: SelectionRequest): SelectionResult {
     // for this candidate's atomic admission unit.
     const missingRequired = new Map<string, SelectionDependencyKind>();
     const budgetBlocked = new Map<string, SelectionDependencyKind>();
-    let blockedReason: SelectionOmissionReason | null = null;
+    let blockedReason: 'DEPENDENCY_UNSATISFIED' | 'UNKNOWN_DEPENDENCY' | 'CAPACITY' | null = null;
     let blockedDetail: string | undefined;
     const pullCandidates = new Map<string, { entry: AdmissibleEntry; kind: SelectionDependencyKind }>();
     for (const dep of candidate.dependencies ?? []) {
@@ -580,10 +588,11 @@ export function select(request: SelectionRequest): SelectionResult {
             kind: dep.dependencyKind ?? 'GENERIC',
           });
         } else if (!budgetBlocked.has(targetId)) {
-          // Admissible but outside the evaluation budget: a capacity
-          // failure (EVALUATION_BUDGET_EXCEEDED), never
-          // DEPENDENCY_UNSATISFIED — the target exists and is eligible,
-          // it simply was not evaluated for admission.
+          // Admissible but outside the evaluation budget and unreachable
+          // by the one-level extension: a capacity failure
+          // (EVALUATION_BUDGET_EXCEEDED), never DEPENDENCY_UNSATISFIED —
+          // the target exists and is eligible, it simply cannot be
+          // evaluated for admission under the budget policy.
           budgetBlocked.set(targetId, dep.dependencyKind ?? 'GENERIC');
         }
         continue;
@@ -660,8 +669,10 @@ export function select(request: SelectionRequest): SelectionResult {
       blockedReason = 'CAPACITY';
       blockedDetail =
         `Required dependencies admissible but outside the selection evaluation budget ` +
-        `(maxCandidates=${capacity.maxCandidates}): ${budgetBlockedIds.join(', ')}. ` +
-        `They cannot be pulled into the admission unit.`;
+        `(maxCandidates=${capacity.maxCandidates}) and unreachable by the one-level ` +
+        `extension policy: ${budgetBlockedIds.join(', ')}. They cannot be evaluated ` +
+        `for admission — a budget limitation, not missing evidence — so they cannot ` +
+        `join the admission unit.`;
     }
     if (blockedReason !== null) {
       const isBudgetBlock = blockedReason === 'CAPACITY';
@@ -673,7 +684,7 @@ export function select(request: SelectionRequest): SelectionResult {
             : undefined;
       omitCandidate(candidate, blockedReason, blockedDetail);
       diagnostics.push(
-        makeDiagnostic(isBudgetBlock ? 'EVALUATION_BUDGET_EXCEEDED' : blockedReason, {
+        makeDiagnostic(blockedReason === 'CAPACITY' ? 'EVALUATION_BUDGET_EXCEEDED' : blockedReason, {
           candidateId: candidate.candidateId,
           ...(related !== undefined && related.length > 0 ? { relatedCandidateIds: related } : {}),
           detail: blockedDetail,
@@ -686,7 +697,8 @@ export function select(request: SelectionRequest): SelectionResult {
             relatedCandidateIds: budgetBlockedIds,
             detail:
               `Required dependencies admissible but outside the selection evaluation budget ` +
-              `(maxCandidates=${capacity.maxCandidates}): ${budgetBlockedIds.join(', ')}.`,
+              `(maxCandidates=${capacity.maxCandidates}) and unreachable by the one-level ` +
+              `extension policy: ${budgetBlockedIds.join(', ')}.`,
           }),
         );
       }
@@ -733,8 +745,22 @@ export function select(request: SelectionRequest): SelectionResult {
   }
 
   // ---- Phase E: deterministic output ordering ----------------------------
+  // Audit annotation: every diagnostic that names a candidate records
+  // whether it was ADMITTED, EVALUATED-but-omitted, or never evaluated —
+  // evaluation eligibility is not successful selection, so the diagnostic
+  // stream alone reveals the evaluated/admitted/blocked distinction.
+  const annotatedDiagnostics: SelectionDiagnostic[] = diagnostics.map((d) => {
+    if (d.candidateId === undefined) return d;
+    const candidateStatus =
+      selectedSet.has(d.candidateId)
+        ? 'ADMITTED'
+        : evaluatedIds.has(d.candidateId)
+          ? 'EVALUATED'
+          : 'NOT_EVALUATED';
+    return { ...d, candidateStatus };
+  });
   omissions.sort((a, b) => compareStrings(a.candidateId, b.candidateId) || compareStrings(a.reason, b.reason));
-  diagnostics.sort(
+  annotatedDiagnostics.sort(
     (a, b) =>
       compareStrings(a.code, b.code) ||
       compareStrings(a.candidateId ?? '', b.candidateId ?? '') ||
@@ -756,6 +782,6 @@ export function select(request: SelectionRequest): SelectionResult {
     policyVersion: policy.policyVersion,
     selectedIds,
     omissions,
-    diagnostics,
+    diagnostics: annotatedDiagnostics,
   };
 }

@@ -168,11 +168,12 @@ export interface SelectionCandidate {
  * one level, consistent with the no-transitive-closure policy: direct
  * REQUIRED / active-CONDITIONAL targets of evaluated mandatory seeds are
  * evaluated even when they fall outside the first `maxCandidates` slice,
- * and each such extension is recorded with an EVALUATION_BUDGET_EXCEEDED
- * diagnostic. Any other admissible-but-unevaluated dependency target
- * blocks its parent with a CAPACITY omission and an
- * EVALUATION_BUDGET_EXCEEDED diagnostic — never a misleading
- * DEPENDENCY_UNSATISFIED.
+ * and each such extension is recorded with an EVALUATION_BUDGET_EXTENDED
+ * diagnostic — evaluation eligibility, not admission. Any other
+ * admissible-but-unevaluated dependency target cannot be evaluated under
+ * the extension policy: its parent is blocked with a CAPACITY omission and
+ * an EVALUATION_BUDGET_EXCEEDED diagnostic — a budget limitation, never a
+ * misleading DEPENDENCY_UNSATISFIED.
  *
  * `byteBudget` is an optional serialized-size bound measured per selected
  * candidate via `measureBytes`; it defaults to DEFAULT_BYTE_BUDGET when
@@ -240,9 +241,21 @@ export interface SelectionDependencyPolicy {
    * dependency cycle wholly inside a proposed admission unit — over
    * REQUIRED, active-CONDITIONAL, and UNKNOWN edges — is rejected with a
    * CYCLIC_DEPENDENCY omission and diagnostic, because cyclic members
-   * would otherwise satisfy each other with no selected foundation. Set
-   * true only as a documented opt-out for callers that can prove cyclic
-   * components are meaningful.
+   * would otherwise satisfy each other with no selected foundation. Cycle
+   * rejection is the default and production policies leave it disabled.
+   *
+   * Opt-out contract: setting `allowCyclicDependencies: true` is a
+   * documented escape hatch, not a default. Any caller that enables it
+   * MUST document:
+   * - which domain semantics make the specific permitted cycle meaningful
+   *   (why the cyclic unit is a coherent admission rather than a graph
+   *   artifact);
+   * - why admitting the cyclic unit does not create unsupported evidence
+   *   (the non-cyclic sufficiency basis of every member); and
+   * - how mandatory sufficiency is independently established for cyclic
+   *   members — cycle members cannot be their own foundation; and
+   * - tests covering that specific permitted cycle.
+   * Until such a use case exists, production policies must not enable it.
    */
   readonly allowCyclicDependencies?: boolean;
 }
@@ -275,7 +288,18 @@ export interface SelectionRequest {
   readonly measureBytes?: SelectionByteMeasure;
 }
 
-/** Exactly one primary typed reason per non-selected candidate. */
+/**
+ * Exactly one primary typed reason per non-selected candidate.
+ *
+ * CAPACITY covers both selection-stage capacity failures (maxSelected /
+ * byteBudget) and evaluation-budget failures: an admissible candidate or
+ * dependency target outside the `maxCandidates` evaluation slice — or one
+ * the one-level extension policy cannot reach — is omitted with CAPACITY.
+ * Diagnostics distinguish the situations (EVALUATION_BUDGET_EXTENDED for
+ * a successfully extended evaluation, EVALUATION_BUDGET_EXCEEDED for an
+ * admissible dependency that cannot be evaluated), so consumers never
+ * need to infer budget position from the omission reason alone.
+ */
 export type SelectionOmissionReason =
   | 'INELIGIBLE'
   | 'IRRELEVANT'
@@ -291,11 +315,54 @@ export interface SelectionOmission {
   readonly detail?: string;
 }
 
+/**
+ * Diagnostic codes emitted by the selector. Codes are audit signals, not
+ * selection outcomes: a diagnostic never implies admission — the
+ * authoritative per-candidate result is `selectedIds` plus `omissions`.
+ *
+ * Evaluation-budget codes (audit-readability split):
+ * - EVALUATION_BUDGET_EXTENDED: an admissible direct REQUIRED /
+ *   active-CONDITIONAL target of an evaluated mandatory seed was evaluated
+ *   beyond the original `maxCandidates` slice via the one-level
+ *   dependency-aware extension. The candidate was EVALUATED for admission;
+ *   it may still be omitted on its own dependency or capacity checks.
+ * - EVALUATION_BUDGET_EXCEEDED: an admissible dependency target cannot be
+ *   evaluated under the extension policy — it is neither inside the
+ *   `maxCandidates` slice nor a direct target of an evaluated mandatory
+ *   seed. This is a budget limitation (the candidate exists and is
+ *   eligible), never missing evidence, and never a rejection on merits.
+ */
+export type SelectionDiagnosticCode =
+  | 'DUPLICATE_CANDIDATE_ID'
+  | 'CANONICAL_NOT_DEFINED_FOR_TASK'
+  | 'MISSING_REQUIRED_CANONICAL'
+  | 'MULTIPLE_CANONICAL_CANDIDATES'
+  | 'SELECTED_PERIOD_REFERENCE_MISMATCH'
+  | 'BYTE_BUDGET_NOT_MEASURED'
+  | 'EVALUATION_BUDGET_EXTENDED'
+  | 'EVALUATION_BUDGET_EXCEEDED'
+  | 'SELF_DEPENDENCY'
+  | 'CYCLIC_DEPENDENCY'
+  | 'CAPACITY_EXCEEDED'
+  | 'DEPENDENCY_UNSATISFIED'
+  | 'UNKNOWN_DEPENDENCY';
+
 export interface SelectionDiagnostic {
-  readonly code: string;
+  readonly code: SelectionDiagnosticCode;
   readonly candidateId?: string;
   readonly relatedCandidateIds?: readonly string[];
   readonly detail?: string;
+  /**
+   * Evaluation-vs-selection status of `candidateId`, annotated on every
+   * diagnostic that names a candidate:
+   * - 'ADMITTED': the candidate is in `selectedIds`.
+   * - 'EVALUATED': the candidate was evaluated for admission (inside the
+   *   `maxCandidates` slice or via the dependency-aware extension) but was
+   *   omitted — evaluation eligibility is not successful selection.
+   * - 'NOT_EVALUATED': the candidate never reached admission evaluation
+   *   (pre-pool rejection or outside the evaluation budget).
+   */
+  readonly candidateStatus?: 'ADMITTED' | 'EVALUATED' | 'NOT_EVALUATED';
 }
 
 /**

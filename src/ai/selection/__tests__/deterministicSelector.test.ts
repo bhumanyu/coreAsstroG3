@@ -790,11 +790,13 @@ describe('deterministicSelector — dependency contract (DES-02B)', () => {
 });
 
 describe('deterministicSelector — dependency-aware evaluation budget (DES-02C)', () => {
-  it('evaluates a mandatory seed dependency outside maxCandidates via the one-level extension, with EVALUATION_BUDGET_EXCEEDED', () => {
+  it('evaluates a mandatory seed dependency outside maxCandidates via the one-level extension, with EVALUATION_BUDGET_EXTENDED', () => {
     // maxCandidates=1: the raw slice is [CANON]. DEP is a direct REQUIRED
     // target of the evaluated mandatory seed CANON, so it is evaluated via
     // the dependency-aware extension and pulled into CANON's unit — it is
-    // NOT reported DEPENDENCY_UNSATISFIED.
+    // NOT reported DEPENDENCY_UNSATISFIED. EXTENDED marks evaluation
+    // eligibility, not admission: DEP is admitted only because its own
+    // checks pass.
     const result = select(request('CAREER_ANALYSIS', [
       canonical('CANON', {
         dependencies: [{ targetCandidateId: 'DEP', category: 'REQUIRED' }],
@@ -805,9 +807,15 @@ describe('deterministicSelector — dependency-aware evaluation budget (DES-02C)
     ], { capacity: { maxSelected: 10, maxCandidates: 1 } }));
     expect(result.selectedIds).toEqual(['DEP', 'CANON']);
     const diag = result.diagnostics.find(
-      (d) => d.code === 'EVALUATION_BUDGET_EXCEEDED' && d.candidateId === 'DEP',
+      (d) => d.code === 'EVALUATION_BUDGET_EXTENDED' && d.candidateId === 'DEP',
     );
     expect(diag?.relatedCandidateIds).toEqual(['CANON']);
+    expect(diag?.candidateStatus).toBe('ADMITTED');
+    // EXCEEDED is reserved for admissible dependencies that cannot be
+    // evaluated; a successfully extended evaluation never reports it.
+    expect(
+      result.diagnostics.some((d) => d.code === 'EVALUATION_BUDGET_EXCEEDED' && d.candidateId === 'DEP'),
+    ).toBe(false);
     expect(
       result.diagnostics.some((d) => d.code === 'DEPENDENCY_UNSATISFIED' && d.candidateId === 'CANON'),
     ).toBe(false);
@@ -835,10 +843,139 @@ describe('deterministicSelector — dependency-aware evaluation budget (DES-02C)
       (d) => d.code === 'EVALUATION_BUDGET_EXCEEDED' && d.candidateId === 'P',
     );
     expect(diag?.relatedCandidateIds).toEqual(['DEP']);
+    // P was evaluated and then blocked; DEP was admissible but never
+    // evaluated — evaluation eligibility is not successful selection.
+    expect(diag?.candidateStatus).toBe('EVALUATED');
+    const depCap = result.diagnostics.find(
+      (d) => d.code === 'CAPACITY_EXCEEDED' && d.candidateId === 'DEP',
+    );
+    expect(depCap?.candidateStatus).toBe('NOT_EVALUATED');
     expect(
       result.diagnostics.some((d) => d.code === 'DEPENDENCY_UNSATISFIED' && d.candidateId === 'P'),
     ).toBe(false);
     expect(result.outcome).toBe('PARTIAL');
+  });
+});
+
+describe('deterministicSelector — chained dependencies beyond the one-level extension', () => {
+  it('CANONICAL → A → B with maxCandidates=1: A evaluated via extension, B budget-blocked, INSUFFICIENT', () => {
+    // The extension runs only over original mandatory seeds. CANON is in
+    // the slice, A enters via the extension, and B does NOT: A is not an
+    // original seed, so B is an admissible-but-unevaluated dependency —
+    // a budget limitation, never missing evidence.
+    const result = select(request('CAREER_ANALYSIS', [
+      canonical('CANON', {
+        dependencies: [
+          { targetCandidateId: 'A', category: 'REQUIRED' },
+          { targetCandidateId: 'ABSENT_X', category: 'REQUIRED' },
+        ],
+      }),
+      finding('A', {
+        strength: 'STRONG',
+        dependencies: [{ targetCandidateId: 'B', category: 'REQUIRED' }],
+      }),
+      finding('B', { strength: 'WEAK' }),
+    ], { capacity: { maxSelected: 10, maxCandidates: 1 } }));
+
+    // The required canonical unit cannot be admitted: A cannot be pulled
+    // (its own REQUIRED dep B is unevaluated) and ABSENT_X does not exist.
+    expect(result.outcome).toBe('INSUFFICIENT');
+    expect(result.selectedIds).toEqual([]);
+
+    // A: evaluated via the extension — distinct from admission.
+    const extended = result.diagnostics.find(
+      (d) => d.code === 'EVALUATION_BUDGET_EXTENDED' && d.candidateId === 'A',
+    );
+    expect(extended?.relatedCandidateIds).toEqual(['CANON']);
+    expect(extended?.candidateStatus).toBe('EVALUATED');
+    expect(omissionFor(result, 'A')).toEqual([expect.objectContaining({ reason: 'CAPACITY' })]);
+
+    // B: admissible but outside the evaluation budget — reported as a
+    // budget limitation against A, never as missing evidence, and B is
+    // not silently admitted.
+    const budgetBlocked = result.diagnostics.find(
+      (d) => d.code === 'EVALUATION_BUDGET_EXCEEDED' && d.candidateId === 'A',
+    );
+    expect(budgetBlocked?.relatedCandidateIds).toEqual(['B']);
+    expect(budgetBlocked?.candidateStatus).toBe('EVALUATED');
+    expect(omissionFor(result, 'B')).toEqual([expect.objectContaining({ reason: 'CAPACITY' })]);
+    expect(result.diagnostics.some(
+      (d) => d.code === 'DEPENDENCY_UNSATISFIED' && d.relatedCandidateIds?.includes('B'),
+    )).toBe(false);
+    const bCap = result.diagnostics.find(
+      (d) => d.code === 'CAPACITY_EXCEEDED' && d.candidateId === 'B',
+    );
+    expect(bCap?.candidateStatus).toBe('NOT_EVALUATED');
+
+    // CANON: evaluated, then omitted because its required unit cannot be
+    // admitted. ABSENT_X is genuinely absent — distinguishable from the
+    // budget-blocked B.
+    expect(omissionFor(result, 'CANON')).toEqual([
+      expect.objectContaining({ reason: 'DEPENDENCY_UNSATISFIED' }),
+    ]);
+    const canonDiag = result.diagnostics.find(
+      (d) => d.code === 'DEPENDENCY_UNSATISFIED' && d.candidateId === 'CANON',
+    );
+    expect(canonDiag?.relatedCandidateIds).toEqual(['A', 'ABSENT_X']);
+    expect(canonDiag?.candidateStatus).toBe('EVALUATED');
+  });
+
+  it('MANDATORY → A → B with maxCandidates=1 mirrors the canonical chain on a non-canonical task', () => {
+    const result = select(request('DASHA_ANALYSIS', [
+      finding('M', {
+        mandatory: true,
+        strength: 'STRONG',
+        dependencies: [
+          { targetCandidateId: 'A', category: 'REQUIRED' },
+          { targetCandidateId: 'ABSENT_Y', category: 'REQUIRED' },
+        ],
+      }),
+      finding('A', {
+        strength: 'MODERATE',
+        dependencies: [{ targetCandidateId: 'B', category: 'REQUIRED' }],
+      }),
+      finding('B', { strength: 'WEAK' }),
+      finding('Z', { strength: 'WEAK' }),
+    ], { capacity: { maxSelected: 10, maxCandidates: 1 } }));
+
+    expect(result.outcome).toBe('INSUFFICIENT');
+    expect(result.selectedIds).toEqual([]);
+
+    // Same three-way distinction: A evaluated via extension, B admissible
+    // but outside the evaluation budget, ABSENT_Y genuinely absent.
+    const extended = result.diagnostics.find(
+      (d) => d.code === 'EVALUATION_BUDGET_EXTENDED' && d.candidateId === 'A',
+    );
+    expect(extended?.relatedCandidateIds).toEqual(['M']);
+    expect(extended?.candidateStatus).toBe('EVALUATED');
+
+    const budgetBlocked = result.diagnostics.find(
+      (d) => d.code === 'EVALUATION_BUDGET_EXCEEDED' && d.candidateId === 'A',
+    );
+    expect(budgetBlocked?.relatedCandidateIds).toEqual(['B']);
+
+    expect(omissionFor(result, 'M')).toEqual([
+      expect.objectContaining({ reason: 'DEPENDENCY_UNSATISFIED' }),
+    ]);
+    const mDiag = result.diagnostics.find(
+      (d) => d.code === 'DEPENDENCY_UNSATISFIED' && d.candidateId === 'M',
+    );
+    expect(mDiag?.relatedCandidateIds).toEqual(['A', 'ABSENT_Y']);
+
+    for (const id of ['A', 'B', 'Z']) {
+      expect(omissionFor(result, id)).toEqual([expect.objectContaining({ reason: 'CAPACITY' })]);
+    }
+    // Only A reached evaluation (via the extension); B and the ordinary
+    // beyond-budget Z were never evaluated.
+    for (const id of ['B', 'Z']) {
+      const cap = result.diagnostics.find(
+        (d) => d.code === 'CAPACITY_EXCEEDED' && d.candidateId === id,
+      );
+      expect(cap?.candidateStatus).toBe('NOT_EVALUATED');
+    }
+    expect(result.diagnostics.some(
+      (d) => d.code === 'DEPENDENCY_UNSATISFIED' && d.relatedCandidateIds?.includes('B'),
+    )).toBe(false);
   });
 });
 
