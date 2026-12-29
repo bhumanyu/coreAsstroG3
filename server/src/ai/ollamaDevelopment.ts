@@ -32,20 +32,21 @@ export function createOllamaDevelopmentProvider(model:'qwen2.5:3b',timeoutMs:num
       try {
         response=await fetcher(LOCAL_CHAT_URL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
           body,signal,redirect:'error',credentials:'omit',cache:'no-store'});
-      } catch { throw new ProviderFailure(false); }
+      } catch { throw new ProviderFailure(true); }
       if(!response.ok||!/^application\/json\b/i.test(response.headers.get('content-type')??'')) {
         void response.body?.cancel().catch(()=>undefined);
-        throw new ProviderFailure(false);
+        throw new ProviderFailure(true);
       }
       let parsed:unknown;
       try { parsed=JSON.parse(await readAi03BoundedBody(response.body,MAX_RESPONSE_BYTES,signal)); }
-      catch { throw new ProviderFailure(false); }
+      catch { throw new ProviderFailure(true); }
       if(!record(parsed)||parsed.model!==model||parsed.done!==true||
           !record(parsed.message)||parsed.message.role!=='assistant'||
           typeof parsed.message.content!=='string'||!parsed.message.content.trim()||
           !tokens(parsed.prompt_eval_count)||!tokens(parsed.eval_count)||
           (parsed.prompt_eval_count as number)>MAX_INPUT_TOKENS||
           (parsed.eval_count as number)>MAX_OUTPUT_TOKENS)
+        // Ollama responded deterministically, but the response violates its contract.
         throw new ProviderFailure(false);
       // An Ollama response can only select catalog aliases. The existing AI-03 parser,
       // claim translator and evidence validator reject invented or mismatched claims.
