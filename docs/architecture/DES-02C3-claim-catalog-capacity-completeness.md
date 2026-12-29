@@ -52,7 +52,7 @@ No authorization, consent, provider routing, snapshots, governance reservation/s
 | Test area | Test source | Actual execution |
 | --- | --- | --- |
 | Four node kinds, admission omissions, canonical reasons | `server/tests/claimCatalog.test.ts` | Not executed |
-| Exact byte and choice boundaries, UTF-8, 24-claim submission | `server/tests/claimCatalog.test.ts` | Not executed |
+| Exact 12287/12288/12289-byte and 80/81-choice boundaries, UTF-8, 1/24/25-claim submission | `server/tests/claimCatalog.test.ts` | Not executed |
 | Missing relationship endpoints, rule dependencies, shared findings | `server/tests/claimCatalog.test.ts` | Not executed |
 | REQUIRED/OPTIONAL/CONDITIONAL/UNKNOWN, duplicate aliases, deterministic ordering | `server/tests/claimCatalog.test.ts` | Not executed |
 | Catalog INSUFFICIENT settlement and PARTIAL path | `server/tests/realExplanation.test.ts` | Not executed |
