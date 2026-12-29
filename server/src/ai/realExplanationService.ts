@@ -250,7 +250,7 @@ export function createRealExplanationService(
           omissionReasonCounts: countReasons(selectedGraph.selection.omissions.map(
             omission => omission.reason,
           )),
-        }) + '\\n');
+        }) + '\n');
         if (selectedGraph.outcome === 'INSUFFICIENT') {
           outcome = 'REJECTED';
           answer = fail('REJECTED');
