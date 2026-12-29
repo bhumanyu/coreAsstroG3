@@ -49,7 +49,7 @@ describe('FIX-09F shared narrative rendering', () => {
 });
 
 describe('FIX-09 review: reason-specific explanatory factors', () => {
-  const makeReason = (identityId: string, planet: Planet, house: number): CareerNarrativeClaim => {
+  const makeReason = (identityId: string, planet: Planet, house: number): Extract<CareerNarrativeClaim, { templateKey: 'reason'; status: 'READY' }> => {
     const templateParams: CareerNarrativeReasonParams = { family: 'NATAL_RELATIONSHIP', scope: 'C4_C7', direction: 'SUPPORT',
       identityId, ruleIds: ['relationship-rule'], relationshipType: 'LORD_CONJUNCTION',
       participants: [{ house, planet, role: 'PRIMARY_LORD' }, { house: 10, planet: Planet.SATURN, role: 'SUPPORTING_LORD' }] };
@@ -67,12 +67,35 @@ describe('FIX-09 review: reason-specific explanatory factors', () => {
     await i18n.changeLanguage(language);
     const { container } = render(<CareerNarrativeFactors projection={{ ...projection, claims: [...claims, projection.claims[3]] }}
       direction="SUPPORT" empty="No factors" />);
-    const findings = [...container.querySelectorAll('li')].map(li => li.textContent);
+    const findings = [...container.querySelectorAll('details > ul > li')].map(li => li.textContent);
     expect(findings).toHaveLength(3);
     expect(new Set(findings).size).toBe(3);
     expect(findings.every(text => text && !text.includes('narrative.'))).toBe(true);
     expect(findings[0]).toContain(i18n.getFixedT(language, 'career')('narrative.labels.planet.JUPITER'));
     await i18n.changeLanguage('en');
+  });
+
+  it('renders every claim for every semantic member in an expanded theme', () => {
+    const first = makeReason('rel-a', Planet.JUPITER, 2);
+    const second = makeReason('rel-a', Planet.MERCURY, 5);
+    const third = makeReason('rel-b', Planet.VENUS, 9);
+    const fourth = makeReason('rel-b', Planet.SATURN, 10);
+    const { getByText } = render(<CareerNarrativeFactors
+      projection={{ ...projection, claims: [first, second, third, fourth] }}
+      direction="SUPPORT"
+      empty="No factors"
+      themes={[{
+        theme: 'RELATIONSHIP',
+        supporting: [
+          { key: 'a', evidenceIds: ['rel-a'], occurrenceIds: ['rel-a-a'], occurrenceCount: 1, claims: [first, second] },
+          { key: 'b', evidenceIds: ['rel-b'], occurrenceIds: ['rel-b-a'], occurrenceCount: 1, claims: [third, fourth] }
+        ],
+        counter: [],
+        evidenceIds: ['rel-a', 'rel-b']
+      }]}
+    />);
+    const statements = [first, second, third, fourth].map(claim => renderCareerNarrativeClaim(claim, i18n.getFixedT('en', 'career')));
+    statements.forEach(statement => expect(getByText(statement)).toBeInTheDocument());
   });
 
   it('fails closed for invalid family, relationship, participant, role, house, lineage and unknown template', () => {

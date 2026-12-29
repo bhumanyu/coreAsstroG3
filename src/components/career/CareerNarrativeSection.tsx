@@ -61,6 +61,9 @@ export function CareerNarrativeFactors({ projection, direction, empty, themes: s
         {careerFallback(t, 'career', 'presentation.theme.' + theme)} · {t('presentation.members', { count: members.length })}
       </summary>
       <ul className="list-disc pl-5 pt-2 space-y-2">{members.map(member =>
-        <li key={member.key}>{renderCareerNarrativeClaim(member.claims[0], translate)}</li>)}</ul>
+        <li key={member.key}>
+          <ul className="list-disc pl-5 space-y-1">{member.claims.map(claim =>
+            <li key={claim.claimId}>{renderCareerNarrativeClaim(claim, translate)}</li>)}</ul>
+        </li>)}</ul>
     </details>)}</div> : empty ? <p className="text-sm text-ca-text-muted">{empty}</p> : null;
 }

@@ -10,6 +10,7 @@ export interface CareerPathwayComparisonSectionProps {
   readonly pathwayPotential?: ProductCareerPathwayAnalysis;
   readonly natalPathways?: ProductCareerNatalPathwayAssessment;
   readonly displayMode?: CareerExperienceDisplayMode;
+  readonly displayTimeZone?: string;
 }
 
 const diagnosticCopyKeys: Readonly<Record<string, string>> = {
@@ -25,11 +26,12 @@ const diagnosticCopyKeys: Readonly<Record<string, string>> = {
   OTHER_CAREER_CANDIDATE_NOT_CLASSIFIED_TO_EITHER_MODE: 'OTHER_CAREER_CANDIDATE_NOT_CLASSIFIED_TO_EITHER_MODE'
 };
 
-function ModePanel({ title, assessment, pathwayStatus, displayMode }: {
+function ModePanel({ title, assessment, pathwayStatus, displayMode, displayTimeZone }: {
   title: string;
   assessment: ProductCareerPathwayModeAssessment;
   pathwayStatus: ProductCareerPathwayAnalysis['status'];
   displayMode: CareerExperienceDisplayMode;
+  displayTimeZone: string;
 }) {
   const { t, i18n } = useTranslation('career');
   const { t: tEnum } = useTranslation('enums');
@@ -56,7 +58,7 @@ function ModePanel({ title, assessment, pathwayStatus, displayMode }: {
           </p>
           <p className="text-xs text-ca-text-muted">
             {candidate.timing.type === 'DASHA_PERIOD_WINDOW'
-              ? `${t('ui.pathways.timing')}: ${careerDateFormat(candidate.timing.start, i18n.language, 'UTC', t('ui.pathways.startUnavailable'))} — ${careerDateFormat(candidate.timing.end, i18n.language, 'UTC', t('ui.pathways.endUnavailable'))}`
+              ? `${t('ui.pathways.timing')}: ${careerDateFormat(candidate.timing.start, i18n.language, displayTimeZone, t('ui.pathways.startUnavailable'))} — ${careerDateFormat(candidate.timing.end, i18n.language, displayTimeZone, t('ui.pathways.endUnavailable'))}`
               : `${t('ui.pathways.timing')}: ${t('ui.pathways.untimed')}`}
           </p>
           <p className="text-xs text-ca-text-muted">{displayMode === 'TECHNICAL'
@@ -90,7 +92,8 @@ function ModePanel({ title, assessment, pathwayStatus, displayMode }: {
 export const CareerPathwayComparisonSection: React.FC<CareerPathwayComparisonSectionProps> = ({
   pathwayPotential,
   natalPathways,
-  displayMode = 'FINDINGS'
+  displayMode = 'FINDINGS',
+  displayTimeZone = 'UTC'
 }) => {
   const { t } = useTranslation('career');
   const { t: tEnum } = useTranslation('enums');
@@ -128,8 +131,8 @@ export const CareerPathwayComparisonSection: React.FC<CareerPathwayComparisonSec
         {technical && <p className="text-xs text-ca-text-muted">{t('ui.pathways.source')}: {pathwayPotential.sourceReasoningVersion} / {pathwayPotential.sourceMethodVersion}</p>}
       </header>
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        <ModePanel title={t('ui.natalPathways.b05Employment')} assessment={pathwayPotential.employment} pathwayStatus={pathwayPotential.status} displayMode={displayMode} />
-        <ModePanel title={t('ui.natalPathways.b05Independent')} assessment={pathwayPotential.independent} pathwayStatus={pathwayPotential.status} displayMode={displayMode} />
+        <ModePanel title={t('ui.natalPathways.b05Employment')} assessment={pathwayPotential.employment} pathwayStatus={pathwayPotential.status} displayMode={displayMode} displayTimeZone={displayTimeZone} />
+        <ModePanel title={t('ui.natalPathways.b05Independent')} assessment={pathwayPotential.independent} pathwayStatus={pathwayPotential.status} displayMode={displayMode} displayTimeZone={displayTimeZone} />
       </div>
       {!technical && <p className="text-xs text-ca-text-muted">{t('ui.pathways.executionNotAssessed')}</p>}
       {hasOtherCareerCandidateCount && (

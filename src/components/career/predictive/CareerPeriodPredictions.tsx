@@ -70,11 +70,12 @@ export const CareerPeriodPredictions: React.FC<{
   asOf: string;
   hierarchyAssessment?: CareerDashaViewModel['hierarchyAssessment'];
   displayMode?: CareerExperienceDisplayMode;
-}> = ({ periods, asOf, hierarchyAssessment, displayMode = 'FINDINGS' }) => {
+  displayTimeZone?: string;
+}> = ({ periods, asOf, hierarchyAssessment, displayMode = 'FINDINGS', displayTimeZone = 'UTC' }) => {
   const { t, i18n } = useTranslation('career');
   const { t: tEnum } = useTranslation('enums');
   const technical = displayMode === 'TECHNICAL';
-  const hierarchyPresentation = careerHierarchyPresentation(t, hierarchyAssessment, periods.items.filter(item => item.isCurrent));
+  const hierarchyPresentation = careerHierarchyPresentation(t, hierarchyAssessment, periods.items.filter(item => item.isCurrent), i18n);
   const [showAll, setShowAll] = useState(false);
   const visible = useMemo(
     () => showAll ? periods.items : periods.items.filter(item => intersectsDefaultHorizon(item, asOf)),
@@ -128,7 +129,7 @@ export const CareerPeriodPredictions: React.FC<{
                   <span className="rounded-full border border-ca-border px-2 py-1 text-ca-text-muted">{directionCopy(t, period.direction)}</span>
                 </div>
               </div>
-              {(period.start || period.end) && <p className="text-xs text-ca-text-muted">{careerDateFormat(period.start, i18n.language, 'UTC', t('ui.predictiveReport.periods.startUnavailable'))} – {careerDateFormat(period.end, i18n.language, 'UTC', t('ui.predictiveReport.periods.endUnavailable'))}</p>}
+              {(period.start || period.end) && <p className="text-xs text-ca-text-muted">{careerDateFormat(period.start, i18n.language, displayTimeZone, t('ui.predictiveReport.periods.startUnavailable'))} – {careerDateFormat(period.end, i18n.language, displayTimeZone, t('ui.predictiveReport.periods.endUnavailable'))}</p>}
               <p className="text-sm text-ca-text">{t(`ui.predictiveReport.periods.activation.${period.activation}`)}</p>
               <p className="text-xs text-ca-text-muted">{roleCopy(t, period.role)}</p>
               {period.statement && <p className="text-sm text-ca-text-muted">{period.statement}</p>}

@@ -62,6 +62,7 @@ export const CareerPage: React.FC<CareerPageProps> = ({
   const analysis = productAnalysisState?.analysis;
   const errorMessage = productAnalysisState?.error;
   const [activeLayer, setActiveLayer] = useState<CareerExperienceLayer>('INSIGHTS');
+  const [displayTimeZone, setDisplayTimeZone] = useState('UTC');
   const [journeyAnnouncement, setJourneyAnnouncement] = useState('');
   const pendingJourneyTarget = useRef<CareerExperienceSectionId | null>(null);
   const layerTabRefs = useRef<Record<CareerExperienceLayer, HTMLButtonElement | null>>({
@@ -218,7 +219,7 @@ export const CareerPage: React.FC<CareerPageProps> = ({
           />
         </section>
         <section id="career-activation" tabIndex={-1} aria-label={t('sections.activation')} className="scroll-mt-6 space-y-4">
-          <CareerDashaSection dasha={viewModel.dasha} />
+          <CareerDashaSection dasha={viewModel.dasha} displayTimeZone={displayTimeZone} />
           <CareerTransitSection transit={viewModel.transit} />
         </section>
         <section id="career-professions" tabIndex={-1} aria-label={t('sections.professions')} className="scroll-mt-6">
@@ -230,7 +231,7 @@ export const CareerPage: React.FC<CareerPageProps> = ({
             summary={viewModel.natalFoundationSummary}
           />
         )}
-        <CareerPathwayComparisonSection pathwayPotential={viewModel.pathwayPotential} natalPathways={viewModel.natalPathways} displayMode="FINDINGS" />
+        <CareerPathwayComparisonSection pathwayPotential={viewModel.pathwayPotential} natalPathways={viewModel.natalPathways} displayMode="FINDINGS" displayTimeZone={displayTimeZone} />
         {unavailableTiming && <aside className="rounded-2xl border border-ca-border bg-ca-surface/60 p-4 text-sm text-ca-text-muted space-y-2">
           <h3 className="font-semibold text-ca-text">{t('presentation.limitations')}</h3>
           {!viewModel.outcomeQualification && <section id="career-outcomes" tabIndex={-1} aria-label={t('ui.outcomes.title')}><p>{t('unavailable.outcome')}</p></section>}
@@ -245,7 +246,7 @@ export const CareerPage: React.FC<CareerPageProps> = ({
         </section>}
         <CareerAnalyticalAxesSection axes={viewModel.analyticalAxes} displayMode="FINDINGS" />
         {predictiveReport && (
-          <CareerPredictiveReport report={predictiveReport} displayMode="FINDINGS" showOutlookSummary={false} />
+          <CareerPredictiveReport report={predictiveReport} displayMode="FINDINGS" showOutlookSummary={false} displayTimeZone={displayTimeZone} />
         )}
       </>
     ),
@@ -255,7 +256,7 @@ export const CareerPage: React.FC<CareerPageProps> = ({
         <section id="career-professions-technical" tabIndex={-1} aria-label={t('sections.professions')} className="scroll-mt-6">
           <CareerProfessionStatusSection profession={viewModel.profession} displayMode="TECHNICAL" />
         </section>
-        <CareerPathwayComparisonSection pathwayPotential={viewModel.pathwayPotential} natalPathways={viewModel.natalPathways} displayMode="TECHNICAL" />
+        <CareerPathwayComparisonSection pathwayPotential={viewModel.pathwayPotential} natalPathways={viewModel.natalPathways} displayMode="TECHNICAL" displayTimeZone={displayTimeZone} />
         <section id="career-outcomes-technical" tabIndex={-1} aria-label={t('ui.outcomes.title')} className="scroll-mt-6">
           {viewModel.outcomeQualification
             ? <CareerOutcomeQualificationSection outcomeQualification={viewModel.outcomeQualification} displayMode="TECHNICAL" />
@@ -293,6 +294,7 @@ export const CareerPage: React.FC<CareerPageProps> = ({
             report={predictiveReport}
             displayMode="TECHNICAL"
             showOutlookSummary={false}
+            displayTimeZone={displayTimeZone}
           />
         )}
       </>
@@ -301,6 +303,14 @@ export const CareerPage: React.FC<CareerPageProps> = ({
 
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <div className="flex items-center gap-2 text-xs text-ca-text-muted">
+        <label htmlFor="career-display-timezone">{t('presentation.displayTimezone')}</label>
+        <select id="career-display-timezone" value={displayTimeZone} onChange={event => setDisplayTimeZone(event.target.value)}
+          className="rounded-lg border border-ca-border bg-ca-surface px-2 py-1 text-ca-text">
+          {['UTC', 'Asia/Kolkata', 'America/New_York', 'Europe/London', 'Asia/Tokyo', 'Australia/Sydney'].map(zone =>
+            <option key={zone} value={zone}>{zone}</option>)}
+        </select>
+      </div>
       <div role="tablist" aria-label={t('ui.experienceLayer.aria')} className="flex flex-wrap gap-2 border-b border-ca-border pb-3">
         {experience.layers.map(layer => {
           const selected = layer.id === activeLayer;

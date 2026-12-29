@@ -74,6 +74,18 @@ are display summaries only, not new findings. Existing producer-owned prose
 is not rewritten or translated speculatively; localized structured labels,
 diagnostics and templates use the approved keys and fallback.
 
+## 10E — post-merge review hardening
+
+| Finding | Root cause | Resolution |
+|---|---|---|
+| 1 — grouped theme claims | Expansion rendered only `member.claims[0]`, so later claims and their occurrence references were hidden. | Each semantic member now renders a nested claim list, preserving every claim statement and its existing technical occurrence trace. |
+| 2 — display timezone | The pure formatter supported IANA zones but report callers hardcoded UTC and there was no report-level selection. | A report-level timezone selector defaults to UTC and is threaded through Dasha, predictive period and pathway date formatting; explicit IANA zones use that zone and label. |
+| 3+6 — predictive technical IDs | Long candidate, rule, period, event, factor and provenance IDs were ordinary text. | Predictive technical provenance and references now use `CareerTraceReferences`, providing expandable, individually copyable, safe-wrapped controls. |
+| 7 — Dasha rationale localization | Raw `hierarchy.rationale || hierarchy.statement` could leak English into Hindi. | Diagnostic codes are localized first. Producer rationale is used only when i18next confirms the specific rationale key exists; otherwise the localized diagnostic/unavailable explanation is shown, never raw producer prose. |
+
+These are presentation-only corrections: no astrology calculation, synthesis,
+ranking, Dasha hierarchy resolution or confidence policy changed.
+
 ## 10C — localization / accessibility / compatibility
 
 EN and HI both contain the new status, theme, limitation, reference, candidate,

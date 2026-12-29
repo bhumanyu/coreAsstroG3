@@ -11,9 +11,10 @@ import { careerStatusLabel, careerClassificationLabel } from '../../product/anal
 
 export interface CareerDashaSectionProps {
   readonly dasha: CareerDashaViewModel;
+  readonly displayTimeZone?: string;
 }
 
-const PeriodCard: React.FC<{ period: CareerDashaPeriodViewModel }> = ({ period }) => {
+const PeriodCard: React.FC<{ period: CareerDashaPeriodViewModel; displayTimeZone: string }> = ({ period, displayTimeZone }) => {
   const { t, i18n } = useTranslation('career');
   const { t: tEnum } = useTranslation('enums');
   const copy = resolveUserFacingCopy(i18n.language);
@@ -51,7 +52,7 @@ const PeriodCard: React.FC<{ period: CareerDashaPeriodViewModel }> = ({ period }
           {directionLabel}
         </span>
       </div>
-      {(period.start || period.end) && <p className="text-xs text-ca-text-muted">{careerDateFormat(period.start, i18n.language, 'UTC', t('presentation.unavailable'))} — {careerDateFormat(period.end, i18n.language, 'UTC', t('presentation.unavailable'))}</p>}
+      {(period.start || period.end) && <p className="text-xs text-ca-text-muted">{careerDateFormat(period.start, i18n.language, displayTimeZone, t('presentation.unavailable'))} — {careerDateFormat(period.end, i18n.language, displayTimeZone, t('presentation.unavailable'))}</p>}
       <p className="text-sm text-ca-text-muted leading-relaxed">{period.statement || effectLabel}</p>
       {period.reasonText && (
         <p className="text-xs text-ca-text-muted leading-relaxed italic">{period.reasonText}</p>
@@ -88,13 +89,13 @@ const PeriodCard: React.FC<{ period: CareerDashaPeriodViewModel }> = ({ period }
   );
 };
 
-export const CareerDashaSection: React.FC<CareerDashaSectionProps> = ({ dasha }) => {
+export const CareerDashaSection: React.FC<CareerDashaSectionProps> = ({ dasha, displayTimeZone = 'UTC' }) => {
   const { t, i18n } = useTranslation('career');
   const { t: tEnum } = useTranslation('enums');
   const copy = resolveUserFacingCopy(i18n.language);
   const isAvailable = dasha.status === 'AVAILABLE';
   const hierarchyAssessment = dasha.hierarchyAssessment;
-  const hierarchyPresentation = careerHierarchyPresentation(t, hierarchyAssessment, dasha.periods);
+  const hierarchyPresentation = careerHierarchyPresentation(t, hierarchyAssessment, dasha.periods, i18n);
   const hierarchyReason = hierarchyPresentation.reason;
 
   return (
@@ -136,7 +137,7 @@ export const CareerDashaSection: React.FC<CareerDashaSectionProps> = ({ dasha })
           )}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
             {dasha.periods.map((period, idx) => (
-              <PeriodCard key={`${period.level}-${period.planet || 'unknown'}-${idx}`} period={period} />
+              <PeriodCard key={`${period.level}-${period.planet || 'unknown'}-${idx}`} period={period} displayTimeZone={displayTimeZone} />
             ))}
           </div>
         </div>

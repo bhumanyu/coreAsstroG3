@@ -538,6 +538,21 @@ describe('Career Section Components Suite (P-UI-04)', () => {
   });
 
   describe('CareerDashaSection', () => {
+    it('uses an explicit display timezone and retains UTC as the fallback', () => {
+      const dasha: CareerDashaViewModel = {
+        status: 'AVAILABLE',
+        periods: [{
+          level: 'MD', planet: 'Jupiter', role: 'PRIMARY', direction: 'SUPPORT',
+          effect: 'ACTIVATES', evidenceIds: [], evidence: [],
+          start: '2026-12-29T10:15:00Z', end: '2027-12-29T10:15:00Z'
+        }]
+      };
+      const { rerender } = render(<CareerDashaSection dasha={dasha} />);
+      expect(screen.getByText(/UTC/)).toBeInTheDocument();
+      rerender(<CareerDashaSection dasha={dasha} displayTimeZone="Asia/Kolkata" />);
+      expect(screen.getByText(/Asia\/Kolkata/)).toBeInTheDocument();
+    });
+
     it('renders separate MD, AD, PD period cards with planets and roles', () => {
       const dasha: CareerDashaViewModel = {
         status: 'AVAILABLE',
@@ -797,15 +812,15 @@ describe('Career Section Components Suite (P-UI-04)', () => {
           overallDirection,
           resolutionStatus,
           statement: 'Hierarchy assessment statement.',
-          rationale: 'Matrix resolver rationale.',
-          diagnosticCodes: []
+          rationale: 'ui.dasha.hierarchyReasons.DASHA_HIERARCHY_COMBINATION_NOT_ASSESSED',
+          diagnosticCodes: ['DASHA_HIERARCHY_COMBINATION_NOT_ASSESSED']
         }
       };
 
       render(<CareerDashaSection dasha={dasha} />);
 
       expect(screen.getByText(/Combined hierarchy:/)).toBeInTheDocument();
-      expect(screen.getByText('Matrix resolver rationale.')).toBeInTheDocument();
+      expect(screen.getByText(/No approved rule/i)).toBeInTheDocument();
       if (status !== 'AVAILABLE' || periodCount === 0) {
         expect(screen.getByText(
           'Vimshottari dasha timing calculations are currently unavailable for this career analysis.'

@@ -102,4 +102,16 @@ describe('FIX-10 presentation contracts', () => {
     expect(result.levels).toContain('Pratyantardasha');
     expect(result.reason).toContain('No approved rule');
   });
+
+  it('never exposes untranslated Hindi producer rationale', async () => {
+    const i18n = await english();
+    await i18n.changeLanguage('hi');
+    const result = careerHierarchyPresentation(i18n.getFixedT('hi','career'), {
+      resolutionStatus: 'UNKNOWN', overallEffect: null, overallDirection: 'UNAVAILABLE',
+      statement: 'Unresolved hierarchy', rationale: 'English producer rationale.',
+      diagnosticCodes: ['DASHA_HIERARCHY_COMBINATION_NOT_ASSESSED']
+    }, [{ level: 'MD', planet: 'JUPITER' }], i18n);
+    expect(result.reason).not.toContain('English producer rationale');
+    expect(result.reason).toContain(i18n.getFixedT('hi','career')('ui.dasha.hierarchyReasons.DASHA_HIERARCHY_COMBINATION_NOT_ASSESSED'));
+  });
 });

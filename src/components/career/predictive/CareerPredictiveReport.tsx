@@ -10,6 +10,7 @@ import { CareerPeriodPredictions } from './CareerPeriodPredictions';
 import { CareerEventTimelineNarrative } from './CareerEventTimelineNarrative';
 import { CareerUncertaintySection } from './CareerUncertaintySection';
 import type { CareerExperienceDisplayMode } from '../../../product/analysis/careerExperienceViewModel';
+import { CareerTraceReferences } from '../CareerTraceReferences';
 
 function professionStatusCopy(
   t: (key: string) => string,
@@ -29,7 +30,8 @@ export const CareerPredictiveReport: React.FC<{
   showOutlookSummary?: boolean;
   hierarchyAssessment?: CareerDashaViewModel['hierarchyAssessment'];
   displayMode?: CareerExperienceDisplayMode;
-}> = ({ report, hierarchyAssessment, showOutlookSummary = true, displayMode = 'FINDINGS' }) => {
+  displayTimeZone?: string;
+}> = ({ report, hierarchyAssessment, showOutlookSummary = true, displayMode = 'FINDINGS', displayTimeZone = 'UTC' }) => {
   const { t, i18n } = useTranslation('career');
   const { t: tEnum } = useTranslation('enums');
   const noPathwayCandidates = report.development.pathwayVerdict === 'NO_MODE_CANDIDATE';
@@ -51,19 +53,22 @@ export const CareerPredictiveReport: React.FC<{
           <dl className="space-y-3 text-xs text-ca-text-muted">
             <div>
               <dt className="font-semibold text-ca-text">{t('ui.predictiveReport.outlook.confidenceSource')} · {t('ui.predictiveReport.outlook.outlookSource')}</dt>
-              <dd>{provenance(report.outlook.confidenceProvenance)} · {provenance(report.outlook.provenance)}</dd>
+              <dd><CareerTraceReferences label={t('presentation.trace')} ids={[report.outlook.confidenceProvenance.sourceLayer, report.outlook.confidenceProvenance.productAnalysisPath, report.outlook.provenance.sourceLayer, report.outlook.provenance.productAnalysisPath]} /></dd>
             </div>
             <div>
               <dt className="font-semibold text-ca-text">{t('ui.predictiveReport.outlook.promiseSource')}</dt>
-              <dd>{provenance(report.promise.provenance)}</dd>
+              <dd><CareerTraceReferences label={t('presentation.trace')} ids={[report.promise.provenance.sourceLayer, report.promise.provenance.productAnalysisPath]} /></dd>
             </div>
             <div>
               <dt className="font-semibold text-ca-text">{t('ui.predictiveReport.professionProvenance')}</dt>
-              <dd>{provenance(report.development.provenance)}</dd>
+              <dd><CareerTraceReferences label={t('presentation.trace')} ids={[report.development.provenance.sourceLayer, report.development.provenance.productAnalysisPath]} /></dd>
               <ul className="mt-1 space-y-1">
                 {report.development.professionFamilies.map(candidate => (
                   <li key={candidate.candidateId}>
-                    {careerStatusLabel(tEnum, 'professionFamily', candidate.family)} · {t('ui.outcomes.candidateReference')}: {candidate.candidateId} · {t('ui.predictiveReport.rule')}: {candidate.ruleId} · {provenance(candidate.provenance)}
+                    {careerStatusLabel(tEnum, 'professionFamily', candidate.family)}
+                    <CareerTraceReferences label={t('ui.outcomes.candidateReference')} ids={[candidate.candidateId]} />
+                    <CareerTraceReferences label={t('ui.predictiveReport.rule')} ids={[candidate.ruleId]} />
+                    <CareerTraceReferences label={t('presentation.trace')} ids={[candidate.provenance.sourceLayer, candidate.provenance.productAnalysisPath]} />
                   </li>
                 ))}
               </ul>
@@ -71,48 +76,55 @@ export const CareerPredictiveReport: React.FC<{
             {report.development.pathwayProvenance && (
               <div>
                 <dt className="font-semibold text-ca-text">{t('ui.predictiveReport.pathwayVerdict')}</dt>
-                <dd>{careerStatusLabel(tEnum, 'careerPathwayVerdict', report.development.pathwayVerdict)} · {provenance(report.development.pathwayProvenance)}</dd>
+                <dd>{careerStatusLabel(tEnum, 'careerPathwayVerdict', report.development.pathwayVerdict)}
+                  <CareerTraceReferences label={t('presentation.trace')} ids={[report.development.pathwayProvenance.sourceLayer, report.development.pathwayProvenance.productAnalysisPath]} />
+                </dd>
               </div>
             )}
             <div>
               <dt className="font-semibold text-ca-text">{t('ui.predictiveReport.periods.source')}</dt>
-              <dd>{provenance(report.periods.provenance)}</dd>
+              <dd><CareerTraceReferences label={t('presentation.trace')} ids={[report.periods.provenance.sourceLayer, report.periods.provenance.productAnalysisPath]} /></dd>
               <ul className="mt-1 space-y-1">
                 {report.periods.items.map(period => (
                   <li key={period.id}>
-                    {t('ui.predictiveReport.periods.periodReference')}: {period.id} · {t('ui.predictiveReport.periods.evidenceReferences')}: {period.evidenceIds.join(', ') || t('ui.axes.none')} · {provenance(period.provenance)}
+                    <CareerTraceReferences label={t('ui.predictiveReport.periods.periodReference')} ids={[period.id]} />
+                    <CareerTraceReferences label={t('ui.predictiveReport.periods.evidenceReferences')} ids={period.evidenceIds} />
+                    <CareerTraceReferences label={t('presentation.trace')} ids={[period.provenance.sourceLayer, period.provenance.productAnalysisPath]} />
                   </li>
                 ))}
               </ul>
             </div>
             <div>
               <dt className="font-semibold text-ca-text">{t('ui.predictiveReport.events.source')}</dt>
-              <dd>{provenance(report.events.provenance)}</dd>
+              <dd><CareerTraceReferences label={t('presentation.trace')} ids={[report.events.provenance.sourceLayer, report.events.provenance.productAnalysisPath]} /></dd>
               <ul className="mt-1 space-y-1">
                 {report.events.windows.map(window => (
                   <li key={window.id}>
-                    {t('ui.predictiveReport.events.windowReference')}: {window.id} · {provenance(window.provenance)}
+                    <CareerTraceReferences label={t('ui.predictiveReport.events.windowReference')} ids={[window.id]} />
+                    <CareerTraceReferences label={t('presentation.trace')} ids={[window.provenance.sourceLayer, window.provenance.productAnalysisPath]} />
                   </li>
                 ))}
               </ul>
             </div>
             <div>
               <dt className="font-semibold text-ca-text">{t('ui.predictiveReport.uncertainty.provenance')}</dt>
-              <dd>{provenance(report.factors.provenance)}</dd>
+              <dd><CareerTraceReferences label={t('presentation.trace')} ids={[report.factors.provenance.sourceLayer, report.factors.provenance.productAnalysisPath]} /></dd>
               <ul className="mt-1 space-y-1">
                 {[...report.factors.supporting, ...report.factors.challenging].map(factor => (
                   <li key={factor.id}>
-                    {t('ui.predictiveReport.uncertainty.occurrence')}: {factor.id}{factor.ruleId ? ` · ${t('ui.predictiveReport.uncertainty.rule')}: ${factor.ruleId}` : ''} · {provenance(factor.provenance)}
+                    <CareerTraceReferences label={t('ui.predictiveReport.uncertainty.occurrence')} ids={[factor.id]} />
+                    {factor.ruleId && <CareerTraceReferences label={t('ui.predictiveReport.uncertainty.rule')} ids={[factor.ruleId]} />}
+                    <CareerTraceReferences label={t('presentation.trace')} ids={[factor.provenance.sourceLayer, factor.provenance.productAnalysisPath]} />
                   </li>
                 ))}
               </ul>
             </div>
             <div>
               <dt className="font-semibold text-ca-text">{t('ui.predictiveReport.uncertainty.remaining')}</dt>
-              <dd>{provenance(report.limitations.provenance)}</dd>
+              <dd><CareerTraceReferences label={t('presentation.trace')} ids={[report.limitations.provenance.sourceLayer, report.limitations.provenance.productAnalysisPath]} /></dd>
               <ul className="mt-1 space-y-1">
                 {report.limitations.items.map((item, index) => (
-                  <li key={`${item.messageKey}-${index}`}>{provenance(item.provenance)}</li>
+                  <li key={`${item.messageKey}-${index}`}><CareerTraceReferences label={t('presentation.trace')} ids={[item.provenance.sourceLayer, item.provenance.productAnalysisPath]} /></li>
                 ))}
               </ul>
             </div>
@@ -171,7 +183,7 @@ export const CareerPredictiveReport: React.FC<{
         )}
       </section>
 
-      <CareerPeriodPredictions hierarchyAssessment={hierarchyAssessment} periods={report.periods} asOf={report.asOf} displayMode={displayMode} />
+      <CareerPeriodPredictions hierarchyAssessment={hierarchyAssessment} periods={report.periods} asOf={report.asOf} displayMode={displayMode} displayTimeZone={displayTimeZone} />
       <CareerEventTimelineNarrative events={report.events} displayMode={displayMode} />
       <CareerUncertaintySection factors={report.factors} limitations={report.limitations} displayMode={displayMode} />
       <details className="rounded-xl border border-ca-border/70 p-3 text-xs text-ca-text-muted">
