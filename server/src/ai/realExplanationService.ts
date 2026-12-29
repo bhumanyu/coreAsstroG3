@@ -247,7 +247,7 @@ export function createRealExplanationService(
           adapterDiagnosticCodes: [...new Set(selectedGraph.adapterDiagnostics.map(
             d => safeCode(d.code),
           ))].sort(),
-          omissionReasonCounts: countReasons(selectedGraph.selection.omissions.map(
+          omissionReasons: countReasons(selectedGraph.selection.omissions.map(
             omission => omission.reason,
           )),
         }) + '\n');
