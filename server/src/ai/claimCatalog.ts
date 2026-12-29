@@ -123,7 +123,8 @@ export function buildClaimCatalog(context: ExplanationContext, options: BuildCla
   }
 
   const completeness: ClaimCatalogCompleteness =
-    (requiredCanonical && !canonicalAlias) || canonicalOmitted
+    (requiredCanonical && !canonicalAlias) || canonicalOmitted ||
+      omissions.some(o => o.reason === 'DEPENDENCY_NOT_ADMITTED')
       ? 'INSUFFICIENT'
       : omissions.length ? 'PARTIAL' : 'COMPLETE';
   const input = JSON.stringify({ task: context.task, choices });
