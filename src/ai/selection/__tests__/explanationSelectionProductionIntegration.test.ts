@@ -58,11 +58,20 @@ describe('DES-02C2 production graph/catalog integration (synthetic only)', () =>
     const original = adapted.candidates.find(c => c.kind === 'RELATIONSHIP');
     expect(original).toBeDefined();
     if (!original) return;
+    expect(original.candidateId).toBe(relationshipCandidateId('A:B', 'finding:assessment:CAREER:domain'));
+    const selectedOriginal = adapted.candidates.map(c => c.candidateId);
+    expect(() => materializeExplanationContext({
+      task: 'CAREER_ANALYSIS', context, adapted,
+      selection: { outcome: 'COMPLETE', policyVersion: 'synthetic', selectedIds: selectedOriginal,
+        omissions: [], diagnostics: [] }, ...versions,
+    })).not.toThrow();
     const malformed = {
       ...original,
       candidateId: 'relationship:A:B:finding:assessment:CAREER:domain',
     };
     const candidates = adapted.candidates.map(c => c === original ? malformed : c);
+    expect(malformed.dependencies).toEqual(original.dependencies);
+    expect(malformed.provenance).toEqual(original.provenance);
     const selectedIds = candidates.map(c => c.candidateId);
     expect(() => materializeExplanationContext({
       task: 'CAREER_ANALYSIS', context,
