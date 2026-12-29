@@ -55,10 +55,10 @@ export function formatEvidencePriority(priority: ThemeEvidencePriority | string)
 
 export function formatEvidenceDimension(dimension: string | undefined): string {
   switch (dimension) {
-    case 'NATAL_STRUCTURE': return i18n.t('enums:careerAxisStatus.AVAILABLE');
-    case 'MODIFIER': return i18n.t('enums:careerAxisStatus.PARTIAL');
-    case 'CONFIRMATION': return i18n.t('enums:careerAxisCoverage.COMPLETE');
-    case 'TIMING': return i18n.t('enums:temporalRelation.CURRENT');
+    case 'NATAL_STRUCTURE': return i18n.t('enums:evidenceDimension.NATAL_STRUCTURE');
+    case 'MODIFIER': return i18n.t('enums:evidenceDimension.MODIFIER');
+    case 'CONFIRMATION': return i18n.t('enums:evidenceDimension.CONFIRMATION');
+    case 'TIMING': return i18n.t('enums:evidenceDimension.TIMING');
     default: return i18n.t('common:noData');
   }
 }
@@ -76,10 +76,10 @@ export function formatVargaRelationship(relationship: VargaRelationship | string
 
 export function formatYogaConfirmation(status: string | undefined): string {
   switch (status) {
-    case 'CONFIRMS': return i18n.t('enums:divisionalRelationship.CONFIRMS');
-    case 'ABSENT': return i18n.t('common:notAvailable');
-    case 'UNAVAILABLE': return i18n.t('enums:divisionalRelationship.UNAVAILABLE');
-    default: return i18n.t('enums:divisionalRelationship.UNAVAILABLE');
+    case 'CONFIRMS': return i18n.t('enums:yogaConfirmation.CONFIRMS');
+    case 'ABSENT': return i18n.t('enums:yogaConfirmation.ABSENT');
+    case 'UNAVAILABLE': return i18n.t('enums:yogaConfirmation.UNAVAILABLE');
+    default: return i18n.t('enums:yogaConfirmation.UNAVAILABLE');
   }
 }
 
@@ -168,11 +168,12 @@ export function formatEvidenceFamily(family: string): string {
 }
 
 export function formatConfidence(confidence: EvidenceConfidence | string | undefined): string {
+  const prefix = i18n.t('fullNatal:themeInterpretation.evidenceConfidencePrefix');
   switch (confidence) {
-    case 'HIGH': return i18n.t('enums:productConfidence.HIGH');
-    case 'MEDIUM': return i18n.t('enums:productConfidence.MEDIUM');
-    case 'LOW': return i18n.t('enums:productConfidence.LOW');
-    default: return i18n.t('enums:productConfidence.MEDIUM');
+    case 'HIGH': return `${prefix} ${i18n.t('enums:productConfidence.HIGH')}`;
+    case 'MEDIUM': return `${prefix} ${i18n.t('enums:productConfidence.MEDIUM')}`;
+    case 'LOW': return `${prefix} ${i18n.t('enums:productConfidence.LOW')}`;
+    default: return `${prefix} ${i18n.t('enums:productConfidence.MEDIUM')}`;
   }
 }
 

@@ -1,3 +1,5 @@
+import i18n from '../../i18n/i18n';
+
 export const REPORT_SECTION_IDS = [
   'birth-information',
   'methodology',
@@ -54,16 +56,16 @@ export function formatLongitude(deg?: number): string {
 }
 
 export function formatConfidence(conf?: string): string {
-  if (!conf) return i18n.t('enums:transitEffect.UNKNOWN');
+  if (!conf) return i18n.t('common:notAvailable');
   const key = conf.toUpperCase();
   if (key === 'HIGH') return i18n.t('enums:productConfidence.HIGH');
   if (key === 'MEDIUM') return i18n.t('enums:productConfidence.MEDIUM');
   if (key === 'LOW') return i18n.t('enums:productConfidence.LOW');
-  return i18n.t('enums:productConfidence.UNAVAILABLE');
+  return i18n.t('common:notAvailable');
 }
 
 export function formatAvailability(status?: string): string {
-  if (!status) return i18n.t('enums:dashaAvailability.UNAVAILABLE');
+  if (!status) return i18n.t('common:notAvailable');
   switch (status.toUpperCase()) {
     case 'AVAILABLE': return i18n.t('enums:dashaAvailability.AVAILABLE');
     case 'PARTIAL': return i18n.t('enums:dashaAvailability.PARTIAL');
@@ -99,11 +101,11 @@ export function formatYogaCategory(category?: string): string {
 }
 
 export function formatFunctionalRole(role?: string): string {
-  if (!role) return i18n.t('enums:productDirection.NEUTRAL');
+  if (!role) return i18n.t('common:notAvailable');
   const key = role.toUpperCase();
-  if (key === 'SUPPORT') return i18n.t('enums:productDirection.SUPPORT');
-  if (key === 'CHALLENGE') return i18n.t('enums:productDirection.CHALLENGE');
-  if (key === 'NEUTRAL') return i18n.t('enums:productDirection.NEUTRAL');
-  return i18n.t('enums:productDirection.UNAVAILABLE');
+  if (key === 'BENEFIC') return i18n.t('enums:functionalNature.BENEFIC');
+  if (key === 'MALEFIC') return i18n.t('enums:functionalNature.MALEFIC');
+  if (key === 'MIXED') return i18n.t('enums:functionalNature.MIXED');
+  if (key === 'NEUTRAL') return i18n.t('enums:functionalNature.NEUTRAL');
+  return i18n.t('common:notAvailable');
 }
-import i18n from '../../i18n/i18n';

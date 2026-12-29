@@ -62,12 +62,6 @@ const QUALIFICATION_BADGE_CLASSES: Record<ProductQualificationStatus, string> = 
   UNAVAILABLE: 'bg-ca-surface-raised/60 border-ca-border/80 text-ca-text-muted'
 };
 
-const QUALIFICATION_DESCRIPTIONS: Record<ProductQualificationStatus, string> = {
-  CANONICAL: 'Fully qualified using canonical mechanisms',
-  PROVISIONAL: 'Using proxy direction',
-  UNAVAILABLE: 'Canonical qualification could not be determined'
-};
-
 function formatDate(isoString: string, language: 'en' | 'hi'): string {
   const date = new Date(isoString);
   return date.toLocaleDateString(getLocale(language), {
@@ -86,6 +80,11 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
   const { t } = useTranslation('dasha');
   const { t: tReports } = useTranslation('reports');
   const { t: tEnum } = useTranslation('enums');
+  const qualificationDescription = synthesis.qualificationStatus === 'CANONICAL'
+    ? t('selectedPeriodReport.qualificationCanonical')
+    : synthesis.qualificationStatus === 'PROVISIONAL'
+      ? t('selectedPeriodReport.qualificationProvisional')
+      : t('selectedPeriodReport.qualificationUnavailable');
   const language: 'en' | 'hi' = i18n.language.startsWith('hi') ? 'hi' : 'en';
   const localizeWarning = (warning: string): string => {
     const localizedWarnings: Record<string, string> = {
@@ -138,7 +137,7 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
               </div>
               <div
                 className={`flex items-center gap-1.5 px-2 py-1.5 rounded-lg border text-xs font-mono-code ${QUALIFICATION_BADGE_CLASSES[synthesis.qualificationStatus]}`}
-                title={QUALIFICATION_DESCRIPTIONS[synthesis.qualificationStatus]}
+                title={qualificationDescription}
               >
                 <span>{enumLabel(tEnum, 'productQualificationStatus', synthesis.qualificationStatus)}</span>
               </div>
@@ -146,7 +145,7 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
           </div>
 
           <div className="text-xs text-ca-text-muted font-mono-code">
-            Analysis as of: {formatDate(synthesis.period.analysisAsOf, language)}
+            {t('selectedPeriodReport.analysisAsOf')}: {formatDate(synthesis.period.analysisAsOf, language)}
           </div>
 
           {/* Expandable Technical Details */}

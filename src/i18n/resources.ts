@@ -412,6 +412,10 @@ export const resources = {
       },
       selectedPeriodReport: {
         summary: 'Selected-period summary',
+        analysisAsOf: 'Analysis as of',
+        qualificationCanonical: 'Fully qualified using canonical mechanisms',
+        qualificationProvisional: 'Using proxy direction',
+        qualificationUnavailable: 'Canonical qualification could not be determined',
         conclusionUnavailable: 'A readable period summary is unavailable. The deterministic statuses and technical evidence remain available below.',
         technicalEvidence: 'Technical evidence',
         careerActivation: 'Career activation',
@@ -2130,6 +2134,7 @@ export const resources = {
       },
       fullNatal: {
         themeInterpretation: {
+          evidenceConfidencePrefix: 'Evidence Confidence:',
           dimension: {
             natalStructure: 'Natal Structure',
             modifiers: 'Modifiers & Dispositions',
@@ -2776,6 +2781,9 @@ export const resources = {
         STRONGLY_SUPPORTS: 'Strongly Supports',
         SUPPORTS: 'Supports',
         CONTRADICTS: 'Contradicts',
+        AMPLIFIES: 'Amplifies',
+        OBSTRUCTS: 'Obstructs',
+        NEUTRAL: 'Neutral',
         UNKNOWN: 'Unknown',
         INSUFFICIENT_DATA: 'Insufficient Data',
         UNAVAILABLE: 'Unavailable'
@@ -2829,6 +2837,24 @@ export const resources = {
         SECONDARY: 'Secondary',
         CONFIRMATORY: 'Confirmatory',
         TIMING: 'Timing'
+      },
+      evidenceDimension: {
+        NATAL_STRUCTURE: 'Natal Structure',
+        MODIFIER: 'Modifiers & Dispositions',
+        CONFIRMATION: 'Confirmation & Yogas',
+        TIMING: 'Timing & Activation'
+      },
+      currentActivation: {
+        ACTIVE: 'Active',
+        PARTIALLY_ACTIVE: 'Partially active',
+        INACTIVE: 'Inactive',
+        LOW: 'Low',
+        UNAVAILABLE: 'Unavailable'
+      },
+      yogaConfirmation: {
+        CONFIRMS: 'Confirms',
+        ABSENT: 'Absent',
+        UNAVAILABLE: 'Unavailable'
       },
       themeEvidenceStrength: {
         WEAK: 'Weak',
@@ -4232,6 +4258,10 @@ export const resources = {
       },
       selectedPeriodReport: {
         summary: 'चयनित अवधि का सारांश',
+        analysisAsOf: 'विश्लेषण की तिथि',
+        qualificationCanonical: 'प्रामाणिक तंत्रों द्वारा पूर्ण योग्यता',
+        qualificationProvisional: 'अनंतिम दिशा का उपयोग',
+        qualificationUnavailable: 'प्रामाणिक योग्यता निर्धारित नहीं की जा सकी',
         conclusionUnavailable: 'अवधि का पठनीय सारांश उपलब्ध नहीं है। नियतात्मक स्थितियाँ और तकनीकी साक्ष्य नीचे उपलब्ध हैं।',
         technicalEvidence: 'तकनीकी साक्ष्य',
         careerActivation: 'करियर सक्रियता',
@@ -5949,6 +5979,7 @@ export const resources = {
       },
       fullNatal: {
         themeInterpretation: {
+          evidenceConfidencePrefix: 'साक्ष्य विश्वास:',
           dimension: {
             natalStructure: 'जन्म संरचना',
             modifiers: 'संशोधक और स्थितियाँ',
@@ -6595,6 +6626,9 @@ export const resources = {
         STRONGLY_SUPPORTS: 'दृढ़ समर्थन देता है',
         SUPPORTS: 'समर्थन देता है',
         CONTRADICTS: 'विरोध करता है',
+        AMPLIFIES: 'वृद्धि करता है',
+        OBSTRUCTS: 'बाधा डालता है',
+        NEUTRAL: 'तटस्थ',
         UNKNOWN: 'अज्ञात',
         INSUFFICIENT_DATA: 'अपर्याप्त डेटा',
         UNAVAILABLE: 'उपलब्ध नहीं'
@@ -6648,6 +6682,24 @@ export const resources = {
         SECONDARY: 'द्वितीयक',
         CONFIRMATORY: 'पुष्टिकारी',
         TIMING: 'समय-संकेत'
+      },
+      evidenceDimension: {
+        NATAL_STRUCTURE: 'जन्म संरचना',
+        MODIFIER: 'संशोधक और स्थितियाँ',
+        CONFIRMATION: 'पुष्टि और योग',
+        TIMING: 'समय और सक्रियता'
+      },
+      currentActivation: {
+        ACTIVE: 'सक्रिय',
+        PARTIALLY_ACTIVE: 'आंशिक रूप से सक्रिय',
+        INACTIVE: 'निष्क्रिय',
+        LOW: 'कम',
+        UNAVAILABLE: 'उपलब्ध नहीं'
+      },
+      yogaConfirmation: {
+        CONFIRMS: 'पुष्टि करता है',
+        ABSENT: 'अनुपस्थित',
+        UNAVAILABLE: 'उपलब्ध नहीं'
       },
       themeEvidenceStrength: {
         WEAK: 'कमज़ोर',

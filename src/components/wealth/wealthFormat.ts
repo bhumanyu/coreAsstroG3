@@ -52,12 +52,12 @@ export function formatConclusionStatus(status?: ConclusionStatus | string): stri
  * 'LOW' | 'MEDIUM' | 'HIGH' | 'UNAVAILABLE'
  */
 export function formatConfidence(confidence?: ProductConfidence | string): string {
-  if (!confidence || confidence.toUpperCase() === 'UNAVAILABLE') return i18n.t('enums:productConfidence.UNAVAILABLE');
+  if (!confidence || confidence.toUpperCase() === 'UNAVAILABLE') return i18n.t('common:notAvailable');
   switch (confidence) {
     case 'HIGH': return i18n.t('enums:productConfidence.HIGH');
     case 'MEDIUM': return i18n.t('enums:productConfidence.MEDIUM');
     case 'LOW': return i18n.t('enums:productConfidence.LOW');
-    default: return i18n.t('enums:productConfidence.UNAVAILABLE');
+    default: return i18n.t('common:notAvailable');
   }
 }
 
@@ -71,7 +71,7 @@ export function formatDirection(direction?: ProductDirection | string): string {
     case 'CHALLENGE': return i18n.t('enums:productDirection.CHALLENGE');
     case 'NEUTRAL': return i18n.t('enums:productDirection.NEUTRAL');
     case 'MIXED': return i18n.t('enums:productDirection.MIXED');
-    default: return i18n.t('enums:productDirection.UNAVAILABLE');
+    default: return i18n.t('common:notAvailable');
   }
 }
 
@@ -80,7 +80,7 @@ export function formatDirection(direction?: ProductDirection | string): string {
  * 'PRIMARY' | 'SUPPORTING' | 'CHALLENGING' | 'MODIFIER' | 'REFINEMENT' | 'CONFLICTING' | 'NEUTRAL'
  */
 export function formatEvidenceRole(role?: ProductEvidenceRole | string): string {
-  if (!role || role.toUpperCase() === 'UNAVAILABLE') return i18n.t('enums:productEvidenceRole.UNAVAILABLE');
+  if (!role || role.toUpperCase() === 'UNAVAILABLE') return i18n.t('common:notAvailable');
   switch (role) {
     case 'PRIMARY': return i18n.t('enums:productEvidenceRole.PRIMARY');
     case 'SUPPORTING': return i18n.t('enums:productEvidenceRole.SUPPORTING');
@@ -118,9 +118,9 @@ export function formatActivationEffect(effect?: ActivationEffect | string): stri
     case 'ACTIVATES': return i18n.t('enums:activationEffect.ACTIVATES');
     case 'CHALLENGES': return i18n.t('enums:activationEffect.CHALLENGES');
     case 'SUPPORTS': return i18n.t('enums:activationEffect.SUPPORTS');
-    case 'NEUTRAL': return i18n.t('enums:productDirection.NEUTRAL');
-    case 'AMPLIFIES': return i18n.t('enums:activationEffect.STRONGLY_SUPPORTS');
-    case 'OBSTRUCTS': return i18n.t('enums:activationEffect.CONTRADICTS');
+    case 'NEUTRAL': return i18n.t('enums:activationEffect.NEUTRAL');
+    case 'AMPLIFIES': return i18n.t('enums:activationEffect.AMPLIFIES');
+    case 'OBSTRUCTS': return i18n.t('enums:activationEffect.OBSTRUCTS');
     default: return i18n.t('enums:activationEffect.UNAVAILABLE');
   }
 }
@@ -146,12 +146,12 @@ export function formatTransitEffect(effect?: TransitEffect | string): string {
  * Format qualification severity: 'LOW' | 'MEDIUM' | 'HIGH'
  */
 export function formatSeverity(severity?: 'LOW' | 'MEDIUM' | 'HIGH' | string): string {
-  if (!severity || severity.toUpperCase() === 'UNAVAILABLE') return i18n.t('enums:productConfidence.UNAVAILABLE');
+  if (!severity || severity.toUpperCase() === 'UNAVAILABLE') return i18n.t('common:notAvailable');
   switch (severity) {
     case 'HIGH': return i18n.t('enums:qualificationSeverity.HIGH');
     case 'MEDIUM': return i18n.t('enums:qualificationSeverity.MEDIUM');
     case 'LOW': return i18n.t('enums:qualificationSeverity.LOW');
-    default: return i18n.t('enums:productConfidence.UNAVAILABLE');
+    default: return i18n.t('common:notAvailable');
   }
 }
 
