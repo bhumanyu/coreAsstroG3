@@ -225,6 +225,32 @@ export function createRealExplanationService(
             interpretationPolicyVersion: d.interpretationPolicyVersion,
           },
         );
+        // Provider-neutral, allowlisted selection telemetry. Never log producer
+        // objects, evidence IDs, statements, chart data or raw diagnostic details.
+        const safeCode = (code: string) =>
+          /^[A-Z][A-Z0-9_]{0,79}$/.test(code) ? code : 'UNKNOWN_CODE';
+        const countReasons = (reasons: readonly string[]) => {
+          const counts: Record<string, number> = Object.create(null);
+          for (const reason of reasons) {
+            const code = safeCode(reason);
+            counts[code] = (counts[code] ?? 0) + 1;
+          }
+          return Object.fromEntries(Object.entries(counts).sort(([a], [b]) => a.localeCompare(b)));
+        };
+        process.stdout.write(JSON.stringify({
+          requestId,
+          event: 'explanation_selection_completed',
+          outcome: selectedGraph.selection.outcome,
+          selectionDiagnosticCodes: [...new Set(selectedGraph.selection.diagnostics.map(
+            d => safeCode(d.code),
+          ))].sort(),
+          adapterDiagnosticCodes: [...new Set(selectedGraph.adapterDiagnostics.map(
+            d => safeCode(d.code),
+          ))].sort(),
+          omissionReasonCounts: countReasons(selectedGraph.selection.omissions.map(
+            omission => omission.reason,
+          )),
+        }) + '\\n');
         if (selectedGraph.outcome === 'INSUFFICIENT') {
           outcome = 'REJECTED';
           answer = fail('REJECTED');
