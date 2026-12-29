@@ -7,6 +7,8 @@ import { CANONICAL_BIRTH_DETAILS } from '../../src/test/fixtures/canonicalChart'
 import { buildClaimCatalog } from '../src/ai/claimCatalog';
 import { buildProductAiContext } from '../../src/ai/context/aiContextFactory';
 import * as explanationContextModule from '../../src/ai/context/buildExplanationContext';
+import * as selectionModule from '../../src/ai/selection/buildSelectedExplanationContext';
+import * as catalogModule from '../src/ai/claimCatalog';
 import type { ExplanationContext } from '../../src/ai/types/explanationContextTypes';
 import { APPLICATION_CONSENT_VERSION, OLLAMA_APPLICATION_CONSENT_VERSION } from '../../src/ai/application/applicationContract';
 import { createOllamaDevelopmentProvider } from '../src/ai/ollamaDevelopment';
@@ -141,6 +143,35 @@ describe('AI-05F trusted chart -> real adapter -> AI-02 renderer (mock OpenAI)',
     });
     return {input,trusted,governance,fetcher,service:createRealExplanationService(trusted,governance,createOpenAiResponses('test',10000,fetcher))};
   }
+  it('settles a reserved lease exactly once on synthetic INSUFFICIENT without catalog or provider', async () => {
+    const s = setup();
+    const provider = createOpenAiResponses('test', 10000, s.fetcher);
+    const providerSelect = vi.spyOn(provider, 'select');
+    const service = createRealExplanationService(s.trusted, s.governance, provider);
+    const selector = vi.spyOn(selectionModule, 'buildSelectedExplanationContext').mockReturnValue({
+      outcome: 'INSUFFICIENT',
+      selection: {
+        outcome: 'INSUFFICIENT', policyVersion: 'synthetic',
+        selectedIds: [], omissions: [], diagnostics: [],
+      },
+      adapterDiagnostics: [],
+    } as ReturnType<typeof selectionModule.buildSelectedExplanationContext>);
+    const catalog = vi.spyOn(catalogModule, 'buildClaimCatalog');
+    try {
+      expect(await service.execute(principal, s.input)).toEqual({ ok: false, reason: 'REJECTED' });
+      expect(providerSelect).not.toHaveBeenCalled();
+      expect(s.fetcher).not.toHaveBeenCalled();
+      expect(catalog).not.toHaveBeenCalled();
+      expect(s.governance.finish).toHaveBeenCalledTimes(1);
+      expect(s.governance.finish).toHaveBeenCalledWith(
+        expect.anything(), 'REJECTED', undefined, undefined,
+      );
+    } finally {
+      selector.mockRestore();
+      catalog.mockRestore();
+      providerSelect.mockRestore();
+    }
+  });
   it('renders validated engine statements, binds immutable revision, and settles measured usage',async()=>{
     const s=setup();
     const result=await s.service.execute(principal,{...s.input,consentVersion:APPLICATION_CONSENT_VERSION});
