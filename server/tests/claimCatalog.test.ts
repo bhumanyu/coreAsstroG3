@@ -374,4 +374,35 @@ describe('DES-02C3 typed catalog admission and translation', () => {
     expect({ input: a.input, bytes: a.bytes, omissions: a.omissions, completeness: a.completeness })
       .toEqual({ input: b.input, bytes: b.bytes, omissions: b.omissions, completeness: b.completeness });
   });
+  it.each([
+    ['maxBytes', NaN], ['maxBytes', Infinity], ['maxBytes', -1],
+    ['maxBytes', 0], ['maxBytes', 1.5],
+    ['maxChoices', NaN], ['maxChoices', 0], ['maxChoices', -1],
+    ['maxSelectedClaims', 0], ['maxSelectedClaims', 1.1],
+    ['maxSelectedClaims', 257], ['maxStatementBytes', 0],
+    ['maxStatementBytes', Infinity], ['maxStatementBytes', -4],
+  ] as const)('rejects invalid capacity override %s=%s without silent clamping', (key, value) => {
+    expect(() => buildClaimCatalog(graph(), { capacity: { [key]: value } }))
+      .toThrow('Invalid claim catalog capacity');
+  });
+
+  it('catalog omission accounting and exact serialized bytes remain stable across repeated builds', () => {
+    const context = graph({
+      findings: [assessment(), evidence('Z-LARGE', '', 'x'.repeat(2049)), evidence('A-SMALL', '', 'small')],
+      relationships: [], rules: [],
+    });
+    const first = buildClaimCatalog(context);
+    const second = buildClaimCatalog(context);
+    expect(first.input).toBe(second.input);
+    expect(first.bytes).toBe(second.bytes);
+    expect(first.omissions).toEqual(second.omissions);
+    expect(first.completeness).toBe(second.completeness);
+    expect(first.omitted).toBe(first.omissions.length);
+    expect(first.bytes).toBe(Buffer.byteLength(first.input, 'utf8'));
+    expect(first.omissions).toContainEqual(expect.objectContaining({
+      kind: 'FINDING', reason: 'STATEMENT_BYTE_LIMIT',
+    }));
+    expect(parsed(first.input).choices.some(c => c.text.includes('small'))).toBe(true);
+  });
+
 });
