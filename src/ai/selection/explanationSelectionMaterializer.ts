@@ -9,6 +9,8 @@ import {
   type ExplanationEvidenceId,
   type ExplanationRelationship,
   type ExplanationRule,
+  type ExplanationDiagnostic,
+  type ExplanationEvidenceExclusionReason,
 } from '../types/explanationContextTypes';
 import { deepFreeze } from '../context/deepFreeze';
 import { projectExplanationAssessments } from '../context/assessmentProjection';
@@ -151,6 +153,68 @@ export function materializeExplanationContext(input: MaterializeExplanationConte
       return [{ evidenceId: candidate.candidateId, effect: polarity === 'SUPPORTING' ? 'SUPPORT' as const : polarity === 'CHALLENGING' ? 'CHALLENGE' as const : 'NEUTRAL' as const }];
     })
     : undefined;
+
+  const diagnostics: ExplanationDiagnostic[] = [];
+  const exclusions = new Map<string, Set<ExplanationEvidenceExclusionReason>>();
+  for (const diagnostic of adapted.diagnostics) {
+    const id = diagnostic.candidateId;
+    if (!id) continue;
+    if (diagnostic.code === 'OWNER_MISSING' || diagnostic.code === 'OWNER_AMBIGUOUS' ||
+      diagnostic.code === 'TASK_SCOPE_MISMATCH' || diagnostic.code === 'DUPLICATE_EVIDENCE_CONFLICT') {
+      diagnostics.push({ code: diagnostic.code, evidenceId: id });
+      const reasons = exclusions.get(id) ?? new Set<ExplanationEvidenceExclusionReason>();
+      reasons.add(diagnostic.code);
+      exclusions.set(id, reasons);
+    } else if (diagnostic.code === 'SELECTED_PERIOD_REFERENCE_MISMATCH') {
+      diagnostics.push({ code: 'SELECTED_PERIOD_REFERENCE_MISMATCH', evidenceId: id,
+        detail: 'Selected-period reference evidenceId does not match occurrence ID.' });
+    }
+  }
+  for (const finding of findings) {
+    if (finding.kind !== 'EVIDENCE') continue;
+    const targets = finding.owner === 'LIFE_THEME'
+      ? [...assessments.values()].filter(a =>
+          context.lifeThemes.some(t => a.id === 'finding:assessment:LIFE_THEME:' +
+            encodeURIComponent(t.theme) && finding.evidence.id.startsWith('LIFE_THEME:' + t.theme + ':')))
+      : [...assessments.values()].filter(a => a.owner === finding.owner);
+    if (targets.length !== 1 || targets[0].assessmentStatus === 'UNAVAILABLE' ||
+      !findingIds.has(targets[0].id)) {
+      diagnostics.push({ code: 'ASSESSMENT_LINK_UNRESOLVED', evidenceId: finding.evidence.id,
+        detail: 'No unique selected available assessment target for retained occurrence.' });
+    }
+  }
+  const canonicalRuleIds = canonicalConclusion?.sourceModule === 'C11'
+    ? canonicalConclusion.canonicalRuleIds
+    : canonicalConclusion?.sourceModule === 'CW-05' ? canonicalConclusion.ruleIds : [];
+  const inputRuleIds = new Set(context.evidence.map(item => item.ruleId));
+  for (const ruleId of [...new Set(canonicalRuleIds)].sort(compare)) {
+    if (rules.has(ruleId)) continue;
+    if (!inputRuleIds.has(ruleId)) {
+      diagnostics.push({ code: 'RULE_LINK_UNRESOLVED', ruleId,
+        detail: 'Canonical rule has no explicit rule-bearing evidence in the input context.' });
+      continue;
+    }
+    const relatedEvidenceIds = [...new Set(context.evidence.filter(e => e.ruleId === ruleId).map(e => e.id))].sort(compare);
+    const reasons = new Set<ExplanationEvidenceExclusionReason>();
+    for (const id of relatedEvidenceIds) {
+      for (const reason of exclusions.get(id) ?? []) reasons.add(reason);
+    }
+    diagnostics.push({ code: 'RULE_EVIDENCE_NOT_SELECTED', ruleId, relatedEvidenceIds,
+      ...(reasons.size ? { exclusionReasons: [...reasons].sort(compare) } : {}),
+      detail: 'Canonical rule has evidence in the producer context, but no selected rule candidate.' });
+  }
+  if (!canonicalConclusion) {
+    const expected: Partial<Record<AiTask, string>> = {
+      CAREER_ANALYSIS: 'context.career.canonicalC11 (C11)',
+      WEALTH_ANALYSIS: 'context.wealth.finalSynthesis (CW-05)',
+      CHART_SYNTHESIS: 'context.lifeAnalysis (LIFE_ANALYSIS)',
+      LIFE_ANALYSIS_EXPLANATION: 'context.lifeAnalysis (LIFE_ANALYSIS)',
+    };
+    diagnostics.unshift(expected[task]
+      ? { code: 'MISSING_CANONICAL_CONCLUSION', detail: 'Missing ' + expected[task] + ' for ' + task + '.' }
+      : { code: 'CANONICAL_CONCLUSION_NOT_DEFINED_FOR_TASK',
+        detail: 'No canonical conclusion source defined for ' + task + '.' });
+  }
   return deepFreeze({
     schemaVersion: EXPLANATION_CONTEXT_VERSION, task, ruleVersion, interpretationPolicyVersion,
     canonicalConclusion,
@@ -160,6 +224,6 @@ export function materializeExplanationContext(input: MaterializeExplanationConte
       allowProviderAddedRelationships: false, allowPredictionsOrRecommendations: false,
     },
     findings, relationships, rules: graphRules,
-    diagnostics: [],
+    diagnostics,
   });
 }
