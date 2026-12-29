@@ -88,6 +88,30 @@ describe('DES-02C3 typed catalog admission and translation', () => {
     expect(rejected.omissions[0].reason).toBe('CATALOG_BYTE_LIMIT');
   });
 
+  it('enforces the production 12 KiB serialized boundary at 12287, 12288 and 12289 bytes', () => {
+    const make = (variable: number) => graph({
+      findings: [
+        ...Array.from({ length: 6 }, (_, i) => evidence('FIXED-' + i, '', 'x'.repeat(1600))),
+        evidence('VARIABLE', '', 'x'.repeat(variable)),
+      ],
+      relationships: [], rules: [],
+    });
+    const first = buildClaimCatalog(make(1), { capacity: { maxBytes: 100000 } });
+    const exactLength = 1 + (12 * 1024 - first.bytes);
+    expect(exactLength).toBeGreaterThan(0);
+    expect(exactLength).toBeLessThanOrEqual(2048);
+    const exact = buildClaimCatalog(make(exactLength), { capacity: { maxBytes: 12 * 1024 } });
+    expect(exact.bytes).toBe(12 * 1024);
+    expect(exact.completeness).toBe('COMPLETE');
+    const over = buildClaimCatalog(make(exactLength + 1), { capacity: { maxBytes: 12 * 1024 } });
+    expect(over.omissions).toContainEqual(expect.objectContaining({
+      kind: 'FINDING', reason: 'CATALOG_BYTE_LIMIT',
+    }));
+    expect(over.bytes).toBeLessThan(12 * 1024);
+    const under = buildClaimCatalog(make(exactLength - 1), { capacity: { maxBytes: 12 * 1024 } });
+    expect(under.bytes).toBe(12 * 1024 - 1);
+  });
+
   it('enforces exactly 80 choices and records the 81st once', () => {
     const many = graph({
       findings: Array.from({ length: 80 }, (_, i) => evidence('E' + String(i).padStart(3, '0'), '', 'x')),
