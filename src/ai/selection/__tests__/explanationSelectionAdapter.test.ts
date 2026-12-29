@@ -128,11 +128,11 @@ describe('DES-02C1A — canonical and evidence candidate adapter', () => {
       context: context([first, reordered], { owners: owner('CAREER', 'ORDERED') }),
     });
     expect(result.candidates.map(c => c.candidateId)).toEqual([
-      'ORDERED', 'finding:assessment:CAREER:domain', 'rule:RULE',
+      'ORDERED', 'finding:assessment:CAREER:domain', 'rule:RULE:CAREER',
     ]);
     expect(result.diagnostics).toEqual([]);
     expect(result.sourceReferences.get('ORDERED')).toBe(first);
-    expect(result.candidates.find(c => c.candidateId === 'rule:RULE')).toEqual(expect.objectContaining({
+    expect(result.candidates.find(c => c.candidateId === 'rule:RULE:CAREER')).toEqual(expect.objectContaining({
       kind: 'RULE',
       dependencies: [expect.objectContaining({
         targetCandidateId: 'ORDERED',
@@ -253,7 +253,7 @@ describe('DES-02C1A — canonical and evidence candidate adapter', () => {
       task: 'CAREER_ANALYSIS',
       context: context([e], { owners: owner('CAREER', e.id) }),
     });
-    const rule = result.candidates.find(c => c.candidateId === 'rule:R1');
+    const rule = result.candidates.find(c => c.candidateId === 'rule:R1:CAREER');
     expect(rule).toEqual(expect.objectContaining({
       kind: 'RULE', owner: 'CAREER', taskRelevance: 'UNKNOWN',
       provenance: { ruleId: 'R1' },
