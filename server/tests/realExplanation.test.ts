@@ -206,6 +206,36 @@ describe('AI-05F trusted chart -> real adapter -> AI-02 renderer (mock OpenAI)',
       providerSelect.mockRestore();
     }
   });
+  it('emits only allowlisted selection telemetry, never raw identifiers or evidence', async () => {
+    const s = setup();
+    const output: string[] = [];
+    const stdout = vi.spyOn(process.stdout, 'write').mockImplementation((chunk) => {
+      output.push(String(chunk));
+      return true;
+    });
+    try {
+      await s.service.execute(principal, s.input);
+    } finally {
+      stdout.mockRestore();
+    }
+    const events = output.flatMap(line => line.split('\\n'))
+      .filter(line => line.includes('explanation_selection_completed'))
+      .map(line => JSON.parse(line) as Record<string, unknown>);
+    expect(events).toHaveLength(1);
+    const event = events[0];
+    expect(Object.keys(event).sort()).toEqual([
+      'adapterDiagnosticCodes', 'event', 'omissionReasons', 'outcome',
+      'selectionDiagnosticCodes',
+    ].sort());
+    expect(event.event).toBe('explanation_selection_completed');
+    expect(['COMPLETE', 'PARTIAL', 'INSUFFICIENT']).toContain(event.outcome);
+    expect(JSON.stringify(event)).not.toContain(s.input.requestId);
+    expect(JSON.stringify(event)).not.toContain(chart.hash);
+    expect(JSON.stringify(event)).not.toContain(CANONICAL_BIRTH_DETAILS.dateTimeStr);
+    expect(JSON.stringify(event)).not.toContain('untrusted-claim-id');
+    expect(JSON.stringify(event)).not.toContain('Synthetic career canonical');
+  });
+
   it('renders validated engine statements, binds immutable revision, and settles measured usage',async()=>{
     const s=setup();
     const result=await s.service.execute(principal,{...s.input,consentVersion:APPLICATION_CONSENT_VERSION});
