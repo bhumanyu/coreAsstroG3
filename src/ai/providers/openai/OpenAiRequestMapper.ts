@@ -30,6 +30,9 @@ function buildSystemInstructions(request: AiRequest): string {
     'If evidence conflicts, explicitly acknowledge the conflict.',
     'If evidence is insufficient, say so instead of inventing information.',
     `The requested CoreAstro task is: ${request.task}.`,
+    ...(request.context.language === 'hi'
+      ? ['Respond entirely in Hindi using Devanagari names for planets, rashi, nakshatra and Jyotish terminology.']
+      : ['Respond in English.']),
     ...(request.context.userQuestion
       ? [`The user asked: ${request.context.userQuestion}`]
       : [])
@@ -41,6 +44,7 @@ function buildContextPayload(request: AiRequest): Record<string, unknown> {
 
   return {
     schemaVersion: context.schemaVersion,
+    language: context.language,
     source: context.source,
     methodology: context.methodology,
     ascendant: context.ascendant,

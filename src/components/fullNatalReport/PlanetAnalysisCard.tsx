@@ -1,9 +1,11 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { PlanetReportItem } from '../../types';
-import { formatLongitude, formatPlanetName, formatSignName } from './reportUtils';
+import { formatLongitude } from './reportUtils';
 import { EvidenceList } from './EvidenceList';
 import { Compass, Eye, Shield, Flame } from 'lucide-react';
+import { useAstrologyNames } from '../../i18n/useAstrologyNames';
+import { enumLabel } from '../../i18n/enumLabels';
 
 interface PlanetAnalysisCardProps {
   readonly item: PlanetReportItem;
@@ -11,7 +13,11 @@ interface PlanetAnalysisCardProps {
 
 export const PlanetAnalysisCard: React.FC<PlanetAnalysisCardProps> = ({ item }) => {
   const { t } = useTranslation('reports');
-  const nakshatraName = item.nakshatraMetadata?.englishName || item.nakshatraResult?.nakshatra || 'N/A';
+  const { t: tEnum } = useTranslation('enums');
+  const { planetName, signName, nakshatraName } = useAstrologyNames();
+  const nakshatraLabel = item.nakshatraResult?.nakshatra
+    ? nakshatraName(item.nakshatraResult.nakshatra)
+    : t('common:notAvailable');
   const pada = item.nakshatraResult?.padaNumber || 'N/A';
   const dignityStatus = typeof item.dignity === 'string' ? item.dignity : (item.dignity as { status?: string } | undefined)?.status || 'NEUTRAL';
   const stateCondition = item.state?.condition || 'NORMAL';
@@ -23,10 +29,10 @@ export const PlanetAnalysisCard: React.FC<PlanetAnalysisCardProps> = ({ item }) 
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-ca-border">
         <div className="flex items-center gap-2.5">
           <span className="text-base font-bold text-ca-text font-serif-astro">
-            {formatPlanetName(item.planet)}
+            {planetName(item.planet)}
           </span>
           <span className="px-2 py-0.5 rounded text-[11px] font-mono-code bg-ca-primary/10 text-ca-primary border border-ca-primary/20 font-semibold">
-            {formatSignName(item.sign)} • {t('fullNatal.components.planets.house', { number: item.house })}
+            {signName(item.sign)} • {t('fullNatal.components.planets.house', { number: item.house })}
           </span>
           <span className="text-xs font-mono-code text-ca-text-muted">
             {formatLongitude(item.longitude)}
@@ -43,7 +49,7 @@ export const PlanetAnalysisCard: React.FC<PlanetAnalysisCardProps> = ({ item }) 
           {stateCondition !== 'NORMAL' && (
             <span className="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold uppercase bg-rose-500/10 text-rose-400 border border-rose-500/30 flex items-center gap-1">
               <Flame className="w-3 h-3 text-rose-400" />
-              {stateCondition}
+              {enumLabel(tEnum, 'planetCondition', stateCondition)}
             </span>
           )}
           <span
@@ -57,7 +63,7 @@ export const PlanetAnalysisCard: React.FC<PlanetAnalysisCardProps> = ({ item }) 
                 : 'bg-ca-surface-raised text-ca-text-muted border-ca-border'
             }`}
           >
-            {dignityStatus}
+            {enumLabel(tEnum, 'dignityStatus', dignityStatus)}
           </span>
         </div>
       </div>
@@ -68,7 +74,7 @@ export const PlanetAnalysisCard: React.FC<PlanetAnalysisCardProps> = ({ item }) 
         <div className="bg-ca-surface/60 p-2.5 rounded-lg border border-ca-border/80 space-y-0.5">
           <span className="text-[10px] font-mono-code uppercase text-ca-text-muted block">{t('fullNatal.components.planets.nakshatraPada')}</span>
           <p className="font-semibold text-ca-text font-mono-code">
-            {nakshatraName} <span className="text-ca-primary">(Pada {pada})</span>
+            {nakshatraLabel} <span className="text-ca-primary">({t('fullNatal.components.planets.pada')} {pada})</span>
           </p>
         </div>
 
@@ -93,7 +99,7 @@ export const PlanetAnalysisCard: React.FC<PlanetAnalysisCardProps> = ({ item }) 
 
       {/* Evidence */}
       {item.evidence && item.evidence.length > 0 && (
-        <EvidenceList evidence={item.evidence} title={t('fullNatal.components.planets.evidenceTitle', { planet: formatPlanetName(item.planet) })} />
+        <EvidenceList evidence={item.evidence} title={t('fullNatal.components.planets.evidenceTitle', { planet: planetName(item.planet) })} />
       )}
     </div>
   );

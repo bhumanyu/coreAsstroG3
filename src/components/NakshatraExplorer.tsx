@@ -4,9 +4,11 @@ import { calculateNakshatra, normalizeDegree, calculateSign } from '../engine/as
 import { Search, Compass, Sparkles, Filter } from 'lucide-react';
 import { Planet } from '../types';
 import { useTranslation } from 'react-i18next';
+import { useAstrologyNames } from '../i18n/useAstrologyNames';
 
 export const NakshatraExplorer: React.FC = () => {
   const { t } = useTranslation('astrology');
+  const { planetName, signName, nakshatraName } = useAstrologyNames();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedLord, setSelectedLord] = useState<string>('ALL');
   const [calcDegree, setCalcDegree] = useState<string>('213.3333333333');
@@ -17,7 +19,7 @@ export const NakshatraExplorer: React.FC = () => {
 
   const filteredNakshatras = NAKSHATRAS_METADATA.filter((item) => {
     const matchesSearch =
-      (item.englishName || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      nakshatraName(item.nakshatra).toLowerCase().includes(searchTerm.toLowerCase()) ||
       (item.sanskritName || '').includes(searchTerm) ||
       (item.deity || '').toLowerCase().includes(searchTerm.toLowerCase());
 
@@ -60,7 +62,7 @@ export const NakshatraExplorer: React.FC = () => {
               <div>
                 <span className="text-ca-text-muted block text-[10px] uppercase font-mono-code">{t('nakshatra')}</span>
                 <span className="font-bold text-amber-300 text-sm font-serif-astro">
-                  {nakResult.nakshatra}
+                  {nakshatraName(nakResult.nakshatra)}
                 </span>
               </div>
               <div className="h-6 w-px bg-ca-surface-raised" />
@@ -74,7 +76,7 @@ export const NakshatraExplorer: React.FC = () => {
               <div>
                 <span className="text-ca-text-muted block text-[10px] uppercase font-mono-code">{t('sign')}</span>
                 <span className="font-bold text-ca-text">
-                  {signResult}
+                  {signName(signResult)}
                 </span>
               </div>
             </div>
@@ -107,7 +109,7 @@ export const NakshatraExplorer: React.FC = () => {
             <option value="ALL">{t('allNineLords')}</option>
             {Object.values(Planet).map((p) => (
               <option key={p} value={p}>
-                {PLANETS_METADATA[p].englishName} ({PLANETS_METADATA[p].sanskritName})
+                {planetName(p)} ({PLANETS_METADATA[p].sanskritName})
               </option>
             ))}
           </select>
@@ -130,7 +132,7 @@ export const NakshatraExplorer: React.FC = () => {
                       {nak.number}
                     </span>
                     <h4 className="text-base font-bold font-serif-astro text-ca-text group-hover:text-ca-primary transition-colors">
-                      {nak.englishName}
+                      {nakshatraName(nak.nakshatra)}
                     </h4>
                     <span className="text-xs text-ca-text-muted font-serif-astro">
                       {nak.sanskritName}
@@ -143,7 +145,7 @@ export const NakshatraExplorer: React.FC = () => {
 
                 {lordInfo && (
                   <span className="px-2 py-0.5 text-[10px] font-mono-code font-bold uppercase bg-purple-500/10 text-purple-300 border border-purple-500/20 rounded">
-                    {t('lord')}: {lordInfo.englishName}
+                    {t('lord')}: {nak.lord ? planetName(nak.lord) : t('notAvailable')}
                   </span>
                 )}
               </div>

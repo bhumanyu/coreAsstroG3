@@ -5,6 +5,7 @@ import { calculateCurrentTransitLongitudes } from '../engine/transitEphemeris';
 import { PLANETS_METADATA, SIGNS_METADATA } from '../data/astroData';
 import { Calendar, Compass, Eye, ShieldAlert, Sparkles, Clock, Layers, Orbit } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useAstrologyNames } from '../i18n/useAstrologyNames';
 
 interface GocharaTransitViewProps {
   horoscope: Horoscope;
@@ -12,6 +13,7 @@ interface GocharaTransitViewProps {
 
 export const GocharaTransitView: React.FC<GocharaTransitViewProps> = ({ horoscope }) => {
   const { t } = useTranslation('astrology');
+  const { planetName, signName, nakshatraName } = useAstrologyNames();
   const [transitDateStr, setTransitDateStr] = useState<string>(
     new Date().toISOString().slice(0, 16)
   );
@@ -195,7 +197,7 @@ export const GocharaTransitView: React.FC<GocharaTransitViewProps> = ({ horoscop
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center space-x-2">
                   <span className="text-lg">{meta.symbol}</span>
-                  <span className="text-sm font-bold text-ca-text">{meta.englishName}</span>
+                  <span className="text-sm font-bold text-ca-text">{planetName(planet)}</span>
                 </div>
                 <span className="text-[10px] font-mono-code px-2 py-0.5 rounded bg-ca-surface-raised text-ca-text-muted">
                   {res.position.longitude.toFixed(1)}°
@@ -205,12 +207,12 @@ export const GocharaTransitView: React.FC<GocharaTransitViewProps> = ({ horoscop
               <div className="text-xs space-y-1.5 mt-3 pt-2 border-t border-ca-border/80">
                 <div className="flex justify-between">
                   <span className="text-ca-text-muted">{t('transitSign')}</span>
-                  <span className="font-semibold text-ca-text">{res.position.sign}</span>
+                  <span className="font-semibold text-ca-text">{signName(res.position.sign)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-ca-text-muted">{t('nakshatra')}:</span>
                   <span className="font-mono-code text-ca-primary text-[11px]">
-                    {res.position.nakshatraResult.nakshatra} P{res.position.nakshatraResult.padaNumber}
+                    {nakshatraName(res.position.nakshatraResult.nakshatra)} P{res.position.nakshatraResult.padaNumber}
                   </span>
                 </div>
                 <div className="flex justify-between">
@@ -268,7 +270,7 @@ export const GocharaTransitView: React.FC<GocharaTransitViewProps> = ({ horoscop
                     <td className="py-3 px-4 font-semibold text-ca-text flex items-center space-x-2 font-sans">
                       <span className="text-base">{meta.symbol}</span>
                       <div>
-                        <span>{meta.englishName}</span>
+                        <span>{planetName(planet)}</span>
                         <span className="block text-[10px] text-ca-text-muted font-mono-code">{meta.sanskritName}</span>
                       </div>
                     </td>
@@ -279,13 +281,13 @@ export const GocharaTransitView: React.FC<GocharaTransitViewProps> = ({ horoscop
 
                     <td className="py-3 px-4">
                       <span className="px-2 py-0.5 rounded bg-ca-surface-raised text-ca-text font-medium">
-                        {res.position.sign} ({res.position.signNumber})
+                        {signName(res.position.sign)} ({res.position.signNumber})
                       </span>
                     </td>
 
                     <td className="py-3 px-4 text-ca-text-muted">
                       <span className="text-ca-primary">
-                        {res.position.nakshatraResult.nakshatra}
+                        {nakshatraName(res.position.nakshatraResult.nakshatra)}
                       </span>{' '}
                       <span className="text-ca-text-muted">
                         ({t('pada')} {res.position.nakshatraResult.padaNumber})

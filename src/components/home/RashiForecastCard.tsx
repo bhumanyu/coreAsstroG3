@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useAstrologyNames } from '../../i18n/useAstrologyNames';
 import { HINDI_HOROSCOPE } from '../../config/featureFlags';
 import { SIGNS_METADATA, SIGNS_ORDER } from '../../data/astroData';
 import type { Horoscope } from '../../types';
@@ -94,6 +95,7 @@ export interface RashiForecastCardProps {
 
 export const RashiForecastCard: React.FC<RashiForecastCardProps> = ({ horoscope }) => {
   const { t, i18n } = useTranslation('home');
+  const { signName } = useAstrologyNames();
   const moonSign = getMoonSign(horoscope);
   const [selectedSign, setSelectedSign] = useState<RashiForecastSign | undefined>();
   const sign = selectedSign ?? moonSign ?? 'aries';
@@ -175,19 +177,15 @@ export const RashiForecastCard: React.FC<RashiForecastCardProps> = ({ horoscope 
             aria-label={t('rashiForecast.browseSign')}
             value={sign}
             onChange={(event) => {
-              const selected = SIGNS_ORDER.find(
-                (item) => SIGNS_METADATA[item].englishName?.toLowerCase() === event.target.value
-              );
+              const selected = SIGNS_ORDER.find((item) => item === event.target.value);
               if (selected) setSelectedSign(String(selected).toLowerCase() as RashiForecastSign);
             }}
             className="rounded-lg border border-ca-border bg-ca-bg px-2.5 py-1.5 text-xs text-ca-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ca-primary"
           >
             {SIGNS_ORDER.map((item) => {
-              const metadata = SIGNS_METADATA[item];
-              const englishName = metadata.englishName ?? String(item);
               return (
-                <option key={item} value={englishName.toLowerCase()}>
-                  {t(`signs.${englishName}`)}
+                <option key={item} value={item}>
+                  {signName(item)}
                 </option>
               );
             })}

@@ -4,6 +4,7 @@ import { SIGNS_METADATA, SIGNS_ORDER, PLANETS_METADATA } from '../data/astroData
 import { calculateSign, calculateDignity, calculateCombustion } from '../engine/astroEngine';
 import { useTranslation } from 'react-i18next';
 import { enumLabel } from '../i18n/enumLabels';
+import { useAstrologyNames } from '../i18n/useAstrologyNames';
 
 interface KundaliChartProps {
   chart: Chart;
@@ -86,12 +87,13 @@ const getPlanetMarkers = (entry: SignPlanetEntry): PlanetMarker[] => {
 const PlanetLabel: React.FC<{ entry: SignPlanetEntry; signName?: string }> = ({ entry, signName }) => {
   const { t } = useTranslation('astrology');
   const { t: tEnum } = useTranslation('enums');
-  const planetName = PLANETS_METADATA[entry.planet]?.englishName || entry.code;
+  const { planetName } = useAstrologyNames();
+  const planetNameText = planetName(entry.planet);
   const markers = getPlanetMarkers(entry);
   const markerText = markers.map((m) => `${m.symbol} ${t(m.labelKey)}`).join(', ');
   const degreeText = `${Math.floor(entry.degree)}°${signName ? ` ${t('tooltipIn')} ${signName}` : ''}`;
   const dignityText = enumLabel(tEnum, 'dignityStatus', entry.dignity);
-  const tooltip = [planetName, degreeText, dignityText, markerText].filter(Boolean).join(' · ');
+  const tooltip = [planetNameText, degreeText, dignityText, markerText].filter(Boolean).join(' · ');
 
   return (
     <span
@@ -170,6 +172,7 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
 }) => {
   const [style, setStyle] = useState<'NORTH' | 'SOUTH'>('NORTH');
   const { t } = useTranslation('astrology');
+  const { signName } = useAstrologyNames();
 
   if (!chart || !chart.positions) {
     return (
@@ -268,7 +271,7 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
           <h3 className="text-base font-bold font-serif-astro text-ca-text flex items-center space-x-2">
             <span>{title || ((chart as any).type ? t('divisionalChart', { type: (chart as any).type }) : t('chart'))}</span>
             <span className="px-2 py-0.5 text-[10px] font-mono-code bg-ca-primary/10 text-ca-primary border border-ca-primary/20 rounded">
-              ASC: {ascSignMeta.englishName} ({ascSignMeta.sanskritName})
+              ASC: {signName(ascSign)} ({ascSignMeta.sanskritName})
             </span>
           </h3>
           {subtitle && <p className="text-xs text-ca-text-muted mt-0.5">{subtitle}</p>}
@@ -341,7 +344,7 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
                     {/* Sign Header */}
                     <div className="flex items-center justify-between">
                       <span className="text-[10px] font-bold font-mono-code text-ca-text-muted">
-                        {(signMeta?.englishName || '').slice(0, 3).toUpperCase()} ({signNum})
+                        {signName(signMeta?.sign)} ({signNum})
                       </span>
                       {isLagna && (
                         <span className="px-1 py-0.2 text-[9px] font-bold bg-ca-primary text-white rounded font-mono-code">
@@ -360,7 +363,7 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
                             key={pIdx}
                             className="px-1 py-0.5 bg-ca-surface/90 rounded border border-ca-border inline-flex items-baseline"
                           >
-                            <PlanetLabel entry={p} signName={signMeta?.englishName} />
+                            <PlanetLabel entry={p} signName={signName(signMeta?.sign)} />
                           </span>
                         ))
                       )}
@@ -416,7 +419,7 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
                       top: `${geo.cy}%`,
                       width: `${geo.labelWidth}%`
                     }}
-                    signName={signMeta?.englishName}
+                    signName={signName(signMeta?.sign)}
                   />
                 );
               })}

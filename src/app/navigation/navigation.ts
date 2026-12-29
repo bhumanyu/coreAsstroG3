@@ -12,31 +12,43 @@ export type LegacyPage = AppTab;
 export const PRODUCT_NAVIGATION: readonly ProductNavigationItem[] = [
   {
     id: 'overview',
+    labelKey: 'items.overview',
+    descriptionKey: 'descriptions.overview',
     label: 'Overview',
     description: 'Unified life domain synthesis & key themes'
   },
   {
     id: 'career',
+    labelKey: 'items.career',
+    descriptionKey: 'descriptions.career',
     label: 'Career',
     description: 'Professional trajectory, status & vocation'
   },
   {
     id: 'wealth',
+    labelKey: 'items.wealth',
+    descriptionKey: 'descriptions.wealth',
     label: 'Wealth',
     description: 'Financial prosperity, assets & accumulation'
   },
   {
     id: 'dasha',
+    labelKey: 'items.dasha',
+    descriptionKey: 'descriptions.dasha',
     label: 'Dasha & Timing',
     description: 'Vimshottari planetary periods & activation'
   },
   {
     id: 'reasoning',
+    labelKey: 'items.reasoning',
+    descriptionKey: 'descriptions.reasoning',
     label: 'Why This Result?',
     description: 'Astrological reasoning trace & evidence rules'
   },
   {
     id: 'detailed',
+    labelKey: 'items.detailed',
+    descriptionKey: 'descriptions.detailed',
     label: 'Detailed Analysis',
     description: 'Comprehensive classical natal analysis'
   }
@@ -45,38 +57,38 @@ export const PRODUCT_NAVIGATION: readonly ProductNavigationItem[] = [
 export const RESEARCH_NAVIGATION: readonly ResearchNavigationItem[] = [
   {
     id: 'horoscope',
-    label: 'Horoscope & Charts',
-    description: 'Primary Rasi chart and fundamental facts'
+    labelKey: 'items.horoscope',
+    descriptionKey: 'descriptions.horoscope'
   },
   {
     id: 'planets',
-    label: 'Planets & Dignity',
-    description: 'Planetary positions, dignities & shadbala'
+    labelKey: 'items.planets',
+    descriptionKey: 'descriptions.planets'
   },
   {
     id: 'transit',
-    label: 'Transit Analysis',
-    description: 'Gochara transits against natal positions'
+    labelKey: 'items.transit',
+    descriptionKey: 'descriptions.transit'
   },
   {
     id: 'divisional',
-    label: 'Divisional Vargas',
-    description: 'Harmonic divisional charts (D1, D3, D9, D10)'
+    labelKey: 'items.divisional',
+    descriptionKey: 'descriptions.divisional'
   },
   {
     id: 'nakshatras',
-    label: 'Nakshatra Explorer',
-    description: '27 lunar mansions & planetary padas'
+    labelKey: 'items.nakshatras',
+    descriptionKey: 'descriptions.nakshatras'
   },
   {
     id: 'relationships',
-    label: 'Natural Relationships',
-    description: 'Planetary friendship and enmity matrix'
+    labelKey: 'items.relationships',
+    descriptionKey: 'descriptions.relationships'
   },
   {
     id: 'validator',
-    label: 'Golden Vector Test Suite',
-    description: 'Canonical astronomical calculation verification'
+    labelKey: 'items.validator',
+    descriptionKey: 'descriptions.validator'
   }
 ];
 

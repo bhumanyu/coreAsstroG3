@@ -29,23 +29,23 @@ export interface NavigationItem {
 }
 
 export const REPORT_NAVIGATION: readonly NavigationItem[] = [
-  { id: 'birth-information', number: 1, label: 'Birth Information' },
-  { id: 'methodology', number: 2, label: 'Methodology & Scope' },
-  { id: 'executive-summary', number: 3, label: 'Executive Summary' },
-  { id: 'ascendant', number: 4, label: 'Ascendant (Lagna)' },
-  { id: 'planets', number: 5, label: 'Planetary Analysis' },
-  { id: 'houses', number: 6, label: 'House Analysis' },
-  { id: 'functional-roles', number: 7, label: 'Functional Roles' },
-  { id: 'yogas', number: 8, label: 'Yoga Formations' },
-  { id: 'planetary-strength', number: 9, label: 'Planetary Strengths' },
-  { id: 'd9', number: 10, label: 'D9 Navamsha' },
-  { id: 'd10', number: 11, label: 'D10 Dashamsha' },
-  { id: 'vimshottari', number: 12, label: 'Vimshottari Dasha' },
-  { id: 'current-dasha', number: 13, label: 'Active Dasha' },
-  { id: 'current-transit', number: 14, label: 'Current Transit' },
-  { id: 'life-themes', number: 15, label: 'Life Themes' },
-  { id: 'major-life-periods', number: 16, label: 'Major Life Periods' },
-  { id: 'overall-synthesis', number: 17, label: 'Overall Synthesis' }
+  { id: 'birth-information', number: 1, label: i18n.t('reports:sections.birthInformation') },
+  { id: 'methodology', number: 2, label: i18n.t('reports:sections.methodologyScope') },
+  { id: 'executive-summary', number: 3, label: i18n.t('reports:sections.executiveSummary') },
+  { id: 'ascendant', number: 4, label: i18n.t('reports:sections.ascendant') },
+  { id: 'planets', number: 5, label: i18n.t('reports:sections.planetaryAnalysis') },
+  { id: 'houses', number: 6, label: i18n.t('reports:sections.houseAnalysis') },
+  { id: 'functional-roles', number: 7, label: i18n.t('reports:sections.functionalRoles') },
+  { id: 'yogas', number: 8, label: i18n.t('reports:sections.yogaFormations') },
+  { id: 'planetary-strength', number: 9, label: i18n.t('reports:sections.planetaryStrengths') },
+  { id: 'd9', number: 10, label: i18n.t('reports:sections.d9Navamsha') },
+  { id: 'd10', number: 11, label: i18n.t('reports:sections.d10Dashamsha') },
+  { id: 'vimshottari', number: 12, label: i18n.t('reports:sections.vimshottariDasha') },
+  { id: 'current-dasha', number: 13, label: i18n.t('reports:sections.activeDasha') },
+  { id: 'current-transit', number: 14, label: i18n.t('reports:sections.currentTransit') },
+  { id: 'life-themes', number: 15, label: i18n.t('reports:sections.lifeThemes') },
+  { id: 'major-life-periods', number: 16, label: i18n.t('reports:sections.majorLifePeriods') },
+  { id: 'overall-synthesis', number: 17, label: i18n.t('reports:sections.overallSynthesis') }
 ];
 
 export function formatLongitude(deg?: number): string {

@@ -1040,6 +1040,7 @@ export interface AiSelectedPeriodContext {
 
 export interface AiContext {
   readonly schemaVersion: AiContextSchemaVersion;
+  readonly language?: 'en' | 'hi';
   readonly source: AiContextSource;
   readonly ascendant: AscendantFact;
   readonly planets: readonly PlanetFactSummary[];

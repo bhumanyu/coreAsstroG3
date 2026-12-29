@@ -1848,6 +1848,25 @@ export const resources = {
       }
     },
     reports: {
+      sections: {
+        birthInformation: 'Birth Information',
+        methodologyScope: 'Methodology & Scope',
+        executiveSummary: 'Executive Summary',
+        ascendant: 'Ascendant (Lagna)',
+        planetaryAnalysis: 'Planetary Analysis',
+        houseAnalysis: 'House Analysis',
+        functionalRoles: 'Functional Roles',
+        yogaFormations: 'Yoga Formations',
+        planetaryStrengths: 'Planetary Strengths',
+        d9Navamsha: 'D9 Navamsha',
+        d10Dashamsha: 'D10 Dashamsha',
+        vimshottariDasha: 'Vimshottari Dasha',
+        activeDasha: 'Active Dasha',
+        currentTransit: 'Current Transit',
+        lifeThemes: 'Life Themes',
+        majorLifePeriods: 'Major Life Periods',
+        overallSynthesis: 'Overall Synthesis'
+      },
       ai05g: {
         "mode": "Explanation mode",
         "lifeDescription": "Explain the authoritative server-generated life synthesis.",
@@ -2164,6 +2183,21 @@ export const resources = {
         navigationAria: 'Natal Analysis Report Sections',
         navigationCount: 'Report Sections ({{count}})',
         navigation: {
+          items: {
+            overview: 'Analysis Hub',
+            career: 'Career',
+            wealth: 'Wealth',
+            dasha: 'Dasha & Timing',
+            reasoning: 'Why This Result?',
+            detailed: 'Detailed Analysis',
+            horoscope: 'Horoscope & Charts',
+            planets: 'Planets & Dignity',
+            transit: 'Transit Analysis',
+            divisional: 'Divisional Vargas',
+            nakshatras: 'Nakshatra Explorer',
+            relationships: 'Natural Relationships',
+            validator: 'Golden Vector Test Suite'
+          },
           birthInformation: 'Birth Information',
           methodology: 'Methodology & Scope',
           executiveSummary: 'Executive Summary',
@@ -2680,6 +2714,11 @@ export const resources = {
       }
     },
     research: {
+      verified: 'Verified',
+      failed: 'Failed',
+      pass: 'PASS',
+      fail: 'FAIL',
+      in: 'in',
       goldenValidationTitle: 'Golden Vector Engine Validation',
       goldenValidationDescription: 'Validates coreAstro Engine algorithms against original Java test vectors (nakshatra-test-vectors.csv & dignity tables)',
       runValidation: 'Running Validation...',
@@ -2821,6 +2860,39 @@ export const resources = {
         NEUTRAL_SIGN: 'Neutral sign',
         ENEMY_SIGN: 'Enemy sign',
         GREAT_ENEMY_SIGN: 'Great enemy sign'
+      },
+      planetCondition: {
+        NORMAL: 'Normal',
+        COMBUST: 'Combust',
+        DEEP_COMBUST: 'Deeply combust'
+      },
+      motionState: {
+        DIRECT: 'Direct',
+        RETROGRADE: 'Retrograde',
+        STATIONARY: 'Stationary'
+      },
+      wealthConcept: {
+        INCOME: 'Income',
+        SAVINGS: 'Savings',
+        ASSETS: 'Assets',
+        ASSET_OWNERSHIP: 'Asset ownership',
+        INHERITANCE: 'Inheritance',
+        DEBT_LIABILITIES: 'Debt and liabilities',
+        CASH_FLOW: 'Cash flow',
+        LIQUIDITY: 'Liquidity',
+        NET_WORTH: 'Net worth',
+        CONSUMPTION_LUXURY: 'Consumption and luxury',
+        TRADING_EXPOSURE: 'Trading exposure',
+        TRADING_HISTORY: 'Trading history'
+      },
+      wealthFinancialPeriod: {
+        INSTANT: 'Instant',
+        DAILY: 'Daily',
+        WEEKLY: 'Weekly',
+        MONTHLY: 'Monthly',
+        QUARTERLY: 'Quarterly',
+        ANNUAL: 'Annual',
+        CUSTOM: 'Custom period'
       },
       themeEvidenceEffect: {
         SUPPORT: 'Support',
@@ -3609,6 +3681,21 @@ export const resources = {
       }
     },
     navigation: {
+      items: {
+        overview: 'Analysis Hub',
+        career: 'Career',
+        wealth: 'Wealth',
+        dasha: 'Dasha & Timing',
+        reasoning: 'Why This Result?',
+        detailed: 'Detailed Analysis',
+        horoscope: 'Horoscope & Charts',
+        planets: 'Planets & Dignity',
+        transit: 'Transit Analysis',
+        divisional: 'Divisional Vargas',
+        nakshatras: 'Nakshatra Explorer',
+        relationships: 'Natural Relationships',
+        validator: 'Golden Vector Test Suite'
+      },
       productViews: 'Product Views',
       researchTools: 'Research & Developer Tools',
       home: 'Home',
@@ -5695,6 +5782,25 @@ export const resources = {
       }
     },
     reports: {
+      sections: {
+        birthInformation: 'जन्म विवरण',
+        methodologyScope: 'पद्धति और विश्लेषण का दायरा',
+        executiveSummary: 'मुख्य सारांश',
+        ascendant: 'लग्न',
+        planetaryAnalysis: 'ग्रह विश्लेषण',
+        houseAnalysis: 'भाव विश्लेषण',
+        functionalRoles: 'ग्रहों की कार्यात्मक भूमिका',
+        yogaFormations: 'योग निर्माण',
+        planetaryStrengths: 'ग्रह बल',
+        d9Navamsha: 'D9 नवांश',
+        d10Dashamsha: 'D10 दशांश',
+        vimshottariDasha: 'विंशोत्तरी दशा',
+        activeDasha: 'वर्तमान दशा',
+        currentTransit: 'वर्तमान गोचर',
+        lifeThemes: 'जीवन के प्रमुख विषय',
+        majorLifePeriods: 'जीवन की प्रमुख अवधियाँ',
+        overallSynthesis: 'समग्र निष्कर्ष'
+      },
       ai05g: {
         "mode": "व्याख्या मोड",
         "lifeDescription": "सर्वर द्वारा निर्मित प्रामाणिक जीवन संश्लेषण की व्याख्या करें।",
@@ -6011,6 +6117,21 @@ export const resources = {
         navigationAria: 'जन्म-कुंडली विश्लेषण रिपोर्ट अनुभाग',
         navigationCount: 'रिपोर्ट अनुभाग ({{count}})',
         navigation: {
+          items: {
+            overview: 'विश्लेषण हब',
+            career: 'करियर',
+            wealth: 'धन',
+            dasha: 'दशा और समय',
+            reasoning: 'यह निष्कर्ष क्यों?',
+            detailed: 'विस्तृत विश्लेषण',
+            horoscope: 'कुंडली और चार्ट',
+            planets: 'ग्रह और स्थिति',
+            transit: 'गोचर विश्लेषण',
+            divisional: 'वर्ग कुंडलियाँ',
+            nakshatras: 'नक्षत्र परिचय',
+            relationships: 'ग्रहों के प्राकृतिक संबंध',
+            validator: 'गोल्डन वेक्टर परीक्षण'
+          },
           birthInformation: 'जन्म विवरण',
           methodology: 'पद्धति और दायरा',
           executiveSummary: 'कार्यकारी सारांश',
@@ -6527,6 +6648,11 @@ export const resources = {
       }
     },
     research: {
+      verified: 'सत्यापित',
+      failed: 'विफल',
+      pass: 'सफल',
+      fail: 'विफल',
+      in: 'में',
       goldenValidationTitle: 'गोल्डन वेक्टर इंजन सत्यापन',
       goldenValidationDescription: 'coreAstro इंजन के एल्गोरिदम को मूल Java परीक्षण वेक्टर (nakshatra-test-vectors.csv और ग्रह स्थिति तालिकाओं) से जाँचता है',
       runValidation: 'सत्यापन चल रहा है...',
@@ -6668,6 +6794,39 @@ export const resources = {
         NEUTRAL_SIGN: 'तटस्थ राशि',
         ENEMY_SIGN: 'शत्रु राशि',
         GREAT_ENEMY_SIGN: 'अधिशत्रु राशि'
+      },
+      planetCondition: {
+        NORMAL: 'सामान्य',
+        COMBUST: 'अस्त',
+        DEEP_COMBUST: 'अत्यधिक अस्त'
+      },
+      motionState: {
+        DIRECT: 'मार्गी',
+        RETROGRADE: 'वक्री',
+        STATIONARY: 'स्थिर'
+      },
+      wealthConcept: {
+        INCOME: 'आय',
+        SAVINGS: 'बचत',
+        ASSETS: 'संपत्ति',
+        ASSET_OWNERSHIP: 'संपत्ति स्वामित्व',
+        INHERITANCE: 'विरासत',
+        DEBT_LIABILITIES: 'ऋण और देनदारियाँ',
+        CASH_FLOW: 'नकदी प्रवाह',
+        LIQUIDITY: 'तरलता',
+        NET_WORTH: 'कुल निवल संपत्ति',
+        CONSUMPTION_LUXURY: 'उपभोग और विलासिता',
+        TRADING_EXPOSURE: 'ट्रेडिंग जोखिम',
+        TRADING_HISTORY: 'ट्रेडिंग इतिहास'
+      },
+      wealthFinancialPeriod: {
+        INSTANT: 'तत्काल',
+        DAILY: 'दैनिक',
+        WEEKLY: 'साप्ताहिक',
+        MONTHLY: 'मासिक',
+        QUARTERLY: 'त्रैमासिक',
+        ANNUAL: 'वार्षिक',
+        CUSTOM: 'कस्टम अवधि'
       },
       themeEvidenceEffect: {
         SUPPORT: 'समर्थन',
@@ -7456,6 +7615,21 @@ export const resources = {
       }
     },
     navigation: {
+      items: {
+        overview: 'विश्लेषण हब',
+        career: 'करियर',
+        wealth: 'धन',
+        dasha: 'दशा और समय',
+        reasoning: 'यह निष्कर्ष क्यों?',
+        detailed: 'विस्तृत विश्लेषण',
+        horoscope: 'कुंडली और चार्ट',
+        planets: 'ग्रह और स्थिति',
+        transit: 'गोचर विश्लेषण',
+        divisional: 'वर्ग कुंडलियाँ',
+        nakshatras: 'नक्षत्र परिचय',
+        relationships: 'ग्रहों के प्राकृतिक संबंध',
+        validator: 'गोल्डन वेक्टर परीक्षण'
+      },
       productViews: 'विश्लेषण',
       researchTools: 'अनुसंधान और डेवलपर टूल',
       home: 'होम',

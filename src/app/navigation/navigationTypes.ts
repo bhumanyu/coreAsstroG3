@@ -19,12 +19,14 @@ export type AppPage = ProductPage | ResearchPage | 'home' | 'workspace' | 'ai' |
 
 export interface ProductNavigationItem {
   readonly id: ProductPage;
+  readonly labelKey: string;
+  readonly descriptionKey: string;
   readonly label: string;
   readonly description: string;
 }
 
 export interface ResearchNavigationItem {
   readonly id: ResearchPage;
-  readonly label: string;
-  readonly description?: string;
+  readonly labelKey: string;
+  readonly descriptionKey?: string;
 }

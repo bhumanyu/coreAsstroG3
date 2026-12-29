@@ -113,12 +113,14 @@ import { rankEvidence } from '../providers/local/utils/evidenceScorer';
 import type {
   AiSelectedPeriodContext
 } from '../types/aiContextTypes';
+import i18n from '../../i18n/i18n';
 
 /**
  * Options to avoid double calculation when domain interpretations and life analysis
  * have already been computed upstream.
  */
 export interface BuildAiContextOptions {
+  readonly language?: 'en' | 'hi';
   /**
    * Pre-computed domain interpretations (e.g., Career V2, Wealth V2).
    * When provided, these bypass the default registry instantiation and interpretation.
@@ -2007,6 +2009,7 @@ export function buildAiContext(horoscope: Horoscope, options?: BuildAiContextOpt
 
   const context: AiContext = {
     schemaVersion: AI_CONTEXT_SCHEMA_VERSION,
+    language: options?.language ?? (i18n.resolvedLanguage?.startsWith('hi') ? 'hi' : 'en'),
     source,
     ascendant,
     planets,

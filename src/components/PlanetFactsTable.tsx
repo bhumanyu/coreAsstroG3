@@ -3,6 +3,8 @@ import { PlanetFacts, DignityStatus, PlanetCondition, Planet } from '../types';
 import { PLANETS_METADATA } from '../data/astroData';
 import { Flame, ShieldAlert, Sparkles, Navigation } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useAstrologyNames } from '../i18n/useAstrologyNames';
+import { enumLabel } from '../i18n/enumLabels';
 
 interface PlanetFactsTableProps {
   planetFacts: Record<Planet, any>;
@@ -10,6 +12,8 @@ interface PlanetFactsTableProps {
 
 export const PlanetFactsTable: React.FC<PlanetFactsTableProps> = ({ planetFacts }) => {
   const { t } = useTranslation('astrology');
+  const { t: tEnum } = useTranslation('enums');
+  const { planetName, signName, nakshatraName } = useAstrologyNames();
   const planets = Object.values(Planet);
 
   const getDignityBadge = (status: DignityStatus) => {
@@ -17,29 +21,29 @@ export const PlanetFactsTable: React.FC<PlanetFactsTableProps> = ({ planetFacts 
       case DignityStatus.EXALTED:
         return (
           <span className="px-2 py-0.5 text-xs font-bold bg-amber-500/10 text-amber-300 border border-amber-500/30 rounded-full inline-flex items-center gap-1">
-            <Sparkles className="w-3 h-3" /> Exalted
+            <Sparkles className="w-3 h-3" /> {enumLabel(tEnum, 'dignityStatus', status)}
           </span>
         );
       case DignityStatus.DEBILITATED:
         return (
           <span className="px-2 py-0.5 text-xs font-bold bg-rose-500/10 text-rose-400 border border-rose-500/30 rounded-full inline-flex items-center gap-1">
-            <ShieldAlert className="w-3 h-3" /> Debilitated
+            <ShieldAlert className="w-3 h-3" /> {enumLabel(tEnum, 'dignityStatus', status)}
           </span>
         );
       case DignityStatus.MOOLATRIKONA:
         return (
           <span className="px-2 py-0.5 text-xs font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 rounded-full">
-            Moolatrikona
+            {enumLabel(tEnum, 'dignityStatus', status)}
           </span>
         );
       case DignityStatus.OWN_SIGN:
         return (
           <span className="px-2 py-0.5 text-xs font-semibold bg-ca-primary/10 text-ca-primary border border-ca-primary/30 rounded-full">
-            Own Sign
+            {enumLabel(tEnum, 'dignityStatus', status)}
           </span>
         );
       default:
-        return <span className="text-xs text-ca-text-muted">Neutral</span>;
+        return <span className="text-xs text-ca-text-muted">{enumLabel(tEnum, 'dignityStatus', status)}</span>;
     }
   };
 
@@ -48,13 +52,13 @@ export const PlanetFactsTable: React.FC<PlanetFactsTableProps> = ({ planetFacts 
       case PlanetCondition.DEEP_COMBUST:
         return (
           <span className="px-2 py-0.5 text-xs font-bold bg-orange-500/20 text-orange-300 border border-orange-500/40 rounded-full inline-flex items-center gap-1">
-            <Flame className="w-3 h-3 text-orange-400" /> Deeply Combust ({dist}°)
+            <Flame className="w-3 h-3 text-orange-400" /> {enumLabel(tEnum, 'planetCondition', PlanetCondition.DEEP_COMBUST)} ({dist}°)
           </span>
         );
       case PlanetCondition.COMBUST:
         return (
           <span className="px-2 py-0.5 text-xs font-medium bg-amber-500/10 text-amber-300 border border-amber-500/20 rounded-full inline-flex items-center gap-1">
-            <Flame className="w-3 h-3 text-amber-400" /> Combust ({dist}°)
+            <Flame className="w-3 h-3 text-amber-400" /> {enumLabel(tEnum, 'planetCondition', PlanetCondition.COMBUST)} ({dist}°)
           </span>
         );
       default:
@@ -106,7 +110,7 @@ export const PlanetFactsTable: React.FC<PlanetFactsTableProps> = ({ planetFacts 
                       {meta.code}
                     </span>
                     <div>
-                      <span className="font-bold text-ca-text">{meta.englishName}</span>
+                      <span className="font-bold text-ca-text">{planetName(planet)}</span>
                       <span className="text-xs text-ca-text-muted block font-serif-astro">
                         {meta.sanskritName}
                       </span>
@@ -126,7 +130,7 @@ export const PlanetFactsTable: React.FC<PlanetFactsTableProps> = ({ planetFacts 
                   {/* Sign */}
                   <td className="px-4 py-3">
                     <span className="font-semibold text-ca-text">
-                      {fact.signMetadata?.englishName || t('notAvailable')}
+                      {signName(fact.sign)}
                     </span>
                     <span className="text-xs text-ca-text-muted block font-mono-code">
                       {fact.signMetadata?.sanskritName || ''} ({degInSign}°)
@@ -136,12 +140,12 @@ export const PlanetFactsTable: React.FC<PlanetFactsTableProps> = ({ planetFacts 
                   {/* Nakshatra & Pada */}
                   <td className="px-4 py-3">
                     <span className="font-medium text-ca-text">
-                      {fact.nakshatraMetadata?.englishName || t('notAvailable')}
+                      {nakshatraName(fact.nakshatraResult?.nakshatra)}
                     </span>
                     <span className="text-xs text-ca-text-muted block font-mono-code">
                       {t('pada')} {fact.nakshatraResult?.padaNumber ?? 1} • {t('lord')}:{' '}
                       {fact.nakshatraMetadata?.lord && PLANETS_METADATA[fact.nakshatraMetadata.lord as Planet]
-                        ? PLANETS_METADATA[fact.nakshatraMetadata.lord as Planet].englishName
+                        ? planetName(fact.nakshatraMetadata.lord as Planet)
                         : t('notAvailable')}
                     </span>
                   </td>
@@ -158,11 +162,11 @@ export const PlanetFactsTable: React.FC<PlanetFactsTableProps> = ({ planetFacts 
                   <td className="px-4 py-3 font-mono-code text-xs">
                     {isRetro ? (
                       <span className="px-2 py-0.5 bg-rose-500/10 text-rose-400 border border-rose-500/30 rounded font-bold">
-                        RETROGRADE (R)
+                        {enumLabel(tEnum, 'motionState', 'RETROGRADE')} (R)
                       </span>
                     ) : (
                       <span className="text-emerald-400">
-                        Direct ({fact.position?.motion?.speed !== undefined ? fact.position.motion.speed.toFixed(2) : '1.00'}°/d)
+                        {enumLabel(tEnum, 'motionState', 'DIRECT')} ({fact.position?.motion?.speed !== undefined ? fact.position.motion.speed.toFixed(2) : '1.00'}°/d)
                       </span>
                     )}
                   </td>

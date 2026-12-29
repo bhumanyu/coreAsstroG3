@@ -53,10 +53,10 @@ import type {
   WealthLifecycleEventType,
   WealthLifecycleEventStatus
 } from '../domain/wealth/wealthLifecycleTypes';
-import type { WealthFinancialDatum } from '../domain/wealth/wealthFinancialData';
+import type { WealthFinancialConcept, WealthFinancialDatum, WealthFinancialPeriod } from '../domain/wealth/wealthFinancialData';
 import type { WealthFinancialDataViewModel } from '../product/analysis/wealthViewModel';
 import type { FunctionalNature } from '../engine/functionalNature/functionalNature';
-import type { DignityStatus } from '../types';
+import type { DignityStatus, MotionState, PlanetStateCondition } from '../types';
 import type { YogaStrengthLevel } from '../engine/yoga/yogaTypes';
 import type { YogaReportItem } from '../engine/fullNatalAnalysis/fullNatalAnalysisTypes';
 import type {
@@ -147,6 +147,16 @@ export const ENUM_LABEL_KEYS = {
     ENEMY_SIGN: 'dignityStatus.ENEMY_SIGN',
     GREAT_ENEMY_SIGN: 'dignityStatus.GREAT_ENEMY_SIGN'
   } satisfies Record<DignityStatus, string>,
+  planetCondition: {
+    NORMAL: 'planetCondition.NORMAL',
+    COMBUST: 'planetCondition.COMBUST',
+    DEEP_COMBUST: 'planetCondition.DEEP_COMBUST'
+  } satisfies Record<PlanetStateCondition, string>,
+  motionState: {
+    DIRECT: 'motionState.DIRECT',
+    RETROGRADE: 'motionState.RETROGRADE',
+    STATIONARY: 'motionState.STATIONARY'
+  } satisfies Record<MotionState, string>,
   themeEvidenceEffect: {
     SUPPORT: 'themeEvidenceEffect.SUPPORT',
     CHALLENGE: 'themeEvidenceEffect.CHALLENGE',
@@ -696,6 +706,29 @@ export const ENUM_LABEL_KEYS = {
     CONNECTED_FINANCIAL_SOURCE: 'wealthFinancialSourceClassification.CONNECTED_FINANCIAL_SOURCE',
     UNAVAILABLE: 'wealthFinancialSourceClassification.UNAVAILABLE'
   } satisfies Record<WealthFinancialDatum['sourceClassification'], string>,
+  wealthConcept: {
+    INCOME: 'wealthConcept.INCOME',
+    SAVINGS: 'wealthConcept.SAVINGS',
+    ASSETS: 'wealthConcept.ASSETS',
+    ASSET_OWNERSHIP: 'wealthConcept.ASSET_OWNERSHIP',
+    INHERITANCE: 'wealthConcept.INHERITANCE',
+    DEBT_LIABILITIES: 'wealthConcept.DEBT_LIABILITIES',
+    CASH_FLOW: 'wealthConcept.CASH_FLOW',
+    LIQUIDITY: 'wealthConcept.LIQUIDITY',
+    NET_WORTH: 'wealthConcept.NET_WORTH',
+    CONSUMPTION_LUXURY: 'wealthConcept.CONSUMPTION_LUXURY',
+    TRADING_EXPOSURE: 'wealthConcept.TRADING_EXPOSURE',
+    TRADING_HISTORY: 'wealthConcept.TRADING_HISTORY'
+  } satisfies Record<WealthFinancialConcept, string>,
+  wealthFinancialPeriod: {
+    INSTANT: 'wealthFinancialPeriod.INSTANT',
+    DAILY: 'wealthFinancialPeriod.DAILY',
+    WEEKLY: 'wealthFinancialPeriod.WEEKLY',
+    MONTHLY: 'wealthFinancialPeriod.MONTHLY',
+    QUARTERLY: 'wealthFinancialPeriod.QUARTERLY',
+    ANNUAL: 'wealthFinancialPeriod.ANNUAL',
+    CUSTOM: 'wealthFinancialPeriod.CUSTOM'
+  } satisfies Record<WealthFinancialPeriod, string>,
   wealthLifecycleAvailability: {
     CANDIDATES_AVAILABLE: 'wealthLifecycleAvailability.CANDIDATES_AVAILABLE',
     CONDITIONAL: 'wealthLifecycleAvailability.CONDITIONAL',

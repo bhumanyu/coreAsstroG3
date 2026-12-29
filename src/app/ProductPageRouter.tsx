@@ -29,6 +29,7 @@ import type { calculateHoroscope } from '../engine/astroEngine';
 import type { buildDashaTimingViewModel } from '../product/dasha-timing';
 import type { LifeAnalysisProductState } from '../product/life-analysis/lifeAnalysisTypes';
 import { useTranslation } from 'react-i18next';
+import { useAstrologyNames } from '../i18n/useAstrologyNames';
 import { HomePage } from '../components/home/HomePage';
 import { buildBirthContext } from './birthContext';
 import { NoChartEmptyState } from '../components/NoChartEmptyState';
@@ -103,7 +104,7 @@ export const ResearchToolsPanel: React.FC<{
                 : 'bg-slate-800/80 hover:bg-slate-800 text-slate-400 hover:text-slate-200 border border-slate-700/60'
                 }`}
             >
-              {t(item.id)}
+              {t(item.labelKey)}
             </button>
           );
         })}
@@ -128,6 +129,7 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
 }) => {
   const { t } = useTranslation('navigation');
   const { t: tAstrology } = useTranslation('astrology');
+  const { planetName, signName, nakshatraName } = useAstrologyNames();
   const activePage = routeActivePage ?? state.activePage;
   const effectiveLifeAnalysisState: LifeAnalysisProductState =
     lifeAnalysisState ?? state.lifeAnalysisState ?? { status: 'LOADING' };
@@ -288,10 +290,12 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
               <div>
                 <span className="text-[10px] uppercase font-mono-code text-slate-400">{tAstrology('sunSign')}</span>
                 <p className="text-sm font-bold font-serif-astro text-slate-100">
-                  {horoscope.planetFacts[Planet.SUN].sign}
+                  {signName(horoscope.planetFacts[Planet.SUN].sign)}
                 </p>
                 <span className="text-[11px] text-slate-400 font-mono-code">
-                  {horoscope.planetFacts[Planet.SUN]?.nakshatraMetadata?.englishName || tAstrology('notAvailable')}
+                  {horoscope.planetFacts[Planet.SUN]?.nakshatraResult?.nakshatra
+                    ? nakshatraName(horoscope.planetFacts[Planet.SUN].nakshatraResult.nakshatra)
+                    : tAstrology('notAvailable')}
                 </span>
               </div>
             </div>

@@ -3,11 +3,16 @@ import { GOLDEN_TEST_VECTORS, PLANETS_METADATA } from '../data/astroData';
 import { calculateNakshatra, calculateSign, calculateDignity, normalizeDegree } from '../engine/astroEngine';
 import { calculateTransit } from '../engine/transitEngine';
 import { CheckCircle2, XCircle, Play, ShieldCheck, Cpu, Orbit } from 'lucide-react';
-import { Planet, Sign, DignityStatus } from '../types';
+import { Planet, Sign, DignityStatus, Nakshatra } from '../types';
 import { useTranslation } from 'react-i18next';
+import { useAstrologyNames } from '../i18n/useAstrologyNames';
+import { ENGLISH_NAMES } from '../i18n/astrologyNames';
+import { enumLabel } from '../i18n/enumLabels';
 
 export const EngineValidator: React.FC = () => {
   const { t } = useTranslation('research');
+  const { t: tEnum } = useTranslation('enums');
+  const { planetName, signName, nakshatraName } = useAstrologyNames();
   const [isRunning, setIsRunning] = useState(false);
   const [testResults, setTestResults] = useState<{
     total: number;
@@ -27,9 +32,10 @@ export const EngineValidator: React.FC = () => {
     GOLDEN_TEST_VECTORS.forEach((vector) => {
       if (vector.longitude === undefined) return;
       const res = calculateNakshatra(vector.longitude);
-      const actualNak = NAKSHATRA_KEY_TO_NAME[res.nakshatra] || res.nakshatra;
+      const actualNak = nakshatraName(res.nakshatra);
       const expectedNak = vector.expectedNakshatra || '';
-      const passNak = actualNak.toLowerCase() === expectedNak.toLowerCase();
+      const actualNakEnglish = ENGLISH_NAMES.nakshatras[res.nakshatra as Nakshatra];
+      const passNak = actualNakEnglish.toLowerCase() === expectedNak.toLowerCase();
       const passPada = res.pada === (vector.expectedPada || '');
       const pass = passNak && passPada;
 
@@ -136,36 +142,6 @@ export const EngineValidator: React.FC = () => {
     }, 200);
   };
 
-  const NAKSHATRA_KEY_TO_NAME: Record<string, string> = {
-    ASHWINI: 'Ashwini',
-    BHARANI: 'Bharani',
-    KRITTIKA: 'Krittika',
-    ROHINI: 'Rohini',
-    MRIGASHIRA: 'Mrigashira',
-    ARDRA: 'Ardra',
-    PUNARVASU: 'Punarvasu',
-    PUSHYA: 'Pushya',
-    ASHLESHA: 'Ashlesha',
-    MAGHA: 'Magha',
-    PURVA_PHALGUNI: 'Purva Phalguni',
-    UTTARA_PHALGUNI: 'Uttara Phalguni',
-    HASTA: 'Hasta',
-    CHITRA: 'Chitra',
-    SWATI: 'Swati',
-    VISHAKHA: 'Vishakha',
-    ANURADHA: 'Anuradha',
-    JYESHTHA: 'Jyeshtha',
-    MULA: 'Mula',
-    PURVA_ASHADHA: 'Purva Ashadha',
-    UTTARA_ASHADHA: 'Uttara Ashadha',
-    SHRAVANA: 'Shravana',
-    DHANISHTA: 'Dhanishta',
-    SHATABHISHA: 'Shatabhisha',
-    PURVA_BHADRAPADA: 'Purva Bhadrapada',
-    UTTARA_BHADRAPADA: 'Uttara Bhadrapada',
-    REVATI: 'Revati'
-  };
-
   return (
     <div className="space-y-6">
       {/* Banner & Trigger */}
@@ -253,12 +229,12 @@ export const EngineValidator: React.FC = () => {
                   {transitTest.pass ? (
                     <span className="inline-flex items-center space-x-1 text-ca-success font-bold bg-ca-success/10 px-3 py-1 rounded-full border border-ca-success/30">
                       <CheckCircle2 className="w-4 h-4" />
-                      <span>100% VERIFIED</span>
+                      <span>100% {t('verified')}</span>
                     </span>
                   ) : (
                     <span className="inline-flex items-center space-x-1 text-ca-danger font-bold bg-ca-danger/10 px-3 py-1 rounded-full border border-ca-danger/30">
                       <XCircle className="w-4 h-4" />
-                      <span>FAILED</span>
+                      <span>{t('failed')}</span>
                     </span>
                   )}
                 </div>
@@ -276,10 +252,10 @@ export const EngineValidator: React.FC = () => {
                 <div key={idx} className="bg-ca-bg p-3 rounded-lg border border-ca-border text-xs flex items-center justify-between">
                   <div>
                     <span className="font-bold text-ca-text">
-                      {PLANETS_METADATA[d.planet].englishName} in {d.sign} ({d.degree}°)
+                      {planetName(d.planet)} {t('in')} {signName(d.sign)} ({d.degree}°)
                     </span>
                     <span className="text-[11px] text-ca-text-muted block font-mono-code">
-                      {t('expected')} {d.expectedDignity}
+                      {t('expected')} {enumLabel(tEnum, 'dignityStatus', d.expectedDignity)}
                     </span>
                   </div>
                   {d.pass ? (
@@ -324,12 +300,12 @@ export const EngineValidator: React.FC = () => {
                         {item.pass ? (
                           <span className="inline-flex items-center space-x-1 text-ca-success font-bold">
                             <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span>PASS</span>
+                            <span>{t('pass')}</span>
                           </span>
                         ) : (
                           <span className="inline-flex items-center space-x-1 text-ca-danger font-bold">
                             <XCircle className="w-3.5 h-3.5" />
-                            <span>FAIL</span>
+                            <span>{t('fail')}</span>
                           </span>
                         )}
                       </td>

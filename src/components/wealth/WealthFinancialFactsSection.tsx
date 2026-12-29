@@ -21,7 +21,9 @@ const FinancialDatum: React.FC<{ item: WealthFinancialItemViewModel }> = ({ item
   const { t: tEnum } = useTranslation('enums');
   return <article className="rounded-xl border border-ca-border bg-ca-bg/50 p-4 space-y-2 light:bg-ca-surface ">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <h3 className="text-sm font-medium text-ca-text ">{item.label}</h3>
+      <h3 className="text-sm font-medium text-ca-text ">{item.concept
+        ? enumLabel(tEnum, 'wealthConcept', item.concept)
+        : item.label}</h3>
       <span className="rounded-md border border-ca-border px-2 py-1 text-[10px] text-ca-text-muted ">
         {item.availability === 'AVAILABLE'
           ? enumLabel(tEnum, 'wealthFinancialSourceClassification', item.sourceClassification)
@@ -31,7 +33,7 @@ const FinancialDatum: React.FC<{ item: WealthFinancialItemViewModel }> = ({ item
     <p className="text-base font-semibold text-ca-text ">{displayValue(item, t)}</p>
     {item.availability === 'AVAILABLE' && (
       <dl className="grid grid-cols-1 gap-1 text-xs text-ca-text-muted sm:grid-cols-2">
-        {item.period && <div><dt className="inline font-semibold text-ca-text-muted ">{t('financialFacts.period')}: </dt><dd className="inline">{item.period}</dd></div>}
+        {item.period && <div><dt className="inline font-semibold text-ca-text-muted ">{t('financialFacts.period')}: </dt><dd className="inline">{enumLabel(tEnum, 'wealthFinancialPeriod', item.period)}</dd></div>}
         {item.asOf && <div><dt className="inline font-semibold text-ca-text-muted ">{t('financialFacts.asOf')}: </dt><dd className="inline">{item.asOf}</dd></div>}
       </dl>
     )}

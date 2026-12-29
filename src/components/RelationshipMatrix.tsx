@@ -1,4 +1,5 @@
 import React from 'react';
+import { useAstrologyNames } from '../i18n/useAstrologyNames';
 import { Planet, Relationship } from '../types';
 import { PLANETS_METADATA } from '../data/astroData';
 import { calculateNaturalRelationship } from '../engine/astroEngine';
@@ -7,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 
 export const RelationshipMatrix: React.FC = () => {
   const { t } = useTranslation('astrology');
+  const { planetName } = useAstrologyNames();
   const classicalPlanets = [
     Planet.SUN,
     Planet.MOON,
@@ -62,7 +64,7 @@ export const RelationshipMatrix: React.FC = () => {
                   <th key={p} className="p-3">
                     <span className="block font-bold text-ca-text">{PLANETS_METADATA[p].code}</span>
                     <span className="text-[10px] text-ca-text-muted font-sans">
-                      {PLANETS_METADATA[p].englishName}
+                      {planetName(p)}
                     </span>
                   </th>
                 ))}
@@ -76,7 +78,7 @@ export const RelationshipMatrix: React.FC = () => {
                       {PLANETS_METADATA[p1].code}
                     </span>
                     <div>
-                      <span className="block">{PLANETS_METADATA[p1].englishName}</span>
+                      <span className="block">{planetName(p1)}</span>
                       <span className="text-[10px] text-ca-text-muted font-serif-astro font-normal">
                         {PLANETS_METADATA[p1].sanskritName}
                       </span>
