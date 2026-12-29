@@ -207,6 +207,7 @@ export function buildLifeAnalysisViewModel(
   );
   const careerDetail: LifeAnalysisCareerDetailViewModel = {
     ...(integratedInterpretation ? { integratedInterpretation } : {}),
+    ...(careerConclusionData?.planetaryQualifications ? { planetaryQualifications: careerConclusionData.planetaryQualifications } : {}),
     ...(careerConclusionData?.natalFoundation
       ? { natalFoundation: careerConclusionData.natalFoundation }
       : {}),

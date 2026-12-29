@@ -20,7 +20,7 @@ export function qualifyPlanetStrengthWithTrace(input: PlanetStrengthQualificatio
   const provenance: PlanetStrengthProvenance[] = [];
   const factors: PlanetStrengthFactor[] = [];
   const fact = horoscope.planetFacts?.[planet];
-  const factPath = `Horoscope.planetFacts[${planet}]`;
+  const factPath = `horoscope.planetFacts[${planet}]`;
   const factIdentity = !fact || fact.planet === planet;
   const matches = (identity: Planet | undefined) => identity === undefined || identity === planet;
   const validHouse = (house: unknown): house is number => typeof house === 'number' && Number.isInteger(house) && house >= 1 && house <= 12;
@@ -42,7 +42,7 @@ export function qualifyPlanetStrengthWithTrace(input: PlanetStrengthQualificatio
       : dignitySign === RAHU_DIGNITY_CONVENTION.debilitationSign ? DignityStatus.DEBILITATED : DignityStatus.NEUTRAL_SIGN)
   );
   const dignity = add('DIGNITY', factPath + '.dignity', fact?.dignity,
-    factIdentity && matches(fact?.dignity?.planet),
+    factIdentity && matches(fact?.dignity?.planet) && matches(fact?.position?.planet),
     !recordedDignity || (Object.values(DignityStatus).includes(recordedDignity.status) &&
       (recordedDignity.sign === undefined || recordedDignity.sign === dignitySign) &&
       (!fact?.sign || !fact.position?.sign || fact.sign === fact.position.sign) && rahuConventionValid));
@@ -90,7 +90,7 @@ export function qualifyPlanetStrengthWithTrace(input: PlanetStrengthQualificatio
     (aggregation.status !== ShadbalaAggregationStatus.COMPLETE ||
       (finite(aggregation.totalRupa) && finite(aggregation.totalShastiamsa) &&
        typeof aggregation.meetsMinimum === 'boolean' && !aggregation.missingComponents?.length)));
-  const shadbala = add('SHADBALA', `Horoscope.planetaryStrength.planets[${planet}]`, strength,
+  const shadbala = add('SHADBALA', `horoscope.planetaryStrength.planets[${planet}]`, strength,
     strengthIdentity, validStrength,
     strength?.shadbala?.status !== ShadbalaAggregationStatus.COMPLETE);
   const sign = fact?.sign ?? fact?.position?.sign;
@@ -107,16 +107,17 @@ export function qualifyPlanetStrengthWithTrace(input: PlanetStrengthQualificatio
   const validRows = rows.every(([key, row]) => row && validHouse(row.house) && String(row.house) === key && Object.values(Planet).includes(row.lord));
   const owned: PlanetLordship | undefined = horoscope.houseLordship?.planetLordships?.[planet];
   const lordship = owned !== undefined
-    ? add('LORDSHIP', `Horoscope.houseLordship.planetLordships[${planet}]`,
+    ? add('LORDSHIP', `horoscope.houseLordship.planetLordships[${planet}]`,
       Array.isArray(owned.ownedHouses) ? { houses: [...owned.ownedHouses].sort((a,b) => a-b) } : undefined,
       owned.planet === planet, Array.isArray(owned.ownedHouses) && owned.ownedHouses.every(validHouse) &&
       new Set(owned.ownedHouses).size === owned.ownedHouses.length)
-    : add('LORDSHIP', horoscope.bhavaFacts ? 'Horoscope.bhavaFacts' : 'Horoscope.bhavas',
+    : add('LORDSHIP', horoscope.bhavaFacts ? 'horoscope.bhavaFacts' : 'horoscope.bhavas',
     rows.length ? { houses: rows.filter(([, row]) => row?.lord === planet).map(([, row]) => row.house).sort((a,b) => a-b) } : undefined,
     true, validRows, rows.length !== 12);
   const careerRelevanceFactor = careerRelevance !== undefined
     ? add('CAREER_RELEVANCE', 'CareerPlanetaryRelevance', careerRelevance, careerRelevance.planet === planet)
     : { status: 'NOT_ASSESSED' } as const;
+  if (careerRelevance === undefined) factors.push({ kind: 'CAREER_RELEVANCE', status: 'NOT_ASSESSED', sourceIds: [], careerEffect: 'NOT_ASSESSED' });
   // Related-planet conditions are explicitly attributed to the dispositor; they never substitute for the subject's strength.
   const dispositorFact = signLord && placement.status === 'AVAILABLE' ? horoscope.planetFacts?.[signLord] : undefined;
   const dispositorDignity = dispositorFact?.dignity;
@@ -127,7 +128,7 @@ export function qualifyPlanetStrengthWithTrace(input: PlanetStrengthQualificatio
     ...(dispositorCondition ? { condition: dispositorCondition } : {}),
     ...(dispositorCombustion ? { combustion: dispositorCombustion } : {})
   } : undefined;
-  const dispositor = add('DISPOSITOR', `Horoscope.planetFacts[${signLord ?? 'UNRESOLVED'}]`, dispositorValue,
+  const dispositor = add('DISPOSITOR', `horoscope.planetFacts[${signLord ?? 'UNRESOLVED'}]`, dispositorValue,
     !dispositorFact || (dispositorFact.planet === signLord &&
       (!dispositorDignity?.planet || dispositorDignity.planet === signLord) &&
       (!dispositorFact.state?.planet || dispositorFact.state.planet === signLord) &&
@@ -136,16 +137,16 @@ export function qualifyPlanetStrengthWithTrace(input: PlanetStrengthQualificatio
     (!dispositorCondition || Object.values(PlanetStateCondition).includes(dispositorCondition)),
     !dispositorDignity || !dispositorCondition);
   const traceMatches = !trace || trace.planet === planet;
-  const env = trace?.environmentalInfluence;
+  const env = traceMatches ? trace?.environmentalInfluence : undefined;
   const aspectRows = env ? [...env.beneficAspectSources, ...env.maleficAspectSources, ...env.mixedAspectSources, ...env.unassessedAspectSources] : undefined;
-  const aspectStatus = trace?.evidenceAvailability.factors.aspectSources.status;
+  const aspectStatus = traceMatches ? trace?.evidenceAvailability.factors.aspectSources.status : undefined;
   const aspects = add('ASPECTS', `C6.planetaryInfluenceTrace[${planet}].environmentalInfluence.aspectSources`,
     aspectStatus === 'UNAVAILABLE' ? undefined : aspectRows, traceMatches &&
     (!aspectRows || aspectRows.every(row => row.targetPlanet === planet && Object.values(Planet).includes(row.sourcePlanet))),
     true, aspectStatus === 'PARTIAL');
-  const coLocationStatus = trace?.evidenceAvailability.factors.coLocationByHouseSign.status;
-  const relationshipStatus = trace?.evidenceAvailability.factors.relationships.status;
-  const conjunctionRows = trace?.structuralRelationships.relationshipEvidence.filter(row => row.relationship === 'CONJUNCTION');
+  const coLocationStatus = traceMatches ? trace?.evidenceAvailability.factors.coLocationByHouseSign.status : undefined;
+  const relationshipStatus = traceMatches ? trace?.evidenceAvailability.factors.relationships.status : undefined;
+  const conjunctionRows = traceMatches ? trace?.structuralRelationships.relationshipEvidence.filter(row => row.relationship === 'CONJUNCTION') : undefined;
   const conjunctions = add('CONJUNCTIONS', `C6.planetaryInfluenceTrace[${planet}].relationships`,
     env && conjunctionRows && (coLocationStatus !== 'UNAVAILABLE' || relationshipStatus !== 'UNAVAILABLE') ?
       { coLocatedPlanets: env.coLocatedPlanets, relationships: conjunctionRows } : undefined,

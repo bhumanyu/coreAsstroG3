@@ -1427,6 +1427,7 @@ function mapCareer(
       }
     },
     qualifications: mapQualifications(detail?.qualifications),
+    ...(detail?.planetaryQualifications ? { planetaryQualifications: detail.planetaryQualifications } : {}),
     ...(detail?.natalFoundation ? { natalFoundation: detail.natalFoundation } : {}),
     evidence: reconciled.evidence,
     synthesis: {

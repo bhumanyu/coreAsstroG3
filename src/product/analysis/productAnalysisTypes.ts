@@ -743,6 +743,8 @@ export interface CareerProductAnalysis {
   readonly narrativeProjection?: import('../../domain/career/careerFinalSynthesis/careerNarrativeProjection').CareerNarrativeProjection;
   readonly integratedInterpretation?: import('./careerIntegratedInterpretationViewModel').ProductCareerIntegratedInterpretation;
   /** Optional additive D1 condition projection; absent in older persisted analyses. */
+  /** FIX-11E: source-only planetary findings, never additional C11 evidence. */
+  readonly planetaryQualifications?: readonly import('../../domain/career/planetaryQualification/planetStrengthQualificationIntegration').PlanetaryQualificationProjection[];
   readonly natalFoundation?: import('../../domain/career/natalFoundation/careerNatalFoundationTypes').CareerNatalFoundation;
   readonly status?: ConclusionStatus | string;
   /** B01: Independent, evidence-traceable analytical axes; not a parallel final score. */

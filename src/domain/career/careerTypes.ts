@@ -214,6 +214,8 @@ export interface CareerConclusionData {
   /** P4-06: additive interpretation of the final canonical result. */
   readonly careerIntegratedInterpretation?: import('./careerInterpretation/careerInterpretationTypes').CareerIntegratedInterpretationResult;
   /** Additive D1 condition/evidence projection; does not alter canonical C11 synthesis. */
+  /** FIX-11E: source-only planetary findings, never additional C11 evidence. */
+  readonly planetaryQualifications?: readonly import('./planetaryQualification/planetStrengthQualificationIntegration').PlanetaryQualificationProjection[];
   readonly natalFoundation?: CareerNatalFoundation;
   readonly natalStatus: DomainStrength;
   readonly currentActivation: 'ACTIVE' | 'PARTIALLY_ACTIVE' | 'INACTIVE' | 'STRONG' | 'MODERATE' | 'LOW' | 'INSUFFICIENT_DATA' | 'UNKNOWN';

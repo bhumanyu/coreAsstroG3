@@ -202,6 +202,8 @@ export interface LifeAnalysisDomainSummaryViewModel {
 export interface LifeAnalysisCareerDetailViewModel {
   readonly careerNarrativeProjection?: import('../../domain/career/careerFinalSynthesis/careerNarrativeProjection').CareerNarrativeProjection;
   readonly integratedInterpretation?: import('../analysis/careerIntegratedInterpretationViewModel').ProductCareerIntegratedInterpretation;
+  /** FIX-11E: source-only planetary findings, never additional C11 evidence. */
+  readonly planetaryQualifications?: readonly import('../../domain/career/planetaryQualification/planetStrengthQualificationIntegration').PlanetaryQualificationProjection[];
   readonly natalFoundation?: import('../../domain/career/natalFoundation/careerNatalFoundationTypes').CareerNatalFoundation;
   readonly canonicalFinalSynthesis?: import('../../domain/career/careerFinalSynthesis/careerFinalSynthesisTypes').CareerFinalSynthesisResult;
   readonly canonicalExpressionAnalysis?: import('../../domain/career/careerExpression/careerExpressionTypes').CareerExpressionCanonicalResult;
