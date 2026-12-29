@@ -185,31 +185,64 @@ export function materializeExplanationContext(input: MaterializeExplanationConte
         detail: 'Producer assessment endpoint exists but was omitted by deterministic selection.' });
     }
   }
+  // Adapter RULE candidates are minted only from accepted producer evidence.
+  // Include non-canonical tasks; canonical aggregate rule IDs add diagnostics
+  // even when no accepted evidence produced a RULE candidate.
+  const acceptedRuleGroups = new Map<string, Set<string>>();
+  for (const [id, evidence] of adapted.sourceReferences) {
+    const ruleId = evidence.ruleId?.trim();
+    if (!ruleId) continue;
+    const ids = acceptedRuleGroups.get(ruleId) ?? new Set<string>();
+    ids.add(id);
+    acceptedRuleGroups.set(ruleId, ids);
+  }
   const canonicalRuleIds = canonicalConclusion?.sourceModule === 'C11'
     ? canonicalConclusion.canonicalRuleIds
     : canonicalConclusion?.sourceModule === 'CW-05' ? canonicalConclusion.ruleIds : [];
-  const inputRuleIds = new Set(context.evidence.map(item => item.ruleId));
-  for (const ruleId of [...new Set(canonicalRuleIds)].sort(compare)) {
-    if (rules.has(ruleId)) continue;
-    if (!inputRuleIds.has(ruleId)) {
-      diagnostics.push({ code: 'RULE_LINK_UNRESOLVED', ruleId,
-        detail: 'Canonical rule has no explicit rule-bearing evidence in the input context.' });
+  const allRuleIds = new Set([...acceptedRuleGroups.keys(), ...canonicalRuleIds]);
+  for (const ruleId of [...allRuleIds].sort(compare)) {
+    const relatedEvidenceIds = [...(acceptedRuleGroups.get(ruleId) ?? [])].sort(compare);
+    const producerRuleCandidates = adapted.candidates.filter(
+      c => c.kind === 'RULE' && c.provenance?.ruleId === ruleId,
+    );
+    const selectedRuleCandidates = producerRuleCandidates.filter(
+      c => selectedById.has(c.candidateId),
+    );
+    const selectedRuleEvidenceIds = new Set<string>();
+    for (const candidate of selectedRuleCandidates) {
+      for (const dependency of candidate.dependencies ?? []) {
+        if (dependency.dependencyKind === 'RULE_ASSOCIATED_FINDING') {
+          selectedRuleEvidenceIds.add(dependency.targetCandidateId);
+        }
+      }
+    }
+    if (producerRuleCandidates.length && selectedRuleCandidates.length === 0) {
+      diagnostics.push({ code: 'SELECTION_RULE_OMITTED', ruleId, relatedEvidenceIds,
+        detail: 'Accepted producer rule exists but all of its candidates were omitted by selection.' });
       continue;
     }
-    const relatedEvidenceIds = [...new Set(context.evidence.filter(e => e.ruleId === ruleId).map(e => e.id))].sort(compare);
+    const missingIds = relatedEvidenceIds.filter(id => !selectedRuleEvidenceIds.has(id));
+    if (missingIds.length) {
+      diagnostics.push({ code: 'RULE_EVIDENCE_NOT_SELECTED', ruleId,
+        relatedEvidenceIds: missingIds,
+        detail: 'Accepted producer rule evidence was not retained in the selected rule graph.' });
+      continue;
+    }
+    if (rules.has(ruleId)) continue;
+    const rawEvidenceIds = [...new Set(context.evidence.filter(e => e.ruleId?.trim() === ruleId).map(e => e.id))].sort(compare);
+    if (!rawEvidenceIds.length) {
+      diagnostics.push({ code: 'RULE_LINK_UNRESOLVED', ruleId,
+        detail: 'Canonical rule has no explicit rule-bearing evidence in the producer context.' });
+      continue;
+    }
     const reasons = new Set<ExplanationEvidenceExclusionReason>();
-    for (const id of relatedEvidenceIds) {
+    for (const id of rawEvidenceIds) {
       for (const reason of exclusions.get(id) ?? []) reasons.add(reason);
     }
-    const selectedRuleCandidates = adapted.candidates.filter(c => c.kind === 'RULE' && c.provenance?.ruleId === ruleId);
-    if (selectedRuleCandidates.length && selectedRuleCandidates.every(c => !selectedById.has(c.candidateId))) {
-      diagnostics.push({ code: 'SELECTION_RULE_OMITTED', ruleId, relatedEvidenceIds,
-        detail: 'Producer rule candidate exists but was omitted by deterministic selection.' });
-      continue;
-    }
-    diagnostics.push({ code: 'RULE_EVIDENCE_NOT_SELECTED', ruleId, relatedEvidenceIds,
+    diagnostics.push({ code: 'RULE_EVIDENCE_NOT_SELECTED', ruleId,
+      relatedEvidenceIds: rawEvidenceIds,
       ...(reasons.size ? { exclusionReasons: [...reasons].sort(compare) } : {}),
-      detail: 'Canonical rule has evidence in the producer context, but no selected rule candidate.' });
+      detail: 'Canonical aggregate rule references evidence not retained in the graph.' });
   }
   if (!canonicalConclusion) {
     const expected: Partial<Record<AiTask, string>> = {
