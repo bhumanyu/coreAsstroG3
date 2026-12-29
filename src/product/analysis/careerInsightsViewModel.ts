@@ -1,3 +1,4 @@
+import { careerEvidenceThemes } from './careerPresentation/careerEvidenceThemes';
 import type { ProductAnalysis } from './productAnalysisTypes';
 import type { CareerViewModel, CareerEvidenceViewModel } from './careerViewModel';
 import type {
@@ -705,4 +706,9 @@ export function selectCareerInsightsViewModel(
     eventTimelineState,
     suppressionDiagnostics: Object.freeze(suppressionDiagnostics)
   });
+}
+
+/** Display-only selector, deliberately outside the serialized Insights DTO. */
+export function selectCareerInsightEvidenceThemes(model: Pick<CareerInsightsViewModel, 'narrativeProjection'>) {
+  return model.narrativeProjection ? careerEvidenceThemes(model.narrativeProjection) : [];
 }

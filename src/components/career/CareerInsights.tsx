@@ -1,3 +1,8 @@
+import { careerPlanet } from '../../product/analysis/careerPresentation/careerTerminology';
+import { careerHierarchyPresentation } from '../../product/analysis/careerPresentation/careerHierarchyPresentation';
+import { careerCandidateLabels } from '../../product/analysis/careerPresentation/careerCandidateLabels';
+import { hasCareerStatusLabel } from '../../product/analysis/careerPresentation/careerStatusLabels';
+import { careerDateFormat } from '../../product/analysis/careerPresentation/careerDateFormat';
 import { CareerNarrativeSection, CareerNarrativeFactors } from './CareerNarrativeSection';
 import { CareerNatalPathwaySection } from './CareerNatalPathwaySection';
 import { groupCareerExpressionPresentation } from '../../product/analysis/careerExpressionPresentation';
@@ -5,8 +10,8 @@ import { groupProfessionCandidates } from '../../product/analysis/careerProfessi
 import React from 'react';
 import { CareerD10AnalyticalDetails } from './CareerD10AnalyticalDetails';
 import { useTranslation } from 'react-i18next';
-import { enumLabel, type EnumLabelFamily } from '../../i18n/enumLabels';
-import type { CareerInsightsViewModel, CareerInsightFactor, CareerInsightNarrative } from '../../product/analysis/careerInsightsViewModel';
+import { careerStatusLabel, type EnumLabelFamily } from '../../product/analysis/careerPresentation/careerStatusLabels';
+import { selectCareerInsightEvidenceThemes, type CareerInsightsViewModel, type CareerInsightFactor, type CareerInsightNarrative } from '../../product/analysis/careerInsightsViewModel';
 import { CareerNatalFoundationSection } from './CareerNatalFoundationSection';
 
 export interface CareerInsightsProps {
@@ -40,7 +45,7 @@ const Panel: React.FC<{ title: string; children: React.ReactNode }> = ({ title, 
   </section>
 );
 
-const FactorList: React.FC<{ items: readonly CareerInsightFactor[]; empty: string; partial: string; neutralSupport: string; neutralChallenge: string; neutralExplanation: string; unavailable: string; suppressedLimitation?: string }> = ({ items, empty, partial, neutralSupport, neutralChallenge, neutralExplanation, unavailable, suppressedLimitation }) => (
+const FactorList: React.FC<{ items: readonly CareerInsightFactor[]; empty: string; partial: string; neutralSupport: string; neutralChallenge: string; neutralExplanation: string; unavailable: string; suppressedLimitation?: string; showEmpty?: boolean }> = ({ items, empty, partial, neutralSupport, neutralChallenge, neutralExplanation, unavailable, suppressedLimitation, showEmpty = true }) => (
   <div className="space-y-3">
     {items.length ? <ul className="grid gap-3 sm:grid-cols-2">
       {items.map(({ evidence, eligibility, neutralCopy }) => <li key={evidence.id} className="rounded-xl border border-ca-border bg-ca-bg/50 p-4 space-y-2">
@@ -48,7 +53,7 @@ const FactorList: React.FC<{ items: readonly CareerInsightFactor[]; empty: strin
         <p className="text-sm leading-relaxed text-ca-text-muted">{neutralCopy ? neutralExplanation : evidence.explanation.localeAvailable ? evidence.explanation.text : unavailable}</p>
         {eligibility === 'PARTIAL' && <p className="text-xs text-ca-text-muted">{partial}</p>}
       </li>)}
-    </ul> : <p className="text-sm text-ca-text-muted">{empty}</p>}
+    </ul> : showEmpty ? <p className="text-sm text-ca-text-muted">{empty}</p> : null}
     {suppressedLimitation && <p className="text-xs text-ca-text-muted">{suppressedLimitation}</p>}
   </div>
 );
@@ -57,16 +62,10 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
   const { t, i18n } = useTranslation('career');
   const { t: te } = useTranslation('enums');
   const unavailable = t('insights.valueUnavailable');
+  const evidenceThemes = selectCareerInsightEvidenceThemes(model);
   const hierarchyAssessment = model.dasha.hierarchyAssessment;
-  const hierarchyReason = hierarchyAssessment
-    ? hierarchyAssessment.diagnosticCodes
-      ?.map(code => {
-        const key = `ui.dasha.hierarchyReasons.${code}`;
-        return i18n.exists(key, { ns: 'career' }) ? t(key) : undefined;
-      })
-      .filter((reason): reason is string => Boolean(reason))
-      .join(' · ') || hierarchyAssessment.rationale || hierarchyAssessment.statement
-    : undefined;
+  const hierarchyPresentation = careerHierarchyPresentation(t, hierarchyAssessment, model.dasha.periods);
+  const hierarchyReason = hierarchyPresentation.reason;
   // Narrative contract: producer text renders only when a locale-available
   // copy exists; otherwise the localized unavailable fallback is shown.
   const narrativeText = (narrative: CareerInsightNarrative): string =>
@@ -75,15 +74,14 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
   // neutral localized copy, never a raw enum token.
   const label = (family: EnumLabelFamily, value: string | null | undefined): string => {
     if (value === null || value === undefined || value === '') return unavailable;
-    const text = enumLabel(te, family, value);
+    const text = careerStatusLabel(te, family, value);
     return text === value ? unavailable : text;
   };
   // Optional enum rendering: returns undefined when the value has no verified
   // bilingual label, so callers can omit the field entirely.
   const knownLabel = (family: EnumLabelFamily, value: string | null | undefined): string | undefined => {
     if (value === null || value === undefined || value === '') return undefined;
-    const text = enumLabel(te, family, value);
-    return text === value ? undefined : text;
+    return hasCareerStatusLabel(family, value) ? careerStatusLabel(te, family, value) : undefined;
   };
   const statusCopy: Record<string, string> = {
     STRONGLY_SUPPORTED: t('insights.verdict.stronglySupported'),
@@ -165,9 +163,10 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
 
     {model.narrativeProjection && <CareerNarrativeSection projection={model.narrativeProjection} mode="INSIGHTS" />}
     <Panel title={t('insights.strengths.title')}>
-      {model.narrativeProjection && <CareerNarrativeFactors projection={model.narrativeProjection} direction="SUPPORT" empty={t('insights.strengths.empty')} />}
+      {model.narrativeProjection && <CareerNarrativeFactors projection={model.narrativeProjection} direction="SUPPORT" themes={evidenceThemes} empty={model.strengths.factors.length ? '' : t('insights.strengths.empty')} />}
       <FactorList
         items={model.strengths.factors}
+        showEmpty={!model.narrativeProjection}
         empty={t('insights.strengths.empty')}
         partial={t('insights.partialAssessment')}
         neutralSupport={t('insights.neutralSupportFinding')}
@@ -180,9 +179,10 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
     </Panel>
 
     <Panel title={t('insights.challenges.title')}>
-      {model.narrativeProjection && <CareerNarrativeFactors projection={model.narrativeProjection} direction="CHALLENGE" empty={t('insights.challenges.empty')} />}
+      {model.narrativeProjection && <CareerNarrativeFactors projection={model.narrativeProjection} direction="CHALLENGE" themes={evidenceThemes} empty={model.challenges.factors.length ? '' : t('insights.challenges.empty')} />}
       <FactorList
         items={model.challenges.factors}
+        showEmpty={!model.narrativeProjection}
         empty={t('insights.challenges.empty')}
         partial={t('insights.partialAssessment')}
         neutralSupport={t('insights.neutralSupportFinding')}
@@ -204,7 +204,7 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
           {model.expression.primaryStyle && <p className="text-sm text-ca-text-muted">{narrativeText(model.expression.primaryStyle)}</p>}
           {model.expression.leadershipPotential && <p className="text-sm text-ca-text-muted">{narrativeText(model.expression.leadershipPotential)}</p>}
           {model.expression.secondaryTraits.map((item, i) => <p key={i} className="text-sm text-ca-text-muted">{narrativeText(item)}</p>)}
-          {model.expression.candidates.length > 0 ? <ul className="list-disc pl-5 text-sm text-ca-text-muted">{groupCareerExpressionPresentation(model.expression.candidates).map(item => <li key={item.expressionType}>{label('professionExpressionType', item.expressionType)} — {item.qualificationCounts.map(({ status, occurrenceCount }) => `${t('insights.direction.qualification.' + status.toLowerCase())}${item.qualificationCounts.length > 1 ? ` (${occurrenceCount})` : ''}`).join(' · ')}</li>)}</ul> : <p className="text-sm text-ca-text-muted">{model.expression.status === 'EXECUTED_NO_CANDIDATES' ? t('insights.direction.expressionEmpty') : t('insights.direction.unavailable')}</p>}
+          {model.expression.candidates.length > 0 ? <ul className="list-disc pl-5 text-sm text-ca-text-muted">{groupCareerExpressionPresentation(model.expression.candidates).map(item => <li key={item.expressionType}>{label('professionExpressionType', item.expressionType)} — {item.qualificationCounts.map(({ status, occurrenceCount }) => `${careerCandidateLabels(te, t, status).label + ' — ' + careerCandidateLabels(te, t, status).explanation}${item.qualificationCounts.length > 1 ? ` (${occurrenceCount})` : ''}`).join(' · ')}</li>)}</ul> : <p className="text-sm text-ca-text-muted">{model.expression.status === 'EXECUTED_NO_CANDIDATES' ? t('insights.direction.expressionEmpty') : t('insights.direction.unavailable')}</p>}
           {expressionQualified.length > 0 && <p className="text-xs text-ca-text-muted">{t('insights.direction.qualifiedCount', { count: expressionQualified.length })}</p>}
         </div>
         <div className="space-y-2"><h3 className="text-sm font-semibold text-ca-text">{t('insights.direction.d10')}</h3>
@@ -263,16 +263,16 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
                   ? ` · ${label('activationEffect', hierarchyAssessment.overallEffect)}`
                   : ''}
               </p>
-              {hierarchyReason && <p className="text-xs text-ca-text-muted">{hierarchyReason}</p>}
+              <p className="text-xs text-ca-text-muted">{hierarchyPresentation.levels}</p>{hierarchyReason && <p className="text-xs text-ca-text-muted">{hierarchyReason}</p>}
             </div>
           )}
-          {periods.length > 0 && <div className="grid gap-2 sm:grid-cols-3">{periods.map((p, i) => <div key={p.level + String(i)} className="rounded-xl border border-ca-border p-3 space-y-1"><p className="text-xs font-semibold text-ca-text">{t('ui.dasha.levels.' + p.level)} · {p.planet ?? t('ui.dasha.unknownPlanet')}</p><p className="text-xs text-ca-text-muted">{p.start ?? '—'} – {p.end ?? '—'}</p><p className="text-xs text-ca-text-muted">{label('productDirection', p.direction)} · {label('activationEffect', String(p.effect))}</p><p className="text-xs text-ca-text-muted">{p.statement ? narrativeText(p.statement) : label('activationEffect', String(p.effect))}</p><p className="text-xs text-ca-text-muted">{p.conditionAssessment ? label('careerConditionAssessment', p.conditionAssessment) : t('insights.timing.conditionNotAssessed')}</p></div>)}</div>}
+          {periods.length > 0 && <div className="grid gap-2 sm:grid-cols-3">{periods.map((p, i) => <div key={p.level + String(i)} className="rounded-xl border border-ca-border p-3 space-y-1"><p className="text-xs font-semibold text-ca-text">{t('ui.dasha.levels.' + p.level)} · {p.planet ? careerPlanet(t, p.planet) : t('ui.dasha.unknownPlanet')}</p><p className="text-xs text-ca-text-muted">{careerDateFormat(p.start, i18n.language, 'UTC', '—')} – {careerDateFormat(p.end, i18n.language, 'UTC', '—')}</p><p className="text-xs text-ca-text-muted">{label('productDirection', p.direction)} · {label('activationEffect', String(p.effect))}</p><p className="text-xs text-ca-text-muted">{p.statement ? narrativeText(p.statement) : label('activationEffect', String(p.effect))}</p><p className="text-xs text-ca-text-muted">{p.conditionAssessment ? label('careerConditionAssessment', p.conditionAssessment) : t('insights.timing.conditionNotAssessed')}</p></div>)}</div>}
         </div>
         <div><h3 className="text-sm font-semibold text-ca-text">{t('insights.timing.indicative')}</h3>
-          {indicativeMessage ?? timingWindows.map((w, i) => <p key={i} className="text-sm text-ca-text-muted">{t('ui.dasha.levels.' + w.level)} · {w.planet ?? ''} · {w.dated && w.start && w.end ? `${w.start} – ${w.end}` : t('insights.timing.untimed')} · {label('productDirection', w.direction)}{w.effect ? ` · ${label('activationEffect', w.effect)}` : ''}</p>)}
+          {indicativeMessage ?? timingWindows.map((w, i) => <p key={i} className="text-sm text-ca-text-muted">{t('ui.dasha.levels.' + w.level)} · {w.planet ? careerPlanet(t, w.planet) : ''} · {w.dated && w.start && w.end ? `${careerDateFormat(w.start, i18n.language)} – ${careerDateFormat(w.end, i18n.language)}` : t('insights.timing.untimed')} · {label('productDirection', w.direction)}{w.effect ? ` · ${label('activationEffect', w.effect)}` : ''}</p>)}
         </div>
         <div><h3 className="text-sm font-semibold text-ca-text">{t('insights.timing.events')}</h3>
-          {eventsMessage ?? eventWindows.map((w, i) => <p key={i} className="text-sm text-ca-text-muted">{label('careerGenericWindowType', w.genericType)} · {label('careerWindowTimingType', w.timing.type)}{w.timing.type === 'DASHA_PERIOD_WINDOW' && w.timing.start && w.timing.end ? ` · ${w.timing.start} – ${w.timing.end}` : ''}</p>)}
+          {eventsMessage ?? eventWindows.map((w, i) => <p key={i} className="text-sm text-ca-text-muted">{label('careerGenericWindowType', w.genericType)} · {label('careerWindowTimingType', w.timing.type)}{w.timing.type === 'DASHA_PERIOD_WINDOW' && w.timing.start && w.timing.end ? ` · ${careerDateFormat(w.timing.start, i18n.language)} – ${careerDateFormat(w.timing.end, i18n.language)}` : ''}</p>)}
           {eventTimeline?.status === 'PARTIAL' && eventWindows.length > 0 && <p className="text-xs text-ca-text-muted">{t('ui.timeline.partialWindows')}</p>}
           {eventTimeline?.reasonCodes.map(code => <p key={code} className="text-xs text-ca-text-muted">{t('ui.timeline.reasons.' + code)}</p>)}
         </div>

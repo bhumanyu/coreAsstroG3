@@ -2,7 +2,7 @@ import React from 'react';
 import type { CareerPromiseViewModel } from '../../product/analysis/careerViewModel';
 import { Briefcase, Award, CheckCircle2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { enumLabel, enumLabelWithFallback } from '../../i18n/enumLabels';
+import { careerStatusLabel, careerStatusLabelWithFallback } from '../../product/analysis/careerPresentation/careerStatusLabels';
 
 export interface CareerPromiseSectionProps {
   readonly promise: CareerPromiseViewModel;
@@ -11,8 +11,8 @@ export interface CareerPromiseSectionProps {
 export const CareerPromiseSection: React.FC<CareerPromiseSectionProps> = ({ promise }) => {
   const { t } = useTranslation('career');
   const { t: tEnum } = useTranslation('enums');
-  const formattedStrength = enumLabelWithFallback(tEnum, 'promiseStrength', 'productDirection', promise.strength);
-  const formattedConfidence = enumLabel(tEnum, 'productConfidence', promise.confidence);
+  const formattedStrength = careerStatusLabelWithFallback(tEnum, 'promiseStrength', 'productDirection', promise.strength);
+  const formattedConfidence = careerStatusLabel(tEnum, 'productConfidence', promise.confidence);
 
   return (
     <div className="bg-ca-surface/70 border border-ca-border rounded-2xl p-6 space-y-4">

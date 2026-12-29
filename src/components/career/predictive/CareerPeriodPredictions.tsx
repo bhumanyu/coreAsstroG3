@@ -1,6 +1,10 @@
+import { careerDateFormat } from '../../../product/analysis/careerPresentation/careerDateFormat';
+import { careerHierarchyPresentation } from '../../../product/analysis/careerPresentation/careerHierarchyPresentation';
+import { careerPlanet } from '../../../product/analysis/careerPresentation/careerTerminology';
+import type { CareerDashaViewModel } from '../../../product/analysis/careerViewModel';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { enumLabel } from '../../../i18n/enumLabels';
+import { careerStatusLabel } from '../../../product/analysis/careerPresentation/careerStatusLabels';
 import type { CareerPredictiveReportViewModel, CareerPredictivePeriod } from '../../../product/analysis/careerPredictiveReportViewModel';
 import type { CareerExperienceDisplayMode } from '../../../product/analysis/careerExperienceViewModel';
 
@@ -64,11 +68,13 @@ function intersectsDefaultHorizon(period: CareerPredictivePeriod, asOf: string):
 export const CareerPeriodPredictions: React.FC<{
   periods: CareerPredictiveReportViewModel['periods'];
   asOf: string;
+  hierarchyAssessment?: CareerDashaViewModel['hierarchyAssessment'];
   displayMode?: CareerExperienceDisplayMode;
-}> = ({ periods, asOf, displayMode = 'FINDINGS' }) => {
-  const { t } = useTranslation('career');
+}> = ({ periods, asOf, hierarchyAssessment, displayMode = 'FINDINGS' }) => {
+  const { t, i18n } = useTranslation('career');
   const { t: tEnum } = useTranslation('enums');
   const technical = displayMode === 'TECHNICAL';
+  const hierarchyPresentation = careerHierarchyPresentation(t, hierarchyAssessment, periods.items.filter(item => item.isCurrent));
   const [showAll, setShowAll] = useState(false);
   const visible = useMemo(
     () => showAll ? periods.items : periods.items.filter(item => intersectsDefaultHorizon(item, asOf)),
@@ -93,17 +99,19 @@ export const CareerPeriodPredictions: React.FC<{
       </div>
       <div className="rounded-xl border border-ca-border/70 bg-ca-bg/40 p-3 space-y-1">
         <p className="text-xs font-semibold text-ca-text">
-          {t('ui.predictiveReport.periods.hierarchyAssessment')}: {t(
+          {t('ui.predictiveReport.periods.hierarchyAssessment')}: {hierarchyAssessment ? careerStatusLabel(tEnum, 'dashaHierarchyResolutionStatus', hierarchyAssessment.resolutionStatus) : t(
             `ui.predictiveReport.periods.hierarchyStatus.${hierarchyStatusKey(periods.hierarchyStatus)}`,
             { status: periods.hierarchyStatus }
           )}
         </p>
-        {periods.hierarchyStatus === 'UNKNOWN' && periods.items.length > 0 && (
+        {hierarchyAssessment && <p className="text-xs text-ca-text-muted">{hierarchyPresentation.levels}</p>}
+        {hierarchyAssessment && hierarchyAssessment.resolutionStatus !== 'RESOLVED' && <p className="text-xs text-ca-text-muted">{hierarchyPresentation.reason || t('ui.predictiveReport.periods.unresolvedHierarchy')}</p>}
+        {!hierarchyAssessment && periods.hierarchyStatus === 'UNKNOWN' && periods.items.length > 0 && (
           <p className="text-xs text-ca-text-muted">{t('ui.predictiveReport.periods.unresolvedHierarchy')}</p>
         )}
         {periods.status !== 'AVAILABLE' && (
           <p className="text-xs text-ca-text-muted">
-            {t('ui.predictiveReport.periods.availability')}: {enumLabel(tEnum, 'productAvailability', periods.status)}. {t('ui.predictiveReport.periods.missingIsNotNegative')}
+            {t('ui.predictiveReport.periods.availability')}: {careerStatusLabel(tEnum, 'productAvailability', periods.status)}. {t('ui.predictiveReport.periods.missingIsNotNegative')}
           </p>
         )}
       </div>
@@ -114,20 +122,20 @@ export const CareerPeriodPredictions: React.FC<{
           {visible.map(period => (
             <article key={period.id} data-current={period.isCurrent ? 'true' : 'false'} className={`rounded-xl border p-4 space-y-2 ${period.isCurrent ? 'border-ca-primary bg-ca-primary/5' : 'border-ca-border bg-ca-bg/40'}`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-semibold text-ca-text">{t(`ui.dasha.levels.${period.level}`)} · {period.planet ?? t('ui.predictiveReport.periods.planetUnavailable')}</h3>
+                <h3 className="font-semibold text-ca-text">{t(`ui.dasha.levels.${period.level}`)} · {period.planet ? careerPlanet(t, period.planet) : t('ui.predictiveReport.periods.planetUnavailable')}</h3>
                 <div className="flex gap-2 text-[11px]">
                   {period.isCurrent && <span className="rounded-full bg-ca-primary/15 px-2 py-1 text-ca-primary">{t('ui.predictiveReport.periods.current')}</span>}
                   <span className="rounded-full border border-ca-border px-2 py-1 text-ca-text-muted">{directionCopy(t, period.direction)}</span>
                 </div>
               </div>
-              {(period.start || period.end) && <p className="text-xs text-ca-text-muted">{period.start ?? t('ui.predictiveReport.periods.startUnavailable')} – {period.end ?? t('ui.predictiveReport.periods.endUnavailable')}</p>}
+              {(period.start || period.end) && <p className="text-xs text-ca-text-muted">{careerDateFormat(period.start, i18n.language, 'UTC', t('ui.predictiveReport.periods.startUnavailable'))} – {careerDateFormat(period.end, i18n.language, 'UTC', t('ui.predictiveReport.periods.endUnavailable'))}</p>}
               <p className="text-sm text-ca-text">{t(`ui.predictiveReport.periods.activation.${period.activation}`)}</p>
               <p className="text-xs text-ca-text-muted">{roleCopy(t, period.role)}</p>
               {period.statement && <p className="text-sm text-ca-text-muted">{period.statement}</p>}
               {technical && <details open className="text-[11px] text-ca-text-muted">
                 <summary className="cursor-pointer">{t('ui.predictiveReport.periods.technicalDetail')}</summary>
                 <p className="mt-2">{t('ui.predictiveReport.periods.periodReference')}: {period.id}</p>
-                <p className="mt-2">{t('ui.predictiveReport.periods.effect')}: {enumLabel(tEnum, 'activationEffect', period.effect)} · {t('ui.predictiveReport.periods.directionLabel')}: {enumLabel(tEnum, 'productDirection', period.direction)} · {t('ui.predictiveReport.periods.roleLabel')}: {enumLabel(tEnum, 'productEvidenceRole', period.role)}</p>
+                <p className="mt-2">{t('ui.predictiveReport.periods.effect')}: {careerStatusLabel(tEnum, 'activationEffect', period.effect)} · {t('ui.predictiveReport.periods.directionLabel')}: {careerStatusLabel(tEnum, 'productDirection', period.direction)} · {t('ui.predictiveReport.periods.roleLabel')}: {careerStatusLabel(tEnum, 'productEvidenceRole', period.role)}</p>
                 <p>{t('ui.predictiveReport.periods.evidenceReferences')}: {period.evidenceIds.join(', ') || t('ui.axes.none')}</p>
                 <p>{period.provenance.sourceLayer} · {period.provenance.productAnalysisPath}</p>
               </details>}
@@ -142,9 +150,9 @@ export const CareerPeriodPredictions: React.FC<{
           <div className="grid gap-3 md:grid-cols-2">
             {undated.map(period => (
               <article key={period.id} className="rounded-xl border border-ca-border bg-ca-bg/40 p-4">
-                <p className="font-semibold text-ca-text">{t(`ui.dasha.levels.${period.level}`)} · {period.planet ?? t('ui.predictiveReport.periods.planetUnavailable')}</p>
+                <p className="font-semibold text-ca-text">{t(`ui.dasha.levels.${period.level}`)} · {period.planet ? careerPlanet(t, period.planet) : t('ui.predictiveReport.periods.planetUnavailable')}</p>
                 <p className="text-sm text-ca-text-muted">{t(`ui.predictiveReport.periods.activation.${period.activation}`)}</p>
-                <p className="text-xs text-ca-text-muted">{t('ui.predictiveReport.periods.effect')}: {enumLabel(tEnum, 'activationEffect', period.effect)} · {t('ui.predictiveReport.periods.directionLabel')}: {enumLabel(tEnum, 'productDirection', period.direction)}</p>
+                <p className="text-xs text-ca-text-muted">{t('ui.predictiveReport.periods.effect')}: {careerStatusLabel(tEnum, 'activationEffect', period.effect)} · {t('ui.predictiveReport.periods.directionLabel')}: {careerStatusLabel(tEnum, 'productDirection', period.direction)}</p>
                 {technical && <p className="text-[11px] text-ca-text-muted">{period.id} · {period.provenance.sourceLayer} · {period.provenance.productAnalysisPath}</p>}
               </article>
             ))}

@@ -1,9 +1,10 @@
 import { groupCareerExpressionPresentation } from '../../product/analysis/careerExpressionPresentation';
+import { careerCandidateLabels } from '../../product/analysis/careerPresentation/careerCandidateLabels';
 import React from 'react';
 import type { CareerExpressionViewModel } from '../../product/analysis/careerViewModel';
 import { Target, Compass, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { enumLabel } from '../../i18n/enumLabels';
+import { careerStatusLabel } from '../../product/analysis/careerPresentation/careerStatusLabels';
 
 export interface CareerExpressionSectionProps {
   readonly expression: CareerExpressionViewModel;
@@ -148,8 +149,9 @@ export const CareerExpressionSection: React.FC<CareerExpressionSectionProps> = (
           <ul className="space-y-2">
             {groupCareerExpressionPresentation(expression.candidates).map(candidate => (
               <li key={candidate.expressionType} className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="text-ca-text">{enumLabel(tEnum, 'professionExpressionType', candidate.expressionType)}</span>
-                <span className="text-ca-text-muted">{candidate.qualificationCounts.map(({ status, occurrenceCount }) => `${enumLabel(tEnum, 'careerExpressionQualification', status)}${candidate.qualificationCounts.length > 1 ? ` (${occurrenceCount})` : ''}`).join(' · ')}</span>
+                <span className="text-ca-text">{careerStatusLabel(tEnum, 'professionExpressionType', candidate.expressionType)}</span>
+                <span className="text-ca-text-muted">{candidate.qualificationCounts.map(({ status, occurrenceCount }) => `${careerCandidateLabels(tEnum, t, status).label}${candidate.qualificationCounts.length > 1 ? ` (${occurrenceCount})` : ''}`).join(' · ')}</span>
+              <p className="w-full text-xs text-ca-text-muted">{candidate.qualificationCounts.map(({ status }) => careerCandidateLabels(tEnum, t, status).explanation).join(' ')}</p>
               </li>
             ))}
           </ul>

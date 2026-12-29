@@ -1,6 +1,9 @@
+import { careerDateFormat } from '../../../product/analysis/careerPresentation/careerDateFormat';
+import { groupProfessionCandidates } from '../../../product/analysis/careerProfessionPresentation';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { enumLabel } from '../../../i18n/enumLabels';
+import { careerStatusLabel } from '../../../product/analysis/careerPresentation/careerStatusLabels';
+import type { CareerDashaViewModel } from '../../../product/analysis/careerViewModel';
 import type { CareerPredictiveReportViewModel } from '../../../product/analysis/careerPredictiveReportViewModel';
 import { CareerOutlookSummary } from './CareerOutlookSummary';
 import { CareerPeriodPredictions } from './CareerPeriodPredictions';
@@ -24,9 +27,10 @@ function professionStatusCopy(
 export const CareerPredictiveReport: React.FC<{
   report: CareerPredictiveReportViewModel;
   showOutlookSummary?: boolean;
+  hierarchyAssessment?: CareerDashaViewModel['hierarchyAssessment'];
   displayMode?: CareerExperienceDisplayMode;
-}> = ({ report, showOutlookSummary = true, displayMode = 'FINDINGS' }) => {
-  const { t } = useTranslation('career');
+}> = ({ report, hierarchyAssessment, showOutlookSummary = true, displayMode = 'FINDINGS' }) => {
+  const { t, i18n } = useTranslation('career');
   const { t: tEnum } = useTranslation('enums');
   const noPathwayCandidates = report.development.pathwayVerdict === 'NO_MODE_CANDIDATE';
   const technical = displayMode === 'TECHNICAL';
@@ -40,7 +44,7 @@ export const CareerPredictiveReport: React.FC<{
         <header className="space-y-1">
           <p className="text-xs uppercase tracking-[0.18em] text-ca-primary">{t('ui.predictiveReport.eyebrow')}</p>
           <h2 className="text-2xl font-bold text-ca-text">{t('ui.predictiveReport.title')}</h2>
-          <p className="text-sm text-ca-text-muted">{t('ui.predictiveReport.asOf', { asOf: report.asOf })}</p>
+          <p className="text-sm text-ca-text-muted">{t('ui.predictiveReport.asOf', { asOf: careerDateFormat(report.asOf, i18n.language) })}</p>
         </header>
         <section aria-labelledby="career-predictive-technical-title" className="rounded-2xl border border-ca-border bg-ca-surface p-5 space-y-4">
           <h3 id="career-predictive-technical-title" className="text-lg font-semibold text-ca-text">{t('ui.predictiveReport.technicalTitle')}</h3>
@@ -59,7 +63,7 @@ export const CareerPredictiveReport: React.FC<{
               <ul className="mt-1 space-y-1">
                 {report.development.professionFamilies.map(candidate => (
                   <li key={candidate.candidateId}>
-                    {candidate.family} · {t('ui.outcomes.candidateReference')}: {candidate.candidateId} · {t('ui.predictiveReport.rule')}: {candidate.ruleId} · {provenance(candidate.provenance)}
+                    {careerStatusLabel(tEnum, 'professionFamily', candidate.family)} · {t('ui.outcomes.candidateReference')}: {candidate.candidateId} · {t('ui.predictiveReport.rule')}: {candidate.ruleId} · {provenance(candidate.provenance)}
                   </li>
                 ))}
               </ul>
@@ -67,7 +71,7 @@ export const CareerPredictiveReport: React.FC<{
             {report.development.pathwayProvenance && (
               <div>
                 <dt className="font-semibold text-ca-text">{t('ui.predictiveReport.pathwayVerdict')}</dt>
-                <dd>{report.development.pathwayVerdict} · {provenance(report.development.pathwayProvenance)}</dd>
+                <dd>{careerStatusLabel(tEnum, 'careerPathwayVerdict', report.development.pathwayVerdict)} · {provenance(report.development.pathwayProvenance)}</dd>
               </div>
             )}
             <div>
@@ -123,7 +127,7 @@ export const CareerPredictiveReport: React.FC<{
       <header className="space-y-1">
         <p className="text-xs uppercase tracking-[0.18em] text-ca-primary">{t('ui.predictiveReport.eyebrow')}</p>
         <h2 className="text-2xl font-bold text-ca-text">{t('ui.predictiveReport.title')}</h2>
-        <p className="text-sm text-ca-text-muted">{t('ui.predictiveReport.asOf', { asOf: report.asOf })}</p>
+        <p className="text-sm text-ca-text-muted">{t('ui.predictiveReport.asOf', { asOf: careerDateFormat(report.asOf, i18n.language) })}</p>
       </header>
 
       {showOutlookSummary && (
@@ -138,10 +142,10 @@ export const CareerPredictiveReport: React.FC<{
 
         {report.development.professionFamilies.length > 0 ? (
           <ul className="space-y-2">
-            {report.development.professionFamilies.map(candidate => (
-              <li key={candidate.candidateId} className="rounded-lg border border-ca-border/70 p-3">
-                <p className="font-medium text-ca-text">{candidate.family}</p>
-                <p className="text-xs text-ca-text-muted">{t('ui.predictiveReport.qualification')}: {enumLabel(tEnum, 'careerOutcomeD10Qualification', candidate.d10Status)}</p>
+            {groupProfessionCandidates(report.development.professionFamilies).map(group => (
+              <li key={group.key} className="rounded-lg border border-ca-border/70 p-3">
+                <p className="font-medium text-ca-text">{careerStatusLabel(tEnum, 'professionFamily', group.family)}</p>
+                <p className="text-xs text-ca-text-muted">{t('ui.predictiveReport.qualification')}: {[...new Set(group.members.map(candidate => candidate.d10Status))].sort().map(status => careerStatusLabel(tEnum, 'careerOutcomeD10Qualification', status)).join(' · ')}</p>
               </li>
             ))}
           </ul>
@@ -160,14 +164,14 @@ export const CareerPredictiveReport: React.FC<{
               </p>
             ) : (
               <p className="text-sm text-ca-text-muted">
-                {t('ui.predictiveReport.pathwayStatus')}: {enumLabel(tEnum, 'careerPathwayStatus', report.development.pathwayStatus)}. {report.development.pathwayStatement ?? t('ui.predictiveReport.pathwayStatementFallback')}
+                {t('ui.predictiveReport.pathwayStatus')}: {careerStatusLabel(tEnum, 'careerPathwayStatus', report.development.pathwayStatus)}. {report.development.pathwayStatement ?? t('ui.predictiveReport.pathwayStatementFallback')}
               </p>
             )}
           </div>
         )}
       </section>
 
-      <CareerPeriodPredictions periods={report.periods} asOf={report.asOf} displayMode={displayMode} />
+      <CareerPeriodPredictions hierarchyAssessment={hierarchyAssessment} periods={report.periods} asOf={report.asOf} displayMode={displayMode} />
       <CareerEventTimelineNarrative events={report.events} displayMode={displayMode} />
       <CareerUncertaintySection factors={report.factors} limitations={report.limitations} displayMode={displayMode} />
       <details className="rounded-xl border border-ca-border/70 p-3 text-xs text-ca-text-muted">

@@ -1,10 +1,12 @@
+import { CareerCopyReferenceButton } from './CareerTraceReferences';
+import { careerFallback } from '../../product/analysis/careerPresentation/careerFallback';
 import { groupProfessionCandidates } from '../../product/analysis/careerProfessionPresentation';
 import React from 'react';
 import type { CareerProfessionViewModel } from '../../product/analysis/careerViewModel';
 import { getMissingInputLabel } from '../../product/analysis/careerQualificationPresentation';
 import type { CareerProfessionStatus } from '../../product/analysis/careerQualificationPresentation';
 import { useTranslation } from 'react-i18next';
-import { enumLabel } from '../../i18n/enumLabels';
+import { careerStatusLabel } from '../../product/analysis/careerPresentation/careerStatusLabels';
 import { selectPatternQualificationReasons, type PatternQualificationReason } from './patternQualificationReasons';
 import type { CareerExperienceDisplayMode } from '../../product/analysis/careerExperienceViewModel';
 
@@ -159,12 +161,12 @@ export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSecti
         {t('ui.profession.title')}
       </h2>
       <span className="rounded-md border border-ca-border bg-ca-surface-raised/60 px-2 py-1 text-xs text-ca-text-muted">
-        {enumLabel(tEnum, 'professionStatus', profession.status)}
+        {careerStatusLabel(tEnum, 'professionStatus', profession.status)}
       </span>
     </div>
     <p className="text-xs leading-relaxed text-ca-text-muted">{statusExplanation}</p>
     {!technical && profession.diagnostics.includes('PROFESSION_SECTOR_MAPPING_WITHHELD') && (
-      <p className="text-xs text-ca-text-muted">{enumLabel(tEnum, 'professionDiagnostic', 'PROFESSION_SECTOR_MAPPING_WITHHELD')}</p>
+      <p className="text-xs text-ca-text-muted">{careerStatusLabel(tEnum, 'professionDiagnostic', 'PROFESSION_SECTOR_MAPPING_WITHHELD')}</p>
     )}
     {technical && hasCompleteCoverage && hasValidStageCounts && stageCounts.inputExpressions === 0 && coverage && (
       <p className="text-[11px] leading-relaxed text-ca-text-muted">
@@ -190,7 +192,7 @@ export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSecti
             const reasons = selectPatternQualificationReasons(pattern);
             const decisiveReasons = reasons.filter(reason => reason.role === 'DECISIVE');
             const contributingReasons = reasons.filter(reason => reason.role === 'CONTRIBUTING');
-            const classificationLabel = tEnum(`careerPatternClassification.${pattern.classification}`);
+            const classificationLabel = careerFallback(tEnum, 'enums', `careerPatternClassification.${pattern.classification}`);
             const normalizedClassification = classificationLabel.trim().toLowerCase();
             const normalizedName = pattern.name.trim().toLowerCase();
             const patternHeading = normalizedClassification === normalizedName || !normalizedName
@@ -204,7 +206,7 @@ export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSecti
               }
               if (reason.category === 'FULLY_ASSESSED_WEAK_PARTICIPANT') {
                 const planet = reason.detail
-                  ? tEnum(`careerPatternParticipantPlanet.${reason.detail}`)
+                  ? careerFallback(tEnum, 'enums', `careerPatternParticipantPlanet.${reason.detail}`)
                   : t('ui.profession.unknownParticipant');
                 if (reason.condition) {
                   return t('ui.profession.patternFullyAssessedWeakParticipant', {
@@ -229,7 +231,7 @@ export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSecti
                   {patternHeading}
                 </h4>
                 <span className="rounded-md border border-ca-border bg-ca-surface-raised/60 px-2 py-1 text-[11px] text-ca-text-muted">
-                  {tEnum(`careerPatternQualificationStatus.${pattern.status}`)}
+                  {careerFallback(tEnum, 'enums', `careerPatternQualificationStatus.${pattern.status}`)}
                 </span>
               </div>
               {decisiveReasons.length > 0 && (
@@ -263,7 +265,7 @@ export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSecti
                   {pattern.decisionBlockingReasons.map((reason, index) => (
                     <li key={`${reason.kind}-${index}`}>
                       {t('ui.profession.patternBlockingReasonTechnicalLine', {
-                        kind: tEnum(`careerPatternBlockingReasonKind.${reason.kind}`),
+                        kind: careerFallback(tEnum, 'enums', `careerPatternBlockingReasonKind.${reason.kind}`),
                         reason: reason.reason
                       })}
                     </li>
@@ -274,7 +276,7 @@ export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSecti
                 <p className="text-xs text-ca-text-muted">
                   {t('ui.profession.patternDeferredDimensions', {
                     dimensions: pattern.deferredDimensions
-                      .map(dimension => tEnum(`careerPatternDeferredDimension.${dimension}`))
+                      .map(dimension => careerFallback(tEnum, 'enums', `careerPatternDeferredDimension.${dimension}`))
                       .join(', ')
                   })}
                 </p>
@@ -288,30 +290,30 @@ export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSecti
                     const factors = [
                       participant.combustion
                         ? t('ui.profession.patternParticipantCombustion', {
-                            value: tEnum(`careerPatternCombustion.${participant.combustion}`)
+                            value: careerFallback(tEnum, 'enums', `careerPatternCombustion.${participant.combustion}`)
                           })
                         : undefined,
                       participant.affliction
                         ? t('ui.profession.patternParticipantAffliction', {
-                            value: tEnum(`careerPatternAffliction.${participant.affliction}`)
+                            value: careerFallback(tEnum, 'enums', `careerPatternAffliction.${participant.affliction}`)
                           })
                         : undefined,
                       participant.dignity
                         ? t('ui.profession.patternParticipantDignity', {
-                            value: tEnum(`careerPatternDignity.${participant.dignity}`)
+                            value: careerFallback(tEnum, 'enums', `careerPatternDignity.${participant.dignity}`)
                           })
                         : undefined,
                       participant.positiveFactorLabels.length > 0
                         ? t('ui.profession.patternParticipantPositiveFactors', {
                             factors: participant.positiveFactorLabels
-                              .map(factor => tEnum(`careerPatternFactor.${factor}`))
+                              .map(factor => careerFallback(tEnum, 'enums', `careerPatternFactor.${factor}`))
                               .join(', ')
                           })
                         : undefined,
                       participant.negativeFactorLabels.length > 0
                         ? t('ui.profession.patternParticipantNegativeFactors', {
                             factors: participant.negativeFactorLabels
-                              .map(factor => tEnum(`careerPatternFactor.${factor}`))
+                              .map(factor => careerFallback(tEnum, 'enums', `careerPatternFactor.${factor}`))
                               .join(', ')
                           })
                         : undefined
@@ -319,11 +321,11 @@ export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSecti
                     return (
                       <li key={`${pattern.patternId}-participant-${index}`}>
                         {t('ui.profession.patternParticipantEvidenceLine', {
-                          planet: tEnum(`careerPatternParticipantPlanet.${participant.planet}`),
-                          relevance: tEnum(`careerPatternRelevance.${participant.relevance}`),
-                          condition: tEnum(`careerPatternCondition.${participant.condition}`),
+                          planet: careerFallback(tEnum, 'enums', `careerPatternParticipantPlanet.${participant.planet}`),
+                          relevance: careerFallback(tEnum, 'enums', `careerPatternRelevance.${participant.relevance}`),
+                          condition: careerFallback(tEnum, 'enums', `careerPatternCondition.${participant.condition}`),
                           assessment: participant.conditionAssessment
-                            ? tEnum(`careerPatternConditionAssessment.${participant.conditionAssessment}`)
+                            ? careerFallback(tEnum, 'enums', `careerPatternConditionAssessment.${participant.conditionAssessment}`)
                             : t('ui.profession.patternAssessmentUnavailable'),
                           factors: factors.length > 0
                             ? factors.join('; ')
@@ -370,14 +372,14 @@ export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSecti
     {technical && profession.diagnostics.length > 0 && (
       <ul aria-label={t('ui.profession.analysisDiagnostics')} className="list-disc space-y-1 pl-5 text-xs text-ca-text-muted">
         {profession.diagnostics.map((diagnostic) => (
-          <li key={diagnostic}>{enumLabel(tEnum, 'professionDiagnostic', diagnostic)}</li>
+          <li key={diagnostic}>{careerStatusLabel(tEnum, 'professionDiagnostic', diagnostic)}</li>
         ))}
       </ul>
     )}
     <div className="space-y-2 pt-3">
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-xs font-semibold text-ca-text-muted">{t('ui.profession.ranking')}</h3>
-        <span className="text-[11px] text-ca-text-muted">{enumLabel(tEnum, 'productAvailability', profession.ranking.status)}</span>
+        <span className="text-[11px] text-ca-text-muted">{careerStatusLabel(tEnum, 'productAvailability', profession.ranking.status)}</span>
       </div>
       <p className="text-xs leading-relaxed text-ca-text-muted">
         {t('ui.profession.rankingDescription')}
@@ -389,7 +391,7 @@ export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSecti
         <ul aria-label={t('ui.profession.rankingDiagnostics')} className="list-disc space-y-1 pl-5 text-xs text-ca-text-muted">
           {profession.ranking.diagnostics.map((diagnostic) => (
             <li key={diagnostic} title={diagnostic}>
-              {enumLabel(tEnum, 'professionDiagnostic', diagnostic)}
+              {careerStatusLabel(tEnum, 'professionDiagnostic', diagnostic)}
             </li>
           ))}
         </ul>
@@ -397,33 +399,33 @@ export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSecti
       {profession.ranking.rankedCandidates.length > 0 ? (
         <ol aria-label={t('ui.profession.rankingAria')} className="space-y-2">
           {profession.ranking.rankedCandidates.map((candidate) => {
-            const domain = enumLabel(tEnum, 'professionDomain', candidate.domain);
-            const family = enumLabel(tEnum, 'professionFamily', candidate.family);
+            const domain = careerStatusLabel(tEnum, 'professionDomain', candidate.domain);
+            const family = careerStatusLabel(tEnum, 'professionFamily', candidate.family);
             return (
                 <li key={candidate.candidateId} className="rounded-lg border border-ca-border bg-ca-bg/40 p-3 space-y-2">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h4 className="text-sm font-medium text-ca-text">
                       #{candidate.rank} · {domain} / {family}
                     </h4>
-                    <span className="text-xs text-ca-text-muted">{enumLabel(tEnum, 'professionCandidateStatus', candidate.d10Status)}</span>
+                    <span className="text-xs text-ca-text-muted">{careerStatusLabel(tEnum, 'professionCandidateStatus', candidate.d10Status)}</span>
                   </div>
                   <p className="text-xs text-ca-text-muted">{candidate.alternativeExplanation}</p>
                   {technical && <details open className="border-t border-ca-border pt-2 text-[11px] text-ca-text-muted">
                     <summary className="cursor-pointer">{t('ui.profession.rankingTrace')}</summary>
-                    <p className="mt-2">{t('ui.profession.scorePoints', { points: candidate.score })} · {t('ui.profession.confidence', { confidence: enumLabel(tEnum, 'productConfidence', candidate.confidence) })}</p>
+                    <p className="mt-2">{t('ui.profession.scorePoints', { points: candidate.score })} · {t('ui.profession.confidence', { confidence: careerStatusLabel(tEnum, 'productConfidence', candidate.confidence) })}</p>
                     {candidate.scoreContributions.length > 0 && (
                       <ul aria-label={t('ui.profession.contributionsAria', { domain, family })} className="space-y-1">
                         {candidate.scoreContributions.map((contribution) => (
                           <li key={`${contribution.referenceType}:${contribution.referenceId}`}>
-                            {enumLabel(tEnum, 'professionReferenceType', contribution.referenceType)} · {contribution.referenceId} · {t(contribution.points > 0 ? 'ui.profession.pointsPositive' : 'ui.profession.points', { points: contribution.points })} — {contribution.explanation}
+                            {careerStatusLabel(tEnum, 'professionReferenceType', contribution.referenceType)} · {contribution.referenceId} · {t(contribution.points > 0 ? 'ui.profession.pointsPositive' : 'ui.profession.points', { points: contribution.points })} — {contribution.explanation}
                           </li>
                         ))}
                       </ul>
                     )}
                   </details>}
                   <dl className="grid gap-1 text-xs text-ca-text-muted sm:grid-cols-2">
-                    <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.profession.d10')}: </dt><dd className="inline">{enumLabel(tEnum, 'professionCandidateStatus', candidate.d10Status)} ({enumLabel(tEnum, 'productDirection', candidate.d10Direction)})</dd></div>
-                    {technical && <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.profession.evidenceCoverage')}: </dt><dd className="inline">{enumLabel(tEnum, 'careerAxisCoverage', candidate.evidenceCoverage.status)} · {t('ui.profession.occurrences', { count: candidate.evidenceCoverage.occurrenceCount })} · {t('ui.profession.roots', { count: candidate.evidenceCoverage.rootIdentityCount })}</dd></div>}
+                    <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.profession.d10')}: </dt><dd className="inline">{careerStatusLabel(tEnum, 'professionCandidateStatus', candidate.d10Status)} ({careerStatusLabel(tEnum, 'productDirection', candidate.d10Direction)})</dd></div>
+                    {technical && <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.profession.evidenceCoverage')}: </dt><dd className="inline">{careerStatusLabel(tEnum, 'careerAxisCoverage', candidate.evidenceCoverage.status)} · {t('ui.profession.occurrences', { count: candidate.evidenceCoverage.occurrenceCount })} · {t('ui.profession.roots', { count: candidate.evidenceCoverage.rootIdentityCount })}</dd></div>}
                   </dl>
                   {candidate.reasons.length > 0 && (
                     <ul aria-label={t('ui.profession.reasonsAria', { domain, family })} className="list-disc space-y-1 pl-5 text-xs text-ca-text-muted">
@@ -464,8 +466,8 @@ export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSecti
       ) : (
         <ul aria-label={t('ui.profession.candidatesAria')} className="space-y-3">
           {groupProfessionCandidates(profession.candidates).map(group => {
-            const domain = enumLabel(tEnum, 'professionDomain', group.domain ?? '');
-            const family = enumLabel(tEnum, 'professionFamily', group.family);
+            const domain = careerStatusLabel(tEnum, 'professionDomain', group.domain ?? '');
+            const family = careerStatusLabel(tEnum, 'professionFamily', group.family);
             return (
               <li
               key={group.key}
@@ -475,29 +477,29 @@ export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSecti
                 {domain} · {family}
               </h4>
               {group.members.map(candidate => <div key={candidate.candidateId} className="space-y-2">
-              <p className="text-xs text-ca-text-muted">{t('ui.profession.basis')}: {enumLabel(tEnum, 'professionBasis', candidate.basis)} · {t('ui.profession.d10Status')}: {enumLabel(tEnum, 'professionCandidateStatus', candidate.d10Status)}</p>
+              <p className="text-xs text-ca-text-muted">{t('ui.profession.basis')}: {careerStatusLabel(tEnum, 'professionBasis', candidate.basis)} · {t('ui.profession.d10Status')}: {careerStatusLabel(tEnum, 'professionCandidateStatus', candidate.d10Status)}</p>
               {candidate.rankingAssessment && <p className="text-xs text-ca-text-muted">{t(candidate.rankingAssessment.promoted ? 'ui.profession.candidatePromoted' : candidate.rankingAssessment.eligible ? 'ui.profession.candidateEligibleNotPromoted' : 'ui.profession.candidateIneligible')}</p>}
-              {candidate.rankingAssessment?.reasons.filter(reason => !profession.ranking.diagnostics.includes(reason)).map(reason => <p key={reason} className="text-xs text-ca-text-muted">{enumLabel(tEnum, 'professionDiagnostic', reason)}</p>)}
-              {technical ? <details open className="text-[11px] text-ca-text-muted">
+              {candidate.rankingAssessment?.reasons.filter(reason => !profession.ranking.diagnostics.includes(reason)).map(reason => <p key={reason} className="text-xs text-ca-text-muted">{careerStatusLabel(tEnum, 'professionDiagnostic', reason)}</p>)}
+              {technical ? <details className="text-[11px] text-ca-text-muted break-all">
                 <summary className="cursor-pointer">{t('ui.profession.candidateDetail')}</summary>
                 <dl className="mt-2 grid gap-1 sm:grid-cols-2">
-                  {candidate.rankingAssessment && <div><dt className="inline font-semibold">{t('ui.profession.candidateReference')}: </dt><dd className="inline">{candidate.candidateId}</dd></div>}
+                  {candidate.rankingAssessment && <div><dt className="inline font-semibold">{t('ui.profession.candidateReference')}: </dt><dd className="inline break-all">{candidate.candidateId} <CareerCopyReferenceButton id={candidate.candidateId} /></dd></div>}
                   <div><dt className="inline font-semibold">{t('ui.profession.patternRefs')}: </dt><dd className="inline">{candidate.patternIds.join(', ') || t('ui.axes.none')}</dd></div>
-                  <div><dt className="inline font-semibold">{t('ui.profession.expressions')}: </dt><dd className="inline">{candidate.expressionTypes.map((value) => enumLabel(tEnum, 'professionExpressionType', value)).join(', ') || t('ui.axes.none')}</dd></div>
-                  <div><dt className="inline font-semibold">{t('ui.profession.mechanismTypes')}: </dt><dd className="inline">{candidate.mechanismTypes.map((value) => enumLabel(tEnum, 'professionMechanismType', value)).join(', ') || t('ui.axes.none')}</dd></div>
+                  <div><dt className="inline font-semibold">{t('ui.profession.expressions')}: </dt><dd className="inline">{candidate.expressionTypes.map((value) => careerStatusLabel(tEnum, 'professionExpressionType', value)).join(', ') || t('ui.axes.none')}</dd></div>
+                  <div><dt className="inline font-semibold">{t('ui.profession.mechanismTypes')}: </dt><dd className="inline">{candidate.mechanismTypes.map((value) => careerStatusLabel(tEnum, 'professionMechanismType', value)).join(', ') || t('ui.axes.none')}</dd></div>
                 </dl>
-              </details> : <p className="text-xs text-ca-text-muted">{t('ui.profession.expressions')}: {candidate.expressionTypes.map(value => enumLabel(tEnum, 'professionExpressionType', value)).join(', ') || t('ui.axes.none')} · {t('ui.profession.mechanismTypes')}: {candidate.mechanismTypes.map(value => enumLabel(tEnum, 'professionMechanismType', value)).join(', ') || t('ui.axes.none')}</p>}
+              </details> : <p className="text-xs text-ca-text-muted">{t('ui.profession.expressions')}: {candidate.expressionTypes.map(value => careerStatusLabel(tEnum, 'professionExpressionType', value)).join(', ') || t('ui.axes.none')} · {t('ui.profession.mechanismTypes')}: {candidate.mechanismTypes.map(value => careerStatusLabel(tEnum, 'professionMechanismType', value)).join(', ') || t('ui.axes.none')}</p>}
               {candidate.evidence.length > 0 && (
                 <ul aria-label={t('ui.profession.evidenceForAria', { domain, family })} className="space-y-2">
                   {candidate.evidence.map((evidence) => (
                     <li key={evidence.evidenceId} className="border-t border-ca-border pt-2 text-xs text-ca-text-muted">
                       <p>{evidence.statement}</p>
                       {technical && <dl className="mt-1 grid gap-1 sm:grid-cols-2">
-                        <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.profession.evidenceId')}: </dt><dd className="inline">{evidence.evidenceId}</dd></div>
-                        <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.profession.ruleId')}: </dt><dd className="inline">{evidence.ruleId}</dd></div>
-                        <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.profession.sourceIds')}: </dt><dd className="inline">{evidence.sourceIds.join(', ') || t('ui.axes.none')}</dd></div>
+                        <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.profession.evidenceId')}: </dt><dd className="inline break-all">{evidence.evidenceId} <CareerCopyReferenceButton id={evidence.evidenceId} /></dd></div>
+                        <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.profession.ruleId')}: </dt><dd className="inline break-all">{evidence.ruleId} <CareerCopyReferenceButton id={evidence.ruleId} /></dd></div>
+                        <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.profession.sourceIds')}: </dt><dd className="inline break-all">{evidence.sourceIds.length ? evidence.sourceIds.map(id => <span key={id} className="block">{id} <CareerCopyReferenceButton id={id} /></span>) : t('ui.axes.none')}</dd></div>
                         {evidence.linkage && (
-                          <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.profession.linkage')}: </dt><dd className="inline">{enumLabel(tEnum, 'professionEvidenceLinkage', evidence.linkage)}</dd></div>
+                          <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.profession.linkage')}: </dt><dd className="inline">{careerStatusLabel(tEnum, 'professionEvidenceLinkage', evidence.linkage)}</dd></div>
                         )}
                         {evidence.unresolvedMechanismIds && evidence.unresolvedMechanismIds.length > 0 && (
                           <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.profession.unresolvedMechanisms')}: </dt><dd className="inline">{evidence.unresolvedMechanismIds.join(', ')}</dd></div>

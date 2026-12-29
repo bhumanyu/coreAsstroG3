@@ -170,7 +170,7 @@ export const CareerTechnicalEvidenceExplorer: React.FC<CareerTechnicalEvidenceEx
           type="button"
           onClick={() => void copyValue(value, copyKey)}
           aria-label={t('ui.evidence.explorer.copyButtonLabel', { id: value })}
-          className="inline-flex shrink-0 items-center gap-1 rounded border border-ca-border/80 px-1.5 py-0.5 text-[10px] font-medium text-ca-text-muted hover:text-ca-text hover:bg-ca-surface-raised/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ca-primary"
+          className="print-hidden inline-flex shrink-0 items-center gap-1 rounded border border-ca-border/80 px-1.5 py-0.5 text-[10px] font-medium text-ca-text-muted hover:text-ca-text hover:bg-ca-surface-raised/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ca-primary"
         >
           {copiedId === copyKey
             ? <Check className="w-3 h-3" aria-hidden="true" />
@@ -200,8 +200,9 @@ export const CareerTechnicalEvidenceExplorer: React.FC<CareerTechnicalEvidenceEx
       >
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <span className="rounded border border-ca-border/80 bg-ca-surface-raised/60 px-1.5 py-0.5 font-mono-code text-[10px] font-semibold text-ca-text-muted">
-            {stageLabel(itemStage)}
+            <span>{stageLabel(itemStage)}</span>
           </span>
+          <span className="text-[11px] text-ca-text-muted">{t('presentation.scope', { scope: item.sourceLabel || copy.unknownEvidenceSourceLabel })}</span>
           {conflicted ? (
             <span className="flex flex-col items-start gap-0.5">
               <span className="text-[9px] font-medium uppercase tracking-wide text-amber-300/90">
@@ -256,7 +257,7 @@ export const CareerTechnicalEvidenceExplorer: React.FC<CareerTechnicalEvidenceEx
             </dl>
           </div>
         )}
-        <dl className="space-y-1">
+        <details className="min-w-0"><summary className="cursor-pointer focus-visible:outline focus-visible:outline-2">{t('presentation.trace')}</summary><dl className="space-y-1 pt-2">
           {renderIdRow(t('ui.evidence.evidenceIdLabel'), item.technical.id || item.id, `${item.id}-evidence-id`)}
           {occurrenceIds.map((occurrenceId, index) =>
             renderIdRow(
@@ -271,7 +272,7 @@ export const CareerTechnicalEvidenceExplorer: React.FC<CareerTechnicalEvidenceEx
               (item.technical.ruleId ?? item.ruleId) as string,
               `${item.id}-rule-id`
             )}
-        </dl>
+        </dl></details>
       </article>
     );
   };

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { enumLabel } from '../../../i18n/enumLabels';
+import { careerStatusLabel } from '../../../product/analysis/careerPresentation/careerStatusLabels';
 import type { CareerPredictiveReportViewModel } from '../../../product/analysis/careerPredictiveReportViewModel';
 import type { CareerExperienceDisplayMode } from '../../../product/analysis/careerExperienceViewModel';
 
@@ -29,7 +29,7 @@ export const CareerUncertaintySection: React.FC<{
                   <p className="text-sm leading-relaxed text-ca-text">{item.statement}</p>
                   {technical && <details open className="mt-2 text-xs text-ca-text-muted">
                     <summary className="cursor-pointer">{t('ui.predictiveReport.uncertainty.technicalTrace')}</summary>
-                    <p className="mt-2">{enumLabel(tEnum, 'productDirection', item.direction)} · {enumLabel(tEnum, 'productEvidenceRole', item.role)} · {t('ui.predictiveReport.uncertainty.source')}: {item.source}</p>
+                    <p className="mt-2">{careerStatusLabel(tEnum, 'productDirection', item.direction)} · {careerStatusLabel(tEnum, 'productEvidenceRole', item.role)} · {t('ui.predictiveReport.uncertainty.source')}: {item.source}</p>
                     <p>{item.provenance.sourceLayer} · {item.provenance.productAnalysisPath}</p>
                     <p>{t('ui.predictiveReport.uncertainty.occurrence')}: {item.id}{item.ruleId ? ` · ${t('ui.predictiveReport.uncertainty.rule')}: ${item.ruleId}` : ''}</p>
                   </details>}
@@ -48,7 +48,7 @@ export const CareerUncertaintySection: React.FC<{
                   <p className="text-sm leading-relaxed text-ca-text">{item.statement}</p>
                   {technical && <details open className="mt-2 text-xs text-ca-text-muted">
                     <summary className="cursor-pointer">{t('ui.predictiveReport.uncertainty.technicalTrace')}</summary>
-                    <p className="mt-2">{enumLabel(tEnum, 'productDirection', item.direction)} · {enumLabel(tEnum, 'productEvidenceRole', item.role)} · {t('ui.predictiveReport.uncertainty.source')}: {item.source}</p>
+                    <p className="mt-2">{careerStatusLabel(tEnum, 'productDirection', item.direction)} · {careerStatusLabel(tEnum, 'productEvidenceRole', item.role)} · {t('ui.predictiveReport.uncertainty.source')}: {item.source}</p>
                     <p>{item.provenance.sourceLayer} · {item.provenance.productAnalysisPath}</p>
                     <p>{t('ui.predictiveReport.uncertainty.occurrence')}: {item.id}{item.ruleId ? ` · ${t('ui.predictiveReport.uncertainty.rule')}: ${item.ruleId}` : ''}</p>
                   </details>}

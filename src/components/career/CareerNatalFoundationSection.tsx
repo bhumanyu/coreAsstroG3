@@ -1,3 +1,4 @@
+import { careerFallback } from '../../product/analysis/careerPresentation/careerFallback';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CareerNatalFoundation } from '../../domain/career/natalFoundation/careerNatalFoundationTypes';
@@ -26,7 +27,7 @@ export const CareerNatalFoundationSection: React.FC<CareerNatalFoundationSection
     incompleteSourceAssessmentCount: summary?.incompleteSourceAssessmentCount ?? 0
   };
   const combustionNames = summary?.knownCombustionPlanets
-    .map(planet => tEnum(`careerPatternParticipantPlanet.${planet}`))
+    .map(planet => careerFallback(tEnum, 'enums', `careerPatternParticipantPlanet.${planet}`))
     .join(', ') ?? '';
 
   return (
@@ -35,7 +36,7 @@ export const CareerNatalFoundationSection: React.FC<CareerNatalFoundationSection
         <h2 className="text-base font-semibold text-ca-text">{t('ui.natalFoundation.title')}</h2>
         <p className="text-xs text-ca-text-muted">
           {t('ui.natalFoundation.coverage', {
-            status: tEnum(`careerNatalFoundationCoverage.${coverage.status}`),
+            status: careerFallback(tEnum, 'enums', `careerNatalFoundationCoverage.${coverage.status}`),
             assessed: coverage.assessedDimensionCount,
             required: coverage.requiredAssessmentCount,
             planets: coverage.applicablePlanetCount,
@@ -64,7 +65,7 @@ export const CareerNatalFoundationSection: React.FC<CareerNatalFoundationSection
       {technical && displayPlanets.map(planet => (
         <article key={planet.planet} className="rounded-xl border border-ca-border/70 bg-ca-bg/40 p-3 space-y-2">
           <h3 className="text-sm font-semibold text-ca-text">
-            {tEnum(`careerPatternParticipantPlanet.${planet.planet}`)} · {tEnum(`careerNatalFoundationValue.${planet.relevance}`)}
+            {careerFallback(tEnum, 'enums', `careerPatternParticipantPlanet.${planet.planet}`)} · {careerFallback(tEnum, 'enums', `careerNatalFoundationValue.${planet.relevance}`)}
           </h3>
           <ul className="space-y-2">
             {planet.assessments.map((assessment, index) => {
@@ -74,21 +75,21 @@ export const CareerNatalFoundationSection: React.FC<CareerNatalFoundationSection
                   <p>
                     {t(`ui.natalFoundation.dimension.${assessment.dimension}`)}: {' '}
                     {assessment.value
-                      ? tEnum(`careerNatalFoundationValue.${assessment.value}`)
+                      ? careerFallback(tEnum, 'enums', `careerNatalFoundationValue.${assessment.value}`)
                       : t(`ui.natalFoundation.state.${assessment.state}`)}
                     {' · '}{t(`ui.natalFoundation.state.${assessment.state}`)}
                     {' · '}{t(`ui.natalFoundation.effect.${assessment.effect}`)}
                     {assessment.sourceCoverage === 'PARTIAL'
-                      ? ` · ${tEnum(`careerNatalFoundationSourceCoverage.${assessment.sourceCoverage}`)}`
+                      ? ` · ${careerFallback(tEnum, 'enums', `careerNatalFoundationSourceCoverage.${assessment.sourceCoverage}`)}`
                       : ''}
                   </p>
                   {reconciliation && (
                     <p>
                       {t('ui.natalFoundation.reconciliation', {
-                        detected: tEnum(`careerNatalFoundationValue.${reconciliation.detected}`),
-                        relevant: tEnum(`careerNatalFoundationValue.${reconciliation.conditionRelevance}`),
-                        eligible: tEnum(`careerNatalFoundationValue.${reconciliation.eligible}`),
-                        applied: tEnum(`careerNatalFoundationValue.${reconciliation.applied}`)
+                        detected: careerFallback(tEnum, 'enums', `careerNatalFoundationValue.${reconciliation.detected}`),
+                        relevant: careerFallback(tEnum, 'enums', `careerNatalFoundationValue.${reconciliation.conditionRelevance}`),
+                        eligible: careerFallback(tEnum, 'enums', `careerNatalFoundationValue.${reconciliation.eligible}`),
+                        applied: careerFallback(tEnum, 'enums', `careerNatalFoundationValue.${reconciliation.applied}`)
                       })}
                     </p>
                   )}
@@ -98,7 +99,7 @@ export const CareerNatalFoundationSection: React.FC<CareerNatalFoundationSection
                   )}
                   {assessment.reportedValue !== undefined && (
                     <p>{t('ui.natalFoundation.reportedValue', {
-                      value: tEnum(`careerNatalFoundationValue.${assessment.reportedValue}`)
+                      value: careerFallback(tEnum, 'enums', `careerNatalFoundationValue.${assessment.reportedValue}`)
                     })}</p>
                   )}
                   {assessment.correlationIdentityKeys.length > 0 && (
@@ -123,7 +124,7 @@ export const CareerNatalFoundationSection: React.FC<CareerNatalFoundationSection
                         role: relationship.lordshipRole
                       })
                     : t('ui.natalFoundation.relationshipSourceStatus', {
-                        status: tEnum(`careerNatalFoundationSourceStatus.${relationship.sourceStatus}`)
+                        status: careerFallback(tEnum, 'enums', `careerNatalFoundationSourceStatus.${relationship.sourceStatus}`)
                       })}
                   {relationship.sourceOccurrenceId
                     ? ` · ${t('ui.natalFoundation.occurrence', { id: relationship.sourceOccurrenceId })}`
@@ -138,8 +139,8 @@ export const CareerNatalFoundationSection: React.FC<CareerNatalFoundationSection
                   <li key={occurrence.occurrenceId} className="space-y-1">
                     <p>
                       {t('ui.natalFoundation.occurrence', { id: occurrence.occurrenceId })}
-                      {' · '}{tEnum(`careerNatalFoundationValue.${occurrence.role}`)}
-                      {' · '}{tEnum(`productDirection.${occurrence.direction}`)}
+                      {' · '}{careerFallback(tEnum, 'enums', `careerNatalFoundationValue.${occurrence.role}`)}
+                      {' · '}{careerFallback(tEnum, 'enums', `productDirection.${occurrence.direction}`)}
                     </p>
                     <p>{occurrence.statement}</p>
                   {occurrence.correlationIdentityKeys.length > 0
@@ -173,7 +174,7 @@ export const CareerNatalFoundationSection: React.FC<CareerNatalFoundationSection
                         ])].join(', ')
                       })}
                       {' · '}{occurrence.layer}
-                      {' · '}{tEnum(`productDirection.${occurrence.direction}`)}
+                      {' · '}{careerFallback(tEnum, 'enums', `productDirection.${occurrence.direction}`)}
                     </p>
                     <p>{occurrence.statement}</p>
                   </li>
@@ -187,7 +188,7 @@ export const CareerNatalFoundationSection: React.FC<CareerNatalFoundationSection
         <ul className="text-xs text-ca-text-muted space-y-1">
           {foundation.themes.map(theme => (
             <li key={`${theme.kind}-${theme.supportingOccurrenceIds.join(',')}-${theme.challengingOccurrenceIds.join(',')}-${theme.contextualOccurrenceIds.join(',')}`}>
-              {tEnum(`careerNatalFoundationTheme.${theme.kind}`)}
+              {careerFallback(tEnum, 'enums', `careerNatalFoundationTheme.${theme.kind}`)}
               {' · '}{t('ui.natalFoundation.occurrence', {
                 id: [
                   ...theme.supportingOccurrenceIds,
