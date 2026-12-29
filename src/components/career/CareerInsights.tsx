@@ -235,7 +235,7 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
         </div>
         {model.natalPathways && <CareerNatalPathwaySection assessment={model.natalPathways} compact />}
         <div className="space-y-2"><h3 className="text-sm font-semibold text-ca-text">{t('insights.direction.pathways')}</h3>
-          {model.natalPathways && <p className="text-xs text-ca-text-muted">{t('ui.natalPathways.b05Title')} · {t('ui.natalPathways.b05Boundary')}</p>
+          {model.natalPathways && <p className="text-xs text-ca-text-muted">{t('ui.natalPathways.b05Title')} · {t('ui.natalPathways.b05Boundary')}</p>}
           {pathways ? <>
             <p className="text-sm text-ca-text-muted">{pathways.verdict === 'NO_MODE_CANDIDATE' ? t('insights.direction.pathwayInconclusive') : label('careerPathwayVerdict', pathways.verdict)}</p>
             {pathways.statement && <p className="text-sm text-ca-text-muted">{narrativeText(pathways.statement)}</p>}
