@@ -84,6 +84,11 @@ export interface ExplanationSelectionAdapterResult {
   readonly diagnostics: readonly ExplanationSelectionAdapterDiagnostic[];
 }
 
+/** Injective tuple encoding: neither endpoint may consume the other's separator. */
+export function relationshipCandidateId(evidenceId: string, targetId: string): string {
+  return `relationship:${encodeURIComponent(evidenceId)}:${encodeURIComponent(targetId)}`;
+}
+
 const compare = (a: string, b: string): number => a < b ? -1 : a > b ? 1 : 0;
 
 function canonicalSource(task: AiTask, context: AiContext): string | undefined {
@@ -374,7 +379,7 @@ function graphCandidates(
       dependencyKind: 'RELATIONSHIP_ENDPOINT',
     });
     candidates.push({
-      candidateId: `relationship:${item.id}:${target.candidateId}`,
+      candidateId: relationshipCandidateId(item.id, target.candidateId),
       kind: 'RELATIONSHIP',
       owner,
       taskRelevance: 'UNKNOWN',
