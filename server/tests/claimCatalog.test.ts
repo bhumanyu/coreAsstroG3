@@ -1,0 +1,255 @@
+import { describe, expect, it } from 'vitest';
+import type { ExplanationContext, ExplanationFinding, ExplanationRelationship } from '../../src/ai/types/explanationContextTypes';
+import type { Ai02Claim, Ai02ClaimSubmission } from '../../src/ai/validation/ai02ClaimTypes';
+import { relationshipTargetId } from '../../src/ai/validation/validateAi02Claims';
+import { buildClaimCatalog } from '../src/ai/claimCatalog';
+
+const evidence = (id: string, ruleId = 'RULE-1', statement = 'Synthetic evidence'): ExplanationFinding => ({
+  id: `finding:evidence:${id}`, kind: 'EVIDENCE', owner: 'CAREER',
+  evidence: {
+    id, source: 'CAREER', ruleId, effect: 'SUPPORT', strength: 'STRONG',
+    priority: 'PRIMARY', statement,
+  },
+});
+const assessment = (id = 'finding:assessment:CAREER:domain'): ExplanationFinding => ({
+  id: id as `finding:assessment:${string}`, kind: 'ASSESSMENT',
+  owner: 'CAREER', assessmentStatus: 'EVALUATED', statement: 'Synthetic assessment',
+});
+const edge = (source = 'finding:evidence:E1', target = 'finding:assessment:CAREER:domain'): ExplanationRelationship => ({
+  sourceFindingId: source as `finding:evidence:${string}`,
+  targetFindingId: target as `finding:assessment:${string}`,
+  type: 'SUPPORTS', evidenceId: source.slice('finding:evidence:'.length),
+});
+const graph = (overrides: Partial<ExplanationContext> = {}): ExplanationContext => ({
+  schemaVersion: 'AI-01-v1', task: 'CAREER_ANALYSIS',
+  ruleVersion: 'synthetic-rule', interpretationPolicyVersion: 'synthetic-policy',
+  canonicalConclusion: { sourceModule: 'C11', finalStatus: 'SUPPORTED', statement: 'Synthetic canonical' },
+  findings: [assessment(), evidence('E1')],
+  relationships: [edge()],
+  rules: [{ ruleId: 'RULE-1', findingIds: ['finding:evidence:E1'] }],
+  constraints: {
+    authoritative: true, allowProviderAddedFindings: false,
+    allowProviderAddedRelationships: false, allowPredictionsOrRecommendations: false,
+  }, diagnostics: [], ...overrides,
+} as ExplanationContext);
+const parsed = (input: string) => JSON.parse(input) as { task: string; choices: { id: string; kind: Ai02Claim['kind']; text: string }[] };
+const submission = (...claims: { kind: Ai02Claim['kind']; targetId: string }[]): Ai02ClaimSubmission => ({
+  schemaVersion: 'AI-02-v1',
+  claims: claims.map((c, i) => ({ ...c, claimId: 'provider-controlled-' + i } as Ai02Claim)),
+});
+const findAlias = (input: string, kind: Ai02Claim['kind'], text?: string): string => {
+  const choices = parsed(input).choices.filter(c => c.kind === kind && (!text || c.text.includes(text)));
+  expect(choices.length).toBeGreaterThan(0);
+  return choices[0].id;
+};
+
+describe('DES-02C3 typed catalog admission and translation', () => {
+  it('constructs canonical, assessment, evidence, relationship and rule choices', () => {
+    const result = buildClaimCatalog(graph());
+    expect(result.completeness).toBe('COMPLETE');
+    expect(result.omissions).toEqual([]);
+    expect(result.omitted).toBe(0);
+    expect(parsed(result.input).choices.map(c => c.kind)).toEqual([
+      'CANONICAL', 'FINDING', 'FINDING', 'RELATIONSHIP', 'RULE',
+    ]);
+    expect(result.bytes).toBe(Buffer.byteLength(result.input, 'utf8'));
+  });
+
+  it.each([2048, 2049])('enforces statement UTF-8 limit at %i bytes', length => {
+    const result = buildClaimCatalog(graph({
+      canonicalConclusion: { sourceModule: 'C11', finalStatus: 'SUPPORTED', statement: 'x'.repeat(length) },
+    } as Partial<ExplanationContext>));
+    expect(result.canonicalOmitted).toBe(length > 2048);
+    expect(result.completeness).toBe(length > 2048 ? 'INSUFFICIENT' : 'COMPLETE');
+    if (length > 2048) expect(result.omissions[0].reason).toBe('STATEMENT_BYTE_LIMIT');
+  });
+
+  it('counts multibyte UTF-8 bytes, not JavaScript string length', () => {
+    const tooLong = buildClaimCatalog(graph({
+      canonicalConclusion: { sourceModule: 'C11', finalStatus: 'SUPPORTED', statement: 'é'.repeat(1025) },
+    } as Partial<ExplanationContext>));
+    expect(tooLong.omissions[0].reason).toBe('STATEMENT_BYTE_LIMIT');
+    const exact = buildClaimCatalog(graph({
+      canonicalConclusion: { sourceModule: 'C11', finalStatus: 'SUPPORTED', statement: 'é'.repeat(1024) },
+    } as Partial<ExplanationContext>));
+    expect(exact.canonicalOmitted).toBe(false);
+    expect(exact.bytes).toBe(Buffer.byteLength(exact.input));
+  });
+
+  it('enforces the exact serialized byte budget at boundary and boundary minus one', () => {
+    const source = graph({ findings: [], relationships: [], rules: [] });
+    const full = buildClaimCatalog(source);
+    const accepted = buildClaimCatalog(source, { capacity: { maxBytes: full.bytes } });
+    const rejected = buildClaimCatalog(source, { capacity: { maxBytes: full.bytes - 1 } });
+    expect(accepted.completeness).toBe('COMPLETE');
+    expect(accepted.bytes).toBe(full.bytes);
+    expect(rejected.canonicalOmitted).toBe(true);
+    expect(rejected.completeness).toBe('INSUFFICIENT');
+    expect(rejected.omissions[0].reason).toBe('CATALOG_BYTE_LIMIT');
+  });
+
+  it('enforces exactly 80 choices and records the 81st once', () => {
+    const many = graph({
+      findings: Array.from({ length: 80 }, (_, i) => evidence('E' + String(i).padStart(3, '0'), '', 'x')),
+      relationships: [], rules: [],
+    });
+    const result = buildClaimCatalog(many, { capacity: { maxBytes: 200000 } });
+    expect(result.size).toBe(80);
+    expect(result.omitted).toBe(1);
+    expect(result.omissions[0].reason).toBe('CATALOG_CHOICE_LIMIT');
+    expect(result.completeness).toBe('PARTIAL');
+  });
+
+  it('reports canonical empty, over-limit, byte-limited and AI-02-invalid separately', () => {
+    const variants = [
+      { statement: ' ', reason: 'EMPTY_STATEMENT' },
+      { statement: 'x'.repeat(2049), reason: 'STATEMENT_BYTE_LIMIT' },
+    ];
+    for (const variant of variants) {
+      const result = buildClaimCatalog(graph({
+        canonicalConclusion: { sourceModule: 'C11', finalStatus: 'SUPPORTED', statement: variant.statement },
+      } as Partial<ExplanationContext>));
+      expect(result.canonicalOmitted).toBe(true);
+      expect(result.omissions[0].reason).toBe(variant.reason);
+      expect(result.completeness).toBe('INSUFFICIENT');
+      expect(() => result.translate(submission())).toThrow('Missing canonical conclusion');
+    }
+    const invalid = buildClaimCatalog(graph({
+      canonicalConclusion: { sourceModule: 'CW-05', finalStatus: 'SUPPORTED', summary: 'Wrong source' },
+    } as unknown as Partial<ExplanationContext>));
+    expect(invalid.omissions[0].reason).toBe('AI02_VALIDATION_FAILED');
+    expect(invalid.completeness).toBe('INSUFFICIENT');
+    const absent = buildClaimCatalog(graph({ canonicalConclusion: null }));
+    expect(absent.omissions[0].reason).toBe('CANONICAL_UNAVAILABLE_FOR_TASK');
+    expect(absent.completeness).toBe('INSUFFICIENT');
+  });
+
+  it.each([
+    ['SOURCE', 'finding:evidence:ABSENT', 'finding:assessment:CAREER:domain'],
+    ['TARGET', 'finding:evidence:E1', 'finding:assessment:CAREER:ABSENT'],
+  ] as const)('records missing %s relationship endpoint and no partial relationship', (endpoint, source, target) => {
+    const result = buildClaimCatalog(graph({ relationships: [edge(source, target)], rules: [] }));
+    expect(result.omissions).toContainEqual({
+      kind: 'RELATIONSHIP', sourceId: relationshipTargetId(edge(source, target)),
+      reason: 'DEPENDENCY_NOT_ADMITTED', endpoint,
+    });
+    expect(parsed(result.input).choices.some(c => c.kind === 'RELATIONSHIP')).toBe(false);
+    expect(result.completeness).toBe('INSUFFICIENT');
+  });
+
+  it('omits rules with unadmitted associated findings, without fabricating partial rule claims', () => {
+    const result = buildClaimCatalog(graph({
+      rules: [{ ruleId: 'RULE-1', findingIds: ['finding:evidence:E1', 'finding:evidence:MISSING'] }],
+    }));
+    expect(result.omissions).toContainEqual({
+      kind: 'RULE', sourceId: 'RULE-1',
+      reason: 'DEPENDENCY_NOT_ADMITTED', endpoint: 'ASSOCIATED_FINDING',
+    });
+    expect(parsed(result.input).choices.some(c => c.kind === 'RULE')).toBe(false);
+  });
+
+  it('preserves distinct ruleIds for multiple rules sharing a finding', () => {
+    const result = buildClaimCatalog(graph({
+      rules: [
+        { ruleId: 'R:A', findingIds: ['finding:evidence:E1'] },
+        { ruleId: 'R:B', findingIds: ['finding:evidence:E1'] },
+      ],
+    }));
+    expect(result.completeness).toBe('COMPLETE');
+    expect(parsed(result.input).choices.filter(c => c.kind === 'RULE')).toHaveLength(2);
+  });
+
+  it('records duplicate target omission without generating duplicate aliases', () => {
+    const result = buildClaimCatalog(graph({
+      findings: [assessment(), evidence('E1'), evidence('E1')],
+    }));
+    expect(result.omissions).toContainEqual({
+      kind: 'FINDING', sourceId: 'finding:evidence:E1', reason: 'DUPLICATE_TARGET',
+    });
+    expect(result.omitted).toBe(1);
+  });
+
+  it('rewrites provider claim IDs, rejects unknown aliases, duplicate aliases and wrong kinds', () => {
+    const catalog = buildClaimCatalog(graph());
+    const canonical = findAlias(catalog.input, 'CANONICAL');
+    const finding = findAlias(catalog.input, 'FINDING');
+    const output = catalog.translate(submission(
+      { kind: 'CANONICAL', targetId: canonical }, { kind: 'FINDING', targetId: finding },
+    ));
+    expect(output.claims.map(c => c.claimId)).toEqual(['claim-1', 'claim-2']);
+    expect(output.claims[0].targetId).toBe('conclusion:C11');
+    expect(() => catalog.translate(submission({ kind: 'CANONICAL', targetId: 'unknown' }))).toThrow();
+    expect(() => catalog.translate(submission(
+      { kind: 'CANONICAL', targetId: canonical }, { kind: 'CANONICAL', targetId: canonical },
+    ))).toThrow('Invalid selection');
+    expect(() => catalog.translate(submission({ kind: 'FINDING', targetId: canonical }))).toThrow();
+    expect(() => catalog.translate(submission({ kind: 'FINDING', targetId: finding }))).toThrow('Missing canonical conclusion');
+  });
+
+  it.each([1, 24, 25])('applies the independent submission boundary at %i claims', count => {
+    const many = graph({
+      findings: Array.from({ length: 30 }, (_, i) => evidence('E' + i, '', 'x')),
+      relationships: [], rules: [],
+    });
+    const catalog = buildClaimCatalog(many);
+    const choices = parsed(catalog.input).choices;
+    const selected = choices.slice(0, count).map(c => ({ kind: c.kind, targetId: c.id }));
+    expect(choices.length).toBeGreaterThan(25);
+    if (count > 24) expect(() => catalog.translate(submission(...selected))).toThrow('Invalid selection');
+    else expect(catalog.translate(submission(...selected)).claims).toHaveLength(count);
+  });
+
+  it('enforces explicit REQUIRED and active CONDITIONAL; OPTIONAL does not block, UNKNOWN rejects', () => {
+    const base = buildClaimCatalog(graph());
+    const canonical = findAlias(base.input, 'CANONICAL');
+    const finding = findAlias(base.input, 'FINDING');
+    const dep = {
+      sourceTargetId: 'CANONICAL:conclusion:C11',
+      targetTargetId: 'FINDING:finding:assessment:CAREER:domain',
+    };
+    const onlyCanonical = submission({ kind: 'CANONICAL', targetId: canonical });
+    const required = buildClaimCatalog(graph(), {
+      submissionDependencies: [{ ...dep, category: 'REQUIRED' }],
+    });
+    expect(() => required.translate(onlyCanonical)).toThrow('Required submission dependency');
+    const optional = buildClaimCatalog(graph(), {
+      submissionDependencies: [{ ...dep, category: 'OPTIONAL' }],
+    });
+    expect(optional.translate(onlyCanonical).claims).toHaveLength(1);
+    const conditional = buildClaimCatalog(graph(), {
+      submissionDependencies: [{ ...dep, category: 'CONDITIONAL', condition: 'ACTIVE' }],
+      activeConditions: ['ACTIVE'],
+    });
+    expect(() => conditional.translate(onlyCanonical)).toThrow('Required submission dependency');
+    const inactive = buildClaimCatalog(graph(), {
+      submissionDependencies: [{ ...dep, category: 'CONDITIONAL', condition: 'ACTIVE' }],
+    });
+    expect(inactive.translate(onlyCanonical).claims).toHaveLength(1);
+    const unknown = buildClaimCatalog(graph(), {
+      submissionDependencies: [{ ...dep, category: 'UNKNOWN' }],
+    });
+    expect(() => unknown.translate(onlyCanonical)).toThrow('Unknown submission dependency');
+    expect(required.translate(submission(
+      { kind: 'CANONICAL', targetId: canonical }, { kind: 'FINDING', targetId: finding },
+    )).claims).toHaveLength(2);
+  });
+
+  it('is permutation-deterministic for aliases, bytes, omissions and completeness', () => {
+    const source = graph({
+      findings: [assessment(), evidence('E2'), evidence('E1')],
+      relationships: [edge('finding:evidence:E2'), edge('finding:evidence:E1')],
+      rules: [{ ruleId: 'R2', findingIds: ['finding:evidence:E2'] },
+        { ruleId: 'RULE-1', findingIds: ['finding:evidence:E1'] }],
+    });
+    const reverse = graph({
+      ...source,
+      findings: [...source.findings].reverse(),
+      relationships: [...source.relationships].reverse(),
+      rules: [...source.rules].reverse(),
+    });
+    const a = buildClaimCatalog(source);
+    const b = buildClaimCatalog(reverse);
+    expect({ input: a.input, bytes: a.bytes, omissions: a.omissions, completeness: a.completeness })
+      .toEqual({ input: b.input, bytes: b.bytes, omissions: b.omissions, completeness: b.completeness });
+  });
+});
