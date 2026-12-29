@@ -121,19 +121,30 @@ describe('CareerPathwayComparisonSection', () => {
       modes: base.modes.map(row => row.mode === 'EMPLOYMENT_SERVICE' ? {
         ...row, sourceLinkageStatus: 'UNRESOLVED' as const, reason: 'SOURCE_LINKAGE_UNRESOLVED' as const
       } : row),
-      diagnostics: [...base.diagnostics, { code: 'NATAL_PATHWAY_SOURCE_NORMALIZATION_INVALID' as const, sourceId: 'bad-id' }]
+      diagnostics: [...base.diagnostics, {
+        code: 'NATAL_PATHWAY_SOURCE_NORMALIZATION_INVALID' as const,
+        sourceId: 'bad-id',
+        normalizationCode: 'C8_CONFLICTING_MECHANISM_EVIDENCE_ID',
+        normalizationEvidenceId: 'source-evidence-fixture'
+      }]
     };
     await i18n.changeLanguage(language);
     try {
-      render(<CareerNatalPathwaySection assessment={natal} compact technical />);
+      const { rerender, unmount } = render(<CareerNatalPathwaySection assessment={natal} compact />);
       expect(screen.getByText(language === 'en' ? 'Employment / service hypothesis' : 'नौकरी / सेवा की परिकल्पना')).toBeInTheDocument();
       expect(screen.getByText(language === 'en'
         ? 'No source for this mode established a valid link. The source linkage is unresolved; no natal indicator is retained.'
         : 'इस कार्य-पथ के किसी भी स्रोत का वैध संबंध स्थापित नहीं हुआ। स्रोत संबंध अनिर्णीत है; कोई जन्मगत संकेत नहीं रखा गया है।')).toBeInTheDocument();
-      expect(screen.getByText(language === 'en'
-        ? 'Source candidate failed normalization and was excluded. · bad-id'
-        : 'स्रोत उम्मीदवार का सामान्यीकरण विफल हुआ और उसे हटा दिया गया। · bad-id')).toBeInTheDocument();
+      expect(screen.queryByText(/C8_CONFLICTING_MECHANISM_EVIDENCE_ID/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/source-evidence-fixture/)).not.toBeInTheDocument();
       expect(screen.queryByText(/Some sources for this mode could not establish a valid link/)).not.toBeInTheDocument();
+      rerender(<CareerNatalPathwaySection assessment={natal} compact technical />);
+      expect(screen.getByText(language === 'en'
+        ? /Source candidate failed normalization and was excluded/
+        : /स्रोत उम्मीदवार का सामान्यीकरण विफल हुआ और उसे हटा दिया गया।/)).toBeInTheDocument();
+      expect(screen.getByText(/C8_CONFLICTING_MECHANISM_EVIDENCE_ID/)).toBeInTheDocument();
+      expect(screen.getByText(/source-evidence-fixture/)).toBeInTheDocument();
+      unmount();
     } finally {
       await i18n.changeLanguage('en');
     }

@@ -36,6 +36,8 @@ const CAREER_NATAL_PATHWAY_STRING_FIELDS = {
   'natalPathways.confidence.reason': 'STRUCTURED',
   'natalPathways.confidence.status': 'STRUCTURED',
   'natalPathways.diagnostics[].code': 'STRUCTURED',
+  'natalPathways.diagnostics[].normalizationCode': 'STRUCTURED',
+  'natalPathways.diagnostics[].normalizationEvidenceId': 'STRUCTURED',
   'natalPathways.diagnostics[].sourceId': 'STRUCTURED',
   'natalPathways.methodVersion': 'STRUCTURED',
   'natalPathways.modes[].confidence': 'STRUCTURED',

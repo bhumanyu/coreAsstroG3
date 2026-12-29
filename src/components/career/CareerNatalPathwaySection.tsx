@@ -81,7 +81,12 @@ export const CareerNatalPathwaySection: React.FC<Props> = ({ assessment, technic
         {sourceDiagnostics.length > 0 && <div className="mt-2 space-y-1">
           <h4 className="font-semibold">{t(`${key}.sourceDiagnostics`)}</h4>
           <ul aria-label={t(`${key}.sourceDiagnostics`)} className="list-disc pl-4 space-y-1">
-            {sourceDiagnostics.map(item => <li key={JSON.stringify([item.code, item.sourceId])}>{t(`${key}.diagnosticCopy.${item.code}`)}{item.sourceId ? ` · ${item.sourceId}` : ''}</li>)}
+            {sourceDiagnostics.map(item => <li key={JSON.stringify([item.code, item.sourceId, item.normalizationCode, item.normalizationEvidenceId])}>
+              {t(`${key}.diagnosticCopy.${item.code}`)}
+              {item.sourceId ? ` · ${item.sourceId}` : ''}
+              {item.normalizationCode ? ` · ${item.normalizationCode}` : ''}
+              {item.normalizationEvidenceId ? ` · ${item.normalizationEvidenceId}` : ''}
+            </li>)}
           </ul>
         </div>}
       </details>}

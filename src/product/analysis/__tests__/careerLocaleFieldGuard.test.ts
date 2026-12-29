@@ -86,7 +86,10 @@ describe('Career fixture-emitted string-field inventory', () => {
     // Optional FIX-07 source ID coverage; approved chart fixtures do not
     // necessarily emit an invalid normalization diagnostic.
     const natalDiagnostic = { natalPathways: { diagnostics: [{
-      code: 'NATAL_PATHWAY_SOURCE_NORMALIZATION_INVALID', sourceId: 'SYNTHETIC-C7-ID'
+      code: 'NATAL_PATHWAY_SOURCE_NORMALIZATION_INVALID',
+      sourceId: 'SYNTHETIC-C7-ID',
+      normalizationCode: 'C8_CONFLICTING_MECHANISM_EVIDENCE_ID',
+      normalizationEvidenceId: 'SYNTHETIC-EVIDENCE-ID'
     }] } };
     collectStringLeaves(natalDiagnostic, '', careerVmPaths);
     collectStringLeaves(natalDiagnostic, '', insightsPaths);

@@ -135,6 +135,48 @@ describe('FIX-07 natal pathway discovery', () => {
     expect(Object.isFrozen(row.evidence[0].structuralEvidenceIds)).toBe(true);
   });
 
+  it('keeps an identical duplicate evidence row as a warning without rejecting the C7 hypothesis', () => {
+    const record = sourceRecord('SERVICE_EMPLOYMENT', [6]);
+    const candidate: CareerMechanismCandidate = {
+      ...record.resolved.candidate,
+      evidence: [record.evidence, { ...record.evidence }]
+    };
+    const resolved: ResolvedMechanism = {
+      ...record.resolved,
+      candidate,
+      candidateSet: {
+        ...record.resolved.candidateSet,
+        candidates: [candidate],
+        evidence: candidate.evidence,
+        provenance: candidate.provenance
+      }
+    };
+    const normalization = sourceIntegrity.normalizeCareerExpressionSources([candidate]);
+    const result = analyzeCareerNatalPathways({
+      foundation: foundation({ ...record, resolved })
+    });
+    const employment = mode(result, 'EMPLOYMENT_SERVICE');
+
+    expect(normalization.diagnostics).toEqual([{
+      code: 'C8_DUPLICATE_MECHANISM_EVIDENCE_ID',
+      severity: 'WARNING',
+      candidateId: candidate.candidateId,
+      evidenceId: record.evidence.evidenceId
+    }]);
+    expect(normalization.candidates[0].evidence).toHaveLength(1);
+    expect(result.sourceCoverage).toBe('AVAILABLE');
+    expect(employment).toMatchObject({
+      status: 'HYPOTHESIS_IDENTIFIED',
+      sourceLinkageStatus: 'RESOLVED',
+      evidence: [{
+        mechanismCandidateId: candidate.candidateId,
+        establishingEvidenceIds: [record.evidence.evidenceId]
+      }]
+    });
+    expect(employment.evidence).toHaveLength(1);
+    expect(result.diagnostics.filter(item => item.sourceId === candidate.candidateId)).toEqual([]);
+  });
+
   it('rejects conflicting evidence rows as a normalization failure, not a duplicate wrapper conflict', () => {
     const record = sourceRecord('SERVICE_EMPLOYMENT', [6]);
     const candidate = { ...record.resolved.candidate, evidence: [
@@ -145,7 +187,16 @@ describe('FIX-07 natal pathway discovery', () => {
     }) });
     expect(result.sourceCoverage).toBe('PARTIAL');
     expect(mode(result, 'EMPLOYMENT_SERVICE')).toMatchObject({ sourceLinkageStatus: 'UNRESOLVED', evidence: [] });
-    expect(result.diagnostics).toContainEqual({ code: 'NATAL_PATHWAY_SOURCE_NORMALIZATION_INVALID', sourceId: candidate.candidateId });
+    expect(result.diagnostics).toContainEqual(expect.objectContaining({
+      code: 'NATAL_PATHWAY_SOURCE_NORMALIZATION_INVALID',
+      sourceId: candidate.candidateId
+    }));
+    expect(result.diagnostics.find(item =>
+      item.code === 'NATAL_PATHWAY_SOURCE_NORMALIZATION_INVALID'
+    )).toMatchObject({
+      normalizationCode: 'C8_CONFLICTING_MECHANISM_EVIDENCE_ID',
+      normalizationEvidenceId: record.evidence.evidenceId
+    });
     expect(result.diagnostics).toContainEqual({ code: 'NATAL_PATHWAY_SOURCE_LINK_INVALID', sourceId: candidate.candidateId });
     expect(result.diagnostics.some(item => item.code === 'NATAL_PATHWAY_SOURCE_DUPLICATE_CONFLICT')).toBe(false);
   });
@@ -164,7 +215,10 @@ describe('FIX-07 natal pathway discovery', () => {
       expect(continuity).not.toHaveBeenCalled();
       expect(result.sourceCoverage).toBe('PARTIAL');
       expect(mode(result, 'EMPLOYMENT_SERVICE')).toMatchObject({ sourceLinkageStatus: 'UNRESOLVED', evidence: [] });
-      expect(result.diagnostics).toContainEqual({ code: 'NATAL_PATHWAY_SOURCE_NORMALIZATION_INVALID', sourceId: candidate.candidateId });
+      expect(result.diagnostics).toContainEqual(expect.objectContaining({
+        code: 'NATAL_PATHWAY_SOURCE_NORMALIZATION_INVALID',
+        sourceId: candidate.candidateId
+      }));
       expect(result.diagnostics).toContainEqual({ code: 'NATAL_PATHWAY_SOURCE_LINK_INVALID', sourceId: candidate.candidateId });
       expect(result.diagnostics.some(item => item.code === 'NATAL_PATHWAY_SOURCE_DUPLICATE_CONFLICT')).toBe(false);
     } finally {

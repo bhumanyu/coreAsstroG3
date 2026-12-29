@@ -101,6 +101,10 @@ export interface CareerNatalPathwayAssessment {
   readonly diagnostics: readonly {
     readonly code: CareerNatalPathwayDiagnosticCode;
     readonly sourceId?: string;
+    /** Original C8 normalization diagnostic code; technical trace only. */
+    readonly normalizationCode?: string;
+    /** Original C8 evidence identity that triggered normalization; technical trace only. */
+    readonly normalizationEvidenceId?: string;
   }[];
 }
 

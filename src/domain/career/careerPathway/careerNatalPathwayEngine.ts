@@ -174,12 +174,19 @@ export function analyzeCareerNatalPathways(input: CareerNatalPathwayInput): Care
     // Inspect the original C7 inventory, not optional D10/dispositor refinements.
     const wrappers = uniqueRecords(foundation.resolvedMechanisms, item => item.candidateId, conflict, invalidIdentity);
     const normalized = normalizeCareerExpressionSources(foundation.resolvedMechanisms.map(item => item.candidate));
-    const rejectedCandidateIds = new Set(normalized.diagnostics
-      .filter(diagnostic => diagnostic.severity === 'ERROR')
-      .map(diagnostic => diagnostic.candidateId));
-    for (const candidateId of rejectedCandidateIds) {
+    const normalizationErrors = normalized.diagnostics
+      .filter(diagnostic => diagnostic.severity === 'ERROR');
+    const rejectedCandidateIds = new Set(normalizationErrors.map(diagnostic => diagnostic.candidateId));
+    for (const diagnostic of normalizationErrors) {
       sourceCoverage = 'PARTIAL';
-      report('NATAL_PATHWAY_SOURCE_NORMALIZATION_INVALID', candidateId);
+      diagnostics.push(Object.freeze({
+        code: 'NATAL_PATHWAY_SOURCE_NORMALIZATION_INVALID',
+        sourceId: diagnostic.candidateId,
+        normalizationCode: diagnostic.code,
+        ...(diagnostic.evidenceId !== undefined
+          ? { normalizationEvidenceId: diagnostic.evidenceId }
+          : {})
+      }));
     }
     const candidates = new Map(normalized.candidates.map(item => [item.candidateId, item]));
     const quarantined = new Set(foundation.quarantineRecords.map(item => item.patternId));
@@ -257,8 +264,21 @@ export function analyzeCareerNatalPathways(input: CareerNatalPathwayInput): Care
   }));
   const hasHypothesis = (mode: CareerNatalPathwayModeAssessment['mode']) =>
     modes.some(item => item.mode === mode && item.status === 'HYPOTHESIS_IDENTIFIED');
-  const distinctDiagnostics = [...new Map(diagnostics.map(item => [JSON.stringify([item.code, item.sourceId ?? '']), item])).values()]
-    .sort((a, b) => compare(a.code, b.code) || compare(a.sourceId ?? '', b.sourceId ?? ''));
+  const distinctDiagnostics = [...new Map(diagnostics.map(item => [
+    JSON.stringify([
+      item.code,
+      item.sourceId ?? '',
+      item.normalizationCode ?? '',
+      item.normalizationEvidenceId ?? ''
+    ]),
+    item
+  ])).values()]
+    .sort((a, b) =>
+      compare(a.code, b.code) ||
+      compare(a.sourceId ?? '', b.sourceId ?? '') ||
+      compare(a.normalizationCode ?? '', b.normalizationCode ?? '') ||
+      compare(a.normalizationEvidenceId ?? '', b.normalizationEvidenceId ?? '')
+    );
   return Object.freeze({
     methodVersion: 'CAREER-FIX-07-NATAL-PATHWAY-v1',
     scope: 'NATAL_INDICATORS_ONLY',

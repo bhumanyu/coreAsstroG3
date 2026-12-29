@@ -66,6 +66,14 @@ Scope: FIX-07 continuity, trace transparency and presentation only. No discovery
 | 4. B05 labels | Insights used legacy labels when the natal assessment was absent; the B05 explanatory JSX guard also lacked its closing brace. | Always use the clarified outcome-category labels and B05 scope copy whether or not natal data exists. Natal presence controls only the separate natal section. Test both cases. |
 | 5. Unresolved linkage | The explicit notice covered PARTIAL only, although compact mode intentionally retained UNRESOLVED rows. | Show a distinct, localized UNRESOLVED notice in both compact and full rendering; leave compact filtering unchanged. Partial remains a different state with retained indicators. |
 
+### Finding 1 verification: identical duplicate warning is non-rejecting
+
+The suspected duplicate-warning defect was investigated and disproven. `sourceFingerprint` treats arrays as unordered sets by fingerprinting, deduplicating, and sorting their entries. In `normalizeEvidence`, identical rows sharing an evidence ID therefore produce `C8_DUPLICATE_MECHANISM_EVIDENCE_ID` at `WARNING` severity and collapse to one representative. Only blank identities or differing payload fingerprints become `ERROR`; pathway analysis rejects candidates only for normalization errors. A warning does not downgrade source coverage, break C7-to-C4 linkage, or remove retained evidence.
+
+The standing regression in `careerNatalPathwayEngine.test.ts` uses a valid service C7 candidate with two identical evidence rows and asserts `HYPOTHESIS_IDENTIFIED` / `RESOLVED`, retained deduplicated evidence, unchanged source coverage, and no normalization-invalid or link-invalid pathway diagnostic. It also checks that the normalizer's duplicate warning is the only duplicate-related signal. This guards against future changes to fingerprinting or normalization accidentally making warnings reject valid sources.
+
+Finding 2 detail is preserved additively on `NATAL_PATHWAY_SOURCE_NORMALIZATION_INVALID` diagnostics as optional `normalizationCode` and `normalizationEvidenceId`. These raw values remain structured technical metadata: they are copied through the existing DTO, shown only in Technical Evidence, and excluded from localized copy.
+
 ### Exact evidence trace contract
 
 The C7 producer (`careerMechanism/resolver/defaultCareerMechanismResolver.ts`, `buildCandidateEvidence`) generates PATTERN, PARTICIPANT_ROLE and RELATIONSHIP structural rows first, separately from supplied establishing evidence it validates and records in `acceptedEstablishingEvidenceIds`. The existing `isEstablishingMechanismEvidence` continuity helper permits both the explicitly accepted IDs and rows whose deterministic ID is recomputed from the candidate ID, source, participants and relationships. It still requires establishing role, allowed structural source, candidate mechanism type, pattern ownership, provenance coverage, and exclusion of rejected/firewall-excluded IDs.
