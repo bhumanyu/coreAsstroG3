@@ -1,4 +1,5 @@
-import type { CombustionAssessment, DignityAnalysis, Horoscope, Planet, PlanetaryStrength, Sign } from '../../../types';
+import type { CombustionAssessment, DignityAnalysis, Horoscope, Planet, PlanetaryStrength, Sign, PlanetStateCondition } from '../../../types';
+import type { PlanetaryInfluenceTrace } from '../../../engine/planetaryInfluence/planetaryInfluenceTrace';
 import type { CareerPlanetaryRelevance } from '../careerPlanetaryRelevance';
 
 export interface PlanetStrengthQualificationInput {
@@ -9,7 +10,7 @@ export interface PlanetStrengthQualificationInput {
 
 export type FactorStatus = 'AVAILABLE' | 'PARTIAL' | 'UNAVAILABLE' | 'INVALID_SOURCE' | 'NOT_ASSESSED';
 export type Factor<T> = Readonly<{ status: FactorStatus; value?: Readonly<T> }>;
-export type PlanetFactorKind = 'DIGNITY' | 'COMBUSTION' | 'SHADBALA' | 'PLACEMENT' | 'LORDSHIP' | 'CAREER_RELEVANCE';
+export type PlanetFactorKind = 'DIGNITY' | 'COMBUSTION' | 'SHADBALA' | 'PLACEMENT' | 'LORDSHIP' | 'CAREER_RELEVANCE' | 'DISPOSITOR' | 'ASPECTS' | 'CONJUNCTIONS';
 export interface PlanetStrengthFactor {
   readonly kind: PlanetFactorKind;
   readonly status: FactorStatus;
@@ -35,7 +36,14 @@ export interface PlanetStrengthQualificationResult {
   readonly dignity: Factor<DignityAnalysis>;
   readonly combustion: Factor<CombustionAssessment>;
   readonly shadbala: Factor<PlanetaryStrength>;
-  readonly placement: Factor<{ sign: Sign; house: number }>;
+  readonly placement: Factor<{ sign: Sign; house: number; signLord?: Planet }>;
+  readonly careerRelevance: Factor<CareerPlanetaryRelevance>;
+  readonly dispositor: Factor<{ planet: Planet; dignity?: DignityAnalysis; condition?: PlanetStateCondition; combustion?: CombustionAssessment }>;
+  readonly aspects: Factor<readonly PlanetaryInfluenceTrace['environmentalInfluence']['beneficAspectSources'][number][]>;
+  readonly conjunctions: Factor<{
+    coLocatedPlanets: PlanetaryInfluenceTrace['environmentalInfluence']['coLocatedPlanets'];
+    relationships: PlanetaryInfluenceTrace['structuralRelationships']['relationshipEvidence'];
+  }>;
   readonly lordship: Factor<{ houses: readonly number[] }>;
   readonly factors: readonly PlanetStrengthFactor[];
   readonly qualification: 'NOT_ASSESSED';
