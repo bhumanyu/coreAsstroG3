@@ -130,10 +130,24 @@ export function buildClaimCatalog(context: ExplanationContext, options: BuildCla
   const input = JSON.stringify({ task: context.task, choices });
   const bytes = Buffer.byteLength(input, 'utf8');
 
-  // Submission dependencies are supplied explicitly by the caller. The graph
-  // does not encode OPTIONAL/CONDITIONAL/UNKNOWN category semantics, so never
-  // invent those categories or compute transitive closure.
-  const dependencies = options.submissionDependencies ?? [];
+  // These two REQUIRED edge kinds are the explicit adapter contracts:
+  // RELATIONSHIP_ENDPOINT and RULE_ASSOCIATED_FINDING. No other graph
+  // association is promoted to a mandatory submission dependency.
+  const graphDependencies: CatalogSubmissionDependency[] = [
+    ...context.relationships.flatMap(r => [
+      { sourceTargetId: 'RELATIONSHIP:' + relationshipTargetId(r),
+        targetTargetId: 'FINDING:' + r.sourceFindingId, category: 'REQUIRED' as const },
+      { sourceTargetId: 'RELATIONSHIP:' + relationshipTargetId(r),
+        targetTargetId: 'FINDING:' + r.targetFindingId, category: 'REQUIRED' as const },
+    ]),
+    ...context.rules.flatMap(r => r.findingIds.map(id => ({
+      sourceTargetId: 'RULE:' + r.ruleId,
+      targetTargetId: 'FINDING:' + id, category: 'REQUIRED' as const,
+    }))),
+  ];
+  // Extra conditional/optional dependencies must be explicit; the graph
+  // carries no condition metadata. Never infer a transitive closure.
+  const dependencies = [...graphDependencies, ...(options.submissionDependencies ?? [])];
   const activeConditions = new Set(options.activeConditions ?? []);
   return {
     input, size: choices.length, bytes,
