@@ -35,7 +35,7 @@ export const CareerNatalFoundationSection: React.FC<CareerNatalFoundationSection
       <div>
         <h2 className="text-base font-semibold text-ca-text">{t('ui.natalFoundation.title')}</h2>
         <p className="text-xs text-ca-text-muted">
-          {t('ui.natalFoundation.coverage', {
+          {t('ui.natalFoundation.conditionCoverageLabel', {
             status: careerFallback(tEnum, 'enums', `careerNatalFoundationCoverage.${coverage.status}`),
             assessed: coverage.assessedDimensionCount,
             required: coverage.requiredAssessmentCount,
@@ -44,6 +44,9 @@ export const CareerNatalFoundationSection: React.FC<CareerNatalFoundationSection
             incomplete: coverage.incompleteSourceAssessmentCount
           })}
         </p>
+        {summary && <p className="text-xs text-ca-text-muted">{t('ui.natalFoundation.careerEvidenceCompleteness', {
+          status: careerFallback(tEnum, 'enums', `careerNatalFoundationCoverage.${summary.coverageStatus}`)
+        })}</p>}
       </div>
 
       {!technical && summary && (
@@ -84,14 +87,25 @@ export const CareerNatalFoundationSection: React.FC<CareerNatalFoundationSection
                       : ''}
                   </p>
                   {reconciliation && (
-                    <p>
-                      {t('ui.natalFoundation.reconciliation', {
-                        detected: careerFallback(tEnum, 'enums', `careerNatalFoundationValue.${reconciliation.detected}`),
-                        relevant: careerFallback(tEnum, 'enums', `careerNatalFoundationValue.${reconciliation.conditionRelevance}`),
-                        eligible: careerFallback(tEnum, 'enums', `careerNatalFoundationValue.${reconciliation.eligible}`),
-                        applied: careerFallback(tEnum, 'enums', `careerNatalFoundationValue.${reconciliation.applied}`)
-                      })}
-                    </p>
+                    <dl className="grid grid-cols-2 gap-1 rounded-lg border border-ca-border p-2 sm:grid-cols-4">
+                      {([
+                        ['detected', reconciliation.detected],
+                        ['evaluated', reconciliation.conditionRelevance],
+                        ['applied', reconciliation.applied],
+                        ['incorporated', reconciliation.applied === 'NOT_ASSESSED' ? 'NOT_ASSESSED' : reconciliation.applied]
+                      ] as const).map(([key, value]) => (
+                        <div key={key}>
+                          <dt className="font-medium">{t(`ui.natalFoundation.conditionState.${key}`)}</dt>
+                          <dd>{key === 'detected'
+                            ? careerFallback(tEnum, 'enums', `careerNatalFoundationValue.${reconciliation.detected}`)
+                            : key === 'evaluated'
+                              ? careerFallback(tEnum, 'enums', `careerNatalFoundationValue.${reconciliation.conditionRelevance}`)
+                              : key === 'applied'
+                                ? careerFallback(tEnum, 'enums', `careerNatalFoundationValue.${reconciliation.applied}`)
+                                : t('ui.natalFoundation.conditionState.notAssessed')}</dd>
+                        </div>
+                      ))}
+                    </dl>
                   )}
                   <p>{t('ui.natalFoundation.source', { source: assessment.sourceReference.path })}</p>
                   {assessment.sourceOccurrenceIds.length > 0 && (

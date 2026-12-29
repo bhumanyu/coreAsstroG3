@@ -31,6 +31,21 @@ export const CareerAnalyticalAxesSection: React.FC<CareerAnalyticalAxesSectionPr
     {!axes ? (
       <p className="text-sm text-ca-text-muted">{t('ui.axes.unavailable')}</p>
     ) : (
+      <>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-5" aria-label={t('ui.axes.overview')}>
+        {([
+          ['promise', axes.promise],
+          ['activation', axes.activation],
+          ['sustainability', axes.sustainability],
+          ['risk', axes.risk],
+          ['timing', axes.timing]
+        ] as const).map(([key, axis]) => (
+          <div key={key} className="rounded-lg border border-ca-border bg-ca-bg/50 p-3">
+            <p className="text-[11px] text-ca-text-muted">{t(`ui.axes.${key}`)}</p>
+            <p className="mt-1 text-xs font-semibold text-ca-text">{careerStatusLabel(tEnum, 'careerAxisStatus', axis.status)}</p>
+          </div>
+        ))}
+      </div>
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <AxisCard label={t('ui.axes.promise')} axis={axes.promise} displayMode={displayMode} renderResult={() => (
           axes.promise.result ? <p className="text-xs text-ca-text-muted">{careerStatusLabel(tEnum, 'productDirection', axes.promise.result.direction)} · {careerStatusLabel(tEnum, 'promiseStrength', axes.promise.result.strength)}</p> : null
@@ -86,6 +101,7 @@ export const CareerAnalyticalAxesSection: React.FC<CareerAnalyticalAxesSectionPr
           ) : null
         )} />
       </div>
+      </>
     )}
   </section>
   );

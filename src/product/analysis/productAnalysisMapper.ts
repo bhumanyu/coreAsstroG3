@@ -1389,6 +1389,7 @@ function mapCareer(
       ...(canonicalD10 ? { analyticalQualification: {
         availability: canonicalD10.availability, d10Direction: canonicalD10.d10Direction,
         d10Effect: canonicalD10.d10Effect, d10Strength: canonicalD10.d10Strength,
+        qualifiedDirection: canonicalD10.qualifiedDirection,
         natalPromisePreserved: canonicalD10.natalPromisePreserved,
         assessmentCoverage: canonicalD10.assessmentCoverage, expressionAssessments: canonicalD10.expressionAssessments,
         chartFacts: canonicalD10.chartFacts, chartAssessment: canonicalD10.chartAssessment

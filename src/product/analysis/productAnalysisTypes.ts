@@ -761,7 +761,7 @@ export interface CareerProductAnalysis {
   readonly expression?: CareerExpressionProduct;
   readonly d10: D10ProductResult & {
     readonly analyticalQualification?: Pick<import('../../domain/career/careerD10/careerD10CanonicalTypes').CareerD10CanonicalAnalysis,
-      'availability' | 'd10Direction' | 'd10Effect' | 'd10Strength' | 'natalPromisePreserved' |
+      'availability' | 'd10Direction' | 'd10Effect' | 'd10Strength' | 'qualifiedDirection' | 'natalPromisePreserved' |
       'assessmentCoverage' | 'expressionAssessments' | 'chartFacts' | 'chartAssessment'>;
   };
   readonly activation: CareerActivationProduct;

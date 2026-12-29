@@ -86,6 +86,23 @@ diagnostics and templates use the approved keys and fallback.
 These are presentation-only corrections: no astrology calculation, synthesis,
 ranking, Dasha hierarchy resolution or confidence policy changed.
 
+## 10F — second review hardening pass
+
+| Finding | Root cause | Resolution |
+|---|---|---|
+| Career Outlook hierarchy | The Insights page repeated mixed verdict, confidence and direction in several blocks. | Reprojected the existing C11/natal/D10/Dasha fields into a five-line labeled hierarchy with concise explanations. |
+| Profession diagnostic repetition | Candidate-family, ranking, D1, B05 and no-candidate limitations were repeated at the top level. | A D1-gate ranking-unavailable case now has one consolidated explanation; technical reasons remain in the expandable technical section. |
+| Five independent axes | Detailed axes were present only as separate cards without a compact status overview. | Added a five-card status overview for Promise, Activation, Sustainability, Risk and Timing without combining their scores. |
+| Empty qualification interpolation | D10 prose could retain an empty parenthetical parameter pair. | Empty/placeholder parenthetical qualification text is removed at presentation, and the structured D10 table retains the actual attributes. |
+| Combustion transparency | Condition reconciliation did not label detection, evaluation, application and C11 incorporation distinctly. | Natal technical records now show the four states explicitly, including `NOT_ASSESSED` when no effect was incorporated. |
+| Technical D10 formatting | Repeated D10 prose obscured its attribute/result structure. | D10 effect, direction, strength and qualified direction are rendered in a two-column table; canonical facts are exposed separately. |
+| Coverage/completeness terminology | Condition coverage and career-evidence completeness were presented with ambiguous shared wording. | Labels now explicitly identify condition coverage and career-evidence completeness as separate dimensions. |
+| D10 dignity/condition trace | Technical D10 detail did not expose the canonical fact contributions consistently. | Expandable D10 facts now show planet, house, role, source and condition contribution. |
+| Repeated limitations | Some unavailable/partial explanations were duplicated across nested sections. | Consolidated the D1 profession-gate limitation at the highest user-facing level while retaining technical diagnostics. |
+
+No canonical contract, calculation, synthesis, ranking, Dasha hierarchy,
+qualification, confidence or astrology policy was changed.
+
 ## 10C — localization / accessibility / compatibility
 
 EN and HI both contain the new status, theme, limitation, reference, candidate,

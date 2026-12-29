@@ -294,7 +294,7 @@ describe('CareerInsights Dasha hierarchy assessment', () => {
 describe('CareerInsights confidence provenance', () => {
   it('shows C11 confidence when supplied', () => {
     renderInsights(createProductAnalysis());
-    expect(screen.getByText(/Confidence: High Confidence/)).toBeInTheDocument();
+    expect(screen.getByText('High Confidence', { exact: true })).toBeInTheDocument();
   });
 
   it('shows unavailable outlook confidence without a natal fallback', () => {

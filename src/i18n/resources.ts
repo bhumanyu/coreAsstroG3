@@ -657,7 +657,7 @@ export const resources = {
       },
       insights: {
         verdict: { stronglySupported: 'Strongly supported', supported: 'Supported', conditionallySupported: 'Conditionally supported', mixed: 'Mixed indications', challenged: 'Challenged', insufficient: 'Insufficient information', unavailable: 'Career outlook is not yet established' },
-        outlook: { title: 'Your Career Outlook', c11Owned: 'This is the integrated conclusion from the career assessment.', noVerdict: 'A final integrated career conclusion is not available yet.', confidence: 'Confidence', confidenceUnavailable: 'Integrated confidence unavailable', natalConfidence: 'Natal confidence', direction: 'Overall direction', strength: 'Overall strength', natalContext: 'Natal career foundation', natalStrength: 'Natal strength', explanation: 'What this means', coverageComplete: 'The required career assessment coverage is complete.', coverageNotComplete: 'Some required career assessment coverage is incomplete or unavailable.', natalConditions: 'Natal condition evidence', natalConditionsSummary: 'Detected condition findings: {{count}}. Known combustion: {{planets}}.' },
+        outlook: { title: 'Your Career Outlook', c11Owned: 'This is the integrated conclusion from the career assessment.', noVerdict: 'A final integrated career conclusion is not available yet.', confidence: 'Confidence', confidenceUnavailable: 'Integrated confidence unavailable', natalConfidence: 'Natal confidence', direction: 'Overall direction', strength: 'Overall strength', natalContext: 'Natal career foundation', natalStrength: 'Natal strength', explanation: 'What this means', coverageComplete: 'The required career assessment coverage is complete.', coverageNotComplete: 'Some required career assessment coverage is incomplete or unavailable.', natalConditions: 'Natal condition evidence', natalConditionsSummary: 'Detected condition findings: {{count}}. Known combustion: {{planets}}.', hierarchy: { careerOutlook: 'Career Outlook', careerOutlookExplanation: 'Integrated C11 conclusion.', natalFoundation: 'Natal Foundation', natalFoundationExplanation: 'Natal strength establishes the base promise.', confidence: 'Overall Confidence', confidenceExplanation: 'Integrated confidence for the final assessment.', d10: 'D10 Qualification', d10Explanation: 'D10 direction and qualification effect.', dasha: 'Current Dasha Activation', dashaExplanation: 'Current hierarchy resolution.' } },
         strengths: { title: 'Your Strengths', empty: 'No eligible supporting findings are available in this assessment.', suppressedLimitation: 'Some supporting findings cannot be displayed because their assessment or source linkage is incomplete.', natalManifestations: 'Natal manifestations' },
         challenges: { title: 'Challenges to consider', empty: 'No eligible challenging findings are available. This does not mean that risk is absent.', suppressedLimitation: 'Some challenging findings cannot be displayed because their assessment or source linkage is incomplete.', risk: 'Separate career risk assessment', riskValue: 'Assessment: {{value}}', riskUnavailable: 'A separate risk assessment is not available.', riskBoundary: 'Risk is reported separately and is not inferred from missing evidence.' },
         direction: { title: 'Career Direction', expression: 'Career expression', d10: 'D10 qualification', professions: 'Profession families', pathways: 'Career pathways', unavailable: 'This assessment is unavailable.', expressionEmpty: 'Expression analysis ran but did not produce candidates.', qualification: { qualified: 'Qualified', candidate: 'Candidate', unresolved: 'Unresolved', not_applicable: 'Not assessed' }, qualifiedCount: '{{count}} expression(s) qualified.', rankingStatus: 'Ranking status', rankingAvailable: 'Available', rankingUnavailable: 'Not established', candidateAnalysis: 'Candidate-family analysis', candidateD10: 'D10 qualification', d10QualificationUnavailable: 'D10 qualification unavailable', rankingEligibility: 'Ranking eligibility', rankingEligible: 'Eligible for ranking', rankingEligibilityNotEstablished: 'Ranking eligibility not established', rankingResult: 'Ranking result', rankResult: 'Rank {{rank}}', rankPartial: '(partial ranking)', rankingNotEstablished: 'Ranking not established', modeEmployment: 'Employment / service', modeIndependent: 'Independent / business', pathwayInconclusive: 'Inconclusive — no employment/service or independent/business candidate was identified; neither pathway is unsuitable.', pathwayStatus: 'Comparison status', candidateBoundary: 'These are evidence-backed candidates and comparisons, not career recommendations or suitability verdicts.', d10Relationship: 'Relationship: {{value}}' },
@@ -955,6 +955,7 @@ export const resources = {
           traceReasoning: 'Trace Full Evidential Reasoning'
         },
         axes: {
+          overview: 'Five independent career dimensions',
           title: 'Career Sustainability, Risk & Timing Context',
           description: 'B01 independent analytical axes. These are evidence dimensions, not a second Career score.',
           independenceExplanation: 'These are five separate dimensions, not a combined score: Promise describes natal support; Activation describes canonical Dasha activation; Sustainability remains unassessed because its evidence contract is not validated; Risk describes counter-indications; Timing reflects source-backed Dasha windows only.',
@@ -1014,6 +1015,8 @@ export const resources = {
           effect: "Chart qualification effect",
           direction: "D10 evidence direction",
           strength: "D10 analytical strength",
+          qualifiedDirection: "Qualified direction",
+          factContributions: "D10 dignity and condition contributions",
           scopeExplanation: "These are separate chart-level measures. A modifying relationship can reflect weakening, challenging evidence and very weak strength together; it does not erase D1.",
           chartFacts: "D10 ascendant, house lords and placements",
           ascendant: "D10 ascendant",
@@ -1161,9 +1164,12 @@ export const resources = {
         natalFoundation: {
           title: 'D1 natal conditions and evidence',
           coverage: 'Required condition coverage: {{status}} ({{assessed}} / {{required}} assessments across {{planets}} structurally relevant planets); {{unknown}} planets have unknown relevance and {{incomplete}} assessments have partial source coverage.',
+          conditionCoverageLabel: 'Condition coverage: {{assessed}}/{{required}}',
+          careerEvidenceCompleteness: 'Career-evidence completeness: {{status}}',
           applicationNotAssessed: 'Modifier application is not assessed by C11 for these condition records.',
           appliedCount: 'Applied modifiers recorded: {{count}}.',
           reconciliation: 'Detected: {{detected}} · condition relevance: {{relevant}} · eligibility: {{eligible}} · application: {{applied}}',
+          conditionState: { detected: 'Detected', evaluated: 'Evaluated', applied: 'Effect applied', incorporated: 'Incorporated in final C11', notAssessed: 'Not assessed' },
           empty: 'No relevant D1 condition records are available.',
           noKnownCombustion: 'No known combustion records.',
           reportedValue: 'Invalid reported value (diagnostic only): {{value}}',
@@ -1279,6 +1285,7 @@ export const resources = {
           noGeneratedCandidatesExplanation: 'Rules matched, but no profession candidates were generated. This is not a negative career prediction.',
           noD10QualifiedCandidatesExplanation: 'Candidates were generated, but none were retained after D10 processing. This is not a negative career prediction.',
           noRankingEligibleCandidatesExplanation: 'Candidates were retained after D10 processing, but none met the full evidence-linkage requirement for ranking. This is not a negative career prediction.',
+          consolidatedRankingUnavailable: 'Profession ranking is unavailable because the natal promise has not met the qualification threshold. This does not mean the identified expressions are unsuitable.',
           scorePoints: '{{points}} policy points',
           confidence: 'Confidence: {{confidence}}',
           points: '{{points}} points',
@@ -4419,7 +4426,7 @@ export const resources = {
       },
       insights: {
         verdict: { stronglySupported: 'मज़बूत समर्थन', supported: 'समर्थित', conditionallySupported: 'शर्तों के साथ समर्थित', mixed: 'मिश्रित संकेत', challenged: 'चुनौतीपूर्ण संकेत', insufficient: 'पर्याप्त जानकारी नहीं', unavailable: 'करियर का समग्र निष्कर्ष अभी उपलब्ध नहीं है' },
-        outlook: { title: 'आपका करियर दृष्टिकोण', c11Owned: 'यह करियर आकलन का समेकित निष्कर्ष है।', noVerdict: 'अंतिम समेकित करियर निष्कर्ष अभी उपलब्ध नहीं है।', confidence: 'विश्वास स्तर', confidenceUnavailable: 'समेकित विश्वास स्तर अनुपलब्ध', natalConfidence: 'जन्मकुंडली विश्वास स्तर', direction: 'समग्र दिशा', strength: 'समग्र मजबूती', natalContext: 'जन्मकुंडली का करियर आधार', natalStrength: 'जन्मकुंडली की मजबूती', explanation: 'इसका अर्थ', coverageComplete: 'आवश्यक करियर आकलन पूरा है।', coverageNotComplete: 'करियर आकलन के कुछ आवश्यक हिस्से अधूरे या अनुपलब्ध हैं।', natalConditions: 'जन्मकुंडली की स्थिति का साक्ष्य', natalConditionsSummary: 'स्थिति-संबंधी निष्कर्ष: {{count}}। ज्ञात अस्त ग्रह: {{planets}}।' },
+        outlook: { title: 'आपका करियर दृष्टिकोण', c11Owned: 'यह करियर आकलन का समेकित निष्कर्ष है।', noVerdict: 'अंतिम समेकित करियर निष्कर्ष अभी उपलब्ध नहीं है।', confidence: 'विश्वास स्तर', confidenceUnavailable: 'समेकित विश्वास स्तर अनुपलब्ध', natalConfidence: 'जन्मकुंडली विश्वास स्तर', direction: 'समग्र दिशा', strength: 'समग्र मजबूती', natalContext: 'जन्मकुंडली का करियर आधार', natalStrength: 'जन्मकुंडली की मजबूती', explanation: 'इसका अर्थ', coverageComplete: 'आवश्यक करियर आकलन पूरा है।', coverageNotComplete: 'करियर आकलन के कुछ आवश्यक हिस्से अधूरे या अनुपलब्ध हैं।', natalConditions: 'जन्मकुंडली की स्थिति का साक्ष्य', natalConditionsSummary: 'स्थिति-संबंधी निष्कर्ष: {{count}}। ज्ञात अस्त ग्रह: {{planets}}।', hierarchy: { careerOutlook: 'करियर दृष्टिकोण', careerOutlookExplanation: 'समेकित C11 निष्कर्ष।', natalFoundation: 'जन्म आधार', natalFoundationExplanation: 'जन्मकुंडली की मजबूती मूल संभावना स्थापित करती है।', confidence: 'समग्र विश्वास स्तर', confidenceExplanation: 'अंतिम आकलन के लिए समेकित विश्वास स्तर।', d10: 'D10 पुष्टि', d10Explanation: 'D10 दिशा और पुष्टि का प्रभाव।', dasha: 'वर्तमान दशा सक्रियता', dashaExplanation: 'वर्तमान पदानुक्रम का समाधान।' } },
         strengths: { title: 'आपकी खूबियाँ', empty: 'इस आकलन में कोई पात्र सहायक निष्कर्ष उपलब्ध नहीं है।', suppressedLimitation: 'कुछ सहायक निष्कर्ष नहीं दिखाए जा सके क्योंकि उनका आकलन या स्रोत संबंध अधूरा है।', natalManifestations: 'जन्मकुंडली में दिखाई देने वाले संकेत' },
         challenges: { title: 'ध्यान देने योग्य चुनौतियाँ', empty: 'कोई पात्र चुनौतीपूर्ण निष्कर्ष उपलब्ध नहीं है। इसका अर्थ यह नहीं कि जोखिम नहीं है।', suppressedLimitation: 'कुछ चुनौतीपूर्ण निष्कर्ष नहीं दिखाए जा सके क्योंकि उनका आकलन या स्रोत संबंध अधूरा है।', risk: 'अलग करियर जोखिम आकलन', riskValue: 'आकलन: {{value}}', riskUnavailable: 'अलग जोखिम आकलन उपलब्ध नहीं है।', riskBoundary: 'जोखिम अलग से बताया गया है; अनुपलब्ध साक्ष्य से जोखिम नहीं माना गया है।' },
         direction: { title: 'करियर की दिशा', expression: 'करियर अभिव्यक्ति', d10: 'D10 योग्यता', professions: 'पेशे के क्षेत्र', pathways: 'करियर के रास्ते', unavailable: 'यह आकलन उपलब्ध नहीं है।', expressionEmpty: 'अभिव्यक्ति विश्लेषण चला, लेकिन कोई उम्मीदवार नहीं मिला।', qualification: { qualified: 'योग्य', candidate: 'संभावित', unresolved: 'अनिर्णीत', not_applicable: 'आकलित नहीं' }, qualifiedCount: '{{count}} अभिव्यक्ति योग्य पाई गईं।', rankingStatus: 'रैंकिंग स्थिति', rankingAvailable: 'उपलब्ध', rankingUnavailable: 'स्थापित नहीं', candidateAnalysis: 'उम्मीदवार-परिवार विश्लेषण', candidateD10: 'D10 योग्यता', d10QualificationUnavailable: 'D10 योग्यता अनुपलब्ध', rankingEligibility: 'रैंकिंग पात्रता', rankingEligible: 'रैंकिंग के लिए पात्र', rankingEligibilityNotEstablished: 'रैंकिंग पात्रता स्थापित नहीं', rankingResult: 'रैंकिंग परिणाम', rankResult: 'रैंक {{rank}}', rankPartial: '(आंशिक रैंकिंग)', rankingNotEstablished: 'रैंकिंग स्थापित नहीं', modeEmployment: 'नौकरी / सेवा', modeIndependent: 'स्वतंत्र / व्यवसाय', pathwayInconclusive: 'अनिर्णीत — कोई नौकरी/सेवा या स्वतंत्र/व्यवसाय उम्मीदवार नहीं मिला; कोई भी रास्ता अनुपयुक्त नहीं है।', pathwayStatus: 'तुलना स्थिति', candidateBoundary: 'ये साक्ष्य-आधारित संभावनाएँ हैं, करियर की सिफारिश या उपयुक्तता का अंतिम निर्णय नहीं।', d10Relationship: 'संबंध: {{value}}' },
@@ -4716,6 +4723,7 @@ export const resources = {
           traceReasoning: 'पूर्ण साक्ष्य-आधारित तर्क देखें'
         },
         axes: {
+          overview: 'करियर के पाँच स्वतंत्र आयाम',
           title: 'करियर स्थिरता, जोखिम और समय संदर्भ',
           description: 'B01 के स्वतंत्र विश्लेषणात्मक आयाम। ये साक्ष्य के आयाम हैं, दूसरा करियर स्कोर नहीं।',
           independenceExplanation: 'ये पाँच अलग आयाम हैं, संयुक्त स्कोर नहीं: वचन जन्म-कुंडली के समर्थन को, सक्रियता प्रामाणिक दशा सक्रियता को, स्थिरता अप्रमाणित साक्ष्य अनुबंध के कारण आकलन न होने को, जोखिम विरोधी संकेतों को और समय स्रोत-समर्थित दशा अवधियों को दर्शाता है।',
@@ -4775,6 +4783,8 @@ export const resources = {
           effect: "कुंडली का योग्यता प्रभाव",
           direction: "D10 साक्ष्य की दिशा",
           strength: "D10 विश्लेषणात्मक बल",
+          qualifiedDirection: "योग्य दिशा",
+          factContributions: "D10 गरिमा और स्थिति योगदान",
           scopeExplanation: "ये कुंडली-स्तर के अलग माप हैं। संशोधन का संबंध कमजोर करने वाले प्रभाव, चुनौती और अत्यंत कमजोर बल को एक साथ दिखा सकता है; यह D1 को मिटाता नहीं है।",
           chartFacts: "D10 लग्न, भाव स्वामी और स्थिति",
           ascendant: "D10 लग्न",
@@ -4922,9 +4932,12 @@ export const resources = {
         natalFoundation: {
           title: 'D1 जन्मकुंडली की स्थितियाँ और साक्ष्य',
           coverage: 'आवश्यक स्थिति कवरेज: {{status}} ({{planets}} संरचनात्मक रूप से प्रासंगिक ग्रहों में {{assessed}} / {{required}} आकलन); {{unknown}} ग्रहों की प्रासंगिकता अज्ञात है और {{incomplete}} आकलनों का स्रोत कवरेज आंशिक है।',
+          conditionCoverageLabel: 'स्थिति कवरेज: {{assessed}}/{{required}}',
+          careerEvidenceCompleteness: 'करियर-साक्ष्य पूर्णता: {{status}}',
           applicationNotAssessed: 'इन स्थिति रिकॉर्डों के लिए C11 में संशोधक का अनुप्रयोग आकलित नहीं है।',
           appliedCount: 'दर्ज लागू संशोधक: {{count}}।',
           reconciliation: 'पता चला: {{detected}} · स्थिति प्रासंगिकता: {{relevant}} · पात्रता: {{eligible}} · अनुप्रयोग: {{applied}}',
+          conditionState: { detected: 'पता चला', evaluated: 'आकलित', applied: 'प्रभाव लागू', incorporated: 'अंतिम C11 में शामिल', notAssessed: 'आकलित नहीं' },
           empty: 'कोई प्रासंगिक D1 स्थिति रिकॉर्ड उपलब्ध नहीं है।',
           noKnownCombustion: 'कोई ज्ञात अस्त रिकॉर्ड नहीं है।',
           reportedValue: 'अमान्य रिपोर्ट किया गया मान (केवल निदान): {{value}}',
@@ -5040,6 +5053,7 @@ export const resources = {
           noGeneratedCandidatesExplanation: 'नियम मेल खाए, लेकिन कोई व्यवसाय उम्मीदवार नहीं बना। यह नकारात्मक करियर पूर्वानुमान नहीं है।',
           noD10QualifiedCandidatesExplanation: 'उम्मीदवार बने, लेकिन कोई भी D10 योग्यता में सफल नहीं हुआ। यह नकारात्मक करियर पूर्वानुमान नहीं है।',
           noRankingEligibleCandidatesExplanation: 'D10 जाँच के बाद उम्मीदवार रखे गए, लेकिन कोई भी क्रम निर्धारण के लिए पूर्ण साक्ष्य-संबंध आवश्यकता पूरी नहीं कर सका। यह नकारात्मक करियर पूर्वानुमान नहीं है।',
+          consolidatedRankingUnavailable: 'जन्मकुंडली का वचन योग्यता सीमा तक नहीं पहुँचा, इसलिए पेशेवर क्रम निर्धारण उपलब्ध नहीं है। इसका अर्थ यह नहीं है कि पहचानी गई अभिव्यक्तियाँ अनुपयुक्त हैं।',
           scorePoints: '{{points}} नीति अंक',
           confidence: 'विश्वास स्तर: {{confidence}}',
           points: '{{points}} अंक',

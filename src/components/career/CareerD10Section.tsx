@@ -18,6 +18,9 @@ export const CareerD10Section: React.FC<CareerD10SectionProps> = ({ d10, onOpenD
   const formattedRelationship = careerStatusLabel(tEnum, 'divisionalRelationship', d10.relationship);
   const badgeClass = getD10RelationshipBadgeClass(d10.relationship);
   const isAvailable = d10.relationship !== 'UNAVAILABLE';
+  const statement = d10.statement
+    ?.replace(/\s*\(natal:\s*[^,)]*,\s*D10:\s*[^)]*\)\.?$/, '.')
+    .replace(/\s*\(\s*,\s*\)\.?$/, '.');
 
   return (
     <div className="bg-ca-surface/70 border border-ca-border rounded-2xl p-6 space-y-4">
@@ -45,9 +48,9 @@ export const CareerD10Section: React.FC<CareerD10SectionProps> = ({ d10, onOpenD
 
       {isAvailable ? (
         <div className="space-y-3">
-          {d10.statement && (
+          {statement && (
             <p className="text-xs text-ca-text-muted leading-relaxed font-sans">
-              {d10.statement}
+              {statement}
             </p>
           )}
           <div className="flex items-center gap-2 text-xs text-ca-text-muted bg-ca-bg/40 p-3 rounded-xl border border-ca-border/60">
@@ -71,7 +74,7 @@ export const CareerD10Section: React.FC<CareerD10SectionProps> = ({ d10, onOpenD
         <div className="flex items-center gap-2 text-xs text-ca-text-muted bg-ca-bg/40 p-3 rounded-xl border border-ca-border/60">
           <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
           <span>
-            {d10.statement || t('ui.d10.unavailable')}
+            {statement || t('ui.d10.unavailable')}
           </span>
         </div>
       )}

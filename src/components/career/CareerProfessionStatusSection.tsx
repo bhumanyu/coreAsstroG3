@@ -164,7 +164,11 @@ export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSecti
         {careerStatusLabel(tEnum, 'professionStatus', profession.status)}
       </span>
     </div>
-    <p className="text-xs leading-relaxed text-ca-text-muted">{statusExplanation}</p>
+    <p className="text-xs leading-relaxed text-ca-text-muted">
+      {profession.ranking.status === 'UNAVAILABLE' && profession.ranking.diagnostics.includes('PROFESSION_RANKING_REJECTED_BY_D1_GATE')
+        ? t('ui.profession.consolidatedRankingUnavailable')
+        : statusExplanation}
+    </p>
     {!technical && profession.diagnostics.includes('PROFESSION_SECTOR_MAPPING_WITHHELD') && (
       <p className="text-xs text-ca-text-muted">{careerStatusLabel(tEnum, 'professionDiagnostic', 'PROFESSION_SECTOR_MAPPING_WITHHELD')}</p>
     )}

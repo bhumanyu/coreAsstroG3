@@ -14,17 +14,21 @@ export const CareerD10AnalyticalDetails: React.FC<{
   const coverage = qualification.assessmentCoverage;
   return (
     <div className="space-y-3 text-xs text-ca-text-muted">
-      <dl className="grid gap-2 sm:grid-cols-3">
+      <table className="w-full border-collapse text-left">
+        <tbody>
         {([
           ['effect', qualification.d10Effect],
           ['direction', qualification.d10Direction],
-          ['strength', qualification.d10Strength]
+          ['strength', qualification.d10Strength],
+          ['qualifiedDirection', qualification.qualifiedDirection]
         ] as const).map(([key, val]) => (
-          <div key={key} className="rounded-lg border border-ca-border p-2">
-            <dt>{t(`ui.d10.${key}`)}</dt><dd className="font-semibold text-ca-text">{value(val)}</dd>
-          </div>
+          <tr key={key} className="border-b border-ca-border">
+            <th scope="row" className="w-1/2 p-2 font-medium">{t(`ui.d10.${key}`)}</th>
+            <td className="p-2 font-semibold text-ca-text">{value(val)}</td>
+          </tr>
         ))}
-      </dl>
+        </tbody>
+      </table>
       <p>{t('ui.d10.scopeExplanation')}</p>
       {qualification.chartFacts && qualification.chartFacts.houses.length > 0 && (
         <details className="rounded-lg border border-ca-border p-3">
@@ -41,6 +45,19 @@ export const CareerD10AnalyticalDetails: React.FC<{
             ))}
           </ul>
           <p className="mt-2">{t('ui.d10.yogasNotCalculated')}</p>
+        </details>
+      )}
+      {qualification.chartAssessment?.facts && qualification.chartAssessment.facts.length > 0 && (
+        <details className="rounded-lg border border-ca-border p-3">
+          <summary className="cursor-pointer font-medium">{t('ui.d10.factContributions')}</summary>
+          <dl className="mt-2 grid gap-1 sm:grid-cols-2">
+            {qualification.chartAssessment.facts.map((fact, index) => (
+              <div key={`${fact.planet ?? fact.house ?? 'fact'}-${index}`} className="grid grid-cols-2 gap-2 border-b border-ca-border/50 py-1">
+                <dt>{careerPlanet(t, fact.planet)} · {fact.house}</dt>
+                <dd>{`${fact.role} · ${fact.source} · ${value(fact.condition)}`}</dd>
+              </div>
+            ))}
+          </dl>
         </details>
       )}
       {coverage && (

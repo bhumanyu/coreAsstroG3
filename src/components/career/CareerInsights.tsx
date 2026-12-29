@@ -97,6 +97,18 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
     : t('insights.outlook.confidenceUnavailable');
   const natalStrength = label('promiseStrength', model.outlook.natalStrength);
   const natalConfidence = label('productConfidence', model.outlook.natalConfidence);
+  const d10Effect = model.d10.analyticalQualification?.d10Effect;
+  const d10Direction = model.d10.analyticalQualification?.d10Direction;
+  const dashaResolution = model.dasha.hierarchyAssessment?.resolutionStatus;
+  const outlookLines = [
+    { label: t('insights.outlook.hierarchy.careerOutlook'), value: verdict, explanation: t('insights.outlook.hierarchy.careerOutlookExplanation') },
+    { label: t('insights.outlook.hierarchy.natalFoundation'), value: natalStrength, explanation: t('insights.outlook.hierarchy.natalFoundationExplanation') },
+    { label: t('insights.outlook.hierarchy.confidence'), value: outlookConfidence, explanation: t('insights.outlook.hierarchy.confidenceExplanation') },
+    { label: t('insights.outlook.hierarchy.d10'), value: d10Direction && d10Effect ? `${label('careerFinalDirection', d10Direction)} · ${label('activationEffect', d10Effect)}` : unavailable,
+      explanation: d10Direction && d10Effect ? t('insights.outlook.hierarchy.d10Explanation') : unavailable },
+    { label: t('insights.outlook.hierarchy.dasha'), value: dashaResolution ? label('dashaHierarchyResolutionStatus', dashaResolution) : unavailable,
+      explanation: hierarchyReason ?? t('insights.outlook.hierarchy.dashaExplanation') }
+  ];
   const expressionQualified = model.expression.candidates.filter(item => item.qualificationStatus === 'QUALIFIED');
   const periods = model.dasha.periods;
   const timingAxis = model.axes?.timing;
@@ -135,13 +147,14 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
   return <div className="space-y-5">
     <Panel title={t('insights.outlook.title')}>
       <div className="space-y-3">
-        <p className="text-xl font-semibold text-ca-text">{verdict}</p>
-        {model.outlook.verdictExists ? <p className="text-sm text-ca-text-muted">{t('insights.outlook.c11Owned')}</p> : <p className="text-sm text-ca-text-muted">{t('insights.outlook.noVerdict')}</p>}
-        <div className="flex flex-wrap gap-2 text-xs">
-          <span className="rounded-lg border border-ca-border px-3 py-2">{t('insights.outlook.confidence')}: {outlookConfidence}</span>
-          {model.outlook.finalDirection && <span className="rounded-lg border border-ca-border px-3 py-2">{t('insights.outlook.direction')}: {label('careerFinalDirection', model.outlook.finalDirection)}</span>}
-          {model.outlook.finalStrength && <span className="rounded-lg border border-ca-border px-3 py-2">{t('insights.outlook.strength')}: {label('careerFinalStrength', model.outlook.finalStrength)}</span>}
-        </div>
+        <dl className="divide-y divide-ca-border rounded-xl border border-ca-border">
+          {outlookLines.map(line => (
+            <div key={line.label} className="grid gap-1 p-3 sm:grid-cols-[11rem_1fr]">
+              <dt className="text-xs font-semibold text-ca-text">{line.label}</dt>
+              <dd className="text-sm text-ca-text-muted"><span className="font-medium text-ca-text">{line.value}</span> — {line.explanation}</dd>
+            </div>
+          ))}
+        </dl>
         <div className="rounded-xl bg-ca-bg/50 p-4 space-y-1">
           <h3 className="text-sm font-semibold text-ca-text">{t('insights.outlook.natalContext')}</h3>
           <p className="text-sm text-ca-text-muted">{t('insights.outlook.natalStrength')}: {natalStrength} · {t('insights.outlook.natalConfidence')}: {natalConfidence}</p>
