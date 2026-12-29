@@ -24,3 +24,13 @@ Selection-stage `maxSelected` / `maxCandidates` are NOT provider catalog limits.
 ## Test matrix and verification status
 
 **Not verified.** The assessment projection has focused synthetic tests, but the complete C2-01–C2-24 suite, graph parity across eight tasks, production provider/governance call-count tests and full test suite have not been executed. The branch must remain unmerged until those gates pass. No CI or `git diff --check` result is claimed.
+
+## Review follow-up: producer vs selection omissions
+
+- `ASSESSMENT_LINK_UNRESOLVED` now refers only to missing, ambiguous or unavailable **producer** assessment targets. `SELECTION_ENDPOINT_OMITTED` distinguishes a known producer target excluded by the selector.
+- `SELECTION_RULE_OMITTED` distinguishes an existing producer rule candidate excluded by the selector. The selector's typed omissions remain authoritative for the reason.
+- Rule candidate IDs encode ruleId and owner components independently; public `ExplanationRule.ruleId` retains the original producer string.
+- Relationship dependency targets must be exactly the two distinct producer endpoint IDs.
+- Product results expose `selectionObservability` with outcome and diagnostic/omission codes only; no evidence statements or producer DTOs.
+- The execution policy module holds version options only; it is not a graph-building call site. The compatibility façade is for legacy/inspection consumers; production dispatch paths use the result union.
+- **Remaining:** server-wide observability for adapter diagnostics, exhaustive graph parity and instrumented governance/provider regression coverage are not verified. This branch is not merge-ready.
