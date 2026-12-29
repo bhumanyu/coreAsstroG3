@@ -60,6 +60,13 @@ export interface EvidenceResolutionDiagnostic {
 }
 
 export interface AiExplanationOutcome {
+  /** Internal selector observability: codes only, never raw evidence or producer DTOs. */
+  readonly selectionObservability?: {
+    readonly outcome: 'COMPLETE' | 'PARTIAL' | 'INSUFFICIENT';
+    readonly selectionDiagnosticCodes: readonly string[];
+    readonly adapterDiagnosticCodes: readonly string[];
+    readonly omissionReasons: readonly string[];
+  };
   readonly claimValidation?: { readonly mode: 'ENFORCE'; readonly outcome: Ai02ValidationResult['outcome']; readonly acceptedCount: number; readonly rejectedCount: number; readonly diagnostics: Ai02ValidationResult['diagnostics'] };
   readonly providerExecutionOutcome: 'SUCCESS' | 'ERROR' | 'NOT_STARTED';
   readonly evidenceResolutionOutcome: 'SUCCESS' | 'PARTIAL' | 'ERROR' | 'NOT_AVAILABLE';
