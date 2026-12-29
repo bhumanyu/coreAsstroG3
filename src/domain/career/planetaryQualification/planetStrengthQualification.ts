@@ -1,5 +1,6 @@
 import { DignityStatus, Planet, Sign, ShadbalaAggregationStatus, type PlanetaryStrength } from '../../../types';
 import type { Factor, PlanetFactorKind, PlanetStrengthDiagnostic, PlanetStrengthFactor, PlanetStrengthProvenance, PlanetStrengthQualificationInput, PlanetStrengthQualificationResult } from './planetStrengthQualificationTypes';
+import { RAHU_DIGNITY_CONVENTION } from './planetStrengthQualificationRules';
 import { immutableCopy, planetSource } from './planetStrengthQualificationProvenance';
 
 export function qualifyPlanetStrength(input: PlanetStrengthQualificationInput): PlanetStrengthQualificationResult {
@@ -26,9 +27,18 @@ export function qualifyPlanetStrength(input: PlanetStrengthQualificationInput): 
     factors.push({ kind, status, sourceIds: source ? [source.sourceId] : [], careerEffect: 'NOT_ASSESSED' });
     return source ? { status, value: immutableCopy(value!) } : { status };
   };
+  const dignitySign = fact?.sign ?? fact?.position?.sign ?? fact?.dignity?.sign;
+  const recordedDignity = fact?.dignity;
+  const rahuConventionValid = planet !== Planet.RAHU || !recordedDignity || (
+    dignitySign !== undefined && Object.values(Sign).includes(dignitySign) &&
+    recordedDignity.status === (dignitySign === RAHU_DIGNITY_CONVENTION.exaltationSign ? DignityStatus.EXALTED
+      : dignitySign === RAHU_DIGNITY_CONVENTION.debilitationSign ? DignityStatus.DEBILITATED : DignityStatus.NEUTRAL_SIGN)
+  );
   const dignity = add('DIGNITY', factPath + '.dignity', fact?.dignity,
     factIdentity && matches(fact?.dignity?.planet),
-    !fact?.dignity || Object.values(DignityStatus).includes(fact.dignity.status));
+    !recordedDignity || (Object.values(DignityStatus).includes(recordedDignity.status) &&
+      (recordedDignity.sign === undefined || recordedDignity.sign === dignitySign) &&
+      (!fact?.sign || !fact.position?.sign || fact.sign === fact.position.sign) && rahuConventionValid));
   const combustion = add('COMBUSTION', factPath + '.state.combustion', fact?.state?.combustion,
     factIdentity && matches(fact?.state?.planet) && (!fact?.state?.combustion || fact.state.combustion.planet === planet));
   const strength: PlanetaryStrength | undefined = horoscope.planetaryStrength?.planets?.[planet];

@@ -24,6 +24,7 @@ export interface PlanetStrengthProvenance {
   readonly ruleId: string;
   /** Source reference, not a canonical evidence occurrence. */
   readonly c11Eligible: false;
+  readonly convention?: Readonly<{ ruleId: string; source: string; exaltationSign: string; debilitationSign: string; otherwise: string }>;
 }
 export interface PlanetStrengthDiagnostic {
   readonly kind: PlanetFactorKind;

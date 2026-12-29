@@ -8,3 +8,4 @@ Baseline main: e33ce6e894555112b22a3f435ce85af39b3b2c1a.
 - planetaryStrength/shadbala.ts owns aggregation and missing components; no inferred zero or recomputation.
 - planetaryInfluenceTrace.ts builds a nine-planet batch for C6. Qualifying one planet does not invoke that batch. Existing C6 trace will be consumed only via a validated integration boundary.
 - C4 owns natal promise; C6 detection does not authorize a career modifier; C11 owns synthesis. No duplicate vote or new weighting authorized.
+- 11B: Rahu provenance identifies the configured exaltation/debilitation tables and neutral-sign fallback. No Gemini moolatrikona or Aquarius own-sign. Missing record never repaired using a sign.

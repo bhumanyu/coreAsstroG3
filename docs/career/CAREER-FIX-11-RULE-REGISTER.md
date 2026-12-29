@@ -10,3 +10,4 @@ Source references below describe existing repository configuration, not independ
 | PQ:D1:PLACEMENT:RECORDED | all / D1 | PlanetFact.position / house | valid D1 house 1–12 | context | projection only | no | same |
 | PQ:D1:LORDSHIP:RECORDED | all / D1 | bhavaFacts / bhavas | complete 12 rows for full coverage | context | projection only | no | same |
 | PQ:D1:CAREER_RELEVANCE:RECORDED | all / D1 | C5 relevance | matching planet | context | projection only | no | same |
+| PQ:D1:RAHU:DIGNITY:TAURUS_SCORPIO | Rahu / D1 | configured astroData.ts and planetaryDignity.ts (repository convention, not new textual attribution) | Taurus/Scorpio/other | EXALTED/DEBILITATED/NEUTRAL_SIGN recorded only | existing configuration / owner specified | no new vote | rahuDignity.test.ts |

@@ -11,3 +11,7 @@ Root cause: C6 exposes a career-oriented condition vocabulary, not a lossless in
 No intentional canonical baseline changes. Provenance IDs use the PQ_SOURCE namespace, not occurrence IDs. All career effects and the overall qualification are NOT_ASSESSED pending approved modifier rules. Partial lordship is not exhaustive. Optional relevance, if supplied, must match the requested planet. No private chart inputs are recorded.
 
 Remaining: 11B Rahu convention; 11C Shadbala and relationship context; 11D combustion details; 11E read-only integration.
+
+## 11B — Rahu dignity
+
+Original C6 vocabulary can collapse moolatrikona. Corrected projection retains the engine's exact dignity status and validates the recorded Rahu sign convention. Taurus exalted, Scorpio debilitated, all others neutral-sign. No new node lordship or dignity convention. Missing dignity remains unavailable even when the sign is known. Root cause: a reduced analytical mapping is not a full source-record vocabulary. Producer: PlanetFact.dignity. Canonical baseline unchanged. Remaining: 11C–11E.

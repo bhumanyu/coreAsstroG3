@@ -1,6 +1,6 @@
-import type { Planet } from '../../../types';
+import { Planet } from '../../../types';
 import type { PlanetFactorKind, PlanetStrengthProvenance } from './planetStrengthQualificationTypes';
-import { PLANET_QUALIFICATION_RULES } from './planetStrengthQualificationRules';
+import { PLANET_QUALIFICATION_RULES, RAHU_DIGNITY_CONVENTION } from './planetStrengthQualificationRules';
 
 /** Detached immutable copy of canonical JSON-like source records. */
 export function immutableCopy<T>(value: T): T {
@@ -15,6 +15,7 @@ export function immutableCopy<T>(value: T): T {
 export function planetSource(planet: Planet, kind: PlanetFactorKind, path: string): PlanetStrengthProvenance {
   return Object.freeze({
     sourceId: `PQ_SOURCE:D1:${planet}:${encodeURIComponent(path)}`,
-    planet, chart: 'D1', path, ruleId: PLANET_QUALIFICATION_RULES[kind], c11Eligible: false
+    planet, chart: 'D1', path, ruleId: PLANET_QUALIFICATION_RULES[kind], c11Eligible: false,
+    ...(planet === Planet.RAHU && kind === 'DIGNITY' ? { convention: RAHU_DIGNITY_CONVENTION } : {})
   });
 }
