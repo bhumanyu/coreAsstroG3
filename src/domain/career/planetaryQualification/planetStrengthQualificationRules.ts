@@ -19,3 +19,11 @@ export const RAHU_DIGNITY_CONVENTION = Object.freeze({
   debilitationSign: 'SCORPIO',
   otherwise: 'NEUTRAL_SIGN'
 } as const);
+
+/** Existing engine rule version and Jupiter detection metadata, not a modifier. */
+export const JUPITER_COMBUSTION_SOURCE_RULE = Object.freeze({
+  ruleVersion: 'BPHS-SANTHANAM-v1',
+  appliedOrbDegrees: 11,
+  deepOrbDegrees: 3,
+  provenance: 'astroEngine.calculateCombustion'
+} as const);

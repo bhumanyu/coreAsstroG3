@@ -2,7 +2,7 @@ import { DignityStatus, Planet, Sign, ShadbalaAggregationStatus, type PlanetaryS
 import type { Factor, PlanetFactorKind, PlanetStrengthDiagnostic, PlanetStrengthFactor, PlanetStrengthProvenance, PlanetStrengthQualificationInput, PlanetStrengthQualificationResult } from './planetStrengthQualificationTypes';
 import type { PlanetaryInfluenceTrace } from '../../../engine/planetaryInfluence/planetaryInfluenceTrace';
 import type { PlanetLordship } from '../../../engine/houseLordship/houseLordship';
-import { RAHU_DIGNITY_CONVENTION } from './planetStrengthQualificationRules';
+import { RAHU_DIGNITY_CONVENTION, JUPITER_COMBUSTION_SOURCE_RULE } from './planetStrengthQualificationRules';
 import { immutableCopy, planetSource } from './planetStrengthQualificationProvenance';
 
 export function qualifyPlanetStrength(input: PlanetStrengthQualificationInput): PlanetStrengthQualificationResult {
@@ -46,8 +46,29 @@ export function qualifyPlanetStrengthWithTrace(input: PlanetStrengthQualificatio
     !recordedDignity || (Object.values(DignityStatus).includes(recordedDignity.status) &&
       (recordedDignity.sign === undefined || recordedDignity.sign === dignitySign) &&
       (!fact?.sign || !fact.position?.sign || fact.sign === fact.position.sign) && rahuConventionValid));
-  const combustion = add('COMBUSTION', factPath + '.state.combustion', fact?.state?.combustion,
-    factIdentity && matches(fact?.state?.planet) && (!fact?.state?.combustion || fact.state.combustion.planet === planet));
+  const recordedCombustion = fact?.state?.combustion;
+  const validCombustion = !recordedCombustion || (
+    ['NOT_COMBUST', 'COMBUST', 'DEEP_COMBUST', 'NOT_APPLICABLE'].includes(recordedCombustion.category) &&
+    Number.isFinite(recordedCombustion.separationDegrees) && recordedCombustion.separationDegrees >= 0 &&
+    recordedCombustion.separationDegrees <= 180 && typeof recordedCombustion.retrograde === 'boolean' &&
+    typeof recordedCombustion.ruleVersion === 'string' && recordedCombustion.ruleVersion.length > 0 &&
+    typeof recordedCombustion.provenance === 'string' && recordedCombustion.provenance.length > 0 &&
+    (recordedCombustion.category === 'NOT_APPLICABLE'
+      ? recordedCombustion.appliedOrbDegrees === null && recordedCombustion.deepOrbDegrees === null
+      : typeof recordedCombustion.appliedOrbDegrees === 'number' && Number.isFinite(recordedCombustion.appliedOrbDegrees) &&
+        typeof recordedCombustion.deepOrbDegrees === 'number' && Number.isFinite(recordedCombustion.deepOrbDegrees) &&
+        recordedCombustion.deepOrbDegrees >= 0 && recordedCombustion.appliedOrbDegrees >= recordedCombustion.deepOrbDegrees) &&
+    (planet !== Planet.JUPITER || (
+      recordedCombustion.category !== 'NOT_APPLICABLE' &&
+      recordedCombustion.ruleVersion === JUPITER_COMBUSTION_SOURCE_RULE.ruleVersion &&
+      recordedCombustion.provenance === JUPITER_COMBUSTION_SOURCE_RULE.provenance &&
+      recordedCombustion.appliedOrbDegrees === JUPITER_COMBUSTION_SOURCE_RULE.appliedOrbDegrees &&
+      recordedCombustion.deepOrbDegrees === JUPITER_COMBUSTION_SOURCE_RULE.deepOrbDegrees)));
+  const combustion = add('COMBUSTION', factPath + '.state.combustion', recordedCombustion,
+    factIdentity && matches(fact?.state?.planet) && (!recordedCombustion || recordedCombustion.planet === planet), validCombustion);
+  const combustionDetected = combustion.value?.category === 'COMBUST' || combustion.value?.category === 'DEEP_COMBUST'
+    ? 'DETECTED' : combustion.value?.category === 'NOT_COMBUST' ? 'NOT_DETECTED'
+    : combustion.value?.category === 'NOT_APPLICABLE' ? 'NOT_APPLICABLE' : 'NOT_ASSESSED';
   const finite = (value: unknown) => typeof value === 'number' && Number.isFinite(value);
   const strength: PlanetaryStrength | undefined = horoscope.planetaryStrength?.planets?.[planet];
   const aggregation = strength?.shadbala;
@@ -141,7 +162,7 @@ export function qualifyPlanetStrengthWithTrace(input: PlanetStrengthQualificatio
   const coverage = factors.some(f => f.status === 'INVALID_SOURCE') ? 'INVALID_SOURCE'
     : factors.every(f => f.status === 'AVAILABLE') ? 'FULL'
     : factors.some(f => f.status === 'AVAILABLE' || f.status === 'PARTIAL') ? 'PARTIAL' : 'UNAVAILABLE';
-  return immutableCopy({ planet, dignity, combustion, shadbala, placement, lordship, careerRelevance: careerRelevanceFactor,
+  return immutableCopy({ planet, dignity, combustion, combustionDetected, combustionCareerEffect: 'NOT_ASSESSED', shadbala, placement, lordship, careerRelevance: careerRelevanceFactor,
     dispositor: notAssessed(dispositor), aspects: notAssessed(aspects), conjunctions: notAssessed(conjunctions), factors,
     qualification: 'NOT_ASSESSED', coverage, provenance, diagnostics } satisfies PlanetStrengthQualificationResult);
 }

@@ -35,6 +35,8 @@ export interface PlanetStrengthQualificationResult {
   readonly planet: Planet;
   readonly dignity: Factor<DignityAnalysis>;
   readonly combustion: Factor<CombustionAssessment>;
+  readonly combustionDetected: 'DETECTED' | 'NOT_DETECTED' | 'NOT_APPLICABLE' | 'NOT_ASSESSED';
+  readonly combustionCareerEffect: 'NOT_ASSESSED';
   readonly shadbala: Factor<PlanetaryStrength>;
   readonly placement: Factor<{ sign: Sign; house: number; signLord?: Planet }>;
   readonly careerRelevance: Factor<CareerPlanetaryRelevance>;

@@ -19,3 +19,7 @@ Original C6 vocabulary can collapse moolatrikona. Corrected projection retains t
 ## 11C — Jupiter independent strength factors
 
 Root cause: C6's compact summary omits the full Shadbala record and structural context. The projection now retains the complete canonical aggregation, minimum, ratio, component evidence, D1 sign/house and sign lord, recorded house ownership, relevance and explicit dispositor condition. Incomplete aggregation stays partial and no zero is inserted. Existing C6 trace is accepted only through the single-planet integration entry point; without it aspects/conjunctions are NOT_ASSESSED. D10 is not read. Original baseline canonical results unchanged; new fields are source-only, no modifier. Remaining: 11D–11E.
+
+## 11D — Jupiter combustion detection
+
+Root cause: a detected combustion condition is not an approved Jupiter-specific career modifier. Original: compact condition; corrected: canonical CombustionAssessment with category, shortest separation, 11° orb, 3° deep orb, version and provenance. Detection has a separate explicit state from career effect. The layer validates the recorded rule metadata but does not recompute separation or category. No mitigation, strength downgrade or C11 application authorized. Original canonical occurrences and scores remain unchanged. Remaining: 11E integration.
