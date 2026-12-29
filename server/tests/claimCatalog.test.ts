@@ -199,6 +199,28 @@ describe('DES-02C3 typed catalog admission and translation', () => {
     else expect(catalog.translate(submission(...selected)).claims).toHaveLength(count);
   });
 
+  it('enforces only directly submitted relationship endpoints and rule associated findings', () => {
+    const catalog = buildClaimCatalog(graph());
+    const canonical = findAlias(catalog.input, 'CANONICAL');
+    const assessmentAlias = findAlias(catalog.input, 'FINDING', 'assessment');
+    const evidenceAlias = findAlias(catalog.input, 'FINDING', 'Synthetic evidence');
+    const relationshipAlias = findAlias(catalog.input, 'RELATIONSHIP');
+    const ruleAlias = findAlias(catalog.input, 'RULE');
+    const c = { kind: 'CANONICAL' as const, targetId: canonical };
+    const a = { kind: 'FINDING' as const, targetId: assessmentAlias };
+    const e = { kind: 'FINDING' as const, targetId: evidenceAlias };
+    const r = { kind: 'RELATIONSHIP' as const, targetId: relationshipAlias };
+    const rule = { kind: 'RULE' as const, targetId: ruleAlias };
+    expect(() => catalog.translate(submission(c, r))).toThrow('Required submission dependency');
+    expect(() => catalog.translate(submission(c, a, r))).toThrow('Required submission dependency');
+    expect(catalog.translate(submission(c, a, e, r)).claims).toHaveLength(4);
+    expect(() => catalog.translate(submission(c, rule))).toThrow('Required submission dependency');
+    // Rule depends on its associated evidence, not on unrelated assessment.
+    expect(catalog.translate(submission(c, e, rule)).claims).toHaveLength(3);
+    // Canonical-only submission is valid: no universal closure of every graph edge.
+    expect(catalog.translate(submission(c)).claims).toHaveLength(1);
+  });
+
   it('enforces explicit REQUIRED and active CONDITIONAL; OPTIONAL does not block, UNKNOWN rejects', () => {
     const base = buildClaimCatalog(graph());
     const canonical = findAlias(base.input, 'CANONICAL');
