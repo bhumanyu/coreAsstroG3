@@ -1,0 +1,109 @@
+import { describe, expect, it } from 'vitest';
+import type { AiContext, AiEvidence } from '../../types/aiContextTypes';
+import type { AiTask } from '../../types/aiRequestTypes';
+import { adaptExplanationSelectionInput } from '../explanationSelectionAdapter';
+import { select } from '../deterministicSelector';
+import { materializeExplanationContext } from '../explanationSelectionMaterializer';
+import { buildSelectedExplanationContext } from '../buildSelectedExplanationContext';
+import { buildClaimCatalog } from '../../../../server/src/ai/claimCatalog';
+
+const versions = { ruleVersion: 'synthetic-rules', interpretationPolicyVersion: 'synthetic-policy' };
+const item = (id: string, overrides: Partial<AiEvidence> = {}): AiEvidence => ({
+  id, source: 'CAREER', effect: 'SUPPORT', strength: 'MODERATE',
+  priority: 'PRIMARY', statement: 'Synthetic occurrence ' + id, ...overrides,
+});
+const producer = (evidence: readonly AiEvidence[]): AiContext => ({
+  evidence,
+  career: { canonicalC11: { finalStatus: 'SUPPORTED', statement: 'Synthetic career canonical' } },
+  domainInterpretations: [{
+    domain: 'CAREER', evidenceOccurrenceIds: evidence.map(e => e.id),
+    evidenceIdentityKeys: [], evidence: [],
+    conclusion: { statement: 'Synthetic career assessment' },
+  }],
+  lifeThemes: [], dasha: {},
+} as unknown as AiContext);
+
+function pipeline(context: AiContext, task: AiTask) {
+  const adapted = adaptExplanationSelectionInput({ context, task });
+  const selection = select({ task, candidates: adapted.candidates });
+  expect(selection.outcome).not.toBe('INSUFFICIENT');
+  const graph = materializeExplanationContext({
+    task, context, adapted, selection, ...versions,
+  });
+  const catalog = buildClaimCatalog(graph);
+  return { adapted, selection, graph, catalog };
+}
+
+describe('DES-02C2 production graph/catalog integration (synthetic only)', () => {
+  it('materializes actual evidence→assessment relationship and rule closure', () => {
+    const { graph, catalog } = pipeline(producer([
+      item('PROD-1', { ruleId: 'R:CAREER' }),
+    ]), 'CAREER_ANALYSIS');
+    const evidenceId = 'finding:evidence:PROD-1';
+    const assessmentId = 'finding:assessment:CAREER:domain';
+    expect(graph.canonicalConclusion).not.toBeNull();
+    expect(graph.findings.map(f => f.id)).toEqual(expect.arrayContaining([evidenceId, assessmentId]));
+    expect(graph.relationships).toContainEqual({
+      sourceFindingId: evidenceId, targetFindingId: assessmentId,
+      evidenceId: 'PROD-1', type: 'SUPPORTS',
+    });
+    expect(graph.rules).toContainEqual({ ruleId: 'R:CAREER', findingIds: [evidenceId] });
+    const choices = JSON.parse(catalog.input).choices as { kind: string }[];
+    expect(choices.map(c => c.kind)).toContain('RELATIONSHIP');
+    expect(choices.map(c => c.kind)).toContain('RULE');
+  });
+
+  it('emits selection omission for a non-canonical task when RULE candidate is omitted', () => {
+    const context = producer([item('OMIT-RULE', { ruleId: 'R:OMITTED' })]);
+    const adapted = adaptExplanationSelectionInput({ task: 'GENERAL_QUERY', context });
+    expect(adapted.candidates.some(c => c.kind === 'RULE')).toBe(true);
+    const selection = select({
+      task: 'GENERAL_QUERY', candidates: adapted.candidates,
+      capacity: { maxSelected: 2 },
+    });
+    expect(selection.selectedIds).not.toContain('rule:R%3AOMITTED:CAREER');
+    const graph = materializeExplanationContext({
+      task: 'GENERAL_QUERY', context, adapted, selection, ...versions,
+    });
+    expect(graph.diagnostics).toContainEqual(expect.objectContaining({
+      code: 'SELECTION_RULE_OMITTED', ruleId: 'R:OMITTED',
+      relatedEvidenceIds: ['OMIT-RULE'],
+    }));
+    expect(graph.rules).toEqual([]);
+  });
+
+  it('retains valid selected-period occurrence reference and excludes invalid bridge', () => {
+    const context = {
+      ...producer([]),
+      selectedPeriod: {
+        availableEvidence: [
+          item('PER-VALID'), item('PER-INVALID', { identityKey: 'SHARED' }),
+        ],
+        evidence: [
+          { evidenceId: 'PER-VALID', stage: 'CAREER', classification: 'SUPPORTING' },
+          { evidenceId: 'OTHER', identityKey: 'SHARED', stage: 'CAREER', classification: 'CHALLENGING' },
+        ],
+      },
+    } as unknown as AiContext;
+    const { graph, adapted, catalog } = pipeline(context, 'SELECTED_PERIOD_ANALYSIS');
+    expect(adapted.diagnostics).toContainEqual(expect.objectContaining({
+      code: 'SELECTED_PERIOD_REFERENCE_MISMATCH', candidateId: 'PER-INVALID',
+    }));
+    expect(graph.selectedPeriodReferences).toEqual([
+      { evidenceId: 'PER-VALID', effect: 'SUPPORT' },
+    ]);
+    expect(graph.relationships.map(r => r.evidenceId)).toEqual(['PER-VALID']);
+    expect(() => JSON.parse(catalog.input)).not.toThrow();
+  });
+
+  it('READY orchestration produces the same graph as the direct real pipeline', () => {
+    const context = producer([item('ORCH-1', { ruleId: 'R-ORCH' })]);
+    const direct = pipeline(context, 'CAREER_ANALYSIS');
+    const result = buildSelectedExplanationContext(context, 'CAREER_ANALYSIS', versions);
+    expect(result.outcome).toBe('READY');
+    if (result.outcome === 'READY') {
+      expect(result.explanationContext).toEqual(direct.graph);
+      expect(buildClaimCatalog(result.explanationContext).input).toBe(direct.catalog.input);
+    }
+  });
+});
