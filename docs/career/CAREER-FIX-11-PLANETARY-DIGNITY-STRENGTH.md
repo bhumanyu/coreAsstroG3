@@ -36,3 +36,25 @@ Root cause: a raw condition and its canonical relationship/assessment links were
 Structured product/snapshot consumers can inspect the optional projection; no new user-facing text or export format change. Old snapshots lack this field, not a negative assessment. No new private fixture data. No methodology approval outstanding for read-only projection; Jupiter-specific career modifier, new Shadbala weighting and alternative Rahu conventions remain blocked pending owner approval.
 
 Product DTO source references use lowercase property paths (`horoscope.planetFacts[...]`) rather than the internal type name. They are strings/IDs, never an embedded Horoscope. C11 links additionally require resolved, non-duplicate, non-excluded evidence identities.
+
+## FIX11-R1–R5 — Review hardening
+
+Base: main `58a2cccbe7d0315c7d57622b7f6806d7dbdb9d74` (including prior FIX-11 changes). This is a validation/projection-only change.
+
+| Finding / original behavior | Corrected contract | Existing producer / justification |
+| --- | --- | --- |
+| R1: one coverage value conflated missing career context with core strength | `coverage.core`, `coverage.contextual`, `coverage.provenance` use FULL/PARTIAL/UNAVAILABLE/INVALID_SOURCE independently | Horoscope / C6 trace; contextual absence cannot downgrade core |
+| R2: trace arrays were consumed before validating coverage and row identity | Reject malformed shape, aspect pair/type or occurrence duplicates, conflicting natures, invalid source/target, conjunction membership, and co-location mismatches; withhold the relevant trace factor on partial producer availability | `planetaryInfluenceTrace.ts`, `aspectInfluence.ts`, `planetaryRelationships.ts`; no aspect/relationship calculations |
+| R3: C6 linkage accepted unknown source paths and silently trimmed failed occurrence references | Validate the C6 record path, category, source identity, uniqueness and entire declared occurrence list against existing foundation and C11 references. Missing sources remain NOT_ASSESSED; inconsistent ones INVALID_SOURCE. Detection stays independent. | C6 condition, C7 natal foundation and C11 reference integrity. No repair IDs or extra votes. |
+| R4: complete aggregation accepted an incomplete component inventory | Validate the producer's completeness manifest, minimum-result consistency, component records and planet ownership; retain all accepted values verbatim | `shadbala.ts` requires five aggregate component/subcomponent rows and separately provided completeKalaBala; no reconstruction of totals, ratio or components |
+| R5: additive DTO compatibility was only implicitly tested | Explicit tests for optional-field absence through both mappers, legacy JSON round trip, unchanged evidence, exact source/status projection, and serializability | CareerConclusionData → LifeAnalysisCareerDetailViewModel → CareerProductAnalysis; no new authority |
+
+Coverage axis definitions:
+- Core: dignity, placement, lordship and canonical combustion (including explicit NOT_APPLICABLE), plus Shadbala for the seven classical planets with a minimum requirement. Rahu/Ketu retain their existing incomplete Shadbala factor unchanged; producer node policy makes it non-mandatory for core. A partial core factor remains partial.
+- Contextual: career relevance, dispositor, aspects and conjunctions. Missing optional inputs count as unavailable, never as negative. Trace factors depend on their own producer availability, not unrelated overall trace coverage. Partial trace data is not exposed as a finding.
+- Provenance: INVALID_SOURCE if any factor rejects a source; PARTIAL if a supplied trace declares partial integrity for a consumed factor; FULL if accepted factor references exist and none are invalid/partial-trace; UNAVAILABLE when there are no accepted references. Absence of optional context alone does not affect provenance. The downstream combustion link retains its separate status.
+- Core/contextual aggregation: invalid wins within its own axis; all required rows available = FULL; some available/partial = PARTIAL; none = UNAVAILABLE. No factor is promoted to improve coverage.
+
+The existing product mappers are structural pass-throughs of the optional projection. There were no scalar-coverage consumers in C11, product mappers or UI; the canonical engine does not use this projection for scoring. Persisted snapshots without planetaryQualifications remain unchanged. The coverage shape intentionally changes for newly generated FIX-11 projections; previously persisted FIX-11 scalar projections are not silently migrated or interpreted by this work (no scalar readers exist). No dependencies, engine, methodology or evidence ledger changes.
+
+Regression tests added; execution deferred to owner per request. See acceptance report for commands. No baseline output is certified until owner verification.

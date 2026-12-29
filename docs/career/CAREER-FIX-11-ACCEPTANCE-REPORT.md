@@ -34,3 +34,8 @@ Focused cumulative qualification suite: 19 passed (4 files). Other verification 
 - No owner execution/merge is claimed. Per-phase complete career/full/lint/build gates not all executed independently; owner must complete them before merging each stacked PR. No private birth details added.
 
 Baseline intentional changes: additive optional source projection only. Existing C4, C6, C9, C10, C11 and B-series values/occurrence IDs pinned by unchanged FIX-01 expectations. No scoring or approved methodology changed. Remaining blockers: full-suite acceptance and owner review; unapproved career modifiers remain NOT_ASSESSED by design.
+
+## FIX11-R1–R5 review hardening
+Base: main 58a2cccb. Added tests for per-axis isolation and applicability, malformed/partial traces, failed C6 linkage, Shadbala component/metadata consistency, and legacy DTO projection. The original synthetic COMPLETE fixture contained only a single component; it now supplies all five required aggregate rows and the separate complete Kala Bala value. This corrects a fixture contract, not a producer baseline.
+
+Owner requested no execution: focused suites, CAREER-FIX-01 baseline, lint, full test and build **NOT RUN** for this review-hardening PR. Actual status remains pending owner verification. No production baseline changes are certified.
