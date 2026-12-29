@@ -8,17 +8,19 @@ import type { CareerExperienceDisplayMode } from '../../product/analysis/careerE
 export interface CareerOutcomeQualificationSectionProps {
   readonly outcomeQualification: ProductCareerOutcomeAnalysis;
   readonly displayMode?: CareerExperienceDisplayMode;
+  readonly displayTimeZone?: string;
 }
 
-function timingLabel(timing: ProductCareerOutcomeAnalysis['candidateOutcomes'][number]['timing'], untimedLabel: string, locale: string): string {
+function timingLabel(timing: ProductCareerOutcomeAnalysis['candidateOutcomes'][number]['timing'], untimedLabel: string, locale: string, displayTimeZone: string): string {
   return timing.type === 'DASHA_PERIOD_WINDOW' && timing.start && timing.end
-    ? `${careerDateFormat(timing.start, locale)} — ${careerDateFormat(timing.end, locale)}`
+    ? `${careerDateFormat(timing.start, locale, displayTimeZone)} — ${careerDateFormat(timing.end, locale, displayTimeZone)}`
     : untimedLabel;
 }
 
 export const CareerOutcomeQualificationSection: React.FC<CareerOutcomeQualificationSectionProps> = ({
   outcomeQualification,
-  displayMode = 'FINDINGS'
+  displayMode = 'FINDINGS',
+  displayTimeZone = 'UTC'
 }) => {
   const { t, i18n } = useTranslation('career');
   const { t: tEnum } = useTranslation('enums');
@@ -55,7 +57,7 @@ export const CareerOutcomeQualificationSection: React.FC<CareerOutcomeQualificat
                 <span className="text-xs text-ca-text-muted">{careerStatusLabel(tEnum, 'careerOutcomeQualification', candidate.qualification)}</span>
               </div>
               <p className="text-xs text-ca-text-muted">
-                {t('ui.outcomes.candidateOnly')} · {t('ui.outcomes.noGuarantee')} · {timingLabel(candidate.timing, t('ui.outcomes.untimed'), i18n.language)}
+                {t('ui.outcomes.candidateOnly')} · {t('ui.outcomes.noGuarantee')} · {timingLabel(candidate.timing, t('ui.outcomes.untimed'), i18n.language, displayTimeZone)}
               </p>
               <dl className="grid gap-1 text-xs text-ca-text-muted sm:grid-cols-2">
                 <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.outcomes.d10Qualification')}: </dt><dd className="inline">{careerStatusLabel(tEnum, 'careerOutcomeD10Qualification', candidate.executionConditions.d10Qualification)}</dd></div>
@@ -115,7 +117,7 @@ export const CareerOutcomeQualificationSection: React.FC<CareerOutcomeQualificat
               <p className="text-sm font-medium text-ca-text">{careerStatusLabel(tEnum, 'observedOutcomeType', outcome.outcomeType)}</p>
               <p className="text-xs text-ca-text-muted">{outcome.statement}</p>
               <p className="text-xs text-ca-text-muted">
-                {careerStatusLabel(tEnum, 'observedOutcomeSource', outcome.source)}{outcome.occurredAt ? ` · ${careerDateFormat(outcome.occurredAt, i18n.language)}` : ''}
+                {careerStatusLabel(tEnum, 'observedOutcomeSource', outcome.source)}{outcome.occurredAt ? ` · ${careerDateFormat(outcome.occurredAt, i18n.language, displayTimeZone)}` : ''}
                 {technical ? ` · ${t('ui.outcomes.outcomeReference')}: ${outcome.reportId}` : ''}
               </p>
             </li>

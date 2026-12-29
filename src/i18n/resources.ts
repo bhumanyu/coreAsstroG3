@@ -1200,6 +1200,10 @@ export const resources = {
           },
           lordship: 'House {{house}} lordship ({{role}})',
           occurrence: 'Occurrence {{id}}',
+          occurrenceIds: 'Occurrence IDs',
+          correlationsLabel: 'Correlation identities',
+          correlationIds: 'Correlation identity IDs',
+          diagnosticCodesLabel: 'Diagnostic codes',
           correlations: 'Correlated identities: {{identities}}',
           source: 'Source: {{source}}'
         },
@@ -4968,6 +4972,10 @@ export const resources = {
           },
           lordship: 'भाव {{house}} का स्वामित्व ({{role}})',
           occurrence: 'घटना {{id}}',
+          occurrenceIds: 'घटना पहचान',
+          correlationsLabel: 'सहसंबद्ध पहचान',
+          correlationIds: 'सहसंबद्ध पहचान आईडी',
+          diagnosticCodesLabel: 'नैदानिक कोड',
           correlations: 'सहसंबद्ध पहचान: {{identities}}',
           source: 'स्रोत: {{source}}'
         },

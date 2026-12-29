@@ -103,6 +103,17 @@ ranking, Dasha hierarchy resolution or confidence policy changed.
 No canonical contract, calculation, synthesis, ranking, Dasha hierarchy,
 qualification, confidence or astrology policy was changed.
 
+## 10G — timezone propagation and trace hardening
+
+| Finding | Root cause | Resolution |
+|---|---|---|
+| 4 — display timezone bypasses | The page-level selector existed, but career date consumers still passed UTC or relied on the formatter default. | The selected IANA zone is now threaded through Career Insights, analytical axes, outcome/event timing, pathways, predictive periods/events and report as-of dates. UTC remains the component fallback. |
+| 5 — raw technical references | Natal Foundation technical references and diagnostic codes were joined inline. | Assessment occurrence IDs, correlation identities and diagnostic codes now live in expandable, copy-enabled `CareerTraceReferences` disclosures. |
+
+Timezone persistence is deferred. The page-level selector remains in-memory;
+UTC is restored on reload. No astrology or canonical presentation contract
+changed.
+
 ## 10C — localization / accessibility / compatibility
 
 EN and HI both contain the new status, theme, limitation, reference, candidate,

@@ -10,18 +10,20 @@ export interface CareerEventTimelineSectionProps {
   readonly eventTimeline: ProductCareerEventTimeline;
   readonly diagnostics?: readonly string[];
   readonly displayMode?: CareerExperienceDisplayMode;
+  readonly displayTimeZone?: string;
 }
 
-function formatTiming(timing: ProductCareerEventTimeline['genericWindows'][number]['timing'], untimedLabel: string, locale: string): string {
+function formatTiming(timing: ProductCareerEventTimeline['genericWindows'][number]['timing'], untimedLabel: string, locale: string, displayTimeZone: string): string {
   return timing.type === 'DASHA_PERIOD_WINDOW' && timing.start && timing.end
-    ? `${careerDateFormat(timing.start, locale)} — ${careerDateFormat(timing.end, locale)}`
+    ? `${careerDateFormat(timing.start, locale, displayTimeZone)} — ${careerDateFormat(timing.end, locale, displayTimeZone)}`
     : untimedLabel;
 }
 
 export const CareerEventTimelineSection: React.FC<CareerEventTimelineSectionProps> = ({
   eventTimeline,
   diagnostics = eventTimeline.diagnostics,
-  displayMode = 'FINDINGS'
+  displayMode = 'FINDINGS',
+  displayTimeZone = 'UTC'
 }) => {
   const { t, i18n } = useTranslation('career');
   const { t: tEnum } = useTranslation('enums');
@@ -56,7 +58,7 @@ export const CareerEventTimelineSection: React.FC<CareerEventTimelineSectionProp
                 <h4 className="text-sm font-medium text-ca-text">{careerStatusLabel(tEnum, 'careerEventType', candidate.eventType)}</h4>
                 <span className="text-xs text-ca-text-muted">{t('ui.timeline.candidateNoGuarantee')}</span>
               </div>
-              <p className="text-xs text-ca-text-muted">{formatTiming(candidate.timing, t('ui.timeline.untimed'), i18n.language)}</p>
+              <p className="text-xs text-ca-text-muted">{formatTiming(candidate.timing, t('ui.timeline.untimed'), i18n.language, displayTimeZone)}</p>
               {technical && <p className="text-xs text-ca-text-muted">
                 {t('ui.timeline.evidenceOccurrences')}: {candidate.evidenceOccurrenceIds.join(', ') || t('ui.timeline.none')} · {t('ui.timeline.rootIdentities')}: {candidate.rootIdentityKeys.join(', ') || t('ui.timeline.none')}
               </p>}
@@ -89,7 +91,7 @@ export const CareerEventTimelineSection: React.FC<CareerEventTimelineSectionProp
                 <h4 className="text-sm font-medium text-ca-text">{careerStatusLabel(tEnum, 'careerGenericWindowType', window.genericType)}</h4>
                 <span className="text-xs text-ca-text-muted">{t('ui.timeline.genericCandidateOnly')}</span>
               </div>
-              <p className="text-xs text-ca-text-muted">{formatTiming(window.timing, t('ui.timeline.untimed'), i18n.language)}</p>
+              <p className="text-xs text-ca-text-muted">{formatTiming(window.timing, t('ui.timeline.untimed'), i18n.language, displayTimeZone)}</p>
               <p className="text-xs text-ca-text-muted">
                 {t('ui.timeline.qualification')}: {careerStatusLabel(tEnum, 'careerWindowQualificationBasis', window.qualificationBasis)}
               </p>

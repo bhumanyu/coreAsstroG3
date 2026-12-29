@@ -3,6 +3,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CareerNatalFoundation } from '../../domain/career/natalFoundation/careerNatalFoundationTypes';
 import type { CareerNatalFoundationSummaryViewModel } from '../../product/analysis/careerViewModel';
+import { CareerTraceReferences } from './CareerTraceReferences';
 
 export interface CareerNatalFoundationSectionProps {
   readonly foundation?: CareerNatalFoundation;
@@ -109,7 +110,10 @@ export const CareerNatalFoundationSection: React.FC<CareerNatalFoundationSection
                   )}
                   <p>{t('ui.natalFoundation.source', { source: assessment.sourceReference.path })}</p>
                   {assessment.sourceOccurrenceIds.length > 0 && (
-                    <p>{t('ui.natalFoundation.occurrence', { id: assessment.sourceOccurrenceIds.join(', ') })}</p>
+                    <details className="rounded-lg border border-ca-border p-2">
+                      <summary className="cursor-pointer">{t('ui.natalFoundation.occurrenceIds')} ({assessment.sourceOccurrenceIds.length})</summary>
+                      <CareerTraceReferences label={t('ui.natalFoundation.occurrenceIds')} ids={assessment.sourceOccurrenceIds} />
+                    </details>
                   )}
                   {assessment.reportedValue !== undefined && (
                     <p>{t('ui.natalFoundation.reportedValue', {
@@ -117,12 +121,16 @@ export const CareerNatalFoundationSection: React.FC<CareerNatalFoundationSection
                     })}</p>
                   )}
                   {assessment.correlationIdentityKeys.length > 0 && (
-                    <p>{t('ui.natalFoundation.correlations', {
-                      identities: assessment.correlationIdentityKeys.join(', ')
-                    })}</p>
+                    <details className="rounded-lg border border-ca-border p-2">
+                      <summary className="cursor-pointer">{t('ui.natalFoundation.correlationsLabel')}</summary>
+                      <CareerTraceReferences label={t('ui.natalFoundation.correlationIds')} ids={assessment.correlationIdentityKeys} />
+                    </details>
                   )}
                   {assessment.diagnosticCodes.length > 0 && (
-                    <p>{assessment.diagnosticCodes.join(', ')}</p>
+                    <details className="rounded-lg border border-ca-border p-2">
+                      <summary className="cursor-pointer">{t('ui.natalFoundation.diagnosticCodesLabel')}</summary>
+                      <CareerTraceReferences label={t('ui.natalFoundation.diagnosticCodesLabel')} ids={assessment.diagnosticCodes} />
+                    </details>
                   )}
                 </li>
               );

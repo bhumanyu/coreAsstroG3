@@ -8,7 +8,8 @@ import type { CareerExperienceDisplayMode } from '../../../product/analysis/care
 export const CareerEventTimelineNarrative: React.FC<{
   events: CareerPredictiveReportViewModel['events'];
   displayMode?: CareerExperienceDisplayMode;
-}> = ({ events, displayMode = 'FINDINGS' }) => {
+  displayTimeZone?: string;
+}> = ({ events, displayMode = 'FINDINGS', displayTimeZone = 'UTC' }) => {
   const { t, i18n } = useTranslation('career');
   const { t: tEnum } = useTranslation('enums');
   const technical = displayMode === 'TECHNICAL';
@@ -24,7 +25,7 @@ export const CareerEventTimelineNarrative: React.FC<{
           {events.windows.map(window => (
             <li key={window.id} className="rounded-lg border border-ca-border bg-ca-bg/40 p-3">
               <p className="text-sm font-medium text-ca-text">{careerStatusLabel(tEnum, 'careerGenericWindowType', window.type)}</p>
-              {(window.start || window.end) && <p className="text-xs text-ca-text-muted">{careerDateFormat(window.start, i18n.language, 'UTC', t('ui.predictiveReport.events.startUnavailable'))} – {careerDateFormat(window.end, i18n.language, 'UTC', t('ui.predictiveReport.events.endUnavailable'))}</p>}
+              {(window.start || window.end) && <p className="text-xs text-ca-text-muted">{careerDateFormat(window.start, i18n.language, displayTimeZone, t('ui.predictiveReport.events.startUnavailable'))} – {careerDateFormat(window.end, i18n.language, displayTimeZone, t('ui.predictiveReport.events.endUnavailable'))}</p>}
               <p className="text-sm text-ca-text-muted">{t('ui.predictiveReport.events.windowStatement')}</p>
               <details open={technical} className="mt-2 text-xs text-ca-text-muted">
                 <summary className="cursor-pointer">{t('ui.predictiveReport.events.qualificationDetails')}</summary>

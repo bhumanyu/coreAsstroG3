@@ -76,6 +76,27 @@ afterEach(async () => {
 });
 
 describe('CareerAnalyticalAxesSection findings copy', () => {
+  it('uses the selected IANA display timezone and UTC as the fallback', () => {
+    const datedAxes: ProductCareerAnalyticalAxes = {
+      ...axes,
+      timing: {
+        ...axes.timing,
+        result: {
+          ...axes.timing.result!,
+          candidateWindows: [{
+            ...axes.timing.result!.candidateWindows[0],
+            start: '2027-01-01T10:15:00Z',
+            end: '2028-01-01T10:15:00Z'
+          }]
+        }
+      }
+    };
+    const { rerender } = render(<CareerAnalyticalAxesSection axes={datedAxes} />);
+    expect(screen.getByText(/UTC/)).toBeInTheDocument();
+    rerender(<CareerAnalyticalAxesSection axes={datedAxes} displayTimeZone="Asia/Kolkata" />);
+    expect(screen.getByText(/Asia\/Kolkata/)).toBeInTheDocument();
+  });
+
   it('uses explanatory prose and reserves coverage and conflict counts for technical mode', () => {
     const { container, rerender } = render(<CareerAnalyticalAxesSection axes={axes} />);
 

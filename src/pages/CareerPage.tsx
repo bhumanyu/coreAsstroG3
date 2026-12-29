@@ -199,6 +199,7 @@ export const CareerPage: React.FC<CareerPageProps> = ({
     INSIGHTS: insightsViewModel ? (
       <CareerInsights
         model={insightsViewModel}
+        displayTimeZone={displayTimeZone}
         onOpenDetailedAnalysis={() => setActiveLayer('DETAILED_ANALYSIS')}
         onOpenTechnicalEvidence={openTechnical}
         onOpenReasoning={() => onNavigate?.('reasoning')}
@@ -239,12 +240,12 @@ export const CareerPage: React.FC<CareerPageProps> = ({
           <button type="button" onClick={openTechnical} className="underline text-ca-primary focus-visible:outline focus-visible:outline-2">{t('presentation.detailsLink')}</button>
         </aside>}
         {viewModel.outcomeQualification && <section id="career-outcomes" tabIndex={-1} aria-label={t('ui.outcomes.title')} className="scroll-mt-6">
-          <CareerOutcomeQualificationSection outcomeQualification={viewModel.outcomeQualification} displayMode="FINDINGS" />
+          <CareerOutcomeQualificationSection outcomeQualification={viewModel.outcomeQualification} displayMode="FINDINGS" displayTimeZone={displayTimeZone} />
         </section>}
         {viewModel.eventTimeline && <section id="career-events" tabIndex={-1} aria-label={t('sections.events')} className="scroll-mt-6">
-          <CareerEventTimelineSection eventTimeline={viewModel.eventTimeline} diagnostics={viewModel.eventTimelineDiagnostics} displayMode="FINDINGS" />
+          <CareerEventTimelineSection eventTimeline={viewModel.eventTimeline} diagnostics={viewModel.eventTimelineDiagnostics} displayMode="FINDINGS" displayTimeZone={displayTimeZone} />
         </section>}
-        <CareerAnalyticalAxesSection axes={viewModel.analyticalAxes} displayMode="FINDINGS" />
+        <CareerAnalyticalAxesSection axes={viewModel.analyticalAxes} displayMode="FINDINGS" displayTimeZone={displayTimeZone} />
         {predictiveReport && (
           <CareerPredictiveReport report={predictiveReport} displayMode="FINDINGS" showOutlookSummary={false} displayTimeZone={displayTimeZone} />
         )}
@@ -259,15 +260,15 @@ export const CareerPage: React.FC<CareerPageProps> = ({
         <CareerPathwayComparisonSection pathwayPotential={viewModel.pathwayPotential} natalPathways={viewModel.natalPathways} displayMode="TECHNICAL" displayTimeZone={displayTimeZone} />
         <section id="career-outcomes-technical" tabIndex={-1} aria-label={t('ui.outcomes.title')} className="scroll-mt-6">
           {viewModel.outcomeQualification
-            ? <CareerOutcomeQualificationSection outcomeQualification={viewModel.outcomeQualification} displayMode="TECHNICAL" />
+            ? <CareerOutcomeQualificationSection outcomeQualification={viewModel.outcomeQualification} displayMode="TECHNICAL" displayTimeZone={displayTimeZone} />
             : <div className="rounded-2xl border border-ca-border bg-ca-surface/60 p-5 text-sm text-ca-text-muted">{t('unavailable.outcome')}</div>}
         </section>
         <section id="career-events-technical" tabIndex={-1} aria-label={t('sections.events')} className="scroll-mt-6">
           {viewModel.eventTimeline
-            ? <CareerEventTimelineSection eventTimeline={viewModel.eventTimeline} diagnostics={viewModel.eventTimelineDiagnostics} displayMode="TECHNICAL" />
+            ? <CareerEventTimelineSection eventTimeline={viewModel.eventTimeline} diagnostics={viewModel.eventTimelineDiagnostics} displayMode="TECHNICAL" displayTimeZone={displayTimeZone} />
             : <div className="rounded-2xl border border-ca-border bg-ca-surface/60 p-5 text-sm text-ca-text-muted">{t('unavailable.timeline')}</div>}
         </section>
-        <CareerAnalyticalAxesSection axes={viewModel.analyticalAxes} displayMode="TECHNICAL" />
+        <CareerAnalyticalAxesSection axes={viewModel.analyticalAxes} displayMode="TECHNICAL" displayTimeZone={displayTimeZone} />
         <section id="career-natal-foundation" tabIndex={-1} aria-label={t('ui.natalFoundation.title')} className="scroll-mt-6">
           <CareerNatalFoundationSection
             foundation={viewModel.natalFoundation}

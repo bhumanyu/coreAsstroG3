@@ -19,6 +19,7 @@ export interface CareerInsightsProps {
   readonly onOpenDetailedAnalysis: () => void;
   readonly onOpenTechnicalEvidence: () => void;
   readonly onOpenReasoning?: () => void;
+  readonly displayTimeZone?: string;
 }
 
 /**
@@ -58,7 +59,7 @@ const FactorList: React.FC<{ items: readonly CareerInsightFactor[]; empty: strin
   </div>
 );
 
-export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDetailedAnalysis, onOpenTechnicalEvidence, onOpenReasoning }) => {
+export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDetailedAnalysis, onOpenTechnicalEvidence, onOpenReasoning, displayTimeZone = 'UTC' }) => {
   const { t, i18n } = useTranslation('career');
   const { t: te } = useTranslation('enums');
   const unavailable = t('insights.valueUnavailable');
@@ -279,13 +280,13 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
               <p className="text-xs text-ca-text-muted">{hierarchyPresentation.levels}</p>{hierarchyReason && <p className="text-xs text-ca-text-muted">{hierarchyReason}</p>}
             </div>
           )}
-          {periods.length > 0 && <div className="grid gap-2 sm:grid-cols-3">{periods.map((p, i) => <div key={p.level + String(i)} className="rounded-xl border border-ca-border p-3 space-y-1"><p className="text-xs font-semibold text-ca-text">{t('ui.dasha.levels.' + p.level)} · {p.planet ? careerPlanet(t, p.planet) : t('ui.dasha.unknownPlanet')}</p><p className="text-xs text-ca-text-muted">{careerDateFormat(p.start, i18n.language, 'UTC', '—')} – {careerDateFormat(p.end, i18n.language, 'UTC', '—')}</p><p className="text-xs text-ca-text-muted">{label('productDirection', p.direction)} · {label('activationEffect', String(p.effect))}</p><p className="text-xs text-ca-text-muted">{p.statement ? narrativeText(p.statement) : label('activationEffect', String(p.effect))}</p><p className="text-xs text-ca-text-muted">{p.conditionAssessment ? label('careerConditionAssessment', p.conditionAssessment) : t('insights.timing.conditionNotAssessed')}</p></div>)}</div>}
+          {periods.length > 0 && <div className="grid gap-2 sm:grid-cols-3">{periods.map((p, i) => <div key={p.level + String(i)} className="rounded-xl border border-ca-border p-3 space-y-1"><p className="text-xs font-semibold text-ca-text">{t('ui.dasha.levels.' + p.level)} · {p.planet ? careerPlanet(t, p.planet) : t('ui.dasha.unknownPlanet')}</p><p className="text-xs text-ca-text-muted">{careerDateFormat(p.start, i18n.language, displayTimeZone, '—')} – {careerDateFormat(p.end, i18n.language, displayTimeZone, '—')}</p><p className="text-xs text-ca-text-muted">{label('productDirection', p.direction)} · {label('activationEffect', String(p.effect))}</p><p className="text-xs text-ca-text-muted">{p.statement ? narrativeText(p.statement) : label('activationEffect', String(p.effect))}</p><p className="text-xs text-ca-text-muted">{p.conditionAssessment ? label('careerConditionAssessment', p.conditionAssessment) : t('insights.timing.conditionNotAssessed')}</p></div>)}</div>}
         </div>
         <div><h3 className="text-sm font-semibold text-ca-text">{t('insights.timing.indicative')}</h3>
-          {indicativeMessage ?? timingWindows.map((w, i) => <p key={i} className="text-sm text-ca-text-muted">{t('ui.dasha.levels.' + w.level)} · {w.planet ? careerPlanet(t, w.planet) : ''} · {w.dated && w.start && w.end ? `${careerDateFormat(w.start, i18n.language)} – ${careerDateFormat(w.end, i18n.language)}` : t('insights.timing.untimed')} · {label('productDirection', w.direction)}{w.effect ? ` · ${label('activationEffect', w.effect)}` : ''}</p>)}
+          {indicativeMessage ?? timingWindows.map((w, i) => <p key={i} className="text-sm text-ca-text-muted">{t('ui.dasha.levels.' + w.level)} · {w.planet ? careerPlanet(t, w.planet) : ''} · {w.dated && w.start && w.end ? `${careerDateFormat(w.start, i18n.language, displayTimeZone)} – ${careerDateFormat(w.end, i18n.language, displayTimeZone)}` : t('insights.timing.untimed')} · {label('productDirection', w.direction)}{w.effect ? ` · ${label('activationEffect', w.effect)}` : ''}</p>)}
         </div>
         <div><h3 className="text-sm font-semibold text-ca-text">{t('insights.timing.events')}</h3>
-          {eventsMessage ?? eventWindows.map((w, i) => <p key={i} className="text-sm text-ca-text-muted">{label('careerGenericWindowType', w.genericType)} · {label('careerWindowTimingType', w.timing.type)}{w.timing.type === 'DASHA_PERIOD_WINDOW' && w.timing.start && w.timing.end ? ` · ${careerDateFormat(w.timing.start, i18n.language)} – ${careerDateFormat(w.timing.end, i18n.language)}` : ''}</p>)}
+          {eventsMessage ?? eventWindows.map((w, i) => <p key={i} className="text-sm text-ca-text-muted">{label('careerGenericWindowType', w.genericType)} · {label('careerWindowTimingType', w.timing.type)}{w.timing.type === 'DASHA_PERIOD_WINDOW' && w.timing.start && w.timing.end ? ` · ${careerDateFormat(w.timing.start, i18n.language, displayTimeZone)} – ${careerDateFormat(w.timing.end, i18n.language, displayTimeZone)}` : ''}</p>)}
           {eventTimeline?.status === 'PARTIAL' && eventWindows.length > 0 && <p className="text-xs text-ca-text-muted">{t('ui.timeline.partialWindows')}</p>}
           {eventTimeline?.reasonCodes.map(code => <p key={code} className="text-xs text-ca-text-muted">{t('ui.timeline.reasons.' + code)}</p>)}
         </div>

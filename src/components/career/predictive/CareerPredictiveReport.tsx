@@ -46,7 +46,7 @@ export const CareerPredictiveReport: React.FC<{
         <header className="space-y-1">
           <p className="text-xs uppercase tracking-[0.18em] text-ca-primary">{t('ui.predictiveReport.eyebrow')}</p>
           <h2 className="text-2xl font-bold text-ca-text">{t('ui.predictiveReport.title')}</h2>
-          <p className="text-sm text-ca-text-muted">{t('ui.predictiveReport.asOf', { asOf: careerDateFormat(report.asOf, i18n.language) })}</p>
+          <p className="text-sm text-ca-text-muted">{t('ui.predictiveReport.asOf', { asOf: careerDateFormat(report.asOf, i18n.language, displayTimeZone) })}</p>
         </header>
         <section aria-labelledby="career-predictive-technical-title" className="rounded-2xl border border-ca-border bg-ca-surface p-5 space-y-4">
           <h3 id="career-predictive-technical-title" className="text-lg font-semibold text-ca-text">{t('ui.predictiveReport.technicalTitle')}</h3>
@@ -139,7 +139,7 @@ export const CareerPredictiveReport: React.FC<{
       <header className="space-y-1">
         <p className="text-xs uppercase tracking-[0.18em] text-ca-primary">{t('ui.predictiveReport.eyebrow')}</p>
         <h2 className="text-2xl font-bold text-ca-text">{t('ui.predictiveReport.title')}</h2>
-        <p className="text-sm text-ca-text-muted">{t('ui.predictiveReport.asOf', { asOf: careerDateFormat(report.asOf, i18n.language) })}</p>
+        <p className="text-sm text-ca-text-muted">{t('ui.predictiveReport.asOf', { asOf: careerDateFormat(report.asOf, i18n.language, displayTimeZone) })}</p>
       </header>
 
       {showOutlookSummary && (
@@ -184,7 +184,7 @@ export const CareerPredictiveReport: React.FC<{
       </section>
 
       <CareerPeriodPredictions hierarchyAssessment={hierarchyAssessment} periods={report.periods} asOf={report.asOf} displayMode={displayMode} displayTimeZone={displayTimeZone} />
-      <CareerEventTimelineNarrative events={report.events} displayMode={displayMode} />
+      <CareerEventTimelineNarrative events={report.events} displayMode={displayMode} displayTimeZone={displayTimeZone} />
       <CareerUncertaintySection factors={report.factors} limitations={report.limitations} displayMode={displayMode} />
       <details className="rounded-xl border border-ca-border/70 p-3 text-xs text-ca-text-muted">
         <summary className="cursor-pointer font-medium text-ca-text">{t('ui.predictiveReport.aboutExplanations')}</summary>

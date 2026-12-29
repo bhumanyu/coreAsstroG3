@@ -8,11 +8,13 @@ import type { CareerExperienceDisplayMode } from '../../product/analysis/careerE
 export interface CareerAnalyticalAxesSectionProps {
   readonly axes?: ProductCareerAnalyticalAxes;
   readonly displayMode?: CareerExperienceDisplayMode;
+  readonly displayTimeZone?: string;
 }
 
 export const CareerAnalyticalAxesSection: React.FC<CareerAnalyticalAxesSectionProps> = ({
   axes,
-  displayMode = 'FINDINGS'
+  displayMode = 'FINDINGS',
+  displayTimeZone = 'UTC'
 }) => {
   const { t, i18n } = useTranslation('career');
   const { t: tEnum } = useTranslation('enums');
@@ -86,11 +88,11 @@ export const CareerAnalyticalAxesSection: React.FC<CareerAnalyticalAxesSectionPr
               {axes.timing.result.candidateWindows.map((window, index) => (
                 <p key={`${window.level}-${window.planet ?? 'unknown'}-${index}`} className="text-xs text-ca-text-muted">
                   {technical
-                    ? `${careerStatusLabel(tEnum, 'dashaLevel', window.level)} ${window.planet ?? ''}: ${window.dated ? `${careerDateFormat(window.start, i18n.language, 'UTC', t('ui.axes.unknown'))} — ${careerDateFormat(window.end, i18n.language, 'UTC', t('ui.axes.unknown'))}` : t('ui.axes.untimed')} · ${careerStatusLabel(tEnum, 'activationEffect', window.effect)} · ${careerStatusLabel(tEnum, 'productDirection', window.direction)}`
+                    ? `${careerStatusLabel(tEnum, 'dashaLevel', window.level)} ${window.planet ?? ''}: ${window.dated ? `${careerDateFormat(window.start, i18n.language, displayTimeZone, t('ui.axes.unknown'))} — ${careerDateFormat(window.end, i18n.language, displayTimeZone, t('ui.axes.unknown'))}` : t('ui.axes.untimed')} · ${careerStatusLabel(tEnum, 'activationEffect', window.effect)} · ${careerStatusLabel(tEnum, 'productDirection', window.direction)}`
                     : t('ui.axes.timingWindowSummary', {
                       period: `${careerStatusLabel(tEnum, 'dashaLevel', window.level)} ${window.planet ?? ''}`.trim(),
                       dates: window.dated
-                        ? `${careerDateFormat(window.start, i18n.language, 'UTC', t('ui.axes.unknown'))} — ${careerDateFormat(window.end, i18n.language, 'UTC', t('ui.axes.unknown'))}`
+                        ? `${careerDateFormat(window.start, i18n.language, displayTimeZone, t('ui.axes.unknown'))} — ${careerDateFormat(window.end, i18n.language, displayTimeZone, t('ui.axes.unknown'))}`
                         : t('ui.axes.untimed'),
                       effect: careerStatusLabel(tEnum, 'activationEffect', window.effect),
                       direction: careerStatusLabel(tEnum, 'productDirection', window.direction)
