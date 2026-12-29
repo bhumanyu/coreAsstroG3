@@ -269,7 +269,7 @@ export function createRealExplanationService(
           });
         }
 
-        if (!catalog.size || catalog.canonicalOmitted) {
+        if (catalog.completeness === 'INSUFFICIENT' || catalog.size === 0 || catalog.canonicalOmitted) {
           outcome = 'REJECTED';
           answer = fail('REJECTED');
         } else {
@@ -368,7 +368,7 @@ export function createRealExplanationService(
             }
 
             const result: AiExplanationViewModel =
-              catalog.omitted || snap.status === 'PARTIAL'
+              catalog.completeness === 'PARTIAL' || snap.status === 'PARTIAL'
                 ? Object.freeze({
                   ...mapped,
                   status: 'PARTIAL',

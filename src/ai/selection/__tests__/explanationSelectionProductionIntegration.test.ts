@@ -155,4 +155,18 @@ describe('DES-02C2 production graph/catalog integration (synthetic only)', () =>
       expect(buildClaimCatalog(result.explanationContext).input).toBe(direct.catalog.input);
     }
   });
+  it('C3 catalog completeness is computed after real selector and materializer', () => {
+    const context = producer([item('C3-FINDING', { ruleId: 'R:C3' })]);
+    const { graph } = pipeline(context, 'CAREER_ANALYSIS');
+    const complete = buildClaimCatalog(graph);
+    expect(complete.completeness).toBe('COMPLETE');
+    expect(complete.omissions).toEqual([]);
+    expect(complete.bytes).toBe(Buffer.byteLength(complete.input, 'utf8'));
+    const partial = buildClaimCatalog(graph, { capacity: { maxChoices: 2 } });
+    expect(partial.completeness).not.toBe('COMPLETE');
+    expect(partial.omitted).toBe(partial.omissions.length);
+    expect(partial.omissions.every(o => o.reason === 'CATALOG_CHOICE_LIMIT' ||
+      o.reason === 'DEPENDENCY_NOT_ADMITTED')).toBe(true);
+  });
+
 });

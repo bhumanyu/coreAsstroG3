@@ -110,7 +110,8 @@ describe('AI-05F trusted chart -> real adapter -> AI-02 renderer (mock OpenAI)',
     }
     const without=buildClaimCatalog({...base,canonicalConclusion:null});
     expect(without.canonicalOmitted).toBe(false);
-    expect(without.translate({...onlyFinding,claims:[{...onlyFinding.claims[0],targetId:'c1'}]}).claims[0].targetId).toBe('finding:assessment:CAREER:good');
+    expect(without.completeness).toBe('INSUFFICIENT');
+    expect(() => without.translate({...onlyFinding,claims:[{...onlyFinding.claims[0],targetId:'c1'}]})).toThrow('Missing canonical conclusion');
     const real=buildClaimCatalog(graph);
     expect(real.omitted+real.size).toBe(Number(!!graph.canonicalConclusion)+graph.findings.length+graph.relationships.length+graph.rules.length);
   });
@@ -131,10 +132,38 @@ describe('AI-05F trusted chart -> real adapter -> AI-02 renderer (mock OpenAI)',
       expect(await dropped.service.execute(principal,dropped.input)).toEqual({ok:false,reason:'REJECTED'});
       expect(dropped.fetcher).not.toHaveBeenCalled();
       expect(dropped.governance.finish).toHaveBeenCalledExactlyOnceWith(expect.anything(),'REJECTED',undefined,undefined);
-      spy.mockReturnValueOnce(ready(canonicalGraph('Canonical statement')));
+      spy.mockReturnValueOnce(ready({...canonicalGraph('Canonical statement'),rules:[]}));
       const result=await partial.service.execute(principal,partial.input);
-      expect(result).toMatchObject({ok:true,result:{status:'PARTIAL'},provenance:{catalogOmitted:2}});
+      expect(result).toMatchObject({ok:true,result:{status:'PARTIAL'},provenance:{catalogOmitted:1}});
+      expect(partial.fetcher).toHaveBeenCalledTimes(2);
+      expect(partial.governance.finish).toHaveBeenCalledExactlyOnceWith(
+        expect.anything(), 'SUCCEEDED', expect.any(Number), expect.anything(),
+      );
+      if (result.ok) expect(result.result.warnings.length).toBeGreaterThan(0);
     } finally {spy.mockRestore();}
+  });
+  it('rejects catalog INSUFFICIENT before provider and settles exactly once', async () => {
+    const s = setup();
+    const spy = vi.spyOn(selectionModule, 'buildSelectedExplanationContext');
+    const malformed = canonicalGraph('Synthetic canonical');
+    const graphWithMissingRequiredRule = {
+      ...malformed, rules: [{ ruleId: 'R-MISSING', findingIds: ['finding:evidence:ABSENT'] }],
+    } as ExplanationContext;
+    spy.mockReturnValueOnce({
+      outcome: 'READY', explanationContext: graphWithMissingRequiredRule,
+      selection: { outcome: 'COMPLETE', policyVersion: 'synthetic', selectedIds: [],
+        omissions: [], diagnostics: [] }, adapterDiagnostics: [],
+    });
+    try {
+      const catalog = buildClaimCatalog(graphWithMissingRequiredRule);
+      expect(catalog.completeness).toBe('INSUFFICIENT');
+      expect(catalog.canonicalOmitted).toBe(false);
+      expect(await s.service.execute(principal, s.input)).toEqual({ ok: false, reason: 'REJECTED' });
+      expect(s.fetcher).not.toHaveBeenCalled();
+      expect(s.governance.finish).toHaveBeenCalledExactlyOnceWith(
+        expect.anything(), 'REJECTED', undefined, undefined,
+      );
+    } finally { spy.mockRestore(); }
   });
   function setup(mode:'valid'|'invented'|'unknown'|'http'='valid') {
     const requestId=randomUUID(), input={requestId,analysisId:chart.snapshot.metadata.analysisId,revisionId:chart.snapshot.metadata.revisionId,snapshotHash:chart.hash,task:'CAREER_ANALYSIS',consentVersion:APPLICATION_CONSENT_VERSION};
