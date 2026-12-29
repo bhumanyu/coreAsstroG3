@@ -5,14 +5,14 @@ import { isOpaqueId, type Principal } from '../auth/identityRepository';
 import { isRevisionId, SNAPSHOT_SCHEMA } from '../analysis/trustedSnapshot';
 import { isAi03Task, type Ai03Task } from '../../../src/ai/types/ai03Task';
 import { AI05F_MODEL, AI05F_PRICING_VERSION, estimatedCost, isProviderTokenCount, MAX_INPUT_TOKENS, type ProviderUsage } from '../ai/openAiResponses';
-import { APPLICATION_CONSENT_VERSION } from '../../../src/ai/application/applicationContract';
+import { APPLICATION_CONSENT_VERSION, OLLAMA_APPLICATION_CONSENT_VERSION } from '../../../src/ai/application/applicationContract';
 import { validateGovernancePolicy, utcQuotaWindow, type GovernancePolicy } from './governancePolicy';
 
 const operationSchema = z.discriminatedUnion('kind', [
-  z.object({kind:z.literal('ANALYSIS_CREATE'),consentVersion:z.literal(APPLICATION_CONSENT_VERSION).optional()}).strict(),
+  z.object({kind:z.literal('ANALYSIS_CREATE'),consentVersion:z.enum([APPLICATION_CONSENT_VERSION,OLLAMA_APPLICATION_CONSENT_VERSION]).optional()}).strict(),
   z.object({kind:z.literal('EXPLANATION'),analysisId:z.string().refine(isRevisionId),
     revisionId:z.string().refine(isRevisionId),snapshotHash:z.string().regex(/^[0-9a-f]{64}$/),
-    task:z.custom<Ai03Task>(isAi03Task),providerTarget:z.enum(['openai','ollama-dev']).optional(),consentVersion:z.literal(APPLICATION_CONSENT_VERSION).optional()}).strict(),
+    task:z.custom<Ai03Task>(isAi03Task),providerTarget:z.enum(['openai','ollama-dev']).optional(),consentVersion:z.enum([APPLICATION_CONSENT_VERSION,OLLAMA_APPLICATION_CONSENT_VERSION]).optional()}).strict(),
 ]);
 export type GovernanceOperation = Readonly<z.infer<typeof operationSchema>>;
 export type GovernanceLease = Readonly<{ leaseId: string; requestId: string; expiresAtMs: number; reservedCostMicrousd: number }>;

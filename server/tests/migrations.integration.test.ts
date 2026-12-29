@@ -425,6 +425,81 @@ run('postgres migration integration', () => {
     await expect(p.query("UPDATE ai_governance_audit SET event='FAILED' WHERE lease_id=$1",[first.leaseId])).rejects.toThrow('append-only');
   },60000);
 
+  it('applies 009-011 then 012 in order, preserving historical consent rows and immutability',async()=>{
+    const migrations=await readMigrations(new URL('../migrations/',import.meta.url));
+    const names=migrations.map(m=>m.name);
+    expect(names.indexOf('009_application_consent.sql')).toBeLessThan(names.indexOf('011_activation_audit.sql'));
+    expect(names.indexOf('011_activation_audit.sql')).toBeLessThan(names.indexOf('012_provider_aware_consent.sql'));
+    const consentDb=`coreastro_migration_test_${randomUUID().replaceAll('-','').slice(0,12)}`;
+    assertDisposableDatabaseName(consentDb);
+    await adminPool!.query(`CREATE DATABASE ${pg.escapeIdentifier(consentDb)}`);
+    const consentUrl=new URL(databaseUrl);
+    consentUrl.pathname='/'+consentDb;
+    consentUrl.hash='';
+    const p=new pg.Pool({connectionString:consentUrl.toString(),max:2,
+      connectionTimeoutMillis:config.DB_CONNECT_TIMEOUT_MS,
+      statement_timeout:config.DB_STATEMENT_TIMEOUT_MS,
+      lock_timeout:config.DB_LOCK_TIMEOUT_MS,
+      query_timeout:config.DB_STATEMENT_TIMEOUT_MS+1000,
+      idleTimeoutMillis:10000});
+    p.on('error',()=>{});
+    try {
+      // Historical state: everything through 011, before the provider-aware constraint.
+      const through011=migrations.filter(m=>m.name<='011_activation_audit.sql');
+      await migrate(p,through011,through011.map(m=>m.name));
+      await p.query("INSERT INTO tenants(id) VALUES ('m_tenant')");
+      await p.query("INSERT INTO users(id,issuer,subject) VALUES ('m_user','test','m-user')");
+      await p.query("INSERT INTO tenant_memberships(tenant_id,user_id) VALUES ('m_tenant','m_user')");
+      const insertCreate=async(consent:string|null)=>{
+        const leaseId=randomUUID();
+        await p.query(`INSERT INTO ai_governance_operations
+          (lease_id,request_id,tenant_id,user_id,kind,policy_fingerprint,window_start,created_at,expires_at,token_expires_at,reserved_cost_microusd,consent_version)
+          VALUES ($1,$2,'m_tenant','m_user','ANALYSIS_CREATE',$3,now(),now(),now()+interval '1 hour',now()+interval '1 hour',0,$4)`,
+          [leaseId,randomUUID(),'a'.repeat(64),consent]);
+        return leaseId;
+      };
+      const historicalOpenAi=await insertCreate('AI-05G-v1');
+      const historicalNull=await insertCreate(null);
+      // 012 applies on top without rewriting or invalidating historical rows.
+      await migrate(p,migrations);
+      expect(await ledgerCount(p)).toBe(migrations.length);
+      const persisted=async(leaseId:string)=>(await p.query<{consent_version:string|null}>(
+        'SELECT consent_version FROM ai_governance_operations WHERE lease_id=$1',[leaseId])).rows[0]?.consent_version;
+      expect(await persisted(historicalOpenAi)).toBe('AI-05G-v1');
+      expect(await persisted(historicalNull)).toBeNull();
+      const ollama=await insertCreate('AI-05G-OLLAMA-v1');
+      expect(await persisted(ollama)).toBe('AI-05G-OLLAMA-v1');
+      await expect(insertCreate('AI-05G-unknown')).rejects.toThrow();
+      // Immutability still blocks consent_version and provider_target changes.
+      await expect(p.query("UPDATE ai_governance_operations SET consent_version='AI-05G-v1' WHERE lease_id=$1",[ollama]))
+        .rejects.toThrow('immutable');
+      await expect(p.query("UPDATE ai_governance_operations SET provider_target='openai' WHERE lease_id=$1",[ollama]))
+        .rejects.toThrow('immutable');
+      // An EXPLANATION reservation can carry the Ollama consent and provider target.
+      const analysisId=randomUUID(),revisionId=randomUUID(),snapshotHash='b'.repeat(64);
+      await p.query(`INSERT INTO analyses(id,tenant_id,owner_user_id,snapshot,snapshot_hash,rule_version,
+        interpretation_policy_version,engine_version,schema_version,expires_at,revision_id,analysis_as_of,input_fingerprint,configuration_fingerprint)
+        VALUES($1,'m_tenant','m_user','{}',$2,'rules','policy','engine','AI-05D-v1',now()+interval '1 day',$3,now(),$2,$2)`,
+        [analysisId,snapshotHash,revisionId]);
+      const explainLease=randomUUID();
+      await p.query(`INSERT INTO ai_governance_operations
+        (lease_id,request_id,tenant_id,user_id,kind,analysis_id,revision_id,snapshot_hash,task,policy_fingerprint,
+         window_start,created_at,expires_at,token_expires_at,reserved_cost_microusd,consent_version,provider_target)
+        VALUES($1,$2,'m_tenant','m_user','EXPLANATION',$3,$4,$5,'CAREER_ANALYSIS',$6,now(),now(),now()+interval '1 hour',now()+interval '1 hour',50000,'AI-05G-OLLAMA-v1','ollama-dev')`,
+        [explainLease,randomUUID(),analysisId,revisionId,snapshotHash,'a'.repeat(64)]);
+      expect((await p.query<{consent_version:string;provider_target:string}>(
+        'SELECT consent_version,provider_target FROM ai_governance_operations WHERE lease_id=$1',[explainLease])).rows[0])
+        .toEqual({consent_version:'AI-05G-OLLAMA-v1',provider_target:'ollama-dev'});
+      await expect(p.query("UPDATE ai_governance_operations SET consent_version='AI-05G-v1' WHERE lease_id=$1",[explainLease]))
+        .rejects.toThrow('immutable');
+      await expect(p.query("UPDATE ai_governance_operations SET provider_target='openai' WHERE lease_id=$1",[explainLease]))
+        .rejects.toThrow('immutable');
+    } finally {
+      await p.end();
+      await adminPool!.query(`DROP DATABASE IF EXISTS ${pg.escapeIdentifier(consentDb)} WITH (FORCE)`);
+    }
+  },30000);
+
   it('retains unresolved leases, quota counters and referenced charts; dry-run rolls back',async()=>{
     // Retention has a deliberately global safety gate. Other tests in this
     // file create temporary held/active leases; share no database with them.

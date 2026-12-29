@@ -11,16 +11,17 @@ import { GovernanceDenied,type createGovernedAnalysisService } from '../governan
 import type { GovernanceService } from '../governance/governanceService';
 import type { createRealExplanationService } from '../ai/realExplanationService';
 import { isAi03Task,type Ai03Task } from '../../../src/ai/types/ai03Task';
-import { APPLICATION_CONSENT_VERSION,APPLICATION_SCOPES } from '../../../src/ai/application/applicationContract';
+import { APPLICATION_CONSENT_VERSION,APPLICATION_SCOPES,OLLAMA_APPLICATION_CONSENT_VERSION,type ApplicationConsentVersion } from '../../../src/ai/application/applicationContract';
 
 export type ApplicationServices = {
   analysis:Pick<ReturnType<typeof createGovernedAnalysisService>,'create'>;
   trusted:Pick<ReturnType<typeof createTrustedAnalysisService>,'readReceipt'|'recheckAuthorization'>;
   governance:Pick<GovernanceService,'readOwnUsage'>;
+  consentVersion:ApplicationConsentVersion;
   terms?:RemoteTerms;
   explanation:Pick<ReturnType<typeof createRealExplanationService>,'execute'>|null;
 };
-const consent=z.literal(APPLICATION_CONSENT_VERSION);
+const consent=z.enum([APPLICATION_CONSENT_VERSION,OLLAMA_APPLICATION_CONSENT_VERSION]);
 const createSchema=z.object({birth:z.unknown(),consentVersion:consent}).strict();
 const explainSchema=z.object({analysisId:z.string().refine(isRevisionId),revisionId:z.string().refine(isRevisionId),
   snapshotHash:z.string().regex(/^[a-f0-9]{64}$/),task:z.custom<Ai03Task>(isAi03Task),consentVersion:consent}).strict();
@@ -82,7 +83,7 @@ export function registerApplicationRoutes(app:FastifyInstance,auth:AuthService,s
   app.get('/v1/ai/capabilities',wrap(APPLICATION_SCOPES.read,async p=>ok({
     ...(services.explanation&&services.terms?{terms:services.terms}:{}),
     remoteEnabled:!!services.explanation,canCreate:allowed(p,APPLICATION_SCOPES.create),
-    canExplain:allowed(p,APPLICATION_SCOPES.explain),consentVersion:APPLICATION_CONSENT_VERSION
+    canExplain:allowed(p,APPLICATION_SCOPES.explain),consentVersion:services.consentVersion
   })));
   app.get('/v1/ai/usage',wrap(APPLICATION_SCOPES.read,async(p,r)=>{
     const usage=await services.governance.readOwnUsage(p,r.deadlineSignal);
@@ -91,6 +92,7 @@ export function registerApplicationRoutes(app:FastifyInstance,auth:AuthService,s
   app.post('/v1/analyses',wrap(APPLICATION_SCOPES.create,async(p,r)=>{
     const parsed=createSchema.safeParse(r.body);
     if(!parsed.success)return error('INVALID_REQUEST');
+    if(parsed.data.consentVersion!==services.consentVersion)return error('INVALID_REQUEST');
     let birth;
     try {birth=parseTrustedBirth(parsed.data.birth,new Date());}catch{return error('INVALID_REQUEST');}
     const receipt=await services.analysis.create(p,birth,r.id,r.deadlineSignal,parsed.data.consentVersion);
@@ -106,6 +108,7 @@ export function registerApplicationRoutes(app:FastifyInstance,auth:AuthService,s
     if(!services.explanation)return error('REMOTE_DISABLED');
     const parsed=explainSchema.safeParse(r.body);
     if(!parsed.success)return error('INVALID_REQUEST');
+    if(parsed.data.consentVersion!==services.consentVersion)return error('INVALID_REQUEST');
     const result=await services.explanation.execute(p,{...parsed.data,requestId:r.id},r.deadlineSignal);
     return result.ok?ok(result):error(result.reason);
   }));

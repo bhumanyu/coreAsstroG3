@@ -8,7 +8,8 @@ import { buildClaimCatalog } from '../src/ai/claimCatalog';
 import { buildProductAiContext } from '../../src/ai/context/aiContextFactory';
 import * as explanationContextModule from '../../src/ai/context/buildExplanationContext';
 import type { ExplanationContext } from '../../src/ai/types/explanationContextTypes';
-import { APPLICATION_CONSENT_VERSION } from '../../src/ai/application/applicationContract';
+import { APPLICATION_CONSENT_VERSION, OLLAMA_APPLICATION_CONSENT_VERSION } from '../../src/ai/application/applicationContract';
+import { createOllamaDevelopmentProvider } from '../src/ai/ollamaDevelopment';
 import type { GovernanceService } from '../src/governance/governanceService';
 
 const json=(v:unknown)=>new Response(JSON.stringify(v),{headers:{'content-type':'application/json'}});
@@ -122,7 +123,7 @@ describe('AI-05F trusted chart -> real adapter -> AI-02 renderer (mock OpenAI)',
     } finally {spy.mockRestore();}
   });
   function setup(mode:'valid'|'invented'|'unknown'|'http'='valid') {
-    const requestId=randomUUID(), input={requestId,analysisId:chart.snapshot.metadata.analysisId,revisionId:chart.snapshot.metadata.revisionId,snapshotHash:chart.hash,task:'CAREER_ANALYSIS'};
+    const requestId=randomUUID(), input={requestId,analysisId:chart.snapshot.metadata.analysisId,revisionId:chart.snapshot.metadata.revisionId,snapshotHash:chart.hash,task:'CAREER_ANALYSIS',consentVersion:APPLICATION_CONSENT_VERSION};
     const trusted={loadAuthorized:vi.fn(async()=>chart),recheckAuthorization:vi.fn(async()=>true)};
     const governance={reserve:vi.fn<GovernanceService['reserve']>().mockResolvedValue({ok:true,lease:{leaseId:randomUUID(),requestId,expiresAtMs:Date.now()+60000,reservedCostMicrousd:50000}}),
       isActive:vi.fn<GovernanceService['isActive']>().mockResolvedValue(true),finish:vi.fn<GovernanceService['finish']>().mockImplementation(async(_l,outcome)=>({outcome,newlySettled:true}))};
@@ -162,11 +163,52 @@ describe('AI-05F trusted chart -> real adapter -> AI-02 renderer (mock OpenAI)',
     expect(await s.service.execute(principal,{...s.input,question:'override'})).toEqual({ok:false,reason:'INVALID_REQUEST'});
     expect(s.fetcher).not.toHaveBeenCalled();
   });
+  function ollamaSetup() {
+    const requestId=randomUUID(), input={requestId,analysisId:chart.snapshot.metadata.analysisId,revisionId:chart.snapshot.metadata.revisionId,
+      snapshotHash:chart.hash,task:'CAREER_ANALYSIS',consentVersion:OLLAMA_APPLICATION_CONSENT_VERSION};
+    const trusted={loadAuthorized:vi.fn(async()=>chart),recheckAuthorization:vi.fn(async()=>true)};
+    const governance={reserve:vi.fn<GovernanceService['reserve']>().mockResolvedValue({ok:true,lease:{leaseId:randomUUID(),requestId,expiresAtMs:Date.now()+60000,reservedCostMicrousd:50000}}),
+      isActive:vi.fn<GovernanceService['isActive']>().mockResolvedValue(true),finish:vi.fn<GovernanceService['finish']>().mockImplementation(async(_l,outcome)=>({outcome,newlySettled:true}))};
+    const fetcher=vi.fn<typeof fetch>().mockImplementation(async(url,init)=>{
+      expect(String(url)).toBe('http://127.0.0.1:11434/api/chat');
+      const body=JSON.parse(String(init?.body));
+      const choices=JSON.parse(body.messages[1].content).choices as {id:string;kind:string}[];
+      const canonical=choices.find(c=>c.kind==='CANONICAL')??choices[0];
+      return json({model:'qwen2.5:3b',done:true,message:{role:'assistant',
+        content:JSON.stringify({schemaVersion:'AI-02-v1',claims:[{kind:canonical.kind,claimId:'untrusted-claim-id',targetId:canonical.id}]})},
+        prompt_eval_count:100,eval_count:20});
+    });
+    return {input,trusted,governance,fetcher,
+      service:createRealExplanationService(trusted,governance,createOllamaDevelopmentProvider('qwen2.5:3b',5000,fetcher))};
+  }
   it('rejects an unknown consent version before reserving or calling the provider',async()=>{
     const s=setup();
     expect(await s.service.execute(principal,{...s.input,consentVersion:'AI-05G-unknown'})).toEqual({ok:false,reason:'INVALID_REQUEST'});
     expect(s.governance.reserve).not.toHaveBeenCalled();
     expect(s.fetcher).not.toHaveBeenCalled();
+  });
+  it('rejects Ollama consent on the OpenAI provider before reserving or calling out',async()=>{
+    const s=setup();
+    expect(await s.service.execute(principal,{...s.input,consentVersion:OLLAMA_APPLICATION_CONSENT_VERSION})).toEqual({ok:false,reason:'INVALID_REQUEST'});
+    expect(s.governance.reserve).not.toHaveBeenCalled();
+    expect(s.fetcher).not.toHaveBeenCalled();
+  });
+  it('rejects OpenAI consent on the real Ollama provider before reserving',async()=>{
+    const s=ollamaSetup();
+    expect(await s.service.execute(principal,{...s.input,consentVersion:APPLICATION_CONSENT_VERSION})).toEqual({ok:false,reason:'INVALID_REQUEST'});
+    expect(s.governance.reserve).not.toHaveBeenCalled();
+    expect(s.fetcher).not.toHaveBeenCalled();
+  });
+  it('runs the Ollama path with Ollama consent, loopback-only fetch and no OpenAI fallback',async()=>{
+    const s=ollamaSetup();
+    const result=await s.service.execute(principal,s.input);
+    expect(s.governance.reserve).toHaveBeenCalledExactlyOnceWith(principal,expect.objectContaining({
+      kind:'EXPLANATION',consentVersion:'AI-05G-OLLAMA-v1',providerTarget:'ollama-dev'}),s.input.requestId,undefined);
+    expect(s.fetcher).toHaveBeenCalledTimes(1);
+    expect(String(s.fetcher.mock.calls[0][0])).toBe('http://127.0.0.1:11434/api/chat');
+    expect(result.ok).toBe(true);
+    if(result.ok) expect(result.result.providerId).toBe('ollama-dev');
+    expect(s.governance.finish).toHaveBeenCalledWith(expect.anything(),'SUCCEEDED',0,expect.anything());
   });
   it('does not label a cost-only overrun as a provider contract violation',async()=>{
     const s=setup();

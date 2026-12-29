@@ -2,6 +2,7 @@ import React,{useState} from 'react';
 import { useTranslation } from 'react-i18next';
 import { useRemoteAssistant } from '../../ai/application/RemoteAssistantContext';
 import type { ApplicationUsage,ExplanationProvenance } from '../../ai/application/applicationContract';
+import { OLLAMA_APPLICATION_CONSENT_VERSION } from '../../ai/application/applicationContract';
 import { isTenant } from '../../ai/application/remoteClient';
 
 export function RemoteExecutionControls({mode,setMode,consent,setConsent,loading,usage,onRefresh,provenance,error,cancel,taskSupported,requestId}:{
@@ -50,7 +51,7 @@ export function RemoteExecutionControls({mode,setMode,consent,setConsent,loading
         </p>}
         {available&&<label className="flex gap-2 items-start text-xs leading-relaxed text-ca-text-muted">
           <input type="checkbox" checked={consent} disabled={loading} onChange={e=>setConsent(e.target.checked)} className="mt-0.5 accent-indigo-500"/>
-          <span>{t('ai05g.consent')}</span>
+          <span>{t(session.capabilities.consentVersion===OLLAMA_APPLICATION_CONSENT_VERSION?'ai05g.consentOllama':'ai05g.consent')}</span>
         </label>}
         {usage&&<div className="rounded-lg bg-ca-bg p-2 text-xs text-ca-text-muted space-y-1" aria-live="polite">
           <p>{t('ai05g.usage',{used:usage.chargedRequests,limit:usage.limits.dailyRequests})}</p>

@@ -6,7 +6,7 @@ import { createAuthService,type AuthService } from '../src/auth/authService';
 import type { IdentityRepository } from '../src/auth/identityRepository';
 import type { VerifyToken } from '../src/auth/tokenVerifier';
 import type { ApplicationServices } from '../src/application/applicationRoutes';
-import { APPLICATION_CONSENT_VERSION,APPLICATION_SCOPES } from '../../src/ai/application/applicationContract';
+import { APPLICATION_CONSENT_VERSION,APPLICATION_SCOPES,OLLAMA_APPLICATION_CONSENT_VERSION,type ApplicationConsentVersion } from '../../src/ai/application/applicationContract';
 import { CANONICAL_BIRTH_DETAILS } from '../../src/test/fixtures/canonicalChart';
 
 const config=parseServerConfig({DATABASE_URL:'postgresql://localhost/unused',ALLOWED_ORIGINS:'https://app.example.invalid',
@@ -16,7 +16,7 @@ const receipt={analysisId:randomUUID(),revisionId:randomUUID(),snapshotHash:'b'.
 const principal={subject:'user-a',tenantId:'tenant-a',expiresAtMs:Date.now()+60000,scopes:Object.values(APPLICATION_SCOPES)};
 const usage={windowStart:new Date().toISOString(),windowEnd:new Date(Date.now()+86400000).toISOString(),chargedRequests:1,
   chargedCostMicrousd:'50000',activeLeases:0,limits:{dailyRequests:20,dailyCostMicrousd:250000,concurrent:1},halted:false};
-function setup(remote=true,actualAuth?:AuthService){
+function setup(remote=true,actualAuth?:AuthService,consentVersion:ApplicationConsentVersion=APPLICATION_CONSENT_VERSION){
   const authenticate=vi.fn<AuthService['authenticate']>().mockResolvedValue({ok:true,principal});
   const canAccessAnalysis=vi.fn<AuthService['canAccessAnalysis']>().mockResolvedValue(true);
   const auth=actualAuth??{authenticate,canAccessAnalysis};
@@ -26,7 +26,7 @@ function setup(remote=true,actualAuth?:AuthService){
   const governance={readOwnUsage:vi.fn<ApplicationServices['governance']['readOwnUsage']>().mockResolvedValue(usage)};
   const explanation={execute:vi.fn<NonNullable<ApplicationServices['explanation']>['execute']>().mockResolvedValue({ok:false,reason:'REJECTED'})};
   const ready=vi.fn(async()=>true);
-  const app=createApp(config,{ready,auth,application:{analysis,trusted,governance,explanation:remote?explanation:null}});
+  const app=createApp(config,{ready,auth,application:{analysis,trusted,governance,consentVersion,explanation:remote?explanation:null}});
   const create=(payload:unknown={birth:CANONICAL_BIRTH_DETAILS,consentVersion:APPLICATION_CONSENT_VERSION})=>
     app.inject({url:'/v1/analyses',method:'POST',headers,payload:JSON.stringify(payload)});
   const explain=(payload:unknown={analysisId:receipt.analysisId,revisionId:receipt.revisionId,snapshotHash:receipt.snapshotHash,task:'CAREER_ANALYSIS',consentVersion:APPLICATION_CONSENT_VERSION})=>
@@ -105,6 +105,32 @@ describe('AI-05G authenticated application boundary',()=>{
       expect(s.analysis.create).toHaveBeenCalledWith(principal,CANONICAL_BIRTH_DETAILS,created.headers['x-request-id'],expect.any(AbortSignal),APPLICATION_CONSENT_VERSION);
       expect(s.trusted.recheckAuthorization).toHaveBeenCalledWith(principal,receipt.analysisId,receipt.revisionId,receipt.snapshotHash,expect.any(AbortSignal));
     }finally{await s.app.close();}
+  });
+  it('advertises the configured provider consent version in capabilities',async()=>{
+    const ollama=setup(true,undefined,OLLAMA_APPLICATION_CONSENT_VERSION),openai=setup();
+    try{
+      const caps=await ollama.app.inject({url:'/v1/ai/capabilities',headers});
+      expect(caps.statusCode).toBe(200);
+      expect(caps.json().consentVersion).toBe('AI-05G-OLLAMA-v1');
+      const capsOpenAi=await openai.app.inject({url:'/v1/ai/capabilities',headers});
+      expect(capsOpenAi.json().consentVersion).toBe('AI-05G-v1');
+    }finally{await ollama.app.close();await openai.app.close();}
+  });
+  it('rejects consent mismatched with the configured provider before any work',async()=>{
+    const ollama=setup(true,undefined,OLLAMA_APPLICATION_CONSENT_VERSION),openai=setup();
+    const explainPayload={analysisId:receipt.analysisId,revisionId:receipt.revisionId,snapshotHash:receipt.snapshotHash,task:'CAREER_ANALYSIS'};
+    try{
+      expect((await ollama.create({birth:CANONICAL_BIRTH_DETAILS,consentVersion:APPLICATION_CONSENT_VERSION})).statusCode).toBe(400);
+      expect(ollama.analysis.create).not.toHaveBeenCalled();
+      expect((await ollama.explain({...explainPayload,consentVersion:APPLICATION_CONSENT_VERSION})).statusCode).toBe(400);
+      expect(ollama.explanation.execute).not.toHaveBeenCalled();
+      expect((await openai.create({birth:CANONICAL_BIRTH_DETAILS,consentVersion:OLLAMA_APPLICATION_CONSENT_VERSION})).statusCode).toBe(400);
+      expect(openai.analysis.create).not.toHaveBeenCalled();
+      expect((await openai.explain({...explainPayload,consentVersion:OLLAMA_APPLICATION_CONSENT_VERSION})).statusCode).toBe(400);
+      expect(openai.explanation.execute).not.toHaveBeenCalled();
+      expect((await ollama.create({birth:CANONICAL_BIRTH_DETAILS,consentVersion:OLLAMA_APPLICATION_CONSENT_VERSION})).statusCode).toBe(201);
+      expect(ollama.analysis.create).toHaveBeenCalledWith(principal,CANONICAL_BIRTH_DETAILS,expect.any(String),expect.any(AbortSignal),OLLAMA_APPLICATION_CONSENT_VERSION);
+    }finally{await ollama.app.close();await openai.app.close();}
   });
   it('returns owner usage/receipt and rechecks exact ownership, never trusted snapshot data',async()=>{
     const s=setup();

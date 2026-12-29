@@ -1,7 +1,7 @@
 import type { BirthDetails } from '../../types';
 import type { Ai03Task } from '../types/ai03Task';
 import {
-  APPLICATION_CONSENT_VERSION, type AnalysisReceipt,type ApplicationCapabilities,type ApplicationExplanation,type ApplicationUsage
+  APPLICATION_CONSENT_VERSION, OLLAMA_APPLICATION_CONSENT_VERSION, type AnalysisReceipt,type ApplicationCapabilities,type ApplicationConsentVersion,type ApplicationExplanation,type ApplicationUsage
 } from './applicationContract';
 import type { RemoteConfig } from './remoteConfig';
 export class RemoteApiError extends Error {
@@ -78,7 +78,9 @@ export function createApplicationClient(config:RemoteConfig,token:string,tenant:
     async me(signal?:AbortSignal){const {data}=await request('/v1/auth/me',undefined,signal);
       if(!record(data)||!isTenant(data.userId)||data.tenantId!==tenant)throw new RemoteApiError('INVALID_RESPONSE');return {userId:data.userId,tenantId:tenant};},
     async capabilities(signal?:AbortSignal):Promise<ApplicationCapabilities>{const {data}=await request('/v1/ai/capabilities',undefined,signal);
-      if(!record(data)||typeof data.remoteEnabled!=='boolean'||typeof data.canCreate!=='boolean'||typeof data.canExplain!=='boolean'||data.consentVersion!==APPLICATION_CONSENT_VERSION)throw new RemoteApiError('INVALID_RESPONSE');
+      if(!record(data)||typeof data.remoteEnabled!=='boolean'||typeof data.canCreate!=='boolean'||typeof data.canExplain!=='boolean'||
+        (data.consentVersion!==APPLICATION_CONSENT_VERSION&&data.consentVersion!==OLLAMA_APPLICATION_CONSENT_VERSION))throw new RemoteApiError('INVALID_RESPONSE');
+      const consentVersion=data.consentVersion as ApplicationConsentVersion;
       const terms=data.terms;
       if(terms!==undefined){
         if(!data.remoteEnabled||!record(terms)||typeof terms.model!=='string'||!terms.model.trim()||terms.model.length>128||
@@ -86,15 +88,15 @@ export function createApplicationClient(config:RemoteConfig,token:string,tenant:
           typeof terms.buildRevision!=='string'||!/^[0-9a-f]{40}$/.test(terms.buildRevision)||
           !natural(terms.reservationMicrousd)||terms.reservationMicrousd<1||terms.reservationMicrousd>1_000_000_000)
           throw new RemoteApiError('INVALID_RESPONSE');
-        return {remoteEnabled:true,canCreate:data.canCreate,canExplain:data.canExplain,consentVersion:APPLICATION_CONSENT_VERSION,
+        return {remoteEnabled:true,canCreate:data.canCreate,canExplain:data.canExplain,consentVersion,
           terms:{model:terms.model,buildRevision:terms.buildRevision,pricingVersion:terms.pricingVersion,reservationMicrousd:terms.reservationMicrousd}};
       }
-      return {remoteEnabled:data.remoteEnabled,canCreate:data.canCreate,canExplain:data.canExplain,consentVersion:APPLICATION_CONSENT_VERSION};},
+      return {remoteEnabled:data.remoteEnabled,canCreate:data.canCreate,canExplain:data.canExplain,consentVersion};},
     async usage(signal?:AbortSignal):Promise<ApplicationUsage>{const {data}=await request('/v1/ai/usage',undefined,signal);
       if(!record(data)||!date(data.windowStart)||!date(data.windowEnd)||!natural(data.chargedRequests)||typeof data.chargedCostMicrousd!=='string'||!/^\d{1,30}$/.test(data.chargedCostMicrousd)||
         !natural(data.activeLeases)||typeof data.halted!=='boolean'||!record(data.limits)||!natural(data.limits.dailyRequests)||!natural(data.limits.dailyCostMicrousd)||!natural(data.limits.concurrent))throw new RemoteApiError('INVALID_RESPONSE');
       return data as unknown as ApplicationUsage;},
-    async create(birth:BirthDetails,consentVersion:typeof APPLICATION_CONSENT_VERSION,signal?:AbortSignal):Promise<AnalysisReceipt>{
+    async create(birth:BirthDetails,consentVersion:ApplicationConsentVersion,signal?:AbortSignal):Promise<AnalysisReceipt>{
       // Never send profile name/place label, browser calculations, or identity in JSON.
       const {latitude,longitude,dateTimeStr,ayanamsa,timeZone}=birth;
       const {data}=await request('/v1/analyses',{birth:{latitude,longitude,dateTimeStr,ayanamsa,timeZone},consentVersion},signal);
@@ -103,7 +105,7 @@ export function createApplicationClient(config:RemoteConfig,token:string,tenant:
       if(!uuid(analysisId)||!uuid(revisionId))throw new RemoteApiError('INVALID_REQUEST');
       const result=receipt((await request('/v1/analyses/'+analysisId+'/revisions/'+revisionId,undefined,signal)).data);
       if(result.analysisId!==analysisId||result.revisionId!==revisionId)throw new RemoteApiError('INVALID_RESPONSE');return result;},
-    async explain(revision:AnalysisReceipt,task:Ai03Task,consentVersion:typeof APPLICATION_CONSENT_VERSION,signal?:AbortSignal){
+    async explain(revision:AnalysisReceipt,task:Ai03Task,consentVersion:ApplicationConsentVersion,signal?:AbortSignal){
       const {analysisId,revisionId,snapshotHash}=revision;
       const {data,requestId}=await request('/v1/ai/explanations',{analysisId,revisionId,snapshotHash,task,consentVersion},signal);
       return explanation(data,revision,task,requestId);}

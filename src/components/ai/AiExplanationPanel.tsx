@@ -35,7 +35,7 @@ import type { LifeAnalysis } from '../../domain/synthesis';
 import type { AnalysisTemporalState } from '../../core/analysis/AnalysisTemporalState';
 import { useTranslation } from 'react-i18next';
 import { useRemoteAssistant } from '../../ai/application/RemoteAssistantContext';
-import { APPLICATION_CONSENT_VERSION,APPLICATION_TASKS,type AnalysisReceipt,type ExplanationProvenance,type ApplicationUsage } from '../../ai/application/applicationContract';
+import { APPLICATION_TASKS,type AnalysisReceipt,type ExplanationProvenance,type ApplicationUsage } from '../../ai/application/applicationContract';
 import { RemoteApiError } from '../../ai/application/remoteClient';
 import { isAi03Task } from '../../ai/types/ai03Task';
 import { RemoteExecutionControls } from './RemoteExecutionControls';
@@ -165,7 +165,7 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
           setConsent(false);
         }
         if(!value||needsChart){
-          value=await session.client.create(horoscope.birthDetails,APPLICATION_CONSENT_VERSION,c.signal);
+          value=await session.client.create(horoscope.birthDetails,session.capabilities.consentVersion,c.signal);
           if(!current())return;
           receipt.current={key:chartKey,session,value};
         }else{
@@ -174,7 +174,7 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
           if(existing.snapshotHash!==value.snapshotHash||existing.asOf!==value.asOf||existing.expiresAt!==value.expiresAt)throw new RemoteApiError('UNAVAILABLE');
           value=existing;
         }
-        const answer=await session.client.explain(value,selectedTask,APPLICATION_CONSENT_VERSION,c.signal);
+        const answer=await session.client.explain(value,selectedTask,session.capabilities.consentVersion,c.signal);
         if(!current())return;
         const expectedProvider=terms.pricingVersion==='OLLAMA-local-development-no-api-charge-v1'?'ollama-dev':'openai';
         if(answer.result.providerId!==expectedProvider||answer.result.model!==terms.model||answer.provenance.buildRevision!==terms.buildRevision)

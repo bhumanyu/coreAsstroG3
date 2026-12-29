@@ -3,7 +3,7 @@ import {discover,authorization,parseCallback} from '../src/activation/provider';
 import {checkApi,exactOrigin} from '../src/activation/probe';
 import {createApp} from '../src/app';
 import {parseServerConfig} from '../src/config/serverConfig';
-import {APPLICATION_SCOPES} from '../../src/ai/application/applicationContract';
+import {APPLICATION_CONSENT_VERSION,APPLICATION_SCOPES} from '../../src/ai/application/applicationContract';
 import {createAuthService} from '../src/auth/authService';
 import {createTokenVerifier} from '../src/auth/tokenVerifier';
 import {createLocalJWKSet,generateKeyPair,exportJWK,SignJWT} from 'jose';
@@ -59,7 +59,7 @@ describe('LA-01 to LA-03',()=>{
     const app=createApp(cfg,{auth:service,ready:async()=>true,application:{
       analysis:{create:async()=>{creates++;return receipt;}},trusted:{readReceipt:async()=>receipt,recheckAuthorization:async()=>true},
       governance:{readOwnUsage:async()=>({windowStart:'2026-01-01T00:00:00Z',windowEnd:'2026-01-02T00:00:00Z',chargedRequests:creates,
-        chargedCostMicrousd:'0',activeLeases:0,limits:{dailyRequests:10,dailyCostMicrousd:100000,concurrent:1},halted:false})},explanation:null}});
+        chargedCostMicrousd:'0',activeLeases:0,limits:{dailyRequests:10,dailyCostMicrousd:100000,concurrent:1},halted:false})},consentVersion:APPLICATION_CONSENT_VERSION,explanation:null}});
     const transport:typeof fetch=async(input,init)=>{
       const result=await app.inject({method:(init?.method??'GET') as 'OPTIONS'|'GET'|'POST',url:new URL(String(input)).pathname,
         headers:Object.fromEntries(new Headers(init?.headers)),payload:typeof init?.body==='string'?init.body:undefined});

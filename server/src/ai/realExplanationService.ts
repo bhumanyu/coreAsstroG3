@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { APPLICATION_CONSENT_VERSION } from '../../../src/ai/application/applicationContract';
+import { APPLICATION_CONSENT_VERSION, OLLAMA_APPLICATION_CONSENT_VERSION } from '../../../src/ai/application/applicationContract';
 import type { Pool } from 'pg';
 import type { Principal } from '../auth/identityRepository';
 import { createTrustedAnalysisService } from '../analysis/trustedAnalysisService';
@@ -22,7 +22,7 @@ import { createOllamaDevelopmentProvider } from './ollamaDevelopment';
 
 const inputSchema=z.object({analysisId:z.string().refine(isRevisionId),revisionId:z.string().refine(isRevisionId),
   snapshotHash:z.string().regex(/^[0-9a-f]{64}$/),task:z.custom<Ai03Task>(isAi03Task),
-  requestId:z.string().refine(isRevisionId),consentVersion:z.literal(APPLICATION_CONSENT_VERSION).optional()}).strict();
+  requestId:z.string().refine(isRevisionId),consentVersion:z.enum([APPLICATION_CONSENT_VERSION,OLLAMA_APPLICATION_CONSENT_VERSION])}).strict();
 type Failure = 'INVALID_REQUEST'|'UNAVAILABLE'|'LIMIT'|'HALTED'|'DUPLICATE'|'REJECTED'|'FAILED'|'CANCELLED';
 export type RealExplanationResult = {ok:false;reason:Failure} | {ok:true;result:AiExplanationViewModel;
   provenance:{analysisId:string;revisionId:string;snapshotHash:string;asOf:string;buildRevision:string;catalogOmitted:number}};
@@ -44,6 +44,8 @@ export function createRealExplanationService(trusted:Trusted,governance:Governan
       const {requestId,...operation}=parsed.data, p={...principal};
       if (signal?.aborted) return fail('CANCELLED');
       const dev = 'identity' in provider ? provider.identity : undefined;
+      const expectedConsentVersion = dev ? OLLAMA_APPLICATION_CONSENT_VERSION : APPLICATION_CONSENT_VERSION;
+      if (operation.consentVersion !== expectedConsentVersion) return fail('INVALID_REQUEST');
       let admission;
       try { admission=await governance.reserve(p,{kind:'EXPLANATION',...operation,providerTarget:dev?'ollama-dev':'openai'},requestId,signal); }
       catch { return fail(signal?.aborted?'CANCELLED':'FAILED'); }

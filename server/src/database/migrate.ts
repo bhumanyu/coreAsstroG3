@@ -1,7 +1,7 @@
 import { access, readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import type { Pool } from 'pg';
-export const MIGRATION_NAMES = ['001_identity.sql','002_analyses.sql','003_ai_quota.sql','004_ai_audit.sql','005_trusted_analysis.sql','006_ai_governance.sql','007_governance_halt_outcome.sql','008_provider_settlement.sql','009_application_consent.sql','010_production_controls.sql','011_activation_audit.sql'] as const;
+export const MIGRATION_NAMES = ['001_identity.sql','002_analyses.sql','003_ai_quota.sql','004_ai_audit.sql','005_trusted_analysis.sql','006_ai_governance.sql','007_governance_halt_outcome.sql','008_provider_settlement.sql','009_application_consent.sql','010_production_controls.sql','011_activation_audit.sql','012_provider_aware_consent.sql'] as const;
 export type Migration = { name: string; sql: string; checksum: string };
 /** Both source-loaded tests (src/database/) and bundled CLIs (dist/) read
  * the same immutable server/migrations directory. Explicit callers retain

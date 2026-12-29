@@ -134,6 +134,26 @@ describe('AI-05E policy and governed admission',()=>{
     await expect(failure.service.reserve(failure.principal,{kind:'ANALYSIS_CREATE'},randomUUID())).rejects.toThrow('insert transport failed');
     expect(failure.query.mock.calls.at(-1)?.[0]).toBe('ROLLBACK');
   });
+  it('accepts both consent versions, rejects unknown before DB access, and persists consent with provider target',async()=>{
+    const f=dbFixture();
+    const explain={kind:'EXPLANATION',analysisId:randomUUID(),revisionId:randomUUID(),snapshotHash:'a'.repeat(64),task:'CAREER_ANALYSIS'} as const;
+    for(const bad of [{...explain,consentVersion:'AI-05G-unknown'},{kind:'ANALYSIS_CREATE',consentVersion:'AI-05G-unknown'}]){
+      expect(await f.service.reserve(f.principal,bad as GovernanceOperation,randomUUID())).toEqual({ok:false,reason:'UNAVAILABLE'});
+    }
+    expect(f.connect).not.toHaveBeenCalled();
+    expect((await f.service.reserve(f.principal,{...explain,consentVersion:'AI-05G-v1',providerTarget:'openai'},randomUUID())).ok).toBe(true);
+    expect((await f.service.reserve(f.principal,{...explain,consentVersion:'AI-05G-OLLAMA-v1',providerTarget:'ollama-dev'},randomUUID())).ok).toBe(true);
+    expect((await f.service.reserve(f.principal,{kind:'ANALYSIS_CREATE',consentVersion:'AI-05G-OLLAMA-v1'},randomUUID())).ok).toBe(true);
+    const inserts=f.query.mock.calls.filter(c=>c[0].includes('INSERT INTO ai_governance_operations'))
+      .map(c=>(c as unknown as [string,unknown[]])[1]);
+    expect(inserts).toHaveLength(3);
+    expect(inserts[0]?.[15]).toBe('AI-05G-v1');
+    expect(inserts[0]?.[16]).toBe('openai');
+    expect(inserts[1]?.[15]).toBe('AI-05G-OLLAMA-v1');
+    expect(inserts[1]?.[16]).toBe('ollama-dev');
+    expect(inserts[2]?.[15]).toBe('AI-05G-OLLAMA-v1');
+    expect(inserts[2]?.[16]).toBeNull();
+  });
   it('validates the operation schema before touching a database connection',async()=>{
     const f=dbFixture();
     const valid={kind:'EXPLANATION',analysisId:randomUUID(),revisionId:randomUUID(),snapshotHash:'a'.repeat(64),task:'CAREER_ANALYSIS'} as const;
