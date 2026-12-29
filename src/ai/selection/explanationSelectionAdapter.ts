@@ -36,7 +36,7 @@ import type { SelectionCandidate, SelectionDependency, SelectionDiagnostic, Sele
  * evidence FINDING candidates use the occurrence id (item.id); assessment
  * FINDING candidates reuse the builder's minted finding id
  * (`finding:assessment:<owner>:domain` / `finding:assessment:LIFE_THEME:<theme>`);
- * RELATIONSHIP candidates use `relationship:<occurrenceId>:<assessmentId>`;
+ * RELATIONSHIP candidates use `relationship:<encodeURIComponent(occurrenceId)>:<encodeURIComponent(assessmentId)>` via shared `relationshipCandidateId`;
  * RULE candidates use `rule:<encoded ruleId>:<owner>` for every owner,
  * because the selector contract requires a single resolved owner).
  * Dependencies use occurrence/node candidate IDs only — never identityKey
