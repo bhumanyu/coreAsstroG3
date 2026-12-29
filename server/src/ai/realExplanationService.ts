@@ -18,7 +18,7 @@ import { validateGovernancePolicy } from '../governance/governancePolicy';
 import type { ServerConfig } from '../config/serverConfig';
 import { isAi03Task, type Ai03Task } from '../../../src/ai/types/ai03Task';
 import { buildProductAiContext } from '../../../src/ai/context/aiContextFactory';
-import { buildExplanationContext } from '../../../src/ai/context/buildExplanationContext';
+import { buildSelectedExplanationContext } from '../../../src/ai/selection/buildSelectedExplanationContext';
 import { createAiRequest } from '../../../src/ai/api/createAiRequest';
 import { mapAi03ClaimResponse } from '../../../src/ai/providers/openai/mapAi03ClaimResponse';
 import type { Ai02ClaimSubmission } from '../../../src/ai/validation/ai02ClaimTypes';
@@ -217,7 +217,7 @@ export function createRealExplanationService(
           temporalState: d.temporalState,
         });
 
-        const graph = buildExplanationContext(
+        const selectedGraph = buildSelectedExplanationContext(
           context,
           operation.task,
           {
@@ -225,7 +225,37 @@ export function createRealExplanationService(
             interpretationPolicyVersion: d.interpretationPolicyVersion,
           },
         );
-
+        // Provider-neutral, allowlisted selection telemetry. Never log producer
+        // objects, evidence IDs, statements, chart data or raw diagnostic details.
+        const safeCode = (code: string) =>
+          /^[A-Z][A-Z0-9_]{0,79}$/.test(code) ? code : 'UNKNOWN_CODE';
+        const countReasons = (reasons: readonly string[]) => {
+          const counts: Record<string, number> = Object.create(null);
+          for (const reason of reasons) {
+            const code = safeCode(reason);
+            counts[code] = (counts[code] ?? 0) + 1;
+          }
+          return Object.fromEntries(Object.entries(counts).sort(([a], [b]) => a.localeCompare(b)));
+        };
+        process.stdout.write(JSON.stringify({
+          requestId,
+          event: 'explanation_selection_completed',
+          outcome: selectedGraph.selection.outcome,
+          selectionDiagnosticCodes: [...new Set(selectedGraph.selection.diagnostics.map(
+            d => safeCode(d.code),
+          ))].sort(),
+          adapterDiagnosticCodes: [...new Set(selectedGraph.adapterDiagnostics.map(
+            d => safeCode(d.code),
+          ))].sort(),
+          omissionReasons: countReasons(selectedGraph.selection.omissions.map(
+            omission => omission.reason,
+          )),
+        }) + '\n');
+        if (selectedGraph.outcome === 'INSUFFICIENT') {
+          outcome = 'REJECTED';
+          answer = fail('REJECTED');
+        } else {
+        const graph = selectedGraph.explanationContext;
         const catalog = buildClaimCatalog(graph);
 
         // Ollama-only safe catalog diagnostics.
@@ -371,6 +401,7 @@ export function createRealExplanationService(
           if (outcome === 'SUCCEEDED') {
             await check(activeSignal);
           }
+        }
         }
       } catch (e) {
         if (e instanceof ProviderFailure) {

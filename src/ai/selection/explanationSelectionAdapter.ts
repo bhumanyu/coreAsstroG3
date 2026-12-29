@@ -3,7 +3,7 @@ import type { AiTask } from '../types/aiRequestTypes';
 import type { ExplanationAssessmentStatus } from '../types/explanationContextTypes';
 import { buildDomainEvidenceOwners, classifyEvidenceOwnership } from '../context/evidenceOwnership';
 import { stableEvidenceFingerprint } from '../context/evidenceFingerprint';
-import { assessmentStatus } from '../context/buildExplanationContext';
+import { assessmentStatus } from '../context/assessmentProjection';
 import type { SelectionCandidate, SelectionDependency, SelectionDiagnostic, SelectionOwner } from './selectionTypes';
 
 /**
@@ -36,9 +36,8 @@ import type { SelectionCandidate, SelectionDependency, SelectionDiagnostic, Sele
  * evidence FINDING candidates use the occurrence id (item.id); assessment
  * FINDING candidates reuse the builder's minted finding id
  * (`finding:assessment:<owner>:domain` / `finding:assessment:LIFE_THEME:<theme>`);
- * RELATIONSHIP candidates use `relationship:<occurrenceId>:<assessmentId>`;
- * RULE candidates use `rule:<ruleId>` (split per owner as
- * `rule:<ruleId>:<owner>` only when one ruleId spans multiple owners,
+ * RELATIONSHIP candidates use `relationship:<encodeURIComponent(occurrenceId)>:<encodeURIComponent(assessmentId)>` via shared `relationshipCandidateId`;
+ * RULE candidates use `rule:<encoded ruleId>:<owner>` for every owner,
  * because the selector contract requires a single resolved owner).
  * Dependencies use occurrence/node candidate IDs only — never identityKey
  * or ruleId as endpoint substitutes. Where the producer establishes no
@@ -83,6 +82,11 @@ export interface ExplanationSelectionAdapterResult {
   /** Accepted FINDING candidate ID -> original producer evidence object. */
   readonly sourceReferences: ReadonlyMap<string, AiEvidence>;
   readonly diagnostics: readonly ExplanationSelectionAdapterDiagnostic[];
+}
+
+/** Injective tuple encoding: neither endpoint may consume the other's separator. */
+export function relationshipCandidateId(evidenceId: string, targetId: string): string {
+  return `relationship:${encodeURIComponent(evidenceId)}:${encodeURIComponent(targetId)}`;
 }
 
 const compare = (a: string, b: string): number => a < b ? -1 : a > b ? 1 : 0;
@@ -375,7 +379,7 @@ function graphCandidates(
       dependencyKind: 'RELATIONSHIP_ENDPOINT',
     });
     candidates.push({
-      candidateId: `relationship:${item.id}:${target.candidateId}`,
+      candidateId: relationshipCandidateId(item.id, target.candidateId),
       kind: 'RELATIONSHIP',
       owner,
       taskRelevance: 'UNKNOWN',
@@ -397,7 +401,7 @@ function graphCandidates(
   // into RULE candidates. Canonical aggregate rule lists never mint RULE
   // candidates. When one ruleId spans multiple owners the selector's
   // single-owner contract forces a per-owner split
-  // (`rule:<ruleId>:<owner>`); a uniform ruleId keeps `rule:<ruleId>`.
+  // with encoded components; public ruleId remains unmodified.
   const ruleGroups = new Map<string, { owner: SelectionOwner; item: AiEvidence }[]>();
   for (const { item, owner } of accepted) {
     const ruleId = item.ruleId?.trim();
@@ -413,10 +417,9 @@ function graphCandidates(
       items.push(item);
       byOwner.set(owner, items);
     }
-    const uniform = byOwner.size === 1;
     for (const [owner, items] of [...byOwner].sort(([a], [b]) => compare(a, b))) {
       candidates.push({
-        candidateId: uniform ? `rule:${ruleId}` : `rule:${ruleId}:${owner}`,
+        candidateId: `rule:${encodeURIComponent(ruleId)}:${encodeURIComponent(owner)}`,
         kind: 'RULE',
         owner,
         taskRelevance: 'UNKNOWN',

@@ -3,7 +3,7 @@ import type { ExplanationContext } from '../types/explanationContextTypes';
 import { validateAi02Claims, rejectAi02Submission, relationshipTargetId } from '../validation/validateAi02Claims';
 import { buildDomainEvidenceOwners, classifyEvidenceOwnership } from '../context/evidenceOwnership';
 export { classifyEvidenceOwnership } from '../context/evidenceOwnership';
-import { buildExplanationContext, type BuildExplanationContextOptions } from '../context/buildExplanationContext';
+import { buildSelectedExplanationContext, type BuildSelectedExplanationContextOptions } from '../selection/buildSelectedExplanationContext';
 import type { Horoscope } from '../../types';
 import { systemClock } from '../../core/analysis/Clock';
 import { buildProductAiContext } from '../context/aiContextFactory';
@@ -196,9 +196,30 @@ async function runAiExplanationInternal(
     if (enforce && !executionPolicy.provenanceAvailable) {
       return Object.freeze({ kind: 'ERROR', requestId, task: options.task, status: 'ERROR', message: 'AI-02 requires recorded rule and interpretation policy versions.', providerExecutionOutcome: 'NOT_STARTED', evidenceResolutionOutcome: 'NOT_AVAILABLE', unresolvedEvidenceCount: 0, warnings: Object.freeze([]), claimValidation: Object.freeze({ mode: 'ENFORCE' as const, outcome: 'REJECT' as const, acceptedCount: 0, rejectedCount: 0, diagnostics: rejectAi02Submission('VERSION_PROVENANCE_REQUIRED').diagnostics }) });
     }
-    const explanationOptions: BuildExplanationContextOptions | undefined =
+    const explanationOptions: BuildSelectedExplanationContextOptions | undefined =
       executionPolicy.explanationContextOptions;
-    const explanationContext = explanationOptions ? buildExplanationContext(context, options.task, explanationOptions) : undefined;
+    const selectedGraph = explanationOptions
+      ? buildSelectedExplanationContext(context, options.task, explanationOptions)
+      : undefined;
+    const selectionObservability = selectedGraph ? Object.freeze({
+      outcome: selectedGraph.selection.outcome,
+      selectionDiagnosticCodes: Object.freeze(selectedGraph.selection.diagnostics.map(d => d.code)),
+      adapterDiagnosticCodes: Object.freeze(selectedGraph.adapterDiagnostics.map(d => d.code)),
+      omissionReasons: Object.freeze(selectedGraph.selection.omissions.map(o => o.reason)),
+    }) : undefined;
+    if (selectedGraph?.outcome === 'INSUFFICIENT') {
+      return Object.freeze({
+        kind: 'ERROR', requestId, task: options.task, status: 'ERROR',
+        message: 'Insufficient mandatory evidence for a grounded explanation.',
+        selectionObservability,
+        providerExecutionOutcome: 'NOT_STARTED',
+        evidenceResolutionOutcome: 'NOT_AVAILABLE',
+        unresolvedEvidenceCount: 0,
+        warnings: Object.freeze([])
+      });
+    }
+    const explanationContext = selectedGraph?.outcome === 'READY'
+      ? selectedGraph.explanationContext : undefined;
     const request = createAiRequest(
       options.task,
       context,
@@ -241,8 +262,10 @@ async function runAiExplanationInternal(
     if (enforce && routingResult.providerKind === 'REMOTE_LLM' && !isAi03Task(options.task)) {
       throw new Error('AI-03 task not allowed');
     }
-    if (enforce && explanationContext) return mapAi02Result(routingResult, context, explanationContext, options.task);
-    return mapRoutingResultToViewModel(
+    if (enforce && explanationContext) return Object.freeze({
+      ...mapAi02Result(routingResult, context, explanationContext, options.task), selectionObservability,
+    });
+    return Object.freeze({ ...mapRoutingResultToViewModel(
       routingResult,
       context,
       options.task,
@@ -250,7 +273,7 @@ async function runAiExplanationInternal(
       taskAllowsCareerCanonicalIdentity(options.task)
         ? new Set(context.career?.canonicalC11?.canonicalEvidenceIds ?? [])
         : new Set<string>()
-    );
+    ), selectionObservability });
   } catch (error) {
     // Use the real requestId, not evidence-IDs-as-request-id
     // Traceability IDs are already on the request object

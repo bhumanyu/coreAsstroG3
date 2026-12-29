@@ -7,6 +7,9 @@ import { CANONICAL_BIRTH_DETAILS } from '../../src/test/fixtures/canonicalChart'
 import { buildClaimCatalog } from '../src/ai/claimCatalog';
 import { buildProductAiContext } from '../../src/ai/context/aiContextFactory';
 import * as explanationContextModule from '../../src/ai/context/buildExplanationContext';
+import * as contextFactoryModule from '../../src/ai/context/aiContextFactory';
+import * as selectionModule from '../../src/ai/selection/buildSelectedExplanationContext';
+import * as catalogModule from '../src/ai/claimCatalog';
 import type { ExplanationContext } from '../../src/ai/types/explanationContextTypes';
 import { APPLICATION_CONSENT_VERSION, OLLAMA_APPLICATION_CONSENT_VERSION } from '../../src/ai/application/applicationContract';
 import { createOllamaDevelopmentProvider } from '../src/ai/ollamaDevelopment';
@@ -111,13 +114,18 @@ describe('AI-05F trusted chart -> real adapter -> AI-02 renderer (mock OpenAI)',
   });
   it('rejects dropped canonical before provider dispatch, and marks noncanonical omissions partial',async()=>{
     const dropped=setup(), partial=setup();
-    const spy=vi.spyOn(explanationContextModule,'buildExplanationContext');
+    const spy=vi.spyOn(selectionModule,'buildSelectedExplanationContext');
+    const ready = (explanationContext: ExplanationContext) => ({
+      outcome: 'READY', explanationContext,
+      selection: { outcome: 'COMPLETE', selectedIds: [], omissions: [], diagnostics: [] },
+      adapterDiagnostics: [],
+    }) as ReturnType<typeof selectionModule.buildSelectedExplanationContext>;
     try {
-      spy.mockReturnValueOnce(canonicalGraph('x'.repeat(2049)));
+      spy.mockReturnValueOnce(ready(canonicalGraph('x'.repeat(2049))));
       expect(await dropped.service.execute(principal,dropped.input)).toEqual({ok:false,reason:'REJECTED'});
       expect(dropped.fetcher).not.toHaveBeenCalled();
       expect(dropped.governance.finish).toHaveBeenCalledExactlyOnceWith(expect.anything(),'REJECTED',undefined,undefined);
-      spy.mockReturnValueOnce(canonicalGraph('Canonical statement'));
+      spy.mockReturnValueOnce(ready(canonicalGraph('Canonical statement')));
       const result=await partial.service.execute(principal,partial.input);
       expect(result).toMatchObject({ok:true,result:{status:'PARTIAL'},provenance:{catalogOmitted:2}});
     } finally {spy.mockRestore();}
@@ -141,6 +149,30 @@ describe('AI-05F trusted chart -> real adapter -> AI-02 renderer (mock OpenAI)',
     });
     return {input,trusted,governance,fetcher,service:createRealExplanationService(trusted,governance,createOpenAiResponses('test',10000,fetcher))};
   }
+  it('settles reserved lease once on real INSUFFICIENT synthetic producer context, with no catalog or provider', async () => {
+    const s = setup();
+    const provider = createOpenAiResponses('test', 10000, s.fetcher);
+    const providerSelect = vi.spyOn(provider, 'select');
+    const service = createRealExplanationService(s.trusted, s.governance, provider);
+    const producer = vi.spyOn(contextFactoryModule, 'buildProductAiContext').mockReturnValue({
+      evidence: [], domainInterpretations: [], lifeThemes: [], dasha: {},
+    } as ReturnType<typeof contextFactoryModule.buildProductAiContext>);
+    const catalog = vi.spyOn(catalogModule, 'buildClaimCatalog');
+    try {
+      expect(await service.execute(principal, s.input)).toEqual({ ok: false, reason: 'REJECTED' });
+      expect(providerSelect).not.toHaveBeenCalled();
+      expect(s.fetcher).not.toHaveBeenCalled();
+      expect(catalog).not.toHaveBeenCalled();
+      expect(s.governance.finish).toHaveBeenCalledTimes(1);
+      expect(s.governance.finish).toHaveBeenCalledWith(
+        expect.anything(), 'REJECTED', undefined, undefined,
+      );
+    } finally {
+      producer.mockRestore();
+      catalog.mockRestore();
+      providerSelect.mockRestore();
+    }
+  });
   it('renders validated engine statements, binds immutable revision, and settles measured usage',async()=>{
     const s=setup();
     const result=await s.service.execute(principal,{...s.input,consentVersion:APPLICATION_CONSENT_VERSION});
