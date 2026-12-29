@@ -1,7 +1,8 @@
+import { careerDateFormat } from '../../product/analysis/careerPresentation/careerDateFormat';
 import React from 'react';
 import type { ProductCareerAnalyticalAxes, ProductCareerAxisStatus } from '../../product/analysis/productAnalysisTypes';
 import { useTranslation } from 'react-i18next';
-import { enumLabel } from '../../i18n/enumLabels';
+import { careerStatusLabel } from '../../product/analysis/careerPresentation/careerStatusLabels';
 import type { CareerExperienceDisplayMode } from '../../product/analysis/careerExperienceViewModel';
 
 export interface CareerAnalyticalAxesSectionProps {
@@ -13,7 +14,7 @@ export const CareerAnalyticalAxesSection: React.FC<CareerAnalyticalAxesSectionPr
   axes,
   displayMode = 'FINDINGS'
 }) => {
-  const { t } = useTranslation('career');
+  const { t, i18n } = useTranslation('career');
   const { t: tEnum } = useTranslation('enums');
   const technical = displayMode === 'TECHNICAL';
   const sectionId = technical ? 'career-risks-technical' : 'career-risks';
@@ -32,21 +33,21 @@ export const CareerAnalyticalAxesSection: React.FC<CareerAnalyticalAxesSectionPr
     ) : (
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <AxisCard label={t('ui.axes.promise')} axis={axes.promise} displayMode={displayMode} renderResult={() => (
-          axes.promise.result ? <p className="text-xs text-ca-text-muted">{enumLabel(tEnum, 'productDirection', axes.promise.result.direction)} · {enumLabel(tEnum, 'promiseStrength', axes.promise.result.strength)}</p> : null
+          axes.promise.result ? <p className="text-xs text-ca-text-muted">{careerStatusLabel(tEnum, 'productDirection', axes.promise.result.direction)} · {careerStatusLabel(tEnum, 'promiseStrength', axes.promise.result.strength)}</p> : null
         )} />
         <AxisCard label={t('ui.axes.activation')} axis={axes.activation} displayMode={displayMode} renderResult={() => (
-          axes.activation.result ? <p className="text-xs text-ca-text-muted">{enumLabel(tEnum, 'productDirection', axes.activation.result.direction)} · {enumLabel(tEnum, 'activationEffect', axes.activation.result.effect)} · {t('ui.axes.dominantLevel')}: {enumLabel(tEnum, 'dashaLevel', axes.activation.result.dominantLevel)}</p> : null
+          axes.activation.result ? <p className="text-xs text-ca-text-muted">{careerStatusLabel(tEnum, 'productDirection', axes.activation.result.direction)} · {careerStatusLabel(tEnum, 'activationEffect', axes.activation.result.effect)} · {t('ui.axes.dominantLevel')}: {careerStatusLabel(tEnum, 'dashaLevel', axes.activation.result.dominantLevel)}</p> : null
         )} />
         <AxisCard label={t('ui.axes.sustainability')} axis={axes.sustainability} displayMode={displayMode} renderResult={() => (
           axes.sustainability.result ? <p className="text-xs text-ca-text-muted">{technical
-            ? `${t('ui.axes.assessment')}: ${enumLabel(tEnum, 'careerSustainabilityAssessment', axes.sustainability.result.assessment)}. ${t('ui.axes.requiredEvidenceFamily')}: ${axes.sustainability.result.requiredEvidenceFamily}.`
+            ? `${t('ui.axes.assessment')}: ${careerStatusLabel(tEnum, 'careerSustainabilityAssessment', axes.sustainability.result.assessment)}. ${t('ui.axes.requiredEvidenceFamily')}: ${axes.sustainability.result.requiredEvidenceFamily}.`
             : t('ui.axes.sustainabilityNotAssessed')}</p> : null
         )} />
         <AxisCard label={t('ui.axes.risk')} axis={axes.risk} displayMode={displayMode} renderResult={() => (
           axes.risk.result ? (
             <div className="space-y-1">
               <p className="text-xs text-ca-text-muted">{technical
-                ? enumLabel(tEnum, 'careerRiskAssessment', axes.risk.result.assessment)
+                ? careerStatusLabel(tEnum, 'careerRiskAssessment', axes.risk.result.assessment)
                 : t(`ui.axes.riskAssessmentSummary.${axes.risk.result.assessment}`, {
                   defaultValue: t('ui.axes.riskAssessmentSummary.FALLBACK')
                 })}</p>
@@ -54,7 +55,7 @@ export const CareerAnalyticalAxesSection: React.FC<CareerAnalyticalAxesSectionPr
               {axes.risk.result.nonActivationOccurrences.length > 0 && (
                 <p className="text-xs text-ca-text-muted">
                   {t('ui.axes.nonActivationOccurrences')}: {axes.risk.result.nonActivationOccurrences
-                    .map(occurrence => `${occurrence.planet ?? t('ui.axes.unknown')} · ${enumLabel(tEnum, 'dashaLevel', occurrence.level)}`)
+                    .map(occurrence => `${occurrence.planet ?? t('ui.axes.unknown')} · ${careerStatusLabel(tEnum, 'dashaLevel', occurrence.level)}`)
                     .join(', ')}
                 </p>
               )}
@@ -65,19 +66,19 @@ export const CareerAnalyticalAxesSection: React.FC<CareerAnalyticalAxesSectionPr
           axes.timing.result ? (
             <div className="space-y-1">
               <p className="text-xs text-ca-text-muted">{technical
-                ? `${t('ui.axes.candidateWindows', { count: axes.timing.result.candidateWindows.length })} · ${t('ui.axes.untimedLevels', { count: axes.timing.result.untimedLevels.length })} · ${t('ui.axes.guarantee')}: ${enumLabel(tEnum, 'guarantee', axes.timing.result.guarantee)}`
+                ? `${t('ui.axes.candidateWindows', { count: axes.timing.result.candidateWindows.length })} · ${t('ui.axes.untimedLevels', { count: axes.timing.result.untimedLevels.length })} · ${t('ui.axes.guarantee')}: ${careerStatusLabel(tEnum, 'guarantee', axes.timing.result.guarantee)}`
                 : t(axes.timing.result.candidateWindows.length > 0 ? 'ui.axes.timingCandidateSummary' : 'ui.axes.timingNoCandidatesSummary')}</p>
               {axes.timing.result.candidateWindows.map((window, index) => (
                 <p key={`${window.level}-${window.planet ?? 'unknown'}-${index}`} className="text-xs text-ca-text-muted">
                   {technical
-                    ? `${enumLabel(tEnum, 'dashaLevel', window.level)} ${window.planet ?? ''}: ${window.dated ? `${window.start ?? t('ui.axes.unknown')} — ${window.end ?? t('ui.axes.unknown')}` : t('ui.axes.untimed')} · ${enumLabel(tEnum, 'activationEffect', window.effect)} · ${enumLabel(tEnum, 'productDirection', window.direction)}`
+                    ? `${careerStatusLabel(tEnum, 'dashaLevel', window.level)} ${window.planet ?? ''}: ${window.dated ? `${careerDateFormat(window.start, i18n.language, 'UTC', t('ui.axes.unknown'))} — ${careerDateFormat(window.end, i18n.language, 'UTC', t('ui.axes.unknown'))}` : t('ui.axes.untimed')} · ${careerStatusLabel(tEnum, 'activationEffect', window.effect)} · ${careerStatusLabel(tEnum, 'productDirection', window.direction)}`
                     : t('ui.axes.timingWindowSummary', {
-                      period: `${enumLabel(tEnum, 'dashaLevel', window.level)} ${window.planet ?? ''}`.trim(),
+                      period: `${careerStatusLabel(tEnum, 'dashaLevel', window.level)} ${window.planet ?? ''}`.trim(),
                       dates: window.dated
-                        ? `${window.start ?? t('ui.axes.unknown')} — ${window.end ?? t('ui.axes.unknown')}`
+                        ? `${careerDateFormat(window.start, i18n.language, 'UTC', t('ui.axes.unknown'))} — ${careerDateFormat(window.end, i18n.language, 'UTC', t('ui.axes.unknown'))}`
                         : t('ui.axes.untimed'),
-                      effect: enumLabel(tEnum, 'activationEffect', window.effect),
-                      direction: enumLabel(tEnum, 'productDirection', window.direction)
+                      effect: careerStatusLabel(tEnum, 'activationEffect', window.effect),
+                      direction: careerStatusLabel(tEnum, 'productDirection', window.direction)
                     })}
                 </p>
               ))}
@@ -118,7 +119,7 @@ const AxisCard: React.FC<{ label: string; axis: Axis; displayMode: CareerExperie
   <article className="rounded-xl border border-ca-border bg-ca-bg/50 p-4 space-y-2">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h3 className="text-sm font-medium text-ca-text">{label}</h3>
-      <span className="rounded-md border border-ca-border px-2 py-1 text-[10px] text-ca-text-muted">{enumLabel(tEnum, 'careerAxisStatus', axis.status)}</span>
+      <span className="rounded-md border border-ca-border px-2 py-1 text-[10px] text-ca-text-muted">{careerStatusLabel(tEnum, 'careerAxisStatus', axis.status)}</span>
     </div>
     <p className="text-xs leading-relaxed text-ca-text-muted">{statusDescription}</p>
     {axis.status === 'NOT_APPLICABLE' && (
@@ -127,8 +128,8 @@ const AxisCard: React.FC<{ label: string; axis: Axis; displayMode: CareerExperie
       </p>
     )}
     <p className="text-xs text-ca-text-muted">{technical
-      ? `${t('ui.axes.coverage')}: ${enumLabel(tEnum, 'careerAxisCoverage', axis.coverage.status)} · ${t('ui.axes.occurrences', { count: axis.coverage.evidenceOccurrenceCount })}`
-      : t('ui.axes.coverageSummary', { coverage: enumLabel(tEnum, 'careerAxisCoverage', axis.coverage.status) })}</p>
+      ? `${t('ui.axes.coverage')}: ${careerStatusLabel(tEnum, 'careerAxisCoverage', axis.coverage.status)} · ${t('ui.axes.occurrences', { count: axis.coverage.evidenceOccurrenceCount })}`
+      : t('ui.axes.coverageSummary', { coverage: careerStatusLabel(tEnum, 'careerAxisCoverage', axis.coverage.status) })}</p>
     {technical && axis.diagnostic && <p className="text-xs text-amber-300">{axis.diagnostic}</p>}
     {technical && axis.diagnostics?.map(code => diagnosticMessages[code] && (
       <p key={code} className="text-xs text-amber-300" title={code}>{diagnosticMessages[code]}</p>

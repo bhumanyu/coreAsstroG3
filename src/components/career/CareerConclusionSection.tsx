@@ -2,7 +2,7 @@ import React from 'react';
 import type { CareerConclusionViewModel } from '../../product/analysis/careerViewModel';
 import { Sparkles, Network, ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { enumLabel } from '../../i18n/enumLabels';
+import { careerStatusLabel } from '../../product/analysis/careerPresentation/careerStatusLabels';
 
 export interface CareerConclusionSectionProps {
   readonly conclusion: CareerConclusionViewModel;
@@ -21,7 +21,7 @@ export const CareerConclusionSection: React.FC<CareerConclusionSectionProps> = (
   const subtitle = conclusion.integratedSynthesisAvailable
     ? t('ui.conclusion.integratedSubtitle')
     : t('ui.conclusion.subtitle');
-  const confidenceLabel = enumLabel(tEnum, 'productConfidence', conclusion.confidence);
+  const confidenceLabel = careerStatusLabel(tEnum, 'productConfidence', conclusion.confidence);
 
   return (
     <section id="career-conclusion" tabIndex={-1} aria-labelledby="career-conclusion-title" className="bg-ca-surface/70 border border-ca-border rounded-2xl p-6 space-y-4">

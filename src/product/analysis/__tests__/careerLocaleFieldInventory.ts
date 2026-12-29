@@ -777,3 +777,16 @@ export function projectForLocaleParity(
 export function projectCareerViewModelForLocaleParity(vm: CareerViewModel): unknown {
   return projectForLocaleParity(vm, CAREER_VIEW_MODEL_STRING_FIELDS, CAREER_PRODUCER_TEXT_PARITY);
 }
+
+/** FIX-10 display-only projection fields: never serialized into canonical DTOs.
+ * IDs/codes remain structured; formatting is performed at the localized leaf. */
+export const CAREER_THEME_PRESENTATION_STRING_FIELDS = {
+  'theme': 'STRUCTURED',
+  'supporting[].key': 'STRUCTURED',
+  'counter[].key': 'STRUCTURED',
+  'supporting[].evidenceIds[]': 'STRUCTURED',
+  'counter[].evidenceIds[]': 'STRUCTURED',
+  'supporting[].occurrenceIds[]': 'STRUCTURED',
+  'counter[].occurrenceIds[]': 'STRUCTURED',
+  'evidenceIds[]': 'STRUCTURED'
+} as const;

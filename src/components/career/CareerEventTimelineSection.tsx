@@ -1,8 +1,9 @@
+import { careerDateFormat } from '../../product/analysis/careerPresentation/careerDateFormat';
 import { careerTimingReasonCodes } from '../../product/analysis/careerInsightsViewModel';
 import React from 'react';
 import type { ProductCareerEventTimeline } from '../../product/analysis/productAnalysisTypes';
 import { useTranslation } from 'react-i18next';
-import { enumLabel } from '../../i18n/enumLabels';
+import { careerStatusLabel } from '../../product/analysis/careerPresentation/careerStatusLabels';
 import type { CareerExperienceDisplayMode } from '../../product/analysis/careerExperienceViewModel';
 
 export interface CareerEventTimelineSectionProps {
@@ -11,9 +12,9 @@ export interface CareerEventTimelineSectionProps {
   readonly displayMode?: CareerExperienceDisplayMode;
 }
 
-function formatTiming(timing: ProductCareerEventTimeline['genericWindows'][number]['timing'], untimedLabel: string): string {
+function formatTiming(timing: ProductCareerEventTimeline['genericWindows'][number]['timing'], untimedLabel: string, locale: string): string {
   return timing.type === 'DASHA_PERIOD_WINDOW' && timing.start && timing.end
-    ? `${timing.start} — ${timing.end}`
+    ? `${careerDateFormat(timing.start, locale)} — ${careerDateFormat(timing.end, locale)}`
     : untimedLabel;
 }
 
@@ -22,7 +23,7 @@ export const CareerEventTimelineSection: React.FC<CareerEventTimelineSectionProp
   diagnostics = eventTimeline.diagnostics,
   displayMode = 'FINDINGS'
 }) => {
-  const { t } = useTranslation('career');
+  const { t, i18n } = useTranslation('career');
   const { t: tEnum } = useTranslation('enums');
   const technical = displayMode === 'TECHNICAL';
   const headingId = `career-event-timeline-heading-${displayMode.toLowerCase()}`;
@@ -36,7 +37,7 @@ export const CareerEventTimelineSection: React.FC<CareerEventTimelineSectionProp
         {t('ui.timeline.title')}
       </h2>
       <span className="rounded-md border border-ca-border bg-ca-surface-raised/60 px-2 py-1 text-xs text-ca-text-muted">
-        {enumLabel(tEnum, 'careerEventTimelineStatus', eventTimeline.status)}
+        {careerStatusLabel(tEnum, 'careerEventTimelineStatus', eventTimeline.status)}
       </span>
     </div>
 
@@ -52,10 +53,10 @@ export const CareerEventTimelineSection: React.FC<CareerEventTimelineSectionProp
           {eventTimeline.eventCandidates.map(candidate => (
             <li key={candidate.candidateId} className="rounded-lg border border-ca-border bg-ca-bg/40 p-3 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="text-sm font-medium text-ca-text">{enumLabel(tEnum, 'careerEventType', candidate.eventType)}</h4>
+                <h4 className="text-sm font-medium text-ca-text">{careerStatusLabel(tEnum, 'careerEventType', candidate.eventType)}</h4>
                 <span className="text-xs text-ca-text-muted">{t('ui.timeline.candidateNoGuarantee')}</span>
               </div>
-              <p className="text-xs text-ca-text-muted">{formatTiming(candidate.timing, t('ui.timeline.untimed'))}</p>
+              <p className="text-xs text-ca-text-muted">{formatTiming(candidate.timing, t('ui.timeline.untimed'), i18n.language)}</p>
               {technical && <p className="text-xs text-ca-text-muted">
                 {t('ui.timeline.evidenceOccurrences')}: {candidate.evidenceOccurrenceIds.join(', ') || t('ui.timeline.none')} · {t('ui.timeline.rootIdentities')}: {candidate.rootIdentityKeys.join(', ') || t('ui.timeline.none')}
               </p>}
@@ -85,12 +86,12 @@ export const CareerEventTimelineSection: React.FC<CareerEventTimelineSectionProp
           {eventTimeline.genericWindows.map(window => (
             <li key={window.windowId} className="rounded-lg border border-ca-border bg-ca-bg/40 p-3 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="text-sm font-medium text-ca-text">{enumLabel(tEnum, 'careerGenericWindowType', window.genericType)}</h4>
+                <h4 className="text-sm font-medium text-ca-text">{careerStatusLabel(tEnum, 'careerGenericWindowType', window.genericType)}</h4>
                 <span className="text-xs text-ca-text-muted">{t('ui.timeline.genericCandidateOnly')}</span>
               </div>
-              <p className="text-xs text-ca-text-muted">{formatTiming(window.timing, t('ui.timeline.untimed'))}</p>
+              <p className="text-xs text-ca-text-muted">{formatTiming(window.timing, t('ui.timeline.untimed'), i18n.language)}</p>
               <p className="text-xs text-ca-text-muted">
-                {t('ui.timeline.qualification')}: {enumLabel(tEnum, 'careerWindowQualificationBasis', window.qualificationBasis)}
+                {t('ui.timeline.qualification')}: {careerStatusLabel(tEnum, 'careerWindowQualificationBasis', window.qualificationBasis)}
               </p>
               {technical && <p className="text-xs text-ca-text-muted">
                 {t('ui.timeline.conditions')}: {window.conditions.join(', ').replaceAll('_', ' ')}
@@ -135,8 +136,8 @@ export const CareerEventTimelineSection: React.FC<CareerEventTimelineSectionProp
         {eventTimeline.taxonomy.map(item => (
           <li key={item.eventType} className="rounded-md border border-ca-border p-2 space-y-1">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-medium text-ca-text">{enumLabel(tEnum, 'careerEventType', item.eventType)}</span>
-              <span className="text-xs text-amber-300">{t('ui.timeline.disabled', { status: enumLabel(tEnum, 'careerEventValidationStatus', item.validationStatus) })}</span>
+              <span className="text-xs font-medium text-ca-text">{careerStatusLabel(tEnum, 'careerEventType', item.eventType)}</span>
+              <span className="text-xs text-amber-300">{t('ui.timeline.disabled', { status: careerStatusLabel(tEnum, 'careerEventValidationStatus', item.validationStatus) })}</span>
             </div>
             <p className="text-xs text-ca-text-muted">{item.validationGap}</p>
             <p className="text-xs text-ca-text-muted">

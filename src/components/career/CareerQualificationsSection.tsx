@@ -3,7 +3,7 @@ import type { CareerQualificationViewModel } from '../../product/analysis/career
 import { getSeverityBadgeClass } from './careerFormat';
 import { AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { enumLabel } from '../../i18n/enumLabels';
+import { careerStatusLabel } from '../../product/analysis/careerPresentation/careerStatusLabels';
 
 export interface CareerQualificationsSectionProps {
   readonly qualifications: readonly CareerQualificationViewModel[];
@@ -35,7 +35,7 @@ export const CareerQualificationsSection: React.FC<CareerQualificationsSectionPr
       {qualifications.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {qualifications.map((q, idx) => {
-            const severityLabel = enumLabel(tEnum, 'qualificationSeverity', q.severity);
+            const severityLabel = careerStatusLabel(tEnum, 'qualificationSeverity', q.severity);
             const severityClass = getSeverityBadgeClass(q.severity);
 
             return (

@@ -1,8 +1,9 @@
+import { careerDateFormat } from '../../product/analysis/careerPresentation/careerDateFormat';
 import React from 'react';
 import { CareerNatalPathwaySection } from './CareerNatalPathwaySection';
 import type { ProductCareerPathwayAnalysis, ProductCareerPathwayModeAssessment, ProductCareerNatalPathwayAssessment } from '../../product/analysis/productAnalysisTypes';
 import { useTranslation } from 'react-i18next';
-import { enumLabel } from '../../i18n/enumLabels';
+import { careerStatusLabel } from '../../product/analysis/careerPresentation/careerStatusLabels';
 import type { CareerExperienceDisplayMode } from '../../product/analysis/careerExperienceViewModel';
 
 export interface CareerPathwayComparisonSectionProps {
@@ -30,7 +31,7 @@ function ModePanel({ title, assessment, pathwayStatus, displayMode }: {
   pathwayStatus: ProductCareerPathwayAnalysis['status'];
   displayMode: CareerExperienceDisplayMode;
 }) {
-  const { t } = useTranslation('career');
+  const { t, i18n } = useTranslation('career');
   const { t: tEnum } = useTranslation('enums');
   return (
     <article className="rounded-xl border border-ca-border bg-ca-bg/50 p-4 space-y-3">
@@ -39,7 +40,7 @@ function ModePanel({ title, assessment, pathwayStatus, displayMode }: {
         <span className="rounded-full border border-ca-border px-2 py-1 text-[11px] font-mono text-ca-text-muted">
           {assessment.status === 'NOT_IDENTIFIED' && pathwayStatus !== 'AVAILABLE'
             ? t('ui.pathways.incompleteAssessment')
-            : enumLabel(tEnum, 'careerPathwayModeStatus', assessment.status)}
+            : careerStatusLabel(tEnum, 'careerPathwayModeStatus', assessment.status)}
         </span>
       </header>
       {displayMode === 'TECHNICAL' && <div className="grid grid-cols-3 gap-2 text-xs">
@@ -51,15 +52,15 @@ function ModePanel({ title, assessment, pathwayStatus, displayMode }: {
         <div key={candidate.candidateId} className="border-t border-ca-border pt-3 space-y-1">
           <p className="text-xs font-semibold text-ca-text">
             {displayMode === 'TECHNICAL' && <>{candidate.candidateId} · </>}
-            {enumLabel(tEnum, 'careerPathwayCandidateQualification', candidate.qualification)}
+            {careerStatusLabel(tEnum, 'careerPathwayCandidateQualification', candidate.qualification)}
           </p>
           <p className="text-xs text-ca-text-muted">
             {candidate.timing.type === 'DASHA_PERIOD_WINDOW'
-              ? `${t('ui.pathways.timing')}: ${candidate.timing.start ?? t('ui.pathways.startUnavailable')} — ${candidate.timing.end ?? t('ui.pathways.endUnavailable')}`
+              ? `${t('ui.pathways.timing')}: ${careerDateFormat(candidate.timing.start, i18n.language, 'UTC', t('ui.pathways.startUnavailable'))} — ${careerDateFormat(candidate.timing.end, i18n.language, 'UTC', t('ui.pathways.endUnavailable'))}`
               : `${t('ui.pathways.timing')}: ${t('ui.pathways.untimed')}`}
           </p>
           <p className="text-xs text-ca-text-muted">{displayMode === 'TECHNICAL'
-            ? `${t('ui.pathways.counterSeverity')}: ${enumLabel(tEnum, 'careerCounterIndicationSeverity', candidate.counterIndicationSeverity)}`
+            ? `${t('ui.pathways.counterSeverity')}: ${careerStatusLabel(tEnum, 'careerCounterIndicationSeverity', candidate.counterIndicationSeverity)}`
             : t(`ui.pathways.counterQualificationNature.${candidate.counterIndicationSeverity}`, {
               defaultValue: t('ui.pathways.counterQualificationNature.FALLBACK')
             })}</p>
@@ -80,7 +81,7 @@ function ModePanel({ title, assessment, pathwayStatus, displayMode }: {
         <p className="text-xs text-ca-text-muted">{t('ui.pathways.noCandidate')}</p>
       )}
       {displayMode === 'TECHNICAL' && <p className="text-[11px] text-ca-text-muted">
-        {t('ui.pathways.execution')}: {enumLabel(tEnum, 'careerPathwayAssessment', assessment.practicalExecution)} · {t('ui.pathways.financialReadiness')}: {enumLabel(tEnum, 'careerPathwayAssessment', assessment.financialReadiness)} · {t('ui.pathways.personalPreference')}: {enumLabel(tEnum, 'careerPathwayAssessment', assessment.personalPreference)}
+        {t('ui.pathways.execution')}: {careerStatusLabel(tEnum, 'careerPathwayAssessment', assessment.practicalExecution)} · {t('ui.pathways.financialReadiness')}: {careerStatusLabel(tEnum, 'careerPathwayAssessment', assessment.financialReadiness)} · {t('ui.pathways.personalPreference')}: {careerStatusLabel(tEnum, 'careerPathwayAssessment', assessment.personalPreference)}
       </p>}
     </article>
   );
@@ -119,11 +120,11 @@ export const CareerPathwayComparisonSection: React.FC<CareerPathwayComparisonSec
       <header className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold text-ca-text">{t('ui.natalPathways.b05Title')}</h3>
-          <span className="rounded-full border border-ca-border px-2 py-1 text-[11px] font-mono text-ca-text-muted">{enumLabel(tEnum, 'careerPathwayVerdict', pathwayPotential.verdict)}</span>
+          <span className="rounded-full border border-ca-border px-2 py-1 text-[11px] font-mono text-ca-text-muted">{careerStatusLabel(tEnum, 'careerPathwayVerdict', pathwayPotential.verdict)}</span>
         </div>
         <p className="text-xs text-ca-text-muted">{t('ui.natalPathways.b05Boundary')}</p>
         <p className="text-xs text-ca-text-muted">{pathwayPotential.statement}</p>
-        <p className="text-xs text-ca-text-muted">{t('ui.pathways.status')}: {enumLabel(tEnum, 'careerPathwayStatus', pathwayPotential.status)} · {t('ui.pathways.confidence')}: {enumLabel(tEnum, 'careerPathwayAssessment', pathwayPotential.confidence.status)}</p>
+        <p className="text-xs text-ca-text-muted">{t('ui.pathways.status')}: {careerStatusLabel(tEnum, 'careerPathwayStatus', pathwayPotential.status)} · {t('ui.pathways.confidence')}: {careerStatusLabel(tEnum, 'careerPathwayAssessment', pathwayPotential.confidence.status)}</p>
         {technical && <p className="text-xs text-ca-text-muted">{t('ui.pathways.source')}: {pathwayPotential.sourceReasoningVersion} / {pathwayPotential.sourceMethodVersion}</p>}
       </header>
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
