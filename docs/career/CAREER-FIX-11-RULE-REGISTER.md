@@ -1,0 +1,12 @@
+# FIX-11 rule register
+
+Source references below describe existing repository configuration, not independent verification of astrological efficacy or new rule approval.
+
+| Rule ID | Planet/chart | Source / tradition | Threshold | Effect | Approved? | C11 eligible? | Tests |
+|---|---|---|---|---|---|---|---|
+| PQ:D1:DIGNITY:RECORDED | all / D1 | PlanetFact.dignity, planetaryDignity.ts | producer only | recorded status | projection only | no | planetStrengthQualification.test.ts |
+| PQ:D1:COMBUSTION:RECORDED | all / D1 | PlanetFact.state.combustion | producer only | recorded condition | projection only | no new occurrence | same |
+| PQ:D1:SHADBALA:RECORDED | all / D1 | planetaryStrength.planets | producer only | recorded aggregation | projection only | no new vote | same |
+| PQ:D1:PLACEMENT:RECORDED | all / D1 | PlanetFact.position / house | valid D1 house 1–12 | context | projection only | no | same |
+| PQ:D1:LORDSHIP:RECORDED | all / D1 | bhavaFacts / bhavas | complete 12 rows for full coverage | context | projection only | no | same |
+| PQ:D1:CAREER_RELEVANCE:RECORDED | all / D1 | C5 relevance | matching planet | context | projection only | no | same |

@@ -1,0 +1,10 @@
+# Source and provenance audit
+
+Baseline main: e33ce6e894555112b22a3f435ce85af39b3b2c1a.
+
+- astroEngine.ts builds PlanetFact identity, dignity, state, sign and house; it also invokes planetary strength and house lordship producers.
+- types.ts permits legacy optional nested identities. Outer identity is required; present nested identities must match; no borrowing from another planet.
+- planetaryDignity.ts owns sign dignity; no recalculation in the new layer.
+- planetaryStrength/shadbala.ts owns aggregation and missing components; no inferred zero or recomputation.
+- planetaryInfluenceTrace.ts builds a nine-planet batch for C6. Qualifying one planet does not invoke that batch. Existing C6 trace will be consumed only via a validated integration boundary.
+- C4 owns natal promise; C6 detection does not authorize a career modifier; C11 owns synthesis. No duplicate vote or new weighting authorized.
