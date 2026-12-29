@@ -217,3 +217,70 @@ npm run build
 ```
 
 Verify actual local output and review the three views before merging.
+
+## PR #202 review hardening — seven findings
+
+Scope: projection, coverage, localized presentation, tests and documentation
+only. No canonical producer, qualification, scoring, confidence policy,
+catalogue methodology, AI architecture or dependencies changed.
+
+| Finding | Root cause | Resolution |
+| --- | --- | --- |
+| 1 — reason-specific factors | Insights compacted claims by scope and direction, silently replacing unrelated findings. | The domain projection now groups qualified reasons by sorted producer rule IDs, direction and validated C4 relationship/participant tuple, with canonical evidence identity as the discriminator where a finer key is unavailable. It unions all occurrence, semantic identity, rule and semantic-group assessment references. The representative identity is selected lexically only for the template, never to discard evidence. UI renders each reason claim, not scope summaries. |
+| 2 — MIXED natal | Aggregate direction was treated as a source conflict. | Only explicit NATAL entries in the supplied C11 conflict collection trigger CONFLICTED; direction and strength continue independently. Opposing but valid natal indications are not themselves a coverage failure. |
+| 3 — MIXED Dasha | Aggregate direction was treated as a completeness verdict. | The existing explicit DASHA conflict collection is the conflict gate. FULL versus partial period assessment and hierarchy resolution remain the coverage gates. |
+| 4 — expression source coverage | A surviving evidence row counted as fully covered even when other required rows were excluded. | Full coverage requires every retained producer row and every declared supporting identity to resolve; zero rows or missing mandatory references are INVALID_SOURCE, with the complete missing identity set retained. Other fully covered expressions remain counted independently. Existing upstream qualification and C11 availability/confidence are unchanged. |
+| 5 — reason schema | A scope/direction-only template could not explain a particular relationship. | Introduced typed NATAL_RELATIONSHIP, DASHA_PERIOD, D10_ASSESSMENT and CANONICAL_RULE reason families. C4 exact source join supplies relationship type, ordered participant houses, optional planets/placements, and C7 lord roles only when source occurrence and participants agree. C9 uses exact canonical evidence level/planet if eligible; D10 describes known resolution rule families only when present on the exact C10 record. Otherwise cite actual canonical rule and identity rather than inventing participant metadata. Scope summaries remain explicit SUMMARY claims. Runtime validation rejects unknown families, fields, enums, houses and inconsistent references. EN/HI share identical semantic claims. |
+| 6 — D10 placement provenance | Chart-fact lookup keys could be mistaken for canonical evidence IDs. | `CareerD10ChartFacts.planets/houses` have no canonical occurrence/rule IDs. Existing `assessmentRefs` is explicitly a **non-canonical assessment-reference namespace**: `D10_CHART_FACT:PLANET:<planet>` and `D10_CHART_FACT:HOUSE:<house>` identify the independently validated lookup pair only. All three canonical evidence/occurrence/rule arrays must remain empty; renderer rejects the namespace if inserted into any canonical reference array. Technical label explicitly identifies non-canonical assessment references. No fabricated chart-wide evidence or rule linkage. |
+| 7 — unknown templates | Exhaustive typed switch had no defensive runtime default. | Renderer returns the localized unavailable sentence for unknown keys, invalid persisted params or mismatched lineage. |
+
+### C8 evidence-contract decision
+
+`careerExpressionCanonicalBuilder.ts::sourceContinuity` verifies each evidence
+row, declared mechanism, evidence mapping and establishing evidence for every
+declared mechanism. `buildCandidate` calls that gate before qualification.
+`mechanismExpressionToLegacyAdapter.ts::createLegacyExpressionFromCanonical`
+maps **all** candidate evidence records to legacy rows and declares those same
+IDs in `supportingEvidenceIds`; the legacy producer in `careerExpression.ts`
+likewise declares every evidence row. The projection's
+`expressionEvidenceIdentities` admits actual retained rows only, never
+declarations standing alone. These contracts do not identify an independently
+acceptable subset of missing canonical projection identities. Therefore full
+coverage requires the complete emitted and declared row set. Missing identities
+are diagnostic invalid sources, not proof of adverse results. The coverage
+qualified count measures complete projection traces, **not** requalification
+of C8 manifestations. The C11 confidence-availability policy is intentionally
+unchanged; the UI must show the discrepancy when upstream qualification is
+available but occurrence coverage is incomplete.
+
+### Verification and compatibility
+
+The existing portable export and AI context schemas are unchanged. The prior
+scope-only narrative template remains renderable as a summary for historical
+snapshots; it is no longer treated as an explanatory Insights factor. New
+reason claims are additive to the v1 projection and independently validated.
+The locale field inventory explicitly classifies every new string parameter,
+including optional families not emitted by every chart fixture.
+
+Regression tests cover three distinct same-scope supportive natal relationships
+in both locales, production-source C4 joins and occurrence references, explicit
+conflict versus mixed direction, all-required expression identities including
+partial loss and dangling declarations, family/participant/house/reference
+validation, noncanonical chart-fact reference labeling and unknown template
+fallback. Existing FIX-01 golden canonical baselines are unchanged.
+
+**Review-hardening verification:** 24 focused files, 943 tests passed, one
+skipped (includes FIX-01 baseline and FIX-09 production acceptance).
+Full suite (`npm test -- --maxWorkers=4`): 463 files passed, one failed;
+9,324 tests passed, 5 skipped, 6 failed. All six failures are in
+`careerInsightsCanonicalProducerIntegration.test.tsx` and were independently
+reproduced (6 failed, 8 passed) on the untouched PR #202 head
+`f4894c79724565b4af7630e8415571d4aed9e3bc`. The pre-existing G02 hierarchy
+occurrence is filtered out by the prior PR's canonical-group-qualified
+factor selection, so the existing adverse-MD transport and EN/HI rendering
+assertions fail. This hardening does not relax the canonical narrative
+eligibility boundary or rewrite those tests to conceal the regression.
+Reconciliation of exact-linked hierarchy-only context with the canonical
+factor projection remains an outstanding PR merge blocker; owner review
+and a separately scoped correction are required before acceptance. No
+new full-suite failures were observed.

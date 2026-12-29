@@ -1,4 +1,5 @@
 import { Planet, Sign } from '../../../types';
+import { careerNarrativeReasonKey, resolveCareerNarrativeReason, validateCareerNarrativeReason, type CareerNarrativeReasonParams } from './careerNarrativeReasons';
 import type { CareerFinalDirection, CareerFinalStrength, CareerFinalStatus, CareerFinalConfidence, CareerFinalSynthesisResult } from './careerFinalSynthesisTypes';
 import type { CareerEvidenceCoverageState, CareerEvidenceScopeCoverage } from './careerEvidenceCoverage';
 import type { CareerFinalSynthesisIntegrationInput } from './careerFinalSynthesisCanonicalTypes';
@@ -8,6 +9,7 @@ type NarrativeParams = {
   natal: { readonly direction: CareerFinalDirection; readonly strength: CareerFinalStrength };
   integrated: { readonly status: CareerFinalStatus; readonly direction: CareerFinalDirection; readonly strength: CareerFinalStrength; readonly confidence: CareerFinalConfidence };
   traditional: { readonly scope: CareerEvidenceGroupScope; readonly direction: 'SUPPORT' | 'CHALLENGE' };
+  reason: CareerNarrativeReasonParams;
   limitation: { readonly scope: CareerEvidenceScopeCoverage['scope']; readonly state: Exclude<CareerEvidenceCoverageState, 'QUALIFIED'> };
   conflict: { readonly scope: CareerEvidenceGroupScope };
   chartFact: { readonly planet: Planet; readonly house: number };
@@ -16,7 +18,7 @@ type NarrativeParams = {
 export type CareerNarrativeTemplateKey = keyof NarrativeParams;
 type ClaimTypeByTemplate = {
   natal: 'QUALIFIED_CONCLUSION'; integrated: 'QUALIFIED_CONCLUSION'; traditional: 'TRADITIONAL_INTERPRETATION';
-  limitation: 'LIMITATION'; conflict: 'LIMITATION'; chartFact: 'CHART_FACT';
+  reason: 'TRADITIONAL_INTERPRETATION'; limitation: 'LIMITATION'; conflict: 'LIMITATION'; chartFact: 'CHART_FACT';
 };
 interface NarrativeReferences {
   readonly claimId: string;
@@ -24,7 +26,8 @@ interface NarrativeReferences {
   readonly evidenceIdentityIds: readonly string[];
   readonly evidenceOccurrenceIds: readonly string[];
   readonly ruleIds: readonly string[];
-  /** Assessment/source references are a distinct namespace, never evidence IDs. */
+  /** Non-canonical assessment references, including D10_CHART_FACT:PLANET/HOUSE lookup keys.
+   * Chart facts do not own canonical evidence occurrence or rule IDs. */
   readonly assessmentRefs: readonly string[];
 }
 export type CareerNarrativeClaim = {
@@ -54,12 +57,14 @@ const schema = {
   natal: { direction: allowed(DIRECTIONS), strength: allowed(STRENGTHS) },
   integrated: { status: allowed(STATUSES), direction: allowed(DIRECTIONS), strength: allowed(STRENGTHS), confidence: allowed(CONFIDENCES) },
   traditional: { scope: allowed(GROUP_SCOPES), direction: allowed(['SUPPORT','CHALLENGE']) },
+  reason: {},
   limitation: { scope: allowed(SCOPES), state: allowed(LIMITATIONS) },
   conflict: { scope: allowed(GROUP_SCOPES) },
   chartFact: { planet: allowed(Object.values(Planet)), house: (value: unknown) => typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 12 }
 } satisfies Record<CareerNarrativeTemplateKey, Record<string, (value: unknown) => boolean>>;
 
 export function validateCareerNarrativeParams<K extends CareerNarrativeTemplateKey>(key: K, params: unknown): params is NarrativeParams[K] {
+  if (key === 'reason') return validateCareerNarrativeReason(params);
   if (!Object.prototype.hasOwnProperty.call(schema, key) || !params || typeof params !== 'object' || Array.isArray(params)) return false;
   const record = params as Record<string, unknown>;
   const fields = Object.entries(schema[key]);
@@ -96,6 +101,8 @@ export function buildCareerNarrativeProjection(
     synthesis.finalStatus !== 'INSUFFICIENT_DATA' && validateCareerNarrativeParams('integrated', integratedParams);
   claims.push({ ...refs('C11:INTEGRATED','C11_INTEGRATED_ASSESSMENT',linked,['C11:INTEGRATED']), templateKey:'integrated', claimType:'QUALIFIED_CONCLUSION',
     ...(integratedReady ? { status:'READY', templateParams:integratedParams } : { status:'UNAVAILABLE', unavailableReason:'ASSESSMENT_UNAVAILABLE' }) });
+  const reasons = new Map<string, { params: CareerNarrativeReasonParams; groups: CareerSemanticEvidenceGroup[] }>();
+  const summaries = new Map<string, CareerSemanticEvidenceGroup[]>();
   for (const group of groups) {
     if (group.qualification === 'CONFLICTED') {
       claims.push({ ...refs('CONFLICT:'+group.semanticKey,'EVIDENCE_CLASSIFICATION_CONFLICT',[group],['SEMANTIC_GROUP:'+group.semanticKey]),
@@ -103,10 +110,33 @@ export function buildCareerNarrativeProjection(
     } else if (group.qualification === 'QUALIFIED' && group.ruleIds.length > 0 &&
       group.ruleIds.every(rule => synthesis.ruleIds.includes(rule)) && linked.includes(group) &&
       (group.direction === 'SUPPORT' || group.direction === 'CHALLENGE')) {
-      claims.push({ ...refs('RULE:'+group.semanticKey,'CANONICAL_RULE_INDICATION',[group],['SEMANTIC_GROUP:'+group.semanticKey]),
-        templateKey:'traditional', claimType:'TRADITIONAL_INTERPRETATION', status:'READY',
-        templateParams:{ scope:group.reasonCode, direction:group.direction } });
+      const params = resolveCareerNarrativeReason(input, group);
+      if (!params) continue;
+      const key = careerNarrativeReasonKey(params);
+      const existing = reasons.get(key);
+      if (existing) {
+        existing.groups.push(group);
+        // A finer relationship key can cover more than one canonical identity.
+        // Keep all references and choose the representative parameter deterministically.
+        if (params.identityId < existing.params.identityId) existing.params = params;
+      } else reasons.set(key, { params, groups: [group] });
+      const summaryKey = JSON.stringify([group.reasonCode, group.direction]);
+      const summary = summaries.get(summaryKey) ?? [];
+      summary.push(group); summaries.set(summaryKey, summary);
     }
+  }
+  for (const [key, value] of reasons) {
+    claims.push({ ...refs('RULE:'+key, 'CANONICAL_RULE_INDICATION', value.groups,
+      value.groups.map(group => 'SEMANTIC_GROUP:'+group.semanticKey)),
+      templateKey: 'reason', claimType: 'TRADITIONAL_INTERPRETATION', status: 'READY', templateParams: value.params });
+  }
+  for (const [key, value] of summaries) {
+    const scope = value[0].reasonCode;
+    const direction = value[0].direction;
+    if (direction !== 'SUPPORT' && direction !== 'CHALLENGE') continue;
+    claims.push({ ...refs('SUMMARY:'+key, 'CANONICAL_SCOPE_SUMMARY', value,
+      value.map(group => 'SEMANTIC_GROUP:'+group.semanticKey)),
+      templateKey: 'traditional', claimType: 'TRADITIONAL_INTERPRETATION', status: 'READY', templateParams: { scope, direction } });
   }
   for (const assessment of synthesis.evidenceScopeCoverage ?? []) {
     if (assessment.state === 'QUALIFIED') continue;

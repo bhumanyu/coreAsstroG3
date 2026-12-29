@@ -2,8 +2,9 @@ import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
 import i18n from '../../i18n/i18n';
-import { CareerNarrativeSection, renderCareerNarrativeClaim } from './CareerNarrativeSection';
+import { CareerNarrativeSection, CareerNarrativeFactors, renderCareerNarrativeClaim } from './CareerNarrativeSection';
 import type { CareerNarrativeClaim, CareerNarrativeProjection } from '../../domain/career/careerFinalSynthesis/careerNarrativeProjection';
+import { careerNarrativeReasonKey, type CareerNarrativeReasonParams } from '../../domain/career/careerFinalSynthesis/careerNarrativeReasons';
 import { Planet } from '../../types';
 
 const references = { evidenceIdentityIds: ['natal-id'], evidenceOccurrenceIds: ['natal-occurrence'], ruleIds: ['natal-rule'] } as const;
@@ -44,5 +45,64 @@ describe('FIX-09F shared narrative rendering', () => {
   it('degrades malformed persisted claims to the complete unavailable sentence', () => {
     const corrupt = { ...projection.claims[0], templateParams: { direction: 'SUPPORT' } } as CareerNarrativeClaim;
     expect(renderCareerNarrativeClaim(corrupt, i18n.getFixedT('en', 'career'))).toBe(i18n.getFixedT('en','career')('narrative.unavailable'));
+  });
+});
+
+describe('FIX-09 review: reason-specific explanatory factors', () => {
+  const makeReason = (identityId: string, planet: Planet, house: number): CareerNarrativeClaim => {
+    const templateParams: CareerNarrativeReasonParams = { family: 'NATAL_RELATIONSHIP', scope: 'C4_C7', direction: 'SUPPORT',
+      identityId, ruleIds: ['relationship-rule'], relationshipType: 'LORD_CONJUNCTION',
+      participants: [{ house, planet, role: 'PRIMARY_LORD' }, { house: 10, planet: Planet.SATURN, role: 'SUPPORTING_LORD' }] };
+    return { claimId: 'RULE:'+careerNarrativeReasonKey(templateParams), reasonCode: 'CANONICAL_RULE_INDICATION',
+      templateKey: 'reason', claimType: 'TRADITIONAL_INTERPRETATION', status: 'READY', templateParams,
+      evidenceIdentityIds: [identityId], evidenceOccurrenceIds: [identityId+'-a', identityId+'-b'],
+      ruleIds: templateParams.ruleIds, assessmentRefs: ['SEMANTIC_GROUP:'+identityId] };
+  };
+  const claims = [
+    makeReason('rel-1', Planet.JUPITER, 2),
+    makeReason('rel-2', Planet.MERCURY, 5),
+    makeReason('rel-3', Planet.VENUS, 9)
+  ];
+  it.each(['en', 'hi'])('renders all three distinct supportive C4_C7 relationships, not the summary (%s)', async language => {
+    await i18n.changeLanguage(language);
+    const { container } = render(<CareerNarrativeFactors projection={{ ...projection, claims: [...claims, projection.claims[3]] }}
+      direction="SUPPORT" empty="No factors" />);
+    const findings = [...container.querySelectorAll('li')].map(li => li.textContent);
+    expect(findings).toHaveLength(3);
+    expect(new Set(findings).size).toBe(3);
+    expect(findings.every(text => text && !text.includes('narrative.'))).toBe(true);
+    expect(findings[0]).toContain(i18n.getFixedT(language, 'career')('narrative.labels.planet.JUPITER'));
+    await i18n.changeLanguage('en');
+  });
+
+  it('fails closed for invalid family, relationship, participant, role, house, lineage and unknown template', () => {
+    const t = i18n.getFixedT('en', 'career');
+    const claim = claims[0];
+    if (claim.templateKey !== 'reason' || claim.status !== 'READY' || claim.templateParams.family !== 'NATAL_RELATIONSHIP') throw new Error('Invalid test fixture');
+    const params = claim.templateParams;
+    const invalid = [
+      { ...claim, templateParams: { ...params, family: 'UNKNOWN' } },
+      { ...claim, templateParams: { ...params, relationshipType: 'INVENTED' } },
+      { ...claim, templateParams: { ...params, participants: [{ house: 19, planet: Planet.JUPITER }, params.participants[1]] } },
+      { ...claim, templateParams: { ...params, participants: [{ house: 2, planet: 'INVENTED' }, params.participants[1]] } },
+      { ...claim, templateParams: { ...params, participants: [{ house: 2, role: 'INVENTED' }, params.participants[1]] } },
+      { ...claim, evidenceIdentityIds: ['other-id'] },
+      { ...claim, ruleIds: ['other-rule'] },
+      { ...claim, templateKey: 'UNKNOWN' }
+    ];
+    for (const corrupt of invalid) expect(renderCareerNarrativeClaim(corrupt as CareerNarrativeClaim, t)).toBe(t('narrative.unavailable'));
+  });
+
+  it('labels D10 placement references as non-canonical and rejects fabricated occurrence/rule references', () => {
+    const t = i18n.getFixedT('en', 'career');
+    const fact = projection.claims[4];
+    expect(fact.evidenceIdentityIds).toEqual([]);
+    expect(fact.evidenceOccurrenceIds).toEqual([]);
+    expect(fact.ruleIds).toEqual([]);
+    const { container } = render(<CareerNarrativeSection projection={{ ...projection, claims: [fact] }} mode="TECHNICAL" />);
+    expect(container.textContent).toContain(t('narrative.chartFactAssessmentRefs'));
+    expect(container.textContent).toContain('D10_CHART_FACT:PLANET:SATURN');
+    expect(renderCareerNarrativeClaim({ ...fact, evidenceOccurrenceIds: [fact.assessmentRefs[0]] }, t)).toBe(t('narrative.unavailable'));
+    expect(renderCareerNarrativeClaim({ ...fact, evidenceIdentityIds: [fact.assessmentRefs[0]], ruleIds: [fact.assessmentRefs[1]] }, t)).toBe(t('narrative.unavailable'));
   });
 });

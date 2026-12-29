@@ -29,6 +29,24 @@ describe.each(['STANDARD', 'MISSING_EVIDENCE'] as const)('FIX-09H production acc
     }
     expect(projection.coverage.map(row => row.scope)).toEqual(['NATAL','EXPRESSION','DASHA','D10','D10_EXPRESSION','TRANSIT']);
     const claims = projection.claims;
+    for (const fact of claims.filter(claim => claim.templateKey === 'chartFact')) {
+      expect(fact.evidenceIdentityIds).toEqual([]);
+      expect(fact.evidenceOccurrenceIds).toEqual([]);
+      expect(fact.ruleIds).toEqual([]);
+      expect(fact.assessmentRefs.every(ref => ref.startsWith('D10_CHART_FACT:'))).toBe(true);
+      expect(fact.assessmentRefs.every(ref => !canonicalIds.has(ref))).toBe(true);
+    }
+    if (fixture === 'STANDARD') {
+      const supportive = claims.filter(claim => claim.templateKey === 'reason' && claim.status === 'READY' &&
+        claim.templateParams.family === 'NATAL_RELATIONSHIP' && claim.templateParams.direction === 'SUPPORT');
+      expect(supportive.length).toBeGreaterThanOrEqual(3);
+      expect(new Set(supportive.map(claim => claim.claimId)).size).toBe(supportive.length);
+      for (const claim of supportive) {
+        const group = projection.groups.find(group => group.evidenceIdentityIds.includes(claim.evidenceIdentityIds[0]));
+        expect(claim.evidenceOccurrenceIds).toEqual(group?.evidenceOccurrenceIds);
+      }
+      expect(claims.filter(claim => claim.reasonCode === 'CANONICAL_SCOPE_SUMMARY').length).toBeGreaterThan(0);
+    }
     expect(new Set(claims.map(claim => claim.claimId)).size).toBe(claims.length);
     expect(claims.map(claim => claim.claimId)).toEqual(claims.map(claim => claim.claimId).sort());
     for (const claim of claims) {

@@ -543,6 +543,19 @@ export const resources = {
         "assessmentRefs": "Assessment references",
         "coverageTitle": "Scoped evidence coverage",
         "groupsTitle": "Semantic evidence groups",
+        "chartFactAssessmentRefs": "D10 assessment references (not canonical evidence IDs)",
+        "reason": {
+          "NATAL_RELATIONSHIP": "The {{relationship}} relationship between {{participantA}} and {{participantB}} is a {{direction}} natal career indication under the existing rule.",
+          "DASHA_PERIOD": "{{planet}} in the {{level}} period records a {{direction}} career activation indication under the existing rule.",
+          "D10_ASSESSMENT": "The D10 {{assessment}} assessment records a {{direction}} career qualification indication.",
+          "CANONICAL_RULE": "The {{scope}} rule {{rules}} (evidence {{identity}}) records a {{direction}} career indication."
+        },
+        "participant": {
+          "lord": "{{planet}}, lord of house {{house}}",
+          "house": "house {{house}}",
+          "role": "({{role}})",
+          "placement": "placed in house {{house}}"
+        },
         "templates": {
           "natal": "The natal career assessment is {{direction}}, with {{strength}} strength.",
           "integrated": "The integrated career assessment is {{status}} ({{direction}}, {{strength}} strength), with {{confidence}} confidence.",
@@ -552,6 +565,11 @@ export const resources = {
           "chartFact": "In the D10 chart, {{planet}} occupies house {{house}}."
         },
         "labels": {
+          "relationship": { "COMMON_LORD": "shared lord", "LORD_IN_HOUSE": "lord placement", "EXCHANGE": "exchange", "LORD_CONJUNCTION": "lord conjunction", "LORD_ASPECT": "lord aspect", "HOUSE_ASPECT": "house aspect" },
+          "lordRole": { "PRIMARY_LORD": "primary lord", "SUPPORTING_LORD": "supporting lord", "CHALLENGING_LORD": "challenging lord", "NEUTRAL_LORD": "neutral lord", "SHARED_LORD": "shared lord" },
+          "period": { "MD": "Mahadasha", "AD": "Antardasha", "PD": "Pratyantardasha" },
+          "d10Assessment": { "DIRECTION": "direction", "EFFECT": "effect", "STRENGTH": "strength", "QUALIFICATION": "qualification" },
+
           "direction": {
             "SUPPORT": "supportive",
             "CHALLENGE": "challenging",
@@ -4265,6 +4283,19 @@ export const resources = {
         "assessmentRefs": "आकलन संदर्भ",
         "coverageTitle": "क्षेत्रवार साक्ष्य कवरेज",
         "groupsTitle": "अर्थगत साक्ष्य समूह",
+        "chartFactAssessmentRefs": "D10 आकलन संदर्भ (कैनोनिकल साक्ष्य आईडी नहीं)",
+        "reason": {
+          "NATAL_RELATIONSHIP": "{{participantA}} और {{participantB}} के बीच {{relationship}} संबंध मौजूदा नियम के अनुसार {{direction}} जन्मकालीन करियर संकेत है।",
+          "DASHA_PERIOD": "{{level}} अवधि में {{planet}} मौजूदा नियम के अनुसार {{direction}} करियर सक्रियता संकेत दर्ज करता है।",
+          "D10_ASSESSMENT": "D10 का {{assessment}} आकलन {{direction}} करियर योग्यता संकेत दर्ज करता है।",
+          "CANONICAL_RULE": "{{scope}} का नियम {{rules}} (साक्ष्य {{identity}}) {{direction}} करियर संकेत दर्ज करता है।"
+        },
+        "participant": {
+          "lord": "{{planet}}, भाव {{house}} का स्वामी",
+          "house": "भाव {{house}}",
+          "role": "({{role}})",
+          "placement": "भाव {{house}} में स्थित"
+        },
         "templates": {
           "natal": "जन्मकालीन करियर आकलन {{direction}} है और इसकी शक्ति {{strength}} है।",
           "integrated": "समेकित करियर आकलन {{status}} है (दिशा {{direction}}, शक्ति {{strength}}), विश्वास स्तर {{confidence}} है।",
@@ -4274,6 +4305,11 @@ export const resources = {
           "chartFact": "D10 कुंडली में {{planet}} भाव {{house}} में स्थित है।"
         },
         "labels": {
+          "relationship": { "COMMON_LORD": "साझा स्वामी", "LORD_IN_HOUSE": "स्वामी की स्थिति", "EXCHANGE": "परिवर्तन", "LORD_CONJUNCTION": "स्वामी की युति", "LORD_ASPECT": "स्वामी की दृष्टि", "HOUSE_ASPECT": "भाव की दृष्टि" },
+          "lordRole": { "PRIMARY_LORD": "प्रमुख स्वामी", "SUPPORTING_LORD": "सहायक स्वामी", "CHALLENGING_LORD": "चुनौतीपूर्ण स्वामी", "NEUTRAL_LORD": "तटस्थ स्वामी", "SHARED_LORD": "साझा स्वामी" },
+          "period": { "MD": "महादशा", "AD": "अंतर्दशा", "PD": "प्रत्यंतरदशा" },
+          "d10Assessment": { "DIRECTION": "दिशा", "EFFECT": "प्रभाव", "STRENGTH": "बल", "QUALIFICATION": "योग्यता" },
+
           "direction": {
             "SUPPORT": "अनुकूल",
             "CHALLENGE": "चुनौतीपूर्ण",

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { assessCareerEvidenceScopes } from './careerEvidenceCoverage';
 import { mapCanonicalCareerEvidence } from '../canonicalCareerEvidenceMapper';
 
 import {
@@ -2013,5 +2014,51 @@ describe('FIX-09B evidence scope coverage distinctions', () => {
     expect(scope({ expressions: [qualified], primaryExpression: qualified, statement: '', analysisStatus: 'PARTIAL' }, [evidence.id]).state).toBe('PARTIALLY_QUALIFIED');
     expect(scope({ expressions: [qualified], primaryExpression: qualified, statement: '', analysisStatus: 'EXECUTED' }, []))
       .toMatchObject({ state: 'INVALID_SOURCE', qualifiedCount: 0, confidenceAvailability: 'UNAVAILABLE', excludedIdentityIds: [evidence.id] });
+  });
+});
+
+describe('FIX-09 review: scope coverage is not favorability', () => {
+  it('keeps assessed mixed natal and Dasha directions qualified without explicit conflicts', () => {
+    const evidence: WeightedReasoningEvidence = {
+      identityKey: 'natal-resolved', evidenceId: 'natal-occurrence', ruleId: 'natal-rule',
+      layer: 'PRIMARY_PROMISE', direction: 'SUPPORT', strength: 'STRONG', weight: 1, priority: 1,
+      statement: 'Source evidence.', sourceIds: ['natal-occurrence'], relatedEvidenceIds: []
+    };
+    const dasha = { ...makeMinimalDasha(), overallDirection: 'MIXED' as const };
+    const input = makeInput({ natal: makeMinimalNatal('MIXED', 'STRONG', [evidence]), dasha,
+      availableEvidenceIdentities: ['natal-resolved'] });
+    const coverage = assessCareerEvidenceScopes(input, { status: 'VALID', invalidFields: [] }, [], {});
+    expect(coverage.find(row => row.scope === 'NATAL')).toMatchObject({ state: 'QUALIFIED', qualifiedCount: 1 });
+    expect(coverage.find(row => row.scope === 'DASHA')).toMatchObject({ state: 'QUALIFIED', qualifiedCount: 3 });
+    const conflict = { direction: 'MIXED' as const, severity: 'MODERATE' as const, evidenceIds: ['natal-resolved'], statement: 'Explicit assessment conflict.' };
+    const conflicted = assessCareerEvidenceScopes(input, { status: 'VALID', invalidFields: [] },
+      [{ ...conflict, source: 'NATAL' }, { ...conflict, source: 'DASHA' }], {});
+    expect(conflicted.find(row => row.scope === 'NATAL')?.state).toBe('CONFLICTED');
+    expect(conflicted.find(row => row.scope === 'DASHA')?.state).toBe('CONFLICTED');
+  });
+
+  it('counts only fully covered expressions and retains every missing ID even when one row resolves', () => {
+    const evidence = ['retained-a', 'retained-b'].map(id => ({
+      id, mode: 'EMPLOYMENT' as const, role: 'STRUCTURAL' as const, statement: 'Source record.', weight: 1, planets: [], houses: []
+    }));
+    const row: CareerExpression = { mode: 'EMPLOYMENT', direction: 'SUPPORTED', strength: 'STRONG', conditional: false,
+      statement: 'Upstream qualified.', supportingEvidenceIds: evidence.map(item => item.id), evidence };
+    const first = makeInput({ expression: { expressions: [row], primaryExpression: row, statement: 'Assessed.' }, availableEvidenceIdentities: ['retained-a'] });
+    const synthesis = buildCareerFinalAnalysis(first);
+    expect(synthesis.evidenceScopeCoverage?.find(item => item.scope === 'EXPRESSION')).toMatchObject({
+      state: 'INVALID_SOURCE', candidateCount: 1, qualifiedCount: 0, excludedIdentityIds: ['retained-b']
+    });
+    // Coverage does not rewrite the producer's qualification or C11 confidence policy.
+    expect(synthesis.expressions[0].qualified).toBe(true);
+    const complete = buildCareerFinalAnalysis({ ...first, availableEvidenceIdentities: ['retained-a','retained-b'] });
+    expect(complete.evidenceScopeCoverage?.find(item => item.scope === 'EXPRESSION')).toMatchObject({
+      state: 'QUALIFIED', qualifiedCount: 1, excludedIdentityIds: []
+    });
+    const dangling = { ...row, supportingEvidenceIds: ['retained-a','retained-b','ghost'] };
+    const invalid = buildCareerFinalAnalysis({ ...first, expression: { expressions: [dangling], primaryExpression: dangling, statement: 'Assessed.' },
+      availableEvidenceIdentities: ['retained-a','retained-b'] });
+    expect(invalid.evidenceScopeCoverage?.find(item => item.scope === 'EXPRESSION')).toMatchObject({
+      state: 'INVALID_SOURCE', qualifiedCount: 0, excludedIdentityIds: ['ghost']
+    });
   });
 });

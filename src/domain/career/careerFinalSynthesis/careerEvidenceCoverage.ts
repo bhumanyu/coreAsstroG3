@@ -45,21 +45,33 @@ export function assessCareerEvidenceScopes(
   };
   const natalIds = natal.evidence.map(x => x.identityKey).filter((x): x is string => Boolean(x));
   const natalAssessed = natalIds.length > 0 && natal.structural.direction !== 'UNAVAILABLE' && natal.structural.strength !== 'UNDETERMINED';
-  add('NATAL', natal.structural.direction === 'MIXED' ? 'CONFLICTED' :
+  add('NATAL', conflicts.some(c => c.source === 'NATAL') ? 'CONFLICTED' :
     !natalAssessed
       ? (natalIds.length ? 'CANDIDATES_ONLY' : 'NO_CANDIDATES') : 'QUALIFIED',
     natal.evidence.length, natalAssessed ? natalIds.length : 0, natalIds);
   const expressions = expression.expressions;
-  const valid = expressions.filter(row => shouldExpressionEmitEvidence(row).kind === 'ASSESSMENT' &&
-    expressionEvidenceIdentities(row).some(id => !input.availableEvidenceIdentities || input.availableEvidenceIdentities.includes(id)) && (row.direction === 'SUPPORTED' || row.direction === 'CONDITIONAL'));
-  const emitted = expressions.flatMap(expressionEvidenceIdentities);
-  const emittedSet = new Set(emitted);
-  const excluded = expressions.flatMap(row => [...row.supportingEvidenceIds, ...row.evidence.map(e => e.id)])
-    .filter(id => !emittedSet.has(id));
-  const invalidExpression = expression.analysisStatus === 'FAILED' || (expression.analysisStatus === 'UNAVAILABLE' && expressions.length > 0) || expressions.some(row =>
-    (shouldExpressionEmitEvidence(row).kind === 'ASSESSMENT' && row.evidence.length === 0) ||
-    (shouldExpressionEmitEvidence(row).kind !== 'EXCLUDED' && (row.supportingEvidenceIds.some(id => !expressionEvidenceIdentities(row).includes(id)) ||
-      expressionEvidenceIdentities(row).some(id => input.availableEvidenceIdentities !== undefined && !input.availableEvidenceIdentities.includes(id)))));
+  // C8's canonical-to-legacy adapter declares every retained evidence row;
+  // sourceContinuity validates all declared mechanisms and evidence. Coverage
+  // requires the entire retained/declaration set, not merely one surviving ID.
+  const projected = input.availableEvidenceIdentities === undefined ? undefined : new Set(input.availableEvidenceIdentities);
+  const rows = expressions.map(row => {
+    const kind = shouldExpressionEmitEvidence(row).kind;
+    const emitted = expressionEvidenceIdentities(row);
+    const emittedSet = new Set(emitted);
+    const missing = [...row.supportingEvidenceIds, ...row.evidence.map(e => e.id)]
+      .filter(id => !emittedSet.has(id) || (projected !== undefined && !projected.has(id)));
+    const complete = emitted.length > 0 && missing.length === 0 &&
+      emitted.every(id => projected === undefined || projected.has(id));
+    return { row, kind, emitted, missing, complete };
+  });
+  const valid = rows.filter(({ row, kind, complete }) => kind === 'ASSESSMENT' && complete &&
+    (row.direction === 'SUPPORTED' || row.direction === 'CONDITIONAL'));
+  const emitted = rows.flatMap(row => row.emitted);
+  const excluded = rows.flatMap(row => row.missing);
+  const invalidExpression = expression.analysisStatus === 'FAILED' ||
+    (expression.analysisStatus === 'UNAVAILABLE' && expressions.length > 0) ||
+    rows.some(({ kind, complete, missing }) =>
+      (kind === 'ASSESSMENT' && !complete) || (kind === 'CONTEXTUAL' && missing.length > 0));
   add('EXPRESSION', invalidExpression ? 'INVALID_SOURCE' :
     expression.analysisStatus === 'UNAVAILABLE' ? 'NOT_PROVIDED' : expressions.length === 0 ? 'NO_CANDIDATES' :
     valid.length === 0 ? 'CANDIDATES_ONLY' :
@@ -68,7 +80,7 @@ export function assessCareerEvidenceScopes(
   const periods = [dasha.md, dasha.ad, dasha.pd];
   const assessed = periods.filter(p => p.effect !== 'UNKNOWN' && p.effect !== 'INSUFFICIENT_DATA' && p.direction !== 'UNAVAILABLE');
   const fullyAssessed = assessed.filter(p => p.assessment?.completeness === 'FULL');
-  add('DASHA', conflicts.some(c => c.source === 'DASHA') || dasha.overallDirection === 'MIXED' ? 'CONFLICTED' :
+  add('DASHA', conflicts.some(c => c.source === 'DASHA') ? 'CONFLICTED' :
     assessed.length === 0 ? (dasha.evidence.length ? 'CANDIDATES_ONLY' : 'NO_CANDIDATES') :
     fullyAssessed.length !== periods.length || dasha.resolutionStatus !== 'RESOLVED' ? 'PARTIALLY_QUALIFIED' : 'QUALIFIED',
     periods.length, fullyAssessed.length, dasha.evidence.map(e => e.identityKey));
