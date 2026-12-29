@@ -34,3 +34,13 @@ Selection-stage `maxSelected` / `maxCandidates` are NOT provider catalog limits.
 - Product results expose `selectionObservability` with outcome and diagnostic/omission codes only; no evidence statements or producer DTOs.
 - The execution policy module holds version options only; it is not a graph-building call site. The compatibility façade is for legacy/inspection consumers; production dispatch paths use the result union.
 - **Remaining:** server-wide observability for adapter diagnostics, exhaustive graph parity and instrumented governance/provider regression coverage are not verified. This branch is not merge-ready.
+
+## C2 follow-up — call-site audit and server telemetry
+
+The production call sites in `src/ai/product/aiExplanationService.ts` and `server/src/ai/realExplanationService.ts` use `buildSelectedExplanationContext()` and explicitly branch on `READY` / `INSUFFICIENT`; neither invokes the throwing façade. `src/ai/policy/aiAssistantTaskPolicy.ts` only references the builder options type and does **not** call the builder. The compatibility façade remains exported for explicit throw-oriented legacy callers and tests; callers requiring inspection must use the typed orchestration result instead. The server's older tests spying on `buildExplanationContext()` require migration to the orchestration boundary; spying on the façade no longer intercepts server execution.
+
+The server writes an allowlisted JSON-lines event `explanation_selection_completed` to **stdout**, for both OpenAI and Ollama, immediately after selection and before either the catalog or provider. Its fields are requestId, outcome, unique selector diagnostic codes, unique adapter diagnostic codes and a per-reason omission count. No diagnostic details, candidate IDs, evidence statements, producer records or chart/birth data are logged. This follows the existing `logOllamaDiagnostic` JSON-lines stdout transport but is intentionally provider-neutral and does not require changing the logger's Ollama-specific event schema.
+
+Producer RULE groups are derived from accepted evidence references (the adapter's actual RULE-candidate source) for every task; canonical aggregate rule IDs add a separate diagnostic source. Missing selected RULE candidates are `SELECTION_RULE_OMITTED`, distinct from producer absence and partial rule-evidence retention. The DES-02C1 simulation suite is explicitly labeled a scaffold and now includes direct C2 materializer/catalog integration tests.
+
+**Verification:** changes are committed remotely, but no local test runner, type check, or `git diff --check` was executed in this session. Test pass status is unknown. In particular, existing façade-mocking server tests may need migration before the full suite passes.
