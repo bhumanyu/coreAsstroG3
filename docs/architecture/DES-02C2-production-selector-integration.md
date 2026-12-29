@@ -61,3 +61,20 @@ Producer RULE groups are derived from accepted evidence references (the adapter'
 The shared `relationshipCandidateId(evidenceId, targetId)` builder encodes **each tuple component separately** as `relationship:${encodeURIComponent(evidenceId)}:${encodeURIComponent(targetId)}`. The adapter uses it when minting RELATIONSHIP candidates; the materializer uses the same function to reject inconsistent candidate identities. The public `ExplanationRelationship` graph shape and evidence/assessment endpoint IDs do not change. Regression coverage includes ambiguous colon partitions, percent-encoded lookalikes, whitespace, empty components, and rejection of legacy unencoded identities.
 
 The parity suite additionally exercises >60 supplemental occurrences, conflicting duplicate fingerprints, absent/unavailable/ambiguous assessment targets, overlapping LIFE_THEME prefixes, identity-key-only period references, cross-owner rules and deterministic `maxSelected`/`maxCandidates` boundaries. **Uncapped legacy graph parity** and **capacity-boundary divergence** are distinct assertions: the selector's bounded omissions are not expected to equal the legacy fixed 60-supplemental truncation. These tests require CI execution before merging.
+
+## Review follow-up: adversarial parity matrix and verification
+
+| Scenario | Legacy reference | Selected path expectation |
+| --- | --- | --- |
+| More than 60 supplemental occurrences | Fixed 60-supplemental cap (also compare uncapped at 1000) | Capacity-controlled retention; no `SUPPLEMENTAL_EVIDENCE_TRUNCATED` |
+| Conflicting duplicate occurrence fingerprints | Exclude conflict, typed diagnostic | Same excluded occurrence and conflict diagnostic |
+| Missing / unavailable / ambiguous assessment | No unsupported relationship | No invented relationship; producer-unresolved distinguished from omitted endpoint |
+| Overlapping LIFE_THEME prefixes | No ambiguous assessment edge | No ambiguous edge |
+| Duplicate identity keys and mismatched period occurrence IDs | No identity-only bridge | No bridge; typed adapter diagnostics |
+| Shared rule across CAREER and WEALTH | Public rule groups evidence by original ruleId | Per-owner RULE candidates, public ruleId unchanged |
+| Tight maxSelected / maxCandidates | Legacy cap not a selector budget | Deterministic READY/PARTIAL or INSUFFICIENT; no graph on INSUFFICIENT |
+| Relationship tuple ambiguity | No selector candidate identity | Encoded independent components, strict materializer validation |
+
+The relationship-ID rejection regression first materializes a valid producer graph with identical endpoints and dependencies, then changes only the candidate ID. Tests must verify the *real* materializer rather than an invented edge graph.
+
+**Verification status:** GitHub connector commits do not execute local tests. A container checkout attempt failed because the environment cannot resolve `github.com`; no complete Vitest, lint, typecheck, or `git diff --check` result has been obtained. Do not interpret absent/cancelled CI runs as success.
