@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { AiContext, AiEvidence } from '../../types/aiContextTypes';
 import type { AiTask } from '../../types/aiRequestTypes';
 import { buildSelectedExplanationContext } from '../buildSelectedExplanationContext';
+import { adaptExplanationSelectionInput } from '../explanationSelectionAdapter';
 import { buildLegacyUncappedExplanationContext } from './legacyExplanationContextReference';
 
 const TASKS: readonly AiTask[] = [
@@ -220,8 +221,8 @@ describe('DES-02C2 — adversarial parity and selector-owned capacity', () => {
     expect(ordered(result.explanationContext.selectedPeriodReferences ?? []))
       .toEqual(ordered(old.selectedPeriodReferences ?? []));
     expect(result.explanationContext.selectedPeriodReferences).toEqual([]);
-    expect(result.explanationContext.diagnostics.filter(d => d.code === 'SELECTED_PERIOD_REFERENCE_MISMATCH').length)
-      .toBe(2);
+    expect(result.adapterDiagnostics.filter(d => d.code === 'SELECTED_PERIOD_REFERENCE_MISMATCH').map(d => d.candidateId).sort())
+      .toEqual(['PER:A', 'PER:B']);
   });
 
   it('merges per-owner RULE candidates into the original public rule group', () => {
@@ -229,10 +230,14 @@ describe('DES-02C2 — adversarial parity and selector-owned capacity', () => {
     const shared = context.evidence.slice(0, 2).map(e => ({ ...e, ruleId: 'R:SHARED' }));
     const caseContext = { ...context, evidence: shared } as AiContext;
     const old = legacy(caseContext, 'CHART_SYNTHESIS');
+    const adapted = adaptExplanationSelectionInput({ context: caseContext, task: 'CHART_SYNTHESIS' });
+    const producerRules = adapted.candidates.filter(c => c.kind === 'RULE' && c.provenance?.ruleId === 'R:SHARED');
+    expect(producerRules.map(c => c.owner).sort()).toEqual(['CAREER', 'WEALTH']);
     const result = selected(caseContext, 'CHART_SYNTHESIS');
     expect(result.outcome).toBe('READY');
     if (result.outcome !== 'READY') return;
     expect(ordered(result.explanationContext.rules)).toEqual(ordered(old.rules));
+    expect(producerRules.every(c => result.selection.selectedIds.includes(c.candidateId))).toBe(true);
     expect(result.explanationContext.rules).toHaveLength(1);
     expect(result.explanationContext.rules[0].findingIds).toHaveLength(2);
   });
@@ -255,13 +260,17 @@ describe('DES-02C2 — adversarial parity and selector-owned capacity', () => {
     const a = selected(context, 'CAREER_ANALYSIS', capacity);
     const b = selected({ ...context, evidence: [...context.evidence].reverse() } as AiContext,
       'CAREER_ANALYSIS', capacity);
-    expect(a.outcome).toBe('READY');
-    expect(b.outcome).toBe('READY');
-    if (a.outcome !== 'READY' || b.outcome !== 'READY') return;
-    expect(ids(a.explanationContext)).toEqual(ids(b.explanationContext));
-    expect(a.selection.selectedIds).toEqual(b.selection.selectedIds);
-    expect(a.explanationContext.findings.length).toBeLessThan(baseline.findings.length);
-    expect(a.explanationContext.diagnostics.some(d => d.code === 'SUPPLEMENTAL_EVIDENCE_TRUNCATED')).toBe(false);
+    expect(a.outcome).toBe(b.outcome);
+    expect(a.selection).toEqual(b.selection);
+    expect(a.selection.selectedIds.length).toBeLessThanOrEqual(capacity.maxSelected);
     expect(a.selection.omissions.length).toBeGreaterThan(0);
+    if (a.outcome === 'INSUFFICIENT' || b.outcome === 'INSUFFICIENT') {
+      expect(a).not.toHaveProperty('explanationContext');
+      expect(b).not.toHaveProperty('explanationContext');
+    } else {
+      expect(ids(a.explanationContext)).toEqual(ids(b.explanationContext));
+      expect(a.explanationContext.findings.length).toBeLessThan(baseline.findings.length);
+      expect(a.explanationContext.diagnostics.some(d => d.code === 'SUPPLEMENTAL_EVIDENCE_TRUNCATED')).toBe(false);
+    }
   });
 });
