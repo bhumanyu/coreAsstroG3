@@ -1,5 +1,5 @@
 import type { ExplanationContext } from '../../../src/ai/types/explanationContextTypes';
-import type { Ai02Claim, Ai02ClaimSubmission } from '../../../src/ai/validation/ai02ClaimTypes';
+import { AI02_MAX_CLAIMS, type Ai02Claim, type Ai02ClaimSubmission } from '../../../src/ai/validation/ai02ClaimTypes';
 import type { AiTask } from '../../../src/ai/types/aiRequestTypes';
 import type { SelectionDependencyCategory } from '../../../src/ai/selection/selectionTypes';
 import { canonicalTargetId, relationshipTargetId, validateAi02Claims } from '../../../src/ai/validation/validateAi02Claims';
@@ -50,7 +50,7 @@ export function buildClaimCatalog(context: ExplanationContext, options: BuildCla
     }
   }
   // AI-02 limits the number of claims independently of catalog choice capacity.
-  if (capacity.maxSelectedClaims > 256) {
+  if (capacity.maxSelectedClaims > AI02_MAX_CLAIMS) {
     throw new Error('Invalid claim catalog capacity: maxSelectedClaims exceeds AI-02 maximum');
   }
   const choices: Choice[] = [];
