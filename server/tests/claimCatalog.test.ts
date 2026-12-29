@@ -248,6 +248,31 @@ describe('DES-02C3 typed catalog admission and translation', () => {
     expect(parsed(result.input).choices.some(c => c.kind === 'RULE')).toBe(false);
   });
 
+  it('reports dependents of AI-02-unclaimable endpoints as validation failures, not dependency loss', () => {
+    // SELECTED_PERIOD_ANALYSIS admits only period-referenced EVIDENCE findings;
+    // the assessment endpoint can never be a FINDING choice, so the relationship
+    // is unclaimable for the same reason rather than a missing dependency.
+    const result = buildClaimCatalog(graph({
+      task: 'SELECTED_PERIOD_ANALYSIS',
+      canonicalConclusion: null,
+      selectedPeriodReferences: [{ evidenceId: 'E1', effect: 'SUPPORT' }],
+    } as Partial<ExplanationContext>));
+    expect(result.omissions).toContainEqual({
+      kind: 'FINDING', sourceId: 'finding:assessment:CAREER:domain',
+      reason: 'AI02_VALIDATION_FAILED',
+    });
+    expect(result.omissions).toContainEqual({
+      kind: 'RELATIONSHIP',
+      sourceId: relationshipTargetId(edge()),
+      reason: 'AI02_VALIDATION_FAILED', endpoint: 'TARGET',
+    });
+    expect(result.completeness).toBe('PARTIAL');
+    expect(parsed(result.input).choices.map(c => c.kind)).toEqual(
+      expect.arrayContaining(['FINDING', 'RULE']),
+    );
+    expect(parsed(result.input).choices.some(c => c.kind === 'RELATIONSHIP')).toBe(false);
+  });
+
   it('preserves distinct ruleIds for multiple rules sharing a finding', () => {
     const result = buildClaimCatalog(graph({
       rules: [

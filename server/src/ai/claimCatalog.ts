@@ -115,6 +115,17 @@ export function buildClaimCatalog(context: ExplanationContext, options: BuildCla
       : f.owner + ' / ' + f.evidence.effect + ': ' + f.evidence.statement);
     if (alias) findingAliases.set(f.id, alias);
   }
+  // An endpoint that failed AI-02 task validation can never be claimed, so a
+  // dependent relationship or rule shares that unclaimable status rather than
+  // recording a dependency loss. Capacity, duplicate and absent endpoints
+  // still record DEPENDENCY_NOT_ADMITTED.
+  const findingOmissionReasons = new Map<string, ClaimCatalogOmissionReason>();
+  for (const o of omissions) {
+    if (o.kind === 'FINDING') findingOmissionReasons.set(o.sourceId, o.reason);
+  }
+  const dependencyReason = (findingId: string): ClaimCatalogOmissionReason =>
+    findingOmissionReasons.get(findingId) === 'AI02_VALIDATION_FAILED'
+      ? 'AI02_VALIDATION_FAILED' : 'DEPENDENCY_NOT_ADMITTED';
 
   const relationships = [...context.relationships].sort((a, b) =>
     compare(relationshipTargetId(a), relationshipTargetId(b)));
@@ -122,15 +133,17 @@ export function buildClaimCatalog(context: ExplanationContext, options: BuildCla
     const id = relationshipTargetId(r);
     const source = findingAliases.get(r.sourceFindingId);
     const target = findingAliases.get(r.targetFindingId);
-    if (!source) { omit('RELATIONSHIP', id, 'DEPENDENCY_NOT_ADMITTED', 'SOURCE'); continue; }
-    if (!target) { omit('RELATIONSHIP', id, 'DEPENDENCY_NOT_ADMITTED', 'TARGET'); continue; }
+    if (!source) { omit('RELATIONSHIP', id, dependencyReason(r.sourceFindingId), 'SOURCE'); continue; }
+    if (!target) { omit('RELATIONSHIP', id, dependencyReason(r.targetFindingId), 'TARGET'); continue; }
     add('RELATIONSHIP', id, source + ' ' + r.type + ' ' + target);
   }
 
   for (const r of [...context.rules].sort((a, b) => compare(a.ruleId, b.ruleId))) {
     const associated = r.findingIds.map(id => findingAliases.get(id));
     if (!associated.length || associated.some(id => !id)) {
-      omit('RULE', r.ruleId, 'DEPENDENCY_NOT_ADMITTED', 'ASSOCIATED_FINDING'); continue;
+      const reason = r.findingIds.some(id => findingOmissionReasons.get(id) === 'AI02_VALIDATION_FAILED')
+        ? 'AI02_VALIDATION_FAILED' : 'DEPENDENCY_NOT_ADMITTED';
+      omit('RULE', r.ruleId, reason, 'ASSOCIATED_FINDING'); continue;
     }
     add('RULE', r.ruleId, 'Engine rule linked to ' + associated.join(', '));
   }

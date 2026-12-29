@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AiContext, AiEvidence } from '../../types/aiContextTypes';
-import { adaptExplanationSelectionInput } from '../explanationSelectionAdapter';
+import { adaptExplanationSelectionInput, relationshipCandidateId } from '../explanationSelectionAdapter';
 import { select } from '../deterministicSelector';
 import { buildSelectedExplanationContext } from '../buildSelectedExplanationContext';
 import { buildClaimCatalog } from '../../../../server/src/ai/claimCatalog';
@@ -169,7 +169,7 @@ describe('DES-02C1/R3 scaffold — selected-period reference outcomes cannot pro
 
     expect(adapted.diagnostics).toEqual([]);
     const relationship = adapted.candidates.find(c => c.kind === 'RELATIONSHIP');
-    expect(relationship?.candidateId).toBe('relationship:PER-VALID:finding:assessment:CAREER:domain');
+    expect(relationship?.candidateId).toBe(relationshipCandidateId('PER-VALID', 'finding:assessment:CAREER:domain'));
     expect(relationship?.provenance?.relationshipType).toBe('SUPPORTS');
     expect(retention.retainedRelationshipIds).toEqual([relationship?.candidateId]);
     expect(retention.periodReferences).toEqual([{ evidenceId: 'PER-VALID', effect: 'SUPPORT' }]);
@@ -235,8 +235,8 @@ describe('DES-02C1/R3 scaffold — selected-period reference outcomes cannot pro
     const selection = select({ task: 'CHART_SYNTHESIS', candidates: adapted.candidates });
     expect(selection.selectedIds).toContain('rule:R-SHARED:CAREER');
     expect(selection.selectedIds).toContain('rule:R-SHARED:WEALTH');
-    expect(selection.selectedIds).toContain('relationship:D-SUP:finding:assessment:CAREER:domain');
-    expect(selection.selectedIds).toContain('relationship:D-CHAL:finding:assessment:CAREER:domain');
+    expect(selection.selectedIds).toContain(relationshipCandidateId('D-SUP', 'finding:assessment:CAREER:domain'));
+    expect(selection.selectedIds).toContain(relationshipCandidateId('D-CHAL', 'finding:assessment:CAREER:domain'));
   });
 });
 
