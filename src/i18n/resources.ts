@@ -532,6 +532,27 @@ export const resources = {
       }
     },
     career: {
+      presentation: {
+        unavailable: 'Unavailable',
+        theme: { NATAL_RELATIONSHIP: 'Natal relationships', D10_ASSESSMENT: 'D10 qualification', DASHA_PERIOD: 'Dasha activation', C4_C7: 'Natal structural evidence', C8: 'Expression evidence', C9: 'Dasha evidence', C10: 'D10 evidence', CONTEXT: 'Contextual evidence' },
+        members: '{{count}} distinct findings',
+        conflictCount: '{{count}} conflict groups',
+        trace: 'Source references',
+        copy: 'Copy full reference',
+        copied: 'Copied',
+        copyFailed: 'Copy unavailable; select the full reference.',
+        scope: 'Assessment scope: {{scope}}',
+        evidenceQualification: { QUALIFIED: 'Qualified', CONTEXTUAL: 'Contextual only', UNAVAILABLE: 'Unavailable', CONFLICTED: 'Conflicted' },
+        coverage: { NOT_PROVIDED: 'Input not provided', NO_CANDIDATES: 'No candidates', CANDIDATES_ONLY: 'Candidates only', PARTIALLY_QUALIFIED: 'Partially qualified', QUALIFIED: 'Qualified', CONFLICTED: 'Conflicted', INVALID_SOURCE: 'Invalid source' },
+        limitations: 'Limitations',
+        detailsLink: 'Open technical evidence',
+        hierarchyLevels: 'Available periods: {{available}}. Unresolved periods: {{missing}}.',
+        candidate: { CANDIDATE: 'Candidate only; qualification is not established.', QUALIFIED: 'Qualified within the existing assessment scope.', UNRESOLVED: 'Unresolved source or qualification; no conclusion established.' },
+        house: { HOUSE: 'house {{house}}', LORD: 'lord of house {{house}}' },
+        dignity: { EXALTED: 'Exalted', DEBILITATED: 'Debilitated', MOOLATRIKONA: 'Moolatrikona', OWN_SIGN: 'Own sign', NEUTRAL: 'Neutral', GREAT_FRIEND_SIGN: 'Great friend sign', FRIEND_SIGN: 'Friend sign', NEUTRAL_SIGN: 'Neutral sign', ENEMY_SIGN: 'Enemy sign', GREAT_ENEMY_SIGN: 'Great enemy sign' },
+        signs: { ARIES: 'Aries', TAURUS: 'Taurus', GEMINI: 'Gemini', CANCER: 'Cancer', LEO: 'Leo', VIRGO: 'Virgo', LIBRA: 'Libra', SCORPIO: 'Scorpio', SAGITTARIUS: 'Sagittarius', CAPRICORN: 'Capricorn', AQUARIUS: 'Aquarius', PISCES: 'Pisces' },
+        condition: { COMBUST: 'Combust', EXALTED: 'Exalted', DEBILITATED: 'Debilitated', OWN_SIGN: 'Own sign', FRIENDLY: 'Friendly', NEUTRAL: 'Neutral', ENEMY: 'Enemy', UNKNOWN: 'Unknown' }
+      },
       narrative: {
         "title": "Evidence-grounded career assessment",
         "unavailable": "This assessment cannot be stated from verified evidence.",
@@ -4272,6 +4293,27 @@ export const resources = {
       }
     },
     career: {
+      presentation: {
+        unavailable: 'उपलब्ध नहीं',
+        theme: { NATAL_RELATIONSHIP: 'जन्म कुंडली के संबंध', D10_ASSESSMENT: 'दशमांश का आकलन', DASHA_PERIOD: 'दशा सक्रियता', C4_C7: 'जन्म कुंडली के संरचनात्मक प्रमाण', C8: 'अभिव्यक्ति के प्रमाण', C9: 'दशा के प्रमाण', C10: 'दशमांश के प्रमाण', CONTEXT: 'संदर्भात्मक प्रमाण' },
+        members: '{{count}} अलग निष्कर्ष',
+        conflictCount: '{{count}} विरोधी प्रमाण समूह',
+        trace: 'स्रोत संदर्भ',
+        copy: 'पूरा संदर्भ कॉपी करें',
+        copied: 'कॉपी किया गया',
+        copyFailed: 'कॉपी उपलब्ध नहीं; पूरा संदर्भ चुनें।',
+        scope: 'आकलन का दायरा: {{scope}}',
+        evidenceQualification: { QUALIFIED: 'पुष्टि', CONTEXTUAL: 'केवल संदर्भ', UNAVAILABLE: 'उपलब्ध नहीं', CONFLICTED: 'विरोधी प्रमाण' },
+        coverage: { NOT_PROVIDED: 'इनपुट उपलब्ध नहीं', NO_CANDIDATES: 'कोई संभावित संकेत नहीं', CANDIDATES_ONLY: 'केवल संभावित संकेत', PARTIALLY_QUALIFIED: 'आंशिक पुष्टि', QUALIFIED: 'पुष्टि', CONFLICTED: 'विरोधी प्रमाण', INVALID_SOURCE: 'अमान्य स्रोत' },
+        limitations: 'सीमाएँ',
+        detailsLink: 'तकनीकी प्रमाण खोलें',
+        hierarchyLevels: 'उपलब्ध दशाएँ: {{available}}। अनिर्णीत दशाएँ: {{missing}}।',
+        candidate: { CANDIDATE: 'केवल संभावित संकेत; पुष्टि स्थापित नहीं है।', QUALIFIED: 'मौजूदा आकलन के दायरे में पुष्टि।', UNRESOLVED: 'स्रोत या पुष्टि अनिर्णीत है; निष्कर्ष स्थापित नहीं है।' },
+        house: { HOUSE: 'भाव {{house}}', LORD: 'भाव {{house}} का स्वामी' },
+        dignity: { EXALTED: 'उच्च', DEBILITATED: 'नीच', MOOLATRIKONA: 'मूलत्रिकोण', OWN_SIGN: 'स्वराशि', NEUTRAL: 'तटस्थ', GREAT_FRIEND_SIGN: 'अधिमित्र राशि', FRIEND_SIGN: 'मित्र राशि', NEUTRAL_SIGN: 'तटस्थ राशि', ENEMY_SIGN: 'शत्रु राशि', GREAT_ENEMY_SIGN: 'अधिशत्रु राशि' },
+        signs: { ARIES: 'मेष', TAURUS: 'वृषभ', GEMINI: 'मिथुन', CANCER: 'कर्क', LEO: 'सिंह', VIRGO: 'कन्या', LIBRA: 'तुला', SCORPIO: 'वृश्चिक', SAGITTARIUS: 'धनु', CAPRICORN: 'मकर', AQUARIUS: 'कुंभ', PISCES: 'मीन' },
+        condition: { COMBUST: 'अस्त', EXALTED: 'उच्च', DEBILITATED: 'नीच', OWN_SIGN: 'स्वराशि', FRIENDLY: 'मित्र', NEUTRAL: 'तटस्थ', ENEMY: 'शत्रु', UNKNOWN: 'अज्ञात' }
+      },
       narrative: {
         "title": "साक्ष्य-आधारित करियर आकलन",
         "unavailable": "सत्यापित साक्ष्य से यह आकलन नहीं बताया जा सकता।",

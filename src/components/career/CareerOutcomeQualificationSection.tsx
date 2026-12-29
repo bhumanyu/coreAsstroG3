@@ -1,7 +1,8 @@
+import { careerDateFormat } from '../../product/analysis/careerPresentation/careerDateFormat';
 import React from 'react';
 import type { ProductCareerOutcomeAnalysis } from '../../product/analysis/productAnalysisTypes';
 import { useTranslation } from 'react-i18next';
-import { enumLabel } from '../../i18n/enumLabels';
+import { careerStatusLabel } from '../../product/analysis/careerPresentation/careerStatusLabels';
 import type { CareerExperienceDisplayMode } from '../../product/analysis/careerExperienceViewModel';
 
 export interface CareerOutcomeQualificationSectionProps {
@@ -9,9 +10,9 @@ export interface CareerOutcomeQualificationSectionProps {
   readonly displayMode?: CareerExperienceDisplayMode;
 }
 
-function timingLabel(timing: ProductCareerOutcomeAnalysis['candidateOutcomes'][number]['timing'], untimedLabel: string): string {
+function timingLabel(timing: ProductCareerOutcomeAnalysis['candidateOutcomes'][number]['timing'], untimedLabel: string, locale: string): string {
   return timing.type === 'DASHA_PERIOD_WINDOW' && timing.start && timing.end
-    ? `${timing.start} — ${timing.end}`
+    ? `${careerDateFormat(timing.start, locale)} — ${careerDateFormat(timing.end, locale)}`
     : untimedLabel;
 }
 
@@ -19,7 +20,7 @@ export const CareerOutcomeQualificationSection: React.FC<CareerOutcomeQualificat
   outcomeQualification,
   displayMode = 'FINDINGS'
 }) => {
-  const { t } = useTranslation('career');
+  const { t, i18n } = useTranslation('career');
   const { t: tEnum } = useTranslation('enums');
   const technical = displayMode === 'TECHNICAL';
   const headingId = `career-outcome-qualification-heading-${displayMode.toLowerCase()}`;
@@ -33,7 +34,7 @@ export const CareerOutcomeQualificationSection: React.FC<CareerOutcomeQualificat
         {t('ui.outcomes.title')}
       </h2>
       <span className="rounded-md border border-ca-border bg-ca-surface-raised/60 px-2 py-1 text-xs text-ca-text-muted">
-        {enumLabel(tEnum, 'careerOutcomeStatus', outcomeQualification.status)}
+        {careerStatusLabel(tEnum, 'careerOutcomeStatus', outcomeQualification.status)}
       </span>
     </div>
 
@@ -50,24 +51,24 @@ export const CareerOutcomeQualificationSection: React.FC<CareerOutcomeQualificat
           {outcomeQualification.candidateOutcomes.map(candidate => (
             <li key={candidate.candidateId} className="rounded-lg border border-ca-border bg-ca-bg/40 p-3 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="text-sm font-medium text-ca-text">{enumLabel(tEnum, 'careerOutcomeType', candidate.outcomeType)}</h4>
-                <span className="text-xs text-ca-text-muted">{enumLabel(tEnum, 'careerOutcomeQualification', candidate.qualification)}</span>
+                <h4 className="text-sm font-medium text-ca-text">{careerStatusLabel(tEnum, 'careerOutcomeType', candidate.outcomeType)}</h4>
+                <span className="text-xs text-ca-text-muted">{careerStatusLabel(tEnum, 'careerOutcomeQualification', candidate.qualification)}</span>
               </div>
               <p className="text-xs text-ca-text-muted">
-                {t('ui.outcomes.candidateOnly')} · {t('ui.outcomes.noGuarantee')} · {timingLabel(candidate.timing, t('ui.outcomes.untimed'))}
+                {t('ui.outcomes.candidateOnly')} · {t('ui.outcomes.noGuarantee')} · {timingLabel(candidate.timing, t('ui.outcomes.untimed'), i18n.language)}
               </p>
               <dl className="grid gap-1 text-xs text-ca-text-muted sm:grid-cols-2">
-                <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.outcomes.d10Qualification')}: </dt><dd className="inline">{enumLabel(tEnum, 'careerOutcomeD10Qualification', candidate.executionConditions.d10Qualification)}</dd></div>
-                <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.outcomes.professionAnalysis')}: </dt><dd className="inline">{enumLabel(tEnum, 'careerOutcomeProfessionAnalysis', candidate.executionConditions.professionAnalysisStatus)}</dd></div>
+                <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.outcomes.d10Qualification')}: </dt><dd className="inline">{careerStatusLabel(tEnum, 'careerOutcomeD10Qualification', candidate.executionConditions.d10Qualification)}</dd></div>
+                <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.outcomes.professionAnalysis')}: </dt><dd className="inline">{careerStatusLabel(tEnum, 'careerOutcomeProfessionAnalysis', candidate.executionConditions.professionAnalysisStatus)}</dd></div>
                 {technical
-                  ? <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.outcomes.practicalExecution')}: </dt><dd className="inline">{enumLabel(tEnum, 'careerPathwayAssessment', candidate.executionConditions.practicalExecution)}</dd></div>
+                  ? <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.outcomes.practicalExecution')}: </dt><dd className="inline">{careerStatusLabel(tEnum, 'careerPathwayAssessment', candidate.executionConditions.practicalExecution)}</dd></div>
                   : null}
-                {technical && <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.outcomes.counterSeverity')}: </dt><dd className="inline">{enumLabel(tEnum, 'careerCounterIndicationSeverity', candidate.counterIndications.severity)}</dd></div>}
+                {technical && <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.outcomes.counterSeverity')}: </dt><dd className="inline">{careerStatusLabel(tEnum, 'careerCounterIndicationSeverity', candidate.counterIndications.severity)}</dd></div>}
               </dl>
               {!technical && <p className="text-xs text-ca-text-muted">{t('ui.outcomes.practicalExecutionNotAssessed')}</p>}
               <p className="text-xs text-ca-text-muted">
                 {t('ui.outcomes.practicalChecks')}: {candidate.executionConditions.requiredChecks.map((check) =>
-                  enumLabel(tEnum, 'careerRequiredCheck', check)
+                  careerStatusLabel(tEnum, 'careerRequiredCheck', check)
                 ).join(', ')}
               </p>
               {(candidate.counterIndications.severity !== 'NONE' ||
@@ -77,7 +78,7 @@ export const CareerOutcomeQualificationSection: React.FC<CareerOutcomeQualificat
                   ? <ul aria-label={t('ui.outcomes.counterIndications', { id: candidate.candidateId })} className="space-y-1 text-xs text-amber-300">
                     {candidate.counterIndications.conflicts.map((conflict, index) => (
                       <li key={`${conflict.source}-${conflict.evidenceIdentityIds.join('|')}-${index}`}>
-                        {t('ui.outcomes.conflictSource')}: {enumLabel(tEnum, 'careerConflictSource', conflict.source)} · {t('ui.outcomes.conflictDirection')}: {enumLabel(tEnum, 'productDirection', conflict.direction)} · {t('ui.outcomes.counterSeverity')}: {enumLabel(tEnum, 'careerCounterIndicationSeverity', conflict.severity)} · {t('ui.outcomes.evidenceIdentityRefs')}: {conflict.evidenceIdentityIds.join(', ') || t('ui.axes.none')}
+                        {t('ui.outcomes.conflictSource')}: {careerStatusLabel(tEnum, 'careerConflictSource', conflict.source)} · {t('ui.outcomes.conflictDirection')}: {careerStatusLabel(tEnum, 'productDirection', conflict.direction)} · {t('ui.outcomes.counterSeverity')}: {careerStatusLabel(tEnum, 'careerCounterIndicationSeverity', conflict.severity)} · {t('ui.outcomes.evidenceIdentityRefs')}: {conflict.evidenceIdentityIds.join(', ') || t('ui.axes.none')}
                       </li>
                     ))}
                   </ul>
@@ -111,10 +112,10 @@ export const CareerOutcomeQualificationSection: React.FC<CareerOutcomeQualificat
         <ul aria-label={t('ui.outcomes.observedAria')} className="space-y-2">
           {outcomeQualification.observedOutcomes.map(outcome => (
             <li key={outcome.reportId} className="rounded-lg border border-ca-border bg-ca-bg/40 p-3">
-              <p className="text-sm font-medium text-ca-text">{enumLabel(tEnum, 'observedOutcomeType', outcome.outcomeType)}</p>
+              <p className="text-sm font-medium text-ca-text">{careerStatusLabel(tEnum, 'observedOutcomeType', outcome.outcomeType)}</p>
               <p className="text-xs text-ca-text-muted">{outcome.statement}</p>
               <p className="text-xs text-ca-text-muted">
-                {enumLabel(tEnum, 'observedOutcomeSource', outcome.source)}{outcome.occurredAt ? ` · ${outcome.occurredAt}` : ''}
+                {careerStatusLabel(tEnum, 'observedOutcomeSource', outcome.source)}{outcome.occurredAt ? ` · ${careerDateFormat(outcome.occurredAt, i18n.language)}` : ''}
                 {technical ? ` · ${t('ui.outcomes.outcomeReference')}: ${outcome.reportId}` : ''}
               </p>
             </li>

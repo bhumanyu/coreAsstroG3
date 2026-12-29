@@ -361,7 +361,10 @@ describe('CareerProfessionStatusSection', () => {
     expect(candidates).toHaveTextContent('Mechanism types: Leadership');
     expect(candidates).toHaveTextContent('Evidence ID: PROFESSION_EVIDENCE_1');
     expect(candidates).toHaveTextContent('Rule ID: CAREER_PROFESSION_RULE_TECH_LEADERSHIP');
-    expect(candidates).toHaveTextContent('Source IDs: EXPRESSION_CANDIDATE_1, MECHANISM_CANDIDATE_1');
+    expect(candidates).toHaveTextContent('Source IDs: EXPRESSION_CANDIDATE_1');
+    expect(candidates).toHaveTextContent('MECHANISM_CANDIDATE_1');
+    expect(within(candidates).getByLabelText('Copy full reference: EXPRESSION_CANDIDATE_1')).toBeInTheDocument();
+    expect(within(candidates).getByLabelText('Copy full reference: MECHANISM_CANDIDATE_1')).toBeInTheDocument();
     expect(candidates).toHaveTextContent('Linkage: Partial');
     expect(candidates).toHaveTextContent('Unresolved mechanism IDs: MECHANISM_UNRESOLVED_1');
     expect(screen.getByRole('list', { name: 'Profession analysis stages' })).toHaveTextContent('Ranking-eligible0');

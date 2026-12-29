@@ -1,10 +1,13 @@
+import { careerHierarchyPresentation } from '../../product/analysis/careerPresentation/careerHierarchyPresentation';
+import { careerPlanet } from '../../product/analysis/careerPresentation/careerTerminology';
+import { careerDateFormat } from '../../product/analysis/careerPresentation/careerDateFormat';
 import React from 'react';
 import type { CareerDashaViewModel, CareerDashaPeriodViewModel } from '../../product/analysis/careerViewModel';
 import { AlertCircle, Clock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { formatClassificationLabel, resolveUserFacingCopy } from '../../product/life-analysis/userFacingInterpretation';
+import { resolveUserFacingCopy } from '../../product/life-analysis/userFacingInterpretation';
 import { getEvidenceRoleBadgeClass } from './careerFormat';
-import { enumLabel } from '../../i18n/enumLabels';
+import { careerStatusLabel, careerClassificationLabel } from '../../product/analysis/careerPresentation/careerStatusLabels';
 
 export interface CareerDashaSectionProps {
   readonly dasha: CareerDashaViewModel;
@@ -12,10 +15,11 @@ export interface CareerDashaSectionProps {
 
 const PeriodCard: React.FC<{ period: CareerDashaPeriodViewModel }> = ({ period }) => {
   const { t, i18n } = useTranslation('career');
+  const { t: tEnum } = useTranslation('enums');
   const copy = resolveUserFacingCopy(i18n.language);
   const roleLabel = copy.evidenceRoleLabels[period.role] ?? copy.unknownEvidenceRoleLabel;
   const directionLabel = copy.evidenceDirectionLabels[period.direction] ?? copy.unknownEvidenceDirectionLabel;
-  const effectLabel = formatClassificationLabel(period.effect, copy);
+  const effectLabel = careerClassificationLabel(period.effect, i18n.language);
   const roleClass = getEvidenceRoleBadgeClass(period.role);
   const directionClass = period.direction === 'SUPPORT'
     ? 'border-emerald-800/80 text-emerald-300'
@@ -41,12 +45,13 @@ const PeriodCard: React.FC<{ period: CareerDashaPeriodViewModel }> = ({ period }
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-base font-bold text-ca-text">
-          {period.planet || t('ui.dasha.unknownPlanet')}
+          {period.planet ? careerPlanet(t, period.planet) : t('ui.dasha.unknownPlanet')}
         </span>
         <span className={`px-2 py-0.5 rounded text-xs font-medium border ${directionClass}`}>
           {directionLabel}
         </span>
       </div>
+      {(period.start || period.end) && <p className="text-xs text-ca-text-muted">{careerDateFormat(period.start, i18n.language, 'UTC', t('presentation.unavailable'))} — {careerDateFormat(period.end, i18n.language, 'UTC', t('presentation.unavailable'))}</p>}
       <p className="text-sm text-ca-text-muted leading-relaxed">{period.statement || effectLabel}</p>
       {period.reasonText && (
         <p className="text-xs text-ca-text-muted leading-relaxed italic">{period.reasonText}</p>
@@ -89,15 +94,8 @@ export const CareerDashaSection: React.FC<CareerDashaSectionProps> = ({ dasha })
   const copy = resolveUserFacingCopy(i18n.language);
   const isAvailable = dasha.status === 'AVAILABLE';
   const hierarchyAssessment = dasha.hierarchyAssessment;
-  const hierarchyReason = hierarchyAssessment
-    ? hierarchyAssessment.diagnosticCodes
-      ?.map(code => {
-        const key = `ui.dasha.hierarchyReasons.${code}`;
-        return i18n.exists(key, { ns: 'career' }) ? t(key) : undefined;
-      })
-      .filter((reason): reason is string => Boolean(reason))
-      .join(' · ') || hierarchyAssessment.rationale || hierarchyAssessment.statement
-    : undefined;
+  const hierarchyPresentation = careerHierarchyPresentation(t, hierarchyAssessment, dasha.periods);
+  const hierarchyReason = hierarchyPresentation.reason;
 
   return (
     <section aria-labelledby="career-dasha-title" className="bg-ca-surface/70 border border-ca-border rounded-2xl p-6 space-y-4">
@@ -114,17 +112,18 @@ export const CareerDashaSection: React.FC<CareerDashaSectionProps> = ({ dasha })
           </div>
         </div>
         <span className="px-3 py-1 rounded-lg text-xs font-semibold border border-ca-border/80 text-ca-text-muted">
-          {isAvailable ? t('ui.dasha.activeWindow') : formatClassificationLabel(dasha.status, copy)}
+          {isAvailable ? t('ui.dasha.activeWindow') : careerClassificationLabel(dasha.status, i18n.language)}
         </span>
       </div>
       {hierarchyAssessment && (
         <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 space-y-1">
           <p className="text-xs font-semibold text-ca-text">
-            {t('ui.dasha.combinedHierarchy')}: {enumLabel(tEnum, 'dashaHierarchyResolutionStatus', hierarchyAssessment.resolutionStatus)}
+            {t('ui.dasha.combinedHierarchy')}: {careerStatusLabel(tEnum, 'dashaHierarchyResolutionStatus', hierarchyAssessment.resolutionStatus)}
             {hierarchyAssessment.overallEffect
-              ? ` · ${formatClassificationLabel(hierarchyAssessment.overallEffect, copy)}`
+              ? ` · ${careerClassificationLabel(hierarchyAssessment.overallEffect, i18n.language)}`
               : ''}
           </p>
+          <p className="text-xs text-ca-text-muted">{hierarchyPresentation.levels}</p>
           {hierarchyReason && (
             <p className="text-xs text-ca-text-muted leading-relaxed">{hierarchyReason}</p>
           )}

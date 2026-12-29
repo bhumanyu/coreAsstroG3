@@ -1,3 +1,5 @@
+import { careerScopedStatusLabel } from '../../product/analysis/careerPresentation/careerStatusLabels';
+import { careerFallback } from '../../product/analysis/careerPresentation/careerFallback';
 import React from 'react';
 import { CAREER_NATAL_PATHWAY_BOUNDARY_DIAGNOSTICS } from '../../domain/career/careerPathway/careerNatalPathwayTypes';
 import { useTranslation } from 'react-i18next';
@@ -24,7 +26,7 @@ export const CareerNatalPathwaySection: React.FC<Props> = ({ assessment, technic
       <h3 className="text-sm font-semibold text-ca-text">{t(`${key}.title`)}</h3>
       <p className="text-xs text-ca-text-muted">{t(`${key}.boundary`)}</p>
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ca-text-muted">
-        <span>{t(`${key}.sourceCoverage`)}: {t(`${key}.coverage.${assessment.sourceCoverage}`)}</span>
+        <span>{t(`${key}.sourceCoverage`)}: {careerScopedStatusLabel(t, 'natalPathwayCoverage', assessment.sourceCoverage)}</span>
         <span>{t(`${key}.qualification`)}: {t(`${key}.notAssessed`)}</span>
         <span>{t(`${key}.confidence`)}: {t(`${key}.notAssessed`)}</span>
       </div>
@@ -33,24 +35,24 @@ export const CareerNatalPathwaySection: React.FC<Props> = ({ assessment, technic
       <ul className={compact ? 'space-y-2' : 'grid gap-2 sm:grid-cols-2'}>
         {list.map(mode => <li key={mode.mode} className="rounded-lg border border-ca-border p-3 space-y-1">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-ca-text">{t(`${key}.modes.${mode.mode}`)}</span>
-            <span className="text-xs text-ca-text-muted">{t(`${key}.statuses.${mode.status}`)}</span>
+            <span className="text-xs font-semibold text-ca-text">{careerScopedStatusLabel(t, 'natalPathwayMode', mode.mode)}</span>
+            <span className="text-xs text-ca-text-muted">{careerScopedStatusLabel(t, 'natalPathwayStatus', mode.status)}</span>
           </div>
-          <p className="text-xs text-ca-text-muted">{t(`${key}.reasons.${mode.reason}`)}</p>
+          <p className="text-xs text-ca-text-muted">{careerFallback(t, 'career', `${key}.reasons.${mode.reason}`)}</p>
           {(mode.sourceLinkageStatus === 'PARTIAL' || mode.sourceLinkageStatus === 'UNRESOLVED') && <p className="text-xs text-ca-text-muted">
             {t(`${key}.${mode.sourceLinkageStatus === 'PARTIAL' ? 'partialLinkage' : 'unresolvedLinkage'}`)}
           </p>}
           {mode.evidence.length > 0 && <ul className="space-y-2">
             {mode.evidence.map(item => <li key={item.mechanismCandidateId} className="text-xs text-ca-text-muted">
-              <p>{t(`${key}.mechanisms.${item.mechanismType}`)}{item.scopedHouseIds.length > 0
+              <p>{careerFallback(t, 'career', `${key}.mechanisms.${item.mechanismType}`)}{item.scopedHouseIds.length > 0
                 ? ` · ${t(`${key}.scopedHouses`, { houses: item.scopedHouseIds.join(', ') })}`
-                : ''} · {t(`${key}.roles.${item.role}`)}</p>
+                : ''} · {careerScopedStatusLabel(t, 'natalPathwayRole', item.role)}</p>
               {technical && <details className="mt-1 break-all">
                 <summary className="cursor-pointer">{t(`${key}.evidenceTrace`)}</summary>
                 <dl className="space-y-1 mt-1">
                   <dt>{t(`${key}.candidateId`)}</dt><dd>{item.mechanismCandidateId}</dd>
                   <dt>{t(`${key}.patternId`)}</dt><dd>{item.patternId} · {item.patternIdentityKey}</dd>
-                  <dt>{t(`${key}.patternQualification`)}</dt><dd>{t(`${key}.patternStatuses.${item.patternQualificationStatus}`)}</dd>
+                  <dt>{t(`${key}.patternQualification`)}</dt><dd>{careerScopedStatusLabel(t, 'natalPathwayPatternStatus', item.patternQualificationStatus)}</dd>
                   <dt>{t(`${key}.patternHouses`)}</dt><dd>{item.patternHouseIds.join(', ') || '—'}</dd>
                   <dt>{t(`${key}.${item.structuralEvidenceIds === undefined ? 'legacyEvidenceIds' : 'evidenceIds'}`)}</dt><dd>{item.establishingEvidenceIds.join(', ')}</dd>
                   {item.structuralEvidenceIds !== undefined && <>

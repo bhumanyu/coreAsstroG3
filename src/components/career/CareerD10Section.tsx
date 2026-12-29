@@ -4,7 +4,7 @@ import type { CareerD10ViewModel } from '../../product/analysis/careerViewModel'
 import { getD10RelationshipBadgeClass } from './careerFormat';
 import { Layers, CheckCircle2, AlertCircle, ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { enumLabel } from '../../i18n/enumLabels';
+import { careerStatusLabel } from '../../product/analysis/careerPresentation/careerStatusLabels';
 
 export interface CareerD10SectionProps {
   readonly d10: CareerD10ViewModel;
@@ -15,7 +15,7 @@ export interface CareerD10SectionProps {
 export const CareerD10Section: React.FC<CareerD10SectionProps> = ({ d10, onOpenD10Chart }) => {
   const { t } = useTranslation('career');
   const { t: tEnum } = useTranslation('enums');
-  const formattedRelationship = enumLabel(tEnum, 'divisionalRelationship', d10.relationship);
+  const formattedRelationship = careerStatusLabel(tEnum, 'divisionalRelationship', d10.relationship);
   const badgeClass = getD10RelationshipBadgeClass(d10.relationship);
   const isAvailable = d10.relationship !== 'UNAVAILABLE';
 

@@ -753,3 +753,17 @@
     box-shadow: none !important;
   }
 }
+/* Career print: paginate long evidence sections; keep the screen layout intact.
+ * Native disclosures print the owner's selected expanded content. */
+@media print {
+  [data-career-print-panel] section {
+    break-inside: auto;
+  }
+  [data-career-print-panel] code {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  [data-career-print-panel] summary {
+    break-after: avoid;
+  }
+}
