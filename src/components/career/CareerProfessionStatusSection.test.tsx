@@ -1188,7 +1188,7 @@ describe('CareerProfessionStatusSection', () => {
     expect(funnel).toHaveTextContent('इनपुट अभिव्यक्तियाँ');
     expect(funnel).toHaveTextContent('मेल खाने वाले नियम');
     expect(funnel).toHaveTextContent('बनाए गए उम्मीदवार');
-    expect(funnel).toHaveTextContent('D10 में योग्य');
+    expect(funnel).toHaveTextContent('D10 के बाद रखे गए उम्मीदवार');
     expect(funnel).toHaveTextContent('D10 से हटाए गए');
     expect(funnel).toHaveTextContent('क्रम निर्धारण के योग्य');
     expect(funnel).toHaveTextContent('क्रमबद्ध');

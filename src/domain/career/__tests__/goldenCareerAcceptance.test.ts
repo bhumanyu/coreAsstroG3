@@ -725,7 +725,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         sourceIds: record.sourceIds,
         ruleIds: record.provenance.ruleIds ?? []
       })),
-      ...input.d10.evidence.map((record) => ({
+      ...(input.d10?.evidence ?? []).map((record) => ({
         id: record.id,
         mechanism: record.role,
         sourceIds: record.sourceIds,

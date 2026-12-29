@@ -64,10 +64,10 @@ export interface CareerFinalSynthesisIntegrationInput {
   readonly dasha: CareerDashaCanonicalAnalysis;
 
   /**
-   * C10 D10 canonical analysis.
+   * Optional C10 D10 canonical analysis; absence is diagnosed and projected as unavailable.
    * Provides d10Effect, d10Direction, d10Strength from the analysis.
    */
-  readonly d10: CareerD10CanonicalAnalysis;
+  readonly d10?: CareerD10CanonicalAnalysis;
 
   /**
    * Optional timing synthesis from transit layer.

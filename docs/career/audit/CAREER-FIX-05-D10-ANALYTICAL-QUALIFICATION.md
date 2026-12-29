@@ -50,6 +50,18 @@ A canonical producer failure supplies an empty link inventory, not legacy proof.
 
 Relationship/modification interpretation: MODIFIES is the canonical relationship when chart EFFECT=WEAKENS; CHALLENGE is chart evidence direction; VERY_WEAK is chart strength. They are not competing verdicts. C11 consumes validated aggregate D10 values, not factor votes. B04 candidate count must not be inferred from chart status.
 
+## Post-merge evidence reconciliation
+
+The missing `CAREER_D10:D10_D10_HOUSE_11_LORD_SATURN:PRIMARY` record was traced to the intended FIX-05 projection boundary, not a rejected or missing producer:
+
+- Producer: `qualifyExpressionSemantically` creates `D10_HOUSE_11_LORD_SATURN` under a qualified expression's `expressionQualifications[].evidence`. Production `interpretCareerV2` supplies `expressionSources`; `buildCareerD10Analysis` then constructs chart-wide canonical occurrences from `result.evidence` only. The expression factor remains expression-scoped and is not emitted as chart-wide C10 evidence.
+- Linkage: production builds `expressionSources` from canonical C8 and the mechanism inventory. This evidence was not lost through normalization, quarantine, or continuity rejection; the old record is specifically the expression-level factor projection.
+- Root cause / contract: before FIX-05, this expression factor also entered the C10 chart-wide evidence set consumed by C11. FIX-05 deliberately separated linked expression assessments from chart-level resolution evidence so one expression factor cannot become an additional C11 vote. Reintroducing it would violate the documented C11 boundary.
+- Original → corrected: the reference chart had five C10 canonical evidence identities (four chart-level resolution records plus this expression factor); it now has four. The C10 varga confirmation changes `MIXED` → `WEAK` and `LOW` → `UNDETERMINED`. The canonical C11 evidence-ID count changes 20 → 19, and the fixture evidence count changes 27 → 26. The C11 overall conclusion remains unchanged. CW-07's D10 conflict disposition changes `PARTIALLY_CONFIRMED` → `CONFIRMED`, because only chart-wide D10 challenge evidence remains in that claim.
+- Justification: these are expression-vs-chart evidence scope corrections, not new methodology, score, or astronomy. The source-linked expression assessment remains separately available; the chart-level C10 resolution records continue to reach C11.
+
+The related FIX-01 explorer-stage correction is presentation-only: exact source `D10` is attributed to C10, not OTHER. Measured technical-stage counts changed for existing-chart-a C10 `0 → 7` / OTHER `10 → 3`, existing-chart-b `0 → 4` / `7 → 3`, and existing-chart-c `0 → 4` / `12 → 7`. Chart C also loses the one non-chart-wide C10 occurrence: canonical/explorer/product counts `27 → 26` / `42 → 41`, with 24 → 23 unique resolved identities. These are traced projections of the same excluded expression factor and exact D10 stage mapping, not regenerated goldens masking a producer change.
+
 ## 5. Owner verification (not run by generator)
 
 Run on a clean branch using the repository's established Node/npm versions:

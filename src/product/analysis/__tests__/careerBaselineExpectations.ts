@@ -452,8 +452,8 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
         productOccurrenceRowCount: 38,
         explorerOccurrenceRowCount: 38,
         technicalStages: Object.freeze({
-          C4_C7: 13, C8: 0, C9: 15, C10: 0, C11: 0,
-          B01: 0, B02: 0, B04: 0, B05: 0, B06: 0, OTHER: 10
+          C4_C7: 13, C8: 0, C9: 15, C10: 7, C11: 0,
+          B01: 0, B02: 0, B04: 0, B05: 0, B06: 0, OTHER: 3
         })
       },
       selectors: {
@@ -557,8 +557,8 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
         productOccurrenceRowCount: 32,
         explorerOccurrenceRowCount: 32,
         technicalStages: Object.freeze({
-          C4_C7: 10, C8: 0, C9: 15, C10: 0, C11: 0,
-          B01: 0, B02: 0, B04: 0, B05: 0, B06: 0, OTHER: 7
+          C4_C7: 10, C8: 0, C9: 15, C10: 4, C11: 0,
+          B01: 0, B02: 0, B04: 0, B05: 0, B06: 0, OTHER: 3
         })
       },
       selectors: {
@@ -619,7 +619,7 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
         dashaEffect: 'INSUFFICIENT_DATA', dashaResolutionStatus: 'NOT_ASSESSED',
         dashaDirection: 'UNAVAILABLE', timingStatus: 'UNKNOWN',
         transitDirection: 'SUPPORT', currentPressure: 'LOW',
-        evidenceIdCount: 20, expressionCount: 4,
+        evidenceIdCount: 19, expressionCount: 4,
         strongestExpressionCount: 0, challengedExpressionCount: 0,
         confidenceReasonCodes: C11_CONFIDENCE_REASONS
       },
@@ -708,21 +708,21 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
         ])
       }),
       counts: {
-        canonicalOccurrenceCount: 27,
-        uniqueCanonicalOccurrenceIds: 27,
-        uniqueResolvedCanonicalIdentities: 24,
-        productOccurrenceRowCount: 42,
-        explorerOccurrenceRowCount: 42,
+        canonicalOccurrenceCount: 26,
+        uniqueCanonicalOccurrenceIds: 26,
+        uniqueResolvedCanonicalIdentities: 23,
+        productOccurrenceRowCount: 41,
+        explorerOccurrenceRowCount: 41,
         technicalStages: Object.freeze({
-          C4_C7: 15, C8: 0, C9: 15, C10: 0, C11: 0,
-          B01: 0, B02: 0, B04: 0, B05: 0, B06: 0, OTHER: 12
+          C4_C7: 15, C8: 0, C9: 15, C10: 4, C11: 0,
+          B01: 0, B02: 0, B04: 0, B05: 0, B06: 0, OTHER: 7
         })
       },
       selectors: {
         viewConclusion: {
           confidence: 'MEDIUM', confidenceSource: 'C11_SYNTHESIS',
           headlineSource: 'C11_SYNTHESIS', integratedSynthesisAvailable: true,
-          primaryEvidenceCount: 4, supportingEvidenceCount: 15, challengingEvidenceCount: 9
+          primaryEvidenceCount: 4, supportingEvidenceCount: 14, challengingEvidenceCount: 9
         },
         insights: {
           strengthFactorCount: 12, challengeFactorCount: 5,
@@ -743,18 +743,22 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
           transitPresent: true, transitStatus: 'AVAILABLE', transitEffect: 'NO_MATERIAL_TRIGGER',
           timingAxisStatus: 'AVAILABLE', timingCandidateWindowCount: 2,
           eventTimelineStatus: 'UNAVAILABLE', eventTimelineWindowCount: 0,
-          eventTimelineState: 'UNAVAILABLE', suppressionDiagnosticCount: 7,
+          eventTimelineState: 'UNAVAILABLE', suppressionDiagnosticCount: 6,
           p4Limitations: P4_LIMITATIONS_FULL
         },
         report: {
           finalStatus: 'MIXED', finalDirection: 'MIXED', finalStrength: 'MIXED', confidence: 'MEDIUM',
           promiseStrength: 'STRONG',
-          professionStatus: 'UNAVAILABLE', professionFamilyCount: 4,
+          professionStatus: 'UNAVAILABLE', professionFamilyCount: 1,
           pathwayVerdict: 'NO_MODE_CANDIDATE', pathwayStatus: 'PARTIAL',
           periodStatus: 'AVAILABLE', periodHierarchyStatus: 'UNKNOWN', periodItemCount: 3,
-          supportingFactorCount: 15, challengingFactorCount: 9,
+          supportingFactorCount: 14, challengingFactorCount: 9,
           eventStatus: 'UNAVAILABLE', eventWindowCount: 0,
-          limitationKeys: Object.freeze(['professionIncomplete', 'eventUnavailable', 'sourceWarning'])
+          limitationKeys: Object.freeze([
+            'professionIncomplete', 'eventUnavailable',
+            'expressionTypeUnresolved', 'expressionTypeUnresolved', 'expressionTypeUnresolved',
+            'sourceWarning'
+          ])
         }
       }
     }

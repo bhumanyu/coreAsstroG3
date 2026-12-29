@@ -1928,6 +1928,20 @@ it('P3-05 proposed C11 regression preserves WEAKENS independently of MODIFIES', 
 });
 
 describe('P3-06 C10 classification boundary', () => {
+  it('returns an explicit missing D10 qualification result without throwing', () => {
+    const result = buildCareerFinalAnalysis(makeInput({
+      d10: undefined
+    }));
+
+    expect(result.d10QualificationValidation).toEqual({
+      status: 'MISSING',
+      invalidFields: []
+    });
+    expect(result.d10Effect).toBe('UNAVAILABLE');
+    expect(result.d10Direction).toBe('UNAVAILABLE');
+    expect(result).not.toHaveProperty('d10ExpressionAssessmentCoverage');
+  });
+
   it.each([
     [makeMinimalD10(), 'VALID'],
     [undefined, 'MISSING'],

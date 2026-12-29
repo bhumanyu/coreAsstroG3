@@ -4635,7 +4635,7 @@ describe('CareerDomainInterpreterV2', () => {
         expect(d10Inputs[0].horoscope).toBe(horoscope);
 
         // C10 input carries no dasha/timing fields
-        expect(Object.keys(d10Inputs[0]).sort()).toEqual(['expression', 'horoscope', 'natal']);
+        expect(Object.keys(d10Inputs[0]).sort()).toEqual(['expression', 'expressionSources', 'horoscope', 'natal']);
 
         // C10 output reaches C11 with the same natal authority
         const d10 = artifacts?.canonicalD10Analysis;

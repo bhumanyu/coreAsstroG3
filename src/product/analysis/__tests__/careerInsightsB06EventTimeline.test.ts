@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest';
+import { Planet } from '../../../types';
 import { buildCareerEventTimeline } from '../../../domain/career/careerEventTimeline/careerEventTimelineEngine';
 import type { CareerEventTimelineInput } from '../../../domain/career/careerEventTimeline/careerEventTimelineTypes';
 import type { CareerAnalyticalAxes } from '../../../domain/career/careerFinalSynthesis/careerAnalyticalAxes';
 import type { CareerFinalSynthesisResult } from '../../../domain/career/careerFinalSynthesis/careerFinalSynthesisTypes';
 import type { CareerEventsAnalysis, CareerEvent } from '../../../domain/career/careerEvents/careerEventTypes';
 import type { CareerTrajectoryAnalysis } from '../../../domain/career/careerTrajectory/careerTrajectoryTypes';
-import type { CareerDashaCanonicalAnalysis } from '../../../domain/career/careerDasha/careerDashaCanonicalTypes';
+import type {
+  CareerDashaCanonicalAnalysis,
+  CareerDashaCanonicalEvidence,
+  CareerDashaCanonicalPeriod
+} from '../../../domain/career/careerDasha/careerDashaCanonicalTypes';
 import type { CareerOutcomeAnalysis } from '../../../domain/career/careerOutcomeQualification/careerOutcomeTypes';
 import { createProductAnalysis } from './testHelpers';
 import { selectCareerViewModel } from '../careerViewModel';
@@ -104,11 +109,13 @@ function activationEvidence(
   effect: 'ACTIVATES' | 'CHALLENGES',
   direction: 'SUPPORT' | 'CHALLENGE',
   natalRootIds: string[] = ['natal-identity-1']
-): Record<string, unknown> {
+): CareerDashaCanonicalEvidence {
   return {
     identityKey,
     id,
     level: 'MD',
+    periodIdentityScope: 'UNSCOPED',
+    planet: Planet.SUN,
     role: 'PRIMARY_DRIVER',
     effect,
     direction,
@@ -116,6 +123,41 @@ function activationEvidence(
     statement: 'Canonical C9 test evidence.',
     sourceIds: ['source-' + id],
     provenance: { source: 'C9_DASHA', activationLevel: 'MD', natalRootIds }
+  };
+}
+
+function canonicalPeriod(
+  level: CareerDashaCanonicalPeriod['level'],
+  evidence?: CareerDashaCanonicalEvidence,
+  start?: string,
+  end?: string
+): CareerDashaCanonicalPeriod {
+  const available = evidence !== undefined;
+  return {
+    level,
+    assessment: {
+      level,
+      completeness: available ? 'FULL' : 'UNAVAILABLE',
+      sourceCoverage: {
+        relevance: available ? 'FULL' : 'UNAVAILABLE',
+        condition: available ? 'FULL' : 'UNAVAILABLE',
+        expression: available ? 'FULL' : 'UNAVAILABLE',
+        linkage: available ? 'FULL' : 'UNAVAILABLE'
+      },
+      linkageFamilyCoverage: [],
+      diagnostics: []
+    },
+    semanticStatus: evidence?.direction === 'SUPPORT' ? 'SUPPORTIVE'
+      : evidence?.direction === 'CHALLENGE' ? 'CHALLENGING'
+      : 'UNAVAILABLE',
+    ...(evidence ? { planet: Planet.SUN } : {}),
+    role: evidence?.role ?? (level === 'MD' ? 'PRIMARY_DRIVER' : level === 'AD' ? 'MODIFIER' : 'REFINEMENT'),
+    effect: evidence?.effect ?? 'UNKNOWN',
+    direction: evidence?.direction ?? 'UNAVAILABLE',
+    strength: evidence?.strength ?? 'UNDETERMINED',
+    start,
+    end,
+    statement: evidence?.statement ?? `${level} period unavailable.`
   };
 }
 
@@ -149,12 +191,21 @@ function makeOutcomeCandidate(event: CareerEvent): Record<string, unknown> {
 
 function makeInput(params: {
   events?: readonly CareerEvent[];
-  dashaEvidence?: readonly Record<string, unknown>[];
+  dashaEvidence?: readonly CareerDashaCanonicalEvidence[];
   outcomeCandidates?: readonly Record<string, unknown>[];
   axes?: CareerAnalyticalAxes;
   conflicts?: readonly Record<string, unknown>[];
 } = {}): CareerEventTimelineInput {
   const events = params.events ?? [opportunityEvent()];
+  const dashaEvidence = params.dashaEvidence ?? [
+    activationEvidence('activation-support-1', 'dasha-occ-support', 'ACTIVATES', 'SUPPORT')
+  ];
+  const linkedEvent = events.find(event => dashaEvidence.some(item => item.identityKey === event.activationId));
+  const linkedActivation = linkedEvent
+    ? dashaEvidence.find(item => item.identityKey === linkedEvent.activationId)
+    : dashaEvidence[0];
+  const md = canonicalPeriod('MD', linkedActivation,
+    linkedEvent?.timing.start ?? '2027-01-01', linkedEvent?.timing.end ?? '2027-12-31');
   return {
     axes: params.axes ?? makeAxes(),
     finalSynthesis: {
@@ -182,9 +233,12 @@ function makeInput(params: {
       evidenceIds: events.flatMap(event => event.evidenceIds),
       statement: 'fixture'
     } as CareerEventsAnalysis,
-    dasha: { evidence: params.dashaEvidence ?? [
-      activationEvidence('activation-support-1', 'dasha-occ-support', 'ACTIVATES', 'SUPPORT')
-    ] } as unknown as CareerDashaCanonicalAnalysis,
+    dasha: {
+      md,
+      ad: canonicalPeriod('AD'),
+      pd: canonicalPeriod('PD'),
+      evidence: dashaEvidence
+    } as CareerDashaCanonicalAnalysis,
     outcomeAnalysis: {
       reasoningVersion: 'B02',
       methodVersion: 'B02-OUTCOME-QUALIFICATION-v1',
@@ -211,12 +265,9 @@ function insightsForTimeline(timeline: ReturnType<typeof buildCareerEventTimelin
 }
 
 describe('B06 eventTimeline consumer boundary (real engine output)', () => {
-  // First-match precedence in deriveEventTimelineState: ABSENT -> UNAVAILABLE
-  // -> SUPPRESSED -> EXECUTED_EMPTY -> WINDOWS_AVAILABLE. Real B06 output can
-  // only reach UNAVAILABLE (empty source), SUPPRESSED (any retained-window
-  // shortfall emits a suppression literal) or WINDOWS_AVAILABLE (every source
-  // window retained); EXECUTED_EMPTY and ABSENT are unreachable from engine
-  // output and remain covered by the selector-level matrix tests.
+  // Retained windows remain visible when a sibling source is suppressed.
+  // Real B06 output can reach UNAVAILABLE, SUPPRESSED, or WINDOWS_AVAILABLE;
+  // EXECUTED_EMPTY and ABSENT remain covered by selector-level matrix tests.
   const cases: readonly {
     readonly label: string;
     readonly input: () => CareerEventTimelineInput;
@@ -264,7 +315,7 @@ describe('B06 eventTimeline consumer boundary (real engine output)', () => {
         outcomeCandidates: []
       }),
       expectedStatus: 'PARTIAL' as const,
-      expectedState: 'SUPPRESSED' as const,
+      expectedState: 'WINDOWS_AVAILABLE' as const,
       expectedWindows: 1
     },
     {

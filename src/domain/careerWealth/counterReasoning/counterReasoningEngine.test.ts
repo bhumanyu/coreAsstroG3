@@ -428,10 +428,9 @@ describe('counterReasoningEngine (CW-07)', () => {
     dashaChallenge.challengingEvidenceIds.forEach((id) => expect(nodeIds.has(id)).toBe(true));
 
     const d10Challenge = evaluateCounterReasoning('Does the D10 chart conflict with this?', context);
-    // Natural-friendship dignity flipped the D10 PRIMARY tier to CHALLENGE/WEAKENS,
-    // and the recovered D10_HOUSE_11_LORD_SATURN record adds SUPPORT-direction evidence,
-    // so the conflict claim is now PARTIALLY_CONFIRMED by mixed canonical D10 evidence.
-    expect(d10Challenge.disposition).toBe('PARTIALLY_CONFIRMED');
+    // Chart-wide D10 evidence challenges the claim. Expression-scoped factors
+    // are not additional C11 votes, so they cannot make this mixed.
+    expect(d10Challenge.disposition).toBe('CONFIRMED');
     expect(d10Challenge.claim.targetSubjectKey).toBe('D10_CONFIRMATION');
     expect(d10Challenge.conclusionChanged).toBe(false);
 

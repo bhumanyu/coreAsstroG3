@@ -621,10 +621,10 @@ export function buildCareerFinalAnalysis(
   const dashaHierarchy: CareerDashaActivationHierarchy | undefined = dasha.hierarchy;
 
   const d10QualificationValidation = validateD10Qualification(d10);
-  const usable = d10QualificationValidation.status === 'VALID';
-  const d10Effect = usable ? d10.d10Effect : 'UNAVAILABLE';
-  const d10Direction = usable ? d10.d10Direction : 'UNAVAILABLE';
-  const d10Strength = usable ? d10.d10Strength : 'UNDETERMINED';
+  const usableD10 = d10QualificationValidation.status === 'VALID' ? d10 : undefined;
+  const d10Effect = usableD10?.d10Effect ?? 'UNAVAILABLE';
+  const d10Direction = usableD10?.d10Direction ?? 'UNAVAILABLE';
+  const d10Strength = usableD10?.d10Strength ?? 'UNDETERMINED';
 
   // Map timing: transitDirection from timing.transitEffect
   const transitDirection = timing ? mapTransitEffectToFinalDirection(timing.transitEffect) : 'UNAVAILABLE';
@@ -638,9 +638,9 @@ export function buildCareerFinalAnalysis(
   const dashaSourceIds = collectDashaSourceIds(dasha);
   const dashaRuleIds = collectDashaRuleIds(dasha);
 
-  const d10EvidenceIds = usable ? collectD10EvidenceIds(d10) : [];
-  const d10SourceIds = usable ? collectD10SourceIds(d10) : [];
-  const d10RuleIds = usable ? collectD10RuleIds(d10) : [];
+  const d10EvidenceIds = usableD10 ? collectD10EvidenceIds(usableD10) : [];
+  const d10SourceIds = usableD10 ? collectD10SourceIds(usableD10) : [];
+  const d10RuleIds = usableD10 ? collectD10RuleIds(usableD10) : [];
 
   const expressionEvidenceIds = collectExpressionEvidenceIds(expression);
 
@@ -665,7 +665,7 @@ export function buildCareerFinalAnalysis(
   const producerEvidenceRecords: CareerProducerEvidenceProvenance[] = [
     ...natal.evidence.map(toProducerProvenance),
     ...dasha.evidence.map(toProducerProvenance),
-    ...(usable ? d10.evidence.map(toProducerProvenance) : [])
+    ...(usableD10 ? usableD10.evidence.map(toProducerProvenance) : [])
   ];
   const evidenceQuality = deriveCareerProducerEvidenceQuality(producerEvidenceRecords);
 
@@ -715,10 +715,10 @@ export function buildCareerFinalAnalysis(
   return Object.freeze({
     ...result,
     d10QualificationValidation,
-    ...(d10.assessmentCoverage ? {
+    ...(d10?.assessmentCoverage ? {
       d10ExpressionAssessmentCoverage: d10.assessmentCoverage,
-      d10QualifiedExpressionIds: Object.freeze(usable
-        ? [...new Set((d10.expressionAssessments ?? [])
+      d10QualifiedExpressionIds: Object.freeze(usableD10
+        ? [...new Set((usableD10.expressionAssessments ?? [])
           .filter(row => row.valid && row.qualified && row.scope === 'EXPRESSION_TYPE' &&
             row.c8Status === 'QUALIFIED' && row.reason === 'ASSESSED' &&
             input.expression.expressions.some(expression => expression.expressionId === row.expressionId &&

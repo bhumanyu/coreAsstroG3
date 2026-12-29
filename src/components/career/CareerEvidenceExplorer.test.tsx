@@ -124,7 +124,7 @@ describe('Career evidence explorer helpers', () => {
     expect(deriveEvidenceStage('B06')).toBe('B06');
     // Non-stage provenance literals emitted onto DomainEvidence.source stay in OTHER.
     expect(deriveEvidenceStage('D1')).toBe('OTHER');
-    expect(deriveEvidenceStage('D10')).toBe('OTHER');
+    expect(deriveEvidenceStage('D10_QUALIFICATION')).toBe('OTHER');
     expect(deriveEvidenceStage('DASHA')).toBe('OTHER');
     expect(deriveEvidenceStage('TRANSIT')).toBe('OTHER');
     expect(deriveEvidenceStage('CAREER_ENGINE')).toBe('OTHER');

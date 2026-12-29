@@ -68,6 +68,12 @@ Both Career family displays group by domain/family (stable pair), retaining ever
 
 The previous FIX-01 baseline captured four C8 expressions, four B04 candidates, zero ranks, and D1 MIXED. With four sector mappings withheld, the reference chart's research classification should remain; crisis management, service and isolated work remain C8 candidates but do not establish public-sector profession families. Expected B04 raw/processed/retained/eligible = 1, actual D10 qualified = 0, promoted/ranked = 0. C8 remains four; other canonical stage counts remain unchanged. Updated only B04-specific baseline observations; do not weaken upstream snapshots. A different observed result needs investigation, not an invented ranking.
 
+## FIX-01 selector reconciliation on current main
+
+The production run confirms the FIX-04 boundary for existing-chart-c. The stale report expectation `professionFamilyCount: 4` is corrected to `1`: the producer emits only the ANALYTICAL_RESEARCH family, while the other three C8 expression types remain unresolved because their sector mappings are withheld. The report's three `expressionTypeUnresolved` limitation keys are therefore retained rather than suppressed.
+
+The selector parity test also conflated ranking eligibility with actual rank membership. Under `getProfessionRankingBlockers`, this candidate has complete source linkage, resolved evidence, and present evidence occurrences, so its independent `rankingAssessment.eligible` is true. The global D1 MIXED gate still prevents promotion and yields no `rankingResult`. The corrected parity assertion compares eligibility to the producer's blocker assessment and rank-result presence to actual ranking rows; it does not relax the D1 gate or infer a rank.
+
 ## Owner verification
 
 No test, lint, build or application run by the implementation author. Run locally:

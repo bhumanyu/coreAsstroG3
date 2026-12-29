@@ -299,7 +299,8 @@ function assertSelectorParity(run: ProductAnalysisRun, result: Characterized) {
     expect(candidate.candidateId).toBe(source.candidateId);
     expect(candidate.family).toBe(source.family);
     expect(candidate.d10Status).toBe(source.d10Status);
-    expect(candidate.rankingEligibility).toBe(rankedIds.has(candidate.candidateId) ? 'ELIGIBLE' : 'NOT_ESTABLISHED');
+    const independentlyEligible = source.rankingAssessment?.eligible ?? rankedIds.has(candidate.candidateId);
+    expect(candidate.rankingEligibility).toBe(independentlyEligible ? 'ELIGIBLE' : 'NOT_ESTABLISHED');
     expect(candidate.rankingResult !== undefined).toBe(rankedIds.has(candidate.candidateId));
   });
   if (view.pathwayPotential) {
