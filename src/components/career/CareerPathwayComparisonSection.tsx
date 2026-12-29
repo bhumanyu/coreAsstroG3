@@ -1,11 +1,13 @@
 import React from 'react';
-import type { ProductCareerPathwayAnalysis, ProductCareerPathwayModeAssessment } from '../../product/analysis/productAnalysisTypes';
+import { CareerNatalPathwaySection } from './CareerNatalPathwaySection';
+import type { ProductCareerPathwayAnalysis, ProductCareerPathwayModeAssessment, ProductCareerNatalPathwayAssessment } from '../../product/analysis/productAnalysisTypes';
 import { useTranslation } from 'react-i18next';
 import { enumLabel } from '../../i18n/enumLabels';
 import type { CareerExperienceDisplayMode } from '../../product/analysis/careerExperienceViewModel';
 
 export interface CareerPathwayComparisonSectionProps {
   readonly pathwayPotential?: ProductCareerPathwayAnalysis;
+  readonly natalPathways?: ProductCareerNatalPathwayAssessment;
   readonly displayMode?: CareerExperienceDisplayMode;
 }
 
@@ -86,6 +88,7 @@ function ModePanel({ title, assessment, pathwayStatus, displayMode }: {
 
 export const CareerPathwayComparisonSection: React.FC<CareerPathwayComparisonSectionProps> = ({
   pathwayPotential,
+  natalPathways,
   displayMode = 'FINDINGS'
 }) => {
   const { t } = useTranslation('career');
@@ -97,6 +100,8 @@ export const CareerPathwayComparisonSection: React.FC<CareerPathwayComparisonSec
     return (
       <section id={sectionId} tabIndex={-1} aria-labelledby={headingId} className="scroll-mt-6 rounded-2xl border border-ca-border bg-ca-surface/70 p-5 space-y-3">
         <h2 id={headingId} className="text-base font-semibold text-ca-text">{t('ui.pathways.title')}</h2>
+        {natalPathways && <CareerNatalPathwaySection assessment={natalPathways} technical={technical} />}
+        <h3 className="text-sm font-semibold text-ca-text">{t('ui.natalPathways.b05Title')}</h3>
         <p className="text-sm text-ca-text-muted">{t('ui.pathways.unavailable')}</p>
       </section>
     );
@@ -109,18 +114,21 @@ export const CareerPathwayComparisonSection: React.FC<CareerPathwayComparisonSec
 
   return (
     <section id={sectionId} tabIndex={-1} aria-labelledby={headingId} className="scroll-mt-6 rounded-2xl border border-ca-border bg-ca-surface/70 p-5 space-y-4">
+      <h2 id={headingId} className="text-base font-semibold text-ca-text">{t('ui.pathways.title')}</h2>
+      {natalPathways && <CareerNatalPathwaySection assessment={natalPathways} technical={technical} />}
       <header className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id={headingId} className="text-base font-semibold text-ca-text">{t('ui.pathways.title')}</h2>
+          <h3 className="text-sm font-semibold text-ca-text">{t('ui.natalPathways.b05Title')}</h3>
           <span className="rounded-full border border-ca-border px-2 py-1 text-[11px] font-mono text-ca-text-muted">{enumLabel(tEnum, 'careerPathwayVerdict', pathwayPotential.verdict)}</span>
         </div>
+        <p className="text-xs text-ca-text-muted">{t('ui.natalPathways.b05Boundary')}</p>
         <p className="text-xs text-ca-text-muted">{pathwayPotential.statement}</p>
         <p className="text-xs text-ca-text-muted">{t('ui.pathways.status')}: {enumLabel(tEnum, 'careerPathwayStatus', pathwayPotential.status)} · {t('ui.pathways.confidence')}: {enumLabel(tEnum, 'careerPathwayAssessment', pathwayPotential.confidence.status)}</p>
         {technical && <p className="text-xs text-ca-text-muted">{t('ui.pathways.source')}: {pathwayPotential.sourceReasoningVersion} / {pathwayPotential.sourceMethodVersion}</p>}
       </header>
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        <ModePanel title={t('ui.pathways.employment')} assessment={pathwayPotential.employment} pathwayStatus={pathwayPotential.status} displayMode={displayMode} />
-        <ModePanel title={t('ui.pathways.independent')} assessment={pathwayPotential.independent} pathwayStatus={pathwayPotential.status} displayMode={displayMode} />
+        <ModePanel title={t('ui.natalPathways.b05Employment')} assessment={pathwayPotential.employment} pathwayStatus={pathwayPotential.status} displayMode={displayMode} />
+        <ModePanel title={t('ui.natalPathways.b05Independent')} assessment={pathwayPotential.independent} pathwayStatus={pathwayPotential.status} displayMode={displayMode} />
       </div>
       {!technical && <p className="text-xs text-ca-text-muted">{t('ui.pathways.executionNotAssessed')}</p>}
       {hasOtherCareerCandidateCount && (

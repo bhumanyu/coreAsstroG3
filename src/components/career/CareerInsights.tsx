@@ -1,3 +1,4 @@
+import { CareerNatalPathwaySection } from './CareerNatalPathwaySection';
 import { groupCareerExpressionPresentation } from '../../product/analysis/careerExpressionPresentation';
 import { groupProfessionCandidates } from '../../product/analysis/careerProfessionPresentation';
 import React from 'react';
@@ -232,12 +233,14 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
           <p className="text-xs text-ca-text-muted">{t('insights.direction.rankingStatus')}: {label('productAvailability', model.profession.rankingStatus)}</p>
           {model.profession.rankingStatus === 'UNAVAILABLE' && model.profession.rankingDiagnostics?.map(reason => <p key={reason} className="text-xs text-ca-text-muted">{label('professionDiagnostic', reason)}</p>)}
         </div>
+        {model.natalPathways && <CareerNatalPathwaySection assessment={model.natalPathways} compact />}
         <div className="space-y-2"><h3 className="text-sm font-semibold text-ca-text">{t('insights.direction.pathways')}</h3>
+          {model.natalPathways && <p className="text-xs text-ca-text-muted">{t('ui.natalPathways.b05Title')} · {t('ui.natalPathways.b05Boundary')}</p>
           {pathways ? <>
             <p className="text-sm text-ca-text-muted">{pathways.verdict === 'NO_MODE_CANDIDATE' ? t('insights.direction.pathwayInconclusive') : label('careerPathwayVerdict', pathways.verdict)}</p>
             {pathways.statement && <p className="text-sm text-ca-text-muted">{narrativeText(pathways.statement)}</p>}
             <p className="text-xs text-ca-text-muted">{t('insights.direction.pathwayStatus')}: {label('careerPathwayStatus', pathways.status)}</p>
-            <p className="text-xs text-ca-text-muted">{t('insights.direction.modeEmployment')}: {label('careerPathwayModeStatus', pathways.employment.status)} · {t('insights.direction.modeIndependent')}: {label('careerPathwayModeStatus', pathways.independent.status)}</p>
+            <p className="text-xs text-ca-text-muted">{t(model.natalPathways ? 'ui.natalPathways.b05Employment' : 'insights.direction.modeEmployment')}: {label('careerPathwayModeStatus', pathways.employment.status)} · {t(model.natalPathways ? 'ui.natalPathways.b05Independent' : 'insights.direction.modeIndependent')}: {label('careerPathwayModeStatus', pathways.independent.status)}</p>
           </> : <p className="text-sm text-ca-text-muted">{t('insights.direction.unavailable')}</p>}
         </div>
       </div>

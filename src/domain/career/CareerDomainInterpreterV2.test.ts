@@ -3704,6 +3704,10 @@ describe('CareerDomainInterpreterV2', () => {
       expect(v2.conclusionData?.careerAnalyticalAxes?.promise.status).toBeDefined();
       expect(v2.conclusionData?.careerAnalyticalAxes?.sustainability.status).toBe('UNAVAILABLE');
       // B02 is a downstream qualification only; no observed event is inferred from this chart.
+      expect(v2.conclusionData?.careerNatalPathwayAssessment).toBeDefined();
+      expect(v2.conclusionData?.careerNatalPathwayAssessment?.modes).toHaveLength(9);
+      expect(v2.conclusionData?.careerNatalPathwayAssessment?.modes.every(item => item.qualification === 'NOT_ASSESSED')).toBe(true);
+      expect(v2.conclusionData?.careerNatalPathwayAssessment?.timingOutcomeCorroboration.status).toBe('NOT_ASSESSED');
       expect(v2.conclusionData?.careerOutcomeAnalysis).toBeDefined();
       expect(v2.conclusionData?.careerOutcomeAnalysis?.observedOutcomes).toEqual([]);
       expect(v2.conclusionData?.careerOutcomeAnalysis?.guaranteedOutcomeAvailable).toBe(false);

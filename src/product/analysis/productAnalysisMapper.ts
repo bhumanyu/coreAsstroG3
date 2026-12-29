@@ -48,6 +48,7 @@ import type {
   ProductCareerAnalyticalAxes,
   ProductCareerOutcomeAnalysis,
   ProductCareerPathwayAnalysis,
+  ProductCareerNatalPathwayAssessment,
   ProductCareerEventTimeline,
   ProductCareerProfessionRanking,
   ProductCareerPatternQualification,
@@ -970,6 +971,30 @@ function mapCareerEventTimeline(value: CareerEventTimelineAnalysis): ProductCare
   };
 }
 
+/** Snapshot only: the domain has already resolved scope, evidence and status. */
+export function mapCareerNatalPathwayAssessment(source: ProductCareerNatalPathwayAssessment): ProductCareerNatalPathwayAssessment {
+  return Object.freeze({
+    ...source,
+    confidence: Object.freeze({ ...source.confidence }),
+    practicalAssessment: Object.freeze({ ...source.practicalAssessment }),
+    timingOutcomeCorroboration: Object.freeze({ ...source.timingOutcomeCorroboration }),
+    diagnostics: Object.freeze(source.diagnostics.map(item => Object.freeze({ ...item }))),
+    modes: Object.freeze(source.modes.map(mode => Object.freeze({
+      ...mode,
+      evidence: Object.freeze(mode.evidence.map(item => Object.freeze({
+        ...item,
+        scopedHouseIds: Object.freeze([...item.scopedHouseIds]),
+        patternHouseIds: Object.freeze([...item.patternHouseIds]),
+        establishingEvidenceIds: Object.freeze([...item.establishingEvidenceIds]),
+        establishingRelationshipIds: Object.freeze([...item.establishingRelationshipIds]),
+        patternClassificationEvidenceIds: Object.freeze([...item.patternClassificationEvidenceIds]),
+        patternClassificationRuleIds: Object.freeze([...item.patternClassificationRuleIds]),
+        participantIds: Object.freeze([...item.participantIds])
+      })))
+    })))
+  });
+}
+
 function mapCareerPathwayAnalysis(source: CareerPathwayAnalysis): ProductCareerPathwayAnalysis {
   const mapMode = (mode: CareerPathwayAnalysis['employment']): ProductCareerPathwayAnalysis['employment'] => ({
     mode: mode.mode,
@@ -1175,9 +1200,11 @@ function mapCareer(
   canonicalCareerFoundation?: CanonicalCareerFoundation,
   canonicalDasha?: import('../../domain/career/careerDasha/careerDashaCanonicalTypes').CareerDashaCanonicalAnalysis,
   projectionWarnings: ProductWarning[] = [],
-  canonicalD10?: import('../../domain/career/careerD10/careerD10CanonicalTypes').CareerD10CanonicalAnalysis
+  canonicalD10?: import('../../domain/career/careerD10/careerD10CanonicalTypes').CareerD10CanonicalAnalysis,
+  canonicalNatalPathways?: ProductCareerNatalPathwayAssessment
 ): CareerProductAnalysis {
   const detail = viewModel.careerDetail;
+  const natalPathways = canonicalNatalPathways ?? detail?.careerNatalPathwayAssessment;
 
   const evidence =
     explicitEvidence && explicitEvidence.length > 0
@@ -1258,6 +1285,7 @@ function mapCareer(
     outcomeQualification: detail?.careerOutcomeAnalysis
       ? mapCareerOutcomeAnalysis(detail.careerOutcomeAnalysis)
       : undefined,
+    ...(natalPathways ? { natalPathways: mapCareerNatalPathwayAssessment(natalPathways) } : {}),
     pathwayPotential: detail?.careerOutcomeAnalysis
       ? mapCareerPathwayAnalysis(analyzeCareerPathways({ outcomeAnalysis: detail.careerOutcomeAnalysis }))
       : undefined,
@@ -2180,7 +2208,8 @@ export function mapProductAnalysis(input: ProductAnalysisMapperInput): ProductAn
   );
   const careerConclusion = getCareerConclusionData(careerInterpretation);
   const career = mapCareer(input.lifeAnalysisViewModel, input.careerEvidence, careerConclusion?.canonicalCareerFoundation,
-    careerConclusion?.internalArtifacts?.canonicalDashaAnalysis, warnings, careerConclusion?.internalArtifacts?.canonicalD10Analysis);
+    careerConclusion?.internalArtifacts?.canonicalDashaAnalysis, warnings, careerConclusion?.internalArtifacts?.canonicalD10Analysis,
+    careerConclusion?.careerNatalPathwayAssessment);
   const wealth = mapWealth(input.lifeAnalysisViewModel, input.wealthEvidence, input.wealthFinancialData, input.wealthLifecycle);
 
   const dasha = mapDashaState(input.horoscope, career, wealth, asOf, input.temporalState);

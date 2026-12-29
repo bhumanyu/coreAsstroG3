@@ -340,6 +340,7 @@ export interface CareerInsightsViewModel {
     readonly candidates: readonly CareerInsightDirectionCandidate[];
   };
   readonly pathways?: CareerInsightPathways;
+  readonly natalPathways?: CareerViewModel['natalPathways'];
   readonly dasha: CareerInsightDasha;
   readonly transit: CareerInsightTransit;
   readonly axes?: Readonly<{
@@ -642,6 +643,7 @@ export function selectCareerInsightsViewModel(
         classificationDiagnostics: source.profession.diagnostics.filter(code => code === 'PROFESSION_SECTOR_MAPPING_WITHHELD') } : {}),
       candidates: directionCandidates
     },
+    ...(source.natalPathways ? { natalPathways: source.natalPathways } : {}),
     ...(pathways
       ? {
           pathways: {

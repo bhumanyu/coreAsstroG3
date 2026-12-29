@@ -1,3 +1,4 @@
+import { analyzeCareerNatalPathways } from '../../../domain/career/careerPathway/careerNatalPathwayEngine';
 import { describe, it, expect } from 'vitest';
 import type { BirthDetails, Horoscope } from '../../../types';
 import { AyanamsaType, Planet, Sign } from '../../../types';
@@ -1026,6 +1027,55 @@ describe('Canonical ProductAnalysis Mapper & Selectors (P-UI-02)', () => {
     expect(analysis.career.pathwayPotential?.suitabilityAvailable).toBe(false);
     expect(analysis.career.pathwayPotential?.otherCareerCandidateCount).toBe(0);
     expect(selectCareer(analysis).pathwayPotential).toEqual(analysis.career.pathwayPotential);
+  });
+
+  it('projects natal pathway assessment without B02 or B05 and preserves the exact source DTO', () => {
+    const natal = analyzeCareerNatalPathways({});
+    const viewModel: LifeAnalysisViewModel = {
+      ...sampleViewModel,
+      careerDetail: {
+        ...sampleViewModel.careerDetail!,
+        careerOutcomeAnalysis: undefined,
+        careerNatalPathwayAssessment: natal
+      }
+    };
+    const analysis = mapProductAnalysis({ birthDetails: sampleBirth, horoscope: sampleHoroscope,
+      lifeAnalysisViewModel: viewModel, context: sampleContext });
+    expect(analysis.career.natalPathways).toEqual(natal);
+    expect(analysis.career.natalPathways).not.toBe(natal);
+    expect(analysis.career.pathwayPotential).toBeUndefined();
+    const career = selectCareerViewModel(analysis);
+    expect(career.natalPathways).toEqual(natal);
+    expect(selectCareerInsightsViewModel(analysis, career).natalPathways).toEqual(natal);
+  });
+
+  it('preserves partial natal mode linkage independently of evidence discovery and B05 availability', () => {
+    const base = analyzeCareerNatalPathways({});
+    const natal = {
+      ...base, sourceCoverage: 'PARTIAL' as const,
+      modes: base.modes.map(row => row.mode === 'EMPLOYMENT_SERVICE' ? {
+        ...row, status: 'CONTEXT_ONLY' as const, reason: 'WORK_CONTEXT_NOT_ARRANGEMENT' as const,
+        sourceLinkageStatus: 'PARTIAL' as const,
+        evidence: [{
+          mechanismCandidateId: 'natal-fixture', mechanismType: 'SERVICE_EMPLOYMENT' as const,
+          patternId: 'pattern-fixture', patternIdentityKey: 'identity-fixture',
+          patternQualificationStatus: 'INSUFFICIENT_DATA' as const, role: 'WORK_CONTEXT_ONLY' as const,
+          scopedHouseIds: [2], patternHouseIds: [2, 10],
+          establishingEvidenceIds: ['evidence-fixture'], establishingRelationshipIds: ['relationship-fixture'],
+          patternClassificationEvidenceIds: [], patternClassificationRuleIds: [], participantIds: []
+        }]
+      } : row)
+    };
+    const analysis = mapProductAnalysis({ birthDetails: sampleBirth, horoscope: sampleHoroscope,
+      lifeAnalysisViewModel: { ...sampleViewModel, careerDetail: {
+        ...sampleViewModel.careerDetail!, careerOutcomeAnalysis: undefined, careerNatalPathwayAssessment: natal
+      } }, context: sampleContext });
+    const career = selectCareerViewModel(analysis);
+    const expected = { status: 'CONTEXT_ONLY', reason: 'WORK_CONTEXT_NOT_ARRANGEMENT', sourceLinkageStatus: 'PARTIAL' };
+    expect(analysis.career.natalPathways?.modes.find(row => row.mode === 'EMPLOYMENT_SERVICE')).toMatchObject(expected);
+    expect(career.natalPathways?.modes.find(row => row.mode === 'EMPLOYMENT_SERVICE')).toMatchObject(expected);
+    expect(selectCareerInsightsViewModel(analysis, career).natalPathways?.modes.find(row => row.mode === 'EMPLOYMENT_SERVICE')).toMatchObject(expected);
+    expect(analysis.career.pathwayPotential).toBeUndefined();
   });
 
   it('2. D10 relationship mapping preserves semantics and never returns percentage', () => {

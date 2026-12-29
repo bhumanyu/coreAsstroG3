@@ -1198,6 +1198,100 @@ export const resources = {
           mechanismTypes: 'Mechanism types',
           evidenceForAria: 'Evidence for {{domain}} {{family}}'
         },
+        natalPathways: {
+          "title": "Natal work-arrangement indicators (D1)",
+          "boundary": "These are source-linked traditional hypotheses or work contexts, not verified employment arrangements. No natal arrangement qualification rule is approved.",
+          "sourceCoverage": "Natal source coverage",
+          "qualification": "Arrangement qualification",
+          "confidence": "Pathway confidence",
+          "notAssessed": "Not assessed",
+          "coverage": {
+            "AVAILABLE": "Available source inventory",
+            "PARTIAL": "Partial source inventory",
+            "UNAVAILABLE": "Unavailable"
+          },
+          "modes": {
+            "EMPLOYMENT_SERVICE": "Employment / service hypothesis",
+            "CORPORATE_EMPLOYMENT": "Corporate / salaried employment",
+            "INSTITUTIONAL_WORK": "Institutional work environment",
+            "INDEPENDENT_PRACTICE": "Independent practice hypothesis",
+            "CONSULTING": "Consulting activity",
+            "PARTNERSHIP": "Partnership activity",
+            "BUSINESS_ACTIVITY": "Business / entrepreneurial activity",
+            "BUSINESS_OWNERSHIP": "Business ownership",
+            "HYBRID": "Hybrid employment and independent work"
+          },
+          "statuses": {
+            "HYPOTHESIS_IDENTIFIED": "Unqualified hypothesis",
+            "CONTEXT_ONLY": "Context only",
+            "NOT_IDENTIFIED": "Not identified",
+            "NOT_ASSESSED": "Not assessed"
+          },
+          "reasons": {
+            "NATAL_INDICATOR_ONLY": "A scoped natal mechanism is linked. It does not establish the contractual arrangement or its suitability.",
+            "WORK_CONTEXT_NOT_ARRANGEMENT": "The evidence describes a work function or environment; it can occur in different employment arrangements.",
+            "NO_INDICATOR_IN_AVAILABLE_SOURCES": "No matching indicator was identified in the available source inventory. This is not adverse evidence.",
+            "NATAL_SOURCE_UNAVAILABLE": "The canonical natal source is absent or invalid.",
+            "NATAL_SOURCE_INCOMPLETE": "The available source inventory is incomplete.",
+            "SOURCE_LINKAGE_UNRESOLVED": "The required establishing source or pattern qualification could not be resolved.",
+            "METHODOLOGY_NOT_APPROVED": "No operative arrangement-specific discovery or qualification methodology establishes this category."
+          },
+          "mechanisms": {
+            "SERVICE_EMPLOYMENT": "Service-related mechanism",
+            "INSTITUTIONAL_WORK": "Institutional work",
+            "INSTITUTIONAL_SERVICE": "Institutional service",
+            "INSTITUTIONAL_BASE": "Institutional context",
+            "SELF_DIRECTION": "Self-direction",
+            "CONSULTING": "Consulting",
+            "PARTNERSHIP": "Partnership",
+            "BUSINESS": "Business activity",
+            "ENTREPRENEURIAL_EFFORT": "Entrepreneurial effort"
+          },
+          "roles": {
+            "HYPOTHESIS_CONTEXT": "Hypothesis context",
+            "WORK_CONTEXT_ONLY": "Work context only"
+          },
+          "scopedHouses": "Mechanism houses {{houses}}",
+          "coexisting": "Employment/service and independent or business-activity hypotheses coexist. This does not establish a hybrid arrangement or a preferred route.",
+          "corroboration": "Timing/outcome corroboration of these exact natal pathways has not been assessed. The B05 outcome comparison has a separate scope.",
+          "practical": "Skills, experience, preferences, financial readiness, market conditions and real-world opportunities have not been assessed. No suitability or comparative winner is determined.",
+          "otherModes_one": "{{count}} other mode is not identified or not assessed; see Detailed Analysis.",
+          "otherModes_other": "{{count}} other modes are not identified or not assessed; see Detailed Analysis.",
+          "evidenceTrace": "Establishing source trace",
+          "candidateId": "Mechanism candidate ID",
+          "patternId": "Pattern identity",
+          "patternQualification": "Source pattern qualification",
+          "patternStatuses": {
+            "QUALIFIED": "Qualified",
+            "UNQUALIFIED": "Unqualified",
+            "INSUFFICIENT_DATA": "Insufficient data"
+          },
+          "patternHouses": "Enclosing pattern houses",
+          "evidenceIds": "Establishing mechanism evidence IDs",
+          "relationshipIds": "Establishing relationship IDs",
+          "classificationEvidenceIds": "Linked classification evidence IDs",
+          "ruleIds": "Linked pattern classification rule IDs",
+          "participants": "Participant IDs",
+          "diagnostics": "Natal pathway diagnostics and methodology notices",
+          "partialLinkage": "Some sources for this mode could not establish a valid link. The linked indicators are retained; source coverage for this mode is partial.",
+          "boundaryNotices": "Methodology limitations (informational)",
+          "sourceDiagnostics": "Source diagnostics",
+          "diagnosticCopy": {
+            "NATAL_PATHWAY_FOUNDATION_UNAVAILABLE": "Natal foundation not provided.",
+            "NATAL_PATHWAY_FOUNDATION_INVALID": "Natal foundation contract is not valid.",
+            "NATAL_PATHWAY_FOUNDATION_PARTIAL": "Natal source inventory is incomplete.",
+            "NATAL_PATHWAY_SOURCE_DUPLICATE_CONFLICT": "Ambiguous source identity; affected records were excluded.",
+            "NATAL_PATHWAY_SOURCE_LINK_INVALID": "Required establishing source could not be verified.",
+            "NATAL_PATHWAY_SOURCE_QUARANTINED": "Source pattern is quarantined.",
+            "NATAL_PATHWAY_SOURCE_PATTERN_UNQUALIFIED": "Source pattern is unqualified; no hypothesis is established from it.",
+            "NATAL_PATHWAY_QUALIFICATION_METHOD_NOT_APPROVED": "Arrangement qualification methodology has not been approved.",
+            "NATAL_PATHWAY_OUTCOME_LINK_NOT_ASSESSED": "Same-pathway timing linkage is not established."
+          },
+          "b05Title": "B05 — Outcome candidate comparison",
+          "b05Boundary": "These B02 categories describe candidate career outcomes. Service, communication, writing, foreign and remote-work compatibility modes can occur in employment or independent work; the category does not prove salary, self-employment or ownership.",
+          "b05Employment": "Employment / service outcome category",
+          "b05Independent": "Independent / business activity outcome category"
+        },
         pathways: {
           title: 'Corporate & Independent Pathways',
           unavailable: 'B05 pathway comparison is unavailable because no canonical B02 outcome analysis is attached. No verdict is inferred from B04 profession families.',
@@ -4719,6 +4813,100 @@ export const resources = {
           unresolvedMechanisms: 'अनसुलझे तंत्र ID',
           mechanismTypes: 'तंत्र प्रकार',
           evidenceForAria: '{{domain}} {{family}} के लिए साक्ष्य'
+        },
+        natalPathways: {
+          "title": "जन्म कुंडली (D1) में कार्य-व्यवस्था के संकेत",
+          "boundary": "ये स्रोत-संबद्ध पारंपरिक परिकल्पनाएँ या कार्य-संदर्भ हैं, सत्यापित रोजगार व्यवस्था नहीं। जन्मगत कार्य-व्यवस्था की योग्यता का कोई अनुमोदित नियम नहीं है।",
+          "sourceCoverage": "जन्मगत स्रोतों की उपलब्धता",
+          "qualification": "कार्य-व्यवस्था की योग्यता",
+          "confidence": "विश्वास स्तर",
+          "notAssessed": "आकलन नहीं हुआ",
+          "coverage": {
+            "AVAILABLE": "स्रोत सूची उपलब्ध",
+            "PARTIAL": "आंशिक स्रोत सूची",
+            "UNAVAILABLE": "अनुपलब्ध"
+          },
+          "modes": {
+            "EMPLOYMENT_SERVICE": "नौकरी / सेवा की परिकल्पना",
+            "CORPORATE_EMPLOYMENT": "कॉर्पोरेट / वेतनभोगी नौकरी",
+            "INSTITUTIONAL_WORK": "संस्थागत कार्य वातावरण",
+            "INDEPENDENT_PRACTICE": "स्वतंत्र कार्य की परिकल्पना",
+            "CONSULTING": "परामर्श कार्य",
+            "PARTNERSHIP": "साझेदारी गतिविधि",
+            "BUSINESS_ACTIVITY": "व्यवसाय / उद्यम गतिविधि",
+            "BUSINESS_OWNERSHIP": "व्यवसाय स्वामित्व",
+            "HYBRID": "नौकरी और स्वतंत्र कार्य का मिश्रण"
+          },
+          "statuses": {
+            "HYPOTHESIS_IDENTIFIED": "अप्रमाणित परिकल्पना",
+            "CONTEXT_ONLY": "केवल संदर्भ",
+            "NOT_IDENTIFIED": "पहचान नहीं हुई",
+            "NOT_ASSESSED": "आकलन नहीं हुआ"
+          },
+          "reasons": {
+            "NATAL_INDICATOR_ONLY": "सीमित जन्मगत तंत्र का स्रोत जुड़ा है। इससे अनुबंध की व्यवस्था या उपयुक्तता सिद्ध नहीं होती।",
+            "WORK_CONTEXT_NOT_ARRANGEMENT": "साक्ष्य काम के प्रकार या वातावरण का है; यह विभिन्न कार्य-व्यवस्थाओं में हो सकता है।",
+            "NO_INDICATOR_IN_AVAILABLE_SOURCES": "उपलब्ध स्रोतों में मेल खाता संकेत नहीं मिला। यह प्रतिकूल साक्ष्य नहीं है।",
+            "NATAL_SOURCE_UNAVAILABLE": "प्रामाणिक जन्मगत स्रोत अनुपस्थित या अमान्य है।",
+            "NATAL_SOURCE_INCOMPLETE": "उपलब्ध स्रोत सूची अधूरी है।",
+            "SOURCE_LINKAGE_UNRESOLVED": "आवश्यक मूल स्रोत या पैटर्न योग्यता सत्यापित नहीं हो सकी।",
+            "METHODOLOGY_NOT_APPROVED": "इस श्रेणी को स्थापित करने की अनुमोदित कार्य-व्यवस्था पद्धति उपलब्ध नहीं है।"
+          },
+          "mechanisms": {
+            "SERVICE_EMPLOYMENT": "सेवा-संबंधी तंत्र",
+            "INSTITUTIONAL_WORK": "संस्थागत कार्य",
+            "INSTITUTIONAL_SERVICE": "संस्थागत सेवा",
+            "INSTITUTIONAL_BASE": "संस्थागत संदर्भ",
+            "SELF_DIRECTION": "स्व-निर्देशन",
+            "CONSULTING": "परामर्श",
+            "PARTNERSHIP": "साझेदारी",
+            "BUSINESS": "व्यावसायिक गतिविधि",
+            "ENTREPRENEURIAL_EFFORT": "उद्यम प्रयास"
+          },
+          "roles": {
+            "HYPOTHESIS_CONTEXT": "परिकल्पना का संदर्भ",
+            "WORK_CONTEXT_ONLY": "केवल कार्य संदर्भ"
+          },
+          "scopedHouses": "तंत्र के भाव {{houses}}",
+          "coexisting": "नौकरी / सेवा और स्वतंत्र या व्यवसाय गतिविधि की परिकल्पनाएँ साथ मौजूद हैं। इससे मिश्रित व्यवस्था या श्रेष्ठ मार्ग सिद्ध नहीं होता।",
+          "corroboration": "इन विशिष्ट जन्मगत कार्य-पथों का समय या परिणाम से मिलान नहीं हुआ है। B05 परिणाम तुलना का दायरा अलग है।",
+          "practical": "कौशल, अनुभव, पसंद, वित्तीय तैयारी, बाजार और वास्तविक अवसरों का आकलन नहीं हुआ है। किसी मार्ग की उपयुक्तता या श्रेष्ठता निर्धारित नहीं है।",
+          "otherModes_one": "{{count}} अन्य मार्ग की पहचान या आकलन नहीं हुआ; विस्तृत विश्लेषण देखें।",
+          "otherModes_other": "{{count}} अन्य मार्गों की पहचान या आकलन नहीं हुआ; विस्तृत विश्लेषण देखें।",
+          "evidenceTrace": "मूल स्रोत का विवरण",
+          "candidateId": "तंत्र उम्मीदवार पहचान",
+          "patternId": "पैटर्न पहचान",
+          "patternQualification": "स्रोत पैटर्न की योग्यता",
+          "patternStatuses": {
+            "QUALIFIED": "योग्य",
+            "UNQUALIFIED": "अयोग्य",
+            "INSUFFICIENT_DATA": "अपर्याप्त डेटा"
+          },
+          "patternHouses": "मूल पैटर्न के भाव",
+          "evidenceIds": "स्थापित करने वाले तंत्र साक्ष्य की पहचान",
+          "relationshipIds": "स्थापित संबंध की पहचान",
+          "classificationEvidenceIds": "संबंधित वर्गीकरण साक्ष्य",
+          "ruleIds": "संबंधित पैटर्न वर्गीकरण नियम",
+          "participants": "प्रतिभागी पहचान",
+          "diagnostics": "जन्मगत कार्य-पथ निदान और पद्धति सूचनाएँ",
+          "partialLinkage": "इस कार्य-पथ के कुछ स्रोतों का वैध संबंध स्थापित नहीं हुआ। जुड़े हुए संकेत बने रहेंगे; इस कार्य-पथ के स्रोत आंशिक हैं।",
+          "boundaryNotices": "पद्धति की सीमाएँ (सूचनात्मक)",
+          "sourceDiagnostics": "स्रोत निदान",
+          "diagnosticCopy": {
+            "NATAL_PATHWAY_FOUNDATION_UNAVAILABLE": "जन्मगत आधार उपलब्ध नहीं कराया गया।",
+            "NATAL_PATHWAY_FOUNDATION_INVALID": "जन्मगत आधार का अनुबंध मान्य नहीं है।",
+            "NATAL_PATHWAY_FOUNDATION_PARTIAL": "जन्मगत स्रोत सूची अधूरी है।",
+            "NATAL_PATHWAY_SOURCE_DUPLICATE_CONFLICT": "स्रोत पहचान अस्पष्ट है; प्रभावित रिकॉर्ड हटाए गए।",
+            "NATAL_PATHWAY_SOURCE_LINK_INVALID": "आवश्यक मूल स्रोत सत्यापित नहीं हो सका।",
+            "NATAL_PATHWAY_SOURCE_QUARANTINED": "स्रोत पैटर्न अलग रखा गया है।",
+            "NATAL_PATHWAY_SOURCE_PATTERN_UNQUALIFIED": "स्रोत पैटर्न अयोग्य है; इससे परिकल्पना स्थापित नहीं हुई।",
+            "NATAL_PATHWAY_QUALIFICATION_METHOD_NOT_APPROVED": "कार्य-व्यवस्था की योग्यता पद्धति अनुमोदित नहीं है।",
+            "NATAL_PATHWAY_OUTCOME_LINK_NOT_ASSESSED": "उसी कार्य-पथ के समय से संबंध स्थापित नहीं है।"
+          },
+          "b05Title": "B05 — परिणाम उम्मीदवार तुलना",
+          "b05Boundary": "B02 श्रेणियाँ संभावित करियर परिणामों का वर्णन करती हैं। सेवा, संचार, लेखन, विदेशी और दूरस्थ कार्य नौकरी या स्वतंत्र काम दोनों में हो सकते हैं; श्रेणी वेतन, स्व-रोजगार या स्वामित्व सिद्ध नहीं करती।",
+          "b05Employment": "नौकरी / सेवा परिणाम श्रेणी",
+          "b05Independent": "स्वतंत्र / व्यवसाय गतिविधि परिणाम श्रेणी"
         },
         pathways: {
           title: 'नौकरी और स्वतंत्र कार्य-पथ',

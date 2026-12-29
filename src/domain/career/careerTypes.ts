@@ -280,6 +280,8 @@ export interface CareerConclusionData {
   readonly careerEvents?: CareerEventsAnalysis;
   /** B02: Downstream outcome qualification; candidate windows and observed facts remain separate. */
   readonly careerOutcomeAnalysis?: CareerOutcomeAnalysis;
+  /** FIX-07: independent natal pathway discovery, not outcome timing or suitability. */
+  readonly careerNatalPathwayAssessment?: import('./careerPathway/careerNatalPathwayTypes').CareerNatalPathwayAssessment;
   /** B06: Event-specific taxonomy remains gated; only natal-linked generic windows are exposed. */
   readonly careerEventTimeline?: CareerEventTimelineAnalysis;
   /**

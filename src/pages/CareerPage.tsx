@@ -97,6 +97,7 @@ export const CareerPage: React.FC<CareerPageProps> = ({
     () => viewModel ? selectCareerExperienceViewModel({
       profession: viewModel.profession,
       pathwayPotential: viewModel.pathwayPotential,
+      natalPathways: viewModel.natalPathways,
       eventTimeline: viewModel.eventTimeline,
       eventTimelineDiagnostics: viewModel.eventTimelineDiagnostics,
       analyticalAxes: viewModel.analyticalAxes,
@@ -222,7 +223,7 @@ export const CareerPage: React.FC<CareerPageProps> = ({
             summary={viewModel.natalFoundationSummary}
           />
         )}
-        <CareerPathwayComparisonSection pathwayPotential={viewModel.pathwayPotential} displayMode="FINDINGS" />
+        <CareerPathwayComparisonSection pathwayPotential={viewModel.pathwayPotential} natalPathways={viewModel.natalPathways} displayMode="FINDINGS" />
         <section id="career-outcomes" tabIndex={-1} aria-label={t('ui.outcomes.title')} className="scroll-mt-6">
           {viewModel.outcomeQualification
             ? <CareerOutcomeQualificationSection outcomeQualification={viewModel.outcomeQualification} displayMode="FINDINGS" />
@@ -244,7 +245,7 @@ export const CareerPage: React.FC<CareerPageProps> = ({
         <section id="career-professions-technical" tabIndex={-1} aria-label={t('sections.professions')} className="scroll-mt-6">
           <CareerProfessionStatusSection profession={viewModel.profession} displayMode="TECHNICAL" />
         </section>
-        <CareerPathwayComparisonSection pathwayPotential={viewModel.pathwayPotential} displayMode="TECHNICAL" />
+        <CareerPathwayComparisonSection pathwayPotential={viewModel.pathwayPotential} natalPathways={viewModel.natalPathways} displayMode="TECHNICAL" />
         <section id="career-outcomes-technical" tabIndex={-1} aria-label={t('ui.outcomes.title')} className="scroll-mt-6">
           {viewModel.outcomeQualification
             ? <CareerOutcomeQualificationSection outcomeQualification={viewModel.outcomeQualification} displayMode="TECHNICAL" />
