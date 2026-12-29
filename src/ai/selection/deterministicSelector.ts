@@ -38,7 +38,18 @@ import {
  *   parent — the unit's total capacity cost (claims, evaluation slots,
  *   bytes) is verified before anything is admitted, and a rejected unit
  *   admits nothing (no orphaned dependencies). The pull-in itself performs
- *   no further pull-ins.
+ *   no further pull-ins. A dependency cycle wholly inside a proposed
+ *   admission unit (over REQUIRED / active-CONDITIONAL / UNKNOWN edges) is
+ *   rejected with CYCLIC_DEPENDENCY by default; a policy may opt out via
+ *   `dependencies.allowCyclicDependencies`.
+ * - The evaluation budget (`maxCandidates`) is dependency-aware to one
+ *   level, consistent with the no-transitive-closure policy: direct
+ *   REQUIRED / active-CONDITIONAL targets of evaluated mandatory seeds are
+ *   evaluated even when they fall outside the first `maxCandidates` slice,
+ *   and each extension is recorded with EVALUATION_BUDGET_EXCEEDED. Any
+ *   other admissible-but-unevaluated dependency target blocks its parent
+ *   with a CAPACITY omission and an EVALUATION_BUDGET_EXCEEDED diagnostic —
+ *   never a misleading DEPENDENCY_UNSATISFIED.
  * - UNKNOWN dependencies are never silently treated as satisfied; a
  *   CONDITIONAL dependency without a condition token has unresolved
  *   condition semantics and is treated as UNKNOWN, never silently OPTIONAL.
@@ -53,7 +64,10 @@ import {
  * - Duplicate candidateIds are rejected explicitly; nothing is merged.
  * - Outcome is COMPLETE | PARTIAL | INSUFFICIENT for graph-selection
  *   completeness only — never provider completeness. INSUFFICIENT is never
- *   downgraded to PARTIAL.
+ *   downgraded to PARTIAL. COMPLETE remains a selection-stage verdict:
+ *   DES-02C must map the output onto the catalog limits (24 claims /
+ *   80 choices / 12 KiB / 2048-byte statement / canonical-required
+ *   fail-closed), and COMPLETE must never bypass those checks.
  */
 
 interface AdmissibleEntry {
@@ -352,9 +366,45 @@ export function select(request: SelectionRequest): SelectionResult {
   // admissible candidates in deterministic policy order are evaluated for
   // admission. Candidates beyond the bound are omitted with CAPACITY and
   // cannot be pulled in as dependency members either.
+  //
+  // Dependency-aware extension (one level, no transitive closure): direct
+  // REQUIRED / active-CONDITIONAL targets of evaluated mandatory seeds are
+  // evaluated even when they fall outside the first `maxCandidates` slice,
+  // so an admissible dependency is never reported DEPENDENCY_UNSATISFIED
+  // merely because of budget position. Each extended member is recorded
+  // with EVALUATION_BUDGET_EXCEEDED.
   const evaluatedIds = new Set(
     mandatoryFirst.slice(0, capacity.maxCandidates).map((e) => e.candidate.candidateId),
   );
+  const budgetExtensionSeeds = new Map<string, Set<string>>();
+  for (const seed of seeds) {
+    if (!evaluatedIds.has(seed.candidateId)) continue;
+    for (const dep of seed.dependencies ?? []) {
+      if (dep.targetCandidateId === seed.candidateId) continue;
+      if (!isEffectivelyRequired(dep)) continue;
+      const target = admissibleById.get(dep.targetCandidateId);
+      if (target === undefined) continue;
+      const targetId = target.candidate.candidateId;
+      if (evaluatedIds.has(targetId)) continue;
+      evaluatedIds.add(targetId);
+      const seedIds = budgetExtensionSeeds.get(targetId) ?? new Set<string>();
+      seedIds.add(seed.candidateId);
+      budgetExtensionSeeds.set(targetId, seedIds);
+    }
+  }
+  for (const targetId of [...budgetExtensionSeeds.keys()].sort(compareStrings)) {
+    const seedIds = [...(budgetExtensionSeeds.get(targetId) ?? [])].sort(compareStrings);
+    diagnostics.push(
+      makeDiagnostic('EVALUATION_BUDGET_EXCEEDED', {
+        candidateId: targetId,
+        relatedCandidateIds: seedIds,
+        detail:
+          `Admissible REQUIRED dependency '${targetId}' of evaluated mandatory seed(s) ` +
+          `${seedIds.join(', ')} lies outside the first maxCandidates=${capacity.maxCandidates} ` +
+          `evaluation slice; it is evaluated via the dependency-aware budget extension.`,
+      }),
+    );
+  }
 
   const selfDependencyReported = new Set<string>();
   const reportSelfDependency = (candidate: SelectionCandidate) => {
@@ -435,6 +485,55 @@ export function select(request: SelectionRequest): SelectionResult {
     return true;
   };
 
+  /**
+   * Cycle detection over the proposed admission unit's non-OPTIONAL edges
+   * (REQUIRED, active-CONDITIONAL — which resolve to REQUIRED — and
+   * UNKNOWN, which impose the same availability constraint inside a unit).
+   * Self-dependencies are excluded: they are ignored for sufficiency.
+   * Edges to already-selected candidates cannot close a cycle — a selected
+   * member's own dependencies were satisfied when it was admitted — so
+   * only unit members are nodes. Returns the sorted member ids of one
+   * detected cycle, or null.
+   */
+  const findUnitCycle = (unitEntries: readonly AdmissibleEntry[]): string[] | null => {
+    const unitIds = new Set(unitEntries.map((e) => e.candidate.candidateId));
+    const adjacency = new Map<string, string[]>();
+    for (const e of unitEntries) {
+      const id = e.candidate.candidateId;
+      const targets = new Set<string>();
+      for (const dep of e.candidate.dependencies ?? []) {
+        if (dep.targetCandidateId === id) continue;
+        if (effectiveDependencyCategory(dep, policy) === 'OPTIONAL') continue;
+        if (unitIds.has(dep.targetCandidateId)) targets.add(dep.targetCandidateId);
+      }
+      adjacency.set(id, [...targets].sort(compareStrings));
+    }
+    const state = new Map<string, 'VISITING' | 'DONE'>();
+    const stack: string[] = [];
+    let cycle: string[] | null = null;
+    const visit = (id: string): void => {
+      if (cycle !== null) return;
+      state.set(id, 'VISITING');
+      stack.push(id);
+      for (const target of adjacency.get(id) ?? []) {
+        const s = state.get(target);
+        if (s === 'VISITING') {
+          cycle = [...new Set(stack.slice(stack.indexOf(target)))].sort(compareStrings);
+          return;
+        }
+        if (s === undefined) visit(target);
+        if (cycle !== null) return;
+      }
+      stack.pop();
+      state.set(id, 'DONE');
+    };
+    for (const id of [...unitIds].sort(compareStrings)) {
+      if (!state.has(id)) visit(id);
+      if (cycle !== null) break;
+    }
+    return cycle;
+  };
+
   for (const entry of mandatoryFirst) {
     const candidate = entry.candidate;
     if (!evaluatedIds.has(candidate.candidateId)) {
@@ -449,6 +548,7 @@ export function select(request: SelectionRequest): SelectionResult {
     // CONDITIONAL targets that are not yet selected as pull-in candidates
     // for this candidate's atomic admission unit.
     const missingRequired = new Map<string, SelectionDependencyKind>();
+    const budgetBlocked = new Map<string, SelectionDependencyKind>();
     let blockedReason: SelectionOmissionReason | null = null;
     let blockedDetail: string | undefined;
     const pullCandidates = new Map<string, { entry: AdmissibleEntry; kind: SelectionDependencyKind }>();
@@ -473,15 +573,19 @@ export function select(request: SelectionRequest): SelectionResult {
       }
       // REQUIRED (including active CONDITIONAL).
       const targetEntry = admissibleById.get(targetId);
-      if (
-        targetEntry !== undefined &&
-        status.get(targetId) === 'ADMISSIBLE' &&
-        evaluatedIds.has(targetId)
-      ) {
-        pullCandidates.set(targetId, {
-          entry: targetEntry,
-          kind: dep.dependencyKind ?? 'GENERIC',
-        });
+      if (targetEntry !== undefined && status.get(targetId) === 'ADMISSIBLE') {
+        if (evaluatedIds.has(targetId)) {
+          pullCandidates.set(targetId, {
+            entry: targetEntry,
+            kind: dep.dependencyKind ?? 'GENERIC',
+          });
+        } else if (!budgetBlocked.has(targetId)) {
+          // Admissible but outside the evaluation budget: a capacity
+          // failure (EVALUATION_BUDGET_EXCEEDED), never
+          // DEPENDENCY_UNSATISFIED — the target exists and is eligible,
+          // it simply was not evaluated for admission.
+          budgetBlocked.set(targetId, dep.dependencyKind ?? 'GENERIC');
+        }
         continue;
       }
       if (!missingRequired.has(targetId)) {
@@ -515,6 +619,33 @@ export function select(request: SelectionRequest): SelectionResult {
       }
     }
 
+    // Cycle rejection: a cyclic REQUIRED/UNKNOWN component wholly inside
+    // the proposed unit would let members satisfy each other through the
+    // fixpoint with no selected foundation. Rejected by default; a policy
+    // may permit cycles via dependencies.allowCyclicDependencies.
+    if (
+      blockedReason === null &&
+      pullCandidates.size > 0 &&
+      policy.dependencies.allowCyclicDependencies !== true
+    ) {
+      const cycle = findUnitCycle([entry, ...[...pullCandidates.values()].map((p) => p.entry)]);
+      if (cycle !== null) {
+        const detail =
+          `Admission unit for '${candidate.candidateId}' contains a cyclic dependency ` +
+          `among members [${cycle.join(', ')}]; cyclic REQUIRED/UNKNOWN components are ` +
+          `rejected by default (dependencies.allowCyclicDependencies opts out).`;
+        omitCandidate(candidate, 'CYCLIC_DEPENDENCY', detail);
+        diagnostics.push(
+          makeDiagnostic('CYCLIC_DEPENDENCY', {
+            candidateId: candidate.candidateId,
+            relatedCandidateIds: cycle,
+            detail,
+          }),
+        );
+        continue;
+      }
+    }
+
     if (blockedReason === null && missingRequired.size > 0) {
       blockedReason = 'DEPENDENCY_UNSATISFIED';
       const sortedMissing = [...missingRequired.entries()].sort(([a], [b]) => compareStrings(a, b));
@@ -522,19 +653,43 @@ export function select(request: SelectionRequest): SelectionResult {
         .map(([id, kind]) => `${id} [${kind}]`)
         .join(', ')}.`;
     }
+    const budgetBlockedIds = [...budgetBlocked.keys()].sort(compareStrings);
+    if (blockedReason === null && budgetBlockedIds.length > 0) {
+      // Admissible targets outside the evaluation budget are a capacity
+      // failure, never DEPENDENCY_UNSATISFIED.
+      blockedReason = 'CAPACITY';
+      blockedDetail =
+        `Required dependencies admissible but outside the selection evaluation budget ` +
+        `(maxCandidates=${capacity.maxCandidates}): ${budgetBlockedIds.join(', ')}. ` +
+        `They cannot be pulled into the admission unit.`;
+    }
     if (blockedReason !== null) {
+      const isBudgetBlock = blockedReason === 'CAPACITY';
       const related =
         blockedReason === 'DEPENDENCY_UNSATISFIED'
           ? [...missingRequired.keys()].sort(compareStrings)
-          : undefined;
+          : isBudgetBlock
+            ? budgetBlockedIds
+            : undefined;
       omitCandidate(candidate, blockedReason, blockedDetail);
       diagnostics.push(
-        makeDiagnostic(blockedReason, {
+        makeDiagnostic(isBudgetBlock ? 'EVALUATION_BUDGET_EXCEEDED' : blockedReason, {
           candidateId: candidate.candidateId,
-          ...(related ? { relatedCandidateIds: related } : {}),
+          ...(related !== undefined && related.length > 0 ? { relatedCandidateIds: related } : {}),
           detail: blockedDetail,
         }),
       );
+      if (!isBudgetBlock && budgetBlockedIds.length > 0) {
+        diagnostics.push(
+          makeDiagnostic('EVALUATION_BUDGET_EXCEEDED', {
+            candidateId: candidate.candidateId,
+            relatedCandidateIds: budgetBlockedIds,
+            detail:
+              `Required dependencies admissible but outside the selection evaluation budget ` +
+              `(maxCandidates=${capacity.maxCandidates}): ${budgetBlockedIds.join(', ')}.`,
+          }),
+        );
+      }
       continue;
     }
 

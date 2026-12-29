@@ -164,7 +164,15 @@ export interface SelectionCandidate {
  * `maxCandidates` bounds how many admissible candidates are evaluated for
  * admission, in deterministic policy order; candidates beyond the bound are
  * omitted with CAPACITY without being evaluated (and therefore cannot be
- * pulled in as dependency members either).
+ * pulled in as dependency members either). The bound is dependency-aware to
+ * one level, consistent with the no-transitive-closure policy: direct
+ * REQUIRED / active-CONDITIONAL targets of evaluated mandatory seeds are
+ * evaluated even when they fall outside the first `maxCandidates` slice,
+ * and each such extension is recorded with an EVALUATION_BUDGET_EXCEEDED
+ * diagnostic. Any other admissible-but-unevaluated dependency target
+ * blocks its parent with a CAPACITY omission and an
+ * EVALUATION_BUDGET_EXCEEDED diagnostic — never a misleading
+ * DEPENDENCY_UNSATISFIED.
  *
  * `byteBudget` is an optional serialized-size bound measured per selected
  * candidate via `measureBytes`; it defaults to DEFAULT_BYTE_BUDGET when
@@ -227,6 +235,16 @@ export interface SelectionDependencyPolicy {
   readonly closure: 'NONE';
   /** Condition tokens that make a CONDITIONAL dependency behave as REQUIRED. */
   readonly activeConditions: readonly string[];
+  /**
+   * Cycle policy for atomic admission units. Absent/false (default): a
+   * dependency cycle wholly inside a proposed admission unit — over
+   * REQUIRED, active-CONDITIONAL, and UNKNOWN edges — is rejected with a
+   * CYCLIC_DEPENDENCY omission and diagnostic, because cyclic members
+   * would otherwise satisfy each other with no selected foundation. Set
+   * true only as a documented opt-out for callers that can prove cyclic
+   * components are meaningful.
+   */
+  readonly allowCyclicDependencies?: boolean;
 }
 
 /** Per-task selection policy (DES-02A §5.2/§7). */
@@ -262,6 +280,7 @@ export type SelectionOmissionReason =
   | 'INELIGIBLE'
   | 'IRRELEVANT'
   | 'DEPENDENCY_UNSATISFIED'
+  | 'CYCLIC_DEPENDENCY'
   | 'CAPACITY'
   | 'DUPLICATE_CONFLICT'
   | 'UNKNOWN_DEPENDENCY';
@@ -284,9 +303,12 @@ export interface SelectionDiagnostic {
  *
  * - COMPLETE: every mandatory candidate and every declared REQUIRED /
  *   active-CONDITIONAL dependency was admitted, each as part of an atomic
- *   admission unit, within selection-stage capacity. COMPLETE says nothing
- *   about downstream catalog/provider fit (24 claims / 80 choices /
- *   12 KiB) — that mapping is a DES-02C concern.
+ *   admission unit, within selection-stage capacity. COMPLETE is a
+ *   selection-stage verdict ONLY: it says nothing about downstream
+ *   catalog/provider fit. DES-02C must still map the selection output onto
+ *   the catalog contract limits (24 selected claims / 80 choices /
+ *   12 KiB serialized catalog / 2048-byte statement / canonical-required
+ *   fail-closed), and COMPLETE must NEVER bypass those checks.
  * - PARTIAL: a valid package was selected, but optional eligible
  *   candidates were omitted; every omission carries a typed reason.
  * - INSUFFICIENT: mandatory content (the required canonical anchor,

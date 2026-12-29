@@ -788,3 +788,217 @@ describe('deterministicSelector — dependency contract (DES-02B)', () => {
     expect(diag?.detail).toContain('E_MISSING [GENERIC]');
   });
 });
+
+describe('deterministicSelector — dependency-aware evaluation budget (DES-02C)', () => {
+  it('evaluates a mandatory seed dependency outside maxCandidates via the one-level extension, with EVALUATION_BUDGET_EXCEEDED', () => {
+    // maxCandidates=1: the raw slice is [CANON]. DEP is a direct REQUIRED
+    // target of the evaluated mandatory seed CANON, so it is evaluated via
+    // the dependency-aware extension and pulled into CANON's unit — it is
+    // NOT reported DEPENDENCY_UNSATISFIED.
+    const result = select(request('CAREER_ANALYSIS', [
+      canonical('CANON', {
+        dependencies: [{ targetCandidateId: 'DEP', category: 'REQUIRED' }],
+      }),
+      finding('DEP', { strength: 'WEAK' }),
+      finding('F1'),
+      finding('F2'),
+    ], { capacity: { maxSelected: 10, maxCandidates: 1 } }));
+    expect(result.selectedIds).toEqual(['DEP', 'CANON']);
+    const diag = result.diagnostics.find(
+      (d) => d.code === 'EVALUATION_BUDGET_EXCEEDED' && d.candidateId === 'DEP',
+    );
+    expect(diag?.relatedCandidateIds).toEqual(['CANON']);
+    expect(
+      result.diagnostics.some((d) => d.code === 'DEPENDENCY_UNSATISFIED' && d.candidateId === 'CANON'),
+    ).toBe(false);
+    // F1/F2 are beyond the evaluation budget and are omitted with CAPACITY.
+    expect(result.outcome).toBe('PARTIAL');
+  });
+
+  it('reports EVALUATION_BUDGET_EXCEEDED (CAPACITY, not DEPENDENCY_UNSATISFIED) for a non-seed dependency outside the budget', () => {
+    // maxCandidates=2: slice = [CANON, P]. DEP is admissible but neither in
+    // the slice nor a direct REQUIRED target of an evaluated mandatory seed
+    // (P is not a seed), so P is blocked by the budget.
+    const result = select(request('CAREER_ANALYSIS', [
+      canonical('CANON'),
+      finding('P', {
+        strength: 'STRONG',
+        dependencies: [{ targetCandidateId: 'DEP', category: 'REQUIRED' }],
+      }),
+      finding('DEP', { strength: 'WEAK' }),
+      finding('F1'),
+    ], { capacity: { maxSelected: 10, maxCandidates: 2 } }));
+    expect(omissionFor(result, 'P')).toEqual([
+      expect.objectContaining({ reason: 'CAPACITY' }),
+    ]);
+    const diag = result.diagnostics.find(
+      (d) => d.code === 'EVALUATION_BUDGET_EXCEEDED' && d.candidateId === 'P',
+    );
+    expect(diag?.relatedCandidateIds).toEqual(['DEP']);
+    expect(
+      result.diagnostics.some((d) => d.code === 'DEPENDENCY_UNSATISFIED' && d.candidateId === 'P'),
+    ).toBe(false);
+    expect(result.outcome).toBe('PARTIAL');
+  });
+});
+
+describe('deterministicSelector — admission-unit cycle detection', () => {
+  const cyclicCouple = (): SelectionCandidate[] => [
+    canonical('CANON'),
+    finding('PARENT', {
+      strength: 'STRONG',
+      dependencies: [
+        { targetCandidateId: 'A', category: 'REQUIRED' },
+        { targetCandidateId: 'B', category: 'REQUIRED' },
+      ],
+    }),
+    finding('A', {
+      strength: 'WEAK',
+      dependencies: [{ targetCandidateId: 'B', category: 'REQUIRED' }],
+    }),
+    finding('B', {
+      strength: 'WEAK',
+      dependencies: [{ targetCandidateId: 'A', category: 'REQUIRED' }],
+    }),
+  ];
+
+  it('rejects a two-node REQUIRED cycle (A↔B) wholly inside a proposed unit', () => {
+    const result = select(request('CAREER_ANALYSIS', cyclicCouple()));
+    expect(result.selectedIds).toEqual(['CANON']);
+    expect(omissionFor(result, 'PARENT')).toEqual([
+      expect.objectContaining({ reason: 'CYCLIC_DEPENDENCY' }),
+    ]);
+    const diag = result.diagnostics.find(
+      (d) => d.code === 'CYCLIC_DEPENDENCY' && d.candidateId === 'PARENT',
+    );
+    expect(diag?.relatedCandidateIds).toEqual(['A', 'B']);
+    expect(result.outcome).toBe('PARTIAL');
+  });
+
+  it('rejects a three-node REQUIRED cycle (A→B→C→A) wholly inside a proposed unit', () => {
+    const result = select(request('CAREER_ANALYSIS', [
+      canonical('CANON'),
+      finding('PARENT', {
+        strength: 'STRONG',
+        dependencies: [
+          { targetCandidateId: 'A', category: 'REQUIRED' },
+          { targetCandidateId: 'B', category: 'REQUIRED' },
+          { targetCandidateId: 'C', category: 'REQUIRED' },
+        ],
+      }),
+      finding('A', { strength: 'WEAK', dependencies: [{ targetCandidateId: 'B', category: 'REQUIRED' }] }),
+      finding('B', { strength: 'WEAK', dependencies: [{ targetCandidateId: 'C', category: 'REQUIRED' }] }),
+      finding('C', { strength: 'WEAK', dependencies: [{ targetCandidateId: 'A', category: 'REQUIRED' }] }),
+    ]));
+    expect(result.selectedIds).toEqual(['CANON']);
+    expect(omissionFor(result, 'PARENT')).toEqual([
+      expect.objectContaining({ reason: 'CYCLIC_DEPENDENCY' }),
+    ]);
+    const diag = result.diagnostics.find(
+      (d) => d.code === 'CYCLIC_DEPENDENCY' && d.candidateId === 'PARENT',
+    );
+    expect(diag?.relatedCandidateIds).toEqual(['A', 'B', 'C']);
+    expect(result.outcome).toBe('PARTIAL');
+  });
+
+  it('permits a cyclic unit only when the policy explicitly allows it', () => {
+    const allowCycles = {
+      ...getSelectionPolicy('CAREER_ANALYSIS'),
+      dependencies: {
+        closure: 'NONE' as const,
+        activeConditions: [] as readonly string[],
+        allowCyclicDependencies: true,
+      },
+    };
+    const permitted = select(request('CAREER_ANALYSIS', cyclicCouple(), { policy: allowCycles }));
+    expect(permitted.selectedIds).toEqual(['CANON', 'A', 'B', 'PARENT']);
+    expect(permitted.diagnostics.some((d) => d.code === 'CYCLIC_DEPENDENCY')).toBe(false);
+    expect(permitted.outcome).toBe('COMPLETE');
+
+    const defaulted = select(request('CAREER_ANALYSIS', cyclicCouple()));
+    expect(defaulted.diagnostics.some((d) => d.code === 'CYCLIC_DEPENDENCY')).toBe(true);
+    expect(defaulted.selectedIds).toEqual(['CANON']);
+  });
+});
+
+describe('deterministicSelector — dependency slot accounting invariants', () => {
+  it('counts a dependency shared by two parents exactly once', () => {
+    const result = select(request('CAREER_ANALYSIS', [
+      canonical('CANON'),
+      finding('P1', {
+        strength: 'STRONG',
+        dependencies: [{ targetCandidateId: 'DEP', category: 'REQUIRED' }],
+      }),
+      finding('P2', {
+        strength: 'STRONG',
+        dependencies: [{ targetCandidateId: 'DEP', category: 'REQUIRED' }],
+      }),
+      finding('DEP', { strength: 'WEAK' }),
+    ], { capacity: { maxSelected: 4, maxCandidates: 80 } }));
+    // CANON + DEP + P1 + P2 = exactly 4 slots; DEP is pulled once by P1 and
+    // already selected when P2 is evaluated.
+    expect(result.selectedIds).toEqual(['CANON', 'DEP', 'P1', 'P2']);
+    expect(result.selectedIds.filter((id) => id === 'DEP')).toHaveLength(1);
+    expect(result.outcome).toBe('COMPLETE');
+    expect(result.omissions).toEqual([]);
+  });
+
+  it('consumes no extra slot when the dependency was already selected before the parent turn', () => {
+    const result = select(request('CAREER_ANALYSIS', [
+      canonical('CANON'),
+      finding('DEP', { strength: 'STRONG' }),
+      finding('PARENT', {
+        strength: 'WEAK',
+        dependencies: [{ targetCandidateId: 'DEP', category: 'REQUIRED' }],
+      }),
+    ], { capacity: { maxSelected: 3, maxCandidates: 80 } }));
+    // DEP ranks before PARENT and is selected on its own turn; PARENT's
+    // unit is {PARENT} alone, so 3 slots suffice exactly.
+    expect(result.selectedIds).toEqual(['CANON', 'DEP', 'PARENT']);
+    expect(result.outcome).toBe('COMPLETE');
+    expect(result.omissions).toEqual([]);
+  });
+
+  it('leaves no unit member SELECTED when the atomic unit is rejected for capacity', () => {
+    const result = select(request('CAREER_ANALYSIS', [
+      canonical('CANON'),
+      finding('PARENT', {
+        mandatory: true,
+        strength: 'STRONG',
+        dependencies: [{ targetCandidateId: 'DEP', category: 'REQUIRED' }],
+      }),
+      finding('DEP', { strength: 'WEAK' }),
+    ], { capacity: { maxSelected: 1, maxCandidates: 80 } }));
+    // CANON fills the only slot; the {DEP, PARENT} unit cannot fit and is
+    // rejected atomically. DEP cannot fit on its own turn either, so no
+    // unit member is left SELECTED.
+    expect(result.outcome).toBe('INSUFFICIENT');
+    expect(result.selectedIds).toEqual(['CANON']);
+    expect(omissionFor(result, 'PARENT')).toEqual([
+      expect.objectContaining({ reason: 'CAPACITY' }),
+    ]);
+    expect(omissionFor(result, 'DEP')).toEqual([
+      expect.objectContaining({ reason: 'CAPACITY' }),
+    ]);
+  });
+
+  it('reports INSUFFICIENT when a mandatory candidate is omitted after its dependency was independently selected', () => {
+    const result = select(request('CAREER_ANALYSIS', [
+      canonical('CANON'),
+      finding('DEP', { strength: 'STRONG' }),
+      finding('MAND', {
+        mandatory: true,
+        strength: 'WEAK',
+        dependencies: [{ targetCandidateId: 'DEP', category: 'REQUIRED' }],
+      }),
+    ], { capacity: { maxSelected: 2, maxCandidates: 80 } }));
+    // DEP is selected independently before MAND's turn; MAND's dependency
+    // is satisfied but the mandatory candidate itself does not fit, so the
+    // outcome is INSUFFICIENT — never a successful package.
+    expect(result.selectedIds).toEqual(['CANON', 'DEP']);
+    expect(omissionFor(result, 'MAND')).toEqual([
+      expect.objectContaining({ reason: 'CAPACITY' }),
+    ]);
+    expect(result.outcome).toBe('INSUFFICIENT');
+  });
+});
