@@ -9,6 +9,8 @@ import { buildProductAiContext } from '../../src/ai/context/aiContextFactory';
 import * as explanationContextModule from '../../src/ai/context/buildExplanationContext';
 import * as contextFactoryModule from '../../src/ai/context/aiContextFactory';
 import * as selectionModule from '../../src/ai/selection/buildSelectedExplanationContext';
+import { getSelectionPolicy } from '../../src/ai/selection/selectionPolicy';
+import { syntheticAiContext } from './helpers/syntheticAiContext';
 import * as catalogModule from '../src/ai/claimCatalog';
 import type { ExplanationContext } from '../../src/ai/types/explanationContextTypes';
 import { APPLICATION_CONSENT_VERSION, OLLAMA_APPLICATION_CONSENT_VERSION } from '../../src/ai/application/applicationContract';
@@ -115,11 +117,15 @@ describe('AI-05F trusted chart -> real adapter -> AI-02 renderer (mock OpenAI)',
   it('rejects dropped canonical before provider dispatch, and marks noncanonical omissions partial',async()=>{
     const dropped=setup(), partial=setup();
     const spy=vi.spyOn(selectionModule,'buildSelectedExplanationContext');
-    const ready = (explanationContext: ExplanationContext) => ({
+    const ready = (explanationContext: ExplanationContext): ReturnType<typeof selectionModule.buildSelectedExplanationContext> => ({
       outcome: 'READY', explanationContext,
-      selection: { outcome: 'COMPLETE', selectedIds: [], omissions: [], diagnostics: [] },
+      selection: {
+        outcome: 'COMPLETE',
+        policyVersion: getSelectionPolicy('CAREER_ANALYSIS').policyVersion,
+        selectedIds: [], omissions: [], diagnostics: [],
+      },
       adapterDiagnostics: [],
-    }) as ReturnType<typeof selectionModule.buildSelectedExplanationContext>;
+    });
     try {
       spy.mockReturnValueOnce(ready(canonicalGraph('x'.repeat(2049))));
       expect(await dropped.service.execute(principal,dropped.input)).toEqual({ok:false,reason:'REJECTED'});
@@ -154,9 +160,7 @@ describe('AI-05F trusted chart -> real adapter -> AI-02 renderer (mock OpenAI)',
     const provider = createOpenAiResponses('test', 10000, s.fetcher);
     const providerSelect = vi.spyOn(provider, 'select');
     const service = createRealExplanationService(s.trusted, s.governance, provider);
-    const producer = vi.spyOn(contextFactoryModule, 'buildProductAiContext').mockReturnValue({
-      evidence: [], domainInterpretations: [], lifeThemes: [], dasha: {},
-    } as ReturnType<typeof contextFactoryModule.buildProductAiContext>);
+    const producer = vi.spyOn(contextFactoryModule, 'buildProductAiContext').mockReturnValue(syntheticAiContext());
     const catalog = vi.spyOn(catalogModule, 'buildClaimCatalog');
     try {
       expect(await service.execute(principal, s.input)).toEqual({ ok: false, reason: 'REJECTED' });
