@@ -2,6 +2,7 @@ import type { AiEvidencePriority, AiEvidenceStrength } from '../types/aiContextT
 import type {
   SelectionCandidate,
   SelectionDiagnostic,
+  SelectionDiagnosticCode,
   SelectionOmission,
   SelectionOmissionReason,
   SelectionPolicy,
@@ -30,7 +31,7 @@ export function makeOmission(
 }
 
 export function makeDiagnostic(
-  code: string,
+  code: SelectionDiagnosticCode,
   init?: {
     readonly candidateId?: string;
     readonly relatedCandidateIds?: readonly string[];
