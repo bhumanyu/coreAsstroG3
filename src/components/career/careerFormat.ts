@@ -23,6 +23,7 @@ import i18n from '../../i18n/i18n';
 export function formatStrength(strength?: PromiseStrength | string): string {
   const key = strength?.trim().toUpperCase();
   if (!key || key === 'UNAVAILABLE') return i18n.t('enums:promiseStrength.UNAVAILABLE');
+  if (key === 'STRONGLY_SUPPORTED') return i18n.t('enums:conclusionStatus.STRONGLY_SUPPORTED');
   if (key === 'VERY_STRONG') return i18n.t('enums:promiseStrength.VERY_STRONG');
   if (key === 'STRONG') return i18n.t('enums:promiseStrength.STRONG');
   if (key === 'MODERATE') return i18n.t('enums:promiseStrength.MODERATE');
@@ -148,7 +149,9 @@ export function formatCurrentActivation(value?: string): string {
     case 'PARTIALLY_ACTIVE': return i18n.t('enums:currentActivation.PARTIALLY_ACTIVE');
     case 'INACTIVE': return i18n.t('enums:currentActivation.INACTIVE');
     case 'LOW': return i18n.t('enums:currentActivation.LOW');
-    case 'INSUFFICIENT_DATA': return i18n.t('enums:careerAxisStatus.INSUFFICIENT');
+    case 'STRONG': return i18n.t('enums:promiseStrength.STRONG');
+    case 'MODERATE': return i18n.t('enums:promiseStrength.MODERATE');
+    case 'INSUFFICIENT_DATA': return i18n.t('enums:currentActivation.INSUFFICIENT_DATA');
     case 'UNKNOWN': return i18n.t('enums:transitEffect.UNKNOWN');
     case 'UNAVAILABLE':
     case undefined:

@@ -168,7 +168,7 @@ export function formatEvidenceFamily(family: string): string {
 }
 
 export function formatConfidence(confidence: EvidenceConfidence | string | undefined): string {
-  const prefix = i18n.t('fullNatal:themeInterpretation.evidenceConfidencePrefix');
+  const prefix = i18n.t('common:evidenceConfidence');
   switch (confidence) {
     case 'HIGH': return `${prefix} ${i18n.t('enums:productConfidence.HIGH')}`;
     case 'MEDIUM': return `${prefix} ${i18n.t('enums:productConfidence.MEDIUM')}`;

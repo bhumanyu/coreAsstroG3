@@ -12,6 +12,7 @@ export const resources = {
       close: 'Close',
       loading: 'Loading...',
       notAvailable: 'Not available',
+      evidenceConfidence: 'Evidence Confidence:',
       retry: 'Retry',
       back: 'Back',
       next: 'Next',
@@ -2849,6 +2850,7 @@ export const resources = {
         PARTIALLY_ACTIVE: 'Partially active',
         INACTIVE: 'Inactive',
         LOW: 'Low',
+        INSUFFICIENT_DATA: 'Insufficient data',
         UNAVAILABLE: 'Unavailable'
       },
       yogaConfirmation: {
@@ -3858,6 +3860,7 @@ export const resources = {
       close: 'बंद करें',
       loading: 'लोड हो रहा है...',
       notAvailable: 'उपलब्ध नहीं',
+      evidenceConfidence: 'साक्ष्य विश्वास:',
       retry: 'पुनः प्रयास करें',
       back: 'वापस',
       next: 'आगे',
@@ -6694,6 +6697,7 @@ export const resources = {
         PARTIALLY_ACTIVE: 'आंशिक रूप से सक्रिय',
         INACTIVE: 'निष्क्रिय',
         LOW: 'कम',
+        INSUFFICIENT_DATA: 'अपर्याप्त डेटा',
         UNAVAILABLE: 'उपलब्ध नहीं'
       },
       yogaConfirmation: {

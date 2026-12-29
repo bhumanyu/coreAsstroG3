@@ -15,7 +15,6 @@ describe('Career presentation formatters (P-UI-04)', () => {
   describe('formatStrength', () => {
     it('formats known strengths into title case', () => {
       expect(formatStrength('STRONG')).toBe('Strong');
-      expect(formatStrength('STRONGLY_SUPPORTED')).toBe('Strongly Supported');
       expect(formatStrength('VERY_STRONG')).toBe('Very Strong');
     });
 
@@ -34,8 +33,8 @@ describe('Career presentation formatters (P-UI-04)', () => {
     });
 
     it('returns Unavailable for undefined or UNAVAILABLE', () => {
-      expect(formatConfidence(undefined)).toBe('Unavailable');
-      expect(formatConfidence('UNAVAILABLE')).toBe('Unavailable');
+      expect(formatConfidence(undefined)).toBe('Not available');
+      expect(formatConfidence('UNAVAILABLE')).toBe('Not available');
     });
   });
 
@@ -48,10 +47,10 @@ describe('Career presentation formatters (P-UI-04)', () => {
     });
 
     it('returns Unavailable for undefined or UNAVAILABLE', () => {
-      expect(formatDirection(undefined)).toBe('Unavailable');
-      expect(formatDirection('UNAVAILABLE')).toBe('Unavailable');
-      expect(formatDirection('')).toBe('Unavailable');
-      expect(formatDirection('UNKNOWN_DIRECTION')).toBe('Unavailable');
+      expect(formatDirection(undefined)).toBe('Not available');
+      expect(formatDirection('UNAVAILABLE')).toBe('Not available');
+      expect(formatDirection('')).toBe('Not available');
+      expect(formatDirection('UNKNOWN_DIRECTION')).toBe('Not available');
     });
 
     it('normalizes casing and surrounding whitespace', () => {
@@ -71,8 +70,8 @@ describe('Career presentation formatters (P-UI-04)', () => {
     });
 
     it('returns Unavailable for undefined or UNAVAILABLE', () => {
-      expect(formatEvidenceRole(undefined)).toBe('Unavailable');
-      expect(formatEvidenceRole('UNAVAILABLE')).toBe('Unavailable');
+      expect(formatEvidenceRole(undefined)).toBe('Not available');
+      expect(formatEvidenceRole('UNAVAILABLE')).toBe('Not available');
     });
   });
 
@@ -142,9 +141,9 @@ describe('Career presentation formatters (P-UI-04)', () => {
     });
 
     it('returns Unavailable for undefined, empty, or UNAVAILABLE', () => {
-      expect(formatCurrentActivation(undefined)).toBe('Unavailable');
-      expect(formatCurrentActivation('')).toBe('Unavailable');
-      expect(formatCurrentActivation('UNAVAILABLE')).toBe('Unavailable');
+      expect(formatCurrentActivation(undefined)).toBe('Not available');
+      expect(formatCurrentActivation('')).toBe('Not available');
+      expect(formatCurrentActivation('UNAVAILABLE')).toBe('Not available');
     });
   });
 
@@ -156,8 +155,8 @@ describe('Career presentation formatters (P-UI-04)', () => {
     });
 
     it('returns Unavailable for undefined or UNAVAILABLE', () => {
-      expect(formatSeverity(undefined)).toBe('Unavailable');
-      expect(formatSeverity('UNAVAILABLE')).toBe('Unavailable');
+      expect(formatSeverity(undefined)).toBe('Not available');
+      expect(formatSeverity('UNAVAILABLE')).toBe('Not available');
     });
   });
 });

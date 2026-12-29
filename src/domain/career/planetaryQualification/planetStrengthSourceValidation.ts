@@ -90,13 +90,15 @@ export function validatePlanetaryContext(planet: Planet, horoscope: Horoscope, t
     unique(rows.map(row => JSON.stringify([row.sourcePlanet, row.targetPlanet, row.aspectType]))) &&
     unique(rows.flatMap(row => row.occurrenceId === undefined ? [] : [row.occurrenceId])) &&
     rows.every(row => rows.every(other => other.sourcePlanet !== row.sourcePlanet || other.sourceNature === row.sourceNature));
-  const subject = resolveCanonicalPlanetPosition(horoscope.planetFacts?.[planet]);
+  const subjectFact = Object.values(horoscope.planetFacts ?? {}).find(fact => fact?.planet === planet);
+  const subject = resolveCanonicalPlanetPosition(subjectFact);
   const coLocated = Array.from(env.coLocatedPlanets);
   const coLocationValid = coLocated.every(row => {
     if (!row || !isPlanet(row.planet) || row.planet === planet) return false;
-    const fact = horoscope.planetFacts?.[row.planet];
+    const fact = Object.values(horoscope.planetFacts ?? {}).find(candidate => candidate?.planet === row.planet);
     const source = resolveCanonicalPlanetPosition(fact);
-    return fact?.planet === row.planet && (!fact.position || !source.houseMismatch) && (!horoscope.planetFacts?.[planet]?.position || !subject.houseMismatch) &&
+    if (!fact) return false;
+    return fact?.planet === row.planet && (!fact.position || !source.houseMismatch) && (!subjectFact?.position || !subject.houseMismatch) &&
       (!fact.sign || !fact.position?.sign || fact.sign === fact.position.sign) &&
       row.house === source.house && row.house === subject.house && row.sign === source.sign && row.sign === subject.sign &&
       row.house !== undefined && row.sign !== undefined;

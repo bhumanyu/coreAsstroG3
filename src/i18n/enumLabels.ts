@@ -175,8 +175,9 @@ export const ENUM_LABEL_KEYS = {
     PARTIALLY_ACTIVE: 'currentActivation.PARTIALLY_ACTIVE',
     INACTIVE: 'currentActivation.INACTIVE',
     LOW: 'currentActivation.LOW',
+    INSUFFICIENT_DATA: 'currentActivation.INSUFFICIENT_DATA',
     UNAVAILABLE: 'currentActivation.UNAVAILABLE'
-  } satisfies Record<'ACTIVE' | 'PARTIALLY_ACTIVE' | 'INACTIVE' | 'LOW' | 'UNAVAILABLE', string>,
+  } satisfies Record<'ACTIVE' | 'PARTIALLY_ACTIVE' | 'INACTIVE' | 'LOW' | 'INSUFFICIENT_DATA' | 'UNAVAILABLE', string>,
   yogaConfirmation: {
     CONFIRMS: 'yogaConfirmation.CONFIRMS',
     ABSENT: 'yogaConfirmation.ABSENT',
