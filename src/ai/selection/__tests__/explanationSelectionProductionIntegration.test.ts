@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AiContext, AiEvidence } from '../../types/aiContextTypes';
 import type { AiTask } from '../../types/aiRequestTypes';
-import { adaptExplanationSelectionInput } from '../explanationSelectionAdapter';
+import { adaptExplanationSelectionInput, relationshipCandidateId } from '../explanationSelectionAdapter';
 import { select } from '../deterministicSelector';
 import { materializeExplanationContext } from '../explanationSelectionMaterializer';
 import { buildSelectedExplanationContext } from '../buildSelectedExplanationContext';
@@ -35,6 +35,46 @@ function pipeline(context: AiContext, task: AiTask) {
 }
 
 describe('DES-02C2 production graph/catalog integration (synthetic only)', () => {
+  it('encodes each relationship endpoint independently, including empty and adversarial components', () => {
+    const pairs: readonly (readonly [string, string])[] = [
+      ['A:B', 'C'], ['A', 'B:C'], ['A%3AB', 'C'],
+      ['A B', 'C'], ['A', 'B C'], ['', 'A:B'], ['A:', 'B'],
+      ['A', ''], ['', 'A'], ['', ''],
+    ];
+    const ids = pairs.map(([evidenceId, targetId]) => relationshipCandidateId(evidenceId, targetId));
+    expect(new Set(ids).size).toBe(pairs.length);
+    for (const [i, [evidenceId, targetId]] of pairs.entries()) {
+      expect(ids[i]).toBe(
+        'relationship:' + encodeURIComponent(evidenceId) + ':' + encodeURIComponent(targetId),
+      );
+    }
+    expect(ids[0]).not.toBe(ids[1]);
+    expect(ids[0]).not.toBe(ids[2]);
+  });
+
+  it('rejects a relationship candidate with a legacy unencoded ID even when its endpoints are valid', () => {
+    const context = producer([item('A:B', { effect: 'SUPPORT' })]);
+    const adapted = adaptExplanationSelectionInput({ task: 'CAREER_ANALYSIS', context });
+    const original = adapted.candidates.find(c => c.kind === 'RELATIONSHIP');
+    expect(original).toBeDefined();
+    if (!original) return;
+    const malformed = {
+      ...original,
+      candidateId: 'relationship:A:B:finding:assessment:CAREER:domain',
+    };
+    const candidates = adapted.candidates.map(c => c === original ? malformed : c);
+    const selectedIds = candidates.map(c => c.candidateId);
+    expect(() => materializeExplanationContext({
+      task: 'CAREER_ANALYSIS', context,
+      adapted: { ...adapted, candidates },
+      selection: {
+        outcome: 'COMPLETE', policyVersion: 'synthetic',
+        selectedIds, omissions: [], diagnostics: [],
+      } as unknown as ReturnType<typeof select>,
+      ...versions,
+    })).toThrow(/missing producer source/);
+  });
+
   it('materializes actual evidence→assessment relationship and rule closure', () => {
     const { graph, catalog } = pipeline(producer([
       item('PROD-1', { ruleId: 'R:CAREER' }),
