@@ -14,7 +14,6 @@ const fixture=JSON.stringify({task:'CAREER_ANALYSIS',choices:[{id:'c1',kind:'CAN
 describe('Ollama local-only development adapter',()=>{
   it.each([
     ['connection failure after dispatch', async()=>{ throw new Error('connection failed'); }],
-    ['HTTP error', async()=>new Response('{}',{status:503,headers:{'Content-Type':'application/json'}})],
     ['JSON parse failure', async()=>new Response('{',{status:200,headers:{'Content-Type':'application/json'}})],
     ['body-read failure', async()=>new Response(new ReadableStream({
       start(controller){controller.error(new Error('body failed'));},
@@ -29,6 +28,21 @@ describe('Ollama local-only development adapter',()=>{
     expect(beforeDispatch).toHaveBeenCalledTimes(1);
     expect(fetcherSpy).toHaveBeenCalledTimes(1);
     expect(beforeDispatch.mock.invocationCallOrder[0]).toBeLessThan(fetcherSpy.mock.invocationCallOrder[0]);
+  });
+  it.each([
+    [400,false],
+    [404,false],
+    [429,true],
+    [500,true],
+    [503,true],
+  ])('classifies HTTP %i as uncertain=%s',async(status,uncertain)=>{
+    const beforeDispatch=vi.fn(async()=>{});
+    const fetcher=vi.fn(async()=>new Response('{}',{status,headers:{'Content-Type':'application/json'}}));
+    const p=createOllamaDevelopmentProvider(model,5000,fetcher as unknown as typeof fetch);
+    const error=await p.select(fixture,beforeDispatch,new AbortController().signal).catch((value:unknown)=>value);
+    expect(error).toBeInstanceOf(ProviderFailure);
+    expect((error as ProviderFailure).uncertain).toBe(uncertain);
+    expect(beforeDispatch).toHaveBeenCalledTimes(1);
   });
   it('marks provider timeout as uncertain after dispatch',async()=>{
     const beforeDispatch=vi.fn(async()=>{});

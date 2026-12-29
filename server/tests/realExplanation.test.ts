@@ -163,7 +163,7 @@ describe('AI-05F trusted chart -> real adapter -> AI-02 renderer (mock OpenAI)',
     expect(await s.service.execute(principal,{...s.input,question:'override'})).toEqual({ok:false,reason:'INVALID_REQUEST'});
     expect(s.fetcher).not.toHaveBeenCalled();
   });
-  function ollamaSetup() {
+  function ollamaSetup(httpStatus?:number) {
     const requestId=randomUUID(), input={requestId,analysisId:chart.snapshot.metadata.analysisId,revisionId:chart.snapshot.metadata.revisionId,
       snapshotHash:chart.hash,task:'CAREER_ANALYSIS',consentVersion:OLLAMA_APPLICATION_CONSENT_VERSION};
     const trusted={loadAuthorized:vi.fn(async()=>chart),recheckAuthorization:vi.fn(async()=>true)};
@@ -174,6 +174,7 @@ describe('AI-05F trusted chart -> real adapter -> AI-02 renderer (mock OpenAI)',
       const body=JSON.parse(String(init?.body));
       const choices=JSON.parse(body.messages[1].content).choices as {id:string;kind:string}[];
       const canonical=choices.find(c=>c.kind==='CANONICAL')??choices[0];
+      if(httpStatus!==undefined) return new Response('error',{status:httpStatus,headers:{'Content-Type':'application/json'}});
       return json({model:'qwen2.5:3b',done:true,message:{role:'assistant',
         content:JSON.stringify({schemaVersion:'AI-02-v1',claims:[{kind:canonical.kind,claimId:'untrusted-claim-id',targetId:canonical.id}]})},
         prompt_eval_count:100,eval_count:20});
@@ -209,6 +210,15 @@ describe('AI-05F trusted chart -> real adapter -> AI-02 renderer (mock OpenAI)',
     expect(result.ok).toBe(true);
     if(result.ok) expect(result.result.providerId).toBe('ollama-dev');
     expect(s.governance.finish).toHaveBeenCalledWith(expect.anything(),'SUCCEEDED',0,expect.anything());
+  });
+  it.each([
+    [503,true],
+    [400,false],
+  ])('settles Ollama HTTP %i with holdUntilExpiry=%s',async(status,holdUntilExpiry)=>{
+    const s=ollamaSetup(status);
+    expect(await s.service.execute(principal,s.input)).toEqual({ok:false,reason:'FAILED'});
+    expect(s.governance.finish).toHaveBeenCalledWith(expect.anything(),'FAILED',undefined,
+      expect.objectContaining({holdUntilExpiry}));
   });
   it('does not label a cost-only overrun as a provider contract violation',async()=>{
     const s=setup();

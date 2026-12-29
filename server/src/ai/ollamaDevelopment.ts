@@ -33,7 +33,13 @@ export function createOllamaDevelopmentProvider(model:'qwen2.5:3b',timeoutMs:num
         response=await fetcher(LOCAL_CHAT_URL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
           body,signal,redirect:'error',credentials:'omit',cache:'no-store'});
       } catch { throw new ProviderFailure(true); }
-      if(!response.ok||!/^application\/json\b/i.test(response.headers.get('content-type')??'')) {
+      if(!response.ok) {
+        void response.body?.cancel().catch(()=>undefined);
+        // 4xx requests were rejected deterministically; 429/5xx leave execution state unknown.
+        const deterministicClientRejection=response.status>=400&&response.status<500&&response.status!==429;
+        throw new ProviderFailure(!deterministicClientRejection);
+      }
+      if(!/^application\/json\b/i.test(response.headers.get('content-type')??'')) {
         void response.body?.cancel().catch(()=>undefined);
         throw new ProviderFailure(true);
       }
