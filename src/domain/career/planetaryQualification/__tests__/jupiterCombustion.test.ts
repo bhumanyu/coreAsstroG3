@@ -3,7 +3,7 @@ import { Planet, type Horoscope } from '../../../../types';
 import { calculateCombustion } from '../../../../engine/astroEngine';
 import { qualifyPlanetStrength } from '../planetStrengthQualification';
 
-const motion = { retrograde: false, stationary: false };
+const motion = { retrograde: false, stationary: false, speed: 1 };
 const qualify = (state: unknown) => qualifyPlanetStrength({ planet: Planet.JUPITER,
   horoscope: { planetFacts: { JUPITER: { planet: Planet.JUPITER, state } } } as unknown as Horoscope });
 
