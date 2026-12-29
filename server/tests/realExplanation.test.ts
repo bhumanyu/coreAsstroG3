@@ -206,34 +206,83 @@ describe('AI-05F trusted chart -> real adapter -> AI-02 renderer (mock OpenAI)',
       providerSelect.mockRestore();
     }
   });
-  it('emits only allowlisted selection telemetry, never raw identifiers or evidence', async () => {
-    const s = setup();
+  // Privacy scope: ONLY explanation_selection_completed. The separate
+  // ollama_catalog_ready observability event retains its own requestId contract.
+  const selectionCodes = new Set([
+    'DUPLICATE_CANDIDATE_ID', 'CANONICAL_NOT_DEFINED_FOR_TASK',
+    'MISSING_REQUIRED_CANONICAL', 'MULTIPLE_CANONICAL_CANDIDATES',
+    'SELECTED_PERIOD_REFERENCE_MISMATCH', 'BYTE_BUDGET_NOT_MEASURED',
+    'EVALUATION_BUDGET_EXTENDED', 'EVALUATION_BUDGET_EXCEEDED',
+    'SELF_DEPENDENCY', 'CYCLIC_DEPENDENCY', 'CAPACITY_EXCEEDED',
+    'DEPENDENCY_UNSATISFIED', 'UNKNOWN_DEPENDENCY',
+  ]);
+  const adapterCodes = new Set([
+    ...selectionCodes, 'DUPLICATE_EVIDENCE_CONFLICT', 'OWNER_MISSING',
+    'OWNER_AMBIGUOUS', 'TASK_SCOPE_MISMATCH',
+    'SELECTED_PERIOD_REFERENCE_ABSENT', 'SELECTED_PERIOD_REFERENCE_MULTIPLE',
+    'SELECTED_PERIOD_REFERENCE_RULE_KIND',
+    'SELECTED_PERIOD_REFERENCE_CLASSIFICATION_UNRESOLVED',
+  ]);
+  const omissionReasons = new Set([
+    'INELIGIBLE', 'IRRELEVANT', 'DEPENDENCY_UNSATISFIED',
+    'CYCLIC_DEPENDENCY', 'CAPACITY', 'DUPLICATE_CONFLICT',
+    'UNKNOWN_DEPENDENCY',
+  ]);
+  async function assertSelectionTelemetryPrivacy(
+    provider: 'openai' | 'ollama',
+    s: ReturnType<typeof setup> | ReturnType<typeof ollamaSetup>,
+  ) {
     const output: string[] = [];
-    const stdout = vi.spyOn(process.stdout, 'write').mockImplementation((chunk) => {
+    const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(chunk => {
       output.push(String(chunk));
       return true;
     });
     try {
-      await s.service.execute(principal, s.input);
+      const result = await s.service.execute(principal, s.input);
+      expect(result.ok).toBe(true);
     } finally {
       stdout.mockRestore();
     }
     const events = output.flatMap(line => line.split('\\n'))
       .filter(line => line.includes('explanation_selection_completed'))
       .map(line => JSON.parse(line) as Record<string, unknown>);
-    expect(events).toHaveLength(1);
-    const event = events[0];
-    expect(Object.keys(event).sort()).toEqual([
-      'adapterDiagnosticCodes', 'event', 'omissionReasons', 'outcome',
-      'selectionDiagnosticCodes',
-    ].sort());
-    expect(event.event).toBe('explanation_selection_completed');
-    expect(['COMPLETE', 'PARTIAL', 'INSUFFICIENT']).toContain(event.outcome);
-    expect(JSON.stringify(event)).not.toContain(s.input.requestId);
-    expect(JSON.stringify(event)).not.toContain(chart.hash);
-    expect(JSON.stringify(event)).not.toContain(CANONICAL_BIRTH_DETAILS.dateTimeStr);
-    expect(JSON.stringify(event)).not.toContain('untrusted-claim-id');
-    expect(JSON.stringify(event)).not.toContain('Synthetic career canonical');
+    expect(events, provider).toHaveLength(1);
+    for (const event of events) {
+      expect(Object.keys(event).sort()).toEqual([
+        'adapterDiagnosticCodes', 'event', 'omissionReasons', 'outcome',
+        'selectionDiagnosticCodes',
+      ].sort());
+      expect(event.event).toBe('explanation_selection_completed');
+      expect(['COMPLETE', 'PARTIAL', 'INSUFFICIENT']).toContain(event.outcome);
+      for (const [field, allowed] of [
+        ['selectionDiagnosticCodes', selectionCodes],
+        ['adapterDiagnosticCodes', adapterCodes],
+      ] as const) {
+        expect(Array.isArray(event[field])).toBe(true);
+        for (const code of event[field] as unknown[]) {
+          expect(typeof code).toBe('string');
+          expect(allowed.has(code as string)).toBe(true);
+        }
+      }
+      const counts = event.omissionReasons;
+      expect(counts && typeof counts === 'object' && !Array.isArray(counts)).toBe(true);
+      for (const [reason, count] of Object.entries(counts as Record<string, unknown>)) {
+        expect(omissionReasons.has(reason)).toBe(true);
+        expect(Number.isSafeInteger(count)).toBe(true);
+        expect(count as number).toBeGreaterThanOrEqual(0);
+      }
+      const serialized = JSON.stringify(event);
+      for (const marker of [
+        s.input.requestId, chart.hash, CANONICAL_BIRTH_DETAILS.dateTimeStr,
+        'untrusted-claim-id', 'Synthetic career canonical',
+      ]) expect(serialized).not.toContain(marker);
+    }
+  }
+  it('allowlists every selection telemetry value on OpenAI', async () => {
+    await assertSelectionTelemetryPrivacy('openai', setup());
+  });
+  it('allowlists every selection telemetry value on Ollama', async () => {
+    await assertSelectionTelemetryPrivacy('ollama', ollamaSetup());
   });
 
   it('renders validated engine statements, binds immutable revision, and settles measured usage',async()=>{
