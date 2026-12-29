@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import * as sourceIntegrity from '../careerExpression/careerExpressionSourceIntegrity';
 import { Planet } from '../../../types';
 import type { CareerPattern } from '../careerPattern/careerPatternTypes';
 import type { CareerMechanismCandidate, CareerMechanismType } from '../careerMechanism/careerMechanismTypes';
@@ -10,7 +11,7 @@ import type { CareerNatalPathwayMode, CareerNatalPathwaySource } from './careerN
 import { CAREER_NATAL_PATHWAY_MODES } from './careerNatalPathwayTypes';
 import { analyzeCareerNatalPathways } from './careerNatalPathwayEngine';
 import { analyzeCareerPathways } from './careerPathwayEngine';
-import { CAREER_NATAL_PATHWAY_QUALIFICATION_RULES } from './careerNatalPathwayRules';
+import { CAREER_NATAL_PATHWAY_DISCOVERY_RULES, CAREER_NATAL_PATHWAY_QUALIFICATION_RULES } from './careerNatalPathwayRules';
 
 /** Typed source fixture. Future-only mechanisms exercise consumer boundaries,
  * not production C7 rules or validation of an astrological arrangement. */
@@ -96,6 +97,81 @@ function mode(result: ReturnType<typeof analyzeCareerNatalPathways>, key: Career
 }
 
 describe('FIX-07 natal pathway discovery', () => {
+  it('routes each catalogued mechanism type to exactly one rule/mode', () => {
+    const attributions = CAREER_NATAL_PATHWAY_DISCOVERY_RULES.flatMap(rule =>
+      rule.mechanismTypes.map(mechanismType => ({ mechanismType, mode: rule.mode })));
+    expect(attributions.length).toBeGreaterThan(0);
+    for (const { mechanismType } of attributions) {
+      const matches = attributions.filter(item => item.mechanismType === mechanismType);
+      expect(matches, `Discovery attribution for ${mechanismType}`).toHaveLength(1);
+    }
+  });
+
+  it('distinguishes explicitly accepted IDs from generated structural IDs without changing continuity', () => {
+    const record = sourceRecord('SERVICE_EMPLOYMENT', [6]);
+    const accepted = { ...record.evidence, evidenceId: 'explicitly-accepted-supplied-row' };
+    const generated = buildCareerMechanismEvidence({
+      mechanismId: record.resolved.candidateId, mechanismType: 'SERVICE_EMPLOYMENT',
+      source: 'RELATIONSHIP', relationshipIds: [record.relationshipId],
+      patternId: record.pattern.patternId, explanation: 'Generated candidate structural relationship'
+    });
+    const candidate: CareerMechanismCandidate = {
+      ...record.resolved.candidate, evidence: [accepted, generated],
+      acceptedEstablishingEvidenceIds: [accepted.evidenceId],
+      provenance: { ...record.resolved.candidate.provenance, evidenceIds: [accepted.evidenceId, generated.evidenceId] }
+    };
+    const resolved: ResolvedMechanism = {
+      ...record.resolved, candidate, acceptedEstablishingEvidenceIds: candidate.acceptedEstablishingEvidenceIds,
+      candidateSet: { ...record.resolved.candidateSet, candidates: [candidate], evidence: candidate.evidence, provenance: candidate.provenance }
+    };
+    const result = analyzeCareerNatalPathways({ foundation: foundation({ ...record, resolved }) });
+    const row = mode(result, 'EMPLOYMENT_SERVICE');
+    expect(row.status).toBe('HYPOTHESIS_IDENTIFIED');
+    expect(row.sourceLinkageStatus).toBe('RESOLVED');
+    expect(row.evidence).toHaveLength(1);
+    expect(row.evidence[0].establishingEvidenceIds).toEqual([accepted.evidenceId]);
+    expect(row.evidence[0].structuralEvidenceIds).toEqual([generated.evidenceId]);
+    expect(row.evidence[0].establishingRelationshipIds).toEqual([record.relationshipId]);
+    expect(Object.isFrozen(row.evidence[0].structuralEvidenceIds)).toBe(true);
+  });
+
+  it('rejects conflicting evidence rows as a normalization failure, not a duplicate wrapper conflict', () => {
+    const record = sourceRecord('SERVICE_EMPLOYMENT', [6]);
+    const candidate = { ...record.resolved.candidate, evidence: [
+      record.evidence, { ...record.evidence, explanation: 'Conflicting payload' }
+    ] };
+    const result = analyzeCareerNatalPathways({ foundation: foundation({
+      ...record, resolved: { ...record.resolved, candidate }
+    }) });
+    expect(result.sourceCoverage).toBe('PARTIAL');
+    expect(mode(result, 'EMPLOYMENT_SERVICE')).toMatchObject({ sourceLinkageStatus: 'UNRESOLVED', evidence: [] });
+    expect(result.diagnostics).toContainEqual({ code: 'NATAL_PATHWAY_SOURCE_NORMALIZATION_INVALID', sourceId: candidate.candidateId });
+    expect(result.diagnostics).toContainEqual({ code: 'NATAL_PATHWAY_SOURCE_LINK_INVALID', sourceId: candidate.candidateId });
+    expect(result.diagnostics.some(item => item.code === 'NATAL_PATHWAY_SOURCE_DUPLICATE_CONFLICT')).toBe(false);
+  });
+
+  it('never builds evidence for an ERROR-marked ID even if normalization retains an otherwise valid row', () => {
+    const record = sourceRecord('SERVICE_EMPLOYMENT', [6]);
+    const candidate = record.resolved.candidate;
+    const normalize = vi.spyOn(sourceIntegrity, 'normalizeCareerExpressionSources').mockReturnValueOnce({
+      candidates: [candidate],
+      diagnostics: [{ severity: 'ERROR', code: 'C8_CONFLICTING_MECHANISM_EVIDENCE_ID', candidateId: candidate.candidateId }]
+    });
+    const continuity = vi.spyOn(sourceIntegrity, 'isEstablishingMechanismEvidence');
+    try {
+      const result = analyzeCareerNatalPathways({ foundation: foundation(record) });
+      expect(normalize).toHaveBeenCalledOnce();
+      expect(continuity).not.toHaveBeenCalled();
+      expect(result.sourceCoverage).toBe('PARTIAL');
+      expect(mode(result, 'EMPLOYMENT_SERVICE')).toMatchObject({ sourceLinkageStatus: 'UNRESOLVED', evidence: [] });
+      expect(result.diagnostics).toContainEqual({ code: 'NATAL_PATHWAY_SOURCE_NORMALIZATION_INVALID', sourceId: candidate.candidateId });
+      expect(result.diagnostics).toContainEqual({ code: 'NATAL_PATHWAY_SOURCE_LINK_INVALID', sourceId: candidate.candidateId });
+      expect(result.diagnostics.some(item => item.code === 'NATAL_PATHWAY_SOURCE_DUPLICATE_CONFLICT')).toBe(false);
+    } finally {
+      normalize.mockRestore();
+      continuity.mockRestore();
+    }
+  });
   it('distinguishes absent, empty, and incomplete source inventories without inferring unsuitability', () => {
     const absent = analyzeCareerNatalPathways({});
     expect(absent.sourceCoverage).toBe('UNAVAILABLE');
@@ -136,7 +212,7 @@ describe('FIX-07 natal pathway discovery', () => {
     expect(row.evidence).toEqual([expect.objectContaining({
       mechanismCandidateId: record.resolved.candidateId, patternId: record.pattern.patternId,
       patternIdentityKey: record.pattern.identityKey, scopedHouseIds: [6], patternHouseIds: [6, 10],
-      establishingEvidenceIds: [record.evidence.evidenceId], establishingRelationshipIds: [record.relationshipId],
+      establishingEvidenceIds: [record.evidence.evidenceId], structuralEvidenceIds: [], establishingRelationshipIds: [record.relationshipId],
       patternClassificationEvidenceIds: [record.pattern.sourcePattern.evidence[0].evidenceId],
       patternClassificationRuleIds: [record.pattern.sourcePattern.evidence[0].ruleId]
     })]);
@@ -248,6 +324,8 @@ describe('FIX-07 natal pathway discovery', () => {
     const reverse = analyzeCareerNatalPathways({ foundation: { ...base, resolvedMechanisms: [conflicting, record.resolved] } });
     expect(forward).toEqual(reverse);
     expect(forward.sourceCoverage).toBe('PARTIAL');
+    expect(forward.diagnostics).toContainEqual({ code: 'NATAL_PATHWAY_SOURCE_DUPLICATE_CONFLICT', sourceId: record.resolved.candidateId });
+    expect(forward.diagnostics.some(item => item.code === 'NATAL_PATHWAY_SOURCE_NORMALIZATION_INVALID')).toBe(false);
     expect(mode(forward, 'EMPLOYMENT_SERVICE').sourceLinkageStatus).toBe('UNRESOLVED');
     expect(mode(forward, 'INSTITUTIONAL_WORK').sourceLinkageStatus).toBe('UNRESOLVED');
     expect(forward.diagnostics.filter(item => item.code === 'NATAL_PATHWAY_SOURCE_LINK_INVALID')).toEqual([

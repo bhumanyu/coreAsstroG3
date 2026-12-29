@@ -27,6 +27,7 @@ export type CareerNatalPathwayDiagnosticCode =
   | 'NATAL_PATHWAY_FOUNDATION_INVALID'
   | 'NATAL_PATHWAY_FOUNDATION_PARTIAL'
   | 'NATAL_PATHWAY_SOURCE_DUPLICATE_CONFLICT'
+  | 'NATAL_PATHWAY_SOURCE_NORMALIZATION_INVALID'
   | 'NATAL_PATHWAY_SOURCE_LINK_INVALID'
   | 'NATAL_PATHWAY_SOURCE_QUARANTINED'
   | 'NATAL_PATHWAY_SOURCE_PATTERN_UNQUALIFIED'
@@ -50,7 +51,11 @@ export interface CareerNatalPathwayEvidence {
   /** Only the C7 producer's tier-scoped houses; never inferred from the enclosing pattern. */
   readonly scopedHouseIds: readonly number[];
   readonly patternHouseIds: readonly number[];
+  /** Exactly the explicitly accepted supplied IDs after C7 continuity validation. */
   readonly establishingEvidenceIds: readonly string[];
+  /** Other continuity-validated, deterministic candidate-scoped structural IDs; disjoint from accepted IDs.
+   * Older persisted records may lack this field and have an unsplit establishing trace. */
+  readonly structuralEvidenceIds: readonly string[];
   readonly establishingRelationshipIds: readonly string[];
   readonly patternClassificationEvidenceIds: readonly string[];
   readonly patternClassificationRuleIds: readonly string[];

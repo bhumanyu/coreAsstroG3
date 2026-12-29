@@ -31,7 +31,44 @@ import type { CareerViewModel } from '../careerViewModel';
  * Path templates normalize every array index to `[]`.
  */
 
+// FIX-07: both view models expose the same locale-neutral source trace.
+const CAREER_NATAL_PATHWAY_STRING_FIELDS = {
+  'natalPathways.confidence.reason': 'STRUCTURED',
+  'natalPathways.confidence.status': 'STRUCTURED',
+  'natalPathways.diagnostics[].code': 'STRUCTURED',
+  'natalPathways.diagnostics[].sourceId': 'STRUCTURED',
+  'natalPathways.methodVersion': 'STRUCTURED',
+  'natalPathways.modes[].confidence': 'STRUCTURED',
+  'natalPathways.modes[].evidence[].establishingEvidenceIds[]': 'STRUCTURED',
+  'natalPathways.modes[].evidence[].establishingRelationshipIds[]': 'STRUCTURED',
+  'natalPathways.modes[].evidence[].mechanismCandidateId': 'STRUCTURED',
+  'natalPathways.modes[].evidence[].mechanismType': 'STRUCTURED',
+  'natalPathways.modes[].evidence[].participantIds[]': 'STRUCTURED',
+  'natalPathways.modes[].evidence[].patternClassificationEvidenceIds[]': 'STRUCTURED',
+  'natalPathways.modes[].evidence[].patternClassificationRuleIds[]': 'STRUCTURED',
+  'natalPathways.modes[].evidence[].patternId': 'STRUCTURED',
+  'natalPathways.modes[].evidence[].patternIdentityKey': 'STRUCTURED',
+  'natalPathways.modes[].evidence[].patternQualificationStatus': 'STRUCTURED',
+  'natalPathways.modes[].evidence[].role': 'STRUCTURED',
+  'natalPathways.modes[].evidence[].structuralEvidenceIds[]': 'STRUCTURED',
+  'natalPathways.modes[].mode': 'STRUCTURED',
+  'natalPathways.modes[].qualification': 'STRUCTURED',
+  'natalPathways.modes[].reason': 'STRUCTURED',
+  'natalPathways.modes[].sourceLinkageStatus': 'STRUCTURED',
+  'natalPathways.modes[].status': 'STRUCTURED',
+  'natalPathways.practicalAssessment.financialReadiness': 'STRUCTURED',
+  'natalPathways.practicalAssessment.marketAndOpportunity': 'STRUCTURED',
+  'natalPathways.practicalAssessment.personalPreference': 'STRUCTURED',
+  'natalPathways.practicalAssessment.skillsAndExperience': 'STRUCTURED',
+  'natalPathways.qualificationStatus': 'STRUCTURED',
+  'natalPathways.scope': 'STRUCTURED',
+  'natalPathways.sourceCoverage': 'STRUCTURED',
+  'natalPathways.timingOutcomeCorroboration.reason': 'STRUCTURED',
+  'natalPathways.timingOutcomeCorroboration.status': 'STRUCTURED',
+} as const;
+
 export const CAREER_VIEW_MODEL_STRING_FIELDS: Readonly<Record<string, 'LOCALIZED' | 'STRUCTURED' | 'PRODUCER_TEXT'>> = {
+  ...CAREER_NATAL_PATHWAY_STRING_FIELDS,
   'analyticalAxes.activation.axis': 'STRUCTURED',
   'analyticalAxes.activation.confidence.reason': 'PRODUCER_TEXT',
   'analyticalAxes.activation.confidence.status': 'STRUCTURED',
@@ -507,6 +544,7 @@ export const CAREER_PRODUCER_TEXT_PARITY: Readonly<Record<string, ProducerTextPa
 export const NO_PRODUCER_TEXT_PARITY: Readonly<Record<string, ProducerTextParity>> = {};
 
 export const CAREER_INSIGHTS_STRING_FIELDS: Readonly<Record<string, 'LOCALIZED' | 'STRUCTURED' | 'PRODUCER_TEXT'>> = {
+  ...CAREER_NATAL_PATHWAY_STRING_FIELDS,
   'axes.timing.result.candidateWindows[].direction': 'STRUCTURED',
   'axes.timing.result.candidateWindows[].effect': 'STRUCTURED',
   'axes.timing.result.candidateWindows[].end': 'STRUCTURED',

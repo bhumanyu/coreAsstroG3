@@ -18,7 +18,7 @@ function houses(values: readonly number[]): readonly number[] {
 }
 
 /** Ambiguous IDs are not resolved by traversal order. Exact duplicates collapse. */
-function uniqueRecords<T>(values: readonly T[], idOf: (record: T) => string, conflict: (id: string) => void): Map<string, T> {
+function uniqueRecords<T>(values: readonly T[], idOf: (record: T) => string, conflict: (id: string) => void, invalidIdentity: (id: string) => void): Map<string, T> {
   const grouped = new Map<string, T[]>();
   for (const value of values) {
     const id = idOf(value);
@@ -28,7 +28,8 @@ function uniqueRecords<T>(values: readonly T[], idOf: (record: T) => string, con
   }
   const result = new Map<string, T>();
   for (const [id, group] of grouped) {
-    if (!id.trim() || new Set(group.map(sourceFingerprint)).size > 1) conflict(id);
+    if (!id.trim()) invalidIdentity(id);
+    else if (new Set(group.map(sourceFingerprint)).size > 1) conflict(id);
     else result.set(id, group[0]);
   }
   return result;
@@ -118,7 +119,10 @@ function buildEvidence(
     role,
     scopedHouseIds: houses(scope),
     patternHouseIds: houses(source.houses),
-    establishingEvidenceIds: establishingIds,
+    // The continuity helper allows explicitly accepted supplied evidence and
+    // candidate-scoped generated structural rows. Keep the trace sets disjoint.
+    establishingEvidenceIds: unique(accepted),
+    structuralEvidenceIds: Object.freeze(establishingIds.filter(id => !accepted.includes(id))),
     establishingRelationshipIds: relationshipIds,
     patternClassificationEvidenceIds: classificationEvidenceIds,
     patternClassificationRuleIds: classificationRuleIds,
@@ -161,13 +165,21 @@ export function analyzeCareerNatalPathways(input: CareerNatalPathwayInput): Care
       sourceCoverage = 'PARTIAL';
       report('NATAL_PATHWAY_SOURCE_DUPLICATE_CONFLICT', id);
     };
-    const patterns = uniqueRecords(foundation.patternCandidates, item => item.patternId, conflict);
-    const qualifications = uniqueRecords(foundation.patternQualifications, item => item.patternId, conflict);
+    const invalidIdentity = (id: string) => {
+      sourceCoverage = 'PARTIAL';
+      report('NATAL_PATHWAY_SOURCE_LINK_INVALID', id);
+    };
+    const patterns = uniqueRecords(foundation.patternCandidates, item => item.patternId, conflict, invalidIdentity);
+    const qualifications = uniqueRecords(foundation.patternQualifications, item => item.patternId, conflict, invalidIdentity);
     // Inspect the original C7 inventory, not optional D10/dispositor refinements.
-    const wrappers = uniqueRecords(foundation.resolvedMechanisms, item => item.candidateId, conflict);
+    const wrappers = uniqueRecords(foundation.resolvedMechanisms, item => item.candidateId, conflict, invalidIdentity);
     const normalized = normalizeCareerExpressionSources(foundation.resolvedMechanisms.map(item => item.candidate));
-    for (const diagnostic of normalized.diagnostics) {
-      if (diagnostic.severity === 'ERROR') conflict(diagnostic.candidateId);
+    const rejectedCandidateIds = new Set(normalized.diagnostics
+      .filter(diagnostic => diagnostic.severity === 'ERROR')
+      .map(diagnostic => diagnostic.candidateId));
+    for (const candidateId of rejectedCandidateIds) {
+      sourceCoverage = 'PARTIAL';
+      report('NATAL_PATHWAY_SOURCE_NORMALIZATION_INVALID', candidateId);
     }
     const candidates = new Map(normalized.candidates.map(item => [item.candidateId, item]));
     const quarantined = new Set(foundation.quarantineRecords.map(item => item.patternId));
@@ -191,7 +203,10 @@ export function analyzeCareerNatalPathways(input: CareerNatalPathwayInput): Care
       const rule = ruleFor(wrapper);
       if (!rule) continue;
       const candidate = candidates.get(wrapper.candidateId);
-      if (!candidate) {
+      // Treat normalization ERRORs as authoritative exclusions, even if the
+      // normalizer returns a row for a rejected ID (or a wrapper aliases it).
+      if (rejectedCandidateIds.has(wrapper.candidateId) ||
+          rejectedCandidateIds.has(wrapper.candidate.candidateId) || !candidate) {
         invalidLink(rule.mode, wrapper.candidateId);
         continue;
       }
