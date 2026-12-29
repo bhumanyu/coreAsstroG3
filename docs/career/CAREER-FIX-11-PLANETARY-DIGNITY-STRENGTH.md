@@ -1,0 +1,13 @@
+# CAREER-FIX-11 — Planetary dignity and strength
+
+## 11A — Single-planet contract
+
+Root cause: C6 exposes a career-oriented condition vocabulary, not a lossless independent planetary-strength assessment. A separate read-only projection isolates one planet and preserves canonical source identities. It must not call an engine calculator or change C6/C11 authority.
+
+| Original | Corrected | Producer | Justification |
+|---|---|---|---|
+| No standalone single-planet contract | Explicit immutable D1 factors, coverage, source references and diagnostics | Horoscope and optional C5 relevance | Missing/invalid inputs are not negative or neutral |
+
+No intentional canonical baseline changes. Provenance IDs use the PQ_SOURCE namespace, not occurrence IDs. All career effects and the overall qualification are NOT_ASSESSED pending approved modifier rules. Partial lordship is not exhaustive. Optional relevance, if supplied, must match the requested planet. No private chart inputs are recorded.
+
+Remaining: 11B Rahu convention; 11C Shadbala and relationship context; 11D combustion details; 11E read-only integration.
