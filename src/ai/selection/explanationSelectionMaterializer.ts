@@ -14,7 +14,7 @@ import {
 } from '../types/explanationContextTypes';
 import { deepFreeze } from '../context/deepFreeze';
 import { projectExplanationAssessments } from '../context/assessmentProjection';
-import type { ExplanationSelectionAdapterResult } from './explanationSelectionAdapter';
+import { relationshipCandidateId, type ExplanationSelectionAdapterResult } from './explanationSelectionAdapter';
 import type { SelectionCandidate, SelectionResult } from './selectionTypes';
 
 const compare = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0;
@@ -104,7 +104,7 @@ export function materializeExplanationContext(input: MaterializeExplanationConte
       const evidenceId = p?.evidenceId;
       const type = p?.relationshipType;
       if (typeof source !== 'string' || typeof target !== 'string' || typeof evidenceId !== 'string' ||
-        candidate.candidateId !== 'relationship:' + evidenceId + ':' + target ||
+        candidate.candidateId !== relationshipCandidateId(evidenceId, target) ||
         candidate.owner !== selectedById.get(evidenceId)?.owner ||
         candidate.owner !== selectedById.get(target)?.owner ||
         selectedById.get(evidenceId)?.kind !== 'FINDING' ||
