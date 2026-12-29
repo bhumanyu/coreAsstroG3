@@ -1,7 +1,6 @@
 import type { AiContext } from '../types/aiContextTypes';
 import type { AiTask } from '../types/aiRequestTypes';
 import type { ExplanationContext } from '../types/explanationContextTypes';
-import { assessmentStatus } from './assessmentProjection';
 import { buildSelectedExplanationContext } from '../selection/buildSelectedExplanationContext';
 import type { BuildSelectedExplanationContextOptions } from '../selection/buildSelectedExplanationContext';
 
