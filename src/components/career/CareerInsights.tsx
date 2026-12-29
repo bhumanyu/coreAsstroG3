@@ -165,7 +165,8 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
 
     {model.narrativeProjection && <CareerNarrativeSection projection={model.narrativeProjection} mode="INSIGHTS" />}
     <Panel title={t('insights.strengths.title')}>
-      {model.narrativeProjection ? <CareerNarrativeFactors projection={model.narrativeProjection} direction="SUPPORT" empty={t('insights.strengths.empty')} /> : <FactorList
+      {model.narrativeProjection && <CareerNarrativeFactors projection={model.narrativeProjection} direction="SUPPORT" empty={t('insights.strengths.empty')} />}
+      <FactorList
         items={model.strengths.factors}
         empty={t('insights.strengths.empty')}
         partial={t('insights.partialAssessment')}
@@ -174,12 +175,13 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
         neutralExplanation={t('insights.neutralFindingExplanation')}
         unavailable={unavailable}
         suppressedLimitation={model.strengths.hasSuppressedFactors ? t('insights.strengths.suppressedLimitation') : undefined}
-      />}
+      />
       {model.manifestations.length > 0 && <div className="space-y-2"><h3 className="text-sm font-semibold text-ca-text">{t('insights.strengths.natalManifestations')}</h3><ul className="list-disc pl-5 text-sm text-ca-text-muted">{model.manifestations.map((item, i) => <li key={i}>{narrativeText(item)}</li>)}</ul></div>}
     </Panel>
 
     <Panel title={t('insights.challenges.title')}>
-      {model.narrativeProjection ? <CareerNarrativeFactors projection={model.narrativeProjection} direction="CHALLENGE" empty={t('insights.challenges.empty')} /> : <FactorList
+      {model.narrativeProjection && <CareerNarrativeFactors projection={model.narrativeProjection} direction="CHALLENGE" empty={t('insights.challenges.empty')} />}
+      <FactorList
         items={model.challenges.factors}
         empty={t('insights.challenges.empty')}
         partial={t('insights.partialAssessment')}
@@ -188,7 +190,7 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
         neutralExplanation={t('insights.neutralFindingExplanation')}
         unavailable={unavailable}
         suppressedLimitation={model.challenges.hasSuppressedFactors ? t('insights.challenges.suppressedLimitation') : undefined}
-      />}
+      />
       <div className="rounded-xl border border-ca-border bg-ca-bg/50 p-4 space-y-1">
         <h3 className="text-sm font-semibold text-ca-text">{t('insights.challenges.risk')}</h3>
         <p className="text-sm text-ca-text-muted">{model.riskAssessment ? t('insights.challenges.riskValue', { value: label('careerRiskAssessment', model.riskAssessment) }) : t('insights.challenges.riskUnavailable')}</p>

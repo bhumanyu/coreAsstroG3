@@ -463,7 +463,7 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
           primaryEvidenceCount: 5, supportingEvidenceCount: 8, challengingEvidenceCount: 11
         },
         insights: {
-          strengthFactorCount: 6, challengeFactorCount: 3,
+          strengthFactorCount: 6, challengeFactorCount: 5,
           strengthsHasSuppressed: false, challengesHasSuppressed: false,
           riskAssessment: 'ADVERSE_EVIDENCE_PRESENT', manifestationCount: 0,
           expressionStatus: 'EXECUTED_NO_CANDIDATES', expressionCandidateCount: 0,
@@ -568,7 +568,7 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
           primaryEvidenceCount: 4, supportingEvidenceCount: 10, challengingEvidenceCount: 7
         },
         insights: {
-          strengthFactorCount: 4, challengeFactorCount: 2,
+          strengthFactorCount: 4, challengeFactorCount: 4,
           strengthsHasSuppressed: true, challengesHasSuppressed: false,
           riskAssessment: 'ADVERSE_EVIDENCE_PRESENT', manifestationCount: 0,
           expressionStatus: 'EXECUTED_NO_CANDIDATES', expressionCandidateCount: 0,

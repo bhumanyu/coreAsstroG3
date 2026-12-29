@@ -478,7 +478,10 @@ export function selectCareerInsightsViewModel(
   let challengeSuppressed = false;
   for (const evidence of source.evidence) {
     if (evidence.direction !== 'SUPPORT' && evidence.direction !== 'CHALLENGE') continue;
-    if (qualifiedFactorIds && !qualifiedFactorIds.has(evidence.id)) continue;
+    if (qualifiedFactorIds &&
+        !(classifyEvidenceFamily(evidence.technical.source) === 'C9_PERIOD_CONDITION' && evidence.direction === 'CHALLENGE') &&
+        !conflicted.has(evidence.id) &&
+        !qualifiedFactorIds.has(evidence.id)) continue;
     const { eligibility, reason } = classify(evidence);
     if (eligibility === 'SUPPRESSED') {
       if (reason) suppressionDiagnostics.push({ evidenceId: evidence.id, reason });

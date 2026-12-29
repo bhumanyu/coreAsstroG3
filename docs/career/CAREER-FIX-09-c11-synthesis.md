@@ -179,8 +179,8 @@ presentation-only. Values observed from existing production fixtures.
 | A | C9 15→18; OTHER 3→0 | Canonical C9 DASHA phase records lacked C9 source token; classify by verified occurrence membership. |
 | B | C9 15→18; OTHER 3→0 | Same producer and correction. |
 | C | C9 15→18; C8 0→4; OTHER 7→0 | C9 and C8 structural D1 MODIFIER rows previously unstaged; retain scope and source. |
-| A | Strength factors 8→6; challenge 7→3; challenge suppressed true→false; suppressed diagnostics 4→0 | Direction alone admitted contextual/ineligible factors; use source-qualified groups first; legacy text suppression applies only to eligible factors. |
-| B | Strength 6→4; challenge 6→2; challenge suppressed true→false; diagnostics 5→4 | Same factor policy. |
+| A | Strength factors 8→6; challenge 7→5; challenge suppressed true→false; suppressed diagnostics 4→0 | Direction alone admitted contextual/ineligible factors; use source-qualified groups first; legacy text suppression applies only to eligible factors. Qualified C9 condition occurrences now survive the selector as exact period-linked challenge factors. |
+| B | Strength 6→4; challenge 6→4; challenge suppressed true→false; diagnostics 5→4 | Same factor policy, including exact C9 condition-occurrence admission. |
 | C | Strength 12→7; challenge 5→2; strength suppressed true→false; diagnostics 6→4 | Same factor policy; C8 context not directional finding. |
 
 Filtered contextual/conflicted/unavailable rows are retained in the technical
