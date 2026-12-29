@@ -1272,7 +1272,10 @@ export const resources = {
           "classificationEvidenceIds": "Linked classification evidence IDs",
           "ruleIds": "Linked pattern classification rule IDs",
           "participants": "Participant IDs",
-          "diagnostics": "Natal pathway diagnostics",
+          "diagnostics": "Natal pathway diagnostics and methodology notices",
+          "partialLinkage": "Some sources for this mode could not establish a valid link. The linked indicators are retained; source coverage for this mode is partial.",
+          "boundaryNotices": "Methodology limitations (informational)",
+          "sourceDiagnostics": "Source diagnostics",
           "diagnosticCopy": {
             "NATAL_PATHWAY_FOUNDATION_UNAVAILABLE": "Natal foundation not provided.",
             "NATAL_PATHWAY_FOUNDATION_INVALID": "Natal foundation contract is not valid.",
@@ -4885,7 +4888,10 @@ export const resources = {
           "classificationEvidenceIds": "संबंधित वर्गीकरण साक्ष्य",
           "ruleIds": "संबंधित पैटर्न वर्गीकरण नियम",
           "participants": "प्रतिभागी पहचान",
-          "diagnostics": "जन्मगत कार्य-पथ निदान",
+          "diagnostics": "जन्मगत कार्य-पथ निदान और पद्धति सूचनाएँ",
+          "partialLinkage": "इस कार्य-पथ के कुछ स्रोतों का वैध संबंध स्थापित नहीं हुआ। जुड़े हुए संकेत बने रहेंगे; इस कार्य-पथ के स्रोत आंशिक हैं।",
+          "boundaryNotices": "पद्धति की सीमाएँ (सूचनात्मक)",
+          "sourceDiagnostics": "स्रोत निदान",
           "diagnosticCopy": {
             "NATAL_PATHWAY_FOUNDATION_UNAVAILABLE": "जन्मगत आधार उपलब्ध नहीं कराया गया।",
             "NATAL_PATHWAY_FOUNDATION_INVALID": "जन्मगत आधार का अनुबंध मान्य नहीं है।",

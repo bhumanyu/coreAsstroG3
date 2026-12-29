@@ -1,4 +1,5 @@
 import React from 'react';
+import { CAREER_NATAL_PATHWAY_BOUNDARY_DIAGNOSTICS } from '../../domain/career/careerPathway/careerNatalPathwayTypes';
 import { useTranslation } from 'react-i18next';
 import type { ProductCareerNatalPathwayAssessment } from '../../product/analysis/productAnalysisTypes';
 
@@ -13,9 +14,11 @@ export const CareerNatalPathwaySection: React.FC<Props> = ({ assessment, technic
   const { t } = useTranslation('career');
   const key = 'ui.natalPathways';
   const list = compact
-    ? assessment.modes.filter(mode => mode.status === 'HYPOTHESIS_IDENTIFIED' || mode.status === 'CONTEXT_ONLY')
+    ? assessment.modes.filter(mode => mode.status === 'HYPOTHESIS_IDENTIFIED' || mode.status === 'CONTEXT_ONLY' || mode.sourceLinkageStatus === 'UNRESOLVED')
     : assessment.modes;
   const remaining = assessment.modes.length - list.length;
+  const boundaryNotices = assessment.diagnostics.filter(item => CAREER_NATAL_PATHWAY_BOUNDARY_DIAGNOSTICS.has(item.code));
+  const sourceDiagnostics = assessment.diagnostics.filter(item => !CAREER_NATAL_PATHWAY_BOUNDARY_DIAGNOSTICS.has(item.code));
   return (
     <div className="rounded-xl border border-ca-border bg-ca-bg/50 p-4 space-y-3">
       <h3 className="text-sm font-semibold text-ca-text">{t(`${key}.title`)}</h3>
@@ -34,6 +37,9 @@ export const CareerNatalPathwaySection: React.FC<Props> = ({ assessment, technic
             <span className="text-xs text-ca-text-muted">{t(`${key}.statuses.${mode.status}`)}</span>
           </div>
           <p className="text-xs text-ca-text-muted">{t(`${key}.reasons.${mode.reason}`)}</p>
+          {mode.sourceLinkageStatus === 'PARTIAL' && <p className="text-xs text-ca-text-muted">
+            {t(`${key}.partialLinkage`)}
+          </p>}
           {mode.evidence.length > 0 && <ul className="space-y-2">
             {mode.evidence.map(item => <li key={item.mechanismCandidateId} className="text-xs text-ca-text-muted">
               <p>{t(`${key}.mechanisms.${item.mechanismType}`)}{item.scopedHouseIds.length > 0
@@ -63,9 +69,18 @@ export const CareerNatalPathwaySection: React.FC<Props> = ({ assessment, technic
       {technical && <details className="text-xs break-all text-ca-text-muted">
         <summary className="cursor-pointer">{t(`${key}.diagnostics`)}</summary>
         <p>{assessment.methodVersion}</p>
-        <ul className="list-disc pl-4 space-y-1">
-          {assessment.diagnostics.map(item => <li key={JSON.stringify([item.code, item.sourceId])}>{t(`${key}.diagnosticCopy.${item.code}`)}{item.sourceId ? ` · ${item.sourceId}` : ''}</li>)}
-        </ul>
+        {boundaryNotices.length > 0 && <div className="mt-2 space-y-1">
+          <h4 className="font-semibold">{t(`${key}.boundaryNotices`)}</h4>
+          <ul aria-label={t(`${key}.boundaryNotices`)} className="list-disc pl-4 space-y-1">
+            {boundaryNotices.map(item => <li key={JSON.stringify([item.code, item.sourceId])}>{t(`${key}.diagnosticCopy.${item.code}`)}</li>)}
+          </ul>
+        </div>}
+        {sourceDiagnostics.length > 0 && <div className="mt-2 space-y-1">
+          <h4 className="font-semibold">{t(`${key}.sourceDiagnostics`)}</h4>
+          <ul aria-label={t(`${key}.sourceDiagnostics`)} className="list-disc pl-4 space-y-1">
+            {sourceDiagnostics.map(item => <li key={JSON.stringify([item.code, item.sourceId])}>{t(`${key}.diagnosticCopy.${item.code}`)}{item.sourceId ? ` · ${item.sourceId}` : ''}</li>)}
+          </ul>
+        </div>}
       </details>}
     </div>
   );

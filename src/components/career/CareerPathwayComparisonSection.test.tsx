@@ -3,6 +3,7 @@ import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { CareerPathwayComparisonSection } from './CareerPathwayComparisonSection';
+import { CareerNatalPathwaySection } from './CareerNatalPathwaySection';
 import type { ProductCareerPathwayAnalysis } from '../../product/analysis/productAnalysisTypes';
 import i18n from '../../i18n/i18n';
 
@@ -77,12 +78,13 @@ describe('CareerPathwayComparisonSection', () => {
     expect(region).not.toHaveTextContent('NATAL_PATHWAY_FOUNDATION_UNAVAILABLE');
   });
 
-  it('renders a natal hypothesis without B05 and exposes source identifiers only in technical mode', () => {
+  it('retains a natal hypothesis with partial linkage in findings, technical mode and compact Insights', () => {
     const base = analyzeCareerNatalPathways({});
     const natal = {
-      ...base, sourceCoverage: 'AVAILABLE' as const,
+      ...base, sourceCoverage: 'PARTIAL' as const,
       modes: base.modes.map(mode => mode.mode === 'EMPLOYMENT_SERVICE' ? {
         ...mode, status: 'HYPOTHESIS_IDENTIFIED' as const, reason: 'NATAL_INDICATOR_ONLY' as const,
+        sourceLinkageStatus: 'PARTIAL' as const,
         evidence: [{
           mechanismCandidateId: 'natal-c7-fixture', mechanismType: 'SERVICE_EMPLOYMENT' as const,
           patternId: 'natal-c4-fixture', patternIdentityKey: 'pattern-identity-fixture',
@@ -95,12 +97,46 @@ describe('CareerPathwayComparisonSection', () => {
     };
     const { rerender } = render(<CareerPathwayComparisonSection natalPathways={natal} />);
     expect(screen.getByText('Unqualified hypothesis')).toBeInTheDocument();
+    expect(screen.getByText(/Some sources for this mode could not establish a valid link/)).toBeInTheDocument();
     expect(screen.getByText(/no canonical B02 outcome analysis is attached/i)).toBeInTheDocument();
     expect(screen.queryByText('natal-c7-fixture')).not.toBeInTheDocument();
     rerender(<CareerPathwayComparisonSection natalPathways={natal} displayMode="TECHNICAL" />);
     expect(screen.getByText('natal-c7-fixture')).toBeInTheDocument();
     expect(screen.getByText('natal-evidence-fixture')).toBeInTheDocument();
     expect(screen.getByText('natal-relationship-fixture')).toBeInTheDocument();
+    expect(screen.getByText(/Some sources for this mode could not establish a valid link/)).toBeInTheDocument();
+    rerender(<CareerNatalPathwaySection assessment={natal} compact />);
+    expect(screen.getByText('Unqualified hypothesis')).toBeInTheDocument();
+    expect(screen.getByText(/Some sources for this mode could not establish a valid link/)).toBeInTheDocument();
+    expect(screen.queryByText('natal-c7-fixture')).not.toBeInTheDocument();
+  });
+
+  it('separates permanent informational methodology notices from source diagnostics', () => {
+    const natal = analyzeCareerNatalPathways({});
+    render(<CareerPathwayComparisonSection natalPathways={natal} displayMode="TECHNICAL" />);
+    const methodNotice = screen.getByText('Arrangement qualification methodology has not been approved.');
+    const timingNotice = screen.getByText('Same-pathway timing linkage is not established.');
+    const unavailable = screen.getByText('Natal foundation not provided.');
+    expect(methodNotice.closest('ul')).toHaveAttribute('aria-label', 'Methodology limitations (informational)');
+    expect(timingNotice.closest('ul')).toBe(methodNotice.closest('ul'));
+    expect(unavailable.closest('ul')).toHaveAttribute('aria-label', 'Source diagnostics');
+    expect(methodNotice.closest('[role="alert"]')).toBeNull();
+    expect(timingNotice.closest('[role="alert"]')).toBeNull();
+  });
+
+  it('localizes partial linkage and informational methodology notices in Hindi', async () => {
+    const base = analyzeCareerNatalPathways({});
+    const natal = { ...base, modes: base.modes.map(mode => mode.mode === 'EMPLOYMENT_SERVICE'
+      ? { ...mode, sourceLinkageStatus: 'PARTIAL' as const } : mode) };
+    await i18n.changeLanguage('hi');
+    try {
+      render(<CareerNatalPathwaySection assessment={natal} technical />);
+      expect(screen.getByText(/इस कार्य-पथ के कुछ स्रोतों का वैध संबंध स्थापित नहीं हुआ/)).toBeInTheDocument();
+      expect(screen.getByText('कार्य-व्यवस्था की योग्यता पद्धति अनुमोदित नहीं है।').closest('ul'))
+        .toHaveAttribute('aria-label', 'पद्धति की सीमाएँ (सूचनात्मक)');
+    } finally {
+      await i18n.changeLanguage('en');
+    }
   });
 
   it('keeps timed candidate categories and natal arrangement assessment visibly separate', () => {

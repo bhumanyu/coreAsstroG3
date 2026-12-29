@@ -171,18 +171,30 @@ export function analyzeCareerNatalPathways(input: CareerNatalPathwayInput): Care
     }
     const candidates = new Map(normalized.candidates.map(item => [item.candidateId, item]));
     const quarantined = new Set(foundation.quarantineRecords.map(item => item.patternId));
-    const processed = new Set<string>();
+    const ruleFor = (wrapper: ResolvedMechanism) =>
+      CAREER_NATAL_PATHWAY_DISCOVERY_RULES.find(item => item.mechanismTypes.includes(wrapper.mechanismType));
+    const invalidLink = (mode: CareerNatalPathwayModeAssessment['mode'], candidateId: string) => {
+      sourceCoverage = 'PARTIAL';
+      unresolvedModes.add(mode);
+      report('NATAL_PATHWAY_SOURCE_LINK_INVALID', candidateId);
+    };
+    // Rejected wrappers can contain conflicting mechanism types. Attribute
+    // the unresolved linkage to every declared affected mode before iterating
+    // the deduplicated inventory; never silently discard a missing candidate.
     for (const wrapper of foundation.resolvedMechanisms) {
-      const rule = CAREER_NATAL_PATHWAY_DISCOVERY_RULES.find(item => item.mechanismTypes.includes(wrapper.mechanismType));
+      if (wrappers.has(wrapper.candidateId)) continue;
+      const rule = ruleFor(wrapper);
+      if (rule) invalidLink(rule.mode, wrapper.candidateId);
+    }
+    // Each retained ID is processed once by construction.
+    for (const wrapper of wrappers.values()) {
+      const rule = ruleFor(wrapper);
       if (!rule) continue;
-      if (!wrappers.has(wrapper.candidateId) || !candidates.has(wrapper.candidateId)) {
-        unresolvedModes.add(rule.mode);
+      const candidate = candidates.get(wrapper.candidateId);
+      if (!candidate) {
+        invalidLink(rule.mode, wrapper.candidateId);
         continue;
       }
-      // Each exact-duplicate wrapper is handled once.
-      if (processed.has(wrapper.candidateId)) continue;
-      processed.add(wrapper.candidateId);
-      const candidate = candidates.get(wrapper.candidateId)!;
       const pattern = patterns.get(wrapper.patternId);
       const qualification = qualifications.get(wrapper.patternId);
       if (quarantined.has(wrapper.patternId)) {
@@ -197,8 +209,7 @@ export function analyzeCareerNatalPathways(input: CareerNatalPathwayInput): Care
       }
       const linked = pattern && qualification ? buildEvidence(rule, wrapper, candidate, pattern, qualification) : undefined;
       if (!linked) {
-        sourceCoverage = 'PARTIAL'; unresolvedModes.add(rule.mode);
-        report('NATAL_PATHWAY_SOURCE_LINK_INVALID', wrapper.candidateId);
+        invalidLink(rule.mode, wrapper.candidateId);
         continue;
       }
       const group = evidenceByMode.get(rule.mode) ?? [];
@@ -222,7 +233,12 @@ export function analyzeCareerNatalPathways(input: CareerNatalPathwayInput): Care
           : sourceCoverage === 'UNAVAILABLE' ? 'NATAL_SOURCE_UNAVAILABLE'
             : rule.discoveryScope !== 'CURRENT_PRODUCER' ? 'METHODOLOGY_NOT_APPROVED'
               : sourceCoverage === 'PARTIAL' ? 'NATAL_SOURCE_INCOMPLETE' : 'NO_INDICATOR_IN_AVAILABLE_SOURCES';
-    return Object.freeze({ mode: rule.mode, status, reason, qualification: 'NOT_ASSESSED', confidence: 'NOT_ASSESSED', evidence } satisfies CareerNatalPathwayModeAssessment);
+    // Discovery and linkage have different meanings: retaining a valid
+    // hypothesis must not suppress a rejected sibling in the same mode.
+    const sourceLinkageStatus: CareerNatalPathwayModeAssessment['sourceLinkageStatus'] = unresolved
+      ? evidence.length ? 'PARTIAL' : 'UNRESOLVED'
+      : evidence.length ? 'RESOLVED' : 'NOT_ASSESSED';
+    return Object.freeze({ mode: rule.mode, status, reason, sourceLinkageStatus, qualification: 'NOT_ASSESSED', confidence: 'NOT_ASSESSED', evidence } satisfies CareerNatalPathwayModeAssessment);
   }));
   const hasHypothesis = (mode: CareerNatalPathwayModeAssessment['mode']) =>
     modes.some(item => item.mode === mode && item.status === 'HYPOTHESIS_IDENTIFIED');

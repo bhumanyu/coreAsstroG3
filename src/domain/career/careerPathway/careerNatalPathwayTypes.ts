@@ -10,6 +10,9 @@ export const CAREER_NATAL_PATHWAY_MODES = [
 
 export type CareerNatalPathwayMode = typeof CAREER_NATAL_PATHWAY_MODES[number];
 export type CareerNatalPathwayStatus = 'HYPOTHESIS_IDENTIFIED' | 'CONTEXT_ONLY' | 'NOT_IDENTIFIED' | 'NOT_ASSESSED';
+/** Per-mode linkage, independent of evidence role and arrangement qualification. */
+export type CareerNatalPathwaySourceLinkageStatus = 'RESOLVED' | 'PARTIAL' | 'UNRESOLVED' | 'NOT_ASSESSED';
+
 export type CareerNatalPathwayReason =
   | 'NATAL_INDICATOR_ONLY'
   | 'WORK_CONTEXT_NOT_ARRANGEMENT'
@@ -29,6 +32,12 @@ export type CareerNatalPathwayDiagnosticCode =
   | 'NATAL_PATHWAY_SOURCE_PATTERN_UNQUALIFIED'
   | 'NATAL_PATHWAY_QUALIFICATION_METHOD_NOT_APPROVED'
   | 'NATAL_PATHWAY_OUTCOME_LINK_NOT_ASSESSED';
+
+/** Expected methodology limitations, not source failures. */
+export const CAREER_NATAL_PATHWAY_BOUNDARY_DIAGNOSTICS: ReadonlySet<CareerNatalPathwayDiagnosticCode> = new Set([
+  'NATAL_PATHWAY_QUALIFICATION_METHOD_NOT_APPROVED',
+  'NATAL_PATHWAY_OUTCOME_LINK_NOT_ASSESSED'
+]);
 
 export interface CareerNatalPathwayEvidence {
   /** C7 candidate ID; not an outcome ID, profession ID or global evidence occurrence ID. */
@@ -52,6 +61,8 @@ export interface CareerNatalPathwayModeAssessment {
   readonly mode: CareerNatalPathwayMode;
   readonly status: CareerNatalPathwayStatus;
   readonly reason: CareerNatalPathwayReason;
+  /** PARTIAL retains established evidence while explicitly recording rejected/unresolved siblings. */
+  readonly sourceLinkageStatus: CareerNatalPathwaySourceLinkageStatus;
   /** An identified indication is still unqualified. No arrangement-authority rule exists. */
   readonly qualification: 'NOT_ASSESSED';
   readonly confidence: 'NOT_ASSESSED';

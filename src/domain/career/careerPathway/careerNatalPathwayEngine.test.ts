@@ -100,9 +100,13 @@ describe('FIX-07 natal pathway discovery', () => {
     const absent = analyzeCareerNatalPathways({});
     expect(absent.sourceCoverage).toBe('UNAVAILABLE');
     expect(absent.modes.map(item => item.mode)).toEqual(CAREER_NATAL_PATHWAY_MODES);
-    expect(absent.modes.every(item => item.status === 'NOT_ASSESSED')).toBe(true);
+    expect(absent.modes.every(item => item.status === 'NOT_ASSESSED' && item.sourceLinkageStatus === 'NOT_ASSESSED')).toBe(true);
     const empty = analyzeCareerNatalPathways({ foundation: foundation() });
     expect(mode(empty, 'EMPLOYMENT_SERVICE').status).toBe('NOT_IDENTIFIED');
+    expect(mode(empty, 'EMPLOYMENT_SERVICE').sourceLinkageStatus).toBe('NOT_ASSESSED');
+    expect(empty.diagnostics.map(item => item.code)).toEqual([
+      'NATAL_PATHWAY_OUTCOME_LINK_NOT_ASSESSED', 'NATAL_PATHWAY_QUALIFICATION_METHOD_NOT_APPROVED'
+    ]);
     expect(mode(empty, 'INDEPENDENT_PRACTICE').status).toBe('NOT_ASSESSED');
     const base = foundation();
     const partial = analyzeCareerNatalPathways({ foundation: { ...base, metadata: { ...base.metadata, dataCompleteness: 'PARTIAL' } } });
@@ -126,6 +130,7 @@ describe('FIX-07 natal pathway discovery', () => {
     const result = analyzeCareerNatalPathways({ foundation: foundation(record) });
     const row = mode(result, 'EMPLOYMENT_SERVICE');
     expect(row.status).toBe('HYPOTHESIS_IDENTIFIED');
+    expect(row.sourceLinkageStatus).toBe('RESOLVED');
     expect(row.qualification).toBe('NOT_ASSESSED');
     expect(row.confidence).toBe('NOT_ASSESSED');
     expect(row.evidence).toEqual([expect.objectContaining({
@@ -190,9 +195,64 @@ describe('FIX-07 natal pathway discovery', () => {
     ]) {
       const output = analyzeCareerNatalPathways({ foundation: broken });
       expect(mode(output, 'EMPLOYMENT_SERVICE').status).toBe('NOT_ASSESSED');
+      expect(mode(output, 'EMPLOYMENT_SERVICE').sourceLinkageStatus).toBe('UNRESOLVED');
+      expect(output.diagnostics).toContainEqual({ code: 'NATAL_PATHWAY_SOURCE_LINK_INVALID', sourceId: record.resolved.candidateId });
       expect(mode(output, 'EMPLOYMENT_SERVICE').evidence).toEqual([]);
       expect(output.sourceCoverage).toBe('PARTIAL');
     }
+  });
+
+  it.each([
+    { houses: [6], status: 'HYPOTHESIS_IDENTIFIED', reason: 'NATAL_INDICATOR_ONLY' },
+    { houses: [2, 11], status: 'CONTEXT_ONLY', reason: 'WORK_CONTEXT_NOT_ARRANGEMENT' }
+  ] as const)('retains $status but exposes partial linkage for a broken sibling in the same mode', ({ houses, status, reason }) => {
+    const good = sourceRecord('SERVICE_EMPLOYMENT', houses, 'good');
+    const broken = sourceRecord('SERVICE_EMPLOYMENT', [6], 'broken');
+    const institutional = sourceRecord('INSTITUTIONAL_WORK', [12, 10], 'institutional');
+    const base = foundation(good, broken, institutional);
+    const result = analyzeCareerNatalPathways({ foundation: {
+      ...base, patternQualifications: base.patternQualifications.filter(row => row.patternId !== broken.pattern.patternId)
+    } });
+    const row = mode(result, 'EMPLOYMENT_SERVICE');
+    expect(row.status).toBe(status);
+    expect(row.reason).toBe(reason);
+    expect(row.sourceLinkageStatus).toBe('PARTIAL');
+    expect(row.evidence.map(item => item.mechanismCandidateId)).toEqual([good.resolved.candidateId]);
+    expect(row.qualification).toBe('NOT_ASSESSED');
+    expect(result.sourceCoverage).toBe('PARTIAL');
+    expect(mode(result, 'INSTITUTIONAL_WORK').sourceLinkageStatus).toBe('RESOLVED');
+    expect(result.diagnostics).toContainEqual({ code: 'NATAL_PATHWAY_SOURCE_LINK_INVALID', sourceId: broken.resolved.candidateId });
+  });
+
+  it('reports a missing normalized candidate even when normalization itself finds no conflict', () => {
+    const record = sourceRecord('SERVICE_EMPLOYMENT', [6]);
+    const base = foundation(record);
+    // The raw candidate is internally valid, but the wrapper declares an ID
+    // absent from the normalized candidate index. No duplicate is involved.
+    const result = analyzeCareerNatalPathways({ foundation: {
+      ...base, resolvedMechanisms: [{ ...record.resolved, candidateId: 'unmatched-wrapper' }]
+    } });
+    expect(result.sourceCoverage).toBe('PARTIAL');
+    expect(mode(result, 'EMPLOYMENT_SERVICE')).toMatchObject({
+      status: 'NOT_ASSESSED', sourceLinkageStatus: 'UNRESOLVED', reason: 'SOURCE_LINKAGE_UNRESOLVED', evidence: []
+    });
+    expect(result.diagnostics).toContainEqual({ code: 'NATAL_PATHWAY_SOURCE_LINK_INVALID', sourceId: 'unmatched-wrapper' });
+    expect(result.diagnostics.some(item => item.code === 'NATAL_PATHWAY_SOURCE_DUPLICATE_CONFLICT')).toBe(false);
+  });
+
+  it('marks every declared mode on a conflicting wrapper ID regardless of order', () => {
+    const record = sourceRecord('SERVICE_EMPLOYMENT', [6]);
+    const base = foundation(record);
+    const conflicting: ResolvedMechanism = { ...record.resolved, mechanismType: 'INSTITUTIONAL_WORK' };
+    const forward = analyzeCareerNatalPathways({ foundation: { ...base, resolvedMechanisms: [record.resolved, conflicting] } });
+    const reverse = analyzeCareerNatalPathways({ foundation: { ...base, resolvedMechanisms: [conflicting, record.resolved] } });
+    expect(forward).toEqual(reverse);
+    expect(forward.sourceCoverage).toBe('PARTIAL');
+    expect(mode(forward, 'EMPLOYMENT_SERVICE').sourceLinkageStatus).toBe('UNRESOLVED');
+    expect(mode(forward, 'INSTITUTIONAL_WORK').sourceLinkageStatus).toBe('UNRESOLVED');
+    expect(forward.diagnostics.filter(item => item.code === 'NATAL_PATHWAY_SOURCE_LINK_INVALID')).toEqual([
+      { code: 'NATAL_PATHWAY_SOURCE_LINK_INVALID', sourceId: record.resolved.candidateId }
+    ]);
   });
 
   it('excludes quarantined patterns, rejected evidence and invalid foundation contracts', () => {
@@ -220,6 +280,8 @@ describe('FIX-07 natal pathway discovery', () => {
     const reversed = analyzeCareerNatalPathways({ foundation: foundation(second, first) });
     expect(result).toEqual(reversed);
     expect(mode(result, 'EMPLOYMENT_SERVICE').evidence.map(item => item.mechanismCandidateId)).toEqual(['candidate-a', 'candidate-z']);
+    expect(mode(result, 'EMPLOYMENT_SERVICE').sourceLinkageStatus).toBe('RESOLVED');
+    expect(result.diagnostics.some(item => item.code === 'NATAL_PATHWAY_SOURCE_LINK_INVALID')).toBe(false);
     expect(Object.isFrozen(result)).toBe(true);
     expect(Object.isFrozen(result.modes)).toBe(true);
     expect(Object.isFrozen(mode(result, 'EMPLOYMENT_SERVICE').evidence[0].establishingEvidenceIds)).toBe(true);

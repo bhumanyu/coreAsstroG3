@@ -41,6 +41,19 @@ Discovery rules route typed source vocabulary; the arrangement qualification reg
 * Every mode has qualification/confidence NOT_ASSESSED. Coexistence is not hybrid, relative superiority or a recommendation. Timing/outcome corroboration is NOT_ASSESSED because no approved exact same-pathway link exists. Skills, experience, financial readiness, preference and market/opportunity remain unknown. No practical financial decisions are inferred.
 * Existing B05 results and evidence IDs remain available and unchanged, but UI explicitly labels outcome categories and clarifies the compatibility scope. New natal evidence is optional for persisted older records, is deep-copied at product boundary, and rendered independently of B05 availability. English and Hindi copy supplied. Technical source IDs only appear in Technical Evidence.
 
+## Review follow-up: mode-level continuity and informational notices
+
+The primary hypothesis/context status and reason describe retained evidence. They intentionally do not downgrade a valid hypothesis just because another source for the same mode fails. The separate, required `sourceLinkageStatus` states what happened in the mode's observed source inventory:
+
+| Linkage status | Meaning |
+| --- | --- |
+| RESOLVED | At least one source was linked, with no known rejected/unresolved sibling for this mode. Not a qualification or complete methodology claim. |
+| PARTIAL | At least one source linked and at least one sibling was unresolved or ineligible. |
+| UNRESOLVED | At least one unresolved or ineligible source and no retained link. |
+| NOT_ASSESSED | Neither retained links nor known unresolved source rows for this mode. |
+
+Missing wrapper/candidate joins now always emit a source-link-invalid diagnostic and downgrade overall source coverage to PARTIAL, even if normalization emitted no error. Dropped wrapper IDs are accounted for across all affected declared modes; retained unique wrapper IDs are processed once. Exact duplicate records do not create false partial status. Compact and detailed UI expose the partial-linkage limitation without showing technical IDs outside Technical Evidence. The two permanent methodology-boundary codes always remain informational notices, grouped separately from source diagnostics; they are not error states and never downgrade source coverage. New tests cover partial hypothesis/context, silent join failure, conflicting wrapper modes, exact collapse, independent linkage state, English/Hindi presentation and the informational grouping.
+
 ## Validation checklist (owner executes manually)
 
 Tests added for absent/partial/empty, generic service and institution, scoped employment, independent future producer, both/coexistence, neither, ambiguous/missing/quarantined records, source identity, deterministic deduplication, immutable output, no qualification or practical recommendation, and independent UI/DTO availability when B05 is absent. Future-producer fixtures are synthetic and do not establish live coverage or validate a natal rule. Existing B05 regression tests remain.
