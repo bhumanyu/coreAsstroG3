@@ -8,8 +8,16 @@ import {
   formatRelationship,
   formatSeverity
 } from '../overviewFormat';
+import i18n from '../../../i18n/i18n';
 
 describe('Overview Presentation Formatters (P-UI-03)', () => {
+  it('uses Hindi copy when i18n language is Hindi', () => {
+    i18n.changeLanguage('hi');
+    expect(formatDirection('SUPPORT')).not.toBe('Supportive');
+    expect(formatConfidence('HIGH')).not.toBe('High evidence confidence');
+    expect(formatProductStatus('READY')).not.toBe('Complete');
+    i18n.changeLanguage('en');
+  });
   describe('formatDirection', () => {
     it('formats real ProductDirection literals', () => {
       expect(formatDirection('SUPPORT')).toBe('Supportive');

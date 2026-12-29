@@ -1,4 +1,6 @@
 import type { BirthDetails } from '../types';
+import i18n from '../i18n/i18n';
+import { getLocale } from '../i18n/localeUtils';
 
 export interface BirthContext {
   name?: string;
@@ -17,16 +19,19 @@ export function buildBirthContext(birthDetails?: BirthDetails): BirthContext | u
   const isoClean = birthDetails.dateTimeStr;
 
   let formattedDate = '';
+  const language: 'en' | 'hi' = i18n.language.startsWith('hi') ? 'hi' : 'en';
   try {
-    formattedDate = new Date(isoClean).toLocaleString('en-US', {
+    formattedDate = new Date(isoClean).toLocaleString(getLocale(language), {
       dateStyle: 'medium',
       timeStyle: 'short',
-      timeZone: tz
+      timeZone: tz,
+      numberingSystem: 'latn'
     });
   } catch {
-    formattedDate = new Date(isoClean).toLocaleString('en-US', {
+    formattedDate = new Date(isoClean).toLocaleString(getLocale(language), {
       dateStyle: 'medium',
-      timeStyle: 'short'
+      timeStyle: 'short',
+      numberingSystem: 'latn'
     });
   }
 
@@ -40,7 +45,7 @@ export function buildBirthContext(birthDetails?: BirthDetails): BirthContext | u
     }[tz] || tz;
 
   return {
-    name: birthDetails.name || 'Birth Chart',
+    name: birthDetails.name || i18n.t('dashboard:format.birthChart'),
     placeOfBirth: birthDetails.placeOfBirth,
     formattedDate,
     zoneLabel,

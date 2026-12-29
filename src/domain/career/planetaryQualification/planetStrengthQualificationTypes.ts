@@ -31,6 +31,12 @@ export interface PlanetStrengthDiagnostic {
   readonly kind: PlanetFactorKind;
   readonly code: 'SOURCE_MISSING' | 'SOURCE_IDENTITY_MISMATCH' | 'SOURCE_INVALID';
 }
+export type PlanetStrengthCoverageState = 'FULL' | 'PARTIAL' | 'UNAVAILABLE' | 'INVALID_SOURCE';
+export interface PlanetStrengthCoverage {
+  readonly core: PlanetStrengthCoverageState;
+  readonly contextual: PlanetStrengthCoverageState;
+  readonly provenance: PlanetStrengthCoverageState;
+}
 export interface PlanetStrengthQualificationResult {
   readonly planet: Planet;
   readonly dignity: Factor<DignityAnalysis>;
@@ -49,7 +55,7 @@ export interface PlanetStrengthQualificationResult {
   readonly lordship: Factor<{ houses: readonly number[] }>;
   readonly factors: readonly PlanetStrengthFactor[];
   readonly qualification: 'NOT_ASSESSED';
-  readonly coverage: 'FULL' | 'PARTIAL' | 'UNAVAILABLE' | 'INVALID_SOURCE';
+  readonly coverage: PlanetStrengthCoverage;
   readonly provenance: readonly PlanetStrengthProvenance[];
   readonly diagnostics: readonly PlanetStrengthDiagnostic[];
 }

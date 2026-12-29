@@ -8,12 +8,12 @@ export interface WealthFinancialFactsSectionProps {
   readonly financialData: WealthFinancialDataViewModel;
 }
 
-const displayValue = (item: WealthFinancialItemViewModel): string => {
-  if (item.availability !== 'AVAILABLE') return 'Unavailable';
+const displayValue = (item: WealthFinancialItemViewModel, t: (key: string) => string): string => {
+  if (item.availability !== 'AVAILABLE') return t('financialFacts.unavailableValue');
   if (typeof item.value === 'string' || typeof item.value === 'number' || typeof item.value === 'boolean') {
     return String(item.value) + (item.currency ? ' ' + item.currency : '') + (item.unit ? ' ' + item.unit : '');
   }
-  return 'Supplied value is present; structured detail is not rendered.';
+  return t('financialFacts.structuredDetailUnavailable');
 };
 
 const FinancialDatum: React.FC<{ item: WealthFinancialItemViewModel }> = ({ item }) => {
@@ -28,7 +28,7 @@ const FinancialDatum: React.FC<{ item: WealthFinancialItemViewModel }> = ({ item
           : enumLabel(tEnum, 'productAvailability', item.availability)}
       </span>
     </div>
-    <p className="text-base font-semibold text-ca-text ">{displayValue(item)}</p>
+    <p className="text-base font-semibold text-ca-text ">{displayValue(item, t)}</p>
     {item.availability === 'AVAILABLE' && (
       <dl className="grid grid-cols-1 gap-1 text-xs text-ca-text-muted sm:grid-cols-2">
         {item.period && <div><dt className="inline font-semibold text-ca-text-muted ">{t('financialFacts.period')}: </dt><dd className="inline">{item.period}</dd></div>}

@@ -48,28 +48,56 @@ export function projectPlanetaryQualification(
   const assessments = foundationPlanet?.assessments.filter(row => row.dimension === 'combustion') ?? [];
   const assessment = assessments.length === 1 ? assessments[0] : undefined;
   // Relevant C6 rows retain the complete assessment in the existing trace.
-  const traceCombustion = condition?.planetaryInfluenceTrace?.intrinsicStrength.combustionAssessment;
+  const traceCombustion = condition?.planetaryInfluenceTrace?.intrinsicStrength?.combustionAssessment;
   const c6Combustion = condition?.combustionAssessment ?? traceCombustion;
-  const invalid = conditions.length > 1 || planets.length > 1 || assessments.length > 1 ||
-    qualification.combustion.status === 'INVALID_SOURCE' || assessment?.state === 'INVALID' ||
-    (assessment !== undefined && (assessment.sourceReference.planet !== planet || assessment.sourceReference.producer !== 'C6')) ||
-    (condition?.planetaryInfluenceTrace !== undefined && condition.planetaryInfluenceTrace.planet !== planet) ||
-    (condition?.combustionAssessment !== undefined && traceCombustion !== undefined &&
-      !same(condition.combustionAssessment, traceCombustion)) ||
-    (qualification.combustion.value !== undefined && c6Combustion !== undefined &&
-      !same(qualification.combustion.value, c6Combustion));
-  const linked = !invalid && qualification.combustion.value !== undefined && c6Combustion !== undefined &&
-    assessment !== undefined && assessment.value === qualification.combustion.value.category;
+  const category = qualification.combustion.value?.category;
+  const compactCategory = category === 'NOT_APPLICABLE' ? 'NOT_COMBUST' : category;
   const resolved = new Set(c11.evidenceIntegrity?.resolvedIdentities ?? []);
   const duplicates = new Set(c11.evidenceIntegrity?.duplicateIds ?? []);
   const excluded = new Set(c11.evidenceScopeCoverage?.find(row => row.scope === 'NATAL')?.excludedIdentityIds ?? []);
   const c11IdentityIds = new Set(c11.evidenceIds.filter(id => resolved.has(id) && !duplicates.has(id) && !excluded.has(id)));
   const c11SourceIds = new Set(c11.sourceIds);
   const c11RuleIds = new Set(c11.ruleIds);
-  // C6 combustion currently carries a source reference, not a C4 occurrence.
-  // Only already-present and C11-resolved occurrence IDs can appear in this link.
-  const sourceOccurrenceIds = linked ? assessment.sourceOccurrenceIds.filter(id =>
-    foundationPlanet?.evidenceOccurrences.some(row => row.occurrenceId === id) && c11SourceIds.has(id)) : [];
+  const source = assessment?.sourceReference;
+  const directPath = 'CareerNatalAnalysis.condition[].combustionAssessment';
+  const tracePath = 'CareerNatalAnalysis.condition[].planetaryInfluenceTrace.intrinsicStrength.combustionAssessment';
+  // The foundation actually references the compact C6 combustion field. Only that
+  // producer path or an explicitly resolving detailed assessment path is allowed.
+  const sourcePathValid = source?.path === 'CareerNatalAnalysis.condition[].combustion' ||
+    (source?.path === directPath && condition?.combustionAssessment !== undefined) ||
+    (source?.path === tracePath && traceCombustion !== undefined);
+  const occurrenceIds = assessment?.sourceOccurrenceIds;
+  const invalidOccurrences = assessment !== undefined && (!Array.isArray(occurrenceIds) ||
+    new Set(occurrenceIds).size !== occurrenceIds.length ||
+    (source?.occurrenceId !== undefined && !occurrenceIds.includes(source.occurrenceId)) ||
+    occurrenceIds.some(id => {
+      if (typeof id !== 'string' || !/^\S+$/.test(id) || excluded.has(id) || duplicates.has(id) ||
+          foundationPlanet?.evidenceOccurrences.filter(row => row.occurrenceId === id).length !== 1 ||
+          c11.sourceIds.filter(sourceId => sourceId === id).length !== 1) return true;
+      const sources = natal.evidence.filter(item => item.sourceIds.includes(id));
+      return !sources.some(item => isNatalStrengthMappable(item.strength) &&
+        natal.evidence.filter(other => other.identityKey === item.identityKey).length === 1 &&
+        c11IdentityIds.has(item.identityKey) && c11.evidenceIds.filter(identity => identity === item.identityKey).length === 1 &&
+        !c11.evidenceIntegrity?.unresolvedIds.includes(item.identityKey) &&
+        item.ruleId !== undefined && c11RuleIds.has(item.ruleId));
+    }));
+  const invalid = conditions.length > 1 || planets.length > 1 || assessments.length > 1 ||
+    qualification.combustion.status === 'INVALID_SOURCE' || assessment?.state === 'INVALID' ||
+    (assessment !== undefined && (source?.planet !== planet || source?.producer !== 'C6' || !sourcePathValid)) ||
+    (condition?.planetaryInfluenceTrace !== undefined && condition.planetaryInfluenceTrace.planet !== planet) ||
+    (condition?.combustionAssessment !== undefined && traceCombustion !== undefined &&
+      !same(condition.combustionAssessment, traceCombustion)) ||
+    (c6Combustion !== undefined && (c6Combustion.planet !== planet ||
+      (qualification.combustion.value !== undefined && !same(qualification.combustion.value, c6Combustion)))) ||
+    (category !== undefined && condition?.combustion !== undefined && condition.combustion !== 'UNAVAILABLE' &&
+      condition.combustion !== compactCategory) ||
+    (category !== undefined && assessment?.value !== undefined && assessment.value !== 'UNAVAILABLE' && assessment.value !== category) ||
+    invalidOccurrences;
+  const linked = !invalid && category !== undefined && c6Combustion !== undefined &&
+    assessment !== undefined && assessment.value === category && condition?.combustion === compactCategory;
+  // C6 normally has a source-record link and no occurrence. Nonempty declared
+  // occurrence lists must resolve in full: never silently filter or synthesize IDs.
+  const sourceOccurrenceIds = linked ? occurrenceIds ?? [] : [];
   const relationships = (foundationPlanet?.relationships ?? []).filter(row => row.sourceStatus === 'VALID' &&
     row.planet === planet && row.sourceOccurrenceId !== undefined);
   const careerRelationships = relationships.flatMap(row => {
@@ -98,9 +126,8 @@ export function projectPlanetaryQualification(
       status: invalid ? 'INVALID_SOURCE' : linked ? 'LINKED' : 'NOT_ASSESSED',
       ...(linked ? { sourceReference: {
         ...assessment.sourceReference,
-        path: condition?.combustionAssessment
-          ? 'CareerNatalAnalysis.condition[].combustionAssessment'
-          : 'CareerNatalAnalysis.condition[].planetaryInfluenceTrace.intrinsicStrength.combustionAssessment'
+        path: source?.path === directPath || source?.path === tracePath ? source.path
+          : condition?.combustionAssessment ? directPath : tracePath
       } } : {}),
       sourceOccurrenceIds: [...new Set(sourceOccurrenceIds)].sort(), careerEffectApplied: 'NOT_ASSESSED'
     },

@@ -19,6 +19,8 @@ import {
 import { Calendar, Clock, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { enumLabel } from '../../i18n/enumLabels';
+import i18n from '../../i18n/i18n';
+import { getLocale } from '../../i18n/localeUtils';
 
 export interface SelectedPeriodSectionProps {
   readonly dashPeriodOptions?: ProductDashaPeriodOptions;
@@ -34,13 +36,14 @@ const TEMPORAL_BADGE_CLASSES: Record<ProductTemporalRelation, string> = {
   UNKNOWN: 'bg-amber-950/60 border-amber-800/80 text-amber-300'
 };
 
-function formatDate(isoString: string): string {
+function formatDate(isoString: string, language: 'en' | 'hi'): string {
   const date = new Date(isoString);
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString(getLocale(language), {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
-    timeZone: 'UTC'
+    timeZone: 'UTC',
+    numberingSystem: 'latn'
   });
 }
 
@@ -52,6 +55,7 @@ export const SelectedPeriodSection: React.FC<SelectedPeriodSectionProps> = ({
 }) => {
   const { t } = useTranslation('dasha');
   const { t: tEnum } = useTranslation('enums');
+  const language: 'en' | 'hi' = i18n.language.startsWith('hi') ? 'hi' : 'en';
   const mapDiagnosticToExplanation = (code: string) => enumLabel(tEnum, 'selectedPeriodDiagnostic', code);
   const [selectedMahadashaId, setSelectedMahadashaId] = useState<string>('');
   const [selectedAntardashaId, setSelectedAntardashaId] = useState<string>('');
@@ -135,7 +139,7 @@ export const SelectedPeriodSection: React.FC<SelectedPeriodSectionProps> = ({
                   disabled={!md.valid}
                   title={!md.valid ? md.diagnostics.map(mapDiagnosticToExplanation).join(', ') : undefined}
                 >
-                  {md.planet} — {formatDate(md.start)} UTC → {formatDate(md.end)} UTC ({enumLabel(tEnum, 'temporalRelation', md.temporalRelation)})
+                  {md.planet} — {formatDate(md.start, language)} UTC → {formatDate(md.end, language)} UTC ({enumLabel(tEnum, 'temporalRelation', md.temporalRelation)})
                   {!md.valid && ` (${t('selection.invalid')})`}
                 </option>
               ))}
@@ -164,7 +168,7 @@ export const SelectedPeriodSection: React.FC<SelectedPeriodSectionProps> = ({
                   disabled={!ad.valid}
                   title={!ad.valid ? ad.diagnostics.map(mapDiagnosticToExplanation).join(', ') : undefined}
                 >
-                  {ad.planet} — {formatDate(ad.start)} UTC → {formatDate(ad.end)} UTC ({enumLabel(tEnum, 'temporalRelation', ad.temporalRelation)})
+                  {ad.planet} — {formatDate(ad.start, language)} UTC → {formatDate(ad.end, language)} UTC ({enumLabel(tEnum, 'temporalRelation', ad.temporalRelation)})
                   {!ad.valid && ' (Invalid)'}
                 </option>
               ))}
@@ -220,7 +224,7 @@ export const SelectedPeriodSection: React.FC<SelectedPeriodSectionProps> = ({
               <span className="font-semibold">{selectedAntardasha.planet}</span> AD
             </div>
             <div className="text-xs text-ca-text-muted font-mono-code">
-              {formatDate(selectedAntardasha.start)} UTC - {formatDate(selectedAntardasha.end)} UTC
+              {formatDate(selectedAntardasha.start, language)} UTC - {formatDate(selectedAntardasha.end, language)} UTC
             </div>
             {(!selectedMahadasha.valid || !selectedAntardasha.valid) && (
               <div className="flex items-start gap-2 text-xs text-amber-400">
