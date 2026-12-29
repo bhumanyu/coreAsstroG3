@@ -1061,7 +1061,7 @@ describe('Canonical ProductAnalysis Mapper & Selectors (P-UI-02)', () => {
           patternId: 'pattern-fixture', patternIdentityKey: 'identity-fixture',
           patternQualificationStatus: 'INSUFFICIENT_DATA' as const, role: 'WORK_CONTEXT_ONLY' as const,
           scopedHouseIds: [2], patternHouseIds: [2, 10],
-          establishingEvidenceIds: ['evidence-fixture'], establishingRelationshipIds: ['relationship-fixture'],
+          establishingEvidenceIds: ['evidence-fixture'], structuralEvidenceIds: ['structural-fixture'], establishingRelationshipIds: ['relationship-fixture'],
           patternClassificationEvidenceIds: [], patternClassificationRuleIds: [], participantIds: []
         }]
       } : row)
@@ -1072,7 +1072,12 @@ describe('Canonical ProductAnalysis Mapper & Selectors (P-UI-02)', () => {
       } }, context: sampleContext });
     const career = selectCareerViewModel(analysis);
     const expected = { status: 'CONTEXT_ONLY', reason: 'WORK_CONTEXT_NOT_ARRANGEMENT', sourceLinkageStatus: 'PARTIAL' };
-    expect(analysis.career.natalPathways?.modes.find(row => row.mode === 'EMPLOYMENT_SERVICE')).toMatchObject(expected);
+    const projected = analysis.career.natalPathways?.modes.find(row => row.mode === 'EMPLOYMENT_SERVICE');
+    expect(projected).toMatchObject(expected);
+    expect(projected?.evidence[0].establishingEvidenceIds).toEqual(['evidence-fixture']);
+    expect(projected?.evidence[0].structuralEvidenceIds).toEqual(['structural-fixture']);
+    expect(Object.isFrozen(projected?.evidence[0].structuralEvidenceIds)).toBe(true);
+    expect(projected?.evidence[0].structuralEvidenceIds).not.toBe(natal.modes.find(row => row.mode === 'EMPLOYMENT_SERVICE')?.evidence[0].structuralEvidenceIds);
     expect(career.natalPathways?.modes.find(row => row.mode === 'EMPLOYMENT_SERVICE')).toMatchObject(expected);
     expect(selectCareerInsightsViewModel(analysis, career).natalPathways?.modes.find(row => row.mode === 'EMPLOYMENT_SERVICE')).toMatchObject(expected);
     expect(analysis.career.pathwayPotential).toBeUndefined();

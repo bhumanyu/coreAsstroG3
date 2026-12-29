@@ -92,7 +92,8 @@ import {
   calculateEvidenceConfidence,
   projectDomainInterpretationForAi,
   interpretDomain,
-  createDefaultDomainInterpreterRegistry
+  createDefaultDomainInterpreterRegistry,
+  getCareerConclusionData
 } from '../interpretation';
 import type {
   CareerFinalSynthesisResult,
@@ -891,30 +892,30 @@ describe('CareerDomainInterpreterV2', () => {
               },
               ...(missingSiblingLevels
                 ? {
-                    ad: {
-                      ...canonical.ad,
-                      effect: 'INSUFFICIENT_DATA',
-                      direction: 'UNAVAILABLE',
-                      strength: 'UNDETERMINED',
-                      conditionAssessment: 'UNAVAILABLE'
-                    },
-                    pd: {
-                      ...canonical.pd,
-                      effect: 'INSUFFICIENT_DATA',
-                      direction: 'UNAVAILABLE',
-                      strength: 'UNDETERMINED',
-                      conditionAssessment: 'UNAVAILABLE'
-                    }
+                  ad: {
+                    ...canonical.ad,
+                    effect: 'INSUFFICIENT_DATA',
+                    direction: 'UNAVAILABLE',
+                    strength: 'UNDETERMINED',
+                    conditionAssessment: 'UNAVAILABLE'
+                  },
+                  pd: {
+                    ...canonical.pd,
+                    effect: 'INSUFFICIENT_DATA',
+                    direction: 'UNAVAILABLE',
+                    strength: 'UNDETERMINED',
+                    conditionAssessment: 'UNAVAILABLE'
                   }
+                }
                 : {}),
               evidence: linkedEvidence
                 ? [{
-                    ...mdEvidence,
-                    provenance: {
-                      ...mdEvidence.provenance,
-                      natalRootIds
-                    }
-                  }]
+                  ...mdEvidence,
+                  provenance: {
+                    ...mdEvidence.provenance,
+                    natalRootIds
+                  }
+                }]
                 : [],
               hierarchy: {
                 ...canonical.hierarchy!,
@@ -2288,13 +2289,13 @@ describe('CareerDomainInterpreterV2', () => {
           const callIndex = results.length;
           const returned = callIndex === 0
             ? Object.freeze({
-                ...result,
-                finalStatus: result.finalStatus === 'CHALLENGED' ? 'SUPPORTED' as const : 'CHALLENGED' as const,
-                finalDirection: result.finalDirection === 'CHALLENGE' ? 'SUPPORT' as const : 'CHALLENGE' as const,
-                finalStrength: result.finalStrength === 'VERY_WEAK' ? 'VERY_STRONG' as const : 'VERY_WEAK' as const,
-                confidence: result.confidence === 'HIGH' ? 'LOW' as const : 'HIGH' as const,
-                statement: 'Corrupted preliminary C11 result'
-              })
+              ...result,
+              finalStatus: result.finalStatus === 'CHALLENGED' ? 'SUPPORTED' as const : 'CHALLENGED' as const,
+              finalDirection: result.finalDirection === 'CHALLENGE' ? 'SUPPORT' as const : 'CHALLENGE' as const,
+              finalStrength: result.finalStrength === 'VERY_WEAK' ? 'VERY_STRONG' as const : 'VERY_WEAK' as const,
+              confidence: result.confidence === 'HIGH' ? 'LOW' as const : 'HIGH' as const,
+              statement: 'Corrupted preliminary C11 result'
+            })
             : result;
           results.push(returned);
           return returned;
@@ -2498,7 +2499,7 @@ describe('CareerDomainInterpreterV2', () => {
             })
           });
         });
-      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => { });
       const continuityValidator = (input: EvidenceContinuityValidationInput): EvidenceContinuityReport => ({
         c11Validation: input.c11Validation,
         issues: [],
@@ -3203,7 +3204,7 @@ describe('CareerDomainInterpreterV2', () => {
 
       const refined = foundation?.mechanismRefinements.filter((refinement: any) => refinement.resolution === 'REFINED') ?? [];
       if (refined.length === 0) {
-        expect(        foundation?.mechanismRefinements.every((refinement: any) =>
+        expect(foundation?.mechanismRefinements.every((refinement: any) =>
           refinement.resolution === 'UNRESOLVED' || refinement.resolution === 'UNCHANGED'
         )).toBe(true);
         return;
@@ -3704,10 +3705,11 @@ describe('CareerDomainInterpreterV2', () => {
       expect(v2.conclusionData?.careerAnalyticalAxes?.promise.status).toBeDefined();
       expect(v2.conclusionData?.careerAnalyticalAxes?.sustainability.status).toBe('UNAVAILABLE');
       // B02 is a downstream qualification only; no observed event is inferred from this chart.
-      expect(v2.conclusionData?.careerNatalPathwayAssessment).toBeDefined();
-      expect(v2.conclusionData?.careerNatalPathwayAssessment?.modes).toHaveLength(9);
-      expect(v2.conclusionData?.careerNatalPathwayAssessment?.modes.every((item: { readonly qualification: string }) => item.qualification === 'NOT_ASSESSED')).toBe(true);
-      expect(v2.conclusionData?.careerNatalPathwayAssessment?.timingOutcomeCorroboration.status).toBe('NOT_ASSESSED');
+      const natalPathwayAssessment = getCareerConclusionData(v2)?.careerNatalPathwayAssessment;
+      expect(natalPathwayAssessment).toBeDefined();
+      expect(natalPathwayAssessment?.modes).toHaveLength(9);
+      expect(natalPathwayAssessment?.modes.every(item => item.qualification === 'NOT_ASSESSED')).toBe(true);
+      expect(natalPathwayAssessment?.timingOutcomeCorroboration.status).toBe('NOT_ASSESSED');
       expect(v2.conclusionData?.careerOutcomeAnalysis).toBeDefined();
       expect(v2.conclusionData?.careerOutcomeAnalysis?.observedOutcomes).toEqual([]);
       expect(v2.conclusionData?.careerOutcomeAnalysis?.guaranteedOutcomeAvailable).toBe(false);
