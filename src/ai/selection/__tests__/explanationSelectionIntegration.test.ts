@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 import type { AiContext, AiEvidence } from '../../types/aiContextTypes';
 import { adaptExplanationSelectionInput } from '../explanationSelectionAdapter';
 import { select } from '../deterministicSelector';
+import { buildSelectedExplanationContext } from '../buildSelectedExplanationContext';
+import { buildClaimCatalog } from '../../../../server/src/ai/claimCatalog';
 import type { ExplanationSelectionAdapterResult } from '../explanationSelectionAdapter';
 import type { SelectionResult } from '../selectionTypes';
 
 /**
- * DES-02C1/R3 — SELECTED-PERIOD INTEGRATION SCAFFOLD (test-only).
+ * DES-02C1/R3 — SELECTED-PERIOD SIMULATION SCAFFOLD (test-only).
  *
  * Exercises the path AiContext -> adaptExplanationSelectionInput ->
  * deterministicSelector.select -> SIMULATED graph retention. The retention
@@ -235,5 +237,66 @@ describe('DES-02C1/R3 scaffold — selected-period reference outcomes cannot pro
     expect(selection.selectedIds).toContain('rule:R-SHARED:WEALTH');
     expect(selection.selectedIds).toContain('relationship:D-SUP:finding:assessment:CAREER:domain');
     expect(selection.selectedIds).toContain('relationship:D-CHAL:finding:assessment:CAREER:domain');
+  });
+});
+
+describe('DES-02C2 — real graph materializer and catalog integration', () => {
+  const versions = { ruleVersion: 'synthetic-rule', interpretationPolicyVersion: 'synthetic-policy' };
+
+  it.each([
+    ['absent', []],
+    ['RULE-kind', [{ evidenceId: 'PER-1', stage: 'CAREER' as const, referenceKind: 'RULE' as const, classification: 'SUPPORTING' as const }]],
+    ['identity-only mismatch', [{ evidenceId: 'OTHER', identityKey: 'PER-KEY', stage: 'CAREER' as const, classification: 'SUPPORTING' as const }]],
+    ['multiple', [
+      { evidenceId: 'PER-1', stage: 'CAREER' as const, classification: 'SUPPORTING' as const },
+      { evidenceId: 'PER-1', stage: 'CAREER' as const, classification: 'CHALLENGING' as const },
+    ]],
+  ])('rejects %s period reference from real materialization and catalog', (_label, refs) => {
+    const ctx = periodContext([evidence('PER-1', { identityKey: 'PER-KEY' })], refs);
+    const result = buildSelectedExplanationContext(ctx, 'SELECTED_PERIOD_ANALYSIS', versions);
+    expect(result.outcome).toBe('READY');
+    if (result.outcome !== 'READY') return;
+    expect(result.explanationContext.selectedPeriodReferences ?? []).toEqual([]);
+    expect(result.explanationContext.relationships).toEqual([]);
+    const catalog = buildClaimCatalog(result.explanationContext);
+    expect(catalog.input).not.toContain('PER-KEY');
+  });
+
+  it('preserves valid occurrence-level reference through the real materializer and catalog', () => {
+    const ctx = periodContext([evidence('PER-VALID')], [
+      { evidenceId: 'PER-VALID', stage: 'CAREER', classification: 'SUPPORTING' },
+    ]);
+    const result = buildSelectedExplanationContext(ctx, 'SELECTED_PERIOD_ANALYSIS', versions);
+    expect(result.outcome).toBe('READY');
+    if (result.outcome !== 'READY') return;
+    expect(result.explanationContext.selectedPeriodReferences).toContainEqual({
+      evidenceId: 'PER-VALID', effect: 'SUPPORT',
+    });
+    expect(() => buildClaimCatalog(result.explanationContext)).not.toThrow();
+  });
+
+  it('enforces relationship and rule closure against selected graph finding IDs', () => {
+    const ctx = {
+      ...periodContext([], []),
+      evidence: [evidence('CLOSURE-1', { ruleId: 'RULE-CLOSURE', effect: 'SUPPORT' })],
+      domainInterpretations: [{
+        domain: 'CAREER', evidenceOccurrenceIds: ['CLOSURE-1'], evidenceIdentityKeys: [],
+        evidence: [], conclusion: { statement: 'Synthetic assessment' },
+      }],
+    } as unknown as AiContext;
+    const result = buildSelectedExplanationContext(ctx, 'GENERAL_QUERY', versions);
+    expect(result.outcome).toBe('READY');
+    if (result.outcome !== 'READY') return;
+    const graph = result.explanationContext;
+    const findingIds = new Set(graph.findings.map(f => f.id));
+    for (const edge of graph.relationships) {
+      expect(findingIds.has(edge.sourceFindingId)).toBe(true);
+      expect(findingIds.has(edge.targetFindingId)).toBe(true);
+    }
+    for (const rule of graph.rules) {
+      expect(rule.findingIds.length).toBeGreaterThan(0);
+      for (const id of rule.findingIds) expect(findingIds.has(id)).toBe(true);
+    }
+    expect(() => buildClaimCatalog(graph)).not.toThrow();
   });
 });
