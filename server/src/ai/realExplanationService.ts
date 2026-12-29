@@ -18,7 +18,7 @@ import { validateGovernancePolicy } from '../governance/governancePolicy';
 import type { ServerConfig } from '../config/serverConfig';
 import { isAi03Task, type Ai03Task } from '../../../src/ai/types/ai03Task';
 import { buildProductAiContext } from '../../../src/ai/context/aiContextFactory';
-import { buildExplanationContext } from '../../../src/ai/context/buildExplanationContext';
+import { buildSelectedExplanationContext } from '../../../src/ai/selection/buildSelectedExplanationContext';
 import { createAiRequest } from '../../../src/ai/api/createAiRequest';
 import { mapAi03ClaimResponse } from '../../../src/ai/providers/openai/mapAi03ClaimResponse';
 import type { Ai02ClaimSubmission } from '../../../src/ai/validation/ai02ClaimTypes';
@@ -217,7 +217,7 @@ export function createRealExplanationService(
           temporalState: d.temporalState,
         });
 
-        const graph = buildExplanationContext(
+        const selectedGraph = buildSelectedExplanationContext(
           context,
           operation.task,
           {
@@ -225,7 +225,11 @@ export function createRealExplanationService(
             interpretationPolicyVersion: d.interpretationPolicyVersion,
           },
         );
-
+        if (selectedGraph.outcome === 'INSUFFICIENT') {
+          outcome = 'REJECTED';
+          answer = fail('REJECTED');
+        } else {
+        const graph = selectedGraph.explanationContext;
         const catalog = buildClaimCatalog(graph);
 
         // Ollama-only safe catalog diagnostics.
@@ -371,6 +375,7 @@ export function createRealExplanationService(
           if (outcome === 'SUCCEEDED') {
             await check(activeSignal);
           }
+        }
         }
       } catch (e) {
         if (e instanceof ProviderFailure) {
