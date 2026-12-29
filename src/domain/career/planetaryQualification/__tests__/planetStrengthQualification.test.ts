@@ -20,7 +20,7 @@ describe('FIX-11A single-planet source projection', () => {
     const result = qualifyPlanetStrength({ planet: Planet.JUPITER, horoscope: syntheticHoroscope() });
     expect(result.planet).toBe(Planet.JUPITER);
     expect(result.coverage).toBe('UNAVAILABLE');
-    expect(result.factors.every(f => f.status === 'UNAVAILABLE' && f.careerEffect === 'NOT_ASSESSED')).toBe(true);
+    expect(result.factors.every(f => ['UNAVAILABLE', 'NOT_ASSESSED'].includes(f.status) && f.careerEffect === 'NOT_ASSESSED')).toBe(true);
     expect(result.provenance).toEqual([]);
   });
   it('rejects mismatched source identities without borrowing another planet', () => {

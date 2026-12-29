@@ -4,7 +4,7 @@ import { buildCareerNarrativeProjection } from './careerFinalSynthesis/careerNar
 import { analyzeCareerNatalPathways } from './careerPathway/careerNatalPathwayEngine';
 import { buildCareerD10ExpressionLinks } from './careerD10ExpressionLinkage';
 import { buildCareerIntegratedInterpretation } from './careerInterpretation/careerIntegratedInterpretation';
-import type { Horoscope, Planet } from '../../types';
+import { type Horoscope, Planet } from '../../types';
 import {
   createHoroscopeForecastContext
 } from '../../core/analysis';
@@ -117,6 +117,7 @@ import type {
 import {
   buildCareerNatalAnalysis
 } from './careerNatalConvergence';
+import { projectPlanetaryQualification } from './planetaryQualification/planetStrengthQualificationIntegration';
 import { normalizeCareerNatalFoundation } from './natalFoundation/careerNatalFoundation';
 import type {
   CareerExpressionAnalysis
@@ -870,6 +871,10 @@ export function interpretCareerV2(
   });
 
   const canonicalC11Result: CareerFinalSynthesisResult = buildCareerFinalAnalysis(finalCanonicalC11Input);
+  // FIX-11E: read only validated C6/C7 and existing C11 references after synthesis.
+  const planetaryQualifications = Object.freeze([Planet.RAHU, Planet.JUPITER].map(planet =>
+    projectPlanetaryQualification(planet, horoscope, canonicalNatalAnalysis, careerNatalFoundation, canonicalC11Result)
+  ));
   // FIX-09: deterministic read-only projection, never an input to C11 or a new ledger.
   const careerSemanticGroups = groupCareerSemanticEvidence(
     canonicalEvidenceOutput.evidence, canonicalEvidenceOutput.dedupTrace,
@@ -1417,6 +1422,7 @@ export function interpretCareerV2(
       careerNarrativeProjection,
       careerAnalyticalAxes, // B01: sibling projection; does not alter C11
       natalFoundation: careerNatalFoundation,
+      planetaryQualifications,
       reasoningTraceGraph,
       evidenceContinuityReport, // Gate D: Evidence continuity validation report
       careerTrajectory, // P2-11G: Career trajectory analysis (downstream consumer of C11)
