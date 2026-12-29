@@ -44,7 +44,10 @@ export type SelectionEligibility = 'ELIGIBLE' | 'INELIGIBLE';
  *
  * - REQUIRED: the candidate is not selectable unless the target is selected.
  * - CONDITIONAL: enforced as REQUIRED only when `condition` is listed in the
- *   task policy's `dependencies.activeConditions`; otherwise OPTIONAL.
+ *   task policy's `dependencies.activeConditions`; otherwise OPTIONAL. A
+ *   CONDITIONAL dependency WITHOUT a `condition` token has unresolved
+ *   condition semantics and is treated as UNKNOWN — it is never silently
+ *   downgraded to OPTIONAL.
  * - OPTIONAL: never blocks selection; a missing target produces no omission.
  * - UNKNOWN: never silently treated as satisfied. If the target is not
  *   selected the candidate is omitted with UNKNOWN_DEPENDENCY and an
@@ -52,14 +55,40 @@ export type SelectionEligibility = 'ELIGIBLE' | 'INELIGIBLE';
  */
 export type SelectionDependencyCategory = 'REQUIRED' | 'CONDITIONAL' | 'OPTIONAL' | 'UNKNOWN';
 
+/**
+ * Provenance discriminator for a dependency edge, keeping relationship-
+ * sourced and rule-sourced dependencies distinguishable in diagnostics.
+ * The selector does NOT interpret the kind for enforcement; it is carried
+ * into omission details so callers can tell a relationship endpoint
+ * requirement apart from a rule-associated-finding requirement.
+ *
+ * - RELATIONSHIP_ENDPOINT: the target is an endpoint candidate required by
+ *   a RELATIONSHIP candidate.
+ * - RULE_ASSOCIATED_FINDING: the target is a finding associated with a RULE
+ *   candidate.
+ * - GENERIC (or absent): no specific provenance is claimed.
+ */
+export type SelectionDependencyKind =
+  | 'RELATIONSHIP_ENDPOINT'
+  | 'RULE_ASSOCIATED_FINDING'
+  | 'GENERIC';
+
 export interface SelectionDependency {
   /** Stable occurrence-level `candidateId` of the dependency target. */
   readonly targetCandidateId: string;
   readonly category: SelectionDependencyCategory;
   /**
+   * Optional provenance discriminator; defaults to 'GENERIC' semantics when
+   * absent. See SelectionDependencyKind.
+   */
+  readonly dependencyKind?: SelectionDependencyKind;
+  /**
    * Opaque condition token for CONDITIONAL dependencies. The selector does
    * not evaluate conditions; it only checks membership in the task policy's
-   * `activeConditions` list. Absent token => CONDITIONAL behaves as OPTIONAL.
+   * `activeConditions` list. An absent token means the condition semantics
+   * are unresolved: the dependency is treated as UNKNOWN (blocked with
+   * UNKNOWN_DEPENDENCY unless the target is already selected), never
+   * silently OPTIONAL.
    */
   readonly condition?: string;
 }
@@ -105,33 +134,66 @@ export interface SelectionCandidate {
    */
   readonly mandatory?: boolean;
   readonly dependencies?: readonly SelectionDependency[];
-  /** Audit/provenance references (identityKey, ruleId, source ids, ...). */
+  /**
+   * Audit/provenance references, opaque to the selector — it never reads
+   * provenance for eligibility, relevance, dependency, or capacity
+   * decisions. Expected keys (all optional; additional keys permitted):
+   * - 'identityKey': semantic identity key (e.g. DomainEvidence.identityKey);
+   *   never substitutes for the occurrence-level candidateId.
+   * - 'ruleId': producer rule id for RULE-sourced candidates (AiEvidence.ruleId).
+   * - 'sourceRecordId': upstream source-record identity.
+   * - 'relationshipId' / 'edgeId': relationship reference for RELATIONSHIP
+   *   candidates and their endpoint dependencies.
+   * These keys keep occurrence identity, rule identity, source-record
+   * identity, and relationship references explicitly distinguishable rather
+   * than collapsing them into an opaque blob.
+   */
   readonly provenance?: Readonly<Record<string, string | readonly string[]>>;
   readonly periodReference?: SelectionPeriodReference;
 }
 
 /**
- * Capacity bounds. Defaults mirror the current catalog contract
- * (server/src/ai/claimCatalog.ts:5-7): 24 selected claims, 80 choices,
- * 12 KiB serialized catalog. Each selected candidate consumes one claim and
- * one choice.
+ * Selection-stage capacity bounds (DES-02B). These bounds apply ONLY to the
+ * deterministic selection stage — they are NOT the catalog/provider limits.
+ *
+ * Every admitted candidate consumes one `maxSelected` slot, including
+ * candidates pulled into an atomic admission unit as direct REQUIRED /
+ * active-CONDITIONAL dependency members: a parent and its required
+ * dependencies are counted together, never partially.
+ *
+ * `maxCandidates` bounds how many admissible candidates are evaluated for
+ * admission, in deterministic policy order; candidates beyond the bound are
+ * omitted with CAPACITY without being evaluated (and therefore cannot be
+ * pulled in as dependency members either).
+ *
+ * `byteBudget` is an optional serialized-size bound measured per selected
+ * candidate via `measureBytes`; it defaults to DEFAULT_BYTE_BUDGET when
+ * `measureBytes` is supplied.
+ *
+ * Mapping these selection-stage bounds onto the provider catalog contract
+ * (24 selected claims / 80 choices / 12 KiB serialized catalog in
+ * server/src/ai/claimCatalog.ts) is a DES-02C concern. A COMPLETE outcome
+ * therefore does NOT prove the final catalog fits those provider limits.
  */
 export interface SelectionCapacity {
-  readonly maxSelectedClaims: number;
-  readonly maxChoices: number;
+  /** Maximum number of candidates admitted into `selectedIds`. */
+  readonly maxSelected: number;
+  /** Maximum number of admissible candidates evaluated for admission. */
+  readonly maxCandidates: number;
+  /** Optional byte budget over selected candidates; see SelectionByteMeasure. */
   readonly byteBudget?: number;
 }
 
-export const DEFAULT_MAX_SELECTED_CLAIMS = 24;
-export const DEFAULT_MAX_CHOICES = 80;
+export const DEFAULT_MAX_SELECTED = 24;
+export const DEFAULT_MAX_CANDIDATES = 80;
 export const DEFAULT_BYTE_BUDGET = 12 * 1024;
 
 /**
- * Deterministic sizing function for the byte budget. The module does NOT
- * approximate catalog bytes with string lengths. When `measureBytes` is not
- * supplied, the byte dimension is not enforced and a
- * BYTE_BUDGET_NOT_MEASURED diagnostic is emitted; exact 12 KiB enforcement is
- * deferred to DES-02C.
+ * Deterministic sizing function for the selection-stage byte budget. The
+ * module does NOT approximate catalog bytes with string lengths. When
+ * `measureBytes` is not supplied, the byte dimension is not enforced and a
+ * BYTE_BUDGET_NOT_MEASURED diagnostic is emitted; exact 12 KiB catalog
+ * enforcement is deferred to DES-02C.
  */
 export type SelectionByteMeasure = (candidate: SelectionCandidate) => number;
 
@@ -176,7 +238,13 @@ export interface SelectionPolicy {
   readonly permittedOwners: readonly SelectionOwner[];
   readonly relevanceRules: readonly SelectionRelevanceRule[];
   readonly dependencies: SelectionDependencyPolicy;
-  /** Documented stable tie-break order; CANDIDATE_ID must be last. */
+  /**
+   * Documented stable tie-break order; CANDIDATE_ID must be last.
+   * RELEVANCE acts as an admission tier within KIND: RELEVANT candidates
+   * always order before UNKNOWN candidates of the same kind, so strength
+   * can never promote an UNKNOWN-relevance candidate above a RELEVANT one.
+   * It is a tier, not a composite score, and never overrides KIND.
+   */
   readonly tieBreak: readonly SelectionTieBreakKey[];
 }
 
@@ -212,10 +280,20 @@ export interface SelectionDiagnostic {
 }
 
 /**
- * Three-valued outcome (DES-02A §5.5). INSUFFICIENT means mandatory claims or
- * dependencies cannot fit / be satisfied and must NEVER be silently
- * downgraded to PARTIAL. The outcome describes graph-selection completeness
- * only — it says nothing about provider completeness.
+ * Three-valued outcome describing selection-stage completeness only.
+ *
+ * - COMPLETE: every mandatory candidate and every declared REQUIRED /
+ *   active-CONDITIONAL dependency was admitted, each as part of an atomic
+ *   admission unit, within selection-stage capacity. COMPLETE says nothing
+ *   about downstream catalog/provider fit (24 claims / 80 choices /
+ *   12 KiB) — that mapping is a DES-02C concern.
+ * - PARTIAL: a valid package was selected, but optional eligible
+ *   candidates were omitted; every omission carries a typed reason.
+ * - INSUFFICIENT: mandatory content (the required canonical anchor,
+ *   mandatory-flagged candidates, or their required dependencies) could
+ *   not be admitted within selection-stage capacity or could not have its
+ *   dependencies satisfied. INSUFFICIENT must NEVER be silently downgraded
+ *   to PARTIAL.
  *
  * On INSUFFICIENT the deterministic `selectedIds` are still reported for
  * audit; consumers MUST check `outcome` before using the selection.

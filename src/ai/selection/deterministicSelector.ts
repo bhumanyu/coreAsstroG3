@@ -7,12 +7,13 @@ import {
 } from './selectionDiagnostics';
 import {
   DEFAULT_BYTE_BUDGET,
-  DEFAULT_MAX_CHOICES,
-  DEFAULT_MAX_SELECTED_CLAIMS,
+  DEFAULT_MAX_CANDIDATES,
+  DEFAULT_MAX_SELECTED,
   type SelectionCapacity,
   type SelectionCandidate,
   type SelectionDependency,
   type SelectionDependencyCategory,
+  type SelectionDependencyKind,
   type SelectionOmission,
   type SelectionOmissionReason,
   type SelectionPolicy,
@@ -33,8 +34,22 @@ import {
  *   treated as task relevance.
  * - Dependency categories are enforced without transitive closure: a
  *   REQUIRED (or active CONDITIONAL) dependency must already be selected or
- *   be pulled in directly; the pull-in itself performs no further pull-ins.
- * - UNKNOWN dependencies are never silently treated as satisfied.
+ *   be pulled in directly as part of an ATOMIC admission unit with its
+ *   parent — the unit's total capacity cost (claims, evaluation slots,
+ *   bytes) is verified before anything is admitted, and a rejected unit
+ *   admits nothing (no orphaned dependencies). The pull-in itself performs
+ *   no further pull-ins.
+ * - UNKNOWN dependencies are never silently treated as satisfied; a
+ *   CONDITIONAL dependency without a condition token has unresolved
+ *   condition semantics and is treated as UNKNOWN, never silently OPTIONAL.
+ * - Self-dependencies are ignored for sufficiency but always recorded with
+ *   a SELF_DEPENDENCY diagnostic; they never block selection.
+ * - CANONICAL authority means an authoritative source, not immunity from
+ *   eligibility: an INELIGIBLE canonical candidate is omitted before
+ *   canonical pooling.
+ * - Capacity is selection-stage capacity only; mapping it to catalog /
+ *   provider limits is a DES-02C concern and COMPLETE does not prove the
+ *   final catalog fits those limits.
  * - Duplicate candidateIds are rejected explicitly; nothing is merged.
  * - Outcome is COMPLETE | PARTIAL | INSUFFICIENT for graph-selection
  *   completeness only — never provider completeness. INSUFFICIENT is never
@@ -58,8 +73,8 @@ function resolveCapacity(
   capacity: Partial<SelectionCapacity> | undefined,
 ): SelectionCapacity {
   const resolved: SelectionCapacity = {
-    maxSelectedClaims: capacity?.maxSelectedClaims ?? DEFAULT_MAX_SELECTED_CLAIMS,
-    maxChoices: capacity?.maxChoices ?? DEFAULT_MAX_CHOICES,
+    maxSelected: capacity?.maxSelected ?? DEFAULT_MAX_SELECTED,
+    maxCandidates: capacity?.maxCandidates ?? DEFAULT_MAX_CANDIDATES,
     byteBudget: capacity?.byteBudget ?? DEFAULT_BYTE_BUDGET,
   };
   for (const [key, value] of Object.entries(resolved)) {
@@ -88,8 +103,12 @@ function effectiveDependencyCategory(
   policy: SelectionPolicy,
 ): Exclude<SelectionDependencyCategory, 'CONDITIONAL'> {
   if (dependency.category === 'CONDITIONAL') {
-    return dependency.condition !== undefined &&
-      policy.dependencies.activeConditions.includes(dependency.condition)
+    // A CONDITIONAL dependency without a condition token has unresolved
+    // condition semantics: it is treated as UNKNOWN (blocked with
+    // UNKNOWN_DEPENDENCY unless the target is already selected) and is
+    // never silently downgraded to OPTIONAL.
+    if (dependency.condition === undefined) return 'UNKNOWN';
+    return policy.dependencies.activeConditions.includes(dependency.condition)
       ? 'REQUIRED'
       : 'OPTIONAL';
   }
@@ -146,7 +165,6 @@ export function select(request: SelectionRequest): SelectionResult {
   }
 
   // ---- Phase A: eligibility / relevance admission ------------------------
-  const candidateById = new Map<string, SelectionCandidate>();
   const status = new Map<string, CandidateStatus>();
   const admissible: AdmissibleEntry[] = [];
   const canonicalPool: AdmissibleEntry[] = [];
@@ -154,7 +172,6 @@ export function select(request: SelectionRequest): SelectionResult {
   const sortedUniqueIds = [...groups.keys()].filter((id) => !duplicateSet.has(id)).sort(compareStrings);
   for (const id of sortedUniqueIds) {
     const candidate = groups.get(id)?.[0] as SelectionCandidate;
-    candidateById.set(id, candidate);
     status.set(id, 'ADMISSIBLE');
 
     if (candidate.kind === 'CANONICAL') {
@@ -167,6 +184,17 @@ export function select(request: SelectionRequest): SelectionResult {
             detail: `No canonical conclusion source defined for ${policy.task}.`,
           }),
         );
+        continue;
+      }
+      // Canonical authority means an authoritative source, not immunity
+      // from eligibility: an INELIGIBLE canonical is omitted before
+      // canonical pooling, exactly like any other candidate.
+      if (candidate.eligibility === 'INELIGIBLE') {
+        const reasons = candidate.ineligibleReasons?.length
+          ? ` (${candidate.ineligibleReasons.join('; ')})`
+          : '';
+        omit(id, 'INELIGIBLE', `Canonical candidate declared ineligible${reasons}.`);
+        status.set(id, 'OMITTED');
         continue;
       }
       const entry: AdmissibleEntry = { candidate, effectiveRelevance: resolveRelevance(candidate, policy) };
@@ -320,21 +348,57 @@ export function select(request: SelectionRequest): SelectionResult {
     );
   }
 
-  const fitsCapacity = (extraBytes: number): boolean =>
-    selectedIds.length + 1 <= capacity.maxSelectedClaims &&
-    selectedIds.length + 1 <= capacity.maxChoices &&
-    (!measureBytes || bytesUsed + extraBytes <= (capacity.byteBudget ?? DEFAULT_BYTE_BUDGET));
+  // Selection-stage evaluation budget: only the first `maxCandidates`
+  // admissible candidates in deterministic policy order are evaluated for
+  // admission. Candidates beyond the bound are omitted with CAPACITY and
+  // cannot be pulled in as dependency members either.
+  const evaluatedIds = new Set(
+    mandatoryFirst.slice(0, capacity.maxCandidates).map((e) => e.candidate.candidateId),
+  );
 
-  const trySelect = (entry: AdmissibleEntry): boolean => {
-    const candidate = entry.candidate;
-    if (selectedSet.has(candidate.candidateId)) return true;
-    const bytes = sizeOf(candidate);
-    if (!fitsCapacity(bytes)) return false;
-    selectedSet.add(candidate.candidateId);
-    selectedIds.push(candidate.candidateId);
-    status.set(candidate.candidateId, 'SELECTED');
-    bytesUsed += bytes;
-    return true;
+  const selfDependencyReported = new Set<string>();
+  const reportSelfDependency = (candidate: SelectionCandidate) => {
+    if (selfDependencyReported.has(candidate.candidateId)) return;
+    selfDependencyReported.add(candidate.candidateId);
+    diagnostics.push(
+      makeDiagnostic('SELF_DEPENDENCY', {
+        candidateId: candidate.candidateId,
+        detail: `Candidate '${candidate.candidateId}' declares a dependency on itself; the edge is ignored for sufficiency and does not block selection.`,
+      }),
+    );
+  };
+
+  /**
+   * An atomic admission unit fits only if EVERY not-yet-selected member
+   * fits together: each member consumes one maxSelected slot and its
+   * measured bytes against the byte budget. Units are never partially
+   * admitted.
+   */
+  const unitFits = (members: readonly AdmissibleEntry[]): boolean => {
+    let added = 0;
+    let addedBytes = 0;
+    for (const member of members) {
+      if (selectedSet.has(member.candidate.candidateId)) continue;
+      added += 1;
+      addedBytes += sizeOf(member.candidate);
+    }
+    if (added === 0) return true;
+    const projected = selectedIds.length + added;
+    return (
+      projected <= capacity.maxSelected &&
+      (!measureBytes || bytesUsed + addedBytes <= (capacity.byteBudget ?? DEFAULT_BYTE_BUDGET))
+    );
+  };
+
+  const admitUnit = (members: readonly AdmissibleEntry[]): void => {
+    for (const member of members) {
+      const id = member.candidate.candidateId;
+      if (selectedSet.has(id)) continue;
+      selectedSet.add(id);
+      selectedIds.push(id);
+      status.set(id, 'SELECTED');
+      bytesUsed += sizeOf(member.candidate);
+    }
   };
 
   const omitCandidate = (
@@ -348,62 +412,121 @@ export function select(request: SelectionRequest): SelectionResult {
   };
 
   /**
-   * A dependency target may be pulled in directly only when its own
-   * REQUIRED/active-CONDITIONAL and UNKNOWN dependencies are already
-   * satisfied by the current selection. This is deliberately single-level:
+   * A dependency target may join the parent's atomic admission unit only
+   * when its own REQUIRED/active-CONDITIONAL and UNKNOWN dependencies are
+   * already satisfied by the current selection, the parent itself, or
+   * another member of the same unit. This is deliberately single-level:
    * it is not transitive closure (DES-02A §7 row 13). Deeper chains must be
    * satisfied by policy ordering or fail with a typed omission.
    */
-  const canPullDirectly = (entry: AdmissibleEntry): boolean => {
+  const canPullDirectly = (
+    entry: AdmissibleEntry,
+    availableIds: ReadonlySet<string>,
+  ): boolean => {
     for (const dep of entry.candidate.dependencies ?? []) {
-      if (dep.targetCandidateId === entry.candidate.candidateId) continue;
+      if (dep.targetCandidateId === entry.candidate.candidateId) {
+        reportSelfDependency(entry.candidate);
+        continue;
+      }
       const category = effectiveDependencyCategory(dep, policy);
       if (category === 'OPTIONAL') continue;
-      if (!selectedSet.has(dep.targetCandidateId)) return false;
+      if (!availableIds.has(dep.targetCandidateId)) return false;
     }
     return true;
   };
 
   for (const entry of mandatoryFirst) {
     const candidate = entry.candidate;
+    if (!evaluatedIds.has(candidate.candidateId)) {
+      const detail = `Candidate exceeds the selection evaluation budget (maxCandidates=${capacity.maxCandidates}); it is not evaluated for admission.`;
+      omitCandidate(candidate, 'CAPACITY', detail);
+      diagnostics.push(makeDiagnostic('CAPACITY_EXCEEDED', { candidateId: candidate.candidateId, detail }));
+      continue;
+    }
     if (selectedSet.has(candidate.candidateId)) continue;
 
-    // Dependency enforcement.
-    const missingRequired: string[] = [];
+    // Dependency enforcement: collect the direct REQUIRED/active-
+    // CONDITIONAL targets that are not yet selected as pull-in candidates
+    // for this candidate's atomic admission unit.
+    const missingRequired = new Map<string, SelectionDependencyKind>();
     let blockedReason: SelectionOmissionReason | null = null;
     let blockedDetail: string | undefined;
+    const pullCandidates = new Map<string, { entry: AdmissibleEntry; kind: SelectionDependencyKind }>();
     for (const dep of candidate.dependencies ?? []) {
-      if (dep.targetCandidateId === candidate.candidateId) continue;
+      if (dep.targetCandidateId === candidate.candidateId) {
+        // Self-dependencies are a defined validation outcome: recorded via
+        // SELF_DEPENDENCY diagnostic, ignored for sufficiency, non-blocking.
+        reportSelfDependency(candidate);
+        continue;
+      }
       const category = effectiveDependencyCategory(dep, policy);
       if (category === 'OPTIONAL') continue;
       const targetId = dep.targetCandidateId;
-      if (selectedSet.has(targetId)) continue;
+      if (selectedSet.has(targetId) || pullCandidates.has(targetId)) continue;
       if (category === 'UNKNOWN') {
         blockedReason = 'UNKNOWN_DEPENDENCY';
-        blockedDetail = `Dependency '${targetId}' has UNKNOWN category and is not selected; it is not treated as satisfied.`;
+        blockedDetail =
+          dep.category === 'CONDITIONAL' && dep.condition === undefined
+            ? `Dependency '${targetId}' is CONDITIONAL without a condition token; unresolved condition semantics are treated as UNKNOWN and the target is not selected.`
+            : `Dependency '${targetId}' has UNKNOWN category and is not selected; it is not treated as satisfied.`;
         break;
       }
       // REQUIRED (including active CONDITIONAL).
-      const target = candidateById.get(targetId);
       const targetEntry = admissibleById.get(targetId);
-      const targetStatus = status.get(targetId);
       if (
-        target &&
-        targetEntry &&
-        targetStatus === 'ADMISSIBLE' &&
-        canPullDirectly(targetEntry) &&
-        trySelect(targetEntry)
+        targetEntry !== undefined &&
+        status.get(targetId) === 'ADMISSIBLE' &&
+        evaluatedIds.has(targetId)
       ) {
+        pullCandidates.set(targetId, {
+          entry: targetEntry,
+          kind: dep.dependencyKind ?? 'GENERIC',
+        });
         continue;
       }
-      missingRequired.push(targetId);
+      if (!missingRequired.has(targetId)) {
+        missingRequired.set(targetId, dep.dependencyKind ?? 'GENERIC');
+      }
     }
-    if (blockedReason === null && missingRequired.length > 0) {
+
+    // Single-level pull-in sufficiency: every pulled member's own
+    // non-OPTIONAL dependencies must be satisfied by the current selection,
+    // the candidate itself, or another member of this same unit. Members
+    // that fail are moved to missingRequired; the fixpoint keeps the check
+    // independent of dependency declaration order and prevents partial
+    // pull-ins within the unit.
+    if (blockedReason === null && pullCandidates.size > 0) {
+      let changed = true;
+      while (changed) {
+        changed = false;
+        const availableIds = new Set<string>([
+          ...selectedSet,
+          candidate.candidateId,
+          ...pullCandidates.keys(),
+        ]);
+        for (const [targetId, pull] of [...pullCandidates]) {
+          if (canPullDirectly(pull.entry, availableIds)) continue;
+          pullCandidates.delete(targetId);
+          if (!missingRequired.has(targetId)) {
+            missingRequired.set(targetId, pull.kind);
+          }
+          changed = true;
+        }
+      }
+    }
+
+    if (blockedReason === null && missingRequired.size > 0) {
       blockedReason = 'DEPENDENCY_UNSATISFIED';
-      blockedDetail = `Required dependencies not selected: ${[...missingRequired].sort(compareStrings).join(', ')}.`;
+      const sortedMissing = [...missingRequired.entries()].sort(([a], [b]) => compareStrings(a, b));
+      blockedDetail = `Required dependencies not selected: ${sortedMissing
+        .map(([id, kind]) => `${id} [${kind}]`)
+        .join(', ')}.`;
     }
     if (blockedReason !== null) {
-      const related = blockedReason === 'DEPENDENCY_UNSATISFIED' ? [...missingRequired].sort(compareStrings) : undefined;
+      const related =
+        blockedReason === 'DEPENDENCY_UNSATISFIED'
+          ? [...missingRequired.keys()].sort(compareStrings)
+          : undefined;
       omitCandidate(candidate, blockedReason, blockedDetail);
       diagnostics.push(
         makeDiagnostic(blockedReason, {
@@ -415,14 +538,34 @@ export function select(request: SelectionRequest): SelectionResult {
       continue;
     }
 
-    // Capacity enforcement.
-    if (!fitsCapacity(sizeOf(candidate))) {
-      const detail = `Candidate exceeds selection capacity (claims<=${capacity.maxSelectedClaims}, choices<=${capacity.maxChoices}${measureBytes ? `, bytes<=${capacity.byteBudget ?? DEFAULT_BYTE_BUDGET}` : ''}).`;
+    // Atomic admission: the candidate plus its pulled dependency members
+    // are admitted together or rejected together — never partially. A
+    // rejected mandatory member yields INSUFFICIENT via omitCandidate.
+    const unitMembers = [
+      ...[...pullCandidates.values()].map((p) => p.entry).sort(compare),
+      entry,
+    ];
+    if (!unitFits(unitMembers)) {
+      const memberIds = unitMembers
+        .slice(0, -1)
+        .map((m) => m.candidate.candidateId)
+        .sort(compareStrings);
+      const detail =
+        `Atomic admission unit for '${candidate.candidateId}'` +
+        (memberIds.length > 0 ? ` (with required dependencies ${memberIds.join(', ')})` : '') +
+        ` exceeds selection-stage capacity (maxSelected=${capacity.maxSelected}` +
+        `${measureBytes ? `, bytes<=${capacity.byteBudget ?? DEFAULT_BYTE_BUDGET}` : ''}); no partial selection was made.`;
       omitCandidate(candidate, 'CAPACITY', detail);
-      diagnostics.push(makeDiagnostic('CAPACITY_EXCEEDED', { candidateId: candidate.candidateId, detail }));
+      diagnostics.push(
+        makeDiagnostic('CAPACITY_EXCEEDED', {
+          candidateId: candidate.candidateId,
+          ...(memberIds.length > 0 ? { relatedCandidateIds: memberIds } : {}),
+          detail,
+        }),
+      );
       continue;
     }
-    trySelect(entry);
+    admitUnit(unitMembers);
   }
 
   // Any admissible candidate never visited (cannot happen — the loop covers

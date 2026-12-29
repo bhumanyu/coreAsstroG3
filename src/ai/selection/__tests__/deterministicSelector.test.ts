@@ -100,7 +100,7 @@ describe('deterministicSelector — determinism', () => {
     finding('E4', { strength: 'STRONG' }),
     finding('E5', { owner: 'WEALTH', taskRelevance: 'RELEVANT' }),
   ];
-  const req = request('CAREER_ANALYSIS', candidates, { capacity: { maxSelectedClaims: 10, maxChoices: 80 } });
+  const req = request('CAREER_ANALYSIS', candidates, { capacity: { maxSelected: 10, maxCandidates: 80 } });
 
   it('returns a byte-for-byte equivalent result for repeated identical requests', () => {
     const a = select(req);
@@ -111,11 +111,11 @@ describe('deterministicSelector — determinism', () => {
 
   it('is permutation-invariant: input order is not a policy input', () => {
     const reversed = request('CAREER_ANALYSIS', [...candidates].reverse(), {
-      capacity: { maxSelectedClaims: 10, maxChoices: 80 },
+      capacity: { maxSelected: 10, maxCandidates: 80 },
     });
     const rotated = request('CAREER_ANALYSIS', [
       candidates[3], candidates[0], candidates[5], candidates[1], candidates[4], candidates[2],
-    ], { capacity: { maxSelectedClaims: 10, maxChoices: 80 } });
+    ], { capacity: { maxSelected: 10, maxCandidates: 80 } });
     expect(select(reversed)).toEqual(select(req));
     expect(select(rotated)).toEqual(select(req));
   });
@@ -162,7 +162,7 @@ describe('deterministicSelector — relevance vs strength', () => {
         taskRelevance: 'IRRELEVANT',
       }),
       finding('WEAK_RELEVANT', { strength: 'WEAK', taskRelevance: 'RELEVANT' }),
-    ], { capacity: { maxSelectedClaims: 2, maxChoices: 80 } }));
+    ], { capacity: { maxSelected: 2, maxCandidates: 80 } }));
     expect(result.selectedIds).toEqual(['CANON', 'WEAK_RELEVANT']);
     expect(omissionFor(result, 'STRONG_IRRELEVANT')).toEqual([
       expect.objectContaining({ reason: 'IRRELEVANT' }),
@@ -174,15 +174,15 @@ describe('deterministicSelector — relevance vs strength', () => {
       finding('UNKNOWN_REL', { strength: 'STRONG', taskRelevance: undefined }),
       finding('KNOWN_REL', { strength: 'WEAK', taskRelevance: 'RELEVANT' }),
     ]));
-    // Both admissible; RELEVANT outranks UNKNOWN only after strength/priority
-    // tie-break per the documented policy order, but UNKNOWN is never
-    // promoted to RELEVANT — both remain selectable.
+    // Both admissible. RELEVANT is an admission tier within KIND: it
+    // outranks UNKNOWN regardless of strength, but UNKNOWN is never
+    // promoted to RELEVANT — both remain selectable when capacity allows.
     expect(result.selectedIds).toContain('UNKNOWN_REL');
     expect(result.selectedIds).toContain('KNOWN_REL');
     expect(result.omissions).toEqual([]);
   });
 
-  it('applies documented tie-break order: canonical, PRIMARY, strength, relevance, id', () => {
+  it('applies documented order: kind, relevance tier, PRIMARY, strength, id', () => {
     const result = select(request('CAREER_ANALYSIS', [
       canonical('CANON'),
       finding('B_STRONG_RELEVANT', { strength: 'STRONG' }),
@@ -191,13 +191,16 @@ describe('deterministicSelector — relevance vs strength', () => {
       finding('D_PRIMARY_WEAK', { strength: 'WEAK', priority: 'PRIMARY' }),
       finding('E_MODERATE', { strength: 'MODERATE' }),
     ]));
+    // RELEVANT tier first (ordered by the remaining tie-break), then the
+    // UNKNOWN tier — C_STRONG_UNKNOWN cannot outrank E_MODERATE despite
+    // STRONG strength.
     expect(result.selectedIds).toEqual([
       'CANON',
       'D_PRIMARY_WEAK',
       'A_STRONG_RELEVANT',
       'B_STRONG_RELEVANT',
-      'C_STRONG_UNKNOWN',
       'E_MODERATE',
+      'C_STRONG_UNKNOWN',
     ]);
   });
 });
@@ -378,7 +381,7 @@ describe('deterministicSelector — capacity', () => {
       finding('F_MOD_B', { strength: 'MODERATE' }),
     ];
     const req = request('CAREER_ANALYSIS', [canonical('CANON'), ...findings], {
-      capacity: { maxSelectedClaims: 3, maxChoices: 80 },
+      capacity: { maxSelected: 3, maxCandidates: 80 },
     });
     const result = select(req);
     expect(result.selectedIds).toEqual(['CANON', 'F_STRONG', 'F_STRONG_B']);
@@ -395,7 +398,7 @@ describe('deterministicSelector — capacity', () => {
         dependencies: [{ targetCandidateId: 'F1', category: 'REQUIRED' }],
       }),
       finding('F1'),
-    ], { capacity: { maxSelectedClaims: 1, maxChoices: 80 } }));
+    ], { capacity: { maxSelected: 1, maxCandidates: 80 } }));
     expect(result.outcome).toBe('INSUFFICIENT');
     expect(result.diagnostics.some((d) => d.code === 'MISSING_REQUIRED_CANONICAL')).toBe(false);
     // One of the two mandatory candidates must carry a CAPACITY omission.
@@ -412,7 +415,7 @@ describe('deterministicSelector — capacity', () => {
     const measureBytes = (c: SelectionCandidate) =>
       c.candidateId === 'BIG' ? 100 : c.candidateId === 'CANON' ? 10 : 5;
     const tight = select(request('CAREER_ANALYSIS', candidates, {
-      capacity: { maxSelectedClaims: 10, maxChoices: 80, byteBudget: 20 },
+      capacity: { maxSelected: 10, maxCandidates: 80, byteBudget: 20 },
       measureBytes,
     }));
     // CANON(10) + SMALL(5) = 15 fits; BIG(100) cannot.
@@ -420,7 +423,7 @@ describe('deterministicSelector — capacity', () => {
     expect(omissionFor(tight, 'BIG')).toEqual([expect.objectContaining({ reason: 'CAPACITY' })]);
 
     const unmeasured = select(request('CAREER_ANALYSIS', candidates, {
-      capacity: { maxSelectedClaims: 10, maxChoices: 80, byteBudget: 20 },
+      capacity: { maxSelected: 10, maxCandidates: 80, byteBudget: 20 },
     }));
     expect(unmeasured.selectedIds).toEqual(['CANON', 'BIG', 'SMALL']);
     expect(unmeasured.diagnostics.some((d) => d.code === 'BYTE_BUDGET_NOT_MEASURED')).toBe(true);
@@ -497,12 +500,291 @@ describe('deterministicSelector — duplicates, period references, edge cases', 
       finding('F2', { taskRelevance: 'UNKNOWN' }),
     ];
     const req = request('CAREER_ANALYSIS', candidates, {
-      capacity: { maxSelectedClaims: 2, maxChoices: 80 },
+      capacity: { maxSelected: 2, maxCandidates: 80 },
     });
     const before = JSON.stringify({ candidates, capacity: req.capacity, task: req.task });
     const result = select(req);
     expect(result.outcome).toBe('PARTIAL');
     expect(JSON.stringify({ candidates, capacity: req.capacity, task: req.task })).toBe(before);
     expect(Object.isFrozen(candidates)).toBe(false); // selector must not freeze caller data either
+  });
+});
+
+describe('deterministicSelector — relevance admission tier (DES-02B)', () => {
+  it('does not let STRONG+UNKNOWN outrank WEAK+RELEVANT within the same kind', () => {
+    const result = select(request('CAREER_ANALYSIS', [
+      canonical('CANON'),
+      finding('STRONG_UNKNOWN', { strength: 'STRONG', taskRelevance: 'UNKNOWN' }),
+      finding('WEAK_RELEVANT', { strength: 'WEAK', taskRelevance: 'RELEVANT' }),
+    ], { capacity: { maxSelected: 2, maxCandidates: 80 } }));
+    expect(result.selectedIds).toEqual(['CANON', 'WEAK_RELEVANT']);
+    expect(omissionFor(result, 'STRONG_UNKNOWN')).toEqual([
+      expect.objectContaining({ reason: 'CAPACITY' }),
+    ]);
+  });
+
+  it('orders the whole RELEVANT tier before the UNKNOWN tier regardless of strength', () => {
+    const result = select(request('CAREER_ANALYSIS', [
+      canonical('CANON'),
+      finding('STRONG_UNKNOWN', { strength: 'STRONG', taskRelevance: 'UNKNOWN' }),
+      finding('WEAK_RELEVANT', { strength: 'WEAK', taskRelevance: 'RELEVANT' }),
+    ]));
+    expect(result.selectedIds).toEqual(['CANON', 'WEAK_RELEVANT', 'STRONG_UNKNOWN']);
+    expect(result.outcome).toBe('COMPLETE');
+  });
+
+  it('keeps KIND first: relevance never promotes across kinds', () => {
+    const result = select(request('CAREER_ANALYSIS', [
+      canonical('CANON'),
+      finding('REL_UNKNOWN', {
+        kind: 'RELATIONSHIP',
+        strength: 'STRONG',
+        taskRelevance: 'RELEVANT',
+      }),
+      finding('FINDING_WEAK', { kind: 'FINDING', strength: 'WEAK', taskRelevance: 'UNKNOWN' }),
+    ]));
+    // FINDING (kind rank 1) precedes RELATIONSHIP (kind rank 2) even though
+    // the RELATIONSHIP candidate is RELEVANT and the FINDING is UNKNOWN.
+    expect(result.selectedIds).toEqual(['CANON', 'FINDING_WEAK', 'REL_UNKNOWN']);
+  });
+});
+
+describe('deterministicSelector — canonical eligibility (DES-02B)', () => {
+  it('omits an INELIGIBLE canonical before pooling and reports MISSING_REQUIRED_CANONICAL', () => {
+    const result = select(request('CAREER_ANALYSIS', [
+      canonical('CANON', { eligibility: 'INELIGIBLE', ineligibleReasons: ['stale projection'] }),
+      finding('F1'),
+    ]));
+    expect(omissionFor(result, 'CANON')).toEqual([
+      expect.objectContaining({ reason: 'INELIGIBLE' }),
+    ]);
+    expect(result.selectedIds).toEqual(['F1']);
+    expect(result.diagnostics.some((d) => d.code === 'MISSING_REQUIRED_CANONICAL')).toBe(true);
+    expect(result.outcome).toBe('INSUFFICIENT');
+  });
+
+  it('admits an eligible canonical while an ineligible sibling is rejected', () => {
+    const result = select(request('CAREER_ANALYSIS', [
+      canonical('CANON-BAD', { eligibility: 'INELIGIBLE' }),
+      canonical('CANON-GOOD'),
+      finding('F1'),
+    ]));
+    expect(result.selectedIds[0]).toBe('CANON-GOOD');
+    expect(result.selectedIds).not.toContain('CANON-BAD');
+    expect(omissionFor(result, 'CANON-BAD')).toEqual([
+      expect.objectContaining({ reason: 'INELIGIBLE' }),
+    ]);
+    // Only one canonical entered the pool, so no MULTIPLE_CANONICAL noise.
+    expect(result.diagnostics.some((d) => d.code === 'MULTIPLE_CANONICAL_CANDIDATES')).toBe(false);
+    expect(result.outcome).toBe('COMPLETE');
+  });
+});
+
+describe('deterministicSelector — atomic admission units (DES-02B)', () => {
+  it('admits a parent with its required dependency as one capacity unit', () => {
+    const result = select(request('CAREER_ANALYSIS', [
+      canonical('CANON'),
+      finding('PARENT', {
+        strength: 'STRONG',
+        dependencies: [{ targetCandidateId: 'DEP', category: 'REQUIRED' }],
+      }),
+      finding('DEP', { strength: 'WEAK' }),
+    ], { capacity: { maxSelected: 3, maxCandidates: 80 } }));
+    // CANON + DEP + PARENT = 3 selected; the unit counted together.
+    expect(result.selectedIds).toEqual(['CANON', 'DEP', 'PARENT']);
+    expect(result.outcome).toBe('COMPLETE');
+    expect(result.omissions).toEqual([]);
+  });
+
+  it('rejects the whole unit on capacity: no orphaned dependency, no partial pull-in', () => {
+    // PARENT requires DEP1 and DEP2. The 3-member unit cannot fit with
+    // CANON under maxSelected=3, so PARENT is rejected atomically. DEP1 and
+    // DEP2 are then evaluated on their own turns: X (which ranks between
+    // PARENT and the deps) is admitted first, DEP1 fits the last slot, and
+    // DEP2 is capacity-omitted. Under the old pull-in-then-check order the
+    // deps would have consumed the slots and X would have been omitted.
+    const result = select(request('CAREER_ANALYSIS', [
+      canonical('CANON'),
+      finding('PARENT', {
+        strength: 'STRONG',
+        dependencies: [
+          { targetCandidateId: 'DEP1', category: 'REQUIRED' },
+          { targetCandidateId: 'DEP2', category: 'REQUIRED' },
+        ],
+      }),
+      finding('X_MID', { strength: 'MODERATE' }),
+      finding('DEP1', { strength: 'WEAK' }),
+      finding('DEP2', { strength: 'WEAK' }),
+    ], { capacity: { maxSelected: 3, maxCandidates: 80 } }));
+    expect(result.selectedIds).toEqual(['CANON', 'X_MID', 'DEP1']);
+    expect(omissionFor(result, 'PARENT')).toEqual([
+      expect.objectContaining({ reason: 'CAPACITY' }),
+    ]);
+    expect(omissionFor(result, 'DEP2')).toEqual([
+      expect.objectContaining({ reason: 'CAPACITY' }),
+    ]);
+    const unitDiag = result.diagnostics.find(
+      (d) => d.code === 'CAPACITY_EXCEEDED' && d.candidateId === 'PARENT',
+    );
+    expect(unitDiag?.relatedCandidateIds).toEqual(['DEP1', 'DEP2']);
+    expect(result.outcome).toBe('PARTIAL');
+  });
+
+  it('reports INSUFFICIENT with no orphaned dependency when a mandatory unit exceeds the byte budget', () => {
+    const measureBytes = (c: SelectionCandidate) =>
+      c.candidateId === 'CANON' ? 5 : c.candidateId === 'PARENT' ? 5 : 6;
+    const result = select(request('CAREER_ANALYSIS', [
+      canonical('CANON'),
+      finding('PARENT', {
+        mandatory: true,
+        strength: 'STRONG',
+        dependencies: [{ targetCandidateId: 'DEP', category: 'REQUIRED' }],
+      }),
+      finding('DEP', { strength: 'WEAK' }),
+    ], {
+      capacity: { maxSelected: 10, maxCandidates: 80, byteBudget: 10 },
+      measureBytes,
+    }));
+    // CANON(5) selected. The {PARENT(5)+DEP(6)} unit needs 11 bytes > 5
+    // remaining, so the unit is rejected atomically; DEP alone (6 bytes)
+    // also cannot fit afterwards — nothing is orphaned in selectedIds.
+    expect(result.outcome).toBe('INSUFFICIENT');
+    expect(result.selectedIds).toEqual(['CANON']);
+    expect(omissionFor(result, 'PARENT')).toEqual([
+      expect.objectContaining({ reason: 'CAPACITY' }),
+    ]);
+    expect(omissionFor(result, 'DEP')).toEqual([
+      expect.objectContaining({ reason: 'CAPACITY' }),
+    ]);
+    const unitDiag = result.diagnostics.find(
+      (d) => d.code === 'CAPACITY_EXCEEDED' && d.candidateId === 'PARENT',
+    );
+    expect(unitDiag?.relatedCandidateIds).toEqual(['DEP']);
+  });
+
+  it('does not partially pull a unit when one member is not directly pullable', () => {
+    // DEP2 requires E_MISSING, so it cannot join PARENT's unit; the whole
+    // dependency check fails with DEPENDENCY_UNSATISFIED and DEP1 is not
+    // pulled as part of the rejected unit (it is later admitted on its own
+    // merits as an ordinary admissible candidate).
+    const result = select(request('CAREER_ANALYSIS', [
+      canonical('CANON'),
+      finding('PARENT', {
+        strength: 'STRONG',
+        dependencies: [
+          { targetCandidateId: 'DEP1', category: 'REQUIRED' },
+          { targetCandidateId: 'DEP2', category: 'REQUIRED' },
+        ],
+      }),
+      finding('DEP1', { strength: 'MODERATE' }),
+      finding('DEP2', {
+        strength: 'WEAK',
+        dependencies: [{ targetCandidateId: 'E_MISSING', category: 'REQUIRED' }],
+      }),
+    ]));
+    expect(omissionFor(result, 'PARENT')).toEqual([
+      expect.objectContaining({ reason: 'DEPENDENCY_UNSATISFIED' }),
+    ]);
+    const diag = result.diagnostics.find(
+      (d) => d.code === 'DEPENDENCY_UNSATISFIED' && d.candidateId === 'PARENT',
+    );
+    expect(diag?.relatedCandidateIds).toEqual(['DEP2']);
+    // DEP2 fails its own dependency edge on its own turn as well.
+    expect(omissionFor(result, 'DEP2')).toEqual([
+      expect.objectContaining({ reason: 'DEPENDENCY_UNSATISFIED' }),
+    ]);
+    expect(result.outcome).toBe('PARTIAL');
+  });
+});
+
+describe('deterministicSelector — dependency contract (DES-02B)', () => {
+  it('treats a CONDITIONAL dependency without a condition token as UNKNOWN, not OPTIONAL', () => {
+    const result = select(request('DASHA_ANALYSIS', [
+      finding('F1', {
+        dependencies: [{ targetCandidateId: 'E_MISSING', category: 'CONDITIONAL' }],
+      }),
+    ]));
+    expect(omissionFor(result, 'F1')).toEqual([
+      expect.objectContaining({ reason: 'UNKNOWN_DEPENDENCY' }),
+    ]);
+    const diag = result.diagnostics.find((d) => d.code === 'UNKNOWN_DEPENDENCY' && d.candidateId === 'F1');
+    expect(diag?.detail).toContain('CONDITIONAL');
+    expect(diag?.detail).toContain('condition token');
+    expect(result.outcome).toBe('PARTIAL');
+  });
+
+  it('admits a tokenless CONDITIONAL dependency when its target is already selected', () => {
+    const result = select(request('DASHA_ANALYSIS', [
+      finding('F_TARGET'),
+      finding('F_USER', {
+        dependencies: [{ targetCandidateId: 'F_TARGET', category: 'CONDITIONAL' }],
+      }),
+    ]));
+    expect(result.selectedIds).toEqual(['F_TARGET', 'F_USER']);
+    expect(result.omissions).toEqual([]);
+    expect(result.outcome).toBe('COMPLETE');
+  });
+
+  it('records a SELF_DEPENDENCY diagnostic without blocking selection', () => {
+    const result = select(request('DASHA_ANALYSIS', [
+      finding('F1', {
+        dependencies: [{ targetCandidateId: 'F1', category: 'REQUIRED' }],
+      }),
+    ]));
+    expect(result.selectedIds).toEqual(['F1']);
+    expect(result.omissions).toEqual([]);
+    expect(result.diagnostics.some((d) => d.code === 'SELF_DEPENDENCY' && d.candidateId === 'F1')).toBe(true);
+    expect(result.outcome).toBe('COMPLETE');
+  });
+
+  it('keeps RELATIONSHIP_ENDPOINT and RULE_ASSOCIATED_FINDING dependency kinds distinguishable', () => {
+    const result = select(request('CAREER_ANALYSIS', [
+      canonical('CANON'),
+      finding('REL', {
+        kind: 'RELATIONSHIP',
+        strength: 'STRONG',
+        dependencies: [
+          {
+            targetCandidateId: 'F_ENDPOINT',
+            category: 'REQUIRED',
+            dependencyKind: 'RELATIONSHIP_ENDPOINT',
+          },
+        ],
+      }),
+      finding('F_ENDPOINT'),
+      finding('RULE_X', {
+        kind: 'RULE',
+        dependencies: [
+          {
+            targetCandidateId: 'F_MISSING',
+            category: 'REQUIRED',
+            dependencyKind: 'RULE_ASSOCIATED_FINDING',
+          },
+        ],
+      }),
+    ]));
+    expect(result.selectedIds).toEqual(['CANON', 'F_ENDPOINT', 'REL']);
+    expect(omissionFor(result, 'RULE_X')).toEqual([
+      expect.objectContaining({ reason: 'DEPENDENCY_UNSATISFIED' }),
+    ]);
+    const diag = result.diagnostics.find(
+      (d) => d.code === 'DEPENDENCY_UNSATISFIED' && d.candidateId === 'RULE_X',
+    );
+    expect(diag?.relatedCandidateIds).toEqual(['F_MISSING']);
+    expect(diag?.detail).toContain('RULE_ASSOCIATED_FINDING');
+    expect(diag?.detail).not.toContain('RELATIONSHIP_ENDPOINT');
+    expect(result.outcome).toBe('PARTIAL');
+  });
+
+  it('marks generic dependencies with the GENERIC kind in omission details', () => {
+    const result = select(request('DASHA_ANALYSIS', [
+      finding('F1', {
+        dependencies: [{ targetCandidateId: 'E_MISSING', category: 'REQUIRED' }],
+      }),
+    ]));
+    const diag = result.diagnostics.find(
+      (d) => d.code === 'DEPENDENCY_UNSATISFIED' && d.candidateId === 'F1',
+    );
+    expect(diag?.detail).toContain('E_MISSING [GENERIC]');
   });
 });
