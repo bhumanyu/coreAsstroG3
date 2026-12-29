@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ExplanationContext, ExplanationFinding, ExplanationRelationship } from '../../src/ai/types/explanationContextTypes';
-import type { Ai02Claim, Ai02ClaimSubmission } from '../../src/ai/validation/ai02ClaimTypes';
+import { AI02_MAX_CLAIMS, type Ai02Claim, type Ai02ClaimSubmission } from '../../src/ai/validation/ai02ClaimTypes';
 import { relationshipTargetId } from '../../src/ai/validation/validateAi02Claims';
 import { buildClaimCatalog } from '../src/ai/claimCatalog';
 
@@ -374,16 +374,31 @@ describe('DES-02C3 typed catalog admission and translation', () => {
     expect({ input: a.input, bytes: a.bytes, omissions: a.omissions, completeness: a.completeness })
       .toEqual({ input: b.input, bytes: b.bytes, omissions: b.omissions, completeness: b.completeness });
   });
-  it.each([
-    ['maxBytes', NaN], ['maxBytes', Infinity], ['maxBytes', -1],
-    ['maxBytes', 0], ['maxBytes', 1.5],
-    ['maxChoices', NaN], ['maxChoices', 0], ['maxChoices', -1],
-    ['maxSelectedClaims', 0], ['maxSelectedClaims', 1.1],
-    ['maxSelectedClaims', 257], ['maxStatementBytes', 0],
-    ['maxStatementBytes', Infinity], ['maxStatementBytes', -4],
-  ] as const)('rejects invalid capacity override %s=%s without silent clamping', (key, value) => {
-    expect(() => buildClaimCatalog(graph(), { capacity: { [key]: value } }))
-      .toThrow('Invalid claim catalog capacity');
+  const overrideFields = ['maxBytes', 'maxChoices', 'maxSelectedClaims', 'maxStatementBytes'] as const;
+  const invalidValues = [NaN, Infinity, -Infinity, 1.5, -1, 0];
+  it.each(overrideFields.flatMap(key => invalidValues.map(value => [key, value] as const)))(
+    'rejects %s=%s under positive safe-integer capacity contract', (key, value) => {
+      expect(() => buildClaimCatalog(graph(), { capacity: { [key]: value } }))
+        .toThrow('Invalid claim catalog capacity');
+    },
+  );
+
+  it.each(overrideFields)(
+    'accepts smallest positive safe-integer override for %s', key => {
+      const result = buildClaimCatalog(graph(), { capacity: { [key]: 1 } });
+      expect(result.bytes).toBe(Buffer.byteLength(result.input, 'utf8'));
+      expect(result.omitted).toBe(result.omissions.length);
+    },
+  );
+
+  it('accepts AI02_MAX_CLAIMS and rejects AI02_MAX_CLAIMS + 1 without changing default', () => {
+    expect(buildClaimCatalog(graph(), {
+      capacity: { maxSelectedClaims: AI02_MAX_CLAIMS },
+    }).completeness).toBe('COMPLETE');
+    expect(() => buildClaimCatalog(graph(), {
+      capacity: { maxSelectedClaims: AI02_MAX_CLAIMS + 1 },
+    })).toThrow('Invalid claim catalog capacity');
+    expect(buildClaimCatalog(graph()).completeness).toBe('COMPLETE');
   });
 
   it('catalog omission accounting and exact serialized bytes remain stable across repeated builds', () => {
