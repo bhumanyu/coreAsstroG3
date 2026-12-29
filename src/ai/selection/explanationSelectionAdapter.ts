@@ -37,8 +37,7 @@ import type { SelectionCandidate, SelectionDependency, SelectionDiagnostic, Sele
  * FINDING candidates reuse the builder's minted finding id
  * (`finding:assessment:<owner>:domain` / `finding:assessment:LIFE_THEME:<theme>`);
  * RELATIONSHIP candidates use `relationship:<occurrenceId>:<assessmentId>`;
- * RULE candidates use `rule:<ruleId>` (split per owner as
- * `rule:<ruleId>:<owner>` only when one ruleId spans multiple owners,
+ * RULE candidates use `rule:<encoded ruleId>:<owner>` for every owner,
  * because the selector contract requires a single resolved owner).
  * Dependencies use occurrence/node candidate IDs only — never identityKey
  * or ruleId as endpoint substitutes. Where the producer establishes no
@@ -397,7 +396,7 @@ function graphCandidates(
   // into RULE candidates. Canonical aggregate rule lists never mint RULE
   // candidates. When one ruleId spans multiple owners the selector's
   // single-owner contract forces a per-owner split
-  // (`rule:<ruleId>:<owner>`); a uniform ruleId keeps `rule:<ruleId>`.
+  // with encoded components; public ruleId remains unmodified.
   const ruleGroups = new Map<string, { owner: SelectionOwner; item: AiEvidence }[]>();
   for (const { item, owner } of accepted) {
     const ruleId = item.ruleId?.trim();
@@ -413,10 +412,9 @@ function graphCandidates(
       items.push(item);
       byOwner.set(owner, items);
     }
-    const uniform = byOwner.size === 1;
     for (const [owner, items] of [...byOwner].sort(([a], [b]) => compare(a, b))) {
       candidates.push({
-        candidateId: uniform ? `rule:${ruleId}` : `rule:${ruleId}:${owner}`,
+        candidateId: `rule:${encodeURIComponent(ruleId)}:${encodeURIComponent(owner)}`,
         kind: 'RULE',
         owner,
         taskRelevance: 'UNKNOWN',
