@@ -238,7 +238,6 @@ export function createRealExplanationService(
           return Object.fromEntries(Object.entries(counts).sort(([a], [b]) => a.localeCompare(b)));
         };
         process.stdout.write(JSON.stringify({
-          requestId,
           event: 'explanation_selection_completed',
           outcome: selectedGraph.selection.outcome,
           selectionDiagnosticCodes: [...new Set(selectedGraph.selection.diagnostics.map(

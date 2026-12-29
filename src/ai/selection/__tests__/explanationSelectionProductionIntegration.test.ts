@@ -6,6 +6,7 @@ import { select } from '../deterministicSelector';
 import { materializeExplanationContext } from '../explanationSelectionMaterializer';
 import { buildSelectedExplanationContext } from '../buildSelectedExplanationContext';
 import { buildClaimCatalog } from '../../../../server/src/ai/claimCatalog';
+import { getSelectionPolicy } from '../selectionPolicy';
 
 const versions = { ruleVersion: 'synthetic-rules', interpretationPolicyVersion: 'synthetic-policy' };
 const item = (id: string, overrides: Partial<AiEvidence> = {}): AiEvidence => ({
@@ -167,6 +168,93 @@ describe('DES-02C2 production graph/catalog integration (synthetic only)', () =>
     expect(partial.omitted).toBe(partial.omissions.length);
     expect(partial.omissions.every(o => o.reason === 'CATALOG_CHOICE_LIMIT' ||
       o.reason === 'DEPENDENCY_NOT_ADMITTED')).toBe(true);
+  });
+
+  const taskMatrix: readonly { task: AiTask; canonical: 'C11' | 'CW-05' | 'LIFE_ANALYSIS' | null }[] = [
+    { task: 'CAREER_ANALYSIS', canonical: 'C11' },
+    { task: 'WEALTH_ANALYSIS', canonical: 'CW-05' },
+    { task: 'CHART_SYNTHESIS', canonical: 'LIFE_ANALYSIS' },
+    { task: 'LIFE_ANALYSIS_EXPLANATION', canonical: 'LIFE_ANALYSIS' },
+    { task: 'DASHA_ANALYSIS', canonical: null },
+    { task: 'LIFE_THEME_ANALYSIS', canonical: null },
+    { task: 'SELECTED_PERIOD_ANALYSIS', canonical: null },
+    { task: 'GENERAL_QUERY', canonical: null },
+  ];
+  const taskProducer = (): AiContext => ({
+    ...producer([item('TASK-MATRIX', { ruleId: 'R:MATRIX' })]),
+    wealth: { finalSynthesis: { status: 'SUPPORTED', summary: 'Synthetic wealth authority' } },
+    lifeAnalysis: { status: 'SUPPORTED', overallStatement: 'Synthetic life authority' },
+  } as unknown as AiContext);
+
+  it.each(taskMatrix)('$task: real adapter, selector, materializer, catalog and repeated deterministic output', ({ task, canonical }) => {
+    const context = taskProducer();
+    const adapted = adaptExplanationSelectionInput({ task, context });
+    const selection = select({ task, candidates: adapted.candidates });
+    const selected = buildSelectedExplanationContext(context, task, versions);
+    expect(selected.outcome).toBe('READY');
+    expect(selection.outcome).not.toBe('INSUFFICIENT');
+    if (selected.outcome !== 'READY') return;
+    const graph = materializeExplanationContext({ task, context, adapted, selection, ...versions });
+    expect(selected.explanationContext).toEqual(graph);
+    expect(graph.canonicalConclusion?.sourceModule ?? null).toBe(canonical);
+    const catalog = buildClaimCatalog(graph);
+    expect(catalog.bytes).toBe(Buffer.byteLength(catalog.input, 'utf8'));
+    expect(catalog.omitted).toBe(catalog.omissions.length);
+    expect(catalog.completeness).not.toBe('INSUFFICIENT');
+    const repeated = buildSelectedExplanationContext(context, task, versions);
+    expect(repeated).toEqual(selected);
+    if (repeated.outcome === 'READY') {
+      const again = buildClaimCatalog(repeated.explanationContext);
+      expect(again.input).toBe(catalog.input);
+      expect(again.bytes).toBe(catalog.bytes);
+      expect(again.completeness).toBe(catalog.completeness);
+    }
+    const allowed = getSelectionPolicy(task).permittedOwners;
+    expect(graph.findings.every(f => allowed.includes(f.owner))).toBe(true);
+  });
+
+  it.each(taskMatrix)('$task: absent canonical follows actual task policy without fabricated authority', ({ task, canonical }) => {
+    const context = { ...taskProducer(), career: undefined, wealth: undefined, lifeAnalysis: undefined } as AiContext;
+    const result = buildSelectedExplanationContext(context, task, versions);
+    expect(result.outcome).toBe(canonical ? 'INSUFFICIENT' : 'READY');
+    if (result.outcome === 'INSUFFICIENT') {
+      expect(result).not.toHaveProperty('explanationContext');
+      expect(result.selection.diagnostics.map(d => d.code)).toContain('MISSING_REQUIRED_CANONICAL');
+    } else {
+      expect(result.explanationContext.canonicalConclusion).toBeNull();
+      const catalog = buildClaimCatalog(result.explanationContext);
+      expect(catalog.canonicalOmitted).toBe(false);
+      expect(catalog.completeness).not.toBe('INSUFFICIENT');
+    }
+  });
+
+  it.each(taskMatrix)('$task: zero selector admission/evaluation slots never fabricate a graph (not catalog capacity)', ({ task }) => {
+    const context = taskProducer();
+    const capacity = { maxSelected: 0, maxCandidates: 0 };
+    const a = buildSelectedExplanationContext(context, task, { ...versions, capacity });
+    const b = buildSelectedExplanationContext(context, task, { ...versions, capacity });
+    expect(a).toEqual(b);
+    expect(a.selection.selectedIds).toEqual([]);
+    if (a.outcome === 'INSUFFICIENT') {
+      expect(a).not.toHaveProperty('explanationContext');
+    } else {
+      expect(a.explanationContext.findings).toEqual([]);
+      const catalog = buildClaimCatalog(a.explanationContext);
+      expect(catalog.bytes).toBe(Buffer.byteLength(catalog.input, 'utf8'));
+    }
+  });
+
+  it.each(taskMatrix.filter(t => t.canonical === null))('$task: canonical candidate is ineligible on non-authorizing task', ({ task }) => {
+    const adapted = adaptExplanationSelectionInput({ task, context: taskProducer() });
+    const injected = {
+      candidateId: 'canonical:INJECTED', kind: 'CANONICAL' as const,
+    };
+    const result = select({ task, candidates: [...adapted.candidates, injected] });
+    expect(result.selectedIds).not.toContain(injected.candidateId);
+    expect(result.omissions).toContainEqual(expect.objectContaining({
+      candidateId: injected.candidateId, reason: 'INELIGIBLE',
+    }));
+    expect(result.diagnostics.map(d => d.code)).toContain('CANONICAL_NOT_DEFINED_FOR_TASK');
   });
 
 });
