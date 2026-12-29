@@ -228,7 +228,7 @@ describe('DES-02C2 production graph/catalog integration (synthetic only)', () =>
     }
   });
 
-  it.each(taskMatrix)('$task: tight candidate budget is deterministic and never fabricates a graph', ({ task }) => {
+  it.each(taskMatrix)('$task: zero selector admission/evaluation slots never fabricate a graph (not catalog capacity)', ({ task }) => {
     const context = taskProducer();
     const capacity = { maxSelected: 0, maxCandidates: 0 };
     const a = buildSelectedExplanationContext(context, task, { ...versions, capacity });
