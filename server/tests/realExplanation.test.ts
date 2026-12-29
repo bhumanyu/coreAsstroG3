@@ -8,6 +8,7 @@ import { buildClaimCatalog } from '../src/ai/claimCatalog';
 import { buildProductAiContext } from '../../src/ai/context/aiContextFactory';
 import * as explanationContextModule from '../../src/ai/context/buildExplanationContext';
 import * as contextFactoryModule from '../../src/ai/context/aiContextFactory';
+import * as selectionModule from '../../src/ai/selection/buildSelectedExplanationContext';
 import * as catalogModule from '../src/ai/claimCatalog';
 import type { ExplanationContext } from '../../src/ai/types/explanationContextTypes';
 import { APPLICATION_CONSENT_VERSION, OLLAMA_APPLICATION_CONSENT_VERSION } from '../../src/ai/application/applicationContract';
@@ -113,13 +114,18 @@ describe('AI-05F trusted chart -> real adapter -> AI-02 renderer (mock OpenAI)',
   });
   it('rejects dropped canonical before provider dispatch, and marks noncanonical omissions partial',async()=>{
     const dropped=setup(), partial=setup();
-    const spy=vi.spyOn(explanationContextModule,'buildExplanationContext');
+    const spy=vi.spyOn(selectionModule,'buildSelectedExplanationContext');
+    const ready = (explanationContext: ExplanationContext) => ({
+      outcome: 'READY', explanationContext,
+      selection: { outcome: 'COMPLETE', selectedIds: [], omissions: [], diagnostics: [] },
+      adapterDiagnostics: [],
+    }) as ReturnType<typeof selectionModule.buildSelectedExplanationContext>;
     try {
-      spy.mockReturnValueOnce(canonicalGraph('x'.repeat(2049)));
+      spy.mockReturnValueOnce(ready(canonicalGraph('x'.repeat(2049))));
       expect(await dropped.service.execute(principal,dropped.input)).toEqual({ok:false,reason:'REJECTED'});
       expect(dropped.fetcher).not.toHaveBeenCalled();
       expect(dropped.governance.finish).toHaveBeenCalledExactlyOnceWith(expect.anything(),'REJECTED',undefined,undefined);
-      spy.mockReturnValueOnce(canonicalGraph('Canonical statement'));
+      spy.mockReturnValueOnce(ready(canonicalGraph('Canonical statement')));
       const result=await partial.service.execute(principal,partial.input);
       expect(result).toMatchObject({ok:true,result:{status:'PARTIAL'},provenance:{catalogOmitted:2}});
     } finally {spy.mockRestore();}
