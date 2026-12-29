@@ -108,7 +108,8 @@ describe.each(fixtureKinds)('PR-148 canonical production Career Insights accepta
     }
 
     const directional = vm.evidence.filter(e => e.direction === 'SUPPORT' || e.direction === 'CHALLENGE');
-    const expected = directional.map(e => ({ id: e.id, direction: e.direction, ...expectedOccurrence(vm, e) }));
+    const qualified = vm.narrativeProjection?.groups.filter(group => group.qualification === 'QUALIFIED').flatMap(group => group.projectedOccurrenceIds);
+    const expected = directional.filter(e => !qualified || qualified.includes(e.id)).map(e => ({ id: e.id, direction: e.direction, ...expectedOccurrence(vm, e) }));
     const eligibleOrdinary = directional.filter(e => ordinary.has(e.technical.source.trim().toUpperCase()) &&
       !vm.evidenceDiagnostics.some(d => d.code === 'CAREER_EVIDENCE_IDENTITY_CONFLICT' && d.evidenceId === e.id));
     if (fixtureKind === 'STANDARD') expect(eligibleOrdinary.length).toBeGreaterThan(0);

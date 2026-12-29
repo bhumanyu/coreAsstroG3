@@ -9,12 +9,13 @@ import type { ProductDirection, ProductEvidenceRole } from '../../product/analys
 import { getDirectionBadgeClass, getEvidenceRoleBadgeClass } from './careerFormat';
 import {
   CAREER_EVIDENCE_EXPLORER_STAGES,
-  deriveEvidenceStage,
+  deriveCareerOccurrenceStage,
   type CareerEvidenceExplorerStage
 } from './careerEvidenceExplorer';
 import { resolveUserFacingCopy } from '../../product/life-analysis/userFacingInterpretation';
 
 export interface CareerTechnicalEvidenceExplorerProps {
+  readonly semanticGroups?: readonly import('../../domain/career/careerFinalSynthesis/careerSemanticEvidenceGroups').CareerSemanticEvidenceGroup[];
   readonly evidence: readonly CareerEvidenceViewModel[];
   readonly evidenceDiagnostics?: readonly CareerEvidenceDiagnostic[];
 }
@@ -37,7 +38,8 @@ const displayStageCode = (stage: CareerEvidenceExplorerStage): string =>
 
 export const CareerTechnicalEvidenceExplorer: React.FC<CareerTechnicalEvidenceExplorerProps> = ({
   evidence,
-  evidenceDiagnostics = []
+  evidenceDiagnostics = [],
+  semanticGroups
 }) => {
   const { t, i18n } = useTranslation('career');
   const copy = resolveUserFacingCopy(i18n.language);
@@ -85,16 +87,16 @@ export const CareerTechnicalEvidenceExplorer: React.FC<CareerTechnicalEvidenceEx
   const stageCounts = useMemo(() => {
     const counts = new Map<CareerEvidenceExplorerStage, number>();
     for (const item of evidence) {
-      const itemStage = deriveEvidenceStage(item.technical.source);
+      const itemStage = deriveCareerOccurrenceStage(item.technical.source, item.id, semanticGroups);
       counts.set(itemStage, (counts.get(itemStage) ?? 0) + 1);
     }
     return counts;
-  }, [evidence]);
+  }, [evidence, semanticGroups]);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return evidence.filter((item) => {
-      const itemStage = deriveEvidenceStage(item.technical.source);
+      const itemStage = deriveCareerOccurrenceStage(item.technical.source, item.id, semanticGroups);
       if (stage !== 'ALL' && itemStage !== stage) return false;
       if (direction !== 'ALL' && item.direction !== direction) return false;
       if (role !== 'ALL' && item.role !== role) return false;
@@ -115,7 +117,7 @@ export const CareerTechnicalEvidenceExplorer: React.FC<CareerTechnicalEvidenceEx
       }
       return true;
     });
-  }, [evidence, stage, query, direction, role, conflictsOnly, diagnosticsByEvidenceId]);
+  }, [evidence, stage, query, direction, role, conflictsOnly, diagnosticsByEvidenceId, semanticGroups]);
 
   const handleStageKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, current: StageSelection) => {
     const currentIndex = stageOptions.indexOf(current);
@@ -187,7 +189,7 @@ export const CareerTechnicalEvidenceExplorer: React.FC<CareerTechnicalEvidenceEx
   const renderItem = (item: CareerEvidenceViewModel) => {
     const itemDiagnostics = diagnosticsByEvidenceId.get(item.id) ?? [];
     const conflicted = itemDiagnostics.length > 0;
-    const itemStage = deriveEvidenceStage(item.technical.source);
+    const itemStage = deriveCareerOccurrenceStage(item.technical.source, item.id, semanticGroups);
     const occurrenceIds = item.technical.derivedFromIds ?? item.derivedFromIds ?? [];
     return (
       <article

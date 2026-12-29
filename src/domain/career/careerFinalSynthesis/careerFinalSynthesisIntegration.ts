@@ -1,3 +1,5 @@
+import { assessCareerEvidenceScopes } from './careerEvidenceCoverage';
+import { expressionEvidenceIdentities, shouldExpressionEmitEvidence } from './careerExpressionEvidenceEligibility';
 import { validateD10Qualification } from '../careerD10/validateD10Qualification';
 import type {
   CareerFinalSynthesisIntegrationInput
@@ -106,36 +108,14 @@ function isExpressionQualified(
 }
 
 /**
- * Determines if an expression should emit canonical evidence.
- * This predicate MUST match the exclusion logic in canonicalCareerEvidenceMapper.mapExpressionEvidence:
- * - Skip if direction === 'UNAVAILABLE'
- * - Skip if strength === 'UNAVAILABLE' (maps to null in the mapper)
- *
- * Expressions that fail this check emit no DomainEvidence, so their supportingEvidenceIds
- * should not be collected into C11 evidenceIds.
- */
-function shouldExpressionEmitEvidence(
-  direction: CareerExpressionDirection,
-  strength: CareerExpressionStrength
-): boolean {
-  if (direction === 'UNAVAILABLE') {
-    return false;
-  }
-  if (strength === 'UNAVAILABLE') {
-    return false;
-  }
-  return true;
-}
-
-/**
  * Maps C8 expressions to C11 final expressions.
  * For each C8 CareerExpression, produces a CareerFinalExpression with mapped direction/strength.
  * Expressions are sorted by mode to ensure deterministic output regardless of input order.
  *
  * IMPORTANT: evidenceIds are only collected for expressions that would emit canonical evidence.
  * This matches the exclusion logic in canonicalCareerEvidenceMapper.mapExpressionEvidence:
- * - Skip if direction === 'UNAVAILABLE'
- * - Skip if strength === 'UNAVAILABLE'
+ * - Structural candidate context remains separate from assessed C11 references.
+ * - Exclude unmappable and declaration-only identities.
  * This ensures C11 evidenceIds resolve against DomainEvidence.identityKey (no dangling references).
  */
 function mapExpressions(
@@ -144,14 +124,14 @@ function mapExpressions(
   return Object.freeze(
     expressionAnalysis.expressions
       .map((expr: CareerExpression) => {
-        const shouldEmit = shouldExpressionEmitEvidence(expr.direction, expr.strength);
+        const shouldEmit = shouldExpressionEmitEvidence(expr).kind === 'ASSESSMENT';
         return Object.freeze({
           mode: expr.mode,
           direction: mapExpressionDirection(expr.direction),
           strength: mapExpressionStrength(expr.strength),
           qualified: isExpressionQualified(expr.direction),
           evidenceIds: shouldEmit
-            ? Object.freeze([...expr.supportingEvidenceIds].sort((a, b) => a.localeCompare(b)))
+            ? Object.freeze(expressionEvidenceIdentities(expr))
             : Object.freeze([])
         });
       })
@@ -401,14 +381,14 @@ function collectD10RuleIds(
 
 /**
  * Collects evidence IDs from expression analysis.
- * From expression.expressions[].supportingEvidenceIds (CareerExpressionEvidence.id).
+ * From actual expression.expressions[].evidence[].id (never declaration-only IDs).
  * These are semantic identity IDs (CareerExpressionEvidence uses id as its semantic identity;
  * there is no separate identityKey field in the C8 contract).
  *
  * IMPORTANT: Only collects evidence IDs for expressions that would emit canonical evidence.
  * This uses the same exclusion predicate as canonicalCareerEvidenceMapper.mapExpressionEvidence:
- * - Skip if direction === 'UNAVAILABLE'
- * - Skip if strength === 'UNAVAILABLE'
+ * - Structural candidate context remains separate from assessed C11 references.
+ * - Exclude unmappable and declaration-only identities.
  * This ensures C11 evidenceIds resolve against DomainEvidence.identityKey (no dangling references).
  *
  * P2-09A NAMESPACE CONTRACT: C11 evidenceIds are canonical semantic identity keys.
@@ -425,8 +405,8 @@ function collectExpressionEvidenceIds(
 ): readonly string[] {
   const allEvidenceIds: string[] = [];
   for (const e of expression.expressions) {
-    if (shouldExpressionEmitEvidence(e.direction, e.strength)) {
-      allEvidenceIds.push(...e.supportingEvidenceIds);
+    if (shouldExpressionEmitEvidence(e).kind === 'ASSESSMENT') {
+      allEvidenceIds.push(...expressionEvidenceIdentities(e));
     }
   }
   return Object.freeze(
@@ -690,6 +670,11 @@ export function buildCareerFinalAnalysis(
     natalStrength,
     expressionStrength,
     expressionDirection,
+    expressionAssessmentAvailable: expressionDirection !== undefined && expressionDirection !== 'UNAVAILABLE' &&
+      expressionStrength !== 'UNAVAILABLE' && expression.expressions.some(row =>
+        row.direction === expressionDirection && row.strength === expressionStrength &&
+        shouldExpressionEmitEvidence(row).kind === 'ASSESSMENT' && expressionEvidenceIdentities(row).some(id =>
+          !input.availableEvidenceIdentities || input.availableEvidenceIdentities.includes(id))),
     dashaHierarchy,
     dashaEffect: dashaEffect ?? undefined,
     dashaResolutionStatus: dasha.hierarchy?.resolutionStatus ?? dasha.resolutionStatus,
@@ -715,6 +700,9 @@ export function buildCareerFinalAnalysis(
   return Object.freeze({
     ...result,
     d10QualificationValidation,
+    evidenceScopeCoverage: assessCareerEvidenceScopes(input, d10QualificationValidation, conflicts,
+      Object.fromEntries(result.confidenceCoverage.layers.map(layer => [layer.layer, layer.availability]))),
+    expressionContextEvidenceIds: Object.freeze(mergeEvidenceIds(...expression.expressions.filter(row => shouldExpressionEmitEvidence(row).kind === 'CONTEXTUAL').map(expressionEvidenceIdentities))),
     ...(d10?.assessmentCoverage ? {
       d10ExpressionAssessmentCoverage: d10.assessmentCoverage,
       d10QualifiedExpressionIds: Object.freeze(usableD10

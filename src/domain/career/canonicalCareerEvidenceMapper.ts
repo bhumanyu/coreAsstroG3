@@ -1,3 +1,4 @@
+import { shouldExpressionEmitEvidence } from './careerFinalSynthesis/careerExpressionEvidenceEligibility';
 import { validateCareerC11EvidenceIntegrity, type CareerC11EvidenceIntegrity } from './careerFinalSynthesis/careerC11EvidenceIntegrity';
 import {
   accountEvidence, assertUniqueAccountingSourceIds, classificationConflicts,
@@ -8,9 +9,7 @@ import type {
 } from './careerNatalAnalysis';
 
 import type {
-  CareerExpressionAnalysis,
-  CareerExpressionDirection,
-  CareerExpressionStrength
+  CareerExpressionAnalysis
 } from './careerExpression';
 
 import type {
@@ -674,19 +673,10 @@ function mapExpressionEvidence(
   const result: DomainEvidence[] = [];
 
   for (const expr of expression.expressions) {
-    const isUnavailableDirection = expr.direction === 'UNAVAILABLE';
-    const polarity = isUnavailableDirection
-      ? 'NEUTRAL'
-      : mapExpressionDirectionToPolarity(expr.direction);
-    const strength = isUnavailableDirection
-      ? 'WEAK'
-      : mapExpressionStrengthToEvidenceStrength(expr.strength);
-
-    // Exclude available-direction records with unmappable strength (UNAVAILABLE).
-    // UNAVAILABLE direction is structural CANDIDATE evidence and remains NEUTRAL.
-    if (strength === null) {
-      continue;
-    }
+    const eligibility = shouldExpressionEmitEvidence(expr);
+    if (eligibility.kind === 'EXCLUDED') continue;
+    const { polarity, strength } = eligibility;
+    const isUnavailableDirection = eligibility.kind === 'CONTEXTUAL';
 
     const notes = isUnavailableDirection
       ? 'Structural fact: CANDIDATE expression exists. Legacy direction is UNAVAILABLE; no directional claim is asserted.'
@@ -1386,43 +1376,7 @@ function mapDirectionToProvenanceEffect(
   }
 }
 
-function mapExpressionDirectionToPolarity(
-  direction: CareerExpressionDirection
-): EvidencePolarity {
-  switch (direction) {
-    case 'SUPPORTED':
-    case 'CONDITIONAL':
-      return 'SUPPORTING';
-    case 'NEUTRAL':
-      return 'NEUTRAL';
-    case 'UNAVAILABLE':
-      // Should be filtered before calling this
-      return 'NEUTRAL';
-    default:
-      // Exhaustive check - should never reach here with valid CareerExpressionDirection
-      const _exhaustiveCheck: never = direction;
-      throw new Error(`Unexpected CareerExpressionDirection value: ${_exhaustiveCheck}`);
-  }
-}
 
-function mapExpressionStrengthToEvidenceStrength(
-  strength: CareerExpressionStrength
-): EvidenceStrength | null {
-  switch (strength) {
-    case 'STRONG':
-      return 'STRONG';
-    case 'MODERATE':
-      return 'MODERATE';
-    case 'WEAK':
-      return 'WEAK';
-    case 'UNAVAILABLE':
-      return null; // Exclude record
-    default:
-      // Exhaustive check - should never reach here with valid CareerExpressionStrength
-      const _exhaustiveCheck: never = strength;
-      throw new Error(`Unexpected CareerExpressionStrength value: ${_exhaustiveCheck}`);
-  }
-}
 
 function mapD10DirectionToPolarity(
   direction: CareerD10QualificationDirection

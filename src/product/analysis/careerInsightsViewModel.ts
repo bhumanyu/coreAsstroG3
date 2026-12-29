@@ -294,6 +294,7 @@ function participantConditionProse(evidence: CareerEvidenceViewModel): {
 }
 
 export interface CareerInsightsViewModel {
+  readonly narrativeProjection?: CareerViewModel['narrativeProjection'];
   readonly natalFoundationSummary?: CareerViewModel['natalFoundationSummary'];
   readonly outlook: {
     readonly verdictExists: boolean;
@@ -465,6 +466,9 @@ export function selectCareerInsightsViewModel(
     return { eligibility: 'DISPLAYABLE' };
   };
 
+  const canonicalGroups = source.narrativeProjection?.groups;
+  const qualifiedFactorIds = canonicalGroups ? new Set(canonicalGroups.filter(group => group.qualification === 'QUALIFIED')
+    .flatMap(group => group.projectedOccurrenceIds)) : undefined;
   const suppressionDiagnostics: CareerInsightSuppressionDiagnostic[] = [];
   const visible: { support: CareerInsightFactor[]; challenge: CareerInsightFactor[] } = {
     support: [],
@@ -474,6 +478,7 @@ export function selectCareerInsightsViewModel(
   let challengeSuppressed = false;
   for (const evidence of source.evidence) {
     if (evidence.direction !== 'SUPPORT' && evidence.direction !== 'CHALLENGE') continue;
+    if (qualifiedFactorIds && !qualifiedFactorIds.has(evidence.id)) continue;
     const { eligibility, reason } = classify(evidence);
     if (eligibility === 'SUPPRESSED') {
       if (reason) suppressionDiagnostics.push({ evidenceId: evidence.id, reason });
@@ -643,6 +648,7 @@ export function selectCareerInsightsViewModel(
       p4Explainable: source.interpretationStates.p4Explainable,
       p4SourcesSufficient: source.interpretationStates.p4SourcesSufficient
     },
+    ...(source.narrativeProjection ? { narrativeProjection: source.narrativeProjection } : {}),
     strengths: { factors: visible.support, hasSuppressedFactors: supportSuppressed },
     challenges: { factors: visible.challenge, hasSuppressedFactors: challengeSuppressed },
     manifestations: source.promise.manifestations

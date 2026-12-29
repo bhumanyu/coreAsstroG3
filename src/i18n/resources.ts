@@ -532,6 +532,89 @@ export const resources = {
       }
     },
     career: {
+      narrative: {
+        "title": "Evidence-grounded career assessment",
+        "unavailable": "This assessment cannot be stated from verified evidence.",
+        "trace": "Claim evidence and provenance",
+        "identityIds": "Semantic identities",
+        "occurrenceIds": "Occurrence IDs",
+        "ruleIds": "Rule IDs",
+        "sourceIds": "Upstream sources",
+        "assessmentRefs": "Assessment references",
+        "coverageTitle": "Scoped evidence coverage",
+        "groupsTitle": "Semantic evidence groups",
+        "templates": {
+          "natal": "The natal career assessment is {{direction}}, with {{strength}} strength.",
+          "integrated": "The integrated career assessment is {{status}} ({{direction}}, {{strength}} strength), with {{confidence}} confidence.",
+          "traditional": "Under the existing source rules, {{scope}} evidence records a {{direction}} career indication.",
+          "limitation": "{{scope}} assessment: {{state}}. This is a coverage limitation, not an outcome prediction.",
+          "conflict": "{{scope}} evidence contains conflicting classifications; no single directional finding is inferred from that group.",
+          "chartFact": "In the D10 chart, {{planet}} occupies house {{house}}."
+        },
+        "labels": {
+          "direction": {
+            "SUPPORT": "supportive",
+            "CHALLENGE": "challenging",
+            "CONDITIONAL": "conditional",
+            "MIXED": "mixed",
+            "NEUTRAL": "neutral",
+            "UNAVAILABLE": "unavailable"
+          },
+          "strength": {
+            "VERY_STRONG": "very strong",
+            "STRONG": "strong",
+            "MODERATE": "moderate",
+            "MIXED": "mixed",
+            "WEAK": "weak",
+            "VERY_WEAK": "very weak",
+            "UNDETERMINED": "undetermined"
+          },
+          "status": {
+            "SUPPORTED": "supported",
+            "CONDITIONALLY_SUPPORTED": "conditionally supported",
+            "MIXED": "mixed",
+            "CHALLENGED": "challenged",
+            "INSUFFICIENT_DATA": "insufficiently assessed"
+          },
+          "confidence": {
+            "HIGH": "high",
+            "MEDIUM": "medium",
+            "LOW": "low"
+          },
+          "scope": {
+            "NATAL": "Natal",
+            "EXPRESSION": "Expression",
+            "DASHA": "Dasha",
+            "D10": "D10 chart-wide",
+            "D10_EXPRESSION": "D10 expression-specific",
+            "TRANSIT": "Transit",
+            "C4_C7": "Natal structural",
+            "C8": "Expression",
+            "C9": "Dasha activation",
+            "C10": "D10 qualification",
+            "CONTEXT": "Contextual"
+          },
+          "coverage": {
+            "NOT_PROVIDED": "input not provided",
+            "NO_CANDIDATES": "no candidate records",
+            "CANDIDATES_ONLY": "candidates exist but qualification is not established",
+            "PARTIALLY_QUALIFIED": "qualification is partial",
+            "CONFLICTED": "conflicting evidence",
+            "INVALID_SOURCE": "invalid source records"
+          },
+          "planet": {
+            "SUN": "Sun",
+            "MOON": "Moon",
+            "MARS": "Mars",
+            "MERCURY": "Mercury",
+            "JUPITER": "Jupiter",
+            "VENUS": "Venus",
+            "SATURN": "Saturn",
+            "RAHU": "Rahu",
+            "KETU": "Ketu"
+          }
+        }
+      },
       insights: {
         verdict: { stronglySupported: 'Strongly supported', supported: 'Supported', conditionallySupported: 'Conditionally supported', mixed: 'Mixed indications', challenged: 'Challenged', insufficient: 'Insufficient information', unavailable: 'Career outlook is not yet established' },
         outlook: { title: 'Your Career Outlook', c11Owned: 'This is the integrated conclusion from the career assessment.', noVerdict: 'A final integrated career conclusion is not available yet.', confidence: 'Confidence', confidenceUnavailable: 'Integrated confidence unavailable', natalConfidence: 'Natal confidence', direction: 'Overall direction', strength: 'Overall strength', natalContext: 'Natal career foundation', natalStrength: 'Natal strength', explanation: 'What this means', coverageComplete: 'The required career assessment coverage is complete.', coverageNotComplete: 'Some required career assessment coverage is incomplete or unavailable.', natalConditions: 'Natal condition evidence', natalConditionsSummary: 'Detected condition findings: {{count}}. Known combustion: {{planets}}.' },
@@ -4171,6 +4254,89 @@ export const resources = {
       }
     },
     career: {
+      narrative: {
+        "title": "साक्ष्य-आधारित करियर आकलन",
+        "unavailable": "सत्यापित साक्ष्य से यह आकलन नहीं बताया जा सकता।",
+        "trace": "दावे के साक्ष्य और स्रोत",
+        "identityIds": "अर्थगत पहचान",
+        "occurrenceIds": "रिकॉर्ड पहचान",
+        "ruleIds": "नियम पहचान",
+        "sourceIds": "मूल स्रोत",
+        "assessmentRefs": "आकलन संदर्भ",
+        "coverageTitle": "क्षेत्रवार साक्ष्य कवरेज",
+        "groupsTitle": "अर्थगत साक्ष्य समूह",
+        "templates": {
+          "natal": "जन्मकालीन करियर आकलन {{direction}} है और इसकी शक्ति {{strength}} है।",
+          "integrated": "समेकित करियर आकलन {{status}} है (दिशा {{direction}}, शक्ति {{strength}}), विश्वास स्तर {{confidence}} है।",
+          "traditional": "मौजूदा स्रोत नियमों के अनुसार {{scope}} साक्ष्य {{direction}} करियर संकेत दर्ज करता है।",
+          "limitation": "{{scope}} आकलन: {{state}}। यह साक्ष्य कवरेज की सीमा है, परिणाम की भविष्यवाणी नहीं।",
+          "conflict": "{{scope}} साक्ष्य में विरोधी वर्गीकरण हैं; उस समूह से एकल दिशात्मक निष्कर्ष नहीं निकाला गया है।",
+          "chartFact": "D10 कुंडली में {{planet}} भाव {{house}} में स्थित है।"
+        },
+        "labels": {
+          "direction": {
+            "SUPPORT": "अनुकूल",
+            "CHALLENGE": "चुनौतीपूर्ण",
+            "CONDITIONAL": "सशर्त",
+            "MIXED": "मिश्रित",
+            "NEUTRAL": "तटस्थ",
+            "UNAVAILABLE": "अनुपलब्ध"
+          },
+          "strength": {
+            "VERY_STRONG": "अत्यंत प्रबल",
+            "STRONG": "प्रबल",
+            "MODERATE": "मध्यम",
+            "MIXED": "मिश्रित",
+            "WEAK": "कमज़ोर",
+            "VERY_WEAK": "अत्यंत कमज़ोर",
+            "UNDETERMINED": "अनिर्धारित"
+          },
+          "status": {
+            "SUPPORTED": "समर्थित",
+            "CONDITIONALLY_SUPPORTED": "सशर्त समर्थित",
+            "MIXED": "मिश्रित",
+            "CHALLENGED": "चुनौतीपूर्ण",
+            "INSUFFICIENT_DATA": "अपर्याप्त रूप से आकलित"
+          },
+          "confidence": {
+            "HIGH": "उच्च",
+            "MEDIUM": "मध्यम",
+            "LOW": "निम्न"
+          },
+          "scope": {
+            "NATAL": "जन्मकालीन",
+            "EXPRESSION": "अभिव्यक्ति",
+            "DASHA": "दशा",
+            "D10": "D10 समग्र कुंडली",
+            "D10_EXPRESSION": "D10 अभिव्यक्ति-विशिष्ट",
+            "TRANSIT": "गोचर",
+            "C4_C7": "जन्मकालीन संरचना",
+            "C8": "अभिव्यक्ति",
+            "C9": "दशा सक्रियता",
+            "C10": "D10 योग्यता",
+            "CONTEXT": "संदर्भगत"
+          },
+          "coverage": {
+            "NOT_PROVIDED": "इनपुट उपलब्ध नहीं",
+            "NO_CANDIDATES": "उम्मीदवार रिकॉर्ड नहीं",
+            "CANDIDATES_ONLY": "उम्मीदवार हैं पर योग्यता स्थापित नहीं",
+            "PARTIALLY_QUALIFIED": "आंशिक योग्यता",
+            "CONFLICTED": "परस्पर विरोधी साक्ष्य",
+            "INVALID_SOURCE": "अमान्य स्रोत रिकॉर्ड"
+          },
+          "planet": {
+            "SUN": "सूर्य",
+            "MOON": "चंद्र",
+            "MARS": "मंगल",
+            "MERCURY": "बुध",
+            "JUPITER": "गुरु",
+            "VENUS": "शुक्र",
+            "SATURN": "शनि",
+            "RAHU": "राहु",
+            "KETU": "केतु"
+          }
+        }
+      },
       insights: {
         verdict: { stronglySupported: 'मज़बूत समर्थन', supported: 'समर्थित', conditionallySupported: 'शर्तों के साथ समर्थित', mixed: 'मिश्रित संकेत', challenged: 'चुनौतीपूर्ण संकेत', insufficient: 'पर्याप्त जानकारी नहीं', unavailable: 'करियर का समग्र निष्कर्ष अभी उपलब्ध नहीं है' },
         outlook: { title: 'आपका करियर दृष्टिकोण', c11Owned: 'यह करियर आकलन का समेकित निष्कर्ष है।', noVerdict: 'अंतिम समेकित करियर निष्कर्ष अभी उपलब्ध नहीं है।', confidence: 'विश्वास स्तर', confidenceUnavailable: 'समेकित विश्वास स्तर अनुपलब्ध', natalConfidence: 'जन्मकुंडली विश्वास स्तर', direction: 'समग्र दिशा', strength: 'समग्र मजबूती', natalContext: 'जन्मकुंडली का करियर आधार', natalStrength: 'जन्मकुंडली की मजबूती', explanation: 'इसका अर्थ', coverageComplete: 'आवश्यक करियर आकलन पूरा है।', coverageNotComplete: 'करियर आकलन के कुछ आवश्यक हिस्से अधूरे या अनुपलब्ध हैं।', natalConditions: 'जन्मकुंडली की स्थिति का साक्ष्य', natalConditionsSummary: 'स्थिति-संबंधी निष्कर्ष: {{count}}। ज्ञात अस्त ग्रह: {{planets}}।' },

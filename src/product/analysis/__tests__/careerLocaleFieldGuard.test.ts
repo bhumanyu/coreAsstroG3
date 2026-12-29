@@ -83,6 +83,10 @@ describe('Career fixture-emitted string-field inventory', () => {
       collectStringLeaves(vm, '', careerVmPaths);
       collectStringLeaves(model, '', insightsPaths);
     }
+    // Optional FIX-09 excluded identity: a declaration is not a finding.
+    const excluded = { narrativeProjection: { coverage: [{ excludedIdentityIds: ['SYNTHETIC-UNPROJECTED'] }] } };
+    collectStringLeaves(excluded, '', careerVmPaths);
+    collectStringLeaves(excluded, '', insightsPaths);
     // Optional FIX-07 source ID coverage; approved chart fixtures do not
     // necessarily emit an invalid normalization diagnostic.
     const natalDiagnostic = { natalPathways: { diagnostics: [{

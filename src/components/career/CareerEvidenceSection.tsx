@@ -11,6 +11,7 @@ import { TechnicalEvidenceDetails } from '../reasoning/TechnicalEvidenceDetails'
 import { CareerTechnicalEvidenceExplorer } from './CareerTechnicalEvidenceExplorer';
 
 export interface CareerEvidenceSectionProps {
+  readonly semanticGroups?: readonly import('../../domain/career/careerFinalSynthesis/careerSemanticEvidenceGroups').CareerSemanticEvidenceGroup[];
   readonly evidence: readonly CareerEvidenceViewModel[];
   readonly evidenceDiagnostics?: readonly CareerEvidenceDiagnostic[];
   readonly onOpenReasoning?: () => void;
@@ -19,6 +20,7 @@ export interface CareerEvidenceSectionProps {
 export const CareerEvidenceSection: React.FC<CareerEvidenceSectionProps> = ({
   evidence,
   evidenceDiagnostics = [],
+  semanticGroups,
   onOpenReasoning
 }) => {
   const { t, i18n } = useTranslation('career');
@@ -140,7 +142,7 @@ export const CareerEvidenceSection: React.FC<CareerEvidenceSectionProps> = ({
       )}
 
       {evidence.length > 0 && (
-        <CareerTechnicalEvidenceExplorer evidence={evidence} evidenceDiagnostics={evidenceDiagnostics} />
+        <CareerTechnicalEvidenceExplorer evidence={evidence} evidenceDiagnostics={evidenceDiagnostics} semanticGroups={semanticGroups} />
       )}
 
       {unmatchedDiagnostics.length > 0 && (

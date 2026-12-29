@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { mapCanonicalCareerEvidence } from '../canonicalCareerEvidenceMapper';
 
 import {
   buildCareerFinalAnalysis,
@@ -139,7 +140,11 @@ function makeMinimalExpression(
   expressions: readonly CareerExpression[] = []
 ): CareerExpressionAnalysis {
   return Object.freeze({
-    expressions,
+    expressions: expressions.map(row => row.evidence.length === 0 && row.direction !== 'UNAVAILABLE' && row.strength !== 'UNAVAILABLE'
+      ? { ...row, evidence: row.supportingEvidenceIds.map(id => ({
+        id, mode: row.mode, role: 'STRUCTURAL' as const, statement: 'Explicit synthetic expression source.', weight: 1, planets: [], houses: []
+      })) }
+      : row),
     statement: 'Expression analysis.'
   });
 }
@@ -1954,5 +1959,59 @@ describe('P3-06 C10 classification boundary', () => {
     expect(result.d10QualificationValidation?.status).toBe(status);
     expect(Object.isFrozen(result.d10QualificationValidation?.invalidFields)).toBe(true);
     if (status !== 'VALID') expect(result.d10Direction).toBe('UNAVAILABLE');
+  });
+});
+
+describe('FIX-09A/B scoped expression evidence', () => {
+  it('retains a structural context identity separately from assessed expressions and traces the unchanged cap', () => {
+    const row: CareerExpression = {
+      mode: 'EMPLOYMENT', direction: 'UNAVAILABLE', strength: 'UNAVAILABLE', conditional: false,
+      statement: 'Candidate only.', supportingEvidenceIds: ['structural-context'],
+      evidence: [{ id: 'structural-context', mode: 'EMPLOYMENT', role: 'STRUCTURAL', statement: 'Source record.', weight: 1, planets: [], houses: [] }]
+    };
+    const input = makeInput({ expression: makeMinimalExpression([row]), availableEvidenceIdentities: ['structural-context'] });
+    const result = buildCareerFinalAnalysis(input);
+    expect(result.expressionContextEvidenceIds).toEqual(['structural-context']);
+    const mapped = mapCanonicalCareerEvidence({ ...input, d10: input.d10!, finalSynthesis: result });
+    expect(mapped.evidence.find(item => item.identityKey === 'structural-context')).toMatchObject({ polarity: 'NEUTRAL', source: 'D1' });
+    expect(mapped.accounting.map(item => item.identityKey)).toContain('structural-context');
+    expect(result.expressions[0].qualified).toBe(false);
+    expect(result.evidenceIds).not.toContain('structural-context');
+    expect(result.evidenceScopeCoverage?.find(item => item.scope === 'EXPRESSION')).toMatchObject({
+      state: 'CANDIDATES_ONLY', candidateCount: 1, qualifiedCount: 0, confidenceAvailability: 'UNAVAILABLE'
+    });
+    expect(result.confidenceReasons).toContainEqual(expect.objectContaining({
+      layer: 'EXPRESSION', code: 'SUPPORTING_LAYER_UNAVAILABLE', capApplied: 'MEDIUM'
+    }));
+  });
+  it('does not manufacture an evidence identity from a dangling declaration', () => {
+    const row: CareerExpression = {
+      mode: 'EMPLOYMENT', direction: 'SUPPORTED', strength: 'STRONG', conditional: false,
+      statement: 'Unlinked.', supportingEvidenceIds: ['ghost'], evidence: []
+    };
+    const result = buildCareerFinalAnalysis(makeInput({ expression: { expressions: [row], statement: 'Unlinked.' } }));
+    expect(result.evidenceIds).not.toContain('ghost');
+    expect(result.evidenceScopeCoverage?.find(item => item.scope === 'EXPRESSION')).toMatchObject({
+      state: 'INVALID_SOURCE', excludedIdentityIds: ['ghost'], confidenceAvailability: 'UNAVAILABLE'
+    });
+  });
+});
+
+describe('FIX-09B evidence scope coverage distinctions', () => {
+  const evidence = { id: 'assessed-expression', mode: 'EMPLOYMENT' as const, role: 'STRUCTURAL' as const,
+    statement: 'Explicit source.', weight: 1, planets: [], houses: [] };
+  const qualified: CareerExpression = { mode: 'EMPLOYMENT', direction: 'SUPPORTED', strength: 'STRONG', conditional: false,
+    statement: 'Assessed expression.', supportingEvidenceIds: [evidence.id], evidence: [evidence] };
+  const scope = (expression: CareerExpressionAnalysis, availableEvidenceIdentities?: readonly string[]) =>
+    buildCareerFinalAnalysis(makeInput({ expression, availableEvidenceIdentities })).evidenceScopeCoverage!
+      .find(row => row.scope === 'EXPRESSION')!;
+  it('separates absent, executed-empty, qualified, partial, and unprojected source', () => {
+    expect(scope({ expressions: [], statement: '', analysisStatus: 'UNAVAILABLE' }).state).toBe('NOT_PROVIDED');
+    expect(scope({ expressions: [], statement: '', analysisStatus: 'EXECUTED' }).state).toBe('NO_CANDIDATES');
+    expect(scope({ expressions: [qualified], primaryExpression: qualified, statement: '', analysisStatus: 'EXECUTED' }, [evidence.id]))
+      .toMatchObject({ state: 'QUALIFIED', qualifiedCount: 1, confidenceAvailability: 'AVAILABLE' });
+    expect(scope({ expressions: [qualified], primaryExpression: qualified, statement: '', analysisStatus: 'PARTIAL' }, [evidence.id]).state).toBe('PARTIALLY_QUALIFIED');
+    expect(scope({ expressions: [qualified], primaryExpression: qualified, statement: '', analysisStatus: 'EXECUTED' }, []))
+      .toMatchObject({ state: 'INVALID_SOURCE', qualifiedCount: 0, confidenceAvailability: 'UNAVAILABLE', excludedIdentityIds: [evidence.id] });
   });
 });

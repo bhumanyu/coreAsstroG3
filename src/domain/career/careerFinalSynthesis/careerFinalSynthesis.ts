@@ -761,7 +761,7 @@ export function synthesizeCareerFinal(
         )
       : inputDashaEffect !== undefined,
     d10: mappedD10Direction !== 'UNAVAILABLE',
-    expression: mappedExpressionStatus !== 'UNAVAILABLE',
+    expression: input.expressionAssessmentAvailable ?? mappedExpressionStatus !== 'UNAVAILABLE',
     transit: transitDirection !== undefined && transitDirection !== 'UNAVAILABLE'
   }, conflicts, evidenceIntegrity.complete, evidenceIds, sourceIds, ruleIds);
   const confidence = confidenceAssessment.confidence;
