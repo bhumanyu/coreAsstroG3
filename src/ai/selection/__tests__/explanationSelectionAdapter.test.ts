@@ -141,6 +141,22 @@ describe('DES-02C1A — canonical and evidence candidate adapter', () => {
     }));
   });
 
+  it('encodes rule identity components without owner-like suffix collisions', () => {
+    const ids = ['R:CAREER', 'R%CAREER', 'R CAREER', 'R:WEALTH', 'R'];
+    const entries = ids.map((ruleId, i) => evidence('RULE-OCC-' + i, { ruleId }));
+    const result = adaptExplanationSelectionInput({
+      task: 'CAREER_ANALYSIS',
+      context: context(entries, { owners: owner('CAREER', ...entries.map(e => e.id)) }),
+    });
+    const rules = result.candidates.filter(c => c.kind === 'RULE');
+    expect(rules).toHaveLength(ids.length);
+    expect(new Set(rules.map(c => c.candidateId)).size).toBe(ids.length);
+    for (const rule of rules) {
+      expect(rule.candidateId).toBe('rule:' + encodeURIComponent(rule.provenance!.ruleId as string) + ':CAREER');
+      expect(ids).toContain(rule.provenance!.ruleId);
+    }
+  });
+
   it('excludes conflicting same-ID occurrences with a typed diagnostic', () => {
     const result = adaptExplanationSelectionInput({
       task: 'CAREER_ANALYSIS',
