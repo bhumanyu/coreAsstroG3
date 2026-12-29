@@ -9,4 +9,8 @@ async function main() {
     if (!await migrationsReady(pool,migrations)) throw new Error('Migration verification failed');
   } finally { await pool.end(); }
 }
-main().catch(()=>{process.stderr.write('Migration failed\n');process.exitCode=1;});
+main().catch((error: unknown) => {
+  const message = error instanceof Error ? error.message : String(error);
+  process.stderr.write(`Migration failed: ${message}\n`);
+  process.exitCode = 1;
+});
