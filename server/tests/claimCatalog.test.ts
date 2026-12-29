@@ -112,6 +112,82 @@ describe('DES-02C3 typed catalog admission and translation', () => {
     expect(under.bytes).toBe(12 * 1024 - 1);
   });
 
+  it('rejects a large earlier candidate then admits a later smaller candidate within byte budget', () => {
+    const context = graph({
+      findings: [
+        evidence('A-LARGE', '', 'x'.repeat(1700)),
+        evidence('Z-SMALL', '', 'tiny'),
+      ], relationships: [], rules: [],
+    });
+    const smallOnly = buildClaimCatalog(graph({
+      findings: [evidence('Z-SMALL', '', 'tiny')], relationships: [], rules: [],
+    }));
+    const result = buildClaimCatalog(context, {
+      capacity: { maxBytes: smallOnly.bytes },
+    });
+    expect(result.bytes).toBeLessThanOrEqual(12 * 1024);
+    expect(result.bytes).toBe(smallOnly.bytes);
+    expect(result.omissions).toContainEqual({
+      kind: 'FINDING', sourceId: 'finding:evidence:A-LARGE', reason: 'CATALOG_BYTE_LIMIT',
+    });
+    expect(parsed(result.input).choices.some(c => c.text.includes('tiny'))).toBe(true);
+    expect(parsed(result.input).choices.some(c => c.text.includes('x'.repeat(100)))).toBe(false);
+    expect(result.completeness).toBe('PARTIAL');
+  });
+
+  it('does not promote unrelated findings, inactive conditions or transitive dependencies to mandatory', () => {
+    const source = graph({ relationships: [], rules: [] });
+    const canonical = buildClaimCatalog(source);
+    const canonicalAlias = findAlias(canonical.input, 'CANONICAL');
+    const assessmentAlias = findAlias(canonical.input, 'FINDING', 'assessment');
+    const evidenceAlias = findAlias(canonical.input, 'FINDING', 'Synthetic evidence');
+    const c = { kind: 'CANONICAL' as const, targetId: canonicalAlias };
+    const a = { kind: 'FINDING' as const, targetId: assessmentAlias };
+    const e = { kind: 'FINDING' as const, targetId: evidenceAlias };
+    const catalog = buildClaimCatalog(source, {
+      submissionDependencies: [
+        { sourceTargetId: 'CANONICAL:conclusion:C11',
+          targetTargetId: 'FINDING:finding:assessment:CAREER:domain', category: 'REQUIRED' },
+        { sourceTargetId: 'FINDING:finding:assessment:CAREER:domain',
+          targetTargetId: 'FINDING:finding:evidence:E1', category: 'REQUIRED' },
+        { sourceTargetId: 'CANONICAL:conclusion:C11',
+          targetTargetId: 'FINDING:finding:evidence:E1', category: 'CONDITIONAL', condition: 'OFF' },
+      ],
+    });
+    // Only direct dependencies of submitted claims are checked; no automatic
+    // expansion of the selection to include the dependency's dependencies.
+    expect(() => catalog.translate(submission(c))).toThrow('Required submission dependency');
+    expect(() => catalog.translate(submission(c, a))).toThrow('Required submission dependency');
+    expect(catalog.translate(submission(c, a, e)).claims).toHaveLength(3);
+    const inactive = buildClaimCatalog(source, {
+      submissionDependencies: [{
+        sourceTargetId: 'CANONICAL:conclusion:C11',
+        targetTargetId: 'FINDING:finding:evidence:E1',
+        category: 'CONDITIONAL', condition: 'OFF',
+      }],
+    });
+    expect(inactive.completeness).toBe('COMPLETE');
+    expect(inactive.translate(submission(c)).claims).toHaveLength(1);
+    const unknown = buildClaimCatalog(source, {
+      submissionDependencies: [{
+        sourceTargetId: 'CANONICAL:conclusion:C11',
+        targetTargetId: 'FINDING:finding:evidence:E1', category: 'UNKNOWN',
+      }],
+    });
+    expect(() => unknown.translate(submission(c))).toThrow('Unknown submission dependency');
+  });
+
+  it('documents absent metadata as disabled additional checks or explicit rejection', () => {
+    const source = graph({ relationships: [], rules: [] });
+    const catalog = buildClaimCatalog(source);
+    const canonicalAlias = findAlias(catalog.input, 'CANONICAL');
+    const onlyCanonical = submission({ kind: 'CANONICAL', targetId: canonicalAlias });
+    expect(catalog.translate(onlyCanonical).claims).toHaveLength(1);
+    expect(() => buildClaimCatalog(source, {
+      missingMetadataPolicy: 'REJECT',
+    }).translate(onlyCanonical)).toThrow('Missing submission dependency metadata');
+  });
+
   it('enforces exactly 80 choices and records the 81st once', () => {
     const many = graph({
       findings: Array.from({ length: 80 }, (_, i) => evidence('E' + String(i).padStart(3, '0'), '', 'x')),
