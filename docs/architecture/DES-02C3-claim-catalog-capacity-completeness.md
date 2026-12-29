@@ -21,7 +21,7 @@ The two claim/selection numbers of 24 are not interchangeable. Catalog `maxSelec
 
 Each rejected candidate contributes one `ClaimCatalogOmission` with `kind`, authoritative `sourceId`, and a single `reason`: `EMPTY_STATEMENT`, `STATEMENT_BYTE_LIMIT`, `CATALOG_CHOICE_LIMIT`, `CATALOG_BYTE_LIMIT`, `AI02_VALIDATION_FAILED`, `DEPENDENCY_NOT_ADMITTED`, `DUPLICATE_TARGET`, or `CANONICAL_UNAVAILABLE_FOR_TASK`. Missing relationship SOURCE/TARGET and missing rule ASSOCIATED_FINDING are distinguished by `endpoint`. The compatibility `omitted` count is always `omissions.length`.
 
-No raw omissions or source IDs are logged by the production service.
+No raw omissions or source IDs are logged by the production service. The established typed byte-budget reason is `CATALOG_BYTE_LIMIT` (the DES-02C3 equivalent of the requested `CAPACITY_BYTES` label); the shared `ClaimCatalogOmissionReason` type is outside this follow-up's permitted file scope, so its established name is preserved.
 
 ## Completeness and canonical authority
 
@@ -33,13 +33,17 @@ Canonical is required by the existing AI-02 task mapping for `CAREER_ANALYSIS`, 
 
 Canonical omission can be distinguished as empty, statement-byte, catalog-byte, AI-02 validation, or unavailable for the task.
 
+## Deterministic reject-and-continue byte admission
+
+`add()` uses **reject-and-continue**: if an individual candidate would exceed the remaining serialized byte budget, that candidate receives exactly one `CATALOG_BYTE_LIMIT` omission; later smaller candidates may still be admitted. Admission uses a fixed order — canonical → assessments → evidence → relationships → rules, with stable IDs within each group. The budget uses `Buffer.byteLength` on the exact serialized catalog, not string length or estimates. There is no ranking, scoring or capacity-driven reordering. The regression fixture proves a large earlier candidate is rejected and a later smaller candidate is admitted within the configured budget (which is no greater than 12 KiB).
+
 ## Graph identity and dependencies
 
 Catalog relationships use the existing injective `relationshipTargetId()` without modification. Source and target finding aliases are looked up **independently**, and no relationship is projected unless both exist. Rule `ruleId` remains the producer ID, and all explicitly associated finding aliases must exist. Neither relationship nor rule aliases are fabricated from identity keys or partial dependencies.
 
 Admission and provider submission are **different closure checks**. For provider submission, the catalog projects the adapter's explicitly REQUIRED `RELATIONSHIP_ENDPOINT` and `RULE_ASSOCIATED_FINDING` edges into direct submission dependencies. It also supports caller-supplied `CatalogSubmissionDependency` records with the existing DES-02B `SelectionDependencyCategory` values. REQUIRED dependencies block when their target is absent; CONDITIONAL blocks only when the supplied condition is active; OPTIONAL never blocks; UNKNOWN rejects rather than silently satisfying. Only **direct**, caller-declared dependencies are checked: no inferred universal finding requirements and no transitive closure.
 
-**Limitation:** `ExplanationContext` does not retain arbitrary selector dependency category/condition metadata. The server enforces the two adapter-defined REQUIRED edge kinds but does not supply additional CONDITIONAL/OPTIONAL/UNKNOWN edges. Full end-to-end parity for future custom conditional dependencies requires a trusted projection of those edges from the selected candidate graph; they must not be invented from identity keys.
+**P1 decision — explicit deferral (acceptable alternative):** `ExplanationContext` does not retain arbitrary selector dependency category/condition metadata, and the current `SelectedExplanationContextResult` does not expose a fully mapped catalog target-identity dependency contract. Rather than inventing condition tokens or deriving category from unrelated graph semantics, the server leaves `submissionDependencies` absent. The default `missingMetadataPolicy: 'DISABLE_ADDITIONAL_CHECKS'` disables **only additional category-aware metadata checks**; the two adapter-defined REQUIRED kinds, `RELATIONSHIP_ENDPOINT` and `RULE_ASSOCIATED_FINDING`, remain enforced in all modes. Callers can instead use `missingMetadataPolicy: 'REJECT'` to reject translation when metadata is absent. No REQUIRED edge is silently downgraded to OPTIONAL. Full end-to-end parity for future conditional dependencies requires a trusted projection from selected candidates; this is explicitly deferred.
 
 ## Production behavior
 
@@ -54,7 +58,7 @@ No authorization, consent, provider routing, snapshots, governance reservation/s
 | Four node kinds, admission omissions, canonical reasons | `server/tests/claimCatalog.test.ts` | Not executed |
 | Exact 12287/12288/12289-byte and 80/81-choice boundaries, UTF-8, 1/24/25-claim submission | `server/tests/claimCatalog.test.ts` | Not executed |
 | Missing relationship endpoints, rule dependencies, shared findings | `server/tests/claimCatalog.test.ts` | Not executed |
-| REQUIRED/OPTIONAL/CONDITIONAL/UNKNOWN, duplicate aliases, deterministic ordering | `server/tests/claimCatalog.test.ts` | Not executed |
+| REQUIRED/OPTIONAL/CONDITIONAL/UNKNOWN, absent metadata default, byte reject-and-continue, duplicate aliases, deterministic ordering | `server/tests/claimCatalog.test.ts` | Not executed |
 | Catalog INSUFFICIENT settlement and PARTIAL path | `server/tests/realExplanation.test.ts` | Not executed |
 | Real selector → materializer → catalog | `src/ai/selection/__tests__/explanationSelectionProductionIntegration.test.ts` | Not executed |
 | Full server and root checks | TypeScript, lint, build, diff | Not executed |
