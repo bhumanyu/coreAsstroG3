@@ -11,6 +11,7 @@ import {
   type ExplanationRule,
 } from '../types/explanationContextTypes';
 import { deepFreeze } from '../context/deepFreeze';
+import { projectExplanationAssessments } from '../context/assessmentProjection';
 import type { ExplanationSelectionAdapterResult } from './explanationSelectionAdapter';
 import type { SelectionCandidate, SelectionResult } from './selectionTypes';
 
@@ -35,28 +36,6 @@ function canonicalSource(context: AiContext, task: AiTask): ExplanationCanonical
     return { ...clone(context.lifeAnalysis), sourceModule: 'LIFE_ANALYSIS' };
   }
   return null;
-}
-
-function assessmentStatement(context: AiContext, candidate: SelectionCandidate): string {
-  const id = candidate.candidateId;
-  if (id === 'finding:assessment:CAREER:domain') {
-    return context.career?.canonicalC11?.statement
-      ?? context.domainInterpretations?.find(d => d.domain === 'CAREER')?.conclusion.statement
-      ?? missing(id);
-  }
-  if (id === 'finding:assessment:WEALTH:domain') {
-    return context.wealth?.finalSynthesis?.summary
-      ?? context.domainInterpretations?.find(d => d.domain === 'WEALTH')?.conclusion.statement
-      ?? missing(id);
-  }
-  if (id === 'finding:assessment:DASHA:domain') {
-    return context.dasha.interpretation?.status ?? missing(id);
-  }
-  if (id.startsWith('finding:assessment:LIFE_THEME:')) {
-    const theme = decodeURIComponent(id.slice('finding:assessment:LIFE_THEME:'.length));
-    if (context.lifeThemes.some(t => t.theme === theme)) return theme;
-  }
-  return missing(id);
 }
 
 function missing(id: string): never {
@@ -93,16 +72,16 @@ export function materializeExplanationContext(input: MaterializeExplanationConte
     ? canonicalSource(context, task) : null;
   if (requiresCanonical && !canonicalConclusion) throw new Error('DES-02C2 canonical producer source missing');
   const findings: ExplanationFinding[] = [];
+  const assessments = new Map(projectExplanationAssessments(context, task).map(a => [a.id, a]));
   const materialized = new Set<string>();
   const selected = [...selectedById.values()].sort((a, b) => compare(a.candidateId, b.candidateId));
   for (const candidate of selected) {
     if (candidate.kind !== 'FINDING') continue;
     if (candidate.candidateId.startsWith('finding:assessment:')) {
-      if (!candidate.owner || !candidate.provenance?.assessmentStatus) missing(candidate.candidateId);
-      const status = candidate.provenance.assessmentStatus;
-      if (typeof status !== 'string' || !['EVALUATED','CONDITIONAL','UNAVAILABLE','INSUFFICIENT_DATA','PARTIAL'].includes(status)) missing(candidate.candidateId);
-      const id = candidate.candidateId as ExplanationAssessmentId;
-      findings.push({ id, kind: 'ASSESSMENT', owner: candidate.owner, assessmentStatus: status as 'EVALUATED' | 'CONDITIONAL' | 'UNAVAILABLE' | 'INSUFFICIENT_DATA' | 'PARTIAL', statement: assessmentStatement(context, candidate) });
+      const assessment = assessments.get(candidate.candidateId as ExplanationAssessmentId);
+      if (!assessment || assessment.owner !== candidate.owner ||
+        assessment.assessmentStatus !== candidate.provenance?.assessmentStatus) missing(candidate.candidateId);
+      findings.push(assessment);
       materialized.add(candidate.candidateId);
     } else {
       const evidence = adapted.sourceReferences.get(candidate.candidateId);
@@ -123,13 +102,19 @@ export function materializeExplanationContext(input: MaterializeExplanationConte
       const evidenceId = p?.evidenceId;
       const type = p?.relationshipType;
       if (typeof source !== 'string' || typeof target !== 'string' || typeof evidenceId !== 'string' ||
+        candidate.candidateId !== 'relationship:' + evidenceId + ':' + target ||
+        candidate.owner !== selectedById.get(evidenceId)?.owner ||
+        candidate.owner !== selectedById.get(target)?.owner ||
+        selectedById.get(evidenceId)?.kind !== 'FINDING' ||
+        selectedById.get(target)?.kind !== 'FINDING' ||
+        !target.startsWith('finding:assessment:') ||
         (type !== 'SUPPORTS' && type !== 'CHALLENGES') ||
         source !== `finding:evidence:${encodeURIComponent(evidenceId)}` ||
         !findingIds.has(source as ExplanationEvidenceId) || !findingIds.has(target as ExplanationAssessmentId)) {
         missing(candidate.candidateId);
       }
       for (const dep of candidate.dependencies ?? []) {
-        if (dep.dependencyKind !== 'RELATIONSHIP_ENDPOINT' ||
+        if (dep.dependencyKind !== 'RELATIONSHIP_ENDPOINT' || dep.category !== 'REQUIRED' ||
           !selectedById.has(dep.targetCandidateId) || !materialized.has(dep.targetCandidateId)) missing(candidate.candidateId);
       }
       if ((candidate.dependencies ?? []).length !== 2 ||
@@ -142,7 +127,7 @@ export function materializeExplanationContext(input: MaterializeExplanationConte
       if (typeof ruleId !== 'string' || !ruleId.trim() || !candidate.dependencies?.length) missing(candidate.candidateId);
       const members = rules.get(ruleId) ?? new Set<ExplanationEvidenceId>();
       for (const dep of candidate.dependencies) {
-        if (dep.dependencyKind !== 'RULE_ASSOCIATED_FINDING' ||
+        if (dep.dependencyKind !== 'RULE_ASSOCIATED_FINDING' || dep.category !== 'REQUIRED' ||
           !selectedById.has(dep.targetCandidateId) || !materialized.has(dep.targetCandidateId)) missing(candidate.candidateId);
         const evidence = adapted.sourceReferences.get(dep.targetCandidateId);
         if (!evidence || evidence.ruleId?.trim() !== ruleId) missing(candidate.candidateId);
