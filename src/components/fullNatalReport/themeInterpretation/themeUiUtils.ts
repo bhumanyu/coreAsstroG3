@@ -10,124 +10,85 @@ import {
   WealthEvidenceFamily,
   WealthThemeStatus
 } from '../../../engine/themeInterpretation/wealthThemeInterpretationTypes';
+import i18n from '../../../i18n/i18n';
 
 export function formatThemeStatus(status: CareerThemeStatus | WealthThemeStatus | string): string {
   switch (status) {
-    case 'STRONGLY_SUPPORTED':
-      return 'Strongly Supported';
-    case 'SUPPORTED':
-      return 'Supported';
-    case 'MIXED':
-      return 'Mixed';
-    case 'CHALLENGED':
-      return 'Challenged';
-    case 'LIMITED_EVIDENCE':
-      return 'Limited Evidence';
-    default:
-      return status?.replace(/_/g, ' ') || 'Unknown';
+    case 'STRONGLY_SUPPORTED': return i18n.t('enums:conclusionStatus.STRONGLY_SUPPORTED');
+    case 'SUPPORTED': return i18n.t('enums:conclusionStatus.SUPPORTED');
+    case 'MIXED': return i18n.t('enums:conclusionStatus.MIXED');
+    case 'CHALLENGED': return i18n.t('enums:conclusionStatus.CHALLENGED');
+    case 'LIMITED_EVIDENCE': return i18n.t('enums:conclusionStatus.LIMITED');
+    default: return i18n.t('enums:transitEffect.UNKNOWN');
   }
 }
 
 export function formatThemePromiseStatus(status: string): string {
   switch (status) {
-    case 'STRONG':
-      return 'Strong';
-    case 'SUPPORTED':
-      return 'Supported';
-    case 'MIXED':
-      return 'Mixed';
-    case 'ADVERSE':
-      return 'Adverse';
-    case 'UNAVAILABLE':
-      return 'Unavailable';
-    default:
-      return status?.replace(/_/g, ' ') || 'Unknown';
+    case 'STRONG': return i18n.t('enums:themePromiseStatus.STRONG');
+    case 'SUPPORTED': return i18n.t('enums:themePromiseStatus.SUPPORTED');
+    case 'MIXED': return i18n.t('enums:themePromiseStatus.MIXED');
+    case 'ADVERSE': return i18n.t('enums:themePromiseStatus.ADVERSE');
+    case 'UNAVAILABLE': return i18n.t('enums:themePromiseStatus.UNAVAILABLE');
+    default: return i18n.t('enums:transitEffect.UNKNOWN');
   }
 }
 
 export function formatEvidenceEffect(effect: ThemeEvidenceEffect | string): string {
   switch (effect) {
-    case 'SUPPORT':
-      return 'Support';
-    case 'CHALLENGE':
-      return 'Challenge';
-    case 'NEUTRAL':
-      return 'Neutral';
-    default:
-      return effect || 'Neutral';
+    case 'SUPPORT': return i18n.t('enums:themeEvidenceEffect.SUPPORT');
+    case 'CHALLENGE': return i18n.t('enums:themeEvidenceEffect.CHALLENGE');
+    case 'NEUTRAL': return i18n.t('enums:themeEvidenceEffect.NEUTRAL');
+    default: return i18n.t('enums:themeEvidenceEffect.NEUTRAL');
   }
 }
 
 export function formatEvidencePriority(priority: ThemeEvidencePriority | string): string {
   switch (priority) {
-    case 'PRIMARY':
-      return 'Primary';
-    case 'SECONDARY':
-      return 'Secondary';
-    case 'CONFIRMATORY':
-      return 'Confirmatory';
-    case 'TIMING':
-      return 'Timing';
-    default:
-      return priority || 'Secondary';
+    case 'PRIMARY': return i18n.t('enums:themeEvidencePriority.PRIMARY');
+    case 'SECONDARY': return i18n.t('enums:themeEvidencePriority.SECONDARY');
+    case 'CONFIRMATORY': return i18n.t('enums:themeEvidencePriority.CONFIRMATORY');
+    case 'TIMING': return i18n.t('enums:themeEvidencePriority.TIMING');
+    default: return i18n.t('enums:themeEvidencePriority.SECONDARY');
   }
 }
 
 export function formatEvidenceDimension(dimension: string | undefined): string {
   switch (dimension) {
-    case 'NATAL_STRUCTURE':
-      return 'Natal Structure';
-    case 'MODIFIER':
-      return 'Modifiers & Dispositions';
-    case 'CONFIRMATION':
-      return 'Confirmation & Yogas';
-    case 'TIMING':
-      return 'Timing & Activation';
-    default:
-      return dimension?.replace(/_/g, ' ') || 'General Evidence';
+    case 'NATAL_STRUCTURE': return i18n.t('enums:careerAxisStatus.AVAILABLE');
+    case 'MODIFIER': return i18n.t('enums:careerAxisStatus.PARTIAL');
+    case 'CONFIRMATION': return i18n.t('enums:careerAxisCoverage.COMPLETE');
+    case 'TIMING': return i18n.t('enums:temporalRelation.CURRENT');
+    default: return i18n.t('common:noData');
   }
 }
 
 export function formatVargaRelationship(relationship: VargaRelationship | string | undefined): string {
   switch (relationship) {
-    case 'CONFIRMS':
-      return 'Confirms';
-    case 'PARTIALLY_CONFIRMS':
-      return 'Partially Confirms';
-    case 'MODIFIES':
-      return 'Modifies';
-    case 'CONFLICTS':
-      return 'Conflicts';
-    case 'UNAVAILABLE':
-      return 'Unavailable';
-    default:
-      return relationship?.replace(/_/g, ' ') || 'Unavailable';
+    case 'CONFIRMS': return i18n.t('enums:divisionalRelationship.CONFIRMS');
+    case 'PARTIALLY_CONFIRMS': return i18n.t('enums:divisionalRelationship.PARTIALLY_CONFIRMS');
+    case 'MODIFIES': return i18n.t('enums:divisionalRelationship.MODIFIES');
+    case 'CONFLICTS': return i18n.t('enums:divisionalRelationship.CONFLICTS');
+    case 'UNAVAILABLE': return i18n.t('enums:divisionalRelationship.UNAVAILABLE');
+    default: return i18n.t('enums:divisionalRelationship.UNAVAILABLE');
   }
 }
 
 export function formatYogaConfirmation(status: string | undefined): string {
   switch (status) {
-    case 'CONFIRMS':
-      return 'Confirms';
-    case 'ABSENT':
-      return 'Absent';
-    case 'UNAVAILABLE':
-      return 'Unavailable';
-    default:
-      return status?.replace(/_/g, ' ') || 'Unavailable';
+    case 'CONFIRMS': return i18n.t('enums:divisionalRelationship.CONFIRMS');
+    case 'ABSENT': return i18n.t('common:notAvailable');
+    case 'UNAVAILABLE': return i18n.t('enums:divisionalRelationship.UNAVAILABLE');
+    default: return i18n.t('enums:divisionalRelationship.UNAVAILABLE');
   }
 }
 
 export function formatCompleteness(completeness: string | undefined): string {
   switch (completeness) {
-    case 'COMPLETE':
-      return 'Complete Data';
-    case 'PARTIAL':
-      return 'Partial Data';
-    case 'INSUFFICIENT':
-      return 'Insufficient Data';
-    default:
-      return completeness || 'Unknown';
+    case 'COMPLETE': return i18n.t('enums:careerAxisCoverage.COMPLETE');
+    case 'PARTIAL': return i18n.t('enums:careerAxisCoverage.PARTIAL');
+    case 'INSUFFICIENT': return i18n.t('enums:careerAxisCoverage.INSUFFICIENT');
+    default: return i18n.t('enums:transitEffect.UNKNOWN');
   }
 }
 
@@ -208,14 +169,10 @@ export function formatEvidenceFamily(family: string): string {
 
 export function formatConfidence(confidence: EvidenceConfidence | string | undefined): string {
   switch (confidence) {
-    case 'HIGH':
-      return 'Evidence Confidence: High';
-    case 'MEDIUM':
-      return 'Evidence Confidence: Medium';
-    case 'LOW':
-      return 'Evidence Confidence: Low';
-    default:
-      return `Evidence Confidence: ${confidence || 'Medium'}`;
+    case 'HIGH': return i18n.t('enums:productConfidence.HIGH');
+    case 'MEDIUM': return i18n.t('enums:productConfidence.MEDIUM');
+    case 'LOW': return i18n.t('enums:productConfidence.LOW');
+    default: return i18n.t('enums:productConfidence.MEDIUM');
   }
 }
 

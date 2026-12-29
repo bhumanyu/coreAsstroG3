@@ -138,11 +138,13 @@ describe('English/Hindi localization resource parity', () => {
     expect(missing).toEqual([]);
   });
 
-  it('keeps Career layer copy out of JSX literals and defaultValue fallbacks', () => {
+  it('keeps component and page copy out of JSX literals and defaultValue fallbacks', () => {
     const sourceDirectory = join(dirname(fileURLToPath(import.meta.url)), '..');
-    const careerComponents = listSourceFiles(join(sourceDirectory, 'components', 'career'))
+    const componentFiles = listSourceFiles(join(sourceDirectory, 'components'))
       .filter((file) => file.endsWith('.tsx'));
-    const files = [...careerComponents, join(sourceDirectory, 'pages', 'CareerPage.tsx')];
+    const pageFiles = listSourceFiles(join(sourceDirectory, 'pages'))
+      .filter((file) => file.endsWith('.tsx'));
+    const files = [...componentFiles, ...pageFiles];
     const violations = files.flatMap(findHardcodedJsxCopy);
 
     expect(violations).toEqual([]);

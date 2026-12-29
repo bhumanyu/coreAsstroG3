@@ -3,6 +3,7 @@ import { Chart, Planet, Sign, DignityStatus, PlanetFact, PlanetCondition, Planet
 import { SIGNS_METADATA, SIGNS_ORDER, PLANETS_METADATA } from '../data/astroData';
 import { calculateSign, calculateDignity, calculateCombustion } from '../engine/astroEngine';
 import { useTranslation } from 'react-i18next';
+import { enumLabel } from '../i18n/enumLabels';
 
 interface KundaliChartProps {
   chart: Chart;
@@ -84,12 +85,13 @@ const getPlanetMarkers = (entry: SignPlanetEntry): PlanetMarker[] => {
 
 const PlanetLabel: React.FC<{ entry: SignPlanetEntry; signName?: string }> = ({ entry, signName }) => {
   const { t } = useTranslation('astrology');
+  const { t: tEnum } = useTranslation('enums');
   const planetName = PLANETS_METADATA[entry.planet]?.englishName || entry.code;
   const markers = getPlanetMarkers(entry);
   const markerText = markers.map((m) => `${m.symbol} ${t(m.labelKey)}`).join(', ');
-  const tooltip = `${planetName} · ${Math.floor(entry.degree)}°${signName ? ` in ${signName}` : ''} · ${entry.dignity}${
-    markerText ? ` · ${markerText}` : ''
-  }`;
+  const degreeText = `${Math.floor(entry.degree)}°${signName ? ` ${t('tooltipIn')} ${signName}` : ''}`;
+  const dignityText = enumLabel(tEnum, 'dignityStatus', entry.dignity);
+  const tooltip = [planetName, degreeText, dignityText, markerText].filter(Boolean).join(' · ');
 
   return (
     <span

@@ -18,49 +18,51 @@ import {
   formatOutcome,
   formatUserFacingClassification
 } from '../../product/life-analysis/userFacingInterpretation';
+import { resolveUserFacingCopy } from '../../product/life-analysis/userFacingInterpretation';
+import i18n from '../../i18n/i18n';
 
 export function formatDirection(direction?: ProductDirection | string): string {
-  return formatUserFacingClassification(direction);
+  return formatUserFacingClassification(direction, resolveUserFacingCopy(i18n.language));
 }
 
 export function formatEvidenceRole(role?: ProductEvidenceRole | string): string {
-  return formatUserFacingClassification(role);
+  return formatUserFacingClassification(role, resolveUserFacingCopy(i18n.language));
 }
 
 export function formatConfidence(confidence?: ProductConfidence | string): string {
-  return formatEvidenceConfidence(confidence);
+  return formatEvidenceConfidence(confidence, resolveUserFacingCopy(i18n.language));
 }
 
 export function formatStrength(strength?: string): string {
-  return formatIndicationStrength(strength);
+  return formatIndicationStrength(strength, resolveUserFacingCopy(i18n.language));
 }
 
 export function formatProductStatus(status?: ProductStatus | string): string {
   switch (status) {
-    case 'READY': return 'Complete';
-    case 'PARTIAL': return 'Partially complete';
-    case 'ERROR': return 'Could not be completed';
-    default: return 'In progress';
+    case 'READY': return i18n.t('dashboard:format.productStatus.ready');
+    case 'PARTIAL': return i18n.t('dashboard:format.productStatus.partial');
+    case 'ERROR': return i18n.t('dashboard:format.productStatus.error');
+    default: return i18n.t('dashboard:format.productStatus.inProgress');
   }
 }
 
 export function formatRelationship(rel?: string): string {
-  if (!rel) return 'Not available';
-  return formatUserFacingClassification(rel);
+  if (!rel) return resolveUserFacingCopy(i18n.language).notAvailable;
+  return formatUserFacingClassification(rel, resolveUserFacingCopy(i18n.language));
 }
 
 export function formatSeverity(severity?: 'LOW' | 'MEDIUM' | 'HIGH' | string): string {
   switch (severity) {
-    case 'HIGH': return 'High severity';
-    case 'MEDIUM': return 'Moderate';
-    case 'LOW': return 'Low impact';
-    default: return 'Information';
+    case 'HIGH': return i18n.t('dashboard:format.severity.high');
+    case 'MEDIUM': return i18n.t('dashboard:format.severity.medium');
+    case 'LOW': return i18n.t('dashboard:format.severity.low');
+    default: return i18n.t('dashboard:format.severity.info');
   }
 }
 
 /** Outcome label for Overview domain cards; never concatenates other dimensions. */
 export function formatDomainOutcome(status?: string): string {
-  return formatOutcome(status);
+  return formatOutcome(status, resolveUserFacingCopy(i18n.language));
 }
 
 /**

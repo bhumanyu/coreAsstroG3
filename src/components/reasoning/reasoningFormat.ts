@@ -15,29 +15,20 @@ import type {
   ActivationEffect,
   TransitEffect
 } from '../../product/analysis/productAnalysisTypes';
+import i18n from '../../i18n/i18n';
 
 /**
  * Format ConclusionStatus over canonical literals:
  * 'STRONGLY_SUPPORTED' | 'SUPPORTED' | 'MIXED' | 'CHALLENGED' | 'UNAVAILABLE'
  */
 export function formatConclusionStatus(status?: ConclusionStatus | string): string {
-  if (!status || status.toUpperCase() === 'UNAVAILABLE') {
-    return 'Unavailable';
-  }
+  if (!status || status.toUpperCase() === 'UNAVAILABLE') return i18n.t('enums:conclusionStatus.UNAVAILABLE');
   switch (status) {
-    case 'STRONGLY_SUPPORTED':
-      return 'Strongly Supported';
-    case 'SUPPORTED':
-      return 'Supported';
-    case 'MIXED':
-      return 'Mixed';
-    case 'CHALLENGED':
-      return 'Challenged';
-    default:
-      return status
-        .replace(/_/g, ' ')
-        .toLowerCase()
-        .replace(/\b\w/g, (c) => c.toUpperCase());
+    case 'STRONGLY_SUPPORTED': return i18n.t('enums:conclusionStatus.STRONGLY_SUPPORTED');
+    case 'SUPPORTED': return i18n.t('enums:conclusionStatus.SUPPORTED');
+    case 'MIXED': return i18n.t('enums:conclusionStatus.MIXED');
+    case 'CHALLENGED': return i18n.t('enums:conclusionStatus.CHALLENGED');
+    default: return i18n.t('enums:conclusionStatus.UNAVAILABLE');
   }
 }
 
@@ -46,18 +37,12 @@ export function formatConclusionStatus(status?: ConclusionStatus | string): stri
  * 'LOW' | 'MEDIUM' | 'HIGH' | 'UNAVAILABLE'
  */
 export function formatConfidence(confidence?: ProductConfidence | string): string {
-  if (!confidence || confidence.toUpperCase() === 'UNAVAILABLE') {
-    return 'Unavailable';
-  }
+  if (!confidence || confidence.toUpperCase() === 'UNAVAILABLE') return i18n.t('enums:productConfidence.UNAVAILABLE');
   switch (confidence) {
-    case 'HIGH':
-      return 'High Confidence';
-    case 'MEDIUM':
-      return 'Medium Confidence';
-    case 'LOW':
-      return 'Low Confidence';
-    default:
-      return 'Unavailable';
+    case 'HIGH': return i18n.t('enums:productConfidence.HIGH');
+    case 'MEDIUM': return i18n.t('enums:productConfidence.MEDIUM');
+    case 'LOW': return i18n.t('enums:productConfidence.LOW');
+    default: return i18n.t('enums:productConfidence.UNAVAILABLE');
   }
 }
 
@@ -66,18 +51,12 @@ export function formatConfidence(confidence?: ProductConfidence | string): strin
  * 'AVAILABLE' | 'UNAVAILABLE' | 'CONDITIONAL' | 'PARTIAL'
  */
 export function formatAvailability(availability?: ProductAvailability | string): string {
-  if (!availability || availability.toUpperCase() === 'UNAVAILABLE') {
-    return 'Unavailable';
-  }
+  if (!availability || availability.toUpperCase() === 'UNAVAILABLE') return i18n.t('enums:dashaAvailability.UNAVAILABLE');
   switch (availability) {
-    case 'AVAILABLE':
-      return 'Available';
-    case 'PARTIAL':
-      return 'Partial';
-    case 'CONDITIONAL':
-      return 'Conditional';
-    default:
-      return 'Unavailable';
+    case 'AVAILABLE': return i18n.t('enums:dashaAvailability.AVAILABLE');
+    case 'PARTIAL': return i18n.t('enums:dashaAvailability.PARTIAL');
+    case 'CONDITIONAL': return i18n.t('enums:dashaAvailability.CONDITIONAL');
+    default: return i18n.t('enums:dashaAvailability.UNAVAILABLE');
   }
 }
 
@@ -87,18 +66,11 @@ export function formatAvailability(availability?: ProductAvailability | string):
  */
 export function formatDirection(direction?: ProductDirection | string): string {
   switch (direction?.trim().toUpperCase()) {
-    case 'SUPPORT':
-      return 'Supporting';
-    case 'CHALLENGE':
-      return 'Challenging';
-    case 'NEUTRAL':
-      return 'Neutral';
-    case 'MIXED':
-      return 'Mixed';
-    case 'UNAVAILABLE':
-      return 'Unavailable';
-    default:
-      return 'Unavailable';
+    case 'SUPPORT': return i18n.t('enums:productDirection.SUPPORT');
+    case 'CHALLENGE': return i18n.t('enums:productDirection.CHALLENGE');
+    case 'NEUTRAL': return i18n.t('enums:productDirection.NEUTRAL');
+    case 'MIXED': return i18n.t('enums:productDirection.MIXED');
+    default: return i18n.t('enums:productDirection.UNAVAILABLE');
   }
 }
 
@@ -107,26 +79,16 @@ export function formatDirection(direction?: ProductDirection | string): string {
  * 'PRIMARY' | 'SUPPORTING' | 'CHALLENGING' | 'MODIFIER' | 'REFINEMENT' | 'CONFLICTING' | 'NEUTRAL'
  */
 export function formatEvidenceRole(role?: ProductEvidenceRole | string): string {
-  if (!role || role.toUpperCase() === 'UNAVAILABLE') {
-    return 'Unavailable';
-  }
+  if (!role || role.toUpperCase() === 'UNAVAILABLE') return i18n.t('enums:productEvidenceRole.UNAVAILABLE');
   switch (role) {
-    case 'PRIMARY':
-      return 'Primary Driver';
-    case 'SUPPORTING':
-      return 'Supporting';
-    case 'CHALLENGING':
-      return 'Challenging';
-    case 'MODIFIER':
-      return 'Modifier';
-    case 'REFINEMENT':
-      return 'Refinement';
-    case 'CONFLICTING':
-      return 'Conflicting';
-    case 'NEUTRAL':
-      return 'Contextual';
-    default:
-      return 'Unavailable';
+    case 'PRIMARY': return i18n.t('enums:productEvidenceRole.PRIMARY');
+    case 'SUPPORTING': return i18n.t('enums:productEvidenceRole.SUPPORTING');
+    case 'CHALLENGING': return i18n.t('enums:productEvidenceRole.CHALLENGING');
+    case 'MODIFIER': return i18n.t('enums:productEvidenceRole.MODIFIER');
+    case 'REFINEMENT': return i18n.t('enums:productEvidenceRole.REFINEMENT');
+    case 'CONFLICTING': return i18n.t('enums:productEvidenceRole.CONFLICTING');
+    case 'NEUTRAL': return i18n.t('enums:productEvidenceRole.NEUTRAL');
+    default: return i18n.t('enums:productEvidenceRole.UNAVAILABLE');
   }
 }
 
@@ -135,13 +97,14 @@ export function formatEvidenceRole(role?: ProductEvidenceRole | string): string 
  * 'VERY_STRONG' | 'STRONG' | 'MODERATE' | 'WEAK' | 'VERY_WEAK' | 'UNAVAILABLE'
  */
 export function formatPromiseStrength(strength?: PromiseStrength | string): string {
-  if (!strength || strength.toUpperCase() === 'UNAVAILABLE') {
-    return 'Unavailable';
-  }
-  return strength
-    .replace(/_/g, ' ')
-    .toLowerCase()
-    .replace(/\b\w/g, (c) => c.toUpperCase());
+  const key = strength?.trim().toUpperCase();
+  if (!key || key === 'UNAVAILABLE') return i18n.t('enums:promiseStrength.UNAVAILABLE');
+  if (key === 'VERY_STRONG') return i18n.t('enums:promiseStrength.VERY_STRONG');
+  if (key === 'STRONG') return i18n.t('enums:promiseStrength.STRONG');
+  if (key === 'MODERATE') return i18n.t('enums:promiseStrength.MODERATE');
+  if (key === 'WEAK') return i18n.t('enums:promiseStrength.WEAK');
+  if (key === 'VERY_WEAK') return i18n.t('enums:promiseStrength.VERY_WEAK');
+  return i18n.t('enums:promiseStrength.UNAVAILABLE');
 }
 
 /**
@@ -149,20 +112,13 @@ export function formatPromiseStrength(strength?: PromiseStrength | string): stri
  * 'CONFIRMS' | 'PARTIALLY_CONFIRMS' | 'MODIFIES' | 'CONFLICTS' | 'UNAVAILABLE'
  */
 export function formatVargaRelationship(rel?: string): string {
-  if (!rel || rel.toUpperCase() === 'UNAVAILABLE') {
-    return 'Unavailable';
-  }
+  if (!rel || rel.toUpperCase() === 'UNAVAILABLE') return i18n.t('enums:divisionalRelationship.UNAVAILABLE');
   switch (rel) {
-    case 'CONFIRMS':
-      return 'Confirms';
-    case 'PARTIALLY_CONFIRMS':
-      return 'Partially Confirms';
-    case 'MODIFIES':
-      return 'Modifies';
-    case 'CONFLICTS':
-      return 'Conflicts';
-    default:
-      return 'Unavailable';
+    case 'CONFIRMS': return i18n.t('enums:divisionalRelationship.CONFIRMS');
+    case 'PARTIALLY_CONFIRMS': return i18n.t('enums:divisionalRelationship.PARTIALLY_CONFIRMS');
+    case 'MODIFIES': return i18n.t('enums:divisionalRelationship.MODIFIES');
+    case 'CONFLICTS': return i18n.t('enums:divisionalRelationship.CONFLICTS');
+    default: return i18n.t('enums:divisionalRelationship.UNAVAILABLE');
   }
 }
 
@@ -171,24 +127,15 @@ export function formatVargaRelationship(rel?: string): string {
  * 'ACTIVATES' | 'CHALLENGES' | 'SUPPORTS' | 'NEUTRAL' | 'AMPLIFIES' | 'OBSTRUCTS' | 'UNAVAILABLE'
  */
 export function formatActivationEffect(effect?: ActivationEffect | string): string {
-  if (!effect || effect.toUpperCase() === 'UNAVAILABLE') {
-    return 'Unavailable';
-  }
+  if (!effect || effect.toUpperCase() === 'UNAVAILABLE') return i18n.t('enums:activationEffect.UNAVAILABLE');
   switch (effect) {
-    case 'ACTIVATES':
-      return 'Activates';
-    case 'CHALLENGES':
-      return 'Challenges';
-    case 'SUPPORTS':
-      return 'Supports';
-    case 'NEUTRAL':
-      return 'Neutral';
-    case 'AMPLIFIES':
-      return 'Amplifies';
-    case 'OBSTRUCTS':
-      return 'Obstructs';
-    default:
-      return 'Unavailable';
+    case 'ACTIVATES': return i18n.t('enums:activationEffect.ACTIVATES');
+    case 'CHALLENGES': return i18n.t('enums:activationEffect.CHALLENGES');
+    case 'SUPPORTS': return i18n.t('enums:activationEffect.SUPPORTS');
+    case 'NEUTRAL': return i18n.t('enums:productDirection.NEUTRAL');
+    case 'AMPLIFIES': return i18n.t('enums:activationEffect.STRONGLY_SUPPORTS');
+    case 'OBSTRUCTS': return i18n.t('enums:activationEffect.CONTRADICTS');
+    default: return i18n.t('enums:activationEffect.UNAVAILABLE');
   }
 }
 
@@ -197,24 +144,15 @@ export function formatActivationEffect(effect?: ActivationEffect | string): stri
  * 'TRIGGER' | 'MODIFIER' | 'CHALLENGE' | 'NO_MATERIAL_TRIGGER' | 'UNKNOWN' | 'INSUFFICIENT_DATA' | 'UNAVAILABLE'
  */
 export function formatTransitEffect(effect?: TransitEffect | string): string {
-  if (!effect || effect.toUpperCase() === 'UNAVAILABLE') {
-    return 'Unavailable';
-  }
+  if (!effect || effect.toUpperCase() === 'UNAVAILABLE') return i18n.t('enums:transitEffect.UNAVAILABLE');
   switch (effect) {
-    case 'TRIGGER':
-      return 'Trigger';
-    case 'MODIFIER':
-      return 'Modifier';
-    case 'CHALLENGE':
-      return 'Challenge';
-    case 'NO_MATERIAL_TRIGGER':
-      return 'No Material Trigger';
-    case 'UNKNOWN':
-      return 'Unknown';
-    case 'INSUFFICIENT_DATA':
-      return 'Insufficient Data';
-    default:
-      return 'Unavailable';
+    case 'TRIGGER': return i18n.t('enums:transitEffect.TRIGGER');
+    case 'MODIFIER': return i18n.t('enums:transitEffect.MODIFIER');
+    case 'CHALLENGE': return i18n.t('enums:transitEffect.CHALLENGE');
+    case 'NO_MATERIAL_TRIGGER': return i18n.t('enums:transitEffect.NO_MATERIAL_TRIGGER');
+    case 'UNKNOWN': return i18n.t('enums:transitEffect.UNKNOWN');
+    case 'INSUFFICIENT_DATA': return i18n.t('enums:transitEffect.INSUFFICIENT_DATA');
+    default: return i18n.t('enums:transitEffect.UNAVAILABLE');
   }
 }
 
@@ -222,18 +160,12 @@ export function formatTransitEffect(effect?: TransitEffect | string): string {
  * Format qualification severity: 'LOW' | 'MEDIUM' | 'HIGH'
  */
 export function formatSeverity(severity?: 'LOW' | 'MEDIUM' | 'HIGH' | string): string {
-  if (!severity || severity.toUpperCase() === 'UNAVAILABLE') {
-    return 'Unavailable';
-  }
+  if (!severity || severity.toUpperCase() === 'UNAVAILABLE') return i18n.t('enums:productConfidence.UNAVAILABLE');
   switch (severity) {
-    case 'HIGH':
-      return 'High Severity';
-    case 'MEDIUM':
-      return 'Moderate';
-    case 'LOW':
-      return 'Low Impact';
-    default:
-      return 'Unavailable';
+    case 'HIGH': return i18n.t('enums:qualificationSeverity.HIGH');
+    case 'MEDIUM': return i18n.t('enums:qualificationSeverity.MEDIUM');
+    case 'LOW': return i18n.t('enums:qualificationSeverity.LOW');
+    default: return i18n.t('enums:productConfidence.UNAVAILABLE');
   }
 }
 

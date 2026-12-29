@@ -56,6 +56,7 @@ import type {
 import type { WealthFinancialDatum } from '../domain/wealth/wealthFinancialData';
 import type { WealthFinancialDataViewModel } from '../product/analysis/wealthViewModel';
 import type { FunctionalNature } from '../engine/functionalNature/functionalNature';
+import type { DignityStatus } from '../types';
 import type { YogaStrengthLevel } from '../engine/yoga/yogaTypes';
 import type { YogaReportItem } from '../engine/fullNatalAnalysis/fullNatalAnalysisTypes';
 import type {
@@ -131,6 +132,18 @@ export const ENUM_LABEL_KEYS = {
     MIXED: 'functionalNature.MIXED',
     NEUTRAL: 'functionalNature.NEUTRAL'
   } satisfies Record<FunctionalNature, string>,
+  dignityStatus: {
+    EXALTED: 'dignityStatus.EXALTED',
+    DEBILITATED: 'dignityStatus.DEBILITATED',
+    MOOLATRIKONA: 'dignityStatus.MOOLATRIKONA',
+    OWN_SIGN: 'dignityStatus.OWN_SIGN',
+    NEUTRAL: 'dignityStatus.NEUTRAL',
+    GREAT_FRIEND_SIGN: 'dignityStatus.GREAT_FRIEND_SIGN',
+    FRIEND_SIGN: 'dignityStatus.FRIEND_SIGN',
+    NEUTRAL_SIGN: 'dignityStatus.NEUTRAL_SIGN',
+    ENEMY_SIGN: 'dignityStatus.ENEMY_SIGN',
+    GREAT_ENEMY_SIGN: 'dignityStatus.GREAT_ENEMY_SIGN'
+  } satisfies Record<DignityStatus, string>,
   themeEvidenceEffect: {
     SUPPORT: 'themeEvidenceEffect.SUPPORT',
     CHALLENGE: 'themeEvidenceEffect.CHALLENGE',

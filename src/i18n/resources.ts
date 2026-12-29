@@ -11,6 +11,7 @@ export const resources = {
       cancel: 'Cancel',
       close: 'Close',
       loading: 'Loading...',
+      notAvailable: 'Not available',
       retry: 'Retry',
       back: 'Back',
       next: 'Next',
@@ -155,6 +156,21 @@ export const resources = {
     },
     dashboard: {
       unavailable: 'Unavailable',
+      format: {
+        productStatus: {
+          ready: 'Complete',
+          partial: 'Partially complete',
+          error: 'Could not be completed',
+          inProgress: 'In progress'
+        },
+        severity: {
+          high: 'High severity',
+          medium: 'Moderate',
+          low: 'Low impact',
+          info: 'Information'
+        },
+        birthChart: 'Birth Chart'
+      },
       empty: {
         title: 'Chart Overview Unavailable',
         message: 'Calculate or select an astrological birth profile to view unified life domain synthesis, career and wealth indicators, and active planetary timing.'
@@ -283,6 +299,7 @@ export const resources = {
       empty: 'empty',
       lagna: 'Lagna',
       chartLegend: 'Legend',
+      tooltipIn: 'in',
       legendRetrograde: 'Retrograde',
       legendCombust: 'Combust',
       legendExalted: 'Exalted',
@@ -1737,6 +1754,8 @@ export const resources = {
         period: 'Period',
         asOf: 'As of',
         sourceProvenance: 'Source and provenance',
+        unavailableValue: 'Unavailable',
+        structuredDetailUnavailable: 'Supplied value is present; structured detail is not rendered.',
         unavailableDetails: 'Unavailable financial concepts ({{count}})',
         noValue: 'No validated value supplied.',
         invalidClassification: 'The stored C01 financial-data classification did not validate. The page has failed closed to unavailable values.',
@@ -2110,6 +2129,21 @@ export const resources = {
         }
       },
       fullNatal: {
+        themeInterpretation: {
+          dimension: {
+            natalStructure: 'Natal Structure',
+            modifiers: 'Modifiers & Dispositions',
+            confirmation: 'Confirmation & Yogas',
+            timing: 'Timing & Activation',
+            general: 'General Evidence'
+          },
+          absent: 'Absent',
+          completeness: {
+            complete: 'Complete Data',
+            partial: 'Partial Data',
+            insufficient: 'Insufficient Data'
+          }
+        },
         headerTitle: 'Full Natal Analysis Report',
         headerDescription: 'Presentation of the deterministic P-21 natal analysis report.',
         engineBadge: 'Contract Grounded Engine',
@@ -2731,7 +2765,8 @@ export const resources = {
         MODIFIER: 'Modifier',
         REFINEMENT: 'Refinement',
         CONFLICTING: 'Conflicting',
-        NEUTRAL: 'Contextual'
+        NEUTRAL: 'Contextual',
+        UNAVAILABLE: 'Unavailable'
       },
       activationEffect: {
         ACTIVATES: 'Activates',
@@ -2765,6 +2800,18 @@ export const resources = {
         MALEFIC: 'Malefic',
         MIXED: 'Mixed',
         NEUTRAL: 'Neutral'
+      },
+      dignityStatus: {
+        EXALTED: 'Exalted',
+        DEBILITATED: 'Debilitated',
+        MOOLATRIKONA: 'Moolatrikona',
+        OWN_SIGN: 'Own sign',
+        NEUTRAL: 'Neutral',
+        GREAT_FRIEND_SIGN: 'Great friend sign',
+        FRIEND_SIGN: 'Friend sign',
+        NEUTRAL_SIGN: 'Neutral sign',
+        ENEMY_SIGN: 'Enemy sign',
+        GREAT_ENEMY_SIGN: 'Great enemy sign'
       },
       themeEvidenceEffect: {
         SUPPORT: 'Support',
@@ -3784,6 +3831,7 @@ export const resources = {
       cancel: 'रद्द करें',
       close: 'बंद करें',
       loading: 'लोड हो रहा है...',
+      notAvailable: 'उपलब्ध नहीं',
       retry: 'पुनः प्रयास करें',
       back: 'वापस',
       next: 'आगे',
@@ -3928,6 +3976,21 @@ export const resources = {
     },
     dashboard: {
       unavailable: 'उपलब्ध नहीं',
+      format: {
+        productStatus: {
+          ready: 'पूर्ण',
+          partial: 'आंशिक रूप से पूर्ण',
+          error: 'पूर्ण नहीं किया जा सका',
+          inProgress: 'प्रगति में'
+        },
+        severity: {
+          high: 'उच्च गंभीरता',
+          medium: 'मध्यम',
+          low: 'कम प्रभाव',
+          info: 'जानकारी'
+        },
+        birthChart: 'जन्म कुंडली'
+      },
       empty: {
         title: 'कुंडली का अवलोकन उपलब्ध नहीं',
         message: 'जीवन के क्षेत्रों का संयुक्त विश्लेषण, करियर और धन संकेत तथा सक्रिय ग्रह समय देखने के लिए जन्म विवरण की गणना करें या कोई जन्म-कुंडली चुनें।'
@@ -4056,6 +4119,7 @@ export const resources = {
       empty: 'रिक्त',
       lagna: 'लग्न',
       chartLegend: 'संकेत',
+      tooltipIn: 'में',
       legendRetrograde: 'वक्री',
       legendCombust: 'अस्त',
       legendExalted: 'उच्च',
@@ -5509,6 +5573,8 @@ export const resources = {
         period: 'अवधि',
         asOf: 'तिथि',
         sourceProvenance: 'स्रोत और स्रोत विवरण',
+        unavailableValue: 'उपलब्ध नहीं',
+        structuredDetailUnavailable: 'दिया गया मान मौजूद है; संरचित विवरण प्रदर्शित नहीं किया गया है।',
         unavailableDetails: 'अनुपलब्ध वित्तीय अवधारणाएँ ({{count}})',
         noValue: 'कोई सत्यापित मान नहीं दिया गया।',
         invalidClassification: 'संग्रहीत C01 वित्तीय डेटा वर्गीकरण सत्यापित नहीं हुआ। पृष्ठ ने मानों को अनुपलब्ध दिखाया है।',
@@ -5882,6 +5948,21 @@ export const resources = {
         }
       },
       fullNatal: {
+        themeInterpretation: {
+          dimension: {
+            natalStructure: 'जन्म संरचना',
+            modifiers: 'संशोधक और स्थितियाँ',
+            confirmation: 'पुष्टि और योग',
+            timing: 'समय और सक्रियता',
+            general: 'सामान्य साक्ष्य'
+          },
+          absent: 'अनुपस्थित',
+          completeness: {
+            complete: 'पूर्ण डेटा',
+            partial: 'आंशिक डेटा',
+            insufficient: 'अपर्याप्त डेटा'
+          }
+        },
         headerTitle: 'पूर्ण जन्म-कुंडली विश्लेषण रिपोर्ट',
         headerDescription: 'नियतात्मक P-21 जन्म-कुंडली विश्लेषण रिपोर्ट का प्रस्तुतीकरण।',
         engineBadge: 'अनुबंध-आधारित इंजन',
@@ -6503,7 +6584,8 @@ export const resources = {
         MODIFIER: 'संशोधक',
         REFINEMENT: 'परिष्करण',
         CONFLICTING: 'विरोधी',
-        NEUTRAL: 'संदर्भात्मक'
+        NEUTRAL: 'संदर्भात्मक',
+        UNAVAILABLE: 'उपलब्ध नहीं'
       },
       activationEffect: {
         ACTIVATES: 'सक्रिय करता है',
@@ -6537,6 +6619,18 @@ export const resources = {
         MALEFIC: 'अशुभ',
         MIXED: 'मिश्रित',
         NEUTRAL: 'तटस्थ'
+      },
+      dignityStatus: {
+        EXALTED: 'उच्च',
+        DEBILITATED: 'नीच',
+        MOOLATRIKONA: 'मूलत्रिकोण',
+        OWN_SIGN: 'स्वराशि',
+        NEUTRAL: 'तटस्थ',
+        GREAT_FRIEND_SIGN: 'अधिमित्र राशि',
+        FRIEND_SIGN: 'मित्र राशि',
+        NEUTRAL_SIGN: 'तटस्थ राशि',
+        ENEMY_SIGN: 'शत्रु राशि',
+        GREAT_ENEMY_SIGN: 'अधिशत्रु राशि'
       },
       themeEvidenceEffect: {
         SUPPORT: 'समर्थन',

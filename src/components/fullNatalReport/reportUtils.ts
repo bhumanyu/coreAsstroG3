@@ -48,42 +48,42 @@ export const REPORT_NAVIGATION: readonly NavigationItem[] = [
 
 export function formatLongitude(deg?: number): string {
   if (deg === undefined || deg === null || Number.isNaN(deg)) {
-    return 'N/A';
+    return i18n.t('common:notAvailable');
   }
   return `${deg.toFixed(2)}°`;
 }
 
 export function formatConfidence(conf?: string): string {
-  if (!conf) return 'UNKNOWN';
-  return conf.toUpperCase();
+  if (!conf) return i18n.t('enums:transitEffect.UNKNOWN');
+  const key = conf.toUpperCase();
+  if (key === 'HIGH') return i18n.t('enums:productConfidence.HIGH');
+  if (key === 'MEDIUM') return i18n.t('enums:productConfidence.MEDIUM');
+  if (key === 'LOW') return i18n.t('enums:productConfidence.LOW');
+  return i18n.t('enums:productConfidence.UNAVAILABLE');
 }
 
 export function formatAvailability(status?: string): string {
-  if (!status) return 'UNAVAILABLE';
+  if (!status) return i18n.t('enums:dashaAvailability.UNAVAILABLE');
   switch (status.toUpperCase()) {
-    case 'AVAILABLE':
-      return 'Available';
-    case 'PARTIAL':
-      return 'Partial Analysis';
-    case 'UNAVAILABLE':
-      return 'Unavailable';
-    default:
-      return status;
+    case 'AVAILABLE': return i18n.t('enums:dashaAvailability.AVAILABLE');
+    case 'PARTIAL': return i18n.t('enums:dashaAvailability.PARTIAL');
+    case 'UNAVAILABLE': return i18n.t('enums:dashaAvailability.UNAVAILABLE');
+    default: return i18n.t('enums:dashaAvailability.UNAVAILABLE');
   }
 }
 
 export function formatPlanetName(planet?: string): string {
-  if (!planet) return 'N/A';
+  if (!planet) return i18n.t('common:notAvailable');
   return planet.charAt(0).toUpperCase() + planet.slice(1).toLowerCase();
 }
 
 export function formatSignName(sign?: string): string {
-  if (!sign) return 'N/A';
+  if (!sign) return i18n.t('common:notAvailable');
   return sign.charAt(0).toUpperCase() + sign.slice(1).toLowerCase();
 }
 
 export function formatLifeThemeLabel(theme?: string): string {
-  if (!theme) return 'N/A';
+  if (!theme) return i18n.t('common:notAvailable');
   return theme
     .split('_')
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
@@ -91,7 +91,7 @@ export function formatLifeThemeLabel(theme?: string): string {
 }
 
 export function formatYogaCategory(category?: string): string {
-  if (!category) return 'N/A';
+  if (!category) return i18n.t('common:notAvailable');
   return category
     .split('_')
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
@@ -99,6 +99,11 @@ export function formatYogaCategory(category?: string): string {
 }
 
 export function formatFunctionalRole(role?: string): string {
-  if (!role) return 'NEUTRAL';
-  return role.charAt(0).toUpperCase() + role.slice(1).toLowerCase();
+  if (!role) return i18n.t('enums:productDirection.NEUTRAL');
+  const key = role.toUpperCase();
+  if (key === 'SUPPORT') return i18n.t('enums:productDirection.SUPPORT');
+  if (key === 'CHALLENGE') return i18n.t('enums:productDirection.CHALLENGE');
+  if (key === 'NEUTRAL') return i18n.t('enums:productDirection.NEUTRAL');
+  return i18n.t('enums:productDirection.UNAVAILABLE');
 }
+import i18n from '../../i18n/i18n';

@@ -30,6 +30,8 @@ import {
   AI_UNRESOLVED_EVIDENCE_WARNING,
   AI_UNRESOLVED_REASON_EVIDENCE_WARNING
 } from '../../ai/product/aiExplanationTypes';
+import i18n from '../../i18n/i18n';
+import { getLocale } from '../../i18n/localeUtils';
 
 export interface SelectedPeriodReportProps {
   readonly synthesis: ProductSelectedPeriodSynthesis;
@@ -66,12 +68,13 @@ const QUALIFICATION_DESCRIPTIONS: Record<ProductQualificationStatus, string> = {
   UNAVAILABLE: 'Canonical qualification could not be determined'
 };
 
-function formatDate(isoString: string): string {
+function formatDate(isoString: string, language: 'en' | 'hi'): string {
   const date = new Date(isoString);
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString(getLocale(language), {
     year: 'numeric',
     month: 'short',
-    day: 'numeric'
+    day: 'numeric',
+    numberingSystem: 'latn'
   });
 }
 
@@ -83,6 +86,7 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
   const { t } = useTranslation('dasha');
   const { t: tReports } = useTranslation('reports');
   const { t: tEnum } = useTranslation('enums');
+  const language: 'en' | 'hi' = i18n.language.startsWith('hi') ? 'hi' : 'en';
   const localizeWarning = (warning: string): string => {
     const localizedWarnings: Record<string, string> = {
       [AI_UNRESOLVED_EVIDENCE_WARNING]: tReports('ai.unresolvedEvidenceWarning'),
@@ -122,7 +126,7 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
                 {synthesis.period.mahadashaPlanet} MD → {synthesis.period.antardashaPlanet} AD
               </div>
               <div className="text-xs text-ca-text-muted font-mono-code">
-                {formatDate(synthesis.period.interval.start)} – {formatDate(synthesis.period.interval.end)}
+                {formatDate(synthesis.period.interval.start, language)} – {formatDate(synthesis.period.interval.end, language)}
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -142,7 +146,7 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
           </div>
 
           <div className="text-xs text-ca-text-muted font-mono-code">
-            Analysis as of: {formatDate(synthesis.period.analysisAsOf)}
+            Analysis as of: {formatDate(synthesis.period.analysisAsOf, language)}
           </div>
 
           {/* Expandable Technical Details */}
