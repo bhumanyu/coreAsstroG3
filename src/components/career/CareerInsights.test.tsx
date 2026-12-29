@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import i18n from '../../i18n/i18n';
 import { CareerInsights } from './CareerInsights';
+import { analyzeCareerNatalPathways } from '../../domain/career/careerPathway/careerNatalPathwayEngine';
 import { selectCareerViewModel } from '../../product/analysis/careerViewModel';
 import { selectCareerInsightsViewModel } from '../../product/analysis/careerInsightsViewModel';
 import { resolveUserFacingCopy } from '../../product/life-analysis/userFacingInterpretation';
@@ -313,7 +314,7 @@ describe('CareerInsights B05 pathway combinations', () => {
     expect(screen.getByText(/Inconclusive — no employment\/service or independent\/business candidate was identified/)).toBeInTheDocument();
   });
 
-  it('renders localized verdict and mode statuses for a supplied pathway', () => {
+  it.each([false, true])('renders clarified B05 categories regardless of natal section presence (%s)', hasNatal => {
     const pathway: ProductCareerPathwayAnalysis = {
       reasoningVersion: 'B05',
       methodVersion: 'B05-DUAL-POTENTIAL-v1',
@@ -357,10 +358,12 @@ describe('CareerInsights B05 pathway combinations', () => {
       statement: 'Two pathway candidates were identified.',
       limitations: []
     };
-    renderInsights(withCareer({ pathwayPotential: pathway }));
+    renderInsights(withCareer({ pathwayPotential: pathway, natalPathways: hasNatal ? analyzeCareerNatalPathways({}) : undefined }));
     expect(screen.getByText('Dual potential')).toBeInTheDocument();
-    expect(screen.getByText(/Employment \/ service: Supported candidate/)).toBeInTheDocument();
-    expect(screen.getByText(/Independent \/ business: Conditional candidate/)).toBeInTheDocument();
+    expect(screen.getByText(/Employment \/ service outcome category: Supported candidate/)).toBeInTheDocument();
+    expect(screen.getByText(/Independent \/ business activity outcome category: Conditional candidate/)).toBeInTheDocument();
+    expect(screen.getByText(/category does not prove salary, self-employment or ownership/)).toBeInTheDocument();
+    expect(Boolean(screen.queryByText('Natal work-arrangement indicators (D1)'))).toBe(hasNatal);
   });
 });
 

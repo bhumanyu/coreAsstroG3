@@ -37,8 +37,8 @@ export const CareerNatalPathwaySection: React.FC<Props> = ({ assessment, technic
             <span className="text-xs text-ca-text-muted">{t(`${key}.statuses.${mode.status}`)}</span>
           </div>
           <p className="text-xs text-ca-text-muted">{t(`${key}.reasons.${mode.reason}`)}</p>
-          {mode.sourceLinkageStatus === 'PARTIAL' && <p className="text-xs text-ca-text-muted">
-            {t(`${key}.partialLinkage`)}
+          {(mode.sourceLinkageStatus === 'PARTIAL' || mode.sourceLinkageStatus === 'UNRESOLVED') && <p className="text-xs text-ca-text-muted">
+            {t(`${key}.${mode.sourceLinkageStatus === 'PARTIAL' ? 'partialLinkage' : 'unresolvedLinkage'}`)}
           </p>}
           {mode.evidence.length > 0 && <ul className="space-y-2">
             {mode.evidence.map(item => <li key={item.mechanismCandidateId} className="text-xs text-ca-text-muted">
@@ -52,7 +52,10 @@ export const CareerNatalPathwaySection: React.FC<Props> = ({ assessment, technic
                   <dt>{t(`${key}.patternId`)}</dt><dd>{item.patternId} · {item.patternIdentityKey}</dd>
                   <dt>{t(`${key}.patternQualification`)}</dt><dd>{t(`${key}.patternStatuses.${item.patternQualificationStatus}`)}</dd>
                   <dt>{t(`${key}.patternHouses`)}</dt><dd>{item.patternHouseIds.join(', ') || '—'}</dd>
-                  <dt>{t(`${key}.evidenceIds`)}</dt><dd>{item.establishingEvidenceIds.join(', ')}</dd>
+                  <dt>{t(`${key}.${item.structuralEvidenceIds === undefined ? 'legacyEvidenceIds' : 'evidenceIds'}`)}</dt><dd>{item.establishingEvidenceIds.join(', ')}</dd>
+                  {item.structuralEvidenceIds !== undefined && <>
+                    <dt>{t(`${key}.structuralEvidenceIds`)}</dt><dd>{item.structuralEvidenceIds.join(', ') || '—'}</dd>
+                  </>}
                   <dt>{t(`${key}.relationshipIds`)}</dt><dd>{item.establishingRelationshipIds.join(', ')}</dd>
                   <dt>{t(`${key}.classificationEvidenceIds`)}</dt><dd>{item.patternClassificationEvidenceIds.join(', ') || '—'}</dd>
                   <dt>{t(`${key}.ruleIds`)}</dt><dd>{item.patternClassificationRuleIds.join(', ') || '—'}</dd>

@@ -90,7 +90,7 @@ describe('CareerPathwayComparisonSection', () => {
           patternId: 'natal-c4-fixture', patternIdentityKey: 'pattern-identity-fixture',
           patternQualificationStatus: 'INSUFFICIENT_DATA' as const, role: 'HYPOTHESIS_CONTEXT' as const,
           scopedHouseIds: [6], patternHouseIds: [6, 10],
-          establishingEvidenceIds: ['natal-evidence-fixture'], establishingRelationshipIds: ['natal-relationship-fixture'],
+          establishingEvidenceIds: ['natal-evidence-fixture'], structuralEvidenceIds: ['natal-structural-fixture'], establishingRelationshipIds: ['natal-relationship-fixture'],
           patternClassificationEvidenceIds: [], patternClassificationRuleIds: [], participantIds: []
         }]
       } : mode)
@@ -103,12 +103,40 @@ describe('CareerPathwayComparisonSection', () => {
     rerender(<CareerPathwayComparisonSection natalPathways={natal} displayMode="TECHNICAL" />);
     expect(screen.getByText('natal-c7-fixture')).toBeInTheDocument();
     expect(screen.getByText('natal-evidence-fixture')).toBeInTheDocument();
+    expect(screen.getByText('Explicitly accepted establishing evidence IDs')).toBeInTheDocument();
+    expect(screen.getByText('Generated structural evidence IDs')).toBeInTheDocument();
+    expect(screen.getByText('natal-structural-fixture')).toBeInTheDocument();
     expect(screen.getByText('natal-relationship-fixture')).toBeInTheDocument();
     expect(screen.getByText(/Some sources for this mode could not establish a valid link/)).toBeInTheDocument();
     rerender(<CareerNatalPathwaySection assessment={natal} compact />);
     expect(screen.getByText('Unqualified hypothesis')).toBeInTheDocument();
     expect(screen.getByText(/Some sources for this mode could not establish a valid link/)).toBeInTheDocument();
     expect(screen.queryByText('natal-c7-fixture')).not.toBeInTheDocument();
+  });
+
+  it.each(['en', 'hi'] as const)('renders an unresolved-only mode and localized normalization diagnostic (%s)', async language => {
+    const base = analyzeCareerNatalPathways({});
+    const natal = {
+      ...base, sourceCoverage: 'PARTIAL' as const,
+      modes: base.modes.map(row => row.mode === 'EMPLOYMENT_SERVICE' ? {
+        ...row, sourceLinkageStatus: 'UNRESOLVED' as const, reason: 'SOURCE_LINKAGE_UNRESOLVED' as const
+      } : row),
+      diagnostics: [...base.diagnostics, { code: 'NATAL_PATHWAY_SOURCE_NORMALIZATION_INVALID' as const, sourceId: 'bad-id' }]
+    };
+    await i18n.changeLanguage(language);
+    try {
+      render(<CareerNatalPathwaySection assessment={natal} compact technical />);
+      expect(screen.getByText(language === 'en' ? 'Employment / service hypothesis' : 'नौकरी / सेवा की परिकल्पना')).toBeInTheDocument();
+      expect(screen.getByText(language === 'en'
+        ? 'No source for this mode established a valid link. The source linkage is unresolved; no natal indicator is retained.'
+        : 'इस कार्य-पथ के किसी भी स्रोत का वैध संबंध स्थापित नहीं हुआ। स्रोत संबंध अनिर्णीत है; कोई जन्मगत संकेत नहीं रखा गया है।')).toBeInTheDocument();
+      expect(screen.getByText(language === 'en'
+        ? 'Source candidate failed normalization and was excluded. · bad-id'
+        : 'स्रोत उम्मीदवार का सामान्यीकरण विफल हुआ और उसे हटा दिया गया। · bad-id')).toBeInTheDocument();
+      expect(screen.queryByText(/Some sources for this mode could not establish a valid link/)).not.toBeInTheDocument();
+    } finally {
+      await i18n.changeLanguage('en');
+    }
   });
 
   it('separates permanent informational methodology notices from source diagnostics', () => {

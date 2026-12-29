@@ -986,6 +986,9 @@ export function mapCareerNatalPathwayAssessment(source: ProductCareerNatalPathwa
         scopedHouseIds: Object.freeze([...item.scopedHouseIds]),
         patternHouseIds: Object.freeze([...item.patternHouseIds]),
         establishingEvidenceIds: Object.freeze([...item.establishingEvidenceIds]),
+        // Preserve the distinction between a split trace and a legacy unsplit snapshot.
+        ...(item.structuralEvidenceIds !== undefined
+          ? { structuralEvidenceIds: Object.freeze([...item.structuralEvidenceIds]) } : {}),
         establishingRelationshipIds: Object.freeze([...item.establishingRelationshipIds]),
         patternClassificationEvidenceIds: Object.freeze([...item.patternClassificationEvidenceIds]),
         patternClassificationRuleIds: Object.freeze([...item.patternClassificationRuleIds]),
