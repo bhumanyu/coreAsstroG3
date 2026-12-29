@@ -8,7 +8,8 @@ import { interpretCareerV2 } from '../../../domain/career/CareerDomainInterprete
 import { interpretWealthV2 } from '../../../domain/wealth/WealthDomainInterpreterV2';
 import { buildLifeAnalysis } from '../../../domain/synthesis';
 import { buildProductAiContext } from '../aiContextFactory';
-import { buildExplanationContext } from '../buildExplanationContext';
+import { buildExplanationContext, InsufficientExplanationSelectionError } from '../buildExplanationContext';
+import { buildSelectedExplanationContext } from '../../selection/buildSelectedExplanationContext';
 import { createAiRequest } from '../../api/createAiRequest';
 import type { AiContext, AiEvidence } from '../../types/aiContextTypes';
 
@@ -40,13 +41,20 @@ describe('AI-01 Vaishali explanation context', () => {
       expect(buildExplanationContext(context, task, options).canonicalConclusion).toEqual({ ...context.lifeAnalysis, sourceModule: 'LIFE_ANALYSIS' });
     }
   });
-  it('scopes findings, deduplicates occurrences, bounds supplemental evidence and preserves explicit relationship polarity', () => {
+  it('scopes findings, deduplicates occurrences and preserves explicit relationship polarity', () => {
     const { context, options } = golden();
     for (const task of ['CAREER_ANALYSIS', 'WEALTH_ANALYSIS', 'CHART_SYNTHESIS'] as const) {
-      const result = buildExplanationContext(context, task, { ...options, maxSupplementalEvidence: 5 });
+      // maxSupplementalEvidence is intentionally ignored: the selector owns
+      // retention. Selection-stage capacity, when supplied, bounds the graph.
+      const result = buildExplanationContext(context, task, options);
       const ids = new Set(result.findings.map(f => f.id));
       expect(ids.size).toBe(result.findings.length);
-      expect(result.findings.filter(f => f.kind === 'EVIDENCE' && f.evidence.priority !== 'PRIMARY').length).toBeLessThanOrEqual(5);
+      const bounded = buildSelectedExplanationContext(context, task, { ...options, capacity: { maxSelected: 10 } });
+      expect(bounded.outcome).not.toBe('INSUFFICIENT');
+      if (bounded.outcome === 'READY') {
+        expect(bounded.selection.selectedIds.length).toBeLessThanOrEqual(10);
+        expect(bounded.explanationContext.findings.length).toBeLessThanOrEqual(bounded.selection.selectedIds.length);
+      }
       if (task !== 'CHART_SYNTHESIS') expect(result.findings.every(f => f.owner === (task === 'CAREER_ANALYSIS' ? 'CAREER' : 'WEALTH'))).toBe(true);
       for (const edge of result.relationships) {
         const from = result.findings.find(f => f.id === edge.sourceFindingId);
@@ -58,7 +66,7 @@ describe('AI-01 Vaishali explanation context', () => {
         expect(edge.type).toBe(from.evidence.effect === 'SUPPORT' ? 'SUPPORTS' : 'CHALLENGES');
         expect(['SUPPORT', 'CHALLENGE']).toContain(from.evidence.effect);
       }
-      expect(buildExplanationContext(context, task, { ...options, maxSupplementalEvidence: 5 })).toEqual(result);
+      expect(buildExplanationContext(context, task, options)).toEqual(result);
     }
     const original = buildExplanationContext(context, 'CHART_SYNTHESIS', options);
     expect(buildExplanationContext({ ...context, evidence: [...context.evidence, ...context.evidence] }, 'CHART_SYNTHESIS', options)).toEqual(original);
@@ -92,17 +100,31 @@ describe('AI-01 Vaishali explanation context', () => {
       }
     }
     for (const ruleId of context.career?.canonicalC11?.canonicalRuleIds ?? []) {
-      expect(result.rules.some(r => r.ruleId === ruleId) || result.diagnostics.some(d => (d.code === 'RULE_LINK_UNRESOLVED' || d.code === 'RULE_EVIDENCE_NOT_SELECTED') && d.ruleId === ruleId)).toBe(true);
+      expect(result.rules.some(r => r.ruleId === ruleId) || result.diagnostics.some(d => (d.code === 'RULE_LINK_UNRESOLVED' || d.code === 'RULE_EVIDENCE_NOT_SELECTED' || d.code === 'SELECTION_RULE_OMITTED') && d.ruleId === ruleId)).toBe(true);
     }
-    const missing = buildExplanationContext({ ...context, career: undefined }, 'CAREER_ANALYSIS', options);
+    // CAREER_ANALYSIS without its canonical source now fails closed at
+    // selection: INSUFFICIENT, no graph, facade throws.
+    const insufficient = buildSelectedExplanationContext({ ...context, career: undefined }, 'CAREER_ANALYSIS', options);
+    expect(insufficient.outcome).toBe('INSUFFICIENT');
+    expect(insufficient.selection.diagnostics).toContainEqual(expect.objectContaining({ code: 'MISSING_REQUIRED_CANONICAL' }));
+    expect(() => buildExplanationContext({ ...context, career: undefined }, 'CAREER_ANALYSIS', options))
+      .toThrow(InsufficientExplanationSelectionError);
+    // The conservative missing-canonical assessment semantics remain
+    // observable on a canonical-free task: the CAREER domain fallback is
+    // UNAVAILABLE, so polarized CAREER evidence yields no CAREER relationships.
+    // Selection capacity is lifted so the assessment candidate is retained.
+    const missingResult = buildSelectedExplanationContext({ ...context, career: undefined }, 'GENERAL_QUERY',
+      { ...options, capacity: { maxSelected: 10000, maxCandidates: 10000 } });
+    expect(missingResult.outcome).toBe('READY');
+    if (missingResult.outcome !== 'READY') return;
+    const missing = missingResult.explanationContext;
     expect(missing.findings).toContainEqual(expect.objectContaining({ kind: 'ASSESSMENT', owner: 'CAREER', assessmentStatus: 'UNAVAILABLE' }));
-    expect(missing.diagnostics).toContainEqual(expect.objectContaining({ code: 'MISSING_CANONICAL_CONCLUSION', detail: expect.stringContaining('context.career.canonicalC11') }));
     const polarizedEvidence = missing.findings.filter(f => f.kind === 'EVIDENCE' && f.owner === 'CAREER' && (f.evidence.effect === 'SUPPORT' || f.evidence.effect === 'CHALLENGE'));
     expect(polarizedEvidence.length).toBeGreaterThan(0);
-    expect(missing.relationships).toHaveLength(0);
+    expect(missing.relationships.filter(e => e.targetFindingId === 'finding:assessment:CAREER:domain')).toHaveLength(0);
     for (const finding of polarizedEvidence) {
       if (finding.kind !== 'EVIDENCE') throw new Error('Expected evidence finding');
-      expect(missing.diagnostics).toContainEqual(expect.objectContaining({ code: 'ASSESSMENT_LINK_UNRESOLVED', evidenceId: finding.evidence.id, detail: expect.stringContaining('UNAVAILABLE') }));
+      expect(missing.diagnostics).toContainEqual(expect.objectContaining({ code: 'ASSESSMENT_LINK_UNRESOLVED', evidenceId: finding.evidence.id }));
     }
   });
   it('distinguishes truncated rule evidence from absent rule provenance', () => {
@@ -126,29 +148,33 @@ describe('AI-01 Vaishali explanation context', () => {
         { id: unownedEvidenceId, source: 'CAREER' as const, effect: 'SUPPORT' as const, strength: 'STRONG' as const, statement: 'Unowned test evidence', ruleId: unownedRule, priority: 'PRIMARY' as const }
       ]
     };
-    const retained = buildExplanationContext(input, 'CAREER_ANALYSIS', { ...options, maxSupplementalEvidence: 1 });
+    const retained = buildExplanationContext(input, 'CAREER_ANALYSIS', options);
     expect(retained.rules).toContainEqual({ ruleId: selectedRule, findingIds: [`finding:evidence:${encodeURIComponent(evidenceId)}`] });
     expect(retained.diagnostics.some(d => d.ruleId === selectedRule)).toBe(false);
-    const truncated = buildExplanationContext(input, 'CAREER_ANALYSIS', { ...options, maxSupplementalEvidence: 0 });
-    expect(truncated.rules).toHaveLength(0);
-    expect(truncated.diagnostics).toContainEqual(expect.objectContaining({ code: 'SUPPLEMENTAL_EVIDENCE_TRUNCATED', evidenceId }));
-    expect(truncated.diagnostics).toContainEqual(expect.objectContaining({ code: 'OWNER_MISSING', evidenceId: unownedEvidenceId }));
-    expect(truncated.diagnostics).toContainEqual(expect.objectContaining({
-      code: 'RULE_EVIDENCE_NOT_SELECTED',
+    // Selector-owned retention: capacity, not maxSupplementalEvidence, decides
+    // whether the rule's evidence finding survives. maxSelected=3 admits the
+    // mandatory canonical plus the two FINDING candidates and omits the RULE.
+    const truncated = buildSelectedExplanationContext(input, 'CAREER_ANALYSIS', { ...options, capacity: { maxSelected: 3 } });
+    expect(truncated.outcome).toBe('READY');
+    if (truncated.outcome !== 'READY') return;
+    const truncatedGraph = truncated.explanationContext;
+    expect(truncatedGraph.rules).toHaveLength(0);
+    expect(truncatedGraph.diagnostics).toContainEqual(expect.objectContaining({
+      code: 'SELECTION_RULE_OMITTED',
       ruleId: selectedRule,
-      exclusionReasons: ['SUPPLEMENTAL_EVIDENCE_TRUNCATED'],
       relatedEvidenceIds: [evidenceId]
     }));
-    expect(truncated.diagnostics).toContainEqual(expect.objectContaining({
+    expect(truncatedGraph.diagnostics).toContainEqual(expect.objectContaining({ code: 'OWNER_MISSING', evidenceId: unownedEvidenceId }));
+    expect(truncatedGraph.diagnostics).toContainEqual(expect.objectContaining({
       code: 'RULE_EVIDENCE_NOT_SELECTED',
       ruleId: unownedRule,
       exclusionReasons: ['OWNER_MISSING'],
       relatedEvidenceIds: [unownedEvidenceId]
     }));
-    expect(truncated.diagnostics).toContainEqual(expect.objectContaining({ code: 'RULE_LINK_UNRESOLVED', ruleId: absentRule }));
-    expect(truncated.diagnostics.some(d => d.code === 'RULE_LINK_UNRESOLVED' && d.ruleId === selectedRule)).toBe(false);
-    expect(truncated.diagnostics.some(d => d.code === 'RULE_LINK_UNRESOLVED' && d.ruleId === unownedRule)).toBe(false);
-    expect(truncated.diagnostics.some(d => d.code === 'RULE_EVIDENCE_NOT_SELECTED' && d.ruleId === absentRule)).toBe(false);
+    expect(truncatedGraph.diagnostics).toContainEqual(expect.objectContaining({ code: 'RULE_LINK_UNRESOLVED', ruleId: absentRule }));
+    expect(truncatedGraph.diagnostics.some(d => d.code === 'RULE_LINK_UNRESOLVED' && d.ruleId === selectedRule)).toBe(false);
+    expect(truncatedGraph.diagnostics.some(d => d.code === 'RULE_LINK_UNRESOLVED' && d.ruleId === unownedRule)).toBe(false);
+    expect(truncatedGraph.diagnostics.some(d => d.code === 'RULE_EVIDENCE_NOT_SELECTED' && d.ruleId === absentRule)).toBe(false);
   });
   it('never authorizes selected-period RULE references as evidence', () => {
     const { context, options } = golden();
@@ -211,11 +237,13 @@ describe('AI-01 Vaishali explanation context', () => {
       dasha: {},
     }) as unknown as AiContext;
 
-    const reorderedResult = buildExplanationContext(makeContext([first, reordered]), 'CAREER_ANALYSIS', options);
+    // GENERAL_QUERY requires no canonical conclusion, so the dedup/conflict
+    // semantics stay observable without a canonical producer source.
+    const reorderedResult = buildExplanationContext(makeContext([first, reordered]), 'GENERAL_QUERY', options);
     expect(reorderedResult.diagnostics.some(d => d.code === 'DUPLICATE_EVIDENCE_CONFLICT')).toBe(false);
     expect(reorderedResult.findings.filter(f => f.id === 'finding:evidence:ORDER-OCCURRENCE')).toHaveLength(1);
 
-    const conflictResult = buildExplanationContext(makeContext([first, conflicting]), 'CAREER_ANALYSIS', options);
+    const conflictResult = buildExplanationContext(makeContext([first, conflicting]), 'GENERAL_QUERY', options);
     expect(conflictResult.diagnostics).toContainEqual(expect.objectContaining({
       code: 'DUPLICATE_EVIDENCE_CONFLICT', evidenceId: 'ORDER-OCCURRENCE',
     }));
@@ -242,16 +270,24 @@ describe('AI-01 Vaishali explanation context', () => {
       expect(result.diagnostics).toContainEqual(expect.objectContaining({ code: 'CANONICAL_CONCLUSION_NOT_DEFINED_FOR_TASK', detail: expect.stringContaining(task) }));
       expect(result.diagnostics.some(d => d.code === 'MISSING_CANONICAL_CONCLUSION')).toBe(false);
     }
+    // Missing canonical sources now fail closed at the selection stage: the
+    // facade throws InsufficientExplanationSelectionError and no graph is
+    // materialized. buildSelectedExplanationContext exposes the INSUFFICIENT
+    // outcome and its diagnostics explicitly.
     for (const [task, input] of [
       ['CAREER_ANALYSIS', { ...context, career: undefined }],
       ['WEALTH_ANALYSIS', { ...context, wealth: undefined }],
       ['CHART_SYNTHESIS', { ...context, lifeAnalysis: undefined }],
       ['LIFE_ANALYSIS_EXPLANATION', { ...context, lifeAnalysis: undefined }]
     ] as const) {
-      const result = buildExplanationContext(input, task, options);
-      expect(result.canonicalConclusion).toBeNull();
-      expect(result.diagnostics).toContainEqual(expect.objectContaining({ code: 'MISSING_CANONICAL_CONCLUSION', detail: expect.stringContaining(task) }));
-      expect(result.diagnostics.some(d => d.code === 'CANONICAL_CONCLUSION_NOT_DEFINED_FOR_TASK')).toBe(false);
+      const result = buildSelectedExplanationContext(input, task, options);
+      expect(result.outcome).toBe('INSUFFICIENT');
+      expect(result.selection.diagnostics).toContainEqual(expect.objectContaining({
+        code: 'MISSING_REQUIRED_CANONICAL',
+        detail: expect.stringContaining(task)
+      }));
+      expect(() => buildExplanationContext(input, task, options))
+        .toThrow(InsufficientExplanationSelectionError);
     }
     expect(() => buildExplanationContext(context, 'CAREER_ANALYSIS', { ...options, ruleVersion: '' })).toThrow(/ruleVersion/);
     expect(() => buildExplanationContext(context, 'CAREER_ANALYSIS', { ...options, interpretationPolicyVersion: '' })).toThrow(/interpretationPolicyVersion/);

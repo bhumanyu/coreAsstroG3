@@ -46,6 +46,31 @@ describe('DES-02C2 materializer fail-closed invariants', () => {
     })).toThrow(/INSUFFICIENT/);
   });
 
+  it('materializes when a canonical conclusion lacks the rule-ID field', () => {
+    const canonicalContext = {
+      ...context,
+      career: { canonicalC11: { finalStatus: 'SUPPORTED', statement: 'Synthetic canonical' } },
+    } as unknown as AiContext;
+    const canonicalCandidate: SelectionCandidate = {
+      candidateId: 'context.career.canonicalC11', kind: 'CANONICAL',
+      taskRelevance: 'UNKNOWN',
+      provenance: { canonicalSourcePath: 'context.career.canonicalC11' },
+    };
+    const graph = materializeExplanationContext({
+      task: 'CAREER_ANALYSIS', context: canonicalContext,
+      adapted: {
+        candidates: [canonicalCandidate], sourceReferences: new Map(), diagnostics: [],
+      },
+      selection: { ...ready, selectedIds: ['context.career.canonicalC11'] },
+      ruleVersion: 'synthetic-rule', interpretationPolicyVersion: 'synthetic-policy',
+    });
+    expect(graph.canonicalConclusion).toEqual(expect.objectContaining({
+      sourceModule: 'C11', finalStatus: 'SUPPORTED',
+    }));
+    expect(graph.rules).toEqual([]);
+    expect(graph.findings).toEqual([]);
+  });
+
   it('rejects relationship candidate with fabricated endpoint identity', () => {
     const edge: SelectionCandidate = {
       candidateId: 'relationship:WRONG:target', kind: 'RELATIONSHIP', owner: 'CAREER',

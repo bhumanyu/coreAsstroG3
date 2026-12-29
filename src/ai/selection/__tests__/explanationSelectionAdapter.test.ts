@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AiContext, AiEvidence } from '../../types/aiContextTypes';
 import type { AiTask } from '../../types/aiRequestTypes';
-import { adaptExplanationSelectionInput } from '../explanationSelectionAdapter';
+import { adaptExplanationSelectionInput, relationshipCandidateId } from '../explanationSelectionAdapter';
 import { buildExplanationContext } from '../../context/buildExplanationContext';
 
 const TASKS: readonly AiTask[] = [
@@ -349,8 +349,8 @@ describe('DES-02C1B — assessment, relationship and rule candidates', () => {
     });
     const relationships = result.candidates.filter(c => c.kind === 'RELATIONSHIP');
     expect(relationships.map(c => c.candidateId)).toEqual([
-      `relationship:CHAL-1:${CAREER_ASSESSMENT}`,
-      `relationship:SUP-1:${CAREER_ASSESSMENT}`,
+      relationshipCandidateId('CHAL-1', CAREER_ASSESSMENT),
+      relationshipCandidateId('SUP-1', CAREER_ASSESSMENT),
     ]);
     expect(relationships[0]).toEqual(expect.objectContaining({
       owner: 'CAREER', taskRelevance: 'UNKNOWN',
@@ -429,7 +429,7 @@ describe('DES-02C1B — assessment, relationship and rule candidates', () => {
     // Only the exact-evidenceId SUPPORTING reference produces a relationship;
     // RULE-kind and identityKey-bridge references never do.
     expect(relationships).toHaveLength(1);
-    expect(relationships[0].candidateId).toBe(`relationship:PER-OK:${CAREER_ASSESSMENT}`);
+    expect(relationships[0].candidateId).toBe(relationshipCandidateId('PER-OK', CAREER_ASSESSMENT));
     expect(relationships[0].provenance?.relationshipType).toBe('SUPPORTS');
     expect(result.diagnostics.map(d => d.code)).toEqual(expect.arrayContaining([
       'SELECTED_PERIOD_REFERENCE_RULE_KIND',

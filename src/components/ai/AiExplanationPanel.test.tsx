@@ -12,6 +12,7 @@ import {
   AI_UNRESOLVED_EVIDENCE_WARNING
 } from '../../ai/product/aiExplanationTypes';
 import type { DomainInterpretation } from '../../domain/interpretation';
+import type { CareerFinalSynthesisResult } from '../../domain/career/careerFinalSynthesis/careerFinalSynthesisTypes';
 import { createDomainInterpretation } from '../../domain/interpretation';
 import { createNatalPromise } from '../../domain/interpretation/NatalPromise';
 import type { LifeAnalysis } from '../../domain/synthesis';
@@ -42,6 +43,48 @@ describe('AiExplanationPanel', () => {
   const birthDetails: BirthDetails = CANONICAL_BIRTH_DETAILS;
   const horoscope: Horoscope = calculateHoroscope(birthDetails);
 
+  // Minimal canonical C11 result: the DES-02C selection stage fails closed
+  // (INSUFFICIENT) for CAREER_ANALYSIS without context.career.canonicalC11,
+  // so the production-path test needs a projection-valid synthesis fixture.
+  const mockCanonicalC11: CareerFinalSynthesisResult = {
+    reasoningVersion: 'C11',
+    domain: 'CAREER',
+    finalStatus: 'SUPPORTED',
+    finalDirection: 'SUPPORT',
+    finalStrength: 'STRONG',
+    confidence: 'HIGH',
+    confidenceCoverage: {
+      status: 'COMPLETE',
+      quality: 'HIGH',
+      layers: [],
+      missingRequiredLayers: [],
+      missingSupportingLayers: [],
+      missingOptionalLayers: [],
+      provenance: 'COMPLETE'
+    },
+    confidenceReasons: [],
+    natalDirection: 'SUPPORT',
+    natalStrength: 'STRONG',
+    expressionStatus: 'SUPPORT',
+    d10Direction: 'SUPPORT',
+    d10Effect: 'QUALIFIES',
+    dashaEffect: 'ACTIVATES',
+    dashaDirection: 'SUPPORT',
+    timingStatus: 'ACTIVE',
+    transitDirection: 'SUPPORT',
+    currentPressure: 'LOW',
+    expressions: [],
+    strongestExpressions: [],
+    challengedExpressions: [],
+    conflicts: [],
+    evidenceIds: [],
+    sourceIds: [],
+    ruleIds: [],
+    evidenceTrace: { evidenceIds: [], sourceIds: [], ruleIds: [] },
+    statement: 'Synthetic canonical career conclusion.',
+    contradictoryDashaEvidence: []
+  };
+
   const mockCareer: DomainInterpretation = createDomainInterpretation({
     domain: 'CAREER',
     natalPromise: createNatalPromise({
@@ -49,6 +92,7 @@ describe('AiExplanationPanel', () => {
       strength: 'STRONG',
       statement: 'Career natal promise'
     }),
+    conclusionData: { canonicalCareerFinalSynthesis: mockCanonicalC11 },
     asOf: birthDetails.dateTimeStr,
     generatedAt: '2026-01-01T00:00:00.000Z'
   });

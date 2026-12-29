@@ -197,8 +197,8 @@ export function materializeExplanationContext(input: MaterializeExplanationConte
     producerRuleGroups.set(ruleId, members);
   }
   const canonicalRuleIds = canonicalConclusion?.sourceModule === 'C11'
-    ? canonicalConclusion.canonicalRuleIds
-    : canonicalConclusion?.sourceModule === 'CW-05' ? canonicalConclusion.ruleIds : [];
+    ? (canonicalConclusion.canonicalRuleIds ?? [])
+    : canonicalConclusion?.sourceModule === 'CW-05' ? (canonicalConclusion.ruleIds ?? []) : [];
   const allRuleIds = new Set([...producerRuleGroups.keys(), ...canonicalRuleIds]);
   for (const ruleId of [...allRuleIds].sort(compare)) {
     const producerCandidates = producerRuleGroups.get(ruleId) ?? [];
