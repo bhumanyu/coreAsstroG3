@@ -2,6 +2,7 @@ import type { AiContext, AiEvidence } from '../types/aiContextTypes';
 import type { AiTask } from '../types/aiRequestTypes';
 import { EXPLANATION_CONTEXT_VERSION, type ExplanationContext, type ExplanationCanonicalConclusion, type ExplanationFinding, type ExplanationDiagnostic, type ExplanationRelationship, type ExplanationOwner, type ExplanationAssessmentId, type ExplanationAssessmentStatus, type ExplanationEvidenceExclusionReason } from '../types/explanationContextTypes';
 import { buildDomainEvidenceOwners, classifyEvidenceOwnership } from './evidenceOwnership';
+import { stableEvidenceFingerprint } from './evidenceFingerprint';
 import { deepFreeze } from './deepFreeze';
 
 export interface BuildExplanationContextOptions {
@@ -108,7 +109,8 @@ export function buildExplanationContext(context: AiContext, task: AiTask, option
   };
   for (const [id, group] of [...groups].sort(([a],[b]) => compare(a,b))) {
     const item = group[0];
-    if (group.some(other => JSON.stringify(other) !== JSON.stringify(item))) {
+    const fingerprint = stableEvidenceFingerprint(item);
+    if (group.some(other => stableEvidenceFingerprint(other) !== fingerprint)) {
       diagnostics.push({ code: 'DUPLICATE_EVIDENCE_CONFLICT', evidenceId: id });
       recordEvidenceExclusion(id, 'DUPLICATE_EVIDENCE_CONFLICT');
       continue;

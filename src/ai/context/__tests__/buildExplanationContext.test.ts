@@ -10,6 +10,7 @@ import { buildLifeAnalysis } from '../../../domain/synthesis';
 import { buildProductAiContext } from '../aiContextFactory';
 import { buildExplanationContext } from '../buildExplanationContext';
 import { createAiRequest } from '../../api/createAiRequest';
+import type { AiContext, AiEvidence } from '../../types/aiContextTypes';
 
 function fixture() {
   const horoscope = calculateHoroscope(VAISHALI_BIRTH_DETAILS);
@@ -178,6 +179,47 @@ describe('AI-01 Vaishali explanation context', () => {
     const valid = buildExplanationContext({ ...context, evidence: [evidence], selectedPeriod: { ...selectedPeriod, evidence: [{ stage: 'CAREER', evidenceId, identityKey, referenceKind: 'EVIDENCE', classification: 'SUPPORTING' }] } }, 'SELECTED_PERIOD_ANALYSIS', options);
     expect(valid.selectedPeriodReferences).toEqual([{ evidenceId, effect: 'SUPPORT' }]);
     expect(valid.diagnostics.some(d => d.code === 'SELECTED_PERIOD_REFERENCE_MISMATCH')).toBe(false);
+  });
+  it('does not report DUPLICATE_EVIDENCE_CONFLICT for identical evidence with different key order, but still excludes genuine conflicts', () => {
+    // Regression: the duplicate check must use canonical structural
+    // comparison (stableEvidenceFingerprint), not insertion-order-sensitive
+    // JSON.stringify. Same fields in a different key order are the SAME
+    // occurrence duplicated; different values are a real conflict and must
+    // still be excluded — never merged.
+    const options = { ruleVersion: 'TEST_RULES', interpretationPolicyVersion: 'TEST_POLICY' };
+    const first: AiEvidence = {
+      id: 'ORDER-OCCURRENCE', source: 'CAREER', effect: 'SUPPORT',
+      strength: 'STRONG', statement: 'same statement', ruleId: 'R1',
+      identityKey: 'ORDER-KEY', priority: 'PRIMARY',
+    };
+    const reordered = {
+      priority: 'PRIMARY', identityKey: 'ORDER-KEY', ruleId: 'R1',
+      statement: 'same statement', strength: 'STRONG', effect: 'SUPPORT',
+      source: 'CAREER', id: 'ORDER-OCCURRENCE',
+    } as AiEvidence;
+    const conflicting: AiEvidence = { ...first, strength: 'WEAK' };
+    const makeContext = (items: readonly AiEvidence[]) => ({
+      evidence: items,
+      domainInterpretations: [{
+        domain: 'CAREER',
+        evidenceOccurrenceIds: ['ORDER-OCCURRENCE'],
+        evidenceIdentityKeys: [],
+        evidence: [],
+        conclusion: { statement: 'Synthetic assessment' },
+      }],
+      lifeThemes: [],
+      dasha: {},
+    }) as unknown as AiContext;
+
+    const reorderedResult = buildExplanationContext(makeContext([first, reordered]), 'CAREER_ANALYSIS', options);
+    expect(reorderedResult.diagnostics.some(d => d.code === 'DUPLICATE_EVIDENCE_CONFLICT')).toBe(false);
+    expect(reorderedResult.findings.filter(f => f.id === 'finding:evidence:ORDER-OCCURRENCE')).toHaveLength(1);
+
+    const conflictResult = buildExplanationContext(makeContext([first, conflicting]), 'CAREER_ANALYSIS', options);
+    expect(conflictResult.diagnostics).toContainEqual(expect.objectContaining({
+      code: 'DUPLICATE_EVIDENCE_CONFLICT', evidenceId: 'ORDER-OCCURRENCE',
+    }));
+    expect(conflictResult.findings.some(f => f.id === 'finding:evidence:ORDER-OCCURRENCE')).toBe(false);
   });
   it('deep-freezes result and adds it only to opted-in requests', () => {
     const { context, options } = golden();

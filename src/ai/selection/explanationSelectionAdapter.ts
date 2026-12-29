@@ -1,6 +1,7 @@
 import type { AiContext, AiEvidence } from '../types/aiContextTypes';
 import type { AiTask } from '../types/aiRequestTypes';
 import { buildDomainEvidenceOwners, classifyEvidenceOwnership } from '../context/evidenceOwnership';
+import { stableEvidenceFingerprint } from '../context/evidenceFingerprint';
 import type { SelectionCandidate, SelectionDiagnostic, SelectionOwner } from './selectionTypes';
 
 /**
@@ -19,9 +20,10 @@ import type { SelectionCandidate, SelectionDiagnostic, SelectionOwner } from './
  * which maps only evidence occurrences. CANONICAL IDs are source locators:
  * never use them as evidence lookup IDs.
  *
- * OPEN QUESTION (separate approval): buildExplanationContext.ts:111 uses
- * insertion-order-sensitive JSON.stringify. This adapter uses canonical
- * structural comparison, so builder parity requires a separately approved fix.
+ * Duplicate identity uses the shared canonical structural fingerprint
+ * (../context/evidenceFingerprint), identical to the graph builder's
+ * duplicate-conflict check, so the two cannot disagree about whether
+ * same-ID occurrences conflict.
  */
 export interface ExplanationSelectionAdapterInput {
   readonly task: AiTask;
@@ -52,18 +54,6 @@ export interface ExplanationSelectionAdapterResult {
 }
 
 const compare = (a: string, b: string): number => a < b ? -1 : a > b ? 1 : 0;
-
-/** Stable structural fingerprint for JSON-like evidence DTOs. */
-function stableFingerprint(value: unknown): string {
-  if (Array.isArray(value)) return '[' + value.map(stableFingerprint).join(',') + ']';
-  if (value !== null && typeof value === 'object') {
-    const record = value as Record<string, unknown>;
-    return '{' + Object.keys(record).filter(key => record[key] !== undefined).sort(compare)
-      .map(key => JSON.stringify(key) + ':' + stableFingerprint(record[key])).join(',') + '}';
-  }
-  return JSON.stringify(value) ?? 'null';
-}
-
 
 function canonicalSource(task: AiTask, context: AiContext): string | undefined {
   if (task === 'CAREER_ANALYSIS' && context.career?.canonicalC11) return 'context.career.canonicalC11';
@@ -149,8 +139,8 @@ export function adaptExplanationSelectionInput({
   );
   for (const [id, group] of [...groups].sort(([a], [b]) => compare(a, b))) {
     const item = group[0];
-    const fingerprint = stableFingerprint(item);
-    if (group.some(other => stableFingerprint(other) !== fingerprint)) {
+    const fingerprint = stableEvidenceFingerprint(item);
+    if (group.some(other => stableEvidenceFingerprint(other) !== fingerprint)) {
       diagnostics.push({ code: 'DUPLICATE_EVIDENCE_CONFLICT', candidateId: id, candidateStatus: 'NOT_EVALUATED' });
       continue;
     }
