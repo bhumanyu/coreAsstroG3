@@ -1,31 +1,26 @@
-# DES-02C2 — Production selector integration (work in progress)
+# DES-02C2 — Production selector integration
 
 Base: `936cf73`. Branch: `feat/des-02c2-production-selector-integration`.
 
-## Intended contract
+## Pipeline and authority
 
-1. Producer `AiContext` passes through `adaptExplanationSelectionInput` before evidence truncation.
-2. `select` returns `COMPLETE`, `PARTIAL` or `INSUFFICIENT`.
-3. `INSUFFICIENT` returns no `ExplanationContext` and must not dispatch to a provider. The server must still settle any reserved governance lease as `REJECTED`.
-4. `COMPLETE` and `PARTIAL` can materialize a graph (`READY`), subject to strict provenance/dependency validation.
-5. Selection-stage `maxSelected`, `maxCandidates` and optional byte measurement are **not** the catalog's 24 claims / 80 choices / 12 KiB / 2048-byte statement constraints. The existing catalog remains authoritative for serialized provider admission.
-6. Canonical candidate IDs are source locators; evidence candidate IDs are occurrence IDs. Relationship and rule materialization must validate dependencies against selected candidate IDs, never semantic aliases.
+`AiContext → adaptExplanationSelectionInput → select → (INSUFFICIENT | materializeExplanationContext)`.
 
-## Failure behavior
+- `COMPLETE` and `PARTIAL` map to `READY`; `INSUFFICIENT` returns no graph and is never sent to a provider.
+- `buildExplanationContext` is a source-compatible façade; it throws `InsufficientExplanationSelectionError` for `INSUFFICIENT`. Its deprecated `maxSupplementalEvidence` option is accepted but **ignored**. The former independent 60-supplemental truncation is removed.
+- Product execution returns an existing safe error shape with `providerExecutionOutcome: NOT_STARTED`; no router request occurs.
+- Server execution records `REJECTED` on `INSUFFICIENT` and uses its pre-existing single `governance.finish()` settlement path; catalog and provider are bypassed.
+- `projectExplanationAssessments` owns assessment statuses, statements, IDs, source priority and duplicate-theme handling. The materializer consumes its original nodes; it never fabricates assessment text.
+- Canonical candidate IDs are source locators; evidence candidate IDs are occurrence IDs. Materialization validates relationship identity, endpoint owner/kind/selection and rule-associated-finding dependencies.
 
-- Missing required canonical: no READY graph.
-- Missing selected evidence source reference: throw.
-- Selected relationship with missing endpoint or invalid provenance: throw.
-- Selected rule with unresolved, unselected or wrongly typed associated finding dependency: throw.
-- Invalid selected-period reference: no derived period reference, relationship or claim target.
+## Capacity and diagnostics
 
-## Verification status
+Selection-stage `maxSelected` / `maxCandidates` are NOT provider catalog limits. The existing catalog still checks 24 claims, 80 choices, 12 KiB and 2048-byte statements. A `READY` selection is not a provider-valid catalog guarantee.
 
-**Not yet integrated or validated.** The current branch contains the new orchestration and strict materializer modules, but does not yet contain the legacy builder façade, product/server wiring or the C2-01–C2-24 regression matrix. Do not merge or enable this branch in production until those changes and full CI are complete.
+`SUPPLEMENTAL_EVIDENCE_TRUNCATED` is **intentionally replaced** by `SelectionResult.omissions` and associated selector diagnostics. The graph still emits compatible codes for missing canonical source (where canonical is not task-required), ownership exclusions, conflicting duplicates, unresolved assessment links, selected-period occurrence mismatch, unresolved canonical rules and rule evidence not retained. Adapter-only period-reference distinctions remain in `adapterDiagnostics`; the legacy graph schema does not enumerate their expanded diagnostic codes.
 
-## Open parity work
+**Known parity limitations requiring review:** a selector omission is not an `ExplanationEvidenceExclusionReason`, so `RULE_EVIDENCE_NOT_SELECTED.exclusionReasons` lists only producer exclusion reasons and cannot encode selector capacity omissions. This is intentional to avoid falsifying the legacy exclusion taxonomy. A rule with evidence omitted by selection may therefore have empty `exclusionReasons` while the corresponding `SelectionResult.omissions` provides the exact cause. Unselected assessment candidates can also generate `ASSESSMENT_LINK_UNRESOLVED` for selected evidence, which is a selection-aware diagnostic rather than identical legacy behavior.
 
-- Move `assessmentStatus` to a shared module to remove the adapter/builder import cycle before introducing the façade.
-- Preserve legacy diagnostics, including producer exclusions and unresolved assessment/rule links, or explicitly specify a verified compatible replacement.
-- Compare all graph node kinds against uncapped legacy graph behavior using synthetic contexts.
-- Verify mandatory failure settlement in both production paths.
+## Test matrix and verification status
+
+**Not verified.** The assessment projection has focused synthetic tests, but the complete C2-01–C2-24 suite, graph parity across eight tasks, production provider/governance call-count tests and full test suite have not been executed. The branch must remain unmerged until those gates pass. No CI or `git diff --check` result is claimed.
