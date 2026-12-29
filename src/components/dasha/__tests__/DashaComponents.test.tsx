@@ -456,7 +456,7 @@ describe('Dasha Presentational Components (P-UI-07)', () => {
     expect(mercuryAdOption?.value).toBe('ad_mercury');
 
     fireEvent.change(adSelect, { target: { value: 'ad_saturn' } });
-    expect(screen.getByText(/Jan 1, 2020 UTC - Jan 1, 2022 UTC/)).toBeInTheDocument();
+    expect(screen.getByText(/1 Jan 2020 UTC - 1 Jan 2022 UTC/)).toBeInTheDocument();
   });
 
   describe('SelectedPeriodReport', () => {
@@ -471,7 +471,7 @@ describe('Dasha Presentational Components (P-UI-07)', () => {
 
       // Verify primary information is visible
       expect(screen.getByText(/Jupiter MD → Saturn AD/i)).toBeInTheDocument();
-      expect(screen.getByText(/Jan 1, 2020 – Jan 1, 2022/i)).toBeInTheDocument();
+      expect(screen.getByText(/1 Jan 2020 – 1 Jan 2022/i)).toBeInTheDocument();
       expect(screen.getByText(/CURRENT/i)).toBeInTheDocument();
       expect(screen.getByText('Canonical')).toBeInTheDocument();
       expect(screen.queryByText(/Career Synthesis/i)).not.toBeInTheDocument();

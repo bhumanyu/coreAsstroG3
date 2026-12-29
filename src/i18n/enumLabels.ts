@@ -107,10 +107,13 @@ export const ENUM_LABEL_KEYS = {
     STRONGLY_SUPPORTS: 'activationEffect.STRONGLY_SUPPORTS',
     SUPPORTS: 'activationEffect.SUPPORTS',
     CONTRADICTS: 'activationEffect.CONTRADICTS',
+    AMPLIFIES: 'activationEffect.AMPLIFIES',
+    OBSTRUCTS: 'activationEffect.OBSTRUCTS',
+    NEUTRAL: 'activationEffect.NEUTRAL',
     UNKNOWN: 'activationEffect.UNKNOWN',
     INSUFFICIENT_DATA: 'activationEffect.INSUFFICIENT_DATA',
     UNAVAILABLE: 'activationEffect.UNAVAILABLE'
-  } satisfies Record<ActivationEffect, string>,
+  } satisfies Record<ActivationEffect | 'AMPLIFIES' | 'OBSTRUCTS' | 'NEUTRAL', string>,
   transitEffect: {
     TRIGGER: 'transitEffect.TRIGGER',
     MODIFIER: 'transitEffect.MODIFIER',
@@ -161,6 +164,25 @@ export const ENUM_LABEL_KEYS = {
     CONFIRMATORY: 'themeEvidencePriority.CONFIRMATORY',
     TIMING: 'themeEvidencePriority.TIMING'
   } satisfies Record<ThemeEvidencePriority, string>,
+  evidenceDimension: {
+    NATAL_STRUCTURE: 'evidenceDimension.NATAL_STRUCTURE',
+    MODIFIER: 'evidenceDimension.MODIFIER',
+    CONFIRMATION: 'evidenceDimension.CONFIRMATION',
+    TIMING: 'evidenceDimension.TIMING'
+  } satisfies Record<'NATAL_STRUCTURE' | 'MODIFIER' | 'CONFIRMATION' | 'TIMING', string>,
+  currentActivation: {
+    ACTIVE: 'currentActivation.ACTIVE',
+    PARTIALLY_ACTIVE: 'currentActivation.PARTIALLY_ACTIVE',
+    INACTIVE: 'currentActivation.INACTIVE',
+    LOW: 'currentActivation.LOW',
+    INSUFFICIENT_DATA: 'currentActivation.INSUFFICIENT_DATA',
+    UNAVAILABLE: 'currentActivation.UNAVAILABLE'
+  } satisfies Record<'ACTIVE' | 'PARTIALLY_ACTIVE' | 'INACTIVE' | 'LOW' | 'INSUFFICIENT_DATA' | 'UNAVAILABLE', string>,
+  yogaConfirmation: {
+    CONFIRMS: 'yogaConfirmation.CONFIRMS',
+    ABSENT: 'yogaConfirmation.ABSENT',
+    UNAVAILABLE: 'yogaConfirmation.UNAVAILABLE'
+  } satisfies Record<'CONFIRMS' | 'ABSENT' | 'UNAVAILABLE', string>,
   themeEvidenceStrength: {
     WEAK: 'themeEvidenceStrength.WEAK',
     MODERATE: 'themeEvidenceStrength.MODERATE',

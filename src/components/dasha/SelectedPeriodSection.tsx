@@ -169,7 +169,7 @@ export const SelectedPeriodSection: React.FC<SelectedPeriodSectionProps> = ({
                   title={!ad.valid ? ad.diagnostics.map(mapDiagnosticToExplanation).join(', ') : undefined}
                 >
                   {ad.planet} — {formatDate(ad.start, language)} UTC → {formatDate(ad.end, language)} UTC ({enumLabel(tEnum, 'temporalRelation', ad.temporalRelation)})
-                  {!ad.valid && ' (Invalid)'}
+                  {!ad.valid && ` (${t('selection.invalid')})`}
                 </option>
               ))}
             </select>

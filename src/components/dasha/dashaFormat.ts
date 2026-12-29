@@ -38,7 +38,7 @@ export function formatDirection(direction?: ProductDirection | string): string {
     case 'CHALLENGE': return i18n.t('enums:productDirection.CHALLENGE');
     case 'NEUTRAL': return i18n.t('enums:productDirection.NEUTRAL');
     case 'MIXED': return i18n.t('enums:productDirection.MIXED');
-    default: return i18n.t('enums:productDirection.UNAVAILABLE');
+    default: return i18n.t('common:notAvailable');
   }
 }
 
@@ -64,12 +64,12 @@ export function formatRole(role?: ProductEvidenceRole | string): string {
  * Format ProductDashaPeriod level: 'MD' | 'AD' | 'PD'
  */
 export function formatDashaLevel(level?: ProductDashaPeriod['level'] | string): string {
-  if (!level) return 'Unavailable';
+  if (!level) return i18n.t('common:notAvailable');
   switch (level) {
     case 'MD': return i18n.t('enums:dashaLevel.MD');
     case 'AD': return i18n.t('enums:dashaLevel.AD');
     case 'PD': return i18n.t('enums:dashaLevel.PD');
-    default: return i18n.t('enums:dashaLevel.NONE');
+    default: return level;
   }
 }
 
@@ -94,12 +94,12 @@ export function formatTransitEffect(effect?: TransitEffect | string): string {
  * Format qualification severity: 'LOW' | 'MEDIUM' | 'HIGH'
  */
 export function formatSeverity(severity?: 'LOW' | 'MEDIUM' | 'HIGH' | string): string {
-  if (!severity || severity.toUpperCase() === 'UNAVAILABLE') return i18n.t('enums:productConfidence.UNAVAILABLE');
+  if (!severity || severity.toUpperCase() === 'UNAVAILABLE') return i18n.t('common:notAvailable');
   switch (severity) {
     case 'HIGH': return i18n.t('enums:qualificationSeverity.HIGH');
     case 'MEDIUM': return i18n.t('enums:qualificationSeverity.MEDIUM');
     case 'LOW': return i18n.t('enums:qualificationSeverity.LOW');
-    default: return i18n.t('enums:productConfidence.UNAVAILABLE');
+    default: return i18n.t('common:notAvailable');
   }
 }
 

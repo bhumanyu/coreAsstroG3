@@ -36,8 +36,8 @@ describe('reasoningFormat pure presentation formatters (P-UI-06)', () => {
       expect(formatConfidence('HIGH')).toBe('High Confidence');
       expect(formatConfidence('MEDIUM')).toBe('Medium Confidence');
       expect(formatConfidence('LOW')).toBe('Low Confidence');
-      expect(formatConfidence('UNAVAILABLE')).toBe('Unavailable');
-      expect(formatConfidence(undefined)).toBe('Unavailable');
+      expect(formatConfidence('UNAVAILABLE')).toBe('Not available');
+      expect(formatConfidence(undefined)).toBe('Not available');
     });
   });
 
@@ -57,10 +57,10 @@ describe('reasoningFormat pure presentation formatters (P-UI-06)', () => {
       expect(formatDirection('CHALLENGE')).toBe('Challenging');
       expect(formatDirection('NEUTRAL')).toBe('Neutral');
       expect(formatDirection('MIXED')).toBe('Mixed');
-      expect(formatDirection('UNAVAILABLE')).toBe('Unavailable');
-      expect(formatDirection(undefined)).toBe('Unavailable');
-      expect(formatDirection('')).toBe('Unavailable');
-      expect(formatDirection('UNKNOWN_DIRECTION')).toBe('Unavailable');
+      expect(formatDirection('UNAVAILABLE')).toBe('Not available');
+      expect(formatDirection(undefined)).toBe('Not available');
+      expect(formatDirection('')).toBe('Not available');
+      expect(formatDirection('UNKNOWN_DIRECTION')).toBe('Not available');
       expect(formatDirection('  sUpPoRt  ')).toBe('Supporting');
     });
   });
@@ -122,7 +122,7 @@ describe('reasoningFormat pure presentation formatters (P-UI-06)', () => {
       expect(formatSeverity('HIGH')).toBe('High Severity');
       expect(formatSeverity('MEDIUM')).toBe('Moderate');
       expect(formatSeverity('LOW')).toBe('Low Impact');
-      expect(formatSeverity(undefined)).toBe('Unavailable');
+      expect(formatSeverity(undefined)).toBe('Not available');
     });
   });
 
