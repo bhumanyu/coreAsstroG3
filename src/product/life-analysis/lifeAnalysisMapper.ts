@@ -237,6 +237,7 @@ export function buildLifeAnalysisViewModel(
     manifestationSynthesis: careerConclusionData?.careerManifestationSynthesis,
     finalSynthesis: careerConclusionData?.careerFinalSynthesis,
     canonicalFinalSynthesis: careerConclusionData?.canonicalCareerFinalSynthesis,
+    ...(careerConclusionData?.careerNarrativeProjection ? { careerNarrativeProjection: careerConclusionData.careerNarrativeProjection } : {}),
     canonicalExpressionAnalysis: careerConclusionData?.internalArtifacts?.canonicalExpressionAnalysis
       ?? careerConclusionData?.internalArtifacts?.canonicalExpression,
     c8ExpressionCoverage: careerConclusionData?.internalArtifacts?.careerAvailabilityDiagnosticTrace?.c8ExpressionCoverage,

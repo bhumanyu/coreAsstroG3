@@ -83,6 +83,20 @@ describe('Career fixture-emitted string-field inventory', () => {
       collectStringLeaves(vm, '', careerVmPaths);
       collectStringLeaves(model, '', insightsPaths);
     }
+    // Optional FIX-09 excluded identity: a declaration is not a finding.
+    const excluded = { narrativeProjection: { coverage: [{ excludedIdentityIds: ['SYNTHETIC-UNPROJECTED'] }] } };
+    collectStringLeaves(excluded, '', careerVmPaths);
+    collectStringLeaves(excluded, '', insightsPaths);
+    // Optional typed reason-family fields may not occur on the approved fixtures.
+    // This fixture describes only the DTO shape, not an astrological finding.
+    const reasons = { narrativeProjection: { claims: [
+      { templateParams: { family: 'NATAL_RELATIONSHIP', identityId: 'SYNTHETIC-IDENTITY', ruleIds: ['SYNTHETIC-RULE'],
+        relationshipType: 'EXCHANGE', participants: [{ planet: 'SATURN', role: 'PRIMARY_LORD' }] } },
+      { templateParams: { family: 'DASHA_PERIOD', level: 'MD' } },
+      { templateParams: { family: 'D10_ASSESSMENT', assessment: 'DIRECTION' } }
+    ] } };
+    collectStringLeaves(reasons, '', careerVmPaths);
+    collectStringLeaves(reasons, '', insightsPaths);
     // Optional FIX-07 source ID coverage; approved chart fixtures do not
     // necessarily emit an invalid normalization diagnostic.
     const natalDiagnostic = { natalPathways: { diagnostics: [{

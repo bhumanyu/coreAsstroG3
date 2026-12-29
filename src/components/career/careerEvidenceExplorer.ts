@@ -49,3 +49,13 @@ export function deriveEvidenceStage(source: string | undefined): CareerEvidenceE
   if (token === 'C4' || token === 'C5' || token === 'C6' || token === 'C7') return 'C4_C7';
   return token as CareerEvidenceExplorerStage;
 }
+
+/** Producer ownership from verified occurrence membership; raw source is preserved. */
+export function deriveCareerOccurrenceStage(
+  source: string | undefined, occurrenceId: string,
+  groups?: readonly import('../../domain/career/careerFinalSynthesis/careerSemanticEvidenceGroups').CareerSemanticEvidenceGroup[]
+): CareerEvidenceExplorerStage {
+  const matches = groups?.filter(group => group.projectedOccurrenceIds.includes(occurrenceId)) ?? [];
+  if (matches.length === 1 && matches[0].reasonCode !== 'CONTEXT') return matches[0].reasonCode;
+  return deriveEvidenceStage(source);
+}

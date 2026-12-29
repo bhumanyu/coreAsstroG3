@@ -1,3 +1,4 @@
+import { CareerNarrativeSection } from '../components/career/CareerNarrativeSection';
 /**
  * Career Page (P-UI-04 / D05)
  *
@@ -201,6 +202,7 @@ export const CareerPage: React.FC<CareerPageProps> = ({
     ),
     DETAILED_ANALYSIS: (
       <>
+        {viewModel.narrativeProjection && <CareerNarrativeSection projection={viewModel.narrativeProjection} mode="FINDINGS" />}
         <section id="career-expressions" tabIndex={-1} aria-label={t('sections.expressions')} className="scroll-mt-6">
           <CareerExpressionSection expression={viewModel.expression} />
         </section>
@@ -242,6 +244,7 @@ export const CareerPage: React.FC<CareerPageProps> = ({
     ),
     TECHNICAL_EVIDENCE: (
       <>
+        {viewModel.narrativeProjection && <CareerNarrativeSection projection={viewModel.narrativeProjection} mode="TECHNICAL" />}
         <section id="career-professions-technical" tabIndex={-1} aria-label={t('sections.professions')} className="scroll-mt-6">
           <CareerProfessionStatusSection profession={viewModel.profession} displayMode="TECHNICAL" />
         </section>
@@ -271,6 +274,7 @@ export const CareerPage: React.FC<CareerPageProps> = ({
           <CareerEvidenceSection
             evidence={viewModel.evidence}
             evidenceDiagnostics={viewModel.evidenceDiagnostics}
+            semanticGroups={viewModel.narrativeProjection?.groups}
             onOpenReasoning={() => onNavigate?.('reasoning')}
           />
           {evidenceExperience

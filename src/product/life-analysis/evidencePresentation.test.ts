@@ -73,6 +73,14 @@ describe('buildUserFacingEvidence', () => {
     expect(result.explanation).toBe('Main factor: Supportive.');
   });
 
+  it('uses career-specific substantive fallback without changing raw statements or other callers', () => {
+    const input = evidence({ statement: '... ;' });
+    const result = buildUserFacingEvidence(input, undefined, { requireSubstantiveStatement: true });
+    expect(result.explanation).toBe('Main factor: Supportive.');
+    expect(result.technical.statement).toBe(input.statement);
+    expect(buildUserFacingEvidence(input).explanation).toBe('.. ;');
+  });
+
   it('keeps ordinary prose that is not an uppercase provenance clause', () => {
     const statement = 'Note: A benefic placement supports growth.';
     const result = buildUserFacingEvidence(evidence({ statement }));

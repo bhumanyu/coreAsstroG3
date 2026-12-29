@@ -62,7 +62,8 @@ function cleanStatement(statement: string): string {
 
 export function buildUserFacingEvidence(
   evidence: ProductEvidence,
-  copy: UserFacingCopyProvider = ENGLISH_USER_FACING_COPY
+  copy: UserFacingCopyProvider = ENGLISH_USER_FACING_COPY,
+  options?: { readonly requireSubstantiveStatement?: boolean }
 ): UserFacingEvidence {
   const rawSource = evidence.source.trim().toUpperCase();
   const sourceLabel = lookup(copy.evidenceSourceLabels, rawSource)
@@ -92,8 +93,9 @@ export function buildUserFacingEvidence(
     title = copy.evidencePlanetTitle(planetLabel);
   }
 
-  const explanation = cleanStatement(evidence.statement)
-    || copy.evidenceSummary(roleLabel, directionLabel);
+  const cleaned = cleanStatement(evidence.statement);
+  const explanation = cleaned && (!options?.requireSubstantiveStatement || /[\p{L}\p{N}]/u.test(cleaned))
+    ? cleaned : copy.evidenceSummary(roleLabel, directionLabel);
 
   return {
     id: evidence.id,

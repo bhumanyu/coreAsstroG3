@@ -1280,6 +1280,7 @@ function mapCareer(
   const statement = c11?.presentation?.statement;
 
   return {
+    ...(detail?.careerNarrativeProjection ? { narrativeProjection: detail.careerNarrativeProjection } : {}),
     ...(detail?.integratedInterpretation ? { integratedInterpretation: detail.integratedInterpretation } : {}),
     status: careerStatus,
     analyticalAxes: detail?.analyticalAxes

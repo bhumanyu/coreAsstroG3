@@ -190,6 +190,8 @@ export interface CareerC11Presentation {
  * - ruleIds: Rule identity (deduplicated)
  */
 export interface CareerFinalSynthesisInput {
+  /** Adapter-verified availability; does not alter direction, strength or confidence policy. */
+  readonly expressionAssessmentAvailable?: boolean;
   /** Semantic identities from the mapped evidence graph, available on the final pass. */
   readonly availableEvidenceIdentities?: readonly string[];
 
@@ -360,6 +362,10 @@ export interface CareerFinalSynthesisResult {
   readonly natalStrength: CareerFinalStrength;
 
   readonly expressionStatus: CareerFinalDirection;
+  /** Canonical neutral structural C8 references; not C11 assessment votes. */
+  readonly expressionContextEvidenceIds?: readonly string[];
+  /** Scope-specific source inventory, not another confidence policy. */
+  readonly evidenceScopeCoverage?: readonly import('./careerEvidenceCoverage').CareerEvidenceScopeCoverage[];
 
   readonly d10Direction: CareerFinalDirection;
 

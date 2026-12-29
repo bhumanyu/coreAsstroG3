@@ -159,7 +159,7 @@ function makeExpression(
     mode,
     direction,
     strength,
-    evidence: Object.freeze([]),
+    evidence: Object.freeze(supportingEvidenceIds.map(id => ({ id, mode, role: 'STRUCTURAL' as const, statement: 'Synthetic producer record.', weight: 1, planets: [], houses: [] }))),
     supportingEvidenceIds,
     statement: 'Expression.',
     conditional: direction === 'CONDITIONAL'
