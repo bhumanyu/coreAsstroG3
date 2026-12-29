@@ -43,6 +43,16 @@ export function buildClaimCatalog(context: ExplanationContext, options: BuildCla
   const capacity: ClaimCatalogCapacity = {
     ...DEFAULT_CLAIM_CATALOG_CAPACITY, ...options.capacity,
   };
+  for (const key of ['maxBytes', 'maxChoices', 'maxSelectedClaims', 'maxStatementBytes'] as const) {
+    const value = capacity[key];
+    if (!Number.isSafeInteger(value) || value <= 0) {
+      throw new Error('Invalid claim catalog capacity: ' + key + ' must be a positive safe integer');
+    }
+  }
+  // AI-02 limits the number of claims independently of catalog choice capacity.
+  if (capacity.maxSelectedClaims > 256) {
+    throw new Error('Invalid claim catalog capacity: maxSelectedClaims exceeds AI-02 maximum');
+  }
   const choices: Choice[] = [];
   const targets = new Map<string, Target>();
   const aliasByTarget = new Map<string, string>();
