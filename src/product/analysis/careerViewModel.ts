@@ -337,6 +337,7 @@ export interface CareerInterpretationStates {
 }
 
 export interface CareerViewModel {
+  readonly narrativeProjection?: ProductAnalysis['career']['narrativeProjection'];
   readonly integratedInterpretation?: import('./careerIntegratedInterpretationViewModel').ProductCareerIntegratedInterpretation;
   readonly natalFoundation?: import('./productAnalysisTypes').CareerProductAnalysis['natalFoundation'];
   readonly natalFoundationSummary?: CareerNatalFoundationSummaryViewModel;
@@ -523,7 +524,7 @@ export function selectCareerViewModel(
     if (!uniqueEvidence.has(item.id)) uniqueEvidence.set(item.id, item);
   }
   const evidence: CareerEvidenceViewModel[] = [...uniqueEvidence.values()].map((item) =>
-    buildUserFacingEvidence(item, copy)
+    buildUserFacingEvidence(item, copy, { requireSubstantiveStatement: true })
   );
   const evidenceById = new Map(evidence.map((item) => [item.id, item]));
 
@@ -745,6 +746,7 @@ export function selectCareerViewModel(
   };
 
   return {
+    ...(career.narrativeProjection ? { narrativeProjection: career.narrativeProjection } : {}),
     integratedInterpretation: career.integratedInterpretation,
     ...(natalFoundation ? { natalFoundation } : {}),
     ...(natalFoundationSummary ? { natalFoundationSummary } : {}),

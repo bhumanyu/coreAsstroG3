@@ -31,6 +31,52 @@ import type { CareerViewModel } from '../careerViewModel';
  * Path templates normalize every array index to `[]`.
  */
 
+// FIX-09 typed narrative metadata is locale-neutral; localized text is rendered separately.
+const CAREER_NARRATIVE_STRING_FIELDS = {
+  'narrativeProjection.claims[].assessmentRefs[]': 'STRUCTURED',
+  'narrativeProjection.claims[].claimId': 'STRUCTURED',
+  'narrativeProjection.claims[].claimType': 'STRUCTURED',
+  'narrativeProjection.claims[].evidenceIdentityIds[]': 'STRUCTURED',
+  'narrativeProjection.claims[].evidenceOccurrenceIds[]': 'STRUCTURED',
+  'narrativeProjection.claims[].reasonCode': 'STRUCTURED',
+  'narrativeProjection.claims[].ruleIds[]': 'STRUCTURED',
+  'narrativeProjection.claims[].status': 'STRUCTURED',
+  'narrativeProjection.claims[].templateKey': 'STRUCTURED',
+  'narrativeProjection.claims[].templateParams.assessment': 'STRUCTURED',
+  'narrativeProjection.claims[].templateParams.family': 'STRUCTURED',
+  'narrativeProjection.claims[].templateParams.identityId': 'STRUCTURED',
+  'narrativeProjection.claims[].templateParams.level': 'STRUCTURED',
+  'narrativeProjection.claims[].templateParams.participants[].planet': 'STRUCTURED',
+  'narrativeProjection.claims[].templateParams.participants[].role': 'STRUCTURED',
+  'narrativeProjection.claims[].templateParams.relationshipType': 'STRUCTURED',
+  'narrativeProjection.claims[].templateParams.ruleIds[]': 'STRUCTURED',
+  'narrativeProjection.claims[].templateParams.confidence': 'STRUCTURED',
+  'narrativeProjection.claims[].templateParams.direction': 'STRUCTURED',
+  'narrativeProjection.claims[].templateParams.planet': 'STRUCTURED',
+  'narrativeProjection.claims[].templateParams.scope': 'STRUCTURED',
+  'narrativeProjection.claims[].templateParams.state': 'STRUCTURED',
+  'narrativeProjection.claims[].templateParams.status': 'STRUCTURED',
+  'narrativeProjection.claims[].templateParams.strength': 'STRUCTURED',
+  'narrativeProjection.claims[].unavailableReason': 'STRUCTURED',
+  'narrativeProjection.coverage[].confidenceAvailability': 'STRUCTURED',
+  'narrativeProjection.coverage[].evidenceIdentityIds[]': 'STRUCTURED',
+  'narrativeProjection.coverage[].excludedIdentityIds[]': 'STRUCTURED',
+  'narrativeProjection.coverage[].reasonCode': 'STRUCTURED',
+  'narrativeProjection.coverage[].scope': 'STRUCTURED',
+  'narrativeProjection.coverage[].state': 'STRUCTURED',
+  'narrativeProjection.groups[].conflictCodes[]': 'STRUCTURED',
+  'narrativeProjection.groups[].direction': 'STRUCTURED',
+  'narrativeProjection.groups[].evidenceIdentityIds[]': 'STRUCTURED',
+  'narrativeProjection.groups[].evidenceOccurrenceIds[]': 'STRUCTURED',
+  'narrativeProjection.groups[].projectedOccurrenceIds[]': 'STRUCTURED',
+  'narrativeProjection.groups[].qualification': 'STRUCTURED',
+  'narrativeProjection.groups[].reasonCode': 'STRUCTURED',
+  'narrativeProjection.groups[].ruleIds[]': 'STRUCTURED',
+  'narrativeProjection.groups[].semanticKey': 'STRUCTURED',
+  'narrativeProjection.groups[].sourceEvidenceIds[]': 'STRUCTURED',
+  'narrativeProjection.version': 'STRUCTURED',
+} as const;
+
 // FIX-07: both view models expose the same locale-neutral source trace.
 const CAREER_NATAL_PATHWAY_STRING_FIELDS = {
   'natalPathways.confidence.reason': 'STRUCTURED',
@@ -71,6 +117,7 @@ const CAREER_NATAL_PATHWAY_STRING_FIELDS = {
 
 export const CAREER_VIEW_MODEL_STRING_FIELDS: Readonly<Record<string, 'LOCALIZED' | 'STRUCTURED' | 'PRODUCER_TEXT'>> = {
   ...CAREER_NATAL_PATHWAY_STRING_FIELDS,
+  ...CAREER_NARRATIVE_STRING_FIELDS,
   'analyticalAxes.activation.axis': 'STRUCTURED',
   'analyticalAxes.activation.confidence.reason': 'PRODUCER_TEXT',
   'analyticalAxes.activation.confidence.status': 'STRUCTURED',
@@ -546,6 +593,7 @@ export const NO_PRODUCER_TEXT_PARITY: Readonly<Record<string, ProducerTextParity
 
 export const CAREER_INSIGHTS_STRING_FIELDS: Readonly<Record<string, 'LOCALIZED' | 'STRUCTURED' | 'PRODUCER_TEXT'>> = {
   ...CAREER_NATAL_PATHWAY_STRING_FIELDS,
+  ...CAREER_NARRATIVE_STRING_FIELDS,
   'axes.timing.result.candidateWindows[].direction': 'STRUCTURED',
   'axes.timing.result.candidateWindows[].effect': 'STRUCTURED',
   'axes.timing.result.candidateWindows[].end': 'STRUCTURED',

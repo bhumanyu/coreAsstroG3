@@ -1,3 +1,6 @@
+import { assessCareerFactorEligibility } from './careerFinalSynthesis/careerFactorEligibility';
+import { groupCareerSemanticEvidence } from './careerFinalSynthesis/careerSemanticEvidenceGroups';
+import { buildCareerNarrativeProjection } from './careerFinalSynthesis/careerNarrativeProjection';
 import { analyzeCareerNatalPathways } from './careerPathway/careerNatalPathwayEngine';
 import { buildCareerD10ExpressionLinks } from './careerD10ExpressionLinkage';
 import { buildCareerIntegratedInterpretation } from './careerInterpretation/careerIntegratedInterpretation';
@@ -867,6 +870,14 @@ export function interpretCareerV2(
   });
 
   const canonicalC11Result: CareerFinalSynthesisResult = buildCareerFinalAnalysis(finalCanonicalC11Input);
+  // FIX-09: deterministic read-only projection, never an input to C11 or a new ledger.
+  const careerSemanticGroups = groupCareerSemanticEvidence(
+    canonicalEvidenceOutput.evidence, canonicalEvidenceOutput.dedupTrace,
+    new Set(canonicalC11Result.evidenceScopeCoverage?.find(scope => scope.scope === 'EXPRESSION')?.evidenceIdentityIds ?? []),
+    new Map(canonicalEvidenceOutput.evidence.map(row => [row.id, assessCareerFactorEligibility(row, finalCanonicalC11Input, canonicalC11Result)]))
+  );
+  const careerNarrativeProjection = buildCareerNarrativeProjection(finalCanonicalC11Input, canonicalC11Result, careerSemanticGroups);
+
   // P4-06: sibling projection only; never feeds back into C11 or downstream reasoning.
   const careerIntegratedInterpretation = buildCareerIntegratedInterpretation({
     canonicalC11: canonicalC11Result,
@@ -1403,6 +1414,7 @@ export function interpretCareerV2(
       careerFinalSynthesis: legacyCareerFinalSynthesis, // P2-08D: Legacy compatibility artifact (not authoritative)
       canonicalCareerFinalSynthesis: canonicalC11Result, // P2-08D: Canonical C11 result (authoritative)
       careerIntegratedInterpretation,
+      careerNarrativeProjection,
       careerAnalyticalAxes, // B01: sibling projection; does not alter C11
       natalFoundation: careerNatalFoundation,
       reasoningTraceGraph,

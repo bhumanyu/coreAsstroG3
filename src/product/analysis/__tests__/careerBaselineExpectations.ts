@@ -22,7 +22,7 @@
  * on, and no private chart material.
  */
 
-export const CAREER_BASELINE_REGISTRY_VERSION = 'career-fix-01-baseline-v2-fix08-timing-diagnostics' as const;
+export const CAREER_BASELINE_REGISTRY_VERSION = 'career-fix-01-baseline-v3-fix09-projection' as const;
 
 export type ProducerPresence = 'PRESENT' | 'ABSENT';
 
@@ -452,8 +452,8 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
         productOccurrenceRowCount: 38,
         explorerOccurrenceRowCount: 38,
         technicalStages: Object.freeze({
-          C4_C7: 13, C8: 0, C9: 15, C10: 7, C11: 0,
-          B01: 0, B02: 0, B04: 0, B05: 0, B06: 0, OTHER: 3
+          C4_C7: 13, C8: 0, C9: 18, C10: 7, C11: 0,
+          B01: 0, B02: 0, B04: 0, B05: 0, B06: 0, OTHER: 0
         })
       },
       selectors: {
@@ -463,8 +463,8 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
           primaryEvidenceCount: 5, supportingEvidenceCount: 8, challengingEvidenceCount: 11
         },
         insights: {
-          strengthFactorCount: 8, challengeFactorCount: 7,
-          strengthsHasSuppressed: false, challengesHasSuppressed: true,
+          strengthFactorCount: 6, challengeFactorCount: 3,
+          strengthsHasSuppressed: false, challengesHasSuppressed: false,
           riskAssessment: 'ADVERSE_EVIDENCE_PRESENT', manifestationCount: 0,
           expressionStatus: 'EXECUTED_NO_CANDIDATES', expressionCandidateCount: 0,
           d10Relationship: 'PARTIALLY_CONFIRMS',
@@ -481,7 +481,7 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
           transitPresent: true, transitStatus: 'AVAILABLE', transitEffect: 'NO_MATERIAL_TRIGGER',
           timingAxisStatus: 'AVAILABLE', timingCandidateWindowCount: 1,
           eventTimelineStatus: 'PARTIAL', eventTimelineWindowCount: 0,
-          eventTimelineState: 'SUPPRESSED', suppressionDiagnosticCount: 4,
+          eventTimelineState: 'SUPPRESSED', suppressionDiagnosticCount: 0,
           p4Limitations: P4_LIMITATIONS_FULL
         },
         report: {
@@ -557,8 +557,8 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
         productOccurrenceRowCount: 32,
         explorerOccurrenceRowCount: 32,
         technicalStages: Object.freeze({
-          C4_C7: 10, C8: 0, C9: 15, C10: 4, C11: 0,
-          B01: 0, B02: 0, B04: 0, B05: 0, B06: 0, OTHER: 3
+          C4_C7: 10, C8: 0, C9: 18, C10: 4, C11: 0,
+          B01: 0, B02: 0, B04: 0, B05: 0, B06: 0, OTHER: 0
         })
       },
       selectors: {
@@ -568,8 +568,8 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
           primaryEvidenceCount: 4, supportingEvidenceCount: 10, challengingEvidenceCount: 7
         },
         insights: {
-          strengthFactorCount: 6, challengeFactorCount: 6,
-          strengthsHasSuppressed: true, challengesHasSuppressed: true,
+          strengthFactorCount: 4, challengeFactorCount: 2,
+          strengthsHasSuppressed: true, challengesHasSuppressed: false,
           riskAssessment: 'ADVERSE_EVIDENCE_PRESENT', manifestationCount: 0,
           expressionStatus: 'EXECUTED_NO_CANDIDATES', expressionCandidateCount: 0,
           d10Relationship: 'PARTIALLY_CONFIRMS',
@@ -586,7 +586,7 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
           transitPresent: true, transitStatus: 'AVAILABLE', transitEffect: 'NO_MATERIAL_TRIGGER',
           timingAxisStatus: 'AVAILABLE', timingCandidateWindowCount: 1,
           eventTimelineStatus: 'PARTIAL', eventTimelineWindowCount: 0,
-          eventTimelineState: 'SUPPRESSED', suppressionDiagnosticCount: 5,
+          eventTimelineState: 'SUPPRESSED', suppressionDiagnosticCount: 4,
           p4Limitations: P4_LIMITATIONS_NO_D10
         },
         report: {
@@ -714,8 +714,8 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
         productOccurrenceRowCount: 41,
         explorerOccurrenceRowCount: 41,
         technicalStages: Object.freeze({
-          C4_C7: 15, C8: 0, C9: 15, C10: 4, C11: 0,
-          B01: 0, B02: 0, B04: 0, B05: 0, B06: 0, OTHER: 7
+          C4_C7: 15, C8: 4, C9: 18, C10: 4, C11: 0,
+          B01: 0, B02: 0, B04: 0, B05: 0, B06: 0, OTHER: 0
         })
       },
       selectors: {
@@ -725,8 +725,8 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
           primaryEvidenceCount: 4, supportingEvidenceCount: 14, challengingEvidenceCount: 9
         },
         insights: {
-          strengthFactorCount: 12, challengeFactorCount: 5,
-          strengthsHasSuppressed: true, challengesHasSuppressed: true,
+          strengthFactorCount: 7, challengeFactorCount: 2,
+          strengthsHasSuppressed: false, challengesHasSuppressed: true,
           riskAssessment: 'ADVERSE_EVIDENCE_PRESENT', manifestationCount: 0,
           expressionStatus: 'AVAILABLE', expressionCandidateCount: 4,
           d10Relationship: 'MODIFIES',
@@ -743,7 +743,7 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
           transitPresent: true, transitStatus: 'AVAILABLE', transitEffect: 'NO_MATERIAL_TRIGGER',
           timingAxisStatus: 'AVAILABLE', timingCandidateWindowCount: 2,
           eventTimelineStatus: 'UNAVAILABLE', eventTimelineWindowCount: 0,
-          eventTimelineState: 'UNAVAILABLE', suppressionDiagnosticCount: 6,
+          eventTimelineState: 'UNAVAILABLE', suppressionDiagnosticCount: 4,
           p4Limitations: P4_LIMITATIONS_FULL
         },
         report: {

@@ -16,7 +16,7 @@ import { BOKARO_BIRTH_DETAILS, VAISHALI_BIRTH_DETAILS, VARUN_BIRTH_DETAILS } fro
 import { parseChartExport } from '../../../features/chart-export/chartExportService';
 import {
   CAREER_EVIDENCE_EXPLORER_STAGES,
-  deriveEvidenceStage
+  deriveCareerOccurrenceStage
 } from '../../../components/career/careerEvidenceExplorer';
 import { resolveUserFacingCopy } from '../../life-analysis/userFacingInterpretation';
 import { createProductAnalysisService, type ProductAnalysisRun } from '../productAnalysisService';
@@ -62,7 +62,7 @@ export function characterize(run: ProductAnalysisRun) {
   const insights = selectCareerInsightsViewModel(analysis, view, { language: 'en' });
   const report = selectCareerPredictiveReportViewModel(analysis, view);
   const technicalStages = Object.fromEntries(CAREER_EVIDENCE_EXPLORER_STAGES.map(stage => [
-    stage, view.evidence.filter(row => deriveEvidenceStage(row.technical.source) === stage).length
+    stage, view.evidence.filter(row => deriveCareerOccurrenceStage(row.technical.source, row.id, view.narrativeProjection?.groups) === stage).length
   ]));
 
   // Distinct scopes; only actual records are counted. Do not turn these into a

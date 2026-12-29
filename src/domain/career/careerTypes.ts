@@ -209,6 +209,8 @@ export interface CareerInternalArtifacts {
 }
 
 export interface CareerConclusionData {
+  /** FIX-09: downstream read-only claim/semantic provenance projection. */
+  readonly careerNarrativeProjection?: import('./careerFinalSynthesis/careerNarrativeProjection').CareerNarrativeProjection;
   /** P4-06: additive interpretation of the final canonical result. */
   readonly careerIntegratedInterpretation?: import('./careerInterpretation/careerInterpretationTypes').CareerIntegratedInterpretationResult;
   /** Additive D1 condition/evidence projection; does not alter canonical C11 synthesis. */
