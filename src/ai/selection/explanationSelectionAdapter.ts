@@ -3,7 +3,7 @@ import type { AiTask } from '../types/aiRequestTypes';
 import type { ExplanationAssessmentStatus } from '../types/explanationContextTypes';
 import { buildDomainEvidenceOwners, classifyEvidenceOwnership } from '../context/evidenceOwnership';
 import { stableEvidenceFingerprint } from '../context/evidenceFingerprint';
-import { assessmentStatus } from '../context/buildExplanationContext';
+import { assessmentStatus } from '../context/assessmentProjection';
 import type { SelectionCandidate, SelectionDependency, SelectionDiagnostic, SelectionOwner } from './selectionTypes';
 
 /**
