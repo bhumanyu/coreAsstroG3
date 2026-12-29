@@ -74,6 +74,21 @@ All line numbers cite the checked-out source at this revision.
 | Reasoning-trace links (`ReasoningTraceEvidenceLink` fields: occurrence id, semantic key, producer/source rule ids, sourceRecordOccurrenceIds, root keys) | `src/domain/careerWealth/reasoningTrace/reasoningTraceCompleteness.ts:~20-38` | none — not projected into `ExplanationContext` | **No** | Observed (gap) |
 | Dedup occurrence trace (`SemanticEvidenceGroup`/`EvidenceOccurrenceTrace`) | `canonicalCareerEvidenceMapper.ts` dedup region (~320-501) | none | **No** | Observed (gap) |
 
+#### 3.3.1 Dropped-field necessity classification
+
+The classifications below are **Proposed/Unknown assessments for DES-02**, not current contract. "Candidate eligibility" means the current owner/conflict/cap gates; "identity resolution" means resolving the evidence item's own occurrence or semantic identity; "dependency reconstruction" means rebuilding producer/source/root links; "explanation selection" means choosing what belongs in a useful bounded package; "diagnostics/deep provenance" means audit or display only.
+
+| Dropped field/structure | Candidate eligibility | Identity resolution | Dependency reconstruction | Explanation selection | Diagnostics/deep provenance | DES-02 question |
+|---|---|---|---|---|---|---|
+| `relatedEvidenceIds` | Not required by current gates | Not required — `id`/`identityKey` are retained | Potentially necessary for producer/source dependency reconstruction | Unknown — may matter if selection must justify upstream support | Useful for occurrence-level audit | Is dependency closure part of selection or only provenance? |
+| `rootEvidenceIds` | Not required by current gates | Not the item's own identity; references semantic root identities | Potentially necessary for root-dependency reconstruction and cycle checks | Unknown — may matter for dependency-aware selection | Useful for deep provenance | Which root links, if any, must be visible to the selector? |
+| `provenance` | Not required by current gates after `identityKey`/`ruleId` projection | Not required for current identity resolution | May carry producer/domain/source semantics needed for reconstruction | Unknown — could inform task/source-aware selection | Likely diagnostics/deep provenance | Which provenance fields are selection inputs versus audit-only? |
+| `sourceRecordId` | Not required by current gates | Not required — occurrence `id` remains distinct | Potentially necessary to resolve the exact upstream chart/source record | Probably not sufficient alone for selection | Strong diagnostics/audit candidate | Does deterministic selection need source-record traceability? |
+| `ReasoningTraceEvidenceLink` structures | Not candidate-level eligibility fields | Carries both occurrence and semantic namespaces for trace, not current graph identity | Necessary for conclusion-to-evidence trace reconstruction if DES-02 audits end-to-end dependencies | Unknown — conclusion-node linkage could matter to task relevance | Diagnostics/deep provenance | Should trace links stay outside `ExplanationContext` unless selection needs them? |
+| `SemanticEvidenceGroup`/`EvidenceOccurrenceTrace` dedup trace | Not required by current gates | Supports audit of identity groups/conflicts; not needed once `identityKey` is retained | Potentially necessary to reconstruct merged occurrence provenance | Unknown — conflict/MIXED provenance could affect sufficiency decisions | Diagnostics/deep provenance | Is dedup trace selection-relevant or audit-only? |
+
+These classifications do **not** establish that every dropped field is unnecessary. They identify the questions DES-02 must answer. The fields should **not** all automatically be restored to `ExplanationContext`; doing so would unnecessarily expand the AI-facing data contract and could expose audit/provenance payloads to selection or provider paths. The open question is which information is essential for deterministic selection versus what can remain in domain/audit structures outside the selection graph.
+
 ### 3.4 Canonical-vs-evidence distinction
 
 Canonical conclusions are distinguished by: dedicated top-level field (`explanationContextTypes.ts:51`), `sourceModule` tag, task-gated selection (`buildExplanationContext.ts:24-29` — C11 only for `CAREER_ANALYSIS`, CW-05 only for `WEALTH_ANALYSIS`, LIFE_ANALYSIS only for `CHART_SYNTHESIS`/`LIFE_ANALYSIS_EXPLANATION`), and `expectedConclusionSource` diagnostics (`buildExplanationContext.ts:39-48,58-63`). Tasks without a canonical source (`DASHA_ANALYSIS`, `LIFE_THEME_ANALYSIS`, `SELECTED_PERIOD_ANALYSIS`, `GENERAL_QUERY`) emit `CANONICAL_CONCLUSION_NOT_DEFINED_FOR_TASK` (**Observed**).
@@ -105,10 +120,24 @@ Canonical conclusions are distinguished by: dedicated top-level field (`explanat
 | Domain evidence weight | `reasoningHierarchy.ts:115-119,229` + `reasoningWeights.ts` | domain reasoning hierarchy only | Yes | Observed |
 | Rule priority ordering | `localVedicRulesEngine.ts:168-174` | rules engine | Yes | Observed |
 | `ExplanationContext` candidate ordering | `buildExplanationContext.ts:127` (re-implementation, not `rankEvidence`) | catalog/claim ordering downstream | Yes | Observed |
-| Supplemental truncation selection | `buildExplanationContext.ts:52-53,127-137` (cap default 60, PRIMARY exempt) | `ExplanationContext.findings` | Yes | Observed |
+| Supplemental truncation selection | `buildExplanationContext.ts:52-53,127-137` (cap default 60, PRIMARY exempt) | `ExplanationContext.findings` — de facto selection for non-PRIMARY candidates | Yes | Observed |
 | Computed score/rank persistence | none — no field exists | n/a | n/a | Observed (absent) |
 
 **Gap (Observed):** two parallel scoring systems (AI heuristic vs domain weights) with no documented relationship; `buildExplanationContext` ordering is a third variant. Whether this is intentional separation or drift is **Unknown**.
+
+### 4.5 Ordering responsibility and downstream truncation effect
+
+The three orderings are not interchangeable responsibilities:
+
+- `evidenceScorer.rankEvidence` is a reusable AI-layer ordering used by the local rules engine, rule modules, and selected-period strongest-evidence projection. It combines strength, priority, and dimension bonuses with an `id` tie-break.
+- Domain `reasoningWeights` feed `reasoningHierarchy`'s `layerWeight * strengthWeight` model. They are domain evidentiary weights, not an `ExplanationContext` ordering contract.
+- `buildExplanationContext` ordering (`buildExplanationContext.ts:15,127`) is a graph-construction order: PRIMARY flag first, then a local strength rank, then `id`.
+
+The downstream effect of the `buildExplanationContext` ordering is material. `accepted` is sorted at line 127 before the supplemental loop at lines 131-139. The default `maxSupplementalEvidence` is 60 (lines 52-53); non-PRIMARY items beyond that cap are excluded with `SUPPLEMENTAL_EVIDENCE_TRUNCATED` (lines 133-136), while PRIMARY items are exempt. Only retained items become EVIDENCE findings (line 139); relationships are emitted only for retained findings (line 168), and RULE records are collected only from retained findings (lines 172-179). `buildClaimCatalog` later iterates `context.findings` in array order when minting FINDING choices (`server/src/ai/claimCatalog.ts:35-40`), so the graph order can also affect catalog insertion and byte-budget truncation.
+
+Therefore the `buildExplanationContext` ordering is **not merely a presentation ordering**. In the current implementation it functions as an input-priority ordering that also acts as an eligibility/truncation mechanism and therefore an implicit selection policy: it decides which non-PRIMARY evidence enters `ExplanationContext.findings`, which relationships and rules can exist, and the order in which those findings reach the catalog. Its presentation effect is downstream and secondary to that selection effect.
+
+`evidenceScorer.rankEvidence` must **not** be selected as the future universal ranking authority merely because it is a reusable function. DES-02 must first establish the intended semantics of each ordering — AI display priority, domain evidentiary weight, graph admission order, catalog order, and any future selection rank — and whether those semantics apply consistently across task types. Until that analysis is complete, ordering ownership remains **Unknown**.
 
 ## 5. DES-01C — Identity & Dedup: Identity and Conflict Semantics Report
 
@@ -127,7 +156,7 @@ Canonical conclusions are distinguished by: dedicated top-level field (`explanat
 - Groups by `deriveIdentityKey` = `identityKey` else `evidenceId` (59-67); merges direction via `mergeEvidenceDirection`, strength via max, weight = **max single-occurrence (never summed)** (132-168); layer = first in `REASONING_LAYER_PRECEDENCE` present (17-25, 205); statement = highest weight, tie-break `evidenceId` localeCompare (174-180); `ruleId` = first non-empty (194-200); output sorted by `identityKey` and frozen (236-240). `classificationConflicts` recorded diagnostic-only for direction/strength axes (216-219). **Observed.**
 - `canonicalToWeighted` restores `evidenceId` from `representativeOccurrenceId` while keeping `identityKey` separate (248-270). **Observed.**
 - Callers: `careerReasoningHierarchy.ts:208-209`, `wealthReasoningHierarchy.ts:329-330,481-482` — dedup runs **before** reasoning conclusions, i.e., before any AI-layer selection. **Observed.**
-- `deduplicateCanonicalEvidence` (career mapper ~320-501) is a second, domain-specific dedup: groups by `identityKey` only (records without one are not merged), MIXED-polarity groups are **not** merged (both occurrences kept, marked `mixed`), non-polarity fields must agree or it throws. **Observed** — note the semantic difference vs `deduplicateReasoningEvidence`, which merges conflicting directions into MIXED.
+- `deduplicateCanonicalEvidence` (career mapper ~320-501) is a second, domain-specific dedup: groups by `identityKey` only (records without one are not merged), MIXED-polarity groups are **not** merged (both occurrences kept, marked `mixed`), and non-polarity fields must agree or it throws. **Observed.** The likely semantic rationale is boundary-specific (**Inferred**): `deduplicateReasoningEvidence` produces a canonical reasoning representation in which conflicting directions can be represented as one MIXED fact while conflicts remain diagnostic-only and weight is not summed; `deduplicateCanonicalEvidence` preserves canonical `DomainEvidence` identity for downstream C11/reference integrity, so collapsing SUPPORTING and CHALLENGING occurrences into one record could erase polarity provenance needed by canonical consumers.
 
 ### 5.3 AI-boundary identity/conflict handling
 
@@ -146,6 +175,16 @@ Canonical conclusions are distinguished by: dedicated top-level field (`explanat
 | `buildAiContextEvidence*` | first wins | **throws** | n/a |
 | `buildExplanationContext` | first wins (group[0]) | `DUPLICATE_EVIDENCE_CONFLICT` + exclusion | n/a |
 | `buildSelectedPeriodEvidenceIndex` | availableEvidence wins | `ambiguousIds` | unresolved |
+
+The differing dedup and conflict policies may reflect different semantic operations at different boundaries (**Inferred**, not established contract):
+
+- `deduplicateReasoningEvidence` canonicalizes reasoning evidence before conclusions. Merging direction conflicts into MIXED can be appropriate for a reasoning representation because the merged fact explicitly records that support and challenge coexist, while `classificationConflicts` preserves the diagnostic detail and weight is never summed.
+- `deduplicateCanonicalEvidence` protects canonical `DomainEvidence` identity. Refusing to merge SUPPORTING/CHALLENGING occurrences may be necessary to preserve canonical polarity provenance, while throwing on non-polarity disagreement prevents one semantic identity from carrying incompatible facts.
+- `buildEvidenceFromDomainInterpretations`/related `aiContextFactory` paths throw because the AI boundary builds deterministic lookup structures by occurrence `id`; a conflicting duplicate cannot be projected without silently choosing one record.
+- `buildExplanationContext` diagnoses and excludes because graph construction can preserve an auditable omission reason instead of either throwing away the whole context or silently selecting one duplicate.
+- `buildSelectedPeriodEvidenceIndex` marks materially different cross-namespace records ambiguous because selected-period polarity cannot be assigned safely when the same reference resolves to different evidence content.
+
+These policies should be documented before any DES-02 recommendation. Do **not** unify these implementations without proving they represent the same semantic operation; different conflict and dedup policies may be legitimate at different semantic boundaries.
 
 ## 6. DES-01D — Graph Completeness & Eligibility
 
@@ -208,17 +247,21 @@ Relationship and rule claims are validated against the **authoritative graph**, 
 
 ### 7.4 Closure-policy classification
 
-| Dependency type | Classification | Basis |
-|---|---|---|
-| Claim target must exist in authoritative graph | **Mandatory** (all kinds) | `validateAi02Claims.ts:75,79,83` |
-| RELATIONSHIP endpoints co-submitted as FINDING claims | **Not required** | no submission-side index; test 22-29 |
-| RULE associated findings co-submitted | **Not required** | 85-90 resolves against graph only |
-| CANONICAL claim inclusion (server path) | **Mandatory** | `claimCatalog.translate` 55-56; pre-dispatch reject `realExplanationService.ts:242-244` |
-| Selected-period reference + polarity | **Task-specific mandatory** (when `ExplanationContext` is built for `SELECTED_PERIOD_ANALYSIS`) | `validateAi02Claims.ts:41-45,55-56` |
-| Claim count/size limits | Mandatory | `ai02ClaimTypes.ts:2-3`; `claimCatalog.ts:54` |
-| Provider claim-ID uniqueness | Mandatory | `validateAi02Claims.ts:60,68`; `mapAi03ClaimResponse.ts:23-28`; `claimCatalog.ts:60-61` |
-| Task-level validation on/off | Task policy (`ENFORCE` vs `LOCAL_LEGACY`) | `aiAssistantTaskPolicy.ts:32-39,57` |
-| Endpoint-finding closure for QUALIFIES/MODIFIES/DOES_NOT_ESTABLISH | **Unknown** — types exist, no producer emits them | `explanationContextTypes.ts:23` vs `buildExplanationContext.ts:168` |
+Two questions are kept separate below. "Existing AI-02 requirement" describes what `validateAi02Claims` enforces today; it is not a statement that omitted package members are acceptable for explanation quality. "Future selection sufficiency" is a DES-02 policy question.
+
+| Dependency type | Existing AI-02 requirement | Future selection sufficiency | Basis |
+|---|---|---|---|
+| Claim target must exist in authoritative graph | Mandatory | n/a — graph-validity prerequisite, not a sufficiency decision | `validateAi02Claims.ts:34-37,70-92` |
+| RELATIONSHIP endpoints co-submitted as FINDING claims | Not enforced by current validator | Unresolved; determine by task and relationship semantics | `validateAi02Claims.ts:34-37,77-80`; `validateAi02Claims.test.ts:22-29` |
+| RULE associated findings co-submitted | Not enforced by current validator | Unresolved; determine by explanation requirements | `validateAi02Claims.ts:34-37,81-92`; `validateAi02Claims.test.ts:22-29` |
+| CANONICAL claim inclusion (server path) | Not an AI-02 closure check; AI-02 validates a submitted canonical claim, while catalog translation/pre-dispatch makes inclusion mandatory server-side | Unresolved; determine whether every DES-02 package must carry the canonical conclusion | `validateAi02Claims.ts:70-72`; `claimCatalog.ts:53-56`; `realExplanationService.ts:242-244` |
+| Selected-period reference + polarity | Task-specific mandatory when `ExplanationContext` is built for `SELECTED_PERIOD_ANALYSIS` | Unresolved; determine whether period tasks require additional sufficiency rules | `validateAi02Claims.ts:41-45,55-56` |
+| Claim count/size limits | Mandatory | n/a — protocol/capacity constraint | `ai02ClaimTypes.ts:2-3`; `validateAi02Claims.ts:30-33` |
+| Provider claim-ID uniqueness | Mandatory | n/a — submission integrity constraint | `validateAi02Claims.ts:59-68` |
+| Task-level validation on/off | Task policy (`ENFORCE` vs `LOCAL_LEGACY`) | Unresolved where selection runs for non-enforced tasks | `aiAssistantTaskPolicy.ts:32-39,57` |
+| Endpoint-finding closure for QUALIFIES/MODIFIES/DOES_NOT_ESTABLISH | Not enforced by current validator; the edge types have no producer | Unknown — no producer or sufficiency semantics exist | `explanationContextTypes.ts:23`; `buildExplanationContext.ts:168` |
+
+The "Not enforced by current validator" entries mean only that AI-02 accepts a submission without co-submitted endpoints or associated findings. They do **not** establish that omitted endpoints are acceptable for a useful explanation. Whether a RELATIONSHIP claim is understandable without its endpoint FINDING claims, or whether a RULE claim is useful without its associated FINDING claims, is a DES-02 selection-policy decision. DES-02 must not inherit the assumption that omitted endpoints are always acceptable.
 
 ## 8. DES-01F — Capacity & Omission: Capacity and Omission-Risk Analysis
 
@@ -301,20 +344,22 @@ Relationship and rule claims are validated against the **authoritative graph**, 
 | Settlement/governance | Yes | `governanceService.finish` | DB-enforced invariants |
 | Diagnostics | Split | `logOllamaDiagnostic` (transient stdout) vs `ExplanationContext.diagnostics`/`Ai02ValidationResult.diagnostics` (structured, returned) vs LA-07 audit tables (persisted, read-only) | §9.5-9.6 |
 
-## 12. Selection-Package Closure Decision
+## 12. Selection-Package Closure Assessment
 
-Classification of each dependency type (per §7.4, with sources):
+Classification of each dependency type (per §7.4, with sources). "Existing AI-02 requirement" is separated from "Future selection sufficiency" because validator non-enforcement is not a selection-policy decision.
 
-| Dependency | Decision | Source |
-|---|---|---|
-| Claim target resolvable in authoritative `ExplanationContext` | **Mandatory** | `validateAi02Claims.ts:34-37,70-92` |
-| Canonical claim selected (server path) | **Mandatory** | `claimCatalog.ts:55-56`; `realExplanationService.ts:242-244` |
-| Relationship endpoint findings co-submitted | **Not required** | no submission-side closure; `validateAi02Claims.test.ts:22-29` |
-| Rule-associated findings co-submitted | **Not required** | `validateAi02Claims.ts:85-90` |
-| Selected-period polarity/reference (when task context built) | **Task-specific mandatory** | `validateAi02Claims.ts:41-45,55-56` |
-| Provider claim count 1–24, unique aliases, kind match | **Mandatory** (server path) | `claimCatalog.ts:54-63` |
-| AI-02 validation on/off per task | **Task policy** | `aiAssistantTaskPolicy.ts:32-39,57` |
-| QUALIFIES/MODIFIES/DOES_NOT_ESTABLISH closure semantics | **Unknown** — no producer, no validator branch distinguishes them beyond enum membership | `explanationContextTypes.ts:23`; `buildExplanationContext.ts:168` |
+| Dependency | Existing AI-02 requirement | Future selection sufficiency | Source |
+|---|---|---|---|
+| Claim target resolvable in authoritative `ExplanationContext` | Mandatory | n/a — validation invariant | `validateAi02Claims.ts:34-37,70-92` |
+| Canonical claim selected (server path) | Not an AI-02 closure rule; AI-02 validates a submitted canonical claim, while catalog translation/pre-dispatch makes inclusion mandatory server-side | Unresolved; determine whether canonical conclusion is required in every DES-02 package | `validateAi02Claims.ts:70-72`; `claimCatalog.ts:29-34,53-56`; `realExplanationService.ts:242-244` |
+| Relationship endpoint findings co-submitted | Not enforced by current validator | Unresolved; determine by task and relationship semantics | `validateAi02Claims.ts:34-37,77-80`; `validateAi02Claims.test.ts:22-29` |
+| Rule-associated findings co-submitted | Not enforced by current validator | Unresolved; determine by explanation requirements | `validateAi02Claims.ts:34-37,81-92`; `validateAi02Claims.test.ts:22-29` |
+| Selected-period polarity/reference (when task context built) | Task-specific mandatory under current validator | Unresolved; determine whether additional period-sufficiency rules are needed | `validateAi02Claims.ts:41-45,55-56` |
+| Provider claim count 1–24, unique aliases, kind match | Not an AI-02 rule by itself; AI-02 validates submitted shape/limits/uniqueness, while catalog translation enforces the server alias contract | Unresolved; determine the DES-02 capacity contract independently of the provider picker | `claimCatalog.ts:53-63`; `validateAi02Claims.ts:30-33,59-68` |
+| AI-02 validation on/off per task | Task policy, not package closure | Unresolved for tasks currently `LOCAL_LEGACY` | `aiAssistantTaskPolicy.ts:32-39,57` |
+| QUALIFIES/MODIFIES/DOES_NOT_ESTABLISH closure semantics | Not enforced by current validator; no producer emits these types | Unknown — no producer or sufficiency semantics exist | `explanationContextTypes.ts:23`; `buildExplanationContext.ts:168` |
+
+Rows marked "Not enforced by current validator" record only what AI-02 checks today. They do not decide whether a useful explanation package is sufficient; that remains a DES-02 selection-policy question.
 
 ## 13. Test Coverage Matrix
 
@@ -333,9 +378,9 @@ Classification of each dependency type (per §7.4, with sources):
 
 ## 14. Known Architectural Gaps
 
-1. **Provenance loss at `DomainEvidence → AiEvidence`** — `relatedEvidenceIds`, `rootEvidenceIds`, `provenance`, `sourceRecordId` dropped (`aiContextFactory.ts:1504-1625`); reasoning-trace and dedup-trace structures never reach `ExplanationContext`. **Observed.**
-2. **Three independent orderings** — `evidenceScorer`, domain weights, and `buildExplanationContext.ts:127` sort; no persisted rank/score. Divergence risk if consumers assume consistency. **Observed.**
-3. **Dedup semantic divergence** — `deduplicateReasoningEvidence` merges direction conflicts to MIXED; `deduplicateCanonicalEvidence` refuses to merge MIXED groups. **Observed.**
+1. **Provenance loss at `DomainEvidence → AiEvidence`** — `relatedEvidenceIds`, `rootEvidenceIds`, `provenance`, and `sourceRecordId` are dropped (`aiContextFactory.ts:1504-1625`); reasoning-trace and dedup-trace structures never reach `ExplanationContext`. §3.3.1 classifies these fields by possible necessity, but they should not all be restored automatically. **Observed; DES-02 necessity Unknown.**
+2. **Three independent orderings** — `evidenceScorer`, domain weights, and `buildExplanationContext.ts:127` sort; no persisted rank/score. The graph ordering is not merely presentational: with the default supplemental cap it truncates non-PRIMARY findings and thereby affects graph membership, relationship/rule eligibility, and catalog order. Future ordering ownership is unresolved; `rankEvidence` must not be adopted solely because it is reusable. **Observed mechanics; ownership Unknown.**
+3. **Dedup semantic divergence** — `deduplicateReasoningEvidence` merges direction conflicts to MIXED; `deduplicateCanonicalEvidence` refuses to merge MIXED groups. The policies may be legitimate at different semantic boundaries; unification requires proof that they perform the same operation. **Observed; rationale Inferred.**
 4. **Conflict-policy asymmetry** — `aiContextFactory` throws on ID conflict; `buildExplanationContext` diagnoses-and-excludes; `buildSelectedPeriodEvidenceIndex` marks ambiguous. Three different severities for the same class of defect. **Observed.**
 5. **`SELECTED_PERIOD_ANALYSIS` dead complexity under default policy** — richest projection/validation branches exist but the task is `LOCAL_LEGACY` (`aiAssistantTaskPolicy.ts:38`), so `ExplanationContext` is only built if a caller opts in. **Observed; intent Unknown.**
 6. **Aggregate-only omission accounting** — `omitted` count without reasons/IDs hampers diagnosis; only dev-mode stdout diagnostic partially compensates. **Observed.**
@@ -345,23 +390,47 @@ Classification of each dependency type (per §7.4, with sources):
 ## 15. Explicit Unresolved Questions
 
 1. Is the dual weighting system (AI heuristic vs domain `reasoningWeights`) intentional separation or technical debt? **Unknown.**
-2. Why does `buildExplanationContext` re-implement ordering instead of reusing `rankEvidence`? **Unknown.**
+2. Which ordering should own future explanation selection, and do `evidenceScorer`, domain weights, and `buildExplanationContext` ordering have task-consistent semantics? **Unknown.**
 3. Should `SELECTED_PERIOD_ANALYSIS` (and other `LOCAL_LEGACY` tasks) ever run under `ENFORCE`/AI-02 in production? **Unknown.**
-4. Is dropping `relatedEvidenceIds`/`rootEvidenceIds`/`provenance` at the AI boundary an intentional minimization or an oversight? **Unknown.**
+4. Is dropping `relatedEvidenceIds`/`rootEvidenceIds`/`provenance`/`sourceRecordId` at the AI boundary an intentional minimization or an oversight, and which fields are essential for deterministic selection versus outside the selection graph? **Unknown.**
 5. Are the three conflict-severity policies (throw / diagnose / ambiguous) deliberately layered? **Unknown.**
-6. Is aggregate `omitted` sufficient for production audit, or is per-item omission telemetry required? **Unknown.**
+6. Do the two dedup implementations perform the same semantic operation, or are the MIXED-policy differences legitimate at their respective boundaries? **Unknown.**
+7. What package-closure or sufficiency rules should DES-02 require for relationship endpoints and rule-associated findings? **Unknown.**
+8. Is aggregate `omitted` sufficient for production audit, or should per-item omission diagnostics be retained in an internal selection result before deciding whether persistence is required? **Unknown.**
+9. Does the current `ExplanationContext` contain enough task and provenance information to determine a bounded eligible package before provider dispatch safely? **Unknown.**
 
 ## 16. DES-02 Contract Assessment (PROPOSED — NOT IMPLEMENTED)
 
+### 16.1 Current flow versus illustrative future flow
+
+Current server path (**Observed**): `ExplanationContext` → `buildClaimCatalog` (per-candidate eligibility checks, fixed canonical → ASSESSMENT → EVIDENCE → relationships → rules insertion, `MAX_BYTES`/`MAX_CHOICES`/2048-byte limits, aggregate `omitted`) → provider returns an AI-03 claim response → AI-03 parse → alias translation (which enforces the 1–24 selected-claim window) → AI-02 validation → governance/settlement. The client local-rules path differs before validation but still converges on AI-02 validation.
+
+Illustrative future flow (**Illustrative architecture only — DES-01 has not implemented or approved this flow**): `ExplanationContext` → deterministic selection handling task relevance, dependency policy, capacity, provenance and omission reasons → bounded eligible claim catalog → optional provider narration/formatting → existing AI-02 validation and governance.
+
+Key architectural insight (**Proposed**): the selector should potentially determine the bounded package **before** a provider is called; the provider should not be responsible for discovering the most important evidence from a large, arbitrarily ordered catalog. A DES-02 investigation question is whether the current `ExplanationContext` contains enough task and provenance information to do that safely (§15, question 9).
+
+### 16.2 Contract assessment
+
 Any DES-02 "deterministic evidence selection" contract must reckon with the following **Observed** realities:
 
-- A single authoritative selection point does not exist today: ranking happens in ≥3 places, eligibility in ≥3 layers, and selection differs between server (bounded catalog) and client (local claims builder) paths.
-- Ranking metadata is not persisted into `ExplanationContext`, so a DES-02 contract cannot cite scores without a schema change to `AiEvidence`/`ExplanationFinding` (**Proposed** prerequisite).
-- Package closure is absent by design; if DES-02 requires closed packages, it must add submission-side dependency checks — currently **no code or test anticipates this** (**Proposed**).
-- Omission accounting lacks per-item reasons; a contract promising explainable omission needs catalog telemetry changes (**Proposed**).
-- Provenance fields needed for end-to-end traceability are dropped at the AI boundary; DES-02 auditability claims would require restoring or re-deriving them (**Proposed**).
+- A single authoritative selection point does not exist today: ordering happens in multiple places, eligibility is layered, and selection differs between server (bounded catalog) and client (local claims builder) paths.
+- Ranking metadata is not persisted into `ExplanationContext`. A deterministic selector could maintain ranking and omission metadata in an internal selection result without changing `ExplanationContext` or production persistence; a schema change is an option only if that metadata must cross a boundary or be persisted.
+- Package closure is absent by design. If DES-02 requires closed packages, submission-side dependency checks are a possible implementation, not an established necessity.
+- Omission accounting lacks per-item reasons in the catalog result. Selection diagnostics could be evaluated in memory before deciding whether persistence is required.
+- Provenance fields needed for end-to-end traceability are dropped at the AI boundary. Only fields proven essential for deterministic selection should be restored or re-derived; §3.3.1 warns against restoring every domain provenance field.
 
-**DES-02 prerequisites (Proposed):** (a) decide and document the single ranking owner; (b) decide whether score/rank becomes part of `AiEvidence`/`ExplanationFinding`; (c) resolve the dedup-semantics divergence or document when each applies; (d) unify or explicitly justify the three conflict-severity policies; (e) decide package-closure policy per dependency type (§12); (f) add per-item omission reasons to `buildClaimCatalog`; (g) resolve the `SELECTED_PERIOD_ANALYSIS` policy question before relying on its projection semantics.
+### 16.3 DES-02 decisions and options — not prerequisites
+
+DES-02 should first establish the **minimum information contract**, then decide where that information belongs: an internal selection result, an `ExplanationContext` extension, catalog telemetry, or persisted audit records are all possible options. Schema or persistence changes are **not** prerequisites unless DES-02 demonstrates them unavoidable.
+
+Possible decision points (**Proposed**):
+
+- (a) Establish the intended semantics and ownership of each ordering; do not assume `evidenceScorer.rankEvidence` is the universal ranking authority (§4.5).
+- (b) Decide which ranking, omission, dependency, and provenance fields are essential for deterministic selection versus audit-only.
+- (c) Decide package-closure/sufficiency policy per dependency type; validator non-enforcement does not answer that question (§7.4, §12).
+- (d) Decide whether omission diagnostics remain in memory, enter catalog output, or require persistence.
+- (e) Resolve whether dedup and conflict policies are the same semantic operation or legitimately boundary-specific (§5.4).
+- (f) Resolve the `SELECTED_PERIOD_ANALYSIS` policy question before relying on its projection semantics.
 
 ## 17. DES-01 Acceptance Checklist
 
@@ -377,18 +446,23 @@ Any DES-02 "deterministic evidence selection" contract must reckon with the foll
 | DES-01G provider/audit boundaries & invariants | Met | §9 |
 | Four-operation responsibility matrix | Met | §10 |
 | Responsibility ownership matrix | Met | §11 |
-| Closure decision with per-type classification | Met | §12 |
+| Closure classification separates current AI-02 enforcement from DES-02 selection sufficiency | Met | §7.4, §12 |
+| Ordering responsibility and truncation effect analyzed; no `rankEvidence` default assumption | Met | §4.5, §14.2 |
+| Dropped provenance fields classified by necessity; no blanket restoration | Met | §3.3.1, §14.1 |
+| Dedup boundary semantics documented; unification not assumed | Met | §5.4, §14.3 |
+| DES-02 prerequisites reframed as options; illustrative flow labeled | Met | §16 |
 | Test coverage matrix with gaps | Met | §13 |
-| Architectural gaps, unresolved questions, DES-02 assessment, prerequisites, checklist | Met | §14-17 |
+| Architectural gaps, unresolved questions, DES-02 assessment/options, checklist | Met | §14-17 |
 | Findings labeled Observed/Inferred/Proposed/Unknown | Met | throughout |
 | No inference presented as contract; no new scoring formula proposed | Met | §2.2, §16 |
-| Only `docs/architecture/DES-01-deterministic-evidence-selection-audit.md` added; no source/test/config changes | Verified post-write (§18) | §18 |
+| Only `docs/architecture/DES-01-deterministic-evidence-selection-audit.md` changed; no source/test/config changes | Verified post-write (§18) | §18 |
 
 ## 18. Post-Write Verification
 
-Executed after file creation at HEAD `46e1f3b3075fa30a1cdb7738145864da6ce6528e`:
+Executed after the requested DES-01 revisions at HEAD `0a05d8c4f663d859b5f9bb47e24d971b18a8c8c5`:
 
-- `git status --porcelain` → `?? docs/architecture/DES-01-deterministic-evidence-selection-audit.md` — **only** the new report file is untracked; zero modified or staged files.
-- `git diff --check` → clean (no output); `git diff --stat` → empty (no tracked-file changes).
-- `git status` → `On branch main`, `Your branch is up to date with 'origin/main'`, working tree contains only the untracked doc.
+- `git diff --check` → clean (no output).
+- `git status --porcelain` → ` M docs/architecture/DES-01-deterministic-evidence-selection-audit.md` — only the audit document is modified; no staged changes.
+- `git diff --name-only` → only `docs/architecture/DES-01-deterministic-evidence-selection-audit.md`.
+- `git diff --stat` → one file changed.
 - Confirmed: no production source, test, fixture, config, manifest, or lockfile was created, modified, or deleted.
