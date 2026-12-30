@@ -364,7 +364,7 @@ describe('Career production-boundary acceptance (CAR)', () => {
     expect(axes.activation.coverage.missingSources).toContain('C9_PARTIAL_CONDITION_ASSESSMENT');
   });
 
-  it('C-34: CW-01 MD timing confidence requires a root resolving to canonical natal evidence', () => {
+  it('C-34: C9 natal-root linkage is preserved without numeric compatibility confidence', () => {
     const asOf = '2024-06-01T00:00:00.000Z';
     const baseHoroscope = calculateHoroscope(CANONICAL_BIRTH_DETAILS, { asOf });
     const seed = interpretWithCurrentDasha(baseHoroscope);
@@ -391,7 +391,8 @@ describe('Career production-boundary acceptance (CAR)', () => {
     expect(linkedMdEvidence.some(item =>
       item.provenance.natalRootIds.some(rootId => linkedNatalKeys.has(rootId))
     )).toBe(true);
-    expect(linkedArtifacts?.cw01DashaTimingHierarchy?.md.confidence).toBeGreaterThan(0);
+    expect(linkedArtifacts?.cw01DashaTimingHierarchy?.md).toBeDefined();
+    expect(linkedArtifacts?.cw01DashaTimingHierarchy?.md).not.toHaveProperty('confidence');
 
     const unlinkedPlanet = natal.relevance
       .map(item => item.planet)
@@ -408,7 +409,8 @@ describe('Career production-boundary acceptance (CAR)', () => {
     expect(mdContextResolved).toBe(true);
     expect(unlinkedMdEvidence.length).toBeGreaterThan(0);
     expect(unlinkedMdEvidence.every(item => item.provenance.natalRootIds.length === 0)).toBe(true);
-    expect(unlinkedArtifacts?.cw01DashaTimingHierarchy?.md.confidence).toBe(0);
+    expect(unlinkedArtifacts?.cw01DashaTimingHierarchy?.md).toBeDefined();
+    expect(unlinkedArtifacts?.cw01DashaTimingHierarchy?.md).not.toHaveProperty('confidence');
 
     // P3-10 extends this existing fixture only. Root linkage and citation resolution
     // are separate checks, even when a timing occurrence has no eligible natal root.

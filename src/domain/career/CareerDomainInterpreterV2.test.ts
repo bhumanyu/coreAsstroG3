@@ -856,47 +856,41 @@ describe('CareerDomainInterpreterV2', () => {
         conditionAssessment: 'FULL' as const,
         contextResolved: false,
         linkedEvidence: true,
-        missingSiblingLevels: false,
-        expectedConfidence: 0
+        missingSiblingLevels: false
       },
       {
         name: 'resolved MD with PARTIAL assessment',
         conditionAssessment: 'PARTIAL' as const,
         contextResolved: true,
         linkedEvidence: true,
-        missingSiblingLevels: false,
-        expectedConfidence: 0.5
+        missingSiblingLevels: false
       },
       {
         name: 'FULL MD without linked evidence',
         conditionAssessment: 'FULL' as const,
         contextResolved: true,
         linkedEvidence: false,
-        missingSiblingLevels: false,
-        expectedConfidence: 0
+        missingSiblingLevels: false
       },
       {
         name: 'resolved FULL MD with unavailable AD and PD',
         conditionAssessment: 'FULL' as const,
         contextResolved: true,
         linkedEvidence: true,
-        missingSiblingLevels: true,
-        expectedConfidence: 1
+        missingSiblingLevels: true
       }
     ])(
-      'C-17 interpreter passes evidence-qualified confidence for $name',
+      'C-17 canonical projection omits numeric confidence for $name',
       async ({
         conditionAssessment,
         contextResolved,
         linkedEvidence,
-        missingSiblingLevels,
-        expectedConfidence
+        missingSiblingLevels
       }) => {
         const dashaModule = await import('./careerDasha/careerDashaIntegration');
         const hierarchyModule = await import('./careerReasoningHierarchy');
         const originalDashaBuilder = dashaModule.buildCareerDashaAnalysis;
         const originalHierarchyEvaluator = hierarchyModule.evaluateCareerReasoningHierarchy;
-        let mdConfidence: number | undefined;
         let legacyDashaCompatibility: boolean | undefined;
         let compatibilityBaselineUsed: boolean | undefined;
         const mdEvidence: CareerDashaCanonicalEvidence = {
@@ -986,7 +980,9 @@ describe('CareerDomainInterpreterV2', () => {
             expect(input.dashaTimings).toBeUndefined();
             expect(input.canonicalDashaAnalysis).toBeDefined();
             const result = originalHierarchyEvaluator(input);
-            mdConfidence = result.timingHierarchy.md.confidence;
+            for (const period of [result.timingHierarchy.md, result.timingHierarchy.ad, result.timingHierarchy.pd]) {
+              expect(Object.prototype.hasOwnProperty.call(period, 'confidence')).toBe(false);
+            }
             compatibilityBaselineUsed = result.timingHierarchy.diagnosticCodes
               .includes('DASHA_HIERARCHY_COMPATIBILITY_BASELINE');
             return result;
@@ -994,7 +990,7 @@ describe('CareerDomainInterpreterV2', () => {
 
         try {
           interpretCareerV2(horoscope, makeDomainOptions());
-          expect(mdConfidence).toBe(expectedConfidence);
+          expect(evaluatorSpy).toHaveBeenCalledOnce();
           expect(legacyDashaCompatibility).toBe(false);
           expect(compatibilityBaselineUsed).toBe(false);
         } finally {
@@ -2337,6 +2333,7 @@ describe('CareerDomainInterpreterV2', () => {
       const reasoning = await import('./careerReasoningHierarchy');
       const resolverSpy = vi.spyOn(resolver, 'resolveDashaHierarchy');
       const reasoningSpy = vi.spyOn(reasoning, 'evaluateCareerReasoningHierarchy');
+      const c11Spy = vi.spyOn(CareerFinalSynthesisIntegration, 'buildCareerFinalAnalysis');
       try {
         const result = interpretCareerV2(horoscope, makeDomainOptions('2024-06-01T00:00:00.000Z'));
         const artifacts = result.conclusionData?.internalArtifacts;
@@ -2344,7 +2341,10 @@ describe('CareerDomainInterpreterV2', () => {
         const c11 = result.conclusionData?.canonicalCareerFinalSynthesis;
         expect(c9?.hierarchy).toBeDefined();
         expect(reasoningSpy).toHaveBeenCalledOnce();
+        expect(Object.prototype.hasOwnProperty.call(reasoningSpy.mock.calls[0][0], 'canonicalDashaAnalysis')).toBe(true);
         expect(reasoningSpy.mock.calls[0][0].canonicalDashaAnalysis).toBe(c9);
+        expect(c11Spy).toHaveBeenCalledTimes(2);
+        for (const [input] of c11Spy.mock.calls) expect(input.dasha).toBe(c9);
         expect(reasoningSpy.mock.calls[0][0].dashaTimings).toBeUndefined();
         expect(resolverSpy).toHaveBeenCalledOnce();
         expect(reasoningSpy.mock.results[0].value.canonicalDashaHierarchy).toBe(c9?.hierarchy);
@@ -2358,6 +2358,7 @@ describe('CareerDomainInterpreterV2', () => {
         expect(projection?.concurrentChallenge).toEqual(c9?.hierarchy?.concurrentChallenge);
         expect(projection?.diagnosticCodes).toEqual(c9?.hierarchy?.diagnosticCodes);
       } finally {
+        c11Spy.mockRestore();
         reasoningSpy.mockRestore();
         resolverSpy.mockRestore();
       }

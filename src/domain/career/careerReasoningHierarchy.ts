@@ -50,9 +50,9 @@ import {
 } from './careerManifestations';
 
 /**
- * CW-01 timing confidence requires resolved planet context, at least one natal-linked root,
- * and a resolved effect.
- * FULL assessments receive 1; PARTIAL assessments receive 0.5.
+ * Historical CW-01 compatibility calculation, retained for old direct callers only.
+ * @deprecated Not authoritative; never used to project canonical C9, qualify
+ * evidence, rank outcomes, resolve effects or determine the C11 conclusion.
  */
 export function deriveDashaTimingConfidence(
   conditionAssessment: 'FULL' | 'PARTIAL' | 'UNAVAILABLE' | undefined,
@@ -183,12 +183,12 @@ export function deriveCareerReasoningManifestations(
 
 /**
  * CW-01E: project, never resolve, the authoritative C9 hierarchy.
- * The numeric confidence remains a historical compatibility field only.
+ * Canonical C9 has no numeric timing confidence contract; omit the optional
+ * legacy confidence field rather than deriving or defaulting a value.
  * The supplied canonical evidence is not reinterpreted or given another vote.
  */
 export function projectCareerDashaTimingHierarchy(
-  analysis: CareerDashaCanonicalAnalysis | undefined,
-  natalEvidence: readonly Pick<WeightedReasoningEvidence, 'identityKey'>[] = []
+  analysis: CareerDashaCanonicalAnalysis | undefined
 ): TimingHierarchyResult {
   const hierarchy = analysis?.hierarchy;
   if (!analysis || !hierarchy) {
@@ -208,14 +208,7 @@ export function projectCareerDashaTimingHierarchy(
     return Object.freeze({
       level: period.level,
       effect: period.effect,
-      evidenceIds: Object.freeze(period.evidence.map(item => item.id)),
-      confidence: deriveDashaTimingConfidence(
-        analysis[key].conditionAssessment,
-        hierarchy.diagnosticTrace?.levels.find(item => item.level === period.level)?.contextResolved === true,
-        analysis.evidence.filter(item => item.level === period.level),
-        natalEvidence,
-        analysis[key].effect
-      )
+      evidenceIds: Object.freeze(period.evidence.map(item => item.id))
     });
   };
   return Object.freeze({
@@ -232,6 +225,14 @@ export function projectCareerDashaTimingHierarchy(
   });
 }
 
+/**
+ * E-01 temporal handoff presence contract (own property, not truthiness):
+ * - Omitted canonicalDashaAnalysis: retained legacy direct-call resolver only.
+ * - Present with valid C9 analysis: project the original hierarchy, never resolve.
+ * - Present with undefined (or missing hierarchy): canonical unavailable; never
+ *   fall back to effect-only timings, even when legacy compatibility is enabled.
+ * Production interpretCareerV2 always supplies the property.
+ */
 export function evaluateCareerReasoningHierarchy(params: {
   readonly evidence: readonly DomainEvidence[];
   readonly d10Confirmation?: VargaConfirmation;
@@ -242,7 +243,6 @@ export function evaluateCareerReasoningHierarchy(params: {
   };
   /** Own-property presence selects canonical mode even if no hierarchy is available. */
   readonly canonicalDashaAnalysis?: CareerDashaCanonicalAnalysis;
-  readonly canonicalNatalEvidence?: readonly Pick<WeightedReasoningEvidence, 'identityKey'>[];
   /** Legacy direct callers only; never consulted when canonical input is supplied. */
   readonly useLegacyDashaCompatibility?: boolean;
   readonly transitEvidence?: readonly DomainEvidence[];
@@ -308,7 +308,7 @@ export function evaluateCareerReasoningHierarchy(params: {
 
   const canonicalSupplied = Object.prototype.hasOwnProperty.call(params, 'canonicalDashaAnalysis');
   const timingHierarchy = canonicalSupplied
-    ? projectCareerDashaTimingHierarchy(params.canonicalDashaAnalysis, params.canonicalNatalEvidence)
+    ? projectCareerDashaTimingHierarchy(params.canonicalDashaAnalysis)
     : useLegacyDashaCompatibility
       ? resolveDashaHierarchy(mdTiming, adTiming, pdTiming, undefined, {
           compatibilityBaseline: true

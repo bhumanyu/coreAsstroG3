@@ -710,7 +710,6 @@ export function interpretCareerV2(
     evidence,
     d10Confirmation: vargaConfirmation,
     canonicalDashaAnalysis,
-    canonicalNatalEvidence: canonicalNatalAnalysis.evidence,
     useLegacyDashaCompatibility: false,
     transitEvidence,
     rawConflicts: conflicts
