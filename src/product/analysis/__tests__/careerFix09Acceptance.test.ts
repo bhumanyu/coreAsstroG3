@@ -1,4 +1,5 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import * as CareerDashaIntegration from '../../../domain/career/careerDasha/careerDashaIntegration';
 import { createInstance } from 'i18next';
 import { resources } from '../../../i18n/resources';
 import { createGoldenAcceptanceProductionPipeline, type GoldenAcceptanceProductionResult } from '../../../acceptance/goldenAcceptanceProductionHarness';
@@ -93,4 +94,50 @@ describe.each(['STANDARD', 'MISSING_EVIDENCE'] as const)('FIX-09H production acc
         .toEqual(analysis.career.evidence.map(row => ({ id: row.id, source: row.source, ruleId: row.ruleId })));
     }
   });
+});
+
+
+it('CW-01D review: a real compatibility-source warning cannot change C11, narrative or user-facing Dasha conclusions', () => {
+  const run = () => createGoldenAcceptanceProductionPipeline('CAREER', 'STANDARD').run() as GoldenAcceptanceProductionResult;
+  const canonical = run();
+  const original = CareerDashaIntegration.buildCareerDashaAnalysis;
+  const spy = vi.spyOn(CareerDashaIntegration, 'buildCareerDashaAnalysis').mockImplementation(input => {
+    const { temporalSource, ...rest } = input;
+    if (temporalSource?.kind !== 'CANONICAL') throw new Error('Expected canonical production input');
+    // Same source report and evidence, only the compatibility handoff differs.
+    return original({ ...rest, dashaInterpretation: temporalSource.state.dashaInterpretation });
+  });
+  try {
+    const compatibility = run();
+    const before = canonical.career.conclusionData as CareerConclusionData;
+    const after = compatibility.career.conclusionData as CareerConclusionData;
+    const warning = 'C9_TEMPORAL_LEGACY_FALLBACK';
+    expect(after.internalArtifacts?.canonicalDashaAnalysis?.diagnosticCodes).toContain(warning);
+    expect(before.internalArtifacts?.canonicalDashaAnalysis?.diagnosticCodes).not.toContain(warning);
+    expect(after.canonicalCareerFinalSynthesis).toEqual(before.canonicalCareerFinalSynthesis);
+    expect(after.careerNarrativeProjection).toEqual(before.careerNarrativeProjection);
+    expect(after.careerDashaSynthesis?.combined?.combinedEffect).toEqual(before.careerDashaSynthesis?.combined?.combinedEffect);
+    expect(compatibility.career.conclusion).toEqual(canonical.career.conclusion);
+    for (const language of ['en', 'hi'] as const) {
+      const copy = resolveUserFacingCopy(language);
+      const expected = selectCareerViewModel(canonical.productAnalysis, copy);
+      const actual = selectCareerViewModel(compatibility.productAnalysis, copy);
+      const stripWarning = (period: typeof actual.dasha.md) => period && ({
+        ...period, diagnostics: period.diagnostics?.filter(code => code !== warning)
+      });
+      const stripDashaWarning = (dasha: typeof actual.dasha) => ({
+        ...dasha, md: stripWarning(dasha.md), ad: stripWarning(dasha.ad), pd: stripWarning(dasha.pd),
+        periods: dasha.periods.map(period => stripWarning(period))
+      });
+      expect(actual.dasha.periods).toHaveLength(3);
+      expect(actual.dasha.periods.every(period => period.diagnostics?.includes(warning))).toBe(true);
+      expect(expected.dasha.periods.every(period => !period.diagnostics?.includes(warning))).toBe(true);
+      expect(stripDashaWarning(actual.dasha)).toEqual(stripDashaWarning(expected.dasha));
+      expect(actual.narrativeProjection).toEqual(expected.narrativeProjection);
+      expect(selectCareerInsightsViewModel(compatibility.productAnalysis, actual, { language }).narrativeProjection)
+        .toEqual(selectCareerInsightsViewModel(canonical.productAnalysis, expected, { language }).narrativeProjection);
+    }
+  } finally {
+    spy.mockRestore();
+  }
 });

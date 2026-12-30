@@ -5276,6 +5276,26 @@ describe('CW-01D A-T01 temporal source boundary', () => {
     expect(implicit.md.assessment.diagnostics).toContain('C9_TEMPORAL_LEGACY_FALLBACK');
   });
 
+  it('CW-01D review: spreading preserves omission but reconstructing an undefined property fails closed', () => {
+    const base = makeInput();
+    const hasSource = (input: object) => Object.prototype.hasOwnProperty.call(input, 'temporalSource');
+    const spread = { ...base };
+    const reconstructed = { ...base, temporalSource: base.temporalSource };
+    expect(hasSource(base)).toBe(false);
+    expect(hasSource(spread)).toBe(false);
+    expect(hasSource(reconstructed)).toBe(true);
+    expect(buildCareerDashaAnalysis(spread)).toEqual(buildCareerDashaAnalysis(base));
+    const invalid = buildCareerDashaAnalysis(reconstructed);
+    expect(invalid.resolutionStatus).toBe('UNAVAILABLE');
+    expect(invalid.diagnosticCodes).toContain('C9_TEMPORAL_INVALID');
+    expect(invalid.diagnosticCodes).not.toContain('C9_TEMPORAL_LEGACY_FALLBACK');
+    expect(invalid.evidence).toEqual([]);
+
+    const canonical = { ...base, temporalSource: makeCanonicalSource(undefined) };
+    expect(hasSource({ ...canonical })).toBe(true);
+    expect(buildCareerDashaAnalysis({ ...canonical }).diagnosticCodes).toContain('C9_TEMPORAL_UNAVAILABLE');
+  });
+
   it('does not substitute a valid embedded report for supplied canonical unavailability', () => {
     const result = buildCareerDashaAnalysis({
       ...makeInput(), temporalSource: makeCanonicalSource(undefined)
@@ -5341,6 +5361,91 @@ describe('CW-01D A-T02 original active chain validation', () => {
     }
     expect(result.diagnosticCodes).not.toContain('C9_TEMPORAL_LEGACY_FALLBACK');
     expect(result.evidence.map(item => item.level)).toEqual(expect.arrayContaining(['MD', 'AD', 'PD']));
+  });
+
+  // Encode the wrong level using the same original planet and dates, and
+  // reproduce that record in both active projection and producer timeline.
+  it.each([
+    ['MD', 'ANTARDASHA'], ['MD', 'PRATYANTARDASHA'],
+    ['AD', 'MAHADASHA'], ['AD', 'PRATYANTARDASHA'],
+    ['PD', 'MAHADASHA'], ['PD', 'ANTARDASHA']
+  ] as const)('CW-01D review: rejects tree %s / encoded %s disagreement', (level, encoded) => {
+    const report = reportFixture();
+    const current = report.current!;
+    const wrongId = (node: DashaPratyantardashaInterpretation) =>
+      buildDashaPeriodId(encoded, node.planet, node.start, node.end);
+    const pd = { ...current.pratyantardasha,
+      ...(level === 'PD' ? { periodId: wrongId(current.pratyantardasha) } : {}) };
+    const ad = { ...current.antardasha,
+      ...(level === 'AD' ? { periodId: wrongId(current.antardasha) } : {}),
+      pratyantardashas: [pd] };
+    const md = { ...current.mahadasha,
+      ...(level === 'MD' ? { periodId: wrongId(current.mahadasha) } : {}),
+      antardashas: [ad] };
+    const result = evaluate({ ...report, mahadashas: [md],
+      current: { ...current, mahadasha: md, antardasha: ad, pratyantardasha: pd } });
+    const period = result[level.toLowerCase() as 'md' | 'ad' | 'pd'];
+    expect(period.assessment.diagnostics).toContain('C9_TEMPORAL_PERIOD_IDENTITY_INVALID');
+    expect(period.assessment.completeness).toBe('UNAVAILABLE');
+    expect(period.planet).toBeUndefined();
+    expect(result.evidence.some(row => row.level === level)).toBe(false);
+  });
+
+  it('CW-01D review: accepts unambiguous tree positions without encoded IDs, never inventing IDs', () => {
+    const report = makeLegacyDashaReport(reportFixture());
+    const result = evaluate(report);
+    for (const [period, node] of [[result.md, report.current!.mahadasha],
+      [result.ad, report.current!.antardasha], [result.pd, report.current!.pratyantardasha]] as const) {
+      expect(period.planet).toBe(node.planet);
+      expect(period.start).toBe(node.start);
+      expect(period.end).toBe(node.end);
+      expect(period.periodId).toBeUndefined();
+      expect(period.assessment.diagnostics).not.toContain('C9_TEMPORAL_PERIOD_IDENTITY_INVALID');
+    }
+  });
+
+  it('CW-01D review: accepts correctly encoded active slots without a timeline only in compatibility mode', () => {
+    const report = reportFixture();
+    const current = report.current!;
+    // The typed current slots remain; the producer tree and nested positions
+    // are absent. Do not promote an unverified legacy report into canonical scope.
+    const { mahadashas: _tree, ...withoutTree } = report;
+    const { antardashas: _children, ...md } = current.mahadasha;
+    const { pratyantardashas: _grandchildren, ...ad } = current.antardasha;
+    const legacy = { ...withoutTree, current: { ...current, mahadasha: md, antardasha: ad } } as unknown as Report;
+    const result = buildCareerDashaAnalysis({ ...makeInput(), dashaInterpretation: legacy });
+    for (const [period, node] of [[result.md, md], [result.ad, ad], [result.pd, current.pratyantardasha]] as const) {
+      expect(period.planet).toBe(node.planet);
+      expect(period.start).toBe(node.start);
+      expect(period.end).toBe(node.end);
+      expect(period.assessment.diagnostics).not.toContain('C9_TEMPORAL_PERIOD_IDENTITY_INVALID');
+      expect(period.periodId).toBeUndefined();
+    }
+    expect(evaluate(legacy).resolutionStatus).toBe('UNAVAILABLE');
+  });
+
+  it('CW-01D review: the legacy fallback diagnostic changes only diagnostic collections', () => {
+    const report = reportFixture();
+    const canonical = evaluate(report);
+    const legacy = buildCareerDashaAnalysis({ ...makeInput(), dashaInterpretation: report });
+    const warning = 'C9_TEMPORAL_LEGACY_FALLBACK';
+    expect(legacy.diagnosticCodes).toContain(warning);
+    expect(canonical.diagnosticCodes).not.toContain(warning);
+    const stripDiagnostic = (period: typeof legacy.md) => {
+      const { diagnostics: _diagnostics, assessment, ...fields } = period;
+      const { diagnostics: _assessmentDiagnostics, ...assessmentFields } = assessment;
+      return { ...fields, assessment: assessmentFields };
+    };
+    for (const key of ['md', 'ad', 'pd'] as const) {
+      expect(legacy[key].diagnostics).toContain(warning);
+      expect(legacy[key].assessment.diagnostics).toContain(warning);
+      expect(legacy[key].assessment.diagnostics.filter(code => code !== warning)).toEqual(canonical[key].assessment.diagnostics);
+      expect(stripDiagnostic(legacy[key])).toEqual(stripDiagnostic(canonical[key]));
+    }
+    const { diagnosticCodes: _legacyCodes, md: _lmd, ad: _lad, pd: _lpd, ...legacyResult } = legacy;
+    const { diagnosticCodes: _canonicalCodes, md: _cmd, ad: _cad, pd: _cpd, ...canonicalResult } = canonical;
+    expect(legacy.diagnosticCodes?.filter(code => code !== warning)).toEqual(canonical.diagnosticCodes ?? []);
+    expect(legacyResult).toEqual(canonicalResult);
   });
 
   it('rejects a PD outside its parent interval while preserving MD and AD verbatim', () => {

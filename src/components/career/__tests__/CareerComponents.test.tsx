@@ -553,6 +553,27 @@ describe('Career Section Components Suite (P-UI-04)', () => {
       expect(screen.getByText(/Asia\/Kolkata/)).toBeInTheDocument();
     });
 
+    it('CW-01D review: legacy source warning does not render as an adverse Dasha finding', () => {
+      const dasha: CareerDashaViewModel = {
+        status: 'AVAILABLE',
+        periods: [{
+          level: 'MD', planet: 'Jupiter', role: 'PRIMARY', direction: 'SUPPORT',
+          effect: 'ACTIVATES', evidenceIds: [], evidence: [],
+          statement: 'The existing indication is activated.'
+        }]
+      };
+      const { container, rerender } = render(<CareerDashaSection dasha={dasha} />);
+      const canonicalMarkup = container.innerHTML;
+      rerender(<CareerDashaSection dasha={{
+        ...dasha, periods: dasha.periods.map(period => ({
+          ...period, diagnostics: ['C9_TEMPORAL_LEGACY_FALLBACK']
+        }))
+      }} />);
+      expect(container.innerHTML).toBe(canonicalMarkup);
+      expect(screen.getByText('The existing indication is activated.')).toBeInTheDocument();
+      expect(screen.queryByText('C9_TEMPORAL_LEGACY_FALLBACK')).not.toBeInTheDocument();
+    });
+
     it('renders separate MD, AD, PD period cards with planets and roles', () => {
       const dasha: CareerDashaViewModel = {
         status: 'AVAILABLE',
