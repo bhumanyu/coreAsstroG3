@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { beforeEach, expect, it } from 'vitest';
 import i18n from '../../../i18n/i18n';
 import type { DashaPeriodViewModel } from '../../../product/analysis/dashaViewModel';
@@ -16,7 +16,12 @@ it('renders missing dates safely and preserves independent role, direction and e
   expect(screen.getByText('Primary Driver')).toBeInTheDocument();
   expect(screen.getByText('Neutral')).toBeInTheDocument();
   expect(screen.getByText('Supplied statement')).toBeInTheDocument();
-  expect(screen.getByText('evidence-1')).toBeInTheDocument();
+  const evidence = screen.getByText('evidence-1');
+  expect(evidence.closest('details')).not.toHaveAttribute('open');
+  expect(screen.getByText('Evidence references (1)')).toBeInTheDocument();
+  expect(screen.getByText('Role:').closest('.sr-only')).toBeTruthy();
+  expect(screen.getByText('Direction:').closest('.sr-only')).toBeTruthy();
+  expect(screen.getByText('Effect:').closest('.sr-only')).toBeTruthy();
 });
 it('handles challenging direction and missing evidence without fabricating references', () => {
   render(<DashaPeriodCard period={{ ...period, direction: 'CHALLENGE', evidenceIds: undefined }} />);
@@ -37,4 +42,25 @@ it('rejects invalid calendar dates rather than displaying raw input', () => {
   expect(formatDashaDate('2026-02-30')).toBe('Not available');
   expect(formatDashaDate('bad')).toBe('Not available');
   expect(formatDashaDate('2026-04-01')).toBe('Apr 1, 2026');
+});
+
+it.each(['INTERNAL_UNKNOWN_EFFECT', '__proto__', 'unexpected effect'])('fails closed for unexpected effect %s', effect => {
+  render(<DashaPeriodCard period={{ ...period, start: '2026-01-01', end: '2026-02-01', effect }} />);
+  expect(screen.queryByText(effect)).toBeNull();
+  expect(screen.getByText('Not available')).toBeInTheDocument();
+});
+it('localizes compact evidence count and retains IDs in a disclosure', async () => {
+  const previous = i18n.resolvedLanguage;
+  try {
+    await i18n.changeLanguage('en');
+    const { rerender } = render(<DashaPeriodCard period={{ ...period, evidenceIds: ['id-a', 'id-b'] }} />);
+    const summary = screen.getByText('Evidence references (2)');
+    expect(summary.closest('details')).not.toHaveAttribute('open');
+    fireEvent.click(summary);
+    expect(summary.closest('details')).toHaveAttribute('open');
+    await i18n.changeLanguage('hi');
+    rerender(<DashaPeriodCard period={{ ...period, evidenceIds: ['id-a', 'id-b'] }} />);
+    expect(screen.getByText('साक्ष्य संदर्भ (2)')).toBeInTheDocument();
+    expect(screen.getByText('id-a').closest('details')).toBeTruthy();
+  } finally { await i18n.changeLanguage(previous || 'en'); }
 });

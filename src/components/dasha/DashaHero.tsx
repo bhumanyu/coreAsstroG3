@@ -5,6 +5,7 @@ import { getAvailabilityBadgeClass, formatDashaDate } from './dashaFormat';
 import { Clock, AlertTriangle, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAstrologyNames } from '../../i18n/useAstrologyNames';
+import { dashaWarningKey } from './dashaWarnings';
 import { enumLabel } from '../../i18n/enumLabels';
 
 export interface DashaHeroProps {
@@ -91,11 +92,13 @@ export const DashaHero: React.FC<DashaHeroProps> = ({ hero }) => {
           </div>
         </div>
 
-        {warnings.length > 0 && <ul className="list-disc pl-5 text-xs text-ca-text-muted space-y-1">{warnings.map((warning, index) => <li key={`${warning.code}-${index}`}>{warning.message}</li>)}</ul>}
-        {hero.summary && (
-          <p className="text-xs text-ca-text-muted leading-relaxed font-sans pt-1 border-t border-ca-border/60">
-            {hero.summary}
-          </p>
+        {warnings.length > 0 && <ul className="list-disc pl-5 text-xs text-ca-text-muted space-y-1">{warnings.map((warning, index) => <li key={`${warning.code}-${index}`}>{t(dashaWarningKey(warning))}</li>)}</ul>}
+        {(warnings.length > 0 || hero.summary) && (
+          <details className="text-xs text-ca-text-muted border-t border-ca-border/60 pt-2">
+            <summary className="cursor-pointer focus-visible:ring-2 focus-visible:ring-ca-primary">{t('warnings.technicalDetails')}</summary>
+            {warnings.length > 0 && <ul className="list-disc pl-5 mt-2 break-words">{warnings.map((warning, index) => <li key={`${warning.code}-${index}`}><code>{warning.code}</code>: {warning.message}</li>)}</ul>}
+            {hero.summary && <p className="mt-2">{hero.summary}</p>}
+          </details>
         )}
       </div>
     </div>

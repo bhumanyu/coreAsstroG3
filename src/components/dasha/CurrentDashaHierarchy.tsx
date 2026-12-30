@@ -29,6 +29,8 @@ export const CurrentDashaHierarchy: React.FC<CurrentDashaHierarchyProps> = ({
 
   return (
     <div
+      role="region"
+      aria-label={t('sections.hierarchy.title')}
       data-testid="current-dasha-hierarchy"
       className="bg-ca-surface/70 border border-ca-border rounded-2xl p-6 space-y-4"
     >
@@ -57,11 +59,11 @@ export const CurrentDashaHierarchy: React.FC<CurrentDashaHierarchyProps> = ({
 
       {/* Period Cards Grid */}
       {isAvailable && hierarchy.length > 0 ? (
-        <div className="space-y-3" data-testid="dasha-level-MD">
+        <div className="space-y-3" role="group" aria-label={formatDashaLevel('MD')} data-testid="dasha-level-MD">
           {renderLevel('MD')}
-          <div className="ml-2 sm:ml-5 pl-2 sm:pl-4 border-l-2 border-ca-border space-y-3" data-testid="dasha-level-AD">
+          <div className="ml-2 sm:ml-5 pl-2 sm:pl-4 border-l-2 border-ca-border space-y-3" role="group" aria-label={formatDashaLevel('AD')} data-testid="dasha-level-AD">
             {renderLevel('AD')}
-            <div className="ml-2 sm:ml-5 pl-2 sm:pl-4 border-l border-ca-border" data-testid="dasha-level-PD">
+            <div className="ml-2 sm:ml-5 pl-2 sm:pl-4 border-l border-ca-border" role="group" aria-label={formatDashaLevel('PD')} data-testid="dasha-level-PD">
               {renderLevel('PD')}
             </div>
           </div>
