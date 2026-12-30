@@ -36,8 +36,10 @@ const TEMPORAL_BADGE_CLASSES: Record<ProductTemporalRelation, string> = {
   UNKNOWN: 'bg-amber-950/60 border-amber-800/80 text-amber-300'
 };
 
-function formatDate(isoString: string, language: 'en' | 'hi'): string {
-  const date = new Date(isoString);
+export function formatPeriodDate(value: string | undefined, language: 'en' | 'hi'): string | undefined {
+  if (!value) return undefined;
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return undefined;
   return date.toLocaleDateString(getLocale(language), {
     year: 'numeric',
     month: 'short',
@@ -56,6 +58,7 @@ export const SelectedPeriodSection: React.FC<SelectedPeriodSectionProps> = ({
   const { t } = useTranslation('dasha');
   const { t: tEnum } = useTranslation('enums');
   const language: 'en' | 'hi' = i18n.language.startsWith('hi') ? 'hi' : 'en';
+  const formatDate = (value: string, locale: 'en' | 'hi') => formatPeriodDate(value, locale) ?? t('selectedPeriodReport.invalidDate');
   const mapDiagnosticToExplanation = (code: string) => enumLabel(tEnum, 'selectedPeriodDiagnostic', code);
   const [selectedMahadashaId, setSelectedMahadashaId] = useState<string>('');
   const [selectedAntardashaId, setSelectedAntardashaId] = useState<string>('');
@@ -224,7 +227,13 @@ export const SelectedPeriodSection: React.FC<SelectedPeriodSectionProps> = ({
               <span className="font-semibold">{selectedAntardasha.planet}</span> AD
             </div>
             <div className="text-xs text-ca-text-muted font-mono-code">
-              {formatDate(selectedAntardasha.start, language)} UTC - {formatDate(selectedAntardasha.end, language)} UTC
+              {t('selection.mahadashaLabel')}: {formatDate(selectedMahadasha.start, language)} UTC - {formatDate(selectedMahadasha.end, language)} UTC
+            </div>
+            <div className="text-xs text-ca-text-muted font-mono-code">
+              {t('selection.antardashaLabel')}: {formatDate(selectedAntardasha.start, language)} UTC - {formatDate(selectedAntardasha.end, language)} UTC
+            </div>
+            <div className="text-xs text-ca-text-muted">
+              {t(selectedMahadasha.valid && selectedAntardasha.valid ? 'selectedPeriodReport.validSelection' : 'selection.invalid')}
             </div>
             {(!selectedMahadasha.valid || !selectedAntardasha.valid) && (
               <div className="flex items-start gap-2 text-xs text-amber-400">
@@ -256,6 +265,7 @@ export const SelectedPeriodSection: React.FC<SelectedPeriodSectionProps> = ({
 
         {/* Submit Button */}
         <button
+          type="button"
           onClick={handleSubmit}
           disabled={!viewModel.canSubmit}
           aria-busy={isSubmitting}

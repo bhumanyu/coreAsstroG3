@@ -1,7 +1,7 @@
 import { SelectedPeriodAiExplanation } from '../SelectedPeriodAiExplanation';
 import React from 'react';
 import { beforeEach, describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import { render, screen, fireEvent, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import i18n from '../../../i18n/i18n';
 import {
@@ -51,6 +51,83 @@ const emptyWealthDimensions: ProductSelectedPeriodSynthesis['wealth']['dimension
 describe('Dasha Presentational Components (P-UI-07)', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('en');
+  });
+
+  it('formats selected-period preview dates in UTC in both languages and handles invalid input', async () => {
+    const previous = i18n.resolvedLanguage;
+    const options: ProductDashaPeriodOptions = { diagnostics: [], mahadashas: [{
+      id: 'md', planet: 'Jupiter', start: '2020-01-01T00:30:00+05:30', end: '2036-01-01', valid: true, diagnostics: [], temporalRelation: 'CURRENT',
+      antardashas: [{ id: 'ad', planet: 'Saturn', start: '2020-01-01T00:30:00+05:30', end: '2022-01-01', valid: true, diagnostics: [], temporalRelation: 'PAST' }]
+    }, { id: 'invalid', planet: 'Mars', start: 'bad', end: 'bad', valid: false, diagnostics: [], temporalRelation: 'UNKNOWN', antardashas: [] }] };
+    try {
+      await i18n.changeLanguage('en');
+      const onSelectionChange = vi.fn();
+      const { rerender } = render(<SelectedPeriodSection dashPeriodOptions={options} onSelect={vi.fn()} onSelectionChange={onSelectionChange} />);
+      expect(screen.getByRole('option', { name: /Mars.*Date unavailable/ })).toBeDisabled();
+      fireEvent.change(screen.getByLabelText(/Mahadasha \(Major Period\)/i), { target: { value: 'md' } });
+      fireEvent.change(screen.getByLabelText(/Antardasha \(Sub-period\)/i), { target: { value: 'ad' } });
+      expect(onSelectionChange).toHaveBeenCalledTimes(2);
+      expect(screen.getByText(/Mahadasha \(Major Period\):.*31 Dec 2019.*2036/)).toBeInTheDocument();
+      expect(screen.getByText(/Antardasha \(Sub-period\):.*31 Dec 2019.*2022/)).toBeInTheDocument();
+      expect(screen.queryByText(/Invalid Date/)).toBeNull();
+      await i18n.changeLanguage('hi');
+      rerender(<SelectedPeriodSection dashPeriodOptions={options} onSelect={vi.fn()} />);
+      expect(screen.getByRole('option', { name: /Mars.*तिथि उपलब्ध नहीं/ })).toBeDisabled();
+      expect(screen.getByText(/वैध अवधि चयन/)).toBeInTheDocument();
+    } finally { await i18n.changeLanguage(previous || 'en'); }
+  });
+
+  it('renders invalid report dates safely, and localizes controlled domain buttons', async () => {
+    const synthesis = makeSynthesis();
+    const invalid = { ...synthesis, period: { ...synthesis.period, interval: { start: 'bad', end: '2022-01-01' }, analysisAsOf: 'bad' } };
+    const onDomainToggle = vi.fn();
+    const previous = i18n.resolvedLanguage;
+    try {
+      const { rerender } = render(<SelectedPeriodReport synthesis={invalid} domainToggle="BOTH" onDomainToggle={onDomainToggle} />);
+      expect(screen.getAllByText(/Date unavailable/).length).toBeGreaterThanOrEqual(2);
+      expect(screen.queryByText(/Invalid Date/)).toBeNull();
+      expect(screen.getByRole('button', { name: 'Both' })).toHaveAttribute('aria-pressed', 'true');
+      fireEvent.click(screen.getByRole('button', { name: 'Career' }));
+      expect(onDomainToggle).toHaveBeenCalledWith('CAREER');
+      await i18n.changeLanguage('hi');
+      rerender(<SelectedPeriodReport synthesis={invalid} domainToggle="WEALTH" onDomainToggle={onDomainToggle} />);
+      expect(screen.getByRole('button', { name: 'दोनों' })).toHaveAttribute('aria-pressed', 'false');
+      expect(screen.getAllByText(/तिथि उपलब्ध नहीं/).length).toBeGreaterThanOrEqual(2);
+    } finally { await i18n.changeLanguage(previous || 'en'); }
+  });
+
+  it.each(['success', 'denied', 'missing'] as const)('handles clipboard %s access without throwing', async mode => {
+    const descriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+    const writeText = vi.fn().mockImplementation(() => mode === 'denied' ? Promise.reject(new Error('denied')) : Promise.resolve());
+    try {
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: mode === 'missing' ? undefined : { writeText } });
+      const synthesis = makeSynthesis();
+      render(<SelectedPeriodReport synthesis={synthesis} />);
+      const disclosure = screen.getByRole('button', { name: 'Technical evidence' });
+      expect(disclosure).toHaveAttribute('aria-expanded', 'false');
+      fireEvent.click(disclosure);
+      fireEvent.click(screen.getByRole('button', { name: 'Copy ID' }));
+      await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(mode === 'success' ? 'Period ID copied' : 'Clipboard unavailable'));
+      if (mode !== 'missing') expect(writeText).toHaveBeenCalledWith(synthesis.period.selectedPeriodId);
+    } finally {
+      if (descriptor) Object.defineProperty(navigator, 'clipboard', descriptor);
+      else Reflect.deleteProperty(navigator, 'clipboard');
+    }
+  });
+
+  it('keeps deterministic report available after AI failure and displays elapsed days', () => {
+    const synthesis = makeSynthesis({ aiExplanationStatus: 'ERROR', aiExplanation: {
+      kind: 'ERROR', requestId: 'failed', task: 'SELECTED_PERIOD_ANALYSIS', status: 'ERROR',
+      providerExecutionOutcome: 'ERROR', evidenceResolutionOutcome: 'NOT_AVAILABLE', unresolvedEvidenceCount: 0,
+      message: 'Internal failure', warnings: []
+    } });
+    render(<SelectedPeriodReport synthesis={synthesis} />);
+    expect(screen.getByText('Elapsed duration: 731 days')).toBeInTheDocument();
+    expect(screen.getByText('Selected Period Analysis')).toBeInTheDocument();
+    expect(screen.getByText(i18n.t('dasha:selectedPeriodAi.unavailableDescription'))).toBeInTheDocument();
+    expect(screen.queryByText('Internal failure')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Technical evidence' }));
+    expect(screen.getByText('Internal failure')).toBeInTheDocument();
   });
 
   function makeSynthesis(overrides: Partial<ProductSelectedPeriodSynthesis> = {}): ProductSelectedPeriodSynthesis {
@@ -901,7 +978,7 @@ describe('Dasha Presentational Components (P-UI-07)', () => {
 
       render(<SelectedPeriodReport synthesis={synthesis} />);
 
-      expect(screen.getByText('Local provider summary for this period.')).toBeInTheDocument();
+      expect(screen.getAllByText('Local provider summary for this period.')).toHaveLength(1);
       expect(screen.getByText('A plain-language supporting factor.')).toBeInTheDocument();
       expect(screen.getAllByText(/local-evidence-id/).length).toBeGreaterThan(0);
       expect(screen.queryByText('LOCAL_RULE_ID')).not.toBeInTheDocument();

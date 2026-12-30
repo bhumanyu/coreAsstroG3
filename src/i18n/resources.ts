@@ -454,6 +454,16 @@ export const resources = {
         challengingEvidence: 'Challenging Evidence ({{count}})'
       },
       selectedPeriodReport: {
+        interval: "Canonical interval",
+        duration: "Elapsed duration: {{days}} days",
+        invalidDate: "Date unavailable",
+        validSelection: "Valid period selection",
+        copied: "Period ID copied",
+        clipboardUnavailable: "Clipboard unavailable. Copy the period ID manually.",
+        domain: {"BOTH":"Both"},
+        matchBasis: "Match: {{basis}}",
+        match: {"UNAMBIGUOUS":"Unambiguous","AMBIGUOUS":"Ambiguous"},
+        resolution: {"RESOLVED":"Resolved","PARTIAL":"Partial","UNAVAILABLE":"Unavailable","NOT_ASSESSED":"Not assessed"},
         summary: 'Selected-period summary',
         analysisAsOf: 'Analysis as of',
         qualificationCanonical: 'Fully qualified using canonical mechanisms',
@@ -4604,6 +4614,16 @@ export const resources = {
         challengingEvidence: 'चुनौतीपूर्ण साक्ष्य ({{count}})'
       },
       selectedPeriodReport: {
+        interval: "प्रामाणिक अवधि",
+        duration: "अवधि की लंबाई: {{days}} दिन",
+        invalidDate: "तिथि उपलब्ध नहीं",
+        validSelection: "वैध अवधि चयन",
+        copied: "अवधि आईडी कॉपी हो गई",
+        clipboardUnavailable: "क्लिपबोर्ड उपलब्ध नहीं है। अवधि आईडी स्वयं कॉपी करें।",
+        domain: {"BOTH":"दोनों"},
+        matchBasis: "मिलान: {{basis}}",
+        match: {"UNAMBIGUOUS":"स्पष्ट","AMBIGUOUS":"अस्पष्ट"},
+        resolution: {"RESOLVED":"निर्धारित","PARTIAL":"आंशिक","UNAVAILABLE":"उपलब्ध नहीं","NOT_ASSESSED":"आकलन नहीं हुआ"},
         summary: 'चयनित अवधि का सारांश',
         analysisAsOf: 'विश्लेषण की तिथि',
         qualificationCanonical: 'प्रामाणिक तंत्रों द्वारा पूर्ण योग्यता',
