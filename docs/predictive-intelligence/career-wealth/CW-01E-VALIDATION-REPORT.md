@@ -16,7 +16,7 @@
 | `careerReasoningHierarchy::evaluateCareerReasoningHierarchy` | Resolve effect-only levels with or without compatibility flag. | Own-property canonical input chooses read-only `projectCareerDashaTimingHierarchy`; original hierarchy exposed by reference in reasoning result, old shape derived from it, no resolver invocation. Missing hierarchy gives explicit UNAVAILABLE/null and empty level evidence; does not borrow dashaTimings. Legacy direct-call resolver remains, guarded and not the interpreter path. |
 | `mapC11Manifestations` production calls | Used CW-01 derived manifestation modes (values already C11-owned). | Use existing CAREER_MANIFESTATION_RULES mode catalogue only, retain C11 values and evidence mapping; removal of CW-01 manifestation projection cannot alter the final list. |
 
-The legacy TimingHierarchyResult requires governingLevel MD even when unavailable; this is a compatibility shape, not an asserted resolved governing period. The existing legacy per-level confidence derivation is retained in the compatibility projection only to preserve baseline trace assertions; no new numeric scores or canonical use. Compatibility evidence IDs now reference the existing C9 hierarchy's activation evidence IDs (not new IDs or replacements for domain evidence occurrence IDs). No C9 producer, DR-08 matrix, C11 evaluator, Wealth, or activation-methodology edit.
+The legacy TimingHierarchyResult requires governingLevel MD even when unavailable; this is a compatibility shape, not an asserted resolved governing period. The initial candidate retained the existing legacy per-level confidence derivation; that decision is superseded by the review-hardening record below. Canonical projections now omit numeric confidence. Compatibility evidence IDs now reference the existing C9 hierarchy's activation evidence IDs (not new IDs or replacements for domain evidence occurrence IDs). No C9 producer, DR-08 matrix, C11 evaluator, Wealth, or activation-methodology edit.
 
 ## E-02 pre-migration inventory (A5)
 
@@ -51,3 +51,25 @@ npm.cmd run lint
 ```
 
 Test counts/skips/failures: NOT RUN (candidate). No golden snapshot updates. E-07 nine-stage acceptance still pending, no CI/browser/server release assertion. DR-05/DR-06 pending; DR-08 unchanged. FIX-11 targeted owner acceptance and Gate-0 release disposition not inferred from local checks. Report-only successor identified by PR description.
+
+## E-01 review hardening (PR #229)
+
+Reviewed branch head `5845f878563fd055da9bd492602dfd20585d5824`; review implementation/test candidate `09a64383334c3b2026ad5657c253797e65dc4912` (local mirror `9c7471cb1edf3c96d352b71d2a5679cd2b22797f`; published changed blobs verified). Same main base `7e8efa4b9ffb8914ad76b7c187691febd8cdbae0`. Report-only successor identified in PR description.
+
+| Finding | Root cause / audit | Resolution and regression |
+|---|---|---|
+| 1 — Derived numeric confidence | Search for `TimingHierarchyResult`, `DirectionalTimingResult`, `timingHierarchy`, `cw01DashaTimingHierarchy`, per-level confidence accesses and `deriveDashaTimingConfidence` in src and server. Actual Career reads: `careerReasoningHierarchy.ts` uses finalEffect; `reasoningConflictResolver.ts::resolveGradedCurrentPressure` reads finalEffect, dominantLevel and md.effect only; `CareerDomainInterpreterV2.ts` stores old shape in internalArtifacts; `careerTypes.ts` only declares it. Generic `dashaHierarchy.ts::toDirectionalResult` copies caller-provided confidence and no rule reads it. Shared Wealth consumers use effects/dominance; untouched. Explicit Career per-level confidence readers were C-17 and C-34 tests only. No effect, completeness, ranking or conclusion reader found. | Omit confidence own property for MD/AD/PD on canonical projection; remove canonicalNatalEvidence argument and derivation call. Retain exported historical helper as deprecated compatibility API (only historical helper tests exercise it; no production call). Legacy direct-call supplied confidence still passes through, not calculated from C9. C-17 perturbs condition/context/root availability and missing siblings and asserts all three omit numeric confidence. C-34 preserves actual linked/unlinked natal root assertions and C11 evidence integrity, now asserts omission for both. Direct canonical test changes legacy confidence inputs and compares entire reasoning result unchanged. No golden snapshot updates. |
+| 2 — Presence contract implicit | Canonical branch selected by own-property test, not truthiness; explicit undefined is a different source state from omission. | JSDoc documents three cases. Omitted: existing legacy direct call only, one resolver call with compatibility option and historical confidence passthrough. Present valid: reference-identical original hierarchy, no resolver call, equal per-level effects/IDs and no numeric confidence. Present undefined: no resolver call, null finalEffect, UNAVAILABLE, no period evidence, even with usable legacy timings. All three use resolver spies. Canonical input with missing hierarchy remains unavailable. |
+| 3 — Consumer inventory guard | Existing guard proved resolver count and options but not the identity of both actual C11 handoffs. | AST guard inventories one C9 producer const binding, one reasoning caller, one canonical projection call and precisely two C11 invocations. Both frozen C11 inputs use direct dasha identifier from the same const, with no spreads; reasoning uses shorthand of that same binding. No production call to historical confidence helper. Runtime interpreter spy retains exactly-one resolveDashaHierarchy assertion, checks both C11 call inputs and reasoning input reference-equal to canonical analysis held in internalArtifacts. No E-02–06 consumers added to this test scope. |
+
+Verification per owner manual-execution instruction: **NOT RUN by assistant** (targeted, hierarchy/interpreter/reasoning, golden C-34, FIX-01 baseline, lint, full root test and build). Suggested commands from branch root:
+
+```powershell
+npx.cmd vitest run src/domain/career/careerReasoningHierarchy.test.ts src/domain/career/CareerDomainInterpreterV2.test.ts src/domain/reasoning/dashaHierarchy.test.ts src/domain/career/__tests__/golden/careerBoundaryAcceptance.test.ts src/product/analysis/__tests__/careerFix01Baseline.test.ts
+npm.cmd run lint
+npm.cmd test
+npm.cmd run build
+git diff --check
+```
+
+Engineering status: authored and published for review, owner acceptance pending; no new test results/counts claimed. E-02–E-06 production files untouched; no change to approved hierarchy rows, Wealth, confidence policy, C9 producer or C11 authority. DR-05/DR-06 pending, release not certified. A5 intervention remains next gated stage.
