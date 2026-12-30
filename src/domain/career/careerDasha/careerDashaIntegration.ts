@@ -9,7 +9,7 @@ import type {
   CareerNatalAnalysis
 } from '../careerNatalAnalysis';
 
-import { resolveC5SourceOccurrences, resolveC6SourceOccurrences, resolveExplicitNatalRoots } from './careerDashaEvidenceProvenance';
+import { resolveC5SourceOccurrences, resolveC6SourceOccurrences, resolveExplicitNatalRoots, recordedCareerOccurrence } from './careerDashaEvidenceProvenance';
 
 import type {
   CareerExpressionAnalysis,
@@ -992,6 +992,16 @@ function buildPlanetContextsFromMechanismAware(
     // Sort related houses numerically
     const sortedRelatedHouses = Array.from(relatedHouses).sort((a, b) => a - b);
 
+    // A caller-declared string is not proof of a mechanism occurrence or rule.
+    const matchingMechanisms = mechanismCandidates?.filter(item => item.candidateId === mechanismAwareInput.mechanismId) ?? [];
+    const mechanism = matchingMechanisms.length === 1 ? matchingMechanisms[0] : undefined;
+    const mechanismSourceEvidenceIds = mechanismAwareInput.sourceEvidenceIds.filter(id =>
+      recordedCareerOccurrence(id) && mechanism?.evidence.filter(row => row.evidenceId === id).length === 1 &&
+      mechanism.evidence.some(row => row.evidenceId === id && row.participantIds.some(participant => {
+        try { return extractPlanetFromParticipantId(participant) === planet; } catch { return false; }
+      })));
+    // Mechanism evidence has no ruleId field; validated C8 mapping rules are
+    // projected by buildActivationEvidence, never the opaque caller list.
     const planetContext: CareerDashaPlanetContext = Object.freeze({
       planet,
       relevance: planetRelevance,
@@ -1023,8 +1033,8 @@ function buildPlanetContextsFromMechanismAware(
         : {}),
       relevanceEvidenceIds: resolveC5SourceOccurrences(horoscope, natal, planet, relevance),
       conditionEvidenceIds: resolveC6SourceOccurrences(natal, planet, condition),
-      mechanismSourceEvidenceIds: Object.freeze([...mechanismAwareInput.sourceEvidenceIds]),
-      mechanismRuleIds: Object.freeze([...mechanismAwareInput.ruleIds])
+      mechanismSourceEvidenceIds: Object.freeze([...new Set(mechanismSourceEvidenceIds)].sort()),
+      mechanismRuleIds: Object.freeze([])
     });
 
     planetContexts.push(planetContext);
@@ -1490,8 +1500,10 @@ export function buildCanonicalEvidence(
     // Resolve natal root evidence IDs
     const roots = resolveExplicitNatalRoots(hierarchy, natal, level, activation);
     const natalRootIds = roots.ids;
+    const generatedIds = new Set([id, identityKey, ...activation.evidence.map(item => item.id)]);
+    const isUpstream = (value: string) => recordedCareerOccurrence(value) && !generatedIds.has(value);
     const ruleIds = Object.freeze(
-      Array.from(new Set(activation.evidence.flatMap(e => e.activationRuleIds)))
+      Array.from(new Set(activation.evidence.flatMap(e => e.activationRuleIds).filter(isUpstream)))
         .sort((a, b) => a.localeCompare(b))
     );
 
@@ -1510,23 +1522,23 @@ export function buildCanonicalEvidence(
     // Keep source occurrence IDs separate from the C9 row identity.
     const sourceIdsByCategory = Object.freeze({
       relevance: Object.freeze(Array.from(new Set(
-        activation.evidence.flatMap(item => item.relevanceEvidenceIds)
+        activation.evidence.flatMap(item => item.relevanceEvidenceIds).filter(isUpstream)
       )).sort()),
       condition: Object.freeze(Array.from(new Set(
-        activation.evidence.flatMap(item => item.conditionEvidenceIds)
+        activation.evidence.flatMap(item => item.conditionEvidenceIds).filter(isUpstream)
       )).sort()),
       expression: Object.freeze(Array.from(new Set(
-        activation.evidence.flatMap(item => item.expressionEvidenceIds)
+        activation.evidence.flatMap(item => item.expressionEvidenceIds).filter(isUpstream)
       )).sort()),
       mechanism: Object.freeze(Array.from(new Set(
-        activation.evidence.flatMap(item => item.mechanismSourceEvidenceIds ?? [])
+        activation.evidence.flatMap(item => item.mechanismSourceEvidenceIds ?? []).filter(isUpstream)
       )).sort())
     });
     const sourceIdsByRole = new Map<CareerDashaEvidenceRole, Set<string>>();
     for (const item of activation.evidence) {
       if (item.sourceIds.length === 0) continue;
       const ids = sourceIdsByRole.get(item.role) ?? new Set<string>();
-      for (const sourceId of item.sourceIds) ids.add(sourceId);
+      for (const sourceId of item.sourceIds) if (isUpstream(sourceId)) ids.add(sourceId);
       sourceIdsByRole.set(item.role, ids);
     }
     const sourceIdsByEvidenceRole: Partial<

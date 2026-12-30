@@ -13,6 +13,8 @@ import type {
   CareerDashaEvidenceBasis,
   CareerDashaActivationDiagnosticCode
 } from './careerDashaActivationTypes';
+import { recordedCareerOccurrence } from './careerDashaEvidenceProvenance';
+import { CAREER_EXPRESSION_RULES } from '../careerExpression/careerExpressionRules';
 import type { CareerPlanetaryConditionAssessment } from '../careerPlanetaryCondition';
 
 import {
@@ -383,18 +385,18 @@ function extractUpstreamEvidenceIds(
 ): UpstreamEvidenceIds {
   return Object.freeze({
     relevanceEvidenceIds: Object.freeze([
-      ...new Set(planetContext.relevanceEvidenceIds ?? [])
+      ...new Set((planetContext.relevanceEvidenceIds ?? []).filter(recordedCareerOccurrence))
     ].sort()),
     conditionEvidenceIds: Object.freeze([
-      ...new Set(planetContext.conditionEvidenceIds ?? [])
+      ...new Set((planetContext.conditionEvidenceIds ?? []).filter(recordedCareerOccurrence))
     ].sort()),
     expressionEvidenceIds: Object.freeze(
       Array.from(new Set(
-        planetContext.expressions.flatMap(expr => expr.evidence.map(e => e.id))
+        planetContext.expressions.flatMap(expr => expr.evidence.filter(e => e.planets.includes(planetContext.planet) && recordedCareerOccurrence(e.id)).map(e => e.id))
       )).sort()
     ),
     mechanismSourceEvidenceIds: Object.freeze([
-      ...new Set(planetContext.mechanismSourceEvidenceIds ?? [])
+      ...new Set((planetContext.mechanismSourceEvidenceIds ?? []).filter(recordedCareerOccurrence))
     ].sort())
   });
 }
@@ -428,7 +430,7 @@ function buildActivationEvidence(
   const mechanismSourceEvidenceIds = upstreamEvidenceIds.mechanismSourceEvidenceIds;
   const sortedExpressionEvidenceIds = upstreamEvidenceIds.expressionEvidenceIds;
   const mechanismRuleIds = Object.freeze([
-    ...new Set(planetContext.mechanismRuleIds ?? [])
+    ...new Set((planetContext.mechanismRuleIds ?? []).filter(recordedCareerOccurrence))
   ].sort());
 
   // Related planet IDs from planet context (relatedPlanets as string representations)
@@ -471,7 +473,7 @@ function buildActivationEvidence(
       relevanceEvidenceIds,
       conditionEvidenceIds,
       expressionEvidenceIds: Object.freeze([]),
-      activationRuleIds: Object.freeze([structuralKey]),
+      activationRuleIds: Object.freeze([]),
       sourceIds: Object.freeze([])
     }));
     seenKeys.add(structuralKey);
@@ -489,7 +491,7 @@ function buildActivationEvidence(
       relevanceEvidenceIds,
       conditionEvidenceIds,
       expressionEvidenceIds: Object.freeze([]),
-      activationRuleIds: Object.freeze([relevanceKey]),
+      activationRuleIds: Object.freeze([]),
       sourceIds: relevanceEvidenceIds
     }));
     seenKeys.add(relevanceKey);
@@ -518,7 +520,7 @@ function buildActivationEvidence(
       relevanceEvidenceIds,
       conditionEvidenceIds,
       expressionEvidenceIds: Object.freeze([]),
-      activationRuleIds: Object.freeze([conditionKey]),
+      activationRuleIds: Object.freeze([]),
       sourceIds: conditionEvidenceIds
     }));
     seenKeys.add(conditionKey);
@@ -529,9 +531,20 @@ function buildActivationEvidence(
     if (!seenKeys.has(exprKey)) {
       // Extract real C8 evidence IDs for this expression
       const exprEvidenceIds = Object.freeze(
-        expression.evidence.map(e => e.id).sort()
+        Array.from(new Set(expression.evidence.filter(e => e.planets.includes(planetContext.planet) && recordedCareerOccurrence(e.id)).map(e => e.id))).sort()
       );
 
+      const provenance = expression.sourceMechanismProvenance;
+      const expressionRules = Object.freeze([...new Set((provenance?.evidence ?? []).flatMap(item => {
+        if (!exprEvidenceIds.includes(item.evidenceId) ||
+            provenance?.candidateId !== expression.expressionId ||
+            provenance.evidence.filter(row => row.evidenceId === item.evidenceId).length !== 1) return [];
+        const mechanism = provenance.mechanisms.filter(row => row.candidateId === item.sourceMechanismId);
+        if (mechanism.length !== 1 || !mechanism[0].mechanismType) return [];
+        return CAREER_EXPRESSION_RULES.some(rule => rule.ruleId === item.ruleId &&
+          rule.mechanismTypes.some(type => type === mechanism[0].mechanismType))
+          ? [item.ruleId] : [];
+      }))].sort());
       evidence.push(Object.freeze({
         id: exprKey,
         role: 'EXPRESSION',
@@ -543,7 +556,7 @@ function buildActivationEvidence(
         relevanceEvidenceIds,
         conditionEvidenceIds,
         expressionEvidenceIds: exprEvidenceIds,
-        activationRuleIds: Object.freeze([exprKey]),
+        activationRuleIds: expressionRules,
         sourceIds: exprEvidenceIds
       }));
       seenKeys.add(exprKey);
@@ -561,7 +574,7 @@ function buildActivationEvidence(
       relevanceEvidenceIds,
       conditionEvidenceIds,
       expressionEvidenceIds: Object.freeze([]),
-      activationRuleIds: Object.freeze([timingKey]),
+      activationRuleIds: Object.freeze([]),
       sourceIds: Object.freeze([])
     }));
     seenKeys.add(timingKey);
@@ -584,7 +597,7 @@ function buildActivationEvidence(
       ...(mechanismSourceEvidenceIds.length > 0
         ? { mechanismSourceEvidenceIds }
         : {}),
-      activationRuleIds: Object.freeze([...new Set([activationKey, ...mechanismRuleIds])]),
+      activationRuleIds: mechanismRuleIds,
       sourceIds: Object.freeze([
         ...new Set([
           ...relevanceEvidenceIds,
