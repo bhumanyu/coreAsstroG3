@@ -132,6 +132,7 @@ import {
 import {
   buildCareerDashaAnalysis
 } from './careerDasha/careerDashaIntegration';
+import * as CareerDashaIntegration from './careerDasha/careerDashaIntegration';
 import {
   buildCareerD10Analysis
 } from './careerD10/careerD10Integration';
@@ -194,6 +195,42 @@ describe('CareerDomainInterpreterV2', () => {
     expect(dasha?.diagnosticCodes).toContain('C9_TEMPORAL_UNAVAILABLE');
     expect(dasha?.md.planet).toBeUndefined();
     expect(dasha?.evidence).toEqual([]);
+  });
+
+  it('CW-01D review: preserves own-property presence at the production C9 call boundary', () => {
+    const options = makeDomainOptions();
+    const spy = vi.spyOn(CareerDashaIntegration, 'buildCareerDashaAnalysis');
+    try {
+      const hasSource = (input: object) => Object.prototype.hasOwnProperty.call(input, 'temporalSource');
+      interpretCareerV2(horoscope, options);
+      const canonical = spy.mock.calls[0][0];
+      expect(hasSource(canonical)).toBe(true);
+      expect(canonical.temporalSource).toEqual({
+        kind: 'CANONICAL', state: options.temporalState, expectedAsOf: options.context.asOf
+      });
+      interpretCareerV2(horoscope, {
+        ...options, temporalState: { asOf: options.context.asOf, dashaInterpretation: undefined }
+      });
+      expect(hasSource(spy.mock.calls[1][0])).toBe(true);
+
+      // DomainReasoningOptions requires temporalState; these two runtime cases
+      // intentionally simulate legacy and malformed callers, not a new API.
+      const { temporalState: _omitted, ...legacy } = options;
+      interpretCareerV2(horoscope, legacy as DomainReasoningOptions);
+      expect(hasSource(spy.mock.calls[2][0])).toBe(false);
+      expect(hasSource({ ...spy.mock.calls[2][0] })).toBe(false);
+      const malformed = interpretCareerV2(horoscope, {
+        ...options, temporalState: undefined
+      } as unknown as DomainReasoningOptions);
+      expect(hasSource(spy.mock.calls[3][0])).toBe(true);
+      const dasha = malformed.conclusionData?.internalArtifacts?.canonicalDashaAnalysis;
+      expect(dasha?.resolutionStatus).toBe('UNAVAILABLE');
+      expect(dasha?.diagnosticCodes).toContain('C9_TEMPORAL_INVALID');
+      expect(dasha?.diagnosticCodes).not.toContain('C9_TEMPORAL_LEGACY_FALLBACK');
+      expect(spy).toHaveBeenCalledTimes(4);
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   // 2. Golden fixture test (§5, §36)

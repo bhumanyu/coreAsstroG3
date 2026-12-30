@@ -433,7 +433,11 @@ export function interpretCareerV2(
           mechanismCandidates: careerMechanismCandidates
         }
       : {}),
-    temporalSource: { kind: 'CANONICAL', state: options.temporalState, expectedAsOf: context.asOf }
+    // Preserve omission for legacy runtime callers; an explicitly supplied
+    // (even malformed) temporal state must remain canonical and fail closed.
+    ...(Object.prototype.hasOwnProperty.call(options, 'temporalState')
+      ? { temporalSource: { kind: 'CANONICAL' as const, state: options.temporalState, expectedAsOf: context.asOf } }
+      : {})
   });
 
   const canonicalD10Analysis = buildCareerD10Analysis({
