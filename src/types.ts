@@ -448,6 +448,8 @@ export interface ChartAspectProjectionDiagnostic {
   readonly planet?: Planet;
   readonly code: 'MISSING_ASCENDANT_SIGN' | 'NO_PLANET_POSITIONS' | 'PARTIAL_PLANET_POSITIONS' | 'POSITION_HOUSE_MISMATCH' | 'INVALID_PRIMARY_LONGITUDE';
   readonly message: string;
+  readonly storedHouse?: number;
+  readonly derivedHouse?: number;
   readonly missingPlanets?: readonly Planet[];
 }
 
