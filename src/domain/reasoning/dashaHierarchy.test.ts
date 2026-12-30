@@ -1007,7 +1007,7 @@ describe('CW-01B canonical Career call sites', () => {
     ]);
   });
 
-  it('keeps the production interpreter on the non-compatibility reasoning branch', () => {
+  it('keeps the production interpreter on the canonical C9 projection branch', () => {
     const sites = calls('evaluateCareerReasoningHierarchy');
     expect(sites.map(x => x.file)).toEqual(['CareerDomainInterpreterV2.ts']);
     const options = sites[0].call.arguments[0];
@@ -1017,6 +1017,8 @@ describe('CW-01B canonical Career call sites', () => {
     expect(flags).toHaveLength(1);
     expect(flags[0].getText()).toMatch(/^useLegacyDashaCompatibility:\s*false$/);
     expect(options.properties.some(ts.isSpreadAssignment)).toBe(false);
+    expect(options.properties.some(p => ts.isShorthandPropertyAssignment(p) && p.name.getText() === 'canonicalDashaAnalysis')).toBe(true);
+    expect(options.properties.some(p => ts.isPropertyAssignment(p) && p.name.getText() === 'dashaTimings')).toBe(false);
     const sitesInReasoning = calls('resolveDashaHierarchy').filter(x => x.file === 'careerReasoningHierarchy.ts');
     expect(sitesInReasoning.map(x => x.call.arguments.length).sort()).toEqual([3, 5]);
     const compatibility = sitesInReasoning.find(x => x.call.arguments.length === 5)!.call;
@@ -1025,5 +1027,11 @@ describe('CW-01B canonical Career call sites', () => {
     if (!ts.isConditionalExpression(compatibility.parent)) throw new Error('Legacy opt-in must stay guarded');
     expect(compatibility.parent.condition.getText()).toBe('useLegacyDashaCompatibility');
     expect(compatibility.parent.whenTrue).toBe(compatibility);
+    const guarded = compatibility.parent.parent;
+    expect(ts.isConditionalExpression(guarded)).toBe(true);
+    if (!ts.isConditionalExpression(guarded)) throw new Error('Canonical projection must guard both legacy resolver calls');
+    expect(guarded.condition.getText()).toBe('canonicalSupplied');
+    expect(guarded.whenTrue.getText()).toContain('projectCareerDashaTimingHierarchy');
+    expect(guarded.whenFalse).toBe(compatibility.parent);
   });
 });

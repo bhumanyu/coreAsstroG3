@@ -982,9 +982,11 @@ describe('CareerDomainInterpreterV2', () => {
           });
         const evaluatorSpy = vi.spyOn(hierarchyModule, 'evaluateCareerReasoningHierarchy')
           .mockImplementation(input => {
-            mdConfidence = input.dashaTimings?.md?.confidence;
             legacyDashaCompatibility = input.useLegacyDashaCompatibility;
+            expect(input.dashaTimings).toBeUndefined();
+            expect(input.canonicalDashaAnalysis).toBeDefined();
             const result = originalHierarchyEvaluator(input);
+            mdConfidence = result.timingHierarchy.md.confidence;
             compatibilityBaselineUsed = result.timingHierarchy.diagnosticCodes
               .includes('DASHA_HIERARCHY_COMPATIBILITY_BASELINE');
             return result;
@@ -2327,6 +2329,58 @@ describe('CareerDomainInterpreterV2', () => {
       } finally {
         c11Spy.mockRestore();
         mapperSpy.mockRestore();
+      }
+    });
+
+    it('CW-01E E-01: consumes the original C9 hierarchy once and preserves its approved verdict', async () => {
+      const resolver = await import('../reasoning/dashaHierarchy');
+      const reasoning = await import('./careerReasoningHierarchy');
+      const resolverSpy = vi.spyOn(resolver, 'resolveDashaHierarchy');
+      const reasoningSpy = vi.spyOn(reasoning, 'evaluateCareerReasoningHierarchy');
+      try {
+        const result = interpretCareerV2(horoscope, makeDomainOptions('2024-06-01T00:00:00.000Z'));
+        const artifacts = result.conclusionData?.internalArtifacts;
+        const c9 = artifacts?.canonicalDashaAnalysis;
+        const c11 = result.conclusionData?.canonicalCareerFinalSynthesis;
+        expect(c9?.hierarchy).toBeDefined();
+        expect(reasoningSpy).toHaveBeenCalledOnce();
+        expect(reasoningSpy.mock.calls[0][0].canonicalDashaAnalysis).toBe(c9);
+        expect(reasoningSpy.mock.calls[0][0].dashaTimings).toBeUndefined();
+        expect(resolverSpy).toHaveBeenCalledOnce();
+        expect(reasoningSpy.mock.results[0].value.canonicalDashaHierarchy).toBe(c9?.hierarchy);
+        expect(c11?.dashaHierarchy).toBe(c9?.hierarchy);
+        const projection = artifacts?.cw01DashaTimingHierarchy;
+        expect(projection?.finalEffect).toBe(c9?.hierarchy?.overallEffect);
+        expect(projection?.resolutionStatus).toBe(c9?.hierarchy?.resolutionStatus);
+        expect(projection?.dominantLevel).toBe(c9?.hierarchy?.dominantLevel);
+        expect(projection?.relationshipAssessment).toEqual(c9?.hierarchy?.relationshipAssessment);
+        expect(projection?.subordinateRefinements).toEqual(c9?.hierarchy?.subordinateRefinements);
+        expect(projection?.concurrentChallenge).toEqual(c9?.hierarchy?.concurrentChallenge);
+        expect(projection?.diagnosticCodes).toEqual(c9?.hierarchy?.diagnosticCodes);
+      } finally {
+        reasoningSpy.mockRestore();
+        resolverSpy.mockRestore();
+      }
+    });
+
+    it('CW-01E E-01: C11 final manifestation and conclusion do not depend on compatibility modes or hierarchy', async () => {
+      const options = makeDomainOptions('2024-06-01T00:00:00.000Z');
+      const baseline = interpretCareerV2(horoscope, options);
+      const reasoning = await import('./careerReasoningHierarchy');
+      const original = reasoning.evaluateCareerReasoningHierarchy;
+      const spy = vi.spyOn(reasoning, 'evaluateCareerReasoningHierarchy').mockImplementation(input => {
+        const result = original(input);
+        const unavailable = reasoning.projectCareerDashaTimingHierarchy(undefined);
+        return { ...result, manifestations: [], timingHierarchy: unavailable, dasha: unavailable };
+      });
+      try {
+        const changed = interpretCareerV2(horoscope, options);
+        expect(changed.conclusionData?.canonicalCareerFinalSynthesis)
+          .toEqual(baseline.conclusionData?.canonicalCareerFinalSynthesis);
+        expect(changed.conclusion).toEqual(baseline.conclusion);
+        expect(changed.manifestations).toEqual(baseline.manifestations);
+      } finally {
+        spy.mockRestore();
       }
     });
 

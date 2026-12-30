@@ -246,6 +246,28 @@ describe('Career Reasoning Hierarchy (Golden Scenarios C1-C7 & CW-01 Validation)
     expect(result.dasha.finalEffect).toBe('ACTIVATES');
   });
 
+  it('CW-01E E-01: supplied-but-missing C9 never reconstructs an effect-only hierarchy', () => {
+    const result = evaluateCareerReasoningHierarchy({
+      evidence: [],
+      canonicalDashaAnalysis: undefined,
+      dashaTimings: {
+        md: { level: 'MD', effect: 'ACTIVATES', evidenceIds: ['MD_1'] },
+        ad: { level: 'AD', effect: 'ACTIVATES', evidenceIds: ['AD_1'] },
+        pd: { level: 'PD', effect: 'ACTIVATES', evidenceIds: ['PD_1'] }
+      }
+    });
+    expect(result.canonicalDashaHierarchy).toBeUndefined();
+    expect(result.timingHierarchy).toBe(result.dasha);
+    expect(result.dasha.finalEffect).toBeNull();
+    expect(result.dasha.resolutionStatus).toBe('UNAVAILABLE');
+    expect(result.dasha.dominantLevel).toBe('NONE');
+    for (const level of [result.dasha.md, result.dasha.ad, result.dasha.pd]) {
+      expect(level.effect).toBe('UNAVAILABLE');
+      expect(level.evidenceIds).toEqual([]);
+    }
+    expect(result.dasha.diagnosticCodes).not.toContain('DASHA_HIERARCHY_COMPATIBILITY_BASELINE');
+  });
+
   it('uses the strict resolver when legacy Dasha compatibility is disabled', () => {
     const result = evaluateCareerReasoningHierarchy({
       evidence: [],
