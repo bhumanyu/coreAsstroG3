@@ -576,7 +576,7 @@ describe('CW-10N independent multi-chart verification', () => {
           conditionAssessment: 'FULL',
           completeness: 'PARTIAL',
           expressionCoverage: 'FULL',
-          diagnostics: ['C9_SEMANTIC_PARTIAL_COVERAGE']
+          diagnostics: ['C9_SEMANTIC_PARTIAL_COVERAGE', 'C9_TEMPORAL_LEGACY_FALLBACK']
         },
         {
           // Jupiter has no C5 relevance entry but is the AD timing planet, so
@@ -589,7 +589,8 @@ describe('CW-10N independent multi-chart verification', () => {
           expressionCoverage: 'FULL',
           diagnostics: [
             'C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE',
-            'C9_SEMANTIC_PARTIAL_COVERAGE'
+            'C9_SEMANTIC_PARTIAL_COVERAGE',
+            'C9_TEMPORAL_LEGACY_FALLBACK'
           ]
         },
         {
@@ -602,7 +603,8 @@ describe('CW-10N independent multi-chart verification', () => {
             'C9_EFFECTS_BASED_ON_PARTIAL_CONDITION_ASSESSMENT',
             // This fallback pathway also lacks one of its required C5/C6 ID collections.
             'C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE',
-            'C9_SEMANTIC_PARTIAL_COVERAGE'
+            'C9_SEMANTIC_PARTIAL_COVERAGE',
+            'C9_TEMPORAL_LEGACY_FALLBACK'
           ]
         }
       ]);

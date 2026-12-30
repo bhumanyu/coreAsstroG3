@@ -69,8 +69,10 @@ export function resolveCareerTemporalSource(input: Input): ResolvedCareerTempora
   const typed = report as unknown as DashaInterpretationReport;
   if (report.availability === 'UNAVAILABLE') return fail('C9_TEMPORAL_UNAVAILABLE', typed);
   if (report.availability !== undefined && report.availability !== 'AVAILABLE') return fail('C9_TEMPORAL_INVALID', typed);
-  if (report.current !== undefined && !isRecord(report.current) ||
-      report.activePeriods !== undefined && !isRecord(report.activePeriods)) {
+  if (canonical && (!Array.isArray(report.mahadashas) || report.mahadashas.length === 0 ||
+      !report.mahadashas.every(isRecord))) return fail('C9_TEMPORAL_INVALID', typed);
+  if ((report.current !== undefined && !isRecord(report.current)) ||
+      (report.activePeriods !== undefined && !isRecord(report.activePeriods))) {
     return fail('C9_TEMPORAL_INVALID', typed);
   }
   const current = typed.current ?? typed.activePeriods;

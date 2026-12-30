@@ -1,3 +1,4 @@
+import type { CareerActiveChainDiagnostic } from './careerDashaActiveChain';
 import type {
   CareerPlanetRelevance,
   CareerPlanetRole,
@@ -78,6 +79,7 @@ export type CareerDashaEvidenceBasis =
   | 'UNAVAILABLE';
 
 export type CareerDashaActivationDiagnosticCode =
+  | CareerActiveChainDiagnostic
   | 'C9_TEMPORAL_LEGACY_FALLBACK'
   | 'C9_TEMPORAL_UNAVAILABLE'
   | 'C9_TEMPORAL_INVALID'

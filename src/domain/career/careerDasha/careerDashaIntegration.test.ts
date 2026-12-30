@@ -663,7 +663,13 @@ function makeLegacyDashaReport(
   const current = report.current
     ? {
         ...report.current,
-        mahadasha: stripPeriodIdentity(report.current.mahadasha),
+        mahadasha: {
+          ...stripPeriodIdentity(report.current.mahadasha),
+          antardashas: (report.current.mahadasha.antardashas ?? []).map((ad: DashaAntardashaInterpretation) => ({
+            ...stripPeriodIdentity(ad),
+            pratyantardashas: (ad.pratyantardashas ?? []).map(stripPeriodIdentity)
+          }))
+        },
         antardasha: {
           ...stripPeriodIdentity(report.current.antardasha),
           pratyantardashas: (report.current.antardasha.pratyantardashas ?? [])
@@ -5289,6 +5295,7 @@ describe('CW-01D A-T01 temporal source boundary', () => {
     const base = makeInput();
     for (const input of [
       { ...base, temporalSource: { kind: 'CANONICAL', state: null } } as unknown as CareerDashaIntegrationInput,
+      { ...base, temporalSource: makeCanonicalSource({} as Horoscope['dashaInterpretation']) },
       { ...base, temporalSource: makeCanonicalSource(undefined), dashaInterpretation: base.horoscope.dashaInterpretation },
       { ...base, temporalSource: { ...makeCanonicalSource(undefined), expectedAsOf: '2024-01-01' } }
     ]) {
@@ -5303,5 +5310,148 @@ describe('CW-01D A-T01 temporal source boundary', () => {
     const result = buildCareerDashaAnalysis({ ...makeInput(), dashaInterpretation: undefined });
     expect(result.resolutionStatus).toBe('UNAVAILABLE');
     expect(result.diagnosticCodes).toContain('C9_TEMPORAL_UNAVAILABLE');
+  });
+});
+
+describe('CW-01D A-T02 original active chain validation', () => {
+  const asOf = '2020-06-01T00:00:00.000Z';
+  type Report = NonNullable<Horoscope['dashaInterpretation']>;
+  function reportFixture(): Report {
+    const report = makeCanonicalActiveDashaHoroscope().dashaInterpretation!;
+    return { ...report, current: { ...report.current!, at: asOf } };
+  }
+  function evaluate(report: Report) {
+    return buildCareerDashaAnalysis({
+      ...makeInput(),
+      temporalSource: { kind: 'CANONICAL', state: { asOf, dashaInterpretation: report } }
+    });
+  }
+  it('preserves actual identities and original interval strings on a valid canonical chain', () => {
+    const report = reportFixture();
+    const result = evaluate(report);
+    for (const [period, node] of [
+      [result.md, report.current!.mahadasha],
+      [result.ad, report.current!.antardasha],
+      [result.pd, report.current!.pratyantardasha]
+    ] as const) {
+      expect(period.planet).toBe(node.planet);
+      expect(period.periodId).toBe(node.periodId);
+      expect(period.start).toBe(node.start);
+      expect(period.end).toBe(node.end);
+    }
+    expect(result.diagnosticCodes).not.toContain('C9_TEMPORAL_LEGACY_FALLBACK');
+    expect(result.evidence.map(item => item.level)).toEqual(expect.arrayContaining(['MD', 'AD', 'PD']));
+  });
+
+  it('rejects a PD outside its parent interval while preserving MD and AD verbatim', () => {
+    const report = reportFixture();
+    const expected = evaluate(report);
+    const current = report.current!;
+    const end = '2023-01-01T00:00:00.000Z';
+    const pd = { ...current.pratyantardasha, end,
+      periodId: buildDashaPeriodId('PRATYANTARDASHA', current.pratyantardasha.planet, current.pratyantardasha.start, end) };
+    const ad = { ...current.antardasha, pratyantardashas: [pd] };
+    const md = { ...current.mahadasha, antardashas: [ad] };
+    const actual = evaluate({ ...report, mahadashas: [md], current: { ...current, mahadasha: md, antardasha: ad, pratyantardasha: pd } });
+    expect(actual.md).toEqual(expected.md);
+    expect(actual.ad).toEqual(expected.ad);
+    expect(actual.pd.planet).toBeUndefined();
+    expect(actual.pd.assessment.completeness).toBe('UNAVAILABLE');
+    expect(actual.pd.assessment.diagnostics).toContain('C9_TEMPORAL_PERIOD_CONTAINMENT_INVALID');
+    expect(actual.evidence.some(item => item.level === 'PD')).toBe(false);
+  });
+
+  it('isolates AD containment failure without discarding separately valid MD/PD', () => {
+    const report = reportFixture();
+    const current = report.current!;
+    const end = '2026-01-01T00:00:00.000Z';
+    const adId = buildDashaPeriodId('ANTARDASHA', current.antardasha.planet, current.antardasha.start, end);
+    const pd = { ...current.pratyantardasha, parentPeriodId: adId };
+    const ad = { ...current.antardasha, end, periodId: adId, pratyantardashas: [pd] };
+    const md = { ...current.mahadasha, antardashas: [ad] };
+    const actual = evaluate({ ...report, mahadashas: [md], current: { ...current, mahadasha: md, antardasha: ad, pratyantardasha: pd } });
+    expect(actual.md).toEqual(evaluate(report).md);
+    expect(actual.ad.assessment.completeness).toBe('UNAVAILABLE');
+    expect(actual.ad.assessment.diagnostics).toContain('C9_TEMPORAL_PERIOD_CONTAINMENT_INVALID');
+    expect(actual.pd.planet).toBe(pd.planet);
+    expect(actual.pd.periodId).toBe(pd.periodId);
+    expect(actual.pd.assessment.diagnostics).not.toContain('C9_TEMPORAL_PERIOD_CONTAINMENT_INVALID');
+  });
+
+  it('accepts the activePeriods alias when current is absent, without substituting embedded timing', () => {
+    const report = reportFixture();
+    expect(evaluate({ ...report, current: undefined, activePeriods: report.current })).toEqual(evaluate(report));
+  });
+
+  it('keeps producer-declared optional PD absent without a fabricated evidence row', () => {
+    const expected = evaluate(reportFixture());
+    const partial = makeActiveDashaHoroscopeWithoutPd(true).dashaInterpretation!;
+    const actual = evaluate({ ...partial, current: { ...partial.current!, at: asOf } });
+    expect(actual.md).toEqual(expected.md);
+    expect(actual.ad).toEqual(expected.ad);
+    expect(actual.pd.planet).toBeUndefined();
+    expect(actual.pd.periodId).toBeUndefined();
+    expect(actual.pd.start).toBeUndefined();
+    expect(actual.pd.assessment.completeness).toBe('UNAVAILABLE');
+    expect(actual.evidence.some(item => item.level === 'PD')).toBe(false);
+  });
+
+  it('rejects contradictory current and activePeriods even if both have valid-looking nodes', () => {
+    const report = reportFixture();
+    const conflicting = { ...report.current!, pratyantardasha: { ...report.current!.pratyantardasha, planet: Planet.RAHU } };
+    const result = evaluate({ ...report, activePeriods: conflicting });
+    expect(result.resolutionStatus).toBe('UNAVAILABLE');
+    expect(result.overallEffect).toBeNull();
+    expect(result.diagnosticCodes).toContain('C9_TEMPORAL_CHAIN_CONFLICT');
+    expect(result.evidence).toEqual([]);
+  });
+
+  it('rejects stale canonical asOf even when embedded report is present', () => {
+    const report = reportFixture();
+    const result = evaluate({ ...report, current: { ...report.current!, at: '2020-06-02T00:00:00.000Z' } });
+    expect(result.resolutionStatus).toBe('UNAVAILABLE');
+    expect(result.diagnosticCodes).toContain('C9_TEMPORAL_AS_OF_MISMATCH');
+  });
+
+  it.each([
+    ['wrong level', { level: 'ANTARDASHA' }, 'C9_TEMPORAL_PERIOD_LEVEL_INVALID'],
+    ['wrong parent', { parentPeriodId: 'invalid' }, 'C9_TEMPORAL_PERIOD_PARENT_INVALID'],
+    ['blank planet', { planet: '' }, 'C9_TEMPORAL_PERIOD_PLANET_INVALID'],
+    ['wrong lord', { lord: Planet.RAHU }, 'C9_TEMPORAL_PERIOD_PLANET_INVALID'],
+    ['wrong natal planet', { natal: { planet: Planet.RAHU } }, 'C9_TEMPORAL_PERIOD_PLANET_INVALID'],
+    ['malformed interval', { start: 'not-a-date' }, 'C9_TEMPORAL_PERIOD_INTERVAL_INVALID'],
+    ['wrong identity', { periodId: 'not-a-period-id' }, 'C9_TEMPORAL_PERIOD_IDENTITY_INVALID']
+  ])('isolates malformed PD: %s', (_name, patch, diagnostic) => {
+    const report = reportFixture();
+    const expected = evaluate(report);
+    const result = evaluate({ ...report, current: {
+      ...report.current!, pratyantardasha: { ...report.current!.pratyantardasha, ...patch }
+    } } as Report);
+    expect(result.md).toEqual(expected.md);
+    expect(result.ad).toEqual(expected.ad);
+    expect(result.pd.assessment.completeness).toBe('UNAVAILABLE');
+    expect(result.pd.assessment.diagnostics).toContain(diagnostic);
+    expect(result.evidence.some(item => item.level === 'PD')).toBe(false);
+  });
+
+  it('quarantines duplicate source PD identities, including repeated object references', () => {
+    const report = reportFixture();
+    const current = report.current!;
+    const pd = current.pratyantardasha;
+    const ad = { ...current.antardasha, pratyantardashas: [pd, pd] };
+    const md = { ...current.mahadasha, antardashas: [ad] };
+    const result = evaluate({ ...report, mahadashas: [md], current: { ...current, mahadasha: md, antardasha: ad } });
+    expect(result.md.planet).toBe(current.mahadasha.planet);
+    expect(result.ad.planet).toBe(current.antardasha.planet);
+    expect(result.pd.planet).toBeUndefined();
+    expect(result.pd.assessment.diagnostics).toContain('C9_TEMPORAL_PERIOD_DUPLICATE');
+  });
+
+  it('validates a missing required MD before dereference', () => {
+    const report = reportFixture();
+    const result = evaluate({ ...report, current: { ...report.current!, mahadasha: undefined } } as unknown as Report);
+    expect(result.md.assessment.completeness).toBe('UNAVAILABLE');
+    expect(result.md.assessment.diagnostics).toContain('C9_TEMPORAL_PERIOD_MISSING');
+    expect(result.md.planet).toBeUndefined();
   });
 });

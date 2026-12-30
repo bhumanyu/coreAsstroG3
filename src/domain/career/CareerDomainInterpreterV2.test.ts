@@ -183,6 +183,19 @@ describe('CareerDomainInterpreterV2', () => {
     expect(v2.generatedAt).toBeDefined();
   });
 
+  it('CW-01D never substitutes embedded Dasha for canonical unavailable temporal input', () => {
+    const options = makeDomainOptions();
+    expect(horoscope.dashaInterpretation).toBeDefined();
+    const result = interpretCareerV2(horoscope, {
+      ...options, temporalState: { asOf: options.context.asOf, dashaInterpretation: undefined }
+    });
+    const dasha = result.conclusionData?.internalArtifacts?.canonicalDashaAnalysis;
+    expect(dasha?.resolutionStatus).toBe('UNAVAILABLE');
+    expect(dasha?.diagnosticCodes).toContain('C9_TEMPORAL_UNAVAILABLE');
+    expect(dasha?.md.planet).toBeUndefined();
+    expect(dasha?.evidence).toEqual([]);
+  });
+
   // 2. Golden fixture test (§5, §36)
   it('correctly constructs and evaluates the Golden Career interpretation fixture', () => {
     const golden = buildGoldenCareerInterpretation();
