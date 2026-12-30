@@ -101,6 +101,15 @@ Each proposal carries the following record fields:
 - **Owner/date/scope/reference/version/SHA:** Bhumanyu (organizational owner role not stated in the response); 2026-12-05; hierarchy rows and four clarifications above; `CW01-DR-08`; CW-01 v0.2.0; base `bfc0ad07bbc8538caa80f6bc6079b9ebc4a77649`; candidate SHA pending.
 - **Receipt:** Direct user confirmation captured in this session as “Bhumanyu”; this decision entry is the repository record. No external receipt identifier was provided.
 
+#### CW-01B — Frozen Matrix Implementation Record
+
+- **Matrix version:** CW-01 v0.2.0 (unchanged); **exact verified main base:** `38fa4c675c550bd5a72f0fc0999a37163a067c09` (PR #217 merged). This is a documentation/test alignment record under DR-08, not DR-09 or a domain decision. **No new approval asserted.** DR-08 remains APPROVED exactly as recorded above; DR-01–DR-07 remain PROPOSED/pending outside its explicitly superseded scope.
+- **Four approved row groups:** non-activating MD + SUPPORTS AD → PARTIALLY_ACTIVATES (AD dominant); CHALLENGES or CONTRADICTS MD + ACTIVATES, STRONGLY_SUPPORTS or SUPPORTS AD → PARTIALLY_ACTIVATES for complete FAVOURABLE relationship, PARTIALLY_ACTIVATES for complete NEUTRAL relationship (both AD dominant with concurrent MD challenge), CHALLENGES for complete ADVERSE relationship (MD dominant; AD suppressed). MD always governs.
+- **Unapproved/missing:** null finalEffect, status-specific UNKNOWN/INSUFFICIENT_DATA/UNAVAILABLE/NOT_ASSESSED, dominantLevel NONE, original evidence preserved; never invent PARTIALLY_ACTIVATES. PD cannot create, override or upgrade results; retain its original effect and evidence.
+- **Relationship:** required only for challenging MD + supportive AD. Any supplied assessment must match both actual MD and AD planet identities, even outside relationship-required rows; mismatch precedes matrix resolution. Missing relationship is not neutral; no new relationship or friendship rule.
+- **Compatibility:** `resolveDashaHierarchy` default is canonical; explicit `compatibilityBaseline: true` invokes non-canonical `resolveCompatibilityBaseline`. Compatibility results cannot feed C11 as activation authority or change any canonical timing/transit inputs; CW-01E owns remaining consumer migration. Preserve existing Wealth compatibility, no methodology change.
+- **Test freeze:** [complete contract](CW-01-MD-AD-PD-HIERARCHY-CONTRACT.md) defines every cell of 9×9×9×9 and preservation rules; [validation report](CW-01B-VALIDATION-REPORT.md) records engineering results separately from approval and certification. No production changes are authorized merely by this freeze.
+
 ### Wealth per-planet Dasha catalogue approval policy
 
 - **Rule-set semantics:** A registry row is an exact approval record for the catalogue entry, not a superset grant. Compare normalized rule-ID sets bidirectionally; reject empty, unrecorded, or duplicate IDs on either side. An additional registry rule ID requires a separately updated catalogue entry and approval record.
