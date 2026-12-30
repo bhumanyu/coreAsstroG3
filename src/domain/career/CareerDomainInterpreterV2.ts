@@ -433,7 +433,7 @@ export function interpretCareerV2(
           mechanismCandidates: careerMechanismCandidates
         }
       : {}),
-    dashaInterpretation: options.temporalState.dashaInterpretation
+    temporalSource: { kind: 'CANONICAL', state: options.temporalState, expectedAsOf: context.asOf }
   });
 
   const canonicalD10Analysis = buildCareerD10Analysis({

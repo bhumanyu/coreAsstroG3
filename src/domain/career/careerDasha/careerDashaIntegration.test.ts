@@ -5253,3 +5253,55 @@ describe('CW-01C canonical C9 per-level occurrence independence', () => {
     }
   });
 });
+
+describe('CW-01D A-T01 temporal source boundary', () => {
+  const asOf = '2020-06-01T00:00:00.000Z';
+  const makeCanonicalSource = (report: Horoscope['dashaInterpretation']) => ({
+    kind: 'CANONICAL' as const,
+    state: { asOf, dashaInterpretation: report }
+  });
+
+  it('treats omitted source and explicit embedded-only compatibility consistently', () => {
+    const base = makeInput();
+    const implicit = buildCareerDashaAnalysis(base);
+    const explicit = buildCareerDashaAnalysis({ ...base, temporalSource: { kind: 'LEGACY_COMPATIBILITY' } });
+    expect(explicit).toEqual(implicit);
+    expect(implicit.md.planet).toBe(Planet.SATURN);
+    expect(implicit.md.assessment.diagnostics).toContain('C9_TEMPORAL_LEGACY_FALLBACK');
+  });
+
+  it('does not substitute a valid embedded report for supplied canonical unavailability', () => {
+    const result = buildCareerDashaAnalysis({
+      ...makeInput(), temporalSource: makeCanonicalSource(undefined)
+    });
+    expect(result.resolutionStatus).toBe('UNAVAILABLE');
+    expect(result.overallEffect).toBeNull();
+    expect(result.evidence).toEqual([]);
+    for (const period of [result.md, result.ad, result.pd]) {
+      expect(period.planet).toBeUndefined();
+      expect(period.assessment.completeness).toBe('UNAVAILABLE');
+      expect(period.assessment.diagnostics).toContain('C9_TEMPORAL_UNAVAILABLE');
+    }
+    expect(result.diagnosticCodes).not.toContain('C9_TEMPORAL_LEGACY_FALLBACK');
+  });
+
+  it('rejects malformed canonical state and conflicting explicit report sources', () => {
+    const base = makeInput();
+    for (const input of [
+      { ...base, temporalSource: { kind: 'CANONICAL', state: null } } as unknown as CareerDashaIntegrationInput,
+      { ...base, temporalSource: makeCanonicalSource(undefined), dashaInterpretation: base.horoscope.dashaInterpretation },
+      { ...base, temporalSource: { ...makeCanonicalSource(undefined), expectedAsOf: '2024-01-01' } }
+    ]) {
+      const result = buildCareerDashaAnalysis(input);
+      expect(result.resolutionStatus).toBe('UNAVAILABLE');
+      expect(result.diagnosticCodes).toContain('C9_TEMPORAL_INVALID');
+      expect(result.evidence).toEqual([]);
+    }
+  });
+
+  it('does not borrow the embedded report when the deprecated report-only input is explicitly absent', () => {
+    const result = buildCareerDashaAnalysis({ ...makeInput(), dashaInterpretation: undefined });
+    expect(result.resolutionStatus).toBe('UNAVAILABLE');
+    expect(result.diagnosticCodes).toContain('C9_TEMPORAL_UNAVAILABLE');
+  });
+});

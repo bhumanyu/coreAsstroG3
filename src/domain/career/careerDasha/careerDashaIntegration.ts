@@ -2,6 +2,7 @@ import { isConsumableCareerExpression } from '../careerExpression/careerExpressi
 import type {
   Horoscope
 } from '../../../types';
+import { resolveCareerTemporalSource, type CareerDashaTemporalSource, type CareerTemporalDiagnostic } from './careerDashaTemporalSource';
 
 import type {
   CareerNatalAnalysis
@@ -118,7 +119,7 @@ import type { DashaReportIdentityValidation } from '../../../engine/dashaInterpr
  * (planet + start + end verbatim).
  *
  * Current implementation:
- * - getCurrentDasha() extracts from horoscope.dashaInterpretation.current or .activePeriods
+ * - The public current boundary resolves the temporal source once.
  * - Timing extraction preserves planet/start/end verbatim from the source
  *
  * SOURCE VERIFICATION:
@@ -148,13 +149,11 @@ export interface CareerDashaIntegrationInput {
    */
   readonly mechanismCandidates?: readonly CareerMechanismCandidate[];
   /**
-   * Optional canonical dasha interpretation from temporalState.
-   * When provided, this takes precedence over horoscope.dashaInterpretation
-   * to ensure C9 consumes the same canonical dasha source as C11.
-   * This fixes the provenance split where C11 cites temporalState dasha
-   * while the mapper consumes stale embedded horoscope dasha.
+   * Deprecated report-only compatibility input. Explicitly present undefined
+   * is unavailable, not permission to borrow the embedded report.
    */
   readonly dashaInterpretation?: Horoscope['dashaInterpretation'];
+  readonly temporalSource?: CareerDashaTemporalSource;
 }
 
 /**
@@ -349,31 +348,6 @@ function buildExpressionQualificationStatusesByPlanet(
       left.expressionId.localeCompare(right.expressionId)
     ))
   ]));
-}
-
-/**
- * Gets the current Dasha period from the horoscope or canonical dashaInterpretation.
- * Falls back to activePeriods if current is not available.
- *
- * SPEC NOTE (P2-08B requirement #4):
- * The active MD/AD/PD comes from engine/dasha/vimshottari.ts getActiveDasha() output
- * (planet + start + end verbatim). This function consumes dashaInterpretation.current
- * which is populated by engine/astroEngine.ts via analyzeActiveDasha() calling getActiveDasha().
- * Timing is preserved verbatim from the canonical Vimshottari engine.
- *
- * PROVENANCE FIX (Gate D):
- * When canonicalDashaInterpretation is provided (from temporalState), it takes precedence
- * over horoscope.dashaInterpretation to ensure C9 consumes the same canonical dasha source
- * as C11. This fixes the provenance split where C11 cites temporalState dasha while the
- * mapper consumes stale embedded horoscope dasha.
- */
-function getCurrentDasha(
-  horoscope: Horoscope,
-  canonicalDashaInterpretation?: Horoscope['dashaInterpretation']
-) {
-  // Prefer canonical dashaInterpretation from temporalState if provided
-  const source = canonicalDashaInterpretation ?? horoscope.dashaInterpretation;
-  return source?.current ?? source?.activePeriods;
 }
 
 /**
@@ -682,100 +656,11 @@ interface DashaTimingOverride {
   readonly pdTiming: CareerDashaTiming;
 }
 
-/**
- * Builds the CareerDashaActivationContext from the integration input.
- *
- * This function:
- * - Returns undefined if no current Dasha is available (when no timing override)
- * - Builds context from natal.structural (direction/strength/primarySupport/primaryChallenge)
- * - Uses planet contexts built from natal and expression
- * - Extracts md/ad/pd timing from current.mahadasha/antardasha/pratyantardasha, or uses override if provided
- *
- * Per P2-11C Gate 3: When mechanismAwareInput is present, resolve planet associations
- * from explicit participant identities via extractPlanetFromParticipantId (returning real Planet enum).
- * When mechanismAwareInput is absent, the legacy planet-derived path runs with an explicit limitation diagnostic.
- *
- * C9 must consume natal.structural — it must NOT recompute houses/lords/relevance/condition/promise.
- *
- * @param input - The integration input containing horoscope, natal, expression, and optional mechanismAwareInput
- * @param timingOverride - Optional timing override for selected MD/AD/PD periods
- * @param reportIdentityValidation - Full-report identity verdict, validated before this call
- * @param dashaReportOverride - Already-resolved report for current-path analysis
- * @returns A frozen CareerDashaActivationContext, or undefined if no timing available
- */
-function buildCareerDashaActivationContext(
-  input: CareerDashaIntegrationInputExtended,
-  timingOverride?: DashaTimingOverride,
-  reportIdentityValidation?: DashaReportIdentityValidation,
-  dashaReportOverride?: { readonly report: Horoscope['dashaInterpretation'] }
-): CareerDashaActivationContext | undefined {
-  const { horoscope, natal, mechanismAwareInput, dashaInterpretation } = input;
-  if (input.canonicalExpression && !input.mechanismCandidates) {
-    throw new Error('mechanismCandidates are required with canonicalExpression.');
-  }
-  const expressionTraceEntries: string[] = [];
-  let canonicalExpressionAnalysis: CareerExpressionAnalysis | undefined;
-  if (input.canonicalExpression && input.mechanismCandidates) {
-    const adaptableMechanismCandidates = projectMechanismCandidatesForDashaAdaptation(
-      input.mechanismCandidates,
-      expressionTraceEntries
-    );
-    canonicalExpressionAnalysis = adaptMechanismExpressionToLegacy(
-      input.canonicalExpression,
-      adaptableMechanismCandidates
-    );
-    if (canonicalExpressionAnalysis.analysisStatus === 'FAILED') {
-      throw new Error('canonicalExpression could not be adapted for C9 activation.');
-    }
-  }
-  // Canonical expressions take precedence in ordering and primary selection;
-  // legacy expressions are appended so supplying both never silently drops data.
-  const diagnosticExpression = mergeCareerExpressionAnalyses(
-    canonicalExpressionAnalysis,
-    input.expression
-  );
-  const expressionQualificationStatusesByPlanet =
-    buildExpressionQualificationStatusesByPlanet(
-      input.canonicalExpression,
-      input.mechanismCandidates,
-      diagnosticExpression,
-      expressionTraceEntries
-    );
-  // Attribution statuses remain diagnostic (including UNRESOLVED), but an
-  // explicitly non-consumable canonical identity cannot re-enter activation
-  // through either the canonical adapter or appended legacy channel.
-  const blockedExpressionIds = new Set((input.canonicalExpression?.expressions ?? [])
-    .filter(item => !isConsumableCareerExpression(item)).map(item => item.expressionId));
-  const activeExpressions = diagnosticExpression?.expressions.filter(item =>
-    item.expressionId === undefined || !blockedExpressionIds.has(item.expressionId));
-  const expression = diagnosticExpression && activeExpressions &&
-    activeExpressions.length !== diagnosticExpression.expressions.length
-    ? Object.freeze({
-        ...diagnosticExpression, expressions: Object.freeze(activeExpressions),
-        primaryExpression: activeExpressions[0], analysisStatus: 'PARTIAL' as const
-      })
-    : diagnosticExpression;
-
-  // Use timing override if provided, otherwise extract from current Dasha
-  let mdTiming: CareerDashaTiming;
-  let adTiming: CareerDashaTiming;
-  let pdTiming: CareerDashaTiming;
-
-  if (timingOverride) {
-    mdTiming = timingOverride.mdTiming;
-    adTiming = timingOverride.adTiming;
-    pdTiming = timingOverride.pdTiming;
-  } else {
-    const dashaReport = dashaReportOverride
-      ? dashaReportOverride.report
-      : dashaInterpretation ?? horoscope.dashaInterpretation;
-    const currentDasha = getCurrentDasha(horoscope, dashaReport);
-    if (!currentDasha) {
-      return undefined;
-    }
-
-    const identityValidation = reportIdentityValidation ??
-      validateDashaReportPeriodIdentity(dashaReport);
+function buildCurrentDashaTiming(
+  dashaReport: NonNullable<Horoscope['dashaInterpretation']>,
+  currentDasha: NonNullable<NonNullable<Horoscope['dashaInterpretation']>['current']>,
+  identityValidation: DashaReportIdentityValidation
+): DashaTimingOverride {
     const mdPeriodId = asCanonicalDashaPeriodIdForNode(
       currentDasha.mahadasha.periodId,
       'MAHADASHA',
@@ -823,14 +708,14 @@ function buildCareerDashaActivationContext(
     // These should come from engine/dasha/vimshottari.ts getActiveDasha() output.
     // A declared-partial, complete report may omit PD; a full report missing PD
     // fails validation/completeness and must not carry even its MD/AD identities.
-    mdTiming = Object.freeze({
+    const mdTiming = Object.freeze({
       ...(canonicalIdentity ? { periodId: canonicalIdentity.mdPeriodId } : {}),
       planet: currentDasha.mahadasha?.planet,
       start: currentDasha.mahadasha?.start,
       end: currentDasha.mahadasha?.end
     });
 
-    adTiming = Object.freeze({
+    const adTiming = Object.freeze({
       ...(canonicalIdentity
         ? {
             periodId: canonicalIdentity.adPeriodId,
@@ -842,7 +727,7 @@ function buildCareerDashaActivationContext(
       end: currentDasha.antardasha?.end
     });
 
-    pdTiming = Object.freeze({
+    const pdTiming = Object.freeze({
       ...(canonicalIdentity?.pdPeriodId !== undefined &&
           canonicalIdentity.pdParentPeriodId !== undefined
         ? {
@@ -854,7 +739,79 @@ function buildCareerDashaActivationContext(
       start: pdNode?.start,
       end: pdNode?.end
     });
+  return Object.freeze({ mdTiming, adTiming, pdTiming });
+}
+
+/**
+ * Builds the CareerDashaActivationContext from the integration input.
+ *
+ * This function:
+ * - Builds context from natal.structural (direction/strength/primarySupport/primaryChallenge)
+ * - Uses planet contexts built from natal and expression
+ * - Consumes timing already selected at the current or selected boundary
+ *
+ * Per P2-11C Gate 3: When mechanismAwareInput is present, resolve planet associations
+ * from explicit participant identities via extractPlanetFromParticipantId (returning real Planet enum).
+ * When mechanismAwareInput is absent, the legacy planet-derived path runs with an explicit limitation diagnostic.
+ *
+ * C9 must consume natal.structural — it must NOT recompute houses/lords/relevance/condition/promise.
+ *
+ * @param input - The integration input containing horoscope, natal, expression, and optional mechanismAwareInput
+ * @param timingOverride - Resolved timing for current or selected MD/AD/PD periods
+ * @returns A frozen CareerDashaActivationContext
+ */
+function buildCareerDashaActivationContext(
+  input: CareerDashaIntegrationInputExtended,
+  timingOverride: DashaTimingOverride
+): CareerDashaActivationContext {
+  const { horoscope, natal, mechanismAwareInput } = input;
+  if (input.canonicalExpression && !input.mechanismCandidates) {
+    throw new Error('mechanismCandidates are required with canonicalExpression.');
   }
+  const expressionTraceEntries: string[] = [];
+  let canonicalExpressionAnalysis: CareerExpressionAnalysis | undefined;
+  if (input.canonicalExpression && input.mechanismCandidates) {
+    const adaptableMechanismCandidates = projectMechanismCandidatesForDashaAdaptation(
+      input.mechanismCandidates,
+      expressionTraceEntries
+    );
+    canonicalExpressionAnalysis = adaptMechanismExpressionToLegacy(
+      input.canonicalExpression,
+      adaptableMechanismCandidates
+    );
+    if (canonicalExpressionAnalysis.analysisStatus === 'FAILED') {
+      throw new Error('canonicalExpression could not be adapted for C9 activation.');
+    }
+  }
+  // Canonical expressions take precedence in ordering and primary selection;
+  // legacy expressions are appended so supplying both never silently drops data.
+  const diagnosticExpression = mergeCareerExpressionAnalyses(
+    canonicalExpressionAnalysis,
+    input.expression
+  );
+  const expressionQualificationStatusesByPlanet =
+    buildExpressionQualificationStatusesByPlanet(
+      input.canonicalExpression,
+      input.mechanismCandidates,
+      diagnosticExpression,
+      expressionTraceEntries
+    );
+  // Attribution statuses remain diagnostic (including UNRESOLVED), but an
+  // explicitly non-consumable canonical identity cannot re-enter activation
+  // through either the canonical adapter or appended legacy channel.
+  const blockedExpressionIds = new Set((input.canonicalExpression?.expressions ?? [])
+    .filter(item => !isConsumableCareerExpression(item)).map(item => item.expressionId));
+  const activeExpressions = diagnosticExpression?.expressions.filter(item =>
+    item.expressionId === undefined || !blockedExpressionIds.has(item.expressionId));
+  const expression = diagnosticExpression && activeExpressions &&
+    activeExpressions.length !== diagnosticExpression.expressions.length
+    ? Object.freeze({
+        ...diagnosticExpression, expressions: Object.freeze(activeExpressions),
+        primaryExpression: activeExpressions[0], analysisStatus: 'PARTIAL' as const
+      })
+    : diagnosticExpression;
+
+  const { mdTiming, adTiming, pdTiming } = timingOverride;
 
   // Planets appearing in the MD/AD/PD timing always receive a planet context
   // so an assessed-but-not-career-relevant planet resolves DOES_NOT_ACTIVATE
@@ -2165,27 +2122,38 @@ export function buildSelectedCareerDashaCanonicalAnalysis(
 export function buildCareerDashaAnalysis(
   input: CareerDashaIntegrationInputExtended
 ): CareerDashaCanonicalAnalysis {
-  const dashaReport = input.dashaInterpretation ?? input.horoscope.dashaInterpretation;
-  const reportIdentityValidation = validateDashaReportPeriodIdentity(dashaReport);
-  const context = buildCareerDashaActivationContext(
-    input,
-    undefined,
-    reportIdentityValidation,
-    { report: dashaReport }
-  );
-
-  if (!context) {
-    return createUnavailableCareerDashaAnalysis(reportIdentityValidation);
+  const source = resolveCareerTemporalSource(input);
+  const reportIdentityValidation = validateDashaReportPeriodIdentity(source.report);
+  if (!source.report || !source.current) {
+    return withTemporalDiagnostics(
+      createUnavailableCareerDashaAnalysis(reportIdentityValidation), source.diagnostics
+    );
   }
-
-  // Call the existing engine
+  const timing = buildCurrentDashaTiming(source.report, source.current, reportIdentityValidation);
+  const context = buildCareerDashaActivationContext(input, timing);
   const hierarchy = resolveCareerDashaActivation(context);
-
-  // Use shared assembly function
-  return assembleCareerDashaCanonicalAnalysis(
-    hierarchy,
-    input.natal,
-    input.mechanismAwareInput,
-    reportIdentityValidation
+  return withTemporalDiagnostics(
+    assembleCareerDashaCanonicalAnalysis(hierarchy, input.natal, input.mechanismAwareInput, reportIdentityValidation),
+    source.diagnostics
   );
+}
+
+function withTemporalDiagnostics(
+  analysis: CareerDashaCanonicalAnalysis,
+  diagnostics: readonly CareerTemporalDiagnostic[]
+): CareerDashaCanonicalAnalysis {
+  if (diagnostics.length === 0) return analysis;
+  const annotate = (period: CareerDashaCanonicalPeriod): CareerDashaCanonicalPeriod => Object.freeze({
+    ...period,
+    diagnostics: Object.freeze([...new Set([...(period.diagnostics ?? []), ...diagnostics])]),
+    assessment: Object.freeze({
+      ...period.assessment,
+      diagnostics: Object.freeze([...new Set([...period.assessment.diagnostics, ...diagnostics])])
+    })
+  });
+  return Object.freeze({
+    ...analysis,
+    diagnosticCodes: Object.freeze([...new Set([...(analysis.diagnosticCodes ?? []), ...diagnostics])]),
+    md: annotate(analysis.md), ad: annotate(analysis.ad), pd: annotate(analysis.pd)
+  });
 }
