@@ -219,6 +219,7 @@ export const DashaPage: React.FC<DashaPageProps> = ({
       {dashPeriodOptions && onSelectPeriod && (
         <SelectedPeriodSection
           dashPeriodOptions={dashPeriodOptions}
+          selectionContextId={sourceAnalysisId}
           onSelect={handleSelectPeriod}
           isSubmitting={isSubmitting}
           onSelectionChange={handleSelectionChange}

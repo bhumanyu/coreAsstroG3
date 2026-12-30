@@ -24,6 +24,13 @@ import { getLocale } from '../../i18n/localeUtils';
 
 export interface SelectedPeriodSectionProps {
   readonly dashPeriodOptions?: ProductDashaPeriodOptions;
+  /**
+   * Stable identity of the analysis/chart that owns this options snapshot
+   * (e.g. the natal analysis ID). A change resets the selection; a new options
+   * object under the same identity retains it. When omitted, the options
+   * reference itself is the reset key (previous snapshot behavior).
+   */
+  readonly selectionContextId?: string;
   readonly onSelect: (mahadashaId: string, antardashaId: string) => void;
   readonly isSubmitting?: boolean;
   readonly onSelectionChange?: () => void;
@@ -51,6 +58,7 @@ export function formatPeriodDate(value: string | undefined, language: 'en' | 'hi
 
 export const SelectedPeriodSection: React.FC<SelectedPeriodSectionProps> = ({
   dashPeriodOptions,
+  selectionContextId,
   onSelect,
   isSubmitting = false,
   onSelectionChange
@@ -63,11 +71,15 @@ export const SelectedPeriodSection: React.FC<SelectedPeriodSectionProps> = ({
   const [selectedMahadashaId, setSelectedMahadashaId] = useState<string>('');
   const [selectedAntardashaId, setSelectedAntardashaId] = useState<string>('');
 
+  // Each new analysis snapshot is a new selection context; clear both selected
+  // IDs. The reset is keyed to the stable analysis identity supplied by the
+  // parent, not the options object reference, so a re-rendered options object
+  // for the same analysis retains the selection.
+  const selectionResetKey = selectionContextId ?? dashPeriodOptions;
   useEffect(() => {
-    // Each new analysis snapshot is a new selection context; clear both selected IDs.
     setSelectedMahadashaId('');
     setSelectedAntardashaId('');
-  }, [dashPeriodOptions]);
+  }, [selectionResetKey]);
 
   const options = dashPeriodOptions ?? { mahadashas: [], diagnostics: [] };
   const selectedMahadasha = options.mahadashas.find(

@@ -63,11 +63,15 @@ const QUALIFICATION_BADGE_CLASSES: Record<ProductQualificationStatus, string> = 
   UNAVAILABLE: 'bg-ca-surface-raised/60 border-ca-border/80 text-ca-text-muted'
 };
 
-// Display-only elapsed duration; does not alter canonical interval or status.
+// Display-only elapsed duration: the canonical interval's timestamp difference
+// (interval.end − interval.start), rendered for information only. It is not a
+// calculated astrological period length and never feeds back into period
+// identity, validation, or synthesis. Equal bounds yield 0; reversed or
+// unparseable bounds yield undefined so the caller shows the invalid-date copy.
 function elapsedDays(start: string, end: string): number | undefined {
   const from = Date.parse(start);
   const to = Date.parse(end);
-  return Number.isFinite(from) && Number.isFinite(to) && to > from ? (to - from) / 86400000 : undefined;
+  return Number.isFinite(from) && Number.isFinite(to) && to >= from ? (to - from) / 86400000 : undefined;
 }
 
 export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
@@ -97,6 +101,8 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
     });
   };
   const duration = elapsedDays(synthesis.period.interval.start, synthesis.period.interval.end);
+  const selectedPeriodId = synthesis.period.selectedPeriodId;
+  const canCopyPeriodId = typeof selectedPeriodId === 'string' && selectedPeriodId.length > 0;
   const localizeWarning = (warning: string): string => {
     const localizedWarnings: Record<string, string> = {
       [AI_UNRESOLVED_EVIDENCE_WARNING]: tReports('ai.unresolvedEvidenceWarning'),
@@ -113,23 +119,26 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
     diagnostic => diagnostic.code === 'CAREER_UNAVAILABLE_NO_CANONICAL_MECHANISMS'
   );
 
-  const [copyStatus, setCopyStatus] = useState<'IDLE' | 'COPIED' | 'ERROR'>('IDLE');
+  const [copyStatus, setCopyStatus] = useState<'IDLE' | 'COPIED' | 'FAILED' | 'UNAVAILABLE'>('IDLE');
   const copyRequest = useRef(0);
   useEffect(() => {
     setCopyStatus('IDLE');
     return () => { copyRequest.current += 1; };
-  }, [synthesis.period.selectedPeriodId]);
+  }, [selectedPeriodId]);
   const copyPeriodId = async () => {
+    if (!canCopyPeriodId) return;
     const request = ++copyRequest.current;
     setCopyStatus('IDLE');
+    const clipboard = typeof navigator === 'undefined' ? undefined : navigator.clipboard;
+    if (!clipboard?.writeText) {
+      if (request === copyRequest.current) setCopyStatus('UNAVAILABLE');
+      return;
+    }
     try {
-      if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
-        throw new Error('Clipboard unavailable');
-      }
-      await navigator.clipboard.writeText(synthesis.period.selectedPeriodId);
+      await clipboard.writeText(selectedPeriodId);
       if (request === copyRequest.current) setCopyStatus('COPIED');
     } catch {
-      if (request === copyRequest.current) setCopyStatus('ERROR');
+      if (request === copyRequest.current) setCopyStatus('FAILED');
     }
   };
 
@@ -151,7 +160,7 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
           </div>
           <div className="text-xs text-ca-text-muted space-y-1">
             <p>{t('selectedPeriodReport.interval')}: {formatDate(synthesis.period.interval.start, language)} – {formatDate(synthesis.period.interval.end, language)} UTC</p>
-            <p>{duration === undefined ? t('selectedPeriodReport.invalidDate') : t('selectedPeriodReport.duration', { days: formatNumber(duration, language, { maximumFractionDigits: 3 }) })}</p>
+            <p>{duration === undefined ? t('selectedPeriodReport.invalidDate') : t('selectedPeriodReport.duration', { days: formatNumber(duration, language, { maximumFractionDigits: 1 }) })}</p>
           </div>
                       <div className="flex flex-wrap items-center gap-2">
               <div
@@ -189,22 +198,46 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
 
             {showTechnicalDetails && (
               <div className="mt-2 space-y-2">
-                <div className="flex items-center justify-between bg-ca-bg/40 border border-ca-border rounded-lg p-2">
-                  <div className="text-xs text-ca-text-muted font-mono-code">{t('selectedPeriodReport.periodId')}</div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs text-ca-text-muted font-mono-code">{synthesis.period.selectedPeriodId}</span>
+                <div className="flex items-center justify-between gap-2 bg-ca-bg/40 border border-ca-border rounded-lg p-2">
+                  <div className="text-xs text-ca-text-muted font-mono-code flex-shrink-0">{t('selectedPeriodReport.periodId')}</div>
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span
+                      className="text-xs text-ca-text-muted font-mono-code truncate"
+                      title={canCopyPeriodId ? selectedPeriodId : undefined}
+                    >
+                      {selectedPeriodId}
+                    </span>
                     <button
                       type="button"
                       aria-label={t('selectedPeriodReport.copyId')}
                       onClick={() => void copyPeriodId()}
-                      className="p-1 hover:bg-ca-surface-raised rounded transition-colors"
+                      disabled={!canCopyPeriodId}
+                      className="p-1 hover:bg-ca-surface-raised rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0"
                       title={t('selectedPeriodReport.copyId')}
                     >
                       <Copy className="w-3 h-3 text-ca-text-muted" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
-                <p aria-live="polite" role="status" className="text-xs text-ca-text-muted">{copyStatus === 'COPIED' ? t('selectedPeriodReport.copied') : copyStatus === 'ERROR' ? t('selectedPeriodReport.clipboardUnavailable') : ''}</p>
+                <p
+                  aria-live="polite"
+                  role="status"
+                  className={`text-xs ${
+                    copyStatus === 'COPIED'
+                      ? 'text-emerald-300'
+                      : copyStatus === 'FAILED' || copyStatus === 'UNAVAILABLE'
+                        ? 'text-rose-300'
+                        : 'text-ca-text-muted'
+                  }`}
+                >
+                  {copyStatus === 'COPIED'
+                    ? t('selectedPeriodReport.copied')
+                    : copyStatus === 'FAILED'
+                      ? t('selectedPeriodReport.copyFailed')
+                      : copyStatus === 'UNAVAILABLE'
+                        ? t('selectedPeriodReport.clipboardUnavailable')
+                        : ''}
+                </p>
               </div>
             )}
           </div>
@@ -649,7 +682,7 @@ const ExpressionRow: React.FC<{ readonly expression: ProductSynthesisCareerExpre
 
       <div className="text-xs text-ca-text-muted">
         {t('selectedPeriodReport.qualification')}: {enumLabel(tEnum, 'synthesisQualificationBasis', expression.qualificationBasis)}
-        {expression.matchBasis && ` • ${t('selectedPeriodReport.matchBasis', { basis: t(`selectedPeriodReport.match.${expression.matchBasis}`) })}`}
+        {expression.matchBasis && ` • ${t('selectedPeriodReport.matchBasis', { basis: enumLabel(tEnum, 'selectedPeriodMatchBasis', expression.matchBasis) })}`}
       </div>
 
       {expression.diagnostics.length > 0 && (

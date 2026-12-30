@@ -22,6 +22,7 @@ import type {
   ProductDashaPeriodOptions,
   ProductSelectedPeriodResult,
   ProductSelectedPeriodSynthesis,
+  ProductSynthesisCareerExpressionRow,
   ProductSynthesisEvidenceReference,
   ProductSynthesisProvenance,
   ProductSynthesisWealthDimensionRow,
