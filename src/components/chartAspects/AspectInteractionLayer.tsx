@@ -1,8 +1,8 @@
 import React from 'react';
-import type { ChartAspectProjection, Planet } from '../../types';
+import type { Planet } from '../../types';
 import type { HouseCoordinates } from './aspectLineGeometry';
 import { AspectLinesSvg } from './AspectLinesSvg';
-import { buildSelectedAspectModel, type SelectedAspectModel } from './selectedAspectModel';
+import type { SelectedAspectModel } from './selectedAspectModel';
 import { resolveAspectHouseRole } from './TargetHouseHighlight';
 
 export function getAspectRole(model: SelectedAspectModel, houseNumber: number) {
@@ -10,17 +10,14 @@ export function getAspectRole(model: SelectedAspectModel, houseNumber: number) {
 }
 
 export interface AspectInteractionLayerProps {
-  projection: ChartAspectProjection;
   selectedPlanet: Planet | null;
   coordinates: HouseCoordinates | null;
-  layout: 'NORTH' | 'SOUTH';
-  model?: SelectedAspectModel;
+  model: SelectedAspectModel;
 }
 
 export const AspectInteractionLayer: React.FC<AspectInteractionLayerProps> = ({
-  projection, selectedPlanet, coordinates, model
+  selectedPlanet, coordinates, model
 }) => {
-  const selected = model ?? buildSelectedAspectModel(projection, selectedPlanet);
-  if (!selectedPlanet || !selected.available || !coordinates) return null;
-  return <AspectLinesSvg sourcePlanet={selectedPlanet} relationships={selected.relationships} coordinates={coordinates} directional />;
+  if (!selectedPlanet || !model.available || !coordinates) return null;
+  return <AspectLinesSvg sourcePlanet={selectedPlanet} relationships={model.relationships} coordinates={coordinates} directional />;
 };
