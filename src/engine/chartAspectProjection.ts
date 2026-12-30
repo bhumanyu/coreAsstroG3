@@ -20,7 +20,8 @@ export function projectChartAspects(input: ChartAspectProjectionInput): ChartAsp
   const signs: Partial<Record<Planet, Sign>> = {};
   const planetToHouseAspects: ChartAspectHouseRelationship[] = [];
   const planetToPlanetAspects: ChartAspectPlanetRelationship[] = [];
-  const byPlanet: Partial<Record<Planet, ChartAspectPlanetRelationship[]>> = {};
+  const byPlanet = {} as Record<Planet, ChartAspectPlanetRelationship[]>;
+  for (const planet of Object.values(Planet)) byPlanet[planet] = [];
   const byHouse: Record<number, ChartAspectHouseRelationship[]> = {};
   for (let house = 1; house <= 12; house++) byHouse[house] = [];
   const asc = input.ascendantSign;
@@ -32,17 +33,34 @@ export function projectChartAspects(input: ChartAspectProjectionInput): ChartAsp
   const missing: Planet[] = [];
   for (const planet of Object.values(Planet)) {
     const position = input.positions?.[planet];
-    const longitude = [position?.longitude, position?.eclipticLongitude, position?.siderealLongitude]
-      .find((value): value is number => typeof value === 'number' && Number.isFinite(value));
+    const longitude = position?.eclipticLongitude !== undefined ? position.eclipticLongitude
+      : position?.longitude !== undefined ? position.longitude : position?.siderealLongitude;
     if (longitude === undefined) {
       missing.push(planet);
       continue;
     }
-    signs[planet] = calculateSign(longitude);
-    if (validAsc) {
-      planetHouses[planet] = calculateWholeSignHouse(asc, signs[planet]!);
-      byPlanet[planet] = [];
+    if (typeof longitude !== 'number' || !Number.isFinite(longitude)) {
+      diagnostics.push(Object.freeze({
+        code: 'INVALID_PRIMARY_LONGITUDE', planet,
+        message: 'The highest-priority supplied longitude is invalid.'
+      }));
+      missing.push(planet);
+      continue;
     }
+    const sign = calculateSign(longitude);
+    if (validAsc) {
+      const derivedHouse = calculateWholeSignHouse(asc, sign);
+      if (position?.house !== undefined && position.house !== derivedHouse) {
+        diagnostics.push(Object.freeze({
+          code: 'POSITION_HOUSE_MISMATCH', planet,
+          message: 'Supplied house contradicts the chart-local whole-sign house.'
+        }));
+        missing.push(planet);
+        continue;
+      }
+      planetHouses[planet] = position?.house ?? derivedHouse;
+    }
+    signs[planet] = sign;
   }
   if (missing.length) diagnostics.push(Object.freeze({
     code: missing.length === Object.values(Planet).length ? 'NO_PLANET_POSITIONS' : 'PARTIAL_PLANET_POSITIONS',
@@ -59,7 +77,8 @@ export function projectChartAspects(input: ChartAspectProjectionInput): ChartAsp
         const targetSign = getTargetSign(sourceSign, rule.offset);
         const targetHouse = calculateWholeSignHouse(asc, targetSign);
         const relationship = Object.freeze({
-          sourcePlanet, sourceSign, sourceHouse, targetSign, targetHouse, aspectType: rule.type
+          sourcePlanet, sourceSign, sourceHouse, targetSign, targetHouse, aspectType: rule.type,
+          houseOffset: rule.offset, aspectOrdinal: rule.offset + 1
         });
         planetToHouseAspects.push(relationship);
         byHouse[targetHouse]!.push(relationship);

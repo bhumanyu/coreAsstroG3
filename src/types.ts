@@ -430,6 +430,8 @@ export interface HouseDrishti {
 }
  
 export interface ChartAspectHouseRelationship {
+  readonly houseOffset: number;
+  readonly aspectOrdinal: number;
   readonly sourcePlanet: Planet;
   readonly sourceSign: Sign;
   readonly sourceHouse: number;
@@ -443,7 +445,8 @@ export interface ChartAspectPlanetRelationship extends ChartAspectHouseRelations
 }
 
 export interface ChartAspectProjectionDiagnostic {
-  readonly code: 'MISSING_ASCENDANT_SIGN' | 'NO_PLANET_POSITIONS' | 'PARTIAL_PLANET_POSITIONS';
+  readonly planet?: Planet;
+  readonly code: 'MISSING_ASCENDANT_SIGN' | 'NO_PLANET_POSITIONS' | 'PARTIAL_PLANET_POSITIONS' | 'POSITION_HOUSE_MISMATCH' | 'INVALID_PRIMARY_LONGITUDE';
   readonly message: string;
   readonly missingPlanets?: readonly Planet[];
 }
@@ -455,11 +458,12 @@ export interface ChartAspectProjection {
   readonly planetHouses: Readonly<Partial<Record<Planet, number>>>;
   readonly planetToHouseAspects: readonly ChartAspectHouseRelationship[];
   readonly planetToPlanetAspects: readonly ChartAspectPlanetRelationship[];
-  readonly aspectsReceivedByPlanet: Readonly<Partial<Record<Planet, readonly ChartAspectPlanetRelationship[]>>>;
+  readonly aspectsReceivedByPlanet: Readonly<Record<Planet, readonly ChartAspectPlanetRelationship[]>>;
   readonly aspectsReceivedByHouse: Readonly<Record<number, readonly ChartAspectHouseRelationship[]>>;
 }
 
 export interface ChartAspectPositionInput {
+  readonly house?: number;
   readonly longitude?: number;
   readonly eclipticLongitude?: number;
   readonly siderealLongitude?: number;

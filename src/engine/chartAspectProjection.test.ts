@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { AspectType, ChartType, Planet, Sign } from '../types';
+import { calculateHoroscope } from './astroEngine';
+import { calculateSign, calculateWholeSignHouse } from './chartMath';
+import { CANONICAL_BIRTH_DETAILS } from '../test/fixtures/canonicalChart';
 import { projectChartAspects } from './chartAspectProjection';
 
 const longitudeForHouse = (house: number) => (house - 1) * 30 + 1;
@@ -53,6 +56,7 @@ describe('projectChartAspects', () => {
     expect(projectChartAspects({ ascendantSign: Sign.ARIES, positions: {
       [Planet.SUN]: at(1), [Planet.MOON]: { longitude: NaN }
     } })).toMatchObject({ computationStatus: 'PARTIAL', diagnostics: [
+      expect.objectContaining({ code: 'INVALID_PRIMARY_LONGITUDE', planet: Planet.MOON }),
       expect.objectContaining({ code: 'PARTIAL_PLANET_POSITIONS' })
     ] });
   });
@@ -83,5 +87,98 @@ describe('projectChartAspects', () => {
     expect(result.planetHouses[Planet.MARS]).toBe(12);
     expect(result.planetToHouseAspects.filter(edge => edge.sourcePlanet === Planet.MARS)
       .map(edge => edge.targetHouse)).toEqual([3, 6, 7]);
+  });
+  it('projects all nine planets with correct offsets and complete incoming indexes', () => {
+    const positions = Object.fromEntries(Object.values(Planet).map((planet, i) => [planet, at(i + 1)]));
+    const result = projectChartAspects({ ascendantSign: Sign.ARIES, positions });
+    const ordinals = {
+      [Planet.MARS]: [4, 7, 8], [Planet.JUPITER]: [5, 7, 9], [Planet.SATURN]: [3, 7, 10],
+      [Planet.SUN]: [7], [Planet.MOON]: [7], [Planet.MERCURY]: [7],
+      [Planet.VENUS]: [7], [Planet.RAHU]: [7], [Planet.KETU]: [7]
+    };
+    for (const planet of Object.values(Planet)) {
+      const edges = result.planetToHouseAspects.filter(edge => edge.sourcePlanet === planet);
+      expect(edges.map(edge => edge.aspectOrdinal)).toEqual(ordinals[planet]);
+      expect(edges.map(edge => edge.houseOffset)).toEqual(ordinals[planet].map(n => n - 1));
+      expect(result.aspectsReceivedByPlanet[planet]).toEqual(
+        result.planetToPlanetAspects.filter(edge => edge.targetPlanet === planet));
+    }
+    for (const edge of result.planetToHouseAspects) {
+      expect(result.aspectsReceivedByHouse[edge.targetHouse]).toContain(edge);
+    }
+    for (const edge of result.planetToPlanetAspects) {
+      expect(edge.aspectOrdinal).toBe(edge.houseOffset + 1);
+    }
+    expect(Object.keys(projectChartAspects({}).aspectsReceivedByPlanet)).toEqual(Object.values(Planet));
+  });
+
+  it('rejects malformed primary longitude without falling back', () => {
+    const result = projectChartAspects({ ascendantSign: Sign.ARIES, positions: {
+      [Planet.MARS]: { eclipticLongitude: NaN, longitude: 45 },
+      [Planet.SUN]: { eclipticLongitude: 1, longitude: 45, siderealLongitude: 90 }
+    } });
+    expect(result.computationStatus).toBe('PARTIAL');
+    expect(result.diagnostics).toContainEqual(expect.objectContaining({
+      code: 'INVALID_PRIMARY_LONGITUDE', planet: Planet.MARS
+    }));
+    expect(result.planetHouses[Planet.MARS]).toBeUndefined();
+    expect(result.planetHouses[Planet.SUN]).toBe(1);
+    expect(result.planetToHouseAspects.every(edge => edge.sourcePlanet !== Planet.MARS)).toBe(true);
+    expect(result.planetToPlanetAspects.every(edge => edge.targetPlanet !== Planet.MARS)).toBe(true);
+  });
+
+  it('excludes contradictory houses and accepts consistent houses', () => {
+    const result = projectChartAspects({ ascendantSign: Sign.ARIES, positions: {
+      [Planet.MARS]: { longitude: 1, house: 2 },
+      [Planet.SUN]: { longitude: 181, house: 7 }
+    } });
+    expect(result.computationStatus).toBe('PARTIAL');
+    expect(result.diagnostics).toContainEqual(expect.objectContaining({
+      code: 'POSITION_HOUSE_MISMATCH', planet: Planet.MARS
+    }));
+    expect(result.planetHouses[Planet.MARS]).toBeUndefined();
+    expect(result.planetHouses[Planet.SUN]).toBe(7);
+    expect(result.planetToPlanetAspects).toEqual([]);
+    const complete = projectChartAspects({ ascendantSign: Sign.ARIES, positions:
+      Object.fromEntries(Object.values(Planet).map((planet, i) => [planet, { ...at(i + 1), house: i + 1 }]))
+    });
+    expect(complete.computationStatus).toBe('COMPLETE');
+    expect(complete.diagnostics).toEqual([]);
+  });
+
+  it('projects real D1/D3/D9/D10 chart positions and exposes contradictory producer houses', () => {
+    const horoscope = calculateHoroscope(CANONICAL_BIRTH_DETAILS, { asOf: '2026-12-30T00:00:00Z' });
+    const chartTypes = [ChartType.D1, ChartType.D3, ChartType.D9, ChartType.D10];
+    const housesByPlanet = new Map<Planet, Set<number>>();
+    const ascendants = new Set<Sign>();
+    for (const chartType of chartTypes) {
+      const chart = horoscope.charts[chartType];
+      expect(chart.ascendantSign).toBe(calculateSign(chart.ascendantLongitude));
+      ascendants.add(chart.ascendantSign);
+      const result = projectChartAspects({
+        chartType, ascendantSign: chart.ascendantSign, positions: chart.positions
+      });
+      expect(result.chartType).toBe(chartType);
+      if (chartType !== ChartType.D1) expect(result.computationStatus).toBe('COMPLETE');
+      for (const planet of Object.values(Planet)) {
+        const position = chart.positions[planet];
+        const expected = calculateWholeSignHouse(chart.ascendantSign, calculateSign(position.eclipticLongitude));
+        if (position.house !== undefined && position.house !== expected) {
+          // D1 currently retains raw generated positions with placeholder houses.
+          expect(chartType).toBe(ChartType.D1);
+          expect(result.diagnostics).toContainEqual(expect.objectContaining({
+            code: 'POSITION_HOUSE_MISMATCH', planet
+          }));
+          expect(result.planetHouses[planet]).toBeUndefined();
+        } else {
+          expect(result.planetHouses[planet]).toBe(expected);
+          const houses = housesByPlanet.get(planet) ?? new Set<number>();
+          houses.add(expected);
+          housesByPlanet.set(planet, houses);
+        }
+      }
+    }
+    expect(ascendants.size).toBeGreaterThan(1);
+    expect([...housesByPlanet.values()].some(houses => houses.size > 1)).toBe(true);
   });
 });
