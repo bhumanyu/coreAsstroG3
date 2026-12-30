@@ -30,8 +30,6 @@ export function chartAspectAdapter(chart?: ChartAspectSource | null): ChartAspec
 
 export interface ChartInteractionState {
   selectedPlanet: Planet | null;
-  selectedHouse: number | null;
-  aspectVisibility: 'SELECTED' | 'HIDDEN';
 }
 
 export function toggleSelectedPlanet(state: ChartInteractionState, planet: Planet): ChartInteractionState {

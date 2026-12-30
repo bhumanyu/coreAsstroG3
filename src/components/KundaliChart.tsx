@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { Chart, Planet, DignityStatus, PlanetFact, PlanetCondition, PlanetaryPositions } from '../types';
 import { SIGNS_METADATA, SIGNS_ORDER, PLANETS_METADATA } from '../data/astroData';
 import { calculateSign, calculateDignity, calculateCombustion } from '../engine/astroEngine';
@@ -6,8 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { enumLabel } from '../i18n/enumLabels';
 import { useAstrologyNames } from '../i18n/useAstrologyNames';
 
-import { projectChartAspects } from '../engine/chartAspectProjection';
-import { chartAspectAdapter, resolveChartAscendant, type ChartInteractionState, toggleSelectedPlanet } from './chartAspects/chartAspectAdapter';
+import { resolveChartAscendant } from './chartAspects/chartAspectAdapter';
+import { useChartAspectProjection } from './chartAspects/useChartAspectProjection';
 
 interface KundaliChartProps {
   chart: Chart;
@@ -87,7 +87,12 @@ const getPlanetMarkers = (entry: SignPlanetEntry): PlanetMarker[] => {
   return markers;
 };
 
-const PlanetLabel: React.FC<{ entry: SignPlanetEntry; signName?: string; onSelect?: (planet: Planet) => void }> = ({ entry, signName, onSelect }) => {
+const PlanetLabel: React.FC<{
+  entry: SignPlanetEntry;
+  signName?: string;
+  selected?: boolean;
+  onSelect?: (planet: Planet) => void;
+}> = ({ entry, signName, selected = false, onSelect }) => {
   const { t } = useTranslation('astrology');
   const { t: tEnum } = useTranslation('enums');
   const { planetName } = useAstrologyNames();
@@ -99,8 +104,11 @@ const PlanetLabel: React.FC<{ entry: SignPlanetEntry; signName?: string; onSelec
   const tooltip = [planetNameText, degreeText, dignityText, markerText].filter(Boolean).join(' · ');
 
   return (
-    <span
-      className={`font-mono-code text-[13px] leading-tight whitespace-nowrap ${getDignityBadgeClass(entry.dignity)}`}
+    <button
+      type="button"
+      aria-pressed={selected}
+      aria-label={t(selected ? 'aspects.planetSelected' : 'aspects.selectPlanet', { planet: planetNameText })}
+      className={`appearance-none bg-transparent border-0 p-0 m-0 cursor-pointer font-mono-code text-[13px] leading-tight whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ca-primary focus-visible:ring-offset-1 rounded-sm ${getDignityBadgeClass(entry.dignity)}`}
       title={tooltip}
       onClick={() => onSelect?.(entry.planet)}
     >
@@ -111,7 +119,7 @@ const PlanetLabel: React.FC<{ entry: SignPlanetEntry; signName?: string; onSelec
           {m.symbol}
         </sup>
       ))}
-    </span>
+    </button>
   );
 };
 
@@ -178,11 +186,7 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
   const { t } = useTranslation('astrology');
   const { signName } = useAstrologyNames();
 
-  const projection = useMemo(() => projectChartAspects(chartAspectAdapter(chart)), [chart]);
-  const [interaction, setInteraction] = useState<ChartInteractionState>({
-    selectedPlanet: null, selectedHouse: null, aspectVisibility: 'SELECTED'
-  });
-  const selectPlanet = (planet: Planet) => setInteraction(previous => toggleSelectedPlanet(previous, planet));
+  const { interaction, selectPlanet } = useChartAspectProjection(chart);
   const ascSign = resolveChartAscendant(chart);
   const ascSignMeta = ascSign ? SIGNS_METADATA[ascSign] : undefined;
 
@@ -212,7 +216,10 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
     const planet = pKey as Planet;
     const longVal = getPositionLongitude(pos);
     const sign = calculateSign(longVal);
-    const signNum = SIGNS_METADATA[sign]?.number ?? 1;
+    const signMeta = SIGNS_METADATA[sign];
+    if (!signMeta) return;
+    const signNum = signMeta.number;
+    if (!signNum) return;
     const degInSign = longVal % 30;
     const dignity = calculateDignity(planet, sign, degInSign).status;
 
@@ -274,10 +281,7 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
   });
 
   return (
-    <div className="bg-ca-surface/90 border border-ca-border rounded-2xl p-5 shadow-xl"
-      data-aspect-status={import.meta.env.DEV ? projection.computationStatus : undefined}
-      data-aspect-houses={import.meta.env.DEV ? JSON.stringify(projection.planetHouses) : undefined}
-      data-selected-planet={import.meta.env.DEV ? interaction.selectedPlanet ?? undefined : undefined}>
+    <div className="bg-ca-surface/90 border border-ca-border rounded-2xl p-5 shadow-xl">
       {/* Header & Style Toggle */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 border-b border-ca-border pb-3">
         <div>
@@ -376,7 +380,12 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
                             key={pIdx}
                             className="px-1 py-0.5 bg-ca-surface/90 rounded border border-ca-border inline-flex items-baseline"
                           >
-                            <PlanetLabel entry={p} signName={signName(signMeta?.sign)} onSelect={selectPlanet} />
+                            <PlanetLabel
+                              entry={p}
+                              signName={signName(signMeta?.sign)}
+                              selected={interaction.selectedPlanet === p.planet}
+                              onSelect={selectPlanet}
+                            />
                           </span>
                         ))
                       )}
@@ -423,6 +432,7 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
                   <HouseBox
                     key={houseNum}
                     onSelect={selectPlanet}
+                    selectedPlanet={interaction.selectedPlanet}
                     houseNum={houseNum}
                     signNum={signNum}
                     planets={planets}
@@ -448,6 +458,7 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
 
 interface HouseBoxProps {
   onSelect?: (planet: Planet) => void;
+  selectedPlanet?: Planet | null;
   houseNum: number;
   signNum: number;
   planets: SignPlanetEntry[];
@@ -457,7 +468,7 @@ interface HouseBoxProps {
   style: React.CSSProperties;
 }
 
-const HouseBox: React.FC<HouseBoxProps> = ({ signNum, planets, isLagna, isDiamond, signName, style, onSelect }) => {
+const HouseBox: React.FC<HouseBoxProps> = ({ signNum, planets, isLagna, isDiamond, signName, style, onSelect, selectedPlanet }) => {
   return (
     <div
       className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center text-center"
@@ -483,7 +494,13 @@ const HouseBox: React.FC<HouseBoxProps> = ({ signNum, planets, isLagna, isDiamon
           }`}
         >
           {planets.map((p, idx) => (
-            <PlanetLabel key={idx} entry={p} signName={signName} onSelect={onSelect} />
+            <PlanetLabel
+              key={idx}
+              entry={p}
+              signName={signName}
+              selected={selectedPlanet === p.planet}
+              onSelect={onSelect}
+            />
           ))}
         </div>
       )}
