@@ -307,6 +307,11 @@ export const resources = {
       legendDebilitated: 'Debilitated',
       legendVargottama: 'Vargottama',
       aspects: {
+        sourceHouse: 'Source house {{house}}',
+        targetHouse: 'target house {{house}}',
+        directionalRelationship: '{{planet}} aspects from house {{source}} to {{target}}',
+        noRelationships: 'No available aspect relationships for {{planet}}',
+        partialRelationships: 'Partial aspect relationships; some chart evidence is unavailable.',
         selectPlanet: 'Select {{planet}} aspects',
         clearSelection: 'Clear aspect selection',
         planetSelected: '{{planet}} aspects selected',
@@ -4426,6 +4431,11 @@ export const resources = {
       legendDebilitated: 'नीच',
       legendVargottama: 'वर्गोत्तम',
       aspects: {
+        sourceHouse: 'स्रोत भाव {{house}}',
+        targetHouse: 'लक्ष्य भाव {{house}}',
+        directionalRelationship: '{{planet}} भाव {{source}} से {{target}} पर दृष्टि डालता है',
+        noRelationships: '{{planet}} के दृष्टि संबंध उपलब्ध नहीं हैं',
+        partialRelationships: 'आंशिक दृष्टि संबंध; कुछ कुंडली तथ्य उपलब्ध नहीं हैं।',
         selectPlanet: '{{planet}} के पहलुओं का चयन करें',
         clearSelection: 'पहलू चयन साफ़ करें',
         planetSelected: '{{planet}} के पहलुओं का चयन किया गया',

@@ -61,3 +61,13 @@ export function getSouthIndianHouseCoordinates(ascendantSignNumber: number): Hou
   }
   return Object.freeze(coordinates);
 }
+
+/** Pull back without crossing the source, including coincident endpoints. */
+export function shortenLineEnd(source: Point2D, target: Point2D, inset: number): Point2D {
+  const dx = target.x - source.x;
+  const dy = target.y - source.y;
+  const distance = Math.hypot(dx, dy);
+  if (!Number.isFinite(distance) || distance === 0 || !Number.isFinite(inset) || inset <= 0) return target;
+  const ratio = Math.min(inset, distance / 2) / distance;
+  return { x: target.x - dx * ratio, y: target.y - dy * ratio };
+}

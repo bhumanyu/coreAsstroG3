@@ -76,3 +76,17 @@ describe('AspectLinesSvg', () => {
     expect(svg).toHaveClass('pointer-events-none');
   });
 });
+
+it('uses unique directional markers and shortens toward the source', () => {
+  const coordinates = { 1: { x: 10, y: 10 }, 4: { x: 30, y: 10 } };
+  const { container } = render(<><AspectLinesSvg directional sourcePlanet={Planet.MARS} relationships={relationships} coordinates={coordinates} />
+    <AspectLinesSvg directional sourcePlanet={Planet.MARS} relationships={relationships} coordinates={coordinates} /></>);
+  const markers = [...container.querySelectorAll('marker')];
+  expect(markers).toHaveLength(2);
+  expect(markers[0].id).not.toBe(markers[1].id);
+  screen.getAllByTestId('aspect-line').forEach((line, index) => {
+    expect(line).toHaveAttribute('marker-end', `url(#${markers[index].id})`);
+    expect(line).toHaveAttribute('x1', '10');
+    expect(line).toHaveAttribute('x2', '25');
+  });
+});
