@@ -7,7 +7,7 @@
  * evidence, missingInputs, provenance, diagnostics.
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import type {
   ProductSelectedPeriodSynthesis,
   ProductSynthesisCareerExpressionRow,
@@ -31,7 +31,9 @@ import {
   AI_UNRESOLVED_REASON_EVIDENCE_WARNING
 } from '../../ai/product/aiExplanationTypes';
 import i18n from '../../i18n/i18n';
-import { getLocale } from '../../i18n/localeUtils';
+import { formatNumber } from '../../i18n/localeUtils';
+import { formatPeriodDate } from './SelectedPeriodSection';
+import { useAstrologyNames } from '../../i18n/useAstrologyNames';
 
 export interface SelectedPeriodReportProps {
   readonly synthesis: ProductSelectedPeriodSynthesis;
@@ -62,14 +64,11 @@ const QUALIFICATION_BADGE_CLASSES: Record<ProductQualificationStatus, string> = 
   UNAVAILABLE: 'bg-ca-surface-raised/60 border-ca-border/80 text-ca-text-muted'
 };
 
-function formatDate(isoString: string, language: 'en' | 'hi'): string {
-  const date = new Date(isoString);
-  return date.toLocaleDateString(getLocale(language), {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    numberingSystem: 'latn'
-  });
+// Display-only elapsed duration; does not alter canonical interval or status.
+function elapsedDays(start: string, end: string): number | undefined {
+  const from = Date.parse(start);
+  const to = Date.parse(end);
+  return Number.isFinite(from) && Number.isFinite(to) && to > from ? (to - from) / 86400000 : undefined;
 }
 
 export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
@@ -86,6 +85,9 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
       ? t('selectedPeriodReport.qualificationProvisional')
       : t('selectedPeriodReport.qualificationUnavailable');
   const language: 'en' | 'hi' = i18n.language.startsWith('hi') ? 'hi' : 'en';
+  const { planetName } = useAstrologyNames();
+  const formatDate = (value: string, locale: 'en' | 'hi') => formatPeriodDate(value, locale) ?? t('selectedPeriodReport.invalidDate');
+  const duration = elapsedDays(synthesis.period.interval.start, synthesis.period.interval.end);
   const localizeWarning = (warning: string): string => {
     const localizedWarnings: Record<string, string> = {
       [AI_UNRESOLVED_EVIDENCE_WARNING]: tReports('ai.unresolvedEvidenceWarning'),
@@ -102,8 +104,24 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
     diagnostic => diagnostic.code === 'CAREER_UNAVAILABLE_NO_CANONICAL_MECHANISMS'
   );
 
-  const copyPeriodId = () => {
-    navigator.clipboard.writeText(synthesis.period.selectedPeriodId);
+  const [copyStatus, setCopyStatus] = useState<'IDLE' | 'COPIED' | 'ERROR'>('IDLE');
+  const copyRequest = useRef(0);
+  useEffect(() => {
+    setCopyStatus('IDLE');
+    return () => { copyRequest.current += 1; };
+  }, [synthesis.period.selectedPeriodId]);
+  const copyPeriodId = async () => {
+    const request = ++copyRequest.current;
+    setCopyStatus('IDLE');
+    try {
+      if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
+        throw new Error('Clipboard unavailable');
+      }
+      await navigator.clipboard.writeText(synthesis.period.selectedPeriodId);
+      if (request === copyRequest.current) setCopyStatus('COPIED');
+    } catch {
+      if (request === copyRequest.current) setCopyStatus('ERROR');
+    }
   };
 
   return (
@@ -119,16 +137,14 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
 
         <div className="space-y-3">
           {/* Primary information: MD/AD planets, interval, temporal relation, qualification */}
-          <div className="flex items-center justify-between">
-            <div className="space-y-1">
-              <div className="text-sm text-ca-text-muted font-mono-code font-semibold">
-                {synthesis.period.mahadashaPlanet} MD → {synthesis.period.antardashaPlanet} AD
-              </div>
-              <div className="text-xs text-ca-text-muted font-mono-code">
-                {formatDate(synthesis.period.interval.start, language)} – {formatDate(synthesis.period.interval.end, language)}
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
+          <div className="text-lg font-semibold text-ca-text break-words">
+            {planetName(synthesis.period.mahadashaPlanet.toUpperCase())} MD → {planetName(synthesis.period.antardashaPlanet.toUpperCase())} AD
+          </div>
+          <div className="text-xs text-ca-text-muted space-y-1">
+            <p>{t('selectedPeriodReport.interval')}: {formatDate(synthesis.period.interval.start, language)} – {formatDate(synthesis.period.interval.end, language)} UTC</p>
+            <p>{duration === undefined ? t('selectedPeriodReport.invalidDate') : t('selectedPeriodReport.duration', { days: formatNumber(duration, language, { maximumFractionDigits: 3 }) })}</p>
+          </div>
+                      <div className="flex flex-wrap items-center gap-2">
               <div
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-mono-code ${TEMPORAL_BADGE_CLASSES[synthesis.period.temporalRelation]}`}
               >
@@ -142,15 +158,14 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
                 <span>{enumLabel(tEnum, 'productQualificationStatus', synthesis.qualificationStatus)}</span>
               </div>
             </div>
-          </div>
-
           <div className="text-xs text-ca-text-muted font-mono-code">
-            {t('selectedPeriodReport.analysisAsOf')}: {formatDate(synthesis.period.analysisAsOf, language)}
+            {t('selectedPeriodReport.analysisAsOf')}: {formatDate(synthesis.period.analysisAsOf, language)} UTC
           </div>
 
           {/* Expandable Technical Details */}
           <div className="pt-2 border-t border-ca-border/60">
             <button
+              type="button"
               onClick={() => setShowTechnicalDetails(!showTechnicalDetails)}
               aria-expanded={showTechnicalDetails}
               className="flex items-center gap-1.5 text-xs text-ca-text-muted hover:text-ca-text transition-colors"
@@ -170,7 +185,9 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
                   <div className="flex items-center gap-2">
                     <span className="text-xs text-ca-text-muted font-mono-code">{synthesis.period.selectedPeriodId}</span>
                     <button
-                      onClick={copyPeriodId}
+                      type="button"
+                      aria-label={t('selectedPeriodReport.copyId')}
+                      onClick={() => void copyPeriodId()}
                       className="p-1 hover:bg-ca-surface-raised rounded transition-colors"
                       title={t('selectedPeriodReport.copyId')}
                     >
@@ -178,6 +195,7 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
                     </button>
                   </div>
                 </div>
+                <p aria-live="polite" role="status" className="text-xs text-ca-text-muted">{copyStatus === 'COPIED' ? t('selectedPeriodReport.copied') : copyStatus === 'ERROR' ? t('selectedPeriodReport.clipboardUnavailable') : ''}</p>
               </div>
             )}
           </div>
@@ -185,18 +203,20 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
 
         {/* Domain Toggle */}
         {onDomainToggle && (
-          <div className="flex items-center gap-2 pt-2 border-t border-ca-border/60">
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-ca-border/60">
             <span className="text-xs font-mono-code text-ca-text-muted">{t('selectedPeriodReport.show')}</span>
             {(['CAREER', 'WEALTH', 'BOTH'] as const).map(d => (
               <button
                 key={d}
+                type="button"
+                aria-pressed={domainToggle === d}
                 onClick={() => onDomainToggle(d)}
                 className={`px-2.5 py-1 rounded text-xs font-mono-code transition-colors ${domainToggle === d
                   ? 'bg-ca-primary text-white border border-ca-primary/30'
                   : 'bg-ca-surface-raised text-ca-text-muted hover:bg-ca-surface-hover border border-ca-border/60'
                   }`}
               >
-                {d}
+                {d === 'BOTH' ? t('selectedPeriodReport.domain.BOTH') : enumLabel(tEnum, 'analysisDomain', d)}
               </button>
             ))}
           </div>
@@ -217,7 +237,7 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
             </span>
             <div className="flex items-center gap-2 ml-auto">
               <span className="text-xs text-ca-text-muted font-mono-code">
-                {t('selectedPeriodReport.basis')}: {synthesis.career.qualificationBasis}
+                {t('selectedPeriodReport.basis')}: {enumLabel(tEnum, 'synthesisQualificationBasis', synthesis.career.qualificationBasis)}
               </span>
             </div>
           </div>
@@ -613,7 +633,7 @@ const ExpressionRow: React.FC<{ readonly expression: ProductSynthesisCareerExpre
 
       <div className="text-xs text-ca-text-muted">
         {t('selectedPeriodReport.qualification')}: {enumLabel(tEnum, 'synthesisQualificationBasis', expression.qualificationBasis)}
-        {expression.matchBasis && ` • Match: ${expression.matchBasis}`}
+        {expression.matchBasis && ` • ${t('selectedPeriodReport.matchBasis', { basis: t(`selectedPeriodReport.match.${expression.matchBasis}`) })}`}
       </div>
 
       {expression.diagnostics.length > 0 && (
@@ -638,7 +658,7 @@ const WealthDimensionRow: React.FC<{ readonly dimension: ProductSynthesisWealthD
           <span>
             {dimension.effect
               ? enumLabel(tEnum, 'activationEffect', dimension.effect)
-              : dimension.resolutionStatus ?? 'NOT_ASSESSED'}
+              : dimension.resolutionStatus && ['RESOLVED', 'PARTIAL', 'UNAVAILABLE', 'NOT_ASSESSED'].includes(dimension.resolutionStatus) ? t(`selectedPeriodReport.resolution.${dimension.resolutionStatus}`) : t('selectedPeriodReport.resolution.NOT_ASSESSED')}
           </span>
         </div>
       </div>
