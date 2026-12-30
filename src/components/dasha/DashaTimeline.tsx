@@ -84,11 +84,24 @@ function TimelineContent({ viewModel }: { viewModel: DashaTimingViewModel }) {
   </>;
 }
 
-export function DashaTimeline({ viewModel }: DashaTimelineProps) {
+export function DashaTimeline({ viewModel, projectionStatus, onRetry }: DashaTimelineProps) {
   const { t } = useTranslation('dasha');
-  if (!viewModel) return null;
+  const completeness = viewModel?.timeline.completeness?.status;
+  const failed = projectionStatus === 'ERROR';
+  const retrying = projectionStatus === 'RETRYING';
+  const unavailable = !viewModel || viewModel.timeline.availability === 'UNAVAILABLE' ||
+    viewModel.timeline.periods.length === 0 || completeness === 'INVALID_HORIZON' || completeness === 'INVALID_TIMELINE';
   return <section aria-label={t('timeline.title')} className="bg-ca-surface/70 border border-ca-border rounded-2xl p-3 sm:p-6 space-y-3 min-w-0 text-ca-text">
     <h2 className="font-semibold text-base">{t('timeline.title')}</h2>
-    <TimelineContent key={viewModel.asOf} viewModel={viewModel} />
+    {failed || retrying ? <div aria-live="polite" className="space-y-2 text-sm text-ca-text-muted">
+      <p>{t(retrying ? 'timeline.retrying' : 'timeline.failed')}</p>
+      {onRetry && <button type="button" disabled={retrying} onClick={() => void onRetry()} className="border border-ca-border rounded px-3 py-2 focus-visible:ring-2 focus-visible:ring-ca-primary disabled:opacity-50">{t('timeline.retry')}</button>}
+    </div> : <>
+      {completeness && <p className="text-sm text-ca-text-muted">{t(`timeline.completeness.${completeness}`)}</p>}
+      {unavailable || !viewModel ? <p className="text-sm text-ca-text-muted">{t(viewModel ? 'timeline.unavailable' : 'timeline.missing')}</p> : <>
+        {(viewModel.timeline.availability === 'PARTIAL' || viewModel.availability === 'PARTIAL') && <p className="text-sm text-ca-text-muted">{t('timeline.partial')}</p>}
+        <TimelineContent key={viewModel.asOf} viewModel={viewModel} />
+      </>}
+    </>}
   </section>;
 }
