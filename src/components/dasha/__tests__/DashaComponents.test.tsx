@@ -107,7 +107,12 @@ describe('Dasha Presentational Components (P-UI-07)', () => {
       expect(disclosure).toHaveAttribute('aria-expanded', 'false');
       fireEvent.click(disclosure);
       fireEvent.click(screen.getByRole('button', { name: 'Copy ID' }));
-      await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(mode === 'success' ? 'Period ID copied' : 'Clipboard unavailable'));
+      const expectedFeedback = mode === 'success'
+        ? 'Period ID copied'
+        : mode === 'denied'
+          ? 'Could not copy the period ID'
+          : 'Clipboard unavailable';
+      await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(expectedFeedback));
       if (mode !== 'missing') expect(writeText).toHaveBeenCalledWith(synthesis.period.selectedPeriodId);
     } finally {
       if (descriptor) Object.defineProperty(navigator, 'clipboard', descriptor);
@@ -540,6 +545,45 @@ describe('Dasha Presentational Components (P-UI-07)', () => {
   describe('SelectedPeriodReport', () => {
     const openTechnicalEvidence = () => {
       fireEvent.click(screen.getByRole('button', { name: 'Technical evidence' }));
+    };
+
+    const makePeriodOptions = (): ProductDashaPeriodOptions => ({
+      mahadashas: [{
+        id: 'md_jupiter',
+        planet: 'Jupiter',
+        start: '2020-01-01T00:00:00.000Z',
+        end: '2036-01-01T00:00:00.000Z',
+        valid: true,
+        diagnostics: [],
+        temporalRelation: 'CURRENT',
+        antardashas: [{
+          id: 'ad_saturn',
+          planet: 'Saturn',
+          start: '2020-01-01T00:00:00.000Z',
+          end: '2022-01-01T00:00:00.000Z',
+          valid: true,
+          diagnostics: [],
+          temporalRelation: 'PAST'
+        }, {
+          id: 'ad_mars',
+          planet: 'Mars',
+          start: '2022-01-01T00:00:00.000Z',
+          end: '2024-01-01T00:00:00.000Z',
+          valid: true,
+          diagnostics: [],
+          temporalRelation: 'CURRENT'
+        }]
+      }],
+      diagnostics: []
+    });
+
+    const selectValidPeriod = () => {
+      fireEvent.change(screen.getByRole('combobox', { name: /Mahadasha/i }), {
+        target: { value: 'md_jupiter' }
+      });
+      fireEvent.change(screen.getByRole('combobox', { name: /Antardasha/i }), {
+        target: { value: 'ad_saturn' }
+      });
     };
 
     it('renders primary period information (MD/AD planets, interval, temporal relation)', () => {
@@ -1404,6 +1448,240 @@ describe('Dasha Presentational Components (P-UI-07)', () => {
       // Live region should announce "Analyzing"
       const statusRegion = screen.getByRole('status');
       expect(statusRegion).toHaveTextContent('Analyzing the selected period…');
+    });
+
+    it('SelectedPeriodSection: retains the selection when a new options object arrives under the same analysis identity', () => {
+      const options = makePeriodOptions();
+      const onSelect = vi.fn();
+      const { rerender } = render(
+        <SelectedPeriodSection
+          dashPeriodOptions={options}
+          selectionContextId="analysis-1"
+          onSelect={onSelect}
+        />
+      );
+      selectValidPeriod();
+      expect(screen.getByRole('button', { name: /Analyze Selected Period/i })).toBeEnabled();
+
+      // Same analysis identity, new options object reference.
+      rerender(
+        <SelectedPeriodSection
+          dashPeriodOptions={{ ...options, mahadashas: options.mahadashas.map((md) => ({ ...md })) }}
+          selectionContextId="analysis-1"
+          onSelect={onSelect}
+        />
+      );
+
+      expect(screen.getByRole('combobox', { name: /Mahadasha/i })).toHaveValue('md_jupiter');
+      expect(screen.getByRole('combobox', { name: /Antardasha/i })).toHaveValue('ad_saturn');
+      expect(screen.getByRole('button', { name: /Analyze Selected Period/i })).toBeEnabled();
+    });
+
+    it('SelectedPeriodSection: clears the selection when the analysis identity changes', () => {
+      const options = makePeriodOptions();
+      const { rerender } = render(
+        <SelectedPeriodSection
+          dashPeriodOptions={options}
+          selectionContextId="analysis-1"
+          onSelect={vi.fn()}
+        />
+      );
+      selectValidPeriod();
+      expect(screen.getByRole('button', { name: /Analyze Selected Period/i })).toBeEnabled();
+
+      rerender(
+        <SelectedPeriodSection
+          dashPeriodOptions={options}
+          selectionContextId="analysis-2"
+          onSelect={vi.fn()}
+        />
+      );
+
+      expect(screen.getByRole('combobox', { name: /Mahadasha/i })).toHaveValue('');
+      expect(screen.getByRole('combobox', { name: /Antardasha/i })).toHaveValue('');
+      expect(screen.getByRole('button', { name: /Analyze Selected Period/i })).toBeDisabled();
+    });
+
+    it('SelectedPeriodSection: blocks submit when refreshed options invalidate the retained selection', () => {
+      const options = makePeriodOptions();
+      const onSelect = vi.fn();
+      const { rerender } = render(
+        <SelectedPeriodSection
+          dashPeriodOptions={options}
+          selectionContextId="analysis-1"
+          onSelect={onSelect}
+        />
+      );
+      selectValidPeriod();
+
+      const invalidated: ProductDashaPeriodOptions = {
+        ...options,
+        mahadashas: options.mahadashas.map((md) => ({
+          ...md,
+          antardashas: md.antardashas.map((ad) =>
+            ad.id === 'ad_saturn' ? { ...ad, valid: false, diagnostics: ['INVALID_ANTARDASHA_INTERVAL'] } : ad
+          )
+        }))
+      };
+      rerender(
+        <SelectedPeriodSection
+          dashPeriodOptions={invalidated}
+          selectionContextId="analysis-1"
+          onSelect={onSelect}
+        />
+      );
+
+      const submitButton = screen.getByRole('button', { name: /Analyze Selected Period/i });
+      expect(submitButton).toBeDisabled();
+      fireEvent.click(submitButton);
+      expect(onSelect).not.toHaveBeenCalled();
+    });
+
+    it('SelectedPeriodSection: blocks resubmission while a submission is in progress', () => {
+      const onSelect = vi.fn();
+      render(
+        <SelectedPeriodSection
+          dashPeriodOptions={makePeriodOptions()}
+          selectionContextId="analysis-1"
+          onSelect={onSelect}
+          isSubmitting={true}
+        />
+      );
+
+      const submitButton = screen.getByRole('button', { name: /Analyzing the selected period/i });
+      expect(submitButton).toBeDisabled();
+      fireEvent.click(submitButton);
+      expect(onSelect).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['a valid interval', { start: '2020-01-01T00:00:00.000Z', end: '2022-01-01T00:00:00.000Z' }, 'Elapsed duration: 731 days'],
+      ['equal start and end', { start: '2020-01-01T00:00:00.000Z', end: '2020-01-01T00:00:00.000Z' }, 'Elapsed duration: 0 days'],
+      ['end before start', { start: '2022-01-01T00:00:00.000Z', end: '2020-01-01T00:00:00.000Z' }, 'Date unavailable'],
+      ['an invalid date', { start: 'not-a-date', end: '2022-01-01T00:00:00.000Z' }, 'Date unavailable'],
+      ['a missing date', { start: '', end: '2022-01-01T00:00:00.000Z' }, 'Date unavailable'],
+      ['a fractional-day interval', { start: '2020-01-01T00:00:00.000Z', end: '2020-01-02T12:00:00.000Z' }, 'Elapsed duration: 1.5 days']
+    ])('renders elapsed duration for %s', (_label, interval, expected) => {
+      const base = makeSynthesis();
+      const synthesis = {
+        ...base,
+        period: { ...base.period, interval }
+      };
+      render(<SelectedPeriodReport synthesis={synthesis} />);
+      expect(screen.getByText(expected)).toBeInTheDocument();
+    });
+
+    it('disables the copy control and skips the clipboard when the period ID is empty', () => {
+      const descriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+      const writeText = vi.fn().mockResolvedValue(undefined);
+      try {
+        Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+        const base = makeSynthesis();
+        const synthesis = {
+          ...base,
+          period: { ...base.period, selectedPeriodId: '' }
+        };
+        render(<SelectedPeriodReport synthesis={synthesis} />);
+        openTechnicalEvidence();
+
+        const copyButton = screen.getByRole('button', { name: 'Copy ID' });
+        expect(copyButton).toBeDisabled();
+        fireEvent.click(copyButton);
+        expect(writeText).not.toHaveBeenCalled();
+      } finally {
+        if (descriptor) Object.defineProperty(navigator, 'clipboard', descriptor);
+        else Reflect.deleteProperty(navigator, 'clipboard');
+      }
+    });
+
+    it('resets copy feedback when the selected period ID changes', async () => {
+      const descriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+      const writeText = vi.fn().mockResolvedValue(undefined);
+      try {
+        Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+        const first = makeSynthesis();
+        const second = makeSynthesis({
+          period: { ...first.period, selectedPeriodId: 'other-period-id' }
+        });
+        const { rerender } = render(<SelectedPeriodReport synthesis={first} />);
+        openTechnicalEvidence();
+        fireEvent.click(screen.getByRole('button', { name: 'Copy ID' }));
+        await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Period ID copied'));
+
+        rerender(<SelectedPeriodReport synthesis={second} />);
+        expect(screen.getByRole('status')).not.toHaveTextContent('Period ID copied');
+      } finally {
+        if (descriptor) Object.defineProperty(navigator, 'clipboard', descriptor);
+        else Reflect.deleteProperty(navigator, 'clipboard');
+      }
+    });
+
+    it('truncates the period ID visually while exposing the full value', () => {
+      render(<SelectedPeriodReport synthesis={makeSynthesis()} />);
+      openTechnicalEvidence();
+
+      const idElement = screen.getByText('md-jupiter-2020-2036_ad-saturn-2020-2022');
+      expect(idElement).toHaveAttribute('title', 'md-jupiter-2020-2036_ad-saturn-2020-2022');
+      expect(idElement.className).toContain('truncate');
+    });
+
+    it('renders the match basis through enum labels', () => {
+      const base = makeSynthesis();
+      const synthesis = {
+        ...base,
+        career: {
+          ...base.career,
+          expressions: [{
+            expressionRefKey: 'CAREER_EXPR_1',
+            status: 'ACTIVATES',
+            linkedLevels: ['MD' as const],
+            qualificationBasis: 'CANONICAL_STATUS' as const,
+            matchBasis: 'UNAMBIGUOUS' as const,
+            diagnostics: [],
+            expressionEvidenceIds: [],
+            qualifiedEvidenceIds: [],
+            unqualifiedEvidenceIds: [],
+            mdDashaEvidenceIds: [],
+            adDashaEvidenceIds: [],
+            expressionSource: 'CALLER' as const
+          }]
+        }
+      };
+      render(<SelectedPeriodReport synthesis={synthesis} />);
+      openTechnicalEvidence();
+
+      expect(screen.getByText(/Match: Unambiguous/)).toBeInTheDocument();
+      expect(screen.queryByText(/selectedPeriodReport\.match/)).not.toBeInTheDocument();
+    });
+
+    it('falls back safely for an unrecognized match basis value', () => {
+      const base = makeSynthesis();
+      const synthesis = {
+        ...base,
+        career: {
+          ...base.career,
+          expressions: [{
+            expressionRefKey: 'CAREER_EXPR_1',
+            status: 'ACTIVATES',
+            linkedLevels: ['MD' as const],
+            qualificationBasis: 'CANONICAL_STATUS' as const,
+            matchBasis: 'FUTURE_BASIS' as 'UNAMBIGUOUS',
+            diagnostics: [],
+            expressionEvidenceIds: [],
+            qualifiedEvidenceIds: [],
+            unqualifiedEvidenceIds: [],
+            mdDashaEvidenceIds: [],
+            adDashaEvidenceIds: [],
+            expressionSource: 'CALLER' as const
+          }]
+        }
+      };
+      render(<SelectedPeriodReport synthesis={synthesis} />);
+      openTechnicalEvidence();
+
+      // Never renders the constructed raw key; the enum fallback shows the value.
+      expect(screen.queryByText(/selectedPeriodReport\.match/)).not.toBeInTheDocument();
+      expect(screen.getByText(/Match: FUTURE_BASIS/)).toBeInTheDocument();
     });
   });
 });
