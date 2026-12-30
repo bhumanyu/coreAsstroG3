@@ -1,3 +1,5 @@
+import cw01e03Baseline from '../../test/fixtures/cw01e03PreChangeBaseline.json';
+import { resolveC5SourceOccurrences, resolveC6SourceOccurrences, resolveExplicitNatalRoots } from './careerDasha/careerDashaEvidenceProvenance';
 import { describe, expect, it, vi } from 'vitest';
 import { Planet, type Horoscope } from '../../types';
 import { calculateHoroscope } from '../../engine/astroEngine';
@@ -171,6 +173,63 @@ describe('CareerDomainInterpreterV2', () => {
     const temporalState = resolveAnalysisTemporalState(targetHoroscope, context);
     return { context, temporalState };
   }
+
+  it.each(cw01e03Baseline)('E-03 preserves pre-change C9 verdicts and C11 confidence at $asOf', baseline => {
+    const result = interpretCareerV2(horoscope, makeDomainOptions(baseline.asOf));
+    const artifacts = getCareerConclusionData(result)?.internalArtifacts;
+    const dasha = artifacts?.canonicalDashaAnalysis;
+    const c11 = artifacts?.canonicalCareerFinalSynthesis;
+    expect(dasha).toBeDefined();
+    expect(c11).toBeDefined();
+    expect(dasha).toMatchObject({
+      overallEffect: baseline.overallEffect,
+      overallDirection: baseline.overallDirection,
+      overallStrength: baseline.overallStrength
+    });
+    expect([dasha?.md, dasha?.ad, dasha?.pd]).toMatchObject(baseline.periods);
+    expect(c11).toMatchObject(baseline.c11);
+    const outputIds = new Set([dasha?.hierarchy?.md, dasha?.hierarchy?.ad, dasha?.hierarchy?.pd]
+      .flatMap(level => level?.evidence.map(row => row.id) ?? []));
+    for (const row of dasha?.evidence ?? []) {
+      expect(row.sourceIds.some(id => outputIds.has(id))).toBe(false);
+      expect(row.provenance.ruleIds?.some(id => outputIds.has(id)) ?? false).toBe(false);
+    }
+  });
+
+  it('E-03 explicit root ownership and source occurrence validation are fail-closed', () => {
+    const result = interpretCareerV2(horoscope, makeDomainOptions('2024-06-01T00:00:00.000Z'));
+    const artifacts = getCareerConclusionData(result)!.internalArtifacts!;
+    const natal = artifacts.natal;
+    const hierarchy = artifacts.canonicalDashaAnalysis!.hierarchy!;
+    const activation = hierarchy.md;
+    const roots = resolveExplicitNatalRoots(hierarchy, natal, 'MD', activation);
+    expect(roots.ids.length).toBeGreaterThan(0);
+    expect(resolveExplicitNatalRoots(hierarchy, {
+      ...natal, evidence: [...natal.evidence].reverse(), structural: {
+        ...natal.structural, evidence: [...natal.structural.evidence].reverse()
+      }
+    }, 'MD', activation)).toEqual(roots);
+    expect(resolveExplicitNatalRoots(hierarchy, {
+      ...natal, structural: { ...natal.structural, evidence: [] }
+    }, 'MD', activation)).toEqual({ ids: [], incomplete: true });
+    expect(resolveExplicitNatalRoots(hierarchy, {
+      ...natal, structural: { ...natal.structural, evidence: [...natal.structural.evidence, ...natal.structural.evidence] }
+    }, 'MD', activation)).toEqual({ ids: [], incomplete: true });
+    for (const relevance of natal.relevance) {
+      const ids = resolveC5SourceOccurrences(horoscope, natal, relevance.planet, relevance);
+      expect(resolveC5SourceOccurrences(horoscope, { ...natal, relevance: [...natal.relevance, relevance] },
+        relevance.planet, relevance)).toEqual([]);
+      expect(ids.every(id => relevance.evidenceOccurrences?.some(row => row.occurrenceId === id &&
+        (row.kind === 'ASPECT' || row.kind === 'YOGA')))).toBe(true);
+    }
+    const condition = natal.condition.find(row => resolveC6SourceOccurrences(natal, row.planet, row).length > 0)!;
+    expect(condition).toBeDefined();
+    expect(resolveC6SourceOccurrences(natal, condition.planet, condition).length).toBeGreaterThan(0);
+    expect(resolveC6SourceOccurrences({ ...natal, condition: [...natal.condition, condition] }, condition.planet, condition)).toEqual([]);
+    expect(resolveC6SourceOccurrences(natal, condition.planet, {
+      ...condition, planetaryInfluenceTrace: undefined
+    })).toEqual([]);
+  });
 
   // 1. Core integration & legacy preservation
   it('preserves existing career conclusion and version V2', () => {
@@ -3906,8 +3965,8 @@ describe('CareerDomainInterpreterV2', () => {
       expect(nonDashaSourceIds(canonicalC11.sourceIds)).toEqual(
         nonDashaSourceIds(GOLDEN_C11_BASELINE.canonicalC11Synthesis.sourceIds)
       );
-      expect(canonicalC11.sourceIds.some(id => id.startsWith('C5:'))).toBe(false);
-      expect(canonicalC11.ruleIds.some(id => /^(MD|AD|PD):/.test(id))).toBe(false);
+      expect(canonicalC11.sourceIds.some((id: string) => id.startsWith('C5:'))).toBe(false);
+      expect(canonicalC11.ruleIds.some((id: string) => /^(MD|AD|PD):/.test(id))).toBe(false);
       const nonDashaRuleIds = (ids: readonly string[]) => ids.filter(
         id => !/^(MD|AD|PD):/.test(id)
       );

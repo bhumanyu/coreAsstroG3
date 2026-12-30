@@ -1471,6 +1471,11 @@ export function buildCanonicalEvidence(
     { level: 'PD', activation: hierarchy.pd }
   ];
 
+  const nonSourceIds = new Set<string>(levels.flatMap(({ activation }) => [
+    ...activation.evidence.map(item => item.id),
+    ...[activation.periodId, activation.parentPeriodId].flatMap(id => recordedCareerOccurrence(id) ? [id] : [])
+  ]));
+
   for (const { level, activation } of levels) {
     if (excludedLevels.has(level)) continue;
     const expectedParentPeriodId = level === 'AD'
@@ -1500,7 +1505,7 @@ export function buildCanonicalEvidence(
     // Resolve natal root evidence IDs
     const roots = resolveExplicitNatalRoots(hierarchy, natal, level, activation);
     const natalRootIds = roots.ids;
-    const generatedIds = new Set([id, identityKey, ...activation.evidence.map(item => item.id)]);
+    const generatedIds = new Set([id, identityKey, ...nonSourceIds]);
     const isUpstream = (value: string) => recordedCareerOccurrence(value) && !generatedIds.has(value);
     const ruleIds = Object.freeze(
       Array.from(new Set(activation.evidence.flatMap(e => e.activationRuleIds).filter(isUpstream)))

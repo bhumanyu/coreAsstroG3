@@ -60,8 +60,16 @@ export function resolveC6SourceOccurrences(
   if (!records.every(Array.isArray)) return Object.freeze([]);
   const all = records.flatMap(rows => rows ?? []);
   const unique = new Set(uniqueOccurrences(all.map(row => row.occurrenceId)));
+  // An incoming aspect occurrence has one target. The same ID on another
+  // planet's condition trace is conflicting ownership, not another vote.
+  const otherIds = new Set(natal.condition.filter(row => row.planet !== planet).flatMap(row => {
+    const env = row.planetaryInfluenceTrace?.environmentalInfluence;
+    return [env?.beneficAspectSources, env?.maleficAspectSources, env?.mixedAspectSources,
+      env?.unassessedAspectSources].flatMap(items => Array.isArray(items)
+        ? items.map(item => item.occurrenceId) : []);
+  }));
   return Object.freeze(all.flatMap(row => recordedCareerOccurrence(row.occurrenceId) &&
-    unique.has(row.occurrenceId) && row.targetPlanet === planet && Object.values(Planet).includes(row.sourcePlanet)
+    unique.has(row.occurrenceId) && !otherIds.has(row.occurrenceId) && row.targetPlanet === planet && Object.values(Planet).includes(row.sourcePlanet)
     ? [row.occurrenceId] : []).sort());
 }
 
@@ -75,6 +83,10 @@ export function resolveExplicitNatalRoots(
   level: CareerDashaCanonicalLevel, activation: CareerDashaActivation
 ): { readonly ids: readonly string[]; readonly incomplete: boolean } {
   if (!activation.planet) return { ids: Object.freeze([]), incomplete: false };
+  const scoped = level === 'MD' ? hierarchy.md : level === 'AD' ? hierarchy.ad : hierarchy.pd;
+  if (activation !== scoped) {
+    return { ids: Object.freeze([]), incomplete: true };
+  }
   const matches = (hierarchy.linkageAssessments ?? []).filter(item => item.level === level && item.planet === activation.planet);
   if (matches.length !== 1) return { ids: Object.freeze([]), incomplete: true };
   const links = matches[0].evidence.filter(row => (row.source === 'C4' || row.source === 'C7') && row.kind === 'RELATIONSHIP');
