@@ -2328,6 +2328,118 @@ describe('CareerDomainInterpreterV2', () => {
       }
     });
 
+    it('CW-01E E-02 A5: full C11 timing and C9 are invariant under CW-09 intervention', async () => {
+      const legacy = await import('./careerDasha/careerDashaSynthesis');
+      const forecast = await import('../../core/analysis');
+      const { calculateSign } = await import('../../engine/astroEngine');
+      const originalLegacy = legacy.buildCareerDashaSynthesis;
+      const originalC9 = CareerDashaIntegration.buildCareerDashaAnalysis;
+      const originalForecast = forecast.createHoroscopeForecastContext;
+      const legacySpy = vi.spyOn(legacy, 'buildCareerDashaSynthesis');
+      const c9Spy = vi.spyOn(CareerDashaIntegration, 'buildCareerDashaAnalysis');
+      const forecastSpy = vi.spyOn(forecast, 'createHoroscopeForecastContext');
+      const c11Spy = vi.spyOn(CareerFinalSynthesisIntegration, 'buildCareerFinalAnalysis');
+      const options = makeDomainOptions('2024-06-01T00:00:00.000Z');
+
+      function run() {
+        c11Spy.mockClear();
+        const result = interpretCareerV2(horoscope, options);
+        expect(c11Spy).toHaveBeenCalledTimes(2);
+        const [preliminary, final] = c11Spy.mock.calls.map(([input]) => input);
+        expect(preliminary.timing).toBeUndefined();
+        expect(final.timing).toBeDefined();
+        expect(final.dasha).toBe(preliminary.dasha);
+        expect(final.dasha).toBe(result.conclusionData?.internalArtifacts?.canonicalDashaAnalysis);
+        expect(final.timing).toBe(result.conclusionData?.careerTimingSynthesis);
+        const c11 = result.conclusionData?.canonicalCareerFinalSynthesis;
+        expect(c11).toBe(c11Spy.mock.results[1].value);
+        for (const key of ['dashaEffect', 'overallEffect', 'confidence']) {
+          expect(final.timing).not.toHaveProperty(key);
+        }
+        for (const factor of final.timing!.factors) expect(factor).not.toHaveProperty('dashaEvidenceIds');
+        return { input: final, c11 };
+      }
+
+      try {
+        const baseline = run();
+        const legacyBaseline: ReturnType<typeof originalLegacy> = legacySpy.mock.results[0].value;
+        expect(legacyBaseline.factors.length).toBeGreaterThan(1);
+        expect(baseline.input.timing!.transitEffect).not.toBe('INSUFFICIENT_DATA');
+
+        // Re-evaluate real C9 every time and check equality before pinning the
+        // baseline reference: proves identity at handoff without hiding drift.
+        c9Spy.mockImplementation(input => {
+          const actual = originalC9(input);
+          expect(actual).toEqual(baseline.input.dasha);
+          return baseline.input.dasha!;
+        });
+        const cases: { name: string; value: ReturnType<typeof originalLegacy> | undefined }[] = [
+          { name: 'absent', value: undefined },
+          { name: 'contradictory effect', value: { ...legacyBaseline, combined: {
+            ...legacyBaseline.combined, combinedEffect: legacyBaseline.combined.combinedEffect === 'STRONGLY_CHALLENGES'
+              ? 'STRONGLY_SUPPORTS' : 'STRONGLY_CHALLENGES'
+          } } },
+          { name: 'weights', value: { ...legacyBaseline, factors: legacyBaseline.factors.map(f => ({ ...f, weight: f.weight + 100 })) } },
+          { name: 'confidence', value: { ...legacyBaseline, combined: {
+            ...legacyBaseline.combined, combinedConfidence: legacyBaseline.combined.combinedConfidence === 'HIGH' ? 'LOW' : 'HIGH'
+          } } },
+          { name: 'reordering', value: { ...legacyBaseline, factors: [...legacyBaseline.factors].reverse() } },
+          { name: 'duplicate factors', value: { ...legacyBaseline, factors: [...legacyBaseline.factors, ...legacyBaseline.factors] } },
+          { name: 'evidence IDs', value: { ...legacyBaseline, factors: legacyBaseline.factors.map(f => ({
+            ...f, id: `INTERVENTION:${f.id}`, evidenceIds: ['INTERVENTION:SOURCE']
+          })) } },
+          { name: 'planet associations', value: { ...legacyBaseline, factors: legacyBaseline.factors.map(f => ({
+            ...f, planet: f.planet === Planet.SATURN ? Planet.JUPITER : Planet.SATURN
+          })) } },
+          { name: 'legacy producer unavailable', value: originalLegacy({}) }
+        ];
+        for (const intervention of cases) {
+          // Runtime absence is intentional fault injection at this legacy-only seam.
+          legacySpy.mockReturnValue(intervention.value as ReturnType<typeof originalLegacy>);
+          const actual = run();
+          expect(actual.input.timing, intervention.name).toEqual(baseline.input.timing);
+          expect(actual.input.dasha, intervention.name).toBe(baseline.input.dasha);
+          expect(actual.c11, intervention.name).toEqual(baseline.c11);
+        }
+
+        // Positive control: change one independent forecast transit position,
+        // keeping its temporal identity and the natal/Dasha inputs fixed.
+        legacySpy.mockReturnValue(legacyBaseline);
+        const saturnInTenth = baseline.input.timing!.factors.some(f => f.id === 'CTR_HOUSE_SATURN_H10_OCC');
+        const targetHouse = saturnInTenth ? 8 : 10;
+        const asc = horoscope.ascendant?.longitude ?? horoscope.rasiChart!.ascendantLongitude!;
+        const longitude = (Math.floor(asc / 30) * 30 + (targetHouse - 1) * 30 + 5) % 360;
+        forecastSpy.mockImplementation((...args) => {
+          const actual = originalForecast(...args);
+          if (!actual.ok) return actual;
+          const positions = actual.value.transitPositionsAsOfInstant;
+          return { ...actual, value: { ...actual.value, transitPositionsAsOfInstant: {
+            ...positions, [Planet.SATURN]: {
+              ...positions[Planet.SATURN], longitude, eclipticLongitude: longitude,
+              siderealLongitude: longitude, sign: calculateSign(longitude), signLongitude: 5, house: targetHouse
+            }
+          } } };
+        });
+        const positive = run();
+        expect(forecastSpy).toHaveBeenCalled();
+        expect(positive.input.timing).not.toEqual(baseline.input.timing);
+        expect(positive.input.timing!.factors.some(f => f.id === 'CTR_HOUSE_SATURN_H10_OCC')).toBe(!saturnInTenth);
+        expect(positive.input.dasha).toBe(baseline.input.dasha);
+        expect(positive.input.dasha?.hierarchy).toBe(baseline.input.dasha?.hierarchy);
+
+        // No forecast: still no legacy-derived verdict/score or stale substitute.
+        forecastSpy.mockReturnValue({ ok: false, error: 'INVALID_FORECAST_CONTEXT' });
+        const unavailable = run();
+        expect(unavailable.input.timing).toMatchObject({ transitEffect: 'INSUFFICIENT_DATA', factors: [] });
+        expect(unavailable.input.timing?.summary).toContain('INVALID_FORECAST_CONTEXT');
+      } finally {
+        c11Spy.mockRestore();
+        forecastSpy.mockRestore();
+        c9Spy.mockRestore();
+        legacySpy.mockRestore();
+      }
+    });
+
     it('CW-01E E-01: consumes the original C9 hierarchy once and preserves its approved verdict', async () => {
       const resolver = await import('../reasoning/dashaHierarchy');
       const reasoning = await import('./careerReasoningHierarchy');

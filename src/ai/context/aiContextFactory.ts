@@ -934,14 +934,18 @@ function buildCareerFact(
 
   const careerTimingSynthesis = careerInterpretation?.conclusionData?.careerTimingSynthesis;
   let careerTimingSynthesisFact: CareerTimingSynthesisFact | undefined;
-  if (careerTimingSynthesis) {
+  // Historical CW-03 combined records may contain CW-09-amplified weights
+  // and verdict prose. They remain readable in snapshots, but cannot be
+  // represented as independent transit facts at the AI boundary.
+  if (careerTimingSynthesis &&
+      !('dashaEffect' in careerTimingSynthesis) &&
+      !('overallEffect' in careerTimingSynthesis) &&
+      !('confidence' in careerTimingSynthesis) &&
+      !careerTimingSynthesis.factors.some(factor => 'dashaEvidenceIds' in factor)) {
     careerTimingSynthesisFact = {
       reasoningVersion: 'CW-03',
       natalPromise: careerTimingSynthesis.natalPromise,
-      dashaEffect: careerTimingSynthesis.dashaEffect,
       transitEffect: careerTimingSynthesis.transitEffect,
-      overallEffect: careerTimingSynthesis.overallEffect,
-      confidence: careerTimingSynthesis.confidence,
       factors: careerTimingSynthesis.factors.map((f: CareerTimingFactor): CareerTimingFactorFact => ({
         id: f.id,
         planet: f.planet,
@@ -951,7 +955,6 @@ function buildCareerFact(
         statement: f.statement,
         ...(f.houses ? { houses: [...f.houses] } : {}),
         ...(f.natalEvidenceIds ? { natalEvidenceIds: [...f.natalEvidenceIds] } : {}),
-        ...(f.dashaEvidenceIds ? { dashaEvidenceIds: [...f.dashaEvidenceIds] } : {}),
         ...(f.transitingPlanet ? { transitingPlanet: f.transitingPlanet } : {}),
         ...(f.targetPlanet ? { targetPlanet: f.targetPlanet } : {}),
         ...(f.dashaPlanet ? { dashaPlanet: f.dashaPlanet } : {})

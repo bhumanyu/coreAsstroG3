@@ -371,10 +371,13 @@ export interface CareerTimingFactorFact {
 export interface CareerTimingSynthesisFact {
   readonly reasoningVersion: 'CW-03';
   readonly natalPromise: DomainStrength;
-  readonly dashaEffect: string;
+  /** @deprecated Historical compatibility only. */
+  readonly dashaEffect?: string;
   readonly transitEffect: string;
-  readonly overallEffect: TimingEffect;
-  readonly confidence: number;
+  /** @deprecated Historical compatibility only. */
+  readonly overallEffect?: TimingEffect;
+  /** @deprecated Historical compatibility only. */
+  readonly confidence?: number;
   readonly factors: readonly CareerTimingFactorFact[];
   readonly summary: string;
 }

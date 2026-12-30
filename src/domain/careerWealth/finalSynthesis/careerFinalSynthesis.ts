@@ -83,7 +83,7 @@ function calculateCareerEvidenceSourceCount(input: {
 
   if (
     input.timingSynthesis &&
-    input.timingSynthesis.overallEffect !== 'INSUFFICIENT_DATA'
+    (input.timingSynthesis.overallEffect ?? input.timingSynthesis.transitEffect) !== 'INSUFFICIENT_DATA'
   ) {
     count += 1;
   }

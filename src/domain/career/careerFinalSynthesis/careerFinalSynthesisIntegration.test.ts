@@ -258,6 +258,19 @@ function makeInput(overrides: Partial<CareerFinalSynthesisIntegrationInput> = {}
 }
 
 describe('C11 Final Career Synthesis Integration', () => {
+  it('E-02 ignores historical combined timing fields and confidence', () => {
+    const timing: CareerTimingSynthesis = {
+      natalPromise: 'STRONG', transitEffect: 'SUPPORTS', factors: [], summary: 'Independent transit.'
+    };
+    const input = makeInput({ timing });
+    const baseline = buildCareerFinalAnalysis(input);
+    expect(buildCareerFinalAnalysis({
+      ...input,
+      timing: { ...timing, dashaEffect: 'STRONGLY_CHALLENGES', overallEffect: 'CHALLENGES', confidence: 0 }
+    })).toEqual(baseline);
+    expect(baseline.dashaHierarchy).toBe(input.dasha.hierarchy);
+  });
+
   describe('Test Group A: Basic chain returns C11 version and domain', () => {
     it('returns reasoningVersion === C11 and domain === CAREER', () => {
       const input = makeInput();
