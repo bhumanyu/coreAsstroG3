@@ -214,6 +214,7 @@ export const ProductPageRouter: React.FC<ProductPageRouterProps> = ({
           selectionState={state.selectionState}
           dashaTimingProjectionError={state.dashaTimingProjectionError}
           dashaTimingProjectionState={state.dashaTimingProjectionState}
+          dashaTimingViewModel={dashaTimingViewModel}
           onRetry={onRetry}
           onRetryDashaTiming={onRetryDashaTiming}
           onNavigate={onNavigate}
