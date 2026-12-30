@@ -1,3 +1,65 @@
+# CW-01B — Frozen Hierarchy Matrix Validation Report
+
+**Current document-set / matrix version:** CW-01 v0.2.0 (unchanged)
+**Status:** Documentation and deterministic test alignment; production unchanged
+**Approval state:** CW01-DR-08 APPROVED as previously recorded; DR-01–DR-07 PROPOSED/pending; no new approval asserted
+**Exact base SHA:** `38fa4c675c550bd5a72f0fc0999a37163a067c09` (verified latest main, merge PR #217)
+**Contract freeze commit:** `287394e0a98956493519880e481ac5b1e8bf1619`
+**Tested candidate SHA:** `85d9094423a4ed3a0759dd45e546f02da7cb4e5f` (the second commit; the third commit records this report only)
+**Branch:** `docs/cw-01b-frozen-dasha-hierarchy-matrix`
+**Validation date:** 2026-12-30
+
+The candidate identity is the exact GitHub commit containing the verified contract and tests; the report-only successor cannot contain its own Git hash without changing it. Execution used the local mirror advanced from the verified audited 58436fad source: compare to 38fa4c67 showed only the two merged CW-01A documents; all three edited base documents, both A documents, resolver, test, integration, activation, interpreter and reasoning call sites were checked against exact-main blob SHAs. Candidate blobs were hash-verified against GitHub and candidate compare confirmed only the two contract documents and hierarchy test changed prior to this report. Local mirror object IDs differ from GitHub commit IDs.
+
+## Current freeze scope and dispositions
+
+| DR-08 row group | Required result | Dominance / subordinate evidence |
+|---|---|---|
+| DOES_NOT_ACTIVATE MD + SUPPORTS AD | PARTIALLY_ACTIVATES / RESOLVED | MD governs, AD dominant; AD bounded, PD retained within envelope |
+| CHALLENGES or CONTRADICTS MD + supportive AD + COMPLETE FAVOURABLE | PARTIALLY_ACTIVATES / RESOLVED | AD dominant; original MD concurrentChallenge, AD bounded |
+| Same challenging MD/supportive AD + COMPLETE NEUTRAL | PARTIALLY_ACTIVATES / RESOLVED | AD dominant; original MD concurrentChallenge, AD bounded |
+| Same challenging MD/supportive AD + COMPLETE ADVERSE | CHALLENGES / RESOLVED | MD dominant; AD suppressed, PD preserved |
+
+Supportive AD means ACTIVATES, STRONGLY_SUPPORTS or SUPPORTS for the challenging-MD groups only. Every supplied relationship must match the active MD and AD identities; otherwise null/INSUFFICIENT_DATA even outside the relationship-required rows. Unapproved combinations remain null with status-specific UNKNOWN, INSUFFICIENT_DATA, UNAVAILABLE or NOT_ASSESSED and dominant NONE. MD always governs, PD cannot create or upgrade a result, and all original IDs and evidence remain unchanged. See [complete 9×9×9×9 contract](CW-01-MD-AD-PD-HIERARCHY-CONTRACT.md#8-complete-canonical-state-matrix-normative-expansion-of-2123).
+
+**Defect classification:** The earlier P1 contradiction was historical/documentation ambiguity, not a current approved-row production defect. The existing test oracle followed the production branch structure; this is a test-design deficiency, corrected by independent declarative MD/AD, relationship, outcome, diagnostics and PD disposition tables. No approved DR-08 row failed the new oracle. No production resolver fix is necessary or authorized.
+
+## Compatibility and evidence guards
+
+- Canonical `resolveDashaHierarchy` default: DNA/DNA/ACTIVATES → NOT_ASSESSED/null/NONE; explicit shared compatibility `resolveCompatibilityBaseline` → DOES_NOT_ACTIVATE/MD with DASHA_HIERARCHY_COMPATIBILITY_BASELINE. Replicated in the candidate test. Historical ACTIVATES/PD result belongs to 13724d66, not current main. The CW-09 weighted vocabulary is distinct.
+- TypeScript AST source inspection test scans current Career production direct calls: both current and selected `buildCareerDashaAnalysis` / selected integration invoke `resolveCareerDashaActivation(context)`; activation invokes `resolveDashaHierarchy` with only MD, AD, PD and relationship. The only explicit Career compatibility resolver call is guarded in `evaluateCareerReasoningHierarchy`; its sole production interpreter caller passes false. The guard exercises the actual current source call sites, not a proof of every hypothetical future dynamic or aliased call.
+- Approved rows work without compatibility, and a coincidentally equal legacy final effect does not imply equal dominance or approval. Existing compatibility branch and Wealth methodology are preserved.
+- CW-01E still owns migration of all consumers and the intervention test proving CW-09 cannot influence any C11 timing/transit input; no consumer migration or full C11 timing/transit isolation is claimed here.
+
+## Current verification record
+
+Toolchain: Node v24.24.0, npm 11.21.3, Vitest 4.1.11. Used locally installed executables via npx --no-install (no dependency changes or network installation); npm emitted a proxy configuration warning.
+
+| Executed command | Observed result |
+|---|---|
+| `npx --no-install vitest run src/domain/reasoning/dashaHierarchy.test.ts` | PASS, 1 file / 67 tests, exit 0. Includes 6,561 distinct matrix cells inside one exhaustive test, all approved group PD invariance, relationship states, evidence, compatibility and actual Career source guards. |
+| `npx --no-install vitest run src/domain/reasoning` | PASS, 8 files / 322 tests, exit 0 (includes focused suite). |
+| `npx --no-install vitest run src/domain/career` | PASS, 148 files / 4,092 tests, exit 0. |
+| `npx --no-install vitest run src/domain/wealth` | PASS, 10 files / 303 tests, exit 0. |
+| `npx --no-install tsc --noEmit` | PASS, exit 0. |
+| `npm run lint` | PASS, exit 0 (tsc --noEmit). |
+| `git diff e540646 --check` (local verified-base mirror) and `git diff --check` | PASS, exit 0; no production files changed. |
+
+The unique test total across reasoning, Career and Wealth is 4,717 tests; the 67 focused tests overlap the reasoning suite. All 6,561 matrix cells are checked, not 6,561 separately registered Vitest tests. No full root npm test, build, browser, server verification or Gate-0 rerun was executed locally for this scoped PR.
+
+## Release-gate and owner limitations
+
+At base main 38fa4c67, [CI run 52689489015](https://github.com/bhumanyu/coreAsstroG3/actions/runs/52689489015) completed **failure**: root lint/standard tests, Gate-0 tests and import-boundary passed; Gate-0 parity/certification failed, browser bundle build/scan skipped; server verify failed and container/runtime certification steps skipped. [Browser Acceptance run 52689488890](https://github.com/bhumanyu/coreAsstroG3/actions/runs/52689488890) was in progress at observation. No causal attribution to this PR or FIX-11 is made. Exact-candidate CI/release certification remains pending. FIX-11 owner-targeted verification and disposition of these gates remain prerequisites for production work as recorded by CW-01A.
+
+Contract consistency (documented table alignment), scoped engineering test evidence, full engineering/release verification and owner approval are distinct. Passing these tests is not proof of complete engineering certification, owner approval, predictive validity or readiness for production. DR-01–DR-07 remain pending; no new role, effect, linkage, evidence identity, completeness or confidence policy approved by this implementation record. Preserve DR-08 receipt exactly; do not invent a role or receipt. Unapproved rows remain unresolved. CW-01C onward remains gated by recorded owner decisions or explicit fail-closed deferrals and FIX-11/release prerequisites. No Vimshottari, C4–C11 production, Wealth methodology, AI, or consumer changes.
+
+---
+
+## Historical validation archive — superseded observations, not current status
+
+The original report and later historical follow-up sections below are retained verbatim for audit lineage. Their SHAs, version, test results, earlier P1 behavior and pending statuses refer to the dates/revisions stated there, not the current CW-01B freeze above.
+
+
 # CW-01B — Contract Validation Report
 
 **Document-set version:** CW-01 v0.1.0

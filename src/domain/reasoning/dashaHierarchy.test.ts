@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import ts from 'typescript';
 import { assessDashaLordRelationship } from './dashaRelationshipAssessment';
 import { resolveDashaHierarchy, type DashaTimingEvidence } from './dashaHierarchy';
 import type { DashaLordRelationshipAssessment } from './dashaRelationshipAssessment';
@@ -130,6 +133,102 @@ function relationshipFixture(mode: RelationshipMode): RelationshipFixture {
   }
 }
 
+// CW-01 v0.2.0 contract §§8–9: explicit MD/AD cells in TIMING_EFFECTS
+// column order. R delegates only to the relationship table. No resolver
+// branch, result, or rule classifier is used to derive the expected verdict.
+type Outcome = 'N' | 'U' | 'I' | 'V' | 'P' | 'F' | 'T' | 'A';
+type Cell = Outcome | 'R';
+type MatrixRow = readonly [Cell, Cell, Cell, Cell, Cell, Cell, Cell, Cell, Cell];
+const MD_AD_MATRIX: Record<TimingActivationEffect, MatrixRow> = {
+  ACTIVATES:          ['N','N','N','N','N','N','N','N','N'],
+  PARTIALLY_ACTIVATES:['N','N','N','N','N','N','N','N','N'],
+  CHALLENGES:         ['R','N','N','N','R','R','N','U','I'],
+  DOES_NOT_ACTIVATE:  ['N','N','N','N','N','P','N','U','I'],
+  STRONGLY_SUPPORTS:  ['N','N','N','N','N','N','N','N','N'],
+  SUPPORTS:           ['N','N','N','N','N','N','N','N','N'],
+  CONTRADICTS:        ['R','N','N','N','R','R','N','U','I'],
+  UNKNOWN:            ['U','U','U','U','U','U','U','U','U'],
+  INSUFFICIENT_DATA:  ['I','I','I','I','I','I','I','I','I']
+};
+const RELATIONSHIP_MATRIX: Record<RelationshipMode, Outcome> = {
+  MISSING: 'V', FAVOURABLE: 'F', NEUTRAL: 'T', ADVERSE: 'A',
+  INSUFFICIENT_DATA: 'I', UNASSESSED: 'N', UNAVAILABLE: 'V',
+  PARTIAL: 'I', PLANET_MISMATCH: 'I'
+};
+type OutcomeSpec = Omit<ExpectedMatrixResolution, 'pdDisposition' | 'diagnosticCodes' | 'concurrentChallenge'> & {
+  readonly boundedPd: boolean;
+  readonly concurrentClass?: 'FAVOURABLE' | 'NEUTRAL';
+};
+const unresolvedSpec = (resolutionStatus: DashaHierarchyResolutionStatus): OutcomeSpec => ({
+  finalEffect: null, resolutionStatus, dominantLevel: 'NONE',
+  adDisposition: 'PRESERVED_NOT_APPLIED', boundedPd: false,
+  adExplanationCode: 'AD_PRESERVED_UNRESOLVED', pdExplanationCode: 'PD_PRESERVED_UNRESOLVED'
+});
+const OUTCOME_TABLE: Record<Outcome, OutcomeSpec> = {
+  N: unresolvedSpec('NOT_ASSESSED'), U: unresolvedSpec('UNKNOWN'),
+  I: unresolvedSpec('INSUFFICIENT_DATA'), V: unresolvedSpec('UNAVAILABLE'),
+  P: {
+    finalEffect: 'PARTIALLY_ACTIVATES', resolutionStatus: 'RESOLVED', dominantLevel: 'AD',
+    adDisposition: 'BOUNDED_BY_MD_ENVIRONMENT', boundedPd: true,
+    adExplanationCode: 'APPROVED_NON_ACTIVATING_MD_AD_SUPPORT',
+    pdExplanationCode: 'PD_RETAINED_WITHIN_NON_ACTIVATING_MD_ENVELOPE'
+  },
+  F: {
+    finalEffect: 'PARTIALLY_ACTIVATES', resolutionStatus: 'RESOLVED', dominantLevel: 'AD',
+    adDisposition: 'BOUNDED_BY_MD_ENVIRONMENT', boundedPd: true, concurrentClass: 'FAVOURABLE',
+    adExplanationCode: 'FAVOURABLE_RELATIONSHIP_BOUNDS_AD',
+    pdExplanationCode: 'PD_RETAINED_WITHOUT_OVERRIDING_MD_AD_RESULT'
+  },
+  T: {
+    finalEffect: 'PARTIALLY_ACTIVATES', resolutionStatus: 'RESOLVED', dominantLevel: 'AD',
+    adDisposition: 'BOUNDED_BY_MD_ENVIRONMENT', boundedPd: true, concurrentClass: 'NEUTRAL',
+    adExplanationCode: 'NEUTRAL_RELATIONSHIP_BOUNDS_AD',
+    pdExplanationCode: 'PD_RETAINED_WITHOUT_OVERRIDING_MD_AD_RESULT'
+  },
+  A: {
+    finalEffect: 'CHALLENGES', resolutionStatus: 'RESOLVED', dominantLevel: 'MD',
+    adDisposition: 'SUPPRESSED_BY_RELATIONSHIP', boundedPd: false,
+    adExplanationCode: 'AD_SUPPORT_SUPPRESSED_BY_ADVERSE_RELATIONSHIP',
+    pdExplanationCode: 'PD_PRESERVED_UNDER_ADVERSE_RELATIONSHIP'
+  }
+};
+
+const BOUNDED_PD: Record<TimingActivationEffect, ExpectedMatrixResolution['pdDisposition']> = {
+  ACTIVATES: 'BOUNDED_BY_MD_ENVIRONMENT',
+  PARTIALLY_ACTIVATES: 'BOUNDED_BY_MD_ENVIRONMENT',
+  CHALLENGES: 'PRESERVED_NOT_APPLIED',
+  DOES_NOT_ACTIVATE: 'PRESERVED_NOT_APPLIED',
+  STRONGLY_SUPPORTS: 'BOUNDED_BY_MD_ENVIRONMENT',
+  SUPPORTS: 'BOUNDED_BY_MD_ENVIRONMENT',
+  CONTRADICTS: 'PRESERVED_NOT_APPLIED',
+  UNKNOWN: 'PRESERVED_NOT_APPLIED',
+  INSUFFICIENT_DATA: 'PRESERVED_NOT_APPLIED'
+};
+
+const NOT_APPROVED = 'DASHA_HIERARCHY_COMBINATION_NOT_ASSESSED';
+type DiagnosticRow = readonly (string | null)[];
+const unapprovedMd: DiagnosticRow = Array(9).fill(NOT_APPROVED);
+const noDiagnostic: DiagnosticRow = Array(9).fill(null);
+const challengingMd: DiagnosticRow = [
+  null, 'DASHA_HIERARCHY_CHALLENGING_MD_AD_EFFECT_NOT_APPROVED',
+  'DASHA_HIERARCHY_CHALLENGING_MD_AD_CHALLENGES',
+  'DASHA_HIERARCHY_CHALLENGING_MD_AD_DOES_NOT_ACTIVATE', null, null,
+  'DASHA_HIERARCHY_CHALLENGING_MD_AD_CONTRADICTS', null, null
+];
+const DIAGNOSTIC_TABLE: Record<TimingActivationEffect, DiagnosticRow> = {
+  ACTIVATES: unapprovedMd, PARTIALLY_ACTIVATES: unapprovedMd,
+  CHALLENGES: challengingMd, CONTRADICTS: challengingMd,
+  DOES_NOT_ACTIVATE: [
+    NOT_APPROVED, NOT_APPROVED, 'DASHA_HIERARCHY_NON_ACTIVATING_MD_AD_CHALLENGES_NOT_APPROVED',
+    'DASHA_HIERARCHY_ALIGNED_NON_ACTIVATION_NOT_APPROVED', NOT_APPROVED, null,
+    'DASHA_HIERARCHY_NON_ACTIVATING_MD_AD_CONTRADICTS_NOT_APPROVED', null, null
+  ],
+  STRONGLY_SUPPORTS: unapprovedMd, SUPPORTS: unapprovedMd,
+  UNKNOWN: noDiagnostic, INSUFFICIENT_DATA: noDiagnostic
+};
+
+// Mechanical table lookup and trace assembly only; outcome cases are enumerated
+// above rather than calculated by a duplicate implementation of the resolver.
 function expectedMatrixResolution(
   mdEffect: TimingActivationEffect,
   adEffect: TimingActivationEffect,
@@ -137,129 +236,31 @@ function expectedMatrixResolution(
   relationFixture: RelationshipFixture,
   mdEvidenceIds: readonly string[]
 ): ExpectedMatrixResolution {
-  const relationshipAssessment = relationFixture.assessment;
-  const relationshipDiagnostics = relationshipAssessment?.diagnosticCodes ?? [];
-  const supportiveAd = adEffect === 'ACTIVATES' ||
-    adEffect === 'STRONGLY_SUPPORTS' ||
-    adEffect === 'SUPPORTS';
-  const supportivePd = pdEffect === 'ACTIVATES' ||
-    pdEffect === 'PARTIALLY_ACTIVATES' ||
-    pdEffect === 'STRONGLY_SUPPORTS' ||
-    pdEffect === 'SUPPORTS';
-  const unresolved = (
-    status: DashaHierarchyResolutionStatus,
-    diagnostics: readonly string[] = []
-  ): ExpectedMatrixResolution => ({
-    finalEffect: null,
-    resolutionStatus: status,
-    dominantLevel: 'NONE',
-    adDisposition: 'PRESERVED_NOT_APPLIED',
-    pdDisposition: 'PRESERVED_NOT_APPLIED',
-    adExplanationCode: 'AD_PRESERVED_UNRESOLVED',
-    pdExplanationCode: 'PD_PRESERVED_UNRESOLVED',
-    diagnosticCodes: [...new Set([...relationshipDiagnostics, ...diagnostics])]
-  });
-
-  if (
-    relationshipAssessment &&
-    (relationshipAssessment.mdPlanet !== 'SATURN' ||
-      relationshipAssessment.adPlanet !== 'MERCURY')
-  ) {
-    return unresolved('INSUFFICIENT_DATA', ['DASHA_RELATIONSHIP_IDENTITY_MISMATCH']);
-  }
-  if (mdEffect === 'UNKNOWN') return unresolved('UNKNOWN');
-  if (mdEffect === 'INSUFFICIENT_DATA') return unresolved('INSUFFICIENT_DATA');
-
-  if (mdEffect === 'DOES_NOT_ACTIVATE') {
-    if (adEffect === 'SUPPORTS') {
-      return {
-        finalEffect: 'PARTIALLY_ACTIVATES',
-        resolutionStatus: 'RESOLVED',
-        dominantLevel: 'AD',
-        adDisposition: 'BOUNDED_BY_MD_ENVIRONMENT',
-        pdDisposition: supportivePd ? 'BOUNDED_BY_MD_ENVIRONMENT' : 'PRESERVED_NOT_APPLIED',
-        adExplanationCode: 'APPROVED_NON_ACTIVATING_MD_AD_SUPPORT',
-        pdExplanationCode: 'PD_RETAINED_WITHIN_NON_ACTIVATING_MD_ENVELOPE',
-        diagnosticCodes: [...relationshipDiagnostics]
-      };
-    }
-    if (adEffect === 'UNKNOWN') return unresolved('UNKNOWN');
-    if (adEffect === 'INSUFFICIENT_DATA') return unresolved('INSUFFICIENT_DATA');
-    if (adEffect === 'CHALLENGES') {
-      return unresolved('NOT_ASSESSED', ['DASHA_HIERARCHY_NON_ACTIVATING_MD_AD_CHALLENGES_NOT_APPROVED']);
-    }
-    if (adEffect === 'CONTRADICTS') {
-      return unresolved('NOT_ASSESSED', ['DASHA_HIERARCHY_NON_ACTIVATING_MD_AD_CONTRADICTS_NOT_APPROVED']);
-    }
-    if (adEffect === 'DOES_NOT_ACTIVATE') {
-      return unresolved('NOT_ASSESSED', ['DASHA_HIERARCHY_ALIGNED_NON_ACTIVATION_NOT_APPROVED']);
-    }
-    return unresolved('NOT_ASSESSED', ['DASHA_HIERARCHY_COMBINATION_NOT_ASSESSED']);
-  }
-
-  if (mdEffect === 'CHALLENGES' || mdEffect === 'CONTRADICTS') {
-    if (supportiveAd) {
-      const relationshipClass = relationshipAssessment?.positionalClass;
-      if (relationFixture.mode === 'MISSING') {
-        return unresolved('UNAVAILABLE', ['DASHA_HIERARCHY_RELATIONSHIP_ASSESSMENT_UNAVAILABLE']);
+  const column = TIMING_EFFECTS.indexOf(adEffect);
+  const cell = MD_AD_MATRIX[mdEffect][column];
+  const mode = relationFixture.mode;
+  const outcome = mode === 'PLANET_MISMATCH' ? 'I' : cell === 'R' ? RELATIONSHIP_MATRIX[mode] : cell;
+  const { boundedPd, concurrentClass, ...spec } = OUTCOME_TABLE[outcome];
+  const diagnostic = mode === 'PLANET_MISMATCH'
+    ? 'DASHA_RELATIONSHIP_IDENTITY_MISMATCH'
+    : cell === 'R' && mode === 'MISSING'
+      ? 'DASHA_HIERARCHY_RELATIONSHIP_ASSESSMENT_UNAVAILABLE'
+      : DIAGNOSTIC_TABLE[mdEffect][column];
+  return {
+    ...spec,
+    pdDisposition: boundedPd ? BOUNDED_PD[pdEffect] : 'PRESERVED_NOT_APPLIED',
+    diagnosticCodes: [...new Set([
+      ...(relationFixture.assessment?.diagnosticCodes ?? []),
+      ...(diagnostic ? [diagnostic] : [])
+    ])],
+    ...(concurrentClass ? {
+      concurrentChallenge: {
+        level: 'MD', effect: mdEffect as 'CHALLENGES' | 'CONTRADICTS',
+        evidenceIds: mdEvidenceIds, relationshipClass: concurrentClass,
+        explanationCode: 'MD_CHALLENGE_RETAINED_WITH_BOUNDED_AD'
       }
-      if (relationFixture.mode === 'FAVOURABLE' || relationFixture.mode === 'NEUTRAL') {
-        const boundedClass = relationFixture.mode;
-        return {
-          finalEffect: 'PARTIALLY_ACTIVATES',
-          resolutionStatus: 'RESOLVED',
-          dominantLevel: 'AD',
-          adDisposition: 'BOUNDED_BY_MD_ENVIRONMENT',
-          pdDisposition: supportivePd ? 'BOUNDED_BY_MD_ENVIRONMENT' : 'PRESERVED_NOT_APPLIED',
-          adExplanationCode: `${boundedClass}_RELATIONSHIP_BOUNDS_AD`,
-          pdExplanationCode: 'PD_RETAINED_WITHOUT_OVERRIDING_MD_AD_RESULT',
-          diagnosticCodes: [...relationshipDiagnostics],
-          concurrentChallenge: {
-            level: 'MD',
-            effect: mdEffect,
-            evidenceIds: mdEvidenceIds,
-            relationshipClass: boundedClass,
-            explanationCode: 'MD_CHALLENGE_RETAINED_WITH_BOUNDED_AD'
-          }
-        };
-      }
-      if (relationFixture.mode === 'ADVERSE') {
-        return {
-          finalEffect: 'CHALLENGES',
-          resolutionStatus: 'RESOLVED',
-          dominantLevel: 'MD',
-          adDisposition: 'SUPPRESSED_BY_RELATIONSHIP',
-          pdDisposition: 'PRESERVED_NOT_APPLIED',
-          adExplanationCode: 'AD_SUPPORT_SUPPRESSED_BY_ADVERSE_RELATIONSHIP',
-          pdExplanationCode: 'PD_PRESERVED_UNDER_ADVERSE_RELATIONSHIP',
-          diagnosticCodes: [...relationshipDiagnostics]
-        };
-      }
-      if (relationFixture.mode === 'UNAVAILABLE') return unresolved('UNAVAILABLE');
-      if (relationFixture.mode === 'UNASSESSED') return unresolved('NOT_ASSESSED');
-      if (relationFixture.mode === 'PARTIAL' || relationFixture.mode === 'INSUFFICIENT_DATA') {
-        return unresolved('INSUFFICIENT_DATA');
-      }
-      if (relationshipClass === 'UNAVAILABLE') return unresolved('UNAVAILABLE');
-      if (relationshipClass === 'UNASSESSED') return unresolved('NOT_ASSESSED');
-      if (relationshipClass === 'INSUFFICIENT_DATA') return unresolved('INSUFFICIENT_DATA');
-    }
-
-    if (adEffect === 'UNKNOWN') return unresolved('UNKNOWN');
-    if (adEffect === 'INSUFFICIENT_DATA') return unresolved('INSUFFICIENT_DATA');
-    if (adEffect === 'DOES_NOT_ACTIVATE') {
-      return unresolved('NOT_ASSESSED', ['DASHA_HIERARCHY_CHALLENGING_MD_AD_DOES_NOT_ACTIVATE']);
-    }
-    if (adEffect === 'CHALLENGES') {
-      return unresolved('NOT_ASSESSED', ['DASHA_HIERARCHY_CHALLENGING_MD_AD_CHALLENGES']);
-    }
-    if (adEffect === 'CONTRADICTS') {
-      return unresolved('NOT_ASSESSED', ['DASHA_HIERARCHY_CHALLENGING_MD_AD_CONTRADICTS']);
-    }
-    return unresolved('NOT_ASSESSED', ['DASHA_HIERARCHY_CHALLENGING_MD_AD_EFFECT_NOT_APPROVED']);
-  }
-
-  return unresolved('NOT_ASSESSED', ['DASHA_HIERARCHY_COMBINATION_NOT_ASSESSED']);
+    } : {})
+  };
 }
 
 describe('resolveDashaHierarchy', () => {
@@ -682,6 +683,7 @@ describe('resolveDashaHierarchy', () => {
       )
     );
     expect(cases).toHaveLength(6_561);
+    expect(new Set(cases.map(c => [c.mdEffect, c.adEffect, c.pdEffect, c.relationFixture.mode].join('/'))).size).toBe(6_561);
 
     for (const { mdEffect, adEffect, pdEffect, relationFixture } of cases) {
       const mdIds = ['MD_OCC_1'];
@@ -713,7 +715,7 @@ describe('resolveDashaHierarchy', () => {
         concurrentChallenge: result.concurrentChallenge,
         subordinateRefinements: result.subordinateRefinements,
         diagnosticCodes: result.diagnosticCodes
-      }).toEqual({
+      }, `matrix ${mdEffect}/${adEffect}/${pdEffect}/${relationFixture.mode}`).toEqual({
         md: { level: 'MD', effect: mdEffect, evidenceIds: mdIds },
         ad: { level: 'AD', effect: adEffect, evidenceIds: adIds },
         pd: { level: 'PD', effect: pdEffect, evidenceIds: pdIds },
@@ -763,11 +765,7 @@ describe('resolveDashaHierarchy', () => {
     ] as const;
 
     for (const { mdEffect, adEffect, relationFixture } of approvedRows) {
-      let firstResolution: {
-        readonly finalEffect: TimingActivationEffect | null;
-        readonly resolutionStatus: DashaHierarchyResolutionStatus;
-      } | undefined;
-
+      const expectedFinal = relationFixture.mode === 'ADVERSE' ? 'CHALLENGES' : 'PARTIALLY_ACTIVATES';
       for (const pdEffect of TIMING_EFFECTS) {
         const pdIds = ['PD_OCC_1', 'PD_OCC_2'];
         const result = resolveDashaHierarchy(
@@ -776,13 +774,10 @@ describe('resolveDashaHierarchy', () => {
           evidence('PD', pdEffect, pdIds, 'VENUS'),
           relationFixture.assessment
         );
-        const resolution = {
-          finalEffect: result.finalEffect,
-          resolutionStatus: result.resolutionStatus
-        };
-        if (firstResolution) expect(resolution).toEqual(firstResolution);
-        else firstResolution = resolution;
-
+        expect(result.finalEffect).toBe(expectedFinal);
+        expect(result.resolutionStatus).toBe('RESOLVED');
+        expect(result.dominantLevel).toBe(relationFixture.mode === 'ADVERSE' ? 'MD' : 'AD');
+        expect(result.diagnosticCodes).not.toContain('DASHA_HIERARCHY_COMPATIBILITY_BASELINE');
         const pdRefinement = result.subordinateRefinements[1];
         expect(result.pd.effect).toBe(pdEffect);
         expect(result.pd.evidenceIds).toEqual(pdIds);
@@ -850,7 +845,7 @@ describe('resolveDashaHierarchy compatibilityBaseline option', () => {
     expect(result.dominantLevel).toBe('MD');
   });
 
-  it('keeps approved CW-01 rows identical with and without the flag', () => {
+  it('resolves the approved DNA/SUPPORTS row by default even when compatibility happens to match its effect', () => {
     const inputs: readonly [DashaTimingEvidence, DashaTimingEvidence, DashaTimingEvidence][] = [
       [
         evidence('MD', 'DOES_NOT_ACTIVATE', ['MD_1'], 'JUPITER'),
@@ -868,6 +863,167 @@ describe('resolveDashaHierarchy compatibilityBaseline option', () => {
       // not mix modes. This case documents that opt-in bypasses approved rows.
       expect(strict.finalEffect).toBe('PARTIALLY_ACTIVATES');
       expect(compat.finalEffect).toBe('PARTIALLY_ACTIVATES');
+      expect(strict.dominantLevel).toBe('AD');
+      expect(compat.dominantLevel).toBe('MD');
+      expect(strict.diagnosticCodes).not.toContain('DASHA_HIERARCHY_COMPATIBILITY_BASELINE');
+      expect(compat.diagnosticCodes).toContain('DASHA_HIERARCHY_COMPATIBILITY_BASELINE');
     }
+  });
+});
+
+describe('CW-01B relationship and evidence boundary', () => {
+  it.each([
+    ['missing MD', undefined, 'MERCURY'], ['missing AD', 'SATURN', undefined],
+    ['wrong MD', 'JUPITER', 'MERCURY'], ['wrong AD', 'SATURN', 'VENUS'],
+    ['both wrong', 'JUPITER', 'VENUS']
+  ] as const)('rejects %s identity even on the relationship-independent approved row', (_name, mdPlanet, adPlanet) => {
+    const rel = relationship(4);
+    const result = resolveDashaHierarchy(
+      evidence('MD', 'DOES_NOT_ACTIVATE', ['MD'], mdPlanet),
+      evidence('AD', 'SUPPORTS', ['AD'], adPlanet),
+      evidence('PD', 'ACTIVATES', ['PD']), rel
+    );
+    expect(result).toMatchObject({
+      finalEffect: null, resolutionStatus: 'INSUFFICIENT_DATA', dominantLevel: 'NONE',
+      relationshipAssessment: rel,
+      diagnosticCodes: [...rel.diagnosticCodes, 'DASHA_RELATIONSHIP_IDENTITY_MISMATCH']
+    });
+  });
+
+  it.each([
+    ['PARTIAL', 'FAVOURABLE', 'INSUFFICIENT_DATA'],
+    ['PARTIAL', 'UNASSESSED', 'INSUFFICIENT_DATA'],
+    ['PARTIAL', 'UNAVAILABLE', 'UNAVAILABLE'],
+    ['UNAVAILABLE', 'FAVOURABLE', 'UNAVAILABLE'],
+    ['COMPLETE', 'UNASSESSED', 'NOT_ASSESSED']
+  ] as const)('uses completeness %s and class %s without promotion', (completeness, positionalClass, resolutionStatus) => {
+    const rel = { ...relationship(4), completeness, positionalClass };
+    const result = resolveDashaHierarchy(
+      evidence('MD', 'CONTRADICTS', ['MD'], 'SATURN'),
+      evidence('AD', 'SUPPORTS', ['AD'], 'MERCURY'),
+      evidence('PD', 'ACTIVATES', ['PD']), rel
+    );
+    expect(result).toMatchObject({ finalEffect: null, resolutionStatus, dominantLevel: 'NONE', relationshipAssessment: rel });
+    expect(result.concurrentChallenge).toBeUndefined();
+  });
+
+  it.each(['FAVOURABLE', 'NEUTRAL'] as const)('preserves exact ordered IDs and deep freezes %s concurrent challenge', mode => {
+    const base = relationshipFixture(mode).assessment!;
+    const rel = Object.freeze({
+      ...base,
+      appliedRuleIds: Object.freeze(['R2', 'R1', 'R2']),
+      sourceEvidenceIds: Object.freeze(['S2', 'S1', 'S2']),
+      diagnosticCodes: Object.freeze([...base.diagnosticCodes])
+    });
+    const md = Object.freeze({ ...evidence('MD', 'CONTRADICTS', Object.freeze(['M2', 'M1', 'M2']), 'SATURN'), confidence: 0 });
+    const ad = Object.freeze(evidence('AD', 'SUPPORTS', Object.freeze([]), 'MERCURY'));
+    const pd = Object.freeze(evidence('PD', 'CHALLENGES', Object.freeze(['P2', 'P1', 'P2']), 'VENUS'));
+    const before = JSON.stringify([md, ad, pd, rel]);
+    const result = resolveDashaHierarchy(md, ad, pd, rel);
+    expect(result.md).toEqual({ level: 'MD', effect: 'CONTRADICTS', evidenceIds: md.evidenceIds, confidence: 0 });
+    expect(result.ad).toEqual({ level: 'AD', effect: 'SUPPORTS', evidenceIds: [] });
+    expect(result.pd).toEqual({ level: 'PD', effect: 'CHALLENGES', evidenceIds: pd.evidenceIds });
+    expect(result.concurrentChallenge).toEqual({
+      level: 'MD', effect: 'CONTRADICTS', evidenceIds: md.evidenceIds,
+      relationshipClass: mode, explanationCode: 'MD_CHALLENGE_RETAINED_WITH_BOUNDED_AD'
+    });
+    expect(result.relationshipAssessment).toEqual(rel);
+    expect(result.subordinateRefinements.map(x => x.evidenceIds)).toEqual([ad.evidenceIds, pd.evidenceIds]);
+    expect(JSON.stringify([md, ad, pd, rel])).toBe(before);
+    expect(resolveDashaHierarchy(md, ad, pd, rel)).toEqual(result);
+    for (const item of [
+      result, result.md, result.ad, result.pd, result.md.evidenceIds,
+      result.ad.evidenceIds, result.pd.evidenceIds, result.concurrentChallenge,
+      result.concurrentChallenge?.evidenceIds, result.relationshipAssessment,
+      result.relationshipAssessment?.sourceEvidenceIds, result.relationshipAssessment?.appliedRuleIds,
+      result.relationshipAssessment?.diagnosticCodes, result.diagnosticCodes,
+      result.subordinateRefinements, ...result.subordinateRefinements,
+      ...result.subordinateRefinements.map(x => x.evidenceIds)
+    ]) {
+      expect(item).toBeDefined();
+      expect(Object.isFrozen(item)).toBe(true);
+    }
+  });
+
+  it('reproduces aligned non-activation as unresolved by default and MD-dominant only in compatibility', () => {
+    const md = evidence('MD', 'DOES_NOT_ACTIVATE');
+    const ad = evidence('AD', 'DOES_NOT_ACTIVATE');
+    const pd = evidence('PD', 'ACTIVATES');
+    expect(resolveDashaHierarchy(md, ad, pd)).toMatchObject({
+      finalEffect: null, resolutionStatus: 'NOT_ASSESSED', dominantLevel: 'NONE',
+      diagnosticCodes: ['DASHA_HIERARCHY_ALIGNED_NON_ACTIVATION_NOT_APPROVED']
+    });
+    expect(resolveDashaHierarchy(md, ad, pd, undefined, { compatibilityBaseline: true })).toMatchObject({
+      finalEffect: 'DOES_NOT_ACTIVATE', resolutionStatus: 'RESOLVED', dominantLevel: 'MD',
+      diagnosticCodes: ['DASHA_HIERARCHY_COMPATIBILITY_BASELINE']
+    });
+  });
+});
+
+// Source-level guard at the actual Career production paths (not another unit
+// test of the resolver). Parse calls so comments and whitespace cannot satisfy
+// the boundary, and fail if another Career caller is introduced unnoticed.
+describe('CW-01B canonical Career call sites', () => {
+  const careerRoot = join(process.cwd(), 'src/domain/career');
+  function sourceFiles(dir: string): string[] {
+    return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+      const path = join(dir, entry.name);
+      return entry.isDirectory() ? sourceFiles(path)
+        : entry.name.endsWith('.ts') && !entry.name.endsWith('.test.ts') &&
+          !entry.name.endsWith('.spec.ts') && !entry.name.endsWith('.d.ts') &&
+          !path.includes('__tests__') ? [path] : [];
+    });
+  }
+  function calls(name: string): { file: string; call: ts.CallExpression }[] {
+    return sourceFiles(careerRoot).flatMap(file => {
+      const content = readFileSync(file, 'utf8');
+      if (!content.includes(name)) return [];
+      const source = ts.createSourceFile(file, content, ts.ScriptTarget.Latest, true);
+      const matches: { file: string; call: ts.CallExpression }[] = [];
+      function visit(node: ts.Node) {
+        if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === name) {
+          matches.push({ file: file.slice(careerRoot.length + 1).replaceAll('\\', '/'), call: node });
+        }
+        ts.forEachChild(node, visit);
+      }
+      visit(source);
+      return matches;
+    });
+  }
+  it('passes only canonical inputs from both current and selected C9 integration into the shared resolver', () => {
+    const activationCalls = calls('resolveCareerDashaActivation');
+    expect(activationCalls.map(x => x.file)).toEqual([
+      'careerDasha/careerDashaIntegration.ts', 'careerDasha/careerDashaIntegration.ts'
+    ]);
+    for (const { call } of activationCalls) expect(call.arguments.map(x => x.getText())).toEqual(['context']);
+    const hierarchyCalls = calls('resolveDashaHierarchy');
+    const canonical = hierarchyCalls.filter(x => x.file === 'careerDasha/careerDashaActivation.ts');
+    expect(canonical).toHaveLength(1);
+    expect(canonical[0].call.arguments.map(x => x.getText())).toEqual([
+      'mdEvidence', 'adEvidence', 'pdEvidence', 'relationshipAssessment'
+    ]);
+    expect(hierarchyCalls.map(x => x.file).sort()).toEqual([
+      'careerDasha/careerDashaActivation.ts', 'careerReasoningHierarchy.ts', 'careerReasoningHierarchy.ts'
+    ]);
+  });
+
+  it('keeps the production interpreter on the non-compatibility reasoning branch', () => {
+    const sites = calls('evaluateCareerReasoningHierarchy');
+    expect(sites.map(x => x.file)).toEqual(['CareerDomainInterpreterV2.ts']);
+    const options = sites[0].call.arguments[0];
+    expect(ts.isObjectLiteralExpression(options)).toBe(true);
+    if (!ts.isObjectLiteralExpression(options)) throw new Error('Reasoning options must be explicit');
+    const flags = options.properties.filter(p => ts.isPropertyAssignment(p) && p.name.getText() === 'useLegacyDashaCompatibility');
+    expect(flags).toHaveLength(1);
+    expect(flags[0].getText()).toMatch(/^useLegacyDashaCompatibility:\s*false$/);
+    expect(options.properties.some(ts.isSpreadAssignment)).toBe(false);
+    const sitesInReasoning = calls('resolveDashaHierarchy').filter(x => x.file === 'careerReasoningHierarchy.ts');
+    expect(sitesInReasoning.map(x => x.call.arguments.length).sort()).toEqual([3, 5]);
+    const compatibility = sitesInReasoning.find(x => x.call.arguments.length === 5)!.call;
+    expect(compatibility.arguments[4].getText()).toMatch(/^\{\s*compatibilityBaseline:\s*true\s*\}$/);
+    expect(ts.isConditionalExpression(compatibility.parent)).toBe(true);
+    if (!ts.isConditionalExpression(compatibility.parent)) throw new Error('Legacy opt-in must stay guarded');
+    expect(compatibility.parent.condition.getText()).toBe('useLegacyDashaCompatibility');
+    expect(compatibility.parent.whenTrue).toBe(compatibility);
   });
 });
