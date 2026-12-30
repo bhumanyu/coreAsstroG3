@@ -428,6 +428,43 @@ export interface HouseDrishti {
   drishtiValue: number;
   description: string;
 }
+ 
+export interface ChartAspectHouseRelationship {
+  readonly sourcePlanet: Planet;
+  readonly sourceSign: Sign;
+  readonly sourceHouse: number;
+  readonly targetSign: Sign;
+  readonly targetHouse: number;
+  readonly aspectType: AspectType;
+}
+
+export interface ChartAspectPlanetRelationship extends ChartAspectHouseRelationship {
+  readonly targetPlanet: Planet;
+}
+
+export interface ChartAspectProjectionDiagnostic {
+  readonly code: 'MISSING_ASCENDANT_SIGN' | 'NO_PLANET_POSITIONS' | 'PARTIAL_PLANET_POSITIONS';
+  readonly message: string;
+  readonly missingPlanets?: readonly Planet[];
+}
+
+export interface ChartAspectProjection {
+  readonly chartType?: ChartType;
+  readonly computationStatus: 'COMPLETE' | 'PARTIAL' | 'UNAVAILABLE';
+  readonly diagnostics: readonly ChartAspectProjectionDiagnostic[];
+  readonly planetHouses: Readonly<Partial<Record<Planet, number>>>;
+  readonly planetToHouseAspects: readonly ChartAspectHouseRelationship[];
+  readonly planetToPlanetAspects: readonly ChartAspectPlanetRelationship[];
+  readonly aspectsReceivedByPlanet: Readonly<Partial<Record<Planet, readonly ChartAspectPlanetRelationship[]>>>;
+  readonly aspectsReceivedByHouse: Readonly<Record<number, readonly ChartAspectHouseRelationship[]>>;
+}
+
+export interface ChartAspectPositionInput {
+  readonly longitude?: number;
+  readonly eclipticLongitude?: number;
+  readonly siderealLongitude?: number;
+}
+
 
 export type NatalGrahaDrishtiComputationStatus =
   | 'COMPLETE'
