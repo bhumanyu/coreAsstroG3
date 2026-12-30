@@ -6,12 +6,12 @@ import {
   formatDashaDate,
   formatDirection,
   formatRole,
-  formatDashaLevel
+  formatDashaLevel,
+  formatDashaEffect
 } from './dashaFormat';
 import { Calendar } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAstrologyNames } from '../../i18n/useAstrologyNames';
-import { enumLabel } from '../../i18n/enumLabels';
 
 export interface DashaPeriodCardProps {
   readonly period: DashaPeriodViewModel;
@@ -20,15 +20,11 @@ export interface DashaPeriodCardProps {
 export const DashaPeriodCard: React.FC<DashaPeriodCardProps> = ({ period }) => {
   const { t } = useTranslation('common');
   const { t: tDasha } = useTranslation('dasha');
-  const { t: tEnum } = useTranslation('enums');
   const { planetName } = useAstrologyNames();
   const levelLabel = formatDashaLevel(period.level);
   const roleLabel = formatRole(period.role);
   const directionLabel = formatDirection(period.direction);
-  const activationEffectLabel = enumLabel(tEnum, 'activationEffect', period.effect);
-  const effectLabel = activationEffectLabel === period.effect
-    ? formatDirection(period.effect)
-    : activationEffectLabel;
+  const effectLabel = formatDashaEffect(period.effect);
   const roleClass = getRoleBadgeClass(period.role);
   const directionClass = getDirectionBadgeClass(period.direction);
 
@@ -91,8 +87,12 @@ export const DashaPeriodCard: React.FC<DashaPeriodCardProps> = ({ period }) => {
       )}
 
       <div className="text-xs text-ca-text-muted">
-        <span className="font-semibold">{tDasha('currentHierarchy.evidence')}: </span>
-        {period.evidenceIds?.length ? <ul className="list-disc pl-5 break-all">{period.evidenceIds.map((id, index) => <li key={`${id}-${index}`}>{id}</li>)}</ul> : <span>{tDasha('currentHierarchy.noEvidence')}</span>}
+        {period.evidenceIds?.length ? (
+          <details>
+            <summary className="cursor-pointer font-semibold focus-visible:ring-2 focus-visible:ring-ca-primary">{tDasha('currentHierarchy.evidenceCount', { count: period.evidenceIds.length })}</summary>
+            <ul className="list-disc pl-5 break-all mt-2">{period.evidenceIds.map((id, index) => <li key={`${id}-${index}`}>{id}</li>)}</ul>
+          </details>
+        ) : <span>{tDasha('currentHierarchy.noEvidence')}</span>}
       </div>
 
       {!period.available && (

@@ -400,7 +400,8 @@ export const resources = {
       activeDrishtiTargets: 'Active Graha Drishti Targets'
     },
     dasha: {
-      currentHierarchy: {"asOf":"Analysis as of (UTC)","level":{"MD":"Major period","AD":"Sub-period","PD":"Sub-sub-period"},"missingLevel":"Period not available","role":"Role","direction":"Direction","effect":"Effect","start":"Start (UTC)","end":"End (UTC)","evidence":"Evidence references","noEvidence":"No evidence references supplied"},
+      currentHierarchy: {"asOf":"Analysis as of (UTC)","level":{"MD":"Major period","AD":"Sub-period","PD":"Sub-sub-period"},"missingLevel":"Period not available","role":"Role","direction":"Direction","effect":"Effect","start":"Start (UTC)","end":"End (UTC)","evidence":"Evidence references","noEvidence":"No evidence references supplied","evidenceCount":"Evidence references ({{count}})"},
+      warnings: {"generic":"Some analysis details require additional review.","technicalDetails":"Technical analysis details","ANALYSIS_FAILED":"The analysis could not be completed.","CAREER_EVIDENCE_IDENTITY_CONFLICT":"Some career evidence could not be matched reliably.","C11_DUPLICATE_EXPRESSION_MODE":"Some career findings overlap and require review.","C11_UNRESOLVED_EVIDENCE_IDENTITY_KEY":"Some career findings could not be linked to their evidence.","WEALTH_EVIDENCE_RULE_FAILED":"Some wealth evidence could not be assessed.","CW05_DASHA_EFFECT_INCONSISTENT":"The career timing assessment contains inconsistent information.","CW05_DASHA_HIERARCHY_ROLES_INCONSISTENT":"Some career period roles could not be reconciled."},
       hero: {
         eyebrow: 'Planetary Period Timing',
         title: 'Dasha & Planetary Timing',
@@ -4548,7 +4549,8 @@ export const resources = {
       activeDrishtiTargets: 'सक्रिय ग्रह दृष्टि लक्ष्य'
     },
     dasha: {
-      currentHierarchy: {"asOf":"विश्लेषण की संदर्भ तिथि (UTC)","level":{"MD":"मुख्य अवधि","AD":"उप-अवधि","PD":"उप-उप-अवधि"},"missingLevel":"अवधि उपलब्ध नहीं","role":"भूमिका","direction":"दिशा","effect":"प्रभाव","start":"आरंभ (UTC)","end":"समाप्ति (UTC)","evidence":"साक्ष्य संदर्भ","noEvidence":"कोई साक्ष्य संदर्भ नहीं दिया गया"},
+      currentHierarchy: {"asOf":"विश्लेषण की संदर्भ तिथि (UTC)","level":{"MD":"मुख्य अवधि","AD":"उप-अवधि","PD":"उप-उप-अवधि"},"missingLevel":"अवधि उपलब्ध नहीं","role":"भूमिका","direction":"दिशा","effect":"प्रभाव","start":"आरंभ (UTC)","end":"समाप्ति (UTC)","evidence":"साक्ष्य संदर्भ","noEvidence":"कोई साक्ष्य संदर्भ नहीं दिया गया","evidenceCount":"साक्ष्य संदर्भ ({{count}})"},
+      warnings: {"generic":"विश्लेषण के कुछ विवरणों की अतिरिक्त समीक्षा आवश्यक है।","technicalDetails":"तकनीकी विश्लेषण विवरण","ANALYSIS_FAILED":"विश्लेषण पूरा नहीं हो सका।","CAREER_EVIDENCE_IDENTITY_CONFLICT":"करियर के कुछ साक्ष्यों का विश्वसनीय मिलान नहीं हो सका।","C11_DUPLICATE_EXPRESSION_MODE":"करियर के कुछ निष्कर्ष एक-दूसरे से मिलते हैं और उनकी समीक्षा आवश्यक है।","C11_UNRESOLVED_EVIDENCE_IDENTITY_KEY":"करियर के कुछ निष्कर्षों को उनके साक्ष्यों से नहीं जोड़ा जा सका।","WEALTH_EVIDENCE_RULE_FAILED":"धन संबंधी कुछ साक्ष्यों का आकलन नहीं हो सका।","CW05_DASHA_EFFECT_INCONSISTENT":"करियर के समय संबंधी आकलन में असंगत जानकारी है।","CW05_DASHA_HIERARCHY_ROLES_INCONSISTENT":"करियर की कुछ दशा भूमिकाओं का मिलान नहीं हो सका।"},
       hero: {
         eyebrow: 'ग्रह अवधि का समय',
         title: 'दशा और ग्रह समय',

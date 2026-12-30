@@ -13,6 +13,7 @@ import type {
   TransitEffect
 } from '../../product/analysis/productAnalysisTypes';
 import i18n from '../../i18n/i18n';
+import { enumLabel } from '../../i18n/enumLabels';
 
 /**
  * Format ProductAvailability over all 4 canonical literals:
@@ -186,4 +187,11 @@ export function formatDashaDate(value?: string | null): string {
   const date = new Date(value);
   if (!Number.isFinite(calendar.getTime()) || calendar.toISOString().slice(0, 10) !== day || !Number.isFinite(date.getTime())) return i18n.t('common:notAvailable');
   return new Intl.DateTimeFormat(i18n.resolvedLanguage || 'en', { timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric' }).format(date);
+}
+
+/** Effects are open strings on the product contract; only translated values are displayed. */
+export function formatDashaEffect(effect?: string): string {
+  if (!effect || !/^[A-Z_]+$/.test(effect)) return i18n.t('common:notAvailable');
+  const label = enumLabel(key => i18n.t(`enums:${key}`), 'activationEffect', effect);
+  return label === effect ? formatDirection(effect) : label;
 }

@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import i18n from '../../../i18n/i18n';
 import type { DashaPeriodViewModel } from '../../../product/analysis/dashaViewModel';
+import { formatDashaDate } from '../dashaFormat';
 import { CurrentDashaHierarchy } from '../CurrentDashaHierarchy';
 
 const periods: DashaPeriodViewModel[] = [
@@ -22,11 +23,33 @@ describe('current hierarchy presentation', () => {
     expect(within(ad).getByText('Saturn')).toBeInTheDocument();
     expect(within(pd).getByText('Mercury')).toBeInTheDocument();
   });
-  it.each([1, 2])('shows missing levels without adverse styling (%i supplied)', count => {
-    render(<CurrentDashaHierarchy hierarchy={periods.slice(0, count)} availability="PARTIAL" />);
-    expect(screen.getAllByText('Period not available')).toHaveLength(3-count);
+  it.each([
+    { present: ['MD', 'AD'] },
+    { present: ['MD', 'PD'] },
+    { present: ['AD', 'PD'] },
+    { present: ['MD'] },
+    { present: ['AD'] },
+    { present: ['PD'] }
+  ])('retains actual periods and neutral placeholders for $present', ({ present }) => {
+    render(<CurrentDashaHierarchy hierarchy={periods.filter(period => present.includes(period.level))} availability="PARTIAL" />);
+    const region = screen.getByRole('region', { name: 'Current Dasha Hierarchy' });
+    const md = within(region).getByRole('group', { name: 'Mahadasha (MD)' });
+    const ad = within(md).getByRole('group', { name: 'Antardasha (AD)' });
+    const pd = within(ad).getByRole('group', { name: 'Pratyantardasha (PD)' });
+    const groups = { MD: md, AD: ad, PD: pd };
+    for (const period of periods) {
+      const ownContent = groups[period.level].firstElementChild as HTMLElement;
+      if (present.includes(period.level)) {
+        expect(within(ownContent).getByText(period.planet!)).toBeInTheDocument();
+        expect(within(ownContent).getByText(formatDashaDate(period.start))).toBeInTheDocument();
+        expect(within(ownContent).getByText(formatDashaDate(period.end))).toBeInTheDocument();
+      } else {
+        expect(within(ownContent).getByText('Period not available')).toBeInTheDocument();
+        expect(ownContent.className).not.toMatch(/rose|danger/);
+      }
+    }
+    expect(screen.getAllByText('Period not available')).toHaveLength(3 - present.length);
     expect(screen.getByText('Partial')).toBeInTheDocument();
-    screen.getAllByText('Period not available').forEach(node => expect(node.parentElement?.className).not.toMatch(/rose|danger/));
   });
   it('shows an unavailable state when no periods exist', () => {
     render(<CurrentDashaHierarchy hierarchy={[]} availability="UNAVAILABLE" />);
