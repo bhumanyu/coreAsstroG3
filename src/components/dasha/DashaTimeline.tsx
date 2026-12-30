@@ -32,7 +32,7 @@ function TimelineContent({ viewModel }: { viewModel: DashaTimingViewModel }) {
   };
   const renderPeriods = (periods: readonly TimelinePeriod[], level: TimelineLevel): React.ReactNode => (
     <ol className="space-y-2 min-w-0">
-      {periods.map(period => {
+      {periods.map((period, index) => {
         const id = period.id;
         const children = suppliedChildren(period, level);
         const next = childLevel[level];
@@ -43,7 +43,7 @@ function TimelineContent({ viewModel }: { viewModel: DashaTimingViewModel }) {
           const setter = level === 'MD' ? setExpandedMahadashaIds : level === 'AD' ? setExpandedAntardashaIds : setExpandedLowerIds;
           setter(previous => togglePeriodId(previous, id));
         };
-        return <li key={id ?? JSON.stringify([level, period.planet, period.start, period.end])}
+        return <li key={id ?? JSON.stringify([level, period.planet, period.start, period.end, index])}
           className={`min-w-0 border rounded-lg p-2 sm:p-3 space-y-2 ${active(period, level) ? 'border-ca-primary bg-ca-primary/10' : 'border-ca-border bg-ca-bg/40'}`}>
           <div className="flex flex-wrap items-center gap-2">
             {id && next && children.length > 0 && <button type="button" aria-expanded={expanded} aria-controls={controls}
@@ -89,19 +89,26 @@ export function DashaTimeline({ viewModel, projectionStatus, onRetry }: DashaTim
   const completeness = viewModel?.timeline.completeness?.status;
   const failed = projectionStatus === 'ERROR';
   const retrying = projectionStatus === 'RETRYING';
-  const unavailable = !viewModel || viewModel.timeline.availability === 'UNAVAILABLE' ||
-    viewModel.timeline.periods.length === 0 || completeness === 'INVALID_HORIZON' || completeness === 'INVALID_TIMELINE';
+  const hasPeriods = !!viewModel && viewModel.timeline.availability !== 'UNAVAILABLE' &&
+    viewModel.timeline.periods.length > 0;
+  const invalidCompleteness = completeness === 'INVALID_HORIZON' || completeness === 'INVALID_TIMELINE';
+  // The builder emits INVALID_TIMELINE only when isCompleteDashaTimeline rejects the
+  // supplied sequence, so those periods are not trustworthy data; INVALID_HORIZON
+  // invalidates only the requested range and keeps supplied periods displayable.
+  const periodsRejected = invalidCompleteness && completeness === 'INVALID_TIMELINE';
+  const displayablePeriods = hasPeriods && !periodsRejected;
   return <section aria-label={t('timeline.title')} className="bg-ca-surface/70 border border-ca-border rounded-2xl p-3 sm:p-6 space-y-3 min-w-0 text-ca-text">
     <h2 className="font-semibold text-base">{t('timeline.title')}</h2>
-    {failed || retrying ? <div aria-live="polite" className="space-y-2 text-sm text-ca-text-muted">
-      <p>{t(retrying ? 'timeline.retrying' : 'timeline.failed')}</p>
+    {(failed || retrying) && <div aria-live="polite" className="space-y-2 text-sm text-ca-text-muted">
+      {failed && <p>{t('timeline.failed')}</p>}
+      {retrying && <p role="status" aria-live="polite">{t('timeline.retrying')}</p>}
       {onRetry && <button type="button" disabled={retrying} onClick={() => void onRetry()} className="border border-ca-border rounded px-3 py-2 focus-visible:ring-2 focus-visible:ring-ca-primary disabled:opacity-50">{t('timeline.retry')}</button>}
-    </div> : <>
-      {completeness && <p className="text-sm text-ca-text-muted">{t(`timeline.completeness.${completeness}`)}</p>}
-      {unavailable || !viewModel ? <p className="text-sm text-ca-text-muted">{t(viewModel ? 'timeline.unavailable' : 'timeline.missing')}</p> : <>
+    </div>}
+    {completeness && <p className="text-sm text-ca-text-muted">{t(`timeline.completeness.${completeness}`)}</p>}
+    {!viewModel ? <p className="text-sm text-ca-text-muted">{t('timeline.missing')}</p> : !displayablePeriods ?
+      <p className="text-sm text-ca-text-muted">{t(periodsRejected ? 'timeline.invalidTimeline' : 'timeline.unavailable')}</p> : <>
         {(viewModel.timeline.availability === 'PARTIAL' || viewModel.availability === 'PARTIAL') && <p className="text-sm text-ca-text-muted">{t('timeline.partial')}</p>}
         <TimelineContent key={viewModel.asOf} viewModel={viewModel} />
       </>}
-    </>}
   </section>;
 }

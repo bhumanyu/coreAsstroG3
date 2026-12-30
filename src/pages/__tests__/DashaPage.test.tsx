@@ -950,3 +950,20 @@ it('renders supplied timeline independently of selected-period analysis and pres
   fireEvent.click(screen.getByRole('button', { name: 'Retry timeline projection' }));
   expect(retry).toHaveBeenCalledOnce();
 });
+
+it('resets timeline expansion and selection when the source analysis identity changes', () => {
+  const analysis = createProductAnalysis();
+  const viewModel = makeTimelineFixture();
+  const propsFor = (sourceAnalysisId: string) => ({
+    productAnalysisState: { status: 'READY' as const, analysis, sourceAnalysisId },
+    dashaTimingViewModel: viewModel
+  });
+  const { rerender } = render(<DashaPage {...propsFor('analysis-a')} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Expand Mahadasha — Mars' }));
+  expect(screen.getByRole('button', { name: 'Collapse Mahadasha — Mars' })).toHaveAttribute('aria-expanded', 'true');
+  fireEvent.click(screen.getByRole('button', { name: 'Mahadasha — Jupiter' }));
+  expect(screen.getByRole('region', { name: 'Timeline period details' })).toBeInTheDocument();
+  rerender(<DashaPage {...propsFor('analysis-b')} />);
+  expect(screen.getByRole('button', { name: 'Expand Mahadasha — Mars' })).toHaveAttribute('aria-expanded', 'false');
+  expect(screen.queryByRole('region', { name: 'Timeline period details' })).toBeNull();
+});

@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DashaTimeline } from '../DashaTimeline';
 import { createTimelineDateFormatter, isSamePeriod, isCurrentPeriod, periodRelation } from '../dashaTimelineUtils';
 import { makeTimelineFixture } from '../../../test/fixtures/dashaTimelinePresentation';
+import { Planet } from '../../../types';
 import i18n from '../../../i18n/i18n';
 
 beforeEach(async () => { await i18n.changeLanguage('en'); });
@@ -65,8 +66,85 @@ describe('canonical timeline presentation', () => {
     const vm = makeTimelineFixture();
     render(<DashaTimeline viewModel={{ ...vm, timeline: { ...vm.timeline, completeness: { status } } }} />);
     expect(screen.getByText(notice)).toBeInTheDocument();
-    if (status.startsWith('INVALID')) expect(screen.queryByRole('button', { name: 'Mahadasha — Jupiter' })).toBeNull();
-    else expect(screen.getByRole('button', { name: 'Mahadasha — Jupiter' })).toBeInTheDocument();
+    if (status === 'INVALID_TIMELINE') {
+      // INVALID_TIMELINE means the builder's structural validation rejected the
+      // period sequence, so supplied periods are not rendered as trustworthy data.
+      expect(screen.queryByRole('button', { name: 'Mahadasha — Jupiter' })).toBeNull();
+      expect(screen.getByText('The supplied timeline failed validation and is not shown.')).toBeInTheDocument();
+    } else {
+      expect(screen.getByRole('button', { name: 'Mahadasha — Jupiter' })).toBeInTheDocument();
+    }
+  });
+  it('renders supplied periods under the invalid-horizon notice without claiming completeness', () => {
+    const vm = makeTimelineFixture();
+    render(<DashaTimeline viewModel={{ ...vm, timeline: { ...vm.timeline, completeness: { status: 'INVALID_HORIZON' } } }} />);
+    expect(screen.getByText('The requested timeline horizon is invalid.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mahadasha — Jupiter' })).toBeInTheDocument();
+    expect(screen.queryByText('The requested timeline horizon is covered.')).toBeNull();
+  });
+  it('keeps a retained timeline visible while a projection retry is in flight', () => {
+    const retry = vi.fn().mockResolvedValue(undefined);
+    render(<DashaTimeline viewModel={makeTimelineFixture()} projectionStatus="RETRYING" onRetry={retry} />);
+    const region = screen.getByRole('region', { name: 'Dasha timeline' });
+    expect(within(region).getByRole('button', { name: 'Mahadasha — Jupiter' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Preparing the timeline again');
+    expect(screen.getByRole('button', { name: 'Retry timeline projection' })).toBeDisabled();
+  });
+  it('shows the failure notice and retry while retaining the last good timeline', () => {
+    const retry = vi.fn().mockResolvedValue(undefined);
+    render(<DashaTimeline viewModel={makeTimelineFixture()} projectionStatus="ERROR" onRetry={retry} />);
+    expect(screen.getByText('The timeline could not be prepared.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mahadasha — Jupiter' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Retry timeline projection' }));
+    expect(retry).toHaveBeenCalledOnce();
+  });
+  it('shows the full failure state when no timeline is retained', () => {
+    const retry = vi.fn().mockResolvedValue(undefined);
+    render(<DashaTimeline projectionStatus="ERROR" onRetry={retry} />);
+    expect(screen.getByText('The timeline could not be prepared.')).toBeInTheDocument();
+    expect(screen.getByText('No timing projection is available.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Mahadasha — Jupiter' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Retry timeline projection' }));
+    expect(retry).toHaveBeenCalledOnce();
+  });
+  it('renders an MD without id as a non-interactive row while nested ADs still render', () => {
+    const vm = makeTimelineFixture();
+    const { id: _mdId, ...mdWithoutId } = vm.timeline.periods[0];
+    render(<DashaTimeline viewModel={{ ...vm, timeline: { ...vm.timeline, periods: [mdWithoutId] } }} />);
+    const region = screen.getByRole('region', { name: 'Dasha timeline' });
+    expect(within(region).queryByRole('button', { name: 'Mahadasha — Jupiter' })).toBeNull();
+    expect(within(region).queryByRole('button', { name: /Expand Mahadasha — Jupiter/ })).toBeNull();
+    expect(within(region).getByText('Mahadasha — Jupiter')).toBeInTheDocument();
+    const ad = within(region).getByRole('button', { name: 'Antardasha — Saturn' });
+    expect(ad).toBeInTheDocument();
+    fireEvent.click(within(region).getByRole('button', { name: 'Expand Antardasha — Saturn' }));
+    expect(within(region).getByRole('button', { name: 'Pratyantardasha — Mercury' })).toBeInTheDocument();
+  });
+  it('renders AD and PD periods without ids as non-interactive rows with children still visible', () => {
+    const vm = makeTimelineFixture();
+    const pd = vm.timeline.periods[0].antardashas![0].pratyantardashas![0];
+    const { id: _pdId, ...pdWithoutId } = pd;
+    const { id: _adId, ...adWithoutId } = { ...vm.timeline.periods[0].antardashas![0], pratyantardashas: [pdWithoutId] };
+    const { id: _mdId, ...mdWithoutId } = { ...vm.timeline.periods[0], antardashas: [adWithoutId] };
+    render(<DashaTimeline viewModel={{ ...vm, timeline: { ...vm.timeline, periods: [mdWithoutId] } }} />);
+    const region = screen.getByRole('region', { name: 'Dasha timeline' });
+    expect(within(region).queryByRole('button', { name: 'Antardasha — Saturn' })).toBeNull();
+    expect(within(region).getByText('Antardasha — Saturn')).toBeInTheDocument();
+    expect(within(region).queryByRole('button', { name: 'Pratyantardasha — Mercury' })).toBeNull();
+    expect(within(region).getByText('Pratyantardasha — Mercury')).toBeInTheDocument();
+  });
+  it('renders duplicate identical periods that lack ids without key collisions', () => {
+    const vm = makeTimelineFixture();
+    const bare = { planet: Planet.JUPITER, start: '2020-01-01', end: '2036-01-01' };
+    render(<DashaTimeline viewModel={{ ...vm, timeline: { ...vm.timeline, periods: [bare, { ...bare }] } }} />);
+    const region = screen.getByRole('region', { name: 'Dasha timeline' });
+    expect(within(region).getAllByText('Mahadasha — Jupiter')).toHaveLength(2);
+  });
+  it('shows level-specific no-children copy for Mahadasha without Antardashas', () => {
+    const vm = makeTimelineFixture();
+    const md = { id: 'md-mars', planet: Planet.MARS, start: '2036-01-01', end: '2043-01-01' };
+    render(<DashaTimeline viewModel={{ ...vm, timeline: { ...vm.timeline, periods: [md] } }} />);
+    expect(screen.getByText('Antardasha periods are not available.')).toBeInTheDocument();
   });
   it('renders missing, partial, unavailable and retrying states without fabricated rows', () => {
     const vm = makeTimelineFixture();
