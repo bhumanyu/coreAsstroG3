@@ -4,7 +4,7 @@
 **Exact main base:** `69fad4f22297841940d9192eb9df13582f2dcbaa` (merge of PR #218)
 **Pre-change audit commit:** `f6bf3a722da85ebd2b210c3bd630035771f2e095`
 **Tested candidate SHA:** `cbe848b997edca92ef3e246ee53b80b5f6d99a15`
-**Report-only successor SHA:** This report-only commit; exact ID recorded by the subsequent SHA-label-only commit.
+**Report-only successor SHA:** `aa8707adf42a8179cdbbc0a421be56284dba35b3` (report creation; next commit only labels this SHA).
 **Branch:** `feat/cw-01c-assessment-provenance-contract`
 **Date:** 2026-12-30
 **Engineering:** scoped provenance implementation verified locally; exact-candidate CI/release pending.
