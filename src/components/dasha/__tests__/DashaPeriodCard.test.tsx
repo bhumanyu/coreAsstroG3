@@ -1,5 +1,6 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, it } from 'vitest';
 import i18n from '../../../i18n/i18n';
 import type { DashaPeriodViewModel } from '../../../product/analysis/dashaViewModel';
@@ -63,4 +64,52 @@ it('localizes compact evidence count and retains IDs in a disclosure', async () 
     expect(screen.getByText('साक्ष्य संदर्भ (2)')).toBeInTheDocument();
     expect(screen.getByText('id-a').closest('details')).toBeTruthy();
   } finally { await i18n.changeLanguage(previous || 'en'); }
+});
+
+it('exposes evidence IDs through a localized keyboard-operable disclosure', async () => {
+  const user = userEvent.setup();
+  const previous = i18n.resolvedLanguage;
+  const evidenceIds = ['ev-secret-alpha', 'ev-secret-beta'];
+  const periodWithEvidence: DashaPeriodViewModel = {
+    ...period,
+    start: '2026-01-01',
+    end: '2026-02-01',
+    evidenceIds
+  };
+  try {
+    await i18n.changeLanguage('en');
+    const view = render(<DashaPeriodCard period={periodWithEvidence} />);
+    let summary = screen.getByText('Evidence references (2)');
+    let details = summary.closest('details') as HTMLElement;
+
+    expect(summary.tagName).toBe('SUMMARY');
+    expect(summary.tabIndex).toBe(0);
+    expect(summary).toHaveAccessibleName('Evidence references (2)');
+    expect(summary).not.toHaveAccessibleName('Details');
+    await user.tab();
+    expect(summary).toHaveFocus();
+    expect(details).not.toHaveAttribute('open');
+
+    for (const evidenceId of evidenceIds) {
+      const entry = within(details).getByText(evidenceId);
+      expect(entry.closest('details')).toBe(details);
+      expect(entry).not.toBeVisible();
+    }
+
+    fireEvent.click(summary);
+    expect(details).toHaveAttribute('open');
+    for (const evidenceId of evidenceIds) {
+      expect(within(details).getByText(evidenceId)).toBeVisible();
+    }
+    fireEvent.click(summary);
+    expect(details).not.toHaveAttribute('open');
+
+    await i18n.changeLanguage('hi');
+    view.rerender(<DashaPeriodCard period={periodWithEvidence} />);
+    summary = screen.getByText('साक्ष्य संदर्भ (2)');
+    expect(summary).toHaveAccessibleName('साक्ष्य संदर्भ (2)');
+    expect(summary).not.toHaveAccessibleName('Details');
+  } finally {
+    await i18n.changeLanguage(previous || 'en');
+  }
 });
