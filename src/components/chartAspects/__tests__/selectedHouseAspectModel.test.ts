@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Planet, Sign } from '../../../types';
 import { projectChartAspects } from '../../../engine/chartAspectProjection';
 import { buildSelectedHouseAspectModel } from '../selectedHouseAspectModel';
-import { buildAspectDetailsModel, resolveVisibleAspects } from '../aspectDetailsModel';
+import { buildAspectDetailsModel, resolveVisibleAspects, uniqueVisualRelationships } from '../aspectDetailsModel';
 import { resolveAspectHouseRole } from '../TargetHouseHighlight';
 
 const projection = projectChartAspects({ ascendantSign: Sign.ARIES, positions: {
@@ -30,11 +30,11 @@ describe.each([{ selectedPlanet: Planet.MARS, selectedHouse: null }, { selectedP
   it.each(['OFF', 'OUTGOING', 'INCOMING', 'BOTH'] as const)('resolves %s from indexes', mode => {
     if (model.kind === 'NONE') throw new Error('Expected selection');
     const expected = [...(mode === 'OUTGOING' || mode === 'BOTH' ? model.outgoing : []), ...(mode === 'INCOMING' || mode === 'BOTH' ? model.incoming : [])];
-    expect(resolveVisibleAspects(model, mode).relationships).toEqual(expected);
+    expect(resolveVisibleAspects(model, mode).relationships).toEqual(uniqueVisualRelationships(expected));
   });
 });
 it('uses deterministic visual precedence', () => {
   const edges = projection.planetToHouseAspects;
-  expect(resolveAspectHouseRole(1, 1, edges, edges)).toBe('SELECTED');
-  expect(resolveAspectHouseRole(1, null, edges, edges)).toBe('OUTGOING_SOURCE');
+  expect(resolveAspectHouseRole(1, { kind: 'HOUSE', house: 1 }, edges, edges)).toBe('SELECTED');
+  expect(resolveAspectHouseRole(1, { kind: 'NONE' }, edges, edges)).toBe('OUTGOING_SOURCE');
 });
