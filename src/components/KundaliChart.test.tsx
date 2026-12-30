@@ -109,3 +109,32 @@ describe('KundaliChart accessible aspect interaction', () => {
   });
 
 });
+
+it('highlights only selected canonical houses in both layouts and clears on chart switch', () => {
+  const horoscope = calculateHoroscope(CANONICAL_BIRTH_DETAILS, { asOf: '2026-12-30T00:00:00Z' });
+  const chart = horoscope.charts[ChartType.D1];
+  const projection = projectChartAspects(chartAspectAdapter(chart));
+  const { container, rerender } = render(<KundaliChart chart={chart} />);
+  const check = (planet: Planet) => {
+    const edges = projection.planetToHouseAspects.filter(edge => edge.sourcePlanet === planet);
+    expect(container.querySelector('[data-aspect-role="SOURCE"]')).toHaveAttribute('data-aspect-house', String(edges[0].sourceHouse));
+    expect([...container.querySelectorAll('[data-aspect-role="TARGET"]')].map(node => Number(node.getAttribute('data-aspect-house'))).sort((a,b) => a-b)).toEqual([...new Set(edges.map(edge => edge.targetHouse))].sort((a,b) => a-b));
+    expect(screen.getAllByTestId('aspect-line')).toHaveLength(edges.length);
+    expect(screen.getAllByTestId('aspect-line').every(line => line.hasAttribute('marker-end'))).toBe(true);
+  };
+  const clear = () => {
+    expect(container.querySelector('[data-aspect-role="SOURCE"], [data-aspect-role="TARGET"]')).toBeNull();
+    expect(screen.queryAllByTestId('aspect-line')).toHaveLength(0);
+  };
+  fireEvent.click(screen.getByRole('button', { name: 'Select Mars aspects' }));
+  check(Planet.MARS);
+  fireEvent.click(screen.getByRole('button', { name: 'South Indian' }));
+  check(Planet.MARS);
+  fireEvent.click(screen.getByRole('button', { name: 'Select Jupiter aspects' }));
+  check(Planet.JUPITER);
+  fireEvent.click(screen.getByRole('button', { name: 'Jupiter aspects selected' }));
+  clear();
+  fireEvent.click(screen.getByRole('button', { name: 'Select Mars aspects' }));
+  rerender(<KundaliChart chart={horoscope.charts[ChartType.D10]} />);
+  clear();
+});

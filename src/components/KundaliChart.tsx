@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Chart, Planet, DignityStatus, PlanetFact, PlanetCondition, PlanetaryPositions } from '../types';
 import { SIGNS_METADATA, SIGNS_ORDER, PLANETS_METADATA } from '../data/astroData';
 import { calculateSign, calculateDignity, calculateCombustion } from '../engine/astroEngine';
@@ -8,9 +8,10 @@ import { useAstrologyNames } from '../i18n/useAstrologyNames';
 
 import { resolveChartAscendant } from './chartAspects/chartAspectAdapter';
 import { useChartAspectProjection } from './chartAspects/useChartAspectProjection';
-import { NORTH_HOUSE_COORDINATES, SOUTH_INDIAN_SIGN_LAYOUT } from './chartAspects/aspectLineGeometry';
-import { NorthIndianAspectOverlay } from './chartAspects/NorthIndianAspectOverlay';
-import { SouthIndianAspectOverlay } from './chartAspects/SouthIndianAspectOverlay';
+import { NORTH_HOUSE_COORDINATES, SOUTH_INDIAN_SIGN_LAYOUT, getSouthIndianHouseCoordinates } from './chartAspects/aspectLineGeometry';
+import { AspectInteractionLayer, getAspectRole } from './chartAspects/AspectInteractionLayer';
+import { buildSelectedAspectModel } from './chartAspects/selectedAspectModel';
+import { ASPECT_HOUSE_CLASSES, type AspectHouseRole } from './chartAspects/TargetHouseHighlight';
 
 interface KundaliChartProps {
   chart: Chart;
@@ -188,6 +189,7 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
   const { signName, planetName } = useAstrologyNames();
 
   const { projection, interaction, selectPlanet } = useChartAspectProjection(chart);
+  const selectedAspectModel = useMemo(() => buildSelectedAspectModel(projection, interaction.selectedPlanet), [projection, interaction.selectedPlanet]);
   const ascSign = resolveChartAscendant(chart);
   const ascSignMeta = ascSign ? SIGNS_METADATA[ascSign] : undefined;
 
@@ -274,12 +276,7 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
     };
   });
 
-  const selectedAspectEdges = interaction.selectedPlanet
-    ? projection.planetToHouseAspects.filter(edge => edge.sourcePlanet === interaction.selectedPlanet)
-    : [];
-  const selectedAspectHouses = Array.from(new Set(selectedAspectEdges.map(edge => edge.targetHouse)))
-    .sort((a, b) => a - b)
-    .join(', ');
+
 
   return (
     <div className="bg-ca-surface/90 border border-ca-border rounded-2xl p-5 shadow-xl">
@@ -319,16 +316,18 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
         </div>
       </div>
 
-      {interaction.selectedPlanet && (
-        <p className="sr-only">
-          {selectedAspectEdges.length > 0 && t('aspects.aspectRelationships', {
-            planet: planetName(interaction.selectedPlanet),
-            houses: selectedAspectHouses
-          })}
-          {projection.computationStatus === 'PARTIAL' &&
-            ` ${t('aspects.partialAspectRelationships')}`}
-        </p>
-      )}
+      <p className="sr-only" role="status" aria-live="polite">
+        {interaction.selectedPlanet && (selectedAspectModel.available
+          ? [
+              t('aspects.sourceHouse', { house: selectedAspectModel.sourceHouse }),
+              ...selectedAspectModel.targetHouses.map(house => t('aspects.directionalRelationship', {
+                planet: planetName(interaction.selectedPlanet!), source: selectedAspectModel.sourceHouse,
+                target: t('aspects.targetHouse', { house })
+              }))
+            ].join('. ')
+          : t('aspects.noRelationships', { planet: planetName(interaction.selectedPlanet) }))}
+        {interaction.selectedPlanet && selectedAspectModel.partial && ` ${t('aspects.partialRelationships')}`}
+      </p>
 
       {/* Chart Canvas Renders */}
       {style === 'SOUTH' ? (
@@ -359,14 +358,18 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
                 }
 
                 const isLagna = signNum === ascNumber;
+                const houseNumber = ((signNum - ascNumber + 12) % 12) + 1;
+                const aspectRole = getAspectRole(selectedAspectModel, houseNumber);
                 const signMeta = SIGNS_METADATA[SIGNS_ORDER[signNum - 1]];
                 const planets = signPlanetsMap[signNum];
 
                 return (
                   <div
                     key={signNum}
+                    data-aspect-house={houseNumber}
+                    data-aspect-role={aspectRole}
                     className={`relative p-2 rounded-lg border flex flex-col justify-between transition-all overflow-hidden ${
-                      isLagna
+                      aspectRole !== 'NONE' ? ASPECT_HOUSE_CLASSES[aspectRole] + ' border-ca-border' : isLagna
                         ? 'bg-ca-primary-soft/80 border-ca-primary/80 ring-1 ring-ca-primary/50'
                         : 'bg-ca-bg/80 border-ca-border hover:border-ca-border-hover'
                     }`}
@@ -407,11 +410,8 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
                 );
                 })
               )}
-              <SouthIndianAspectOverlay
-                projection={projection}
-                selectedPlanet={interaction.selectedPlanet}
-                ascendantSignNumber={ascNumber}
-              />
+              <AspectInteractionLayer projection={projection} selectedPlanet={interaction.selectedPlanet}
+                model={selectedAspectModel} coordinates={getSouthIndianHouseCoordinates(ascNumber)} layout="SOUTH" />
             </div>
           </div>
           <ChartLegend />
@@ -442,10 +442,8 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
               ))}
             </svg>
 
-            <NorthIndianAspectOverlay
-              projection={projection}
-              selectedPlanet={interaction.selectedPlanet}
-            />
+            <AspectInteractionLayer projection={projection} selectedPlanet={interaction.selectedPlanet}
+              model={selectedAspectModel} coordinates={NORTH_HOUSE_COORDINATES} layout="NORTH" />
 
             {/* House labels positioned at each region's centroid so text stays
                 clear of the house borders. */}
@@ -458,6 +456,7 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
                     onSelect={selectPlanet}
                     selectedPlanet={interaction.selectedPlanet}
                     houseNum={houseNum}
+                    aspectRole={getAspectRole(selectedAspectModel, houseNum)}
                     signNum={signNum}
                     planets={planets}
                     isLagna={isLagna}
@@ -481,6 +480,7 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
 };
 
 interface HouseBoxProps {
+  aspectRole?: AspectHouseRole;
   onSelect?: (planet: Planet) => void;
   selectedPlanet?: Planet | null;
   houseNum: number;
@@ -492,10 +492,12 @@ interface HouseBoxProps {
   style: React.CSSProperties;
 }
 
-const HouseBox: React.FC<HouseBoxProps> = ({ signNum, planets, isLagna, isDiamond, signName, style, onSelect, selectedPlanet }) => {
+const HouseBox: React.FC<HouseBoxProps> = ({ signNum, planets, isLagna, isDiamond, signName, style, onSelect, selectedPlanet, houseNum, aspectRole = 'NONE' }) => {
   return (
     <div
-      className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center text-center"
+      data-aspect-house={houseNum}
+      data-aspect-role={aspectRole}
+      className={`absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center text-center ${ASPECT_HOUSE_CLASSES[aspectRole]}`}
       style={style}
     >
       <div className="flex items-center space-x-1">
