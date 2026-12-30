@@ -78,6 +78,7 @@ describe('KundaliChart accessible aspect interaction', () => {
     expect(screen.queryAllByTestId('aspect-line')).toHaveLength(0);
 
     fireEvent.click(screen.getByRole('button', { name: 'Select Mars aspects' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Outgoing' }));
     const marsLines = screen.getAllByTestId('aspect-line');
     expect(marsLines).toHaveLength(marsEdges.length);
     marsLines.forEach((line, index) => {
@@ -116,15 +117,16 @@ it('highlights only selected canonical houses in both layouts and clears on char
   const chart = horoscope.charts[ChartType.D1];
   const projection = projectChartAspects(chartAspectAdapter(chart));
   const { container, rerender } = render(<KundaliChart chart={chart} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Outgoing' }));
   const check = (planet: Planet) => {
     const edges = projection.planetToHouseAspects.filter(edge => edge.sourcePlanet === planet);
-    expect(container.querySelector('[data-aspect-role="SOURCE"]')).toHaveAttribute('data-aspect-house', String(edges[0].sourceHouse));
-    expect([...container.querySelectorAll('[data-aspect-role="TARGET"]')].map(node => Number(node.getAttribute('data-aspect-house'))).sort((a,b) => a-b)).toEqual([...new Set(edges.map(edge => edge.targetHouse))].sort((a,b) => a-b));
+    expect(container.querySelector('[data-aspect-role="OUTGOING_SOURCE"]')).toHaveAttribute('data-aspect-house', String(edges[0].sourceHouse));
+    expect([...container.querySelectorAll('[data-aspect-role="OUTGOING_TARGET"]')].map(node => Number(node.getAttribute('data-aspect-house'))).sort((a,b) => a-b)).toEqual([...new Set(edges.map(edge => edge.targetHouse))].sort((a,b) => a-b));
     expect(screen.getAllByTestId('aspect-line')).toHaveLength(edges.length);
     expect(screen.getAllByTestId('aspect-line').every(line => line.hasAttribute('marker-end'))).toBe(true);
   };
   const clear = () => {
-    expect(container.querySelector('[data-aspect-role="SOURCE"], [data-aspect-role="TARGET"]')).toBeNull();
+    expect(container.querySelector('[data-aspect-role="OUTGOING_SOURCE"], [data-aspect-role="OUTGOING_TARGET"]')).toBeNull();
     expect(screen.queryAllByTestId('aspect-line')).toHaveLength(0);
   };
   fireEvent.click(screen.getByRole('button', { name: 'Select Mars aspects' }));
@@ -196,4 +198,30 @@ it('aligns the overlay with the rendered North centroids and gapless South grid 
     const [row, col] = slots[index];
     expect(coordinates[Number(cell.getAttribute('data-aspect-house'))]).toEqual({ x: col * 25 + 12.5, y: row * 25 + 12.5 });
   });
+});
+
+it('selects empty houses in both layouts, controls visibility and clears without nested buttons', async () => {
+  const user = userEvent.setup();
+  const chart = calculateHoroscope(CANONICAL_BIRTH_DETAILS, { asOf: '2026-12-30T00:00:00Z' }).charts[ChartType.D1];
+  const projection = projectChartAspects(chartAspectAdapter(chart));
+  const house = Array.from({ length: 12 }, (_, i) => i + 1).find(h => !projection.planetToHouseAspects.some(edge => edge.sourceHouse === h))!;
+  const { container } = render(<KundaliChart chart={chart} />);
+  expect(screen.getAllByRole('button', { name: /Select house \d+ aspects/ })).toHaveLength(12);
+  const button = screen.getByRole('button', { name: `Select house ${house} aspects` });
+  button.focus();
+  await user.keyboard('{Enter}');
+  expect(button).toHaveAttribute('aria-pressed', 'true');
+  expect(button).toHaveFocus();
+  expect(screen.getByRole('heading', { name: `House ${house} aspect details` })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Outgoing' }));
+  expect(screen.queryAllByTestId('aspect-line')).toHaveLength(0);
+  fireEvent.click(screen.getByRole('button', { name: 'Incoming' }));
+  expect(screen.queryAllByTestId('aspect-line')).toHaveLength(projection.aspectsReceivedByHouse[house].length);
+  fireEvent.click(screen.getByRole('button', { name: 'South Indian' }));
+  expect(screen.getByRole('button', { name: `Select house ${house} aspects` })).toHaveAttribute('aria-pressed', 'true');
+  expect(container.querySelector('button button')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Hidden' }));
+  expect(screen.queryAllByTestId('aspect-line')).toHaveLength(0);
+  fireEvent.click(screen.getByRole('button', { name: 'Clear aspect selection' }));
+  expect(screen.getByRole('button', { name: `Select house ${house} aspects` })).toHaveAttribute('aria-pressed', 'false');
 });
