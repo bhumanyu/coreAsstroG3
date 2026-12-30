@@ -188,7 +188,7 @@ export interface CareerLordRelationshipSourceInput {
 function hasRecordedSourceOccurrenceId(
   id: string | undefined
 ): id is string {
-  return id !== undefined &&
+  return typeof id === 'string' &&
     id.trim().length > 0 &&
     id.trim() !== 'NOT_RECORDED';
 }
@@ -246,7 +246,7 @@ export function interpretCareerLordRelationship(
 
   return Object.freeze({
     occurrenceId: relationshipOccurrenceId(relationship),
-    ...(sourceOccurrenceId !== undefined ? { sourceOccurrenceId } : {}),
+    ...(hasRecordedSourceOccurrenceId(sourceOccurrenceId) ? { sourceOccurrenceId } : {}),
     relationship,
     relationshipType: relationship.type,
     lordA: relationship.lordA,
@@ -265,6 +265,10 @@ export function interpretCareerLordRelationship(
       lordBRole
     )
   });
+}
+
+function compareText(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
 }
 
 export function interpretCareerLordRelationships(
@@ -287,6 +291,20 @@ export function interpretCareerLordRelationships(
   const orderedEntries = [...entries].sort((a, b) =>
     careerHouseRelationshipKey(a.relationship).localeCompare(
       careerHouseRelationshipKey(b.relationship)
+    ) ||
+    // Distinct occurrences may share a semantic key. Order by the actual
+    // producer identity, never use it to change relationship classification.
+    compareText(
+      hasRecordedSourceOccurrenceId(a.sourceOccurrenceId) ? a.sourceOccurrenceId : '',
+      hasRecordedSourceOccurrenceId(b.sourceOccurrenceId) ? b.sourceOccurrenceId : ''
+    ) ||
+    // Keep diagnostic rows deterministic even when both IDs are unavailable
+    // or collide. The ordered tuple is for ordering only, not identity.
+    compareText(
+      JSON.stringify([a.relationship.houseA, a.relationship.houseB, a.relationship.lordA,
+        a.relationship.lordB, a.relationship.lordAHouse, a.relationship.lordBHouse, a.relationship.reason]),
+      JSON.stringify([b.relationship.houseA, b.relationship.houseB, b.relationship.lordA,
+        b.relationship.lordB, b.relationship.lordAHouse, b.relationship.lordBHouse, b.relationship.reason])
     )
   );
   return removeCollidingSourceOccurrenceIds(

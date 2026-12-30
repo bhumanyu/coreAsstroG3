@@ -27,6 +27,11 @@ describe('Career Lord Relationship Integration', () => {
       // Assert canonical ordering is stable across two runs
       expect(result1).toEqual(result2);
 
+      // Actual C4 producer owns each source ID: C7 does not reconstruct it.
+      expect(structural.evidence.length).toBeGreaterThan(0);
+      expect(result1.map(row => row.sourceOccurrenceId).sort()).toEqual(
+        structural.evidence.map(row => row.id).sort()
+      );
       // Assert each result's relationship identity is preserved
       for (const semantic of result1) {
         expect(semantic.relationship).toBeDefined();
@@ -484,10 +489,14 @@ describe('Career Lord Relationship Integration', () => {
       // authoritative source identity; only the generated content key collides.
       expect(result).toHaveLength(2);
       expect(result.map(item => item.relationship)).toEqual([relationship, relationship]);
+      // Same semantic key: source-ID order, independent of input order.
       expect(result.map(item => item.sourceOccurrenceId)).toEqual([
-        evidence1.id,
-        evidence2.id
+        evidence2.id,
+        evidence1.id
       ]);
+      expect(buildCareerLordRelationships({
+        structural: { ...structural, evidence: [evidence2, evidence1] }
+      })).toEqual(result);
       expect(result.every(item => item.occurrenceId === undefined)).toBe(true);
       expect(result.every(
         item => item.identityDiagnostic === 'DUPLICATE_OCCURRENCE_ID'

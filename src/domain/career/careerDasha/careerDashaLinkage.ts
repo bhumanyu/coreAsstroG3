@@ -147,7 +147,7 @@ interface CandidateDetails {
 }
 
 function hasRecordedOccurrenceId(value: string | undefined): value is string {
-  return value !== undefined &&
+  return typeof value === 'string' &&
     value.trim().length > 0 &&
     value.trim() !== 'NOT_RECORDED';
 }
@@ -467,6 +467,24 @@ function addC4Candidates(
   }
 }
 
+/** Check the producer namespace once, before matching a period's planet.
+ * A collision between disjoint participants is still an ambiguous C7 source.
+ * A C4/C8 occurrence with the same text, or the same C7 row projected into
+ * another period, is not a collision in this collection.
+ */
+function duplicateC7SourceIds(
+  relationships: readonly CareerLordRelationshipSemantic[]
+): ReadonlySet<string> {
+  const seen = new Set<string>();
+  const duplicates = new Set<string>();
+  for (const { sourceOccurrenceId: id } of relationships) {
+    if (!hasRecordedOccurrenceId(id)) continue;
+    if (seen.has(id)) duplicates.add(id);
+    seen.add(id);
+  }
+  return duplicates;
+}
+
 function addC7Candidates(
   planet: Planet,
   relationships: readonly CareerLordRelationshipSemantic[] | undefined,
@@ -481,11 +499,17 @@ function addC7Candidates(
   }
 
   setFamilyCoverage(accumulator, 'C7_LORD_RELATIONSHIP', 'ASSESSED');
+  const duplicateIds = duplicateC7SourceIds(relationships);
   for (const relationship of relationships) {
-    if (relationship.identityDiagnostic === 'DUPLICATE_OCCURRENCE_ID') {
-      accumulator.diagnostics.add('CAREER_LINKAGE_SOURCE_OCCURRENCE_ID_DUPLICATE');
-    }
     if (relationship.lordA === planet || relationship.lordB === planet) {
+      const id = relationship.sourceOccurrenceId;
+      const duplicate = hasRecordedOccurrenceId(id) && duplicateIds.has(id);
+      // A producer may also report a generated-content-key collision while
+      // retaining distinct real source IDs. Those valid IDs are not duplicates.
+      if (duplicate || (!hasRecordedOccurrenceId(id) &&
+        relationship.identityDiagnostic === 'DUPLICATE_OCCURRENCE_ID')) {
+        accumulator.diagnostics.add('CAREER_LINKAGE_SOURCE_OCCURRENCE_ID_DUPLICATE');
+      }
       const relatedPlanet = relationship.lordA === planet
         ? relationship.lordB
         : relationship.lordA;
@@ -497,7 +521,7 @@ function addC7Candidates(
         catalogue,
         approvals,
         {
-          sourceOccurrenceId: relationship.sourceOccurrenceId,
+          sourceOccurrenceId: duplicate ? undefined : id,
           relatedPlanet,
           relationshipHouses: [relationship.relationship.houseA, relationship.relationship.houseB]
         }
@@ -864,10 +888,13 @@ function convergenceDiagnosticsForPeriod(
     }
   }
 
-  const c7Ids = (input.c7Relationships ?? [])
-    .filter(item => item.lordA === planet || item.lordB === planet)
-    .map(item => item.sourceOccurrenceId);
-  if (hasDuplicateRecordedOccurrenceIds(c7Ids)) {
+  const c7Relationships = input.c7Relationships ?? [];
+  const c7Duplicates = duplicateC7SourceIds(c7Relationships);
+  if (c7Relationships.some(item =>
+    (item.lordA === planet || item.lordB === planet) &&
+    hasRecordedOccurrenceId(item.sourceOccurrenceId) &&
+    c7Duplicates.has(item.sourceOccurrenceId)
+  )) {
     diagnostics.add('CAREER_CONVERGENCE_C7_SOURCE_OCCURRENCE_ID_DUPLICATE');
   }
 

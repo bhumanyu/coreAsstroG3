@@ -1049,6 +1049,27 @@ describe('Career Lord Relationship Semantics', () => {
       )).toBe(true);
     });
 
+    it('orders equal semantic keys by recorded occurrence ID, preserving both upstream identities', () => {
+      const relationship = createRelationship({ houseA: 10, houseB: 6 });
+      const a = { relationship, sourceOccurrenceId: 'C4:SOURCE:A' };
+      const b = { relationship, sourceOccurrenceId: 'C4:SOURCE:B' };
+      const forward = interpretCareerLordRelationships([a, b]);
+      const reversed = interpretCareerLordRelationships([b, a]);
+      expect(forward).toEqual(reversed);
+      expect(forward.map(row => row.sourceOccurrenceId)).toEqual(['C4:SOURCE:A', 'C4:SOURCE:B']);
+      expect(forward.every(row => row.occurrenceId === undefined)).toBe(true);
+    });
+
+    it.each([undefined, '', '  ', 'NOT_RECORDED', ' NOT_RECORDED '])(
+      'does not emit unavailable source identity %s',
+      sourceOccurrenceId => {
+        const result = interpretCareerLordRelationships([
+          { relationship: createRelationship({ houseA: 10, houseB: 6 }), sourceOccurrenceId }
+        ]);
+        expect(result[0]).not.toHaveProperty('sourceOccurrenceId');
+      }
+    );
+
     it('fails closed when two distinct semantics carry the same source occurrence ID', () => {
       const results = interpretCareerLordRelationships([
         {

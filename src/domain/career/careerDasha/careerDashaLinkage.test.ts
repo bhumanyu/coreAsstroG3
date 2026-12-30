@@ -9,7 +9,7 @@ import type {
 import { NATURAL_CLASSIFICATION_RULE_VERSION } from '../../../engine/planetaryStrength/drikBala';
 import type { CareerPlanetaryRelevanceContext } from '../careerPlanetaryRelevance';
 import type { CareerLordRelationshipSemantic } from '../careerLordRelationshipSemantics';
-import { interpretCareerLordRelationships } from '../careerLordRelationshipSemantics';
+import { interpretCareerLordRelationships, type CareerLordRelationshipSourceInput } from '../careerLordRelationshipSemantics';
 import type { CareerStructuralEvidence } from '../careerStructuralReasoning';
 import type { CareerHouseRelationship } from '../careerHouseRelationship';
 import type {
@@ -1444,5 +1444,103 @@ describe('Career Dasha linkage assessment', () => {
     expect(result.diagnostics).toContain('CAREER_LINKAGE_RULE_NOT_IN_CATALOGUE');
     expect(result.familyCoverage.find(item => item.family === 'C4_CAREER_RELATIONSHIP')?.status)
       .toBe('UNAVAILABLE');
+  });
+});
+
+describe('CW-01C C7 occurrence boundary', () => {
+  const planets = [Planet.SATURN, Planet.JUPITER, Planet.MERCURY] as const;
+  const levels = ['MD', 'AD', 'PD'] as const;
+  const periods = planets.map((planet, index) => ({ level: levels[index], planet }));
+  const rows = planets.map(planet => ({
+    ...c7Relationship().relationship, lordA: planet, lordB: Planet.SUN
+  }));
+  const original = rows.map((relationship, index) =>
+    ({ relationship, sourceOccurrenceId: `C4:SOURCE:${levels[index]}` }));
+  const baseInput = {
+    periods, c5Contexts: planets.map(planet => context(planet)),
+    c5FamilyAvailability: COMPLETE_C5_FAMILY_AVAILABILITY,
+    c4StructuralEvidence: [], c8Expressions: []
+  };
+  const duplicate = 'CAREER_LINKAGE_SOURCE_OCCURRENCE_ID_DUPLICATE';
+  const missing = 'CAREER_LINKAGE_SOURCE_OCCURRENCE_ID_UNAVAILABLE';
+
+  it.each(levels.flatMap((level, index) =>
+    (['missing', 'duplicate'] as const).map(kind => ({ level, index, kind })))
+  )('isolates $kind C7 source provenance at $level', ({ index, kind }) => {
+    const baseline = convergeCareerDashaEvidence({
+      ...baseInput, c7Relationships: interpretCareerLordRelationships(original)
+    });
+    const sources = original.flatMap<CareerLordRelationshipSourceInput>((row, i) =>
+      i !== index ? [row] : kind === 'missing'
+        ? [{ relationship: row.relationship, sourceOccurrenceId: undefined }]
+        : [row, row]
+    );
+    const altered = convergeCareerDashaEvidence({
+      ...baseInput, c7Relationships: interpretCareerLordRelationships(sources)
+    });
+    for (const [i, row] of altered.entries()) {
+      if (i !== index) {
+        expect(row).toEqual(baseline[i]);
+        continue;
+      }
+      const assessment = row.linkageAssessment;
+      expect(assessment.diagnostics).toContain(missing);
+      if (kind === 'duplicate') expect(assessment.diagnostics).toContain(duplicate);
+      else expect(assessment.diagnostics).not.toContain(duplicate);
+      expect(assessment.evidence.filter(x => x.source === 'C7')).toHaveLength(kind === 'duplicate' ? 2 : 1);
+      expect(assessment.evidence.filter(x => x.source === 'C7').every(x =>
+        x.sourceOccurrenceId === undefined && x.classification === 'CONTEXT_ONLY'
+      )).toBe(true);
+      expect(assessment.familyCoverage.find(x => x.family === 'C7_LORD_RELATIONSHIP')?.status).toBe('UNAVAILABLE');
+      expect(assessment.assessmentState).toBe('PARTIAL');
+      expect(assessment.status).toBe('NOT_ASSESSED');
+      expect(row.c5FamilyAvailability).toEqual(baseline[i].c5FamilyAvailability);
+      expect(assessment.familyCoverage.filter(x => x.family.startsWith('C5_')))
+        .toEqual(baseline[i].linkageAssessment.familyCoverage.filter(x => x.family.startsWith('C5_')));
+    }
+  });
+
+  it('quarantines raw duplicate IDs across different participants without tainting unrelated PD', () => {
+    const direct = interpretCareerLordRelationships(original);
+    const records = direct.map(row => row.lordA === Planet.SATURN || row.lordA === Planet.JUPITER
+      ? { ...row, sourceOccurrenceId: 'C4:COLLISION' } : row);
+    const results = convergeCareerDashaEvidence({ ...baseInput, c7Relationships: records });
+    for (const result of results.slice(0, 2)) {
+      expect(result.diagnostics).toContain('CAREER_CONVERGENCE_C7_SOURCE_OCCURRENCE_ID_DUPLICATE');
+      expect(result.linkageAssessment.diagnostics).toContain(duplicate);
+      expect(result.linkageAssessment.diagnostics).toContain(missing);
+      expect(result.linkageAssessment.evidence.filter(x => x.source === 'C7').every(x => x.sourceOccurrenceId === undefined)).toBe(true);
+      expect(result.linkageAssessment.status).toBe('NOT_ASSESSED');
+    }
+    const baseline = convergeCareerDashaEvidence({ ...baseInput, c7Relationships: direct });
+    expect(results[2]).toEqual(baseline[2]);
+  });
+
+  it('retains two genuine source IDs despite a generated content-key collision', () => {
+    const sameFact = interpretCareerLordRelationships([
+      { relationship: rows[0], sourceOccurrenceId: 'C4:SOURCE:B' },
+      { relationship: rows[0], sourceOccurrenceId: 'C4:SOURCE:A' }
+    ]);
+    const result = convergeCareerDashaEvidence({ ...baseInput, c7Relationships: sameFact })[0];
+    expect(result.linkageAssessment.evidence.filter(x => x.source === 'C7').map(x => x.sourceOccurrenceId))
+      .toEqual(['C4:SOURCE:A', 'C4:SOURCE:B']);
+    expect(result.linkageAssessment.diagnostics).not.toContain(duplicate);
+    expect(result.linkageAssessment.familyCoverage.find(x => x.family === 'C7_LORD_RELATIONSHIP')?.status).toBe('ASSESSED');
+    expect(result.linkageAssessment.status).toBe('NOT_ASSESSED');
+  });
+
+  it('never reconstructs missing C7 source identity from other identity namespaces', () => {
+    const row = {
+      ...interpretCareerLordRelationships([rows[0]])[0],
+      periodId: 'DASHA:V1:MD:FIXTURE', parentPeriodId: 'DASHA:V1:PARENT:FIXTURE',
+      identityKey: 'CAREER_DASHA:MD:SEMANTIC', id: 'CAREER_DASHA:MD:OUTPUT',
+      selectedPeriodId: 'pba-period:selection', ruleId: 'RULE:FIXTURE'
+    };
+    const result = convergeCareerDashaEvidence({ ...baseInput, c7Relationships: [row] })[0];
+    const item = result.linkageAssessment.evidence.find(x => x.source === 'C7')!;
+    expect(item).not.toHaveProperty('sourceOccurrenceId');
+    expect(item.ruleIds).toEqual([]);
+    expect(item.classification).toBe('CONTEXT_ONLY');
+    expect(result.linkageAssessment.diagnostics).toContain(missing);
   });
 });
