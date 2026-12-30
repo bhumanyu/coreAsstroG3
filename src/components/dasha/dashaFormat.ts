@@ -69,7 +69,7 @@ export function formatDashaLevel(level?: ProductDashaPeriod['level'] | string): 
     case 'MD': return i18n.t('enums:dashaLevel.MD');
     case 'AD': return i18n.t('enums:dashaLevel.AD');
     case 'PD': return i18n.t('enums:dashaLevel.PD');
-    default: return level;
+    default: return i18n.t('common:notAvailable');
   }
 }
 
@@ -176,4 +176,14 @@ export function getSeverityBadgeClass(severity?: 'LOW' | 'MEDIUM' | 'HIGH' | str
     default:
       return 'bg-slate-800/60 border-slate-700/80 text-slate-400';
   }
+}
+
+/** Display the supplied calendar date in UTC; never infer a date from the clock. */
+export function formatDashaDate(value?: string | null): string {
+  if (!value || !/^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(value)) return i18n.t('common:notAvailable');
+  const day = value.slice(0, 10);
+  const calendar = new Date(day + 'T00:00:00Z');
+  const date = new Date(value);
+  if (!Number.isFinite(calendar.getTime()) || calendar.toISOString().slice(0, 10) !== day || !Number.isFinite(date.getTime())) return i18n.t('common:notAvailable');
+  return new Intl.DateTimeFormat(i18n.resolvedLanguage || 'en', { timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric' }).format(date);
 }

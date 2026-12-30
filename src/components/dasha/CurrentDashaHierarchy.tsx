@@ -2,7 +2,7 @@ import React from 'react';
 import type { DashaPeriodViewModel } from '../../product/analysis/dashaViewModel';
 import type { ProductAvailability } from '../../product/analysis/productAnalysisTypes';
 import { DashaPeriodCard } from './DashaPeriodCard';
-import { getAvailabilityBadgeClass } from './dashaFormat';
+import { getAvailabilityBadgeClass, formatDashaLevel } from './dashaFormat';
 import { Clock, Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { enumLabel } from '../../i18n/enumLabels';
@@ -19,6 +19,11 @@ export const CurrentDashaHierarchy: React.FC<CurrentDashaHierarchyProps> = ({
   const { t } = useTranslation('dasha');
   const { t: tEnum } = useTranslation('enums');
   const isAvailable = availability !== 'UNAVAILABLE';
+  const levels = ['MD', 'AD', 'PD'] as const;
+  const renderLevel = (level: typeof levels[number]) => {
+    const period = hierarchy.find(item => item.level === level);
+    return period ? <DashaPeriodCard period={period} /> : <div className="border border-dashed border-ca-border rounded-xl p-3 text-ca-text-muted text-xs"><p className="font-semibold">{formatDashaLevel(level)}</p><p>{t('currentHierarchy.missingLevel')}</p></div>;
+  };
   const availabilityLabel = enumLabel(tEnum, 'dashaAvailability', availability);
   const availabilityClass = getAvailabilityBadgeClass(availability);
 
@@ -52,10 +57,14 @@ export const CurrentDashaHierarchy: React.FC<CurrentDashaHierarchyProps> = ({
 
       {/* Period Cards Grid */}
       {isAvailable && hierarchy.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {hierarchy.map((period, idx) => (
-            <DashaPeriodCard key={`${period.level}-${period.planet ?? 'unknown'}-${idx}`} period={period} />
-          ))}
+        <div className="space-y-3" data-testid="dasha-level-MD">
+          {renderLevel('MD')}
+          <div className="ml-2 sm:ml-5 pl-2 sm:pl-4 border-l-2 border-ca-border space-y-3" data-testid="dasha-level-AD">
+            {renderLevel('AD')}
+            <div className="ml-2 sm:ml-5 pl-2 sm:pl-4 border-l border-ca-border" data-testid="dasha-level-PD">
+              {renderLevel('PD')}
+            </div>
+          </div>
         </div>
       ) : (
         <div className="p-6 rounded-xl bg-ca-bg/40 border border-ca-border/60 text-center text-xs text-ca-text-muted">
