@@ -291,7 +291,9 @@ describe('Career Reasoning Hierarchy (Golden Scenarios C1-C7 & CW-01 Validation)
         expect(result.dasha.dominantLevel).toBe(canonical.hierarchy.dominantLevel);
         for (const key of ['md', 'ad', 'pd'] as const) {
           expect(result.dasha[key].effect).toBe(canonical.hierarchy[key].effect);
-          expect(result.dasha[key].evidenceIds).toEqual(canonical.hierarchy[key].evidence.map(item => item.id));
+          expect(result.dasha[key].evidenceIds).toEqual(
+            canonical.hierarchy[key].evidence.map((item: { readonly id: string }) => item.id)
+          );
           expect(result.dasha[key]).not.toHaveProperty('confidence');
         }
         // Alter only legacy confidence inputs; the entire canonical result stays identical.
@@ -323,7 +325,7 @@ describe('Career Reasoning Hierarchy (Golden Scenarios C1-C7 & CW-01 Validation)
         expect(result.dasha.resolutionStatus).toBe('UNAVAILABLE');
         expect(result.dasha.dominantLevel).toBe('NONE');
         for (const level of [result.dasha.md, result.dasha.ad, result.dasha.pd]) {
-          expect(level.effect).toBe('UNAVAILABLE');
+          expect(level.effect).toBe('INSUFFICIENT_DATA');
           expect(level.evidenceIds).toEqual([]);
           expect(level).not.toHaveProperty('confidence');
         }

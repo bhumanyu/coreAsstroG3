@@ -26,7 +26,10 @@ import {
   type DashaTimingEvidence
 } from '../reasoning/dashaHierarchy';
 import type { CareerDashaCanonicalAnalysis, CareerDashaCanonicalEvidence } from './careerDasha/careerDashaCanonicalTypes';
-import type { CareerDashaActivationHierarchy } from './careerDasha/careerDashaActivationTypes';
+import type {
+  CareerDashaActivationEffect,
+  CareerDashaActivationHierarchy
+} from './careerDasha/careerDashaActivationTypes';
 import type { WeightedReasoningEvidence } from '../reasoning/reasoningTypes';
 import {
   resolveReasoningConflicts,
@@ -182,6 +185,36 @@ export function deriveCareerReasoningManifestations(
 }
 
 /**
+ * Explicit C9 hierarchy effect -> TimingActivationEffect mapping.
+ * Every canonical C9 effect value is already a TimingActivationEffect member;
+ * the switch keeps the mapping exhaustive so future enum drift fails loudly
+ * instead of passing through an unchecked cast. 'UNAVAILABLE' is a projection
+ * placeholder (not a C9 value): it resolves to INSUFFICIENT_DATA when the
+ * canonical analysis/evidence is absent, and UNKNOWN when an assessment was
+ * supplied but its hierarchy could not be resolved.
+ */
+function mapC9HierarchyEffect(
+  effect: CareerDashaActivationEffect | 'UNAVAILABLE',
+  unavailableCase: 'EVIDENCE_ABSENT' | 'ASSESSMENT_UNRESOLVED'
+): TimingActivationEffect {
+  switch (effect) {
+    case 'ACTIVATES':
+    case 'PARTIALLY_ACTIVATES':
+    case 'CHALLENGES':
+    case 'DOES_NOT_ACTIVATE':
+    case 'UNKNOWN':
+    case 'INSUFFICIENT_DATA':
+      return effect;
+    case 'UNAVAILABLE':
+      return unavailableCase === 'EVIDENCE_ABSENT' ? 'INSUFFICIENT_DATA' : 'UNKNOWN';
+    default: {
+      const exhaustive: never = effect;
+      throw new Error(`Unrecognized C9 hierarchy effect: ${String(exhaustive)}`);
+    }
+  }
+}
+
+/**
  * CW-01E: project, never resolve, the authoritative C9 hierarchy.
  * Canonical C9 has no numeric timing confidence contract; omit the optional
  * legacy confidence field rather than deriving or defaulting a value.
@@ -192,8 +225,12 @@ export function projectCareerDashaTimingHierarchy(
 ): TimingHierarchyResult {
   const hierarchy = analysis?.hierarchy;
   if (!analysis || !hierarchy) {
+    const unavailableEffect = mapC9HierarchyEffect(
+      'UNAVAILABLE',
+      analysis ? 'ASSESSMENT_UNRESOLVED' : 'EVIDENCE_ABSENT'
+    );
     const missing = (level: 'MD' | 'AD' | 'PD') => Object.freeze({
-      level, effect: 'UNAVAILABLE' as const, evidenceIds: Object.freeze([] as string[])
+      level, effect: unavailableEffect, evidenceIds: Object.freeze([] as string[])
     });
     return Object.freeze({
       md: missing('MD'), ad: missing('AD'), pd: missing('PD'),
@@ -207,7 +244,7 @@ export function projectCareerDashaTimingHierarchy(
     const period = hierarchy[key];
     return Object.freeze({
       level: period.level,
-      effect: period.effect,
+      effect: mapC9HierarchyEffect(period.effect, 'ASSESSMENT_UNRESOLVED'),
       evidenceIds: Object.freeze(period.evidence.map(item => item.id))
     });
   };
