@@ -73,3 +73,27 @@ git diff --check
 ```
 
 Engineering status: authored and published for review, owner acceptance pending; no new test results/counts claimed. E-02–E-06 production files untouched; no change to approved hierarchy rows, Wealth, confidence policy, C9 producer or C11 authority. DR-05/DR-06 pending, release not certified. A5 intervention remains next gated stage.
+
+## E-02 — Phase 0 contract audit (before production edits)
+
+- Development base: `e763789288d1418c0d2121c4ec7aca848558304b` (fresh main, after E-01 merge `80ccf50453f9941f9cc90820c11410f407e78b8c`).
+- Owner reported lint corrected and explicitly instructed development without local/CI execution. This is development authorization, not exact-merge CI/browser certification. Earlier CI 52738649725 failed and Browser Acceptance 52738647209 was cancelled; no newer status is asserted here.
+
+| Site / reader | Classification and disposition |
+|---|---|
+| CareerDomainInterpreterV2.ts: synthesizeCareerTransit and synthesizeCareerTiming | Sole production construction path; final C11 input includes timing, but C11 integration reads only transitEffect. Remove CW-09 argument and legacy fallback fields. |
+| careerTransitSynthesis.test.ts, careerTimingSynthesis.test.ts, ascendantIntegration.test.ts | Direct test-only callers. Replace obsolete bridge expectations; retain standalone legacy resolver cases. |
+| careerFinalSynthesisIntegration.ts | Authoritative consumer of timing.transitEffect only. No overallEffect, dashaEffect, confidence or factor linkage read. |
+| careerWealth/finalSynthesis/careerFinalSynthesis.ts (count, timing status, confidence, evidence collection) | CW-05 compatibility result, called after final C11. Historical fields optionally readable; absent overall result must not count as present. |
+| careerWealth/finalSynthesis/finalSynthesisEvidence.ts | Compatibility evidence mapper (shared with Wealth); historical linked IDs may be retained in explicitly legacy factor type. |
+| CareerDomainInterpreterV2.ts reasoning trace | Compatibility trace fallback reads overallEffect; remove obsolete fallback. |
+| ai/context/aiContextFactory.ts career timing fact | AI compatibility projection; stop copying old verdict/score and CW-09 IDs. Separate legacy Dasha and manifestation facts remain E-06 work. |
+| product/life-analysis/CareerTimingSection.tsx via SharedTimingSection.tsx (barrel exports, no active production call site found) | Compatibility UI; old combined status/score fields must not appear as canonical. Render natal/transit only. |
+| careerFinalSynthesisIntegration.test.ts, careerFinalSynthesisAuthority.test.ts, careerWealth/finalSynthesis/careerFinalSynthesis.test.ts, manifestation/careerManifestationSynthesis.test.ts | Typed historical fixtures and test-only readers. Keep compatibility shape; add tests of absent legacy fields. |
+| careerTransitSynthesis.ts section 3, careerTransitSynthesis.test.ts, AI timing factor mapping | dashaPlanet is genuine active-period lord identity from validated ForecastContext and independent transit correlation, not a CW-09 match. Preserve it. |
+| careerTransitSynthesis.ts section 5 | Only producer of Career transit dashaEvidenceIds, matches legacy weighted factors by planet and multiplies supportive weight by 1.25. Remove entirely. Wealth equivalents are out of scope. |
+| careerDashaSynthesis.ts, careerDashaPlanetarySynthesis.ts / tests | Legacy producers; no direct timing calls; retain calculations and standalone contracts. |
+
+**Resolver contract decision (option 2):** `careerTransitRules.ts::resolveCareerTransitEffect(natalPromise, dashaEffect, transitSynthesis)` requires a Dasha effect for its supported/mixed natal paths. There is no approved general transit-only combined resolver. The historical function and tests remain untouched; overallEffect, dashaEffect and confidence are optional **historical compatibility** fields, not emitted by new timing synthesis, and never read by C11. Do not pass invented INSUFFICIENT_DATA or C9 effects into the legacy resolver. Independent transitEffect and factor calculation retain existing rules, including section 3's actual forecast lords; only section 5's CW-09 amplification is removed.
+
+**Manifestation boundary:** `synthesizeCareerManifestations(evidence, careerDashaSynthesis, careerTimingSynthesis, horoscope)` runs before final C11 construction but its output is not used in finalCanonicalC11Input, canonicalC11Result or careerTimingSynthesis. The final C11 input comprises canonical natal, expression, Dasha, D10, timing and available evidence identities. Legacy manifestation feeds CW-05 and compatibility artifacts/trace; its separate AI projection is deferred to E-06. No changes to those rules.
