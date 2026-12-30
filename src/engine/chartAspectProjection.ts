@@ -53,12 +53,13 @@ export function projectChartAspects(input: ChartAspectProjectionInput): ChartAsp
       if (position?.house !== undefined && position.house !== derivedHouse) {
         diagnostics.push(Object.freeze({
           code: 'POSITION_HOUSE_MISMATCH', planet,
-          message: 'Supplied house contradicts the chart-local whole-sign house.'
+          storedHouse: position.house,
+          derivedHouse,
+          message: `Stored house ${position.house} contradicts chart-local derived house ${derivedHouse}; the derived house is used.`
         }));
-        missing.push(planet);
-        continue;
       }
-      planetHouses[planet] = position?.house ?? derivedHouse;
+      // Longitude + chart-local ascendant are authoritative. Stored house is diagnostic metadata only.
+      planetHouses[planet] = derivedHouse;
     }
     signs[planet] = sign;
   }
@@ -96,7 +97,7 @@ export function projectChartAspects(input: ChartAspectProjectionInput): ChartAsp
   return Object.freeze({
     chartType: input.chartType,
     computationStatus: !validAsc || missing.length === Object.values(Planet).length
-      ? 'UNAVAILABLE' : missing.length ? 'PARTIAL' : 'COMPLETE',
+      ? 'UNAVAILABLE' : diagnostics.length > 0 ? 'PARTIAL' : 'COMPLETE',
     diagnostics: Object.freeze(diagnostics),
     planetHouses: Object.freeze(planetHouses),
     planetToHouseAspects: Object.freeze(planetToHouseAspects),
