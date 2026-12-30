@@ -1007,6 +1007,30 @@ describe('CW-01B canonical Career call sites', () => {
     ]);
   });
 
+  it('E-02 authoritative transit handoff has no legacy Dasha dependency', () => {
+    const transitSites = calls('synthesizeCareerTransit');
+    const timingSites = calls('synthesizeCareerTiming');
+    expect(transitSites.map(site => site.file)).toEqual(['CareerDomainInterpreterV2.ts']);
+    expect(timingSites.map(site => site.file)).toEqual(['CareerDomainInterpreterV2.ts']);
+    expect(transitSites[0].call.arguments.map(arg => arg.getText())).toEqual(['horoscope', 'forecastContext.value']);
+    expect(timingSites[0].call.arguments.map(arg => arg.getText())).toEqual([
+      'mapC11StrengthToDomain(preliminaryC11Result.natalStrength)', 'careerTransitSynthesis'
+    ]);
+    const producer = readFileSync(join(careerRoot, '../timing/careerWealthTiming/careerTransitSynthesis.ts'), 'utf8');
+    const parsed = ts.createSourceFile('careerTransitSynthesis.ts', producer, ts.ScriptTarget.Latest, true);
+    const functions = parsed.statements.filter(ts.isFunctionDeclaration);
+    for (const name of ['synthesizeCareerTransit', 'synthesizeCareerTiming']) {
+      const fn = functions.find(node => node.name?.text === name);
+      expect(fn?.parameters).toHaveLength(2);
+      expect(fn?.getText()).not.toMatch(/CareerDashaSynthesis|dashaSynthesis|dashaEvidenceIds|matchingDashaFactors|1\.25|resolveCareerTransitEffect/);
+    }
+    const interpreter = transitSites[0].call.getSourceFile().getText();
+    expect(interpreter).not.toMatch(/dashaEffect:\s*careerDashaSynthesis|timing:\s*careerDashaSynthesis/);
+    const integration = readFileSync(join(careerRoot, 'careerFinalSynthesis/careerFinalSynthesisIntegration.ts'), 'utf8');
+    expect(integration).toContain('mapTransitEffectToFinalDirection(timing.transitEffect)');
+    expect(integration).not.toMatch(/timing\??\.(?:overallEffect|dashaEffect|confidence)|CareerDashaSynthesis/);
+  });
+
   it('E-01 consumer inventory: one C9 const binding reaches reasoning and both C11 inputs unchanged', () => {
     const reasoningSites = calls('evaluateCareerReasoningHierarchy');
     const builderSites = calls('buildCareerDashaAnalysis');

@@ -979,6 +979,16 @@ describe('AI Context Factory', () => {
       ],
       conclusionData: {
         internalArtifacts: { canonicalDashaAnalysis: canonicalDasha } as CareerInternalArtifacts,
+        careerTimingSynthesis: {
+          natalPromise: 'STRONG', transitEffect: 'SUPPORTS',
+          dashaEffect: 'STRONGLY_SUPPORTS', overallEffect: 'ACTIVATES', confidence: 0.99,
+          factors: [{
+            id: 'LEGACY_TRANSIT', planet: Planet.SATURN, category: 'CAREER_HOUSE_TRANSIT',
+            direction: 'SUPPORT', weight: 9.9, statement: 'Legacy weighted statement',
+            dashaEvidenceIds: ['CW09_ONLY']
+          }],
+          summary: 'Legacy CW-09 verdict: ACTIVATES'
+        },
         careerDashaSynthesis: {
           md: {
             planet: Planet.SATURN,
@@ -1049,6 +1059,7 @@ describe('AI Context Factory', () => {
     expect(md?.statement).not.toMatch(/PRIMARY_DRIVER|DOES_NOT_ACTIVATE|ACTIVATES|CHALLENGES/);
     expect(career).not.toHaveProperty('dashaSynthesis');
     expect(career.timing).not.toHaveProperty('dashaSynthesis');
+    expect(career.timing).not.toHaveProperty('timingSynthesis');
     for (const period of careerDashaPeriods) {
       expect(period).not.toHaveProperty('weight');
     }

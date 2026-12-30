@@ -934,7 +934,14 @@ function buildCareerFact(
 
   const careerTimingSynthesis = careerInterpretation?.conclusionData?.careerTimingSynthesis;
   let careerTimingSynthesisFact: CareerTimingSynthesisFact | undefined;
-  if (careerTimingSynthesis) {
+  // Historical CW-03 combined records may contain CW-09-amplified weights
+  // and verdict prose. They remain readable in snapshots, but cannot be
+  // represented as independent transit facts at the AI boundary.
+  if (careerTimingSynthesis &&
+      !('dashaEffect' in careerTimingSynthesis) &&
+      !('overallEffect' in careerTimingSynthesis) &&
+      !('confidence' in careerTimingSynthesis) &&
+      !careerTimingSynthesis.factors.some(factor => 'dashaEvidenceIds' in factor)) {
     careerTimingSynthesisFact = {
       reasoningVersion: 'CW-03',
       natalPromise: careerTimingSynthesis.natalPromise,

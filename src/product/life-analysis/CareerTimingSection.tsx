@@ -14,6 +14,11 @@ export const CareerTimingSection: React.FC<CareerTimingSectionProps> = ({
     return null;
   }
 
+  if ('dashaEffect' in timingSynthesis || 'overallEffect' in timingSynthesis ||
+      'confidence' in timingSynthesis || timingSynthesis.factors.some(factor => 'dashaEvidenceIds' in factor)) {
+    return <p className={className}>Independent transit context unavailable in this historical timing record.</p>;
+  }
+
   const {
     natalPromise,
     transitEffect,
