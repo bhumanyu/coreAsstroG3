@@ -3210,7 +3210,8 @@ export const resources = {
       },
       analysisDomain: {
         CAREER: 'Career',
-        WEALTH: 'Wealth'
+        WEALTH: 'Wealth',
+        BOTH: 'Both'
       },
       productQualificationStatus: {
         CANONICAL: 'Canonical',
@@ -7369,7 +7370,8 @@ export const resources = {
       },
       analysisDomain: {
         CAREER: 'करियर',
-        WEALTH: 'धन'
+        WEALTH: 'धन',
+        BOTH: 'दोनों'
       },
       productQualificationStatus: {
         CANONICAL: 'मानक',
