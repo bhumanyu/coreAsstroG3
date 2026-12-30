@@ -39,7 +39,7 @@ describe('chartAspectAdapter', () => {
   });
 
   it('toggles selection without mutating the previous state', () => {
-    const initial: ChartInteractionState = { selectedPlanet: null };
+    const initial: ChartInteractionState = { selectedPlanet: null, selectedHouse: null, visibilityMode: 'BOTH' };
     const selected = toggleSelectedPlanet(initial, Planet.MARS);
     expect(selected.selectedPlanet).toBe(Planet.MARS);
     expect(toggleSelectedPlanet(selected, Planet.MARS)).toEqual(initial);

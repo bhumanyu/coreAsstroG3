@@ -51,3 +51,23 @@ describe('useChartAspectProjection', () => {
     expect(result.current.interaction.selectedPlanet).toBe(Planet.JUPITER);
   });
 });
+
+it('keeps mode on chart identity changes and enforces mutually exclusive selection', () => {
+  const horoscope = calculateHoroscope(CANONICAL_BIRTH_DETAILS, { asOf: '2026-12-30T00:00:00Z' });
+  const { result, rerender } = renderHook(({ chart }) => useChartAspectProjection(chart), { initialProps: { chart: horoscope.charts[ChartType.D1] } });
+  act(() => result.current.selectPlanet(Planet.MARS));
+  act(() => result.current.selectHouse(4));
+  expect(result.current.interaction.selectedPlanet).toBeNull();
+  expect(result.current.interaction.selectedHouse).toBe(4);
+  act(() => result.current.setVisibilityMode('INCOMING'));
+  expect(result.current.interaction.selectedHouse).toBe(4);
+  act(() => result.current.selectHouse(13));
+  expect(result.current.interaction.selectedHouse).toBe(4);
+  act(() => result.current.selectHouse(4));
+  expect(result.current.interaction.selectedHouse).toBeNull();
+  act(() => result.current.selectHouse(7));
+  act(() => result.current.selectPlanet(Planet.SUN));
+  expect(result.current.interaction.selectedHouse).toBeNull();
+  rerender({ chart: horoscope.charts[ChartType.D10] });
+  expect(result.current.interaction).toEqual({ selectedPlanet: null, selectedHouse: null, visibilityMode: 'INCOMING' });
+});

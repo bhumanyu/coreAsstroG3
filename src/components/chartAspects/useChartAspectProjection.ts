@@ -1,13 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useReducer } from 'react';
 import { projectChartAspects } from '../../engine/chartAspectProjection';
 import type { ChartAspectProjection } from '../../types';
 import { Planet, type Chart } from '../../types';
-import { chartAspectAdapter, resolveChartAscendant, type ChartInteractionState } from './chartAspectAdapter';
+import { chartAspectAdapter, resolveChartAscendant, type ChartInteractionState, type AspectVisibilityMode, chartInteractionReducer, INITIAL_CHART_INTERACTION, isValidAspectHouse } from './chartAspectAdapter';
 
 export interface UseChartAspectProjectionResult {
   projection: ChartAspectProjection;
   interaction: ChartInteractionState;
   selectPlanet: (planet: Planet) => void;
+  selectHouse: (house: number) => void;
+  setVisibilityMode: (mode: AspectVisibilityMode) => void;
   clearSelection: () => void;
 }
 
@@ -39,19 +41,17 @@ export function useChartAspectProjection(chart?: Chart | null): UseChartAspectPr
     () => projectChartAspects(chartAspectAdapter(chart)),
     [chartIdentity]
   );
-  const [interaction, setInteraction] = useState<ChartInteractionState>({ selectedPlanet: null });
+  const [interaction, dispatch] = useReducer(chartInteractionReducer, INITIAL_CHART_INTERACTION);
 
   useEffect(() => {
-    setInteraction({ selectedPlanet: null });
+    dispatch({ type: 'CLEAR_SELECTION' });
   }, [chartIdentity]);
 
-  const selectPlanet = (planet: Planet) => {
-    setInteraction(previous => ({
-      selectedPlanet: previous.selectedPlanet === planet ? null : planet
-    }));
+  const selectPlanet = (planet: Planet) => dispatch({ type: 'SELECT_PLANET', planet });
+  const selectHouse = (house: number) => {
+    if (isValidAspectHouse(house)) dispatch({ type: 'SELECT_HOUSE', house });
   };
-
-  const clearSelection = () => setInteraction({ selectedPlanet: null });
-
-  return { projection, interaction, selectPlanet, clearSelection };
+  const setVisibilityMode = (mode: AspectVisibilityMode) => dispatch({ type: 'SET_VISIBILITY', mode });
+  const clearSelection = () => dispatch({ type: 'CLEAR_SELECTION' });
+  return { projection, interaction, selectPlanet, selectHouse, setVisibilityMode, clearSelection };
 }

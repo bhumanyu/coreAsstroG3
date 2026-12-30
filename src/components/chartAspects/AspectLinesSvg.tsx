@@ -3,14 +3,13 @@ import type { ChartAspectHouseRelationship } from '../../types';
 import { shortenLineEnd, type HouseCoordinates } from './aspectLineGeometry';
 
 export interface AspectLinesSvgProps {
-  sourcePlanet: ChartAspectHouseRelationship['sourcePlanet'];
+  sourcePlanet?: ChartAspectHouseRelationship['sourcePlanet'];
   relationships: readonly ChartAspectHouseRelationship[];
   coordinates: HouseCoordinates;
   directional?: boolean;
 }
 
 export const AspectLinesSvg: React.FC<AspectLinesSvgProps> = ({
-  sourcePlanet,
   relationships,
   coordinates,
   directional = false
@@ -24,7 +23,7 @@ export const AspectLinesSvg: React.FC<AspectLinesSvgProps> = ({
     className="absolute inset-0 w-full h-full pointer-events-none z-10"
   >
     {directional && <defs><marker id={markerId} markerWidth="5" markerHeight="5" refX="5" refY="2.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L5 2.5 L0 5 Z" fill="var(--ca-primary)" /></marker></defs>}
-    {relationships.map((edge) => {
+    {relationships.map((edge, index) => {
       const source = coordinates[edge.sourceHouse];
       const target = coordinates[edge.targetHouse];
       if (
@@ -38,7 +37,7 @@ export const AspectLinesSvg: React.FC<AspectLinesSvgProps> = ({
       const end = directional ? shortenLineEnd(source, target, 5) : target;
       return (
         <line
-          key={`${edge.sourcePlanet}-${edge.sourceHouse}-${edge.targetHouse}-${edge.aspectOrdinal}-${edge.aspectType}`}
+          key={`${edge.sourcePlanet}-${edge.sourceHouse}-${edge.targetHouse}-${edge.aspectOrdinal}-${edge.aspectType}-${index}`}
           x1={source.x}
           y1={source.y}
           x2={end.x}
