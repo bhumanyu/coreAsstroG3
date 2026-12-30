@@ -28,3 +28,10 @@
 - Implement the existing plan's four-state canonical temporal fallback and fail-closed report/active-chain validation in place in CW-01D, subject to its owner/FIX-11 gates. No stale report substitution, no independent period selection or new hierarchy rules. Preserve selected/current scope and independently assessed levels.
 - Keep DR-05/DR-06 pending, preserve the frozen DR-08 matrix and existing rule eligibility, and retain C7 context-only classification. No legacy timing consumer cutover in CW-01D; CW-01E remains a separate migration and must prove legacy timing cannot influence any actual C11 timing/transit input.
 - CW-01C scoped engineering closeout is not an assertion that the whole CW-01 workstream, release, or predictive acceptance is complete.
+
+## CW-01D — BLOCKED (preparation and audit complete)
+
+- Fresh main `05c4b86c9b51cb5f134b28b0129376ec594631ec`; branch `feat/cw-01d-canonical-c9-integration`. [Validation/gate report](../../predictive-intelligence/career-wealth/CW-01D-VALIDATION-REPORT.md) records exact base and latest observed CI/browser runs.
+- FIX-11 targeted owner acceptance and release-gate disposition are not recorded. No production or test source changed; implementation candidate and candidate verification NOT RUN. Root CI success does not override Gate-0 failure.
+- A-T01 and A-T02 remain OPEN: current three nullish fallbacks and pre-dereference/identity validation gap still present. Shared current/selected resolver and assembler already exist; preserve them. Selected product path is separate from current C11.
+- Next: owner records the two gate decisions with exact SHA/evidence, then implement four ordered commits and acceptance without changing DR-08, C4/C11 authority, Wealth or unapproved DR-05/06. Release certification remains NOT CERTIFIED.
