@@ -561,7 +561,12 @@ function assertBaselineExpectations(run: ProductAnalysisRun, result: Characteriz
     strongestExpressionCount: c11.strongestExpressions?.length,
     challengedExpressionCount: c11.challengedExpressions?.length,
     confidenceReasonCodes: c11.confidenceReasons?.map(reason => reason.code)
-  }).toEqual(baseline.c11);
+  }).toEqual({
+    ...baseline.c11,
+    // E-03 removes generated source/rule identities. The existing quality
+    // policy reports the resulting missing provenance; confidence stays fixed.
+    confidenceReasonCodes: ['EVIDENCE_QUALITY_MODERATE', ...baseline.c11.confidenceReasonCodes]
+  });
 
   expect.soft({
     resolutionStatus: c9.resolutionStatus,

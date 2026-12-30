@@ -1,0 +1,214 @@
+[
+  {
+    "asOf": "2024-06-01T00:00:00.000Z",
+    "periods": [
+      {
+        "level": "MD",
+        "planet": "JUPITER",
+        "effect": "ACTIVATES",
+        "direction": "SUPPORT",
+        "strength": "STRONG",
+        "role": "PRIMARY_DRIVER",
+        "periodId": "DASHA:V1:MAHADASHA:JUPITER:2021-07-23T23:45:01.237Z:2037-07-23T23:45:01.237Z",
+        "start": "2021-07-23T23:45:01.237Z",
+        "end": "2037-07-23T23:45:01.237Z"
+      },
+      {
+        "level": "AD",
+        "planet": "SATURN",
+        "effect": "DOES_NOT_ACTIVATE",
+        "direction": "NEUTRAL",
+        "strength": "MODERATE",
+        "role": "MODIFIER",
+        "periodId": "DASHA:V1:ANTARDASHA:SATURN:2023-09-11T04:33:01.237Z:2026-03-24T11:45:01.237Z",
+        "parentPeriodId": "DASHA:V1:MAHADASHA:JUPITER:2021-07-23T23:45:01.237Z:2037-07-23T23:45:01.237Z",
+        "start": "2023-09-11T04:33:01.237Z",
+        "end": "2026-03-24T11:45:01.237Z"
+      },
+      {
+        "level": "PD",
+        "planet": "MERCURY",
+        "effect": "DOES_NOT_ACTIVATE",
+        "direction": "NEUTRAL",
+        "strength": "MODERATE",
+        "role": "REFINEMENT",
+        "periodId": "DASHA:V1:PRATYANTARDASHA:MERCURY:2024-02-04T16:41:25.237Z:2024-06-14T18:42:37.237Z",
+        "parentPeriodId": "DASHA:V1:ANTARDASHA:SATURN:2023-09-11T04:33:01.237Z:2026-03-24T11:45:01.237Z",
+        "start": "2024-02-04T16:41:25.237Z",
+        "end": "2024-06-14T18:42:37.237Z"
+      }
+    ],
+    "overallEffect": null,
+    "overallDirection": "UNAVAILABLE",
+    "overallStrength": "UNDETERMINED",
+    "c11": {
+      "finalStatus": "MIXED",
+      "finalDirection": "MIXED",
+      "finalStrength": "MIXED",
+      "natalDirection": "MIXED",
+      "natalStrength": "STRONG",
+      "confidence": "MEDIUM",
+      "timingStatus": "UNKNOWN",
+      "statement": "Career final synthesis evaluates to MIXED (MIXED, MIXED) with MEDIUM confidence. Natal foundation: MIXED (STRONG)."
+    }
+  },
+  {
+    "asOf": "2026-06-01T00:00:00.000Z",
+    "periods": [
+      {
+        "level": "MD",
+        "planet": "JUPITER",
+        "effect": "ACTIVATES",
+        "direction": "SUPPORT",
+        "strength": "STRONG",
+        "role": "PRIMARY_DRIVER",
+        "periodId": "DASHA:V1:MAHADASHA:JUPITER:2021-07-23T23:45:01.237Z:2037-07-23T23:45:01.237Z",
+        "start": "2021-07-23T23:45:01.237Z",
+        "end": "2037-07-23T23:45:01.237Z"
+      },
+      {
+        "level": "AD",
+        "planet": "MERCURY",
+        "effect": "DOES_NOT_ACTIVATE",
+        "direction": "NEUTRAL",
+        "strength": "MODERATE",
+        "role": "MODIFIER",
+        "periodId": "DASHA:V1:ANTARDASHA:MERCURY:2026-03-24T11:45:01.237Z:2028-06-29T09:21:01.237Z",
+        "parentPeriodId": "DASHA:V1:MAHADASHA:JUPITER:2021-07-23T23:45:01.237Z:2037-07-23T23:45:01.237Z",
+        "start": "2026-03-24T11:45:01.237Z",
+        "end": "2028-06-29T09:21:01.237Z"
+      },
+      {
+        "level": "PD",
+        "planet": "MERCURY",
+        "effect": "DOES_NOT_ACTIVATE",
+        "direction": "NEUTRAL",
+        "strength": "MODERATE",
+        "role": "REFINEMENT",
+        "periodId": "DASHA:V1:PRATYANTARDASHA:MERCURY:2026-03-24T11:45:01.237Z:2026-07-19T18:36:37.237Z",
+        "parentPeriodId": "DASHA:V1:ANTARDASHA:MERCURY:2026-03-24T11:45:01.237Z:2028-06-29T09:21:01.237Z",
+        "start": "2026-03-24T11:45:01.237Z",
+        "end": "2026-07-19T18:36:37.237Z"
+      }
+    ],
+    "overallEffect": null,
+    "overallDirection": "UNAVAILABLE",
+    "overallStrength": "UNDETERMINED",
+    "c11": {
+      "finalStatus": "MIXED",
+      "finalDirection": "MIXED",
+      "finalStrength": "MIXED",
+      "natalDirection": "MIXED",
+      "natalStrength": "STRONG",
+      "confidence": "MEDIUM",
+      "timingStatus": "UNKNOWN",
+      "statement": "Career final synthesis evaluates to MIXED (MIXED, MIXED) with MEDIUM confidence. Natal foundation: MIXED (STRONG)."
+    }
+  },
+  {
+    "asOf": "2010-06-01T00:00:00.000Z",
+    "periods": [
+      {
+        "level": "MD",
+        "planet": "RAHU",
+        "effect": "DOES_NOT_ACTIVATE",
+        "direction": "UNAVAILABLE",
+        "strength": "UNDETERMINED",
+        "role": "PRIMARY_DRIVER",
+        "periodId": "DASHA:V1:MAHADASHA:RAHU:2003-07-24T11:45:01.237Z:2021-07-23T23:45:01.237Z",
+        "start": "2003-07-24T11:45:01.237Z",
+        "end": "2021-07-23T23:45:01.237Z"
+      },
+      {
+        "level": "AD",
+        "planet": "SATURN",
+        "effect": "DOES_NOT_ACTIVATE",
+        "direction": "NEUTRAL",
+        "strength": "MODERATE",
+        "role": "MODIFIER",
+        "periodId": "DASHA:V1:ANTARDASHA:SATURN:2008-08-29T06:21:01.237Z:2011-07-06T05:27:01.237Z",
+        "parentPeriodId": "DASHA:V1:MAHADASHA:RAHU:2003-07-24T11:45:01.237Z:2021-07-23T23:45:01.237Z",
+        "start": "2008-08-29T06:21:01.237Z",
+        "end": "2011-07-06T05:27:01.237Z"
+      },
+      {
+        "level": "PD",
+        "planet": "MOON",
+        "effect": "DOES_NOT_ACTIVATE",
+        "direction": "NEUTRAL",
+        "strength": "WEAK",
+        "role": "REFINEMENT",
+        "periodId": "DASHA:V1:PRATYANTARDASHA:MOON:2010-04-19T19:37:58.237Z:2010-07-15T13:33:28.237Z",
+        "parentPeriodId": "DASHA:V1:ANTARDASHA:SATURN:2008-08-29T06:21:01.237Z:2011-07-06T05:27:01.237Z",
+        "start": "2010-04-19T19:37:58.237Z",
+        "end": "2010-07-15T13:33:28.237Z"
+      }
+    ],
+    "overallEffect": null,
+    "overallDirection": "UNAVAILABLE",
+    "overallStrength": "UNDETERMINED",
+    "c11": {
+      "finalStatus": "MIXED",
+      "finalDirection": "MIXED",
+      "finalStrength": "MIXED",
+      "natalDirection": "MIXED",
+      "natalStrength": "STRONG",
+      "confidence": "MEDIUM",
+      "timingStatus": "UNKNOWN",
+      "statement": "Career final synthesis evaluates to MIXED (MIXED, MIXED) with MEDIUM confidence. Natal foundation: MIXED (STRONG)."
+    }
+  },
+  {
+    "asOf": "2030-06-01T00:00:00.000Z",
+    "periods": [
+      {
+        "level": "MD",
+        "planet": "JUPITER",
+        "effect": "ACTIVATES",
+        "direction": "SUPPORT",
+        "strength": "STRONG",
+        "role": "PRIMARY_DRIVER",
+        "periodId": "DASHA:V1:MAHADASHA:JUPITER:2021-07-23T23:45:01.237Z:2037-07-23T23:45:01.237Z",
+        "start": "2021-07-23T23:45:01.237Z",
+        "end": "2037-07-23T23:45:01.237Z"
+      },
+      {
+        "level": "AD",
+        "planet": "VENUS",
+        "effect": "DOES_NOT_ACTIVATE",
+        "direction": "NEUTRAL",
+        "strength": "MODERATE",
+        "role": "MODIFIER",
+        "periodId": "DASHA:V1:ANTARDASHA:VENUS:2029-06-05T06:57:01.237Z:2032-02-04T06:57:01.237Z",
+        "parentPeriodId": "DASHA:V1:MAHADASHA:JUPITER:2021-07-23T23:45:01.237Z:2037-07-23T23:45:01.237Z",
+        "start": "2029-06-05T06:57:01.237Z",
+        "end": "2032-02-04T06:57:01.237Z"
+      },
+      {
+        "level": "PD",
+        "planet": "RAHU",
+        "effect": "DOES_NOT_ACTIVATE",
+        "direction": "UNAVAILABLE",
+        "strength": "UNDETERMINED",
+        "role": "REFINEMENT",
+        "periodId": "DASHA:V1:PRATYANTARDASHA:RAHU:2030-05-20T07:21:01.237Z:2030-10-13T09:45:01.237Z",
+        "parentPeriodId": "DASHA:V1:ANTARDASHA:VENUS:2029-06-05T06:57:01.237Z:2032-02-04T06:57:01.237Z",
+        "start": "2030-05-20T07:21:01.237Z",
+        "end": "2030-10-13T09:45:01.237Z"
+      }
+    ],
+    "overallEffect": null,
+    "overallDirection": "UNAVAILABLE",
+    "overallStrength": "UNDETERMINED",
+    "c11": {
+      "finalStatus": "MIXED",
+      "finalDirection": "MIXED",
+      "finalStrength": "MIXED",
+      "natalDirection": "MIXED",
+      "natalStrength": "STRONG",
+      "confidence": "MEDIUM",
+      "timingStatus": "UNKNOWN",
+      "statement": "Career final synthesis evaluates to MIXED (MIXED, MIXED) with MEDIUM confidence. Natal foundation: MIXED (STRONG)."
+    }
+  }
+]

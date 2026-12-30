@@ -97,6 +97,14 @@ describe('Career fixture-emitted string-field inventory', () => {
     ] } };
     collectStringLeaves(reasons, '', careerVmPaths);
     collectStringLeaves(reasons, '', insightsPaths);
+    // E-03 no longer invents C9 rule IDs for the standard charts. These
+    // optional DTO fields still exist when a real producer rule is supplied.
+    collectStringLeaves({ analyticalAxes: {
+      activation: { ruleIds: ['SYNTHETIC-RULE'] },
+      timing: { ruleIds: ['SYNTHETIC-RULE'], result: {
+        candidateWindows: [{ ruleIds: ['SYNTHETIC-RULE'] }]
+      } }
+    } }, '', careerVmPaths);
     // Optional FIX-07 source ID coverage; approved chart fixtures do not
     // necessarily emit an invalid normalization diagnostic.
     const natalDiagnostic = { natalPathways: { diagnostics: [{

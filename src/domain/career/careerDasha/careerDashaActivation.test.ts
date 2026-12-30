@@ -87,7 +87,11 @@ function makePlanet(
     roles,
     condition,
     expressionAnalysisStatus: 'EXECUTED',
-    expressions,
+    expressions: Object.freeze(expressions.map(expression => Object.freeze({
+      ...expression, evidence: Object.freeze(expression.evidence.map(item => Object.freeze({
+        ...item, planets: item.planets.length > 0 ? item.planets : Object.freeze([planet])
+      })))
+    }))),
     relatedHouses: Object.freeze([10]),
     relatedPlanets: Object.freeze([])
   });

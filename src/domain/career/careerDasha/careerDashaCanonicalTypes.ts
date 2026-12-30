@@ -171,6 +171,8 @@ export interface CareerDashaCanonicalProvenance {
   readonly expressionQualificationStatuses?: readonly CareerDashaExpressionQualificationProvenance[];
   /** Canonical natal identityKey values; never occurrence IDs or producer source IDs. */
   readonly natalRootIds: readonly string[];
+  /** Trace-only source ownership and coverage detail; never an activation result. */
+  readonly diagnostics?: readonly string[];
 }
 
 /**

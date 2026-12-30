@@ -1,3 +1,8 @@
+import { synthesizeCareerFinal } from '../careerFinalSynthesis/careerFinalSynthesis';
+import { classifyCw01e03OwnerAcceptance } from '../../../test/fixtures/cw01e03OwnerAcceptance';
+import { YogaType, YogaCategory, YogaStrength } from '../../../engine/yoga/yogaTypes';
+import { buildCareerNatalAnalysis } from '../careerNatalConvergence';
+import { resolveC5SourceOccurrences, resolveC6SourceOccurrences, c6OccurrenceCoverageDiagnostics } from './careerDashaEvidenceProvenance';
 import { interpretCareerLordRelationships, type CareerLordRelationshipSourceInput } from '../careerLordRelationshipSemantics';
 import {
   buildCareerDashaAnalysis,
@@ -1280,7 +1285,7 @@ describe('C9 Dasha Integration', () => {
         .not.toContain('MECH_SATURN_RESEARCH');
     });
 
-    it('keeps mechanism source evidence separate from expression evidence IDs', () => {
+    it('does not fabricate mechanism occurrence ownership from opaque input strings', () => {
       const expressionInput = makeCanonicalExpressionInput(['CANDIDATE']);
       const input: CareerDashaIntegrationInputExtended = Object.freeze({
         ...makeInput({
@@ -1301,8 +1306,7 @@ describe('C9 Dasha Integration', () => {
 
       expect(activation?.expressionEvidenceIds).not.toContain('MECH_SATURN_RESEARCH');
       expect(activation?.expressionEvidenceIds).not.toContain('MECHANISM_SOURCE_EVIDENCE_1');
-      expect(activationEvidence?.mechanismSourceEvidenceIds)
-        .toEqual(['MECHANISM_SOURCE_EVIDENCE_1']);
+      expect(activationEvidence?.mechanismSourceEvidenceIds ?? []).toEqual([]);
       expect(activationEvidence?.expressionEvidenceIds)
         .not.toContain('MECHANISM_SOURCE_EVIDENCE_1');
     });
@@ -2648,7 +2652,7 @@ describe('C9 Dasha Integration', () => {
       });
     });
 
-    it('passes C5 and C6 occurrence IDs unchanged into canonical sourceIds', () => {
+    it('passes actual C6 occurrences and excludes unverified C5 lordship identity', () => {
       const baseNatal = makeMinimalNatalAnalysis();
       const horoscope = makeHoroscopeWithDasha();
       const saturnTrace = buildPlanetaryInfluenceTrace(horoscope).find(
@@ -2691,18 +2695,18 @@ describe('C9 Dasha Integration', () => {
       const sourceIdsByCategory = saturnMdEvidence.sourceIdsByCategory!;
 
       expect(c6OccurrenceIds.length).toBeGreaterThan(0);
-      expect(sourceIds).toContain(c5OccurrenceId);
+      expect(sourceIds).not.toContain(c5OccurrenceId);
       for (const occurrenceId of c6OccurrenceIds) {
         expect(sourceIds).toContain(occurrenceId);
       }
-      expect(sourceIdsByCategory.relevance).toContain(c5OccurrenceId);
+      expect(sourceIdsByCategory.relevance).toEqual([]);
       expect(sourceIdsByCategory.relevance).not.toEqual(
         expect.arrayContaining(c6OccurrenceIds)
       );
       expect(sourceIdsByCategory.condition).toEqual(
         expect.arrayContaining(c6OccurrenceIds)
       );
-      expect(sourceIdsByRole.PLANETARY_RELEVANCE).toContain(c5OccurrenceId);
+      expect(sourceIdsByRole.PLANETARY_RELEVANCE ?? []).toEqual([]);
       expect(sourceIdsByRole.PLANETARY_CONDITION).toEqual(
         expect.arrayContaining(c6OccurrenceIds)
       );
@@ -2715,8 +2719,8 @@ describe('C9 Dasha Integration', () => {
     });
   });
 
-  describe('Test 8: Root evidence linkage via identityKey parsing', () => {
-    it('natalRootIds are populated for planets with matching natal evidence', () => {
+  describe('Test 8: Root evidence does not infer participant from identityKey', () => {
+    it('does not attach same-planet natal evidence without an explicit relationship', () => {
       // Create natal evidence with correct identityKey format: CW-CAREER-NATAL-D1-<RULE_ID>-<PLANET>
       const natalEvidence: WeightedReasoningEvidence = Object.freeze({
         identityKey: 'CW-CAREER-NATAL-D1-SATURN_10TH_LORD-SATURN',
@@ -2791,7 +2795,7 @@ describe('C9 Dasha Integration', () => {
 
       // natalRootIds contains the natal semantic identityKey, not its occurrence ID
       if (saturnEvidence) {
-        expect(saturnEvidence.provenance.natalRootIds).toContain('CW-CAREER-NATAL-D1-SATURN_10TH_LORD-SATURN');
+        expect(saturnEvidence.provenance.natalRootIds).toEqual([]);
       }
     });
 
@@ -2884,8 +2888,8 @@ describe('C9 Dasha Integration', () => {
     });
   });
 
-  describe('Test 11: Canonical CW-... identityKey parsing with guards', () => {
-    it('canonical CW-... key with optional OBJECT_KEY segment resolves correct planet at index 5', () => {
+  describe('Test 11: Identity strings do not establish natal root ownership', () => {
+    it('optional OBJECT_KEY segment cannot establish ownership', () => {
       // Create natal evidence with canonical CW-... format including optional OBJECT_KEY
       // Format: CW-CAREER-NATAL-D1-SATURN_10TH_LORD-SATURN-10TH_HOUSE
       const natalEvidence: WeightedReasoningEvidence = Object.freeze({
@@ -2961,7 +2965,7 @@ describe('C9 Dasha Integration', () => {
 
       // natalRootIds contains the natal semantic identityKey, not its occurrence ID
       if (saturnEvidence) {
-        expect(saturnEvidence.provenance.natalRootIds).toContain('CW-CAREER-NATAL-D1-SATURN_10TH_LORD-SATURN-10TH_HOUSE');
+        expect(saturnEvidence.provenance.natalRootIds).toEqual([]);
       }
     });
 
@@ -3198,7 +3202,7 @@ describe('C9 Dasha Integration', () => {
       });
     });
 
-    it('key with hyphenated ruleId (normalized) resolves subjectKey at correct position', () => {
+    it('hyphenated ruleId cannot establish ownership', () => {
       // Create evidence where ruleId originally contained hyphens
       // After normalization by buildEvidenceIdentityKey, hyphens become underscores
       // Format: CW-CAREER-NATAL-D1-SATURN_10TH_LORD_EXAM-SATURN
@@ -3277,8 +3281,132 @@ describe('C9 Dasha Integration', () => {
       // natalRootIds contains the natal semantic identityKey, not its occurrence ID
       // Subject key (SATURN) should be at the correct position (index 5) despite normalized ruleId
       if (saturnEvidence) {
-        expect(saturnEvidence.provenance.natalRootIds).toContain('CW-CAREER-NATAL-D1-SATURN_10TH_LORD_EXAM-SATURN');
+        expect(saturnEvidence.provenance.natalRootIds).toEqual([]);
       }
+    });
+  });
+
+  describe('E-03 review: producer occurrence ownership', () => {
+    const id = 'REVIEW_REAL_YOGA_OCCURRENCE';
+    const yoga = (planet: Planet) => ({
+      type: YogaType.SHASHA, category: YogaCategory.RAJA, strength: YogaStrength.STRONG,
+      planets: [planet], houses: [10],
+      evidence: [{ ruleId: 'FIXTURE_YOGA_RULE', reason: 'Synthetic producer record',
+        planets: [planet], houses: [10], sourceOccurrenceId: id }]
+    });
+    it.each(['unique', 'cross-yoga', 'cross-producer'] as const)('C5 global occurrence uniqueness: %s', mode => {
+      const base = makeHoroscopeWithDasha();
+      const horoscope = { ...base, yogas: { yogas: mode === 'cross-yoga'
+        ? [yoga(Planet.SATURN), yoga(Planet.JUPITER)] : [yoga(Planet.SATURN)] } };
+      if (mode === 'cross-producer') horoscope.natalGrahaDrishti = {
+        ...base.natalGrahaDrishti!, aspects: [{ ...base.natalGrahaDrishti!.aspects[0], occurrenceId: id }]
+      };
+      const natal = buildCareerNatalAnalysis({ horoscope });
+      const relevance = natal.relevance.find(row => row.planet === Planet.SATURN)!;
+      expect(relevance.evidenceOccurrences?.some(row => row.occurrenceId === id)).toBe(true);
+      const sources = resolveC5SourceOccurrences(horoscope, natal, Planet.SATURN, relevance);
+      const canonical = buildCareerDashaAnalysis(makeInput({ horoscope, natal }));
+      const md = canonical.evidence.find(row => row.level === 'MD')!;
+      if (mode === 'unique') {
+        expect(sources).toContain(id);
+        expect(md.sourceIdsByCategory?.relevance).toContain(id);
+        expect(md.sourceIds).toContain(id);
+      } else {
+        expect(sources).not.toContain(id);
+        expect(md.sourceIds).not.toContain(id);
+      }
+    });
+
+    it.each(['one-absent', 'all-absent', 'resolved-empty'] as const)('C6 category independence: %s', mode => {
+      const horoscope = makeHoroscopeWithDasha();
+      const natal = buildCareerNatalAnalysis({ horoscope });
+      const candidate = natal.condition.find(row => resolveC6SourceOccurrences(natal, row.planet, row).length > 0)!;
+      const trace = candidate.planetaryInfluenceTrace!;
+      const env = trace.environmentalInfluence;
+      const sample = [...env.beneficAspectSources, ...env.maleficAspectSources,
+        ...env.mixedAspectSources, ...env.unassessedAspectSources][0];
+      const make = (n: number) => ({ ...sample, occurrenceId: `C6_REVIEW_${n}` });
+      const categories = {
+        beneficAspectSources: mode === 'resolved-empty' ? [] : undefined,
+        maleficAspectSources: mode === 'all-absent' ? undefined : [make(1)],
+        mixedAspectSources: mode === 'all-absent' ? undefined : [make(2)],
+        unassessedAspectSources: mode === 'all-absent' ? undefined : [make(3)]
+      };
+      const patched = { ...candidate, planetaryInfluenceTrace: {
+        ...trace, environmentalInfluence: { ...env, ...categories } as typeof env
+      } };
+      const fixture = { ...natal, condition: natal.condition.map(row => row.planet === patched.planet ? patched : row) };
+      expect(resolveC6SourceOccurrences(fixture, patched.planet, patched)).toEqual(
+        mode === 'all-absent' ? [] : ['C6_REVIEW_1', 'C6_REVIEW_2', 'C6_REVIEW_3']);
+      expect(c6OccurrenceCoverageDiagnostics(fixture, patched.planet, patched)
+        .filter(code => code.startsWith('C9_C6_OCCURRENCE_CATEGORY_UNAVAILABLE:'))).toHaveLength(
+        mode === 'all-absent' ? 4 : mode === 'one-absent' ? 1 : 0);
+    });
+
+    it('blocks a genuine C11 HIGH to MEDIUM transition after removing the last false references', () => {
+      const natal = makeMinimalNatalAnalysis();
+      const dasha = buildCareerDashaAnalysis(makeInput({ natal }));
+      const hierarchy = dasha.hierarchy!;
+      const md = hierarchy.md;
+      const first = md.evidence[0];
+      const falseId = first.id;
+      const oldRow = { ...first, sourceIds: [falseId], activationRuleIds: [falseId],
+        relevanceEvidenceIds: [falseId], conditionEvidenceIds: [], expressionEvidenceIds: [] };
+      const contaminated = { ...hierarchy, md: { ...md, evidence: [oldRow] } };
+      const corrected = buildCanonicalEvidence(contaminated, natal).find(row => row.level === 'MD')!;
+      expect(corrected.sourceIds).toEqual([]);
+      expect(corrected.provenance.ruleIds ?? []).toEqual([]);
+      const completeInput = {
+        natalDirection: 'SUPPORT', natalStrength: 'STRONG',
+        dashaEffect: 'ACTIVATES', dashaDirection: 'SUPPORT',
+        d10Direction: 'SUPPORT', d10Strength: 'STRONG',
+        expressionDirection: 'SUPPORTED', expressionStrength: 'STRONG',
+        transitDirection: 'SUPPORT', availableEvidenceIdentities: ['natal-semantic-1'],
+        evidenceIds: ['natal-semantic-1']
+      } as const;
+      const before = synthesizeCareerFinal({ ...completeInput,
+        sourceIds: oldRow.sourceIds, ruleIds: oldRow.activationRuleIds });
+      const after = synthesizeCareerFinal({ ...completeInput,
+        sourceIds: corrected.sourceIds, ruleIds: corrected.provenance.ruleIds ?? [] });
+      expect(before.confidence).toBe('HIGH');
+      expect(after.confidence).toBe('MEDIUM');
+      expect(after.sourceIds).toEqual([]);
+      expect(after.ruleIds).toEqual([]);
+      expect(after.confidenceReasons).toEqual(expect.arrayContaining([
+        expect.objectContaining({ code: 'EVIDENCE_QUALITY_MODERATE' })
+      ]));
+      expect(classifyCw01e03OwnerAcceptance(before, after)).toMatchObject({
+        status: 'OWNER_RULING_REQUIRED',
+        diagnostics: expect.arrayContaining([{ field: 'confidence', before: 'HIGH', after: 'MEDIUM' }])
+      });
+      expect(after.finalStatus).toBe(before.finalStatus);
+    });
+
+    it.each(['valid', 'missing', 'duplicate-candidate', 'shared-source', 'duplicate-row',
+      'multiple-participants', 'different-planet'] as const)('mechanism occurrence isolation: %s', mode => {
+      const original = makeCanonicalExpressionInput(['CANDIDATE']).mechanismCandidates[0];
+      const row: CareerMechanismCandidate['evidence'][number] = {
+        evidenceId: 'REVIEW_MECHANISM_OCCURRENCE', mechanismType: 'RESEARCH',
+        source: 'PATTERN', role: 'ESTABLISHING', relationshipIds: [],
+        participantIds: mode === 'multiple-participants' ? ['PLANET:SATURN', 'PLANET:JUPITER']
+          : mode === 'different-planet' ? ['PLANET:JUPITER'] : ['PLANET:SATURN'],
+        explanation: 'Synthetic source record'
+      };
+      const candidate: CareerMechanismCandidate = { ...original,
+        evidence: mode === 'duplicate-row' ? [row, { ...row }] : [row],
+        provenance: { ...original.provenance, evidenceIds: [row.evidenceId] }
+      };
+      const candidates = mode === 'missing' ? [] :
+        mode === 'duplicate-candidate' ? [candidate, { ...candidate }] :
+        mode === 'shared-source' ? [candidate, { ...candidate, candidateId: 'OTHER' }] : [candidate];
+      const result = buildCareerDashaAnalysis({
+        ...makeInput({ natal: makeMinimalNatalAnalysis(), mechanismCandidates: candidates }),
+        mechanismAwareInput: { mechanismId: candidate.candidateId, participantIds: ['PLANET:SATURN'],
+          sourceEvidenceIds: [row.evidenceId], ruleIds: [] }
+      });
+      const md = result.evidence.find(item => item.level === 'MD')!;
+      expect(md.sourceIdsByCategory?.mechanism ?? []).toEqual(mode === 'valid' ? [row.evidenceId] : []);
+      expect(result.evidence.filter(item => item.level !== 'MD').flatMap(item => item.sourceIds)).not.toContain(row.evidenceId);
     });
   });
 
@@ -3388,70 +3516,23 @@ describe('C9 Dasha Integration', () => {
       });
     });
 
-    it('should preserve source evidence IDs and rule IDs through the result', () => {
-      const natal = makeMinimalNatalAnalysis();
-
-      const mechanismAwareInput: CareerDashaMechanismAwareInput = Object.freeze({
-        mechanismId: 'MECH_TEST_001',
-        participantIds: ['PLANET:SATURN'],
-        sourceEvidenceIds: ['SOURCE_EVIDENCE_001', 'SOURCE_EVIDENCE_002'],
-        ruleIds: ['RULE_QUAL_001', 'RULE_QUAL_002']
+    it('rejects opaque mechanism source and rule strings without an upstream record', () => {
+      const result = buildCareerDashaAnalysis({
+        ...makeInput({ natal: makeMinimalNatalAnalysis() }),
+        mechanismAwareInput: {
+          mechanismId: 'MECH_TEST_001', participantIds: ['PLANET:SATURN'],
+          sourceEvidenceIds: ['SOURCE_EVIDENCE_001', 'SOURCE_EVIDENCE_002'],
+          ruleIds: ['RULE_QUAL_001', 'RULE_QUAL_002']
+        }
       });
-
-      const input: CareerDashaIntegrationInputExtended = Object.freeze({
-        horoscope: makeHoroscopeWithDasha(),
-        natal,
-        expression: makeMinimalExpressionAnalysis(),
-        mechanismAwareInput
-      });
-
-      const result = buildCareerDashaAnalysis(input);
-
-      // Statement should include mechanism ID
       expect(result.statement).toContain('MECH_TEST_001');
       expect(result.evidence.length).toBeGreaterThan(0);
-      expect(
-        result.evidence
-          .filter((evidence) => evidence.sourceIds.length > 0)
-          .every((evidence) =>
-            evidence.provenance.ruleIds !== undefined &&
-            evidence.provenance.ruleIds.length > 0
-          )
-      ).toBe(true);
-      expect(result.evidence).toEqual(expect.arrayContaining([
-        expect.objectContaining({
-          sourceIds: expect.arrayContaining([
-            'SOURCE_EVIDENCE_001',
-            'SOURCE_EVIDENCE_002'
-          ]),
-          sourceIdsByCategory: expect.objectContaining({
-            relevance: [],
-            condition: [],
-            expression: [],
-            mechanism: expect.arrayContaining([
-              'SOURCE_EVIDENCE_001',
-              'SOURCE_EVIDENCE_002'
-            ])
-          }),
-          provenance: expect.objectContaining({
-            ruleIds: expect.arrayContaining(['RULE_QUAL_001', 'RULE_QUAL_002'])
-          })
-        })
-      ]));
-      for (const evidence of result.evidence) {
-        expect(evidence.sourceIdsByCategory?.relevance ?? []).not.toEqual(
-          expect.arrayContaining(['SOURCE_EVIDENCE_001', 'SOURCE_EVIDENCE_002'])
-        );
-        expect(evidence.sourceIdsByCategory?.condition ?? []).not.toEqual(
-          expect.arrayContaining(['SOURCE_EVIDENCE_001', 'SOURCE_EVIDENCE_002'])
-        );
-        expect(evidence.sourceIdsByCategory?.expression ?? []).not.toEqual(
-          expect.arrayContaining(['SOURCE_EVIDENCE_001', 'SOURCE_EVIDENCE_002'])
-        );
-        expect(Object.values(evidence.sourceIdsByCategory ?? {}).flat()).not.toContain(
-          evidence.id
-        );
-        expect(evidence.sourceIds).not.toContain(evidence.id);
+      for (const row of result.evidence) {
+        expect(row.sourceIds).not.toContain('SOURCE_EVIDENCE_001');
+        expect(row.sourceIds).not.toContain('SOURCE_EVIDENCE_002');
+        expect(row.provenance.ruleIds ?? []).not.toContain('RULE_QUAL_001');
+        expect(row.provenance.ruleIds ?? []).not.toContain('RULE_QUAL_002');
+        expect(row.sourceIds).not.toContain(row.id);
       }
     });
 
@@ -5236,7 +5317,22 @@ describe('CW-01C canonical C9 per-level occurrence independence', () => {
     }));
     expect(changed.overallEffect).toBe(baseline.overallEffect);
     expect(changed.resolutionStatus).toBe(baseline.resolutionStatus);
-    expect(changed.evidence).toEqual(baseline.evidence);
+    // The affected level now propagates detailed linkage diagnostics in
+    // trace-only provenance. All findings and sibling rows remain identical.
+    expect(changed.evidence.map(row => ({ ...row, provenance: {
+      ...row.provenance, diagnostics: undefined
+    } }))).toEqual(baseline.evidence.map(row => ({ ...row, provenance: {
+      ...row.provenance, diagnostics: undefined
+    } })));
+    for (const row of changed.evidence) {
+      const original = baseline.evidence.find(item => item.identityKey === row.identityKey)!;
+      if (row.level !== levels[index]) expect(row).toEqual(original);
+      else {
+        expect(row.provenance.diagnostics).toContain('CAREER_LINKAGE_SOURCE_OCCURRENCE_ID_UNAVAILABLE');
+        if (kind === 'duplicate') expect(row.provenance.diagnostics)
+          .toContain('CAREER_LINKAGE_SOURCE_OCCURRENCE_ID_DUPLICATE');
+      }
+    }
     for (const [i, key] of keys.entries()) {
       const originalLinkage = baseline.hierarchy!.linkageAssessments![i];
       const current = changed.hierarchy!.linkageAssessments![i];

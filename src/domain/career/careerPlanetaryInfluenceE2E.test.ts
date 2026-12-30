@@ -576,7 +576,7 @@ describe('CW-10N independent multi-chart verification', () => {
           conditionAssessment: 'FULL',
           completeness: 'PARTIAL',
           expressionCoverage: 'FULL',
-          diagnostics: ['C9_SEMANTIC_PARTIAL_COVERAGE', 'C9_TEMPORAL_LEGACY_FALLBACK']
+          diagnostics: ['C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE', 'C9_SEMANTIC_PARTIAL_COVERAGE', 'C9_TEMPORAL_LEGACY_FALLBACK']
         },
         {
           // Jupiter has no C5 relevance entry but is the AD timing planet, so
@@ -817,10 +817,12 @@ describe('CW-10N independent multi-chart verification', () => {
         direction: 'UNAVAILABLE',
         conditionAssessment: 'PARTIAL'
       });
-      // sourceIds reference only real upstream C5/C6 producer evidence —
-      // no synthetic C9 condition-row IDs are emitted.
-      expect(mdEvidence?.sourceIds.length).toBeGreaterThan(0);
-      expect(mdEvidence?.sourceIds.every((id) => /^C[56]:/.test(id))).toBe(true);
+      // The sole aspect is quarantined (invalid source planet), and C5 yoga
+      // records in this fixture carry no explicit producer occurrence ID.
+      // Generated lordship/occupancy/karaka/yoga fact keys cannot fill the gap.
+      expect(mdEvidence?.sourceIdsByCategory?.condition ?? []).toEqual([]);
+      expect(mdEvidence?.sourceIdsByCategory?.relevance ?? []).toEqual([]);
+      expect(mdEvidence?.sourceIds).toEqual([]);
     });
   });
 });

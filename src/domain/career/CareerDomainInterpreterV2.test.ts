@@ -1,3 +1,6 @@
+import { classifyCw01e03OwnerAcceptance } from '../../test/fixtures/cw01e03OwnerAcceptance';
+import cw01e03Baseline from '../../test/fixtures/cw01e03PreChangeBaseline.json';
+import { resolveC5SourceOccurrences, resolveC6SourceOccurrences, resolveExplicitNatalRoots } from './careerDasha/careerDashaEvidenceProvenance';
 import { describe, expect, it, vi } from 'vitest';
 import { Planet, type Horoscope } from '../../types';
 import { calculateHoroscope } from '../../engine/astroEngine';
@@ -171,6 +174,105 @@ describe('CareerDomainInterpreterV2', () => {
     const temporalState = resolveAnalysisTemporalState(targetHoroscope, context);
     return { context, temporalState };
   }
+
+  it.each(cw01e03Baseline)('E-03 preserves pre-change C9 verdicts and C11 confidence at $asOf', baseline => {
+    const result = interpretCareerV2(horoscope, makeDomainOptions(baseline.asOf));
+    const artifacts = getCareerConclusionData(result)?.internalArtifacts;
+    const dasha = artifacts?.canonicalDashaAnalysis;
+    const c11 = artifacts?.canonicalCareerFinalSynthesis;
+    expect(dasha).toBeDefined();
+    expect(c11).toBeDefined();
+    expect(dasha).toMatchObject({
+      overallEffect: baseline.overallEffect,
+      overallDirection: baseline.overallDirection,
+      overallStrength: baseline.overallStrength
+    });
+    expect([dasha?.md, dasha?.ad, dasha?.pd]).toMatchObject(baseline.periods);
+    expect(classifyCw01e03OwnerAcceptance(baseline.c11, c11!)).toEqual({ status: 'UNCHANGED', diagnostics: [] });
+    expect(c11).toMatchObject(baseline.c11);
+    const outputIds = new Set([dasha?.hierarchy?.md, dasha?.hierarchy?.ad, dasha?.hierarchy?.pd]
+      .flatMap(level => level?.evidence.map(row => row.id) ?? []));
+    for (const row of dasha?.evidence ?? []) {
+      expect(row.sourceIds.some(id => outputIds.has(id))).toBe(false);
+      expect(row.provenance.ruleIds?.some(id => outputIds.has(id)) ?? false).toBe(false);
+    }
+  });
+
+  it('E-03 explicit root ownership and source occurrence validation are fail-closed', () => {
+    const result = interpretCareerV2(horoscope, makeDomainOptions('2024-06-01T00:00:00.000Z'));
+    const artifacts = getCareerConclusionData(result)!.internalArtifacts!;
+    const natal = artifacts.natal;
+    const hierarchy = artifacts.canonicalDashaAnalysis!.hierarchy!;
+    const activation = hierarchy.md;
+    const roots = resolveExplicitNatalRoots(hierarchy, natal, 'MD', activation);
+    expect(roots.ids.length).toBeGreaterThan(0);
+    expect(resolveExplicitNatalRoots(hierarchy, {
+      ...natal, evidence: [...natal.evidence].reverse(), structural: {
+        ...natal.structural, evidence: [...natal.structural.evidence].reverse()
+      }
+    }, 'MD', activation)).toEqual(roots);
+    expect(resolveExplicitNatalRoots(hierarchy, {
+      ...natal, structural: { ...natal.structural, evidence: [] }
+    }, 'MD', activation)).toMatchObject({ ids: [], incomplete: true });
+    expect(resolveExplicitNatalRoots(hierarchy, {
+      ...natal, structural: { ...natal.structural, evidence: [...natal.structural.evidence, ...natal.structural.evidence] }
+    }, 'MD', activation)).toMatchObject({ ids: [], incomplete: true });
+    for (const relevance of natal.relevance) {
+      const ids = resolveC5SourceOccurrences(horoscope, natal, relevance.planet, relevance);
+      expect(resolveC5SourceOccurrences(horoscope, { ...natal, relevance: [...natal.relevance, relevance] },
+        relevance.planet, relevance)).toEqual([]);
+      expect(ids.every(id => relevance.evidenceOccurrences?.some(row => row.occurrenceId === id &&
+        (row.kind === 'ASPECT' || row.kind === 'YOGA')))).toBe(true);
+    }
+    const condition = natal.condition.find(row => row.planet === activation.planet &&
+      resolveC6SourceOccurrences(natal, row.planet, row).length > 0)!;
+    expect(condition).toBeDefined();
+    const validatedC6 = resolveC6SourceOccurrences(natal, condition.planet, condition);
+    expect(validatedC6.length).toBeGreaterThan(0);
+    const canonicalMd = artifacts.canonicalDashaAnalysis!.evidence.find(row => row.level === 'MD')!;
+    expect(canonicalMd.sourceIdsByCategory?.condition).toEqual(validatedC6);
+    expect(canonicalMd.sourceIds).toEqual(expect.arrayContaining([...validatedC6]));
+    expect(resolveC6SourceOccurrences({ ...natal, condition: [...natal.condition, condition] }, condition.planet, condition)).toEqual([]);
+    expect(resolveC6SourceOccurrences(natal, condition.planet, {
+      ...condition, planetaryInfluenceTrace: undefined
+    })).toEqual([]);
+  });
+
+  it('E-03 review rejects ambiguous or semantically incorrect natal root owners', () => {
+    const result = interpretCareerV2(horoscope, makeDomainOptions('2024-06-01T00:00:00.000Z'));
+    const artifacts = getCareerConclusionData(result)!.internalArtifacts!;
+    const natal = artifacts.natal;
+    const hierarchy = artifacts.canonicalDashaAnalysis!.hierarchy!;
+    const md = hierarchy.md;
+    const assessment = hierarchy.linkageAssessments!.find(item => item.level === 'MD')!;
+    const accepted = resolveExplicitNatalRoots(hierarchy, natal, 'MD', md);
+    const owner = natal.evidence.find(row => accepted.ids.includes(row.identityKey))!;
+    const link = assessment.evidence.find(row => row.kind === 'RELATIONSHIP' &&
+      !!row.sourceOccurrenceId && (owner.sourceIds.includes(row.sourceOccurrenceId) || owner.evidenceId === row.sourceOccurrenceId))!;
+    const source = natal.structural.evidence.find(row => row.id === link.sourceOccurrenceId)!;
+    const scoped = { ...hierarchy, linkageAssessments: [{ ...assessment, evidence: [link] }] };
+    expect(resolveExplicitNatalRoots(scoped, natal, 'MD', md).ids).toEqual([owner.identityKey]);
+    const check = (changedNatal: typeof natal, changedScope = scoped) => {
+      const resolution = resolveExplicitNatalRoots(changedScope, changedNatal, 'MD', md);
+      expect(resolution.ids).toEqual([]);
+      expect(resolution.incomplete).toBe(true);
+      expect(resolution.diagnostics.length).toBeGreaterThan(0);
+    };
+    check({ ...natal, evidence: [...natal.evidence, { ...owner }] });
+    check({ ...natal, evidence: natal.evidence.map(row => row === owner ? {
+      ...row, identityKey: 'UNRELATED_SEMANTIC_OWNER'
+    } : row) });
+    check(natal, { ...scoped, linkageAssessments: [{ ...assessment, evidence: [{
+      ...link, relatedPlanet: Object.values(Planet).find(planet => planet !== link.relatedPlanet)!
+    }] }] });
+    check(natal, { ...scoped, linkageAssessments: [{ ...assessment, evidence: [{
+      ...link, relationshipHouses: [link.relationshipHouses![0] === 1 ? 2 : 1, link.relationshipHouses![1]] as const
+    }] }] });
+    check({ ...natal, structural: { ...natal.structural, evidence: natal.structural.evidence.map(row =>
+      row === source ? { ...row, direction: 'MIXED' as const } : row) } });
+    expect(resolveExplicitNatalRoots(scoped, natal, 'MD', { ...md }).diagnostics)
+      .toContain('C9_ROOT_ACTIVATION_SCOPE_MISMATCH');
+  });
 
   // 1. Core integration & legacy preservation
   it('preserves existing career conclusion and version V2', () => {
@@ -3886,18 +3988,28 @@ describe('CareerDomainInterpreterV2', () => {
       const canonicalC11 = v2.conclusionData?.canonicalCareerFinalSynthesis;
       if (!canonicalC11) throw new Error('Canonical C11 baseline result is unavailable');
       expect(canonicalC11.evidenceIds).toEqual(GOLDEN_C11_BASELINE.canonicalC11Synthesis.evidenceIds);
-      expect(canonicalC11.confidenceCoverage).toEqual(GOLDEN_C11_BASELINE.canonicalC11Synthesis.confidenceCoverage);
-      expect(canonicalC11.confidenceReasons).toEqual(GOLDEN_C11_BASELINE.canonicalC11Synthesis.confidenceReasons);
+      // E-03: removing generated rule IDs exposes incomplete producer provenance.
+      // Existing policy lowers quality HIGH -> MEDIUM; the actual confidence remains
+      // MEDIUM (expression cap). The historical fixture is retained unchanged.
+      expect(canonicalC11.confidenceCoverage).toEqual({
+        ...GOLDEN_C11_BASELINE.canonicalC11Synthesis.confidenceCoverage, quality: 'MEDIUM'
+      });
+      expect(canonicalC11.confidenceReasons).toEqual([
+        { code: 'EVIDENCE_QUALITY_MODERATE', message: 'The supplied evidence-quality assessment is MEDIUM or not independently supplied.', capApplied: 'MEDIUM' },
+        ...GOLDEN_C11_BASELINE.canonicalC11Synthesis.confidenceReasons
+      ]);
       const dashaSourceIds = new Set(
         v2.conclusionData?.internalArtifacts?.canonicalDashaAnalysis?.evidence
           .flatMap((evidence: { readonly sourceIds: readonly string[] }) => evidence.sourceIds) ?? []
       );
       const nonDashaSourceIds = (ids: readonly string[]) => ids.filter(
-        id => !/^(MD|AD|PD):/.test(id) && !dashaSourceIds.has(id)
+        id => !/^(MD|AD|PD):/.test(id) && !id.startsWith('C5:') && !dashaSourceIds.has(id)
       );
       expect(nonDashaSourceIds(canonicalC11.sourceIds)).toEqual(
         nonDashaSourceIds(GOLDEN_C11_BASELINE.canonicalC11Synthesis.sourceIds)
       );
+      expect(canonicalC11.sourceIds.some((id: string) => id.startsWith('C5:'))).toBe(false);
+      expect(canonicalC11.ruleIds.some((id: string) => /^(MD|AD|PD):/.test(id))).toBe(false);
       const nonDashaRuleIds = (ids: readonly string[]) => ids.filter(
         id => !/^(MD|AD|PD):/.test(id)
       );
