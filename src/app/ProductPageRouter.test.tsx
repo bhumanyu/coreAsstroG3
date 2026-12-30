@@ -1,6 +1,7 @@
 import React from 'react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { makeTimelineFixture } from '../test/fixtures/dashaTimelinePresentation';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { ProductPageRouter } from './ProductPageRouter';
 import { INITIAL_APP_STATE, type AppState } from './AppState';
 import type { AppPage } from './navigation/navigationTypes';
@@ -170,4 +171,10 @@ describe('ProductPageRouter lazy research pages', () => {
     renderResearchPage('transit');
     expect(await screen.findByText('Vedic Planetary Gochara (Transit Analysis)', {}, LAZY_LOAD_TIMEOUT)).toBeInTheDocument();
   });
+});
+
+it('forwards the dedicated timing view model to DashaPage', () => {
+  const state: AppState = { ...INITIAL_APP_STATE, activePage: 'dasha', birthDetails: CANONICAL_BIRTH_DETAILS, productAnalysis: { status: 'READY', analysis: createProductAnalysis() } };
+  render(<ProductPageRouter state={state} dashaTimingViewModel={makeTimelineFixture()} onNavigate={vi.fn()} onOpenBirthForm={vi.fn()} onRetry={vi.fn()} />);
+  expect(within(screen.getByRole('region', { name: 'Dasha timeline' })).getByRole('button', { name: 'Mahadasha — Jupiter' })).toBeInTheDocument();
 });

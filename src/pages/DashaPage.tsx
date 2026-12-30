@@ -8,6 +8,7 @@
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { DashaTimingProjectionState, ProductAnalysisState } from '../app/AppState';
+import type { DashaTimingViewModel } from '../product/dasha-timing';
 import type { ProductAnalysis } from '../product/analysis';
 import type { AppPage } from '../app/navigation/navigationTypes';
 import { selectDashaViewModel } from '../product/analysis/dashaViewModel';
@@ -19,6 +20,7 @@ import {
 import {
   DashaHero,
   CurrentDashaHierarchy,
+  DashaTimeline,
   CareerActivationSection,
   WealthActivationSection,
   TransitTimingSection,
@@ -36,6 +38,7 @@ export interface DashaPageProps {
   readonly selectionState?: { status: 'IDLE' | 'SUBMITTING' | 'READY' | 'ERROR'; error?: string };
   readonly dashaTimingProjectionError?: string;
   readonly dashaTimingProjectionState?: DashaTimingProjectionState;
+  readonly dashaTimingViewModel?: DashaTimingViewModel;
   readonly onRetry?: () => void;
   readonly onRetryDashaTiming?: () => Promise<void>;
   readonly onNavigate?: (page: AppPage) => void;
@@ -74,6 +77,7 @@ export const DashaPage: React.FC<DashaPageProps> = ({
   selectionState,
   dashaTimingProjectionError,
   dashaTimingProjectionState,
+  dashaTimingViewModel,
   onRetry,
   onRetryDashaTiming,
   onNavigate,
@@ -202,6 +206,13 @@ export const DashaPage: React.FC<DashaPageProps> = ({
       <CurrentDashaHierarchy
         hierarchy={viewModel.hierarchy}
         availability={viewModel.hero.availability}
+      />
+
+      <DashaTimeline
+        key={sourceAnalysisId}
+        viewModel={dashaTimingViewModel}
+        projectionStatus={dashaTimingProjectionState?.status ?? (dashaTimingProjectionError ? 'ERROR' : undefined)}
+        onRetry={onRetryDashaTiming}
       />
 
       {/* Period Selection Section */}

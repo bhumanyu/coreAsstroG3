@@ -1,6 +1,7 @@
 import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
+import { makeTimelineFixture } from '../../test/fixtures/dashaTimelinePresentation';
 import { DashaPage } from '../DashaPage';
 import { SelectedPeriodReport } from '../../components/dasha';
 import { createProductAnalysis } from '../../product/analysis/__tests__/testHelpers';
@@ -929,4 +930,23 @@ describe('DashaPage (P-UI-07)', () => {
     // Should not render when not matching IDs
     expect(screen.queryByText(/AI Explanation Error/i)).not.toBeInTheDocument();
   });
+});
+
+it('renders supplied timeline independently of selected-period analysis and preserves baseline on failure', () => {
+  const analysis = createProductAnalysis();
+  const onSelectPeriod = vi.fn().mockResolvedValue(undefined);
+  const retry = vi.fn().mockResolvedValue(undefined);
+  const props = { productAnalysisState: { status: 'READY' as const, analysis }, onSelectPeriod, onRetryDashaTiming: retry };
+  const { rerender } = render(<DashaPage {...props} dashaTimingViewModel={makeTimelineFixture()} />);
+  const timeline = screen.getByRole('region', { name: 'Dasha timeline' });
+  fireEvent.click(within(timeline).getByRole('button', { name: 'Mahadasha — Jupiter' }));
+  expect(within(timeline).getByRole('region', { name: 'Timeline period details' })).toBeInTheDocument();
+  expect(onSelectPeriod).not.toHaveBeenCalled();
+  rerender(<DashaPage {...props} />);
+  expect(screen.getByTestId('current-dasha-hierarchy')).toBeInTheDocument();
+  rerender(<DashaPage {...props} dashaTimingProjectionState={{ status: 'ERROR' }} />);
+  expect(screen.getByTestId('current-dasha-hierarchy')).toBeInTheDocument();
+  expect(screen.getByText('Career Activation')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Retry timeline projection' }));
+  expect(retry).toHaveBeenCalledOnce();
 });
