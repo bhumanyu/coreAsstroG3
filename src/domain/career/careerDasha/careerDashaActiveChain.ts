@@ -155,8 +155,17 @@ export function validateCareerActiveDashaChain(
       }
       const identity = asCanonicalDashaPeriodId(node.periodId);
       const parsed = parseDashaPeriodId(identity);
+      // periodId embeds the canonical (unclipped) period boundaries while
+      // node.start/end carry the emitted interval, which may be clipped to
+      // the timeline horizon. The emitted interval must be contained in the
+      // canonical interval; strict equality only holds for unclipped periods.
+      const canonicalStart = parsed === undefined ? undefined : timestamp(parsed.start);
+      const canonicalEnd = parsed === undefined ? undefined : timestamp(parsed.end);
+      const emittedWithinCanonical = ownInterval !== undefined &&
+        canonicalStart !== undefined && canonicalEnd !== undefined &&
+        ownInterval.start >= canonicalStart && ownInterval.end <= canonicalEnd;
       if (identityPresent && (!parsed || parsed.level !== ENGINE_LEVELS[index] ||
-          parsed.planet !== node.planet || parsed.start !== node.start || parsed.end !== node.end)) {
+          parsed.planet !== node.planet || !emittedWithinCanonical)) {
         diagnostics.push('C9_TEMPORAL_PERIOD_IDENTITY_INVALID');
       }
       if (index === 0 ? node.parentPeriodId !== undefined :

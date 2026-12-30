@@ -5454,4 +5454,56 @@ describe('CW-01D A-T02 original active chain validation', () => {
     expect(result.md.assessment.diagnostics).toContain('C9_TEMPORAL_PERIOD_MISSING');
     expect(result.md.planet).toBeUndefined();
   });
+
+  it('accepts emitted intervals clipped inside their canonical period identities', () => {
+    const report = reportFixture();
+    const current = report.current!;
+    // periodId embeds canonical (unclipped) boundaries; emitted start/end may
+    // be clipped to the timeline horizon. Clipping must not invalidate the
+    // chain as long as the emitted interval stays inside the canonical one.
+    const clippedStart = asOf;
+    const pd = { ...current.pratyantardasha, start: clippedStart };
+    const ad = { ...current.antardasha, start: clippedStart, pratyantardashas: [pd] };
+    const md = { ...current.mahadasha, start: clippedStart, antardashas: [ad] };
+    const clippedReport: Report = {
+      ...report,
+      mahadashas: [md],
+      current: { ...current, mahadasha: md, antardasha: ad, pratyantardasha: pd }
+    };
+
+    const baseline = evaluate(report);
+    const result = evaluate(clippedReport);
+
+    expect(result.md.planet).toBe(baseline.md.planet);
+    expect(result.ad.planet).toBe(baseline.ad.planet);
+    expect(result.pd.planet).toBe(baseline.pd.planet);
+    expect(result.md.periodId).toBe(current.mahadasha.periodId);
+    expect(result.ad.periodId).toBe(current.antardasha.periodId);
+    expect(result.pd.periodId).toBe(current.pratyantardasha.periodId);
+    expect(result.md.start).toBe(clippedStart);
+    expect(result.diagnosticCodes ?? []).not.toContain('C9_TEMPORAL_PERIOD_IDENTITY_INVALID');
+    expect(result.md.assessment.diagnostics).not.toContain('C9_TEMPORAL_PERIOD_IDENTITY_INVALID');
+    expect(result.ad.assessment.diagnostics).not.toContain('C9_TEMPORAL_PERIOD_IDENTITY_INVALID');
+    expect(result.pd.assessment.diagnostics).not.toContain('C9_TEMPORAL_PERIOD_IDENTITY_INVALID');
+  });
+
+  it('rejects an emitted interval that escapes its canonical period identity', () => {
+    const report = reportFixture();
+    const current = report.current!;
+    // Emitted start precedes the canonical boundary embedded in periodId.
+    const escapedStart = '2019-01-01T00:00:00.000Z';
+    const pd = { ...current.pratyantardasha, start: escapedStart };
+    const ad = { ...current.antardasha, start: escapedStart, pratyantardashas: [pd] };
+    const md = { ...current.mahadasha, start: escapedStart, antardashas: [ad] };
+    const escapedReport: Report = {
+      ...report,
+      mahadashas: [md],
+      current: { ...current, mahadasha: md, antardasha: ad, pratyantardasha: pd }
+    };
+
+    const result = evaluate(escapedReport);
+
+    expect(result.md.planet).toBeUndefined();
+    expect(result.md.assessment.diagnostics).toContain('C9_TEMPORAL_PERIOD_IDENTITY_INVALID');
+  });
 });
