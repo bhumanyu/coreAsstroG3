@@ -120,13 +120,13 @@ it('highlights only selected canonical houses in both layouts and clears on char
   fireEvent.click(screen.getByRole('button', { name: 'Outgoing' }));
   const check = (planet: Planet) => {
     const edges = projection.planetToHouseAspects.filter(edge => edge.sourcePlanet === planet);
-    expect(container.querySelector('[data-aspect-role="OUTGOING_SOURCE"]')).toHaveAttribute('data-aspect-house', String(edges[0].sourceHouse));
+    expect(container.querySelector('[data-aspect-role="SELECTED"]')).toHaveAttribute('data-aspect-house', String(edges[0].sourceHouse));
     expect([...container.querySelectorAll('[data-aspect-role="OUTGOING_TARGET"]')].map(node => Number(node.getAttribute('data-aspect-house'))).sort((a,b) => a-b)).toEqual([...new Set(edges.map(edge => edge.targetHouse))].sort((a,b) => a-b));
     expect(screen.getAllByTestId('aspect-line')).toHaveLength(edges.length);
     expect(screen.getAllByTestId('aspect-line').every(line => line.hasAttribute('marker-end'))).toBe(true);
   };
   const clear = () => {
-    expect(container.querySelector('[data-aspect-role="OUTGOING_SOURCE"], [data-aspect-role="OUTGOING_TARGET"]')).toBeNull();
+    expect(container.querySelector('[data-aspect-role="SELECTED"], [data-aspect-role="OUTGOING_TARGET"]')).toBeNull();
     expect(screen.queryAllByTestId('aspect-line')).toHaveLength(0);
   };
   fireEvent.click(screen.getByRole('button', { name: 'Select Mars aspects' }));
@@ -224,4 +224,19 @@ it('selects empty houses in both layouts, controls visibility and clears without
   expect(screen.queryAllByTestId('aspect-line')).toHaveLength(0);
   fireEvent.click(screen.getByRole('button', { name: 'Clear aspect selection' }));
   expect(screen.getByRole('button', { name: `Select house ${house} aspects` })).toHaveAttribute('aria-pressed', 'false');
+});
+
+it('preserves selected planet, visibility and relationship rows across layout changes', () => {
+  const chart = calculateHoroscope(CANONICAL_BIRTH_DETAILS, { asOf: '2026-12-30T00:00:00Z' }).charts[ChartType.D1];
+  const { container } = render(<KundaliChart chart={chart} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Select Mars aspects' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Incoming' }));
+  const rows = () => Array.from(container.querySelectorAll('tbody tr'), row => row.textContent);
+  const before = rows();
+  fireEvent.click(screen.getByRole('button', { name: 'South Indian' }));
+  expect(screen.getByRole('button', { name: 'Incoming' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('button', { name: 'Mars aspects selected' })).toHaveAttribute('aria-pressed', 'true');
+  expect(rows()).toEqual(before);
+  fireEvent.click(screen.getByRole('button', { name: 'North Indian' }));
+  expect(rows()).toEqual(before);
 });

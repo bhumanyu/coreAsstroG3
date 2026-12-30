@@ -36,9 +36,9 @@ describe('selected aspect model', () => {
   });
   it('classifies source before target and clears absent roles', () => {
     const outgoing = buildSelectedAspectModel(projection, Planet.MARS).relationships;
-    expect(resolveAspectHouseRole(1, 1, outgoing, [])).toBe('SELECTED');
-    expect(resolveAspectHouseRole(1, null, outgoing, [])).toBe('OUTGOING_SOURCE');
-    expect(resolveAspectHouseRole(4, null, outgoing, [])).toBe('OUTGOING_TARGET');
-    expect(resolveAspectHouseRole(4, null, [], [])).toBe('NONE');
+    expect(resolveAspectHouseRole(1, { kind: 'HOUSE', house: 1 }, outgoing, [])).toBe('SELECTED');
+    expect(resolveAspectHouseRole(1, { kind: 'NONE' }, outgoing, [])).toBe('OUTGOING_SOURCE');
+    expect(resolveAspectHouseRole(4, { kind: 'NONE' }, outgoing, [])).toBe('OUTGOING_TARGET');
+    expect(resolveAspectHouseRole(4, { kind: 'NONE' }, [], [])).toBe('NONE');
   });
 });

@@ -1,6 +1,7 @@
 import React from 'react';
 import type { ChartAspectHouseRelationship } from '../../types';
 import type { HouseCoordinates } from './aspectLineGeometry';
+import { uniqueVisualRelationships } from './aspectDetailsModel';
 import { AspectLinesSvg } from './AspectLinesSvg';
 
 export interface AspectInteractionLayerProps {
@@ -11,5 +12,5 @@ export interface AspectInteractionLayerProps {
 
 export const AspectInteractionLayer: React.FC<AspectInteractionLayerProps> = ({ coordinates, relationships, visible }) => {
   if (!visible || !coordinates || relationships.length === 0) return null;
-  return <AspectLinesSvg relationships={relationships} coordinates={coordinates} directional />;
+  return <AspectLinesSvg relationships={uniqueVisualRelationships(relationships)} coordinates={coordinates} directional />;
 };

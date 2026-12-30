@@ -1,11 +1,16 @@
-import type { ChartAspectHouseRelationship } from '../../types';
+import type { ChartAspectHouseRelationship, Planet } from '../../types';
 
 export type AspectHouseRole = 'SELECTED' | 'OUTGOING_SOURCE' | 'OUTGOING_TARGET' | 'INCOMING_SOURCE' | 'INCOMING_TARGET' | 'NONE';
 
+export type AspectHouseSelection =
+  | { kind: 'NONE' }
+  | { kind: 'PLANET'; planet: Planet; house: number | null }
+  | { kind: 'HOUSE'; house: number };
+
 // Visual precedence only; details retain every canonical record.
-export function resolveAspectHouseRole(houseNumber: number, selectedHouse: number | null,
+export function resolveAspectHouseRole(houseNumber: number, selection: AspectHouseSelection,
   outgoing: readonly ChartAspectHouseRelationship[], incoming: readonly ChartAspectHouseRelationship[]): AspectHouseRole {
-  if (houseNumber === selectedHouse) return 'SELECTED';
+  if (selection.kind !== 'NONE' && houseNumber === selection.house) return 'SELECTED';
   if (outgoing.some(edge => edge.sourceHouse === houseNumber)) return 'OUTGOING_SOURCE';
   if (incoming.some(edge => edge.sourceHouse === houseNumber)) return 'INCOMING_SOURCE';
   if (outgoing.some(edge => edge.targetHouse === houseNumber)) return 'OUTGOING_TARGET';

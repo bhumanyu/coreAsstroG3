@@ -13,7 +13,7 @@ import { AspectInteractionLayer } from './chartAspects/AspectInteractionLayer';
 import { buildAspectDetailsModel, resolveVisibleAspects } from './chartAspects/aspectDetailsModel';
 import { AspectVisibilityControl } from './chartAspects/AspectVisibilityControl';
 import { AspectDetailsPanel } from './chartAspects/AspectDetailsPanel';
-import { ASPECT_HOUSE_CLASSES, resolveAspectHouseRole, type AspectHouseRole } from './chartAspects/TargetHouseHighlight';
+import { ASPECT_HOUSE_CLASSES, resolveAspectHouseRole, type AspectHouseSelection, type AspectHouseRole } from './chartAspects/TargetHouseHighlight';
 
 interface KundaliChartProps {
   chart: Chart;
@@ -193,9 +193,12 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
   const { projection, interaction, selectPlanet, selectHouse, setVisibilityMode, clearSelection } = useChartAspectProjection(chart);
   const details = useMemo(() => buildAspectDetailsModel(projection, interaction), [projection, interaction.selectedPlanet, interaction.selectedHouse]);
   const visible = resolveVisibleAspects(details, interaction.visibilityMode);
-  const getRole = (house: number) => resolveAspectHouseRole(house,
-    interaction.visibilityMode === 'OFF' ? null : interaction.selectedHouse,
-    visible.outgoing, visible.incoming);
+  const selection: AspectHouseSelection = interaction.visibilityMode === 'OFF' || details.kind === 'NONE'
+    ? { kind: 'NONE' }
+    : details.kind === 'PLANET'
+      ? { kind: 'PLANET', planet: details.planet, house: details.sourceHouse }
+      : { kind: 'HOUSE', house: details.house };
+  const getRole = (house: number) => resolveAspectHouseRole(house, selection, visible.outgoing, visible.incoming);
   const ascSign = resolveChartAscendant(chart);
   const ascSignMeta = ascSign ? SIGNS_METADATA[ascSign] : undefined;
 
@@ -204,7 +207,7 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
       <div className="bg-ca-surface/90 border border-ca-border rounded-2xl p-6 text-center text-ca-text-muted shadow-xl">
         <h3 className="text-sm font-semibold text-ca-text-muted">{title || t('chart')}</h3>
         <p className="text-xs text-ca-text-muted mt-1">{subtitle || t('chartUnavailable')}</p>
-        <AspectDetailsPanel model={details} onClear={clearSelection} />
+        <AspectDetailsPanel model={details} onClear={clearSelection} hasSelection={interaction.selectedPlanet !== null || interaction.selectedHouse !== null} />
       </div>
     );
   }
