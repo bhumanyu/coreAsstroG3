@@ -428,17 +428,9 @@ export const ENUM_LABEL_KEYS = {
   } satisfies Record<NonNullable<CareerProfessionEvidence['linkage']>, string>,
   analysisDomain: {
     CAREER: 'analysisDomain.CAREER',
-    WEALTH: 'analysisDomain.WEALTH'
-  } satisfies Record<ProductSynthesisEvidenceReference['stage'], string>,
-  domainToggle: {
-    CAREER: 'analysisDomain.CAREER',
     WEALTH: 'analysisDomain.WEALTH',
     BOTH: 'analysisDomain.BOTH'
-  } satisfies Record<'CAREER' | 'WEALTH' | 'BOTH', string>,
-  selectedPeriodMatchBasis: {
-    UNAMBIGUOUS: 'selectedPeriodMatchBasis.UNAMBIGUOUS',
-    AMBIGUOUS: 'selectedPeriodMatchBasis.AMBIGUOUS'
-  } satisfies Record<NonNullable<ProductSynthesisCareerExpressionRow['matchBasis']>, string>,
+  } satisfies Record<ProductSynthesisEvidenceReference['stage'] | 'BOTH', string>,
   productQualificationStatus: {
     CANONICAL: 'productQualificationStatus.CANONICAL',
     PROVISIONAL: 'productQualificationStatus.PROVISIONAL',

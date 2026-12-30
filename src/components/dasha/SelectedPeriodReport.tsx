@@ -31,8 +31,7 @@ import {
   AI_UNRESOLVED_REASON_EVIDENCE_WARNING
 } from '../../ai/product/aiExplanationTypes';
 import i18n from '../../i18n/i18n';
-import { formatNumber } from '../../i18n/localeUtils';
-import { formatPeriodDate } from './SelectedPeriodSection';
+import { formatNumber, getLocale } from '../../i18n/localeUtils';
 import { useAstrologyNames } from '../../i18n/useAstrologyNames';
 
 export interface SelectedPeriodReportProps {
@@ -90,7 +89,17 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
       : t('selectedPeriodReport.qualificationUnavailable');
   const language: 'en' | 'hi' = i18n.language.startsWith('hi') ? 'hi' : 'en';
   const { planetName } = useAstrologyNames();
-  const formatDate = (value: string, locale: 'en' | 'hi') => formatPeriodDate(value, locale) ?? t('selectedPeriodReport.invalidDate');
+  const formatDate = (value: string, locale: 'en' | 'hi') => {
+    const date = new Date(value);
+    if (!Number.isFinite(date.getTime())) return t('selectedPeriodReport.invalidDate');
+    return date.toLocaleDateString(getLocale(locale), {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      timeZone: 'UTC',
+      numberingSystem: 'latn'
+    });
+  };
   const duration = elapsedDays(synthesis.period.interval.start, synthesis.period.interval.end);
   const selectedPeriodId = synthesis.period.selectedPeriodId;
   const canCopyPeriodId = typeof selectedPeriodId === 'string' && selectedPeriodId.length > 0;
@@ -249,7 +258,7 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
                   : 'bg-ca-surface-raised text-ca-text-muted hover:bg-ca-surface-hover border border-ca-border/60'
                   }`}
               >
-                {enumLabel(tEnum, 'domainToggle', d)}
+                {enumLabel(tEnum, 'analysisDomain', d)}
               </button>
             ))}
           </div>

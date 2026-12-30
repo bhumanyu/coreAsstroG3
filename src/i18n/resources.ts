@@ -3212,10 +3212,6 @@ export const resources = {
         WEALTH: 'Wealth',
         BOTH: 'Both'
       },
-      selectedPeriodMatchBasis: {
-        UNAMBIGUOUS: 'Unambiguous',
-        AMBIGUOUS: 'Ambiguous'
-      },
       productQualificationStatus: {
         CANONICAL: 'Canonical',
         PROVISIONAL: 'Provisional',
@@ -7374,10 +7370,6 @@ export const resources = {
         CAREER: 'करियर',
         WEALTH: 'धन',
         BOTH: 'दोनों'
-      },
-      selectedPeriodMatchBasis: {
-        UNAMBIGUOUS: 'स्पष्ट',
-        AMBIGUOUS: 'अस्पष्ट'
       },
       productQualificationStatus: {
         CANONICAL: 'मानक',
