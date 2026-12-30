@@ -459,9 +459,7 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
                           .join(', ')}
                       </div>
                     )}
-                    {synthesis.aiExplanation.supportingReasons && synthesis.aiExplanation.supportingReasons.length > 0 && (
-                      <AiExplanationSupportingReasons reasons={synthesis.aiExplanation.supportingReasons} />
-                    )}
+
                   </>
                 )}
               </div>
@@ -485,6 +483,9 @@ export const SelectedPeriodReport: React.FC<SelectedPeriodReportProps> = ({
   );
 };
 
+// This report is the sole mounted AI presentation owner on DashaPage.
+ // SelectedPeriodAiExplanation remains exported for compatibility, not mounted here.
+ // Successful evidence factors are resolved against the canonical synthesis references.
 const SelectedPeriodSummary: React.FC<{
   readonly synthesis: ProductSelectedPeriodSynthesis;
   readonly showCareer: boolean;
@@ -527,6 +528,12 @@ const SelectedPeriodSummary: React.FC<{
         <p className="text-xs text-ca-text-muted">
           {t('selectedPeriodReport.aiPreliminaryNote')}
         </p>
+      )}
+      {synthesis.aiExplanation && synthesis.aiExplanation.kind !== 'SUCCESS' && (
+        <div role="status" className="space-y-1 text-xs text-ca-text-muted">
+          <p>{t('selectedPeriodAi.unavailableDescription')}</p>
+          <AiExplanationStatusAxes explanation={synthesis.aiExplanation} deterministicAnalysisAvailable />
+        </div>
       )}
       {explanation && (
         <AiExplanationStatusAxes
