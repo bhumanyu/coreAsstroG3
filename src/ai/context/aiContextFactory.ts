@@ -941,7 +941,7 @@ function buildCareerFact(
       !('dashaEffect' in careerTimingSynthesis) &&
       !('overallEffect' in careerTimingSynthesis) &&
       !('confidence' in careerTimingSynthesis) &&
-      !careerTimingSynthesis.factors.some(factor => 'dashaEvidenceIds' in factor)) {
+      !careerTimingSynthesis.factors.some((factor: CareerTimingFactor) => 'dashaEvidenceIds' in factor)) {
     careerTimingSynthesisFact = {
       reasoningVersion: 'CW-03',
       natalPromise: careerTimingSynthesis.natalPromise,
