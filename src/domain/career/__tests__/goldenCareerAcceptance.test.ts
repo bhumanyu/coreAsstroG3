@@ -356,7 +356,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         expressionEvidenceCount: 0,
         evidenceBasis: 'CONDITION_AND_RELEVANCE',
         activationEligibility: 'DIRECT',
-        diagnostics: [],
+        diagnostics: ['C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE'],
         hasCareerPromise: true,
         planetActivates: true,
         planetChallenges: false,
@@ -404,7 +404,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         expressionEvidenceCount: 0,
         evidenceBasis: 'CONDITION_AND_RELEVANCE',
         activationEligibility: 'NONE',
-        diagnostics: [],
+        diagnostics: ['C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE'],
         hasCareerPromise: true,
         planetActivates: false,
         planetChallenges: false,
@@ -446,7 +446,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         afflictionAssessed: false,
         expressionEvidenceCount: 0,
         evidenceBasis: 'CONDITION_AND_RELEVANCE',
-        diagnostics: []
+        diagnostics: ['C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE']
       },
       {
         level: 'PD',
@@ -454,7 +454,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         afflictionAssessed: false,
         expressionEvidenceCount: 0,
         evidenceBasis: 'CONDITION_AND_RELEVANCE',
-        diagnostics: []
+        diagnostics: ['C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE']
       }
     ]);
     expect(canonicalDasha).toMatchObject({
@@ -491,8 +491,9 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
       .toBe(canonicalDasha.evidence.length);
     expect(supportingFactorIdentityKeys.size).toBe(1);
     expect(evaluatedRuleOccurrenceIds.size).toBe(5);
-    expect(canonicalSourceReferenceIds.size).toBe(9);
-    expect(jupiterMdSourceReferenceIds.size).toBe(4);
+    // Seven generated C5 fact keys were not source occurrences.
+    expect(canonicalSourceReferenceIds.size).toBe(2);
+    expect(jupiterMdSourceReferenceIds.size).toBe(1);
     expect(canonicalDasha.rootEvidenceIds).toHaveLength(4);
     expect(new Set(canonicalDasha.rootEvidenceIds).size).toBe(4);
     expect(trace.structuralPrimarySupportPassedToC9).toBe(6);
@@ -542,7 +543,9 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
             "condition": "MODERATE",
             "conditionAssessment": "FULL",
             "contextResolved": true,
-            "diagnostics": [],
+            "diagnostics": [
+              "C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE",
+            ],
             "direction": "SUPPORT",
             "effect": "ACTIVATES",
             "evidenceBasis": "CONDITION_AND_RELEVANCE",
@@ -586,7 +589,9 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
             "condition": "MODERATE",
             "conditionAssessment": "PARTIAL",
             "contextResolved": true,
-            "diagnostics": [],
+            "diagnostics": [
+              "C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE",
+            ],
             "direction": "NEUTRAL",
             "effect": "DOES_NOT_ACTIVATE",
             "evidenceBasis": "CONDITION_AND_RELEVANCE",
@@ -696,7 +701,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     const goldenResult = runGoldenScenario(scenario);
     const input = producerInputs[0];
     expect(goldenResult.canonicalC11.confidence).toBe('MEDIUM');
-    expect(goldenResult.canonicalC11.confidenceCoverage.quality).toBe('HIGH');
+    expect(goldenResult.canonicalC11.confidenceCoverage.quality).toBe('MEDIUM');
     expect(goldenResult.canonicalC11.confidenceCoverage.status).toBe('PARTIAL');
     expect(goldenResult.canonicalC11.confidenceCoverage.provenance).toBe('COMPLETE');
     expect(goldenResult.canonicalC11.confidenceCoverage.missingSupportingLayers).toEqual(['EXPRESSION']);
@@ -741,7 +746,12 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         : [])
     ]);
 
-    expect(missingProvenance).toEqual([]);
+    // C9 has no approved activation-rule producer IDs for these levels.
+    // No other producer is allowed to lose provenance.
+    expect(missingProvenance.length).toBeGreaterThan(0);
+    expect(missingProvenance.every(record => record.id.startsWith('CAREER_DASHA:'))).toBe(true);
+    expect(missingProvenance.filter(record => record.missingField === 'ruleIds').map(record => record.id))
+      .toEqual(input.dasha.evidence.map(record => record.id));
   });
   /**
    * Gate D Precedence Test
