@@ -55,7 +55,7 @@ export interface BirthContextButtonProps {
 }
 
 export const BirthContextButton: React.FC<BirthContextButtonProps> = ({ birthContext, birthDetails, onOpenBirthForm }) => {
-  const { t } = useTranslation('settings');
+  const { t: tSettings } = useTranslation('settings');
   const { t: tCommon } = useTranslation('common');
   return (
     <button
@@ -70,7 +70,7 @@ export const BirthContextButton: React.FC<BirthContextButtonProps> = ({ birthCon
       data-ayanamsa={birthDetails?.ayanamsa ?? birthContext?.ayanamsa}
       onClick={onOpenBirthForm}
       className="flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-ca-border/80 bg-ca-surface-raised/80 px-3 py-1.5 text-xs text-ca-text-muted shadow-sm transition-all hover:border-ca-primary/50 hover:bg-ca-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ca-primary light:border-ca-border light:bg-ca-surface-raised "
-      title={t('editBirthDetails')}>
+      title={tSettings('editBirthDetails')}>
       <Calendar className="w-3.5 h-3.5 text-ca-primary shrink-0" aria-hidden="true" />
       <span className="font-medium text-ca-text ">{birthContext?.name || tCommon('birthChart')}</span>
       {birthContext?.placeOfBirth && <><span className="text-ca-text-muted" aria-hidden="true">•</span><span className="text-emerald-400 flex items-center gap-1 font-medium"><MapPin className="w-3 h-3 shrink-0" aria-hidden="true" />{birthContext.placeOfBirth}</span></>}
@@ -81,13 +81,13 @@ export const BirthContextButton: React.FC<BirthContextButtonProps> = ({ birthCon
 };
 
 export const Header: React.FC<HeaderProps> = ({ birthContext: propBirthContext, onOpenBirthForm, birthDetails, leading, onNavigate }) => {
-  const { t } = useTranslation('settings');
+  const { t: tSettings } = useTranslation('settings');
   const resolvedBirthContext: BirthContext | undefined = useMemo(() => {
     if (propBirthContext) return propBirthContext;
     if (!birthDetails) return undefined;
     return buildBirthContext(birthDetails);
   }, [propBirthContext, birthDetails]);
-  const birthDetailsLabel = resolvedBirthContext ? t('editBirthDetails') : t('enterBirthDetails');
+  const birthDetailsLabel = resolvedBirthContext ? tSettings('editBirthDetails') : tSettings('enterBirthDetails');
 
   return <header className="sticky top-0 z-40 pt-[env(safe-area-inset-top)] backdrop-blur-xl bg-ca-bg/85 light:bg-ca-surface/90 border-b border-ca-primary/15 light:border-ca-border/90 shadow-sm transition-colors duration-200">
     <div className="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8">

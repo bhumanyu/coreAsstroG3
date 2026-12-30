@@ -16,6 +16,7 @@ export const CurrentDashaHierarchy: React.FC<CurrentDashaHierarchyProps> = ({
   hierarchy,
   availability = 'AVAILABLE'
 }) => {
+  const { t } = useTranslation('dasha');
   const { t: tEnum } = useTranslation('enums');
   const isAvailable = availability !== 'UNAVAILABLE';
   const availabilityLabel = enumLabel(tEnum, 'dashaAvailability', availability);
@@ -33,9 +34,9 @@ export const CurrentDashaHierarchy: React.FC<CurrentDashaHierarchyProps> = ({
             <Clock className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-ca-text">Current Dasha Hierarchy</h2>
+            <h2 className="text-base font-semibold text-ca-text">{t('sections.hierarchy.title')}</h2>
             <p className="text-xs text-ca-text-muted">
-              Planetary period sequence from primary Mahadasha ruler down to active Pratyantardasha refinement
+              {t('sections.hierarchy.description')}
             </p>
           </div>
         </div>
@@ -58,7 +59,7 @@ export const CurrentDashaHierarchy: React.FC<CurrentDashaHierarchyProps> = ({
         </div>
       ) : (
         <div className="p-6 rounded-xl bg-ca-bg/40 border border-ca-border/60 text-center text-xs text-ca-text-muted">
-          No active dasha periods available for current chart date.
+          {t('sections.hierarchy.empty')}
         </div>
       )}
 
@@ -66,7 +67,7 @@ export const CurrentDashaHierarchy: React.FC<CurrentDashaHierarchyProps> = ({
       <div className="flex items-start gap-2 text-xs text-ca-text-muted bg-ca-bg/40 p-3 rounded-xl border border-ca-border/60">
         <Info className="w-4 h-4 text-ca-primary shrink-0 mt-0.5" aria-hidden="true" />
         <p className="leading-relaxed">
-          <strong className="text-ca-text-muted">Hierarchical Distinction:</strong> Mahadasha establishes primary baseline promise, Antardasha serves as active manifestation modifier, and Pratyantardasha operates as granular operational refinement. Evidential role and direction are independent dimensions.
+          <strong className="text-ca-text-muted">{t('sections.hierarchy.distinction')}</strong> {t('sections.hierarchy.distinctionText')}
         </p>
       </div>
     </div>

@@ -39,6 +39,7 @@ export const WealthAnalysisCard: React.FC<WealthAnalysisCardProps> = ({
 }) => {
   const [isWhyOpen, setIsWhyOpen] = useState(false);
   const { t } = useTranslation('wealth');
+  const { t: tReports } = useTranslation('reports');
 
   if (!detail) {
     return null;
@@ -56,10 +57,10 @@ export const WealthAnalysisCard: React.FC<WealthAnalysisCardProps> = ({
           </div>
           <div>
             <h3 id="wealth-analysis-heading" className="text-base font-semibold text-ca-text ">
-              Wealth & Prosperity Domain (2nd & 11th Houses)
+              {tReports('lifeAnalysis.wealthCard.title')}
             </h3>
             <p className="text-xs text-ca-text-muted ">
-              Multi-dimensional analysis across accumulation, gains, fortune, and speculation
+              {tReports('lifeAnalysis.wealthCard.subtitle')}
             </p>
           </div>
         </div>
@@ -72,7 +73,7 @@ export const WealthAnalysisCard: React.FC<WealthAnalysisCardProps> = ({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/20 transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500"
             >
               <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Why this conclusion?</span>
+              <span>{tReports('lifeAnalysis.whyConclusion')}</span>
             </button>
           )}
           {summary && <DomainPromiseBadge promise={summary.strength} />}
@@ -107,7 +108,7 @@ export const WealthAnalysisCard: React.FC<WealthAnalysisCardProps> = ({
         <div className="bg-ca-bg/60 border border-ca-border/80 rounded-xl p-3 space-y-1 light:bg-ca-surface-raised light:border-ca-border">
           <span className="text-[10px] uppercase font-mono-code text-ca-text-muted flex items-center gap-1">
             <ShieldCheck className="w-3 h-3 text-amber-400" aria-hidden="true" />
-            Natal Promise
+            {tReports('lifeAnalysis.natalPromise')}
           </span>
           <p className="text-xs font-semibold text-ca-text ">
             {formatEnum(detail.natalPromise)}
@@ -117,17 +118,17 @@ export const WealthAnalysisCard: React.FC<WealthAnalysisCardProps> = ({
         <div className="bg-ca-bg/60 border border-ca-border/80 rounded-xl p-3 space-y-1 light:bg-ca-surface-raised light:border-ca-border">
           <span className="text-[10px] uppercase font-mono-code text-ca-text-muted flex items-center gap-1">
             <Compass className="w-3 h-3 text-purple-400" aria-hidden="true" />
-            D2 Hora
+            {tReports('lifeAnalysis.wealthCard.d2Hora')}
           </span>
           <span
             className={`inline-block px-2 py-0.5 rounded text-[11px] font-medium border ${getVargaBadgeClass('UNAVAILABLE')}`}
           >
             {formatEnum('UNAVAILABLE')}
           </span>
-          <p className="mt-1 text-[10px] leading-relaxed text-ca-text-muted ">D2 calculation and interpretation have not passed independent validation; D2 remains unavailable.</p>
+          <p className="mt-1 text-[10px] leading-relaxed text-ca-text-muted ">{tReports('lifeAnalysis.wealthCard.d2Unavailable')}</p>
           {detail.traceCompleteness && (
             <p className="mt-1 text-[10px] text-ca-text-muted ">
-              Trace completeness: {formatEnum(detail.traceCompleteness.status)} · {detail.traceCompleteness.diagnostics.length} diagnostic(s)
+              {tReports('lifeAnalysis.traceCompleteness', { value: formatEnum(detail.traceCompleteness.status) })} · {tReports('lifeAnalysis.diagnosticsCount', { count: detail.traceCompleteness.diagnostics.length })}
             </p>
           )}
         </div>
@@ -135,7 +136,7 @@ export const WealthAnalysisCard: React.FC<WealthAnalysisCardProps> = ({
         <div className="bg-ca-bg/60 border border-ca-border/80 rounded-xl p-3 space-y-1 light:bg-ca-surface-raised light:border-ca-border">
           <span className="text-[10px] uppercase font-mono-code text-ca-text-muted flex items-center gap-1">
             <Activity className="w-3 h-3 text-emerald-400" aria-hidden="true" />
-            Current Dasha
+            {tReports('lifeAnalysis.currentDasha')}
           </span>
           <span
             className={`inline-block px-2 py-0.5 rounded text-[11px] font-medium border ${getEffectBadgeClass(
@@ -149,7 +150,7 @@ export const WealthAnalysisCard: React.FC<WealthAnalysisCardProps> = ({
         <div className="bg-ca-bg/60 border border-ca-border/80 rounded-xl p-3 space-y-1 light:bg-ca-surface-raised light:border-ca-border">
           <span className="text-[10px] uppercase font-mono-code text-ca-text-muted flex items-center gap-1">
             <Zap className="w-3 h-3 text-amber-400" aria-hidden="true" />
-            Current Transit
+            {tReports('lifeAnalysis.currentTransit')}
           </span>
           <span
             className={`inline-block px-2 py-0.5 rounded text-[11px] font-medium border ${getEffectBadgeClass(
@@ -165,14 +166,14 @@ export const WealthAnalysisCard: React.FC<WealthAnalysisCardProps> = ({
       <div className="space-y-2 pt-2">
         <span className="text-[11px] font-mono-code text-ca-text-muted block">
           {detail.manifestationSynthesis
-            ? '4 Classical Wealth Dimensions (CW-04 Manifestation):'
-            : '4 Classical Wealth Dimensions:'}
+            ? tReports('lifeAnalysis.wealthCard.dimensionsTitleManifestation')
+            : tReports('lifeAnalysis.wealthCard.dimensionsTitle')}
         </span>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="bg-ca-bg/70 border border-ca-border/80 rounded-xl p-3 space-y-1 light:bg-ca-surface-raised light:border-ca-border">
             <div className="flex items-center gap-1.5 text-xs text-ca-text-muted font-medium mb-1">
               <Vault className="w-3.5 h-3.5 text-ca-primary" aria-hidden="true" />
-              <span>Accumulation (2H)</span>
+              <span>{tReports('lifeAnalysis.wealthCard.accumulation')}</span>
             </div>
             <span className={`text-xs font-semibold ${getWealthDimensionColor(detail.manifestationSynthesis?.dimensions.ACCUMULATION?.status ?? detail.accumulationStatus)}`}>
               {formatEnum(detail.manifestationSynthesis?.dimensions.ACCUMULATION?.status ?? detail.accumulationStatus)}
@@ -187,7 +188,7 @@ export const WealthAnalysisCard: React.FC<WealthAnalysisCardProps> = ({
           <div className="bg-ca-bg/70 border border-ca-border/80 rounded-xl p-3 space-y-1 light:bg-ca-surface-raised light:border-ca-border">
             <div className="flex items-center gap-1.5 text-xs text-ca-text-muted font-medium mb-1">
               <TrendingUp className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
-              <span>Gains (11H)</span>
+              <span>{tReports('lifeAnalysis.wealthCard.gains')}</span>
             </div>
             <span className={`text-xs font-semibold ${getWealthDimensionColor(detail.manifestationSynthesis?.dimensions.GAINS?.status ?? detail.gainsStatus)}`}>
               {formatEnum(detail.manifestationSynthesis?.dimensions.GAINS?.status ?? detail.gainsStatus)}
@@ -202,7 +203,7 @@ export const WealthAnalysisCard: React.FC<WealthAnalysisCardProps> = ({
           <div className="bg-ca-bg/70 border border-ca-border/80 rounded-xl p-3 space-y-1 light:bg-ca-surface-raised light:border-ca-border">
             <div className="flex items-center gap-1.5 text-xs text-ca-text-muted font-medium mb-1">
               <Trophy className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
-              <span>Fortune (9H)</span>
+              <span>{tReports('lifeAnalysis.wealthCard.fortune')}</span>
             </div>
             <span className={`text-xs font-semibold ${getWealthDimensionColor(detail.manifestationSynthesis?.dimensions.FORTUNE?.status ?? detail.fortuneStatus)}`}>
               {formatEnum(detail.manifestationSynthesis?.dimensions.FORTUNE?.status ?? detail.fortuneStatus)}
@@ -217,7 +218,7 @@ export const WealthAnalysisCard: React.FC<WealthAnalysisCardProps> = ({
           <div className="bg-ca-bg/70 border border-ca-border/80 rounded-xl p-3 space-y-1 light:bg-ca-surface-raised light:border-ca-border">
             <div className="flex items-center gap-1.5 text-xs text-ca-text-muted font-medium mb-1">
               <Target className="w-3.5 h-3.5 text-purple-400" aria-hidden="true" />
-              <span>Speculation (5H)</span>
+              <span>{tReports('lifeAnalysis.wealthCard.speculation')}</span>
             </div>
             <span className={`text-xs font-semibold ${getWealthDimensionColor(detail.manifestationSynthesis?.dimensions.SPECULATION?.status ?? detail.speculationStatus)}`}>
               {formatEnum(detail.manifestationSynthesis?.dimensions.SPECULATION?.status ?? detail.speculationStatus)}
@@ -232,7 +233,7 @@ export const WealthAnalysisCard: React.FC<WealthAnalysisCardProps> = ({
 
         {/* Note on independence of accumulation vs speculation */}
         <p className="text-[11px] text-ca-text-muted/80 light:text-ca-text-muted italic mt-1.5">
-          Note: High accumulation capacity (2nd House) reflects wealth retention and stability, which functions independently from speculative risk tolerance (5th House). Speculation is strictly isolated.
+          {tReports('lifeAnalysis.wealthCard.independenceNote')}
         </p>
       </div>
 
@@ -241,7 +242,7 @@ export const WealthAnalysisCard: React.FC<WealthAnalysisCardProps> = ({
         <LifeAnalysisEvidencePanel
           isOpen={isWhyOpen}
           onClose={() => setIsWhyOpen(false)}
-          title="Wealth & Prosperity Evidence"
+          title={tReports('lifeAnalysis.wealthCard.evidenceTitle')}
           domain="WEALTH"
           why={why}
         />

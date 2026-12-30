@@ -24,20 +24,20 @@ export const RelationshipMatrix: React.FC = () => {
       case Relationship.FRIEND:
         return (
           <span className="px-2 py-1 text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 rounded-md inline-flex items-center gap-1 justify-center w-full">
-            <Heart className="w-3 h-3 text-emerald-400 fill-emerald-400/30" /> Friend
+            <Heart className="w-3 h-3 text-emerald-400 fill-emerald-400/30" /> {t('relationshipFriend')}
           </span>
         );
       case Relationship.ENEMY:
         return (
           <span className="px-2 py-1 text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30 rounded-md inline-flex items-center gap-1 justify-center w-full">
-            <ShieldAlert className="w-3 h-3 text-rose-400" /> Enemy
+            <ShieldAlert className="w-3 h-3 text-rose-400" /> {t('relationshipEnemy')}
           </span>
         );
       case Relationship.NEUTRAL:
       default:
         return (
           <span className="px-2 py-1 text-xs font-medium bg-ca-surface-raised text-ca-text-muted border border-ca-border/60 rounded-md inline-flex items-center gap-1 justify-center w-full">
-            <Minus className="w-3 h-3 text-ca-text-muted" /> Neutral
+            <Minus className="w-3 h-3 text-ca-text-muted" /> {t('relationshipNeutral')}
           </span>
         );
     }

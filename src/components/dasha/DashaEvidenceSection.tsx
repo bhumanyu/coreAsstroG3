@@ -29,6 +29,7 @@ export const DashaEvidenceSection: React.FC<DashaEvidenceSectionProps> = ({
   evidence,
   onOpenReasoning
 }) => {
+  const { t } = useTranslation('dasha');
   const { t: tEnum } = useTranslation('enums');
   return (
     <div className="bg-ca-surface/70 border border-ca-border rounded-2xl p-6 space-y-4">
@@ -39,16 +40,16 @@ export const DashaEvidenceSection: React.FC<DashaEvidenceSectionProps> = ({
             <Network className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-ca-text">Evidential Reasoning Provenance</h2>
+            <h2 className="text-base font-semibold text-ca-text">{t('sections.evidence.title')}</h2>
             <p className="text-xs text-ca-text-muted">
-              Rule-based factors, planetary aspects, and classical timing citations
+              {t('sections.evidence.description')}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
           <span className="px-2.5 py-1 rounded-lg text-xs font-mono-code bg-ca-surface-raised/60 border border-ca-border/80 text-ca-text-muted">
-            {evidence.total} {evidence.total === 1 ? 'Evidence Rule' : 'Evidence Rules'}
+            {t('sections.evidence.ruleCount', { count: evidence.total })}
           </span>
 
           {onOpenReasoning && (
@@ -57,7 +58,7 @@ export const DashaEvidenceSection: React.FC<DashaEvidenceSectionProps> = ({
               onClick={onOpenReasoning}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-ca-primary hover:text-ca-primary/80 bg-ca-primary/10 hover:bg-ca-primary/20 border border-ca-primary/30 transition-colors cursor-pointer"
             >
-              <span>Explore Reasoning Graph</span>
+              <span>{t('sections.evidence.exploreGraph')}</span>
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           )}
@@ -133,7 +134,7 @@ export const DashaEvidenceSection: React.FC<DashaEvidenceSectionProps> = ({
         </div>
       ) : (
         <div className="p-6 rounded-xl bg-ca-bg/40 border border-ca-border/60 text-center text-xs text-ca-text-muted">
-          No rule-based evidence items recorded.
+          {t('sections.evidence.empty')}
         </div>
       )}
     </div>

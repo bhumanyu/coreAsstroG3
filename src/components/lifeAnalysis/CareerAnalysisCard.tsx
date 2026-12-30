@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Briefcase, ShieldCheck, Compass, Activity, Zap, HelpCircle } from 'lucide-react';
 import type {
   LifeAnalysisCareerDetailViewModel,
@@ -26,6 +27,7 @@ export const CareerAnalysisCard: React.FC<CareerAnalysisCardProps> = ({
   why
 }) => {
   const [isWhyOpen, setIsWhyOpen] = useState(false);
+  const { t } = useTranslation('reports');
 
   if (!detail) {
     return null;
@@ -43,10 +45,10 @@ export const CareerAnalysisCard: React.FC<CareerAnalysisCardProps> = ({
           </div>
           <div>
             <h3 id="career-analysis-heading" className="text-base font-semibold text-ca-text">
-              Career & Vocation Domain (D10 / 10th House)
+              {t('lifeAnalysis.careerCard.title')}
             </h3>
             <p className="text-xs text-ca-text-muted">
-              Deterministic evaluation of natal promise, Dasamsa varga, and timing
+              {t('lifeAnalysis.careerCard.subtitle')}
             </p>
           </div>
         </div>
@@ -59,7 +61,7 @@ export const CareerAnalysisCard: React.FC<CareerAnalysisCardProps> = ({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-ca-primary/10 hover:bg-ca-primary/20 text-ca-primary border border-ca-primary/20 transition-colors focus:outline-none focus:ring-2 focus:ring-ca-primary"
             >
               <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Why this conclusion?</span>
+              <span>{t('lifeAnalysis.whyConclusion')}</span>
             </button>
           )}
           {summary && <DomainPromiseBadge promise={summary.strength} />}
@@ -83,7 +85,7 @@ export const CareerAnalysisCard: React.FC<CareerAnalysisCardProps> = ({
         <div className="bg-ca-bg/60 border border-ca-border/80 rounded-xl p-3 space-y-1">
           <span className="text-[10px] uppercase font-mono-code text-ca-text-muted flex items-center gap-1">
             <ShieldCheck className="w-3 h-3 text-ca-primary" aria-hidden="true" />
-            Natal Promise
+            {t('lifeAnalysis.natalPromise')}
           </span>
           <p className="text-xs font-semibold text-ca-text">
             {formatEnum(detail.natalPromise)}
@@ -93,7 +95,7 @@ export const CareerAnalysisCard: React.FC<CareerAnalysisCardProps> = ({
         <div className="bg-ca-bg/60 border border-ca-border/80 rounded-xl p-3 space-y-1">
           <span className="text-[10px] uppercase font-mono-code text-ca-text-muted flex items-center gap-1">
             <Compass className="w-3 h-3 text-purple-400" aria-hidden="true" />
-            D10 Dasamsa
+            {t('lifeAnalysis.careerCard.d10Dasamsa')}
           </span>
           <span
             className={`inline-block px-2 py-0.5 rounded text-[11px] font-medium border ${getVargaBadgeClass(
@@ -107,7 +109,7 @@ export const CareerAnalysisCard: React.FC<CareerAnalysisCardProps> = ({
         <div className="bg-ca-bg/60 border border-ca-border/80 rounded-xl p-3 space-y-1">
           <span className="text-[10px] uppercase font-mono-code text-ca-text-muted flex items-center gap-1">
             <Activity className="w-3 h-3 text-emerald-400" aria-hidden="true" />
-            Current Dasha
+            {t('lifeAnalysis.currentDasha')}
           </span>
           <span
             className={`inline-block px-2 py-0.5 rounded text-[11px] font-medium border ${getEffectBadgeClass(
@@ -121,7 +123,7 @@ export const CareerAnalysisCard: React.FC<CareerAnalysisCardProps> = ({
         <div className="bg-ca-bg/60 border border-ca-border/80 rounded-xl p-3 space-y-1">
           <span className="text-[10px] uppercase font-mono-code text-ca-text-muted flex items-center gap-1">
             <Zap className="w-3 h-3 text-amber-400" aria-hidden="true" />
-            Current Transit
+            {t('lifeAnalysis.currentTransit')}
           </span>
           <span
             className={`inline-block px-2 py-0.5 rounded text-[11px] font-medium border ${getEffectBadgeClass(
@@ -135,27 +137,29 @@ export const CareerAnalysisCard: React.FC<CareerAnalysisCardProps> = ({
 
       {detail.confidenceCoverage && (
         <section
-          aria-label="C11 evidence confidence and coverage"
+          aria-label={t('lifeAnalysis.careerCard.evidenceAria')}
           className="rounded-xl border border-ca-border bg-ca-bg/60 p-3 space-y-2"
         >
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px]">
             <span className="font-semibold text-ca-text">
-              Evidence confidence: {formatEnum(detail.canonicalFinalSynthesis?.confidence ?? 'UNKNOWN')}
+              {t('lifeAnalysis.evidenceConfidence', { value: formatEnum(detail.canonicalFinalSynthesis?.confidence ?? 'UNKNOWN') })}
             </span>
             <span className="text-ca-text-muted">
-              Coverage: {formatEnum(detail.confidenceCoverage.status)}
+              {t('lifeAnalysis.coverage', { value: formatEnum(detail.confidenceCoverage.status) })}
             </span>
             <span className="text-ca-text-muted">
-              Evidence quality: {formatEnum(detail.confidenceCoverage.quality)}
+              {t('lifeAnalysis.evidenceQuality', { value: formatEnum(detail.confidenceCoverage.quality) })}
             </span>
           </div>
           {(detail.confidenceCoverage.missingRequiredLayers.length > 0 ||
             detail.confidenceCoverage.missingSupportingLayers.length > 0 ||
             detail.confidenceCoverage.missingOptionalLayers.length > 0) && (
             <p className="text-[10px] text-ca-text-muted">
-              Missing required: {detail.confidenceCoverage.missingRequiredLayers.join(', ') || 'none'} ·
-              Supporting: {detail.confidenceCoverage.missingSupportingLayers.join(', ') || 'none'} ·
-              Optional: {detail.confidenceCoverage.missingOptionalLayers.join(', ') || 'none'}
+              {t('lifeAnalysis.missingLayers', {
+                required: detail.confidenceCoverage.missingRequiredLayers.join(', ') || t('lifeAnalysis.none'),
+                supporting: detail.confidenceCoverage.missingSupportingLayers.join(', ') || t('lifeAnalysis.none'),
+                optional: detail.confidenceCoverage.missingOptionalLayers.join(', ') || t('lifeAnalysis.none')
+              })}
             </p>
           )}
           {detail.confidenceReasons && detail.confidenceReasons.length > 0 && (
@@ -169,8 +173,8 @@ export const CareerAnalysisCard: React.FC<CareerAnalysisCardProps> = ({
           )}
           {detail.traceCompleteness && (
             <p className="text-[10px] text-ca-text-muted">
-              Trace completeness: {formatEnum(detail.traceCompleteness.status)} ·
-              {detail.traceCompleteness.diagnostics.length} diagnostic(s)
+              {t('lifeAnalysis.traceCompleteness', { value: formatEnum(detail.traceCompleteness.status) })} ·{' '}
+              {t('lifeAnalysis.diagnosticsCount', { count: detail.traceCompleteness.diagnostics.length })}
             </p>
           )}
         </section>
@@ -179,7 +183,7 @@ export const CareerAnalysisCard: React.FC<CareerAnalysisCardProps> = ({
       {detail.manifestationSynthesis && detail.manifestationSynthesis.length > 0 ? (
         <div className="pt-2 space-y-2">
           <span className="text-[11px] font-mono-code text-ca-text-muted block">
-            Manifestation Modes (CW-04 Synthesis):
+            {t('lifeAnalysis.careerCard.manifestationModes')}
           </span>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {detail.manifestationSynthesis.map((syn) => (
@@ -209,7 +213,7 @@ export const CareerAnalysisCard: React.FC<CareerAnalysisCardProps> = ({
       ) : detail.dominantManifestations && detail.dominantManifestations.length > 0 ? (
         <div className="pt-2">
           <span className="text-[11px] font-mono-code text-ca-text-muted block mb-2">
-            Dominant Career Archetypes & Manifestations:
+            {t('lifeAnalysis.careerCard.dominantArchetypes')}
           </span>
           <div className="flex flex-wrap gap-2">
             {detail.dominantManifestations.map((mode) => (
@@ -229,7 +233,7 @@ export const CareerAnalysisCard: React.FC<CareerAnalysisCardProps> = ({
         <LifeAnalysisEvidencePanel
           isOpen={isWhyOpen}
           onClose={() => setIsWhyOpen(false)}
-          title="Career & Vocation Evidence"
+          title={t('lifeAnalysis.careerCard.evidenceTitle')}
           domain="CAREER"
           why={why}
         />

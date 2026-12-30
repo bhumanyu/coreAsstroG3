@@ -11,6 +11,7 @@ export interface WealthActivationSectionProps {
 }
 
 export const WealthActivationSection: React.FC<WealthActivationSectionProps> = ({ activation }) => {
+  const { t } = useTranslation('dasha');
   const { t: tEnum } = useTranslation('enums');
   const isAvailable = activation.status !== 'UNAVAILABLE';
   const availabilityLabel = enumLabel(tEnum, 'dashaAvailability', activation.status);
@@ -25,9 +26,9 @@ export const WealthActivationSection: React.FC<WealthActivationSectionProps> = (
             <Coins className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-ca-text">Wealth Activation</h2>
+            <h2 className="text-base font-semibold text-ca-text">{t('sections.wealthActivation.title')}</h2>
             <p className="text-xs text-ca-text-muted">
-              Financial asset activation, gains, and capital accumulation timing
+              {t('sections.wealthActivation.description')}
             </p>
           </div>
         </div>
@@ -57,7 +58,7 @@ export const WealthActivationSection: React.FC<WealthActivationSectionProps> = (
         </div>
       ) : !activation.statement ? (
         <div className="p-6 rounded-xl bg-ca-bg/40 border border-ca-border/60 text-center text-xs text-ca-text-muted">
-          Wealth dasha activation data unavailable for current chart date.
+          {t('sections.wealthActivation.unavailable')}
         </div>
       ) : null}
     </div>

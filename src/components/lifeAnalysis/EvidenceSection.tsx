@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   HelpCircle,
   ChevronDown,
@@ -28,6 +29,7 @@ export const EvidenceSection: React.FC<EvidenceSectionProps> = ({
   why,
   evidence
 }) => {
+  const { t } = useTranslation('reports');
   // Map of all resolved evidence items by ID for related evidence link resolution
   const allEvidenceMap = useMemo(() => {
     const map = new Map<string, EvidenceDetailViewModel>();
@@ -58,10 +60,10 @@ export const EvidenceSection: React.FC<EvidenceSectionProps> = ({
           <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
           <div className="text-xs space-y-0.5">
             <span className="font-semibold text-emerald-200">
-              Deterministic Evidence Fully Traceable
+              {t('lifeAnalysis.evidenceSection.integrityValidTitle')}
             </span>
             <p className="text-emerald-300/80 leading-normal">
-              All {resolved} referenced evidence items are resolved from the deterministic domain analysis.
+              {t('lifeAnalysis.evidenceSection.integrityValidMessage', { count: resolved })}
             </p>
           </div>
         </div>
@@ -74,10 +76,10 @@ export const EvidenceSection: React.FC<EvidenceSectionProps> = ({
           <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
           <div className="text-xs space-y-0.5">
             <span className="font-semibold text-amber-200">
-              Partial Astrological Evidence Basis
+              {t('lifeAnalysis.evidenceSection.integrityPartialTitle')}
             </span>
             <p className="text-amber-300/80 leading-normal">
-              {resolved} of {totalReferenced} referenced evidence items are available in the deterministic domain analysis.
+              {t('lifeAnalysis.evidenceSection.integrityPartialMessage', { resolved, total: totalReferenced })}
             </p>
           </div>
         </div>
@@ -89,10 +91,10 @@ export const EvidenceSection: React.FC<EvidenceSectionProps> = ({
         <Info className="w-4 h-4 text-ca-text-muted shrink-0" aria-hidden="true" />
         <div className="text-xs space-y-0.5">
           <span className="font-semibold text-ca-text">
-            Evidence Traceability Limited
+            {t('lifeAnalysis.evidenceSection.integrityLimitedTitle')}
           </span>
           <p className="text-ca-text-muted leading-normal">
-            Astrological evidence could not be fully reconciled with the active chart inputs.
+            {t('lifeAnalysis.evidenceSection.integrityLimitedMessage')}
           </p>
         </div>
       </div>
@@ -161,13 +163,13 @@ export const EvidenceSection: React.FC<EvidenceSectionProps> = ({
             </div>
             <div>
               <h2 id="why-conclusion-heading" className="text-sm sm:text-base font-semibold text-ca-text flex items-center gap-2">
-                <span>Why this conclusion?</span>
+                <span>{t('lifeAnalysis.whyConclusion')}</span>
                 <span className="text-xs font-mono-code text-ca-text-muted">
-                  ({totalFacts} astrological factors)
+                  {t('lifeAnalysis.factorsCount', { count: totalFacts })}
                 </span>
               </h2>
               <p className="text-xs text-ca-text-muted">
-                Explore the deterministic astrological evidence and classical rules powering this life domain synthesis
+                {t('lifeAnalysis.evidenceSection.description')}
               </p>
             </div>
           </div>
@@ -257,7 +259,7 @@ export const EvidenceSection: React.FC<EvidenceSectionProps> = ({
                     {item.statement}
                   </p>
                   <div className="pt-1 text-[10px] font-mono-code text-ca-text-muted uppercase tracking-wider">
-                    Source: {item.source}
+                    {t('lifeAnalysis.sourceLabel')} {item.source}
                   </div>
                 </article>
               ))}

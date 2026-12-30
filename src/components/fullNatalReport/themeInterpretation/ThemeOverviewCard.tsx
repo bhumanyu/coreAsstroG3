@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { EvidenceConfidence } from '../../../engine/themeInterpretation/themeInterpretationTypes';
 import { ThemeStatusBadge } from './ThemeStatusBadge';
 import { ThemeConfidenceBadge } from './ThemeConfidenceBadge';
@@ -25,6 +26,7 @@ export const ThemeOverviewCard: React.FC<ThemeOverviewCardProps> = ({
   keyConditionalFactors,
   id
 }) => {
+  const { t } = useTranslation('reports');
   const safeSupport = [...(keySupportingFactors || [])];
   const safeChallenges = [...(keyChallengingFactors || [])];
   const safeConditional = [...(keyConditionalFactors || [])];
@@ -43,7 +45,7 @@ export const ThemeOverviewCard: React.FC<ThemeOverviewCardProps> = ({
             </h3>
           </div>
           <p className="text-xs text-ca-text-muted">
-            Synthesized conclusion based on comprehensive multi-tiered astrological rules.
+            {t('fullNatal.components.themeOverview.subtitle')}
           </p>
         </div>
 
@@ -56,7 +58,7 @@ export const ThemeOverviewCard: React.FC<ThemeOverviewCardProps> = ({
       {/* Synthesis Summary */}
       <div className="bg-ca-surface/60 p-4 rounded-xl border border-ca-border/80">
         <h4 className="text-xs font-mono-code font-bold uppercase text-ca-primary mb-1.5">
-          Executive Theme Synthesis
+          {t('fullNatal.components.themeOverview.synthesisTitle')}
         </h4>
         <p className="text-sm text-ca-text leading-relaxed font-sans font-normal">
           {summary}
@@ -69,7 +71,7 @@ export const ThemeOverviewCard: React.FC<ThemeOverviewCardProps> = ({
         <div className="bg-emerald-950/20 p-3 rounded-lg border border-emerald-500/20 space-y-2">
           <div className="text-xs font-mono-code font-bold uppercase text-emerald-400 flex items-center justify-between">
             <span className="flex items-center gap-1">
-              <Award className="w-3.5 h-3.5" /> Key Supporting Factors
+              <Award className="w-3.5 h-3.5" /> {t('fullNatal.components.themeOverview.supportingTitle')}
             </span>
             <span>({safeSupport.length})</span>
           </div>
@@ -84,7 +86,7 @@ export const ThemeOverviewCard: React.FC<ThemeOverviewCardProps> = ({
             </ul>
           ) : (
             <p className="text-ca-text-muted italic text-[11px]">
-              No dominant supporting factors highlighted.
+              {t('fullNatal.components.themeOverview.supportingEmpty')}
             </p>
           )}
         </div>
@@ -93,7 +95,7 @@ export const ThemeOverviewCard: React.FC<ThemeOverviewCardProps> = ({
         <div className="bg-rose-950/20 p-3 rounded-lg border border-rose-500/20 space-y-2">
           <div className="text-xs font-mono-code font-bold uppercase text-rose-400 flex items-center justify-between">
             <span className="flex items-center gap-1">
-              <AlertTriangle className="w-3.5 h-3.5" /> Key Challenging Factors
+              <AlertTriangle className="w-3.5 h-3.5" /> {t('fullNatal.components.themeOverview.challengingTitle')}
             </span>
             <span>({safeChallenges.length})</span>
           </div>
@@ -108,7 +110,7 @@ export const ThemeOverviewCard: React.FC<ThemeOverviewCardProps> = ({
             </ul>
           ) : (
             <p className="text-ca-text-muted italic text-[11px]">
-              No major challenging factors highlighted.
+              {t('fullNatal.components.themeOverview.challengingEmpty')}
             </p>
           )}
         </div>
@@ -117,7 +119,7 @@ export const ThemeOverviewCard: React.FC<ThemeOverviewCardProps> = ({
         <div className="bg-amber-950/20 p-3 rounded-lg border border-amber-500/20 space-y-2 md:col-span-2 lg:col-span-1">
           <div className="text-xs font-mono-code font-bold uppercase text-amber-400 flex items-center justify-between">
             <span className="flex items-center gap-1">
-              <Clock className="w-3.5 h-3.5" /> Conditional & Timing
+              <Clock className="w-3.5 h-3.5" /> {t('fullNatal.components.themeOverview.conditionalTitle')}
             </span>
             <span>({safeConditional.length})</span>
           </div>
@@ -132,7 +134,7 @@ export const ThemeOverviewCard: React.FC<ThemeOverviewCardProps> = ({
             </ul>
           ) : (
             <p className="text-ca-text-muted italic text-[11px]">
-              Results operate steadily without critical dasha-gated dependencies.
+              {t('fullNatal.components.themeOverview.conditionalEmpty')}
             </p>
           )}
         </div>

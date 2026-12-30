@@ -18,6 +18,7 @@ const DIMENSION_ICONS: Record<string, React.ReactNode> = {
 
 export const WealthDimensionCard: React.FC<WealthDimensionCardProps> = ({ dimension }) => {
   const { t } = useTranslation('enums');
+  const { t: tWealth } = useTranslation('wealth');
   const formattedStatus = enumLabel(t, 'wealthDimensionStatus', dimension.status);
   const statusBadgeClass = getConclusionStatusBadgeClass(dimension.status);
   const icon = DIMENSION_ICONS[dimension.id] ?? (
@@ -55,7 +56,7 @@ export const WealthDimensionCard: React.FC<WealthDimensionCardProps> = ({ dimens
           </p>
         ) : (
           <p className="text-xs text-ca-text-muted italic font-sans pt-1">
-            Dimension analysis pending classical factor evaluation.
+            {tWealth('dimensions.pendingEvaluation')}
           </p>
         )}
       </div>

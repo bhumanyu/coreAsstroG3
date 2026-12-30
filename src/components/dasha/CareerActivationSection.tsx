@@ -11,6 +11,7 @@ export interface CareerActivationSectionProps {
 }
 
 export const CareerActivationSection: React.FC<CareerActivationSectionProps> = ({ activation }) => {
+  const { t } = useTranslation('dasha');
   const { t: tEnum } = useTranslation('enums');
   const isAvailable = activation.status !== 'UNAVAILABLE';
   const availabilityLabel = enumLabel(tEnum, 'dashaAvailability', activation.status);
@@ -25,9 +26,9 @@ export const CareerActivationSection: React.FC<CareerActivationSectionProps> = (
             <Briefcase className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-ca-text">Career Activation</h2>
+            <h2 className="text-base font-semibold text-ca-text">{t('sections.careerActivation.title')}</h2>
             <p className="text-xs text-ca-text-muted">
-              Vocational activation and timing triggers for professional trajectory
+              {t('sections.careerActivation.description')}
             </p>
           </div>
         </div>
@@ -54,7 +55,7 @@ export const CareerActivationSection: React.FC<CareerActivationSectionProps> = (
           <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
           <div>
             <span className="font-semibold block text-[11px] uppercase tracking-wider font-mono-code text-amber-200">
-              Active Structural Pressure
+              {t('sections.careerActivation.activePressure')}
             </span>
             <p className="mt-0.5 leading-relaxed">{activation.currentPressure}</p>
           </div>
@@ -70,7 +71,7 @@ export const CareerActivationSection: React.FC<CareerActivationSectionProps> = (
         </div>
       ) : !activation.statement ? (
         <div className="p-6 rounded-xl bg-ca-bg/40 border border-ca-border/60 text-center text-xs text-ca-text-muted">
-          Career dasha activation data unavailable for current chart date.
+          {t('sections.careerActivation.unavailable')}
         </div>
       ) : null}
     </div>

@@ -29,23 +29,23 @@ export const YogaSection: React.FC<YogaSectionProps> = ({ section }) => {
       {/* Summary Counts Bar */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
         <div className="bg-ca-bg/60 p-3 rounded-xl border border-ca-border">
-          <span className="text-[10px] font-mono-code uppercase text-ca-text-muted block">Detected</span>
+          <span className="text-[10px] font-mono-code uppercase text-ca-text-muted block">{t('fullNatal.components.yogas.status.detected')}</span>
           <span className="text-base font-mono-code font-bold text-ca-text">{detectedCount}</span>
         </div>
         <div className="bg-ca-bg/60 p-3 rounded-xl border border-emerald-500/30">
-          <span className="text-[10px] font-mono-code uppercase text-emerald-400">Strong</span>
+          <span className="text-[10px] font-mono-code uppercase text-emerald-400">{t('fullNatal.components.yogas.status.strong')}</span>
           <span className="text-base font-mono-code font-bold text-emerald-300">{strongCount}</span>
         </div>
         <div className="bg-ca-bg/60 p-3 rounded-xl border border-amber-500/30">
-          <span className="text-[10px] font-mono-code uppercase text-amber-400">Weakened</span>
+          <span className="text-[10px] font-mono-code uppercase text-amber-400">{t('fullNatal.components.yogas.status.weakened')}</span>
           <span className="text-base font-mono-code font-bold text-amber-300">{weakenedCount}</span>
         </div>
         <div className="bg-ca-bg/60 p-3 rounded-xl border border-rose-500/30">
-          <span className="text-[10px] font-mono-code uppercase text-rose-400">Cancelled</span>
+          <span className="text-[10px] font-mono-code uppercase text-rose-400">{t('fullNatal.components.yogas.status.cancelled')}</span>
           <span className="text-base font-mono-code font-bold text-rose-300">{cancelledCount}</span>
         </div>
         <div className="bg-ca-bg/60 p-3 rounded-xl border border-ca-border">
-          <span className="text-[10px] font-mono-code uppercase text-ca-text-muted">Neutral</span>
+          <span className="text-[10px] font-mono-code uppercase text-ca-text-muted">{t('fullNatal.components.yogas.status.neutral')}</span>
           <span className="text-base font-mono-code font-bold text-ca-text-muted">{neutralCount}</span>
         </div>
       </div>

@@ -32,42 +32,50 @@ export const WealthSubthemeGrid: React.FC<WealthSubthemeGridProps> = ({
   };
 
   const getStatusBadge = (status: 'SUPPORT' | 'CHALLENGE' | 'MIXED' | 'NEUTRAL') => {
+    const statusKey = {
+      SUPPORT: 'supportive',
+      CHALLENGE: 'challenged',
+      MIXED: 'mixed',
+      NEUTRAL: 'neutral'
+    }[status];
+    const statusLabel = t(`fullNatal.components.themeEvidence.${statusKey}`);
+    const badgeClass = 'px-2 py-0.5 rounded text-[10px] font-mono-code font-bold uppercase border';
     switch (status) {
       case 'SUPPORT':
         return (
           <span
-            aria-label={t('fullNatal.components.themeEvidence.pillarStatus', { status: 'Supportive' })}
-            className="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold uppercase bg-emerald-500/10 text-emerald-300 border border-emerald-500/30"
+            aria-label={t('fullNatal.components.themeEvidence.pillarStatus', { status: statusLabel })}
+            className={`${badgeClass} bg-emerald-500/10 text-emerald-300 border-emerald-500/30`}
           >
-            Supportive
+            {statusLabel}
           </span>
         );
       case 'CHALLENGE':
         return (
           <span
-            aria-label={t('fullNatal.components.themeEvidence.pillarStatus', { status: 'Challenged' })}
-            className="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold uppercase bg-rose-500/10 text-rose-300 border border-rose-500/30"
+            aria-label={t('fullNatal.components.themeEvidence.pillarStatus', { status: statusLabel })}
+            className={`${badgeClass} bg-rose-500/10 text-rose-300 border-rose-500/30`}
           >
-            Challenged
+            {statusLabel}
           </span>
         );
       case 'MIXED':
         return (
           <span
-            aria-label={t('fullNatal.components.themeEvidence.pillarStatus', { status: 'Mixed Support & Challenge' })}
-            className="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold uppercase bg-amber-500/10 text-amber-300 border border-amber-500/30"
+            aria-label={t('fullNatal.components.themeEvidence.pillarStatus', { status: statusLabel })}
+            className={`${badgeClass} bg-amber-500/10 text-amber-300 border-amber-500/30`}
           >
-            Mixed
+            {statusLabel}
           </span>
         );
       case 'NEUTRAL':
       default:
         return (
           <span
-            aria-label={t('fullNatal.components.themeEvidence.pillarStatus', { status: 'Neutral' })}
-            className="px-2 py-0.5 rounded text-[10px] font-mono-code bg-ca-surface-raised text-ca-text-muted border border-ca-border uppercase"
+            aria-label={t('fullNatal.components.themeEvidence.pillarStatus', { status: statusLabel })}
+            className={`${badgeClass} bg-ca-surface-raised text-ca-text-muted border-ca-border uppercase`}
           >
-            Neutral
+            {statusLabel}
           </span>
         );
     }
@@ -124,10 +132,10 @@ export const WealthSubthemeGrid: React.FC<WealthSubthemeGridProps> = ({
 
             <div className="flex items-center justify-between pt-2 border-t border-ca-border/80 text-[11px] font-mono-code text-ca-text-muted">
               <span className="text-emerald-400 flex items-center gap-1">
-                <Award className="w-3 h-3" /> {st.supportingEvidenceCount} Support
+                <Award className="w-3 h-3" /> {t('fullNatal.components.wealthSubthemes.supportCount', { count: st.supportingEvidenceCount })}
               </span>
               <span className="text-rose-400 flex items-center gap-1">
-                <AlertTriangle className="w-3 h-3" /> {st.challengingEvidenceCount} Challenge
+                <AlertTriangle className="w-3 h-3" /> {t('fullNatal.components.wealthSubthemes.challengeCount', { count: st.challengingEvidenceCount })}
               </span>
             </div>
           </div>

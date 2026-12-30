@@ -14,6 +14,7 @@ export interface DashaPeriodCardProps {
 
 export const DashaPeriodCard: React.FC<DashaPeriodCardProps> = ({ period }) => {
   const { t } = useTranslation('common');
+  const { t: tDasha } = useTranslation('dasha');
   const { t: tEnum } = useTranslation('enums');
   const levelLabel = enumLabel(tEnum, 'dashaLevel', period.level);
   const roleLabel = enumLabel(tEnum, 'productEvidenceRole', period.role);
@@ -86,7 +87,7 @@ export const DashaPeriodCard: React.FC<DashaPeriodCardProps> = ({ period }) => {
 
       {!period.available && (
         <div className="text-[10px] font-mono-code text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-1 rounded">
-          Period data partially unavailable
+          {tDasha('sections.periodCard.partialUnavailable')}
         </div>
       )}
     </div>

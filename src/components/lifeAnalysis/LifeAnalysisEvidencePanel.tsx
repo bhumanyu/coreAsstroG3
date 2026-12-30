@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   X,
   ShieldCheck,
@@ -36,6 +37,7 @@ export const LifeAnalysisEvidencePanel: React.FC<LifeAnalysisEvidencePanelProps>
   domain,
   why
 }) => {
+  const { t } = useTranslation('reports');
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const lastActiveElementRef = useRef<HTMLElement | null>(null);
 
@@ -92,10 +94,10 @@ export const LifeAnalysisEvidencePanel: React.FC<LifeAnalysisEvidencePanelProps>
           <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
           <div className="text-xs space-y-0.5">
             <span className="font-semibold text-emerald-200">
-              Deterministic Domain Evidence Fully Traceable
+              {t('lifeAnalysis.evidencePanel.integrityValidTitle')}
             </span>
             <p className="text-emerald-300/80 leading-normal">
-              All {resolved} referenced evidence items are resolved from the deterministic domain analysis.
+              {t('lifeAnalysis.evidenceSection.integrityValidMessage', { count: resolved })}
             </p>
           </div>
         </div>
@@ -108,10 +110,10 @@ export const LifeAnalysisEvidencePanel: React.FC<LifeAnalysisEvidencePanelProps>
           <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
           <div className="text-xs space-y-0.5">
             <span className="font-semibold text-amber-200">
-              Partial Astrological Evidence Basis
+              {t('lifeAnalysis.evidenceSection.integrityPartialTitle')}
             </span>
             <p className="text-amber-300/80 leading-normal">
-              {resolved} of {totalReferenced} referenced evidence items are available in the deterministic domain analysis.
+              {t('lifeAnalysis.evidenceSection.integrityPartialMessage', { resolved, total: totalReferenced })}
             </p>
           </div>
         </div>
@@ -123,10 +125,10 @@ export const LifeAnalysisEvidencePanel: React.FC<LifeAnalysisEvidencePanelProps>
         <Info className="w-4 h-4 text-ca-text-muted shrink-0" aria-hidden="true" />
         <div className="text-xs space-y-0.5">
           <span className="font-semibold text-ca-text">
-            Evidence Traceability Limited
+            {t('lifeAnalysis.evidenceSection.integrityLimitedTitle')}
           </span>
           <p className="text-ca-text-muted leading-normal">
-            Domain astrological evidence could not be fully reconciled.
+            {t('lifeAnalysis.evidencePanel.integrityLimitedMessage')}
           </p>
         </div>
       </div>
@@ -193,17 +195,17 @@ export const LifeAnalysisEvidencePanel: React.FC<LifeAnalysisEvidencePanelProps>
             <h3 id={dialogId} className="text-base sm:text-lg font-semibold text-ca-text flex items-center gap-2">
               <span>{title}</span>
               <span className="text-xs font-mono-code text-ca-text-muted px-2 py-0.5 rounded bg-ca-surface-raised">
-                {totalFacts} factors
+                {t('lifeAnalysis.factorsCountPlain', { count: totalFacts })}
               </span>
             </h3>
             <p className="text-xs text-ca-text-muted mt-0.5">
-              Deterministic astrological factors, classical rule metadata, and divisional confirmations
+              {t('lifeAnalysis.evidencePanel.description')}
             </p>
           </div>
           <button
             ref={closeButtonRef}
             type="button"
-            aria-label="Close evidence"
+            aria-label={t('lifeAnalysis.evidencePanel.closeAria')}
             onClick={onClose}
             className="p-2 rounded-xl text-ca-text-muted hover:text-ca-text hover:bg-ca-surface-raised transition-colors focus:outline-none focus:ring-2 focus:ring-ca-primary"
           >
@@ -305,7 +307,7 @@ export const LifeAnalysisEvidencePanel: React.FC<LifeAnalysisEvidencePanelProps>
             onClick={onClose}
             className="px-4 py-2 rounded-xl text-xs font-semibold bg-ca-surface-raised hover:bg-ca-surface-hover text-ca-text transition-colors focus:outline-none focus:ring-2 focus:ring-ca-primary"
           >
-            Close evidence
+            {t('lifeAnalysis.evidencePanel.closeButton')}
           </button>
         </div>
       </div>

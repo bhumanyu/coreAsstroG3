@@ -110,6 +110,8 @@ describe('DES-02C3 typed catalog admission and translation', () => {
     expect(over.bytes).toBeLessThan(12 * 1024);
     const under = buildClaimCatalog(make(exactLength - 1), { capacity: { maxBytes: 12 * 1024 } });
     expect(under.bytes).toBe(12 * 1024 - 1);
+    const overUnbounded = buildClaimCatalog(make(exactLength + 1), { capacity: { maxBytes: 100000 } });
+    expect(overUnbounded.bytes).toBe(12 * 1024 + 1);
   });
 
   it('rejects a large earlier candidate then admits a later smaller candidate within byte budget', () => {
@@ -286,6 +288,24 @@ describe('DES-02C3 typed catalog admission and translation', () => {
     expect(result.completeness).toBe('COMPLETE');
     expect(result.omissions).toEqual([]);
     expect(parsed(result.input).choices.filter(c => c.kind === 'RULE')).toHaveLength(2);
+  });
+
+  it('preserves distinct ruleIds for multiple rules sharing a finding', () => {
+    // Contract test: one finding carries a single evidence.ruleId, so it can
+    // satisfy at most one rule under the AI-02 RULE_ASSOCIATION_INVALID check.
+    // The mismatched rule is omitted as AI02_VALIDATION_FAILED, not admitted.
+    const result = buildClaimCatalog(graph({
+      findings: [assessment(), evidence('E1', 'R:A')],
+      rules: [
+        { ruleId: 'R:A', findingIds: ['finding:evidence:E1'] },
+        { ruleId: 'R:B', findingIds: ['finding:evidence:E1'] },
+      ],
+    }));
+    expect(result.completeness).toBe('PARTIAL');
+    expect(result.omissions).toEqual([
+      { kind: 'RULE', sourceId: 'R:B', reason: 'AI02_VALIDATION_FAILED' },
+    ]);
+    expect(parsed(result.input).choices.filter(c => c.kind === 'RULE')).toHaveLength(1);
   });
 
   it('records duplicate target omission without generating duplicate aliases', () => {

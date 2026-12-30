@@ -102,7 +102,7 @@ export const DashaInterpretationPanel: React.FC<DashaInterpretationPanelProps> =
 
               {item.source && (
                 <div className="text-[10px] font-mono-code text-slate-500 pt-1 border-t border-slate-800/40">
-                  Source: {item.source}
+                  {t('timing.source')}: {item.source}
                 </div>
               )}
             </div>

@@ -14,8 +14,11 @@ import { RelationshipMatrix } from '../components/RelationshipMatrix';
 import { NakshatraExplorer } from '../components/NakshatraExplorer';
 import { EngineValidator } from '../components/EngineValidator';
 import { KundaliChart } from '../components/KundaliChart';
+import { PlanetFactsTable } from '../components/PlanetFactsTable';
+import { AppSidebar } from '../app/layout/AppSidebar';
 import { OverviewPage } from '../pages/OverviewPage';
 import { WealthFinancialFactsManager } from '../components/wealth/WealthFinancialFactsManager';
+import { DignityStatus, Nakshatra, Planet, PlanetStateCondition, Sign } from '../types';
 
 describe('shared UI localization', () => {
   it('renders shell and report status copy in Hindi', async () => {
@@ -91,7 +94,9 @@ describe('shared UI localization', () => {
     expect(screen.getByPlaceholderText('नक्षत्र या देवता खोजें...')).toBeInTheDocument();
     expect(screen.getByText('उत्तर भारतीय')).toBeInTheDocument();
     expect(screen.getByText('दक्षिण भारतीय')).toBeInTheDocument();
-    expect(screen.getAllByText('Sun').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('सूर्य').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('बृहस्पति').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Surya').length).toBeGreaterThan(0);
   });
 
   it('switches representative phase-four surfaces to Hindi without resetting entered financial values', async () => {
@@ -112,5 +117,56 @@ describe('shared UI localization', () => {
     expect(screen.getByText('जीवन अवलोकन का संश्लेषण हो रहा है')).toBeInTheDocument();
     expect(screen.getByText('उपयोगकर्ता द्वारा बताए गए वित्तीय तथ्य प्रबंधित करें')).toBeInTheDocument();
     expect(screen.getByDisplayValue('1250')).toBeInTheDocument();
+  });
+
+  it('renders Hindi planet, sign and nakshatra names in PlanetFactsTable', async () => {
+    const previousLanguage = i18n.language;
+    try {
+      await i18n.changeLanguage('hi');
+      const planetFacts = {
+        [Planet.JUPITER]: {
+          position: { eclipticLongitude: 10, motion: { retrograde: false, speed: 1.2 } },
+          house: 5,
+          sign: Sign.ARIES,
+          nakshatraResult: { nakshatra: Nakshatra.ASHWINI, padaNumber: 1 },
+          dignity: { status: DignityStatus.OWN_SIGN },
+          state: { condition: PlanetStateCondition.NORMAL }
+        }
+      } as unknown as React.ComponentProps<typeof PlanetFactsTable>['planetFacts'];
+      render(<PlanetFactsTable planetFacts={planetFacts} />);
+
+      expect(screen.getByText('बृहस्पति')).toBeInTheDocument();
+      expect(screen.getByText('मेष')).toBeInTheDocument();
+      expect(screen.getByText('अश्विनी')).toBeInTheDocument();
+    } finally {
+      await i18n.changeLanguage(previousLanguage || 'en');
+    }
+  });
+
+  it('renders Hindi nakshatra and planet names in NakshatraExplorer', async () => {
+    const previousLanguage = i18n.language;
+    try {
+      await i18n.changeLanguage('hi');
+      render(<NakshatraExplorer />);
+
+      expect(screen.getAllByText('अश्विनी').length).toBeGreaterThan(0);
+      expect(screen.getAllByText(/बृहस्पति/).length).toBeGreaterThan(0);
+    } finally {
+      await i18n.changeLanguage(previousLanguage || 'en');
+    }
+  });
+
+  it('renders Hindi navigation labels in the app sidebar', async () => {
+    const previousLanguage = i18n.language;
+    try {
+      await i18n.changeLanguage('hi');
+      render(<AppSidebar activePage="home" onNavigate={() => undefined} hasBirthDetails={false} />);
+
+      expect(screen.getByText('नक्षत्र परिचय')).toBeInTheDocument();
+      expect(screen.getByText('दशा और समय')).toBeInTheDocument();
+      expect(screen.getByText('गोचर विश्लेषण')).toBeInTheDocument();
+    } finally {
+      await i18n.changeLanguage(previousLanguage || 'en');
+    }
   });
 });

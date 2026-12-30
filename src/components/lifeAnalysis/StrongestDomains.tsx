@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Sparkles } from 'lucide-react';
 import type { LifeAnalysisDomainSummaryViewModel } from '../../product/life-analysis/lifeAnalysisTypes';
 import { DomainAnalysisCard } from './DomainAnalysisCard';
@@ -10,6 +11,7 @@ interface StrongestDomainsProps {
 export const StrongestDomains: React.FC<StrongestDomainsProps> = ({
   strongestDomains
 }) => {
+  const { t } = useTranslation('reports');
   if (!strongestDomains || strongestDomains.length === 0) {
     return null;
   }
@@ -19,7 +21,7 @@ export const StrongestDomains: React.FC<StrongestDomainsProps> = ({
       <div className="flex items-center gap-2">
         <Sparkles className="w-5 h-5 text-amber-400" aria-hidden="true" />
         <h2 id="strongest-domains-heading" className="text-base sm:text-lg font-semibold text-ca-text">
-          Strongest Life Domains
+          {t('lifeAnalysis.strongestDomains')}
         </h2>
         <span className="text-xs font-mono-code text-ca-text-muted">
           ({strongestDomains.length})

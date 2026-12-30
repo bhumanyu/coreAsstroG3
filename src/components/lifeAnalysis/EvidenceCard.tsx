@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ChevronRight,
   ShieldCheck,
@@ -25,6 +26,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
   evidence,
   allEvidenceMap
 }) => {
+  const { t } = useTranslation('reports');
   // Resolve related evidence IDs strictly against the rendered set
   const validRelatedItems = evidence.relatedEvidenceIds
     .map((id) => allEvidenceMap?.get(id))
@@ -72,7 +74,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
           <div className="flex items-center gap-1.5">
             <span
               className="px-2 py-0.5 rounded font-mono-code font-semibold uppercase tracking-wider bg-ca-surface-raised/80 text-ca-text-muted border border-ca-border/80"
-              title="Astrological Life Domain"
+              title={t('lifeAnalysis.evidenceCard.domainTitle')}
             >
               {formatDomainDisplayName(evidence.domain)}
             </span>
@@ -111,7 +113,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
       <details className="group/details pt-2 border-t border-ca-border/60">
         <summary className="text-[11px] text-ca-primary hover:text-ca-primary/80 cursor-pointer select-none flex items-center gap-1 font-medium transition-colors list-none">
           <ChevronRight className="w-3.5 h-3.5 transition-transform duration-200 group-open/details:rotate-90 text-ca-primary" aria-hidden="true" />
-          <span>Why is this relevant?</span>
+          <span>{t('lifeAnalysis.whyRelevant')}</span>
         </summary>
 
         <div className="mt-2.5 pt-2 border-t border-ca-border/40 space-y-2 text-[11px] text-ca-text-muted">
@@ -119,7 +121,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
           <div className="flex items-start gap-2">
             <Compass className="w-3.5 h-3.5 text-ca-text-muted mt-0.5 shrink-0" aria-hidden="true" />
             <div>
-              <span className="text-ca-text-muted font-medium">Source: </span>
+              <span className="text-ca-text-muted font-medium">{t('lifeAnalysis.sourceLabel')} </span>
               <span className="text-ca-text">{evidence.source.label}</span>
               <span className="text-ca-text-muted text-[10px] ml-1.5 font-mono-code">
                 ({evidence.source.type})
@@ -171,7 +173,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
             <div className="flex items-start gap-2 pt-1">
               <Link2 className="w-3.5 h-3.5 text-ca-text-muted mt-0.5 shrink-0" aria-hidden="true" />
               <div className="space-y-1">
-                <span className="text-ca-text-muted font-medium">Related Factors:</span>
+                <span className="text-ca-text-muted font-medium">{t('lifeAnalysis.relatedFactors')}</span>
                 <div className="flex flex-wrap gap-1">
                   {validRelatedItems.map((rel) => (
                     <span
@@ -190,11 +192,11 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
           {/* Traceability Status */}
           <div className="flex items-center justify-between gap-2 pt-1 text-[10px] font-mono-code text-ca-text-muted border-t border-ca-border/40">
             <span className="truncate" title={evidence.id}>
-              ID: {evidence.id}
+              {t('lifeAnalysis.idLabel')} {evidence.id}
             </span>
             <div className="flex items-center gap-1 text-emerald-400 font-sans font-medium">
               <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Verified Traceable</span>
+              <span>{t('lifeAnalysis.verifiedTraceable')}</span>
             </div>
           </div>
         </div>

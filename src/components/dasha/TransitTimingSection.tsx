@@ -21,6 +21,7 @@ interface DomainTransitBlockProps {
 }
 
 const DomainTransitBlock: React.FC<DomainTransitBlockProps> = ({ label, transit, icon }) => {
+  const { t } = useTranslation('dasha');
   const { t: tEnum } = useTranslation('enums');
   const isAvailable = transit.status !== 'UNAVAILABLE';
   const availabilityLabel = enumLabel(tEnum, 'dashaAvailability', transit.status);
@@ -56,12 +57,12 @@ const DomainTransitBlock: React.FC<DomainTransitBlockProps> = ({ label, transit,
             </p>
           ) : (
             <p className="text-xs text-ca-text-muted italic">
-              Transit trigger active with neutral baseline manifestation.
+              {t('sections.transit.neutralStatement')}
             </p>
           )
         ) : (
           <p className="text-xs text-ca-text-muted italic">
-            Transit timing data currently unavailable for {label.toLowerCase()}.
+            {t('sections.transit.unavailableFor', { domain: label.toLowerCase() })}
           </p>
         )}
       </div>
@@ -70,6 +71,8 @@ const DomainTransitBlock: React.FC<DomainTransitBlockProps> = ({ label, transit,
 };
 
 export const TransitTimingSection: React.FC<TransitTimingSectionProps> = ({ transit }) => {
+  const { t } = useTranslation('dasha');
+  const { t: tEnum } = useTranslation('enums');
   return (
     <div className="bg-ca-surface/70 border border-ca-border rounded-2xl p-6 space-y-4">
       {/* Section Header */}
@@ -79,9 +82,9 @@ export const TransitTimingSection: React.FC<TransitTimingSectionProps> = ({ tran
             <Compass className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-ca-text">Transit Timing</h2>
+            <h2 className="text-base font-semibold text-ca-text">{t('sections.transit.title')}</h2>
             <p className="text-xs text-ca-text-muted">
-              Gochara transit movements evaluated strictly as trigger and timing context
+              {t('sections.transit.description')}
             </p>
           </div>
         </div>
@@ -90,12 +93,12 @@ export const TransitTimingSection: React.FC<TransitTimingSectionProps> = ({ tran
       {/* Domain Transit Blocks: Career and Wealth */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <DomainTransitBlock
-          label="Career"
+          label={enumLabel(tEnum, 'analysisDomain', 'CAREER')}
           transit={transit.career}
           icon={<Briefcase className="w-4 h-4 text-ca-primary" aria-hidden="true" />}
         />
         <DomainTransitBlock
-          label="Wealth"
+          label={enumLabel(tEnum, 'analysisDomain', 'WEALTH')}
           transit={transit.wealth}
           icon={<Coins className="w-4 h-4 text-emerald-400" aria-hidden="true" />}
         />
@@ -105,7 +108,7 @@ export const TransitTimingSection: React.FC<TransitTimingSectionProps> = ({ tran
       <div className="flex items-start gap-2 text-xs text-ca-text-muted bg-ca-bg/40 p-3.5 rounded-xl border border-ca-border/60">
         <Info className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" aria-hidden="true" />
         <p className="leading-relaxed">
-          Planetary transits provide timing or trigger context for natal potentials without generating isolated predictions.
+          {t('sections.transit.methodology')}
         </p>
       </div>
     </div>

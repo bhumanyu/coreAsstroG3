@@ -110,7 +110,7 @@ export const DashaTimingPage: React.FC<DashaTimingPageProps> = ({
               : 'bg-amber-500/10 text-amber-300 border-amber-500/30'
               }`}
           >
-            {viewModel.availability === 'AVAILABLE' ? 'Full Analysis' : 'Partial Analysis'}
+            {viewModel.availability === 'AVAILABLE' ? t('timing.fullAnalysis') : t('timing.partialAnalysis')}
           </span>
         </div>
       </header>
@@ -184,7 +184,7 @@ export const DashaTimingPage: React.FC<DashaTimingPageProps> = ({
                 type="button"
                 onClick={handleCloseEvidenceModal}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition-colors cursor-pointer"
-                aria-label="Close evidence modal"
+                aria-label={t('timing.closeEvidenceModal')}
               >
                 <X className="w-4 h-4" />
               </button>

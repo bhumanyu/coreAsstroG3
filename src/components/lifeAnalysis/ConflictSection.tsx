@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { AlertTriangle, ShieldCheck } from 'lucide-react';
 import type { LifeAnalysisConflictViewModel } from '../../product/life-analysis/lifeAnalysisTypes';
 import { formatEnum, getSeverityBadgeClass } from './lifeAnalysisUx';
@@ -8,12 +9,13 @@ interface ConflictSectionProps {
 }
 
 export const ConflictSection: React.FC<ConflictSectionProps> = ({ conflicts }) => {
+  const { t } = useTranslation('reports');
   return (
     <section aria-labelledby="conflicts-heading" className="space-y-4">
       <div className="flex items-center gap-2">
         <AlertTriangle className="w-5 h-5 text-amber-400" aria-hidden="true" />
         <h2 id="conflicts-heading" className="text-base sm:text-lg font-semibold text-ca-text">
-          Cross-Domain Conflicts & Tensions
+          {t('lifeAnalysis.conflicts.title')}
         </h2>
         <span className="text-xs font-mono-code text-ca-text-muted">
           ({conflicts.length})
@@ -24,7 +26,7 @@ export const ConflictSection: React.FC<ConflictSectionProps> = ({ conflicts }) =
         <div className="bg-ca-surface/60 border border-ca-border rounded-2xl p-5 text-center flex items-center justify-center gap-3 text-ca-text-muted">
           <ShieldCheck className="w-5 h-5 text-emerald-400" aria-hidden="true" />
           <span className="text-xs sm:text-sm font-medium text-ca-text-muted">
-            No structural cross-domain polarities or timing clashes detected.
+            {t('lifeAnalysis.conflicts.empty')}
           </span>
         </div>
       ) : (
@@ -44,7 +46,7 @@ export const ConflictSection: React.FC<ConflictSectionProps> = ({ conflicts }) =
                         conflict.severity
                       )}`}
                     >
-                      {formatEnum(conflict.severity)} Severity
+                      {formatEnum(conflict.severity)} {t('lifeAnalysis.conflicts.severity')}
                     </span>
                     <span className="text-xs font-mono-code text-ca-text-muted uppercase">
                       {formatEnum(conflict.type)}
@@ -53,7 +55,7 @@ export const ConflictSection: React.FC<ConflictSectionProps> = ({ conflicts }) =
 
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="text-[11px] font-mono-code text-ca-text-muted">
-                      Domains:
+                      {t('lifeAnalysis.conflicts.domains')}:
                     </span>
                     {conflict.domains.map((dom) => (
                       <span
@@ -72,7 +74,7 @@ export const ConflictSection: React.FC<ConflictSectionProps> = ({ conflicts }) =
 
                 <div className="text-right">
                   <span className="text-[10px] font-mono-code text-ca-text-muted">
-                    {conflict.evidenceCount} conflicting evidence factors evaluated
+                    {t('lifeAnalysis.conflicts.factorsEvaluated', { count: conflict.evidenceCount })}
                   </span>
                 </div>
               </article>

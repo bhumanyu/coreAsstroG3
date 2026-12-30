@@ -42,9 +42,7 @@ export function RemoteExecutionControls({mode,setMode,consent,setConsent,loading
         {!taskSupported&&<p role="status" className="text-xs text-amber-300">{t('ai05g.unsupported')}</p>}
         {available&&session.capabilities.terms?.pricingVersion==='OLLAMA-local-development-no-api-charge-v1'&&
           <p role="status" className="text-xs text-amber-300">
-            Local Ollama development provider. No OpenAI API calls or external token fees.
-            The displayed cost reservation is a conservative internal CoreAstro quota, not a provider charge.
-            Use synthetic test charts only.
+            {t('ai05g.devProviderNote')}
           </p>}
         {available&&session.capabilities.terms&&<p className="text-xs text-ca-text-muted">
           {t('ai05g.reservation',{model:session.capabilities.terms.model,amount:(session.capabilities.terms.reservationMicrousd/1e6).toFixed(6)})}

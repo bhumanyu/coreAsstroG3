@@ -282,7 +282,7 @@ export const ChartProfileManager: React.FC<ChartProfileManagerProps> = ({
               <input autoFocus maxLength={80} value={editLabel} onChange={event => setEditLabel(event.currentTarget.value)} className="rounded-lg border border-slate-600 bg-slate-950 px-3 py-2" />
             </label>
             <div className="flex justify-end gap-2">
-              <Button type="button" variant="outline" onClick={() => setEditingProfile(null)}>{t('cancel', { ns: 'common' })}</Button>
+              <Button type="button" variant="outline" onClick={() => setEditingProfile(null)}>{t('common:cancel')}</Button>
               <Button type="submit" disabled={!editLabel.trim()}>{t('saveName')}</Button>
             </div>
           </form>
@@ -295,7 +295,7 @@ export const ChartProfileManager: React.FC<ChartProfileManagerProps> = ({
             <h3 id="delete-profile-title" className="text-lg font-semibold">{t('deleteTitle')}</h3>
             <p className="text-sm text-slate-300">{t('deleteConfirmation', { name: deletingProfile.label })}</p>
             <div className="flex justify-end gap-2">
-              <Button type="button" variant="outline" onClick={() => setDeletingProfile(null)}>{t('cancel', { ns: 'common' })}</Button>
+              <Button type="button" variant="outline" onClick={() => setDeletingProfile(null)}>{t('common:cancel')}</Button>
               <Button type="button" variant="danger" onClick={handleConfirmDelete}>{t('deleteProfile')}</Button>
             </div>
           </div>

@@ -323,6 +323,9 @@ export const resources = {
       relationshipDescription: 'Classical Vedic friendship and enmity rules tabulated between the 7 primary planets',
       planetToward: 'Planet ↓ \\ Towards →',
       self: 'Self',
+      relationshipFriend: 'Friend',
+      relationshipEnemy: 'Enemy',
+      relationshipNeutral: 'Neutral',
       nakshatraEngine: 'Nakshatra Calculator Engine',
       calculateNakshatraPada: 'Calculate Nakshatra & Pada by Longitude',
       longitudePrompt: 'Enter any ecliptic longitude degree [0°, 360°) to test Nakshatra & Pada boundary logic',
@@ -366,6 +369,7 @@ export const resources = {
         eyebrow: 'Planetary Period Timing',
         title: 'Dasha & Planetary Timing',
         description: 'Chronological Vimshottari Dasha activation hierarchy (Mahadasha, Antardasha, Pratyantardasha) synthesized with domain activations and transit triggers.',
+        notices: '{{count}} notices',
         notices_one: '{{count}} notice',
         notices_other: '{{count}} notices',
         disclaimer: 'This is an astrological interpretation, not a guaranteed event. A favorable SPECULATION window is not evidence that risky trading will profit.',
@@ -434,7 +438,31 @@ export const resources = {
         aiPreliminaryNote: 'Preliminary deterministic assessment (local rules) — not an LLM interpretation.',
         aiEvidenceReferences: 'AI evidence references',
         triggeredRules: 'Triggered rules',
-        aiTask: 'AI task'
+        aiTask: 'AI task',
+        title: 'Selected Period Analysis',
+        periodId: 'Period ID:',
+        copyId: 'Copy ID',
+        show: 'Show:',
+        careerSynthesis: 'Career Synthesis',
+        basis: 'Basis:',
+        careerActivationUnavailable: 'Career activation unavailable',
+        domainActivationFailed: '{{domain}} domain activation failed or was not provided. This synthesis proceeds with partial domain coverage.',
+        careerQualificationUnavailable: 'Career qualification unavailable',
+        proxyDirectionNote: 'Using interim proxy direction (canonical C11 qualification not provided)',
+        noCanonicalMechanisms: 'Canonical inputs provided but no qualifying mechanisms for this chart',
+        wealthSynthesis: 'Wealth Synthesis',
+        wealthActivationUnavailable: 'Wealth activation unavailable',
+        evidenceReferences: 'Evidence References ({{count}})',
+        missingInputs: 'Missing Inputs ({{count}})',
+        provenance: 'Provenance',
+        status: 'Status:',
+        qualificationBasis: 'Qualification Basis:',
+        levels: 'Levels:',
+        qualification: 'Qualification:',
+        dataStatus: 'Data Status:',
+        linkedByRule: '{{id}} linked by {{level}} rule {{ruleId}} ({{source}}) at house {{house}}',
+        ruleWithId: 'Rule: {{id}}',
+        diagnosticExplanations: 'Diagnostic explanations'
       },
       status: {
         errorTitle: 'Dasha & Timing Computation Error',
@@ -539,6 +567,9 @@ export const resources = {
         source: 'Source',
         noMatchingEvidence: 'No detailed rule evidence items found matching the selected IDs.',
         close: 'Close',
+        fullAnalysis: 'Full Analysis',
+        partialAnalysis: 'Partial Analysis',
+        closeEvidenceModal: 'Close evidence modal',
         birthAnchorAria: 'Vimshottari Birth Dasha Anchor',
         birthAnchorTitle: 'Birth Dasha Anchor (Janma Nakshatra)',
         birthAnchorDescription: "Initial Vimshottari period determined by Moon's natal nakshatra degree",
@@ -551,6 +582,53 @@ export const resources = {
         ownedHouses: 'Owned Houses',
         functionalNature: 'Functional Nature',
         dignityState: 'Dignity / State'
+      },
+      sections: {
+        careerActivation: {
+          title: 'Career Activation',
+          description: 'Vocational activation and timing triggers for professional trajectory',
+          activePressure: 'Active Structural Pressure',
+          unavailable: 'Career dasha activation data unavailable for current chart date.'
+        },
+        wealthActivation: {
+          title: 'Wealth Activation',
+          description: 'Financial asset activation, gains, and capital accumulation timing',
+          unavailable: 'Wealth dasha activation data unavailable for current chart date.'
+        },
+        hierarchy: {
+          title: 'Current Dasha Hierarchy',
+          description: 'Planetary period sequence from primary Mahadasha ruler down to active Pratyantardasha refinement',
+          empty: 'No active dasha periods available for current chart date.',
+          distinction: 'Hierarchical Distinction:',
+          distinctionText: 'Mahadasha establishes primary baseline promise, Antardasha serves as active manifestation modifier, and Pratyantardasha operates as granular operational refinement. Evidential role and direction are independent dimensions.'
+        },
+        qualification: {
+          title: 'Qualifications & Modifiers',
+          description: 'Combustions, retrogression, debilities, and functional mitigating factors',
+          condition: 'condition(s)',
+          empty: 'No astrological qualifications or mitigating conditions identified.'
+        },
+        evidence: {
+          title: 'Evidential Reasoning Provenance',
+          description: 'Rule-based factors, planetary aspects, and classical timing citations',
+          ruleCount: '{{count}} rules',
+          exploreGraph: 'Explore Reasoning Graph',
+          empty: 'No rule-based evidence items recorded.'
+        },
+        transit: {
+          title: 'Transit Timing',
+          description: 'Gochara transit movements evaluated strictly as trigger and timing context',
+          neutralStatement: 'Transit trigger active with neutral baseline manifestation.',
+          unavailableFor: 'Transit timing data currently unavailable for {{domain}}.',
+          methodology: 'Planetary transits provide timing or trigger context for natal potentials without generating isolated predictions.'
+        },
+        domainActivation: {
+          title: 'Life Domain Timing Activations',
+          description: 'Deterministic activation of Career (10H/D10) and Wealth (2H/11H/9H/5H) across active Dasha periods'
+        },
+        periodCard: {
+          partialUnavailable: 'Period data partially unavailable'
+        }
       }
     },
     career: {
@@ -1649,6 +1727,9 @@ export const resources = {
         risk: 'Wealth risk and confidence',
         evidence: 'Wealth evidence and provenance'
       },
+      dimensions: {
+        pendingEvaluation: 'Dimension analysis pending classical factor evaluation.'
+      },
       ui: {
         hero: {
           eyebrow: 'Life Domain Analysis',
@@ -1904,6 +1985,7 @@ export const resources = {
         "hash": "Snapshot SHA-256",
         "build": "Producing build",
         "omitted": "Omitted catalog candidates",
+        "devProviderNote": "Local Ollama development provider. No OpenAI API calls or external token fees. The displayed cost reservation is a conservative internal CoreAstro quota, not a provider charge. Use synthetic test charts only.",
         "errors": {
           "FAILED": "Remote explanation unavailable. No automatic retry or local fallback was made.",
           "CANCELLED": "Request cancelled or timed out. Remote work may still settle.",
@@ -2410,6 +2492,7 @@ export const resources = {
             none: 'None',
             cast: 'Cast:',
             received: 'Received:',
+            pada: 'Pada',
             evidenceTitle: 'Evidence for {{planet}}'
           },
           yogas: {
@@ -2425,7 +2508,14 @@ export const resources = {
             evidenceTitle: 'Evidence for {{yoga}}',
             supportingFactors: 'Supporting Factors:',
             weakeningFactors: 'Weakening Factors:',
-            cancellationFactors: 'Cancellation Factors:'
+            cancellationFactors: 'Cancellation Factors:',
+            status: {
+              detected: 'Detected',
+              strong: 'Strong',
+              weakened: 'Weakened',
+              cancelled: 'Cancelled',
+              neutral: 'Neutral'
+            }
           },
           partial: {
             ascendant: 'Ascendant data is partial.',
@@ -2519,6 +2609,16 @@ export const resources = {
             houseFocus: 'House {{number}} Focus',
             supportCount: '{{count}} Support',
             challengeCount: '{{count}} Challenge'
+          },
+          themeOverview: {
+            subtitle: 'Synthesized conclusion based on comprehensive multi-tiered astrological rules.',
+            synthesisTitle: 'Executive Theme Synthesis',
+            supportingTitle: 'Key Supporting Factors',
+            supportingEmpty: 'No dominant supporting factors highlighted.',
+            challengingTitle: 'Key Challenging Factors',
+            challengingEmpty: 'No major challenging factors highlighted.',
+            conditionalTitle: 'Conditional & Timing',
+            conditionalEmpty: 'Results operate steadily without critical dasha-gated dependencies.'
           }
         }
       },
@@ -2637,7 +2737,83 @@ export const resources = {
         aiAuthoredDisclaimer: 'These are AI-written interpretations, not canonical or verified conclusions. Only the references listed below were validated.',
         synthesizedInterpretation: 'Synthesized Interpretation',
         supportingFactors: 'Supporting Synthesis Factors',
-        challengingFactors: 'Challenging Synthesis Factors'
+        challengingFactors: 'Challenging Synthesis Factors',
+        whyConclusion: 'Why this conclusion?',
+        whyRelevant: 'Why is this relevant?',
+        natalPromise: 'Natal Promise',
+        currentDasha: 'Current Dasha',
+        currentTransit: 'Current Transit',
+        sourceLabel: 'Source:',
+        statusLabel: 'Status:',
+        idLabel: 'ID:',
+        relatedFactors: 'Related Factors:',
+        verifiedTraceable: 'Verified Traceable',
+        none: 'none',
+        traceCompleteness: 'Trace completeness: {{value}}',
+        diagnosticsCount: '{{count}} diagnostic(s)',
+        factorsCount: '({{count}} astrological factors)',
+        factorsCountPlain: '{{count}} factors',
+        evidenceConfidence: 'Evidence confidence: {{value}}',
+        coverage: 'Coverage: {{value}}',
+        evidenceQuality: 'Evidence quality: {{value}}',
+        missingLayers: 'Missing required: {{required}} · Supporting: {{supporting}} · Optional: {{optional}}',
+        strongestDomains: 'Strongest Life Domains',
+        supporting: 'Supporting',
+        challenging: 'Challenging',
+        statusBadge: {
+          partial: 'Partial Analysis',
+          insufficient: 'Insufficient Data',
+          complete: 'Analysis Complete'
+        },
+        conflicts: {
+          title: 'Cross-Domain Conflicts & Tensions',
+          empty: 'No structural cross-domain polarities or timing clashes detected.',
+          severity: 'Severity',
+          domains: 'Domains:',
+          factorsEvaluated: '{{count}} conflicting evidence factors evaluated'
+        },
+        evidenceCard: {
+          domainTitle: 'Astrological Life Domain'
+        },
+        evidenceSection: {
+          integrityValidTitle: 'Deterministic Evidence Fully Traceable',
+          integrityValidMessage: 'All {{count}} referenced evidence items are resolved from the deterministic domain analysis.',
+          integrityPartialTitle: 'Partial Astrological Evidence Basis',
+          integrityPartialMessage: '{{resolved}} of {{total}} referenced evidence items are available in the deterministic domain analysis.',
+          integrityLimitedTitle: 'Evidence Traceability Limited',
+          integrityLimitedMessage: 'Astrological evidence could not be fully reconciled with the active chart inputs.',
+          description: 'Explore the deterministic astrological evidence and classical rules powering this life domain synthesis'
+        },
+        evidencePanel: {
+          integrityValidTitle: 'Deterministic Domain Evidence Fully Traceable',
+          integrityLimitedMessage: 'Domain astrological evidence could not be fully reconciled.',
+          description: 'Deterministic astrological factors, classical rule metadata, and divisional confirmations',
+          closeAria: 'Close evidence',
+          closeButton: 'Close evidence'
+        },
+        careerCard: {
+          title: 'Career & Vocation Domain (D10 / 10th House)',
+          subtitle: 'Deterministic evaluation of natal promise, Dasamsa varga, and timing',
+          d10Dasamsa: 'D10 Dasamsa',
+          evidenceAria: 'C11 evidence confidence and coverage',
+          manifestationModes: 'Manifestation Modes (CW-04 Synthesis):',
+          dominantArchetypes: 'Dominant Career Archetypes & Manifestations:',
+          evidenceTitle: 'Career & Vocation Evidence'
+        },
+        wealthCard: {
+          title: 'Wealth & Prosperity Domain (2nd & 11th Houses)',
+          subtitle: 'Multi-dimensional analysis across accumulation, gains, fortune, and speculation',
+          d2Hora: 'D2 Hora',
+          d2Unavailable: 'D2 calculation and interpretation have not passed independent validation; D2 remains unavailable.',
+          dimensionsTitle: '4 Classical Wealth Dimensions:',
+          dimensionsTitleManifestation: '4 Classical Wealth Dimensions (CW-04 Manifestation):',
+          accumulation: 'Accumulation (2H)',
+          gains: 'Gains (11H)',
+          fortune: 'Fortune (9H)',
+          speculation: 'Speculation (5H)',
+          independenceNote: 'Note: High accumulation capacity (2nd House) reflects wealth retention and stability, which functions independently from speculative risk tolerance (5th House). Speculation is strictly isolated.',
+          evidenceTitle: 'Wealth & Prosperity Evidence'
+        }
       },
       evidenceConfidence: {
         title: 'Evidence, confidence & limitations',
@@ -2733,6 +2909,7 @@ export const resources = {
       actualNakshatra: 'Actual Nakshatra',
       expectedPada: 'Expected Pada',
       actualPada: 'Actual Pada',
+      longitude: 'Longitude',
       status: 'Status',
       expected: 'Expected:',
       signExpectedActual: 'Sign: {{actualSign}} (Expected: {{expectedSign}}) • From Moon: H{{actualFromMoon}} (Exp: H{{expectedFromMoon}}) • From Lagna: H{{actualFromAsc}} (Exp: H{{expectedFromAsc}})'
@@ -4258,6 +4435,9 @@ export const resources = {
       relationshipDescription: 'सात मुख्य ग्रहों के बीच शास्त्रीय वैदिक मैत्री और शत्रुता के नियम',
       planetToward: 'ग्रह ↓ \\ किस ओर →',
       self: 'स्वयं',
+      relationshipFriend: 'मित्र',
+      relationshipEnemy: 'शत्रु',
+      relationshipNeutral: 'तटस्थ',
       nakshatraEngine: 'नक्षत्र गणना इंजन',
       calculateNakshatraPada: 'देशांतर से नक्षत्र और चरण की गणना करें',
       longitudePrompt: 'नक्षत्र और चरण की सीमा जाँचने के लिए क्रांतिवृत्त का कोई भी देशांतर [0°, 360°) दर्ज करें',
@@ -4301,6 +4481,7 @@ export const resources = {
         eyebrow: 'ग्रह अवधि का समय',
         title: 'दशा और ग्रह समय',
         description: 'विंशोत्तरी दशा का कालानुक्रमिक सक्रियता क्रम (महादशा, अंतर्दशा, प्रत्यंतरदशा), क्षेत्रीय सक्रियताओं और गोचर संकेतों के साथ।',
+        notices: '{{count}} सूचनाएँ',
         notices_one: '{{count}} सूचना',
         notices_other: '{{count}} सूचनाएँ',
         disclaimer: 'यह ज्योतिषीय व्याख्या है, किसी घटना की गारंटी नहीं। अनुकूल सट्टा अवधि इस बात का प्रमाण नहीं कि जोखिमपूर्ण ट्रेडिंग से लाभ होगा।',
@@ -4369,7 +4550,31 @@ export const resources = {
         aiPreliminaryNote: 'प्रारंभिक नियतात्मक मूल्यांकन (स्थानीय नियम) — LLM व्याख्या नहीं।',
         aiEvidenceReferences: 'AI साक्ष्य संदर्भ',
         triggeredRules: 'सक्रिय नियम',
-        aiTask: 'AI कार्य'
+        aiTask: 'AI कार्य',
+        title: 'चयनित अवधि विश्लेषण',
+        periodId: 'अवधि ID:',
+        copyId: 'ID कॉपी करें',
+        show: 'दिखाएँ:',
+        careerSynthesis: 'करियर संश्लेषण',
+        basis: 'आधार:',
+        careerActivationUnavailable: 'करियर सक्रियण अनुपलब्ध',
+        domainActivationFailed: '{{domain}} डोमेन सक्रियण विफल रहा या प्रदान नहीं किया गया। यह संश्लेषण आंशिक डोमेन कवरेज के साथ आगे बढ़ता है।',
+        careerQualificationUnavailable: 'करियर योग्यता अनुपलब्ध',
+        proxyDirectionNote: 'अंतरिम प्रॉक्सी दिशा का उपयोग (प्रामाणिक C11 योग्यता प्रदान नहीं की गई)',
+        noCanonicalMechanisms: 'प्रामाणिक इनपुट दिए गए लेकिन इस कुंडली के लिए कोई योग्य तंत्र नहीं मिला',
+        wealthSynthesis: 'धन संश्लेषण',
+        wealthActivationUnavailable: 'धन सक्रियण अनुपलब्ध',
+        evidenceReferences: 'साक्ष्य संदर्भ ({{count}})',
+        missingInputs: 'अनुपलब्ध इनपुट ({{count}})',
+        provenance: 'उत्पत्ति',
+        status: 'स्थिति:',
+        qualificationBasis: 'योग्यता आधार:',
+        levels: 'स्तर:',
+        qualification: 'योग्यता:',
+        dataStatus: 'डेटा स्थिति:',
+        linkedByRule: '{{id}}, {{level}} नियम {{ruleId}} द्वारा लिंक किया गया ({source}) — भाव {{house}} पर',
+        ruleWithId: 'नियम: {{id}}',
+        diagnosticExplanations: 'निदान व्याख्याएँ'
       },
       status: {
         errorTitle: 'दशा और समय गणना में त्रुटि',
@@ -4474,6 +4679,9 @@ export const resources = {
         source: 'स्रोत',
         noMatchingEvidence: 'चुनी गई IDs से मेल खाने वाले कोई विस्तृत नियम-साक्ष्य नहीं मिले।',
         close: 'बंद करें',
+        fullAnalysis: 'पूर्ण विश्लेषण',
+        partialAnalysis: 'आंशिक विश्लेषण',
+        closeEvidenceModal: 'साक्ष्य मोडल बंद करें',
         birthAnchorAria: 'विंशोत्तरी जन्म दशा आधार',
         birthAnchorTitle: 'जन्म दशा आधार (जन्म नक्षत्र)',
         birthAnchorDescription: 'चंद्रमा के जन्म नक्षत्र अंश से निर्धारित प्रारंभिक विंशोत्तरी अवधि',
@@ -4486,6 +4694,53 @@ export const resources = {
         ownedHouses: 'स्वामित्व वाले भाव',
         functionalNature: 'कार्यात्मक प्रकृति',
         dignityState: 'ग्रह स्थिति / अवस्था'
+      },
+      sections: {
+        careerActivation: {
+          title: 'करियर सक्रियण',
+          description: 'पेशेवर प्रगति के लिए व्यावसायिक सक्रियण और समय ट्रिगर',
+          activePressure: 'सक्रिय संरचनात्मक दबाव',
+          unavailable: 'वर्तमान कुंडली तिथि के लिए करियर दशा सक्रियण डेटा अनुपलब्ध है।'
+        },
+        wealthActivation: {
+          title: 'धन सक्रियण',
+          description: 'वित्तीय परिसंपत्ति सक्रियण, लाभ और पूंजी संचय का समय',
+          unavailable: 'वर्तमान कुंडली तिथि के लिए धन दशा सक्रियण डेटा अनुपलब्ध है।'
+        },
+        hierarchy: {
+          title: 'वर्तमान दशा पदानुक्रम',
+          description: 'प्राथमिक महादशा शासक से सक्रिय प्रत्यक्षा उप-अवधि परिष्करण तक की कालानुक्रमिक ग्रह अवधि शृंखला',
+          empty: 'वर्तमान कुंडली तिथि के लिए कोई सक्रिय दशा अवधि उपलब्ध नहीं है।',
+          distinction: 'पदानुक्रमिक अंतर:',
+          distinctionText: 'महादशा प्राथमिक आधारभूत संभावना स्थापित करती है, अंतर्दशा सक्रिय अभिव्यक्ति संशोधक के रूप में कार्य करती है, और प्रत्यक्षा सूक्ष्म परिचालन परिष्करण करती है। साक्ष्य भूमिका और दिशा स्वतंत्र आयाम हैं।'
+        },
+        qualification: {
+          title: 'योग्यताएँ और संशोधक',
+          description: 'दहन, वक्री 상태, नीच और कार्यात्मक न्यूनीकरण कारक',
+          condition: 'शर्तें',
+          empty: 'कोई ज्योतिषीय योग्यता या न्यूनीकरण स्थिति नहीं मिली।'
+        },
+        evidence: {
+          title: 'साक्ष्य तर्क उत्पत्ति',
+          description: 'नियम-आधारित कारक, ग्रह दृष्टियाँ और शास्त्रीय समय उद्धरण',
+          ruleCount: '{{count}} नियम',
+          exploreGraph: 'तर्क ग्राफ़ देखें',
+          empty: 'कोई नियम-आधारित साक्ष्य आइटम दर्ज नहीं है।'
+        },
+        transit: {
+          title: 'गोचर समय',
+          description: 'गोचर गतियों का मूल्यांकन केवल ट्रिगर और समय संदर्भ के रूप में',
+          neutralStatement: 'तटस्थ आधार अभिव्यक्ति के साथ गोचर ट्रिगर सक्रिय।',
+          unavailableFor: '{{domain}} के लिए गोचर समय डेटा वर्तमान में अनुपलब्ध है।',
+          methodology: 'ग्रह गोचर जन्मजात संभावनाओं के लिए समय या ट्रिगर संदर्भ प्रदान करते हैं, बिना अलग-थलग भविष्यवाणियाँ बनाए।'
+        },
+        domainActivation: {
+          title: 'जीवन क्षेत्र समय सक्रियण',
+          description: 'सक्रिय दशा अवधियों में करियर (10H/D10) और धन (2H/11H/9H/5H) का नियतात्मक सक्रियण'
+        },
+        periodCard: {
+          partialUnavailable: 'अवधि डेटा आंशिक रूप से अनुपलब्ध'
+        }
       }
     },
     career: {
@@ -5583,6 +5838,9 @@ export const resources = {
         risk: 'धन जोखिम और विश्वास',
         evidence: 'धन साक्ष्य और स्रोत'
       },
+      dimensions: {
+        pendingEvaluation: 'आयाम विश्लेषण शास्त्रीय कारक मूल्यांकन की प्रतीक्षा में है।'
+      },
       ui: {
         hero: {
           eyebrow: 'जीवन क्षेत्र विश्लेषण',
@@ -5838,6 +6096,7 @@ export const resources = {
         "hash": "स्नैपशॉट SHA-256",
         "build": "उत्पादक बिल्ड",
         "omitted": "छोड़े गए कैटलॉग विकल्प",
+        "devProviderNote": "स्थानीय Ollama विकास प्रदाता। कोई OpenAI API कॉल या बाहरी टोकन शुल्क नहीं। प्रदर्शित लागत आरक्षण एक रूढ़िवादी आंतरिक CoreAstro कोटा है, प्रदाता शुल्क नहीं। केवल सिंथेटिक परीक्षण कुंडली का उपयोग करें।",
         "errors": {
           "FAILED": "रिमोट व्याख्या उपलब्ध नहीं है। स्वतः पुनः प्रयास या स्थानीय विकल्प नहीं किया गया।",
           "CANCELLED": "अनुरोध रद्द हुआ या समय समाप्त हुआ। रिमोट कार्य का निपटान बाद में हो सकता है।",
@@ -6344,6 +6603,7 @@ export const resources = {
             none: 'कोई नहीं',
             cast: 'डाली गईं:',
             received: 'प्राप्त:',
+            pada: 'चरण',
             evidenceTitle: '{{planet}} के साक्ष्य'
           },
           yogas: {
@@ -6359,7 +6619,14 @@ export const resources = {
             evidenceTitle: '{{yoga}} के साक्ष्य',
             supportingFactors: 'सहायक कारक:',
             weakeningFactors: 'कमज़ोर करने वाले कारक:',
-            cancellationFactors: 'निरस्तीकरण कारक:'
+            cancellationFactors: 'निरस्तीकरण कारक:',
+            status: {
+              detected: 'मिला',
+              strong: 'मजबूत',
+              weakened: 'कमज़ोर',
+              cancelled: 'निरस्त',
+              neutral: 'तटस्थ'
+            }
           },
           partial: {
             ascendant: 'लग्न का डेटा आंशिक है।',
@@ -6453,6 +6720,16 @@ export const resources = {
             houseFocus: 'भाव {{number}} केंद्रित',
             supportCount: '{{count}} सहायक',
             challengeCount: '{{count}} चुनौतीपूर्ण'
+          },
+          themeOverview: {
+            subtitle: 'व्यापक बहु-स्तरीय ज्योतिषीय नियमों पर आधारित संश्लेषित निष्कर्ष।',
+            synthesisTitle: 'कार्यकारी विषय संश्लेषण',
+            supportingTitle: 'प्रमुख सहायक कारक',
+            supportingEmpty: 'कोई प्रमुख सहायक कारक नहीं दिखाया गया।',
+            challengingTitle: 'प्रमुख चुनौतीपूर्ण कारक',
+            challengingEmpty: 'कोई बड़ा चुनौतीपूर्ण कारक नहीं दिखाया गया।',
+            conditionalTitle: 'सशर्त और समय',
+            conditionalEmpty: 'परिणाम बिना महत्वपूर्ण दशा-निर्भर शर्तों के स्थिर रूप से चलते हैं।'
           }
         }
       },
@@ -6571,7 +6848,83 @@ export const resources = {
         aiAuthoredDisclaimer: 'ये AI द्वारा लिखी गई व्याख्याएँ हैं, प्रामाणिक या सत्यापित निष्कर्ष नहीं। नीचे केवल सत्यापित संदर्भ दिखाए गए हैं।',
         synthesizedInterpretation: 'संश्लेषित व्याख्या',
         supportingFactors: 'संश्लेषण के सहायक कारक',
-        challengingFactors: 'संश्लेषण के चुनौतीपूर्ण कारक'
+        challengingFactors: 'संश्लेषण के चुनौतीपूर्ण कारक',
+        whyConclusion: 'यह निष्कर्ष क्यों?',
+        whyRelevant: 'यह क्यों प्रासंगिक है?',
+        natalPromise: 'जन्म-कुंडली संकेत',
+        currentDasha: 'वर्तमान दशा',
+        currentTransit: 'वर्तमान गोचर',
+        sourceLabel: 'स्रोत:',
+        statusLabel: 'स्थिति:',
+        idLabel: 'ID:',
+        relatedFactors: 'संबंधित कारक:',
+        verifiedTraceable: 'सत्यापित ट्रेस करने योग्य',
+        none: 'कोई नहीं',
+        traceCompleteness: 'ट्रेस पूर्णता: {{value}}',
+        diagnosticsCount: '{{count}} निदान',
+        factorsCount: '({{count}} ज्योतिषीय कारक)',
+        factorsCountPlain: '{{count}} कारक',
+        evidenceConfidence: 'साक्ष्य विश्वास: {{value}}',
+        coverage: 'कवरेज: {{value}}',
+        evidenceQuality: 'साक्ष्य गुणवत्ता: {{value}}',
+        missingLayers: 'अनुपलब्ध आवश्यक: {{required}} · सहायक: {{supporting}} · वैकल्पिक: {{optional}}',
+        strongestDomains: 'सबसे मजबूत जीवन क्षेत्र',
+        supporting: 'सहायक',
+        challenging: 'चुनौतीपूर्ण',
+        statusBadge: {
+          partial: 'आंशिक विश्लेषण',
+          insufficient: 'अपर्याप्त डेटा',
+          complete: 'विश्लेषण पूर्ण'
+        },
+        conflicts: {
+          title: 'क्रॉस-डोमेन संघर्ष और तनाव',
+          empty: 'कोई संरचनात्मक क्रॉस-डोमेन ध्रुवीयता या समय टकराव नहीं मिला।',
+          severity: 'गंभीरता',
+          domains: 'क्षेत्र:',
+          factorsEvaluated: '{{count}} विरोधी साक्ष्य कारकों का मूल्यांकन किया गया'
+        },
+        evidenceCard: {
+          domainTitle: 'ज्योतिषीय जीवन क्षेत्र'
+        },
+        evidenceSection: {
+          integrityValidTitle: 'नियतात्मक साक्ष्य पूरी तरह ट्रेस करने योग्य',
+          integrityValidMessage: 'सभी {{count}} संदर्भित साक्ष्य आइटम नियतात्मक डोमेन विश्लेषण से हल हो गए हैं।',
+          integrityPartialTitle: 'आंशिक ज्योतिषीय साक्ष्य आधार',
+          integrityPartialMessage: 'संदर्भित {{total}} में से {{resolved}} साक्ष्य आइटम नियतात्मक डोमेन विश्लेषण में उपलब्ध हैं।',
+          integrityLimitedTitle: 'साक्ष्य ट्रेसिंग सीमित',
+          integrityLimitedMessage: 'ज्योतिषीय साक्ष्य को सक्रिय कुंडली इनपुट के साथ पूरी तरह मेल नहीं कराया जा सका।',
+          description: 'इस जीवन डोमेन संश्लेषण को चलाने वाले नियतात्मक ज्योतिषीय साक्ष्य और शास्त्रीय नियम देखें'
+        },
+        evidencePanel: {
+          integrityValidTitle: 'नियतात्मक डोमेन साक्ष्य पूरी तरह ट्रेस करने योग्य',
+          integrityLimitedMessage: 'डोमेन ज्योतिषीय साक्ष्य को पूरी तरह मेल नहीं कराया जा सका।',
+          description: 'नियतात्मक ज्योतिषीय कारक, शास्त्रीय नियम मेटाडेटा और विभागीय पुष्टिकरण',
+          closeAria: 'साक्ष्य बंद करें',
+          closeButton: 'साक्ष्य बंद करें'
+        },
+        careerCard: {
+          title: 'करियर और व्यवसाय क्षेत्र (D10 / 10वाँ भाव)',
+          subtitle: 'जन्म संकेत, दशमांश वर्ग और समय का नियतात्मक मूल्यांकन',
+          d10Dasamsa: 'D10 दशमांश',
+          evidenceAria: 'C11 साक्ष्य विश्वास और कवरेज',
+          manifestationModes: 'अभिव्यक्ति विधियाँ (CW-04 संश्लेषण):',
+          dominantArchetypes: 'प्रमुख करियर आर्कटाइप और अभिव्यक्तियाँ:',
+          evidenceTitle: 'करियर और व्यवसाय साक्ष्य'
+        },
+        wealthCard: {
+          title: 'धन और समृद्धि क्षेत्र (2रा और 11वाँ भाव)',
+          subtitle: 'संचय, लाभ, भाग्य और सट्टा पर बहुआयामी विश्लेषण',
+          d2Hora: 'D2 होरा',
+          d2Unavailable: 'D2 गणना और व्याख्या स्वतंत्र सत्यापन से नहीं गुज़री; D2 अनुपलब्ध रहता है।',
+          dimensionsTitle: '4 शास्त्रीय धन आयाम:',
+          dimensionsTitleManifestation: '4 शास्त्रीय धन आयाम (CW-04 अभिव्यक्ति):',
+          accumulation: 'संचय (2H)',
+          gains: 'लाभ (11H)',
+          fortune: 'भाग्य (9H)',
+          speculation: 'सट्टा (5H)',
+          independenceNote: 'नोट: उच्च संचय क्षमता (दूसरा भाव) धन धारण और स्थिरता दर्शाती है, जो सट्टा जोखिम सहनशीलता (पाँचवाँ भाव) से स्वतंत्र रूप से कार्य करती है। सट्टा पूर्णतः पृथक है।',
+          evidenceTitle: 'धन और समृद्धि साक्ष्य'
+        }
       },
       evidenceConfidence: {
         title: 'साक्ष्य, विश्वास और सीमाएँ',
@@ -6667,6 +7020,7 @@ export const resources = {
       actualNakshatra: 'वास्तविक नक्षत्र',
       expectedPada: 'अपेक्षित चरण',
       actualPada: 'वास्तविक चरण',
+      longitude: 'देशांतर',
       status: 'स्थिति',
       expected: 'अपेक्षित:',
       signExpectedActual: 'राशि: {{actualSign}} (अपेक्षित: {{expectedSign}}) • चंद्र से: H{{actualFromMoon}} (अपेक्षित: H{{expectedFromMoon}}) • लग्न से: H{{actualFromAsc}} (अपेक्षित: H{{expectedFromAsc}})'

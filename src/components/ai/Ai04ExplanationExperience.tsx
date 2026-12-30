@@ -81,7 +81,7 @@ export const Ai04ExplanationExperience: React.FC<Ai04ExplanationExperienceProps>
       <details className="text-xs text-ca-text-muted">
         <summary className="cursor-pointer">{t('ai04.technicalDetails')}</summary>
         <dl className="mt-2 space-y-1">
-          <div><dt className="inline">{t('ai04.claimValidation')}: </dt><dd data-testid="ai04-claim-validation" data-outcome={q.claimValidationOutcome} className="inline">{t('ai04.validation.' + q.claimValidationOutcome)}</dd></div>
+          <div><dt className="inline">{t('ai04.claimValidation')}: </dt><dd data-testid="ai04-claim-validation" data-outcome={q.claimValidationOutcome} className="inline">{t(`ai04.validation.${q.claimValidationOutcome}`)}</dd></div>
           <div><dt className="inline">{t('ai04.acceptedClaims')}: </dt><dd data-testid="ai04-accepted-claims" className="inline">{q.acceptedClaimCount}</dd></div>
           <div><dt className="inline">{t('ai04.rejectedClaims')}: </dt><dd className="inline">{q.rejectedClaimCount}</dd></div>
           <div><dt className="inline">{t('ai04.unresolvedEvidence')}: </dt><dd className="inline">{q.unresolvedEvidenceCount}</dd></div>

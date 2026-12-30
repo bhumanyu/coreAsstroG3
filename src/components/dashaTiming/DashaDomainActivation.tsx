@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Target } from 'lucide-react';
 import type {
   CareerTimingProduct,
@@ -24,6 +25,7 @@ export const DashaDomainActivation: React.FC<DashaDomainActivationProps> = ({
   wealthHierarchy,
   onOpenEvidence
 }) => {
+  const { t } = useTranslation('dasha');
   return (
     <section aria-labelledby="domain-timing-heading" className="space-y-4">
       <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
@@ -33,10 +35,10 @@ export const DashaDomainActivation: React.FC<DashaDomainActivationProps> = ({
           </div>
           <div>
             <h2 id="domain-timing-heading" className="text-base sm:text-lg font-semibold text-slate-100">
-              Life Domain Timing Activations
+              {t('sections.domainActivation.title')}
             </h2>
             <p className="text-xs text-slate-400">
-              Deterministic activation of Career (10H/D10) and Wealth (2H/11H/9H/5H) across active Dasha periods
+              {t('sections.domainActivation.description')}
             </p>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Briefcase, Coins, Sparkles, CheckCircle2, CircleAlert } from 'lucide-react';
 import type { LifeAnalysisDomainSummaryViewModel } from '../../product/life-analysis/lifeAnalysisTypes';
 import { formatEnum } from './lifeAnalysisUx';
@@ -13,6 +14,7 @@ export const DomainAnalysisCard: React.FC<DomainAnalysisCardProps> = ({
   summary,
   isHighlighted = false
 }) => {
+  const { t } = useTranslation('reports');
   const getDomainIcon = (domain: string) => {
     switch (domain) {
       case 'CAREER':
@@ -63,17 +65,17 @@ export const DomainAnalysisCard: React.FC<DomainAnalysisCardProps> = ({
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center gap-1 text-emerald-400 font-mono-code text-[11px]">
             <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-            {summary.supportingEvidenceCount} Supporting
+            {summary.supportingEvidenceCount} {t('lifeAnalysis.supporting')}
           </span>
           {summary.challengingEvidenceCount > 0 && (
             <span className="inline-flex items-center gap-1 text-amber-400 font-mono-code text-[11px]">
               <CircleAlert className="w-3.5 h-3.5" aria-hidden="true" />
-              {summary.challengingEvidenceCount} Challenging
+              {summary.challengingEvidenceCount} {t('lifeAnalysis.challenging')}
             </span>
           )}
         </div>
         <span className="text-[11px] font-mono-code text-ca-text-muted">
-          Status: {formatEnum(summary.status)}
+          {t('lifeAnalysis.statusLabel')}: {formatEnum(summary.status)}
         </span>
       </div>
     </article>

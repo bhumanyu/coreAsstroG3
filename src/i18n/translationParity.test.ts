@@ -36,6 +36,48 @@ function hasTranslationKey(language: 'en' | 'hi', namespace: string, key: string
   return typeof value === 'string';
 }
 
+// Exact-string allowlist for JSX copy that is intentionally not translated:
+// technical abbreviations/symbols (house numbers, dasha level sigils, chart
+// markers), proper names (brand, ayanamsa systems, Sanskrit technical terms),
+// and intentional language labels in the language switcher.
+const ALLOWED_HARDCODED_COPY = new Set([
+  // Brand and language switcher labels (intentional endonyms)
+  'CoreAstro',
+  'EN',
+  'हिन्दी',
+  // Chart/house technical abbreviations
+  'ASC',
+  'ASC:',
+  'H',
+  'P',
+  'H Lagna)',
+  'H Moon /',
+  '(from H',
+  '° E',
+  '° N,',
+  '(R)',
+  '°/d)',
+  '[R]',
+  // Classical Sanskrit technical term kept in transliteration
+  'Yogakaraka',
+  // Dasha/UTC technical sigils
+  'MD →',
+  'MD:',
+  'AD',
+  'AD:',
+  'UTC',
+  'UTC →',
+  'UTC (',
+  'UTC -',
+  'v',
+  // Ayanamsa system proper names in BirthFormModal <option> labels
+  'Lahiri (Chitra Paksha - Standard Vedic)',
+  'B.V. Raman',
+  'Krishnamurti (KP)',
+  'Tropical (Sayana / Western)',
+  'Fagan-Bradley (Western Sidereal)'
+]);
+
 function findHardcodedJsxCopy(file: string): string[] {
   const sourceText = readFileSync(file, 'utf8');
   const source = ts.createSourceFile(file, sourceText, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
@@ -43,8 +85,9 @@ function findHardcodedJsxCopy(file: string): string[] {
   const userFacingAttributes = new Set(['aria-label', 'alt', 'title', 'placeholder']);
 
   const isNonEmptyCopy = (value: string) => /[A-Za-z\u0900-\u097F]/.test(value.trim());
+  const isAllowedCopy = (value: string) => ALLOWED_HARDCODED_COPY.has(value.trim());
   const visit = (node: ts.Node) => {
-    if (ts.isJsxText(node) && isNonEmptyCopy(node.text)) {
+    if (ts.isJsxText(node) && isNonEmptyCopy(node.text) && !isAllowedCopy(node.text)) {
       const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
       violations.push(`${relative(process.cwd(), file)}:${line}: JSX text "${node.text.trim()}"`);
     }
@@ -57,14 +100,14 @@ function findHardcodedJsxCopy(file: string): string[] {
           : ts.isJsxExpression(initializer) && initializer.expression && ts.isStringLiteral(initializer.expression)
             ? initializer.expression.text
             : undefined;
-        if (value && isNonEmptyCopy(value)) {
+        if (value && isNonEmptyCopy(value) && !isAllowedCopy(value)) {
           const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
           violations.push(`${relative(process.cwd(), file)}:${line}: ${name}="${value}"`);
         }
       }
     }
     if (ts.isPropertyAssignment(node) && node.name.getText(source) === 'defaultValue'
-      && ts.isStringLiteral(node.initializer) && isNonEmptyCopy(node.initializer.text)) {
+      && ts.isStringLiteral(node.initializer) && isNonEmptyCopy(node.initializer.text) && !isAllowedCopy(node.initializer.text)) {
       const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
       violations.push(`${relative(process.cwd(), file)}:${line}: defaultValue="${node.initializer.text}"`);
     }
@@ -105,7 +148,7 @@ describe('English/Hindi localization resource parity', () => {
     for (const file of listSourceFiles(sourceDirectory)) {
       const source = readFileSync(file, 'utf8');
       const namespacesByTranslator = new Map<string, string>();
-      const translationHooks = /\{([^}]+)\}\s*=\s*useTranslation\(\s*['"]([^'"]+)['"]\s*\)/gs;
+      const translationHooks = /(?:const|let|var)\s*\{([^{}]+)\}\s*=\s*useTranslation\(\s*['"]([^'"]+)['"]\s*\)/gs;
       for (const match of source.matchAll(translationHooks)) {
         const namespace = match[2];
         for (const binding of match[1].split(',')) {
