@@ -9,7 +9,7 @@ import { ProductAnalysisReportView } from '../components/fullNatalReport/Product
 import { BirthFormModal } from '../components/BirthFormModal';
 import { ChartProfileManager } from '../features/chart-profiles/ChartProfileManager';
 import { ChartExportControl } from '../features/chart-export/ChartExportControl';
-import { AyanamsaType, type Chart } from '../types';
+import { AyanamsaType, Sign, type Chart } from '../types';
 import { RelationshipMatrix } from '../components/RelationshipMatrix';
 import { NakshatraExplorer } from '../components/NakshatraExplorer';
 import { EngineValidator } from '../components/EngineValidator';
@@ -18,7 +18,7 @@ import { PlanetFactsTable } from '../components/PlanetFactsTable';
 import { AppSidebar } from '../app/layout/AppSidebar';
 import { OverviewPage } from '../pages/OverviewPage';
 import { WealthFinancialFactsManager } from '../components/wealth/WealthFinancialFactsManager';
-import { DignityStatus, Nakshatra, Planet, PlanetStateCondition, Sign } from '../types';
+import { DignityStatus, Nakshatra, Planet, PlanetStateCondition } from '../types';
 
 describe('shared UI localization', () => {
   it('renders shell and report status copy in Hindi', async () => {
@@ -85,7 +85,12 @@ describe('shared UI localization', () => {
         <RelationshipMatrix />
         <NakshatraExplorer />
         <EngineValidator />
-        <KundaliChart chart={{ positions: {} } as Chart} />
+        <KundaliChart
+          chart={{
+            ascendantSign: Sign.ARIES,
+            positions: {}
+          } as unknown as Chart}
+        />
       </>
     );
 
