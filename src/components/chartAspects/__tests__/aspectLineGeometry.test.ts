@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   getSignForHouse,
   getSouthIndianHouseCoordinates,
-  NORTH_HOUSE_COORDINATES
+  NORTH_HOUSE_COORDINATES,
+  SOUTH_INDIAN_SIGN_LAYOUT,
+  shortenLineEnd
 } from '../aspectLineGeometry';
 
 describe('aspect line geometry', () => {
@@ -43,4 +45,24 @@ describe('aspect line geometry', () => {
     expect(getSouthIndianHouseCoordinates(0)).toBeNull();
     expect(getSouthIndianHouseCoordinates(13)).toBeNull();
   });
+});
+
+it('matches the gapless uniform 4 by 4 cell contract for every ascendant', () => {
+  expect(SOUTH_INDIAN_SIGN_LAYOUT).toHaveLength(4);
+  for (const row of SOUTH_INDIAN_SIGN_LAYOUT) expect(row).toHaveLength(4);
+  for (let asc = 1; asc <= 12; asc++) {
+    const coordinates = getSouthIndianHouseCoordinates(asc)!;
+    for (let house = 1; house <= 12; house++) {
+      const sign = ((asc + house - 2) % 12) + 1;
+      const row = SOUTH_INDIAN_SIGN_LAYOUT.findIndex(cells => cells.includes(sign));
+      const column = SOUTH_INDIAN_SIGN_LAYOUT[row].indexOf(sign);
+      expect(coordinates[house]).toEqual({ x: column * 25 + 12.5, y: row * 25 + 12.5 });
+    }
+  }
+});
+
+it('shortens the end toward the source without reversing short lines', () => {
+  expect(shortenLineEnd({ x: 0, y: 0 }, { x: 20, y: 0 }, 5)).toEqual({ x: 15, y: 0 });
+  expect(shortenLineEnd({ x: 0, y: 0 }, { x: 2, y: 0 }, 5)).toEqual({ x: 1, y: 0 });
+  expect(shortenLineEnd({ x: 2, y: 2 }, { x: 2, y: 2 }, 5)).toEqual({ x: 2, y: 2 });
 });

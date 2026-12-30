@@ -24,13 +24,14 @@ describe('selected aspect model', () => {
       expect(model.relationships).toEqual([]);
     }
   });
-  it('excludes invalid, inconsistent and duplicate edges without mutation', () => {
+  it('excludes invalid and inconsistent edges, preserving all valid relationships without mutation', () => {
     const edge = projection.planetToHouseAspects.find(edge => edge.sourcePlanet === Planet.MARS)!;
     const edges = Object.freeze([Object.freeze({ ...edge, sourceHouse: 0 }), edge, edge,
       Object.freeze({ ...edge, targetHouse: 13 }), Object.freeze({ ...edge, targetHouse: 2.5 }),
       Object.freeze({ ...edge, sourceHouse: 2, targetHouse: 9 })]);
     const model = buildSelectedAspectModel({ ...projection, planetToHouseAspects: edges }, Planet.MARS);
-    expect(model.relationships).toEqual([edge]);
+    expect(model.relationships).toEqual([edge, edge]);
+    expect(model.targetHouses).toEqual([edge.targetHouse]);
     expect(edges).toHaveLength(6);
   });
   it('classifies source before target and clears absent roles', () => {

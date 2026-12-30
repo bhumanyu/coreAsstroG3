@@ -319,7 +319,7 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
       <p className="sr-only" role="status" aria-live="polite">
         {interaction.selectedPlanet && (selectedAspectModel.available
           ? [
-              t('aspects.sourceHouse', { house: selectedAspectModel.sourceHouse }),
+              t('aspects.sourceHouse', { planet: planetName(interaction.selectedPlanet), house: selectedAspectModel.sourceHouse }),
               ...selectedAspectModel.targetHouses.map(house => t('aspects.directionalRelationship', {
                 planet: planetName(interaction.selectedPlanet!), source: selectedAspectModel.sourceHouse,
                 target: t('aspects.targetHouse', { house })
@@ -334,7 +334,7 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
         /* South Indian Grid Renders */
         <div>
           <div className="aspect-square max-w-md mx-auto relative bg-ca-primary-soft/40 border-2 border-ca-primary/40 p-1.5 rounded-xl shadow-inner">
-            <div className="relative w-full h-full grid grid-cols-4 grid-rows-4 gap-1">
+            <div className="relative w-full h-full grid grid-cols-4 grid-rows-4 gap-0">
               {SOUTH_INDIAN_SIGN_LAYOUT.map((row, rIdx) =>
                 row.map((signNum, cIdx) => {
                 if (signNum === null) {
@@ -410,8 +410,8 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
                 );
                 })
               )}
-              <AspectInteractionLayer projection={projection} selectedPlanet={interaction.selectedPlanet}
-                model={selectedAspectModel} coordinates={getSouthIndianHouseCoordinates(ascNumber)} layout="SOUTH" />
+              <AspectInteractionLayer selectedPlanet={interaction.selectedPlanet}
+                model={selectedAspectModel} coordinates={getSouthIndianHouseCoordinates(ascNumber)} />
             </div>
           </div>
           <ChartLegend />
@@ -442,8 +442,8 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
               ))}
             </svg>
 
-            <AspectInteractionLayer projection={projection} selectedPlanet={interaction.selectedPlanet}
-              model={selectedAspectModel} coordinates={NORTH_HOUSE_COORDINATES} layout="NORTH" />
+            <AspectInteractionLayer selectedPlanet={interaction.selectedPlanet}
+              model={selectedAspectModel} coordinates={NORTH_HOUSE_COORDINATES} />
 
             {/* House labels positioned at each region's centroid so text stays
                 clear of the house borders. */}

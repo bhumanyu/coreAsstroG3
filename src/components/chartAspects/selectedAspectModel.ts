@@ -18,11 +18,9 @@ export function buildSelectedAspectModel(projection: ChartAspectProjection, sele
     edge.sourcePlanet === selectedPlanet && validHouse(edge.sourceHouse) && validHouse(edge.targetHouse));
   const sourceHouse = candidates[0]?.sourceHouse;
   if (sourceHouse === undefined) return empty;
-  const targets = new Set<number>();
-  const relationships = candidates.filter(edge => {
-    if (edge.sourceHouse !== sourceHouse || targets.has(edge.targetHouse)) return false;
-    targets.add(edge.targetHouse);
-    return true;
-  });
-  return { available: true, partial, sourceHouse, targetHouses: [...targets].sort((a, b) => a - b), relationships };
+  // Today's canonical producer uses distinct offsets modulo 12 for each planet.
+  // Preserve all valid edges nevertheless; only the display house list is unique.
+  const relationships = candidates.filter(edge => edge.sourceHouse === sourceHouse);
+  const targetHouses = [...new Set(relationships.map(edge => edge.targetHouse))].sort((a, b) => a - b);
+  return { available: true, partial, sourceHouse, targetHouses, relationships };
 }

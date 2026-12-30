@@ -307,7 +307,7 @@ export const resources = {
       legendDebilitated: 'Debilitated',
       legendVargottama: 'Vargottama',
       aspects: {
-        sourceHouse: 'Source house {{house}}',
+        sourceHouse: '{{planet}} is in source house {{house}}',
         targetHouse: 'target house {{house}}',
         directionalRelationship: '{{planet}} aspects from house {{source}} to {{target}}',
         noRelationships: 'No available aspect relationships for {{planet}}',
@@ -4431,7 +4431,7 @@ export const resources = {
       legendDebilitated: 'नीच',
       legendVargottama: 'वर्गोत्तम',
       aspects: {
-        sourceHouse: 'स्रोत भाव {{house}}',
+        sourceHouse: '{{planet}} मूल भाव {{house}} में है',
         targetHouse: 'लक्ष्य भाव {{house}}',
         directionalRelationship: '{{planet}} भाव {{source}} से {{target}} पर दृष्टि डालता है',
         noRelationships: '{{planet}} के दृष्टि संबंध उपलब्ध नहीं हैं',
