@@ -3886,18 +3886,28 @@ describe('CareerDomainInterpreterV2', () => {
       const canonicalC11 = v2.conclusionData?.canonicalCareerFinalSynthesis;
       if (!canonicalC11) throw new Error('Canonical C11 baseline result is unavailable');
       expect(canonicalC11.evidenceIds).toEqual(GOLDEN_C11_BASELINE.canonicalC11Synthesis.evidenceIds);
-      expect(canonicalC11.confidenceCoverage).toEqual(GOLDEN_C11_BASELINE.canonicalC11Synthesis.confidenceCoverage);
-      expect(canonicalC11.confidenceReasons).toEqual(GOLDEN_C11_BASELINE.canonicalC11Synthesis.confidenceReasons);
+      // E-03: removing generated rule IDs exposes incomplete producer provenance.
+      // Existing policy lowers quality HIGH -> MEDIUM; the actual confidence remains
+      // MEDIUM (expression cap). The historical fixture is retained unchanged.
+      expect(canonicalC11.confidenceCoverage).toEqual({
+        ...GOLDEN_C11_BASELINE.canonicalC11Synthesis.confidenceCoverage, quality: 'MEDIUM'
+      });
+      expect(canonicalC11.confidenceReasons).toEqual([
+        { code: 'EVIDENCE_QUALITY_MODERATE', message: 'The supplied evidence-quality assessment is MEDIUM or not independently supplied.', capApplied: 'MEDIUM' },
+        ...GOLDEN_C11_BASELINE.canonicalC11Synthesis.confidenceReasons
+      ]);
       const dashaSourceIds = new Set(
         v2.conclusionData?.internalArtifacts?.canonicalDashaAnalysis?.evidence
           .flatMap((evidence: { readonly sourceIds: readonly string[] }) => evidence.sourceIds) ?? []
       );
       const nonDashaSourceIds = (ids: readonly string[]) => ids.filter(
-        id => !/^(MD|AD|PD):/.test(id) && !dashaSourceIds.has(id)
+        id => !/^(MD|AD|PD):/.test(id) && !id.startsWith('C5:') && !dashaSourceIds.has(id)
       );
       expect(nonDashaSourceIds(canonicalC11.sourceIds)).toEqual(
         nonDashaSourceIds(GOLDEN_C11_BASELINE.canonicalC11Synthesis.sourceIds)
       );
+      expect(canonicalC11.sourceIds.some(id => id.startsWith('C5:'))).toBe(false);
+      expect(canonicalC11.ruleIds.some(id => /^(MD|AD|PD):/.test(id))).toBe(false);
       const nonDashaRuleIds = (ids: readonly string[]) => ids.filter(
         id => !/^(MD|AD|PD):/.test(id)
       );

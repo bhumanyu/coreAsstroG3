@@ -536,7 +536,7 @@ function buildActivationEvidence(
 
       const provenance = expression.sourceMechanismProvenance;
       const expressionRules = Object.freeze([...new Set((provenance?.evidence ?? []).flatMap(item => {
-        if (!exprEvidenceIds.includes(item.evidenceId) ||
+        if (!provenance || !exprEvidenceIds.includes(item.evidenceId) ||
             provenance?.candidateId !== expression.expressionId ||
             provenance.evidence.filter(row => row.evidenceId === item.evidenceId).length !== 1) return [];
         const mechanism = provenance.mechanisms.filter(row => row.candidateId === item.sourceMechanismId);

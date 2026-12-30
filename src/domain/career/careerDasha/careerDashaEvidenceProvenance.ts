@@ -80,14 +80,17 @@ export function resolveExplicitNatalRoots(
   const links = matches[0].evidence.filter(row => (row.source === 'C4' || row.source === 'C7') && row.kind === 'RELATIONSHIP');
   const roots = new Set<string>();
   let incomplete = links.length === 0;
-  for (const link of links) {
-    if (!recordedCareerOccurrence(link.sourceOccurrenceId)) { incomplete = true; continue; }
-    const source = natal.structural.evidence.filter(row => row.id === link.sourceOccurrenceId);
+  const ids = new Set(links.flatMap(link => recordedCareerOccurrence(link.sourceOccurrenceId) ? [link.sourceOccurrenceId] : []));
+  if (links.some(link => !recordedCareerOccurrence(link.sourceOccurrenceId))) incomplete = true;
+  for (const id of ids) {
+    const projections = links.filter(link => link.sourceOccurrenceId === id);
+    const source = natal.structural.evidence.filter(row => row.id === id);
     if (source.length !== 1) { incomplete = true; continue; }
     const rel = source[0].relationship;
     const other = rel.lordA === activation.planet ? rel.lordB : rel.lordB === activation.planet ? rel.lordA : undefined;
-    if (!other || other !== link.relatedPlanet || !link.relationshipHouses ||
-        link.relationshipHouses[0] !== rel.houseA || link.relationshipHouses[1] !== rel.houseB) {
+    if (!other || projections.some(link => other !== link.relatedPlanet || !link.relationshipHouses ||
+        link.relationshipHouses[0] !== rel.houseA || link.relationshipHouses[1] !== rel.houseB) ||
+        new Set(projections.map(link => link.source)).size !== projections.length) {
       incomplete = true; continue;
     }
     // Weighted natal records explicitly carry original occurrence IDs in sourceIds.
