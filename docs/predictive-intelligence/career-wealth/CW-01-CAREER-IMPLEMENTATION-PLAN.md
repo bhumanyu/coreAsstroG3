@@ -171,3 +171,7 @@ Fresh main `05c4b86c9b51cb5f134b28b0129376ec594631ec` (PR #222 merged). Branch `
 ### Narrow development authorization — A-T01/A-T02 (2026-12-30)
 
 The prior Stage 0 production block is superseded only for the explicitly authorized two temporal defects, on fresh main `9edc7e8507fc690e589629df302541f41ec4dc5f`. Candidate `8b08aefb84ba716ed7e5ad309add8078fede3d8c` (PR #225) resolves the single temporal input boundary and original active-chain checks; scoped regression passed. No new rule, hierarchy table, authority, evaluation weight or consumer migration. See the validation report for original/corrected behavior and actual checks. Broader CW-01D integration/evidence identity and CW-01E migration remain subject to their own gates; FIX-11 R1–R5 targeted acceptance pending, Gate-0 independent blocker, DR-05/DR-06 not approved, no release/deployment permission.
+
+### CW-01E staged candidate
+
+Owner requested development with manual execution and no assistant CI/test/build runs. Fresh main `7e8efa4b9ffb8914ad76b7c187691febd8cdbae0`, E-01 candidate `53509fabd8816416d44053686ce788bc66942305`. [E-01 validation and A5 inventory](CW-01E-VALIDATION-REPORT.md). E-01 authored, not execution-verified; owner acceptance required before E-02 changes (entire timing input A5 intervention and positive control). E-03–07 remain gated. Remote release certification remains separate.
