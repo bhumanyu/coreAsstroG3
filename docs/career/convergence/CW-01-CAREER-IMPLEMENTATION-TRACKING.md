@@ -35,3 +35,9 @@
 - FIX-11 targeted owner acceptance and release-gate disposition are not recorded. No production or test source changed; implementation candidate and candidate verification NOT RUN. Root CI success does not override Gate-0 failure.
 - A-T01 and A-T02 remain OPEN: current three nullish fallbacks and pre-dereference/identity validation gap still present. Shared current/selected resolver and assembler already exist; preserve them. Selected product path is separate from current C11.
 - Next: owner records the two gate decisions with exact SHA/evidence, then implement four ordered commits and acceptance without changing DR-08, C4/C11 authority, Wealth or unapproved DR-05/06. Release certification remains NOT CERTIFIED.
+
+### CW-01D — A-T01/A-T02 scoped implementation (draft review)
+
+- Owner authorized isolated development only (2026-12-30); fresh main `9edc7e8507fc690e589629df302541f41ec4dc5f`; PR #225 candidate `8b08aefb84ba716ed7e5ad309add8078fede3d8c`.
+- A-T01 explicit four-state C9 temporal boundary and A-T02 original active-chain validation implemented; 192 files / 5,404 passing / 4 skipped. Review and full owner/CI verification pending. See [validation report](../../predictive-intelligence/career-wealth/CW-01D-VALIDATION-REPORT.md#isolated-a-t01a-t02-authorization-and-implementation--2026-12-30).
+- This does not close broader CW-01D, CW-01E, outstanding provenance/owner decisions, FIX-11 R1–R5 targeted acceptance or Gate-0. Release NOT CERTIFIED; no deployment approval.

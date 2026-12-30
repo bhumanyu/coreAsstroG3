@@ -139,14 +139,14 @@ describe('P4-06-FIX-02 C9 canonicalExpression production wiring', () => {
     expression: artifacts.expression,
     canonicalExpression: canonicalC8,
     mechanismCandidates: artifacts.mechanismCandidates,
-    dashaInterpretation: options.temporalState.dashaInterpretation
+    temporalSource: { kind: 'CANONICAL', state: options.temporalState, expectedAsOf: options.context.asOf }
   });
 
   const dashaLegacyOnly = buildCareerDashaAnalysis({
     horoscope,
     natal: artifacts.natal,
     expression: artifacts.expression,
-    dashaInterpretation: options.temporalState.dashaInterpretation
+    temporalSource: { kind: 'CANONICAL', state: options.temporalState, expectedAsOf: options.context.asOf }
   });
 
   const qualificationStatuses = dasha.evidence.flatMap(
@@ -260,14 +260,14 @@ describe('C9 canonical qualification statuses on an expression-bearing period', 
     expression: marsArtifacts.expression,
     canonicalExpression: marsCanonicalC8,
     mechanismCandidates: marsArtifacts.mechanismCandidates,
-    dashaInterpretation: marsOptions.temporalState.dashaInterpretation
+    temporalSource: { kind: 'CANONICAL', state: marsOptions.temporalState, expectedAsOf: marsOptions.context.asOf }
   });
 
   const marsDashaLegacyOnly = buildCareerDashaAnalysis({
     horoscope,
     natal: marsArtifacts.natal,
     expression: marsArtifacts.expression,
-    dashaInterpretation: marsOptions.temporalState.dashaInterpretation
+    temporalSource: { kind: 'CANONICAL', state: marsOptions.temporalState, expectedAsOf: marsOptions.context.asOf }
   });
 
   const marsMdEvidence = marsDasha.evidence.filter(

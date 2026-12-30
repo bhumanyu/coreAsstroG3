@@ -228,7 +228,7 @@ export function interpretCareerV2(
   const context = options.context;
   const asOfDate = analysisAsOfDate(context);
 
-  const activeDashaReport = options.temporalState.dashaInterpretation;
+  const activeDashaReport = options.temporalState?.dashaInterpretation;
 
   /**
    * P2-08D: Canonical C11 Final Synthesis Integration
@@ -433,7 +433,7 @@ export function interpretCareerV2(
           mechanismCandidates: careerMechanismCandidates
         }
       : {}),
-    dashaInterpretation: options.temporalState.dashaInterpretation
+    temporalSource: { kind: 'CANONICAL', state: options.temporalState, expectedAsOf: context.asOf }
   });
 
   const canonicalD10Analysis = buildCareerD10Analysis({

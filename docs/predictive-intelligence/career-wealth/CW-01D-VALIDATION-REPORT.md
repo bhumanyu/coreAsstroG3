@@ -107,3 +107,65 @@ All commands from the implementation plan §12 sequence remain NOT RUN for a CW-
 - This validation report — base and actual status; update after authorized implementation and actual tests.
 
 **Separate dispositions:** engineering audit complete, implementation NOT STARTED; domain approval DR-05/06 pending, DR-08 unchanged; release NOT CERTIFIED. CW-01C engineering completion, C7 context-only, missing C5/C6 IDs, legacy C9 root/rule-key gaps and CW-01E migration remain as recorded.
+
+## Isolated A-T01/A-T02 authorization and implementation — 2026-12-30
+
+This section supersedes the earlier *development-blocked* status **only for A-T01/A-T02**. The owner expressly authorized isolated temporal-source and original-active-chain development while acknowledging cumulative FIX-11 engineering results as historical verification. FIX-11 R1–R5 targeted owner acceptance is still pending. Gate-0 remains an independent release blocker; no waiver, deployment permission or release certification was granted. This is a development authorization, not a domain-rule approval, and no receipt ID has been invented. All broader CW-01D scope and DR-05/DR-06 decisions remain pending.
+
+- Fresh remote main base: `9edc7e8507fc690e589629df302541f41ec4dc5f` (post-PR #223).
+- A-T01 commit: `e9fdf8899e39ae71063e85b23aaa37f99a4a48d9`.
+- Implementation/test candidate: `8b08aefb84ba716ed7e5ad309add8078fede3d8c` (local tested mirror `dd042bb6b4210785b2bf6e5a4ad939f0d4530627`; published changed blob hashes verified against local Git objects; parent is exact audited remote main through A-T01).
+- Branch: `feat/cw-01d-temporal-source-validation`, draft PR #225. Report-only successor identified in PR description rather than self-referential commit metadata.
+
+### Findings, root causes, corrections and verification mapping
+
+| Finding | Root cause | Correction | Regression tests |
+|---|---|---|---|
+| A-T01 | Three nullish fallbacks erased omitted vs supplied-unavailable; an embedded stale report could silently replace canonical temporal evidence. | `interpretCareerV2` explicitly passes CANONICAL with existing AnalysisTemporalState and expected asOf; `resolveCareerTemporalSource` chooses once. Omitted and explicit embedded-only compatibility paths may use embedded report, with `C9_TEMPORAL_LEGACY_FALLBACK`. Canonical unavailable → `C9_TEMPORAL_UNAVAILABLE`; malformed/dual-source → `C9_TEMPORAL_INVALID`. Downstream current/activation-context fallback removed. Explicitly absent deprecated report-only input also fails closed. | `careerDashaIntegration.test.ts`: four states, dual sources, malformed report, explicit undefined; `CareerDomainInterpreterV2.test.ts`: canonical unavailable plus valid embedded report. |
+| A-T02 | Active nodes were dereferenced and activation could proceed from invalid report identities/parent relationships. | `validateCareerActiveDashaChain` validates report and alias consistency, timestamp agreement, producer identity diagnostics, active level/planet/interval/asOf/parent/identity and original timeline membership before mapping timing into the existing activation evaluator. Invalid level receives unavailable assessment, specific diagnostic and no new canonical evidence; valid siblings remain independently assessed. Report-wide contradictions fail closed for all levels. | `careerDashaIntegration.test.ts`: valid exact intervals and IDs, PD/AD containment failures with sibling isolation, optional PD omission, alias-only, conflicting aliases, stale asOf, malformed planet/level/parent/interval/identity/lord/natal, duplicate occurrence, missing MD. |
+
+Contract details: existing engine period IDs are validated, not reconstructed; level can be implicit in typed producer tree position and encoded ID when no explicit level is supplied. Intervals are end-exclusive, with untouched original strings in output. Legacy report-only identity-free fixtures may lack report timestamp/tree; supplied facts are still checked. Historical legacy all-or-none ID publication is retained on invalid chain, without changing valid sibling activation effects. The existing required `pd` compatibility DTO slot remains an unavailable empty assessment (no planet, interval, occurrence ID or evidence) for absent PD; no real PD period, adverse vote or placeholder planet is manufactured. No alternate temporal selector or hierarchy is introduced.
+
+### Changed source/test files
+
+- `src/domain/career/CareerDomainInterpreterV2.ts` and `.test.ts`
+- `src/domain/career/careerDasha/careerDashaIntegration.ts` and `.test.ts`
+- `src/domain/career/careerDasha/careerDashaTemporalSource.ts` (new)
+- `src/domain/career/careerDasha/careerDashaActiveChain.ts` (new)
+- `src/domain/career/careerDasha/careerDashaActivationTypes.ts` (diagnostic vocabulary only)
+- `src/domain/career/__tests__/golden/careerBoundaryAcceptance.test.ts`
+- `src/domain/career/careerExpression/careerExpressionCanonicalProductionIntegration.test.ts`
+- `src/domain/career/careerPlanetaryInfluenceE2E.test.ts`
+
+No rule catalogue, activation effect algorithm, DR-08 resolver, Wealth, C4–C8 or C11 authority changes. Selected-period evaluator and legacy CW-09 consumers are not migrated by this change; their prior status remains open for the wider workstream. C5/C6 missing producer IDs, generated C9 rule-key/root limitations and DR-05/DR-06 remain unresolved.
+
+### Baseline differences and fixture reconciliation
+
+The first focused verification found two fixture/compatibility issues (legacy all-or-none identity publication and nested copied canonical IDs in a legacy fixture); corrected without modifying activation methodology. The subsequent five-file run passed 500 tests, 1 skipped. Initial broad regression (192 files) found four mismatches: new explicit legacy diagnostics in planetary influence E2E, two canonical-vs-compatibility direct comparisons, and a golden synthetic MD-planet mutation retaining contradictory identity/alias metadata. Tests now expect the added compatibility diagnostic, compare like-for-like canonical inputs, and supply a coherent explicitly unscoped synthetic period instead of falsifying canonical IDs. Existing effect/authority assertions remain; the repaired E2E/golden suites passed 23 tests. These are intentional presentation of diagnostics and fixture-source corrections, not new predictive behavior.
+
+### Executed validation — isolated development candidate
+
+The final scoped regression ran on the implementation/test candidate local mirror identified above, with 192 files passing, **5,404 tests passing, 4 skipped, zero failures** (exit 0). Command:
+
+```sh
+npx --no-install vitest run src/domain/career src/domain/wealth src/domain/reasoning/dashaHierarchy.test.ts src/domain/reasoning/dashaRelationshipAssessment.test.ts src/product/analysis/__tests__/careerFix01Baseline.test.ts src/product/analysis/__tests__/careerFix09Acceptance.test.ts src/product/analysis/__tests__/careerFix11PlanetaryQualificationAcceptance.test.ts src/product/analysis/__tests__/careerLocaleFieldGuard.test.ts src/product/analysis/selectedPeriodProductService.test.ts src/engine/dasha src/engine/dashaInterpretation src/core/analysis
+```
+
+- Earlier production-identical working tree: `npm run lint` passed and `npm run build` passed (Vite normal chunk/externalization warnings). The last changes before the candidate commit were fixture/test adjustments, not production edits.
+- Root `npm test` was not rerun locally; prior execution safeguard prevents blanket execution of that command here. Owner/CI full-suite results remain pending; scoped results are not a claim of root-suite success.
+- D-AC-01–11: focused temporal boundary and chain coverage as mapped above; D-AC-21 regression unchanged. The remaining broader acceptance items in the historical ledger are not claimed complete; selected-period migration, full product/UI/AI/snapshot/server acceptance, Gate-0 and browser certification are not inferred from scoped tests.
+- Engineering: scoped regression passed, draft PR review/owner verification pending. Domain approval: DR-08 unchanged, DR-05/DR-06 pending, no new approval. Release certification: NOT CERTIFIED, Gate-0 remains independent blocker and FIX-11 targeted owner acceptance pending. No deployment performed.
+
+### Exact-SHA workflow observations at draft publication
+
+| Revision | Workflow | Run ID | Observed status |
+|---|---|---|---|
+| Fresh main `9edc7e8507fc690e589629df302541f41ec4dc5f` | CI Workflows | 52700467723 | failed |
+| Same main | Browser Acceptance | 52700467841 | in progress |
+| Implementation candidate `8b08aefb84ba716ed7e5ad309add8078fede3d8c` | CI Workflows | 52703935650 | in progress |
+| Same candidate | Release Gate | 52703935652 | in progress |
+| Same candidate | Browser Acceptance | 52703935634 | in progress |
+
+These are observations, not certification. A report-only successor may trigger replacement workflows; the PR description identifies the final head. Verify exact-head CI and owner acceptance before any release decision.
+
+Final candidate `npm run lint` (`tsc --noEmit`) completed with exit 0; `git diff --check` exit 0. The report-only changes also pass `git diff --check`.

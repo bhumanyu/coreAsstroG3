@@ -60,23 +60,21 @@ function makeDashaActivation(
 }
 
 function withMahadashaPlanet(horoscope: Horoscope, planet: Planet): Horoscope {
-  const dashaInterpretation = horoscope.dashaInterpretation;
-  const current = dashaInterpretation?.current;
-  return {
-    ...horoscope,
-    dashaInterpretation: {
-      ...dashaInterpretation,
-      current: {
-        ...current,
-        mahadasha: {
-          ...current?.mahadasha,
-          planet,
-          start: current?.mahadasha?.start ?? '2024-01-01',
-          end: current?.mahadasha?.end ?? '2030-01-01'
-        }
-      }
-    }
-  } as Horoscope;
+  const report = horoscope.dashaInterpretation;
+  const current = report?.current;
+  if (!report || !current) throw new Error('Expected source timing for the synthetic C-34 fixture.');
+  // C-34 deliberately varies the lord independently of the real timeline.
+  // Project one internally consistent, explicitly unscoped synthetic chain
+  // rather than modifying a canonical occurrence while retaining its old ID,
+  // natal planet, parent links, timeline and contradictory active alias.
+  const { periodId: _pdId, parentPeriodId: _pdParent, ...pd } = current.pratyantardasha;
+  const { periodId: _adId, parentPeriodId: _adParent, ...adFields } = current.antardasha;
+  const { periodId: _mdId, ...mdFields } = current.mahadasha;
+  const ad = { ...adFields, pratyantardashas: [pd] };
+  const md = { ...mdFields, planet, lord: planet,
+    natal: { ...mdFields.natal, planet }, antardashas: [ad] };
+  const active = { ...current, mahadasha: md, antardasha: ad, pratyantardasha: pd };
+  return { ...horoscope, dashaInterpretation: { ...report, mahadashas: [md], current: active, activePeriods: active } };
 }
 
 function interpretWithCurrentDasha(horoscope: Horoscope) {
@@ -99,7 +97,8 @@ function interpretWithCurrentDasha(horoscope: Horoscope) {
         ...resolvedTemporalState,
         dashaInterpretation: Object.freeze({
           ...resolvedTemporalState.dashaInterpretation,
-          current: requestedCurrent
+          current: requestedCurrent,
+          activePeriods: requestedCurrent
         })
       })
     : resolvedTemporalState;
