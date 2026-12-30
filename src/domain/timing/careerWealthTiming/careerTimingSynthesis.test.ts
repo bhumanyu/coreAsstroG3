@@ -3,7 +3,6 @@ import { Planet } from '../../../types';
 import { resolveCareerTransitEffect } from './careerTransitRules';
 import { synthesizeCareerTiming } from './careerTransitSynthesis';
 import type { CareerTransitSynthesis } from './careerWealthTimingTypes';
-import { createMockCareerDashaSynthesis } from './__testUtils__/mockDasha';
 
 describe('CW-03 Career Timing Synthesis Core Principles', () => {
   const mockSupportsTransit: CareerTransitSynthesis = {
@@ -108,11 +107,17 @@ describe('CW-03 Career Timing Synthesis Core Principles', () => {
     });
   });
 
-  it('synthesizeCareerTiming produces a deterministic CareerTimingSynthesis object with typed mock Dasha', () => {
-    const mockDasha = createMockCareerDashaSynthesis({ combinedEffect: 'SUPPORTS' });
-    const timing = synthesizeCareerTiming('STRONG', mockDasha, mockSupportsTransit);
-    expect(timing.natalPromise).toBe('STRONG');
-    expect(timing.overallEffect).toBe('ACTIVATES');
-    expect(timing.summary).toContain('ACTIVATES');
+  it('projects transit facts without a synthetic combined verdict or confidence', () => {
+    const timing = synthesizeCareerTiming('STRONG', mockSupportsTransit);
+    expect(timing).toEqual({
+      natalPromise: 'STRONG', transitEffect: 'SUPPORTS',
+      factors: mockSupportsTransit.factors,
+      summary: 'Natal career promise is STRONG. Current transit effect is SUPPORTS.'
+    });
+    expect(timing.factors).toBe(mockSupportsTransit.factors);
+    for (const key of ['dashaEffect', 'overallEffect', 'confidence']) {
+      expect(timing).not.toHaveProperty(key);
+    }
+    expect(Object.isFrozen(timing)).toBe(true);
   });
 });

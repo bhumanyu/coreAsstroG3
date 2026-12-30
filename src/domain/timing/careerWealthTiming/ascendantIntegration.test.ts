@@ -11,10 +11,8 @@ import {
 } from './careerTransitSynthesis';
 import { synthesizeWealthTiming } from './wealthTransitSynthesis';
 import {
-  createMockForecastContext,
-  createMockCareerDashaSynthesis
+  createMockForecastContext
 } from './__testUtils__/mockDasha';
-import type { CareerDashaSynthesis } from '../../career/careerDasha/careerDashaSynthesisTypes';
 
 const CAREER_GUARD_SUMMARY =
   'Required natal position longitudes unavailable for timing calculation.';
@@ -89,13 +87,9 @@ describe('Ascendant integration: real engine output and A4 fallback', () => {
     expect(transit.summary).not.toBe(CAREER_GUARD_SUMMARY);
     expect(Array.isArray(transit.factors)).toBe(true);
 
-    const dashaSynthesis: CareerDashaSynthesis = createMockCareerDashaSynthesis({
-      combinedEffect: 'SUPPORTS',
-      combinedConfidence: 'HIGH',
-      combinedScore: 2.0
-    });
-    const timing = synthesizeCareerTiming('STRONG', dashaSynthesis, transit);
-    expect(timing.overallEffect).not.toBe('INSUFFICIENT_DATA');
+    const timing = synthesizeCareerTiming('STRONG', transit);
+    expect(timing.transitEffect).toBe(transit.transitEffect);
+    expect(timing).not.toHaveProperty('overallEffect');
     expect(timing.factors).toBe(transit.factors);
 
     // Wealth: same guard, same fallback — every dimension resolves past it.
@@ -141,7 +135,7 @@ describe('Ascendant integration: real engine output and A4 fallback', () => {
     expect(transit.summary).toBe(CAREER_GUARD_SUMMARY);
     expect(transit.factors).toEqual([]);
 
-    const timing = synthesizeCareerTiming('STRONG', undefined, transit);
+    const timing = synthesizeCareerTiming('STRONG', transit);
     expect(timing.transitEffect).toBe('INSUFFICIENT_DATA');
 
     const wealthTiming = synthesizeWealthTiming(

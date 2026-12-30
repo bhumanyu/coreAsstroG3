@@ -938,10 +938,7 @@ function buildCareerFact(
     careerTimingSynthesisFact = {
       reasoningVersion: 'CW-03',
       natalPromise: careerTimingSynthesis.natalPromise,
-      dashaEffect: careerTimingSynthesis.dashaEffect,
       transitEffect: careerTimingSynthesis.transitEffect,
-      overallEffect: careerTimingSynthesis.overallEffect,
-      confidence: careerTimingSynthesis.confidence,
       factors: careerTimingSynthesis.factors.map((f: CareerTimingFactor): CareerTimingFactorFact => ({
         id: f.id,
         planet: f.planet,
@@ -951,7 +948,6 @@ function buildCareerFact(
         statement: f.statement,
         ...(f.houses ? { houses: [...f.houses] } : {}),
         ...(f.natalEvidenceIds ? { natalEvidenceIds: [...f.natalEvidenceIds] } : {}),
-        ...(f.dashaEvidenceIds ? { dashaEvidenceIds: [...f.dashaEvidenceIds] } : {}),
         ...(f.transitingPlanet ? { transitingPlanet: f.transitingPlanet } : {}),
         ...(f.targetPlanet ? { targetPlanet: f.targetPlanet } : {}),
         ...(f.dashaPlanet ? { dashaPlanet: f.dashaPlanet } : {})

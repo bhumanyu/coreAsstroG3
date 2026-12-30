@@ -2,8 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { Planet, Sign, AyanamsaType, type Horoscope } from '../../../types';
 import { synthesizeCareerTransit } from './careerTransitSynthesis';
 import { mapTransitEffect } from './careerTransitRules';
-import type { CareerDashaSynthesis } from '../../career/careerDasha/careerDashaSynthesisTypes';
-import { createMockActiveDashaTimingContext, createMockCareerDashaSynthesis, createMockForecastContext } from './__testUtils__/mockDasha';
+import { createMockActiveDashaTimingContext, createMockForecastContext } from './__testUtils__/mockDasha';
 
 describe('CW-03 Career Transit Synthesis', () => {
   const mockHoroscope: Horoscope = {
@@ -84,40 +83,15 @@ describe('CW-03 Career Transit Synthesis', () => {
     expect(confidence).toBeGreaterThan(0.5);
   });
 
-  it('proves Concern 1 fix: strong Dasha SUPPORT agent preserves CHALLENGE transit factors without reversing direction, while attaching dashaEvidenceIds', () => {
+  it('emits independent transit factors without legacy Dasha linkage', () => {
     const asOf = new Date('2026-06-01T00:00:00Z');
-
-    // Create a mock Dasha synthesis where Saturn is a strong SUPPORT agent (weight 3.0, direction: SUPPORT)
-    const mockDashaSynthesis: CareerDashaSynthesis = createMockCareerDashaSynthesis({
-      combinedEffect: 'SUPPORTS',
-      mdPlanet: Planet.SATURN,
-      adPlanet: Planet.MERCURY,
-      pdPlanet: Planet.VENUS,
-      factors: [
-        {
-          id: 'DASHA_FACT_SAT_SUPPORT',
-          period: 'MD',
-          planet: Planet.SATURN,
-          category: 'HOUSE_OWNERSHIP',
-          direction: 'SUPPORT',
-          weight: 3.0,
-          statement: 'Saturn is strong primary dasha lord'
-        }
-      ]
-    });
-
-    // Synthesize career transit with the dasha linkage
-    const result = synthesizeCareerTransit(mockHoroscope, createMockForecastContext(mockHoroscope, asOf), mockDashaSynthesis);
-
-    // Look for Saturn factors
-    const saturnFactors = result.factors.filter((f) => f.planet === Planet.SATURN);
+    const result = synthesizeCareerTransit(mockHoroscope, createMockForecastContext(mockHoroscope, asOf));
+    const saturnFactors = result.factors.filter(f => f.planet === Planet.SATURN);
     expect(saturnFactors.length).toBeGreaterThan(0);
-
-    // Any Saturn factor that was CHALLENGE or NEUTRAL must NOT be force-flipped to SUPPORT
+    for (const factor of result.factors) expect(factor).not.toHaveProperty('dashaEvidenceIds');
     for (const factor of saturnFactors) {
       if (factor.category === 'CAREER_LORD_TRANSIT' && (factor.houses?.includes(8) || factor.houses?.includes(12))) {
         expect(factor.direction).toBe('CHALLENGE');
-        expect(factor.dashaEvidenceIds).toContain('DASHA_FACT_SAT_SUPPORT');
       }
     }
   });

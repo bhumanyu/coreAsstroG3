@@ -16,59 +16,34 @@ export const CareerTimingSection: React.FC<CareerTimingSectionProps> = ({
 
   const {
     natalPromise,
-    dashaEffect,
     transitEffect,
-    overallEffect,
-    confidence,
     factors,
     summary
   } = timingSynthesis;
-
-  const effectBadgeColor =
-    overallEffect === 'ACTIVATES'
-      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200 border-emerald-300'
-      : overallEffect === 'MODIFIES'
-      ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200 border-amber-300'
-      : overallEffect === 'CHALLENGES'
-      ? 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200 border-rose-300'
-      : 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200 border-slate-300';
 
   return (
     <div className={`p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-4 ${className}`}>
       <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
         <div>
           <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-            Career Timing Synthesis (CW-03)
+            Career Transit Context
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Integrates Natal Promise (Ceiling), Current Dasha, and Active Transit Triggers
+            Independent transit factors alongside the natal promise; Dasha activation is assessed separately.
           </p>
         </div>
-        <span className={`px-3 py-1 text-xs font-semibold rounded-full border ${effectBadgeColor}`}>
-          {overallEffect}
-        </span>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
         <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
           <div className="text-slate-500 dark:text-slate-400 mb-1 font-medium">Natal Promise</div>
           <div className="font-semibold text-slate-900 dark:text-slate-100">{natalPromise}</div>
           <div className="text-[10px] text-slate-400 mt-0.5">Authoritative Ceiling</div>
         </div>
         <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
-          <div className="text-slate-500 dark:text-slate-400 mb-1 font-medium">Dasha Effect</div>
-          <div className="font-semibold text-slate-900 dark:text-slate-100">{dashaEffect}</div>
-          <div className="text-[10px] text-slate-400 mt-0.5 font-sans">CW-02 Dasha Layer</div>
-        </div>
-        <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
           <div className="text-slate-500 dark:text-slate-400 mb-1 font-medium">Transit Effect</div>
           <div className="font-semibold text-slate-900 dark:text-slate-100">{transitEffect}</div>
           <div className="text-[10px] text-slate-400 mt-0.5">Gochara Trigger</div>
-        </div>
-        <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
-          <div className="text-slate-500 dark:text-slate-400 mb-1 font-medium">Confidence Score</div>
-          <div className="font-semibold text-slate-900 dark:text-slate-100">{(confidence * 100).toFixed(0)}%</div>
-          <div className="text-[10px] text-slate-400 mt-0.5">Deterministic Metric</div>
         </div>
       </div>
 
