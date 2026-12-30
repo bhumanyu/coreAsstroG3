@@ -91,13 +91,13 @@ describe('RashiForecastCard', () => {
     await screen.findByText('aries weekly Horoscope');
 
     fireEvent.change(screen.getByRole('combobox', { name: 'Browse another Rashi' }), {
-      target: { value: 'gemini' }
+      target: { value: 'GEMINI' }
     });
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
     await screen.findByText('gemini weekly Horoscope');
 
     fireEvent.change(screen.getByRole('combobox', { name: 'Browse another Rashi' }), {
-      target: { value: 'aries' }
+      target: { value: 'ARIES' }
     });
     await screen.findByText('aries weekly Horoscope');
     expect(fetchMock).toHaveBeenCalledTimes(3);
