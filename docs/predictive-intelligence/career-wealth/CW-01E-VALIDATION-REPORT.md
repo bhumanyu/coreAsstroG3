@@ -129,3 +129,92 @@ Engineering status: authored and published for review, owner acceptance pending;
 - `npm.cmd run lint`, `npx.cmd tsc --noEmit`, `npm.cmd test`, `npm.cmd run build`, `git diff --check`; server verification, exact-SHA CI, Gate-0 and Browser Acceptance per established release process.
 
 **Status separation:** implementation authored, not execution-verified; no new domain approval (DR-05/DR-06 still pending); release certification not granted. FIX-11 targeted owner acceptance and prior Gate-0 disposition remain independent pending obligations. No CI workflow was manually triggered or inspected for this candidate. Manifestation/AI CW-09 compatibility dependencies are deferred to E-06; E-03 through E-06 are not declared complete. The PR remains open for owner verification.
+
+## E-03 — Phase 0 provenance boundary audit
+
+### Base and carry-forward gates
+
+Audited main: `f11fa88547cecf3fb9aa36c203db7dc9eaed75f0`. PR #233's report successor `84dc86ebf47ab9c8bcf2d5791d78eccab0ed6ed6` is an ancestor. Local source mirror `0e17caa` synchronized all 19 changed files against their GitHub blob SHAs; local mirror commit identity is not a GitHub SHA. No production edits made.
+
+Executed against that source, before E-03 changes:
+
+| Command | Actual result |
+|---|---|
+| `npx --no-install vitest run src/domain/career/CareerDomainInterpreterV2.test.ts -t "E-02 A5"` | 1 file, 1 test passed, 124 skipped by filter; 13.62s. The single test executes all nine intervention variants, the independent Saturn transit position positive control (full timing input and explicit H10 occupancy), and unavailable forecast. |
+| `npx --no-install vitest run src/ai/context/aiContextFactory.test.ts src/domain/careerWealth/finalSynthesis/careerFinalSynthesis.test.ts` | 2 files, 108 tests passed; 10.12s. |
+| Full root test, lint, build, server, Browser Acceptance, Gate-0 | Not run by this audit; not claimed. |
+
+Historical timing audit: `LegacyCareerTimingFields` is the optional historical field interface extended by CareerTimingSynthesis; `LegacyCareerTransitLink` is the optional historical link on CareerTimingFactor (not CareerTransitFactor). `aiContextFactory.ts:935–963` rejects records with any own historical dashaEffect/overallEffect/confidence property or any dashaEvidenceIds on factors; remaining dashaEvidenceIds reads there belong to manifestation/Wealth projections, not the independent Career transit fact. `CareerTimingSection.tsx:17–20` withholds historical combined records; SharedTimingSection passes the legacy DTO without recomputation. `careerWealth/finalSynthesis/careerFinalSynthesis.ts:86,155,274,345` uses historical combined effect, confidence and links in CW-05 only; when absent, uses transitEffect for existing compatibility fallback. `finalSynthesisEvidence.ts:40` maps historical Career/Wealth factor links. Interpreter stores the new timing DTO, calls legacy CW-05 after C11, and passes timing through the C11 integration; C11 reads transitEffect only. Old field declarations remain optional, so old serialized shapes are not removed; this audit did not execute full snapshot import/browser acceptance. No migration asserted.
+
+### Producer field lineage
+
+| Producer / field | Namespace and origin | E-03 restriction |
+|---|---|---|
+| C5 CareerPlanetaryRelevance.planet, relatedPlanets, relatedHouses | Participant and house attributes | Never occurrence IDs. |
+| C5 relevance, roles, reasons, effect, expressionHints, conditional, statement, careerAspectFeedAvailability | Derived assessment attributes/enum reason categories; no occurrence, rule or source reference | Preserve findings and availability; do not infer rule IDs from enum values. |
+| C5 careerHouseAspects[].occurrenceId | Actual outgoing aspect occurrence passed through from planetary influence record by getCareerHouseAspectDetails | Keep only actual, validated matching participant records. aspectType, targetHouse, targetPlanet, sourceNature, naturalNature, functionalNature, qualified, houseCategory are attributes. |
+| C5 evidenceOccurrences[].kind, house, identityDiagnostic | Classification/house/diagnostic, not source ID | Preserve diagnostic distinction. |
+| C5 evidenceOccurrences[].occurrenceId, LORDSHIP/OCCUPANCY/NATURAL_KARAKA | c5OccurrenceId generates a C5 fact key from planet/house; natural-karaka code explicitly notes rule-derived fact, not source occurrence. No upstream occurrence supplied. | Existing producer-owned generated keys must not be advertised as upstream producer occurrence IDs; do not generate new IDs. |
+| C5 evidenceOccurrences[].occurrenceId, YOGA | getCareerYogaOccurrences takes supplied sourceOccurrenceId/occurrenceId/evidenceId when present; otherwise uses generated C5 key, including yoga without evidence. | Flattened C5 record loses supplied-vs-generated distinction. Cannot guarantee genuine origin for arbitrary strings without an explicit producer contract; do not parse IDs or guess on planet. |
+| C5 evidenceOccurrences[].occurrenceId, ASPECT | Actual aspect occurrence from careerHouseAspects; missing stays missing. | Preserve actual occurrence only; duplicates/mismatched participants fail closed. Existing dropCollidingGeneratedIds quarantines collisions for non-aspect candidates. |
+| C6 CareerPlanetaryConditionResult.planet, relatedPlanets | Participants | Not sources. |
+| C6 relevance, condition, dignity, affliction, motion, combustion, conditional, afflictionAssessed, assessment, assessmentDetails.status/missingFactors/partiallyResolvedFactors, statement | Assessment fields/coverage/reason text, not IDs | Keep existing findings, not source or rule names. |
+| C6 positiveFactors/negativeFactors (type, effect, statement) | Factor category, direction, explanation only | No occurrence/rule ID fields in CareerPlanetaryConditionFactor. |
+| C6 combustionAssessment | planet, separation, category, applied/deep orb, retrograde: fact attributes; ruleVersion and provenance: engine rule version/source text, not standalone occurrence/rule ID | Preserve original canonical record; do not turn ruleVersion/provenance into ID. |
+| C6 planetaryInfluenceTrace | trace.planet identifies participant; intrinsicStrength and structuralRelationships carry facts, calculationContext and evidenceAvailability carry metadata, diagnostics are diagnostics. Environmental aspect rows carry optional actual occurrenceId plus sourcePlanet/targetPlanet, geometry, classificationBasis/naturalClassificationProvenance and rule version. | Existing C9 extracts occurrenceId from benefic/malefic/mixed/unassessed incoming rows; validate trace planet, target and duplicates. Missing coverage or condition facts have no fabricated ID. |
+| C6 nonConsumedInfluence[].record | Same aspect record carried for non-consumption; reason/notConsumedReason/futurePolicyDimension/candidateConsumer are reason/consumer codes | Retain as context, never duplicate vote or convert to adverse finding. |
+| C7 lordRelationships[].sourceOccurrenceId | Actual C4 relationship occurrence passed through unchanged by careerLordRelationshipIntegration → careerLordRelationshipSemantics; C7 occurrenceId is a different producer identity | Existing C7 duplicate quarantine and CONTEXT_ONLY preserved. |
+
+Current `careerDashaIntegration.ts:629–640,1033–1045` builds planet contexts by planet and unions all C5 occurrenceIds and C6 incoming trace occurrenceIds; no source-origin filter at this boundary. `careerDashaActivation.ts:379–400` dedupes/sorts those declared arrays. Both current and selected mechanism-aware routes need the same source validation; C5 producer changes to distinguish supplied and generated keys, or C6 factor-ID exposure beyond existing aspect records, are independent owner-approved producer work. C5/C6 missing source IDs remain missing.
+
+### C9 namespaces (actual emission)
+
+In `careerDashaActivation.ts::buildActivationEvidence` (not Integration; Integration owns aggregation), createCanonicalEvidenceKey in ActivationRules builds level:planet:role:direction:suffix. Each key is a generated C9 output-row identity, **not** a rule identifier.
+
+| Evidence row | sourceIds input | activationRuleIds input |
+|---|---|---|
+| STRUCTURAL | empty (category arrays nevertheless repeat relevance/condition references) | structuralKey (generated) |
+| PLANETARY_RELEVANCE | C5 occurrenceIds described above | relevanceKey (generated) |
+| PLANETARY_CONDITION | C6 incoming aspect occurrenceIds | conditionKey (generated) |
+| EXPRESSION | C8 evidence.id, actual C8 row identity from the adapter; validate owner/participant | exprKey (generated); legacy CareerExpressionEvidence has no ruleId; sourceMechanismProvenance.evidence has explicit evidenceId/sourceMechanismId/sourceEvidenceIds/ruleId/role, usable only through validated ownership |
+| TIMING | empty | timingKey (generated) |
+| ACTIVATION | sorted union of C5/C6/C8 and mechanismSourceEvidenceIds | activationKey (generated) + mechanismRuleIds supplied by optional input; caller-supplied strings are not verified approved rules merely by field name |
+
+Integration's buildCanonicalEvidence: sourceIdsByCategory/Role and aggregate sourceIds union preserved and sorted; activationRuleIds union is copied into provenance.ruleIds. mergeCanonicalEvidenceEntries unions source and rule refs, checks conflicting period/participant/effect fields. CareerDashaCanonicalEvidence has no singular ruleId field; mapDashaEvidence deliberately emits no arbitrary representative rule for aggregated evidence (including MIXED split). No need to add a duplicate field. Genuine C7/C4 linkage rows carry real sourceOccurrenceId; existing proposed linkage catalogue v0.1.0 has empty approval registry, so its ruleIds cannot be promoted as approved C9 activation rules. Missing catalogue approval/source rule IDs diagnosed by evidenceFor. Explicit C8 producer rule IDs and mechanism references require validated source ownership; mechanismAwareInput's opaque string arrays are not blanket authority.
+
+### Root relationship and temporal identity
+
+`resolveNatalRootEvidenceIds(natal, planet)` (Integration:1258–1293) parses buildEvidenceIdentityKey format to compare CAREER/NATAL/D1 and subject planet, or uses fixed underscore segments 6/7 on CAREER_STRUCTURAL keys. It accepts PRIMARY_PROMISE with SUPPORT/MIXED/CHALLENGE. The function does not parse CAREER_DASHA strings or match level today; its actual defect is same-planet inference, not explicit source ownership. It can attach unrelated same-planet natal occurrences. buildCanonicalEvidence calls it for each level's planet; therefore repeated lord across periods can inherit unrelated identical roots.
+
+A real join exists for **relationship records**: C4 structural evidence relationship.lordA/lordB + occurrence.id → C7 sourceOccurrenceId passed through the integration/semantics → C9 hierarchy.linkageAssessments evidence with level, planet, source, relatedPlanet, relationshipHouses, sourceOccurrenceId. Match actual C4 record ID and participant roles/houses; do not infer from generated keys. C4 toDomainEvidence in careerStructuralReasoningIntegration preserves relationship evidence.id in provenance.evidenceId; verify exact occurrence-to-weighted source ownership in careerNatalConvergence → classifyReasoningEvidence → deduplicateReasoningEvidence → canonicalToWeighted, not delimiter/substring matching. Natal evidence is C4 only, not C5/C6 records. Genuine explicit unique relationship can establish a root reference as provenance, without elevating context-only C7 into activation authority. For nonrelationship cases no explicit join may be present; leave unresolved using existing provenance diagnostics and document missing producer contract. No arbitrary winner for duplicate/conflicting occurrences. Mapper validateRootEvidenceLinks delegates to validateDomainEvidenceRootLinks; roots must identify canonical DomainEvidence.identityKey, not occurrence or source IDs; unresolved/self/cycle diagnostics feed evidenceContinuity. Mapper normalizeSourceIds currently converts colon→underscore for existing continuity compatibility; no second mapper or new identity scheme proposed.
+
+CareerDashaCanonicalPeriod has optional CanonicalDashaPeriodId and parentPeriodId (canonical types:185–186), level, planet, original start/end. Current and selected temporal integration validates producer IDs (asCanonicalDashaPeriodId, parseDashaPeriodId, parent scope); buildCanonicalPeriod copies them. buildCareerDashaEvidenceIdentity includes validated period identity or UNSCOPED marker in semantic row identity; it does not generate a period ID. Legacy unscoped periods remain absent, not matched by planet+level; never substitute selected PBA IDs or C9 evidence key. No changes to temporal or hierarchy rules.
+
+### Consumer and authority inventory
+
+| Reader | Fields / impact |
+|---|---|
+| careerDashaActivation.ts extractUpstreamEvidenceIds and diagnostic block | relevance/condition presence contributes C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE, not effect computation. Changes exact serialized activation/diagnostic trace. |
+| careerDashaIntegration.ts buildCanonicalEvidence, mergeCanonicalEvidenceEntries, assemble canonical analysis | rule/source/root projections, duplicate and period diagnostics, aggregate rootEvidenceIds. |
+| canonicalCareerEvidenceMapper.ts mapDashaEvidence / validateRootEvidenceLinks; careerEvidenceMapper.ts; evidenceContinuity.ts | relatedEvidenceIds, semantic rootIds; exact occurrence/accounting, contradictions and missing references. C9 singular ruleId intentionally not chosen. |
+| C11 careerFinalSynthesisIntegration.ts collectDashaSourceIds/collectDashaRuleIds, deriveCareerProducerEvidenceQuality | unions sources/rules into returned C11; per-record completeness reads their presence. |
+| C11 careerFinalSynthesis.ts deriveConfidence, buildEvidenceTrace | provenance presence/quality caps confidence; outputs sourceIds, ruleIds, evidenceTrace. |
+| careerAnalyticalAxes.ts | provenance ruleIds, activationRuleIds feed axis/counter and period references. |
+| careerFactorEligibility.ts; careerSemanticEvidenceGroups.ts | root linkage, rule and resolved identities control presentation eligibility and grouping (C9 mapper currently lacks singular ruleId). |
+| careerReasoningHierarchy.ts | root intersection with natal semantic identities for compatibility trace. |
+| careerEvents/careerEventEngine.ts; careerEventTimeline/careerEventTimelineEngine.ts; careerOutcomeQualification/careerOutcomeEngine.ts; careerProfession/careerProfessionEngine.ts | actual natal root overlap required for opportunity/events/outcomes/qualification traces; fewer valid links can remove unsupported qualifications. Not safe to preserve inferred links simply to retain legacy output. |
+| careerInterpretation/careerInterpretationRelationships.ts | sourceIdsByCategory.expression links to C8 evidence. |
+| productAnalysisMapper.ts | period row.activationRuleIds only produces singular ruleId for exactly one; derivedFromIds copies sourceIds, C11 and axes ruleIds and technical sourceIds forwarded. |
+| ai/context/careerIntelligenceProjection.ts and downstream serialized products/snapshots | C11 source/rule IDs and evidenceTrace copied; no migration in E-03. |
+
+### Blocking acceptance-contract conflict — owner decision required
+
+The request requires both removal of false provenance/root references **and exact equality of the full C9 and C11 serialized results**. These are mutually exclusive on the audited code:
+1. C9 buildActivationEvidence uses generated row keys in activationRuleIds and buildCanonicalEvidence exports those as ruleIds. Removing them necessarily changes C9 JSON.
+2. C11 collectDashaRuleIds/collectDashaSourceIds explicitly hands their aggregate to the result and evidenceTrace (Integration:290–316,617–655; finalSynthesis:783,833–834). Removal necessarily changes C11 JSON even if final status/direction remain equal.
+3. C11 deriveCareerProducerEvidenceQuality (Integration:535–549) classifies HIGH only when each record has nonblank source and rule IDs, MEDIUM if any provenance and incomplete, LOW if none. Removing last fake rule from a record can change HIGH to MEDIUM; deriveConfidence (finalSynthesis:433–482) consumes this and provenance availability. Cannot guarantee confidence invariance for all input combinations without retaining false provenance or changing the frozen confidence policy.
+4. Root overlap is a real downstream precondition for existing event, timeline and outcome qualification. Correcting false roots may legitimately remove unsupported conclusions in those independent scopes; do not retrofit them to preserve golden snapshots.
+
+Proposed acceptance boundary, pending owner approval: exact invariance of C9 effect/direction/strength, role, period identity, date/interval and DR-08 hierarchy; exact C11 natal/final direction, strength, status and timing policy, with explicit expected differences only for corrected source/rule/root references, diagnostics, coverage and their existing-policy consequences. If confidence must remain unchanged, classify any confidence change as a blocker and request an owner ruling rather than modify policy. Full byte equality is achievable only for fields outside corrected provenance/diagnostics, not the entire objects. Do not add dummy IDs, suppress diagnostics, or choose arbitrary roots to satisfy an impossible assertion.
+
+**Phase 0 complete; production E-03A–E blocked pending owner clarification.** No producer, activation, mapper, confidence, C11, Wealth, UI, AI or snapshot code changed. No E-03 implementation tests or exact post-change acceptance results claimed. Engineering: entry suites passed, audit only. Domain approval: DR-05/DR-06 pending; no new owner rule asserted. Release certification: not granted; independent Gate-0/FIX-11 acceptance outstanding. Implementation candidate and report-successor SHAs will be recorded only when such commits exist; audit SHA is the docs-only PR head.
