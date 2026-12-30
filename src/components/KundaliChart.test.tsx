@@ -3,9 +3,11 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { KundaliChart } from './KundaliChart';
 import { calculateHoroscope } from '../engine/astroEngine';
-import { ChartType, type Chart } from '../types';
+import { ChartType, Planet, type Chart } from '../types';
 import { CANONICAL_BIRTH_DETAILS } from '../test/fixtures/canonicalChart';
 import i18n from '../i18n/i18n';
+import { chartAspectAdapter } from './chartAspects/chartAspectAdapter';
+import { projectChartAspects } from '../engine/chartAspectProjection';
 
 describe('KundaliChart accessible aspect interaction', () => {
   it('supports keyboard toggle and deselect on real planet buttons', async () => {
@@ -63,6 +65,47 @@ describe('KundaliChart accessible aspect interaction', () => {
     expect(container.querySelector('[data-aspect-status]')).toBeNull();
     expect(container.querySelector('[data-aspect-houses]')).toBeNull();
     expect(container.querySelector('[data-selected-planet]')).toBeNull();
+  });
+
+  it('renders projected Mars relationship lines and replaces or clears selection', () => {
+    const horoscope = calculateHoroscope(CANONICAL_BIRTH_DETAILS, { asOf: '2026-12-30T00:00:00Z' });
+    const chart = horoscope.charts[ChartType.D1];
+    const projection = projectChartAspects(chartAspectAdapter(chart));
+    const marsEdges = projection.planetToHouseAspects.filter(edge => edge.sourcePlanet === Planet.MARS);
+
+    render(<KundaliChart chart={chart} />);
+    expect(screen.queryAllByTestId('aspect-line')).toHaveLength(0);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Select Mars aspects' }));
+    const marsLines = screen.getAllByTestId('aspect-line');
+    expect(marsLines).toHaveLength(marsEdges.length);
+    marsLines.forEach((line, index) => {
+      expect(line).toHaveAttribute('data-source-house', String(marsEdges[index].sourceHouse));
+      expect(line).toHaveAttribute('data-target-house', String(marsEdges[index].targetHouse));
+      expect(line).toHaveAttribute('data-aspect-ordinal', String(marsEdges[index].aspectOrdinal));
+      expect(line).toHaveAttribute('data-source-planet', 'MARS');
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mars aspects selected' }));
+    expect(screen.queryAllByTestId('aspect-line')).toHaveLength(0);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Select Mars aspects' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Select Jupiter aspects' }));
+    const jupiterEdges = projection.planetToHouseAspects.filter(edge => edge.sourcePlanet === Planet.JUPITER);
+    expect(screen.getAllByTestId('aspect-line')).toHaveLength(jupiterEdges.length);
+  });
+
+  it('preserves selection across layouts and removes lines when the chart is unavailable', () => {
+    const horoscope = calculateHoroscope(CANONICAL_BIRTH_DETAILS, { asOf: '2026-12-30T00:00:00Z' });
+    const chart = horoscope.charts[ChartType.D1];
+    const { rerender } = render(<KundaliChart chart={chart} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Select Mars aspects' }));
+    fireEvent.click(screen.getByRole('button', { name: 'South Indian' }));
+    expect(screen.getAllByTestId('aspect-line').length).toBeGreaterThan(0);
+
+    rerender(<KundaliChart chart={{ positions: {} } as Chart} />);
+    expect(screen.queryAllByTestId('aspect-line')).toHaveLength(0);
   });
 
 });

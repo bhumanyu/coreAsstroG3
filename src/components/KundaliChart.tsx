@@ -8,6 +8,9 @@ import { useAstrologyNames } from '../i18n/useAstrologyNames';
 
 import { resolveChartAscendant } from './chartAspects/chartAspectAdapter';
 import { useChartAspectProjection } from './chartAspects/useChartAspectProjection';
+import { NORTH_HOUSE_COORDINATES, SOUTH_INDIAN_SIGN_LAYOUT } from './chartAspects/aspectLineGeometry';
+import { NorthIndianAspectOverlay } from './chartAspects/NorthIndianAspectOverlay';
+import { SouthIndianAspectOverlay } from './chartAspects/SouthIndianAspectOverlay';
 
 interface KundaliChartProps {
   chart: Chart;
@@ -154,25 +157,23 @@ const ChartLegend: React.FC = () => {
 // inner diamond that joins the side midpoints.
 interface NorthHouseGeometry {
   points: string;
-  cx: number;
-  cy: number;
   labelWidth: number;
   isDiamond: boolean;
 }
 
 const NORTH_HOUSES: Record<number, NorthHouseGeometry> = {
-  1: { points: '50,0 75,25 50,50 25,25', cx: 50, cy: 25, labelWidth: 36, isDiamond: true },
-  2: { points: '0,0 50,0 25,25', cx: 25, cy: 9, labelWidth: 30, isDiamond: false },
-  3: { points: '0,0 0,50 25,25', cx: 9, cy: 25, labelWidth: 30, isDiamond: false },
-  4: { points: '0,50 25,75 50,50 25,25', cx: 25, cy: 50, labelWidth: 36, isDiamond: true },
-  5: { points: '0,50 0,100 25,75', cx: 9, cy: 75, labelWidth: 30, isDiamond: false },
-  6: { points: '0,100 50,100 25,75', cx: 25, cy: 91, labelWidth: 30, isDiamond: false },
-  7: { points: '50,100 75,75 50,50 25,75', cx: 50, cy: 75, labelWidth: 36, isDiamond: true },
-  8: { points: '50,100 100,100 75,75', cx: 75, cy: 91, labelWidth: 30, isDiamond: false },
-  9: { points: '100,50 100,100 75,75', cx: 91, cy: 75, labelWidth: 30, isDiamond: false },
-  10: { points: '100,50 75,25 50,50 75,75', cx: 75, cy: 50, labelWidth: 36, isDiamond: true },
-  11: { points: '100,0 100,50 75,25', cx: 91, cy: 25, labelWidth: 30, isDiamond: false },
-  12: { points: '50,0 100,0 75,25', cx: 75, cy: 9, labelWidth: 30, isDiamond: false }
+  1: { points: '50,0 75,25 50,50 25,25', labelWidth: 36, isDiamond: true },
+  2: { points: '0,0 50,0 25,25', labelWidth: 30, isDiamond: false },
+  3: { points: '0,0 0,50 25,25', labelWidth: 30, isDiamond: false },
+  4: { points: '0,50 25,75 50,50 25,25', labelWidth: 36, isDiamond: true },
+  5: { points: '0,50 0,100 25,75', labelWidth: 30, isDiamond: false },
+  6: { points: '0,100 50,100 25,75', labelWidth: 30, isDiamond: false },
+  7: { points: '50,100 75,75 50,50 25,75', labelWidth: 36, isDiamond: true },
+  8: { points: '50,100 100,100 75,75', labelWidth: 30, isDiamond: false },
+  9: { points: '100,50 100,100 75,75', labelWidth: 30, isDiamond: false },
+  10: { points: '100,50 75,25 50,50 75,75', labelWidth: 36, isDiamond: true },
+  11: { points: '100,0 100,50 75,25', labelWidth: 30, isDiamond: false },
+  12: { points: '50,0 100,0 75,25', labelWidth: 30, isDiamond: false }
 };
 
 export const KundaliChart: React.FC<KundaliChartProps> = ({
@@ -184,9 +185,9 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
 }) => {
   const [style, setStyle] = useState<'NORTH' | 'SOUTH'>('NORTH');
   const { t } = useTranslation('astrology');
-  const { signName } = useAstrologyNames();
+  const { signName, planetName } = useAstrologyNames();
 
-  const { interaction, selectPlanet } = useChartAspectProjection(chart);
+  const { projection, interaction, selectPlanet } = useChartAspectProjection(chart);
   const ascSign = resolveChartAscendant(chart);
   const ascSignMeta = ascSign ? SIGNS_METADATA[ascSign] : undefined;
 
@@ -256,16 +257,9 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
   // Row 1: Aquarius (11), [CENTER], [CENTER], Cancer (4)
   // Row 2: Capricorn (10), [CENTER], [CENTER], Leo (5)
   // Row 3: Sagittarius (9), Scorpio (8), Libra (7), Virgo (6)
-  const southIndianSignLayout = [
-    [12, 1, 2, 3],
-    [11, null, null, 4],
-    [10, null, null, 5],
-    [9, 8, 7, 6]
-  ];
-
   // North Indian Chart: house number -> sign number (whole-sign houses from lagna)
   const getHouseSign = (houseNum: number) => {
-    let s = (ascNumber + houseNum - 1) % 12;
+    const s = (ascNumber + houseNum - 1) % 12;
     return s === 0 ? 12 : s;
   };
 
@@ -279,6 +273,13 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
       planets: signPlanetsMap[signNum] || []
     };
   });
+
+  const selectedAspectEdges = interaction.selectedPlanet
+    ? projection.planetToHouseAspects.filter(edge => edge.sourcePlanet === interaction.selectedPlanet)
+    : [];
+  const selectedAspectHouses = Array.from(new Set(selectedAspectEdges.map(edge => edge.targetHouse)))
+    .sort((a, b) => a - b)
+    .join(', ');
 
   return (
     <div className="bg-ca-surface/90 border border-ca-border rounded-2xl p-5 shadow-xl">
@@ -318,13 +319,25 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
         </div>
       </div>
 
+      {interaction.selectedPlanet && (
+        <p className="sr-only">
+          {selectedAspectEdges.length > 0 && t('aspects.aspectRelationships', {
+            planet: planetName(interaction.selectedPlanet),
+            houses: selectedAspectHouses
+          })}
+          {projection.computationStatus === 'PARTIAL' &&
+            ` ${t('aspects.partialAspectRelationships')}`}
+        </p>
+      )}
+
       {/* Chart Canvas Renders */}
       {style === 'SOUTH' ? (
         /* South Indian Grid Renders */
         <div>
-          <div className="aspect-square max-w-md mx-auto grid grid-cols-4 grid-rows-4 gap-1 bg-ca-primary-soft/40 border-2 border-ca-primary/40 p-1.5 rounded-xl shadow-inner">
-            {southIndianSignLayout.map((row, rIdx) =>
-              row.map((signNum, cIdx) => {
+          <div className="aspect-square max-w-md mx-auto relative bg-ca-primary-soft/40 border-2 border-ca-primary/40 p-1.5 rounded-xl shadow-inner">
+            <div className="relative w-full h-full grid grid-cols-4 grid-rows-4 gap-1">
+              {SOUTH_INDIAN_SIGN_LAYOUT.map((row, rIdx) =>
+                row.map((signNum, cIdx) => {
                 if (signNum === null) {
                   // Center Box
                   if (rIdx === 1 && cIdx === 1) {
@@ -392,8 +405,14 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
                     </div>
                   </div>
                 );
-              })
-            )}
+                })
+              )}
+              <SouthIndianAspectOverlay
+                projection={projection}
+                selectedPlanet={interaction.selectedPlanet}
+                ascendantSignNumber={ascNumber}
+              />
+            </div>
           </div>
           <ChartLegend />
         </div>
@@ -423,9 +442,14 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
               ))}
             </svg>
 
+            <NorthIndianAspectOverlay
+              projection={projection}
+              selectedPlanet={interaction.selectedPlanet}
+            />
+
             {/* House labels positioned at each region's centroid so text stays
                 clear of the house borders. */}
-            <div className="absolute inset-0">
+            <div className="absolute inset-0 z-20">
               {northHouses.map(({ houseNum, signNum, isLagna, geo, planets }) => {
                 const signMeta = SIGNS_METADATA[SIGNS_ORDER[signNum - 1]];
                 return (
@@ -439,8 +463,8 @@ export const KundaliChart: React.FC<KundaliChartProps> = ({
                     isLagna={isLagna}
                     isDiamond={geo.isDiamond}
                     style={{
-                      left: `${geo.cx}%`,
-                      top: `${geo.cy}%`,
+                      left: `${NORTH_HOUSE_COORDINATES[houseNum]?.x ?? 50}%`,
+                      top: `${NORTH_HOUSE_COORDINATES[houseNum]?.y ?? 50}%`,
                       width: `${geo.labelWidth}%`
                     }}
                     signName={signName(signMeta?.sign)}
