@@ -306,6 +306,11 @@ export const resources = {
       legendExalted: 'Exalted',
       legendDebilitated: 'Debilitated',
       legendVargottama: 'Vargottama',
+      aspects: {
+        selectPlanet: 'Select {{planet}} aspects',
+        clearSelection: 'Clear aspect selection',
+        planetSelected: '{{planet}} aspects selected'
+      },
       house: 'House',
       planetaryFactsTitle: 'Planetary Facts & Dignity Analysis',
       planetaryFactsDescription: 'Computed ecliptic coordinates, signs, nakshatra padas, dignities, and motion states',
@@ -4418,6 +4423,11 @@ export const resources = {
       legendExalted: 'उच्च',
       legendDebilitated: 'नीच',
       legendVargottama: 'वर्गोत्तम',
+      aspects: {
+        selectPlanet: '{{planet}} के पहलुओं का चयन करें',
+        clearSelection: 'पहलू चयन साफ़ करें',
+        planetSelected: '{{planet}} के पहलुओं का चयन किया गया'
+      },
       house: 'भाव',
       planetaryFactsTitle: 'ग्रह विवरण और स्थिति विश्लेषण',
       planetaryFactsDescription: 'गणना किए गए क्रांतिवृत्त निर्देशांक, राशियाँ, नक्षत्र चरण, ग्रह स्थितियाँ और गति',
