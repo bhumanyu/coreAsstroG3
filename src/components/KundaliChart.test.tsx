@@ -1,10 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { KundaliChart } from '../KundaliChart';
-import { calculateHoroscope } from '../../engine/astroEngine';
-import { ChartType, type Chart } from '../../types';
-import { CANONICAL_BIRTH_DETAILS } from '../../test/fixtures/canonicalChart';
-
+import { KundaliChart } from './KundaliChart';
+import { calculateHoroscope } from '../engine/astroEngine';
+import { ChartType, type Chart } from '../types';
+import { CANONICAL_BIRTH_DETAILS } from '../test/fixtures/canonicalChart';
 describe('KundaliChart aspect integration', () => {
   it('updates projection on chart switch but not layout switch', () => {
     const horoscope = calculateHoroscope(CANONICAL_BIRTH_DETAILS, { asOf: '2026-12-30T00:00:00Z' });
