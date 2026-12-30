@@ -9,9 +9,7 @@ import type {
   CareerNatalAnalysis
 } from '../careerNatalAnalysis';
 
-import {
-  parseEvidenceIdentityKey
-} from '../../careerWealth/provenance';
+import { resolveC5SourceOccurrences, resolveC6SourceOccurrences, resolveExplicitNatalRoots } from './careerDashaEvidenceProvenance';
 
 import type {
   CareerExpressionAnalysis,
@@ -489,6 +487,7 @@ function mergeCareerExpressionAnalyses(
 }
 
 function buildPlanetContexts(
+  horoscope: Horoscope,
   natal: CareerNatalAnalysis,
   expression: CareerExpressionAnalysis | undefined,
   expressionAnalysisStatus: CareerDashaExpressionAnalysisStatus,
@@ -626,19 +625,8 @@ function buildPlanetContexts(
       ...(relevance?.careerAspectFeedAvailability !== undefined
         ? { careerAspectFeedAvailability: relevance.careerAspectFeedAvailability }
         : {}),
-      relevanceEvidenceIds: Object.freeze(Array.from(new Set(
-        (relevance?.evidenceOccurrences ?? [])
-          .flatMap(item => item.occurrenceId ? [item.occurrenceId] : [])
-      )).sort()),
-      conditionEvidenceIds: Object.freeze(
-        Array.from(new Set([
-          ...(condition?.planetaryInfluenceTrace?.environmentalInfluence.beneficAspectSources ?? []),
-          ...(condition?.planetaryInfluenceTrace?.environmentalInfluence.maleficAspectSources ?? []),
-          ...(condition?.planetaryInfluenceTrace?.environmentalInfluence.mixedAspectSources ?? []),
-          ...(condition?.planetaryInfluenceTrace?.environmentalInfluence.unassessedAspectSources ?? [])
-        ].flatMap(item => item.occurrenceId ? [item.occurrenceId] : [])
-        )).sort()
-      )
+      relevanceEvidenceIds: resolveC5SourceOccurrences(horoscope, natal, planet, relevance),
+      conditionEvidenceIds: resolveC6SourceOccurrences(natal, planet, condition)
     });
 
     planetContexts.push(planetContext);
@@ -741,6 +729,7 @@ function buildCareerDashaActivationContext(
   const expressionAnalysisStatus = expression?.analysisStatus ?? 'UNAVAILABLE';
   const planetContexts = mechanismAwareInput
     ? buildPlanetContextsFromMechanismAware(
+        horoscope,
         natal,
         mechanismAwareInput,
         expressionAnalysisStatus,
@@ -751,6 +740,7 @@ function buildCareerDashaActivationContext(
         timingPlanets
       )
     : buildPlanetContexts(
+        horoscope,
         natal,
         expression,
         expressionAnalysisStatus,
@@ -884,6 +874,7 @@ function buildCareerDashaActivationContext(
  * Never creates a mechanism or natal promise.
  */
 function buildPlanetContextsFromMechanismAware(
+  horoscope: Horoscope,
   natal: CareerNatalAnalysis,
   mechanismAwareInput: CareerDashaMechanismAwareInput,
   expressionAnalysisStatus: CareerDashaExpressionAnalysisStatus,
@@ -1030,17 +1021,8 @@ function buildPlanetContextsFromMechanismAware(
       ...(relevance?.careerAspectFeedAvailability !== undefined
         ? { careerAspectFeedAvailability: relevance.careerAspectFeedAvailability }
         : {}),
-      relevanceEvidenceIds: Object.freeze(Array.from(new Set(
-        (relevance?.evidenceOccurrences ?? [])
-          .flatMap(item => item.occurrenceId ? [item.occurrenceId] : [])
-      )).sort()),
-      conditionEvidenceIds: Object.freeze(Array.from(new Set([
-        ...(condition?.planetaryInfluenceTrace?.environmentalInfluence.beneficAspectSources ?? []),
-        ...(condition?.planetaryInfluenceTrace?.environmentalInfluence.maleficAspectSources ?? []),
-        ...(condition?.planetaryInfluenceTrace?.environmentalInfluence.mixedAspectSources ?? []),
-        ...(condition?.planetaryInfluenceTrace?.environmentalInfluence.unassessedAspectSources ?? [])
-      ].flatMap(item => item.occurrenceId ? [item.occurrenceId] : [])
-      )).sort()),
+      relevanceEvidenceIds: resolveC5SourceOccurrences(horoscope, natal, planet, relevance),
+      conditionEvidenceIds: resolveC6SourceOccurrences(natal, planet, condition),
       mechanismSourceEvidenceIds: Object.freeze([...mechanismAwareInput.sourceEvidenceIds]),
       mechanismRuleIds: Object.freeze([...mechanismAwareInput.ruleIds])
     });
@@ -1229,68 +1211,6 @@ function getSelectedTimingIdentity(
       ? { pdPeriodId, pdParentPeriodId }
       : {})
   };
-}
-
-/**
- * Resolves natal root evidence IDs for a planet.
- *
- * This function extracts eligible primary-promise evidence identities associated with
- * a specific planet.
- *
- * The identityKey format for natal evidence (from buildEvidenceIdentityKey) is:
- * 'CW-<DOMAIN>-<AXIS>-<SOURCE>-<RULE_ID>-<SUBJECT_KEY>[-<OBJECT_KEY>]'
- * where SUBJECT_KEY is the planet name (e.g., 'JUPITER', 'SATURN').
- *
- * Canonical keys are accepted only when they identify CAREER/NATAL/D1 and the requested
- * subject planet. The current natal producer also emits CAREER_STRUCTURAL keys; those use
- * fixed participant slots 6 and 7. Other non-canonical keys fail closed.
- *
- * WeightedReasoningEvidence has no explicit planet/domain/phase/role fields. The
- * CareerNatalAnalysis container supplies domain/phase context, while layer and direction
- * provide the available promise/role checks. The legacy structural slot convention is the
- * remaining schema limitation.
- *
- * Returns the identityKey (semantic identity) of matching natal evidence items.
- * Occurrence evidenceId values are deliberately not used as root references.
- * If no planet is specified, returns an empty array.
- * If no matching evidence is found, returns an empty array.
- */
-function resolveNatalRootEvidenceIds(
-  natal: CareerNatalAnalysis,
-  planet?: Planet
-): readonly string[] {
-  if (!planet) {
-    return Object.freeze([]);
-  }
-
-  const matchingIds: string[] = [];
-
-  for (const evidence of natal.evidence) {
-    const parsed = parseEvidenceIdentityKey(evidence.identityKey);
-    const identitySegments = evidence.identityKey.split('_');
-    const canonicalPlanetMatch = parsed?.domain === 'CAREER' &&
-      parsed.axis === 'NATAL' &&
-      parsed.source === 'D1' &&
-      parsed.subjectKey === planet;
-    const legacyStructuralPlanetMatch = !parsed &&
-      evidence.identityKey.startsWith('CAREER_STRUCTURAL_') &&
-      (identitySegments[6] === planet || identitySegments[7] === planet);
-
-    const isPromiseDirection =
-      evidence.direction === 'SUPPORT' ||
-      evidence.direction === 'MIXED' ||
-      evidence.direction === 'CHALLENGE';
-    if (
-      (canonicalPlanetMatch || legacyStructuralPlanetMatch) &&
-      evidence.layer === 'PRIMARY_PROMISE' &&
-      isPromiseDirection
-    ) {
-      // Root references use the semantic identity namespace, never occurrence IDs.
-      matchingIds.push(evidence.identityKey);
-    }
-  }
-
-  return Object.freeze(matchingIds);
 }
 
 /**
@@ -1568,7 +1488,8 @@ export function buildCanonicalEvidence(
     const id = `${identityKey}:${activation.effect}`;
 
     // Resolve natal root evidence IDs
-    const natalRootIds = activation.planet ? resolveNatalRootEvidenceIds(natal, activation.planet) : [];
+    const roots = resolveExplicitNatalRoots(hierarchy, natal, level, activation);
+    const natalRootIds = roots.ids;
     const ruleIds = Object.freeze(
       Array.from(new Set(activation.evidence.flatMap(e => e.activationRuleIds)))
         .sort((a, b) => a.localeCompare(b))
@@ -1634,7 +1555,8 @@ export function buildCanonicalEvidence(
     );
     const addedDiagnostics = [
       ...(periodIdentity.diagnostic ? [periodIdentity.diagnostic] : []),
-      ...(hasUnmappedCategorySourceIds ? [CAREER_EVIDENCE_SOURCE_ID_UNMAPPED_ROLE] : [])
+      ...(hasUnmappedCategorySourceIds ? [CAREER_EVIDENCE_SOURCE_ID_UNMAPPED_ROLE] : []),
+      ...(roots.incomplete ? ['C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE' as const] : [])
     ];
     const diagnostics = addedDiagnostics.length > 0
       ? Object.freeze(Array.from(new Set([
@@ -1865,7 +1787,7 @@ function assembleCareerDashaCanonicalAnalysis(
 
   // Collect all root evidence IDs
   const rootEvidenceIds = Object.freeze(
-    evidence.flatMap(e => e.provenance.natalRootIds)
+    [...new Set(evidence.flatMap(e => e.provenance.natalRootIds))].sort()
   );
 
   // Build statement
