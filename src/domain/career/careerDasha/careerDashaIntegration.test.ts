@@ -5317,7 +5317,22 @@ describe('CW-01C canonical C9 per-level occurrence independence', () => {
     }));
     expect(changed.overallEffect).toBe(baseline.overallEffect);
     expect(changed.resolutionStatus).toBe(baseline.resolutionStatus);
-    expect(changed.evidence).toEqual(baseline.evidence);
+    // The affected level now propagates detailed linkage diagnostics in
+    // trace-only provenance. All findings and sibling rows remain identical.
+    expect(changed.evidence.map(row => ({ ...row, provenance: {
+      ...row.provenance, diagnostics: undefined
+    } }))).toEqual(baseline.evidence.map(row => ({ ...row, provenance: {
+      ...row.provenance, diagnostics: undefined
+    } })));
+    for (const row of changed.evidence) {
+      const original = baseline.evidence.find(item => item.identityKey === row.identityKey)!;
+      if (row.level !== levels[index]) expect(row).toEqual(original);
+      else {
+        expect(row.provenance.diagnostics).toContain('CAREER_LINKAGE_SOURCE_OCCURRENCE_ID_UNAVAILABLE');
+        if (kind === 'duplicate') expect(row.provenance.diagnostics)
+          .toContain('CAREER_LINKAGE_SOURCE_OCCURRENCE_ID_DUPLICATE');
+      }
+    }
     for (const [i, key] of keys.entries()) {
       const originalLinkage = baseline.hierarchy!.linkageAssessments![i];
       const current = changed.hierarchy!.linkageAssessments![i];
