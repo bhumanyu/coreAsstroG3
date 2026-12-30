@@ -127,18 +127,25 @@ describe('projectChartAspects', () => {
     expect(result.planetToPlanetAspects.every(edge => edge.targetPlanet !== Planet.MARS)).toBe(true);
   });
 
-  it('excludes contradictory houses and accepts consistent houses', () => {
+  it('retains contradictory-house planets and accepts consistent or missing house metadata', () => {
     const result = projectChartAspects({ ascendantSign: Sign.ARIES, positions: {
       [Planet.MARS]: { longitude: 1, house: 2 },
       [Planet.SUN]: { longitude: 181, house: 7 }
     } });
     expect(result.computationStatus).toBe('PARTIAL');
     expect(result.diagnostics).toContainEqual(expect.objectContaining({
-      code: 'POSITION_HOUSE_MISMATCH', planet: Planet.MARS
+      code: 'POSITION_HOUSE_MISMATCH', planet: Planet.MARS,
+      storedHouse: 2, derivedHouse: 1
     }));
-    expect(result.planetHouses[Planet.MARS]).toBeUndefined();
+    expect(result.planetHouses[Planet.MARS]).toBe(1);
     expect(result.planetHouses[Planet.SUN]).toBe(7);
-    expect(result.planetToPlanetAspects).toEqual([]);
+    expect(result.planetToHouseAspects.some(edge => edge.sourcePlanet === Planet.MARS)).toBe(true);
+    expect(result.planetToPlanetAspects.some(edge => edge.sourcePlanet === Planet.MARS)).toBe(true);
+    expect(result.computationStatus).toBe('PARTIAL');
+    const missingHouse = projectChartAspects({ ascendantSign: Sign.ARIES, positions: {
+      [Planet.MARS]: { longitude: 1 }, [Planet.MOON]: { longitude: 181, house: 7 }
+    } });
+    expect(missingHouse.planetHouses[Planet.MARS]).toBe(1);
     const complete = projectChartAspects({ ascendantSign: Sign.ARIES, positions:
       Object.fromEntries(Object.values(Planet).map((planet, i) => [planet, { ...at(i + 1), house: i + 1 }]))
     });
@@ -169,7 +176,8 @@ describe('projectChartAspects', () => {
           expect(result.diagnostics).toContainEqual(expect.objectContaining({
             code: 'POSITION_HOUSE_MISMATCH', planet
           }));
-          expect(result.planetHouses[planet]).toBeUndefined();
+          expect(result.planetHouses[planet]).toBe(expected);
+          expect(result.planetToHouseAspects.some(edge => edge.sourcePlanet === planet)).toBe(true);
         } else {
           expect(result.planetHouses[planet]).toBe(expected);
           const houses = housesByPlanet.get(planet) ?? new Set<number>();
