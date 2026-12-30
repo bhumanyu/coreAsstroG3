@@ -140,3 +140,7 @@ CW01-DR-08 approves only the relationship-aware hierarchy scope stated in that e
 - activation effect: existing `TimingActivationEffect` vocabulary only.
 
 The seven earlier decisions remain pending except where CW01-DR-08 explicitly supersedes their hierarchy scope. Additional approvals require an individually identified authorized owner, date, exact scope, contract/catalogue version, durable reference, candidate SHA, and recorded receipt.
+
+### CW-01E development execution instruction (not a domain decision)
+
+Owner reports local checks passed and instructs assistant to ignore CI/build/test execution and work on PR. This permits development from fresh main `7e8efa4b9ffb8914ad76b7c187691febd8cdbae0` with owner-performed verification; no remote CI success, Gate-0 waiver, release approval or new Jyotish rule is inferred. E-01 candidate `53509fabd8816416d44053686ce788bc66942305`; stage acceptance pending manual execution. DR-05/DR-06 remain pending, DR-08 unchanged. No new DR number, approval receipt or owner role asserted.

@@ -1007,7 +1007,68 @@ describe('CW-01B canonical Career call sites', () => {
     ]);
   });
 
-  it('keeps the production interpreter on the non-compatibility reasoning branch', () => {
+  it('E-01 consumer inventory: one C9 const binding reaches reasoning and both C11 inputs unchanged', () => {
+    const reasoningSites = calls('evaluateCareerReasoningHierarchy');
+    const builderSites = calls('buildCareerDashaAnalysis');
+    const c11Sites = calls('buildCareerFinalAnalysis');
+    const projectionSites = calls('projectCareerDashaTimingHierarchy');
+    expect(reasoningSites.map(site => site.file)).toEqual(['CareerDomainInterpreterV2.ts']);
+    expect(builderSites.map(site => site.file)).toEqual(['CareerDomainInterpreterV2.ts']);
+    expect(c11Sites.map(site => site.file)).toEqual(['CareerDomainInterpreterV2.ts', 'CareerDomainInterpreterV2.ts']);
+    expect(projectionSites.map(site => site.file)).toEqual(['careerReasoningHierarchy.ts']);
+
+    const source = reasoningSites[0].call.getSourceFile();
+    function singleConst(name: string): ts.VariableDeclaration {
+      const matches: ts.VariableDeclaration[] = [];
+      function visit(node: ts.Node) {
+        if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.name.text === name) {
+          matches.push(node);
+        }
+        ts.forEachChild(node, visit);
+      }
+      visit(source);
+      expect(matches).toHaveLength(1);
+      const declaration = matches[0];
+      expect(ts.isVariableDeclarationList(declaration.parent)).toBe(true);
+      expect(declaration.parent.flags & ts.NodeFlags.Const).toBe(ts.NodeFlags.Const);
+      return declaration;
+    }
+    const c9 = singleConst('canonicalDashaAnalysis');
+    expect(c9.initializer && ts.isCallExpression(c9.initializer)).toBe(true);
+    if (!c9.initializer || !ts.isCallExpression(c9.initializer)) throw new Error('Expected one C9 producer binding');
+    expect(c9.initializer.expression.getText()).toBe('buildCareerDashaAnalysis');
+
+    const reasoningInput = reasoningSites[0].call.arguments[0];
+    if (!ts.isObjectLiteralExpression(reasoningInput)) throw new Error('Expected explicit reasoning object');
+    const c9Properties = reasoningInput.properties.filter(property =>
+      property.name?.getText() === 'canonicalDashaAnalysis');
+    expect(c9Properties).toHaveLength(1);
+    expect(ts.isShorthandPropertyAssignment(c9Properties[0])).toBe(true);
+    expect(reasoningInput.properties.some(ts.isSpreadAssignment)).toBe(false);
+
+    expect(c11Sites.map(site => site.call.arguments[0].getText())).toEqual([
+      'canonicalC11Input', 'finalCanonicalC11Input'
+    ]);
+    for (const name of ['canonicalC11Input', 'finalCanonicalC11Input']) {
+      const declaration = singleConst(name);
+      const initializer = declaration.initializer;
+      if (!initializer || !ts.isCallExpression(initializer)) throw new Error('Expected frozen C11 input');
+      expect(initializer.expression.getText()).toBe('Object.freeze');
+      const object = initializer.arguments[0];
+      if (!ts.isObjectLiteralExpression(object)) throw new Error('Expected explicit C11 input object');
+      expect(object.properties.some(ts.isSpreadAssignment)).toBe(false);
+      const bindings = object.properties.filter(property => property.name?.getText() === 'dasha');
+      expect(bindings).toHaveLength(1);
+      const binding = bindings[0];
+      if (!ts.isPropertyAssignment(binding)) throw new Error('Expected direct C9 binding');
+      expect(ts.isIdentifier(binding.initializer)).toBe(true);
+      expect(binding.initializer.getText()).toBe('canonicalDashaAnalysis');
+    }
+    expect(projectionSites[0].call.arguments.map(argument => argument.getText())).toEqual(['params.canonicalDashaAnalysis']);
+    expect(calls('deriveDashaTimingConfidence')).toEqual([]);
+  });
+
+  it('keeps the production interpreter on the canonical C9 projection branch', () => {
     const sites = calls('evaluateCareerReasoningHierarchy');
     expect(sites.map(x => x.file)).toEqual(['CareerDomainInterpreterV2.ts']);
     const options = sites[0].call.arguments[0];
@@ -1017,6 +1078,8 @@ describe('CW-01B canonical Career call sites', () => {
     expect(flags).toHaveLength(1);
     expect(flags[0].getText()).toMatch(/^useLegacyDashaCompatibility:\s*false$/);
     expect(options.properties.some(ts.isSpreadAssignment)).toBe(false);
+    expect(options.properties.some(p => ts.isShorthandPropertyAssignment(p) && p.name.getText() === 'canonicalDashaAnalysis')).toBe(true);
+    expect(options.properties.some(p => ts.isPropertyAssignment(p) && p.name.getText() === 'dashaTimings')).toBe(false);
     const sitesInReasoning = calls('resolveDashaHierarchy').filter(x => x.file === 'careerReasoningHierarchy.ts');
     expect(sitesInReasoning.map(x => x.call.arguments.length).sort()).toEqual([3, 5]);
     const compatibility = sitesInReasoning.find(x => x.call.arguments.length === 5)!.call;
@@ -1025,5 +1088,11 @@ describe('CW-01B canonical Career call sites', () => {
     if (!ts.isConditionalExpression(compatibility.parent)) throw new Error('Legacy opt-in must stay guarded');
     expect(compatibility.parent.condition.getText()).toBe('useLegacyDashaCompatibility');
     expect(compatibility.parent.whenTrue).toBe(compatibility);
+    const guarded = compatibility.parent.parent;
+    expect(ts.isConditionalExpression(guarded)).toBe(true);
+    if (!ts.isConditionalExpression(guarded)) throw new Error('Canonical projection must guard both legacy resolver calls');
+    expect(guarded.condition.getText()).toBe('canonicalSupplied');
+    expect(guarded.whenTrue.getText()).toContain('projectCareerDashaTimingHierarchy');
+    expect(guarded.whenFalse).toBe(compatibility.parent);
   });
 });

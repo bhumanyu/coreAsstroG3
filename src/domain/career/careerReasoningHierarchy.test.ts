@@ -1,4 +1,5 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+import * as DashaHierarchy from '../reasoning/dashaHierarchy';
 import { calculateHoroscope } from '../../engine/astroEngine';
 import { CANONICAL_BIRTH_DETAILS } from '../../test/fixtures/canonicalChart';
 import { Planet, type Horoscope } from '../../types';
@@ -34,7 +35,7 @@ describe('Career Reasoning Hierarchy (Golden Scenarios C1-C7 & CW-01 Validation)
     asOf: '2024-06-01T00:00:00.000Z'
   });
 
-  describe('Canonical Dasha confidence', () => {
+  describe('Historical CW-01 confidence helper (not used in canonical projection)', () => {
     it('does not assign full confidence when planet context is unresolved', () => {
       expect(deriveDashaTimingConfidence('FULL', false, [], [], 'ACTIVATES')).toBe(0);
     });
@@ -244,6 +245,93 @@ describe('Career Reasoning Hierarchy (Golden Scenarios C1-C7 & CW-01 Validation)
     expect(result.finalStrength).toBe('VERY_STRONG');
     expect(result.currentActivation).toBe('STRONG');
     expect(result.dasha.finalEffect).toBe('ACTIVATES');
+  });
+
+  describe('CW-01E E-01: canonical own-property presence contract', () => {
+    const legacyInput = {
+      evidence: [],
+      dashaTimings: {
+        md: { level: 'MD', effect: 'DOES_NOT_ACTIVATE', evidenceIds: ['MD_1'], confidence: 0.4 },
+        ad: { level: 'AD', effect: 'DOES_NOT_ACTIVATE', evidenceIds: ['AD_1'], confidence: 0.5 },
+        pd: { level: 'PD', effect: 'ACTIVATES', evidenceIds: ['PD_1'], confidence: 0.7 }
+      }
+    } as const;
+
+    it('omitted canonical property retains existing direct-call compatibility resolution', () => {
+      const spy = vi.spyOn(DashaHierarchy, 'resolveDashaHierarchy');
+      try {
+        expect(Object.prototype.hasOwnProperty.call(legacyInput, 'canonicalDashaAnalysis')).toBe(false);
+        const result = evaluateCareerReasoningHierarchy(legacyInput);
+        expect(spy).toHaveBeenCalledOnce();
+        expect(spy.mock.calls[0][4]).toEqual({ compatibilityBaseline: true });
+        expect(result.canonicalDashaHierarchy).toBeUndefined();
+        expect(result.dasha.finalEffect).toBe('DOES_NOT_ACTIVATE');
+        expect(result.dasha.diagnosticCodes).toContain('DASHA_HIERARCHY_COMPATIBILITY_BASELINE');
+        // Historical confidence is passed through only on the legacy path.
+        expect(result.dasha.md.confidence).toBe(0.4);
+      } finally {
+        spy.mockRestore();
+      }
+    });
+
+    it('present valid canonical analysis projects exact hierarchy without resolver or numeric confidence', () => {
+      const interpretation = interpretCareerV2(canonicalHoroscope, makeOptions(canonicalHoroscope));
+      const canonical = interpretation.conclusionData?.internalArtifacts?.canonicalDashaAnalysis;
+      if (!canonical?.hierarchy) throw new Error('Expected canonical C9 hierarchy from fixture');
+      const input = { ...legacyInput, canonicalDashaAnalysis: canonical };
+      const spy = vi.spyOn(DashaHierarchy, 'resolveDashaHierarchy');
+      try {
+        expect(Object.prototype.hasOwnProperty.call(input, 'canonicalDashaAnalysis')).toBe(true);
+        const result = evaluateCareerReasoningHierarchy(input);
+        expect(spy).not.toHaveBeenCalled();
+        expect(result.canonicalDashaHierarchy).toBe(canonical.hierarchy);
+        expect(result.dasha).toBe(result.timingHierarchy);
+        expect(result.dasha.finalEffect).toBe(canonical.hierarchy.overallEffect);
+        expect(result.dasha.resolutionStatus).toBe(canonical.hierarchy.resolutionStatus);
+        expect(result.dasha.dominantLevel).toBe(canonical.hierarchy.dominantLevel);
+        for (const key of ['md', 'ad', 'pd'] as const) {
+          expect(result.dasha[key].effect).toBe(canonical.hierarchy[key].effect);
+          expect(result.dasha[key].evidenceIds).toEqual(canonical.hierarchy[key].evidence.map(item => item.id));
+          expect(result.dasha[key]).not.toHaveProperty('confidence');
+        }
+        // Alter only legacy confidence inputs; the entire canonical result stays identical.
+        const changed = evaluateCareerReasoningHierarchy({
+          ...input,
+          dashaTimings: {
+            md: { ...legacyInput.dashaTimings.md, confidence: 1 },
+            ad: { ...legacyInput.dashaTimings.ad, confidence: 0 },
+            pd: { ...legacyInput.dashaTimings.pd, confidence: 0 }
+          }
+        });
+        expect(changed).toEqual(result);
+        expect(spy).not.toHaveBeenCalled();
+      } finally {
+        spy.mockRestore();
+      }
+    });
+
+    it('present undefined canonical analysis stays unavailable, never resolving legacy timings', () => {
+      const input = { ...legacyInput, canonicalDashaAnalysis: undefined };
+      const spy = vi.spyOn(DashaHierarchy, 'resolveDashaHierarchy');
+      try {
+        expect(Object.prototype.hasOwnProperty.call(input, 'canonicalDashaAnalysis')).toBe(true);
+        const result = evaluateCareerReasoningHierarchy(input);
+        expect(spy).not.toHaveBeenCalled();
+        expect(result.canonicalDashaHierarchy).toBeUndefined();
+        expect(result.timingHierarchy).toBe(result.dasha);
+        expect(result.dasha.finalEffect).toBeNull();
+        expect(result.dasha.resolutionStatus).toBe('UNAVAILABLE');
+        expect(result.dasha.dominantLevel).toBe('NONE');
+        for (const level of [result.dasha.md, result.dasha.ad, result.dasha.pd]) {
+          expect(level.effect).toBe('UNAVAILABLE');
+          expect(level.evidenceIds).toEqual([]);
+          expect(level).not.toHaveProperty('confidence');
+        }
+        expect(result.dasha.diagnosticCodes).not.toContain('DASHA_HIERARCHY_COMPATIBILITY_BASELINE');
+      } finally {
+        spy.mockRestore();
+      }
+    });
   });
 
   it('uses the strict resolver when legacy Dasha compatibility is disabled', () => {

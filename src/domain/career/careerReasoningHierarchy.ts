@@ -25,7 +25,8 @@ import {
   resolveDashaHierarchy,
   type DashaTimingEvidence
 } from '../reasoning/dashaHierarchy';
-import type { CareerDashaCanonicalEvidence } from './careerDasha/careerDashaCanonicalTypes';
+import type { CareerDashaCanonicalAnalysis, CareerDashaCanonicalEvidence } from './careerDasha/careerDashaCanonicalTypes';
+import type { CareerDashaActivationHierarchy } from './careerDasha/careerDashaActivationTypes';
 import type { WeightedReasoningEvidence } from '../reasoning/reasoningTypes';
 import {
   resolveReasoningConflicts,
@@ -49,9 +50,9 @@ import {
 } from './careerManifestations';
 
 /**
- * CW-01 timing confidence requires resolved planet context, at least one natal-linked root,
- * and a resolved effect.
- * FULL assessments receive 1; PARTIAL assessments receive 0.5.
+ * Historical CW-01 compatibility calculation, retained for old direct callers only.
+ * @deprecated Not authoritative; never used to project canonical C9, qualify
+ * evidence, rank outcomes, resolve effects or determine the C11 conclusion.
  */
 export function deriveDashaTimingConfidence(
   conditionAssessment: 'FULL' | 'PARTIAL' | 'UNAVAILABLE' | undefined,
@@ -82,6 +83,8 @@ export interface CareerReasoningResult extends HierarchicalDomainResult {
   readonly manifestations: readonly DomainManifestation[];
   readonly conflicts: readonly DomainConflict[];
   readonly timingHierarchy: TimingHierarchyResult;
+  /** Original C9 hierarchy; timingHierarchy is only the legacy shape. */
+  readonly canonicalDashaHierarchy?: CareerDashaActivationHierarchy;
   readonly currentActivation: 'STRONG' | 'MODERATE' | 'LOW' | 'INSUFFICIENT_DATA';
   readonly currentPressure: 'NONE' | 'LOW' | 'MODERATE' | 'HIGH' | 'STRONG';
 }
@@ -178,6 +181,58 @@ export function deriveCareerReasoningManifestations(
   return Object.freeze(manifestations);
 }
 
+/**
+ * CW-01E: project, never resolve, the authoritative C9 hierarchy.
+ * Canonical C9 has no numeric timing confidence contract; omit the optional
+ * legacy confidence field rather than deriving or defaulting a value.
+ * The supplied canonical evidence is not reinterpreted or given another vote.
+ */
+export function projectCareerDashaTimingHierarchy(
+  analysis: CareerDashaCanonicalAnalysis | undefined
+): TimingHierarchyResult {
+  const hierarchy = analysis?.hierarchy;
+  if (!analysis || !hierarchy) {
+    const missing = (level: 'MD' | 'AD' | 'PD') => Object.freeze({
+      level, effect: 'UNAVAILABLE' as const, evidenceIds: Object.freeze([] as string[])
+    });
+    return Object.freeze({
+      md: missing('MD'), ad: missing('AD'), pd: missing('PD'),
+      finalEffect: null, resolutionStatus: 'UNAVAILABLE', governingLevel: 'MD',
+      dominantLevel: 'NONE', subordinateRefinements: Object.freeze([]),
+      rationale: 'Canonical Career Dasha hierarchy unavailable.',
+      diagnosticCodes: Object.freeze([...(analysis?.diagnosticCodes ?? [])])
+    });
+  }
+  const project = (key: 'md' | 'ad' | 'pd') => {
+    const period = hierarchy[key];
+    return Object.freeze({
+      level: period.level,
+      effect: period.effect,
+      evidenceIds: Object.freeze(period.evidence.map(item => item.id))
+    });
+  };
+  return Object.freeze({
+    md: project('md'), ad: project('ad'), pd: project('pd'),
+    finalEffect: hierarchy.overallEffect,
+    resolutionStatus: hierarchy.resolutionStatus,
+    governingLevel: hierarchy.governingLevel ?? 'MD',
+    dominantLevel: hierarchy.dominantLevel,
+    relationshipAssessment: hierarchy.relationshipAssessment,
+    concurrentChallenge: hierarchy.concurrentChallenge,
+    subordinateRefinements: hierarchy.subordinateRefinements ?? Object.freeze([]),
+    rationale: hierarchy.rationale ?? hierarchy.statement,
+    diagnosticCodes: hierarchy.diagnosticCodes ?? Object.freeze([])
+  });
+}
+
+/**
+ * E-01 temporal handoff presence contract (own property, not truthiness):
+ * - Omitted canonicalDashaAnalysis: retained legacy direct-call resolver only.
+ * - Present with valid C9 analysis: project the original hierarchy, never resolve.
+ * - Present with undefined (or missing hierarchy): canonical unavailable; never
+ *   fall back to effect-only timings, even when legacy compatibility is enabled.
+ * Production interpretCareerV2 always supplies the property.
+ */
 export function evaluateCareerReasoningHierarchy(params: {
   readonly evidence: readonly DomainEvidence[];
   readonly d10Confirmation?: VargaConfirmation;
@@ -186,7 +241,9 @@ export function evaluateCareerReasoningHierarchy(params: {
     readonly ad?: DashaTimingEvidence;
     readonly pd?: DashaTimingEvidence;
   };
-  /** Omit for legacy callers; canonical C9 integrations must set this to false. */
+  /** Own-property presence selects canonical mode even if no hierarchy is available. */
+  readonly canonicalDashaAnalysis?: CareerDashaCanonicalAnalysis;
+  /** Legacy direct callers only; never consulted when canonical input is supplied. */
   readonly useLegacyDashaCompatibility?: boolean;
   readonly transitEvidence?: readonly DomainEvidence[];
   readonly rawConflicts?: readonly DomainConflict[];
@@ -228,8 +285,8 @@ export function evaluateCareerReasoningHierarchy(params: {
     }
   }
 
-  // 4. Resolve Dasha Timing Hierarchy
-  // TODO(CW-01 Follow-up Issue #2): Implement true per-planet Dasha domain synthesis across karaka and lordships.
+  // 4. Canonical production input is projected, not resolved a second time.
+  // The original resolver is retained only for old direct callers.
   const mdTiming: DashaTimingEvidence = dashaTimings?.md ?? {
     level: 'MD',
     effect: 'INSUFFICIENT_DATA',
@@ -249,11 +306,14 @@ export function evaluateCareerReasoningHierarchy(params: {
     confidence: 0
   };
 
-  const timingHierarchy = useLegacyDashaCompatibility
-    ? resolveDashaHierarchy(mdTiming, adTiming, pdTiming, undefined, {
-        compatibilityBaseline: true
-      })
-    : resolveDashaHierarchy(mdTiming, adTiming, pdTiming);
+  const canonicalSupplied = Object.prototype.hasOwnProperty.call(params, 'canonicalDashaAnalysis');
+  const timingHierarchy = canonicalSupplied
+    ? projectCareerDashaTimingHierarchy(params.canonicalDashaAnalysis)
+    : useLegacyDashaCompatibility
+      ? resolveDashaHierarchy(mdTiming, adTiming, pdTiming, undefined, {
+          compatibilityBaseline: true
+        })
+      : resolveDashaHierarchy(mdTiming, adTiming, pdTiming);
 
   // 5. Resolve Transit Trigger Direction
   // TODO(CW-01 Follow-up Issue #6): Implement rich transit target/strength/role modeling beyond binary polarity checks.
@@ -406,6 +466,7 @@ export function evaluateCareerReasoningHierarchy(params: {
     manifestations,
     conflicts: rawConflicts,
     timingHierarchy,
+    ...(params.canonicalDashaAnalysis?.hierarchy ? { canonicalDashaHierarchy: params.canonicalDashaAnalysis.hierarchy } : {}),
     currentActivation,
     currentPressure
   });

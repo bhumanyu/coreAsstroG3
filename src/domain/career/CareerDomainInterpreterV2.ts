@@ -78,9 +78,9 @@ import {
 import { calculateCareerDataCompleteness } from './careerDataCompleteness';
 import type { DomainReasoningOptions } from '../reasoning/reasoningTypes';
 import {
-  deriveDashaTimingConfidence,
   evaluateCareerReasoningHierarchy
 } from './careerReasoningHierarchy';
+import { CAREER_MANIFESTATION_RULES } from './careerReasoningRules';
 import { synthesizeCareerTransit, synthesizeCareerTiming, type CareerTimingSynthesis } from '../timing/careerWealthTiming';
 import { synthesizeCareerManifestations } from './manifestation/careerManifestationSynthesis';
 import type { CareerManifestationSynthesis } from './manifestation/careerManifestationSynthesisTypes';
@@ -705,49 +705,12 @@ export function interpretCareerV2(
   });
   const vargaConfirmations: readonly VargaConfirmation[] = [vargaConfirmation];
 
-  // CW-01 reasoning hierarchy is the authoritative production reasoning path
+  // C9 owns Dasha resolution; CW-01 is a compatibility reasoning projection.
   const cw01Result = evaluateCareerReasoningHierarchy({
     evidence,
     d10Confirmation: vargaConfirmation,
+    canonicalDashaAnalysis,
     useLegacyDashaCompatibility: false,
-    dashaTimings: {
-      md: {
-        level: 'MD',
-        effect: mdActivation.effect,
-        evidenceIds: mdActivation.evidenceIds ?? [],
-        confidence: deriveDashaTimingConfidence(
-          canonicalDashaAnalysis.md.conditionAssessment,
-          canonicalDashaAnalysis.hierarchy?.diagnosticTrace?.levels.find(level => level.level === 'MD')?.contextResolved === true,
-          canonicalDashaAnalysis.evidence.filter(item => item.level === 'MD'),
-          canonicalNatalAnalysis.evidence,
-          canonicalDashaAnalysis.md.effect
-        )
-      },
-      ad: {
-        level: 'AD',
-        effect: adActivation.effect,
-        evidenceIds: adActivation.evidenceIds ?? [],
-        confidence: deriveDashaTimingConfidence(
-          canonicalDashaAnalysis.ad.conditionAssessment,
-          canonicalDashaAnalysis.hierarchy?.diagnosticTrace?.levels.find(level => level.level === 'AD')?.contextResolved === true,
-          canonicalDashaAnalysis.evidence.filter(item => item.level === 'AD'),
-          canonicalNatalAnalysis.evidence,
-          canonicalDashaAnalysis.ad.effect
-        )
-      },
-      pd: {
-        level: 'PD',
-        effect: pdActivation.effect,
-        evidenceIds: pdActivation.evidenceIds ?? [],
-        confidence: deriveDashaTimingConfidence(
-          canonicalDashaAnalysis.pd.conditionAssessment,
-          canonicalDashaAnalysis.hierarchy?.diagnosticTrace?.levels.find(level => level.level === 'PD')?.contextResolved === true,
-          canonicalDashaAnalysis.evidence.filter(item => item.level === 'PD'),
-          canonicalNatalAnalysis.evidence,
-          canonicalDashaAnalysis.pd.effect
-        )
-      }
-    },
     transitEvidence,
     rawConflicts: conflicts
   });
@@ -795,8 +758,8 @@ export function interpretCareerV2(
 
   const preliminaryC11Manifestations = mapC11Manifestations(
     preliminaryC11Result,
-    // CW-01 supplies only the compatibility mode list; C11 supplies all displayed values.
-    cw01Result.manifestations,
+    // Stable presentation catalogue only; C11 owns all manifestation values.
+    Object.keys(CAREER_MANIFESTATION_RULES).map(mode => ({ mode: mode as DomainManifestation['mode'] })),
     evidence
   ).manifestations;
   const conclusionData = buildCareerConclusionData(
@@ -900,8 +863,8 @@ export function interpretCareerV2(
   });
   const canonicalManifestationMapping = mapC11Manifestations(
     canonicalC11Result,
-    // CW-01 supplies only the compatibility mode list; C11 supplies all displayed values.
-    cw01Result.manifestations,
+    // Stable presentation catalogue only; C11 owns all manifestation values.
+    Object.keys(CAREER_MANIFESTATION_RULES).map(mode => ({ mode: mode as DomainManifestation['mode'] })),
     evidence
   );
   const canonicalManifestations = canonicalManifestationMapping.manifestations;
@@ -1805,7 +1768,7 @@ function mapC11TimingStatusToActivation(
 
 export function mapC11Manifestations(
   c11: CareerFinalSynthesisResult,
-  compatibilityModes: readonly DomainManifestation[],
+  compatibilityModes: readonly Pick<DomainManifestation, 'mode'>[],
   domainEvidence: readonly DomainEvidence[]
 ): {
   readonly manifestations: readonly DomainManifestation[];
