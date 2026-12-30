@@ -309,7 +309,9 @@ export const resources = {
       aspects: {
         selectPlanet: 'Select {{planet}} aspects',
         clearSelection: 'Clear aspect selection',
-        planetSelected: '{{planet}} aspects selected'
+        planetSelected: '{{planet}} aspects selected',
+        aspectRelationships: '{{planet}} aspects houses {{houses}}',
+        partialAspectRelationships: 'Partial aspect relationships; some chart evidence is unavailable.'
       },
       house: 'House',
       planetaryFactsTitle: 'Planetary Facts & Dignity Analysis',
@@ -4426,7 +4428,9 @@ export const resources = {
       aspects: {
         selectPlanet: '{{planet}} के पहलुओं का चयन करें',
         clearSelection: 'पहलू चयन साफ़ करें',
-        planetSelected: '{{planet}} के पहलुओं का चयन किया गया'
+        planetSelected: '{{planet}} के पहलुओं का चयन किया गया',
+        aspectRelationships: '{{planet}} भाव {{houses}} पर दृष्टि डालता है',
+        partialAspectRelationships: 'अंशिक पहलू संबंध; कुछ कुंडली तथ्य उपलब्ध नहीं हैं।'
       },
       house: 'भाव',
       planetaryFactsTitle: 'ग्रह विवरण और स्थिति विश्लेषण',
