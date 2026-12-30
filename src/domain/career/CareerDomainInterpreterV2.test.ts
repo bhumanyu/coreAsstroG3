@@ -1,3 +1,4 @@
+import { classifyCw01e03OwnerAcceptance } from '../../test/fixtures/cw01e03OwnerAcceptance';
 import cw01e03Baseline from '../../test/fixtures/cw01e03PreChangeBaseline.json';
 import { resolveC5SourceOccurrences, resolveC6SourceOccurrences, resolveExplicitNatalRoots } from './careerDasha/careerDashaEvidenceProvenance';
 import { describe, expect, it, vi } from 'vitest';
@@ -187,6 +188,7 @@ describe('CareerDomainInterpreterV2', () => {
       overallStrength: baseline.overallStrength
     });
     expect([dasha?.md, dasha?.ad, dasha?.pd]).toMatchObject(baseline.periods);
+    expect(classifyCw01e03OwnerAcceptance(baseline.c11, c11!)).toEqual({ status: 'UNCHANGED', diagnostics: [] });
     expect(c11).toMatchObject(baseline.c11);
     const outputIds = new Set([dasha?.hierarchy?.md, dasha?.hierarchy?.ad, dasha?.hierarchy?.pd]
       .flatMap(level => level?.evidence.map(row => row.id) ?? []));
@@ -211,10 +213,10 @@ describe('CareerDomainInterpreterV2', () => {
     }, 'MD', activation)).toEqual(roots);
     expect(resolveExplicitNatalRoots(hierarchy, {
       ...natal, structural: { ...natal.structural, evidence: [] }
-    }, 'MD', activation)).toEqual({ ids: [], incomplete: true });
+    }, 'MD', activation)).toMatchObject({ ids: [], incomplete: true });
     expect(resolveExplicitNatalRoots(hierarchy, {
       ...natal, structural: { ...natal.structural, evidence: [...natal.structural.evidence, ...natal.structural.evidence] }
-    }, 'MD', activation)).toEqual({ ids: [], incomplete: true });
+    }, 'MD', activation)).toMatchObject({ ids: [], incomplete: true });
     for (const relevance of natal.relevance) {
       const ids = resolveC5SourceOccurrences(horoscope, natal, relevance.planet, relevance);
       expect(resolveC5SourceOccurrences(horoscope, { ...natal, relevance: [...natal.relevance, relevance] },
@@ -222,13 +224,54 @@ describe('CareerDomainInterpreterV2', () => {
       expect(ids.every(id => relevance.evidenceOccurrences?.some(row => row.occurrenceId === id &&
         (row.kind === 'ASPECT' || row.kind === 'YOGA')))).toBe(true);
     }
-    const condition = natal.condition.find(row => resolveC6SourceOccurrences(natal, row.planet, row).length > 0)!;
+    const condition = natal.condition.find(row => row.planet === activation.planet &&
+      resolveC6SourceOccurrences(natal, row.planet, row).length > 0)!;
     expect(condition).toBeDefined();
-    expect(resolveC6SourceOccurrences(natal, condition.planet, condition).length).toBeGreaterThan(0);
+    const validatedC6 = resolveC6SourceOccurrences(natal, condition.planet, condition);
+    expect(validatedC6.length).toBeGreaterThan(0);
+    const canonicalMd = artifacts.canonicalDashaAnalysis!.evidence.find(row => row.level === 'MD')!;
+    expect(canonicalMd.sourceIdsByCategory?.condition).toEqual(validatedC6);
+    expect(canonicalMd.sourceIds).toEqual(expect.arrayContaining([...validatedC6]));
     expect(resolveC6SourceOccurrences({ ...natal, condition: [...natal.condition, condition] }, condition.planet, condition)).toEqual([]);
     expect(resolveC6SourceOccurrences(natal, condition.planet, {
       ...condition, planetaryInfluenceTrace: undefined
     })).toEqual([]);
+  });
+
+  it('E-03 review rejects ambiguous or semantically incorrect natal root owners', () => {
+    const result = interpretCareerV2(horoscope, makeDomainOptions('2024-06-01T00:00:00.000Z'));
+    const artifacts = getCareerConclusionData(result)!.internalArtifacts!;
+    const natal = artifacts.natal;
+    const hierarchy = artifacts.canonicalDashaAnalysis!.hierarchy!;
+    const md = hierarchy.md;
+    const assessment = hierarchy.linkageAssessments!.find(item => item.level === 'MD')!;
+    const accepted = resolveExplicitNatalRoots(hierarchy, natal, 'MD', md);
+    const owner = natal.evidence.find(row => accepted.ids.includes(row.identityKey))!;
+    const link = assessment.evidence.find(row => row.kind === 'RELATIONSHIP' &&
+      !!row.sourceOccurrenceId && (owner.sourceIds.includes(row.sourceOccurrenceId) || owner.evidenceId === row.sourceOccurrenceId))!;
+    const source = natal.structural.evidence.find(row => row.id === link.sourceOccurrenceId)!;
+    const scoped = { ...hierarchy, linkageAssessments: [{ ...assessment, evidence: [link] }] };
+    expect(resolveExplicitNatalRoots(scoped, natal, 'MD', md).ids).toEqual([owner.identityKey]);
+    const check = (changedNatal: typeof natal, changedScope = scoped) => {
+      const resolution = resolveExplicitNatalRoots(changedScope, changedNatal, 'MD', md);
+      expect(resolution.ids).toEqual([]);
+      expect(resolution.incomplete).toBe(true);
+      expect(resolution.diagnostics.length).toBeGreaterThan(0);
+    };
+    check({ ...natal, evidence: [...natal.evidence, { ...owner }] });
+    check({ ...natal, evidence: natal.evidence.map(row => row === owner ? {
+      ...row, identityKey: 'UNRELATED_SEMANTIC_OWNER'
+    } : row) });
+    check(natal, { ...scoped, linkageAssessments: [{ ...assessment, evidence: [{
+      ...link, relatedPlanet: Object.values(Planet).find(planet => planet !== link.relatedPlanet)!
+    }] }] });
+    check(natal, { ...scoped, linkageAssessments: [{ ...assessment, evidence: [{
+      ...link, relationshipHouses: [link.relationshipHouses![0] === 1 ? 2 : 1, link.relationshipHouses![1]] as const
+    }] }] });
+    check({ ...natal, structural: { ...natal.structural, evidence: natal.structural.evidence.map(row =>
+      row === source ? { ...row, direction: 'MIXED' as const } : row) } });
+    expect(resolveExplicitNatalRoots(scoped, natal, 'MD', { ...md }).diagnostics)
+      .toContain('C9_ROOT_ACTIVATION_SCOPE_MISMATCH');
   });
 
   // 1. Core integration & legacy preservation

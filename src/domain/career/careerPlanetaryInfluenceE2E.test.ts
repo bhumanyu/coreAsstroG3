@@ -817,8 +817,11 @@ describe('CW-10N independent multi-chart verification', () => {
         direction: 'UNAVAILABLE',
         conditionAssessment: 'PARTIAL'
       });
-      // sourceIds reference only real upstream C5/C6 producer evidence —
-      // no synthetic C9 condition-row IDs are emitted.
+      // The sole aspect is quarantined (invalid source planet), and C5 yoga
+      // records in this fixture carry no explicit producer occurrence ID.
+      // Generated lordship/occupancy/karaka/yoga fact keys cannot fill the gap.
+      expect(mdEvidence?.sourceIdsByCategory?.condition ?? []).toEqual([]);
+      expect(mdEvidence?.sourceIdsByCategory?.relevance ?? []).toEqual([]);
       expect(mdEvidence?.sourceIds).toEqual([]);
     });
   });
