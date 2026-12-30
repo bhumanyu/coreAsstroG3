@@ -44,13 +44,17 @@ export interface CareerTransitFactor {
   readonly statement: string;
   readonly houses?: readonly number[];
   readonly natalEvidenceIds?: readonly string[];
-  readonly dashaEvidenceIds?: readonly string[];
   readonly transitingPlanet?: Planet;
   readonly targetPlanet?: Planet;
   readonly dashaPlanet?: Planet;
 }
 
-export type CareerTimingFactor = CareerTransitFactor;
+/** Historical CW-09-linked factor references, for reading old snapshots only. */
+export interface LegacyCareerTransitLink {
+  /** @deprecated Not canonical transit evidence; never emitted by the transit producer. */
+  readonly dashaEvidenceIds?: readonly string[];
+}
+export type CareerTimingFactor = CareerTransitFactor & LegacyCareerTransitLink;
 export type WealthTimingFactor = WealthTransitFactor;
 export type WealthDimensionTimingSynthesis = WealthTransitDimensionSynthesis;
 
@@ -61,13 +65,20 @@ export interface CareerTransitSynthesis {
   readonly summary: string;
 }
 
-export interface CareerTimingSynthesis {
+/** Historical CW-03 combined output, not a canonical activation or confidence assessment. */
+export interface LegacyCareerTimingFields {
+  /** @deprecated Historical snapshots only. C9 owns Dasha effect. */
+  readonly dashaEffect?: CareerDashaEffect;
+  /** @deprecated Historical snapshots only. C11 owns the final conclusion. */
+  readonly overallEffect?: TimingEffect;
+  /** @deprecated Historical snapshots only; not canonical confidence. */
+  readonly confidence?: number;
+}
+
+export interface CareerTimingSynthesis extends LegacyCareerTimingFields {
   readonly natalPromise: DomainStrength;
-  readonly dashaEffect: CareerDashaEffect;
-  readonly transitEffect: 'SUPPORTS' | 'CHALLENGES' | 'MIXED' | 'NEUTRAL' | 'INSUFFICIENT_DATA';
-  readonly overallEffect: TimingEffect;
-  readonly confidence: number;
-  readonly factors: readonly CareerTransitFactor[];
+  readonly transitEffect: CareerTransitSynthesis['transitEffect'];
+  readonly factors: readonly CareerTimingFactor[];
   readonly summary: string;
 }
 

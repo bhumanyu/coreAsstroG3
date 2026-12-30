@@ -5,16 +5,14 @@ import { calculateTransit } from '../../../engine/transitEngine';
 import { analyzeTransits } from '../../../engine/transitAnalysis';
 import { correlateDashaAndTransit, type DashaState } from '../../../engine/dashaTransitCorrelation';
 import type { DomainStrength } from '../../interpretation/DomainInterpretationTypes';
-import type { CareerDashaSynthesis } from '../../career/careerDasha/careerDashaSynthesisTypes';
 import { CAREER_KARAKA_DEFINITIONS } from '../../../engine/themeInterpretation/rules/career/careerPlanetRules';
 import { classifyCareerHouse, getCareerHousePortfolio } from '../../career/careerTypes';
 import type {
   CareerTransitFactor,
   CareerTransitSynthesis,
-  CareerTimingSynthesis,
-  TimingEffect
+  CareerTimingSynthesis
 } from './careerWealthTimingTypes';
-import { mapTransitEffect, resolveCareerTransitEffect } from './careerTransitRules';
+import { mapTransitEffect } from './careerTransitRules';
 
 function getNatalMoonLongitude(horoscope: Horoscope): number | undefined {
   if (horoscope.positions?.MOON?.eclipticLongitude !== undefined) {
@@ -77,8 +75,7 @@ function getHouseLord(horoscope: Horoscope, houseNumber: number): Planet | undef
  */
 export function synthesizeCareerTransit(
   horoscope: Horoscope,
-  forecastContext: ForecastContext,
-  dashaSynthesis?: CareerDashaSynthesis
+  forecastContext: ForecastContext
 ): CareerTransitSynthesis {
   validateForecastContext(forecastContext);
   const asOf = new Date(forecastContext.asOf);
@@ -388,39 +385,6 @@ export function synthesizeCareerTransit(
     }
   }
 
-  // 5. CW-02 factor participation & linkage
-  if (dashaSynthesis?.factors && dashaSynthesis.factors.length > 0) {
-    for (let i = 0; i < factors.length; i++) {
-      const factor = factors[i];
-      const matchingDashaFactors = dashaSynthesis.factors.filter((df) => df.planet === factor.planet);
-      if (matchingDashaFactors.length > 0) {
-        const dashaEvidenceIds = matchingDashaFactors.map((df) => df.id);
-        const isStrongDashaAgent = matchingDashaFactors.some((df) => df.direction === 'SUPPORT' && df.weight >= 2.0);
-
-        let newWeight = factor.weight;
-        let newDirection = factor.direction;
-
-        // Blocker Concern 1: A strong Dasha agent only amplifies magnitude of an EXISTING SUPPORT (x1.25 boost)
-        // and NEVER changes a CHALLENGE to SUPPORT.
-        if (factor.direction === 'SUPPORT' && isStrongDashaAgent) {
-          newWeight = Number((factor.weight * 1.25).toFixed(2));
-          newDirection = 'SUPPORT';
-        } else if (factor.direction === 'CHALLENGE') {
-          newDirection = 'CHALLENGE';
-        } else if (factor.direction === 'NEUTRAL') {
-          newDirection = 'NEUTRAL';
-        }
-
-        factors[i] = Object.freeze({
-          ...factor,
-          direction: newDirection,
-          weight: newWeight,
-          dashaEvidenceIds: Object.freeze(dashaEvidenceIds)
-        });
-      }
-    }
-  }
-
   const { transitEffect, confidence } = mapTransitEffect(factors);
 
   const summary = factors.length > 0
@@ -435,44 +399,19 @@ export function synthesizeCareerTransit(
   });
 }
 
-function buildCareerTimingSummary(
-  natalPromise: DomainStrength,
-  dashaEffect: string,
-  transitEffect: string,
-  overallEffect: TimingEffect
-): string {
-  return `Natal career promise is ${natalPromise}. Dasha status is ${dashaEffect} and current transit effect is ${transitEffect}, yielding overall timing result: ${overallEffect}.`;
-}
-
 /**
- * Top-level CW-03 timing synthesis combiner.
+ * Projects independent transit facts alongside the C11 natal promise.
+ * C9 owns activation; C11 owns the integrated conclusion. No legacy
+ * combined effect or numeric timing confidence is generated here.
  */
 export function synthesizeCareerTiming(
   natalPromise: DomainStrength,
-  dashaSynthesis: CareerDashaSynthesis | undefined,
   transitSynthesis: CareerTransitSynthesis
 ): CareerTimingSynthesis {
-  const dashaEffect = dashaSynthesis?.combined?.combinedEffect ?? 'INSUFFICIENT_DATA';
-  const hasDirectPrimaryActivation = transitSynthesis.factors.some(
-    (f) => f.category === 'CAREER_LORD_TRANSIT' && f.houses?.includes(10) && f.direction === 'SUPPORT'
-  );
-
-  const overallEffect = resolveCareerTransitEffect(natalPromise, dashaEffect, {
-    transitEffect: transitSynthesis.transitEffect,
-    hasDirectPrimaryActivation
-  });
-  const factors = transitSynthesis.factors;
-  const dashaConfidence = dashaSynthesis ? 0.85 : 0.5;
-  const confidence = Number(((transitSynthesis.confidence + dashaConfidence) / 2).toFixed(2));
-  const summary = buildCareerTimingSummary(natalPromise, dashaEffect, transitSynthesis.transitEffect, overallEffect);
-
   return Object.freeze({
     natalPromise,
-    dashaEffect,
     transitEffect: transitSynthesis.transitEffect,
-    overallEffect,
-    confidence,
-    factors,
-    summary
+    factors: transitSynthesis.factors,
+    summary: `Natal career promise is ${natalPromise}. Current transit effect is ${transitSynthesis.transitEffect}.`
   });
 }

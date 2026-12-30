@@ -720,12 +720,9 @@ export function interpretCareerV2(
     statement: buildD10Statement(d10Evidence, d10Relationship)
   };
 
-  // CW-09 legacy career dasha synthesis. Retained deliberately: it feeds the
-  // canonical C11 timing input (careerTimingSynthesis), the AI explanation
-  // context (dashaSynthesisFact), and the reconciliation trace. The canonical
-  // C9 dasha analysis in internalArtifacts.canonicalDashaAnalysis is the
-  // authoritative source for dasha verdicts; CW-09 weighted scores
-  // (e.g. 6.25/1.50) must never be rendered in career dasha UI.
+  // CW-09 remains only for legacy manifestations, CW-05, AI compatibility
+  // and reconciliation artifacts. C9 and the independent transit producer
+  // supply the final C11 timing handoff without consulting CW-09.
   const careerDashaSynthesis = buildCareerDashaSynthesis({
     dashaInterpretation: activeDashaReport,
     d10Context
@@ -736,19 +733,15 @@ export function interpretCareerV2(
     ? createHoroscopeForecastContext(horoscope, asOfDate)
     : undefined;
   if (forecastContext?.ok) {
-    const careerTransitSynthesis = synthesizeCareerTransit(horoscope, forecastContext.value, careerDashaSynthesis);
+    const careerTransitSynthesis = synthesizeCareerTransit(horoscope, forecastContext.value);
     careerTimingSynthesis = synthesizeCareerTiming(
       mapC11StrengthToDomain(preliminaryC11Result.natalStrength),
-      careerDashaSynthesis,
       careerTransitSynthesis
     );
   } else {
     careerTimingSynthesis = Object.freeze({
       natalPromise: mapC11StrengthToDomain(preliminaryC11Result.natalStrength),
-      dashaEffect: careerDashaSynthesis?.combined?.combinedEffect ?? 'INSUFFICIENT_DATA',
       transitEffect: 'INSUFFICIENT_DATA',
-      overallEffect: 'INSUFFICIENT_DATA',
-      confidence: 0.5,
       factors: Object.freeze([]),
       summary: forecastContext && !forecastContext.ok
         ? `Timing calculation unavailable: future Dasha context could not be resolved (${forecastContext.error}).`
@@ -1452,7 +1445,7 @@ export function buildCareerReasoningTraceGraph(params: {
   const timingNodeId = traceBuilder.addConclusionNode({
     axis: 'TIMING',
     subjectKey: 'TIMING_TRIGGER',
-    label: `Career Timing Trigger: ${params.careerFinalSynthesis.timingStatus ?? params.careerTimingSynthesis?.overallEffect ?? 'UNKNOWN'}`
+    label: `Career Timing Trigger: ${params.careerFinalSynthesis.timingStatus ?? 'UNKNOWN'}`
   });
   const divisionalNodeId = traceBuilder.addConclusionNode({
     axis: 'DIVISIONAL',
