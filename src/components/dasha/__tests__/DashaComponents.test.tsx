@@ -287,7 +287,8 @@ describe('Dasha Presentational Components (P-UI-07)', () => {
     render(<DashaPeriodCard period={period} />);
 
     expect(screen.getByText('Mercury')).toBeInTheDocument();
-    expect(screen.getByText('2026-04-01 → 2026-08-15')).toBeInTheDocument();
+    expect(screen.getByText('Apr 1, 2026')).toBeInTheDocument();
+    expect(screen.getByText('Aug 15, 2026')).toBeInTheDocument();
     expect(screen.getByText('Refinement')).toBeInTheDocument();
   });
 

@@ -2,10 +2,15 @@ import React from 'react';
 import type { DashaPeriodViewModel } from '../../product/analysis/dashaViewModel';
 import {
   getRoleBadgeClass,
-  getDirectionBadgeClass
+  getDirectionBadgeClass,
+  formatDashaDate,
+  formatDirection,
+  formatRole,
+  formatDashaLevel
 } from './dashaFormat';
 import { Calendar } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useAstrologyNames } from '../../i18n/useAstrologyNames';
 import { enumLabel } from '../../i18n/enumLabels';
 
 export interface DashaPeriodCardProps {
@@ -16,60 +21,60 @@ export const DashaPeriodCard: React.FC<DashaPeriodCardProps> = ({ period }) => {
   const { t } = useTranslation('common');
   const { t: tDasha } = useTranslation('dasha');
   const { t: tEnum } = useTranslation('enums');
-  const levelLabel = enumLabel(tEnum, 'dashaLevel', period.level);
-  const roleLabel = enumLabel(tEnum, 'productEvidenceRole', period.role);
-  const directionLabel = enumLabel(tEnum, 'productDirection', period.direction);
+  const { planetName } = useAstrologyNames();
+  const levelLabel = formatDashaLevel(period.level);
+  const roleLabel = formatRole(period.role);
+  const directionLabel = formatDirection(period.direction);
   const activationEffectLabel = enumLabel(tEnum, 'activationEffect', period.effect);
   const effectLabel = activationEffectLabel === period.effect
-    ? enumLabel(tEnum, 'productDirection', period.effect)
+    ? formatDirection(period.effect)
     : activationEffectLabel;
   const roleClass = getRoleBadgeClass(period.role);
   const directionClass = getDirectionBadgeClass(period.direction);
 
-  const hasDates = Boolean(period.start && period.end);
+  const emphasis = period.level === 'MD' ? 'border-ca-primary/50 bg-ca-surface-raised/60' : 'border-ca-border bg-ca-bg/60';
 
   return (
-    <div className="bg-ca-bg/60 border border-ca-border rounded-xl p-4 space-y-3">
+    <div className={`min-w-0 border rounded-xl p-3 sm:p-4 space-y-3 ${emphasis}`}>
       {/* Top Header: Level & Role */}
-      <div className="flex items-center justify-between gap-2 border-b border-ca-border/80 pb-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ca-border/80 pb-2">
         <span className="text-[11px] font-mono-code font-bold uppercase tracking-wider text-ca-text-muted">
-          {levelLabel}
+          <span>{levelLabel}</span> · {tDasha(`currentHierarchy.level.${period.level}`)}
         </span>
         <span
           className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase border ${roleClass}`}
         >
-          {roleLabel}
+          <span className="sr-only">{tDasha('currentHierarchy.role')}: </span><span>{roleLabel}</span>
         </span>
       </div>
 
       {/* Planet & Direction */}
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="text-base font-bold text-ca-text font-sans">
-          {period.planet || t('noData')}
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <span className={`${period.level === 'MD' ? 'text-xl' : 'text-base'} font-bold text-ca-text font-sans break-words min-w-0`}>
+          {period.planet?.trim() ? planetName(period.planet.trim().toUpperCase()) : t('notAvailable')}
         </span>
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <span
             className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${directionClass}`}
           >
-            {directionLabel}
+            <span className="sr-only">{tDasha('currentHierarchy.direction')}: </span><span>{directionLabel}</span>
           </span>
           {period.effect && (
             <span className="px-2 py-0.5 rounded text-[10px] font-mono-code bg-ca-surface-raised/80 text-ca-text-muted border border-ca-border/80">
-              {effectLabel}
+              <span className="sr-only">{tDasha('currentHierarchy.effect')}: </span><span>{effectLabel}</span>
             </span>
           )}
         </div>
       </div>
 
       {/* Dates Interval */}
-      {hasDates && (
-        <div className="flex items-center gap-1.5 text-xs text-ca-text-muted font-mono-code">
-          <Calendar className="w-3.5 h-3.5 text-ca-text-muted shrink-0" aria-hidden="true" />
-          <span>
-            {period.start} → {period.end}
-          </span>
-        </div>
-      )}
+      <div className="flex items-start gap-1.5 text-xs text-ca-text-muted">
+        <Calendar className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+        <dl className="flex flex-wrap gap-x-4 gap-y-1">
+          <div><dt>{tDasha('currentHierarchy.start')}</dt><dd>{formatDashaDate(period.start)}</dd></div>
+          <div><dt>{tDasha('currentHierarchy.end')}</dt><dd>{formatDashaDate(period.end)}</dd></div>
+        </dl>
+      </div>
 
       {/* Statement */}
       {period.statement && (
@@ -85,8 +90,13 @@ export const DashaPeriodCard: React.FC<DashaPeriodCardProps> = ({ period }) => {
         </p>
       )}
 
+      <div className="text-xs text-ca-text-muted">
+        <span className="font-semibold">{tDasha('currentHierarchy.evidence')}: </span>
+        {period.evidenceIds?.length ? <ul className="list-disc pl-5 break-all">{period.evidenceIds.map((id, index) => <li key={`${id}-${index}`}>{id}</li>)}</ul> : <span>{tDasha('currentHierarchy.noEvidence')}</span>}
+      </div>
+
       {!period.available && (
-        <div className="text-[10px] font-mono-code text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-1 rounded">
+        <div className="text-[10px] font-mono-code text-ca-text-muted bg-ca-bg/60 border border-ca-border px-2 py-1 rounded">
           {tDasha('sections.periodCard.partialUnavailable')}
         </div>
       )}

@@ -400,6 +400,7 @@ export const resources = {
       activeDrishtiTargets: 'Active Graha Drishti Targets'
     },
     dasha: {
+      currentHierarchy: {"asOf":"Analysis as of (UTC)","level":{"MD":"Major period","AD":"Sub-period","PD":"Sub-sub-period"},"missingLevel":"Period not available","role":"Role","direction":"Direction","effect":"Effect","start":"Start (UTC)","end":"End (UTC)","evidence":"Evidence references","noEvidence":"No evidence references supplied"},
       hero: {
         eyebrow: 'Planetary Period Timing',
         title: 'Dasha & Planetary Timing',
@@ -4547,6 +4548,7 @@ export const resources = {
       activeDrishtiTargets: 'सक्रिय ग्रह दृष्टि लक्ष्य'
     },
     dasha: {
+      currentHierarchy: {"asOf":"विश्लेषण की संदर्भ तिथि (UTC)","level":{"MD":"मुख्य अवधि","AD":"उप-अवधि","PD":"उप-उप-अवधि"},"missingLevel":"अवधि उपलब्ध नहीं","role":"भूमिका","direction":"दिशा","effect":"प्रभाव","start":"आरंभ (UTC)","end":"समाप्ति (UTC)","evidence":"साक्ष्य संदर्भ","noEvidence":"कोई साक्ष्य संदर्भ नहीं दिया गया"},
       hero: {
         eyebrow: 'ग्रह अवधि का समय',
         title: 'दशा और ग्रह समय',

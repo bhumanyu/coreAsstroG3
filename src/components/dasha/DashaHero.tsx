@@ -1,9 +1,10 @@
 import React from 'react';
 import { PageHeading } from '../layout/PageHeading';
 import type { DashaHeroViewModel } from '../../product/analysis/dashaViewModel';
-import { getAvailabilityBadgeClass } from './dashaFormat';
+import { getAvailabilityBadgeClass, formatDashaDate } from './dashaFormat';
 import { Clock, AlertTriangle, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useAstrologyNames } from '../../i18n/useAstrologyNames';
 import { enumLabel } from '../../i18n/enumLabels';
 
 export interface DashaHeroProps {
@@ -14,11 +15,13 @@ export const DashaHero: React.FC<DashaHeroProps> = ({ hero }) => {
   const { t } = useTranslation('dasha');
   const { t: tEnum } = useTranslation('enums');
   const warnings = hero.warnings || [];
+  const { planetName } = useAstrologyNames();
 
   const unavailablePlanet = t('hero.unavailablePlanet');
-  const mdPlanet = hero.mdPlanet || unavailablePlanet;
-  const adPlanet = hero.adPlanet || unavailablePlanet;
-  const pdPlanet = hero.pdPlanet || unavailablePlanet;
+  const name = (planet: string | null) => planet?.trim() ? planetName(planet.trim().toUpperCase()) : unavailablePlanet;
+  const mdPlanet = name(hero.mdPlanet);
+  const adPlanet = name(hero.adPlanet);
+  const pdPlanet = name(hero.pdPlanet);
 
   const availabilityLabel = enumLabel(tEnum, 'dashaAvailability', hero.availability);
   const availabilityClass = getAvailabilityBadgeClass(hero.availability);
@@ -61,7 +64,7 @@ export const DashaHero: React.FC<DashaHeroProps> = ({ hero }) => {
             </span>
           </div>
           <span className="text-xs font-mono-code text-ca-text-muted">
-            {t('hero.currentPeriod', { period: hero.currentPeriodLabel })}
+            {t('currentHierarchy.asOf')}: {formatDashaDate(hero.asOf)}
           </span>
         </div>
 
@@ -88,6 +91,7 @@ export const DashaHero: React.FC<DashaHeroProps> = ({ hero }) => {
           </div>
         </div>
 
+        {warnings.length > 0 && <ul className="list-disc pl-5 text-xs text-ca-text-muted space-y-1">{warnings.map((warning, index) => <li key={`${warning.code}-${index}`}>{warning.message}</li>)}</ul>}
         {hero.summary && (
           <p className="text-xs text-ca-text-muted leading-relaxed font-sans pt-1 border-t border-ca-border/60">
             {hero.summary}
