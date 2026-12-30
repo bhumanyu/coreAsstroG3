@@ -3,8 +3,10 @@
 **Document-set version:** CW-01 v0.2.0
 **Status:** IMPLEMENTED — APPROVAL PENDING
 **Decision state:** CW01-DR-08 APPROVED; earlier decisions remain PROPOSED unless explicitly superseded
-**Base SHA:** `bfc0ad07bbc8538caa80f6bc6079b9ebc4a77649`
-**Candidate SHA:** PENDING — implementation is uncommitted
+**DR-08 historical approval base SHA:** `bfc0ad07bbc8538caa80f6bc6079b9ebc4a77649`
+**CW-01B contract-freeze SHA:** `287394e0a98956493519880e481ac5b1e8bf1619`
+**CW-01B tested candidate SHA:** `85d9094423a4ed3a0759dd45e546f02da7cb4e5f`
+**CW-01B final branch head (PR #218, report-only successor):** `890d3a2b9f77a6fc99cddb9f9655a910b2d6dcee`
 **Proposal date:** 2026-12-05
 **Approval date:** None recorded
 
@@ -29,7 +31,7 @@ Each proposal carries the following record fields:
 - **Date:** proposal recorded `2026-12-05`; this is not an approval date.
 - **Reference:** this decision ID and relevant CW-00/source-audit sections.
 - **Contract version:** `CW-01 v0.2.0`.
-- **Candidate SHA:** `PENDING — no commit containing this document set exists yet`.
+- **Decision-specific candidate SHA:** pending for DR-01–DR-07 (no approved decision candidate asserted); distinct from the CW-01B engineering candidate in the header.
 - **Receipt/status:** `PENDING`; status remains `PROPOSED`.
 
 ## 2. Decision details

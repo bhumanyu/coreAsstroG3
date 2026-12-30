@@ -5,11 +5,13 @@
 **Approval state:** CW01-DR-08 APPROVED as previously recorded; DR-01–DR-07 PROPOSED/pending; no new approval asserted
 **Exact base SHA:** `38fa4c675c550bd5a72f0fc0999a37163a067c09` (verified latest main, merge PR #217)
 **Contract freeze commit:** `287394e0a98956493519880e481ac5b1e8bf1619`
-**Tested candidate SHA:** `85d9094423a4ed3a0759dd45e546f02da7cb4e5f` (the second commit; the third commit records this report only)
+**Tested candidate SHA (all CW-01B commands below):** `85d9094423a4ed3a0759dd45e546f02da7cb4e5f`
+**Final PR #218 branch head / report-only successor SHA:** `890d3a2b9f77a6fc99cddb9f9655a910b2d6dcee` (only this validation report changed; no code/test changes)
+**DR-08 historical approval base (not the CW-01B execution base):** `bfc0ad07bbc8538caa80f6bc6079b9ebc4a77649`
 **Branch:** `docs/cw-01b-frozen-dasha-hierarchy-matrix`
 **Validation date:** 2026-12-30
 
-The candidate identity is the exact GitHub commit containing the verified contract and tests; the report-only successor cannot contain its own Git hash without changing it. Execution used the local mirror advanced from the verified audited 58436fad source: compare to 38fa4c67 showed only the two merged CW-01A documents; all three edited base documents, both A documents, resolver, test, integration, activation, interpreter and reasoning call sites were checked against exact-main blob SHAs. Candidate blobs were hash-verified against GitHub and candidate compare confirmed only the two contract documents and hierarchy test changed prior to this report. Local mirror object IDs differ from GitHub commit IDs.
+The CW-01B commands were executed against the source/test contents of the tested candidate above, using the verified local mirror. The separately identified contract-freeze commit precedes testing, and the report-only successor contains no code/test changes. PR #218 merged at `69fad4f22297841940d9192eb9df13582f2dcbaa`; this metadata follow-up does not change the tested candidate or historical approval. Execution used the local mirror advanced from the verified audited 58436fad source: compare to 38fa4c67 showed only the two merged CW-01A documents; all three edited base documents, both A documents, resolver, test, integration, activation, interpreter and reasoning call sites were checked against exact-main blob SHAs. Candidate blobs were hash-verified against GitHub and candidate compare confirmed only the two contract documents and hierarchy test changed prior to this report. Local mirror object IDs differ from GitHub commit IDs.
 
 ## Current freeze scope and dispositions
 
@@ -31,7 +33,7 @@ Supportive AD means ACTIVATES, STRONGLY_SUPPORTS or SUPPORTS for the challenging
 - Approved rows work without compatibility, and a coincidentally equal legacy final effect does not imply equal dominance or approval. Existing compatibility branch and Wealth methodology are preserved.
 - CW-01E still owns migration of all consumers and the intervention test proving CW-09 cannot influence any C11 timing/transit input; no consumer migration or full C11 timing/transit isolation is claimed here.
 
-## Current verification record
+## CW-01B-only executed verification (tested candidate 85d90944)
 
 Toolchain: Node v24.24.0, npm 11.21.3, Vitest 4.1.11. Used locally installed executables via npx --no-install (no dependency changes or network installation); npm emitted a proxy configuration warning.
 
@@ -57,7 +59,7 @@ Contract consistency (documented table alignment), scoped engineering test evide
 
 ## Historical validation archive — superseded observations, not current status
 
-The original report and later historical follow-up sections below are retained verbatim for audit lineage. Their SHAs, version, test results, earlier P1 behavior and pending statuses refer to the dates/revisions stated there, not the current CW-01B freeze above.
+**END OF CURRENT CW-01B VALIDATION BLOCK.** Everything below is historical archive only, including CW-01D and other implementation/review follow-ups. No archived command, test count, result, SHA, or implementation status forms part of current CW-01B verification. The original report and later historical sections are retained verbatim for audit lineage; their SHAs and statuses apply only to their own revisions/dates.
 
 
 # CW-01B — Contract Validation Report
