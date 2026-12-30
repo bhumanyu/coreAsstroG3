@@ -85,6 +85,12 @@ Each proposal carries the following record fields:
 - **Owner/date/reference/version/SHA:** Domain Owners and Validation Owner (individuals pending); proposed 2026-12-05; `CW01-DR-06`; CW-01 v0.2.0; candidate SHA pending.
 - **Approval receipt:** PENDING.
 
+#### CW-01C — DR-05 / DR-06 implementation evidence (not approval)
+
+- Exact base `69fad4f22297841940d9192eb9df13582f2dcbaa`. C4 owns the recorded structural occurrence ID; C7 already passes it through without reconstruction. CW-01C hardens unavailable/sentinel handling, deterministic equal-key ordering, producer-scoped collision quarantine and per-level diagnostic isolation at C7/linkage boundaries. The four identity namespaces and existing period assessment are retained.
+- Scoped verification: see [CW-01C validation](CW-01C-VALIDATION-REPORT.md). No new rule, role, completeness vocabulary, confidence policy or relationship rule; C7 stays CONTEXT_ONLY. C5/C6 source coverage limitations and legacy generated C9 rule-key/root migration remain open.
+- **DR-05 and DR-06 remain PROPOSED; receipts pending.** Engineering verification does not establish owner approval, predictive validity or release certification. DR-08 approval remains unchanged.
+
 ### CW01-DR-07 — Confidence disposition
 
 - **Proposal:** Add no numeric confidence. The draft `ConfidenceAssessmentState` is limited to `NOT_ASSESSED | BLOCKED`. Existing numeric legacy fields are non-authoritative and are not copied into the CW-01 contract.

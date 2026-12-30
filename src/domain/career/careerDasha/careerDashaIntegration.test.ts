@@ -1,3 +1,4 @@
+import { interpretCareerLordRelationships, type CareerLordRelationshipSourceInput } from '../careerLordRelationshipSemantics';
 import {
   buildCareerDashaAnalysis,
   buildCareerDashaEvidenceIdentity,
@@ -5198,5 +5199,57 @@ describe('C9 Dasha Integration', () => {
       expect(mdEvidence.diagnostics ?? [])
         .not.toContain('CAREER_EVIDENCE_SOURCE_ID_UNMAPPED_ROLE');
     });
+  });
+});
+
+describe('CW-01C canonical C9 per-level occurrence independence', () => {
+  const levels = ['MD', 'AD', 'PD'] as const;
+  const keys = ['md', 'ad', 'pd'] as const;
+  const planets = [Planet.SATURN, Planet.JUPITER, Planet.MERCURY] as const;
+  const sources = planets.map((planet, index) => ({
+    relationship: {
+      type: 'LORD_CONJUNCTION' as const, houseA: 10, houseB: 6,
+      lordA: planet, lordB: Planet.SUN, reason: 'C7 occurrence fixture'
+    },
+    sourceOccurrenceId: `C4:OCCURRENCE:${levels[index]}`
+  }));
+  it.each(levels.flatMap((level, index) =>
+    (['missing', 'duplicate'] as const).map(kind => ({ level, index, kind })))
+  )('keeps other periods and activation evidence unchanged for $level $kind source', ({ index, kind }) => {
+    const natal = makeMinimalNatal();
+    const baseline = buildCareerDashaAnalysis(makeInput({
+      natal: { ...natal, lordRelationships: interpretCareerLordRelationships(sources) }
+    }));
+    const changes = sources.flatMap<CareerLordRelationshipSourceInput>((row, i) =>
+      i !== index ? [row] : kind === 'missing'
+        ? [{ ...row, sourceOccurrenceId: undefined }]
+        : [row, row]
+    );
+    const changed = buildCareerDashaAnalysis(makeInput({
+      natal: { ...natal, lordRelationships: interpretCareerLordRelationships(changes) }
+    }));
+    expect(changed.overallEffect).toBe(baseline.overallEffect);
+    expect(changed.resolutionStatus).toBe(baseline.resolutionStatus);
+    expect(changed.evidence).toEqual(baseline.evidence);
+    for (const [i, key] of keys.entries()) {
+      const originalLinkage = baseline.hierarchy!.linkageAssessments![i];
+      const current = changed.hierarchy!.linkageAssessments![i];
+      expect(current.level).toBe(levels[i]);
+      expect(current.planet).toBe(planets[i]);
+      expect(changed[key].effect).toBe(baseline[key].effect);
+      expect(changed.hierarchy![key]).toEqual(baseline.hierarchy![key]);
+      if (i !== index) {
+        expect(current).toEqual(originalLinkage);
+        expect(changed[key]).toEqual(baseline[key]);
+        continue;
+      }
+      expect(current.diagnostics).toContain('CAREER_LINKAGE_SOURCE_OCCURRENCE_ID_UNAVAILABLE');
+      if (kind === 'duplicate') expect(current.diagnostics).toContain('CAREER_LINKAGE_SOURCE_OCCURRENCE_ID_DUPLICATE');
+      expect(current.familyCoverage.find(x => x.family === 'C7_LORD_RELATIONSHIP')?.status).toBe('UNAVAILABLE');
+      expect(current.evidence.filter(x => x.source === 'C7').every(x => x.sourceOccurrenceId === undefined)).toBe(true);
+      expect(changed[key].assessment?.sourceCoverage.relevance).toBe(baseline[key].assessment?.sourceCoverage.relevance);
+      expect(changed[key].assessment?.linkageFamilyCoverage.find(x => x.family === 'C7_LORD_RELATIONSHIP')?.status)
+        .toBe('UNAVAILABLE');
+    }
   });
 });
