@@ -140,7 +140,12 @@ describe('projectChartAspects', () => {
     expect(result.planetHouses[Planet.MARS]).toBe(1);
     expect(result.planetHouses[Planet.SUN]).toBe(7);
     expect(result.planetToHouseAspects.some(edge => edge.sourcePlanet === Planet.MARS)).toBe(true);
-    expect(result.planetToPlanetAspects.some(edge => edge.sourcePlanet === Planet.MARS)).toBe(true);
+    expect(result.planetToPlanetAspects).toContainEqual(expect.objectContaining({
+      sourcePlanet: Planet.MARS, targetPlanet: Planet.SUN, targetHouse: 7
+    }));
+    expect(result.aspectsReceivedByPlanet[Planet.SUN]).toContainEqual(expect.objectContaining({
+      sourcePlanet: Planet.MARS, targetPlanet: Planet.SUN, targetHouse: 7
+    }));
     expect(result.computationStatus).toBe('PARTIAL');
     const missingHouse = projectChartAspects({ ascendantSign: Sign.ARIES, positions: {
       [Planet.MARS]: { longitude: 1 }, [Planet.MOON]: { longitude: 181, house: 7 }
