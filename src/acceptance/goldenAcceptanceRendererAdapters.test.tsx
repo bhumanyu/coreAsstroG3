@@ -1,3 +1,5 @@
+import { WealthD2Section } from '../components/wealth/WealthD2Section';
+import i18n from '../i18n/i18n';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { CareerConclusionSection } from '../components/career/CareerConclusionSection';
@@ -84,5 +86,14 @@ describe('acceptance adapters for rendered report consumers', () => {
     expect(cw05?.speculativePropensity).toBeDefined();
     expect(wealthProductionResult.wealthView.conclusion.assessment).toBeDefined();
     expect(screen.getByText('Primary Drivers')).toBeInTheDocument();
+  });
+
+  it('WB-T05 renders the dedicated Wealth pipeline D2 gate without evaluation confirmation', () => {
+    const canonical = wealthProductionResult.productAnalysis.wealth.d2;
+    expect(canonical.relationship).toBe('UNAVAILABLE');
+    expect(wealthProductionResult.wealthView.d2).toEqual(canonical);
+    render(<WealthD2Section d2={wealthProductionResult.wealthView.d2} />);
+    expect(screen.getByText(i18n.t('wealth:ui.d2.unavailable'))).toBeInTheDocument();
+    expect(screen.queryByText(i18n.t('wealth:ui.d2.evaluated'))).toBeNull();
   });
 });
