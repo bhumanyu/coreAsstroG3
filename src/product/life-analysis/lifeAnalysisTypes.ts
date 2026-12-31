@@ -159,10 +159,16 @@ export interface CareerTimingProduct {
   readonly status?: TimingAvailabilityStatus;
   /** Direct C9 aggregate direction; old snapshots without it are unassessed. */
   readonly canonicalOverallDirection?: CareerDashaCanonicalAnalysis['overallDirection'];
+  readonly canonicalOverallEffect?: CareerDashaCanonicalAnalysis['overallEffect'];
+  readonly canonicalSemanticStatus?: CareerDashaCanonicalAnalysis['semanticStatus'];
+  readonly canonicalResolutionStatus?: CareerDashaCanonicalAnalysis['resolutionStatus'];
   readonly asOf?: string;
   readonly mahadasha?: CareerPeriodTimingProduct;
   readonly antardasha?: CareerPeriodTimingProduct;
   readonly pratyantardasha?: CareerPeriodTimingProduct;
+  /** Omitted optional PD: preserve the C9 status and diagnostics, not a fake node. */
+  readonly missingPratyantardasha?: Readonly<Pick<CareerDashaCanonicalPeriod,
+    'semanticStatus' | 'assessment' | 'diagnostics' | 'reason'>>;
   readonly currentActivation?: string;
   readonly currentPressure?: string;
   readonly transitEffect?: TransitTriggerEffect;
