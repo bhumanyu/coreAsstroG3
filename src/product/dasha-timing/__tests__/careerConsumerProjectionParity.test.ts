@@ -35,7 +35,36 @@ describe('E-04E Career consumer parity', () => {
         expect(owner?.end).toBe(row.end);
       }
       expect(timing.canonicalCareerDasha?.canonical.hierarchy).toBe(canonical.canonical.hierarchy);
-      expect(run.analysis.career.activation.dasha.canonicalOverallEffect).toBe(canonical.canonical.overallEffect);
+      const product = run.analysis.career.activation.dasha;
+      expect(product.canonicalOverallEffect).toBe(canonical.canonical.overallEffect);
+      expect(product.canonicalOverallDirection).toBe(canonical.canonical.overallDirection);
+      expect(product.canonicalOverallStrength).toBe(canonical.canonical.overallStrength);
+      expect(product.canonicalSemanticStatus).toBe(canonical.canonical.semanticStatus);
+      expect(product.canonicalResolutionStatus).toBe(canonical.canonical.resolutionStatus);
+      const hierarchy = canonical.canonical.hierarchy;
+      if (hierarchy) {
+        expect(product.hierarchyAssessment).toEqual({
+          overallEffect: hierarchy.overallEffect,
+          overallDirection: hierarchy.overallDirection,
+          overallStrength: hierarchy.overallStrength,
+          dominantLevel: hierarchy.dominantLevel,
+          governingLevel: hierarchy.governingLevel,
+          relationshipAssessment: hierarchy.relationshipAssessment,
+          subordinateRefinements: hierarchy.subordinateRefinements,
+          concurrentChallenge: hierarchy.concurrentChallenge,
+          diagnostics: hierarchy.diagnostics,
+          resolutionStatus: hierarchy.resolutionStatus,
+          statement: hierarchy.statement,
+          diagnosticCodes: [...(hierarchy.diagnosticCodes ?? [])],
+          ...(hierarchy.rationale ? { rationale: hierarchy.rationale } : {})
+        });
+      } else {
+        expect(product.hierarchyAssessment).toBeUndefined();
+      }
+      const emitted = new Set(timing.evidence.map(row => row.id));
+      for (const period of [canonical.timing.mahadasha, canonical.timing.antardasha, canonical.timing.pratyantardasha]) {
+        for (const id of period?.evidenceIds ?? []) expect(emitted.has(id)).toBe(true);
+      }
     } finally { legacy.mockRestore(); combine.mockRestore(); }
   });
 });
