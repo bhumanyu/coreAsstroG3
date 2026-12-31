@@ -427,6 +427,19 @@ describe('mapSelectedPeriodSynthesis (PBA-07)', () => {
   });
 
   describe('PBA-10: Test-only validation - strict preservation', () => {
+    it('E-04D preserves resolver vs producer namespaces and does not populate historical canonical fields', () => {
+      const periodIdentity = {
+        mahadasha: { id: 'legacy-md', system: 'LEGACY_RESOLVER_ID' as const },
+        antardasha: { id: 'legacy-ad', system: 'LEGACY_RESOLVER_ID' as const }
+      };
+      const projected = mapSelectedPeriodSynthesis({ ...mockSynthesisValue, periodIdentity,
+        canonicalDashaDiagnostic: 'CANONICAL_PERIOD_UNAVAILABLE' });
+      expect(projected.period.periodIdentity).toEqual(periodIdentity);
+      expect(projected.career.canonicalDashaDiagnostic).toBe('CANONICAL_PERIOD_UNAVAILABLE');
+      expect(projected.career.canonicalDashaProjection).toBeUndefined();
+      expect(mapSelectedPeriodSynthesis(mockSynthesisValue).period).not.toHaveProperty('periodIdentity');
+    });
+
     it('preserves evidence IDs verbatim', () => {
       const result = mapSelectedPeriodSynthesis(mockSynthesisValue);
 
