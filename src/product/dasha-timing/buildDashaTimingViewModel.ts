@@ -2,6 +2,7 @@ import type {
   VimshottariMahadashaPeriod,
   VimshottariAntardashaPeriod
 } from '../../types';
+import type { CareerDashaActivationDiagnosticCode } from '../../domain/career/careerDasha/careerDashaActivationTypes';
 import type { DomainInterpretation } from '../../domain/interpretation';
 import {
   buildNormalizedCareerTiming,
@@ -408,7 +409,11 @@ export function buildDashaTimingViewModel(
     ...(interpretation ? { interpretation } : {}),
     ...(resolvedCareerTiming ? { career: resolvedCareerTiming } : {}),
     ...(resolvedWealthTiming ? { wealth: resolvedWealthTiming } : {}),
-    ...(canonicalCareerDasha ? { canonicalCareerDasha } : {}),
+    ...(canonicalCareerDasha ? {
+      canonicalCareerDasha,
+      careerEvidenceProvenance: projectCareerEvidenceProvenance(canonicalCareerDasha,
+        careerTiming && 'evidence' in careerTiming ? careerTiming.evidence : [])
+    } : {}),
     careerDashaState: mapCareerDashaProjectionState(canonicalCareerDasha),
     ...(wealthHierarchy ? { wealthHierarchy } : {}),
     evidence,
@@ -417,6 +422,72 @@ export function buildDashaTimingViewModel(
       : {})
   };
 }
+
+/** Canonical trace rows stay separate from generic timing/legacy evidence IDs. */
+export function projectCareerEvidenceProvenance(
+  projection: CareerDashaProductProjection,
+  ledger: DomainInterpretation['evidence']
+): NonNullable<DashaTimingViewModel['careerEvidenceProvenance']> {
+  const { canonical, timing } = projection;
+  const periods = [timing.mahadasha, timing.antardasha, timing.pratyantardasha];
+  return Object.freeze(canonical.evidence.map(record => {
+    const period = periods.find(candidate => candidate?.period === record.level);
+    const matched = ledger.filter(row =>
+      period?.canonicalEvidenceIds?.includes(record.id) &&
+      period.planet === record.planet && period.periodId === record.periodId &&
+      period.parentPeriodId === record.parentPeriodId &&
+      canonical.evidence.filter(candidate => candidate.id === record.id || candidate.identityKey === record.identityKey).length === 1 &&
+      period.evidenceIds.includes(row.id) && row.identityKey === record.identityKey &&
+      row.domain === 'CAREER' && row.source === 'DASHA' &&
+      row.phase === 'DASHA_ACTIVATION' && row.timing?.level === record.level &&
+      row.timing?.period === record.level &&
+      row.timing?.planet === record.planet &&
+      ledger.filter(candidate => candidate.id === row.id).length === 1
+    );
+    // The adapter already establishes the allowed occurrence IDs. If the
+    // supplied ledger is degraded, never display half of a MIXED pair.
+    const complete = record.direction === 'MIXED'
+      ? matched.length === 2 && matched.some(row => row.polarity === 'SUPPORTING') &&
+        matched.some(row => row.polarity === 'CHALLENGING')
+      : matched.length === 1;
+    const occurrences = complete ? matched : [];
+    return Object.freeze({
+      record,
+      occurrences: Object.freeze(occurrences.map(row => ({
+        id: row.id, ruleId: row.ruleId, statement: row.statement, effect: row.polarity
+      }))),
+      unresolvedOccurrence: !complete,
+      unresolvedRule: !record.provenance.ruleIds?.length || occurrences.some(row => !row.ruleId)
+    });
+  }));
+}
+
+/**
+ * Report/selected-node identity verdicts cannot detect every active-chain
+ * failure (e.g. asOf or containment). Classify the full producer diagnostic
+ * union explicitly; adding a new temporal code requires a classification.
+ * Missing required period is unavailable, not malformed; fallback is trace-only.
+ */
+type TemporalDiagnostic = Extract<CareerDashaActivationDiagnosticCode, `C9_TEMPORAL_${string}`>;
+export const temporalDiagnosticClassification = {
+  C9_TEMPORAL_LEGACY_FALLBACK: 'TRACE_ONLY',
+  C9_TEMPORAL_UNAVAILABLE: 'UNAVAILABLE',
+  C9_TEMPORAL_PERIOD_MISSING: 'MISSING_PERIOD',
+  C9_TEMPORAL_INVALID: 'INVALID',
+  C9_TEMPORAL_CHAIN_CONFLICT: 'INVALID',
+  C9_TEMPORAL_AS_OF_MISMATCH: 'INVALID',
+  C9_TEMPORAL_REPORT_INVALID: 'INVALID',
+  C9_TEMPORAL_PERIOD_INVALID: 'INVALID',
+  C9_TEMPORAL_PERIOD_LEVEL_INVALID: 'INVALID',
+  C9_TEMPORAL_PERIOD_PLANET_INVALID: 'INVALID',
+  C9_TEMPORAL_PERIOD_INTERVAL_INVALID: 'INVALID',
+  C9_TEMPORAL_PERIOD_OUTSIDE_AS_OF: 'INVALID',
+  C9_TEMPORAL_PERIOD_PARENT_INVALID: 'INVALID',
+  C9_TEMPORAL_PERIOD_CONTAINMENT_INVALID: 'INVALID',
+  C9_TEMPORAL_PERIOD_IDENTITY_INVALID: 'INVALID',
+  C9_TEMPORAL_PERIOD_DUPLICATE: 'INVALID',
+  C9_TEMPORAL_PERIOD_NOT_IN_CHAIN: 'INVALID'
+} as const satisfies Record<TemporalDiagnostic, 'INVALID' | 'UNAVAILABLE' | 'MISSING_PERIOD' | 'TRACE_ONLY'>;
 
 /**
  * Presentation-only completeness classification. Use producer facts, not the
@@ -444,27 +515,21 @@ export function mapCareerDashaProjectionState(
       ...(period.diagnostics ?? []), ...(period.assessment?.diagnostics ?? [])
     ])
   ])]);
-  const invalidTemporalCodes = [
-    'C9_TEMPORAL_INVALID', 'C9_TEMPORAL_CHAIN_CONFLICT',
-    'C9_TEMPORAL_AS_OF_MISMATCH', 'C9_TEMPORAL_REPORT_INVALID',
-    'C9_TEMPORAL_PERIOD_INVALID', 'C9_TEMPORAL_PERIOD_LEVEL_INVALID',
-    'C9_TEMPORAL_PERIOD_PLANET_INVALID', 'C9_TEMPORAL_PERIOD_INTERVAL_INVALID',
-    'C9_TEMPORAL_PERIOD_OUTSIDE_AS_OF', 'C9_TEMPORAL_PERIOD_PARENT_INVALID',
-    'C9_TEMPORAL_PERIOD_CONTAINMENT_INVALID', 'C9_TEMPORAL_PERIOD_IDENTITY_INVALID',
-    'C9_TEMPORAL_PERIOD_DUPLICATE', 'C9_TEMPORAL_PERIOD_NOT_IN_CHAIN'
-  ];
   return {
     state: classifyCareerDashaProjectionState({
       invalid: canonical.periodIdentityState === 'INVALID' ||
         canonical.reportIdentityValidation?.state === 'INVALID' ||
-        invalidTemporalCodes.some(code => diagnostics.includes(code)),
+        diagnostics.some(code => temporalDiagnosticClassification[code as TemporalDiagnostic] === 'INVALID'),
       missing: false,
       unavailable: canonical.resolutionStatus === 'UNAVAILABLE' || canonical.resolutionStatus === 'BLOCKED' ||
-        diagnostics.includes('C9_TEMPORAL_UNAVAILABLE') ||
+        diagnostics.some(code => temporalDiagnosticClassification[code as TemporalDiagnostic] === 'UNAVAILABLE') ||
         levels.every(period => period.assessment?.completeness === 'UNAVAILABLE'),
-      unassessed: !canonical.hierarchy || canonical.resolutionStatus === 'NOT_ASSESSED' ||
-        levels.every(period => period.assessment === undefined),
-      partial: canonical.resolutionStatus !== 'RESOLVED' ||
+      // NOT_ASSESSED is the hierarchy verdict, not the per-period verdict.
+      unassessed: levels.every(period => period.assessment === undefined) ||
+        (canonical.resolutionStatus === 'NOT_ASSESSED' &&
+          !levels.some(period => period.assessment?.completeness === 'FULL' || period.assessment?.completeness === 'PARTIAL')),
+      partial: !canonical.hierarchy || canonical.resolutionStatus !== 'RESOLVED' ||
+        diagnostics.some(code => temporalDiagnosticClassification[code as TemporalDiagnostic] === 'MISSING_PERIOD') ||
         canonical.semanticStatus === 'PARTIAL' || canonical.semanticStatus === 'INSUFFICIENT' ||
         canonical.semanticStatus === 'UNAVAILABLE' ||
         levels.some(period => period.assessment?.completeness !== 'FULL'),
