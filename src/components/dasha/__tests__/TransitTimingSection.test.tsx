@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import i18n from '../../../i18n/i18n';
 import type { DashaDomainTransitViewModel } from '../../../product/analysis/dashaViewModel';
 import { TransitTimingSection } from '../TransitTimingSection';
-import { resolveTransitPresentationState } from '../transitFormat';
+import { resolveTransitPresentationState, resolveMissingStatementKey } from '../transitFormat';
 
 const unavailable = { status: 'UNAVAILABLE', effect: 'UNAVAILABLE' } as const;
 const effects = [
@@ -64,6 +64,8 @@ it.each(['CAREER', 'WEALTH'] as const)('preserves independent domain statements 
   const active = within(screen.getByRole('region', { name: domain === 'CAREER' ? 'Career' : 'Wealth' }));
   const inactive = within(screen.getByRole('region', { name: domain === 'CAREER' ? 'Wealth' : 'Career' }));
   expect(active.getByText(available.statement)).toBeInTheDocument();
+  expect(active.queryByRole('group', { name: 'Provided context' })).toBeNull();
+  expect(inactive.queryByRole('group', { name: 'Provided context' })).toBeNull();
   expect(active.queryByText('No material transit trigger was identified.')).toBeNull();
   expect(inactive.queryByText(available.statement)).toBeNull();
   expect(inactive.getByLabelText('Availability: Unavailable')).toBeInTheDocument();
@@ -72,7 +74,12 @@ it.each(['CAREER', 'WEALTH'] as const)('preserves independent domain statements 
 it('keeps supplied unavailable-domain copy qualified by the availability notice', () => {
   render(<TransitTimingSection transit={{ career: { status: 'UNAVAILABLE', effect: 'TRIGGER', statement: 'Supplied limitation.' }, wealth: unavailable }} />);
   const card = within(screen.getByRole('region', { name: 'Career' }));
-  expect(card.getByText('Supplied limitation.')).toBeInTheDocument();
+  const context = card.getByRole('group', { name: 'Provided context' });
+  expect(context).toHaveClass('italic', 'text-ca-text-muted');
+  expect(within(context).getByText('Supplied limitation.')).toBeInTheDocument();
+  expect(within(context).getByText('Provided context')).toBeInTheDocument();
+  expect(within(context).queryByText(/Transit timing data currently unavailable/)).toBeNull();
+  expect(screen.getAllByText('Provided context')).toHaveLength(1);
   expect(card.getByText('Transit timing data currently unavailable for Career.')).toBeInTheDocument();
   expect(card.queryByLabelText(/^Effect:/)).toBeNull();
 });
@@ -85,7 +92,9 @@ it('treats whitespace as missing, wraps long supplied statements and keeps respo
   }} />);
   expect(screen.getByText(statement)).toHaveClass('break-words', 'whitespace-pre-wrap');
   expect(screen.getByText('No material transit trigger was identified.')).toBeInTheDocument();
-  expect(container.querySelector('.grid-cols-1')).toHaveClass('md:grid-cols-2');
+  const grid = container.querySelector('.grid-cols-1')!;
+  expect(grid).toHaveClass('grid', 'md:grid-cols-2');
+  expect(Array.from(grid.children)).toEqual([screen.getByRole('region', { name: 'Career' }), screen.getByRole('region', { name: 'Wealth' })]);
   expect(screen.getByText(/do not establish natal promise or guarantee outcomes/)).toBeInTheDocument();
 });
 
@@ -103,4 +112,29 @@ it('localizes availability, effect and missing statement independently in Hindi'
     expect(wealth.getByLabelText('प्रभाव: संशोधक')).toBeInTheDocument();
     expect(wealth.getByText('गोचर समय का आकलन सशर्त है।')).toBeInTheDocument();
   } finally { await i18n.changeLanguage(previous || 'en'); }
+});
+
+it.each(['MALFORMED_STATUS', '__proto__', 'constructor'])('handles unknown runtime availability %s without exposing raw tokens', status => {
+  const career = { status, effect: 'TRIGGER' } as DashaDomainTransitViewModel;
+  expect(resolveMissingStatementKey(career)).toBe('sections.transit.missingStatement.generic');
+  expect(resolveTransitPresentationState(career).status).toBe(status);
+  render(<TransitTimingSection transit={{ career, wealth: unavailable }} />);
+  const card = within(screen.getByRole('region', { name: 'Career' }));
+  expect(card.getByLabelText('Availability: Undetermined')).toBeInTheDocument();
+  expect(card.getByText('Transit timing information could not be assessed.')).toBeInTheDocument();
+  expect(card.queryByText(status)).toBeNull();
+  expect(card.queryByLabelText(/^Effect:/)).toBeNull();
+});
+
+it('keeps partial fallback copy identical while effect badges remain independent', () => {
+  render(<TransitTimingSection transit={{
+    career: { status: 'PARTIAL', effect: 'TRIGGER' },
+    wealth: { status: 'PARTIAL', effect: 'NO_MATERIAL_TRIGGER' }
+  }} />);
+  const career = within(screen.getByRole('region', { name: 'Career' }));
+  const wealth = within(screen.getByRole('region', { name: 'Wealth' }));
+  expect(career.getByText('Transit timing information is partially available.')).toBeInTheDocument();
+  expect(wealth.getByText('Transit timing information is partially available.')).toBeInTheDocument();
+  expect(career.getByLabelText('Effect: Trigger')).toBeInTheDocument();
+  expect(wealth.getByLabelText('Effect: No Material Trigger')).toBeInTheDocument();
 });

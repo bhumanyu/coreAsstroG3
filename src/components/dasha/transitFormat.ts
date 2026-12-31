@@ -11,14 +11,15 @@ const missingByEffect = {
   UNAVAILABLE: 'unavailable'
 } as const satisfies Record<TransitEffect, string>;
 
-type MissingReason = typeof missingByEffect[TransitEffect] | 'partial' | 'conditional';
+type MissingReason = typeof missingByEffect[TransitEffect] | 'partial' | 'conditional' | 'generic';
 type MissingStatementKey = `sections.transit.missingStatement.${MissingReason}` | 'sections.transit.unavailableFor';
 
 function isKnownEffect(effect: string): effect is TransitEffect {
   return Object.prototype.hasOwnProperty.call(missingByEffect, effect);
 }
 
-/** Availability qualifies missing copy before effect; neither canonical field is changed. */
+/** Availability qualifies missing copy before effect. The effect badge is independent;
+ * fallback copy never upgrades the effect or changes either canonical field. */
 export function resolveMissingStatementKey(transit: DashaDomainTransitViewModel): MissingStatementKey {
   switch (transit.status) {
     case 'UNAVAILABLE': return 'sections.transit.unavailableFor';
@@ -26,6 +27,7 @@ export function resolveMissingStatementKey(transit: DashaDomainTransitViewModel)
     case 'CONDITIONAL': return 'sections.transit.missingStatement.conditional';
     case 'AVAILABLE':
       return `sections.transit.missingStatement.${isKnownEffect(transit.effect) ? missingByEffect[transit.effect] : 'unknown'}`;
+    default: return 'sections.transit.missingStatement.generic';
   }
 }
 
@@ -36,7 +38,8 @@ export function resolveTransitPresentationState(transit: DashaDomainTransitViewM
   return {
     status: transit.status,
     effect: transit.effect,
-    showEffect: transit.status !== 'UNAVAILABLE',
+    knownStatus: ['AVAILABLE', 'PARTIAL', 'CONDITIONAL', 'UNAVAILABLE'].includes(transit.status),
+    showEffect: ['AVAILABLE', 'PARTIAL', 'CONDITIONAL'].includes(transit.status),
     knownEffect: isKnownEffect(transit.effect) ? transit.effect : undefined,
     statement: transit.statement?.trim() ? transit.statement : undefined,
     missingStatementKey: resolveMissingStatementKey(transit)

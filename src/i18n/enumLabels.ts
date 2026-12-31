@@ -436,6 +436,10 @@ export const ENUM_LABEL_KEYS = {
     PROVISIONAL: 'productQualificationStatus.PROVISIONAL',
     UNAVAILABLE: 'productQualificationStatus.UNAVAILABLE'
   } satisfies Record<ProductQualificationStatus, string>,
+  selectedPeriodMatchBasis: {
+    UNAMBIGUOUS: 'selectedPeriodMatchBasis.UNAMBIGUOUS',
+    AMBIGUOUS: 'selectedPeriodMatchBasis.AMBIGUOUS'
+  } satisfies Record<'UNAMBIGUOUS' | 'AMBIGUOUS', string>,
   synthesisQualificationBasis: {
     CANONICAL_STATUS: 'synthesisQualificationBasis.CANONICAL_STATUS',
     PROXY_DIRECTION: 'synthesisQualificationBasis.PROXY_DIRECTION',

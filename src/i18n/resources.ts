@@ -665,7 +665,9 @@ export const resources = {
         transit: {
           title: 'Transit Timing',
           description: 'Gochara transit movements evaluated strictly as trigger and timing context',
-          missingStatement: {"trigger":"A transit trigger was identified; no additional explanation was supplied.","modifier":"A transit modifier was identified; no additional explanation was supplied.","challenge":"A challenging transit effect was identified; no additional explanation was supplied.","noMaterialTrigger":"No material transit trigger was identified.","unknown":"The transit effect is undetermined.","insufficientData":"There is insufficient information to assess the transit effect.","unavailable":"The transit effect assessment is unavailable.","partial":"Transit timing information is partially available.","conditional":"The transit timing assessment is conditional."},
+          missingStatement: {"trigger":"A transit trigger was identified; no additional explanation was supplied.","modifier":"A transit modifier was identified; no additional explanation was supplied.","challenge":"A challenging transit effect was identified; no additional explanation was supplied.","noMaterialTrigger":"No material transit trigger was identified.","unknown":"The transit effect is undetermined.","insufficientData":"There is insufficient information to assess the transit effect.","unavailable":"The transit effect assessment is unavailable.","partial":"Transit timing information is partially available.","conditional":"The transit timing assessment is conditional.","generic":"Transit timing information could not be assessed."},
+          unknownAvailability: 'Undetermined',
+          providedContext: 'Provided context',
           availabilityLabel: 'Availability: {{value}}',
           effectLabel: 'Effect: {{value}}',
           unknownEffect: 'Undetermined effect',
@@ -3220,6 +3222,10 @@ export const resources = {
         PROVISIONAL: 'Provisional',
         UNAVAILABLE: 'Unavailable'
       },
+      selectedPeriodMatchBasis: {
+        UNAMBIGUOUS: 'Unambiguous match',
+        AMBIGUOUS: 'Ambiguous match'
+      },
       synthesisQualificationBasis: {
         CANONICAL_STATUS: 'Canonical status',
         PROXY_DIRECTION: 'Proxy direction',
@@ -4828,7 +4834,9 @@ export const resources = {
         transit: {
           title: 'गोचर समय',
           description: 'गोचर गतियों का मूल्यांकन केवल ट्रिगर और समय संदर्भ के रूप में',
-          missingStatement: {"trigger":"गोचर का एक सक्रियकारी संकेत पहचाना गया है; अतिरिक्त व्याख्या उपलब्ध नहीं है।","modifier":"गोचर का एक संशोधक प्रभाव पहचाना गया है; अतिरिक्त व्याख्या उपलब्ध नहीं है।","challenge":"गोचर का एक चुनौतीपूर्ण प्रभाव पहचाना गया है; अतिरिक्त व्याख्या उपलब्ध नहीं है।","noMaterialTrigger":"गोचर का कोई महत्वपूर्ण सक्रियकारी संकेत नहीं मिला।","unknown":"गोचर का प्रभाव निर्धारित नहीं हो सका।","insufficientData":"गोचर प्रभाव के आकलन के लिए पर्याप्त जानकारी नहीं है।","unavailable":"गोचर प्रभाव का आकलन उपलब्ध नहीं है।","partial":"गोचर समय की जानकारी आंशिक रूप से उपलब्ध है।","conditional":"गोचर समय का आकलन सशर्त है।"},
+          missingStatement: {"trigger":"गोचर का एक सक्रियकारी संकेत पहचाना गया है; अतिरिक्त व्याख्या उपलब्ध नहीं है।","modifier":"गोचर का एक संशोधक प्रभाव पहचाना गया है; अतिरिक्त व्याख्या उपलब्ध नहीं है।","challenge":"गोचर का एक चुनौतीपूर्ण प्रभाव पहचाना गया है; अतिरिक्त व्याख्या उपलब्ध नहीं है।","noMaterialTrigger":"गोचर का कोई महत्वपूर्ण सक्रियकारी संकेत नहीं मिला।","unknown":"गोचर का प्रभाव निर्धारित नहीं हो सका।","insufficientData":"गोचर प्रभाव के आकलन के लिए पर्याप्त जानकारी नहीं है।","unavailable":"गोचर प्रभाव का आकलन उपलब्ध नहीं है।","partial":"गोचर समय की जानकारी आंशिक रूप से उपलब्ध है।","conditional":"गोचर समय का आकलन सशर्त है।","generic":"गोचर समय की जानकारी का आकलन नहीं हो सका।"},
+          unknownAvailability: 'अनिर्धारित',
+          providedContext: 'प्रदान किया गया संदर्भ',
           availabilityLabel: 'उपलब्धता: {{value}}',
           effectLabel: 'प्रभाव: {{value}}',
           unknownEffect: 'अनिर्धारित प्रभाव',
@@ -7381,6 +7389,10 @@ export const resources = {
         CANONICAL: 'मानक',
         PROVISIONAL: 'अस्थायी',
         UNAVAILABLE: 'उपलब्ध नहीं'
+      },
+      selectedPeriodMatchBasis: {
+        UNAMBIGUOUS: 'स्पष्ट मिलान',
+        AMBIGUOUS: 'अस्पष्ट मिलान'
       },
       synthesisQualificationBasis: {
         CANONICAL_STATUS: 'मानक स्थिति',

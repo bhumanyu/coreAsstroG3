@@ -25,7 +25,9 @@ const DomainTransitBlock: React.FC<DomainTransitBlockProps> = ({ label, transit,
   const { t } = useTranslation('dasha');
   const { t: tEnum } = useTranslation('enums');
   const presentation = resolveTransitPresentationState(transit);
-  const availabilityLabel = enumLabel(tEnum, 'dashaAvailability', presentation.status);
+  const availabilityLabel = presentation.knownStatus
+    ? enumLabel(tEnum, 'dashaAvailability', presentation.status)
+    : t('sections.transit.unknownAvailability');
   const availabilityClass = getAvailabilityBadgeClass(presentation.status);
   const effectLabel = presentation.knownEffect
     ? enumLabel(tEnum, 'transitEffect', presentation.knownEffect)
@@ -57,9 +59,14 @@ const DomainTransitBlock: React.FC<DomainTransitBlockProps> = ({ label, transit,
         {presentation.status === 'UNAVAILABLE' && (
           <p className="text-sm text-ca-text-muted italic">{t('sections.transit.unavailableFor', { domain: label })}</p>
         )}
-        {presentation.statement ? (
+        {presentation.statement ? (presentation.status === 'UNAVAILABLE' ? (
+          <div role="group" aria-label={t('sections.transit.providedContext')} className="border-t border-ca-border pt-2 text-ca-text-muted italic">
+            <p className="text-xs font-semibold">{t('sections.transit.providedContext')}</p>
+            <p className="text-sm leading-relaxed break-words whitespace-pre-wrap">{presentation.statement}</p>
+          </div>
+        ) : (
           <p className="text-sm text-ca-text leading-relaxed break-words whitespace-pre-wrap">{presentation.statement}</p>
-        ) : presentation.status !== 'UNAVAILABLE' ? (
+        )) : presentation.status !== 'UNAVAILABLE' ? (
           <p className="text-sm text-ca-text-muted italic leading-relaxed">
             {t(presentation.missingStatementKey, { domain: label })}
           </p>
