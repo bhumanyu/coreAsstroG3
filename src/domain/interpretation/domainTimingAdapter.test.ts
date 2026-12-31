@@ -1261,9 +1261,11 @@ describe('E-04B canonical product projection', () => {
     });
   const md = makePeriod('MD');
   const ad = makePeriod('AD');
-  const pd = makePeriod('PD');
+  const pd: CareerDashaCanonicalPeriod = {
+    ...makePeriod('PD'), effect: 'PARTIALLY_ACTIVATES', direction: 'MIXED', semanticStatus: 'MIXED'
+  };
   const mdEvidence = makeEvidence(md, 'C9-md');
-  const pdEvidence = makeEvidence({ ...pd, effect: 'PARTIALLY_ACTIVATES' }, 'C9-pd', 'MIXED');
+  const pdEvidence = makeEvidence(pd, 'C9-pd', 'MIXED');
   const canonical: CareerDashaCanonicalAnalysis = {
     md, ad, pd,
     evidence: [mdEvidence, pdEvidence],
