@@ -710,7 +710,7 @@ describe('CW-01E-04C — canonical Career hierarchy consumer', () => {
   };
   const domain = (name: 'CAREER' | 'WEALTH') => createDomainInterpretation({
     domain: name, natalPromise: createNatalPromise({ strength: 'STRONG', statement: 'Fixture' }),
-    conclusion: createDomainConclusion({ strength: 'STRONG', confidence: 'MEDIUM', statement: 'Fixture conclusion' }),
+    conclusion: createDomainConclusion({ strength: 'STRONG', confidence: 'MODERATE', statement: 'Fixture conclusion' }),
     asOf
   });
   const emptyWealth = domain('WEALTH');
