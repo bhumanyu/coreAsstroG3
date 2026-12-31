@@ -101,12 +101,16 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
   const d10Effect = model.d10.analyticalQualification?.d10Effect;
   const d10Direction = model.d10.analyticalQualification?.d10Direction;
   const dashaResolution = model.dasha.hierarchyAssessment?.resolutionStatus;
+  // D10 qualification boundary: when the relationship assessment is
+  // unavailable, retained analyticalQualification metadata is analytical
+  // context only — never an established D10 confirmation.
+  const d10AnalyticalOnly = model.d10.relationship === 'UNAVAILABLE' && Boolean(model.d10.analyticalQualification);
   const outlookLines = [
     { label: t('insights.outlook.hierarchy.careerOutlook'), value: verdict, explanation: t('insights.outlook.hierarchy.careerOutlookExplanation') },
     { label: t('insights.outlook.hierarchy.natalFoundation'), value: natalStrength, explanation: t('insights.outlook.hierarchy.natalFoundationExplanation') },
     { label: t('insights.outlook.hierarchy.confidence'), value: outlookConfidence, explanation: t('insights.outlook.hierarchy.confidenceExplanation') },
-    { label: t('insights.outlook.hierarchy.d10'), value: d10Direction && d10Effect ? `${label('careerFinalDirection', d10Direction)} · ${label('activationEffect', d10Effect)}` : unavailable,
-      explanation: d10Direction && d10Effect ? t('insights.outlook.hierarchy.d10Explanation') : unavailable },
+    { label: t('insights.outlook.hierarchy.d10'), value: d10AnalyticalOnly ? unavailable : d10Direction && d10Effect ? `${label('careerFinalDirection', d10Direction)} · ${label('activationEffect', d10Effect)}` : unavailable,
+      explanation: d10AnalyticalOnly ? t('ui.d10.retainedAnalysis') : d10Direction && d10Effect ? t('insights.outlook.hierarchy.d10Explanation') : unavailable },
     { label: t('insights.outlook.hierarchy.dasha'), value: dashaResolution ? label('dashaHierarchyResolutionStatus', dashaResolution) : unavailable,
       explanation: hierarchyReason ?? t('insights.outlook.hierarchy.dashaExplanation') }
   ];
@@ -168,6 +172,7 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
           <h3 className="text-sm font-semibold text-ca-text">{t('insights.outlook.explanation')}</h3>
           {model.outlook.p4Summary && <p className="text-sm text-ca-text-muted">{narrativeText(model.outlook.p4Summary)}</p>}
           {model.outlook.p4Explanation && <p className="text-sm text-ca-text-muted">{narrativeText(model.outlook.p4Explanation)}</p>}
+          <p className="text-xs text-ca-text-muted">{t('insights.p4.explanatoryBoundary')}</p>
           {!model.outlook.p4SourcesSufficient && <p className="text-xs text-ca-text-muted">{t('insights.p4SourceLimitation')}</p>}
         </div>}
         <p className="text-xs text-ca-text-muted">{model.outlook.coverageComplete ? t('insights.outlook.coverageComplete') : t('insights.outlook.coverageNotComplete')}</p>
@@ -223,6 +228,7 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
         </div>
         <div className="space-y-2"><h3 className="text-sm font-semibold text-ca-text">{t('insights.direction.d10')}</h3>
           <p className="text-sm text-ca-text-muted">{t('insights.direction.d10Relationship', { value: label('divisionalRelationship', model.d10.relationship) })}</p>
+          {d10AnalyticalOnly && <p className="text-xs text-amber-300">{t('ui.d10.retainedAnalysis')}</p>}
           {model.d10.analyticalQualification && <CareerD10AnalyticalDetails qualification={model.d10.analyticalQualification} />}
           {model.d10.statement && <p className="text-sm text-ca-text-muted">{narrativeText(model.d10.statement)}</p>}
         </div>
@@ -268,6 +274,7 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
     <Panel title={t('insights.timing.title')}>
       <div className="space-y-3">
         <div><h3 className="text-sm font-semibold text-ca-text">{t('insights.timing.dasha')}</h3>
+          <p className="text-xs text-ca-text-muted">{t('insights.timing.assessmentAvailability')}: {label('productAvailability', model.dasha.status)}</p>
           <p className="text-sm text-ca-text-muted">{model.dasha.currentActivation ? label('careerActivationState', model.dasha.currentActivation) : t('insights.timing.unavailable')}</p>
           {hierarchyAssessment && (
             <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-3 space-y-1">
@@ -291,6 +298,7 @@ export const CareerInsights: React.FC<CareerInsightsProps> = ({ model, onOpenDet
           {eventTimeline?.reasonCodes.map(code => <p key={code} className="text-xs text-ca-text-muted">{t(`ui.timeline.reasons.${code}`)}</p>)}
         </div>
         <div><h3 className="text-sm font-semibold text-ca-text">{t('insights.timing.transit')}</h3>
+          {transit.status && <p className="text-xs text-ca-text-muted">{t('insights.timing.assessmentAvailability')}: {label('productAvailability', transit.status)}</p>}
           {!transit.present
             ? <p className="text-sm text-ca-text-muted">{t('insights.timing.transitAbsent')}</p>
             : transit.status === 'UNAVAILABLE'

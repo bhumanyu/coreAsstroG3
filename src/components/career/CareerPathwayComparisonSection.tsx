@@ -5,6 +5,7 @@ import type { ProductCareerPathwayAnalysis, ProductCareerPathwayModeAssessment, 
 import { useTranslation } from 'react-i18next';
 import { careerStatusLabel } from '../../product/analysis/careerPresentation/careerStatusLabels';
 import type { CareerExperienceDisplayMode } from '../../product/analysis/careerExperienceViewModel';
+import { careerNarrativeText } from './careerFormat';
 
 export interface CareerPathwayComparisonSectionProps {
   readonly pathwayPotential?: ProductCareerPathwayAnalysis;
@@ -95,11 +96,12 @@ export const CareerPathwayComparisonSection: React.FC<CareerPathwayComparisonSec
   displayMode = 'FINDINGS',
   displayTimeZone = 'UTC'
 }) => {
-  const { t } = useTranslation('career');
+  const { t, i18n } = useTranslation('career');
   const { t: tEnum } = useTranslation('enums');
   const technical = displayMode === 'TECHNICAL';
   const sectionId = technical ? 'career-pathways-technical' : 'career-pathways';
   const headingId = `${sectionId}-heading`;
+  const pathwayStatement = pathwayPotential ? careerNarrativeText(pathwayPotential.statement, i18n.language) : undefined;
   if (!pathwayPotential) {
     return (
       <section id={sectionId} tabIndex={-1} aria-labelledby={headingId} className="scroll-mt-6 rounded-2xl border border-ca-border bg-ca-surface/70 p-5 space-y-3">
@@ -126,7 +128,7 @@ export const CareerPathwayComparisonSection: React.FC<CareerPathwayComparisonSec
           <span className="rounded-full border border-ca-border px-2 py-1 text-[11px] font-mono text-ca-text-muted">{careerStatusLabel(tEnum, 'careerPathwayVerdict', pathwayPotential.verdict)}</span>
         </div>
         <p className="text-xs text-ca-text-muted">{t('ui.natalPathways.b05Boundary')}</p>
-        <p className="text-xs text-ca-text-muted">{pathwayPotential.statement}</p>
+        {pathwayStatement && <p className="text-xs text-ca-text-muted">{pathwayStatement}</p>}
         <p className="text-xs text-ca-text-muted">{t('ui.pathways.status')}: {careerStatusLabel(tEnum, 'careerPathwayStatus', pathwayPotential.status)} · {t('ui.pathways.confidence')}: {careerStatusLabel(tEnum, 'careerPathwayAssessment', pathwayPotential.confidence.status)}</p>
         {technical && <p className="text-xs text-ca-text-muted">{t('ui.pathways.source')}: {pathwayPotential.sourceReasoningVersion} / {pathwayPotential.sourceMethodVersion}</p>}
       </header>

@@ -211,7 +211,7 @@ describe('CareerPage (P-UI-04)', () => {
     expect(within(detailed).getByText('Refining factor')).toBeInTheDocument();
 
     expect(within(detailed).getByText('Planetary Transits (Gochara)')).toBeInTheDocument();
-    expect(within(detailed).getByText('A transit trigger is indicated')).toBeInTheDocument();
+    expect(within(detailed).getByText('Saturn transits natal 3rd house.')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('tab', { name: 'Technical evidence' }));
     const technical = screen.getByRole('tabpanel', { name: 'Technical evidence' });
@@ -749,4 +749,94 @@ describe('CareerPage (P-UI-04)', () => {
     expect(within(technical).getAllByText('ev_identity_conflict').length).toBeGreaterThan(0);
   });
 
+});
+
+describe('CareerPage layer tab semantics (CA-GAP-07)', () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('en');
+  });
+
+  it('exposes tablist, aria-selected, aria-controls and roving tabIndex wiring', () => {
+    render(<CareerPage productAnalysisState={{ status: 'READY', analysis: createProductAnalysis() }} />);
+
+    const tablist = screen.getByRole('tablist');
+    expect(tablist).toHaveAttribute('aria-label', expect.any(String));
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs).toHaveLength(3);
+
+    const [insights, detailed, technical] = tabs;
+    // Each tab controls exactly one labelled tabpanel.
+    for (const tab of tabs) {
+      const controls = tab.getAttribute('aria-controls');
+      expect(controls).toBeTruthy();
+      const panel = document.getElementById(controls!);
+      expect(panel).not.toBeNull();
+      expect(panel).toHaveAttribute('role', 'tabpanel');
+      expect(panel).toHaveAttribute('aria-labelledby', tab.id);
+    }
+
+    // Roving tabindex: only the selected tab is tabbable.
+    expect(insights).toHaveAttribute('aria-selected', 'true');
+    expect(insights).toHaveAttribute('tabindex', '0');
+    expect(detailed).toHaveAttribute('aria-selected', 'false');
+    expect(detailed).toHaveAttribute('tabindex', '-1');
+    expect(technical).toHaveAttribute('aria-selected', 'false');
+    expect(technical).toHaveAttribute('tabindex', '-1');
+
+    // Only the active panel is rendered visible; the others stay hidden.
+    expect(document.getElementById(insights.getAttribute('aria-controls')!)).not.toHaveAttribute('hidden');
+    expect(document.getElementById(detailed.getAttribute('aria-controls')!)).toHaveAttribute('hidden');
+    expect(document.getElementById(technical.getAttribute('aria-controls')!)).toHaveAttribute('hidden');
+  });
+
+  it('supports ArrowLeft/ArrowRight wrap-around and Home/End keyboard navigation', () => {
+    render(<CareerPage productAnalysisState={{ status: 'READY', analysis: createProductAnalysis() }} />);
+
+    const insightsTab = screen.getByRole('tab', { name: 'Insights' });
+    const detailedTab = screen.getByRole('tab', { name: 'Detailed analysis' });
+    const technicalTab = screen.getByRole('tab', { name: 'Technical evidence' });
+
+    // ArrowRight advances and moves focus (roving tabindex follows selection).
+    fireEvent.keyDown(insightsTab, { key: 'ArrowRight' });
+    expect(detailedTab).toHaveAttribute('aria-selected', 'true');
+    expect(detailedTab).toHaveAttribute('tabindex', '0');
+    expect(insightsTab).toHaveAttribute('tabindex', '-1');
+    expect(document.activeElement).toBe(detailedTab);
+
+    // ArrowLeft returns to the previous tab.
+    fireEvent.keyDown(detailedTab, { key: 'ArrowLeft' });
+    expect(insightsTab).toHaveAttribute('aria-selected', 'true');
+    expect(document.activeElement).toBe(insightsTab);
+
+    // ArrowLeft on the first tab wraps to the last.
+    fireEvent.keyDown(insightsTab, { key: 'ArrowLeft' });
+    expect(technicalTab).toHaveAttribute('aria-selected', 'true');
+    expect(document.activeElement).toBe(technicalTab);
+
+    // End jumps to the last tab; Home jumps back to the first.
+    fireEvent.keyDown(technicalTab, { key: 'End' });
+    expect(technicalTab).toHaveAttribute('aria-selected', 'true');
+    fireEvent.keyDown(technicalTab, { key: 'Home' });
+    expect(insightsTab).toHaveAttribute('aria-selected', 'true');
+    expect(document.activeElement).toBe(insightsTab);
+
+    // Unrelated keys do not change selection.
+    fireEvent.keyDown(insightsTab, { key: 'Enter' });
+    expect(insightsTab).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('uses wrapping tab chrome and single-column grids for narrow viewports', () => {
+    const { container } = render(
+      <CareerPage productAnalysisState={{ status: 'READY', analysis: createProductAnalysis() }} />
+    );
+
+    // The tablist wraps instead of overflowing on mobile widths.
+    expect(screen.getByRole('tablist').className).toMatch(/flex-wrap/);
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Detailed analysis' }));
+    // Dasha period cards stack in a single column below the md breakpoint.
+    expect(
+      container.querySelector('[class*="grid-cols-1"][class*="md:grid-cols-3"]')
+    ).not.toBeNull();
+  });
 });

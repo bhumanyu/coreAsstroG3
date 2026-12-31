@@ -1,6 +1,7 @@
 import { careerFallback } from '../../product/analysis/careerPresentation/careerFallback';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { careerNarrativeText } from './careerFormat';
 import type { CareerNatalFoundation } from '../../domain/career/natalFoundation/careerNatalFoundationTypes';
 import type { CareerNatalFoundationSummaryViewModel } from '../../product/analysis/careerViewModel';
 import { CareerTraceReferences } from './CareerTraceReferences';
@@ -16,7 +17,7 @@ export const CareerNatalFoundationSection: React.FC<CareerNatalFoundationSection
   summary,
   technical = false
 }) => {
-  const { t } = useTranslation('career');
+  const { t, i18n } = useTranslation('career');
   const { t: tEnum } = useTranslation('enums');
   const displayPlanets = foundation?.planets ?? [];
   const coverage = foundation?.coverage ?? {
@@ -164,7 +165,9 @@ export const CareerNatalFoundationSection: React.FC<CareerNatalFoundationSection
                       {' · '}{careerFallback(tEnum, 'enums', `careerNatalFoundationValue.${occurrence.role}`)}
                       {' · '}{careerFallback(tEnum, 'enums', `productDirection.${occurrence.direction}`)}
                     </p>
-                    <p>{occurrence.statement}</p>
+                    {careerNarrativeText(occurrence.statement, i18n.language) && (
+                      <p>{careerNarrativeText(occurrence.statement, i18n.language)}</p>
+                    )}
                   {occurrence.correlationIdentityKeys.length > 0
                     ? ` · ${t('ui.natalFoundation.correlations', {
                         identities: occurrence.correlationIdentityKeys.join(', ')
@@ -198,7 +201,9 @@ export const CareerNatalFoundationSection: React.FC<CareerNatalFoundationSection
                       {' · '}{occurrence.layer}
                       {' · '}{careerFallback(tEnum, 'enums', `productDirection.${occurrence.direction}`)}
                     </p>
-                    <p>{occurrence.statement}</p>
+                    {careerNarrativeText(occurrence.statement, i18n.language) && (
+                      <p>{careerNarrativeText(occurrence.statement, i18n.language)}</p>
+                    )}
                   </li>
                 ))}
               </ul>

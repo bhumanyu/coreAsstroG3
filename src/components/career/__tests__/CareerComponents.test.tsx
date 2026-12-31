@@ -842,11 +842,13 @@ describe('Career Section Components Suite (P-UI-04)', () => {
 
       expect(screen.getByText(/Combined hierarchy:/)).toBeInTheDocument();
       expect(screen.getByText(/No approved rule/i)).toBeInTheDocument();
-      if (status !== 'AVAILABLE' || periodCount === 0) {
+      if (periodCount === 0) {
         expect(screen.getByText(
           'Vimshottari dasha timing calculations are currently unavailable for this career analysis.'
         )).toBeInTheDocument();
       } else {
+        // Supplied periods render regardless of the availability status; the
+        // status only qualifies the badge, never hides retained period data.
         expect(screen.getByText('Jupiter')).toBeInTheDocument();
       }
     });
@@ -858,6 +860,81 @@ describe('Career Section Components Suite (P-UI-04)', () => {
       expect(screen.getByText(
         'Vimshottari dasha timing calculations are currently unavailable for this career analysis.'
       )).toBeInTheDocument();
+    });
+
+    it('renders supplied periods with a PARTIAL availability qualification', () => {
+      const dasha: CareerDashaViewModel = {
+        status: 'PARTIAL',
+        currentActivation: 'ACTIVE',
+        periods: [{
+          level: 'MD',
+          planet: 'Jupiter',
+          role: 'PRIMARY',
+          direction: 'SUPPORT',
+          effect: 'ACTIVATES',
+          evidenceIds: [],
+          evidence: [],
+          statement: 'Jupiter period retained under partial assessment.'
+        }]
+      };
+
+      render(<CareerDashaSection dasha={dasha} />);
+
+      expect(screen.getByText('Jupiter')).toBeInTheDocument();
+      expect(screen.getByText('Jupiter period retained under partial assessment.')).toBeInTheDocument();
+      expect(screen.getByText('Active')).toBeInTheDocument();
+      expect(screen.getByLabelText('Availability: Partial')).toBeInTheDocument();
+      expect(screen.queryByText('Active Window')).not.toBeInTheDocument();
+      expect(screen.queryByText(
+        'Vimshottari dasha timing calculations are currently unavailable for this career analysis.'
+      )).not.toBeInTheDocument();
+    });
+
+    it('renders supplied periods even when dasha status is UNAVAILABLE', () => {
+      const dasha: CareerDashaViewModel = {
+        status: 'UNAVAILABLE',
+        periods: [{
+          level: 'AD',
+          planet: 'Saturn',
+          role: 'MODIFIER',
+          direction: 'CHALLENGE',
+          effect: 'CHALLENGES',
+          evidenceIds: [],
+          evidence: [],
+          statement: 'Saturn period retained as source context.'
+        }]
+      };
+
+      render(<CareerDashaSection dasha={dasha} />);
+
+      expect(screen.getByText('Saturn')).toBeInTheDocument();
+      expect(screen.getByText('Saturn period retained as source context.')).toBeInTheDocument();
+      expect(screen.getByLabelText('Availability: Unavailable')).toBeInTheDocument();
+      expect(screen.queryByText('Active Window')).not.toBeInTheDocument();
+      expect(screen.queryByText(
+        'Vimshottari dasha timing calculations are currently unavailable for this career analysis.'
+      )).not.toBeInTheDocument();
+    });
+
+    it('suppresses unrecognized currentActivation prose instead of rendering a raw token', () => {
+      const dasha: CareerDashaViewModel = {
+        status: 'PARTIAL',
+        currentActivation: 'SOME_FUTURE_TOKEN',
+        periods: [{
+          level: 'MD',
+          planet: 'Jupiter',
+          role: 'PRIMARY',
+          direction: 'SUPPORT',
+          effect: 'ACTIVATES',
+          evidenceIds: [],
+          evidence: []
+        }]
+      };
+
+      render(<CareerDashaSection dasha={dasha} />);
+
+      expect(screen.queryByText('SOME_FUTURE_TOKEN')).not.toBeInTheDocument();
+      expect(screen.getByText('Jupiter')).toBeInTheDocument();
     });
 
     it('renders the localized evidence tally line and omits zero-count buckets', () => {
@@ -961,12 +1038,12 @@ describe('Career Section Components Suite (P-UI-04)', () => {
     });
 
     it.each([
-      ['UNAVAILABLE', 'Not available for this analysis'],
-      ['CONDITIONAL', 'Available with conditions'],
-      ['PARTIAL', 'Partially available']
+      ['UNAVAILABLE', 'Unavailable'],
+      ['CONDITIONAL', 'Conditional'],
+      ['PARTIAL', 'Partial']
     ] as const)('renders the %s availability label', (status, label) => {
       render(<CareerDashaSection dasha={{ status, periods: [] }} />);
-      expect(screen.getByText(label)).toBeInTheDocument();
+      expect(screen.getByLabelText(`Availability: ${label}`)).toBeInTheDocument();
     });
 
     it('uses a safe not-assessed fallback for an unknown activation effect', () => {
@@ -1007,7 +1084,7 @@ describe('Career Section Components Suite (P-UI-04)', () => {
       };
 
       render(<CareerDashaSection dasha={dasha} />);
-      expect(screen.getByText(ENGLISH_USER_FACING_COPY.labels.UNAVAILABLE)).toBeInTheDocument();
+      expect(screen.getByLabelText('Availability: Unavailable')).toBeInTheDocument();
       expect(
         screen.getByText('Vimshottari dasha timing calculations are currently unavailable for this career analysis.')
       ).toBeInTheDocument();
@@ -1025,7 +1102,8 @@ describe('Career Section Components Suite (P-UI-04)', () => {
       render(<CareerTransitSection transit={transit} />);
 
       expect(screen.getByText('Planetary Transits (Gochara)')).toBeInTheDocument();
-      expect(screen.getByText(ENGLISH_USER_FACING_COPY.labels.TRIGGER)).toBeInTheDocument();
+      expect(screen.getByLabelText('Availability: Available')).toBeInTheDocument();
+      expect(screen.getByLabelText('Effect: Trigger')).toBeInTheDocument();
       expect(
         screen.getByText('Saturn transits natal 3rd house triggering initiative.')
       ).toBeInTheDocument();
@@ -1033,9 +1111,9 @@ describe('Career Section Components Suite (P-UI-04)', () => {
 
 
     it.each([
-      ['UNAVAILABLE', 'Not available for this analysis'],
-      ['CONDITIONAL', 'Available with conditions'],
-      ['PARTIAL', 'Partially available']
+      ['UNAVAILABLE', 'Unavailable'],
+      ['CONDITIONAL', 'Conditional'],
+      ['PARTIAL', 'Partial']
     ] as const)('renders transit %s status without raw enum text', (status, label) => {
       render(<CareerTransitSection transit={{
         status, effect: 'UNAVAILABLE', statement: 'Transit assessment incomplete'
@@ -1044,24 +1122,46 @@ describe('Career Section Components Suite (P-UI-04)', () => {
       expect(screen.queryByText(status)).not.toBeInTheDocument();
     });
 
-    it('uses a safe not-assessed fallback for an unknown transit effect', () => {
+    it('renders availability and effect as independent badges for CONDITIONAL status', () => {
+      render(<CareerTransitSection transit={{
+        status: 'CONDITIONAL', effect: 'MODIFIER', statement: 'Transit context retained.'
+      }} />);
+      expect(screen.getByLabelText('Availability: Conditional')).toBeInTheDocument();
+      expect(screen.getByLabelText('Effect: Modifier')).toBeInTheDocument();
+      expect(screen.getByText('Transit context retained.')).toBeInTheDocument();
+    });
+
+    it('renders an unavailable statement inside a qualified provided-context container', () => {
+      render(<CareerTransitSection transit={{
+        status: 'UNAVAILABLE', effect: 'UNKNOWN', statement: 'Retained transit note.'
+      }} />);
+      const providedContext = screen.getByRole('group', { name: 'Provided context' });
+      expect(within(providedContext).getByText('Retained transit note.')).toBeInTheDocument();
+      // UNAVAILABLE suppresses the effect badge entirely.
+      expect(screen.queryByLabelText(/Effect:/)).not.toBeInTheDocument();
+      expect(screen.getByLabelText('Availability: Unavailable')).toBeInTheDocument();
+    });
+
+    it('uses a safe unavailable fallback for an unknown transit effect', () => {
       render(<CareerTransitSection transit={{
         status: 'AVAILABLE', effect: 'FUTURE_TRANSIT_EFFECT'
       }} />);
-      expect(screen.getByText('Not assessed')).toBeInTheDocument();
+      expect(screen.getByLabelText('Effect: Unavailable')).toBeInTheDocument();
+      expect(screen.queryByText('FUTURE_TRANSIT_EFFECT')).not.toBeInTheDocument();
     });
 
     it('renders unavailable state when transit status is UNAVAILABLE', () => {
       const transit: CareerTransitViewModel = {
         status: 'UNAVAILABLE',
-        effect: 'UNAVAILABLE',
-        statement: 'Transit calculations unavailable'
+        effect: 'UNAVAILABLE'
       };
 
       render(<CareerTransitSection transit={transit} />);
 
-      expect(screen.getByText(ENGLISH_USER_FACING_COPY.labels.UNAVAILABLE)).toBeInTheDocument();
-      expect(screen.getByText('Transit calculations unavailable')).toBeInTheDocument();
+      expect(screen.getByText(
+        'This dimension was not assessed from the available structured information.'
+      )).toBeInTheDocument();
+      expect(screen.getByLabelText('Availability: Unavailable')).toBeInTheDocument();
     });
   });
 

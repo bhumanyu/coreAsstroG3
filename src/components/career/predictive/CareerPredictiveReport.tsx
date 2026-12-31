@@ -11,6 +11,7 @@ import { CareerEventTimelineNarrative } from './CareerEventTimelineNarrative';
 import { CareerUncertaintySection } from './CareerUncertaintySection';
 import type { CareerExperienceDisplayMode } from '../../../product/analysis/careerExperienceViewModel';
 import { CareerTraceReferences } from '../CareerTraceReferences';
+import { careerNarrativeText } from '../careerFormat';
 
 function professionStatusCopy(
   t: (key: string) => string,
@@ -176,7 +177,7 @@ export const CareerPredictiveReport: React.FC<{
               </p>
             ) : (
               <p className="text-sm text-ca-text-muted">
-                {t('ui.predictiveReport.pathwayStatus')}: {careerStatusLabel(tEnum, 'careerPathwayStatus', report.development.pathwayStatus)}. {report.development.pathwayStatement ?? t('ui.predictiveReport.pathwayStatementFallback')}
+                {t('ui.predictiveReport.pathwayStatus')}: {careerStatusLabel(tEnum, 'careerPathwayStatus', report.development.pathwayStatus)}.{careerNarrativeText(report.development.pathwayStatement, i18n.language) ? ` ${careerNarrativeText(report.development.pathwayStatement, i18n.language)}` : ` ${t('ui.predictiveReport.pathwayStatementFallback')}`}
               </p>
             )}
           </div>

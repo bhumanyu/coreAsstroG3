@@ -5,6 +5,7 @@ import { getD10RelationshipBadgeClass } from './careerFormat';
 import { Layers, CheckCircle2, AlertCircle, ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { careerStatusLabel } from '../../product/analysis/careerPresentation/careerStatusLabels';
+import { careerNarrativeText } from './careerFormat';
 
 export interface CareerD10SectionProps {
   readonly d10: CareerD10ViewModel;
@@ -13,14 +14,18 @@ export interface CareerD10SectionProps {
 }
 
 export const CareerD10Section: React.FC<CareerD10SectionProps> = ({ d10, onOpenD10Chart }) => {
-  const { t } = useTranslation('career');
+  const { t, i18n } = useTranslation('career');
   const { t: tEnum } = useTranslation('enums');
   const formattedRelationship = careerStatusLabel(tEnum, 'divisionalRelationship', d10.relationship);
   const badgeClass = getD10RelationshipBadgeClass(d10.relationship);
   const isAvailable = d10.relationship !== 'UNAVAILABLE';
-  const statement = d10.statement
+  // Retained analytical metadata is analytical context only while the D10
+  // relationship assessment itself is unavailable — never a confirmation.
+  const analyticalOnly = !isAvailable && Boolean(d10.analyticalQualification);
+  const cleanedStatement = d10.statement
     ?.replace(/\s*\(natal:\s*[^,)]*,\s*D10:\s*[^)]*\)\.?$/, '.')
     .replace(/\s*\(\s*,\s*\)\.?$/, '.');
+  const statement = careerNarrativeText(cleanedStatement, i18n.language);
 
   return (
     <div className="bg-ca-surface/70 border border-ca-border rounded-2xl p-6 space-y-4">
@@ -44,7 +49,14 @@ export const CareerD10Section: React.FC<CareerD10SectionProps> = ({ d10, onOpenD
         </div>
       </div>
 
-      {d10.analyticalQualification && <CareerD10AnalyticalDetails qualification={d10.analyticalQualification} />}
+      {d10.analyticalQualification && (analyticalOnly ? (
+        <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 space-y-2">
+          <p className="text-xs font-semibold text-amber-300">{t('ui.d10.retainedAnalysis')}</p>
+          <CareerD10AnalyticalDetails qualification={d10.analyticalQualification} />
+        </div>
+      ) : (
+        <CareerD10AnalyticalDetails qualification={d10.analyticalQualification} />
+      ))}
 
       {isAvailable ? (
         <div className="space-y-3">

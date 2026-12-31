@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { careerStatusLabel } from '../../product/analysis/careerPresentation/careerStatusLabels';
 import { selectPatternQualificationReasons, type PatternQualificationReason } from './patternQualificationReasons';
 import type { CareerExperienceDisplayMode } from '../../product/analysis/careerExperienceViewModel';
+import { careerNarrativeText } from './careerFormat';
 
 export interface CareerProfessionStatusSectionProps {
   readonly profession: CareerProfessionViewModel;
@@ -56,7 +57,7 @@ export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSecti
   profession,
   displayMode = 'FINDINGS'
 }) => {
-  const { t } = useTranslation('career');
+  const { t, i18n } = useTranslation('career');
   const { t: tEnum } = useTranslation('enums');
   const technical = displayMode === 'TECHNICAL';
   const headingId = `career-profession-status-heading-${displayMode.toLowerCase()}`;
@@ -497,7 +498,7 @@ export const CareerProfessionStatusSection: React.FC<CareerProfessionStatusSecti
                 <ul aria-label={t('ui.profession.evidenceForAria', { domain, family })} className="space-y-2">
                   {candidate.evidence.map((evidence) => (
                     <li key={evidence.evidenceId} className="border-t border-ca-border pt-2 text-xs text-ca-text-muted">
-                      <p>{evidence.statement}</p>
+                      <p>{careerNarrativeText(evidence.statement, i18n.language) ?? t('presentation.unavailable')}</p>
                       {technical && <dl className="mt-1 grid gap-1 sm:grid-cols-2">
                         <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.profession.evidenceId')}: </dt><dd className="inline break-all">{evidence.evidenceId} <CareerCopyReferenceButton id={evidence.evidenceId} /></dd></div>
                         <div><dt className="inline font-semibold text-ca-text-muted">{t('ui.profession.ruleId')}: </dt><dd className="inline break-all">{evidence.ruleId} <CareerCopyReferenceButton id={evidence.ruleId} /></dd></div>

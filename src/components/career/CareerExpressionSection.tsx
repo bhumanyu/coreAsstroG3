@@ -5,14 +5,20 @@ import type { CareerExpressionViewModel } from '../../product/analysis/careerVie
 import { Target, Compass, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { careerStatusLabel } from '../../product/analysis/careerPresentation/careerStatusLabels';
+import { careerNarrativeText } from './careerFormat';
 
 export interface CareerExpressionSectionProps {
   readonly expression: CareerExpressionViewModel;
 }
 
 export const CareerExpressionSection: React.FC<CareerExpressionSectionProps> = ({ expression }) => {
-  const { t } = useTranslation('career');
+  const { t, i18n } = useTranslation('career');
   const { t: tEnum } = useTranslation('enums');
+  const primaryStyle = careerNarrativeText(expression.primaryStyle, i18n.language);
+  const leadershipPotential = careerNarrativeText(expression.leadershipPotential, i18n.language);
+  const secondaryTraits = (expression.secondaryTraits ?? [])
+    .map(trait => careerNarrativeText(trait, i18n.language))
+    .filter((trait): trait is string => trait !== undefined);
   const coverage = expression.coverageSummary;
   let stageAttributionKey: string | undefined;
   if (
@@ -102,34 +108,34 @@ export const CareerExpressionSection: React.FC<CareerExpressionSectionProps> = (
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {expression.primaryStyle && (
+        {primaryStyle && (
           <div className="p-4 rounded-xl bg-ca-bg/60 border border-ca-border space-y-1">
             <div className="flex items-center gap-1.5 text-[11px] font-mono-code uppercase tracking-wider text-ca-text-muted">
               <Target className="w-3.5 h-3.5 text-ca-primary" aria-hidden="true" />
               <span>{t('ui.expression.operatingStyle')}</span>
             </div>
-            <p className="text-sm font-semibold text-ca-text">{expression.primaryStyle}</p>
+            <p className="text-sm font-semibold text-ca-text">{primaryStyle}</p>
           </div>
         )}
 
-        {expression.leadershipPotential && (
+        {leadershipPotential && (
           <div className="p-4 rounded-xl bg-ca-bg/60 border border-ca-border space-y-1">
             <div className="flex items-center gap-1.5 text-[11px] font-mono-code uppercase tracking-wider text-ca-text-muted">
               <Sparkles className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
               <span>{t('ui.expression.leadership')}</span>
             </div>
-            <p className="text-sm font-semibold text-ca-text">{expression.leadershipPotential}</p>
+            <p className="text-sm font-semibold text-ca-text">{leadershipPotential}</p>
           </div>
         )}
       </div>
 
-      {expression.secondaryTraits && expression.secondaryTraits.length > 0 && (
+      {secondaryTraits.length > 0 && (
         <div className="pt-2 space-y-2">
           <span className="text-[11px] font-mono-code uppercase tracking-wider text-ca-text-muted block">
             {t('ui.expression.competencies')}
           </span>
           <div className="flex flex-wrap gap-2">
-            {expression.secondaryTraits.map((trait, idx) => (
+            {secondaryTraits.map((trait, idx) => (
               <span
                 key={`${trait}-${idx}`}
                 className="px-2.5 py-1 rounded-lg text-xs bg-ca-bg/60 border border-ca-border/80 text-ca-text-muted"

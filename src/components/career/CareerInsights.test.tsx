@@ -670,3 +670,121 @@ describe('PR-139 follow-up: factor locale gate', () => {
     expect(within(neutralCard).queryByText('Saturn is weak.')).not.toBeInTheDocument();
   });
 });
+
+describe('CareerInsights timing availability labels (CA-GAP-03)', () => {
+  it('renders the dasha and transit availability labels beside their assessments', async () => {
+    await i18n.changeLanguage('en');
+    renderInsights(createProductAnalysis());
+
+    // Default fixture: dasha AVAILABLE + transit AVAILABLE.
+    expect(screen.getAllByText('Assessment availability: Available')).toHaveLength(2);
+  });
+
+  it('qualifies PARTIAL dasha and CONDITIONAL transit instead of showing them unqualified', async () => {
+    await i18n.changeLanguage('en');
+    const base = createProductAnalysis();
+    renderInsights(withCareer({
+      activation: {
+        ...base.career.activation,
+        dasha: { ...base.career.activation.dasha, status: 'PARTIAL' },
+        transit: { status: 'CONDITIONAL', effect: 'MODIFIER', statement: 'Transit window qualifies timing.' }
+      }
+    }));
+
+    expect(screen.getByText('Assessment availability: Partial')).toBeInTheDocument();
+    expect(screen.getByText('Assessment availability: Conditional')).toBeInTheDocument();
+    expect(screen.getByText(/Transit window qualifies timing\./)).toBeInTheDocument();
+  });
+});
+
+describe('CareerInsights D10 analytical-qualification boundary (CA-GAP-04)', () => {
+  const analyticalQualification = {
+    availability: 'AVAILABLE' as const,
+    d10Effect: 'CONFLICTS' as const,
+    d10Direction: 'CHALLENGE' as const,
+    d10Strength: 'VERY_WEAK' as const,
+    qualifiedDirection: 'CHALLENGE' as const,
+    natalPromisePreserved: false,
+    chartFacts: { planets: [], houses: [], yogasAvailability: 'NOT_CALCULATED' as const }
+  };
+
+  it('labels retained analytical qualification as context when the relationship is UNAVAILABLE', async () => {
+    await i18n.changeLanguage('en');
+    renderInsights(withCareer({
+      d10: {
+        relationship: 'UNAVAILABLE',
+        statement: 'D10 divisional data unavailable.',
+        analyticalQualification
+      }
+    }));
+
+    expect(screen.getAllByText(/Retained analytical context/).length).toBeGreaterThan(0);
+    expect(screen.queryByText('Dasamsa is evaluated strictly as a qualitative harmonic relationship with the natal Rasi (D1) 10th house.')).not.toBeInTheDocument();
+  });
+
+  it('does not apply the retained-analysis qualifier when the relationship is available', async () => {
+    await i18n.changeLanguage('en');
+    renderInsights(withCareer({
+      d10: {
+        relationship: 'CONFIRMS',
+        statement: 'Dasamsa confirms vocational alignment.',
+        analyticalQualification
+      }
+    }));
+
+    expect(screen.queryByText(/Retained analytical context/)).not.toBeInTheDocument();
+  });
+
+  it('shows neither qualifier nor table when relationship and qualification are both absent', async () => {
+    await i18n.changeLanguage('en');
+    renderInsights(withCareer({
+      d10: { relationship: 'UNAVAILABLE', statement: 'D10 divisional data unavailable.' }
+    }));
+
+    expect(screen.queryByText(/Retained analytical context/)).not.toBeInTheDocument();
+    expect(screen.queryByText('Qualified direction')).not.toBeInTheDocument();
+  });
+});
+
+describe('CareerInsights P4 explanatory boundary (CA-GAP-05)', () => {
+  function withP4(summary: string, overallExplanation: string): ProductAnalysis {
+    const base = createProductAnalysis();
+    return withCareer({
+      integratedInterpretation: Object.freeze({
+        availability: 'AVAILABLE' as const,
+        headline: 'P4 headline',
+        summary,
+        overallExplanation,
+        sections: Object.freeze([]),
+        claims: Object.freeze([]),
+        limitations: Object.freeze([]),
+        diagnostics: Object.freeze([]),
+        sourcePresent: Object.freeze({ c11: true, c8: true, c9: true, c10: true, transit: false }),
+        sourceStatus: Object.freeze({
+          c11: 'PARTIAL' as const, c8: 'PARTIAL' as const, c9: 'RESOLVED' as const,
+          c10: 'AVAILABLE' as const, transit: null
+        })
+      })
+    });
+  }
+
+  it('renders the explanatory-boundary caption in English', async () => {
+    await i18n.changeLanguage('en');
+    renderInsights(withP4('P4 summary text.', 'P4 explanation text.'));
+
+    expect(screen.getByText(
+      'This explanation clarifies the supplied assessments; it does not establish a stronger verdict than the integrated conclusion.'
+    )).toBeInTheDocument();
+    // The verdict still comes from the C11 synthesis, not the P4 layer.
+    expect(screen.getByText('Supported')).toBeInTheDocument();
+  });
+
+  it('renders the explanatory-boundary caption in Hindi', async () => {
+    await i18n.changeLanguage('hi');
+    renderInsights(withP4('यह समेकित व्याख्या है।', 'यह व्याख्या सीमित है।'), 'hi');
+
+    expect(screen.getByText(
+      'यह व्याख्या उपलब्ध आकलनों को स्पष्ट करती है; यह समेकित निष्कर्ष से मजबूत निर्णय स्थापित नहीं करती।'
+    )).toBeInTheDocument();
+  });
+});

@@ -4,6 +4,7 @@ import type { ProductCareerOutcomeAnalysis } from '../../product/analysis/produc
 import { useTranslation } from 'react-i18next';
 import { careerStatusLabel } from '../../product/analysis/careerPresentation/careerStatusLabels';
 import type { CareerExperienceDisplayMode } from '../../product/analysis/careerExperienceViewModel';
+import { careerNarrativeText } from './careerFormat';
 
 export interface CareerOutcomeQualificationSectionProps {
   readonly outcomeQualification: ProductCareerOutcomeAnalysis;
@@ -26,6 +27,7 @@ export const CareerOutcomeQualificationSection: React.FC<CareerOutcomeQualificat
   const { t: tEnum } = useTranslation('enums');
   const technical = displayMode === 'TECHNICAL';
   const headingId = `career-outcome-qualification-heading-${displayMode.toLowerCase()}`;
+  const statement = careerNarrativeText(outcomeQualification.statement, i18n.language);
   return (
   <section
     aria-labelledby={headingId}
@@ -40,7 +42,7 @@ export const CareerOutcomeQualificationSection: React.FC<CareerOutcomeQualificat
       </span>
     </div>
 
-    <p className="text-sm text-ca-text-muted">{outcomeQualification.statement}</p>
+    {statement && <p className="text-sm text-ca-text-muted">{statement}</p>}
 
     <div className="space-y-2">
       <h3 className="text-xs font-semibold text-ca-text">{t('ui.outcomes.candidates')}</h3>

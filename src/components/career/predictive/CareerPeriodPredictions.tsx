@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { careerStatusLabel } from '../../../product/analysis/careerPresentation/careerStatusLabels';
 import type { CareerPredictiveReportViewModel, CareerPredictivePeriod } from '../../../product/analysis/careerPredictiveReportViewModel';
 import type { CareerExperienceDisplayMode } from '../../../product/analysis/careerExperienceViewModel';
+import { careerNarrativeText } from '../careerFormat';
 
 function directionCopy(
   t: (key: string) => string,
@@ -132,7 +133,7 @@ export const CareerPeriodPredictions: React.FC<{
               {(period.start || period.end) && <p className="text-xs text-ca-text-muted">{careerDateFormat(period.start, i18n.language, displayTimeZone, t('ui.predictiveReport.periods.startUnavailable'))} – {careerDateFormat(period.end, i18n.language, displayTimeZone, t('ui.predictiveReport.periods.endUnavailable'))}</p>}
               <p className="text-sm text-ca-text">{t(`ui.predictiveReport.periods.activation.${period.activation}`)}</p>
               <p className="text-xs text-ca-text-muted">{roleCopy(t, period.role)}</p>
-              {period.statement && <p className="text-sm text-ca-text-muted">{period.statement}</p>}
+              {careerNarrativeText(period.statement, i18n.language) && <p className="text-sm text-ca-text-muted">{careerNarrativeText(period.statement, i18n.language)}</p>}
               {technical && <details open className="text-[11px] text-ca-text-muted">
                 <summary className="cursor-pointer">{t('ui.predictiveReport.periods.technicalDetail')}</summary>
                 <p className="mt-2">{t('ui.predictiveReport.periods.periodReference')}: {period.id}</p>

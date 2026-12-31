@@ -14,6 +14,26 @@ import type {
   TransitEffect
 } from '../../product/analysis/productAnalysisTypes';
 import i18n from '../../i18n/i18n';
+import {
+  isPresentationSafeText,
+  isLocaleAvailableNarrative
+} from '../../product/analysis/careerInsightsViewModel';
+
+/**
+ * Locale/safety gate for producer narrative rendered outside the Insights
+ * view model (Detailed Analysis sections). Mirrors the Insights `narrativeText`
+ * policy: text is returned only when it is presentation-safe (no raw enum
+ * tokens) and locale-available for the active UI language; otherwise the
+ * caller shows localized fallback copy — never the raw producer string.
+ */
+export function careerNarrativeText(
+  value: string | null | undefined,
+  language: string
+): string | undefined {
+  return isPresentationSafeText(value) && isLocaleAvailableNarrative(value, language)
+    ? value
+    : undefined;
+}
 
 /**
  * Format free-form domain strength strings (e.g. 'STRONGLY_SUPPORTED', 'VERY_STRONG', 'UNAVAILABLE').
