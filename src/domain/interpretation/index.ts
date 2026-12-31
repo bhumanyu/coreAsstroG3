@@ -164,6 +164,7 @@ export {
   getCareerTimingActivations,
   getWealthPeriodTimingActivations,
   buildNormalizedCareerTiming,
+  projectCareerDashaProduct,
   buildNormalizedWealthTiming,
   deriveCareerTimingEffect,
   deriveWealthDimensionTiming,
@@ -172,7 +173,8 @@ export {
 } from './domainTimingAdapter';
 
 export type {
-  PeriodCanonicalEvidenceResult
+  PeriodCanonicalEvidenceResult,
+  ProjectCareerDashaProductInput
 } from './domainTimingAdapter';
 
 export type {
