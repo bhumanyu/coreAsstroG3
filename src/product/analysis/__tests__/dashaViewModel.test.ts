@@ -70,6 +70,28 @@ describe('DashaViewModel pure projection selectors (P-UI-07)', () => {
     expect(vm.hero.currentPeriodLabel).toBe('Timing Unavailable');
   });
 
+  it('UNAVAILABLE current Dasha is not rendered as a negative verdict', () => {
+    const defaultAnalysis = createProductAnalysis();
+    const unavailableMd = {
+      ...defaultAnalysis.dasha.current.mahadasha!,
+      direction: 'UNAVAILABLE' as const,
+      effect: 'UNAVAILABLE' as const,
+      evidenceIds: [] as const
+    };
+    const analysis: ProductAnalysis = {
+      ...defaultAnalysis,
+      dasha: {
+        ...defaultAnalysis.dasha,
+        current: { mahadasha: unavailableMd }
+      }
+    };
+    const vm = selectDashaViewModel(analysis);
+    expect(vm.hero.availability).toBe('PARTIAL');
+    expect(vm.hero.currentPeriodLabel).toBe('Jupiter');
+    expect(vm.hierarchy[0].direction).toBe('UNAVAILABLE');
+    expect(vm.hierarchy[0].effect).toBe('UNAVAILABLE');
+  });
+
   it('5. Partial dasha (only Mahadasha present) yields PARTIAL availability', () => {
     const defaultAnalysis = createProductAnalysis();
     const analysis: ProductAnalysis = {

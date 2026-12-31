@@ -23,9 +23,9 @@ import { createAnalysisContext } from '../../core/analysis/analysisContextFactor
 import { listSelectableMdAdPeriods } from '../../core/analysis/selectedMdAdPeriod';
 import { buildCanonicalCareerFoundation } from '../../domain/career/orchestration/canonicalCareerFoundationBuilder';
 import { defaultCareerExpressionResolver } from '../../domain/career/careerExpression/defaultCareerExpressionResolver';
+import { mapSelectedPeriodSynthesis } from './productAnalysisMapper';
 import { adaptMechanismExpressionToLegacy } from '../../domain/career/careerExpression/mechanismExpressionToLegacyAdapter';
 import type { CareerExpressionCanonicalResult } from '../../domain/career/careerExpression/careerExpressionTypes';
-import { mapSelectedPeriodSynthesis } from './productAnalysisMapper';
 import { createProductAnalysis } from './__tests__/testHelpers';
 import { buildChartExport } from '../../features/chart-export/chartExportMapper';
 import { validateChartExport } from '../../features/chart-export/chartExportSchema';
@@ -196,6 +196,15 @@ describe('buildProductSelectedPeriodSynthesis (PBA-07)', () => {
     expect(result.value.periodIdentity?.mahadasha.system).toBe('LEGACY_RESOLVER_ID');
     expect(result.value.canonicalDashaDiagnostic).toBe('CANONICAL_PERIOD_IDENTITY_MISMATCH');
     expect(result.value.canonicalDashaProjection).toBeUndefined();
+    expect(result.value.compatibilityStatus).toBe('LEGACY_CLIPPED');
+    const product = mapSelectedPeriodSynthesis(result.value);
+    expect(product.career.compatibilityStatus).toBe('LEGACY_CLIPPED');
+    expect(product.career.canonicalDashaProjection).toBeUndefined();
+    expect(product.qualificationStatus).toBe('UNAVAILABLE');
+    expect(product.career.qualificationBasis).toBe('UNAVAILABLE');
+    expect(product.natalBaseline.career?.unchanged).toBe(true);
+    expect(product.natalBaseline.career?.baseline).toBe(makeInput().careerBaseline);
+    expect(product.natalBaseline.wealth?.unchanged).toBe(true);
   });
 
   it('E-04D accepts explicit canonical PD only from the selected AD children', () => {
@@ -440,7 +449,7 @@ describe('buildProductSelectedPeriodSynthesis (PBA-07)', () => {
       expect(result.value.wealth).toBeInstanceOf(Object);
       expect(result.value.provenance.career.qualificationBasis).toMatch(/^(CANONICAL_STATUS|PROXY_DIRECTION|UNAVAILABLE)$/);
       const productSynthesis = mapSelectedPeriodSynthesis(result.value);
-      expect(productSynthesis.qualificationStatus).toBe('CANONICAL');
+      expect(productSynthesis.qualificationStatus).toBe('UNAVAILABLE');
     }
   });
 
@@ -799,7 +808,7 @@ describe('buildProductSelectedPeriodSynthesis (PBA-07)', () => {
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.value.career.qualificationBasis).toBe('CANONICAL_STATUS');
-      expect(mapSelectedPeriodSynthesis(result.value).qualificationStatus).toBe('CANONICAL');
+      expect(mapSelectedPeriodSynthesis(result.value).qualificationStatus).toBe('UNAVAILABLE');
     }
   });
 
@@ -960,9 +969,8 @@ describe('buildProductSelectedPeriodSynthesis (PBA-07)', () => {
       expect(result.ok).toBe(true);
       if (result.ok) {
         const productSynthesis = mapSelectedPeriodSynthesis(result.value);
-        // With the current canonical artifacts, qualificationBasis is CANONICAL_STATUS
-        // The mapper maps this to CANONICAL qualificationStatus
-        expect(productSynthesis.qualificationStatus).toBe('CANONICAL');
+        // Identity qualification is withheld unless selected canonical identity is accepted.
+        expect(productSynthesis.qualificationStatus).toBe('UNAVAILABLE');
       }
     });
   });

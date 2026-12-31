@@ -530,19 +530,40 @@ function mapChartSummary(horoscope: Horoscope): ProductChartSummary {
 }
 
 /** E-04B already validated occurrence ownership. Do not derive C9 semantics from effects. */
-function mapCanonicalCareerPeriods(timing: CareerTimingProduct): readonly ProductDashaPeriod[] {
+export function mapCanonicalCareerPeriods(timing: CareerTimingProduct): readonly ProductDashaPeriod[] {
   return [timing.mahadasha, timing.antardasha, timing.pratyantardasha].flatMap(period => {
-    if (!period?.period || !period.role || period.direction === undefined) return [];
+    if (!period?.period) return [];
     const { period: level, role, canonicalEvidenceIds, evidenceIds, ...rest } = period;
+    const unavailableAssessment = Object.freeze({
+      level,
+      completeness: 'UNAVAILABLE' as const,
+      sourceCoverage: Object.freeze({
+        relevance: 'UNAVAILABLE' as const,
+        condition: 'UNAVAILABLE' as const,
+        expression: 'UNAVAILABLE' as const,
+        linkage: 'UNAVAILABLE' as const
+      }),
+      linkageFamilyCoverage: Object.freeze([]),
+      diagnostics: Object.freeze([...((period.diagnostics ?? []) as readonly string[])])
+    });
     return [{
       ...rest,
       level,
-      role: role === 'PRIMARY_DRIVER' ? 'PRIMARY' : role === 'TRIGGER' ? 'REFINEMENT' : role,
-      canonicalRole: role,
-      direction: period.direction,
-      canonicalEvidenceIds,
+      role: role === undefined
+        ? 'NEUTRAL'
+        : role === 'PRIMARY_DRIVER'
+          ? 'PRIMARY'
+          : role === 'TRIGGER'
+            ? 'REFINEMENT'
+            : role,
+      ...(role !== undefined ? { canonicalRole: role } : {}),
+      direction: period.direction ?? 'UNAVAILABLE',
+      effect: period.effect ?? 'UNAVAILABLE',
+      assessment: period.assessment ?? unavailableAssessment,
+      canonicalEvidenceIds: canonicalEvidenceIds ? Object.freeze([...canonicalEvidenceIds]) : Object.freeze([]),
       evidenceIds: [...evidenceIds],
-      evidenceOccurrenceIds: [...evidenceIds]
+      evidenceOccurrenceIds: [...evidenceIds],
+      ...(period.diagnostics !== undefined ? { diagnostics: [...period.diagnostics] } : {})
     }];
   });
 }
@@ -2057,10 +2078,17 @@ export function mapSelectedPeriodSynthesis(
   });
 
   // Map career section verbatim
+  const compatibilityStatus = value.compatibilityStatus ?? (
+    value.canonicalDashaProjection ? 'CANONICAL' :
+    value.provenance.career.status === 'MISSING' ? 'UNAVAILABLE' : 'UNAVAILABLE'
+  );
   const career: ProductSynthesisCareerSection = Object.freeze({
-    qualificationBasis: value.career.qualificationBasis,
+    qualificationBasis: compatibilityStatus === 'LEGACY_CLIPPED'
+      ? 'UNAVAILABLE'
+      : value.career.qualificationBasis,
     ...(value.canonicalDashaProjection ? { canonicalDashaProjection: value.canonicalDashaProjection } : {}),
     ...(value.canonicalDashaDiagnostic ? { canonicalDashaDiagnostic: value.canonicalDashaDiagnostic } : {}),
+    compatibilityStatus,
     expressions: Object.freeze(
       value.career.expressions.map(expr => Object.freeze({
         expressionRefKey: expr.expressionRefKey,
@@ -2173,7 +2201,9 @@ export function mapSelectedPeriodSynthesis(
   // - PROVISIONAL: career used proxy direction
   // - UNAVAILABLE: canonical qualification could not be determined OR career activation missing
   const qualificationStatus: import('./productAnalysisTypes').ProductQualificationStatus =
-    value.provenance.career.status === 'MISSING'
+    compatibilityStatus === 'LEGACY_CLIPPED'
+      ? 'UNAVAILABLE'
+      : value.provenance.career.status === 'MISSING'
       ? 'UNAVAILABLE'
       : value.career.qualificationBasis === 'CANONICAL_STATUS'
         ? 'CANONICAL'

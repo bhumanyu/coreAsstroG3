@@ -195,7 +195,9 @@ export function createSelectedPeriodActivationContext(
   const pdMatches = input.selection.pratyantardashaId
     ? (antardashaNode.pratyantardashas ?? []).filter((pd) => {
         if (isCanonicalDashaPeriodId(input.selection.pratyantardashaId)) {
-          return pd.periodId === input.selection.pratyantardashaId;
+          return pd.periodId === input.selection.pratyantardashaId &&
+            pd.parentPeriodId !== undefined &&
+            pd.parentPeriodId === antardashaNode.periodId;
         }
         return antardashaParentCandidates.some(
           (parentId) => encodePratyantardashaId(pd.planet, pd.start, pd.end, parentId) ===

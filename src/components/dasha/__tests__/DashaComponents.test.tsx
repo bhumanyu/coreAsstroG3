@@ -271,6 +271,7 @@ describe('Dasha Presentational Components (P-UI-07)', () => {
     expect(screen.getByText('Dasha & Planetary Timing')).toBeInTheDocument();
     const unavailElements = screen.getAllByText('Unavailable');
     expect(unavailElements.length).toBeGreaterThanOrEqual(3);
+    expect(screen.queryByText(/challeng|negative|weak/i)).not.toBeInTheDocument();
   });
 
   it('renders the Dasha hero enum labels and UI chrome in Hindi without raw availability values', async () => {

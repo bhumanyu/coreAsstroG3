@@ -18,11 +18,89 @@ import {
   mapDashaPeriodOptions,
   mapConfidence,
   mapEvidenceItems,
+  mapCanonicalCareerPeriods,
   projectCareerHierarchyEvidence,
   reconcileCareerHierarchyEvidence
 } from '../productAnalysisMapper';
 import { createAnalysisContext } from '../../../core/analysis/analysisContextFactory';
 import { listSelectableMdAdPeriods } from '../../../core/analysis/selectedMdAdPeriod';
+
+describe('E-04D canonical career period unavailable projection', () => {
+  const projectTiming = (timing: unknown) =>
+    mapCanonicalCareerPeriods(timing as import('../../life-analysis/lifeAnalysisTypes').CareerTimingProduct);
+  const baseTiming = {
+    status: 'AVAILABLE' as const,
+    mahadasha: {
+      period: 'MD' as const,
+      planet: Planet.JUPITER,
+      periodId: 'DASHA:V1:MAHADASHA:JUPITER:2020-01-01T00:00:00.000Z:2036-01-01T00:00:00.000Z',
+      effect: 'ACTIVATES' as const,
+      direction: 'SUPPORT' as const,
+      role: 'PRIMARY_DRIVER' as const,
+      assessment: {
+        level: 'MD' as const,
+        completeness: 'FULL' as const,
+        sourceCoverage: { relevance: 'FULL', condition: 'FULL', expression: 'FULL', linkage: 'FULL' },
+        linkageFamilyCoverage: [],
+        diagnostics: []
+      },
+      evidenceIds: [],
+      canonicalEvidenceIds: ['C9-MD-1'],
+      start: '2020-01-01T00:00:00.000Z',
+      end: '2036-01-01T00:00:00.000Z',
+      diagnostics: ['PARTIAL_CANONICAL_TIMING']
+    }
+  };
+
+  it('preserves identity and maps missing direction to UNAVAILABLE', () => {
+    const timing = { ...baseTiming, mahadasha: { ...baseTiming.mahadasha, direction: undefined } };
+    const periods = projectTiming(timing);
+    expect(periods).toHaveLength(1);
+    expect(periods[0]).toMatchObject({
+      periodId: baseTiming.mahadasha.periodId,
+      level: 'MD',
+      direction: 'UNAVAILABLE'
+    });
+  });
+
+  it('preserves identity and maps missing role to UNAVAILABLE', () => {
+    const timing = { ...baseTiming, mahadasha: { ...baseTiming.mahadasha, role: undefined } };
+    const periods = projectTiming(timing);
+    expect(periods).toHaveLength(1);
+    expect(periods[0]).toMatchObject({
+      periodId: baseTiming.mahadasha.periodId,
+      role: 'NEUTRAL',
+      level: 'MD'
+    });
+  });
+
+  it('maps missing assessment to an unavailable assessment state', () => {
+    const timing = { ...baseTiming, mahadasha: { ...baseTiming.mahadasha, assessment: undefined } };
+    const periods = projectTiming(timing);
+    expect(periods).toHaveLength(1);
+    expect(periods[0].assessment?.completeness).toBe('UNAVAILABLE');
+  });
+
+  it('preserves partial timing and diagnostics', () => {
+    const periods = projectTiming(baseTiming);
+    expect(periods[0]).toMatchObject({
+      periodId: baseTiming.mahadasha.periodId,
+      start: baseTiming.mahadasha.start,
+      end: baseTiming.mahadasha.end,
+      diagnostics: ['PARTIAL_CANONICAL_TIMING']
+    });
+  });
+
+  it('separates canonical evidence IDs from verified occurrence IDs', () => {
+    const timing = {
+      ...baseTiming,
+      mahadasha: { ...baseTiming.mahadasha, evidenceIds: ['C9-Occurrence-1'] }
+    };
+    const period = projectTiming(timing)[0];
+    expect(period.canonicalEvidenceIds).toEqual(['C9-MD-1']);
+    expect(period.evidenceOccurrenceIds).toEqual(['C9-Occurrence-1']);
+  });
+});
 import { createUnavailableWealthFinancialDataSet, createUserReportedFinancialDatum, createConnectedFinancialDatum } from '../../../domain/wealth/wealthFinancialData';
 import {
   createDomainInterpretation,

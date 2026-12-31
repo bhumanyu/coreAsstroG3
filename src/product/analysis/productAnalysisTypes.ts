@@ -1085,6 +1085,7 @@ export interface ProductSynthesisCareerSection {
   /** Selected only; no current C11 or current occurrence ledger is borrowed. */
   readonly canonicalDashaProjection?: import('../life-analysis/lifeAnalysisTypes').CareerDashaProductProjection;
   readonly canonicalDashaDiagnostic?: SelectedCareerIdentityDiagnostic;
+  readonly compatibilityStatus?: 'CANONICAL' | 'LEGACY_CLIPPED' | 'UNAVAILABLE';
   readonly qualificationBasis: 'CANONICAL_STATUS' | 'PROXY_DIRECTION' | 'UNAVAILABLE';
   readonly expressions: readonly ProductSynthesisCareerExpressionRow[];
   readonly diagnostics: readonly ProductSynthesisDiagnostic[];

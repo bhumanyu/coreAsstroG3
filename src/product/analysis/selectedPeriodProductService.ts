@@ -86,6 +86,7 @@ export type ProductSelectedPeriodSynthesisValue =
     readonly periodIdentity?: SelectedPeriodActivationContext['periodIdentity'];
     readonly canonicalDashaProjection?: CareerDashaProductProjection;
     readonly canonicalDashaDiagnostic?: SelectedCareerIdentityDiagnostic;
+    readonly compatibilityStatus?: 'CANONICAL' | 'LEGACY_CLIPPED' | 'UNAVAILABLE';
   };
 
 export type BuildProductSelectedPeriodSynthesisResult =
@@ -341,6 +342,11 @@ export function buildProductSelectedPeriodSynthesis(
   return { ok: true, value: Object.freeze({
     ...synthesisResult.value,
     periodIdentity: selectedPeriod.periodIdentity,
+    compatibilityStatus: legacyClipped
+      ? 'LEGACY_CLIPPED'
+      : canonicalDashaDiagnostic
+        ? 'UNAVAILABLE'
+        : 'CANONICAL',
     ...(canonicalDashaProjection ? { canonicalDashaProjection } : {}),
     ...(canonicalDashaDiagnostic ? { canonicalDashaDiagnostic } : {})
   }) };
