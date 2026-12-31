@@ -77,6 +77,9 @@ describe('acceptance adapters for rendered report consumers', () => {
 
     expect(projection.status).toBe(GOLDEN_ACCEPTANCE_SURFACE_STATUS_BASELINES.WEALTH['wealth-ui']);
     expect(projection.evidenceIds).toEqual(wealthProductionResult.wealthView.evidence.map(item => item.id));
+    expect(projection.status).toBe(wealthProductionResult.productAnalysis.wealth.overall.status);
+    expect(projection.confidence).toBe(wealthProductionResult.productAnalysis.wealth.overall.confidence);
+    expect(projection.headline).toBe(wealthProductionResult.productAnalysis.wealth.synthesis?.headline ?? wealthProductionResult.productAnalysis.wealth.overall.headline);
     const cw05 = wealthProductionResult.wealth.conclusionData?.wealthFinalSynthesis;
     expect(cw05?.reasoningVersion).toBe('CW-05');
     expect(cw05?.domain).toBe('WEALTH');

@@ -92,7 +92,7 @@ export const WealthOverallSection: React.FC<WealthOverallSectionProps> = ({ over
 
       {overall.headline && (
         <h3 className="text-sm font-semibold text-ca-text ">
-          {overall.headline}
+          {wealthNarrativeText(overall.headline, i18n.language) ?? t(wealthNarrativeFallback(overall.headline))}
         </h3>
       )}
 

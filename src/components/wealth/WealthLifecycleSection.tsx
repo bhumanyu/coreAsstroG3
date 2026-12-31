@@ -2,7 +2,7 @@ import { wealthNarrativeText, wealthNarrativeFallback } from './wealthFormat';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import type { WealthLifecycleViewModel } from '../../product/analysis/wealthViewModel';
-import { Clock3, AlertCircle, ShieldCheck, Lock } from 'lucide-react';
+import { Clock3, AlertCircle, Lock } from 'lucide-react';
 import { enumLabel } from '../../i18n/enumLabels';
 
 export interface WealthLifecycleSectionProps { readonly lifecycle: WealthLifecycleViewModel; }
@@ -46,15 +46,16 @@ export const WealthLifecycleSection: React.FC<WealthLifecycleSectionProps> = ({ 
         </div>
       )}
 
-      <div className="space-y-2 rounded-xl border border-ca-border/80 bg-ca-bg/30 p-4 light:bg-ca-surface light:border-ca-border">
-        <div className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-ca-text-muted" aria-hidden="true" /><h3 className="text-xs font-semibold text-ca-text ">{t('lifecycle.diagnostics')}</h3></div>
+      <details className="space-y-2 rounded-xl border border-ca-border/80 bg-ca-bg/30 p-4 light:bg-ca-surface light:border-ca-border [overflow-wrap:anywhere]">
+        <summary className="cursor-pointer text-xs font-semibold text-ca-text">{t('lifecycle.diagnostics')}</summary>
         {lifecycle.diagnostics.length > 0 ? lifecycle.diagnostics.slice(0, 12).map((item, index) => (
           <div key={item.code + '-' + (item.eventType ?? 'all') + '-' + index} className="text-xs text-ca-text-muted "><span className="font-mono text-ca-text-muted ">{item.code}</span>{item.eventType ? ' · ' + item.eventType.replaceAll('_', ' ') : ''}: {item.message}</div>
         )) : <p className="text-xs text-ca-text-muted ">{t('lifecycle.noDiagnostics')}</p>}
-      </div>
+      </details>
 
       <p className="text-xs leading-relaxed text-ca-text-muted ">{wealthNarrativeText(lifecycle.statement, i18n.language) ?? t(wealthNarrativeFallback(lifecycle.statement))}</p>
       <p className="text-[11px] text-ca-text-muted ">{t('disclaimers.lifecycleFacts')}</p>
+      <p className="text-xs text-ca-text-muted">{t('noEventsInferred')}</p>
     </section>
   );
 };

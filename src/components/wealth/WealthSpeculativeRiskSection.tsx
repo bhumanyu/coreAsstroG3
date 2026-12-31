@@ -35,7 +35,7 @@ export const WealthSpeculativeRiskSection: React.FC<WealthSpeculativeRiskSection
           <span
             className={`px-3 py-1 rounded-lg text-xs font-semibold uppercase tracking-wider border ${badgeClass}`}
           >
-            {speculativePropensity.label}
+            {t(`propensityLabels.${speculativePropensity.status}`)}
           </span>
         </div>
       </div>
@@ -58,8 +58,7 @@ export const WealthSpeculativeRiskSection: React.FC<WealthSpeculativeRiskSection
         <div className="flex items-center gap-2 text-xs text-ca-text-muted bg-ca-bg/40 p-4 rounded-xl border border-ca-border/60 light:bg-ca-surface light:border-ca-border">
           <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
           <span>
-            {speculativePropensity.description ||
-              t('speculation.unavailable')}
+            {t('speculation.unavailable')}
           </span>
         </div>
       )}
@@ -72,7 +71,7 @@ export const WealthSpeculativeRiskSection: React.FC<WealthSpeculativeRiskSection
       <div className="space-y-2 rounded-xl border border-ca-border/80 bg-ca-bg/40 p-4 text-xs text-ca-text-muted light:bg-ca-surface light:border-ca-border ">
         <p><strong className="text-ca-text ">{t('risk.actualExposure')}:</strong> {riskAndSuitability.actualExposure === 'AVAILABLE' ? t('speculation.sourceAvailable') : t('speculation.sourceUnavailable')}</p>
         <p><strong className="text-ca-text ">{t('risk.tradingHistory')}:</strong> {riskAndSuitability.tradingHistory === 'AVAILABLE' ? t('speculation.sourceAvailable') : t('speculation.historyUnavailable')}</p>
-        <p><strong className="text-ca-text ">{t('risk.suitability')}:</strong> {t('speculation.suitabilityUnavailable')} {riskAndSuitability.suitabilityReason}</p>
+        <p><strong className="text-ca-text ">{t('risk.suitability')}:</strong> {t('speculation.suitabilityUnavailable')} {t('suitabilityBoundary')}</p>
       </div>
     </div>
   );

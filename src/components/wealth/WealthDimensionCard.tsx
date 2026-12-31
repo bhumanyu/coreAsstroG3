@@ -27,7 +27,7 @@ export const WealthDimensionCard: React.FC<WealthDimensionCardProps> = ({ dimens
   );
 
   return (
-    <section id={`wealth-${dimension.id.toLowerCase()}`} tabIndex={-1} aria-label={tWealth('dimension.detailAria', { dimension: dimension.label })} className="scroll-mt-6 min-w-0 [overflow-wrap:anywhere] bg-ca-bg/60 border border-ca-border rounded-xl p-4 space-y-3 flex flex-col justify-between light:bg-ca-surface ">
+    <section id={`wealth-${dimension.id.toLowerCase()}`} tabIndex={-1} aria-label={tWealth('dimension.detailAria', { dimension: tWealth(`dimensionNames.${dimension.id}`) })} className="scroll-mt-6 min-w-0 [overflow-wrap:anywhere] bg-ca-bg/60 border border-ca-border rounded-xl p-4 space-y-3 flex flex-col justify-between light:bg-ca-surface ">
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ca-border/80 pb-2 light:border-ca-border">
           <div className="flex items-center gap-2">
@@ -36,10 +36,10 @@ export const WealthDimensionCard: React.FC<WealthDimensionCardProps> = ({ dimens
             </div>
             <div>
               <span className="text-sm font-bold text-ca-text font-sans block">
-                {dimension.label}
+                {tWealth(`dimensionNames.${dimension.id}`)}
               </span>
               <span className="text-[11px] font-mono-code text-ca-text-muted block">
-                {dimension.houseLabel}
+                {tWealth(`dimensionHouses.${dimension.id}`)}
               </span>
             </div>
           </div>
@@ -57,7 +57,7 @@ export const WealthDimensionCard: React.FC<WealthDimensionCardProps> = ({ dimens
           </p>
         ) : (
           <p className="text-xs text-ca-text-muted italic font-sans pt-1">
-            {tWealth('dimensions.pendingEvaluation')}
+            {tWealth(dimension.status === 'UNAVAILABLE' || dimension.status === 'INSUFFICIENT_DATA' ? 'dimension.statementUnavailable' : 'dimensions.pendingEvaluation')}
           </p>
         )}
       </div>

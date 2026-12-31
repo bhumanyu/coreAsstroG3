@@ -1,3 +1,4 @@
+import { wealthNarrativeText, wealthNarrativeFallback } from './wealthFormat';
 import React from 'react';
 import type { WealthConclusionViewModel } from '../../product/analysis/wealthViewModel';
 import { Award, ShieldCheck, GitFork, ArrowUpRight } from 'lucide-react';
@@ -13,7 +14,7 @@ export const WealthConclusionSection: React.FC<WealthConclusionSectionProps> = (
   conclusion,
   onOpenReasoning
 }) => {
-  const { t } = useTranslation('wealth');
+  const { t, i18n } = useTranslation('wealth');
   const { t: tEnum } = useTranslation('enums');
   const confidenceLabel = enumLabel(tEnum, 'productConfidence', conclusion.confidence);
   const isIntegrated = conclusion.integratedSynthesisAvailable;
@@ -46,7 +47,7 @@ export const WealthConclusionSection: React.FC<WealthConclusionSectionProps> = (
       <div className="space-y-2">
         {conclusion.headline && (
           <h3 className="text-base font-bold text-ca-text font-sans tracking-tight">
-            {conclusion.headline}
+            {wealthNarrativeText(conclusion.headline, i18n.language) ?? t(wealthNarrativeFallback(conclusion.headline))}
           </h3>
         )}
 

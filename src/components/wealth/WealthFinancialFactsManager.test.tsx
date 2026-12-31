@@ -28,7 +28,7 @@ describe('WealthFinancialFactsManager', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
     fireEvent.change(screen.getByLabelText('Amount / value'), { target: { value: '140000' } });
     fireEvent.click(screen.getByRole('button', { name: 'Update financial fact' }));
-    expect(service.listFacts()).toMatchObject({ ok: true, value: [{ id: 'fact-1', value: 140000 }] });
+    expect(service.listFacts()).toMatchObject({ ok: true, value: [{ id: 'fact-1', value: 140000, sourceClassification: 'USER_REPORTED_FINANCIAL_FACT', userReportedProvenance: { reportedBy: 'USER' } }] });
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
     const dialog = screen.getByRole('dialog', { name: 'Delete financial fact?' });

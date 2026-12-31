@@ -1753,6 +1753,12 @@ export const resources = {
       }
     },
     wealth: {
+      dimensionNames: {"ACCUMULATION":"Accumulation","GAINS":"Gains & Inflow","FORTUNE":"Fortune & Luck","SPECULATION":"Speculation & Venture"},
+      dimensionHouses: {"ACCUMULATION":"2nd House (Astrological accumulation indication)","GAINS":"11th House (Astrological gains indication)","FORTUNE":"9th House (Lakshmi Sthana & Prosperity)","SPECULATION":"5th House (Astrological speculation indication)"},
+      propensityLabels: {"VERY_STRONG":"Very strong indication","STRONG":"Strong indication","MODERATE":"Moderate indication","MIXED":"Mixed indication","CHALLENGED":"Challenged indication","INSUFFICIENT_DATA":"Insufficient data"},
+      provenance: {"reportReference":"Report reference","reportedAt":"Reported at","label":"Label","sourceNote":"Source note","formula":"Formula","calculatedAt":"Calculated at","inputs":"Input references","provider":"Provider","sourceType":"Source type","retrievedAt":"Retrieved at","externalReference":"External reference","indicator":"Chart-derived indication; not a real-world financial record."},
+      suitabilityBoundary: "A separately governed suitability assessment is required; propensity and exposure do not establish suitability.",
+      noEventsInferred: "Actual financial events are not inferred.",
       presentation: { narrativeUnavailable: 'The supplied explanation is not available for display in this language.', conclusionConfidence: 'Conclusion confidence', assessmentConfidence: 'Structured assessment confidence' },
       journey: {
         overview: 'Overview',
@@ -5935,6 +5941,12 @@ export const resources = {
       }
     },
     wealth: {
+      dimensionNames: {"ACCUMULATION":"संचय","GAINS":"लाभ और आवक","FORTUNE":"भाग्य और समृद्धि","SPECULATION":"सट्टा और उद्यम"},
+      dimensionHouses: {"ACCUMULATION":"दूसरा भाव (ज्योतिषीय संचय संकेत)","GAINS":"ग्यारहवाँ भाव (ज्योतिषीय लाभ संकेत)","FORTUNE":"नवम भाव (लक्ष्मी स्थान और समृद्धि)","SPECULATION":"पाँचवाँ भाव (ज्योतिषीय सट्टा संकेत)"},
+      propensityLabels: {"VERY_STRONG":"अत्यंत प्रबल संकेत","STRONG":"प्रबल संकेत","MODERATE":"मध्यम संकेत","MIXED":"मिश्रित संकेत","CHALLENGED":"चुनौतीपूर्ण संकेत","INSUFFICIENT_DATA":"अपर्याप्त जानकारी"},
+      provenance: {"reportReference":"रिपोर्ट संदर्भ","reportedAt":"रिपोर्ट का समय","label":"लेबल","sourceNote":"स्रोत टिप्पणी","formula":"सूत्र","calculatedAt":"गणना का समय","inputs":"इनपुट संदर्भ","provider":"प्रदाता","sourceType":"स्रोत प्रकार","retrievedAt":"प्राप्ति का समय","externalReference":"बाहरी संदर्भ","indicator":"कुंडली-आधारित संकेत; वास्तविक वित्तीय रिकॉर्ड नहीं।"},
+      suitabilityBoundary: "उपयुक्तता के लिए अलग से नियंत्रित आकलन आवश्यक है; प्रवृत्ति और वास्तविक वित्तीय स्थिति से उपयुक्तता स्थापित नहीं होती।",
+      noEventsInferred: "वास्तविक वित्तीय घटनाओं का अनुमान नहीं लगाया जाता।",
       presentation: { narrativeUnavailable: 'दिया गया स्पष्टीकरण इस भाषा में प्रदर्शित करने के लिए उपलब्ध नहीं है।', conclusionConfidence: 'निष्कर्ष का विश्वास स्तर', assessmentConfidence: 'संरचित आकलन का विश्वास स्तर' },
       journey: {
         overview: 'अवलोकन',

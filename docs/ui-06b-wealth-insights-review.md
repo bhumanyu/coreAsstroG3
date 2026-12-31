@@ -9,3 +9,6 @@ Regression tests are authored but execution is not yet verified.
 
 ## Confidence ownership
 The conclusion badge and overall card use wealth.overall.confidence; the structured assessment uses wealth.synthesis?.confidence. Keep independent labels and never merge, average or infer promise strength from confidence. The regression deliberately supplies differing values. This is a projection contract, not a new producer invariant.
+
+## Presentation follow-up
+Journey states represent completeness rather than indication quality; timing is independent of C04. Dimension cards own the stable four anchors. D2 mapper and dedicated Wealth golden pipeline tests retain canonical unavailability. Transit suppresses the effect badge when unavailable (matching UI-05D) and qualifies supplied context. Locale safety uses the same Devanagari heuristic as Career; raw narrative is not auto-translated. Financial provenance is localized from the retained validated structured data, not parsed English strings. Legacy view-model provenanceDetails remain for compatibility. Browser evidence and execution are not available in this implementation session; the user reports local checks passed before these new commits. Gate 3 documents unchanged.
