@@ -1,3 +1,4 @@
+import { wealthNarrativeText, wealthNarrativeFallback } from './wealthFormat';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import type { WealthSpeculativePropensityViewModel, WealthRiskAndSuitabilityViewModel } from '../../product/analysis/wealthViewModel';
@@ -13,7 +14,7 @@ export const WealthSpeculativeRiskSection: React.FC<WealthSpeculativeRiskSection
   speculativePropensity,
   riskAndSuitability
 }) => {
-  const { t } = useTranslation('wealth');
+  const { t, i18n } = useTranslation('wealth');
   const isAvailable = speculativePropensity.status !== 'INSUFFICIENT_DATA';
   const badgeClass = getSpeculativeRiskBadgeClass(speculativePropensity.status);
 
@@ -43,7 +44,7 @@ export const WealthSpeculativeRiskSection: React.FC<WealthSpeculativeRiskSection
         <div className="space-y-3">
           {speculativePropensity.description && (
             <p className="text-xs text-ca-text-muted leading-relaxed font-sans">
-              {speculativePropensity.description}
+              {wealthNarrativeText(speculativePropensity.description, i18n.language) ?? t(wealthNarrativeFallback(speculativePropensity.description))}
             </p>
           )}
 

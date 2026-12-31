@@ -1,3 +1,4 @@
+import { wealthNarrativeText, wealthNarrativeFallback } from './wealthFormat';
 import React from 'react';
 import type { WealthD2ViewModel } from '../../product/analysis/wealthViewModel';
 import { getD2RelationshipBadgeClass } from './wealthFormat';
@@ -10,7 +11,7 @@ export interface WealthD2SectionProps {
 }
 
 export const WealthD2Section: React.FC<WealthD2SectionProps> = ({ d2 }) => {
-  const { t } = useTranslation('wealth');
+  const { t, i18n } = useTranslation('wealth');
   const { t: tEnum } = useTranslation('enums');
   const formattedRelationship = enumLabel(tEnum, 'divisionalRelationship', d2.relationship);
   const badgeClass = getD2RelationshipBadgeClass(d2.relationship);
@@ -42,7 +43,7 @@ export const WealthD2Section: React.FC<WealthD2SectionProps> = ({ d2 }) => {
         <div className="space-y-3">
           {d2.statement && (
             <p className="text-xs text-ca-text-muted leading-relaxed font-sans">
-              {d2.statement}
+              {wealthNarrativeText(d2.statement, i18n.language) ?? t(wealthNarrativeFallback(d2.statement))}
             </p>
           )}
           <div className="flex items-center gap-2 text-xs text-ca-text-muted bg-ca-bg/40 p-3 rounded-xl border border-ca-border/60 light:bg-ca-surface light:border-ca-border">
@@ -56,7 +57,7 @@ export const WealthD2Section: React.FC<WealthD2SectionProps> = ({ d2 }) => {
         <div className="flex items-center gap-2 text-xs text-ca-text-muted bg-ca-bg/40 p-3 rounded-xl border border-ca-border/60 light:bg-ca-surface light:border-ca-border">
           <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
           <span>
-            {d2.statement ?? (d2.relationship === 'UNAVAILABLE' ? t('ui.d2.unavailable') : '')}
+            {wealthNarrativeText(d2.statement, i18n.language) ?? t(d2.statement ? wealthNarrativeFallback(d2.statement) : 'ui.d2.unavailable')}
           </span>
         </div>
       )}

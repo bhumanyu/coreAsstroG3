@@ -1,3 +1,4 @@
+import { wealthNarrativeText, wealthNarrativeFallback } from './wealthFormat';
 import React from 'react';
 import type { WealthTransitViewModel } from '../../product/analysis/wealthViewModel';
 import { Orbit, AlertCircle } from 'lucide-react';
@@ -9,7 +10,7 @@ export interface WealthTransitSectionProps {
 }
 
 export const WealthTransitSection: React.FC<WealthTransitSectionProps> = ({ transit }) => {
-  const { t } = useTranslation('wealth');
+  const { t, i18n } = useTranslation('wealth');
   const { t: tEnum } = useTranslation('enums');
   const isAvailable = transit.status === 'AVAILABLE';
   const formattedEffect = enumLabel(tEnum, 'transitEffect', transit.effect);
@@ -44,7 +45,7 @@ export const WealthTransitSection: React.FC<WealthTransitSectionProps> = ({ tran
         <div className="space-y-2">
           {transit.statement ? (
             <p className="text-xs text-ca-text-muted leading-relaxed font-sans">
-              {transit.statement}
+              {wealthNarrativeText(transit.statement, i18n.language) ?? t(wealthNarrativeFallback(transit.statement))}
             </p>
           ) : (
             <p className="text-xs text-ca-text-muted font-sans italic">
@@ -56,7 +57,7 @@ export const WealthTransitSection: React.FC<WealthTransitSectionProps> = ({ tran
         <div className="flex items-center gap-2 text-xs text-ca-text-muted bg-ca-bg/40 p-4 rounded-xl border border-ca-border/60 light:bg-ca-surface light:border-ca-border">
           <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
           <span>
-            {transit.statement || t('ui.transit.unavailable')}
+            {wealthNarrativeText(transit.statement, i18n.language) ?? (transit.statement ? t(wealthNarrativeFallback(transit.statement)) : t('ui.transit.unavailable'))}
           </span>
         </div>
       )}

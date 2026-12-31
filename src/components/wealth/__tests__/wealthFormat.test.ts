@@ -1,3 +1,4 @@
+import { wealthNarrativeText, wealthNarrativeFallback } from '../wealthFormat';
 import { journeyStateForStatus, combineJourneyStates } from '../wealthFormat';
 import { describe, expect, it } from 'vitest';
 import { formatConfidence, formatDirection } from '../wealthFormat';
@@ -26,4 +27,14 @@ describe('journey completeness', () => {
     expect(combineJourneyStates(['AVAILABLE', 'UNAVAILABLE'])).toBe('PARTIAL');
     expect(combineJourneyStates(['AVAILABLE', 'AVAILABLE'])).toBe('AVAILABLE');
   });
+});
+
+it('WB-T06 applies the narrative locale and technical-token boundary', () => {
+  expect(wealthNarrativeText('Supplied explanation.', 'en')).toBe('Supplied explanation.');
+  expect(wealthNarrativeText('Supplied explanation.', 'hi')).toBeUndefined();
+  expect(wealthNarrativeText('धन का संकेत।', 'hi-IN')).toBe('धन का संकेत।');
+  expect(wealthNarrativeText('Rule WEALTH_INTERNAL_ID applies.', 'en')).toBeUndefined();
+  expect(wealthNarrativeText('UNAVAILABLE', 'en')).toBeUndefined();
+  expect(wealthNarrativeFallback('Supplied explanation.')).toBe('presentation.narrativeUnavailable');
+  expect(wealthNarrativeFallback(undefined)).toBe('dimension.statementUnavailable');
 });

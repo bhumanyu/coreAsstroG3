@@ -1753,6 +1753,7 @@ export const resources = {
       }
     },
     wealth: {
+      presentation: { narrativeUnavailable: 'The supplied explanation is not available for display in this language.' },
       journey: {
         overview: 'Overview',
         overviewDescription: 'CW-05 conclusion and canonical confidence.',
@@ -5929,6 +5930,7 @@ export const resources = {
       }
     },
     wealth: {
+      presentation: { narrativeUnavailable: 'दिया गया स्पष्टीकरण इस भाषा में प्रदर्शित करने के लिए उपलब्ध नहीं है।' },
       journey: {
         overview: 'अवलोकन',
         overviewDescription: 'CW-05 निष्कर्ष और प्रामाणिक विश्वास स्तर।',

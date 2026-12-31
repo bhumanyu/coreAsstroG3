@@ -1,3 +1,4 @@
+import { wealthNarrativeText, wealthNarrativeFallback } from './wealthFormat';
 import { useAstrologyNames } from '../../i18n/useAstrologyNames';
 import { careerDateFormat } from '../../product/analysis/careerPresentation/careerDateFormat';
 import React from 'react';
@@ -57,7 +58,7 @@ const PeriodCard: React.FC<{ period: WealthDashaPeriodViewModel }> = ({ period }
       </p>}
       {period.statement && (
         <p className="text-xs text-ca-text-muted leading-relaxed font-sans pt-1">
-          {period.statement}
+          {wealthNarrativeText(period.statement, i18n.language) ?? t(wealthNarrativeFallback(period.statement))}
         </p>
       )}
     </div>
@@ -65,7 +66,7 @@ const PeriodCard: React.FC<{ period: WealthDashaPeriodViewModel }> = ({ period }
 };
 
 export const WealthDashaSection: React.FC<WealthDashaSectionProps> = ({ dasha }) => {
-  const { t } = useTranslation('wealth');
+  const { t, i18n } = useTranslation('wealth');
   const { t: tEnum } = useTranslation('enums');
   const isAvailable = ['AVAILABLE', 'PARTIAL', 'CONDITIONAL'].includes(dasha.status);
   const badgeLabel = enumLabel(tEnum, 'productAvailability', dasha.status);
@@ -97,7 +98,7 @@ export const WealthDashaSection: React.FC<WealthDashaSectionProps> = ({ dasha })
         <div className="space-y-3">
           {dasha.currentActivation && (
             <p className="text-xs text-ca-text-muted leading-relaxed font-sans">
-              {dasha.currentActivation}
+              {wealthNarrativeText(dasha.currentActivation, i18n.language) ?? t(wealthNarrativeFallback(dasha.currentActivation))}
             </p>
           )}
 

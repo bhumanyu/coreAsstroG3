@@ -300,3 +300,18 @@ export function combineJourneyStates(states: readonly WealthJourneyState[]): Wea
   if (!states.length || states.every(state => state === 'UNAVAILABLE')) return 'UNAVAILABLE';
   return states.every(state => state === 'AVAILABLE') ? 'AVAILABLE' : 'PARTIAL';
 }
+
+/** Same conservative script heuristic as Career; not a language detector. */
+export function wealthNarrativeText(value: string | null | undefined, language: string): string | undefined {
+  if (typeof value !== 'string' || !value.trim()) return undefined;
+  if (/\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b/.test(value) ||
+      /^(?:[A-Z][A-Z0-9]*|[A-Z0-9]+(?:[-:][A-Z0-9]+)+)$/.test(value.trim())) return undefined;
+  const locale = language.trim().toLowerCase().split(/[-_]/, 1)[0];
+  if (locale === 'en' || (locale === 'hi' && /[\u0900-\u097f]/.test(value))) return value;
+  return undefined;
+}
+
+/** Distinguish absent prose from supplied prose withheld at the presentation boundary. */
+export function wealthNarrativeFallback(value: string | null | undefined): string {
+  return value?.trim() ? 'presentation.narrativeUnavailable' : 'dimension.statementUnavailable';
+}

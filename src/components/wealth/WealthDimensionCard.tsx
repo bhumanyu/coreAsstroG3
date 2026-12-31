@@ -1,3 +1,4 @@
+import { wealthNarrativeText, wealthNarrativeFallback } from './wealthFormat';
 import React from 'react';
 import type { WealthDimensionItemViewModel } from '../../product/analysis/wealthViewModel';
 import { getConclusionStatusBadgeClass } from './wealthFormat';
@@ -18,7 +19,7 @@ const DIMENSION_ICONS: Record<string, React.ReactNode> = {
 
 export const WealthDimensionCard: React.FC<WealthDimensionCardProps> = ({ dimension }) => {
   const { t } = useTranslation('enums');
-  const { t: tWealth } = useTranslation('wealth');
+  const { t: tWealth, i18n } = useTranslation('wealth');
   const formattedStatus = enumLabel(t, 'wealthDimensionStatus', dimension.status);
   const statusBadgeClass = getConclusionStatusBadgeClass(dimension.status);
   const icon = DIMENSION_ICONS[dimension.id] ?? (
@@ -52,7 +53,7 @@ export const WealthDimensionCard: React.FC<WealthDimensionCardProps> = ({ dimens
 
         {dimension.statement ? (
           <p className="text-xs text-ca-text-muted leading-relaxed font-sans pt-1">
-            {dimension.statement}
+            {wealthNarrativeText(dimension.statement, i18n.language) ?? tWealth(wealthNarrativeFallback(dimension.statement))}
           </p>
         ) : (
           <p className="text-xs text-ca-text-muted italic font-sans pt-1">

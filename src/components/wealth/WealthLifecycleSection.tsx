@@ -1,3 +1,4 @@
+import { wealthNarrativeText, wealthNarrativeFallback } from './wealthFormat';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import type { WealthLifecycleViewModel } from '../../product/analysis/wealthViewModel';
@@ -7,7 +8,7 @@ import { enumLabel } from '../../i18n/enumLabels';
 export interface WealthLifecycleSectionProps { readonly lifecycle: WealthLifecycleViewModel; }
 
 export const WealthLifecycleSection: React.FC<WealthLifecycleSectionProps> = ({ lifecycle }) => {
-  const { t } = useTranslation('wealth');
+  const { t, i18n } = useTranslation('wealth');
   const { t: tEnum } = useTranslation('enums');
   return (
     <section className="rounded-2xl border border-ca-border bg-ca-surface/70 p-6 space-y-4 light:bg-ca-surface/80 " aria-labelledby="wealth-lifecycle-title">
@@ -52,7 +53,7 @@ export const WealthLifecycleSection: React.FC<WealthLifecycleSectionProps> = ({ 
         )) : <p className="text-xs text-ca-text-muted ">{t('lifecycle.noDiagnostics')}</p>}
       </div>
 
-      <p className="text-xs leading-relaxed text-ca-text-muted ">{lifecycle.statement}</p>
+      <p className="text-xs leading-relaxed text-ca-text-muted ">{wealthNarrativeText(lifecycle.statement, i18n.language) ?? t(wealthNarrativeFallback(lifecycle.statement))}</p>
       <p className="text-[11px] text-ca-text-muted ">{t('disclaimers.lifecycleFacts')}</p>
     </section>
   );
