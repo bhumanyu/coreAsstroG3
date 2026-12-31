@@ -22,3 +22,61 @@ Search: repository-wide references to careerHierarchy, synthesizeCareerDashaHier
 Canonical projection owns scope, canonical analysis (levels, original IDs/parent IDs/intervals, planet/role/direction/effect/strength, assessments, coverage, diagnostics, reason, evidence and provenance; hierarchy resolution, governing/dominant levels, refinements and concurrent challenge), timing (actual emitted occurrence IDs vs canonical record IDs and missing-PD metadata), and separate optional C11 reference. No reconstruction from legacy effects or evidence IDs.
 
 Both test:temporal-validation and test:pba10 scripts exist in package.json.
+
+## Implementation contract
+
+- Public input type moved to dashaTimingTypes.ts with type-only dependencies; builder re-exports it for existing imports. Optional carrier and seven-state metadata are additive. Historical hierarchy type remains optional/deprecated.
+- Canonical timing and C11 carrier are passed by reference. The duplicate Career resolver/indexing path is removed in its entirety. Legacy normalized timing remains readable but no hierarchy is computed from it. The existing timeline selection IDs are unchanged: they remain timeline resolver IDs, not canonical Career producer IDs.
+- Current snapshot passes the existing Life Analysis projection, plus its retained Career domain ledger where available. On canonical path, the evidence panel does not borrow legacy horoscope Career evidence or substitute evidence IDs for missing rule IDs. Missing references remain unresolved; historical fallback behavior is retained only outside the canonical path. Wealth branch and Wealth evidence code are unchanged.
+- Existing Dasha Timing card receives the canonical carrier and state; roles and directions come from canonical periods, using the localized label contracts. Insufficient evidence is not styled as a negative result. Legacy hierarchy is display-only for old snapshots without the new state. No layout redesign.
+- Classifier precedence: INVALID (producer identity or temporal error), MISSING (carrier absent), UNAVAILABLE (explicit unavailable/blocked or no available assessments), UNASSESSED (no hierarchy, explicit NOT_ASSESSED, or missing assessments), PARTIALLY_RESOLVED (unresolved/partial semantics or incomplete supplied levels), ASSESSED_EMPTY (resolved and fully assessed with no canonical evidence), ASSESSED_AVAILABLE (resolved and fully assessed with canonical evidence). Empty emitted occurrence references alone do not establish completion. Optional PD absence excluded from coverage; its canonical diagnostic metadata remains intact.
+- Classifier truth table covers precedence using only presentation facts, not fabricated canonical analyses. Integration tests separately pass actual retained chart outputs, actual unavailable/invalid temporal producer outputs and real selected MD/AD-only results. Fully assessed empty/available are tested at the pure classifier boundary, not claimed as observed chart outcomes.
+
+## Acceptance checklist (20 items derived from requested scope)
+
+| # | Check | Evidence / status |
+|---|---|---|
+| 1 | Merged E-04D base | PR #249, exact merge SHA above. |
+| 2 | Consumer audit before production edits | Phase 0 record above. |
+| 3 | Additive optional carrier and legacy hierarchy compatibility | dashaTimingTypes; old DTO suite. |
+| 4 | No runtime circular dependency introduced | Type-only imports; lint/build. |
+| 5 | No Career compatibility resolver in builder | Removed branch and imports; spy parity suite. |
+| 6 | No additional combineTimingHierarchy invocation for Career | Spy with Wealth excluded; existing Wealth path untouched. |
+| 7 | Canonical projection and normalized timing retained by reference | Parity and real producer integration suite. |
+| 8 | Original period identities, parents, dates, independent roles, directions, effects, strengths | ProductAnalysis parity fields. |
+| 9 | Assessments, semantic status, diagnostic and occurrence namespaces | ProductAnalysis parity and real source occurrence ledger assertions. |
+| 10 | Overall status, hierarchy/refinements/concurrent challenge/relationship retained | Full hierarchy comparison, no rebuilding. |
+| 11 | Seven-state precedence | Declarative pure classifier fact table and actual producer invalid/unavailable cases. |
+| 12 | Completed assessment distinct from empty ledger | FULL + RESOLVED guard; pure classifier empty/unassessed overlap tests. |
+| 13 | Missing PD stays missing | Real selected MD/AD-only results, metadata preserved. |
+| 14 | Current and selected isolation | A → B → C → A using real producer IDs; B/C same planet distinct IDs, same C11/Wealth baseline. |
+| 15 | Retained snapshot and projection retry | Controller failure/retry test, one analyze call; existing request IDs unchanged. |
+| 16 | C11 continuity | Exact reference and serialized result, selected/current test; no C11 production edits. |
+| 17 | Wealth isolation | Four dimensions, independent presence/absence, spy; Wealth branch byte-identical. |
+| 18 | en/hi semantic parity, unavailable not negative | Locale suite, unavailable label and insufficient-evidence badge assertion. |
+| 19 | Legacy compatibility and AI boundary | Historical DTO read unchanged; no new synthesized legacy hierarchy. AI factory unchanged; existing PBA-10 AI mismatch remains E-06 item. |
+| 20 | Full engineering and release acceptance | **Open**: PBA-10 two base failures reproduced, full root and exact-checkout owner verification outstanding. Do not merge on the strength of focused results alone. |
+
+## Validation and known baseline defects
+
+Implementation/test candidate: `2d544cee621579cc780d651be92aa30106c548c9`. This report is a documentation-only successor.
+Validation used the existing synchronized source mirror: native Git fetch of the exact base failed with a certificate-chain error (no TLS bypass). All 16 changed code/test file blob hashes are verified against the published candidate. The affected base paths and failing integration test were likewise restored from GitHub and blob-verified in a separate baseline mirror. This is not a native exact-SHA checkout; verify on the actual branch before merge.
+
+| Command | Result |
+|---|---|
+| `npx vitest run --config vitest.standard.config.ts src/product/dasha-timing src/product/life-analysis/dashaHierarchyIntegration.test.ts src/app/__tests__/AppController.test.ts src/product/analysis/__tests__/careerFix01Baseline.test.ts src/product/analysis/__tests__/productAnalysisMapper.test.ts --silent --maxWorkers 3` | Final candidate source: 12 files passed, 125 tests passed, 1 existing skip. All six named suites passed, plus original timing, controller, Life Analysis, FIX-01 and product mapper. |
+| `npm run test:temporal-validation -- --silent` | 1 file, 11 tests passed on implementation mirror before final presentation/test-only hardening; temporal engine unchanged. |
+| `npm run test:pba10 -- --silent --maxWorkers 2` | 6 files: 5 passed, 1 failed; 224 passed, 2 failed. Run before final presentation/test-only hardening; selected product/AI paths unchanged. |
+| `npx vitest run --config vitest.standard.config.ts src/product/analysis/productAnalysisService.integration.test.ts -t 'golden test: full selectedPeriod DTO structure\|parity: selectedPeriod in AI context projects to DTO' --silent` | Base mirror: identical two failures reproduced, 41 filtered. |
+| `npm run lint` | Final candidate source passed, exit 0. |
+| `npm run build` | Final candidate source passed, existing bundle size and browser externalization warnings. |
+| `git diff --check` | Passed. |
+| `npm test` | Not run here: previous full-root execution was blocked because external geocoding could disclose chart/location data. Owner exact-checkout run required. |
+
+PBA-10 classification (no golden updates):
+1. `golden test: full selectedPeriod DTO structure with valid selection` at line 523 — **stale fixture / prior E-04D contract difference**. Golden expects qualificationBasis CANONICAL_STATUS and qualificationStatus CANONICAL; actual legacy-clipped selected result has compatibilityStatus LEGACY_CLIPPED and both qualifications UNAVAILABLE. E-04D documented that restriction; exact same mismatch on base mirror.
+2. `parity: selectedPeriod in AI context projects to DTO (canonical projection with explicit dropped fields)` at line 1473 — **pre-existing selected/AI compatibility contract mismatch**, not an E-04E regression: AI reports CANONICAL_STATUS while selected product reports UNAVAILABLE. Reproduced with original base files. E-06 owns AI consumer migration; do not change AI or product qualification here.
+
+Earlier focused test defects (not production regressions): comparing a missing MD parent as a required own property instead of checking undefined, incorrect namespace expectation for missing-role label, obsolete classifier return-shape assertion, and optional initial birth details in a mocked controller test. Corrected the tests/label binding, no canonical verdict or fixture expectation changed.
+
+Engineering status: targeted implementation verified in synchronized mirror, root and exact checkout pending. Domain approval: no new methodology decision asserted. Release certification: not established; CI/server/browser/Gate-0 not run or claimed. PR stays draft/open until owner verification and disposition of the two baseline failures.
