@@ -68,3 +68,48 @@ describe('E-04E Career consumer parity', () => {
     } finally { legacy.mockRestore(); combine.mockRestore(); }
   });
 });
+
+describe('E-04E review canonical evidence inspector', () => {
+  it('shows real mapper occurrences and keeps missing rule references visible even when navigation exists', async () => {
+    const { createElement } = await import('react');
+    const { render, screen, fireEvent, within, cleanup } = await import('@testing-library/react');
+    const { DashaTimingPage } = await import('../../../components/dashaTiming/DashaTimingPage');
+    const { default: i18n } = await import('../../../i18n/i18n');
+    const { careerDashaTraceLabels } = await import('../careerDashaTimingPresentation');
+    const { input, canonical } = await makeCareerDashaProjectionFixture();
+    const vm = buildDashaTimingViewModel(input);
+    const traces = vm.careerEvidenceProvenance!;
+    expect(traces.length).toBeGreaterThan(0);
+    expect(traces.map(row => row.record)).toEqual(canonical.canonical.evidence);
+    const rows = traces.flatMap(row => row.occurrences);
+    expect(rows.length).toBeGreaterThan(0);
+    const expectedIds = [canonical.timing.mahadasha, canonical.timing.antardasha, canonical.timing.pratyantardasha]
+      .flatMap(period => period?.evidenceIds ?? []);
+    expect(rows.map(row => row.id).sort()).toEqual([...expectedIds].sort());
+    for (const row of rows) {
+      const source = input.careerTiming.evidence.find(item => item.id === row.id);
+      expect(source).toBeDefined();
+      expect(row.ruleId).toBe(source?.ruleId);
+    }
+    // A real producer record may lack rule provenance; do not replace it with its ID.
+    expect(traces.some(row => row.unresolvedRule)).toBe(true);
+    const navigate = vi.fn();
+    const previousLanguage = i18n.language;
+    try {
+      await i18n.changeLanguage('en');
+      const labels = careerDashaTraceLabels('en');
+      render(createElement(DashaTimingPage, { viewModel: vm, onNavigateEvidence: navigate }));
+      fireEvent.click(screen.getByRole('button', { name: labels.view }));
+      const dialog = screen.getByRole('dialog');
+      expect(navigate).not.toHaveBeenCalled();
+      expect(within(dialog).getAllByText(labels.missingRule).length).toBe(traces.filter(row => row.unresolvedRule).length);
+      for (const row of rows) expect(within(dialog).getAllByText(row.id, { exact: true }).length).toBeGreaterThan(0);
+      for (const trace of traces) {
+        expect(within(dialog).getAllByText(trace.record.id, { exact: true }).length).toBeGreaterThan(0);
+        for (const id of trace.record.provenance.ruleIds ?? []) {
+          expect(within(dialog).getAllByText(id, { exact: true }).length).toBeGreaterThan(0);
+        }
+      }
+    } finally { cleanup(); await i18n.changeLanguage(previousLanguage); }
+  });
+});
