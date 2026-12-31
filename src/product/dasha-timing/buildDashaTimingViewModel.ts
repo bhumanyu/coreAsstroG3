@@ -264,7 +264,7 @@ export function buildDashaTimingViewModel(
             ? 'CHALLENGE'
             : item.polarity === 'NEUTRAL'
             ? 'NEUTRAL'
-            : String(item.polarity ?? 'NEUTRAL');
+            : String(item.polarity ?? (canonicalCareerDasha ? 'UNAVAILABLE' : 'NEUTRAL'));
 
         evidenceMap.set(id, {
           id,
