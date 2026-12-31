@@ -1,3 +1,4 @@
+import { wealthNarrativeText, wealthNarrativeFallback } from './wealthFormat';
 import React from 'react';
 import type { WealthOverallViewModel } from '../../product/analysis/wealthViewModel';
 import {
@@ -13,7 +14,7 @@ export interface WealthOverallSectionProps {
 }
 
 export const WealthOverallSection: React.FC<WealthOverallSectionProps> = ({ overall }) => {
-  const { t } = useTranslation('wealth');
+  const { t, i18n } = useTranslation('wealth');
   const { t: tEnum } = useTranslation('enums');
   const formattedStrength = enumLabelWithFallback(tEnum, 'promiseStrength', 'productDirection', overall.promise);
   const formattedStatus = enumLabel(tEnum, 'wealthDimensionStatus', overall.status);
@@ -91,13 +92,13 @@ export const WealthOverallSection: React.FC<WealthOverallSectionProps> = ({ over
 
       {overall.headline && (
         <h3 className="text-sm font-semibold text-ca-text ">
-          {overall.headline}
+          {wealthNarrativeText(overall.headline, i18n.language) ?? t(wealthNarrativeFallback(overall.headline))}
         </h3>
       )}
 
       {overall.statement && (
         <p className="text-xs text-ca-text-muted leading-relaxed font-sans">
-          {overall.statement}
+          {wealthNarrativeText(overall.statement, i18n.language) ?? t(wealthNarrativeFallback(overall.statement))}
         </p>
       )}
     </div>

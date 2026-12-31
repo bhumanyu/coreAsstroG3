@@ -1,3 +1,4 @@
+import { wealthNarrativeText, wealthNarrativeFallback } from './wealthFormat';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import type { WealthFinancialDataViewModel, WealthFinancialItemViewModel } from '../../product/analysis/wealthViewModel';
@@ -16,9 +17,31 @@ const displayValue = (item: WealthFinancialItemViewModel, t: (key: string) => st
   return t('financialFacts.structuredDetailUnavailable');
 };
 
-const FinancialDatum: React.FC<{ item: WealthFinancialItemViewModel }> = ({ item }) => {
-  const { t } = useTranslation('wealth');
+const FinancialDatum: React.FC<{ item: WealthFinancialItemViewModel; datum?: WealthFinancialDataViewModel['data'][number] }> = ({ item, datum }) => {
+  const { t, i18n } = useTranslation('wealth');
   const { t: tEnum } = useTranslation('enums');
+  const user = datum?.userReportedProvenance;
+  const calculation = datum?.calculationProvenance;
+  const connected = datum?.connectedSourceProvenance;
+  const details: { label: string; value?: string }[] = [];
+  if (user) {
+    details.push({ label: t('financialFacts.reportedByUser') },
+      { label: t('provenance.reportReference'), value: user.reportId },
+      { label: t('provenance.reportedAt'), value: user.reportedAt });
+    if (user.label) details.push({ label: t('provenance.label'), value: user.label });
+    if (user.sourceNote) details.push({ label: t('provenance.sourceNote'), value: user.sourceNote });
+  }
+  if (calculation) details.push(
+    { label: t('provenance.formula'), value: calculation.formulaId + ' (' + calculation.formulaVersion + ')' },
+    { label: t('provenance.calculatedAt'), value: calculation.calculatedAt },
+    { label: t('provenance.inputs'), value: calculation.inputs.map(input => enumLabel(tEnum, 'wealthConcept', input.concept) + ' [' + input.datumId + ']').join(', ') });
+  if (connected) {
+    details.push({ label: t('provenance.provider'), value: connected.providerId },
+      { label: t('provenance.sourceType'), value: connected.sourceType },
+      { label: t('provenance.retrievedAt'), value: connected.retrievedAt });
+    if (connected.externalReference) details.push({ label: t('provenance.externalReference'), value: connected.externalReference });
+  }
+  if (item.group === 'ASTROLOGICAL_INDICATION') details.push({ label: t('provenance.indicator') });
   return <article className="rounded-xl border border-ca-border bg-ca-bg/50 p-4 space-y-2 light:bg-ca-surface ">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h3 className="text-sm font-medium text-ca-text ">{item.concept
@@ -37,12 +60,12 @@ const FinancialDatum: React.FC<{ item: WealthFinancialItemViewModel }> = ({ item
         {item.asOf && <div><dt className="inline font-semibold text-ca-text-muted ">{t('financialFacts.asOf')}: </dt><dd className="inline">{item.asOf}</dd></div>}
       </dl>
     )}
-    {item.unavailableReason && <p className="text-xs text-ca-text-muted ">{item.unavailableReason}</p>}
-    {item.provenanceDetails.length > 0 && (
+    {item.unavailableReason && <p className="text-xs text-ca-text-muted ">{wealthNarrativeText(item.unavailableReason, i18n.language) ?? t(wealthNarrativeFallback(item.unavailableReason))}</p>}
+    {details.length > 0 && (
       <details className="text-xs text-ca-text-muted ">
         <summary className="cursor-pointer">{t('financialFacts.sourceProvenance')}</summary>
         <ul className="mt-2 list-disc space-y-1 pl-4">
-          {item.provenanceDetails.map((detail, index) => <li key={index}>{detail}</li>)}
+          {details.map((detail, index) => <li key={index} className="[overflow-wrap:anywhere]">{detail.label}{detail.value !== undefined && ': ' + detail.value}</li>)}
         </ul>
       </details>
     )}
@@ -83,7 +106,7 @@ export const WealthFinancialFactsSection: React.FC<WealthFinancialFactsSectionPr
       {factItems.length > 0 ? (
         <div className="space-y-2">
           <h3 className="text-sm font-semibold text-ca-text ">{t('financialFacts.suppliedTitle')}</h3>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">{factItems.map(item => <FinancialDatum key={item.id} item={item} />)}</div>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">{factItems.map(item => <FinancialDatum key={item.id} item={item} datum={financialData.data.find(datum => datum.id === item.id)} />)}</div>
         </div>
       ) : (
         <div className="flex items-start gap-2 rounded-xl border border-ca-border bg-ca-bg/40 p-4 light:bg-ca-surface ">
@@ -96,7 +119,7 @@ export const WealthFinancialFactsSection: React.FC<WealthFinancialFactsSectionPr
         <div className="space-y-2 border-t border-ca-border pt-3 ">
           <h3 className="text-sm font-semibold text-ca-text ">{t('financialFacts.indicatorTitle')}</h3>
           <p className="text-xs text-ca-text-muted ">{t('disclaimers.financialValues')}</p>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">{indicationItems.map(item => <FinancialDatum key={item.id} item={item} />)}</div>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">{indicationItems.map(item => <FinancialDatum key={item.id} item={item} datum={financialData.data.find(datum => datum.id === item.id)} />)}</div>
         </div>
       )}
 
@@ -104,7 +127,7 @@ export const WealthFinancialFactsSection: React.FC<WealthFinancialFactsSectionPr
         <details className="rounded-xl border border-ca-border bg-ca-bg/30 p-3 light:bg-ca-surface ">
           <summary className="cursor-pointer text-sm font-medium text-ca-text-muted ">{t('financialFacts.unavailableDetails', { count: unavailableItems.length })}</summary>
           <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {unavailableItems.map(item => <li key={item.id} className="rounded-lg border border-ca-border p-3 text-xs "><p className="font-medium text-ca-text ">{item.label}</p><p className="mt-1 text-ca-text-muted ">{item.unavailableReason || t('financialFacts.noValue')}</p></li>)}
+            {unavailableItems.map(item => <li key={item.id} className="rounded-lg border border-ca-border p-3 text-xs "><p className="font-medium text-ca-text ">{enumLabel(tEnum, 'wealthConcept', item.concept)}</p><p className="mt-1 text-ca-text-muted ">{wealthNarrativeText(item.unavailableReason, i18n.language) ?? t(item.unavailableReason ? wealthNarrativeFallback(item.unavailableReason) : 'financialFacts.noValue')}</p></li>)}
           </ul>
         </details>
       )}

@@ -281,3 +281,57 @@ export function getEvidenceRoleBadgeClass(role?: ProductEvidenceRole | string): 
 export function getSpeculativeRiskBadgeClass(_status?: string): string {
   return 'bg-slate-800/60 border-slate-700/80 text-slate-300 light:bg-slate-100 light:border-slate-200 light:text-slate-700';
 }
+
+export type WealthJourneyState = 'AVAILABLE' | 'PARTIAL' | 'UNAVAILABLE';
+
+/** Completeness only: a challenging or mixed assessed finding is still available. */
+export function journeyStateForStatus(status?: string): WealthJourneyState {
+  switch (status) {
+    case 'PARTIAL': case 'CONDITIONAL': case 'CONDITIONALLY_SUPPORTED':
+    case 'PARTIALLY_CONFIRMS': return 'PARTIAL';
+    case 'AVAILABLE': case 'STRONGLY_SUPPORTED': case 'SUPPORTED': case 'STRONG':
+    case 'VERY_STRONG': case 'MODERATE': case 'WEAK': case 'VERY_WEAK':
+    case 'MIXED': case 'CHALLENGED': case 'LOW': case 'MEDIUM': case 'HIGH':
+    case 'CONFIRMS': case 'MODIFIES': case 'CONFLICTS': return 'AVAILABLE';
+    default: return 'UNAVAILABLE';
+  }
+}
+export function combineJourneyStates(states: readonly WealthJourneyState[]): WealthJourneyState {
+  if (!states.length || states.every(state => state === 'UNAVAILABLE')) return 'UNAVAILABLE';
+  return states.every(state => state === 'AVAILABLE') ? 'AVAILABLE' : 'PARTIAL';
+}
+
+/** Same conservative script heuristic as Career; not a language detector. */
+export function wealthNarrativeText(value: string | null | undefined, language: string): string | undefined {
+  if (typeof value !== 'string' || !value.trim()) return undefined;
+  if (/\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b/.test(value) ||
+      /^(?:[A-Z][A-Z0-9]*|[A-Z0-9]+(?:[-:][A-Z0-9]+)+)$/.test(value.trim())) return undefined;
+  const locale = language.trim().toLowerCase().split(/[-_]/, 1)[0];
+  if (locale === 'en' || (locale === 'hi' && /[\u0900-\u097f]/.test(value))) return value;
+  return undefined;
+}
+
+/** Distinguish absent prose from supplied prose withheld at the presentation boundary. */
+export function wealthNarrativeFallback(value: string | null | undefined): string {
+  return value?.trim() ? 'presentation.narrativeUnavailable' : 'dimension.statementUnavailable';
+}
+
+/** Availability qualifies missing copy; it never upgrades the independent effect. */
+export function wealthTransitMissingKey(transit: { readonly status: string; readonly effect: string }): string {
+  switch (transit.status) {
+    case 'UNAVAILABLE': return 'ui.transit.unavailable';
+    case 'PARTIAL': return 'ui.transit.missing.partial';
+    case 'CONDITIONAL': return 'ui.transit.missing.conditional';
+    case 'AVAILABLE':
+      switch (transit.effect) {
+        case 'TRIGGER': return 'ui.transit.missing.trigger';
+        case 'MODIFIER': return 'ui.transit.missing.modifier';
+        case 'CHALLENGE': return 'ui.transit.missing.challenge';
+        case 'NO_MATERIAL_TRIGGER': return 'ui.transit.missing.noMaterial';
+        case 'INSUFFICIENT_DATA': return 'ui.transit.missing.insufficient';
+        case 'UNAVAILABLE': return 'ui.transit.missing.effectUnavailable';
+        default: return 'ui.transit.missing.unknown';
+      }
+    default: return 'ui.transit.missing.generic';
+  }
+}

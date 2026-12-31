@@ -1,3 +1,4 @@
+import { wealthNarrativeText, wealthNarrativeFallback } from './wealthFormat';
 import React from 'react';
 import type { WealthDimensionItemViewModel } from '../../product/analysis/wealthViewModel';
 import { getConclusionStatusBadgeClass } from './wealthFormat';
@@ -18,7 +19,7 @@ const DIMENSION_ICONS: Record<string, React.ReactNode> = {
 
 export const WealthDimensionCard: React.FC<WealthDimensionCardProps> = ({ dimension }) => {
   const { t } = useTranslation('enums');
-  const { t: tWealth } = useTranslation('wealth');
+  const { t: tWealth, i18n } = useTranslation('wealth');
   const formattedStatus = enumLabel(t, 'wealthDimensionStatus', dimension.status);
   const statusBadgeClass = getConclusionStatusBadgeClass(dimension.status);
   const icon = DIMENSION_ICONS[dimension.id] ?? (
@@ -26,19 +27,19 @@ export const WealthDimensionCard: React.FC<WealthDimensionCardProps> = ({ dimens
   );
 
   return (
-    <div className="bg-ca-bg/60 border border-ca-border rounded-xl p-4 space-y-3 flex flex-col justify-between light:bg-ca-surface ">
+    <section id={`wealth-${dimension.id.toLowerCase()}`} tabIndex={-1} aria-label={tWealth('dimension.detailAria', { dimension: tWealth(`dimensionNames.${dimension.id}`) })} className="scroll-mt-6 min-w-0 [overflow-wrap:anywhere] bg-ca-bg/60 border border-ca-border rounded-xl p-4 space-y-3 flex flex-col justify-between light:bg-ca-surface ">
       <div className="space-y-2">
-        <div className="flex items-center justify-between gap-2 border-b border-ca-border/80 pb-2 light:border-ca-border">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ca-border/80 pb-2 light:border-ca-border">
           <div className="flex items-center gap-2">
             <div className="p-1.5 rounded-lg bg-ca-surface border border-ca-border ">
               {icon}
             </div>
             <div>
               <span className="text-sm font-bold text-ca-text font-sans block">
-                {dimension.label}
+                {tWealth(`dimensionNames.${dimension.id}`)}
               </span>
               <span className="text-[11px] font-mono-code text-ca-text-muted block">
-                {dimension.houseLabel}
+                {tWealth(`dimensionHouses.${dimension.id}`)}
               </span>
             </div>
           </div>
@@ -52,14 +53,14 @@ export const WealthDimensionCard: React.FC<WealthDimensionCardProps> = ({ dimens
 
         {dimension.statement ? (
           <p className="text-xs text-ca-text-muted leading-relaxed font-sans pt-1">
-            {dimension.statement}
+            {wealthNarrativeText(dimension.statement, i18n.language) ?? tWealth(wealthNarrativeFallback(dimension.statement))}
           </p>
         ) : (
           <p className="text-xs text-ca-text-muted italic font-sans pt-1">
-            {tWealth('dimensions.pendingEvaluation')}
+            {tWealth(dimension.status === 'UNAVAILABLE' || dimension.status === 'INSUFFICIENT_DATA' ? 'dimension.statementUnavailable' : 'dimensions.pendingEvaluation')}
           </p>
         )}
       </div>
-    </div>
+    </section>
   );
 };

@@ -308,3 +308,30 @@ describe('WealthPage (P-UI-05)', () => {
     expect(onNavigate).toHaveBeenCalledWith('reasoning');
   });
 });
+
+it('UI-06B retains one anchor per dimension and independent timing navigation', () => {
+  const analysis = createProductAnalysis();
+  const { container } = render(<WealthPage productAnalysisState={{ status: 'READY', analysis }} />);
+  for (const id of ['accumulation', 'gains', 'fortune', 'speculation']) {
+    const target = container.querySelectorAll('#wealth-' + id);
+    expect(target).toHaveLength(1);
+    expect(container.querySelector('a[href="#wealth-' + id + '"]')).toBeInTheDocument();
+  }
+  const link = container.querySelector('a[href="#wealth-speculation"]')!;
+  fireEvent.click(link);
+  expect(container.querySelector('#wealth-speculation')).toHaveFocus();
+  expect(within(container.querySelector('#wealth-speculation') as HTMLElement).getByText(analysis.wealth.dimensions.speculation.statement!)).toBeInTheDocument();
+});
+
+it('WB-T12 localizes dimension cards through the application language without English producer prose', async () => {
+  const previous = i18n.language;
+  try {
+    await i18n.changeLanguage('hi');
+    const analysis = createProductAnalysis();
+    const { container } = render(<WealthPage productAnalysisState={{ status: 'READY', analysis }} />);
+    const card = within(container.querySelector('#wealth-accumulation') as HTMLElement);
+    expect(card.getByText(i18n.t('wealth:dimensionNames.ACCUMULATION'))).toBeInTheDocument();
+    expect(card.queryByText(analysis.wealth.dimensions.accumulation.statement!)).toBeNull();
+    expect(card.getByText(i18n.t('wealth:presentation.narrativeUnavailable'))).toBeInTheDocument();
+  } finally { await i18n.changeLanguage(previous); }
+});

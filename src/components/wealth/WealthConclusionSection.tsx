@@ -1,3 +1,4 @@
+import { wealthNarrativeText, wealthNarrativeFallback } from './wealthFormat';
 import React from 'react';
 import type { WealthConclusionViewModel } from '../../product/analysis/wealthViewModel';
 import { Award, ShieldCheck, GitFork, ArrowUpRight } from 'lucide-react';
@@ -13,7 +14,7 @@ export const WealthConclusionSection: React.FC<WealthConclusionSectionProps> = (
   conclusion,
   onOpenReasoning
 }) => {
-  const { t } = useTranslation('wealth');
+  const { t, i18n } = useTranslation('wealth');
   const { t: tEnum } = useTranslation('enums');
   const confidenceLabel = enumLabel(tEnum, 'productConfidence', conclusion.confidence);
   const isIntegrated = conclusion.integratedSynthesisAvailable;
@@ -38,7 +39,7 @@ export const WealthConclusionSection: React.FC<WealthConclusionSectionProps> = (
         <div className="flex items-center gap-2">
           <span className="flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-mono-code bg-ca-primary-soft/60 border border-ca-primary/80 text-ca-primary">
             <ShieldCheck className="w-3.5 h-3.5 text-ca-primary" aria-hidden="true" />
-            <span>{confidenceLabel}</span>
+            <span>{t('presentation.conclusionConfidence')}: {confidenceLabel}</span>
           </span>
         </div>
       </div>
@@ -46,7 +47,7 @@ export const WealthConclusionSection: React.FC<WealthConclusionSectionProps> = (
       <div className="space-y-2">
         {conclusion.headline && (
           <h3 className="text-base font-bold text-ca-text font-sans tracking-tight">
-            {conclusion.headline}
+            {wealthNarrativeText(conclusion.headline, i18n.language) ?? t(wealthNarrativeFallback(conclusion.headline))}
           </h3>
         )}
 
@@ -74,7 +75,7 @@ export const WealthConclusionSection: React.FC<WealthConclusionSectionProps> = (
             ].map((dimension) => (
               <div key={dimension.title} className="space-y-1">
                 <dt className="text-xs font-medium text-ca-text-muted ">
-                  {dimension.title}
+                  {dimension === conclusion.assessment?.confidence ? t('presentation.assessmentConfidence') : dimension.title}
                 </dt>
                 <dd className="text-sm font-semibold text-ca-text ">
                   {dimension.label}

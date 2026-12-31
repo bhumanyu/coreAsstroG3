@@ -30,7 +30,7 @@ export const WealthJourney: React.FC<WealthJourneyProps> = ({ steps }) => {
     <ol className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
       {steps.map((step, index) => (
         <li key={step.id}>
-          <a href={`#${step.id}`} className="group flex h-full min-h-16 items-start gap-2 rounded-xl border border-ca-border bg-ca-bg/50 p-3 transition-colors hover:border-ca-primary/60 hover:bg-ca-surface-hover light:bg-ca-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ca-primary">
+          <a href={`#${step.id}`} onClick={() => { const target = document.getElementById(step.id); if (target) { if (!target.hasAttribute('tabindex')) target.tabIndex = -1; target.focus({ preventScroll: true }); } }} className="group flex h-full min-h-16 items-start gap-2 rounded-xl border border-ca-border bg-ca-bg/50 p-3 transition-colors hover:border-ca-primary/60 hover:bg-ca-surface-hover light:bg-ca-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ca-primary">
             <span className="mt-0.5 shrink-0" aria-hidden="true">
               {step.state === 'AVAILABLE'
                 ? <CheckCircle2 className="h-4 w-4 text-emerald-400" />

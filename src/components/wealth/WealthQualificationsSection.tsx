@@ -1,3 +1,4 @@
+import { wealthNarrativeText, wealthNarrativeFallback } from './wealthFormat';
 import React from 'react';
 import type { WealthQualificationViewModel } from '../../product/analysis/wealthViewModel';
 import { getSeverityBadgeClass } from './wealthFormat';
@@ -12,7 +13,7 @@ export interface WealthQualificationsSectionProps {
 export const WealthQualificationsSection: React.FC<WealthQualificationsSectionProps> = ({
   qualifications
 }) => {
-  const { t } = useTranslation('wealth');
+  const { t, i18n } = useTranslation('wealth');
   const { t: tEnum } = useTranslation('enums');
   const hasQualifications = qualifications.length > 0;
 
@@ -56,7 +57,7 @@ export const WealthQualificationsSection: React.FC<WealthQualificationsSectionPr
                   </span>
                 </div>
                 <p className="text-xs text-ca-text-muted leading-relaxed font-sans">
-                  {q.description}
+                  {wealthNarrativeText(q.description, i18n.language) ?? t(wealthNarrativeFallback(q.description))}
                 </p>
               </div>
             );

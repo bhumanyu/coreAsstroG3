@@ -1,3 +1,6 @@
+import { wealthNarrativeText, wealthNarrativeFallback } from './wealthFormat';
+import { useAstrologyNames } from '../../i18n/useAstrologyNames';
+import { careerDateFormat } from '../../product/analysis/careerPresentation/careerDateFormat';
 import React from 'react';
 import type {
   WealthDashaViewModel,
@@ -16,7 +19,8 @@ export interface WealthDashaSectionProps {
 }
 
 const PeriodCard: React.FC<{ period: WealthDashaPeriodViewModel }> = ({ period }) => {
-  const { t } = useTranslation('wealth');
+  const { t, i18n } = useTranslation('wealth');
+  const { planetName } = useAstrologyNames();
   const { t: tEnum } = useTranslation('enums');
   const roleLabel = enumLabel(tEnum, 'productEvidenceRole', period.role);
   const directionLabel = enumLabel(tEnum, 'productDirection', period.direction);
@@ -35,11 +39,11 @@ const PeriodCard: React.FC<{ period: WealthDashaPeriodViewModel }> = ({ period }
         </span>
       </div>
 
-      <div className="flex items-baseline justify-between">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="text-base font-bold text-ca-text font-sans">
-          {period.planet || t('ui.dasha.unknownPlanet')}
+          {period.planet ? planetName(period.planet.toUpperCase()) : t('ui.dasha.unknownPlanet')}
         </span>
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <span className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${directionClass}`}>
             {directionLabel}
           </span>
@@ -49,9 +53,12 @@ const PeriodCard: React.FC<{ period: WealthDashaPeriodViewModel }> = ({ period }
         </div>
       </div>
 
+      {(period.start || period.end) && <p className="text-xs text-ca-text-muted break-words">
+        {careerDateFormat(period.start, i18n.language, 'UTC', t('ui.dasha.unavailable'))} — {careerDateFormat(period.end, i18n.language, 'UTC', t('ui.dasha.unavailable'))}
+      </p>}
       {period.statement && (
         <p className="text-xs text-ca-text-muted leading-relaxed font-sans pt-1">
-          {period.statement}
+          {wealthNarrativeText(period.statement, i18n.language) ?? t(wealthNarrativeFallback(period.statement))}
         </p>
       )}
     </div>
@@ -59,22 +66,11 @@ const PeriodCard: React.FC<{ period: WealthDashaPeriodViewModel }> = ({ period }
 };
 
 export const WealthDashaSection: React.FC<WealthDashaSectionProps> = ({ dasha }) => {
-  const { t } = useTranslation('wealth');
-  const isUnavailable = dasha.status === 'UNAVAILABLE';
-  const isPartial = dasha.status === 'PARTIAL';
-  const isAvailable = dasha.status === 'AVAILABLE' || dasha.status === 'PARTIAL';
-
-  const badgeLabel = isPartial
-    ? t('ui.dasha.partialWindow')
-    : isAvailable
-      ? t('ui.dasha.activeWindow')
-      : t('ui.dasha.unavailable');
-
-  const badgeClass = isPartial
-    ? 'bg-amber-950/60 border-amber-800/80 text-amber-300'
-    : isAvailable
-      ? 'bg-emerald-950/60 border-emerald-800/80 text-emerald-300'
-      : 'bg-ca-surface-raised/60 border-ca-border/80 text-ca-text-muted light:bg-ca-surface-raised light:border-ca-border ';
+  const { t, i18n } = useTranslation('wealth');
+  const { t: tEnum } = useTranslation('enums');
+  const isAvailable = ['AVAILABLE', 'PARTIAL', 'CONDITIONAL'].includes(dasha.status);
+  const badgeLabel = enumLabel(tEnum, 'productAvailability', dasha.status);
+  const badgeClass = 'bg-ca-surface-raised/60 border-ca-border text-ca-text-muted';
 
   return (
     <div className="bg-ca-surface/70 border border-ca-border rounded-2xl p-6 space-y-4 light:bg-ca-surface/80 ">
@@ -102,7 +98,7 @@ export const WealthDashaSection: React.FC<WealthDashaSectionProps> = ({ dasha })
         <div className="space-y-3">
           {dasha.currentActivation && (
             <p className="text-xs text-ca-text-muted leading-relaxed font-sans">
-              {dasha.currentActivation}
+              {wealthNarrativeText(dasha.currentActivation, i18n.language) ?? t(wealthNarrativeFallback(dasha.currentActivation))}
             </p>
           )}
 

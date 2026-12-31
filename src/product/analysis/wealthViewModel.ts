@@ -231,6 +231,7 @@ export interface WealthConclusionViewModel {
   readonly statement?: string;
   /** Structured, localized explanation of distinct canonical assessment axes. */
   readonly assessment?: UserFacingAssessment;
+  /** Overall canonical conclusion confidence, distinct from assessment.confidence (synthesis). */
   readonly confidence: ProductConfidence;
   readonly integratedSynthesisAvailable: boolean;
   /**
@@ -298,6 +299,27 @@ function projectWealthLifecycle(source?: WealthLifecycleAnalysis): WealthLifecyc
     rule => rule.releaseEnabled && rule.validationStatus === 'VALIDATED'
   );
   const releaseBlocked = !releaseRuleAvailable;
+  // Release authority comes from the local catalogue, never persisted payload status.
+  // C04's contract is category-specific; do not change the future release policy here.
+  if (releaseBlocked) {
+    const blockedDiagnostics = WEALTH_LIFECYCLE_RULE_CATALOGUE.map(rule => ({
+      code: 'UNVALIDATED_EVENT_RULES',
+      eventType: rule.eventType,
+      message: rule.eventType + ' is not enabled: ' + rule.validationGap
+    }));
+    const suppliedDiagnostics = (source?.diagnostics ?? []).map(item => ({
+      code: item.code, eventType: item.eventType, message: item.message
+    }));
+    const diagnostics = [...suppliedDiagnostics, ...blockedDiagnostics.filter(rule =>
+      !suppliedDiagnostics.some(item => item.code === rule.code && item.eventType === rule.eventType)
+    )];
+    return {
+      status: 'BLOCKED', candidates: [], candidateCount: 0, diagnostics,
+      observedFactCount: source?.observedFinancialFactReportIds.length ?? 0,
+      guarantee: 'NONE', actualFinancialEventsInferred: false, finalAuthority: 'CW-05',
+      statement: 'C04 lifecycle candidate generation is blocked: no event-specific rule has passed its independent validation and release gate. No candidate window is emitted. C01 financial facts remain separate, and CW-05 remains the final Wealth authority.'
+    };
+  }
   const candidates = (source?.candidateWindows ?? []).map(candidate => ({
     id: candidate.candidateId,
     type: candidate.eventType.replaceAll('_', ' '),

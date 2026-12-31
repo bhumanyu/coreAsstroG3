@@ -1,3 +1,4 @@
+import { selectWealthViewModel } from '../wealthViewModel';
 import { analyzeCareerNatalPathways } from '../../../domain/career/careerPathway/careerNatalPathwayEngine';
 import { describe, it, expect } from 'vitest';
 import type { BirthDetails, Horoscope } from '../../../types';
@@ -710,6 +711,7 @@ describe('Canonical ProductAnalysis Mapper & Selectors (P-UI-02)', () => {
     expect(mappedEvidence.derivedFromIds).toEqual(['ev_astronomy_mars_capricorn', 'ev_house_1_kendra']);
     expect(analysis.wealth.d2.relationship).toBe('UNAVAILABLE');
     expect(analysis.wealth.d2.statement).toContain('independent validation');
+    expect(selectWealthViewModel(analysis).d2).toEqual(analysis.wealth.d2);
     expect(analysis.career.eventTimeline?.reasoningVersion).toBe('B06');
     expect(analysis.career.eventTimeline?.genericWindows).toHaveLength(1);
     expect(analysis.career.eventTimeline?.genericWindows[0].specificEventInference).toBe('NOT_MADE');
