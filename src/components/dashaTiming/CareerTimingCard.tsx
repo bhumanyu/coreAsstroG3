@@ -98,7 +98,7 @@ export const CareerTimingCard: React.FC<CareerTimingCardProps> = ({
               </span>
               <span
                 className={`px-2.5 py-0.5 rounded text-[11px] font-mono-code font-bold uppercase border ${getEffectBadgeClass(
-                  overview.overallEffect
+                  overview.overallEffect === 'INSUFFICIENT_DATA' ? null : overview.overallEffect
                 )}`}
               >
                 {t('timing.synthesized')}: {overview.overallEffect === null ? careerStatusLabel(tEnum, 'dashaHierarchyResolutionStatus', overview.resolutionStatus) : careerStatusLabel(tEnum, 'activationEffect', overview.overallEffect)}
@@ -148,7 +148,7 @@ export const CareerTimingCard: React.FC<CareerTimingCardProps> = ({
                     </div>
                     <span
                       className={`px-2 py-0.5 rounded text-[10px] font-mono-code font-bold uppercase border ${getEffectBadgeClass(
-                        p.effect
+                        p.effect === 'INSUFFICIENT_DATA' ? null : p.effect
                       )}`}
                     >
                       {labels.effect}
