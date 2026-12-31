@@ -1,3 +1,4 @@
+import { buildWealthLifecycleAnalysis, WEALTH_LIFECYCLE_RULE_CATALOGUE, type WealthLifecycleCandidateWindow } from '../../../domain/wealth/wealthLifecycleTypes';
 import { describe, it, expect } from 'vitest';
 import { selectWealthViewModel } from '../wealthViewModel';
 import { createProductAnalysis } from './testHelpers';
@@ -469,4 +470,36 @@ it('does not report actual trading exposure or history from astrology-only recor
   expect(vm.riskAndSuitability.actualExposure).toBe('UNAVAILABLE');
   expect(vm.riskAndSuitability.tradingHistory).toBe('UNAVAILABLE');
   expect(vm.financialData.status).toBe('UNAVAILABLE');
+});
+
+describe('WB-08: C04 projection release gate', () => {
+  it.each(['CANDIDATES_AVAILABLE', 'PARTIAL', 'INSUFFICIENT', 'BLOCKED', 'AVAILABLE'] as const)('rejects conflicting persisted candidates with status %s', status => {
+    const base = createProductAnalysis();
+    const blocked = buildWealthLifecycleAnalysis({ evidence: [] });
+    expect(WEALTH_LIFECYCLE_RULE_CATALOGUE.every(rule => !rule.releaseEnabled)).toBe(true);
+    const candidate: WealthLifecycleCandidateWindow = {
+      candidateId: 'stale-candidate', eventType: 'GAINS', status: 'CANDIDATE',
+      timing: { type: 'DASHA_PERIOD_WINDOW', level: 'MD', start: '2025-01-01', end: '2026-01-01', precision: 'EXACT_SOURCE_INTERVAL' },
+      natalPromiseOccurrenceIds: [], activationOccurrenceIds: [], evidenceOccurrenceIds: [],
+      semanticIdentityIds: [], rootIdentityKeys: [], ruleIds: [], conditions: [],
+      counterEvidenceOccurrenceIds: [], financialFactReportIds: [], limitations: [],
+      guarantee: 'NONE', numericProbabilityAvailable: false
+    };
+    const lifecycle = { ...blocked, status: status as typeof blocked.status, candidateWindows: [candidate], statement: 'Stale candidate is available.' };
+    const vm = selectWealthViewModel({ ...base, wealth: { ...base.wealth, lifecycle } });
+    expect(vm.lifecycle).toMatchObject({
+      status: 'BLOCKED', candidates: [], candidateCount: 0,
+      guarantee: 'NONE', actualFinancialEventsInferred: false, finalAuthority: 'CW-05'
+    });
+    expect(vm.lifecycle.statement).toBe(blocked.statement);
+    expect(vm.lifecycle.diagnostics).toEqual(expect.arrayContaining(blocked.diagnostics.map(({ code, eventType, message }) => ({ code, eventType, message }))));
+    expect(JSON.stringify(vm.lifecycle)).not.toContain(candidate.candidateId);
+  });
+  it('does not read candidate windows while the release catalogue is blocked', () => {
+    const base = createProductAnalysis();
+    const lifecycle = { ...buildWealthLifecycleAnalysis({ evidence: [] }),
+      get candidateWindows(): readonly WealthLifecycleCandidateWindow[] { throw new Error('Blocked candidate windows must not be read'); }
+    };
+    expect(selectWealthViewModel({ ...base, wealth: { ...base.wealth, lifecycle } }).lifecycle.candidateCount).toBe(0);
+  });
 });
