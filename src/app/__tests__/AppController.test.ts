@@ -793,3 +793,41 @@ describe('UI-05E selected-period publication ordering', () => {
     expect(selectPeriodForRun).toHaveBeenNthCalledWith(2, run.snapshot, 'md-b', 'ad-b', true);
   });
 });
+
+describe('UI-05E source replacement during selected-period request', () => {
+  it.each(['success', 'failure'] as const)('discards source A late %s after analysis B is published without another selection', async outcome => {
+    let currentState: AppState = { ...INITIAL_APP_STATE };
+    const setState: Dispatch<SetStateAction<AppState>> = update => {
+      currentState = typeof update === 'function' ? update(currentState) : update;
+    };
+    const birthA = { ...INITIAL_APP_STATE.birthDetails, name: 'QA source A' };
+    const birthB = { ...INITIAL_APP_STATE.birthDetails, name: 'QA source B' };
+    const analysisA = { ...mockProductAnalysis, analysisId: 'qa-a' };
+    const analysisB = { ...mockProductAnalysis, analysisId: 'qa-b' };
+    const runA = makeRun(analysisA, birthA, { birthDetails: birthA } as Horoscope);
+    const runB = makeRun(analysisB, birthB, { birthDetails: birthB } as Horoscope);
+    const pendingSelection = deferredSelection<ProductAnalysis>();
+    const pendingAnalysis = deferredSelection<ProductAnalysisRun>();
+    const analyzeRun = vi.fn().mockResolvedValueOnce(runA).mockReturnValueOnce(pendingAnalysis.promise);
+    const selectPeriodForRun = vi.fn().mockReturnValueOnce(pendingSelection.promise);
+    const controller = createAppController(setState, { analyzeRun, selectPeriodForRun } as unknown as ProductAnalysisService);
+    await controller.analyze(birthA);
+    const selectionA = controller.selectPeriod('md-a', 'ad-a');
+    expect(currentState.selectionState).toMatchObject({ status: 'SUBMITTING', analysisId: 'qa-a', mahadashaId: 'md-a', antardashaId: 'ad-a' });
+    const analysisRequestB = controller.analyze(birthB);
+    expect(currentState.productAnalysis.status).toBe('LOADING');
+    expect(currentState.selectionState).toEqual({ status: 'IDLE' });
+    pendingAnalysis.resolve(runB);
+    await analysisRequestB;
+    expect(currentState.productAnalysis).toMatchObject({ status: 'READY', sourceAnalysisId: 'qa-b', analysisId: 'qa-b' });
+    const published = currentState;
+    if (outcome === 'success') pendingSelection.resolve({ ...analysisA, analysisId: 'stale-a-period' });
+    else pendingSelection.reject(new Error('stale A failure'));
+    await selectionA;
+    expect(currentState).toBe(published);
+    expect(currentState.productAnalysis.analysis).toBe(analysisB);
+    expect(currentState.horoscope).toBe(runB.snapshot.horoscope);
+    expect(currentState.selectionState).toEqual({ status: 'IDLE' });
+    expect(selectPeriodForRun).toHaveBeenCalledExactlyOnceWith(runA.snapshot, 'md-a', 'ad-a', true);
+  });
+});

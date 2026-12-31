@@ -1,4 +1,6 @@
-import i18n from '../../i18n/i18n';
+import { createInstance } from 'i18next';
+import { I18nextProvider } from 'react-i18next';
+import { resources } from '../../i18n/resources';
 import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, within, act } from '@testing-library/react';
@@ -7,6 +9,9 @@ import { DashaPage } from '../DashaPage';
 import { SelectedPeriodReport } from '../../components/dasha';
 import { createProductAnalysis } from '../../product/analysis/__tests__/testHelpers';
 import type { ProductSynthesisWealthDimensionRow, ProductSelectedPeriodSynthesis } from '../../product/analysis/productAnalysisTypes';
+
+// Optional canonical domain conclusions are intentionally absent in presentation fixtures.
+const emptyNatalBaseline = (): ProductSelectedPeriodSynthesis['natalBaseline'] => ({});
 
 const emptyWealthDimension = (
   dimension: ProductSynthesisWealthDimensionRow['dimension']
@@ -193,7 +198,7 @@ describe('DashaPage (P-UI-07)', () => {
             analysisAsOf: '2021-01-01T00:00:00.000Z',
             temporalRelation: 'CURRENT'
           },
-          natalBaseline: {},
+          natalBaseline: emptyNatalBaseline(),
           career: {
             qualificationBasis: 'CANONICAL_STATUS',
             expressions: [],
@@ -382,7 +387,7 @@ describe('DashaPage (P-UI-07)', () => {
             analysisAsOf: '2026-01-15T08:30:00.000Z',
             temporalRelation: 'CURRENT'
           },
-          natalBaseline: {},
+          natalBaseline: emptyNatalBaseline(),
           career: {
             qualificationBasis: 'CANONICAL_STATUS',
             expressions: [],
@@ -515,7 +520,7 @@ describe('DashaPage (P-UI-07)', () => {
               analysisAsOf: '2021-01-01T00:00:00Z',
               temporalRelation: 'CURRENT'
             },
-            natalBaseline: {},
+            natalBaseline: emptyNatalBaseline(),
             career: {
               qualificationBasis: 'CANONICAL_STATUS',
               expressions: [
@@ -630,7 +635,7 @@ describe('DashaPage (P-UI-07)', () => {
               analysisAsOf: '2021-01-01T00:00:00Z',
               temporalRelation: 'CURRENT'
             },
-            natalBaseline: {},
+            natalBaseline: emptyNatalBaseline(),
             career: {
               qualificationBasis: 'UNAVAILABLE',
               expressions: [],
@@ -740,7 +745,7 @@ describe('DashaPage (P-UI-07)', () => {
             analysisAsOf: '2021-01-01T00:00:00Z',
             temporalRelation: 'CURRENT'
           },
-          natalBaseline: {},
+          natalBaseline: emptyNatalBaseline(),
           career: {
             qualificationBasis: 'CANONICAL_STATUS',
             expressions: [],
@@ -833,7 +838,7 @@ describe('DashaPage (P-UI-07)', () => {
             analysisAsOf: '2021-01-01T00:00:00Z',
             temporalRelation: 'CURRENT'
           },
-          natalBaseline: {},
+          natalBaseline: emptyNatalBaseline(),
           career: {
             qualificationBasis: 'CANONICAL_STATUS',
             expressions: [],
@@ -981,7 +986,7 @@ it.each(['CAREER', 'WEALTH'] as const)('keeps baseline transit domains separate 
 
 // Reuse the canonical-shaped product fixture; optional natal baselines are absent
 // rather than fabricated domain conclusions.
-function qaSynthesis(): ProductSelectedPeriodSynthesis {
+function qaSynthesis(overrides: Partial<ProductSelectedPeriodSynthesis> = {}): ProductSelectedPeriodSynthesis {
   return {
     synthesisVersion: 'PBA-06-v1', qualificationStatus: 'CANONICAL',
     period: {
@@ -990,7 +995,7 @@ function qaSynthesis(): ProductSelectedPeriodSynthesis {
       interval: { start: '2020-01-01T00:00:00.000Z', end: '2022-01-01T00:00:00.000Z' },
       analysisAsOf: '2021-06-15T00:00:00.000Z', temporalRelation: 'CURRENT'
     },
-    natalBaseline: {},
+    natalBaseline: emptyNatalBaseline(),
     career: { qualificationBasis: 'CANONICAL_STATUS', expressions: [], diagnostics: [] },
     wealth: { dimensions: {
       ACCUMULATION: emptyWealthDimension('ACCUMULATION'),
@@ -1000,7 +1005,8 @@ function qaSynthesis(): ProductSelectedPeriodSynthesis {
     }, diagnostics: [] },
     evidence: [], missingInputs: [],
     provenance: { career: { status: 'PRESENT', version: 'v1', qualificationBasis: 'CANONICAL_STATUS' }, wealth: { status: 'PRESENT', version: 'v1' } },
-    aiExplanationStatus: 'NOT_REQUESTED'
+    aiExplanationStatus: 'NOT_REQUESTED',
+    ...overrides
   };
 }
 
@@ -1030,8 +1036,8 @@ function deferred<T>() {
 describe('UI-05E page integration contracts', () => {
   const ready = (analysis = qaAnalysis(), sourceAnalysisId = 'qa-source') => ({ status: 'READY' as const, analysis, sourceAnalysisId });
   const submit = () => {
-    fireEvent.change(screen.getByLabelText(/Mahadasha \\(Major Period\\)/i), { target: { value: 'md_jupiter' } });
-    fireEvent.change(screen.getByLabelText(/Antardasha \\(Sub-period\\)/i), { target: { value: 'ad_saturn' } });
+    fireEvent.change(screen.getByLabelText(/Mahadasha \(Major Period\)/i), { target: { value: 'md_jupiter' } });
+    fireEvent.change(screen.getByLabelText(/Antardasha \(Sub-period\)/i), { target: { value: 'ad_saturn' } });
     fireEvent.click(screen.getByRole('button', { name: /Analyze Selected Period/i }));
   };
   const baseline = () => {
@@ -1056,7 +1062,8 @@ describe('UI-05E page integration contracts', () => {
       career: section === 'career' ? { ...base.career, activation: { ...base.career.activation, transit: unavailable } } : base.career,
       wealth: section === 'wealth' ? { ...base.wealth, activation: { ...base.wealth.activation, transit: unavailable } } : base.wealth
     };
-    render(<DashaPage productAnalysisState={ready(analysis)} dashaTimingViewModel={section === 'timeline' ? undefined : makeTimelineFixture()} onSelectPeriod={vi.fn()} />);
+    const onSelectPeriod = vi.fn().mockResolvedValue(undefined);
+    render(<DashaPage productAnalysisState={ready(analysis)} dashaTimingViewModel={section === 'timeline' ? undefined : makeTimelineFixture()} onSelectPeriod={onSelectPeriod} />);
     const hierarchy = within(screen.getByTestId('current-dasha-hierarchy'));
     const timeline = within(screen.getByRole('region', { name: 'Dasha timeline' }));
     const career = within(screen.getByRole('region', { name: 'Career' }));
@@ -1085,13 +1092,22 @@ describe('UI-05E page integration contracts', () => {
         break;
     }
     if (section !== 'hierarchy') expect(hierarchy.getByTestId('dasha-level-MD')).toBeInTheDocument();
-    if (section !== 'timeline') expect(timeline.getByRole('button', { name: 'Mahadasha — Jupiter' })).toBeEnabled();
+    if (section !== 'timeline') {
+      const period = timeline.getByRole('button', { name: 'Mahadasha — Jupiter' });
+      expect(period).toBeEnabled();
+      fireEvent.click(period);
+      expect(timeline.getByRole('region', { name: 'Timeline period details' })).toBeInTheDocument();
+      expect(onSelectPeriod).not.toHaveBeenCalled();
+    }
     if (section !== 'selection') {
       const md = screen.getByLabelText(/Mahadasha \(Major Period\)/i);
       expect(md).toBeEnabled();
       fireEvent.change(md, { target: { value: 'md_jupiter' } });
       fireEvent.change(screen.getByLabelText(/Antardasha \(Sub-period\)/i), { target: { value: 'ad_saturn' } });
-      expect(screen.getByRole('button', { name: /Analyze Selected Period/i })).toBeEnabled();
+      const button = screen.getByRole('button', { name: /Analyze Selected Period/i });
+      expect(button).toBeEnabled();
+      fireEvent.click(button);
+      expect(onSelectPeriod).toHaveBeenCalledWith('md_jupiter', 'ad_saturn');
     }
     if (section !== 'career') expect(career.getByText(base.career.activation.transit.statement!)).toBeInTheDocument();
     if (section !== 'wealth') expect(wealth.getByText(base.wealth.activation.transit.statement!)).toBeInTheDocument();
@@ -1129,11 +1145,19 @@ describe('UI-05E page integration contracts', () => {
     expect(screen.queryByText(/Selected Period Analysis/i)).toBeNull();
     rerender(<DashaPage {...props} productAnalysisState={ready(analysisB, 'source-b')} selectionState={{ status: 'IDLE' }} />);
     expect(screen.getByLabelText(/Mahadasha \(Major Period\)/i)).toHaveValue('');
+    expect(screen.getByLabelText(/Antardasha \(Sub-period\)/i)).toHaveValue('');
+    expect(screen.getByRole('button', { name: /Analyze Selected Period/i })).toBeDisabled();
+    expect(screen.queryByText(/Selected Period Analysis/i)).toBeNull();
     await act(async () => { pending.resolve(undefined); await pending.promise; });
+    expect(screen.queryByText(/Selected Period Analysis/i)).toBeNull();
     // Deliberately deliver the old synthesis under the current source to exercise
     // the page gate independently of the controller publication guard.
     rerender(<DashaPage {...props} productAnalysisState={ready({ ...analysisB, selectedPeriod: analysisA.selectedPeriod }, 'source-b')} selectionState={{ status: 'READY' }} />);
     expect(screen.queryByText(/Selected Period Analysis/i)).toBeNull();
+    expect(screen.getByLabelText(/Mahadasha \(Major Period\)/i)).toHaveValue('');
+    expect(screen.getByLabelText(/Antardasha \(Sub-period\)/i)).toHaveValue('');
+    expect(screen.getByRole('button', { name: /Analyze Selected Period/i })).toBeDisabled();
+    expect(onSelectPeriod).toHaveBeenCalledTimes(1);
     baseline();
     rerender(<DashaPage {...props} productAnalysisState={ready(analysisB, 'source-b')} selectionState={{ status: 'ERROR', error: 'Request failed' }} />);
     expect(screen.getByText('Request failed')).toBeInTheDocument();
@@ -1141,39 +1165,46 @@ describe('UI-05E page integration contracts', () => {
     baseline();
   });
   it.each(['en', 'hi'] as const)('E5-014–015 localized page sections %s', async language => {
-    const previous = i18n.resolvedLanguage;
-    try {
-      await i18n.changeLanguage(language);
-      render(<DashaPage productAnalysisState={ready()} dashaTimingViewModel={makeTimelineFixture()} onSelectPeriod={vi.fn()} />);
-      expect(screen.getByTestId('current-dasha-hierarchy')).toBeInTheDocument();
-      expect(screen.getByRole('region', { name: i18n.t('dasha:timeline.title') })).toBeInTheDocument();
-      expect(screen.getByRole('region', { name: i18n.t('enums:analysisDomain.CAREER') })).toBeInTheDocument();
-      expect(screen.getByRole('region', { name: i18n.t('enums:analysisDomain.WEALTH') })).toBeInTheDocument();
-      expect(screen.getByLabelText(i18n.t('dasha:selection.mahadashaLabel'))).toBeInTheDocument();
-    } finally { await i18n.changeLanguage(previous || 'en'); }
+    const instance = await isolatedDashaI18n(language);
+    const t = instance.getFixedT(language, 'dasha');
+    const enums = instance.getFixedT(language, 'enums');
+    render(<I18nextProvider i18n={instance}><DashaPage productAnalysisState={ready()} dashaTimingViewModel={makeTimelineFixture()} onSelectPeriod={vi.fn()} /></I18nextProvider>);
+    expect(screen.getByTestId('current-dasha-hierarchy')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: t('timeline.title') })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: enums('analysisDomain.CAREER') })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: enums('analysisDomain.WEALTH') })).toBeInTheDocument();
+    expect(screen.getByLabelText(t('selection.mahadashaLabel'))).toBeInTheDocument();
   });
 });
 
-describe('UI-05E localized critical states (serial, file-isolated singleton)', () => {
+async function isolatedDashaI18n(language: 'en' | 'hi') {
+  const instance = createInstance();
+  await instance.init({
+    resources, lng: language, fallbackLng: false,
+    defaultNS: 'common', fallbackNS: 'common',
+    ns: Object.keys(resources.en), interpolation: { escapeValue: false }
+  });
+  return instance;
+}
+
+describe('UI-05E localized critical states (isolated provider)', () => {
   it.each(['en', 'hi'] as const)('renders critical copy in %s', async language => {
-    const previous = i18n.resolvedLanguage;
-    try {
-      await i18n.changeLanguage(language);
-      const analysis = { ...qaAnalysis(), dashPeriodOptions: { mahadashas: [], diagnostics: [] },
-        warnings: [{ domain: 'ALL' as const, severity: 'WARNING' as const, code: 'ANALYSIS_FAILED', message: 'Internal diagnostic' }]
-      };
-      const { container } = render(<DashaPage productAnalysisState={{ status: 'READY', analysis }}
-        dashaTimingProjectionState={{ status: 'ERROR' }} onRetryDashaTiming={vi.fn().mockResolvedValue(undefined)} onSelectPeriod={vi.fn()} />);
-      const timeline = within(screen.getByRole('region', { name: i18n.t('dasha:timeline.title') }));
-      expect(timeline.getByText(i18n.t('dasha:timeline.failed'))).toBeInTheDocument();
-      expect(timeline.getByText(i18n.t('dasha:timeline.missing'))).toBeInTheDocument();
-      expect(timeline.getByRole('button', { name: i18n.t('dasha:timeline.retry') })).toBeEnabled();
-      expect(screen.getByText(i18n.t('dasha:warnings.ANALYSIS_FAILED'))).toBeInTheDocument();
-      expect(screen.getByText(i18n.t('dasha:selection.empty'))).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: i18n.t('dasha:selection.analyzeSelectedPeriod') })).toBeDisabled();
-      const ordinaryCopy = container.cloneNode(true) as HTMLElement;
-      ordinaryCopy.querySelectorAll('details:not([open])').forEach(node => node.remove());
-      expect(ordinaryCopy.textContent).not.toMatch(/\b(?:AVAILABLE|UNAVAILABLE|CONDITIONAL|NO_MATERIAL_TRIGGER|ANALYSIS_FAILED)\b|\b(?:dasha|enums|common):[\w.]+/);
-    } finally { await i18n.changeLanguage(previous || 'en'); }
+    const instance = await isolatedDashaI18n(language);
+    const t = instance.getFixedT(language, 'dasha');
+    const analysis = { ...qaAnalysis(), dashPeriodOptions: { mahadashas: [], diagnostics: [] },
+      warnings: [{ domain: 'ALL' as const, severity: 'WARNING' as const, code: 'ANALYSIS_FAILED', message: 'Internal diagnostic' }]
+    };
+    const { container } = render(<I18nextProvider i18n={instance}><DashaPage productAnalysisState={{ status: 'READY', analysis }}
+      dashaTimingProjectionState={{ status: 'ERROR' }} onRetryDashaTiming={vi.fn().mockResolvedValue(undefined)} onSelectPeriod={vi.fn()} /></I18nextProvider>);
+    const timeline = within(screen.getByRole('region', { name: t('timeline.title') }));
+    expect(timeline.getByText(t('timeline.failed'))).toBeInTheDocument();
+    expect(timeline.getByText(t('timeline.missing'))).toBeInTheDocument();
+    expect(timeline.getByRole('button', { name: t('timeline.retry') })).toBeEnabled();
+    expect(screen.getByText(t('warnings.ANALYSIS_FAILED'))).toBeInTheDocument();
+    expect(screen.getByText(t('selection.empty'))).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: t('selection.analyzeSelectedPeriod') })).toBeDisabled();
+    const ordinaryCopy = container.cloneNode(true) as HTMLElement;
+    ordinaryCopy.querySelectorAll('details:not([open])').forEach(node => node.remove());
+    expect(ordinaryCopy.textContent).not.toMatch(/\b(?:AVAILABLE|UNAVAILABLE|CONDITIONAL|NO_MATERIAL_TRIGGER|ANALYSIS_FAILED)\b|\b(?:dasha|enums|common):[\w.]+/);
   });
 });
