@@ -87,6 +87,26 @@ function makeCanonicalDashaAnalysis(
   };
 }
 
+/** Explicit synthetic C9 occurrence ownership for adapter-consumer fixtures. */
+function withDashaOccurrences(
+  canonical: CareerDashaCanonicalAnalysis,
+  rows: readonly { level: 'MD' | 'AD' | 'PD'; id: string; direction?: CareerDashaCanonicalEvidence['direction']; effect?: CareerDashaCanonicalEvidence['effect'] }[]
+): CareerDashaCanonicalAnalysis {
+  return {
+    ...canonical,
+    evidence: rows.map(({ level, id, direction, effect }): CareerDashaCanonicalEvidence => {
+      const period = level === 'MD' ? canonical.md : level === 'AD' ? canonical.ad : canonical.pd;
+      return {
+        id, identityKey: id, level, periodIdentityScope: 'UNSCOPED',
+        planet: period.planet, role: period.role, effect: effect ?? period.effect,
+        direction: direction ?? period.direction, strength: period.strength,
+        statement: period.statement, sourceIds: [],
+        provenance: { source: 'C9_DASHA', activationLevel: level, natalRootIds: [] }
+      };
+    })
+  };
+}
+
 describe('AI Context Factory', () => {
   const horoscope = calculateHoroscope(
     CANONICAL_BIRTH_DETAILS,
@@ -744,7 +764,11 @@ describe('AI Context Factory', () => {
       conclusion: createDomainConclusion({ statement: 'Test', confidence: 'HIGH' }),
       conclusionData: {
         internalArtifacts: {
-          canonicalDashaAnalysis: makeCanonicalDashaAnalysis(Planet.JUPITER, Planet.VENUS, Planet.MARS)
+          canonicalDashaAnalysis: withDashaOccurrences(makeCanonicalDashaAnalysis(Planet.JUPITER, Planet.VENUS, Planet.MARS), [
+            { level: 'MD', id: 'CAREER_DASHA:MD_JUPITER' },
+            { level: 'AD', id: 'CAREER_DASHA:AD_VENUS' },
+            { level: 'PD', id: 'CAREER_DASHA:PD_MARS' }
+          ])
         } as CareerInternalArtifacts
       },
       evidence: [
@@ -752,6 +776,8 @@ describe('AI Context Factory', () => {
         {
           ...createDomainEvidence({
             id: 'CAREER_DASHA:MD_JUPITER',
+            identityKey: 'CAREER_DASHA:MD_JUPITER',
+            domain: 'CAREER',
             ruleId: 'CAREER_DASHA_TIMING_001',
             sourceType: 'DASHA',
             role: 'TIMING',
@@ -761,12 +787,14 @@ describe('AI Context Factory', () => {
           }),
           source: 'DASHA',
           phase: 'DASHA_ACTIVATION',
-          timing: { level: 'MD', planet: Planet.JUPITER }
+          timing: { period: 'MD', level: 'MD', planet: Planet.JUPITER }
         } as any,
         // AD canonical evidence
         {
           ...createDomainEvidence({
             id: 'CAREER_DASHA:AD_VENUS',
+            identityKey: 'CAREER_DASHA:AD_VENUS',
+            domain: 'CAREER',
             ruleId: 'CAREER_DASHA_TIMING_001',
             sourceType: 'DASHA',
             role: 'TIMING',
@@ -776,12 +804,14 @@ describe('AI Context Factory', () => {
           }),
           source: 'DASHA',
           phase: 'DASHA_ACTIVATION',
-          timing: { level: 'AD', planet: Planet.VENUS }
+          timing: { period: 'AD', level: 'AD', planet: Planet.VENUS }
         } as any,
         // PD canonical evidence
         {
           ...createDomainEvidence({
             id: 'CAREER_DASHA:PD_MARS',
+            identityKey: 'CAREER_DASHA:PD_MARS',
+            domain: 'CAREER',
             ruleId: 'CAREER_DASHA_TIMING_001',
             sourceType: 'DASHA',
             role: 'TIMING',
@@ -791,7 +821,7 @@ describe('AI Context Factory', () => {
           }),
           source: 'DASHA',
           phase: 'DASHA_ACTIVATION',
-          timing: { level: 'PD', planet: Planet.MARS }
+          timing: { period: 'PD', level: 'PD', planet: Planet.MARS }
         } as any
       ],
       timingActivations: [
@@ -842,7 +872,11 @@ describe('AI Context Factory', () => {
       conclusion: createDomainConclusion({ statement: 'Test', confidence: 'HIGH' }),
       conclusionData: {
         internalArtifacts: {
-          canonicalDashaAnalysis: makeCanonicalDashaAnalysis(Planet.JUPITER, Planet.VENUS, Planet.MARS)
+          canonicalDashaAnalysis: withDashaOccurrences(makeCanonicalDashaAnalysis(Planet.JUPITER, Planet.VENUS, Planet.MARS), [
+            { level: 'MD', id: 'CAREER_DASHA:MD_JUPITER' },
+            { level: 'AD', id: 'CAREER_DASHA:AD_VENUS' },
+            { level: 'PD', id: 'CAREER_DASHA:PD_MARS' }
+          ])
         } as CareerInternalArtifacts
       },
       evidence: [
@@ -850,6 +884,8 @@ describe('AI Context Factory', () => {
         {
           ...createDomainEvidence({
             id: 'CAREER_DASHA:MD_JUPITER',
+            identityKey: 'CAREER_DASHA:MD_JUPITER',
+            domain: 'CAREER',
             ruleId: 'CAREER_DASHA_TIMING_001',
             sourceType: 'DASHA',
             role: 'TIMING',
@@ -859,12 +895,14 @@ describe('AI Context Factory', () => {
           }),
           source: 'DASHA',
           phase: 'DASHA_ACTIVATION',
-          timing: { level: 'MD', planet: Planet.JUPITER }
+          timing: { period: 'MD', level: 'MD', planet: Planet.JUPITER }
         } as any,
         // AD canonical evidence
         {
           ...createDomainEvidence({
             id: 'CAREER_DASHA:AD_VENUS',
+            identityKey: 'CAREER_DASHA:AD_VENUS',
+            domain: 'CAREER',
             ruleId: 'CAREER_DASHA_TIMING_001',
             sourceType: 'DASHA',
             role: 'TIMING',
@@ -874,7 +912,7 @@ describe('AI Context Factory', () => {
           }),
           source: 'DASHA',
           phase: 'DASHA_ACTIVATION',
-          timing: { level: 'AD', planet: Planet.VENUS }
+          timing: { period: 'AD', level: 'AD', planet: Planet.VENUS }
         } as any
         // PD canonical evidence is intentionally missing to create DEGRADED traceability
       ],
@@ -967,6 +1005,8 @@ describe('AI Context Factory', () => {
         {
           ...createDomainEvidence({
             id: 'CAREER_DASHA:MD:JUPITER:SUPPORT',
+            identityKey: 'CAREER_DASHA:MD:JUPITER',
+            domain: 'CAREER',
             sourceType: 'DASHA',
             polarity: 'SUPPORTING',
             strength: 'STRONG',
@@ -974,7 +1014,7 @@ describe('AI Context Factory', () => {
           }),
           source: 'DASHA',
           phase: 'DASHA_ACTIVATION',
-          timing: { level: 'MD', planet: Planet.JUPITER }
+          timing: { period: 'MD', level: 'MD', planet: Planet.JUPITER }
         } as any
       ],
       conclusionData: {
@@ -1087,7 +1127,10 @@ describe('AI Context Factory', () => {
   });
 
   it('preserves MD/AD/PD evidence across a mixed-availability career hierarchy', () => {
-    const baseDasha = makeCanonicalDashaAnalysis(Planet.JUPITER, Planet.VENUS, Planet.MARS);
+    const baseDasha = withDashaOccurrences(makeCanonicalDashaAnalysis(Planet.JUPITER, Planet.VENUS, Planet.MARS), [
+      { level: 'MD', id: 'CAREER_DASHA:MD_JUPITER_MIXED' },
+      { level: 'PD', id: 'CAREER_DASHA:PD_MARS_MIXED', direction: 'CHALLENGE', effect: 'CHALLENGES' }
+    ]);
     const careerWithPartialAvailability = createDomainInterpretation({
       domain: 'CAREER',
       natalPromise: createNatalPromise({ strength: 'STRONG', supportingEvidenceIds: [], challengingEvidenceIds: [] }),
@@ -1108,6 +1151,8 @@ describe('AI Context Factory', () => {
         {
           ...createDomainEvidence({
             id: 'CAREER_DASHA:MD_JUPITER_MIXED',
+            identityKey: 'CAREER_DASHA:MD_JUPITER_MIXED',
+            domain: 'CAREER',
             ruleId: 'CAREER_DASHA_TIMING_001',
             sourceType: 'DASHA',
             role: 'TIMING',
@@ -1117,11 +1162,13 @@ describe('AI Context Factory', () => {
           }),
           source: 'DASHA',
           phase: 'DASHA_ACTIVATION',
-          timing: { level: 'MD', planet: Planet.JUPITER }
+          timing: { period: 'MD', level: 'MD', planet: Planet.JUPITER }
         } as any,
         {
           ...createDomainEvidence({
             id: 'CAREER_DASHA:PD_MARS_MIXED',
+            identityKey: 'CAREER_DASHA:PD_MARS_MIXED',
+            domain: 'CAREER',
             ruleId: 'CAREER_DASHA_TIMING_001',
             sourceType: 'DASHA',
             role: 'TIMING',
@@ -1131,7 +1178,7 @@ describe('AI Context Factory', () => {
           }),
           source: 'DASHA',
           phase: 'DASHA_ACTIVATION',
-          timing: { level: 'PD', planet: Planet.MARS }
+          timing: { period: 'PD', level: 'PD', planet: Planet.MARS }
         } as any
       ]
     });
@@ -2504,6 +2551,8 @@ describe('AI Context Factory', () => {
           {
             ...createDomainEvidence({
               id: 'CAREER_DASHA:MD:JUPITER:SUPPORT',
+              identityKey: 'CAREER_DASHA:MD:JUPITER:SUPPORT',
+              domain: 'CAREER',
               sourceType: 'DASHA',
               polarity: 'SUPPORTING',
               strength: 'STRONG',
@@ -2512,13 +2561,15 @@ describe('AI Context Factory', () => {
             source: 'DASHA',
             phase: 'DASHA_ACTIVATION',
             timing: {
-              level: 'MD',
+              period: 'MD', level: 'MD',
               planet: Planet.JUPITER
             }
           } as any,
           {
             ...createDomainEvidence({
               id: 'CAREER_DASHA:AD:SATURN:SUPPORT',
+              identityKey: 'CAREER_DASHA:AD:SATURN:SUPPORT',
+              domain: 'CAREER',
               sourceType: 'DASHA',
               polarity: 'SUPPORTING',
               strength: 'STRONG',
@@ -2527,13 +2578,15 @@ describe('AI Context Factory', () => {
             source: 'DASHA',
             phase: 'DASHA_ACTIVATION',
             timing: {
-              level: 'AD',
+              period: 'AD', level: 'AD',
               planet: Planet.SATURN
             }
           } as any,
           {
             ...createDomainEvidence({
               id: 'CAREER_DASHA:PD:MARS:SUPPORT',
+              identityKey: 'CAREER_DASHA:PD:MARS:SUPPORT',
+              domain: 'CAREER',
               sourceType: 'DASHA',
               polarity: 'SUPPORTING',
               strength: 'STRONG',
@@ -2542,7 +2595,7 @@ describe('AI Context Factory', () => {
             source: 'DASHA',
             phase: 'DASHA_ACTIVATION',
             timing: {
-              level: 'PD',
+              period: 'PD', level: 'PD',
               planet: Planet.MARS
             }
           } as any,
@@ -2557,14 +2610,18 @@ describe('AI Context Factory', () => {
             source: 'DASHA',
             phase: 'DASHA_ACTIVATION',
             timing: {
-              level: 'MD',
+              period: 'MD', level: 'MD',
               planet: Planet.VENUS
             }
           } as any
         ],
         conclusionData: {
           internalArtifacts: {
-            canonicalDashaAnalysis: makeCanonicalDashaAnalysis(Planet.JUPITER, Planet.SATURN, Planet.MARS)
+            canonicalDashaAnalysis: withDashaOccurrences(makeCanonicalDashaAnalysis(Planet.JUPITER, Planet.SATURN, Planet.MARS), [
+              { level: 'MD', id: 'CAREER_DASHA:MD:JUPITER:SUPPORT' },
+              { level: 'AD', id: 'CAREER_DASHA:AD:SATURN:SUPPORT' },
+              { level: 'PD', id: 'CAREER_DASHA:PD:MARS:SUPPORT' }
+            ])
           } as CareerInternalArtifacts,
           careerDashaSynthesis: {
             md: {
