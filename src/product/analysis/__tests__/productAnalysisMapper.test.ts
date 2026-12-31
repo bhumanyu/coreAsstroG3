@@ -23,7 +23,11 @@ import {
   reconcileCareerHierarchyEvidence
 } from '../productAnalysisMapper';
 import { createAnalysisContext } from '../../../core/analysis/analysisContextFactory';
-import { listSelectableMdAdPeriods } from '../../../core/analysis/selectedMdAdPeriod';
+import { listSelectableMdAdPeriods, encodePratyantardashaId } from '../../../core/analysis/selectedMdAdPeriod';
+import { projectCareerDashaProduct } from '../../../domain/interpretation/domainTimingAdapter';
+import { makeC9MapperFixtureRecord, mapC9FixtureEvidence } from '../../../test/fixtures/careerDashaMapperFixture';
+import { ProductAnalysisService } from '../productAnalysisService';
+import { runLifeAnalysisProduct } from '../../life-analysis/lifeAnalysisProductService';
 
 describe('E-04D canonical career period unavailable projection', () => {
   const projectTiming = (timing: unknown) =>
@@ -69,9 +73,13 @@ describe('E-04D canonical career period unavailable projection', () => {
     expect(periods).toHaveLength(1);
     expect(periods[0]).toMatchObject({
       periodId: baseTiming.mahadasha.periodId,
-      role: 'NEUTRAL',
+      role: 'UNAVAILABLE',
+      assessment: baseTiming.mahadasha.assessment,
+      diagnostics: baseTiming.mahadasha.diagnostics,
       level: 'MD'
     });
+    expect(periods[0].canonicalRole).toBeUndefined();
+    expect(periods[0].role).not.toBe('NEUTRAL');
   });
 
   it('maps missing assessment to an unavailable assessment state', () => {
@@ -140,6 +148,82 @@ import type { CareerOrchestrationPorts } from '../../../domain/career/orchestrat
 import type { CareerPattern } from '../../../domain/career/careerPattern/careerPatternTypes';
 
 describe('Canonical ProductAnalysis Mapper & Selectors (P-UI-02)', () => {
+  it('E-04D isolates invalid PD requests at the final ProductAnalysis boundary', async () => {
+    const service = new ProductAnalysisService({ calculateHoroscope, runPipeline: runLifeAnalysisProduct });
+    const run = await service.analyzeRun(CANONICAL_BIRTH_DETAILS, {
+      asOf: new Date('2024-01-01T00:00:00Z'), includeAiExplanation: false
+    });
+    const report = run.snapshot.pipelineState?.temporalState?.dashaInterpretation;
+    const md = report?.mahadashas.find((node, index) => index > 0 && node.periodId &&
+      node.antardashas.filter(ad => ad.periodId && ad.pratyantardashas.length).length > 1);
+    const ad = md?.antardashas[0];
+    const foreign = md?.antardashas[1]?.pratyantardashas[0];
+    const own = ad?.pratyantardashas[0];
+    if (!md?.periodId || !ad?.periodId || !foreign?.periodId || !own) throw new Error('Expected real MD/AD/PD timeline');
+    const wealthBaseline = await service.selectPeriodForRun(run.snapshot, md.periodId, ad.periodId, false);
+    expect(wealthBaseline.selectedPeriod?.status).toBe('OK');
+    if (wealthBaseline.selectedPeriod?.status !== 'OK') throw new Error('Expected valid MD/AD selection');
+    const wrongParentAlias = encodePratyantardashaId(own.planet, own.start, own.end, foreign.parentPeriodId!);
+    for (const rejectedId of [foreign.periodId, wrongParentAlias]) {
+      const result = await service.selectPeriodForRun(run.snapshot, md.periodId, ad.periodId, false, rejectedId);
+      expect(result.career).toEqual(run.analysis.career);
+      expect(result.wealth).toEqual(run.analysis.wealth);
+      expect(result.dasha.current).toEqual(run.analysis.dasha.current);
+      expect(result.selectedPeriod?.status).toBe('OK');
+      if (result.selectedPeriod?.status !== 'OK') throw new Error('Expected independently available Wealth');
+      const selected = result.selectedPeriod.synthesis;
+      expect(selected.career.canonicalDashaDiagnostic).toBe('INVALID_SELECTED_CAREER_PD');
+      expect(selected.career.canonicalDashaProjection).toBeUndefined();
+      expect(selected.career.expressions).toEqual([]);
+      expect(selected.career.qualificationBasis).toBe('UNAVAILABLE');
+      expect(selected.provenance.career.status).toBe('MISSING');
+      expect(selected.qualificationStatus).toBe('UNAVAILABLE');
+      expect(selected.provenance.wealth.status).toBe('PRESENT');
+      expect(selected.wealth).toEqual(wealthBaseline.selectedPeriod.synthesis.wealth);
+      expect(selected.period.rejectedPratyantardashaId).toBe(rejectedId);
+      expect(selected.period.periodIdentity?.pratyantardasha).toBeUndefined();
+      expect(selected.natalBaseline.career?.unchanged).toBe(true);
+    }
+
+    // Legacy-only replay: two children have the same resolver identity.
+    // Strip producer IDs from a cloned report, not from the retained run.
+    const state = run.snapshot.pipelineState!;
+    const legacyReport = JSON.parse(JSON.stringify(report, (key, value) =>
+      key === 'periodId' || key === 'parentPeriodId' || key === 'periodIdDiagnostics' ? undefined : value
+    )) as NonNullable<typeof report>;
+    const mdIndex = report!.mahadashas.indexOf(md);
+    const legacyMd = legacyReport.mahadashas[mdIndex];
+    const legacyAd = legacyMd.antardashas[0];
+    const legacyPd = legacyAd.pratyantardashas[0];
+    const ambiguousAd = { ...legacyAd, pratyantardashas: [...legacyAd.pratyantardashas, { ...legacyPd }] };
+    const ambiguousMd = { ...legacyMd, antardashas: [ambiguousAd, ...legacyMd.antardashas.slice(1)] };
+    const ambiguousReport = { ...legacyReport, mahadashas: legacyReport.mahadashas.map((node, i) => i === mdIndex ? ambiguousMd : node) };
+    const replay = { ...run.snapshot, pipelineState: { ...state,
+      temporalState: { ...state.temporalState!, dashaInterpretation: ambiguousReport }
+    } };
+    const options = listSelectableMdAdPeriods(ambiguousReport);
+    const legacyMdOption = options.mahadashas.find(option => option.start === legacyMd.start && option.end === legacyMd.end)!;
+    const legacyAdOption = options.antardashas.find(option => option.mahadashaId === legacyMdOption.id &&
+      option.start === legacyAd.start && option.end === legacyAd.end)!;
+    const ambiguousId = encodePratyantardashaId(legacyPd.planet, legacyPd.start, legacyPd.end, legacyAdOption.id);
+    const broad = await service.selectPeriodForRun(replay, legacyMdOption.id, legacyAdOption.id, false);
+    const rejected = await service.selectPeriodForRun(replay, legacyMdOption.id, legacyAdOption.id, false, ambiguousId);
+    expect(broad.selectedPeriod?.status).toBe('OK');
+    expect(rejected.selectedPeriod?.status).toBe('OK');
+    if (broad.selectedPeriod?.status !== 'OK' || rejected.selectedPeriod?.status !== 'OK') throw new Error('Expected validated legacy MD/AD');
+    expect(rejected.career).toEqual(broad.career);
+    expect(rejected.wealth).toEqual(broad.wealth);
+    expect(rejected.dasha.current).toEqual(broad.dasha.current);
+    expect(rejected.selectedPeriod.synthesis.career.canonicalDashaDiagnostic).toBe('INVALID_SELECTED_CAREER_PD');
+    expect(rejected.selectedPeriod.synthesis.career.canonicalDashaProjection).toBeUndefined();
+    expect(rejected.selectedPeriod.synthesis.career.expressions).toEqual([]);
+    expect(rejected.selectedPeriod.synthesis.provenance.career.status).toBe('MISSING');
+    expect(rejected.selectedPeriod.synthesis.provenance.wealth.status).toBe('PRESENT');
+    expect(rejected.selectedPeriod.synthesis.wealth).toEqual(broad.selectedPeriod.synthesis.wealth);
+    expect(rejected.selectedPeriod.synthesis.period.rejectedPratyantardashaId).toBe(ambiguousId);
+    expect(rejected.selectedPeriod.synthesis.period.periodIdentity?.pratyantardasha).toBeUndefined();
+  });
+
   it('keeps Career Activation and Life Analysis effects equal to C9 for the same chart periods', () => {
     const asOf = '2026-11-14T00:00:00.000Z';
     const context = createAnalysisContext({
@@ -167,6 +251,28 @@ describe('Canonical ProductAnalysis Mapper & Selectors (P-UI-02)', () => {
       : normalizedTiming;
 
     expect(canonicalDasha).toBeDefined();
+    // Real producer output → E-04B projection → E-04D product periods.
+    // Ordinary C9 record IDs may equal occurrence IDs by mapper convention.
+    // A MIXED record exercises the non-identical namespace with actual emitted rows.
+    const source = canonicalDasha!;
+    const mixedPeriod = { ...source.md, effect: 'PARTIALLY_ACTIVATES' as const,
+      direction: 'MIXED' as const, semanticStatus: 'MIXED' as const };
+    const mixedRecord = makeC9MapperFixtureRecord(mixedPeriod);
+    const mixedCanonical = { ...source, md: mixedPeriod, evidence: [mixedRecord] };
+    const emitted = mapC9FixtureEvidence(mixedCanonical).evidence;
+    expect(emitted).toHaveLength(2);
+    expect(emitted.every(row => row.identityKey === mixedRecord.identityKey)).toBe(true);
+    expect(emitted.map(row => row.polarity).sort()).toEqual(['CHALLENGING', 'SUPPORTING']);
+    const projected = projectCareerDashaProduct({
+      scope: 'CURRENT', canonical: mixedCanonical, evidence: emitted, asOf
+    });
+    const productMd = mapCanonicalCareerPeriods(projected.timing).find(row => row.level === 'MD');
+    expect(productMd?.canonicalEvidenceIds).toEqual([mixedRecord.id]);
+    expect(productMd?.evidenceOccurrenceIds).toEqual(emitted.map(row => row.id).sort((a, b) => a.localeCompare(b)));
+    expect(productMd?.evidenceOccurrenceIds).not.toContain(mixedRecord.id);
+    const emptyLedger = projectCareerDashaProduct({ scope: 'CURRENT', canonical: mixedCanonical, evidence: [], asOf });
+    expect(mapCanonicalCareerPeriods(emptyLedger.timing)[0].canonicalEvidenceIds).toEqual([mixedRecord.id]);
+    expect(mapCanonicalCareerPeriods(emptyLedger.timing)[0].evidenceOccurrenceIds).toEqual([]);
     expect(canonicalFoundation).toBeDefined();
     expect(professionAnalysis).toBeDefined();
     expect(activeDasha).toBeDefined();
