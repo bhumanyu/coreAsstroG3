@@ -76,6 +76,7 @@ export interface AnalyzeOptions {
   readonly selectedPeriod?: {
     readonly mahadashaId: string;
     readonly antardashaId: string;
+    readonly pratyantardashaId?: string;
   };
   /**
    * Whether to trigger AI explanation for selected-period analysis (PBA-09).
@@ -101,6 +102,35 @@ export interface ProductAnalysisRunSnapshot {
 export interface ProductAnalysisRun {
   readonly analysis: ProductAnalysis;
   readonly snapshot: ProductAnalysisRunSnapshot;
+}
+
+function assembleSelectedPeriodInput(
+  selection: BuildProductSelectedPeriodSynthesisInput['selection'],
+  context: AnalysisContext,
+  temporalState: BuildProductSelectedPeriodSynthesisInput['temporalState'],
+  horoscope: Horoscope,
+  pipelineState: LifeAnalysisProductState
+): BuildProductSelectedPeriodSynthesisInput {
+  return {
+    selection,
+    context,
+    temporalState,
+    horoscope,
+    careerArtifacts: pipelineState.careerArtifacts,
+    careerEvidence: pipelineState.career && isCareerDomainInterpretation(pipelineState.career)
+      ? pipelineState.career.evidence
+      : undefined,
+    careerDashaEvidence: pipelineState.careerArtifacts?.careerDashaEvidence,
+    wealthEvidence: pipelineState.wealth && isWealthDomainInterpretation(pipelineState.wealth)
+      ? pipelineState.wealth.evidence
+      : undefined,
+    careerBaseline: pipelineState.career && isCareerDomainInterpretation(pipelineState.career)
+      ? pipelineState.career.conclusionData
+      : undefined,
+    wealthBaseline: pipelineState.wealth && isWealthDomainInterpretation(pipelineState.wealth)
+      ? pipelineState.wealth.conclusionData
+      : undefined
+  };
 }
 
 export class ProductAnalysisService {
@@ -287,26 +317,9 @@ export class ProductAnalysisService {
           });
         }
 
-        const selectedPeriodInput: BuildProductSelectedPeriodSynthesisInput = {
-          selection: options.selectedPeriod,
-          context,
-          temporalState: pipelineState.temporalState,
-          horoscope,
-          careerArtifacts: pipelineState.careerArtifacts,
-          careerEvidence: pipelineState.career && isCareerDomainInterpretation(pipelineState.career)
-            ? pipelineState.career.evidence
-            : undefined,
-          careerDashaEvidence: pipelineState.careerArtifacts?.careerDashaEvidence,
-          wealthEvidence: pipelineState.wealth && isWealthDomainInterpretation(pipelineState.wealth)
-            ? pipelineState.wealth.evidence
-            : undefined,
-          careerBaseline: pipelineState.career && isCareerDomainInterpretation(pipelineState.career)
-            ? pipelineState.career.conclusionData
-            : undefined,
-          wealthBaseline: pipelineState.wealth && isWealthDomainInterpretation(pipelineState.wealth)
-            ? pipelineState.wealth.conclusionData
-            : undefined
-        };
+        const selectedPeriodInput = assembleSelectedPeriodInput(
+          options.selectedPeriod, context, pipelineState.temporalState, horoscope, pipelineState
+        );
 
         let selectedPeriodResult;
         try {
@@ -470,7 +483,8 @@ export class ProductAnalysisService {
     snapshot: ProductAnalysisRunSnapshot,
     mahadashaId: string,
     antardashaId: string,
-    includeAiExplanation?: boolean
+    includeAiExplanation?: boolean,
+    pratyantardashaId?: string
   ): Promise<ProductAnalysis> {
     const { horoscope, birthDetails, context, pipelineState } = snapshot;
     const versionConfiguration = snapshot.versionConfiguration ?? context.versionConfiguration;
@@ -523,28 +537,8 @@ export class ProductAnalysisService {
       })
     });
 
-    const selection = { mahadashaId, antardashaId };
-
-    const selectedPeriodInput: BuildProductSelectedPeriodSynthesisInput = {
-      selection,
-      context,
-      temporalState,
-      horoscope,
-      careerArtifacts: pipelineState.careerArtifacts,
-      careerEvidence: pipelineState.career && isCareerDomainInterpretation(pipelineState.career)
-        ? pipelineState.career.evidence
-        : undefined,
-      careerDashaEvidence: pipelineState.careerArtifacts?.careerDashaEvidence,
-      wealthEvidence: pipelineState.wealth && isWealthDomainInterpretation(pipelineState.wealth)
-        ? pipelineState.wealth.evidence
-        : undefined,
-      careerBaseline: pipelineState.career && isCareerDomainInterpretation(pipelineState.career)
-        ? pipelineState.career.conclusionData
-        : undefined,
-      wealthBaseline: pipelineState.wealth && isWealthDomainInterpretation(pipelineState.wealth)
-        ? pipelineState.wealth.conclusionData
-        : undefined
-    };
+    const selection = { mahadashaId, antardashaId, ...(pratyantardashaId !== undefined ? { pratyantardashaId } : {}) };
+    const selectedPeriodInput = assembleSelectedPeriodInput(selection, context, temporalState, horoscope, pipelineState);
 
     let selectedPeriodResult;
     try {
@@ -673,7 +667,8 @@ export class ProductAnalysisService {
   async selectPeriod(
     mahadashaId: string,
     antardashaId: string,
-    includeAiExplanation?: boolean
+    includeAiExplanation?: boolean,
+    pratyantardashaId?: string
   ): Promise<ProductAnalysis> {
     if (!this._lastHoroscope) {
       throw new Error('Cannot select period: no horoscope available. Call analyze() first.');
@@ -694,7 +689,7 @@ export class ProductAnalysisService {
       horoscope: this._lastHoroscope,
       pipelineState: this._lastPipelineState
     });
-    return this.selectPeriodForRun(snapshot, mahadashaId, antardashaId, includeAiExplanation);
+    return this.selectPeriodForRun(snapshot, mahadashaId, antardashaId, includeAiExplanation, pratyantardashaId);
   }
 }
 
