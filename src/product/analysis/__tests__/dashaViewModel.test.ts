@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { selectDashaViewModel } from '../dashaViewModel';
+import { selectDashaViewModel, mapDomainTransit } from '../dashaViewModel';
 import { createProductAnalysis } from './testHelpers';
 import type { ProductAnalysis, ProductEvidence } from '../productAnalysisTypes';
 
@@ -200,5 +200,25 @@ describe('DashaViewModel pure projection selectors (P-UI-07)', () => {
     expect(vm.transit.career.statement).toBeUndefined();
     // Wealth transit remains unaffected
     expect(vm.transit.wealth.status).toBe(defaultAnalysis.wealth.activation.transit.status);
+  });
+});
+
+describe('transit projection preserves supplied semantics', () => {
+  it('retains partial/unknown and conditional/modifier with separate statements', () => {
+    const base = createProductAnalysis();
+    const career = { status: 'PARTIAL', effect: 'UNKNOWN', statement: 'Career context only.' } as const;
+    const wealth = { status: 'CONDITIONAL', effect: 'MODIFIER', statement: 'Wealth context only.' } as const;
+    const vm = selectDashaViewModel({ ...base,
+      career: { ...base.career, activation: { ...base.career.activation, transit: career } },
+      wealth: { ...base.wealth, activation: { ...base.wealth.activation, transit: wealth } }
+    });
+    expect(vm.transit).toEqual({ career, wealth });
+  });
+  it('maps missing transit to unavailable without inventing a statement', () => {
+    expect(mapDomainTransit(undefined)).toEqual({ status: 'UNAVAILABLE', effect: 'UNAVAILABLE', statement: undefined });
+  });
+  it('preserves open-string effects instead of requalifying them', () => {
+    const supplied = { status: 'AVAILABLE', effect: 'FUTURE_PRODUCT_EFFECT', statement: 'Supplied context.' } as const;
+    expect(mapDomainTransit(supplied)).toEqual(supplied);
   });
 });
