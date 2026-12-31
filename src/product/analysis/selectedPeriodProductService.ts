@@ -205,7 +205,7 @@ function validateSelectedCareerIdentity(
   if (!canonical) return 'CANONICAL_PERIOD_UNAVAILABLE';
   if (canonical.periodIdentityState === 'INVALID') return 'CANONICAL_PERIOD_IDENTITY_MISMATCH';
   const matches = (
-    period: typeof canonical.md | undefined,
+    period: Pick<typeof canonical.md, 'level' | 'planet' | 'start' | 'end' | 'periodId' | 'parentPeriodId'> | undefined,
     node: { planet: string; start: string; end: string; periodId?: string; parentPeriodId?: string },
     level: 'MD' | 'AD' | 'PD',
     identity: { periodId?: string; parentPeriodId?: string }
@@ -219,15 +219,21 @@ function validateSelectedCareerIdentity(
       (md.periodId !== undefined && ad.parentPeriodId !== md.periodId)) {
     return 'CANONICAL_PERIOD_IDENTITY_MISMATCH';
   }
+  const hierarchy = canonical.hierarchy;
+  if (hierarchy && (!matches(hierarchy.md, md, 'MD', periodIdentity.mahadasha) ||
+      !matches(hierarchy.ad, ad, 'AD', periodIdentity.antardasha))) {
+    return 'CANONICAL_PERIOD_IDENTITY_MISMATCH';
+  }
   if (pd) {
     if (!periodIdentity.pratyantardasha ||
+        (hierarchy && !matches(hierarchy.pd, pd, 'PD', periodIdentity.pratyantardasha)) ||
         !matches(canonical.pd, pd, 'PD', periodIdentity.pratyantardasha) ||
         (ad.periodId !== undefined && pd.parentPeriodId !== ad.periodId)) {
       return 'CANONICAL_PERIOD_IDENTITY_MISMATCH';
     }
-  } else if (canonical.pd?.planet !== undefined || canonical.pd?.periodId !== undefined ||
-             canonical.pd?.parentPeriodId !== undefined || canonical.pd?.start !== undefined ||
-             canonical.pd?.end !== undefined) {
+  } else if ([canonical.pd, hierarchy?.pd].some(period => period &&
+      (period.planet !== undefined || period.periodId !== undefined || period.parentPeriodId !== undefined ||
+       period.start !== undefined || period.end !== undefined))) {
     return 'CANONICAL_PERIOD_IDENTITY_MISMATCH';
   }
   return undefined;
