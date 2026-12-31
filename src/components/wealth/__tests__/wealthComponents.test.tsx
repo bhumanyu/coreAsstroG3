@@ -307,7 +307,7 @@ describe('Wealth Section Components Suite (P-UI-05)', () => {
       render(<WealthTransitSection transit={transit} />);
 
       expect(screen.getByText('Planetary Transits (Gochara)')).toBeInTheDocument();
-      expect(screen.getByText('Trigger')).toBeInTheDocument();
+      expect(screen.getByText('Effect: Trigger')).toBeInTheDocument();
       expect(
         screen.getByText('Jupiter transiting 11th house activates substantial financial inflows.')
       ).toBeInTheDocument();
@@ -622,4 +622,22 @@ it('WB-T03 keeps supplied conditional Dasha periods and dates', () => {
   expect(screen.getByText(/Jan 1, 2025.*Jan 1, 2026/)).toBeInTheDocument();
   expect(screen.getByText('Supplied period context.')).toBeInTheDocument();
   expect(screen.queryByText('Active Window')).toBeNull();
+});
+
+describe('WB-T04 transit availability and effect', () => {
+  it.each(['AVAILABLE', 'PARTIAL', 'CONDITIONAL', 'UNAVAILABLE'] as const)('preserves %s with every effect', status => {
+    for (const effect of ['TRIGGER','MODIFIER','CHALLENGE','NO_MATERIAL_TRIGGER','UNKNOWN','INSUFFICIENT_DATA','UNAVAILABLE'] as const) {
+      const { unmount } = render(<WealthTransitSection transit={{ status, effect }} />);
+      expect(screen.getByText(/^Availability:/)).toBeInTheDocument();
+      if (status === 'UNAVAILABLE') expect(screen.queryByText(/^Effect:/)).toBeNull();
+      else expect(screen.getByText(/^Effect:/)).toBeInTheDocument();
+      expect(screen.queryByText(/Active planetary transits evaluated/)).toBeNull();
+      unmount();
+    }
+  });
+  it('qualifies a supplied unavailable statement', () => {
+    render(<WealthTransitSection transit={{ status: 'UNAVAILABLE', effect: 'TRIGGER', statement: 'Supplied context.' }} />);
+    expect(screen.getByRole('group', { name: 'Provided context' })).toHaveTextContent('Supplied context.');
+    expect(screen.queryByText(/^Effect:/)).toBeNull();
+  });
 });

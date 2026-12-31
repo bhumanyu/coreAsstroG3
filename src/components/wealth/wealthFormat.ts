@@ -315,3 +315,23 @@ export function wealthNarrativeText(value: string | null | undefined, language: 
 export function wealthNarrativeFallback(value: string | null | undefined): string {
   return value?.trim() ? 'presentation.narrativeUnavailable' : 'dimension.statementUnavailable';
 }
+
+/** Availability qualifies missing copy; it never upgrades the independent effect. */
+export function wealthTransitMissingKey(transit: { readonly status: string; readonly effect: string }): string {
+  switch (transit.status) {
+    case 'UNAVAILABLE': return 'ui.transit.unavailable';
+    case 'PARTIAL': return 'ui.transit.missing.partial';
+    case 'CONDITIONAL': return 'ui.transit.missing.conditional';
+    case 'AVAILABLE':
+      switch (transit.effect) {
+        case 'TRIGGER': return 'ui.transit.missing.trigger';
+        case 'MODIFIER': return 'ui.transit.missing.modifier';
+        case 'CHALLENGE': return 'ui.transit.missing.challenge';
+        case 'NO_MATERIAL_TRIGGER': return 'ui.transit.missing.noMaterial';
+        case 'INSUFFICIENT_DATA': return 'ui.transit.missing.insufficient';
+        case 'UNAVAILABLE': return 'ui.transit.missing.effectUnavailable';
+        default: return 'ui.transit.missing.unknown';
+      }
+    default: return 'ui.transit.missing.generic';
+  }
+}

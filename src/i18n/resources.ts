@@ -1871,7 +1871,12 @@ export const resources = {
         transit: {
           title: 'Planetary Transits (Gochara)',
           description: 'Dynamic temporal triggers and environmental financial pressures',
-          active: 'Active planetary transits evaluated against natal 2nd and 11th houses and Dhana lords.',
+          availabilityLabel: "Availability",
+          effectLabel: "Effect",
+          unknownStatus: "Undetermined",
+          providedContext: "Provided context",
+          boundary: "Transits provide timing context only; they do not establish natal promise or financial outcomes.",
+          missing: {"partial":"Transit timing information is partially available.","conditional":"Transit timing assessment is conditional.","trigger":"A transit trigger was identified; no explanation was supplied.","modifier":"A transit modifier was identified; no explanation was supplied.","challenge":"A challenging transit effect was identified; no explanation was supplied.","noMaterial":"No material transit trigger was identified.","insufficient":"Insufficient data to assess transit effect.","effectUnavailable":"Transit effect assessment is unavailable.","unknown":"Transit effect is undetermined.","generic":"Transit timing could not be assessed."},
           unavailable: 'Transit (Gochara) calculations are unavailable for this calculation.'
         }
       },
@@ -6048,7 +6053,12 @@ export const resources = {
         transit: {
           title: 'ग्रह गोचर',
           description: 'गतिशील समय संकेत और वित्तीय वातावरण का दबाव',
-          active: 'जन्म-कुंडली के दूसरे और ग्यारहवें भाव तथा धन स्वामियों के संदर्भ में सक्रिय ग्रह गोचर का मूल्यांकन किया गया।',
+          availabilityLabel: "उपलब्धता",
+          effectLabel: "प्रभाव",
+          unknownStatus: "अनिर्धारित",
+          providedContext: "प्रदान किया गया संदर्भ",
+          boundary: "गोचर केवल समय का संदर्भ देते हैं; वे जन्म-कुंडली के संकेत या वित्तीय परिणाम स्थापित नहीं करते।",
+          missing: {"partial":"गोचर समय की जानकारी आंशिक रूप से उपलब्ध है।","conditional":"गोचर समय का आकलन सशर्त है।","trigger":"गोचर का समय-संकेत मिला; स्पष्टीकरण नहीं दिया गया।","modifier":"गोचर का संशोधक प्रभाव मिला; स्पष्टीकरण नहीं दिया गया।","challenge":"चुनौतीपूर्ण गोचर प्रभाव मिला; स्पष्टीकरण नहीं दिया गया।","noMaterial":"कोई महत्वपूर्ण गोचर समय-संकेत नहीं मिला।","insufficient":"गोचर प्रभाव के आकलन के लिए अपर्याप्त जानकारी।","effectUnavailable":"गोचर प्रभाव का आकलन उपलब्ध नहीं है।","unknown":"गोचर प्रभाव अनिर्धारित है।","generic":"गोचर समय का आकलन नहीं हो सका।"},
           unavailable: 'इस गणना के लिए गोचर गणना उपलब्ध नहीं है।'
         }
       },
