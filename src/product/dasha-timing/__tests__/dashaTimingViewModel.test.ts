@@ -663,3 +663,46 @@ describe('Dasha & Timing Product View Model & Selectors', () => {
     expect(viewModel.interpretation?.mahadasha?.planet).toBe(Planet.JUPITER);
   });
 });
+
+describe('CW-01E-04E canonical assessment state boundaries', () => {
+  it('covers the seven-state precedence table without fabricating a canonical analysis', async () => {
+    const { coverageCases } = await import('./careerDashaProjectionFixture');
+    const { classifyCareerDashaProjectionState } = await import('../buildDashaTimingViewModel');
+    for (const [state, facts] of coverageCases()) {
+      expect(classifyCareerDashaProjectionState(facts)).toBe(state);
+    }
+  });
+
+  it('preserves real current and missing/invalid/unavailable producer outputs, including diagnostics', async () => {
+    const { makeCareerDashaProjectionFixture } = await import('./careerDashaProjectionFixture');
+    const { projectCareerDashaProduct, getCareerConclusionData } = await import('../../../domain/interpretation/domainTimingAdapter');
+    const { input, canonical, run } = await makeCareerDashaProjectionFixture();
+    const real = buildDashaTimingViewModel(input);
+    expect(real.canonicalCareerDasha).toBe(canonical);
+    expect(real.career).toBe(canonical.timing);
+    expect(real.careerDashaState?.diagnostics).toEqual(expect.arrayContaining([...(canonical.canonical.diagnosticCodes ?? [])]));
+    const missing = buildDashaTimingViewModel({ ...input, canonicalCareerDasha: undefined });
+    expect(missing.careerDashaState?.state).toBe('MISSING');
+    expect(missing.canonicalCareerDasha).toBeUndefined();
+    const temporalStates = [
+      ['UNAVAILABLE', { ...input.temporalState, dashaInterpretation: undefined }],
+      ['INVALID', { ...input.temporalState, asOf: '2025-06-01T00:00:00.000Z' }]
+    ] as const;
+    for (const [expected, temporalState] of temporalStates) {
+      const career = interpretCareerV2(run.snapshot.horoscope!, { context: run.snapshot.context, temporalState });
+      const conclusion = getCareerConclusionData(career);
+      const source = conclusion?.internalArtifacts?.canonicalDashaAnalysis;
+      if (!source) throw new Error('Expected producer unavailable/invalid result');
+      const projection = projectCareerDashaProduct({
+        scope: 'CURRENT', canonical: source, evidence: career.evidence,
+        finalSynthesis: conclusion?.canonicalCareerFinalSynthesis, asOf: temporalState.asOf
+      });
+      const vm = buildDashaTimingViewModel({ ...input, temporalState, canonicalCareerDasha: projection, careerTiming: career });
+      expect(vm.careerDashaState?.state).toBe(expected);
+      expect(vm.canonicalCareerDasha).toBe(projection);
+      expect(vm.career).toBe(projection.timing);
+      expect(vm.careerDashaState?.diagnostics).toEqual(expect.arrayContaining([...(source.diagnosticCodes ?? [])]));
+      expect(vm.careerHierarchy).toBeUndefined();
+    }
+  });
+});
