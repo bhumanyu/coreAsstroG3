@@ -34,6 +34,11 @@ import type {
   CareerDashaExpressionAnalysisStatus
 } from '../../domain/career/careerDasha/careerDashaActivationTypes';
 import type { ReasoningDirection } from '../../domain/reasoning/reasoningTypes';
+import type {
+  CareerDashaCanonicalAnalysis,
+  CareerDashaCanonicalPeriod
+} from '../../domain/career/careerDasha/careerDashaCanonicalTypes';
+import type { CareerFinalSynthesisResult } from '../../domain/career/careerFinalSynthesis/careerFinalSynthesisTypes';
 import type { DashaEvidenceTally } from '../analysis/productAnalysisTypes';
 import type { AiExplanationResult } from '../../ai/browser';
 import type { AnalysisTemporalState } from '../../core/analysis/AnalysisTemporalState';
@@ -127,6 +132,16 @@ export interface CareerPeriodTimingProduct {
   readonly planet?: Planet;
   readonly effect: TimingActivationEffect;
   readonly direction?: ReasoningDirection;
+  /** Canonical attributes, optional only for historical product snapshots. */
+  readonly strength?: CareerDashaCanonicalPeriod['strength'];
+  readonly role?: CareerDashaCanonicalPeriod['role'];
+  readonly semanticStatus?: CareerDashaCanonicalPeriod['semanticStatus'];
+  readonly assessment?: CareerDashaCanonicalPeriod['assessment'];
+  readonly expressionEvidenceCount?: CareerDashaCanonicalPeriod['expressionEvidenceCount'];
+  readonly evidenceBasis?: CareerDashaCanonicalPeriod['evidenceBasis'];
+  /** C9 output-record IDs, not DomainEvidence occurrence IDs or upstream source IDs. */
+  readonly canonicalEvidenceIds?: readonly string[];
+  /** Actual emitted DomainEvidence occurrence IDs, never generated substitutes. */
   readonly evidenceIds: readonly string[];
   readonly traceability?: TraceabilityStatus;
   readonly conditionAssessment?: CareerPlanetaryConditionAssessment;
@@ -142,14 +157,34 @@ export interface CareerPeriodTimingProduct {
 
 export interface CareerTimingProduct {
   readonly status?: TimingAvailabilityStatus;
+  /** Direct C9 aggregate direction; old snapshots without it are unassessed. */
+  readonly canonicalOverallDirection?: CareerDashaCanonicalAnalysis['overallDirection'];
+  readonly canonicalOverallEffect?: CareerDashaCanonicalAnalysis['overallEffect'];
+  readonly canonicalSemanticStatus?: CareerDashaCanonicalAnalysis['semanticStatus'];
+  readonly canonicalResolutionStatus?: CareerDashaCanonicalAnalysis['resolutionStatus'];
   readonly asOf?: string;
   readonly mahadasha?: CareerPeriodTimingProduct;
   readonly antardasha?: CareerPeriodTimingProduct;
   readonly pratyantardasha?: CareerPeriodTimingProduct;
+  /** Omitted optional PD: preserve the C9 status and diagnostics, not a fake node. */
+  readonly missingPratyantardasha?: Readonly<Pick<CareerDashaCanonicalPeriod,
+    'semanticStatus' | 'assessment' | 'diagnostics' | 'reason'>>;
   readonly currentActivation?: string;
   readonly currentPressure?: string;
   readonly transitEffect?: TransitTriggerEffect;
   readonly transitStatement?: string;
+}
+
+export type CareerDashaProductProjectionScope = 'CURRENT' | 'SELECTED';
+
+/** Internal projection carrier, not a new canonical model or serialized AI/snapshot contract. */
+export interface CareerDashaProductProjection {
+  /** Descriptive metadata only. Never used to select a period or calculate a verdict. */
+  readonly scope: CareerDashaProductProjectionScope;
+  readonly canonical: CareerDashaCanonicalAnalysis;
+  /** Separate C11 conclusion reference; never used to fill an unresolved C9 value. */
+  readonly finalSynthesis?: CareerFinalSynthesisResult;
+  readonly timing: CareerTimingProduct;
 }
 
 export interface WealthPeriodTimingProduct {
