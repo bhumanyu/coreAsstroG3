@@ -139,11 +139,13 @@ export const DashaTimingPage: React.FC<DashaTimingPageProps> = ({
       <CurrentDashaPanel current={viewModel.current} />
 
       {/* 3. Domain Timing Activations (Career & Wealth 4D Matrix) */}
-      {(viewModel.career || viewModel.wealth) && (
+      {(viewModel.career || viewModel.wealth || viewModel.careerDashaState) && (
         <DashaDomainActivation
           career={viewModel.career}
           wealth={viewModel.wealth}
           careerHierarchy={viewModel.careerHierarchy}
+          canonicalCareerDasha={viewModel.canonicalCareerDasha}
+          careerDashaState={viewModel.careerDashaState}
           wealthHierarchy={viewModel.wealthHierarchy}
           onOpenEvidence={handleOpenEvidence}
         />

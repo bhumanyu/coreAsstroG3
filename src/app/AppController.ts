@@ -43,7 +43,10 @@ export function createAppController(
     return projectionBuilder({
       temporalState,
       horoscope: snapshot.horoscope,
-      careerTiming: pipelineState.analysis?.careerDetail?.timing,
+      canonicalCareerDasha: pipelineState.analysis?.careerDetail?.canonicalDashaProjection,
+      careerTiming: pipelineState.analysis?.careerDetail?.canonicalDashaProjection
+        ? pipelineState.career ?? pipelineState.analysis?.careerDetail?.timing
+        : pipelineState.analysis?.careerDetail?.timing,
       wealthTiming: pipelineState.analysis?.wealthDetail?.timing,
       subPeriodComputer: { computeSookshmas, computePranas }
     });

@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { buildLifeAnalysisViewModel } from './lifeAnalysisMapper';
 import { buildDashaTimingViewModel } from '../dasha-timing/buildDashaTimingViewModel';
 import { buildAiContext } from '../../ai/context/aiContextFactory';
@@ -9,6 +9,8 @@ import { interpretWealthV2 } from '../../domain/wealth/WealthDomainInterpreterV2
 import { createAnalysisContext } from '../../core/analysis/analysisContextFactory';
 import { resolveAnalysisTemporalState } from '../../core/analysis/resolveAnalysisTemporalState';
 import { buildLifeAnalysis } from '../../domain/synthesis';
+import * as legacyCareer from './dashaCareerHierarchy';
+import { projectCareerDashaProduct } from '../../domain/interpretation/domainTimingAdapter';
 import { resolveLifeAnalysisEvidence } from './lifeAnalysisEvidence';
 
 describe('D07-C: Hierarchy Integration Pipeline Tests', () => {
@@ -69,16 +71,24 @@ describe('D07-C: Hierarchy Integration Pipeline Tests', () => {
     expect(viewModel.wealthDetail?.dashaHierarchy?.summary).toBeDefined();
   });
 
-  it('populates careerHierarchy and wealthHierarchy in buildDashaTimingViewModel', () => {
+  it('projects canonical Career and retains Wealth hierarchy in buildDashaTimingViewModel', () => {
+    const canonical = career.conclusionData?.internalArtifacts?.canonicalDashaAnalysis;
+    if (!canonical) throw new Error('Expected actual C9');
+    const projection = projectCareerDashaProduct({ scope: 'CURRENT', canonical, evidence: career.evidence, asOf });
+    const spy = vi.spyOn(legacyCareer, 'synthesizeCareerDashaHierarchy');
     const timingVm = buildDashaTimingViewModel({
       temporalState,
       horoscope,
-      careerTiming: career,
+      careerTiming: { ...career, timingActivations: career.timingActivations?.map(row => ({ ...row, effect: row.effect === 'CHALLENGES' ? 'ACTIVATES' as const : 'CHALLENGES' as const })) },
+      canonicalCareerDasha: projection,
       wealthTiming: wealth
     });
 
-    expect(timingVm.careerHierarchy).toBeDefined();
-    expect(timingVm.careerHierarchy?.overallEffect).toBeDefined();
+    expect(timingVm.careerHierarchy).toBeUndefined();
+    expect(timingVm.canonicalCareerDasha).toBe(projection);
+    expect(timingVm.career).toBe(projection.timing);
+    expect(spy).not.toHaveBeenCalled();
+    spy.mockRestore();
     expect(timingVm.wealthHierarchy).toBeDefined();
     expect(timingVm.wealthHierarchy?.dimensions).toHaveLength(4);
   });
