@@ -20,6 +20,8 @@ import type { DomainEvidence } from './DomainEvidence';
 import type { CareerDashaCanonicalAnalysis, CareerDashaCanonicalEvidence, CareerDashaCanonicalPeriod } from '../career/careerDasha/careerDashaCanonicalTypes';
 import { assessCareerDashaPeriod } from '../career/careerDasha/careerDashaPeriodAssessment';
 import type { CareerInternalArtifacts } from '../career/careerTypes';
+import { makeC9MapperFixtureRecord, mapC9FixtureEvidence } from '../../test/fixtures/careerDashaMapperFixture';
+import type { CareerTimingProduct } from '../../product/life-analysis/lifeAnalysisTypes';
 
 describe('domainTimingAdapter - Period Traceability (Finding 1)', () => {
   it('returns RESOLVED with matching canonical evidence IDs for MD period', () => {
@@ -1236,48 +1238,24 @@ describe('E-04B canonical product projection', () => {
     conditionAssessment: 'PARTIAL',
     diagnostics: ['C9_EFFECTS_BASED_ON_PARTIAL_CONDITION_ASSESSMENT']
   });
-  const makeEvidence = (period: CareerDashaCanonicalPeriod, id: string, direction: CareerDashaCanonicalEvidence['direction'] = 'SUPPORT'): CareerDashaCanonicalEvidence => ({
-    id,
-    identityKey: `semantic:${id}`,
-    periodIdentityScope: 'CANONICAL',
-    level: period.level,
-    periodId: period.periodId,
-    ...(period.parentPeriodId !== undefined ? { parentPeriodId: period.parentPeriodId } : {}),
-    planet: period.planet,
-    role: period.role,
-    effect: period.effect,
-    direction,
-    strength: period.strength,
-    statement: period.statement,
-    sourceIds: ['actual-upstream-occurrence'],
-    provenance: { source: 'C9_DASHA', activationLevel: period.level, ruleIds: ['approved-existing-rule'], natalRootIds: [] }
-  });
-  const makeOccurrence = (record: CareerDashaCanonicalEvidence, id = record.id, polarity: DomainEvidence['polarity'] = 'SUPPORTING'): DomainEvidence =>
-    createDomainEvidence({
-      id, identityKey: record.identityKey, domain: 'CAREER', sourceType: 'PLANET',
-      source: 'DASHA', phase: 'DASHA_ACTIVATION', role: 'TIMING',
-      polarity, strength: 'STRONG', statement: record.statement,
-      timing: { period: record.level, level: record.level, planet: record.planet }
-    });
   const md = makePeriod('MD');
   const ad = makePeriod('AD');
   const pd: CareerDashaCanonicalPeriod = {
     ...makePeriod('PD'), effect: 'PARTIALLY_ACTIVATES', direction: 'MIXED', semanticStatus: 'MIXED'
   };
-  const mdEvidence = makeEvidence(md, 'C9-md');
-  const pdEvidence = makeEvidence(pd, 'C9-pd', 'MIXED');
+  const mdEvidence = makeC9MapperFixtureRecord(md);
+  const pdEvidence = makeC9MapperFixtureRecord(pd);
   const canonical: CareerDashaCanonicalAnalysis = {
     md, ad, pd,
     evidence: [mdEvidence, pdEvidence],
-    overallEffect: null, semanticStatus: 'PARTIAL', overallDirection: 'UNAVAILABLE',
+    overallEffect: null, semanticStatus: 'UNAVAILABLE', overallDirection: 'UNAVAILABLE',
     overallStrength: 'UNDETERMINED', resolutionStatus: 'NOT_ASSESSED', dominantLevel: 'NONE',
     rootEvidenceIds: [], diagnosticCodes: ['unresolved-hierarchy'], statement: 'Unresolved hierarchy'
   };
-  const ledger = [
-    makeOccurrence(mdEvidence),
-    makeOccurrence(pdEvidence, 'C9-pd:SUPPORTING'),
-    makeOccurrence(pdEvidence, 'C9-pd:CHALLENGING', 'CHALLENGING')
-  ];
+  const ledger = mapC9FixtureEvidence(canonical).evidence;
+  const mdLedger = ledger.filter(row => row.timing?.level === 'MD');
+  const pdLedger = ledger.filter(row => row.timing?.level === 'PD');
+  const ids = (rows: readonly DomainEvidence[]) => rows.map(row => row.id).sort((a, b) => a.localeCompare(b));
 
   it('copies independent period dimensions, keeps null hierarchy and exact identities, and never uses scope or C11 to calculate', () => {
     const finalSynthesis = { dashaEffect: 'ACTIVATES' } as import('../career/careerFinalSynthesis/careerFinalSynthesisTypes').CareerFinalSynthesisResult;
@@ -1289,16 +1267,22 @@ describe('E-04B canonical product projection', () => {
     expect(current.finalSynthesis).toBe(finalSynthesis);
     expect(current.canonical.overallEffect).toBeNull();
     expect(selected.timing).toEqual(current.timing);
+    const { scope: currentScope, ...currentFields } = current;
+    const { scope: selectedScope, ...selectedFields } = selected;
+    expect(currentScope).toBe('CURRENT');
+    expect(selectedScope).toBe('SELECTED');
+    expect(selectedFields).toEqual(currentFields);
+    expect(selected.canonical).toBe(current.canonical);
     expect(current.timing.mahadasha).toMatchObject({
       period: md.level, periodId: md.periodId, planet: md.planet,
       start: md.start, end: md.end, effect: md.effect, direction: md.direction,
       strength: md.strength, role: md.role, semanticStatus: md.semanticStatus,
       assessment: md.assessment, expressionEvidenceCount: md.expressionEvidenceCount,
-      diagnostics: md.diagnostics, canonicalEvidenceIds: ['C9-md'], evidenceIds: ['C9-md']
+      diagnostics: md.diagnostics, canonicalEvidenceIds: [mdEvidence.id], evidenceIds: ids(mdLedger)
     });
     expect(current.timing.pratyantardasha).toMatchObject({
-      periodId: pdId, parentPeriodId: adId, canonicalEvidenceIds: ['C9-pd'],
-      evidenceIds: ['C9-pd:CHALLENGING', 'C9-pd:SUPPORTING'], traceability: 'RESOLVED'
+      periodId: pdId, parentPeriodId: adId, canonicalEvidenceIds: [pdEvidence.id],
+      evidenceIds: ids(pdLedger), traceability: 'RESOLVED'
     });
     expect(current.timing.antardasha?.evidenceIds).toEqual([]);
     expect(current.timing.antardasha?.traceability).toBe('DEGRADED');
@@ -1309,25 +1293,27 @@ describe('E-04B canonical product projection', () => {
   });
 
   it('does not attach same-planet other-period or unowned ledger evidence', () => {
-    const other = makeEvidence({ ...pd, periodId: otherPdId }, 'C9-other-pd');
-    const unowned = makeEvidence(pd, 'unowned');
+    const other = makeC9MapperFixtureRecord({ ...pd, periodId: otherPdId, start: '2026-06-01T00:00:00.000Z', end: '2026-08-01T00:00:00.000Z' });
+    const otherLedger = mapC9FixtureEvidence({ ...canonical, evidence: [other] }).evidence;
+    const unowned = makeC9MapperFixtureRecord({ ...ad, planet: Planet.VENUS });
+    const unownedLedger = mapC9FixtureEvidence({ ...canonical, evidence: [unowned] }).evidence;
     const projection = projectCareerDashaProduct({
       scope: 'CURRENT',
       canonical: { ...canonical, evidence: [...canonical.evidence, other] },
-      evidence: [...ledger, makeOccurrence(other), makeOccurrence(unowned)]
+      evidence: [...ledger, ...otherLedger, ...unownedLedger]
     });
-    expect(projection.timing.pratyantardasha?.evidenceIds).toEqual(['C9-pd:CHALLENGING', 'C9-pd:SUPPORTING']);
+    expect(projection.timing.pratyantardasha?.evidenceIds).toEqual(ids(pdLedger));
     expect(projection.timing.pratyantardasha?.traceability).toBe('DEGRADED');
   });
 
   it('quarantines duplicate and mismatched occurrences without altering the verdict', () => {
     const projection = projectCareerDashaProduct({
       scope: 'SELECTED', canonical,
-      evidence: [ledger[0], ledger[0], { ...ledger[1], timing: { period: 'AD', level: 'AD', planet: Planet.SATURN } }, ledger[2]]
+      evidence: [...mdLedger, ...mdLedger, { ...pdLedger[0], timing: { period: 'AD', level: 'AD', planet: Planet.SATURN } }, pdLedger[1]]
     });
     expect(projection.timing.mahadasha?.evidenceIds).toEqual([]);
     expect(projection.timing.mahadasha?.traceability).toBe('DEGRADED');
-    expect(projection.timing.pratyantardasha?.evidenceIds).toEqual(['C9-pd:CHALLENGING']);
+    expect(projection.timing.pratyantardasha?.evidenceIds).toEqual([]); // Incomplete MIXED pairs are quarantined atomically.
     expect(projection.timing.pratyantardasha?.effect).toBe(pd.effect);
     expect(projection.timing.pratyantardasha?.traceability).toBe('DEGRADED');
   });
@@ -1344,34 +1330,203 @@ describe('E-04B canonical product projection', () => {
     expect(view.timing.mahadasha?.traceability).toBe('DEGRADED');
     expect(view.timing.mahadasha?.diagnostics).toEqual(md.diagnostics);
     expect(view.timing.mahadasha?.assessment).toBe(md.assessment);
-    expect(view.timing.pratyantardasha?.evidenceIds).toEqual(['C9-pd:CHALLENGING', 'C9-pd:SUPPORTING']);
+    expect(view.timing.pratyantardasha?.evidenceIds).toEqual(ids(pdLedger));
 
     const invalidLedger = projectCareerDashaProduct({
       scope: 'CURRENT', canonical,
-      evidence: [{ ...ledger[0], id: 'unrelated-actual-occurrence' }, ...ledger.slice(1)]
+      evidence: [{ ...mdLedger[0], id: 'unrelated-actual-occurrence' }, ...pdLedger]
     });
     expect(invalidLedger.timing.mahadasha?.evidenceIds).toEqual([]);
-    expect(invalidLedger.timing.mahadasha?.canonicalEvidenceIds).toEqual(['C9-md']);
+    expect(invalidLedger.timing.mahadasha?.canonicalEvidenceIds).toEqual([mdEvidence.id]);
   });
 
-  it('preserves an absent PD and unavailable/undetermined values without synthesizing identities', () => {
-    const { periodId: _id, parentPeriodId: _parent, planet: _planet, start: _start, end: _end, ...missing } = pd;
-    const projection = projectCareerDashaProduct({
-      scope: 'CURRENT',
-      canonical: {
-        ...canonical, evidence: [mdEvidence],
-        pd: { ...missing, effect: 'INSUFFICIENT_DATA', direction: 'UNAVAILABLE', strength: 'UNDETERMINED', semanticStatus: 'UNAVAILABLE' }
-      },
-      evidence: ledger
+
+  it.each([
+    ['SUPPORT', 'ACTIVATES', ['SUPPORTING']],
+    ['CHALLENGE', 'CHALLENGES', ['CHALLENGING']],
+    ['NEUTRAL', 'DOES_NOT_ACTIVATE', ['NEUTRAL']],
+    ['MIXED', 'PARTIALLY_ACTIVATES', ['CHALLENGING', 'SUPPORTING']]
+  ] as const)('accepts precisely the real mapper output for %s', (direction, effect, polarities) => {
+    const period = { ...md, direction, effect };
+    const record = makeC9MapperFixtureRecord(period);
+    const analysis = { ...canonical, md: period, evidence: [record] };
+    const emitted = mapC9FixtureEvidence(analysis);
+    expect(emitted.contradictoryEvidence).toEqual([]);
+    expect(emitted.evidence.map(row => row.polarity).sort()).toEqual([...polarities].sort());
+    expect(emitted.evidence.every(row => row.identityKey === record.identityKey)).toBe(true);
+    const result = projectCareerDashaProduct({ scope: 'CURRENT', canonical: analysis, evidence: emitted.evidence });
+    expect(result.timing.mahadasha?.evidenceIds).toEqual(ids(emitted.evidence));
+    expect(result.timing.mahadasha?.traceability).toBe('RESOLVED');
+    expect(result.timing.mahadasha?.direction).toBe(direction);
+  });
+
+  it.each(['', ' ', UNRESOLVED_IDENTITY_SENTINEL, 'wrong-occurrence', undefined])(
+    'rejects missing/malformed occurrence ID %s without filling it',
+    id => {
+      const result = projectCareerDashaProduct({
+        scope: 'CURRENT', canonical,
+        // Corrupt the actual mapper output at the adapter boundary.
+        evidence: [{ ...mdLedger[0], id: id as string }, ...pdLedger]
+      });
+      expect(result.timing.mahadasha?.evidenceIds).toEqual([]);
+      expect(result.timing.mahadasha?.traceability).toBe('DEGRADED');
+      expect(result.timing.mahadasha?.effect).toBe(md.effect);
+      expect(result.timing.pratyantardasha?.evidenceIds).toEqual(ids(pdLedger));
+    }
+  );
+
+  it.each(['SUPPORTING', 'CHALLENGING'] as const)('quarantines an incomplete MIXED pair with only %s', polarity => {
+    const result = projectCareerDashaProduct({
+      scope: 'SELECTED', canonical, evidence: [...mdLedger, ...pdLedger.filter(row => row.polarity === polarity)]
     });
-    expect(projection.timing.pratyantardasha).toMatchObject({
-      effect: 'INSUFFICIENT_DATA', direction: 'UNAVAILABLE', strength: 'UNDETERMINED',
-      semanticStatus: 'UNAVAILABLE', evidenceIds: [], canonicalEvidenceIds: []
+    expect(result.timing.pratyantardasha?.evidenceIds).toEqual([]);
+    expect(result.timing.pratyantardasha?.traceability).toBe('DEGRADED');
+    expect(result.timing.pratyantardasha?.direction).toBe('MIXED');
+    expect(result.timing.mahadasha?.evidenceIds).toEqual(ids(mdLedger));
+  });
+
+  it('rejects a duplicate emitted ID across records and both owners of a canonical occurrence collision', () => {
+    const adRecord = makeC9MapperFixtureRecord(ad);
+    const analysis = { ...canonical, evidence: [...canonical.evidence, adRecord] };
+    const actualLedger = mapC9FixtureEvidence(analysis).evidence;
+    const duplicate = actualLedger.map(row =>
+      row.identityKey === adRecord.identityKey ? { ...row, id: mdLedger[0].id } : row
+    );
+    const result = projectCareerDashaProduct({ scope: 'CURRENT', canonical: analysis, evidence: duplicate });
+    expect(result.timing.mahadasha?.evidenceIds).toEqual([]);
+    expect(result.timing.antardasha?.evidenceIds).toEqual([]);
+    expect(result.timing.mahadasha?.traceability).toBe('DEGRADED');
+    expect(result.timing.antardasha?.traceability).toBe('DEGRADED');
+    expect(result.timing.pratyantardasha?.evidenceIds).toEqual(ids(pdLedger));
+
+    const duplicateCanonical = projectCareerDashaProduct({
+      scope: 'CURRENT', canonical: { ...analysis, evidence: [...canonical.evidence, { ...adRecord, id: mdEvidence.id }] },
+      evidence: actualLedger
     });
-    expect(projection.timing.pratyantardasha?.planet).toBeUndefined();
-    expect(projection.timing.pratyantardasha).not.toHaveProperty('periodId');
-    expect(projection.timing.pratyantardasha).not.toHaveProperty('parentPeriodId');
-    expect(projection.timing.pratyantardasha).not.toHaveProperty('start');
-    expect(projection.timing.pratyantardasha).not.toHaveProperty('end');
+    expect(duplicateCanonical.timing.mahadasha?.canonicalEvidenceIds).toEqual([]);
+    expect(duplicateCanonical.timing.antardasha?.canonicalEvidenceIds).toEqual([]);
+    expect(duplicateCanonical.timing.mahadasha?.evidenceIds).toEqual([]);
+    expect(duplicateCanonical.timing.antardasha?.evidenceIds).toEqual([]);
+
+    // A malformed C9 assembly claims one MIXED child ID as its ordinary
+    // AD ID. Even with only one matching ledger row, neither claim wins.
+    const conflicting = { ...adRecord, id: pdLedger[0].id };
+    const collidingAnalysis = { ...canonical, evidence: [...canonical.evidence, conflicting] };
+    const collision = projectCareerDashaProduct({ scope: 'CURRENT', canonical: collidingAnalysis, evidence: ledger });
+    expect(collision.timing.antardasha?.evidenceIds).toEqual([]);
+    expect(collision.timing.pratyantardasha?.evidenceIds).toEqual([]);
+    expect(collision.timing.antardasha?.traceability).toBe('DEGRADED');
+    expect(collision.timing.pratyantardasha?.traceability).toBe('DEGRADED');
+    expect(collision.timing.mahadasha?.evidenceIds).toEqual(ids(mdLedger));
+    // The actual canonical mapper also rejects the malformed graph.
+    expect(() => mapC9FixtureEvidence(collidingAnalysis)).toThrow();
+  });
+
+  it('does not attach a real emitted foreign-period occurrence to a same-planet PD', () => {
+    const otherPeriod = { ...pd, periodId: otherPdId, start: '2026-06-01T00:00:00.000Z', end: '2026-08-01T00:00:00.000Z' };
+    const other = makeC9MapperFixtureRecord(otherPeriod);
+    const foreign = mapC9FixtureEvidence({ ...canonical, pd: otherPeriod, evidence: [other] }).evidence;
+    const result = projectCareerDashaProduct({ scope: 'SELECTED', canonical, evidence: [...mdLedger, ...foreign] });
+    expect(result.timing.pratyantardasha?.evidenceIds).toEqual([]);
+    expect(result.timing.pratyantardasha?.traceability).toBe('DEGRADED');
+    expect(result.timing.pratyantardasha?.periodId).toBe(pdId);
+  });
+
+  const { periodId: _id, parentPeriodId: _parent, planet: _planet, start: _start, end: _end, ...missingSlot } = pd;
+  const missingPd: CareerDashaCanonicalPeriod = {
+    ...missingSlot,
+    effect: 'INSUFFICIENT_DATA', direction: 'UNAVAILABLE', strength: 'UNDETERMINED',
+    semanticStatus: 'UNAVAILABLE',
+    assessment: assessCareerDashaPeriod({ level: 'PD' }),
+    conditionAssessment: 'UNAVAILABLE', expressionAnalysisStatus: 'UNAVAILABLE',
+    reason: { code: 'PERIOD_UNAVAILABLE' },
+    diagnostics: ['C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE', 'C9_SEMANTIC_REQUIRED_ANALYSIS_UNAVAILABLE']
+  };
+
+  it('omits a genuinely missing PD node in both scopes and preserves its source diagnostics separately', () => {
+    const analysis = { ...canonical, pd: missingPd, evidence: [mdEvidence] };
+    const input = { canonical: analysis, evidence: mdLedger };
+    const selected = projectCareerDashaProduct({ scope: 'SELECTED', ...input });
+    const current = projectCareerDashaProduct({ scope: 'CURRENT', ...input });
+    const baseline = projectCareerDashaProduct({ scope: 'CURRENT', canonical, evidence: ledger });
+    expect(selected.timing).not.toHaveProperty('pratyantardasha');
+    expect(selected.timing.missingPratyantardasha).toEqual({
+      semanticStatus: missingPd.semanticStatus, assessment: missingPd.assessment,
+      diagnostics: missingPd.diagnostics, reason: missingPd.reason
+    });
+    expect(selected.timing.missingPratyantardasha).not.toHaveProperty('planet');
+    expect(selected.timing.missingPratyantardasha).not.toHaveProperty('periodId');
+    expect(selected.timing.missingPratyantardasha).not.toHaveProperty('parentPeriodId');
+    expect(selected.timing.missingPratyantardasha).not.toHaveProperty('start');
+    expect(selected.timing.missingPratyantardasha).not.toHaveProperty('end');
+    expect(selected.canonical.pd).toBe(missingPd);
+    expect(selected.timing.mahadasha).toEqual(baseline.timing.mahadasha);
+    expect(selected.timing.antardasha).toEqual(baseline.timing.antardasha);
+    expect(selected.timing).toEqual(current.timing);
+    const invalid = projectCareerDashaProduct({
+      ...input, scope: 'SELECTED',
+      canonical: { ...analysis, pd: { ...missingPd, diagnostics: ['C9_TEMPORAL_PERIOD_INVALID'] } }
+    });
+    expect(invalid.timing.pratyantardasha?.diagnostics).toEqual(['C9_TEMPORAL_PERIOD_INVALID']);
+    expect(invalid.timing.missingPratyantardasha).toBeUndefined();
+  });
+
+  it('keeps seven assessment and data states independently readable', () => {
+    const full = { ...ad.assessment, completeness: 'FULL' as const,
+      sourceCoverage: { relevance: 'FULL' as const, condition: 'FULL' as const, expression: 'FULL' as const, linkage: 'FULL' as const } };
+    const project = (analysis: CareerDashaCanonicalAnalysis) =>
+      projectCareerDashaProduct({ scope: 'CURRENT', canonical: analysis, evidence: mapC9FixtureEvidence(analysis).evidence });
+    // A present but unassessed planet is not an assessed empty result.
+    const unassessed = project({ ...canonical, evidence: [mdEvidence], ad: {
+      ...ad, effect: 'UNKNOWN', direction: 'UNAVAILABLE', strength: 'UNDETERMINED',
+      semanticStatus: 'PARTIAL', assessment: assessCareerDashaPeriod({ level: 'AD', conditionAssessment: 'FULL' })
+    } });
+    expect(unassessed.timing.antardasha).toMatchObject({ planet: ad.planet, effect: 'UNKNOWN', semanticStatus: 'PARTIAL', assessment: { completeness: 'PARTIAL' } });
+    const empty = project({ ...canonical, evidence: [mdEvidence], ad: {
+      ...ad, effect: 'DOES_NOT_ACTIVATE', direction: 'NEUTRAL', semanticStatus: 'NEUTRAL', assessment: full
+    } });
+    expect(empty.timing.antardasha).toMatchObject({ effect: 'DOES_NOT_ACTIVATE', semanticStatus: 'NEUTRAL', assessment: { completeness: 'FULL' }, evidenceIds: [] });
+    const unavailable = project({ ...canonical, evidence: [mdEvidence], ad: {
+      ...ad, effect: 'INSUFFICIENT_DATA', direction: 'UNAVAILABLE', strength: 'UNDETERMINED', semanticStatus: 'UNAVAILABLE',
+      assessment: assessCareerDashaPeriod({ level: 'AD' })
+    } });
+    expect(unavailable.timing.antardasha).toMatchObject({ planet: ad.planet, semanticStatus: 'UNAVAILABLE', assessment: { completeness: 'UNAVAILABLE' } });
+    const missing = project({ ...canonical, pd: missingPd, evidence: [mdEvidence] });
+    expect(missing.timing.pratyantardasha).toBeUndefined();
+    expect(missing.timing.missingPratyantardasha?.assessment.completeness).toBe('UNAVAILABLE');
+    const partial = project(canonical);
+    // Available per-level evidence does not resolve the canonical hierarchy.
+    expect(partial.timing).toMatchObject({ canonicalOverallEffect: null, canonicalSemanticStatus: 'UNAVAILABLE', canonicalResolutionStatus: 'NOT_ASSESSED' });
+    expect(partial.timing.mahadasha?.effect).toBe('ACTIVATES');
+    const partialCoverage = project({ ...canonical, overallEffect: 'PARTIALLY_ACTIVATES', overallDirection: 'MIXED', semanticStatus: 'PARTIAL', resolutionStatus: 'RESOLVED' });
+    expect(partialCoverage.timing).toMatchObject({ canonicalResolutionStatus: 'RESOLVED', canonicalSemanticStatus: 'PARTIAL' });
+    const resolved = project({ ...canonical, overallEffect: 'PARTIALLY_ACTIVATES', overallDirection: 'MIXED', semanticStatus: 'MIXED', resolutionStatus: 'RESOLVED', dominantLevel: 'MD' });
+    expect(resolved.timing).toMatchObject({ canonicalOverallEffect: 'PARTIALLY_ACTIVATES', canonicalResolutionStatus: 'RESOLVED', canonicalOverallDirection: 'MIXED' });
+    const absent = buildNormalizedCareerTiming(createDomainInterpretation({
+      domain: 'CAREER', conclusion: createDomainConclusion({ statement: 'Historical snapshot' }),
+      evidence: [], conclusionData: {}
+    }));
+    expect(absent?.status).toBe('UNAVAILABLE');
+    expect(absent?.canonicalResolutionStatus).toBeUndefined();
+    expect(absent?.canonicalSemanticStatus).toBeUndefined();
+    expect(absent?.mahadasha).toBeUndefined();
+    expect(deriveCareerTimingEffect(absent)).toBe('UNAVAILABLE');
+    // The historical overall availability is intentionally coarse; these
+    // records remain distinct through their original semantic/coverage fields.
+    for (const view of [unassessed, empty, unavailable, missing, partial, resolved]) {
+      expect(view.timing.status).toBe('AVAILABLE');
+    }
+  });
+
+  it('does not synthesize a neutral direction from pre-E-04B serialized timing DTOs', () => {
+    const historical: CareerTimingProduct = JSON.parse(JSON.stringify({
+      status: 'AVAILABLE',
+      mahadasha: { period: 'MD', planet: Planet.JUPITER, effect: 'ACTIVATES', evidenceIds: [] },
+      antardasha: { period: 'AD', planet: Planet.SATURN, effect: 'DOES_NOT_ACTIVATE', evidenceIds: [] }
+    }));
+    expect(historical).not.toHaveProperty('canonicalOverallDirection');
+    expect(deriveCareerTimingEffect(historical)).toBe('UNAVAILABLE');
+    expect(deriveCareerTimingEffect(historical)).not.toBe('NEUTRAL');
+    expect(deriveCareerTimingEffect({ ...historical, canonicalOverallDirection: 'NEUTRAL' })).toBe('NEUTRAL');
   });
 });
