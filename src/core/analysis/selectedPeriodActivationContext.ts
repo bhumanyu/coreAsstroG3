@@ -192,8 +192,8 @@ export function createSelectedPeriodActivationContext(
     [input.selection.antardashaId, antardashaLegacyId, antardashaNode.periodId]
       .filter((id): id is string => typeof id === 'string' && id.length > 0)
   ));
-  const pratyantardashaNode = input.selection.pratyantardashaId
-    ? antardashaNode.pratyantardashas.find((pd) => {
+  const pdMatches = input.selection.pratyantardashaId
+    ? (antardashaNode.pratyantardashas ?? []).filter((pd) => {
         if (isCanonicalDashaPeriodId(input.selection.pratyantardashaId)) {
           return pd.periodId === input.selection.pratyantardashaId;
         }
@@ -202,7 +202,8 @@ export function createSelectedPeriodActivationContext(
             input.selection.pratyantardashaId
         );
       })
-    : undefined;
+    : [];
+  const pratyantardashaNode = pdMatches.length === 1 ? pdMatches[0] : undefined;
   if (input.selection.pratyantardashaId && !pratyantardashaNode) {
     return { ok: false, error: 'INVALID_SELECTED_PERIOD' };
   }
@@ -229,8 +230,8 @@ export function createSelectedPeriodActivationContext(
           ...(pratyantardashaNode.periodId !== undefined
             ? { periodId: pratyantardashaNode.periodId }
             : {}),
-          ...((pratyantardashaNode.parentPeriodId ?? antardashaNode.periodId) !== undefined
-            ? { parentPeriodId: pratyantardashaNode.parentPeriodId ?? antardashaNode.periodId }
+          ...(pratyantardashaNode.parentPeriodId !== undefined
+            ? { parentPeriodId: pratyantardashaNode.parentPeriodId }
             : {})
         }
       : undefined;
@@ -267,6 +268,7 @@ export function createSelectedPeriodActivationContext(
     }
   };
 
+  if (!validateSelectedPeriodContext(value)) return { ok: false, error: 'INVALID_SELECTED_PERIOD' };
   return { ok: true, value: Object.freeze(value) };
 }
 
@@ -365,12 +367,12 @@ export function validateSelectedPeriodContext(
     typedCtx.mahadasha.id,
     typedCtx.antardasha.id,
     typedCtx.pratyantardashaNode
-      ? encodePratyantardashaId(
+      ? (typedCtx.periodIdentity?.pratyantardasha?.id ?? encodePratyantardashaId(
           typedCtx.pratyantardashaNode.planet,
           typedCtx.pratyantardashaNode.start,
           typedCtx.pratyantardashaNode.end,
           typedCtx.antardasha.id
-        )
+        ))
       : undefined
   );
   if (typedCtx.selectedPeriodId !== expectedPeriodId) {
@@ -517,15 +519,15 @@ export function validateSelectedPeriodContext(
     const pdCandidates = Array.isArray(typedCtx.antardashaNode.pratyantardashas)
       ? typedCtx.antardashaNode.pratyantardashas
       : [];
-    const isMember = pdCandidates.some(
-      (candidate) =>
-        candidate === pdNode ||
-        (candidate != null &&
-          typeof candidate === 'object' &&
-          (candidate as { planet?: unknown }).planet === pdNode.planet &&
-          (candidate as { start?: unknown }).start === pdNode.start &&
-          (candidate as { end?: unknown }).end === pdNode.end)
-    );
+    const identity = typedCtx.periodIdentity?.pratyantardasha;
+    if (identity && (identity.periodId !== pdNode.periodId || identity.parentPeriodId !== pdNode.parentPeriodId)) return false;
+    if (typedCtx.antardashaNode.periodId !== undefined && pdNode.parentPeriodId !== typedCtx.antardashaNode.periodId) return false;
+    if (identity?.system === 'CANONICAL_PERIOD_ID' && identity.id !== pdNode.periodId) return false;
+    const isMember = pdCandidates.filter(candidate =>
+      candidate != null && candidate.planet === pdNode.planet &&
+      candidate.start === pdNode.start && candidate.end === pdNode.end &&
+      candidate.periodId === pdNode.periodId && candidate.parentPeriodId === pdNode.parentPeriodId
+    ).length === 1;
     if (!isMember) {
       return false;
     }
