@@ -175,6 +175,32 @@ function projectCareerPeriodEvidence(
     typeof id === 'string' && id.trim().length > 0 && id === id.trim() &&
     id !== UNRESOLVED_IDENTITY_SENTINEL;
 
+  // Match the mapper's emitted ID convention without manufacturing an ID.
+  // Inspect the existing occurrence string; for MIXED, remove only its exact
+  // terminal polarity suffix and compare the remaining base with the C9 ID.
+  const claimsOccurrenceId = (record: CareerDashaCanonicalEvidence, id: string): boolean => {
+    if (record.direction !== 'MIXED') return id === record.id;
+    for (const suffix of [':SUPPORTING', ':CHALLENGING']) {
+      if (id.endsWith(suffix) && id.slice(0, -suffix.length) === record.id) return true;
+    }
+    return false;
+  };
+
+  const matchesOccurrence = (record: CareerDashaCanonicalEvidence, row: DomainEvidence): boolean => {
+    if (!claimsOccurrenceId(record, row.id)) return false;
+    switch (record.direction) {
+      case 'MIXED':
+        return (row.id.endsWith(':SUPPORTING') && row.polarity === 'SUPPORTING') ||
+          (row.id.endsWith(':CHALLENGING') && row.polarity === 'CHALLENGING');
+      case 'SUPPORT': return row.polarity === 'SUPPORTING';
+      case 'CHALLENGE': return row.polarity === 'CHALLENGING';
+      // The evidence mapper emits NEUTRAL polarity for both directions;
+      // this does not change the projected canonical direction.
+      case 'NEUTRAL':
+      case 'UNAVAILABLE': return row.polarity === 'NEUTRAL';
+    }
+  };
+
   const records = canonical.evidence.filter(row =>
     period.planet !== undefined && row.level === period.level &&
     row.planet === period.planet &&
@@ -196,28 +222,29 @@ function projectCareerPeriodEvidence(
       continue;
     }
     const owners = ledger.filter(row => row.identityKey === record.identityKey);
-    // mapDashaEvidence's existing published occurrence contract: one original
-    // ID, or a supporting/challenging pair for MIXED. Compare the actual ledger
-    // rows to this contract; never emit a constructed ID or choose a winner.
-    const matchesOccurrence = (row: DomainEvidence): boolean =>
-      record.direction === 'MIXED'
-        ? (row.id === `${record.id}:SUPPORTING` && row.polarity === 'SUPPORTING') ||
-          (row.id === `${record.id}:CHALLENGING` && row.polarity === 'CHALLENGING')
-        : row.id === record.id && (record.direction === 'SUPPORT'
-          ? row.polarity === 'SUPPORTING'
-          : record.direction === 'CHALLENGE'
-            ? row.polarity === 'CHALLENGING'
-            : row.polarity === 'NEUTRAL');
+    // Check all canonical claimants, not only the current level or identity.
+    // A mixed child ID may collide with another record's ordinary ID; reject
+    // both owners rather than accepting whichever appears first in the ledger.
     const verified = owners.filter(owner =>
-      validId(owner.id) && matchesOccurrence(owner) &&
+      validId(owner.id) && matchesOccurrence(record, owner) &&
+      canonical.evidence.filter(candidate => claimsOccurrenceId(candidate, owner.id)).length === 1 &&
       owner.source === 'DASHA' && owner.phase === 'DASHA_ACTIVATION' &&
       owner.domain === 'CAREER' && owner.timing?.level === period.level &&
       owner.timing?.period === period.level && owner.timing?.planet === period.planet &&
       ledger.filter(row => row.id === owner.id).length === 1
     );
-    const expectedCount = record.direction === 'MIXED' ? 2 : 1;
-    if (verified.length !== expectedCount || owners.length !== expectedCount) {
+
+    const complete = record.direction === 'MIXED'
+      ? verified.length === 2 && owners.length === 2 &&
+        verified.some(owner => owner.polarity === 'SUPPORTING') &&
+        verified.some(owner => owner.polarity === 'CHALLENGING')
+      : verified.length === 1 && owners.length === 1;
+
+    // Acceptance is atomic for each canonical record, especially MIXED.
+    // A partial pair must not appear as a one-sided evidence reference.
+    if (!complete) {
       matchedEveryRecord = false;
+      continue;
     }
     evidenceIds.push(...verified.map(owner => owner.id));
   }
@@ -298,11 +325,23 @@ export function projectCareerDashaProduct(input: ProjectCareerDashaProductInput)
 
   const mahadasha = mapPeriod(canonical.md);
   const antardasha = mapPeriod(canonical.ad);
-  const pratyantardasha = mapPeriod(canonical.pd);
+  const pd = canonical.pd;
+  // C9 uses an unavailable slot when optional PD is absent. Only omit a slot
+  // positively identified as absent: valid broader period participants, no
+  // PD node attributes, the producer's unavailable reason and no recorded
+  // temporal failure. Invalid/unavailable supplied periods keep their slot.
+  // This is independent of CURRENT/SELECTED metadata.
+  const missingPd = canonical.md.planet !== undefined && canonical.ad.planet !== undefined &&
+    pd.planet === undefined && pd.periodId === undefined && pd.parentPeriodId === undefined &&
+    pd.start === undefined && pd.end === undefined && pd.reason?.code === 'PERIOD_UNAVAILABLE' &&
+    pd.effect === 'INSUFFICIENT_DATA' && pd.direction === 'UNAVAILABLE' &&
+    canonical.periodIdentityState !== 'INVALID' &&
+    !pd.diagnostics?.some(code => code.startsWith('C9_TEMPORAL_') && code !== 'C9_TEMPORAL_LEGACY_FALLBACK');
+  const pratyantardasha = missingPd ? undefined : mapPeriod(pd);
   // Coarse historical DTO availability, not a substitute for per-level
   // semanticStatus/assessment or the canonical hierarchy resolution.
   const hasAvailablePeriod = [mahadasha, antardasha, pratyantardasha].some(period =>
-    period.planet !== undefined && period.effect !== 'UNKNOWN' &&
+    period !== undefined && period.planet !== undefined && period.effect !== 'UNKNOWN' &&
     period.effect !== 'INSUFFICIENT_DATA' &&
     period.semanticStatus !== 'UNAVAILABLE' && period.semanticStatus !== 'INSUFFICIENT'
   );
@@ -311,9 +350,19 @@ export function projectCareerDashaProduct(input: ProjectCareerDashaProductInput)
     status: hasAvailablePeriod ? 'AVAILABLE' : 'UNAVAILABLE',
     asOf,
     canonicalOverallDirection: canonical.overallDirection,
+    canonicalOverallEffect: canonical.overallEffect,
+    canonicalSemanticStatus: canonical.semanticStatus,
+    canonicalResolutionStatus: canonical.resolutionStatus,
     mahadasha,
     antardasha,
-    pratyantardasha
+    ...(pratyantardasha !== undefined ? { pratyantardasha } : {
+      missingPratyantardasha: Object.freeze({
+        semanticStatus: pd.semanticStatus,
+        assessment: pd.assessment,
+        diagnostics: pd.diagnostics,
+        reason: pd.reason
+      })
+    })
   });
 
   return Object.freeze({
