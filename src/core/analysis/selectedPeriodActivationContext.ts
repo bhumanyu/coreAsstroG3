@@ -485,8 +485,8 @@ export function validateSelectedPeriodContext(
   // Verify PD node consistency for MD_AD_PD contexts. The PD node must carry
   // valid planet/start/end strings, a positive parsed interval contained
   // within the AD interval (interval === antardashaNode interval, verified
-  // above), and membership in antardashaNode.pratyantardashas — either by
-  // identity or by planet+start+end match.
+  // above), and unique membership in the AD child collection by original
+  // producer identity, parent, participant and interval (legacy nodes lack IDs).
   if (typedCtx.level === 'MD_AD_PD') {
     const pdNode = typedCtx.pratyantardashaNode;
     if (
@@ -523,6 +523,13 @@ export function validateSelectedPeriodContext(
     if (identity && (identity.periodId !== pdNode.periodId || identity.parentPeriodId !== pdNode.parentPeriodId)) return false;
     if (typedCtx.antardashaNode.periodId !== undefined && pdNode.parentPeriodId !== typedCtx.antardashaNode.periodId) return false;
     if (identity?.system === 'CANONICAL_PERIOD_ID' && identity.id !== pdNode.periodId) return false;
+    if (identity?.system === 'LEGACY_RESOLVER_ID') {
+      const mdLegacy = encodeMahadashaId(typedCtx.mahadashaNode.planet, typedCtx.mahadashaNode.start, typedCtx.mahadashaNode.end);
+      const adLegacy = encodeAntardashaId(typedCtx.antardashaNode.planet, typedCtx.antardashaNode.start, typedCtx.antardashaNode.end, mdLegacy);
+      const parentAliases = [typedCtx.antardasha.id, adLegacy, typedCtx.antardashaNode.periodId];
+      if (!parentAliases.some(parent => parent !== undefined &&
+          encodePratyantardashaId(pdNode.planet, pdNode.start, pdNode.end, parent) === identity.id)) return false;
+    }
     const isMember = pdCandidates.filter(candidate =>
       candidate != null && candidate.planet === pdNode.planet &&
       candidate.start === pdNode.start && candidate.end === pdNode.end &&
