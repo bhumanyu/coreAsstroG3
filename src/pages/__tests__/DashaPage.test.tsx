@@ -327,6 +327,12 @@ describe('DashaPage (P-UI-07)', () => {
       />
     );
     expect(screen.getByText(/Selected Period Analysis/i)).toBeInTheDocument();
+    const careerTransit = within(screen.getByRole('region', { name: 'Career' }));
+    const wealthTransit = within(screen.getByRole('region', { name: 'Wealth' }));
+    expect(careerTransit.getByText(analysis.career.activation.transit.statement!)).toBeInTheDocument();
+    const wealthBaseline = analysis.wealth.activation.transit.statement;
+    if (wealthBaseline) expect(wealthTransit.getByText(wealthBaseline)).toBeInTheDocument();
+
 
     const refreshedAnalysis = {
       ...analysis,
@@ -966,4 +972,26 @@ it('resets timeline expansion and selection when the source analysis identity ch
   rerender(<DashaPage {...propsFor('analysis-b')} />);
   expect(screen.getByRole('button', { name: 'Expand Mahadasha — Mars' })).toHaveAttribute('aria-expanded', 'false');
   expect(screen.queryByRole('region', { name: 'Timeline period details' })).toBeNull();
+});
+
+it.each(['CAREER', 'WEALTH'] as const)('keeps baseline transit domains separate from timeline inspection (%s available)', domain => {
+  const base = createProductAnalysis();
+  const available = { status: 'AVAILABLE', effect: 'NO_MATERIAL_TRIGGER', statement: 'Baseline transit context.' } as const;
+  const unavailable = { status: 'UNAVAILABLE', effect: 'UNAVAILABLE' } as const;
+  const analysis = { ...base,
+    career: { ...base.career, activation: { ...base.career.activation, transit: domain === 'CAREER' ? available : unavailable } },
+    wealth: { ...base.wealth, activation: { ...base.wealth.activation, transit: domain === 'WEALTH' ? available : unavailable } }
+  };
+  const onSelectPeriod = vi.fn().mockResolvedValue(undefined);
+  render(<DashaPage productAnalysisState={{ status: 'READY', analysis }} dashaTimingViewModel={makeTimelineFixture()} onSelectPeriod={onSelectPeriod} />);
+  const active = within(screen.getByRole('region', { name: domain === 'CAREER' ? 'Career' : 'Wealth' }));
+  const inactive = within(screen.getByRole('region', { name: domain === 'CAREER' ? 'Wealth' : 'Career' }));
+  expect(active.getByLabelText('Effect: No Material Trigger')).toBeInTheDocument();
+  expect(active.getByText(available.statement)).toBeInTheDocument();
+  expect(inactive.getByLabelText('Availability: Unavailable')).toBeInTheDocument();
+  expect(screen.getByTestId('current-dasha-hierarchy')).toBeInTheDocument();
+  const timeline = screen.getByRole('region', { name: 'Dasha timeline' });
+  fireEvent.click(within(timeline).getByRole('button', { name: 'Mahadasha — Jupiter' }));
+  expect(active.getByText(available.statement)).toBeInTheDocument();
+  expect(onSelectPeriod).not.toHaveBeenCalled();
 });
