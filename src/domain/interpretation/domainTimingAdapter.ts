@@ -2,16 +2,25 @@ import type { DomainInterpretation } from './DomainInterpretation';
 import type { CareerTimingActivation, CareerConclusionData } from '../career/careerTypes';
 import type { WealthPeriodTimingActivation, WealthConclusionData } from '../wealth/wealthTypes';
 import type { TimingActivationEffect } from './DomainInterpretationTypes';
+import type { ReasoningDirection } from '../reasoning/reasoningTypes';
 import type {
   CareerTimingProduct,
   CareerPeriodTimingProduct,
+  CareerDashaProductProjection,
+  CareerDashaProductProjectionScope,
   WealthTimingProduct,
   WealthPeriodTimingProduct,
   TimingAvailabilityStatus,
   TraceabilityStatus
 } from '../../product/life-analysis/lifeAnalysisTypes';
 import type { DashaEvidenceTally } from '../../product/analysis/productAnalysisTypes';
-import type { CareerDashaCanonicalEvidence } from '../career/careerDasha/careerDashaCanonicalTypes';
+import type {
+  CareerDashaCanonicalAnalysis,
+  CareerDashaCanonicalEvidence,
+  CareerDashaCanonicalPeriod
+} from '../career/careerDasha/careerDashaCanonicalTypes';
+import type { CareerFinalSynthesisResult } from '../career/careerFinalSynthesis/careerFinalSynthesisTypes';
+import { checkDashaEvidenceMappable } from '../career/canonicalCareerEvidenceMapper';
 import { formatCanonicalDashaPeriodStatement } from '../career/careerDasha/careerDashaPeriodStatement';
 import { indexDashaPeriodActivations } from '../../product/life-analysis/dashaHierarchyUtils';
 import type { DomainEvidence } from './DomainEvidence';
@@ -23,7 +32,8 @@ export interface PeriodCanonicalEvidenceResult {
 }
 
 /**
- * Maps CW-02 factor IDs to canonical CAREER_DASHA:* evidence IDs for a given period.
+ * Historical level/planet lookup retained for Wealth and existing compatibility callers.
+ * Canonical Career projection does not use this helper: level/planet are not occurrence ownership.
  *
  * Per-period timing evidenceIds reference emitted DomainEvidence occurrence IDs, not semantic
  * identity keys or legacy CW-02 factor IDs. Canonical C9 evidence is available in
@@ -148,7 +158,174 @@ export function getWealthPeriodTimingActivations(
 }
 
 /**
- * Builds the user-facing career timing projection from canonical C9.
+ * The ledger and canonical input must belong to the same analysis assembly.
+ * Join via the explicit C9 semantic identity carried by the existing evidence
+ * mapper, never by planet/level alone. The mapper preserves both occurrences
+ * of a MIXED split; only existing ledger rows may be returned.
+ */
+function projectCareerPeriodEvidence(
+  canonical: CareerDashaCanonicalAnalysis,
+  period: CareerDashaCanonicalPeriod,
+  ledger: readonly DomainEvidence[]
+): {
+  readonly records: readonly CareerDashaCanonicalEvidence[];
+  readonly occurrences: PeriodCanonicalEvidenceResult;
+} {
+  const validId = (id: string | undefined): id is string =>
+    typeof id === 'string' && id.trim().length > 0 && id === id.trim() &&
+    id !== UNRESOLVED_IDENTITY_SENTINEL;
+
+  const records = canonical.evidence.filter(row =>
+    period.planet !== undefined && row.level === period.level &&
+    row.planet === period.planet &&
+    row.periodId === period.periodId && row.parentPeriodId === period.parentPeriodId &&
+    (period.periodId !== undefined
+      ? row.periodIdentityScope === 'CANONICAL'
+      : row.periodIdentityScope === 'UNSCOPED' && period.parentPeriodId === undefined) &&
+    !row.diagnostics?.includes('CAREER_EVIDENCE_PERIOD_IDENTITY_INVALID') &&
+    validId(row.identityKey) && validId(row.id) &&
+    canonical.evidence.filter(candidate => candidate.identityKey === row.identityKey).length === 1 &&
+    canonical.evidence.filter(candidate => candidate.id === row.id).length === 1
+  );
+
+  const evidenceIds: string[] = [];
+  let matchedEveryRecord = records.length > 0;
+  for (const record of records) {
+    if (checkDashaEvidenceMappable(record).kind !== 'MAPPABLE') {
+      matchedEveryRecord = false;
+      continue;
+    }
+    const owners = ledger.filter(row => row.identityKey === record.identityKey);
+    // mapDashaEvidence's existing published occurrence contract: one original
+    // ID, or a supporting/challenging pair for MIXED. Compare the actual ledger
+    // rows to this contract; never emit a constructed ID or choose a winner.
+    const matchesOccurrence = (row: DomainEvidence): boolean =>
+      record.direction === 'MIXED'
+        ? (row.id === `${record.id}:SUPPORTING` && row.polarity === 'SUPPORTING') ||
+          (row.id === `${record.id}:CHALLENGING` && row.polarity === 'CHALLENGING')
+        : row.id === record.id && (record.direction === 'SUPPORT'
+          ? row.polarity === 'SUPPORTING'
+          : record.direction === 'CHALLENGE'
+            ? row.polarity === 'CHALLENGING'
+            : row.polarity === 'NEUTRAL');
+    const verified = owners.filter(owner =>
+      validId(owner.id) && matchesOccurrence(owner) &&
+      owner.source === 'DASHA' && owner.phase === 'DASHA_ACTIVATION' &&
+      owner.domain === 'CAREER' && owner.timing?.level === period.level &&
+      owner.timing?.period === period.level && owner.timing?.planet === period.planet &&
+      ledger.filter(row => row.id === owner.id).length === 1
+    );
+    const expectedCount = record.direction === 'MIXED' ? 2 : 1;
+    if (verified.length !== expectedCount || owners.length !== expectedCount) {
+      matchedEveryRecord = false;
+    }
+    evidenceIds.push(...verified.map(owner => owner.id));
+  }
+
+  // Quarantined C9 records belonging to this level also degrade traceability.
+  if (canonical.evidence.filter(row => row.level === period.level).length !== records.length) {
+    matchedEveryRecord = false;
+  }
+
+  return {
+    records,
+    occurrences: {
+      evidenceIds: Object.freeze(evidenceIds.sort((a, b) => a.localeCompare(b))),
+      traceability: matchedEveryRecord ? 'RESOLVED' : 'DEGRADED'
+    }
+  };
+}
+
+/** Display-only count of owned canonical records, never a vote or score. */
+function tallyCareerLevelEvidence(items: readonly CareerDashaCanonicalEvidence[]): DashaEvidenceTally | undefined {
+  const tally = { supportingCount: 0, challengingCount: 0, neutralCount: 0 };
+  for (const item of items) {
+    if (item.direction === 'SUPPORT') tally.supportingCount += 1;
+    else if (item.direction === 'CHALLENGE') tally.challengingCount += 1;
+    else if (item.direction === 'NEUTRAL') tally.neutralCount += 1;
+  }
+  return tally.supportingCount + tally.challengingCount + tally.neutralCount > 0
+    ? Object.freeze(tally)
+    : undefined;
+}
+
+export interface ProjectCareerDashaProductInput {
+  readonly scope: CareerDashaProductProjectionScope;
+  readonly canonical: CareerDashaCanonicalAnalysis;
+  readonly finalSynthesis?: CareerFinalSynthesisResult;
+  /** Already-emitted evidence ledger for this exact canonical analysis. */
+  readonly evidence: readonly DomainEvidence[];
+  readonly asOf?: string;
+}
+
+/**
+ * Project already-computed canonical C9 periods and carry C11 independently.
+ * Scope is metadata only. No horoscope, effect resolver, or legacy timing is
+ * accepted, and no missing period/source identity is manufactured.
+ */
+export function projectCareerDashaProduct(input: ProjectCareerDashaProductInput): CareerDashaProductProjection {
+  const { canonical, finalSynthesis, evidence, asOf } = input;
+  const mapPeriod = (period: CareerDashaCanonicalPeriod): CareerPeriodTimingProduct => {
+    const { records, occurrences } = projectCareerPeriodEvidence(canonical, period, evidence);
+    const evidenceTally = tallyCareerLevelEvidence(records);
+    return Object.freeze({
+      period: period.level,
+      ...(period.periodId !== undefined ? { periodId: period.periodId } : {}),
+      ...(period.parentPeriodId !== undefined ? { parentPeriodId: period.parentPeriodId } : {}),
+      planet: period.planet,
+      effect: period.effect,
+      direction: period.direction,
+      strength: period.strength,
+      role: period.role,
+      semanticStatus: period.semanticStatus,
+      assessment: period.assessment,
+      canonicalEvidenceIds: Object.freeze(records.map(row => row.id).sort((a, b) => a.localeCompare(b))),
+      evidenceIds: occurrences.evidenceIds,
+      traceability: occurrences.traceability,
+      conditionAssessment: period.conditionAssessment,
+      afflictionAssessed: period.afflictionAssessed,
+      expressionEvidenceCount: period.expressionEvidenceCount,
+      evidenceBasis: period.evidenceBasis,
+      expressionAnalysisStatus: period.expressionAnalysisStatus,
+      diagnostics: period.diagnostics,
+      statement: formatCanonicalDashaPeriodStatement(period, records.length),
+      ...(evidenceTally ? { evidenceTally } : {}),
+      ...(period.start !== undefined ? { start: period.start } : {}),
+      ...(period.end !== undefined ? { end: period.end } : {}),
+      ...(period.reason !== undefined ? { reason: period.reason } : {})
+    });
+  };
+
+  const mahadasha = mapPeriod(canonical.md);
+  const antardasha = mapPeriod(canonical.ad);
+  const pratyantardasha = mapPeriod(canonical.pd);
+  // Coarse historical DTO availability, not a substitute for per-level
+  // semanticStatus/assessment or the canonical hierarchy resolution.
+  const hasAvailablePeriod = [mahadasha, antardasha, pratyantardasha].some(period =>
+    period.planet !== undefined && period.effect !== 'UNKNOWN' &&
+    period.effect !== 'INSUFFICIENT_DATA' &&
+    period.semanticStatus !== 'UNAVAILABLE' && period.semanticStatus !== 'INSUFFICIENT'
+  );
+
+  const timing: CareerTimingProduct = Object.freeze({
+    status: hasAvailablePeriod ? 'AVAILABLE' : 'UNAVAILABLE',
+    asOf,
+    canonicalOverallDirection: canonical.overallDirection,
+    mahadasha,
+    antardasha,
+    pratyantardasha
+  });
+
+  return Object.freeze({
+    scope: input.scope,
+    canonical,
+    ...(finalSynthesis !== undefined ? { finalSynthesis } : {}),
+    timing
+  });
+}
+
+/**
+ * Builds the current user-facing Career timing projection from canonical C9.
  * Legacy CW-09 timing is not used as a fallback when C9 is unavailable.
  */
 export function buildNormalizedCareerTiming(
@@ -156,89 +333,18 @@ export function buildNormalizedCareerTiming(
   asOf?: string
 ): CareerTimingProduct | undefined {
   if (!career) return undefined;
+  const conclusion = getCareerConclusionData(career);
+  const canonical = conclusion?.internalArtifacts?.canonicalDashaAnalysis;
+  const instant = asOf ?? career.asOf ?? career.generatedAt;
+  if (!canonical) return { status: 'UNAVAILABLE', asOf: instant };
 
-  const canonicalDasha = career.conclusionData?.internalArtifacts?.canonicalDashaAnalysis;
-  if (canonicalDasha) {
-    // Display-only tally of canonical C9 evidence counts by direction.
-    // Counts evidence items — never weighted scores — and never feeds the
-    // predicate-driven period verdict. MIXED/UNAVAILABLE directions are not
-    // counted in any bucket; missing evidence is not negative evidence.
-    const tallyLevelEvidence = (
-      items: readonly CareerDashaCanonicalEvidence[]
-    ): DashaEvidenceTally | undefined => {
-      if (items.length === 0) {
-        return undefined;
-      }
-      const tally: { supportingCount: number; challengingCount: number; neutralCount: number } = {
-        supportingCount: 0,
-        challengingCount: 0,
-        neutralCount: 0
-      };
-      for (const item of items) {
-        if (item.direction === 'SUPPORT') {
-          tally.supportingCount += 1;
-        } else if (item.direction === 'CHALLENGE') {
-          tally.challengingCount += 1;
-        } else if (item.direction === 'NEUTRAL') {
-          tally.neutralCount += 1;
-        }
-      }
-      return tally.supportingCount + tally.challengingCount + tally.neutralCount > 0
-        ? tally
-        : undefined;
-    };
-
-    const mapCanonicalPeriod = (level: 'MD' | 'AD' | 'PD'): CareerPeriodTimingProduct => {
-      const period =
-        level === 'MD' ? canonicalDasha.md :
-          level === 'AD' ? canonicalDasha.ad : canonicalDasha.pd;
-      const levelEvidence = canonicalDasha.evidence.filter(
-        (item: CareerDashaCanonicalEvidence) => item.level === level
-      );
-      const evidenceTally = tallyLevelEvidence(levelEvidence);
-      const evidence = mapPeriodToCanonicalEvidenceIds(career, level, period.planet);
-      return {
-        period: level,
-        ...(period.periodId !== undefined ? { periodId: period.periodId } : {}),
-        ...(period.parentPeriodId !== undefined ? { parentPeriodId: period.parentPeriodId } : {}),
-        planet: period.planet,
-        effect: period.effect,
-        direction: period.direction,
-        evidenceIds: evidence.evidenceIds,
-        traceability: evidence.traceability,
-        conditionAssessment: period.conditionAssessment,
-        afflictionAssessed: period.afflictionAssessed,
-        expressionAnalysisStatus: period.expressionAnalysisStatus,
-        diagnostics: period.diagnostics,
-        statement: formatCanonicalDashaPeriodStatement(period, levelEvidence.length),
-        ...(evidenceTally ? { evidenceTally } : {}),
-        ...(period.start ? { start: period.start } : {}),
-        ...(period.end ? { end: period.end } : {}),
-        ...(period.reason !== undefined ? { reason: period.reason } : {})
-      };
-    };
-    const mahadasha = mapCanonicalPeriod('MD');
-    const antardasha = mapCanonicalPeriod('AD');
-    const pratyantardasha = mapCanonicalPeriod('PD');
-    const hasAvailablePeriod = [mahadasha, antardasha, pratyantardasha].some(
-      period => period.planet !== undefined &&
-        period.effect !== 'UNKNOWN' &&
-        period.effect !== 'INSUFFICIENT_DATA'
-    );
-
-    return {
-      status: hasAvailablePeriod ? 'AVAILABLE' : 'UNAVAILABLE',
-      asOf: asOf ?? career.asOf ?? career.generatedAt,
-      mahadasha,
-      antardasha,
-      pratyantardasha
-    };
-  }
-
-  return {
-    status: 'UNAVAILABLE',
-    asOf: asOf ?? career.asOf ?? career.generatedAt
-  };
+  return projectCareerDashaProduct({
+    scope: 'CURRENT',
+    canonical,
+    finalSynthesis: conclusion?.canonicalCareerFinalSynthesis,
+    evidence: career.evidence,
+    asOf: instant
+  }).timing;
 }
 
 /**
@@ -297,23 +403,12 @@ export function buildNormalizedWealthTiming(
 }
 
 /**
- * Summarizes the active MD/AD career timing effect into a high-level outcome.
+ * Compatibility display field: copy C9's direction verbatim.
+ * Historical DTOs without a canonical direction remain unavailable.
+ * Never aggregate MD/AD effects or infer a neutral verdict.
  */
-export function deriveCareerTimingEffect(
-  timing?: CareerTimingProduct
-): 'SUPPORT' | 'CHALLENGE' | 'MIXED' | 'NEUTRAL' {
-  if (!timing || timing.status !== 'AVAILABLE') return 'NEUTRAL';
-  const mdEffect = timing.mahadasha?.effect;
-  const adEffect = timing.antardasha?.effect;
-
-  const effects = [mdEffect, adEffect].filter(Boolean) as string[];
-  const hasSupport = effects.some((e) => e === 'ACTIVATES' || e === 'PARTIALLY_ACTIVATES' || e === 'SUPPORT');
-  const hasChallenge = effects.some((e) => e === 'CHALLENGES' || e === 'CHALLENGE');
-
-  if (hasSupport && hasChallenge) return 'MIXED';
-  if (hasSupport) return 'SUPPORT';
-  if (hasChallenge) return 'CHALLENGE';
-  return 'NEUTRAL';
+export function deriveCareerTimingEffect(timing?: CareerTimingProduct): ReasoningDirection {
+  return timing?.canonicalOverallDirection ?? 'UNAVAILABLE';
 }
 
 /**
