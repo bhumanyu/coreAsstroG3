@@ -31,7 +31,7 @@ export const WealthTransitSection: React.FC<WealthTransitSectionProps> = ({ tran
         </div>
       </header>
       {(unavailable || !statement) && <p className="text-sm italic text-ca-text-muted">{t(wealthTransitMissingKey(transit))}</p>}
-      {statement && (unavailable
+      {statement && (transit.status !== 'AVAILABLE'
         ? <div role="group" aria-label={t('ui.transit.providedContext')} className="border-t border-ca-border pt-2 italic text-ca-text-muted">
             <h3 className="text-xs font-semibold">{t('ui.transit.providedContext')}</h3><p className="text-sm whitespace-pre-wrap">{statement}</p>
           </div>

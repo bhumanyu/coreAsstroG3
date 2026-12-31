@@ -76,7 +76,12 @@ export const WealthPage: React.FC<WealthPageProps> = ({
 
   const timingState = combineJourneyStates([journeyStateForStatus(viewModel.dasha.status), journeyStateForStatus(viewModel.transit.status)]);
   const overviewState = combineJourneyStates([journeyStateForStatus(viewModel.overall.status), journeyStateForStatus(viewModel.overall.promise), journeyStateForStatus(viewModel.overall.confidence)]);
-  const financialState = viewModel.financialData.factCount === 0 ? 'UNAVAILABLE' as const
+  // The validated projection groups indications separately from real-world facts.
+  // Dataset availability alone can mean only an astrological indication exists.
+  const usableFacts = viewModel.financialData.classificationValid
+    ? viewModel.financialData.items.filter(item => item.group === 'FINANCIAL_FACT' && item.availability === 'AVAILABLE').length
+    : 0;
+  const financialState = usableFacts === 0 ? 'UNAVAILABLE' as const
     : viewModel.financialData.unavailableCount > 0 || viewModel.financialData.indicationCount > 0 ? 'PARTIAL' as const : 'AVAILABLE' as const;
   // Suitability is deliberately unavailable in this product. Even when chart-derived
   // propensity or factual exposure exists, the risk section is therefore only partial.

@@ -38,3 +38,9 @@ it('WB-T06 applies the narrative locale and technical-token boundary', () => {
   expect(wealthNarrativeFallback('Supplied explanation.')).toBe('presentation.narrativeUnavailable');
   expect(wealthNarrativeFallback(undefined)).toBe('dimension.statementUnavailable');
 });
+
+it.each(['en', 'hi'] as const)('R-07 rejects mixed scripts and technical identifiers in %s', language => {
+  for (const text of ['Wealth संकेत', 'धन का संकेत RULE_INTERNAL_ID', 'Rule ev_wealth_01 applies.', 'Status UNAVAILABLE.', 'wealth:internal.key']) {
+    expect(wealthNarrativeText(text, language)).toBeUndefined();
+  }
+});

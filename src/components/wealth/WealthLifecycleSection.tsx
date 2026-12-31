@@ -10,6 +10,8 @@ export interface WealthLifecycleSectionProps { readonly lifecycle: WealthLifecyc
 export const WealthLifecycleSection: React.FC<WealthLifecycleSectionProps> = ({ lifecycle }) => {
   const { t, i18n } = useTranslation('wealth');
   const { t: tEnum } = useTranslation('enums');
+  const blocked = lifecycle.status === 'BLOCKED';
+  const candidates = blocked ? [] : lifecycle.candidates;
   return (
     <section className="rounded-2xl border border-ca-border bg-ca-surface/70 p-6 space-y-4 light:bg-ca-surface/80 " aria-labelledby="wealth-lifecycle-title">
       <div className="flex items-start gap-3 border-b border-ca-border/80 pb-3 light:border-ca-border">
@@ -24,18 +26,18 @@ export const WealthLifecycleSection: React.FC<WealthLifecycleSectionProps> = ({ 
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-ca-border bg-ca-bg/40 p-3 light:bg-ca-surface "><div className="text-[11px] text-ca-text-muted ">{t('lifecycle.candidates')}</div><div className="mt-1 text-xl font-semibold text-ca-text ">{lifecycle.candidateCount}</div></div>
+        <div className="rounded-xl border border-ca-border bg-ca-bg/40 p-3 light:bg-ca-surface "><div className="text-[11px] text-ca-text-muted ">{t('lifecycle.candidates')}</div><div className="mt-1 text-xl font-semibold text-ca-text ">{blocked ? 0 : lifecycle.candidateCount}</div></div>
         <div className="rounded-xl border border-ca-border bg-ca-bg/40 p-3 light:bg-ca-surface "><div className="text-[11px] text-ca-text-muted ">{t('lifecycle.observedFacts')}</div><div className="mt-1 text-xl font-semibold text-ca-text ">{lifecycle.observedFactCount}</div></div>
         <div className="rounded-xl border border-ca-border bg-ca-bg/40 p-3 light:bg-ca-surface "><div className="text-[11px] text-ca-text-muted ">{t('lifecycle.guarantee')}</div><div className="mt-1 text-sm font-semibold text-ca-text ">{t('lifecycle.none')}</div></div>
       </div>
 
-      {lifecycle.candidates.length > 0 ? (
+      {candidates.length > 0 ? (
         <div className="space-y-3">
-          {lifecycle.candidates.map(candidate => (
+          {candidates.map(candidate => (
             <article key={candidate.id} className="rounded-xl border border-ca-border bg-ca-bg/40 p-4 space-y-2 light:bg-ca-surface ">
               <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-semibold text-ca-text ">{enumLabel(tEnum, 'wealthLifecycleEventType', candidate.type)}</h3><span className="text-xs text-ca-text-muted ">{enumLabel(tEnum, 'wealthLifecycleEventStatus', candidate.status)}</span></div>
-              <p className="text-xs text-ca-text-muted ">{candidate.timingLabel}</p>
-              {candidate.limitations.map((item, index) => <p key={index} className="text-xs text-ca-text-muted ">{item}</p>)}
+              <p className="text-xs text-ca-text-muted ">{wealthNarrativeText(candidate.timingLabel, i18n.language) ?? t(wealthNarrativeFallback(candidate.timingLabel))}</p>
+              {candidate.limitations.map((item, index) => <p key={index} className="text-xs text-ca-text-muted ">{wealthNarrativeText(item, i18n.language) ?? t(wealthNarrativeFallback(item))}</p>)}
             </article>
           ))}
         </div>

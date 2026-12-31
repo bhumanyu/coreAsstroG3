@@ -1753,6 +1753,7 @@ export const resources = {
       }
     },
     wealth: {
+      d2: { providedContext: 'Provided D2 context' },
       dimensionNames: {"ACCUMULATION":"Accumulation","GAINS":"Gains & Inflow","FORTUNE":"Fortune & Luck","SPECULATION":"Speculation & Venture"},
       dimensionHouses: {"ACCUMULATION":"2nd House (Astrological accumulation indication)","GAINS":"11th House (Astrological gains indication)","FORTUNE":"9th House (Lakshmi Sthana & Prosperity)","SPECULATION":"5th House (Astrological speculation indication)"},
       propensityLabels: {"VERY_STRONG":"Very strong indication","STRONG":"Strong indication","MODERATE":"Moderate indication","MIXED":"Mixed indication","CHALLENGED":"Challenged indication","INSUFFICIENT_DATA":"Insufficient data"},
@@ -5941,6 +5942,7 @@ export const resources = {
       }
     },
     wealth: {
+      d2: { providedContext: 'प्रदान किया गया होरा संदर्भ' },
       dimensionNames: {"ACCUMULATION":"संचय","GAINS":"लाभ और आवक","FORTUNE":"भाग्य और समृद्धि","SPECULATION":"सट्टा और उद्यम"},
       dimensionHouses: {"ACCUMULATION":"दूसरा भाव (ज्योतिषीय संचय संकेत)","GAINS":"ग्यारहवाँ भाव (ज्योतिषीय लाभ संकेत)","FORTUNE":"नवम भाव (लक्ष्मी स्थान और समृद्धि)","SPECULATION":"पाँचवाँ भाव (ज्योतिषीय सट्टा संकेत)"},
       propensityLabels: {"VERY_STRONG":"अत्यंत प्रबल संकेत","STRONG":"प्रबल संकेत","MODERATE":"मध्यम संकेत","MIXED":"मिश्रित संकेत","CHALLENGED":"चुनौतीपूर्ण संकेत","INSUFFICIENT_DATA":"अपर्याप्त जानकारी"},

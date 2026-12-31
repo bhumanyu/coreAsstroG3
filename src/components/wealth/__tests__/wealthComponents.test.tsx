@@ -1,3 +1,7 @@
+import { WealthLifecycleSection } from '../WealthLifecycleSection';
+import { selectWealthViewModel } from '../../../product/analysis/wealthViewModel';
+import { createProductAnalysis } from '../../../product/analysis/__tests__/testHelpers';
+import { wealthTransitMissingKey } from '../wealthFormat';
 import React from 'react';
 import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
@@ -495,7 +499,7 @@ describe('Wealth Section Components Suite (P-UI-05)', () => {
       expect(screen.getByText(assessment.foundation.title)).toBeInTheDocument();
       expect(screen.getByText(assessment.dashaSupport.title)).toBeInTheDocument();
       expect(screen.getByText(assessment.timing.title)).toBeInTheDocument();
-      expect(screen.getByText(assessment.confidence.title)).toBeInTheDocument();
+      expect(screen.getByText(i18n.t('wealth:presentation.assessmentConfidence'))).toBeInTheDocument();
       expect(screen.getByText('Accumulation')).toBeInTheDocument();
       expect(screen.getByText('Gains')).toBeInTheDocument();
       expect(screen.getByText('Fortune')).toBeInTheDocument();
@@ -612,12 +616,13 @@ describe('Wealth Section Components Suite (P-UI-05)', () => {
   });
 });
 
-it('WB-T03 keeps supplied conditional Dasha periods and dates', () => {
-  render(<WealthDashaSection dasha={{ status: 'CONDITIONAL', periods: [{
+it.each(['CONDITIONAL', 'PARTIAL'] as const)('R-05 retains supplied %s Dasha periods and dates', status => {
+  render(<WealthDashaSection dasha={{ status, periods: [{
     level: 'MD', planet: 'Jupiter', role: 'PRIMARY', direction: 'MIXED', effect: 'CHALLENGES',
     evidenceIds: [], start: '2025-01-01', end: '2026-01-01', statement: 'Supplied period context.'
   }] }} />);
-  expect(screen.getByText('Conditional')).toBeInTheDocument();
+  expect(screen.getByText(i18n.t('enums:productAvailability.' + status))).toBeInTheDocument();
+  expect(screen.queryByText(i18n.t('wealth:ui.dasha.unavailableMessage'))).toBeNull();
   expect(screen.getByText('Jupiter')).toBeInTheDocument();
   expect(screen.getByText(/Jan 1, 2025.*Jan 1, 2026/)).toBeInTheDocument();
   expect(screen.getByText('Supplied period context.')).toBeInTheDocument();
@@ -639,5 +644,89 @@ describe('WB-T04 transit availability and effect', () => {
     render(<WealthTransitSection transit={{ status: 'UNAVAILABLE', effect: 'TRIGGER', statement: 'Supplied context.' }} />);
     expect(screen.getByRole('group', { name: 'Provided context' })).toHaveTextContent('Supplied context.');
     expect(screen.queryByText(/^Effect:/)).toBeNull();
+  });
+});
+
+describe('UI-06B focused review regressions', () => {
+  beforeEach(async () => { await i18n.changeLanguage('en'); });
+
+  it.each(['STRONGLY_CONFIRMS', 'garbage'] as const)('R-02/R-07 unknown D2 relationship %s is not evaluated', relationship => {
+    render(<WealthD2Section d2={{ relationship, statement: 'Supplied context.' }} />);
+    expect(screen.getByText(i18n.t('wealth:ui.d2.unavailable'))).toBeInTheDocument();
+    expect(screen.queryByText(i18n.t('wealth:ui.d2.evaluated'))).toBeNull();
+    expect(screen.queryByText(relationship)).toBeNull();
+    expect(screen.getByRole('group', { name: i18n.t('wealth:d2.providedContext') })).toHaveTextContent('Supplied context.');
+  });
+
+  it.each([
+    ['UNAVAILABLE', 'TRIGGER', 'ui.transit.unavailable'],
+    ['UNAVAILABLE', 'NO_MATERIAL_TRIGGER', 'ui.transit.unavailable'],
+    ['UNAVAILABLE', 'UNAVAILABLE', 'ui.transit.unavailable'],
+    ['PARTIAL', 'TRIGGER', 'ui.transit.missing.partial'],
+    ['PARTIAL', 'NO_MATERIAL_TRIGGER', 'ui.transit.missing.partial'],
+    ['PARTIAL', 'UNAVAILABLE', 'ui.transit.missing.partial'],
+    ['CONDITIONAL', 'TRIGGER', 'ui.transit.missing.conditional'],
+    ['CONDITIONAL', 'NO_MATERIAL_TRIGGER', 'ui.transit.missing.conditional'],
+    ['CONDITIONAL', 'UNAVAILABLE', 'ui.transit.missing.conditional'],
+    ['AVAILABLE', 'TRIGGER', 'ui.transit.missing.trigger'],
+    ['AVAILABLE', 'NO_MATERIAL_TRIGGER', 'ui.transit.missing.noMaterial'],
+    ['AVAILABLE', 'UNAVAILABLE', 'ui.transit.missing.effectUnavailable']
+  ] as const)('R-06 missing transit %s / %s uses %s', (status, effect, key) => {
+    expect(wealthTransitMissingKey({ status, effect })).toBe(key);
+    render(<WealthTransitSection transit={{ status, effect }} />);
+    expect(screen.getByText(i18n.t('wealth:' + key))).toBeInTheDocument();
+    expect(screen.getByText(i18n.t('wealth:ui.transit.availabilityLabel') + ': ' + i18n.t('enums:productAvailability.' + status))).toBeInTheDocument();
+    if (status === 'UNAVAILABLE') expect(screen.queryByText(/^Effect:/)).toBeNull();
+    else expect(screen.getByText(i18n.t('wealth:ui.transit.effectLabel') + ': ' + i18n.t('enums:transitEffect.' + effect))).toBeInTheDocument();
+  });
+
+  it('R-06 unknown runtime status uses generic copy without raw status', () => {
+    const transit = { status: 'MALFORMED_STATUS' as WealthTransitViewModel['status'], effect: 'TRIGGER' };
+    expect(wealthTransitMissingKey(transit)).toBe('ui.transit.missing.generic');
+    render(<WealthTransitSection transit={transit} />);
+    expect(screen.getByText(i18n.t('wealth:ui.transit.missing.generic'))).toBeInTheDocument();
+    expect(screen.queryByText(/MALFORMED_STATUS/)).toBeNull();
+    expect(screen.queryByText(/^Effect:/)).toBeNull();
+  });
+
+  it.each(['PARTIAL', 'CONDITIONAL', 'UNAVAILABLE'] as const)('R-06 supplied %s statement is qualified', status => {
+    render(<WealthTransitSection transit={{ status, effect: 'TRIGGER', statement: 'Supplied timing context.' }} />);
+    const context = screen.getByRole('group', { name: i18n.t('wealth:ui.transit.providedContext') });
+    expect(context).toHaveClass('italic');
+    expect(context).toHaveTextContent('Supplied timing context.');
+  });
+
+  it('R-03 conclusion retains localized fallback and confidence when English prose is withheld', async () => {
+    const previous = i18n.language;
+    try {
+      await i18n.changeLanguage('hi');
+      const conclusion = { ...selectWealthViewModel(createProductAnalysis()).conclusion, headline: undefined, assessment: undefined, statement: 'English-only conclusion.' };
+      render(<WealthConclusionSection conclusion={conclusion} />);
+      expect(screen.queryByText(conclusion.statement)).toBeNull();
+      expect(screen.getByText(i18n.t('wealth:presentation.narrativeUnavailable'))).toBeInTheDocument();
+      expect(screen.getByText(i18n.t('wealth:presentation.conclusionConfidence') + ': ' + i18n.t('enums:productConfidence.' + conclusion.confidence))).toBeInTheDocument();
+    } finally { await i18n.changeLanguage(previous); }
+  });
+
+  it.each(['BLOCKED', 'CANDIDATES_AVAILABLE'] as const)('R-04 candidate limitations are safe in Hindi (%s)', async status => {
+    const previous = i18n.language;
+    try {
+      await i18n.changeLanguage('hi');
+      const base = selectWealthViewModel(createProductAnalysis()).lifecycle;
+      const lifecycle = { ...base, status, candidateCount: 1, candidates: [{
+        id: 'candidate-fixture', type: 'GAINS', status: 'CANDIDATE', timingLabel: 'समय संकेत।',
+        limitations: ['English-only limitation.', 'सीमा लागू है।']
+      }], statement: 'आकलन की सीमा।', diagnostics: [] };
+      render(<WealthLifecycleSection lifecycle={lifecycle} />);
+      expect(screen.queryByText('English-only limitation.')).toBeNull();
+      if (status === 'BLOCKED') {
+        expect(screen.queryByText('सीमा लागू है।')).toBeNull();
+        expect(screen.getByText(i18n.t('wealth:lifecycle.rulesNotApproved'))).toBeInTheDocument();
+        expect(screen.getByText(i18n.t('wealth:lifecycle.candidates')).parentElement).toHaveTextContent('0');
+      } else {
+        expect(screen.getByText('सीमा लागू है।')).toBeInTheDocument();
+        expect(screen.getByText(i18n.t('wealth:presentation.narrativeUnavailable'))).toBeInTheDocument();
+      }
+    } finally { await i18n.changeLanguage(previous); }
   });
 });
