@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { calculateHoroscope } from '../../engine/astroEngine';
 import { CANONICAL_BIRTH_DETAILS } from '../../test/fixtures/canonicalChart';
+import { makeC9MapperFixtureRecord, mapC9FixtureEvidence } from '../../test/fixtures/careerDashaMapperFixture';
 import { Planet } from '../../types';
 import type { Horoscope } from '../../types';
 import type { AiEvidence } from '../types/aiContextTypes';
@@ -17,8 +18,7 @@ import {
 import type { CareerFinalSynthesisResult } from '../../domain/career/careerFinalSynthesis/careerFinalSynthesisTypes';
 import type { CareerProfessionAnalysis } from '../../domain/career/careerProfession/careerProfessionTypes';
 import type {
-  CareerDashaCanonicalAnalysis,
-  CareerDashaCanonicalEvidence
+  CareerDashaCanonicalAnalysis
 } from '../../domain/career/careerDasha/careerDashaCanonicalTypes';
 import { formatCanonicalDashaPeriodStatement } from '../../domain/career/careerDasha/careerDashaPeriodStatement';
 import { assessCareerDashaPeriod } from '../../domain/career/careerDasha/careerDashaPeriodAssessment';
@@ -87,23 +87,18 @@ function makeCanonicalDashaAnalysis(
   };
 }
 
-/** Explicit synthetic C9 occurrence ownership for adapter-consumer fixtures. */
+/** Synthetic C9 period records with the producer's real identity convention.
+ * The public canonical mapper, not the test, creates the DomainEvidence rows.
+ */
 function withDashaOccurrences(
   canonical: CareerDashaCanonicalAnalysis,
-  rows: readonly { level: 'MD' | 'AD' | 'PD'; id: string; direction?: CareerDashaCanonicalEvidence['direction']; effect?: CareerDashaCanonicalEvidence['effect'] }[]
+  levels: readonly ('MD' | 'AD' | 'PD')[]
 ): CareerDashaCanonicalAnalysis {
   return {
     ...canonical,
-    evidence: rows.map(({ level, id, direction, effect }): CareerDashaCanonicalEvidence => {
-      const period = level === 'MD' ? canonical.md : level === 'AD' ? canonical.ad : canonical.pd;
-      return {
-        id, identityKey: id, level, periodIdentityScope: 'UNSCOPED',
-        planet: period.planet, role: period.role, effect: effect ?? period.effect,
-        direction: direction ?? period.direction, strength: period.strength,
-        statement: period.statement, sourceIds: [],
-        provenance: { source: 'C9_DASHA', activationLevel: level, natalRootIds: [] }
-      };
-    })
+    evidence: levels.map(level => makeC9MapperFixtureRecord(
+      level === 'MD' ? canonical.md : level === 'AD' ? canonical.ad : canonical.pd
+    ))
   };
 }
 
@@ -754,8 +749,11 @@ describe('AI Context Factory', () => {
   });
 
   it('should expose RESOLVED hierarchy-level traceability when all periods have canonical evidence (Finding 2)', () => {
-    // Construct a domain interpretation with career dasha synthesis that produces an AVAILABLE hierarchy
-    // Using timingActivations (legacy path) which is simpler and doesn't require careerDashaSynthesis
+    // The C9 records and actual mapper-emitted ledger establish traceability;
+    // the legacy timingActivations below are compatibility data only.
+    const canonicalDasha = withDashaOccurrences(makeCanonicalDashaAnalysis(Planet.JUPITER, Planet.VENUS, Planet.MARS), ['MD', 'AD', 'PD']);
+    const [mdRecord, adRecord, pdRecord] = canonicalDasha.evidence;
+    const emitted = mapC9FixtureEvidence(canonicalDasha).evidence;
     const careerWithTiming = createDomainInterpretation({
       domain: 'CAREER',
       natalPromise: createNatalPromise({ strength: 'STRONG', supportingEvidenceIds: [], challengingEvidenceIds: [] }),
@@ -764,84 +762,28 @@ describe('AI Context Factory', () => {
       conclusion: createDomainConclusion({ statement: 'Test', confidence: 'HIGH' }),
       conclusionData: {
         internalArtifacts: {
-          canonicalDashaAnalysis: withDashaOccurrences(makeCanonicalDashaAnalysis(Planet.JUPITER, Planet.VENUS, Planet.MARS), [
-            { level: 'MD', id: 'CAREER_DASHA:MD_JUPITER' },
-            { level: 'AD', id: 'CAREER_DASHA:AD_VENUS' },
-            { level: 'PD', id: 'CAREER_DASHA:PD_MARS' }
-          ])
+          canonicalDashaAnalysis: canonicalDasha
         } as CareerInternalArtifacts
       },
-      evidence: [
-        // MD canonical evidence
-        {
-          ...createDomainEvidence({
-            id: 'CAREER_DASHA:MD_JUPITER',
-            identityKey: 'CAREER_DASHA:MD_JUPITER',
-            domain: 'CAREER',
-            ruleId: 'CAREER_DASHA_TIMING_001',
-            sourceType: 'DASHA',
-            role: 'TIMING',
-            strength: 'STRONG',
-            polarity: 'SUPPORTING',
-            statement: 'Jupiter Mahadasha activates career timing'
-          }),
-          source: 'DASHA',
-          phase: 'DASHA_ACTIVATION',
-          timing: { period: 'MD', level: 'MD', planet: Planet.JUPITER }
-        } as any,
-        // AD canonical evidence
-        {
-          ...createDomainEvidence({
-            id: 'CAREER_DASHA:AD_VENUS',
-            identityKey: 'CAREER_DASHA:AD_VENUS',
-            domain: 'CAREER',
-            ruleId: 'CAREER_DASHA_TIMING_001',
-            sourceType: 'DASHA',
-            role: 'TIMING',
-            strength: 'STRONG',
-            polarity: 'SUPPORTING',
-            statement: 'Venus Antardasha activates career timing'
-          }),
-          source: 'DASHA',
-          phase: 'DASHA_ACTIVATION',
-          timing: { period: 'AD', level: 'AD', planet: Planet.VENUS }
-        } as any,
-        // PD canonical evidence
-        {
-          ...createDomainEvidence({
-            id: 'CAREER_DASHA:PD_MARS',
-            identityKey: 'CAREER_DASHA:PD_MARS',
-            domain: 'CAREER',
-            ruleId: 'CAREER_DASHA_TIMING_001',
-            sourceType: 'DASHA',
-            role: 'TIMING',
-            strength: 'STRONG',
-            polarity: 'SUPPORTING',
-            statement: 'Mars Pratyantardasha activates career timing'
-          }),
-          source: 'DASHA',
-          phase: 'DASHA_ACTIVATION',
-          timing: { period: 'PD', level: 'PD', planet: Planet.MARS }
-        } as any
-      ],
+      evidence: emitted,
       timingActivations: [
         {
           period: 'MD',
           planet: Planet.JUPITER,
           effect: 'ACTIVATES',
-          evidenceIds: ['CAREER_DASHA:MD_JUPITER']
+          evidenceIds: [mdRecord.id]
         } as any,
         {
           period: 'AD',
           planet: Planet.VENUS,
           effect: 'ACTIVATES',
-          evidenceIds: ['CAREER_DASHA:AD_VENUS']
+          evidenceIds: [adRecord.id]
         } as any,
         {
           period: 'PD',
           planet: Planet.MARS,
           effect: 'ACTIVATES',
-          evidenceIds: ['CAREER_DASHA:PD_MARS']
+          evidenceIds: [pdRecord.id]
         } as any
       ]
     });
@@ -856,14 +798,17 @@ describe('AI Context Factory', () => {
     // Assert traceability is RESOLVED because all three periods have canonical evidence
     expect(ctxWithHierarchy.career!.timing!.hierarchy!.traceability).toBe('RESOLVED');
     expect(ctxWithHierarchy.career!.timing!.hierarchy!.evidenceIds).toEqual(expect.arrayContaining([
-      'CAREER_DASHA:MD_JUPITER',
-      'CAREER_DASHA:AD_VENUS',
-      'CAREER_DASHA:PD_MARS'
+      mdRecord.id,
+      adRecord.id,
+      pdRecord.id
     ]));
   });
 
   it('should expose DEGRADED hierarchy-level traceability when PD lacks canonical evidence (Finding 2)', () => {
     // Construct a domain interpretation where MD and AD have canonical evidence but PD does not
+    const canonicalDasha = withDashaOccurrences(makeCanonicalDashaAnalysis(Planet.JUPITER, Planet.VENUS, Planet.MARS), ['MD', 'AD', 'PD']);
+    const [mdRecord, adRecord, pdRecord] = canonicalDasha.evidence;
+    const emitted = mapC9FixtureEvidence(canonicalDasha).evidence;
     const careerWithMixedEvidence = createDomainInterpretation({
       domain: 'CAREER',
       natalPromise: createNatalPromise({ strength: 'STRONG', supportingEvidenceIds: [], challengingEvidenceIds: [] }),
@@ -872,62 +817,22 @@ describe('AI Context Factory', () => {
       conclusion: createDomainConclusion({ statement: 'Test', confidence: 'HIGH' }),
       conclusionData: {
         internalArtifacts: {
-          canonicalDashaAnalysis: withDashaOccurrences(makeCanonicalDashaAnalysis(Planet.JUPITER, Planet.VENUS, Planet.MARS), [
-            { level: 'MD', id: 'CAREER_DASHA:MD_JUPITER' },
-            { level: 'AD', id: 'CAREER_DASHA:AD_VENUS' },
-            { level: 'PD', id: 'CAREER_DASHA:PD_MARS' }
-          ])
+          canonicalDashaAnalysis: canonicalDasha
         } as CareerInternalArtifacts
       },
-      evidence: [
-        // MD canonical evidence
-        {
-          ...createDomainEvidence({
-            id: 'CAREER_DASHA:MD_JUPITER',
-            identityKey: 'CAREER_DASHA:MD_JUPITER',
-            domain: 'CAREER',
-            ruleId: 'CAREER_DASHA_TIMING_001',
-            sourceType: 'DASHA',
-            role: 'TIMING',
-            strength: 'STRONG',
-            polarity: 'SUPPORTING',
-            statement: 'Jupiter Mahadasha activates career timing'
-          }),
-          source: 'DASHA',
-          phase: 'DASHA_ACTIVATION',
-          timing: { period: 'MD', level: 'MD', planet: Planet.JUPITER }
-        } as any,
-        // AD canonical evidence
-        {
-          ...createDomainEvidence({
-            id: 'CAREER_DASHA:AD_VENUS',
-            identityKey: 'CAREER_DASHA:AD_VENUS',
-            domain: 'CAREER',
-            ruleId: 'CAREER_DASHA_TIMING_001',
-            sourceType: 'DASHA',
-            role: 'TIMING',
-            strength: 'STRONG',
-            polarity: 'SUPPORTING',
-            statement: 'Venus Antardasha activates career timing'
-          }),
-          source: 'DASHA',
-          phase: 'DASHA_ACTIVATION',
-          timing: { period: 'AD', level: 'AD', planet: Planet.VENUS }
-        } as any
-        // PD canonical evidence is intentionally missing to create DEGRADED traceability
-      ],
+      evidence: emitted.filter(row => row.timing?.level !== 'PD'), // Deliberately missing PD occurrence.
       timingActivations: [
         {
           period: 'MD',
           planet: Planet.JUPITER,
           effect: 'ACTIVATES',
-          evidenceIds: ['CAREER_DASHA:MD_JUPITER']
+          evidenceIds: [mdRecord.id]
         } as any,
         {
           period: 'AD',
           planet: Planet.VENUS,
           effect: 'ACTIVATES',
-          evidenceIds: ['CAREER_DASHA:AD_VENUS']
+          evidenceIds: [adRecord.id]
         } as any,
         {
           period: 'PD',
@@ -947,76 +852,33 @@ describe('AI Context Factory', () => {
 
     // Assert traceability is DEGRADED because PD lacks canonical evidence
     expect(ctxWithMixedHierarchy.career!.timing!.hierarchy!.traceability).toBe('DEGRADED');
-    expect(ctxWithMixedHierarchy.career!.timing!.mahadasha?.evidenceIds).toEqual(['CAREER_DASHA:MD_JUPITER']);
-    expect(ctxWithMixedHierarchy.career!.timing!.antardasha?.evidenceIds).toEqual(['CAREER_DASHA:AD_VENUS']);
+    expect(ctxWithMixedHierarchy.career!.timing!.mahadasha?.evidenceIds).toEqual([mdRecord.id]);
+    expect(ctxWithMixedHierarchy.career!.timing!.antardasha?.evidenceIds).toEqual([adRecord.id]);
     expect(ctxWithMixedHierarchy.career!.timing!.pratyantardasha?.evidenceIds).toEqual([]);
     expect(ctxWithMixedHierarchy.career!.timing!.hierarchy!.evidenceIds).toEqual(expect.arrayContaining([
-      'CAREER_DASHA:MD_JUPITER',
-      'CAREER_DASHA:AD_VENUS'
+      mdRecord.id,
+      adRecord.id
     ]));
   });
 
   it('projects canonical C9 period facts to career timing without CW-09 verdict data', () => {
     const baseDasha = makeCanonicalDashaAnalysis(Planet.JUPITER, Planet.VENUS, Planet.MARS);
-    const canonicalEvidence: CareerDashaCanonicalEvidence[] = [
-      {
-        identityKey: 'CAREER_DASHA:MD:JUPITER',
-        id: 'CAREER_DASHA:MD:JUPITER:SUPPORT',
-        level: 'MD',
-        periodIdentityScope: 'UNSCOPED',
-        planet: Planet.JUPITER,
-        role: 'PRIMARY_DRIVER',
-        effect: 'ACTIVATES',
-        direction: 'SUPPORT',
-        strength: 'STRONG',
-        statement: 'Raw diagnostic MD prose: PRIMARY_DRIVER ACTIVATES.',
-        sourceIds: ['source-md'],
-        provenance: {
-          source: 'C9_DASHA',
-          activationLevel: 'MD',
-          ruleIds: ['rule-md'],
-          natalRootIds: ['root-md']
-        },
-        conditionAssessment: 'FULL',
-        expressionAnalysisStatus: 'FAILED',
-        diagnostics: ['C9_PRIMARY_FALLBACK_EXPRESSION_ANALYSIS_UNAVAILABLE']
-      }
-    ];
-    const canonicalDasha: CareerDashaCanonicalAnalysis = {
-      ...baseDasha,
-      md: {
-        ...baseDasha.md,
-        role: 'PRIMARY_DRIVER',
-        effect: 'ACTIVATES',
-        direction: 'SUPPORT',
-        conditionAssessment: 'FULL',
-        expressionAnalysisStatus: 'FAILED',
-        diagnostics: ['C9_PRIMARY_FALLBACK_EXPRESSION_ANALYSIS_UNAVAILABLE']
-      },
-      evidence: canonicalEvidence
+    const mdPeriod = {
+      ...baseDasha.md,
+      statement: 'Raw diagnostic MD prose: PRIMARY_DRIVER ACTIVATES.',
+      conditionAssessment: 'FULL' as const,
+      expressionAnalysisStatus: 'FAILED' as const,
+      diagnostics: ['C9_PRIMARY_FALLBACK_EXPRESSION_ANALYSIS_UNAVAILABLE' as const]
     };
+    const canonicalDasha = withDashaOccurrences({ ...baseDasha, md: mdPeriod }, ['MD']);
+    const canonicalEvidence = canonicalDasha.evidence;
     const careerInterpretation = createDomainInterpretation({
       domain: 'CAREER',
       natalPromise: createNatalPromise({ strength: 'STRONG', supportingEvidenceIds: [], challengingEvidenceIds: [] }),
       dashaActivation: createDashaActivation({ effect: 'ACTIVATES', evidenceIds: [] }),
       transitTrigger: createTransitTrigger({ effect: 'TRIGGER', evidenceIds: [] }),
       conclusion: createDomainConclusion({ statement: 'Career timing available.', confidence: 'HIGH' }),
-      evidence: [
-        {
-          ...createDomainEvidence({
-            id: 'CAREER_DASHA:MD:JUPITER:SUPPORT',
-            identityKey: 'CAREER_DASHA:MD:JUPITER',
-            domain: 'CAREER',
-            sourceType: 'DASHA',
-            polarity: 'SUPPORTING',
-            strength: 'STRONG',
-            statement: 'Canonical MD evidence'
-          }),
-          source: 'DASHA',
-          phase: 'DASHA_ACTIVATION',
-          timing: { period: 'MD', level: 'MD', planet: Planet.JUPITER }
-        } as any
-      ],
+      evidence: mapC9FixtureEvidence(canonicalDasha).evidence,
       conclusionData: {
         internalArtifacts: { canonicalDashaAnalysis: canonicalDasha } as CareerInternalArtifacts,
         careerTimingSynthesis: {
@@ -1091,7 +953,7 @@ describe('AI Context Factory', () => {
       conditionAssessment: 'FULL',
       expressionAnalysisStatus: 'FAILED',
       diagnostics: ['C9_PRIMARY_FALLBACK_EXPRESSION_ANALYSIS_UNAVAILABLE'],
-      evidenceIds: ['CAREER_DASHA:MD:JUPITER:SUPPORT']
+      evidenceIds: [canonicalEvidence[0].id]
     });
     expect(md?.statement).toBe(
       formatCanonicalDashaPeriodStatement(canonicalDasha.md, canonicalEvidence.length)
@@ -1127,10 +989,13 @@ describe('AI Context Factory', () => {
   });
 
   it('preserves MD/AD/PD evidence across a mixed-availability career hierarchy', () => {
-    const baseDasha = withDashaOccurrences(makeCanonicalDashaAnalysis(Planet.JUPITER, Planet.VENUS, Planet.MARS), [
-      { level: 'MD', id: 'CAREER_DASHA:MD_JUPITER_MIXED' },
-      { level: 'PD', id: 'CAREER_DASHA:PD_MARS_MIXED', direction: 'CHALLENGE', effect: 'CHALLENGES' }
-    ]);
+    const base = makeCanonicalDashaAnalysis(Planet.JUPITER, Planet.VENUS, Planet.MARS);
+    const canonicalDasha = withDashaOccurrences({
+      ...base,
+      ad: { ...base.ad, effect: 'INSUFFICIENT_DATA', direction: 'UNAVAILABLE', strength: 'UNDETERMINED', semanticStatus: 'UNAVAILABLE' },
+      pd: { ...base.pd, effect: 'CHALLENGES', direction: 'CHALLENGE', semanticStatus: 'CHALLENGING' }
+    }, ['MD', 'PD']);
+    const [mdRecord, pdRecord] = canonicalDasha.evidence;
     const careerWithPartialAvailability = createDomainInterpretation({
       domain: 'CAREER',
       natalPromise: createNatalPromise({ strength: 'STRONG', supportingEvidenceIds: [], challengingEvidenceIds: [] }),
@@ -1139,48 +1004,10 @@ describe('AI Context Factory', () => {
       conclusion: createDomainConclusion({ statement: 'Test', confidence: 'HIGH' }),
       conclusionData: {
         internalArtifacts: {
-          canonicalDashaAnalysis: {
-            ...baseDasha,
-            md: { ...baseDasha.md, effect: 'ACTIVATES' },
-            ad: { ...baseDasha.ad, effect: 'INSUFFICIENT_DATA' },
-            pd: { ...baseDasha.pd, effect: 'CHALLENGES' }
-          }
+          canonicalDashaAnalysis: canonicalDasha
         } as CareerInternalArtifacts
       },
-      evidence: [
-        {
-          ...createDomainEvidence({
-            id: 'CAREER_DASHA:MD_JUPITER_MIXED',
-            identityKey: 'CAREER_DASHA:MD_JUPITER_MIXED',
-            domain: 'CAREER',
-            ruleId: 'CAREER_DASHA_TIMING_001',
-            sourceType: 'DASHA',
-            role: 'TIMING',
-            strength: 'STRONG',
-            polarity: 'SUPPORTING',
-            statement: 'Jupiter Mahadasha activates career timing'
-          }),
-          source: 'DASHA',
-          phase: 'DASHA_ACTIVATION',
-          timing: { period: 'MD', level: 'MD', planet: Planet.JUPITER }
-        } as any,
-        {
-          ...createDomainEvidence({
-            id: 'CAREER_DASHA:PD_MARS_MIXED',
-            identityKey: 'CAREER_DASHA:PD_MARS_MIXED',
-            domain: 'CAREER',
-            ruleId: 'CAREER_DASHA_TIMING_001',
-            sourceType: 'DASHA',
-            role: 'TIMING',
-            strength: 'STRONG',
-            polarity: 'CHALLENGING',
-            statement: 'Mars Pratyantardasha challenges career timing'
-          }),
-          source: 'DASHA',
-          phase: 'DASHA_ACTIVATION',
-          timing: { period: 'PD', level: 'PD', planet: Planet.MARS }
-        } as any
-      ]
+      evidence: mapC9FixtureEvidence(canonicalDasha).evidence
     });
 
     const contextWithPartialAvailability = buildAiContext(horoscope, {
@@ -1190,18 +1017,18 @@ describe('AI Context Factory', () => {
 
     expect(timing?.status).toBe('AVAILABLE');
     expect(timing?.hierarchy?.primary.effect).toBe('ACTIVATES');
-    expect(timing?.mahadasha?.evidenceIds).toEqual(['CAREER_DASHA:MD_JUPITER_MIXED']);
+    expect(timing?.mahadasha?.evidenceIds).toEqual([mdRecord.id]);
     expect(timing?.antardasha?.effect).toBe('INSUFFICIENT_DATA');
     expect(timing?.antardasha?.evidenceIds).toEqual([]);
     expect(timing?.antardasha?.traceability).toBe('DEGRADED');
     expect(timing?.hierarchy?.modifier.effect).toBe('INSUFFICIENT_DATA');
     expect(timing?.pratyantardasha?.effect).toBe('CHALLENGES');
-    expect(timing?.pratyantardasha?.evidenceIds).toEqual(['CAREER_DASHA:PD_MARS_MIXED']);
+    expect(timing?.pratyantardasha?.evidenceIds).toEqual([pdRecord.id]);
     expect(timing?.hierarchy?.trigger.effect).toBe('CHALLENGES');
     expect(timing?.hierarchy?.traceability).toBe('DEGRADED');
     expect(timing?.hierarchy?.evidenceIds).toEqual(expect.arrayContaining([
-      'CAREER_DASHA:MD_JUPITER_MIXED',
-      'CAREER_DASHA:PD_MARS_MIXED'
+      mdRecord.id,
+      pdRecord.id
     ]));
     expect(timing?.hierarchy?.evidenceIds).not.toContain('CAREER_DASHA:AD_VENUS_MIXED');
   });
@@ -2541,87 +2368,22 @@ describe('AI Context Factory', () => {
     });
 
     it('should scope hierarchy evidenceIds to period and planet (Finding 2)', () => {
+      const canonicalDasha = withDashaOccurrences(makeCanonicalDashaAnalysis(Planet.JUPITER, Planet.SATURN, Planet.MARS), ['MD', 'AD', 'PD']);
+      const [mdRecord, adRecord, pdRecord] = canonicalDasha.evidence;
+      const foreignDasha = withDashaOccurrences(makeCanonicalDashaAnalysis(Planet.VENUS, Planet.SATURN, Planet.MARS), ['MD']);
+      const foreignRecord = foreignDasha.evidence[0];
+      const emitted = mapC9FixtureEvidence(canonicalDasha).evidence;
+      const foreign = mapC9FixtureEvidence(foreignDasha).evidence;
       const customCareerInterpretation = createDomainInterpretation({
         domain: 'CAREER',
         natalPromise: createNatalPromise({ strength: 'STRONG', supportingEvidenceIds: [], challengingEvidenceIds: [] }),
         dashaActivation: createDashaActivation({ effect: 'ACTIVATES', evidenceIds: [] }),
         transitTrigger: createTransitTrigger({ effect: 'TRIGGER', evidenceIds: [] }),
         conclusion: createDomainConclusion({ statement: 'Career active', confidence: 'HIGH' }),
-        evidence: [
-          {
-            ...createDomainEvidence({
-              id: 'CAREER_DASHA:MD:JUPITER:SUPPORT',
-              identityKey: 'CAREER_DASHA:MD:JUPITER:SUPPORT',
-              domain: 'CAREER',
-              sourceType: 'DASHA',
-              polarity: 'SUPPORTING',
-              strength: 'STRONG',
-              statement: 'Jupiter Mahadasha activates career'
-            }),
-            source: 'DASHA',
-            phase: 'DASHA_ACTIVATION',
-            timing: {
-              period: 'MD', level: 'MD',
-              planet: Planet.JUPITER
-            }
-          } as any,
-          {
-            ...createDomainEvidence({
-              id: 'CAREER_DASHA:AD:SATURN:SUPPORT',
-              identityKey: 'CAREER_DASHA:AD:SATURN:SUPPORT',
-              domain: 'CAREER',
-              sourceType: 'DASHA',
-              polarity: 'SUPPORTING',
-              strength: 'STRONG',
-              statement: 'Saturn Antardasha modifies career'
-            }),
-            source: 'DASHA',
-            phase: 'DASHA_ACTIVATION',
-            timing: {
-              period: 'AD', level: 'AD',
-              planet: Planet.SATURN
-            }
-          } as any,
-          {
-            ...createDomainEvidence({
-              id: 'CAREER_DASHA:PD:MARS:SUPPORT',
-              identityKey: 'CAREER_DASHA:PD:MARS:SUPPORT',
-              domain: 'CAREER',
-              sourceType: 'DASHA',
-              polarity: 'SUPPORTING',
-              strength: 'STRONG',
-              statement: 'Mars Pratyantardasha triggers career'
-            }),
-            source: 'DASHA',
-            phase: 'DASHA_ACTIVATION',
-            timing: {
-              period: 'PD', level: 'PD',
-              planet: Planet.MARS
-            }
-          } as any,
-          {
-            ...createDomainEvidence({
-              id: 'CAREER_DASHA:MD:VENUS:SUPPORT',
-              sourceType: 'DASHA',
-              polarity: 'SUPPORTING',
-              strength: 'STRONG',
-              statement: 'Venus Mahadasha - unrelated period'
-            }),
-            source: 'DASHA',
-            phase: 'DASHA_ACTIVATION',
-            timing: {
-              period: 'MD', level: 'MD',
-              planet: Planet.VENUS
-            }
-          } as any
-        ],
+        evidence: [...emitted, ...foreign], // Deliberate cross-assembly negative control.
         conclusionData: {
           internalArtifacts: {
-            canonicalDashaAnalysis: withDashaOccurrences(makeCanonicalDashaAnalysis(Planet.JUPITER, Planet.SATURN, Planet.MARS), [
-              { level: 'MD', id: 'CAREER_DASHA:MD:JUPITER:SUPPORT' },
-              { level: 'AD', id: 'CAREER_DASHA:AD:SATURN:SUPPORT' },
-              { level: 'PD', id: 'CAREER_DASHA:PD:MARS:SUPPORT' }
-            ])
+            canonicalDashaAnalysis: canonicalDasha
           } as CareerInternalArtifacts,
           careerDashaSynthesis: {
             md: {
@@ -2678,20 +2440,20 @@ describe('AI Context Factory', () => {
       const hierarchyEvidenceIds = aiContext.career?.timing?.hierarchy?.evidenceIds ?? [];
 
       // Should include MD (Jupiter), AD (Saturn), and PD (Mars) evidence
-      expect(hierarchyEvidenceIds).toContain('CAREER_DASHA:MD:JUPITER:SUPPORT');
-      expect(hierarchyEvidenceIds).toContain('CAREER_DASHA:AD:SATURN:SUPPORT');
-      expect(hierarchyEvidenceIds).toContain('CAREER_DASHA:PD:MARS:SUPPORT');
+      expect(hierarchyEvidenceIds).toContain(mdRecord.id);
+      expect(hierarchyEvidenceIds).toContain(adRecord.id);
+      expect(hierarchyEvidenceIds).toContain(pdRecord.id);
 
       // Should NOT include unrelated Venus MD evidence
-      expect(hierarchyEvidenceIds).not.toContain('CAREER_DASHA:MD:VENUS:SUPPORT');
+      expect(hierarchyEvidenceIds).not.toContain(foreignRecord.id);
 
       // Verify the helper function behavior independently
       const mdResult = mapPeriodToCanonicalEvidenceIds(customCareerInterpretation, 'MD', Planet.JUPITER);
-      expect(mdResult.evidenceIds).toEqual(['CAREER_DASHA:MD:JUPITER:SUPPORT']);
+      expect(mdResult.evidenceIds).toEqual([mdRecord.id]);
       expect(mdResult.traceability).toBe('RESOLVED');
 
       const venusResult = mapPeriodToCanonicalEvidenceIds(customCareerInterpretation, 'MD', Planet.VENUS);
-      expect(venusResult.evidenceIds).toEqual(['CAREER_DASHA:MD:VENUS:SUPPORT']);
+      expect(venusResult.evidenceIds).toEqual([foreignRecord.id]);
       expect(venusResult.traceability).toBe('RESOLVED');
 
       const unknownResult = mapPeriodToCanonicalEvidenceIds(customCareerInterpretation, 'MD', Planet.MERCURY);
