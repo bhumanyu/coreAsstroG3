@@ -14,6 +14,8 @@ import {
   resolveSelectedMdAdPeriod,
   MD_AD_PERIOD_RESOLVER_VERSION,
   listSelectableMdAdPeriods,
+  encodeMahadashaId,
+  encodeAntardashaId,
   encodePratyantardashaId
 } from './selectedMdAdPeriod';
 
@@ -128,6 +130,126 @@ describe('selectedPeriodActivationContext', () => {
         createSelectedPeriodId(selection.mahadashaId, selection.antardashaId, pratyantardashaId)
       );
     }
+  });
+
+  it('rejects duplicate PD children with the same canonical producer identity', () => {
+    const report = makeReport();
+    const selection = selectionFor(report);
+    const md = report.mahadashas[0] as any;
+    const ad = md.antardashas[0] as any;
+    md.periodId = 'DASHA:V1:MAHADASHA:JUPITER:2020-01-01T00:00:00.000Z:2036-01-01T00:00:00.000Z';
+    ad.periodId = 'DASHA:V1:ANTARDASHA:SATURN:2020-01-01T00:00:00.000Z:2022-01-01T00:00:00.000Z';
+    ad.parentPeriodId = md.periodId;
+    const pdId = 'DASHA:V1:PRATYANTARDASHA:MERCURY:2021-01-01T00:00:00.000Z:2021-02-01T00:00:00.000Z';
+    ad.pratyantardashas = [
+      { ...mockNatal(Planet.MERCURY), planet: Planet.MERCURY, start: '2021-01-01T00:00:00.000Z', end: '2021-02-01T00:00:00.000Z', periodId: pdId, parentPeriodId: ad.periodId, natal: mockNatal(Planet.MERCURY), evidence: [], confidence: 'HIGH' },
+      { ...mockNatal(Planet.MERCURY), planet: Planet.MERCURY, start: '2021-01-01T00:00:00.000Z', end: '2021-02-01T00:00:00.000Z', periodId: pdId, parentPeriodId: ad.periodId, natal: mockNatal(Planet.MERCURY), evidence: [], confidence: 'HIGH' }
+    ];
+    const result = createSelectedPeriodActivationContext({
+      report,
+      selection: { ...selection, mahadashaId: md.periodId, antardashaId: ad.periodId, pratyantardashaId: pdId },
+      analysisAsOf: '2021-01-15T00:00:00.000Z'
+    });
+    expect(result.ok).toBe(false);
+  });
+
+  it('rejects canonical PD with the wrong parent and handles missing parent explicitly', () => {
+    const report = makeReport();
+    const selection = selectionFor(report);
+    const md = report.mahadashas[0] as any;
+    const ad = md.antardashas[0] as any;
+    md.periodId = 'DASHA:V1:MAHADASHA:JUPITER:2020-01-01T00:00:00.000Z:2036-01-01T00:00:00.000Z';
+    ad.periodId = 'DASHA:V1:ANTARDASHA:SATURN:2020-01-01T00:00:00.000Z:2022-01-01T00:00:00.000Z';
+    ad.parentPeriodId = md.periodId;
+    const pdId = 'DASHA:V1:PRATYANTARDASHA:MERCURY:2021-01-01T00:00:00.000Z:2021-02-01T00:00:00.000Z';
+    ad.pratyantardashas = [{
+      planet: Planet.MERCURY,
+      start: '2021-01-01T00:00:00.000Z',
+      end: '2021-02-01T00:00:00.000Z',
+      periodId: pdId,
+      parentPeriodId: 'DASHA:V1:ANTARDASHA:SATURN:1999-01-01T00:00:00.000Z:2001-01-01T00:00:00.000Z',
+      natal: mockNatal(Planet.MERCURY),
+      evidence: [],
+      confidence: 'HIGH'
+    }];
+    expect(createSelectedPeriodActivationContext({
+      report,
+      selection: { ...selection, mahadashaId: md.periodId, antardashaId: ad.periodId, pratyantardashaId: pdId },
+      analysisAsOf: '2021-01-15T00:00:00.000Z'
+    })).toMatchObject({ ok: false });
+
+    delete (ad.pratyantardashas[0] as any).parentPeriodId;
+    expect(createSelectedPeriodActivationContext({
+      report,
+      selection: { ...selection, mahadashaId: md.periodId, antardashaId: ad.periodId, pratyantardashaId: pdId },
+      analysisAsOf: '2021-01-15T00:00:00.000Z'
+    })).toMatchObject({ ok: false });
+  });
+
+  it('rejects legacy PD when multiple matching child producers remain ambiguous', () => {
+    const report = makeReport();
+    const selection = selectionFor(report);
+    const ad = (report.mahadashas[0] as any).antardashas[0];
+    ad.pratyantardashas = [
+      { planet: Planet.MERCURY, start: '2021-01-01T00:00:00.000Z', end: '2021-02-01T00:00:00.000Z', natal: mockNatal(Planet.MERCURY), evidence: [], confidence: 'HIGH' },
+      { planet: Planet.MERCURY, start: '2021-01-01T00:00:00.000Z', end: '2021-02-01T00:00:00.000Z', natal: mockNatal(Planet.MERCURY), evidence: [], confidence: 'HIGH' }
+    ];
+    const pdId = encodePratyantardashaId(
+      Planet.MERCURY,
+      '2021-01-01T00:00:00.000Z',
+      '2021-02-01T00:00:00.000Z',
+      selection.antardashaId
+    );
+    expect(createSelectedPeriodActivationContext({
+      report,
+      selection: { ...selection, pratyantardashaId: pdId },
+      analysisAsOf: '2021-01-15T00:00:00.000Z'
+    })).toEqual({ ok: false, error: 'INVALID_SELECTED_PERIOD' });
+  });
+
+  it('validates mixed canonical MD/AD with legacy PD and reverse without cross-contamination', () => {
+    const canonicalReport = makeReport();
+    const canonicalMd = canonicalReport.mahadashas[0] as any;
+    const canonicalAd = canonicalMd.antardashas[0] as any;
+    canonicalMd.periodId = 'DASHA:V1:MAHADASHA:JUPITER:2020-01-01T00:00:00.000Z:2036-01-01T00:00:00.000Z';
+    canonicalAd.periodId = 'DASHA:V1:ANTARDASHA:SATURN:2020-01-01T00:00:00.000Z:2022-01-01T00:00:00.000Z';
+    canonicalAd.parentPeriodId = canonicalMd.periodId;
+    canonicalAd.pratyantardashas = [{
+      planet: Planet.MERCURY,
+      start: '2021-01-01T00:00:00.000Z',
+      end: '2021-02-01T00:00:00.000Z',
+      periodId: 'DASHA:V1:PRATYANTARDASHA:MERCURY:2021-01-01T00:00:00.000Z:2021-02-01T00:00:00.000Z',
+      parentPeriodId: canonicalAd.periodId,
+      natal: mockNatal(Planet.MERCURY),
+      evidence: [],
+      confidence: 'HIGH'
+    }];
+    const legacyPdId = encodePratyantardashaId(
+      Planet.MERCURY,
+      '2021-01-01T00:00:00.000Z',
+      '2021-02-01T00:00:00.000Z',
+      canonicalAd.periodId
+    );
+    const mixed = createSelectedPeriodActivationContext({
+      report: canonicalReport,
+      selection: { mahadashaId: canonicalMd.periodId, antardashaId: canonicalAd.periodId, pratyantardashaId: legacyPdId },
+      analysisAsOf: '2021-01-15T00:00:00.000Z'
+    });
+    expect(mixed.ok).toBe(true);
+
+    const reversePd = (canonicalAd.pratyantardashas[0] as any);
+    const legacyMdId = encodeMahadashaId(canonicalMd.planet, canonicalMd.start, canonicalMd.end);
+    const legacyAdId = encodeAntardashaId(canonicalAd.planet, canonicalAd.start, canonicalAd.end, legacyMdId);
+    const reverse = createSelectedPeriodActivationContext({
+      report: canonicalReport,
+      selection: {
+        mahadashaId: legacyMdId,
+        antardashaId: legacyAdId,
+        pratyantardashaId: reversePd.periodId
+      },
+      analysisAsOf: '2021-01-15T00:00:00.000Z'
+    });
+    expect(reverse.ok).toBe(true);
   });
 
   describe('canonical node references', () => {
