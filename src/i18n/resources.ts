@@ -665,9 +665,12 @@ export const resources = {
         transit: {
           title: 'Transit Timing',
           description: 'Gochara transit movements evaluated strictly as trigger and timing context',
-          neutralStatement: 'Transit trigger active with neutral baseline manifestation.',
+          missingStatement: {"trigger":"A transit trigger was identified; no additional explanation was supplied.","modifier":"A transit modifier was identified; no additional explanation was supplied.","challenge":"A challenging transit effect was identified; no additional explanation was supplied.","noMaterialTrigger":"No material transit trigger was identified.","unknown":"The transit effect is undetermined.","insufficientData":"There is insufficient information to assess the transit effect.","unavailable":"The transit effect assessment is unavailable.","partial":"Transit timing information is partially available.","conditional":"The transit timing assessment is conditional."},
+          availabilityLabel: 'Availability: {{value}}',
+          effectLabel: 'Effect: {{value}}',
+          unknownEffect: 'Undetermined effect',
           unavailableFor: 'Transit timing data currently unavailable for {{domain}}.',
-          methodology: 'Planetary transits provide timing or trigger context for natal potentials without generating isolated predictions.'
+          methodology: 'Planetary transits provide timing or trigger context. They do not establish natal promise or guarantee outcomes.'
         },
         domainActivation: {
           title: 'Life Domain Timing Activations',
@@ -4825,9 +4828,12 @@ export const resources = {
         transit: {
           title: 'गोचर समय',
           description: 'गोचर गतियों का मूल्यांकन केवल ट्रिगर और समय संदर्भ के रूप में',
-          neutralStatement: 'तटस्थ आधार अभिव्यक्ति के साथ गोचर ट्रिगर सक्रिय।',
+          missingStatement: {"trigger":"गोचर का एक सक्रियकारी संकेत पहचाना गया है; अतिरिक्त व्याख्या उपलब्ध नहीं है।","modifier":"गोचर का एक संशोधक प्रभाव पहचाना गया है; अतिरिक्त व्याख्या उपलब्ध नहीं है।","challenge":"गोचर का एक चुनौतीपूर्ण प्रभाव पहचाना गया है; अतिरिक्त व्याख्या उपलब्ध नहीं है।","noMaterialTrigger":"गोचर का कोई महत्वपूर्ण सक्रियकारी संकेत नहीं मिला।","unknown":"गोचर का प्रभाव निर्धारित नहीं हो सका।","insufficientData":"गोचर प्रभाव के आकलन के लिए पर्याप्त जानकारी नहीं है।","unavailable":"गोचर प्रभाव का आकलन उपलब्ध नहीं है।","partial":"गोचर समय की जानकारी आंशिक रूप से उपलब्ध है।","conditional":"गोचर समय का आकलन सशर्त है।"},
+          availabilityLabel: 'उपलब्धता: {{value}}',
+          effectLabel: 'प्रभाव: {{value}}',
+          unknownEffect: 'अनिर्धारित प्रभाव',
           unavailableFor: '{{domain}} के लिए गोचर समय डेटा वर्तमान में अनुपलब्ध है।',
-          methodology: 'ग्रह गोचर जन्मजात संभावनाओं के लिए समय या ट्रिगर संदर्भ प्रदान करते हैं, बिना अलग-थलग भविष्यवाणियाँ बनाए।'
+          methodology: 'ग्रहों के गोचर समय या सक्रियकारी संकेत का संदर्भ देते हैं। वे जन्मकुंडली की मूल संभावनाएँ स्थापित नहीं करते और किसी परिणाम की गारंटी नहीं देते।'
         },
         domainActivation: {
           title: 'जीवन क्षेत्र समय सक्रियण',

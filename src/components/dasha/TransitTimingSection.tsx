@@ -8,6 +8,7 @@ import {
 } from './dashaFormat';
 import { Compass, Info, Briefcase, Coins } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { resolveTransitPresentationState } from './transitFormat';
 import { enumLabel } from '../../i18n/enumLabels';
 
 export interface TransitTimingSectionProps {
@@ -23,50 +24,48 @@ interface DomainTransitBlockProps {
 const DomainTransitBlock: React.FC<DomainTransitBlockProps> = ({ label, transit, icon }) => {
   const { t } = useTranslation('dasha');
   const { t: tEnum } = useTranslation('enums');
-  const isAvailable = transit.status !== 'UNAVAILABLE';
-  const availabilityLabel = enumLabel(tEnum, 'dashaAvailability', transit.status);
-  const availabilityClass = getAvailabilityBadgeClass(transit.status);
-  const effectLabel = enumLabel(tEnum, 'transitEffect', transit.effect);
+  const presentation = resolveTransitPresentationState(transit);
+  const availabilityLabel = enumLabel(tEnum, 'dashaAvailability', presentation.status);
+  const availabilityClass = getAvailabilityBadgeClass(presentation.status);
+  const effectLabel = presentation.knownEffect
+    ? enumLabel(tEnum, 'transitEffect', presentation.knownEffect)
+    : t('sections.transit.unknownEffect');
 
   return (
-    <div className="bg-ca-bg/60 border border-ca-border rounded-xl p-4 space-y-3 flex flex-col justify-between">
+    <section aria-label={label} className="min-w-0 bg-ca-bg/60 border border-ca-border rounded-xl p-4 space-y-3 flex flex-col justify-between">
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ca-border/80 pb-2.5">
           <div className="flex items-center gap-2">
             <span className="text-ca-text-muted">{icon}</span>
-            <h3 className="text-sm font-semibold text-ca-text">{label}</h3>
+            <h3 className="text-base font-bold text-ca-text">{label}</h3>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <span
-              className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider border ${availabilityClass}`}
+              aria-label={t('sections.transit.availabilityLabel', { value: availabilityLabel })}
+              className={`px-2 py-0.5 rounded text-xs font-semibold border ${availabilityClass}`}
             >
               {availabilityLabel}
             </span>
-            {isAvailable && (
-              <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase border bg-sky-950/60 border-sky-800/80 text-sky-300">
+            {presentation.showEffect && (
+              <span aria-label={t('sections.transit.effectLabel', { value: effectLabel })} className="px-2 py-0.5 rounded-full text-xs font-medium border border-ca-primary/40 bg-ca-bg text-ca-text">
                 {effectLabel}
               </span>
             )}
           </div>
         </div>
 
-        {isAvailable ? (
-          transit.statement ? (
-            <p className="text-xs text-ca-text-muted leading-relaxed font-sans">
-              {transit.statement}
-            </p>
-          ) : (
-            <p className="text-xs text-ca-text-muted italic">
-              {t('sections.transit.neutralStatement')}
-            </p>
-          )
-        ) : (
-          <p className="text-xs text-ca-text-muted italic">
-            {t('sections.transit.unavailableFor', { domain: label.toLowerCase() })}
-          </p>
+        {presentation.status === 'UNAVAILABLE' && (
+          <p className="text-sm text-ca-text-muted italic">{t('sections.transit.unavailableFor', { domain: label })}</p>
         )}
+        {presentation.statement ? (
+          <p className="text-sm text-ca-text leading-relaxed break-words whitespace-pre-wrap">{presentation.statement}</p>
+        ) : presentation.status !== 'UNAVAILABLE' ? (
+          <p className="text-sm text-ca-text-muted italic leading-relaxed">
+            {t(presentation.missingStatementKey, { domain: label })}
+          </p>
+        ) : null}
       </div>
-    </div>
+    </section>
   );
 };
 
@@ -74,7 +73,7 @@ export const TransitTimingSection: React.FC<TransitTimingSectionProps> = ({ tran
   const { t } = useTranslation('dasha');
   const { t: tEnum } = useTranslation('enums');
   return (
-    <div className="bg-ca-surface/70 border border-ca-border rounded-2xl p-6 space-y-4">
+    <div className="bg-ca-surface/70 border border-ca-border rounded-2xl p-4 sm:p-6 space-y-4">
       {/* Section Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-ca-border/80">
         <div className="flex items-center gap-2.5">
