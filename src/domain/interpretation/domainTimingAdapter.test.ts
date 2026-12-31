@@ -1503,7 +1503,8 @@ describe('E-04B canonical product projection', () => {
     const resolved = project({ ...canonical, overallEffect: 'PARTIALLY_ACTIVATES', overallDirection: 'MIXED', semanticStatus: 'MIXED', resolutionStatus: 'RESOLVED', dominantLevel: 'MD' });
     expect(resolved.timing).toMatchObject({ canonicalOverallEffect: 'PARTIALLY_ACTIVATES', canonicalResolutionStatus: 'RESOLVED', canonicalOverallDirection: 'MIXED' });
     const absent = buildNormalizedCareerTiming(createDomainInterpretation({
-      domain: 'CAREER', conclusion: createDomainConclusion({ statement: 'Historical snapshot' }),
+      domain: 'CAREER', natalPromise: createNatalPromise({ strength: 'UNDETERMINED' }),
+      conclusion: createDomainConclusion({ statement: 'Historical snapshot' }),
       evidence: [], conclusionData: {}
     }));
     expect(absent?.status).toBe('UNAVAILABLE');
