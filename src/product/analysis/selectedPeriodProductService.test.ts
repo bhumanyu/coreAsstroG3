@@ -218,8 +218,15 @@ describe('buildProductSelectedPeriodSynthesis (PBA-07)', () => {
     if (!result.ok) throw new Error(result.error);
     expect(result.value.canonicalDashaProjection?.canonical.pd.periodId).toBe(pd.periodId);
     expect(result.value.periodIdentity?.pratyantardasha?.periodId).toBe(pd.periodId);
-    expect(buildProductSelectedPeriodSynthesis({ ...input, selection: { ...input.selection, pratyantardashaId: 'foreign-pd' } }))
-      .toEqual({ ok: false, error: 'INVALID_SELECTED_PERIOD' });
+    const rejected = buildProductSelectedPeriodSynthesis({ ...input, selection: { ...input.selection, pratyantardashaId: 'foreign-pd' } });
+    expect(rejected.ok).toBe(true);
+    if (!rejected.ok) throw new Error(rejected.error);
+    const mapped = mapSelectedPeriodSynthesis(rejected.value);
+    expect(mapped.period.rejectedPratyantardashaId).toBe('foreign-pd');
+    expect(mapped.career.canonicalDashaDiagnostic).toBe('INVALID_SELECTED_CAREER_PD');
+    expect(mapped.career.canonicalDashaProjection).toBeUndefined();
+    expect(mapped.provenance.career.status).toBe('MISSING');
+    expect(mapped.provenance.wealth.status).toBe('PRESENT');
   });
 
   function expectUnavailableWealthExport(
