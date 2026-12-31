@@ -1,6 +1,6 @@
 # E-04A — Career Dasha Product Projection Audit and Contract
 
-**Status:** Static audit complete; proposed implementation boundary awaits owner approval.
+**Status:** Static audit reviewed; owner authorized implementation and reported local npm test passed on 2026-12-31. CI and other release checks excluded from this development gate.
 **Repository:** bhumanyu/coreAsstroG3
 **Audited base:** main at bda044bcb250e4e685d9c67057adeeef7094279d
 **Scope:** Eight requested production files and their direct consumers. No production or test files changed.
@@ -13,7 +13,7 @@ career.conclusionData.internalArtifacts.canonicalDashaAnalysis
 
 The eight product files do not consume that source consistently. domainTimingAdapter.ts maps canonical C9 period records into CareerTimingProduct, but the product DTO is a reduced projection. lifeAnalysisMapper.ts separately reads career.timingActivations, indexes MD/AD/PD and calls synthesizeCareerDashaHierarchy; that path re-resolves effect-only inputs through a deprecated utility. buildDashaTimingViewModel.ts repeats this synthesis from timingActivations. dashaCareerHierarchy.ts and dashaHierarchyUtils.ts implement that duplicate projection.
 
-aiContextFactory.ts is an additional production consumer outside the eight-file list. It calls synthesizeCareerDashaHierarchy from reduced MD/AD/PD timing values and must be included in E-04C migration.
+aiContextFactory.ts is an additional production consumer outside the eight-file list. It calls synthesizeCareerDashaHierarchy from reduced MD/AD/PD timing values and must be migrated in E-06 (AI boundary); do not change AI production mapping in E-04.
 
 Selected-period processing is a distinct path. selectedPeriodProductService.ts builds a selected activation from the validated selected-period context and invokes the selected Career Dasha activation builder. This is not a lookup of the already-computed current C9 period. E-04D must preserve that distinction and must not substitute a current-period result or another same-planet period.
 
@@ -45,7 +45,7 @@ For selected-period synthesis, selectedPeriodProductService.ts is the orchestrat
 | dashaCareerHierarchy.ts / synthesizeCareerDashaHierarchy | Calls combineTimingHierarchy and builds a second Career hierarchy DTO/summary from period effects and evidence IDs. | Stop using as Career authority/projection. |
 | lifeAnalysisMapper.ts | Reads career.timingActivations, indexes MD/AD/PD and calls synthesizeCareerDashaHierarchy; separately builds normalized timing through the canonical adapter. | Route Career hierarchy/timing through the shared canonical projection. Keep C11 badge source separate. |
 | buildDashaTimingViewModel.ts | Accepts CareerTimingProduct or DomainInterpretation; maps canonical timing for the latter, but separately reads timingActivations and calls synthesizeCareerDashaHierarchy. | Remove duplicate Career hierarchy construction. Keep temporal Dasha timeline generation separate. |
-| aiContextFactory.ts (outside the eight files) | Calls synthesizeCareerDashaHierarchy using reduced MD/AD/PD timing values. | Include in E-04C consumer migration. |
+| aiContextFactory.ts (outside the eight files) | Calls synthesizeCareerDashaHierarchy using reduced MD/AD/PD timing values. | Document dependency; migrate in E-06, not E-04. |
 | domainTimingAdapter.ts / deriveCareerTimingEffect | Reduces projected MD+AD effects to SUPPORT/CHALLENGE/MIXED/NEUTRAL. This is a second aggregate interpretation, not a copy of canonical hierarchy. | Classify and remove/replace as part of canonical projection migration; never replace C11 conclusion. |
 
 The canonical C9 domain path already resolves hierarchy through Career activation integration and the shared domain resolver. The listed product paths are downstream re-resolution/re-aggregation, not the authoritative C9 producer.
@@ -118,6 +118,8 @@ The proposed wrapper reuses CareerDashaCanonicalAnalysis and CareerTimingProduct
       readonly scope: CareerDashaProductProjectionScope;
       /** Exact canonical source object; do not recalculate or reconstruct verdicts. */
       readonly canonical: CareerDashaCanonicalAnalysis;
+      /** C11 is separate, optional, and not used to derive C9 verdicts. */
+      readonly finalSynthesis?: CareerFinalSynthesisResult;
       /** Existing product timing projection mapped from canonical period records. */
       readonly timing: CareerTimingProduct;
     }
@@ -126,7 +128,7 @@ Existing type sources:
 - CareerDashaCanonicalAnalysis from domain/career/careerDasha/careerDashaCanonicalTypes.
 - CareerTimingProduct from product/life-analysis/lifeAnalysisTypes.
 
-This is a proposal for E-04B review, not yet an approved production type. Before implementation, verify the complete canonical period/hierarchy type definitions field by field. Do not duplicate fields already present on canonical. Extend an existing product DTO only where a consumer genuinely needs the field, copying it verbatim.
+The owner authorized implementation on 2026-12-31; the E-04B implementation must preserve the following boundaries. Before implementation, verify the complete canonical period/hierarchy type definitions field by field. Do not duplicate fields already present on canonical. Extend an existing product DTO only where a consumer genuinely needs the field, copying it verbatim.
 
 ### Scope invariants
 
@@ -143,7 +145,7 @@ This is a proposal for E-04B review, not yet an approved production type. Before
 Read the exact canonicalDashaAnalysis object. Map canonical MD/AD/PD without resolver calls or derived combined verdicts. Preserve level, planet, periodId, parentPeriodId, interval, effect, direction, strength, role, status, evidence and diagnostics. Keep unknown/missing/unavailable states distinct. Never map UNAVAILABLE→NEUTRAL, UNDETERMINED→WEAK, or create IDs. Keep Wealth adapter independent.
 
 ### E-04C — hierarchy and life-analysis
-Replace Career effect-only re-resolution in lifeAnalysisMapper, buildDashaTimingViewModel and AI context with canonical C9 hierarchy projection. Keep C11-derived Career badge separate. Retain generic helpers where Wealth/non-Career consumers depend on them. Do not combine AD+PD into a replacement MD or infer hierarchy verdicts.
+Replace Career effect-only re-resolution in lifeAnalysisMapper and buildDashaTimingViewModel with canonical C9 hierarchy projection. Keep C11-derived Career badge separate. Retain generic helpers where Wealth/non-Career consumers depend on them. Do not combine AD+PD into a replacement MD or infer hierarchy verdicts.
 
 ### E-04D — product and selected period
 Require exact canonical identity for selected-period resolution. Missing identity returns explicit unresolved/unavailable. Never substitute by planet+level, another same-planet period or current-period result. Keep C11 conclusion separate and Wealth mapping independent.
@@ -162,9 +164,9 @@ No new Dasha/hierarchy calculations, C9 evidence rules, C11 confidence changes, 
 
 1. This is static source/call-site inspection at the recorded SHA. No local runtime/test execution is claimed by E-04A.
 2. The task references a 17-item acceptance checklist in §9, but its text was not included in the supplied task material or found in the audited source files. The authoritative 17 items must be supplied or located before E-04F can certify them individually. This report does not invent their wording.
-3. The wrapper contract is proposed and awaits owner approval.
+3. Owner instructs implementation to proceed; the wrapper is accepted for development, not release certification.
 4. E-04B must verify the complete canonical C9 period/hierarchy type definitions and establish a field-by-field preservation matrix before production changes.
-5. aiContextFactory.ts is an additional Career hierarchy consumer outside the eight requested files and is included in E-04C migration scope.
+5. aiContextFactory.ts is an additional Career hierarchy consumer outside the eight requested files and remains an E-06 consumer; tests may align fixture contracts without changing AI logic.
 
 ## 9. E-04A exit checklist
 
@@ -177,7 +179,30 @@ No new Dasha/hierarchy calculations, C9 evidence rules, C11 confidence changes, 
 - [x] Classified historical dashaEffect/overallEffect consumers by authority.
 - [x] Documented legacy fallbacks and consumers.
 - [x] Proposed shared projection wrapper using existing types; scope metadata only.
-- [ ] Owner approval of contract and implementation boundary.
+- [x] Owner authorization to proceed with implementation (2026-12-31).
 - [ ] Authoritative §9 17-item checklist supplied and mapped.
 
-**Conclusion:** E-04A audit is complete. No production code or tests changed. E-04B may begin after owner approval of the proposed contract/boundary.
+**Conclusion:** E-04A audit is complete. No production code or tests changed. E-04B may begin under owner authorization; the original 17-item checklist remains required for final closeout.
+
+## 10. Source-review corrections (2026-12-31)
+
+Audited SHA remains `bda044bcb250e4e685d9c67057adeeef7094279d`; PR #242 is documentation-only and open at review. Owner reports local npm test passed and explicitly directs development without CI checks. No independent test execution or release acceptance asserted.
+
+| Finding | Source confirmation | Stage |
+|---|---|---|
+| Source occurrence join omitted | `domainTimingAdapter.ts::mapPeriodToCanonicalEvidenceIds` selects by level and planet; `canonicalCareerEvidenceMapper.ts::mapDashaEvidence` emits DomainEvidence with actual occurrence ID and C9 identityKey, including two emitted occurrences for MIXED. A level/planet match alone is not ownership. Keep generic helper for Wealth/historical callers; canonical Career adapter must join owned C9 records to actual emitted occurrences. | B |
+| Current global state annotation | `productAnalysisMapper.ts::mapDashaState` uses .find by level and maps direction from effect while copying dates from temporal current. Its no-current branch returns empty current, correctly avoiding a global fallback. Exact identity and independent direction need protection. | D |
+| Product hierarchy evidence | `projectCareerHierarchyEvidence` already checks period and parent identity before projecting activation evidence; `reconcileCareerHierarchyEvidence` handles collisions. Preserve those checks, don't replace with a second mapper. `mapDashaPeriods` currently derives role and direction from level/effect. | D |
+| Dasha timing evidence | `buildDashaTimingViewModel` merges domain and embedded theme evidence; it currently uses ruleId ?? id for evidence in its generic projection. Never promote generated IDs as rule references in Career; preserve non-Career path. | E |
+| Scope conflict | AI re-resolution is real, but section 7 and owner scope exclude E-06 migrations here. AI must remain separate. | E-06 |
+| State count | The supplied list contains seven distinctions, not six: assessed-available, assessed-empty, unavailable, missing, partially-resolved, unassessed, invalid. Keep all seven rather than collapsing any. | E |
+| C11/current timing badge | `lifeAnalysisMapper.currentDashaEffect` already reads C11 correctly; its separate currentTimingEffect calls `deriveCareerTimingEffect`, which currently re-aggregates effects and defaults to neutral. Use explicit canonical direction or unavailable, with C11 kept separate. | B |
+
+### B field preservation matrix
+- Period: level (existing display alias period), actual planet, identity/parent, unchanged start/end, effect, direction, strength, role, semanticStatus, complete source assessment, condition, affliction, expression count/status, evidence basis, diagnostics and reason. Keep existing approved statement formatter as presentation only.
+- C9 evidence: original canonical records remain on wrapper; emitted DomainEvidence occurrence IDs stay in evidenceIds, canonical C9 output IDs in a distinctly named field; no source or rule inference. For exact scoped records, require level/planet/period/parent ownership; for unscoped records, only existing explicit source identity can join, with no period-ID generation.
+- Hierarchy and report validation: preserve the whole canonical object (including hierarchy, nullable overallEffect, relationship, refinements, concurrent challenge, diagnostics, rationale, report/period identity state). Carry C11 separately by reference; never use it to fill a C9 state.
+- Compatibility: existing normalized timing return type remains; new fields optional for old snapshots. Missing canonical analysis stays unavailable; missing PD period data stays missing (no fabricated planet or identity).
+- Validation: tests authored for owner execution; no local or CI runs during this review.
+
+The external 17-item §9 checklist is still not supplied; E-04F cannot claim its individual acceptance until it is available.
