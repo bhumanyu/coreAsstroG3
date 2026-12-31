@@ -73,7 +73,7 @@ const FinancialDatum: React.FC<{ item: WealthFinancialItemViewModel; datum?: Wea
 };
 
 export const WealthFinancialFactsSection: React.FC<WealthFinancialFactsSectionProps> = ({ financialData }) => {
-  const { t } = useTranslation('wealth');
+  const { t, i18n } = useTranslation('wealth');
   const { t: tEnum } = useTranslation('enums');
   const factItems = financialData.items.filter(item => item.group === 'FINANCIAL_FACT');
   const indicationItems = financialData.items.filter(item => item.group === 'ASTROLOGICAL_INDICATION');
