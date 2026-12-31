@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import { projectCareerDashaProduct } from '../../interpretation/domainTimingAdapter';
+import { mapC9FixtureEvidence } from '../../../test/fixtures/careerDashaMapperFixture';
 import {
   buildSelectedCareerDashaActivation
 } from './selectedCareerDashaActivation';
@@ -1019,8 +1021,27 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
 
       expect(result.ok).toBe(true);
       if (result.ok) {
-        expect(result.value.canonicalDashaAnalysis.pd.effect).toBe('INSUFFICIENT_DATA');
-        expect(result.value.canonicalDashaAnalysis.pd.planet).toBeUndefined();
+        const canonical = result.value.canonicalDashaAnalysis;
+        expect(canonical.pd.effect).toBe('INSUFFICIENT_DATA');
+        expect(canonical.pd.planet).toBeUndefined();
+        expect(canonical.pd.reason?.code).toBe('PERIOD_UNAVAILABLE');
+        const evidence = mapC9FixtureEvidence(canonical).evidence;
+        const selected = projectCareerDashaProduct({ scope: 'SELECTED', canonical, evidence });
+        const current = projectCareerDashaProduct({ scope: 'CURRENT', canonical, evidence });
+        expect(selected.timing).not.toHaveProperty('pratyantardasha');
+        expect(selected.timing.missingPratyantardasha).toEqual({
+          semanticStatus: canonical.pd.semanticStatus, assessment: canonical.pd.assessment,
+          diagnostics: canonical.pd.diagnostics, reason: canonical.pd.reason
+        });
+        expect(selected.timing.mahadasha).toMatchObject({
+          planet: canonical.md.planet, effect: canonical.md.effect, direction: canonical.md.direction,
+          start: canonical.md.start, end: canonical.md.end
+        });
+        expect(selected.timing.antardasha).toMatchObject({
+          planet: canonical.ad.planet, effect: canonical.ad.effect, direction: canonical.ad.direction,
+          start: canonical.ad.start, end: canonical.ad.end
+        });
+        expect(selected.timing).toEqual(current.timing);
       }
     });
   });
