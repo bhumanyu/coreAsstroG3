@@ -29,11 +29,11 @@ export function careerDashaProjectionStateLabel(state: CareerDashaProjectionStat
 }
 
 type Period = NonNullable<CareerTimingProduct['mahadasha']>;
-export function careerDashaPeriodLabels(t: CareerTranslator, period: Period) {
+export function careerDashaPeriodLabels(t: CareerTranslator, period: Period, language = 'en') {
   const role = period.role === 'PRIMARY_DRIVER' ? 'PRIMARY' : period.role;
-  // TRIGGER is a timing role, not an evidence polarity; preserve its name.
+  // Dedicated timing-role copy, deliberately independent of transit-effect vocabulary.
   const roleLabel = role === 'TRIGGER'
-    ? careerStatusLabel(t, 'transitEffect', 'TRIGGER')
+    ? (language.toLowerCase().startsWith('hi') ? 'सक्रियण का संकेतक' : 'Activation trigger')
     : role === undefined
       ? t('productEvidenceRole.UNAVAILABLE')
       : careerStatusLabel(t, 'productEvidenceRole', role);
@@ -41,5 +41,20 @@ export function careerDashaPeriodLabels(t: CareerTranslator, period: Period) {
     role: roleLabel,
     direction: careerStatusLabel(t, 'productDirection', period.direction),
     effect: careerStatusLabel(t, 'activationEffect', period.effect)
+  };
+}
+
+/** Technical provenance labels; IDs remain unmodified and are never translated. */
+export function careerDashaTraceLabels(language: string) {
+  return language.toLowerCase().startsWith('hi') ? {
+    record: 'प्रामाणिक साक्ष्य रिकॉर्ड', occurrence: 'साक्ष्य घटना ID', rule: 'नियम ID',
+    source: 'मूल स्रोत ID', root: 'जन्म कुंडली की अर्थगत पहचान',
+    missingOccurrence: 'साक्ष्य घटना का संदर्भ अनिर्धारित', missingRule: 'नियम का संदर्भ अनिर्धारित',
+    diagnostics: 'स्रोत निदान', view: 'साक्ष्य और स्रोत देखें'
+  } : {
+    record: 'Canonical evidence record', occurrence: 'Evidence occurrence ID', rule: 'Rule ID',
+    source: 'Upstream source ID', root: 'Natal semantic identity',
+    missingOccurrence: 'Unresolved evidence occurrence reference', missingRule: 'Unresolved rule reference',
+    diagnostics: 'Source diagnostics', view: 'View evidence and provenance'
   };
 }
