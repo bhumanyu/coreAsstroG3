@@ -503,3 +503,15 @@ describe('WB-08: C04 projection release gate', () => {
     expect(selectWealthViewModel({ ...base, wealth: { ...base.wealth, lifecycle } }).lifecycle.candidateCount).toBe(0);
   });
 });
+
+it('WB-T08 preserves independent overall and synthesis confidence', () => {
+  const base = createProductAnalysis();
+  const vm = selectWealthViewModel({ ...base, wealth: { ...base.wealth,
+    overall: { ...base.wealth.overall, confidence: 'MEDIUM' },
+    synthesis: { overallStatus: 'MIXED', confidence: 'LOW' }
+  } });
+  expect(vm.overall.confidence).toBe('MEDIUM');
+  expect(vm.conclusion.confidence).toBe('MEDIUM');
+  expect(vm.conclusion.assessment?.confidence.label).toBe(ENGLISH_USER_FACING_COPY.confidenceLabels.LOW);
+  expect(vm.overall.promise).toBe(base.wealth.overall.promise);
+});

@@ -231,6 +231,7 @@ export interface WealthConclusionViewModel {
   readonly statement?: string;
   /** Structured, localized explanation of distinct canonical assessment axes. */
   readonly assessment?: UserFacingAssessment;
+  /** Overall canonical conclusion confidence, distinct from assessment.confidence (synthesis). */
   readonly confidence: ProductConfidence;
   readonly integratedSynthesisAvailable: boolean;
   /**

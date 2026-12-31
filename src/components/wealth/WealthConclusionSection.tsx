@@ -38,7 +38,7 @@ export const WealthConclusionSection: React.FC<WealthConclusionSectionProps> = (
         <div className="flex items-center gap-2">
           <span className="flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-mono-code bg-ca-primary-soft/60 border border-ca-primary/80 text-ca-primary">
             <ShieldCheck className="w-3.5 h-3.5 text-ca-primary" aria-hidden="true" />
-            <span>{confidenceLabel}</span>
+            <span>{t('presentation.conclusionConfidence')}: {confidenceLabel}</span>
           </span>
         </div>
       </div>
@@ -74,7 +74,7 @@ export const WealthConclusionSection: React.FC<WealthConclusionSectionProps> = (
             ].map((dimension) => (
               <div key={dimension.title} className="space-y-1">
                 <dt className="text-xs font-medium text-ca-text-muted ">
-                  {dimension.title}
+                  {dimension === conclusion.assessment?.confidence ? t('presentation.assessmentConfidence') : dimension.title}
                 </dt>
                 <dd className="text-sm font-semibold text-ca-text ">
                   {dimension.label}
