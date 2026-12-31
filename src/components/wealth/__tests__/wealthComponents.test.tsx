@@ -234,7 +234,7 @@ describe('Wealth Section Components Suite (P-UI-05)', () => {
       render(<WealthDashaSection dasha={dasha} />);
 
       expect(screen.getByText('Wealth Timing & Vimshottari Dasha Hierarchy')).toBeInTheDocument();
-      expect(screen.getByText('Active Window')).toBeInTheDocument();
+      expect(screen.getByText('Available')).toBeInTheDocument();
       expect(screen.getByText('Jupiter MD with Saturn AD active.')).toBeInTheDocument();
       expect(screen.getByText('Jupiter')).toBeInTheDocument();
       expect(screen.getByText('Saturn')).toBeInTheDocument();
@@ -272,7 +272,7 @@ describe('Wealth Section Components Suite (P-UI-05)', () => {
 
       render(<WealthDashaSection dasha={dasha} />);
 
-      expect(screen.getByText('Partial Window')).toBeInTheDocument();
+      expect(screen.getByText('Partial')).toBeInTheDocument();
       expect(screen.queryByText('Unavailable')).not.toBeInTheDocument();
       expect(screen.getByText('Jupiter')).toBeInTheDocument();
       expect(screen.getByText('Saturn')).toBeInTheDocument();
@@ -610,4 +610,16 @@ describe('Wealth Section Components Suite (P-UI-05)', () => {
       expect(onOpenReasoning).toHaveBeenCalledTimes(1);
     });
   });
+});
+
+it('WB-T03 keeps supplied conditional Dasha periods and dates', () => {
+  render(<WealthDashaSection dasha={{ status: 'CONDITIONAL', periods: [{
+    level: 'MD', planet: 'Jupiter', role: 'PRIMARY', direction: 'MIXED', effect: 'CHALLENGES',
+    evidenceIds: [], start: '2025-01-01', end: '2026-01-01', statement: 'Supplied period context.'
+  }] }} />);
+  expect(screen.getByText('Conditional')).toBeInTheDocument();
+  expect(screen.getByText('Jupiter')).toBeInTheDocument();
+  expect(screen.getByText(/Jan 1, 2025.*Jan 1, 2026/)).toBeInTheDocument();
+  expect(screen.getByText('Supplied period context.')).toBeInTheDocument();
+  expect(screen.queryByText('Active Window')).toBeNull();
 });
