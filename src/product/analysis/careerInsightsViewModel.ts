@@ -236,7 +236,7 @@ const SUPPORTED_NARRATIVE_LOCALES: ReadonlySet<string> = new Set(['en', 'hi']);
  * string. Mixed-script Hindi is allowed. `en` accepts presentation-safe text;
  * unsupported locales cannot render producer narrative.
  */
-function isLocaleAvailableNarrative(text: string, language: string): boolean {
+export function isLocaleAvailableNarrative(text: string, language: string): boolean {
   const base = language.trim().toLowerCase().split(/[-_]/, 1)[0];
   if (base === 'hi') return containsDevanagari(text);
   return SUPPORTED_NARRATIVE_LOCALES.has(base);

@@ -813,13 +813,14 @@ export const resources = {
         strengths: { title: 'Your Strengths', empty: 'No eligible supporting findings are available in this assessment.', suppressedLimitation: 'Some supporting findings cannot be displayed because their assessment or source linkage is incomplete.', natalManifestations: 'Natal manifestations' },
         challenges: { title: 'Challenges to consider', empty: 'No eligible challenging findings are available. This does not mean that risk is absent.', suppressedLimitation: 'Some challenging findings cannot be displayed because their assessment or source linkage is incomplete.', risk: 'Separate career risk assessment', riskValue: 'Assessment: {{value}}', riskUnavailable: 'A separate risk assessment is not available.', riskBoundary: 'Risk is reported separately and is not inferred from missing evidence.' },
         direction: { title: 'Career Direction', expression: 'Career expression', d10: 'D10 qualification', professions: 'Profession families', pathways: 'Career pathways', unavailable: 'This assessment is unavailable.', expressionEmpty: 'Expression analysis ran but did not produce candidates.', qualification: { qualified: 'Qualified', candidate: 'Candidate', unresolved: 'Unresolved', not_applicable: 'Not assessed' }, qualifiedCount: '{{count}} expression(s) qualified.', rankingStatus: 'Ranking status', rankingAvailable: 'Available', rankingUnavailable: 'Not established', candidateAnalysis: 'Candidate-family analysis', candidateD10: 'D10 qualification', d10QualificationUnavailable: 'D10 qualification unavailable', rankingEligibility: 'Ranking eligibility', rankingEligible: 'Eligible for ranking', rankingEligibilityNotEstablished: 'Ranking eligibility not established', rankingResult: 'Ranking result', rankResult: 'Rank {{rank}}', rankPartial: '(partial ranking)', rankingNotEstablished: 'Ranking not established', modeEmployment: 'Employment / service', modeIndependent: 'Independent / business', pathwayInconclusive: 'Inconclusive — no employment/service or independent/business candidate was identified; neither pathway is unsuitable.', pathwayStatus: 'Comparison status', candidateBoundary: 'These are evidence-backed candidates and comparisons, not career recommendations or suitability verdicts.', d10Relationship: 'Relationship: {{value}}' },
-        timing: { title: 'Career Timing', dasha: 'Current Dasha activation', hierarchyAssessment: 'Combined hierarchy assessment', indicative: 'Indicative timing windows (B01)', events: 'Candidate event windows (B06)', transit: 'Transit context', unavailable: 'Timing information is unavailable.', noIndicative: 'No indicative timing windows are available.', noEvents: 'No generic event windows are available. This does not establish that no career activity will occur.', untimed: 'Dates not supplied', indicativeAbsent: 'Indicative timing analysis is not part of this assessment.', indicativeBlocked: 'Indicative timing could not be established because a required input was blocked.', indicativeInsufficient: 'Indicative timing has insufficient evidence.', indicativeUnavailable: 'Indicative timing could not be established.', indicativeEmpty: 'Indicative timing analysis ran but identified no candidate windows.', eventsAbsent: 'Generic event-window analysis is not part of this assessment.', eventsUnavailable: 'Generic event windows are unavailable.', eventsSuppressed: 'Event-window analysis ran but candidate windows were withheld because source linkage or qualification was incomplete.', eventsEmpty: 'Event-window analysis ran but produced no generic candidate windows.', transitAbsent: 'Transit context is not part of this assessment.', transitUnavailable: 'Transit context is unavailable.', conditionNotAssessed: 'Condition not assessed', boundary: 'Timing layers are separate assessments. Candidate windows are not specific event predictions or guarantees.' },
+        timing: { title: 'Career Timing', dasha: 'Current Dasha activation', hierarchyAssessment: 'Combined hierarchy assessment', indicative: 'Indicative timing windows (B01)', events: 'Candidate event windows (B06)', transit: 'Transit context', unavailable: 'Timing information is unavailable.', noIndicative: 'No indicative timing windows are available.', noEvents: 'No generic event windows are available. This does not establish that no career activity will occur.', untimed: 'Dates not supplied', indicativeAbsent: 'Indicative timing analysis is not part of this assessment.', indicativeBlocked: 'Indicative timing could not be established because a required input was blocked.', indicativeInsufficient: 'Indicative timing has insufficient evidence.', indicativeUnavailable: 'Indicative timing could not be established.', indicativeEmpty: 'Indicative timing analysis ran but identified no candidate windows.', eventsAbsent: 'Generic event-window analysis is not part of this assessment.', eventsUnavailable: 'Generic event windows are unavailable.', eventsSuppressed: 'Event-window analysis ran but candidate windows were withheld because source linkage or qualification was incomplete.', eventsEmpty: 'Event-window analysis ran but produced no generic candidate windows.', transitAbsent: 'Transit context is not part of this assessment.', transitUnavailable: 'Transit context is unavailable.', conditionNotAssessed: 'Condition not assessed', assessmentAvailability: 'Assessment availability', boundary: 'Timing layers are separate assessments. Candidate windows are not specific event predictions or guarantees.' },
         valueUnavailable: 'Unavailable',
         unavailablePanel: 'Career insights are not available for this analysis.',
         partialAssessment: 'This finding is based on a partial assessment and should be read cautiously.',
         neutralSupportFinding: 'Supporting finding',
         neutralChallengeFinding: 'Challenging finding',
         neutralFindingExplanation: 'This finding is presented without attributing an adverse condition to an individual participant.',
+        p4: { explanatoryBoundary: 'This explanation clarifies the supplied assessments; it does not establish a stronger verdict than the integrated conclusion.' },
         p4SourceLimitation: 'The explanation has incomplete source coverage. This does not change the integrated verdict.',
         navigation: 'Career analysis navigation', openDetailed: 'Open Detailed Analysis', openTechnical: 'Explore Technical Evidence'
       },
@@ -1182,6 +1183,7 @@ export const resources = {
           factor: "{{planet}} · house {{house}} · {{source}} · {{condition}} · {{direction}}",
           values: {"REINFORCES":"Reinforces","QUALIFIES":"Qualifies","WEAKENS":"Weakens","CONFLICTS":"Conflicts","INSUFFICIENT_DATA":"Insufficient data","UNAVAILABLE":"Unavailable","SUPPORT":"Support","CHALLENGE":"Challenge","MIXED":"Mixed","NEUTRAL":"Neutral","UNDETERMINED":"Undetermined","VERY_STRONG":"Very strong","STRONG":"Strong","MODERATE":"Moderate","WEAK":"Weak","VERY_WEAK":"Very weak","AFFLICTED":"Afflicted","SUPPORTED":"Supported","CHALLENGED":"Challenged","UNRESOLVED":"Unresolved","MODE":"Mode only","EXPRESSION_TYPE":"Expression type","QUALIFIED":"Qualified","NOT_QUALIFIED":"Not qualified","planet":"Planet placement","lord":"House lordship","tenant":"Occupant"},
           reasons: {"ASSESSED":"Linked D10 indicators were assessed using the existing mode policy.","C8_NOT_ESTABLISHED":"The C8 expression is not an established candidate.","INVALID_SOURCE_LINK":"The D1 source link could not be validated.","NO_NATAL_PROMISE":"D10 cannot establish a missing natal promise.","D10_UNAVAILABLE":"D10 chart data is unavailable.","UNMAPPED_MODE":"No supported C10 mode mapping exists.","NO_LINKED_INDICATOR":"No usable D10 indicator linked to the establishing D1 source."},
+          retainedAnalysis: 'Retained analytical context — the D10 relationship assessment is unavailable; this is not an established D10 confirmation.',
         },
         dasha: {
           title: 'Career Timing & Vimshottari Dasha Hierarchy',
@@ -1192,6 +1194,7 @@ export const resources = {
             PD: 'Pratyantardasha (PD)'
           },
           activeWindow: 'Active Window',
+          availabilityLabel: 'Availability: {{value}}',
           unavailable: 'Unavailable',
           unknownPlanet: 'Unknown Planet',
           partialAssessment: 'Partially assessed',
@@ -1363,7 +1366,10 @@ export const resources = {
           title: 'Planetary Transits (Gochara)',
           description: 'Dynamic temporal triggers and environmental career pressures',
           active: 'Active planetary transits evaluated against natal 10th house and vocational lords.',
-          unavailable: 'Transit (Gochara) calculations are unavailable for this calculation.'
+          unavailable: 'Transit (Gochara) calculations are unavailable for this calculation.',
+          providedContext: 'Provided context',
+          availabilityLabel: 'Availability: {{value}}',
+          effectLabel: 'Effect: {{value}}'
         },
         profession: {
           title: 'Profession Analysis Status',
@@ -4982,13 +4988,14 @@ export const resources = {
         strengths: { title: 'आपकी खूबियाँ', empty: 'इस आकलन में कोई पात्र सहायक निष्कर्ष उपलब्ध नहीं है।', suppressedLimitation: 'कुछ सहायक निष्कर्ष नहीं दिखाए जा सके क्योंकि उनका आकलन या स्रोत संबंध अधूरा है।', natalManifestations: 'जन्मकुंडली में दिखाई देने वाले संकेत' },
         challenges: { title: 'ध्यान देने योग्य चुनौतियाँ', empty: 'कोई पात्र चुनौतीपूर्ण निष्कर्ष उपलब्ध नहीं है। इसका अर्थ यह नहीं कि जोखिम नहीं है।', suppressedLimitation: 'कुछ चुनौतीपूर्ण निष्कर्ष नहीं दिखाए जा सके क्योंकि उनका आकलन या स्रोत संबंध अधूरा है।', risk: 'अलग करियर जोखिम आकलन', riskValue: 'आकलन: {{value}}', riskUnavailable: 'अलग जोखिम आकलन उपलब्ध नहीं है।', riskBoundary: 'जोखिम अलग से बताया गया है; अनुपलब्ध साक्ष्य से जोखिम नहीं माना गया है।' },
         direction: { title: 'करियर की दिशा', expression: 'करियर अभिव्यक्ति', d10: 'D10 योग्यता', professions: 'पेशे के क्षेत्र', pathways: 'करियर के रास्ते', unavailable: 'यह आकलन उपलब्ध नहीं है।', expressionEmpty: 'अभिव्यक्ति विश्लेषण चला, लेकिन कोई उम्मीदवार नहीं मिला।', qualification: { qualified: 'योग्य', candidate: 'संभावित', unresolved: 'अनिर्णीत', not_applicable: 'आकलित नहीं' }, qualifiedCount: '{{count}} अभिव्यक्ति योग्य पाई गईं।', rankingStatus: 'रैंकिंग स्थिति', rankingAvailable: 'उपलब्ध', rankingUnavailable: 'स्थापित नहीं', candidateAnalysis: 'उम्मीदवार-परिवार विश्लेषण', candidateD10: 'D10 योग्यता', d10QualificationUnavailable: 'D10 योग्यता अनुपलब्ध', rankingEligibility: 'रैंकिंग पात्रता', rankingEligible: 'रैंकिंग के लिए पात्र', rankingEligibilityNotEstablished: 'रैंकिंग पात्रता स्थापित नहीं', rankingResult: 'रैंकिंग परिणाम', rankResult: 'रैंक {{rank}}', rankPartial: '(आंशिक रैंकिंग)', rankingNotEstablished: 'रैंकिंग स्थापित नहीं', modeEmployment: 'नौकरी / सेवा', modeIndependent: 'स्वतंत्र / व्यवसाय', pathwayInconclusive: 'अनिर्णीत — कोई नौकरी/सेवा या स्वतंत्र/व्यवसाय उम्मीदवार नहीं मिला; कोई भी रास्ता अनुपयुक्त नहीं है।', pathwayStatus: 'तुलना स्थिति', candidateBoundary: 'ये साक्ष्य-आधारित संभावनाएँ हैं, करियर की सिफारिश या उपयुक्तता का अंतिम निर्णय नहीं।', d10Relationship: 'संबंध: {{value}}' },
-        timing: { title: 'करियर का समय', dasha: 'वर्तमान दशा सक्रियता', hierarchyAssessment: 'दशा स्तरों का संयुक्त आकलन', indicative: 'संकेतात्मक समय अवधि (B01)', events: 'संभावित घटना अवधि (B06)', transit: 'गोचर संदर्भ', unavailable: 'समय संबंधी जानकारी उपलब्ध नहीं है।', noIndicative: 'कोई संकेतात्मक समय अवधि उपलब्ध नहीं है।', noEvents: 'कोई सामान्य घटना अवधि उपलब्ध नहीं है। इससे यह निष्कर्ष नहीं निकलता कि करियर गतिविधि नहीं होगी।', untimed: 'तिथियाँ उपलब्ध नहीं', indicativeAbsent: 'संकेतात्मक समय विश्लेषण इस आकलन में शामिल नहीं है।', indicativeBlocked: 'आवश्यक इनपुट अवरुद्ध होने के कारण संकेतात्मक समय स्थापित नहीं हो सका।', indicativeInsufficient: 'संकेतात्मक समय के लिए पर्याप्त साक्ष्य नहीं हैं।', indicativeUnavailable: 'संकेतात्मक समय स्थापित नहीं हो सका।', indicativeEmpty: 'संकेतात्मक समय विश्लेषण चला लेकिन कोई उम्मीदवार अवधि नहीं मिली।', eventsAbsent: 'सामान्य घटना-अवधि विश्लेषण इस आकलन में शामिल नहीं है।', eventsUnavailable: 'सामान्य घटना अवधियाँ अनुपलब्ध हैं।', eventsSuppressed: 'घटना-अवधि विश्लेषण चला लेकिन स्रोत संबंध या योग्यता अधूरी होने के कारण उम्मीदवार अवधियाँ नहीं दिखाई गईं।', eventsEmpty: 'घटना-अवधि विश्लेषण चला लेकिन कोई सामान्य उम्मीदवार अवधि नहीं बनी।', transitAbsent: 'गोचर संदर्भ इस आकलन में शामिल नहीं है।', transitUnavailable: 'गोचर संदर्भ उपलब्ध नहीं है।', conditionNotAssessed: 'स्थिति का आकलन नहीं हुआ', boundary: 'समय के अलग-अलग स्तर स्वतंत्र आकलन हैं। संभावित अवधि किसी विशिष्ट घटना की भविष्यवाणी या गारंटी नहीं है।' },
+        timing: { title: 'करियर का समय', dasha: 'वर्तमान दशा सक्रियता', hierarchyAssessment: 'दशा स्तरों का संयुक्त आकलन', indicative: 'संकेतात्मक समय अवधि (B01)', events: 'संभावित घटना अवधि (B06)', transit: 'गोचर संदर्भ', unavailable: 'समय संबंधी जानकारी उपलब्ध नहीं है।', noIndicative: 'कोई संकेतात्मक समय अवधि उपलब्ध नहीं है।', noEvents: 'कोई सामान्य घटना अवधि उपलब्ध नहीं है। इससे यह निष्कर्ष नहीं निकलता कि करियर गतिविधि नहीं होगी।', untimed: 'तिथियाँ उपलब्ध नहीं', indicativeAbsent: 'संकेतात्मक समय विश्लेषण इस आकलन में शामिल नहीं है।', indicativeBlocked: 'आवश्यक इनपुट अवरुद्ध होने के कारण संकेतात्मक समय स्थापित नहीं हो सका।', indicativeInsufficient: 'संकेतात्मक समय के लिए पर्याप्त साक्ष्य नहीं हैं।', indicativeUnavailable: 'संकेतात्मक समय स्थापित नहीं हो सका।', indicativeEmpty: 'संकेतात्मक समय विश्लेषण चला लेकिन कोई उम्मीदवार अवधि नहीं मिली।', eventsAbsent: 'सामान्य घटना-अवधि विश्लेषण इस आकलन में शामिल नहीं है।', eventsUnavailable: 'सामान्य घटना अवधियाँ अनुपलब्ध हैं।', eventsSuppressed: 'घटना-अवधि विश्लेषण चला लेकिन स्रोत संबंध या योग्यता अधूरी होने के कारण उम्मीदवार अवधियाँ नहीं दिखाई गईं।', eventsEmpty: 'घटना-अवधि विश्लेषण चला लेकिन कोई सामान्य उम्मीदवार अवधि नहीं बनी।', transitAbsent: 'गोचर संदर्भ इस आकलन में शामिल नहीं है।', transitUnavailable: 'गोचर संदर्भ उपलब्ध नहीं है।', conditionNotAssessed: 'स्थिति का आकलन नहीं हुआ', assessmentAvailability: 'आकलन की उपलब्धता', boundary: 'समय के अलग-अलग स्तर स्वतंत्र आकलन हैं। संभावित अवधि किसी विशिष्ट घटना की भविष्यवाणी या गारंटी नहीं है।' },
         valueUnavailable: 'अनुपलब्ध',
         unavailablePanel: 'इस विश्लेषण के लिए करियर अंतर्दृष्टि उपलब्ध नहीं है।',
         partialAssessment: 'यह निष्कर्ष आंशिक आकलन पर आधारित है; इसे सावधानी से समझें।',
         neutralSupportFinding: 'सहायक निष्कर्ष',
         neutralChallengeFinding: 'चुनौती संबंधी निष्कर्ष',
         neutralFindingExplanation: 'यह निष्कर्ष किसी विशेष ग्रह की प्रतिकूल स्थिति का दावा किए बिना प्रस्तुत किया गया है।',
+        p4: { explanatoryBoundary: 'यह व्याख्या उपलब्ध आकलनों को स्पष्ट करती है; यह समेकित निष्कर्ष से मजबूत निर्णय स्थापित नहीं करती।' },
         p4SourceLimitation: 'व्याख्या के लिए सभी स्रोत उपलब्ध नहीं हैं। इससे समग्र निष्कर्ष नहीं बदलता।',
         navigation: 'करियर विश्लेषण नेविगेशन', openDetailed: 'विस्तृत विश्लेषण खोलें', openTechnical: 'तकनीकी साक्ष्य देखें'
       },
@@ -5350,6 +5357,7 @@ export const resources = {
           factor: "{{planet}} · भाव {{house}} · {{source}} · {{condition}} · {{direction}}",
           values: {"REINFORCES":"पुष्ट करता है","QUALIFIES":"परिष्कृत करता है","WEAKENS":"कमजोर करता है","CONFLICTS":"विरोध","INSUFFICIENT_DATA":"अपर्याप्त डेटा","UNAVAILABLE":"अनुपलब्ध","SUPPORT":"समर्थन","CHALLENGE":"चुनौती","MIXED":"मिश्रित","NEUTRAL":"तटस्थ","UNDETERMINED":"अनिर्धारित","VERY_STRONG":"अत्यंत मजबूत","STRONG":"मजबूत","MODERATE":"मध्यम","WEAK":"कमजोर","VERY_WEAK":"अत्यंत कमजोर","AFFLICTED":"पीड़ित","SUPPORTED":"समर्थित","CHALLENGED":"चुनौतीपूर्ण","UNRESOLVED":"अनिर्धारित","MODE":"केवल कार्य-पद्धति","EXPRESSION_TYPE":"अभिव्यक्ति प्रकार","QUALIFIED":"योग्य","NOT_QUALIFIED":"योग्य नहीं","planet":"ग्रह स्थिति","lord":"भाव स्वामित्व","tenant":"स्थित ग्रह"},
           reasons: {"ASSESSED":"मौजूदा कार्य-पद्धति नियमों से जुड़े D10 संकेतकों का आकलन किया गया।","C8_NOT_ESTABLISHED":"C8 अभिव्यक्ति स्थापित उम्मीदवार नहीं है।","INVALID_SOURCE_LINK":"D1 स्रोत का संबंध सत्यापित नहीं हुआ।","NO_NATAL_PROMISE":"D10 अनुपस्थित जन्मजात संभावना स्थापित नहीं कर सकता।","D10_UNAVAILABLE":"D10 कुंडली का डेटा अनुपलब्ध है।","UNMAPPED_MODE":"समर्थित C10 कार्य-पद्धति संबंध उपलब्ध नहीं है।","NO_LINKED_INDICATOR":"स्थापित करने वाले D1 स्रोत से जुड़ा उपयोगी D10 संकेतक नहीं मिला।"},
+          retainedAnalysis: 'सुरक्षित विश्लेषणात्मक संदर्भ — D10 संबंध का आकलन अनुपलब्ध है; यह स्थापित D10 पुष्टि नहीं है।',
         },
         dasha: {
           title: 'करियर समय और विंशोत्तरी दशा क्रम',
@@ -5360,6 +5368,7 @@ export const resources = {
             PD: 'प्रत्यंतरदशा (PD)'
           },
           activeWindow: 'सक्रिय अवधि',
+          availabilityLabel: 'उपलब्धता: {{value}}',
           unavailable: 'उपलब्ध नहीं',
           unknownPlanet: 'अज्ञात ग्रह',
           partialAssessment: 'आंशिक रूप से आकलित',
@@ -5531,7 +5540,10 @@ export const resources = {
           title: 'ग्रह गोचर',
           description: 'गतिशील समय संकेत और करियर पर पर्यावरणीय दबाव',
           active: 'जन्म-कुंडली के दसवें भाव और व्यावसायिक स्वामियों के संदर्भ में सक्रिय ग्रह गोचर का मूल्यांकन किया गया।',
-          unavailable: 'इस गणना के लिए गोचर गणना उपलब्ध नहीं है।'
+          unavailable: 'इस गणना के लिए गोचर गणना उपलब्ध नहीं है।',
+          providedContext: 'प्रदान किया गया संदर्भ',
+          availabilityLabel: 'उपलब्धता: {{value}}',
+          effectLabel: 'प्रभाव: {{value}}'
         },
         profession: {
           title: 'व्यवसाय विश्लेषण स्थिति',

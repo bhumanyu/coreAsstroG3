@@ -5,6 +5,7 @@ import type { ProductCareerEventTimeline } from '../../product/analysis/productA
 import { useTranslation } from 'react-i18next';
 import { careerStatusLabel } from '../../product/analysis/careerPresentation/careerStatusLabels';
 import type { CareerExperienceDisplayMode } from '../../product/analysis/careerExperienceViewModel';
+import { careerNarrativeText } from './careerFormat';
 
 export interface CareerEventTimelineSectionProps {
   readonly eventTimeline: ProductCareerEventTimeline;
@@ -29,6 +30,9 @@ export const CareerEventTimelineSection: React.FC<CareerEventTimelineSectionProp
   const { t: tEnum } = useTranslation('enums');
   const technical = displayMode === 'TECHNICAL';
   const headingId = `career-event-timeline-heading-${displayMode.toLowerCase()}`;
+  const statement = careerNarrativeText(eventTimeline.statement, i18n.language);
+  const narrativeItems = (items: readonly string[]) =>
+    items.map(item => careerNarrativeText(item, i18n.language)).filter((item): item is string => item !== undefined);
   return (
   <section
     aria-labelledby={headingId}
@@ -43,7 +47,7 @@ export const CareerEventTimelineSection: React.FC<CareerEventTimelineSectionProp
       </span>
     </div>
 
-    <p className="text-sm text-ca-text-muted">{eventTimeline.statement}</p>
+    {statement && <p className="text-sm text-ca-text-muted">{statement}</p>}
     <p className="text-xs text-amber-300">
       {t('ui.timeline.disclaimer')}
     </p>
@@ -67,7 +71,7 @@ export const CareerEventTimelineSection: React.FC<CareerEventTimelineSectionProp
                 <p className="text-xs text-amber-300">{t('ui.timeline.counterEvidence')}: {candidate.counterEvidenceOccurrenceIds.join(', ')}</p>
               )}
               <ul className="list-disc pl-4 text-xs text-ca-text-muted">
-                {candidate.limitations.map((item, index) => <li key={index}>{item}</li>)}
+                {narrativeItems(candidate.limitations).map((item, index) => <li key={index}>{item}</li>)}
               </ul>
             </li>
           ))}
@@ -121,7 +125,7 @@ export const CareerEventTimelineSection: React.FC<CareerEventTimelineSectionProp
               <ul aria-label={technical
                 ? t('ui.timeline.limitations', { id: window.windowId })
                 : t('ui.timeline.limitationsAria')} className="list-disc pl-4 text-xs text-ca-text-muted">
-                {window.limitations.map((item, index) => <li key={index}>{item}</li>)}
+                {narrativeItems(window.limitations).map((item, index) => <li key={index}>{item}</li>)}
               </ul>
             </li>
           ))}

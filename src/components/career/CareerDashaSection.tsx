@@ -6,8 +6,17 @@ import type { CareerDashaViewModel, CareerDashaPeriodViewModel } from '../../pro
 import { AlertCircle, Clock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { resolveUserFacingCopy } from '../../product/life-analysis/userFacingInterpretation';
-import { getEvidenceRoleBadgeClass } from './careerFormat';
+import { getEvidenceRoleBadgeClass, careerNarrativeText, formatCurrentActivation } from './careerFormat';
 import { careerStatusLabel, careerClassificationLabel } from '../../product/analysis/careerPresentation/careerStatusLabels';
+
+/**
+ * Tokens `formatCurrentActivation` can localize. Any other non-empty value is
+ * treated as producer prose and passed through the narrative locale gate.
+ */
+const CURRENT_ACTIVATION_TOKENS: ReadonlySet<string> = new Set([
+  'ACTIVE', 'PARTIALLY_ACTIVE', 'INACTIVE', 'LOW', 'STRONG', 'MODERATE',
+  'INSUFFICIENT_DATA', 'UNKNOWN', 'UNAVAILABLE'
+]);
 
 export interface CareerDashaSectionProps {
   readonly dasha: CareerDashaViewModel;
@@ -53,7 +62,7 @@ const PeriodCard: React.FC<{ period: CareerDashaPeriodViewModel; displayTimeZone
         </span>
       </div>
       {(period.start || period.end) && <p className="text-xs text-ca-text-muted">{careerDateFormat(period.start, i18n.language, displayTimeZone, t('presentation.unavailable'))} — {careerDateFormat(period.end, i18n.language, displayTimeZone, t('presentation.unavailable'))}</p>}
-      <p className="text-sm text-ca-text-muted leading-relaxed">{period.statement || effectLabel}</p>
+      <p className="text-sm text-ca-text-muted leading-relaxed">{careerNarrativeText(period.statement, i18n.language) ?? effectLabel}</p>
       {period.reasonText && (
         <p className="text-xs text-ca-text-muted leading-relaxed italic">{period.reasonText}</p>
       )}
@@ -97,6 +106,14 @@ export const CareerDashaSection: React.FC<CareerDashaSectionProps> = ({ dasha, d
   const hierarchyAssessment = dasha.hierarchyAssessment;
   const hierarchyPresentation = careerHierarchyPresentation(t, hierarchyAssessment, dasha.periods, i18n);
   const hierarchyReason = hierarchyPresentation.reason;
+  const availabilityLabel = careerStatusLabel(tEnum, 'productAvailability', dasha.status);
+  const hasPeriods = dasha.periods.length > 0;
+  const rawActivation = dasha.currentActivation?.trim();
+  const activationText = rawActivation === undefined || rawActivation === ''
+    ? undefined
+    : CURRENT_ACTIVATION_TOKENS.has(rawActivation.toUpperCase())
+      ? formatCurrentActivation(rawActivation)
+      : careerNarrativeText(rawActivation, i18n.language);
 
   return (
     <section aria-labelledby="career-dasha-title" className="bg-ca-surface/70 border border-ca-border rounded-2xl p-6 space-y-4">
@@ -112,9 +129,19 @@ export const CareerDashaSection: React.FC<CareerDashaSectionProps> = ({ dasha, d
             <p className="text-xs text-ca-text-muted">{t('ui.dasha.description')}</p>
           </div>
         </div>
-        <span className="px-3 py-1 rounded-lg text-xs font-semibold border border-ca-border/80 text-ca-text-muted">
-          {isAvailable ? t('ui.dasha.activeWindow') : careerClassificationLabel(dasha.status, i18n.language)}
-        </span>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span
+            aria-label={t('ui.dasha.availabilityLabel', { value: availabilityLabel })}
+            className="px-3 py-1 rounded-lg text-xs font-semibold border border-ca-border/80 text-ca-text-muted"
+          >
+            {availabilityLabel}
+          </span>
+          {isAvailable && (
+            <span className="px-3 py-1 rounded-lg text-xs font-semibold border border-amber-500/30 bg-amber-500/10 text-amber-300">
+              {t('ui.dasha.activeWindow')}
+            </span>
+          )}
+        </div>
       </div>
       {hierarchyAssessment && (
         <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 space-y-1">
@@ -130,10 +157,10 @@ export const CareerDashaSection: React.FC<CareerDashaSectionProps> = ({ dasha, d
           )}
         </div>
       )}
-      {isAvailable && dasha.periods.length > 0 ? (
+      {hasPeriods ? (
         <div className="space-y-3">
-          {dasha.currentActivation && (
-            <p className="text-sm text-ca-text-muted leading-relaxed">{dasha.currentActivation}</p>
+          {activationText && (
+            <p className="text-sm text-ca-text-muted leading-relaxed">{activationText}</p>
           )}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
             {dasha.periods.map((period, idx) => (

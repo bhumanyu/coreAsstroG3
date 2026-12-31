@@ -24,4 +24,47 @@ describe('CareerD10Section presentation', () => {
     expect(screen.getByText('Qualified direction')).toBeInTheDocument();
     expect(screen.queryByText(/Qualified direction is CHALLENGE \(\s*,?\s*\)/)).not.toBeInTheDocument();
   });
+
+  const analyticalQualification: NonNullable<CareerD10ViewModel['analyticalQualification']> = {
+    availability: 'AVAILABLE',
+    d10Effect: 'CONFLICTS',
+    d10Direction: 'CHALLENGE',
+    d10Strength: 'VERY_WEAK',
+    qualifiedDirection: 'CHALLENGE',
+    natalPromisePreserved: false,
+    chartFacts: { planets: [], houses: [], yogasAvailability: 'NOT_CALCULATED' }
+  };
+
+  it('labels retained analytical qualification as context, not confirmation, when the relationship is UNAVAILABLE', () => {
+    render(<CareerD10Section d10={{
+      relationship: 'UNAVAILABLE',
+      analyticalQualification
+    }} />);
+
+    expect(screen.getByText(
+      'Retained analytical context — the D10 relationship assessment is unavailable; this is not an established D10 confirmation.'
+    )).toBeInTheDocument();
+    // The qualification table still renders as retained analysis.
+    expect(screen.getByRole('table')).toBeInTheDocument();
+    // The established-assessment block must not render.
+    expect(screen.queryByText(/evaluated/i)).not.toBeInTheDocument();
+  });
+
+  it('renders the analytical qualification without the retained-context qualifier when the relationship is available', () => {
+    render(<CareerD10Section d10={{
+      relationship: 'CONFIRMS',
+      analyticalQualification
+    }} />);
+
+    expect(screen.getByRole('table')).toBeInTheDocument();
+    expect(screen.queryByText(/Retained analytical context/)).not.toBeInTheDocument();
+  });
+
+  it('renders the plain unavailable state when relationship and qualification are both absent', () => {
+    render(<CareerD10Section d10={{ relationship: 'UNAVAILABLE' }} />);
+
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Retained analytical context/)).not.toBeInTheDocument();
+    expect(screen.getByText('Dasamsa (D10) divisional relationship data is unavailable for this calculation.')).toBeInTheDocument();
+  });
 });
