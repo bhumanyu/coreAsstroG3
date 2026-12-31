@@ -9,7 +9,7 @@ import type {
 } from '../../product/dasha-timing/dashaTimingTypes';
 import { formatPlanetName } from '../fullNatalReport/reportUtils';
 import { getEffectBadgeClass } from '../lifeAnalysis/lifeAnalysisUx';
-import { careerDashaPeriodLabels, careerDashaProjectionStateLabel } from '../../product/dasha-timing/careerDashaTimingPresentation';
+import { careerDashaPeriodLabels, careerDashaProjectionStateLabel, careerDashaTraceLabels } from '../../product/dasha-timing/careerDashaTimingPresentation';
 import { careerStatusLabel } from '../../product/analysis/careerPresentation/careerStatusLabels';
 import { EmptyState } from '../fullNatalReport/EmptyState';
 
@@ -18,6 +18,7 @@ export interface CareerTimingCardProps {
   readonly canonical?: CareerDashaProductProjection;
   readonly projectionState?: CareerDashaTimingProjectionState;
   readonly hierarchy?: DashaCareerHierarchySynthesis;
+  readonly onOpenCanonicalEvidence?: (level: 'ALL' | 'MD' | 'AD' | 'PD') => void;
   readonly onOpenEvidence?: (evidenceIds: readonly string[]) => void;
 }
 
@@ -26,7 +27,8 @@ export const CareerTimingCard: React.FC<CareerTimingCardProps> = ({
   hierarchy: legacyHierarchy,
   canonical,
   projectionState,
-  onOpenEvidence
+  onOpenEvidence,
+  onOpenCanonicalEvidence
 }) => {
   const timing = canonical?.timing ?? legacyTiming;
   const { t, i18n } = useTranslation('dasha');
@@ -36,16 +38,29 @@ export const CareerTimingCard: React.FC<CareerTimingCardProps> = ({
     : undefined;
   const hierarchy = canonical?.canonical.hierarchy;
   const overview = canonical ? canonical.canonical : projectionState ? undefined : legacyHierarchy;
-  const overviewEvidence = canonical
-    ? [...new Set([timing?.mahadasha, timing?.antardasha, timing?.pratyantardasha].flatMap(period => period?.evidenceIds ?? []))]
-    : legacyHierarchy?.evidenceIds ?? [];
-  if (!timing || (!canonical && timing.status === 'UNAVAILABLE')) {
+  const overviewEvidence = legacyHierarchy?.evidenceIds ?? [];
+  const traceLabels = careerDashaTraceLabels(i18n.language);
+  const nonDisplayable = projectionState && ['INVALID', 'MISSING', 'UNAVAILABLE', 'UNASSESSED'].includes(projectionState.state);
+  if (nonDisplayable || !timing || (!canonical && timing.status === 'UNAVAILABLE')) {
     return (
-      <EmptyState
-        title={t('timing.careerUnavailableTitle')}
-        message={stateLabel ?? t('timing.careerUnavailableMessage')}
-        icon={<Briefcase className="w-5 h-5 text-indigo-400" aria-hidden="true" />}
-      />
+      <div>
+        <EmptyState
+          title={t('timing.careerUnavailableTitle')}
+          message={stateLabel ?? t('timing.careerUnavailableMessage')}
+          icon={<Briefcase className="w-5 h-5 text-indigo-400" aria-hidden="true" />}
+        />
+        {!!projectionState?.diagnostics.length && (
+          <details className="text-xs text-slate-400 break-all">
+            <summary>{traceLabels.diagnostics}</summary>
+            <ul>{projectionState.diagnostics.map(code => <li key={code}>{code}</li>)}</ul>
+          </details>
+        )}
+        {!!canonical?.canonical.evidence.length && onOpenCanonicalEvidence && (
+          <button type="button" onClick={() => onOpenCanonicalEvidence('ALL')} className="text-xs text-indigo-300">
+            {traceLabels.view}
+          </button>
+        )}
+      </div>
     );
   }
 
@@ -112,15 +127,15 @@ export const CareerTimingCard: React.FC<CareerTimingCardProps> = ({
             </p>
           )}
 
-          {overviewEvidence.length > 0 && onOpenEvidence && (
+          {(canonical ? !!canonical.canonical.evidence.length && onOpenCanonicalEvidence : overviewEvidence.length > 0 && onOpenEvidence) && (
             <div className="pt-1.5 flex justify-end">
               <button
                 type="button"
-                onClick={() => onOpenEvidence(overviewEvidence)}
+                onClick={() => canonical ? onOpenCanonicalEvidence?.('ALL') : onOpenEvidence?.(overviewEvidence)}
                 className="inline-flex items-center gap-1 text-[11px] font-mono-code text-indigo-400 hover:text-indigo-300 transition-colors cursor-pointer"
               >
                 <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{t('timing.viewSynthesizedEvidence', { count: overviewEvidence.length })}</span>
+                <span>{canonical ? traceLabels.view : t('timing.viewSynthesizedEvidence', { count: overviewEvidence.length })}</span>
               </button>
             </div>
           )}
@@ -132,7 +147,8 @@ export const CareerTimingCard: React.FC<CareerTimingCardProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {periods.map((p) => {
             const hasEvidence = p.evidenceIds && p.evidenceIds.length > 0;
-            const labels = careerDashaPeriodLabels(tEnum, p);
+            const labels = careerDashaPeriodLabels(tEnum, p, i18n.language);
+            const hasCanonicalTrace = canonical?.canonical.evidence.some(row => row.level === p.period);
 
             return (
               <div
@@ -177,10 +193,10 @@ export const CareerTimingCard: React.FC<CareerTimingCardProps> = ({
                   <span className="text-slate-500">
                     {hasEvidence ? t('timing.evidencePoints', { count: p.evidenceIds.length }) : canonical ? t('timing.evidencePoints', { count: 0 }) : t('timing.ruleDerived')}
                   </span>
-                  {hasEvidence && onOpenEvidence && (
+                  {(canonical ? hasCanonicalTrace && onOpenCanonicalEvidence : hasEvidence && onOpenEvidence) && (
                     <button
                       type="button"
-                      onClick={() => onOpenEvidence(p.evidenceIds)}
+                      onClick={() => canonical ? onOpenCanonicalEvidence?.(p.period ?? 'ALL') : onOpenEvidence?.(p.evidenceIds)}
                       className="inline-flex items-center gap-1 text-indigo-400 hover:text-indigo-300 transition-colors cursor-pointer"
                     >
                       <HelpCircle className="w-3 h-3" aria-hidden="true" />
