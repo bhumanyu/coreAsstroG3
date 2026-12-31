@@ -5,7 +5,8 @@ import { getD10RelationshipBadgeClass } from './careerFormat';
 import { Layers, CheckCircle2, AlertCircle, ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { careerStatusLabel } from '../../product/analysis/careerPresentation/careerStatusLabels';
-import { careerNarrativeText } from './careerFormat';
+import { careerNarrativeText, careerNarrativeOriginalText } from './careerFormat';
+import { CareerNarrativeOriginalText } from './CareerNarrativeOriginalText';
 
 export interface CareerD10SectionProps {
   readonly d10: CareerD10ViewModel;
@@ -26,6 +27,7 @@ export const CareerD10Section: React.FC<CareerD10SectionProps> = ({ d10, onOpenD
     ?.replace(/\s*\(natal:\s*[^,)]*,\s*D10:\s*[^)]*\)\.?$/, '.')
     .replace(/\s*\(\s*,\s*\)\.?$/, '.');
   const statement = careerNarrativeText(cleanedStatement, i18n.language);
+  const statementOriginal = careerNarrativeOriginalText(cleanedStatement, i18n.language);
 
   return (
     <div className="bg-ca-surface/70 border border-ca-border rounded-2xl p-6 space-y-4">
@@ -65,6 +67,7 @@ export const CareerD10Section: React.FC<CareerD10SectionProps> = ({ d10, onOpenD
               {statement}
             </p>
           )}
+          {statementOriginal && <CareerNarrativeOriginalText text={statementOriginal} />}
           <div className="flex items-center gap-2 text-xs text-ca-text-muted bg-ca-bg/40 p-3 rounded-xl border border-ca-border/60">
             <CheckCircle2 className="w-4 h-4 text-teal-400 shrink-0" aria-hidden="true" />
             <span>
@@ -90,6 +93,7 @@ export const CareerD10Section: React.FC<CareerD10SectionProps> = ({ d10, onOpenD
           </span>
         </div>
       )}
+      {!isAvailable && statementOriginal && <CareerNarrativeOriginalText text={statementOriginal} />}
     </div>
   );
 };

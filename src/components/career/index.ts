@@ -1,4 +1,5 @@
 export * from './careerFormat';
+export * from './CareerNarrativeOriginalText';
 export * from './CareerHero';
 export * from './CareerPromiseSection';
 export * from './CareerExpressionSection';

@@ -16,9 +16,11 @@ export const CareerExpressionSection: React.FC<CareerExpressionSectionProps> = (
   const { t: tEnum } = useTranslation('enums');
   const primaryStyle = careerNarrativeText(expression.primaryStyle, i18n.language);
   const leadershipPotential = careerNarrativeText(expression.leadershipPotential, i18n.language);
-  const secondaryTraits = (expression.secondaryTraits ?? [])
-    .map(trait => careerNarrativeText(trait, i18n.language))
-    .filter((trait): trait is string => trait !== undefined);
+  const secondaryTraits = [...new Set(
+    (expression.secondaryTraits ?? [])
+      .map(trait => careerNarrativeText(trait, i18n.language))
+      .filter((trait): trait is string => trait !== undefined)
+  )];
   const coverage = expression.coverageSummary;
   let stageAttributionKey: string | undefined;
   if (

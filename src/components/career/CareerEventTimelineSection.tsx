@@ -5,7 +5,9 @@ import type { ProductCareerEventTimeline } from '../../product/analysis/productA
 import { useTranslation } from 'react-i18next';
 import { careerStatusLabel } from '../../product/analysis/careerPresentation/careerStatusLabels';
 import type { CareerExperienceDisplayMode } from '../../product/analysis/careerExperienceViewModel';
-import { careerNarrativeText } from './careerFormat';
+import { careerNarrativeText, careerNarrativeOriginalText, resolveCareerNarrative } from './careerFormat';
+import type { CareerNarrativeResolution } from './careerFormat';
+import { CareerNarrativeOriginalText } from './CareerNarrativeOriginalText';
 
 export interface CareerEventTimelineSectionProps {
   readonly eventTimeline: ProductCareerEventTimeline;
@@ -31,8 +33,23 @@ export const CareerEventTimelineSection: React.FC<CareerEventTimelineSectionProp
   const technical = displayMode === 'TECHNICAL';
   const headingId = `career-event-timeline-heading-${displayMode.toLowerCase()}`;
   const statement = careerNarrativeText(eventTimeline.statement, i18n.language);
-  const narrativeItems = (items: readonly string[]) =>
-    items.map(item => careerNarrativeText(item, i18n.language)).filter((item): item is string => item !== undefined);
+  const statementOriginal = careerNarrativeOriginalText(eventTimeline.statement, i18n.language);
+  // Locale-unavailable items collapse to the same localized fallback, so
+  // dedupe on the rendered text (plus the preserved source in TECHNICAL).
+  const narrativeItems = (items: readonly string[]): Exclude<CareerNarrativeResolution, { kind: 'absent' }>[] => {
+    const seen = new Set<string>();
+    return items
+      .map(item => resolveCareerNarrative(item, i18n.language))
+      .filter((item): item is Exclude<CareerNarrativeResolution, { kind: 'absent' }> => item.kind !== 'absent')
+      .filter(item => {
+        const key = item.kind === 'available'
+          ? item.text
+          : `${item.fallbackText}${technical ? `|${item.sourceText}` : ''}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+  };
   return (
   <section
     aria-labelledby={headingId}
@@ -48,6 +65,7 @@ export const CareerEventTimelineSection: React.FC<CareerEventTimelineSectionProp
     </div>
 
     {statement && <p className="text-sm text-ca-text-muted">{statement}</p>}
+    {technical && statementOriginal && <CareerNarrativeOriginalText text={statementOriginal} />}
     <p className="text-xs text-amber-300">
       {t('ui.timeline.disclaimer')}
     </p>
@@ -71,7 +89,14 @@ export const CareerEventTimelineSection: React.FC<CareerEventTimelineSectionProp
                 <p className="text-xs text-amber-300">{t('ui.timeline.counterEvidence')}: {candidate.counterEvidenceOccurrenceIds.join(', ')}</p>
               )}
               <ul className="list-disc pl-4 text-xs text-ca-text-muted">
-                {narrativeItems(candidate.limitations).map((item, index) => <li key={index}>{item}</li>)}
+                {narrativeItems(candidate.limitations).map((item, index) => (
+                  <li key={index}>
+                    {item.kind === 'available' ? item.text : item.fallbackText}
+                    {technical && item.kind === 'locale-unavailable' && (
+                      <CareerNarrativeOriginalText text={item.sourceText} className="mt-1 text-[11px] text-ca-text-muted" />
+                    )}
+                  </li>
+                ))}
               </ul>
             </li>
           ))}
@@ -125,7 +150,14 @@ export const CareerEventTimelineSection: React.FC<CareerEventTimelineSectionProp
               <ul aria-label={technical
                 ? t('ui.timeline.limitations', { id: window.windowId })
                 : t('ui.timeline.limitationsAria')} className="list-disc pl-4 text-xs text-ca-text-muted">
-                {narrativeItems(window.limitations).map((item, index) => <li key={index}>{item}</li>)}
+                {narrativeItems(window.limitations).map((item, index) => (
+                  <li key={index}>
+                    {item.kind === 'available' ? item.text : item.fallbackText}
+                    {technical && item.kind === 'locale-unavailable' && (
+                      <CareerNarrativeOriginalText text={item.sourceText} className="mt-1 text-[11px] text-ca-text-muted" />
+                    )}
+                  </li>
+                ))}
               </ul>
             </li>
           ))}

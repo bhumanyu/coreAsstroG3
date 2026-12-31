@@ -686,6 +686,8 @@ export const resources = {
     career: {
       presentation: {
         unavailable: 'Unavailable',
+        narrativeNotAvailableInLanguage: 'Explanation is not available in Hindi.',
+        narrativeOriginalLabel: 'Original text (English)',
         displayTimezone: 'Display timezone',
         theme: { NATAL_RELATIONSHIP: 'Natal relationships', D10_ASSESSMENT: 'D10 qualification', DASHA_PERIOD: 'Dasha activation', C4_C7: 'Natal structural evidence', C8: 'Expression evidence', C9: 'Dasha evidence', C10: 'D10 evidence', CONTEXT: 'Contextual evidence' },
         members: '{{count}} distinct findings',
@@ -4861,6 +4863,8 @@ export const resources = {
     career: {
       presentation: {
         unavailable: 'उपलब्ध नहीं',
+        narrativeNotAvailableInLanguage: 'हिंदी में व्याख्या उपलब्ध नहीं है',
+        narrativeOriginalLabel: 'मूल पाठ (अंग्रेज़ी)',
         displayTimezone: 'प्रदर्शन समय क्षेत्र',
         theme: { NATAL_RELATIONSHIP: 'जन्म कुंडली के संबंध', D10_ASSESSMENT: 'दशमांश का आकलन', DASHA_PERIOD: 'दशा सक्रियता', C4_C7: 'जन्म कुंडली के संरचनात्मक प्रमाण', C8: 'अभिव्यक्ति के प्रमाण', C9: 'दशा के प्रमाण', C10: 'दशमांश के प्रमाण', CONTEXT: 'संदर्भात्मक प्रमाण' },
         members: '{{count}} अलग निष्कर्ष',

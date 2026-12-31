@@ -125,4 +125,64 @@ describe('CareerEventTimelineSection', () => {
     expect(screen.getByText(/No generic window passed the B06 natal-linkage checks/)).toBeInTheDocument();
     expect(screen.getByText('No natal-linked generic window is available.')).toBeInTheDocument();
   });
+
+  it('keeps technical occurrence and rule identifiers out of Findings and inside Technical only', () => {
+    const value = timeline({
+      eventCandidates: [{
+        candidateId: 'event-candidate-1',
+        eventType: 'PROMOTION_ROLE_EXPANSION',
+        status: 'CANDIDATE',
+        sourceWindowId: 'B06_GENERIC_WINDOW:event-1',
+        timing: { type: 'DASHA_PERIOD_WINDOW', start: '2027-01-01', end: '2027-12-31' },
+        evidenceOccurrenceIds: ['candidate-occ-1'],
+        semanticIdentityIds: ['candidate-identity-1'],
+        rootIdentityKeys: ['candidate-root-1'],
+        ruleIds: ['P2-09B-EVT-02'],
+        counterEvidenceOccurrenceIds: ['candidate-counter-1'],
+        limitations: [],
+        guarantee: 'NONE',
+        numericProbabilityAvailable: false
+      }]
+    });
+    const identifiers = [
+      'counter-occ-1',
+      'natal-occ-1',
+      'dasha-occ-1',
+      'P2-09B-EVT-01',
+      'natal-identity-1',
+      'natal-root-1',
+      'candidate-occ-1',
+      'candidate-counter-1',
+      'P2-09B-EVT-02'
+    ];
+
+    const findings = render(<CareerEventTimelineSection eventTimeline={value} displayMode="FINDINGS" />);
+    for (const id of identifiers) {
+      expect(screen.queryByText(new RegExp(id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))).not.toBeInTheDocument();
+    }
+    findings.unmount();
+
+    render(<CareerEventTimelineSection eventTimeline={value} displayMode="TECHNICAL" />);
+    for (const id of identifiers) {
+      expect(screen.getByText(new RegExp(id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))).toBeInTheDocument();
+    }
+  });
+
+  it('shows the localized fallback for English-only narrative in Hindi and preserves originals in Technical', async () => {
+    await i18n.changeLanguage('hi');
+    try {
+      const value = timeline();
+      const findings = render(<CareerEventTimelineSection eventTimeline={value} displayMode="FINDINGS" />);
+      expect(screen.getAllByText('हिंदी में व्याख्या उपलब्ध नहीं है').length).toBeGreaterThan(0);
+      expect(screen.queryByText('This is a generic candidate window, not a specific career event.')).not.toBeInTheDocument();
+      findings.unmount();
+
+      render(<CareerEventTimelineSection eventTimeline={value} displayMode="TECHNICAL" />);
+      expect(screen.getAllByText('मूल पाठ (अंग्रेज़ी)').length).toBeGreaterThan(0);
+      const original = screen.getByText('This is a generic candidate window, not a specific career event.');
+      expect(original.closest('details')).not.toBeNull();
+    } finally {
+      await i18n.changeLanguage('en');
+    }
+  });
 });

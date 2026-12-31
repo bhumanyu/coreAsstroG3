@@ -8,7 +8,11 @@ import {
   formatActivationEffect,
   formatTransitEffect,
   formatSeverity,
-  formatCurrentActivation
+  formatCurrentActivation,
+  careerNarrativeText,
+  careerNarrativeOriginalText,
+  resolveCareerNarrative,
+  resolveCurrentActivationPresentation
 } from '../careerFormat';
 
 describe('Career presentation formatters (P-UI-04)', () => {
@@ -144,6 +148,71 @@ describe('Career presentation formatters (P-UI-04)', () => {
       expect(formatCurrentActivation(undefined)).toBe('Not available');
       expect(formatCurrentActivation('')).toBe('Not available');
       expect(formatCurrentActivation('UNAVAILABLE')).toBe('Not available');
+    });
+  });
+
+  describe('resolveCareerNarrative / careerNarrativeText', () => {
+    it('returns the narrative when it is available in the locale', () => {
+      expect(careerNarrativeText('Executive trajectory confirmed.', 'en')).toBe('Executive trajectory confirmed.');
+      expect(careerNarrativeText('करियर पथ मजबूत है।', 'hi')).toBe('करियर पथ मजबूत है।');
+      expect(resolveCareerNarrative('Executive trajectory confirmed.', 'en')).toEqual({
+        kind: 'available',
+        text: 'Executive trajectory confirmed.'
+      });
+    });
+
+    it('returns the localized fallback for English-only narrative under Hindi', () => {
+      expect(careerNarrativeText('Executive trajectory confirmed.', 'hi')).toBe('हिंदी में व्याख्या उपलब्ध नहीं है');
+      expect(resolveCareerNarrative('Executive trajectory confirmed.', 'hi')).toEqual({
+        kind: 'locale-unavailable',
+        fallbackText: 'हिंदी में व्याख्या उपलब्ध नहीं है',
+        sourceText: 'Executive trajectory confirmed.'
+      });
+    });
+
+    it('distinguishes absent narrative from untranslated narrative', () => {
+      expect(careerNarrativeText(undefined, 'hi')).toBeUndefined();
+      expect(careerNarrativeText('', 'en')).toBeUndefined();
+      expect(careerNarrativeText('RAW_ENUM_TOKEN_VALUE', 'en')).toBeUndefined();
+      expect(careerNarrativeText('English only prose.', 'hi')).not.toBeUndefined();
+      expect(careerNarrativeOriginalText(undefined, 'hi')).toBeUndefined();
+      expect(careerNarrativeOriginalText('English only prose.', 'en')).toBeUndefined();
+      expect(careerNarrativeOriginalText('English only prose.', 'hi')).toBe('English only prose.');
+    });
+  });
+
+  describe('resolveCurrentActivationPresentation', () => {
+    it('localizes known enum tokens regardless of casing and whitespace', () => {
+      expect(resolveCurrentActivationPresentation('ACTIVE', 'en')).toBe('Active');
+      expect(resolveCurrentActivationPresentation('  partially_active ', 'en')).toBe('Partially active');
+      expect(resolveCurrentActivationPresentation('insufficient_data', 'en')).toBe('Insufficient data');
+      expect(resolveCurrentActivationPresentation('UNKNOWN', 'en')).toBe('Unknown');
+      expect(resolveCurrentActivationPresentation('UNAVAILABLE', 'en')).toBe('Not available');
+      expect(resolveCurrentActivationPresentation('STRONG', 'en')).toBe('Strong');
+      expect(resolveCurrentActivationPresentation('MODERATE', 'en')).toBe('Moderate');
+      expect(resolveCurrentActivationPresentation('LOW', 'en')).toBe('Low');
+    });
+
+    it('localizes tokens in Hindi', () => {
+      expect(resolveCurrentActivationPresentation('ACTIVE', 'hi')).toBe('सक्रिय');
+      expect(resolveCurrentActivationPresentation('INSUFFICIENT_DATA', 'hi')).toBe('अपर्याप्त डेटा');
+    });
+
+    it('routes producer prose through the narrative safety/locale gate', () => {
+      expect(resolveCurrentActivationPresentation('High-leverage vocational period.', 'en'))
+        .toBe('High-leverage vocational period.');
+      expect(resolveCurrentActivationPresentation('High-leverage vocational period.', 'hi'))
+        .toBe('हिंदी में व्याख्या उपलब्ध नहीं है');
+      expect(resolveCurrentActivationPresentation('करियर की अवधि सक्रिय है।', 'hi'))
+        .toBe('करियर की अवधि सक्रिय है।');
+    });
+
+    it('never returns raw enum-like or unsafe strings', () => {
+      expect(resolveCurrentActivationPresentation('SOME_FUTURE_TOKEN', 'en')).toBeUndefined();
+      expect(resolveCurrentActivationPresentation('Jupiter / Saturn', 'hi')).toBe('हिंदी में व्याख्या उपलब्ध नहीं है');
+      expect(resolveCurrentActivationPresentation('   ', 'en')).toBeUndefined();
+      expect(resolveCurrentActivationPresentation(undefined, 'en')).toBeUndefined();
+      expect(resolveCurrentActivationPresentation('', 'hi')).toBeUndefined();
     });
   });
 

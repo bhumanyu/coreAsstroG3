@@ -503,6 +503,27 @@ describe('Career Section Components Suite (P-UI-04)', () => {
         screen.getByText('Vocational expression nuances unavailable for this profile.')
       ).toBeInTheDocument();
     });
+
+    it('shows the explicit localized fallback for English-only narrative in Hindi', async () => {
+      await i18n.changeLanguage('hi');
+      try {
+        render(<CareerExpressionSection expression={{
+          available: true,
+          status: 'AVAILABLE',
+          primaryStyle: 'Strategic Leadership',
+          leadershipPotential: 'High potential for team leadership.',
+          secondaryTraits: ['Analytical Reasoning', 'Organizational Governance'],
+          candidates: []
+        }} />);
+
+        // English-only producer prose must not render as Hindi prose; the
+        // localized not-available fallback replaces it instead.
+        expect(screen.queryByText('Strategic Leadership')).not.toBeInTheDocument();
+        expect(screen.getAllByText('हिंदी में व्याख्या उपलब्ध नहीं है').length).toBeGreaterThan(0);
+      } finally {
+        await i18n.changeLanguage('en');
+      }
+    });
   });
 
   describe('CareerD10Section', () => {
@@ -935,6 +956,57 @@ describe('Career Section Components Suite (P-UI-04)', () => {
 
       expect(screen.queryByText('SOME_FUTURE_TOKEN')).not.toBeInTheDocument();
       expect(screen.getByText('Jupiter')).toBeInTheDocument();
+    });
+
+    it('gates reasonText through the narrative policy independently of period.statement', async () => {
+      const dasha: CareerDashaViewModel = {
+        status: 'AVAILABLE',
+        periods: [{
+          level: 'MD',
+          planet: 'Jupiter',
+          role: 'PRIMARY',
+          direction: 'SUPPORT',
+          effect: 'ACTIVATES',
+          evidenceIds: [],
+          evidence: [],
+          reasonText: 'Jupiter rulership supports the tenth house indication.'
+        }]
+      };
+
+      const { unmount } = render(<CareerDashaSection dasha={dasha} />);
+      expect(screen.getByText('Jupiter rulership supports the tenth house indication.')).toBeInTheDocument();
+      unmount();
+
+      await i18n.changeLanguage('hi');
+      try {
+        render(<CareerDashaSection dasha={dasha} />);
+        expect(screen.getByText('हिंदी में व्याख्या उपलब्ध नहीं है')).toBeInTheDocument();
+        expect(screen.getByText('मूल पाठ (अंग्रेज़ी)')).toBeInTheDocument();
+        const original = screen.getByText('Jupiter rulership supports the tenth house indication.');
+        expect(original.closest('details')).not.toBeNull();
+      } finally {
+        await i18n.changeLanguage('en');
+      }
+    });
+
+    it('agrees with the i18n singleton language after changeLanguage', async () => {
+      await i18n.changeLanguage('hi');
+      try {
+        // Formatters read the i18n singleton while components pass
+        // i18n.language explicitly; both must resolve to the same locale.
+        expect(i18n.language).toBe('hi');
+        render(<CareerDashaSection dasha={{
+          status: 'AVAILABLE',
+          currentActivation: 'ACTIVE',
+          periods: [{
+            level: 'MD', planet: 'Jupiter', role: 'PRIMARY', direction: 'SUPPORT',
+            effect: 'ACTIVATES', evidenceIds: [], evidence: []
+          }]
+        }} />);
+        expect(screen.getByText('सक्रिय')).toBeInTheDocument();
+      } finally {
+        await i18n.changeLanguage('en');
+      }
     });
 
     it('renders the localized evidence tally line and omits zero-count buckets', () => {

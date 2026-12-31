@@ -1,4 +1,5 @@
 import React from 'react';
+import i18n from '../../i18n/i18n';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { CareerD10Section } from './CareerD10Section';
@@ -66,5 +67,23 @@ describe('CareerD10Section presentation', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     expect(screen.queryByText(/Retained analytical context/)).not.toBeInTheDocument();
     expect(screen.getByText('Dasamsa (D10) divisional relationship data is unavailable for this calculation.')).toBeInTheDocument();
+  });
+
+  it('shows the localized fallback for an English-only statement in Hindi and preserves the original', async () => {
+    await i18n.changeLanguage('hi');
+    try {
+      render(<CareerD10Section d10={{
+        relationship: 'CONFIRMS',
+        statement: 'Dasamsa confirms strong 10th house status.'
+      }} />);
+
+      expect(screen.getByText('हिंदी में व्याख्या उपलब्ध नहीं है')).toBeInTheDocument();
+      expect(screen.getByText('मूल पाठ (अंग्रेज़ी)')).toBeInTheDocument();
+      const originals = screen.getAllByText('Dasamsa confirms strong 10th house status.');
+      expect(originals).toHaveLength(1);
+      expect(originals[0].closest('details')).not.toBeNull();
+    } finally {
+      await i18n.changeLanguage('en');
+    }
   });
 });

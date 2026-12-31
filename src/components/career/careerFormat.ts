@@ -20,19 +20,70 @@ import {
 } from '../../product/analysis/careerInsightsViewModel';
 
 /**
+ * Three-outcome result of the narrative locale/safety gate:
+ * - `available`: presentation-safe narrative rendered in the active locale.
+ * - `locale-unavailable`: a real producer narrative exists but is not
+ *   available in `language` (e.g. English-only prose under `hi`); callers
+ *   render `fallbackText` and may preserve `sourceText` inside a
+ *   technical/details area with an explicit language label.
+ * - `absent`: nothing displayable was supplied (missing, empty, or carrying
+ *   raw enum tokens); callers keep their existing generic fallback path.
+ */
+export type CareerNarrativeResolution =
+  | { readonly kind: 'available'; readonly text: string }
+  | { readonly kind: 'locale-unavailable'; readonly fallbackText: string; readonly sourceText: string }
+  | { readonly kind: 'absent' };
+
+/**
  * Locale/safety gate for producer narrative rendered outside the Insights
  * view model (Detailed Analysis sections). Mirrors the Insights `narrativeText`
  * policy: text is returned only when it is presentation-safe (no raw enum
  * tokens) and locale-available for the active UI language; otherwise the
  * caller shows localized fallback copy — never the raw producer string.
  */
+export function resolveCareerNarrative(
+  value: string | null | undefined,
+  language: string
+): CareerNarrativeResolution {
+  if (!isPresentationSafeText(value)) return { kind: 'absent' };
+  if (isLocaleAvailableNarrative(value, language)) {
+    return { kind: 'available', text: value };
+  }
+  const baseLanguage = language.trim().toLowerCase().split(/[-_]/, 1)[0] || 'en';
+  return {
+    kind: 'locale-unavailable',
+    fallbackText: i18n.t('career:presentation.narrativeNotAvailableInLanguage', { lng: baseLanguage }),
+    sourceText: value
+  };
+}
+
+/**
+ * Display text for producer narrative: the narrative itself when available
+ * in `language`, the localized not-available-in-language fallback when a
+ * narrative exists but is not locale-available, and `undefined` only when no
+ * displayable narrative was supplied — so absent and untranslated narrative
+ * stay distinguishable to callers.
+ */
 export function careerNarrativeText(
   value: string | null | undefined,
   language: string
 ): string | undefined {
-  return isPresentationSafeText(value) && isLocaleAvailableNarrative(value, language)
-    ? value
-    : undefined;
+  const resolution = resolveCareerNarrative(value, language);
+  if (resolution.kind === 'absent') return undefined;
+  return resolution.kind === 'available' ? resolution.text : resolution.fallbackText;
+}
+
+/**
+ * Original producer text for the locale-unavailable case only. Sections with
+ * a technical/details area use this to preserve the source narrative with an
+ * explicit language label; returns `undefined` for available or absent input.
+ */
+export function careerNarrativeOriginalText(
+  value: string | null | undefined,
+  language: string
+): string | undefined {
+  const resolution = resolveCareerNarrative(value, language);
+  return resolution.kind === 'locale-unavailable' ? resolution.sourceText : undefined;
 }
 
 /**
@@ -161,24 +212,58 @@ export function formatTransitEffect(effect?: TransitEffect | string): string {
  * - `detail.timing.currentActivation` is an untyped free-form string and is
  *   preferred by the mapper when present, so arbitrary legacy prose can also
  *   reach this field; unrecognized non-empty values are returned verbatim.
+ *
+ * NOTE: this formatter is a raw label mapper — its verbatim fallback is not
+ * a presentation boundary. UI callers must go through
+ * `resolveCurrentActivationPresentation`, which never exposes that path.
  */
-export function formatCurrentActivation(value?: string): string {
+export function formatCurrentActivation(value?: string, language?: string): string {
+  const t = (key: string) => i18n.t(key, { lng: language ?? i18n.language });
   const trimmed = value?.trim();
   switch (trimmed?.toUpperCase()) {
-    case 'ACTIVE': return i18n.t('enums:currentActivation.ACTIVE');
-    case 'PARTIALLY_ACTIVE': return i18n.t('enums:currentActivation.PARTIALLY_ACTIVE');
-    case 'INACTIVE': return i18n.t('enums:currentActivation.INACTIVE');
-    case 'LOW': return i18n.t('enums:currentActivation.LOW');
-    case 'STRONG': return i18n.t('enums:promiseStrength.STRONG');
-    case 'MODERATE': return i18n.t('enums:promiseStrength.MODERATE');
-    case 'INSUFFICIENT_DATA': return i18n.t('enums:currentActivation.INSUFFICIENT_DATA');
-    case 'UNKNOWN': return i18n.t('enums:transitEffect.UNKNOWN');
+    case 'ACTIVE': return t('enums:currentActivation.ACTIVE');
+    case 'PARTIALLY_ACTIVE': return t('enums:currentActivation.PARTIALLY_ACTIVE');
+    case 'INACTIVE': return t('enums:currentActivation.INACTIVE');
+    case 'LOW': return t('enums:currentActivation.LOW');
+    case 'STRONG': return t('enums:promiseStrength.STRONG');
+    case 'MODERATE': return t('enums:promiseStrength.MODERATE');
+    case 'INSUFFICIENT_DATA': return t('enums:currentActivation.INSUFFICIENT_DATA');
+    case 'UNKNOWN': return t('enums:transitEffect.UNKNOWN');
     case 'UNAVAILABLE':
     case undefined:
-      return i18n.t('common:notAvailable');
+      return t('common:notAvailable');
     default:
-      return trimmed || i18n.t('common:notAvailable');
+      return trimmed || t('common:notAvailable');
   }
+}
+
+/**
+ * Enum tokens `formatCurrentActivation` can localize. Any other non-empty
+ * value is producer prose and must pass the narrative locale gate.
+ */
+const CURRENT_ACTIVATION_TOKENS: ReadonlySet<string> = new Set([
+  'ACTIVE', 'PARTIALLY_ACTIVE', 'INACTIVE', 'LOW', 'STRONG', 'MODERATE',
+  'INSUFFICIENT_DATA', 'UNKNOWN', 'UNAVAILABLE'
+]);
+
+/**
+ * Single presentation boundary for `currentActivation`. Known enum tokens
+ * (any casing, surrounding whitespace tolerated) resolve to their localized
+ * label; every other non-empty value is treated as producer prose and routed
+ * through the narrative safety/locale gate — so raw enum-like strings and
+ * unsafe tokens can never reach the UI through this path. Returns `undefined`
+ * when nothing displayable exists (missing, empty, or unsafe input).
+ */
+export function resolveCurrentActivationPresentation(
+  value: string | null | undefined,
+  language: string
+): string | undefined {
+  const trimmed = value?.trim();
+  if (!trimmed) return undefined;
+  if (CURRENT_ACTIVATION_TOKENS.has(trimmed.toUpperCase())) {
+    return formatCurrentActivation(trimmed, language);
+  }
+  return careerNarrativeText(trimmed, language);
 }
 
 /**
