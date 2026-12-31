@@ -270,6 +270,9 @@ export interface LifeAnalysisCareerDetailViewModel {
   readonly qualifications?: readonly LifeAnalysisQualification[];
   readonly timing?: CareerTimingProduct;
   readonly currentTimingEffect?: 'SUPPORT' | 'CHALLENGE' | 'MIXED' | 'NEUTRAL' | 'UNAVAILABLE';
+  /** Canonical C9 hierarchy and E-04B period projection. Absent if C9 is absent. */
+  readonly canonicalDashaProjection?: CareerDashaProductProjection;
+  /** @deprecated Historical DTO only. New Life Analysis mapping never synthesizes it. */
   readonly dashaHierarchy?: DashaCareerHierarchySynthesis;
   readonly manifestationSynthesis?: readonly CareerManifestationSynthesis[];
   /** Legacy compatibility projection only; use canonicalFinalSynthesis for Career conclusions. */

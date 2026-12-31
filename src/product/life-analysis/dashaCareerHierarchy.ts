@@ -26,6 +26,10 @@ function buildCareerSummary(
 }
 
 /**
+ * @deprecated Compatibility only for Dasha Timing (E-04E) and AI (E-06).
+ * New Career consumers must use canonical C9 via the E-04B product projection.
+ * This effect-only adapter cannot represent canonical period identity or all
+ * hierarchy states; it is not a C9 or C11 authority.
  * Deterministic aggregation layer for Career Dasha timing hierarchy (MD > AD > PD).
  * MAHADASHA = PRIMARY, ANTARDASHA = MODIFIER, PRATYANTARDASHA = TRIGGER.
  */

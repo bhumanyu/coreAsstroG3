@@ -54,11 +54,15 @@ describe('D07-C: Hierarchy Integration Pipeline Tests', () => {
       evidence
     );
 
-    expect(viewModel.careerDetail?.dashaHierarchy).toBeDefined();
-    expect(viewModel.careerDetail?.dashaHierarchy?.overallEffect).toBeDefined();
-    expect(viewModel.careerDetail?.dashaHierarchy?.primary).toBeDefined();
-    expect(viewModel.careerDetail?.dashaHierarchy?.modifier).toBeDefined();
-    expect(viewModel.careerDetail?.dashaHierarchy?.trigger).toBeDefined();
+    const canonical = career.conclusionData?.internalArtifacts?.canonicalDashaAnalysis;
+    expect(canonical).toBeDefined();
+    const projection = viewModel.careerDetail?.canonicalDashaProjection;
+    expect(projection?.canonical).toBe(canonical);
+    expect(projection?.canonical.hierarchy).toBe(canonical?.hierarchy);
+    expect(projection?.timing).toBe(viewModel.careerDetail?.timing);
+    expect(projection?.timing.mahadasha?.periodId).toBe(canonical?.md.periodId);
+    expect(projection?.timing.antardasha?.periodId).toBe(canonical?.ad.periodId);
+    expect(viewModel.careerDetail?.dashaHierarchy).toBeUndefined();
 
     expect(viewModel.wealthDetail?.dashaHierarchy).toBeDefined();
     expect(viewModel.wealthDetail?.dashaHierarchy?.dimensions).toHaveLength(4);
