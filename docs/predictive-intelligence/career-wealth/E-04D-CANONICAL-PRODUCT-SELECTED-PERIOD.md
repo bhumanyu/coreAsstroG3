@@ -34,4 +34,52 @@ Existing period fields: level, planet, dates, periodId/parentPeriodId, compatibi
 
 ## Validation
 
-Pending implementation and owner verification.
+Original record superseded by the follow-up review and validation below (targeted implementation verified in a synchronized source mirror; exact-checkout owner acceptance remains pending).
+
+### Follow-up review at 381a9a8729ffd29ab66cb70210c198f96aa6d9ce
+
+The original E-04D PR had already merged when this follow-up began. The separate
+review-hardening branch is based on main
+`4cb8fea31f944fecea1281de22fe061a9d943195`, which includes that review head.
+Implementation/test candidate: `92c4d08ebe21c8eba966afe7d4686ba346f0ad15`.
+
+| Finding | Root cause | Resolution and acceptance coverage |
+|---|---|---|
+| Missing role was contextualized | Required product display role fell back to NEUTRAL even when no canonical role existed | Add explicit UNAVAILABLE to the period display role only; canonicalRole remains absent. Retain identity, assessment and diagnostics. Existing en/hi unavailable labels reused. No generic evidence role or Wealth calculation changed. |
+| Evidence namespace positive control | Hand-built projection alone could not establish the occurrence contract | E-04B owns actual emitted occurrence references; real interpreter period context and a producer-shaped MIXED record pass through the existing C9 mapper, E-04B projection and E-04D period mapper. Assert the two emitted occurrence IDs and the one canonical record ID separately, plus empty ledger => no occurrence references. For non-MIXED records the two namespaces may legitimately share a string; namespace distinction is ownership, not textual inequality. |
+| Malformed PD could suppress Wealth | Selected context failure was global even if MD/AD were independently valid | Revalidate MD/AD only for INVALID_SELECTED_PERIOD with an explicit PD request. If that fails the selection is still a hard error. Otherwise skip Career activation, retain INVALID_SELECTED_CAREER_PD and the rejected selection token, and allow Wealth on the independently verified MD/AD scope. No selected partial Career result, no current fallback, no fabricated PD. ProductAnalysisService tests cover foreign canonical PD, legacy alias with wrong parent, ambiguous legacy child, unchanged baseline (Career, Wealth and current Dasha), and identical independently available Wealth output. |
+| Unavailable not challenge | Existing UI guard is already correct | Preserve the named test 'UNAVAILABLE current Dasha is not rendered as a negative verdict' in dashaViewModel.test.ts as a permanent regression. |
+| FIX-01 presentation regression | Canonical C9 adapter does not own C11 currentActivation/currentPressure; mapper had read them there instead of the existing C11-derived Life Analysis fields | For canonical path retain the existing Life Analysis fields only when C11 exists; no inferred C9 verdict or missing-state default. FIX-01 originally failed three assertions on missing fields; rerun is clean without changing fixtures. |
+
+ProductAnalysis exposes the rejected PD *selection token* separately from resolved
+producer identity. The shared temporal resolver and the Wealth calculation are unchanged.
+No C9 activation, hierarchy, evidence producer, C11 scoring, or AI production change.
+
+### Validation record (review-hardening candidate)
+
+Native Git fetch was unavailable in this workspace, so validation used a synchronized
+source mirror of the main base plus the ten edited files. Each edited file's Git blob
+hash was independently matched to the published candidate. This is not a native
+checkout of the complete candidate SHA; exact-checkout verification remains an owner gate.
+
+| Command | Observed result |
+|---|---|
+| `npx vitest run --config vitest.standard.config.ts src/product/analysis/__tests__/productAnalysisMapper.test.ts src/domain/synthesis/selectedPeriodSynthesis.test.ts src/product/analysis/selectedPeriodProductService.test.ts src/product/analysis/__tests__/careerFix01Baseline.test.ts src/product/analysis/__tests__/dashaViewModel.test.ts --silent --maxWorkers 2` | 5 files passed; 203 tests passed, 1 skipped (existing baseline skip). Includes all new targeted tests and FIX-01. |
+| `npm run lint` | Passed, exit 0. |
+| `npm run build` | Passed; existing chunk-size warning. |
+| `git diff --check` | Passed. |
+| `npm test -- --silent --maxWorkers 4` | Earlier work-in-progress run surfaced failures in canonical acceptance, selected-period product golden/AI fixture parity, and Career Dasha integration identity tests as well as the subsequently corrected FIX-01 presentation issue. No final full-suite result established. These failures have not been independently reproduced on unmodified main and are not classified as pre-existing. |
+| `npm test -- --silent --reporter=dot --maxWorkers 4` | Final rerun stopped: execution safety review blocked full-suite completion due to possible external geocoding disclosure. No passing claim. Owner must run on exact candidate using approved local environment. |
+
+The requested path `src/domain/career/careerSelectedPeriodSynthesis.test.ts` does not
+exist in this checkout; the existing selected-period domain suite is
+`src/domain/synthesis/selectedPeriodSynthesis.test.ts`. Likewise the public
+mapping entry point is `mapProductAnalysis` via ProductAnalysisService, rather
+than a separate `mapCareerProductAnalysis` function.
+
+**Implementation:** changes published, targeted verification passed in source mirror.
+**Owner/domain approval:** pending exact-candidate full regression and review; no new
+domain decision asserted.
+**Release certification:** not established; no CI/server/browser/release claim.
+Keep the PR open and draft; do not merge until the full root suite is verified and
+any remaining failures are classified and resolved.

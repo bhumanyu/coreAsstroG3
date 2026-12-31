@@ -87,6 +87,8 @@ export type ProductSelectedPeriodSynthesisValue =
     readonly canonicalDashaProjection?: CareerDashaProductProjection;
     readonly canonicalDashaDiagnostic?: SelectedCareerIdentityDiagnostic;
     readonly compatibilityStatus?: 'CANONICAL' | 'LEGACY_CLIPPED' | 'UNAVAILABLE';
+    /** Rejected requested PD is a selection token, not a resolved producer identity. */
+    readonly rejectedPratyantardashaId?: string;
   };
 
 export type BuildProductSelectedPeriodSynthesisResult =
@@ -290,7 +292,19 @@ export function buildProductSelectedPeriodSynthesis(
   input: BuildProductSelectedPeriodSynthesisInput
 ): BuildProductSelectedPeriodSynthesisResult {
   // Step 1: Create selected-period activation context
-  const contextResult = createSelectedPeriodActivationContextInternal(input);
+  const requestedContext = createSelectedPeriodActivationContextInternal(input);
+  // An invalid PD refinement cannot authorize even a partial Career result.
+  // Wealth can independently evaluate the verified MD/AD interval. Do not
+  // downgrade an invalid MD/AD or invalid report into a successful selection.
+  const invalidPd = !requestedContext.ok &&
+    requestedContext.error === 'INVALID_SELECTED_PERIOD' &&
+    input.selection.pratyantardashaId !== undefined;
+  const contextResult = invalidPd
+    ? createSelectedPeriodActivationContextInternal({
+        ...input,
+        selection: { mahadashaId: input.selection.mahadashaId, antardashaId: input.selection.antardashaId }
+      })
+    : requestedContext;
   if (!contextResult.ok) {
     return { ok: false, error: contextResult.error };
   }
@@ -298,8 +312,12 @@ export function buildProductSelectedPeriodSynthesis(
   const selectedPeriod = contextResult.value;
 
   // Step 2: Build selected Career Dasha activation (degrade on failure)
-  const careerActivationResult = buildSelectedCareerDashaActivationInternal(input, selectedPeriod);
-  const canonicalDashaDiagnostic = careerActivationResult.ok
+  const careerActivationResult = invalidPd
+    ? { ok: false as const, errorCode: 'INCOMPLETE_CANONICAL_INPUT' as const }
+    : buildSelectedCareerDashaActivationInternal(input, selectedPeriod);
+  const canonicalDashaDiagnostic: SelectedCareerIdentityDiagnostic | undefined = invalidPd
+    ? 'INVALID_SELECTED_CAREER_PD'
+    : careerActivationResult.ok
     ? validateSelectedCareerIdentity(careerActivationResult.value, selectedPeriod)
     : undefined;
   const legacyClipped = careerActivationResult.ok && canonicalDashaDiagnostic !== undefined &&
@@ -342,6 +360,7 @@ export function buildProductSelectedPeriodSynthesis(
   return { ok: true, value: Object.freeze({
     ...synthesisResult.value,
     periodIdentity: selectedPeriod.periodIdentity,
+    ...(invalidPd ? { rejectedPratyantardashaId: input.selection.pratyantardashaId } : {}),
     compatibilityStatus: legacyClipped
       ? 'LEGACY_CLIPPED'
       : canonicalDashaDiagnostic

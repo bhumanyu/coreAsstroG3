@@ -550,7 +550,7 @@ export function mapCanonicalCareerPeriods(timing: CareerTimingProduct): readonly
       ...rest,
       level,
       role: role === undefined
-        ? 'NEUTRAL'
+        ? 'UNAVAILABLE'
         : role === 'PRIMARY_DRIVER'
           ? 'PRIMARY'
           : role === 'TRIGGER'
@@ -1468,9 +1468,10 @@ function mapCareer(
               }
             }
           : {}),
-        currentActivation: canonicalDasha ? canonicalTiming?.currentActivation
+        // These fields are C11-owned presentation facts, not C9 hierarchy verdicts.
+        currentActivation: canonicalDasha ? (c11 ? detail?.currentActivation : undefined)
           : detail?.timing?.status === 'AVAILABLE' ? detail.timing.currentActivation || detail.currentActivation : undefined,
-        currentPressure: canonicalDasha ? canonicalTiming?.currentPressure
+        currentPressure: canonicalDasha ? (c11 ? detail?.currentPressure : undefined)
           : detail?.timing?.status === 'AVAILABLE' ? detail.timing.currentPressure || detail.currentPressure : undefined
       },
       transit: {
@@ -2215,6 +2216,7 @@ export function mapSelectedPeriodSynthesis(
     synthesisVersion: value.synthesisVersion,
     period: Object.freeze({
       selectedPeriodId: value.period.selectedPeriodId,
+      ...(value.rejectedPratyantardashaId !== undefined ? { rejectedPratyantardashaId: value.rejectedPratyantardashaId } : {}),
       ...(value.periodIdentity ? { periodIdentity: value.periodIdentity } : {}),
       mahadashaId: value.period.mahadashaId,
       mahadashaPlanet: value.period.mahadashaPlanet,

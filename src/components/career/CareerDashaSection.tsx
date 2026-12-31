@@ -24,7 +24,9 @@ const PeriodCard: React.FC<{ period: CareerDashaPeriodViewModel; displayTimeZone
   const { t, i18n } = useTranslation('career');
   const { t: tEnum } = useTranslation('enums');
   const copy = resolveUserFacingCopy(i18n.language);
-  const roleLabel = copy.evidenceRoleLabels[period.role] ?? copy.unknownEvidenceRoleLabel;
+  const roleLabel = period.role === 'UNAVAILABLE'
+    ? tEnum("productEvidenceRole.UNAVAILABLE")
+    : copy.evidenceRoleLabels[period.role] ?? copy.unknownEvidenceRoleLabel;
   const directionLabel = copy.evidenceDirectionLabels[period.direction] ?? copy.unknownEvidenceDirectionLabel;
   const effectLabel = careerClassificationLabel(period.effect, i18n.language);
   const roleClass = getEvidenceRoleBadgeClass(period.role);

@@ -87,7 +87,7 @@ export interface CareerD10ViewModel {
 export interface CareerDashaPeriodViewModel {
   readonly level: 'MD' | 'AD' | 'PD';
   readonly planet?: string;
-  readonly role: ProductEvidenceRole;
+  readonly role: import('./productAnalysisTypes').ProductDashaPeriod['role'];
   readonly direction: ProductDirection;
   readonly effect: ActivationEffect | string;
   readonly evidenceIds: readonly string[];
