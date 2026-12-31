@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Target } from 'lucide-react';
 import type {
   CareerTimingProduct,
+  CareerDashaProductProjection,
+  CareerDashaTimingProjectionState,
   WealthTimingProduct,
   DashaCareerHierarchySynthesis,
   DashaWealthHierarchySynthesis
@@ -13,6 +15,8 @@ import { WealthTimingCard } from './WealthTimingCard';
 export interface DashaDomainActivationProps {
   readonly career?: CareerTimingProduct;
   readonly wealth?: WealthTimingProduct;
+  readonly canonicalCareerDasha?: CareerDashaProductProjection;
+  readonly careerDashaState?: CareerDashaTimingProjectionState;
   readonly careerHierarchy?: DashaCareerHierarchySynthesis;
   readonly wealthHierarchy?: DashaWealthHierarchySynthesis;
   readonly onOpenEvidence?: (evidenceIds: readonly string[]) => void;
@@ -22,6 +26,8 @@ export const DashaDomainActivation: React.FC<DashaDomainActivationProps> = ({
   career,
   wealth,
   careerHierarchy,
+  canonicalCareerDasha,
+  careerDashaState,
   wealthHierarchy,
   onOpenEvidence
 }) => {
@@ -47,7 +53,9 @@ export const DashaDomainActivation: React.FC<DashaDomainActivationProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <CareerTimingCard
           timing={career}
-          hierarchy={careerHierarchy}
+          hierarchy={canonicalCareerDasha ? undefined : careerHierarchy}
+          canonical={canonicalCareerDasha}
+          projectionState={careerDashaState}
           onOpenEvidence={onOpenEvidence}
         />
         <WealthTimingCard
