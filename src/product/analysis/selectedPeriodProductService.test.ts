@@ -163,6 +163,32 @@ describe('buildProductSelectedPeriodSynthesis (PBA-07)', () => {
     } finally { spy.mockRestore(); }
   });
 
+  it.each(['missing', 'parent', 'hierarchy'] as const)('E-04D rejects %s canonical ownership independently', async defect => {
+    const producer = await import('../../domain/career/careerDasha/selectedCareerDashaActivation');
+    const original = producer.buildSelectedCareerDashaActivation;
+    const spy = vi.spyOn(producer, 'buildSelectedCareerDashaActivation').mockImplementation(input => {
+      const result = original(input);
+      if (!result.ok) return result;
+      const canonical = result.value.canonicalDashaAnalysis;
+      const modified = defect === 'missing' ? undefined : defect === 'parent'
+        ? { ...canonical, ad: { ...canonical.ad, parentPeriodId: undefined } }
+        : { ...canonical, hierarchy: canonical.hierarchy && {
+          ...canonical.hierarchy, ad: { ...canonical.hierarchy.ad, periodId: canonical.md.periodId }
+        } };
+      return { ok: true, value: { ...result.value, canonicalDashaAnalysis: modified! } };
+    });
+    try {
+      const result = buildProductSelectedPeriodSynthesis(makeCanonicalSelectionInput());
+      expect(result.ok).toBe(true);
+      if (!result.ok) throw new Error(result.error);
+      expect(result.value.canonicalDashaDiagnostic).toBe(defect === 'missing'
+        ? 'CANONICAL_PERIOD_UNAVAILABLE' : 'CANONICAL_PERIOD_IDENTITY_MISMATCH');
+      expect(result.value.canonicalDashaProjection).toBeUndefined();
+      expect(result.value.provenance.career.status).toBe('MISSING');
+      expect(result.value.provenance.wealth.status).toBe('PRESENT');
+    } finally { spy.mockRestore(); }
+  });
+
   it('E-04D clipped legacy selections remain compatibility-only rather than fabricated canonical periods', () => {
     const result = buildProductSelectedPeriodSynthesis(makeInput());
     expect(result.ok).toBe(true);
