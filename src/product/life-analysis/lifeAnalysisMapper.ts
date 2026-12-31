@@ -2,7 +2,6 @@ import type { DomainInterpretation } from '../../domain/interpretation';
 import {
   getCareerConclusionData,
   getWealthConclusionData,
-  getCareerTimingActivations,
   getWealthPeriodTimingActivations,
   buildNormalizedCareerTiming,
   buildNormalizedWealthTiming,
@@ -10,7 +9,6 @@ import {
   deriveWealthDimensionTiming,
   deriveWealthTimingEffect
 } from '../../domain/interpretation';
-import { synthesizeCareerDashaHierarchy } from './dashaCareerHierarchy';
 import { synthesizeWealthDashaHierarchy } from './dashaWealthHierarchy';
 import { indexDashaPeriodActivations } from './dashaHierarchyUtils';
 import type { WealthDimension } from '../../domain/wealth/wealthTypes';
@@ -24,6 +22,7 @@ import type {
 } from '../../domain/synthesis';
 import type { ActiveDashaInterpretation } from '../../engine/dashaInterpretation/dashaInterpretationTypes';
 import type {
+  CareerDashaProductProjection,
   LifeAnalysisViewModel,
   LifeAnalysisOverallViewModel,
   LifeAnalysisDomainSummaryViewModel,
@@ -194,14 +193,21 @@ export function buildLifeAnalysisViewModel(
   // Extract typed Career conclusion data
   const careerD10Varga = career.vargaConfirmations.find((v) => v.varga === 'D10');
   const careerTiming = buildNormalizedCareerTiming(career, activeDasha?.at ?? career.asOf ?? career.generatedAt);
-  const careerActivations = getCareerTimingActivations(career);
-  const { md: mdCareer, ad: adCareer, pd: pdCareer } = indexDashaPeriodActivations(careerActivations);
-  const careerDashaHierarchy =
-    mdCareer && adCareer && pdCareer
-      ? synthesizeCareerDashaHierarchy(mdCareer, adCareer, pdCareer)
-      : undefined;
-
   const c11 = careerConclusionData?.canonicalCareerFinalSynthesis;
+  const canonicalDasha = careerConclusionData?.internalArtifacts?.canonicalDashaAnalysis;
+  // Reuse the E-04B timing projection and retain the exact canonical analysis,
+  // including its optional hierarchy. A legacy effect-only DTO cannot express
+  // the missing-period, identity, assessment and unresolved hierarchy contract.
+  // C11 is carried separately, never used to fill an unresolved C9 result.
+  const canonicalDashaProjection: CareerDashaProductProjection | undefined =
+    canonicalDasha && careerTiming
+      ? {
+          scope: 'CURRENT',
+          canonical: canonicalDasha,
+          timing: careerTiming,
+          ...(c11 !== undefined ? { finalSynthesis: c11 } : {})
+        }
+      : undefined;
   const integratedInterpretation = projectCareerIntegratedInterpretation(
     careerConclusionData?.careerIntegratedInterpretation
   );
@@ -255,7 +261,7 @@ export function buildLifeAnalysisViewModel(
     ...(career.diagnostics && career.diagnostics.length > 0
       ? { diagnostics: career.diagnostics }
       : {}),
-    ...(careerDashaHierarchy ? { dashaHierarchy: careerDashaHierarchy } : {})
+    ...(canonicalDashaProjection ? { canonicalDashaProjection } : {})
   };
 
   // Extract typed Wealth conclusion data
