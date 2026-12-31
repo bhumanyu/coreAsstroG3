@@ -19,6 +19,7 @@ export interface DashaDomainActivationProps {
   readonly careerDashaState?: CareerDashaTimingProjectionState;
   readonly careerHierarchy?: DashaCareerHierarchySynthesis;
   readonly wealthHierarchy?: DashaWealthHierarchySynthesis;
+  readonly onOpenCanonicalEvidence?: (level: 'ALL' | 'MD' | 'AD' | 'PD') => void;
   readonly onOpenEvidence?: (evidenceIds: readonly string[]) => void;
 }
 
@@ -29,7 +30,8 @@ export const DashaDomainActivation: React.FC<DashaDomainActivationProps> = ({
   canonicalCareerDasha,
   careerDashaState,
   wealthHierarchy,
-  onOpenEvidence
+  onOpenEvidence,
+  onOpenCanonicalEvidence
 }) => {
   const { t } = useTranslation('dasha');
   return (
@@ -56,6 +58,7 @@ export const DashaDomainActivation: React.FC<DashaDomainActivationProps> = ({
           hierarchy={canonicalCareerDasha ? undefined : careerHierarchy}
           canonical={canonicalCareerDasha}
           projectionState={careerDashaState}
+          onOpenCanonicalEvidence={onOpenCanonicalEvidence}
           onOpenEvidence={onOpenEvidence}
         />
         <WealthTimingCard

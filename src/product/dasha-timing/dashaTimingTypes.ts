@@ -1,3 +1,4 @@
+import type { CareerDashaCanonicalEvidence } from '../../domain/career/careerDasha/careerDashaCanonicalTypes';
 import type { AnalysisTemporalState } from '../../core/analysis/AnalysisTemporalState';
 import type { DomainInterpretation } from '../../domain/interpretation';
 import type { Horoscope, Planet } from '../../types';
@@ -124,6 +125,14 @@ export interface DashaTimingEvidenceProduct {
   readonly domain?: string;
 }
 
+/** Canonical C9 trace rows, distinct from emitted occurrence and producer namespaces. */
+export interface CareerTimingEvidenceProvenance {
+  readonly record: CareerDashaCanonicalEvidence;
+  readonly occurrences: readonly DashaTimingEvidenceProduct[];
+  readonly unresolvedOccurrence: boolean;
+  readonly unresolvedRule: boolean;
+}
+
 /** Inputs are retained producer projections; timeline remains temporal-state owned. */
 export interface BuildDashaTimingViewModelInput {
   readonly temporalState: AnalysisTemporalState;
@@ -145,6 +154,7 @@ export interface DashaTimingViewModel {
   readonly wealth?: WealthTimingProduct;
   readonly canonicalCareerDasha?: CareerDashaProductProjection;
   readonly careerDashaState?: CareerDashaTimingProjectionState;
+  readonly careerEvidenceProvenance?: readonly CareerTimingEvidenceProvenance[];
   /** @deprecated Historical snapshot compatibility only. Never recomputed. */
   readonly careerHierarchy?: DashaCareerHierarchySynthesis;
   readonly wealthHierarchy?: DashaWealthHierarchySynthesis;

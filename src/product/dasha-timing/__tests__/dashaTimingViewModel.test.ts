@@ -706,3 +706,48 @@ describe('CW-01E-04E canonical assessment state boundaries', () => {
     }
   });
 });
+
+describe('CW-01E-04E review state classification', () => {
+  it('distinguishes completed per-level assessments from missing or incomplete hierarchy resolution', async () => {
+    const { makeCareerDashaProjectionFixture } = await import('./careerDashaProjectionFixture');
+    const { mapCareerDashaProjectionState } = await import('../buildDashaTimingViewModel');
+    const { assessCareerDashaPeriod } = await import('../../../domain/career/careerDasha/careerDashaPeriodAssessment');
+    const { canonical } = await makeCareerDashaProjectionFixture();
+    const source = canonical.canonical;
+    // Perturb only the projection boundary; the assessment producer supplies FULL.
+    const fullPeriod = (period: typeof source.md) => ({
+      ...period,
+      assessment: assessCareerDashaPeriod({
+        level: period.level, conditionAssessment: 'FULL',
+        diagnosticTraceLevel: { level: period.level, contextResolved: true,
+          expressionAnalysisStatus: 'EXECUTED', direction: 'SUPPORT', effect: 'ACTIVATES' },
+        linkageAssessment: { level: period.level, planet: period.planet!, status: 'LINKED', assessmentState: 'FULL',
+          evidence: [], supportingEvidence: [], challengingEvidence: [], contextEvidence: [], diagnostics: [],
+          familyCoverage: (['C5_LORDSHIP', 'C5_OCCUPANCY', 'C5_QUALIFIED_ASPECT', 'C5_YOGA', 'C5_NATURAL_KARAKA'] as const)
+            .map(family => ({ family, status: 'ASSESSED' })) }
+      })
+    });
+    const complete = { ...source, md: fullPeriod(source.md), ad: fullPeriod(source.ad), pd: fullPeriod(source.pd) };
+    expect([complete.md, complete.ad, complete.pd].every(p => p.assessment.completeness === 'FULL')).toBe(true);
+    expect(mapCareerDashaProjectionState({ ...canonical, canonical: { ...complete, hierarchy: undefined } }).state)
+      .toBe('PARTIALLY_RESOLVED');
+    expect(source.hierarchy).toBeDefined();
+    expect(mapCareerDashaProjectionState({ ...canonical, canonical: { ...complete,
+      ad: { ...complete.ad, assessment: assessCareerDashaPeriod({ level: 'AD' }) } } }).state)
+      .toBe('PARTIALLY_RESOLVED');
+    expect(mapCareerDashaProjectionState({ ...canonical, canonical: { ...complete, resolutionStatus: 'NOT_ASSESSED' } }).state)
+      .toBe('PARTIALLY_RESOLVED');
+  });
+
+  it('classifies every upstream C9 temporal diagnostic, including missing and fallback', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { temporalDiagnosticClassification } = await import('../buildDashaTimingViewModel');
+    const files = ['careerDashaActivationTypes.ts', 'careerDashaActiveChain.ts', 'careerDashaTemporalSource.ts'];
+    const codes = new Set(files.flatMap(file => [...readFileSync(new URL(
+      '../../../domain/career/careerDasha/' + file, import.meta.url), 'utf8').matchAll(/'((?:C9_TEMPORAL_)[A-Z_]+)'/g)]
+      .map(match => match[1])));
+    expect(Object.keys(temporalDiagnosticClassification).sort()).toEqual([...codes].sort());
+    expect(temporalDiagnosticClassification.C9_TEMPORAL_LEGACY_FALLBACK).toBe('TRACE_ONLY');
+    expect(temporalDiagnosticClassification.C9_TEMPORAL_PERIOD_MISSING).toBe('MISSING_PERIOD');
+  });
+});
