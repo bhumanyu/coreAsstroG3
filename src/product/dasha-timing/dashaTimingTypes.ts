@@ -1,16 +1,33 @@
-import type { Planet } from '../../types';
+import type { AnalysisTemporalState } from '../../core/analysis/AnalysisTemporalState';
+import type { DomainInterpretation } from '../../domain/interpretation';
+import type { Horoscope, Planet } from '../../types';
 import type {
   DashaInterpretationProduct,
   DashaPlanetProduct,
   DashaPairProduct
 } from '../life-analysis/dasha/dashaInterpretationProductTypes';
 import type {
+  CareerDashaProductProjection,
   CareerTimingProduct,
   WealthTimingProduct,
   TimingAvailabilityStatus,
   DashaCareerHierarchySynthesis,
   DashaWealthHierarchySynthesis
 } from '../life-analysis/lifeAnalysisTypes';
+
+export type CareerDashaProjectionState =
+  | 'INVALID'
+  | 'MISSING'
+  | 'UNAVAILABLE'
+  | 'UNASSESSED'
+  | 'PARTIALLY_RESOLVED'
+  | 'ASSESSED_EMPTY'
+  | 'ASSESSED_AVAILABLE';
+
+export interface CareerDashaTimingProjectionState {
+  readonly state: CareerDashaProjectionState;
+  readonly diagnostics: readonly string[];
+}
 
 export type DashaTimingStatus = 'AVAILABLE' | 'UNAVAILABLE' | 'PARTIAL';
 
@@ -107,6 +124,17 @@ export interface DashaTimingEvidenceProduct {
   readonly domain?: string;
 }
 
+/** Inputs are retained producer projections; timeline remains temporal-state owned. */
+export interface BuildDashaTimingViewModelInput {
+  readonly temporalState: AnalysisTemporalState;
+  readonly horoscope?: Horoscope;
+  readonly canonicalCareerDasha?: CareerDashaProductProjection;
+  readonly careerTiming?: CareerTimingProduct | DomainInterpretation;
+  readonly wealthTiming?: WealthTimingProduct | DomainInterpretation;
+  readonly requestedHorizon?: string;
+  readonly subPeriodComputer?: DashaTimelineSubPeriodComputer;
+}
+
 export interface DashaTimingViewModel {
   readonly availability: DashaTimingStatus;
   readonly asOf?: string;
@@ -115,6 +143,9 @@ export interface DashaTimingViewModel {
   readonly interpretation?: DashaInterpretationProduct;
   readonly career?: CareerTimingProduct;
   readonly wealth?: WealthTimingProduct;
+  readonly canonicalCareerDasha?: CareerDashaProductProjection;
+  readonly careerDashaState?: CareerDashaTimingProjectionState;
+  /** @deprecated Historical snapshot compatibility only. Never recomputed. */
   readonly careerHierarchy?: DashaCareerHierarchySynthesis;
   readonly wealthHierarchy?: DashaWealthHierarchySynthesis;
   readonly evidence: readonly DashaTimingEvidenceProduct[];
@@ -122,6 +153,7 @@ export interface DashaTimingViewModel {
 }
 
 export type {
+  CareerDashaProductProjection,
   DashaInterpretationProduct,
   DashaPlanetProduct,
   DashaPairProduct,
