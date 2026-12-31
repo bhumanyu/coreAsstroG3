@@ -32,7 +32,7 @@ export interface DashaPeriodViewModel {
   readonly planet: string | null;
   readonly start: string | null;
   readonly end: string | null;
-  readonly role: ProductEvidenceRole;
+  readonly role: import('./productAnalysisTypes').ProductDashaPeriod['role'];
   readonly direction: ProductDirection;
   readonly statement: string | null;
   readonly available: boolean;
