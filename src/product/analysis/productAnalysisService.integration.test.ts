@@ -42,6 +42,38 @@ describe('ProductAnalysisService integration (PBA-07)', () => {
     });
   });
 
+  it('E-04D reuses the baseline for A → B → C and both entry paths preserve the same selected projection', async () => {
+    const asOf = new Date('2024-01-01T00:00:00Z');
+    const baseline = await service.analyzeRun(CANONICAL_BIRTH_DETAILS, { asOf, includeAiExplanation: false });
+    const report = baseline.snapshot.pipelineState?.temporalState?.dashaInterpretation;
+    const selectable = listSelectableMdAdPeriods(report);
+    const choices = selectable.antardashas.filter(ad => ad.valid && ad.periodId !== report?.current?.antardasha?.periodId && ad.mahadashaId !== selectable.mahadashas[0]?.id);
+    // Select two genuinely distinct AD IDs from the retained timeline.
+    const b = choices[0];
+    const c = choices.find(ad => ad.id !== b?.id);
+    if (!b || !c) throw new Error('Expected two selectable periods');
+    const bResult = await service.selectPeriodForRun(baseline.snapshot, b.mahadashaId, b.id, false);
+    const cResult = await service.selectPeriodForRun(baseline.snapshot, c.mahadashaId, c.id, false);
+    for (const [result, selection] of [[bResult, b], [cResult, c]] as const) {
+      expect(result.career).toEqual(baseline.analysis.career);
+      expect(result.wealth).toEqual(baseline.analysis.wealth);
+      expect(result.dasha.current).toEqual(baseline.analysis.dasha.current);
+      expect(result.selectedPeriod?.status).toBe('OK');
+      if (result.selectedPeriod?.status !== 'OK') throw new Error('Expected selected synthesis');
+      expect(result.selectedPeriod.synthesis.period.antardashaId).toBe(selection.id);
+      expect(result.selectedPeriod.synthesis.career.canonicalDashaProjection?.canonical.ad.periodId)
+        .toBe(result.selectedPeriod.synthesis.period.periodIdentity?.antardasha.periodId);
+    }
+    const direct = await service.analyzeRun(CANONICAL_BIRTH_DETAILS, {
+      asOf, includeAiExplanation: false, selectedPeriod: { mahadashaId: b.mahadashaId, antardashaId: b.id }
+    });
+    expect(direct.analysis.selectedPeriod?.status).toBe('OK');
+    if (direct.analysis.selectedPeriod?.status === 'OK' && bResult.selectedPeriod?.status === 'OK') {
+      expect(direct.analysis.selectedPeriod.synthesis.career).toEqual(bResult.selectedPeriod.synthesis.career);
+      expect(direct.analysis.selectedPeriod.synthesis.period).toEqual(bResult.selectedPeriod.synthesis.period);
+    }
+  });
+
   it('records and forwards active policy provenance for every analysis context path', async () => {
     const asOf = new Date('2024-01-01T00:00:00Z');
     const baseline = await service.analyzeRun(CANONICAL_BIRTH_DETAILS, {
@@ -476,8 +508,19 @@ describe('ProductAnalysisService integration (PBA-07)', () => {
     // Extract synthesis using type assertion after status check
     const synthesis = (analysis.selectedPeriod as Extract<typeof analysis.selectedPeriod, { status: 'OK' }>).synthesis;
 
-    // Compare synthesis against hand-authored literal fixture
-    expect(synthesis).toEqual(VALID_SELECTION_GOLDEN_FIXTURE);
+    // This historical golden selects a clipped period. Assert the new
+    // identity metadata separately, and keep every old field exact.
+    expect(synthesis.period.periodIdentity?.mahadasha).toMatchObject({
+      id: validMd!.id, system: 'LEGACY_RESOLVER_ID', periodId: validMd!.periodId
+    });
+    expect(synthesis.period.periodIdentity?.antardasha).toMatchObject({
+      id: validAd!.id, system: 'LEGACY_RESOLVER_ID', periodId: validAd!.periodId
+    });
+    expect(synthesis.career.canonicalDashaDiagnostic).toBe('CANONICAL_PERIOD_IDENTITY_MISMATCH');
+    expect(synthesis.career.canonicalDashaProjection).toBeUndefined();
+    const { periodIdentity: _identity, ...oldPeriod } = synthesis.period;
+    const { canonicalDashaDiagnostic: _diagnostic, ...oldCareer } = synthesis.career;
+    expect({ ...synthesis, period: oldPeriod, career: oldCareer }).toEqual(VALID_SELECTION_GOLDEN_FIXTURE);
   });
 
 

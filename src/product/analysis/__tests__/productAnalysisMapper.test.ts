@@ -115,6 +115,13 @@ describe('Canonical ProductAnalysis Mapper & Selectors (P-UI-02)', () => {
         ? {
             overallEffect: hierarchy.overallEffect,
             overallDirection: hierarchy.overallDirection,
+            overallStrength: hierarchy.overallStrength,
+            dominantLevel: hierarchy.dominantLevel,
+            governingLevel: hierarchy.governingLevel,
+            relationshipAssessment: hierarchy.relationshipAssessment,
+            subordinateRefinements: hierarchy.subordinateRefinements,
+            concurrentChallenge: hierarchy.concurrentChallenge,
+            diagnostics: hierarchy.diagnostics,
             resolutionStatus: hierarchy.resolutionStatus,
             statement: hierarchy.statement,
             diagnosticCodes: [...(hierarchy.diagnosticCodes ?? [])],
@@ -223,11 +230,13 @@ describe('Canonical ProductAnalysis Mapper & Selectors (P-UI-02)', () => {
       expect(careerPeriod?.effect).toBe(canonicalPeriod.effect);
       expect(activationCardPeriod?.effect).toBe(canonicalPeriod.effect);
       expect(lifePeriod.effect).toBe(canonicalPeriod.effect);
-      if (lifePeriod.level === 'MD') {
-        expect(careerPeriod?.diagnostics).toContain(
-          'C9_PRIMARY_FALLBACK_EXPRESSION_ANALYSIS_UNAVAILABLE'
-        );
-      }
+      expect(careerPeriod?.direction).toBe(canonicalPeriod.direction);
+      expect(careerPeriod?.canonicalRole).toBe(canonicalPeriod.role);
+      expect(careerPeriod?.periodId).toBe(canonicalPeriod.periodId);
+      expect(careerPeriod?.parentPeriodId).toBe(canonicalPeriod.parentPeriodId);
+      expect(careerPeriod?.assessment).toEqual(canonicalPeriod.assessment);
+      expect(careerPeriod?.semanticStatus).toBe(canonicalPeriod.semanticStatus);
+      expect(careerPeriod?.diagnostics).toEqual(canonicalPeriod.diagnostics);
       // Single verdict: the evidence tally is a display-only count projection
       // and must match the canonical evidence array exactly.
       if (!hasDirectionalEvidence) {
@@ -1749,7 +1758,7 @@ describe('Canonical ProductAnalysis Mapper & Selectors (P-UI-02)', () => {
       }
     };
 
-    it('legacy LifeAnalysis verdict cannot override canonical C9 career Dasha effect', () => {
+    it('legacy LifeAnalysis verdict cannot manufacture a canonical global Dasha effect', () => {
       const conflictCareer = {
         ...careerOnlyViewModel,
         careerDetail: {
@@ -1775,12 +1784,11 @@ describe('Canonical ProductAnalysis Mapper & Selectors (P-UI-02)', () => {
 
       // Fact 1: the injected legacy LifeAnalysis verdict is SUPPORT.
       expect(conflictCareer.careerDetail?.currentTimingEffect).toBe('SUPPORT');
-      // Fact 2: the canonical C9 career MD activation effect is ACTIVATES.
+      // Fact 2: historical Career presentation is still readable, but has no canonical source.
       const c9Md = analysis.career.activation.dasha.periods.find((p) => p.level === 'MD');
       expect(c9Md?.effect).toBe('ACTIVATES');
-      // Fact 3: the mapped global dasha MD effect is the literal ACTIVATES —
-      // never the legacy SUPPORT value.
-      expect(analysis.dasha.current.mahadasha?.effect).toBe('ACTIVATES');
+      // Fact 3: global annotation must be unavailable without C9 ownership.
+      expect(analysis.dasha.current.mahadasha?.effect).toBe('UNAVAILABLE');
       expect(analysis.dasha.current.mahadasha?.effect).not.toBe('SUPPORT');
     });
 
@@ -1894,7 +1902,7 @@ describe('Canonical ProductAnalysis Mapper & Selectors (P-UI-02)', () => {
       expect(analysis.wealth.activation.dasha.periods.length).toBeGreaterThan(0);
     });
 
-    it('canonical present + career periods -> effects annotated from career activation', () => {
+    it('temporal nodes plus historical Career periods do not establish canonical annotations', () => {
       const analysis = mapProductAnalysis({
         birthDetails: sampleBirth,
         horoscope: sampleHoroscope,
@@ -1904,9 +1912,9 @@ describe('Canonical ProductAnalysis Mapper & Selectors (P-UI-02)', () => {
       });
 
       expect(analysis.dasha.current.mahadasha?.planet).toBe(Planet.JUPITER);
-      expect(analysis.dasha.current.mahadasha?.effect).toBe('ACTIVATES');
-      expect(analysis.dasha.current.antardasha?.effect).toBe('CHALLENGES');
-      expect(analysis.dasha.current.pratyantardasha?.effect).toBe('ACTIVATES');
+      expect(analysis.dasha.current.mahadasha?.effect).toBe('UNAVAILABLE');
+      expect(analysis.dasha.current.antardasha?.effect).toBe('UNAVAILABLE');
+      expect(analysis.dasha.current.pratyantardasha?.effect).toBe('UNAVAILABLE');
     });
   });
 

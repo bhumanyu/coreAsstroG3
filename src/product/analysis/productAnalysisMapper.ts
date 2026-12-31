@@ -8,12 +8,14 @@
  * - Pure projection: NO engine objects placed directly on ProductAnalysis.
  * - Evidence provenance preserved: id, title, statement, direction, role, source, ruleId, derivedFromIds.
  * - D10 relationship preserved as semantics (CONFIRMS/MODIFIES/etc.), NEVER as a percentage.
- * - Dasha hierarchy role: MD -> PRIMARY, AD -> MODIFIER, PD -> REFINEMENT.
+ * - Career Dasha role comes from C9; generic historical/Wealth roles remain level-based.
  */
 
 import type { BirthDetails, Horoscope } from '../../types';
 import type { AnalysisContext } from '../../core/analysis/AnalysisContext';
 import type { DomainInterpretation } from '../../domain/interpretation/DomainInterpretation';
+import { projectCareerDashaProduct } from '../../domain/interpretation/domainTimingAdapter';
+import type { ProductSelectedPeriodSynthesisValue } from './selectedPeriodProductService';
 import { getCareerConclusionData } from '../../domain/interpretation';
 import { Planet } from '../../types';
 import type {
@@ -81,11 +83,6 @@ import type { CareerOutcomeAnalysis } from '../../domain/career/careerOutcomeQua
 import type { CareerEventTimelineAnalysis } from '../../domain/career/careerEventTimeline/careerEventTimelineTypes';
 import type { CareerProfessionAnalysis, CareerProfessionRanking } from '../../domain/career/careerProfession/careerProfessionTypes';
 import type { CanonicalCareerFoundation } from '../../domain/career/orchestration/canonicalCareerContracts';
-import type { CareerConclusionData } from '../../domain/career/careerTypes';
-import type { WealthConclusionData } from '../../domain/wealth/wealthTypes';
-import type {
-  SelectedPeriodSynthesisValue
-} from '../../domain/synthesis/selectedPeriodSynthesis';
 import {
   listSelectableMdAdPeriods,
   type SelectablePeriodsResult
@@ -530,6 +527,24 @@ function mapChartSummary(horoscope: Horoscope): ProductChartSummary {
     moonNakshatra: moonNakshatra ? String(moonNakshatra) : 'UNAVAILABLE',
     isAvailable
   };
+}
+
+/** E-04B already validated occurrence ownership. Do not derive C9 semantics from effects. */
+function mapCanonicalCareerPeriods(timing: CareerTimingProduct): readonly ProductDashaPeriod[] {
+  return [timing.mahadasha, timing.antardasha, timing.pratyantardasha].flatMap(period => {
+    if (!period?.period || !period.role || period.direction === undefined) return [];
+    const { period: level, role, canonicalEvidenceIds, evidenceIds, ...rest } = period;
+    return [{
+      ...rest,
+      level,
+      role: role === 'PRIMARY_DRIVER' ? 'PRIMARY' : role === 'TRIGGER' ? 'REFINEMENT' : role,
+      canonicalRole: role,
+      direction: period.direction,
+      canonicalEvidenceIds,
+      evidenceIds: [...evidenceIds],
+      evidenceOccurrenceIds: [...evidenceIds]
+    }];
+  });
 }
 
 function mapDashaPeriods(
@@ -1204,7 +1219,8 @@ function mapCareer(
   canonicalDasha?: import('../../domain/career/careerDasha/careerDashaCanonicalTypes').CareerDashaCanonicalAnalysis,
   projectionWarnings: ProductWarning[] = [],
   canonicalD10?: import('../../domain/career/careerD10/careerD10CanonicalTypes').CareerD10CanonicalAnalysis,
-  canonicalNatalPathways?: ProductCareerNatalPathwayAssessment
+  canonicalNatalPathways?: ProductCareerNatalPathwayAssessment,
+  canonicalTiming?: CareerTimingProduct
 ): CareerProductAnalysis {
   const detail = viewModel.careerDetail;
   const natalPathways = canonicalNatalPathways ?? detail?.careerNatalPathwayAssessment;
@@ -1218,7 +1234,9 @@ function mapCareer(
           ? mapEvidenceItems(viewModel.careerWhy.evidence, 'CAREER')
           : mapEvidenceItems(viewModel.evidence.filter((e) => e.domain === 'CAREER'), 'CAREER');
 
-  const originalPeriods = mapDashaPeriods(detail?.timing);
+  const originalPeriods = canonicalDasha && canonicalTiming
+    ? mapCanonicalCareerPeriods(canonicalTiming)
+    : mapDashaPeriods(detail?.timing);
   const hierarchyProjection = projectCareerHierarchyEvidence(canonicalDasha, originalPeriods);
   const reconciled = reconcileCareerHierarchyEvidence(evidence, originalPeriods, hierarchyProjection);
   projectionWarnings.push(...reconciled.warnings);
@@ -1397,13 +1415,29 @@ function mapCareer(
     },
     activation: {
       dasha: {
-        status: (dashaPeriods.length > 0 || detail?.timing?.status === 'AVAILABLE') ? 'AVAILABLE' : 'UNAVAILABLE',
+        status: canonicalDasha ? (canonicalTiming?.status === 'AVAILABLE' ? 'AVAILABLE' : 'UNAVAILABLE') :
+          (dashaPeriods.length > 0 || detail?.timing?.status === 'AVAILABLE' ? 'AVAILABLE' : 'UNAVAILABLE'),
         periods: dashaPeriods,
+        ...(canonicalDasha ? {
+          canonicalOverallEffect: canonicalDasha.overallEffect,
+          canonicalOverallDirection: canonicalDasha.overallDirection,
+          canonicalOverallStrength: canonicalDasha.overallStrength,
+          canonicalSemanticStatus: canonicalDasha.semanticStatus,
+          canonicalResolutionStatus: canonicalDasha.resolutionStatus,
+          ...(canonicalTiming?.missingPratyantardasha ? { missingPratyantardasha: canonicalTiming.missingPratyantardasha } : {})
+        } : {}),
         ...(canonicalDasha?.hierarchy
           ? {
               hierarchyAssessment: {
                 overallEffect: canonicalDasha.hierarchy.overallEffect,
                 overallDirection: canonicalDasha.hierarchy.overallDirection,
+                overallStrength: canonicalDasha.hierarchy.overallStrength,
+                dominantLevel: canonicalDasha.hierarchy.dominantLevel,
+                governingLevel: canonicalDasha.hierarchy.governingLevel,
+                relationshipAssessment: canonicalDasha.hierarchy.relationshipAssessment,
+                subordinateRefinements: canonicalDasha.hierarchy.subordinateRefinements,
+                concurrentChallenge: canonicalDasha.hierarchy.concurrentChallenge,
+                diagnostics: canonicalDasha.hierarchy.diagnostics,
                 resolutionStatus: canonicalDasha.hierarchy.resolutionStatus,
                 statement: canonicalDasha.hierarchy.statement,
                 diagnosticCodes: [...(canonicalDasha.hierarchy.diagnosticCodes ?? [])],
@@ -1413,12 +1447,10 @@ function mapCareer(
               }
             }
           : {}),
-        currentActivation: detail?.timing?.status === 'AVAILABLE'
-          ? detail.timing.currentActivation || detail.currentActivation
-          : undefined,
-        currentPressure: detail?.timing?.status === 'AVAILABLE'
-          ? detail.timing.currentPressure || detail.currentPressure
-          : undefined
+        currentActivation: canonicalDasha ? canonicalTiming?.currentActivation
+          : detail?.timing?.status === 'AVAILABLE' ? detail.timing.currentActivation || detail.currentActivation : undefined,
+        currentPressure: canonicalDasha ? canonicalTiming?.currentPressure
+          : detail?.timing?.status === 'AVAILABLE' ? detail.timing.currentPressure || detail.currentPressure : undefined
       },
       transit: {
         status: (detail?.timing?.transitEffect || detail?.currentTransitEffect) ? 'AVAILABLE' : 'UNAVAILABLE',
@@ -1444,6 +1476,7 @@ function mapCareer(
         natalDirection: detail.canonicalFinalSynthesis.natalDirection,
         natalStrength: detail.canonicalFinalSynthesis.natalStrength,
         dashaDirection: detail.canonicalFinalSynthesis.dashaDirection,
+        dashaEffect: detail.canonicalFinalSynthesis.dashaEffect,
         timingStatus: detail.canonicalFinalSynthesis.timingStatus
       } : {})
     }
@@ -1623,45 +1656,28 @@ function mapDashaState(
     // UNAVAILABLE rather than borrowing a wealth-sourced effect.
     const periods = career.activation.dasha.periods;
 
-    const mdActivation = periods.find((p) => p.level === 'MD');
-    const adActivation = periods.find((p) => p.level === 'AD');
-    const pdActivation = periods.find((p) => p.level === 'PD');
-
+    const project = (
+      level: ProductDashaPeriod['level'],
+      node: { planet: string; start: string; end: string; periodId?: string; parentPeriodId?: string } | undefined,
+      role: ProductEvidenceRole
+    ): ProductDashaPeriod | undefined => {
+      if (!node) return undefined;
+      const matches = periods.filter(p => p.canonicalRole !== undefined && p.level === level &&
+        node.periodId !== undefined && p.periodId === node.periodId && p.parentPeriodId === node.parentPeriodId &&
+        p.planet === node.planet && p.start === node.start && p.end === node.end);
+      if (matches.length === 1) return matches[0];
+      return {
+        level, planet: node.planet, role, direction: 'UNAVAILABLE', effect: 'UNAVAILABLE',
+        evidenceIds: [], start: node.start, end: node.end,
+        ...(node.periodId !== undefined ? { periodId: node.periodId } : {}),
+        ...(node.parentPeriodId !== undefined ? { parentPeriodId: node.parentPeriodId } : {})
+      };
+    };
     return {
       current: {
-        mahadasha: current.mahadasha ? {
-          level: 'MD',
-          planet: current.mahadasha.planet,
-          role: 'PRIMARY',
-          direction: mdActivation ? mapDirection(mdActivation.effect) : 'UNAVAILABLE',
-          effect: mdActivation?.effect || 'UNAVAILABLE',
-          evidenceIds: mdActivation?.evidenceIds || [],
-          statement: mdActivation?.statement,
-          start: current.mahadasha.start,
-          end: current.mahadasha.end
-        } : undefined,
-        antardasha: current.antardasha ? {
-          level: 'AD',
-          planet: current.antardasha.planet,
-          role: 'MODIFIER',
-          direction: adActivation ? mapDirection(adActivation.effect) : 'UNAVAILABLE',
-          effect: adActivation?.effect || 'UNAVAILABLE',
-          evidenceIds: adActivation?.evidenceIds || [],
-          statement: adActivation?.statement,
-          start: current.antardasha.start,
-          end: current.antardasha.end
-        } : undefined,
-        pratyantardasha: current.pratyantardasha ? {
-          level: 'PD',
-          planet: current.pratyantardasha.planet,
-          role: 'REFINEMENT',
-          direction: pdActivation ? mapDirection(pdActivation.effect) : 'UNAVAILABLE',
-          effect: pdActivation?.effect || 'UNAVAILABLE',
-          evidenceIds: pdActivation?.evidenceIds || [],
-          statement: pdActivation?.statement,
-          start: current.pratyantardasha.start,
-          end: current.pratyantardasha.end
-        } : undefined
+        mahadasha: project('MD', current.mahadasha, 'PRIMARY'),
+        antardasha: project('AD', current.antardasha, 'MODIFIER'),
+        pratyantardasha: project('PD', current.pratyantardasha, 'REFINEMENT')
       },
       asOf,
       summary: summary || undefined
@@ -1999,7 +2015,7 @@ export function buildFailedProductAnalysis(
  * - No flattening RULE refs into evidence
  */
 export function mapSelectedPeriodSynthesis(
-  value: SelectedPeriodSynthesisValue<CareerConclusionData, WealthConclusionData>
+  value: ProductSelectedPeriodSynthesisValue
 ): ProductSelectedPeriodSynthesis {
   // Map evidence references verbatim
   const evidence: readonly ProductSynthesisEvidenceReference[] = Object.freeze(
@@ -2043,6 +2059,8 @@ export function mapSelectedPeriodSynthesis(
   // Map career section verbatim
   const career: ProductSynthesisCareerSection = Object.freeze({
     qualificationBasis: value.career.qualificationBasis,
+    ...(value.canonicalDashaProjection ? { canonicalDashaProjection: value.canonicalDashaProjection } : {}),
+    ...(value.canonicalDashaDiagnostic ? { canonicalDashaDiagnostic: value.canonicalDashaDiagnostic } : {}),
     expressions: Object.freeze(
       value.career.expressions.map(expr => Object.freeze({
         expressionRefKey: expr.expressionRefKey,
@@ -2167,6 +2185,7 @@ export function mapSelectedPeriodSynthesis(
     synthesisVersion: value.synthesisVersion,
     period: Object.freeze({
       selectedPeriodId: value.period.selectedPeriodId,
+      ...(value.periodIdentity ? { periodIdentity: value.periodIdentity } : {}),
       mahadashaId: value.period.mahadashaId,
       mahadashaPlanet: value.period.mahadashaPlanet,
       antardashaId: value.period.antardashaId,
@@ -2213,9 +2232,19 @@ export function mapProductAnalysis(input: ProductAnalysisMapperInput): ProductAn
     interpretation => interpretation.domain === 'CAREER'
   );
   const careerConclusion = getCareerConclusionData(careerInterpretation);
+  const canonical = careerInterpretation
+    ? careerConclusion?.internalArtifacts?.canonicalDashaAnalysis
+    : input.lifeAnalysisViewModel.careerDetail?.canonicalDashaProjection?.canonical;
+  const canonicalTiming = canonical
+    ? (!careerInterpretation && input.lifeAnalysisViewModel.careerDetail?.canonicalDashaProjection?.canonical === canonical
+      ? input.lifeAnalysisViewModel.careerDetail.canonicalDashaProjection.timing
+      : projectCareerDashaProduct({
+        scope: 'CURRENT', canonical, evidence: careerInterpretation?.evidence ?? [], asOf
+      }).timing)
+    : undefined;
   const career = mapCareer(input.lifeAnalysisViewModel, input.careerEvidence, careerConclusion?.canonicalCareerFoundation,
-    careerConclusion?.internalArtifacts?.canonicalDashaAnalysis, warnings, careerConclusion?.internalArtifacts?.canonicalD10Analysis,
-    careerConclusion?.careerNatalPathwayAssessment);
+    canonical, warnings, careerConclusion?.internalArtifacts?.canonicalD10Analysis,
+    careerConclusion?.careerNatalPathwayAssessment, canonicalTiming);
   const wealth = mapWealth(input.lifeAnalysisViewModel, input.wealthEvidence, input.wealthFinancialData, input.wealthLifecycle);
 
   const dasha = mapDashaState(input.horoscope, career, wealth, asOf, input.temporalState);

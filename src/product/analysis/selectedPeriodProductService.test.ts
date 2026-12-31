@@ -4,7 +4,7 @@
  * Tests for the selected-period synthesis orchestration layer.
  */
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import {
   buildProductSelectedPeriodSynthesis,
   type BuildProductSelectedPeriodSynthesisInput
@@ -114,6 +114,104 @@ describe('buildProductSelectedPeriodSynthesis (PBA-07)', () => {
       wealthBaseline: mockWealthBaseline
     };
   }
+
+  function makeCanonicalSelectionInput(): BuildProductSelectedPeriodSynthesisInput {
+    const input = makeInput();
+    const report = input.temporalState.dashaInterpretation;
+    const md = report?.mahadashas.find(node => node.periodId && node.start !== report.mahadashas[0].start &&
+      node.antardashas.some(ad => ad.periodId && ad.parentPeriodId === node.periodId));
+    const ad = md?.antardashas.find(node => node.periodId && node.parentPeriodId === md.periodId);
+    if (!md?.periodId || !ad?.periodId) throw new Error('Expected complete producer periods');
+    return { ...input, selection: { mahadashaId: md.periodId, antardashaId: ad.periodId } };
+  }
+
+  it('E-04D projects the exact selected producer IDs, keeps PD absent, and preserves baseline references', () => {
+    const input = makeCanonicalSelectionInput();
+    const result = buildProductSelectedPeriodSynthesis(input);
+    expect(result.ok).toBe(true);
+    if (!result.ok) throw new Error(result.error);
+    const product = mapSelectedPeriodSynthesis(result.value);
+    const selected = product.career.canonicalDashaProjection;
+    expect(selected?.scope).toBe('SELECTED');
+    expect(selected?.canonical.md.periodId).toBe(product.period.periodIdentity?.mahadasha.periodId);
+    expect(selected?.canonical.ad.periodId).toBe(product.period.periodIdentity?.antardasha.periodId);
+    expect(selected?.canonical.ad.parentPeriodId).toBe(selected?.canonical.md.periodId);
+    expect(selected?.timing.pratyantardasha).toBeUndefined();
+    expect(selected?.finalSynthesis).toBeUndefined();
+    expect(selected?.timing.antardasha?.evidenceIds).toEqual([]);
+    expect(product.natalBaseline.career?.baseline).toEqual(input.careerBaseline);
+  });
+
+  it('E-04D quarantines a same-planet wrong selected AD identity without suppressing Wealth', async () => {
+    const producer = await import('../../domain/career/careerDasha/selectedCareerDashaActivation');
+    const original = producer.buildSelectedCareerDashaActivation;
+    const spy = vi.spyOn(producer, 'buildSelectedCareerDashaActivation').mockImplementation(input => {
+      const result = original(input);
+      if (!result.ok) return result;
+      const canonical = result.value.canonicalDashaAnalysis;
+      return { ok: true, value: { ...result.value, canonicalDashaAnalysis: {
+        ...canonical, ad: { ...canonical.ad, periodId: canonical.md.periodId }
+      } } };
+    });
+    try {
+      const result = buildProductSelectedPeriodSynthesis(makeCanonicalSelectionInput());
+      expect(result.ok).toBe(true);
+      if (!result.ok) throw new Error(result.error);
+      expect(result.value.canonicalDashaDiagnostic).toBe('CANONICAL_PERIOD_IDENTITY_MISMATCH');
+      expect(result.value.canonicalDashaProjection).toBeUndefined();
+      expect(result.value.provenance.wealth.status).not.toBe('UNAVAILABLE');
+    } finally { spy.mockRestore(); }
+  });
+
+  it.each(['missing', 'parent', 'hierarchy'] as const)('E-04D rejects %s canonical ownership independently', async defect => {
+    const producer = await import('../../domain/career/careerDasha/selectedCareerDashaActivation');
+    const original = producer.buildSelectedCareerDashaActivation;
+    const spy = vi.spyOn(producer, 'buildSelectedCareerDashaActivation').mockImplementation(input => {
+      const result = original(input);
+      if (!result.ok) return result;
+      const canonical = result.value.canonicalDashaAnalysis;
+      const modified = defect === 'missing' ? undefined : defect === 'parent'
+        ? { ...canonical, ad: { ...canonical.ad, parentPeriodId: undefined } }
+        : { ...canonical, hierarchy: canonical.hierarchy && {
+          ...canonical.hierarchy, ad: { ...canonical.hierarchy.ad, periodId: canonical.md.periodId }
+        } };
+      return { ok: true, value: { ...result.value, canonicalDashaAnalysis: modified! } };
+    });
+    try {
+      const result = buildProductSelectedPeriodSynthesis(makeCanonicalSelectionInput());
+      expect(result.ok).toBe(true);
+      if (!result.ok) throw new Error(result.error);
+      expect(result.value.canonicalDashaDiagnostic).toBe(defect === 'missing'
+        ? 'CANONICAL_PERIOD_UNAVAILABLE' : 'CANONICAL_PERIOD_IDENTITY_MISMATCH');
+      expect(result.value.canonicalDashaProjection).toBeUndefined();
+      expect(result.value.provenance.career.status).toBe('MISSING');
+      expect(result.value.provenance.wealth.status).toBe('PRESENT');
+    } finally { spy.mockRestore(); }
+  });
+
+  it('E-04D clipped legacy selections remain compatibility-only rather than fabricated canonical periods', () => {
+    const result = buildProductSelectedPeriodSynthesis(makeInput());
+    expect(result.ok).toBe(true);
+    if (!result.ok) throw new Error(result.error);
+    expect(result.value.periodIdentity?.mahadasha.system).toBe('LEGACY_RESOLVER_ID');
+    expect(result.value.canonicalDashaDiagnostic).toBe('CANONICAL_PERIOD_IDENTITY_MISMATCH');
+    expect(result.value.canonicalDashaProjection).toBeUndefined();
+  });
+
+  it('E-04D accepts explicit canonical PD only from the selected AD children', () => {
+    const input = makeCanonicalSelectionInput();
+    const md = input.temporalState.dashaInterpretation?.mahadashas.find(node => node.periodId === input.selection.mahadashaId);
+    const ad = md?.antardashas.find(node => node.periodId === input.selection.antardashaId);
+    const pd = ad?.pratyantardashas.find(node => node.periodId && node.parentPeriodId === ad.periodId);
+    if (!pd?.periodId) throw new Error('Expected producer PD');
+    const result = buildProductSelectedPeriodSynthesis({ ...input, selection: { ...input.selection, pratyantardashaId: pd.periodId } });
+    expect(result.ok).toBe(true);
+    if (!result.ok) throw new Error(result.error);
+    expect(result.value.canonicalDashaProjection?.canonical.pd.periodId).toBe(pd.periodId);
+    expect(result.value.periodIdentity?.pratyantardasha?.periodId).toBe(pd.periodId);
+    expect(buildProductSelectedPeriodSynthesis({ ...input, selection: { ...input.selection, pratyantardashaId: 'foreign-pd' } }))
+      .toEqual({ ok: false, error: 'INVALID_SELECTED_PERIOD' });
+  });
 
   function expectUnavailableWealthExport(
     result: ReturnType<typeof buildProductSelectedPeriodSynthesis>,

@@ -235,6 +235,16 @@ export interface DashaEvidenceTally {
 }
 
 export interface ProductDashaPeriod {
+  /** Independent C9 semantics; absent on historical and Wealth periods. */
+  readonly canonicalRole?: import('../life-analysis/lifeAnalysisTypes').CareerPeriodTimingProduct['role'];
+  readonly strength?: import('../life-analysis/lifeAnalysisTypes').CareerPeriodTimingProduct['strength'];
+  readonly semanticStatus?: import('../life-analysis/lifeAnalysisTypes').CareerPeriodTimingProduct['semanticStatus'];
+  readonly assessment?: import('../life-analysis/lifeAnalysisTypes').CareerPeriodTimingProduct['assessment'];
+  readonly canonicalEvidenceIds?: readonly string[];
+  readonly evidenceOccurrenceIds?: readonly string[];
+  readonly traceability?: import('../life-analysis/lifeAnalysisTypes').CareerPeriodTimingProduct['traceability'];
+  readonly expressionEvidenceCount?: number;
+  readonly evidenceBasis?: import('../life-analysis/lifeAnalysisTypes').CareerPeriodTimingProduct['evidenceBasis'];
   /** Canonical producer identity, scoped to this analysis; optional for legacy periods. */
   readonly periodId?: string;
   readonly parentPeriodId?: string;
@@ -316,10 +326,18 @@ export interface CareerActivationProduct {
     readonly periods: readonly ProductDashaPeriod[];
     readonly currentActivation?: string;
     readonly currentPressure?: string;
+    readonly canonicalOverallEffect?: CareerDashaCanonicalAnalysis['overallEffect'];
+    readonly canonicalOverallDirection?: CareerDashaCanonicalAnalysis['overallDirection'];
+    readonly canonicalOverallStrength?: CareerDashaCanonicalAnalysis['overallStrength'];
+    readonly canonicalSemanticStatus?: CareerDashaCanonicalAnalysis['semanticStatus'];
+    readonly canonicalResolutionStatus?: CareerDashaCanonicalAnalysis['resolutionStatus'];
+    readonly missingPratyantardasha?: import('../life-analysis/lifeAnalysisTypes').CareerTimingProduct['missingPratyantardasha'];
     readonly hierarchyAssessment?: Pick<
       NonNullable<CareerDashaCanonicalAnalysis['hierarchy']>,
       'overallEffect' | 'overallDirection' | 'resolutionStatus' | 'statement' | 'diagnosticCodes' | 'rationale'
-    >;
+    > & Partial<Pick<NonNullable<CareerDashaCanonicalAnalysis['hierarchy']>,
+      'overallStrength' | 'governingLevel' | 'dominantLevel' | 'relationshipAssessment' |
+      'subordinateRefinements' | 'concurrentChallenge' | 'diagnostics'>>;
   };
   readonly transit: TransitProductResult;
 }
@@ -781,6 +799,7 @@ export interface CareerProductAnalysis {
     readonly natalDirection?: CareerFinalDirection;
     readonly natalStrength?: CareerFinalStrength;
     readonly dashaDirection?: CareerFinalDirection;
+    readonly dashaEffect?: import('../../domain/career/careerFinalSynthesis/careerFinalSynthesisTypes').CareerFinalSynthesisResult['dashaEffect'];
     readonly timingStatus?: CareerFinalTimingStatus;
   };
   readonly profession?: {
@@ -1060,7 +1079,12 @@ export interface ProductSynthesisCareerExpressionRow {
 /**
  * Career section in the synthesis result.
  */
+export type SelectedCareerIdentityDiagnostic = 'CANONICAL_PERIOD_IDENTITY_MISMATCH' | 'CANONICAL_PERIOD_UNAVAILABLE';
+
 export interface ProductSynthesisCareerSection {
+  /** Selected only; no current C11 or current occurrence ledger is borrowed. */
+  readonly canonicalDashaProjection?: import('../life-analysis/lifeAnalysisTypes').CareerDashaProductProjection;
+  readonly canonicalDashaDiagnostic?: SelectedCareerIdentityDiagnostic;
   readonly qualificationBasis: 'CANONICAL_STATUS' | 'PROXY_DIRECTION' | 'UNAVAILABLE';
   readonly expressions: readonly ProductSynthesisCareerExpressionRow[];
   readonly diagnostics: readonly ProductSynthesisDiagnostic[];
@@ -1155,6 +1179,7 @@ export interface ProductSelectedPeriodSynthesis {
   readonly synthesisVersion: 'PBA-06-v1';
   readonly period: {
     readonly selectedPeriodId: string;
+    readonly periodIdentity?: import('../../core/analysis/selectedPeriodActivationContext').SelectedPeriodActivationContext['periodIdentity'];
     readonly mahadashaId: string;
     readonly mahadashaPlanet: string;
     readonly antardashaId: string;

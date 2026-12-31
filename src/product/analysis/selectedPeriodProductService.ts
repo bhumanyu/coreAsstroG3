@@ -11,6 +11,10 @@
  * - All errors preserved verbatim in typed unions
  */
 
+import { parseDashaPeriodId } from '../../engine/dasha/dashaPeriodIdentity';
+import { projectCareerDashaProduct } from '../../domain/interpretation/domainTimingAdapter';
+import type { CareerDashaProductProjection } from '../life-analysis/lifeAnalysisTypes';
+import type { SelectedCareerIdentityDiagnostic } from './productAnalysisTypes';
 import type { Horoscope } from '../../types';
 import type { AnalysisContext } from '../../core/analysis/AnalysisContext';
 import type { AnalysisTemporalState } from '../../core/analysis/AnalysisTemporalState';
@@ -52,6 +56,7 @@ export interface BuildProductSelectedPeriodSynthesisInput {
   readonly selection: {
     readonly mahadashaId: string;
     readonly antardashaId: string;
+    readonly pratyantardashaId?: string;
   };
   readonly context: AnalysisContext;
   readonly temporalState: AnalysisTemporalState;
@@ -75,8 +80,16 @@ export interface BuildProductSelectedPeriodSynthesisInput {
  * CAREER and WEALTH activation failures are handled as partial synthesis (degrade, not hard-fail).
  * This policy ensures domain error codes are never silently replaced with generic wrappers.
  */
+/** Product-only additions; PBA-06's domain contract stays unchanged. */
+export type ProductSelectedPeriodSynthesisValue =
+  import('../../domain/synthesis/selectedPeriodSynthesis').SelectedPeriodSynthesisValue<CareerConclusionData, WealthConclusionData> & {
+    readonly periodIdentity?: SelectedPeriodActivationContext['periodIdentity'];
+    readonly canonicalDashaProjection?: CareerDashaProductProjection;
+    readonly canonicalDashaDiagnostic?: SelectedCareerIdentityDiagnostic;
+  };
+
 export type BuildProductSelectedPeriodSynthesisResult =
-  | { readonly ok: true; readonly value: import('../../domain/synthesis/selectedPeriodSynthesis').SelectedPeriodSynthesisValue<CareerConclusionData, WealthConclusionData> }
+  | { readonly ok: true; readonly value: ProductSelectedPeriodSynthesisValue }
   | { readonly ok: false; readonly error: SelectedPeriodContextError | 'ACTIVATION_PERIOD_MISMATCH' | 'DUPLICATE_CANONICAL_CANDIDATE_ID' | 'INVALID_CANDIDATE_ID' | 'DUPLICATE_CANDIDATE_EVIDENCE_ID' | 'INVALID_CANDIDATE_EVIDENCE_ID' | 'DUPLICATE_SOURCE_MECHANISM_ID' | 'INVALID_SOURCE_MECHANISM_ID' | 'INVALID_SOURCE_EVIDENCE_OWNERSHIP' | 'COVERAGE_INVARIANT_VIOLATED' };
 
 /**
@@ -183,6 +196,81 @@ function buildSelectedPeriodSynthesisWrapper(
   return { ok: true, value: result.value };
 }
 
+/** Compare producer identity, never a selection alias or another same-lord period. */
+function validateSelectedCareerIdentity(
+  activation: SelectedCareerDashaActivationSuccess,
+  context: SelectedPeriodActivationContext
+): SelectedCareerIdentityDiagnostic | undefined {
+  const canonical = activation.canonicalDashaAnalysis;
+  if (!canonical) return 'CANONICAL_PERIOD_UNAVAILABLE';
+  if (canonical.periodIdentityState === 'INVALID') return 'CANONICAL_PERIOD_IDENTITY_MISMATCH';
+  const matches = (
+    period: Pick<typeof canonical.md, 'level' | 'planet' | 'start' | 'end' | 'periodId' | 'parentPeriodId'> | undefined,
+    node: { planet: string; start: string; end: string; periodId?: string; parentPeriodId?: string },
+    level: 'MD' | 'AD' | 'PD',
+    identity: { periodId?: string; parentPeriodId?: string }
+  ) => Boolean(period && period.level === level && period.planet === node.planet &&
+    period.start === node.start && period.end === node.end &&
+    period.periodId === node.periodId && period.periodId === identity.periodId &&
+    period.parentPeriodId === node.parentPeriodId && period.parentPeriodId === identity.parentPeriodId);
+  const { mahadashaNode: md, antardashaNode: ad, pratyantardashaNode: pd, periodIdentity } = context;
+  if (!matches(canonical.md, md, 'MD', periodIdentity.mahadasha) ||
+      !matches(canonical.ad, ad, 'AD', periodIdentity.antardasha) ||
+      (md.periodId !== undefined && ad.parentPeriodId !== md.periodId)) {
+    return 'CANONICAL_PERIOD_IDENTITY_MISMATCH';
+  }
+  const hierarchy = canonical.hierarchy;
+  if (hierarchy && (!matches(hierarchy.md, md, 'MD', periodIdentity.mahadasha) ||
+      !matches(hierarchy.ad, ad, 'AD', periodIdentity.antardasha))) {
+    return 'CANONICAL_PERIOD_IDENTITY_MISMATCH';
+  }
+  if (pd) {
+    if (!periodIdentity.pratyantardasha ||
+        (hierarchy && !matches(hierarchy.pd, pd, 'PD', periodIdentity.pratyantardasha)) ||
+        !matches(canonical.pd, pd, 'PD', periodIdentity.pratyantardasha) ||
+        (ad.periodId !== undefined && pd.parentPeriodId !== ad.periodId)) {
+      return 'CANONICAL_PERIOD_IDENTITY_MISMATCH';
+    }
+  } else if ([canonical.pd, hierarchy?.pd].some(period => period &&
+      (period.planet !== undefined || period.periodId !== undefined || period.parentPeriodId !== undefined ||
+       period.start !== undefined || period.end !== undefined))) {
+    return 'CANONICAL_PERIOD_IDENTITY_MISMATCH';
+  }
+  return undefined;
+}
+
+/**
+ * Existing legacy resolver selections of horizon-clipped producer periods can
+ * yield an unscoped C9 result (C9 currently requires exact full-ID boundaries).
+ * Preserve the historical PBA-06 expression result only for that verified
+ * compatibility case; never publish the unscoped result as canonical C9.
+ */
+function isClippedLegacyCompatibility(
+  activation: SelectedCareerDashaActivationSuccess,
+  context: SelectedPeriodActivationContext
+): boolean {
+  const canonical = activation.canonicalDashaAnalysis;
+  if (!canonical || canonical.periodIdentityState !== 'INVALID' || context.pratyantardashaNode ||
+      context.periodIdentity.mahadasha.system !== 'LEGACY_RESOLVER_ID' ||
+      context.periodIdentity.antardasha.system !== 'LEGACY_RESOLVER_ID') return false;
+  const md = context.mahadashaNode;
+  const ad = context.antardashaNode;
+  const mdId = parseDashaPeriodId(md.periodId);
+  const adId = parseDashaPeriodId(ad.periodId);
+  const contained = (id: NonNullable<typeof mdId>, node: typeof md | typeof ad) =>
+    id.planet === node.planet && Date.parse(id.start) <= Date.parse(node.start) &&
+    Date.parse(id.end) >= Date.parse(node.end);
+  const sameUnscoped = (period: typeof canonical.md, node: typeof md | typeof ad) =>
+    period.periodId === undefined && period.parentPeriodId === undefined &&
+    period.planet === node.planet && period.start === node.start && period.end === node.end;
+  return Boolean(mdId && adId && mdId.level === 'MAHADASHA' && adId.level === 'ANTARDASHA' &&
+    ad.parentPeriodId === md.periodId && contained(mdId, md) && contained(adId, ad) &&
+    (mdId.start !== md.start || mdId.end !== md.end || adId.start !== ad.start || adId.end !== ad.end) &&
+    sameUnscoped(canonical.md, md) && sameUnscoped(canonical.ad, ad) &&
+    canonical.pd.planet === undefined && canonical.pd.periodId === undefined &&
+    canonical.pd.parentPeriodId === undefined && canonical.pd.start === undefined && canonical.pd.end === undefined);
+}
+
 /**
  * Builds product selected-period synthesis.
  *
@@ -210,8 +298,16 @@ export function buildProductSelectedPeriodSynthesis(
 
   // Step 2: Build selected Career Dasha activation (degrade on failure)
   const careerActivationResult = buildSelectedCareerDashaActivationInternal(input, selectedPeriod);
-  const careerActivation = careerActivationResult.ok ? careerActivationResult.value : undefined;
-  const careerErrorCode = careerActivationResult.ok ? undefined : careerActivationResult.errorCode;
+  const canonicalDashaDiagnostic = careerActivationResult.ok
+    ? validateSelectedCareerIdentity(careerActivationResult.value, selectedPeriod)
+    : undefined;
+  const legacyClipped = careerActivationResult.ok && canonicalDashaDiagnostic !== undefined &&
+    isClippedLegacyCompatibility(careerActivationResult.value, selectedPeriod);
+  const careerActivation = careerActivationResult.ok && (!canonicalDashaDiagnostic || legacyClipped)
+    ? careerActivationResult.value : undefined;
+  const careerErrorCode = careerActivationResult.ok
+    ? (canonicalDashaDiagnostic && !legacyClipped ? 'INCOMPLETE_CANONICAL_INPUT' as const : undefined)
+    : careerActivationResult.errorCode;
 
   // Step 3: Evaluate selected Wealth period activation (degrade on failure)
   const wealthActivationResult = evaluateSelectedWealthPeriodActivationInternal(input, selectedPeriod);
@@ -232,5 +328,20 @@ export function buildProductSelectedPeriodSynthesis(
     return { ok: false, error: synthesisResult.error };
   }
 
-  return { ok: true, value: synthesisResult.value };
+  // Selected C9 records are real; the current DomainEvidence ledger is not a
+  // selected-period occurrence ledger and must never be used to fill this gap.
+  const canonicalDashaProjection = careerActivation && !canonicalDashaDiagnostic
+    ? projectCareerDashaProduct({
+        scope: 'SELECTED',
+        canonical: careerActivation.canonicalDashaAnalysis,
+        evidence: [],
+        asOf: selectedPeriod.analysisAsOf
+      })
+    : undefined;
+  return { ok: true, value: Object.freeze({
+    ...synthesisResult.value,
+    periodIdentity: selectedPeriod.periodIdentity,
+    ...(canonicalDashaProjection ? { canonicalDashaProjection } : {}),
+    ...(canonicalDashaDiagnostic ? { canonicalDashaDiagnostic } : {})
+  }) };
 }
