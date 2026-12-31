@@ -14,6 +14,7 @@ import { DashaTimeline } from './DashaTimeline';
 import { DashaInterpretationPanel } from './DashaInterpretationPanel';
 import { DashaDomainActivation } from './DashaDomainActivation';
 import { EmptyState } from '../fullNatalReport/EmptyState';
+import { careerDashaTraceLabels } from '../../product/dasha-timing/careerDashaTimingPresentation';
 import { getEffectBadgeClass } from '../lifeAnalysis/lifeAnalysisUx';
 
 export interface DashaTimingPageProps {
@@ -27,7 +28,10 @@ export const DashaTimingPage: React.FC<DashaTimingPageProps> = ({
   onNavigateEvidence,
   onSelectTab
 }) => {
-  const { t } = useTranslation('dasha');
+  const { t, i18n } = useTranslation('dasha');
+  const traceLabels = careerDashaTraceLabels(i18n.language);
+  const [canonicalEvidenceLevel, setCanonicalEvidenceLevel] = useState<'ALL' | 'MD' | 'AD' | 'PD' | null>(null);
+  const canonicalRows = (viewModel.careerEvidenceProvenance ?? []).filter(row => canonicalEvidenceLevel === 'ALL' || row.record.level === canonicalEvidenceLevel);
   const [selectedEvidenceIds, setSelectedEvidenceIds] = useState<readonly string[] | null>(null);
 
   const handleOpenEvidence = (evidenceIds?: readonly string[]) => {
@@ -40,6 +44,7 @@ export const DashaTimingPage: React.FC<DashaTimingPageProps> = ({
 
   const handleCloseEvidenceModal = () => {
     setSelectedEvidenceIds(null);
+    setCanonicalEvidenceLevel(null);
   };
 
   // Find evidence details from canonical evidence collection
@@ -148,6 +153,7 @@ export const DashaTimingPage: React.FC<DashaTimingPageProps> = ({
           careerDashaState={viewModel.careerDashaState}
           wealthHierarchy={viewModel.wealthHierarchy}
           onOpenEvidence={handleOpenEvidence}
+          onOpenCanonicalEvidence={setCanonicalEvidenceLevel}
         />
       )}
 
@@ -166,7 +172,7 @@ export const DashaTimingPage: React.FC<DashaTimingPageProps> = ({
       />
 
       {/* Evidence Inspector Modal (if opened locally) */}
-      {selectedEvidenceIds !== null && (
+      {(selectedEvidenceIds !== null || canonicalEvidenceLevel !== null) && (
         <div
           role="dialog"
           aria-modal="true"
@@ -179,7 +185,7 @@ export const DashaTimingPage: React.FC<DashaTimingPageProps> = ({
               <div className="flex items-center gap-2 text-slate-100">
                 <FileText className="w-4 h-4 text-indigo-400" aria-hidden="true" />
                 <h3 id="evidence-modal-title" className="font-semibold text-sm">
-                        {t('timing.evidenceModalTitle', { count: modalEvidenceList.length })}
+                        {t('timing.evidenceModalTitle', { count: canonicalEvidenceLevel !== null ? canonicalRows.length : modalEvidenceList.length })}
                 </h3>
               </div>
               <button
@@ -194,7 +200,26 @@ export const DashaTimingPage: React.FC<DashaTimingPageProps> = ({
 
             {/* Modal Content */}
             <div className="p-5 overflow-y-auto space-y-3 flex-1 text-xs">
-              {modalEvidenceList.length > 0 ? (
+              {canonicalEvidenceLevel !== null ? (
+                canonicalRows.length ? canonicalRows.map(({ record, occurrences, unresolvedOccurrence, unresolvedRule }, index) => (
+                  <div key={`${record.id}-${index}`} className="p-3.5 rounded-xl border border-slate-800 space-y-2 break-all">
+                    <p>{traceLabels.record}: <code>{record.id}</code> · {record.level}</p>
+                    <p>{record.statement}</p>
+                    {occurrences.map(row => <div key={row.id}>
+                      <p>{traceLabels.occurrence}: <code>{row.id}</code></p>
+                      {row.ruleId && <p>{traceLabels.rule}: <code>{row.ruleId}</code></p>}
+                      {row.statement && <p>{row.statement}</p>}
+                    </div>)}
+                    {record.provenance.ruleIds?.map(id => <p key={id}>{traceLabels.rule}: <code>{id}</code></p>)}
+                    {record.sourceIds.map(id => <p key={id}>{traceLabels.source}: <code>{id}</code></p>)}
+                    {record.provenance.natalRootIds.map(id => <p key={id}>{traceLabels.root}: <code>{id}</code></p>)}
+                    {unresolvedOccurrence && <p>{traceLabels.missingOccurrence}</p>}
+                    {unresolvedRule && <p>{traceLabels.missingRule}</p>}
+                    {[...new Set([...(record.diagnostics ?? []), ...(record.provenance.diagnostics ?? [])])].map(code =>
+                      <p key={code}>{traceLabels.diagnostics}: <code>{code}</code></p>)}
+                  </div>
+                )) : <p>{traceLabels.missingOccurrence}</p>
+              ) : modalEvidenceList.length > 0 ? (
                 modalEvidenceList.map((item, idx) => (
                   <div
                     key={`${item.id}-${idx}`}
