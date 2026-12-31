@@ -1,32 +1,30 @@
 import type {
-  Horoscope,
   VimshottariMahadashaPeriod,
   VimshottariAntardashaPeriod
 } from '../../types';
 import type { DomainInterpretation } from '../../domain/interpretation';
-import type { AnalysisTemporalState } from '../../core/analysis/AnalysisTemporalState';
 import {
   buildNormalizedCareerTiming,
   buildNormalizedWealthTiming,
-  getCareerTimingActivations,
   getWealthPeriodTimingActivations
 } from '../../domain/interpretation/domainTimingAdapter';
 import { mapActiveDasha } from '../life-analysis/dasha/activeDashaMapper';
-import { synthesizeCareerDashaHierarchy } from '../life-analysis/dashaCareerHierarchy';
 import { synthesizeWealthDashaHierarchy } from '../life-analysis/dashaWealthHierarchy';
 import { indexDashaPeriodActivations } from '../life-analysis/dashaHierarchyUtils';
 import type {
+  BuildDashaTimingViewModelInput,
   DashaTimingViewModel,
   DashaTimingStatus,
   DashaTimelinePeriodProduct,
-  DashaTimelineSubPeriodComputer,
   DashaBirthAnchorProduct,
   DashaCurrentPeriodProduct,
   DashaCurrentPeriodsProduct,
   DashaTimingEvidenceProduct,
   CareerTimingProduct,
   WealthTimingProduct,
-  DashaCareerHierarchySynthesis,
+  CareerDashaProductProjection,
+  CareerDashaTimingProjectionState,
+  CareerDashaProjectionState,
   DashaWealthHierarchySynthesis
 } from './dashaTimingTypes';
 import {
@@ -35,19 +33,7 @@ import {
   encodePratyantardashaId
 } from '../../core/analysis/selectedMdAdPeriod';
 
-/**
- * Input structure for building the Dasha & Timing product view model.
- */
-export interface BuildDashaTimingViewModelInput {
-  readonly temporalState: AnalysisTemporalState;
-  readonly horoscope?: Horoscope;
-  readonly careerTiming?: CareerTimingProduct | DomainInterpretation;
-  readonly wealthTiming?: WealthTimingProduct | DomainInterpretation;
-  /** Optional exclusive horizon requested by the caller. */
-  readonly requestedHorizon?: string;
-  /** Lazy lower-level computations supplied by the orchestration layer. */
-  readonly subPeriodComputer?: DashaTimelineSubPeriodComputer;
-}
+export type { BuildDashaTimingViewModelInput } from './dashaTimingTypes';
 
 function classifyProductTemporalRelation(
   start: string,
@@ -77,6 +63,7 @@ export function buildDashaTimingViewModel(
   const {
     temporalState,
     horoscope,
+    canonicalCareerDasha,
     careerTiming,
     wealthTiming,
     requestedHorizon,
@@ -205,8 +192,8 @@ export function buildDashaTimingViewModel(
   }
 
   // 3. Resolve Career & Wealth Timing (Reuse pre-computed or adapt DomainInterpretation)
-  let resolvedCareerTiming: CareerTimingProduct | undefined;
-  if (careerTiming) {
+  let resolvedCareerTiming: CareerTimingProduct | undefined = canonicalCareerDasha?.timing;
+  if (!canonicalCareerDasha && careerTiming) {
     if ('status' in careerTiming) {
       resolvedCareerTiming = careerTiming as CareerTimingProduct;
     } else {
@@ -281,11 +268,11 @@ export function buildDashaTimingViewModel(
 
         evidenceMap.set(id, {
           id,
-          ruleId: item.ruleId ?? item.id,
+          ruleId: canonicalCareerDasha ? item.ruleId : item.ruleId ?? item.id,
           statement: item.statement,
           effect,
           level: item.timing?.period ?? item.timing?.level,
-          source: item.source ?? 'D1',
+          source: canonicalCareerDasha ? item.source : item.source ?? 'D1',
           strength: item.strength,
           domain: item.domain ?? 'CAREER'
         });
@@ -293,7 +280,7 @@ export function buildDashaTimingViewModel(
     }
   }
 
-  if (horoscope && horoscope.themeInterpretationV2?.career?.evidence && Array.isArray(horoscope.themeInterpretationV2.career.evidence)) {
+  if (!canonicalCareerDasha && horoscope && horoscope.themeInterpretationV2?.career?.evidence && Array.isArray(horoscope.themeInterpretationV2.career.evidence)) {
     for (const item of horoscope.themeInterpretationV2.career.evidence) {
       const id = item.id;
       if (id && !evidenceMap.has(id)) {
@@ -394,19 +381,6 @@ export function buildDashaTimingViewModel(
     Array.from(evidenceMap.values())
   );
 
-  let careerHierarchy: DashaCareerHierarchySynthesis | undefined;
-  if (
-    careerTiming &&
-    typeof careerTiming === 'object' &&
-    'timingActivations' in (careerTiming as any)
-  ) {
-    const activations = getCareerTimingActivations(careerTiming as DomainInterpretation);
-    const { md, ad, pd } = indexDashaPeriodActivations(activations);
-    if (md && ad && pd) {
-      careerHierarchy = synthesizeCareerDashaHierarchy(md, ad, pd);
-    }
-  }
-
   let wealthHierarchy: DashaWealthHierarchySynthesis | undefined;
   if (
     wealthTiming &&
@@ -434,13 +408,90 @@ export function buildDashaTimingViewModel(
     ...(interpretation ? { interpretation } : {}),
     ...(resolvedCareerTiming ? { career: resolvedCareerTiming } : {}),
     ...(resolvedWealthTiming ? { wealth: resolvedWealthTiming } : {}),
-    ...(careerHierarchy ? { careerHierarchy } : {}),
+    ...(canonicalCareerDasha ? { canonicalCareerDasha } : {}),
+    careerDashaState: mapCareerDashaProjectionState(canonicalCareerDasha),
     ...(wealthHierarchy ? { wealthHierarchy } : {}),
     evidence,
     ...(unresolvedEvidenceIds.length > 0
       ? { unresolvedEvidenceIds: Object.freeze(unresolvedEvidenceIds) }
       : {})
   };
+}
+
+/**
+ * Presentation-only completeness classification. Use producer facts, not the
+ * favorability of a verdict or the number of emitted occurrence references.
+ * An optional absent PD is not a failed assessment.
+ */
+export function mapCareerDashaProjectionState(
+  projection?: CareerDashaProductProjection
+): CareerDashaTimingProjectionState {
+  if (!projection) return {
+    state: classifyCareerDashaProjectionState({
+      invalid: false, missing: true, unavailable: false, unassessed: false,
+      partial: false, hasCanonicalEvidence: false
+    }),
+    diagnostics: []
+  };
+  const { canonical, timing } = projection;
+  const levels = [canonical.md, canonical.ad, ...(timing.missingPratyantardasha ? [] : [canonical.pd])];
+  const diagnostics = Object.freeze([...new Set([
+    ...(canonical.diagnosticCodes ?? []),
+    ...(canonical.hierarchy?.diagnosticCodes ?? []),
+    ...(canonical.hierarchy?.diagnostics ?? []),
+    ...(canonical.reportIdentityValidation?.diagnostics.map(item => item.code) ?? []),
+    ...[canonical.md, canonical.ad, canonical.pd].flatMap(period => [
+      ...(period.diagnostics ?? []), ...(period.assessment?.diagnostics ?? [])
+    ])
+  ])]);
+  const invalidTemporalCodes = [
+    'C9_TEMPORAL_INVALID', 'C9_TEMPORAL_CHAIN_CONFLICT',
+    'C9_TEMPORAL_AS_OF_MISMATCH', 'C9_TEMPORAL_REPORT_INVALID',
+    'C9_TEMPORAL_PERIOD_INVALID', 'C9_TEMPORAL_PERIOD_LEVEL_INVALID',
+    'C9_TEMPORAL_PERIOD_PLANET_INVALID', 'C9_TEMPORAL_PERIOD_INTERVAL_INVALID',
+    'C9_TEMPORAL_PERIOD_OUTSIDE_AS_OF', 'C9_TEMPORAL_PERIOD_PARENT_INVALID',
+    'C9_TEMPORAL_PERIOD_CONTAINMENT_INVALID', 'C9_TEMPORAL_PERIOD_IDENTITY_INVALID',
+    'C9_TEMPORAL_PERIOD_DUPLICATE', 'C9_TEMPORAL_PERIOD_NOT_IN_CHAIN'
+  ];
+  return {
+    state: classifyCareerDashaProjectionState({
+      invalid: canonical.periodIdentityState === 'INVALID' ||
+        canonical.reportIdentityValidation?.state === 'INVALID' ||
+        invalidTemporalCodes.some(code => diagnostics.includes(code)),
+      missing: false,
+      unavailable: canonical.resolutionStatus === 'UNAVAILABLE' || canonical.resolutionStatus === 'BLOCKED' ||
+        diagnostics.includes('C9_TEMPORAL_UNAVAILABLE') ||
+        levels.every(period => period.assessment?.completeness === 'UNAVAILABLE'),
+      unassessed: !canonical.hierarchy || canonical.resolutionStatus === 'NOT_ASSESSED' ||
+        levels.every(period => period.assessment === undefined),
+      partial: canonical.resolutionStatus !== 'RESOLVED' ||
+        canonical.semanticStatus === 'PARTIAL' || canonical.semanticStatus === 'INSUFFICIENT' ||
+        canonical.semanticStatus === 'UNAVAILABLE' ||
+        levels.some(period => period.assessment?.completeness !== 'FULL'),
+      // Only the resolved, fully assessed branch can reach either assessed state.
+      hasCanonicalEvidence: canonical.evidence.length > 0
+    }),
+    diagnostics
+  };
+}
+
+/** State-only input for deterministic precedence testing; not a second C9 model. */
+export interface CareerDashaProjectionFacts {
+  readonly invalid: boolean;
+  readonly missing: boolean;
+  readonly unavailable: boolean;
+  readonly unassessed: boolean;
+  readonly partial: boolean;
+  readonly hasCanonicalEvidence: boolean;
+}
+
+export function classifyCareerDashaProjectionState(facts: CareerDashaProjectionFacts): CareerDashaProjectionState {
+  if (facts.invalid) return 'INVALID';
+  if (facts.missing) return 'MISSING';
+  if (facts.unavailable) return 'UNAVAILABLE';
+  if (facts.unassessed) return 'UNASSESSED';
+  if (facts.partial) return 'PARTIALLY_RESOLVED';
+  return facts.hasCanonicalEvidence ? 'ASSESSED_AVAILABLE' : 'ASSESSED_EMPTY';
 }
 
 function getTimelineCompleteness(
