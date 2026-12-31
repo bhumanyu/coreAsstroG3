@@ -751,3 +751,45 @@ describe('AppController', () => {
     });
   });
 });
+
+function deferredSelection<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason: unknown) => void;
+  const promise = new Promise<T>((res, rej) => { resolve = res; reject = rej; });
+  return { promise, resolve, reject };
+}
+
+describe('UI-05E selected-period publication ordering', () => {
+  it.each(['success', 'failure'] as const)('retains B after late A %s', async outcome => {
+    let currentState: AppState = { ...INITIAL_APP_STATE };
+    const setState: Dispatch<SetStateAction<AppState>> = update => {
+      currentState = typeof update === 'function' ? update(currentState) : update;
+    };
+    const a = deferredSelection<ProductAnalysis>();
+    const b = deferredSelection<ProductAnalysis>();
+    const run = makeRun();
+    const resultB = { ...mockProductAnalysis, analysisId: 'result-b' };
+    const selectPeriodForRun = vi.fn().mockReturnValueOnce(a.promise).mockReturnValueOnce(b.promise);
+    const controller = createAppController(setState, {
+      analyzeRun: vi.fn().mockResolvedValue(run), selectPeriodForRun
+    } as unknown as ProductAnalysisService);
+    await controller.analyze(INITIAL_APP_STATE.birthDetails);
+    const requestA = controller.selectPeriod('md-a', 'ad-a');
+    const requestB = controller.selectPeriod('md-b', 'ad-b');
+    expect(currentState.selectionState).toMatchObject({ status: 'SUBMITTING', mahadashaId: 'md-b', antardashaId: 'ad-b' });
+    b.resolve(resultB);
+    await requestB;
+    const published = currentState.selectionState;
+    expect(published).toMatchObject({ status: 'READY', analysisId: run.analysis.analysisId, mahadashaId: 'md-b', antardashaId: 'ad-b' });
+    expect(currentState.productAnalysis.analysis).toBe(resultB);
+    expect(currentState.productAnalysis.sourceAnalysisId).toBe(run.analysis.analysisId);
+    if (outcome === 'success') a.resolve({ ...mockProductAnalysis, analysisId: 'late-a' });
+    else a.reject(new Error('late A failure'));
+    await requestA;
+    expect(currentState.selectionState).toBe(published);
+    expect(currentState.selectionState.error).toBeUndefined();
+    expect(currentState.productAnalysis.analysis).toBe(resultB);
+    expect(selectPeriodForRun).toHaveBeenNthCalledWith(1, run.snapshot, 'md-a', 'ad-a', true);
+    expect(selectPeriodForRun).toHaveBeenNthCalledWith(2, run.snapshot, 'md-b', 'ad-b', true);
+  });
+});

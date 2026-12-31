@@ -13,3 +13,6 @@ Base: cebf7c4b5399c97f955d6f9fea4fb788a3fc89ba. PR #241 merged at 5997d8eb. Neit
 
 ## Gate
 Package scripts verify and test:e2e both exist. Tests are authored before any production fixes. No pass is asserted without execution. Separate fix commits only after reproducible failing tests. Browser evidence must identify tested revision, viewport, screenshots and logs.
+
+## Review follow-up
+Missing options omit the selector on DashaPage; empty supplied options render selection.empty. Tests distinguish these contracts. Vitest default file isolation is not disabled in vite.config.ts or vitest.standard.config.ts; tests are serial and restore language in finally. Potential localization issue from source audit: selector planet names are supplied raw and typed failure banner prints status tokens. These are not patched in this test-only commit; runtime confirmation required. Optional natal baselines are omitted instead of fake domain objects.
