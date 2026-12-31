@@ -53,7 +53,7 @@ export const WealthConclusionSection: React.FC<WealthConclusionSectionProps> = (
 
         {conclusion.statement && (
           <p className="text-xs text-ca-text-muted leading-relaxed font-sans">
-            {conclusion.statement}
+            {wealthNarrativeText(conclusion.statement, i18n.language) ?? t(wealthNarrativeFallback(conclusion.statement))}
           </p>
         )}
       </div>

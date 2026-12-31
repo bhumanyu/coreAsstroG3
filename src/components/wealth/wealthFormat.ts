@@ -301,13 +301,21 @@ export function combineJourneyStates(states: readonly WealthJourneyState[]): Wea
   return states.every(state => state === 'AVAILABLE') ? 'AVAILABLE' : 'PARTIAL';
 }
 
-/** Same conservative script heuristic as Career; not a language detector. */
+/** Conservative script gate: unlike Career, mixed Latin/Devanagari prose is withheld. */
 export function wealthNarrativeText(value: string | null | undefined, language: string): string | undefined {
   if (typeof value !== 'string' || !value.trim()) return undefined;
   if (/\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b/.test(value) ||
       /^(?:[A-Z][A-Z0-9]*|[A-Z0-9]+(?:[-:][A-Z0-9]+)+)$/.test(value.trim())) return undefined;
+  // Reject embedded technical identifiers, including namespaced keys, rule IDs
+  // and standalone canonical enum tokens, without rejecting ordinary D1/D2 prose.
+  if (/\b(?:AVAILABLE|UNAVAILABLE|INSUFFICIENT_DATA|PARTIAL|CONDITIONAL|BLOCKED|CHALLENGED|MIXED|SUPPORTED|TRIGGER|MODIFIER|UNKNOWN)\b/.test(value) ||
+      /\b(?:ruleId|evidenceId|candidateId|sourceId|[a-z][a-z0-9_-]*:[a-z][a-z0-9_.-]+)\b/i.test(value) ||
+      /\b(?:ev|rule|evidence|candidate|occurrence|mechanism|root|semantic)[_-][a-z0-9_-]+\b/i.test(value)) return undefined;
   const locale = language.trim().toLowerCase().split(/[-_]/, 1)[0];
-  if (locale === 'en' || (locale === 'hi' && /[\u0900-\u097f]/.test(value))) return value;
+  const hasLatin = /\p{Script=Latin}/u.test(value);
+  const hasDevanagari = /[\u0900-\u097f]/.test(value);
+  if (hasLatin && hasDevanagari) return undefined;
+  if (locale === 'en' && !hasDevanagari || locale === 'hi' && hasDevanagari) return value;
   return undefined;
 }
 

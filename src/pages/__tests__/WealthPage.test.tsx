@@ -1,3 +1,5 @@
+import { createUnavailableWealthFinancialDataSet, validateWealthFinancialDataSet } from '../../domain/wealth/wealthFinancialData';
+import { selectWealthViewModel } from '../../product/analysis/wealthViewModel';
 import React from 'react';
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
@@ -334,4 +336,25 @@ it('WB-T12 localizes dimension cards through the application language without En
     expect(card.queryByText(analysis.wealth.dimensions.accumulation.statement!)).toBeNull();
     expect(card.getByText(i18n.t('wealth:presentation.narrativeUnavailable'))).toBeInTheDocument();
   } finally { await i18n.changeLanguage(previous); }
+});
+
+it('R-01 available indication-only dataset does not make the financial journey available', () => {
+  const base = createProductAnalysis();
+  const missing = createUnavailableWealthFinancialDataSet();
+  const financialData = {
+    ...missing, status: 'AVAILABLE' as const,
+    data: missing.data.map(item => item.concept === 'INCOME' ? {
+      id: 'income-indication', concept: 'INCOME' as const, availability: 'AVAILABLE' as const,
+      sourceClassification: 'ASTROLOGICAL_INDICATOR' as const, value: 'Chart indication'
+    } : item)
+  };
+  expect(validateWealthFinancialDataSet(financialData)).toBe(true);
+  const analysis = { ...base, wealth: { ...base.wealth, financialData } };
+  const vm = selectWealthViewModel(analysis);
+  expect(vm.financialData).toMatchObject({ status: 'AVAILABLE', classificationValid: true, factCount: 0, indicationCount: 1 });
+  render(<WealthPage productAnalysisState={{ status: 'READY', analysis }} />);
+  const journey = screen.getByRole('navigation', { name: i18n.t('wealth:ui.journey.aria') });
+  const step = within(journey).getByRole('link', { name: /Financial facts/i });
+  expect(within(step).getByText(i18n.t('wealth:ui.journey.unavailable'), { exact: true })).toBeInTheDocument();
+  expect(within(step).queryByText(i18n.t('wealth:ui.journey.available'), { exact: true })).toBeNull();
 });

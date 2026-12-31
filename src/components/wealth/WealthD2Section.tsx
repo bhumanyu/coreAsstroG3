@@ -62,7 +62,7 @@ export const WealthD2Section: React.FC<WealthD2SectionProps> = ({ d2 }) => {
           </span>
         </div>
       )}
-      {!isAvailable && statement && statement !== t('ui.d2.unavailable') && <div role="group" aria-label={t('ui.transit.providedContext')} className="border-t border-ca-border pt-2 text-xs italic text-ca-text-muted"><p>{t('ui.transit.providedContext')}</p><p>{statement}</p></div>}
+      {!isAvailable && statement && statement !== t('ui.d2.unavailable') && <div role="group" aria-label={t('d2.providedContext')} className="border-t border-ca-border pt-2 text-xs italic text-ca-text-muted"><p>{t('d2.providedContext')}</p><p>{statement}</p></div>}
     </div>
   );
 };
