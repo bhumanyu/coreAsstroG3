@@ -26,9 +26,9 @@ export const WealthDimensionCard: React.FC<WealthDimensionCardProps> = ({ dimens
   );
 
   return (
-    <div className="bg-ca-bg/60 border border-ca-border rounded-xl p-4 space-y-3 flex flex-col justify-between light:bg-ca-surface ">
+    <section id={`wealth-${dimension.id.toLowerCase()}`} tabIndex={-1} aria-label={tWealth('dimension.detailAria', { dimension: dimension.label })} className="scroll-mt-6 min-w-0 [overflow-wrap:anywhere] bg-ca-bg/60 border border-ca-border rounded-xl p-4 space-y-3 flex flex-col justify-between light:bg-ca-surface ">
       <div className="space-y-2">
-        <div className="flex items-center justify-between gap-2 border-b border-ca-border/80 pb-2 light:border-ca-border">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ca-border/80 pb-2 light:border-ca-border">
           <div className="flex items-center gap-2">
             <div className="p-1.5 rounded-lg bg-ca-surface border border-ca-border ">
               {icon}
@@ -60,6 +60,6 @@ export const WealthDimensionCard: React.FC<WealthDimensionCardProps> = ({ dimens
           </p>
         )}
       </div>
-    </div>
+    </section>
   );
 };

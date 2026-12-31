@@ -308,3 +308,17 @@ describe('WealthPage (P-UI-05)', () => {
     expect(onNavigate).toHaveBeenCalledWith('reasoning');
   });
 });
+
+it('UI-06B retains one anchor per dimension and independent timing navigation', () => {
+  const analysis = createProductAnalysis();
+  const { container } = render(<WealthPage productAnalysisState={{ status: 'READY', analysis }} />);
+  for (const id of ['accumulation', 'gains', 'fortune', 'speculation']) {
+    const target = container.querySelectorAll('#wealth-' + id);
+    expect(target).toHaveLength(1);
+    expect(container.querySelector('a[href="#wealth-' + id + '"]')).toBeInTheDocument();
+  }
+  const link = container.querySelector('a[href="#wealth-speculation"]')!;
+  fireEvent.click(link);
+  expect(container.querySelector('#wealth-speculation')).toHaveFocus();
+  expect(within(container.querySelector('#wealth-speculation') as HTMLElement).getByText(analysis.wealth.dimensions.speculation.statement!)).toBeInTheDocument();
+});

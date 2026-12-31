@@ -281,3 +281,22 @@ export function getEvidenceRoleBadgeClass(role?: ProductEvidenceRole | string): 
 export function getSpeculativeRiskBadgeClass(_status?: string): string {
   return 'bg-slate-800/60 border-slate-700/80 text-slate-300 light:bg-slate-100 light:border-slate-200 light:text-slate-700';
 }
+
+export type WealthJourneyState = 'AVAILABLE' | 'PARTIAL' | 'UNAVAILABLE';
+
+/** Completeness only: a challenging or mixed assessed finding is still available. */
+export function journeyStateForStatus(status?: string): WealthJourneyState {
+  switch (status) {
+    case 'PARTIAL': case 'CONDITIONAL': case 'CONDITIONALLY_SUPPORTED':
+    case 'PARTIALLY_CONFIRMS': return 'PARTIAL';
+    case 'AVAILABLE': case 'STRONGLY_SUPPORTED': case 'SUPPORTED': case 'STRONG':
+    case 'VERY_STRONG': case 'MODERATE': case 'WEAK': case 'VERY_WEAK':
+    case 'MIXED': case 'CHALLENGED': case 'LOW': case 'MEDIUM': case 'HIGH':
+    case 'CONFIRMS': case 'MODIFIES': case 'CONFLICTS': return 'AVAILABLE';
+    default: return 'UNAVAILABLE';
+  }
+}
+export function combineJourneyStates(states: readonly WealthJourneyState[]): WealthJourneyState {
+  if (!states.length || states.every(state => state === 'UNAVAILABLE')) return 'UNAVAILABLE';
+  return states.every(state => state === 'AVAILABLE') ? 'AVAILABLE' : 'PARTIAL';
+}

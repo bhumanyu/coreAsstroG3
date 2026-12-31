@@ -32,6 +32,7 @@ import {
   WealthJourney,
   WealthFinancialFactsSection
 } from '../components/wealth';
+import { journeyStateForStatus, combineJourneyStates } from '../components/wealth/wealthFormat';
 import { WealthFinancialFactsManager } from '../components/wealth/WealthFinancialFactsManager';
 
 export interface WealthPageProps {
@@ -73,14 +74,10 @@ export const WealthPage: React.FC<WealthPageProps> = ({
     return <WealthUnavailableState onRetry={onRetry} />;
   }
 
-  const dimensionState = viewModel.dimensions.items.every(item => item.status !== 'UNAVAILABLE')
-    ? 'AVAILABLE' as const
-    : 'PARTIAL' as const;
-  const timingState = viewModel.dasha.status === 'AVAILABLE' && viewModel.lifecycle.candidateCount > 0
-    ? 'AVAILABLE' as const
-    : viewModel.dasha.status === 'PARTIAL' || viewModel.lifecycle.status === 'PARTIAL'
-      ? 'PARTIAL' as const
-      : 'UNAVAILABLE' as const;
+  const timingState = combineJourneyStates([journeyStateForStatus(viewModel.dasha.status), journeyStateForStatus(viewModel.transit.status)]);
+  const overviewState = combineJourneyStates([journeyStateForStatus(viewModel.overall.status), journeyStateForStatus(viewModel.overall.promise), journeyStateForStatus(viewModel.overall.confidence)]);
+  const financialState = viewModel.financialData.factCount === 0 ? 'UNAVAILABLE' as const
+    : viewModel.financialData.unavailableCount > 0 || viewModel.financialData.indicationCount > 0 ? 'PARTIAL' as const : 'AVAILABLE' as const;
   // Suitability is deliberately unavailable in this product. Even when chart-derived
   // propensity or factual exposure exists, the risk section is therefore only partial.
   const hasRiskInputs = viewModel.riskAndSuitability.actualExposure === 'AVAILABLE'
@@ -89,16 +86,16 @@ export const WealthPage: React.FC<WealthPageProps> = ({
   const riskState = hasRiskInputs ? 'PARTIAL' as const : 'UNAVAILABLE' as const;
 
   const steps = [
-    { id: 'wealth-overview', title: t('journey.overview'), description: t('journey.overviewDescription'), state: 'AVAILABLE' as const },
-    { id: 'wealth-accumulation', title: t('journey.accumulation'), description: t('journey.accumulationDescription'), state: viewModel.dimensions.accumulation.status === 'UNAVAILABLE' ? 'UNAVAILABLE' as const : 'AVAILABLE' as const },
-    { id: 'wealth-gains', title: t('journey.gains'), description: t('journey.gainsDescription'), state: viewModel.dimensions.gains.status === 'UNAVAILABLE' ? 'UNAVAILABLE' as const : 'AVAILABLE' as const },
-    { id: 'wealth-fortune', title: t('journey.fortune'), description: t('journey.fortuneDescription'), state: viewModel.dimensions.fortune.status === 'UNAVAILABLE' ? 'UNAVAILABLE' as const : 'AVAILABLE' as const },
-    { id: 'wealth-speculation', title: t('journey.speculation'), description: t('journey.speculationDescription'), state: viewModel.dimensions.speculation.status === 'UNAVAILABLE' ? 'UNAVAILABLE' as const : 'AVAILABLE' as const },
-    { id: 'wealth-financial-facts', title: t('journey.financialFacts'), description: t('journey.financialFactsDescription'), state: viewModel.financialData.status === 'AVAILABLE' ? 'AVAILABLE' as const : 'UNAVAILABLE' as const },
-    { id: 'wealth-d2', title: t('journey.d2'), description: t('journey.d2Description'), state: 'UNAVAILABLE' as const },
+    { id: 'wealth-overview', title: t('journey.overview'), description: t('journey.overviewDescription'), state: overviewState },
+    { id: 'wealth-accumulation', title: t('journey.accumulation'), description: t('journey.accumulationDescription'), state: journeyStateForStatus(viewModel.dimensions.accumulation.status) },
+    { id: 'wealth-gains', title: t('journey.gains'), description: t('journey.gainsDescription'), state: journeyStateForStatus(viewModel.dimensions.gains.status) },
+    { id: 'wealth-fortune', title: t('journey.fortune'), description: t('journey.fortuneDescription'), state: journeyStateForStatus(viewModel.dimensions.fortune.status) },
+    { id: 'wealth-speculation', title: t('journey.speculation'), description: t('journey.speculationDescription'), state: journeyStateForStatus(viewModel.dimensions.speculation.status) },
+    { id: 'wealth-financial-facts', title: t('journey.financialFacts'), description: t('journey.financialFactsDescription'), state: financialState },
+    { id: 'wealth-d2', title: t('journey.d2'), description: t('journey.d2Description'), state: journeyStateForStatus(viewModel.d2.relationship) },
     { id: 'wealth-timing', title: t('journey.timing'), description: t('journey.timingDescription'), state: timingState },
     { id: 'wealth-risk', title: t('journey.risk'), description: t('journey.riskDescription'), state: riskState },
-    { id: 'wealth-evidence', title: t('journey.evidence'), description: t('journey.evidenceDescription'), state: evidenceExperience ? 'AVAILABLE' as const : 'UNAVAILABLE' as const }
+    { id: 'wealth-evidence', title: t('journey.evidence'), description: t('journey.evidenceDescription'), state: viewModel.evidence.length > 0 ? 'AVAILABLE' as const : 'UNAVAILABLE' as const }
   ];
 
   return (
@@ -113,16 +110,7 @@ export const WealthPage: React.FC<WealthPageProps> = ({
         <WealthDimensionsSection dimensions={viewModel.dimensions} />
       </section>
 
-      <section id="wealth-accumulation" aria-label={t('sections.accumulation')} className="scroll-mt-6 space-y-4">
-        <DimensionDetail dimension={viewModel.dimensions.accumulation} />
-      </section>
-      <section id="wealth-gains" aria-label={t('sections.gains')} className="scroll-mt-6 space-y-4">
-        <DimensionDetail dimension={viewModel.dimensions.gains} />
-      </section>
-      <section id="wealth-fortune" aria-label={t('sections.fortune')} className="scroll-mt-6 space-y-4">
-        <DimensionDetail dimension={viewModel.dimensions.fortune} />
-      </section>
-      <section id="wealth-speculation" aria-label={t('sections.speculation')} className="scroll-mt-6 space-y-4">
+      <section id="wealth-speculative-risk" aria-label={t('sections.speculation')} className="scroll-mt-6 space-y-4">
         <WealthSpeculativeRiskSection speculativePropensity={viewModel.speculativePropensity} riskAndSuitability={viewModel.riskAndSuitability} />
       </section>
 
@@ -157,24 +145,6 @@ export const WealthPage: React.FC<WealthPageProps> = ({
       <WealthConclusionSection conclusion={viewModel.conclusion} onOpenReasoning={() => onNavigate?.('reasoning')} />
     </main>
   );
-};
-
-import type { WealthDimensionItemViewModel } from '../product/analysis/wealthViewModel';
-
-const DimensionDetail: React.FC<{ dimension: WealthDimensionItemViewModel }> = ({ dimension }) => {
-  const { t } = useTranslation('wealth');
-  const { t: tEnum } = useTranslation('enums');
-  return <section className="rounded-2xl border border-ca-border bg-ca-surface/70 p-5 space-y-2" aria-label={t('dimension.detailAria', { dimension: dimension.label })}>
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <h2 className="text-base font-semibold text-ca-text">{dimension.label}</h2>
-      <span className="rounded-md border border-ca-border px-2 py-1 text-xs text-ca-text-muted">
-        {enumLabel(tEnum, 'wealthDimensionStatus', dimension.status)}
-      </span>
-    </div>
-    <p className="text-xs text-ca-text-muted">{dimension.houseLabel}</p>
-    <p className="text-sm text-ca-text-muted">{dimension.statement || t('dimension.statementUnavailable')}</p>
-    <p className="text-[11px] text-ca-text-muted">{t('disclaimers.astrologicalIndication')}</p>
-  </section>
 };
 
 const WealthRiskSummary: React.FC<{
