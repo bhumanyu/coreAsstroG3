@@ -250,7 +250,8 @@ export interface ProductDashaPeriod {
   readonly parentPeriodId?: string;
   readonly level: 'MD' | 'AD' | 'PD';
   readonly planet?: string;
-  readonly role: ProductEvidenceRole;
+  /** Required display role; missing Career canonical role is explicitly unavailable. */
+  readonly role: ProductEvidenceRole | 'UNAVAILABLE';
   readonly direction: ProductDirection;
   readonly effect: ActivationEffect | string;
   readonly evidenceIds: readonly string[];
@@ -1079,7 +1080,7 @@ export interface ProductSynthesisCareerExpressionRow {
 /**
  * Career section in the synthesis result.
  */
-export type SelectedCareerIdentityDiagnostic = 'CANONICAL_PERIOD_IDENTITY_MISMATCH' | 'CANONICAL_PERIOD_UNAVAILABLE';
+export type SelectedCareerIdentityDiagnostic = 'CANONICAL_PERIOD_IDENTITY_MISMATCH' | 'CANONICAL_PERIOD_UNAVAILABLE' | 'INVALID_SELECTED_CAREER_PD';
 
 export interface ProductSynthesisCareerSection {
   /** Selected only; no current C11 or current occurrence ledger is borrowed. */
@@ -1180,6 +1181,8 @@ export interface ProductSelectedPeriodSynthesis {
   readonly synthesisVersion: 'PBA-06-v1';
   readonly period: {
     readonly selectedPeriodId: string;
+    /** Requested but rejected PD selection token; MD/AD interval is the verified Wealth scope. */
+    readonly rejectedPratyantardashaId?: string;
     readonly periodIdentity?: import('../../core/analysis/selectedPeriodActivationContext').SelectedPeriodActivationContext['periodIdentity'];
     readonly mahadashaId: string;
     readonly mahadashaPlanet: string;
