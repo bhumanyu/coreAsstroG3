@@ -113,13 +113,15 @@ export function resolveCareerRelationshipFacet(
 function createSemanticStatement(
   relationship: CareerHouseRelationship,
   relevance: CareerHouseRelationshipRelevance,
-  effect: CareerHouseRelationshipEffect
+  effect: CareerHouseRelationshipEffect,
+  qualificationStatus: CareerHouseRelationshipQualificationStatus
 ): string {
   return [
     `Career relationship between houses ${relationship.houseA} and ${relationship.houseB}.`,
     relationship.reason,
     `Career relevance: ${relevance}.`,
-    `Effect: ${effect}.`
+    `Effect: ${effect}.`,
+    ...(qualificationStatus === 'QUALIFIED' ? [] : [`Qualification: ${qualificationStatus}; not established.`])
   ].join(' ');
 }
 
@@ -151,7 +153,8 @@ export function interpretCareerHouseRelationship(
   const statement = createSemanticStatement(
     relationship,
     relevance,
-    effect
+    effect,
+    qualificationStatus
   );
 
   return Object.freeze({
@@ -168,6 +171,10 @@ export function interpretCareerHouseRelationship(
   });
 }
 
+function correlatedFacetStatement(statement: string): string {
+  return statement + ' Correlated employment/service and adversity/dispute views of one relationship; independent facet qualification deferred.';
+}
+
 export function interpretCareerHouseRelationshipFacets(
   relationship: CareerHouseRelationship
 ): readonly CareerHouseRelationshipSemantic[] {
@@ -181,12 +188,12 @@ export function interpretCareerHouseRelationshipFacets(
   const employmentSemantic = Object.freeze({
     ...employment,
     facet: 'EMPLOYMENT_SERVICE' as const,
-    statement: `Employment/service facet. ${employment.statement}`
+    statement: correlatedFacetStatement(employment.statement)
   });
   const adversitySemantic = Object.freeze({
     ...employment,
     facet: 'ADVERSITY_DISPUTE' as const,
-    statement: `Adversity/dispute facet. ${employment.statement}`
+    statement: correlatedFacetStatement(employment.statement)
   });
 
   return Object.freeze([employmentSemantic, adversitySemantic]);
@@ -224,6 +231,7 @@ export function requalifyCareerHouseRelationshipSemantics(
       lordB
     );
     const effect = resolved.effect;
+    const statement = createSemanticStatement(semantic.relationship, semantic.relevance, effect, resolved.qualificationStatus);
 
     return Object.freeze({
       ...semantic,
@@ -234,11 +242,8 @@ export function requalifyCareerHouseRelationshipSemantics(
       conditional: semantic.conditional,
       ...(lordA ? { lordAQualification: lordA } : {}),
       ...(lordB ? { lordBQualification: lordB } : {}),
-      statement: createSemanticStatement(
-        semantic.relationship,
-        semantic.relevance,
-        effect
-      )
+      statement: semantic.facet === 'EMPLOYMENT_SERVICE' || semantic.facet === 'ADVERSITY_DISPUTE'
+        ? correlatedFacetStatement(statement) : statement
     });
   }));
 }

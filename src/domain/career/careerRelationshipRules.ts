@@ -159,6 +159,7 @@ export function resolveRelationshipEffect(
   return 'NEUTRAL';
 }
 
+/** All secondary-secondary pairs are non-conditional context, not directional career evidence. */
 export function isContextualCareerRelationship(houseA: number, houseB: number): boolean {
   return classifyCareerHouse(houseA) === 'SECONDARY' &&
     classifyCareerHouse(houseB) === 'SECONDARY';
@@ -221,16 +222,27 @@ export function resolveQualifiedRelationshipEffect(
     ? 'UNQUALIFIED'
     : statusA === 'PARTIALLY_QUALIFIED' || statusB === 'PARTIALLY_QUALIFIED'
       ? 'PARTIALLY_QUALIFIED' : 'QUALIFIED';
+  if (qualificationStatus === 'UNQUALIFIED') {
+    return Object.freeze({ baseEffect, effect: 'NEUTRAL', qualificationStatus });
+  }
   const combined = combineCareerLordDirections(
     knownLordDirection(lordAQualification), knownLordDirection(lordBQualification)
   );
-  // Without any assessed lord direction, incomplete evidence cannot imply a direction.
-  // Otherwise preserve the provisional effect, but C4 must not score it until qualified.
-  const effect = combined === 'NEUTRAL' && qualificationStatus !== 'QUALIFIED'
-    ? 'NEUTRAL'
-    : baseEffect === 'SUPPORT' && (combined === 'CHALLENGE' || combined === 'MIXED') ||
-      baseEffect === 'CHALLENGE' && (combined === 'SUPPORT' || combined === 'MIXED')
-      ? 'MIXED' : baseEffect;
+  // Preserve the structural meaning; condition may qualify it, never erase it.
+  // 10L–8L / 10L–12L: supportive lords qualify the challenging base to MIXED.
+  // 10L–11L / 10L–7L: challenging lords qualify the supportive base to MIXED.
+  // A neutral base never becomes directional. A mixed base remains mixed until
+  // an independently approved refinement rule exists. Fully assessed neutral
+  // lord directions defer to the base; partial with no known direction does not.
+  let effect: CareerRelationshipEffect = baseEffect;
+  if (baseEffect === 'NEUTRAL' ||
+      (combined === 'NEUTRAL' && qualificationStatus === 'PARTIALLY_QUALIFIED')) {
+    effect = 'NEUTRAL';
+  } else if (baseEffect === 'SUPPORT' && (combined === 'CHALLENGE' || combined === 'MIXED')) {
+    effect = 'MIXED';
+  } else if (baseEffect === 'CHALLENGE' && (combined === 'SUPPORT' || combined === 'MIXED')) {
+    effect = 'MIXED';
+  }
   return Object.freeze({ baseEffect, effect, qualificationStatus });
 }
 

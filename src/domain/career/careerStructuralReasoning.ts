@@ -262,7 +262,7 @@ function createStructuralEvidence(
 export function careerStructuralCorrelationKey(item: CareerStructuralEvidence): string {
   const facet = item.semantic.facet;
   return facet === 'EMPLOYMENT_SERVICE' || facet === 'ADVERSITY_DISPUTE'
-    ? item.id.slice(0, item.id.lastIndexOf(':')) + ':SIXTH_HOUSE'
+    ? `CAREER_STRUCTURAL:${careerHouseRelationshipKey(item.semantic.relationship)}:SIXTH_HOUSE`
     : item.id;
 }
 
@@ -593,11 +593,17 @@ export function resolveCareerStructuralReasoning(
 ): CareerStructuralReasoning {
   const deduplicatedSemantics = deduplicateSemantics(semantics);
 
-  const evidence = Object.freeze(
-    deduplicatedSemantics.map(
-      createStructuralEvidence
-    )
-  );
+  const candidates = deduplicatedSemantics.map(createStructuralEvidence);
+  const counts = new Map<string, number>();
+  for (const item of candidates) counts.set(item.id, (counts.get(item.id) ?? 0) + 1);
+  // Contradictory versions of the same stable occurrence are retained for audit,
+  // but no version is entitled to a directional vote. C7 quarantines duplicate IDs.
+  const evidence = Object.freeze(candidates.map(item =>
+    counts.get(item.id) === 1 ? item : Object.freeze({
+      ...item, direction: 'NEUTRAL' as const,
+      statement: item.statement + ' Conflicting semantic versions; direction not established.'
+    })
+  ));
 
   const totals =
     aggregateEvidence(evidence);

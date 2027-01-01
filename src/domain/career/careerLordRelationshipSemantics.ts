@@ -71,7 +71,7 @@ export interface CareerLordRelationshipSemantic {
   readonly effect: CareerLordRelationshipEffect;
   readonly strength: CareerLordRelationshipSemanticStrength;
   readonly conditional: boolean;
-  readonly qualificationStatus?: CareerHouseRelationshipQualificationStatus;
+  readonly qualificationStatus: CareerHouseRelationshipQualificationStatus;
   readonly facet?: CareerHouseRelationshipFacet;
   readonly lordAQualification?: CareerLordQualification;
   readonly lordBQualification?: CareerLordQualification;
@@ -293,7 +293,9 @@ export function interpretCareerLordRelationship(
       resolvedEffect,
       lordARole,
       lordBRole
-    )
+    ) + (qualificationStatus === 'QUALIFIED' ? '' : ' Qualification: ' + qualificationStatus + '; not established.') +
+      (facet === 'EMPLOYMENT_SERVICE' || facet === 'ADVERSITY_DISPUTE'
+        ? ' Correlated employment/adversity views of one relationship; independent facet qualification deferred.' : '')
   });
 }
 

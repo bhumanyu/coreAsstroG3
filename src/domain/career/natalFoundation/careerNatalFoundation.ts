@@ -163,8 +163,7 @@ function isRelationship(value: unknown): value is CareerLordRelationshipSemantic
     typeof value.effect === 'string' && RELATIONSHIP_EFFECTS.has(value.effect) &&
     typeof value.strength === 'string' && RELATIONSHIP_STRENGTH.has(value.strength) &&
     typeof value.conditional === 'boolean' &&
-    (value.qualificationStatus === undefined ||
-      typeof value.qualificationStatus === 'string' && QUALIFICATION_STATUS.has(value.qualificationStatus)) &&
+    (typeof value.qualificationStatus === 'string' && QUALIFICATION_STATUS.has(value.qualificationStatus)) &&
     (value.facet === undefined ||
       typeof value.facet === 'string' && RELATIONSHIP_FACET.has(value.facet)) &&
     typeof value.statement === 'string';
@@ -1060,6 +1059,7 @@ export function normalizeCareerNatalFoundation(input: unknown): CareerNatalFound
     const relevantRelationships = relationshipOccurrences.filter(item => item.planet === planet);
     const relationAssessments = relevantRelationships.map(item => {
       const valid = item.sourceStatus === 'VALID';
+      const established = valid && item.relationship.qualificationStatus === 'QUALIFIED';
       const diagnostic = item.sourceStatus === 'MISSING'
         ? DIAGNOSTIC.MISSING_RELATIONSHIP_SOURCE
         : item.sourceStatus === 'DANGLING'
@@ -1071,10 +1071,8 @@ export function normalizeCareerNatalFoundation(input: unknown): CareerNatalFound
               : undefined;
       return makeAssessment(
         'relationships',
-        valid ? item.relationship.effect : undefined,
-        !valid ? 'UNAVAILABLE' : item.relationship.effect === 'SUPPORT' || item.relationship.effect === 'CHALLENGE'
-          ? item.relationship.effect
-          : item.relationship.effect === 'NEUTRAL' ? 'NEUTRAL' : 'MIXED',
+        established ? item.relationship.effect : undefined,
+        established ? item.relationship.effect : 'UNAVAILABLE',
         valid ? 'DETECTED' : 'INVALID',
         false,
         {
@@ -1086,7 +1084,8 @@ export function normalizeCareerNatalFoundation(input: unknown): CareerNatalFound
         item.sourceOccurrenceId ? [item.sourceOccurrenceId] : [],
         item.correlationIdentityKeys,
         diagnostic ? [diagnostic] : [],
-        valid ? undefined : 'INVALID'
+        !valid ? 'INVALID' : established ? undefined : 'NOT_ASSESSED',
+        valid && !established && item.relationship.qualificationStatus === 'PARTIALLY_QUALIFIED' ? 'PARTIAL' : undefined
       );
     });
     const assessments = Object.freeze([

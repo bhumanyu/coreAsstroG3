@@ -12,7 +12,7 @@ import type { WeightedReasoningEvidence } from '../reasoning/reasoningTypes';
 
 describe('Career Structural Reasoning Integration', () => {
   describe('Integration Determinism', () => {
-    it('does not include secondary-house-only relationships in C4 structural strength', () => {
+    it('detects secondary-house-only relationships as context without structural strength', () => {
       const horoscope = createMinimalHoroscope({
         houseAnalysis: {
           houses: [
@@ -32,7 +32,8 @@ describe('Career Structural Reasoning Integration', () => {
 
       const result = buildCareerStructuralReasoning({ horoscope });
 
-      expect(result.evidence).toHaveLength(0);
+      expect(result.evidence.length).toBeGreaterThan(0);
+      expect(result.evidence.every(row => row.semantic.facet === 'CONTEXT' && row.direction === 'NEUTRAL')).toBe(true);
       expect(result.direction).toBe('UNAVAILABLE');
       expect(result.strength).toBe('UNDETERMINED');
     });
@@ -543,6 +544,7 @@ function createMixedStructuralEvidence(): CareerStructuralEvidence {
       effect: 'MIXED',
       strength: 'MODERATE',
       conditional: false,
+      qualificationStatus: 'QUALIFIED',
       statement: 'Mixed aspect relationship between 10L and 6L'
     },
     role: 'PRIMARY',
