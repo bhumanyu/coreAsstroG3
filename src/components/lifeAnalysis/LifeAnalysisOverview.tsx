@@ -1,3 +1,5 @@
+import { formatDomainDisplayName } from '../../product/life-analysis/domainPresentationUtils';
+import { LifeAnalysisNarrative } from './LifeAnalysisNarrative';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Compass, Sparkles, TrendingUp, AlertTriangle, ShieldCheck } from 'lucide-react';
@@ -23,7 +25,9 @@ export const LifeAnalysisOverview: React.FC<LifeAnalysisOverviewProps> = ({
   completeness,
   confidence
 }) => {
-  const { t } = useTranslation('reports');
+  const { t, i18n } = useTranslation('reports');
+  const strongest = overall.strongestDomainIds ?? [];
+  const challenged = overall.challengedDomainIds ?? [];
   return (
     <section
       aria-labelledby="overview-heading"
@@ -52,7 +56,7 @@ export const LifeAnalysisOverview: React.FC<LifeAnalysisOverviewProps> = ({
               overall.status
             )}`}
           >
-            {formatEnum(overall.status)}
+            {formatEnum(overall.status, i18n.language)}
           </span>
           <span
             className={`px-2.5 py-1 rounded-full text-[11px] font-mono-code border flex items-center gap-1.5 ${getConfidenceBadgeClass(
@@ -60,18 +64,16 @@ export const LifeAnalysisOverview: React.FC<LifeAnalysisOverviewProps> = ({
             )}`}
           >
             <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-            {t('lifeAnalysis.confidence')}: {formatEnum(confidence)}
+            {t('lifeAnalysis.confidence')}: {formatEnum(confidence, i18n.language)}
           </span>
           <span className="px-2.5 py-1 rounded-full text-[11px] font-mono-code bg-ca-surface-raised/80 text-ca-text-muted border border-ca-border">
-            {completeness.label}
+            {formatEnum(completeness.overall, i18n.language)}
           </span>
         </div>
       </div>
 
       <div className="mt-5 space-y-4">
-        <p className="text-sm sm:text-base text-ca-text leading-relaxed font-serif-astro">
-          {overall.statement}
-        </p>
+        <LifeAnalysisNarrative value={overall.statement} className="text-sm sm:text-base text-ca-text leading-relaxed font-serif-astro" />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
           <div className="bg-ca-bg/60 border border-ca-border/80 rounded-xl p-4">
@@ -79,15 +81,15 @@ export const LifeAnalysisOverview: React.FC<LifeAnalysisOverviewProps> = ({
               <TrendingUp className="w-4 h-4" aria-hidden="true" />
               <span>{t('lifeAnalysis.strongestAreas')}</span>
             </div>
-            {overall.strongestDomainNames.length > 0 ? (
+            {strongest.length > 0 ? (
               <div className="flex flex-wrap gap-2">
-                {overall.strongestDomainNames.map((name) => (
+                {strongest.map((name) => (
                   <span
                     key={name}
                     className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 text-xs font-medium"
                   >
                     <Sparkles className="w-3 h-3 text-emerald-400" aria-hidden="true" />
-                    {name}
+                    {formatDomainDisplayName(name, i18n.language)}
                   </span>
                 ))}
               </div>
@@ -103,14 +105,14 @@ export const LifeAnalysisOverview: React.FC<LifeAnalysisOverviewProps> = ({
               <AlertTriangle className="w-4 h-4" aria-hidden="true" />
               <span>{t('lifeAnalysis.growthAreas')}</span>
             </div>
-            {overall.challengedDomainNames.length > 0 ? (
+            {challenged.length > 0 ? (
               <div className="flex flex-wrap gap-2">
-                {overall.challengedDomainNames.map((name) => (
+                {challenged.map((name) => (
                   <span
-                    key={name}
+                    key={formatDomainDisplayName(name, i18n.language)}
                     className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-300 border border-amber-500/20 text-xs font-medium"
                   >
-                    {name}
+                    {formatDomainDisplayName(name, i18n.language)}
                   </span>
                 ))}
               </div>

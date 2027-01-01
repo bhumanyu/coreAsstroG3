@@ -1,3 +1,5 @@
+import { getPlanetName } from '../../i18n/astrologyNames';
+import { LifeAnalysisNarrative } from './LifeAnalysisNarrative';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Clock, AlertTriangle } from 'lucide-react';
@@ -14,7 +16,7 @@ export const SharedTimingSection: React.FC<SharedTimingSectionProps> = ({
   sharedTiming,
   onNavigateToDashaTiming
 }) => {
-  const { t } = useTranslation('reports');
+  const { t, i18n } = useTranslation('reports');
   if (!sharedTiming || sharedTiming.length === 0) {
     return null;
   }
@@ -46,7 +48,10 @@ export const SharedTimingSection: React.FC<SharedTimingSectionProps> = ({
       <div className="grid grid-cols-1 gap-4">
         {sharedTiming.map((timing) => {
           // Stable composite key derived from deterministic source, activation title, and active period
-          const stableKey = `${timing.source}-${timing.title}-${timing.period || 'active'}`;
+          const stableKey = `${formatEnum(timing.source, i18n.language)}-${timing.level ?? ''}-${timing.planet ?? ''}-${timing.period || 'active'}`;
+          const planet = timing.planet ? getPlanetName(timing.planet, i18n.language.startsWith('hi') ? 'hi' : 'en') : undefined;
+          const level = timing.level && ['MD','AD','PD','MAHADASHA','ANTARDASHA','PRATYANTARDASHA'].includes(timing.level.toUpperCase()) ? formatEnum(timing.level.toUpperCase(), i18n.language) : undefined;
+          const title = timing.source === 'DASHA' ? (level && planet ? t('lifeAnalysis.timing.dashaTitle', { level, planet }) : t('lifeAnalysis.timing.dashaGeneric')) : (planet ? t('lifeAnalysis.timing.transitTitle', { planet }) : t('lifeAnalysis.timing.transitGeneric'));
 
           return (
             <article
@@ -63,7 +68,7 @@ export const SharedTimingSection: React.FC<SharedTimingSectionProps> = ({
                     {timing.source}
                   </span>
                   <h3 className="font-semibold text-sm sm:text-base text-ca-text">
-                    {timing.title}
+                    {title}
                   </h3>
                 </div>
 
@@ -75,9 +80,7 @@ export const SharedTimingSection: React.FC<SharedTimingSectionProps> = ({
                 )}
               </div>
 
-              <p className="mt-3 text-xs sm:text-sm text-ca-text-muted leading-relaxed font-serif-astro">
-                {timing.statement}
-              </p>
+              <LifeAnalysisNarrative value={timing.statement} className="mt-3 text-xs sm:text-sm text-ca-text-muted leading-relaxed font-serif-astro" />
 
               <div className="mt-4 pt-3 border-t border-ca-border/60 flex flex-wrap items-center justify-between gap-3 text-xs">
                 <div className="flex flex-wrap items-center gap-2">
@@ -91,8 +94,8 @@ export const SharedTimingSection: React.FC<SharedTimingSectionProps> = ({
                         d.effect
                       )}`}
                     >
-                      <span className="font-semibold">{formatDomainDisplayName(d.domain)}:</span>
-                      <span>{formatEnum(d.effect)}</span>
+                      <span className="font-semibold">{formatDomainDisplayName(d.domain, i18n.language)}:</span>
+                      <span>{formatEnum(d.effect, i18n.language)}</span>
                     </span>
                   ))}
                 </div>
