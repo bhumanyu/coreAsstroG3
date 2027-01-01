@@ -120,7 +120,7 @@ Working list is the exact numbered E-04E checklist under “Acceptance checklist
 | 19 | Legacy compatibility and AI boundary | BLOCKED: legacy tests unexecuted; static AI unchanged verified |
 | 20 | Full engineering and release acceptance | FAIL engineering gate: freeze failed and exact CI lint failure; local root/build pending; release gates recorded separately and nonblocking per owner |
 
-Original E-04A §9 17-item external checklist: E-04A audit explicitly records it unavailable at lines 166,183,208, also E-04B/C documents. No original wording recovered. Owner confirmation requested to supersede it with the working 20-item checklist; pending at report creation. Do not mark the original checklist satisfied, invent requirements or conclude E-04F complete.
+Original E-04A §9 17-item external checklist: E-04A audit explicitly records it unavailable at lines 166,183,208, also E-04B/C documents. No original wording recovered. Owner confirmation was pending at report creation; supersession is explicitly recorded in the Checkout recovery and owner decision record below. Do not mark the original checklist satisfied, invent requirements or conclude E-04F complete.
 
 ## 8. Scope audit
 
@@ -159,3 +159,9 @@ No new E-04 production defect reproduced in this turn. No speculative fix.
 ### Subsequent main movement (observed 2027-01-01)
 
 At PR #254 creation main was `beec4277fed2b01067f8edb0a07434857e11f3d3`, three commits ahead of the frozen audit SHA. GitHub compare shows 11 files changed, Wealth presentation/test paths and shared locale resources only; none overlap this report. The earlier TS2304 is corrected in the newer WealthFinancialFactsSection.tsx (blob `f2f0ceee126d6c9246d671eb9f97667a2c47b311`, line 76 now destructures i18n). Newer-main CI run [52976776349](https://github.com/bhumanyu/coreAsstroG3/actions/runs/52976776349), job 164025865337, reports lint SUCCESS, tests FAILURE, subsequent build/Gate-0 SKIPPED; server-verify SUCCESS (164025865656). [Browser Acceptance 52976776326](https://github.com/bhumanyu/coreAsstroG3/actions/runs/52976776326), job 164026003133, completed FAILURE. Newer test failure not classified here; independent local test execution still required. No changes to those files by E-04F. Historical exact-merge lint failure remains evidence for frozen original SHA only, not claimed current. Re-freeze the then-current main after checkout restoration; do not use the old audit as current validation. The original 20-item checklist statuses remain unchanged pending fresh validation.
+
+### Checkout recovery and owner decision (2027-01-01)
+
+**Owner approval explicitly received:** “Yes — the E-04E 20-item checklist supersedes the original.” This resolves the checklist ambiguity; the numbered working matrix in section 7 is the authoritative E-04F gate. No additional domain/methodology approval asserted.
+
+The certificate issue was corrected using the environment-provided trusted CA bundle (`$SSL_CERT_FILE`) through `git -c http.sslCAInfo="$SSL_CERT_FILE" -c http.sslVerify=true fetch origin main`. TLS verification stayed enabled. Git fetch succeeded; a separate detached worktree was created without altering the 98 existing changed/untracked paths. Freeze check: HEAD and origin/main both `beec4277fed2b01067f8edb0a07434857e11f3d3`, merged hardening `f02b750a1fd0dfe0e42f5f515dde35c4ad67751b` verified ancestor, git status porcelain zero paths, tracked package-lock.json, Node v24.24.0/npm 11.21.3/Linux x86_64 6.18.64. Initial git diff --check exit 0. Runtime validation begins against this candidate only after locked dependency installation. Report branch remains documentation-only; no merge.
