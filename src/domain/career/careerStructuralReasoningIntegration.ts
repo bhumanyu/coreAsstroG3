@@ -201,7 +201,8 @@ export function buildCareerStructuralReasoning(
   const allCareerHouses = [
     ...portfolio.primary,
     ...portfolio.supporting,
-    ...portfolio.challenging
+    ...portfolio.challenging,
+    ...(portfolio.secondary ?? [])
   ];
 
   // Detect all house relationships among career houses

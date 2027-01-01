@@ -18,6 +18,13 @@ import {
   resolveRelationshipEffect,
   resolveRelationshipStrength
 } from './careerRelationshipRules';
+import type {
+  CareerHouseRelationshipQualificationStatus,
+  CareerHouseRelationshipFacet,
+  CareerHouseRelationshipSemantic
+} from './careerHouseRelationshipSemantics';
+import { resolveConditional } from './careerHouseRelationshipSemantics';
+import type { CareerLordQualification } from './careerPlanetaryCondition';
 
 export type CareerLordRole =
   | 'PRIMARY_LORD'
@@ -64,6 +71,10 @@ export interface CareerLordRelationshipSemantic {
   readonly effect: CareerLordRelationshipEffect;
   readonly strength: CareerLordRelationshipSemanticStrength;
   readonly conditional: boolean;
+  readonly qualificationStatus?: CareerHouseRelationshipQualificationStatus;
+  readonly facet?: CareerHouseRelationshipFacet;
+  readonly lordAQualification?: CareerLordQualification;
+  readonly lordBQualification?: CareerLordQualification;
   readonly statement: string;
 }
 
@@ -183,6 +194,7 @@ function removeCollidingGeneratedRelationshipIds(
 export interface CareerLordRelationshipSourceInput {
   readonly relationship: CareerHouseRelationship;
   readonly sourceOccurrenceId?: string;
+  readonly c4Semantic?: CareerHouseRelationshipSemantic;
 }
 
 function hasRecordedSourceOccurrenceId(
@@ -225,7 +237,8 @@ function removeCollidingSourceOccurrenceIds(
 
 export function interpretCareerLordRelationship(
   relationship: CareerHouseRelationship,
-  sourceOccurrenceId?: string
+  sourceOccurrenceId?: string,
+  c4Semantic?: CareerHouseRelationshipSemantic
 ): CareerLordRelationshipSemantic {
   const relevance = resolveRelevance(
     relationship.houseA,
@@ -243,6 +256,15 @@ export function interpretCareerLordRelationship(
 
   const lordARole = resolveLordRole(relationship, true);
   const lordBRole = resolveLordRole(relationship, false);
+  const conditional = c4Semantic?.conditional ?? resolveConditional(relationship);
+  const qualificationStatus =
+    c4Semantic?.qualificationStatus ??
+    (conditional ? 'UNQUALIFIED' : 'QUALIFIED');
+  const facet =
+    c4Semantic?.facet ??
+    (relationship.houseA === 6 || relationship.houseB === 6
+      ? 'EMPLOYMENT_SERVICE'
+      : 'CAREER');
 
   return Object.freeze({
     occurrenceId: relationshipOccurrenceId(relationship),
@@ -254,9 +276,17 @@ export function interpretCareerLordRelationship(
     lordARole,
     lordBRole,
     relevance,
-    effect,
+    effect: c4Semantic?.effect ?? effect,
     strength,
-    conditional: false,
+    conditional,
+    qualificationStatus,
+    facet,
+    ...(c4Semantic?.lordAQualification
+      ? { lordAQualification: c4Semantic.lordAQualification }
+      : {}),
+    ...(c4Semantic?.lordBQualification
+      ? { lordBQualification: c4Semantic.lordBQualification }
+      : {}),
     statement: createStatement(
       relationship,
       relevance,
@@ -282,11 +312,11 @@ export function interpretCareerLordRelationships(
     CareerHouseRelationship | CareerLordRelationshipSourceInput
   )[]
 ): readonly CareerLordRelationshipSemantic[] {
-  const entries = relationships.map(
-    (item): CareerLordRelationshipSourceInput =>
-      isRelationshipSourceInput(item)
-        ? item
-        : { relationship: item }
+  const entries = relationships.flatMap(
+    (item): readonly CareerLordRelationshipSourceInput[] => {
+      if (isRelationshipSourceInput(item)) return [item];
+      return [{ relationship: item }];
+    }
   );
   const orderedEntries = [...entries].sort((a, b) =>
     careerHouseRelationshipKey(a.relationship).localeCompare(
@@ -312,7 +342,8 @@ export function interpretCareerLordRelationships(
       orderedEntries.map(entry =>
         interpretCareerLordRelationship(
           entry.relationship,
-          entry.sourceOccurrenceId
+          entry.sourceOccurrenceId,
+          entry.c4Semantic
         )
       )
     )

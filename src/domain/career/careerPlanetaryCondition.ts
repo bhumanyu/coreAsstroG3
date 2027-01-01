@@ -183,6 +183,84 @@ export interface CareerPlanetaryConditionResult {
   readonly statement: string;
 }
 
+export type CareerLordQualificationStatus =
+  | 'QUALIFIED'
+  | 'PARTIALLY_QUALIFIED'
+  | 'UNQUALIFIED';
+
+export interface CareerLordQualification {
+  readonly planet: Planet;
+  readonly qualificationStatus: CareerLordQualificationStatus;
+  readonly direction: 'SUPPORT' | 'CHALLENGE' | 'NEUTRAL';
+  readonly condition: CareerPlanetaryCondition;
+  readonly dignity: CareerPlanetaryDignity;
+  readonly affliction: CareerPlanetaryAffliction;
+  readonly combustion: CareerPlanetaryCombustion;
+  readonly beneficSupport: boolean;
+  readonly maleficPressure: boolean;
+  readonly supportingFactors: readonly CareerPlanetaryConditionFactor[];
+  readonly challengingFactors: readonly CareerPlanetaryConditionFactor[];
+  readonly missingQualificationFactors: readonly CareerC6RequiredEvidenceDimension[];
+  readonly result: CareerPlanetaryConditionResult;
+}
+
+export function resolveCareerLordQualification(
+  result: CareerPlanetaryConditionResult | undefined
+): CareerLordQualification | undefined {
+  if (!result) return undefined;
+
+  const assessment = result.assessmentDetails?.status ?? result.assessment;
+  const missing = result.assessmentDetails?.missingFactors ??
+    (assessment === 'UNAVAILABLE'
+      ? CAREER_C6_REQUIRED_EVIDENCE_DIMENSIONS
+      : []);
+
+  let qualificationStatus: CareerLordQualificationStatus;
+  if (assessment === 'FULL' && missing.length === 0) {
+    qualificationStatus = 'QUALIFIED';
+  } else if (
+    assessment === 'PARTIAL' ||
+    (!assessment && (
+      result.positiveFactors.length > 0 ||
+      result.negativeFactors.length > 0 ||
+      result.dignity !== 'UNAVAILABLE'
+    ))
+  ) {
+    qualificationStatus = 'PARTIALLY_QUALIFIED';
+  } else {
+    qualificationStatus = 'UNQUALIFIED';
+  }
+
+  const direction =
+    result.negativeFactors.length > 0 && result.positiveFactors.length > 0
+      ? 'NEUTRAL'
+      : result.negativeFactors.length > 0
+        ? 'CHALLENGE'
+        : result.positiveFactors.length > 0
+          ? 'SUPPORT'
+          : 'NEUTRAL';
+
+  return Object.freeze({
+    planet: result.planet,
+    qualificationStatus,
+    direction,
+    condition: result.condition,
+    dignity: result.dignity,
+    affliction: result.affliction,
+    combustion: result.combustion,
+    beneficSupport: result.positiveFactors.some(
+      factor => factor.type === 'BENEFIC_SUPPORT'
+    ),
+    maleficPressure: result.negativeFactors.some(
+      factor => factor.type === 'MALEFIC_PRESSURE'
+    ),
+    supportingFactors: result.positiveFactors,
+    challengingFactors: result.negativeFactors,
+    missingQualificationFactors: Object.freeze([...new Set(missing)]),
+    result
+  });
+}
+
 function isCareerRelevant(
   relevance: CareerPlanetRelevance
 ): boolean {

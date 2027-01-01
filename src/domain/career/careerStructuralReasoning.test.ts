@@ -54,6 +54,9 @@ function semantic(
 
   return {
     ...base,
+    conditional: false,
+    qualificationStatus: 'QUALIFIED',
+    facet: 'CAREER',
     ...overrides
   };
 }
@@ -548,10 +551,10 @@ describe('CareerStructuralReasoning', () => {
       ]);
 
     expect(result.evidence)
-      .toHaveLength(1);
+      .toHaveLength(2);
 
     expect(result.direction)
-      .toBe('SUPPORT');
+      .toBe('UNAVAILABLE');
   });
 
   it('generates deterministic evidence IDs', () => {

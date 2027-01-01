@@ -5,7 +5,11 @@ import {
   toDomainEvidence
 } from './careerStructuralReasoningIntegration';
 
-import type { CareerStructuralReasoning } from './careerStructuralReasoning';
+import {
+  resolveCareerStructuralReasoning,
+  type CareerStructuralReasoning
+} from './careerStructuralReasoning';
+import { requalifyCareerHouseRelationshipSemantics } from './careerHouseRelationshipSemantics';
 
 import {
   buildCareerPlanetaryRelevance
@@ -112,9 +116,14 @@ export function buildCareerNatalAnalysis(
   const { horoscope } = input;
 
   // Pipeline order (one-way): C4 → C5 → C6 → C7
-  const structural = buildCareerStructuralReasoning({ horoscope });
-  const relevance = buildCareerPlanetaryRelevance({ horoscope, structural });
+  const c4Structural = buildCareerStructuralReasoning({ horoscope });
+  const relevance = buildCareerPlanetaryRelevance({ horoscope, structural: c4Structural });
   const condition = buildCareerPlanetaryCondition({ horoscope, relevance });
+  const requalifiedSemantics = requalifyCareerHouseRelationshipSemantics(
+    c4Structural.evidence.map(evidence => evidence.semantic),
+    condition
+  );
+  const structural = resolveCareerStructuralReasoning(requalifiedSemantics);
   const lordRelationships = buildCareerLordRelationships({ structural });
 
   // Evidence: only from C4 structural reasoning

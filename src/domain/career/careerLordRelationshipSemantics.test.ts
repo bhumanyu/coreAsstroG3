@@ -523,7 +523,7 @@ describe('Career Lord Relationship Semantics', () => {
   });
 
   describe('Conditionality', () => {
-    it('does not treat natal lord relationships as activation conditions', () => {
+    it('marks conditional natal lord relationships as requiring qualification', () => {
       const result = interpretCareerLordRelationship(
         createRelationship({
           houseA: 10,
@@ -532,10 +532,11 @@ describe('Career Lord Relationship Semantics', () => {
         })
       );
 
-      expect(result.conditional).toBe(false);
+      expect(result.conditional).toBe(true);
+      expect(result.qualificationStatus).toBe('UNQUALIFIED');
     });
 
-    it('always sets conditional to false for all relationship types', () => {
+    it('sets conditional consistently for all relationship types on conditional houses', () => {
       const types: Array<CareerHouseRelationship['type']> = [
         'EXCHANGE',
         'COMMON_LORD',
@@ -555,7 +556,7 @@ describe('Career Lord Relationship Semantics', () => {
           })
         );
 
-        expect(result.conditional).toBe(false);
+        expect(result.conditional).toBe(true);
       }
     });
   });

@@ -202,13 +202,14 @@ describe('Career house relationship semantics', () => {
     expect(result.strength).toBe('WEAK');
   });
 
-  it('does not introduce activation conditions at C3', () => {
+  it('marks career houses as conditional until C6 qualification', () => {
     const result =
       interpretCareerHouseRelationship(
         relationship()
       );
 
-    expect(result.conditional).toBe(false);
+    expect(result.conditional).toBe(true);
+    expect(result.qualificationStatus).toBe('UNQUALIFIED');
   });
 
   it('preserves the original structural relationship', () => {
@@ -259,11 +260,12 @@ describe('Career house relationship semantics', () => {
     const result =
       interpretCareerHouseRelationships(input);
 
-    expect(result).toHaveLength(2);
+    expect(result).toHaveLength(3);
 
     expect(
       result.map(item => item.relationshipType)
     ).toEqual([
+      'COMMON_LORD',
       'COMMON_LORD',
       'LORD_ASPECT'
     ]);

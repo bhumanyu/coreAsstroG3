@@ -32,7 +32,8 @@ export function buildCareerLordRelationships(
   const relationships = structural.evidence.map(
     (evidence) => ({
       relationship: evidence.relationship,
-      sourceOccurrenceId: evidence.id
+      sourceOccurrenceId: evidence.id,
+      c4Semantic: evidence.semantic
     })
   );
 

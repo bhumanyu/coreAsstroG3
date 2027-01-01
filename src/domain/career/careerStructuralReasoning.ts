@@ -109,7 +109,9 @@ export function careerStructuralSemanticKey(
     semantic.relevance,
     semantic.effect,
     semantic.strength,
-    semantic.conditional
+    semantic.conditional,
+    semantic.qualificationStatus ?? 'UNQUALIFIED',
+    semantic.facet ?? 'CAREER'
   ].join(':');
 }
 
@@ -127,7 +129,7 @@ function conjunctionAspectDedupKey(semantic: CareerHouseRelationshipSemantic): s
     lordPlacements.push(`${relationship.lordB}:${relationship.lordBHouse ?? ''}`);
   }
   lordPlacements.sort();
-  return `${houseA}:${houseB}:${lordPlacements.join('|')}:${semantic.relevance}:${semantic.effect}:${semantic.conditional}`;
+  return `${houseA}:${houseB}:${lordPlacements.join('|')}:${semantic.relevance}:${semantic.effect}:${semantic.conditional}:${semantic.qualificationStatus}:${semantic.facet}`;
 }
 
 function deduplicateSemantics(
@@ -163,8 +165,24 @@ function deduplicateSemantics(
 }
 
 function resolveDirection(
-  effect: CareerHouseRelationshipEffect
+  semantic: CareerHouseRelationshipSemantic
 ): CareerStructuralDirection {
+  if (
+    semantic.conditional &&
+    (
+      semantic.qualificationStatus === 'UNQUALIFIED' ||
+      semantic.qualificationStatus === 'PARTIALLY_QUALIFIED'
+    )
+  ) {
+    return 'NEUTRAL';
+  }
+  if (
+    (semantic.relationship.houseA === 7 && semantic.relationship.houseB === 1) ||
+    (semantic.relationship.houseA === 1 && semantic.relationship.houseB === 7)
+  ) {
+    return 'NEUTRAL';
+  }
+  const effect = semantic.effect;
   switch (effect) {
     case 'SUPPORT':
       return 'SUPPORT';
@@ -211,7 +229,7 @@ function createStructuralEvidence(
   semantic: CareerHouseRelationshipSemantic
 ): CareerStructuralEvidence {
   const direction =
-    resolveDirection(semantic.effect);
+    resolveDirection(semantic);
 
   const role =
     resolveRole(semantic.relevance);

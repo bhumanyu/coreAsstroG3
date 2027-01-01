@@ -12,6 +12,7 @@
 
 import type { CareerHouseRelationshipType } from './careerHouseRelationship';
 import { classifyCareerHouse } from './careerTypes';
+import type { CareerLordQualification } from './careerPlanetaryCondition';
 
 export type CareerRelationshipRelevance =
   | 'PRIMARY'
@@ -30,6 +31,11 @@ export type CareerRelationshipSemanticStrength =
   | 'STRONG'
   | 'MODERATE'
   | 'WEAK';
+
+export type CareerRelationshipQualificationStatus =
+  | 'QUALIFIED'
+  | 'PARTIALLY_QUALIFIED'
+  | 'UNQUALIFIED';
 
 const CAREER_RELATIONSHIP_STRENGTH: Readonly<
   Record<CareerHouseRelationshipType, CareerRelationshipSemanticStrength>
@@ -58,6 +64,19 @@ export function resolveRelationshipRelevance(
 ): CareerRelationshipRelevance {
   const relevanceA = classifyCareerHouse(houseA);
   const relevanceB = classifyCareerHouse(houseB);
+
+  if (
+    (houseA === 7 && houseB === 1) ||
+    (houseA === 1 && houseB === 7)
+  ) {
+    return 'NEUTRAL';
+  }
+  if (
+    (houseA === 10 && houseB === 7) ||
+    (houseA === 7 && houseB === 10)
+  ) {
+    return 'PRIMARY';
+  }
 
   if (relevanceA === 'PRIMARY' || relevanceB === 'PRIMARY') {
     return 'PRIMARY';
@@ -98,6 +117,19 @@ export function resolveRelationshipEffect(
   const relevanceB = classifyCareerHouse(houseB);
 
   if (
+    (houseA === 7 && houseB === 1) ||
+    (houseA === 1 && houseB === 7)
+  ) {
+    return 'NEUTRAL';
+  }
+  if (
+    (houseA === 10 && houseB === 7) ||
+    (houseA === 7 && houseB === 10)
+  ) {
+    return 'SUPPORT';
+  }
+
+  if (
     (relevanceA === 'PRIMARY' && relevanceB === 'SUPPORTING') ||
     (relevanceB === 'PRIMARY' && relevanceA === 'SUPPORTING')
   ) {
@@ -127,6 +159,96 @@ export function resolveRelationshipEffect(
   }
 
   return 'NEUTRAL';
+}
+
+export function resolveConditionalCareerRelationship(
+  houseA: number,
+  houseB: number
+): boolean {
+  return [houseA, houseB].some(house =>
+    house === 6 ||
+    house === 7 ||
+    house === 8 ||
+    house === 10 ||
+    house === 11 ||
+    house === 12
+  );
+}
+
+export function resolveQualifiedRelationshipEffect(
+  relationship: import('./careerHouseRelationship').CareerHouseRelationship,
+  lordAQualification: CareerLordQualification | undefined,
+  lordBQualification: CareerLordQualification | undefined
+): {
+  readonly effect: CareerRelationshipEffect;
+  readonly qualificationStatus: CareerRelationshipQualificationStatus;
+} {
+  const conditional = resolveConditionalCareerRelationship(
+    relationship.houseA,
+    relationship.houseB
+  );
+
+  if (!conditional) {
+    return Object.freeze({
+      effect: resolveRelationshipEffect(
+        relationship.houseA,
+        relationship.houseB
+      ),
+      qualificationStatus: 'QUALIFIED'
+    });
+  }
+
+  const statusA = lordAQualification?.qualificationStatus ?? 'UNQUALIFIED';
+  const statusB = lordBQualification?.qualificationStatus ?? 'UNQUALIFIED';
+
+  if (statusA === 'UNQUALIFIED' || statusB === 'UNQUALIFIED') {
+    return Object.freeze({
+      effect: 'NEUTRAL',
+      qualificationStatus: 'UNQUALIFIED'
+    });
+  }
+
+  if (statusA === 'PARTIALLY_QUALIFIED' || statusB === 'PARTIALLY_QUALIFIED') {
+    return Object.freeze({
+      effect: 'NEUTRAL',
+      qualificationStatus: 'PARTIALLY_QUALIFIED'
+    });
+  }
+
+  const directionA = lordAQualification?.direction ?? 'NEUTRAL';
+  const directionB = lordBQualification?.direction ?? 'NEUTRAL';
+
+  if (
+    (directionA === 'SUPPORT' && directionB === 'CHALLENGE') ||
+    (directionA === 'CHALLENGE' && directionB === 'SUPPORT')
+  ) {
+    return Object.freeze({ effect: 'MIXED', qualificationStatus: 'QUALIFIED' });
+  }
+
+  if (directionA === 'CHALLENGE' || directionB === 'CHALLENGE') {
+    return Object.freeze({ effect: 'CHALLENGE', qualificationStatus: 'QUALIFIED' });
+  }
+
+  if (directionA === 'SUPPORT' || directionB === 'SUPPORT') {
+    const houseEffect = resolveRelationshipEffect(
+      relationship.houseA,
+      relationship.houseB
+    );
+    return Object.freeze({
+      effect: houseEffect === 'CHALLENGE' ? 'MIXED' : houseEffect,
+      qualificationStatus: 'QUALIFIED'
+    });
+  }
+
+  return Object.freeze({
+    effect: resolveRelationshipEffect(
+      relationship.houseA,
+      relationship.houseB
+    ) === 'SUPPORT'
+      ? 'NEUTRAL'
+      : 'NEUTRAL',
+    qualificationStatus: 'QUALIFIED'
+  });
 }
 
 /**
