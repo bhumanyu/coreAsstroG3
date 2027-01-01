@@ -9,6 +9,8 @@ export type { EvidenceSourceType };
 
 export interface EvidenceSourceViewModel {
   readonly type: EvidenceSourceType;
+  readonly source?: import('../../domain/interpretation').EvidenceSource;
+  readonly planet?: import('../../types').Planet;
   readonly label: string;
   readonly calculationId?: string;
 }

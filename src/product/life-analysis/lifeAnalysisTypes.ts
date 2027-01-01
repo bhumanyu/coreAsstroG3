@@ -217,6 +217,8 @@ export interface LifeAnalysisOverallViewModel {
   readonly status: LifeAnalysisStatus;
   readonly statement: string;
   readonly headline?: string;
+  readonly strongestDomainIds?: readonly DomainId[];
+  readonly challengedDomainIds?: readonly DomainId[];
   readonly strongestDomainNames: readonly string[];
   readonly challengedDomainNames: readonly string[];
 }
@@ -328,6 +330,8 @@ export interface LifeAnalysisTimingDomainEffect {
 
 export interface LifeAnalysisTimingViewModel {
   readonly source: 'DASHA' | 'TRANSIT';
+  readonly level?: string;
+  readonly planet?: string;
   readonly title: string;
   readonly period?: string;
   readonly domains: readonly LifeAnalysisTimingDomainEffect[];

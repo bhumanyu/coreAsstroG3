@@ -17,8 +17,7 @@ import type {
   WealthDimensionFinalSynthesis
 } from '../../domain/careerWealth/finalSynthesis/careerWealthFinalSynthesisTypes';
 import type {
-  LifeAnalysis,
-  SharedTimingActivation
+  LifeAnalysis
 } from '../../domain/synthesis';
 import type { ActiveDashaInterpretation } from '../../engine/dashaInterpretation/dashaInterpretationTypes';
 import type {
@@ -107,18 +106,6 @@ function aggregateWealthDashaActivationStatus(
   return aggregate;
 }
 
-function formatSharedTimingTitle(st: SharedTimingActivation): string {
-  if (st.source === 'DASHA') {
-    const level = st.level
-      ? st.level.charAt(0).toUpperCase() + st.level.slice(1).toLowerCase()
-      : 'Dasha';
-    const key = st.planet ?? st.periodKey;
-    return key ? `${level} (${key})` : `${level} Activation`;
-  }
-  const transitKey = st.planet ?? st.periodKey;
-  return transitKey ? `Transit (${transitKey})` : 'Active Transits';
-}
-
 export function buildLifeAnalysisViewModel(
   analysis: LifeAnalysis,
   career: DomainInterpretation,
@@ -139,8 +126,10 @@ export function buildLifeAnalysisViewModel(
   const overall: LifeAnalysisOverallViewModel = {
     status: analysis.conclusion.status,
     statement: analysis.conclusion.statement,
-    strongestDomainNames: analysis.strongestDomains.map(formatDomainDisplayName),
-    challengedDomainNames: analysis.challengedDomains.map(formatDomainDisplayName)
+    strongestDomainIds: analysis.strongestDomains.filter(id => analysis.domains.some(d => d.domain === id)),
+    challengedDomainIds: analysis.challengedDomains.filter(id => analysis.domains.some(d => d.domain === id)),
+    strongestDomainNames: analysis.strongestDomains.map(id => formatDomainDisplayName(id)),
+    challengedDomainNames: analysis.challengedDomains.map(id => formatDomainDisplayName(id))
   };
 
   const domainSummaries: LifeAnalysisDomainSummaryViewModel[] = analysis.domains.map(
@@ -163,7 +152,9 @@ export function buildLifeAnalysisViewModel(
   const sharedTiming: LifeAnalysisTimingViewModel[] = analysis.sharedTiming.map(
     (st) => ({
       source: st.source,
-      title: formatSharedTimingTitle(st),
+      title: st.source,
+      level: st.level,
+      planet: st.planet,
       period: st.periodKey,
       domains: st.participatingDomains.map((d) => ({
         domain: d,
@@ -179,7 +170,7 @@ export function buildLifeAnalysisViewModel(
     (c) => ({
       type: c.type,
       severity: c.severity,
-      domains: c.participatingDomains.map(formatDomainDisplayName),
+      domains: c.participatingDomains,
       statement: c.description,
       evidenceCount: c.evidenceIds.length
     })
