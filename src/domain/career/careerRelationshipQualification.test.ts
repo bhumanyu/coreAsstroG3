@@ -5,7 +5,11 @@ import type { CareerHouseRelationship } from './careerHouseRelationship';
 import { combineCareerLordDirections, resolveQualifiedRelationshipEffect } from './careerRelationshipRules';
 import { interpretCareerHouseRelationships, requalifyCareerHouseRelationshipSemantics } from './careerHouseRelationshipSemantics';
 import { resolveCareerLordQualification, type CareerPlanetaryConditionResult } from './careerPlanetaryCondition';
-import { toDomainEvidence } from './careerStructuralReasoningIntegration';
+import { toDomainEvidence, toCanonicalCareerStructuralEvidence } from './careerStructuralReasoningIntegration';
+import { resolveExplicitNatalRoots } from './careerDasha/careerDashaEvidenceProvenance';
+import { buildCanonicalEvidence } from './careerDasha/careerDashaIntegration';
+import type { CareerDashaActivation, CareerDashaActivationHierarchy } from './careerDasha/careerDashaActivationTypes';
+import { EMPTY_CAREER_NATAL_ANALYSIS } from './careerNatalAnalysis';
 import { classifyReasoningEvidence } from '../reasoning/reasoningHierarchy';
 import { deduplicateReasoningEvidence } from '../reasoning/deduplicateEvidence';
 import { resolveCareerStructuralReasoning, careerStructuralSemanticKey, careerStructuralCorrelationKey } from './careerStructuralReasoning';
@@ -188,5 +192,57 @@ describe('one occurrence per structural relationship and facet', () => {
     expect(result.evidence).toHaveLength(pairs.length);
     expect(result.evidence.every(row=>row.semantic.facet==='CONTEXT' && row.direction==='NEUTRAL')).toBe(true);
     expect(new Set(result.evidence.map(row=>careerHouseRelationshipKey(row.relationship)+':'+row.semantic.facet)).size).toBe(pairs.length);
+  });
+});
+
+describe('mixed C4 source lineage', () => {
+  it('retains stable occurrence IDs across qualification and effect changes', () => {
+    const initial = interpretCareerHouseRelationships([relationship(8)]);
+    const before = resolveCareerStructuralReasoning(initial);
+    const after = resolveCareerStructuralReasoning(requalifyCareerHouseRelationshipSemantics(initial, [
+      condition(Planet.MERCURY,'SUPPORT'), condition(Planet.VENUS,'SUPPORT')
+    ]));
+    expect(before.evidence[0].semantic.qualificationStatus).toBe('UNQUALIFIED');
+    expect(after.evidence[0].semantic.qualificationStatus).toBe('QUALIFIED');
+    expect(after.evidence[0].semantic.effect).toBe('MIXED');
+    expect(after.evidence[0].id).toBe(before.evidence[0].id);
+    expect(after.evidence[0].id).toBe('CAREER_STRUCTURAL:' + careerHouseRelationshipKey(initial[0].relationship) + ':CAREER');
+  });
+
+  it('preserves the explicit C4 owner through a MIXED MD root without changing activation rules', () => {
+    const structural = resolveCareerStructuralReasoning(requalifyCareerHouseRelationshipSemantics(
+      interpretCareerHouseRelationships([relationship(8)]),
+      [condition(Planet.MERCURY,'SUPPORT'), condition(Planet.VENUS,'SUPPORT')]
+    ));
+    const source = structural.evidence[0];
+    expect(source.direction).toBe('MIXED');
+    const projected = toDomainEvidence(structural);
+    expect(projected).toHaveLength(2);
+    expect(projected.every(row => row.sourceRecordId === source.id)).toBe(true);
+    const evidence = toCanonicalCareerStructuralEvidence(structural);
+    expect(evidence).toHaveLength(1);
+    const owner = evidence[0];
+    expect(owner.sourceIds).toEqual(expect.arrayContaining([source.id, ...projected.map(row=>row.id)]));
+    expect(owner.weight).toBe(Math.max(...classifyReasoningEvidence(projected).map(row=>row.weight)));
+    const natal = { ...EMPTY_CAREER_NATAL_ANALYSIS, structural, evidence };
+    // Scoped activation/linkage fixture: this tests provenance assembly, not astrology or activation eligibility.
+    const md = {
+      level:'MD', planet:Planet.MERCURY, role:'PRIMARY_DRIVER', effect:'ACTIVATES',
+      direction:'SUPPORT', strength:'STRONG', statement:'Synthetic MD', evidence:[]
+    } as CareerDashaActivation;
+    const hierarchy = {
+      md, ad:{...md,level:'AD'}, pd:{...md,level:'PD'},
+      linkageAssessments:[{level:'MD',planet:Planet.MERCURY,evidence:[{
+        source:'C4',kind:'RELATIONSHIP',sourceOccurrenceId:source.id,
+        relatedPlanet:Planet.VENUS,relationshipHouses:[10,8]
+      }]}]
+    } as unknown as CareerDashaActivationHierarchy;
+    const roots = resolveExplicitNatalRoots(hierarchy,natal,'MD',md);
+    expect(roots.ids).toEqual([owner.identityKey]);
+    expect(roots.diagnostics).not.toContain('C9_ROOT_C4_OWNER_UNSUPPORTED');
+    const canonical = buildCanonicalEvidence(hierarchy,natal,new Set(['AD','PD'] as const));
+    expect(canonical[0].provenance.natalRootIds).toEqual([owner.identityKey]);
+    expect(resolveExplicitNatalRoots(hierarchy,{...natal,evidence:[owner,owner]},'MD',md).ids).toEqual([]);
+    expect(resolveExplicitNatalRoots(hierarchy,{...natal,structural:{...structural,evidence:[source,source]}},'MD',md).ids).toEqual([]);
   });
 });

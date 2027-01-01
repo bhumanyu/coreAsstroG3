@@ -2,7 +2,7 @@ import type { Horoscope } from '../../types';
 
 import {
   buildCareerStructuralReasoning,
-  toDomainEvidence
+  toCanonicalCareerStructuralEvidence
 } from './careerStructuralReasoningIntegration';
 
 import {
@@ -28,15 +28,6 @@ import {
   type CareerNatalAnalysis,
   type CareerNatalConflict
 } from './careerNatalAnalysis';
-
-import {
-  classifyReasoningEvidence
-} from '../reasoning/reasoningHierarchy';
-
-import {
-  deduplicateReasoningEvidence,
-  canonicalToWeighted
-} from '../reasoning/deduplicateEvidence';
 
 import {
   buildReasoningTrace
@@ -127,11 +118,7 @@ export function buildCareerNatalAnalysis(
   const lordRelationships = buildCareerLordRelationships({ structural });
 
   // Evidence: only from C4 structural reasoning
-  const evidence = canonicalToWeighted(
-    deduplicateReasoningEvidence(
-      classifyReasoningEvidence(toDomainEvidence(structural))
-    )
-  );
+  const evidence = toCanonicalCareerStructuralEvidence(structural);
 
   // Direction and strength: 1:1 maps from structural
   const direction = resolveNatalDirection(structural);

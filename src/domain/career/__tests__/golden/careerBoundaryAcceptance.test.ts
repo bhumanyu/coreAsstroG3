@@ -6,6 +6,7 @@ import { createAnalysisContext } from '../../../../core/analysis/analysisContext
 import { resolveAnalysisTemporalState } from '../../../../core/analysis/resolveAnalysisTemporalState';
 import { createDomainEvidence } from '../../../interpretation/DomainEvidence';
 import { interpretCareerV2 } from '../../CareerDomainInterpreterV2';
+import { toCanonicalCareerStructuralEvidence } from '../../careerStructuralReasoningIntegration';
 import { evaluateCareerReasoningHierarchy, deriveDashaTimingConfidence } from '../../careerReasoningHierarchy';
 import { buildCareerAnalyticalAxes } from '../../careerFinalSynthesis/careerAnalyticalAxes';
 import { synthesizeCareerFinal } from '../../careerFinalSynthesis/careerFinalSynthesis';
@@ -373,11 +374,19 @@ describe('Career production-boundary acceptance (CAR)', () => {
     if (!natal) throw new Error('Expected canonical Career natal analysis.');
 
     const isPromiseRoot = (item: typeof natal.evidence[number], planet: Planet): boolean => {
-      const segments = item.identityKey.split('_');
       return item.layer === 'PRIMARY_PROMISE' &&
         (item.direction === 'SUPPORT' || item.direction === 'MIXED' || item.direction === 'CHALLENGE') &&
-        item.identityKey.startsWith('CAREER_STRUCTURAL_') &&
-        (segments[6] === planet || segments[7] === planet);
+        natal.evidence.filter(row => row.identityKey === item.identityKey).length === 1 &&
+        natal.structural.evidence.some(source => {
+          if (source.relationship.lordA !== planet && source.relationship.lordB !== planet) return false;
+          if (!item.sourceIds.includes(source.id) && item.evidenceId !== source.id) return false;
+          if (natal.structural.evidence.filter(row => row.id === source.id).length !== 1) return false;
+          return toCanonicalCareerStructuralEvidence({ ...natal.structural, evidence: [source] }).some(
+            projected => projected.identityKey === item.identityKey && projected.ruleId === item.ruleId &&
+              projected.layer === item.layer && projected.direction === item.direction &&
+              projected.sourceIds.includes(source.id)
+          );
+        });
     };
     const linkedPlanet = natal.relevance
       .map(item => item.planet)
