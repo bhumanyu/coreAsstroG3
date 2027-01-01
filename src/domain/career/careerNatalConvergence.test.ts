@@ -1,3 +1,5 @@
+import { careerHouseRelationshipKey } from './careerHouseRelationship';
+import { careerStructuralCorrelationKey } from './careerStructuralReasoning';
 import { buildCareerStructuralReasoning } from './careerStructuralReasoningIntegration';
 import { buildCareerPlanetaryRelevance } from './careerPlanetaryRelevanceIntegration';
 import { buildCareerNatalAnalysis } from './careerNatalConvergence';
@@ -213,6 +215,23 @@ describe('post-C6 structural identity', () => {
     const relevance = buildCareerPlanetaryRelevance({ horoscope, structural: before });
     const result = buildCareerNatalAnalysis({ horoscope });
     expect(before.evidence.length).toBeGreaterThan(0);
+    for (const structural of [before, result.structural]) {
+      const groups = new Map<string, typeof structural.evidence[number][]>();
+      for (const row of structural.evidence) {
+        const key = careerHouseRelationshipKey(row.relationship);
+        groups.set(key, [...(groups.get(key) ?? []), row]);
+      }
+      for (const rows of groups.values()) {
+        expect(new Set(rows.map(row => row.semantic.facet)).size).toBe(rows.length);
+        const {houseA,houseB} = rows[0].relationship;
+        if (houseA === 6 || houseB === 6) {
+          expect(rows.map(row=>row.semantic.facet).sort()).toEqual(['ADVERSITY_DISPUTE','EMPLOYMENT_SERVICE']);
+          expect(new Set(rows.map(careerStructuralCorrelationKey)).size).toBe(1);
+        } else if ([1,3,5,7,9].includes(houseA) && [1,3,5,7,9].includes(houseB)) {
+          expect(rows.map(row=>row.semantic.facet)).toEqual(['CONTEXT']);
+        }
+      }
+    }
     expect(result.structural.evidence.map(e => e.id).sort()).toEqual(before.evidence.map(e => e.id).sort());
     // C5 stores related planets, not C4 occurrence IDs.
     expect(result.relevance).toEqual(relevance);

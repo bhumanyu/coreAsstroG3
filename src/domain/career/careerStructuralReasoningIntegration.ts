@@ -258,9 +258,10 @@ export function toDomainEvidence(
 
   const counts = new Map<string, number>();
   for (const item of structural.evidence) counts.set(item.id, (counts.get(item.id) ?? 0) + 1);
+  const blocked = new Set(structural.evidence.filter(item => item.conflictingSemantics || counts.get(item.id) !== 1).map(careerStructuralCorrelationKey));
   for (const evidence of structural.evidence) {
-    // Ambiguous stable occurrences remain in C4/C7 diagnostics, not canonical votes.
-    if (counts.get(evidence.id) !== 1) continue;
+    // Conflicting states remain diagnostic and cannot vote through a sibling facet.
+    if (blocked.has(careerStructuralCorrelationKey(evidence))) continue;
     const direction = evidence.semantic.conditional && evidence.semantic.qualificationStatus !== 'QUALIFIED'
       ? 'NEUTRAL' : evidence.direction;
     // Handle MIXED direction by splitting into two occurrences of the same semantic fact

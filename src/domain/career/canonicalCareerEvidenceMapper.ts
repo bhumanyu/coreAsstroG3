@@ -538,13 +538,17 @@ function mapNatalEvidence(
 
       // Both occurrences share the same identityKey
       const identityKey = evidence.identityKey;
+      // The weighted representative may already carry a polarity suffix and may
+      // represent either correlated facet. Project from the canonical identity,
+      // not from that arbitrary representative; retain all facet source IDs.
+      const projectionId = `CAREER_NATAL_MIXED:${identityKey}`;
 
       // Adapt canonical ruleId to manifestation-compatible patterns
       const adaptedRuleIds = evidence.ruleId ? adaptCanonicalRuleIdToManifestationRules(evidence.ruleId) : [];
 
       // Create SUPPORTING occurrence
       const supportingEvidence = createDomainEvidence({
-        id: `${evidence.evidenceId}:SUPPORTING`,
+        id: `${projectionId}:SUPPORTING`,
         sourceType,
         domain: 'CAREER',
         role,
@@ -560,7 +564,7 @@ function mapNatalEvidence(
         rootEvidenceIds: evidence.rootEvidenceIds,
         notes,
         provenance: evidence.ruleId ? {
-          evidenceId: `${evidence.evidenceId}:SUPPORTING`,
+          evidenceId: `${projectionId}:SUPPORTING`,
           ruleId: evidence.ruleId, // Keep canonical ruleId in provenance
           domain: 'CAREER',
           axis: 'NATAL',
@@ -574,7 +578,7 @@ function mapNatalEvidence(
 
       // Create CHALLENGING occurrence
       const challengingEvidence = createDomainEvidence({
-        id: `${evidence.evidenceId}:CHALLENGING`,
+        id: `${projectionId}:CHALLENGING`,
         sourceType,
         domain: 'CAREER',
         role,
@@ -589,7 +593,7 @@ function mapNatalEvidence(
         relatedEvidenceIds: normalizeSourceIds(evidence.sourceIds),
         notes,
         provenance: evidence.ruleId ? {
-          evidenceId: `${evidence.evidenceId}:CHALLENGING`,
+          evidenceId: `${projectionId}:CHALLENGING`,
           ruleId: evidence.ruleId, // Keep canonical ruleId in provenance
           domain: 'CAREER',
           axis: 'NATAL',
