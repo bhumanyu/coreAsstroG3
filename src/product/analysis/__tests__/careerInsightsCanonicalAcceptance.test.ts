@@ -278,9 +278,11 @@ describe('PR-148 independent emitted source inventory', () => {
   // mapper emits them but the applicability contract has not admitted them,
   // so they fail closed as LINKAGE_UNRESOLVED. A newly emitted literal fails
   // this test explicitly instead of silently suppressing as UNKNOWN.
+  // C9_DASHA per-level hierarchy rows are deliberately absent: they live in
+  // the separate careerDashaHierarchyEvidence ledger and never enter
+  // career.evidence / vm.evidence (E-04F ledger separation).
   const EXPECTED_SOURCE_FAMILIES: Readonly<Record<string, CareerEvidenceFamily>> = {
     C4_STRUCTURAL_REASONING: 'ORDINARY',
-    C9_DASHA: 'C9_PERIOD_CONDITION',
     D1: 'UNKNOWN',
     D10: 'UNKNOWN',
     DASHA: 'UNKNOWN',

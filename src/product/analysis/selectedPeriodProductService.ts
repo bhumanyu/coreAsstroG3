@@ -366,6 +366,19 @@ export function buildProductSelectedPeriodSynthesis(
       : canonicalDashaDiagnostic
         ? 'UNAVAILABLE'
         : 'CANONICAL',
+    // A verified clipped-legacy selection keeps only compatibility output:
+    // the unscoped C9 result is never published as canonical, so canonical
+    // qualification cannot be claimed. Apply the same UNAVAILABLE basis here
+    // that mapSelectedPeriodSynthesis derives for the DTO, keeping the value
+    // passed to AI context identical to the DTO projection.
+    ...(legacyClipped
+      ? {
+          career: Object.freeze({
+            ...synthesisResult.value.career,
+            qualificationBasis: 'UNAVAILABLE' as const
+          })
+        }
+      : {}),
     ...(canonicalDashaProjection ? { canonicalDashaProjection } : {}),
     ...(canonicalDashaDiagnostic ? { canonicalDashaDiagnostic } : {})
   }) };

@@ -1311,13 +1311,23 @@ export function interpretCareerV2(
    * They remain undefined only when the canonical producer fails; the legacy resolver result remains
    * available separately through expression and continues to drive existing C9/C10/C11 compatibility.
    */
+  // Levels whose per-level assessment is unavailable produce no evidence
+  // occurrences: an unassessed level has no evidence to ledger, and emitting
+  // UNAVAILABLE placeholder rows would contradict the evidence-occurrence
+  // contract. Availability is read from the canonical per-level assessment,
+  // not recomputed here.
+  const hierarchyLevelCompleteness = {
+    MD: canonicalDashaAnalysis.md.assessment.completeness,
+    AD: canonicalDashaAnalysis.ad.assessment.completeness,
+    PD: canonicalDashaAnalysis.pd.assessment.completeness
+  } as const;
   const careerDashaHierarchyEvidence = Object.freeze(
     (canonicalDashaAnalysis.hierarchy
       ? [
           ...canonicalDashaAnalysis.hierarchy.md.evidence,
           ...canonicalDashaAnalysis.hierarchy.ad.evidence,
           ...canonicalDashaAnalysis.hierarchy.pd.evidence
-        ]
+        ].filter(row => hierarchyLevelCompleteness[row.level] !== 'UNAVAILABLE')
       : []).map(row => createDomainEvidence({
         id: row.id,
         sourceType: 'PLANET',

@@ -814,7 +814,9 @@ describe('buildProductSelectedPeriodSynthesis (PBA-07)', () => {
 
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.value.career.qualificationBasis).toBe('CANONICAL_STATUS');
+      // This selection is a verified clipped-legacy case: the domain/AI value
+      // carries the same UNAVAILABLE basis the DTO mapper derives.
+      expect(result.value.career.qualificationBasis).toBe('UNAVAILABLE');
       expect(mapSelectedPeriodSynthesis(result.value).qualificationStatus).toBe('UNAVAILABLE');
     }
   });
@@ -860,7 +862,7 @@ describe('buildProductSelectedPeriodSynthesis (PBA-07)', () => {
 
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.value.career.qualificationBasis).toBe('CANONICAL_STATUS');
+      expect(result.value.career.qualificationBasis).toBe('UNAVAILABLE');
     }
   });
 
@@ -912,7 +914,8 @@ describe('buildProductSelectedPeriodSynthesis (PBA-07)', () => {
       const validAd = selectablePeriods.antardashas.find((ad: any) => ad.valid && ad.mahadashaId === validMd!.id);
       expect(validAd).toBeTruthy();
 
-      // Use canonicalCareerArtifacts which yield qualificationBasis: 'CANONICAL_STATUS' (not a hard failure)
+      // Use canonicalCareerArtifacts; the clipped-legacy selection still
+      // reports qualificationBasis: 'UNAVAILABLE' on the domain/AI value.
       const input: BuildProductSelectedPeriodSynthesisInput = {
         selection: {
           mahadashaId: validMd!.id,
@@ -934,8 +937,9 @@ describe('buildProductSelectedPeriodSynthesis (PBA-07)', () => {
       // The orchestration should succeed (domain failures are handled internally)
       expect(result.ok).toBe(true);
       if (result.ok) {
-        // With canonicalCareerArtifacts, career synthesis shows qualificationBasis: 'CANONICAL_STATUS'
-        expect(result.value.career.qualificationBasis).toBe('CANONICAL_STATUS');
+        // With canonicalCareerArtifacts the activation resolves, but the
+        // clipped-legacy selection cannot claim canonical qualification.
+        expect(result.value.career.qualificationBasis).toBe('UNAVAILABLE');
         // Wealth activation is preserved (both domains present)
         expect(result.value.provenance.career.status).toBe('PRESENT');
         expect(result.value.provenance.wealth.status).toBe('PRESENT');

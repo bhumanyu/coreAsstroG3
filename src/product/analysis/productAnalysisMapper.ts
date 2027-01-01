@@ -1477,7 +1477,12 @@ function mapCareer(
     qualifications: mapQualifications(detail?.qualifications),
     ...(detail?.planetaryQualifications ? { planetaryQualifications: detail.planetaryQualifications } : {}),
     ...(detail?.natalFoundation ? { natalFoundation: detail.natalFoundation } : {}),
-    evidence: reconciled.evidence,
+    // C9 per-level hierarchy rows stay in the separate
+    // careerDashaHierarchyEvidence ledger and reach consumers only through the
+    // hierarchy projection (period evidenceIds + hierarchyAssessment), never
+    // through the canonical career.evidence array. Reconcile still guards
+    // period links and emits identity-conflict warnings.
+    evidence,
     synthesis: {
       headline,
       statement,

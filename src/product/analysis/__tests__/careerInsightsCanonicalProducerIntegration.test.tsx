@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import i18n from '../../../i18n/i18n';
 import { CareerInsights } from '../../../components/career/CareerInsights';
 import { createAnalysisContext } from '../../../core/analysis/analysisContextFactory';
@@ -72,16 +72,28 @@ describe('PR-145 BOKARO G02 canonical producer integration', () => {
       expect(mapped?.periodId).toBe(activation.periodId);
       expect(mapped?.parentPeriodId).toBe(activation.parentPeriodId);
       expect(mapped?.periodId).toBeTruthy();
-      for (const id of expectedCombined) {
+      // Canonical aggregate occurrences remain canonical Career evidence.
+      // Per-level C9 hierarchy rows live in the separate
+      // careerDashaHierarchyEvidence ledger: they stay reachable through the
+      // hierarchy projection (period evidenceIds asserted above) but are
+      // never duplicated into career.evidence.
+      for (const id of expected) {
         expect(product.evidence.some(e => e.id === id)).toBe(true);
         expect(vm.evidence.some(e => e.id === id)).toBe(true);
+      }
+      for (const id of hierarchyIds) {
+        expect(product.evidence.some(e => e.id === id)).toBe(false);
+        expect(vm.evidence.some(e => e.id === id)).toBe(false);
       }
     }
   });
 
-  it('requires the actual hierarchy occurrences to survive the production path verbatim', () => {
-    const { hierarchy } = canonical();
+  it('keeps hierarchy occurrences in the projection and period links without duplicating canonical evidence', () => {
+    const { dasha, hierarchy } = canonical();
     const product = run.analysis.career;
+    const projectedIds = new Set(
+      projectCareerHierarchyEvidence(dasha, product.activation.dasha.periods).evidence.map(e => e.id)
+    );
     for (const level of ['MD', 'AD', 'PD'] as const) {
       const activation = level === 'MD' ? hierarchy.md : level === 'AD' ? hierarchy.ad : hierarchy.pd;
       const ids = activation.evidence.map(e => e.id);
@@ -89,8 +101,9 @@ describe('PR-145 BOKARO G02 canonical producer integration', () => {
       const period = product.activation.dasha.periods.find(p => p.level === level);
       expect(period, level).toBeDefined();
       for (const id of ids) {
-        expect.soft(product.evidence.some(e => e.id === id), level + ' missing occurrence ' + id).toBe(true);
+        expect.soft(projectedIds.has(id), level + ' missing projection ' + id).toBe(true);
         expect.soft(period?.evidenceIds.includes(id), level + ' missing link ' + id).toBe(true);
+        expect.soft(product.evidence.some(e => e.id === id), level + ' duplicated into career.evidence ' + id).toBe(false);
         for (const other of product.activation.dasha.periods.filter(p => p.level !== level)) {
           const otherActivation = other.level === 'MD' ? hierarchy.md : other.level === 'AD' ? hierarchy.ad : hierarchy.pd;
           if (!otherActivation.evidence.some(e => e.id === id)) {
@@ -207,9 +220,12 @@ describe('PR-145 BOKARO G02 canonical producer integration', () => {
     expect(rejected.warnings[0].message).not.toContain(id);
     expect(rejected.evidence.filter(e => e.id === id)).toEqual([competing]);
     expect(rejected.periods.map(p => p.evidenceIds)).toEqual(original.activation.dasha.periods.map(p => p.evidenceIds.filter(value => value !== id)));
+    // Production never merges projection rows into career.evidence, so the
+    // boundary analysis carries only the pre-existing rows plus the competing
+    // occurrence that triggered the conflict.
     const analysis = {
       ...run.analysis, warnings: [...run.analysis.warnings, ...rejected.warnings],
-      career: { ...original, evidence: rejected.evidence,
+      career: { ...original, evidence: [...otherRows, competing],
         activation: { ...original.activation, dasha: { ...original.activation.dasha, periods: rejected.periods } } }
     };
     const baseline = project().model;
@@ -224,68 +240,48 @@ describe('PR-145 BOKARO G02 canonical producer integration', () => {
     }
   });
 
-  it('requires the actual adverse MD occurrence to reach the selector without manual linkage', () => {
+  it('keeps the adverse MD occurrence out of canonical evidence while preserving its period link', () => {
     const id = adverseId();
-    const { model } = project();
-    const factor = model.challenges.factors.find(f => f.evidence.id === id);
-    expect(factor).toBeDefined();
-    expect(factor).toMatchObject({ eligibility: 'DISPLAYABLE', neutralCopy: false });
-    expect(factor?.evidence.explanation.text).toContain('weak condition');
+    const { vm, model } = project();
+    // Ledger separation: the hierarchy occurrence is projection/ledger data,
+    // not canonical Career evidence, so it cannot surface as an Insights factor.
+    expect(vm.evidence.some(e => e.id === id)).toBe(false);
+    expect(model.strengths.factors.some(f => f.evidence.id === id)).toBe(false);
+    expect(model.challenges.factors.some(f => f.evidence.id === id)).toBe(false);
+    expect(vm.dasha.periods.find(p => p.level === 'MD')?.evidenceIds).toContain(id);
   });
 
-  it.each(['en', 'hi'])('renders the real authorized adverse factor in %s with locale-safe copy', async language => {
+  it.each(['en', 'hi'])('keeps the adverse MD occurrence off the %s Insights surface', async language => {
     await i18n.changeLanguage(language);
     const id = adverseId();
     const { model } = project(language);
-    const factor = model.challenges.factors.find(f => f.evidence.id === id);
-    expect(factor).toBeDefined();
-    expect(factor?.neutralCopy).toBe(false);
-    if (!factor) throw new Error('G02 adverse hierarchy occurrence did not reach Insights: ' + id);
+    expect(model.strengths.factors.some(f => f.evidence.id === id)).toBe(false);
+    expect(model.challenges.factors.some(f => f.evidence.id === id)).toBe(false);
     const { container } = render(<CareerInsights model={model} onOpenDetailedAnalysis={() => undefined} onOpenTechnicalEvidence={() => undefined} />);
-    const titles = screen.getAllByText(factor.evidence.title.text, { exact: true });
-    const card = titles.map(t => t.closest('li')).find(li => li?.textContent?.includes(language === 'hi' ? 'अनुपलब्ध' : factor.evidence.explanation.text));
-    expect(card).toBeDefined();
-    if (language === 'hi') {
-      expect(factor.evidence.title.text).toMatch(/[\u0900-\u097f]/);
-      expect(factor.evidence.explanation.localeAvailable).toBe(false);
-      expect(card).not.toHaveTextContent(factor.evidence.explanation.text);
-      expect(card).toHaveTextContent('अनुपलब्ध');
-    } else {
-      expect(factor.evidence.explanation.localeAvailable).toBe(true);
-      expect(card).toHaveTextContent(factor.evidence.explanation.text);
-    }
     expect(container.textContent).not.toContain(id);
-    for (const diagnostic of model.suppressionDiagnostics) {
-      expect(container.textContent).not.toContain(diagnostic.reason);
-      expect(container.textContent).not.toContain(diagnostic.evidenceId);
-    }
   });
 
-  // Full producer-to-UI neutral challenge coverage gap: the established
-  // BOKARO G02 run emits FULL/WEAK MD challenge evidence and MODERATE AD/PD
-  // condition rows whose documented direction is SUPPORT (STRONG/MODERATE
-  // conditions are supportive per isCareerDashaConditionSupportive). A
-  // SUPPORT-direction row must not be rerouted to Challenges. No other
-  // existing golden scenario has been verified to emit an eligible C9
-  // CHALLENGE with a degraded naming assessment. Until such a fixture is
-  // demonstrated, neutral Hindi rendering is covered at the selector
-  // boundary only, using explicitly altered copies of the real mapped MD
-  // record, not a purported second producer run.
-  it('preserves real G02 MODERATE AD/PD condition direction without fabricating a challenge', () => {
+  // Ledger-separation boundary: the established BOKARO G02 run emits FULL/WEAK
+  // MD challenge evidence and MODERATE AD/PD condition rows whose documented
+  // direction is SUPPORT (STRONG/MODERATE conditions are supportive per
+  // isCareerDashaConditionSupportive). A SUPPORT-direction row must not be
+  // rerouted to Challenges, and no hierarchy row may reach Insights at all
+  // once it lives only in the separate careerDashaHierarchyEvidence ledger.
+  it('keeps real G02 MODERATE AD/PD condition rows out of canonical evidence and Challenges', () => {
     const { hierarchy } = canonical();
     const { vm, model } = project('hi');
     for (const activation of [hierarchy.ad, hierarchy.pd]) {
       const condition = activation.evidence.find(row => row.role === 'PLANETARY_CONDITION');
       expect(condition).toBeDefined();
       expect(condition?.direction).toBe('SUPPORT');
-      expect(vm.evidence.find(row => row.id === condition?.id)).toMatchObject({
-        direction: 'SUPPORT', technical: { dimension: 'PLANETARY_CONDITION' }
-      });
+      expect(vm.evidence.find(row => row.id === condition?.id)).toBeUndefined();
       expect(model.challenges.factors.some(factor => factor.evidence.id === condition?.id)).toBe(false);
+      const level = activation === hierarchy.ad ? 'AD' : 'PD';
+      expect(vm.dasha.periods.find(p => p.level === level)?.evidenceIds).toContain(condition?.id);
     }
   });
 
-  it.each(['MODERATE', 'PARTIAL'] as const)('renders neutral Hindi for a mapped adverse occurrence with %s at selector boundary', async mode => {
+  it.each(['MODERATE', 'PARTIAL'] as const)('keeps the adverse MD occurrence off Insights under %s naming assessment', async mode => {
     await i18n.changeLanguage('hi');
     const id = adverseId();
     const { vm } = project('hi');
@@ -296,17 +292,10 @@ describe('PR-145 BOKARO G02 canonical producer integration', () => {
           { ...p, reason: { ...p.reason!, condition: 'MODERATE' as const } }) }
     };
     const model = selectCareerInsightsViewModel(run.analysis, source, { language: 'hi' });
-    const factor = model.challenges.factors.find(f => f.evidence.id === id);
-    expect(factor).toMatchObject({ neutralCopy: true, eligibility: mode === 'PARTIAL' ? 'PARTIAL' : 'DISPLAYABLE' });
-    const { container } = render(<CareerInsights model={model} onOpenDetailedAnalysis={() => undefined} onOpenTechnicalEvidence={() => undefined} />);
-    const neutralTitle = i18n.t('career:insights.neutralChallengeFinding');
-    const neutralExplanation = i18n.t('career:insights.neutralFindingExplanation');
-    const cards = screen.getAllByText(neutralTitle, { exact: true }).map(e => e.closest('li'));
-    const card = cards.find(e => e && within(e).queryByText(neutralExplanation, { exact: true }));
-    expect(card).toBeDefined();
-    expect(card).not.toHaveTextContent(i18n.t('career:insights.valueUnavailable'));
-    expect(card).not.toHaveTextContent(/Mercury|बुध|weak condition/i);
-    expect(container.textContent).not.toContain(id);
+    // Even with a degraded naming assessment the occurrence is not canonical
+    // evidence, so no factor can be produced for it.
+    expect(model.strengths.factors.some(f => f.evidence.id === id)).toBe(false);
+    expect(model.challenges.factors.some(f => f.evidence.id === id)).toBe(false);
   });
 
   it('keeps first-wins occurrence identity, existing source suppression and C11/P4 authority', () => {

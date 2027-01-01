@@ -449,10 +449,10 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
         canonicalOccurrenceCount: 23,
         uniqueCanonicalOccurrenceIds: 23,
         uniqueResolvedCanonicalIdentities: 18,
-        productOccurrenceRowCount: 38,
-        explorerOccurrenceRowCount: 38,
+        productOccurrenceRowCount: 23,
+        explorerOccurrenceRowCount: 23,
         technicalStages: Object.freeze({
-          C4_C7: 13, C8: 0, C9: 18, C10: 7, C11: 0,
+          C4_C7: 13, C8: 0, C9: 3, C10: 7, C11: 0,
           B01: 0, B02: 0, B04: 0, B05: 0, B06: 0, OTHER: 0
         })
       },
@@ -460,10 +460,10 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
         viewConclusion: {
           confidence: 'MEDIUM', confidenceSource: 'C11_SYNTHESIS',
           headlineSource: 'C11_SYNTHESIS', integratedSynthesisAvailable: true,
-          primaryEvidenceCount: 5, supportingEvidenceCount: 8, challengingEvidenceCount: 11
+          primaryEvidenceCount: 5, supportingEvidenceCount: 6, challengingEvidenceCount: 9
         },
         insights: {
-          strengthFactorCount: 6, challengeFactorCount: 5,
+          strengthFactorCount: 6, challengeFactorCount: 3,
           strengthsHasSuppressed: false, challengesHasSuppressed: false,
           riskAssessment: 'ADVERSE_EVIDENCE_PRESENT', manifestationCount: 0,
           expressionStatus: 'EXECUTED_NO_CANDIDATES', expressionCandidateCount: 0,
@@ -490,7 +490,7 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
           professionStatus: 'UNAVAILABLE', professionFamilyCount: 0,
           pathwayVerdict: 'NO_MODE_CANDIDATE', pathwayStatus: 'PARTIAL',
           periodStatus: 'AVAILABLE', periodHierarchyStatus: 'UNKNOWN', periodItemCount: 3,
-          supportingFactorCount: 8, challengingFactorCount: 11,
+          supportingFactorCount: 6, challengingFactorCount: 9,
           eventStatus: 'PARTIAL', eventWindowCount: 0,
           limitationKeys: Object.freeze(['professionIncomplete', 'eventUnavailable'])
         }
@@ -554,10 +554,10 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
         canonicalOccurrenceCount: 17,
         uniqueCanonicalOccurrenceIds: 17,
         uniqueResolvedCanonicalIdentities: 15,
-        productOccurrenceRowCount: 32,
-        explorerOccurrenceRowCount: 32,
+        productOccurrenceRowCount: 17,
+        explorerOccurrenceRowCount: 17,
         technicalStages: Object.freeze({
-          C4_C7: 10, C8: 0, C9: 18, C10: 4, C11: 0,
+          C4_C7: 10, C8: 0, C9: 3, C10: 4, C11: 0,
           B01: 0, B02: 0, B04: 0, B05: 0, B06: 0, OTHER: 0
         })
       },
@@ -565,10 +565,10 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
         viewConclusion: {
           confidence: 'MEDIUM', confidenceSource: 'C11_SYNTHESIS',
           headlineSource: 'C11_SYNTHESIS', integratedSynthesisAvailable: true,
-          primaryEvidenceCount: 4, supportingEvidenceCount: 10, challengingEvidenceCount: 7
+          primaryEvidenceCount: 4, supportingEvidenceCount: 8, challengingEvidenceCount: 5
         },
         insights: {
-          strengthFactorCount: 4, challengeFactorCount: 4,
+          strengthFactorCount: 4, challengeFactorCount: 2,
           strengthsHasSuppressed: true, challengesHasSuppressed: false,
           riskAssessment: 'ADVERSE_EVIDENCE_PRESENT', manifestationCount: 0,
           expressionStatus: 'EXECUTED_NO_CANDIDATES', expressionCandidateCount: 0,
@@ -595,7 +595,7 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
           professionStatus: 'UNAVAILABLE', professionFamilyCount: 0,
           pathwayVerdict: 'NO_MODE_CANDIDATE', pathwayStatus: 'PARTIAL',
           periodStatus: 'AVAILABLE', periodHierarchyStatus: 'UNKNOWN', periodItemCount: 3,
-          supportingFactorCount: 10, challengingFactorCount: 7,
+          supportingFactorCount: 8, challengingFactorCount: 5,
           eventStatus: 'PARTIAL', eventWindowCount: 0,
           limitationKeys: Object.freeze(['professionIncomplete', 'eventUnavailable'])
         }
@@ -711,10 +711,10 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
         canonicalOccurrenceCount: 26,
         uniqueCanonicalOccurrenceIds: 26,
         uniqueResolvedCanonicalIdentities: 23,
-        productOccurrenceRowCount: 41,
-        explorerOccurrenceRowCount: 41,
+        productOccurrenceRowCount: 26,
+        explorerOccurrenceRowCount: 26,
         technicalStages: Object.freeze({
-          C4_C7: 15, C8: 4, C9: 18, C10: 4, C11: 0,
+          C4_C7: 15, C8: 4, C9: 3, C10: 4, C11: 0,
           B01: 0, B02: 0, B04: 0, B05: 0, B06: 0, OTHER: 0
         })
       },
@@ -722,7 +722,7 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
         viewConclusion: {
           confidence: 'MEDIUM', confidenceSource: 'C11_SYNTHESIS',
           headlineSource: 'C11_SYNTHESIS', integratedSynthesisAvailable: true,
-          primaryEvidenceCount: 4, supportingEvidenceCount: 14, challengingEvidenceCount: 9
+          primaryEvidenceCount: 4, supportingEvidenceCount: 9, challengingEvidenceCount: 9
         },
         insights: {
           strengthFactorCount: 7, challengeFactorCount: 2,
@@ -752,7 +752,7 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
           professionStatus: 'UNAVAILABLE', professionFamilyCount: 1,
           pathwayVerdict: 'NO_MODE_CANDIDATE', pathwayStatus: 'PARTIAL',
           periodStatus: 'AVAILABLE', periodHierarchyStatus: 'UNKNOWN', periodItemCount: 3,
-          supportingFactorCount: 14, challengingFactorCount: 9,
+          supportingFactorCount: 9, challengingFactorCount: 9,
           eventStatus: 'UNAVAILABLE', eventWindowCount: 0,
           limitationKeys: Object.freeze([
             'professionIncomplete', 'eventUnavailable',
