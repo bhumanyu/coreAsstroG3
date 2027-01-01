@@ -48,6 +48,8 @@ export interface CareerStructuralEvidence {
   readonly id: string;
   readonly relationship: CareerHouseRelationship;
   readonly semantic: CareerHouseRelationshipSemantic;
+  /** Conflicting input states are diagnostic only, never additional occurrences. */
+  readonly conflictingSemantics?: readonly CareerHouseRelationshipSemantic[];
   readonly role: CareerStructuralEvidenceRole;
   readonly direction: CareerStructuralDirection;
   readonly weight: number;
@@ -103,14 +105,12 @@ const CAREER_STRUCTURAL_STRENGTH_WEIGHT: Readonly<
   WEAK: 1
 });
 
+/** Occurrence identity excludes all qualification and interpretation state. */
 export function careerStructuralSemanticKey(
   semantic: CareerHouseRelationshipSemantic
 ): string {
   return [
     careerHouseRelationshipKey(semantic.relationship),
-    semantic.relevance,
-    semantic.strength,
-    semantic.conditional,
     semantic.facet ?? 'CAREER'
   ].join(':');
 }
@@ -129,7 +129,7 @@ function conjunctionAspectDedupKey(semantic: CareerHouseRelationshipSemantic): s
     lordPlacements.push(`${relationship.lordB}:${relationship.lordBHouse ?? ''}`);
   }
   lordPlacements.sort();
-  return `${houseA}:${houseB}:${lordPlacements.join('|')}:${semantic.relevance}:${semantic.effect}:${semantic.conditional}:${semantic.qualificationStatus}:${semantic.facet}`;
+  return `${houseA}:${houseB}:${lordPlacements.join('|')}:${semantic.relevance}:${semantic.effect}:${semantic.strength}:${semantic.conditional}:${semantic.qualificationStatus}:${semantic.facet}:${JSON.stringify([semantic.lordAQualification, semantic.lordBQualification])}`;
 }
 
 function deduplicateSemantics(
@@ -145,7 +145,7 @@ function deduplicateSemantics(
       semantic.relationship.lordB !== undefined;
     const key = shouldCollapseConjunctionAspect
       ? `CONJUNCTION_ASPECT:${conjunctionAspectDedupKey(semantic)}`
-      : `SEMANTIC:${careerStructuralSemanticKey(semantic)}:${semantic.effect}:${semantic.qualificationStatus}`;
+      : `SEMANTIC:${careerStructuralSemanticKey(semantic)}:${JSON.stringify([semantic.relevance, semantic.effect, semantic.strength, semantic.conditional, semantic.qualificationStatus, semantic.lordAQualification, semantic.lordBQualification])}`;
     const existing = unique.get(key);
     const priority = CAREER_HOUSE_RELATIONSHIP_PRIORITY[type];
     const existingPriority = existing
@@ -294,9 +294,10 @@ function aggregateEvidence(
   let mixedWeight = 0;
 
   const counted = new Set<string>();
+  const blocked = new Set(evidence.filter(item => item.conflictingSemantics).map(careerStructuralCorrelationKey));
   for (const item of evidence) {
     const key = careerStructuralCorrelationKey(item);
-    if (counted.has(key)) continue;
+    if (blocked.has(key) || counted.has(key)) continue;
     counted.add(key);
     if (item.direction === 'MIXED') {
       // For MIXED direction, split the weight evenly between support and challenge
@@ -487,10 +488,11 @@ function detectStructuralConflicts(
   evidence: readonly CareerStructuralEvidence[]
 ): readonly CareerStructuralConflict[] {
   const seen = new Set<string>();
+  const blocked = new Set(evidence.filter(item => item.conflictingSemantics).map(careerStructuralCorrelationKey));
   const primary = evidence.filter(item => {
     if (item.role !== 'PRIMARY') return false;
     const key = careerStructuralCorrelationKey(item);
-    if (seen.has(key)) return false;
+    if (blocked.has(key) || seen.has(key)) return false;
     seen.add(key);
     return true;
   });
@@ -593,17 +595,29 @@ export function resolveCareerStructuralReasoning(
 ): CareerStructuralReasoning {
   const deduplicatedSemantics = deduplicateSemantics(semantics);
 
-  const candidates = deduplicatedSemantics.map(createStructuralEvidence);
-  const counts = new Map<string, number>();
-  for (const item of candidates) counts.set(item.id, (counts.get(item.id) ?? 0) + 1);
-  // Contradictory versions of the same stable occurrence are retained for audit,
-  // but no version is entitled to a directional vote. C7 quarantines duplicate IDs.
-  const evidence = Object.freeze(candidates.map(item =>
-    counts.get(item.id) === 1 ? item : Object.freeze({
-      ...item, direction: 'NEUTRAL' as const,
-      statement: item.statement + ' Conflicting semantic versions; direction not established.'
-    })
-  ));
+  const groups = new Map<string, CareerHouseRelationshipSemantic[]>();
+  for (const semantic of deduplicatedSemantics) {
+    const key = careerStructuralSemanticKey(semantic);
+    const group = groups.get(key) ?? [];
+    group.push(semantic);
+    groups.set(key, group);
+  }
+  // A conflicting qualification is state of one occurrence, not a new occurrence.
+  // Preserve competing states for audit without picking a directional winner.
+  const evidence = Object.freeze([...groups.values()].map(group => {
+    if (group.length === 1) return createStructuralEvidence(group[0]);
+    const ordered = [...group].sort((a,b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
+    const first = ordered[0];
+    const statement = 'Conflicting semantic versions of one career relationship; direction not established.';
+    const semantic = Object.freeze({
+      ...first, effect: 'NEUTRAL' as const, qualificationStatus: 'UNQUALIFIED' as const,
+      lordAQualification: undefined, lordBQualification: undefined, statement
+    });
+    return Object.freeze({
+      ...createStructuralEvidence(semantic), direction: 'NEUTRAL' as const,
+      conflictingSemantics: Object.freeze(ordered)
+    });
+  }));
 
   const totals =
     aggregateEvidence(evidence);

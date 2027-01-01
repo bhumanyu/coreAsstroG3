@@ -122,7 +122,7 @@ describe('CareerStructuralReasoning', () => {
     expect(result.conflicts).toHaveLength(1);
   });
 
-  it('does not merge the same pair and placements when relevance or effect differs', () => {
+  it('quarantines conflicting state of the same relationship and facet', () => {
     const primarySupport = semantic({
       relationship: relationship({ type: 'LORD_CONJUNCTION' }),
       relevance: 'PRIMARY',
@@ -136,12 +136,9 @@ describe('CareerStructuralReasoning', () => {
 
     const result = resolveCareerStructuralReasoning([primarySupport, supportingChallenge]);
 
-    expect(result.evidence).toHaveLength(2);
-    expect(result.evidence.map(item => [item.semantic.relevance, item.semantic.effect]))
-      .toEqual(expect.arrayContaining([
-        ['PRIMARY', 'SUPPORT'],
-        ['SUPPORTING', 'CHALLENGE']
-      ]));
+    expect(result.evidence).toHaveLength(1);
+    expect(result.evidence[0].direction).toBe('NEUTRAL');
+    expect(result.evidence[0].conflictingSemantics).toHaveLength(2);
   });
 
   it('does not collapse a third-planet house aspect into a conjunct lord pair', () => {
@@ -995,7 +992,7 @@ describe('CareerStructuralReasoning', () => {
       .toBe(0.5);
   });
 
-  it('does not discard conflicting semantics for the same relationship', () => {
+  it('retains conflicting semantics as diagnostic state of one relationship', () => {
     const relationshipValue = relationship({
       houseA: 10,
       houseB: 6
@@ -1020,10 +1017,8 @@ describe('CareerStructuralReasoning', () => {
         })
       ]);
 
-    expect(result.evidence)
-      .toHaveLength(2);
-
-    expect(result.evidence[0].id)
-      .not.toBe(result.evidence[1].id);
+    expect(result.evidence).toHaveLength(1);
+    expect(result.evidence[0].conflictingSemantics).toHaveLength(2);
+    expect(result.primarySupport + result.primaryChallenge).toBe(0);
   });
 });

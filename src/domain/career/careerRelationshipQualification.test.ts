@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Planet } from '../../types';
+import { careerHouseRelationshipKey } from './careerHouseRelationship';
 import type { CareerHouseRelationship } from './careerHouseRelationship';
 import { combineCareerLordDirections, resolveQualifiedRelationshipEffect } from './careerRelationshipRules';
 import { interpretCareerHouseRelationships, requalifyCareerHouseRelationshipSemantics } from './careerHouseRelationshipSemantics';
@@ -135,8 +136,9 @@ describe('qualification authority and stable occurrence identity', () => {
     const support = {...base, effect:'SUPPORT' as const, qualificationStatus:'QUALIFIED' as const};
     const challenge = {...support, effect:'CHALLENGE' as const};
     const result = resolveCareerStructuralReasoning([support, challenge]);
-    expect(result.evidence).toHaveLength(2);
-    expect(result.evidence.map(row => row.semantic.effect)).toEqual(['SUPPORT','CHALLENGE']);
+    expect(result.evidence).toHaveLength(1);
+    expect(result.evidence[0].conflictingSemantics?.map(row => row.effect).sort()).toEqual(['CHALLENGE','SUPPORT']);
+    expect(result.evidence[0].semantic.qualificationStatus).toBe('UNQUALIFIED');
     expect(result.primarySupport + result.primaryChallenge).toBe(0);
     expect(toDomainEvidence(result)).toEqual([]);
   });
@@ -147,5 +149,44 @@ describe('qualification authority and stable occurrence identity', () => {
     expect(result.evidence).toHaveLength(3);
     expect(result.evidence.map(row => row.semantic.qualificationStatus)).toContain('PARTIALLY_QUALIFIED');
     expect(new Set(result.evidence.map(row => row.semantic.facet)).size).toBe(2);
+  });
+});
+
+describe('one occurrence per structural relationship and facet', () => {
+  it.each(['COMMON_LORD','LORD_ASPECT','LORD_IN_HOUSE','EXCHANGE','LORD_CONJUNCTION','HOUSE_ASPECT'] as const)('preserves every sixth-house facet for %s across requalification', type => {
+    const relationships = Array.from({length: 12}, (_,i)=>i+1).filter(h=>h!==6)
+      .flatMap(h=>[{...relationship(h,6),type},{...relationship(6,h),type}]);
+    for (const rel of relationships) {
+      const initial = interpretCareerHouseRelationships([rel,rel]);
+      const before = resolveCareerStructuralReasoning(initial);
+      const after = resolveCareerStructuralReasoning(requalifyCareerHouseRelationshipSemantics(initial,[
+        condition(Planet.MERCURY,'SUPPORT'),condition(Planet.VENUS,'CHALLENGE')
+      ]));
+      expect(before.evidence).toHaveLength(2);
+      expect(after.evidence.map(row=>row.semantic.facet).sort()).toEqual(['ADVERSITY_DISPUTE','EMPLOYMENT_SERVICE']);
+      expect(new Set(after.evidence.map(row=>row.id)).size).toBe(2);
+      expect(new Set(after.evidence.map(careerStructuralCorrelationKey)).size).toBe(1);
+      expect(after.evidence.map(row=>row.id).sort()).toEqual(before.evidence.map(row=>row.id).sort());
+      const domain = toDomainEvidence(after);
+      expect(domain.some(row=>row.id.includes(':EMPLOYMENT_SERVICE'))).toBe(true);
+      expect(domain.some(row=>row.id.includes(':ADVERSITY_DISPUTE'))).toBe(true);
+      expect(deduplicateReasoningEvidence(classifyReasoningEvidence(domain))).toHaveLength(1);
+    }
+  });
+  it('counts duplicate qualified primary relationships once, retaining both sixth-house views', () => {
+    const input = interpretCareerHouseRelationships([relationship(6),relationship(6)]);
+    const result = resolveCareerStructuralReasoning(requalifyCareerHouseRelationshipSemantics(input,[
+      condition(Planet.MERCURY,'SUPPORT'),condition(Planet.VENUS,'CHALLENGE')
+    ]));
+    expect(result.evidence).toHaveLength(2);
+    expect(result.primarySupport + result.primaryChallenge).toBe(3);
+  });
+  it('keeps exactly one CONTEXT record per secondary pair', () => {
+    const houses = [1,3,5,7,9];
+    const pairs = houses.flatMap((a,i)=>houses.slice(i+1).map(b=>relationship(b,a)));
+    const result = resolveCareerStructuralReasoning(interpretCareerHouseRelationships([...pairs,...pairs]));
+    expect(result.evidence).toHaveLength(pairs.length);
+    expect(result.evidence.every(row=>row.semantic.facet==='CONTEXT' && row.direction==='NEUTRAL')).toBe(true);
+    expect(new Set(result.evidence.map(row=>careerHouseRelationshipKey(row.relationship)+':'+row.semantic.facet)).size).toBe(pairs.length);
   });
 });
