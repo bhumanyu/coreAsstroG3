@@ -3,6 +3,8 @@
  * Provides shared registry and formatting functions for domain display in UI.
  */
 
+import i18n from '../../i18n/i18n';
+import { getPlanetName } from '../../i18n/astrologyNames';
 import type { DomainId } from '../../domain/interpretation';
 import type {
   TimingActivationEffect,
@@ -52,47 +54,31 @@ const VARGA_NAMES: Record<string, string> = {
  * Format a domain ID to its UI display name.
  * Falls back to title-casing the domain ID if not in registry.
  */
-export function formatDomainDisplayName(domain: DomainId | string): string {
-  if (domain in DOMAIN_DISPLAY_NAMES) {
-    return DOMAIN_DISPLAY_NAMES[domain];
+export function formatDomainDisplayName(domain: DomainId | string, language = 'en'): string {
+  if (Object.prototype.hasOwnProperty.call(DOMAIN_DISPLAY_NAMES, domain)) {
+    return i18n.t('reports:lifeAnalysis.presentation.domains.' + domain, { lng: language });
   }
-  // Fallback: title case the domain
-  return domain.charAt(0).toUpperCase() + domain.slice(1).toLowerCase();
+  return i18n.t('reports:lifeAnalysis.presentation.unavailable', { lng: language });
 }
 
 /**
  * Resolves the display label for a domain evidence item based on its sourceType and source.
  */
 export function resolveEvidenceSourceLabel(
-  evidence: DomainEvidence
+  evidence: Pick<DomainEvidence, 'sourceType' | 'source' | 'timing'>,
+  language = 'en'
 ): string {
-  switch (evidence.sourceType) {
-    case 'HOUSE':
-      return 'Natal House (D1)';
-    case 'LORDSHIP':
-      return 'House Lordship (D1)';
-    case 'PLANET':
-      return 'Planetary Position (D1)';
-    case 'ASPECT':
-      return 'Graha Drishti / Aspect (D1)';
-    case 'YOGA':
-      return 'Natal Yoga (D1)';
-    case 'STRENGTH':
-      return 'Planetary Strength (D1)';
-    case 'VARGA':
-      return (evidence.source !== 'D1' && evidence.source !== 'OTHER' && VARGA_NAMES[evidence.source])
-        ? VARGA_NAMES[evidence.source]
-        : (evidence.source !== 'D1' && evidence.source !== 'OTHER' ? `Divisional Chart (${evidence.source})` : 'Divisional Chart');
-    case 'DASHA':
-      return evidence.timing?.planet
-        ? `Dasha (${evidence.timing.planet})`
-        : 'Vimshottari Dasha';
-    case 'TRANSIT':
-      return 'Gochara / Transit';
-    case 'OTHER':
-    default:
-      return evidence.source === 'D1' ? 'Natal Chart (D1)' : 'Astrological Calculation';
+  const t = (key: string, options = {}) => i18n.t('reports:lifeAnalysis.presentation.' + key, { lng: language, ...options });
+  if (evidence.sourceType === 'VARGA') {
+    return Object.prototype.hasOwnProperty.call(VARGA_NAMES, evidence.source)
+      ? t('vargas.' + evidence.source) : t('sources.VARGA');
   }
+  if (evidence.sourceType === 'DASHA' && evidence.timing?.planet) {
+    return t('dashaPlanet', { planet: getPlanetName(evidence.timing.planet, language.startsWith('hi') ? 'hi' : 'en') });
+  }
+  const type = evidence.sourceType;
+  return ['HOUSE','LORDSHIP','PLANET','ASPECT','YOGA','STRENGTH','DASHA','TRANSIT'].includes(type)
+    ? t('sources.' + type) : t(evidence.source === 'D1' ? 'sources.NATAL' : 'sources.OTHER');
 }
 
 /**
@@ -104,6 +90,8 @@ export function mapEvidenceSource(
 ): EvidenceSourceViewModel {
   return Object.freeze({
     type: evidence.sourceType,
+    source: evidence.source,
+    planet: evidence.timing?.planet,
     label: resolveEvidenceSourceLabel(evidence)
   });
 }
@@ -112,18 +100,10 @@ export function mapEvidenceSource(
  * Format analysis data completeness label for UI display.
  */
 export function formatCompletenessLabel(
-  overall: 'COMPLETE' | 'PARTIAL' | 'INSUFFICIENT_DATA'
+  overall: 'COMPLETE' | 'PARTIAL' | 'INSUFFICIENT_DATA',
+  language = 'en'
 ): string {
-  switch (overall) {
-    case 'COMPLETE':
-      return 'Complete Analysis';
-    case 'PARTIAL':
-      return 'Partial Analysis';
-    case 'INSUFFICIENT_DATA':
-      return 'Insufficient Data';
-    default:
-      return 'Unknown';
-  }
+  return i18n.t('reports:lifeAnalysis.presentation.labels.' + (['COMPLETE','PARTIAL','INSUFFICIENT_DATA'].includes(overall) ? overall : 'UNAVAILABLE'), { lng: language });
 }
 
 /**

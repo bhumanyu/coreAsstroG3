@@ -1,3 +1,5 @@
+import i18n from '../../i18n/i18n';
+import { resolveUserFacingCopy } from '../../product/life-analysis/userFacingInterpretation';
 /**
  * Presentation-only UX helpers for Life Domain Analysis.
  * Strictly presentational formatting and color badge class mappings.
@@ -9,16 +11,12 @@
  * E.g., 'STRONGLY_SUPPORTED' -> 'Strongly Supported', 'CONFIRMS' -> 'Confirms'.
  * Returns 'Unavailable' if null, undefined, or empty.
  */
-export function formatEnum(value: string | undefined | null): string {
-  if (!value || typeof value !== 'string' || value.trim() === '') {
-    return 'Unavailable';
-  }
-
-  return value
-    .split('_')
-    .filter(Boolean)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-    .join(' ');
+export function formatEnum(value: string | undefined | null, language = i18n.language): string {
+  const copy = resolveUserFacingCopy(language);
+  const code = value?.trim().toUpperCase() ?? '';
+  const key = 'reports:lifeAnalysis.presentation.labels.' + code;
+  if (/^[A-Z][A-Z0-9_]*$/.test(code) && i18n.exists(key, { lng: language })) return i18n.t(key, { lng: language });
+  return copy.notAvailable;
 }
 
 /**
@@ -59,7 +57,6 @@ export function getEffectTone(
     case 'WEAK':
     case 'LOW':
     case 'VERY_LOW':
-    case 'INSUFFICIENT_DATA':
       return 'negative';
 
     default:
@@ -137,6 +134,7 @@ export function getSeverityBadgeClass(severity: string | undefined | null): stri
   switch (normalized) {
     case 'HIGH':
       return 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+    case 'MEDIUM':
     case 'MODERATE':
       return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
     case 'LOW':
