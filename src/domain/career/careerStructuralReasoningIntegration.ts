@@ -6,6 +6,8 @@ import { resolveCareerStructuralReasoning, type CareerStructuralReasoning, type 
 export type { CareerStructuralReasoning } from './careerStructuralReasoning';
 import { CAREER_HOUSE_PORTFOLIO } from './careerTypes';
 import { createDomainEvidence, type DomainEvidence } from '../interpretation/DomainEvidence';
+import { classifyReasoningEvidence } from '../reasoning/reasoningHierarchy';
+import { canonicalToWeighted, deduplicateReasoningEvidence } from '../reasoning/deduplicateEvidence';
 import type { EvidenceProvenance, EvidenceStrength } from '../careerWealth/provenance/evidenceProvenance';
 
 export interface CareerStructuralReasoningInput {
@@ -281,6 +283,7 @@ export function toDomainEvidence(
       const supportingId = `${evidence.id}:SUPPORTING`;
       const supportingEvidence = createDomainEvidence({
         id: supportingId,
+        sourceRecordId: evidence.id,
         sourceType: 'HOUSE',
         domain: 'CAREER',
         role,
@@ -311,6 +314,7 @@ export function toDomainEvidence(
       const challengingId = `${evidence.id}:CHALLENGING`;
       const challengingEvidence = createDomainEvidence({
         id: challengingId,
+        sourceRecordId: evidence.id,
         sourceType: 'HOUSE',
         domain: 'CAREER',
         role,
@@ -379,4 +383,28 @@ export function toDomainEvidence(
   }
 
   return Object.freeze(result);
+}
+
+/**
+ * Canonical C4 weighted projection shared by natal assembly and the C9
+ * ownership verifier. Both polarity projections explicitly reference the
+ * original structural occurrence. Merge those references only AFTER the
+ * generic deduplicator validates unique polarity occurrence IDs: inserting
+ * the same parent into both weighted sourceIds beforehand would violate its
+ * duplicate-source guard. Source lineage does not increase weight.
+ */
+export function toCanonicalCareerStructuralEvidence(structural: CareerStructuralReasoning) {
+  const domain = toDomainEvidence(structural);
+  const parentByOccurrence = new Map(domain.flatMap(row =>
+    row.sourceRecordId ? [[row.id, row.sourceRecordId] as const] : []));
+  const weighted = canonicalToWeighted(deduplicateReasoningEvidence(classifyReasoningEvidence(domain)));
+  return Object.freeze(weighted.map(row => {
+    const parents = row.sourceIds.flatMap(id => {
+      const parent = parentByOccurrence.get(id);
+      return parent ? [parent] : [];
+    });
+    if (parents.length === 0) return row;
+    const sourceIds = Object.freeze([...new Set([...row.sourceIds, ...parents])].sort());
+    return Object.freeze({ ...row, sourceIds, occurrenceCount: sourceIds.length });
+  }));
 }

@@ -3,9 +3,7 @@ import type { CareerPlanetaryRelevance } from '../careerPlanetaryRelevance';
 import type { CareerPlanetaryConditionResult } from '../careerPlanetaryCondition';
 import type { CareerNatalAnalysis } from '../careerNatalAnalysis';
 import type { CareerDashaActivationHierarchy, CareerDashaActivation } from './careerDashaActivationTypes';
-import { toDomainEvidence } from '../careerStructuralReasoningIntegration';
-import { classifyReasoningEvidence } from '../../reasoning/reasoningHierarchy';
-import { canonicalToWeighted, deduplicateReasoningEvidence } from '../../reasoning/deduplicateEvidence';
+import { toCanonicalCareerStructuralEvidence } from '../careerStructuralReasoningIntegration';
 import type { CareerDashaCanonicalLevel } from './careerDashaCanonicalTypes';
 
 /** Missing and placeholder IDs are not source occurrences. Do not normalize or generate IDs. */
@@ -177,11 +175,8 @@ export function resolveExplicitNatalRoots(
       reasons.add('C9_ROOT_RELATIONSHIP_OWNERSHIP_INVALID'); continue;
     }
     // Reuse the producer's exact semantic projection, not a string join.
-    // The single-occurrence projection preserves original occurrence only
-    // for non-MIXED rows. MIXED synthetic splits have no such explicit link.
-    const projected = canonicalToWeighted(deduplicateReasoningEvidence(
-      classifyReasoningEvidence(toDomainEvidence({ ...natal.structural, evidence: [source[0]] }))
-    ));
+    // The shared producer preserves explicit parent lineage for MIXED splits.
+    const projected = toCanonicalCareerStructuralEvidence({ ...natal.structural, evidence: [source[0]] });
     const expected = projected.filter(row => row.sourceIds.includes(id) || row.evidenceId === id);
     if (expected.length !== 1) { reasons.add('C9_ROOT_C4_OWNER_UNSUPPORTED'); continue; }
     const semantic = expected[0];
