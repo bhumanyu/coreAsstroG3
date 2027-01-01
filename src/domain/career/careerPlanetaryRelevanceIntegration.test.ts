@@ -107,6 +107,7 @@ function createRelationshipEvidence(
       effect: 'SUPPORT',
       strength: 'MODERATE',
       conditional: false,
+      qualificationStatus: 'QUALIFIED',
       statement: 'Test semantic'
     },
     role: 'PRIMARY',

@@ -127,6 +127,7 @@ function structuralEvidence(
     effect: 'MIXED' as const,
     strength: 'MODERATE' as const,
     conditional: false,
+    qualificationStatus: 'QUALIFIED',
     statement: 'Existing C4 relationship'
   });
   return Object.freeze({
@@ -159,6 +160,7 @@ function c7Relationship(): CareerLordRelationshipSemantic {
     effect: 'MIXED',
     strength: 'MODERATE',
     conditional: false,
+    qualificationStatus: 'QUALIFIED',
     statement: 'Existing C7 relationship'
   });
 }

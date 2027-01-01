@@ -124,6 +124,7 @@ describe('Career Lord Relationship Integration', () => {
         effect: 'SUPPORT' as const,
         strength: 'MODERATE' as const,
         conditional: false,
+        qualificationStatus: 'QUALIFIED' as const,
         statement: 'Support aspect relationship between 10L and 6L'
       };
 
@@ -134,6 +135,7 @@ describe('Career Lord Relationship Integration', () => {
         effect: 'SUPPORT' as const,
         strength: 'STRONG' as const,
         conditional: false,
+        qualificationStatus: 'QUALIFIED' as const,
         statement: 'Strong common lord relationship between 10 and 11'
       };
 
@@ -267,6 +269,7 @@ describe('Career Lord Relationship Integration', () => {
           effect: 'MIXED' as const,
           strength: 'MODERATE' as const,
           conditional: false,
+          qualificationStatus: 'QUALIFIED' as const,
           statement: 'Test structural evidence'
         },
         role: 'MIXED',
@@ -441,6 +444,7 @@ describe('Career Lord Relationship Integration', () => {
         effect: 'MIXED' as const,
         strength: 'MODERATE' as const,
         conditional: false,
+        qualificationStatus: 'QUALIFIED' as const,
         statement: 'Mixed aspect relationship between 6L and 8L'
       };
 
