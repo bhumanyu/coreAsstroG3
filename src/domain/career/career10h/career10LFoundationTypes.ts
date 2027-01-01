@@ -52,8 +52,8 @@ export type Career10LDataStatus = 'AVAILABLE' | 'UNAVAILABLE';
  * Represents a canonical CareerGraphEdge view filtered for the six target lord pairs.
  */
 export interface Career10LRelationship {
-  /** The counterpart house (1|5|6|8|9|12) */
-  readonly targetHouse: 1 | 5 | 6 | 8 | 9 | 12;
+  /** The counterpart house */
+  readonly targetHouse: 1 | 5 | 6 | 7 | 8 | 9 | 11 | 12;
   /** Lord of targetHouse (source lord in the relationship) */
   readonly sourceLord: Planet;
   /** Always the 10L (target lord in the relationship) */

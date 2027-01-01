@@ -6,8 +6,16 @@ import type {
 import {
   resolveRelationshipRelevance,
   resolveRelationshipEffect,
-  resolveRelationshipStrength
+  resolveRelationshipStrength,
+  resolveConditionalCareerRelationship,
+  resolveQualifiedRelationshipEffect,
+  isContextualCareerRelationship
 } from './careerRelationshipRules';
+import type {
+  CareerLordQualification,
+  CareerPlanetaryConditionResult
+} from './careerPlanetaryCondition';
+import { resolveCareerLordQualification } from './careerPlanetaryCondition';
 
 export type CareerHouseRelationshipEffect =
   | 'SUPPORT'
@@ -27,11 +35,23 @@ export type CareerHouseRelationshipSemanticStrength =
   | 'MODERATE'
   | 'WEAK';
 
+export type CareerHouseRelationshipQualificationStatus =
+  | 'QUALIFIED'
+  | 'PARTIALLY_QUALIFIED'
+  | 'UNQUALIFIED';
+
+export type CareerHouseRelationshipFacet =
+  | 'EMPLOYMENT_SERVICE'
+  | 'ADVERSITY_DISPUTE'
+  | 'CAREER'
+  | 'CONTEXT';
+
 export interface CareerHouseRelationshipSemantic {
   readonly relationship: CareerHouseRelationship;
   readonly relationshipType: CareerHouseRelationshipType;
   readonly relevance: CareerHouseRelationshipRelevance;
   readonly effect: CareerHouseRelationshipEffect;
+  readonly baseEffect?: CareerHouseRelationshipEffect;
   /**
    * Structural semantic strength of the relationship itself.
    *
@@ -40,6 +60,10 @@ export interface CareerHouseRelationshipSemantic {
    */
   readonly strength: CareerHouseRelationshipSemanticStrength;
   readonly conditional: boolean;
+  readonly qualificationStatus: CareerHouseRelationshipQualificationStatus;
+  readonly facet?: CareerHouseRelationshipFacet;
+  readonly lordAQualification?: CareerLordQualification;
+  readonly lordBQualification?: CareerLordQualification;
   readonly statement: string;
 }
 
@@ -63,10 +87,27 @@ function resolveStrength(
   return resolveRelationshipStrength(relationship.type) as CareerHouseRelationshipSemanticStrength;
 }
 
-function resolveConditional(
-  _relationship: CareerHouseRelationship
+export function resolveConditional(
+  relationship: CareerHouseRelationship
 ): boolean {
-  return false;
+  return resolveConditionalCareerRelationship(
+    relationship.houseA,
+    relationship.houseB
+  );
+}
+
+export function resolveCareerRelationshipFacet(
+  relationship: CareerHouseRelationship
+): CareerHouseRelationshipFacet {
+  if (relationship.houseA === 6 || relationship.houseB === 6) {
+    return 'EMPLOYMENT_SERVICE';
+  }
+  if (
+    isContextualCareerRelationship(relationship.houseA, relationship.houseB)
+  ) {
+    return 'CONTEXT';
+  }
+  return 'CAREER';
 }
 
 function createSemanticStatement(
@@ -103,6 +144,10 @@ export function interpretCareerHouseRelationship(
     relationship
   );
 
+  const qualificationStatus: CareerHouseRelationshipQualificationStatus =
+    conditional ? 'UNQUALIFIED' : 'QUALIFIED';
+  const facet = resolveCareerRelationshipFacet(relationship);
+
   const statement = createSemanticStatement(
     relationship,
     relevance,
@@ -114,18 +159,86 @@ export function interpretCareerHouseRelationship(
     relationshipType: relationship.type,
     relevance,
     effect,
+    baseEffect: effect,
     strength,
     conditional,
+    qualificationStatus,
+    facet,
     statement
   });
+}
+
+export function interpretCareerHouseRelationshipFacets(
+  relationship: CareerHouseRelationship
+): readonly CareerHouseRelationshipSemantic[] {
+  const employment = interpretCareerHouseRelationship(relationship);
+  if (relationship.houseA !== 6 && relationship.houseB !== 6) {
+    return Object.freeze([employment]);
+  }
+
+  // These are correlated views of one relationship, not independent evidence.
+  // Until facet-specific evidence rules exist, each retains the same base meaning.
+  const employmentSemantic = Object.freeze({
+    ...employment,
+    facet: 'EMPLOYMENT_SERVICE' as const,
+    statement: `Employment/service facet. ${employment.statement}`
+  });
+  const adversitySemantic = Object.freeze({
+    ...employment,
+    facet: 'ADVERSITY_DISPUTE' as const,
+    statement: `Adversity/dispute facet. ${employment.statement}`
+  });
+
+  return Object.freeze([employmentSemantic, adversitySemantic]);
 }
 
 export function interpretCareerHouseRelationships(
   relationships: readonly CareerHouseRelationship[]
 ): readonly CareerHouseRelationshipSemantic[] {
   return Object.freeze(
-    relationships.map(
-      interpretCareerHouseRelationship
+    relationships.flatMap(relationship =>
+      interpretCareerHouseRelationshipFacets(relationship)
     )
   );
+}
+
+export function requalifyCareerHouseRelationshipSemantics(
+  semantics: readonly CareerHouseRelationshipSemantic[],
+  conditions: readonly CareerPlanetaryConditionResult[]
+): readonly CareerHouseRelationshipSemantic[] {
+  const conditionByPlanet = new Map(
+    conditions.map(condition => [condition.planet, condition] as const)
+  );
+
+  return Object.freeze(semantics.map(semantic => {
+    const lordA = semantic.relationship.lordA
+      ? resolveCareerLordQualification(conditionByPlanet.get(semantic.relationship.lordA))
+      : undefined;
+    const lordB = semantic.relationship.lordB
+      ? resolveCareerLordQualification(conditionByPlanet.get(semantic.relationship.lordB))
+      : undefined;
+
+    const resolved = resolveQualifiedRelationshipEffect(
+      semantic.relationship,
+      lordA,
+      lordB
+    );
+    const effect = resolved.effect;
+
+    return Object.freeze({
+      ...semantic,
+      effect,
+      baseEffect: resolved.baseEffect,
+      facet: resolved.facet ?? semantic.facet,
+      qualificationStatus: resolved.qualificationStatus,
+      conditional: semantic.conditional,
+      ...(lordA ? { lordAQualification: lordA } : {}),
+      ...(lordB ? { lordBQualification: lordB } : {}),
+      statement: createSemanticStatement(
+        semantic.relationship,
+        semantic.relevance,
+        effect
+      )
+    });
+  }));
 }

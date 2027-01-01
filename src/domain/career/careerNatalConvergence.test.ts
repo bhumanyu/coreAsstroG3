@@ -1,3 +1,5 @@
+import { buildCareerStructuralReasoning } from './careerStructuralReasoningIntegration';
+import { buildCareerPlanetaryRelevance } from './careerPlanetaryRelevanceIntegration';
 import { buildCareerNatalAnalysis } from './careerNatalConvergence';
 import type { CareerNatalAnalysis } from './careerNatalAnalysis';
 import { calculateHoroscope } from '../../engine/astroEngine';
@@ -201,5 +203,30 @@ describe('CareerNatalConvergence', () => {
       expect(result.condition[7].planet).toBe(Planet.RAHU);
       expect(result.condition[8].planet).toBe(Planet.KETU);
     });
+  });
+});
+
+describe('post-C6 structural identity', () => {
+  it('preserves C4 identities, C5 related planets and C7 source semantics', async () => {
+    const horoscope = await calculateHoroscope(CANONICAL_BIRTH_DETAILS);
+    const before = buildCareerStructuralReasoning({ horoscope });
+    const relevance = buildCareerPlanetaryRelevance({ horoscope, structural: before });
+    const result = buildCareerNatalAnalysis({ horoscope });
+    expect(before.evidence.length).toBeGreaterThan(0);
+    expect(result.structural.evidence.map(e => e.id).sort()).toEqual(before.evidence.map(e => e.id).sort());
+    // C5 stores related planets, not C4 occurrence IDs.
+    expect(result.relevance).toEqual(relevance);
+    expect(buildCareerPlanetaryRelevance({ horoscope, structural: result.structural })).toEqual(relevance);
+    expect(result.lordRelationships).toHaveLength(result.structural.evidence.length);
+    for (const row of result.lordRelationships) {
+      const source = result.structural.evidence.find(e => e.id === row.sourceOccurrenceId);
+      expect(source).toBeDefined();
+      expect(row).toMatchObject({
+        effect: source!.semantic.effect, relevance: source!.semantic.relevance,
+        strength: source!.semantic.strength, qualificationStatus: source!.semantic.qualificationStatus,
+        facet: source!.semantic.facet
+      });
+      expect(row.statement).toContain('Effect: ' + row.effect);
+    }
   });
 });

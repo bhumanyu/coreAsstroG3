@@ -12,6 +12,8 @@ import {
   interpretCareerHouseRelationships
 } from './careerHouseRelationshipSemantics';
 
+import { isContextualCareerRelationship } from './careerRelationshipRules';
+
 import type {
   CareerHouseRelationshipSemantic,
   CareerHouseRelationshipEffect,
@@ -107,9 +109,9 @@ export function careerStructuralSemanticKey(
   return [
     careerHouseRelationshipKey(semantic.relationship),
     semantic.relevance,
-    semantic.effect,
     semantic.strength,
-    semantic.conditional
+    semantic.conditional,
+    semantic.facet ?? 'CAREER'
   ].join(':');
 }
 
@@ -127,7 +129,7 @@ function conjunctionAspectDedupKey(semantic: CareerHouseRelationshipSemantic): s
     lordPlacements.push(`${relationship.lordB}:${relationship.lordBHouse ?? ''}`);
   }
   lordPlacements.sort();
-  return `${houseA}:${houseB}:${lordPlacements.join('|')}:${semantic.relevance}:${semantic.effect}:${semantic.conditional}`;
+  return `${houseA}:${houseB}:${lordPlacements.join('|')}:${semantic.relevance}:${semantic.effect}:${semantic.conditional}:${semantic.qualificationStatus}:${semantic.facet}`;
 }
 
 function deduplicateSemantics(
@@ -143,7 +145,7 @@ function deduplicateSemantics(
       semantic.relationship.lordB !== undefined;
     const key = shouldCollapseConjunctionAspect
       ? `CONJUNCTION_ASPECT:${conjunctionAspectDedupKey(semantic)}`
-      : `SEMANTIC:${careerStructuralSemanticKey(semantic)}`;
+      : `SEMANTIC:${careerStructuralSemanticKey(semantic)}:${semantic.effect}:${semantic.qualificationStatus}`;
     const existing = unique.get(key);
     const priority = CAREER_HOUSE_RELATIONSHIP_PRIORITY[type];
     const existingPriority = existing
@@ -163,8 +165,20 @@ function deduplicateSemantics(
 }
 
 function resolveDirection(
-  effect: CareerHouseRelationshipEffect
+  semantic: CareerHouseRelationshipSemantic
 ): CareerStructuralDirection {
+  if (
+    semantic.conditional &&
+    semantic.qualificationStatus !== 'QUALIFIED'
+  ) {
+    return 'NEUTRAL';
+  }
+  if (
+    isContextualCareerRelationship(semantic.relationship.houseA, semantic.relationship.houseB)
+  ) {
+    return 'NEUTRAL';
+  }
+  const effect = semantic.effect;
   switch (effect) {
     case 'SUPPORT':
       return 'SUPPORT';
@@ -211,7 +225,7 @@ function createStructuralEvidence(
   semantic: CareerHouseRelationshipSemantic
 ): CareerStructuralEvidence {
   const direction =
-    resolveDirection(semantic.effect);
+    resolveDirection(semantic);
 
   const role =
     resolveRole(semantic.relevance);
@@ -244,6 +258,14 @@ function createStructuralEvidence(
   });
 }
 
+/** Both sixth-house facets share a structural fact until independent evidence is defined. */
+export function careerStructuralCorrelationKey(item: CareerStructuralEvidence): string {
+  const facet = item.semantic.facet;
+  return facet === 'EMPLOYMENT_SERVICE' || facet === 'ADVERSITY_DISPUTE'
+    ? item.id.slice(0, item.id.lastIndexOf(':')) + ':SIXTH_HOUSE'
+    : item.id;
+}
+
 interface StructuralTotals {
   readonly primarySupport: number;
   readonly primaryChallenge: number;
@@ -271,7 +293,11 @@ function aggregateEvidence(
 
   let mixedWeight = 0;
 
+  const counted = new Set<string>();
   for (const item of evidence) {
+    const key = careerStructuralCorrelationKey(item);
+    if (counted.has(key)) continue;
+    counted.add(key);
     if (item.direction === 'MIXED') {
       // For MIXED direction, split the weight evenly between support and challenge
       // based on the role to preserve the structural contribution
@@ -460,10 +486,14 @@ function resolveStructuralStrength(
 function detectStructuralConflicts(
   evidence: readonly CareerStructuralEvidence[]
 ): readonly CareerStructuralConflict[] {
-  const primary =
-    evidence.filter(
-      (item) => item.role === 'PRIMARY'
-    );
+  const seen = new Set<string>();
+  const primary = evidence.filter(item => {
+    if (item.role !== 'PRIMARY') return false;
+    const key = careerStructuralCorrelationKey(item);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 
   const support =
     primary

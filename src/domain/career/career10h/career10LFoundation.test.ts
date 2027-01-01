@@ -580,7 +580,7 @@ describe('career10L Relationship Foundation', () => {
       expect(result.relationships).toHaveLength(1);
     });
 
-    it('should filter by six target houses only', () => {
+    it('should filter to canonical target houses only', () => {
       const context10H = makeCareer10HContext('LAGNA', Planet.SATURN, 10);
       const houseLordship = analyzeHouseLordship(Sign.ARIES);
       const graph = makeCareerAstroGraph([
@@ -588,14 +588,14 @@ describe('career10L Relationship Foundation', () => {
           edgeId: 'edge1',
           type: 'ASPECTS',
           sourceNodeId: 'PLANET:SATURN',
-          targetNodeId: 'PLANET:VENUS',
-          identityKey: 'SATURN_ASPECTS_VENUS'
+          targetNodeId: 'PLANET:MOON',
+          identityKey: 'SATURN_ASPECTS_MOON'
         }
       ]);
 
       const result = resolveCareer10LRelationships(context10H, houseLordship, graph);
 
-      // Venus is 2L, not in the six target houses (1,5,6,8,9,12)
+      // Moon is 4L, not in the canonical 10L target houses
       expect(result.relationships).toHaveLength(0);
     });
 
@@ -991,8 +991,8 @@ describe('career10L Foundation Resolver', () => {
 });
 
 describe('career10L Constants', () => {
-  it('should have correct six target houses', () => {
-    expect(CAREER_10L_RELATIONSHIP_HOUSES).toEqual([1, 5, 6, 8, 9, 12]);
+  it('should have the canonical target houses', () => {
+    expect(CAREER_10L_RELATIONSHIP_HOUSES).toEqual([1, 5, 6, 7, 8, 9, 11, 12]);
   });
 });
 

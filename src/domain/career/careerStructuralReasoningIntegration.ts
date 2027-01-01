@@ -2,7 +2,7 @@ import type { Horoscope, Planet, PlanetAnalysis, HouseAnalysis, HouseAnalysisRep
 import type { CareerHouseRelationshipContext, CareerHouseRelationship } from './careerHouseRelationship';
 import { detectCareerHouseRelationships } from './careerHouseRelationship';
 import { interpretCareerHouseRelationships } from './careerHouseRelationshipSemantics';
-import { resolveCareerStructuralReasoning, type CareerStructuralReasoning, type CareerStructuralEvidence, careerStructuralSemanticKey } from './careerStructuralReasoning';
+import { resolveCareerStructuralReasoning, type CareerStructuralReasoning, type CareerStructuralEvidence, careerStructuralSemanticKey, careerStructuralCorrelationKey } from './careerStructuralReasoning';
 export type { CareerStructuralReasoning } from './careerStructuralReasoning';
 import { CAREER_HOUSE_PORTFOLIO } from './careerTypes';
 import { createDomainEvidence, type DomainEvidence } from '../interpretation/DomainEvidence';
@@ -94,10 +94,11 @@ function deriveRuleIdFromStructuralEvidence(
   evidence: CareerStructuralEvidence
 ): string {
   // Derive deterministic ruleId from the relationship and semantic identity
-  if (evidence.id.startsWith('CAREER_STRUCTURAL:')) {
-    return `CAREER_STRUCTURAL_${evidence.id.slice('CAREER_STRUCTURAL:'.length).replace(/:/g, '_')}`;
+  const identity = careerStructuralCorrelationKey(evidence);
+  if (identity.startsWith('CAREER_STRUCTURAL:')) {
+    return `CAREER_STRUCTURAL_${identity.slice('CAREER_STRUCTURAL:'.length).replace(/:/g, '_')}`;
   }
-  return `CAREER_STRUCTURAL_${evidence.id}`;
+  return `CAREER_STRUCTURAL_${identity}`;
 }
 
 function mapStructuralDirectionToPolarity(
@@ -201,7 +202,8 @@ export function buildCareerStructuralReasoning(
   const allCareerHouses = [
     ...portfolio.primary,
     ...portfolio.supporting,
-    ...portfolio.challenging
+    ...portfolio.challenging,
+    ...(portfolio.secondary ?? [])
   ];
 
   // Detect all house relationships among career houses
@@ -264,7 +266,7 @@ export function toDomainEvidence(
 
       // Use the canonical semantic ruleId (same as non-MIXED branch would produce)
       const semanticKey = careerStructuralSemanticKey(evidence.semantic);
-      const canonicalRuleId = `CAREER_STRUCTURAL_${semanticKey.replace(/:/g, '_')}`;
+      const canonicalRuleId = deriveRuleIdFromStructuralEvidence(evidence);
 
       // Both occurrences share the same house to ensure identityKey collapse
       const house = evidence.relationship.houseA;

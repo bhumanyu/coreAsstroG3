@@ -35,6 +35,8 @@ const MOTION_VALUES = new Set(['DIRECT', 'RETROGRADE', 'STATIONARY', 'UNKNOWN'])
 const RELATIONSHIP_EFFECTS = new Set(['SUPPORT', 'CHALLENGE', 'MIXED', 'NEUTRAL']);
 const RELATIONSHIP_RELEVANCE = new Set(['PRIMARY', 'SUPPORTING', 'CHALLENGING', 'MIXED', 'NEUTRAL']);
 const RELATIONSHIP_STRENGTH = new Set(['STRONG', 'MODERATE', 'WEAK']);
+const QUALIFICATION_STATUS = new Set(['QUALIFIED', 'PARTIALLY_QUALIFIED', 'UNQUALIFIED']);
+const RELATIONSHIP_FACET = new Set(['EMPLOYMENT_SERVICE', 'ADVERSITY_DISPUTE', 'CAREER', 'CONTEXT']);
 const CAREER_RELEVANCE = new Set(['PRIMARY', 'SUPPORTING', 'CHALLENGING', 'MIXED', 'NEUTRAL']);
 const RELATIONSHIP_ROLES = new Set([
   'PRIMARY_LORD', 'SUPPORTING_LORD', 'CHALLENGING_LORD', 'NEUTRAL_LORD', 'SHARED_LORD'
@@ -119,6 +121,9 @@ function isC4Semantic(value: unknown, relationship: CareerHouseRelationship): va
     typeof value.effect === 'string' && RELATIONSHIP_EFFECTS.has(value.effect) &&
     typeof value.strength === 'string' && RELATIONSHIP_STRENGTH.has(value.strength) &&
     typeof value.conditional === 'boolean' &&
+    (typeof value.qualificationStatus === 'string' && QUALIFICATION_STATUS.has(value.qualificationStatus)) &&
+    (value.facet === undefined ||
+      typeof value.facet === 'string' && RELATIONSHIP_FACET.has(value.facet)) &&
     typeof value.statement === 'string';
 }
 
@@ -158,6 +163,10 @@ function isRelationship(value: unknown): value is CareerLordRelationshipSemantic
     typeof value.effect === 'string' && RELATIONSHIP_EFFECTS.has(value.effect) &&
     typeof value.strength === 'string' && RELATIONSHIP_STRENGTH.has(value.strength) &&
     typeof value.conditional === 'boolean' &&
+    (value.qualificationStatus === undefined ||
+      typeof value.qualificationStatus === 'string' && QUALIFICATION_STATUS.has(value.qualificationStatus)) &&
+    (value.facet === undefined ||
+      typeof value.facet === 'string' && RELATIONSHIP_FACET.has(value.facet)) &&
     typeof value.statement === 'string';
 }
 
@@ -711,7 +720,9 @@ function relationshipSourceStatus(
   const sameSemantics = source.semantic.relevance === relationship.relevance &&
     source.semantic.effect === relationship.effect &&
     source.semantic.strength === relationship.strength &&
-    source.semantic.conditional === relationship.conditional;
+    source.semantic.conditional === relationship.conditional &&
+    source.semantic.qualificationStatus === relationship.qualificationStatus &&
+    source.semantic.facet === relationship.facet;
   return sameRelationship && sameSemantics ? 'VALID' : 'CONFLICTING';
 }
 

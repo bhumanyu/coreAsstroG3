@@ -7,7 +7,7 @@ import type { CareerAstroGraph, CareerGraphEdgeType } from '../careerGraph/caree
 /**
  * P2-07G Career 10L Relationship Foundation
  *
- * This module resolves relationships between the 10L and six target house lords (1, 5, 6, 8, 9, 12).
+ * This module resolves relationships between the 10L and target house lords.
  * It filters the canonical CareerAstroGraph for planet-to-planet edges between the 10L and target lords.
  *
  * KEY CONSTRAINTS:
@@ -24,10 +24,10 @@ import type { CareerAstroGraph, CareerGraphEdgeType } from '../careerGraph/caree
  */
 
 /**
- * The six target houses for 10L relationship analysis.
+ * The target houses for 10L relationship analysis.
  * These are the key houses traditionally considered for career/livelihood assessment.
  */
-export const CAREER_10L_RELATIONSHIP_HOUSES = [1, 5, 6, 8, 9, 12] as const;
+export const CAREER_10L_RELATIONSHIP_HOUSES = [1, 5, 6, 7, 8, 9, 11, 12] as const;
 
 /**
  * Resolves 10L relationships from CareerAstroGraph and HouseLordshipReport.
