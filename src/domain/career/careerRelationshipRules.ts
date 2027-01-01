@@ -66,8 +66,7 @@ export function resolveRelationshipRelevance(
   const relevanceB = classifyCareerHouse(houseB);
 
   if (
-    (houseA === 7 && houseB === 1) ||
-    (houseA === 1 && houseB === 7)
+    isContextualCareerRelationship(houseA, houseB)
   ) {
     return 'NEUTRAL';
   }
@@ -117,8 +116,7 @@ export function resolveRelationshipEffect(
   const relevanceB = classifyCareerHouse(houseB);
 
   if (
-    (houseA === 7 && houseB === 1) ||
-    (houseA === 1 && houseB === 7)
+    isContextualCareerRelationship(houseA, houseB)
   ) {
     return 'NEUTRAL';
   }
@@ -161,10 +159,16 @@ export function resolveRelationshipEffect(
   return 'NEUTRAL';
 }
 
+export function isContextualCareerRelationship(houseA: number, houseB: number): boolean {
+  return classifyCareerHouse(houseA) === 'SECONDARY' &&
+    classifyCareerHouse(houseB) === 'SECONDARY';
+}
+
 export function resolveConditionalCareerRelationship(
   houseA: number,
   houseB: number
 ): boolean {
+  if (isContextualCareerRelationship(houseA, houseB)) return false;
   return [houseA, houseB].some(house =>
     house === 6 ||
     house === 7 ||
@@ -175,80 +179,59 @@ export function resolveConditionalCareerRelationship(
   );
 }
 
+type LordDirection = CareerLordQualification['direction'];
+
+export function combineCareerLordDirections(a: LordDirection, b: LordDirection): LordDirection {
+  if (a === 'NEUTRAL') return b;
+  if (b === 'NEUTRAL') return a;
+  if (a === 'MIXED' || b === 'MIXED' || a !== b) return 'MIXED';
+  return a;
+}
+
+function knownLordDirection(lord: CareerLordQualification | undefined): LordDirection {
+  if (!lord || lord.qualificationStatus === 'UNQUALIFIED') return 'NEUTRAL';
+  if (lord.qualificationStatus === 'QUALIFIED') return lord.direction;
+  const support = lord.supportingFactors.length > 0;
+  const challenge = lord.challengingFactors.length > 0;
+  return support && challenge ? 'MIXED' : support ? 'SUPPORT' : challenge ? 'CHALLENGE' : 'NEUTRAL';
+}
+
 export function resolveQualifiedRelationshipEffect(
   relationship: import('./careerHouseRelationship').CareerHouseRelationship,
   lordAQualification: CareerLordQualification | undefined,
   lordBQualification: CareerLordQualification | undefined
 ): {
+  readonly baseEffect: CareerRelationshipEffect;
   readonly effect: CareerRelationshipEffect;
   readonly qualificationStatus: CareerRelationshipQualificationStatus;
+  readonly facet?: 'CONTEXT';
 } {
-  const conditional = resolveConditionalCareerRelationship(
-    relationship.houseA,
-    relationship.houseB
-  );
-
-  if (!conditional) {
-    return Object.freeze({
-      effect: resolveRelationshipEffect(
-        relationship.houseA,
-        relationship.houseB
-      ),
-      qualificationStatus: 'QUALIFIED'
-    });
+  const { houseA, houseB } = relationship;
+  const baseEffect = resolveRelationshipEffect(houseA, houseB);
+  if (isContextualCareerRelationship(houseA, houseB)) {
+    return Object.freeze({ baseEffect, effect: 'NEUTRAL', qualificationStatus: 'QUALIFIED', facet: 'CONTEXT' });
+  }
+  if (!resolveConditionalCareerRelationship(houseA, houseB)) {
+    return Object.freeze({ baseEffect, effect: baseEffect, qualificationStatus: 'QUALIFIED' });
   }
 
   const statusA = lordAQualification?.qualificationStatus ?? 'UNQUALIFIED';
   const statusB = lordBQualification?.qualificationStatus ?? 'UNQUALIFIED';
-
-  if (statusA === 'UNQUALIFIED' || statusB === 'UNQUALIFIED') {
-    return Object.freeze({
-      effect: 'NEUTRAL',
-      qualificationStatus: 'UNQUALIFIED'
-    });
-  }
-
-  if (statusA === 'PARTIALLY_QUALIFIED' || statusB === 'PARTIALLY_QUALIFIED') {
-    return Object.freeze({
-      effect: 'NEUTRAL',
-      qualificationStatus: 'PARTIALLY_QUALIFIED'
-    });
-  }
-
-  const directionA = lordAQualification?.direction ?? 'NEUTRAL';
-  const directionB = lordBQualification?.direction ?? 'NEUTRAL';
-
-  if (
-    (directionA === 'SUPPORT' && directionB === 'CHALLENGE') ||
-    (directionA === 'CHALLENGE' && directionB === 'SUPPORT')
-  ) {
-    return Object.freeze({ effect: 'MIXED', qualificationStatus: 'QUALIFIED' });
-  }
-
-  if (directionA === 'CHALLENGE' || directionB === 'CHALLENGE') {
-    return Object.freeze({ effect: 'CHALLENGE', qualificationStatus: 'QUALIFIED' });
-  }
-
-  if (directionA === 'SUPPORT' || directionB === 'SUPPORT') {
-    const houseEffect = resolveRelationshipEffect(
-      relationship.houseA,
-      relationship.houseB
-    );
-    return Object.freeze({
-      effect: houseEffect === 'CHALLENGE' ? 'MIXED' : houseEffect,
-      qualificationStatus: 'QUALIFIED'
-    });
-  }
-
-  return Object.freeze({
-    effect: resolveRelationshipEffect(
-      relationship.houseA,
-      relationship.houseB
-    ) === 'SUPPORT'
-      ? 'NEUTRAL'
-      : 'NEUTRAL',
-    qualificationStatus: 'QUALIFIED'
-  });
+  const qualificationStatus = statusA === 'UNQUALIFIED' || statusB === 'UNQUALIFIED'
+    ? 'UNQUALIFIED'
+    : statusA === 'PARTIALLY_QUALIFIED' || statusB === 'PARTIALLY_QUALIFIED'
+      ? 'PARTIALLY_QUALIFIED' : 'QUALIFIED';
+  const combined = combineCareerLordDirections(
+    knownLordDirection(lordAQualification), knownLordDirection(lordBQualification)
+  );
+  // Without any assessed lord direction, incomplete evidence cannot imply a direction.
+  // Otherwise preserve the provisional effect, but C4 must not score it until qualified.
+  const effect = combined === 'NEUTRAL' && qualificationStatus !== 'QUALIFIED'
+    ? 'NEUTRAL'
+    : baseEffect === 'SUPPORT' && (combined === 'CHALLENGE' || combined === 'MIXED') ||
+      baseEffect === 'CHALLENGE' && (combined === 'SUPPORT' || combined === 'MIXED')
+      ? 'MIXED' : baseEffect;
+  return Object.freeze({ baseEffect, effect, qualificationStatus });
 }
 
 /**

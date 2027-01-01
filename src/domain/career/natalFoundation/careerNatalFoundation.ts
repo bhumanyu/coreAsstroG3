@@ -121,8 +121,7 @@ function isC4Semantic(value: unknown, relationship: CareerHouseRelationship): va
     typeof value.effect === 'string' && RELATIONSHIP_EFFECTS.has(value.effect) &&
     typeof value.strength === 'string' && RELATIONSHIP_STRENGTH.has(value.strength) &&
     typeof value.conditional === 'boolean' &&
-    (value.qualificationStatus === undefined ||
-      typeof value.qualificationStatus === 'string' && QUALIFICATION_STATUS.has(value.qualificationStatus)) &&
+    (typeof value.qualificationStatus === 'string' && QUALIFICATION_STATUS.has(value.qualificationStatus)) &&
     (value.facet === undefined ||
       typeof value.facet === 'string' && RELATIONSHIP_FACET.has(value.facet)) &&
     typeof value.statement === 'string';

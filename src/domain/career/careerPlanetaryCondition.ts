@@ -191,7 +191,7 @@ export type CareerLordQualificationStatus =
 export interface CareerLordQualification {
   readonly planet: Planet;
   readonly qualificationStatus: CareerLordQualificationStatus;
-  readonly direction: 'SUPPORT' | 'CHALLENGE' | 'NEUTRAL';
+  readonly direction: 'SUPPORT' | 'CHALLENGE' | 'MIXED' | 'NEUTRAL';
   readonly condition: CareerPlanetaryCondition;
   readonly dignity: CareerPlanetaryDignity;
   readonly affliction: CareerPlanetaryAffliction;
@@ -233,7 +233,7 @@ export function resolveCareerLordQualification(
 
   const direction =
     result.negativeFactors.length > 0 && result.positiveFactors.length > 0
-      ? 'NEUTRAL'
+      ? 'MIXED'
       : result.negativeFactors.length > 0
         ? 'CHALLENGE'
         : result.positiveFactors.length > 0

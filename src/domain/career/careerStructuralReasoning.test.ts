@@ -550,11 +550,11 @@ describe('CareerStructuralReasoning', () => {
         })
       ]);
 
-    expect(result.evidence)
-      .toHaveLength(2);
-
-    expect(result.direction)
-      .toBe('UNAVAILABLE');
+    expect(result.evidence.map(e => e.semantic.facet).sort()).toEqual(['ADVERSITY_DISPUTE', 'EMPLOYMENT_SERVICE']);
+    expect(result.evidence.every(e => e.semantic.qualificationStatus === 'UNQUALIFIED')).toBe(true);
+    expect(result.primarySupport).toBe(0);
+    expect(result.primaryChallenge).toBe(0);
+    expect(result.conflicts).toEqual([]);
   });
 
   it('generates deterministic evidence IDs', () => {

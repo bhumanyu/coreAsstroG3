@@ -8,7 +8,8 @@ import {
   resolveRelationshipEffect,
   resolveRelationshipStrength,
   resolveConditionalCareerRelationship,
-  resolveQualifiedRelationshipEffect
+  resolveQualifiedRelationshipEffect,
+  isContextualCareerRelationship
 } from './careerRelationshipRules';
 import type {
   CareerLordQualification,
@@ -50,6 +51,7 @@ export interface CareerHouseRelationshipSemantic {
   readonly relationshipType: CareerHouseRelationshipType;
   readonly relevance: CareerHouseRelationshipRelevance;
   readonly effect: CareerHouseRelationshipEffect;
+  readonly baseEffect?: CareerHouseRelationshipEffect;
   /**
    * Structural semantic strength of the relationship itself.
    *
@@ -58,7 +60,7 @@ export interface CareerHouseRelationshipSemantic {
    */
   readonly strength: CareerHouseRelationshipSemanticStrength;
   readonly conditional: boolean;
-  readonly qualificationStatus?: CareerHouseRelationshipQualificationStatus;
+  readonly qualificationStatus: CareerHouseRelationshipQualificationStatus;
   readonly facet?: CareerHouseRelationshipFacet;
   readonly lordAQualification?: CareerLordQualification;
   readonly lordBQualification?: CareerLordQualification;
@@ -69,12 +71,6 @@ function resolveRelevance(
   houseA: number,
   houseB: number
 ): CareerHouseRelationshipRelevance {
-  if (
-    (houseA === 7 && houseB === 1) ||
-    (houseA === 1 && houseB === 7)
-  ) {
-    return 'NEUTRAL';
-  }
   return resolveRelationshipRelevance(houseA, houseB) as CareerHouseRelationshipRelevance;
 }
 
@@ -82,12 +78,6 @@ function resolveEffect(
   houseA: number,
   houseB: number
 ): CareerHouseRelationshipEffect {
-  if (
-    (houseA === 7 && houseB === 1) ||
-    (houseA === 1 && houseB === 7)
-  ) {
-    return 'NEUTRAL';
-  }
   return resolveRelationshipEffect(houseA, houseB) as CareerHouseRelationshipEffect;
 }
 
@@ -113,8 +103,7 @@ export function resolveCareerRelationshipFacet(
     return 'EMPLOYMENT_SERVICE';
   }
   if (
-    (relationship.houseA === 7 && relationship.houseB === 1) ||
-    (relationship.houseA === 1 && relationship.houseB === 7)
+    isContextualCareerRelationship(relationship.houseA, relationship.houseB)
   ) {
     return 'CONTEXT';
   }
@@ -170,6 +159,7 @@ export function interpretCareerHouseRelationship(
     relationshipType: relationship.type,
     relevance,
     effect,
+    baseEffect: effect,
     strength,
     conditional,
     qualificationStatus,
@@ -186,38 +176,17 @@ export function interpretCareerHouseRelationshipFacets(
     return Object.freeze([employment]);
   }
 
-  const adversityEffect: CareerHouseRelationshipEffect =
-    employment.effect === 'SUPPORT'
-      ? 'NEUTRAL'
-      : employment.effect === 'CHALLENGE' || employment.effect === 'MIXED'
-        ? employment.effect
-        : 'NEUTRAL';
-  const employmentEffect: CareerHouseRelationshipEffect =
-    employment.effect === 'SUPPORT' || employment.effect === 'MIXED'
-      ? 'SUPPORT'
-      : 'NEUTRAL';
-
+  // These are correlated views of one relationship, not independent evidence.
+  // Until facet-specific evidence rules exist, each retains the same base meaning.
   const employmentSemantic = Object.freeze({
     ...employment,
     facet: 'EMPLOYMENT_SERVICE' as const,
-    effect: employmentEffect,
-    statement:
-      `Employment/service facet. ${createSemanticStatement(
-        relationship,
-        employment.relevance,
-        employmentEffect
-      )}`
+    statement: `Employment/service facet. ${employment.statement}`
   });
   const adversitySemantic = Object.freeze({
     ...employment,
     facet: 'ADVERSITY_DISPUTE' as const,
-    effect: adversityEffect,
-    statement:
-      `Adversity/dispute facet. ${createSemanticStatement(
-        relationship,
-        employment.relevance,
-        adversityEffect
-      )}`
+    statement: `Adversity/dispute facet. ${employment.statement}`
   });
 
   return Object.freeze([employmentSemantic, adversitySemantic]);
@@ -254,20 +223,13 @@ export function requalifyCareerHouseRelationshipSemantics(
       lordA,
       lordB
     );
-    let effect = resolved.effect;
-    if (semantic.facet === 'EMPLOYMENT_SERVICE') {
-      effect = resolved.effect === 'SUPPORT' || resolved.effect === 'MIXED'
-        ? 'SUPPORT'
-        : 'NEUTRAL';
-    } else if (semantic.facet === 'ADVERSITY_DISPUTE') {
-      effect = resolved.effect === 'CHALLENGE' || resolved.effect === 'MIXED'
-        ? 'CHALLENGE'
-        : 'NEUTRAL';
-    }
+    const effect = resolved.effect;
 
     return Object.freeze({
       ...semantic,
       effect,
+      baseEffect: resolved.baseEffect,
+      facet: resolved.facet ?? semantic.facet,
       qualificationStatus: resolved.qualificationStatus,
       conditional: semantic.conditional,
       ...(lordA ? { lordAQualification: lordA } : {}),

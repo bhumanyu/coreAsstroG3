@@ -23,7 +23,7 @@ import type {
   CareerHouseRelationshipFacet,
   CareerHouseRelationshipSemantic
 } from './careerHouseRelationshipSemantics';
-import { resolveConditional } from './careerHouseRelationshipSemantics';
+import { resolveConditional, resolveCareerRelationshipFacet } from './careerHouseRelationshipSemantics';
 import type { CareerLordQualification } from './careerPlanetaryCondition';
 
 export type CareerLordRole =
@@ -83,7 +83,8 @@ export interface CareerLordRelationshipSemantic {
  * placements) tuple within one chart's C4 output.
  */
 function relationshipOccurrenceId(
-  relationship: CareerHouseRelationship
+  relationship: CareerHouseRelationship,
+  facet: CareerHouseRelationshipFacet
 ): string {
   const participants = [
     [
@@ -98,7 +99,7 @@ function relationshipOccurrenceId(
     ]
   ].sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
 
-  return `C7:RELATIONSHIP:${JSON.stringify([relationship.type, participants])}`;
+  return `C7:RELATIONSHIP:${JSON.stringify([relationship.type, participants, facet])}`;
 }
 
 
@@ -260,14 +261,13 @@ export function interpretCareerLordRelationship(
   const qualificationStatus =
     c4Semantic?.qualificationStatus ??
     (conditional ? 'UNQUALIFIED' : 'QUALIFIED');
-  const facet =
-    c4Semantic?.facet ??
-    (relationship.houseA === 6 || relationship.houseB === 6
-      ? 'EMPLOYMENT_SERVICE'
-      : 'CAREER');
+  const facet = c4Semantic?.facet ?? resolveCareerRelationshipFacet(relationship);
+  const resolvedEffect = c4Semantic?.effect ?? effect;
+  const resolvedRelevance = c4Semantic?.relevance ?? relevance;
+  const resolvedStrength = c4Semantic?.strength ?? strength;
 
   return Object.freeze({
-    occurrenceId: relationshipOccurrenceId(relationship),
+    occurrenceId: relationshipOccurrenceId(relationship, facet),
     ...(hasRecordedSourceOccurrenceId(sourceOccurrenceId) ? { sourceOccurrenceId } : {}),
     relationship,
     relationshipType: relationship.type,
@@ -275,9 +275,9 @@ export function interpretCareerLordRelationship(
     lordB: relationship.lordB,
     lordARole,
     lordBRole,
-    relevance,
-    effect: c4Semantic?.effect ?? effect,
-    strength,
+    relevance: resolvedRelevance,
+    effect: resolvedEffect,
+    strength: resolvedStrength,
     conditional,
     qualificationStatus,
     facet,
@@ -289,8 +289,8 @@ export function interpretCareerLordRelationship(
       : {}),
     statement: createStatement(
       relationship,
-      relevance,
-      effect,
+      resolvedRelevance,
+      resolvedEffect,
       lordARole,
       lordBRole
     )
