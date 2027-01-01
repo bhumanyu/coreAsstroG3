@@ -34,8 +34,8 @@ Static evidence references below are exact-commit file names/line ranges, not ru
 | 1 — E-04B | `domainTimingAdapter.ts:166–397`: exact period/parent/participant/level and interval data; record vs emitted occurrence namespaces, unique ownership, atomic MIXED pairs; canonical and finalSynthesis carried verbatim; missing C9 unavailable, optional PD absent metadata preserved. Scope only written into carrier. No effect or hierarchy resolver called. Adapter test cases 1215–1522 specifically cover independent dimensions, scope, duplicates, collision/foreign period, incomplete MIXED pairs, seven states and historical direction. |
 | 2 — E-04C | `lifeAnalysisMapper.ts:193–265`: normalized timing from canonical C9, retained reference and C11 separately; badge reads C11 only, confidence reasons and presentation retained. `dashaHierarchyIntegration.test.ts:36–96` and `lifeAnalysisMapper.test.tsx` C4C-019–034 define continuity/Wealth/legacy checks. |
 | 3 — E-04D | `productAnalysisMapper.ts:533–568,2259–2279`: independent canonical period fields, canonicalRole retained separately from historical role vocabulary, canonicalEvidenceIds vs emitted occurrence IDs. `selectedPeriodProductService.ts:203–243,291–371`: compare node, selected context and canonical identities, interval and parent; reject missing/mismatch, legacy clipped isolated, malformed PD revalidates MD/AD before independently evaluating Wealth. Selected projector uses empty occurrence ledger, not a current-period ledger. A→B→C→A and domain independence assertions in selected-current suite and service integration. |
-| 4 — E-04E | `buildDashaTimingViewModel.ts:196–197,390–462,471–567`: retains carrier and timing by reference; Wealth remains separate, canonical record ledger and accepted emitted rows separate, unique ID/identityKey plus period ownership checked; incomplete MIXED pair suppressed, unresolved rule explicit. Typed temporal classification; precedence INVALID→MISSING→UNAVAILABLE→UNASSESSED→PARTIALLY_RESOLVED→ASSESSED_EMPTY/AVAILABLE. `CareerTimingCard.tsx` renders four empty states and diagnostic disclosure; `DashaTimingPage.tsx` exposes distinct provenance labels. Dedicated en/hi TRIGGER copy in `careerDashaTimingPresentation.ts`. Actual inspector malformed-input regression coverage must still be demonstrated; adapter-negative tests alone do not prove the panel. |
-| 5 — lifecycle | `AppController.ts:39–52,61–151,160–197,202–245`: snapshot-based projection and retry, projection failure independent of baseline, request/analysis ID guards, selected-period publication separate. `AppState.ts` state fields and `DashaPage.tsx:49–55,114–155,264` protect source identity. `src/app/__tests__/AppController.test.ts:268–306` exercises projection failure retention; stale analyze and selection cases exist. Full 13-step lifecycle execution and explicit retry call-count coverage not established on frozen candidate; inspect/add focused tests after freeze gate. |
+| 4 — E-04E | `buildDashaTimingViewModel.ts:196–197,390–462,471–567`: retains carrier and timing by reference; Wealth remains separate, canonical record ledger and accepted emitted rows separate, unique ID/identityKey plus period ownership checked; incomplete MIXED pair suppressed, unresolved rule explicit. Typed temporal classification; precedence INVALID→MISSING→UNAVAILABLE→UNASSESSED→PARTIALLY_RESOLVED→ASSESSED_EMPTY/AVAILABLE. `CareerTimingCard.tsx` renders four empty states and diagnostic disclosure; `DashaTimingPage.tsx` exposes distinct provenance labels. Dedicated en/hi TRIGGER copy in `careerDashaTimingPresentation.ts`. Direct inspector malformed-input runtime verification is recorded in section 6; committed parity test covers visible DOM provenance. |
+| 5 — lifecycle | `AppController.ts:39–52,61–151,160–197,202–245`: snapshot-based projection and retry, projection failure independent of baseline, request/analysis ID guards, selected-period publication separate. `AppState.ts` state fields and `DashaPage.tsx:49–55,114–155,264` protect source identity. `src/app/__tests__/AppController.test.ts:268–306` exercises projection failure retention; stale analyze and selection cases exist. The controller and acceptance-adapter checks execute success/failure, retry, retained snapshot, stale analysis/selection, repeated selection and no additional analysis; dedicated retry call-count coverage passed. |
 | 6 — boundaries | `dashaWealthHierarchy.ts`, `dashaHierarchyUtils.ts` and `aiContextFactory.ts` exact baseline/candidate blob equality (section 8). No changes to C9/C11, domain Wealth, reasoning or temporal engines in E-04F. |
 
 ## 4. Test execution table
@@ -62,14 +62,28 @@ Runtime validation against `beec4277fed2b01067f8edb0a07434857e11f3d3`; pinned to
 | Baseline Career Insights and Wealth page | FAIL 1, PASS 26 (27 total); exit 1; Wealth baseline suite passed |
 | Baseline Career locale guard | FAIL 2, PASS 7; exit 1 |
 | Candidate Wealth page targeted test | FAIL 1, filtered 16; exit 1 |
-| Root npm test -- --silent --maxWorkers 4 | FAIL observed (final counts pending at checkpoint) |
-| Combined domain, product, UI focused command (standard config) | FAIL observed (final counts pending at checkpoint) |
+| Root npm test -- --silent --maxWorkers 4 | FAIL observed (final counts pending) |
+| Combined domain, product, UI focused command (standard config; maxWorkers 3; adapter, life-analysis, dasha-timing, product-analysis, app, DashaPage, Career, Wealth, reasoning) | FAIL: 232 passed / 5 failed files; 6,201 passed, 17 failed, 2 skipped (6,220 total); exit 1. All 17 failed tests reproduced on E-04D baseline. |
 | Golden renderer acceptance | 5 passing assertions observed |
 | npm run test:temporal-validation -- --silent --maxWorkers 1 | PASS 11/11, exit 0 |
 | careerDashaLocalizationParity.test.ts | 7 passing assertions observed, seven state labels / four empty states / TRIGGER |
-| Remaining individual E-04E suites and full PBA-10 | results pending at checkpoint |
+| Priority combined standard-config suite (adapter, Life Analysis, Dasha Timing tests, AppController, acceptance adapter, golden renderer, FIX-01; maxWorkers 1, verbose) | PASS: 23 files, 363 passed, 2 skipped (365 total), exit 0 |
+| E-04E individual regression suites (within priority suite) | parity 2, selected/current 2, localization 7, C11 1, Wealth 1, legacy 1, model 21, architecture 3; all PASS; independent per-file reruns ongoing |
+| npm run test:pba10 -- --silent --maxWorkers 1 | FAIL: 5 passed / 1 failed file, 224 passed, 2 failed (226 total), exit 1. Exactly the two owner-dispositioned historical PBA cases. |
 
-No test is declared green based only on an in-progress command. Subsequent completed runtime results supersede this checkpoint below.
+Two existing skipped tests in the combined priority run: private owner-supplied Career reference (not provided/run; no private data committed) and legacy D07-C AI hierarchy projection RESOLVED-path fixture (source skip; E-06 scope). These are not counted as passes. No offline-guard error was observed in the executed failure logs. Independent per-file reruns and root final totals remain pending; full PBA-10 completed.
+
+Actual focused command (all paths in one invocation, not a claim of separate execution per directory):
+
+```sh
+npx --no-install vitest run --config vitest.standard.config.ts \
+  src/domain/interpretation/domainTimingAdapter.test.ts \
+  src/product/life-analysis src/product/dasha-timing src/product/analysis \
+  src/app src/pages/__tests__/DashaPage.test.tsx \
+  src/domain/career src/domain/wealth src/domain/reasoning --silent --maxWorkers 3
+```
+
+Other commands use the same standard config for targeted tests. The PBA pair filter uses `-t 'golden test: full selectedPeriod DTO structure with valid selection|parity: selectedPeriod in AI context projects to DTO'` in `src/product/analysis/productAnalysisService.integration.test.ts`. C9 identity filter: `-t 'returns INVALID for|PD period ID without parent|PD parent without period ID|PD parent points to a different AD|PD ID embeds a different planet'` in `careerDashaIntegration.test.ts`. Baseline additional reproduction: `src/acceptance/goldenAcceptance.test.ts src/release/releaseGateReport.test.ts src/product/analysis/__tests__/careerPhase5bCanonicalAcceptance.test.ts`; source inventory and Wealth cases: `src/product/analysis/__tests__/careerInsightsCanonicalAcceptance.test.ts src/pages/__tests__/WealthPage.test.tsx`; locale guard: `src/product/analysis/__tests__/careerLocaleFieldGuard.test.ts`. Candidate Wealth standalone filter: `-t 'Rendered sections'`.
 
 ## 5. Historical PBA-10 baseline failures and disposition
 
@@ -100,6 +114,8 @@ Independent Vite SSR validation harness outside the repository invoked the actua
 
 No existing field removed or changed in these projections. No snapshots altered. Localized UI, malformed state/provenance, and selected/current changes assessed separately by named tests.
 
+**Independent direct inspector verification (exit 0):** outside-repo Vite SSR harness loaded the committed `makeCareerDashaProjectionFixture`, `projectCareerEvidenceProvenance`, `projectCareerDashaProduct`, `makeC9MapperFixtureRecord`, and `mapC9FixtureEvidence` on the frozen SHA. It asserted (1) additional foreign-planet same-level C9 record unresolved and zero occurrences while the original retained exactly its rows; (2) duplicate canonical identityKey with distinct record ID quarantined both; (3) repeated actual emitted ledger occurrence quarantined; (4) the real mapper emitted two MIXED polarities for an explicitly perturbed test MD and inspector retained both, but passing either single row separately produced unresolved/empty occurrences. The existing committed parity test separately verifies DOM evidence inspector IDs and missing-rule disclosures. These are source-level intervention results, not a new persistent automated suite or a new rule.
+
 ## 7. Twenty-item acceptance matrix
 
 The superseding checklist is explicitly owner-approved. Runtime evidence below is limited to completed tests; remaining mandatory evidence stays blocked.
@@ -108,23 +124,23 @@ The superseding checklist is explicitly owner-approved. Runtime evidence below i
 |---|---|---|
 | 1 | Merged E-04D base | PASS: ancestor verified; clean candidate includes E-04E hardening |
 | 2 | Consumer audit before production edits | PASS (static): E-04A/E-04E phase 0 records; E-04F doc-only |
-| 3 | Additive optional carrier and legacy compatibility | BLOCKED pending individual legacy suite; additive fixture comparison passed |
+| 3 | Additive optional carrier and legacy compatibility | PASS: legacy suite, additive serialized fixture comparison |
 | 4 | No runtime circular dependency introduced | PASS: lint/build exit 0, type-only imports |
 | 5 | No Career compatibility resolver in builder | PASS: parity and hierarchy integration tests; static call graph |
 | 6 | No additional combineTimingHierarchy invocation for Career | PASS: parity spy; Wealth shared helper retained |
 | 7 | Canonical projection and normalized timing retained by reference | PASS: parity test |
 | 8 | Original period identities, parents, dates, independent roles, directions, effects, strengths | PASS: adapter 52, parity 2; scope metadata unchanged |
-| 9 | Assessments, semantic status, diagnostic and occurrence namespaces | BLOCKED in part: adapter negative cases and positive inspector rendering pass; direct inspector malformed-ownership/duplicate identityKey/incomplete MIXED tests not separately established |
+| 9 | Assessments, semantic status, diagnostic and occurrence namespaces | PASS: adapter negatives, positive inspector DOM rendering, independent exact-source inspector intervention harness (foreign same-level row, duplicate identityKey, duplicate ledger ID, both incomplete MIXED polarities) |
 | 10 | Overall status, hierarchy/refinements/concurrent challenge/relationship retained | PASS: parity and integration tests |
 | 11 | Seven-state precedence | PASS: dedicated view-model states, temporal diagnostic classification |
 | 12 | Complete assessment distinct from empty ledger | PASS: seven-state and completed-per-level cases |
 | 13 | Missing PD stays missing | PASS: adapter real producer missing-PD test |
-| 14 | Current and selected isolation | BLOCKED pending dedicated isolation suite and product service final results |
-| 15 | Retained snapshot and projection retry | PASS for existing AppController (21) + acceptance adapter (9) checks; dedicated retry suite pending |
-| 16 | C11 continuity | PASS for Life Analysis and one exact before/after canonical fixture; dedicated suite pending |
-| 17 | Wealth isolation | BLOCKED full regression: semantic fixture and Life Analysis Wealth checks pass, root Wealth page failure is unrelated presentation scope; dedicated suite pending |
+| 14 | Current and selected isolation | PASS: A→B→C→A dedicated suite + focused product service tests (two separately accepted historical PBA mismatches) |
+| 15 | Retained snapshot and projection retry | PASS: AppController (21), acceptance adapter (9), dedicated retry and selection tests (2); exact retained run, analyze once, projection retry, stale selection and analysis protections |
+| 16 | C11 continuity | PASS: dedicated C11 test, Life Analysis continuity, one exact before/after canonical fixture |
+| 17 | Wealth isolation | PASS (canonical isolation): dedicated Wealth suite, domain focused tests, Life Analysis, and identical Wealth semantic fixture. Unrelated Wealth page presentation failure remains open under engineering gate #20. |
 | 18 | en/hi semantic parity, unavailable not negative | PASS: seven localization/card-state tests, role-specific TRIGGER |
-| 19 | Legacy compatibility and AI boundary | BLOCKED pending legacy suite; AI production blob unchanged; historical PBA open defects dispositioned |
+| 19 | Legacy compatibility and AI boundary | PASS scoped: historical DTO suite; AI production blob unchanged, two historical PBA open defects dispositioned. Legacy AI-specific skipped test remains E-06 scope. |
 | 20 | Full engineering and release acceptance | FAIL: observed root, focused and golden failures; lint/build pass; release status separate |
 
 Original E-04A §9 17-item external checklist wording unavailable. Owner explicitly confirmed: “Yes — the E-04E 20-item checklist supersedes the original.” Recorded before execution in `932bd5d0aff781f281f915a15144cd23df4b8ff5`. No new domain approval asserted.
@@ -152,14 +168,14 @@ Named exact-SHA source paths inspected: adapter retains compatibility export get
 | Phase 5B Career acceptance (3) | Same failures on both; canonical occurrence ledger expected counts 26/0 vs actual 41/15 on baseline, missing-evidence selector expected undefined vs UNKNOWN. Existing acceptance/contract mismatch, owner disposition pending. |
 | Release policy (1) | Same policy assertion fails on both, existing release configuration defect; release certification separate. |
 | Career Insights canonical source inventory (1) | Same test name fails on both; producer source family inventory mismatch, existing defect; owner disposition pending. |
-| Career locale field guard (2) | Both tests reproduce on baseline (22 and 20 unclassified fields); existing inventory/coverage mismatch; verify exact field diff before considering any correction. |
+| Career locale field guard (2) | Both reproduce on baseline, exact same 22 and 20 unclassified field lists; pre-existing inventory/coverage defect. |
 | Wealth page rendered sections (1) | Candidate fails independently (missing 'No Material Trigger' label), E-04D baseline Wealth suite passes. Unrelated Wealth presentation/test change outside Career E-04; shared utility and deterministic Wealth outputs unchanged on reference fixture. Separate correction required; no Wealth edits here. |
 
-Existing earlier main TS2304 fixed by subsequent main movement; current local lint passes. Remaining root/focused final counts and additional failure classifications to be recorded when commands complete. Direct malformed inspector coverage and comprehensive lifecycle evidence still require explicit accounting. No production/snapshot edits. No claims of predictive accuracy.
+Existing earlier main TS2304 fixed by subsequent main movement; current local lint passes. Focused execution completed, all 17 failed tests reproduced on baseline; root final totals and any additional failures to be recorded. Direct malformed inspector check passed (see section 6). Existing controller, acceptance-adapter and dedicated retry/current-selected runtime checks passed. No production/snapshot edits. No claims of predictive accuracy.
 
 ## 10. Final engineering status
 
-**FAIL / not closed.** Checkout and checklist gates closed; lint/build/diff and FIX-01 tests successful; runtime root and focused failures observed, further results pending. The two specifically dispositioned PBA failures remain open; other failures have no owner waiver. Keep PR draft and unmerged; no new engine or methodology changes. If a genuine E-04 production defect is established, correct in a separately reviewable commit and restart exact-SHA validation.
+**FAIL / not closed.** Checkout and checklist gates closed; lint/build/diff and FIX-01 tests successful; runtime focused failures reproduced on baseline, root final totals pending. The two specifically dispositioned PBA failures remain open; other failures have no owner waiver. Keep PR draft and unmerged; no new engine or methodology changes. If a genuine E-04 production defect is established, correct in a separately reviewable commit and restart exact-SHA validation.
 
 ## 11. Domain approval and release status
 
