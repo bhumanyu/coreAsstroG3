@@ -14,7 +14,7 @@ export const DashaPeriodCard: React.FC<DashaPeriodCardProps> = ({
   period,
   isPrimary = false
 }) => {
-  const { t } = useTranslation('dasha');
+  const { t, i18n } = useTranslation('dasha');
   const { level, planet, start, end, placement, ownedHouses, functionalRoles, functionalNature, dignity, state, confidence } = period;
 
   const levelConfigs = {
@@ -117,8 +117,15 @@ export const DashaPeriodCard: React.FC<DashaPeriodCardProps> = ({
               <Shield className="w-3 h-3 text-purple-400" aria-hidden="true" />
               {t('timing.functionalNature')}
             </span>
-            <p className="font-medium text-purple-300 truncate" title={functionalRoles.map(formatEnum).join(', ')}>
-              {functionalRoles.map(formatEnum).join(', ')}
+            <p
+              className="font-medium text-purple-300 truncate"
+              title={functionalRoles
+                .map((role) => formatEnum(role, i18n.language))
+                .join(', ')}
+            >
+              {functionalRoles
+                .map((role) => formatEnum(role, i18n.language))
+                .join(', ')}
             </p>
           </div>
         )}

@@ -81,7 +81,7 @@ describe('EvidenceSourceType Contract & Mapping (P-031)', () => {
 
       const viewModel = mapEvidenceSource(evidence);
       expect(viewModel.type).toBe('HOUSE');
-      expect(viewModel.label).toBe('Natal House (D1)');
+      expect(viewModel.source).toBe('D1');
       expect(viewModel.calculationId).toBeUndefined();
     });
 
@@ -96,7 +96,7 @@ describe('EvidenceSourceType Contract & Mapping (P-031)', () => {
 
       const viewModel = mapEvidenceSource(evidence);
       expect(viewModel.type).toBe('PLANET');
-      expect(viewModel.label).toBe('Planetary Position (D1)');
+      expect(viewModel.source).toBe('D1');
     });
 
     it.each(ALL_SOURCE_TYPES)(
@@ -110,8 +110,7 @@ describe('EvidenceSourceType Contract & Mapping (P-031)', () => {
 
         const viewModel = mapEvidenceSource(evidence);
         expect(viewModel.type).toBe(sourceType);
-        expect(viewModel.label).toBeDefined();
-        expect(viewModel.label.length).toBeGreaterThan(0);
+        expect(viewModel.source).toBe('D1');
       }
     );
   });

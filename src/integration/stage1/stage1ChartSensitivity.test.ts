@@ -6,6 +6,7 @@ import {
   createTestHoroscope
 } from './stage1GoldenFixture';
 import type { LifeAnalysisProductState } from '../../product/life-analysis/lifeAnalysisTypes';
+import { resolveEvidenceSourceLabel } from '../../product/life-analysis/domainPresentationUtils';
 
 export interface ChartFactItem {
   id: string;
@@ -29,7 +30,11 @@ export function collectChartFacts(
     id: e.id,
     title: e.title,
     statement: e.statement,
-    sourceLabel: e.source.label,
+    sourceLabel: resolveEvidenceSourceLabel({
+      sourceType: e.source.type,
+      source: e.source.source,
+      timing: e.source.timing
+    }),
     chartFactValue: e.chartFact?.value
   }));
 }
