@@ -541,7 +541,10 @@ function mapNatalEvidence(
       // The weighted representative may already carry a polarity suffix and may
       // represent either correlated facet. Project from the canonical identity,
       // not from that arbitrary representative; retain all facet source IDs.
-      const projectionId = `CAREER_NATAL_MIXED:${identityKey}`;
+      // Semantic identity is shared, but different input occurrences must remain
+      // distinct until the canonical disagreement validator has inspected them.
+      // Encode the source occurrence rather than appending a second polarity suffix.
+      const projectionId = `CAREER_NATAL_MIXED:${JSON.stringify([identityKey, evidence.evidenceId])}`;
 
       // Adapt canonical ruleId to manifestation-compatible patterns
       const adaptedRuleIds = evidence.ruleId ? adaptCanonicalRuleIdToManifestationRules(evidence.ruleId) : [];
