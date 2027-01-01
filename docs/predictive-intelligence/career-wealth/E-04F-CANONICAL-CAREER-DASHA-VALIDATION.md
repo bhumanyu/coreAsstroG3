@@ -1,6 +1,6 @@
 # E-04F — Canonical Career Dasha validation and closeout
 
-**Status: BLOCKED — static source audit complete for named paths; exact-checkout engineering acceptance and owner checklist disposition pending.** This is a validation record, not a release certificate. No production, test, dependency or snapshot modifications.
+**Status: FAIL — exact checkout restored and owner checklist decision recorded; runtime engineering acceptance is not green.** This is a validation record, not a release certificate. No production, test, dependency or snapshot modifications.
 
 ## 1. Validation identity
 
@@ -8,21 +8,22 @@
 |---|---|
 | Repository | bhumanyu/coreAsstroG3 |
 | Requested validation branch | `feat/cw-01e-04f-canonical-career-dasha-validation` |
-| Frozen remote main/candidate | `f02b750a1fd0dfe0e42f5f515dde35c4ad67751b` |
-| Remote base comparison | GitHub compare reports identical, ahead 0 / behind 0, contains merged PR #252 |
-| Local HEAD | `60eeb2d7984fbaabb29a8c7abcc5cbb7e6bd30cd` |
-| Local origin/main | `6df29c9ec58ff525deebc461bca704f527e23563` (stale) |
-| Working tree | 98 modified/untracked paths; NOT clean |
-| Local environment observation | Node v24.24.0, npm 11.21.3, Linux x86_64 kernel 6.18.64 |
-| Fetch / exact checkout | BLOCKED: `git fetch origin main` failed with self-signed certificate in certificate chain; `git cat-file -t f02b750a1fd0dfe0e42f5f515dde35c4ad67751b` could not find object |
-| Dependency installation | Not attempted on stale/dirty source; no lockfile or dependency changes |
-| Report successor | This report-only commit, identifiable by branch history; tested production candidate would remain the SHA above until main changes |
+| Frozen main / tested candidate | `beec4277fed2b01067f8edb0a07434857e11f3d3` |
+| Original audit SHA | `f02b750a1fd0dfe0e42f5f515dde35c4ad67751b` (ancestor; not current test target) |
+| E-04D comparison baseline | `9fd18c3f14b0062659e47777cd73068dc784316d` |
+| Pre-E-04 comparison baseline | `bda044bcb250e4e685d9c67057adeeef7094279d` |
+| Exact checkout | Detached clean worktree; HEAD equals fetched origin/main, zero changed/untracked paths before and after checks |
+| TLS recovery | Trusted environment CA bundle via git http.sslCAInfo, http.sslVerify=true; no certificate-validation bypass |
+| Runtime toolchain | Node v22.20.0, npm 10.9.2, Linux x86_64 kernel 6.18.64; pinned tools installed outside repo |
+| Dependency installation | Locked npm ci successful on all three worktrees; no dependency/lockfile changes; common lock blob `5c65e6d54ca22c393d3566d684715d41ba47bf3a` |
+| Owner decision record commit | `932bd5d0aff781f281f915a15144cd23df4b8ff5` (report only; recorded before tests) |
+| Report successor | Documentation-only branch commit; not the tested production SHA |
 
-Remote exact SHA frozen through connector; no local exact-SHA execution claimed. Do not reset the dirty worktree or bypass certificate validation. Use a separate clean authenticated checkout. Historical synchronized-mirror verification is not a substitute.
+Original dirty checkout (98 paths) untouched. Initial offline install with host Node 24/npm 11 failed on an uncached yauzl package; trusted-CA installation succeeded, then pinned Node 22/npm 10 offline locked installs passed. No source, dependency or snapshot edits.
 
 ## 2. Implementation baseline
 
-E-04A source audit base: `bda044bcb250e4e685d9c67057adeeef7094279d`. E-04B adapter PR #243; E-04C Life Analysis PR (merged at `351353b729588767325f07ca68fb8239f41e9b36`); E-04D review-hardening #249 merged at `9fd18c3f14b0062659e47777cd73068dc784316d`; E-04E #250 merged at `3ef418a5b9e44d27e6fe1ad538a2c5db601e29f7`; E-04E review hardening #252 merged at the frozen candidate. Earlier E-04E mirror report records 133 passing focused tests, 1 existing skip before final inspector strengthening and 2 final inspector parity tests. These are historical observations, not fresh E-04F results.
+E-04A source audit base: `bda044bcb250e4e685d9c67057adeeef7094279d`. E-04B adapter PR #243; E-04C Life Analysis PR (merged at `351353b729588767325f07ca68fb8239f41e9b36`); E-04D review-hardening #249 merged at `9fd18c3f14b0062659e47777cd73068dc784316d`; E-04E #250 merged at `3ef418a5b9e44d27e6fe1ad538a2c5db601e29f7`; E-04E review hardening #252 merged at the original audit SHA, verified ancestor of the current frozen candidate. Earlier E-04E mirror report records 133 passing focused tests, 1 existing skip before final inspector strengthening and 2 final inspector parity tests. These are historical observations, not fresh E-04F results.
 
 ## 3. Scope and static audit at the frozen remote SHA
 
@@ -39,88 +40,94 @@ Static evidence references below are exact-commit file names/line ranges, not ru
 
 ## 4. Test execution table
 
-No fresh local tests executed: Phase 0 failed. The following commands are the remaining exact-candidate execution sequence. Use the existing committed fixture/mock approach; review outbound geocoding/private data tests before running root tests. Record every blocked/failed/skipped test and owner disposition, not silent omissions. The separately observed GitHub CI lint failure is in section 11.
+Runtime validation against `beec4277fed2b01067f8edb0a07434857e11f3d3`; pinned toolchain, clean source, committed test fixtures. An external runtime-only Node preload prevented outbound non-loopback fetch/socket requests (including geocoding); existing mocks and loopback permitted, no tests deliberately skipped, no source edits. It is not claimed to be a full network sandbox. Logs retained locally; no private chart inputs/logs committed. Initial successful test commands used --silent and bounded --maxWorkers to reduce resource use.
 
-| Command (PowerShell use npm.cmd/npx.cmd) | Result |
+| Command or suite | Observed result |
 |---|---|
-| `git status --short; git rev-parse HEAD; git rev-parse origin/main` | FAIL freeze: 98 paths dirty, mismatched older SHAs |
-| `git fetch origin main` | BLOCKED certificate error |
-| `npm ci` | BLOCKED freeze |
-| `npx vitest run --config vitest.standard.config.ts src/domain/interpretation/domainTimingAdapter.test.ts` | BLOCKED |
-| `npx vitest run --config vitest.standard.config.ts src/product/life-analysis` | BLOCKED |
-| `npx vitest run --config vitest.standard.config.ts src/product/dasha-timing` | BLOCKED |
-| `npx vitest run --config vitest.standard.config.ts src/product/analysis` | BLOCKED |
-| `npx vitest run --config vitest.standard.config.ts src/app src/pages/__tests__/DashaPage.test.tsx src/domain/wealth` | BLOCKED |
-| `npx vitest run --config vitest.standard.config.ts src/product/dasha-timing/__tests__/careerConsumerProjectionParity.test.ts` | BLOCKED |
-| `npx vitest run --config vitest.standard.config.ts src/product/dasha-timing/__tests__/careerSelectedCurrentIsolation.test.ts` | BLOCKED |
-| `npx vitest run --config vitest.standard.config.ts src/product/dasha-timing/__tests__/careerDashaLocalizationParity.test.ts` | BLOCKED |
-| `npx vitest run --config vitest.standard.config.ts src/product/dasha-timing/__tests__/careerC11Continuity.test.ts` | BLOCKED |
-| `npx vitest run --config vitest.standard.config.ts src/product/dasha-timing/__tests__/careerWealthIsolation.test.ts` | BLOCKED |
-| `npx vitest run --config vitest.standard.config.ts src/product/dasha-timing/__tests__/careerLegacyCompatibility.test.ts` | BLOCKED |
-| `npx vitest run --config vitest.standard.config.ts src/product/dasha-timing/__tests__/dashaTimingViewModel.test.ts` | BLOCKED |
-| `npx vitest run --config vitest.standard.config.ts src/product/dasha-timing/__tests__/architecture.test.ts src/product/analysis/__tests__/careerFix01Baseline.test.ts` | BLOCKED |
-| `npm run test:temporal-validation` | BLOCKED (script exists) |
-| `npm run test:pba10` | BLOCKED (script exists) |
-| `npm test` | BLOCKED exact freeze; earlier external-geocoding/privacy limitation requires mocked fixture/owner disposition |
-| `npm run lint` | BLOCKED locally; exact-merge CI lint FAIL (section 11) |
-| `npm run build` | BLOCKED locally; CI skipped |
-| `git diff --check` | BLOCKED exact checkout; report branch remote diff should be doc only |
+| Exact git fetch with trusted CA, HEAD/origin/main comparison, clean status, ancestry | PASS, zero changed/untracked paths |
+| Locked npm ci, pinned Node 22/npm 10 | PASS on current and both baseline SHAs |
+| npm run lint | PASS (exit 0) |
+| npm run build | PASS (exit 0) |
+| git diff --check | PASS (exit 0) |
+| Adapter: domainTimingAdapter.test.ts | 52 passing assertions observed |
+| Life Analysis: lifeAnalysisMapper.test.tsx | 46 passing assertions observed |
+| FIX-01: careerFix01Baseline.test.ts | 11 passing assertions observed |
+| AppController.test.ts / appControllerAcceptanceAdapter.test.ts | 21 / 9 passing assertions observed |
+| dashaTimingViewModel.test.ts | 21 passing assertions observed |
+| careerConsumerProjectionParity.test.ts | 2 passing assertions observed |
+| dashaHierarchyIntegration.test.ts | 3 passing assertions observed |
+| C9 identity matrix focused reproduction | FAIL 9, PASS 7, filtered 204 on each SHA; exit 1 each |
+| Historical PBA pair focused reproduction | FAIL 2, filtered 41 on each SHA; exit 1 each |
+| Baseline golden acceptance, release gate report, Phase 5B | FAIL 14, PASS 74 (88 total); exit 1 |
+| Baseline Career Insights and Wealth page | FAIL 1, PASS 26 (27 total); exit 1; Wealth baseline suite passed |
+| Baseline Career locale guard | FAIL 2, PASS 7; exit 1 |
+| Candidate Wealth page targeted test | FAIL 1, filtered 16; exit 1 |
+| Root npm test -- --silent --maxWorkers 4 | FAIL observed (final counts pending at checkpoint) |
+| Combined domain, product, UI focused command (standard config) | FAIL observed (final counts pending at checkpoint) |
+| Golden renderer acceptance | 5 passing assertions observed |
+| npm run test:temporal-validation -- --silent --maxWorkers 1 | PASS 11/11, exit 0 |
+| careerDashaLocalizationParity.test.ts | 7 passing assertions observed, seven state labels / four empty states / TRIGGER |
+| Remaining individual E-04E suites and full PBA-10 | results pending at checkpoint |
+
+No test is declared green based only on an in-progress command. Subsequent completed runtime results supersede this checkpoint below.
 
 ## 5. Historical PBA-10 baseline failures and disposition
 
-Both documented cases remain present in frozen source (`productAnalysisService.integration.test.ts`, line 470 and 1379). The E-04E report records reproduction on implementation and E-04D base source mirrors, not on native exact checkout. No fresh result can be inferred for candidate or baseline.
+Both cases were independently rerun on clean E-04D baseline `9fd18c3f14b0062659e47777cd73068dc784316d` and candidate `beec4277fed2b01067f8edb0a07434857e11f3d3` with identical pinned tooling/fixtures; both commands exit 1 (2 failed, 41 filtered). No new behavior in these assertions. Owner disposition explicitly received: “Accept them as documented pre-existing failures for E-04F engineering acceptance, but retain them explicitly as open defects.”
 
-| Case | Historical classification / difference | Candidate / baseline re-run / owner disposition |
+| Case | Actual on both SHAs | Classification |
 |---|---|---|
-| golden test: full selectedPeriod DTO structure with valid selection | Legacy-clipped selection expected qualificationBasis CANONICAL_STATUS / qualificationStatus CANONICAL; actual UNAVAILABLE. Prior E-04D contract vs stale fixture. Historical base mirror same mismatch. | BLOCKED / BLOCKED / pending owner ruling; no snapshot update |
-| parity: selectedPeriod in AI context projects to DTO (canonical projection with explicit dropped fields) | Historical selected-product vs AI compatibility mismatch: AI CANONICAL_STATUS, selected product UNAVAILABLE. E-06 consumer boundary. Historical base mirror same mismatch. | BLOCKED / BLOCKED / pending owner ruling; no AI production edits |
+| golden test: full selectedPeriod DTO structure with valid selection | Actual compatibilityStatus LEGACY_CLIPPED; actual qualificationBasis UNAVAILABLE / qualificationStatus UNAVAILABLE vs expected CANONICAL_STATUS / CANONICAL | Existing selected DTO fixture/contract mismatch; not an E-04E regression. |
+| parity: selectedPeriod in AI context projects to DTO (canonical projection with explicit dropped fields) | AI actual CANONICAL_STATUS vs product expected UNAVAILABLE | Existing AI/product compatibility mismatch; E-06 boundary; no AI code changed. |
 
-Run both cases individually using the same immutable fixtures/asOf on the frozen candidate and clean E-04E entry base `9fd18c3f14b0062659e47777cd73068dc784316d`. Record exact expected/actual and exit codes; do not infer a change from the old result. Owner must expressly disposition any continuing baseline failure.
+Neither is accepted as passing. No golden snapshot updated. Owner accepts these two documented failures for E-04F engineering acceptance only; both remain open defects. This does not waive other failures, signify runtime PASS, or authorize release.
 
 ## 6. Semantic and snapshot review
 
-No numerical/serialized before-after snapshot run possible until freeze passes. Static change classification below is not runtime parity evidence. Use identical fixture inputs and pinned asOf for pre-E-04 (`bda044bcb250e4e685d9c67057adeeef7094279d`) and frozen candidate; compare trusted producer C9/C11/CW-05 as well as each consumer projection, not mixed old DTOs as if canonical.
+Independent Vite SSR validation harness outside the repository invoked the actual ProductAnalysisService and trusted Career/Wealth conclusion accessors with the committed CANONICAL_BIRTH_DETAILS fixture and fixed asOf 2024-06-01T00:00:00.000Z on the pre-E-04 baseline and current candidate. Both exit 0. This is one fixture, not universal proof. No birth input or private chart data included in report.
 
-| Dimension | Static evidence/expected classification | Actual runtime difference status |
-|---|---|---|
-| C9 effect/direction, MD/AD/PD effect, strength | Canonical fields copied; producer unchanged | BLOCKED — investigate any change |
-| Roles, semantic status, missing/unavailable states | Independent canonical role retained, legacy compatibility role separate; missing state explicit | BLOCKED — accept only producer-backed correction |
-| Resolution/governing/dominant, relationship, concurrent challenge, refinements | Exact hierarchy reference, no product recombination | BLOCKED — investigate any change |
-| Record/occurrence/rule/source/root IDs and diagnostics | Adapter guards, provenance inspector; no synthesized IDs | BLOCKED — reject fabrication/ownership collision |
-| C11 conclusion/confidence/reasons/evidence/diagnostics | C11 separate reference, producer unchanged | BLOCKED — owner ruling for conclusion/confidence change |
-| Wealth hierarchy/CW-05 | Producer/helper unchanged, separate domain evaluation | BLOCKED — investigate any changed deterministic result |
-| localized UI / formatting | en/hi role labels and state messages | BLOCKED — accept only label/formatting differences |
+| Dimension | Serialized equality / actual difference |
+|---|---|
+| C9 canonical incl period, direction/effect, hierarchy and provenance | Identical; SHA-256 0e363103d65d2a7c6504916010dd4d847dcef418a4215ae884154b8f293da350 |
+| C11 canonical incl conclusion, confidence, reasons, evidence, diagnostics | Identical; 4c90326b47ec709d3b75ff3db52fc62f7d0bc7fa33f53e2fd4c4beb9b6ec690d |
+| CW-05 | Identical; b1a5b9da548fe0e997f4cdb48b04bc526779d610c921817beee17aada6cb7ec2 |
+| Wealth hierarchy | Identical; 8caea4543841c06638c2d3eb378b40f6cf24eb44294b618afddf71eccb7bb1cb |
+| Wealth timing | Identical; 8c0cba23ad8045f7039710b9454532e0792a6d55360cf8c36b691094eb041aaf |
+| Canonical Dasha occurrences | Identical; 1b566ea00f34e9855f13f9c37573b6b0f44c05662c54f343ef64f82b5cb31bc0 |
+| Career badge | Identical |
+| Career timing | 25 additive fields only: seven per level (assessment, canonicalEvidenceIds, evidenceBasis, expressionEvidenceCount, role, semanticStatus, strength), plus four canonical overall fields |
+| Product Dasha | 38 additive fields only: five overall, six hierarchy, nine per level (assessment, canonicalEvidenceIds, canonicalRole, evidenceBasis, evidenceOccurrenceIds, expressionEvidenceCount, semanticStatus, strength, traceability) |
 
-No snapshots changed. Report all actual differences, including null vs absent, and resolve any unexpected difference before acceptance.
+No existing field removed or changed in these projections. No snapshots altered. Localized UI, malformed state/provenance, and selected/current changes assessed separately by named tests.
 
 ## 7. Twenty-item acceptance matrix
 
-Working list is the exact numbered E-04E checklist under “Acceptance checklist (20 items derived from requested scope)”. PASS below denotes static-only checks where that is the full check; runtime items remain BLOCKED despite source support.
+The superseding checklist is explicitly owner-approved. Runtime evidence below is limited to completed tests; remaining mandatory evidence stays blocked.
 
 | # | Check | Status and evidence |
 |---|---|---|
-| 1 | Merged E-04D base | PASS (static): E-04E doc base #249; frozen main includes #252 |
-| 2 | Consumer audit before production edits | PASS (static): E-04A and E-04E phase 0 records; no E-04F source edits |
-| 3 | Additive optional carrier and legacy hierarchy compatibility | BLOCKED: dashaTimingTypes + careerLegacyCompatibility test present, execution pending |
-| 4 | No runtime circular dependency introduced | BLOCKED: type-only projection imports, lint/build required; exact CI lint unrelated failure |
-| 5 | No Career compatibility resolver in builder | BLOCKED runtime: static builder no call, parity spy test pending |
-| 6 | No additional combineTimingHierarchy invocation for Career | BLOCKED: parity spy, Wealth shared helper retained |
-| 7 | Canonical projection and normalized timing retained by reference | BLOCKED: builder lines 196,412–417; parity test |
-| 8 | Original period identities, parents, dates, independent roles, directions, effects, strengths | BLOCKED: adapter 293–323, product mapping 533–568; adapter/parity tests |
-| 9 | Assessments, semantic status, diagnostic and occurrence namespaces | BLOCKED: adapter 166–264/303–318, inspector 427–462; verify ambiguous and duplicate records, incomplete split directly |
-| 10 | Overall status, hierarchy/refinements/concurrent challenge/relationship retained | BLOCKED: exact carrier; parity and integration tests |
-| 11 | Seven-state precedence | BLOCKED: classifier and state coverage table, actual producer cases present, run all seven |
-| 12 | Completed assessment distinct from empty ledger | BLOCKED: FULL/RESOLVED gate and coverage table, test |
-| 13 | Missing PD stays missing | BLOCKED: adapter 334–365 and selected missing PD tests |
-| 14 | Current and selected isolation | BLOCKED: careerSelectedCurrentIsolation A→B→C→A and service tests |
-| 15 | Retained snapshot and projection retry | BLOCKED: controller 39–52,202–245, failure retention test; full 13-step coverage not demonstrated |
-| 16 | C11 continuity | BLOCKED: Life Analysis 225–258 and careerC11Continuity tests |
-| 17 | Wealth isolation | BLOCKED: static helper equality, careerWealthIsolation/Wealth domain suites to run |
-| 18 | en/hi semantic parity, unavailable not negative | BLOCKED: careerDashaLocalizationParity incl four empty states/TRIGGER |
-| 19 | Legacy compatibility and AI boundary | BLOCKED: legacy tests unexecuted; static AI unchanged verified |
-| 20 | Full engineering and release acceptance | FAIL engineering gate: freeze failed and exact CI lint failure; local root/build pending; release gates recorded separately and nonblocking per owner |
+| 1 | Merged E-04D base | PASS: ancestor verified; clean candidate includes E-04E hardening |
+| 2 | Consumer audit before production edits | PASS (static): E-04A/E-04E phase 0 records; E-04F doc-only |
+| 3 | Additive optional carrier and legacy compatibility | BLOCKED pending individual legacy suite; additive fixture comparison passed |
+| 4 | No runtime circular dependency introduced | PASS: lint/build exit 0, type-only imports |
+| 5 | No Career compatibility resolver in builder | PASS: parity and hierarchy integration tests; static call graph |
+| 6 | No additional combineTimingHierarchy invocation for Career | PASS: parity spy; Wealth shared helper retained |
+| 7 | Canonical projection and normalized timing retained by reference | PASS: parity test |
+| 8 | Original period identities, parents, dates, independent roles, directions, effects, strengths | PASS: adapter 52, parity 2; scope metadata unchanged |
+| 9 | Assessments, semantic status, diagnostic and occurrence namespaces | BLOCKED in part: adapter negative cases and positive inspector rendering pass; direct inspector malformed-ownership/duplicate identityKey/incomplete MIXED tests not separately established |
+| 10 | Overall status, hierarchy/refinements/concurrent challenge/relationship retained | PASS: parity and integration tests |
+| 11 | Seven-state precedence | PASS: dedicated view-model states, temporal diagnostic classification |
+| 12 | Complete assessment distinct from empty ledger | PASS: seven-state and completed-per-level cases |
+| 13 | Missing PD stays missing | PASS: adapter real producer missing-PD test |
+| 14 | Current and selected isolation | BLOCKED pending dedicated isolation suite and product service final results |
+| 15 | Retained snapshot and projection retry | PASS for existing AppController (21) + acceptance adapter (9) checks; dedicated retry suite pending |
+| 16 | C11 continuity | PASS for Life Analysis and one exact before/after canonical fixture; dedicated suite pending |
+| 17 | Wealth isolation | BLOCKED full regression: semantic fixture and Life Analysis Wealth checks pass, root Wealth page failure is unrelated presentation scope; dedicated suite pending |
+| 18 | en/hi semantic parity, unavailable not negative | PASS: seven localization/card-state tests, role-specific TRIGGER |
+| 19 | Legacy compatibility and AI boundary | BLOCKED pending legacy suite; AI production blob unchanged; historical PBA open defects dispositioned |
+| 20 | Full engineering and release acceptance | FAIL: observed root, focused and golden failures; lint/build pass; release status separate |
 
-Original E-04A §9 17-item external checklist: E-04A audit explicitly records it unavailable at lines 166,183,208, also E-04B/C documents. No original wording recovered. Owner confirmation was pending at report creation; supersession is explicitly recorded in the Checkout recovery and owner decision record below. Do not mark the original checklist satisfied, invent requirements or conclude E-04F complete.
+Original E-04A §9 17-item external checklist wording unavailable. Owner explicitly confirmed: “Yes — the E-04E 20-item checklist supersedes the original.” Recorded before execution in `932bd5d0aff781f281f915a15144cd23df4b8ff5`. No new domain approval asserted.
 
 ## 8. Scope audit
 
@@ -133,26 +140,30 @@ GitHub compare from pre-E-04A base to frozen main: 111 commits, 97 changed paths
 | aiContextFactory.ts | ae1851d74fd0ad3ce430619e9df7dfd814207d75 |
 | package.json | 808e7f8226b3d286b8e77090a28218e861d682c6 |
 
-Named exact-SHA source paths inspected: adapter retains compatibility export getCareerTimingActivations; Life Analysis creates canonical carrier; Product Analysis and selected-period service consume canonical types; Dasha Timing builder does not call synthesizeCareerDashaHierarchy or combineTimingHierarchy; dashaCareerHierarchy.ts compatibility wrapper retains combineTimingHierarchy; dashaWealthHierarchy.ts uses it; AI factory still calls synthesizeCareerDashaHierarchy at line 876, explicitly deferred to E-06. AppController forwards retained canonical projection. The repository-wide git grep on exact SHA and branch name-status checks are BLOCKED until clean checkout. Local stale grep is not proof for all remote matches. This report commit alone changes documentation. No global concurrency token, engine changes or fixture modifications.
+Named exact-SHA source paths inspected: adapter retains compatibility export getCareerTimingActivations; Life Analysis creates canonical carrier; Product Analysis and selected-period service consume canonical types; Dasha Timing builder does not call synthesizeCareerDashaHierarchy or combineTimingHierarchy; dashaCareerHierarchy.ts compatibility wrapper retains combineTimingHierarchy; dashaWealthHierarchy.ts uses it; AI factory still calls synthesizeCareerDashaHierarchy at line 876, explicitly deferred to E-06. AppController forwards retained canonical projection. Repository-wide git grep on exact SHA completed; 28 matching paths reviewed. Remaining authoritative-sounding AI compatibility call is deferred to E-06; shared utility remains for Wealth and legacy wrapper. Branch diff vs origin/main lists only this validation document; git diff --check clean. This report commit alone changes documentation. No global concurrency token, engine changes or fixture modifications.
 
 ## 9. Remaining defects and blockers
 
-- **Verified unrelated existing root lint defect:** GitHub Actions exact candidate job 164017022814 reports TS2304 at `src/components/wealth/WealthFinancialFactsSection.tsx(130,300): Cannot find name 'i18n'`. The containing component at line 76 destructures only t from useTranslation('wealth'), then reads i18n.language at line 130. This file has identical blob `bab8ff66d1addefa75575274692abcdac5069f2a` on pre-#252 main `42a80dff2d4f46f8936e838ba64a59e2186a2a57` and candidate; therefore not introduced by E-04E hardening. This is a Wealth presentation defect, not an authorized Career fix. Separate reviewable owner correction required, then re-freeze latest main and restart validation. Do not change Wealth here.
-- Clean exact checkout and locked dependencies unavailable in current environment; no TLS bypass or dirty-worktree reset.
-- Two historical PBA-10 failure re-runs and dispositions pending.
-- Direct inspector malformed-ownership/duplicate/MIXED coverage and complete 13-step lifecycle coverage require runtime verification; source review alone does not establish them. Add focused validation tests if needed after exact freeze.
-- Original checklist or express supersession pending.
-- External geocoding/private-data tests: use approved fixture/mocking; if unavailable, identify affected tests and obtain owner disposition.
+| Failure group | Observed classification / disposition |
+|---|---|
+| Historical PBA-10 (2) | Same mismatch on both SHAs; owner accepts for E-04F only, open defects (section 5). |
+| Selected C9 invalid-identity matrix (9) | Same test failures on clean E-04D base and candidate; invalid AD/PD ID syntax/level/planet or parent relationships, expected result defined but absent. Pre-existing contract/test mismatch, exact root-cause disposition pending. No production changes. |
+| Golden acceptance (10) | Same test names on base and candidate; baseline dangling legacy MD:JUPITER:PRIMARY_DRIVER:SUPPORT/UNAVAILABLE:STRUCTURAL evidence path. Existing evidence/consumer continuity defect, not proved fixed by E-04; owner disposition pending. |
+| Phase 5B Career acceptance (3) | Same failures on both; canonical occurrence ledger expected counts 26/0 vs actual 41/15 on baseline, missing-evidence selector expected undefined vs UNKNOWN. Existing acceptance/contract mismatch, owner disposition pending. |
+| Release policy (1) | Same policy assertion fails on both, existing release configuration defect; release certification separate. |
+| Career Insights canonical source inventory (1) | Same test name fails on both; producer source family inventory mismatch, existing defect; owner disposition pending. |
+| Career locale field guard (2) | Both tests reproduce on baseline (22 and 20 unclassified fields); existing inventory/coverage mismatch; verify exact field diff before considering any correction. |
+| Wealth page rendered sections (1) | Candidate fails independently (missing 'No Material Trigger' label), E-04D baseline Wealth suite passes. Unrelated Wealth presentation/test change outside Career E-04; shared utility and deterministic Wealth outputs unchanged on reference fixture. Separate correction required; no Wealth edits here. |
 
-No new E-04 production defect reproduced in this turn. No speculative fix.
+Existing earlier main TS2304 fixed by subsequent main movement; current local lint passes. Remaining root/focused final counts and additional failure classifications to be recorded when commands complete. Direct malformed inspector coverage and comprehensive lifecycle evidence still require explicit accounting. No production/snapshot edits. No claims of predictive accuracy.
 
 ## 10. Final engineering status
 
-**BLOCKED / not closed.** Remote main candidate identified; local freeze and execution requirements unmet; 20 working items recorded with explicit statuses; no new code/astrology/effect/confidence/evidence changes. After the unrelated lint correction, create a clean checkout at then-current main, record exact SHA/ancestry and tooling, run commands above, review semantic diffs, record actual results, and resolve owner decisions. If an E-04 defect is reproduced, use a separate narrowly scoped correction and restart validation at the new SHA. Keep this PR draft/open.
+**FAIL / not closed.** Checkout and checklist gates closed; lint/build/diff and FIX-01 tests successful; runtime root and focused failures observed, further results pending. The two specifically dispositioned PBA failures remain open; other failures have no owner waiver. Keep PR draft and unmerged; no new engine or methodology changes. If a genuine E-04 production defect is established, correct in a separately reviewable commit and restart exact-SHA validation.
 
 ## 11. Domain approval and release status
 
-- **Engineering:** BLOCKED as above.
+- **Engineering:** FAIL as above.
 - **Domain approval:** no new methodology or decision asserted; DR-05/DR-06 remain pending. No predictive validation claim.
 - **Release certification:** not established. Observed exact-merge push runs at time of audit (2026-12-31 GitHub timestamps, local date 2027-01-01): [CI 52974120589](https://github.com/bhumanyu/coreAsstroG3/actions/runs/52974120589) completed FAILURE, server-verify job 164017022534 SUCCESS, build-and-test job 164017022814 failed Run lint with TS2304 above, dependencies installed successfully in CI, subsequent tests/build/Gate-0 steps skipped; [Browser Acceptance 52974120549](https://github.com/bhumanyu/coreAsstroG3/actions/runs/52974120549) in progress, chromium-acceptance job 164017189093. Gate-0 parity/certification skipped in observed run, not passed. These status observations do not impose an additional E-04F CI/release blocker per owner instruction; local engineering acceptance is independently required. No workflow triggered, retried or modified by this report.
 
