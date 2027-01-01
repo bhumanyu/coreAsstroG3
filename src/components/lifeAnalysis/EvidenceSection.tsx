@@ -18,6 +18,7 @@ import type {
 } from '../../product/life-analysis/lifeAnalysisEvidenceTypes';
 import type { LifeAnalysisEvidenceViewModel } from '../../product/life-analysis/lifeAnalysisTypes';
 import { EvidenceCard } from './EvidenceCard';
+import { formatDomainDisplayName } from '../../product/life-analysis/domainPresentationUtils';
 import { formatEnum } from './lifeAnalysisUx';
 
 interface EvidenceSectionProps {
@@ -29,7 +30,7 @@ export const EvidenceSection: React.FC<EvidenceSectionProps> = ({
   why,
   evidence
 }) => {
-  const { t } = useTranslation('reports');
+  const { t, i18n } = useTranslation('reports');
   // Map of all resolved evidence items by ID for related evidence link resolution
   const allEvidenceMap = useMemo(() => {
     const map = new Map<string, EvidenceDetailViewModel>();
@@ -249,7 +250,7 @@ export const EvidenceSection: React.FC<EvidenceSectionProps> = ({
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[10px] font-mono-code text-ca-primary truncate">
-                      {item.id}
+                      {item.domain ? formatDomainDisplayName(item.domain, i18n.language) : t('lifeAnalysis.presentation.unavailable')}
                     </span>
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium border uppercase tracking-wider bg-ca-surface-raised text-ca-text-muted border-ca-border">
                       {formatEnum(item.role)}
@@ -259,7 +260,7 @@ export const EvidenceSection: React.FC<EvidenceSectionProps> = ({
                     {item.statement}
                   </p>
                   <div className="pt-1 text-[10px] font-mono-code text-ca-text-muted uppercase tracking-wider">
-                    {t('lifeAnalysis.sourceLabel')} {item.source}
+                    <details><summary>{t('lifeAnalysis.presentation.technical')}</summary><p>{item.id} · {item.domain} · {item.source}</p></details>
                   </div>
                 </article>
               ))}

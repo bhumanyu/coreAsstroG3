@@ -219,8 +219,10 @@ export interface LifeAnalysisOverallViewModel {
   readonly headline?: string;
   readonly strongestDomainIds?: readonly DomainId[];
   readonly challengedDomainIds?: readonly DomainId[];
-  readonly strongestDomainNames: readonly string[];
-  readonly challengedDomainNames: readonly string[];
+  /** @deprecated Legacy snapshots only; use strongestDomainIds. */
+  readonly strongestDomainNames?: readonly string[];
+  /** @deprecated Legacy snapshots only; use challengedDomainIds. */
+  readonly challengedDomainNames?: readonly string[];
 }
 
 export interface LifeAnalysisDomainSummaryViewModel {

@@ -10,7 +10,7 @@ import {
 import type {
   EvidenceDetailViewModel
 } from '../../product/life-analysis/lifeAnalysisEvidenceTypes';
-import { formatDomainDisplayName } from '../../product/life-analysis/domainPresentationUtils';
+import { formatDomainDisplayName, resolveEvidenceSourceLabel } from '../../product/life-analysis/domainPresentationUtils';
 import { formatEnum } from './lifeAnalysisUx';
 
 // Out of scope for UserFacingEvidence projection: this card renders
@@ -26,7 +26,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
   evidence,
   allEvidenceMap
 }) => {
-  const { t } = useTranslation('reports');
+  const { t, i18n } = useTranslation('reports');
   // Resolve related evidence IDs strictly against the rendered set
   const validRelatedItems = evidence.relatedEvidenceIds
     .map((id) => allEvidenceMap?.get(id))
@@ -76,7 +76,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
               className="px-2 py-0.5 rounded font-mono-code font-semibold uppercase tracking-wider bg-ca-surface-raised/80 text-ca-text-muted border border-ca-border/80"
               title={t('lifeAnalysis.evidenceCard.domainTitle')}
             >
-              {formatDomainDisplayName(evidence.domain)}
+              {formatDomainDisplayName(evidence.domain, i18n.language)}
             </span>
             <span
               className={`px-2 py-0.5 rounded font-mono-code font-semibold uppercase tracking-wider border ${getRoleBadgeClasses(
@@ -122,7 +122,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
             <Compass className="w-3.5 h-3.5 text-ca-text-muted mt-0.5 shrink-0" aria-hidden="true" />
             <div>
               <span className="text-ca-text-muted font-medium">{t('lifeAnalysis.sourceLabel')} </span>
-              <span className="text-ca-text">{evidence.source.label}</span>
+              <span className="text-ca-text">{resolveEvidenceSourceLabel({ sourceType: evidence.source.type, source: evidence.source.source, timing: evidence.source.timing }, i18n.language)}</span>
               <span className="text-ca-text-muted text-[10px] ml-1.5 font-mono-code">
                 ({evidence.source.type})
               </span>
@@ -192,7 +192,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
           {/* Traceability Status */}
           <div className="flex items-center justify-between gap-2 pt-1 text-[10px] font-mono-code text-ca-text-muted border-t border-ca-border/40">
             <span className="truncate" title={evidence.id}>
-              {t('lifeAnalysis.idLabel')} {evidence.id}
+              {t('lifeAnalysis.idLabel')} {evidence.id} · {evidence.domain}
             </span>
             <div className="flex items-center gap-1 text-emerald-400 font-sans font-medium">
               <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />

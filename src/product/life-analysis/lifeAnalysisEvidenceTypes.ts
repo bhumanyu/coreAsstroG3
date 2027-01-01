@@ -11,7 +11,9 @@ export interface EvidenceSourceViewModel {
   readonly type: EvidenceSourceType;
   readonly source?: import('../../domain/interpretation').EvidenceSource;
   readonly planet?: import('../../types').Planet;
-  readonly label: string;
+  readonly timing?: { readonly planet?: import('../../types').Planet; readonly level?: 'MD' | 'AD' | 'PD' };
+  /** @deprecated Legacy persisted presentation label; render from structured source fields. */
+  readonly label?: string;
   readonly calculationId?: string;
 }
 

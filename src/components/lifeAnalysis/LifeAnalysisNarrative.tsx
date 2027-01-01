@@ -1,14 +1,12 @@
+import { containsTechnicalIdentifier, matchesNarrativeScript } from '../../product/life-analysis/narrativeSafety';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { resolveUserFacingCopy } from '../../product/life-analysis/userFacingInterpretation';
 
 export function resolveLifeNarrative(value: string | undefined | null, language: string) {
   const copy = resolveUserFacingCopy(language);
-  if (!value?.trim() || /\b[A-Z][A-Z0-9]*_[A-Z0-9_]+\b|\b(?:ev|rule|evidence|candidate|occurrence)[_-][a-z0-9_-]+\b|\b(?:ruleId|evidenceId)\b/i.test(value) && /\b[A-Z][A-Z0-9]*_[A-Z0-9_]+\b|\b(?:ev|rule|evidence|candidate|occurrence)[_-][a-z0-9_-]+\b|\b(?:ruleId|evidenceId)\b/.test(value)) return { kind: 'absent' as const, text: copy.notAvailable };
-  if (/^[A-Z][A-Z0-9_]*$/.test(value.trim())) return { kind: 'absent' as const, text: copy.notAvailable };
-  const hi = language.toLowerCase().split(/[-_]/)[0] === 'hi';
-  const devanagari = /[\u0900-\u097f]/.test(value);
-  if (hi === devanagari) return { kind: 'available' as const, text: value };
+  if (!value?.trim() || containsTechnicalIdentifier(value)) return { kind: 'absent' as const, text: copy.notAvailable };
+  if (matchesNarrativeScript(value, language)) return { kind: 'available' as const, text: value };
   return { kind: 'locale-unavailable' as const, text: copy.notAvailable, sourceText: value };
 }
 

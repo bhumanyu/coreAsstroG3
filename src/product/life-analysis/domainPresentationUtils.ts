@@ -8,13 +8,11 @@ import { getPlanetName } from '../../i18n/astrologyNames';
 import type { DomainId } from '../../domain/interpretation';
 import type {
   TimingActivationEffect,
-  TransitTriggerEffect,
-  EvidenceSource
+  TransitTriggerEffect
 } from '../../domain/interpretation';
 import type { DomainEvidence } from '../../domain/interpretation/DomainEvidence';
 import type {
-  EvidenceSourceViewModel,
-  EvidenceSourceType
+  EvidenceSourceViewModel
 } from './lifeAnalysisEvidenceTypes';
 
 /**
@@ -52,7 +50,7 @@ const VARGA_NAMES: Record<string, string> = {
 
 /**
  * Format a domain ID to its UI display name.
- * Falls back to title-casing the domain ID if not in registry.
+ * Unknown IDs are neutral in ordinary display; raw IDs remain in technical data.
  */
 export function formatDomainDisplayName(domain: DomainId | string, language = 'en'): string {
   if (Object.prototype.hasOwnProperty.call(DOMAIN_DISPLAY_NAMES, domain)) {
@@ -65,16 +63,20 @@ export function formatDomainDisplayName(domain: DomainId | string, language = 'e
  * Resolves the display label for a domain evidence item based on its sourceType and source.
  */
 export function resolveEvidenceSourceLabel(
-  evidence: Pick<DomainEvidence, 'sourceType' | 'source' | 'timing'>,
+  evidence: { readonly sourceType: DomainEvidence['sourceType']; readonly source?: DomainEvidence['source']; readonly timing?: { readonly planet?: string; readonly level?: string } },
   language = 'en'
 ): string {
   const t = (key: string, options = {}) => i18n.t('reports:lifeAnalysis.presentation.' + key, { lng: language, ...options });
   if (evidence.sourceType === 'VARGA') {
-    return Object.prototype.hasOwnProperty.call(VARGA_NAMES, evidence.source)
+    return evidence.source && Object.prototype.hasOwnProperty.call(VARGA_NAMES, evidence.source)
       ? t('vargas.' + evidence.source) : t('sources.VARGA');
   }
-  if (evidence.sourceType === 'DASHA' && evidence.timing?.planet) {
-    return t('dashaPlanet', { planet: getPlanetName(evidence.timing.planet, language.startsWith('hi') ? 'hi' : 'en') });
+  if (evidence.sourceType === 'DASHA') {
+    const level = evidence.timing?.level;
+    if (!level || !['MD', 'AD', 'PD'].includes(level)) return t('sources.DASHA');
+    const levelLabel = t('labels.' + level);
+    const planet = evidence.timing?.planet;
+    return planet ? t('dashaLevelPlanet', { level: levelLabel, planet: getPlanetName(planet, language.startsWith('hi') ? 'hi' : 'en') }) : levelLabel;
   }
   const type = evidence.sourceType;
   return ['HOUSE','LORDSHIP','PLANET','ASPECT','YOGA','STRENGTH','DASHA','TRANSIT'].includes(type)
@@ -91,8 +93,7 @@ export function mapEvidenceSource(
   return Object.freeze({
     type: evidence.sourceType,
     source: evidence.source,
-    planet: evidence.timing?.planet,
-    label: resolveEvidenceSourceLabel(evidence)
+    ...(evidence.timing ? { timing: { planet: evidence.timing.planet, level: evidence.timing.level ?? evidence.timing.period } } : {})
   });
 }
 

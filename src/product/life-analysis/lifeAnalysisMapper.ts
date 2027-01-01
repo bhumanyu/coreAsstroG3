@@ -127,9 +127,7 @@ export function buildLifeAnalysisViewModel(
     status: analysis.conclusion.status,
     statement: analysis.conclusion.statement,
     strongestDomainIds: analysis.strongestDomains.filter(id => analysis.domains.some(d => d.domain === id)),
-    challengedDomainIds: analysis.challengedDomains.filter(id => analysis.domains.some(d => d.domain === id)),
-    strongestDomainNames: analysis.strongestDomains.map(id => formatDomainDisplayName(id)),
-    challengedDomainNames: analysis.challengedDomains.map(id => formatDomainDisplayName(id))
+    challengedDomainIds: analysis.challengedDomains.filter(id => analysis.domains.some(d => d.domain === id))
   };
 
   const domainSummaries: LifeAnalysisDomainSummaryViewModel[] = analysis.domains.map(

@@ -6,17 +6,21 @@ import { resolveUserFacingCopy } from '../../product/life-analysis/userFacingInt
  * Contains NO astrology calculations or domain synthesis logic.
  */
 
-/**
- * Formats enum values into clean human-readable Title Case strings.
- * E.g., 'STRONGLY_SUPPORTED' -> 'Strongly Supported', 'CONFIRMS' -> 'Confirms'.
- * Returns 'Unavailable' if null, undefined, or empty.
- */
-export function formatEnum(value: string | undefined | null, language = i18n.language): string {
+/** Known presentation tokens are independent of translation availability. */
+export const LIFE_ANALYSIS_KNOWN_VALUES: ReadonlySet<string> = new Set(
+  'READY COMPLETE PARTIAL INSUFFICIENT_DATA UNAVAILABLE UNKNOWN STRONGLY_SUPPORTED SUPPORTED CONDITIONALLY_SUPPORTED MIXED CHALLENGED LIMITED STRONG VERY_STRONG MODERATE MEDIUM HIGH VERY_HIGH LOW VERY_LOW WEAK VERY_WEAK SUPPORT CHALLENGE NEUTRAL CONDITIONAL AVAILABLE CONFIRMS PARTIALLY_CONFIRMS MODIFIES CONFLICTS ACTIVATES PARTIALLY_ACTIVATES DOES_NOT_ACTIVATE TRIGGER MODIFIER NO_MATERIAL_TRIGGER PRIMARY SECONDARY CONFIRMATION TIMING SUPPORTING CHALLENGING CONFLICTING DASHA TRANSIT MD AD PD MAHADASHA ANTARDASHA PRATYANTARDASHA DOMAIN_VS_TIMING LEADERSHIP INDEPENDENT_ENTERPRISE VALID INVALID BLOCKED FULL NONE ERROR LOADING UNDETERMINED'.split(' ')
+);
+
+export function formatEnum(value: string | undefined | null, language = i18n.language, knownValues: ReadonlySet<string> = LIFE_ANALYSIS_KNOWN_VALUES): string {
   const copy = resolveUserFacingCopy(language);
-  const code = value?.trim().toUpperCase() ?? '';
-  const key = 'reports:lifeAnalysis.presentation.labels.' + code;
-  if (/^[A-Z][A-Z0-9_]*$/.test(code) && i18n.exists(key, { lng: language })) return i18n.t(key, { lng: language });
-  return copy.notAvailable;
+  if (value == null || value.trim() === '') return copy.notAvailable;
+  const code = value.trim();
+  const base = language.trim().toLowerCase().split(/[-_]/)[0];
+  const t = (key: string) => i18n.t('reports:lifeAnalysis.presentation.' + key, { lng: language });
+  if (!knownValues.has(code)) return t('unknownValue');
+  const key = 'lifeAnalysis.presentation.labels.' + code;
+  const localized = i18n.getResource(base, 'reports', key);
+  return typeof localized === 'string' && localized.trim() ? localized : t('translationMissing');
 }
 
 /**
