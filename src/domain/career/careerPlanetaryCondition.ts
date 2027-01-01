@@ -211,21 +211,14 @@ export function resolveCareerLordQualification(
 
   const assessment = result.assessmentDetails?.status ?? result.assessment;
   const missing = result.assessmentDetails?.missingFactors ??
-    (assessment === 'UNAVAILABLE'
+    (!assessment || assessment === 'UNAVAILABLE'
       ? CAREER_C6_REQUIRED_EVIDENCE_DIMENSIONS
       : []);
 
   let qualificationStatus: CareerLordQualificationStatus;
   if (assessment === 'FULL' && missing.length === 0) {
     qualificationStatus = 'QUALIFIED';
-  } else if (
-    assessment === 'PARTIAL' ||
-    (!assessment && (
-      result.positiveFactors.length > 0 ||
-      result.negativeFactors.length > 0 ||
-      result.dignity !== 'UNAVAILABLE'
-    ))
-  ) {
+  } else if (assessment === 'PARTIAL') {
     qualificationStatus = 'PARTIALLY_QUALIFIED';
   } else {
     qualificationStatus = 'UNQUALIFIED';

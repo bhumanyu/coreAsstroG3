@@ -4,7 +4,10 @@ import type { CareerHouseRelationship } from './careerHouseRelationship';
 import { combineCareerLordDirections, resolveQualifiedRelationshipEffect } from './careerRelationshipRules';
 import { interpretCareerHouseRelationships, requalifyCareerHouseRelationshipSemantics } from './careerHouseRelationshipSemantics';
 import { resolveCareerLordQualification, type CareerPlanetaryConditionResult } from './careerPlanetaryCondition';
-import { resolveCareerStructuralReasoning } from './careerStructuralReasoning';
+import { toDomainEvidence } from './careerStructuralReasoningIntegration';
+import { classifyReasoningEvidence } from '../reasoning/reasoningHierarchy';
+import { deduplicateReasoningEvidence } from '../reasoning/deduplicateEvidence';
+import { resolveCareerStructuralReasoning, careerStructuralSemanticKey, careerStructuralCorrelationKey } from './careerStructuralReasoning';
 import { buildCareerLordRelationships } from './careerLordRelationshipIntegration';
 
 type Direction = 'SUPPORT' | 'CHALLENGE' | 'MIXED' | 'NEUTRAL';
@@ -56,13 +59,15 @@ describe('approved qualification matrix', () => {
     expect(qualify(11,'SUPPORT','NEUTRAL','PARTIAL')).toMatchObject({ effect: 'SUPPORT', qualificationStatus: 'PARTIALLY_QUALIFIED' });
     expect(qualify(11,'MIXED','NEUTRAL','PARTIAL')).toMatchObject({ effect: 'MIXED', qualificationStatus: 'PARTIALLY_QUALIFIED' });
     expect(qualify(11,'NEUTRAL','NEUTRAL','PARTIAL')).toMatchObject({ effect: 'NEUTRAL', qualificationStatus: 'PARTIALLY_QUALIFIED' });
-    expect(qualify(11,'CHALLENGE','SUPPORT','UNAVAILABLE')).toMatchObject({ effect: 'SUPPORT', qualificationStatus: 'UNQUALIFIED' });
+    expect(qualify(11,'CHALLENGE','SUPPORT','UNAVAILABLE')).toMatchObject({ effect: 'NEUTRAL', qualificationStatus: 'UNQUALIFIED' });
     const initial = interpretCareerHouseRelationships([relationship(11)]);
     const partial = requalifyCareerHouseRelationshipSemantics(initial,[condition(Planet.MERCURY,'CHALLENGE','PARTIAL'),condition(Planet.VENUS,'SUPPORT')]);
     const c4 = resolveCareerStructuralReasoning(partial);
     expect(c4.primarySupport).toBe(0);
     expect(c4.primaryChallenge).toBe(0);
     expect(c4.conflicts).toEqual([]);
+    expect(toDomainEvidence(c4).every(row => row.polarity === 'NEUTRAL')).toBe(true);
+    expect(buildCareerLordRelationships({ structural: c4 })[0].statement).toContain('not established');
     expect(resolveCareerStructuralReasoning(initial).evidence[0].id).toBe(c4.evidence[0].id);
   });
   it('keeps sixth-house facets distinct, mixed and correlated through C7', () => {
@@ -74,6 +79,16 @@ describe('approved qualification matrix', () => {
     expect(c4.primarySupport + c4.primaryChallenge).toBe(3);
     expect(new Set(c4.evidence.map(e=>e.id)).size).toBe(2);
     expect(c4.evidence.map(e=>e.id)).toEqual(resolveCareerStructuralReasoning(initial).evidence.map(e=>e.id));
+    const domain = toDomainEvidence(c4);
+    expect(domain).toHaveLength(4);
+    expect(new Set(domain.map(row => row.identityKey)).size).toBe(1);
+    expect(new Set(domain.map(row => row.id)).size).toBe(4);
+    expect(domain.every(row => row.statement.includes('independent facet qualification deferred'))).toBe(true);
+    const weighted = classifyReasoningEvidence(domain);
+    const canonical = deduplicateReasoningEvidence(weighted);
+    expect(canonical).toHaveLength(1);
+    expect(canonical[0].sourceIds).toHaveLength(4);
+    expect(canonical[0].weight).toBe(Math.max(...weighted.map(row => row.weight)));
     const c7 = buildCareerLordRelationships({ structural: c4 });
     expect(new Set(c7.map(e=>e.occurrenceId)).size).toBe(2);
     for (const row of c7) {
@@ -82,11 +97,55 @@ describe('approved qualification matrix', () => {
       expect(row.statement).toContain('Effect: MIXED');
     }
   });
-  it('preserves secondary contextual neutrality in every layer', () => {
-    const initial = interpretCareerHouseRelationships([relationship(1,7)]);
+  it.each([[7,1],[7,9],[9,1],[3,5]])('preserves secondary contextual neutrality for %i–%i', (a,b) => {
+    const initial = interpretCareerHouseRelationships([relationship(b,a)]);
+    expect(initial[0]).toMatchObject({ conditional: false, facet: 'CONTEXT' });
     const qualified = requalifyCareerHouseRelationshipSemantics(initial,[condition(Planet.MERCURY,'CHALLENGE'),condition(Planet.VENUS,'SUPPORT')]);
     const c4 = resolveCareerStructuralReasoning(qualified);
     expect(c4.evidence[0]).toMatchObject({ direction: 'NEUTRAL', semantic: { relevance: 'NEUTRAL', effect: 'NEUTRAL', facet: 'CONTEXT' } });
     expect(buildCareerLordRelationships({ structural: c4 })[0]).toMatchObject({ relevance: 'NEUTRAL', effect: 'NEUTRAL', facet: 'CONTEXT' });
+  });
+});
+
+describe('qualification authority and stable occurrence identity', () => {
+  it('does not infer assessment from factors', () => {
+    const { assessment: _assessment, ...missing } = condition(Planet.MERCURY,'MIXED');
+    expect(resolveCareerLordQualification(missing)?.qualificationStatus).toBe('UNQUALIFIED');
+  });
+  it('pins base policy for dedicated pairs and assessed neutral conditions', () => {
+    for (const house of [8,12]) {
+      expect(qualify(house,'NEUTRAL','NEUTRAL').effect).toBe('CHALLENGE');
+      expect(qualify(house,'SUPPORT','SUPPORT').effect).toBe('MIXED');
+    }
+    for (const house of [7,11]) {
+      expect(qualify(house,'NEUTRAL','NEUTRAL').effect).toBe('SUPPORT');
+      expect(qualify(house,'CHALLENGE','CHALLENGE').effect).toBe('MIXED');
+    }
+    expect(qualify(8,'SUPPORT','SUPPORT','FULL',6).effect).toBe('MIXED');
+  });
+  it('keeps stable keys across status changes and distinct facets', () => {
+    const [employment, adversity] = interpretCareerHouseRelationships([relationship(6)]);
+    expect(careerStructuralSemanticKey(employment)).not.toBe(careerStructuralSemanticKey(adversity));
+    expect(careerStructuralSemanticKey(employment)).toBe(careerStructuralSemanticKey({...employment, qualificationStatus:'QUALIFIED'}));
+    const c4 = resolveCareerStructuralReasoning([employment, adversity]);
+    expect(careerStructuralCorrelationKey({...c4.evidence[0], id:'opaque:id'})).toBe(careerStructuralCorrelationKey(c4.evidence[1]));
+  });
+  it('retains contradictory semantic versions without confident votes or duplicate canonical IDs', () => {
+    const [base] = interpretCareerHouseRelationships([relationship(11)]);
+    const support = {...base, effect:'SUPPORT' as const, qualificationStatus:'QUALIFIED' as const};
+    const challenge = {...support, effect:'CHALLENGE' as const};
+    const result = resolveCareerStructuralReasoning([support, challenge]);
+    expect(result.evidence).toHaveLength(2);
+    expect(result.evidence.map(row => row.semantic.effect)).toEqual(['SUPPORT','CHALLENGE']);
+    expect(result.primarySupport + result.primaryChallenge).toBe(0);
+    expect(toDomainEvidence(result)).toEqual([]);
+  });
+  it('keeps conjunction/aspect facets and conflicting qualification states distinct', () => {
+    const [employment, adversity] = interpretCareerHouseRelationships([{...relationship(6), type:'LORD_CONJUNCTION'}]);
+    const aspect = {...employment, relationship:{...employment.relationship, type:'LORD_ASPECT' as const}, relationshipType:'LORD_ASPECT' as const, qualificationStatus:'PARTIALLY_QUALIFIED' as const};
+    const result = resolveCareerStructuralReasoning([employment, adversity, aspect]);
+    expect(result.evidence).toHaveLength(3);
+    expect(result.evidence.map(row => row.semantic.qualificationStatus)).toContain('PARTIALLY_QUALIFIED');
+    expect(new Set(result.evidence.map(row => row.semantic.facet)).size).toBe(2);
   });
 });

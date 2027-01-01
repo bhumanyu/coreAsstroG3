@@ -2,7 +2,7 @@ import type { Horoscope, Planet, PlanetAnalysis, HouseAnalysis, HouseAnalysisRep
 import type { CareerHouseRelationshipContext, CareerHouseRelationship } from './careerHouseRelationship';
 import { detectCareerHouseRelationships } from './careerHouseRelationship';
 import { interpretCareerHouseRelationships } from './careerHouseRelationshipSemantics';
-import { resolveCareerStructuralReasoning, type CareerStructuralReasoning, type CareerStructuralEvidence, careerStructuralSemanticKey, careerStructuralCorrelationKey } from './careerStructuralReasoning';
+import { resolveCareerStructuralReasoning, type CareerStructuralReasoning, type CareerStructuralEvidence, careerStructuralCorrelationKey } from './careerStructuralReasoning';
 export type { CareerStructuralReasoning } from './careerStructuralReasoning';
 import { CAREER_HOUSE_PORTFOLIO } from './careerTypes';
 import { createDomainEvidence, type DomainEvidence } from '../interpretation/DomainEvidence';
@@ -256,23 +256,28 @@ export function toDomainEvidence(
 ): readonly DomainEvidence[] {
   const result: DomainEvidence[] = [];
 
+  const counts = new Map<string, number>();
+  for (const item of structural.evidence) counts.set(item.id, (counts.get(item.id) ?? 0) + 1);
   for (const evidence of structural.evidence) {
+    // Ambiguous stable occurrences remain in C4/C7 diagnostics, not canonical votes.
+    if (counts.get(evidence.id) !== 1) continue;
+    const direction = evidence.semantic.conditional && evidence.semantic.qualificationStatus !== 'QUALIFIED'
+      ? 'NEUTRAL' : evidence.direction;
     // Handle MIXED direction by splitting into two occurrences of the same semantic fact
-    if (evidence.direction === 'MIXED') {
+    if (direction === 'MIXED') {
       const strength = mapStructuralWeightToStrength(evidence.weight);
       const role = mapStructuralRoleToEvidenceRole(evidence.role);
       const provenanceStrength = mapStructuralRoleToEvidenceStrength(evidence.role);
       const notes = `C4 structural direction: MIXED. Split into SUPPORTING and CHALLENGING occurrences of the same semantic fact; canonical dedup merges these into one MIXED record with occurrenceCount=2.`;
 
       // Use the canonical semantic ruleId (same as non-MIXED branch would produce)
-      const semanticKey = careerStructuralSemanticKey(evidence.semantic);
       const canonicalRuleId = deriveRuleIdFromStructuralEvidence(evidence);
 
       // Both occurrences share the same house to ensure identityKey collapse
       const house = evidence.relationship.houseA;
 
       // Create SUPPORTING occurrence with distinct id but shared ruleId/identity
-      const supportingId = `CAREER_STRUCTURAL:${semanticKey}:SUPPORTING`;
+      const supportingId = `${evidence.id}:SUPPORTING`;
       const supportingEvidence = createDomainEvidence({
         id: supportingId,
         sourceType: 'HOUSE',
@@ -302,7 +307,7 @@ export function toDomainEvidence(
       });
 
       // Create CHALLENGING occurrence with distinct id but shared ruleId/identity
-      const challengingId = `CAREER_STRUCTURAL:${semanticKey}:CHALLENGING`;
+      const challengingId = `${evidence.id}:CHALLENGING`;
       const challengingEvidence = createDomainEvidence({
         id: challengingId,
         sourceType: 'HOUSE',
@@ -335,10 +340,10 @@ export function toDomainEvidence(
     } else {
       // Non-MIXED directions keep their existing 1:1 mapping
       const ruleId = deriveRuleIdFromStructuralEvidence(evidence);
-      const polarity = mapStructuralDirectionToPolarity(evidence.direction);
+      const polarity = mapStructuralDirectionToPolarity(direction);
       const strength = mapStructuralWeightToStrength(evidence.weight);
       const role = mapStructuralRoleToEvidenceRole(evidence.role);
-      const provenanceEffect = mapStructuralDirectionToProvenanceEffect(evidence.direction);
+      const provenanceEffect = mapStructuralDirectionToProvenanceEffect(direction);
       const provenanceStrength = mapStructuralRoleToEvidenceStrength(evidence.role);
 
       const domainEvidence = createDomainEvidence({
