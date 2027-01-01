@@ -144,6 +144,18 @@ describe('English/Hindi localization resource parity', () => {
   it('resolves every statically referenced translation key in both languages', () => {
     const sourceDirectory = join(dirname(fileURLToPath(import.meta.url)), '..');
     const missing: string[] = [];
+    const flattenedEnglish = Object.fromEntries(
+      Object.entries(resources.en).map(([namespace, value]) => [
+        namespace,
+        flattenKeys(value as Record<string, unknown>)
+      ])
+    );
+    const flattenedHindi = Object.fromEntries(
+      Object.entries(resources.hi).map(([namespace, value]) => [
+        namespace,
+        flattenKeys(value as Record<string, unknown>)
+      ])
+    );
 
     for (const file of listSourceFiles(sourceDirectory)) {
       const source = readFileSync(file, 'utf8');
@@ -172,7 +184,14 @@ describe('English/Hindi localization resource parity', () => {
       const singletonCalls = /\bi18n\.t\(\s*['"]([^'"]+)['"]/g;
       for (const match of source.matchAll(singletonCalls)) {
         const [namespace, key] = match[1].split(/:(.*)/s).filter(Boolean);
-        if (!key || !hasTranslationKey('en', namespace, key) || !hasTranslationKey('hi', namespace, key)) {
+        const dynamicPrefix = match[1].endsWith('.');
+        const prefixKey = dynamicPrefix ? key.replace(/\.$/, '') : key;
+        const prefixPresent = dynamicPrefix &&
+          namespace &&
+          prefixKey &&
+          (flattenedEnglish[namespace] ?? []).some(candidate => candidate.startsWith(`${prefixKey}.`)) &&
+          (flattenedHindi[namespace] ?? []).some(candidate => candidate.startsWith(`${prefixKey}.`));
+        if (!key || (!prefixPresent && (!hasTranslationKey('en', namespace, key) || !hasTranslationKey('hi', namespace, key)))) {
           missing.push(`${relative(sourceDirectory, file)}: ${match[1]}`);
         }
       }

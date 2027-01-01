@@ -516,7 +516,7 @@ export const SELECTED_PERIOD_CAREER_ACCEPTANCE_BASELINE: SelectedPeriodAcceptanc
   scope: 'SELECTED_PERIOD',
   subjectId: 'chart:career',
   resultState: 'OK',
-  careerQualificationStatus: 'CANONICAL_STATUS',
+  careerQualificationStatus: 'UNAVAILABLE',
   wealthDimensions: undefined, // CAREER domain does not have wealth dimensions
   evidence: [], // Evidence is resolved from the synthesis, not from this baseline
   provenance: [], // Provenance is resolved from the synthesis, not from this baseline

@@ -1311,6 +1311,38 @@ export function interpretCareerV2(
    * They remain undefined only when the canonical producer fails; the legacy resolver result remains
    * available separately through expression and continues to drive existing C9/C10/C11 compatibility.
    */
+  const careerDashaHierarchyEvidence = Object.freeze(
+    (canonicalDashaAnalysis.hierarchy
+      ? [
+          ...canonicalDashaAnalysis.hierarchy.md.evidence,
+          ...canonicalDashaAnalysis.hierarchy.ad.evidence,
+          ...canonicalDashaAnalysis.hierarchy.pd.evidence
+        ]
+      : []).map(row => createDomainEvidence({
+        id: row.id,
+        sourceType: 'PLANET',
+        domain: 'CAREER',
+        role: 'TIMING',
+        phase: 'DASHA_ACTIVATION',
+        source: 'DASHA',
+        statement: row.statement,
+        polarity: row.direction === 'CHALLENGE'
+          ? 'CHALLENGING'
+          : row.direction === 'SUPPORT'
+            ? 'SUPPORTING'
+            : 'NEUTRAL',
+        strength: 'MODERATE',
+        priority: 1,
+        relatedEvidenceIds: row.sourceIds,
+        timing: {
+          period: row.level,
+          level: row.level,
+          planet: row.planet
+        },
+        identityKey: row.id
+      }))
+  );
+
   const internalArtifacts = Object.freeze({
     natal: canonicalNatalAnalysis,
     expression: canonicalExpressionAnalysis,
@@ -1322,6 +1354,7 @@ export function interpretCareerV2(
     canonicalCareerFinalSynthesis: canonicalC11Result,
     cw01DashaTimingHierarchy: cw01Result.timingHierarchy,
     careerDashaEvidence: canonicalDashaAnalysis.evidence,
+    careerDashaHierarchyEvidence,
     careerOrchestrationDiagnostics: foundationWithAdapterDiagnostics.diagnostics,
     careerOrchestrationQuarantineRecords: canonicalCareerFoundation.quarantineRecords,
     careerAvailabilityDiagnosticTrace: Object.freeze({

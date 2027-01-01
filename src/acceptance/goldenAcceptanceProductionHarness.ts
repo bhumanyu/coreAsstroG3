@@ -485,8 +485,15 @@ function conclusionFromValues(
     };
   }
 
+  const careerDashaHierarchyEvidence = (interpretation as {
+    readonly conclusionData?: {
+      readonly internalArtifacts?: {
+        readonly careerDashaHierarchyEvidence?: readonly EvidenceResolverRecord[];
+      };
+    };
+  }).conclusionData?.internalArtifacts?.careerDashaHierarchyEvidence ?? [];
   const resolutionMap = resolveEvidenceIds(items.map(item => item.id), {
-    domainUniverse: interpretation.evidence,
+    domainUniverse: [...interpretation.evidence, ...careerDashaHierarchyEvidence],
     externalNamespaces
   }, domain);
 

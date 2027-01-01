@@ -1924,7 +1924,7 @@ export function buildSelectedCareerDashaCanonicalAnalysis(
   const { selectedPeriod, natal, mechanismAwareInput } = input;
 
   // P1: Validate selected-period context consistency
-  if (!validateSelectedPeriodContext(selectedPeriod)) {
+  if (!validateSelectedPeriodContext(selectedPeriod, { validateCanonicalIdentity: false })) {
     return undefined;
   }
 

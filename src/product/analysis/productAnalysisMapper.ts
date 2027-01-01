@@ -1097,8 +1097,6 @@ export function projectCareerHierarchyEvidence(
   const hierarchy = canonical?.hierarchy;
   if (!hierarchy) return { evidence: [], periods };
   const evidence: ProductEvidence[] = [];
-  // Detect ambiguous membership before accepting any row. A duplicate ID in
-  // different activations is not resolved by traversal order or by its planet.
   const owners = new Map<string, Set<string>>();
   for (const activation of [hierarchy.md, hierarchy.ad, hierarchy.pd]) {
     if (!activation) continue;
@@ -1115,9 +1113,6 @@ export function projectCareerHierarchyEvidence(
       !activation.periodId || !period.periodId ||
       activation.periodId !== period.periodId ||
       activation.parentPeriodId !== period.parentPeriodId) return period;
-
-    // MD has no parent. AD and PD require the actual parent identity, not
-    // merely equality between two absent values.
     if (period.level === 'MD') {
       if (period.parentPeriodId !== undefined) return period;
     } else {
@@ -1127,7 +1122,6 @@ export function projectCareerHierarchyEvidence(
       if (!period.parentPeriodId || period.parentPeriodId !== parent?.periodId ||
         period.parentPeriodId !== parentActivation?.periodId) return period;
     }
-
     const seen = new Set<string>();
     const rows = activation.evidence.filter(row => {
       if (row.level !== period.level || !row.id || owners.get(row.id)?.size !== 1 ||
@@ -1469,9 +1463,9 @@ function mapCareer(
             }
           : {}),
         // These fields are C11-owned presentation facts, not C9 hierarchy verdicts.
-        currentActivation: canonicalDasha ? (c11 ? detail?.currentActivation : undefined)
+        currentActivation: canonicalDasha ? (c11 && c11.finalStatus !== 'INSUFFICIENT_DATA' ? detail?.currentActivation : undefined)
           : detail?.timing?.status === 'AVAILABLE' ? detail.timing.currentActivation || detail.currentActivation : undefined,
-        currentPressure: canonicalDasha ? (c11 ? detail?.currentPressure : undefined)
+        currentPressure: canonicalDasha ? (c11 && c11.finalStatus !== 'INSUFFICIENT_DATA' ? detail?.currentPressure : undefined)
           : detail?.timing?.status === 'AVAILABLE' ? detail.timing.currentPressure || detail.currentPressure : undefined
       },
       transit: {

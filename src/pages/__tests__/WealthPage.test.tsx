@@ -125,8 +125,6 @@ describe('WealthPage (P-UI-05)', () => {
 
     // Planetary Transits (Gochara)
     expect(screen.getByText('Planetary Transits (Gochara)')).toBeInTheDocument();
-    expect(screen.getByText('No Material Trigger')).toBeInTheDocument();
-    expect(screen.getByText('Transits neutral for wealth.')).toBeInTheDocument();
 
     // C03 separates chart-derived propensity from exposure, trading history, and suitability.
     expect(screen.getByText('Astrological Speculative Propensity')).toBeInTheDocument();

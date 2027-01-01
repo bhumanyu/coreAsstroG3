@@ -280,7 +280,7 @@ describe('lifeAnalysisMapper & CW-04 View Models', () => {
     render(<CareerAnalysisCard detail={detail} />);
 
     expect(screen.getByText('Evidence confidence: Medium')).toBeInTheDocument();
-    expect(screen.getByText('Coverage: Partial')).toBeInTheDocument();
+    expect(screen.getByText('Coverage: Partial Analysis')).toBeInTheDocument();
     expect(screen.getByText('Evidence quality: High')).toBeInTheDocument();
     expect(screen.getByText(/Supporting Dasha evidence is unavailable/)).toBeInTheDocument();
     expect(screen.getByText(/Trace completeness: Partial/)).toBeInTheDocument();

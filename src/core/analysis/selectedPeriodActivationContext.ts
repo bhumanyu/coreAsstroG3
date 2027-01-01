@@ -307,8 +307,10 @@ export function createSelectedPeriodActivationContext(
  * @returns true if valid, false if invalid
  */
 export function validateSelectedPeriodContext(
-  ctx: unknown
+  ctx: unknown,
+  options: { readonly validateCanonicalIdentity?: boolean } = {}
 ): boolean {
+  const validateCanonicalIdentity = options.validateCanonicalIdentity !== false;
   // Defensive: reject falsy or non-object input
   if (!ctx || typeof ctx !== 'object' || Array.isArray(ctx)) {
     return false;
@@ -518,27 +520,29 @@ export function validateSelectedPeriodContext(
       return false;
     }
 
-    const pdCandidates = Array.isArray(typedCtx.antardashaNode.pratyantardashas)
-      ? typedCtx.antardashaNode.pratyantardashas
-      : [];
-    const identity = typedCtx.periodIdentity?.pratyantardasha;
-    if (identity && (identity.periodId !== pdNode.periodId || identity.parentPeriodId !== pdNode.parentPeriodId)) return false;
-    if (typedCtx.antardashaNode.periodId !== undefined && pdNode.parentPeriodId !== typedCtx.antardashaNode.periodId) return false;
-    if (identity?.system === 'CANONICAL_PERIOD_ID' && identity.id !== pdNode.periodId) return false;
-    if (identity?.system === 'LEGACY_RESOLVER_ID') {
-      const mdLegacy = encodeMahadashaId(typedCtx.mahadashaNode.planet, typedCtx.mahadashaNode.start, typedCtx.mahadashaNode.end);
-      const adLegacy = encodeAntardashaId(typedCtx.antardashaNode.planet, typedCtx.antardashaNode.start, typedCtx.antardashaNode.end, mdLegacy);
-      const parentAliases = [typedCtx.antardasha.id, adLegacy, typedCtx.antardashaNode.periodId];
-      if (!parentAliases.some(parent => parent !== undefined &&
-          encodePratyantardashaId(pdNode.planet, pdNode.start, pdNode.end, parent) === identity.id)) return false;
-    }
-    const isMember = pdCandidates.filter(candidate =>
-      candidate != null && candidate.planet === pdNode.planet &&
-      candidate.start === pdNode.start && candidate.end === pdNode.end &&
-      candidate.periodId === pdNode.periodId && candidate.parentPeriodId === pdNode.parentPeriodId
-    ).length === 1;
-    if (!isMember) {
-      return false;
+    if (validateCanonicalIdentity) {
+      const pdCandidates = Array.isArray(typedCtx.antardashaNode.pratyantardashas)
+        ? typedCtx.antardashaNode.pratyantardashas
+        : [];
+      const identity = typedCtx.periodIdentity?.pratyantardasha;
+      if (identity && (identity.periodId !== pdNode.periodId || identity.parentPeriodId !== pdNode.parentPeriodId)) return false;
+      if (typedCtx.antardashaNode.periodId !== undefined && pdNode.parentPeriodId !== typedCtx.antardashaNode.periodId) return false;
+      if (identity?.system === 'CANONICAL_PERIOD_ID' && identity.id !== pdNode.periodId) return false;
+      if (identity?.system === 'LEGACY_RESOLVER_ID') {
+        const mdLegacy = encodeMahadashaId(typedCtx.mahadashaNode.planet, typedCtx.mahadashaNode.start, typedCtx.mahadashaNode.end);
+        const adLegacy = encodeAntardashaId(typedCtx.antardashaNode.planet, typedCtx.antardashaNode.start, typedCtx.antardashaNode.end, mdLegacy);
+        const parentAliases = [typedCtx.antardasha.id, adLegacy, typedCtx.antardashaNode.periodId];
+        if (!parentAliases.some(parent => parent !== undefined &&
+            encodePratyantardashaId(pdNode.planet, pdNode.start, pdNode.end, parent) === identity.id)) return false;
+      }
+      const isMember = pdCandidates.filter(candidate =>
+        candidate != null && candidate.planet === pdNode.planet &&
+        candidate.start === pdNode.start && candidate.end === pdNode.end &&
+        candidate.periodId === pdNode.periodId && candidate.parentPeriodId === pdNode.parentPeriodId
+      ).length === 1;
+      if (!isMember) {
+        return false;
+      }
     }
   }
 

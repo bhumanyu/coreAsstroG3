@@ -67,7 +67,8 @@ describe('P-030 Deterministic Traceable Why Experience', () => {
       expect(item.traceability.evidenceId).toBe(item.id);
       expect(item.traceability.domain).toBe(item.domain);
       expect(item.statement).toBeTruthy();
-      expect(item.source.label).toBeTruthy();
+      expect(item.source.type).toBeTruthy();
+      expect(item.source.source).toBeTruthy();
       expect(item.availability).toBe('AVAILABLE');
     }
   });
@@ -509,7 +510,7 @@ describe('P-030 Deterministic Traceable Why Experience', () => {
 
     expect(why.evidence).toHaveLength(1);
     expect(why.evidence[0].source.type).toBe('OTHER');
-    expect(why.evidence[0].source.label).toBe('Natal Chart (D1)');
+    expect(why.evidence[0].source.source).toBe('D1');
   });
 
   it('Test 15: NEUTRAL polarity mapping — NEUTRAL DomainEvidence maps to displayPolarity NEUTRAL when not explicitly in supporting or challenging sets', () => {
@@ -577,7 +578,7 @@ describe('P-030 Deterministic Traceable Why Experience', () => {
     const sourceVM = mapEvidenceSource(evidenceWithRuleId);
     expect(sourceVM.calculationId).toBeUndefined();
     expect(sourceVM.type).toBe('HOUSE');
-    expect(sourceVM.label).toBe('Natal House (D1)');
+    expect(sourceVM.source).toBe('D1');
 
     // Test across various sources
     const vargaVM = mapEvidenceSource({ ...evidenceWithRuleId, sourceType: 'VARGA', source: 'D10' });
@@ -610,7 +611,7 @@ describe('P-030 Deterministic Traceable Why Experience', () => {
 
     const sourceVM = mapEvidenceSource(unclassifiedEvidence);
     expect(sourceVM.type).toBe('OTHER');
-    expect(sourceVM.label).toBe('Natal Chart (D1)');
+    expect(sourceVM.source).toBe('D1');
     expect(sourceVM.calculationId).toBeUndefined();
   });
 

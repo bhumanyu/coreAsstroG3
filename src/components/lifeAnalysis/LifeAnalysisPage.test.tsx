@@ -97,6 +97,8 @@ describe('LifeAnalysisPage', () => {
       {
         source: 'DASHA',
         title: 'Jupiter Mahadasha / Sun Antardasha',
+        level: 'MD',
+        planet: 'JUPITER',
         period: '2025 - 2027',
         domains: [
           { domain: 'CAREER', effect: 'SUPPORT' },
@@ -109,6 +111,7 @@ describe('LifeAnalysisPage', () => {
       {
         source: 'TRANSIT',
         title: 'Saturn transit 8th from Moon',
+        planet: 'SATURN',
         period: '2026',
         domains: [
           { domain: 'CAREER', effect: 'CHALLENGE' },
@@ -669,14 +672,14 @@ describe('LifeAnalysisPage', () => {
 
     // Timing activation title and statement
     expect(
-      screen.getByText('Jupiter Mahadasha / Sun Antardasha')
+      screen.getByText('Mahadasha (Jupiter)')
     ).toBeInTheDocument();
     expect(
       screen.getByText(/Harmonious dasha activation elevating vocational status/i)
     ).toBeInTheDocument();
 
     // Verify timing has impact badges
-    expect(screen.getByText('Saturn transit 8th from Moon')).toBeInTheDocument();
+    expect(screen.getByText('Transit (Saturn)')).toBeInTheDocument();
     expect(screen.getByText('Current Tension / Divergent Effects')).toBeInTheDocument();
   });
 

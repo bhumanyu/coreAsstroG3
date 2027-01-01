@@ -1113,7 +1113,7 @@ describe('release gate report', () => {
           reason: 'Reviewed exception',
           approver: 'Reviewer',
           approvedAt: '2026-10-01T00:00:00Z',
-          expiresAt: '2027-01-01T00:00:00Z'
+          expiresAt: '2028-01-01T00:00:00Z'
         }]
       }
     }, REQUIRED_RELEASE_GATE_IDS)).toBe(false);
@@ -1126,7 +1126,7 @@ describe('release gate report', () => {
           reason: 'Reviewed exception',
           approver: 'Reviewer',
           approvedAt: '2026-10-01T00:00:00Z',
-          expiresAt: '2027-01-01T00:00:00Z'
+          expiresAt: '2028-01-01T00:00:00Z'
         }]
       },
       policyVersion: RELEASE_POLICY_VERSION + 1

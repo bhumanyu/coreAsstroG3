@@ -203,6 +203,7 @@ export interface CareerInternalArtifacts {
   /** Legacy CW-01 per-level timing confidence; distinct from canonical C9 data. */
   readonly cw01DashaTimingHierarchy?: import('../reasoning/reasoningTypes').TimingHierarchyResult;
   readonly careerDashaEvidence: readonly DomainEvidence[];
+  readonly careerDashaHierarchyEvidence?: readonly DomainEvidence[];
   readonly careerAvailabilityDiagnosticTrace?: CareerAvailabilityDiagnosticTrace;
   readonly careerOrchestrationDiagnostics?: readonly import('./orchestration/canonicalCareerContracts').OrchestrationDiagnostic[];
   readonly careerOrchestrationQuarantineRecords?: readonly import('./orchestration/canonicalCareerContracts').OrchestrationQuarantineRecord[];

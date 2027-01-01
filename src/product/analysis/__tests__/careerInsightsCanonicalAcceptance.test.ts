@@ -273,16 +273,17 @@ describe.each(fixtureKinds)('PR-148 canonical production Career Insights accepta
 describe('PR-148 independent emitted source inventory', () => {
   // Pinned inventory of every technical.source literal the canonical
   // fixtures emit through selectCareerViewModel, mapped to the family
-  // classifyEvidenceFamily must return. D1/D10/DASHA are the documented
+  // classifyEvidenceFamily must return. D1/D10 are the documented
   // unverified literals from CAREER-INSIGHTS-REDESIGN.md §2.1: the canonical
   // mapper emits them but the applicability contract has not admitted them,
   // so they fail closed as LINKAGE_UNRESOLVED. A newly emitted literal fails
   // this test explicitly instead of silently suppressing as UNKNOWN.
   const EXPECTED_SOURCE_FAMILIES: Readonly<Record<string, CareerEvidenceFamily>> = {
     C4_STRUCTURAL_REASONING: 'ORDINARY',
+    C9_DASHA: 'C9_PERIOD_CONDITION',
     D1: 'UNKNOWN',
     D10: 'UNKNOWN',
-    DASHA: 'UNKNOWN'
+    DASHA: 'UNKNOWN',
   };
 
   it('pins every emitted technical.source literal to its classified family', () => {
