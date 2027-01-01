@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { Planet } from '../../types';
+import { resolveCareerStructuralReasoning } from './careerStructuralReasoning';
+import { interpretCareerHouseRelationships, requalifyCareerHouseRelationshipSemantics } from './careerHouseRelationshipSemantics';
+import type { CareerPlanetaryConditionResult } from './careerPlanetaryCondition';
 
 import {
   buildCareerStructuralReasoning,
@@ -17,7 +21,33 @@ import {
   deduplicateReasoningEvidence
 } from '../reasoning/deduplicateEvidence';
 
+// These tests exercise polarity projection of an individually qualified MIXED
+// relationship, not an aggregate mixed chart or pre-C6 unqualified semantics.
+function qualifiedMixedStructuralReasoning() {
+  const semantics = interpretCareerHouseRelationships([{
+    type: 'EXCHANGE', houseA: 10, houseB: 8,
+    lordA: Planet.MERCURY, lordB: Planet.VENUS, reason: 'Synthetic qualified exchange.'
+  }]);
+  const conditions = [Planet.MERCURY, Planet.VENUS].map(planet => ({
+    planet, relevance: 'PRIMARY', condition: 'STRONG', dignity: 'OWN_SIGN',
+    affliction: 'NONE', motion: 'DIRECT', combustion: 'NOT_COMBUST',
+    positiveFactors: [{ type: 'DIGNITY', effect: 'SUPPORT', statement: 'Own sign.' }],
+    negativeFactors: [], relatedPlanets: [], conditional: false,
+    assessment: 'FULL', statement: 'Fully assessed synthetic condition.'
+  } as CareerPlanetaryConditionResult));
+  return resolveCareerStructuralReasoning(requalifyCareerHouseRelationshipSemantics(semantics, conditions));
+}
+
 describe('C4 MIXED evidence identity contract', () => {
+  it('does not promote unqualified chart relationships into mixed polarity evidence', () => {
+    const before = buildCareerStructuralReasoning({ horoscope: MIXED_STRUCTURAL_CHART });
+    const conditional = before.evidence.filter(row => row.semantic.conditional);
+    expect(conditional.length).toBeGreaterThan(0);
+    expect(conditional.every(row => row.semantic.qualificationStatus === 'UNQUALIFIED' && row.direction === 'NEUTRAL')).toBe(true);
+    const rows = toDomainEvidence(before);
+    expect(rows.every(row => row.polarity === 'NEUTRAL')).toBe(true);
+  });
+
   it('preserves unique occurrence ids for non-MIXED structural evidence', () => {
     const structuralReasoning =
       buildCareerStructuralReasoning({
@@ -39,9 +69,7 @@ describe('C4 MIXED evidence identity contract', () => {
 
   it('produces distinct occurrence ids for the SUPPORTING and CHALLENGING occurrences', () => {
     const structuralReasoning =
-      buildCareerStructuralReasoning({
-        horoscope: MIXED_STRUCTURAL_CHART
-      });
+      qualifiedMixedStructuralReasoning();
 
     const mixedEvidence =
       structuralReasoning.evidence.filter(
@@ -92,9 +120,7 @@ describe('C4 MIXED evidence identity contract', () => {
 
   it('preserves one shared semantic rule identity across MIXED occurrences', () => {
     const structuralReasoning =
-      buildCareerStructuralReasoning({
-        horoscope: MIXED_STRUCTURAL_CHART
-      });
+      qualifiedMixedStructuralReasoning();
 
     const mixedEvidence =
       structuralReasoning.evidence.filter(
@@ -147,9 +173,7 @@ describe('C4 MIXED evidence identity contract', () => {
 
   it('preserves MIXED effect in provenance for both occurrences', () => {
     const structuralReasoning =
-      buildCareerStructuralReasoning({
-        horoscope: MIXED_STRUCTURAL_CHART
-      });
+      qualifiedMixedStructuralReasoning();
 
     const domainEvidence =
       toDomainEvidence(
@@ -186,9 +210,7 @@ describe('C4 MIXED evidence identity contract', () => {
 
   it('uses the same semantic subject/object identity for both MIXED occurrences', () => {
     const structuralReasoning =
-      buildCareerStructuralReasoning({
-        horoscope: MIXED_STRUCTURAL_CHART
-      });
+      qualifiedMixedStructuralReasoning();
 
     const domainEvidence =
       toDomainEvidence(
@@ -257,9 +279,7 @@ describe('C4 MIXED evidence identity contract', () => {
 
   it('derives the same identityKey for both MIXED occurrences', () => {
     const structuralReasoning =
-      buildCareerStructuralReasoning({
-        horoscope: MIXED_STRUCTURAL_CHART
-      });
+      qualifiedMixedStructuralReasoning();
 
     const domainEvidence =
       toDomainEvidence(
@@ -322,9 +342,7 @@ describe('C4 MIXED evidence identity contract', () => {
 
   it('maps each individual C4 MIXED occurrence pair to exactly one identityKey', () => {
     const structuralReasoning =
-      buildCareerStructuralReasoning({
-        horoscope: MIXED_STRUCTURAL_CHART
-      });
+      qualifiedMixedStructuralReasoning();
 
     const domainEvidence =
       toDomainEvidence(
@@ -383,9 +401,7 @@ describe('C4 MIXED evidence identity contract', () => {
 
   it('deduplicates MIXED occurrences into exactly one canonical semantic fact', () => {
     const structuralReasoning =
-      buildCareerStructuralReasoning({
-        horoscope: MIXED_STRUCTURAL_CHART
-      });
+      qualifiedMixedStructuralReasoning();
 
     const domainEvidence =
       toDomainEvidence(
@@ -433,9 +449,7 @@ describe('C4 MIXED evidence identity contract', () => {
 
   it('retains both occurrence ids as sourceIds after semantic deduplication', () => {
     const structuralReasoning =
-      buildCareerStructuralReasoning({
-        horoscope: MIXED_STRUCTURAL_CHART
-      });
+      qualifiedMixedStructuralReasoning();
 
     const domainEvidence =
       toDomainEvidence(
@@ -485,9 +499,7 @@ describe('C4 MIXED evidence identity contract', () => {
 
   it('does not add the two MIXED occurrences together as evidentiary weight', () => {
     const structuralReasoning =
-      buildCareerStructuralReasoning({
-        horoscope: MIXED_STRUCTURAL_CHART
-      });
+      qualifiedMixedStructuralReasoning();
 
     const domainEvidence =
       toDomainEvidence(
@@ -566,9 +578,7 @@ describe('C4 MIXED evidence identity contract', () => {
 
   it('is deterministic regardless of SUPPORTING/CHALLENGING occurrence order', () => {
     const structuralReasoning =
-      buildCareerStructuralReasoning({
-        horoscope: MIXED_STRUCTURAL_CHART
-      });
+      qualifiedMixedStructuralReasoning();
 
     const domainEvidence =
       toDomainEvidence(
