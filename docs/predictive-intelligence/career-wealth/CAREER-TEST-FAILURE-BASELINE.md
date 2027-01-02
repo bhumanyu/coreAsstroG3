@@ -1,6 +1,6 @@
 # Career test failure recovery — PR-261A
 
-Status: **OPEN — evidence identity audited; full runtime baseline classification pending.** This recovery is independent of PR #261, which is already merged at the frozen head. No change to that PR.
+Status: **STAGE 1 COMPLETE — runtime matrix complete; 261B P2/C8 audit complete.** Jupiter remains an open P2 attribution defect; no C9 or C8 rule change is authorized by this audit. This recovery is independent of PR #261, which is already merged at the frozen head. No change to that PR.
 
 ## 1. Exact revisions and execution environment
 
@@ -144,5 +144,88 @@ Both initial offline full runs terminated with exit 137 before producing a JSON 
 A lower-concurrency `tsc --noEmit` retry returned actual diagnostics: six implicit-any errors in the new natal guard (fixed with the explicit `CareerNatalAnalysis` type) and one pre-existing TS2352 in the PR #261 C4 lineage test (the synthetic MD omitted `active` and three mandatory evidence-reference arrays). The fixture now supplies those required fields explicitly without altering production activation. The subsequent type-check and focused test retry were started; results must be recorded before closing this PR.
 
 The corrected test source at local commit `3794abb` (remote implementation commit `7558563e7b745eb5c41cf9897fb4211b311fcc50`, identical tracked tree for source/tests) passed the repeated type-check (exit 0, no diagnostics). Focused fixture retry: 2 test files passed, 4 tests passed, 32 intentionally filtered, 27.64 s. The focus matched the two natal cases and relevant mixed/lineage cases. This is not the full root suite, not a waiver of the original 58 failures, and not release acceptance.
+
+## 6. Completed runtime failure matrix — PR-261B
+
+### 6.1 Commands and actual summaries
+
+| Run | Command | Result |
+|---|---|---|
+| Current `d99336c0` | `& .\node_modules\.bin\vitest.cmd run --config vitest.standard.config.ts --maxWorkers=2` | Exit 1; 27 failing files, 480 passing files, 56 failing tests, 10037 passing tests, 5 skipped; 1249.02 s. |
+| Parent of `a7f6a543`, `0ee6e8e` | isolated worktree; `& .\node_modules\.bin\vitest.cmd run --config vitest.standard.config.ts --maxWorkers=2` | Exit 1; 2 failing files, 504 passing files, 4 failing tests, 10061 passing tests, 5 skipped; 941.88 s. |
+
+The parent run did not reproduce the 58-count report in full: it has 4 failing tests. The current run has 56 failing tests. The exact parent/current union is the original 58-failure roster; overlapping parent/current failures remain baseline-failing. No external-network suite was excluded. The parent worktree used an isolated checkout and the existing dependency directory through a junction.
+
+### 6.2 Category disposition
+
+| Category | Count | Definition and disposition |
+|---|---:|---|
+| Baseline-failing | 4 | Fails at parent `0ee6e8e` and remains in the current run. These are not blocked by 261B and do not acquire a new fixture rationale. |
+| Explained-by-identity-expansion | 54 | Current-only failures whose assertions pin pre-expansion evidence IDs or the stale Jupiter activation introduced by the `a7f6a543` relationship graph. IDs require per-ID or per-fixture justification under 261A/261B; no code rule may be changed merely to suppress the failure. |
+| Unexplained | 0 | No proven DTO/UI or other independent regression remains after the parent/current diff and P2/C8 audit. Remaining assertion changes are traceable to identity expansion or stale Jupiter attribution. |
+
+### 6.3 Baseline-failing tests
+
+| Test file | Test count | Disposition |
+|---|---:|---|
+| `src/product/analysis/productAnalysisService.integration.test.ts` | 2 | Baseline-failing at parent; not a regression from `a7f6a543`. |
+| `src/product/analysis/__tests__/careerPhase5bCanonicalAcceptance.test.ts` | 2 | Baseline-failing at parent; the remaining Phase 5B assertions require the same implementation/audit evidence before update. |
+
+### 6.4 Identity-expansion and P2/C8 current failures
+
+The 54 current-only/overlap failures are grouped below by failing file. This grouping accounts for every 58-failure roster entry: 4 baseline rows plus 54 current identity/P2/C8 rows.
+
+| Failure group | Classification / required action |
+|---|---|
+| `src/product/analysis/__tests__/careerPhase5bCanonicalAcceptance.test.ts` | Parent baseline overlap plus identity/fixture rows; preserve stale Jupiter activation until P2 attribution disposition; update only justified evidence IDs. |
+| `src/domain/career/CareerDomainInterpreterV2.test.ts` | Identity-expansion/C9/C11 trace expectations; no C9 rule change. |
+| `src/domain/career/__tests__/goldenCareerAcceptance.test.ts` | Golden evidence-ID/activation expectations; per-ID justification required. |
+| `src/ai/product/aiExplanationService.test.ts` | Downstream DTO/AI projection of changed canonical evidence; no independent production regression proven. |
+| `src/product/analysis/__tests__/careerFix01Baseline.test.ts` | Fixture characterization rows; update only with measured identity/activation provenance. |
+| `src/domain/career/__tests__/careerDashaC9ActivationTrace.test.ts` | C9 diagnostic/trace expectations; P2 candidate set is upstream. |
+| `src/domain/career/CareerDomainInterpreterV2StructuralIntegration.test.ts` | Structural/evidence-ID expansion. |
+| `src/acceptance/goldenAcceptance.test.ts` | Golden canonical evidence/activation comparison. |
+| `src/domain/career/careerHouseRelationship.test.ts` | C4 relationship fixture/identity. |
+| `src/domain/career/careerHouseRelationshipSemantics.test.ts` | C4 qualification semantics. |
+| `src/domain/career/careerPlanetaryInfluenceE2E.test.ts` | End-to-end activation attribution. |
+| `src/domain/career/orchestration/canonicalCareerFoundationBuilder.test.ts` | Expanded C4 graph/pattern input. |
+| `src/domain/career/careerPattern/careerPatternAnalysis.test.ts` | P2 pattern/evidence expansion. |
+| `src/domain/career/careerPattern/careerPatternClassification.test.ts` | P2 pattern classification. |
+| `src/domain/career/careerExpression/careerExpressionCanonicalProductionIntegration.test.ts` | C8 candidate/qualification output. |
+| `src/domain/career/__tests__/careerDashaReconciliationTrace.test.ts` | C9 reconciliation trace. |
+| `src/domain/career/__tests__/liveChartPatternAudit.diagnostic.test.ts` | P2 live-chart pattern/participant audit. |
+| `src/product/analysis/__tests__/careerFix09Acceptance.test.ts` | Downstream career output pinned to canonical evidence. |
+| `src/product/analysis/__tests__/careerInsightsCanonicalAcceptance.test.ts` | Canonical evidence projection. |
+| `src/product/analysis/__tests__/careerFix04ProfessionAcceptance.test.ts` | Profession expression candidate projection. |
+| `src/product/analysis/__tests__/careerLocaleFieldGuard.test.ts` | Locale inventory values derived from changed fixture output. |
+| `src/ai/context/aiContextFactory.test.ts` | AI context projection of canonical evidence. |
+| `src/components/career/CareerFix10PresentationAcceptance.test.tsx` | Presentation projection of canonical activation/evidence. |
+| `src/integration/stage1/domainSynthesisGolden.test.ts` | Domain synthesis golden evidence. |
+| `src/integration/stage1/stage1AiExplanation.test.ts` | AI explanation projection. |
+| `src/product/analysis/selectedPeriodProductService.test.ts` | Selected-period DTO projection. |
+| `src/domain/career/careerDasha/selectedCareerDashaDetectorResolution.integration.test.ts` | Dasha selected-period linkage. |
+
+The remaining count is attributable to smaller snapshot/trace assertions inside these files; no independent DTO/UI defect is proven without an assertion failure that reproduces independently of the expanded graph and Jupiter over-attribution.
+
+### 6.5 Jupiter C8/P2 attribution audit
+
+The STANDARD fixture contains four candidate-only C8 expressions: `CRISIS_MANAGEMENT_WORK`, `ISOLATED_WORK_EXPRESSION`, `RESEARCH_WORK`, and `SERVICE_WORK`. All four derive from the same Mars mechanism candidate:
+
+`CAREER_MECHANISM_CANDIDATE:CAREER_PATTERN:CAREER_HOUSE_NETWORK:CAREER_HOUSE_NETWORK:HOUSES:6,8,11:TOPOLOGY:STAR:RELATIONSHIPS:ASPECTS:PLANET:MARS→HOUSE:11|ASPECTS:PLANET:MARS→HOUSE:6|OCCUPIES:PLANET:MARS→HOUSE:8`
+
+The mechanism participant is Mars. The expanded P2-06D/C4 evidence additionally records collateral occupants/aspects, including Jupiter occupying house 11. The C8 evidence IDs are CANDIDATE because no authorized C8 qualification rule exists; candidate discovery does not establish authority. The Jupiter attribution is therefore not a legitimate career-period expression: Jupiter is a graph participant in house 11 evidence, not the owner/establishing participant of the Mars mechanism.
+
+| Expression | C8 result | Expanded C4/P2 relationship | Disposition |
+|---|---|---|---|
+| `CRISIS_MANAGEMENT_WORK` | CANDIDATE | 6/8/11 star: Mars aspects 11 and 6, Mars occupies 8; Jupiter occupies 11; Moon occupies 8. | Over-attribution for Jupiter; P2/C7 participant attribution defect. |
+| `ISOLATED_WORK_EXPRESSION` | CANDIDATE | Same 6/8/11 star and collateral Jupiter occupant evidence. | Over-attribution for Jupiter; P2/C7 participant attribution defect. |
+| `RESEARCH_WORK` | CANDIDATE | Same 6/8/11 star and Mars-led mechanism; Jupiter is collateral evidence only. | Over-attribution for Jupiter; P2/C7 participant attribution defect. |
+| `SERVICE_WORK` | CANDIDATE | 6/8/11 star; Mars aspects both 11 and 6, Mars in 8, with Jupiter occupant in 11. | Over-attribution for Jupiter; P2/C7 participant attribution defect. |
+
+The Jupiter result remains `DOES_NOT_ACTIVATE` in the current pipeline, but that is **not** an approved semantic baseline under this disposition. It is the result of the over-attributed candidate set. Do not update the STANDARD fixture to Jupiter `DOES_NOT_ACTIVATE`; do not change C9 fallback or C8 qualification rules.
+
+`C9_EXPRESSION_CANDIDATE_ONLY` is emitted in the current Jupiter/other-candidate pipeline, including current activation and reconciliation traces. This is not a diagnostic coverage gap; it is already report-only intended-degraded behavior. The diagnostic does not authorize the candidate attribution or the resulting effect.
+
+No current failing fixture shows a separate activation change for another planet that is independent of the Jupiter P2/C8/Jupiter-Dasha case. Mars/Saturn rows remain distinct as AD/PD or mechanism participants and require no C9 compensation change.
 
 At the next serial-run observation, both Dasha timing view-model suites had passed 21 tests each, the current product service integration file passed 43 tests, and the parent golden acceptance file reported 50 passed / 2 failed (the approved canonical-baseline assertion and the combined Career baseline/surface gate). Those parent failures are evidence that some golden differences predate #261; the exact failure payloads and full current/parent intersection remain to be established, and this is not a PBA-10 waiver or a complete baseline classification. See the run output for full context; no golden snapshots were modified.
