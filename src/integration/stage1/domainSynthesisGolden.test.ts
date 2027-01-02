@@ -29,7 +29,9 @@ describe('Domain Synthesis Golden Integration (P-028)', () => {
     const wealthSummary = analysis.domains.find((d) => d.domain === 'WEALTH');
 
     expect(careerSummary).toBeDefined();
-    expect(careerSummary?.strength === 'VERY_STRONG' || careerSummary?.strength === 'STRONG').toBe(true);
+    // Canonical career natal promise is MIXED after C11 qualification gating;
+    // the synthesis strength normalizer maps MIXED to MODERATE.
+    expect(careerSummary?.strength).toBe('MODERATE');
     expect(careerSummary?.primaryConclusion.length).toBeGreaterThan(0);
 
     expect(wealthSummary).toBeDefined();
@@ -39,9 +41,10 @@ describe('Domain Synthesis Golden Integration (P-028)', () => {
     ).toBe(true);
     expect(wealthSummary?.primaryConclusion.length).toBeGreaterThan(0);
 
-    // 3. Strongest Domains
-    expect(analysis.strongestDomains).toContain('CAREER');
+    // 3. Strongest Domains — career is MODERATE (from MIXED natal promise) and
+    // no longer qualifies as a strongest domain; wealth remains STRONG.
     expect(analysis.strongestDomains).toContain('WEALTH');
+    expect(analysis.strongestDomains).not.toContain('CAREER');
 
     // 4. Overall Conclusion
     expect(analysis.conclusion.status).toBeDefined();

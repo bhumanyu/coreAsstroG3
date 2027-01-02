@@ -96,9 +96,11 @@ function evaluateNetworkFamilies(network: CareerHouseNetwork): {
 }
 
 // Report-only audit for the frozen Bokaro/Virgo-lagna fixture. The fixture is
-// deterministic, so the audit ASSERTS the observed zero-network outcome rather
-// than leaving it ambiguous: no planet touches two or more career houses in the
-// SHARED_PARTICIPANT projection, so no connected component of >=2 houses forms.
+// deterministic, so the audit ASSERTS the observed outcome rather than leaving
+// it ambiguous: since the a7f6a543 secondary-house expansion, planets touch
+// multiple career houses in the SHARED_PARTICIPANT projection, forming one
+// CLUSTER CAREER_HOUSE_NETWORK (generic classification, candidate-only
+// downstream).
 describe('Career pattern detection — live-chart report-only audit (Bokaro/Virgo lagna)', () => {
   it('dumps C4 relationships, detected networks, and per-network pattern-family outcomes', () => {
     const horoscope = calculateHoroscope(BOKARO_BIRTH_DETAILS);
@@ -240,12 +242,18 @@ describe('Career pattern detection — live-chart report-only audit (Bokaro/Virg
     console.log(`foundation patternCandidates: ${foundation.patternCandidates.length}, totalPatterns: ${foundation.metadata.totalPatterns}`);
     console.log(`foundation networkResolutionStatus: ${foundation.c8StageDiagnostics.networkResolutionStatus}`);
 
-    // Frozen-fixture assertion: the Bokaro chart produces zero career networks.
-    expect(networks).toHaveLength(0);
+    // 261B: frozen-fixture update. The a7f6a543 identity expansion added
+    // portfolio.secondary houses to the C4 pair enumeration; P2-02 admits all
+    // graph edges touching career-eligible houses (no qualification filter —
+    // deferred to pattern/mechanism qualification). The Bokaro chart now
+    // yields one generic CLUSTER CAREER_HOUSE_NETWORK over 11 houses instead
+    // of zero networks. Every edge traces to a real C4 relationship row.
+    expect(networks).toHaveLength(1);
+    expect(networks[0].topology).toBe('CLUSTER');
     // The audit's manual assembly must not drift from the canonical pipeline.
     expect(auditPatternIds).toEqual(foundationPatternIds);
     expect(canonicalPatterns.patterns.length).toBe(foundation.metadata.totalPatterns);
-    expect(foundation.patternCandidates).toHaveLength(0);
+    expect(foundation.patternCandidates).toHaveLength(1);
     // Sanity: the pipeline actually ran and produced structural evidence.
     expect(relationships.length).toBeGreaterThan(0);
     expect(graph.edges.length).toBeGreaterThan(0);

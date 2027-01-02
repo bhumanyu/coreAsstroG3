@@ -59,8 +59,18 @@ describe('Career house relationship semantics', () => {
       interpretCareerHouseRelationships(relationships)
     );
 
-    expect(structural.evidence).toHaveLength(1);
-    expect(structural.evidence[0].relationship.type).toBe('LORD_CONJUNCTION');
+    // a7f6a543: house 6 splits each relationship into EMPLOYMENT_SERVICE and
+    // ADVERSITY_DISPUTE facets; dedup still keeps only the stronger
+    // LORD_CONJUNCTION type, now as one evidence row per facet.
+    expect(structural.evidence).toHaveLength(2);
+    expect(structural.evidence.map(item => item.relationship.type)).toEqual([
+      'LORD_CONJUNCTION',
+      'LORD_CONJUNCTION'
+    ]);
+    expect(structural.evidence.map(item => item.semantic.facet).sort()).toEqual([
+      'ADVERSITY_DISPUTE',
+      'EMPLOYMENT_SERVICE'
+    ]);
   });
 
   it('detects a common lord', () => {

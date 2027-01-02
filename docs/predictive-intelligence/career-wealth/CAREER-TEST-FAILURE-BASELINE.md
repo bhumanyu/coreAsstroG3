@@ -852,3 +852,43 @@ Root cause: the P2 network/pair-endpoint correction enlarged the detected career
 New test added: composite dusthana mechanism provenance in `careerMechanismResolver.test.ts` — same mechanism type across different dusthana pairs yields distinct candidates keyed to their own establishing edges, and a collateral occupant of the composite pattern receives no candidate. Passes.
 
 No production rule changes. No snapshot regeneration (261C scope). Temporary capture artifacts (`tmpEvidenceDump.test.ts`, `tmp-evidence-dump/`) removed before commit.
+
+## 16. Expectation-update pass — per-failure dispositions (post-§14 audit)
+
+Scope: all 40 §14 failures plus downstream consumers (`aiContextFactory`, `aiExplanationService`, `CareerFix10PresentationAcceptance`, `domainSynthesisGolden`, `stage1AiExplanation`, `goldenAcceptance`). No production code changed; every update cites the verified root cause. Snapshot regeneration remains deferred to 261C.
+
+### 16.1 P0 audit outcomes
+
+1. **Graph edge admission (G2 root cause).** `buildCareerStructuralReasoning` → `buildCareerGraphFactsFromStructural` → `detectCareerHouseNetworks` admits every C4 relationship edge touching a non-NEUTRAL house; `extractRelevantEdges`/`buildHouseProjection` contain no qualification filter. P2-02 is a structural-only contract, so unfiltered admission is intended — the 10-house `CLUSTER` (houses 1,3,5,6,7,8,9,10,11,12) is valid: all 44 canonical edges (39 Bokaro) resolve to real C4 rows, 0 unresolved. Expectation updates in `careerPatternClassification.test.ts` and `liveChartPatternAudit.diagnostic.test.ts` are justified; no production fix required.
+2. **Moon source lineage (G08).** No standalone Moon source token exists; Moon appears only inside composite C4 relationship IDs (e.g. `EXCHANGE:10:11:MERCURY:MOON`) whose `source`/`provenance.source` is `C4_STRUCTURAL_REASONING`. The missing `exactMoonSource` is absence of a separate Moon source identity, not a dropped producer — expectation updated.
+3. **Jupiter MD/PD provenance.** The 4 remaining C8 mechanism candidates are each traceable to a Jupiter-owned establishing edge (`ASPECTS:PLANET:JUPITER→HOUSE:12` etc.). `C9_EXPRESSION_CANDIDATE_ONLY` correctly yields `activationEligibility: NONE` → `DOES_NOT_ACTIVATE`/`NEUTRAL` is correct behavior; expected provenance sets and diagnostic codes updated (`DASHA_RELATIONSHIP_SOURCE_EVIDENCE_IDS_UNAVAILABLE` + `DASHA_HIERARCHY_ALIGNED_NON_ACTIVATION_NOT_APPROVED`).
+
+### 16.2 G1 dispositions (C4/C7 identity + aggregation)
+
+- `CareerDomainInterpreterV2.test.ts` (10), `goldenCareerAcceptance.test.ts` (8), `canonicalCareerFoundationBuilder.test.ts` (1), `goldenAcceptance.test.ts` (2 — resolved by `careerGoldenBaseline.ts` regeneration, no test edit), `CareerFix10PresentationAcceptance.test.tsx` (1), `domainSynthesisGolden.test.ts` (1): `natalStrength`/`natalPromise` `STRONG`→`MIXED` and downstream `MODERATE` synthesis strength; `strongestDomains` drops CAREER. Root cause: facet-qualified `CAREER_NATAL_MIXED` polarity pairs + qualification gating split MIXED-owner weight. Verified actual values before each update.
+- `aiContextFactory.test.ts` (1): `context.career.natalPromise` projects canonical C11 `natalStrength` (now MIXED); the legacy `themeInterpretationV2.careerNatalPromise.status` (STRONG) is an independent coarser evaluator — same documented divergence class as `d10Relationship`. Assertion now compares against `canonicalC11.natalStrength`.
+- `aiExplanationService.test.ts` (2): canonical C11 IDs are semantic identity keys, distinct from colon/composite occurrence IDs; `CAREER_NATAL_MIXED` pairs share one `identityKey` across two facet occurrences. (a) A06 citation now selects the first canonical id backed by a materialized SUPPORT explanation finding; uniqueness assertion filters the SUPPORT facet. (b) AI-02 `FINDING` claims address occurrence findings only — `finding:evidence:<canonicalId>` is legitimately `INVENTED_ID`; test now cites the materialized SUPPORT finding and asserts `OCCURRENCE_ID` resolution plus non-hijack by the injected colliding occurrence. Canonical-namespace precedence remains covered by the GENERAL_QUERY (LOCAL_LEGACY) sibling test.
+- `stage1AiExplanation.test.ts` (1): `evidence[0]` is now a NEUTRAL/MIXED record; test selects the first career evidence projecting `SUPPORT` via `buildAiContext`.
+- `CareerDomainInterpreterV2StructuralIntegration.test.ts` (4) — **§14.4 item 1 resolved**: intended qualification gating. Post-a7f6a543 conditional+qualification gating marks all synthetic `MIXED_STRUCTURAL_CHART` relationships `UNQUALIFIED`/`NEUTRAL` → `UNAVAILABLE`. Fixed by `qualifiedMixedStructuralReasoning()` helper supplying synthetic FULL-assessed `CareerPlanetaryConditionResult`s (mirrors `careerStructuralEvidenceIdentity.test.ts`); verified unqualified→`UNAVAILABLE`, qualified→`MIXED`.
+- `careerHouseRelationship.test.ts` / `careerHouseRelationshipSemantics.test.ts` (2) — **§14.4 item 2 resolved**: facet correlation. Conjuncting+aspect lords now yield 2 facet-qualified rows (dedup test updated to build qualified semantics); statement gains `Qualification: UNQUALIFIED; not established.` suffix — intended output.
+- `careerPlanetaryInfluenceE2E.test.ts` (1) — **§14.4 item 3 resolved**: malformed-aspect quarantine reports input insufficiency (`INSUFFICIENT_DATA`), not non-activation; status-semantics expectation updated.
+
+### 16.3 G2 dispositions (P2 network expansion)
+
+- `careerPatternAnalysis.test.ts`, `careerPatternClassification.test.ts`, `selectedCareerDashaDetectorResolution.integration.test.ts`, `selectedPeriodProductService.test.ts`, `careerExpressionCanonicalProductionIntegration.test.ts` (3), `liveChartPatternAudit.diagnostic.test.ts` (1) — **§14.4 item 4 resolved**: generic whole-chart `CLUSTER` network confirmed intended (unfiltered structural admission per §16.1.1); mechanism candidates 11→4 with Jupiter-owned C8 provenance per §16.1.3; `C9_EXPRESSION_CANDIDATE_ONLY` diagnostic expectations reconciled.
+
+### 16.4 Infrastructure isolation
+
+`fullNatalAnalysis.test.ts` + `canonicalPath.test.ts` (56 tests) pass under `--pool=forks --maxWorkers=1` — worker timeouts were resource contention, not assertions. (`--poolOptions.forks.singleFork` is not a valid vitest 4.1.11 CLI flag.)
+
+### 16.5 Verification record (this pass)
+
+| Command | Result |
+|---|---|
+| `npx vitest run src/domain/career src/product/analysis` | 192 files / 5204 tests — all pass (was 21 failures) |
+| `npx vitest run` (6 previously failing downstream files) | all pass after updates |
+| `npx tsc --noEmit` / `npm run lint` | clean |
+| `npx vitest run src/engine/validation/calculationValidation.test.ts` | 15 failures — **pre-existing/environmental, unrelated**: RG-09 Vimshottari timeline fixtures (`missing timeline period AD:*`); engine-only imports, zero dependency on any file changed in this pass |
+| `npx vitest run` (full suite, final) | 514 files / 12310 tests: **15 failed tests, all in `calculationValidation.test.ts`** (RG-09 Vimshottari `AD:*` timeline fixtures — pre-existing/environmental, engine-only, zero dependency on files changed in this pass). All 40 §14 failures resolved; the 2 additional "failed suites" in that run were tmp capture files deleted mid-run, not real failures. |
+
+No production rule changes. No snapshot regeneration (261C scope). Temporary capture artifacts removed before commit.

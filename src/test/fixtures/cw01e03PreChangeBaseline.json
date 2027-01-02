@@ -5,9 +5,9 @@
       {
         "level": "MD",
         "planet": "JUPITER",
-        "effect": "ACTIVATES",
-        "direction": "SUPPORT",
-        "strength": "STRONG",
+        "effect": "DOES_NOT_ACTIVATE",
+        "direction": "NEUTRAL",
+        "strength": "MODERATE",
         "role": "PRIMARY_DRIVER",
         "periodId": "DASHA:V1:MAHADASHA:JUPITER:2021-07-23T23:45:01.237Z:2037-07-23T23:45:01.237Z",
         "start": "2021-07-23T23:45:01.237Z",
@@ -46,10 +46,10 @@
       "finalDirection": "MIXED",
       "finalStrength": "MIXED",
       "natalDirection": "MIXED",
-      "natalStrength": "STRONG",
+      "natalStrength": "MIXED",
       "confidence": "MEDIUM",
       "timingStatus": "UNKNOWN",
-      "statement": "Career final synthesis evaluates to MIXED (MIXED, MIXED) with MEDIUM confidence. Natal foundation: MIXED (STRONG)."
+      "statement": "Career final synthesis evaluates to MIXED (MIXED, MIXED) with MEDIUM confidence. Natal foundation: MIXED (MIXED)."
     }
   },
   {
@@ -58,9 +58,9 @@
       {
         "level": "MD",
         "planet": "JUPITER",
-        "effect": "ACTIVATES",
-        "direction": "SUPPORT",
-        "strength": "STRONG",
+        "effect": "DOES_NOT_ACTIVATE",
+        "direction": "NEUTRAL",
+        "strength": "MODERATE",
         "role": "PRIMARY_DRIVER",
         "periodId": "DASHA:V1:MAHADASHA:JUPITER:2021-07-23T23:45:01.237Z:2037-07-23T23:45:01.237Z",
         "start": "2021-07-23T23:45:01.237Z",
@@ -99,10 +99,10 @@
       "finalDirection": "MIXED",
       "finalStrength": "MIXED",
       "natalDirection": "MIXED",
-      "natalStrength": "STRONG",
+      "natalStrength": "MIXED",
       "confidence": "MEDIUM",
       "timingStatus": "UNKNOWN",
-      "statement": "Career final synthesis evaluates to MIXED (MIXED, MIXED) with MEDIUM confidence. Natal foundation: MIXED (STRONG)."
+      "statement": "Career final synthesis evaluates to MIXED (MIXED, MIXED) with MEDIUM confidence. Natal foundation: MIXED (MIXED)."
     }
   },
   {
@@ -152,10 +152,10 @@
       "finalDirection": "MIXED",
       "finalStrength": "MIXED",
       "natalDirection": "MIXED",
-      "natalStrength": "STRONG",
+      "natalStrength": "MIXED",
       "confidence": "MEDIUM",
       "timingStatus": "UNKNOWN",
-      "statement": "Career final synthesis evaluates to MIXED (MIXED, MIXED) with MEDIUM confidence. Natal foundation: MIXED (STRONG)."
+      "statement": "Career final synthesis evaluates to MIXED (MIXED, MIXED) with MEDIUM confidence. Natal foundation: MIXED (MIXED)."
     }
   },
   {
@@ -164,9 +164,9 @@
       {
         "level": "MD",
         "planet": "JUPITER",
-        "effect": "ACTIVATES",
-        "direction": "SUPPORT",
-        "strength": "STRONG",
+        "effect": "DOES_NOT_ACTIVATE",
+        "direction": "NEUTRAL",
+        "strength": "MODERATE",
         "role": "PRIMARY_DRIVER",
         "periodId": "DASHA:V1:MAHADASHA:JUPITER:2021-07-23T23:45:01.237Z:2037-07-23T23:45:01.237Z",
         "start": "2021-07-23T23:45:01.237Z",
@@ -205,10 +205,10 @@
       "finalDirection": "MIXED",
       "finalStrength": "MIXED",
       "natalDirection": "MIXED",
-      "natalStrength": "STRONG",
+      "natalStrength": "MIXED",
       "confidence": "MEDIUM",
       "timingStatus": "UNKNOWN",
-      "statement": "Career final synthesis evaluates to MIXED (MIXED, MIXED) with MEDIUM confidence. Natal foundation: MIXED (STRONG)."
+      "statement": "Career final synthesis evaluates to MIXED (MIXED, MIXED) with MEDIUM confidence. Natal foundation: MIXED (MIXED)."
     }
   }
 ]

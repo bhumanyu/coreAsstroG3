@@ -1091,7 +1091,10 @@ describe('P2-11G Canonical Career Foundation Builder', () => {
         {
           period: 'MD',
           effect: 'UNKNOWN',
-          evidenceIds: ['CAREER_DASHA:MD:DASHA:V1:MAHADASHA:JUPITER:2021-07-23T23:45:01.237Z:2037-07-23T23:45:01.237Z:JUPITER:PRIMARY_DRIVER:ACTIVATES']
+          // 261B: Jupiter-owned C8 candidates are candidate-only, so C9 yields
+          // NONE eligibility and the MD records DOES_NOT_ACTIVATE (was ACTIVATES
+          // under the pre-expansion STAR network with 11 mechanism candidates).
+          evidenceIds: ['CAREER_DASHA:MD:DASHA:V1:MAHADASHA:JUPITER:2021-07-23T23:45:01.237Z:2037-07-23T23:45:01.237Z:JUPITER:PRIMARY_DRIVER:DOES_NOT_ACTIVATE']
         },
         {
           period: 'AD',
@@ -1139,7 +1142,9 @@ describe('P2-11G Canonical Career Foundation Builder', () => {
         direction
       }))).toEqual([
         { identityKey: 'CAREER_DASHA:AD:DASHA:V1:ANTARDASHA:SATURN:2023-09-11T04:33:01.237Z:2026-03-24T11:45:01.237Z:SATURN:MODIFIER', direction: 'NEUTRAL' },
-        { identityKey: 'CAREER_DASHA:MD:DASHA:V1:MAHADASHA:JUPITER:2021-07-23T23:45:01.237Z:2037-07-23T23:45:01.237Z:JUPITER:PRIMARY_DRIVER', direction: 'SUPPORT' },
+        // 261B: MD direction is NEUTRAL — the four Jupiter-owned C8 expressions
+        // are CANDIDATE-only (C9_EXPRESSION_CANDIDATE_ONLY), so eligibility is NONE.
+        { identityKey: 'CAREER_DASHA:MD:DASHA:V1:MAHADASHA:JUPITER:2021-07-23T23:45:01.237Z:2037-07-23T23:45:01.237Z:JUPITER:PRIMARY_DRIVER', direction: 'NEUTRAL' },
         { identityKey: 'CAREER_DASHA:PD:DASHA:V1:PRATYANTARDASHA:SATURN:2023-09-11T04:33:01.237Z:2024-02-04T16:41:25.237Z:SATURN:REFINEMENT', direction: 'NEUTRAL' }
       ]);
     });

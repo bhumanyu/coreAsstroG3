@@ -168,9 +168,10 @@ describe('P4-06-FIX-02 C9 canonicalExpression production wiring', () => {
   });
 
   it('C9W-002 — every surfaced C9 qualification status matches canonical C8', () => {
-    // On this chart all canonical expressions attribute to MARS, which is not a
-    // current Dasha lord, so no period evidence carries statuses; the invariant
-    // still holds vacuously and is exercised non-vacuously in C9W-004/C9W-005.
+    // 261B: all canonical expressions now attribute to JUPITER (bc577e54
+    // pair-attribution), which is not a current Dasha lord at this asOf, so no
+    // period evidence carries statuses; the invariant still holds vacuously
+    // and is exercised non-vacuously in C9W-004/C9W-005.
     for (const status of qualificationStatuses) {
       expect(canonicalStatusById.has(status.expressionId)).toBe(true);
       expect(status.qualificationStatus).toBe(canonicalStatusById.get(status.expressionId));
@@ -199,12 +200,25 @@ describe('P4-06-FIX-02 C9 canonicalExpression production wiring', () => {
 
     // Candidate qualification is report-only metadata: every verdict field is
     // identical between the canonical-channel run and the legacy-only run.
+    // 261B: the canonical channel may add the report-only
+    // C9_EXPRESSION_CANDIDATE_ONLY diagnostic, so assessments are compared
+    // with diagnostics stripped (same contract as C9W-005).
     for (const level of ['md', 'ad', 'pd'] as const) {
       expect(dashaWithCanonical[level].effect).toBe(dashaLegacyOnly[level].effect);
       expect(dashaWithCanonical[level].direction).toBe(dashaLegacyOnly[level].direction);
       expect(dashaWithCanonical[level].strength).toBe(dashaLegacyOnly[level].strength);
       expect(dashaWithCanonical[level].semanticStatus).toBe(dashaLegacyOnly[level].semanticStatus);
-      expect(dashaWithCanonical[level].assessment).toEqual(dashaLegacyOnly[level].assessment);
+      const { diagnostics: canonicalDiagnostics, ...canonicalAssessment } = dashaWithCanonical[level].assessment;
+      const { diagnostics: legacyDiagnostics, ...legacyAssessment } = dashaLegacyOnly[level].assessment;
+      expect(canonicalAssessment).toEqual(legacyAssessment);
+      const unexpectedDiagnostics = (canonicalDiagnostics ?? []).filter(
+        code => code !== 'C9_EXPRESSION_CANDIDATE_ONLY' && !(legacyDiagnostics ?? []).includes(code)
+      );
+      const droppedDiagnostics = (legacyDiagnostics ?? []).filter(
+        code => !(canonicalDiagnostics ?? []).includes(code)
+      );
+      expect(unexpectedDiagnostics).toEqual([]);
+      expect(droppedDiagnostics).toEqual([]);
       expect(dashaWithCanonical[level].role).toBe(dashaLegacyOnly[level].role);
     }
     expect(dashaWithCanonical.overallEffect).toBe(dashaLegacyOnly.overallEffect);
@@ -217,8 +231,8 @@ describe('P4-06-FIX-02 C9 canonicalExpression production wiring', () => {
 });
 
 describe('C9 canonical qualification statuses on an expression-bearing period', () => {
-  // All canonical expressions on this chart attribute to MARS. Re-run the real
-  // pipeline at an asOf inside a Mars-ruled Dasha period so the qualification
+  // All canonical expressions on this chart attribute to JUPITER. Re-run the real
+  // pipeline at an asOf inside a Jupiter-ruled Dasha period so the qualification
   // provenance actually reaches C9 period evidence.
   type VimshottariPeriod = {
     planet: Planet;
@@ -228,101 +242,101 @@ describe('C9 canonical qualification statuses on an expression-bearing period', 
     pratyantardashas?: VimshottariPeriod[];
   };
   const vimshottari = horoscope.vimshottari as { mahadashas?: VimshottariPeriod[] } | undefined;
-  const marsMahadasha = vimshottari?.mahadashas?.find(
-    (period: VimshottariPeriod) => period.planet === Planet.MARS
+  const jupiterMahadasha = vimshottari?.mahadashas?.find(
+    (period: VimshottariPeriod) => period.planet === Planet.JUPITER
   );
-  const marsAntardasha = marsMahadasha?.antardashas?.[0];
-  const marsPratyantardasha = marsAntardasha?.pratyantardashas?.[0];
-  const marsAnchor = marsPratyantardasha ?? marsAntardasha ?? marsMahadasha;
-  const marsAsOf = marsAnchor
+  const jupiterAntardasha = jupiterMahadasha?.antardashas?.[0];
+  const jupiterPratyantardasha = jupiterAntardasha?.pratyantardashas?.[0];
+  const jupiterAnchor = jupiterPratyantardasha ?? jupiterAntardasha ?? jupiterMahadasha;
+  const jupiterAsOf = jupiterAnchor
     ? new Date(
-        new Date(marsAnchor.start).getTime() +
-        (new Date(marsAnchor.end).getTime() - new Date(marsAnchor.start).getTime()) / 2
+        new Date(jupiterAnchor.start).getTime() +
+        (new Date(jupiterAnchor.end).getTime() - new Date(jupiterAnchor.start).getTime()) / 2
       ).toISOString()
     : undefined;
 
-  const marsContext = createAnalysisContext({
+  const jupiterContext = createAnalysisContext({
     methodology: testMethodology,
-    asOf: marsAsOf
+    asOf: jupiterAsOf
   });
-  const marsOptions: DomainReasoningOptions = Object.freeze({
-    context: marsContext,
-    temporalState: resolveAnalysisTemporalState(horoscope, marsContext)
+  const jupiterOptions: DomainReasoningOptions = Object.freeze({
+    context: jupiterContext,
+    temporalState: resolveAnalysisTemporalState(horoscope, jupiterContext)
   });
-  const marsInterpretation = interpretCareerV2(horoscope, marsOptions);
-  const marsArtifacts = marsInterpretation.conclusionData!.internalArtifacts!;
-  const marsCanonicalC8 = marsArtifacts.canonicalExpressionAnalysis!;
-  const marsDasha = marsArtifacts.canonicalDashaAnalysis;
+  const jupiterInterpretation = interpretCareerV2(horoscope, jupiterOptions);
+  const jupiterArtifacts = jupiterInterpretation.conclusionData!.internalArtifacts!;
+  const jupiterCanonicalC8 = jupiterArtifacts.canonicalExpressionAnalysis!;
+  const jupiterDasha = jupiterArtifacts.canonicalDashaAnalysis;
 
-  const marsDashaWithCanonical = buildCareerDashaAnalysis({
+  const jupiterDashaWithCanonical = buildCareerDashaAnalysis({
     horoscope,
-    natal: marsArtifacts.natal,
-    expression: marsArtifacts.expression,
-    canonicalExpression: marsCanonicalC8,
-    mechanismCandidates: marsArtifacts.mechanismCandidates,
-    temporalSource: { kind: 'CANONICAL', state: marsOptions.temporalState, expectedAsOf: marsOptions.context.asOf }
+    natal: jupiterArtifacts.natal,
+    expression: jupiterArtifacts.expression,
+    canonicalExpression: jupiterCanonicalC8,
+    mechanismCandidates: jupiterArtifacts.mechanismCandidates,
+    temporalSource: { kind: 'CANONICAL', state: jupiterOptions.temporalState, expectedAsOf: jupiterOptions.context.asOf }
   });
 
-  const marsDashaLegacyOnly = buildCareerDashaAnalysis({
+  const jupiterDashaLegacyOnly = buildCareerDashaAnalysis({
     horoscope,
-    natal: marsArtifacts.natal,
-    expression: marsArtifacts.expression,
-    temporalSource: { kind: 'CANONICAL', state: marsOptions.temporalState, expectedAsOf: marsOptions.context.asOf }
+    natal: jupiterArtifacts.natal,
+    expression: jupiterArtifacts.expression,
+    temporalSource: { kind: 'CANONICAL', state: jupiterOptions.temporalState, expectedAsOf: jupiterOptions.context.asOf }
   });
 
-  const marsMdEvidence = marsDasha.evidence.filter(
+  const jupiterMdEvidence = jupiterDasha.evidence.filter(
     (item: CareerDashaCanonicalEvidence) => item.level === 'MD'
   );
-  const marsQualificationStatuses = marsMdEvidence.flatMap(
+  const jupiterQualificationStatuses = jupiterMdEvidence.flatMap(
     (item: CareerDashaCanonicalEvidence) => item.provenance.expressionQualificationStatuses ?? []
   );
-  const marsStatusById = new Map(
-    marsCanonicalC8.expressions.map(
+  const jupiterStatusById = new Map(
+    jupiterCanonicalC8.expressions.map(
       (expression: CareerExpressionCanonicalCandidate) => [expression.expressionId, expression.qualificationStatus]
     )
   );
 
   it('C9W-004 — C9 period evidence carries canonical C8 qualification statuses', () => {
-    expect(marsAsOf).toBeDefined();
-    expect(marsDasha.md.planet).toBe(Planet.MARS);
-    expect(marsQualificationStatuses.length).toBeGreaterThan(0);
-    for (const status of marsQualificationStatuses) {
-      expect(marsStatusById.has(status.expressionId)).toBe(true);
-      expect(status.qualificationStatus).toBe(marsStatusById.get(status.expressionId));
+    expect(jupiterAsOf).toBeDefined();
+    expect(jupiterDasha.md.planet).toBe(Planet.JUPITER);
+    expect(jupiterQualificationStatuses.length).toBeGreaterThan(0);
+    for (const status of jupiterQualificationStatuses) {
+      expect(jupiterStatusById.has(status.expressionId)).toBe(true);
+      expect(status.qualificationStatus).toBe(jupiterStatusById.get(status.expressionId));
       expect(status.qualificationStatus).toBe('CANDIDATE');
     }
-    // Every canonical expression attributed to MARS is represented.
-    expect(new Set(marsQualificationStatuses.map(
+    // Every canonical expression attributed to JUPITER is represented.
+    expect(new Set(jupiterQualificationStatuses.map(
       (status: CareerDashaExpressionQualificationProvenance) => status.expressionId
     ))).toEqual(
-      new Set(marsCanonicalC8.expressions.map(
+      new Set(jupiterCanonicalC8.expressions.map(
         (expression: CareerExpressionCanonicalCandidate) => expression.expressionId
       ))
     );
     // The same-inputs rebuild is identical to the production artifact.
-    expect(marsDasha).toEqual(marsDashaWithCanonical);
+    expect(jupiterDasha).toEqual(jupiterDashaWithCanonical);
   });
 
-  it('C9W-005 — CANDIDATE qualification never promotes Mars-period activation', () => {
+  it('C9W-005 — CANDIDATE qualification never promotes Jupiter-period activation', () => {
     // No surfaced status may be QUALIFIED while the authority registry is empty.
     expect(
-      marsQualificationStatuses.every(
+      jupiterQualificationStatuses.every(
         (status: CareerDashaExpressionQualificationProvenance) => status.qualificationStatus !== 'QUALIFIED'
       )
     ).toBe(true);
     // C9_EXPRESSION_CANDIDATE_ONLY, when emitted, is report-only: every verdict
     // field is identical between the canonical-channel and legacy-only runs.
     for (const level of ['md', 'ad', 'pd'] as const) {
-      expect(marsDashaWithCanonical[level].effect).toBe(marsDashaLegacyOnly[level].effect);
-      expect(marsDashaWithCanonical[level].direction).toBe(marsDashaLegacyOnly[level].direction);
-      expect(marsDashaWithCanonical[level].strength).toBe(marsDashaLegacyOnly[level].strength);
-      expect(marsDashaWithCanonical[level].semanticStatus).toBe(marsDashaLegacyOnly[level].semanticStatus);
-      expect(marsDashaWithCanonical[level].role).toBe(marsDashaLegacyOnly[level].role);
+      expect(jupiterDashaWithCanonical[level].effect).toBe(jupiterDashaLegacyOnly[level].effect);
+      expect(jupiterDashaWithCanonical[level].direction).toBe(jupiterDashaLegacyOnly[level].direction);
+      expect(jupiterDashaWithCanonical[level].strength).toBe(jupiterDashaLegacyOnly[level].strength);
+      expect(jupiterDashaWithCanonical[level].semanticStatus).toBe(jupiterDashaLegacyOnly[level].semanticStatus);
+      expect(jupiterDashaWithCanonical[level].role).toBe(jupiterDashaLegacyOnly[level].role);
       // Assessment completeness/coverage are verdict fields; only the
       // report-only diagnostic set may differ, and solely by
       // C9_EXPRESSION_CANDIDATE_ONLY.
-      const { diagnostics: canonicalDiagnostics, ...canonicalAssessment } = marsDashaWithCanonical[level].assessment;
-      const { diagnostics: legacyDiagnostics, ...legacyAssessment } = marsDashaLegacyOnly[level].assessment;
+      const { diagnostics: canonicalDiagnostics, ...canonicalAssessment } = jupiterDashaWithCanonical[level].assessment;
+      const { diagnostics: legacyDiagnostics, ...legacyAssessment } = jupiterDashaLegacyOnly[level].assessment;
       expect(canonicalAssessment).toEqual(legacyAssessment);
       const unexpectedDiagnostics = (canonicalDiagnostics ?? []).filter(
         code => code !== 'C9_EXPRESSION_CANDIDATE_ONLY' && !(legacyDiagnostics ?? []).includes(code)
@@ -333,19 +347,19 @@ describe('C9 canonical qualification statuses on an expression-bearing period', 
       expect(unexpectedDiagnostics).toEqual([]);
       expect(droppedDiagnostics).toEqual([]);
     }
-    expect(marsDashaWithCanonical.overallEffect).toBe(marsDashaLegacyOnly.overallEffect);
-    expect(marsDashaWithCanonical.overallDirection).toBe(marsDashaLegacyOnly.overallDirection);
-    expect(marsDashaWithCanonical.overallStrength).toBe(marsDashaLegacyOnly.overallStrength);
-    expect(marsDashaWithCanonical.semanticStatus).toBe(marsDashaLegacyOnly.semanticStatus);
-    expect(marsDashaWithCanonical.resolutionStatus).toBe(marsDashaLegacyOnly.resolutionStatus);
-    expect(marsDashaWithCanonical.dominantLevel).toBe(marsDashaLegacyOnly.dominantLevel);
-    // The report-only candidate diagnostic is emitted on the Mars MD period…
-    expect(marsDashaWithCanonical.md.assessment.diagnostics ?? []).toContain(
+    expect(jupiterDashaWithCanonical.overallEffect).toBe(jupiterDashaLegacyOnly.overallEffect);
+    expect(jupiterDashaWithCanonical.overallDirection).toBe(jupiterDashaLegacyOnly.overallDirection);
+    expect(jupiterDashaWithCanonical.overallStrength).toBe(jupiterDashaLegacyOnly.overallStrength);
+    expect(jupiterDashaWithCanonical.semanticStatus).toBe(jupiterDashaLegacyOnly.semanticStatus);
+    expect(jupiterDashaWithCanonical.resolutionStatus).toBe(jupiterDashaLegacyOnly.resolutionStatus);
+    expect(jupiterDashaWithCanonical.dominantLevel).toBe(jupiterDashaLegacyOnly.dominantLevel);
+    // The report-only candidate diagnostic is emitted on the Jupiter MD period…
+    expect(jupiterDashaWithCanonical.md.assessment.diagnostics ?? []).toContain(
       'C9_EXPRESSION_CANDIDATE_ONLY'
     );
     // …yet it changes no verdict field (asserted per-level above).
     expect(
-      marsDashaLegacyOnly.evidence
+      jupiterDashaLegacyOnly.evidence
         .filter((item: CareerDashaCanonicalEvidence) => item.level === 'MD')
         .every((item: CareerDashaCanonicalEvidence) =>
           (item.provenance.expressionQualificationStatuses ?? []).length === 0

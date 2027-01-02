@@ -811,7 +811,11 @@ describe('CW-10N independent multi-chart verification', () => {
         negativeFactors: []
       });
       expect(dasha.md.direction).toBe('UNAVAILABLE');
-      expect(dasha.md.effect).toBe('DOES_NOT_ACTIVATE');
+      // a7f6a543/bc577e54: Saturn's quarantined condition leaves every
+      // Saturn-lordship relationship UNQUALIFIED, so no career promise is
+      // established (structural.primarySupport = 0). Missing evidence resolves
+      // to INSUFFICIENT_DATA — never a negative DOES_NOT_ACTIVATE claim.
+      expect(dasha.md.effect).toBe('INSUFFICIENT_DATA');
       expect(dasha.md.effect).not.toBe('CHALLENGES');
       expect(mdEvidence).toMatchObject({
         direction: 'UNAVAILABLE',

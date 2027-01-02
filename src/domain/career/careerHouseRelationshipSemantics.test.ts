@@ -294,11 +294,14 @@ describe('Career house relationship semantics', () => {
         })
       );
 
+    // a7f6a543: houses 6/10 are conditional, so without lord qualifications
+    // the statement carries the UNQUALIFIED suffix.
     expect(result.statement).toBe(
       'Career relationship between houses 6 and 10. ' +
       'Lord of house 6 placed in house 10. ' +
       'Career relevance: PRIMARY. ' +
-      'Effect: SUPPORT.'
+      'Effect: SUPPORT. ' +
+      'Qualification: UNQUALIFIED; not established.'
     );
   });
 

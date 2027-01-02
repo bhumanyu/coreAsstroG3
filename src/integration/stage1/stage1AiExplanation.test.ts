@@ -121,8 +121,24 @@ describe('Stage-1 AI Explanation Service Integration', () => {
     const domainInterpretations = [STAGE1_GOLDEN_CAREER, STAGE1_GOLDEN_WEALTH];
     const lifeAnalysis = buildLifeAnalysis(domainInterpretations);
 
-    // Pick a real domain evidence ID from the career domain interpretation
-    const targetCareerEvidenceId = STAGE1_GOLDEN_CAREER.evidence[0].id;
+    // Pick a real domain evidence ID from the career domain interpretation that
+    // projects as SUPPORTING evidence. Evidence ordering and polarity changed
+    // with facet-qualified C11 records, so evidence[0] may be NEUTRAL or
+    // CHALLENGE and fail the supporting-role resolution check.
+    const projectionContext = buildAiContext(STAGE1_GOLDEN_HOROSCOPE, {
+      domainInterpretations,
+      lifeAnalysis,
+      temporalState: STAGE1_GOLDEN_OPTIONS.temporalState!
+    });
+    const projectedEffects = new Map(
+      projectionContext.evidence.map((e) => [e.id, e.effect])
+    );
+    const targetCareerEvidenceId = STAGE1_GOLDEN_CAREER.evidence.find(
+      (e) => projectedEffects.get(e.id) === 'SUPPORT'
+    )?.id;
+    if (!targetCareerEvidenceId) {
+      throw new Error('Expected at least one SUPPORT career evidence ID.');
+    }
 
     const mockAiProvider: AiProvider = {
       identity: {

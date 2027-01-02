@@ -21,6 +21,7 @@ import { interpretCareerV2 } from '../../domain/career/CareerDomainInterpreterV2
 import { interpretWealthV2 } from '../../domain/wealth/WealthDomainInterpreterV2';
 import { buildLifeAnalysis } from '../../domain/synthesis';
 import { buildProductAiContext } from '../context/aiContextFactory';
+import { buildSelectedExplanationContext } from '../selection/buildSelectedExplanationContext';
 import { AiProviderRegistry } from '../routing/AiProviderRegistry';
 import { AiRouter } from '../routing/AiRouter';
 import { createDefaultAiRouter } from '../routing/createDefaultAiRouter';
@@ -1841,11 +1842,17 @@ describe('A06 — AI execution independence and grounding', () => {
       expect.arrayContaining(canonicalEvidenceIds)
     );
     const canonicalC11 = capturedRequest?.context.career?.canonicalC11;
-    // canonicalEvidenceIds[0] may now be a CHALLENGE-polarity D10 record; pick the
-    // first canonical id that resolves as SUPPORTING evidence for this citation.
+    // AI-02 emits finding claims; the CANONICAL conclusion claim expands to the
+    // SUPPORT/CHALLENGE facet occurrences materialized as explanation findings.
+    // Select the first canonical identity key backed by a SUPPORT finding so the
+    // citation is grounded (CAREER_NATAL_MIXED pairs share one identity key
+    // across two facet occurrences, and some canonical ids have no finding).
+    const explanationFindings = capturedRequest?.explanationContext?.findings ?? [];
     const c11EvidenceId = canonicalC11?.canonicalEvidenceIds.find((id) =>
-      capturedRequest?.context.evidence.some(
-        (item) => item.identityKey === id && item.effect === 'SUPPORT'
+      explanationFindings.some(
+        (finding) => finding.kind === 'EVIDENCE' &&
+          finding.evidence.identityKey === id &&
+          finding.evidence.effect === 'SUPPORT'
       )
     );
     if (c11EvidenceId) {
@@ -1853,7 +1860,7 @@ describe('A06 — AI execution independence and grounding', () => {
       expect(canonicalC11?.canonicalEvidenceIds.filter((id) => id === c11EvidenceId))
         .toHaveLength(1);
       expect(capturedRequest?.context.evidence.filter(
-        (item) => item.identityKey === c11EvidenceId
+        (item) => item.identityKey === c11EvidenceId && item.effect === 'SUPPORT'
       )).toHaveLength(1);
     }
     expect(capturedRequest?.traceabilityIds).toEqual(
@@ -2393,22 +2400,37 @@ describe('A06 — AI execution independence and grounding', () => {
       lifeAnalysis: options.lifeAnalysis,
       temporalState: options.temporalState
     });
-    // canonicalEvidenceIds[0] may be a CHALLENGE-polarity D10 record; select the
-    // first canonical id that resolves as SUPPORTING evidence for this citation.
-    const canonicalId = context.career?.canonicalC11?.canonicalEvidenceIds.find((id) =>
-      context.evidence.some((item) => item.identityKey === id && item.effect === 'SUPPORT')
-    );
+    // canonicalEvidenceIds are semantic C11 identity keys, not occurrence IDs.
+    // AI-02 FINDING claims address materialized occurrence findings, so select
+    // a canonical identity key backed by a SUPPORT finding for this citation.
+    const canonicalIds = new Set(context.career?.canonicalC11?.canonicalEvidenceIds ?? []);
+    const selectedGraph = buildSelectedExplanationContext(context, 'LIFE_ANALYSIS_EXPLANATION', {
+      ruleVersion: options.analysisProvenance!.ruleVersion!,
+      interpretationPolicyVersion: options.analysisProvenance!.interpretationPolicyVersion!
+    });
+    const supportFinding = selectedGraph.outcome === 'READY'
+      ? selectedGraph.explanationContext.findings.find(
+          (finding) => finding.kind === 'EVIDENCE' &&
+            finding.evidence.effect === 'SUPPORT' &&
+            canonicalIds.has(finding.evidence.identityKey ?? '')
+        )
+      : undefined;
+    expect(supportFinding?.kind).toBe('EVIDENCE');
+    if (!supportFinding || supportFinding.kind !== 'EVIDENCE') return;
+    const canonicalId = supportFinding.evidence.identityKey;
     expect(canonicalId).toBeTruthy();
     if (!canonicalId) return;
 
-    const candidate = context.evidence.find((item) => item.identityKey === canonicalId);
+    const candidate = context.evidence.find((item) =>
+      item.id === supportFinding.evidence.id
+    );
     expect(candidate).toBeDefined();
     if (!candidate) return;
     expect(candidate.identityKey).toBe(canonicalId);
     const owner = options.domainInterpretations.find((interpretation) =>
-      interpretation.evidence.some((item) => item.identityKey === canonicalId)
+      interpretation.evidence.some((item) => item.id === candidate.id)
     );
-    const sourceEvidence = owner?.evidence.find((item) => item.identityKey === canonicalId);
+    const sourceEvidence = owner?.evidence.find((item) => item.id === candidate.id);
     expect(owner).toBeDefined();
     expect(sourceEvidence).toBeDefined();
     if (!owner || !sourceEvidence) return;
@@ -2430,18 +2452,22 @@ describe('A06 — AI execution independence and grounding', () => {
     const result = await runAiExplanation({
       ...options,
       domainInterpretations,
-      router: createStructuredTestRouter({ schemaVersion: 'AI-02-v1', claims: [{ kind: 'FINDING', claimId: 'collision', targetId: `finding:evidence:${encodeURIComponent(canonicalId)}` }] })
+      router: createStructuredTestRouter({ schemaVersion: 'AI-02-v1', claims: [{ kind: 'FINDING', claimId: 'collision', targetId: supportFinding.id }] })
     });
 
     expect(result.kind).toBe('SUCCESS');
     if (result.kind === 'SUCCESS') {
       expect(result.status).toBe('SUCCESS');
       expect(result.claimValidation?.outcome).toBe('PASS');
+      // The claim resolves through the materialized occurrence finding; the
+      // injected occurrence whose id equals the canonical identity key must
+      // not hijack resolution.
       expect(result.supportingEvidence).toContainEqual(expect.objectContaining({
-        referenceId: canonicalId,
-        referenceNamespace: 'CANONICAL_C11_ID',
-        evidence: expect.objectContaining({ id: candidate.id })
+        referenceId: candidate.id,
+        referenceNamespace: 'OCCURRENCE_ID',
+        evidence: expect.objectContaining({ id: candidate.id, identityKey: canonicalId })
       }));
+      expect(result.supportingEvidence.map((item) => item.referenceId)).not.toContain(canonicalId);
     }
   });
 

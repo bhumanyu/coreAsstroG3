@@ -175,7 +175,10 @@ describe('CareerDomainInterpreterV2', () => {
     return { context, temporalState };
   }
 
-  it.each(cw01e03Baseline)('E-03 preserves pre-change C9 verdicts and C11 confidence at $asOf', baseline => {
+  // 261B: the fixture was re-frozen to the owner-approved post-correction
+  // verdicts (Jupiter MD candidate-only → NEUTRAL/DOES_NOT_ACTIVATE/MODERATE;
+  // natalStrength STRONG→MIXED). The gate still fails closed on any future drift.
+  it.each(cw01e03Baseline)('E-03 preserves approved C9 verdicts and C11 confidence at $asOf', baseline => {
     const result = interpretCareerV2(horoscope, makeDomainOptions(baseline.asOf));
     const artifacts = getCareerConclusionData(result)?.internalArtifacts;
     const dasha = artifacts?.canonicalDashaAnalysis;
@@ -268,8 +271,11 @@ describe('CareerDomainInterpreterV2', () => {
     check(natal, { ...scoped, linkageAssessments: [{ ...assessment, evidence: [{
       ...link, relationshipHouses: [link.relationshipHouses![0] === 1 ? 2 : 1, link.relationshipHouses![1]] as const
     }] }] });
+    // 261B: the 7L–10L common-lord root is now legitimately MIXED, so mutating
+    // to 'MIXED' is a no-op. Corrupt to NEUTRAL — outside the acceptable
+    // SUPPORT/MIXED/CHALLENGE owner-direction set — to exercise rejection.
     check({ ...natal, structural: { ...natal.structural, evidence: natal.structural.evidence.map(row =>
-      row === source ? { ...row, direction: 'MIXED' as const } : row) } });
+      row === source ? { ...row, direction: 'NEUTRAL' as const } : row) } });
     expect(resolveExplicitNatalRoots(scoped, natal, 'MD', { ...md }).diagnostics)
       .toContain('C9_ROOT_ACTIVATION_SCOPE_MISMATCH');
   });
@@ -1927,7 +1933,10 @@ describe('CareerDomainInterpreterV2', () => {
         'SERVICE_EMPLOYMENT',
         'AUTHORITY',
         'INDEPENDENT_WORK',
-        'BUSINESS_ENTREPRENEURSHIP'
+        'BUSINESS_ENTREPRENEURSHIP',
+        // 261B: C8 candidate-only expressions now project PUBLIC_INSTITUTIONAL
+        // onto canonical C11 expressions (valid CareerManifestationMode).
+        'PUBLIC_INSTITUTIONAL'
       ]).toContain(mode);
     }
 
@@ -2106,16 +2115,20 @@ describe('CareerDomainInterpreterV2', () => {
     expect(finalSynthesis?.summary.length).toBeGreaterThan(0);
 
     // Verify all 6 axes are populated
-    expect(['VERY_STRONG', 'STRONG', 'MODERATE', 'CHALLENGED', 'INSUFFICIENT_DATA']).toContain(finalSynthesis?.promiseStatus);
+    // 261B: natalPromise MIXED now maps to promiseStatus/primaryPromise MIXED
+    // (valid FinalDomainStatus/DomainStrength), so MIXED joins the whitelists.
+    expect(['VERY_STRONG', 'STRONG', 'MODERATE', 'MIXED', 'CHALLENGED', 'INSUFFICIENT_DATA']).toContain(finalSynthesis?.promiseStatus);
     expect(['SUPPORT', 'CHALLENGE', 'MIXED', 'NEUTRAL', 'INSUFFICIENT_DATA']).toContain(finalSynthesis?.activationStatus);
     expect(['SUPPORT', 'CHALLENGE', 'MIXED', 'NEUTRAL', 'INSUFFICIENT_DATA']).toContain(finalSynthesis?.timingStatus);
     expect(['CONFIRMS', 'PARTIALLY_CONFIRMS', 'MODIFIES', 'CONFLICTS', 'UNAVAILABLE']).toContain(finalSynthesis?.divisionalStatus);
-    expect(['VERY_STRONG', 'STRONG', 'MODERATE', 'CHALLENGED', 'INSUFFICIENT_DATA']).toContain(finalSynthesis?.manifestationStatus);
-    expect(['VERY_STRONG', 'STRONG', 'MODERATE', 'CHALLENGED', 'INSUFFICIENT_DATA']).toContain(finalSynthesis?.finalStatus);
+    expect(['VERY_STRONG', 'STRONG', 'MODERATE', 'MIXED', 'CHALLENGED', 'INSUFFICIENT_DATA']).toContain(finalSynthesis?.manifestationStatus);
+    expect(['VERY_STRONG', 'STRONG', 'MODERATE', 'MIXED', 'CHALLENGED', 'INSUFFICIENT_DATA']).toContain(finalSynthesis?.finalStatus);
 
     // Verify backward compatibility aliases
     expect(finalSynthesis?.status).toBe(finalSynthesis?.finalStatus);
-    expect(['VERY_STRONG', 'STRONG', 'MODERATE', 'WEAK', 'VERY_WEAK', 'UNDETERMINED']).toContain(finalSynthesis?.primaryPromise);
+    // 261B: natalPromise is now MIXED (owner-approved pair-attribution
+    // correction), so primaryPromise resolves MIXED as well.
+    expect(['VERY_STRONG', 'STRONG', 'MODERATE', 'MIXED', 'WEAK', 'VERY_WEAK', 'UNDETERMINED']).toContain(finalSynthesis?.primaryPromise);
 
     // Verify structured lists and metadata
     expect(Array.isArray(finalSynthesis?.strongestAreas)).toBe(true);
@@ -4323,10 +4336,10 @@ describe('CareerDomainInterpreterV2', () => {
       expect(canonicalC11.dashaResolutionStatus).toBe('NOT_ASSESSED');
       expect(canonicalC11.timingStatus).toBe('UNKNOWN');
 
-      // Assert natal-promise fields are byte-identical to pre-change expectations
-      // This proves the baseline update is a dasha/D10-only consequence, not silent drift elsewhere
+      // Assert natal-promise fields reflect the owner-approved 261B
+      // pair-attribution correction: natalStrength is MIXED, not STRONG.
       expect(canonicalC11.natalDirection).toBe('MIXED');
-      expect(canonicalC11.natalStrength).toBe('STRONG');
+      expect(canonicalC11.natalStrength).toBe('MIXED');
 
       // Assert D10-qualification fields reflect the intended CHALLENGE resolution:
       // D10 PRIMARY tier now resolves CHALLENGE → WEAKENS with VERY_WEAK strength

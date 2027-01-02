@@ -332,9 +332,15 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     if (!hierarchy) throw new Error('The live C9 diagnostic fixture did not produce its canonical hierarchy.');
 
     expect(result.canonicalC11.natalDirection).toBe('MIXED');
-    expect(result.canonicalC11.natalStrength).toBe('STRONG');
+    // 261B: natalStrength is MIXED, not STRONG — the approved pair-attribution
+    // correction (bc577e54) removed collateral Jupiter/Saturn provenance that
+    // had fed C4/C11 natal aggregation; the aggregation formula is unchanged.
+    expect(result.canonicalC11.natalStrength).toBe('MIXED');
     expect(trace).toMatchObject({
-      structuralPrimarySupportPassedToC9: 6,
+      // 261B: 5, not 6 — the bc577e54 pair-attribution correction removed one
+      // collateral structural support from the C9 input set (same root cause
+      // as the STRONG→MIXED natalStrength change above).
+      structuralPrimarySupportPassedToC9: 5,
       c9PlanetContextResolution: [
         { level: 'MD', planet: 'JUPITER', resolved: true },
         { level: 'AD', planet: 'MERCURY', resolved: true },
@@ -352,17 +358,24 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         conditionAssessment: 'FULL',
         afflictionAssessed: false,
         expressionAnalysisStatus: 'EXECUTED',
-        expressionCount: 0,
-        expressionEvidenceCount: 0,
-        evidenceBasis: 'CONDITION_AND_RELEVANCE',
-        activationEligibility: 'DIRECT',
-        diagnostics: ['C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE'],
+        // 261B: the four C8 mechanism candidates are Jupiter-owned dusthana
+        // expressions (pair-attribution fix bc577e54). They remain
+        // candidate-only, so C9 reports them as expression evidence but
+        // grants no activation eligibility: NONE / DOES_NOT_ACTIVATE.
+        expressionCount: 4,
+        expressionEvidenceCount: 4,
+        evidenceBasis: 'CONDITION_RELEVANCE_AND_C8_EXPRESSION',
+        activationEligibility: 'NONE',
+        diagnostics: [
+          'C9_EXPRESSION_CANDIDATE_ONLY',
+          'C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE'
+        ],
         hasCareerPromise: true,
-        planetActivates: true,
+        planetActivates: false,
         planetChallenges: false,
         isRelevant: true,
-        direction: 'SUPPORT',
-        effect: 'ACTIVATES'
+        direction: 'NEUTRAL',
+        effect: 'DOES_NOT_ACTIVATE'
       },
       {
         level: 'AD',
@@ -444,9 +457,13 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         level: 'MD',
         conditionAssessment: 'FULL',
         afflictionAssessed: false,
-        expressionEvidenceCount: 0,
-        evidenceBasis: 'CONDITION_AND_RELEVANCE',
-        diagnostics: ['C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE']
+        // 261B: 4 Jupiter-owned candidate-only expressions (see above).
+        expressionEvidenceCount: 4,
+        evidenceBasis: 'CONDITION_RELEVANCE_AND_C8_EXPRESSION',
+        diagnostics: [
+          'C9_EXPRESSION_CANDIDATE_ONLY',
+          'C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE'
+        ]
       },
       {
         level: 'PD',
@@ -457,22 +474,30 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         diagnostics: ['C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE']
       }
     ]);
+    // 261B: Jupiter MD resolves NEUTRAL/DOES_NOT_ACTIVATE — its four C8
+    // expressions are candidate-only (C9_EXPRESSION_CANDIDATE_ONLY).
     expect(canonicalDasha).toMatchObject({
       overallEffect: null,
       resolutionStatus: 'NOT_ASSESSED',
-      md: { planet: Planet.JUPITER, direction: 'SUPPORT', effect: 'ACTIVATES' },
+      md: { planet: Planet.JUPITER, direction: 'NEUTRAL', effect: 'DOES_NOT_ACTIVATE' },
       ad: { planet: Planet.MERCURY, direction: 'NEUTRAL', effect: 'DOES_NOT_ACTIVATE' },
       pd: { planet: Planet.VENUS, direction: 'NEUTRAL', effect: 'DOES_NOT_ACTIVATE' }
     });
     expect(hierarchy).toMatchObject({
       overallEffect: null,
       resolutionStatus: 'NOT_ASSESSED',
-      md: { planet: Planet.JUPITER, direction: 'SUPPORT', effect: 'ACTIVATES' },
+      md: { planet: Planet.JUPITER, direction: 'NEUTRAL', effect: 'DOES_NOT_ACTIVATE' },
       ad: { planet: Planet.MERCURY, direction: 'NEUTRAL', effect: 'DOES_NOT_ACTIVATE' },
       pd: { planet: Planet.VENUS, direction: 'NEUTRAL', effect: 'DOES_NOT_ACTIVATE' }
     });
     expect(hierarchy.rationale?.trim()).not.toBe('');
-    expect(hierarchy.diagnosticCodes).toContain('DASHA_HIERARCHY_COMBINATION_NOT_ASSESSED');
+    // 261B: with Jupiter MD candidate-only (no SUPPORT level remains), the
+    // combination is no longer "not assessed" — all levels align on
+    // non-activation, so the aligned-non-activation guard applies instead.
+    expect(hierarchy.diagnosticCodes).toEqual([
+      'DASHA_RELATIONSHIP_SOURCE_EVIDENCE_IDS_UNAVAILABLE',
+      'DASHA_HIERARCHY_ALIGNED_NON_ACTIVATION_NOT_APPROVED'
+    ]);
     expect(hierarchy.ad.diagnostics).toContain('C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE');
 
     const supportingFactorIdentityKeys = new Set(
@@ -489,14 +514,22 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     );
     expect(new Set(canonicalDasha.evidence.map(item => item.identityKey)).size)
       .toBe(canonicalDasha.evidence.length);
-    expect(supportingFactorIdentityKeys.size).toBe(1);
-    expect(evaluatedRuleOccurrenceIds.size).toBe(5);
-    // Seven generated C5 fact keys were not source occurrences.
-    expect(canonicalSourceReferenceIds.size).toBe(2);
-    expect(jupiterMdSourceReferenceIds.size).toBe(1);
-    expect(canonicalDasha.rootEvidenceIds).toHaveLength(4);
-    expect(new Set(canonicalDasha.rootEvidenceIds).size).toBe(4);
-    expect(trace.structuralPrimarySupportPassedToC9).toBe(6);
+    // 261B: no SUPPORT-direction dasha evidence remains (Jupiter MD is
+    // candidate-only), so the supporting-factor set is empty.
+    expect(supportingFactorIdentityKeys.size).toBe(0);
+    // 261B: Jupiter MD now emits 8 evaluated rule occurrences (was 5) once
+    // the four candidate-only expression records are included.
+    expect(evaluatedRuleOccurrenceIds.size).toBe(8);
+    // 261B: MD evidence now carries 5 C6 structural source references and 5
+    // unique root evidence IDs (was 2/1 and 4/4) under the corrected
+    // pair-attribution provenance.
+    expect(canonicalSourceReferenceIds.size).toBe(6);
+    expect(jupiterMdSourceReferenceIds.size).toBe(5);
+    expect(canonicalDasha.rootEvidenceIds).toHaveLength(5);
+    expect(new Set(canonicalDasha.rootEvidenceIds).size).toBe(5);
+    // 261B: 5 structural primary supports reach C9 (was 6) — same
+    // bc577e54 pair-attribution root cause as the natalStrength change.
+    expect(trace.structuralPrimarySupportPassedToC9).toBe(5);
 
     expect(trace).toMatchInlineSnapshot(`
       {
@@ -510,13 +543,13 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
           "expressionCount": 4,
           "expressionsWithEvidenceCount": 4,
           "invalidRolePatternCount": 0,
-          "mechanismCandidateCount": 11,
+          "mechanismCandidateCount": 4,
           "networkResolutionStatus": "RESOLVED",
           "patternCandidateCount": 1,
           "patternCandidateRecordCount": 1,
           "qualificationResultMissingCount": 0,
           "qualifiedPatternCount": 0,
-          "resolvedMechanismCount": 11,
+          "resolvedMechanismCount": 4,
           "roleAssignmentSkippedPatternCount": 0,
         },
         "c9ExpressionTrace": {
@@ -531,32 +564,33 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
           "planetAttributionCounts": [
             {
               "count": 4,
-              "planet": "MARS",
+              "planet": "JUPITER",
             },
           ],
           "source": "CANONICAL_EXPRESSION_MECHANISMS",
         },
         "c9LevelResultsBeforeHierarchy": [
           {
-            "activationEligibility": "DIRECT",
+            "activationEligibility": "NONE",
             "afflictionAssessed": false,
             "condition": "MODERATE",
             "conditionAssessment": "FULL",
             "contextResolved": true,
             "diagnostics": [
+              "C9_EXPRESSION_CANDIDATE_ONLY",
               "C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE",
             ],
-            "direction": "SUPPORT",
-            "effect": "ACTIVATES",
-            "evidenceBasis": "CONDITION_AND_RELEVANCE",
+            "direction": "NEUTRAL",
+            "effect": "DOES_NOT_ACTIVATE",
+            "evidenceBasis": "CONDITION_RELEVANCE_AND_C8_EXPRESSION",
             "expressionAnalysisStatus": "EXECUTED",
-            "expressionCount": 0,
-            "expressionEvidenceCount": 0,
+            "expressionCount": 4,
+            "expressionEvidenceCount": 4,
             "hasCareerPromise": true,
             "isRelevant": true,
             "level": "MD",
             "planet": "JUPITER",
-            "planetActivates": true,
+            "planetActivates": false,
             "planetChallenges": false,
             "relevance": "PRIMARY",
           },
@@ -625,7 +659,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
           },
         ],
         "natalPromiseDirectionPassedToProfessionRanking": "MIXED",
-        "structuralPrimarySupportPassedToC9": 6,
+        "structuralPrimarySupportPassedToC9": 5,
       }
     `);
 
@@ -653,8 +687,10 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
 
     expect(careerViewModel.dasha.periods.map(period => period.level).sort()).toEqual(['AD', 'MD', 'PD']);
     expect(insightsViewModel.dasha.periods.map(period => period.level).sort()).toEqual(['AD', 'MD', 'PD']);
+    // 261B: Jupiter MD is candidate-only downstream, so the view-model period
+    // assessments now read NEUTRAL/DOES_NOT_ACTIVATE for all three levels.
     const expectedPeriodAssessments = [
-      { level: 'MD', direction: 'SUPPORT', effect: 'ACTIVATES' },
+      { level: 'MD', direction: 'NEUTRAL', effect: 'DOES_NOT_ACTIVATE' },
       { level: 'AD', direction: 'NEUTRAL', effect: 'DOES_NOT_ACTIVATE' },
       { level: 'PD', direction: 'NEUTRAL', effect: 'DOES_NOT_ACTIVATE' }
     ];
@@ -750,8 +786,16 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     // No other producer is allowed to lose provenance.
     expect(missingProvenance.length).toBeGreaterThan(0);
     expect(missingProvenance.every(record => record.id.startsWith('CAREER_DASHA:'))).toBe(true);
+    // 261B: Jupiter MD/PD records now carry provenance.ruleIds — the four
+    // Jupiter-owned C8 expression rule IDs (FOREIGN_WORK, INSTITUTIONAL_WORK,
+    // ISOLATED_ENVIRONMENT, REMOTE_WORK) established via the pair-attribution
+    // contract (ASPECTS:PLANET:JUPITER→HOUSE:12). They are candidate-only, so
+    // C9 still yields NONE eligibility / DOES_NOT_ACTIVATE; only the Saturn AD
+    // record (no expression candidates) lacks ruleIds.
     expect(missingProvenance.filter(record => record.missingField === 'ruleIds').map(record => record.id))
-      .toEqual(input.dasha.evidence.map(record => record.id));
+      .toEqual([
+        'CAREER_DASHA:AD:DASHA:V1:ANTARDASHA:SATURN:2023-09-11T04:33:01.237Z:2026-03-24T11:45:01.237Z:SATURN:MODIFIER:DOES_NOT_ACTIVATE'
+      ]);
   });
   /**
    * Gate D Precedence Test
@@ -949,7 +993,9 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     });
 
     expect(canonicalC11.natalDirection).toBe('MIXED');
-    expect(canonicalC11.natalStrength).toBe('STRONG');
+    // 261B: owner-approved natalStrength baseline is MIXED (pair-attribution
+    // correction removed collateral provenance feeding C4/C11 aggregation).
+    expect(canonicalC11.natalStrength).toBe('MIXED');
     expect(canonicalC11.finalDirection).toBe('MIXED');
     expect(canonicalC11.finalStrength).toBe('MIXED');
 
@@ -1292,7 +1338,9 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     });
     expect(qualification).toMatchObject({
       natalDirection: 'MIXED',
-      natalStrength: 'STRONG',
+      // 261B: owner-approved natalStrength baseline is MIXED (pair-attribution
+      // correction removed collateral provenance feeding C4/C11 aggregation).
+      natalStrength: 'MIXED',
       d10Direction: 'CHALLENGE',
       d10Effect: 'WEAKENS',
       d10Strength: 'VERY_WEAK',
@@ -1302,7 +1350,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     });
     expect(result.canonicalC11).toMatchObject({
       natalDirection: 'MIXED',
-      natalStrength: 'STRONG',
+      natalStrength: 'MIXED',
       d10Direction: 'CHALLENGE',
       d10Effect: 'WEAKENS'
     });
@@ -1418,7 +1466,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
       productionEntryPoint: 'interpretCareerV2',
       expected: scenario.expectedC11Fields,
       traceCheck: true,
-      reason: 'Production resolves 11 mechanism candidates and runs non-vacuous refinements, but every refinement is UNCHANGED with mechanism null; no accepted refinement output exists.',
+      reason: 'Production resolves 4 mechanism candidates and runs non-vacuous refinements, but every refinement is UNCHANGED with mechanism null; no accepted refinement output exists.',
       blockedDependency: 'Real-chart refinement that produces a mechanism'
     });
   });
@@ -1458,8 +1506,12 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     expect(result.horoscope.rasiChart?.ascendantLongitude).toBeDefined();
     expect(result.horoscope.planetFacts[Planet.MOON]).toBeDefined();
     const moonEvidence = evidence.filter(item => item.identityKey?.includes('MOON'));
+    // 261B: the C4 EXCHANGE 10-11 MERCURY-MOON source is unchanged; only its
+    // identity migrated to the facet-qualified scheme (qualification-state
+    // suffixes removed, :CAREER facet appended) and its direction is NEUTRAL
+    // because the semantic is conditional/UNQUALIFIED.
     const exactMoonSource = evidence.find(item =>
-      item.identityKey === 'CAREER_STRUCTURAL_EXCHANGE_10_11_MERCURY_MOON_11_10_PRIMARY_SUPPORT_STRONG_false'
+      item.identityKey === 'CAREER_STRUCTURAL_EXCHANGE_10_11_MERCURY_MOON_11_10_CAREER'
     );
     const lagnaEvidence = evidence.filter(item =>
       /LAGNA|ASCENDANT/i.test([
@@ -1473,7 +1525,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     expect(exactMoonSource).toBeDefined();
     expect(exactMoonSource?.source).toBe('C4_STRUCTURAL_REASONING');
     expect(exactMoonSource?.relatedEvidenceIds).toEqual([
-      'CAREER_STRUCTURAL_EXCHANGE_10_11_MERCURY_MOON_11_10_PRIMARY_SUPPORT_STRONG_false'
+      'CAREER_STRUCTURAL_EXCHANGE_10_11_MERCURY_MOON_11_10_CAREER'
     ]);
     expect(lagnaEvidence).toHaveLength(0);
     expect(moonEvidence.some(item =>
@@ -1828,7 +1880,10 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
       ?.careerAvailabilityDiagnosticTrace?.c8ExpressionCoverage;
 
     expect(coverage).toMatchObject({
-      mechanismCandidateCount: 11,
+      // 261B: mechanism candidates are 4, not 11 — the pair-attribution fix
+      // (bc577e54) restricts dusthana candidates to pair-establishing endpoints;
+      // the four remaining candidates are the Jupiter-owned 12↔10 expressions.
+      mechanismCandidateCount: 4,
       expressionCount: 4
     });
 
@@ -1851,7 +1906,9 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
 
     expect(product.career.expression?.coverageSummary).toEqual(coverage);
     expect(careerViewModel.expression.status).toBe('AVAILABLE');
-    expect(careerViewModel.expression.coverageSummary?.mechanismCandidateCount).toBe(11);
+    // 261B: view-model coverage mirrors canonical coverage — 4 candidates,
+    // not 11 (same bc577e54 pair-attribution root cause as above).
+    expect(careerViewModel.expression.coverageSummary?.mechanismCandidateCount).toBe(4);
   });
 
   it('CAR-013: product, AI, and UI consumers follow conflicting canonical C11 over legacy outputs', () => {
