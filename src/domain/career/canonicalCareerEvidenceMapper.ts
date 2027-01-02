@@ -534,7 +534,7 @@ function mapNatalEvidence(
       const polaritySupporting = 'SUPPORTING' as const;
       const polarityChallenging = 'CHALLENGING' as const;
 
-      const notes = `C4-C7 natal direction: MIXED. Split into SUPPORTING and CHALLENGING occurrences of the same semantic fact; canonical dedup merges these into one MIXED record.`;
+      const notes = `C4-C7 natal direction: MIXED. Split into SUPPORTING and CHALLENGING occurrences of the same semantic fact; the occurrence ledger preserves both under one semantic identity.`;
 
       // Both occurrences share the same identityKey
       const identityKey = evidence.identityKey;
