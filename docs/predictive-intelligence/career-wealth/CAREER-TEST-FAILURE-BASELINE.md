@@ -1161,6 +1161,9 @@ Scope: all 40 §14 failures plus downstream consumers (`aiContextFactory`, `aiEx
 | `npx vitest run src/domain/career src/product/analysis` (pre-merge tree `69e64267`) | 192 files / 5204 tests — all pass |
 | `npx vitest run` (full suite, pre-merge) | 15 failed tests, all pre-existing `calculationValidation.test.ts` RG-09 Vimshottari `AD:*` fixtures |
 | `npx tsc --noEmit` / `npm run lint` (pre-merge) | clean |
-| Post-merge scoped/full suite | pending — recorded below after merge verification |
+| Post-merge `npx vitest run src/domain/career src/product/analysis` (merge `f1001f79`) | 193 files / 5218 tests: **28 failed / 5189 passed / 1 skipped; 5 snapshot mismatches** — every failure maps 1:1 to the held/unresolved contracts already dispositioned in §17.5/§17.6 (C11 golden ledger hold, expression-bearing control hold, four 261C-deferred snapshots, canonicalPath/careerFix*/phase5b READY-vs-PARTIAL holds). **Zero new regressions attributable to the merge**; all files unique to this pass (StructuralIntegration, careerExpressionCanonicalProductionIntegration pending items aside, CareerFix10, aiContext/aiExplanation, domainSynthesisGolden, stage1AiExplanation, selectedPeriodProductService, pattern classification/analysis, house-relationship suites) pass. |
+| Post-merge `npx tsc --noEmit` / `npm run lint` | clean |
+
+Merge resolution: 17 overlapping test/fixture files conflicted; all resolved to the teammate's versions (post-direction-fix truth via shared `careerGraphBaseline.ts` constants). `CareerDomainInterpreterV2StructuralIntegration.test.ts`, `careerExpressionCanonicalProductionIntegration.test.ts`, and `cw01e03PreChangeBaseline.json` were untouched by §17 and kept this pass's versions. Baseline doc keeps §16/§17 (theirs) and §18 (this pass, renumbered from §16).
 
 No production rule changes in this pass. No snapshot regeneration (261C scope).
