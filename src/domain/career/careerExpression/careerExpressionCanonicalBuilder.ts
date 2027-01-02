@@ -437,6 +437,8 @@ export function buildCareerExpressionCanonicalResult(
       )
     ),
     status: input.expressionAnalysis.status,
+    ...(input.expressionAnalysis.executionDiagnostic && !sourceDiagnostics.some(item => item.severity === 'ERROR')
+      ? { executionDiagnostic: input.expressionAnalysis.executionDiagnostic } : {}),
     sourceMechanismIds: Object.freeze([...input.expressionAnalysis.sourceMechanismIds]),
     missingInputs: Object.freeze([...input.expressionAnalysis.missingInputs]),
     unmappedMechanismTypes: Object.freeze([...input.expressionAnalysis.unmappedMechanismTypes]),

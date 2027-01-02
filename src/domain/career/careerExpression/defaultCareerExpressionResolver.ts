@@ -98,10 +98,10 @@ export class DefaultCareerExpressionResolver {
     const allMechanismCandidates = inventory.candidates;
     const sourceDiagnostics = inventory.diagnostics;
 
-    // Check for insufficient data (no mechanism candidates at all)
+    // An empty inventory is not missing input when the resolver ran successfully.
     if (allMechanismCandidates.length === 0) {
       return Object.freeze({
-        analysis: Object.freeze({ ...this.createInsufficientDataResult(missingInputs), ...(sourceDiagnostics.length ? { sourceDiagnostics } : {}) }),
+        analysis: Object.freeze({ ...this.createEmptyResult(missingInputs, sourceDiagnostics.some(item => item.severity === 'ERROR')), ...(sourceDiagnostics.length ? { sourceDiagnostics } : {}) }),
         mechanisms: allMechanismCandidates
       });
     }
@@ -123,7 +123,7 @@ export class DefaultCareerExpressionResolver {
 
     // Determine status based on missing inputs
     const status = allDiagnostics.some(item => item.severity === 'ERROR')
-      ? 'PARTIAL' : this.determineStatus(missingInputs, sortedCandidates);
+      ? 'PARTIAL' : this.determineStatus(missingInputs, allMechanismCandidates.length);
 
     // Build aggregate provenance
     const aggregateProvenance = this.buildAggregateProvenance(sortedCandidates);
@@ -484,39 +484,43 @@ export class DefaultCareerExpressionResolver {
   /**
    * Determines the analysis status based on missing inputs and candidates.
    * Per spec: missing input ≠ negative, emit PARTIAL/INSUFFICIENT_DATA only.
-   * Status is INSUFFICIENT_DATA only when no mechanism candidates exist.
+   * An empty inventory is insufficient only if inputs are missing.
    * When mechanism candidates exist but no rules match, status is COMPLETE/PARTIAL
    * with unmappedMechanismTypes populated.
    *
    * @param missingInputs - Array of missing input names
-   * @param candidates - Expression candidates
+   * @param mechanismCount - Number of normalized source mechanisms
    * @returns Analysis status
    */
   private determineStatus(
     missingInputs: readonly string[],
-    candidates: readonly CareerExpressionCandidate[]
+    mechanismCount: number
   ): 'COMPLETE' | 'PARTIAL' | 'INSUFFICIENT_DATA' {
     // Status is determined by missing inputs, not by lack of expressions
     // (no expressions can be valid if mechanisms exist but have no matching rules)
     if (missingInputs.length > 0) {
-      return 'PARTIAL';
+      return mechanismCount === 0 ? 'INSUFFICIENT_DATA' : 'PARTIAL';
     }
 
     return 'COMPLETE';
   }
 
   /**
-   * Creates an INSUFFICIENT_DATA result when no mechanism candidates are available.
+   * Creates an empty result without confusing successful discovery with missing input.
    *
    * @param missingInputs - Array of missing input names
-   * @returns Frozen INSUFFICIENT_DATA result
+   * @param hasSourceError - Whether normalization rejected source evidence
+   * @returns Frozen empty result
    */
-  private createInsufficientDataResult(
-    missingInputs: readonly string[]
+  private createEmptyResult(
+    missingInputs: readonly string[],
+    hasSourceError: boolean
   ): CareerExpressionAnalysisResult {
     return Object.freeze({
       expressions: Object.freeze([]),
-      status: 'INSUFFICIENT_DATA',
+      status: hasSourceError ? 'INSUFFICIENT_DATA' : this.determineStatus(missingInputs, 0),
+      ...(!hasSourceError && missingInputs.length === 0
+        ? { executionDiagnostic: 'C8_EXECUTED_NO_MECHANISMS' as const } : {}),
       sourceMechanismIds: Object.freeze([]),
       missingInputs: Object.freeze(missingInputs),
       unmappedMechanismTypes: Object.freeze([]),

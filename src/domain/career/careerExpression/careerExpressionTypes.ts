@@ -380,6 +380,8 @@ export interface CareerExpressionSourceDiagnostic {
 }
 
 export interface CareerExpressionAnalysisResult {
+  /** Successful execution with an empty source inventory, not missing input. */
+  readonly executionDiagnostic?: 'C8_EXECUTED_NO_MECHANISMS';
   readonly sourceDiagnostics?: readonly CareerExpressionSourceDiagnostic[];
   readonly expressions: readonly CareerExpressionCandidate[];
   readonly status: 'COMPLETE' | 'PARTIAL' | 'INSUFFICIENT_DATA';
@@ -409,6 +411,7 @@ export interface CareerExpressionAnalysisResult {
  * - Directional evidence is only emitted for QUALIFIED expressions
  */
 export interface CareerExpressionCanonicalResult {
+  readonly executionDiagnostic?: 'C8_EXECUTED_NO_MECHANISMS';
   /** Additive diagnostic projection; no scoring or qualification authority. */
   readonly intelligence?: CareerExpressionIntelligence;
   readonly sourceDiagnostics?: readonly CareerExpressionSourceDiagnostic[];

@@ -357,16 +357,19 @@ function mapCanonicalStrengthToLegacy(
 }
 
 /**
- * Creates an explicit unavailable legacy expression analysis.
- * Used when mechanism-based result has no expressions (INSUFFICIENT_DATA or empty candidates).
+ * Creates an empty legacy expression analysis while preserving execution status.
  */
-function createUnavailableLegacyAnalysis(
+function createEmptyLegacyAnalysis(
   analysisStatus: CareerExpressionAnalysis['analysisStatus']
 ): CareerExpressionAnalysis {
   return Object.freeze({
     expressions: Object.freeze([]),
     primaryExpression: undefined,
-    statement: 'Career expression is unavailable because no mechanism candidates were resolved from the canonical career foundation.',
+    statement: analysisStatus === 'EXECUTED'
+      ? 'Career expression analysis executed; no expression candidates were resolved.'
+      : analysisStatus === 'PARTIAL'
+        ? 'Career expression analysis is partial; no expression candidates were resolved.'
+        : 'Career expression is unavailable because no mechanism candidates were resolved from the canonical career foundation.',
     analysisStatus
   });
 }
@@ -552,7 +555,7 @@ function resolvePrimaryExpression(
  * - Maps CareerExpressionCandidate[] to CareerExpression[]
  * - Preserves mechanism identities via sourceMechanismIds → supportingEvidenceIds
  * - Populates planets from mechanism participantIds (authoritative structural associations)
- * - Emits explicit unavailable analysis when mechanism result is INSUFFICIENT_DATA or empty
+ * - Preserves execution status for empty results
  * - Deep-freezes all output for immutability
  *
  * Per P2-11C Gate 2: One-way compatibility projection only.
@@ -603,14 +606,14 @@ export function adaptMechanismExpressionToLegacy(
   const isCanonical = mechanismResult.expressions.length > 0 &&
     'qualificationStatus' in mechanismResult.expressions[0];
 
-  // If mechanism result is INSUFFICIENT_DATA or has no expressions, emit explicit unavailable
+  // Preserve execution status even when there are no expressions.
   const analysisStatus = mechanismResult.status === 'COMPLETE'
     ? 'EXECUTED'
     : mechanismResult.status === 'PARTIAL'
       ? 'PARTIAL'
       : 'UNAVAILABLE';
   if (mechanismResult.status === 'INSUFFICIENT_DATA' || mechanismResult.expressions.length === 0) {
-    return createUnavailableLegacyAnalysis(analysisStatus);
+    return createEmptyLegacyAnalysis(analysisStatus);
   }
 
   // Build planet map from mechanism candidates

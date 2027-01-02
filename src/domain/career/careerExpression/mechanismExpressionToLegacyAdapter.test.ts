@@ -202,7 +202,7 @@ describe('mechanismExpressionToLegacyAdapter', () => {
       expect(result.analysisStatus).toBe('UNAVAILABLE');
     });
 
-    it('should return explicit unavailable analysis for empty candidates', () => {
+    it('should preserve successful execution for empty candidates', () => {
       const mechanismResult: CareerExpressionAnalysisResult = {
         expressions: [],
         status: 'COMPLETE',
@@ -225,7 +225,8 @@ describe('mechanismExpressionToLegacyAdapter', () => {
 
       expect(result.expressions).toEqual([]);
       expect(result.primaryExpression).toBeUndefined();
-      expect(result.statement).toContain('unavailable');
+      expect(result.statement).toContain('analysis executed');
+      expect(result.statement).not.toContain('unavailable');
       expect(result.analysisStatus).toBe('EXECUTED');
     });
 
