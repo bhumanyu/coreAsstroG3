@@ -974,3 +974,28 @@ Line numbers below are from the scoped run (updated tests have shifted lines). E
 | careerPatternAnalysis:291 | frozen pattern ID differs | P0 establishes ID derived from unverified edges. |
 | careerPatternClassification:1127 | frozen pattern output differs | P0 same, exact production relationship set unverified. |
 | canonicalCareerFoundationBuilder:1061 | legacy natalPromise strength MIXED vs STRONG (statement at 1053 now passes) | P1 separate legacy calculateDomainStrength path: captured nine supporting and five challenging rows, including STRONG on both sides, so the existing strong-support-only exception fails and MIXED is correct. Other golden reference lists remain stale; legacy strength is classified but not rewritten in this scoped edit. |
+
+### 16.7 Full-suite validation — blocked by environment safety review
+
+Started the requested `npx vitest run --maxWorkers=3` with default + JSON reporters, rather than the historical standard-config command (which excludes release-only tests). The environment stopped this execution on a safety review of an external geocoding request: the exact request payload was not shown and might transmit repository birth/location fixture data to an external destination. The full run was not retried or bypassed. There is no full JSON result or certified total. The log had emitted 94 completed file summaries (5,727 tests reported, 14 failed files / 40 failed assertions) at interruption, **not** a full-suite result and not comparable to the reported 53 historical failures. 15 of those failures are release-only astronomical calculation-reference cases, excluded by `vitest.standard.config.ts`; they are not attributed to Career 261B. No snapshot update occurred.
+
+This leaves exact full-suite failure reconciliation outstanding. A subsequent full run requires an environment with live network calls safely mocked/disabled, or explicit user authorization after the external request destination and payload are verified. The completed Career/product and isolated-fork results in §16.5 remain valid.
+
+### 16.8 Additional isolated downstream and release-only controls
+
+Six downstream files from the prior failure inventory ran with one worker and no file parallelism: **211 passed, 8 failed (219 tests)**. These are outside the scoped career/product run. Dispositions are provisional wherever the exact failing evidence/claim owner has not been traced; no downstream expectations were edited.
+
+| Test / first failing assertion | Observed result | Disposition |
+|---|---|---|
+| goldenAcceptance:639 approved golden baselines | canonical C11 evidence list differs | P0/P1 graph-dependent evidence and semantic identity baseline; verify every owner after P0. |
+| goldenAcceptance:857 separate canonical baseline/surface gate (CAREER) | nonempty baselineDifferences | P0/P1 related golden gate; retain baseline/surface separation and classify each difference after P0. |
+| aiContextFactory:636 career natalPromise | canonical MIXED vs legacy horoscope STRONG | P1 cross-authority assumption; canonical C11 natal strength is independently verified, but do not change the AI context contract without authority review. |
+| aiExplanationService:1868 A06 citation | selected SUPPORT identity absent from resolved supporting occurrences | P0/P1 potential evidence-selection/namespace issue, not proven an AI production defect; trace actual provider-selected claim against selected canonical identity, occurrence and catalog admission. |
+| aiExplanationService:2436 canonical/occurrence collision | ERROR vs expected SUCCESS | P0/P1 unresolved claim-resolution guard: test selects a SUPPORT canonical ID, injects colliding occurrence and submits FINDING target; inspect exact rejection/catalog entry before changing assertion. |
+| CareerFix10PresentationAcceptance:25 natal strength | MIXED vs STRONG | P1 stale projected strength following independently verified C7 5/5; no UI logic change indicated. |
+| domainSynthesisGolden:32 career strength guard | STRONG/VERY_STRONG predicate false | P1 stale strong-only golden assertion; verify intended authority before edit. |
+| stage1AiExplanation:168 real domain evidence | 0 resolved vs 1 | P1 test selects first career evidence occurrence unconditionally and submits as supporting; investigate actual selected polarity and admission/namespace before modifying resolution or fixture. |
+
+A separate source-reviewed pure Dasha calculation-reference run (`npx vitest run src/engine/validation/calculationValidation.test.ts -t 'validates captured reference DASHA-' --maxWorkers=1 --no-file-parallelism`) reproduced **67 passed, 15 failed, 2,054 skipped**. All 15 failures report missing expected AD timeline periods across nine captured timelines (one/zero/exact and cutoff MD/AD/PD boundary cases). These are release-only RG-09 cases, not validated as Career-caused regressions; route to the calculation-reference owner. No changes to calculation rules or fixtures. These isolated results overlap the interrupted full-run log and must not be added to it as a complete suite total.
+
+The original 53-failure census cannot be fully reconciled from the incomplete full run. The 28 scoped and 8 downstream failing assertions are individually dispositioned above, with 15 additional independently reproduced release-only cases. This is not a claim that the historical 53 have all been classified or corrected.
