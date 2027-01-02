@@ -257,6 +257,61 @@ describe('careerMechanismResolver', () => {
       expect(research?.provenance).toMatchObject({ participantIds: ['PLANET:MARS'], houseIds: [8, 10], relationshipIds: [edges[3].identityKey] });
       expect(foreign?.provenance).toMatchObject({ participantIds: ['PLANET:SATURN'], houseIds: [10, 12], relationshipIds: [edges[4].identityKey] });
     });
+
+    it('partitions every composite candidate to its own pair scope and rejects collateral occupants', () => {
+      const pair810 = createCareerGraphEdge('OCCUPIES', 'PLANET:MARS', 'HOUSE:10');
+      const pair1210 = createCareerGraphEdge('ASPECTS', 'PLANET:SATURN', 'HOUSE:10');
+      const collateral = createCareerGraphEdge('OCCUPIES', 'PLANET:VENUS', 'HOUSE:8');
+      const edges = [
+        createCareerGraphEdge('LORD_OF', 'PLANET:MARS', 'HOUSE:8'),
+        createCareerGraphEdge('LORD_OF', 'PLANET:SATURN', 'HOUSE:12'),
+        createCareerGraphEdge('LORD_OF', 'PLANET:JUPITER', 'HOUSE:10'),
+        pair810,
+        pair1210,
+        collateral
+      ];
+      const base = mk([8, 10, 12], edges, [Planet.MARS, Planet.SATURN, Planet.JUPITER, Planet.VENUS]);
+      const input: CareerMechanismResolutionInput = {
+        ...base,
+        establishingEvidence: [{
+          evidenceId: 'COLLATERAL_VENUS', source: 'PARTICIPANT_ROLE' as const,
+          role: 'ESTABLISHING' as const, participantIds: ['PLANET:VENUS'],
+          relationshipIds: [collateral.identityKey], patternId: base.pattern.patternId,
+          explanation: 'Collateral occupant claim'
+        }]
+      };
+      const candidates = resolver.resolve(input).candidates;
+      expect(candidates).toHaveLength(12);
+      expect(new Set(candidates.map(item => item.candidateId)).size).toBe(12);
+
+      const mechanisms810 = new Set(['RESEARCH', 'INVESTIGATION', 'TRANSFORMATION', 'INSURANCE',
+        'TAXATION', 'BANKING_FINANCE', 'COMPLIANCE', 'CRISIS_MANAGEMENT']);
+      const mechanisms1210 = new Set(['FOREIGN_WORK', 'REMOTE_WORK', 'INSTITUTIONAL_WORK', 'ISOLATED_ENVIRONMENT']);
+      for (const candidate of candidates) {
+        if (mechanisms810.has(candidate.mechanismType)) {
+          expect(candidate.provenance).toMatchObject({
+            participantIds: ['PLANET:MARS'], houseIds: [8, 10],
+            relationshipIds: [pair810.identityKey]
+          });
+        } else {
+          expect(mechanisms1210.has(candidate.mechanismType)).toBe(true);
+          expect(candidate.provenance).toMatchObject({
+            participantIds: ['PLANET:SATURN'], houseIds: [10, 12],
+            relationshipIds: [pair1210.identityKey]
+          });
+        }
+        expect(candidate.provenance.participantIds).not.toContain('PLANET:VENUS');
+        expect(candidate.provenance.relationshipIds).not.toContain(collateral.identityKey);
+        expect(candidate.provenance.evidenceIds).not.toContain('COLLATERAL_VENUS');
+        expect(candidate.evidence.every(row =>
+          !row.participantIds.includes('PLANET:VENUS') &&
+          !(row.relationshipIds ?? []).includes(collateral.identityKey) &&
+          row.evidenceId !== 'COLLATERAL_VENUS'
+        )).toBe(true);
+      }
+      expect(input.networks[0].relationships).toContain(collateral);
+      expect(input.pattern.planets).toContain(Planet.VENUS);
+    });
   });
 
   describe('Negative cases - firewall test', () => {
