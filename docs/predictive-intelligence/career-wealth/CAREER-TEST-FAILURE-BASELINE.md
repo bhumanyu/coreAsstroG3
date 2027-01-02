@@ -1126,8 +1126,50 @@ All 23 Career-domain failures in the earlier full run correspond to the §17.5 i
 
 Do not merge as a green certification: explicit unresolved contracts remain, including the complete C11 golden semantic ledger and qualified expression/MIXED controls. The production graph grounding correction and targeted acceptance controls are verified; 261C remains separate.
 
-### 17.7 Canonical zero-mechanism test reconciliation (validation pending)
+## 18. Expectation-update pass — per-failure dispositions (post-§14 audit, merged with §17)
 
-Three historical assertions are reclassified as stale expectations, not participant-filter over-correction. The §16.3 edge audit and §17 graph-grounding results establish that the former four Jupiter mechanisms depended on the unsupported Jupiter→12H edge (actual Venus→7H). No valid 8↔10 or 12↔10 establishing pair was found. The selected-period test now requires UNAVAILABLE qualification basis, the actual CAREER_UNAVAILABLE_NO_CANONICAL_MECHANISMS diagnostic, and empty activations. C9W-004/005 on this branch use a Mars-period rebuild (not Jupiter); they now require empty canonical candidates/statuses, absence of C9_EXPRESSION_CANDIDATE_ONLY, and unchanged canonical/legacy verdict parity. Controlled positive pair-attribution tests remain untouched.
+Scope: all 40 §14 failures plus downstream consumers (`aiContextFactory`, `aiExplanationService`, `CareerFix10PresentationAcceptance`, `domainSynthesisGolden`, `stage1AiExplanation`, `goldenAcceptance`). Written against the pre-§17 tree (commit `69e64267`); where §17's directed-edge production fix supersedes a conclusion here, that is flagged inline. Snapshot regeneration remains deferred to 261C.
+
+### 18.1 P0 audit outcomes
+
+1. **Graph edge admission (G2 root cause).** `buildCareerStructuralReasoning` → `buildCareerGraphFactsFromStructural` → `detectCareerHouseNetworks` admits every C4 relationship edge touching a non-NEUTRAL house. **Superseded by §17.1:** admission is now direction-filtered — `careerHouseRelationship.ts` records `aspectDirections` (`A_TO_B`/`B_TO_B`), `careerAstroGraphAdapter.ts` makes aspect edges directed, and `careerNetworkDetection.ts` rejects neutral-house bridges in `buildHouseProjection`. The 10-house `CLUSTER` topology survives, but pattern IDs, edge lists, and counts differ; expectations were reconciled to the shared `careerGraphBaseline.ts` constants.
+2. **Moon source lineage (G08).** No standalone Moon source token exists; Moon appears only inside composite C4 relationship IDs (e.g. `EXCHANGE:10:11:MERCURY:MOON`) whose `source`/`provenance.source` is `C4_STRUCTURAL_REASONING`. The missing `exactMoonSource` is absence of a separate Moon source identity, not a dropped producer. §16.2 reaches a compatible lineage conclusion.
+3. **Jupiter MD/PD provenance.** The 4 remaining C8 mechanism candidates were each traceable to a Jupiter-owned establishing edge; `C9_EXPRESSION_CANDIDATE_ONLY` correctly yields `activationEligibility: NONE`. §16.3 confirms the candidates were valid C9 rules over an invalid upstream directed edge — consistent disposition.
+
+### 18.2 G1 dispositions (C4/C7 identity + aggregation)
+
+- `CareerDomainInterpreterV2.test.ts`, `goldenCareerAcceptance.test.ts`, `canonicalCareerFoundationBuilder.test.ts`, `CareerFix10PresentationAcceptance.test.tsx`, `domainSynthesisGolden.test.ts`: `natalStrength`/`natalPromise` `STRONG`→`MIXED` and downstream `MODERATE` synthesis strength; `strongestDomains` drops CAREER. Root cause: facet-qualified `CAREER_NATAL_MIXED` polarity pairs + qualification gating split MIXED-owner weight. Unaffected by §17.
+- `aiContextFactory.test.ts`: `context.career.natalPromise` projects canonical C11 `natalStrength` (now MIXED); the legacy `themeInterpretationV2.careerNatalPromise.status` (STRONG) is an independent coarser evaluator — same documented divergence class as `d10Relationship`.
+- `aiExplanationService.test.ts`: canonical C11 IDs are semantic identity keys, distinct from colon/composite occurrence IDs; `CAREER_NATAL_MIXED` pairs share one `identityKey` across two facet occurrences. (a) A06 citation selects the first canonical id backed by a materialized SUPPORT explanation finding. (b) AI-02 `FINDING` claims address occurrence findings only — `finding:evidence:<canonicalId>` is legitimately `INVENTED_ID`; test cites the materialized SUPPORT finding. §17.2 records the same namespace findings; merge keeps the teammate's reconciled version.
+- `stage1AiExplanation.test.ts`: `evidence[0]` is a NEUTRAL/MIXED record; test selects the first career evidence projecting `SUPPORT` via `buildAiContext`.
+- `CareerDomainInterpreterV2StructuralIntegration.test.ts` (kept ours — not touched by §17): `qualifiedMixedStructuralReasoning()` helper supplies synthetic FULL-assessed `CareerPlanetaryConditionResult`s; unqualified→`UNAVAILABLE`, qualified→`MIXED`.
+- `careerHouseRelationship.test.ts` / `careerHouseRelationshipSemantics.test.ts`: facet correlation yields 2 facet-qualified rows; statement gains `Qualification: UNQUALIFIED; not established.` suffix. §17's `aspectDirections` extension supersedes the row shapes — merge keeps the teammate's version.
+- `careerPlanetaryInfluenceE2E.test.ts`: malformed-aspect quarantine reports input insufficiency (`INSUFFICIENT_DATA`), not non-activation.
+
+### 18.3 G2 dispositions (P2 network expansion)
+
+- `careerPatternAnalysis.test.ts`, `careerPatternClassification.test.ts`, `selectedCareerDashaDetectorResolution.integration.test.ts`, `selectedPeriodProductService.test.ts`, `careerExpressionCanonicalProductionIntegration.test.ts` (kept ours — not touched by §17), `liveChartPatternAudit.diagnostic.test.ts`: mechanism candidates 11→4 with Jupiter-owned C8 provenance; `C9_EXPRESSION_CANDIDATE_ONLY` diagnostic expectations reconciled. For files touched by both sides the merge prefers the teammate's `careerGraphBaseline`-constant expectations (post-direction-fix truth); `careerExpressionCanonicalProductionIntegration.test.ts` retains our version pending post-merge verification.
+
+### 18.4 Infrastructure isolation
+
+`fullNatalAnalysis.test.ts` + `canonicalPath.test.ts` (56 tests) pass under `--pool=forks --maxWorkers=1` — worker timeouts were resource contention, not assertions. (`--poolOptions.forks.singleFork` is not a valid vitest 4.1.11 CLI flag.)
+
+### 18.5 Verification record
+
+| Command | Result |
+|---|---|
+| `npx vitest run src/domain/career src/product/analysis` (pre-merge tree `69e64267`) | 192 files / 5204 tests — all pass |
+| `npx vitest run` (full suite, pre-merge) | 15 failed tests, all pre-existing `calculationValidation.test.ts` RG-09 Vimshottari `AD:*` fixtures |
+| `npx tsc --noEmit` / `npm run lint` (pre-merge) | clean |
+| Post-merge `npx vitest run src/domain/career src/product/analysis` (merge `f1001f79`) | 193 files / 5218 tests: **28 failed / 5189 passed / 1 skipped; 5 snapshot mismatches** — every failure maps 1:1 to the held/unresolved contracts already dispositioned in §17.5/§17.6 (C11 golden ledger hold, expression-bearing control hold, four 261C-deferred snapshots, canonicalPath/careerFix*/phase5b READY-vs-PARTIAL holds). **Zero new regressions attributable to the merge**; all files unique to this pass (StructuralIntegration, careerExpressionCanonicalProductionIntegration pending items aside, CareerFix10, aiContext/aiExplanation, domainSynthesisGolden, stage1AiExplanation, selectedPeriodProductService, pattern classification/analysis, house-relationship suites) pass. |
+| Post-merge `npx tsc --noEmit` / `npm run lint` | clean |
+
+Merge resolution: 17 overlapping test/fixture files conflicted; all resolved to the teammate's versions (post-direction-fix truth via shared `careerGraphBaseline.ts` constants). `CareerDomainInterpreterV2StructuralIntegration.test.ts`, `careerExpressionCanonicalProductionIntegration.test.ts`, and `cw01e03PreChangeBaseline.json` were untouched by §17 and kept this pass's versions. Baseline doc keeps §16/§17 (theirs) and §18 (this pass, renumbered from §16).
+
+No production rule changes in this pass. No snapshot regeneration (261C scope).
+
+## 19. Canonical zero-mechanism reconciliation after branch merge
+
+Three historical assertions are reclassified as stale expectations, not participant-filter over-correction. The §16.3 edge audit and §17 graph-grounding results establish that the former four Jupiter mechanisms depended on the unsupported Jupiter→12H edge (actual Venus→7H). No valid 8↔10 or 12↔10 establishing pair was found. The selected-period test now requires UNAVAILABLE qualification basis, the actual CAREER_UNAVAILABLE_NO_CANONICAL_MECHANISMS diagnostic, and empty activations. C9W-004/005 preserve main's Jupiter-period rebuild; they now require empty canonical candidates/statuses, absence of C9_EXPRESSION_CANDIDATE_ONLY, and unchanged canonical/legacy verdict parity. Controlled positive pair-attribution tests remain untouched.
 
 C8 successful execution is distinct from unavailable expression qualification (ea1d0b0). Do not pin Jupiter MD/PD NONE or DOES_NOT_ACTIVATE from the historical unavailable-input trace without rerunning the existing executed-empty fallback. The original graph-direction defect was corrected in §17; completeness of valid reverse-only edge admission remains a separate open verification item, not evidence that Jupiter→12H should be restored. Future validated edges may change the fixture expectations. No snapshot regeneration. Focused Vitest, TypeScript and lint not run in the connector-only environment; these dispositions are source/audit based, not a new passing roster.

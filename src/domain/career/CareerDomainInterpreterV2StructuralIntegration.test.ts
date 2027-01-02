@@ -6,9 +6,17 @@ import { createAnalysisContext } from '../../core/analysis/analysisContextFactor
 import { resolveAnalysisTemporalState } from '../../core/analysis/resolveAnalysisTemporalState';
 import type { DomainReasoningOptions } from '../reasoning/reasoningTypes';
 import { interpretCareerV2 } from './CareerDomainInterpreterV2';
-import { buildCareerStructuralReasoning, toDomainEvidence } from './careerStructuralReasoningIntegration';
+import { buildCareerStructuralReasoning, createCareerHouseRelationshipContextFromHoroscope, toDomainEvidence } from './careerStructuralReasoningIntegration';
 import { MIXED_STRUCTURAL_CHART } from './__fixtures__/structural/mixedStructuralChart.fixture';
 import { evaluateCareerReasoningHierarchy } from './careerReasoningHierarchy';
+import { detectCareerHouseRelationships } from './careerHouseRelationship';
+import { CAREER_HOUSE_PORTFOLIO } from './careerTypes';
+import {
+  interpretCareerHouseRelationships,
+  requalifyCareerHouseRelationshipSemantics
+} from './careerHouseRelationshipSemantics';
+import { resolveCareerStructuralReasoning } from './careerStructuralReasoning';
+import type { CareerPlanetaryConditionResult } from './careerPlanetaryCondition';
 import type { DomainEvidence } from '../interpretation/DomainEvidence';
 
 const testMethodology = {
@@ -29,6 +37,58 @@ function makeDomainOptions(asOf: string | undefined, targetHoroscope: Horoscope)
   const context = makeContext(asOf);
   const temporalState = resolveAnalysisTemporalState(targetHoroscope, context);
   return { context, temporalState };
+}
+
+/**
+ * a7f6a543 qualification gating: conditional house pairs are UNQUALIFIED until
+ * C6 planetary conditions requalify them, so the raw fixture chart now yields
+ * all-NEUTRAL/UNAVAILABLE (asserted separately in careerStructuralEvidenceIdentity).
+ * These tests exercise the MIXED projection machinery, so they requalify the
+ * detected semantics with fully-assessed NEUTRAL lord conditions — preserving
+ * each relationship's base effect exactly as the qualified production path does.
+ */
+const SYNTHETIC_QUALIFYING_PLANETS = [
+  Planet.SUN, Planet.MOON, Planet.MARS, Planet.MERCURY,
+  Planet.JUPITER, Planet.VENUS, Planet.SATURN
+] as const;
+
+function syntheticNeutralQualifiedConditions(): CareerPlanetaryConditionResult[] {
+  return SYNTHETIC_QUALIFYING_PLANETS.map(planet => ({
+    planet,
+    relevance: 'PRIMARY',
+    condition: 'NEUTRAL',
+    dignity: 'NEUTRAL',
+    affliction: 'NONE',
+    motion: 'DIRECT',
+    combustion: 'NOT_COMBUST',
+    positiveFactors: [],
+    negativeFactors: [],
+    relatedPlanets: [],
+    conditional: false,
+    assessment: 'FULL',
+    statement: 'Synthetic fully-assessed neutral lord condition.'
+  } as unknown as CareerPlanetaryConditionResult));
+}
+
+function buildQualifiedMixedStructuralReasoning(horoscope: Horoscope) {
+  const context = createCareerHouseRelationshipContextFromHoroscope(horoscope);
+  const houses = [
+    ...CAREER_HOUSE_PORTFOLIO.primary,
+    ...CAREER_HOUSE_PORTFOLIO.supporting,
+    ...CAREER_HOUSE_PORTFOLIO.challenging,
+    ...(CAREER_HOUSE_PORTFOLIO.secondary ?? [])
+  ];
+  const relationships = houses.flatMap((houseA, index) =>
+    houses.slice(index + 1).flatMap(houseB =>
+      detectCareerHouseRelationships(context, houseA, houseB)
+    )
+  );
+  const semantics = interpretCareerHouseRelationships(relationships);
+  const qualified = requalifyCareerHouseRelationshipSemantics(
+    semantics,
+    syntheticNeutralQualifiedConditions()
+  );
+  return resolveCareerStructuralReasoning(qualified);
 }
 
 describe('CareerDomainInterpreterV2StructuralIntegration', () => {
@@ -135,7 +195,7 @@ describe('CareerDomainInterpreterV2StructuralIntegration', () => {
 
     it('handles charts with mixed structural effects (10H↔6H=SUPPORT, 10H↔8H=CHALLENGE)', () => {
       // Use the dedicated mixed structural chart fixture
-      const structuralReasoning = buildCareerStructuralReasoning({ horoscope: MIXED_STRUCTURAL_CHART });
+      const structuralReasoning = buildQualifiedMixedStructuralReasoning(MIXED_STRUCTURAL_CHART);
 
       // The fixture is designed to produce both supporting and challenging relationships
       // Therefore direction should be MIXED unconditionally
@@ -153,7 +213,7 @@ describe('CareerDomainInterpreterV2StructuralIntegration', () => {
 
     it('splits MIXED structural evidence into two occurrences with same canonical identity', () => {
       // Use the dedicated mixed structural chart fixture
-      const structuralReasoning = buildCareerStructuralReasoning({ horoscope: MIXED_STRUCTURAL_CHART });
+      const structuralReasoning = buildQualifiedMixedStructuralReasoning(MIXED_STRUCTURAL_CHART);
 
       // Find MIXED structural evidence items
       const mixedEvidence = structuralReasoning.evidence.filter(e => e.direction === 'MIXED');
@@ -205,7 +265,7 @@ describe('CareerDomainInterpreterV2StructuralIntegration', () => {
 
     it('preserves MIXED nature through reasoning hierarchy after splitting', () => {
       // Use the dedicated mixed structural chart fixture
-      const structuralReasoning = buildCareerStructuralReasoning({ horoscope: MIXED_STRUCTURAL_CHART });
+      const structuralReasoning = buildQualifiedMixedStructuralReasoning(MIXED_STRUCTURAL_CHART);
       const structuralEvidence = toDomainEvidence(structuralReasoning);
 
       // Run through the reasoning hierarchy
@@ -604,7 +664,7 @@ describe('CareerDomainInterpreterV2StructuralIntegration', () => {
 
     it('mixed non-primary relationship maps to role MODIFIER, not PRIMARY', () => {
       // Use the dedicated mixed structural chart fixture
-      const structuralReasoning = buildCareerStructuralReasoning({ horoscope: MIXED_STRUCTURAL_CHART });
+      const structuralReasoning = buildQualifiedMixedStructuralReasoning(MIXED_STRUCTURAL_CHART);
 
       // Find MIXED structural evidence items with non-PRIMARY role
       const mixedNonPrimaryEvidence = structuralReasoning.evidence.filter(
