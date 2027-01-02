@@ -343,3 +343,51 @@ test runs; no fixtures or snapshots were regenerated. Historical four parent
 baseline failures remain under separate ownership. No merge or 261C
 reconciliation is authorized until the actual dusthana ownership contract is
 decided.
+
+### 261B owner-approved correction (2027-01-02)
+
+Subsequent owner instruction explicitly approves pair-establishing endpoint
+ownership for the 8↔10, 12↔10 and composite 8–12–10 dusthana rules. Directed
+planet→house occupation/aspect belongs to the source lord only: the target
+house lord supplies structural context but is not an endpoint of that edge.
+For a lord↔lord relationship both actual endpoints participate; for promoted
+common lordship the shared lord participates. This is an explicit owner
+decision closing the §25 ambiguity, not an inference that §25 previously
+froze source-only attribution. The P2-06A/B relationship predicates and
+validator are unchanged.
+
+- `getDusthanaPairScope` resolves only pair-establishing IDs that intersect the
+  source pattern's establishing provenance, then reads the actual graph
+  endpoints. It never reads the pattern's occupant list as establishing owners.
+- The resolver retains one candidate ID per pattern and mechanism type;
+  a separate plural participant scope avoids STAR-style per-hub identity changes.
+  In composite patterns the 8↔10 types retain only their pair's owners/edges;
+  12↔10 types retain only theirs. Supplied evidence outside that scope is
+  rejected rather than added to the candidate.
+- The graph, roles, C8 qualification and C9 hierarchy remain unchanged.
+  The C8 canonical builder and adapter consume corrected source candidates.
+
+| STANDARD observation | Before | After |
+| --- | --- | --- |
+| Mechanism types / candidate identities | Four 12↔10 types | Same four types and candidate IDs |
+| Establishing participants per candidate | Mars, Jupiter, Venus, Saturn | Jupiter only |
+| Relationship provenance | Entire CLUSTER establishing set | ASPECTS:PLANET:JUPITER→HOUSE:12 |
+| C8 | Four candidate-only expressions | Same four candidate-only expressions, Jupiter only |
+| Jupiter MD expression count / effect | 4 / DOES_NOT_ACTIVATE | 4 / DOES_NOT_ACTIVATE |
+| Saturn AD and PD expression count | Broadly attributed C8 candidates | 0 / 0; no candidate-only diagnostic |
+| C11 confidence | MEDIUM | MEDIUM |
+
+The corrected STANDARD production harness assertion passed (1/1 temporary
+runtime probe, subsequently removed). It asserts the exact participant IDs,
+relationship ID, four candidate-only C8 expressions, MD=4 / AD=0 / PD=0
+expression counts, and the MD report-only diagnostic. The prior expectation
+that Jupiter must lose all four expressions is **rejected** by the actual
+establishing edge. No fixture, snapshot, C9 rule, or independent structural
+validator was changed.
+
+Regression coverage: directed source-only and target/collateral rejection,
+lord-to-lord mutual endpoints, common-lord promotion, multiple distinct
+directed owners without duplicate types, composite pair isolation, reversed
+input order, exact STANDARD-shaped positive ownership, STAR collateral and
+independent positive control, synthetic C8/C9 handoff for both Jupiter-owned
+and Mars-owned 12↔10 pairs.

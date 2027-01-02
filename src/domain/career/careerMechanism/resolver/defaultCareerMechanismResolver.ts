@@ -129,6 +129,9 @@ export class DefaultCareerMechanismResolver implements CareerMechanismResolver {
       contributionsByKey.set(key, {
         mechanismType: contribution.mechanismType,
         participantId: contribution.participantId,
+        ...(existing.participantIds !== undefined || contribution.participantIds !== undefined
+          ? { participantIds: [...new Set([...(existing.participantIds ?? []), ...(contribution.participantIds ?? [])])].sort() }
+          : {}),
         ...(existing.houseIds !== undefined || contribution.houseIds !== undefined
           ? {
             houseIds: [...new Set([
@@ -303,9 +306,9 @@ export class DefaultCareerMechanismResolver implements CareerMechanismResolver {
     evidence.push(patternEvidence);
 
     // Add PARTICIPANT_ROLE evidence if participant roles are present
-    const candidateParticipantIds = contribution.participantId === undefined
-      ? input.participantRoles.map(role => role.participantId)
-      : [contribution.participantId];
+    const scopedParticipantIds = contribution.participantIds ??
+      (contribution.participantId === undefined ? undefined : [contribution.participantId]);
+    const candidateParticipantIds = scopedParticipantIds ?? input.participantRoles.map(role => role.participantId);
     if (candidateParticipantIds.length > 0) {
       const participantIds = candidateParticipantIds;
       const roleEvidence = buildCareerMechanismEvidence({
@@ -348,9 +351,9 @@ export class DefaultCareerMechanismResolver implements CareerMechanismResolver {
         }
 
         if (
-          contribution.participantId !== undefined &&
+          scopedParticipantIds !== undefined &&
           (ev.relationshipIds.some(id => !establishingRelationshipIds.includes(id)) ||
-            ev.participantIds.some(id => id !== contribution.participantId))
+            ev.participantIds.some(id => !scopedParticipantIds.some(owner => owner === id)))
         ) {
           rejectedEstablishingEvidenceIds.push(ev.evidenceId);
           continue;
@@ -435,9 +438,10 @@ export class DefaultCareerMechanismResolver implements CareerMechanismResolver {
     contribution: CareerMechanismCandidateContribution
   ): CareerMechanismProvenance {
     // Extract participant IDs from participant roles
-    const participantIds = contribution.participantId === undefined
-      ? input.participantRoles.map(role => role.participantId)
-      : [contribution.participantId];
+    const participantIds = contribution.participantIds ??
+      (contribution.participantId === undefined
+        ? input.participantRoles.map(role => role.participantId)
+        : [contribution.participantId]);
 
     // Extract relationship IDs from pattern provenance
     const relationshipIds = contribution.relationshipIds ??

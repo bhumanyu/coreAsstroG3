@@ -87,7 +87,10 @@ export interface CareerMechanismResolutionInput {
  */
 export interface CareerMechanismCandidateContribution {
   readonly mechanismType: CareerMechanismType;
+  /** Identity-bearing hub scope (STAR candidates remain separate by hub). */
   readonly participantId?: ParticipantId;
+  /** Pair-owned participants without changing the per-pattern candidate identity (dusthana). */
+  readonly participantIds?: readonly ParticipantId[];
   readonly houseIds?: readonly number[];
   readonly relationshipIds?: readonly string[];
 }
@@ -117,7 +120,7 @@ export interface CareerMechanismResolutionRule {
   resolve(input: CareerMechanismResolutionInput): readonly CareerMechanismType[];
 
   /**
-   * Optional candidate-level outputs for rules whose provenance is scoped per participant.
+   * Optional candidate-level outputs for rules with explicit participant or pair scope.
    */
   resolveCandidates?(
     input: CareerMechanismResolutionInput

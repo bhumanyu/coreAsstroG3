@@ -261,6 +261,62 @@ describe('Career Expression Integration (P2-08A)', () => {
       .map(item => item.expressionId)).toEqual(jupiterExpressions.map(item => item.expressionId));
   });
 
+  it('propagates only actual 12↔10 establishing owners into candidate-only C8 and C9', () => {
+    const base = createMarsCareerHouseNetworkInput();
+    const houses = [1, 3, 5, 6, 7, 8, 9, 10, 11, 12];
+    const edge = (type: CareerGraphEdgeType, planet: Planet, house: number): CareerGraphEdge => {
+      const sourceNodeId = `PLANET:${planet}`;
+      const targetNodeId = `HOUSE:${house}`;
+      const identityKey = buildCareerGraphEdgeIdentityKey(type, sourceNodeId, targetNodeId);
+      return { edgeId: `EDGE:${identityKey}`, type, sourceNodeId, targetNodeId, identityKey,
+        provenance: { sourceIds: [], ruleIds: [], parentIds: [] } };
+    };
+    const horoscope = calculateHoroscope(CANONICAL_BIRTH_DETAILS);
+    const activeHoroscope = { ...horoscope, dashaInterpretation: { current: {
+      mahadasha: { planet: Planet.JUPITER, start: '2020-01-01', end: '2030-01-01' },
+      antardasha: { planet: Planet.MARS, start: '2020-01-01', end: '2022-01-01' }
+    } } } as typeof horoscope;
+    const natal = buildCareerNatalAnalysis({ horoscope: activeHoroscope });
+    for (const owner of [Planet.MARS, Planet.JUPITER]) {
+      const establishing = edge('ASPECTS', owner, 12);
+      const relationships = [
+        edge('LORD_OF', owner, 10), edge('LORD_OF', Planet.VENUS, 12),
+        establishing, edge('OCCUPIES', Planet.JUPITER, 11), edge('OCCUPIES', Planet.MARS, 8)
+      ];
+      const relationshipIds = relationships.map(item => item.identityKey);
+      const planets = [Planet.JUPITER, Planet.MARS, Planet.VENUS];
+      const pattern: CareerPattern = {
+        ...base.pattern, houses, planets, topology: 'CLUSTER', relationshipIds,
+        provenance: { ...base.pattern.provenance, relationshipIds,
+          establishingRelationshipIds: [establishing.identityKey],
+          supportingRelationshipIds: relationshipIds.filter(id => id !== establishing.identityKey) }
+      };
+      const input: CareerMechanismResolutionInput = {
+        ...base, pattern, qualification: { ...base.qualification, houses, planets, topology: 'CLUSTER', sourcePattern: pattern },
+        participantRoles: planets.map(planet => ({ participantId: `PLANET:${planet}`,
+          primaryRole: 'CORE', roleEvidence: [], isChallenging: false, explanation: 'Pattern participant' })),
+        networks: [{ ...base.networks[0], houses, topology: 'CLUSTER', relationships }]
+      };
+      const mechanisms = new DefaultCareerMechanismResolver().resolve(input).candidates;
+      expect(mechanisms).toHaveLength(4);
+      expect(mechanisms.every(item => item.provenance.participantIds.join() === `PLANET:${owner}`)).toBe(true);
+      const analysis = defaultCareerExpressionResolver.resolve({ careerMechanismCandidates: mechanisms });
+      const canonical = buildCareerExpressionCanonicalResult({ expressionAnalysis: analysis, mechanismCandidates: mechanisms });
+      const adapted = adaptMechanismExpressionToLegacy(canonical, mechanisms);
+      expect(canonical.expressions).toHaveLength(4);
+      expect(canonical.expressions.every(item => item.qualificationStatus === 'CANDIDATE')).toBe(true);
+      expect(adapted.expressions.every(item => item.evidence.every(ev => ev.planets.join() === owner))).toBe(true);
+      const c9 = buildCareerDashaAnalysis({ horoscope: activeHoroscope, natal, expression: adapted,
+        canonicalExpression: canonical, mechanismCandidates: mechanisms });
+      const ownPeriod = owner === Planet.JUPITER ? c9.hierarchy?.md : c9.hierarchy?.ad;
+      const collateralPeriod = owner === Planet.JUPITER ? c9.hierarchy?.ad : c9.hierarchy?.md;
+      expect(ownPeriod?.expressionEvidenceCount).toBe(4);
+      expect(ownPeriod?.diagnostics).toContain('C9_EXPRESSION_CANDIDATE_ONLY');
+      expect(collateralPeriod?.expressionEvidenceCount).toBe(0);
+      expect(collateralPeriod?.diagnostics).not.toContain('C9_EXPRESSION_CANDIDATE_ONLY');
+    }
+  });
+
   // This fixture covers resolver → C8 → adapter only, not pattern detection or qualification.
   function createMarsCareerHouseNetworkInput(): CareerMechanismResolutionInput {
     const patternId = 'PATTERN_MARS_CAREER_HOUSE_NETWORK';
