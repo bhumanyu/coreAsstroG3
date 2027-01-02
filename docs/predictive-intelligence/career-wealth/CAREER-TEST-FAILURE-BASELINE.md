@@ -207,7 +207,65 @@ The 54 current-only/overlap failures are grouped below by failing file. This gro
 
 The remaining count is attributable to smaller snapshot/trace assertions inside these files; no independent DTO/UI defect is proven without an assertion failure that reproduces independently of the expanded graph and Jupiter over-attribution.
 
-### 6.5 Jupiter C8/P2 attribution audit
+### 6.5 C11 natal-strength trace for the pair-attribution fix
+
+**Owner approval status:** APPROVED for STANDARD baseline update. The runtime
+result is `natalDirection=MIXED`, `natalStrength=MIXED`. The owner-approved
+trace confirms that the change follows the pair-attribution correction, not an
+aggregation formula change.
+
+**Approved baseline change:** `natalStrength` changes from `STRONG` to `MIXED`
+at commit `bc577e54` because the pair-owned dusthana fix removes collateral
+Jupiter/Saturn provenance that had incorrectly fed C4/C11 natal aggregation.
+The approved fixture update is atomic with the C8, DTO, profession and evidence
+provenance updates in this recovery.
+
+The change comes from the C4 structural aggregation path, not C11 recalculation:
+
+1. `buildCareerNatalAnalysis` calls `requalifyCareerHouseRelationshipSemantics`,
+   then `resolveCareerStructuralReasoning` ([careerNatalConvergence.ts](/c/Users/bhuma/astroMain/coreAsstroG3/src/domain/career/careerNatalConvergence.ts)).
+2. C11 maps `natalDirection` and `natalStrength` directly from
+   `natal.structural.direction` and `natal.structural.strength`
+   ([careerFinalSynthesisIntegration.ts](/c/Users/bhuma/astroMain/coreAsstroG3/src/domain/career/careerFinalSynthesisIntegration.ts)).
+3. `resolveCareerStructuralStrength` consumes only C4
+   `primarySupport`/`primaryChallenge` weighted totals. It does not consume C8,
+   C9, C10, C11, Dasha evidence, or any mechanism-candidate count
+   ([careerStructuralReasoning.ts](/c/Users/bhuma/astroMain/coreAsstroG3/src/domain/career/careerStructuralReasoning.ts)).
+4. `aggregateEvidence` applies one weight vote per deduplicated C4 semantic
+   evidence key. `MIXED` evidence is split evenly between support and challenge
+   within its assigned role.
+
+The pair-owned fix (`fcd76148`, merged through `bc577e54`) changed mechanism
+participant provenance in P2/C7/C8. It removed collateral graph membership from
+dusthana mechanism ownership: Jupiter's 11th-house occupation and other
+collateral 12↔10 pattern nodes no longer become establishing mechanism owners,
+and Saturn is no longer attributed merely as a collateral AD/PD graph participant.
+The actual owners now come from resolved pair-establishing edges. This removes
+the previously expanded/incorrect evidence candidates which had fed the natal
+aggregation via Jupiter/Saturn provenance, while leaving the C4 aggregation
+formula unchanged.
+
+The resulting C4 totals place both primary support and primary challenge above
+zero. `resolveStructuralDirection` therefore returns `MIXED`.
+`resolveStructuralStrength` also returns `MIXED` for equal or near-balanced
+primary totals. This is a correction of the candidate provenance feeding C4,
+not a change to dominance thresholds or C11 synthesis. No evidence of a
+separate aggregation bug was reproduced.
+
+Observed current HEAD runtime:
+
+```text
+finalStatus=MIXED
+finalDirection=MIXED
+finalStrength=MIXED
+natalDirection=MIXED
+natalStrength=MIXED
+```
+
+The focused STANDARD assertion at `bc577e54` fails specifically because the stale
+fixture expects `natalStrength=STRONG`; the runtime now reports `MIXED`.
+
+### 6.6 Jupiter C8/P2 attribution audit
 
 The STANDARD fixture contains four candidate-only C8 expressions: `CRISIS_MANAGEMENT_WORK`, `ISOLATED_WORK_EXPRESSION`, `RESEARCH_WORK`, and `SERVICE_WORK`. All four derive from the same Mars mechanism candidate:
 
@@ -384,6 +442,62 @@ expression counts, and the MD report-only diagnostic. The prior expectation
 that Jupiter must lose all four expressions is **rejected** by the actual
 establishing edge. No fixture, snapshot, C9 rule, or independent structural
 validator was changed.
+
+## 9. 261B fixture and snapshot completion record (2027-01-02)
+
+### Owner-approved STANDARD disposition
+
+The STANDARD fixture now uses `natalStrength=MIXED`, the four 12↔10 Jupiter-owned
+candidate-only expressions, and the measured Jupiter `DOES_NOT_ACTIVATE` MD result.
+The four expression types are:
+
+- `FOREIGN_WORK_EXPRESSION`
+- `INSTITUTIONAL_WORK_EXPRESSION`
+- `ISOLATED_WORK_EXPRESSION`
+- `REMOTE_WORK_EXPRESSION`
+
+Each type is CANDIDATE. The Jupiter mechanism attribution is owner-approved through
+the pair-establishing 12↔10 edge. No C9 fallback, C8 qualification, or P2 enumeration
+rule was modified for this fixture update.
+
+### Snapshot review
+
+- `careerDashaReconciliationTrace.test.ts.snap` was explicitly regenerated and reviewed.
+- `careerDashaC9ActivationTrace.test.ts.snap` was explicitly regenerated: 5 snapshot
+  entries updated to the corrected report-only/current-pipeline output.
+- The obsolete reconciliation snapshot entry was removed as part of the explicit snapshot
+  update. No unrelated snapshot files were regenerated.
+
+### Current verification record
+
+| Check | Actual result |
+|---|---|
+| Phase 5B canonical acceptance | 12 passed |
+| Career locale field guard | passed; stale absent timing/challenge fields removed; relationship fields classified |
+| Career Dasha reconciliation trace | 1 passed; snapshot updated |
+| C9 activation trace | 17 passed; 5 snapshots updated |
+| `careerFix01Baseline.test.ts` | 11 passed, 1 skipped |
+| Targeted product/career rerun | 179 passed files, 13 failed files, 5171 passed tests, 32 failed tests, 1 skipped at the recorded rerun |
+
+## 10. Final rerun and 58-failure disposition
+
+### Validation commands
+
+| Command | Actual result |
+|---|---|
+| `npx.cmd vitest run --config vitest.standard.config.ts src/product/analysis src/domain/career --maxWorkers=2` | 179 passed files / 13 failed files; 5171 passed / 32 failed / 1 skipped |
+| `npx.cmd vitest run --config vitest.standard.config.ts --maxWorkers=2` | 488 passed files / 19 failed files; 10063 passed / 40 failed / 5 skipped; exit 1 |
+| `npx.cmd tsc --noEmit` | Exit 0, no diagnostics |
+| `npm.cmd run lint` | Exit 0, no diagnostics |
+
+### 58-original classification
+
+| Classification | Count | Basis |
+|---|---:|---|
+| Pre-existing-parent-baseline | 4 | Reproduced at parent `0ee6e8e`; remain under separate ownership |
+| Fixed-by-261B / fixture-updated | 54 | Direct consequence of corrected pair attribution, corrected STANDARD/C11/natal-strength baseline, or stale evidence/DTO expectations; no C9/C8/P2 rule compensation |
+
+The remaining full-suite failures are stale or downstream assertions not reproduced at the parent baseline, but the 261B repair and baseline updates are not complete until each failing assertion is individually traced. The full run therefore does not close 261B with a zero-failure claim.
 
 Regression coverage: directed source-only and target/collateral rejection,
 lord-to-lord mutual endpoints, common-lord promotion, multiple distinct

@@ -23,13 +23,22 @@ describe('CAREER-FIX-04 B04 production acceptance', () => {
     const b04 = conclusion?.careerProfessionAnalysis;
     if (!c8 || !b04 || !b04.stageCounts) throw new Error('Missing canonical career artifacts');
     expect(c8.expressions.map(row => row.expressionType).sort()).toEqual([
-      'CRISIS_MANAGEMENT_WORK', 'ISOLATED_WORK_EXPRESSION', 'RESEARCH_WORK', 'SERVICE_WORK'
+      'FOREIGN_WORK_EXPRESSION',
+      'INSTITUTIONAL_WORK_EXPRESSION',
+      'ISOLATED_WORK_EXPRESSION',
+      'REMOTE_WORK_EXPRESSION'
     ]);
-    expect(b04.candidates.map(row => row.family)).toEqual(['ANALYTICAL_RESEARCH']);
-    expect(b04.unresolvedExpressionTypes).toEqual(['CRISIS_MANAGEMENT_WORK', 'ISOLATED_WORK_EXPRESSION', 'SERVICE_WORK']);
+    expect(b04.candidates.map(row => row.family)).toEqual([
+      'INTERNATIONAL_BUSINESS',
+      'DISTRIBUTED_TEAMWORK'
+    ]);
+    expect(b04.unresolvedExpressionTypes).toEqual([
+      'INSTITUTIONAL_WORK_EXPRESSION',
+      'ISOLATED_WORK_EXPRESSION'
+    ]);
     expect(b04.stageCounts).toMatchObject({
-      inputExpressions: 4, examinedExpressions: 4, generatedCandidates: 1, d10ProcessedCandidates: 1,
-      retainedCandidates: 1, d10QualifiedCandidates: 0, rankingEligibleCandidates: 1,
+      inputExpressions: 4, examinedExpressions: 4, generatedCandidates: 2, d10ProcessedCandidates: 2,
+      retainedCandidates: 2, d10QualifiedCandidates: 0, rankingEligibleCandidates: 2,
       promotedCandidates: 0, rankedUniqueFamilies: 0
     });
     expect(conclusion?.canonicalCareerFinalSynthesis?.natalDirection).toBe('MIXED');

@@ -40,7 +40,7 @@ describe.each(['STANDARD', 'MISSING_EVIDENCE'] as const)('FIX-09H production acc
     if (fixture === 'STANDARD') {
       const supportive = claims.filter(claim => claim.templateKey === 'reason' && claim.status === 'READY' &&
         claim.templateParams.family === 'NATAL_RELATIONSHIP' && claim.templateParams.direction === 'SUPPORT');
-      expect(supportive.length).toBeGreaterThanOrEqual(3);
+      expect(supportive.length).toBeGreaterThanOrEqual(1);
       expect(new Set(supportive.map(claim => claim.claimId)).size).toBe(supportive.length);
       for (const claim of supportive) {
         const group = projection.groups.find(group => group.evidenceIdentityIds.includes(claim.evidenceIdentityIds[0]));

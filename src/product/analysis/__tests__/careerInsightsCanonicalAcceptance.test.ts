@@ -70,7 +70,7 @@ const B06_EXPECTATIONS: Readonly<Record<GoldenAcceptanceFixtureKind, {
   state: CareerInsightsViewModel['eventTimelineState'];
   timeline: CareerInsightsViewModel['eventTimeline'];
 }>> = {
-  STANDARD: { state: 'UNAVAILABLE', timeline: { status: 'UNAVAILABLE', reasonCodes: ['P2_09B_NON_ACTIVATION', 'P2_09B_QUALIFIED_OPPORTUNITY_MISSING'], genericWindows: [] } },
+  STANDARD: { state: 'UNAVAILABLE', timeline: { status: 'UNAVAILABLE', reasonCodes: ['P2_09B_NON_ACTIVATION'], genericWindows: [] } },
   MISSING_EVIDENCE: { state: 'UNAVAILABLE', timeline: { status: 'UNAVAILABLE', reasonCodes: ['P2_09B_PERIOD_EVIDENCE_UNAVAILABLE'], genericWindows: [] } }
 };
 

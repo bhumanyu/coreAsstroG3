@@ -285,13 +285,14 @@ function level(
   strength: string,
   conditionAssessment: string,
   expressionAnalysisStatus: string,
-  periodId: string
+  periodId: string,
+  evidenceBasis: string = 'CONDITION_AND_RELEVANCE'
 ): CareerDashaLevelExpectation {
   return Object.freeze({
     planet, role, effect, direction, strength,
     conditionAssessment,
     afflictionAssessed: false,
-    evidenceBasis: 'CONDITION_AND_RELEVANCE',
+    evidenceBasis,
     expressionAnalysisStatus,
     periodId
   });
@@ -409,7 +410,7 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
         dashaEffect: 'INSUFFICIENT_DATA', dashaResolutionStatus: 'NOT_ASSESSED',
         dashaDirection: 'UNAVAILABLE', timingStatus: 'UNKNOWN',
         transitDirection: 'SUPPORT', currentPressure: 'NONE',
-        evidenceIdCount: 18, expressionCount: 0,
+        evidenceIdCount: 45, expressionCount: 0,
         strongestExpressionCount: 0, challengedExpressionCount: 0,
         confidenceReasonCodes: C11_CONFIDENCE_REASONS
       },
@@ -446,13 +447,13 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
       b05: B05_BASELINE,
       b06: B06_PARTIAL_BASELINE,
       counts: {
-        canonicalOccurrenceCount: 23,
-        uniqueCanonicalOccurrenceIds: 23,
-        uniqueResolvedCanonicalIdentities: 18,
-        productOccurrenceRowCount: 23,
-        explorerOccurrenceRowCount: 23,
+        canonicalOccurrenceCount: 53,
+        uniqueCanonicalOccurrenceIds: 53,
+        uniqueResolvedCanonicalIdentities: 45,
+        productOccurrenceRowCount: 53,
+        explorerOccurrenceRowCount: 53,
         technicalStages: Object.freeze({
-          C4_C7: 13, C8: 0, C9: 3, C10: 7, C11: 0,
+          C4_C7: 43, C8: 0, C9: 3, C10: 7, C11: 0,
           B01: 0, B02: 0, B04: 0, B05: 0, B06: 0, OTHER: 0
         })
       },
@@ -460,10 +461,10 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
         viewConclusion: {
           confidence: 'MEDIUM', confidenceSource: 'C11_SYNTHESIS',
           headlineSource: 'C11_SYNTHESIS', integratedSynthesisAvailable: true,
-          primaryEvidenceCount: 5, supportingEvidenceCount: 6, challengingEvidenceCount: 9
+          primaryEvidenceCount: 14, supportingEvidenceCount: 0, challengingEvidenceCount: 9
         },
         insights: {
-          strengthFactorCount: 6, challengeFactorCount: 3,
+          strengthFactorCount: 0, challengeFactorCount: 0,
           strengthsHasSuppressed: false, challengesHasSuppressed: false,
           riskAssessment: 'ADVERSE_EVIDENCE_PRESENT', manifestationCount: 0,
           expressionStatus: 'EXECUTED_NO_CANDIDATES', expressionCandidateCount: 0,
@@ -490,7 +491,7 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
           professionStatus: 'UNAVAILABLE', professionFamilyCount: 0,
           pathwayVerdict: 'NO_MODE_CANDIDATE', pathwayStatus: 'PARTIAL',
           periodStatus: 'AVAILABLE', periodHierarchyStatus: 'UNKNOWN', periodItemCount: 3,
-          supportingFactorCount: 6, challengingFactorCount: 9,
+          supportingFactorCount: 0, challengingFactorCount: 9,
           eventStatus: 'PARTIAL', eventWindowCount: 0,
           limitationKeys: Object.freeze(['professionIncomplete', 'eventUnavailable'])
         }
@@ -508,13 +509,13 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
       c11: {
         finalStatus: 'MIXED', finalDirection: 'MIXED', finalStrength: 'MIXED',
         confidence: 'MEDIUM', confidenceCoverage: 'PARTIAL',
-        natalDirection: 'MIXED', natalStrength: 'MODERATE',
+        natalDirection: 'MIXED', natalStrength: 'MIXED',
         expressionStatus: 'UNAVAILABLE',
         d10Direction: 'SUPPORT', d10Effect: 'QUALIFIES',
         dashaEffect: 'INSUFFICIENT_DATA', dashaResolutionStatus: 'NOT_ASSESSED',
         dashaDirection: 'UNAVAILABLE', timingStatus: 'UNKNOWN',
         transitDirection: 'SUPPORT', currentPressure: 'NONE',
-        evidenceIdCount: 15, expressionCount: 0,
+        evidenceIdCount: 48, expressionCount: 0,
         strongestExpressionCount: 0, challengedExpressionCount: 0,
         confidenceReasonCodes: C11_CONFIDENCE_REASONS
       },
@@ -539,7 +540,7 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
       },
       c10: {
         availability: 'AVAILABLE', relationship: 'QUALIFIES',
-        natalDirection: 'MIXED', natalStrength: 'MODERATE',
+        natalDirection: 'MIXED', natalStrength: 'MIXED',
         d10Effect: 'QUALIFIES', d10Direction: 'SUPPORT', d10Strength: 'WEAK',
         qualifiedDirection: 'SUPPORT', qualifiedStrength: 'WEAK',
         natalPromisePreserved: true, expressionQualificationCount: 0, diagnostics: Object.freeze([])
@@ -551,13 +552,13 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
       b05: B05_BASELINE,
       b06: B06_PARTIAL_BASELINE,
       counts: {
-        canonicalOccurrenceCount: 17,
-        uniqueCanonicalOccurrenceIds: 17,
-        uniqueResolvedCanonicalIdentities: 15,
-        productOccurrenceRowCount: 17,
-        explorerOccurrenceRowCount: 17,
+        canonicalOccurrenceCount: 55,
+        uniqueCanonicalOccurrenceIds: 55,
+        uniqueResolvedCanonicalIdentities: 48,
+        productOccurrenceRowCount: 55,
+        explorerOccurrenceRowCount: 55,
         technicalStages: Object.freeze({
-          C4_C7: 10, C8: 0, C9: 3, C10: 4, C11: 0,
+          C4_C7: 48, C8: 0, C9: 3, C10: 4, C11: 0,
           B01: 0, B02: 0, B04: 0, B05: 0, B06: 0, OTHER: 0
         })
       },
@@ -565,10 +566,10 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
         viewConclusion: {
           confidence: 'MEDIUM', confidenceSource: 'C11_SYNTHESIS',
           headlineSource: 'C11_SYNTHESIS', integratedSynthesisAvailable: true,
-          primaryEvidenceCount: 4, supportingEvidenceCount: 8, challengingEvidenceCount: 5
+          primaryEvidenceCount: 13, supportingEvidenceCount: 4, challengingEvidenceCount: 8
         },
         insights: {
-          strengthFactorCount: 4, challengeFactorCount: 2,
+          strengthFactorCount: 0, challengeFactorCount: 0,
           strengthsHasSuppressed: true, challengesHasSuppressed: false,
           riskAssessment: 'ADVERSE_EVIDENCE_PRESENT', manifestationCount: 0,
           expressionStatus: 'EXECUTED_NO_CANDIDATES', expressionCandidateCount: 0,
@@ -591,11 +592,11 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
         },
         report: {
           finalStatus: 'MIXED', finalDirection: 'MIXED', finalStrength: 'MIXED', confidence: 'MEDIUM',
-          promiseStrength: 'MODERATE',
+          promiseStrength: 'MIXED',
           professionStatus: 'UNAVAILABLE', professionFamilyCount: 0,
           pathwayVerdict: 'NO_MODE_CANDIDATE', pathwayStatus: 'PARTIAL',
           periodStatus: 'AVAILABLE', periodHierarchyStatus: 'UNKNOWN', periodItemCount: 3,
-          supportingFactorCount: 8, challengingFactorCount: 5,
+          supportingFactorCount: 4, challengingFactorCount: 8,
           eventStatus: 'PARTIAL', eventWindowCount: 0,
           limitationKeys: Object.freeze(['professionIncomplete', 'eventUnavailable'])
         }
@@ -613,13 +614,13 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
       c11: {
         finalStatus: 'MIXED', finalDirection: 'MIXED', finalStrength: 'MIXED',
         confidence: 'MEDIUM', confidenceCoverage: 'PARTIAL',
-        natalDirection: 'MIXED', natalStrength: 'STRONG',
+        natalDirection: 'MIXED', natalStrength: 'MIXED',
         expressionStatus: 'UNAVAILABLE',
         d10Direction: 'CHALLENGE', d10Effect: 'WEAKENS',
         dashaEffect: 'INSUFFICIENT_DATA', dashaResolutionStatus: 'NOT_ASSESSED',
         dashaDirection: 'UNAVAILABLE', timingStatus: 'UNKNOWN',
         transitDirection: 'SUPPORT', currentPressure: 'LOW',
-        evidenceIdCount: 19, expressionCount: 4,
+        evidenceIdCount: 50, expressionCount: 4,
         strongestExpressionCount: 0, challengedExpressionCount: 0,
         confidenceReasonCodes: C11_CONFIDENCE_REASONS
       },
@@ -629,21 +630,23 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
         dominantLevel: 'NONE', governingLevel: 'MD', semanticStatus: 'UNAVAILABLE',
         diagnosticCodes: Object.freeze([
           C9_DIAGNOSTIC_BASE,
-          'DASHA_HIERARCHY_COMBINATION_NOT_ASSESSED',
+          'DASHA_HIERARCHY_ALIGNED_NON_ACTIVATION_NOT_APPROVED',
           C9_PARTIAL
         ]),
         levels: Object.freeze({
-          md: level('JUPITER', 'PRIMARY_DRIVER', 'ACTIVATES', 'SUPPORT', 'STRONG', 'FULL', 'EXECUTED',
-            'DASHA:V1:MAHADASHA:JUPITER:2021-07-23T23:45:01.237Z:2037-07-23T23:45:01.237Z'),
+          md: level('JUPITER', 'PRIMARY_DRIVER', 'DOES_NOT_ACTIVATE', 'NEUTRAL', 'MODERATE', 'FULL', 'EXECUTED',
+            'DASHA:V1:MAHADASHA:JUPITER:2021-07-23T23:45:01.237Z:2037-07-23T23:45:01.237Z',
+            'CONDITION_RELEVANCE_AND_C8_EXPRESSION'),
           ad: level('SATURN', 'MODIFIER', 'DOES_NOT_ACTIVATE', 'NEUTRAL', 'MODERATE', 'PARTIAL', 'EXECUTED',
             'DASHA:V1:ANTARDASHA:SATURN:2023-09-11T04:33:01.237Z:2026-03-24T11:45:01.237Z'),
-          pd: level('JUPITER', 'REFINEMENT', 'ACTIVATES', 'SUPPORT', 'STRONG', 'FULL', 'EXECUTED',
-            'DASHA:V1:PRATYANTARDASHA:JUPITER:2025-11-21T02:47:25.237Z:2026-03-24T11:45:01.237Z')
+          pd: level('JUPITER', 'REFINEMENT', 'DOES_NOT_ACTIVATE', 'NEUTRAL', 'MODERATE', 'FULL', 'EXECUTED',
+            'DASHA:V1:PRATYANTARDASHA:JUPITER:2025-11-21T02:47:25.237Z:2026-03-24T11:45:01.237Z',
+            'CONDITION_RELEVANCE_AND_C8_EXPRESSION')
         })
       },
       c10: {
         availability: 'AVAILABLE', relationship: 'MODIFIES',
-        natalDirection: 'MIXED', natalStrength: 'STRONG',
+        natalDirection: 'MIXED', natalStrength: 'MIXED',
         d10Effect: 'WEAKENS', d10Direction: 'CHALLENGE', d10Strength: 'VERY_WEAK',
         qualifiedDirection: 'CHALLENGE', qualifiedStrength: 'VERY_WEAK',
         natalPromisePreserved: true, expressionQualificationCount: 4, diagnostics: Object.freeze([])
@@ -651,13 +654,20 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
       c8: {
         status: 'COMPLETE',
         expressions: Object.freeze([
-          Object.freeze({ expressionType: 'CRISIS_MANAGEMENT_WORK', qualificationStatus: 'CANDIDATE' }),
+          Object.freeze({ expressionType: 'FOREIGN_WORK_EXPRESSION', qualificationStatus: 'CANDIDATE' }),
+          Object.freeze({ expressionType: 'INSTITUTIONAL_WORK_EXPRESSION', qualificationStatus: 'CANDIDATE' }),
           Object.freeze({ expressionType: 'ISOLATED_WORK_EXPRESSION', qualificationStatus: 'CANDIDATE' }),
-          Object.freeze({ expressionType: 'RESEARCH_WORK', qualificationStatus: 'CANDIDATE' }),
-          Object.freeze({ expressionType: 'SERVICE_WORK', qualificationStatus: 'CANDIDATE' })
+          Object.freeze({ expressionType: 'REMOTE_WORK_EXPRESSION', qualificationStatus: 'CANDIDATE' })
         ])
       },
-      b01: B01_BASELINE,
+      b01: Object.freeze({
+        version: 'B01-AXIS-PROJECTION-v1',
+        promise: 'AVAILABLE',
+        activation: 'PARTIAL',
+        sustainability: 'UNAVAILABLE',
+        risk: 'AVAILABLE',
+        timing: 'NOT_APPLICABLE'
+      }),
       b02: B02_BASELINE,
       b04: {
         status: 'PARTIAL',
@@ -665,24 +675,25 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
         stageCounts: Object.freeze({
           inputExpressions: 4,
           examinedExpressions: 4,
-          matchedRules: 1,
-          generatedCandidates: 1,
-          d10ProcessedCandidates: 1,
-          retainedCandidates: 1,
+          matchedRules: 2,
+          generatedCandidates: 2,
+          d10ProcessedCandidates: 2,
+          retainedCandidates: 2,
           deduplicatedCandidates: 0,
-          uniqueCandidateFamilies: 1,
+          uniqueCandidateFamilies: 2,
           d10QualifiedCandidates: 0,
           d10RemovedCandidates: 0,
-          rankingEligibleCandidates: 1,
+          rankingEligibleCandidates: 2,
           promotedCandidates: 0,
           rankedUniqueFamilies: 0,
           rankedCandidates: 0
         }),
         candidates: Object.freeze([
-          Object.freeze({ domain: 'RESEARCH', family: 'ANALYTICAL_RESEARCH', d10Status: 'UNAVAILABLE', basis: 'EXPRESSION', ruleId: 'RULE_PROFESSION_RESEARCH' }),
+          Object.freeze({ domain: 'FOREIGN', family: 'INTERNATIONAL_BUSINESS', d10Status: 'UNAVAILABLE', basis: 'EXPRESSION', ruleId: 'RULE_PROFESSION_FOREIGN' }),
+          Object.freeze({ domain: 'REMOTE', family: 'DISTRIBUTED_TEAMWORK', d10Status: 'UNAVAILABLE', basis: 'EXPRESSION', ruleId: 'RULE_PROFESSION_REMOTE' }),
         ]),
-        mappedTypes: Object.freeze(['RESEARCH_WORK']),
-        unresolvedExpressionTypes: Object.freeze(['CRISIS_MANAGEMENT_WORK', 'ISOLATED_WORK_EXPRESSION', 'SERVICE_WORK']),
+        mappedTypes: Object.freeze(['FOREIGN_WORK_EXPRESSION', 'REMOTE_WORK_EXPRESSION']),
+        unresolvedExpressionTypes: Object.freeze(['INSTITUTIONAL_WORK_EXPRESSION', 'ISOLATED_WORK_EXPRESSION']),
         missingInputs: Object.freeze([]),
         ranking: Object.freeze({
           policyVersion: 'B04-PROFESSION-RANKING-v1',
@@ -704,17 +715,16 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
           'NO_NATAL_LINKED_GENERIC_WINDOWS_AVAILABLE',
           'NO_P2_09B_SOURCE_WINDOWS_AVAILABLE',
           'P2_09B_NON_ACTIVATION',
-          'P2_09B_QUALIFIED_OPPORTUNITY_MISSING'
         ])
       }),
       counts: {
-        canonicalOccurrenceCount: 26,
-        uniqueCanonicalOccurrenceIds: 26,
-        uniqueResolvedCanonicalIdentities: 23,
-        productOccurrenceRowCount: 26,
-        explorerOccurrenceRowCount: 26,
+        canonicalOccurrenceCount: 59,
+        uniqueCanonicalOccurrenceIds: 59,
+        uniqueResolvedCanonicalIdentities: 54,
+        productOccurrenceRowCount: 59,
+        explorerOccurrenceRowCount: 59,
         technicalStages: Object.freeze({
-          C4_C7: 15, C8: 4, C9: 3, C10: 4, C11: 0,
+          C4_C7: 48, C8: 4, C9: 3, C10: 4, C11: 0,
           B01: 0, B02: 0, B04: 0, B05: 0, B06: 0, OTHER: 0
         })
       },
@@ -722,41 +732,41 @@ export const CAREER_BASELINE_EXPECTATIONS: Readonly<Record<string, CareerBaselin
         viewConclusion: {
           confidence: 'MEDIUM', confidenceSource: 'C11_SYNTHESIS',
           headlineSource: 'C11_SYNTHESIS', integratedSynthesisAvailable: true,
-          primaryEvidenceCount: 4, supportingEvidenceCount: 9, challengingEvidenceCount: 9
+          primaryEvidenceCount: 14, supportingEvidenceCount: 4, challengingEvidenceCount: 9
         },
         insights: {
-          strengthFactorCount: 7, challengeFactorCount: 2,
+          strengthFactorCount: 4, challengeFactorCount: 0,
           strengthsHasSuppressed: false, challengesHasSuppressed: true,
           riskAssessment: 'ADVERSE_EVIDENCE_PRESENT', manifestationCount: 0,
           expressionStatus: 'AVAILABLE', expressionCandidateCount: 4,
           d10Relationship: 'MODIFIES',
           professionStatus: 'PARTIAL', professionD10Status: 'UNAVAILABLE',
-          professionRankingStatus: 'UNAVAILABLE', professionCandidateCount: 1,
+          professionRankingStatus: 'UNAVAILABLE', professionCandidateCount: 2,
           pathwayVerdict: 'NO_MODE_CANDIDATE', pathwayStatus: 'PARTIAL',
           employmentStatus: 'NOT_IDENTIFIED', independentStatus: 'NOT_IDENTIFIED',
           dashaStatus: 'AVAILABLE', dashaCurrentActivation: 'UNKNOWN', dashaCurrentPressure: 'LOW',
           dashaPeriods: Object.freeze([
-            Object.freeze({ level: 'MD', planet: 'JUPITER', direction: 'SUPPORT', effect: 'ACTIVATES', conditionAssessment: 'FULL' }),
+            Object.freeze({ level: 'MD', planet: 'JUPITER', direction: 'NEUTRAL', effect: 'DOES_NOT_ACTIVATE', conditionAssessment: 'FULL' }),
             Object.freeze({ level: 'AD', planet: 'SATURN', direction: 'NEUTRAL', effect: 'DOES_NOT_ACTIVATE', conditionAssessment: 'PARTIAL' }),
-            Object.freeze({ level: 'PD', planet: 'JUPITER', direction: 'SUPPORT', effect: 'ACTIVATES', conditionAssessment: 'FULL' })
+            Object.freeze({ level: 'PD', planet: 'JUPITER', direction: 'NEUTRAL', effect: 'DOES_NOT_ACTIVATE', conditionAssessment: 'FULL' })
           ]),
           transitPresent: true, transitStatus: 'AVAILABLE', transitEffect: 'NO_MATERIAL_TRIGGER',
-          timingAxisStatus: 'AVAILABLE', timingCandidateWindowCount: 2,
+          timingAxisStatus: 'NOT_APPLICABLE', timingCandidateWindowCount: 0,
           eventTimelineStatus: 'UNAVAILABLE', eventTimelineWindowCount: 0,
           eventTimelineState: 'UNAVAILABLE', suppressionDiagnosticCount: 4,
           p4Limitations: P4_LIMITATIONS_FULL
         },
         report: {
           finalStatus: 'MIXED', finalDirection: 'MIXED', finalStrength: 'MIXED', confidence: 'MEDIUM',
-          promiseStrength: 'STRONG',
-          professionStatus: 'UNAVAILABLE', professionFamilyCount: 1,
+          promiseStrength: 'MIXED',
+          professionStatus: 'UNAVAILABLE', professionFamilyCount: 2,
           pathwayVerdict: 'NO_MODE_CANDIDATE', pathwayStatus: 'PARTIAL',
           periodStatus: 'AVAILABLE', periodHierarchyStatus: 'UNKNOWN', periodItemCount: 3,
-          supportingFactorCount: 9, challengingFactorCount: 9,
+          supportingFactorCount: 4, challengingFactorCount: 9,
           eventStatus: 'UNAVAILABLE', eventWindowCount: 0,
           limitationKeys: Object.freeze([
             'professionIncomplete', 'eventUnavailable',
-            'expressionTypeUnresolved', 'expressionTypeUnresolved', 'expressionTypeUnresolved',
+            'expressionTypeUnresolved', 'expressionTypeUnresolved',
             'sourceWarning'
           ])
         }
