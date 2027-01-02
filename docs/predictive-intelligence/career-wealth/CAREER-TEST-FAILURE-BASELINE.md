@@ -852,3 +852,125 @@ Root cause: the P2 network/pair-endpoint correction enlarged the detected career
 New test added: composite dusthana mechanism provenance in `careerMechanismResolver.test.ts` — same mechanism type across different dusthana pairs yields distinct candidates keyed to their own establishing edges, and a collateral occupant of the composite pattern receives no candidate. Passes.
 
 No production rule changes. No snapshot regeneration (261C scope). Temporary capture artifacts (`tmpEvidenceDump.test.ts`, `tmp-evidence-dump/`) removed before commit.
+
+## 16. 261B follow-up classification — 8055bed (2027-01-02)
+
+This is an audit of exact revision `8055bed434eef1eca2e4096ee765e02bb427af50` before the test-only edits below. Section 14's 40-failure run is historical: the reported 53 failures are not assumed to be the same population. Do not infer a pass from a changed count. No production rules or snapshots are modified here.
+
+### 16.1 P0 — graph admission: qualification gate is not intended, but directed edge production is defective
+
+Verified call path:
+
+1. `buildCareerStructuralReasoning` in `careerStructuralReasoningIntegration.ts` enumerates unique pairs of primary/supporting/challenging/**secondary** houses, calls `detectCareerHouseRelationships`, interprets the relationships, and calls `resolveCareerStructuralReasoning`. The latter produces structural evidence, including contextual and unqualified rows. C7 subsequently requalifies the same structural occurrences in `buildCareerNatalAnalysis`; the production foundation reuses that C7 structural input.
+2. `buildCareerGraphFactsFromStructural` visits every structural evidence row, attaching its actual occurrence ID as the graph fact's source. It does not inspect direction, relevance, role, qualification status, or `conflictingSemantics`. The graph builder canonicalizes facts to edges and merges provenance.
+3. `extractRelevantHouseNodes` excludes only NEUTRAL houses. `extractRelevantEdges` admits every edge touching those houses; planet–planet edges do not directly enter the projection. `buildHouseProjection` builds direct house–house connections and pairwise shared-planet connections, with no C4 semantic qualification filter. Connected components and topology are then resolved at `detectCareerHouseNetworks:417–480`.
+
+| C4 relationship type | Graph facts produced |
+|---|---|
+| LORD_CONJUNCTION | CONJUNCT, lordA → lordB |
+| LORD_ASPECT | ASPECTS, lordA → lordB, regardless of observed direction |
+| EXCHANGE | EXCHANGES, lordA → lordB |
+| LORD_IN_HOUSE | OCCUPIES, lord → opposite house only if the recorded placement matches |
+| COMMON_LORD | LORD_OF, common lord → both houses |
+| HOUSE_ASPECT | ASPECTS, lordA → houseB **and** lordB → houseA whenever both lord fields exist |
+
+P2-02's [Career House Networks](../../career/phase2/P2-02-CAREER-HOUSE-NETWORKS.md) expressly includes secondary houses as contextual/pattern evidence, excludes neutral house 4, and prohibits semantic qualification at topology detection. See also convergence contract P2-02.1/.6. Thus `UNQUALIFIED` and contextual factual relationships may establish **structural connectivity**, not a career promise; no new qualification filter is justified. But the graph must not fabricate directed facts. The C4 producer at `careerHouseRelationship.ts:252–287` records an undirected relationship when **either** canonical aspect predicate succeeds, without retaining which direction(s) succeeded. The adapter at `careerAstroGraphAdapter.ts:38–49, 105–126` silently assumes lordA → lordB for LORD_ASPECT and emits both directions for HOUSE_ASPECT. A true undirected observation does not establish the reverse directed aspect.
+
+Read-only production trace: computed horoscopes for CANONICAL/G01 (same chart) and G08/Bokaro; materialized C4 and production C7 graphs, joined every edge to structural occurrence IDs, compared every ASPECTS edge against the original `createCareerHouseRelationshipContextFromHoroscope` predicates. No new Jyotish rule, no reason-text parsing, no production mutation. Results:
+
+| Chart | Graph edges (C4 and C7) | Network | Unsupported graph ASPECTS edges | Unsupported network ASPECTS edges |
+|---|---:|---|---:|---:|
+| CANONICAL/G01 | 44 | CLUSTER {1,3,5,6,7,8,9,10,11,12}, 32 relationships | 13 | 11 |
+| G08/Bokaro | 39 | CLUSTER {1,2,3,5,6,7,8,9,10,11,12}, 23 relationships | 8 | 6 |
+
+CANONICAL unsupported network aspects (planet → house): Jupiter→10/12/5; Mars→6; Mercury→8/9; Saturn→8; Sun→10/11/6/7. Unsupported planet–planet edges: Jupiter→Mars and Saturn→Jupiter. Bokaro unsupported network aspects: Mercury→6, Moon→3/8, Saturn→1/12/7; unsupported planet–planet: Mercury→Mars and Sun→Mars.
+
+As a read-only sensitivity check, deleting unsupported aspect edges from the graph (not reconstructing missing correct edges) retains the ten-house CANONICAL CLUSTER, but Bokaro changes to nine houses {1,2,3,5,6,8,9,10,11}. This does **not** certify either corrected topology: omitted reverse-only lord aspects also need faithful translation, and establishing IDs change even where topology does not.
+
+Disposition: **P0 production defect — directed relationship fidelity**, not an unfiltered-semantic-admission defect. Do not update `careerPatternClassification.test.ts:1127`, `liveChartPatternAudit.diagnostic.test.ts:244`, or other graph/establishing-ID dependents yet. Separate production fix: preserve direction(s) as structured producer-owned facts through C4/C7 (including dedup and relationship identity invariance); emit only proven directions, preserve provenance, add one-way and reciprocal house/lord aspect cases and canonical real-chart exact edge audits. Re-run P2-03/P2-06B/C8/C9 consumers after that fix. No qualification filter or new astrology rules. The existing Bokaro diagnostic now includes secondary houses in its report and a producer-predicate edge-fidelity assertion before the unchanged frozen count; it deliberately remains red until the separate production fix.
+
+### 16.2 P0 — G08 Moon exchange lineage: identity migration and qualification, not dropped evidence
+
+Live G08/Bokaro trace for exact Moon/Mercury exchange:
+
+| Stage | Observed identifier / state |
+|---|---|
+| C4 producer | `CAREER_STRUCTURAL:EXCHANGE:10:11:MERCURY:MOON:11:10:CAREER`; UNQUALIFIED, NEUTRAL |
+| C7 requalification | Same occurrence; PARTIALLY_QUALIFIED, NEUTRAL |
+| `toCanonicalCareerStructuralEvidence` | Weighted semantic key `CAREER_STRUCTURAL_EXCHANGE_10_11_MERCURY_MOON_11_10_CAREER`, sourceIds contains original colon-separated occurrence |
+| `mapNatalEvidence` | DomainEvidence id = original occurrence, identityKey = semantic key, source C4_STRUCTURAL_REASONING, polarity NEUTRAL, normalized relatedEvidenceIds = [semantic key] |
+| C11 | evidenceIds and ruleIds contain semantic key; sourceIds contains original occurrence |
+
+Old key `CAREER_STRUCTURAL_EXCHANGE_10_11_MERCURY_MOON_11_10_PRIMARY_SUPPORT_STRONG_false` encoded mutable role/direction/strength/conditional attributes that no longer make up the semantic owner. `resolveDirection` gates unqualified conditional semantics; `deriveRuleIdFromStructuralEvidence` uses the canonical facet owner and `mapNatalEvidence` carries its identity and normalizes related source references. Explicit Lagna source and combined sourceRecordId/rootEvidenceIds gap remains; G08 must still be BLOCKED. The golden test now checks the exact producer occurrence, C7 qualification, weighted sourceIds, projection and C11 citations, not merely a substring.
+
+### 16.3 P0 — Jupiter MD/PD: valid C9 rules over invalid upstream edge
+
+G01/STANDARD live production output has exactly four resolved mechanisms; all have the same pair-scoped provenance:
+
+| Mechanism | Participant | Pair | Establishing relationship | Grounded? |
+|---|---|---|---|---|
+| FOREIGN_WORK | PLANET:JUPITER | 10,12 | ASPECTS:PLANET:JUPITER→HOUSE:12 | No |
+| INSTITUTIONAL_WORK | PLANET:JUPITER | 10,12 | ASPECTS:PLANET:JUPITER→HOUSE:12 | No |
+| ISOLATED_ENVIRONMENT | PLANET:JUPITER | 10,12 | ASPECTS:PLANET:JUPITER→HOUSE:12 | No |
+| REMOTE_WORK | PLANET:JUPITER | 10,12 | ASPECTS:PLANET:JUPITER→HOUSE:12 | No |
+
+All four resolve by the pair-endpoint contract (only Jupiter, no collateral participant), but the sole establishing edge comes from `CAREER_STRUCTURAL:HOUSE_ASPECT:7:12:JUPITER:VENUS:1:11:CAREER`. That relationship is generated when Venus aspects 7H, not Jupiter aspects 12H. The canonical predicate `lordAspectsHouse(JUPITER, 12)` is false, whereas Venus→7 is true. The pair resolver correctly consumes the graph but the graph does not faithfully describe the actual endpoint. The earlier §12 inference of legitimate candidates is superseded.
+
+Both Jupiter MD and PD have PRIMARY/MODERATE, four C8 candidate-only expressions, direction NEUTRAL, effect DOES_NOT_ACTIVATE, eligibility NONE, diagnostic C9_EXPRESSION_CANDIDATE_ONLY. `resolveCareerDashaPlanetDirection` prevents the empty-expression PRIMARY fallback; `resolveCareerDashaActivationEligibility` maps non-activation to NONE. C9 rows are **not absent**: all three periods have canonical rows. The two Jupiter rows are absent only from the missing-rule-provenance list because each carries `RULE_EXPRESSION_FOREIGN_WORK`, `RULE_EXPRESSION_INSTITUTIONAL_WORK`, `RULE_EXPRESSION_ISOLATED_ENVIRONMENT`, `RULE_EXPRESSION_REMOTE_WORK`; Saturn AD has no rule IDs. These rule IDs do not certify the underlying edge. Do not remove MD/PD from the golden expected missing-provenance set or accept 11→4 C8 count before the graph fix; no C9 rule change is indicated from this trace.
+
+### 16.4 P1 — individual golden assertion dispositions (original line numbers)
+
+| Assertion | Disposition |
+|---|---|
+| goldenCareerAcceptance:335 | Update STRONG→MIXED: LIVE_C9_DIAGNOSTIC_FIXTURE is CANONICAL birth details, C7 primarySupport=5 and primaryChallenge=5; same natal totals across dates. The next structuralPrimarySupportPassedToC9 assertion changes 6→5 for this independent reason; do not bless graph-derived C9 diagnostics. |
+| goldenCareerAcceptance:754 | Hold: see §16.3. The missing-rule array is not the C9 row ledger; graph edge not grounded. |
+| goldenCareerAcceptance:952 | Update STRONG→MIXED and scenario reason: G01 Vaishali/CANONICAL C7 5/5; positive strong-natal acceptance still BLOCKED, not PASS. |
+| goldenCareerAcceptance:1295 | Update both C10 qualification natalStrength and C11 natalStrength STRONG→MIXED: same G01 natal input; D10 primary CHALLENGE/WEAKENS/VERY_WEAK unchanged. |
+| goldenCareerAcceptance:1473 | Update exact Moon lineage assertions per §16.2. Keep G08 BLOCKED. |
+| goldenCareerAcceptance:1831 | Hold: count 4 depends on unsupported Jupiter→12H. |
+| goldenCareerAcceptance:2456 | Hold seven blocked gates. Summary counts only tests reaching scenarioResults.push; red G01/G08 previously omitted two BLOCKED rows. A smaller count does not constitute two gates passing. The subsequent Career run restores exactly 7 BLOCKED, 13 acceptance PASS, 1 unit PASS, 0 FAIL and 0 SKIPPED; the existing summary assertion passes. |
+| canonicalCareerFoundationBuilder:1053 | Update the C11 natal statement in shared golden baseline (both conclusion and canonicalC11 statement copies) and the corresponding canonicalC11 natalStrength field. Legacy natalPromise strength has a separate calculateDomainStrength path and is not updated on this basis. C7 totals 5/5 and unchanged strength thresholds imply MIXED; do not regenerate the remaining stale fixture IDs or graph-dependent data here. |
+| careerPatternClassification:1127, liveChartPatternAudit:244 | Hold both. P2-02 admits contextual factual links but actual edge integrity fails §16.1. |
+
+Underlying independent natal-strength behavior: `aggregateEvidence` counts each correlation key once, splits MIXED weight, and ignores neutral conditional evidence; `resolveStructuralStrength` returns MIXED for equal primary totals. `buildCareerNatalAnalysis` maps the structural result directly, C11 preserves it. This is independent of the P2 graph built afterwards; no C11 confidence policy changes.
+
+### 16.5 Infrastructure and validation
+
+Executed against Node 24.24.0/npm 11.21.3 (repository pins Node 22.20/npm 10.9.2; engine warning only on install). Vitest resolved 4.1.11. Used forks with `--maxWorkers=1 --no-file-parallelism` for isolation (Vitest 4 equivalent reduced parallelism rather than legacy poolOptions syntax). G14/G16 together: **2 passed**, 36 skipped, 28.06s. The two worker-timeout files together: **2 files / 56 tests passed**, 66.78s. Both reproduce as successful under reduced parallelism; no assertion edit. Remaining runs recorded below.
+
+Scoped validation: `npx vitest run src/domain/career src/product/analysis --maxWorkers=3` (Vitest default vite.config.ts, default + JSON reporters): **192 files: 179 passed, 13 failed; 5,176 passed, 28 failed, 1 skipped**, 399.18s. The query is a path substring and also includes careerWealth. Both previously separately owned baseline files now pass in this run (productAnalysisService.integration 42/42; careerPhase5bCanonicalAcceptance 12/12); this is a run result, not proof of prior failure resolution. `tsc --noEmit` and `npm run lint` passed. Full suite separately started with three workers. A pass count is not a substitute for the per-failure dispositions.
+
+### 16.6 Scoped run — all 28 remaining failures, by first failing assertion
+
+Line numbers below are from the scoped run (updated tests have shifted lines). Each remaining test is held pending the named disposition, not silently changed to fit its current value. The C11 golden **named scenario** count was restored: 13 acceptance pass + 1 unit pass + 7 blocked = 21. G01, G08 and the C10 diagnostic now pass their revised assertions; the historical graph-dependent scenarios still lack certified inputs even where their broad assertions pass.
+
+| Test file / assertion | Observed result | Disposition and next action |
+|---|---|---|
+| CareerDomainInterpreterV2:190 E-03 2024-06-01 | Jupiter MD ACTIVATES/SUPPORT/STRONG → DOES_NOT_ACTIVATE/NEUTRAL/MODERATE; AD/PD unchanged | P0 graph/C8/C9 dependent: preserve pre-change verdict guard; verify once directed edge sources fixed. |
+| CareerDomainInterpreterV2:190 E-03 2026-06-01 | Jupiter MD ACTIVATES/SUPPORT/STRONG → DOES_NOT_ACTIVATE/NEUTRAL/MODERATE; AD/PD unchanged | P0 same, distinct active period chain; not a strength-only update. |
+| CareerDomainInterpreterV2:191 E-03 2010-06-01 | All period verdict fields unchanged; OWNER_RULING_REQUIRED only for C11 statement STRONG→MIXED | P1 owner review; do not rewrite frozen gate. |
+| CareerDomainInterpreterV2:190 E-03 2030-06-01 | Jupiter MD ACTIVATES/SUPPORT/STRONG → DOES_NOT_ACTIVATE/NEUTRAL/MODERATE; AD/PD unchanged | P0 graph/C8/C9 dependent; separate date chain. |
+| CareerDomainInterpreterV2:271 E-03 root owner rejection | one owner survives direction mutation | P1 verified **no-op test mutation**: selected source CAREER_STRUCTURAL:COMMON_LORD:7:10:JUPITER:JUPITER:::CAREER and its weighted owner are already MIXED. Setting direction=MIXED changes nothing. Use a genuinely conflicting mutation next; do not weaken root validation. |
+| CareerDomainInterpreterV2:1931 CW-04 manifestation | PUBLIC_INSTITUTIONAL absent | P0/P1 C4/C8 manifestation input changes; hold category assertion until legitimate graph-derived mechanisms re-evaluated. |
+| CareerDomainInterpreterV2:2109 CW-05 synthesis | MIXED absent from expected status vocabulary | P1 compatibility contract: audit legacy status domain and consumer vocabulary; don't merely widen enum assertion. |
+| CareerDomainInterpreterV2:3990 C11 regression | 50 evidenceIds vs 19 | P1 semantic ID/qualification migration plus graph-derived expression/C9 IDs; hold full baseline list until graph fixed; verify every owner separately. |
+| CareerDomainInterpreterV2:4329 Gate D baseline justification | MIXED vs STRONG | P1 independent natal aggregation (C7 5/5), stale assertion; no additional expectation change in this targeted audit. |
+| CareerDomainInterpreterV2StructuralIntegration:142 MIXED fixture direction | UNAVAILABLE vs MIXED | P1 verified raw C4 primary totals 0/0; both 6/10 facets and 8/10 LORD_IN_HOUSE are UNQUALIFIED/NEUTRAL. Even running C7 on the old synthetic fixture gives UNAVAILABLE/UNDETERMINED. Rework fixture to supply actually qualified C7 sources. |
+| CareerDomainInterpreterV2StructuralIntegration:162 MIXED split | no MIXED rows | P1 same fixture never supplies a qualified MIXED row before mapping; split invariant needs a non-vacuous qualified control. |
+| CareerDomainInterpreterV2StructuralIntegration:234 MIXED hierarchy | UNAVAILABLE vs MIXED | P1 same fixture feeds no qualified polarity to hierarchy. No hierarchy rule change justified. |
+| CareerDomainInterpreterV2StructuralIntegration:615 non-primary MIXED role | no MIXED rows | P1 same input-gate issue; test non-primary role using qualified MIXED source rather than accepting zero rows. |
+| careerHouseRelationship:62 conjunction/aspect dedup | 2 rows vs 1 | P1 employment/service and adversity/dispute are separate raw facets, both retain one correlation key. Verify conjunction precedence and one aggregated vote rather than expecting one raw row. |
+| careerHouseRelationshipSemantics:297 statement | adds UNQUALIFIED; not established | P1 stale literal; conditional raw semantics explicitly report qualification. |
+| careerPlanetaryInfluenceE2E:814 malformed aspect | INSUFFICIENT_DATA vs DOES_NOT_ACTIVATE | P1 missing-promise semantic path: C6 assessed PARTIAL, sole invalid aspect quarantined, C9 effect resolver returns INSUFFICIENT_DATA if no established promise. Verify natal promise gate and retain uncertainty; no new status conversion. |
+| selectedPeriodProductService:427 | 4 vs 11 mechanism artifacts | P0 upstream unsupported graph edge; held. |
+| goldenCareerAcceptance:347 live C9 diagnostic | per-level trace differs | P0 upstream four candidate expressions alter verdict and diagnostic; independent natal-strength and structural-support checks now pass. |
+| goldenCareerAcceptance:756 provenance | one missing-rule row vs three | P0 Jupiter rows actually exist; ruleIds from unsupported C8 input (§16.3). |
+| goldenCareerAcceptance:1847 C8 coverage | 4 vs 11 mechanisms | P0 all four current mechanisms share unsupported Jupiter→12H. |
+| liveChartPatternAudit:256 | 8 unsupported aspects | P0 direct producer-fact integrity failure; frozen zero-network count held. |
+| selectedCareerDashaDetectorResolution.integration:47 | ten-house vs 6,8,11 | P0 upstream graph provenance/topology; held. |
+| careerExpressionCanonicalProductionIntegration:207 C9W-003 | per-level diagnostic differs | P0 candidate-only provenance depends on graph; don't change eligibility semantics. |
+| careerExpressionCanonicalProductionIntegration:288 C9W-004 | 0 qualification statuses | P0 expression inputs changed; verify source planet and ownership after graph fix. |
+| careerExpressionCanonicalProductionIntegration:343 C9W-005 | Mars lacks candidate diagnostic | P0/P1 pair endpoint removes collateral Mars candidates, but graph must be grounded before declaring final set. |
+| careerPatternAnalysis:291 | frozen pattern ID differs | P0 establishes ID derived from unverified edges. |
+| careerPatternClassification:1127 | frozen pattern output differs | P0 same, exact production relationship set unverified. |
+| canonicalCareerFoundationBuilder:1061 | legacy natalPromise strength MIXED vs STRONG (statement at 1053 now passes) | P1 separate legacy calculateDomainStrength path: captured nine supporting and five challenging rows, including STRONG on both sides, so the existing strong-support-only exception fails and MIXED is correct. Other golden reference lists remain stale; legacy strength is classified but not rewritten in this scoped edit. |

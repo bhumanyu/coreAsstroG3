@@ -74,7 +74,8 @@ export const GOLDEN_C11_BASELINE = {
     domain: 'CAREER',
     strength: 'MIXED',
     confidence: 'MODERATE',
-    statement: 'Career final synthesis evaluates to MIXED (MIXED, MIXED) with MEDIUM confidence. Natal foundation: MIXED (STRONG).',
+    // C7 qualification and facet correlation produce equal primary totals (5/5).
+    statement: 'Career final synthesis evaluates to MIXED (MIXED, MIXED) with MEDIUM confidence. Natal foundation: MIXED (MIXED).',
     primaryEvidenceIds: [],
     supportingEvidenceIds: [],
     challengingEvidenceIds: [],
@@ -276,7 +277,8 @@ export const GOLDEN_C11_BASELINE = {
       }
     ],
     natalDirection: 'MIXED',
-    natalStrength: 'STRONG',
+    // C11 preserves the C7 natal strength; D10/C9 do not rewrite it.
+    natalStrength: 'MIXED',
     expressionStatus: 'UNAVAILABLE',
     d10Direction: 'CHALLENGE',
     d10Effect: 'WEAKENS',
@@ -489,7 +491,8 @@ export const GOLDEN_C11_BASELINE = {
         'PD:SATURN:REFINEMENT:NEUTRAL:TIMING'
       ]
     },
-    statement: 'Career final synthesis evaluates to MIXED (MIXED, MIXED) with MEDIUM confidence. Natal foundation: MIXED (STRONG).',
+    // C7 qualification and facet correlation produce equal primary totals (5/5).
+    statement: 'Career final synthesis evaluates to MIXED (MIXED, MIXED) with MEDIUM confidence. Natal foundation: MIXED (MIXED).',
     contradictoryDashaEvidence: []
   },
   reasoningTrace: {

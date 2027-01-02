@@ -95,10 +95,9 @@ function evaluateNetworkFamilies(network: CareerHouseNetwork): {
   };
 }
 
-// Report-only audit for the frozen Bokaro/Virgo-lagna fixture. The fixture is
-// deterministic, so the audit ASSERTS the observed zero-network outcome rather
-// than leaving it ambiguous: no planet touches two or more career houses in the
-// SHARED_PARTICIPANT projection, so no connected component of >=2 houses forms.
+// Frozen Bokaro/Virgo-lagna audit. The historical zero-network expectation
+// remains pending the directed-edge fidelity fix; do not bless a changed
+// topology without first verifying the facts that establish connectivity.
 describe('Career pattern detection — live-chart report-only audit (Bokaro/Virgo lagna)', () => {
   it('dumps C4 relationships, detected networks, and per-network pattern-family outcomes', () => {
     const horoscope = calculateHoroscope(BOKARO_BIRTH_DETAILS);
@@ -123,7 +122,8 @@ describe('Career pattern detection — live-chart report-only audit (Bokaro/Virg
     const careerHouses = [
       ...CAREER_HOUSE_PORTFOLIO.primary,
       ...CAREER_HOUSE_PORTFOLIO.supporting,
-      ...CAREER_HOUSE_PORTFOLIO.challenging
+      ...CAREER_HOUSE_PORTFOLIO.challenging,
+      ...(CAREER_HOUSE_PORTFOLIO.secondary ?? [])
     ];
     const relationships: CareerHouseRelationship[] = [];
     for (let i = 0; i < careerHouses.length; i++) {
@@ -240,7 +240,22 @@ describe('Career pattern detection — live-chart report-only audit (Bokaro/Virg
     console.log(`foundation patternCandidates: ${foundation.patternCandidates.length}, totalPatterns: ${foundation.metadata.totalPatterns}`);
     console.log(`foundation networkResolutionStatus: ${foundation.c8StageDiagnostics.networkResolutionStatus}`);
 
-    // Frozen-fixture assertion: the Bokaro chart produces zero career networks.
+    // P2-02 includes contextual factual edges, but may not manufacture a
+    // directed aspect from an undirected C4 relationship. Compare actual
+    // graph node endpoints against the same C4 producer predicates.
+    const graphNodes = new Map(graph.nodes.map(node => [node.nodeId, node]));
+    const unsupportedAspectIds = graph.edges.filter(edge => {
+      if (edge.type !== 'ASPECTS') return false;
+      const source = graphNodes.get(edge.sourceNodeId);
+      const target = graphNodes.get(edge.targetNodeId);
+      if (source?.type !== 'PLANET' || !target) return true;
+      return target.type === 'HOUSE'
+        ? !context.lordAspectsHouse(source.key as Planet, Number(target.key))
+        : !context.lordAspectsLord(source.key as Planet, target.key as Planet);
+    }).map(edge => edge.identityKey);
+    expect(unsupportedAspectIds, 'Every directed aspect must be grounded in C4 source facts').toEqual([]);
+
+    // Historical frozen-fixture assertion: retain until the graph fix is verified.
     expect(networks).toHaveLength(0);
     // The audit's manual assembly must not drift from the canonical pipeline.
     expect(auditPatternIds).toEqual(foundationPatternIds);
